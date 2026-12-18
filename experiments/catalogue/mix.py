@@ -85,8 +85,11 @@ class MixRun(Run):
         return hits / len(data)
 
 
-def weights(schedule: str, mastered: set[str], entered: set[str], history: dict[str, list[float]]) -> dict[str, float]:
-    """The share of each skill in the next batches."""
+def weights(schedule: str, mastered: set[str], entered: set[str], history: dict[str, list[float]],
+            replay: float | str = REPLAY) -> dict[str, float]:
+    """The share of each skill in the next batches. `replay` is the share
+    of the mastered skills together; `auto` keeps each its uniform share
+    (1/81), so the unmastered get only what the mastered no longer need."""
     live = [s for s in SKILLS if s not in mastered and (schedule != "graph" or s in entered)]
     done = [s for s in SKILLS if s in mastered]
     if schedule == "uniform" or not live:
@@ -98,10 +101,11 @@ def weights(schedule: str, mastered: set[str], entered: set[str], history: dict[
         raw = {s: FLOOR / len(live) + (1 - FLOOR) * rise[s] / total for s in live}
     else:
         raw = {s: 1.0 / len(live) for s in live}
-    share = 1.0 - (REPLAY if done else 0.0)
+    kept = len(done) / len(SKILLS) if replay == "auto" else float(replay)
+    share = 1.0 - (kept if done else 0.0)
     w = {s: share * v for s, v in raw.items()}
     for s in done:
-        w[s] = REPLAY / len(done)
+        w[s] = kept / len(done)
     return w
 
 
@@ -118,7 +122,7 @@ def run_one(a) -> dict:
     entered: dict[str, int] = {s: 0 for s in SKILLS if not needs[s]}
     history: dict[str, list[float]] = {}
     curve = []
-    w = weights(a.schedule, set(), set(entered), history)
+    w = weights(a.schedule, set(), set(entered), history, a.keep)
     loss = float("nan")
     while run.step < a.budget:
         loss = run.train_step(w)
@@ -145,11 +149,11 @@ def run_one(a) -> dict:
         curve.append(row)
         if a.verbose:
             print(json.dumps({k: row[k] for k in ("step", "loss", "sec", "mastered", "entered")}), flush=True)
-        w = weights(a.schedule, set(mastered), set(entered), history)
+        w = weights(a.schedule, set(mastered), set(entered), history, a.keep)
     final = {s: run.accuracy_of(run.test_set(s, a.test_n)) for s in SKILLS}
     longer = {s: run.accuracy_of(run.test_set(f"longer:{s}", a.test_n // 2)) for s in SKILLS}
     out = {
-        "exp": "c3", "schedule": a.schedule, "model": a.model, "seed": a.seed,
+        "exp": "c3", "schedule": a.schedule, "model": a.model, "seed": a.seed, "replay": a.keep,
         "params": sum(p.numel() for p in run.model.parameters()),
         "config": {k: v for k, v in vars(a).items() if k != "out"},
         "seconds": round(time.perf_counter() - run.t0, 1), "steps": run.step,
@@ -164,9 +168,10 @@ def run_one(a) -> dict:
 
 
 # --- the grid, shared out over machines --------------------------------------
-def grid(seeds=SEEDS, schedules=SCHEDULES, models=tuple(MODELS)) -> list[dict]:
-    return [{"schedule": sc, "model": m, "seed": seed, "key": f"c3_{m}_{sc}_s{seed}"}
-            for seed in seeds for m in models for sc in schedules]
+def grid(seeds=SEEDS, schedules=SCHEDULES, models=tuple(MODELS), replays=(str(REPLAY),)) -> list[dict]:
+    return [{"schedule": sc, "model": m, "seed": seed, "replay": r,
+             "key": f"c3_{m}_{sc}_s{seed}" if r == str(REPLAY) else f"c3_{m}_{sc}_r{r}_s{seed}"}
+            for seed in seeds for m in models for sc in schedules for r in replays]
 
 
 def cost(cell: dict) -> float:
@@ -198,6 +203,8 @@ def launch(argv: list[str], log: Path, tries: int = 3) -> bool:
 def run_parser() -> argparse.ArgumentParser:
     ap = parser()
     ap.add_argument("--schedule", choices=SCHEDULES, required=True)
+    ap.add_argument("--keep", default=str(REPLAY),
+                    help="share of the batch for the mastered skills, or `auto`: each keeps 1/81")
     ap.add_argument("--model", choices=tuple(MODELS), default="L4d128")
     ap.add_argument("--gate-n", type=int, default=256, help="held-out records per skill at each check")
     ap.add_argument("--entry-wait", type=int, default=3000,
@@ -212,6 +219,7 @@ def main() -> None:
     ap.add_argument("--seeds", default=",".join(map(str, SEEDS)))
     ap.add_argument("--schedules", default=",".join(SCHEDULES))
     ap.add_argument("--models", default=",".join(MODELS))
+    ap.add_argument("--replays", default=str(REPLAY), help="comma list: shares, or `auto`")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--shard", type=int, default=0)
@@ -219,7 +227,8 @@ def main() -> None:
     ap.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     extra = [x for x in a.rest if x != "--"]
-    cells = grid([int(s) for s in a.seeds.split(",")], a.schedules.split(","), a.models.split(","))
+    cells = grid([int(s) for s in a.seeds.split(",")], a.schedules.split(","), a.models.split(","),
+                 a.replays.split(","))
     mine = shard(cells, a.shards, a.shard)
     outdir = HERE / "results" / a.tag
     todo = [c for c in mine if not (outdir / f"{c['key']}.json").exists()]
@@ -233,7 +242,7 @@ def main() -> None:
 
     def one(cell: dict) -> bool:
         argv = ["--schedule", cell["schedule"], "--model", cell["model"], "--seed", str(cell["seed"]),
-                "--out", str(outdir / f"{cell['key']}.json"), *extra]
+                "--keep", cell["replay"], "--out", str(outdir / f"{cell['key']}.json"), *extra]
         ok = launch(argv, outdir / "logs" / f"{cell['key']}.log")
         print(f"{time.perf_counter() - t0:7.0f}s {cell['key']}: {'done' if ok else 'failed'}", flush=True)
         return ok
