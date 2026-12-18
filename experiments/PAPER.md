@@ -1,10 +1,10 @@
 # Data, interface and thinking: what lets a small transformer learn composite symbolic skills
 
-*Draft. Sections 1–4.6 and C1 in §4.7 report finished experiments.
-Every number comes from the linked reports and the result JSONs that
-their `analyze.py` reads. For C2, C3 and C1's trace arm, §4.7 holds the
-design and **marked slots** for the results; the abstract and §8 have a
-slot each too. Plan and rules: [README](README.md).*
+*Draft. Sections 1–4.6 and C1 and C2 in §4.7 report finished
+experiments. Every number comes from the linked reports and the result
+JSONs that their `analyze.py` reads. For C3 and C1's trace arm, §4.7
+holds the design and **marked slots** for the results; the abstract and
+§8 have a slot each too. Plan and rules: [README](README.md).*
 
 ## Abstract
 
@@ -35,12 +35,15 @@ the pilot's 81 skills. Trained alone with one fixed prompt, 67 of them
 reach 90% (the median in 500 steps), against 26 the pilot called
 learnable. Thirteen of the other fourteen must compute through several
 serial steps without writing them, and one cannot be learned because
-its prompt does not decide its answer.
+its prompt does not decide its answer. Mastering a skill's
+prerequisites first unlocks only one of those fourteen, and where
+drills speed a target up, scrambled drills of the same shape do much of
+it: prerequisites help when they are lines of the target's trace, not
+when they are trained beside it.
 
-> **Slot (C2, C3, trace arm):** which transfer edges hold against the
-> scrambled control, which schedule teaches one model the most skills
-> soonest, and how many of the thirteen multi-step skills written steps
-> teach.
+> **Slot (C3, trace arm):** which schedule teaches one model the most
+> skills soonest, and how many of the thirteen multi-step skills
+> written steps teach.
 
 ## 1. Introduction
 
@@ -315,7 +318,7 @@ per GPU, launched with [`training/cloud`](../training/cloud/README.md):
 the boundary map took 46 GPU-hours on six machines for $2.65, the
 mirror check $0.65, E1–E3 $2.14 and E4 $1.51. The transfer-to-text runs
 cost $1.14. C1 cost $2.65, after a first launch that spent $1.93 before
-the credit ran out. In all, about $12.70 so far.
+the credit ran out; C2 cost $1.71. In all, about $14.40 so far.
 
 ## 4. Results
 
@@ -725,10 +728,41 @@ whose output the prompt does not decide.
 > steps teach, in how many steps, and how far the traces carry to
 > longer inputs.
 
-> **Slot (C2 results):** the count of targets per verdict; per edge,
-> steps to 90% from scratch, after the prerequisites and after
-> scrambled prerequisites (both views); the pilot's hand-drawn graph
-> against the graph read from trace lines.
+**C2: prerequisite drills first unlock nothing.** Each of the 76
+targets was trained after its prerequisites, against the same number
+of steps of scrambled drills (456 runs, $1.71). Thirty-one targets take
+1,000 steps or more alone, or are not learned alone, so a gain can
+show:
+
+| verdict | targets with room | all 76 targets |
+|---|---:|---:|
+| learned only after the prerequisites | 1 | 1 |
+| helps: target phase at most 0.8 of alone, and shorter than after scrambled drills | 6 | 9 |
+| neutral | 6 | 41 |
+| hurts: target phase 1.25 of alone or more | 5 | 12 |
+| learned neither way | 13 | 13 |
+
+The thirteen learned neither way are the fourteen skills one pass does
+not teach, less `ring_direct`: mastered prerequisites unlock none of
+them. `ring_direct` reaches 90% after its prerequisites in 2 of 3
+seeds, at 9,750 steps in all, and never after the scrambled control.
+Among the targets with room, drills help six: `nth_indexed`,
+`find_symbol`, `mixed_addsub`, `paren_eval`, `insert_after_marked` and
+`gcd_small`. Even there the text shape does much of the gain.
+`paren_eval` takes 4,750 steps alone, 750 in its own phase after
+scrambled drills and 250 after real ones, after 5,000 steps of drills.
+In 9 of the 31, scrambled drills alone cut the target phase to 0.8 of
+alone or less. Counting the drill steps, drills first beat learning
+alone only for `find_symbol` (2,750 steps against 6,250),
+`mixed_addsub` (4,250 against 4,500) and `ring_direct`. Twelve targets
+learn slower after their drills, among them `binary_dec` (3,250 steps
+alone, not within 10,000 after `copy_digits` drills), `hex_enc`,
+`partition`, `sort_seq` and `mul_large_scratch`. The full table is in
+[`catalogue/results/summary.md`](catalogue/results/summary.md).
+
+With §4.3, this says where transfer lives: a skill's prerequisites
+help when they are lines of its trace, not when they are trained
+beside it.
 
 > **Slot (C3 results):** skills passing at the end and steps until 20,
 > 40 and 60 skills pass, for each schedule and model, mean and spread
@@ -763,10 +797,15 @@ whose output the prompt does not decide.
 
 ## 6. Limitations
 
-- **One family for transfer.** Multiplication carries all of
-  §4.2–4.5. C1 tests learnability on the whole catalogue, but the
-  claim that the interface decides transfer rests on one family until
-  C2 reports (§4.7).
+- **One family for transfer through a trace.** Multiplication
+  carries all of §4.2–4.5. C2 tests drills first on the whole
+  catalogue, but only along the pilot's hand-drawn edges; that a
+  trace made of prerequisite lines carries transfer is shown on one
+  family until the trace arm reports (§4.7).
+- **C2's verdicts are coarse.** Steps are medians of 3 seeds, a seed
+  that never reaches 90% counted at the budget, and the thresholds
+  (0.8 and 1.25 of alone) are a choice. A prerequisite phase that does
+  not pass in 5,000 steps leaves the target only 5,000.
 - **Few seeds.** Three seeds, two in the ladder. Near the boundary,
   outcomes are all or nothing per seed, and a mean over the seeds that
   reached 90% leaves out the slow ones; the tables give both.
@@ -803,7 +842,7 @@ whose output the prompt does not decide.
   at most 10,000 steps, so a skill marked not learned may be learned
   later or by a larger model; `hex_enc` passes at 9,750. Its longer
   inputs are the pilot's extrapolate scale, one step longer, not a
-  sweep of lengths. C2, C3 and the trace arm are still running.
+  sweep of lengths. C3 and the trace arm are still running.
 
 ## 7. Reproducibility
 
@@ -877,11 +916,15 @@ several serial steps without writing them. One more is not
 learnable as written, because its prompt does not decide its answer.
 Two rules follow for any corpus of such records: every output must be
 decidable from its prompt, and a skill learned on short inputs is not
-yet a skill on longer ones.
+yet a skill on longer ones. Across the 76 skills with prerequisites,
+mastering them first unlocks none of the skills one pass cannot teach
+except `ring_direct`, and where it speeds a target up, scrambled
+drills in the same shape do much of the same. Prerequisites transfer
+through the text of the target, as lines of its trace; a curriculum
+that only trains them beside it gains little.
 
-> **Slot (C2, C3, trace arm):** whether written steps teach the
-> thirteen multi-step skills, which transfer edges survive the
-> scrambled control, and which schedule teaches one model the most
+> **Slot (C3, trace arm):** whether written steps teach the thirteen
+> multi-step skills, and which schedule teaches one model the most
 > skills soonest.
 
 ## References
