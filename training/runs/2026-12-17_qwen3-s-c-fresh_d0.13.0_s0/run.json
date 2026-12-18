@@ -1,0 +1,317 @@
+{
+ "id": "2026-12-17_qwen3-s-c-fresh_d0.13.0_s0",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-s-c-fresh",
+  "model": {
+   "arch": "qwen3",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true
+  },
+  "data": {
+   "languages": [
+    "en",
+    "es",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "pool": 5,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 7,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 100,
+   "eval_steps": 1294,
+   "plateau": {
+    "patience": 3,
+    "min_gain": 0.005,
+    "max_steps": 40000
+   }
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05
+  }
+ },
+ "config_file": "training/configs/qwen3-s-c-fresh.toml",
+ "seed": 0,
+ "parameters": {
+  "total": 8918272,
+  "embedding": 2097152,
+  "non_embedding": 6821120
+ },
+ "dataset": {
+  "version": "0.13.0",
+  "sha256": {
+   "en/probe.txt": "0096a87e6c6f7ee0fb4b732f30c46056e8c93b42ee2092f2c7d418814b851205",
+   "en/train.txt": "f4a9682dab7e2a915694212d62052579314fb3c68ad6b083a117fbedce503b37",
+   "en/valid.txt": "30f6e2ef0b33e14fab1d0c3337830ba0cca700d1b4555d2bbba3c78f6c2a63cf",
+   "es/probe.txt": "329a54e35890e5803c5500b59a9e1f6bfb6ff8e42f095e12cd8355682a2f4aa2",
+   "es/train.txt": "37e7e8e9f2384f6ed4caa8b947a31eb5fccde89627093d75f755f9e0ff74a7f8",
+   "es/valid.txt": "6ce1282d1ffd68c61f14e32b13b551d76b0d65df778eceddca557391bf0c29e7",
+   "pl/probe.txt": "3b197dcfd60d1d51a6706f897466e4a6823d7dc63bd50a99c74216de97243891",
+   "pl/train.txt": "10be56643100d8dbb2a59108dfea0941cfb2a54a10d2bc403b5d68a6dc6cd7a1",
+   "pl/valid.txt": "bf05fc03b9a4cb48fefeb94121e402a93465b2144ff696c5c3ee9bb736c98ac0",
+   "uk/probe.txt": "fa1fa00846dee36e13a7ebe1fd1c407af2559897ca70a51f9de1cacf4c8bfa8b",
+   "uk/train.txt": "08eaba72cf19ec3b591d14e9855a360b320f4acc04b91165cf75b4cf61492c6d",
+   "uk/valid.txt": "cc69e7f2f7066bbbe5925c99a5d1e1b679edf511c0d2185a9ee7a2059e990a16"
+  },
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 1049114,
+  "train_tokens": 97593057,
+  "weights": {
+   "estimate": 5,
+   "arithmetic": 5,
+   "game": 5,
+   "history": 5,
+   "name": 5,
+   "measure": 5,
+   "propername": 5,
+   "clock": 5,
+   "mind": 5,
+   "explain": 5,
+   "words": 5,
+   "science": 5,
+   "followup": 5,
+   "spelling": 5,
+   "program": 5,
+   "episode": 5,
+   "define": 5,
+   "predict": 5,
+   "geography": 5,
+   "relation": 5,
+   "meaning": 5,
+   "calendar": 5,
+   "hello": 5,
+   "form": 5,
+   "known": 5,
+   "symbolic": 5,
+   "newword": 5,
+   "unknown": 5,
+   "people": 5,
+   "steps": 5,
+   "numbers": 5,
+   "grid": 5,
+   "conversation": 5,
+   "logic": 5,
+   "defrule": 5,
+   "sequence": 5,
+   "figure": 5
+  },
+  "pool": {
+   "k": 5,
+   "sha256": {
+    "en/train.txt": "c1b5f2508a9a855e2ca77116977faa945799c7e380d2c755b00c0261c61aebd3",
+    "en/types.json": "c6762a72b54f395f81abdd7be11997855839b3f762ed09146ce806c6922f8840",
+    "es/train.txt": "7533d1ad1b2486233c74e41bd1ec9a878ad0ca3af8b4129c7358d816853ab124",
+    "es/types.json": "84de6220c9557f654c1f3b42099f9f3e527bc1f72911056f6c187d7f7a023f40",
+    "pl/train.txt": "7a5036bc305dd18f73991af28b9af4258fd040987a6b722d7fcce4c0ea1d2da5",
+    "pl/types.json": "ecfd94323c1cd8711c3233cd992fb2e62a7ed9e9bbf389ad5a59767cef898114",
+    "uk/train.txt": "cc6b1c8517f60fa861d6a3059cfdb1bf3b1fa190307cbb25ec1cc9be4bb14e44",
+    "uk/types.json": "941ab0830a38adbf24eb1dbbbc2a675c611ce3293d2c354503d9ef4eef3a590b"
+   },
+   "languages": {
+    "en": {
+     "release_train": 50980,
+     "stories": 94358,
+     "talks": 15150,
+     "records": 160488
+    },
+    "es": {
+     "release_train": 51545,
+     "stories": 94243,
+     "talks": 15106,
+     "records": 160894
+    },
+    "pl": {
+     "release_train": 51845,
+     "stories": 94340,
+     "talks": 15164,
+     "records": 161349
+    },
+    "uk": {
+     "release_train": 55750,
+     "stories": 94385,
+     "talks": 15154,
+     "records": 165289
+    }
+   }
+  },
+  "dropped": {
+   "records": 226,
+   "tokens": 1557369
+  },
+  "eval_records": {
+   "valid/en": 2543,
+   "valid/es": 2570,
+   "valid/pl": 2480,
+   "valid/uk": 2857,
+   "probe/en": 739,
+   "probe/es": 747,
+   "probe/pl": 759,
+   "probe/uk": 722,
+   "train/en": 8022,
+   "train/es": 8042,
+   "train/pl": 8065,
+   "train/uk": 8262
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-d0.13.0-chat",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "dataset": {
+   "version": "0.13.0",
+   "sha256": {
+    "en/train.txt": "f4a9682dab7e2a915694212d62052579314fb3c68ad6b083a117fbedce503b37",
+    "es/train.txt": "37e7e8e9f2384f6ed4caa8b947a31eb5fccde89627093d75f755f9e0ff74a7f8",
+    "pl/train.txt": "10be56643100d8dbb2a59108dfea0941cfb2a54a10d2bc403b5d68a6dc6cd7a1",
+    "uk/train.txt": "08eaba72cf19ec3b591d14e9855a360b320f4acc04b91165cf75b4cf61492c6d"
+   }
+  },
+  "tokenizer_sha256": "c08b4effcdab2a2c6aa7205571f911cd391f4e3d88ef670a51549cd52dc6bdb0"
+ },
+ "steps": 25880,
+ "git": {
+  "commit": "9df7ea195e7dee7a697bdbf5df9595b3fccd7f8e",
+  "branch": "train/fresh-records",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-17T22:37:11",
+ "resumed": [
+  {
+   "at": "2026-12-18T00:34:59",
+   "step": 6568,
+   "git": {
+    "commit": "9df7ea195e7dee7a697bdbf5df9595b3fccd7f8e",
+    "branch": "train/fresh-records",
+    "dirty": false
+   },
+   "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "torch": "2.13.0+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "tokenizers": "0.22.2",
+    "numpy": "2.5.0",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "driver": "595.99.02",
+    "gpu_memory_gb": 23.6
+   }
+  }
+ ],
+ "plateau": {
+  "patience": 3,
+  "min_gain": 0.005,
+  "max_steps": 40000,
+  "best": 0.7708608168112729,
+  "waited": 3,
+  "stop_at": 25880
+ },
+ "chat_steps": 1294,
+ "ended": "2026-12-18T01:05:18",
+ "seconds": 2329,
+ "tokens": 370945380,
+ "train_seconds": 2095,
+ "tokens_per_second": 177077,
+ "best_epoch": 0,
+ "result": {
+  "train": {
+   "bpc": 0.20407122517403709,
+   "bpc_text": 0.21295218167686364,
+   "bpc_answers": 0.1711989513556933,
+   "accuracy": 0.629796196727185
+  },
+  "valid": {
+   "bpc": 0.24012819406430194,
+   "bpc_text": 0.24661951483206696,
+   "bpc_answers": 0.21545267563793066,
+   "accuracy": 0.5544797689672362
+  },
+  "probe": {
+   "bpc": 0.3289548885400684,
+   "bpc_text": 0.32769454908021073,
+   "bpc_answers": 0.3331649092135467,
+   "accuracy": 0.550357090588695
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.21020825277947752,
+    "bpc_text": 0.2442550887843185,
+    "bpc_answers": 0.08178895944699621,
+    "accuracy": 0.8888678947485841,
+    "bpc_format": 0.004032185282620333
+   },
+   "probe": {
+    "bpc": 0.30257307107731185,
+    "bpc_text": 0.3274100705576949,
+    "bpc_answers": 0.21277372504129216,
+    "accuracy": 0.8477283800708801,
+    "bpc_format": 0.003113424264691864
+   }
+  }
+ }
+}

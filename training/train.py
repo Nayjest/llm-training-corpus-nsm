@@ -42,6 +42,19 @@ it changes a run whose config leaves it out):
   [train] eval_steps  also evaluate every this many steps, inside epochs
   [train] eval_types  each evaluation also keeps, per record type of
                       valid and probe, the sums `evaluate.type_sums` makes
+  [data] pool         K: train reads training/pools/d<version>-xK/ instead
+                      of the release's train (training/pool.py builds it
+                      when missing): K times the stories and talks, drawn
+                      anew, and the types that draw the same texts with any
+                      seed (`pool.FIXED`) read K times an epoch, so every
+                      type comes as often as in a run on the release and a
+                      story K times less often; `weights` still overrides
+  [train] plateau     {patience, min_gain, max_steps}: how long to train is
+                      found, not set. The learning rate holds while valid
+                      answers improve; once `patience` evaluations in a row
+                      (every `eval_steps`) gain less than `min_gain` on the
+                      best so far, it decays over the `decay` share of the
+                      run and the run stops; at most `max_steps`
 
 The skill stream (`data.SkillStream`), what the foundations research
 found teaches symbolic skills, on in a config with a `[skills]` share:
@@ -81,7 +94,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import common, data, evaluate, samples, tokenizer
+from training import common, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, sizes
 
@@ -107,6 +120,39 @@ def step_counts(rows_of, batch: int, epochs: int, steps: int | None = None) -> l
         counts.append(math.ceil(rows_of(len(counts)) / batch))
     counts[-1] -= sum(counts) - steps
     return counts
+
+
+class Plateau:
+    """`[train] plateau`: the step to stop at, found from the evaluations. Valid answers
+    that gain at least `min_gain` on the best so far keep the learning rate held; after
+    `patience` evaluations in a row without such a gain the run decays over the `decay`
+    share of its steps, the hold being the rest: it stops at step / (1 - decay)."""
+
+    def __init__(self, cfg: dict, decay: float, saved: dict | None = None):
+        self.patience = int(cfg.get("patience", 3))
+        self.min_gain = float(cfg.get("min_gain", 0.005))
+        self.decay = decay
+        saved = saved or {}
+        self.best = saved.get("best", -1.0)
+        self.waited = saved.get("waited", 0)
+        self.stop_at = saved.get("stop_at")
+
+    def state(self) -> dict:
+        return {"best": self.best, "waited": self.waited, "stop_at": self.stop_at}
+
+    def seen(self, accuracy: float, step: int) -> int | None:
+        """After an evaluation at `step`: the step to stop at, when this one makes the plateau."""
+        if self.stop_at is not None:
+            return None
+        if accuracy >= self.best + self.min_gain:
+            self.best, self.waited = accuracy, 0
+            return None
+        self.best = max(self.best, accuracy)
+        self.waited += 1
+        if self.waited < self.patience:
+            return None
+        self.stop_at = math.ceil(step / (1 - self.decay))
+        return self.stop_at
 
 
 def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
@@ -288,7 +334,16 @@ def main() -> None:
 
     print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
     types = {lang: data.types(lang) for lang in langs}
-    train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
+    k_pool = int(d.get("pool") or 0)
+    pool_meta = None
+    if k_pool:
+        pool_meta = pool.ensure(langs, k_pool)
+        train_all = []
+        for lang in langs:
+            texts, kinds = pool.records(version, k_pool, lang)
+            train_all += data.encode(tok, lang, "train", kinds, texts)
+    else:
+        train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
     fit = data.fitting(train_all, m["context"])
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
@@ -298,6 +353,8 @@ def main() -> None:
         # the stream draws these anew; the release's fixed records would only repeat them,
         # and a few of their problems are held out (`data.is_test`)
         weights.setdefault(stream.gens.replaces, 0)
+    if k_pool:
+        weights = {**{kind: k_pool for kind in pool.FIXED & {r.type for r in fit}}, **weights}
     first = {k: int(v) for k, v in (d.get("first") or {}).items()}
     if min([*weights.values(), *first.values()], default=0) < 0:
         raise SystemExit(f"data.weights and data.first count reads: {weights} {first}")
@@ -355,10 +412,13 @@ def main() -> None:
         skill_shares[e] = float(held[at].sum() / held.sum())
         return seqs, float(held.float().mean())
 
-    steps = None if (a.smoke or a.epochs) else t.get("steps")
+    plateau = Plateau(t["plateau"], t["decay"], (state or {}).get("plateau")) if t.get("plateau") else None
+    steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if plateau else t.get("steps"))
     counts = step_counts(epoch_rows, t["batch"], epochs, steps)
     epochs = len(counts)
     total_steps = sum(counts)
+    if plateau and plateau.stop_at:
+        total_steps = plateau.stop_at
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -369,6 +429,9 @@ def main() -> None:
         "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
                     **({"weights": weights} if weights else {}),
+                    **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
+                                 "languages": {lang: pool_meta["languages"][lang] for lang in langs}}}
+                       if pool_meta else {}),
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
@@ -434,11 +497,23 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "skills": stream.state() if stream else None,
+                    "plateau": plateau.state() if plateau else None,
                     "seconds": time.perf_counter() - start, "paused": paused}, ckpt / "last.tmp")
         (ckpt / "last.tmp").replace(ckpt / "last.pt")     # never half a file, if the machine goes
 
     eval_every = t.get("eval_every", 1)
     eval_steps = t.get("eval_steps")
+    if plateau and not eval_steps:
+        raise SystemExit("train.plateau needs train.eval_steps: the evaluations it reads")
+
+    def plateaued(results: dict) -> None:
+        """Whether this evaluation makes the plateau: then the run decays and stops sooner."""
+        nonlocal total_steps
+        stop = plateau.seen(results["valid/mean"]["accuracy"], step) if plateau else None
+        if stop:
+            total_steps = stop
+            append_jsonl(metrics, {"kind": "plateau", "step": step, "stop_at": stop, **plateau.state()})
+            print(f"  plateau at step {step}: decaying to step {stop}", flush=True)
     final_results = final_scored = final_made = final_vocab = None
     # loss and token counts accumulate on the GPU and are read back only
     # when a row is logged; a read-back per step would drain the pipeline
@@ -454,6 +529,8 @@ def main() -> None:
         end = min(len(seqs), counts[epoch - 1] * t["batch"])      # short of len(seqs) when `steps` cuts it
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
+            if step >= total_steps:            # resumed after the plateau's last step
+                break
             batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
@@ -488,9 +565,12 @@ def main() -> None:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
                           f"lr {row['lr']:.2e} {row['tokens_per_second']:,} tok/s", flush=True)
                 window = new_window(now)
-            if eval_steps and step % eval_steps == 0 and not (epoch_evaluates and b + t["batch"] >= end):
+            if eval_steps and step % eval_steps == 0 and not (epoch_evaluates and b + t["batch"] >= end) \
+                    and step < total_steps:
                 pause = time.perf_counter()
-                eval_row(step, round(epoch - 1 + (b + t["batch"]) / len(seqs), 4), tokens + int(window["n"]))
+                inside, _ = eval_row(step, round(epoch - 1 + (b + t["batch"]) / len(seqs), 4),
+                                     tokens + int(window["n"]))
+                plateaued(inside)
                 took = time.perf_counter() - pause
                 paused += took
                 window["time"] += took          # tokens a second count training only
@@ -500,10 +580,14 @@ def main() -> None:
                 save(epoch - 1, b + t["batch"], tokens + int(window["n"]))
                 saved = time.perf_counter()
                 paused += saved - pause
+            if step >= total_steps:            # a plateau ended the run inside this epoch
+                break
         pause = time.perf_counter()
         results = None
-        if epoch_evaluates:
+        stopped = step >= total_steps and epoch < epochs
+        if epoch_evaluates and not stopped:
             results, scored_epoch = eval_row(step, epoch, tokens + int(window["n"]))
+            plateaued(results)
             made = samples.continue_(model, tok, eos, prompts)
             vocab_epoch = samples.vocabulary(made, known)
             common.write_json(folder / "samples" / f"epoch{epoch:02d}.json",
@@ -522,6 +606,8 @@ def main() -> None:
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
         window["time"] = time.perf_counter()
+        if step >= total_steps:
+            break
 
     # The chat phase (§7 of the proposal): a short tail of training on the
     # chat layout only, with the loss on assistant turns alone, so the
@@ -555,6 +641,8 @@ def main() -> None:
         vocab = samples.vocabulary(final_samples, known)
     else:
         final_samples, vocab = final_made, final_vocab
+    if plateau:                            # the epochs it read, not the most max_steps allowed
+        epochs = round(step / counts[0], 2)
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
@@ -563,6 +651,8 @@ def main() -> None:
     if final_skills:
         summary["skills"] = {**final_skills, "passed_at": dict(sorted(stream.passed.items()))}
     write_json(out / "summary.json", summary)
+    if plateau:                            # the steps it took, not the most it could
+        info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
     info.update({"status": "done", "chat_steps": chat_steps,
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
                  "seconds": round(seconds), "tokens": tokens,

@@ -185,6 +185,35 @@ quote that was never said. It replies to a lower-case Ukrainian
 question in Polish or Spanish, and names «Рим.» or «Токіо.» as the
 capital of France.
 
+[`qwen3-s-c-fresh`](configs/qwen3-s-c-fresh.toml) is S on fresh
+records. It reads the release's train records plus five times as many
+stories and talks, all new and none shared with valid or probe
+([pool.py](pool.py), `python -m training.pool 5`). The other types give
+the same texts with any seed, so their release records are read five
+times as often instead. The learning rate is held until a plateau: three
+evaluations in a row (one every 1,294 steps, an epoch of `qwen3-s-c`),
+each adding under 0.5 points of valid answers to the best so far. That
+came at step 20,704, so the run decayed to step 25,880, twice the steps
+of `qwen3-s-c`. It took 35 minutes on one RTX 3090.
+
+| run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 164/383, 376 turns ended | 176/383 | 25/48 |
+| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 179/383, 372 turns ended | 181/383 | 25/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 182/383, 378 turns ended | 189/383 | 30/48 |
+
+At the same step, fresh records gave the same valid answers as the
+release read again: 58.1% and 58.3% at step 2,588, 73.4% and 73.6% at
+10,350, both before the decay. Ten epochs do not yet wear the release
+out for S. The fresh records paid off in the longer run: S trained twice
+as long nearly matches M on the template bench (179 and 182 of 383) and
+beats it on valid in the template. Its count, why and rules cases gain
+the most. It loses in the corpus format. Its chat phase is 5% of the
+steps, so it is twice as long, and it takes valid answers in the record
+format from 83.0% at step 24,586 down to 55.4%. Reading the release for
+20 epochs has not been measured, so it is not yet known whether the
+release alone would do as well.
+
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
 the chat phase, B the layouts mixed from the start, C both — each to be

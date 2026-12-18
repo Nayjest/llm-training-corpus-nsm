@@ -234,8 +234,10 @@ def _save_cached(path: Path, found: list[Record]) -> None:
         pass                       # a cache that cannot be written must not stop a run
 
 
-def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None = None) -> list[Record]:
-    texts = records(lang, split)
+def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None = None,
+           texts: list[str] | None = None) -> list[Record]:
+    """A split's records, tokenized: the release's, or the given `texts` (a pool's)."""
+    texts = records(lang, split) if texts is None else texts
     path = _cache_path(tok, lang, split, texts)
     cached = _load_cached(path, len(texts))
     if cached is not None:
