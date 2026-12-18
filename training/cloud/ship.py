@@ -45,7 +45,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         if run.get("command"):
             continue
         d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
-        tokenizer.ensure(d["vocab"], version, d.get("names", True))
+        tokenizer.for_data(d, version)
     files = tracked("nsm", "training")
     if any(run.get("command") for run in runs):
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips

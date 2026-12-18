@@ -1,0 +1,48 @@
+# qwen3-s-skills with every digit a token of its own (tokenizers/bpe8k-d<version>-chat-digits,
+# `--digits` in training/tokenizer.py): 2187 is 2 1 8 7, as on the byte tokens the
+# foundations experiments taught their skills on. Everything else is qwen3-s-skills,
+# so the two compare step for step: the same steps, rows and share of skill rows.
+name = "qwen3-s-skills-digits"
+
+[model]
+arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4              # full multi-head attention
+head_dim = 64
+ffn = 768                 # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
+digits = true             # every digit a pre-token of its own: no token holds a digit with anything else
+weights = { symbolic = 0 }  # the stream draws these anew (train.py leaves them out anyway)
+
+[train]
+epochs = 10               # what `steps` replaces
+steps = 12300             # as the foundations arms: just short of 10 epochs of the corpus as released
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2            # epochs between evaluations; the last two epochs always evaluate
+eval_steps = 250          # and every 250 steps: each skill's steps to 90%, at this resolution
+eval_types = true         # each evaluation also sums bits and answers per record type
+
+[skills]
+share = 0.01              # of the rows: the release's symbolic records were 0.87% of the tokens,
+                          # neutral for the rest of the corpus; 5% cost twice their share (F10).
+                          # About 570 records a skill over 79 kinds: few will pass (F17,
+                          # "The skill stream" in training/README.md)
+schedule = "uniform"      # catalogue C3 found no schedule that ends above it (F17)
+generators = "symbolic"   # nsm/core/symbolic.py: all its kinds, in the [data] languages
+eval_records = 512        # held-out records per skill at each evaluation (rule 3)
