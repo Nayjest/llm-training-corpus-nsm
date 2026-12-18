@@ -95,6 +95,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Organizations](docs/proposals/organizations.md) | proposed: an organization, an owner, a worker, a customer, a product and a service, a first pack, then the names of companies and brands |
 | [Chat](docs/proposals/chat.md) | proposed: a chat template, layouts mixed from the start and a short chat phase, an experiment on the order, and `training.chat` to talk to a model |
 | [Chat turns](docs/proposals/chat-turns.md) | accepted, being built: records for the turns the chat-phase models fail on — a bare «Чому?», «А Катя?» and «А хто ще?», arithmetic in digits, and openings with no text |
+| [Chat gaps](docs/proposals/chat-gaps.md) | accepted, being built: what the 0.13.0 chat models still get wrong — facts in every shape, what the corpus knows about a thing asked with no text, typed input and typos, questions about the chat, steps for two operations and sums in words, and benching chats in real turns |
 | [Graph in the explorer](docs/proposals/explorer-graph.md) | built: the explorer's Graph tab — why an answer is given (or not), where each fact comes from, what if a file or sentence is taken away |
 
 ## 1. Why
