@@ -477,47 +477,69 @@ def is_test(key: str) -> bool:
 
 
 class Symbolic:
-    """The skill generators of `nsm.core.symbolic`, the corpus's 27 kinds:
-    per kind, (rng, lang) to a problem, the problem's canonical key, and
-    its text in the corpus format ("> question", then "< answer").
-    `replaces` is the release's record type these generators draw anew."""
+    """The skill generators of `nsm.core.symbolic`. A source of skills
+    gives its `kinds`, the `facts` among them, and `draw(kind, rng, lang,
+    split)`: the text of one fresh record in the corpus format ("> question",
+    then "< answer") and its problem's canonical key, a train or a test
+    problem as `split` says (a table of facts has no split). `replaces`
+    is the release's record type these generators draw anew.
+
+    Where `nsm.core.symbolic` streams records itself (`draw`, `is_fact`:
+    the pilot's catalogue, 79 kinds), its own split is used. Before it
+    does (27 kinds), the split is made here: the same rule, a problem drawn
+    again until it lands on its split."""
 
     name = "symbolic"
     replaces = "symbolic"
+    _facts: frozenset | None = None          # the same in every instance: found once
 
     def __init__(self):
         from nsm.core import symbolic
         self.module = symbolic
         self.kinds = tuple(symbolic.KINDS)
+        self.streams = hasattr(symbolic, "draw") and hasattr(symbolic, "is_fact")
         self.languages: dict = {}
 
-    def problem(self, kind: str, rng: random.Random, lang: str):
+    @property
+    def facts(self) -> frozenset:
+        if Symbolic._facts is None:
+            if self.streams:
+                Symbolic._facts = frozenset(k for k in self.kinds if self.module.is_fact(k))
+            else:
+                Symbolic._facts = frozenset(k for k in self.kinds if self._universe(k) <= FACT_LIMIT)
+        return Symbolic._facts
+
+    def draw(self, kind: str, rng: random.Random, lang: str, split: str) -> tuple[str, str]:
+        """(text, canonical key) of one record of `kind` in `lang` on `split`."""
+        if self.streams:
+            sample = self.module.draw(kind, rng, lang, split)
+            return sample.text, sample.key
+        fact = kind in self.facts
+        for _ in range(10_000):
+            problem = self._problem(kind, rng)
+            key = canonical_key(dataclasses.asdict(problem))
+            if fact or is_test(key) == (split == "test"):
+                return self._text(problem, lang), key
+        raise RuntimeError(f"{kind}: no {split} problem in 10,000 draws")
+
+    # --- before nsm.core.symbolic streams: its 27 kinds, drawn and split here
+    def _problem(self, kind: str, rng: random.Random):
         # the size tier and the wording come from the draw, as `made` takes them from the index
         return self.module._build(kind, rng, rng.randrange(1 << 16))
 
-    def key(self, problem) -> str:
-        return canonical_key(dataclasses.asdict(problem))
-
-    def text(self, problem, lang: str) -> str:
+    def _text(self, problem, lang: str) -> str:
         if lang not in self.languages:
             from nsm.core.realize import Language
             self.languages[lang] = Language.load(lang)
         return self.module.render(self.languages[lang], problem)
 
+    def _universe(self, kind: str, draws: int = 3000) -> int:
+        """Distinct problems in `draws` draws: a lower bound on a kind's universe."""
+        rng = random.Random(f"universe:{kind}")
+        return len({canonical_key(dataclasses.asdict(self._problem(kind, rng))) for _ in range(draws)})
+
 
 GENERATORS = {"symbolic": Symbolic}
-
-
-_UNIVERSES: dict[tuple, int] = {}
-
-
-def universe(gens, kind: str, lang: str, draws: int = 3000) -> int:
-    """Distinct problems in `draws` draws: a lower bound on a kind's universe."""
-    key = (gens.name, kind, lang, draws)
-    if key not in _UNIVERSES:
-        rng = random.Random(f"universe:{kind}")
-        _UNIVERSES[key] = len({gens.key(gens.problem(kind, rng, lang)) for _ in range(draws)})
-    return _UNIVERSES[key]
 
 
 class Uniform:
@@ -599,8 +621,7 @@ class SkillStream:
             raise ValueError(f"skills.kinds names no kind of {generators}: {sorted(unknown)}")
         self.tok, self.langs, self.context, self.eos = tok, list(langs), context, eos
         self.seed, self.share = seed, share
-        self.facts = frozenset(k for k in self.kinds
-                               if universe(self.gens, k, self.langs[0]) <= FACT_LIMIT)
+        self.facts = frozenset(self.gens.facts) & set(self.kinds)
         state = state or {}
         self.schedule = SCHEDULES[schedule](self.kinds, state.get("schedule"))
         self.passed: dict[str, int] = dict(state.get("passed", {}))   # kind → step it first passed
@@ -614,12 +635,7 @@ class SkillStream:
         """(language, text, canonical key) of one record of `kind` whose
         problem is on `split`, "train" or "test"; a table of facts is both."""
         lang = lang or rng.choice(self.langs)
-        for _ in range(10_000):
-            problem = self.gens.problem(kind, rng, lang)
-            key = self.gens.key(problem)
-            if kind in self.facts or is_test(key) == (split == "test"):
-                return lang, self.gens.text(problem, lang), key
-        raise RuntimeError(f"{kind}: no {split} problem in 10,000 draws")
+        return (lang, *self.gens.draw(kind, rng, lang, split))
 
     def records(self, rng: random.Random, tokens: int, weights: dict[str, float]) -> list[Record]:
         """Fresh training records, each skill drawn by its weight, until they

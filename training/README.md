@@ -224,7 +224,7 @@ the main training:
 [skills]
 share = 0.01              # of each epoch's rows
 schedule = "uniform"      # how often each skill comes
-generators = "symbolic"   # nsm/core/symbolic.py: its 27 kinds, in [data] languages
+generators = "symbolic"   # nsm.core.symbolic: all its kinds, in [data] languages
 eval_records = 512        # held-out records per skill at each evaluation
 ```
 
@@ -234,10 +234,9 @@ spreads those rows among the corpus's rows, `share` of them in all (a
 skill row is 96% full, so tokens follow rows closely). A record whose
 problem is held out never enters training: the key leaves out the
 wording, and sorts symmetric operands, so `86+41` is held out together
-with `41+86`. A kind with at most 150 problems (six of the 27: `count_up`,
-`continue_count`, `mul_as_add`, `powers_trace`, `powers_two`,
-`bytes_of_char`) is a table of facts: it trains in full and is tested on
-recall. The stream replaces the release's `symbolic` records. They
+with `41+86`. A kind with at most 150 problems (`count_up`,
+`powers_two`, the times table) is a table of facts: it trains in full
+and is tested on recall. The stream replaces the release's `symbolic` records. They
 would only repeat its problems, and a few of them are held out, so a run
 with the stream leaves them out unless `[data] weights` names them. In
 a config with `layouts`, skill records are read as chat or corpus,
@@ -274,10 +273,16 @@ Only `uniform` exists now (`data.SCHEDULES`). Catalogue C3
 it with mastery gates and replay, gates by the prerequisite graph, and
 sampling by learning progress. Whichever teaches all skills fastest
 plugs into the same hook: a schedule gives the weights each epoch draws
-by and is told every evaluation's per-skill accuracy (`update`). The
-generators are the corpus's 27 kinds for now. The pilot's 81 skills
-come in as `nsm` grows them: a generator is a `problem(kind, rng, lang)`,
-its canonical `key`, and its `text` in the corpus format.
+by and is told every evaluation's per-skill accuracy (`update`).
+
+The skills are whatever `nsm.core.symbolic` holds. Once it streams
+records itself, the stream takes all of the pilot's catalogue (79 kinds,
+13 of them tables of facts). Its `draw(kind, rng, lang, split)` gives a
+record and its key, and nsm makes the split, so the release keeps only
+train problems. Before that, the stream takes the corpus's 27 kinds
+(six tables of facts) and makes the same split itself
+(`data.Symbolic`). Another source of skills is one more class in
+`data.GENERATORS`, with its `kinds`, its `facts` and a `draw` of its own.
 
 [`qwen3-s-skills`](configs/qwen3-s-skills.toml) is `qwen3-s` with the
 stream at 1% of the rows, step for step the foundations arms

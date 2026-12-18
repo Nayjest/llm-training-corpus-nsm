@@ -54,10 +54,11 @@ class Keys(unittest.TestCase):
 
     def test_the_wording_is_no_part_of_the_key(self):
         gens = data.Symbolic()
-        rng = random.Random(1)
-        p = gens.problem("add_column", rng, "en")
-        self.assertNotIn("variant", gens.key(p))
-        self.assertIn('"kind": "add_column"', gens.key(p))
+        en, en_key = gens.draw("add_column", random.Random(1), "en", "train")
+        uk, uk_key = gens.draw("add_column", random.Random(1), "uk", "train")
+        self.assertNotEqual(en, uk)
+        self.assertEqual(en_key, uk_key)
+        self.assertNotIn("variant", en_key)
 
     def test_a_sixteenth_is_held_out(self):
         keys = [data.canonical_key({"kind": "x", "value": i}) for i in range(16_000)]
@@ -109,10 +110,10 @@ class Stream(unittest.TestCase):
         self.assertEqual([r.lang for r in a["add_column"][:4]], ["en", "uk", "en", "uk"])
         for recs in a.values():
             for r in recs:
-                self.assertEqual(len(r.answers), 1)
-                first, last, _ = r.answers[0]
+                self.assertEqual(len(r.answers), r.text.count("\n< "))     # one for each turn
+                first, last, _ = r.answers[-1]
                 self.assertEqual(last, len(r.ids) + 1)          # to the end, <|endoftext|> included
-                self.assertEqual(self.tok.decode(r.ids[first:]).strip(), r.text.split("\n< ", 1)[1])
+                self.assertEqual(self.tok.decode(r.ids[first:]).strip(), r.text.rsplit("\n< ", 1)[1])
 
     def test_an_answer_of_several_lines_is_one_block(self):
         text = "> Repeat exactly: One digit per line: 3 9 8\n< 3\n9\n8."
