@@ -53,6 +53,28 @@ def setup(cfg: dict) -> None:
         print(f"{pub.name} registered at vast.ai: new machines let it in")
 
 
+def running_budgets() -> float:
+    """What the launches still running may yet spend: their budgets less
+    their costs so far. They draw on the same balance as a new launch."""
+    left = 0.0
+    for path in HOME.glob("*/launch.json"):
+        s = common.read_json(path)
+        if s.get("state") == "running":
+            left += max(0.0, s["config"]["budget"] - s.get("cost", 0.0))
+    return left
+
+
+def credit_short(balance: float | None, budget: float, running: float) -> str:
+    """Why a launch should not start, or "". When the credit runs out,
+    vast.ai stops every machine at once: the runs on them start again
+    from nothing once there is credit, and new machines cannot be rented."""
+    if balance is None or balance >= budget + running:
+        return ""
+    others = f" and ${running:.2f} that running launches may still spend" if running else ""
+    return (f"the vast.ai balance is ${balance:.2f}, below this launch's budget of ${budget:.2f}{others}: "
+            f"add credit, lower `budget` in the yml, or pass --any-balance")
+
+
 def offers(cfg: dict) -> None:
     found = vast().offers(cloud_config.filters(cfg), cfg["interruptible"], cfg["offer"]["disk"])
     ranked = cloud_config.choose(found, cfg)
@@ -97,6 +119,8 @@ def main() -> None:
                     help="up: return once every machine has its code; they finish and stop themselves")
     ap.add_argument("--all", action="store_true",
                     help="down: also destroy every instance labelled nsm-, of any launch")
+    ap.add_argument("--any-balance", action="store_true",
+                    help="up: launch even when the balance is below the budgets of this and running launches")
     a = ap.parse_args()
     file_cmds = {"setup", "offers", "up"}
     cfg = cloud_config.load(Path(a.target) if a.target and a.command in file_cmds else cloud_config.DEFAULT) \
@@ -126,7 +150,12 @@ def main() -> None:
     else:
         if a.command == "up":
             source = Path(a.target) if a.target else cloud_config.DEFAULT
-            launch = Launch.create(cfg, source, vast())
+            v = vast()
+            if not a.any_balance:
+                short = credit_short(v.balance(), cfg["budget"], running_budgets())
+                if short:
+                    raise SystemExit(short)
+            launch = Launch.create(cfg, source, v)
             print(f"launch {launch.state['name']}: {len(cfg['runs'])} run(s) on "
                   f"{len(launch.state['machines'])} machine(s), at most ${cfg['budget']}")
             if a.detach:                   # a machine without its code would never stop: wait for that

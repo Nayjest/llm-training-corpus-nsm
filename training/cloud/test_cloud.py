@@ -274,6 +274,38 @@ class Machine(unittest.TestCase):
         hosts = [m["instances"][-1]["machine_id"] for m in launch.state["machines"]]
         self.assertEqual(sorted(hosts), [101, 102, 103])
 
+    def test_no_credit_marks_no_offer_bad(self):
+        import threading
+        from unittest import mock
+        from training.cloud.control import Launch
+        from training.cloud.vast import VastError
+        offers = [{"id": i, "machine_id": 100 + i, "gpu_name": "RTX 3090", "dph_total": 0.2, "inet_down": 1000}
+                  for i in (1, 2)]
+        no_credit = VastError('PUT /v0/asks/1/: 400 {"error":"insufficient_credit"}')
+        vast = mock.Mock(offers=mock.Mock(return_value=offers), create=mock.Mock(side_effect=[no_credit, 11]))
+        launch = Launch.__new__(Launch)
+        launch.vast, launch.renting = vast, threading.Lock()
+        launch.cfg = cfg(gpus={"RTX 3090": 1.0})
+        m = {"name": "m1", "instance": None, "instances": [], "events": [], "state": "renting"}
+        launch.state = {"name": "t", "cost": 0.0, "machines": [m]}
+        said = []
+        launch.event = lambda m, text: said.append(text)
+        with mock.patch("training.cloud.control.bad_hosts", return_value={}):
+            launch.rent(m)                          # the first offer fails for the account: none other is tried
+            self.assertEqual((m["instance"], vast.create.call_count), (None, 1))
+            self.assertEqual(launch.state["bad_offers"], [])
+            launch.rent(m)                          # credit added: the same offer is rented
+        self.assertEqual(m["instance"], 11)
+        self.assertEqual(sum("no credit" in s for s in said), 1)
+        self.assertNotIn("no_credit_said", m)
+
+    def test_a_launch_needs_credit_for_its_budget_and_the_running_ones(self):
+        from training.cloud.__main__ import credit_short
+        self.assertEqual(credit_short(10.0, 8.0, 0.0), "")
+        self.assertEqual(credit_short(None, 8.0, 0.0), "")    # balance unknown: no check
+        self.assertIn("$1.97, below this launch's budget of $8.00", credit_short(1.97, 8.0, 0.0))
+        self.assertIn("$6.68 that running launches", credit_short(10.0, 5.0, 6.68))   # two launches, one balance
+
     def test_endpoints_the_own_port_first_then_the_proxy(self):
         proxy = {"ssh_host": "ssh4.vast.ai", "ssh_port": 12345}
         self.assertEqual(endpoints(proxy), [("ssh4.vast.ai", 12345)])

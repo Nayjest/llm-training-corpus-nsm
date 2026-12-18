@@ -424,6 +424,11 @@ class Launch:
             try:
                 instance = self.vast.create(offer["id"], body)
             except VastError as e:
+                if "insufficient_credit" in str(e):    # the account, not the offer: keep the offer
+                    if not m.get("no_credit_said"):
+                        self.event(m, "the vast.ai account has no credit: renting waits until there is some")
+                        m["no_credit_said"] = True
+                    return
                 self.event(m, f"offer {offer['id']} not rented: {str(e)[:120]}")
                 bad.add(offer["id"])
                 continue
@@ -437,6 +442,7 @@ class Launch:
                                    "inet_down": offer.get("inet_down")})
             self.event(m, f"rented {offer.get('gpu_name')} at ${price:.3f}/h "
                           f"({offer.get('geolocation')}), instance {instance}")
+            m.pop("no_credit_said", None)
             break
         self.state["bad_offers"] = sorted(bad)
 
