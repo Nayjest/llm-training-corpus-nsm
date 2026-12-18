@@ -205,11 +205,31 @@ are learned in all 3 seeds:
 | `div_floor` | 4,500 | best 83% | 88% |
 
 Long division, for example: `248//8` → `24//8=3 r0 ; 8//8=1 r0 ;
-248//8=31`. Three are not learned in 10,000 steps: `div_steps` (best
-76%), `progressions_next` (40–80%) and `progressions_nth` (79–89%); a
-second round records the model's mistakes in each result to find the
-line that fails. The catalogue now stands at 76 of 81 learned, in one
-pass or with written steps.
+248//8=31`.
+
+**What the steps still missed, and why.** Each result now keeps the
+model's mistakes and its first wrong line (rule 8). `div_steps` (best
+76%) and the progressions failed on a fact line no training record
+shows: with 563 and 198 problems, a held-out record's division or sum
+is often in no training record, and the model writes `87//9=9 r8` for
+`87//9=9 r6`. On wider generators (`traces.WIDE`) the lines recur:
+
+| skill | change | median steps to 90% |
+|---|---|---:|
+| `continue_count` | the prompt says how many numbers to write | 250 |
+| `oct_enc` | repeated division by 8 | 750 |
+| `div_steps` | divisors 2–12, quotients 3–60 (the pilot: 2–9, 3–15) | 1,000 |
+| `hex_enc` | repeated division by 16 (one pass: 9,750) | 2,000 |
+| `progressions_nth` | first terms to 99, steps to 30 | 2,250 |
+
+`progressions_next` stops at exactly 0.557 in every seed: its 40
+geometric problems leave 2–3 held out, all failed. With 396 it reaches
+75–87%; its remaining mistakes subtract three- and four-digit numbers
+in one line, which a trace should split into column steps.
+
+**80 of the 81 skills are learned**, 67 in one pass and 13 with written
+steps, a prompt that says what to write, or a wider generator. Second
+round and wide arm: 30 runs, $0.46.
 
 ## Reproduce
 

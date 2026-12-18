@@ -32,7 +32,7 @@ approval before it runs.
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
 | #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
 | #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
-| #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps teach ten of the thirteen left (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
+| #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps, decidable prompts and wider generators teach all but one of the fourteen left: 80 of 81 (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
@@ -161,8 +161,17 @@ are optimiser steps at batch 256.
   76 of the 81 skills are learned. Steps carry to longer inputs where
   each line stays the same size (expressions, shifts, division: 88–99%)
   and not where the lines grow with the input (binary, large products,
-  the ring: 3–26%). `div_steps` and the two progressions are not yet
-  learned.
+  the ring: 3–26%). A trace teaches only if its fact lines recur in
+  training: in the pilot's small universes (`div_steps` 563 problems,
+  `progressions_next` 198) half or all of the held-out records have a
+  fact line no training record shows, and the model's first wrong line
+  is that fact (`87//9=9 r8`). On wider generators `div_steps` is
+  learned in 1,000 steps and `progressions_nth` in 2,250; told how many
+  numbers to write, `continue_count` in 250; octal and hexadecimal by
+  repeated division in 750 and 2,000. With all of these, 80 of the 81
+  skills are learned. The last, `progressions_next`, reaches 75–87%:
+  its geometric lines subtract three- and four-digit numbers in one
+  line, which is not a fact the model learns alone.
 - **F17. In one model, a schedule that takes data off mastered skills
   learns more of them and forgets a third.** One 0.8M model trained on
   all 81 skills for 40,000 steps passes 50 at the end with a uniform
@@ -236,8 +245,8 @@ are optimiser steps at batch 256.
 In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 
 1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14, F16):
-   76 of 81 learned; `div_steps`, the progressions, `oct_enc` and
-   `continue_count` in a second round.* All 81 pilot skills,
+   80 of 81 learned, in one pass or with written steps; `progressions_next`
+   at 75–87%.* All 81 pilot skills,
    each trained alone with fresh records, a canonical prompt, and a
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need

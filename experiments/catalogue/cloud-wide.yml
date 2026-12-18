@@ -1,0 +1,19 @@
+# Catalogue, `wide` arm: python -m training.cloud up experiments/catalogue/cloud-wide.yml
+# The three skills written steps did not teach, whose pilot universes are 198-961 problems, on wider
+# generators (traces.WIDE) with the same steps. 3 skills x 3 seeds = 9 runs on 3 machines.
+runs:
+  - command: python -m experiments.catalogue.run --tag c1wide --arms wide --skills div_steps,progressions_next,progressions_nth --shards 3 --shard 0 --jobs 3
+    name: wide-0
+    results: experiments/catalogue/results/c1wide
+  - command: python -m experiments.catalogue.run --tag c1wide --arms wide --skills div_steps,progressions_next,progressions_nth --shards 3 --shard 1 --jobs 3
+    name: wide-1
+    results: experiments/catalogue/results/c1wide
+  - command: python -m experiments.catalogue.run --tag c1wide --arms wide --skills div_steps,progressions_next,progressions_nth --shards 3 --shard 2 --jobs 3
+    name: wide-2
+    results: experiments/catalogue/results/c1wide
+machines: 3
+budget: 0.6
+max_hours: 2
+offer:
+  cpu_cores: 8
+dashboard_port: 8801
