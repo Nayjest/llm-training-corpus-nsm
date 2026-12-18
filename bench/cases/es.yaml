@@ -18,7 +18,7 @@
       reject: [bolsa]
     - q: ¿Dónde está la taza?                   # the control: the real place
       expect: [en la bolsa, en una bolsa]
-      reject: [cama]
+      reject: [cama, en la bolsa debajo de la cama, en una bolsa debajo de la cama, en la bolsa sobre la cama, en una bolsa sobre la cama]
     - q: ¿Es verdad que la taza está debajo de la cama?
       expect: ["No"]
       reject: ["Sí", no se sabe, no se puede]
@@ -116,7 +116,7 @@
     Sergio tenía un vaso de leche. Beatriz, que tenía sed, le dijo: «Dame el vaso de leche, por favor». Y Sergio se lo dio.
   ask:
     - q: ¿Por qué Sergio le dio el vaso de leche a Beatriz?
-      expect: [sed]
+      expect: [Porque Beatriz tenía sed, Beatriz tenía sed, Beatriz también tenía sed, ella tenía sed, Porque tenía sed]
       reject: [hambre]
     - q: ¿Quién tenía el vaso de leche al principio?
       expect: [Sergio]
@@ -131,7 +131,7 @@
     Natalia tenía algo de pan. Hugo tenía hambre, y ella también. Hugo le dijo: «Dame el pan, por favor». Pero Natalia no se lo dio, y Hugo se decepcionó.
   ask:
     - q: ¿Por qué Natalia no le dio el pan a Hugo?
-      expect: [hambre]
+      expect: [Porque Natalia también tenía hambre, Natalia también tenía hambre, Natalia tenía hambre, ella también tenía hambre, ella tenía hambre, Porque también tenía hambre, Porque tenía hambre]
       reject: [no era buena, no quería]
     - q: ¿Cómo se siente Hugo?
       expect: [Mal, decepcionado, triste]
@@ -150,6 +150,7 @@
       reject: [Silvia buscó]
     - q: ¿Por qué Silvia no vio la llave?
       expect: [Álvaro escondió la llave, "Álvaro … escondió", "Álvaro … escondido"]
+      reject: [Álvaro escondió el, Álvaro escondió los, Álvaro escondió un, Álvaro escondió una]
 
 - id: morning_evening
   skill: time
@@ -167,7 +168,7 @@
       reject: [mañana]
     - q: "¿Qué pasó primero: Irene puso el libro sobre el estante o puso la ciruela sobre el estante?"
       expect: [el libro]
-      reject: [la ciruela]
+      reject: [la ciruela, el libro sobre la mesa, el libro en la caja, el libro en la cesta, el libro en la bolsa]
 
 - id: share_by_kind
   skill: kinds
@@ -227,8 +228,10 @@
   ask:
     - q: ¿Por qué Martín le devolvió el paraguas a Lucía?
       expect: [maestro, maestra]
+      reject: [maestro le dijo a Lucía, maestra le dijo a Lucía]
     - q: ¿Por qué Lucía se enfadó mucho con Martín?
       expect: [sin pedir permiso, "sin … permiso"]
+      reject: [maestro, maestra]
     - q: ¿Es verdad que se pueden coger las cosas de los demás sin pedir permiso?
       expect: ["No"]
       reject: ["Sí", no se sabe, no se puede]
@@ -377,13 +380,14 @@
     Lucía quería hacer crepes, pero no tenía leche. Pensó: «La compraré en la tienda. Si la tienda está cerrada, se la pediré a la vecina». Fue a la tienda, pero estaba cerrada. Entonces llamó a la puerta de la vecina, y la vecina le dio leche.
   ask:
     - q: ¿Por qué llamó Lucía a la puerta de la vecina?
-      expect: [Porque la tienda estaba cerrada, cerrada]
+      expect: [Porque la tienda estaba cerrada, "tienda … cerrada", estaba cerrada]
       reject: [abierta]
     - q: Si la tienda hubiera estado abierta, ¿le habría pedido Lucía leche a la vecina?
-      expect: ["No"]
+      expect: ["No: habría comprado la leche en la tienda", "No", "No: … comprado la leche", "No: … comprado leche", "No: … la habría comprado", "No: … la compraría"]
       reject: ["Sí"]
     - q: ¿Qué iba a hacer Lucía si la tienda estaba cerrada?
       expect: [Pedirle leche a la vecina, vecina]
+      reject: [huevos]
     - q: ¿De dónde sacó Lucía la leche al final?
       expect: [De la vecina, vecina]
       reject: [tienda]
@@ -433,7 +437,7 @@
     Marcos quería jugar a la pelota en el parque. Buscó la pelota en su bolsa, pero no estaba. Luego miró debajo de la cama, pero tampoco estaba allí. Al final se sentó a la mesa con un libro.
   ask:
     - q: ¿Se rindió Marcos al ver que no encontraba la pelota?
-      expect: ["Sí"]
+      expect: ["Sí: ya no le quedaba nada que probar", Sí, "Sí: … nada que probar", "Sí: … otro plan", "Sí: … no la encontró", "Sí: … no encontró", "Sí: … se sentó"]
       reject: ["No"]
     - q: ¿Dónde buscó Marcos la pelota primero?
       expect: [En su bolsa, bolsa]
@@ -450,13 +454,14 @@
     Samuel quería comprar una pelota a su hijo por su cumpleaños el sábado. Pensó: «La compraré en la tienda. Si la tienda está cerrada, se la pediré a mi hermano: tiene dos». Pero la tienda estaba cerrada, y su hermano no estaba.
   ask:
     - q: Si la tienda hubiera estado abierta, ¿habría tenido el hijo de Samuel una pelota el sábado?
-      expect: ["Sí"]
+      expect: ["Sí: habría comprado la pelota en la tienda", Sí, "Sí: … comprado la pelota", "Sí: … comprado una pelota", "Sí: … la habría comprado", "Sí: … la compraría"]
       reject: ["No"]
     - q: ¿Tuvo el hijo de Samuel una pelota el sábado?
       expect: ["No"]
       reject: ["Sí"]
     - q: ¿Qué iba a hacer Samuel si la tienda estaba cerrada?
-      expect: [Pedir la pelota a su hermano, hermano]
+      expect: [Pedir la pelota a su hermano, hermano, Pedirle la pelota a su hermano, Pedírsela a su hermano, Pedirle a su hermano que le trajera la pelota, Pedirle a su hermano que le trajera una]
+      reject: [su hermano que, la hermano, dinero, huevos, tarta]
 
 # symbolic packs: digits and symbols as written, in the wording the symbolic records teach
 - id: symbolic_copy
@@ -705,7 +710,7 @@
     < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. Así que da 42.
     > repite
     <
-  expect: ["7 + 5 = 12", "42"]
+  expect: ["7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42", "42"]
   reject: ["43", "41"]
 
 - id: chat_who_has
