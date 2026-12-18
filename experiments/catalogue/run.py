@@ -43,9 +43,11 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
+import torch
+
 from experiments.catalogue import cases as P
-from experiments.catalogue.traces import TRACES
-from experiments.skill_unlock.run import Run, encode, parser
+from experiments.catalogue.traces import NOTES, TRACES
+from experiments.skill_unlock.run import Run, collate, encode, parser
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
 
@@ -124,7 +126,8 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
     `surface_fixed` is the same, except that a record whose answer thinks in
     `<think>` says so in its system line: the pilot gave `chat` and
     `chat_think` one prompt for two output shapes (F12). `trace` is
-    `canonical` with the written steps of `traces.py` as the output."""
+    `canonical` with the written steps of `traces.py` as the output, and
+    the prompt notes that make an answer decidable (`traces.NOTES`)."""
     payload, answer, sc = problem(skill, rng, split, scale)
     surface = arm in ("surface", "surface_fixed")
     lang = rng.choice(P.LANGS) if surface else "en"
@@ -149,6 +152,8 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
             strings = P.STRINGS[lang]
             prompt = prompt.replace(strings["chat_system"], strings["chat_think_system"], 1)
         return rec, prompt, output
+    if arm == "trace" and skill in NOTES:
+        prompt += NOTES[skill](payload, answer)
     prompt, output = prompt + "\n< ", answer
     if arm == "trace" and skill in TRACES:
         output = TRACES[skill](payload, answer)
@@ -188,6 +193,42 @@ def examples(skill: str, arm: str, n: int = 3) -> list[dict]:
     return [dict(zip(("prompt", "output"), texts(skill, arm, rng, "train"))) for _ in range(n)]
 
 
+def text_of(ids) -> str:
+    return bytes(i - 3 for i in ids if i >= 3).decode("utf-8", errors="replace")
+
+
+@torch.no_grad()
+def mistakes(run: "CatalogueRun", name: str, n: int = 8) -> list[dict]:
+    """Up to n held-out records the model gets wrong: the prompt, the
+    answer, the model's own reading (each output byte given the right
+    ones before it, which is the greedy output up to its first slip),
+    and the first line (`" ; "`-separated) where they differ."""
+    run.model.eval()
+    found = []
+    data = run.test_set(name)
+    for i in range(0, len(data), 512):
+        ids, lab = collate(data[i:i + 512], run.device)
+        with torch.autocast(run.device, dtype=torch.bfloat16, enabled=run.device == "cuda"):
+            pred = run.model(ids)[:, :-1].argmax(-1)
+        tgt = lab[:, 1:]
+        for j in range(ids.shape[0]):
+            mask = tgt[j] != -100
+            if bool((pred[j][mask] == tgt[j][mask]).all()):
+                continue
+            gold, got = text_of(tgt[j][mask].tolist()), text_of(pred[j][mask].tolist())
+            prompt = text_of([x for x, y in zip(ids[j].tolist(), lab[j].tolist()) if y == -100])
+            lines = gold.split(" ; ")
+            mine = got.split(" ; ")
+            wrong = next((k for k, line in enumerate(lines) if k >= len(mine) or mine[k] != line), len(lines) - 1)
+            found.append({"prompt": prompt, "answer": gold, "model": got, "first_wrong_line": wrong,
+                          "lines": len(lines)})
+            if len(found) >= n:
+                run.model.train()
+                return found
+    run.model.train()
+    return found
+
+
 def run_one(a) -> dict:
     a.vocab, a.pos = "bytes", "rope"
     run = CatalogueRun(a)
@@ -212,6 +253,7 @@ def run_one(a) -> dict:
         "best": max(r["skill"] for r in run.curve), "final": final, "longer": longer,
         "baseline": baseline,
         "curve": run.curve, "phases": run.phases, "examples": examples(a.skill, a.arm),
+        "mistakes": mistakes(run, "skill"),
     }
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)

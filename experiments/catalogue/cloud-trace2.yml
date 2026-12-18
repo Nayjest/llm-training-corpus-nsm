@@ -1,0 +1,20 @@
+# Catalogue, trace arm, second round: python -m training.cloud up experiments/catalogue/cloud-trace2.yml
+# continue_count with a prompt that says how many numbers to write; octal and hexadecimal by repeated
+# division; div_steps and the progressions again, now with the model's mistakes in each result.
+# 6 skills x 3 seeds = 18 runs in 3 shards, one machine each, 4 runs at a time.
+runs:
+  - command: python -m experiments.catalogue.run --tag c1trace2 --arms trace --skills continue_count,oct_enc,hex_enc,div_steps,progressions_next,progressions_nth --shards 3 --shard 0 --jobs 4
+    name: trace2-0
+    results: experiments/catalogue/results/c1trace2
+  - command: python -m experiments.catalogue.run --tag c1trace2 --arms trace --skills continue_count,oct_enc,hex_enc,div_steps,progressions_next,progressions_nth --shards 3 --shard 1 --jobs 4
+    name: trace2-1
+    results: experiments/catalogue/results/c1trace2
+  - command: python -m experiments.catalogue.run --tag c1trace2 --arms trace --skills continue_count,oct_enc,hex_enc,div_steps,progressions_next,progressions_nth --shards 3 --shard 2 --jobs 4
+    name: trace2-2
+    results: experiments/catalogue/results/c1trace2
+machines: 3
+budget: 0.8
+max_hours: 2
+offer:
+  cpu_cores: 8
+dashboard_port: 8799
