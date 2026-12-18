@@ -221,7 +221,7 @@ run at three seeds and measured in the template on valid, probe and
 bench (`training.bench --chat` writes `bench_chat.jsonl` and the
 `bench_chat` totals, turns ended at `<|end|>` counted). A case written
 as turns is asked in those turns, as training splits a record; before
-#384 it was sent as one user message with its `>` and `<` in it, and
+#387 it was sent as one user message with its `>` and `<` in it, and
 the chat runs above were benched again then, each on the cases it had. The runs
 themselves are not in the repository until they are made.
 `qwen3-m-c` is variant C at size M, and
