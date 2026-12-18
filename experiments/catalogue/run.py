@@ -46,7 +46,7 @@ from pathlib import Path
 import torch
 
 from experiments.catalogue import cases as P
-from experiments.catalogue.traces import NOTES, TRACES
+from experiments.catalogue.traces import NOTES, TRACES, WIDE
 from experiments.skill_unlock.run import Run, collate, encode, parser
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
@@ -55,8 +55,9 @@ HERE = Path(__file__).resolve().parent
 SKILLS = tuple(P.CASES)
 ARMS = ("canonical", "lsb", "surface")
 # Not in the C1 grid: `surface_fixed`, the surface with the format choice made
-# decidable (F12); `trace`, written steps for the skills C1 could not teach (`traces.py`)
-EXTRA_ARMS = ("surface_fixed", "trace")
+# decidable (F12); `trace`, written steps for the skills C1 could not teach (`traces.py`);
+# `wide`, the same steps on wider generators where the pilot's universe is tiny
+EXTRA_ARMS = ("surface_fixed", "trace", "wide")
 SEEDS = (0, 1, 2)
 BUDGET = 10_000
 SETTLE = 1_000
@@ -106,12 +107,13 @@ def lsb(text: str) -> str:
 
 
 def problem(skill: str, rng: random.Random, split: str, scale: str | None = None,
-            tries: int = 10_000) -> tuple[dict, str | None, str]:
-    """(payload, answer, scale) from the pilot's generator, on this split."""
-    fact = is_fact(skill)
+            tries: int = 10_000, wide: bool = False) -> tuple[dict, str | None, str]:
+    """(payload, answer, scale) from the pilot's generator, or with `wide`
+    from `traces.WIDE`, on this split."""
+    fact = is_fact(skill) and not wide
     for _ in range(tries):
         sc = scale or P.scales_for("train", rng)
-        payload, answer = P.build(skill, rng, "train", sc)
+        payload, answer = WIDE[skill](rng) if wide else P.build(skill, rng, "train", sc)
         if fact or is_test(payload) == (split == "test"):
             return payload, answer, sc
     raise RuntimeError(f"{skill}: no {split} problem in {tries} draws")
@@ -127,8 +129,10 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
     `<think>` says so in its system line: the pilot gave `chat` and
     `chat_think` one prompt for two output shapes (F12). `trace` is
     `canonical` with the written steps of `traces.py` as the output, and
-    the prompt notes that make an answer decidable (`traces.NOTES`)."""
-    payload, answer, sc = problem(skill, rng, split, scale)
+    the prompt notes that make an answer decidable (`traces.NOTES`).
+    `wide` is `trace` on the wider generators of `traces.WIDE`."""
+    wide = arm == "wide" and skill in WIDE
+    payload, answer, sc = problem(skill, rng, split, scale, wide=wide)
     surface = arm in ("surface", "surface_fixed")
     lang = rng.choice(P.LANGS) if surface else "en"
     header = rng.choice(P.HEADERS) if surface else "plain"
@@ -152,10 +156,10 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
             strings = P.STRINGS[lang]
             prompt = prompt.replace(strings["chat_system"], strings["chat_think_system"], 1)
         return rec, prompt, output
-    if arm == "trace" and skill in NOTES:
+    if arm in ("trace", "wide") and skill in NOTES:
         prompt += NOTES[skill](payload, answer)
     prompt, output = prompt + "\n< ", answer
-    if arm == "trace" and skill in TRACES:
+    if arm in ("trace", "wide") and skill in TRACES:
         output = TRACES[skill](payload, answer)
     if arm == "lsb":
         prompt, output = lsb(prompt), lsb(output)

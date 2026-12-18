@@ -221,6 +221,46 @@ TRACES: dict[str, Callable[[dict, str], str]] = {
     "collatz_steps": collatz_trace,
 }
 
+def wide_div_steps(rng) -> tuple[dict, str]:
+    """div_steps over the divisors and quotients of `div_floor` (2–12,
+    3–60) instead of the pilot's (2–9, 3–15): every two-digit division a
+    trace line needs then recurs inside larger problems."""
+    b, q = rng.randint(2, 12), rng.randint(3, 60)
+    r = rng.randint(0, b - 1)
+    a = b * q + r
+    return {"expr": f"{a}//{b}", "a": a, "b": b}, f"{a}//{b}={q} r{r}"
+
+
+def wide_progression(nth: bool) -> Callable:
+    """Progressions with first terms to 99 and steps to 30 (the pilot: 20
+    and 9), geometric ones with first terms to 20: about 3,000 problems
+    instead of 198, so the sums and differences of a trace recur."""
+    def draw(rng) -> tuple[dict, str]:
+        if rng.random() < 0.5:
+            a, d = rng.randint(1, 99), rng.randint(1, 30)
+            seq = [a + i * d for i in range(5)]
+            payload = {"seq": seq, "sep": ", ", "kind": "arith", "d": d}
+            at = rng.randint(6, 12) if nth else 6
+        else:
+            a, d = rng.randint(1, 20), rng.randint(2, 3)
+            seq = [a * d ** i for i in range(5)]
+            payload = {"seq": seq, "sep": ", ", "kind": "geom", "d": d}
+            at = rng.randint(6, 9) if nth else 6
+        if nth:
+            payload["n"] = at
+        x = seq[0] + (at - 1) * d if payload["kind"] == "arith" else seq[0] * d ** (at - 1)
+        return payload, str(x)
+    return draw
+
+
+# Wider generators for skills whose pilot universe is so small that a
+# held-out problem's trace has lines no training record shows (F16).
+WIDE: dict[str, Callable] = {
+    "div_steps": wide_div_steps,
+    "progressions_next": wide_progression(False),
+    "progressions_nth": wide_progression(True),
+}
+
 COUNT_WORDS = {1: "one", 2: "two"}
 
 # Prompt notes that make an answer decidable (rule 13): the pilot's
