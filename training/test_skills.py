@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import torch
@@ -210,6 +211,177 @@ class Schedule(unittest.TestCase):
             stream(kinds=["no_such_skill"])
 
 
+class Profiles(unittest.TestCase):
+    OPTIONS = {"even": {}, "rising": {"rise_from": 0.25}, "late": {"phase_share": 0.8}, "blocks": {"blocks": 10}}
+
+    def test_every_profile_averages_its_mean(self):
+        at = np.linspace(0, 1, 100_001)
+        for profile, options in self.OPTIONS.items():
+            cum = data.before(profile, 0.3, at, options)
+            self.assertAlmostEqual(cum[0], 0.0, places=9)
+            self.assertAlmostEqual(cum[-1], 0.3, places=9, msg=profile)
+            share = np.diff(cum) / np.diff(at)
+            self.assertGreaterEqual(share.min(), -1e-9, profile)
+            self.assertLessEqual(share.max(), data.peak(profile, 0.3, options) + 1e-6, profile)
+
+    def test_the_shapes(self):
+        at = np.linspace(0, 1, 100_001)
+        share = lambda p: np.diff(data.before(p, 0.3, at, self.OPTIONS[p])) / np.diff(at)
+        rising = share("rising")
+        self.assertAlmostEqual(rising[0], 0.075, places=3)                 # a quarter of the mean
+        self.assertAlmostEqual(rising[-1], 0.525, places=3)                # 1.75 of it
+        late = share("late")
+        start = 1 - 0.3 / 0.8
+        self.assertEqual(late[at[1:] < start - 1e-3].max(), 0.0)
+        self.assertAlmostEqual(late[at[1:] > start + 1e-3].min(), 0.8, places=6)
+        blocks = share("blocks") > 0.5
+        self.assertEqual(int(np.diff(blocks.astype(int)).clip(0).sum()), 10)  # ten blocks
+        self.assertFalse(blocks[0] or blocks[-1])                           # text first and last
+
+
+class Plans(unittest.TestCase):
+    def test_every_corpus_row_and_every_skill_row_has_its_place(self):
+        text = [100, 120, 90]
+        for profile, options in Profiles.OPTIONS.items():
+            plan = data.Plan(text, 140, profile, options, chunks=4)
+            self.assertEqual(sum(plan.skill_rows(e) for e in range(3)), 140, profile)
+            for e in range(3):
+                at = plan.at(e)
+                self.assertEqual(len(at) - int(at.sum()), text[e], profile)
+                self.assertEqual(int(at.sum()), plan.skill_rows(e))
+                parts = plan.parts(e)
+                self.assertEqual(sum(n for n, _ in parts), plan.skill_rows(e))
+                self.assertLessEqual(len(parts), 4)
+                self.assertEqual([w for _, w in parts], sorted(w for _, w in parts))
+        big = data.Plan([50_000], 30_000, chunks=2, part_rows=8192)
+        self.assertEqual([n for n, _ in big.parts(0)], [7500] * 4)        # a part holds at most 8,192 rows
+
+    def test_where_the_skill_rows_go(self):
+        text = [1000] * 10
+        even = data.Plan(text, 5000, "even")
+        self.assertEqual({even.skill_rows(e) for e in range(10)}, {500})
+        late = data.Plan(text, 5000, "late", {"phase_share": 0.8})
+        self.assertEqual([late.skill_rows(e) for e in range(6)], [0] * 6)
+        rising = [data.Plan(text, 5000, "rising").skill_rows(e) for e in range(10)]
+        self.assertEqual(rising, sorted(rising))
+        blocks = data.Plan(text, 5000, "blocks", {"blocks": 5})
+        runs = np.diff(np.concatenate([[0], blocks.is_skill.astype(int), [0]]))
+        self.assertEqual(int((runs == 1).sum()), 5)                       # five unbroken blocks
+
+    def test_a_profile_that_would_stop_the_corpus_is_refused(self):
+        with self.assertRaises(ValueError):
+            data.Plan([100], 150, "rising")                    # 0.6 on average, 1.05 at the end
+        with self.assertRaises(ValueError):
+            data.Plan([100], 900, "late", {"phase_share": 0.8})   # 0.9 on average
+        with self.assertRaises(ValueError):
+            data.Plan([100], 50, "uphill")
+
+
+class Ordering(unittest.TestCase):
+    def test_depths(self):
+        needs = {"a": (), "b": ("a",), "c": ("a", "b"), "d": ("x",)}
+        self.assertEqual(data.depths(("a", "b", "c", "d"), needs), {"a": 0, "b": 1, "c": 2, "d": 0})
+
+    def test_easier_skills_first_and_none_ever_cut(self):
+        gens = data.Symbolic()
+        kinds = tuple(gens.kinds)
+        o = data.Ordered(kinds, options={"warmup": 0.3, "floor": 0.1}, needs=gens.needs)
+        uniform = 1 / len(kinds)
+        first = [k for k in kinds if o.depth[k] == 0]
+        deepest = max(o.depth.values())
+        self.assertTrue(first and deepest >= 3)
+        for at in np.linspace(0, 1, 201):
+            w = o.weights(float(at))
+            self.assertAlmostEqual(sum(w.values()), 1.0)
+            for k in kinds:
+                if at >= o.start[k]:                         # in: never below its uniform share (F17)
+                    self.assertGreaterEqual(w[k], uniform - 1e-12, (k, at))
+            if at >= 0.3:
+                self.assertEqual({round(v, 12) for v in w.values()}, {round(uniform, 12)})
+        early = o.weights(0.0)
+        self.assertTrue(all(early[k] > uniform for k in first))
+        self.assertTrue(all(early[k] < uniform for k in kinds if o.depth[k] == deepest))
+
+
+class Records(unittest.TestCase):
+    """A stream sized by records per skill and laid out by a plan."""
+
+    KINDS = ["add_column", "copy_digits", "div_steps", "count_up"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tok = tok()
+        cls.corpus = torch.arange(40 * CONTEXT, dtype=torch.int32).reshape(40, CONTEXT) + 10_000
+
+    def make(self, **kw):
+        s = stream(tok=self.tok, share=None, records=kw.pop("records", 60), kinds=kw.pop("kinds", self.KINDS), **kw)
+        s.plan_run([40, 40])
+        return s
+
+    def test_the_records_set_the_skill_rows(self):
+        s = self.make()
+        self.assertGreater(s.per_row, 1.5)
+        self.assertEqual(s.plan.skills, round(60 * 4 / s.per_row))
+        self.assertEqual(s.rows_for(40, 0) + s.rows_for(40, 1), s.plan.skills)
+
+    def test_mixed_follows_the_plan_and_counts_the_records(self):
+        s = self.make(profile="late", options={"phase_share": 0.8}, records=30)
+        out0, at0 = s.mixed(self.corpus, 0)
+        out1, at1 = s.mixed(self.corpus, 1)
+        self.assertTrue(torch.equal(at0, s.plan.at(0)) and torch.equal(at1, s.plan.at(1)))
+        self.assertTrue(torch.equal(out1[~at1], self.corpus))
+        self.assertEqual(int(at0.sum()), 0)                       # the phase is in the second half
+        self.assertTrue((out1[at1][:, 0] == s.eos).all())
+        done = s.trained(1, int(at1.sum()))
+        self.assertEqual(done["rows"], s.plan.skills)
+        self.assertAlmostEqual(sum(done["records"].values()) / done["rows"], s.per_row, delta=0.25 * s.per_row)
+        self.assertTrue(all(n > 0 for n in done["records"].values()))
+        half = s.trained(1, int(at1.sum()) // 2)
+        self.assertLess(sum(half["records"].values()), sum(done["records"].values()))
+        again, _ = self.make(profile="late", options={"phase_share": 0.8}, records=30).mixed(self.corpus, 1)
+        self.assertTrue(torch.equal(out1, again))
+
+    def test_the_first_pass_keeps_its_records(self):
+        s = self.make()
+        s.seen(250, {"add_column": 0.95, "copy_digits": 0.2}, {"rows": 10, "records": {"add_column": 120}})
+        self.assertEqual((s.passed, s.passed_records), ({"add_column": 250}, {"add_column": 120}))
+        resumed = stream(tok=self.tok, share=None, records=60, kinds=self.KINDS, state=s.state())
+        self.assertEqual(resumed.passed_records, {"add_column": 120})
+
+    def test_an_ordered_schedule_draws_each_part_by_its_place(self):
+        kinds = ["add_small", "add_100", "add_column", "copy_digits"]    # depths 0, 1, 2, 0
+        s = self.make(schedule="ordered", options={"warmup": 1.0, "floor": 0.0}, records=120, kinds=kinds)
+        s.mixed(self.corpus, 0)
+        first = s.drawn["0.0"]
+        self.assertEqual((first["add_100"], first["add_column"]), (0.0, 0.0))    # not in yet
+        self.assertEqual(first["copy_digits"], 0.5)
+        self.assertEqual(s.tally["0.0"][1].get("add_column", 0), 0)
+        s.mixed(self.corpus, 1)
+        self.assertGreater(s.drawn["1.0"]["add_100"], 0.0)                     # in by the second half
+
+    def test_drawn_the_same_by_worker_processes(self):
+        s = self.make()
+        weights = s.schedule.weights()
+        with mock.patch.dict(os.environ, {"NSM_SKILL_WORKERS": "2"}):
+            here = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=10 ** 9)
+            pooled = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=0)
+        s._pool.shutdown()
+        self.assertEqual([r.text for r in here], [r.text for r in pooled])
+        self.assertGreaterEqual(sum(r.size for r in here), 40 * (CONTEXT - 1))
+
+    def test_a_bad_config_is_refused(self):
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=0.1, records=100)
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=None)
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=0.1, profile="late")
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=0.1, schedule="ordered")
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=None, records=100).rows_for(40)
+
+
 class Evaluation(unittest.TestCase):
     def test_skills_counts_whole_answers(self):
         recs = {}
@@ -286,20 +458,48 @@ share = 0.2
 """
 
 
+# the same, sized by records per skill: 10 epochs' worth, of which a smoke run reads a 50th of
+# one (5 records a skill), as a final phase, the skills with prerequisites coming in later
+TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-records"').replace(
+    "epochs = 1", "epochs = 10").replace("share = 0.2", 'records = 2500\nprofile = "late"\nphase_share = 0.8\n'
+                                         'schedule = "ordered"\nwarmup = 0.5')
+
+
+def smoke_run(test: unittest.TestCase, name: str, text: str):
+    with tempfile.TemporaryDirectory() as tmp:
+        config = Path(tmp) / f"{name}.toml"
+        config.write_text(text, encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": str(common.REPO), "PYTHONIOENCODING": "utf-8",
+               "CUDA_VISIBLE_DEVICES": ""}
+        done = subprocess.run([sys.executable, "-m", "training.train", str(config), "--smoke", "--force",
+                               "--cpu"], cwd=common.REPO, env=env, capture_output=True, text=True,
+                              encoding="utf-8")
+        test.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
+    test.assertIn("skills: ", done.stdout)
+    return done, max(SMOKE.glob(f"*_{name}_*"), key=lambda p: p.stat().st_mtime)
+
+
 @unittest.skipUnless(os.environ.get("NSM_TRAIN_SMOKE"), "a whole run on the CPU: NSM_TRAIN_SMOKE=1")
 class Smoke(unittest.TestCase):
+    def test_a_run_sized_by_records(self):
+        done, folder = smoke_run(self, "qwen3-skills-tiny-records", TINY_RECORDS)
+        info = common.read_json(folder / "run.json")
+        skills = info["dataset"]["skills"]
+        self.assertEqual((skills["records"], skills["profile"], skills["schedule"]), (5, "late", "ordered"))
+        self.assertEqual(skills["trained"]["rows"], skills["rows"])
+        per_skill = sum(skills["trained"]["records"].values()) / len(skills["kinds"])
+        self.assertAlmostEqual(per_skill, 5, delta=2.5)
+        rows = [json.loads(line) for line in (folder / "metrics.jsonl").read_text(encoding="utf-8").splitlines()]
+        evals = [r["skills"] for r in rows if r["kind"] == "eval"]
+        self.assertEqual(evals[0]["rows"], 0)
+        self.assertEqual([e["rows"] for e in evals], sorted(e["rows"] for e in evals))
+        self.assertEqual(evals[-1]["rows"], skills["rows"])
+        summary = common.read_json(folder / "eval" / f"d{info['dataset']['version']}" / "summary.json")
+        self.assertIn("passed_records", summary["skills"])
+        print(done.stdout[-1500:])
+
     def test_a_tiny_run_on_the_cpu(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            config = Path(tmp) / "qwen3-skills-tiny.toml"
-            config.write_text(TINY, encoding="utf-8")
-            env = {**os.environ, "PYTHONPATH": str(common.REPO), "PYTHONIOENCODING": "utf-8",
-                   "CUDA_VISIBLE_DEVICES": ""}
-            done = subprocess.run([sys.executable, "-m", "training.train", str(config), "--smoke", "--force",
-                                   "--cpu"], cwd=common.REPO, env=env, capture_output=True, text=True,
-                                  encoding="utf-8")
-            self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
-        self.assertIn("skills: ", done.stdout)
-        folder = max(SMOKE.glob("*_qwen3-skills-tiny_*"), key=lambda p: p.stat().st_mtime)
+        done, folder = smoke_run(self, "qwen3-skills-tiny", TINY)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
         self.assertEqual(info["result"]["skills"]["total"], len(skills["kinds"]))
