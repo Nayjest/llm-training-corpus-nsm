@@ -641,6 +641,8 @@ def main() -> None:
         vocab = samples.vocabulary(final_samples, known)
     else:
         final_samples, vocab = final_made, final_vocab
+    if plateau:                            # the epochs it read, not the most max_steps allowed
+        epochs = round(step / counts[0], 2)
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
