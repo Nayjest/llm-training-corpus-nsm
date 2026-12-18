@@ -1,10 +1,10 @@
 # Data, interface and thinking: what lets a small transformer learn composite symbolic skills
 
-*Draft. Sections 1–4.6 and C1 (with its trace arm) and C2 in §4.7
+*Draft. Sections 1–4.6 and C1 (with both trace rounds) and C2 in §4.7
 report finished experiments. Every number comes from the linked
-reports and the result JSONs that their `analyze.py` reads. For C3 and
-the trace arm's second round, §4.7 holds the design and **marked
-slots** for the results; the abstract and §8 have a slot each too. Plan and rules: [README](README.md).*
+reports and the result JSONs that their `analyze.py` reads. For C3,
+§4.7 holds the design and a **marked slot** for the results; the
+abstract and §8 have a slot each too. Plan and rules: [README](README.md).*
 
 ## Abstract
 
@@ -40,8 +40,10 @@ prerequisites first unlocks only one of those fourteen, and where
 drills speed a target up, scrambled drills of the same shape do much of
 it: prerequisites help when they are lines of the target's trace, not
 when they are trained beside it. Written steps whose every line is a
-step the model learns alone teach ten of the thirteen, so that 76 of
-the 81 skills are learned with one prompt.
+step the model learns alone teach ten of the thirteen; with a prompt
+that decides the answer and wider generators where the pilot's are
+tiny, 80 of the 81 skills are learned. A trace teaches only if its
+lines recur in training.
 
 > **Slot (C3):** which schedule teaches one model the most skills
 > soonest.
@@ -303,6 +305,7 @@ answer.
 | C1 | 4.7 | L4d128, rotary, bytes | 10,000 | 3 | 729 | `catalogue/results/c1` |
 | C1, `surface_fixed` | 4.7 | the same | 10,000 | 1 | 3 | `catalogue/results/c1fix` |
 | C1, `trace` | 4.7 | the same | 10,000 | 3 | 39 | `catalogue/results/c1trace` |
+| C1, second round and `wide` | 4.7 | the same | 10,000 | 3 | 30 | `c1trace2`, `c1wide`, `c1wide2` |
 | C2 | 4.7 | the same | 10,000 | 3 | 456 | `catalogue/results/c2` |
 | C3 | 4.7 | L4d128, L4d256, rotary, bytes | 40,000 | 3 | 24 | `catalogue/results/c3` |
 
@@ -319,8 +322,8 @@ per GPU, launched with [`training/cloud`](../training/cloud/README.md):
 the boundary map took 46 GPU-hours on six machines for $2.65, the
 mirror check $0.65, E1–E3 $2.14 and E4 $1.51. The transfer-to-text runs
 cost $1.14. C1 cost $2.65, after a first launch that spent $1.93 before
-the credit ran out; C2 cost $1.71 and the trace arm $0.35. In all,
-about $14.70 so far.
+the credit ran out; C2 cost $1.71, the trace arm $0.35 and its second
+round $0.46. In all, about $15.20 so far.
 
 ## 4. Results
 
@@ -629,6 +632,10 @@ trained as in §3.2.
   two-digit dividend, a halving, a subtraction of the ring's size.
   Long division, for example: `248//8` gives
   `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. A check recomputes every line.
+  A second round adds `oct_enc` and `hex_enc` by repeated division,
+  and `continue_count` with a prompt that says how many numbers to
+  write; `wide` is the trace arm on wider generators for `div_steps`
+  and the two progressions.
 - **C2, transfer edges** ([`transfer.py`](catalogue/transfer.py)). For
   every target with prerequisites in the pilot's graph (76 skills, 118
   edges): `prereq` mixes the prerequisites until each passes 95% (cap
@@ -759,10 +766,38 @@ size it had in training (expressions, shifts, division: 88–99%), and
 not where the lines grow with the input (binary, large products, the
 ring: 3–26%): the wall of §4.5 again, now inside a line.
 
-> **Slot (trace arm, second round):** `continue_count` with a prompt
-> that says how many numbers to write; `oct_enc` and `hex_enc` by
-> repeated division; `div_steps` and the two progressions again, with
-> the line where each output first goes wrong.
+**What the steps still missed, and why.** Each run of a second round
+keeps up to 8 held-out records the model gets wrong, with its output
+and its first wrong line (30 runs, $0.46). `div_steps` and the
+progressions failed on a fact line that no training record shows.
+Their universes are small (563 and 198 problems), so a held-out
+problem often needs a division or a sum that appears in no training
+record. For `div_steps` it is often the whole problem: `87//9` is one
+line, `87//9=9 r6`, which two seeds write as `87//9=9 r8`. For
+`progressions_next` every held-out record has such a line. This is the
+pilot's fact table held out again (§4.1), now inside a trace. Lines
+built from earlier lines are written right even when unseen, such as
+the products and sums of `precedence_expr`. On wider generators, or
+with a prompt that decides the answer, the rest are learned in all 3
+seeds:
+
+| skill | change | median steps to 90% |
+|---|---|---:|
+| `continue_count` | the prompt says how many numbers to write | 250 |
+| `oct_enc` | written steps: repeated division by 8 | 750 |
+| `div_steps` | divisors 2–12 and quotients 3–60 (the pilot: 2–9, 3–15) | 1,000 |
+| `hex_enc` | written steps: repeated division by 16 (one pass: 9,750) | 2,000 |
+| `progressions_nth` | first terms to 99, steps to 30 | 2,250 |
+
+`progressions_next` is not learned. With the pilot's 40 geometric
+problems it stops at 0.557 in every seed: every arithmetic test record
+is right and every geometric one wrong, since the 2–3 held-out
+geometric problems are never learned. With 396 it reaches 0.75–0.87;
+its remaining mistakes subtract three- and four-digit numbers in one
+line, which is not a fact the model learns alone.
+
+**80 of the 81 skills are learned**: 67 in one pass, and 13 with
+written steps, a prompt that decides the answer, or a wider generator.
 
 **C2: prerequisite drills first unlock nothing.** Each of the 76
 targets was trained after its prerequisites, against the same number
@@ -880,8 +915,10 @@ beside it.
   at most 10,000 steps, so a skill marked not learned may be learned
   later or by a larger model; `hex_enc` passes at 9,750. Its longer
   inputs are the pilot's extrapolate scale, one step longer, not a
-  sweep of lengths. C3 and a second round of the trace arm are still
-  running.
+  sweep of lengths. C3 is not yet in this draft. The fixes of the
+  second round (a prompt note, wider generators) change a skill as
+  well as its training, so 80 of 81 counts skills learned in some
+  form.
 
 ## 7. Reproducibility
 
@@ -962,13 +999,14 @@ drills in the same shape do much of the same. Prerequisites transfer
 through the text of the target, as lines of its trace; a curriculum
 that only trains them beside it gains little. Written that way, the
 steps teach ten of the thirteen multi-step skills with the same model
-and budget, so that 76 of the 81 skills are learned with one prompt.
-They carry to longer inputs only where each line keeps the size it had
-in training.
+and budget. With a prompt that decides the answer and wider generators
+where the pilot's universes are tiny, 80 of the 81 skills are learned.
+A trace teaches only if each of its lines recurs in training, and it
+carries to longer inputs only where each line keeps the size it had in
+training.
 
-> **Slot (C3, second round):** which schedule teaches one model the
-> most skills soonest; whether the last five skills yield to a prompt
-> that decides the answer or to other written steps.
+> **Slot (C3):** which schedule teaches one model the most skills
+> soonest.
 
 ## References
 
