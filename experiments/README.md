@@ -1,0 +1,194 @@
+# Foundations research: goal, findings, rules, plan
+
+Read this before you design, run or report a training experiment.
+Each finding below has already cost runs to learn. Each rule exists
+because an earlier experiment broke it and its result had to be thrown
+away.
+
+## Goal
+
+Find a small, efficient base of symbolic skills (copying, counting,
+arithmetic, bases, brackets, sequences) and a training pipeline that
+teaches a small transformer harder skills faster than plain training.
+The skill set to cover is the 81 exercises of the first pilot
+(`experiments/symbolic_foundations/CATALOGUE.md` on the
+`exp/symbolic-foundations` branch, PR #289, levels L0–L4). So far one
+family, multiplication, has been studied in depth. That depth was
+needed to find the recipe. The next step is to apply the recipe to the
+whole catalogue ([Plan](#plan)).
+
+Every new experiment says in its PR which item of the [Plan](#plan) it
+advances. A detour that advances none of them needs the owner's
+approval before it runs.
+
+## Where things are
+
+| PR | folder | what it asked | answer |
+|---|---|---|---|
+| #289 (closed) | `experiments/symbolic_foundations` on `exp/symbolic-foundations` | do 81 skills on levels L0–L4 help each other? | "barely", but the setup could not detect it (F1) |
+| #295, #296 | `nsm/core/symbolic.py`, [docs/symbolic.md](../docs/symbolic.md) | 27 kinds of the pilot as corpus records | in datasets since 0.11.0 |
+| #301 | [skill_unlock](skill_unlock/README.md) | when do prerequisites help? | through the interface (F2–F5) |
+| #315, #323 | [training/foundations](../training/foundations/README.md) | do symbolic records make text learn faster? | no, at `qwen3-s` scale (F10) |
+| #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
+| #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
+| #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
+| running | [catalogue](catalogue/) (C1) | which of the pilot's 81 skills does the recipe teach, and at what cost? | partial: 6 of 15 "not learnable" skills pass even in the pilot's surface; its surface caps trace skills at 5/6 (F11, F12) |
+| #346 | `training/cloud` | the cloud credit ran out under C1 and C3 | `up` refuses a budget above the balance |
+
+The draft paper is [PAPER.md](PAPER.md).
+
+## Key findings
+
+The numbers are from the linked reports. The model is a 4-layer,
+128-wide GPT of 0.8M parameters unless another one is named. "Steps"
+are optimiser steps at batch 256.
+
+- **F1. The pilot's null result came from its setup, not the model.**
+  It gave each skill a fixed pool of 160–192 records and measured it
+  at the floor of the learning curve (about 900 steps shared by 56–81
+  skills). Its prerequisite graph followed a school curriculum rather
+  than the computation. With a pool of 192 records, 3×3 multiplication
+  stays at 1% after 6,000 steps; fresh records reach 98% in 500.
+  1,024 unique records generalise as well as an endless stream; 512
+  plateau at 84–88%.
+- **F2. With a trace, a "hard" skill is easy.** The same model learns
+  3×3 multiplication with a written trace in 583 ± 144 steps. The pilot
+  reported 0% with and without its scratchpad.
+- **F3. Prerequisites transfer, and the interface decides how much.**
+  To reach 90% on the direct 3×3 answer: from scratch 18,375 steps,
+  drills mastered first 11,125 (1.65×), trace then internalisation
+  8,417 (2.2×, and the only route where all 3 seeds succeed).
+- **F4. A trace made of prerequisite records makes separate drills
+  redundant.** The trace teaches its own sub-skills: drills first save
+  nothing. Scrambled drills in the same text shape cost steps.
+- **F5. Format costs multiply.** Against the reference recipe:
+  most-significant digit first 2×, the pilot's coarse scratchpad with
+  that order 3×, a header and clause in four languages 2× (1.2× with
+  RoPE). All of the pilot's choices together never reach 90%.
+- **F6. Model size is not the lever at this scale; a trace is.** From
+  0.22M to 3.2M parameters, every model learns 2×2 to 5×5 products
+  with a trace in 250–1,500 steps. Without one, no model passes 7% on
+  4×4 (0 of 18 runs). Internalisation moves the one-pass boundary by
+  about one operand digit.
+- **F7. Check for leaks before you claim generalisation.** The first
+  split put 84% of 2×2 test pairs' mirror images (b×a) in training.
+  After the fix the main results held (the trace route 18/18 on 3×3),
+  but the direct 3×3 route fell from 10 to 6 of 18 runs.
+- **F8. Thinking can be half as long and chosen by the model.**
+  Writing only the running sums is learned as fast as the whole trace
+  (all 54 runs at 500–1,500 steps) with output 34–40% shorter. A model
+  trained to think only on large shapes follows that rule: it thinks on
+  0–6% of small problems and on all large ones. Its direct answers on
+  small shapes are then right 36–90% of the time, against 100% with
+  thinking.
+- **F9. Thinking carries to unseen shapes only with digit-place
+  positions and many shapes, and never to more lines.** Trained on 13
+  shapes with learned positions, a model gets 0% on an unseen shape
+  between them (4×3). Trained on 22 shapes (n, m = 1…5) with no
+  position embedding and each digit's place in its number, every seed
+  writes all three unseen shapes 100% right and a first number one
+  digit longer (6×3) 96–100%. Rotary positions on the same data give
+  0–36%. No setting writes a sixth call when training had at most five
+  (0% on 3×6, 6×6, 7×7). Dropping operand copies from the trace does
+  not help.
+- **F10. Symbolic records do not transfer to natural text at corpus
+  scale.** At 0.87% of tokens they are neutral, at 5% they cost about
+  twice their share, and read first until learned they are the worst
+  arm. Any transfer will need shared notation (numbers and steps
+  written in the records' own text).
+- **F11. Most of the pilot's "not learnable" verdicts were its budget.**
+  With fresh records and up to 10,000 steps, 6 of the 15 skills it
+  screened as not learnable pass 90% even in its own four-language
+  surface: `powers_small` in 250 steps, `ring_multiturn` 500–750,
+  `sort_seq` 1,000, `digit_prod` 1,500–1,750, `digit_sum` 2,000–2,250,
+  `progressions_next` in 2 of 3 seeds. Partial: 74 of C1's 729 runs
+  came home before the cloud credit ran out.
+- **F12. The pilot's surface hides a format choice, which caps trace
+  skills at 5/6.** Its `chat` and `chat_think` headers give the same
+  prompt, with the system line "Answer with the result only.". `chat`
+  expects the whole trace; `chat_think` expects the trace inside
+  `<think>` and then the result. Nothing in the prompt says which, so
+  exact match stops near 1 − 1/6: `add_column`, `sub_column` and
+  `mul_large_scratch` plateau at 0.82–0.86 in all 8 surface runs at
+  10,000 steps. The canonical prompt passes them in 500–1,750 steps.
+
+## Rules for every experiment
+
+1. **Fresh records from a generator.** Do not train from a small fixed
+   pool. Where a skill's universe is small (a table of facts), measure
+   the smallest pool that generalises and record it (F1).
+2. **Split by a hash of a canonical key.** For commutative or symmetric
+   inputs, sort the key first (`min*max`), so that a test item's mirror
+   is test-only too (F7). Train facts (times table, digit sums) in full
+   and test them on recall. Test algorithms on held-out inputs, and on
+   held-out shapes and lengths when generalisation is claimed.
+3. **Report steps to a threshold, not a score at one step.** Skills
+   are learned in a jump. Use 90% exact match on at least 512 held-out
+   records per task, at least 3 seeds, with how many seeds reach the
+   threshold and each seed's best.
+4. **Count all compute.** A route with prerequisite phases counts their
+   steps too. A claim of transfer needs a matched control: the same
+   number of steps of scrambled drills in the same text shape (F4).
+5. **One optimiser and one schedule per run.** Phases do not restart
+   warm-up or anneal to zero.
+6. **Canonical notation first.** Least-significant digit first and fixed
+   width while a skill is learned. Languages, headers and chat shapes
+   are a separate layer, measured on their own (F5).
+7. **A prerequisite edge exists only if the text uses it.** A skill's
+   prerequisites are the skills whose records appear as lines of its
+   trace, checked by a test on generated text. Hand-drawn levels are
+   hypotheses (F1, F4).
+8. **Measure what is generated.** Report greedy decoding of whole
+   outputs. Teacher-forced exact match equals greedy exact match; for
+   thinking, also report where the first wrong line is.
+9. **Before a bigger model, try a trace.** At these sizes a trace moves
+   the boundary and size does not (F6).
+10. **Thinking must cover the shapes it should handle.** Train it on
+    many shapes with digit-place positions, show every number of lines
+    it should write, and test it on a shape between trained ones and
+    on a longer one (F9).
+11. **Compute.** Local GPU: runs up to about 5 minutes, one at a time
+    (it is shared). Longer runs: `training.cloud` on vast.ai, several
+    machines in one launch. Write each launch's cost into the report.
+    Never print or commit `training/.env`. Before a launch, run one
+    shard's exact command locally on one skill and a tiny budget: the
+    first C1 launch died on every machine from an import that only the
+    shard runner used. Check that the balance covers the budgets of all
+    launches at once (`up` refuses otherwise since #346): C1 and C3
+    started on $1.97, and vast.ai stopped all 18 machines after 35
+    minutes.
+12. **Numbers come from the results.** Commit the result JSONs. Numbers
+    in a report are generated by the experiment's `analyze.py` and
+    checked against the JSONs before the PR opens.
+13. **Every output must be decidable from its prompt.** Two records whose
+    prompts do not differ in what they ask must not expect different
+    output shapes. Test it on generated text before a run (F12).
+14. **Every report updates this file.** A PR that finds something adds
+    or changes a finding here, and moves the [Plan](#plan).
+
+## Plan
+
+In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
+
+1. **The catalogue under the fixed recipe (C1).** All 81 pilot skills,
+   each trained alone with fresh records, a canonical prompt, and a
+   trace where the skill is multi-step. 3 seeds. The result is a map:
+   steps to 90% for each skill, or its plateau; which skills need
+   thinking; the smallest pool for each finite skill. About $1–3.
+2. **Transfer edges (C2).** For each skill with prerequisites:
+   prerequisites mastered first, against scratch, against the scrambled
+   control, measured as effective data transferred (Hernandez et al.
+   2021). Two graphs are compared: the pilot's hand-drawn one and the
+   one read from trace lines. About $3–5.
+3. **One model, all skills (C3).** The pipeline claim. Uniform mixing,
+   against a graph-gated curriculum with replay, against sampling by
+   learning progress (Skill-it, Chen et al. 2023). Measured in steps
+   until N skills pass their gates. About $2–4.
+4. **Surface layer.** The same skills in four languages and the pilot's
+   headers, after the canonical layer, with replay. Its price per skill.
+5. **Thinking across shapes.** E4 (#345) found the conditions: no
+   position embedding, digit places, many shapes. Open: more lines than
+   trained, both numbers longer, other families. Multi-step skills in
+   C2–C3 use digit-place positions.
+6. **Scale check.** One model of 12M parameters or more on the one-pass
+   boundary, where Deng et al. 2024 say it must start to move.
