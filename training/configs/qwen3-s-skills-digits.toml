@@ -1,7 +1,9 @@
 # qwen3-s-skills with every digit a token of its own (tokenizers/bpe8k-d<version>-chat-digits,
-# `--digits` in training/tokenizer.py): 2187 is 2 1 8 7, as on the byte tokens the
-# foundations experiments taught their skills on. Everything else is qwen3-s-skills,
-# so the two compare step for step: the same steps, rows and share of skill rows.
+# `--digits` in training/tokenizer.py): the plain tokenizer's vocabulary and merges with
+# digits split off in front, so 2187 is 2 1 8 7, as on the byte tokens the foundations
+# experiments taught their skills on, and a text with no digit gets the same ids.
+# Everything else is qwen3-s-skills, so the two compare step for step: the same steps,
+# rows and share of skill rows.
 name = "qwen3-s-skills-digits"
 
 [model]
@@ -18,8 +20,8 @@ tie_embeddings = true
 
 [data]
 languages = ["en", "es", "pl", "uk"]
-vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
-digits = true             # every digit a pre-token of its own: no token holds a digit with anything else
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat
+digits = true             # every digit split off in front of its merges: bpe8k-d<version>-chat-digits
 weights = { symbolic = 0 }  # the stream draws these anew (train.py leaves them out anyway)
 
 [train]

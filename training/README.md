@@ -9,7 +9,7 @@ transformers; the generator in `nsm/` never imports it.
 pip install -r training/requirements.txt          # PyTorch for your CUDA first: pytorch.org
 python -m training.tokenizer                       # bpe8k for the current dataset version
 python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
-python -m training.tokenizer --digits              # bpe8k-…-digits: every digit a token of its own
+python -m training.tokenizer --digits              # bpe8k-…-digits: the same, every digit a token of its own
 python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
 python -m training.cloud up                        # the runs of training/cloud.yml on rented GPUs
@@ -325,12 +325,10 @@ falls into arbitrary pieces: `2187` is `2|18|7`, `19683` is `19|6|8|3`,
 `97` is `9|7` in one record and `18` one token. A digit's place in a
 number then lands in different tokens from record to record, which makes
 arithmetic harder to learn; the foundations experiments ran on bytes, one
-digit a token. `python -m training.tokenizer --digits` splits every digit
-off as a pre-token of its own before any merge is learnt
-(`Digits(individual_digits=True)`, then the same byte-level split), so no
-token holds a digit with anything else, as in LLaMA. The bytes, the
-special tokens and the chat template are those of the plain tokenizer
-(`test_tokenizer.py`). A config picks it with one key:
+digit a token. With `digits`, every digit is a pre-token of its own
+(`Digits(individual_digits=True)` in front of the byte-level split), as
+in LLaMA, and the bytes, the special tokens and the chat template stay as
+they are (`test_tokenizer.py`). A config picks it with one key:
 
 ```toml
 [data]
@@ -338,30 +336,35 @@ vocab = 8192
 digits = true             # tokenizers/bpe8k-d<version>-chat-digits
 ```
 
+`digits = true` keeps the plain tokenizer's vocabulary and merges byte for
+byte and only puts the digit split in front of them
+(`python -m training.tokenizer --digits`): a text with no digit gets the
+same ids, a number gets one token a digit, and the 160 tokens the plain
+vocabulary spent on numbers go unused (2% of it: 49 numbers such as `00`,
+`12`, `000` and 111 with the space before them, ` 1`, ` 10`, ` 000`).
+`digits = "retrained"` (`--digits retrained`) learns the merges anew with
+digits apart, so those slots go to 156 words and pieces of words (` року`,
+` вечора`, ` kamieni`, ` independencia`) and five other tokens, and a text
+with no digit is cut a little differently.
 [`qwen3-s-skills-digits`](configs/qwen3-s-skills-digits.toml) is
-`qwen3-s-skills` with it, step for step. On the train split of datasets
-0.14.0, against `bpe8k-d0.14.0-chat` made from the same text:
+`qwen3-s-skills` with `digits = true`, step for step. On the train split
+of datasets 0.14.0, against `bpe8k-d0.14.0-chat`:
 
-| | plain | digits |
-|---|---|---|
-| tokens a record (all four languages) | 96.2 | 98.2 (+2.1%) |
-| characters a token | 3.05 | 2.99 |
-| tokens of the records that fit 512 | 19.39M | 19.82M (+2.3%) |
-| `arithmetic` records, tokens each | 18.0 | 24.6 (+37%) |
-| `symbolic` records of the release, tokens each | 41.6 | 53.1 (+28%) |
-| skill-stream records (79 kinds, en), tokens each | 40.0 | 51.6 (+29%) |
-| skill-stream records in a row of 512 (en) | 12.5 | 9.7 |
-| vocabulary slots holding a digit | 170 | 10 |
+| | plain | `digits = true` | `"retrained"` |
+|---|---|---|---|
+| tokens a record (all four languages) | 96.2 | 98.5 (+2.4%) | 98.2 (+2.1%) |
+| characters a token | 3.05 | 2.98 | 2.99 |
+| tokens of the records that fit 512 | 19.39M | 19.89M (+2.6%) | 19.82M (+2.3%) |
+| records with no digit (76%), their tokens | | the same ids | 0.3% fewer |
+| `arithmetic` records, tokens each | 17.9 | 24.7 (+38%) | 24.6 |
+| `symbolic` records of the release, tokens each | 41.5 | 53.2 (+28%) | 53.1 |
+| skill-stream records (79 kinds, en), tokens each | 40.0 | 51.7 (+29%) | 51.6 |
+| skill-stream records in a row of 512 (en) | 12.5 | 9.7 | 9.7 |
+| vocabulary slots that hold a digit | 170 | 170, 160 unused | 10 |
 
-The plain vocabulary spent 160 slots on digits glued to each other or to
-the space before them: 49 numbers (`00`, `000`, `12`, `76`, …) and 111
-with a space (` 1`, ` 10`, ` 000`, ` 100`, …). In the digits one
-those slots hold 156 words and pieces of words in Latin and Cyrillic
-letters, 100 of them a word's start (` року`, ` вечора`, ` kamieni`,
-` independencia`, ` remember`, ` Alberto`), and five of spaces, brackets and
-a bullet. The records with no digit (76% of them) take 0.3% fewer
-tokens; a record type with numbers takes more, `arithmetic` 37% more. The
-space before a number is now a token of its own: ` |1|8`, not ` 18`.
+The space before a number is now a token of its own: ` |1|8`, not ` 18`.
+At the same share of rows, the skill stream carries about a fifth fewer
+records.
 
 ## Layout
 
@@ -371,7 +374,7 @@ training/
   cloud.yml           what to train on rented GPUs, on what, for how much
   cloud/              the launcher, the agent on a machine, the dashboard
   foundations/        the foundations-transfer experiment: its report and analysis
-  tokenizers/         bpe8k-d<version>-chat[-digits]/: tokenizer.json and what it was made from
+  tokenizers/         bpe8k-d<version>-chat[-digits[-retrained]]/: tokenizer.json and what it was made from
   runs/
     index.jsonl       one line per finished run
     <run>/            <date>_<config>_d<dataset version>_s<seed>
