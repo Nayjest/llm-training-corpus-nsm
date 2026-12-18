@@ -57,8 +57,9 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 ## Results
 
-C1 is complete (729 runs, $2.65 on vast.ai, plus $1.93 for a first
-launch that ran out of credit); C2, C3 and the `trace` arm are running.
+C1 (729 runs, $2.65 on vast.ai, plus $1.93 for a first launch that ran
+out of credit) and C2 (456 runs, $1.71) are complete; C3 and the
+`trace` arm are running.
 `python -m experiments.catalogue.analyze` writes every table to
 `results/summary.md` and the map to `img/c1_map.svg`.
 
@@ -132,6 +133,31 @@ inside <think>, then give the result.", in its language). With nothing
 else changed, the three skills pass 90% in 500 (`add_column`), 500
 (`sub_column`) and 1,500 steps (`mul_large_scratch`), one seed each,
 reaching 100%, 100% and 98%.
+
+**C2: prerequisite drills first unlock nothing.** Each of the 76 skills
+with prerequisites in the pilot's graph was trained after its
+prerequisites reached 95% (or 5,000 steps), with 20% replay, against
+the same number of steps of the prerequisites with scrambled answers
+(456 runs, $1.71). Thirty-one targets take 1,000 steps or more alone,
+so a gain can show:
+
+| verdict | targets with room | all targets |
+|---|---:|---:|
+| learned only after the prerequisites (`ring_direct`) | 1 | 1 |
+| target phase at most 0.8 of alone, and shorter than after scrambled drills | 6 | 9 |
+| neutral | 6 | 41 |
+| slower | 5 | 12 |
+| learned neither way | 13 | 13 |
+
+The thirteen learned neither way are the skills one pass cannot teach,
+`continue_count` among them: mastered prerequisites do not unlock them.
+Where drills help, the text shape does much of it: `paren_eval` takes
+4,750 steps alone, 750 after scrambled drills and 250 after real
+ones; in 9 of the 31, scrambled drills alone cut the target phase by
+a fifth or more. Counting the drill steps, drills first beat learning
+alone only for `find_symbol` (2,750 against 6,250), `mixed_addsub`
+(4,250 against 4,500) and `ring_direct`. The full table is in
+`results/summary.md`.
 
 **Written steps for the skills one pass cannot teach.** `traces.py`
 writes steps for the thirteen multi-step skills above and `binary_dec`,
