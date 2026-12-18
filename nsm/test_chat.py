@@ -21,7 +21,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from nsm.chat import corpus_of, export, messages_of, prompt_of, system_lines_for
+from nsm.chat import corpus_of, export, messages_of, messages_of_prompt, prompt_of, system_lines_for
 from nsm.core import yamlio
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +74,17 @@ class Render(unittest.TestCase):
         messages = [{"role": "system", "content": "Be brief."}, *messages_of(PQ)[:3]]
         self.assertEqual(prompt_of(messages),
                          "Be brief.\nKate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n<")
+
+    def test_a_prompt_read_back_as_its_turns(self) -> None:
+        prompt = "Kate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n<"
+        self.assertEqual(messages_of_prompt(prompt), messages_of(PQ)[:3])
+        self.assertEqual(messages_of_prompt(prompt_of(messages_of(PQ)[:3])), messages_of(PQ)[:3])
+        self.assertEqual(messages_of_prompt("> What did I ask?\n<"),
+                         [{"role": "user", "content": "What did I ask?"}])
+        self.assertEqual(messages_of_prompt("Megan put her cup under the bed."),
+                         [{"role": "user", "content": "Megan put her cup under the bed."}])
+        with self.assertRaises(ValueError):
+            messages_of_prompt("> Who?\n< Tom.")          # nothing left to answer
 
     def test_bad_conversations(self) -> None:
         with self.assertRaises(ValueError):

@@ -10,8 +10,11 @@ asked here, greedily, up to the end of the line (bench/run.py's
 `LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), instead of through an
 OpenAI-compatible server. Written to
 `runs/<run>/eval/d<version>/bench.jsonl`, and its totals to summary.json.
-With `--chat` the cases are sent as messages in the chat template
-(one user turn of text and question), generation stops at `<|end|>` —
+With `--chat` the cases are sent as messages in the chat template —
+the turns the case writes, split as training splits a record
+(`nsm.chat.messages_of_prompt`): a text and its question one user turn,
+each «> …» a user turn and each «< …» an answer before it — generation
+stops at `<|end|>` —
 each row records whether the turn ended so — and the results go to
 `bench_chat.jsonl` and `summary.json`'s `bench_chat` totals, beside the
 record-format ones.
@@ -59,6 +62,12 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
             row["ended"] = ended[n]
         rows.append(row)
     return rows
+
+
+def chat_messages(item: dict) -> list[dict]:
+    """A case as a chat: the turns its prompt writes, a user turn last."""
+    from nsm.chat import messages_of_prompt
+    return messages_of_prompt(item["prompt"])
 
 
 def ask_all(answer) -> list[dict]:
@@ -160,9 +169,7 @@ def main() -> None:
         if trained_layout(info, a.weights) != "chat":
             print(f"note: {a.run} ({a.weights}) was not trained in the chat template; "
                   f"its chat bench is a baseline, not its skill")
-        messages = [[{"role": "user", "content": f"{i['text']}\n{i['question']}" if i["question"] else i["text"]}]
-                    for i in asked]
-        prompts = [data.chat_prompt(msgs) for msgs in messages]
+        prompts = [data.chat_prompt(chat_messages(i)) for i in asked]
         answers, ended = generate_chat(model, tok, eos, end, prompts)
         rows = score(asked, answers, ended)
         write(out / f"bench_chat{suffix}.jsonl", rows)

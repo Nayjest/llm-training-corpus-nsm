@@ -62,6 +62,16 @@ def messages_of(text: str, system_lines: Collection[str] = ()) -> list[Message] 
     if lines and lines[0] in system_lines:
         messages.append({"role": "system", "content": lines[0]})
         lines = lines[1:]
+    messages += _turns(lines)
+    if not any(m["role"] == "assistant" for m in messages):
+        return None
+    return messages
+
+
+def _turns(lines: list[str]) -> list[Message]:
+    """Lines of the corpus format as turns: each `< ` line an assistant
+    turn, each maximal run of the other lines a user turn."""
+    messages: list[Message] = []
     run: list[str] = []
 
     def flush() -> None:
@@ -78,8 +88,6 @@ def messages_of(text: str, system_lines: Collection[str] = ()) -> list[Message] 
         else:
             run.append(line[2:] if line.startswith("> ") else line)
     flush()
-    if not any(m["role"] == "assistant" for m in messages):
-        return None
     return messages
 
 
@@ -157,6 +165,18 @@ def prompt_of(messages: list[Message]) -> str:
     the record so far, ending at the `<` its answer follows."""
     check_prompt(messages)
     return corpus_of(messages) + "\n<"
+
+
+def messages_of_prompt(prompt: str) -> list[Message]:
+    """A `>`/`<` prompt as the conversation it asks to answer, split as
+    `messages_of` splits a record: the open `<` at its end left off, the
+    turns before it, a user turn last. The inverse of `prompt_of`."""
+    lines = prompt.rstrip("\n").split("\n")
+    if lines[-1] == "<":
+        lines = lines[:-1]
+    messages = _turns(lines)
+    check_prompt(messages)
+    return messages
 
 
 def _strings(value) -> list[str]:

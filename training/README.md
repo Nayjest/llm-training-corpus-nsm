@@ -123,8 +123,8 @@ their turn's `<|end|>`; bench by `training.bench --chat`):
 
 | run | from | valid | probe | bench, in the template |
 |---|---|---:|---:|---:|
-| [qwen3-s-chat](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | qwen3-s: 84.0%, 80.7%, bench 142 | 82.2% | 80.0% | 119/327, every turn ended |
-| [qwen3-m-chat](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | qwen3-m: 86.1%, 82.3%, bench 155 | 84.6% | 81.8% | 118/327, every turn ended |
+| [qwen3-s-chat](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | qwen3-s: 84.0%, 80.7%, bench 142 | 82.2% | 80.0% | 117/327, every turn ended |
+| [qwen3-m-chat](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | qwen3-m: 86.1%, 82.3%, bench 155 | 84.6% | 81.8% | 124/327, every turn ended |
 
 Asked in the template before the phase, both answer none of them. The
 phase costs the corpus format: an answer now closes with `<|end|>`,
@@ -132,7 +132,7 @@ not a line break, so in `>`/`<` the valid answers fall to 57.8% and
 39.6%, and a plain bench answer runs on into words of its own
 (`bench` grades its first sentence: 128 and 152 of 327). In
 the template, bench stays below the plain bench of the runs they came
-from. Of the 37 cases M loses (23 for S), 13 (12) are among the 53
+from. Of the 31 cases M loses (25 for S), 7 (14) are among the 53
 with no question, a story to go on with, which a chat turn answers
 instead of continuing; on the 274 questions M goes from 134 to 110 and
 S from 122 to 111, what the phase costs on handwritten cases.
@@ -148,14 +148,14 @@ about $0.30 for both.
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus |
 |---|---:|---:|---:|---:|---:|---:|
 | [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 84.5% | 82.8% | 71.1% | 68.6% | 143/335, every turn ended | 153/335 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 86.9% | 85.0% | 74.9% | 72.0% | 131/335, 320 turns ended | 151/335 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 86.9% | 85.0% | 74.9% | 72.0% | 130/335, every turn ended | 151/335 |
 
 The 0.11.0 chat-phase runs fall to 57.8% and 39.6% in the corpus
 format; these keep 71.1% and 74.9%. The datasets differ, so the numbers
 compare only roughly. In a chat, both models greet, thank and say
 goodbye, answer «Яка зараз погода?» with «Не знаю.», tell a story about
-a cat, and answer a bare «Чому?» with «Бо…» (bench: 8 of 8 `tell`
-cases for S, 7 for M; 16 and 14 of 20 `why`). They still get facts
+a cat, and answer a bare «Чому?» with «Бо…» (bench: 7 of 8 `tell`
+cases each; 16 and 14 of 20 `why`). They still get facts
 and digits wrong: M answers 17 + 25 with «49.», and the capital of
 France with «Пекін.». A «Бо…» is often a cause the text does not give.
 
@@ -173,8 +173,8 @@ The bench adds a `chat` skill of free-form input, 12 cases per language
 
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 151/383, 376 turns ended | 165/383 | 25/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 167/383, 378 turns ended | 175/383 | 29/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 154/383, 382 turns ended | 165/383 | 25/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 165/383, every turn ended | 175/383 | 28/48 |
 
 M answers «1+1=?» with «2.» and «два плюс два» with «Чотири.». It works
 «17+25» out in steps to 42, and gives «Що таке хліб?» its definition.
@@ -198,15 +198,15 @@ of `qwen3-s-c`. It took 35 minutes on one RTX 3090.
 
 | run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 151/383, 376 turns ended | 165/383 | 25/48 |
-| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 163/383, 372 turns ended | 168/383 | 24/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 167/383, 378 turns ended | 175/383 | 29/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 154/383, 382 turns ended | 165/383 | 25/48 |
+| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 159/383, every turn ended | 168/383 | 21/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 165/383, every turn ended | 175/383 | 28/48 |
 
 At the same step, fresh records gave the same valid answers as the
 release read again: 58.1% and 58.3% at step 2,588, 73.4% and 73.6% at
 10,350, both before the decay. Ten epochs do not yet wear the release
 out for S. The fresh records paid off in the longer run: S trained twice
-as long nearly matches M on the template bench (163 and 167 of 383) and
+as long nearly matches M on the template bench (159 and 165 of 383) and
 beats it on valid in the template. Its `why` and `symbolic_calc` cases
 gain the most, 6 and 5 more. It loses in the corpus format. Its chat phase is 5% of the
 steps, so it is twice as long, and it takes valid answers in the record
@@ -219,7 +219,10 @@ experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
 the chat phase, B the layouts mixed from the start, C both — each to be
 run at three seeds and measured in the template on valid, probe and
 bench (`training.bench --chat` writes `bench_chat.jsonl` and the
-`bench_chat` totals, turns ended at `<|end|>` counted). The runs
+`bench_chat` totals, turns ended at `<|end|>` counted). A case written
+as turns is asked in those turns, as training splits a record; before
+#384 it was sent as one user message with its `>` and `<` in it, and
+the chat runs above were benched again then, each on the cases it had. The runs
 themselves are not in the repository until they are made.
 `qwen3-m-c` is variant C at size M, and
 [`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
