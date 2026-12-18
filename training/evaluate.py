@@ -11,6 +11,9 @@ than one right text: «Привіт! Як справи?» may get any of the gra
 greetings back, words that all is well, and invitations
 (`chatfacts.reply_table`). Given the tokenizer, `evaluate` counts such
 an answer right if greedy decoding writes any of them (`checked`).
+
+`skills` scores the skill stream's held-out records (`data.SkillStream`):
+per skill, the share whose whole answer greedy decoding writes exactly.
 """
 
 from __future__ import annotations
@@ -30,8 +33,9 @@ from nsm.core.chatfacts import reply_table
 from nsm.core.forms import requested
 from nsm.core.kinds import RECORDS as NOT_A_STORY
 from nsm.release import UK_EXTRA
-from training.data import (Record, answered, categories, char_counts, lines_of, variant,
+from training.data import (THRESHOLD, Record, answered, categories, char_counts, lines_of, variant,
                            variant_categories)
+from training.model import autocast, device_of
 
 LN2 = math.log(2)
 
@@ -57,6 +61,7 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list
     record's tokens and its closing <|endoftext|>, each read after
     <|endoftext|> and what came before."""
     model.eval()
+    device = device_of(model)
     out: list = [None] * len(recs)
     for chunk in batches(recs, batch_tokens):
         width = max(recs[j].size for j in chunk) + 1
@@ -64,8 +69,8 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list
         for row, j in enumerate(chunk):
             seq = [eos] + recs[j].ids + [eos]
             ids[row, :len(seq)] = torch.tensor(seq)
-        ids = ids.cuda()
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        ids = ids.to(device)
+        with autocast(device):
             logits = model(input_ids=ids, use_cache=False).logits
         logits = logits[:, :-1].float()
         target = ids[:, 1:]
@@ -207,6 +212,38 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
                 np.mean([r["bpc_format"] for r in rows if r["bpc_format"] is not None]))
     model.train()
     return found, scored_all
+
+
+def skills(model, tests: dict[str, list[Record]], eos: int, facts=frozenset(),
+           threshold: float = THRESHOLD) -> dict:
+    """Each skill's share of its held-out records (`data.SkillStream.tests`)
+    whose every answer is the model's most likely token at each of its
+    tokens, the closing <|endoftext|> included: exactly what greedy
+    decoding writes after the "<". How many skills reach `threshold`, the
+    mean over skills, and the share right per language. A skill in `facts`
+    is a table of facts, tested on recall."""
+    kinds = list(tests)
+    recs = [r for kind in kinds for r in tests[kind]]
+    scored = score(model, recs, eos) if recs else []
+    model.train()
+    found, at = {}, 0
+    langs: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for kind in kinds:
+        n = len(tests[kind])
+        right = 0
+        for rec, (_, ok, _) in zip(tests[kind], scored[at:at + n]):
+            good = all(bool(ok[first:last].all()) for first, last, _ in rec.answers)
+            right += good
+            langs[rec.lang][0] += 1
+            langs[rec.lang][1] += good
+        at += n
+        found[kind] = {"records": n, "right": right, "accuracy": right / n if n else None,
+                       "fact": kind in facts}
+    rates = [v["accuracy"] for v in found.values() if v["accuracy"] is not None]
+    return {"threshold": threshold, "passed": sum(r >= threshold for r in rates), "total": len(found),
+            "mean": float(np.mean(rates)) if rates else None,
+            "by_lang": {lang: right / n for lang, (n, right) in sorted(langs.items())},
+            "kinds": found}
 
 
 def type_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,

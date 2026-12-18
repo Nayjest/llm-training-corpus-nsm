@@ -34,6 +34,7 @@ approval before it runs.
 | #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
 | running | [catalogue](catalogue/) (C1) | which of the pilot's 81 skills does the recipe teach, and at what cost? | partial: 6 of 15 "not learnable" skills pass even in the pilot's surface; its surface caps trace skills at 5/6 (F11, F12) |
 | #346 | `training/cloud` | the cloud credit ran out under C1 and C3 | `up` refuses a budget above the balance |
+| #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
 The draft paper is [PAPER.md](PAPER.md).
 

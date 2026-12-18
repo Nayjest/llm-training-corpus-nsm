@@ -3,7 +3,9 @@
     python -m training.report
 
 Per run, `runs/<run>/figures/`: its training loss, and bits per
-character and answers right per language, epoch by epoch. For the paper,
+character and answers right per language, epoch by epoch; for a run
+with the skill stream, `skills`: how many skills pass 90% by step, and
+each skill's share right at the end. For the paper,
 `paper/figures/` and `paper/tables/`: the configurations side by side on
 the paper's datasets version, PAPER_VERSION (mean over seeds, the band
 from the lowest to the highest seed), against
@@ -142,6 +144,37 @@ def run_figures(r: dict) -> None:
     fig.suptitle(r["id"], color=INK2, fontsize=9, x=0.01, ha="left")
     fig.tight_layout()
     save(fig, r["folder"] / "figures", "curves")
+
+
+def skills_figure(r: dict) -> None:
+    """A run with the skill stream: how many skills pass the threshold at
+    each evaluation, and the final model's share of each skill's held-out
+    records exactly right (`evaluate.skills`)."""
+    found = r["summary"].get("skills")
+    if not found:
+        return
+    evals = [e for e in r["evals"] if e.get("skills")]
+    kinds = sorted(found["kinds"], key=lambda k: (-(found["kinds"][k]["accuracy"] or 0), k))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12, max(3.4, 0.2 * len(kinds) + 1.2)),
+                               gridspec_kw={"width_ratios": [1, 1.25]})
+    a.plot([e["step"] for e in evals], [e["skills"]["passed"] for e in evals], color=SERIES[0],
+           marker="o", markersize=3.5)
+    a.axhline(found["total"], color=BASELINE, linewidth=1, linestyle="--")
+    a.text(0, found["total"], f" all {found['total']} skills", va="bottom", fontsize=7.5, color=INK2)
+    a.set(title=f"skills at {found['threshold']:.0%} of held-out records exactly right",
+          xlabel="step", ylabel="skills", ylim=(0, found["total"] * 1.1))
+    b.barh(range(len(kinds)), [found["kinds"][k]["accuracy"] or 0 for k in kinds], height=0.6, color=SERIES[0])
+    b.axvline(found["threshold"], color=INK2, linewidth=1, linestyle="--")
+    b.set_yticks(range(len(kinds)), [k + (" (fact)" if found["kinds"][k]["fact"] else "") for k in kinds],
+                 fontsize=7.5)
+    b.invert_yaxis()
+    b.text(found["threshold"], -0.7, f" {found['threshold']:.0%}", va="bottom", fontsize=7.5, color=INK2)
+    b.grid(axis="y", visible=False)
+    b.set(xlim=(0, 1), xlabel="share of held-out records exactly right",
+          title=f"final model: {found['passed']} of {found['total']} skills pass")
+    fig.suptitle(r["id"], color=INK2, fontsize=9, x=0.01, ha="left")
+    fig.tight_layout()
+    save(fig, r["folder"] / "figures", "skills")
 
 
 # ---------------------------------------------------------------- figures of the paper
@@ -751,6 +784,7 @@ def main() -> None:
         raise SystemExit("no finished runs")
     for r in found:
         run_figures(r)
+        skills_figure(r)
     paper = [r for r in found if r["dataset"]["version"] == PAPER_VERSION]
     every = groups(paper)
     gs = main_groups(every)

@@ -209,6 +209,88 @@ training.test_mix` tests them). [foundations/](foundations/README.md)
 uses them to ask whether the symbolic records make the rest of the
 corpus learn faster: at this scale they do not.
 
+## The skill stream
+
+The foundations research ([experiments/README.md](../experiments/README.md))
+found what makes a small model learn symbolic skills: fresh records
+from a generator rather than a fixed pool (F1), a split by a hash of each
+problem's canonical key (F7), and steps to 90% exact match on held-out
+records as the measure. At corpus scale, a small share costs the rest of
+the corpus nothing measurable, while 5% of the tokens costs about twice
+its share (F10). A config's `[skills]` section brings all of this into
+the main training:
+
+```toml
+[skills]
+share = 0.01              # of each epoch's rows
+schedule = "uniform"      # how often each skill comes
+generators = "symbolic"   # nsm/core/symbolic.py: its 27 kinds, in [data] languages
+eval_records = 512        # held-out records per skill at each evaluation
+```
+
+Each epoch draws its own skill records while it trains, seeded by the
+run's seed and the epoch. It packs them into rows of their own and
+spreads those rows among the corpus's rows, `share` of them in all (a
+skill row is 96% full, so tokens follow rows closely). A record whose
+problem is held out never enters training: the key leaves out the
+wording, and sorts symmetric operands, so `86+41` is held out together
+with `41+86`. A kind with at most 150 problems (six of the 27: `count_up`,
+`continue_count`, `mul_as_add`, `powers_trace`, `powers_two`,
+`bytes_of_char`) is a table of facts: it trains in full and is tested on
+recall. The stream replaces the release's `symbolic` records. They
+would only repeat its problems, and a few of them are held out, so a run
+with the stream leaves them out unless `[data] weights` names them. In
+a config with `layouts`, skill records are read as chat or corpus,
+never `plain`, since a skill's text alone would be its question
+without its answer.
+
+Every evaluation also scores each skill on the same held-out records
+(`evaluate.skills`), drawn by the skill's name alone, so every run is
+tested on the same ones. A record counts as right when greedy decoding
+writes its whole answer exactly, every line of it and the closing
+`<|endoftext|>`. That is the model's most likely token at each answer
+token, so no generation is needed. `metrics.jsonl` keeps each skill's
+share right at each evaluation. `summary.json` keeps the final model's
+share right per skill and per language, and the step at which each
+skill first reached 90% (`passed_at`). `run.json` keeps how many skills
+pass. Each evaluation line ends with `skills 0/27 at 90%`, and the
+run ends with each skill's line, as the CPU smoke run below prints them
+(a model of 0.27M parameters after 67 steps, so nothing passes yet):
+
+```
+skills: 0 of 27 pass 90% (mean 0.000; en 0.000, uk 0.000)
+  add_column                0.000     0/16   not passed
+  ...
+  bytes_of_char             0.000     0/16   fact not passed
+```
+
+A line reads: the share right, right of held-out records, `fact` for
+a table of facts, and the step the skill first passed.
+`python -m training.report` draws each such run's `figures/skills`:
+skills passed against steps, and each skill's final share.
+
+Only `uniform` exists now (`data.SCHEDULES`). Catalogue C3
+([experiments/catalogue/mix.py](../experiments/catalogue/mix.py)) compares
+it with mastery gates and replay, gates by the prerequisite graph, and
+sampling by learning progress. Whichever teaches all skills fastest
+plugs into the same hook: a schedule gives the weights each epoch draws
+by and is told every evaluation's per-skill accuracy (`update`). The
+generators are the corpus's 27 kinds for now. The pilot's 81 skills
+come in as `nsm` grows them: a generator is a `problem(kind, rng, lang)`,
+its canonical `key`, and its `text` in the corpus format.
+
+[`qwen3-s-skills`](configs/qwen3-s-skills.toml) is `qwen3-s` with the
+stream at 1% of the rows, step for step the foundations arms
+`qwen3-s-sym-mixed` and `qwen3-s-sym-none`, so it can be compared with
+both. `python -m training.cloud up training/cloud-skills.yml` trains its
+three seeds on rented GPUs. It has not been run yet. A smoke run of a
+tiny config on the CPU (`train.py --cpu`), the way the tests run one,
+takes about a minute and a half:
+
+```
+NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills    # and without it: the unit tests alone
+```
+
 ## Layout
 
 ```
