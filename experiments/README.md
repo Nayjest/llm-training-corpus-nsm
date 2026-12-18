@@ -188,7 +188,12 @@ are optimiser steps at batch 256.
   mix's limit is data per skill: 40,000 steps over 81 skills give each
   about 500 steps' worth, and every skill it passes in all seeds needs
   at most 1,000 alone; 13 of the 14 it never passes need 1,000–9,750
-  alone. C3b tests keeping more for the mastered skills.
+  alone. Keeping more for mastered skills (C3b, 0.8M) trades
+  speed for retention and never beats the uniform mix: gated loses
+  22, 10 or 3 of its mastered skills and ends at 42.0, 47.0 or 49.3
+  with 20%, 50% or each its uniform 1/81 kept; learning progress ends
+  at 42.0, 47.7 or 50.3. At this size and budget a schedule moves data
+  between skills; the total is set by the data each skill gets.
 
 ## Rules for every experiment
 
@@ -260,8 +265,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    control, measured as effective data transferred (Hernandez et al.
    2021). Two graphs are compared: the pilot's hand-drawn one and the
    one read from trace lines. About $3–5.
-3. **One model, all skills (C3).** *Done (F17); C3b, more kept for
-   mastered skills, running.* The pipeline claim. Uniform mixing,
+3. **One model, all skills (C3).** *Done (F17): the uniform mix keeps
+   the most; no share kept for mastered skills beats it.* The pipeline claim. Uniform mixing,
    against a graph-gated curriculum with replay, against sampling by
    learning progress (Skill-it, Chen et al. 2023). Measured in steps
    until N skills pass their gates. About $2–4.
