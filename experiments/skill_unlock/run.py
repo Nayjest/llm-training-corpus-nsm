@@ -76,11 +76,12 @@ def surface_prefix(rng: random.Random) -> str:
 SURFACE_SHAPES = ("# {T}\n{C} ", "#{T} {C} ", "{T}\n{C} ", "{U}\n{C} ", "<user> {C} ", "{C} ")
 
 
-def rope(x, base: float = 10000.0):
-    """Rotary position embedding on (B, H, L, dh)."""
+def rope(x, base: float = 10000.0, offset: int = 0):
+    """Rotary position embedding on (B, H, L, dh); `offset` starts the
+    positions there instead of at 0."""
     L, dh = x.shape[2], x.shape[3]
     freqs = base ** (-torch.arange(0, dh, 2, device=x.device).float() / dh)
-    ang = torch.arange(L, device=x.device).float()[:, None] * freqs[None]
+    ang = (torch.arange(L, device=x.device).float() + offset)[:, None] * freqs[None]
     cos, sin = ang.cos().to(x.dtype), ang.sin().to(x.dtype)
     x1, x2 = x[..., 0::2], x[..., 1::2]
     return torch.stack([x1 * cos - x2 * sin, x1 * sin + x2 * cos], -1).flatten(-2)
@@ -95,12 +96,12 @@ class Block(nn.Module):
         self.proj = nn.Linear(d, d, bias=False)
         self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
 
-    def forward(self, x):
+    def forward(self, x, offset: int = 0):
         B, L, D = x.shape
         q, k, v = self.qkv(self.ln1(x)).view(B, L, 3, self.heads, D // self.heads).unbind(2)
         q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)
         if self.use_rope:
-            q, k = rope(q), rope(k)
+            q, k = rope(q, offset=offset), rope(k, offset=offset)
         a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         x = x + self.proj(a.transpose(1, 2).reshape(B, L, D))
         return x + self.mlp(self.ln2(x))
@@ -131,6 +132,7 @@ class GPT(nn.Module):
         self.pos = nn.Embedding(ctx, d) if pos == "abs" else None
         self.digit_pos = nn.Embedding(digit_pos, d) if digit_pos else None
         self.digit_offset = digit_offset
+        self.rope_offset = 0   # training only: rotary positions start at a random place up to it
         self.blocks = nn.ModuleList(Block(d, heads, pos == "rope") for _ in range(layers))
         self.ln = nn.LayerNorm(d)
         self.head = nn.Linear(d, vocab, bias=False)
@@ -145,8 +147,9 @@ class GPT(nn.Module):
         if self.digit_pos is not None:
             idx = digit_index(ids, self.digit_offset if self.training else 0)
             x = x + self.digit_pos(idx.clamp(max=self.digit_pos.num_embeddings - 1))
+        offset = int(torch.randint(0, self.rope_offset + 1, ())) if self.training and self.rope_offset else 0
         for b in self.blocks:
-            x = b(x)
+            x = b(x, offset)
         return self.head(self.ln(x))
 
 
