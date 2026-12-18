@@ -1,9 +1,10 @@
 # Proposal: what the 0.13.0 chat models still get wrong
 
-Status: **proposed** (2026-12-18). The decisions in §8 wait for the
-owner. They follow the rule of [chat turns](chat-turns.md) §6: the most
-diverse, high-quality dataset at once, for a model that talks
-adequately on general topics as soon as possible.
+Status: **accepted** (2026-12-18, PR #383): the owner took every
+decision of §8 as proposed. They follow the rule of [chat
+turns](chat-turns.md) §6: the most diverse, high-quality dataset at
+once, for a model that talks adequately on general topics as soon as
+possible. The work follows §8, one PR each, the bench first.
 
 The best chat model so far is M on datasets 0.13.0
 (`2026-12-17_qwen3-m-c_d0.13.0_s0`, 17.3M parameters). Asked in the chat
@@ -321,7 +322,7 @@ output and passing `NSM_RELEASE_PENDING=1 python -m nsm.check --fast`:
 Then the datasets PR (0.16.0), and S and M with variant C trained on it,
 about $0.30 on rented GPUs, compared with 0.13.0 on the new chat bench.
 
-| | Question | Proposed |
+| | Question | Decided (as proposed) |
 |---|---|---|
 | D1 | How large the geography world grows | about 50 countries, on every continent, chosen by how often people speak of them |
 | D2 | What an `about` reply holds | two to four sentences: the card's explication, then the worlds' facts about the thing; the thing named as the question named it |
