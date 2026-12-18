@@ -1,9 +1,20 @@
-# The quick checks, on every pull request: about three minutes.
-# The validator, the release, the guess and the capacity are in full.yml.
+# The quick checks, on every pull request that is ready for review: about
+# three minutes. The validator, the release, the guess and the capacity are
+# in full.yml.
+#
+# What this checks (nsm/ and explorer/: their tests, pyflakes and the docs
+# in README.md, datasets/ and docs/) is not in training/ or experiments/:
+# their tests need torch and are run where they are written. A pull request
+# that changes only those folders starts light.yml instead. A draft starts
+# nothing: mark it ready for review when it is done.
 name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "training/**"
+      - "experiments/**"
   workflow_dispatch:
 
 concurrency:
@@ -16,6 +27,7 @@ permissions:
 jobs:
   checks:
     name: Tests and audits
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -23,6 +35,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: explorer/requirements.txt
       - name: Install pyflakes and what the explorer needs
         run: pip install pyflakes -r explorer/requirements.txt
       # A change and its datasets come in two pull requests. While datasets/

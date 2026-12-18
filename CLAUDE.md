@@ -56,6 +56,11 @@ On Windows, set `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`.
    from. Run independent experiments as several machines of one launch
    (`machines`), not one after another. When done, `python -m training.cloud
    instances` must list nothing of yours: `down` destroys what is left.
+8. GitHub Actions minutes are paid. Open a pull request as a draft while
+   you still push to it, and mark it ready for review once it is done:
+   CI does not run on drafts. Put small docs fixes together in one pull
+   request. A pull request that changes only `training/` or
+   `experiments/` gets pyflakes alone; run their tests yourself.
 
 ## Experiments
 
