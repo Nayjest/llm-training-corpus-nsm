@@ -1,8 +1,8 @@
 # What the skill experiments found, in practice
 
-Twelve rules for building symbolic skill data and training small models
+Thirteen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F19)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F21)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through
@@ -24,8 +24,9 @@ of its inputs, and trained on a small GPT (0.03–6.4M parameters).
 | 8 | **Depth before width.** Two layers is the minimum. Four layers × width 64 (0.23M parameters) learns every skill of the panel. | One layer never learns them all (19/26 at 0.92M); 2 × 128 (0.46M) and 4 × 64 (0.23M) learn 26/26; 2 × 32 (0.04M) learns 15 (F18, chart below) | model size for skill experiments |
 | 9 | **Bigger models learn each skill in fewer steps.** Size buys speed, not reach, once depth is enough. | Median steps 1,500 at 4 × 64, 1,000 at 4 × 128, 750–875 at width 256 (F18) | the size–speed trade-off for the main model |
 | 10 | **Split numbers into single digits in the tokenizer.** | On the main BPE, arithmetic skills fail at 4 × 128 (22/26: `add_100`, `mixed_addsub`, `mul_large_scratch`, `div_floor`). With digits split, 26/26 (F19) | `digits = true` in `training/` (#374); text without digits keeps the same tokens |
-| 11 | **Learned is not length-general.** Train the lengths you need, or use digit-place positions. | 29 of 67 learned skills fall below 10% on longer inputs, every copy and edit skill among them (F14); thinking carries to unseen shapes only with digit-place positions (F9) | open: positions for the main model |
+| 11 | **Train the lengths you need.** A skill is learned at any length it is trained on; it does not reach lengths it has not seen. | Trained at one size, 41 of 52 size-dependent skills are learned at every size, the longest included. At twice the trained length, 0 of 29 copy and edit skills pass, with rotary, no or randomised positions (F14, F21) | the corpus generators draw lengths up to what the model must handle |
 | 12 | **Symbolic records in digits do not help natural text.** | At 0.87% of tokens they are neutral; at 5% they cost about twice their share (F10) | open: the same problems in words, and skills on top of text (in progress) |
+| 13 | **Know what one pass computes; write steps for the rest.** | The answer alone is learned for sums and differences to 6 × 6 digits, quotients and remainders only when the quotient has one digit, products to about 3 × 3 (F20, F6) | the symbolic kinds with steps (0.14.0) |
 
 ## What is still open
 

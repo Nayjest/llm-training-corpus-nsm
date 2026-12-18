@@ -219,6 +219,26 @@ are optimiser steps at batch 256.
   learns 26/26, as bytes do. At 2 × 64: 19/26 against 22/26 (bytes
   24/26).
 
+- **F20. One pass computes sums and differences, not quotients.** The
+  answer alone, by operand digits (S2, 4 × 128, one seed): a+b and a−b
+  are learned at every shape up to 6 × 6 digits (500–7,000 steps); a//b
+  to six-digit dividends when the divisor has one digit (250–2,000),
+  and with a longer divisor only when both numbers have the same
+  number of digits, so the quotient has one (otherwise best 1–87%); a%b
+  only for one-digit quotients (2 × 2 in 2,500 steps, 4 × 4 in 9,000;
+  otherwise 0–88%). Products stop near 3 × 3 (F6). Anything else needs
+  written steps.
+- **F21. Trained at a length, a skill is learned at that length; the
+  step to an unseen length is what fails.** Each of the 52
+  size-dependent skills trained and tested at one size at a time (S2):
+  41 are learned in one pass at every size up to the longest (copying
+  32 symbols in 250 steps). Failures at the smallest size are small
+  universes again (`binary_dec`, `is_prime`, `oct_enc`). Trained on the
+  usual mix and tested at twice the longest trained length, the 29
+  skills of F14 stay at 0–23% with no position embedding and with
+  rotary positions started at a random place in training, as with
+  plain rotary positions: train the lengths you need.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
