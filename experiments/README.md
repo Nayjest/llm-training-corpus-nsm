@@ -163,9 +163,12 @@ are optimiser steps at batch 256.
   and not where the lines grow with the input (binary, large products,
   the ring: 3–26%). A trace teaches only if its fact lines recur in
   training: in the pilot's small universes (`div_steps` 563 problems,
-  `progressions_next` 198) a held-out record's fact line is often in
-  no training record (in `progressions_next`, every held-out record's
-  `t6=…` line), and the model's first wrong line is that fact
+  `progressions_next` 198) a held-out record often needs a step no
+  training record shows: 1,544 of 3,000 held-out `div_steps` records
+  against 20,000 training records, counting the only line of a
+  one-line problem and the lines before the answer otherwise (0 of
+  3,000 on the wider generator), and every held-out `progressions_next`
+  record's `t6=…` line. The model's first wrong line is that step
   (`87//9=9 r8` for `87//9=9 r6`). On wider generators `div_steps` is
   learned in 1,000 steps and `progressions_nth` in 2,250; told how many
   numbers to write, `continue_count` in 250; octal and hexadecimal by
