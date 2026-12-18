@@ -294,6 +294,11 @@ all ended: take the logs, destroy
   it runs. The dashboard also shows the account balance, which shows what
   vast.ai actually charged, storage included. When the count reaches
   `budget`, everything is taken home and every machine is destroyed.
+  `up` refuses to start when the balance is below `budget` plus what
+  the running launches may still spend: when the credit runs out,
+  vast.ai stops every machine at once, and their runs start again from
+  nothing. `--any-balance` launches anyway. A launch that meets an
+  empty account keeps its offers and waits for credit.
 
 ## Watching, stopping, coming back
 
