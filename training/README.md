@@ -268,21 +268,42 @@ a table of facts, and the step the skill first passed.
 `python -m training.report` draws each such run's `figures/skills`:
 skills passed against steps, and each skill's final share.
 
-Only `uniform` exists now (`data.SCHEDULES`). Catalogue C3
-([experiments/catalogue/mix.py](../experiments/catalogue/mix.py)) compares
-it with mastery gates and replay, gates by the prerequisite graph, and
-sampling by learning progress. Whichever teaches all skills fastest
-plugs into the same hook: a schedule gives the weights each epoch draws
-by and is told every evaluation's per-skill accuracy (`update`).
+Only `uniform` exists (`data.SCHEDULES`), and it stays the default:
+catalogue C3 found none better (F17 in
+[experiments/README.md](../experiments/README.md)). In one model trained
+on all 81 skills, schedules that take data off mastered skills (mastery
+gates with replay, gates by the prerequisite graph, sampling by learning
+progress) master more skills along the way but forget a third of them by
+the end. Keeping more for mastered skills cuts the forgetting, and still
+no schedule ends above the uniform mix. A schedule plugs into the same
+hook: it gives the weights each epoch draws by and is told every
+evaluation's per-skill accuracy (`update`). One that is added should
+never take a mastered skill below its uniform share.
+
+What decides which skills pass is the data each one gets (F17). In the
+catalogue, a model of 0.8M parameters learned every skill that passed in
+the mix in at most 1,000 steps of 256 records alone, and the slow ones
+need 1,000–9,750 such steps. A skill passes when the stream gives it
+about that many records. A run gives each skill about steps × batch ×
+share × records a row ÷ skills. A row of 512 tokens holds about 11
+records over the 79 kinds (43 tokens each), or 13 over the 27 (37
+tokens each). `qwen3-s-skills` below gives each of the 79 skills about
+570 records (12,300 × 32 × 0.01 × 11.4 ÷ 79). That is about 1/220 of
+the 128,000 records (500 steps) a median skill took alone in catalogue
+C1, so expect few skills to pass, unless its larger model learns from
+far fewer records. The per-skill evaluation shows which pass.
 
 The skills are whatever `nsm.core.symbolic` holds. Once it streams
 records itself, the stream takes all of the pilot's catalogue (79 kinds,
 13 of them tables of facts). Its `draw(kind, rng, lang, split)` gives a
 record and its key, and nsm makes the split, so the release keeps only
-train problems. Before that, the stream takes the corpus's 27 kinds
-(six tables of facts) and makes the same split itself
-(`data.Symbolic`). Another source of skills is one more class in
-`data.GENERATORS`, with its `kinds`, its `facts` and a `draw` of its own.
+train problems. Its records of division, base conversion, long
+multiplication, the expressions and the progressions write their steps:
+those skills are learned only with them (F16). Before that, the stream
+takes the corpus's 27 kinds (six tables of facts) and makes the same
+split itself (`data.Symbolic`). Another source of skills is one more
+class in `data.GENERATORS`, with its `kinds`, its `facts` and a `draw`
+of its own.
 
 [`qwen3-s-skills`](configs/qwen3-s-skills.toml) is `qwen3-s` with the
 stream at 1% of the rows, step for step the foundations arms

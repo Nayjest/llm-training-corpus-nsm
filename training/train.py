@@ -52,8 +52,8 @@ found teaches symbolic skills, on in a config with a `[skills]` share:
                       enters training. The release's records of the type
                       the generators draw anew (`symbolic`) are then left
                       out, unless `[data] weights` names it
-  [skills] schedule   how often each skill comes: `uniform` (the default
-                      and, until catalogue C3 reports, the only one)
+  [skills] schedule   how often each skill comes: `uniform`, the default
+                      and the only one (catalogue C3 found none better, F17)
   [skills] kinds      the skills drawn (default: all the generators have)
   [skills] languages  their languages (default: `[data] languages`)
   [skills] eval_records  held-out records per skill at each evaluation (512)

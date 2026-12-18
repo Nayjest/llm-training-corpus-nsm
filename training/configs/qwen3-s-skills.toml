@@ -39,7 +39,9 @@ eval_types = true         # each evaluation also sums bits and answers per recor
 
 [skills]
 share = 0.01              # of the rows: the release's symbolic records were 0.87% of the tokens,
-                          # neutral for the rest of the corpus; 5% cost twice their share (F10)
-schedule = "uniform"      # until catalogue C3 says which schedule teaches all skills fastest
+                          # neutral for the rest of the corpus; 5% cost twice their share (F10).
+                          # About 570 records a skill over 79 kinds: few will pass (F17,
+                          # "The skill stream" in training/README.md)
+schedule = "uniform"      # catalogue C3 found no schedule that ends above it (F17)
 generators = "symbolic"   # nsm/core/symbolic.py: all its kinds, in the [data] languages
 eval_records = 512        # held-out records per skill at each evaluation (rule 3)

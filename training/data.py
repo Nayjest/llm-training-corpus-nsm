@@ -444,9 +444,9 @@ def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]
 #   (`evaluate.skills`).
 #
 # How often each skill comes is a schedule's choice (`SCHEDULES`). Only
-# `uniform` exists now. Catalogue C3 (experiments/catalogue/mix.py) compares
-# it with gated-with-replay, graph-gated and learning-progress schedules;
-# whichever wins plugs in here.
+# `uniform` exists: in catalogue C3 (F17) schedules that take data off
+# mastered skills forget a third of them, and none ends above it. A schedule
+# added here never takes a mastered skill below its uniform share.
 
 TEST_SHARE = 16           # a problem is held out when the crc32 of its key % 16 == 0
 FACT_LIMIT = 150          # a kind with at most this many problems is a table of facts
