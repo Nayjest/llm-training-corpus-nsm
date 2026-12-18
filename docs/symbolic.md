@@ -39,11 +39,11 @@ intent (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`/`symbolic.turns`).
 > Then move +3.
 < 1.
 
-> Скільки буде сім помножити на вісім?
-< П'ятдесят шість.
+> Скільки буде сім помножити на сім?
+< Сорок дев'ять.
 
-> What is 5*3? Answer in words.
-< Fifteen.
+> What is 5*9? Answer in words.
+< Forty-five.
 ```
 
 ## Kinds and levels
@@ -166,18 +166,18 @@ answered in words.
 |---|---|---|---|---|
 | `count_words` | `count_up` | L0 | three forms | `> Count from one to five.` → `< One, two, three, four, five.` |
 | `continue_count_words` | `continue_count` | L0 | three forms | `> The count goes 4 5 6. Write the next number in words.` → `< Seven.` |
-| `add_small_words` | `add_small` | L1 | three forms | `> What is three plus six? Use digits.` → `< 9.` |
+| `add_small_words` | `add_small` | L1 | three forms | `> How much is nine plus zero? Answer in digits.` → `< 9.` |
 | `add_100_words` | `add_100` | L1 | three forms | `> What is 5+57? Answer in words.` → `< Sixty-two.` |
 | `sub_small_words` | `sub_small` | L1 | three forms | `> What is ten minus six?` → `< Four.` |
 | `compare_words` | `compare_vals` | L1 | three forms | `> Say in words which is greater, 91 or 21.` → `< Ninety-one.` |
 | `mul_table_words` | `mul_table` | L1 | three forms | `> What is two times eight?` → `< Sixteen.` |
 | `div_rem_words` | `div_floor` | L2 | three forms | `> Divide sixty-two by six, with a remainder.` → `< Ten, remainder two.` |
 | `div_mod_words` | `div_mod` | L2 | three forms | `> What is the remainder when ten is divided by seven?` → `< Three.` |
-| `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply eighty-two by ten. Use digits.` → `< 820.` |
+| `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply ninety-two by twenty. Answer in digits.` → `< 1840.` |
 | `digit_sum_words` | `digit_sum` | L2 | three forms | `> What is the sum of the digits of nine hundred and ten?` → `< Ten.` |
 | `is_prime_words` | `is_prime` | L2 | in words | `> Is ten prime?` → `< No.` |
-| `add_column_words` | `add_column` | L3 | steps, three forms | `> Work out 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
-| `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is seventy-nine minus seventy? Take away the tens, then the ones, then put them together. Use digits.` → `< 79-70=70-70=0 ; 9-0=9 ; 79-70=9.` |
+| `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
+| `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
 | `progressions_words` | `progressions_next` | L3 | three forms | `> The numbers go eight, ten, twelve, fourteen, sixteen. What comes next?` → `< Eighteen.` |
 
 ## Prompts and answers
@@ -243,18 +243,23 @@ records do not help natural text (F10). The `words` kinds
 digits and in words.
 
 ```text
-> Скільки буде сім помножити на вісім?
-< П'ятдесят шість.
-> Помнож сім на вісім. Пиши цифрами.
-< 56.
-> Запиши словами добуток 7*8.
+> Помнож дев'ять на дев'ять.
+< Вісімдесят один.
+
+> Скільки буде сім помножити на шість? Відповідь дай цифрами.
+< 42.
+
+> Запиши словами добуток 8*7.
 < П'ятдесят шість.
 
-> Яка остача від ділення тридцяти семи на три?
-< Один.
+> Яка остача від ділення двохсот тридцяти восьми на дев'ять?
+< Чотири.
 
-> Від сорока восьми відніми тридцять сім по розрядах: спершу десятки, потім одиниці, тоді разом.
-< Сорок мінус тридцять буде десять; вісім мінус сім буде один; десять плюс один буде одинадцять.
+> Тринадцять помножити на тисячу — це скільки?
+< Тринадцять тисяч.
+
+> Від сорока шести відніми двадцять один по розрядах: спершу десятки, потім одиниці, тоді разом.
+< Сорок мінус двадцять буде двадцять; шість мінус один буде п'ять; двадцять плюс п'ять буде двадцять п'ять.
 
 > Policz od jednego do pięciu.
 < Jeden, dwa, trzy, cztery, pięć.
@@ -266,20 +271,20 @@ digits and in words.
 **One problem, one key.** A kind in words draws its problems with its
 sibling's generator (`digit_sum_words` stops at six digits), and a
 record keeps the sibling's fields, so `canonical_key` and `is_test` are
-the same for `mul_table_words` «сім помножити на вісім» and `mul_table`
-`7*8`: a test problem is test in every form. `Record.form` is no part of
+the same for `mul_table_words` «сім помножити на шість» and `mul_table`
+`7*6`: a test problem is test in every form. `Record.form` is no part of
 the key.
 
 **Three forms, and the prompt says which answer.** A record is told in
 one of three forms, drawn half `words` and a quarter each of the others:
 
-- `words`: asked in words, answered in words («Помнож сім на вісім.» →
-  «П'ятдесят шість.»);
+- `words`: asked in words, answered in words («Помнож дев'ять на
+  дев'ять.» → «Вісімдесят один.»);
 - `to_digits`: asked in words, with a sentence after the question that
-  asks for digits («Пиши цифрами.», "Use digits."), answered as the
-  sibling answers: `56`, `12 r1` for a division with its remainder, the
+  asks for digits («Пиши цифрами.», "Answer in digits."), answered as the
+  sibling answers: `42`, `49 r3` for a division with its remainder, the
   column trace for `add_column_words`;
-- `from_digits`: asked in the sibling's notation («7*8», «37//3»,
+- `from_digits`: asked in the sibling's notation («8*7», «107//6»,
   «4 8 6»), the question asking for words («Відповідай словами.»).
 
 A question answers in the form its numbers are said in unless it asks
@@ -291,8 +296,8 @@ words only: its answer is a yes or no either way.
 
 **Steps in words.** Column addition and subtraction are said the way a
 person works them out aloud: the tens, the units, then both together
-(«тридцять плюс сорок буде сімдесят; сім плюс вісім буде п'ятнадцять;
-сімдесят плюс п'ятнадцять буде вісімдесят п'ять»), every line a fact a
+(«сорок мінус двадцять буде двадцять; шість мінус один буде п'ять;
+двадцять плюс п'ять буде двадцять п'ять»), every line a fact a
 model learns alone, as in the digit trace. Asked for digits, the same
 question is answered with the digit trace of `add_column`. The other
 step kinds are not said in words: a long division, a product a digit at
@@ -311,7 +316,9 @@ a number in the genitive where a preposition needs it (`cases.gen`:
 last «jeden» unchanged). The questions and the answers are the
 grammar's `symbolic.words`: per kind a question in words (`{a:gen}`
 names the case) and one in digits, the sentences that ask for digits,
-and the answers («{a}, остача {b}», «{a} плюс {b} буде {c}»).
+and the answers («{a}, остача {b}», «{a} плюс {b} буде {c}»). Ukrainian
+says «на тисячу» in the accusative (`cases.acc`, the thousand alone: the
+other numbers are said as the nominative).
 
 **Read back from the words.** `nsm.validate` reads every question again
 in the language's own words: `number_words.read` finds the numbers a

@@ -2438,6 +2438,8 @@ answered in words, or in words with the answer in digits, or in digits
 with the answer in words; column addition and subtraction said step by
 step. Each says the problems of a kind in digits, with the same
 canonical key, so a skill meets the same problem in both notations.
+
+```text
 > Repeat exactly: The digits are 9 1 0 2.
 < 9 1 0 2.
 
@@ -2453,11 +2455,11 @@ canonical key, so a skill meets the same problem in both notations.
 > Порахуй: Відніми покроково, десятки, потім одиниці: 27-15.
 < 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
 
-> Скільки буде сім помножити на вісім?
-< П'ятдесят шість.
+> Скільки буде сім помножити на сім?
+< Сорок дев'ять.
 
-> What is 5*3? Answer in words.
-< Fifteen.
+> What is 5*9? Answer in words.
+< Forty-five.
 ```
 
 Each kind's wording is said two or three ways in every language
