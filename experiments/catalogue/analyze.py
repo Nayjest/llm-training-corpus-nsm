@@ -270,17 +270,47 @@ def c3_table(groups) -> list[str]:
     return out
 
 
+def forgetting_table(runs: list[dict]) -> list[str]:
+    """Per model, schedule and share kept for mastered skills: how many
+    skills were mastered at some check, how many of those fail at the
+    end, how many pass at the end, and when 60 were first mastered."""
+    g: dict = {}
+    for r in runs:
+        g.setdefault((r["model"], r["schedule"], str(r.get("replay", "0.2"))), []).append(r)
+    order = list(SCHEDULE_COLOR)
+    out = ["| model | schedule | kept for mastered skills | seeds | mastered at some check | "
+           "of those, failing at the end | passing at the end | steps until 60 mastered |",
+           "|---|---|---|---:|---:|---:|---:|---:|"]
+    for (model, sched, keep), rs in sorted(g.items(), key=lambda kv: (kv[0][0], order.index(kv[0][1]), kv[0][2])):
+        mastered = [len(r["mastered_at"]) for r in rs]
+        lost = [sum(r["final"][s] < 0.9 for s in r["mastered_at"]) for r in rs]
+        passed = [r["passed_final"] for r in rs]
+        at = [first_at(r["curve"], 60) for r in rs]
+        got = [x for x in at if x is not None]
+        keep_text = "all, evenly" if sched == "uniform" else ("each its 1/81" if keep == "auto" else f"{float(keep):.0%}")
+        out.append(f"| {model} | {SCHEDULE_LABEL[sched]} | {keep_text} | {len(rs)} | {st.mean(mastered):.1f} | "
+                   f"{st.mean(lost):.1f} | {st.mean(passed):.1f} ({min(passed)}–{max(passed)}) | "
+                   f"{(kilo(st.median(got)) + f' ({len(got)}/{len(rs)})') if got else 'never'} |")
+    return out
+
+
+def passing_now(row: dict) -> int:
+    """Skills at 90% or more at this check (a skill a schedule has not let
+    in yet counts as failing)."""
+    return sum(row.get(s, 0.0) >= 0.9 for s in SKILLS)
+
+
 def mean_curve(rs: list[dict]) -> list[tuple[int, float]]:
-    """Skills mastered (cumulative), averaged over seeds at each eval step
+    """Skills passing at each check, averaged over seeds at each eval step
     every seed reached."""
-    per = [{row["step"]: row["mastered"] for row in r["curve"] if "mastered" in row} for r in rs]
+    per = [{row["step"]: passing_now(row) for row in r["curve"] if "mastered" in row} for r in rs]
     steps = sorted(set.intersection(*(set(p) for p in per))) if per else []
     return [(s, st.mean(p[s] for p in per)) for s in steps]
 
 
 def svg_c3(groups) -> str:
-    """Skills mastered against steps: one panel per model, one line per
-    schedule, named at its end."""
+    """Skills passing at each check against steps: one panel per model,
+    one line per schedule, named at its end."""
     models = sorted({m for m, _ in groups})
     pw, ph, L, T, gap = 380, 250, 56, 70, 170
     W, H = L + len(models) * (pw + gap), T + ph + 60
@@ -290,9 +320,9 @@ def svg_c3(groups) -> str:
          f'font-family="system-ui, sans-serif" font-size="11">',
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          '<text x="16" y="24" font-size="15" font-weight="600" fill="#191919">'
-         "One model for all 81 skills: skills mastered as training goes on</text>",
-         '<text x="16" y="42" fill="#666666">A skill is mastered once it reaches 90% held-out exact on 256 '
-         "records; mean over seeds. Fresh records, batch 256.</text>"]
+         "One model for all 81 skills: how many pass as training goes on</text>",
+         '<text x="16" y="42" fill="#666666">Skills at 90% held-out exact on 256 records at each check, mean '
+         "over seeds; a schedule that moves data off mastered skills loses some of them.</text>"]
     for i, model in enumerate(models):
         x0 = L + i * (pw + gap)
         params = next((rs[0]["params"] for (m, _), rs in groups.items() if m == model), 0)
@@ -318,7 +348,7 @@ def svg_c3(groups) -> str:
             path = " ".join(f"{x0 + pw * s / xmax:.1f},{T + ph - ph * v / ymax:.1f}" for s, v in pts)
             o.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2" '
                      f'stroke-linejoin="round"><title>{SCHEDULE_LABEL[sched]}: {pts[-1][1]:.0f} skills '
-                     f'mastered at {kilo(pts[-1][0])} steps</title></polyline>')
+                     f'passing at {kilo(pts[-1][0])} steps</title></polyline>')
             ends.append([T + ph - ph * pts[-1][1] / ymax, sched, pts[-1][1], color])
         ends.sort()
         for j in range(1, len(ends)):          # keep end labels 13px apart
@@ -328,7 +358,7 @@ def svg_c3(groups) -> str:
             o.append(f'<text x="{x0 + pw + 16}" y="{y:.1f}" fill="#191919">{SCHEDULE_LABEL[sched]} '
                      f'({v:.0f})</text>')
     o.append(f'<text x="{L - 40}" y="{T + ph / 2}" fill="#666666" transform="rotate(-90 {L - 40} {T + ph / 2})" '
-             f'text-anchor="middle">skills mastered</text>')
+             f'text-anchor="middle">skills passing</text>')
     o.append("</svg>")
     return "\n".join(o)
 
@@ -377,6 +407,10 @@ def main() -> None:
                "got there).", ""]
         md += c3_table(c3) + [""]
         (IMG / "c3_curves.svg").write_text(svg_c3(c3), encoding="utf-8")
+        md += ["What a schedule keeps: skills mastered at some check (256 records) and, of those, the "
+               "ones below 90% on 512 records at the end. C3b varies the share of each batch kept "
+               "for the mastered skills.", ""]
+        md += forgetting_table(load("c3", "c3") + load("c3b", "c3")) + [""]
     (RES / "summary.md").parent.mkdir(exist_ok=True)
     (RES / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
