@@ -72,8 +72,8 @@ are optimiser steps at batch 256.
   4×4 (0 of 18 runs). Internalisation moves the one-pass boundary by
   about one operand digit.
 - **F7. Check for leaks before you claim generalisation.** The first
-  split put the mirror image (b×a) of 94% of 2×2 test pairs (460 of
-  490) in training.
+  split put the mirror image (b×a) of 95% of 2×2 test pairs in
+  training (577 of the 608 test pairs among all operands 0–99).
   After the fix the main results held (the trace route 18/18 on 3×3),
   but the direct 3×3 route fell from 10 to 6 of 18 runs.
 - **F8. Thinking can be a third shorter and chosen by the model.**
@@ -117,14 +117,17 @@ are optimiser steps at batch 256.
   thinking (`surface_fixed`), the same three pass in 500, 500 and
   1,500 steps (one seed each). `continue_count` continues a count by one
   number in two records of three and by two in the third, and the
-  prompt never says which: every seed of every arm stops at 0.666.
+  prompt never says which: every seed stops at 0.666 with one prompt
+  and with reversed numbers (0.721 in the surface).
 - **F13. One pass teaches most of the catalogue; multi-step skills need
   their steps.** With one English prompt, 67 of the 81 skills reach 90%
-  alone, the median in 500 steps and 56 within 1,000. Twelve of the
-  other fourteen compute through several steps and write only the
-  result: division and remainder, binary and octal encoding, large
-  products, expressions with precedence or brackets, byte shifts,
-  progressions, a ring position after a net move, Collatz steps.
+  alone, the median in 500 steps and 56 within 1,000. Thirteen of the
+  other fourteen compute through several steps: division and
+  remainder, binary and octal encoding, large products, expressions
+  with precedence or brackets, byte shifts, progressions, a ring
+  position after a net move, Collatz steps. Twelve of them write only
+  the result; `div_steps` writes the pilot's trace, which guesses the
+  quotient in its first line.
   Numbers written least-significant digit first rescue three
   (`oct_enc`, `mul_large`, `precedence_expr`; 70 in all); the pilot's
   four-language surface teaches 58.
