@@ -30,6 +30,15 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
     return Qwen3ForCausalLM(config_of(cfg, vocab, eos))
 
 
+def device_of(model: torch.nn.Module) -> torch.device:
+    return next(model.parameters()).device
+
+
+def autocast(device: torch.device):
+    """bfloat16 autocast on a GPU; none on a CPU, where a smoke run trains."""
+    return torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda")
+
+
 def sizes(model: torch.nn.Module) -> dict:
     """Parameters in all, in the (tied) embedding, and the rest."""
     total = sum(p.numel() for p in model.parameters())

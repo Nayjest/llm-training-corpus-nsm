@@ -42,6 +42,29 @@ it changes a run whose config leaves it out):
   [train] eval_steps  also evaluate every this many steps, inside epochs
   [train] eval_types  each evaluation also keeps, per record type of
                       valid and probe, the sums `evaluate.type_sums` makes
+
+The skill stream (`data.SkillStream`), what the foundations research
+found teaches symbolic skills, on in a config with a `[skills]` share:
+
+  [skills] share      the share of each epoch's rows that are fresh
+                      records of the skills, drawn by their generators
+                      while training; a problem held out by its key never
+                      enters training. The release's records of the type
+                      the generators draw anew (`symbolic`) are then left
+                      out, unless `[data] weights` names it
+  [skills] schedule   how often each skill comes: `uniform` (the default
+                      and, until catalogue C3 reports, the only one)
+  [skills] kinds      the skills drawn (default: all the generators have)
+  [skills] languages  their languages (default: `[data] languages`)
+  [skills] eval_records  held-out records per skill at each evaluation (512)
+
+Every evaluation then also scores each skill on its held-out records
+(`evaluate.skills`), greedy and exact: metrics.jsonl keeps each skill's
+share right, summary.json the final model's and the step each skill
+first passed 90%, run.json how many skills pass.
+
+`--cpu` trains on the CPU even where there is a GPU: a smoke run of a
+tiny config, the way the tests run one.
 """
 
 from __future__ import annotations
@@ -60,7 +83,7 @@ import torch.nn.functional as F
 
 from training import common, data, evaluate, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
-from training.model import build, sizes
+from training.model import autocast, build, device_of, sizes
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -91,7 +114,27 @@ def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
     rest = [p for p in model.parameters() if p.dim() < 2]
     return torch.optim.AdamW([{"params": decay, "weight_decay": t["weight_decay"]},
                               {"params": rest, "weight_decay": 0.0}],
-                             lr=t["lr"], betas=tuple(t["betas"]), eps=1e-8, fused=True)
+                             lr=t["lr"], betas=tuple(t["betas"]), eps=1e-8,
+                             fused=device_of(model).type == "cuda")
+
+
+def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None):
+    """The config's skill stream, or None where `[skills]` gives no share."""
+    s = cfg.get("skills") or {}
+    if not s.get("share"):
+        return None
+    try:
+        return data.SkillStream(tok, s.get("languages") or cfg["data"]["languages"], cfg["model"]["context"],
+                                eos, seed, float(s["share"]), s.get("schedule", "uniform"),
+                                s.get("generators", "symbolic"), s.get("kinds"), state)
+    except ValueError as e:
+        raise SystemExit(str(e))
+
+
+def skill_row(found: dict) -> dict:
+    """An evaluation of the skills, as metrics.jsonl keeps it: each skill's share right."""
+    return {"passed": found["passed"], "total": found["total"], "mean": found["mean"],
+            "accuracy": {k: v["accuracy"] for k, v in found["kinds"].items()}}
 
 
 def hf_tokenizer(tok, chat: bool):
@@ -118,17 +161,18 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
     print(f"chat phase: up to {target:,} steps, loss on assistant turns only", flush=True)
     steps = 0
+    device = device_of(model)
     model.train()
     for b in range(0, len(seqs), t["batch"]):
         if steps >= target:
             break
-        batch = seqs[b:b + t["batch"]].long().cuda(non_blocking=True)
+        batch = seqs[b:b + t["batch"]].long().to(device, non_blocking=True)
         labels = batch.masked_fill(batch < 0, -100)
-        labels = labels.masked_fill(masks[b:b + t["batch"]].cuda(non_blocking=True) == 0, -100)
+        labels = labels.masked_fill(masks[b:b + t["batch"]].to(device, non_blocking=True) == 0, -100)
         ids = batch.masked_fill(batch < 0, eos)
         for group in opt.param_groups:
             group["lr"] = lr_at(steps)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with autocast(device):
             hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
             targets = labels[:, 1:]
             keep = targets != -100
@@ -155,6 +199,18 @@ def chat_evaluation(model, sets: dict, tok, eos: int, context: int) -> dict:
     chat_sets, cats = evaluate.in_layout(sets, tok, "chat", context)
     results, _ = evaluate.evaluate(model, chat_sets, eos, cats, tok=tok, layout="chat")
     return results
+
+
+def skills_report(found: dict, passed: dict[str, int]) -> str:
+    """The final model's skills, as the end of a run prints them: how many
+    pass, then each skill's share right and the step it first passed."""
+    lines = [f"skills: {found['passed']} of {found['total']} pass {found['threshold']:.0%} "
+             f"(mean {found['mean']:.3f}; " + ", ".join(f"{k} {v:.3f}" for k, v in found["by_lang"].items()) + ")"]
+    for kind, v in sorted(found["kinds"].items(), key=lambda kv: (-(kv[1]["accuracy"] or 0), kv[0])):
+        at = f"passed at step {passed[kind]:,}" if kind in passed else "not passed"
+        lines.append(f"  {kind:24s} {v['accuracy'] or 0:6.3f}  {v['right']:4d}/{v['records']:<4d} "
+                     f"{'fact ' if v['fact'] else ''}{at}")
+    return "\n".join(lines)
 
 
 def unfinished(root: Path, ckpt_root: Path, suffix: str) -> str | None:
@@ -187,7 +243,10 @@ def main() -> None:
                     help="continue the newest unfinished run of this config and seed, or start one")
     ap.add_argument("--save-minutes", type=float, default=0.0,
                     help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
+    ap.add_argument("--cpu", action="store_true", help="train on the CPU even where there is a GPU")
     a = ap.parse_args()
+    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
+    cuda = device.type == "cuda"
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
@@ -234,6 +293,11 @@ def main() -> None:
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
+    stream = skill_stream(cfg, tok, eos, a.seed, (state or {}).get("skills"))
+    if stream and stream.gens.replaces in {r.type for r in fit}:
+        # the stream draws these anew; the release's fixed records would only repeat them,
+        # and a few of their problems are held out (`data.is_test`)
+        weights.setdefault(stream.gens.replaces, 0)
     first = {k: int(v) for k, v in (d.get("first") or {}).items()}
     if min([*weights.values(), *first.values()], default=0) < 0:
         raise SystemExit(f"data.weights and data.first count reads: {weights} {first}")
@@ -251,23 +315,27 @@ def main() -> None:
         train_recs = train_recs[::50]
         first_recs = [p[::50] for p in first_recs]
         sets = {k: v[::20] for k, v in sets.items()}
+    skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
     known = samples.known_words(langs)
 
     torch.backends.cuda.matmul.allow_tf32 = True
-    model = build(cfg, tok.get_vocab_size(), eos, a.seed).cuda()
+    model = build(cfg, tok.get_vocab_size(), eos, a.seed).to(device)
     model.train()
     opt = optimizer_of(model, t)
     if state is not None:
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
     def epoch_rows(e: int) -> int:
-        """Sequences of epoch e (from 0): the first one's begin with the `first` passes."""
+        """Sequences of epoch e (from 0): the first one's begin with the `first` passes;
+        the skill stream adds its share."""
         n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
         if e == 0:
             n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
                      for k, p in enumerate(first_recs))
-        return n
+        return n + (stream.rows_for(n) if stream else 0)
+
+    skill_shares: dict[int, float] = {}     # epoch → the skill rows' share of its tokens
 
     def epoch_seqs(e: int):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
@@ -276,9 +344,16 @@ def main() -> None:
             parts = [data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts)
                      for k, p in enumerate(first_recs)] + parts
         if len(parts) == 1:
-            return parts[0]
-        rows = sum(len(s) for s, _ in parts)
-        return torch.cat([s for s, _ in parts]), sum(f * len(s) for s, f in parts) / rows
+            seqs, fill = parts[0]
+        else:
+            rows = sum(len(s) for s, _ in parts)
+            seqs, fill = torch.cat([s for s, _ in parts]), sum(f * len(s) for s, f in parts) / rows
+        if not stream:
+            return seqs, fill
+        seqs, at = stream.mixed(seqs, e, layouts)
+        held = seqs >= 0
+        skill_shares[e] = float(held[at].sum() / held.sum())
+        return seqs, float(held.float().mean())
 
     steps = None if (a.smoke or a.epochs) else t.get("steps")
     counts = step_counts(epoch_rows, t["batch"], epochs, steps)
@@ -297,7 +372,12 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
-                    "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()}},
+                    "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
+                    **({"skills": {**cfg["skills"], "generators": stream.gens.name,
+                                   "schedule": stream.schedule.name, "languages": stream.langs,
+                                   "kinds": list(stream.kinds), "facts": sorted(stream.facts),
+                                   "eval_records": {k: len(v) for k, v in skill_tests.items()}}}
+                       if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
         "steps": total_steps, "git": {k: v for k, v in git.items() if k != "diff"},
         "environment": common.environment(),
@@ -320,11 +400,16 @@ def main() -> None:
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
         if t.get("eval_types"):
             row["types"] = evaluate.type_sums(sets, scored)
+        if stream:
+            found = evaluate.skills(model, skill_tests, eos, stream.facts)
+            stream.seen(step, {k: v["accuracy"] for k, v in found["kinds"].items()})
+            row["skills"] = skill_row(found)
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
               f"answers {results['valid/mean']['accuracy']:.3f}  probe bpc {results['probe/mean']['bpc']:.4f} "
-              f"answers {results['probe/mean']['accuracy']:.3f}", flush=True)
+              f"answers {results['probe/mean']['accuracy']:.3f}"
+              + (f"  skills {found['passed']}/{found['total']} at 90%" if stream else ""), flush=True)
         return results, scored
 
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
@@ -337,8 +422,9 @@ def main() -> None:
         tokens, best, best_epoch = state.get("tokens", 0), state.get("best", math.inf), state.get("best_epoch", 0)
         elapsed, paused = state.get("seconds", 0.0), state.get("paused", 0.0)
         del state
-    torch.cuda.empty_cache()
-    torch.cuda.reset_peak_memory_stats()
+    if cuda:
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
     start = time.perf_counter() - elapsed
     saved = time.perf_counter()
 
@@ -347,6 +433,7 @@ def main() -> None:
         torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step,
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
+                    "skills": stream.state() if stream else None,
                     "seconds": time.perf_counter() - start, "paused": paused}, ckpt / "last.tmp")
         (ckpt / "last.tmp").replace(ckpt / "last.pt")     # never half a file, if the machine goes
 
@@ -356,13 +443,13 @@ def main() -> None:
     # loss and token counts accumulate on the GPU and are read back only
     # when a row is logged; a read-back per step would drain the pipeline
     def new_window(at: float) -> dict:
-        return {"loss": torch.zeros((), device="cuda", dtype=torch.float64),
-                "n": torch.zeros((), device="cuda", dtype=torch.long), "time": at}
+        return {"loss": torch.zeros((), device=device, dtype=torch.float64),
+                "n": torch.zeros((), device=device, dtype=torch.long), "time": at}
 
     window = new_window(time.perf_counter())
     for epoch in range(done_epochs + 1, epochs + 1):
         seqs_cpu, fill = epoch_seqs(epoch - 1)
-        seqs = seqs_cpu.long().cuda()
+        seqs = seqs_cpu.long().to(device)
         del seqs_cpu
         end = min(len(seqs), counts[epoch - 1] * t["batch"])      # short of len(seqs) when `steps` cuts it
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
@@ -372,7 +459,7 @@ def main() -> None:
             ids = batch.masked_fill(batch < 0, eos)
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, t)
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with autocast(device):
                 hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
                 targets = labels[:, 1:]
                 keep = targets != -100
@@ -394,7 +481,7 @@ def main() -> None:
                        "tokens": tokens, "lr": opt.param_groups[0]["lr"],
                        "loss": float(window["loss"]) / n_window, "grad_norm": float(norm),
                        "tokens_per_second": round(n_window / (now - window["time"])),
-                       "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+                       "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0, 2),
                        "seconds": round(now - start, 1), "fill": round(fill, 4)}
                 append_jsonl(metrics, row)
                 if step % (t["log_every"] * 10) == 0:
@@ -431,8 +518,9 @@ def main() -> None:
         save(epoch, 0, tokens + int(window["n"]))
         saved = time.perf_counter()
         paused += time.perf_counter() - pause
-        torch.cuda.empty_cache()
-        torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
+        if cuda:
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
         window["time"] = time.perf_counter()
 
     # The chat phase (§7 of the proposal): a short tail of training on the
@@ -457,6 +545,7 @@ def main() -> None:
     else:
         results, scored = final_results, final_scored
     chat_results = chat_evaluation(model, sets, tok, eos, m["context"]) if chat_trained else None
+    final_skills = evaluate.skills(model, skill_tests, eos, stream.facts) if stream else None
     rows = evaluate.answer_rows(tok, sets, scored, eos)
     out = folder / "eval" / f"d{version}"
     evaluate.write_rows(out / "answers.jsonl.gz", rows)
@@ -471,6 +560,8 @@ def main() -> None:
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
     if chat_results:
         summary["results_chat"] = chat_results
+    if final_skills:
+        summary["skills"] = {**final_skills, "passed_at": dict(sorted(stream.passed.items()))}
     write_json(out / "summary.json", summary)
     info.update({"status": "done", "chat_steps": chat_steps,
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
@@ -481,6 +572,11 @@ def main() -> None:
                             "probe": results["probe/mean"]}})
     if chat_results:
         info["result"]["chat"] = {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}
+    if final_skills:
+        info["result"]["skills"] = {k: final_skills[k] for k in ("threshold", "passed", "total", "mean")}
+        shares = list(skill_shares.values())
+        info["dataset"].setdefault("skills", {})["token_share"] = round(sum(shares) / len(shares), 5) \
+            if shares else None
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
@@ -488,9 +584,12 @@ def main() -> None:
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],
             "valid": results["valid/mean"],
-            "probe": results["probe/mean"]})
+            "probe": results["probe/mean"],
+            **({"skills": info["result"]["skills"]} if final_skills else {})})
     print(f"done in {seconds / 60:.1f} min: valid bpc {results['valid/mean']['bpc']:.4f}, "
           f"answers {results['valid/mean']['accuracy']:.3f}; best epoch {best_epoch}", flush=True)
+    if final_skills:
+        print(skills_report(final_skills, stream.passed), flush=True)
 
 
 if __name__ == "__main__":

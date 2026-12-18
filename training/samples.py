@@ -13,6 +13,7 @@ import re
 import torch
 
 from training.common import records
+from training.model import autocast, device_of
 
 PER_LANG = 10
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -50,8 +51,9 @@ def continue_(model, tok, eos: int, items: list[dict], max_new: int = 200) -> li
     for row, seq in enumerate(encoded):
         ids[row, width - len(seq):] = torch.tensor(seq)
         mask[row, width - len(seq):] = 1
-    with torch.autocast("cuda", dtype=torch.bfloat16):
-        made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=max_new,
+    device = device_of(model)
+    with autocast(device):
+        made = model.generate(input_ids=ids.to(device), attention_mask=mask.to(device), max_new_tokens=max_new,
                               do_sample=False, eos_token_id=eos, pad_token_id=eos)
     out = []
     for item, row in zip(items, made[:, width:].cpu().tolist()):

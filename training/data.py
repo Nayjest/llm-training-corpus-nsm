@@ -10,6 +10,13 @@ So every record is read from its start, as at evaluation, and no record
 is cut in two. A record longer than the context is dropped (the dot
 pictures of `figure`, about 10,000 tokens each).
 
+A config's `[skills]` adds the skill stream (`SkillStream`, at the end
+of this file): records of the symbolic skills, drawn fresh by their
+generators while training, packed into rows of their own and spread
+through each epoch at a share of its rows. A record whose problem is
+held out (`is_test`) never enters training; held-out records test each
+skill (`SkillStream.tests`, scored by `evaluate.skills`).
+
 Each token of a record is either `text` or `answer`: an answer is a line
 "< …" after its "<", and the line break or the end of the record that
 closes it. Bits per character are counted for both and in all, and an
@@ -30,8 +37,12 @@ category, `format`, counted in no character total (`variant_categories`).
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
+import json
 import random
+import re
+import zlib
 from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -413,3 +424,274 @@ def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]
     p passes. Pass p is packed as epoch -1 - p, so its order is its own."""
     return [[r for r in recs if first.get(r.type, 0) > p]
             for p in range(max(first.values(), default=0))]
+
+
+# ------------------------------------------------------------------ skills
+#
+# The skill stream brings into the main training what the foundations
+# research found teaches symbolic skills (experiments/README.md):
+#
+# - fresh records from a generator, never a fixed pool (F1): each epoch
+#   draws its own, by the run's seed and the epoch;
+# - a split by a hash of a canonical key, the operands of symmetric inputs
+#   sorted (F7): a held-out problem never enters training. A kind with at
+#   most FACT_LIMIT problems is a table of facts: trained in full, tested
+#   on recall;
+# - a small share (F10): at 0.87% of the tokens the release's symbolic
+#   records cost the rest of the corpus nothing measurable, at 5% about
+#   twice their share;
+# - steps to 90% exact match on held-out records as the measure
+#   (`evaluate.skills`).
+#
+# How often each skill comes is a schedule's choice (`SCHEDULES`). Only
+# `uniform` exists now. Catalogue C3 (experiments/catalogue/mix.py) compares
+# it with gated-with-replay, graph-gated and learning-progress schedules;
+# whichever wins plugs in here.
+
+TEST_SHARE = 16           # a problem is held out when the crc32 of its key % 16 == 0
+FACT_LIMIT = 150          # a kind with at most this many problems is a table of facts
+THRESHOLD = 0.9           # a skill passes at 90% of its held-out records exactly right
+
+
+def canonical_key(payload: dict) -> str:
+    """A problem without its wording, and without order where order does
+    not matter: the operands of a sum, a product, a comparison or a gcd are
+    sorted, so a held-out problem's mirror (b+a for a+b) is held out too.
+    The rule of experiments/catalogue/run.py."""
+    p = {k: v for k, v in payload.items() if k not in ("key", "variant")}
+    expr = p.get("expr")
+    if isinstance(expr, str):
+        gcd = re.fullmatch(r"gcd\((\d+),(\d+)\)", expr)
+        if gcd:
+            p["expr"] = "gcd(" + ",".join(sorted(gcd.groups(), key=int)) + ")"
+        for op in "+*?":
+            parts = [x.strip() for x in expr.split(op)]
+            if len(parts) > 1 and all(x.isdigit() for x in parts):
+                p["expr"] = op.join(sorted(parts, key=int))
+    return json.dumps(p, sort_keys=True, default=str, ensure_ascii=False)
+
+
+def is_test(key: str) -> bool:
+    """Whether a problem is held out: one in TEST_SHARE, by its key alone."""
+    return zlib.crc32(key.encode("utf-8")) % TEST_SHARE == 0
+
+
+class Symbolic:
+    """The skill generators of `nsm.core.symbolic`, the corpus's 27 kinds:
+    per kind, (rng, lang) to a problem, the problem's canonical key, and
+    its text in the corpus format ("> question", then "< answer").
+    `replaces` is the release's record type these generators draw anew."""
+
+    name = "symbolic"
+    replaces = "symbolic"
+
+    def __init__(self):
+        from nsm.core import symbolic
+        self.module = symbolic
+        self.kinds = tuple(symbolic.KINDS)
+        self.languages: dict = {}
+
+    def problem(self, kind: str, rng: random.Random, lang: str):
+        # the size tier and the wording come from the draw, as `made` takes them from the index
+        return self.module._build(kind, rng, rng.randrange(1 << 16))
+
+    def key(self, problem) -> str:
+        return canonical_key(dataclasses.asdict(problem))
+
+    def text(self, problem, lang: str) -> str:
+        if lang not in self.languages:
+            from nsm.core.realize import Language
+            self.languages[lang] = Language.load(lang)
+        return self.module.render(self.languages[lang], problem)
+
+
+GENERATORS = {"symbolic": Symbolic}
+
+
+_UNIVERSES: dict[tuple, int] = {}
+
+
+def universe(gens, kind: str, lang: str, draws: int = 3000) -> int:
+    """Distinct problems in `draws` draws: a lower bound on a kind's universe."""
+    key = (gens.name, kind, lang, draws)
+    if key not in _UNIVERSES:
+        rng = random.Random(f"universe:{kind}")
+        _UNIVERSES[key] = len({gens.key(gens.problem(kind, rng, lang)) for _ in range(draws)})
+    return _UNIVERSES[key]
+
+
+class Uniform:
+    """Every skill an equal share of the stream, from the first step to the last."""
+
+    name = "uniform"
+
+    def __init__(self, kinds: tuple[str, ...], state: dict | None = None):
+        self.kinds = kinds
+
+    def weights(self) -> dict[str, float]:
+        """The share of each skill in the records drawn next."""
+        return {k: 1.0 / len(self.kinds) for k in self.kinds}
+
+    def update(self, step: int, accuracy: dict[str, float]) -> None:
+        """After each evaluation of the skills: each one's share of its
+        held-out records exactly right, at `step`. A gated schedule moves
+        a skill that passed to replay here; a progress schedule keeps
+        each skill's rise."""
+
+    def state(self) -> dict:
+        """What a resumed run needs to go on as this one would."""
+        return {}
+
+
+SCHEDULES = {"uniform": Uniform}
+
+
+def blocks(rec: Record) -> Record:
+    """The record with its answers as whole blocks, for `evaluate.skills`:
+    a line "< …" and the lines after it up to the next question, so an
+    answer of several lines (a count, one number a line) is right only when
+    every line is. Spans as `answered` makes them."""
+    spans: list[list[int]] = []
+    open_ = False
+    lines = lines_of(rec.text)
+    for number, (start, end, is_answer) in enumerate(lines):
+        if is_answer:
+            spans.append([start, end, number])
+            open_ = True
+        elif rec.text.startswith("> ", start):
+            open_ = False
+        elif open_:
+            spans[-1][1] = end
+    last_line_end = lines[-1][1] if lines else 0
+    for start, end, number in spans:
+        first = next(k for k, s in enumerate(rec.starts) if s > start)
+        last = next((k for k, s in enumerate(rec.starts) if s > end), len(rec.ids))
+        if last == len(rec.ids) and end == last_line_end:
+            last += 1                  # the closing <|endoftext|>
+        rec.answers.append((first, last, number))
+    return rec
+
+
+class SkillStream:
+    """Fresh records of the skills, drawn while training. Each epoch packs
+    its own into rows of their own (`rows`) and spreads them among the
+    corpus's rows (`mixed`): `share` of the epoch's rows in all. The
+    schedule decides how often each skill comes, asked once an epoch; a
+    record's language is drawn from `langs` in equal shares.
+
+    `generators` names the source of the skills (`GENERATORS`), `kinds`
+    the skills it draws (all of them by default), `state` what `state()`
+    gave a run that is resumed."""
+
+    def __init__(self, tok: Tokenizer, langs, context: int, eos: int, seed: int, share: float,
+                 schedule: str = "uniform", generators: str = "symbolic", kinds=None,
+                 state: dict | None = None):
+        if not 0 < share < 1:
+            raise ValueError(f"skills.share is a share of the rows, above 0 and below 1: {share}")
+        if schedule not in SCHEDULES:
+            raise ValueError(f"skills.schedule is one of {sorted(SCHEDULES)}: {schedule!r}")
+        if generators not in GENERATORS:
+            raise ValueError(f"skills.generators is one of {sorted(GENERATORS)}: {generators!r}")
+        self.gens = GENERATORS[generators]()
+        self.kinds = tuple(kinds or self.gens.kinds)
+        unknown = set(self.kinds) - set(self.gens.kinds)
+        if unknown:
+            raise ValueError(f"skills.kinds names no kind of {generators}: {sorted(unknown)}")
+        self.tok, self.langs, self.context, self.eos = tok, list(langs), context, eos
+        self.seed, self.share = seed, share
+        self.facts = frozenset(k for k in self.kinds
+                               if universe(self.gens, k, self.langs[0]) <= FACT_LIMIT)
+        state = state or {}
+        self.schedule = SCHEDULES[schedule](self.kinds, state.get("schedule"))
+        self.passed: dict[str, int] = dict(state.get("passed", {}))   # kind → step it first passed
+        self.drawn: dict[str, dict] = dict(state.get("drawn", {}))    # epoch → the weights it drew by
+
+    def state(self) -> dict:
+        return {"schedule": self.schedule.state(), "passed": self.passed, "drawn": self.drawn}
+
+    def draw(self, kind: str, rng: random.Random, split: str,
+             lang: str | None = None) -> tuple[str, str, str]:
+        """(language, text, canonical key) of one record of `kind` whose
+        problem is on `split`, "train" or "test"; a table of facts is both."""
+        lang = lang or rng.choice(self.langs)
+        for _ in range(10_000):
+            problem = self.gens.problem(kind, rng, lang)
+            key = self.gens.key(problem)
+            if kind in self.facts or is_test(key) == (split == "test"):
+                return lang, self.gens.text(problem, lang), key
+        raise RuntimeError(f"{kind}: no {split} problem in 10,000 draws")
+
+    def records(self, rng: random.Random, tokens: int, weights: dict[str, float]) -> list[Record]:
+        """Fresh training records, each skill drawn by its weight, until they
+        hold `tokens` tokens with their separators."""
+        kinds = [k for k in self.kinds if weights.get(k, 0) > 0]
+        shares = [weights[k] for k in kinds]
+        found: list[Record] = []
+        have = 0
+        while have < tokens:
+            drawn = [(kind, *self.draw(kind, rng, "train")) for kind in rng.choices(kinds, shares, k=256)]
+            encoded = self.tok.encode_batch([text for _, _, text, _ in drawn], add_special_tokens=False)
+            for (kind, lang, text, _), enc in zip(drawn, encoded):
+                rec = Record(lang, "skills", len(found), text, enc.ids, [], kind)
+                if rec.size + 1 <= self.context:
+                    found.append(rec)
+                    have += rec.size
+        return found
+
+    def rows_for(self, corpus_rows: int) -> int:
+        """The skill rows an epoch adds to its corpus rows: `share` of all its rows."""
+        return round(corpus_rows * self.share / (1 - self.share))
+
+    def rows(self, n: int, epoch: int, layouts: dict[str, float] | None = None) -> torch.Tensor:
+        """`n` rows of fresh records for `epoch`, packed as the corpus's are
+        (-1 where padded). With `layouts`, each record is read in a layout
+        drawn as a corpus record's is, `plain` left out: a skill's text alone
+        is its question without its answer."""
+        if n <= 0:
+            return torch.zeros((0, self.context), dtype=torch.int32)
+        key = str(epoch)
+        if key not in self.drawn:
+            self.drawn[key] = self.schedule.weights()
+        recs = self.records(random.Random(f"skills:{self.seed}:{epoch}"), n * (self.context - 1),
+                            self.drawn[key])
+        kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
+        seqs, _ = packed(recs, self.context, self.eos, self.seed, epoch,
+                         self.tok if kept else None, kept or None)
+        return seqs[:n]                # tokens for n full rows fill at least n rows
+
+    def mixed(self, seqs: torch.Tensor, epoch: int,
+              layouts: dict[str, float] | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+        """An epoch's corpus rows with its skill rows spread among them, at
+        places drawn by the seed and the epoch; and which rows are skills'."""
+        n = self.rows_for(len(seqs))
+        total = len(seqs) + n
+        at = torch.zeros(total, dtype=torch.bool)
+        if n:
+            at[random.Random(f"skills-at:{self.seed}:{epoch}").sample(range(total), n)] = True
+        out = torch.empty((total, seqs.shape[1]), dtype=seqs.dtype)
+        out[~at] = seqs
+        out[at] = self.rows(n, epoch, layouts)
+        return out, at
+
+    def tests(self, n: int) -> dict[str, list[Record]]:
+        """`n` held-out records of each skill, the same in every run on these
+        languages: drawn by the skill's name alone, the languages in turn,
+        each answer a whole block (`blocks`). A table of facts has no
+        held-out problems and is tested on recall."""
+        found = {}
+        for kind in self.kinds:
+            rng = random.Random(f"skills-test:{kind}")
+            drawn = [self.draw(kind, rng, "test", self.langs[i % len(self.langs)]) for i in range(n)]
+            encoded = self.tok.encode_batch([text for _, text, _ in drawn], add_special_tokens=False)
+            recs = [blocks(Record(lang, "skills", i, text, enc.ids, [s for s, _ in enc.offsets], kind))
+                    for i, ((lang, text, _), enc) in enumerate(zip(drawn, encoded))]
+            found[kind] = [r for r in recs if r.size + 1 <= self.context]
+        return found
+
+    def seen(self, step: int, accuracy: dict[str, float]) -> None:
+        """An evaluation of the skills at `step`: each skill's first pass is
+        noted, and the schedule told."""
+        for kind, acc in accuracy.items():
+            if acc is not None and acc >= THRESHOLD and kind not in self.passed:
+                self.passed[kind] = step
+        self.schedule.update(step, accuracy)
