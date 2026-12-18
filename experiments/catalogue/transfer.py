@@ -123,7 +123,8 @@ def run_parser() -> argparse.ArgumentParser:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tag", default="c2")
-    ap.add_argument("--targets", required=True, help="comma list of target skills")
+    ap.add_argument("--targets", required=True,
+                    help="comma list of target skills, or `all`: every skill with prerequisites")
     ap.add_argument("--seeds", default=",".join(map(str, SEEDS)))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shards", type=int, default=1)
@@ -131,7 +132,7 @@ def main() -> None:
     ap.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     extra = [x for x in a.rest if x != "--"]
-    targets = a.targets.split(",")
+    targets = [s for s in SKILLS if P.CASES[s][2]] if a.targets == "all" else a.targets.split(",")
     seeds = [int(s) for s in a.seeds.split(",")]
     pairs = [(t, s) for t in targets for s in seeds]
     mine = pairs[a.shard::a.shards]
