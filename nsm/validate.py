@@ -3918,20 +3918,23 @@ def symbolics(lang: Language) -> list[str]:
     it names, the moves of a walk told a move a turn — worked out again
     by `symbolic.read_question` and `compute`, in every format a kind
     writes its sequence (spaces, commas, dashes, arrows, packed,
-    numbered): each answer the text gives must be the one the text's own
+    numbered), and for a kind in words its numbers read back from the
+    language's words (core/number_words.py) and whether it asks for
+    digits: each answer the text gives must be the one the text's own
     data gives, and a record is one line a turn."""
     found = []
     for r, text in records_of(symbolic, lang):
         lines = text.split("\n")
         asked = [line[2:] for line in lines if line.startswith("> ")]
         said = [line[2:] for line in lines if line.startswith("< ")]
-        back = symbolic.read_question(r.kind, "\n".join(asked)) if asked else None
+        back = symbolic.read_question(r.kind, "\n".join(asked), lang) if asked else None
         expected = symbolic.compute(back) if back else None
         if not isinstance(expected, tuple):
             expected = (expected,)
         right = (back is not None and len(asked) + len(said) == len(lines)
                  and len(said) == len(asked) == len(expected)
-                 and all(isinstance(e, (str, bool)) and s == f"{symbolic.answer_text(lang, e)}."
+                 and all(isinstance(e, (str, bool, symbolic.words.Said))
+                         and s == f"{symbolic.answer_text(lang, e)}."
                          for s, e in zip(said, expected))
                  and "{" not in text)
         if not right:

@@ -256,6 +256,31 @@
       teens: {11: jedenaście, 12: dwanaście, 13: trzynaście, 14: czternaście, 15: piętnaście, 16: szesnaście, 17: siedemnaście, 18: osiemnaście, 19: dziewiętnaście}
       tens: {20: dwadzieścia, 30: trzydzieści, 40: czterdzieści, 50: pięćdziesiąt, 60: sześćdziesiąt, 70: siedemdziesiąt, 80: osiemdziesiąt, 90: dziewięćdziesiąt, 100: sto}
       compound: "{tens} {units}"
+      # Past a hundred and in other cases (core/number_words.py), to
+      # 999 999: `zero`; `hundreds` before the rest of a number, joined by
+      # `hundred` (a hundred alone is `tens` 100: «cien», «ciento uno»);
+      # `thousand`: its `forms` by the `plural` category of its count, `lone`
+      # with no count said, `count` a count's last words where they differ
+      # («дві тисячі», «veintiún mil»), `said` and `rest` (`small`: a rest
+      # below a hundred). `plural`: a count's category, by the number itself
+      # (`is`) or its last digit (`ends`) where its last two are not `not`;
+      # any other is `other`. `cases`: another case, its `numbers` 0–19, the
+      # tens and the hundreds, `units` a unit inside a larger number where it
+      # differs, its `thousand`.
+      zero: zero
+      hundreds: {100: sto, 200: dwieście, 300: trzysta, 400: czterysta, 500: pięćset, 600: sześćset, 700: siedemset, 800: osiemset, 900: dziewięćset}
+      hundred: "{hundreds} {rest}"
+      plural: {one: {is: [1]}, few: {ends: [2, 3, 4], not: [12, 13, 14]}}
+      thousand:
+        forms: {one: tysiąc, few: tysiące, other: tysięcy}
+        lone: tysiąc
+        said: "{count} {thousand}"
+        rest: "{thousands} {rest}"
+      cases:
+        gen:
+          numbers: {0: zera, 1: jednego, 2: dwóch, 3: trzech, 4: czterech, 5: pięciu, 6: sześciu, 7: siedmiu, 8: ośmiu, 9: dziewięciu, 10: dziesięciu, 11: jedenastu, 12: dwunastu, 13: trzynastu, 14: czternastu, 15: piętnastu, 16: szesnastu, 17: siedemnastu, 18: osiemnastu, 19: dziewiętnastu, 20: dwudziestu, 30: trzydziestu, 40: czterdziestu, 50: pięćdziesięciu, 60: sześćdziesięciu, 70: siedemdziesięciu, 80: osiemdziesięciu, 90: dziewięćdziesięciu, 100: stu, 200: dwustu, 300: trzystu, 400: czterystu, 500: pięciuset, 600: sześciuset, 700: siedmiuset, 800: ośmiuset, 900: dziewięciuset}
+          units: {1: jeden}
+          thousand: {forms: {one: tysiąca, few: tysięcy, other: tysięcy}, lone: tysiąca}
   # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
   # `full` and `half` make a time of an hour, {hour} the hour itself and
   # {next} the one after it, in the case named or the slot's own. `noun`
@@ -3403,3 +3428,69 @@
         - "Ruch {move}."
         - "Teraz ruch {move}."
         - "Dalej ruch {move}."
+    # Kinds with numbers in words (core/symbolic/words.py), the problems
+    # of their digit siblings: asked in words and answered in words; asked
+    # in words with one of `digits` after the question, and answered in
+    # digits as the sibling answers; or asked in digits and answered in
+    # words. `asks`, per kind: the question in words (`words`) and in
+    # digits (`digits`). In `words`, {a}, {b} are numbers in words, {a:gen}
+    # in the genitive (`arithmetic.words.cases`), {terms} the terms of a
+    # sum apart by `terms`, {seq} numbers apart by `list`; in `digits` the
+    # same in digits, {expr}, {seq} and {n} as the sibling prints them. The
+    # numbers of a question come in the order of the problem. `answers`
+    # say an answer: {a}, {b}, {c} its numbers in words; steps apart by
+    # `steps`.
+    words:
+      digits: ["Odpowiedz cyframi.", "Zapisz to cyframi.", "Pisz cyframi."]
+      terms: " plus "
+      list: ", "
+      steps: "; "
+      answers:
+        remainder: "{a}, reszta {b}"
+        plus: "{a} plus {b} to {c}"
+        minus: "{a} minus {b} to {c}"
+      asks:
+        count_words:
+          words: ["Policz od {a:gen} do {b:gen}.", "Odlicz od {a:gen} do {b:gen}."]
+          digits: ["Policz słownie od {a} do {b}.", "Zapisz słownie liczby od {a} do {b}."]
+        continue_count_words:
+          words: ["Liczenie idzie tak: {seq}. Jaka liczba jest następna?", "{seq}… Co będzie dalej?"]
+          digits: ["Liczenie idzie tak: {seq}. Zapisz słownie następną liczbę.", "Oto liczenie: {seq}. Co będzie dalej? Odpowiedz słownie."]
+        add_small_words:
+          words: ["Ile to jest {terms}?", "Ile wynosi {terms}?"]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie, ile to jest {expr}."]
+        add_100_words:
+          words: ["Ile to jest {terms}?", "Policz, ile to jest {terms}."]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie sumę {expr}."]
+        sub_small_words:
+          words: ["Ile to jest {a} minus {b}?", "Od {a:gen} odejmij {b}. Ile zostaje?"]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie różnicę {expr}."]
+        compare_words:
+          words: ["Która liczba jest większa: {a} czy {b}?", "Co jest większe: {a} czy {b}?"]
+          digits: ["Która liczba jest większa: {a} czy {b}? Odpowiedz słownie.", "Powiedz słownie, co jest większe: {a} czy {b}."]
+        mul_table_words:
+          words: ["Ile to jest {a} razy {b}?", "Pomnóż {a} przez {b}."]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie iloczyn {expr}."]
+        div_rem_words:
+          words: ["Podziel {a} przez {b} z resztą.", "Ile to jest {a} podzielić przez {b}, z resztą?"]
+          digits: ["Podziel z resztą: {expr}. Odpowiedz słownie.", "Zapisz słownie iloraz i resztę: {expr}."]
+        div_mod_words:
+          words: ["Jaka jest reszta z dzielenia {a:gen} przez {b}?", "Ile wynosi reszta z dzielenia {a:gen} przez {b}?"]
+          digits: ["Jaka jest reszta z dzielenia {a} przez {b}? Odpowiedz słownie.", "Zapisz słownie wynik: {expr}."]
+        mul_tens_words:
+          words: ["Ile to jest {a} razy {b}?", "Pomnóż {a} przez {b}."]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie iloczyn {expr}."]
+        digit_sum_words:
+          words: ["Ile wynosi suma cyfr liczby {a}?", "Dodaj cyfry liczby {a}."]
+          digits: ["Dodaj cyfry {seq} i podaj sumę słownie.", "Ile wynosi suma cyfr {seq}? Odpowiedz słownie."]
+        is_prime_words:
+          words: ["Czy {a} to liczba pierwsza?", "Czy liczba {a} jest pierwsza?"]
+        add_column_words:
+          words: ["Dodaj {a} i {b}: najpierw dziesiątki, potem jedności, a na końcu razem.", "Jak dodać {a} i {b}? Osobno dziesiątki, osobno jedności, a potem wszystko razem."]
+          digits: ["Opisz słownie, jak policzyć {expr}: najpierw dziesiątki, potem jedności, a na końcu razem.", "Policz {expr} po kolei i zapisz kroki słownie."]
+        sub_column_words:
+          words: ["Od {a:gen} odejmij {b}: najpierw dziesiątki, potem jedności, a na końcu razem.", "Ile to jest {a} minus {b}? Osobno dziesiątki, osobno jedności, a potem wszystko razem."]
+          digits: ["Opisz słownie, jak policzyć {expr}: najpierw dziesiątki, potem jedności, a na końcu razem.", "Policz {expr} po kolei i zapisz kroki słownie."]
+        progressions_words:
+          words: ["Jaka liczba jest następna: {seq}?", "Liczby idą tak: {seq}. Co będzie dalej?"]
+          digits: ["Jaka liczba jest następna: {seq}? Odpowiedz słownie.", "Podaj słownie następną liczbę: {seq}."]

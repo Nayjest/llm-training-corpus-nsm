@@ -1,14 +1,15 @@
 """Symbolic records: every kind renders in every language, and its
 answer is the one its question's own data gives (nsm.validate's
 `symbolics` check over the same records); the kinds are the pilot's
-skills; every output is decidable from its prompt; every written step
-holds; a trainer's draws keep to their split.
+skills, and fifteen of them in words; every output is decidable from its
+prompt; every written step holds; a trainer's draws keep to their split.
 
     python -m unittest nsm.test_symbolic
 """
 
 from __future__ import annotations
 
+import dataclasses
 import random
 import re
 import unittest
@@ -93,9 +94,10 @@ class Catalogue(unittest.TestCase):
 
     def test_the_pilots_skills_with_their_levels(self):
         from experiments.catalogue.cases import CASES
-        self.assertEqual(set(symbolic.KINDS) | set(symbolic.EXCLUDED), set(CASES))
-        self.assertFalse(set(symbolic.KINDS) & set(symbolic.EXCLUDED))
-        for kind, spec in symbolic.KINDS.items():
+        pilot = {kind: spec for kind, spec in symbolic.KINDS.items() if not spec.sibling}
+        self.assertEqual(set(pilot) | set(symbolic.EXCLUDED), set(CASES))
+        self.assertFalse(set(pilot) & set(symbolic.EXCLUDED))
+        for kind, spec in pilot.items():
             level, _intent, needs = CASES[kind]
             self.assertEqual(spec.level, level, kind)
             self.assertEqual(set(spec.needs), set(needs), kind)
@@ -116,15 +118,103 @@ class Decidable(unittest.TestCase):
 
     def test_a_wording_asks_for_steps_or_for_none(self):
         for code in LANGS:
-            said = Language.load(code).symbolic
             shapes: dict[str, set[bool]] = {}
-            for kind, spec in symbolic.KINDS.items():
-                for frame in said["asks"][spec.intent]:
-                    for clause in said["clauses"][kind]:
-                        wording = re.sub(r"\{\w+\}", "{}", frame.replace("{data}", clause))
-                        shapes.setdefault(wording, set()).add(spec.steps)
+            for wording, spec, _out in _wordings(code):
+                shapes.setdefault(wording, set()).add(spec.steps)
             mixed = [w for w, steps in shapes.items() if len(steps) > 1]
             self.assertEqual(mixed, [], code)
+
+    def test_a_wording_asks_for_words_or_for_digits(self):
+        """A question answers in the form its numbers are said in, unless
+        it asks for the other: no wording, its numbers said one way, is
+        answered both in words and in digits."""
+        for code in LANGS:
+            outputs: dict[tuple[str, bool], set[str]] = {}
+            for wording, spec, out in _wordings(code):
+                outputs.setdefault((wording, out[0]), set()).add(out[1])
+            mixed = [w for w, out in outputs.items() if len(out) > 1]
+            self.assertEqual(mixed, [], code)
+
+
+def _wordings(code: str):
+    """Every wording of every kind, its slots blank: (wording, kind,
+    (numbers said in words, answered in)). A kind in words is asked in
+    words, in words with each sentence asking for digits, or in digits."""
+    said = Language.load(code).symbolic
+    blank = lambda text: re.sub(r"\{\w+(?::\w+)?\}", "{}", text)  # noqa: E731
+    for kind, spec in symbolic.KINDS.items():
+        if spec.sibling:
+            asks = said["words"]["asks"][kind]
+            for template in asks["words"]:
+                yield blank(template), spec, (True, "words")
+                for ask in said["words"]["digits"]:
+                    yield blank(f"{template} {ask}"), spec, (True, "digits")
+            for template in asks.get("digits", []):
+                yield blank(template), spec, (False, "words")
+            continue
+        for frame in said["asks"][spec.intent]:
+            for clause in said["clauses"][kind]:
+                yield blank(frame.replace("{data}", clause)), spec, (False, "digits")
+
+
+class Words(unittest.TestCase):
+    """The kinds in words: the problems of their siblings, on the same
+    side of every split, read back from the words alone."""
+
+    def test_a_kind_in_words_is_its_siblings_problem(self):
+        for kind, spec in symbolic.KINDS.items():
+            if not spec.sibling:
+                continue
+            sibling = symbolic.KINDS[spec.sibling]
+            self.assertEqual((spec.level, spec.needs, spec.steps),
+                             (sibling.level, (spec.sibling,), sibling.steps), kind)
+            self.assertEqual(symbolic.is_fact(kind), symbolic.is_fact(spec.sibling), kind)
+            rng = random.Random(kind)
+            for _ in range(50):
+                r = symbolic.draw(kind, rng, "en").record
+                mine = symbolic.Record(spec.sibling, **{f: getattr(r, f) for f in
+                                                        ("seq", "expr", "n", "value", "sep")})
+                self.assertEqual(symbolic.canonical_key(r), symbolic.canonical_key(mine), kind)
+                self.assertEqual(symbolic.is_test(r), symbolic.is_test(mine), kind)
+
+    def test_every_form_is_drawn_and_read_back(self):
+        for code in LANGS:
+            lang = Language.load(code)
+            rng = random.Random(code)
+            for kind, spec in symbolic.KINDS.items():
+                if not spec.sibling:
+                    continue
+                forms = set()
+                for _ in range(60):
+                    sample = symbolic.draw(kind, rng, lang)
+                    r = sample.record
+                    forms.add(r.form)
+                    back = symbolic.read_question(kind, sample.turns[0][0], lang)
+                    self.assertEqual(back, dataclasses.replace(r, variant=0), sample.text)
+                    self.assertEqual(symbolic.compute(back), symbolic.compute(r), sample.text)
+                self.assertEqual(forms, set(symbolic.words.SPECS[kind].forms), kind)
+
+    def test_answers_in_words_and_in_digits(self):
+        uk, en = Language.load("uk"), Language.load("en")
+
+        def text(lang, kind, form, **data):
+            return symbolic.render(lang, symbolic.Record(kind, form=form, **data))
+        self.assertEqual(text(uk, "mul_table_words", "words", expr="7*8"),
+                         "> Скільки буде сім помножити на вісім?\n< П'ятдесят шість.")
+        self.assertEqual(text(uk, "mul_table_words", "to_digits", expr="7*8"),
+                         "> Скільки буде сім помножити на вісім? Відповідь дай цифрами.\n< 56.")
+        self.assertEqual(text(uk, "mul_table_words", "from_digits", expr="7*8"),
+                         "> Скільки буде 7*8? Відповідай словами.\n< П'ятдесят шість.")
+        self.assertEqual(text(uk, "div_mod_words", "words", expr="37%3"),
+                         "> Яка остача від ділення тридцяти семи на три?\n< Один.")
+        self.assertEqual(text(en, "div_rem_words", "to_digits", expr="37//3"),
+                         "> Divide thirty-seven by three, with a remainder. Answer in digits.\n< 12 r1.")
+        self.assertEqual(text(en, "add_column_words", "words", expr="37+48"),
+                         "> Add thirty-seven and forty-eight by place value: the tens first, then "
+                         "the ones, then both together.\n< Thirty plus forty is seventy; seven plus "
+                         "eight is fifteen; seventy plus fifteen is eighty-five.")
+        self.assertEqual(text(en, "add_column_words", "to_digits", expr="37+48").split("\n")[1],
+                         "< " + symbolic.compute(symbolic.Record("add_column", expr="37+48")) + ".")
 
 
 class Stream(unittest.TestCase):

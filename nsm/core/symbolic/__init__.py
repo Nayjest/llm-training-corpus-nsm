@@ -12,7 +12,8 @@ bases, track brackets, walk a ring.
 The kinds are the skills of the symbolic-foundations pilot
 (`experiments/catalogue/cases.py`), one module per category, levels L0
 to L4 as the pilot set them: `sequences`, `calc`, `numbers`,
-`brackets`. A kind whose answer shows its steps asks for them in its
+`brackets`; and `words`, the problems of fifteen of them said in words
+(«сім помножити на вісім»), each kind beside its `sibling` in digits. A kind whose answer shows its steps asks for them in its
 prompt, and a kind that answers with the result alone where another
 writes steps asks for the result alone (`result` frames), so every
 output is decidable from its prompt. The grammar's `symbolic` section
@@ -50,11 +51,11 @@ from dataclasses import fields
 from functools import cache
 
 from nsm.core.realize import Language, capitalized
-from nsm.core.symbolic import brackets, calc, numbers, ring, sequences
+from nsm.core.symbolic import brackets, calc, numbers, ring, sequences, words
 from nsm.core.symbolic.base import Kind, Record
 
-CATEGORIES = ("sequences", "calc", "numbers", "brackets")
-KINDS: dict[str, Kind] = {k.name: k for module in (sequences, ring, calc, numbers, brackets)
+CATEGORIES = ("sequences", "calc", "numbers", "brackets", "words")
+KINDS: dict[str, Kind] = {k.name: k for module in (sequences, ring, calc, numbers, brackets, words)
                           for k in module.KINDS}
 PER_KIND = 40
 TEST_SHARE = 16             # one problem in 16 is a test problem
@@ -114,8 +115,11 @@ def _said(lang: Language, template: str, slots: dict) -> str:
 
 def questions(lang: Language, r: Record) -> list[str]:
     """The record's questions: its clause in a frame of its intent, and
-    for a kind told a move a turn, one more question a move."""
+    for a kind told a move a turn, one more question a move; a kind in
+    words asks in its own words (`words.question`)."""
     said, spec = lang.symbolic, KINDS[r.kind]
+    if spec.sibling:
+        return [words.question(lang, r)]
     clauses = said["clauses"][r.kind]
     frames = said["asks"][spec.intent]
     template = frames[r.variant % len(frames)].replace(
@@ -131,7 +135,10 @@ def questions(lang: Language, r: Record) -> list[str]:
 
 def answer_text(lang: Language, answer) -> str:
     """An answer as a record says it, without its stop: a yes or no in
-    words, anything else as written."""
+    words, numbers in words where a kind in words says them, anything
+    else as written."""
+    if isinstance(answer, words.Said):
+        return words.say(lang, answer)
     if isinstance(answer, bool):
         return capitalized(lang.answers["yes" if answer else "no"].rstrip("."))
     return answer
@@ -171,9 +178,11 @@ def records(lang: Language) -> list[tuple[Record, str]]:
     return [(r, render(lang, r)) for r in made()]
 
 
-def read_question(kind: str, question: str) -> Record | None:
-    """The record a question asks about, read back from its text alone."""
-    found = KINDS[kind].read(question)
+def read_question(kind: str, question: str, lang: Language | None = None) -> Record | None:
+    """The record a question asks about, read back from its text alone;
+    a kind in words reads it in `lang`'s words."""
+    spec = KINDS[kind]
+    found = spec.read(question, lang) if spec.sibling else spec.read(question)
     return Record(kind, **found) if found else None
 
 
@@ -198,13 +207,13 @@ def canonical_key(r: Record) -> str:
     numbers compared, the numbers sorted, the digits summed or
     multiplied. Two kinds that ask about the same problem share its key,
     so a test problem is test in both (a sum asked for its result and
-    for its steps)."""
+    for its steps, in digits and in words)."""
     data = {}
     for f in fields(Record):
         value = getattr(r, f.name)
-        if f.name not in ("kind", "variant") and value != f.default:
+        if f.name not in ("kind", "variant", "form") and value != f.default:
             data[f.name] = list(value) if isinstance(value, tuple) else value
-    if r.kind in SYMMETRIC and "seq" in data:
+    if (r.kind in SYMMETRIC or KINDS[r.kind].sibling in SYMMETRIC) and "seq" in data:
         data["seq"] = sorted(data["seq"])
     if "expr" in data:
         data["expr"] = _ordered(data["expr"])

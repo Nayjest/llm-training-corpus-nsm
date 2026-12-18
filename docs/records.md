@@ -2414,7 +2414,8 @@ A held-out name is asked about like any other, and its record goes to
 
 `symbolic` (`nsm/core/symbolic/`) asks about symbols as written, in
 one short task per record: the 79 skills of the symbolic-foundations
-catalogue, in four categories, levels L0 to L4. *Sequences*: copy digits,
+catalogue, in four categories, levels L0 to L4, and fifteen of their
+problems in words. *Sequences*: copy digits,
 letters or bytes spaced, with commas, dashes or arrows, or packed into
 one number; mirror, reverse, sort; count up, continue counting, the
 next of a repeating group; the digit at a place, where a digit first
@@ -2431,8 +2432,12 @@ number is prime, the greatest common divisor, the bit length, a byte
 shifted, the UTF-8 bytes of a character. *Brackets*: balanced or not,
 how deep, the closing brackets an expression still needs, the one
 flipped bracket, an expression worked out from its innermost brackets.
-
-```text
+*Words*: counting, sums, differences, comparisons, products, divisions
+with their remainders, digit sums, primes and progressions asked and
+answered in words, or in words with the answer in digits, or in digits
+with the answer in words; column addition and subtraction said step by
+step. Each says the problems of a kind in digits, with the same
+canonical key, so a skill meets the same problem in both notations.
 > Repeat exactly: The digits are 9 1 0 2.
 < 9 1 0 2.
 
@@ -2447,6 +2452,12 @@ flipped bracket, an expression worked out from its innermost brackets.
 
 > Порахуй: Відніми покроково, десятки, потім одиниці: 27-15.
 < 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
+
+> Скільки буде сім помножити на вісім?
+< П'ятдесят шість.
+
+> What is 5*3? Answer in words.
+< Fifteen.
 ```
 
 Each kind's wording is said two or three ways in every language
@@ -2456,8 +2467,9 @@ canonical data a question prints — a sequence, an expression,
 same in all four. A record that shows its steps asks for them, and one
 answered with the result alone where another kind writes steps asks for
 the result alone. `nsm.validate` reads every question back and works the
-answer out again. Every kind with its level and an example, the step
-formats, the two skills left out, streaming fresh records for training,
+answer out again, a number said in words in the language's own words.
+Every kind with its level and an example, the step formats, the
+numbers in words, the two skills left out, streaming fresh records for training,
 format token costs, the trainability screen and the benchmarks are in
 [Symbolic](symbolic.md).
 

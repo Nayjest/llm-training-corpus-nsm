@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import random
 import re
 import sys
 import unicodedata
@@ -752,7 +753,10 @@ def symbolics(lang: Language) -> list[str]:
     turns = table.get("turns", {})
     dummy = symbolic.fields_of(symbolic.Record("copy_digits", seq=(1, 2), moves=(1,)))
     gaps = [f"symbolic {kind}: clauses of no kind" for kind in clauses if kind not in symbolic.KINDS]
+    gaps += symbolic_words(lang)
     for kind, spec in symbolic.KINDS.items():
+        if spec.sibling:
+            continue
         if kind not in clauses:
             gaps.append(f"symbolic {kind}: missing clauses")
         if spec.intent not in asks:
@@ -768,6 +772,67 @@ def symbolics(lang: Language) -> list[str]:
         for frame in frames:
             if "{data}" not in frame:
                 gaps.append(f"symbolic ask {intent}: «{frame}» says no data")
+    return gaps
+
+
+def number_words(lang: Language) -> list[str]:
+    """Every word a number to 999 999 needs (core/number_words.py): zero,
+    the hundreds, a thousand by count and alone, and in each case the
+    language declines its numerals in, every number from 0 to 19, the
+    tens and the hundreds."""
+    w = lang.arithmetic.get("words", {})
+    gaps = [f"number words: missing {key}" for key in ("zero", "hundreds", "hundred", "thousand")
+            if key not in w]
+    gaps += [f"number words: no hundreds {n}" for n in range(100, 1000, 100)
+             if str(n) not in w.get("hundreds", {})]
+    thousand = w.get("thousand", {})
+    gaps += [f"number words: thousand without {key}" for key in ("forms", "lone", "said", "rest")
+             if key not in thousand]
+    if "other" not in thousand.get("forms", {}):
+        gaps.append("number words: thousand has no form for any other count")
+    needed = [*range(0, 20), *range(20, 100, 10), *range(100, 1000, 100)]
+    for case, forms in w.get("cases", {}).items():
+        if "numbers" in forms:          # else the numbers are the nominative's
+            gaps += [f"number words {case}: no {n}" for n in needed if str(n) not in forms["numbers"]]
+        if not {"forms", "lone"} <= set(forms.get("thousand", {})):
+            gaps.append(f"number words {case}: no thousand")
+    return gaps
+
+
+def symbolic_words(lang: Language) -> list[str]:
+    """The symbolic kinds in words (core/symbolic/words.py): the number
+    words, the sentence that asks for digits, the joints, the answers;
+    each kind's questions in words, and in digits where it is asked so;
+    every template's slots the ones its kind fills, every case named one
+    the language declines (or none at all)."""
+    from nsm.core.symbolic import words
+    table = lang.symbolic.get("words")
+    if not table:
+        return ["symbolic words: missing"]
+    gaps = number_words(lang)
+    gaps += [f"symbolic words: missing {key}" for key in ("digits", "terms", "list", "steps", "answers")
+             if not table.get(key)]
+    cases = {"nom", *lang.arithmetic.get("words", {}).get("cases", {})}
+    declines = len(cases) > 1
+    for name in ("remainder", "plus", "minus"):
+        if name not in table.get("answers", {}):
+            gaps.append(f"symbolic words: no answer «{name}»")
+    asks = table.get("asks", {})
+    gaps += [f"symbolic words {kind}: asks of no kind" for kind in asks if kind not in words.SPECS]
+    for kind, spec in words.SPECS.items():
+        r = symbolic.draw(kind, random.Random(0), lang).record
+        named = {**spec.numbers(r), "expr": 0, "seq": 0, "n": 0}
+        wanted = ["words"] + (["digits"] if "from_digits" in spec.forms else [])
+        for form in wanted:
+            templates = asks.get(kind, {}).get(form, [])
+            if not templates:
+                gaps.append(f"symbolic words {kind}: no questions {form}")
+            for template in templates:
+                for slot, case in words.SLOT.findall(template):
+                    if slot not in named or (form == "digits" and slot == "terms"):
+                        gaps.append(f"symbolic words {kind}: «{template}» says no {slot}")
+                    if case and declines and case not in cases:
+                        gaps.append(f"symbolic words {kind}: «{template}»: no case {case}")
     return gaps
 
 
