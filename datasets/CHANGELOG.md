@@ -13,6 +13,30 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.15.0 - 2026-12-18
+
+The symbolic records say fifteen of their skills in words too: 600 more
+records a language, about 0.4% of the train tokens (symbolic 2.8% in
+all) ([#377](https://github.com/Nayjest/llm-training-corpus-nsm/pull/377)).
+
+- **15 kinds in words**, each the problems of a digit kind with the same
+  canonical key: counting, the next number of a count, sums, differences,
+  comparisons, the times table, products by tens and hundreds, divisions
+  with their remainders, remainders, digit sums, primes, progressions,
+  and column addition and subtraction said step by step, «Від сорока
+  шести відніми двадцять один по розрядах…» — «Сорок мінус двадцять буде
+  двадцять; шість мінус один буде п'ять; двадцять плюс п'ять буде
+  двадцять п'ять.»
+- **Three forms**: asked and answered in words, «Скільки буде сім
+  помножити на сім?» — «Сорок дев'ять.»; asked in words with the answer
+  in digits, «… Відповідь дай цифрами.» — «42.»; asked in digits with the
+  answer in words, «Запиши словами добуток 8*7.» — «П'ятдесят шість.»
+- **Numbers to 999 999 in words**, a thousand agreeing with its count
+  («двадцять одна тисяча», «dwa tysiące», «veintiún mil»), and the
+  genitive and accusative Ukrainian and Polish need («від сорока»,
+  «od trzydziestu siedmiu», «на тисячу»). The `arithmetic` records say
+  their numbers as before.
+
 ## 0.14.0 - 2026-12-18
 
 The symbolic records take in the whole skill catalogue of the
