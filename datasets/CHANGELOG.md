@@ -13,6 +13,35 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.14.0 - 2026-12-18
+
+The symbolic records take in the whole skill catalogue of the
+symbolic-foundations research: 79 of its 81 skills, about 3,050 records
+a language (1,030 before), about 2.4% of the train tokens (0.7%).
+
+- **79 kinds** in place of 27, at the pilot's levels L0–L4: copies in
+  every format (letters, bytes, commas, dashes, arrows, packed), edits by
+  position and by target, sorting, a walk on a ring told at once or a
+  move a turn; sums, differences, products, quotients, remainders,
+  powers and factorials with the result alone, «Лише результат: 5+82.»,
+  and worked out in steps, «Крок за кроком: 2*4+4, спершу множення.» —
+  «2*4=8 ; 8+4=12 ; 2*4+4=12.»; bases eight and sixteen, primes, bit
+  lengths, shifts in a byte; expressions from their innermost brackets.
+  A record that shows its steps asks for them; one answered with the
+  result alone where another kind writes steps asks for the result
+  alone ([#356](https://github.com/Nayjest/llm-training-corpus-nsm/pull/356)).
+- **Steps in the catalogue's trace formats**: `div_steps` is long
+  division, «62//11=5 r7 ; 74//11=6 r8 ; 624//11=56 r8» (it guessed the
+  quotient in its first line), over divisors 2–12 and quotients 3–60 so
+  that every line recurs in other problems; `binary_dec` writes Horner's
+  rule, «1 ; 1*2+0=2 ; 2*2+1=5 ; =5», where it gave the number alone.
+- `copy_newline` and the newline-separated `count_up` are gone: their
+  answers were lines of their own, which a record cannot hold. In
+  English, «char=an in UTF-8» is «char=a in UTF-8» again.
+- The records hold no problem of a trainer's test split
+  (`nsm.core.symbolic.is_test`): about one in sixteen of the older ones
+  is drawn again.
+
 ## 0.13.0 - 2026-12-17
 
 Where the chat models of 0.12.0 fail (variant C, runs
