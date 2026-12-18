@@ -1103,11 +1103,10 @@
 - {id: spelling:strip, says: [diacritic, write]}
 - {id: spelling:name, says: [name]}
 - {id: spelling:surname, says: [name, surname]}
-# symbolic records (core/symbolic.py): what each task asks, all of it
+# symbolic records (core/symbolic/): what each task asks, all of it
 # written in digits and symbols: copy and edit a sequence, work a
 # calculation out in steps, convert numbers, track the brackets
 - {id: symbolic:copy_digits, says: [number, write]}
-- {id: symbolic:copy_newline, says: [number, write]}
 - {id: symbolic:copy_arrow, says: [number, write]}
 - {id: symbolic:mirror_digits, says: [number, write]}
 - {id: symbolic:reverse_seq, says: [number, AFTER, write]}
@@ -1133,6 +1132,59 @@
 - {id: symbolic:paren_expr_balance, says: [number, write]}
 - {id: symbolic:paren_complete, says: [add, number, write]}
 - {id: symbolic:paren_fix_position, says: [number, BEFORE, write]}
+- {id: symbolic:copy_spaced, says: [letter, number, write]}
+- {id: symbolic:copy_comma, says: [number, write]}
+- {id: symbolic:copy_letters, says: [latin, letter, write]}
+- {id: symbolic:copy_packed, says: [number, space, write]}
+- {id: symbolic:copy_dash, says: [number, write]}
+- {id: symbolic:copy_arrow_tight, says: [number, space, write]}
+- {id: symbolic:copy_arrow_long, says: [number, write]}
+- {id: symbolic:copy_bytes, says: [number, write]}
+- {id: symbolic:nth_indexed, says: [number, write]}
+- {id: symbolic:count_symbol, says: [number, write]}
+- {id: symbolic:insert_at_indexed, says: [number, write]}
+- {id: symbolic:delete_at, says: [number, write]}
+- {id: symbolic:replace_at, says: [number, write]}
+- {id: symbolic:swap_at, says: [number, AFTER, write]}
+- {id: symbolic:cyclic_next, says: [number, AFTER, write]}
+- {id: symbolic:insert_after_target, says: [number, AFTER, write]}
+- {id: symbolic:insert_after_marked, says: [number, AFTER, write]}
+- {id: symbolic:delete_all_target, says: [number, write]}
+- {id: symbolic:sort_seq, says: [less, number, write]}
+- {id: symbolic:ring_direct, says: [circle, number, write]}
+- {id: symbolic:ring_multiturn, says: [circle, number, write]}
+- {id: symbolic:add_ones, says: [add, number, write]}
+- {id: symbolic:add_ones_long, says: [add, number, write]}
+- {id: symbolic:add_small, says: [add, number, write]}
+- {id: symbolic:add_100, says: [add, number, write]}
+- {id: symbolic:sub_small, says: [number, subtract, write]}
+- {id: symbolic:mixed_addsub, says: [add, number, subtract, write]}
+- {id: symbolic:compare_vals, says: [less, number, write]}
+- {id: symbolic:mul_table, says: [multiply, number, write]}
+- {id: symbolic:div_floor, says: [divide, number, write]}
+- {id: symbolic:div_mod, says: [divide, number, write]}
+- {id: symbolic:mul_tens, says: [hundred, multiply, number, write]}
+- {id: symbolic:powers_small, says: [number, power, write]}
+- {id: symbolic:digit_sum, says: [add, number, write]}
+- {id: symbolic:digit_prod, says: [multiply, number, write]}
+- {id: symbolic:mul_large, says: [multiply, number, write]}
+- {id: symbolic:mul_large_scratch, says: [add, multiply, number, write]}
+- {id: symbolic:precedence_expr, says: [add, multiply, number, write]}
+- {id: symbolic:progressions_next, says: [number, AFTER, rule, write]}
+- {id: symbolic:progressions_nth, says: [number, AFTER, rule, write]}
+- {id: symbolic:factorial_val, says: [multiply, number, write]}
+- {id: symbolic:collatz_steps, says: [even, half, multiply, number, odd, write]}
+- {id: symbolic:binary_enc, says: [number, space, write]}
+- {id: symbolic:hex_enc, says: [divide, number, write]}
+- {id: symbolic:oct_enc, says: [divide, number, write]}
+- {id: symbolic:hex_dec, says: [decimal, number, write]}
+- {id: symbolic:primes_list, says: [divide, number, write]}
+- {id: symbolic:partition, says: [divide, number, write]}
+- {id: symbolic:bits_bytes, says: [number, write]}
+- {id: symbolic:shift_byte, says: [half, multiply, number, write]}
+- {id: symbolic:paren_balance, says: [number, write]}
+- {id: symbolic:paren_eval, says: [add, number, subtract, write]}
+- {id: symbolic:paren_expr, says: [add, multiply, number, write]}
 # a story told with its question first: «Read the text and answer the question»
 - {id: form:asked_first, says: [read, question]}
 # a story retold in one sentence: «Перекажи коротко, що сталося»

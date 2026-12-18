@@ -505,14 +505,14 @@
 
 - id: symbolic_divtrace
   skill: symbolic_calc
-  checks: division with quotient and remainder trace
+  checks: long division with its quotient and remainder
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Calcula: Divide paso a paso: 47//6.
+    > Calcula: Divide paso a paso: 103//7.
     <
-  expect: ["6*7=42 ; 47-42=5 ; 47//6=7 r5"]
-  reject: ["47//6=8", "47//6=6 r5"]
+  expect: ["10//7=1 r3 ; 33//7=4 r5 ; 103//7=14 r5"]
+  reject: ["103//7=15", "103//7=13", "103//7=14 r4"]
 
 - id: symbolic_binary
   skill: symbolic_calc

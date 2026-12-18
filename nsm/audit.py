@@ -740,21 +740,26 @@ def spellings(lang: Language) -> list[str]:
 
 
 def symbolics(lang: Language) -> list[str]:
-    """Every symbolic kind has its clauses, every intent its frames, and
-    every template formats with the slots a record fills (the canonical
-    data a question prints: a sequence, an expression, n=/target=/ins=)."""
+    """Every symbolic kind has its clauses, every intent its frames, a
+    kind told a move a turn its later questions, and every template
+    formats with the slots a record fills (the canonical data a question
+    prints: a sequence, an expression, n=/target=/ins=/k=/pos=/moves=);
+    no clause is left of a kind that is gone."""
     table = lang.symbolic
     if not table:
         return ["symbolic: missing"]
     asks, clauses = table.get("asks", {}), table.get("clauses", {})
-    dummy = symbolic.fields_of(symbolic.Record("copy_digits", seq=(1, 2)))
-    gaps = []
-    for kind, (_cat, _lvl, intent) in symbolic.KINDS.items():
+    turns = table.get("turns", {})
+    dummy = symbolic.fields_of(symbolic.Record("copy_digits", seq=(1, 2), moves=(1,)))
+    gaps = [f"symbolic {kind}: clauses of no kind" for kind in clauses if kind not in symbolic.KINDS]
+    for kind, spec in symbolic.KINDS.items():
         if kind not in clauses:
             gaps.append(f"symbolic {kind}: missing clauses")
-        if intent not in asks:
-            gaps.append(f"symbolic {kind}: missing intent «{intent}»")
-        for tmpl in clauses.get(kind, []):
+        if spec.intent not in asks:
+            gaps.append(f"symbolic {kind}: missing intent «{spec.intent}»")
+        if spec.turns and not turns.get(kind):
+            gaps.append(f"symbolic {kind}: missing turns")
+        for tmpl in clauses.get(kind, []) + turns.get(kind, []):
             try:
                 tmpl.format(**dummy)
             except (KeyError, IndexError) as e:

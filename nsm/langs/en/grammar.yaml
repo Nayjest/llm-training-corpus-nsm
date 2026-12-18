@@ -3044,13 +3044,18 @@
         - "Write it backwards: {data}"
         - "Reverse this sequence: {data}"
         - "Give the same symbols in reverse order: {data}"
+      result:
+        - "Only the result: {data}"
+        - "Just the answer: {data}"
+        - "Give only the answer: {data}"
+      steps:
+        - "Show the steps: {data}"
+        - "Step by step: {data}"
+        - "Solve it step by step: {data}"
     clauses:
       copy_digits:
         - The digits are {seq}.
         - "Digits: {seq}."
-      copy_newline:
-        - "The digits, each on its own line, are: {seq}"
-        - "One digit per line: {seq}"
       copy_arrow:
         - The digits with arrows between them are {seq}.
         - "Digits joined by arrows: {seq}."
@@ -3126,3 +3131,167 @@
       paren_fix_position:
         - One bracket in {expr} is flipped. Which position is it, counting from 1?
         - In {expr} one bracket is wrong. Give its position number.
+      copy_spaced:
+        - "The symbols are {seq}."
+        - "Symbols: {seq}."
+      copy_comma:
+        - "The digits, separated by commas, are {seq}."
+        - "Digits with commas between them: {seq}."
+      copy_letters:
+        - "The letters are {seq}."
+        - "Letters: {seq}."
+      copy_packed:
+        - "The number is {seq}."
+        - "A number written without spaces: {seq}."
+      copy_dash:
+        - "The digits, separated by dashes, are {seq}."
+        - "Digits with dashes between them: {seq}."
+      copy_arrow_tight:
+        - "The digits, joined by arrows with no spaces, are {seq}."
+        - "Digits joined by tight arrows: {seq}."
+      copy_arrow_long:
+        - "The digits, joined by long arrows, are {seq}."
+        - "Digits joined by long arrows: {seq}."
+      copy_bytes:
+        - "The byte values are {seq}."
+        - "Bytes: {seq}."
+      nth_indexed:
+        - "In the numbered sequence {seq}, which digit is at position n={n}?"
+        - "Numbered: {seq}. Which digit is number n={n}?"
+      count_symbol:
+        - "In {seq}, how many times does target={target} appear?"
+        - "How many times does target={target} occur in {seq}?"
+        - "Count target={target} in {seq}."
+      insert_at_indexed:
+        - "In the numbered sequence {seq}, insert ins={ins} at position n={n}."
+        - "Numbered: {seq}. Put ins={ins} at place n={n}."
+      delete_at:
+        - "In {seq}, delete the digit at position n={n}."
+        - "The sequence {seq} without the digit at position n={n}."
+      replace_at:
+        - "In {seq}, replace the digit at position n={n} with ins={ins}."
+        - "The sequence {seq} with ins={ins} in place of the digit at position n={n}."
+      swap_at:
+        - "In {seq}, swap the digit at position n={n} with the next one."
+        - "The sequence {seq} with the digit at position n={n} and the one after it swapped."
+      cyclic_next:
+        - "This sequence repeats one group: {seq}."
+        - "The digits repeat in a group: {seq}."
+      insert_after_target:
+        - "In {seq}, insert ins={ins} after every target={target}."
+        - "The sequence {seq} with ins={ins} after each target={target}."
+      insert_after_marked:
+        - "In {seq}, put ins={ins} after every target={target}: first the positions of target, then the new sequence."
+        - "Find where target={target} stands in {seq}, then insert ins={ins} after each one."
+      delete_all_target:
+        - "In {seq}, delete every target={target}."
+        - "The sequence {seq} without any target={target}."
+      sort_seq:
+        - "These numbers in increasing order: {seq}."
+        - "The numbers {seq}, sorted from smallest to largest."
+      ring_direct:
+        - "Positions {seq} go round in a ring. Start at pos={pos} and move moves={moves} (plus is forward)."
+        - "On the ring {seq}, move moves={moves} from pos={pos}, going round past the end."
+      ring_multiturn:
+        - "Positions {seq} go round in a ring, and you stand at pos={pos}. Move {move}."
+        - "On the ring {seq} you start at pos={pos}. Move {move}."
+      add_ones:
+        - "{expr}."
+        - "{expr} = ?"
+      add_ones_long:
+        - "{expr}."
+        - "{expr} = ?"
+      add_small:
+        - "{expr}."
+        - "{expr} = ?"
+      add_100:
+        - "{expr}."
+        - "{expr} = ?"
+      sub_small:
+        - "{expr}."
+        - "{expr} = ?"
+      mixed_addsub:
+        - "{expr}, from left to right."
+        - "Compute {expr} from left to right."
+      compare_vals:
+        - "Which number is greater: {a} or {b}?"
+        - "Which is larger, {a} or {b}?"
+      mul_table:
+        - "{expr}."
+        - "{expr} = ?"
+      div_floor:
+        - "{expr}."
+        - "{expr} = ?"
+      div_mod:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_tens:
+        - "{expr}."
+        - "{expr} = ?"
+      powers_small:
+        - "{expr}."
+        - "{expr} = ?"
+      digit_sum:
+        - "What is the sum of the digits {seq}?"
+        - "Add up the digits {seq}."
+      digit_prod:
+        - "What do the digits {seq} multiply to?"
+        - "Multiply the digits {seq} together."
+      mul_large:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_large_scratch:
+        - "{expr}, one digit of the first number at a time."
+        - "Multiply {expr}, writing each part and the running sum."
+      precedence_expr:
+        - "{expr}, multiplication first."
+        - "Compute {expr}, multiplying before adding or subtracting."
+      progressions_next:
+        - "These numbers follow one rule: {seq}."
+        - "The sequence is {seq}."
+      progressions_nth:
+        - "The numbers {seq} follow one rule. Find the term at n={n}."
+        - "These numbers follow one rule: {seq}. What is term number n={n}?"
+      factorial_val:
+        - "{expr} = ?"
+      collatz_steps:
+        - "Start from value={value}. Halve an even number, triple an odd one and add 1, until you reach 1. How many steps does it take?"
+        - "From value={value}, apply the rule until you reach 1: an even number is halved, an odd one is tripled and 1 is added. Count the steps."
+      binary_enc:
+        - "value={value} in binary, bits separated by spaces."
+        - "value={value} written in binary."
+      hex_enc:
+        - "Write value={value} in hexadecimal, dividing by 16 and keeping each remainder."
+        - "value={value} in base sixteen, by repeated division by 16."
+      oct_enc:
+        - "Write value={value} in octal, dividing by 8 and keeping each remainder."
+        - "value={value} in base eight, by repeated division by 8."
+      hex_dec:
+        - "What is the hexadecimal number {expr} in decimal?"
+        - "Write hex {expr} as a decimal number."
+      primes_list:
+        - "Name the prime numbers up to value={value}."
+        - "Which numbers up to value={value} are prime?"
+      partition:
+        - "Split {seq} into the numbers divisible by k={k} and the rest, divisible first."
+        - "Group {seq} by k={k}: first those divisible by k, then the others."
+      bits_bytes:
+        - "How many bits does value={value} take without leading zeros?"
+        - "What is the bit length of value={value}?"
+      shift_byte:
+        - "{expr} inside one byte."
+        - "Shift within an 8-bit byte: {expr}."
+      paren_balance:
+        - "Are the brackets in {expr} balanced?"
+        - "Do the brackets in {expr} balance?"
+      paren_eval:
+        - "{expr}, brackets first."
+        - "Compute {expr}, starting with the brackets."
+      paren_expr:
+        - "{expr}, innermost brackets first."
+        - "Compute {expr} from the innermost brackets out."
+    turns:
+      ring_multiturn:
+        - "Move {move}."
+        - "Now move {move}."
+        - "Then move {move}."

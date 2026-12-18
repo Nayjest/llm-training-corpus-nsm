@@ -3152,13 +3152,18 @@
         - "Napisz od końca: {data}"
         - "Odwróć ten ciąg: {data}"
         - "Podaj te same symbole w odwrotnej kolejności: {data}"
+      result:
+        - "Tylko wynik: {data}"
+        - "Sama odpowiedź: {data}"
+        - "Podaj tylko odpowiedź: {data}"
+      steps:
+        - "Pokaż kroki: {data}"
+        - "Krok po kroku: {data}"
+        - "Rozwiąż krok po kroku: {data}"
     clauses:
       copy_digits:
         - Cyfry to {seq}.
         - "Cyfry: {seq}."
-      copy_newline:
-        - "Cyfry, każda w osobnej linii: {seq}"
-        - "Jedna cyfra w linii: {seq}"
       copy_arrow:
         - Cyfry ze strzałkami między nimi to {seq}.
         - "Cyfry połączone strzałkami: {seq}."
@@ -3234,3 +3239,167 @@
       paren_fix_position:
         - Jeden nawias w {expr} jest odwrócony. Która to pozycja, licząc od 1?
         - W {expr} jeden nawias jest zły. Podaj jego numer pozycji.
+      copy_spaced:
+        - "Symbole to {seq}."
+        - "Symbole: {seq}."
+      copy_comma:
+        - "Cyfry rozdzielone przecinkami to {seq}."
+        - "Cyfry z przecinkami między nimi: {seq}."
+      copy_letters:
+        - "Litery to {seq}."
+        - "Litery: {seq}."
+      copy_packed:
+        - "Liczba to {seq}."
+        - "Liczba zapisana bez spacji: {seq}."
+      copy_dash:
+        - "Cyfry rozdzielone myślnikami to {seq}."
+        - "Cyfry z myślnikami między nimi: {seq}."
+      copy_arrow_tight:
+        - "Cyfry połączone strzałkami bez spacji to {seq}."
+        - "Cyfry ze strzałkami bez odstępów: {seq}."
+      copy_arrow_long:
+        - "Cyfry połączone długimi strzałkami to {seq}."
+        - "Cyfry z długimi strzałkami: {seq}."
+      copy_bytes:
+        - "Wartości bajtów to {seq}."
+        - "Bajty: {seq}."
+      nth_indexed:
+        - "Jaka cyfra stoi na pozycji n={n} w ponumerowanym ciągu {seq}?"
+        - "Ponumerowane: {seq}. Która cyfra ma numer n={n}?"
+      count_symbol:
+        - "Ile razy target={target} występuje w {seq}?"
+        - "Ile razy w ciągu {seq} jest target={target}?"
+        - "Policz target={target} w {seq}."
+      insert_at_indexed:
+        - "W ponumerowanym ciągu {seq} wstaw ins={ins} na pozycję n={n}."
+        - "Ponumerowane: {seq}. Postaw ins={ins} na miejscu n={n}."
+      delete_at:
+        - "W ciągu {seq} usuń cyfrę z pozycji n={n}."
+        - "Ciąg {seq} bez cyfry z pozycji n={n}."
+      replace_at:
+        - "W ciągu {seq} zamień cyfrę na pozycji n={n} na ins={ins}."
+        - "Ciąg {seq} z ins={ins} zamiast cyfry na pozycji n={n}."
+      swap_at:
+        - "W ciągu {seq} zamień miejscami cyfrę na pozycji n={n} i następną."
+        - "Ciąg {seq}, w którym cyfra na pozycji n={n} i następna zamieniły się miejscami."
+      cyclic_next:
+        - "Ten ciąg powtarza jedną grupę: {seq}."
+        - "Cyfry powtarzają się grupą: {seq}."
+      insert_after_target:
+        - "W ciągu {seq} wstaw ins={ins} po każdym target={target}."
+        - "Ciąg {seq} z ins={ins} po każdym target={target}."
+      insert_after_marked:
+        - "W ciągu {seq} wstaw ins={ins} po każdym target={target}: najpierw pozycje target, potem nowy ciąg."
+        - "Znajdź, gdzie w ciągu {seq} stoi target={target}, a potem wstaw ins={ins} po każdym."
+      delete_all_target:
+        - "W ciągu {seq} usuń wszystkie target={target}."
+        - "Ciąg {seq} bez żadnego target={target}."
+      sort_seq:
+        - "Te liczby w kolejności rosnącej: {seq}."
+        - "Liczby {seq} od najmniejszej do największej."
+      ring_direct:
+        - "Pozycje {seq} tworzą koło. Zacznij od pos={pos} i przejdź moves={moves} (plus to naprzód)."
+        - "Na kole {seq} przejdź moves={moves} od pos={pos}, mijając koniec."
+      ring_multiturn:
+        - "Pozycje {seq} tworzą koło, a ty stoisz na pos={pos}. Ruch {move}."
+        - "Na kole {seq} zaczynasz od pos={pos}. Ruch {move}."
+      add_ones:
+        - "{expr}."
+        - "{expr} = ?"
+      add_ones_long:
+        - "{expr}."
+        - "{expr} = ?"
+      add_small:
+        - "{expr}."
+        - "{expr} = ?"
+      add_100:
+        - "{expr}."
+        - "{expr} = ?"
+      sub_small:
+        - "{expr}."
+        - "{expr} = ?"
+      mixed_addsub:
+        - "{expr}, od lewej do prawej."
+        - "Oblicz {expr} od lewej do prawej."
+      compare_vals:
+        - "Która liczba jest większa: {a} czy {b}?"
+        - "Co jest większe, {a} czy {b}?"
+      mul_table:
+        - "{expr}."
+        - "{expr} = ?"
+      div_floor:
+        - "{expr}."
+        - "{expr} = ?"
+      div_mod:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_tens:
+        - "{expr}."
+        - "{expr} = ?"
+      powers_small:
+        - "{expr}."
+        - "{expr} = ?"
+      digit_sum:
+        - "Ile wynosi suma cyfr {seq}?"
+        - "Dodaj cyfry {seq}."
+      digit_prod:
+        - "Ile wynosi iloczyn cyfr {seq}?"
+        - "Pomnóż przez siebie cyfry {seq}."
+      mul_large:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_large_scratch:
+        - "{expr}, po jednej cyfrze pierwszej liczby."
+        - "Pomnóż {expr} przez iloczyny częściowe."
+      precedence_expr:
+        - "{expr}, najpierw mnożenie."
+        - "Oblicz {expr}: mnożenie przed dodawaniem i odejmowaniem."
+      progressions_next:
+        - "Te liczby są ułożone według jednej reguły: {seq}."
+        - "Ciąg to {seq}."
+      progressions_nth:
+        - "Liczby {seq} są ułożone według jednej reguły. Znajdź wyraz o numerze n={n}."
+        - "Te liczby są ułożone według jednej reguły: {seq}. Jaki jest wyraz numer n={n}?"
+      factorial_val:
+        - "{expr} = ?"
+      collatz_steps:
+        - "Zacznij od value={value}. Liczbę parzystą dziel na pół, a nieparzystą mnóż przez 3 i dodaj 1, aż dojdziesz do 1. Ile to kroków?"
+        - "Od value={value} stosuj regułę, aż wyjdzie 1: parzystą liczbę dziel na pół, a nieparzystą mnóż przez 3 i dodaj 1. Policz kroki."
+      binary_enc:
+        - "value={value} w systemie dwójkowym, bity rozdzielone spacjami."
+        - "value={value} zapisane dwójkowo."
+      hex_enc:
+        - "Zapisz value={value} w systemie szesnastkowym, dzieląc przez 16 i zapisując każdą resztę."
+        - "value={value} w systemie szesnastkowym, przez kolejne dzielenie przez 16."
+      oct_enc:
+        - "Zapisz value={value} w systemie ósemkowym, dzieląc przez 8 i zapisując każdą resztę."
+        - "value={value} w systemie ósemkowym, przez kolejne dzielenie przez 8."
+      hex_dec:
+        - "Zamień liczbę szesnastkową {expr} na dziesiętną."
+        - "Jaką liczbą dziesiętną jest szesnastkowe {expr}?"
+      primes_list:
+        - "Wypisz liczby pierwsze nie większe niż value={value}."
+        - "Które liczby do value={value} włącznie są pierwsze?"
+      partition:
+        - "Podziel {seq} na liczby podzielne przez k={k} i resztę, najpierw podzielne."
+        - "Pogrupuj {seq} według k={k}: najpierw wielokrotności k, potem pozostałe."
+      bits_bytes:
+        - "Ile bitów zajmuje value={value} bez zer na początku?"
+        - "Jaka jest długość value={value} w bitach?"
+      shift_byte:
+        - "{expr} w jednym bajcie."
+        - "Przesunięcie w 8-bitowym bajcie: {expr}."
+      paren_balance:
+        - "Czy nawiasy w {expr} są zrównoważone?"
+        - "Czy nawiasy w {expr} się domykają?"
+      paren_eval:
+        - "{expr}, najpierw nawiasy."
+        - "Oblicz {expr}, zaczynając od nawiasów."
+      paren_expr:
+        - "{expr}, od najgłębszych nawiasów."
+        - "Oblicz {expr}, zaczynając od najgłębszych nawiasów."
+    turns:
+      ring_multiturn:
+        - "Ruch {move}."
+        - "Teraz ruch {move}."
+        - "Dalej ruch {move}."

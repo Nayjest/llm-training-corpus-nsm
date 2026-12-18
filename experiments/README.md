@@ -27,6 +27,7 @@ approval before it runs.
 |---|---|---|---|
 | #289 (closed) | `experiments/symbolic_foundations` on `exp/symbolic-foundations` | do 81 skills on levels L0–L4 help each other? | "barely", but the setup could not detect it (F1) |
 | #295, #296 | `nsm/core/symbolic.py`, [docs/symbolic.md](../docs/symbolic.md) | 27 kinds of the pilot as corpus records | in datasets since 0.11.0 |
+| this PR | `nsm/core/symbolic/`, [docs/symbolic.md](../docs/symbolic.md) | the whole catalogue as corpus records, and fresh records for training | 79 of 81 skills (two answer in several lines); step formats of `catalogue/traces.py` |
 | #301 | [skill_unlock](skill_unlock/README.md) | when do prerequisites help? | through the interface (F2–F5) |
 | #315, #323 | [training/foundations](../training/foundations/README.md) | do symbolic records make text learn faster? | no, at `qwen3-s` scale (F10) |
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
