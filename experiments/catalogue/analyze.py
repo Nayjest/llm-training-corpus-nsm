@@ -146,6 +146,193 @@ def svg_map(cells) -> str:
     return "\n".join(o)
 
 
+# --------------------------------------------------------------- C2
+
+BUDGET = 10_000
+
+
+def med(xs: list[int | None]) -> float | None:
+    """Median steps to 90%, a run that never got there counted at the
+    budget; None when fewer than 2 runs got there."""
+    got = [x for x in xs if x is not None]
+    if len(got) < 2 and len(got) < len(xs):
+        return None
+    return st.median([x if x is not None else BUDGET for x in xs])
+
+
+def steps_text(x: float | None, rs: list) -> str:
+    if not rs:
+        return ""
+    return f">{kilo(BUDGET)}" if x is None else kilo(x)
+
+
+def c2_rows(c1: dict, c2_runs: list[dict]) -> list[dict]:
+    """One row per target that has its C2 runs: scratch (C1 canonical),
+    prerequisites first (all phases, and the target phase alone), and the
+    scrambled control's target phase, as medians over seeds."""
+    by: dict = {}
+    for r in c2_runs:
+        by.setdefault((r["skill"], r["arm"]), []).append(r)
+    rows = []
+    for s in SKILLS:
+        pre, scr = by.get((s, "prereq"), []), by.get((s, "scrambled"), [])
+        if not pre:
+            continue
+        scratch_runs = c1.get((s, "canonical"), [])
+        row = {"skill": s, "needs": pre[0]["needs"], "level": P.CASES[s][0],
+               "scratch_runs": scratch_runs, "pre_runs": pre, "scr_runs": scr,
+               "scratch": med([r["steps_to"]["0.9"] for r in scratch_runs]) if scratch_runs else None,
+               "pre_all": med([r["steps_to"]["0.9"] for r in pre]),
+               "pre_target": med([r["target_steps_to"]["0.9"] for r in pre]),
+               "scr_target": med([r["target_steps_to"]["0.9"] for r in scr]) if scr else None,
+               "pre_steps": st.median(r["pre_steps"] for r in pre)}
+        row["verdict"] = c2_verdict(row)
+        rows.append(row)
+    return rows
+
+
+def c2_verdict(row: dict) -> str:
+    """`only with` when the target is learned after its prerequisites but
+    not alone; `helps` when the target phase is at most 0.8 of scratch and
+    shorter than after scrambled prerequisites; `hurts` at 1.25 of scratch
+    or more; `neither` when neither way learns it; else `neutral`."""
+    s, p, x = row["scratch"], row["pre_target"], row["scr_target"]
+    if not row["scratch_runs"]:
+        return "no C1 yet"
+    if p is None:
+        return "neither" if s is None else "hurts"
+    if s is None:
+        return "only with"
+    beats_control = x is None or p < x
+    if p <= 0.8 * s and beats_control:
+        return "helps"
+    if p >= 1.25 * s:
+        return "hurts"
+    return "neutral"
+
+
+VERDICTS = ("only with", "helps", "neutral", "hurts", "neither", "no C1 yet")
+
+
+def c2_table(rows: list[dict]) -> list[str]:
+    out = ["| target | level | prerequisites | alone (C1) | prerequisites first, all steps | "
+           "target phase | target phase after scrambled | verdict |",
+           "|---|---|---|---:|---:|---:|---:|---|"]
+    for r in rows:
+        out.append(f"| `{r['skill']}` | {r['level']} | {', '.join(r['needs'])} | "
+                   f"{steps_text(r['scratch'], r['scratch_runs'])} | {steps_text(r['pre_all'], r['pre_runs'])} | "
+                   f"{steps_text(r['pre_target'], r['pre_runs'])} | {steps_text(r['scr_target'], r['scr_runs'])} | "
+                   f"{r['verdict']} |")
+    return out
+
+
+def c2_counts(rows: list[dict]) -> list[str]:
+    out = ["| verdict | targets |", "|---|---:|"]
+    for v in VERDICTS:
+        out.append(f"| {v} | {sum(r['verdict'] == v for r in rows)} |")
+    out.append(f"| all | {len(rows)} |")
+    return out
+
+
+# --------------------------------------------------------------- C3
+
+SCHEDULE_COLOR = {"uniform": "#257de0", "gated": "#f47230", "graph": "#00b894", "progress": "#f2a600"}
+SCHEDULE_LABEL = {"uniform": "uniform mix", "gated": "gated, with replay",
+                  "graph": "prerequisite graph", "progress": "learning progress"}
+
+
+def c3_groups(runs: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    g: dict = {}
+    for r in runs:
+        g.setdefault((r["model"], r["schedule"]), []).append(r)
+    return g
+
+
+def first_at(curve: list[dict], n: int) -> int | None:
+    return next((row["step"] for row in curve if row.get("mastered", 0) >= n), None)
+
+
+def c3_table(groups) -> list[str]:
+    marks = (20, 40, 60)
+    out = ["| model | schedule | seeds | skills passing at the end | passing on longer inputs | " +
+           " | ".join(f"steps until {n} mastered" for n in marks) + " |",
+           "|---|---|---:|---:|---:|" + "---:|" * len(marks)]
+    for (model, sched), rs in sorted(groups.items(), key=lambda kv: (kv[0][0], list(SCHEDULE_COLOR).index(kv[0][1]))):
+        passed = [r["passed_final"] for r in rs]
+        longer = [sum(v >= 0.9 for v in r["longer"].values()) for r in rs]
+        cols = []
+        for n in marks:
+            at = [first_at(r["curve"], n) for r in rs]
+            got = [x for x in at if x is not None]
+            cols.append(f"{kilo(st.median(got))} ({len(got)}/{len(rs)})" if got else "never")
+        out.append(f"| {model} | {SCHEDULE_LABEL[sched]} | {len(rs)} | {st.mean(passed):.1f} "
+                   f"({min(passed)}–{max(passed)}) | {st.mean(longer):.1f} | " + " | ".join(cols) + " |")
+    return out
+
+
+def mean_curve(rs: list[dict]) -> list[tuple[int, float]]:
+    """Skills mastered (cumulative), averaged over seeds at each eval step
+    every seed reached."""
+    per = [{row["step"]: row["mastered"] for row in r["curve"] if "mastered" in row} for r in rs]
+    steps = sorted(set.intersection(*(set(p) for p in per))) if per else []
+    return [(s, st.mean(p[s] for p in per)) for s in steps]
+
+
+def svg_c3(groups) -> str:
+    """Skills mastered against steps: one panel per model, one line per
+    schedule, named at its end."""
+    models = sorted({m for m, _ in groups})
+    pw, ph, L, T, gap = 380, 250, 56, 70, 170
+    W, H = L + len(models) * (pw + gap), T + ph + 60
+    xmax = max((r["steps"] for rs in groups.values() for r in rs), default=1)
+    ymax = len(SKILLS)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="system-ui, sans-serif" font-size="11">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         '<text x="16" y="24" font-size="15" font-weight="600" fill="#191919">'
+         "One model for all 81 skills: skills mastered as training goes on</text>",
+         '<text x="16" y="42" fill="#666666">A skill is mastered once it reaches 90% held-out exact on 256 '
+         "records; mean over seeds. Fresh records, batch 256.</text>"]
+    for i, model in enumerate(models):
+        x0 = L + i * (pw + gap)
+        params = next((rs[0]["params"] for (m, _), rs in groups.items() if m == model), 0)
+        o.append(f'<text x="{x0}" y="{T - 10}" font-weight="600" fill="#191919">{model} '
+                 f'({params / 1e6:.1f}M parameters)</text>')
+        for k in range(0, ymax + 1, 20):
+            y = T + ph - ph * k / ymax
+            o.append(f'<line x1="{x0}" x2="{x0 + pw}" y1="{y:.1f}" y2="{y:.1f}" stroke="#ececec"/>')
+            o.append(f'<text x="{x0 - 6}" y="{y + 4:.1f}" text-anchor="end" fill="#666666">{k}</text>')
+        for k in range(0, int(xmax) + 1, 10_000):
+            x = x0 + pw * k / xmax
+            o.append(f'<text x="{x:.1f}" y="{T + ph + 16}" text-anchor="middle" fill="#666666">{k // 1000}k</text>')
+        o.append(f'<line x1="{x0}" x2="{x0 + pw}" y1="{T + ph}" y2="{T + ph}" stroke="#999999"/>')
+        o.append(f'<text x="{x0 + pw / 2}" y="{T + ph + 34}" text-anchor="middle" fill="#666666">steps</text>')
+        ends = []
+        for sched, color in SCHEDULE_COLOR.items():
+            rs = groups.get((model, sched))
+            if not rs:
+                continue
+            pts = mean_curve(rs)
+            if not pts:
+                continue
+            path = " ".join(f"{x0 + pw * s / xmax:.1f},{T + ph - ph * v / ymax:.1f}" for s, v in pts)
+            o.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2" '
+                     f'stroke-linejoin="round"><title>{SCHEDULE_LABEL[sched]}: {pts[-1][1]:.0f} skills '
+                     f'mastered at {kilo(pts[-1][0])} steps</title></polyline>')
+            ends.append([T + ph - ph * pts[-1][1] / ymax, sched, pts[-1][1], color])
+        ends.sort()
+        for j in range(1, len(ends)):          # keep end labels 13px apart
+            ends[j][0] = max(ends[j][0], ends[j - 1][0] + 13)
+        for y, sched, v, color in ends:
+            o.append(f'<circle cx="{x0 + pw + 8}" cy="{y - 4:.1f}" r="4" fill="{color}"/>')
+            o.append(f'<text x="{x0 + pw + 16}" y="{y:.1f}" fill="#191919">{SCHEDULE_LABEL[sched]} '
+                     f'({v:.0f})</text>')
+    o.append(f'<text x="{L - 40}" y="{T + ph / 2}" fill="#666666" transform="rotate(-90 {L - 40} {T + ph / 2})" '
+             f'text-anchor="middle">skills mastered</text>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
 def main() -> None:
     IMG.mkdir(exist_ok=True)
     md = ["# Catalogue results (generated by analyze.py)", ""]
@@ -162,6 +349,34 @@ def main() -> None:
                "the most common one.", ""]
         md += skill_table(c1) + [""]
         (IMG / "c1_map.svg").write_text(svg_map(c1), encoding="utf-8")
+    fix = c1_cells(load("c1fix", "c1fix"))
+    if fix:
+        md += ["## The pilot's surface with the format choice made decidable", "",
+               "`surface_fixed`: as `surface`, but a record whose answer thinks in `<think>` says so in "
+               "its system line (F12).", "",
+               "| skill | one English prompt | 4 languages, 6 headers | the same, decidable |",
+               "|---|---|---|---|"]
+        for s in sorted({s for s, _ in fix}):
+            out = [cell_text(c1.get((s, a), [])) for a in ("canonical", "surface")]
+            md.append(f"| `{s}` | {out[0]} | {out[1]} | {cell_text(fix[(s, 'surface_fixed')])} |")
+        md.append("")
+    c2 = c2_rows(c1, load("c2", "c2"))
+    if c2:
+        md += ["## C2: prerequisites first", "",
+               "Median steps to 90% over 3 seeds, a seed that never got there counted at the 10,000-step "
+               "budget; `>10k` when fewer than 2 seeds got there. *All steps* counts the prerequisite "
+               "phase too (the compute view); *target phase* starts when the prerequisites pass 95% or "
+               "at 5,000 steps (the transfer view). The control trains the same number of steps on the "
+               "prerequisites with scrambled answers.", ""]
+        md += c2_counts(c2) + [""] + c2_table(c2) + [""]
+    c3 = c3_groups(load("c3", "c3"))
+    if c3:
+        md += ["## C3: one model for all skills", "",
+               "Skills passing 90% on 512 held-out records at the end of 40,000 steps (mean and range "
+               "over seeds), and the steps until a number of skills were first mastered (seeds that "
+               "got there).", ""]
+        md += c3_table(c3) + [""]
+        (IMG / "c3_curves.svg").write_text(svg_c3(c3), encoding="utf-8")
     (RES / "summary.md").parent.mkdir(exist_ok=True)
     (RES / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 

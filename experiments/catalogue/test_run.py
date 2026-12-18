@@ -55,6 +55,21 @@ class Records(unittest.TestCase):
         self.assertEqual(C.lsb("A list: 8 u 7 z, UTF-8 of 1F4"), "A list: 8 u 7 z, UTF-8 of 4F1")
         self.assertEqual(C.lsb("21//3=7 r0"), "12//3=7 r0")
 
+    def test_the_fixed_surface_says_when_to_think(self):
+        """In the pilot's surface a thinking answer and a whole trace follow
+        the same system line (F12); in `surface_fixed` the line tells them apart."""
+        rng = random.Random(9)
+        for arm, decidable in (("surface", False), ("surface_fixed", True)):
+            shapes: dict[str, set[bool]] = {}
+            for _ in range(600):
+                rec, prompt, output = C.make("add_column", arm, rng, "train")
+                if rec.header in ("chat", "chat_think"):
+                    system = prompt.split("<|im_end|>", 1)[0]
+                    shapes.setdefault(system, set()).add(output.startswith("<think>"))
+            self.assertEqual(all(len(v) == 1 for v in shapes.values()), decidable, arm)
+        _, prompt, output = C.make("is_prime", "surface_fixed", random.Random(1), "train")
+        self.assertNotIn("<think>", prompt + output)   # no trace, no thinking, the old line
+
     def test_records_fit_the_context(self):
         rng = random.Random(8)
         for skill in C.SKILLS:
