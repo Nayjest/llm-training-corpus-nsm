@@ -86,9 +86,10 @@ even in its own surface: `powers_small` in 250 steps, `ring_multiturn`
 surface). Every skill it called learnable is learned.
 
 **What one pass does not teach.** Fourteen skills stay below 90% with
-one prompt. Twelve compute through several steps and write only the
-result: integer division and remainder (`div_floor`, `div_mod`,
-`div_steps`, whose pilot trace guesses the quotient in its first line),
+one prompt. Thirteen compute through several steps, and twelve of them
+write only the result: integer division and remainder (`div_floor`,
+`div_mod`, and `div_steps`, whose pilot trace guesses the quotient in
+its first line),
 binary and octal encoding, multiplication of large numbers, expressions
 with precedence or brackets, shifts in a byte, progressions,
 `ring_direct` and `collatz_steps`. Writing numbers least-significant
@@ -96,7 +97,8 @@ digit first rescues three of them (`oct_enc`, `mul_large`,
 `precedence_expr`). One, `continue_count`, cannot be learned as
 written: the pilot continues the count by one number in two records of
 three and by two in the third, and the prompt never says which. Every
-seed of every arm stops at 0.666.
+seed stops at 0.666 with one prompt and with reversed numbers (0.721 in
+the surface).
 
 **Learned is not length-general.** On the pilot's longer inputs, 27 of
 the 67 learned skills keep 90%: the arithmetic facts and bounded
@@ -132,7 +134,7 @@ else changed, the three skills pass 90% in 500 (`add_column`), 500
 reaching 100%, 100% and 98%.
 
 **Written steps for the skills one pass cannot teach.** `traces.py`
-writes steps for the twelve multi-step skills above and `binary_dec`,
+writes steps for the thirteen multi-step skills above and `binary_dec`,
 each line a fact the model learns alone; `traces.check` verifies every
 line. Long division, for example:
 `248//8` → `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace` arm runs
