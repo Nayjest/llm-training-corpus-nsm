@@ -213,8 +213,12 @@ What a schedule keeps: skills mastered at some check (256 records) and, of those
 |---|---|---|---:|---:|---:|---:|---:|
 | L4d128 | uniform mix | all, evenly | 3 | 54.7 | 4.7 | 50.0 (48–51) | never |
 | L4d128 | gated, with replay | 20% | 3 | 63.7 | 22.0 | 42.0 (34–48) | 32.0k (3/3) |
+| L4d128 | gated, with replay | 50% | 3 | 57.3 | 10.3 | 47.0 (46–48) | never |
+| L4d128 | gated, with replay | each its 1/81 | 3 | 52.3 | 3.0 | 49.3 (48–51) | never |
 | L4d128 | prerequisite graph | 20% | 3 | 61.7 | 20.7 | 41.0 (40–42) | 35.0k (3/3) |
 | L4d128 | learning progress | 20% | 3 | 66.3 | 24.3 | 42.0 (39–45) | 17.0k (3/3) |
+| L4d128 | learning progress | 50% | 3 | 61.3 | 13.7 | 47.7 (45–51) | 29.5k (2/3) |
+| L4d128 | learning progress | each its 1/81 | 3 | 60.7 | 10.3 | 50.3 (50–51) | 38.0k (2/3) |
 | L4d256 | uniform mix | all, evenly | 3 | 59.0 | 6.3 | 52.7 (52–54) | 33.0k (1/3) |
 | L4d256 | gated, with replay | 20% | 3 | 70.3 | 23.7 | 46.7 (44–48) | 17.0k (3/3) |
 | L4d256 | prerequisite graph | 20% | 3 | 68.0 | 21.3 | 46.7 (43–49) | 23.0k (3/3) |

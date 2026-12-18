@@ -59,8 +59,7 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 C1 (729 runs, $2.65 on vast.ai, plus $1.93 for a first launch that ran
 out of credit), C2 (456 runs, $1.71) and the `trace` arm (39 runs,
-$0.35) and C3 (24 runs, $2.21) are complete; C3b and a second `trace`
-round are running.
+$0.35), C3 (24 runs, $2.21) and C3b (12 runs, $0.64) are complete.
 `python -m experiments.catalogue.analyze` writes every table to
 `results/summary.md` and the map to `img/c1_map.svg`.
 
@@ -182,8 +181,26 @@ at 13,000–17,000 steps; the uniform mix at 0.8M never) but lose a third
 of them once their share drops to 20%. The uniform mix's limit is data
 per skill: each gets about 500 steps' worth in 40,000, every skill it
 passes in all seeds needs at most 1,000 alone, and 13 of the 14 it never
-passes need 1,000–9,750 alone. C3b (`cloud-c3b.yml`) keeps 50% for the
-mastered skills, or each its uniform share.
+passes need 1,000–9,750 alone.
+
+**C3b: keeping more for mastered skills trades speed for retention.**
+The gated and learning-progress schedules again, 0.8M, 3 seeds, with
+50% of each batch kept for the mastered skills, or each mastered skill
+its uniform share, 1/81 (`cloud-c3b.yml`; 12 runs, $0.64):
+
+| schedule | kept for mastered skills | mastered at some check | of those, failing at the end | passing at the end |
+|---|---|---:|---:|---:|
+| uniform mix | all, evenly | 54.7 | 4.7 | 50.0 (48–51) |
+| gated | 20% | 63.7 | 22.0 | 42.0 (34–48) |
+| gated | 50% | 57.3 | 10.3 | 47.0 (46–48) |
+| gated | each its 1/81 | 52.3 | 3.0 | 49.3 (48–51) |
+| learning progress | 20% | 66.3 | 24.3 | 42.0 (39–45) |
+| learning progress | 50% | 61.3 | 13.7 | 47.7 (45–51) |
+| learning progress | each its 1/81 | 60.7 | 10.3 | 50.3 (50–51) |
+
+The more a schedule keeps for what is mastered, the less it forgets
+and the fewer new skills it masters; none ends above the uniform mix.
+At this size and budget a schedule only moves data between skills.
 
 **Written steps teach ten of the thirteen.** `traces.py` writes steps
 for the multi-step skills one pass cannot teach, each line a fact the
