@@ -4,13 +4,13 @@ S made smaller, trained the same way (paper section 5.7). Final models; mean ± 
 
 | model | params | of them, embedding | seeds | train min | valid bpc | valid answers | probe answers | probe, without what train never shows | bench | passes |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| majority answer | — | — | — | — | — | 19.7% | 20.5% | 26.1% | 15.5% | — |
-| qwen3-4xs | 0.74M | 71% | 1 | 10 | 0.169 | 66.5% | 48.1% | 61.2% | 36.8% | **no**: valid, probe |
-| qwen3-3xs | 1.27M | 62% | 1 | 12 | 0.130 | 76.5% | 54.5% | 69.3% | 43.2% | **no**: valid, probe |
-| qwen3-2xs | 2.33M | 45% | 3 | 19 ± 0 | 0.116 ± 0.000 | 81.1 ± 0.1% | 58.4 ± 0.4% | 74.3 ± 0.5% | 42.4 ± 1.5% | **no**: valid |
-| qwen3-xs | 4.45M | 35% | 3 | 26 ± 0 | 0.110 ± 0.000 | 84.0 ± 0.8% | 61.4 ± 1.3% | 78.2 ± 1.7% | 47.4 ± 3.1% | yes |
-| qwen3-s | 8.92M | 24% | 3 | 42 ± 0 | 0.107 ± 0.000 | 86.2 ± 0.8% | 62.2 ± 1.6% | 79.2 ± 2.0% | 49.1 ± 3.4% | yes |
-| qwen3-m | 17.31M | 18% | 3 | 77 ± 25 | 0.105 ± 0.000 | 88.2 ± 0.8% | 65.1 ± 1.5% | 82.8 ± 1.9% | 49.4 ± 1.0% | yes |
+| majority answer | — | — | — | — | — | 19.7% | 20.5% | 26.1% | 15.0% | — |
+| qwen3-4xs | 0.74M | 71% | 1 | 10 | 0.169 | 66.5% | 48.1% | 61.2% | 34.5% | **no**: valid, probe |
+| qwen3-3xs | 1.27M | 62% | 1 | 12 | 0.130 | 76.5% | 54.5% | 69.3% | 40.5% | **no**: valid, probe |
+| qwen3-2xs | 2.33M | 45% | 3 | 19 ± 0 | 0.116 ± 0.000 | 81.1 ± 0.1% | 58.4 ± 0.4% | 74.3 ± 0.5% | 40.9 ± 1.4% | **no**: valid |
+| qwen3-xs | 4.45M | 35% | 3 | 26 ± 0 | 0.110 ± 0.000 | 84.0 ± 0.8% | 61.4 ± 1.3% | 78.2 ± 1.7% | 45.6 ± 3.0% | yes |
+| qwen3-s | 8.92M | 24% | 3 | 42 ± 0 | 0.107 ± 0.000 | 86.2 ± 0.8% | 62.2 ± 1.6% | 79.2 ± 2.0% | 48.2 ± 3.9% | yes |
+| qwen3-m | 17.31M | 18% | 3 | 77 ± 25 | 0.105 ± 0.000 | 88.2 ± 0.8% | 65.1 ± 1.5% | 82.8 ± 1.9% | 49.1 ± 1.2% | yes |
 
 Pass lines: valid at least 81.2%, probe without what train never shows at least 74.2% (the mean of S's seeds, less 5 points).
 
