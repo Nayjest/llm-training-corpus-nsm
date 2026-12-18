@@ -16,8 +16,9 @@ steps buy? Should skills be ordered by mastery or mixed uniformly? How
 small can the model be? Does any of it help natural text? With freshly
 generated records and a held-out split by a key of the inputs, 67 skills
 are learned alone in one pass, at a median of 500 steps of 256 records.
-Thirteen more are learned once the answer is written as steps whose every
-line is a fact the model already learns; a step that no training record
+One pass computes sums and differences to six digits but a quotient only
+when it has one digit. Thirteen more skills are learned once the answer
+is written as steps whose every line is a fact the model already learns; a step that no training record
 shows is where the model fails, so generators must be wide enough for the
 steps to recur. Prerequisites trained first, apart from the target, unlock
 nothing; the same prerequisites help when they are lines of the target's
@@ -173,15 +174,29 @@ wider generator, a prompt that states how many numbers to write
 (section 4), and repeated division for octal and hexadecimal, 80 of the 81
 skills are learned.
 
-The one-pass limit itself is a matter of size of the input, not of the
-model: on multiplication of n-digit by m-digit numbers, models from 0.22M
-to 3.2M parameters all learn 2×2 to 5×5 with steps (250–1,750 steps),
-and none passes 7% on 4×4 without them (0 of 18 runs) (F6).
+**What one pass computes.** Trained to write the answer alone, by the
+digits of each operand (S2), the 4 × 128 model learns sums and
+differences at every shape up to 6 × 6 digits (500–7,000 steps), but a
+quotient or remainder only when the quotient has one digit: a//b to six
+digits when the divisor has one, and with a longer divisor only when both
+numbers have as many digits (otherwise at best 1–87%); a%b likewise
+(F20). Products stop near 3 × 3: models from 0.22M to 3.2M parameters all
+learn 2×2 to 5×5 with steps (250–1,750 steps), and none passes 7% on 4×4
+without them (0 of 18 runs) (F6). Where one pass stops, written steps
+take over.
+
+![What one pass computes, by operand digits](catalogue/img/one_pass_ops.svg)
 
 **Longer inputs.** Learning a skill is not learning it at every length.
 On inputs longer than in training, 27 of the 67 skills learned in one
 pass keep 90%, and 29 fall below 10%: every copy, insert, delete, swap
-and count skill, whose answer grows with its input (F14). Written steps
+and count skill, whose answer grows with its input (F14). Length itself
+is not the obstacle: trained and tested at one size at a time, 41 of the
+52 size-dependent skills are learned in one pass at every size up to the
+longest, copying 32 symbols in 250 steps. What fails is the step to a
+length never seen: at twice the trained length, the 29 skills stay at
+0–23% with no position embedding and with rotary positions started at a
+random place in training, as with plain rotary positions (F21). Written steps
 carry to longer inputs where each line stays the same size (expressions,
 shifts, division: 88–99%) and not where lines grow with the input
 (binary, large products, the ring: 3–26%). With rotary positions, a
@@ -322,15 +337,19 @@ and 0.15.0) and its training stream (`training/`).
 - One model family (GPT with rotary positions, byte tokens) and one seed
   for the size panel; sizes and tokenizers were compared on 26 of the 81
   skills.
-- The limits of one pass are measured in detail for multiplication only;
-  a run in progress (S2, [catalogue/limits.py](catalogue/limits.py))
-  measures them for addition, subtraction, division and remainder by
-  operand digits, for every size-dependent skill, and tests position
-  schemes on the skills lost at longer inputs.
+- The limits of one pass are measured by operand digits for the four
+  operations and multiplication, and by the generators' four sizes for
+  the other size-dependent skills; one seed, one model size
+  ([catalogue/limits.py](catalogue/limits.py)).
+- Two position schemes were tried for unseen lengths; schemes that tie
+  positions to the task's structure (Cho et al. 2024; McLeish et al.
+  2024) were not.
 - The dependency graph tests the hand-drawn edges, not every pair of
   skills.
-- `progressions_next` is not yet learned (75–87%); its solution now
-  writes long subtractions column by column (running).
+- `progressions_next` is not learned (75–87%), even with its long
+  subtractions written column by column: its first wrong line takes the
+  wrong digit of a long number in the prompt (`0*5` for the 2 of
+  `20000`), the same limit of positions as above.
 - The effect on text is measured in digits only. A running experiment
   adds the skills on top of a general model's text, in digits and in
   words, and measures text that speaks of numbers

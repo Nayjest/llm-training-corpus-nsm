@@ -265,6 +265,21 @@ in one line, which a trace should split into column steps.
 steps, a prompt that says what to write, or a wider generator. Second
 round and wide arm: 30 runs, $0.46.
 
+**S2: what one pass computes, and lengths.** `limits.py`, one seed,
+378 runs ($2–3): the answer alone by operand digits, every
+size-dependent skill at each size, and two position schemes for unseen
+lengths.
+
+![What one pass computes](img/one_pass_ops.svg)
+
+Sums and differences are learned in one pass to 6 × 6 digits; quotients
+and remainders only when the quotient has one digit (F20). Trained at one
+size, 41 of the 52 size-dependent skills are learned at every size, the
+longest included; at twice the trained length, no position embedding and
+randomly started rotary positions leave the 29 length-losing skills at
+0–23%, as plain rotary positions do (F21). The full tables are in
+`results/summary.md`.
+
 ## Reproduce
 
 ```bash

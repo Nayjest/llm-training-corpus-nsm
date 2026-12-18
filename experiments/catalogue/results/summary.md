@@ -212,6 +212,98 @@ A 26-skill panel, each skill alone (multi-step ones with their written steps), o
 | 4 layers x 128 | bpe | 22/26 | 875 | `add_100`, `div_floor`, `mixed_addsub`, `mul_large_scratch` |
 | 4 layers x 128 | bpe-digits | 26/26 | 1.1k |  |
 
+## S2: what one pass computes, by size
+
+The answer alone, by the digits of each operand (4 layers x 128, one seed): steps to 90% held-out exact, or the best accuracy.
+
+| a digits | b digits | a+b | a−b | a//b | a%b |
+|---:|---:|---|---|---|---|
+| 1 | 1 | 500 |  | 250 | 250 |
+| 2 | 1 | 500 | 750 | 750 | 500 |
+| 2 | 2 | 750 | 750 | 250 | 2.5k |
+| 3 | 1 | 500 | 500 | 2.0k | best 80% |
+| 3 | 2 | 750 | 1.2k | best 87% | best 47% |
+| 3 | 3 | 1.2k | 1.2k | 250 | 5.2k |
+| 4 | 1 | 500 | 500 | 1.8k | best 62% |
+| 4 | 2 | 750 | 1.0k | best 44% | best 14% |
+| 4 | 3 | 1.0k | 1.2k | best 90% | best 5% |
+| 4 | 4 | 750 | 1.8k | 250 | 9.0k |
+| 5 | 1 | 500 | 500 | 1.2k | best 61% |
+| 5 | 2 | 750 | 750 | best 8% | best 14% |
+| 5 | 3 | 1.0k | 1.2k | best 45% | best 2% |
+| 5 | 4 | 1.0k | 1.0k | best 88% | best 13% |
+| 5 | 5 | 1.0k | 2.5k | 250 | best 88% |
+| 6 | 1 | 500 | 500 | 1.0k | best 64% |
+| 6 | 2 | 750 | 1.0k | best 1% | best 13% |
+| 6 | 3 | 2.5k | 1.2k | best 7% | best 3% |
+| 6 | 4 | 1.5k | 1.5k | best 43% | best 0% |
+| 6 | 5 | 3.0k | 7.0k | best 88% | best 0% |
+| 6 | 6 | 1.0k | 2.2k | 500 | best 80% |
+
+Every catalogue skill whose generator takes a size, trained and tested at one size at a time:
+
+| skill | form | small | medium | long | extrapolate |
+|---|---|---|---|---|---|
+| `copy_spaced` | one pass | 250 | 250 | 250 | 250 |
+| `copy_comma` | one pass | 250 | 250 | 250 | 250 |
+| `copy_digits` | one pass | 250 | 250 | 250 | 250 |
+| `copy_letters` | one pass | 250 | 250 | 250 | 250 |
+| `copy_packed` | one pass | 250 | 250 | 250 | 250 |
+| `copy_newline` | one pass | 250 | 250 | 250 | 250 |
+| `copy_dash` | one pass | 250 | 250 | 250 | 250 |
+| `copy_bullet` | one pass | 250 | 250 | 250 | 250 |
+| `copy_arrow` | one pass | 250 | 250 | 250 | 250 |
+| `copy_arrow_tight` | one pass | 250 | 250 | 250 | 250 |
+| `copy_arrow_long` | one pass | 250 | 250 | 250 | 250 |
+| `mirror_digits` | one pass | 250 | 250 | 250 | 250 |
+| `reverse_seq` | one pass | 250 | 250 | 250 | 500 |
+| `count_up` | one pass | 250 | 250 | 250 | 250 |
+| `continue_count` | one pass | best 67% | best 67% | best 67% | best 67% |
+| `nth_symbol` | one pass | 500 | 750 | 1.5k | 8.8k |
+| `nth_indexed` | one pass | 500 | 1.0k | 1.2k | best 39% |
+| `insert_at_indexed` | one pass | 500 | 750 | 750 | 1.0k |
+| `find_symbol` | one pass | 1.5k | 1.8k | 8.5k | 5.5k |
+| `count_symbol` | one pass | 1.5k | 750 | best 58% | 6.5k |
+| `insert_at` | one pass | 500 | 500 | 1.0k | 750 |
+| `delete_at` | one pass | 750 | 750 | 750 | 750 |
+| `replace_at` | one pass | 500 | 500 | 1.2k | 750 |
+| `swap_at` | one pass | 500 | 500 | 500 | 750 |
+| `duplicate_each` | one pass | 250 | 250 | 500 | 250 |
+| `paren_depth` | one pass | 500 | 750 | 500 | 1.0k |
+| `copy_bytes` | one pass | 250 | 500 | 500 | 1.2k |
+| `add_ones` | one pass | 250 | 250 | 250 | 250 |
+| `add_ones_long` | one pass | 250 | 250 | 250 | 250 |
+| `sub_small` | one pass | 7.5k | 1.0k | 750 | 1.0k |
+| `compare_vals` | one pass | 1.8k | 500 | 500 | 750 |
+| `cyclic_next` | one pass | 250 | 250 | 250 | 250 |
+| `insert_between_all` | one pass | 250 | 250 | 250 | 250 |
+| `insert_after_target` | one pass | 500 | 750 | 1.0k | 1.8k |
+| `insert_after_marked` | one pass | 750 | 1.5k | 2.8k | 3.0k |
+| `delete_all_target` | one pass | 500 | 500 | 500 | 1.0k |
+| `binary_trace` | one pass | 8.2k | 500 | 500 | 500 |
+| `powers_trace` | one pass | 250 | 250 | 500 | 500 |
+| `binary_enc` | one pass | best 51% | best 40% | best 55% | 9.2k |
+| `binary_enc` | with steps | 500 | 500 | 500 | 500 |
+| `binary_dec` | one pass | best 0% | 4.5k | 3.2k | 3.2k |
+| `binary_dec` | with steps | best 61% | 500 | 500 | 500 |
+| `hex_enc` | one pass | 4.2k | 2.5k | 9.8k | best 46% |
+| `hex_enc` | with steps | best 53% | 1.0k | 1.5k | 1.5k |
+| `oct_enc` | one pass | best 39% | best 81% | 2.0k | 2.8k |
+| `oct_enc` | with steps | best 42% | 750 | 750 | 750 |
+| `powers_two` | one pass | 250 | 250 | 250 | 250 |
+| `powers_small` | one pass | 250 | 250 | 250 | 250 |
+| `primes_list` | one pass | 250 | 250 | 250 | 250 |
+| `is_prime` | one pass | best 51% | 2.0k | 500 | 1.0k |
+| `digit_sum` | one pass | 1.5k | 1.5k | 1.0k | 750 |
+| `digit_prod` | one pass | 500 | 750 | 1.8k | 2.5k |
+| `mul_large` | one pass | best 53% | best 62% | best 65% | best 12% |
+| `mul_large` | with steps | 3.0k | 1.2k | 1.5k | 1.2k |
+| `ring_direct` | one pass | 750 | 3.8k | best 70% | 1.0k |
+| `ring_direct` | with steps | best 83% | 2.0k | 6.5k | 1.2k |
+| `factorial_val` | one pass | 250 | 250 | 250 | 250 |
+| `collatz_steps` | one pass | best 0% | best 39% | best 37% | best 40% |
+| `collatz_steps` | with steps | best 0% |  | 1.0k | 1.5k |
+
 ## C3: one model for all skills
 
 Skills passing 90% on 512 held-out records at the end of 40,000 steps (mean and range over seeds), and the steps until a number of skills were first mastered (seeds that got there).
