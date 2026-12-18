@@ -41,7 +41,9 @@ catalogue ([experiments/catalogue](../experiments/catalogue/README.md)):
   for 40,000 steps, a uniform mix passes 50 (52.7 at 3.2M): each skill
   gets about 126,000 records, and every skill it passes in all seeds
   needs at most 256,000 alone. Schedules that take data off mastered
-  skills forget a third of them; none ends above the uniform mix.
+  skills forget a third of them. Only a stricter gate (97% in two
+  checks in a row, C3c) keeps them, and ends a little above the uniform
+  mix: 51.7 (51–53) against 50.0 (48–51).
 - **At a fixed budget, skills cost text, and transfer nothing** (F10).
   In `qwen3-s` runs of 12,300 steps, symbolic records at 0.87% of the
   tokens cost nothing measurable, at 5% about twice their share, and
@@ -452,7 +454,12 @@ These are guesses, to be checked against the runs.
   should pass the fewest: F10 saw skills read alone forgotten within
   15–200 steps of text, and the run ends on 685 steps of it. `ordered`
   should pass the easy skills earlier and end with fewer of the deep
-  ones, which lose a quarter of their records.
+  ones, which lose a quarter of their records. C3c's strict gate is
+  left out: its gain (1.7 skills) is inside the 2-skill tie of the
+  rule, and the stream draws an epoch's records when the epoch starts,
+  so a gate would react once an epoch (about 2,300 steps here) instead
+  of at each evaluation. Drawing each part when it is reached would let
+  it react sooner; that is a follow-up arm, if stage 2 leaves room.
 - **Notation and transfer.** If symbolic training helps natural text
   at all, it shows on the number answers of the `words` group: the
   word problems answer «Двадцять дев'ять» as the corpus's own halves
