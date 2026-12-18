@@ -57,20 +57,53 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 ## Results
 
-Partial: 607 of C1's 729 runs are home; C2 and C3 are running. (The
-first cloud launch ran out of credit after 35 minutes, $1.93; the
-relaunch skips every run already home.) `python -m
-experiments.catalogue.analyze` writes the tables to `results/summary.md`.
+C1 is complete (729 runs, $2.65 on vast.ai, plus $1.93 for a first
+launch that ran out of credit); C2, C3 and the `trace` arm are running.
+`python -m experiments.catalogue.analyze` writes every table to
+`results/summary.md` and the map to `img/c1_map.svg`.
 
-**The pilot's "not learnable" was mostly its budget.** In the pilot's
-own surface, with fresh records and up to 10,000 steps, 19 of the 32
-skills it screened as not learnable (those with all three seeds home)
-pass 90% exact match in at least 2 seeds; among them `powers_small`
-(250 steps), `ring_multiturn` (750), `sort_seq` (1,000), `digit_prod`
-(1,500) and `digit_sum` (2,250), medians. `nth_symbol`, `div_floor`,
-`div_mod`, `binary_dec`, `hex_enc`, `oct_enc`, `mul_large`,
-`precedence_expr`, `paren_expr`, `shift_byte`, `progressions_nth`,
-`ring_direct` and `collatz_steps` do not pass there.
+![C1 map](img/c1_map.svg)
+
+**67 of the 81 skills are learned alone in one pass.** With one English
+prompt, at least 2 of 3 seeds reach 90% held-out exact within 10,000
+steps for 67 skills; the median skill needs 500 steps, and 56 need at
+most 1,000. Numbers written least-significant digit first teach 70,
+the pilot's four-language surface 58:
+
+| level | skills | pilot: learnable / partial / not | one English prompt | numbers reversed | 4 languages, 6 headers |
+|---|---:|---|---:|---:|---:|
+| L0 | 27 | 12 / 7 / 8 | 26 | 26 | 23 |
+| L1 | 19 | 7 / 3 / 9 | 19 | 19 | 19 |
+| L2 | 20 | 4 / 5 / 11 | 15 | 16 | 11 |
+| L3 | 11 | 2 / 3 / 6 | 5 | 7 | 3 |
+| L4 | 4 | 1 / 0 / 3 | 2 | 2 | 2 |
+| all | 81 | 26 / 18 / 37 | **67** | **70** | **58** |
+
+**The pilot's "not learnable" was mostly its budget.** Of the 37 skills
+its screen called not learnable, 26 are learned with one prompt and 22
+even in its own surface: `powers_small` in 250 steps, `ring_multiturn`
+750, `sort_seq` 1,000, `digit_prod` 1,500, `digit_sum` 2,250 (medians,
+surface). Every skill it called learnable is learned.
+
+**What one pass does not teach.** Fourteen skills stay below 90% with
+one prompt. Twelve compute through several steps and write only the
+result: integer division and remainder (`div_floor`, `div_mod`,
+`div_steps`, whose pilot trace guesses the quotient in its first line),
+binary and octal encoding, multiplication of large numbers, expressions
+with precedence or brackets, shifts in a byte, progressions,
+`ring_direct` and `collatz_steps`. Writing numbers least-significant
+digit first rescues three of them (`oct_enc`, `mul_large`,
+`precedence_expr`). One, `continue_count`, cannot be learned as
+written: the pilot continues the count by one number in two records of
+three and by two in the third, and the prompt never says which. Every
+seed of every arm stops at 0.666.
+
+**Learned is not length-general.** On the pilot's longer inputs, 27 of
+the 67 learned skills keep 90%: the arithmetic facts and bounded
+answers (`add_100`, `mul_table`, `is_prime`, `gcd_small`,
+`factorial_val`). Twenty-nine fall below 10%: every copy, insert,
+delete, swap and count skill, whose answer grows with the input. The
+same wall as F9: positions seen in training are the only ones used.
 
 **The pilot's surface caps trace skills at 5/6.** Its `chat` and
 `chat_think` headers give the same prompt, with the system line
@@ -99,11 +132,11 @@ else changed, the three skills pass 90% in 500 (`add_column`), 500
 reaching 100%, 100% and 98%.
 
 **Written steps for the skills one pass cannot teach.** `traces.py`
-writes steps for the 13 skills the canonical arm has not learned so
-far, each line a fact the model learns alone; `traces.check` verifies
-every line. Long division, for example:
-`248//8` → `2//8=0 r2 ; 24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace`
-arm runs them (`cloud-trace.yml`).
+writes steps for the twelve multi-step skills above and `binary_dec`,
+each line a fact the model learns alone; `traces.check` verifies every
+line. Long division, for example:
+`248//8` → `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace` arm runs
+them (`cloud-trace.yml`, results pending).
 
 ## Reproduce
 

@@ -72,6 +72,19 @@ def binary_enc_trace(payload: dict, answer: str) -> str:
     return " ; ".join(lines + [f"= {answer}"])
 
 
+def base_trace(base: int) -> Callable[[dict, str], str]:
+    """Repeated division by the base, as `binary_trace` and the corpus's
+    octal and hexadecimal records write it: each line the number and its
+    remainder (in decimal), then the digits read upwards (`42 r2 ; 5 r5 ; = 52`)."""
+    def trace(payload: dict, answer: str) -> str:
+        n, lines = payload["value"], []
+        while n:
+            lines.append(f"{n} r{n % base}")
+            n //= base
+        return " ; ".join(lines + [f"= {answer}"])
+    return trace
+
+
 def binary_dec_trace(payload: dict, answer: str) -> str:
     """Horner's rule: double, then add the next bit."""
     bits = payload["seq"]
@@ -196,6 +209,8 @@ TRACES: dict[str, Callable[[dict, str], str]] = {
     "div_steps": div_steps_trace,
     "binary_enc": binary_enc_trace,
     "binary_dec": binary_dec_trace,
+    "oct_enc": base_trace(8),
+    "hex_enc": base_trace(16),
     "mul_large": mul_large_trace,
     "precedence_expr": expr_trace,
     "paren_expr": expr_trace,

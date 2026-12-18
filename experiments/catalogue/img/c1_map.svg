@@ -1,0 +1,744 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1585" width="700" height="1585" font-family="system-ui, sans-serif" font-size="11">
+<rect width="700" height="1585" fill="#ffffff"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#191919">The pilot's 81 skills, each trained alone: steps to 90% held-out exact</text>
+<text x="16" y="42" fill="#666666">0.8M parameters, fresh records, 3 seeds, 10,000-step budget; the pilot column is its screen (192 records, content accuracy).</text>
+<text x="250.0" y="68" text-anchor="middle" fill="#191919" font-weight="600">pilot screen</text>
+<text x="370.0" y="68" text-anchor="middle" fill="#191919" font-weight="600">one English prompt</text>
+<text x="490.0" y="68" text-anchor="middle" fill="#191919" font-weight="600">numbers reversed</text>
+<text x="610.0" y="68" text-anchor="middle" fill="#191919" font-weight="600">4 languages, 6 headers</text>
+<text x="16" y="90" font-weight="600" fill="#191919">L0</text>
+<text x="182" y="106.5" text-anchor="end" fill="#191919">copy_spaced</text>
+<rect x="192" y="95" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>copy_spaced, pilot: 0.66 content accuracy, partial</title></rect>
+<text x="250.0" y="106.5" text-anchor="middle" fill="#333333">0.66</text>
+<rect x="312" y="95" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_spaced, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="106.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="95" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_spaced, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="106.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="95" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_spaced, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="106.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="123.5" text-anchor="end" fill="#191919">copy_comma</text>
+<rect x="192" y="112" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_comma, pilot: 0.96 content accuracy, learnable</title></rect>
+<text x="250.0" y="123.5" text-anchor="middle" fill="#333333">0.96</text>
+<rect x="312" y="112" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_comma, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="123.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="112" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_comma, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="123.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="112" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_comma, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="123.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="140.5" text-anchor="end" fill="#191919">copy_digits</text>
+<rect x="192" y="129" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_digits, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="140.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="129" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_digits, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="140.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="129" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_digits, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="140.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="129" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_digits, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="140.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="157.5" text-anchor="end" fill="#191919">copy_letters</text>
+<rect x="192" y="146" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_letters, pilot: 0.88 content accuracy, learnable</title></rect>
+<text x="250.0" y="157.5" text-anchor="middle" fill="#333333">0.88</text>
+<rect x="312" y="146" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_letters, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="157.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="146" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_letters, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="157.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="146" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_letters, 4 languages, 6 headers: 3/3, 500</title></rect>
+<text x="610.0" y="157.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<text x="182" y="174.5" text-anchor="end" fill="#191919">copy_packed</text>
+<rect x="192" y="163" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>copy_packed, pilot: 0.77 content accuracy, partial</title></rect>
+<text x="250.0" y="174.5" text-anchor="middle" fill="#333333">0.77</text>
+<rect x="312" y="163" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_packed, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="174.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="163" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_packed, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="174.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="163" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_packed, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="174.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="191.5" text-anchor="end" fill="#191919">copy_newline</text>
+<rect x="192" y="180" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_newline, pilot: 0.98 content accuracy, learnable</title></rect>
+<text x="250.0" y="191.5" text-anchor="middle" fill="#333333">0.98</text>
+<rect x="312" y="180" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_newline, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="191.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="180" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_newline, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="191.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="180" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_newline, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="191.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="208.5" text-anchor="end" fill="#191919">copy_dash</text>
+<rect x="192" y="197" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_dash, pilot: 0.94 content accuracy, learnable</title></rect>
+<text x="250.0" y="208.5" text-anchor="middle" fill="#333333">0.94</text>
+<rect x="312" y="197" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_dash, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="208.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="197" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_dash, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="208.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="197" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_dash, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="208.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="225.5" text-anchor="end" fill="#191919">copy_bullet</text>
+<rect x="192" y="214" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_bullet, pilot: 0.98 content accuracy, learnable</title></rect>
+<text x="250.0" y="225.5" text-anchor="middle" fill="#333333">0.98</text>
+<rect x="312" y="214" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_bullet, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="225.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="214" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_bullet, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="225.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="214" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_bullet, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="225.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="242.5" text-anchor="end" fill="#191919">copy_arrow</text>
+<rect x="192" y="231" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_arrow, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="242.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="231" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="242.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="231" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="242.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="231" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_arrow, 4 languages, 6 headers: 3/3, 500</title></rect>
+<text x="610.0" y="242.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<text x="182" y="259.5" text-anchor="end" fill="#191919">copy_arrow_tight</text>
+<rect x="192" y="248" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>copy_arrow_tight, pilot: 0.99 content accuracy, learnable</title></rect>
+<text x="250.0" y="259.5" text-anchor="middle" fill="#333333">0.99</text>
+<rect x="312" y="248" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_tight, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="259.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="248" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_tight, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="259.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="248" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_tight, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="259.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="276.5" text-anchor="end" fill="#191919">copy_arrow_long</text>
+<rect x="192" y="265" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>copy_arrow_long, pilot: 0.76 content accuracy, partial</title></rect>
+<text x="250.0" y="276.5" text-anchor="middle" fill="#333333">0.76</text>
+<rect x="312" y="265" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_long, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="276.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="265" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_long, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="276.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="265" width="116" height="15" rx="3" fill="#1c56ad"><title>copy_arrow_long, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="276.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="293.5" text-anchor="end" fill="#191919">mirror_digits</text>
+<rect x="192" y="282" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>mirror_digits, pilot: 0.86 content accuracy, learnable</title></rect>
+<text x="250.0" y="293.5" text-anchor="middle" fill="#333333">0.86</text>
+<rect x="312" y="282" width="116" height="15" rx="3" fill="#1c56ad"><title>mirror_digits, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="293.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="282" width="116" height="15" rx="3" fill="#1c56ad"><title>mirror_digits, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="293.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="282" width="116" height="15" rx="3" fill="#2f6fd0"><title>mirror_digits, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="293.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="310.5" text-anchor="end" fill="#191919">reverse_seq</text>
+<rect x="192" y="299" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>reverse_seq, pilot: 0.90 content accuracy, learnable</title></rect>
+<text x="250.0" y="310.5" text-anchor="middle" fill="#333333">0.90</text>
+<rect x="312" y="299" width="116" height="15" rx="3" fill="#1c56ad"><title>reverse_seq, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="310.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="299" width="116" height="15" rx="3" fill="#1c56ad"><title>reverse_seq, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="310.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="299" width="116" height="15" rx="3" fill="#2f6fd0"><title>reverse_seq, 4 languages, 6 headers: 3/3, 500</title></rect>
+<text x="610.0" y="310.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<text x="182" y="327.5" text-anchor="end" fill="#191919">count_up</text>
+<rect x="192" y="316" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>count_up, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="327.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="316" width="116" height="15" rx="3" fill="#1c56ad"><title>count_up, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="327.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="316" width="116" height="15" rx="3" fill="#1c56ad"><title>count_up, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="327.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="316" width="116" height="15" rx="3" fill="#1c56ad"><title>count_up, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="327.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="344.5" text-anchor="end" fill="#191919">continue_count</text>
+<rect x="192" y="333" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>continue_count, pilot: 0.75 content accuracy, partial</title></rect>
+<text x="250.0" y="344.5" text-anchor="middle" fill="#333333">0.75</text>
+<rect x="312" y="333" width="116" height="15" rx="3" fill="#fbe3d6"><title>continue_count, one English prompt: 0/3, best 67%</title></rect>
+<text x="370.0" y="344.5" text-anchor="middle" fill="#191919">best 67%</text>
+<rect x="432" y="333" width="116" height="15" rx="3" fill="#fbe3d6"><title>continue_count, numbers reversed: 0/3, best 67%</title></rect>
+<text x="490.0" y="344.5" text-anchor="middle" fill="#191919">best 67%</text>
+<rect x="552" y="333" width="116" height="15" rx="3" fill="#fbe3d6"><title>continue_count, 4 languages, 6 headers: 0/3, best 72%</title></rect>
+<text x="610.0" y="344.5" text-anchor="middle" fill="#191919">best 72%</text>
+<text x="182" y="361.5" text-anchor="end" fill="#191919">nth_symbol</text>
+<rect x="192" y="350" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>nth_symbol, pilot: 0.25 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="361.5" text-anchor="middle" fill="#333333">0.25</text>
+<rect x="312" y="350" width="116" height="15" rx="3" fill="#2f6fd0"><title>nth_symbol, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="361.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="350" width="116" height="15" rx="3" fill="#2f6fd0"><title>nth_symbol, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="361.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="350" width="116" height="15" rx="3" fill="#fbe3d6"><title>nth_symbol, 4 languages, 6 headers: 0/3, best 35%</title></rect>
+<text x="610.0" y="361.5" text-anchor="middle" fill="#191919">best 35%</text>
+<text x="182" y="378.5" text-anchor="end" fill="#191919">nth_indexed</text>
+<rect x="192" y="367" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>nth_indexed, pilot: 0.08 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="378.5" text-anchor="middle" fill="#333333">0.08</text>
+<rect x="312" y="367" width="116" height="15" rx="3" fill="#5a91e3"><title>nth_indexed, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="378.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="367" width="116" height="15" rx="3" fill="#5a91e3"><title>nth_indexed, numbers reversed: 3/3, 1.0k</title></rect>
+<text x="490.0" y="378.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="552" y="367" width="116" height="15" rx="3" fill="#86b1ee"><title>nth_indexed, 4 languages, 6 headers: 3/3, 4.8k</title></rect>
+<text x="610.0" y="378.5" text-anchor="middle" fill="#191919">4.8k (3/3)</text>
+<text x="182" y="395.5" text-anchor="end" fill="#191919">insert_at_indexed</text>
+<rect x="192" y="384" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>insert_at_indexed, pilot: 0.38 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="395.5" text-anchor="middle" fill="#333333">0.38</text>
+<rect x="312" y="384" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at_indexed, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="395.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="384" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at_indexed, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="395.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="384" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at_indexed, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="395.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="412.5" text-anchor="end" fill="#191919">find_symbol</text>
+<rect x="192" y="401" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>find_symbol, pilot: 0.23 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="412.5" text-anchor="middle" fill="#333333">0.23</text>
+<rect x="312" y="401" width="116" height="15" rx="3" fill="#b4cff5"><title>find_symbol, one English prompt: 3/3, 6.2k</title></rect>
+<text x="370.0" y="412.5" text-anchor="middle" fill="#191919">6.2k (3/3)</text>
+<rect x="432" y="401" width="116" height="15" rx="3" fill="#5a91e3"><title>find_symbol, numbers reversed: 3/3, 2.0k</title></rect>
+<text x="490.0" y="412.5" text-anchor="middle" fill="#ffffff">2.0k (3/3)</text>
+<rect x="552" y="401" width="116" height="15" rx="3" fill="#fbe3d6"><title>find_symbol, 4 languages, 6 headers: 0/3, best 78%</title></rect>
+<text x="610.0" y="412.5" text-anchor="middle" fill="#191919">best 78%</text>
+<text x="182" y="429.5" text-anchor="end" fill="#191919">count_symbol</text>
+<rect x="192" y="418" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>count_symbol, pilot: 0.46 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="429.5" text-anchor="middle" fill="#333333">0.46</text>
+<rect x="312" y="418" width="116" height="15" rx="3" fill="#2f6fd0"><title>count_symbol, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="429.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="418" width="116" height="15" rx="3" fill="#2f6fd0"><title>count_symbol, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="429.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="418" width="116" height="15" rx="3" fill="#fbe3d6"><title>count_symbol, 4 languages, 6 headers: 0/3, best 71%</title></rect>
+<text x="610.0" y="429.5" text-anchor="middle" fill="#191919">best 71%</text>
+<text x="182" y="446.5" text-anchor="end" fill="#191919">bytes_of_char</text>
+<rect x="192" y="435" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>bytes_of_char, pilot: 0.97 content accuracy, learnable</title></rect>
+<text x="250.0" y="446.5" text-anchor="middle" fill="#333333">0.97</text>
+<rect x="312" y="435" width="116" height="15" rx="3" fill="#1c56ad"><title>bytes_of_char, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="446.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="435" width="116" height="15" rx="3" fill="#1c56ad"><title>bytes_of_char, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="446.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="435" width="116" height="15" rx="3" fill="#1c56ad"><title>bytes_of_char, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="446.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="463.5" text-anchor="end" fill="#191919">insert_at</text>
+<rect x="192" y="452" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>insert_at, pilot: 0.29 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="463.5" text-anchor="middle" fill="#333333">0.29</text>
+<rect x="312" y="452" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="463.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="452" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="463.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="452" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_at, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="463.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="480.5" text-anchor="end" fill="#191919">delete_at</text>
+<rect x="192" y="469" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>delete_at, pilot: 0.43 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="480.5" text-anchor="middle" fill="#333333">0.43</text>
+<rect x="312" y="469" width="116" height="15" rx="3" fill="#2f6fd0"><title>delete_at, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="480.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="469" width="116" height="15" rx="3" fill="#2f6fd0"><title>delete_at, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="480.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="469" width="116" height="15" rx="3" fill="#2f6fd0"><title>delete_at, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="480.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="497.5" text-anchor="end" fill="#191919">replace_at</text>
+<rect x="192" y="486" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>replace_at, pilot: 0.57 content accuracy, partial</title></rect>
+<text x="250.0" y="497.5" text-anchor="middle" fill="#333333">0.57</text>
+<rect x="312" y="486" width="116" height="15" rx="3" fill="#2f6fd0"><title>replace_at, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="497.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="486" width="116" height="15" rx="3" fill="#2f6fd0"><title>replace_at, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="497.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="486" width="116" height="15" rx="3" fill="#5a91e3"><title>replace_at, 4 languages, 6 headers: 3/3, 1.0k</title></rect>
+<text x="610.0" y="497.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<text x="182" y="514.5" text-anchor="end" fill="#191919">swap_at</text>
+<rect x="192" y="503" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>swap_at, pilot: 0.50 content accuracy, partial</title></rect>
+<text x="250.0" y="514.5" text-anchor="middle" fill="#333333">0.50</text>
+<rect x="312" y="503" width="116" height="15" rx="3" fill="#2f6fd0"><title>swap_at, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="514.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="503" width="116" height="15" rx="3" fill="#2f6fd0"><title>swap_at, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="514.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="503" width="116" height="15" rx="3" fill="#5a91e3"><title>swap_at, 4 languages, 6 headers: 3/3, 1.0k</title></rect>
+<text x="610.0" y="514.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<text x="182" y="531.5" text-anchor="end" fill="#191919">duplicate_each</text>
+<rect x="192" y="520" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>duplicate_each, pilot: 0.64 content accuracy, partial</title></rect>
+<text x="250.0" y="531.5" text-anchor="middle" fill="#333333">0.64</text>
+<rect x="312" y="520" width="116" height="15" rx="3" fill="#2f6fd0"><title>duplicate_each, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="531.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="520" width="116" height="15" rx="3" fill="#2f6fd0"><title>duplicate_each, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="531.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="520" width="116" height="15" rx="3" fill="#2f6fd0"><title>duplicate_each, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="531.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="548.5" text-anchor="end" fill="#191919">copy_bytes</text>
+<rect x="192" y="537" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>copy_bytes, pilot: 0.21 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="548.5" text-anchor="middle" fill="#333333">0.21</text>
+<rect x="312" y="537" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_bytes, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="548.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="537" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_bytes, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="548.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="537" width="116" height="15" rx="3" fill="#2f6fd0"><title>copy_bytes, 4 languages, 6 headers: 3/3, 500</title></rect>
+<text x="610.0" y="548.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<text x="16" y="565" font-weight="600" fill="#191919">L1</text>
+<text x="182" y="581.5" text-anchor="end" fill="#191919">paren_depth</text>
+<rect x="192" y="570" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>paren_depth, pilot: 0.83 content accuracy, learnable</title></rect>
+<text x="250.0" y="581.5" text-anchor="middle" fill="#333333">0.83</text>
+<rect x="312" y="570" width="116" height="15" rx="3" fill="#2f6fd0"><title>paren_depth, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="581.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="570" width="116" height="15" rx="3" fill="#2f6fd0"><title>paren_depth, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="581.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="570" width="116" height="15" rx="3" fill="#2f6fd0"><title>paren_depth, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="581.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="598.5" text-anchor="end" fill="#191919">add_ones</text>
+<rect x="192" y="587" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>add_ones, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="598.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="587" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="598.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="587" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="598.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="587" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="598.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="615.5" text-anchor="end" fill="#191919">add_ones_long</text>
+<rect x="192" y="604" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>add_ones_long, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="615.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="604" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones_long, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="615.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="604" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones_long, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="615.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="604" width="116" height="15" rx="3" fill="#1c56ad"><title>add_ones_long, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="615.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="632.5" text-anchor="end" fill="#191919">add_small</text>
+<rect x="192" y="621" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>add_small, pilot: 0.35 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="632.5" text-anchor="middle" fill="#333333">0.35</text>
+<rect x="312" y="621" width="116" height="15" rx="3" fill="#1c56ad"><title>add_small, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="632.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="621" width="116" height="15" rx="3" fill="#2f6fd0"><title>add_small, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="632.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="621" width="116" height="15" rx="3" fill="#2f6fd0"><title>add_small, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="632.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="649.5" text-anchor="end" fill="#191919">add_100</text>
+<rect x="192" y="638" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>add_100, pilot: 0.23 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="649.5" text-anchor="middle" fill="#333333">0.23</text>
+<rect x="312" y="638" width="116" height="15" rx="3" fill="#86b1ee"><title>add_100, one English prompt: 3/3, 2.5k</title></rect>
+<text x="370.0" y="649.5" text-anchor="middle" fill="#191919">2.5k (3/3)</text>
+<rect x="432" y="638" width="116" height="15" rx="3" fill="#5a91e3"><title>add_100, numbers reversed: 3/3, 1.2k</title></rect>
+<text x="490.0" y="649.5" text-anchor="middle" fill="#ffffff">1.2k (3/3)</text>
+<rect x="552" y="638" width="116" height="15" rx="3" fill="#5a91e3"><title>add_100, 4 languages, 6 headers: 3/3, 1.5k</title></rect>
+<text x="610.0" y="649.5" text-anchor="middle" fill="#ffffff">1.5k (3/3)</text>
+<text x="182" y="666.5" text-anchor="end" fill="#191919">sub_small</text>
+<rect x="192" y="655" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>sub_small, pilot: 0.13 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="666.5" text-anchor="middle" fill="#333333">0.13</text>
+<rect x="312" y="655" width="116" height="15" rx="3" fill="#5a91e3"><title>sub_small, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="666.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="655" width="116" height="15" rx="3" fill="#2f6fd0"><title>sub_small, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="666.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="655" width="116" height="15" rx="3" fill="#2f6fd0"><title>sub_small, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="666.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="683.5" text-anchor="end" fill="#191919">mixed_addsub</text>
+<rect x="192" y="672" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>mixed_addsub, pilot: 0.29 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="683.5" text-anchor="middle" fill="#333333">0.29</text>
+<rect x="312" y="672" width="116" height="15" rx="3" fill="#86b1ee"><title>mixed_addsub, one English prompt: 3/3, 4.5k</title></rect>
+<text x="370.0" y="683.5" text-anchor="middle" fill="#191919">4.5k (3/3)</text>
+<rect x="432" y="672" width="116" height="15" rx="3" fill="#5a91e3"><title>mixed_addsub, numbers reversed: 3/3, 2.2k</title></rect>
+<text x="490.0" y="683.5" text-anchor="middle" fill="#ffffff">2.2k (3/3)</text>
+<rect x="552" y="672" width="116" height="15" rx="3" fill="#b4cff5"><title>mixed_addsub, 4 languages, 6 headers: 3/3, 6.0k</title></rect>
+<text x="610.0" y="683.5" text-anchor="middle" fill="#191919">6.0k (3/3)</text>
+<text x="182" y="700.5" text-anchor="end" fill="#191919">compare_vals</text>
+<rect x="192" y="689" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>compare_vals, pilot: 0.37 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="700.5" text-anchor="middle" fill="#333333">0.37</text>
+<rect x="312" y="689" width="116" height="15" rx="3" fill="#2f6fd0"><title>compare_vals, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="700.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="689" width="116" height="15" rx="3" fill="#2f6fd0"><title>compare_vals, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="700.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="689" width="116" height="15" rx="3" fill="#2f6fd0"><title>compare_vals, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="700.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="717.5" text-anchor="end" fill="#191919">paren_eval</text>
+<rect x="192" y="706" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>paren_eval, pilot: 0.27 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="717.5" text-anchor="middle" fill="#333333">0.27</text>
+<rect x="312" y="706" width="116" height="15" rx="3" fill="#86b1ee"><title>paren_eval, one English prompt: 3/3, 4.8k</title></rect>
+<text x="370.0" y="717.5" text-anchor="middle" fill="#191919">4.8k (3/3)</text>
+<rect x="432" y="706" width="116" height="15" rx="3" fill="#b4cff5"><title>paren_eval, numbers reversed: 3/3, 5.2k</title></rect>
+<text x="490.0" y="717.5" text-anchor="middle" fill="#191919">5.2k (3/3)</text>
+<rect x="552" y="706" width="116" height="15" rx="3" fill="#b4cff5"><title>paren_eval, 4 languages, 6 headers: 2/3, 6.0k, 6.0k</title></rect>
+<text x="610.0" y="717.5" text-anchor="middle" fill="#191919">6.0k (2/3)</text>
+<text x="182" y="734.5" text-anchor="end" fill="#191919">paren_balance</text>
+<rect x="192" y="723" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>paren_balance, pilot: 0.98 content accuracy, learnable</title></rect>
+<text x="250.0" y="734.5" text-anchor="middle" fill="#333333">0.98</text>
+<rect x="312" y="723" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_balance, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="734.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="723" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_balance, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="734.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="723" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_balance, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="734.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="751.5" text-anchor="end" fill="#191919">mul_table</text>
+<rect x="192" y="740" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>mul_table, pilot: 0.54 content accuracy, partial</title></rect>
+<text x="250.0" y="751.5" text-anchor="middle" fill="#333333">0.54</text>
+<rect x="312" y="740" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_table, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="751.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="740" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_table, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="751.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="740" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_table, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="751.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="768.5" text-anchor="end" fill="#191919">mul_as_add</text>
+<rect x="192" y="757" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>mul_as_add, pilot: 0.99 content accuracy, learnable</title></rect>
+<text x="250.0" y="768.5" text-anchor="middle" fill="#333333">0.99</text>
+<rect x="312" y="757" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_as_add, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="768.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="757" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_as_add, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="768.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="757" width="116" height="15" rx="3" fill="#1c56ad"><title>mul_as_add, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="768.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="785.5" text-anchor="end" fill="#191919">cyclic_next</text>
+<rect x="192" y="774" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>cyclic_next, pilot: 0.62 content accuracy, partial</title></rect>
+<text x="250.0" y="785.5" text-anchor="middle" fill="#333333">0.62</text>
+<rect x="312" y="774" width="116" height="15" rx="3" fill="#1c56ad"><title>cyclic_next, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="785.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="774" width="116" height="15" rx="3" fill="#1c56ad"><title>cyclic_next, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="785.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="774" width="116" height="15" rx="3" fill="#1c56ad"><title>cyclic_next, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="785.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="802.5" text-anchor="end" fill="#191919">insert_between_all</text>
+<rect x="192" y="791" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>insert_between_all, pilot: 0.90 content accuracy, learnable</title></rect>
+<text x="250.0" y="802.5" text-anchor="middle" fill="#333333">0.90</text>
+<rect x="312" y="791" width="116" height="15" rx="3" fill="#1c56ad"><title>insert_between_all, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="802.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="791" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_between_all, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="802.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="791" width="116" height="15" rx="3" fill="#2f6fd0"><title>insert_between_all, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="802.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="819.5" text-anchor="end" fill="#191919">insert_after_target</text>
+<rect x="192" y="808" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>insert_after_target, pilot: 0.36 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="819.5" text-anchor="middle" fill="#333333">0.36</text>
+<rect x="312" y="808" width="116" height="15" rx="3" fill="#5a91e3"><title>insert_after_target, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="819.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="808" width="116" height="15" rx="3" fill="#5a91e3"><title>insert_after_target, numbers reversed: 3/3, 1.2k</title></rect>
+<text x="490.0" y="819.5" text-anchor="middle" fill="#ffffff">1.2k (3/3)</text>
+<rect x="552" y="808" width="116" height="15" rx="3" fill="#5a91e3"><title>insert_after_target, 4 languages, 6 headers: 3/3, 1.8k</title></rect>
+<text x="610.0" y="819.5" text-anchor="middle" fill="#ffffff">1.8k (3/3)</text>
+<text x="182" y="836.5" text-anchor="end" fill="#191919">insert_after_marked</text>
+<rect x="192" y="825" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>insert_after_marked, pilot: 0.29 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="836.5" text-anchor="middle" fill="#333333">0.29</text>
+<rect x="312" y="825" width="116" height="15" rx="3" fill="#5a91e3"><title>insert_after_marked, one English prompt: 3/3, 2.2k</title></rect>
+<text x="370.0" y="836.5" text-anchor="middle" fill="#ffffff">2.2k (3/3)</text>
+<rect x="432" y="825" width="116" height="15" rx="3" fill="#5a91e3"><title>insert_after_marked, numbers reversed: 3/3, 2.2k</title></rect>
+<text x="490.0" y="836.5" text-anchor="middle" fill="#ffffff">2.2k (3/3)</text>
+<rect x="552" y="825" width="116" height="15" rx="3" fill="#86b1ee"><title>insert_after_marked, 4 languages, 6 headers: 3/3, 3.8k</title></rect>
+<text x="610.0" y="836.5" text-anchor="middle" fill="#191919">3.8k (3/3)</text>
+<text x="182" y="853.5" text-anchor="end" fill="#191919">delete_all_target</text>
+<rect x="192" y="842" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>delete_all_target, pilot: 0.44 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="853.5" text-anchor="middle" fill="#333333">0.44</text>
+<rect x="312" y="842" width="116" height="15" rx="3" fill="#2f6fd0"><title>delete_all_target, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="853.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="842" width="116" height="15" rx="3" fill="#2f6fd0"><title>delete_all_target, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="853.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="842" width="116" height="15" rx="3" fill="#5a91e3"><title>delete_all_target, 4 languages, 6 headers: 3/3, 1.0k</title></rect>
+<text x="610.0" y="853.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<text x="182" y="870.5" text-anchor="end" fill="#191919">paren_expr_balance</text>
+<rect x="192" y="859" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>paren_expr_balance, pilot: 0.97 content accuracy, learnable</title></rect>
+<text x="250.0" y="870.5" text-anchor="middle" fill="#333333">0.97</text>
+<rect x="312" y="859" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_expr_balance, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="870.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="859" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_expr_balance, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="870.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="859" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_expr_balance, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="870.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="887.5" text-anchor="end" fill="#191919">paren_complete</text>
+<rect x="192" y="876" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>paren_complete, pilot: 0.76 content accuracy, partial</title></rect>
+<text x="250.0" y="887.5" text-anchor="middle" fill="#333333">0.76</text>
+<rect x="312" y="876" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_complete, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="887.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="876" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_complete, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="887.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="876" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_complete, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="887.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="16" y="904" font-weight="600" fill="#191919">L2</text>
+<text x="182" y="920.5" text-anchor="end" fill="#191919">div_floor</text>
+<rect x="192" y="909" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>div_floor, pilot: 0.24 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="920.5" text-anchor="middle" fill="#333333">0.24</text>
+<rect x="312" y="909" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_floor, one English prompt: 0/3, best 83%</title></rect>
+<text x="370.0" y="920.5" text-anchor="middle" fill="#191919">best 83%</text>
+<rect x="432" y="909" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_floor, numbers reversed: 0/3, best 75%</title></rect>
+<text x="490.0" y="920.5" text-anchor="middle" fill="#191919">best 75%</text>
+<rect x="552" y="909" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_floor, 4 languages, 6 headers: 0/3, best 82%</title></rect>
+<text x="610.0" y="920.5" text-anchor="middle" fill="#191919">best 82%</text>
+<text x="182" y="937.5" text-anchor="end" fill="#191919">div_steps</text>
+<rect x="192" y="926" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>div_steps, pilot: 0.79 content accuracy, partial</title></rect>
+<text x="250.0" y="937.5" text-anchor="middle" fill="#333333">0.79</text>
+<rect x="312" y="926" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_steps, one English prompt: 0/3, best 83%</title></rect>
+<text x="370.0" y="937.5" text-anchor="middle" fill="#191919">best 83%</text>
+<rect x="432" y="926" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_steps, numbers reversed: 0/3, best 84%</title></rect>
+<text x="490.0" y="937.5" text-anchor="middle" fill="#191919">best 84%</text>
+<rect x="552" y="926" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_steps, 4 languages, 6 headers: 0/3, best 71%</title></rect>
+<text x="610.0" y="937.5" text-anchor="middle" fill="#191919">best 71%</text>
+<text x="182" y="954.5" text-anchor="end" fill="#191919">binary_trace</text>
+<rect x="192" y="943" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>binary_trace, pilot: 0.79 content accuracy, partial</title></rect>
+<text x="250.0" y="954.5" text-anchor="middle" fill="#333333">0.79</text>
+<rect x="312" y="943" width="116" height="15" rx="3" fill="#2f6fd0"><title>binary_trace, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="954.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="943" width="116" height="15" rx="3" fill="#2f6fd0"><title>binary_trace, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="954.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="943" width="116" height="15" rx="3" fill="#fbe3d6"><title>binary_trace, 4 languages, 6 headers: 0/3, best 86%</title></rect>
+<text x="610.0" y="954.5" text-anchor="middle" fill="#191919">best 86%</text>
+<text x="182" y="971.5" text-anchor="end" fill="#191919">powers_trace</text>
+<rect x="192" y="960" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>powers_trace, pilot: 0.76 content accuracy, partial</title></rect>
+<text x="250.0" y="971.5" text-anchor="middle" fill="#333333">0.76</text>
+<rect x="312" y="960" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_trace, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="971.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="960" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_trace, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="971.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="960" width="116" height="15" rx="3" fill="#fbe3d6"><title>powers_trace, 4 languages, 6 headers: 0/3, best 85%</title></rect>
+<text x="610.0" y="971.5" text-anchor="middle" fill="#191919">best 85%</text>
+<text x="182" y="988.5" text-anchor="end" fill="#191919">div_mod</text>
+<rect x="192" y="977" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>div_mod, pilot: 0.28 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="988.5" text-anchor="middle" fill="#333333">0.28</text>
+<rect x="312" y="977" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_mod, one English prompt: 1/3, 3.8k</title></rect>
+<text x="370.0" y="988.5" text-anchor="middle" fill="#191919">best 91%</text>
+<rect x="432" y="977" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_mod, numbers reversed: 0/3, best 89%</title></rect>
+<text x="490.0" y="988.5" text-anchor="middle" fill="#191919">best 89%</text>
+<rect x="552" y="977" width="116" height="15" rx="3" fill="#fbe3d6"><title>div_mod, 4 languages, 6 headers: 0/3, best 87%</title></rect>
+<text x="610.0" y="988.5" text-anchor="middle" fill="#191919">best 87%</text>
+<text x="182" y="1005.5" text-anchor="end" fill="#191919">binary_enc</text>
+<rect x="192" y="994" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>binary_enc, pilot: 0.57 content accuracy, partial</title></rect>
+<text x="250.0" y="1005.5" text-anchor="middle" fill="#333333">0.57</text>
+<rect x="312" y="994" width="116" height="15" rx="3" fill="#fbe3d6"><title>binary_enc, one English prompt: 0/3, best 41%</title></rect>
+<text x="370.0" y="1005.5" text-anchor="middle" fill="#191919">best 41%</text>
+<rect x="432" y="994" width="116" height="15" rx="3" fill="#fbe3d6"><title>binary_enc, numbers reversed: 0/3, best 48%</title></rect>
+<text x="490.0" y="1005.5" text-anchor="middle" fill="#191919">best 48%</text>
+<rect x="552" y="994" width="116" height="15" rx="3" fill="#fbe3d6"><title>binary_enc, 4 languages, 6 headers: 0/3, best 37%</title></rect>
+<text x="610.0" y="1005.5" text-anchor="middle" fill="#191919">best 37%</text>
+<text x="182" y="1022.5" text-anchor="end" fill="#191919">binary_dec</text>
+<rect x="192" y="1011" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>binary_dec, pilot: 0.43 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1022.5" text-anchor="middle" fill="#333333">0.43</text>
+<rect x="312" y="1011" width="116" height="15" rx="3" fill="#86b1ee"><title>binary_dec, one English prompt: 2/3, 3.2k, 3.2k</title></rect>
+<text x="370.0" y="1022.5" text-anchor="middle" fill="#191919">3.2k (2/3)</text>
+<rect x="432" y="1011" width="116" height="15" rx="3" fill="#86b1ee"><title>binary_dec, numbers reversed: 2/3, 2.2k, 4.8k</title></rect>
+<text x="490.0" y="1022.5" text-anchor="middle" fill="#191919">3.5k (2/3)</text>
+<rect x="552" y="1011" width="116" height="15" rx="3" fill="#fbe3d6"><title>binary_dec, 4 languages, 6 headers: 0/3, best 70%</title></rect>
+<text x="610.0" y="1022.5" text-anchor="middle" fill="#191919">best 70%</text>
+<text x="182" y="1039.5" text-anchor="end" fill="#191919">hex_enc</text>
+<rect x="192" y="1028" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>hex_enc, pilot: 0.16 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1039.5" text-anchor="middle" fill="#333333">0.16</text>
+<rect x="312" y="1028" width="116" height="15" rx="3" fill="#b4cff5"><title>hex_enc, one English prompt: 3/3, 9.8k</title></rect>
+<text x="370.0" y="1039.5" text-anchor="middle" fill="#191919">9.8k (3/3)</text>
+<rect x="432" y="1028" width="116" height="15" rx="3" fill="#b4cff5"><title>hex_enc, numbers reversed: 3/3, 7.0k</title></rect>
+<text x="490.0" y="1039.5" text-anchor="middle" fill="#191919">7.0k (3/3)</text>
+<rect x="552" y="1028" width="116" height="15" rx="3" fill="#fbe3d6"><title>hex_enc, 4 languages, 6 headers: 1/3, 8.2k</title></rect>
+<text x="610.0" y="1039.5" text-anchor="middle" fill="#191919">best 92%</text>
+<text x="182" y="1056.5" text-anchor="end" fill="#191919">oct_enc</text>
+<rect x="192" y="1045" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>oct_enc, pilot: 0.22 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1056.5" text-anchor="middle" fill="#333333">0.22</text>
+<rect x="312" y="1045" width="116" height="15" rx="3" fill="#fbe3d6"><title>oct_enc, one English prompt: 0/3, best 87%</title></rect>
+<text x="370.0" y="1056.5" text-anchor="middle" fill="#191919">best 87%</text>
+<rect x="432" y="1045" width="116" height="15" rx="3" fill="#86b1ee"><title>oct_enc, numbers reversed: 3/3, 2.5k</title></rect>
+<text x="490.0" y="1056.5" text-anchor="middle" fill="#191919">2.5k (3/3)</text>
+<rect x="552" y="1045" width="116" height="15" rx="3" fill="#fbe3d6"><title>oct_enc, 4 languages, 6 headers: 0/3, best 89%</title></rect>
+<text x="610.0" y="1056.5" text-anchor="middle" fill="#191919">best 89%</text>
+<text x="182" y="1073.5" text-anchor="end" fill="#191919">hex_dec</text>
+<rect x="192" y="1062" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>hex_dec, pilot: 0.30 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1073.5" text-anchor="middle" fill="#333333">0.30</text>
+<rect x="312" y="1062" width="116" height="15" rx="3" fill="#86b1ee"><title>hex_dec, one English prompt: 3/3, 2.5k</title></rect>
+<text x="370.0" y="1073.5" text-anchor="middle" fill="#191919">2.5k (3/3)</text>
+<rect x="432" y="1062" width="116" height="15" rx="3" fill="#86b1ee"><title>hex_dec, numbers reversed: 3/3, 4.0k</title></rect>
+<text x="490.0" y="1073.5" text-anchor="middle" fill="#191919">4.0k (3/3)</text>
+<rect x="552" y="1062" width="116" height="15" rx="3" fill="#86b1ee"><title>hex_dec, 4 languages, 6 headers: 3/3, 4.2k</title></rect>
+<text x="610.0" y="1073.5" text-anchor="middle" fill="#191919">4.2k (3/3)</text>
+<text x="182" y="1090.5" text-anchor="end" fill="#191919">mul_tens</text>
+<rect x="192" y="1079" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>mul_tens, pilot: 0.52 content accuracy, partial</title></rect>
+<text x="250.0" y="1090.5" text-anchor="middle" fill="#333333">0.52</text>
+<rect x="312" y="1079" width="116" height="15" rx="3" fill="#2f6fd0"><title>mul_tens, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="1090.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="1079" width="116" height="15" rx="3" fill="#2f6fd0"><title>mul_tens, numbers reversed: 3/3, 750</title></rect>
+<text x="490.0" y="1090.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="552" y="1079" width="116" height="15" rx="3" fill="#2f6fd0"><title>mul_tens, 4 languages, 6 headers: 3/3, 500</title></rect>
+<text x="610.0" y="1090.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<text x="182" y="1107.5" text-anchor="end" fill="#191919">powers_two</text>
+<rect x="192" y="1096" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>powers_two, pilot: 0.93 content accuracy, learnable</title></rect>
+<text x="250.0" y="1107.5" text-anchor="middle" fill="#333333">0.93</text>
+<rect x="312" y="1096" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_two, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1107.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1096" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_two, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1107.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1096" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_two, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1107.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="1124.5" text-anchor="end" fill="#191919">powers_small</text>
+<rect x="192" y="1113" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>powers_small, pilot: 0.15 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1124.5" text-anchor="middle" fill="#333333">0.15</text>
+<rect x="312" y="1113" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_small, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1124.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1113" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_small, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1124.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1113" width="116" height="15" rx="3" fill="#1c56ad"><title>powers_small, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1124.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="1141.5" text-anchor="end" fill="#191919">primes_list</text>
+<rect x="192" y="1130" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>primes_list, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="1141.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="1130" width="116" height="15" rx="3" fill="#1c56ad"><title>primes_list, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1141.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1130" width="116" height="15" rx="3" fill="#1c56ad"><title>primes_list, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1141.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1130" width="116" height="15" rx="3" fill="#1c56ad"><title>primes_list, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1141.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="1158.5" text-anchor="end" fill="#191919">is_prime</text>
+<rect x="192" y="1147" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>is_prime, pilot: 0.94 content accuracy, learnable</title></rect>
+<text x="250.0" y="1158.5" text-anchor="middle" fill="#333333">0.94</text>
+<rect x="312" y="1147" width="116" height="15" rx="3" fill="#1c56ad"><title>is_prime, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1158.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1147" width="116" height="15" rx="3" fill="#1c56ad"><title>is_prime, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1158.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1147" width="116" height="15" rx="3" fill="#86b1ee"><title>is_prime, 4 languages, 6 headers: 3/3, 4.8k</title></rect>
+<text x="610.0" y="1158.5" text-anchor="middle" fill="#191919">4.8k (3/3)</text>
+<text x="182" y="1175.5" text-anchor="end" fill="#191919">partition</text>
+<rect x="192" y="1164" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>partition, pilot: 0.13 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1175.5" text-anchor="middle" fill="#333333">0.13</text>
+<rect x="312" y="1164" width="116" height="15" rx="3" fill="#5a91e3"><title>partition, one English prompt: 3/3, 1.8k</title></rect>
+<text x="370.0" y="1175.5" text-anchor="middle" fill="#ffffff">1.8k (3/3)</text>
+<rect x="432" y="1164" width="116" height="15" rx="3" fill="#5a91e3"><title>partition, numbers reversed: 3/3, 1.2k</title></rect>
+<text x="490.0" y="1175.5" text-anchor="middle" fill="#ffffff">1.2k (3/3)</text>
+<rect x="552" y="1164" width="116" height="15" rx="3" fill="#86b1ee"><title>partition, 4 languages, 6 headers: 3/3, 2.8k</title></rect>
+<text x="610.0" y="1175.5" text-anchor="middle" fill="#191919">2.8k (3/3)</text>
+<text x="182" y="1192.5" text-anchor="end" fill="#191919">sort_seq</text>
+<rect x="192" y="1181" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>sort_seq, pilot: 0.21 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1192.5" text-anchor="middle" fill="#333333">0.21</text>
+<rect x="312" y="1181" width="116" height="15" rx="3" fill="#5a91e3"><title>sort_seq, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="1192.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="1181" width="116" height="15" rx="3" fill="#5a91e3"><title>sort_seq, numbers reversed: 3/3, 2.0k</title></rect>
+<text x="490.0" y="1192.5" text-anchor="middle" fill="#ffffff">2.0k (3/3)</text>
+<rect x="552" y="1181" width="116" height="15" rx="3" fill="#5a91e3"><title>sort_seq, 4 languages, 6 headers: 3/3, 1.0k</title></rect>
+<text x="610.0" y="1192.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<text x="182" y="1209.5" text-anchor="end" fill="#191919">digit_sum</text>
+<rect x="192" y="1198" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>digit_sum, pilot: 0.36 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1209.5" text-anchor="middle" fill="#333333">0.36</text>
+<rect x="312" y="1198" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_sum, one English prompt: 3/3, 1.2k</title></rect>
+<text x="370.0" y="1209.5" text-anchor="middle" fill="#ffffff">1.2k (3/3)</text>
+<rect x="432" y="1198" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_sum, numbers reversed: 3/3, 1.2k</title></rect>
+<text x="490.0" y="1209.5" text-anchor="middle" fill="#ffffff">1.2k (3/3)</text>
+<rect x="552" y="1198" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_sum, 4 languages, 6 headers: 3/3, 2.2k</title></rect>
+<text x="610.0" y="1209.5" text-anchor="middle" fill="#ffffff">2.2k (3/3)</text>
+<text x="182" y="1226.5" text-anchor="end" fill="#191919">digit_prod</text>
+<rect x="192" y="1215" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>digit_prod, pilot: 0.35 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1226.5" text-anchor="middle" fill="#333333">0.35</text>
+<rect x="312" y="1215" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_prod, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="1226.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="1215" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_prod, numbers reversed: 3/3, 1.5k</title></rect>
+<text x="490.0" y="1226.5" text-anchor="middle" fill="#ffffff">1.5k (3/3)</text>
+<rect x="552" y="1215" width="116" height="15" rx="3" fill="#5a91e3"><title>digit_prod, 4 languages, 6 headers: 3/3, 1.5k</title></rect>
+<text x="610.0" y="1226.5" text-anchor="middle" fill="#ffffff">1.5k (3/3)</text>
+<text x="182" y="1243.5" text-anchor="end" fill="#191919">paren_fix_position</text>
+<rect x="192" y="1232" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>paren_fix_position, pilot: 0.81 content accuracy, learnable</title></rect>
+<text x="250.0" y="1243.5" text-anchor="middle" fill="#333333">0.81</text>
+<rect x="312" y="1232" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_fix_position, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1243.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1232" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_fix_position, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1243.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1232" width="116" height="15" rx="3" fill="#1c56ad"><title>paren_fix_position, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1243.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="16" y="1260" font-weight="600" fill="#191919">L3</text>
+<text x="182" y="1276.5" text-anchor="end" fill="#191919">mul_large</text>
+<rect x="192" y="1265" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>mul_large, pilot: 0.16 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1276.5" text-anchor="middle" fill="#333333">0.16</text>
+<rect x="312" y="1265" width="116" height="15" rx="3" fill="#fbe3d6"><title>mul_large, one English prompt: 0/3, best 71%</title></rect>
+<text x="370.0" y="1276.5" text-anchor="middle" fill="#191919">best 71%</text>
+<rect x="432" y="1265" width="116" height="15" rx="3" fill="#b4cff5"><title>mul_large, numbers reversed: 2/3, 8.0k, 10.0k</title></rect>
+<text x="490.0" y="1276.5" text-anchor="middle" fill="#191919">9.0k (2/3)</text>
+<rect x="552" y="1265" width="116" height="15" rx="3" fill="#fbe3d6"><title>mul_large, 4 languages, 6 headers: 0/3, best 82%</title></rect>
+<text x="610.0" y="1276.5" text-anchor="middle" fill="#191919">best 82%</text>
+<text x="182" y="1293.5" text-anchor="end" fill="#191919">mul_large_scratch</text>
+<rect x="192" y="1282" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>mul_large_scratch, pilot: 0.60 content accuracy, partial</title></rect>
+<text x="250.0" y="1293.5" text-anchor="middle" fill="#333333">0.60</text>
+<rect x="312" y="1282" width="116" height="15" rx="3" fill="#5a91e3"><title>mul_large_scratch, one English prompt: 3/3, 1.0k</title></rect>
+<text x="370.0" y="1293.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="432" y="1282" width="116" height="15" rx="3" fill="#5a91e3"><title>mul_large_scratch, numbers reversed: 3/3, 1.0k</title></rect>
+<text x="490.0" y="1293.5" text-anchor="middle" fill="#ffffff">1.0k (3/3)</text>
+<rect x="552" y="1282" width="116" height="15" rx="3" fill="#fbe3d6"><title>mul_large_scratch, 4 languages, 6 headers: 0/3, best 86%</title></rect>
+<text x="610.0" y="1293.5" text-anchor="middle" fill="#191919">best 86%</text>
+<text x="182" y="1310.5" text-anchor="end" fill="#191919">add_column</text>
+<rect x="192" y="1299" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>add_column, pilot: 0.87 content accuracy, learnable</title></rect>
+<text x="250.0" y="1310.5" text-anchor="middle" fill="#333333">0.87</text>
+<rect x="312" y="1299" width="116" height="15" rx="3" fill="#2f6fd0"><title>add_column, one English prompt: 3/3, 750</title></rect>
+<text x="370.0" y="1310.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<rect x="432" y="1299" width="116" height="15" rx="3" fill="#2f6fd0"><title>add_column, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="1310.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="1299" width="116" height="15" rx="3" fill="#fbe3d6"><title>add_column, 4 languages, 6 headers: 0/3, best 86%</title></rect>
+<text x="610.0" y="1310.5" text-anchor="middle" fill="#191919">best 86%</text>
+<text x="182" y="1327.5" text-anchor="end" fill="#191919">sub_column</text>
+<rect x="192" y="1316" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>sub_column, pilot: 0.95 content accuracy, learnable</title></rect>
+<text x="250.0" y="1327.5" text-anchor="middle" fill="#333333">0.95</text>
+<rect x="312" y="1316" width="116" height="15" rx="3" fill="#2f6fd0"><title>sub_column, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="1327.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="1316" width="116" height="15" rx="3" fill="#2f6fd0"><title>sub_column, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="1327.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="1316" width="116" height="15" rx="3" fill="#fbe3d6"><title>sub_column, 4 languages, 6 headers: 0/3, best 86%</title></rect>
+<text x="610.0" y="1327.5" text-anchor="middle" fill="#191919">best 86%</text>
+<text x="182" y="1344.5" text-anchor="end" fill="#191919">precedence_expr</text>
+<rect x="192" y="1333" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>precedence_expr, pilot: 0.13 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1344.5" text-anchor="middle" fill="#333333">0.13</text>
+<rect x="312" y="1333" width="116" height="15" rx="3" fill="#fbe3d6"><title>precedence_expr, one English prompt: 0/3, best 89%</title></rect>
+<text x="370.0" y="1344.5" text-anchor="middle" fill="#191919">best 89%</text>
+<rect x="432" y="1333" width="116" height="15" rx="3" fill="#b4cff5"><title>precedence_expr, numbers reversed: 2/3, 7.8k, 9.8k</title></rect>
+<text x="490.0" y="1344.5" text-anchor="middle" fill="#191919">8.8k (2/3)</text>
+<rect x="552" y="1333" width="116" height="15" rx="3" fill="#fbe3d6"><title>precedence_expr, 4 languages, 6 headers: 0/3, best 54%</title></rect>
+<text x="610.0" y="1344.5" text-anchor="middle" fill="#191919">best 54%</text>
+<text x="182" y="1361.5" text-anchor="end" fill="#191919">paren_expr</text>
+<rect x="192" y="1350" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>paren_expr, pilot: 0.17 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1361.5" text-anchor="middle" fill="#333333">0.17</text>
+<rect x="312" y="1350" width="116" height="15" rx="3" fill="#fbe3d6"><title>paren_expr, one English prompt: 0/3, best 61%</title></rect>
+<text x="370.0" y="1361.5" text-anchor="middle" fill="#191919">best 61%</text>
+<rect x="432" y="1350" width="116" height="15" rx="3" fill="#fbe3d6"><title>paren_expr, numbers reversed: 0/3, best 56%</title></rect>
+<text x="490.0" y="1361.5" text-anchor="middle" fill="#191919">best 56%</text>
+<rect x="552" y="1350" width="116" height="15" rx="3" fill="#fbe3d6"><title>paren_expr, 4 languages, 6 headers: 0/3, best 68%</title></rect>
+<text x="610.0" y="1361.5" text-anchor="middle" fill="#191919">best 68%</text>
+<text x="182" y="1378.5" text-anchor="end" fill="#191919">bits_bytes</text>
+<rect x="192" y="1367" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>bits_bytes, pilot: 0.79 content accuracy, partial</title></rect>
+<text x="250.0" y="1378.5" text-anchor="middle" fill="#333333">0.79</text>
+<rect x="312" y="1367" width="116" height="15" rx="3" fill="#1c56ad"><title>bits_bytes, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1378.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1367" width="116" height="15" rx="3" fill="#1c56ad"><title>bits_bytes, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1378.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1367" width="116" height="15" rx="3" fill="#1c56ad"><title>bits_bytes, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1378.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="1395.5" text-anchor="end" fill="#191919">shift_byte</text>
+<rect x="192" y="1384" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>shift_byte, pilot: 0.21 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1395.5" text-anchor="middle" fill="#333333">0.21</text>
+<rect x="312" y="1384" width="116" height="15" rx="3" fill="#fbe3d6"><title>shift_byte, one English prompt: 0/3, best 79%</title></rect>
+<text x="370.0" y="1395.5" text-anchor="middle" fill="#191919">best 79%</text>
+<rect x="432" y="1384" width="116" height="15" rx="3" fill="#fbe3d6"><title>shift_byte, numbers reversed: 0/3, best 87%</title></rect>
+<text x="490.0" y="1395.5" text-anchor="middle" fill="#191919">best 87%</text>
+<rect x="552" y="1384" width="116" height="15" rx="3" fill="#fbe3d6"><title>shift_byte, 4 languages, 6 headers: 0/3, best 76%</title></rect>
+<text x="610.0" y="1395.5" text-anchor="middle" fill="#191919">best 76%</text>
+<text x="182" y="1412.5" text-anchor="end" fill="#191919">progressions_next</text>
+<rect x="192" y="1401" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>progressions_next, pilot: 0.39 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1412.5" text-anchor="middle" fill="#333333">0.39</text>
+<rect x="312" y="1401" width="116" height="15" rx="3" fill="#fbe3d6"><title>progressions_next, one English prompt: 1/3, 6.5k</title></rect>
+<text x="370.0" y="1412.5" text-anchor="middle" fill="#191919">best 100%</text>
+<rect x="432" y="1401" width="116" height="15" rx="3" fill="#fbe3d6"><title>progressions_next, numbers reversed: 1/3, 2.2k</title></rect>
+<text x="490.0" y="1412.5" text-anchor="middle" fill="#191919">best 100%</text>
+<rect x="552" y="1401" width="116" height="15" rx="3" fill="#86b1ee"><title>progressions_next, 4 languages, 6 headers: 2/3, 1.5k, 4.8k</title></rect>
+<text x="610.0" y="1412.5" text-anchor="middle" fill="#191919">3.1k (2/3)</text>
+<text x="182" y="1429.5" text-anchor="end" fill="#191919">progressions_nth</text>
+<rect x="192" y="1418" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>progressions_nth, pilot: 0.29 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1429.5" text-anchor="middle" fill="#333333">0.29</text>
+<rect x="312" y="1418" width="116" height="15" rx="3" fill="#fbe3d6"><title>progressions_nth, one English prompt: 0/3, best 44%</title></rect>
+<text x="370.0" y="1429.5" text-anchor="middle" fill="#191919">best 44%</text>
+<rect x="432" y="1418" width="116" height="15" rx="3" fill="#fbe3d6"><title>progressions_nth, numbers reversed: 0/3, best 45%</title></rect>
+<text x="490.0" y="1429.5" text-anchor="middle" fill="#191919">best 45%</text>
+<rect x="552" y="1418" width="116" height="15" rx="3" fill="#fbe3d6"><title>progressions_nth, 4 languages, 6 headers: 0/3, best 14%</title></rect>
+<text x="610.0" y="1429.5" text-anchor="middle" fill="#191919">best 14%</text>
+<text x="182" y="1446.5" text-anchor="end" fill="#191919">gcd_small</text>
+<rect x="192" y="1435" width="116" height="15" rx="3" fill="#efefef" stroke="#d0d0d0"><title>gcd_small, pilot: 0.69 content accuracy, partial</title></rect>
+<text x="250.0" y="1446.5" text-anchor="middle" fill="#333333">0.69</text>
+<rect x="312" y="1435" width="116" height="15" rx="3" fill="#86b1ee"><title>gcd_small, one English prompt: 3/3, 3.2k</title></rect>
+<text x="370.0" y="1446.5" text-anchor="middle" fill="#191919">3.2k (3/3)</text>
+<rect x="432" y="1435" width="116" height="15" rx="3" fill="#5a91e3"><title>gcd_small, numbers reversed: 3/3, 2.2k</title></rect>
+<text x="490.0" y="1446.5" text-anchor="middle" fill="#ffffff">2.2k (3/3)</text>
+<rect x="552" y="1435" width="116" height="15" rx="3" fill="#b4cff5"><title>gcd_small, 4 languages, 6 headers: 3/3, 5.2k</title></rect>
+<text x="610.0" y="1446.5" text-anchor="middle" fill="#191919">5.2k (3/3)</text>
+<text x="16" y="1463" font-weight="600" fill="#191919">L4</text>
+<text x="182" y="1479.5" text-anchor="end" fill="#191919">ring_direct</text>
+<rect x="192" y="1468" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>ring_direct, pilot: 0.08 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1479.5" text-anchor="middle" fill="#333333">0.08</text>
+<rect x="312" y="1468" width="116" height="15" rx="3" fill="#fbe3d6"><title>ring_direct, one English prompt: 1/3, 6.2k</title></rect>
+<text x="370.0" y="1479.5" text-anchor="middle" fill="#191919">best 90%</text>
+<rect x="432" y="1468" width="116" height="15" rx="3" fill="#fbe3d6"><title>ring_direct, numbers reversed: 0/3, best 72%</title></rect>
+<text x="490.0" y="1479.5" text-anchor="middle" fill="#191919">best 72%</text>
+<rect x="552" y="1468" width="116" height="15" rx="3" fill="#fbe3d6"><title>ring_direct, 4 languages, 6 headers: 1/3, 6.8k</title></rect>
+<text x="610.0" y="1479.5" text-anchor="middle" fill="#191919">best 95%</text>
+<text x="182" y="1496.5" text-anchor="end" fill="#191919">ring_multiturn</text>
+<rect x="192" y="1485" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>ring_multiturn, pilot: 0.38 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1496.5" text-anchor="middle" fill="#333333">0.38</text>
+<rect x="312" y="1485" width="116" height="15" rx="3" fill="#2f6fd0"><title>ring_multiturn, one English prompt: 3/3, 500</title></rect>
+<text x="370.0" y="1496.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="432" y="1485" width="116" height="15" rx="3" fill="#2f6fd0"><title>ring_multiturn, numbers reversed: 3/3, 500</title></rect>
+<text x="490.0" y="1496.5" text-anchor="middle" fill="#ffffff">500 (3/3)</text>
+<rect x="552" y="1485" width="116" height="15" rx="3" fill="#2f6fd0"><title>ring_multiturn, 4 languages, 6 headers: 3/3, 750</title></rect>
+<text x="610.0" y="1496.5" text-anchor="middle" fill="#ffffff">750 (3/3)</text>
+<text x="182" y="1513.5" text-anchor="end" fill="#191919">factorial_val</text>
+<rect x="192" y="1502" width="116" height="15" rx="3" fill="#d9d9d9" stroke="#d0d0d0"><title>factorial_val, pilot: 1.00 content accuracy, learnable</title></rect>
+<text x="250.0" y="1513.5" text-anchor="middle" fill="#333333">1.00</text>
+<rect x="312" y="1502" width="116" height="15" rx="3" fill="#1c56ad"><title>factorial_val, one English prompt: 3/3, 250</title></rect>
+<text x="370.0" y="1513.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="432" y="1502" width="116" height="15" rx="3" fill="#1c56ad"><title>factorial_val, numbers reversed: 3/3, 250</title></rect>
+<text x="490.0" y="1513.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<rect x="552" y="1502" width="116" height="15" rx="3" fill="#1c56ad"><title>factorial_val, 4 languages, 6 headers: 3/3, 250</title></rect>
+<text x="610.0" y="1513.5" text-anchor="middle" fill="#ffffff">250 (3/3)</text>
+<text x="182" y="1530.5" text-anchor="end" fill="#191919">collatz_steps</text>
+<rect x="192" y="1519" width="116" height="15" rx="3" fill="#ffffff" stroke="#d0d0d0"><title>collatz_steps, pilot: 0.43 content accuracy, not_at_budget</title></rect>
+<text x="250.0" y="1530.5" text-anchor="middle" fill="#333333">0.43</text>
+<rect x="312" y="1519" width="116" height="15" rx="3" fill="#fbe3d6"><title>collatz_steps, one English prompt: 0/3, best 54%</title></rect>
+<text x="370.0" y="1530.5" text-anchor="middle" fill="#191919">best 54%</text>
+<rect x="432" y="1519" width="116" height="15" rx="3" fill="#fbe3d6"><title>collatz_steps, numbers reversed: 0/3, best 36%</title></rect>
+<text x="490.0" y="1530.5" text-anchor="middle" fill="#191919">best 36%</text>
+<rect x="552" y="1519" width="116" height="15" rx="3" fill="#fbe3d6"><title>collatz_steps, 4 languages, 6 headers: 0/3, best 40%</title></rect>
+<text x="610.0" y="1530.5" text-anchor="middle" fill="#191919">best 40%</text>
+<text x="16" y="1569" fill="#666666">blue: median steps to 90% where at least 2 of 3 seeds got there (darker is faster); orange: best accuracy where fewer did.</text>
+</svg>
