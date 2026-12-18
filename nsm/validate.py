@@ -3913,26 +3913,27 @@ def spellings(lang: Language) -> list[str]:
 
 
 def symbolics(lang: Language) -> list[str]:
-    """Each symbolic record against the data its question prints — the
-    sequence, the expression, the n=/target=/ins=/value=/char= it names
-    — worked out again by `symbolic.read_question` and `compute`, in
-    every format a kind writes its sequence (spaces, commas, lines,
-    arrows): the answer the text gives must be the answer the text's
-    own data gives."""
+    """Each symbolic record against the data its questions print — the
+    sequence, the expression, the n=/target=/ins=/value=/char=/k=/pos=
+    it names, the moves of a walk told a move a turn — worked out again
+    by `symbolic.read_question` and `compute`, in every format a kind
+    writes its sequence (spaces, commas, dashes, arrows, packed,
+    numbered): each answer the text gives must be the one the text's own
+    data gives, and a record is one line a turn."""
     found = []
     for r, text in records_of(symbolic, lang):
-        if "\n< " not in text:
-            found.append(f"symbolic: «{text}»")
-            continue
-        asked, said = text.split("\n< ", 1)
-        question = asked[2:] if asked.startswith("> ") else asked
-        said = said[:-1] if said.endswith(".") else said
-        back = symbolic.read_question(r.kind, question)
+        lines = text.split("\n")
+        asked = [line[2:] for line in lines if line.startswith("> ")]
+        said = [line[2:] for line in lines if line.startswith("< ")]
+        back = symbolic.read_question(r.kind, "\n".join(asked)) if asked else None
         expected = symbolic.compute(back) if back else None
-        if isinstance(expected, bool):
-            expected = lang.answers["yes" if expected else "no"].rstrip(".")
-        right = (back is not None and isinstance(expected, str)
-                 and said == capitalized(expected) and "{" not in text)
+        if not isinstance(expected, tuple):
+            expected = (expected,)
+        right = (back is not None and len(asked) + len(said) == len(lines)
+                 and len(said) == len(asked) == len(expected)
+                 and all(isinstance(e, (str, bool)) and s == f"{symbolic.answer_text(lang, e)}."
+                         for s, e in zip(said, expected))
+                 and "{" not in text)
         if not right:
             found.append(f"symbolic: «{text}»")
     return found

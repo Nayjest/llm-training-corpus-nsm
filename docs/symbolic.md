@@ -1,14 +1,17 @@
 # Symbolic records: symbols as written, in four categories
 
-`symbolic` (`nsm/core/symbolic.py`) is one record type with 27 kinds in
-four categories ordered by complexity. Every record is a short
-dialogue — one task asked, one answer — in the corpus's own `>`/`<`
-shape, so `nsm.chat` renders it as chat messages unchanged. The same
-problem is told in English, Ukrainian, Spanish and Polish: the
-canonical data (digits, an expression, `n=`/`ins=`/`target=`/
-`value=`/`char=` notation) is identical in every language, only the
-words around it change, in two clause variants and three intent
-frames per kind (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`).
+`symbolic` (`nsm/core/symbolic/`) is one record type with 79 kinds in
+four categories: the skills of the symbolic-foundations pilot
+(`experiments/catalogue/cases.py`, 81 skills, levels L0–L4), but for two
+that no corpus record can hold ([Left out](#left-out)). Every record is a
+short dialogue — one task asked, one answer, or a move a turn on a ring —
+in the corpus's own `>`/`<` shape, so `nsm.chat` renders it as chat
+messages unchanged. The same problem is told in English, Ukrainian,
+Spanish and Polish: the canonical data (digits, an expression,
+`n=`/`ins=`/`target=`/`value=`/`char=`/`k=`/`pos=`/`moves=` notation) and
+the answer's notation are identical in every language, only the words
+around them change: two or three clauses per kind, under a frame of its
+intent (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`/`symbolic.turns`).
 
 ```text
 > Repeat exactly: The digits are 9 1 0 2.
@@ -17,30 +20,251 @@ frames per kind (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`).
 > Повтори точно: Цифри такі: 9 1 0 2.
 < 9 1 0 2.
 
-> Compute: Subtract step by step, tens then units: 27-15.
-< 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
+> Only the result: 5+82.
+< 87.
 
-> Write: value=21 in binary by repeated halving, showing each remainder.
-< 21 r1 ; 10 r0 ; 5 r1 ; 2 r0 ; 1 r1 ; = 1 0 1 0 1.
+> Лише результат: 5+82.
+< 87.
+
+> Step by step: 2*4+4, multiplication first.
+< 2*4=8 ; 8+4=12 ; 2*4+4=12.
+
+> Крок за кроком: 3*(12-11)+3, від найглибших дужок.
+< 12-11=1 ; 3*1=3 ; 3+3=6 ; 3*(12-11)+3=6.
+
+> On the ring 0 1 2 3 4 5 you start at pos=1. Move +3.
+< 4.
+> Then move +3.
+< 1.
 ```
 
-## Categories and levels
+## Kinds and levels
 
-| category | level | kinds |
-|---|---|---|
-| sequences | L0 | `copy_digits`, `copy_newline`, `copy_arrow`, `mirror_digits`, `reverse_seq`, `count_up`, `continue_count`, `duplicate_each` |
-| sequences | L1 | `nth_symbol`, `find_symbol`, `insert_at`, `insert_between_all` |
-| calc | L2 | `add_column`, `sub_column`, `div_steps`, `mul_as_add`, `binary_trace`, `powers_trace` |
-| numbers | L2 | `binary_dec`, `powers_two`, `bytes_of_char` |
-| numbers | L3 | `is_prime`, `gcd_small` |
-| brackets | L1 | `paren_depth`, `paren_expr_balance` |
-| brackets | L2 | `paren_complete`, `paren_fix_position` |
+The levels are the pilot's (a hypothesis about what builds on what), and
+so are the prerequisites each kind keeps as `needs`. The answer column
+says what a record answers with: the answer alone, the result alone
+where the prompt asks for it (`result only`), its written steps where
+the prompt asks for them (`steps`), or an answer each turn (`turns`).
+The examples are records of the release.
 
-40 records per kind per language (1,080 per language). Answers for
-calc kinds are *canonical decomposed formats*: one fixed step
-skeleton per kind (tens then units; guess-multiply-subtract;
-halve-and-show-the-remainder), so the computation is written out as
-checkable steps instead of one invisible leap to the result.
+### Sequences
+
+| kind | level | answer | example |
+|---|---|---|---|
+| `copy_spaced` | L0 | answer | `> Copy this: The symbols are 2 5 o 0.` → `< 2 5 o 0.` |
+| `copy_comma` | L0 | answer | `> Copy this: The digits, separated by commas, are 6, 7, 5, 6.` → `< 6, 7, 5, 6.` |
+| `copy_digits` | L0 | answer | `> Copy this: The digits are 1 0 6 3.` → `< 1 0 6 3.` |
+| `copy_letters` | L0 | answer | `> Copy this: The letters are w s k i.` → `< w s k i.` |
+| `copy_packed` | L0 | answer | `> Copy this: The number is 9482.` → `< 9482.` |
+| `copy_dash` | L0 | answer | `> Copy this: The digits, separated by dashes, are 2 - 5 - 6 - 4.` → `< 2 - 5 - 6 - 4.` |
+| `copy_arrow` | L0 | answer | `> Copy this: The digits with arrows between them are 5 -> 6 -> 6 -> 9.` → `< 5 -> 6 -> 6 -> 9.` |
+| `copy_arrow_tight` | L0 | answer | `> Copy this: The digits, joined by arrows with no spaces, are 0->0->1->1.` → `< 0->0->1->1.` |
+| `copy_arrow_long` | L0 | answer | `> Copy this: The digits, joined by long arrows, are 3-->2-->3-->5.` → `< 3-->2-->3-->5.` |
+| `copy_bytes` | L0 | answer | `> Copy this: The byte values are 214, 117, 37, 94.` → `< 214, 117, 37, 94.` |
+| `mirror_digits` | L0 | answer | `> Copy this: Mirror this sequence: 3 7 1.` → `< 3 7 1 1 7 3.` |
+| `reverse_seq` | L0 | answer | `> Write it backwards: The digits are 0 8 3.` → `< 3 8 0.` |
+| `count_up` | L0 | answer | `> Give: Count from 1 to n=5 with sep=space.` → `< 1 2 3 4 5.` |
+| `continue_count` | L0 | answer | `> What comes next? Counting goes: 0 1 2.` → `< 3.` |
+| `duplicate_each` | L0 | answer | `> Give: Double each digit in 1 8 2 7 7.` → `< 1 1 8 8 2 2 7 7 7 7.` |
+| `nth_symbol` | L0 | answer | `> In 5 2 0 0 6, what is at position n=1?` → `< 5.` |
+| `nth_indexed` | L0 | answer | `> In the numbered sequence 1:0 2:5 3:1 4:5 5:9, which digit is at position n=4?` → `< 5.` |
+| `find_symbol` | L0 | answer | `> In 9 8 3 8 6, where is target=9 first?` → `< 1.` |
+| `count_symbol` | L0 | answer | `> Count target=5 in 5 9 0 5 7.` → `< 2.` |
+| `insert_at` | L0 | answer | `> Give: In 1 2 1 6, insert ins=3 at position n=5.` → `< 1 2 1 6 3.` |
+| `insert_at_indexed` | L0 | answer | `> Give: Numbered: 1:3 2:2 3:4 4:7 5:7 6:2. Put ins=1 at place n=6.` → `< 3 2 4 7 7 1 2.` |
+| `delete_at` | L0 | answer | `> Give: In 9 0 2 4, delete the digit at position n=2.` → `< 9 2 4.` |
+| `replace_at` | L0 | answer | `> Give: In 8 3 1 1, replace the digit at position n=3 with ins=5.` → `< 8 3 5 1.` |
+| `swap_at` | L0 | answer | `> Give: In 2 5 2 5, swap the digit at position n=3 with the next one.` → `< 2 5 5 2.` |
+| `cyclic_next` | L1 | answer | `> What comes next? This sequence repeats one group: 9 0 9 0 9.` → `< 0.` |
+| `insert_between_all` | L1 | answer | `> Give: In 6 0 3, insert ins=4 between every pair.` → `< 6 4 0 4 3.` |
+| `insert_after_target` | L1 | answer | `> Give: In 1 2 8 7, insert ins=7 after every target=1.` → `< 1 7 2 8 7.` |
+| `insert_after_marked` | L1 | steps | `> Step by step: Find where target=3 stands in 0 2 5 5 5 9 9 3, then insert ins=2 after each one.` → `< 8 ; 0 2 5 5 5 9 9 3 2.` |
+| `delete_all_target` | L1 | answer | `> Give: In 5 6 7 9, delete every target=6.` → `< 5 7 9.` |
+| `sort_seq` | L2 | answer | `> Give: These numbers in increasing order: 0, 1, 57, 7.` → `< 0, 1, 7, 57.` |
+| `ring_direct` | L4 | steps | `> Step by step: On the ring 0 1 2 3 4 5 6 7, move moves=+2 from pos=4, going round past the end.` → `< 4+2=6 ; =6.` |
+| `ring_multiturn` | L4 | turns | `> On the ring 0 1 2 3 4 5 6 you start at pos=4. Move +2.` `< 6.` `> Move +2.` `< 1.` … |
+
+### Calc
+
+| kind | level | answer | example |
+|---|---|---|---|
+| `add_ones` | L1 | result only | `> Only the result: 1+1 =?` → `< 2.` |
+| `add_ones_long` | L1 | result only | `> Only the result: 1+1+1+1+1+1+1+1+1+1+1+1+1.` → `< 13.` |
+| `add_small` | L1 | result only | `> Only the result: 2+6.` → `< 8.` |
+| `add_100` | L1 | result only | `> Only the result: 5+82.` → `< 87.` |
+| `sub_small` | L1 | result only | `> Only the result: 2-2.` → `< 0.` |
+| `mixed_addsub` | L1 | steps | `> Step by step: 5+3-6, from left to right.` → `< 5+3=8 ; 8-6=2 ; 5+3-6=2.` |
+| `compare_vals` | L1 | answer | `> Which is larger, 6 or 26?` → `< 26.` |
+| `mul_table` | L1 | result only | `> Only the result: 3*3.` → `< 9.` |
+| `mul_as_add` | L1 | answer | `> Compute: Turn 2*8 into addition.` → `< 8+8.` |
+| `div_floor` | L2 | result only | `> Only the result: 59//9.` → `< 6.` |
+| `div_mod` | L2 | result only | `> Only the result: 37%3.` → `< 1.` |
+| `div_steps` | L2 | steps | `> Calculate: Divide step by step: 98//12.` → `< 98//12=8 r2.` |
+| `mul_tens` | L2 | result only | `> Only the result: 6*30.` → `< 180.` |
+| `powers_small` | L2 | result only | `> Just the answer: 2^3.` → `< 8.` |
+| `powers_trace` | L2 | steps | `> Compute: Show the multiplications for 8^2.` → `< 8*8=64.` |
+| `digit_sum` | L2 | answer | `> Add up the digits 4 8 6.` → `< 18.` |
+| `digit_prod` | L2 | answer | `> Multiply the digits 6 5 1 together.` → `< 30.` |
+| `mul_large` | L3 | result only | `> Only the result: 70*6.` → `< 420.` |
+| `mul_large_scratch` | L3 | steps | `> Step by step: 30*11, one digit of the first number at a time.` → `< 0*11=0 ; 3*11=33 ; 0+330=330 ; 30*11=330.` |
+| `add_column` | L3 | steps | `> Compute: Show the steps of 61+23.` → `< 61+23=60+20=80 ; 1+3=4 ; 61+23=84.` |
+| `sub_column` | L3 | steps | `> Compute: Show the column steps of 28-25.` → `< 28-25=20-20=0 ; 8-5=3 ; 28-25=3.` |
+| `precedence_expr` | L3 | steps | `> Step by step: 2*4+4, multiplication first.` → `< 2*4=8 ; 8+4=12 ; 2*4+4=12.` |
+| `progressions_next` | L3 | answer | `> Continue the sequence: The sequence is 1, 3, 5, 7, 9.` → `< 11.` |
+| `progressions_nth` | L3 | steps | `> Solve it step by step: The numbers 57, 58, 59, 60, 61 follow one rule. Find the term at n=6.` → `< 58-57=1 ; 59-58=1 ; t6=61+1=62 ; =62.` |
+| `factorial_val` | L4 | result only | `> Only the result: 3! =?` → `< 6.` |
+| `collatz_steps` | L4 | steps | `> Step by step: Start from value=4. Halve an even number, triple an odd one and add 1, until you reach 1. How many steps does it take?` → `< 1:2 ; 2:1 ; =2.` |
+
+### Numbers
+
+| kind | level | answer | example |
+|---|---|---|---|
+| `bytes_of_char` | L0 | answer | `> Give: Give the UTF-8 bytes of char=A.` → `< 65.` |
+| `binary_enc` | L2 | result only | `> Just the answer: value=13 written in binary.` → `< 1 1 0 1.` |
+| `binary_dec` | L2 | steps | `> Step by step: Read the binary number 1 1 1.` → `< 1 ; 1*2+1=3 ; 3*2+1=7 ; =7.` |
+| `binary_trace` | L2 | steps | `> Write: value=2 in binary by repeated halving, showing each remainder.` → `< 2 r0 ; 1 r1 ; = 1 0.` |
+| `hex_enc` | L2 | steps | `> Step by step: value=218 in base sixteen, by repeated division by 16.` → `< 218 r10 ; 13 r13 ; = DA.` |
+| `oct_enc` | L2 | steps | `> Show the steps: Write value=7 in octal, dividing by 8 and keeping each remainder.` → `< 7 r7 ; = 7.` |
+| `hex_dec` | L2 | answer | `> Write hex 45 as a decimal number.` → `< 69.` |
+| `powers_two` | L2 | answer | `> Compute: What is 2^4?` → `< 16.` |
+| `primes_list` | L2 | answer | `> Name the prime numbers up to value=10.` → `< 2 3 5 7.` |
+| `is_prime` | L2 | answer | `> Yes or no: value=54: prime or not?` → `< No.` |
+| `partition` | L2 | answer | `> Group 82, 74, 66, 8, 88 by k=3: first those divisible by k, then the others.` → `< 66 \| 82, 74, 8, 88.` |
+| `gcd_small` | L3 | answer | `> Compute: Compute gcd(18,106).` → `< 2.` |
+| `bits_bytes` | L3 | answer | `> What is the bit length of value=39?` → `< 6.` |
+| `shift_byte` | L3 | steps | `> Show the steps: 1<<2 inside one byte.` → `< 1*2=2 ; 2*2=4 ; 1<<2=4.` |
+
+### Brackets
+
+| kind | level | answer | example |
+|---|---|---|---|
+| `paren_balance` | L1 | answer | `> Yes or no: Do the brackets in (( balance?` → `< No.` |
+| `paren_depth` | L1 | answer | `> Compute: How deep do the brackets nest in ((((()?` → `< 5.` |
+| `paren_eval` | L1 | steps | `> Step by step: 16-(9+6), brackets first.` → `< 9+6=15 ; 16-15=1 ; 16-(9+6)=1.` |
+| `paren_expr_balance` | L1 | answer | `> Is it true? Do the brackets balance in 5+(13-2?` → `< No.` |
+| `paren_complete` | L1 | answer | `> Give: Add the missing closing brackets to (7.` → `< (7).` |
+| `paren_fix_position` | L2 | answer | `> Compute: In ()(()( one bracket is wrong. Give its position number.` → `< 6.` |
+| `paren_expr` | L3 | steps | `> Step by step: 3*(12-11)+3, innermost brackets first.` → `< 12-11=1 ; 3*1=3 ; 3+3=6 ; 3*(12-11)+3=6.` |
+
+## Prompts and answers
+
+**Every output is decidable from its prompt** (rule 13 of
+[experiments/README.md](../experiments/README.md), finding F12). A record
+whose answer shows its steps asks for them: the new kinds under the
+`steps` frames ("Show the steps:", "Step by step:", "Work it out step
+by step:"), the older ones in their clause ("Subtract step by step, tens
+then units:", "by repeated halving, showing each remainder"). A record
+answered with the result alone, where another kind works the same
+problem out in steps, asks for the result alone (the `result` frames,
+"Only the result:", "Just the answer:"): `div_floor` and `div_mod` beside
+`div_steps`, `binary_enc` beside `binary_trace`, `mul_large` beside
+`mul_large_scratch`, and the sums and products the corpus's `arithmetic`
+records answer with steps. A direct answer and its traced sibling share
+the problem's canonical key, so both are on the same side of a split,
+and the corpus keeps the trace and the internalised answer together
+(F3). `nsm.test_symbolic` checks that no wording is shared by a kind
+with steps and a kind without.
+
+**Steps are written in the catalogue's trace formats**
+(`experiments/catalogue/traces.py`), so the corpus and the catalogue
+experiments write one notation: each line a fact a model learns alone,
+lines apart by ` ; `, the last line the answer.
+
+| kind | steps |
+|---|---|
+| `add_column`, `sub_column` | tens, then units, then the whole: `27-15=20-10=10 ; 7-5=2 ; 27-15=12` |
+| `div_steps` | long division from the leading digits that hold the divisor: `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31 r0` |
+| `mul_large_scratch` | one digit of the first number at a time, with a running sum: `4*11=44 ; 7*11=77 ; 44+770=814 ; 74*11=814` |
+| `mixed_addsub`, `precedence_expr`, `paren_eval`, `paren_expr` | innermost brackets first, then products, then sums from the left, a product written as above |
+| `powers_trace` | repeated multiplication: `9*9=81 ; 81*9=729` |
+| `binary_trace`, `hex_enc`, `oct_enc` | repeated division by the base, each remainder kept, the digits last: `218 r10 ; 13 r13 ; = DA` |
+| `binary_dec` | doubled, then the next bit added: `1 ; 1*2+1=3 ; 3*2+1=7 ; =7` |
+| `shift_byte` | a left shift doubles and drops 256, a right shift halves: `1*2=2 ; 2*2=4 ; 1<<2=4` |
+| `progressions_nth` | the first two differences (or ratios), then a term at a time: `19-11=8 ; 27-19=8 ; t6=43+8=51 ; =51` |
+| `ring_direct` | the move, then the ring's size added or taken away: `4+5=9 ; 9-5=4 ; =4` |
+| `collatz_steps` | every step numbered with the number it reaches: `1:2 ; 2:1 ; =2` |
+| `insert_after_marked` | the positions of the target, then the new sequence: `8 ; 0 2 5 5 5 9 9 3 2` |
+
+A trace teaches only where its lines recur across training problems
+(F16): `div_steps` draws divisors 2–12 and quotients 3–60, as
+`div_floor` does, and the progressions first terms up to 99 and steps
+up to 30, the ranges of the catalogue's `traces.WIDE`. A geometric
+progression has first terms up to 20 and ratios 2–3 in
+`progressions_nth`, and first terms up to 99 and ratios 2–5 in
+`progressions_next`: with 40 geometric problems, the held-out ones were
+never learned. With the pilot's narrower ranges, a held-out division or
+progression had a line no training record showed.
+
+`nsm.test_symbolic` checks every written line (`x op y=z`, a long
+division with its remainder, a doubling with its bit) on fresh draws of
+every step kind; `nsm.validate` works every answer out again from the
+question alone.
+
+## Left out
+
+Two of the pilot's 81 skills cannot be written as a corpus record:
+
+- `copy_newline`: its answer is a column of digits, a line each. A
+  record answers in one line a turn — `nsm.chat` reads every later line
+  of an answer as the user's next turn — and the filled question joins
+  its lines into one, so the question showed the digits in a row and
+  asked for a column. The 40 records a language it had are gone; it was
+  one of the 27 kinds before.
+- `copy_bullet`: its answer is a list of lines, as `copy_newline`'s.
+
+For the same reason `count_up` no longer counts with a newline between
+the numbers, only with spaces or commas.
+
+## Records per kind
+
+40 records of each kind in each language, as before: 3,160 a language,
+about 2.4% of the train tokens (0.7% with 27 kinds; measured with the
+`bpe8k-d0.13.0-chat` tokenizer). Forty show every frame and clause of a
+kind in each of its length tiers several times, and put about two
+records of each kind in `valid`. The share stays below the 5% at which
+symbolic records began to cost the rest of the corpus twice their share
+([below](#do-they-help-the-rest-of-the-corpus)). The release does not
+teach the skills by itself: a fixed pool of 40 problems teaches no
+algorithm (F1), and a trainer draws fresh records instead
+([Streaming](#streaming-for-training)).
+
+The release takes train problems only (a problem whose canonical key is
+a test key is drawn again), so a trainer's test split is never in the
+corpus.
+
+## Streaming for training
+
+`nsm.core.symbolic` makes a record of any kind on its own, without the
+dataset, from a `random.Random` and a language:
+
+```python
+import random
+from nsm.core import symbolic
+
+rng = random.Random(0)
+sample = symbolic.draw("add_column", rng, "uk")                # a train problem
+held = symbolic.draw("add_column", rng, "uk", split="test")    # a test problem
+prompt, answer = sample.turns[0]                               # one turn: (question, answer)
+assert sample.messages[0] == {"role": "user", "content": prompt}
+assert not symbolic.is_test(sample.record) and symbolic.is_test(held.record)
+```
+
+- `KINDS`: name → `Kind` with `category`, `level`, `intent`, `needs`
+  (the pilot's prerequisites), `steps` (the answer shows its steps) and
+  `turns` (`ring_multiturn`, a move a turn).
+- `draw(kind, rng, lang, split="train")` → `Sample`: `text` (the corpus
+  record), `turns` (its (question, answer) pairs; one for every kind but
+  `ring_multiturn`), `messages` (the same as `nsm.chat.messages_of(text)`),
+  `key`, `split`, `record`. `lang` is a code or a `Language`.
+- `canonical_key(record)`: the problem without its wording, sorted where
+  order does not change it (the operands of a sum, a product or a gcd,
+  the numbers compared, sorted or whose digits are added). Kinds that
+  ask about the same problem share its key: `23+45` in `add_100` and
+  `45+23` in `add_column` are one problem.
+- `is_test(record)`: a sixteenth of the keys (`TEST_SHARE`, as
+  `experiments/catalogue/run.py`). `is_fact(kind)`: a kind of at most 150
+  problems (`FACT_LIMIT`; 13 kinds, such as `mul_table` and `count_up`)
+  is a table of facts with no split, trained whole and tested on recall.
 
 ## Sequence formats and their token costs
 
@@ -64,7 +288,7 @@ here, so packed forms are not used by these kinds.
 
 ## Trainability (from the learnability screen)
 
-Each kind was screened alone (fixed 192-record pool, held-out test,
+The 27 kinds of datasets 0.11.0 were screened alone (fixed 192-record pool, held-out test,
 content accuracy; S ≈ 0.9M and L ≈ 2.4M byte-level models) in the
 symbolic-foundations experiment (PR #289). Best held-out content
 accuracy, S/L; *learnable* ≥ 0.8, *partial* ≥ 0.5:
@@ -89,12 +313,13 @@ accuracy, S/L; *learnable* ≥ 0.8, *partial* ≥ 0.5:
 
 Reading: copying, bracket judgements, and decomposed calculations
 train well; positional retrieval (`nth_symbol`, `find_symbol`,
-`insert_at`) does not at this budget on either size — those kinds
-are kept as the sequence-literacy core, with the trace forms doing
-the heavy lifting in calc. Direct-answer siblings that did not
-train (`add_small`, `mul_large`, `hex_enc`) and positional scaffolds
-that failed (`nth_indexed`, `insert_after_marked`) stayed in the
-experiment only.
+`insert_at`) does not at this budget on either size. The 0.11.0
+release took only the 27 kinds that trained here or whose decomposed
+form did. The release that brings in the whole catalogue takes every
+skill but two ([Left out](#left-out)): the screen's "not learnable" was
+mostly its budget (F11), and the catalogue experiment (C1,
+[experiments/catalogue](../experiments/catalogue/README.md)) measures
+each skill again with fresh records.
 
 A caveat on these numbers: a 192-record pool is too small to learn an
 algorithm from. The [skill-unlock experiment](../experiments/skill_unlock/README.md)
@@ -109,8 +334,8 @@ transfer when they share the target's notation.
 
 `bench/cases/<lang>.yaml` carries ten `symbolic_*` cases per language
 (fresh numbers, the corpus's own answer as the first `expect`
-phrase): copy, mirror, insert, column subtraction trace, division
-trace, binary by halving, bracket completion, gcd, primality, UTF-8
+phrase): copy, mirror, insert, column subtraction trace, long
+division, binary by halving, bracket completion, gcd, primality, UTF-8
 bytes — scored per skill (`symbolic_sequences`, `symbolic_calc`,
 `symbolic_numbers`, `symbolic_brackets`) by `bench/run.py`. Their
 wording enters train with the symbolic datasets rebuild, so

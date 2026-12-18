@@ -2412,21 +2412,25 @@ A held-out name is asked about like any other, and its record goes to
 
 ## Symbolic
 
-`symbolic` (`nsm/core/symbolic.py`) asks about symbols as written, in
-one short task per record, in four categories ordered by complexity.
-*Sequences* (L0–L1): copy digits spaced, per line or joined by arrows;
-mirror and reverse a sequence; count up to a place; continue counting;
-the digit at a place and where a digit first comes; insert a digit at
-a place or between every pair; double every digit. *Calculations*
-(L2): addition and subtraction in columns, division with its
-quotient-and-remainder trace, multiplication written as a sum,
-binary by repeated halving, a power by repeated multiplication —
-one fixed step skeleton (`58-24=50-20=30 ; 8-4=4 ; 58-24=34`), the
-numbers change. *Number structure* (L2–L3): read binary back, a power
-of two, whether a number is prime, the greatest common divisor, the
-UTF-8 bytes of a character. *Brackets* (L1–L2): how deep brackets
-nest, whether an expression's brackets balance, the closing brackets
-an expression still needs, and the place of the one flipped bracket.
+`symbolic` (`nsm/core/symbolic/`) asks about symbols as written, in
+one short task per record: the 79 skills of the symbolic-foundations
+catalogue, in four categories, levels L0 to L4. *Sequences*: copy digits,
+letters or bytes spaced, with commas, dashes or arrows, or packed into
+one number; mirror, reverse, sort; count up, continue counting, the
+next of a repeating group; the digit at a place, where a digit first
+comes, how often it comes; insert, delete, replace or swap at a place,
+insert after every target or between every pair; a walk on a ring, told
+at once or a move a turn. *Calculations*: sums, differences, products,
+quotients, remainders, powers and factorials with the result alone, and
+the same worked out in steps — columns, long division, a product a digit
+at a time, an expression one operation at a time, a progression's terms,
+a Collatz walk — one fixed skeleton a kind (`58-24=50-20=30 ; 8-4=4 ;
+58-24=34`), the numbers change. *Number structure*: bases two, eight and
+sixteen both ways, a power of two, the primes up to a number, whether a
+number is prime, the greatest common divisor, the bit length, a byte
+shifted, the UTF-8 bytes of a character. *Brackets*: balanced or not,
+how deep, the closing brackets an expression still needs, the one
+flipped bracket, an expression worked out from its innermost brackets.
 
 ```text
 > Repeat exactly: The digits are 9 1 0 2.
@@ -2448,14 +2452,14 @@ an expression still needs, and the place of the one flipped bracket.
 Each kind's wording is said two or three ways in every language
 (`symbolic.clauses`, under a frame from `symbolic.asks`), and the
 canonical data a question prints — a sequence, an expression,
-`n=`/`ins=`/`target=`/`value=`/`char=` — is the same in all four.
-`nsm.validate` reads every question back and works the answer out
-again. The kinds adopted here are the ones that trained in the
-symbolic-foundations experiment (decomposed forms included);
-direct-answer siblings that did not (`add_small`, `mul_large`) are
-not told, and families the corpus already tells in words stay there.
-Categories, levels, format token costs, the trainability screen and
-the benchmarks are in [Symbolic](symbolic.md).
+`n=`/`ins=`/`target=`/`value=`/`char=`/`k=`/`pos=`/`moves=` — is the
+same in all four. A record that shows its steps asks for them, and one
+answered with the result alone where another kind writes steps asks for
+the result alone. `nsm.validate` reads every question back and works the
+answer out again. Every kind with its level and an example, the step
+formats, the two skills left out, streaming fresh records for training,
+format token costs, the trainability screen and the benchmarks are in
+[Symbolic](symbolic.md).
 
 ## Definitions
 

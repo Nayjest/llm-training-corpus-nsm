@@ -3100,13 +3100,18 @@
         - "Escríbelo al revés: {data}"
         - "Invierte esta secuencia: {data}"
         - "Da los mismos símbolos en orden inverso: {data}"
+      result:
+        - "Solo el resultado: {data}"
+        - "Solo la respuesta: {data}"
+        - "Da solo la respuesta: {data}"
+      steps:
+        - "Muestra los pasos: {data}"
+        - "Paso a paso: {data}"
+        - "Resuélvelo paso a paso: {data}"
     clauses:
       copy_digits:
         - Los dígitos son {seq}.
         - "Dígitos: {seq}."
-      copy_newline:
-        - "Los dígitos, uno por línea, son: {seq}"
-        - "Un dígito por línea: {seq}"
       copy_arrow:
         - Los dígitos con flechas entre ellos son {seq}.
         - "Dígitos unidos por flechas: {seq}."
@@ -3182,3 +3187,167 @@
       paren_fix_position:
         - Un paréntesis en {expr} está invertido. ¿Qué posición es, contando desde 1?
         - En {expr} un paréntesis es falso. Da su número de posición.
+      copy_spaced:
+        - "Los símbolos son {seq}."
+        - "Símbolos: {seq}."
+      copy_comma:
+        - "Los dígitos, separados por comas, son {seq}."
+        - "Dígitos con comas entre ellos: {seq}."
+      copy_letters:
+        - "Las letras son {seq}."
+        - "Letras: {seq}."
+      copy_packed:
+        - "El número es {seq}."
+        - "Un número escrito sin espacios: {seq}."
+      copy_dash:
+        - "Los dígitos, separados por guiones, son {seq}."
+        - "Dígitos con guiones entre ellos: {seq}."
+      copy_arrow_tight:
+        - "Los dígitos, unidos por flechas sin espacios, son {seq}."
+        - "Dígitos unidos por flechas pegadas: {seq}."
+      copy_arrow_long:
+        - "Los dígitos, unidos por flechas largas, son {seq}."
+        - "Dígitos con flechas largas: {seq}."
+      copy_bytes:
+        - "Los valores de los bytes son {seq}."
+        - "Bytes: {seq}."
+      nth_indexed:
+        - "En la secuencia numerada {seq}, ¿qué dígito está en la posición n={n}?"
+        - "Numerada: {seq}. ¿Qué dígito es el número n={n}?"
+      count_symbol:
+        - "En {seq}, ¿cuántas veces aparece target={target}?"
+        - "¿Cuántas veces está target={target} en {seq}?"
+        - "Cuenta target={target} en {seq}."
+      insert_at_indexed:
+        - "En la secuencia numerada {seq}, inserta ins={ins} en la posición n={n}."
+        - "Numerada: {seq}. Pon ins={ins} en el lugar n={n}."
+      delete_at:
+        - "En {seq}, borra el dígito de la posición n={n}."
+        - "La secuencia {seq} sin el dígito de la posición n={n}."
+      replace_at:
+        - "En {seq}, cambia el dígito de la posición n={n} por ins={ins}."
+        - "La secuencia {seq} con ins={ins} en lugar del dígito de la posición n={n}."
+      swap_at:
+        - "En {seq}, intercambia el dígito de la posición n={n} con el siguiente."
+        - "La secuencia {seq} con el dígito de la posición n={n} y el siguiente intercambiados."
+      cyclic_next:
+        - "Esta secuencia repite un grupo: {seq}."
+        - "Los dígitos se repiten en grupo: {seq}."
+      insert_after_target:
+        - "En {seq}, inserta ins={ins} después de cada target={target}."
+        - "La secuencia {seq} con ins={ins} después de cada target={target}."
+      insert_after_marked:
+        - "En {seq}, pon ins={ins} después de cada target={target}: primero las posiciones de target, luego la secuencia nueva."
+        - "Busca dónde está target={target} en {seq} y luego inserta ins={ins} después de cada uno."
+      delete_all_target:
+        - "En {seq}, borra todos los target={target}."
+        - "La secuencia {seq} sin ningún target={target}."
+      sort_seq:
+        - "Estos números en orden creciente: {seq}."
+        - "Los números {seq}, de menor a mayor."
+      ring_direct:
+        - "Las posiciones {seq} forman un anillo. Empieza en pos={pos} y muévete moves={moves} (más es hacia delante)."
+        - "En el anillo {seq}, muévete moves={moves} desde pos={pos}, dando la vuelta al llegar al final."
+      ring_multiturn:
+        - "Las posiciones {seq} forman un anillo y estás en pos={pos}. Muévete {move}."
+        - "En el anillo {seq} empiezas en pos={pos}. Muévete {move}."
+      add_ones:
+        - "{expr}."
+        - "{expr} = ?"
+      add_ones_long:
+        - "{expr}."
+        - "{expr} = ?"
+      add_small:
+        - "{expr}."
+        - "{expr} = ?"
+      add_100:
+        - "{expr}."
+        - "{expr} = ?"
+      sub_small:
+        - "{expr}."
+        - "{expr} = ?"
+      mixed_addsub:
+        - "{expr}, de izquierda a derecha."
+        - "Calcula {expr} de izquierda a derecha."
+      compare_vals:
+        - "¿Qué número es mayor: {a} o {b}?"
+        - "¿Cuál es más grande, {a} o {b}?"
+      mul_table:
+        - "{expr}."
+        - "{expr} = ?"
+      div_floor:
+        - "{expr}."
+        - "{expr} = ?"
+      div_mod:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_tens:
+        - "{expr}."
+        - "{expr} = ?"
+      powers_small:
+        - "{expr}."
+        - "{expr} = ?"
+      digit_sum:
+        - "¿Cuánto suman los dígitos {seq}?"
+        - "Suma los dígitos {seq}."
+      digit_prod:
+        - "¿Cuál es el producto de los dígitos {seq}?"
+        - "Multiplica entre sí los dígitos {seq}."
+      mul_large:
+        - "{expr}."
+        - "{expr} = ?"
+      mul_large_scratch:
+        - "{expr}, una cifra del primer número cada vez."
+        - "Multiplica {expr} con productos parciales."
+      precedence_expr:
+        - "{expr}, primero la multiplicación."
+        - "Calcula {expr}: la multiplicación antes de la suma y la resta."
+      progressions_next:
+        - "Estos números siguen una regla: {seq}."
+        - "La secuencia es {seq}."
+      progressions_nth:
+        - "Los números {seq} siguen una regla. Halla el término n={n}."
+        - "Estos números siguen una regla: {seq}. ¿Cuál es el término número n={n}?"
+      factorial_val:
+        - "{expr} = ?"
+      collatz_steps:
+        - "Empieza en value={value}. Un número par se divide entre 2, y uno impar se multiplica por 3 y se le suma 1, hasta llegar a 1. ¿Cuántos pasos son?"
+        - "Desde value={value}, aplica la regla hasta llegar a 1: el par se divide entre 2, y el impar se multiplica por 3 y se le suma 1. Cuenta los pasos."
+      binary_enc:
+        - "value={value} en binario, con los bits separados por espacios."
+        - "value={value} escrito en binario."
+      hex_enc:
+        - "Escribe value={value} en hexadecimal, dividiendo entre 16 y guardando cada resto."
+        - "value={value} en base dieciséis, con divisiones sucesivas entre 16."
+      oct_enc:
+        - "Escribe value={value} en octal, dividiendo entre 8 y guardando cada resto."
+        - "value={value} en base ocho, con divisiones sucesivas entre 8."
+      hex_dec:
+        - "Pasa el número hexadecimal {expr} a decimal."
+        - "¿Qué número decimal es el hexadecimal {expr}?"
+      primes_list:
+        - "Escribe los números primos hasta value={value}."
+        - "¿Qué números hasta value={value} son primos?"
+      partition:
+        - "Separa {seq} en los números divisibles entre k={k} y el resto, primero los divisibles."
+        - "Agrupa {seq} según k={k}: primero los múltiplos de k, después los demás."
+      bits_bytes:
+        - "¿Cuántos bits ocupa value={value} sin ceros a la izquierda?"
+        - "¿Cuál es la longitud en bits de value={value}?"
+      shift_byte:
+        - "{expr} dentro de un byte."
+        - "Desplazamiento dentro de un byte de 8 bits: {expr}."
+      paren_balance:
+        - "¿Están equilibrados los paréntesis en {expr}?"
+        - "¿Cuadran los paréntesis en {expr}?"
+      paren_eval:
+        - "{expr}, primero los paréntesis."
+        - "Calcula {expr} empezando por los paréntesis."
+      paren_expr:
+        - "{expr}, desde los paréntesis más internos."
+        - "Calcula {expr} empezando por los paréntesis de dentro."
+    turns:
+      ring_multiturn:
+        - "Muévete {move}."
+        - "Ahora muévete {move}."
+        - "Luego muévete {move}."

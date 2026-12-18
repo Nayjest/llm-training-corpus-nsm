@@ -148,7 +148,9 @@ class Cards(unittest.TestCase):
     # and brush_teeth for carol
     # 138 with the symbolic world ids: their `says` (add, subtract,
     # divide, power, decimal, space, turn) are now said outside one pack
-    ONE_PACK = 135
+    # 134 with the whole symbolic catalogue: `latin` is said by its
+    # copy_letters records too, not by spelling alone
+    ONE_PACK = 134
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
