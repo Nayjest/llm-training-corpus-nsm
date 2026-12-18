@@ -1,14 +1,16 @@
 # What the skill experiments found, in practice
 
-Thirteen rules for building symbolic skill data and training small models
+Sixteen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F21)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F25)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through
 arithmetic, number bases, brackets and expressions to progressions, a
 ring and Collatz steps. Each skill is generated fresh, held out by a key
-of its inputs, and trained on a small GPT (0.03–6.4M parameters).
+of its inputs, and trained on a small GPT (0.03–6.4M parameters). Rules
+12 and 14–16 come from the main model (8.9M parameters), which learns
+the skills on top of its four-language text.
 
 ## The rules
 
@@ -25,14 +27,16 @@ of its inputs, and trained on a small GPT (0.03–6.4M parameters).
 | 9 | **Bigger models learn each skill in fewer steps.** Size buys speed, not reach, once depth is enough. | Median steps 1,500 at 4 × 64, 1,000 at 4 × 128, 750–875 at width 256 (F18) | the size–speed trade-off for the main model |
 | 10 | **Split numbers into single digits in the tokenizer.** | On the main BPE, arithmetic skills fail at 4 × 128 (22/26: `add_100`, `mixed_addsub`, `mul_large_scratch`, `div_floor`). With digits split, 26/26 (F19) | `digits = true` in `training/` (#374); text without digits keeps the same tokens |
 | 11 | **Train the lengths you need.** A skill is learned at any length it is trained on; it does not reach lengths it has not seen. | Trained at one size, 41 of 52 size-dependent skills are learned at every size, the longest included. At twice the trained length, 0 of 29 copy and edit skills pass, with rotary, no or randomised positions (F14, F21) | the corpus generators draw lengths up to what the model must handle |
-| 12 | **Symbolic records in digits do not help natural text.** | At 0.87% of tokens they are neutral; at 5% they cost about twice their share (F10) | open: the same problems in words, and skills on top of text (in progress) |
+| 12 | **Write the problems in words as well as in digits.** In digits alone they do not help natural text. | Answers in the text that say a number: +6.9 points at 32,000 records a skill with the 15 kinds in words, +10.2 at 128,000; in digits alone +0.1 and −5.2 (F24, F10) | `[skills] notation = "both"` in `training/` |
 | 13 | **Know what one pass computes; write steps for the rest.** | The answer alone is learned for sums and differences to 6 × 6 digits, quotients and remainders only when the quotient has one digit, products to about 3 × 3 (F20, F6) | the symbolic kinds with steps (0.14.0) |
+| 14 | **Add the skills on top of the text, counted in records a skill, and train enough text that they cost nothing.** | At 8.9M a skill passes at a median of 3,700–8,400 records, 14 times fewer than at 0.8M alone. 32,000 a skill pass 58 of 79; with 10 epochs of text they cost +4.3 thousandths of a bit, with 20 epochs nothing (F22) | `[skills] records` in `training/`; 20 epochs of text |
+| 15 | **Spread the skills over the whole run under a strict mastery gate.** No final phase, no blocks. | Gated 61.0 skills, even 58.0, at the same cost to the text. A final phase passes 63.7 at ten times the cost; blocks pass 43.3 and forget 16.7 (F23) | `[skills] schedule = "gated"` |
+| 16 | **Never let a wrong answer into the data.** | Records with wrong answers cost 3.1–3.3 points of the text's number answers (F25) | the validator answers every question again from the text |
 
 ## What is still open
 
-- Numbers and operations in words, crossed with digits, and their effect on text (rule 12).
-- How to add skills on top of text: which phase, what share over time, how to keep the benefit of order.
-- `progressions_next` (75–87%): its steps subtract four-digit numbers in one line; split into columns.
+- The main model's recipe as one arm: 20 epochs of text, 32,000 records a skill, gated, in digits and words; and whether 128,000 a skill are free at 20 epochs.
+- Ten skills the main model does not pass at 128,000. Three are answers one pass cannot compute (`mul_large`, `binary_enc`, `div_mod`); their written-steps kinds pass, so the answer-only kinds can go. Seven need more records (`hex_dec`, `gcd_small` and five more).
 - Length generalisation for the main model (rule 11).
 
 ## Charts
@@ -40,3 +44,5 @@ of its inputs, and trained on a small GPT (0.03–6.4M parameters).
 ![Measured dependency graph](catalogue/img/dependency_graph.svg)
 
 ![Skills learned by depth and width](catalogue/img/sizes.svg)
+
+![What the skills cost the main model's text, and what they do to its number answers](../training/skills_over_text/figures/cost_and_transfer.svg)

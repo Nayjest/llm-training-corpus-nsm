@@ -21,11 +21,65 @@ digit a token of its own (`digits = true`, F19):
 3. **Notation and transfer** (Q5): the skills in digits and in words at
    each dose, and the scrambled controls of both notations at 32,000.
 
-All three fit one launch: 60 runs, about 46 GPU-hours on RTX 3090s,
-$9–12 at vast.ai's prices. It waits for the kinds in words (#377) and
-the datasets that carry them (#379, 0.15.0). Nothing has been run.
-The expected winner is the even spread at the dose stage 1 picks;
-section 6 says why, and what I expect of the notation.
+All three ran in one launch on 2026-12-18: 60 runs, $17 on RTX 3090s
+at vast.ai (more than the $9–12 estimated: the gated and ordered arms
+evaluate more slowly, and machines that never answered were paid for).
+The tables are in [skills_over_text/results.md](skills_over_text/results.md),
+made by `python -m training.skills_over_text.analyze`; section 6 keeps
+what I expected before the runs.
+
+## Results
+
+![What the skills cost the text, and what they do to answers that say a number](skills_over_text/figures/cost_and_transfer.svg)
+
+1. **How much.** At S, 10 epochs of text, 8,000 / 32,000 / 128,000
+   records a skill pass 41 / 58 / 68 of the 79 skills. A skill passes
+   at a median of 3,700–8,400 records, about 14 times fewer than the
+   catalogue's 0.8M model needed alone. The text pays in proportion to
+   the skills' share of the rows: natural valid bpc +1.5 / +4.3 / +19.5
+   thousandths of a bit over text alone (0.192); natural answers within
+   a point up to 32,000, −2.1 points at 128,000. XS passes 31 / 53 / 61
+   at about twice the cost.
+2. **Twice the text.** 20 epochs of text alone add 3.3 points of
+   natural valid answers and 12.7 of number answers over 10 epochs. At
+   20 epochs, 32,000 records a skill cost the text nothing (bpc −0.8,
+   valid answers −0.3, probe +1.2) and pass 55.7 skills. It is one of
+   the two arms that pass the text test, with `r8k-words`.
+3. **When.** At 32,000 a skill the strict mastery gate passes 61.0
+   skills against 58.0 for the even spread (+5, 0, +4 by seed) at the
+   same cost to the text. Easier skills first pass 58.3. A rising share
+   passes 59.0 at four times the cost. A final phase passes 63.7 but
+   costs ten times as much (+40.7 thousandths, −4.2 points of valid
+   answers). Blocks pass 43.3 and forget 16.7 skills they had passed;
+   the others forget 1–2.
+4. **Notation.** Number answers are the natural answers whose line
+   says a number. In digits the skills do nothing for them (+0.1 points
+   at 32,000) or hurt them (−5.2 at 128,000). With the 15 kinds in words
+   beside their digit siblings, number answers gain 6.9 points at 32,000
+   (3.7, 8.9, 8.1 by seed) and 10.2 at 128,000. The gain is on records
+   that say numbers in words, not on records without numbers. Natural
+   answers gain as well (probe +2.2). At 32,000, 0.7 digit skills are
+   lost.
+5. **The scrambled control is not neutral.** The same questions with
+   every answer's numbers wrong cost 3.1–3.3 points of number answers
+   against text alone. Measured against that control, the digits arm
+   seems to transfer (+3.5); against text alone it does not.
+
+By section 4's rules: E\* = 20 epochs of text; `gated` replaces `even`;
+the notation is digits and words. The recipe, 20 epochs, 32,000 records
+a skill, gated, in digits and words, has not been run as one arm yet.
+Stage 1b (512,000) is not triggered, since 128,000 fails the text test
+at 10 epochs. Stage 3b (scrambled at 128,000) is: `r128k-words` gains on
+number answers over `r128k`. Given item 5, text alone is the control
+that matters, and 3b adds little.
+
+The ten skills S never passes at 128,000 fall into two groups:
+- **Three that one pass cannot compute:** `mul_large`, `binary_enc`
+  and `div_mod`. The corpus also has their written-steps kinds
+  (`mul_large_scratch`, `binary_trace`, `div_steps`), which pass.
+- **Seven that the catalogue learned alone in one pass:** `is_prime`,
+  `ring_multiturn`, `digit_prod`, `partition`, `insert_after_marked`,
+  `hex_dec` and `gcd_small`, after 64,000–830,000 records at 0.8M.
 
 ## 1. What this rests on
 
