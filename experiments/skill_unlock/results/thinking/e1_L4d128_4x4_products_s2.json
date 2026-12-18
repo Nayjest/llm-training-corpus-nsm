@@ -1,0 +1,142 @@
+{
+ "exp": "e1",
+ "arm": "products",
+ "seed": 2,
+ "n": 4,
+ "m": 4,
+ "params": 828928,
+ "config": {
+  "arm": "trace",
+  "seed": 2,
+  "n": 4,
+  "m": 4,
+  "dim": 128,
+  "layers": 4,
+  "heads": 4,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "products",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 93.8,
+ "steps": 2750,
+ "phases": [
+  {
+   "phase": "products",
+   "start": 0,
+   "end": 2750,
+   "steps": 2750,
+   "gate": {
+    "products@4x4": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.3899,
+   "sec": 8.9,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 500,
+   "loss": 0.181,
+   "sec": 17.4,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 750,
+   "loss": 0.1317,
+   "sec": 25.9,
+   "products@4x4": 0.0059
+  },
+  {
+   "step": 1000,
+   "loss": 0.0702,
+   "sec": 34.4,
+   "products@4x4": 0.0527
+  },
+  {
+   "step": 1250,
+   "loss": 0.0548,
+   "sec": 42.8,
+   "products@4x4": 0.2617
+  },
+  {
+   "step": 1500,
+   "loss": 0.0308,
+   "sec": 51.3,
+   "products@4x4": 0.8496
+  },
+  {
+   "step": 1750,
+   "loss": 0.013,
+   "sec": 59.8,
+   "products@4x4": 0.8379
+  },
+  {
+   "step": 2000,
+   "loss": 0.0078,
+   "sec": 68.3,
+   "products@4x4": 0.8418
+  },
+  {
+   "step": 2250,
+   "loss": 0.005,
+   "sec": 76.8,
+   "products@4x4": 0.8887
+  },
+  {
+   "step": 2500,
+   "loss": 0.0249,
+   "sec": 85.3,
+   "products@4x4": 0.7402
+  },
+  {
+   "step": 2750,
+   "loss": 0.0015,
+   "sec": 93.8,
+   "products@4x4": 0.9668
+  }
+ ],
+ "final": {
+  "step": 2750,
+  "loss": 0.0015,
+  "sec": 93.8,
+  "products@4x4": 0.9668
+ },
+ "steps_to": {
+  "products@4x4": {
+   "0.5": 1500,
+   "0.9": 2750,
+   "0.99": null
+  }
+ },
+ "greedy": {}
+}

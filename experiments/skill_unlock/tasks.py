@@ -46,14 +46,16 @@ def num(x: int, width: int, order: str = "lsb") -> str:
 
 
 def is_test(key: str) -> bool:
-    """One combination in 16 is test-only (by a hash of the operands)."""
+    """One combination in 16 is test-only (by a hash of the operands).
+    Keys of commutative operations put the smaller operand first, so that
+    a test pair's mirror (b*a for a*b) is test-only too."""
     return zlib.crc32(key.encode()) % 16 == 0
 
 
 def draw_pair(rng: random.Random, n: int, m: int, split: str) -> tuple[int, int]:
     while True:
         a, b = rng.randrange(10 ** n), rng.randrange(10 ** m)
-        if is_test(f"{a}*{b}") == (split == "test"):
+        if is_test(f"{min(a, b)}*{max(a, b)}") == (split == "test"):
             return a, b
 
 
@@ -76,7 +78,7 @@ def add(rng, n, m, split):
         s = rng.randrange(10 ** w)
         x = rng.randrange(s + 1)
         y = s - x
-        if is_test(f"{x}+{y}") == (split == "test"):
+        if is_test(f"{min(x, y)}+{max(x, y)}") == (split == "test"):
             return f"{rev(x, w)}+{rev(y, w)}=", rev(s, w)
 
 
@@ -131,6 +133,22 @@ def target(rng, n, m, split, drop: int = 0, order: str = "lsb", style: str = "fi
 
 def direct(rng, n, m, split):
     return target(rng, n, m, split, drop=10 ** 6)
+
+
+THOUGHTS = ("full", "sums", "products", "none")
+
+
+def thought(rng, n, m, split, detail: str = "full"):
+    """The n-by-m product with a thinking part of a given detail:
+    full      every call and every running sum (the trace)
+    sums      the running sums only: each partial product is worked out
+              in one pass and first written as an operand of a sum
+    products  the calls only: all partial products are summed in one pass
+    none      the answer only (direct)"""
+    a, b = draw_pair(rng, n, m, split)
+    units = trace_units(a, b, n, m)
+    units = {"full": units, "sums": units[m:], "products": units[:m], "none": []}[detail]
+    return f"{rev(a, n)}*{rev(b, m)}=", "".join(units) + "#" + rev(a * b, n + m)
 
 
 def trace(rng, n, m, split):

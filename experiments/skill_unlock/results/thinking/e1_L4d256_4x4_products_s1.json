@@ -1,0 +1,112 @@
+{
+ "exp": "e1",
+ "arm": "products",
+ "seed": 1,
+ "n": 4,
+ "m": 4,
+ "params": 3230720,
+ "config": {
+  "arm": "trace",
+  "seed": 1,
+  "n": 4,
+  "m": 4,
+  "dim": 256,
+  "layers": 4,
+  "heads": 8,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "products",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 105.4,
+ "steps": 1500,
+ "phases": [
+  {
+   "phase": "products",
+   "start": 0,
+   "end": 1500,
+   "steps": 1500,
+   "gate": {
+    "products@4x4": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.2084,
+   "sec": 18.1,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 500,
+   "loss": 0.1465,
+   "sec": 35.7,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 750,
+   "loss": 0.0844,
+   "sec": 53.0,
+   "products@4x4": 0.0078
+  },
+  {
+   "step": 1000,
+   "loss": 0.0474,
+   "sec": 70.5,
+   "products@4x4": 0.0645
+  },
+  {
+   "step": 1250,
+   "loss": 0.0424,
+   "sec": 88.0,
+   "products@4x4": 0.0879
+  },
+  {
+   "step": 1500,
+   "loss": 0.0118,
+   "sec": 105.4,
+   "products@4x4": 0.9141
+  }
+ ],
+ "final": {
+  "step": 1500,
+  "loss": 0.0118,
+  "sec": 105.4,
+  "products@4x4": 0.9141
+ },
+ "steps_to": {
+  "products@4x4": {
+   "0.5": 1500,
+   "0.9": 1500,
+   "0.99": null
+  }
+ },
+ "greedy": {}
+}

@@ -31,6 +31,99 @@ Each cell: seeds that reached 90%; then the median steps when all did, the steps
 | L4d256 | 3.23M | 4x4 | 0/3, best 6% |  | 0/3, best 12% | 3/3, median 500 |
 | L4d256 | 3.23M | 5x5 | 0/3, best 0% |  | 0/3, best 0% | 3/3, median 500 |
 
+## Boundary map, 2x2 and 3x3: a test pair's mirror held out too
+
+Runs that reached 90% within 40,000 steps, all six models pooled.
+
+| product | route | test pair held out | its mirror held out too |
+|---|---|---|---|
+| 2x2 | direct answer | 18 of 18 | 17 of 18 |
+| 2x2 | drills, then direct | 3 of 3 | 3 of 3 |
+| 2x2 | trace, then internalised | 18 of 18 | 18 of 18 |
+| 2x2 | with its trace (thinking) | 18 of 18 | 18 of 18 |
+| 3x3 | direct answer | 10 of 18 | 6 of 18 |
+| 3x3 | drills, then direct | 3 of 3 | 3 of 3 |
+| 3x3 | trace, then internalised | 16 of 18 | 17 of 18 |
+| 3x3 | with its trace (thinking) | 18 of 18 | 18 of 18 |
+
+Per model, mirror held out too:
+
+| model | parameters | size | direct answer | drills, then direct | trace, then internalised | with its trace (thinking) |
+|---|---:|---|---|---|---|---|
+| L4d64 | 0.22M | 2x2 | 3/3, median 4.2k |  | 3/3, median 3.5k | 3/3, median 750 |
+| L4d64 | 0.22M | 3x3 | 0/3, best 87% |  | 3/3, median 26.2k | 3/3, median 750 |
+| L2d128 | 0.43M | 2x2 | 3/3, median 3.8k |  | 3/3, median 3.0k | 3/3, median 500 |
+| L2d128 | 0.43M | 3x3 | 2/3, at 9.8k, 15.2k |  | 3/3, median 7.0k | 3/3, median 750 |
+| L4d128 | 0.83M | 2x2 | 3/3, median 2.2k | 3/3, median 3.2k | 3/3, median 2.5k | 3/3, median 500 |
+| L4d128 | 0.83M | 3x3 | 2/3, at 17.2k, 21.5k | 3/3, median 7.2k | 3/3, median 8.2k | 3/3, median 500 |
+| L8d128 | 1.62M | 2x2 | 3/3, median 2.0k |  | 3/3, median 2.5k | 3/3, median 500 |
+| L8d128 | 1.62M | 3x3 | 0/3, best 84% |  | 3/3, median 11.0k | 3/3, median 750 |
+| L16d128 | 3.20M | 2x2 | 2/3, at 2.0k, 5.5k |  | 3/3, median 2.8k | 3/3, median 500 |
+| L16d128 | 3.20M | 3x3 | 0/3, best 84% |  | 3/3, median 10.0k | 3/3, median 750 |
+| L4d256 | 3.23M | 2x2 | 3/3, median 2.0k |  | 3/3, median 2.2k | 3/3, median 500 |
+| L4d256 | 3.23M | 3x3 | 2/3, at 10.0k, 22.8k |  | 2/3, at 6.5k, 8.0k | 3/3, median 250 |
+
+## Thinking E1: how much of the trace a model must write
+
+Each cell: seeds that reached 90% held-out exact within 20,000 steps (40,000 for the answer only and every step, which come from the boundary map).
+
+| model | size | answer only | the calls only (sum in one pass) | the sums only (each call in one pass) | every step |
+|---|---|---|---|---|---|
+| L4d64 | 3x3 | 0/3, best 87% | 3/3, median 3.2k | 3/3, median 1.0k | 3/3, median 750 |
+| L4d64 | 4x4 | 0/3, best 1% | 1/3, at 10.5k | 3/3, median 1.2k | 3/3, median 1.2k |
+| L4d64 | 5x5 | 0/3, best 0% | 0/3, best 2% | 3/3, median 1.5k | 3/3, median 1.5k |
+| L2d128 | 3x3 | 2/3, at 9.8k, 15.2k | 3/3, median 1.2k | 3/3, median 500 | 3/3, median 750 |
+| L2d128 | 4x4 | 0/3, best 7% | 3/3, median 2.2k | 3/3, median 750 | 3/3, median 500 |
+| L2d128 | 5x5 | 0/3, best 0% | 0/3, best 2% | 3/3, median 500 | 3/3, median 750 |
+| L4d128 | 3x3 | 2/3, at 17.2k, 21.5k | 3/3, median 1.8k | 3/3, median 500 | 3/3, median 500 |
+| L4d128 | 4x4 | 0/3, best 3% | 3/3, median 2.2k | 3/3, median 750 | 3/3, median 750 |
+| L4d128 | 5x5 | 0/3, best 0% | 0/3, best 2% | 3/3, median 750 | 3/3, median 750 |
+| L8d128 | 3x3 | 0/3, best 84% | 3/3, median 2.2k | 3/3, median 750 | 3/3, median 750 |
+| L8d128 | 4x4 | 0/3, best 7% | 3/3, median 2.8k | 3/3, median 750 | 3/3, median 1.0k |
+| L8d128 | 5x5 | 0/3, best 0% | 0/3, best 2% | 3/3, median 1.0k | 3/3, median 1.2k |
+| L16d128 | 3x3 | 0/3, best 84% | 3/3, median 2.5k | 3/3, median 1.0k | 3/3, median 750 |
+| L16d128 | 4x4 | 0/3, best 5% | 1/3, at 3.2k | 3/3, median 1.2k | 3/3, median 750 |
+| L16d128 | 5x5 | 0/3, best 0% | 0/3, best 0% | 3/3, median 1.5k | 3/3, median 1.0k |
+| L4d256 | 3x3 | 2/3, at 10.0k, 22.8k | 3/3, median 750 | 3/3, median 500 | 3/3, median 250 |
+| L4d256 | 4x4 | 0/3, best 6% | 3/3, median 2.5k | 3/3, median 750 | 3/3, median 500 |
+| L4d256 | 5x5 | 0/3, best 0% | 0/3, best 2% | 3/3, median 500 | 3/3, median 500 |
+| output length | 3x3 | 7 characters | 40 characters | 49 characters | 82 characters |
+| output length | 4x4 | 9 characters | 61 characters | 90 characters | 142 characters |
+| output length | 5x5 | 11 characters | 86 characters | 143 characters | 218 characters |
+
+## Thinking E2: thinking only past the boundary
+
+Greedy decoding after 20,000 steps, 512 held-out pairs per shape, mean of the seeds.
+
+| model | policy | right: small, trained | right: large, trained | right: small, held out (2x4) | right: large, held out (4x3, 5x2) | thinks: small | thinks: large | characters per answer |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| L4d64 | always | 100% | 96% | 0% | 0% | 100% | 100% | 117 |
+| L4d64 | never | 35% | 1% | 6% | 1% | 0% | 0% | 8 |
+| L4d64 | adaptive | 36% | 97% | 1% | 0% | 3% | 100% | 102 |
+| L4d128 | always | 100% | 98% | 0% | 0% | 100% | 100% | 123 |
+| L4d128 | never | 50% | 2% | 12% | 2% | 0% | 0% | 8 |
+| L4d128 | adaptive | 83% | 98% | 0% | 0% | 6% | 100% | 100 |
+| L8d128 | always | 100% | 99% | 0% | 0% | 100% | 100% | 121 |
+| L8d128 | never | 51% | 1% | 19% | 3% | 0% | 0% | 8 |
+| L8d128 | adaptive | 90% | 99% | 1% | 0% | 0% | 100% | 98 |
+
+## Thinking E3: thinking on longer numbers than trained
+
+Trained on n, m = 2..4 for 20,000 steps; greedy decoding, whole output exact, 512 held-out pairs per shape, mean of the seeds (best seed).
+
+| model | positions | 4x4 (seen) | 5x5 | 6x6 | 3x6 | 6x3 | first wrong line, longer shapes |
+|---|---|---:|---:|---:|---:|---:|---|
+| L4d128 | abs | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100% |
+| L4d128 | rope | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 99%, count 1% |
+| L4d128 | none | 82% (best 96%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 89%, count 11% |
+| L4d128 | rope+digit | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 99%, count 1% |
+| L4d128 | none+digit | 99% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100% |
+| L8d128 | abs | 99% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100% |
+| L8d128 | rope | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100%, count 0% |
+| L8d128 | none | 66% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 99%, count 1% |
+| L8d128 | rope+digit | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100%, count 0% |
+| L8d128 | none+digit | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 6% (best 17%) | call 96%, sum 2%, right 1%, count 0%, answer 0% |
+
 ## 3x3 multiplication: arms
 
 | arm | target | seeds | steps to 50% | steps to 90% | prerequisite steps | target-phase steps to 90% | best accuracy (mean) | per seed |

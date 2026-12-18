@@ -1,0 +1,130 @@
+{
+ "exp": "e1",
+ "arm": "products",
+ "seed": 1,
+ "n": 4,
+ "m": 4,
+ "params": 828928,
+ "config": {
+  "arm": "trace",
+  "seed": 1,
+  "n": 4,
+  "m": 4,
+  "dim": 128,
+  "layers": 4,
+  "heads": 4,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "products",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 103.2,
+ "steps": 2250,
+ "phases": [
+  {
+   "phase": "products",
+   "start": 0,
+   "end": 2250,
+   "steps": 2250,
+   "gate": {
+    "products@4x4": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.3259,
+   "sec": 12.1,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 500,
+   "loss": 0.2231,
+   "sec": 23.5,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 750,
+   "loss": 0.1251,
+   "sec": 34.9,
+   "products@4x4": 0.0
+  },
+  {
+   "step": 1000,
+   "loss": 0.0935,
+   "sec": 46.3,
+   "products@4x4": 0.002
+  },
+  {
+   "step": 1250,
+   "loss": 0.0819,
+   "sec": 57.6,
+   "products@4x4": 0.0078
+  },
+  {
+   "step": 1500,
+   "loss": 0.1017,
+   "sec": 69.0,
+   "products@4x4": 0.0098
+  },
+  {
+   "step": 1750,
+   "loss": 0.0391,
+   "sec": 80.3,
+   "products@4x4": 0.1074
+  },
+  {
+   "step": 2000,
+   "loss": 0.0339,
+   "sec": 91.8,
+   "products@4x4": 0.2812
+  },
+  {
+   "step": 2250,
+   "loss": 0.0124,
+   "sec": 103.1,
+   "products@4x4": 0.959
+  }
+ ],
+ "final": {
+  "step": 2250,
+  "loss": 0.0124,
+  "sec": 103.1,
+  "products@4x4": 0.959
+ },
+ "steps_to": {
+  "products@4x4": {
+   "0.5": 2250,
+   "0.9": 2250,
+   "0.99": null
+  }
+ },
+ "greedy": {}
+}

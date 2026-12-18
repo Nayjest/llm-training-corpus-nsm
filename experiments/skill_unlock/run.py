@@ -106,12 +106,31 @@ class Block(nn.Module):
         return x + self.mlp(self.ln2(x))
 
 
+def digit_index(ids, offset: int = 0):
+    """Each digit's place in its number, counted from 1 (with numbers written
+    least significant first, its significance plus one); 0 for every other
+    token. `offset` (training only) shifts every record's places by a random
+    amount up to it, so that places longer numbers need get trained too
+    (Abacus embeddings, McLeish et al. 2024; position coupling, Cho et al. 2024)."""
+    d = (ids >= STOI["0"]) & (ids <= STOI["9"])
+    c = d.long().cumsum(1)
+    last = torch.cummax(torch.where(d, torch.zeros_like(c), c), dim=1).values
+    idx = torch.where(d, c - last, torch.zeros_like(c))
+    if offset:
+        shift = torch.randint(0, offset + 1, (ids.shape[0], 1), device=ids.device)
+        idx = torch.where(d, idx + shift, idx)
+    return idx
+
+
 class GPT(nn.Module):
     def __init__(self, d: int = 128, layers: int = 4, heads: int = 4, ctx: int = 256,
-                 vocab: int = 3 + len(CHARS), pos: str = "abs"):
+                 vocab: int = 3 + len(CHARS), pos: str = "abs", digit_pos: int = 0,
+                 digit_offset: int = 0):
         super().__init__()
         self.tok = nn.Embedding(vocab, d)
         self.pos = nn.Embedding(ctx, d) if pos == "abs" else None
+        self.digit_pos = nn.Embedding(digit_pos, d) if digit_pos else None
+        self.digit_offset = digit_offset
         self.blocks = nn.ModuleList(Block(d, heads, pos == "rope") for _ in range(layers))
         self.ln = nn.LayerNorm(d)
         self.head = nn.Linear(d, vocab, bias=False)
@@ -123,6 +142,9 @@ class GPT(nn.Module):
         x = self.tok(ids)
         if self.pos is not None:
             x = x + self.pos(torch.arange(ids.shape[1], device=ids.device))
+        if self.digit_pos is not None:
+            idx = digit_index(ids, self.digit_offset if self.training else 0)
+            x = x + self.digit_pos(idx.clamp(max=self.digit_pos.num_embeddings - 1))
         for b in self.blocks:
             x = b(x)
         return self.head(self.ln(x))
@@ -144,7 +166,8 @@ class Run:
         torch.manual_seed(args.seed)
         self.vocab = vocab_size(args.vocab)
         self.model = GPT(args.dim, args.layers, args.heads, ctx=args.ctx, vocab=self.vocab,
-                         pos=args.pos).to(self.device)
+                         pos=args.pos, digit_pos=args.digit_pos,
+                         digit_offset=args.digit_offset).to(self.device)
         decay = [p for p in self.model.parameters() if p.dim() == 2]
         rest = [p for p in self.model.parameters() if p.dim() < 2]
         self.opt = torch.optim.AdamW(
@@ -379,7 +402,12 @@ def parser() -> argparse.ArgumentParser:
                     help="fixed pool of unique train records per task (0: fresh stream)")
     ap.add_argument("--surface", choices=("none", "noise"), default="none",
                     help="noise: a random header and clause in 4 languages before the prompt")
-    ap.add_argument("--pos", choices=("abs", "rope"), default="abs")
+    ap.add_argument("--pos", choices=("abs", "rope", "none"), default="abs",
+                    help="token positions: learned absolute, rotary, or none (causal attention only)")
+    ap.add_argument("--digit-pos", type=int, default=0,
+                    help="if set, a learned embedding of each digit's place in its number, this many places")
+    ap.add_argument("--digit-offset", type=int, default=0,
+                    help="random shift of digit places in training, up to this many")
     ap.add_argument("--vocab", choices=("chars", "bytes"), default="chars")
     ap.add_argument("--out", default=None)
     ap.add_argument("--verbose", action="store_true")
