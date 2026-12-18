@@ -363,6 +363,215 @@ def svg_c3(groups) -> str:
     return "\n".join(o)
 
 
+# --------------------------------------------------------------- the graph
+
+VERDICT_EDGE = {"helps": ("#257de0", "2"), "only with": ("#257de0", "2"),
+                "neutral": ("#c9c9c9", "1.2"), "hurts": ("#f47230", "1.6"),
+                "neither": ("#9a9a9a", "1.2")}
+HOW_FILL = {"one pass": "#dbe9fb", "with steps": "#cdf1e8", "not learned": "#eeeeee"}
+HOW_EDGE = {"one pass": "#257de0", "with steps": "#00a888", "not learned": "#9a9a9a"}
+
+
+def how_learned(c1: dict) -> dict[str, str]:
+    """`one pass` when C1's one-prompt arm passes; `with steps` when the
+    written steps, a decidable prompt or a wider generator teach it."""
+    steps = {}
+    for tag in ("c1trace", "c1trace2", "c1wide", "c1wide2"):
+        for (s, _), rs in c1_cells(load(tag, "c1")).items():
+            steps[s] = steps.get(s, False) or passes(rs)
+    out = {}
+    for s in SKILLS:
+        if passes(c1.get((s, "canonical"), [])):
+            out[s] = "one pass"
+        elif steps.get(s):
+            out[s] = "with steps"
+        else:
+            out[s] = "not learned"
+    return out
+
+
+def svg_graph(c1: dict, rows: list[dict]) -> str:
+    """The prerequisite graph, laid out by depth: each skill is a box,
+    filled by how it is learned; each edge into a skill is drawn by what
+    training its prerequisites first did to it (C2)."""
+    needs = {s: [p for p in P.CASES[s][2] if p in SKILLS] for s in SKILLS}
+    depth: dict[str, int] = {}
+
+    def d(s: str) -> int:
+        if s not in depth:
+            depth[s] = 0 if not needs[s] else 1 + max(d(p) for p in needs[s])
+        return depth[s]
+
+    cols: dict[int, list[str]] = {}
+    for s in SKILLS:
+        cols.setdefault(d(s), []).append(s)
+    pos: dict[str, float] = {}
+    for k in sorted(cols):            # order each column by its prerequisites' places
+        cols[k].sort(key=lambda s: (sum(pos[p] for p in needs[s]) / len(needs[s]) if needs[s] else SKILLS.index(s)))
+        for i, s in enumerate(cols[k]):
+            pos[s] = i
+    for _ in range(4):                # and by its dependants', back and forth
+        for k in sorted(cols, reverse=True):
+            dep = {s: [t for t in SKILLS if s in needs[t]] for s in cols[k]}
+            cols[k].sort(key=lambda s: (sum(pos[t] for t in dep[s]) / len(dep[s]) if dep[s] else pos[s]))
+            for i, s in enumerate(cols[k]):
+                pos[s] = i
+        for k in sorted(cols):
+            cols[k].sort(key=lambda s: (sum(pos[p] for p in needs[s]) / len(needs[s]) if needs[s] else pos[s]))
+            for i, s in enumerate(cols[k]):
+                pos[s] = i
+    verdict = {r["skill"]: r["verdict"] for r in rows}
+    how = how_learned(c1)
+    cw, rh, bw, bh, L, T = 158, 30, 132, 20, 20, 118
+    tallest = max(len(v) for v in cols.values())
+    W, H = L + cw * len(cols) + 10, T + rh * tallest + 30
+
+    def xy(s: str) -> tuple[float, float]:
+        k = d(s)
+        off = (tallest - len(cols[k])) * rh / 2
+        return L + k * cw, T + off + pos[s] * rh
+
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="system-ui, sans-serif" font-size="10.5">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         '<text x="20" y="26" font-size="15" font-weight="600" fill="#191919">'
+         "81 skills and what their prerequisites did, measured</text>",
+         '<text x="20" y="44" fill="#666666">Columns: steps from a root skill. A box is a skill, filled by how a '
+         "0.8M model learns it alone; an arrow is a prerequisite of the hand-drawn graph, drawn by what training "
+         "the prerequisites first did to the target (C2, 3 seeds, against scrambled prerequisites).</text>"]
+    lx = 20
+    for label, (color, width) in (("prerequisites first: faster than alone and than scrambled", VERDICT_EDGE["helps"]),
+                                  ("no clear effect", VERDICT_EDGE["neutral"]),
+                                  ("slower than alone", VERDICT_EDGE["hurts"]),
+                                  ("target learned neither way", VERDICT_EDGE["neither"])):
+        dash = ' stroke-dasharray="3 3"' if label.startswith("target") else ""
+        o.append(f'<line x1="{lx}" x2="{lx + 22}" y1="68" y2="68" stroke="{color}" stroke-width="{width}"{dash}/>')
+        o.append(f'<text x="{lx + 28}" y="72" fill="#191919">{label}</text>')
+        lx += 28 + 7 * len(label) + 24
+    lx = 20
+    for label in ("one pass", "with steps", "not learned"):
+        o.append(f'<rect x="{lx}" y="84" width="22" height="13" rx="3" fill="{HOW_FILL[label]}" '
+                 f'stroke="{HOW_EDGE[label]}"/>')
+        text = {"one pass": "learned in one pass", "with steps": "learned with written steps (or a decidable "
+                "prompt, a wider generator)", "not learned": "not learned in 10,000 steps"}[label]
+        o.append(f'<text x="{lx + 28}" y="95" fill="#191919">{text}</text>')
+        lx += 28 + 6.3 * len(text) + 24
+    for t in SKILLS:                  # edges under the boxes
+        color, width = VERDICT_EDGE.get(verdict.get(t, "neutral"), VERDICT_EDGE["neutral"])
+        dash = ' stroke-dasharray="3 3"' if verdict.get(t) == "neither" else ""
+        x2, y2 = xy(t)
+        for p in needs[t]:
+            x1, y1 = xy(p)
+            a, b = x1 + bw, y1 + bh / 2
+            c, e = x2, y2 + bh / 2
+            mid = (a + c) / 2
+            o.append(f'<path d="M{a:.0f},{b:.0f} C{mid:.0f},{b:.0f} {mid:.0f},{e:.0f} {c:.0f},{e:.0f}" fill="none" '
+                     f'stroke="{color}" stroke-width="{width}" opacity="0.85"{dash}>'
+                     f'<title>{p} → {t}: {verdict.get(t, "not measured")}</title></path>')
+    for s in SKILLS:
+        x, y = xy(s)
+        h = how[s]
+        o.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="4" fill="{HOW_FILL[h]}" '
+                 f'stroke="{HOW_EDGE[h]}"><title>{s} ({P.CASES[s][0]}): {h}; prerequisites first: '
+                 f'{verdict.get(s, "no prerequisites")}</title></rect>')
+        o.append(f'<text x="{x + 6}" y="{y + 14}" fill="#191919">{s}</text>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+# --------------------------------------------------------------- S1: sizes
+
+RAMP = ("#eef5fe", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#1b64be", "#0e3d7e")
+
+
+def s1_groups(runs: list[dict]) -> dict:
+    g: dict = {}
+    for r in runs:
+        c = r["config"]
+        g.setdefault((c["layers"], c["dim"], c["tok"]), []).append(r)
+    return g
+
+
+def s1_cell(rs: list[dict]) -> tuple[int, int, float | None]:
+    got = [r["steps_to"]["0.9"] for r in rs if r["steps_to"]["0.9"] is not None]
+    return len(got), len(rs), (st.median(got) if got else None)
+
+
+def s1_table(g: dict) -> list[str]:
+    from experiments.catalogue.sizes import DEPTHS, WIDTHS
+    out = ["| layers \\ width | " + " | ".join(str(w) for w in WIDTHS) + " |",
+           "|---|" + "---|" * len(WIDTHS)]
+    for layers in DEPTHS:
+        cells = []
+        for dim in WIDTHS:
+            rs = g.get((layers, dim, "bytes"), [])
+            if not rs:
+                cells.append("")
+                continue
+            n, total, med = s1_cell(rs)
+            cells.append(f"{n}/{total}, {kilo(med) if med else '-'}, {rs[0]['params'] / 1e6:.2f}M")
+        out.append(f"| {layers} | " + " | ".join(cells) + " |")
+    return out
+
+
+def tok_table(g: dict) -> list[str]:
+    from experiments.catalogue.sizes import TOK_SIZES
+    out = ["| model | tokens | skills learned | median steps | not learned |", "|---|---|---:|---:|---|"]
+    for layers, dim in TOK_SIZES:
+        for tok in ("bytes", "bpe", "bpe-digits"):
+            rs = g.get((layers, dim, tok), [])
+            if not rs:
+                continue
+            n, total, med = s1_cell(rs)
+            miss = sorted(r["skill"] for r in rs if r["steps_to"]["0.9"] is None)
+            out.append(f"| {layers} layers x {dim} | {tok} | {n}/{total} | {kilo(med) if med else '-'} | "
+                       f"{', '.join(f'`{m}`' for m in miss)} |")
+    return out
+
+
+def svg_sizes(g: dict) -> str:
+    """Skills learned of the panel at each depth and width (bytes): darker
+    is more; each cell also gives the median steps and the parameters."""
+    from experiments.catalogue.sizes import DEPTHS, WIDTHS, PANEL
+    cw, ch, L, T = 150, 64, 90, 96
+    W, H = L + cw * len(WIDTHS) + 20, T + ch * len(DEPTHS) + 56
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="system-ui, sans-serif" font-size="11">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         '<text x="16" y="24" font-size="15" font-weight="600" fill="#191919">'
+         f"How small can the model be? Skills learned of {len(PANEL)}, by depth and width</text>",
+         '<text x="16" y="42" fill="#666666">Each skill alone, fresh records, up to 10,000 steps, one seed; the '
+         "multi-step skills with their written steps. Cell: skills at 90% held-out exact, median steps,</text>",
+         '<text x="16" y="57" fill="#666666">parameters. Byte tokens. Darkest: every skill learned; next: all but '
+         "one or two.</text>"]
+    for j, dim in enumerate(WIDTHS):
+        o.append(f'<text x="{L + cw * j + cw / 2}" y="{T - 10}" text-anchor="middle" fill="#191919" '
+                 f'font-weight="600">width {dim}</text>')
+    for i, layers in enumerate(DEPTHS):
+        y = T + ch * i
+        o.append(f'<text x="{L - 10}" y="{y + ch / 2 + 4}" text-anchor="end" fill="#191919" '
+                 f'font-weight="600">{layers} layer{"s" if layers > 1 else ""}</text>')
+        for j, dim in enumerate(WIDTHS):
+            rs = g.get((layers, dim, "bytes"), [])
+            if not rs:
+                continue
+            n, total, med = s1_cell(rs)
+            k = 6 if n == total else 5 if n >= total - 2 else 4 if n >= 20 else 3 if n >= 15 else 2 if n >= 10 else 1
+            ink = "#ffffff" if k >= 4 else "#191919"
+            x = L + cw * j
+            o.append(f'<rect x="{x + 2}" y="{y + 2}" width="{cw - 4}" height="{ch - 4}" rx="4" fill="{RAMP[k]}">'
+                     f'<title>{layers} layers x {dim}: {n}/{total} learned, median {med} steps, '
+                     f'{rs[0]["params"]:,} parameters</title></rect>')
+            o.append(f'<text x="{x + cw / 2}" y="{y + 26}" text-anchor="middle" fill="{ink}" font-size="15" '
+                     f'font-weight="600">{n}/{total}</text>')
+            o.append(f'<text x="{x + cw / 2}" y="{y + 44}" text-anchor="middle" fill="{ink}">'
+                     f'{kilo(med) if med else "-"} steps, {rs[0]["params"] / 1e6:.2f}M</text>')
+    o.append(f'<text x="16" y="{H - 16}" fill="#666666">Depth matters more than width: one layer never learns '
+             "them all; two layers of width 128 or four of width 64 do.</text>")
+    o.append("</svg>")
+    return "\n".join(o)
+
+
 def main() -> None:
     IMG.mkdir(exist_ok=True)
     md = ["# Catalogue results (generated by analyze.py)", ""]
@@ -399,6 +608,14 @@ def main() -> None:
                "at 5,000 steps (the transfer view). The control trains the same number of steps on the "
                "prerequisites with scrambled answers.", ""]
         md += c2_counts(c2) + [""] + c2_table(c2) + [""]
+        (IMG / "dependency_graph.svg").write_text(svg_graph(c1, c2), encoding="utf-8")
+    s1 = s1_groups(load("sizes", "s1"))
+    if s1:
+        md += ["## S1: how small can the model be, and what does the tokenizer cost?", "",
+               "A 26-skill panel, each skill alone (multi-step ones with their written steps), one seed. "
+               "Cell: skills at 90% held-out exact within 10,000 steps, median steps of those, parameters.", ""]
+        md += s1_table(s1) + [""] + tok_table(s1) + [""]
+        (IMG / "sizes.svg").write_text(svg_sizes(s1), encoding="utf-8")
     c3 = c3_groups(load("c3", "c3"))
     if c3:
         md += ["## C3: one model for all skills", "",

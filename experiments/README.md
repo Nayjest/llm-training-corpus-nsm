@@ -37,7 +37,7 @@ approval before it runs.
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
-The draft paper is [PAPER.md](PAPER.md).
+The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
 
 ## Key findings
 
@@ -196,6 +196,20 @@ are optimiser steps at batch 256.
   with 20%, 50% or each its uniform 1/81 kept; learning progress ends
   at 42.0, 47.7 or 50.3. At this size and budget a schedule moves data
   between skills; the total is set by the data each skill gets.
+
+- **F18. Depth before width; four layers of width 64 learn every skill
+  tried.** A panel of 26 skills covering the catalogue's families (the
+  multi-step ones with their written steps), each alone, at depths 1–8
+  and widths 32–256 (S1, one seed): one layer never learns them all
+  (19/26 at 0.92M parameters), two layers of width 128 (0.46M) and four
+  of width 64 (0.23M) learn 26/26, two of width 32 (0.04M) learn 15.
+  Past that, size buys speed: median steps 1,500 at 4 × 64, 1,000 at
+  4 × 128, 750–875 at width 256.
+- **F19. A BPE that glues digits costs the arithmetic skills.** At 4 × 128
+  the main model's BPE tokenizer learns 22 of 26 (`add_100`,
+  `mixed_addsub`, `mul_large_scratch` and `div_floor` fail on digits it
+  cut into arbitrary pieces); the same BPE with each digit on its own
+  learns 25/25, as bytes do. At 2 × 64: 19/25 against 22/25.
 
 ## Rules for every experiment
 

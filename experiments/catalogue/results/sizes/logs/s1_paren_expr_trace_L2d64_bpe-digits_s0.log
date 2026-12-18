@@ -1,0 +1,52 @@
+[W1218 08:38:25.785778770 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+[W1218 08:38:25.786121796 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/nsm/experiments/catalogue/run.py", line 407, in <module>
+    run_one(run_parser().parse_args())
+  File "/workspace/nsm/experiments/catalogue/run.py", line 284, in run_one
+    first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 278, in phase
+    loss = self.train_step(mix)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 236, in train_step
+    loss = F.cross_entropy(logits.float()[:, :-1].reshape(-1, self.vocab),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.03 GiB. GPU 0 has a total capacity of 23.61 GiB of which 107.88 MiB is free. Process 1601 has 16.43 GiB memory in use. Process 1864 has 3.67 GiB memory in use. Process 2125 has 1.29 GiB memory in use. Including non-PyTorch memory, this process has 2.10 GiB memory in use. Of the allocated memory 1.74 GiB is allocated by PyTorch, and 45.24 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[W1218 08:38:29.129165789 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+[W1218 08:38:29.129480944 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/nsm/experiments/catalogue/run.py", line 407, in <module>
+    run_one(run_parser().parse_args())
+  File "/workspace/nsm/experiments/catalogue/run.py", line 284, in run_one
+    first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 278, in phase
+    loss = self.train_step(mix)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 236, in train_step
+    loss = F.cross_entropy(logits.float()[:, :-1].reshape(-1, self.vocab),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.03 GiB. GPU 0 has a total capacity of 23.61 GiB of which 107.88 MiB is free. Process 1601 has 16.43 GiB memory in use. Process 1864 has 3.67 GiB memory in use. Process 2125 has 1.29 GiB memory in use. Including non-PyTorch memory, this process has 2.10 GiB memory in use. Of the allocated memory 1.74 GiB is allocated by PyTorch, and 45.24 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[W1218 08:38:34.770558346 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+[W1218 08:38:34.770879161 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 1101004800 bytes (free: 113115136, total: 25351356416).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/nsm/experiments/catalogue/run.py", line 407, in <module>
+    run_one(run_parser().parse_args())
+  File "/workspace/nsm/experiments/catalogue/run.py", line 284, in run_one
+    first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 278, in phase
+    loss = self.train_step(mix)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/nsm/experiments/skill_unlock/run.py", line 236, in train_step
+    loss = F.cross_entropy(logits.float()[:, :-1].reshape(-1, self.vocab),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.03 GiB. GPU 0 has a total capacity of 23.61 GiB of which 107.88 MiB is free. Process 1601 has 16.43 GiB memory in use. Process 1864 has 3.67 GiB memory in use. Process 2125 has 1.29 GiB memory in use. Including non-PyTorch memory, this process has 2.10 GiB memory in use. Of the allocated memory 1.74 GiB is allocated by PyTorch, and 45.24 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+{"skill": "paren_expr", "arm": "trace", "seed": 0, "steps_to": {"0.9": 3500}, "best": 0.9277, "final": 0.8828, "longer": 0.8984375, "seconds": 651.9}
