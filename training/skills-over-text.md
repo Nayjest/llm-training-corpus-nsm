@@ -435,7 +435,7 @@ machines' setup in the foundations launch.
 
 [cloud-skills-over-text.yml](cloud-skills-over-text.yml) has stages
 1–3 on 20 machines, 2.1–2.6 GPU-hours each, about 3 hours from start to
-end, budget $15.
+end, budget $12.
 [cloud-skills-over-text-r512k.yml](cloud-skills-over-text-r512k.yml)
 (budget $5) and
 [cloud-skills-over-text-r128k-scr.yml](cloud-skills-over-text-r128k-scr.yml)
