@@ -16,14 +16,14 @@ digit a token of its own (`digits = true`, F19):
 1. **How much** (Q1): 8,000, 32,000 and 128,000 records a skill against
    text alone, at two sizes, and twice the text at S.
 2. **When** (Q2–Q4): 32,000 records a skill spread evenly, rising
-   towards the end, as a final phase, in blocks, and with easier skills
-   first.
+   towards the end, as a final phase, in blocks, with easier skills
+   first, and under catalogue C3c's strict mastery gate.
 3. **Notation and transfer** (Q5): the skills in digits and in words at
    each dose, and the scrambled controls of both notations at 32,000.
 
-All three fit one launch: 57 runs, about 44 GPU-hours on RTX 3090s,
-$9–11 at vast.ai's prices. It waits for the kinds in words, which
-another session is adding to `nsm.core.symbolic`. Nothing has been run.
+All three fit one launch: 60 runs, about 46 GPU-hours on RTX 3090s,
+$9–12 at vast.ai's prices. It waits for the kinds in words (#377) and
+the datasets that carry them (#379, 0.15.0). Nothing has been run.
 The expected winner is the even spread at the dose stage 1 picks;
 section 6 says why, and what I expect of the notation.
 
@@ -132,6 +132,14 @@ keys trains as before.
   the pilot's graph (`Kind.needs`); before that it has `floor` of it.
   Weights are normalised, so no skill ever falls below its uniform
   share once it is in (F17), and after the warm-up all are uniform.
+- `[skills] schedule = "gated"` (`gate` 0.97, `gate_checks` 2, `kept`
+  0.2): catalogue C3c's gate. A skill is mastered once its held-out
+  records are 97% right in two evaluations in a row, and stays so; the
+  mastered share a fifth of the skill rows, the others the rest. It
+  follows the evaluations, so its run draws each part of an epoch's
+  skill rows when training reaches it (`SkillStream.due`), by the
+  weights of the latest evaluation; every other schedule draws an
+  epoch's parts when it starts, as before.
 - `[skills] notation`: `digits` (the default) draws the kinds in digits
   alone, as the stream does now; `both` adds the kinds in words, each
   beside its sibling in digits (`Kind.sibling`, one canonical key, so
@@ -211,6 +219,7 @@ come differs. The share of skill rows in each tenth of the run:
 | late | [qwen3-s-r32k-late](configs/qwen3-s-r32k-late.toml) | 0 | 0 | 0 | 0 | .01 | .80 | .80 | .80 | .80 | .80 |
 | blocks | [qwen3-s-r32k-blocks](configs/qwen3-s-r32k-blocks.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
 | ordered (Q4) | [qwen3-s-r32k-ordered](configs/qwen3-s-r32k-ordered.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
+| gated (Q4) | [qwen3-s-r32k-gated](configs/qwen3-s-r32k-gated.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
 
 - **late** is the final phase large models use for math and code: a
   share kept low (here none) through most of training and raised for
@@ -231,7 +240,8 @@ come differs. The share of skill rows in each tenth of the run:
 
 **rising** grows the share in a straight line from 0.10 to 0.70. No arm
 lowers the share once it has risen, so no mastered skill is cut below
-its uniform share (F17), blocks aside. A rising share gives the text
+its uniform share (F17); `blocks` and `gated` (Q4) are the exceptions,
+each on purpose. A rising share gives the text
 more of the model early and the skills more of the decay. At higher
 doses the slope must be gentler: with 128,000 records a skill (an
 average share of 0.73) a rise from 0.25 would need more than all the
@@ -253,6 +263,18 @@ from 30% on all are uniform. Over the run, the skills without
 prerequisites get 1.34 times the records of `even` and the deepest
 0.76: order costs the hardest skills a quarter of their data, which
 F17 says is what decides. The arm asks whether order is worth that.
+
+**gated** is the one schedule that cuts mastered skills below their
+uniform share, and the one C3c found to end above the uniform mix: with
+mastery counted at 97% in two checks in a row instead of 90% in one, the
+mastered skills, kept at 20% together, forgot 3.3 instead of 22, and the
+schedule ended at 51.7 skills (51–53) against 50.0 (48–51). Here the
+gate reads the stream's own evaluation, 512 held-out records a skill
+every 250 steps, so two checks are 500 steps apart; each part of the
+skill rows (about 290 steps of training at 32,000 a skill) is drawn by
+the weights of the latest one. The arm asks whether moving data from
+held skills to the ones still learning pays in the main model, where
+each skill gets far more records than in C3.
 
 ### Q5. Notation: do the skills help natural text when they share its numbers?
 
@@ -405,22 +427,22 @@ machines' setup in the foundations launch.
 | 1: S, 10 epochs | 12 | 13,690–50,401 | 9.9 | 2.0–2.5 |
 | 1: S, 20 epochs | 6 | 27,380–36,558 | 6.1 | 1.2–1.5 |
 | 1: XS, 10 epochs | 12 | 13,690–50,401 | 6.4 | 1.3–1.6 |
-| 2: S, timing and order | 12 | 22,868 | 8.8 | 1.8–2.2 |
+| 2: S, timing, order and the gate | 15 | 22,868 | 11.0 | 2.2–2.8 |
 | 3: S, notation and scrambled controls | 15 | 15,985–50,401 | 12.9 | 2.6–3.2 |
-| **one launch, stages 1–3** | **57** | | **44.2** | **8.8–11.1** |
+| **one launch, stages 1–3** | **60** | | **46.4** | **9.3–11.6** |
 | 1b: S, 512,000 a skill, if needed | 3 | 160,531 | 14.9 | 3.0–3.7 |
 | 3b: S, scrambled at 128,000, if needed | 6 | 50,401 | 9.5 | 1.9–2.4 |
 
 [cloud-skills-over-text.yml](cloud-skills-over-text.yml) has stages
-1–3 on 20 machines, 2.0–2.5 GPU-hours each, about 3 hours from start to
-end, budget $14.
+1–3 on 20 machines, 2.1–2.6 GPU-hours each, about 3 hours from start to
+end, budget $15.
 [cloud-skills-over-text-r512k.yml](cloud-skills-over-text-r512k.yml)
 (budget $5) and
 [cloud-skills-over-text-r128k-scr.yml](cloud-skills-over-text-r128k-scr.yml)
 (budget $3.50) have the follow-ups. Before the launch, the kinds in
-words must be in `nsm.core.symbolic` and in a released dataset (every
-arm and control then reads that version), and one config's smoke run
-locally (rule 11 of experiments/README.md):
+words must be in `nsm.core.symbolic` (#377) and in a released dataset
+(#379, datasets 0.15.0), so every arm and control reads that version,
+and one config's smoke run locally (rule 11 of experiments/README.md):
 
 ```
 python -m training.train training/configs/qwen3-s-r32k-words.toml --smoke --force --cpu
@@ -454,12 +476,12 @@ These are guesses, to be checked against the runs.
   should pass the fewest: F10 saw skills read alone forgotten within
   15–200 steps of text, and the run ends on 685 steps of it. `ordered`
   should pass the easy skills earlier and end with fewer of the deep
-  ones, which lose a quarter of their records. C3c's strict gate is
-  left out: its gain (1.7 skills) is inside the 2-skill tie of the
-  rule, and the stream draws an epoch's records when the epoch starts,
-  so a gate would react once an epoch (about 2,300 steps here) instead
-  of at each evaluation. Drawing each part when it is reached would let
-  it react sooner; that is a follow-up arm, if stage 2 leaves room.
+  ones, which lose a quarter of their records. `gated` should tie with
+  `even` or beat it by a little, as in C3c (1.7 skills, inside the
+  rule's 2-skill tie): at 32,000 records a skill most skills are held
+  long before the end, and the records it moves to the slow ones are
+  what F17 says they lack. It is the arm most likely to win the most
+  skills; the rule asks it for 2.
 - **Notation and transfer.** If symbolic training helps natural text
   at all, it shows on the number answers of the `words` group: the
   word problems answer «Двадцять дев'ять» as the corpus's own halves
@@ -491,7 +513,14 @@ in fewer steps.
 - One dataset version and tokenizer: the numbers of section 2 move
   with either, and the runs measure their own. The kinds in words
   change the release (its text and its `symbolic` records), so every
-  arm and control must read the same version.
+  arm and control must read the same version. One kind in words draws
+  a narrower range than its sibling (`digit_sum_words` at most 6
+  digits): its held-out problems are a subset of `digit_sum`'s, so the
+  pair still shares one split.
+- The notation code was checked against #377 before it is merged (its
+  `nsm`, this `training`): 94 kinds, 79 skills, the 15 pairs at half a
+  skill each, `is_fact` the same within each pair, and scrambled answers
+  in words that say wrong numbers in words.
 - Number words are found by their forms in the grammar and the number
   generators: a case form the grammar does not give (a genitive
   «двох») leaves its record in `none`, which makes the number groups

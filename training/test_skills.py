@@ -304,6 +304,30 @@ class Ordering(unittest.TestCase):
         self.assertTrue(all(early[k] < uniform for k in kinds if o.depth[k] == deepest))
 
 
+class Gate(unittest.TestCase):
+    def test_mastered_after_two_checks_at_97(self):
+        g = data.Gated(("a", "b", "c", "d"), options={"gate": 0.97, "gate_checks": 2, "kept": 0.2})
+        self.assertEqual(set(g.weights().values()), {0.25})
+        g.update(250, {"a": 0.98, "b": 0.99, "c": 0.5, "d": 0.1})
+        self.assertEqual(g.mastered, {})                                  # one check is not enough
+        g.update(500, {"a": 0.97, "b": 0.95, "c": 0.5, "d": 0.1})
+        self.assertEqual(g.mastered, {"a": 500})                          # b's streak broke
+        w = g.weights()
+        self.assertAlmostEqual(w["a"], 0.2)
+        self.assertAlmostEqual(w["b"], 0.8 / 3)
+        g.update(750, {"a": 0.5, "b": 0.98, "c": 0.5, "d": 0.1})
+        self.assertIn("a", g.mastered)                                    # once mastered, it stays
+        again = data.Gated(("a", "b", "c", "d"), state=g.state())
+        self.assertEqual((again.mastered, again.streak), (g.mastered, g.streak))
+        with self.assertRaises(ValueError):
+            data.Gated(("a",), options={"kept": 1.5})
+
+    def test_all_mastered_is_uniform(self):
+        g = data.Gated(("a", "b"), options={"gate_checks": 1})
+        g.update(250, {"a": 1.0, "b": 1.0})
+        self.assertEqual(g.weights(), {"a": 0.5, "b": 0.5})
+
+
 class Records(unittest.TestCase):
     """A stream sized by records per skill and laid out by a plan."""
 
@@ -359,6 +383,27 @@ class Records(unittest.TestCase):
         self.assertEqual(s.tally["0.0"][1].get("add_column", 0), 0)
         s.mixed(self.corpus, 1)
         self.assertGreater(s.drawn["1.0"]["add_100"], 0.0)                     # in by the second half
+
+    def test_a_gated_stream_draws_each_part_when_it_is_reached(self):
+        eager = self.make(records=120)
+        lazy = self.make(records=120, schedule="gated", options={"gate_checks": 1})
+        self.assertTrue(lazy.lazy and not eager.lazy)
+        out, at = lazy.mixed(self.corpus, 0)
+        self.assertTrue((out[at] == -1).all())                            # nothing drawn yet
+        first = lazy.due(0, int(torch.nonzero(at)[0]) + 1)
+        self.assertEqual(len(first), 1)                                   # the first part only
+        for places, rows in first + lazy.due(0, len(at)):
+            out[places] = rows
+        same, _ = eager.mixed(self.corpus, 0)
+        self.assertTrue(torch.equal(out, same))                           # no gate passed: uniform's rows
+        out1, at1 = lazy.mixed(self.corpus, 1)
+        lazy.seen(250, {"add_column": 1.0, "copy_digits": 0.1, "div_steps": 0.1, "count_up": 0.1})
+        lazy.due(0, len(at))
+        lazy.due(1, len(at1))
+        self.assertAlmostEqual(lazy.drawn["1.0"]["add_column"], 0.2)      # mastered: in the kept 20%
+        self.assertEqual(lazy.trained(1, int(at1.sum()))["rows"], lazy.plan.skills)
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=0.1, schedule="gated")
 
     def test_drawn_the_same_by_worker_processes(self):
         s = self.make()
@@ -575,11 +620,11 @@ share = 0.2
 
 
 # the same, sized by records per skill: 10 epochs' worth, of which a smoke run reads a 50th of
-# one (5 records a skill), as a final phase, the skills with prerequisites coming in later,
-# their answers scrambled
+# one (5 records a skill), as a final phase, under the strict gate (its skill rows drawn as
+# training reaches them), their answers scrambled
 TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-records"').replace(
     "epochs = 1", "epochs = 10").replace("share = 0.2", 'records = 2500\nprofile = "late"\nphase_share = 0.8\n'
-                                         'schedule = "ordered"\nwarmup = 0.5\nscramble = true')
+                                         'schedule = "gated"\nscramble = true')
 
 
 def smoke_run(test: unittest.TestCase, name: str, text: str):
@@ -603,7 +648,7 @@ class Smoke(unittest.TestCase):
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
         self.assertEqual((skills["records"], skills["profile"], skills["schedule"], skills["scramble"]),
-                         (5, "late", "ordered", True))
+                         (5, "late", "gated", True))
         self.assertEqual(skills["trained"]["rows"], skills["rows"])
         per_skill = sum(skills["trained"]["records"].values()) / len(skills["kinds"])
         self.assertAlmostEqual(per_skill, 5, delta=2.5)

@@ -776,7 +776,50 @@ class Ordered(Uniform):
         return {k: v / total for k, v in f.items()}
 
 
-SCHEDULES = {"uniform": Uniform, "ordered": Ordered}
+class Gated(Uniform):
+    """Catalogue C3c's gate: a skill is mastered once its held-out records
+    are `gate` (97%) right in `gate_checks` (2) evaluations in a row, and
+    stays so; the mastered skills share `kept` (20%) of the stream, the
+    others the rest, evenly. With a stricter gate than C3's 90% in one
+    check, this cut no longer makes the mastered forget (F17): it ended
+    at 51.7 skills against the uniform mix's 50.0. It follows the
+    evaluations (`adaptive`), so a run draws its skill records as it
+    reaches them (`SkillStream.due`)."""
+
+    name = "gated"
+    adaptive = True
+
+    def __init__(self, kinds: tuple[str, ...], state: dict | None = None,
+                 options: dict | None = None, **_):
+        super().__init__(kinds)
+        o = options or {}
+        self.gate, self.checks = float(o.get("gate", 0.97)), int(o.get("gate_checks", 2))
+        self.kept = float(o.get("kept", 0.2))
+        if not 0 < self.gate <= 1 or self.checks < 1 or not 0 < self.kept < 1:
+            raise ValueError(f"skills.gate is in (0, 1], skills.gate_checks at least 1, skills.kept in (0, 1): "
+                             f"{self.gate}, {self.checks}, {self.kept}")
+        state = state or {}
+        self.streak: dict[str, int] = dict(state.get("streak", {}))
+        self.mastered: dict[str, int] = dict(state.get("mastered", {}))   # kind → step it was mastered
+
+    def update(self, step: int, accuracy: dict[str, float]) -> None:
+        for kind, acc in accuracy.items():
+            self.streak[kind] = self.streak.get(kind, 0) + 1 if acc is not None and acc >= self.gate else 0
+            if self.streak[kind] >= self.checks and kind not in self.mastered:
+                self.mastered[kind] = step
+
+    def weights(self, progress: float | None = None) -> dict[str, float]:
+        done = [k for k in self.kinds if k in self.mastered]
+        live = [k for k in self.kinds if k not in self.mastered]
+        if not done or not live:
+            return super().weights()
+        return {**{k: (1 - self.kept) / len(live) for k in live}, **{k: self.kept / len(done) for k in done}}
+
+    def state(self) -> dict:
+        return {"streak": self.streak, "mastered": self.mastered}
+
+
+SCHEDULES = {"uniform": Uniform, "ordered": Ordered, "gated": Gated}
 
 
 # ------------------------------------------------------------------ the share over the run
@@ -948,8 +991,8 @@ class SkillStream:
             raise ValueError(f"skills.profile is one of {PROFILES}, and needs skills.records: {profile!r}")
         if schedule not in SCHEDULES:
             raise ValueError(f"skills.schedule is one of {sorted(SCHEDULES)}: {schedule!r}")
-        if share is not None and SCHEDULES[schedule].progressive:
-            raise ValueError(f"skills.schedule {schedule!r} follows the run's progress: it needs skills.records")
+        if share is not None and (SCHEDULES[schedule].progressive or getattr(SCHEDULES[schedule], "adaptive", False)):
+            raise ValueError(f"skills.schedule {schedule!r} follows the run as it goes: it needs skills.records")
         if generators not in GENERATORS:
             raise ValueError(f"skills.generators is one of {sorted(GENERATORS)}: {generators!r}")
         if notation not in NOTATIONS:
@@ -978,6 +1021,7 @@ class SkillStream:
         self.plan: Plan | None = None
         self.per_row: float | None = None                              # records a row, measured
         self._pool = None                                              # worker processes, once needed
+        self.pending: dict[int, list] = {}                             # a lazy epoch's parts not drawn yet
         self.passed: dict[str, int] = dict(state.get("passed", {}))   # kind → step it first passed
         self.passed_records: dict[str, int] = dict(state.get("passed_records", {}))   # … records it had then
         self.drawn: dict[str, dict] = dict(state.get("drawn", {}))    # epoch (.part) → the weights it drew by
@@ -1084,6 +1128,38 @@ class SkillStream:
             raise ValueError("a stream sized by records needs its plan first (plan_run)")
         return round(corpus_rows * self.share / (1 - self.share))
 
+    def parts_of(self, n: int, epoch: int) -> list[tuple[str, object, int, float | None]]:
+        """(key, order, rows, where in the run) of each part of an epoch's `n`
+        skill rows: one part without a plan, the plan's parts with one."""
+        if self.plan is None:
+            return [(str(epoch), epoch, n, None)]
+        planned = self.plan.parts(epoch)
+        if sum(rows for rows, _ in planned) != n:
+            raise ValueError(f"epoch {epoch} has {self.plan.skill_rows(epoch)} skill rows in the plan, not {n}")
+        return [(f"{epoch}.{i}", f"{epoch}.{i}", rows, where) for i, (rows, where) in enumerate(planned)]
+
+    def part(self, key: str, order, rows: int, where: float | None, kept: dict) -> torch.Tensor:
+        """One part's rows of fresh records, drawn by the schedule's weights
+        now (kept in `drawn`, so a resumed run draws them again), and the
+        records they hold counted in `tally`."""
+        if key not in self.drawn:
+            self.drawn[key] = self.by_units(self.schedule.weights() if where is None
+                                            else self.schedule.weights(where))
+        if self.plan is None:
+            recs = self.records(random.Random(f"skills:{self.seed}:{order}"), rows * (self.context - 1),
+                                self.drawn[key])
+        else:
+            recs = self.batched(key, rows * (self.context - 1), self.drawn[key])
+        args = (self.context, self.seed, order, self.tok if kept else None, kept or None)
+        seqs, _ = packed(recs, args[0], self.eos, *args[1:])
+        placed = rows_of(recs, *args)
+        counts: dict[str, int] = {}
+        for rec, row in zip(recs, placed):
+            if 0 <= row < rows:
+                counts[rec.type] = counts.get(rec.type, 0) + 1
+        self.tally[key] = [rows, counts]
+        return seqs[:rows]                   # tokens for that many full rows fill at least as many
+
     def rows(self, n: int, epoch: int, layouts: dict[str, float] | None = None) -> torch.Tensor:
         """`n` rows of fresh records for `epoch`, packed as the corpus's are
         (-1 where padded). With `layouts`, each record is read in a layout
@@ -1094,33 +1170,26 @@ class SkillStream:
         if n <= 0:
             return torch.zeros((0, self.context), dtype=torch.int32)
         kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
-        if self.plan is None:
-            parts = [(str(epoch), epoch, n, None)]
-        else:
-            planned = self.plan.parts(epoch)
-            if sum(rows for rows, _ in planned) != n:
-                raise ValueError(f"epoch {epoch} has {self.plan.skill_rows(epoch)} skill rows in the plan, not {n}")
-            parts = [(f"{epoch}.{i}", f"{epoch}.{i}", rows, where) for i, (rows, where) in enumerate(planned)]
-        out = []
-        for key, order, rows, where in parts:
-            if key not in self.drawn:
-                self.drawn[key] = self.by_units(self.schedule.weights() if where is None
-                                                else self.schedule.weights(where))
-            if self.plan is None:
-                recs = self.records(random.Random(f"skills:{self.seed}:{order}"), rows * (self.context - 1),
-                                    self.drawn[key])
-            else:
-                recs = self.batched(key, rows * (self.context - 1), self.drawn[key])
-            args = (self.context, self.seed, order, self.tok if kept else None, kept or None)
-            seqs, _ = packed(recs, args[0], self.eos, *args[1:])
-            placed = rows_of(recs, *args)
-            counts: dict[str, int] = {}
-            for rec, row in zip(recs, placed):
-                if 0 <= row < rows:
-                    counts[rec.type] = counts.get(rec.type, 0) + 1
-            self.tally[key] = [rows, counts]
-            out.append(seqs[:rows])          # tokens for that many full rows fill at least as many
+        out = [self.part(key, order, rows, where, kept) for key, order, rows, where in self.parts_of(n, epoch)]
         return out[0] if len(out) == 1 else torch.cat(out)
+
+    @property
+    def lazy(self) -> bool:
+        """Whether an epoch's skill rows are drawn as training reaches them
+        (`due`) rather than when the epoch starts: for a schedule that follows
+        the evaluations (`adaptive`), so each part takes its latest weights."""
+        return self.plan is not None and getattr(self.schedule, "adaptive", False)
+
+    def due(self, epoch: int, upto: int) -> list[tuple[torch.Tensor, torch.Tensor]]:
+        """(places in the epoch's rows, rows) of each part not drawn yet that
+        starts before row `upto`, drawn now: what a lazy epoch fills in
+        before training reads it."""
+        found = []
+        pending = self.pending.get(epoch, [])
+        while pending and int(pending[0][0][0]) < upto:
+            places, (key, order, rows, where), kept = pending.pop(0)
+            found.append((places, self.part(key, order, rows, where, kept)))
+        return found
 
     def mixed(self, seqs: torch.Tensor, epoch: int,
               layouts: dict[str, float] | None = None) -> tuple[torch.Tensor, torch.Tensor]:
@@ -1139,7 +1208,17 @@ class SkillStream:
                 at[random.Random(f"skills-at:{self.seed}:{epoch}").sample(range(len(at)), n)] = True
         out = torch.empty((len(at), seqs.shape[1]), dtype=seqs.dtype)
         out[~at] = seqs
-        out[at] = self.rows(n, epoch, layouts)
+        if self.lazy:
+            # the skill rows stay empty until `due` draws them, part by part
+            kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
+            out[at] = -1
+            places = torch.nonzero(at).flatten()
+            self.pending[epoch], start = [], 0
+            for spec in (self.parts_of(n, epoch) if n else []):
+                self.pending[epoch].append((places[start:start + spec[2]], spec, kept))
+                start += spec[2]
+        else:
+            out[at] = self.rows(n, epoch, layouts)
         return out, at
 
     def trained(self, epoch: int, rows: int) -> dict:

@@ -79,7 +79,10 @@ found teaches symbolic skills, on in a config with a `[skills]` share:
   [skills] schedule   how often each skill comes: `uniform`, the default
                       (catalogue C3 found none better, F17), or, with
                       `records`, `ordered` (`warmup`, `floor`): the skills
-                      with prerequisites come in later, none ever cut
+                      with prerequisites come in later, none ever cut; or
+                      `gated` (`gate`, `gate_checks`, `kept`): C3c's strict
+                      mastery gate, its skill rows drawn as training
+                      reaches them so each part follows the evaluations
   [skills] notation   `digits` (the default: the kinds in digits) or `both`:
                       the kinds in words too, each pair sharing a skill's
                       records
@@ -442,6 +445,8 @@ def main() -> None:
 
     skill_shares: dict[int, float] = {}     # epoch → the skill rows' share of its tokens
     skill_at: dict[int, torch.Tensor] = {}  # epoch → which of its rows are skill rows
+    corpus_tokens: dict[int, int] = {}      # a lazy epoch's corpus tokens and the skill tokens drawn so far
+    lazy_tokens: dict[int, int] = {}
 
     def epoch_seqs(e: int):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
@@ -458,9 +463,13 @@ def main() -> None:
             return seqs, fill
         seqs, at = stream.mixed(seqs, e, layouts)
         held = seqs >= 0
-        skill_shares[e] = float(held[at].sum() / held.sum())
         skill_at.clear()
         skill_at[e] = at
+        if stream.lazy:
+            # its skill rows are drawn as training reaches them: their tokens are counted then
+            corpus_tokens[e], lazy_tokens[e] = int(held[~at].sum()), 0
+            return seqs, float(held[~at].float().mean())
+        skill_shares[e] = float(held[at].sum() / held.sum())
         return seqs, float(held.float().mean())
 
     plateau = Plateau(t["plateau"], t["decay"], (state or {}).get("plateau")) if t.get("plateau") else None
@@ -602,6 +611,10 @@ def main() -> None:
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
             if step >= total_steps:            # resumed after the plateau's last step
                 break
+            if stream and stream.lazy:          # the skill rows this batch reads, drawn by the latest weights
+                for places, rows in stream.due(epoch - 1, b + t["batch"]):
+                    seqs[places.to(device)] = rows.long().to(device)
+                    lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
@@ -653,6 +666,9 @@ def main() -> None:
                 paused += saved - pause
             if step >= total_steps:            # a plateau ended the run inside this epoch
                 break
+        if epoch - 1 in lazy_tokens:
+            drawn = lazy_tokens[epoch - 1]
+            skill_shares[epoch - 1] = drawn / max(1, drawn + corpus_tokens[epoch - 1])
         pause = time.perf_counter()
         results = None
         stopped = step >= total_steps and epoch < epochs

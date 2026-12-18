@@ -310,7 +310,11 @@ hook: it gives the weights each epoch draws by and is told every
 evaluation's per-skill accuracy (`update`). One that is added should
 never take a mastered skill below its uniform share. `ordered` is
 one: it brings the skills with prerequisites in over the first part of
-the run and never lowers a skill that is in.
+the run and never lowers a skill that is in. `gated` is catalogue C3c's
+strict mastery gate (97% in two evaluations in a row, the mastered kept
+at 20% of the skill rows), the one cut C3c found to hold; its run draws
+the skill rows as training reaches them, so each part follows the latest
+evaluation.
 
 A config may size the stream by records per skill instead of a share
 (`[skills] records = 32000`). The run then reads the corpus for its
