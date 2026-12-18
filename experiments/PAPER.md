@@ -350,6 +350,28 @@ recipe of §5.
   graph-gated curriculum with replay, against sampling by learning
   progress, in steps until a given number of skills pass their gates.
 
+*First C1 results (74 of 729 runs; the rest are running).* The pilot
+screened each skill on 192 records for 405 steps. Under the same
+four-language surface, fresh records and up to 10,000 steps teach 6 of
+the 15 skills it called not learnable:
+
+| skill | pilot, answer tokens right | steps to 90% exact here | seeds |
+|---|---|---|---|
+| `powers_small` | 0.15 | 250 | 3/3 |
+| `ring_multiturn` | 0.38 | 500–750 | 3/3 |
+| `sort_seq` | 0.21 | 1,000 | 3/3 |
+| `digit_prod` | 0.35 | 1,500–1,750 | 3/3 |
+| `digit_sum` | 0.36 | 2,000–2,250 | 2/2 |
+| `progressions_next` | 0.39 | 1,500, 4,750 | 2/3 |
+
+The pilot's surface also holds a choice the model cannot make. Its
+`chat` and `chat_think` headers give the same prompt. `chat` expects the
+whole trace, and `chat_think` expects the trace in a `<think>` block
+followed by the result. Trace skills therefore stop near 5/6 exact
+match: `add_column`, `sub_column` and `mul_large_scratch` plateau at
+0.82–0.86 in all 8 surface runs, while the canonical prompt passes them
+in 500–1,750 steps.
+
 ## 5. A recipe for foundations training
 
 1. **The skill graph is the computation graph, verified on text.** A
