@@ -152,6 +152,17 @@ are optimiser steps at batch 256.
   `mixed_addsub` and `ring_direct`. With F4: a skill's prerequisites
   help when they are lines of its trace, not when they are trained
   beside it.
+- **F16. Written steps teach what one pass cannot.** For the thirteen
+  multi-step skills one pass does not teach, a trace whose every line
+  is a fact the model learns alone (long division, a product one digit
+  at a time, innermost brackets first, a shift as doublings or
+  halvings) teaches ten, each in all 3 seeds, at medians of 500–1,750
+  steps (`div_floor` 4,500) with the same model and budget. With them
+  76 of the 81 skills are learned. Steps carry to longer inputs where
+  each line stays the same size (expressions, shifts, division: 88–99%)
+  and not where the lines grow with the input (binary, large products,
+  the ring: 3–26%). `div_steps` and the two progressions are not yet
+  learned.
 
 ## Rules for every experiment
 
@@ -211,8 +222,9 @@ are optimiser steps at batch 256.
 
 In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 
-1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14); the
-   `trace` arm for the fourteen it did not teach is running.* All 81 pilot skills,
+1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14, F16):
+   76 of 81 learned; `div_steps`, the progressions, `oct_enc` and
+   `continue_count` in a second round.* All 81 pilot skills,
    each trained alone with fresh records, a canonical prompt, and a
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need

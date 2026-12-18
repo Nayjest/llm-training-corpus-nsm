@@ -58,8 +58,8 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 ## Results
 
 C1 (729 runs, $2.65 on vast.ai, plus $1.93 for a first launch that ran
-out of credit) and C2 (456 runs, $1.71) are complete; C3 and the
-`trace` arm are running.
+out of credit), C2 (456 runs, $1.71) and the `trace` arm (39 runs,
+$0.35) are complete; C3 and a second `trace` round are running.
 `python -m experiments.catalogue.analyze` writes every table to
 `results/summary.md` and the map to `img/c1_map.svg`.
 
@@ -159,12 +159,31 @@ alone only for `find_symbol` (2,750 against 6,250), `mixed_addsub`
 (4,250 against 4,500) and `ring_direct`. The full table is in
 `results/summary.md`.
 
-**Written steps for the skills one pass cannot teach.** `traces.py`
-writes steps for the thirteen multi-step skills above and `binary_dec`,
-each line a fact the model learns alone; `traces.check` verifies every
-line. Long division, for example:
-`248//8` → `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace` arm runs
-them (`cloud-trace.yml`, results pending).
+**Written steps teach ten of the thirteen.** `traces.py` writes steps
+for the multi-step skills one pass cannot teach, each line a fact the
+model learns alone, and `traces.check` verifies every line. With them
+(the `trace` arm: same model, prompt and budget; 39 runs, $0.35), ten
+are learned in all 3 seeds:
+
+| skill | written steps, median steps to 90% | one pass | longer inputs, with steps |
+|---|---:|---|---:|
+| `binary_enc` | 500 | best 41% | 23% |
+| `binary_dec` | 500 | 2/3, 3,250 | 26% |
+| `shift_byte` | 750 | best 79% | 99% |
+| `div_mod` | 1,000 | 1/3 | 93% |
+| `ring_direct` | 1,000 | 1/3 | 3% |
+| `collatz_steps` | 1,000 | best 54% | 68% |
+| `paren_expr` | 1,250 | best 61% | 96% |
+| `mul_large` | 1,500 | best 71% | 12% |
+| `precedence_expr` | 1,750 | best 89% | 98% |
+| `div_floor` | 4,500 | best 83% | 88% |
+
+Long division, for example: `248//8` → `24//8=3 r0 ; 8//8=1 r0 ;
+248//8=31`. Three are not learned in 10,000 steps: `div_steps` (best
+76%), `progressions_next` (40–80%) and `progressions_nth` (79–89%); a
+second round records the model's mistakes in each result to find the
+line that fails. The catalogue now stands at 76 of 81 learned, in one
+pass or with written steps.
 
 ## Reproduce
 
