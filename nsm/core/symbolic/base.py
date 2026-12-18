@@ -28,6 +28,7 @@ class Record:
     k: int = 0               # partition: the divisor
     pos: int = 0             # ring: where the walk starts
     moves: tuple = ()        # ring: each move, signed
+    form: str = ""           # a kind in words: words, to_digits or from_digits
     variant: int = 0         # wording variant, the same in every language
 
     @property
@@ -44,7 +45,9 @@ class Kind:
     the length tier); `answer` is a string, a bool for a yes or no, or
     a tuple of strings, one per answer turn; `read(question)` gives the
     fields again from the question's text alone, or None. `show` prints
-    the sequence the way the kind writes it."""
+    the sequence the way the kind writes it. A kind in words says the
+    problems of its `sibling` in words; its `read(question, lang)` reads
+    them back in the language's words."""
     name: str
     category: str
     level: str
@@ -56,6 +59,7 @@ class Kind:
     needs: tuple[str, ...] = ()
     steps: bool = False      # the answer shows its steps; the prompt asks for them
     turns: bool = False      # told a move a turn: a question and an answer for each
+    sibling: str = ""        # a kind in words: the kind whose problems it says
 
 
 def spaced(items, sep: str = " ") -> str:

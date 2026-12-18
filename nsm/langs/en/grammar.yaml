@@ -178,6 +178,26 @@
       teens: {11: eleven, 12: twelve, 13: thirteen, 14: fourteen, 15: fifteen, 16: sixteen, 17: seventeen, 18: eighteen, 19: nineteen}
       tens: {20: twenty, 30: thirty, 40: forty, 50: fifty, 60: sixty, 70: seventy, 80: eighty, 90: ninety, 100: one hundred}
       compound: "{tens}-{units}"
+      # Past a hundred and in other cases (core/number_words.py), to
+      # 999 999: `zero`; `hundreds` before the rest of a number, joined by
+      # `hundred` (a hundred alone is `tens` 100: «cien», «ciento uno»);
+      # `thousand`: its `forms` by the `plural` category of its count, `lone`
+      # with no count said, `count` a count's last words where they differ
+      # («дві тисячі», «veintiún mil»), `said` and `rest` (`small`: a rest
+      # below a hundred). `plural`: a count's category, by the number itself
+      # (`is`) or its last digit (`ends`) where its last two are not `not`;
+      # any other is `other`. `cases`: another case, its `numbers` 0–19, the
+      # tens and the hundreds, `units` a unit inside a larger number where it
+      # differs, its `thousand`.
+      zero: zero
+      hundreds: {100: one hundred, 200: two hundred, 300: three hundred, 400: four hundred, 500: five hundred, 600: six hundred, 700: seven hundred, 800: eight hundred, 900: nine hundred}
+      hundred: "{hundreds} and {rest}"
+      thousand:
+        forms: {other: thousand}
+        lone: one thousand
+        said: "{count} {thousand}"
+        rest: "{thousands} {rest}"
+        small: "{thousands} and {rest}"
   # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
   # `full` and `half` make a time of an hour, {hour} the hour itself and
   # {next} the one after it, in the case named or the slot's own. `noun`
@@ -3295,3 +3315,69 @@
         - "Move {move}."
         - "Now move {move}."
         - "Then move {move}."
+    # Kinds with numbers in words (core/symbolic/words.py), the problems
+    # of their digit siblings: asked in words and answered in words; asked
+    # in words with one of `digits` after the question, and answered in
+    # digits as the sibling answers; or asked in digits and answered in
+    # words. `asks`, per kind: the question in words (`words`) and in
+    # digits (`digits`). In `words`, {a}, {b} are numbers in words, {a:gen}
+    # in the genitive (`arithmetic.words.cases`), {terms} the terms of a
+    # sum apart by `terms`, {seq} numbers apart by `list`; in `digits` the
+    # same in digits, {expr}, {seq} and {n} as the sibling prints them. The
+    # numbers of a question come in the order of the problem. `answers`
+    # say an answer: {a}, {b}, {c} its numbers in words; steps apart by
+    # `steps`.
+    words:
+      digits: ["Answer in digits.", "Write it in digits.", "Give the answer in digits."]
+      terms: " plus "
+      list: ", "
+      steps: "; "
+      answers:
+        remainder: "{a}, remainder {b}"
+        plus: "{a} plus {b} is {c}"
+        minus: "{a} minus {b} is {c}"
+      asks:
+        count_words:
+          words: ["Count from {a} to {b}.", "Count up from {a} to {b}."]
+          digits: ["Count from {a} to {b} in words.", "Write the numbers from {a} to {b} in words."]
+        continue_count_words:
+          words: ["The count goes {seq}. What number comes next?", "{seq}… What comes next?"]
+          digits: ["The count goes {seq}. Write the next number in words.", "Here is a count: {seq}. What comes next? Answer in words."]
+        add_small_words:
+          words: ["What is {terms}?", "How much is {terms}?"]
+          digits: ["What is {expr}? Answer in words.", "Write in words how much {expr} is."]
+        add_100_words:
+          words: ["What is {terms}?", "How much does {terms} make?"]
+          digits: ["What is {expr}? Answer in words.", "Write the sum {expr} in words."]
+        sub_small_words:
+          words: ["What is {a} minus {b}?", "How much is {a} minus {b}?"]
+          digits: ["What is {expr}? Answer in words.", "Write the difference {expr} in words."]
+        compare_words:
+          words: ["Which is greater, {a} or {b}?", "Which number is larger: {a} or {b}?"]
+          digits: ["Which number is larger: {a} or {b}? Answer in words.", "Say in words which is greater, {a} or {b}."]
+        mul_table_words:
+          words: ["What is {a} times {b}?", "What is {a} multiplied by {b}?"]
+          digits: ["What is {expr}? Answer in words.", "Write the answer to {expr} in words."]
+        div_rem_words:
+          words: ["Divide {a} by {b}, with a remainder.", "What is {a} divided by {b}, with the remainder?"]
+          digits: ["Divide with a remainder: {expr}. Answer in words.", "Write in words the quotient and the remainder of {expr}."]
+        div_mod_words:
+          words: ["What is the remainder when {a} is divided by {b}?", "What remainder is left when you divide {a} by {b}?"]
+          digits: ["What is the remainder when {a} is divided by {b}? Answer in words.", "Write the result in words: {expr}."]
+        mul_tens_words:
+          words: ["What is {a} times {b}?", "Multiply {a} by {b}."]
+          digits: ["What is {expr}? Answer in words.", "Write the answer to {expr} in words."]
+        digit_sum_words:
+          words: ["What is the sum of the digits of {a}?", "Add up the digits of {a}."]
+          digits: ["Add up the digits {seq} and say the sum in words.", "What is the sum of the digits {seq}? Answer in words."]
+        is_prime_words:
+          words: ["Is {a} a prime number?", "Is {a} prime?"]
+        add_column_words:
+          words: ["Add {a} and {b} by place value: the tens first, then the ones, then both together.", "How do you add {a} and {b}? Add the tens, then the ones, then put them together."]
+          digits: ["Say in words how to find {expr}: the tens first, then the ones, then both together.", "Find {expr} by place value and write the steps in words."]
+        sub_column_words:
+          words: ["Find {a} minus {b} by place value: the tens first, then the ones, then both together.", "What is {a} minus {b}? Take away the tens, then the ones, then put them together."]
+          digits: ["Say in words how to find {expr}: the tens first, then the ones, then both together.", "Find {expr} by place value and write the steps in words."]
+        progressions_words:
+          words: ["What number comes next: {seq}?", "The numbers go {seq}. What comes next?"]
+          digits: ["What number comes next: {seq}? Answer in words.", "Say the next number in words: {seq}."]

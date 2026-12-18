@@ -56,6 +56,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from nsm.core import number_words
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Concept, Entity, Library, Prop
 
@@ -405,18 +406,6 @@ def number(lang: Language, n: int) -> str:
     """A number said on its own: «один», «uno» (not «un»), "one"; past
     ten from `words`: a teen, a ten, or a ten and a unit in the
     language's `compound` — «двадцять три», "twenty-three", «treinta y
-    uno»; `numbers` says any of them otherwise («veintitrés»)."""
-    if own := lang.arithmetic.get("numbers", {}).get(str(n)):
-        return own
-    if n <= TOP:
-        numeral = lang.numerals[str(n)]
-        while isinstance(numeral, dict):          # by case, then by gender
-            numeral = numeral.get("nom") or numeral["m"]
-        return numeral
-    words = lang.arithmetic["words"]
-    if n < 20:
-        return words["teens"][str(n)]
-    tens, units = divmod(n, 10)
-    if not units:
-        return words["tens"][str(n)]
-    return words["compound"].format(tens=words["tens"][str(tens * 10)], units=number(lang, units))
+    uno»; `numbers` says any of them otherwise («veintitrés»). The
+    same words say any number to 999 999 (core/number_words.py)."""
+    return number_words.say(lang, n)

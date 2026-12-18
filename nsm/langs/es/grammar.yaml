@@ -205,6 +205,26 @@
       teens: {11: once, 12: doce, 13: trece, 14: catorce, 15: quince, 16: dieciséis, 17: diecisiete, 18: dieciocho, 19: diecinueve}
       tens: {20: veinte, 30: treinta, 40: cuarenta, 50: cincuenta, 60: sesenta, 70: setenta, 80: ochenta, 90: noventa, 100: cien}
       compound: "{tens} y {units}"
+      # Past a hundred and in other cases (core/number_words.py), to
+      # 999 999: `zero`; `hundreds` before the rest of a number, joined by
+      # `hundred` (a hundred alone is `tens` 100: «cien», «ciento uno»);
+      # `thousand`: its `forms` by the `plural` category of its count, `lone`
+      # with no count said, `count` a count's last words where they differ
+      # («дві тисячі», «veintiún mil»), `said` and `rest` (`small`: a rest
+      # below a hundred). `plural`: a count's category, by the number itself
+      # (`is`) or its last digit (`ends`) where its last two are not `not`;
+      # any other is `other`. `cases`: another case, its `numbers` 0–19, the
+      # tens and the hundreds, `units` a unit inside a larger number where it
+      # differs, its `thousand`.
+      zero: cero
+      hundreds: {100: ciento, 200: doscientos, 300: trescientos, 400: cuatrocientos, 500: quinientos, 600: seiscientos, 700: setecientos, 800: ochocientos, 900: novecientos}
+      hundred: "{hundreds} {rest}"
+      thousand:
+        forms: {other: mil}
+        lone: mil
+        count: {1: un, 21: veintiún}
+        said: "{count} {thousand}"
+        rest: "{thousands} {rest}"
   # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
   # `full` and `half` make a time of an hour, {hour} the hour itself and
   # {next} the one after it, in the case named or the slot's own. `noun`
@@ -3351,3 +3371,69 @@
         - "Muévete {move}."
         - "Ahora muévete {move}."
         - "Luego muévete {move}."
+    # Kinds with numbers in words (core/symbolic/words.py), the problems
+    # of their digit siblings: asked in words and answered in words; asked
+    # in words with one of `digits` after the question, and answered in
+    # digits as the sibling answers; or asked in digits and answered in
+    # words. `asks`, per kind: the question in words (`words`) and in
+    # digits (`digits`). In `words`, {a}, {b} are numbers in words, {a:gen}
+    # in the genitive (`arithmetic.words.cases`), {terms} the terms of a
+    # sum apart by `terms`, {seq} numbers apart by `list`; in `digits` the
+    # same in digits, {expr}, {seq} and {n} as the sibling prints them. The
+    # numbers of a question come in the order of the problem. `answers`
+    # say an answer: {a}, {b}, {c} its numbers in words; steps apart by
+    # `steps`.
+    words:
+      digits: ["Responde con cifras.", "Escríbelo con cifras.", "Usa cifras."]
+      terms: " más "
+      list: ", "
+      steps: "; "
+      answers:
+        remainder: "{a}, resto {b}"
+        plus: "{a} más {b} da {c}"
+        minus: "{a} menos {b} da {c}"
+      asks:
+        count_words:
+          words: ["Cuenta de {a} a {b}.", "Cuenta desde {a} hasta {b}."]
+          digits: ["Cuenta de {a} a {b} con palabras.", "Escribe con palabras los números de {a} a {b}."]
+        continue_count_words:
+          words: ["La cuenta va así: {seq}. ¿Qué número sigue?", "{seq}… ¿Qué viene después?"]
+          digits: ["La cuenta va así: {seq}. Escribe con palabras el número siguiente.", "Así va la cuenta: {seq}. ¿Qué número sigue? Responde con palabras."]
+        add_small_words:
+          words: ["¿Cuánto es {terms}?", "¿Cuánto da {terms}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras cuánto es {expr}."]
+        add_100_words:
+          words: ["¿Cuánto es {terms}?", "Calcula {terms}."]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras la suma {expr}."]
+        sub_small_words:
+          words: ["¿Cuánto es {a} menos {b}?", "¿Cuánto da {a} menos {b}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras la resta {expr}."]
+        compare_words:
+          words: ["¿Qué número es mayor, {a} o {b}?", "¿Cuál es mayor: {a} o {b}?"]
+          digits: ["¿Qué número es mayor, {a} o {b}? Responde con palabras.", "Di con palabras cuál es mayor: {a} o {b}."]
+        mul_table_words:
+          words: ["¿Cuánto es {a} por {b}?", "¿Cuánto es {a} multiplicado por {b}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras el producto {expr}."]
+        div_rem_words:
+          words: ["Divide {a} entre {b}, con resto.", "¿Cuánto es {a} entre {b}, con resto?"]
+          digits: ["Divide con resto: {expr}. Responde con palabras.", "Escribe con palabras el cociente y el resto de {expr}."]
+        div_mod_words:
+          words: ["¿Cuál es el resto de dividir {a} entre {b}?", "¿Qué resto queda al dividir {a} entre {b}?"]
+          digits: ["¿Cuál es el resto de dividir {a} entre {b}? Responde con palabras.", "Escribe con palabras el resultado: {expr}."]
+        mul_tens_words:
+          words: ["¿Cuánto es {a} por {b}?", "Multiplica {a} por {b}."]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras el producto {expr}."]
+        digit_sum_words:
+          words: ["¿Cuánto suman las cifras de {a}?", "Suma las cifras del número {a}."]
+          digits: ["Suma las cifras {seq} y di el resultado con palabras.", "¿Cuánto suman las cifras {seq}? Responde con palabras."]
+        is_prime_words:
+          words: ["¿El número {a} es primo?", "¿Es primo el {a}?"]
+        add_column_words:
+          words: ["Calcula {a} más {b} por partes: primero las decenas, luego las unidades y después todo junto.", "¿Cómo se suma {a} más {b}? Suma las decenas, luego las unidades y después júntalas."]
+          digits: ["Explica con palabras cómo calcular {expr}: primero las decenas, luego las unidades y después todo junto.", "Calcula {expr} por partes y escribe los pasos con palabras."]
+        sub_column_words:
+          words: ["Calcula {a} menos {b} por partes: primero las decenas, luego las unidades y después todo junto.", "¿Cómo se resta {a} menos {b}? Resta las decenas, luego las unidades y después júntalas."]
+          digits: ["Explica con palabras cómo calcular {expr}: primero las decenas, luego las unidades y después todo junto.", "Calcula {expr} por partes y escribe los pasos con palabras."]
+        progressions_words:
+          words: ["¿Qué número sigue: {seq}?", "Los números van así: {seq}. ¿Cuál es el siguiente?"]
+          digits: ["¿Qué número sigue: {seq}? Responde con palabras.", "Di con palabras el número siguiente: {seq}."]

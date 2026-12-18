@@ -119,6 +119,15 @@ prop's count: `num` («дві груші»), `more` («ще дві груші»,
 pears", «dos peras más») and `kind` — the noun alone, for «Скільки
 груш…?». None of them ever becomes a pronoun.
 
+A number said on its own, past ten, comes from `arithmetic.words`
+(`core/number_words.py`): the teens, the tens and a language's
+`compound` to a hundred («двадцять три», "twenty-three", «treinta y
+uno»), then the hundreds and a thousand, whose form follows its count by
+a `plural` rule written as data («дві тисячі», «п'ять тисяч»,
+«dwadzieścia jeden tysięcy»), to 999 999. Ukrainian and Polish give the
+genitive too (`cases.gen`: «від сорока», «od trzydziestu siedmiu»), and
+`number_words.read` finds the numbers a text says in the same words.
+
 ## Places
 
 Prepositions of place are grammar as well. `spots` gives a frame per

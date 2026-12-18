@@ -1,9 +1,11 @@
-# Symbolic records: symbols as written, in four categories
+# Symbolic records: symbols as written, and numbers in words
 
-`symbolic` (`nsm/core/symbolic/`) is one record type with 79 kinds in
-four categories: the skills of the symbolic-foundations pilot
+`symbolic` (`nsm/core/symbolic/`) is one record type with 94 kinds in
+five categories: the skills of the symbolic-foundations pilot
 (`experiments/catalogue/cases.py`, 81 skills, levels L0–L4), but for two
-that no corpus record can hold ([Left out](#left-out)). Every record is a
+that no corpus record can hold ([Left out](#left-out)), and fifteen kinds
+that say the problems of fifteen of them in words
+([Numbers in words](#numbers-in-words)). Every record is a
 short dialogue — one task asked, one answer, or a move a turn on a ring —
 in the corpus's own `>`/`<` shape, so `nsm.chat` renders it as chat
 messages unchanged. The same problem is told in English, Ukrainian,
@@ -36,6 +38,12 @@ intent (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`/`symbolic.turns`).
 < 4.
 > Then move +3.
 < 1.
+
+> Скільки буде сім помножити на сім?
+< Сорок дев'ять.
+
+> What is 5*9? Answer in words.
+< Forty-five.
 ```
 
 ## Kinds and levels
@@ -146,6 +154,32 @@ The examples are records of the release.
 | `paren_fix_position` | L2 | answer | `> Compute: In ()(()( one bracket is wrong. Give its position number.` → `< 6.` |
 | `paren_expr` | L3 | steps | `> Step by step: 3*(12-11)+3, innermost brackets first.` → `< 12-11=1 ; 3*1=3 ; 3+3=6 ; 3*(12-11)+3=6.` |
 
+### Words
+
+Each kind says the problems of its sibling (its only `needs`) and has
+the sibling's level. The answer column says the forms a kind is told in
+([Numbers in words](#numbers-in-words)): asked in words and answered in
+words, asked in words and answered in digits, asked in digits and
+answered in words.
+
+| kind | sibling | level | answer | example |
+|---|---|---|---|---|
+| `count_words` | `count_up` | L0 | three forms | `> Count from one to five.` → `< One, two, three, four, five.` |
+| `continue_count_words` | `continue_count` | L0 | three forms | `> The count goes 4 5 6. Write the next number in words.` → `< Seven.` |
+| `add_small_words` | `add_small` | L1 | three forms | `> How much is nine plus zero? Answer in digits.` → `< 9.` |
+| `add_100_words` | `add_100` | L1 | three forms | `> What is 5+57? Answer in words.` → `< Sixty-two.` |
+| `sub_small_words` | `sub_small` | L1 | three forms | `> What is ten minus six?` → `< Four.` |
+| `compare_words` | `compare_vals` | L1 | three forms | `> Say in words which is greater, 91 or 21.` → `< Ninety-one.` |
+| `mul_table_words` | `mul_table` | L1 | three forms | `> What is two times eight?` → `< Sixteen.` |
+| `div_rem_words` | `div_floor` | L2 | three forms | `> Divide sixty-two by six, with a remainder.` → `< Ten, remainder two.` |
+| `div_mod_words` | `div_mod` | L2 | three forms | `> What is the remainder when ten is divided by seven?` → `< Three.` |
+| `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply ninety-two by twenty. Answer in digits.` → `< 1840.` |
+| `digit_sum_words` | `digit_sum` | L2 | three forms | `> What is the sum of the digits of nine hundred and ten?` → `< Ten.` |
+| `is_prime_words` | `is_prime` | L2 | in words | `> Is ten prime?` → `< No.` |
+| `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
+| `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
+| `progressions_words` | `progressions_next` | L3 | three forms | `> The numbers go eight, ten, twelve, fourteen, sixteen. What comes next?` → `< Eighteen.` |
+
 ## Prompts and answers
 
 **Every output is decidable from its prompt** (rule 13 of
@@ -200,6 +234,102 @@ division with its remainder, a doubling with its bit) on fresh draws of
 every step kind; `nsm.validate` works every answer out again from the
 question alone.
 
+## Numbers in words
+
+The skills above are written in digits and symbols, and the rest of the
+corpus says its numbers in words; with no notation in common, symbolic
+records do not help natural text (F10). The `words` kinds
+(`nsm/core/symbolic/words.py`) are the bridge: the same problem in
+digits and in words.
+
+```text
+> Помнож дев'ять на дев'ять.
+< Вісімдесят один.
+
+> Скільки буде сім помножити на шість? Відповідь дай цифрами.
+< 42.
+
+> Запиши словами добуток 8*7.
+< П'ятдесят шість.
+
+> Яка остача від ділення двохсот тридцяти восьми на дев'ять?
+< Чотири.
+
+> Тринадцять помножити на тисячу — це скільки?
+< Тринадцять тисяч.
+
+> Від сорока шести відніми двадцять один по розрядах: спершу десятки, потім одиниці, тоді разом.
+< Сорок мінус двадцять буде двадцять; шість мінус один буде п'ять; двадцять плюс п'ять буде двадцять п'ять.
+
+> Policz od jednego do pięciu.
+< Jeden, dwa, trzy, cztery, pięć.
+
+> Divide con resto: 302//6. Responde con palabras.
+< Cincuenta, resto dos.
+```
+
+**One problem, one key.** A kind in words draws its problems with its
+sibling's generator (`digit_sum_words` stops at six digits), and a
+record keeps the sibling's fields, so `canonical_key` and `is_test` are
+the same for `mul_table_words` «сім помножити на шість» and `mul_table`
+`7*6`: a test problem is test in every form. `Record.form` is no part of
+the key.
+
+**Three forms, and the prompt says which answer.** A record is told in
+one of three forms, drawn half `words` and a quarter each of the others:
+
+- `words`: asked in words, answered in words («Помнож дев'ять на
+  дев'ять.» → «Вісімдесят один.»);
+- `to_digits`: asked in words, with a sentence after the question that
+  asks for digits («Пиши цифрами.», "Answer in digits."), answered as the
+  sibling answers: `42`, `49 r3` for a division with its remainder, the
+  column trace for `add_column_words`;
+- `from_digits`: asked in the sibling's notation («8*7», «107//6»,
+  «4 8 6»), the question asking for words («Відповідай словами.»).
+
+A question answers in the form its numbers are said in unless it asks
+for the other, as the corpus's `arithmetic` records do («Скільки буде
+шість помножити на сім?» → «Сорок два.», «6 · 7» → `42`): rule 13 holds
+(`nsm.test_symbolic` checks that no wording, its numbers said one way,
+is answered both in words and in digits). `is_prime_words` is asked in
+words only: its answer is a yes or no either way.
+
+**Steps in words.** Column addition and subtraction are said the way a
+person works them out aloud: the tens, the units, then both together
+(«сорок мінус двадцять буде двадцять; шість мінус один буде п'ять;
+двадцять плюс п'ять буде двадцять п'ять»), every line a fact a
+model learns alone, as in the digit trace. Asked for digits, the same
+question is answered with the digit trace of `add_column`. The other
+step kinds are not said in words: a long division, a product a digit at
+a time or an expression with precedence is no longer something people
+say.
+
+**The words are data.** The numbers come from `core/number_words.py`,
+which says any whole number from 0 to 999 999 from the grammar's
+`arithmetic.words` (the words the `arithmetic` records already used to
+a hundred, now with the hundreds and a thousand): a thousand agrees with
+its count («дві тисячі», «п'ять тисяч», «двадцять одна тисяча»;
+«dwa tysiące», «dwadzieścia jeden tysięcy»; «veintiún mil»), a hundred
+alone is «cien» and before more «ciento», and Ukrainian and Polish say
+a number in the genitive where a preposition needs it (`cases.gen`:
+«від сорока», «od trzydziestu siedmiu», «dwudziestu jeden» with the
+last «jeden» unchanged). The questions and the answers are the
+grammar's `symbolic.words`: per kind a question in words (`{a:gen}`
+names the case) and one in digits, the sentences that ask for digits,
+and the answers («{a}, остача {b}», «{a} плюс {b} буде {c}»). Ukrainian
+says «на тисячу» in the accusative (`cases.acc`, the thousand alone: the
+other numbers are said as the nominative).
+
+**Read back from the words.** `nsm.validate` reads every question again
+in the language's own words: `number_words.read` finds the numbers a
+text says, in order, the longest phrase first, the parts of one number
+in one case («від сорока два» is 40 and 2), a joining word only where
+the language puts one («treinta y uno», "one hundred and five",
+"twenty-three"), and a count form only before a thousand («одна»,
+«veintiún»). Digits in the question make it `from_digits`; a question
+ending in one of the sentences that ask for digits is `to_digits`. The
+answer is then worked out again and compared, word for word.
+
 ## Left out
 
 Two of the pilot's 81 skills cannot be written as a corpus record:
@@ -217,8 +347,9 @@ the numbers, only with spaces or commas.
 
 ## Records per kind
 
-40 records of each kind in each language, as before: 3,160 a language,
-about 2.4% of the train tokens (0.7% with 27 kinds; measured with the
+40 records of each kind in each language, as before: 3,760 a language,
+about 2.8% of the train tokens, of which the kinds in words are 0.4
+points (2.4% before them, 0.7% with 27 kinds; measured with the
 `bpe8k-d0.13.0-chat` tokenizer). Forty show every frame and clause of a
 kind in each of its length tiers several times, and put about two
 records of each kind in `valid`. The share stays below the 5% at which
@@ -250,8 +381,12 @@ assert not symbolic.is_test(sample.record) and symbolic.is_test(held.record)
 ```
 
 - `KINDS`: name → `Kind` with `category`, `level`, `intent`, `needs`
-  (the pilot's prerequisites), `steps` (the answer shows its steps) and
-  `turns` (`ring_multiturn`, a move a turn).
+  (the pilot's prerequisites), `steps` (the answer shows its steps),
+  `turns` (`ring_multiturn`, a move a turn) and `sibling` (a kind in
+  words: the kind whose problems it says; its `category` is `words`).
+  A trainer that streams every kind of `KINDS` draws the kinds in words
+  too, with no change; one that wants the pilot's skills alone leaves
+  out the kinds whose `category` is `words`.
 - `draw(kind, rng, lang, split="train")` → `Sample`: `text` (the corpus
   record), `turns` (its (question, answer) pairs; one for every kind but
   `ring_multiturn`), `messages` (the same as `nsm.chat.messages_of(text)`),
@@ -260,7 +395,8 @@ assert not symbolic.is_test(sample.record) and symbolic.is_test(held.record)
   order does not change it (the operands of a sum, a product or a gcd,
   the numbers compared, sorted or whose digits are added). Kinds that
   ask about the same problem share its key: `23+45` in `add_100` and
-  `45+23` in `add_column` are one problem.
+  `45+23` in `add_column` are one problem, and so is «двадцять три плюс
+  сорок п'ять» in `add_100_words`, in any of its forms.
 - `is_test(record)`: a sixteenth of the keys (`TEST_SHARE`, as
   `experiments/catalogue/run.py`). `is_fact(kind)`: a kind of at most 150
   problems (`FACT_LIMIT`; 13 kinds, such as `mul_table` and `count_up`)
