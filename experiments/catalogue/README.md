@@ -143,7 +143,7 @@ so a gain can show:
 
 | verdict | targets with room | all targets |
 |---|---:|---:|
-| learned only after the prerequisites (`ring_direct`) | 1 | 1 |
+| learned only after the prerequisites by the median rule (`ring_direct`: 2/3 seeds, against 1/3 alone and 1/3 after scrambled drills) | 1 | 1 |
 | target phase at most 0.8 of alone, and shorter than after scrambled drills | 6 | 9 |
 | neutral | 6 | 41 |
 | slower | 5 | 12 |
@@ -155,8 +155,10 @@ Where drills help, the text shape does much of it: `paren_eval` takes
 4,750 steps alone, 750 after scrambled drills and 250 after real
 ones; in 9 of the 31, scrambled drills alone cut the target phase by
 a fifth or more. Counting the drill steps, drills first beat learning
-alone only for `find_symbol` (2,750 against 6,250), `mixed_addsub`
-(4,250 against 4,500) and `ring_direct`. The full table is in
+alone only for `find_symbol` (2,750 against 6,250) and `mixed_addsub`
+(4,250 against 4,500). `ring_direct` reaches 90% in 2 of 3 seeds after
+real prerequisites, 1 of 3 after scrambled ones and 1 of 3 alone: no
+evidence that the prerequisites unlock it. The full table is in
 `results/summary.md`.
 
 **C3: one model for all 81 skills; curricula forget.** One model trained

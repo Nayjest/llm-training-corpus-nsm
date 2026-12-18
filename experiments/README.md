@@ -142,15 +142,16 @@ are optimiser steps at batch 256.
   the pilot's graph (76), the prerequisites were trained first to 95%,
   then the target with 20% replay, against the same steps of drills
   with scrambled answers. None of the thirteen multi-step skills one
-  pass cannot teach is learned this way (`ring_direct` reaches 90% in
-  2 of 3 seeds at 9,750 steps, the scrambled control never). Of the 31
-  targets slow enough to show a gain (1,000 steps alone or more), 7
-  learn faster in their own phase after real drills than both alone
-  and after scrambled ones (`paren_eval` 250 steps against 4,750 alone
+  pass cannot teach is learned this way: `ring_direct` reaches 90% in
+  2 of 3 seeds after real prerequisites (8,750 and 9,750 steps), in 1
+  of 3 after scrambled ones (8,000) and in 1 of 3 alone (6,250), which
+  is no evidence of unlocking. Of the 31 targets slow enough to show a
+  gain (1,000 steps alone or more), 6 learn faster in their own phase
+  after real drills than both alone and after scrambled ones (`paren_eval` 250 steps against 4,750 alone
   and 750 after scrambled drills). In 9 of the 31, scrambled drills
   alone already cut the target phase by a fifth or more. Counting the
-  drill steps, drills first beat learning alone only for `find_symbol`,
-  `mixed_addsub` and `ring_direct`. With F4: a skill's prerequisites
+  drill steps, drills first beat learning alone only for `find_symbol`
+  and `mixed_addsub`. With F4: a skill's prerequisites
   help when they are lines of its trace, not when they are trained
   beside it.
 - **F16. Written steps teach what one pass cannot.** For the thirteen
