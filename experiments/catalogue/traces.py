@@ -233,16 +233,19 @@ def wide_div_steps(rng) -> tuple[dict, str]:
 
 def wide_progression(nth: bool) -> Callable:
     """Progressions with first terms to 99 and steps to 30 (the pilot: 20
-    and 9), geometric ones with first terms to 20: about 3,000 problems
-    instead of 198, so the sums and differences of a trace recur."""
+    and 9): about 3,000 arithmetic problems instead of 180, so the sums
+    and differences of a trace recur. Geometric next terms: first terms
+    to 99 and ratios to 5 (396 problems; with the pilot's 40, the few
+    held out are never learned); geometric n-th terms keep first terms
+    to 20 and ratios 2–3, which n = 6..9 makes 160 problems."""
     def draw(rng) -> tuple[dict, str]:
         if rng.random() < 0.5:
             a, d = rng.randint(1, 99), rng.randint(1, 30)
             seq = [a + i * d for i in range(5)]
             payload = {"seq": seq, "sep": ", ", "kind": "arith", "d": d}
             at = rng.randint(6, 12) if nth else 6
-        else:
-            a, d = rng.randint(1, 20), rng.randint(2, 3)
+        else:   # the next term: 396 geometric problems; the n-th: 40, times n = 6..9
+            a, d = (rng.randint(1, 20), rng.randint(2, 3)) if nth else (rng.randint(1, 99), rng.randint(2, 5))
             seq = [a * d ** i for i in range(5)]
             payload = {"seq": seq, "sep": ", ", "kind": "geom", "d": d}
             at = rng.randint(6, 9) if nth else 6

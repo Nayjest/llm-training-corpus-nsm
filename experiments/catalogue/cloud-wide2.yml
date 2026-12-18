@@ -1,0 +1,12 @@
+# Catalogue, `wide` arm, progressions_next with 396 geometric problems instead of 40:
+# python -m training.cloud up experiments/catalogue/cloud-wide2.yml (3 seeds, one machine).
+runs:
+  - command: python -m experiments.catalogue.run --tag c1wide2 --arms wide --skills progressions_next --jobs 3
+    name: wide2
+    results: experiments/catalogue/results/c1wide2
+machines: 1
+budget: 0.3
+max_hours: 2
+offer:
+  cpu_cores: 8
+dashboard_port: 8802
