@@ -777,9 +777,13 @@ line, `87//9=9 r6`, which two seeds write as `87//9=9 r8`. For
 `progressions_next` every held-out record has such a line. This is the
 pilot's fact table held out again (§4.1), now inside a trace. Lines
 built from earlier lines are written right even when unseen, such as
-the products and sums of `precedence_expr`. On wider generators, or
-with a prompt that decides the answer, the rest are learned in all 3
-seeds:
+the products and sums of `precedence_expr`. Counting the steps a
+held-out `div_steps` record needs (the only line of a one-line
+problem, every line before the answer of a longer one), 1,544 of 3,000
+test records need a step that none of 20,000 training records shows
+on the pilot's generator, and none do on a wider one (divisors 2–12,
+quotients 3–60). On wider generators, or with a prompt that decides
+the answer, the rest are learned in all 3 seeds:
 
 | skill | change | median steps to 90% |
 |---|---|---:|
