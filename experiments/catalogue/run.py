@@ -44,6 +44,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from experiments.catalogue import cases as P
+from experiments.catalogue.traces import TRACES
 from experiments.skill_unlock.run import Run, encode, parser
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
@@ -51,8 +52,9 @@ P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
 HERE = Path(__file__).resolve().parent
 SKILLS = tuple(P.CASES)
 ARMS = ("canonical", "lsb", "surface")
-# `surface_fixed`: the surface with the format choice made decidable (F12); not in the C1 grid
-EXTRA_ARMS = ("surface_fixed",)
+# Not in the C1 grid: `surface_fixed`, the surface with the format choice made
+# decidable (F12); `trace`, written steps for the skills C1 could not teach (`traces.py`)
+EXTRA_ARMS = ("surface_fixed", "trace")
 SEEDS = (0, 1, 2)
 BUDGET = 10_000
 SETTLE = 1_000
@@ -121,7 +123,8 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
     `surface` draws the language, header, frame and clause as the pilot did.
     `surface_fixed` is the same, except that a record whose answer thinks in
     `<think>` says so in its system line: the pilot gave `chat` and
-    `chat_think` one prompt for two output shapes (F12)."""
+    `chat_think` one prompt for two output shapes (F12). `trace` is
+    `canonical` with the written steps of `traces.py` as the output."""
     payload, answer, sc = problem(skill, rng, split, scale)
     surface = arm in ("surface", "surface_fixed")
     lang = rng.choice(P.LANGS) if surface else "en"
@@ -147,6 +150,8 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
             prompt = prompt.replace(strings["chat_system"], strings["chat_think_system"], 1)
         return rec, prompt, output
     prompt, output = prompt + "\n< ", answer
+    if arm == "trace" and skill in TRACES:
+        output = TRACES[skill](payload, answer)
     if arm == "lsb":
         prompt, output = lsb(prompt), lsb(output)
     return rec, prompt, output
@@ -185,6 +190,8 @@ def examples(skill: str, arm: str, n: int = 3) -> list[dict]:
 
 def run_one(a) -> dict:
     a.vocab, a.pos = "bytes", "rope"
+    if a.arm == "trace":
+        a.ctx = max(a.ctx, 2048)   # a Collatz trace runs to 1,900 bytes; rotary positions add no weights
     run = CatalogueRun(a)
     level, intent, needs = P.CASES[a.skill]
     first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])

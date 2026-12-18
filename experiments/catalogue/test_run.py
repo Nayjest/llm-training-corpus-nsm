@@ -70,6 +70,22 @@ class Records(unittest.TestCase):
         _, prompt, output = C.make("is_prime", "surface_fixed", random.Random(1), "train")
         self.assertNotIn("<think>", prompt + output)   # no trace, no thinking, the old line
 
+    def test_traces_end_in_the_answer_and_every_line_holds(self):
+        from experiments.catalogue.traces import TRACES, check
+        for skill in TRACES:
+            rng = random.Random(11)
+            for scale in (None, "extrapolate"):
+                for _ in range(150):
+                    seed = rng.random()
+                    _, _, plain = C.make(skill, "canonical", random.Random(seed), "train", scale)
+                    _, _, trace = C.make(skill, "trace", random.Random(seed), "train", scale)
+                    self.assertEqual(check(trace), [], skill)
+                    last = trace.split(" ; ")[-1]
+                    self.assertTrue(last.endswith(plain.split(" ; ")[-1].split("=")[-1].strip()) or
+                                    last.endswith(plain), (skill, trace, plain))
+        self.assertEqual(check("23//6=3 r5 ; 3*2+1=7 ; 87+4=91"), [])
+        self.assertEqual(check("23//6=3 r4 ; 3*2+1=8 ; 87+4=90"), ["23//6=3 r4", "3*2+1=8", "87+4=90"])
+
     def test_records_fit_the_context(self):
         rng = random.Random(8)
         for skill in C.SKILLS:
