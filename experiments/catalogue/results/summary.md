@@ -105,13 +105,13 @@ Median steps to 90% over 3 seeds, a seed that never got there counted at the 10,
 
 | verdict | targets |
 |---|---:|
-| only with | 0 |
-| helps | 8 |
-| neutral | 40 |
-| hurts | 11 |
-| neither | 11 |
+| only with | 1 |
+| helps | 9 |
+| neutral | 41 |
+| hurts | 12 |
+| neither | 13 |
 | no C1 yet | 0 |
-| all | 70 |
+| all | 76 |
 
 | target | level | prerequisites | alone (C1) | prerequisites first, all steps | target phase | target phase after scrambled | verdict |
 |---|---|---|---:|---:|---:|---:|---|
@@ -158,11 +158,11 @@ Median steps to 90% over 3 seeds, a seed that never got there counted at the 10,
 | `paren_complete` | L1 | paren_depth | 250 | 1.2k | 500 | 500 | hurts |
 | `div_floor` | L2 | mul_table, sub_small | >10.0k | >10.0k | >10.0k | >10.0k | neither |
 | `div_steps` | L2 | div_floor, sub_small | >10.0k | >10.0k | >10.0k | >10.0k | neither |
-| `binary_trace` | L2 | binary_enc, div_mod | 500 | 6.0k | 1.0k | 625 | hurts |
+| `binary_trace` | L2 | binary_enc, div_mod | 500 | 6.0k | 1.0k | 750 | hurts |
 | `powers_trace` | L2 | powers_small, mul_table | 250 | 500 | 250 | 250 | neutral |
 | `div_mod` | L2 | mul_table, div_floor | >10.0k | >10.0k | >10.0k | >10.0k | neither |
-| `binary_enc` | L2 | div_mod, partition | >10.0k | >10.0k | >10.0k |  | neither |
-| `binary_dec` | L2 | copy_digits | 3.2k | >10.0k | >10.0k | 1.0k | hurts |
+| `binary_enc` | L2 | div_mod, partition | >10.0k | >10.0k | >10.0k | >10.0k | neither |
+| `binary_dec` | L2 | copy_digits | 3.2k | >10.0k | >10.0k | >10.0k | hurts |
 | `hex_enc` | L2 | div_mod | 9.8k | >10.0k | >10.0k | >10.0k | hurts |
 | `oct_enc` | L2 | div_mod | >10.0k | >10.0k | >10.0k | >10.0k | neither |
 | `hex_dec` | L2 | copy_letters | 2.5k | 3.0k | 2.8k | 2.8k | neutral |
@@ -171,20 +171,26 @@ Median steps to 90% over 3 seeds, a seed that never got there counted at the 10,
 | `powers_small` | L2 | mul_table | 250 | 500 | 250 | 250 | neutral |
 | `primes_list` | L2 | div_mod | 250 | 5.2k | 250 | 250 | neutral |
 | `is_prime` | L2 | div_mod, primes_list | 250 | 5.2k | 250 | 250 | neutral |
-| `partition` | L2 | div_mod | 1.8k | 7.8k | 2.8k |  | hurts |
+| `partition` | L2 | div_mod | 1.8k | 7.5k | 2.5k | 2.2k | hurts |
 | `sort_seq` | L2 | compare_vals | 1.0k | 2.0k | 1.2k | 1.5k | hurts |
-| `digit_sum` | L2 | add_small | 1.2k | 1.5k | 1.2k | 1.5k | neutral |
+| `digit_sum` | L2 | add_small | 1.2k | 1.8k | 1.5k | 1.2k | neutral |
 | `digit_prod` | L2 | mul_table | 1.0k | 1.5k | 1.0k | 750 | neutral |
-| `mul_large` | L3 | mul_table, add_100 | >10.0k | >10.0k | >10.0k |  | neither |
+| `mul_large` | L3 | mul_table, add_100 | >10.0k | >10.0k | >10.0k | >10.0k | neither |
 | `mul_large_scratch` | L3 | mul_as_add, add_100 | 1.0k | 4.5k | 2.5k | 2.0k | hurts |
-| `add_column` | L3 | add_100 | 750 | 2.0k | 500 | 750 | helps |
-| `sub_column` | L3 | sub_small, add_column | 500 | 2.6k | 250 | 250 | neutral |
+| `add_column` | L3 | add_100 | 750 | 2.5k | 500 | 750 | helps |
+| `sub_column` | L3 | sub_small, add_column | 500 | 2.2k | 250 | 250 | neutral |
 | `precedence_expr` | L3 | mul_table, mixed_addsub | >10.0k | >10.0k | >10.0k | >10.0k | neither |
-| `paren_expr` | L3 | paren_eval, precedence_expr, paren_complete | >10.0k | >10.0k | >10.0k |  | neither |
+| `paren_expr` | L3 | paren_eval, precedence_expr, paren_complete | >10.0k | >10.0k | >10.0k | >10.0k | neither |
+| `bits_bytes` | L3 | binary_enc, powers_two | 250 | 5.2k | 250 | 250 | neutral |
 | `shift_byte` | L3 | bits_bytes | >10.0k | >10.0k | >10.0k | >10.0k | neither |
-| `progressions_next` | L3 | add_small, mul_table | >10.0k | >10.0k | >10.0k | 6.0k | neither |
+| `progressions_next` | L3 | add_small, mul_table | >10.0k | >10.0k | >10.0k | >10.0k | neither |
+| `progressions_nth` | L3 | progressions_next, mul_table | >10.0k | >10.0k | >10.0k | >10.0k | neither |
+| `gcd_small` | L3 | div_mod, primes_list | 3.2k | 6.8k | 1.8k | 2.0k | helps |
 | `paren_fix_position` | L2 | paren_depth, paren_complete | 250 | 1.0k | 250 | 250 | neutral |
+| `ring_direct` | L4 | nth_symbol, cyclic_next | >10.0k | 9.8k | 8.2k | >10.0k | only with |
+| `ring_multiturn` | L4 | ring_direct | 500 | 7.8k | 2.8k | 1.0k | hurts |
 | `factorial_val` | L4 | mul_table | 250 | 500 | 250 | 250 | neutral |
+| `collatz_steps` | L4 | partition, div_mod | >10.0k | >10.0k | >10.0k | >10.0k | neither |
 
 ## C3: one model for all skills
 
@@ -193,7 +199,11 @@ Skills passing 90% on 512 held-out records at the end of 40,000 steps (mean and 
 | model | schedule | seeds | skills passing at the end | passing on longer inputs | steps until 20 mastered | steps until 40 mastered | steps until 60 mastered |
 |---|---|---:|---:|---:|---:|---:|---:|
 | L4d128 | uniform mix | 3 | 50.0 (48–51) | 18.0 | 2.0k (3/3) | 5.0k (3/3) | never |
-| L4d128 | gated, with replay | 2 | 39.0 (34–44) | 13.0 | 2.0k (2/2) | 4.5k (2/2) | 33.5k (2/2) |
+| L4d128 | gated, with replay | 3 | 42.0 (34–48) | 13.7 | 2.0k (3/3) | 5.0k (3/3) | 32.0k (3/3) |
 | L4d128 | prerequisite graph | 3 | 41.0 (40–42) | 14.7 | 5.0k (3/3) | 9.0k (3/3) | 35.0k (3/3) |
-| L4d128 | learning progress | 2 | 40.5 (39–42) | 13.0 | 2.0k (2/2) | 4.0k (2/2) | 18.5k (2/2) |
+| L4d128 | learning progress | 3 | 42.0 (39–45) | 13.7 | 2.0k (3/3) | 4.0k (3/3) | 17.0k (3/3) |
+| L4d256 | uniform mix | 3 | 52.7 (52–54) | 20.7 | 2.0k (3/3) | 4.0k (3/3) | 33.0k (1/3) |
+| L4d256 | gated, with replay | 2 | 48.0 (48–48) | 17.0 | 2.0k (2/2) | 3.5k (2/2) | 16.0k (2/2) |
+| L4d256 | prerequisite graph | 3 | 46.7 (43–49) | 15.7 | 4.0k (3/3) | 9.0k (3/3) | 23.0k (3/3) |
+| L4d256 | learning progress | 2 | 45.0 (43–47) | 15.5 | 2.0k (2/2) | 3.5k (2/2) | 14.0k (2/2) |
 
