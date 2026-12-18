@@ -31,26 +31,35 @@ def mul_lines(a: int, b: int) -> list[str]:
 
 
 def long_division(a: int, b: int) -> list[str]:
-    """a//b one digit of a at a time: the remainder so far, times ten, plus
-    the next digit, divided by b (`23//6=3 r5`)."""
-    lines, rest = [], 0
-    for c in str(a):
+    """a//b as in long division: the leading digits that hold b at least
+    once, then the remainder so far, times ten, plus the next digit
+    (`24//8=3 r0 ; 8//8=1 r0`). Every line divides a number below 10*b."""
+    digits = str(a)
+    k = next((i for i in range(1, len(digits) + 1) if int(digits[:i]) >= b), len(digits))
+    q, rest = divmod(int(digits[:k]), b)
+    lines = [f"{digits[:k]}//{b}={q} r{rest}"]
+    for c in digits[k:]:
         cur = rest * 10 + int(c)
         q, rest = divmod(cur, b)
         lines.append(f"{cur}//{b}={q} r{rest}")
     return lines
 
 
+def ending(lines: list[str], last: str) -> str:
+    """The lines and the answer line, which is left out when the last
+    division already was the whole number (`21//5=4 r1`)."""
+    return " ; ".join(lines + ([] if lines[-1] == last else [last]))
+
+
 def div_trace(payload: dict, answer: str) -> str:
     a, op, b = re.fullmatch(r"(\d+)(//|%)(\d+)", payload["expr"]).groups()
-    lines = long_division(int(a), int(b))
-    return " ; ".join(lines + [f"{payload['expr']}={answer}"])
+    return ending(long_division(int(a), int(b)), f"{payload['expr']}={answer}")
 
 
 def div_steps_trace(payload: dict, answer: str) -> str:
     a, b = payload["a"], payload["b"]
     q, r = divmod(a, b)
-    return " ; ".join(long_division(a, b) + [f"{a}//{b}={q} r{r}"])
+    return ending(long_division(a, b), f"{a}//{b}={q} r{r}")
 
 
 def binary_enc_trace(payload: dict, answer: str) -> str:
