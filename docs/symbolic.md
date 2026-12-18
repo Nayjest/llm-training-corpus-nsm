@@ -482,7 +482,7 @@ wording enters train with the symbolic datasets rebuild, so
 `2026-12-12_qwen3-2xs_d0.11.0_s0` — qwen3-2xs (2.3M), seed 0, trained
 on vast.ai (RTX 3090, $0.03, 449 s) on datasets 0.11.0, the first
 release containing symbolic records. Valid bpc 0.216, valid answers
-75.5%, probe answers 71.9%; bench 133/327 overall. Within the same
+75.5%, probe answers 71.9%; bench 123/327 overall. Within the same
 run, symbolic answers score 63/205 (30.7%) on valid — alongside
 arithmetic 16.3%, numbers 36.2%, sequence 16.7%, spelling 22.3% — so
 the new type sits in the corpus's existing range rather than
@@ -497,9 +497,9 @@ and budget.
 
 The S-sized run (`2026-12-13_qwen3-s_d0.11.0_s0`, 8.9M, vast.ai
 $0.06, 972 s) is a different picture: valid bpc 0.184 / answers
-84.0%, probe 80.7%, bench 154/327 — and on symbolic records proper,
+84.0%, probe 80.7%, bench 142/327 — and on symbolic records proper,
 valid answers 149/205 (72.7%, against xs's 30.7%) with symbolic
-bench cases at 17/40 (brackets 4/4, calc 5/12, numbers 4/12,
+bench cases at 16/40 (brackets 4/4, calc 4/12, numbers 4/12,
 sequences 4/12; copy, column-subtraction traces, bracket completion
 and primality pass in every language). Size, which the screen
 showed helping nothing at fixed small budgets, matters at corpus
@@ -508,11 +508,11 @@ failed at 2.3M mostly holds at 8.9M.
 
 The largest run (`2026-12-13_qwen3-m_d0.11.0_s0`, 17.3M, vast.ai
 $0.09, 1,396 s) continues the scaling: valid bpc 0.182 / answers
-86.1%, probe 82.3%, bench 162/327 overall, and symbolic valid
+86.1%, probe 82.3%, bench 155/327 overall, and symbolic valid
 answers at 174/205 (84.9%) — xs 30.7% → S 72.7% → M 84.9% is the
 cleanest size gradient in the run table, on exactly the records
 this type added. Fresh-number bench cases do not follow, though:
-16/40 (calc 7/12, sequences 4/12, numbers 3/12, brackets 2/4),
+15/40 (calc 7/12, sequences 3/12, numbers 3/12, brackets 2/4),
 statistically the S result — valid records come from the
 generator's own distribution, bench numbers are outside its draws,
 and exact-trace matching is unforgiving (the recurring `6*7=47`

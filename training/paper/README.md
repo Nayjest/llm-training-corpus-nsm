@@ -105,7 +105,8 @@ On `valid`, `probe` and every 20th record of `train`, in each language:
   the words `train` never shows are counted.
 - **bench**: each case of `bench/cases/` asked as `bench/run.py` asks it
   (the text, "> question", "<"; greedy; the first line), scored by the
-  bench's own rules.
+  bench's own rules: an answer to a question is its first sentence, and
+  a reason given after it must be right too.
 - **Baselines**: `gzip -9` of each file, and the majority answer by the
   first two words of the question (from `train`) for `valid`, `probe`
   and `bench`.
@@ -135,7 +136,7 @@ tokenizer that makes no name a token, is in section 5.6; S on datasets
 | valid, answers given exactly | 86.2 ± 0.8% | 88.2 ± 0.8% | majority: 19.7% |
 | probe, answers given exactly | 62.2 ± 1.6% | 65.1 ± 1.5% | majority: 20.5% |
 | probe, without what train never shows (5.5) | 79.2 ± 2.0% | 82.8 ± 1.9% | majority: 26.1% |
-| bench, questions passed (220) | 49.1 ± 3.4% | 49.4 ± 1.0% | majority: 15.5% |
+| bench, questions passed (220) | 48.2 ± 3.9% | 49.1 ± 1.2% | majority: 15.0% |
 | training, minutes | 42 | 62 (seeds 1 and 2) | — |
 
 ![Learning curves: bits per character on valid, answers given exactly on valid and probe, by tokens seen](figures/learning_curves.svg)
@@ -205,7 +206,7 @@ half does not measure what it was meant to.
   against 86.2 ± 0.8%) and 2.9 points on probe. Both gaps are more than
   the spread over seeds, so by the rule of section 4 the gain is
   claimed.
-- On the bench the two sizes are level: 49.4% against 49.1%.
+- On the bench the two sizes are level: 49.1% against 48.2%.
 
 **H3 is supported by the letter, but not for the reason it implies.**
 Answers given exactly on probe, by what it holds out:
@@ -314,8 +315,8 @@ and arithmetic (9 points each).
 ![bench: questions passed, by skill](figures/bench.svg)
 
 **Bench.** The best skills are talk, space, holiday, why and rules, at
-75–100%. The four skills with one or two questions each (clock,
-program, sequence, words) are never passed.
+75–100%. Of the four skills with one or two questions each (clock,
+program, sequence, words), only sequence is passed, once.
 
 ### 5.4 Deviations from the plan
 
@@ -351,6 +352,12 @@ program, sequence, words) are never passed.
 - **2XS seeds 1 and 2** were not in the registered procedure of 5.7.
   They were added after seed 0, because 2XS lay so close to the lines.
   They do not change the answer.
+- **The bench was graded again.** After the runs, its rules became
+  stricter: an answer to a question is its first sentence, and a
+  reason after it must be right too. Every saved answer was graded
+  again by the new rules, and the totals here are the new ones. Each
+  run loses 0 to 6 of 220, and the majority baseline loses one. The
+  bench part of criterion 4 passes under both rules.
 
 ### 5.5 The criteria, read again
 
@@ -411,7 +418,7 @@ One more run tests the first change of section 5.2.
 | probe, bits per character | 0.679 | 0.711 ± 0.028 | 0.541 |
 | probe, answers given exactly | 61.2% | 62.2 ± 1.6% | 63.2% |
 | probe, without what train never shows (5.5) | 77.9% | 79.2 ± 2.0% | 80.5% |
-| bench, questions passed (220) | 100 | 108 ± 7.5 | 127 |
+| bench, questions passed (220) | 97 | 106 ± 8.5 | 127 |
 
 - **Valid is unchanged.** The two seed-0 models differ on 652 and 689
   answers (p = 0.33).
@@ -421,7 +428,7 @@ One more run tests the first change of section 5.2.
 - **Probe answers.** They are 2 points above seed 0 (289 against 178
   answers that only one model gets right, p = 3e-7). That is still
   within the spread of the three S seeds (61.2–64.0%).
-- **Bench.** The model passes 127 of 220, 12 more than the best S seed
+- **Bench.** The model passes 127 of 220, 13 more than the best S seed
   and 17 more than the best M. With one seed and 21% more steps, this
   is a hint, not a result.
 
@@ -552,7 +559,7 @@ family](tables/sizes.md).
   35% of XS's and 71% of 4XS's. At the smallest sizes most parameters
   hold the vocabulary, and little is left for the layers.
 - **The bench** falls with size too, but its spread between seeds is
-  as large as the steps: 47.4 ± 3.1% for XS, 49.1 ± 3.4% for S.
+  as large as the steps: 45.6 ± 3.0% for XS, 48.2 ± 3.9% for S.
 
 ### 5.8 Many names, each of them rare
 
@@ -580,7 +587,7 @@ title and a surname. Everything else is drawn as in 0.1.0.
 | probe, answers given exactly | 61.2% | 84.3% |
 | probe, answers that are a held-out name | 0.0% of 1,164 | 87.1% of 2,466 |
 | probe, without what train never shows (5.5) | 77.9% | 83.2% |
-| bench, questions passed (220) | 100 | 116 |
+| bench, questions passed (220) | 97 | 116 |
 
 - **The columns are scored on different texts.** The stories are the
   same, their people are not. A name that train never shows cannot be
