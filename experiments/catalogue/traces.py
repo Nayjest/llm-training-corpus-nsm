@@ -152,18 +152,58 @@ def shift_trace(payload: dict, answer: str) -> str:
     return " ; ".join(lines + [f"{payload['expr']}={answer}"])
 
 
+def sub_lines(a: int, b: int) -> list[str]:
+    """a-b for a >= b: in one line below 100, else one column at a time
+    from the right, a borrowed ten written into the column it lends to:
+    `336-84` → `6-4=2 ; 13-8=5 ; 2-0=2 ; 336-84=252`."""
+    if a < 100:
+        return [f"{a}-{b}={a - b}"]
+    da, db = str(a)[::-1], str(b)[::-1].ljust(len(str(a)), "0")
+    lines, borrow = [], 0
+    for x, y in zip(map(int, da), map(int, db)):
+        x -= borrow
+        borrow = int(x < y)
+        lines.append(f"{x + 10 * borrow}-{y}={x + 10 * borrow - y}")
+    return lines + [f"{a}-{b}={a - b}"]
+
+
+def add_lines(a: int, b: int) -> list[str]:
+    """a+b: in one line below 100, else one column at a time from the
+    right, a carried one added into the next column's first digit:
+    `187+96` → `7+6=13 ; 9+9=18 ; 2+0=2 ; 187+96=283`."""
+    if a < 100 and b < 100:
+        return [f"{a}+{b}={a + b}"]
+    width = max(len(str(a)), len(str(b)))
+    da, db = str(a)[::-1].ljust(width, "0"), str(b)[::-1].ljust(width, "0")
+    lines, carry = [], 0
+    for x, y in zip(map(int, da), map(int, db)):
+        lines.append(f"{x + carry}+{y}={x + carry + y}")
+        carry = (x + carry + y) // 10
+    return lines + [f"{a}+{b}={a + b}"]
+
+
 def rule_lines(seq: list[int]) -> tuple[list[str], str, int]:
-    """The first two differences; if they differ, the first two ratios."""
-    d1, d2 = seq[1] - seq[0], seq[2] - seq[1]
-    lines = [f"{seq[1]}-{seq[0]}={d1}", f"{seq[2]}-{seq[1]}={d2}"]
-    if d1 == d2:
-        return lines, "+", d1
-    r = seq[1] // seq[0]
-    return lines + [f"{seq[1]}//{seq[0]}={r}", f"{seq[2]}//{seq[1]}={seq[2] // seq[1]}"], "*", r
+    """The step between the first two terms, and whether adding it again
+    gives the third; if not, the ratio, found by multiplying the first
+    term by 2, 3, ... until it gives the second. Every line is a column
+    fact or a one-digit product, never a long subtraction or division."""
+    d = seq[1] - seq[0]
+    lines = sub_lines(seq[1], seq[0]) + add_lines(seq[1], d)
+    if seq[1] + d == seq[2]:
+        return lines, "+", d
+    r = 2
+    while True:
+        if len(str(seq[0])) > 1:
+            lines += mul_lines(seq[0], r)
+        lines.append(f"{seq[0]}*{r}={seq[0] * r}")
+        if seq[0] * r == seq[1]:
+            return lines, "*", r
+        r += 1
 
 
 def progression_trace(payload: dict, answer: str) -> str:
-    """Find the rule, then step from the last shown term: `t6=30+5=35`."""
+    """Find the rule, then step from the last shown term: `t6=30+5=35`,
+    a sum or product of big numbers written column by column first."""
     seq = payload["seq"]
     lines, op, d = rule_lines(seq)
     x, last = seq[-1], payload.get("n", len(seq) + 1)
@@ -171,6 +211,8 @@ def progression_trace(payload: dict, answer: str) -> str:
         nxt = x + d if op == "+" else x * d
         if op == "*" and len(str(x)) > 1:
             lines += mul_lines(x, d)
+        elif op == "+":
+            lines += add_lines(x, d)[:-1]
         lines.append(f"t{i}={x}{op}{d}={nxt}")
         x = nxt
     return " ; ".join(lines + [f"={answer}"])

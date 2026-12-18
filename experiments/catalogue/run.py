@@ -204,6 +204,7 @@ class CatalogueRun(Run):
 
     def __init__(self, args):
         super().__init__(args)
+        self.model.rope_offset = getattr(args, "rope_offset", 0)
         if getattr(args, "tok", "bytes") != "bytes":   # the BPE vocabulary: a new embedding and head
             torch.manual_seed(args.seed)
             self.vocab = 3 + bpe().get_vocab_size()
@@ -214,6 +215,7 @@ class CatalogueRun(Run):
             self.opt = torch.optim.AdamW(
                 [{"params": decay, "weight_decay": args.wd}, {"params": rest, "weight_decay": 0.0}],
                 lr=args.lr, betas=(0.9, 0.98))
+            self.model.rope_offset = getattr(args, "rope_offset", 0)
 
     def decode(self, ids: list[int]) -> str:
         if getattr(self.a, "tok", "bytes") == "bytes":
@@ -222,7 +224,7 @@ class CatalogueRun(Run):
 
     def record(self, name: str, rng: random.Random, split: str):
         while True:
-            scale = "extrapolate" if name == "longer" else None
+            scale = "extrapolate" if name == "longer" else getattr(self.a, "scale", None)
             prompt, output = texts(self.a.skill, self.a.arm, rng, split, scale)
             ids, lab = encode_tok(prompt, output, getattr(self.a, "tok", "bytes"))
             if len(ids) <= self.a.ctx:
@@ -278,7 +280,7 @@ def mistakes(run: "CatalogueRun", name: str, n: int = 8) -> list[dict]:
 
 
 def run_one(a) -> dict:
-    a.vocab, a.pos = "bytes", "rope"
+    a.vocab = "bytes"
     run = CatalogueRun(a)
     level, intent, needs = P.CASES[a.skill]
     first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])
@@ -354,7 +356,11 @@ def run_parser() -> argparse.ArgumentParser:
     ap = parser()
     ap.add_argument("--skill", choices=SKILLS, required=True)
     ap.add_argument("--tok", choices=TOKS, default="bytes", help="bytes, or the main model's BPE")
-    ap.set_defaults(arm="canonical", budget=BUDGET, ctx=1024)
+    ap.add_argument("--scale", choices=("small", "medium", "long", "extrapolate"), default=None,
+                    help="train and test at this one input size (default: the pilot's mix)")
+    ap.add_argument("--rope-offset", type=int, default=0,
+                    help="training only: rotary positions start at a random place up to this")
+    ap.set_defaults(arm="canonical", budget=BUDGET, ctx=1024, pos="rope")
     return ap
 
 
