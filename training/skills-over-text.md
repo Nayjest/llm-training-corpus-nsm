@@ -39,7 +39,7 @@ what I expected before the runs.
    the skills' share of the rows: natural valid bpc +1.5 / +4.3 / +19.5
    thousandths of a bit over text alone (0.192); natural answers within
    a point up to 32,000, −2.1 points at 128,000. XS passes 31 / 53 / 61
-   at about twice the cost.
+   at a higher cost (+3.3 / +7.2 / +25.6 thousandths).
 2. **Twice the text.** 20 epochs of text alone add 3.3 points of
    natural valid answers and 12.7 of number answers over 10 epochs. At
    20 epochs, 32,000 records a skill cost the text nothing (bpc −0.8,

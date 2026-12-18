@@ -254,8 +254,8 @@ are optimiser steps at batch 256.
   thousandths over text alone, natural answers within a point up to
   32,000. With 20 epochs of text, 32,000 a skill cost nothing (bpc
   −0.8, valid answers −0.3, probe +1.2) and pass 55.7; the 20 epochs
-  alone add 3.3 points of answers. XS (4.5M) passes 31 / 53 / 61 at
-  twice the cost. `progressions_next`, which the 0.8M model never
+  alone add 3.3 points of answers. XS (4.5M) passes 31 / 53 / 61 at a
+  higher cost (+3.3 / +7.2 / +25.6 thousandths). `progressions_next`, which the 0.8M model never
   learns, passes at 8.9M (94–96% at 128,000). Never passed at 128,000:
   `mul_large`, `binary_enc` and `div_mod` answered in one pass (their
   written-steps kinds pass), and seven that the catalogue learned

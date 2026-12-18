@@ -96,7 +96,7 @@ records (bits per character and answers right). Skills are measured as
 above, at 90% on 512 held-out records each.
 
 **Compute.** Rented RTX 3090s: about $14 for the catalogue experiments
-(C1–C3, written steps, S1), $7 for the multiplication ones, $2 for the
+(C1–C3, written steps, S1), $7 for the multiplication ones, $3 for the
 limits of one pass (S2), and $17 for the main model (60 runs).
 
 ## 3. Results
@@ -331,7 +331,8 @@ Four things follow:
   digits arm would seem to transfer by 3.5 points.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
-doses, at about twice the cost to the text.
+doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
+of a bit.
 
 ## 4. Three defects that make a skill look unlearnable
 
