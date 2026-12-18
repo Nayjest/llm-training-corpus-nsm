@@ -9,6 +9,7 @@ by sending a `price` (the bid), and the new instance's id comes back as
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -48,7 +49,7 @@ class Vast:
                     time.sleep(min(60, float(e.headers.get("Retry-After") or 2 ** attempt)))
                     continue
                 raise VastError(f"{method} {path}: {e.code} {text[:300]}") from None
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (OSError, http.client.HTTPException) as e:   # no answer, or cut off while it came
                 if attempt < 4:
                     time.sleep(2 ** attempt)
                     continue
