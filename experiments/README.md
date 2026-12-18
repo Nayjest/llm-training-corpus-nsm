@@ -32,7 +32,7 @@ approval before it runs.
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
 | #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
 | #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
-| #349, running | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2, C3 running |
+| #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). C3 running |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
@@ -136,6 +136,22 @@ are optimiser steps at batch 256.
   bounded answers. Twenty-nine fall below 10%: every copy, insert,
   delete, swap and count skill, whose answer grows with its input. The
   wall of F9 again: only positions seen in training are used.
+- **F15. Prerequisite drills first unlock nothing; where they help, the
+  text shape does most of it.** For every skill with prerequisites in
+  the pilot's graph (76), the prerequisites were trained first to 95%,
+  then the target with 20% replay, against the same steps of drills
+  with scrambled answers. None of the thirteen multi-step skills one
+  pass cannot teach is learned this way (`ring_direct` reaches 90% in
+  2 of 3 seeds at 9,750 steps, the scrambled control never). Of the 31
+  targets slow enough to show a gain (1,000 steps alone or more), 7
+  learn faster in their own phase after real drills than both alone
+  and after scrambled ones (`paren_eval` 250 steps against 4,750 alone
+  and 750 after scrambled drills). In 9 of the 31, scrambled drills
+  alone already cut the target phase by a fifth or more. Counting the
+  drill steps, drills first beat learning alone only for `find_symbol`,
+  `mixed_addsub` and `ring_direct`. With F4: a skill's prerequisites
+  help when they are lines of its trace, not when they are trained
+  beside it.
 
 ## Rules for every experiment
 
@@ -201,7 +217,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need
    thinking; the smallest pool for each finite skill. About $1–3.
-2. **Transfer edges (C2).** For each skill with prerequisites:
+2. **Transfer edges (C2).** *Done (F15).* For each skill with prerequisites:
    prerequisites mastered first, against scratch, against the scrambled
    control, measured as effective data transferred (Hernandez et al.
    2021). Two graphs are compared: the pilot's hand-drawn one and the
