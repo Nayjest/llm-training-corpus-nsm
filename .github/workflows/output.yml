@@ -5,11 +5,18 @@
 # A difference is only reported, since a content change is meant to make one.
 # With the label "same output" on the pull request, a difference fails it:
 # that is the guard for a refactor.
+#
+# Only the generator (nsm/) and the released datasets can change the output,
+# so a pull request that touches neither starts nothing here; nor does a
+# draft, until it is marked ready for review.
 name: Output
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    paths:
+      - "nsm/**"
+      - "datasets/**"
 
 concurrency:
   group: output-${{ github.event.pull_request.number }}
@@ -22,8 +29,9 @@ jobs:
   diff:
     name: Output against the base
     if: >-
-      (github.event.action != 'labeled' && github.event.action != 'unlabeled')
-      || github.event.label.name == 'same output'
+      !github.event.pull_request.draft
+      && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
+      || github.event.label.name == 'same output')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
