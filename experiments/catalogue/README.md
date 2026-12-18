@@ -59,7 +59,8 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 C1 (729 runs, $2.65 on vast.ai, plus $1.93 for a first launch that ran
 out of credit), C2 (456 runs, $1.71) and the `trace` arm (39 runs,
-$0.35) are complete; C3 and a second `trace` round are running.
+$0.35) and C3 (24 runs, $2.21) are complete; C3b and a second `trace`
+round are running.
 `python -m experiments.catalogue.analyze` writes every table to
 `results/summary.md` and the map to `img/c1_map.svg`.
 
@@ -158,6 +159,31 @@ a fifth or more. Counting the drill steps, drills first beat learning
 alone only for `find_symbol` (2,750 against 6,250), `mixed_addsub`
 (4,250 against 4,500) and `ring_direct`. The full table is in
 `results/summary.md`.
+
+**C3: one model for all 81 skills; curricula forget.** One model trained
+on all skills for 40,000 steps, under four schedules, two sizes and 3
+seeds (24 runs, $2.21):
+
+![C3 curves](img/c3_curves.svg)
+
+| model | schedule | mastered at some check | of those, failing at the end | passing at the end |
+|---|---|---:|---:|---:|
+| 0.8M | uniform mix | 54.7 | 4.7 | **50.0** (48–51) |
+| 0.8M | gated, 20% kept for mastered skills | 63.7 | 22.0 | 42.0 (34–48) |
+| 0.8M | prerequisite graph, 20% kept | 61.7 | 20.7 | 41.0 (40–42) |
+| 0.8M | learning progress, 20% kept | 66.3 | 24.3 | 42.0 (39–45) |
+| 3.2M | uniform mix | 59.0 | 6.3 | **52.7** (52–54) |
+| 3.2M | gated | 70.3 | 23.7 | 46.7 (44–48) |
+| 3.2M | prerequisite graph | 68.0 | 21.3 | 46.7 (43–49) |
+| 3.2M | learning progress | 69.7 | 25.0 | 44.7 (43–47) |
+
+The curricula reach more skills sooner (learning progress: 60 mastered
+at 13,000–17,000 steps; the uniform mix at 0.8M never) but lose a third
+of them once their share drops to 20%. The uniform mix's limit is data
+per skill: each gets about 500 steps' worth in 40,000, every skill it
+passes in all seeds needs at most 1,000 alone, and 13 of the 14 it never
+passes need 1,000–9,750 alone. C3b (`cloud-c3b.yml`) keeps 50% for the
+mastered skills, or each its uniform share.
 
 **Written steps teach ten of the thirteen.** `traces.py` writes steps
 for the multi-step skills one pass cannot teach, each line a fact the
