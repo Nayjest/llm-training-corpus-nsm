@@ -1,0 +1,82 @@
+# One launch for three questions: python -m training.cloud up experiments/catalogue/cloud-s1.yml
+# S1 (sizes.py): a 26-skill panel at depths 1-8 x widths 32-256 on bytes, and at two sizes on the
+# main model's BPE as it is and with digits encoded alone: 520 runs, one seed, 20 shards.
+# C3c (mix.py): gated and learning-progress schedules with a stricter mastery gate (97% in two
+# checks in a row), 20% or each its uniform share kept for mastered skills: 12 runs, 3 shards.
+runs:
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 0 --jobs 4
+    name: s1-0
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 1 --jobs 4
+    name: s1-1
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 2 --jobs 4
+    name: s1-2
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 3 --jobs 4
+    name: s1-3
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 4 --jobs 4
+    name: s1-4
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 5 --jobs 4
+    name: s1-5
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 6 --jobs 4
+    name: s1-6
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 7 --jobs 4
+    name: s1-7
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 8 --jobs 4
+    name: s1-8
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 9 --jobs 4
+    name: s1-9
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 10 --jobs 4
+    name: s1-10
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 11 --jobs 4
+    name: s1-11
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 12 --jobs 4
+    name: s1-12
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 13 --jobs 4
+    name: s1-13
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 14 --jobs 4
+    name: s1-14
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 15 --jobs 4
+    name: s1-15
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 16 --jobs 4
+    name: s1-16
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 17 --jobs 4
+    name: s1-17
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 18 --jobs 4
+    name: s1-18
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.sizes --tag sizes --shards 20 --shard 19 --jobs 4
+    name: s1-19
+    results: experiments/catalogue/results/sizes
+  - command: python -m experiments.catalogue.mix --tag c3c --schedules gated,progress --models L4d128 --replays 0.2,auto --shards 3 --shard 0 --jobs 4 -- --gate 0.97 --gate-checks 2
+    name: c3c-0
+    results: experiments/catalogue/results/c3c
+  - command: python -m experiments.catalogue.mix --tag c3c --schedules gated,progress --models L4d128 --replays 0.2,auto --shards 3 --shard 1 --jobs 4 -- --gate 0.97 --gate-checks 2
+    name: c3c-1
+    results: experiments/catalogue/results/c3c
+  - command: python -m experiments.catalogue.mix --tag c3c --schedules gated,progress --models L4d128 --replays 0.2,auto --shards 3 --shard 2 --jobs 4 -- --gate 0.97 --gate-checks 2
+    name: c3c-2
+    results: experiments/catalogue/results/c3c
+machines: 23
+budget: 7.0
+max_hours: 3
+pip: [tokenizers==0.22.2]
+offer:
+  cpu_cores: 8
+dashboard_port: 8803

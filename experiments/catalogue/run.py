@@ -47,12 +47,17 @@ import torch
 
 from experiments.catalogue import cases as P
 from experiments.catalogue.traces import NOTES, TRACES, WIDE
-from experiments.skill_unlock.run import Run, collate, encode, parser
+from experiments.skill_unlock.run import BOS, EOS, GPT, Run, collate, encode, parser
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
 
 HERE = Path(__file__).resolve().parent
 SKILLS = tuple(P.CASES)
+# The main model's tokenizer, for `--tok bpe` and `--tok bpe-digits` (the latter
+# encodes every digit on its own and the text between digits with the same BPE)
+BPE_FILE = HERE.parent.parent / "training" / "tokenizers" / "bpe8k-d0.13.0-chat" / "tokenizer.json"
+TOKS = ("bytes", "bpe", "bpe-digits")
+DIGIT_OR_REST = re.compile(r"\d|\D+")
 ARMS = ("canonical", "lsb", "surface")
 # Not in the C1 grid: `surface_fixed`, the surface with the format choice made
 # decidable (F12); `trace`, written steps for the skills C1 could not teach (`traces.py`);
@@ -172,15 +177,54 @@ def texts(skill: str, arm: str, rng: random.Random, split: str,
     return make(skill, arm, rng, split, scale)[1:]
 
 
+@lru_cache(maxsize=1)
+def bpe():
+    from tokenizers import Tokenizer   # only the BPE arms need it
+    return Tokenizer.from_file(str(BPE_FILE))
+
+
+def bpe_ids(text: str, digits: bool) -> list[int]:
+    """Token ids of the main model's BPE, shifted past PAD, BOS and EOS;
+    with `digits`, each digit is encoded on its own."""
+    pieces = DIGIT_OR_REST.findall(text) if digits else [text]
+    return [i + 3 for piece in pieces for i in bpe().encode(piece, add_special_tokens=False).ids]
+
+
+def encode_tok(prompt: str, output: str, tok: str) -> tuple[list[int], list[int]]:
+    if tok == "bytes":
+        return encode(prompt, output, "bytes")
+    p = [BOS] + bpe_ids(prompt, tok == "bpe-digits")
+    o = bpe_ids(output, tok == "bpe-digits") + [EOS]
+    return p + o, [-100] * len(p) + o
+
+
 class CatalogueRun(Run):
     """One skill, one arm. Task names: `skill` (train, and the held-out
     test) and `longer` (held-out problems at the pilot's extrapolate scale)."""
+
+    def __init__(self, args):
+        super().__init__(args)
+        if getattr(args, "tok", "bytes") != "bytes":   # the BPE vocabulary: a new embedding and head
+            torch.manual_seed(args.seed)
+            self.vocab = 3 + bpe().get_vocab_size()
+            self.model = GPT(args.dim, args.layers, args.heads, ctx=args.ctx, vocab=self.vocab,
+                             pos=args.pos).to(self.device)
+            decay = [p for p in self.model.parameters() if p.dim() == 2]
+            rest = [p for p in self.model.parameters() if p.dim() < 2]
+            self.opt = torch.optim.AdamW(
+                [{"params": decay, "weight_decay": args.wd}, {"params": rest, "weight_decay": 0.0}],
+                lr=args.lr, betas=(0.9, 0.98))
+
+    def decode(self, ids: list[int]) -> str:
+        if getattr(self.a, "tok", "bytes") == "bytes":
+            return text_of(ids)
+        return bpe().decode([i - 3 for i in ids if i >= 3])
 
     def record(self, name: str, rng: random.Random, split: str):
         while True:
             scale = "extrapolate" if name == "longer" else None
             prompt, output = texts(self.a.skill, self.a.arm, rng, split, scale)
-            ids, lab = encode(prompt, output, "bytes")
+            ids, lab = encode_tok(prompt, output, getattr(self.a, "tok", "bytes"))
             if len(ids) <= self.a.ctx:
                 return ids, lab
 
@@ -219,8 +263,8 @@ def mistakes(run: "CatalogueRun", name: str, n: int = 8) -> list[dict]:
             mask = tgt[j] != -100
             if bool((pred[j][mask] == tgt[j][mask]).all()):
                 continue
-            gold, got = text_of(tgt[j][mask].tolist()), text_of(pred[j][mask].tolist())
-            prompt = text_of([x for x, y in zip(ids[j].tolist(), lab[j].tolist()) if y == -100])
+            gold, got = run.decode(tgt[j][mask].tolist()), run.decode(pred[j][mask].tolist())
+            prompt = run.decode([x for x, y in zip(ids[j].tolist(), lab[j].tolist()) if y == -100])
             lines = gold.split(" ; ")
             mine = got.split(" ; ")
             wrong = next((k for k, line in enumerate(lines) if k >= len(mine) or mine[k] != line), len(lines) - 1)
@@ -309,6 +353,7 @@ def launch(argv: list[str], log: Path, tries: int = 3) -> bool:
 def run_parser() -> argparse.ArgumentParser:
     ap = parser()
     ap.add_argument("--skill", choices=SKILLS, required=True)
+    ap.add_argument("--tok", choices=TOKS, default="bytes", help="bytes, or the main model's BPE")
     ap.set_defaults(arm="canonical", budget=BUDGET, ctx=1024)
     return ap
 

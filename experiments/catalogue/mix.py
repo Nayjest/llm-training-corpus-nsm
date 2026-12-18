@@ -119,6 +119,8 @@ def run_one(a) -> dict:
     run.t0 = time.perf_counter()
     needs = {s: set(P.CASES[s][2]) & set(SKILLS) for s in SKILLS}
     mastered: dict[str, int] = {}
+    streak: dict[str, int] = {}
+    gate = a.gate if a.gate is not None else a.threshold
     entered: dict[str, int] = {s: 0 for s in SKILLS if not needs[s]}
     history: dict[str, list[float]] = {}
     curve = []
@@ -135,7 +137,8 @@ def run_one(a) -> dict:
             acc = run.accuracy_of(run.test_set(s, a.gate_n))
             history.setdefault(s, []).append(acc)
             row[s] = round(acc, 4)
-            if acc >= a.threshold and s not in mastered:
+            streak[s] = streak.get(s, 0) + 1 if acc >= gate else 0
+            if streak[s] >= a.gate_checks and s not in mastered:
                 mastered[s] = run.step
         for s in SKILLS:
             if s in entered:
@@ -206,6 +209,10 @@ def run_parser() -> argparse.ArgumentParser:
     ap.add_argument("--keep", default=str(REPLAY),
                     help="share of the batch for the mastered skills, or `auto`: each keeps 1/81")
     ap.add_argument("--model", choices=tuple(MODELS), default="L4d128")
+    ap.add_argument("--gate", type=float, default=None,
+                    help="accuracy at which a skill counts as mastered (default: --threshold)")
+    ap.add_argument("--gate-checks", type=int, default=1,
+                    help="checks in a row at or above the gate before a skill counts as mastered")
     ap.add_argument("--gate-n", type=int, default=256, help="held-out records per skill at each check")
     ap.add_argument("--entry-wait", type=int, default=3000,
                     help="graph: steps after its prerequisites entered when a skill enters anyway")
