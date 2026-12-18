@@ -1,10 +1,10 @@
 # Data, interface and thinking: what lets a small transformer learn composite symbolic skills
 
-*Draft. Sections 1–4.6 report finished experiments. Every number comes
-from the linked reports and the result JSONs that their `analyze.py`
-reads. Section 4.7 holds the design of the catalogue experiments C1–C3
-and **marked slots** for their results; the abstract and §8 have a slot
-each too. Plan and rules: [README](README.md).*
+*Draft. Sections 1–4.6 and C1 in §4.7 report finished experiments.
+Every number comes from the linked reports and the result JSONs that
+their `analyze.py` reads. For C2, C3 and C1's trace arm, §4.7 holds the
+design and **marked slots** for the results; the abstract and §8 have a
+slot each too. Plan and rules: [README](README.md).*
 
 ## Abstract
 
@@ -31,12 +31,16 @@ right and carries the trace to a longer first number, but never writes
 more lines than it was shown. At 8.9M parameters, symbolic records
 mixed into a natural corpus do not make its text learn faster. We turn
 these results into a recipe for foundations training and apply it to
-the pilot's 81 skills.
+the pilot's 81 skills. Trained alone with one fixed prompt, 67 of them
+reach 90% (the median in 500 steps), against 26 the pilot called
+learnable. Thirteen of the other fourteen must compute through several
+serial steps without writing them, and one cannot be learned because
+its prompt does not decide its answer.
 
-> **Slot (C1–C3):** one or two sentences with the catalogue's results:
-> how many of the 81 skills the recipe teaches, which transfer edges
-> hold against the scrambled control, and which schedule teaches one
-> model the most skills soonest.
+> **Slot (C2, C3, trace arm):** which transfer edges hold against the
+> scrambled control, which schedule teaches one model the most skills
+> soonest, and how many of the thirteen multi-step skills written steps
+> teach.
 
 ## 1. Introduction
 
@@ -292,7 +296,11 @@ answer.
 | E3, longer numbers | 4.5 | L4d128, L8d128 | 20,000 fixed | 3 | 30 | `thinking` |
 | E4, many shapes | 4.5 | L8d128 | 20,000 fixed | 3 | 27 | `thinking_shapes` |
 | transfer to text | 4.6 | `qwen3-s`, 8.9M | 12,300 | 3 | 15 | [`training/foundations`](../training/foundations/results.md) |
-| C1, C2, C3 | 4.7 | L4d128 (C3 also L4d256), rotary, bytes | 10,000 (C3: 40,000) | 3 | 729, two per target and seed, 24 | `catalogue/results/` |
+| C1 | 4.7 | L4d128, rotary, bytes | 10,000 | 3 | 729 | `catalogue/results/c1` |
+| C1, `surface_fixed` | 4.7 | the same | 10,000 | 1 | 3 | `catalogue/results/c1fix` |
+| C1, `trace` | 4.7 | the same | 10,000 | 3 | 39 | `catalogue/results/c1trace` |
+| C2 | 4.7 | the same | 10,000 | 3 | 456 | `catalogue/results/c2` |
+| C3 | 4.7 | L4d128, L4d256, rotary, bytes | 40,000 | 3 | 24 | `catalogue/results/c3` |
 
 Results of §4.1–4.5 are in `skill_unlock/results/<tag>/`, one JSON per
 run with its configuration, curve and phases. E2–E4 evaluate every
@@ -306,8 +314,8 @@ The 3×3 arms, the long runs and the ladder ran on a laptop RTX A2000,
 per GPU, launched with [`training/cloud`](../training/cloud/README.md):
 the boundary map took 46 GPU-hours on six machines for $2.65, the
 mirror check $0.65, E1–E3 $2.14 and E4 $1.51. The transfer-to-text runs
-cost $1.14. The first catalogue launch spent $1.93 before the credit
-ran out. In all, about $10.
+cost $1.14. C1 cost $2.65, after a first launch that spent $1.93 before
+the credit ran out. In all, about $12.70 so far.
 
 ## 4. Results
 
@@ -448,8 +456,10 @@ steps need layers.
 
 ![Steps to 90% by route, L4d128](skill_unlock/img/boundary_routes.svg)
 
-**A leak, closed.** The first split held out `a*b` but not `b*a`: for
-577 of the 608 2×2 test pairs (95%) the mirror was a training pair.
+**A leak, closed.** The first split held out `a*b` but not `b*a`. Of
+the 10,000 2×2 operand pairs (each operand 0–99, zero-padded, as the
+generator draws them), 608 were test pairs, and for 577 of them (95%)
+the mirror was a training pair.
 Above 2×2 a model cannot store its training pairs (a 3×3 table is
 about 19 Mbit, ten times what 0.83M parameters hold), but a 2×2 answer
 could come from the mirror. The 2×2 and 3×3 cells ran again with both
@@ -590,9 +600,9 @@ problem is test-only when the crc32 of its canonical key is 0 modulo
 16; the key sorts the operands of sums, products, comparisons and gcd.
 A skill with at most 150 distinct problems in 3,000 draws is a fact
 table (14 skills), trained in full and tested on recall. Six skills
-write a trace. The model is L4d128 with rotary positions and a byte
-vocabulary (0.86M parameters, a context of 1,024 tokens), trained as in
-§3.2.
+write the pilot's trace. The model is L4d128 with rotary positions and
+a byte vocabulary (0.86M parameters, a context of 1,024 tokens),
+trained as in §3.2.
 
 - **C1, a learnability map** ([`run.py`](catalogue/run.py)). Each skill
   alone, in three arms: `canonical` (the first English frame and
@@ -603,19 +613,32 @@ vocabulary (0.86M parameters, a context of 1,024 tokens), trained as in
   records every 250 steps, and at the end 256 longer problems (the
   pilot's extrapolate scale) and the majority-answer baseline. 81 × 3
   arms × 3 seeds = 729 runs. A skill counts as learned in an arm when
-  at least 2 of 3 seeds reach 90%.
+  at least 2 of 3 seeds reach 90%. Two arms outside the grid follow
+  up: `surface_fixed` is the surface with one change, a record whose
+  answer thinks inside `<think>` says so in its system line; `trace`
+  is the canonical prompt with written steps from
+  [`traces.py`](catalogue/traces.py) as the output, for twelve of the
+  multi-step skills C1 does not teach (all but `oct_enc`) and
+  `binary_dec`. Each line of such a trace is a step the model learns
+  alone: a one-digit product, a sum, a long-division step with a
+  two-digit dividend, a halving, a subtraction of the ring's size.
+  Long division, for example: `248//8` gives
+  `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. A check recomputes every line.
 - **C2, transfer edges** ([`transfer.py`](catalogue/transfer.py)). For
-  a target with prerequisites in the pilot's graph (76 skills, 118
+  every target with prerequisites in the pilot's graph (76 skills, 118
   edges): `prereq` mixes the prerequisites until each passes 95% (cap
   5,000 steps), then trains the target with 20% replay; `scrambled`
   trains the prerequisites with every answer digit passed through a
   fixed permutation (yes and no swapped) for exactly as many steps,
   then the target with 20% replay of the scrambled records. From
-  scratch is C1's `canonical` arm. 10,000 steps in all, 3 seeds; steps
-  to 90% over all phases and over the target phase. The planned
-  analysis reads the ratio of from-scratch steps to target-phase steps
-  as the prerequisite's worth in target data, the steps-to-threshold
-  form of effective data transferred.
+  scratch is C1's `canonical` arm. 10,000 steps in all, 3 seeds, 456
+  runs. Steps to 90% are medians over seeds, a seed that never gets
+  there counted at the budget, over all phases and over the target
+  phase. A prerequisite *helps* when the target phase takes at most
+  0.8 of the steps from scratch and fewer than after the scrambled
+  control, and *hurts* at 1.25 of them or more. A target is learned
+  *only with* its prerequisites when it is learned after them but not
+  alone.
 - **C3, one model for all skills** ([`mix.py`](catalogue/mix.py)). All
   81 skills in the canonical form, 40,000 steps, L4d128 and L4d256, 3
   seeds, four schedules: `uniform` (equal shares throughout); `gated`
@@ -626,49 +649,91 @@ vocabulary (0.86M parameters, a context of 1,024 tokens), trained as in
   much their accuracy rose over the last 2,000 steps, with a 5% floor,
   after Graves et al. 2017 and Chen et al. 2023). A gate is 90% on 256
   held-out records every 1,000 steps; at the end, 512 held-out and 256
-  longer records per skill. The measure is skills passed against
-  steps. 24 runs.
+  longer records per skill. The measures are the skills that pass at
+  the end and the steps until 20, 40 and 60 skills have passed. 24
+  runs.
 
-> **Slot (C1 results):** the learnability map (skills learned per level
-> and arm, with the pilot's verdicts), the cost of the surface and of
-> the reversed notation, which skills need a trace, accuracy on longer
-> inputs, and, for the 14 fact tables, the smallest pool that
-> generalises. Figure: `catalogue/img/c1_map.svg`.
+**C1: 67 of the 81 skills are learned alone in one pass.** With one
+English prompt, at least 2 of 3 seeds reach 90% held-out exact within
+10,000 steps for 67 skills. The median skill needs 500 steps, 56 need
+at most 1,000, and the slowest, `hex_enc`, 9,750. Numbers written
+least-significant digit first teach 70 skills; the pilot's
+four-language surface teaches 58. The run cost $2.65 for 729 runs.
 
-*Interim C1 results (344 of 729 runs, most of them `surface` and
-`lsb`; to be replaced by the slot above).* Under the pilot's own
-four-language surface, with fresh records and up to 10,000 steps, 11
-of the 23 skills it called not learnable whose three seeds are home
-pass 90% in at least two seeds. Six of them:
+![C1: steps to 90% for each skill and arm](catalogue/img/c1_map.svg)
 
-| skill | pilot, answer tokens right | steps to 90% exact here | seeds |
-|---|---|---|---|
-| `powers_small` | 0.15 | 250 | 3/3 |
-| `ring_multiturn` | 0.38 | 500–750 | 3/3 |
-| `sort_seq` | 0.21 | 1,000 | 3/3 |
-| `digit_prod` | 0.35 | 1,500–1,750 | 3/3 |
-| `digit_sum` | 0.36 | 2,000–3,500 | 3/3 |
-| `progressions_next` | 0.39 | 1,500, 4,750 | 2/3 |
+| level | skills | pilot: learnable / partial / not | one English prompt | numbers reversed | 4 languages, 6 headers |
+|---|---:|---|---:|---:|---:|
+| L0 | 27 | 12 / 7 / 8 | 26 | 26 | 23 |
+| L1 | 19 | 7 / 3 / 9 | 19 | 19 | 19 |
+| L2 | 20 | 4 / 5 / 11 | 15 | 16 | 11 |
+| L3 | 11 | 2 / 3 / 6 | 5 | 7 | 3 |
+| L4 | 4 | 1 / 0 / 3 | 2 | 2 | 2 |
+| all | 81 | 26 / 18 / 37 | **67** | **70** | **58** |
 
-The other five are `sub_small`, `delete_all_target`, `partition`,
-`hex_dec` and `mixed_addsub` (750–6,250 steps). The pilot's surface
-also holds a choice the model cannot make. Its `chat` and `chat_think`
-headers give the same prompt. After `chat` the output is the whole
-trace; after `chat_think` it is the trace in a `<think>` block and
-then the result. Nothing in the prompt says which, so on a third of
-the records the shape is a coin toss, and trace skills stop near 5/6:
-`add_column`, `sub_column` and `mul_large_scratch` reach a best of
-0.85–0.86 in all 9 surface runs, while the canonical prompt passes all
-9 of its runs in 500–1,750 steps.
+**The pilot's "not learnable" was mostly its budget.** Of the 37 skills
+its screen called not learnable, 26 are learned with one prompt and 22
+even in its own surface. Every skill it called learnable is learned.
+Some of them, in the pilot's surface (median of 3 seeds):
 
-> **Slot (C2 results):** per edge, steps to 90% from scratch, after the
-> prerequisites and after scrambled prerequisites (both views); edges
-> that hold against the control; the pilot's hand-drawn graph against
-> the graph read from trace lines.
+| skill | pilot, answer tokens right | steps to 90% exact here |
+|---|---:|---:|
+| `powers_small` | 0.15 | 250 |
+| `ring_multiturn` | 0.38 | 750 |
+| `sort_seq` | 0.21 | 1,000 |
+| `digit_prod` | 0.35 | 1,500 |
+| `digit_sum` | 0.36 | 2,250 |
 
-> **Slot (C3 results):** skills passed against steps for each schedule
-> and model, mean and spread over seeds; steps until a given number of
-> skills pass; skills no schedule teaches.
+**What one pass does not teach.** Fourteen skills stay below 90% with
+one prompt. Thirteen must compute through several serial steps: twelve
+write only the result, and `div_steps` writes a pilot trace whose
+first line guesses the quotient. They are division and remainder
+(`div_floor`, `div_mod`, `div_steps`), binary and octal encoding, large
+products, expressions with precedence or brackets, shifts in a byte,
+the next and the n-th term of a progression, a ring position after a
+net move, and Collatz steps: the kind of computation §4.4 puts past the
+one-pass boundary. Numbers written least-significant digit first rescue
+three of them (`oct_enc`, `mul_large`, `precedence_expr`). The
+fourteenth, `continue_count`, cannot be learned as written: it
+continues a count by one number in two records of three and by two in
+the third, and the prompt never says which. Every seed stops at 0.666
+with one prompt or reversed numbers, and at 0.721 in the surface.
+
+**Learned is not length-general.** On the pilot's longer inputs, 27 of
+the 67 learned skills keep 90%: arithmetic facts and bounded answers
+such as `add_100`, `mul_table`, `is_prime`, `gcd_small` and
+`factorial_val`. Twenty-nine fall below 10%: every copy, insert,
+delete, swap and count skill, whose answer grows with its input. This
+is the wall of §4.5 again: the model uses only positions it has
+trained on.
+
+**A format the model cannot choose.** The pilot's `chat` and
+`chat_think` headers give the same prompt, with the system line
+"Answer with the result only.". After `chat` the output is the whole
+trace; after `chat_think` it is the trace in a `<think>` block and then
+the result. Nothing in the prompt says which, so on a third of the
+records the shape is a coin toss, and trace skills stop near 5/6:
+`add_column`, `sub_column` and `mul_large_scratch` reach at best
+0.850–0.861 in all 9 surface runs, while the canonical prompt passes
+all 9 of its runs in 500–1,750 steps. When a thinking record's system
+line asks for thinking (`surface_fixed`), the same three pass 90% in
+500, 500 and 1,500 steps (one seed each), at best 1.00, 1.00 and 0.98.
+With `continue_count`, these are the two formats in the catalogue
+whose output the prompt does not decide.
+
+> **Slot (C1, trace arm):** how many of the 13 skills their written
+> steps teach, in how many steps, and how far the traces carry to
+> longer inputs.
+
+> **Slot (C2 results):** the count of targets per verdict; per edge,
+> steps to 90% from scratch, after the prerequisites and after
+> scrambled prerequisites (both views); the pilot's hand-drawn graph
+> against the graph read from trace lines.
+
+> **Slot (C3 results):** skills passing at the end and steps until 20,
+> 40 and 60 skills pass, for each schedule and model, mean and spread
+> over seeds; skills no schedule teaches. Figure:
+> `catalogue/img/c3_curves.svg`.
 
 ## 5. A recipe for foundations training
 
@@ -690,15 +755,18 @@ the records the shape is a coin toss, and trace skills stop near 5/6:
    passes is its one-pass boundary, and it decides which steps thinking
    may skip and which records need no thinking.
 6. **Thinking over many shapes, with digit-place positions,** and over
-   every number of steps the model should write (§4.5).
+   every number of steps the model should write (§4.5). A skill whose
+   answer grows with its input needs the same care: learned with rotary
+   positions, it does not carry to longer inputs (§4.7).
 7. **Fresh records, large held-out tests, steps to a threshold,** with
    seeds and a matched scrambled control wherever transfer is claimed.
 
 ## 6. Limitations
 
-- **One family.** Multiplication carries all of §4.2–4.5. The claim
-  that the interface decides transfer rests on one family until C1–C3
-  report (§4.7).
+- **One family for transfer.** Multiplication carries all of
+  §4.2–4.5. C1 tests learnability on the whole catalogue, but the
+  claim that the interface decides transfer rests on one family until
+  C2 reports (§4.7).
 - **Few seeds.** Three seeds, two in the ladder. Near the boundary,
   outcomes are all or nothing per seed, and a mean over the seeds that
   reached 90% leaves out the slow ones; the tables give both.
@@ -731,8 +799,11 @@ the records the shape is a coin toss, and trace skills stop near 5/6:
   schedule rather than starting a new one.
 - **Non-deterministic kernels.** A rerun of the same seed on a GPU can
   differ by a checkpoint or two.
-- **The catalogue is incomplete.** §4.7 holds interim C1 numbers from
-  344 of 729 runs, mostly the surface and reversed arms.
+- **The catalogue is one model at one budget.** C1 trains L4d128 for
+  at most 10,000 steps, so a skill marked not learned may be learned
+  later or by a larger model; `hex_enc` passes at 9,750. Its longer
+  inputs are the pilot's extrapolate scale, one step longer, not a
+  sweep of lengths. C2, C3 and the trace arm are still running.
 
 ## 7. Reproducibility
 
@@ -766,8 +837,11 @@ python -m training.cloud up training/cloud-foundations-first-x6.yml
 python -m training.foundations.analyze                         # figures/ and results.md
 python -m experiments.catalogue.run --tag c1 --list            # C1: 729 runs
 python -m training.cloud up experiments/catalogue/cloud-c1.yml
-python -m training.cloud up experiments/catalogue/cloud-c3.yml
-python -m experiments.catalogue.analyze                        # results/summary.md and img/c1_map.svg
+python -m experiments.catalogue.run --skill div_floor --arm trace --verbose   # one run of the trace arm
+python -m training.cloud up experiments/catalogue/cloud-trace.yml   # the trace arm: 39 runs
+python -m training.cloud up experiments/catalogue/cloud-c2.yml      # C2: 456 runs
+python -m training.cloud up experiments/catalogue/cloud-c3.yml      # C3: 24 runs
+python -m experiments.catalogue.analyze                        # results/summary.md, img/c1_map.svg, img/c3_curves.svg
 ```
 
 The unit tests check that every trace line is a prerequisite record,
@@ -794,9 +868,21 @@ shapes it carries the procedure to unseen shapes, but not to more
 lines than it was shown. Symbolic records do not help natural text at
 8.9M parameters unless, perhaps, they share its notation.
 
-> **Slot (C1–C3):** whether these findings hold across the pilot's 81
-> skills, which transfer edges survive the scrambled control, and
-> which schedule teaches one model the most skills soonest.
+The pilot's catalogue confirms the diagnosis at scale. Trained alone
+with fresh records and one fixed prompt, 67 of its 81 skills reach 90%,
+most within 1,000 steps, and 26 of the 37 it called not learnable are
+among them. What one pass does not teach is the kind of skill the
+boundary map predicts: thirteen skills that must compute through
+several serial steps without writing them. One more is not
+learnable as written, because its prompt does not decide its answer.
+Two rules follow for any corpus of such records: every output must be
+decidable from its prompt, and a skill learned on short inputs is not
+yet a skill on longer ones.
+
+> **Slot (C2, C3, trace arm):** whether written steps teach the
+> thirteen multi-step skills, which transfer edges survive the
+> scrambled control, and which schedule teaches one model the most
+> skills soonest.
 
 ## References
 
