@@ -41,6 +41,12 @@ catalogue ([experiments/catalogue](../experiments/catalogue/README.md)):
   learned they were the worst arm and were forgotten within 15–200
   steps of text. Part of that cost is text they pushed out of a fixed
   budget. Here no text is pushed out.
+- **Size buys speed; a BPE that glues digits costs arithmetic** (F18,
+  F19). On a 26-skill panel, four layers of width 64 learn every skill
+  alone, and larger models learn them in fewer steps (median 1,500 at
+  4 × 64, 1,000 at 4 × 128, 750–875 at width 256). The main model's BPE
+  loses four arithmetic skills that the same BPE with each digit apart
+  learns.
 - **S has room for more text.** On fresh stories and talks, S trained
   twice as long nearly matched M on the template bench (the unmerged
   `train/fresh-records` branch). Ten epochs of the release do not yet
@@ -317,8 +323,9 @@ These are guesses, to be checked against the runs.
   table skills that C1 learned in 250–500 steps alone; 32,000 most of
   the one-pass skills; 128,000 most of the 79 but the slowest dozen.
   The larger model and the BPE tokens pull against each other: more
-  parameters learn from fewer records, while BPE splits numbers into
-  irregular pieces, which the digit tokenizer is meant to fix. XS passes
+  parameters learn from fewer records (F18), while BPE splits numbers
+  into irregular pieces and costs the arithmetic skills (F19), which the
+  digit tokenizer fixes. XS passes
   fewer at every dose, by a little at 8,000 and more at 128,000.
 - **Text.** With no text pushed out, 8,000 a skill should cost nothing
   measurable. 32,000 (a third of the rows) may cost a little, and
@@ -353,9 +360,11 @@ twin differs in that one key and trains the same records of each skill.
 Its records are longer (29% more tokens for a skill record in English,
 12.5 to 9.7 a row), so the run measures fewer records a row and takes
 more steps for the same records: about 2,000 more at 32,000 a skill.
-The cross that answers most for least: the controls, `qwen3-s-r32k` and
-the stage-2 winner at S, three seeds each, with `digits = true`, about
-6 GPU-hours. Numbers in words, which another session is adding to the
+F19 makes it the cross most likely to add skills: on the 26-skill
+panel, the digits apart learned the four arithmetic skills the BPE
+lost. The cross that answers most for least: the controls,
+`qwen3-s-r32k` and the stage-2 winner at S, three seeds each, with
+`digits = true`, about 6 GPU-hours. Numbers in words, which another session is adding to the
 corpus, change the text and so the controls: compare arms only within
 one dataset version.
 
