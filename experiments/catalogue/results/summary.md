@@ -218,7 +218,7 @@ The answer alone, by the digits of each operand (4 layers x 128, one seed): step
 
 | a digits | b digits | a+b | a−b | a//b | a%b |
 |---:|---:|---|---|---|---|
-| 1 | 1 | 500 |  | 250 | 250 |
+| 1 | 1 | 500 | 250 | 250 | 250 |
 | 2 | 1 | 500 | 750 | 750 | 500 |
 | 2 | 2 | 750 | 750 | 250 | 2.5k |
 | 3 | 1 | 500 | 500 | 2.0k | best 80% |
@@ -302,7 +302,7 @@ Every catalogue skill whose generator takes a size, trained and tested at one si
 | `ring_direct` | with steps | best 83% | 2.0k | 6.5k | 1.2k |
 | `factorial_val` | one pass | 250 | 250 | 250 | 250 |
 | `collatz_steps` | one pass | best 0% | best 39% | best 37% | best 40% |
-| `collatz_steps` | with steps | best 0% |  | 1.0k | 1.5k |
+| `collatz_steps` | with steps | best 0% | best 13% | 1.0k | 1.5k |
 
 ## C3: one model for all skills
 

@@ -66,7 +66,8 @@ def op_record(op: str, n: int, m: int, rng: random.Random, split: str) -> tuple[
             a, b = b, a
         held = zlib.crc32(op_key(op, a, b).encode()) % 16 == 0
         if fact or held == (split == "test"):
-            value = {"add": a + b, "sub": a - b, "div": a // b, "mod": a % b}[op]
+            value = {"add": lambda: a + b, "sub": lambda: a - b,   # only this op: b may be 0 after a swap
+                     "div": lambda: a // b, "mod": lambda: a % b}[op]()
             return f"Compute: {a}{OPS[op]}{b}.\n< ", str(value)
 
 
