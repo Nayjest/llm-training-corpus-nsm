@@ -762,10 +762,10 @@ sequence, the ring move and then the ring's size added or taken away.
 
 Three are not learned in 10,000 steps: `div_steps` (best 67–76%, below
 the 83% its one-pass run reached), `progressions_next` (40–80%) and
-`progressions_nth` (79–89%). With one prompt, in one pass or with
-written steps, 76 of the 81 skills are learned; counting reversed
-numbers (`oct_enc`) and the pilot's surface (`progressions_next`, 2 of
-3 seeds), 78. Steps carry to longer inputs where each line stays the
+`progressions_nth` (79–89%). After this first round, with one prompt,
+in one pass or with written steps, 76 of the 81 skills are learned;
+counting reversed numbers (`oct_enc`) and the pilot's surface
+(`progressions_next`, 2 of 3 seeds), 78. Steps carry to longer inputs where each line stays the
 size it had in training (expressions, shifts, division: 88–99%), and
 not where the lines grow with the input (binary, large products, the
 ring: 3–26%): the wall of §4.5 again, now inside a line.
