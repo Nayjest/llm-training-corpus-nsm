@@ -201,16 +201,16 @@ A 26-skill panel, each skill alone (multi-step ones with their written steps), o
 | 1 | 5/26, 750, 0.03M | 10/26, 1.1k, 0.08M | 14/26, 1.0k, 0.26M | 19/26, 1.5k, 0.92M |
 | 2 | 15/26, 2.8k, 0.04M | 24/26, 2.5k, 0.13M | 26/26, 1.4k, 0.46M | 25/26, 750, 1.71M |
 | 4 | 23/26, 3.2k, 0.07M | 26/26, 1.5k, 0.23M | 26/26, 1.0k, 0.86M | 26/26, 875, 3.29M |
-| 8 | 22/25, 2.9k, 0.12M | 26/26, 1.6k, 0.43M | 26/26, 1.0k, 1.65M | 26/26, 750, 6.44M |
+| 8 | 23/26, 3.0k, 0.12M | 26/26, 1.6k, 0.43M | 26/26, 1.0k, 1.65M | 26/26, 750, 6.44M |
 
 | model | tokens | skills learned | median steps | not learned |
 |---|---|---:|---:|---|
 | 2 layers x 64 | bytes | 24/26 | 2.5k | `div_floor`, `progressions_nth` |
-| 2 layers x 64 | bpe | 19/25 | 1.5k | `binary_enc`, `div_floor`, `hex_dec`, `mixed_addsub`, `mul_large_scratch`, `shift_byte` |
-| 2 layers x 64 | bpe-digits | 22/25 | 1.6k | `count_symbol`, `div_floor`, `is_prime` |
+| 2 layers x 64 | bpe | 19/26 | 1.5k | `binary_enc`, `div_floor`, `hex_dec`, `mixed_addsub`, `mul_large_scratch`, `progressions_nth`, `shift_byte` |
+| 2 layers x 64 | bpe-digits | 22/26 | 1.6k | `count_symbol`, `div_floor`, `is_prime`, `progressions_nth` |
 | 4 layers x 128 | bytes | 26/26 | 1.0k |  |
 | 4 layers x 128 | bpe | 22/26 | 875 | `add_100`, `div_floor`, `mixed_addsub`, `mul_large_scratch` |
-| 4 layers x 128 | bpe-digits | 25/25 | 1.0k |  |
+| 4 layers x 128 | bpe-digits | 26/26 | 1.1k |  |
 
 ## C3: one model for all skills
 

@@ -204,6 +204,21 @@ The more a schedule keeps for what is mastered, the less it forgets
 and the fewer new skills it masters; none ends above the uniform mix.
 At this size and budget a schedule only moves data between skills.
 
+**C3c: a stricter mastery gate removes most of the forgetting.** The
+same schedules counting a skill as mastered at 97% in two checks in a
+row instead of 90% in one (`--gate 0.97 --gate-checks 2`; 12 runs):
+
+| schedule | kept for mastered skills | of the mastered, failing at the end | passing at the end |
+|---|---|---:|---:|
+| gated | 20% | 3.3 (22.0 with the 90% gate) | **51.7** (51–53) |
+| gated | each its 1/81 | 3.0 | 47.3 (46–48) |
+| learning progress | 20% | 6.0 (24.3) | 47.7 (44–53) |
+| learning progress | each its 1/81 | 1.0 | 50.3 (48–53) |
+
+A skill that has just crossed 90% is not yet held; one that has held 97%
+twice survives the drop to 20% of the batch. The gated schedule then
+ends a little above the uniform mix (50.0, 48–51).
+
 **Written steps teach ten of the thirteen.** `traces.py` writes steps
 for the multi-step skills one pass cannot teach, each line a fact the
 model learns alone, and `traces.check` verifies every line. With them

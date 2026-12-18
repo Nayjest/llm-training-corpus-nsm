@@ -195,7 +195,13 @@ are optimiser steps at batch 256.
   22, 10 or 3 of its mastered skills and ends at 42.0, 47.0 or 49.3
   with 20%, 50% or each its uniform 1/81 kept; learning progress ends
   at 42.0, 47.7 or 50.3. At this size and budget a schedule moves data
-  between skills; the total is set by the data each skill gets.
+  between skills; the total is set by the data each skill gets. A
+  stricter mastery gate removes most of the forgetting (C3c): counting
+  a skill as mastered at 97% in two checks in a row instead of 90% in
+  one, the gated schedule with 20% kept loses 3.3 mastered skills
+  instead of 22 and ends at 51.7 (51–53 over seeds), the most of any
+  schedule; learning progress ends at 47.7 with 20% kept and 50.3 with
+  each its uniform share.
 
 - **F18. Depth before width; four layers of width 64 learn every skill
   tried.** A panel of 26 skills covering the catalogue's families (the
@@ -209,7 +215,8 @@ are optimiser steps at batch 256.
   the main model's BPE tokenizer learns 22 of 26 (`add_100`,
   `mixed_addsub`, `mul_large_scratch` and `div_floor` fail on digits it
   cut into arbitrary pieces); the same BPE with each digit on its own
-  learns 25/25, as bytes do. At 2 × 64: 19/25 against 22/25.
+  learns 26/26, as bytes do. At 2 × 64: 19/26 against 22/26 (bytes
+  24/26).
 
 ## Rules for every experiment
 
