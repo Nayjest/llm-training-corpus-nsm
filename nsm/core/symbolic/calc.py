@@ -129,15 +129,21 @@ def _precedence(rng: random.Random, i: int) -> dict:
 
 
 def _progression(rng: random.Random, i: int, nth: bool) -> dict:
-    """First terms to 99 and steps to 30, geometric first terms to 20, as
-    the catalogue's `traces.WIDE`: about 3,000 problems instead of the
-    pilot's 198, so the sums of a trace recur across problems."""
+    """First terms to 99 and steps to 30, as the catalogue's
+    `traces.WIDE`: about 3,000 problems instead of the pilot's 198, so the
+    sums of a trace recur across problems. A geometric one has first
+    terms to 20 and ratios 2-3 where its terms are worked out up to n=9,
+    and first terms to 99 and ratios 2-5 for the next term alone: 40
+    such problems left the held-out ones unlearned."""
     if rng.random() < 0.5:
         a, d = rng.randint(1, 99), rng.randint(1, 30)
         seq = tuple(a + j * d for j in range(5))
         n = rng.randint(6, 12)
     else:
-        a, d = rng.randint(1, 20), rng.randint(2, 3)
+        if nth:
+            a, d = rng.randint(1, 20), rng.randint(2, 3)
+        else:
+            a, d = rng.randint(1, 99), rng.randint(2, 5)
         seq = tuple(a * d ** j for j in range(5))
         n = rng.randint(6, 9)
     return {"seq": seq, "n": n} if nth else {"seq": seq}

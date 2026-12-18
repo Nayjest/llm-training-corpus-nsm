@@ -110,7 +110,7 @@ The examples are records of the release.
 | `add_column` | L3 | steps | `> Compute: Show the steps of 61+23.` → `< 61+23=60+20=80 ; 1+3=4 ; 61+23=84.` |
 | `sub_column` | L3 | steps | `> Compute: Show the column steps of 28-25.` → `< 28-25=20-20=0 ; 8-5=3 ; 28-25=3.` |
 | `precedence_expr` | L3 | steps | `> Step by step: 2*4+4, multiplication first.` → `< 2*4=8 ; 8+4=12 ; 2*4+4=12.` |
-| `progressions_next` | L3 | answer | `> What comes next? The sequence is 64, 68, 72, 76, 80.` → `< 84.` |
+| `progressions_next` | L3 | answer | `> Continue the sequence: The sequence is 1, 3, 5, 7, 9.` → `< 11.` |
 | `progressions_nth` | L3 | steps | `> Solve it step by step: The numbers 57, 58, 59, 60, 61 follow one rule. Find the term at n=6.` → `< 58-57=1 ; 59-58=1 ; t6=61+1=62 ; =62.` |
 | `factorial_val` | L4 | result only | `> Only the result: 3! =?` → `< 6.` |
 | `collatz_steps` | L4 | steps | `> Step by step: Start from value=4. Halve an even number, triple an odd one and add 1, until you reach 1. How many steps does it take?` → `< 1:2 ; 2:1 ; =2.` |
@@ -188,8 +188,11 @@ lines apart by ` ; `, the last line the answer.
 A trace teaches only where its lines recur across training problems
 (F16): `div_steps` draws divisors 2–12 and quotients 3–60, as
 `div_floor` does, and the progressions first terms up to 99 and steps
-up to 30 (geometric first terms up to 20), the ranges of the catalogue's
-`traces.WIDE`. With the pilot's narrower ranges, a held-out division or
+up to 30, the ranges of the catalogue's `traces.WIDE`. A geometric
+progression has first terms up to 20 and ratios 2–3 in
+`progressions_nth`, and first terms up to 99 and ratios 2–5 in
+`progressions_next`: with 40 geometric problems, the held-out ones were
+never learned. With the pilot's narrower ranges, a held-out division or
 progression had a line no training record showed.
 
 `nsm.test_symbolic` checks every written line (`x op y=z`, a long
