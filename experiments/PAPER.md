@@ -1,10 +1,10 @@
 # Data, interface and thinking: what lets a small transformer learn composite symbolic skills
 
-*Draft. Sections 1–4.6 and C1 (with both trace rounds), C2 and C3 in
-§4.7 report finished experiments. Every number comes from the linked
-reports and the result JSONs that their `analyze.py` reads. For C3b,
-a follow-up still running, §4.7 holds a **marked slot**; the abstract
-and §8 have a slot each too. Plan and rules: [README](README.md).*
+*Draft. Every section reports finished experiments: §4.1–4.6 the
+multiplication studies and transfer to text, §4.7 the catalogue (C1
+with both trace rounds, C2, C3 and C3b). Every number comes from the
+linked reports and the result JSONs that their `analyze.py` reads.
+Plan and rules: [README](README.md).*
 
 ## Abstract
 
@@ -46,10 +46,9 @@ tiny, 80 of the 81 skills are learned. A trace teaches only if its
 lines recur in training. One model trained on all of them passes the
 most, 50 of 81, with a uniform mix; curricula that take data off
 mastered skills master more of them sooner but forget a third by the
-end.
-
-> **Slot (C3b):** whether keeping more data for mastered skills lets a
-> curriculum keep what it masters.
+end, and keeping more for mastered skills trades that speed back for
+retention without passing the uniform mix. What one model learns is
+set by the data each skill gets, not by the order of skills.
 
 ## 1. Introduction
 
@@ -311,6 +310,7 @@ answer.
 | C1, second round and `wide` | 4.7 | the same | 10,000 | 3 | 30 | `c1trace2`, `c1wide`, `c1wide2` |
 | C2 | 4.7 | the same | 10,000 | 3 | 456 | `catalogue/results/c2` |
 | C3 | 4.7 | L4d128, L4d256, rotary, bytes | 40,000 | 3 | 24 | `catalogue/results/c3` |
+| C3b | 4.7 | L4d128, rotary, bytes | 40,000 | 3 | 12 | `catalogue/results/c3b` |
 
 Results of §4.1–4.5 are in `skill_unlock/results/<tag>/`, one JSON per
 run with its configuration, curve and phases. E2–E4 evaluate every
@@ -326,7 +326,7 @@ the boundary map took 46 GPU-hours on six machines for $2.65, the
 mirror check $0.65, E1–E3 $2.14 and E4 $1.51. The transfer-to-text runs
 cost $1.14. C1 cost $2.65, after a first launch that spent $1.93 before
 the credit ran out; C2 cost $1.71, the trace arm $0.35, its second
-round $0.46 and C3 $2.21. In all, about $17.40 so far.
+round $0.46, C3 $2.21 and C3b $0.64. In all, about $18.00.
 
 ## 4. Results
 
@@ -877,9 +877,28 @@ and of the 14 skills learned alone that it never passes, 13 need
 For scale: the 67 skills learned alone took 66,250 steps in all
 (the sum of their medians), and one model passes 50 in 40,000.
 
-> **Slot (C3b):** the gated and learning-progress schedules with 50%
-> of each batch kept for mastered skills, or each mastered skill its
-> uniform 1/81 share (L4d128, 3 seeds, 12 runs).
+**C3b: keeping more for mastered skills trades speed for retention.**
+The gated and learning-progress schedules of the smaller model again,
+with 50% of each batch kept for mastered skills, or each mastered skill
+keeping its uniform 1/81 share while the unmastered share the rest
+(`mix.py --keep`, 3 seeds, 12 runs, $0.64). L4d128, mean over seeds:
+
+| schedule | kept for mastered skills | mastered at some check | of those, failing at the end | passing at the end | steps until 60 mastered |
+|---|---|---:|---:|---:|---:|
+| uniform mix | all, evenly | 54.7 | 4.7 | **50.0** (48–51) | never |
+| gated | 20% | 63.7 | 22.0 | 42.0 (34–48) | 32,000 |
+| gated | 50% | 57.3 | 10.3 | 47.0 (46–48) | never |
+| gated | 1/81 each | 52.3 | 3.0 | 49.3 (48–51) | never |
+| learning progress | 20% | 66.3 | 24.3 | 42.0 (39–45) | 17,000 |
+| learning progress | 50% | 61.3 | 13.7 | 47.7 (45–51) | 29,500 in 2 seeds of 3 |
+| learning progress | 1/81 each | 60.7 | 10.3 | **50.3** (50–51) | 38,000 in 2 seeds of 3 |
+
+The more a schedule keeps for its mastered skills, the less it
+forgets and the fewer new skills it masters. None ends above the
+uniform mix; learning progress with each mastered skill at its 1/81
+share ties it, 50.3 against 50.0, with a narrower range. At this size
+and budget a schedule only moves data between skills; how many skills
+one model learns is set by the data each skill gets.
 
 ## 5. A recipe for foundations training
 
@@ -893,11 +912,13 @@ For scale: the 67 skills learned alone took 66,250 steps in all
    while a skill is learned; languages and headers come after, as a
    separate measured layer with replay. Every output must be
    decidable from its prompt.
-4. **Enough data per skill, and enough replay.** In one model, every
-   skill needs about the steps it needs alone. Gating mastered skills
-   down to a small replay share (20% for all of them) masters skills
-   sooner but loses a third of them (§4.7, C3); until a replay share
-   is found that keeps them, a uniform mix keeps the most.
+4. **Enough data per skill, and never less than its share.** In one
+   model, every skill needs about the steps it needs alone. Gating
+   mastered skills down to a small replay share (20% for all of them)
+   masters skills sooner but loses a third of them (§4.7, C3); keeping
+   more trades the speed back for retention (C3b). Use a uniform mix,
+   or a schedule that never takes a mastered skill below its uniform
+   share.
 5. **Thinking first; internalisation as the measuring tool.** A trace
    makes every size learnable. The stage of internalisation a model
    passes is its one-pass boundary, and it decides which steps thinking
@@ -960,9 +981,11 @@ For scale: the 67 skills learned alone took 66,250 steps in all
   inputs are the pilot's extrapolate scale, one step longer, not a
   sweep of lengths. The fixes of the second round (a prompt note,
   wider generators) change a skill as well as its training, so 80 of
-  81 counts skills learned in some form. C3b is still running.
-- **C3 at one budget.** 40,000 steps for 81 skills, two model sizes,
-  and one replay share (20%) for the curricula. Mastery is checked
+  81 counts skills learned in some form.
+- **C3 at one budget.** 40,000 steps for 81 skills and two model
+  sizes; the replay shares of C3b (50%, each skill's 1/81) only on the
+  smaller model. A longer budget or a larger model could change which
+  schedule wins. Mastery is checked
   every 1,000 steps on 256 records, so a skill can pass a check by a
   narrow margin and fail the final test on 512.
 
@@ -1000,8 +1023,11 @@ python -m experiments.catalogue.run --tag c1 --list            # C1: 729 runs
 python -m training.cloud up experiments/catalogue/cloud-c1.yml
 python -m experiments.catalogue.run --skill div_floor --arm trace --verbose   # one run of the trace arm
 python -m training.cloud up experiments/catalogue/cloud-trace.yml   # the trace arm: 39 runs
+python -m training.cloud up experiments/catalogue/cloud-trace2.yml  # its second round: 18 runs
+python -m training.cloud up experiments/catalogue/cloud-wide.yml    # the wide arm (cloud-wide2.yml: 396 geometric problems)
 python -m training.cloud up experiments/catalogue/cloud-c2.yml      # C2: 456 runs
 python -m training.cloud up experiments/catalogue/cloud-c3.yml      # C3: 24 runs
+python -m training.cloud up experiments/catalogue/cloud-c3b.yml     # C3b: 12 runs
 python -m experiments.catalogue.analyze                        # results/summary.md, img/c1_map.svg, img/c3_curves.svg
 ```
 
@@ -1054,9 +1080,10 @@ uniform mix, 50 at 0.86M parameters. Curricula that gate mastered
 skills down to a small share master more skills sooner, learning
 progress first, but forget a third of them, so order alone does not
 make one model learn more; data per skill and enough replay do.
-
-> **Slot (C3b):** whether more data kept for mastered skills lets a
-> curriculum keep what it masters.
+Keeping more for mastered skills buys retention back at the cost of
+speed, and the best of those schedules only ties the uniform mix: at
+this size and budget a schedule moves data between skills, and the
+data each skill gets sets how many one model learns.
 
 ## References
 
