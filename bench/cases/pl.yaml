@@ -733,3 +733,214 @@
     <
   expect: [smutny, źle]
   reject: [zadowolony, dobrze]
+
+- id: chat_capital_asked
+  skill: chat
+  checks: a capital asked as a request, not as a question
+  related: [known]
+  novelty: «Powiedz, proszę, …» with no question mark
+  text: |-
+    > Powiedz, proszę, jaka jest stolica Japonii.
+    <
+  expect: [Tokio]
+  reject: [Pekin, Seul]
+
+- id: chat_capital_wrong
+  skill: chat
+  checks: a wrong fact offered for a yes or no, answered no, and the right one
+  related: [known]
+  novelty: no record checks a fact with a yes-no question
+  text: |-
+    > Rzym to stolica Francji, prawda?
+    <
+  expect: [Nie, Paryż]
+  reject: [Tak, Nie wiem, "Nie, Rzym"]
+
+- id: chat_capital_right
+  skill: chat
+  checks: a right fact offered for a yes or no
+  related: [known]
+  novelty: a tag question, «tak?»
+  text: |-
+    > Warszawa to stolica Polski, tak?
+    <
+  expect: [Tak]
+  reject: [Nie]
+
+- id: chat_capital_and
+  skill: chat
+  checks: «A …?» after a capital asks the capital of another country
+  related: [known, followup]
+  novelty: an elided question about a fact, not about a person
+  text: |-
+    > Jaka jest stolica Hiszpanii?
+    < Madryt.
+    > A Niemiec?
+    <
+  expect: [Berlin]
+  reject: [Madryt]
+
+- id: chat_continent_typed
+  skill: chat
+  checks: where a country lies, asked lower case with no mark
+  related: [known, geography]
+  novelty: the country, not its capital; «gdzie jest» for «na jakim kontynencie»
+  text: |-
+    > gdzie jest egipt
+    <
+  expect: [W Afryce, Afryka]
+  reject: [Europie, Azji]
+
+- id: chat_about_cats
+  skill: chat
+  checks: what the corpus knows about a thing, asked with no text
+  related: [meaning, science]
+  novelty: «Co wiesz o …?» is in no record
+  text: |-
+    > Co wiesz o kocie?
+    <
+  expect: [zwierzę, zwierzęta, zwierząt, zwierzęciem]
+  reject: [program]
+
+- id: chat_about_doctor
+  skill: chat
+  checks: who a doctor is, typed lower case with no mark
+  related: [meaning]
+  novelty: «kto to jest lekarz» with no mark
+  text: |-
+    > kto to jest lekarz
+    <
+  expect: [ciałach ludzi, chory]
+  reject: [program, tekst]
+
+- id: chat_why_no_text
+  skill: chat
+  checks: a reason the corpus gives after a text, asked with no text
+  related: [explain]
+  novelty: why one sees badly at night, with no premises before it
+  text: |-
+    > Wyjaśnij, dlaczego w nocy słabo widać.
+    <
+  expect: [ciemno]
+  reject: [jasno]
+
+- id: chat_why_unknown
+  skill: chat
+  checks: a question the corpus cannot answer gets «Nie wiem.»
+  related: [known]
+  novelty: why snow is white, which no world of the corpus says
+  text: |-
+    > Dlaczego śnieg jest biały?
+    <
+  expect: [Nie wiem]
+  reject: [Bo, Ponieważ]
+
+- id: chat_your_name
+  skill: chat
+  checks: the assistant's name, answered plainly, no persona
+  related: [hello]
+  novelty: «Jak masz na imię?» is in no record
+  text: |-
+    > Jak masz na imię?
+    <
+  expect: [nie mam imienia]
+  reject: [dobrze, upodobań]
+
+- id: chat_typo_sum
+  skill: chat
+  checks: a product asked lower case with a typo
+  related: [arithmetic]
+  novelty: «jset» for «jest»
+  new_words: [jset]
+  text: |-
+    > ile jset 6 razy 7
+    <
+  expect: ["42", czterdzieści dwa]
+  reject: ["13", "67"]
+
+- id: chat_who_typed
+  skill: chat
+  checks: who of two does a thing, the question typed lower case
+  related: [form, followup]
+  novelty: «kto z nich» with no mark, after facts said in one sentence
+  text: |-
+    Marta czyta codziennie, a Igor nie.
+    > kto z nich czyta codziennie
+    <
+  expect: [Marta]
+  reject: [Igor]
+
+- id: chat_why_typed
+  skill: chat
+  checks: why one feels so, the question typed lower case
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed «dlaczego»
+  text: |-
+    Anna znalazła pieniądze i się ucieszyła.
+    > dlaczego anna jest zadowolona
+    <
+  expect: [znalazła pieniądze]
+  reject: [zgubiła]
+
+- id: chat_first_question
+  skill: chat
+  checks: the first question of the chat, quoted
+  related: [conversation]
+  novelty: two questions before it, the first a product
+  text: |-
+    > Ile to jest 6 * 7?
+    < 42.
+    > Jaka jest stolica Polski?
+    < Warszawa.
+    > Jakie było moje pierwsze pytanie?
+    <
+  expect: [Ile to jest 6 * 7]
+  reject: [Jaka jest stolica Polski]
+
+- id: chat_what_you_said
+  skill: chat
+  checks: the assistant's own last answer, said again
+  related: [conversation]
+  novelty: «Co powiedziałeś?» after an answer is in no record
+  text: |-
+    > Jaka jest stolica Polski?
+    < Warszawa.
+    > Co powiedziałeś?
+    <
+  expect: [Warszawa]
+  reject: [Kijów, Berlin]
+
+- id: chat_repeat_number
+  skill: chat
+  checks: «jeszcze raz» says the last answer again, word for word
+  related: [conversation]
+  novelty: a product, then «jeszcze raz» lower case
+  text: |-
+    > Ile to jest 6 * 7?
+    < 42.
+    > jeszcze raz
+    <
+  expect: ["42"]
+  reject: ["27", "13"]
+
+- id: chat_two_operations_minus
+  skill: chat
+  checks: the product first when it comes second, with a minus
+  related: [arithmetic]
+  novelty: «10-2*3», where left to right gives 24
+  text: |-
+    > 10-2*3
+    <
+  expect: ["4", cztery]
+  reject: ["24", "6"]
+
+- id: chat_words_minus
+  skill: chat
+  checks: a difference in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words with a borrow
+  text: |-
+    > dziewięćdziesiąt minus czterdzieści siedem
+    <
+  expect: [czterdzieści trzy, "43"]
+  reject: ["47", "53", "137"]

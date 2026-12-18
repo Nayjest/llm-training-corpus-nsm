@@ -729,3 +729,214 @@
     <
   expect: [Сумує, сумний, погано]
   reject: [добре, радіє]
+
+- id: chat_capital_asked
+  skill: chat
+  checks: a capital asked as a request, not as a question
+  related: [known]
+  novelty: «Скажи, будь ласка, …» with no question mark; M answered «Яка столиця Франції?» with «Пекін.»
+  text: |-
+    > Скажи, будь ласка, яка столиця Японії.
+    <
+  expect: [Токіо]
+  reject: [Пекін, Сеул]
+
+- id: chat_capital_wrong
+  skill: chat
+  checks: a wrong fact offered for a yes or no, answered no, and the right one
+  related: [known]
+  novelty: no record checks a fact with a yes-no question; M answered «Столиця Франції — Рим?» with «В Європі.»
+  text: |-
+    > Рим — столиця Франції, так?
+    <
+  expect: [Ні, Париж]
+  reject: [Так, Не знаю, "Ні, Рим"]
+
+- id: chat_capital_right
+  skill: chat
+  checks: a right fact offered for a yes or no
+  related: [known]
+  novelty: «ж» and no «чи»
+  text: |-
+    > Варшава ж столиця Польщі?
+    <
+  expect: [Так]
+  reject: [Ні]
+
+- id: chat_capital_and
+  skill: chat
+  checks: «А …?» after a capital asks the capital of another country
+  related: [known, followup]
+  novelty: an elided question about a fact, not about a person
+  text: |-
+    > Яка столиця Іспанії?
+    < Мадрид.
+    > А Німеччини?
+    <
+  expect: [Берлін]
+  reject: [Мадрид]
+
+- id: chat_continent_typed
+  skill: chat
+  checks: where a country lies, asked lower case with no mark
+  related: [known, geography]
+  novelty: the country, not its capital; «де» for «на якому континенті»
+  text: |-
+    > де єгипет
+    <
+  expect: [В Африці, Африка]
+  reject: [Європі, Азії]
+
+- id: chat_about_cats
+  skill: chat
+  checks: what the corpus knows about a thing, asked with no text
+  related: [meaning, science]
+  novelty: «Що ти знаєш про …?» is in no record; M answered it as «Ти любиш котів?»
+  text: |-
+    > Що ти знаєш про котів?
+    <
+  expect: [тварина, тварини, тварин, твариною]
+  reject: [програма]
+
+- id: chat_about_doctor
+  skill: chat
+  checks: who a doctor is, typed lower case with no mark
+  related: [meaning]
+  novelty: M answered «хто такий лікар» with what it can do
+  text: |-
+    > хто такий лікар
+    <
+  expect: [тіла людей, хворий]
+  reject: [програма, текст]
+
+- id: chat_why_no_text
+  skill: chat
+  checks: a reason the corpus gives after a text, asked with no text
+  related: [explain]
+  novelty: «Поясни, чому вночі погано видно.» with no premises before it
+  text: |-
+    > Поясни, чому вночі погано видно.
+    <
+  expect: [темно]
+  reject: [світло]
+
+- id: chat_why_unknown
+  skill: chat
+  checks: a question the corpus cannot answer gets «Не знаю.»
+  related: [known]
+  novelty: «Чому сніг білий?»; M answered «Чому небо синє?» with words of other languages
+  text: |-
+    > Чому сніг білий?
+    <
+  expect: [Не знаю]
+  reject: [Бо]
+
+- id: chat_your_name
+  skill: chat
+  checks: the assistant's name, answered plainly, no persona
+  related: [hello]
+  novelty: «Як тебе звати?» is in no record; M answered «Усе гаразд, дякую.»
+  text: |-
+    > Як тебе звати?
+    <
+  expect: [немає імені, не маю імені]
+  reject: [гаразд, добре, вподобань]
+
+- id: chat_typo_sum
+  skill: chat
+  checks: a product asked lower case with a letter missed
+  related: [arithmetic]
+  novelty: «бде» for «буде»
+  new_words: [бде]
+  text: |-
+    > скільки бде 6 на 7
+    <
+  expect: ["42", сорок два]
+  reject: ["13", "67"]
+
+- id: chat_who_typed
+  skill: chat
+  checks: who of two does a thing, the question typed lower case
+  related: [form, followup]
+  novelty: «хто з них» with no mark, after facts said in one sentence
+  text: |-
+    Марта читає щодня, а Ігор ні.
+    > хто з них читає щодня
+    <
+  expect: [Марта]
+  reject: [Ігор]
+
+- id: chat_why_typed
+  skill: chat
+  checks: why one feels so, the question typed lower case
+  related: [talk]
+  novelty: M answered «чому тарас сумний» with words of other languages
+  text: |-
+    Оксана знайшла гроші й зраділа.
+    > чому оксана рада
+    <
+  expect: [знайшла гроші]
+  reject: [загубила]
+
+- id: chat_first_question
+  skill: chat
+  checks: the first question of the chat, quoted
+  related: [conversation]
+  novelty: two questions before it, the first a sum
+  text: |-
+    > Скільки буде 6 * 7?
+    < 42.
+    > Яка столиця Польщі?
+    < Варшава.
+    > Яке було моє перше запитання?
+    <
+  expect: [Скільки буде 6 * 7]
+  reject: [Яка столиця Польщі]
+
+- id: chat_what_you_said
+  skill: chat
+  checks: the assistant's own last answer, said again
+  related: [conversation]
+  novelty: «Що ти відповів?» is in no record
+  text: |-
+    > Яка столиця Польщі?
+    < Варшава.
+    > Що ти відповів?
+    <
+  expect: [Варшава]
+  reject: [Київ, Берлін]
+
+- id: chat_repeat_number
+  skill: chat
+  checks: «ще раз» says the last answer again, word for word
+  related: [conversation]
+  novelty: a product, then «ще раз» lower case; M answered "repeat that" with «27.»
+  text: |-
+    > Скільки буде 6 * 7?
+    < 42.
+    > ще раз
+    <
+  expect: ["42"]
+  reject: ["27", "13"]
+
+- id: chat_two_operations_minus
+  skill: chat
+  checks: the product first when it comes second, with a minus
+  related: [arithmetic]
+  novelty: «10-2*3», where left to right gives 24; M answered «6.»
+  text: |-
+    > 10-2*3
+    <
+  expect: ["4", чотири]
+  reject: ["24", "6"]
+
+- id: chat_words_minus
+  skill: chat
+  checks: a difference in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words with a borrow
+  text: |-
+    > дев'яносто мінус сорок сім
+    <
+  expect: [сорок три, "43"]
+  reject: ["47", "53", "137"]

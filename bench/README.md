@@ -93,8 +93,17 @@ corpus's own question forms: a bare expression («1+1=», «1+1=?»,
 на 7»), lower case with no final mark, a typo (`new_words`), the
 assistant's likes («ти любиш тепло»), and the chat itself («Що я
 спитав?», «повтори»). Each passes only in the language it was asked in:
-an English "Yes." to a Ukrainian question is in `reject`. Twelve in each
-language, scored with the rest.
+an English "Yes." to a Ukrainian question is in `reject`.
+
+Eighteen more ([chat gaps](../docs/proposals/chat-gaps.md)) were written
+before the records that teach them, worded unlike any record: a fact
+asked as a request or offered for a yes or no («Рим — столиця Франції,
+так?»), «А Німеччини?» after a capital, what the model knows about a
+thing («Що ти знаєш про котів?»), a reason asked with no text, a
+question no world answers («Чому сніг білий?» → «Не знаю.»), its name,
+typos, typed questions after a text, the first question of the chat,
+its own last answer, two operations with a minus, and a difference in
+words. Thirty in each language, scored with the rest.
 
 ## A case
 
