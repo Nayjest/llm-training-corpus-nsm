@@ -299,6 +299,29 @@ class Machine(unittest.TestCase):
         self.assertEqual(sum("no credit" in s for s in said), 1)
         self.assertNotIn("no_credit_said", m)
 
+    def test_a_connection_cut_while_reading_is_tried_again(self):
+        from unittest import mock
+        from training.cloud.vast import Vast
+
+        class Answer:
+            def __init__(self, cut):
+                self.cut = cut
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                if self.cut:   # what ended a watch: the reset comes from read, not urlopen
+                    raise ConnectionResetError(10054, "forcibly closed by the remote host")
+                return b'{"instances": []}'
+
+        with mock.patch("urllib.request.urlopen", side_effect=[Answer(True), Answer(False)]), \
+                mock.patch("time.sleep"):
+            self.assertEqual(Vast("k").call("GET", "/v1/instances/"), {"instances": []})
+
     def test_a_launch_needs_credit_for_its_budget_and_the_running_ones(self):
         from training.cloud.__main__ import credit_short
         self.assertEqual(credit_short(10.0, 8.0, 0.0), "")
