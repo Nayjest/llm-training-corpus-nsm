@@ -57,18 +57,19 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 ## Results
 
-Partial. The first cloud launch of C1 and C3 ran 35 minutes before the
-vast.ai credit ran out ($1.93); 74 of C1's 729 runs came home, most of
-them `surface` runs, which the shards start first. C3 brought nothing
-home. The `canonical` arm now runs locally, one seed.
+Partial: 607 of C1's 729 runs are home; C2 and C3 are running. (The
+first cloud launch ran out of credit after 35 minutes, $1.93; the
+relaunch skips every run already home.) `python -m
+experiments.catalogue.analyze` writes the tables to `results/summary.md`.
 
 **The pilot's "not learnable" was mostly its budget.** In the pilot's
-own surface, with fresh records and up to 10,000 steps, 6 of the 15
-skills it screened as not learnable pass 90% exact match:
-`powers_small` (250 steps), `ring_multiturn` (500–750), `sort_seq`
-(1,000), `digit_prod` (1,500–1,750), `digit_sum` (2,000–2,250), and
-`progressions_next` in 2 of 3 seeds. `mul_large`, `shift_byte`,
-`paren_expr`, `precedence_expr`, `progressions_nth`, `binary_dec`,
+own surface, with fresh records and up to 10,000 steps, 19 of the 32
+skills it screened as not learnable (those with all three seeds home)
+pass 90% exact match in at least 2 seeds; among them `powers_small`
+(250 steps), `ring_multiturn` (750), `sort_seq` (1,000), `digit_prod`
+(1,500) and `digit_sum` (2,250), medians. `nth_symbol`, `div_floor`,
+`div_mod`, `binary_dec`, `hex_enc`, `oct_enc`, `mul_large`,
+`precedence_expr`, `paren_expr`, `shift_byte`, `progressions_nth`,
 `ring_direct` and `collatz_steps` do not pass there.
 
 **The pilot's surface caps trace skills at 5/6.** Its `chat` and
@@ -87,8 +88,22 @@ After `chat` it expects `88+86=80+80=160 ; 8+6=14 ; 88+86=174`; after
 `chat_think`, `<think>18+43=10+40=50 ; 8+3=11</think>` and then `61`.
 Nothing in the prompt says which, so on trace skills a third of the
 records is a coin toss, which costs a sixth. `add_column`, `sub_column` and
-`mul_large_scratch` plateau at 0.82–0.86 in all 8 surface runs; the
+`mul_large_scratch` reach at best 0.850–0.861 in all 9 surface runs; the
 canonical prompt passes them in 500–1,750 steps.
+
+**Saying when to think removes the cap.** In `surface_fixed` a record
+whose answer thinks says so in its system line ("Think step by step
+inside <think>, then give the result.", in its language). With nothing
+else changed, the three skills pass 90% in 500 (`add_column`), 500
+(`sub_column`) and 1,500 steps (`mul_large_scratch`), one seed each,
+reaching 100%, 100% and 98%.
+
+**Written steps for the skills one pass cannot teach.** `traces.py`
+writes steps for the 13 skills the canonical arm has not learned so
+far, each line a fact the model learns alone; `traces.check` verifies
+every line. Long division, for example:
+`248//8` → `2//8=0 r2 ; 24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace`
+arm runs them (`cloud-trace.yml`).
 
 ## Reproduce
 
