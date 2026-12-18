@@ -123,19 +123,19 @@ their turn's `<|end|>`; bench by `training.bench --chat`):
 
 | run | from | valid | probe | bench, in the template |
 |---|---|---:|---:|---:|
-| [qwen3-s-chat](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | qwen3-s: 84.0%, 80.7%, bench 154 | 82.2% | 80.0% | 130/327, every turn ended |
-| [qwen3-m-chat](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | qwen3-m: 86.1%, 82.3%, bench 162 | 84.6% | 81.8% | 126/327, every turn ended |
+| [qwen3-s-chat](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | qwen3-s: 84.0%, 80.7%, bench 142 | 82.2% | 80.0% | 119/327, every turn ended |
+| [qwen3-m-chat](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | qwen3-m: 86.1%, 82.3%, bench 155 | 84.6% | 81.8% | 118/327, every turn ended |
 
 Asked in the template before the phase, both answer none of them. The
 phase costs the corpus format: an answer now closes with `<|end|>`,
 not a line break, so in `>`/`<` the valid answers fall to 57.8% and
-39.6%, and a plain bench answer runs on into words of its own (the
-143 and 166/327 of `bench` count expected words in that run-on). In
+39.6%, and a plain bench answer runs on into words of its own
+(`bench` grades its first sentence: 128 and 152 of 327). In
 the template, bench stays below the plain bench of the runs they came
-from. Of the 36 cases M loses (24 for S), 14 (10) are among the 53
+from. Of the 37 cases M loses (23 for S), 13 (12) are among the 53
 with no question, a story to go on with, which a chat turn answers
-instead of continuing; on the 274 questions M goes from 140 to 118 and
-S from 133 to 119, what the phase costs on handwritten cases.
+instead of continuing; on the 274 questions M goes from 134 to 110 and
+S from 122 to 111, what the phase costs on handwritten cases.
 
 Variant C keeps the corpus format. `qwen3-s-c` and `qwen3-m-c` read
 datasets 0.12.0, which add the turns of a chat
@@ -147,15 +147,15 @@ about $0.30 for both.
 
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus |
 |---|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 84.5% | 82.8% | 71.1% | 68.6% | 154/335, every turn ended | 165/335 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 86.9% | 85.0% | 74.9% | 72.0% | 142/335, 320 turns ended | 163/335 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 84.5% | 82.8% | 71.1% | 68.6% | 143/335, every turn ended | 153/335 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 86.9% | 85.0% | 74.9% | 72.0% | 131/335, 320 turns ended | 151/335 |
 
 The 0.11.0 chat-phase runs fall to 57.8% and 39.6% in the corpus
 format; these keep 71.1% and 74.9%. The datasets differ, so the numbers
 compare only roughly. In a chat, both models greet, thank and say
 goodbye, answer «Яка зараз погода?» with «Не знаю.», tell a story about
 a cat, and answer a bare «Чому?» with «Бо…» (bench: 8 of 8 `tell`
-cases for S, 7 for M; 18 and 16 of 20 `why`). They still get facts
+cases for S, 7 for M; 16 and 14 of 20 `why`). They still get facts
 and digits wrong: M answers 17 + 25 with «49.», and the capital of
 France with «Пекін.». A «Бо…» is often a cause the text does not give.
 
@@ -173,8 +173,8 @@ The bench adds a `chat` skill of free-form input, 12 cases per language
 
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 164/383, 376 turns ended | 176/383 | 25/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 182/383, 378 turns ended | 189/383 | 30/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 151/383, 376 turns ended | 165/383 | 25/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 167/383, 378 turns ended | 175/383 | 29/48 |
 
 M answers «1+1=?» with «2.» and «два плюс два» with «Чотири.». It works
 «17+25» out in steps to 42, and gives «Що таке хліб?» its definition.
@@ -198,17 +198,17 @@ of `qwen3-s-c`. It took 35 minutes on one RTX 3090.
 
 | run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 164/383, 376 turns ended | 176/383 | 25/48 |
-| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 179/383, 372 turns ended | 181/383 | 25/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 182/383, 378 turns ended | 189/383 | 30/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 151/383, 376 turns ended | 165/383 | 25/48 |
+| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 163/383, 372 turns ended | 168/383 | 24/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 167/383, 378 turns ended | 175/383 | 29/48 |
 
 At the same step, fresh records gave the same valid answers as the
 release read again: 58.1% and 58.3% at step 2,588, 73.4% and 73.6% at
 10,350, both before the decay. Ten epochs do not yet wear the release
 out for S. The fresh records paid off in the longer run: S trained twice
-as long nearly matches M on the template bench (179 and 182 of 383) and
-beats it on valid in the template. Its count, why and rules cases gain
-the most. It loses in the corpus format. Its chat phase is 5% of the
+as long nearly matches M on the template bench (163 and 167 of 383) and
+beats it on valid in the template. Its `why` and `symbolic_calc` cases
+gain the most, 6 and 5 more. It loses in the corpus format. Its chat phase is 5% of the
 steps, so it is twice as long, and it takes valid answers in the record
 format from 83.0% at step 24,586 down to 55.4%. Reading the release for
 20 epochs has not been measured, so it is not yet known whether the
@@ -449,7 +449,8 @@ greedy decoding writes any reply the grammar allows
 datasets 0.13.0 counted only the record's own reply.
 
 A run never changes after it ends, except for evaluations added later
-(`eval/d<version>/` of another dataset version, `bench.jsonl`). Figures
+(`eval/d<version>/` of another dataset version, `bench.jsonl`) and its
+bench answers graded again when the bench's rules change (#378). Figures
 and tables are drawn from the committed files, so `python -m
 training.report` draws them all again.
 
@@ -459,37 +460,44 @@ training.report` draws them all again.
 | run | params | data | minutes | valid bpc | valid answers | probe answers | bench |
 |---|---:|---|---:|---:|---:|---:|---:|
 | [2026-12-10_qwen3-m_d0.1.0_s0](runs/2026-12-10_qwen3-m_d0.1.0_s0/) | 17.3M | 0.1.0 | 106 | 0.105 | 88.9% | 66.3% | 110/220 |
-| [2026-12-10_qwen3-m_d0.1.0_s1](runs/2026-12-10_qwen3-m_d0.1.0_s1/) | 17.3M | 0.1.0 | 62 | 0.105 | 87.3% | 63.5% | 110/220 |
-| [2026-12-10_qwen3-m_d0.1.0_s2](runs/2026-12-10_qwen3-m_d0.1.0_s2/) | 17.3M | 0.1.0 | 63 | 0.105 | 88.3% | 65.5% | 106/220 |
+| [2026-12-10_qwen3-m_d0.1.0_s1](runs/2026-12-10_qwen3-m_d0.1.0_s1/) | 17.3M | 0.1.0 | 62 | 0.105 | 87.3% | 63.5% | 109/220 |
+| [2026-12-10_qwen3-m_d0.1.0_s2](runs/2026-12-10_qwen3-m_d0.1.0_s2/) | 17.3M | 0.1.0 | 63 | 0.105 | 88.3% | 65.5% | 105/220 |
 | [2026-12-10_qwen3-s-nonames_d0.1.0_s0](runs/2026-12-10_qwen3-s-nonames_d0.1.0_s0/) | 8.9M | 0.1.0 | 188 | 0.106 | 86.1% | 63.2% | 127/220 |
-| [2026-12-10_qwen3-s_d0.1.0_s0](runs/2026-12-10_qwen3-s_d0.1.0_s0/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.9% | 61.2% | 100/220 |
-| [2026-12-10_qwen3-s_d0.1.0_s1](runs/2026-12-10_qwen3-s_d0.1.0_s1/) | 8.9M | 0.1.0 | 42 | 0.106 | 87.2% | 64.0% | 109/220 |
-| [2026-12-10_qwen3-s_d0.1.0_s2](runs/2026-12-10_qwen3-s_d0.1.0_s2/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.7% | 61.4% | 115/220 |
-| [2026-12-11_qwen3-2xs_d0.1.0_s0](runs/2026-12-11_qwen3-2xs_d0.1.0_s0/) | 2.3M | 0.1.0 | 19 | 0.117 | 81.0% | 57.9% | 97/220 |
-| [2026-12-11_qwen3-2xs_d0.1.0_s1](runs/2026-12-11_qwen3-2xs_d0.1.0_s1/) | 2.3M | 0.1.0 | 18 | 0.116 | 81.2% | 58.7% | 92/220 |
-| [2026-12-11_qwen3-2xs_d0.1.0_s2](runs/2026-12-11_qwen3-2xs_d0.1.0_s2/) | 2.3M | 0.1.0 | 18 | 0.116 | 81.0% | 58.5% | 91/220 |
-| [2026-12-11_qwen3-3xs_d0.1.0_s0](runs/2026-12-11_qwen3-3xs_d0.1.0_s0/) | 1.3M | 0.1.0 | 12 | 0.130 | 76.5% | 54.5% | 95/220 |
-| [2026-12-11_qwen3-4xs_d0.1.0_s0](runs/2026-12-11_qwen3-4xs_d0.1.0_s0/) | 0.7M | 0.1.0 | 10 | 0.169 | 66.5% | 48.1% | 81/220 |
+| [2026-12-10_qwen3-s_d0.1.0_s0](runs/2026-12-10_qwen3-s_d0.1.0_s0/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.9% | 61.2% | 97/220 |
+| [2026-12-10_qwen3-s_d0.1.0_s1](runs/2026-12-10_qwen3-s_d0.1.0_s1/) | 8.9M | 0.1.0 | 42 | 0.106 | 87.2% | 64.0% | 107/220 |
+| [2026-12-10_qwen3-s_d0.1.0_s2](runs/2026-12-10_qwen3-s_d0.1.0_s2/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.7% | 61.4% | 114/220 |
+| [2026-12-11_qwen3-2xs_d0.1.0_s0](runs/2026-12-11_qwen3-2xs_d0.1.0_s0/) | 2.3M | 0.1.0 | 19 | 0.117 | 81.0% | 57.9% | 93/220 |
+| [2026-12-11_qwen3-2xs_d0.1.0_s1](runs/2026-12-11_qwen3-2xs_d0.1.0_s1/) | 2.3M | 0.1.0 | 18 | 0.116 | 81.2% | 58.7% | 90/220 |
+| [2026-12-11_qwen3-2xs_d0.1.0_s2](runs/2026-12-11_qwen3-2xs_d0.1.0_s2/) | 2.3M | 0.1.0 | 18 | 0.116 | 81.0% | 58.5% | 87/220 |
+| [2026-12-11_qwen3-3xs_d0.1.0_s0](runs/2026-12-11_qwen3-3xs_d0.1.0_s0/) | 1.3M | 0.1.0 | 12 | 0.130 | 76.5% | 54.5% | 89/220 |
+| [2026-12-11_qwen3-4xs_d0.1.0_s0](runs/2026-12-11_qwen3-4xs_d0.1.0_s0/) | 0.7M | 0.1.0 | 10 | 0.169 | 66.5% | 48.1% | 76/220 |
 | [2026-12-11_qwen3-s_d0.2.0_s0](runs/2026-12-11_qwen3-s_d0.2.0_s0/) | 8.9M | 0.2.0 | 53 | 0.176 | 85.2% | 84.3% | 116/220 |
-| [2026-12-11_qwen3-xs_d0.1.0_s0](runs/2026-12-11_qwen3-xs_d0.1.0_s0/) | 4.5M | 0.1.0 | 26 | 0.110 | 83.3% | 60.3% | 99/220 |
-| [2026-12-11_qwen3-xs_d0.1.0_s1](runs/2026-12-11_qwen3-xs_d0.1.0_s1/) | 4.5M | 0.1.0 | 26 | 0.110 | 83.8% | 61.1% | 102/220 |
-| [2026-12-11_qwen3-xs_d0.1.0_s2](runs/2026-12-11_qwen3-xs_d0.1.0_s2/) | 4.5M | 0.1.0 | 26 | 0.110 | 84.9% | 62.9% | 112/220 |
-| [2026-12-12_qwen3-2xs_d0.11.0_s0](runs/2026-12-12_qwen3-2xs_d0.11.0_s0/) | 2.3M | 0.11.0 | 7 | 0.216 | 75.5% | 71.9% | 133/327 |
-| [2026-12-13_qwen3-m_d0.11.0_s0](runs/2026-12-13_qwen3-m_d0.11.0_s0/) | 17.3M | 0.11.0 | 22 | 0.182 | 86.1% | 82.3% | 162/327 |
-| [2026-12-13_qwen3-s_d0.11.0_s0](runs/2026-12-13_qwen3-s_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.0% | 80.7% | 154/327 |
-| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.222 | 82.9% | 80.7% | 141/327 |
-| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.223 | 82.5% | 79.8% | 121/327 |
-| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 16 | 0.220 | 82.8% | 80.4% | 123/327 |
-| [2026-12-17_qwen3-s-sym-first_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.3% | 79.9% | 142/327 |
-| [2026-12-17_qwen3-s-sym-first_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.218 | 83.2% | 80.7% | 141/327 |
-| [2026-12-17_qwen3-s-sym-first_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.219 | 83.5% | 80.7% | 150/327 |
-| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.9% | 150/327 |
-| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.5% | 140/327 |
-| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.6% | 139/327 |
-| [2026-12-17_qwen3-s-sym-none_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.218 | 84.3% | 81.6% | 144/327 |
-| [2026-12-17_qwen3-s-sym-none_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.2% | 80.4% | 145/327 |
-| [2026-12-17_qwen3-s-sym-none_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s2/) | 8.9M | 0.11.0 | 16 | 0.220 | 83.0% | 80.3% | 146/327 |
-| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.7% | 80.5% | 147/327 |
-| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.6% | 80.6% | 147/327 |
-| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.4% | 134/327 |
+| [2026-12-11_qwen3-xs_d0.1.0_s0](runs/2026-12-11_qwen3-xs_d0.1.0_s0/) | 4.5M | 0.1.0 | 26 | 0.110 | 83.3% | 60.3% | 96/220 |
+| [2026-12-11_qwen3-xs_d0.1.0_s1](runs/2026-12-11_qwen3-xs_d0.1.0_s1/) | 4.5M | 0.1.0 | 26 | 0.110 | 83.8% | 61.1% | 97/220 |
+| [2026-12-11_qwen3-xs_d0.1.0_s2](runs/2026-12-11_qwen3-xs_d0.1.0_s2/) | 4.5M | 0.1.0 | 26 | 0.110 | 84.9% | 62.9% | 108/220 |
+| [2026-12-12_qwen3-2xs_d0.11.0_s0](runs/2026-12-12_qwen3-2xs_d0.11.0_s0/) | 2.3M | 0.11.0 | 7 | 0.216 | 75.5% | 71.9% | 123/327 |
+| [2026-12-13_qwen3-m_d0.11.0_s0](runs/2026-12-13_qwen3-m_d0.11.0_s0/) | 17.3M | 0.11.0 | 22 | 0.182 | 86.1% | 82.3% | 155/327 |
+| [2026-12-13_qwen3-s_d0.11.0_s0](runs/2026-12-13_qwen3-s_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.0% | 80.7% | 142/327 |
+| [2026-12-17_qwen3-m-c_d0.12.0_s0](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 17.3M | 0.12.0 | 28 | 0.204 | 74.9% | 72.0% | 151/335 |
+| [2026-12-17_qwen3-m-c_d0.13.0_s0](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 17.3M | 0.13.0 | 30 | 0.214 | 72.5% | 69.9% | 175/383 |
+| [2026-12-17_qwen3-m-chat_d0.11.0_s0](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | 17.3M | 0.11.0 | 9 | 0.281 | 39.6% | 40.6% | 152/327 |
+| [2026-12-17_qwen3-s-c-fresh_d0.13.0_s0](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 8.9M | 0.13.0 | 35 | 0.240 | 55.4% | 55.0% | 168/383 |
+| [2026-12-17_qwen3-s-c_d0.12.0_s0](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 8.9M | 0.12.0 | 20 | 0.208 | 71.1% | 68.6% | 153/335 |
+| [2026-12-17_qwen3-s-c_d0.13.0_s0](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 8.9M | 0.13.0 | 17 | 0.220 | 69.0% | 66.6% | 165/383 |
+| [2026-12-17_qwen3-s-chat_d0.11.0_s0](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | 8.9M | 0.11.0 | 22 | 0.436 | 57.8% | 54.1% | 128/327 |
+| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.222 | 82.9% | 80.7% | 132/327 |
+| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.223 | 82.5% | 79.8% | 110/327 |
+| [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 16 | 0.220 | 82.8% | 80.4% | 117/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.3% | 79.9% | 131/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.218 | 83.2% | 80.7% | 135/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.219 | 83.5% | 80.7% | 139/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.9% | 141/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.5% | 130/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.6% | 125/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.218 | 84.3% | 81.6% | 136/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.2% | 80.4% | 134/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s2/) | 8.9M | 0.11.0 | 16 | 0.220 | 83.0% | 80.3% | 135/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.7% | 80.5% | 134/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.6% | 80.6% | 136/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.4% | 124/327 |
 <!-- runs:end -->
