@@ -14,6 +14,10 @@ an answer right if greedy decoding writes any of them (`checked`).
 
 `skills` scores the skill stream's held-out records (`data.SkillStream`):
 per skill, the share whose whole answer greedy decoding writes exactly.
+
+`number_sums` sums the natural records by the numbers they hold: in
+digits, in words only, or none, and the answers that say a number —
+where symbolic training that shares the text's notation would help.
 """
 
 from __future__ import annotations
@@ -33,8 +37,8 @@ from nsm.core.chatfacts import reply_table
 from nsm.core.forms import requested
 from nsm.core.kinds import RECORDS as NOT_A_STORY
 from nsm.release import UK_EXTRA
-from training.data import (THRESHOLD, Record, answered, categories, char_counts, lines_of, variant,
-                           variant_categories)
+from training.data import (THRESHOLD, WORD, Record, answered, categories, char_counts, lines_of, number_words,
+                           variant, variant_categories)
 from training.model import autocast, device_of
 
 LN2 = math.log(2)
@@ -267,6 +271,63 @@ def type_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,
             row[3] += answer_chars
             row[4] += len(rec.answers)
             row[5] += right
+    return {k: [round(v[0], 2), round(v[1], 2), *v[2:]] for k, v in sorted(found.items())}
+
+
+SYMBOLIC = "symbolic"        # the release's records of the skills: not natural text
+NUMBER_GROUPS = ("digits", "words", "none")
+
+
+def number_group(rec: Record) -> str:
+    """`digits` for a record with a digit in it, `words` for one that says
+    a number only in words, `none` otherwise."""
+    if any(c.isdigit() for c in rec.text):
+        return "digits"
+    lexicon = number_words(rec.lang)
+    return "words" if any(w.lower() in lexicon for w in WORD.findall(rec.text)) else "none"
+
+
+def says_number(line: str, lang: str) -> bool:
+    """Whether an answer line says a number, in digits or in words."""
+    lexicon = number_words(lang)
+    return any(c.isdigit() for c in line) or any(w.lower() in lexicon for w in WORD.findall(line))
+
+
+def number_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,
+                splits: tuple[str, ...] = ("valid", "probe")) -> dict[str, list]:
+    """Per split, over every language, the natural records (all but
+    `symbolic`) by `number_group`, as `type_sums` sums them: [bits of
+    text, bits of answers, characters of text, characters of answers,
+    answers, right]; and `<split>/number answers`, the answers whose line
+    says a number, in any group: [0, their bits, 0, their characters,
+    answers, right]."""
+    found: dict[str, list] = {}
+    for (lang, split), recs in sets.items():
+        if split not in splits:
+            continue
+        for rec, (loss, ok, _) in zip(recs, scored_all[(lang, split)]):
+            if rec.type == SYMBOLIC:
+                continue
+            cat = categories(rec)
+            text_chars, answer_chars = char_counts(rec)
+            right = [bool(ok[first:last].all()) for first, last, _ in rec.answers]
+            row = found.setdefault(f"{split}/{number_group(rec)}", [0.0, 0.0, 0, 0, 0, 0])
+            row[0] += float(loss[cat == 0].sum()) / LN2
+            row[1] += float(loss[cat == 1].sum()) / LN2
+            row[2] += text_chars
+            row[3] += answer_chars
+            row[4] += len(rec.answers)
+            row[5] += sum(right)
+            lines = lines_of(rec.text)
+            for (first, last, number), good in zip(rec.answers, right):
+                start, end, _ = lines[number]
+                line = rec.text[start:end]
+                if says_number(line[2:], lang):
+                    nums = found.setdefault(f"{split}/number answers", [0.0, 0.0, 0, 0, 0, 0])
+                    nums[1] += float(loss[first:last].sum()) / LN2
+                    nums[3] += end - start
+                    nums[4] += 1
+                    nums[5] += good
     return {k: [round(v[0], 2), round(v[1], 2), *v[2:]] for k, v in sorted(found.items())}
 
 

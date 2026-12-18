@@ -67,7 +67,9 @@ def command_run(row: dict) -> dict:
 
 def expand(runs: list[dict]) -> list[dict]:
     """A run per config and seed, with what it costs, roughly: the model's
-    size times its epochs, enough to share the runs out fairly. A row with
+    size times its epochs, times the row's `weight` (1 by default: a run whose
+    skill records add steps to its epochs is longer), enough to share the
+    runs out fairly. A row with
     `command` instead of `config` is one run of its own (`command_run`)."""
     out = []
     for row in runs:
@@ -87,7 +89,7 @@ def expand(runs: list[dict]) -> list[dict]:
             key = f"{toml['name']}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": toml["name"],
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
-                        "weight": width * epochs * (0.02 if row.get("smoke") else 1)})
+                        "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]
     if len(keys) != len(set(keys)):
         raise SystemExit("a config and seed, or a command run's name, is listed twice")

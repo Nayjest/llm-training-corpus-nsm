@@ -42,6 +42,9 @@ it changes a run whose config leaves it out):
   [train] eval_steps  also evaluate every this many steps, inside epochs
   [train] eval_types  each evaluation also keeps, per record type of
                       valid and probe, the sums `evaluate.type_sums` makes
+  [train] eval_numbers  and the natural records' sums by the numbers they
+                      hold, in digits, in words or none, and of the answers
+                      that say a number (`evaluate.number_sums`)
   [data] pool         K: train reads training/pools/d<version>-xK/ instead
                       of the release's train (training/pool.py builds it
                       when missing): K times the stories and talks, drawn
@@ -65,16 +68,36 @@ found teaches symbolic skills, on in a config with a `[skills]` share:
                       enters training. The release's records of the type
                       the generators draw anew (`symbolic`) are then left
                       out, unless `[data] weights` names it
+  [skills] records    instead of `share`: records per skill over the whole
+                      run. The run reads the corpus for its `epochs` and
+                      the skill rows on top of them, so its steps grow with
+                      the skills' data (no `[train] steps` or `plateau`); with
+                      `--smoke`, a 50th of them an epoch
+  [skills] profile    with `records`: where in the run the skill rows come,
+                      `even` (the default), `rising` (`rise_from`), `late`
+                      (`phase_share`) or `blocks` (`blocks`): `data.before`
   [skills] schedule   how often each skill comes: `uniform`, the default
-                      and the only one (catalogue C3 found none better, F17)
-  [skills] kinds      the skills drawn (default: all the generators have)
+                      (catalogue C3 found none better, F17), or, with
+                      `records`, `ordered` (`warmup`, `floor`): the skills
+                      with prerequisites come in later, none ever cut; or
+                      `gated` (`gate`, `gate_checks`, `kept`): C3c's strict
+                      mastery gate, its skill rows drawn as training
+                      reaches them so each part follows the evaluations
+  [skills] notation   `digits` (the default: the kinds in digits) or `both`:
+                      the kinds in words too, each pair sharing a skill's
+                      records
+  [skills] scramble   with `records`: every record takes another's answers,
+                      the control for a claim of transfer
+  [skills] kinds      the skills drawn (default: all the notation has)
   [skills] languages  their languages (default: `[data] languages`)
   [skills] eval_records  held-out records per skill at each evaluation (512)
 
 Every evaluation then also scores each skill on its held-out records
 (`evaluate.skills`), greedy and exact: metrics.jsonl keeps each skill's
-share right, summary.json the final model's and the step each skill
-first passed 90%, run.json how many skills pass.
+share right and the records of it trained on so far, summary.json the
+final model's and the step each skill first passed 90% and the records
+it had then, run.json how many skills pass and the records each had.
+training/skills-over-text.md designs the runs that use them.
 
 `--cpu` trains on the CPU even where there is a GPU: a smoke run of a
 tiny config, the way the tests run one.
@@ -164,23 +187,29 @@ def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
                              fused=device_of(model).type == "cuda")
 
 
-def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None):
-    """The config's skill stream, or None where `[skills]` gives no share."""
+def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None, scale: float = 1.0):
+    """The config's skill stream, or None where `[skills]` gives no share and
+    no records; `scale` multiplies the records per skill (a smoke run's)."""
     s = cfg.get("skills") or {}
-    if not s.get("share"):
+    if not s.get("share") and not s.get("records"):
         return None
+    records = max(1, round(float(s["records"]) * scale)) if s.get("records") else None
     try:
         return data.SkillStream(tok, s.get("languages") or cfg["data"]["languages"], cfg["model"]["context"],
-                                eos, seed, float(s["share"]), s.get("schedule", "uniform"),
-                                s.get("generators", "symbolic"), s.get("kinds"), state)
+                                eos, seed, float(s["share"]) if s.get("share") else None,
+                                s.get("schedule", "uniform"), s.get("generators", "symbolic"), s.get("kinds"),
+                                state, records, s.get("profile", "even"), s, s.get("notation", "digits"),
+                                bool(s.get("scramble")))
     except ValueError as e:
         raise SystemExit(str(e))
 
 
-def skill_row(found: dict) -> dict:
-    """An evaluation of the skills, as metrics.jsonl keeps it: each skill's share right."""
+def skill_row(found: dict, trained: dict | None = None) -> dict:
+    """An evaluation of the skills, as metrics.jsonl keeps it: each skill's
+    share right, and the skill rows and each skill's records trained on so far."""
     return {"passed": found["passed"], "total": found["total"], "mean": found["mean"],
-            "accuracy": {k: v["accuracy"] for k, v in found["kinds"].items()}}
+            "accuracy": {k: v["accuracy"] for k, v in found["kinds"].items()},
+            **({"rows": trained["rows"], "records": trained["records"]} if trained else {})}
 
 
 def hf_tokenizer(tok, chat: bool):
@@ -348,7 +377,9 @@ def main() -> None:
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
-    stream = skill_stream(cfg, tok, eos, a.seed, (state or {}).get("skills"))
+    # a smoke run reads a 50th of the corpus for one epoch: a matching sliver of the skills' records
+    stream = skill_stream(cfg, tok, eos, a.seed, (state or {}).get("skills"),
+                          1 / (50 * t["epochs"]) if a.smoke else 1.0)
     if stream and stream.gens.replaces in {r.type for r in fit}:
         # the stream draws these anew; the release's fixed records would only repeat them,
         # and a few of their problems are held out (`data.is_test`)
@@ -383,16 +414,39 @@ def main() -> None:
     if state is not None:
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
+    text_counts: dict[int, int] = {}
+
+    def text_rows(e: int) -> int:
+        """Corpus sequences of epoch e (from 0): the first one's begin with the `first` passes."""
+        if e not in text_counts:
+            n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+            if e == 0:
+                n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
+                         for k, p in enumerate(first_recs))
+            text_counts[e] = n
+        return text_counts[e]
+
     def epoch_rows(e: int) -> int:
-        """Sequences of epoch e (from 0): the first one's begin with the `first` passes;
-        the skill stream adds its share."""
-        n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
-        if e == 0:
-            n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
-                     for k, p in enumerate(first_recs))
-        return n + (stream.rows_for(n) if stream else 0)
+        """Sequences of epoch e (from 0): its corpus rows and the skill rows the stream adds."""
+        n = text_rows(e)
+        return n + (stream.rows_for(n, e) if stream else 0)
+
+    sized_by_records = bool(stream and stream.records_each)
+    if sized_by_records:
+        if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
+            raise SystemExit("skills.records sizes the run by its epochs and the skills' records: "
+                             "leave train.steps and train.plateau out")
+        try:
+            plan = stream.plan_run([text_rows(e) for e in range(epochs)], layouts)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        print(f"skills: {stream.records_each:,} records a skill, {stream.per_row:.2f} a row: "
+              f"{plan.skills:,} skill rows, {plan.mean:.3f} of the rows, {stream.profile}", flush=True)
 
     skill_shares: dict[int, float] = {}     # epoch → the skill rows' share of its tokens
+    skill_at: dict[int, torch.Tensor] = {}  # epoch → which of its rows are skill rows
+    corpus_tokens: dict[int, int] = {}      # a lazy epoch's corpus tokens and the skill tokens drawn so far
+    lazy_tokens: dict[int, int] = {}
 
     def epoch_seqs(e: int):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
@@ -409,6 +463,12 @@ def main() -> None:
             return seqs, fill
         seqs, at = stream.mixed(seqs, e, layouts)
         held = seqs >= 0
+        skill_at.clear()
+        skill_at[e] = at
+        if stream.lazy:
+            # its skill rows are drawn as training reaches them: their tokens are counted then
+            corpus_tokens[e], lazy_tokens[e] = int(held[~at].sum()), 0
+            return seqs, float(held[~at].float().mean())
         skill_shares[e] = float(held[at].sum() / held.sum())
         return seqs, float(held.float().mean())
 
@@ -439,7 +499,13 @@ def main() -> None:
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
                                    "kinds": list(stream.kinds), "facts": sorted(stream.facts),
-                                   "eval_records": {k: len(v) for k, v in skill_tests.items()}}}
+                                   "eval_records": {k: len(v) for k, v in skill_tests.items()},
+                                   "notation": stream.notation, "scramble": stream.scramble,
+                                   **({"records": stream.records_each, "profile": stream.profile,
+                                       "records_per_row": round(stream.per_row, 3),
+                                       "rows": stream.plan.skills, "share": round(stream.plan.mean, 5),
+                                       "text_rows": sum(text_counts.values())}
+                                      if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
         "steps": total_steps, "git": {k: v for k, v in git.items() if k != "diff"},
@@ -458,15 +524,29 @@ def main() -> None:
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
           f"{info['dataset']['train_tokens']:,} tokens an epoch, {total_steps:,} steps", flush=True)
 
-    def eval_row(step: int, epoch: int, tokens: int):
+    def skills_trained(done: tuple[int, int] | None) -> dict | None:
+        """The skill rows and records trained on once `done` = (epoch from 0,
+        its rows trained) is reached."""
+        if not stream:
+            return None
+        if done is None:
+            return {"rows": 0, "records": {k: 0 for k in stream.kinds}}
+        e, rows = done
+        at = skill_at.get(e)
+        return stream.trained(e, int(at[:rows].sum()) if at is not None else 0)
+
+    def eval_row(step: int, epoch: int, tokens: int, done: tuple[int, int] | None = None):
         results, scored = evaluate.evaluate(model, sets, eos, tok=tok)
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
         if t.get("eval_types"):
             row["types"] = evaluate.type_sums(sets, scored)
+        if t.get("eval_numbers"):
+            row["numbers"] = evaluate.number_sums(sets, scored)
         if stream:
             found = evaluate.skills(model, skill_tests, eos, stream.facts)
-            stream.seen(step, {k: v["accuracy"] for k, v in found["kinds"].items()})
-            row["skills"] = skill_row(found)
+            trained = skills_trained(done)
+            stream.seen(step, {k: v["accuracy"] for k, v in found["kinds"].items()}, trained)
+            row["skills"] = skill_row(found, trained)
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
@@ -531,6 +611,10 @@ def main() -> None:
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
             if step >= total_steps:            # resumed after the plateau's last step
                 break
+            if stream and stream.lazy:          # the skill rows this batch reads, drawn by the latest weights
+                for places, rows in stream.due(epoch - 1, b + t["batch"]):
+                    seqs[places.to(device)] = rows.long().to(device)
+                    lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
@@ -569,7 +653,7 @@ def main() -> None:
                     and step < total_steps:
                 pause = time.perf_counter()
                 inside, _ = eval_row(step, round(epoch - 1 + (b + t["batch"]) / len(seqs), 4),
-                                     tokens + int(window["n"]))
+                                     tokens + int(window["n"]), (epoch - 1, b + t["batch"]))
                 plateaued(inside)
                 took = time.perf_counter() - pause
                 paused += took
@@ -582,11 +666,14 @@ def main() -> None:
                 paused += saved - pause
             if step >= total_steps:            # a plateau ended the run inside this epoch
                 break
+        if epoch - 1 in lazy_tokens:
+            drawn = lazy_tokens[epoch - 1]
+            skill_shares[epoch - 1] = drawn / max(1, drawn + corpus_tokens[epoch - 1])
         pause = time.perf_counter()
         results = None
         stopped = step >= total_steps and epoch < epochs
         if epoch_evaluates and not stopped:
-            results, scored_epoch = eval_row(step, epoch, tokens + int(window["n"]))
+            results, scored_epoch = eval_row(step, epoch, tokens + int(window["n"]), (epoch - 1, end))
             plateaued(results)
             made = samples.continue_(model, tok, eos, prompts)
             vocab_epoch = samples.vocabulary(made, known)
@@ -646,10 +733,13 @@ def main() -> None:
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
+    if t.get("eval_numbers"):
+        summary["numbers"] = evaluate.number_sums(sets, scored)
     if chat_results:
         summary["results_chat"] = chat_results
     if final_skills:
-        summary["skills"] = {**final_skills, "passed_at": dict(sorted(stream.passed.items()))}
+        summary["skills"] = {**final_skills, "passed_at": dict(sorted(stream.passed.items())),
+                             "passed_records": dict(sorted(stream.passed_records.items()))}
     write_json(out / "summary.json", summary)
     if plateau:                            # the steps it took, not the most it could
         info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
@@ -667,6 +757,9 @@ def main() -> None:
         shares = list(skill_shares.values())
         info["dataset"].setdefault("skills", {})["token_share"] = round(sum(shares) / len(shares), 5) \
             if shares else None
+        last = next(e for e in range(len(counts)) if sum(counts[:e + 1]) >= step)    # a plateau may stop early
+        trained = skills_trained((last, (step - sum(counts[:last])) * t["batch"]))
+        info["dataset"]["skills"]["trained"] = {"rows": trained["rows"], "records": trained["records"]}
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {

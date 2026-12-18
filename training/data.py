@@ -13,9 +13,10 @@ pictures of `figure`, about 10,000 tokens each).
 A config's `[skills]` adds the skill stream (`SkillStream`, at the end
 of this file): records of the symbolic skills, drawn fresh by their
 generators while training, packed into rows of their own and spread
-through each epoch at a share of its rows. A record whose problem is
-held out (`is_test`) never enters training; held-out records test each
-skill (`SkillStream.tests`, scored by `evaluate.skills`).
+through each epoch at a share of its rows, or sized by records per
+skill and laid out over the run by a profile (`Plan`). A record whose
+problem is held out (`is_test`) never enters training; held-out records
+test each skill (`SkillStream.tests`, scored by `evaluate.skills`).
 
 Each token of a record is either `text` or `answer`: an answer is a line
 "< …" after its "<", and the line break or the end of the record that
@@ -348,6 +349,17 @@ def packed_count(recs: list[Record], context: int, seed: int, epoch: int,
     return max(1, n_rows)
 
 
+def rows_of(recs: list[Record], context: int, seed: int, epoch,
+            tok: Tokenizer | None = None, layouts: dict[str, float] | None = None) -> np.ndarray:
+    """The row `packed` puts each record in, with the same arguments; -1 for
+    a record it leaves out."""
+    _, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    row = np.full(len(recs), -1, dtype=np.int64)
+    if order:
+        row[np.asarray(order, dtype=np.int64)] = _assign_rows(sizes, order, context)[0]
+    return row
+
+
 def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
            tok: Tokenizer | None = None, layouts: dict[str, float] | None = None,
            answer_only: bool = False):
@@ -445,10 +457,17 @@ def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]
 # - steps to 90% exact match on held-out records as the measure
 #   (`evaluate.skills`).
 #
-# How often each skill comes is a schedule's choice (`SCHEDULES`). Only
-# `uniform` exists: in catalogue C3 (F17) schedules that take data off
+# How often each skill comes is a schedule's choice (`SCHEDULES`). `uniform`
+# is the default: in catalogue C3 (F17) schedules that take data off
 # mastered skills forget a third of them, and none ends above it. A schedule
-# added here never takes a mastered skill below its uniform share.
+# added here never takes a mastered skill below its uniform share:
+# `ordered` only brings the skills with prerequisites in later.
+#
+# How much of the run is skills is either a share of each epoch's rows
+# (`share`), or records per skill over the whole run (`records`): the run
+# then reads the corpus for its epochs and the skill rows on top of them,
+# so its steps grow with the skills' data, and a profile (`PROFILES`) says
+# where in the run those rows come (training/skills-over-text.md).
 
 TEST_SHARE = 16           # a problem is held out when the crc32 of its key % 16 == 0
 FACT_LIMIT = 150          # a kind with at most this many problems is a table of facts
@@ -511,6 +530,20 @@ class Symbolic:
                 Symbolic._facts = frozenset(k for k in self.kinds if self._universe(k) <= FACT_LIMIT)
         return Symbolic._facts
 
+    @property
+    def needs(self) -> dict[str, tuple[str, ...]]:
+        """Each kind's prerequisites, as the pilot's graph gives them (none
+        where the kinds do not say); a kind in words has its sibling's."""
+        kinds = self.module.KINDS
+        return {k: tuple(getattr(kinds[self.siblings.get(k, k)], "needs", ())) for k in self.kinds}
+
+    @property
+    def siblings(self) -> dict[str, str]:
+        """Each kind in words and the kind in digits whose problems it says
+        (`Kind.sibling`, the same canonical key): none before
+        `nsm.core.symbolic` has kinds in words."""
+        return {k: v.sibling for k, v in self.module.KINDS.items() if getattr(v, "sibling", "")}
+
     def draw(self, kind: str, rng: random.Random, lang: str, split: str) -> tuple[str, str]:
         """(text, canonical key) of one record of `kind` in `lang` on `split`."""
         if self.streams:
@@ -543,17 +576,145 @@ class Symbolic:
 
 GENERATORS = {"symbolic": Symbolic}
 
+NOTATIONS = ("digits", "both")   # the skills' numbers in digits, or in digits and in words
+BATCH = 256                # records a seeded batch of a part's fresh records
+POOL_RECORDS = 50_000      # a part that needs more records than this draws them in worker processes
+_gens: dict = {}           # a process's own instance of each source of skills
+
+
+WORD = re.compile(r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*")   # «дев'ять» is one word
+
+
+def number_words(lang: str) -> frozenset[str]:
+    """The words a language says numbers with, lower case: its numerals in
+    every case and gender, and each word of the numbers 1–99 said on their
+    own (`nsm.core.arithmetic.number`), and of the hundreds and thousands
+    where `nsm.core.number_words` says them. A joining word («y» of
+    «treinta y uno») is left out: it is a word of every text."""
+    found = _number_words.get(lang)
+    if found is None:
+        from nsm.core import arithmetic
+        from nsm.core.realize import Language
+        language = Language.load(lang)
+        said: list[str] = []
+
+        def forms(v):
+            if isinstance(v, dict):
+                for w in v.values():
+                    forms(w)
+            elif isinstance(v, str):
+                said.append(v)
+
+        forms(language.numerals)
+        for n in range(1, 100):
+            try:
+                said.append(arithmetic.number(language, n))
+            except (KeyError, TypeError, ValueError):
+                pass
+        try:
+            from nsm.core import number_words as nw
+            said += [nw.say(language, n) for n in (*range(100, 1000, 100), 1000, 2000, 5000)]
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError):
+            pass
+        alone = {w.lower() for text in said if len(WORD.findall(text)) == 1 for w in WORD.findall(text)}
+        joined = {w.lower() for text in said for w in WORD.findall(text)}
+        joiners = {w for w in joined - alone if len(w) <= 2}
+        found = _number_words[lang] = frozenset(joined - joiners)
+    return found
+
+
+_number_words: dict[str, frozenset[str]] = {}
+DIGIT = re.compile(r"\d")
+
+
+def answer_lines(text: str) -> list[str]:
+    """A record's answer lines ("< …"), in order."""
+    return [line for line in text.split("\n") if line.startswith("< ")]
+
+
+def shape(text: str) -> tuple:
+    """What a scrambled answer must keep: how many answers a record has,
+    and which of them are written with digits."""
+    return tuple(bool(DIGIT.search(a)) for a in answer_lines(text))
+
+
+PERM = str.maketrans("0123456789", "7305918246")     # catalogue C2's: no digit stays itself
+
+
+def wrong_numbers(line: str, lang: str) -> str:
+    """A line with its numbers made wrong in their own notation: every
+    digit through PERM, and every number word to the next one of the
+    language's (`number_words`, in order), its capital kept."""
+    words = sorted(number_words(lang))
+    after = {w: words[(i + 1) % len(words)] for i, w in enumerate(words)} if len(words) > 1 else {}
+
+    def swap(m: re.Match) -> str:
+        w = m.group(0)
+        new = after.get(w.lower())
+        return w if new is None else (new[:1].upper() + new[1:] if w[:1].isupper() else new)
+
+    return WORD.sub(swap, line.translate(PERM))
+
+
+def scrambled(text: str, donor: str, lang: str | None = None) -> str:
+    """The record with the answers of another one, line for line, and, given
+    its language, their numbers made wrong (`wrong_numbers`): the same
+    questions, notation and text shape, and no answer or step of an answer
+    that holds."""
+    theirs = iter(answer_lines(donor))
+    return "\n".join((wrong_numbers(a, lang) if lang else a) if line.startswith("< ") and (a := next(theirs))
+                     else line for line in text.split("\n"))
+
+
+def _texts(args: tuple) -> list[tuple[str, str, str]]:
+    """(kind, language, text) of one batch of fresh records, drawn by its
+    own seed: the same batch whichever process draws it. With `scramble`,
+    each record takes the answers of another record of its kind and
+    language whose answers have the same shape (`shape`), drawn next by
+    the same seed, with their numbers made wrong (`scrambled`): the
+    control a claim of transfer needs (rule 4 of experiments/README.md)."""
+    generators, kinds, shares, langs, seed, split, n, *rest = args
+    scramble = bool(rest and rest[0])
+    if generators not in _gens:
+        _gens[generators] = GENERATORS[generators]()
+    gens = _gens[generators]
+    rng = random.Random(seed)
+    out = []
+    for kind in rng.choices(kinds, shares, k=n):
+        lang = rng.choice(langs)
+        text = gens.draw(kind, rng, lang, split)[0]
+        if scramble:
+            for _ in range(50):
+                donor = gens.draw(kind, rng, lang, split)[0]
+                if shape(donor) == shape(text) and answer_lines(donor) != answer_lines(text):
+                    text = scrambled(text, donor, lang)
+                    break
+            else:
+                text = scrambled(text, text, lang)       # no donor of its shape: its own numbers made wrong
+        out.append((kind, lang, text))
+    return out
+
+
+def workers() -> int:
+    """Processes that draw a large part's records: NSM_SKILL_WORKERS, or the
+    machine's cores but one, at most 8; 1 draws them here."""
+    import os
+    return max(1, int(os.environ.get("NSM_SKILL_WORKERS", min(8, (os.cpu_count() or 2) - 1))))
+
 
 class Uniform:
     """Every skill an equal share of the stream, from the first step to the last."""
 
     name = "uniform"
+    progressive = False      # whether the weights depend on how far the run has gone
 
-    def __init__(self, kinds: tuple[str, ...], state: dict | None = None):
+    def __init__(self, kinds: tuple[str, ...], state: dict | None = None, **_):
         self.kinds = kinds
 
-    def weights(self) -> dict[str, float]:
-        """The share of each skill in the records drawn next."""
+    def weights(self, progress: float | None = None) -> dict[str, float]:
+        """The share of each skill in the records drawn next; `progress`,
+        from 0 to 1, is where in the run they come (given to a
+        `progressive` schedule only)."""
         return {k: 1.0 / len(self.kinds) for k in self.kinds}
 
     def update(self, step: int, accuracy: dict[str, float]) -> None:
@@ -567,7 +728,206 @@ class Uniform:
         return {}
 
 
-SCHEDULES = {"uniform": Uniform}
+def depths(kinds, needs: dict[str, tuple[str, ...]]) -> dict[str, int]:
+    """Each kind's longest chain of prerequisites among `kinds`: 0 for a
+    kind that needs none of them."""
+    found: dict[str, int] = {}
+
+    def depth(k: str, path: frozenset) -> int:
+        if k not in found:
+            below = [n for n in needs.get(k, ()) if n in kinds and n not in path]
+            found[k] = 1 + max(depth(n, path | {k}) for n in below) if below else 0
+        return found[k]
+
+    for k in kinds:
+        depth(k, frozenset())
+    return found
+
+
+class Ordered(Uniform):
+    """Easier skills first, and never at the cost of a skill already in.
+    A skill comes in at its full weight once the run is `warmup × depth ÷
+    deepest` of the way through, its depth being its longest chain of
+    prerequisites (`needs`, the pilot's graph); before that it has `floor`
+    of it. The weights are normalised, so the skills already in share what
+    the others leave: a skill never falls below its uniform share once it
+    is in, and the skills with no prerequisites never do (F17). After the
+    warm-up every skill has its uniform share."""
+
+    name = "ordered"
+    progressive = True
+
+    def __init__(self, kinds: tuple[str, ...], state: dict | None = None,
+                 options: dict | None = None, needs: dict | None = None, **_):
+        super().__init__(kinds)
+        o = options or {}
+        self.warmup, self.floor = float(o.get("warmup", 0.3)), float(o.get("floor", 0.1))
+        if not 0 < self.warmup <= 1 or not 0 <= self.floor <= 1:
+            raise ValueError(f"skills.warmup is in (0, 1] and skills.floor in [0, 1]: "
+                             f"{self.warmup}, {self.floor}")
+        self.depth = depths(kinds, needs or {})
+        deepest = max(self.depth.values(), default=0) or 1
+        self.start = {k: self.warmup * self.depth[k] / deepest for k in kinds}
+
+    def weights(self, progress: float | None = None) -> dict[str, float]:
+        at = 1.0 if progress is None else progress
+        f = {k: 1.0 if at >= self.start[k] else self.floor for k in self.kinds}
+        total = sum(f.values())
+        return {k: v / total for k, v in f.items()}
+
+
+class Gated(Uniform):
+    """Catalogue C3c's gate: a skill is mastered once its held-out records
+    are `gate` (97%) right in `gate_checks` (2) evaluations in a row, and
+    stays so; the mastered skills share `kept` (20%) of the stream, the
+    others the rest, evenly. With a stricter gate than C3's 90% in one
+    check, this cut no longer makes the mastered forget (F17): it ended
+    at 51.7 skills against the uniform mix's 50.0. It follows the
+    evaluations (`adaptive`), so a run draws its skill records as it
+    reaches them (`SkillStream.due`)."""
+
+    name = "gated"
+    adaptive = True
+
+    def __init__(self, kinds: tuple[str, ...], state: dict | None = None,
+                 options: dict | None = None, **_):
+        super().__init__(kinds)
+        o = options or {}
+        self.gate, self.checks = float(o.get("gate", 0.97)), int(o.get("gate_checks", 2))
+        self.kept = float(o.get("kept", 0.2))
+        if not 0 < self.gate <= 1 or self.checks < 1 or not 0 < self.kept < 1:
+            raise ValueError(f"skills.gate is in (0, 1], skills.gate_checks at least 1, skills.kept in (0, 1): "
+                             f"{self.gate}, {self.checks}, {self.kept}")
+        state = state or {}
+        self.streak: dict[str, int] = dict(state.get("streak", {}))
+        self.mastered: dict[str, int] = dict(state.get("mastered", {}))   # kind → step it was mastered
+
+    def update(self, step: int, accuracy: dict[str, float]) -> None:
+        for kind, acc in accuracy.items():
+            self.streak[kind] = self.streak.get(kind, 0) + 1 if acc is not None and acc >= self.gate else 0
+            if self.streak[kind] >= self.checks and kind not in self.mastered:
+                self.mastered[kind] = step
+
+    def weights(self, progress: float | None = None) -> dict[str, float]:
+        done = [k for k in self.kinds if k in self.mastered]
+        live = [k for k in self.kinds if k not in self.mastered]
+        if not done or not live:
+            return super().weights()
+        return {**{k: (1 - self.kept) / len(live) for k in live}, **{k: self.kept / len(done) for k in done}}
+
+    def state(self) -> dict:
+        return {"streak": self.streak, "mastered": self.mastered}
+
+
+SCHEDULES = {"uniform": Uniform, "ordered": Ordered, "gated": Gated}
+
+
+# ------------------------------------------------------------------ the share over the run
+
+PROFILES = ("even", "rising", "late", "blocks")
+
+
+def _option(options: dict | None, key: str, default: float) -> float:
+    return float((options or {}).get(key, default))
+
+
+def peak(profile: str, mean: float, options: dict | None = None) -> float:
+    """The highest share of skill rows the profile reaches."""
+    if profile == "rising":
+        return mean * (2 - _option(options, "rise_from", 0.25))
+    if profile == "late":
+        return _option(options, "phase_share", 0.8)
+    if profile == "blocks":
+        return 1.0
+    return mean
+
+
+def before(profile: str, mean: float, at: np.ndarray, options: dict | None = None) -> np.ndarray:
+    """The skill rows that come before `at` (a point of the run from 0 to 1,
+    by rows), as a share of all the run's rows: the integral of the
+    profile's share up to `at`. Every profile averages `mean`.
+
+    even    the same share all through;
+    rising  a share growing in a straight line, from `rise_from` of the
+            mean (0.25) to 2 − that at the end;
+    late    none, then `phase_share` (0.8) of the rows in a last phase as
+            long as the skill rows need (annealing: it takes in the decay);
+    blocks  `blocks` (10) blocks of skill rows alone, one in the middle of
+            each tenth of the run, none between them."""
+    at = np.clip(np.asarray(at, dtype=np.float64), 0.0, 1.0)
+    if profile == "even":
+        return mean * at
+    if profile == "rising":
+        a = _option(options, "rise_from", 0.25)
+        return mean * (a * at + (1 - a) * at * at)
+    if profile == "late":
+        p = _option(options, "phase_share", 0.8)
+        return p * np.maximum(0.0, at - (1 - mean / p))
+    if profile == "blocks":
+        b = int(_option(options, "blocks", 10))
+        k = np.floor(at * b)
+        length = mean / b
+        return mean * k / b + np.clip(at - k / b - (1 / b - length) / 2, 0.0, length)
+    raise ValueError(f"skills.profile is one of {PROFILES}: {profile!r}")
+
+
+class Plan:
+    """Where a run's skill rows go, when it is sized by records per skill:
+    `text` rows of the corpus in each epoch, `skills` skill rows in all,
+    laid out by the profile over the run's rows (`before`). An epoch is
+    its corpus rows and the skill rows that come between its first corpus
+    row and the next epoch's; the skill rows of an epoch are drawn in
+    `chunks` parts, or more of at most `part_rows` rows each (about 94,000
+    records, a few hundred megabytes while drawn), so a schedule that
+    changes over the run (`ordered`) changes within an epoch too."""
+
+    def __init__(self, text: list[int], skills: int, profile: str = "even",
+                 options: dict | None = None, chunks: int = 8, part_rows: int = 8192):
+        if profile not in PROFILES:
+            raise ValueError(f"skills.profile is one of {PROFILES}: {profile!r}")
+        if not text or min(text) <= 0 or skills < 0:
+            raise ValueError(f"a plan needs corpus rows in every epoch: {text}, {skills}")
+        self.profile, self.options, self.chunks, self.part_rows = profile, dict(options or {}), chunks, part_rows
+        self.total = sum(text) + skills
+        self.skills = skills
+        self.mean = skills / self.total
+        top = peak(profile, self.mean, options)
+        if profile == "rising" and not 0 <= _option(options, "rise_from", 0.25) <= 1:
+            raise ValueError("skills.rise_from is the share at the start over the mean, from 0 to 1")
+        if profile == "blocks" and (self.mean >= 1 or int(_option(options, "blocks", 10)) < 1):
+            raise ValueError("skills.blocks needs a block at least, and corpus rows between blocks")
+        if profile != "blocks" and (top >= 1 or self.mean > top):
+            raise ValueError(f"the {profile} profile would need a share of {max(top, self.mean):.3f} of "
+                             f"the rows (an average {self.mean:.3f}): below 1, or the corpus stops")
+        g = np.arange(self.total + 1)
+        cum = np.floor(self.total * before(profile, self.mean, g / self.total, options) + 0.5).astype(np.int64)
+        cum = np.maximum.accumulate(cum)
+        cum = g + np.minimum.accumulate(cum - g)          # at most one skill row a row
+        self.is_skill = np.diff(cum) > 0
+        if int(self.is_skill.sum()) != skills:
+            raise RuntimeError(f"the plan placed {int(self.is_skill.sum())} skill rows, not {skills}")
+        corpus_at = np.flatnonzero(~self.is_skill)
+        firsts = np.cumsum([0, *text[:-1]])
+        self.bounds = [0, *(int(corpus_at[f]) for f in firsts[1:]), self.total]
+
+    def skill_rows(self, epoch: int) -> int:
+        lo, hi = self.bounds[epoch], self.bounds[epoch + 1]
+        return int(self.is_skill[lo:hi].sum())
+
+    def at(self, epoch: int) -> torch.Tensor:
+        """Which of the epoch's rows are skill rows."""
+        lo, hi = self.bounds[epoch], self.bounds[epoch + 1]
+        return torch.from_numpy(self.is_skill[lo:hi].copy())
+
+    def parts(self, epoch: int) -> list[tuple[int, float]]:
+        """The epoch's skill rows in parts, in order: the rows of each and
+        where in the run they come (their middle, 0 to 1)."""
+        lo, hi = self.bounds[epoch], self.bounds[epoch + 1]
+        where = np.flatnonzero(self.is_skill[lo:hi]) + lo
+        if not len(where):
+            return []
+        n = max(min(self.chunks, len(where)), -(-len(where) // self.part_rows))
+        return [(len(p), float((p.mean() + 0.5) / self.total)) for p in np.array_split(where, n)]
 
 
 def blocks(rec: Record) -> Record:
@@ -599,38 +959,103 @@ def blocks(rec: Record) -> Record:
 class SkillStream:
     """Fresh records of the skills, drawn while training. Each epoch packs
     its own into rows of their own (`rows`) and spreads them among the
-    corpus's rows (`mixed`): `share` of the epoch's rows in all. The
-    schedule decides how often each skill comes, asked once an epoch; a
+    corpus's rows (`mixed`): `share` of the epoch's rows in all, or, for a
+    run sized by `records` per skill, as many as the run's `Plan` gives the
+    epoch, where it puts them. The schedule decides how often each skill
+    comes, asked once an epoch (or once a part of an epoch, with a plan); a
     record's language is drawn from `langs` in equal shares.
 
     `generators` names the source of the skills (`GENERATORS`), `kinds`
     the skills it draws (all of them by default), `state` what `state()`
-    gave a run that is resumed."""
+    gave a run that is resumed. `profile` and `options` (the config's
+    `[skills]`: `rise_from`, `phase_share`, `blocks`, `warmup`, `floor`)
+    shape the plan and the schedule.
 
-    def __init__(self, tok: Tokenizer, langs, context: int, eos: int, seed: int, share: float,
+    `notation` is `digits`, the kinds in digits alone, or `both`: the
+    kinds in words too, each with its sibling in digits sharing one
+    skill's records, half each, so a run trains as many rows either way.
+    `scramble` gives every record the answers of another of its kind
+    (`_texts`)."""
+
+    def __init__(self, tok: Tokenizer, langs, context: int, eos: int, seed: int, share: float | None = None,
                  schedule: str = "uniform", generators: str = "symbolic", kinds=None,
-                 state: dict | None = None):
-        if not 0 < share < 1:
+                 state: dict | None = None, records: int | None = None, profile: str = "even",
+                 options: dict | None = None, notation: str = "digits", scramble: bool = False):
+        if (share is None) == (records is None):
+            raise ValueError("the skill stream takes skills.share or skills.records, one of them")
+        if share is not None and not 0 < share < 1:
             raise ValueError(f"skills.share is a share of the rows, above 0 and below 1: {share}")
+        if records is not None and records < 1:
+            raise ValueError(f"skills.records is records per skill over the run, at least 1: {records}")
+        if profile not in PROFILES or (share is not None and profile != "even"):
+            raise ValueError(f"skills.profile is one of {PROFILES}, and needs skills.records: {profile!r}")
         if schedule not in SCHEDULES:
             raise ValueError(f"skills.schedule is one of {sorted(SCHEDULES)}: {schedule!r}")
+        if share is not None and (SCHEDULES[schedule].progressive or getattr(SCHEDULES[schedule], "adaptive", False)):
+            raise ValueError(f"skills.schedule {schedule!r} follows the run as it goes: it needs skills.records")
         if generators not in GENERATORS:
             raise ValueError(f"skills.generators is one of {sorted(GENERATORS)}: {generators!r}")
+        if notation not in NOTATIONS:
+            raise ValueError(f"skills.notation is one of {NOTATIONS}: {notation!r}")
+        if scramble and records is None:
+            raise ValueError("skills.scramble needs skills.records")
         self.gens = GENERATORS[generators]()
-        self.kinds = tuple(kinds or self.gens.kinds)
+        siblings = dict(getattr(self.gens, "siblings", {}))
+        if notation == "both" and not siblings:
+            raise ValueError(f"skills.notation both needs kinds in words, and {generators} has none yet")
+        self.kinds = tuple(kinds or (k for k in self.gens.kinds if notation == "both" or k not in siblings))
         unknown = set(self.kinds) - set(self.gens.kinds)
         if unknown:
             raise ValueError(f"skills.kinds names no kind of {generators}: {sorted(unknown)}")
+        self.notation, self.scramble = notation, scramble
+        paired = {k for w, d in siblings.items() if w in self.kinds and d in self.kinds for k in (w, d)}
+        self.units = {k: 0.5 if k in paired else 1.0 for k in self.kinds}   # a skill's share of records
+        self.skills = sum(self.units.values())
         self.tok, self.langs, self.context, self.eos = tok, list(langs), context, eos
-        self.seed, self.share = seed, share
+        self.seed, self.share, self.records_each, self.profile = seed, share, records, profile
+        self.options = dict(options or {})
         self.facts = frozenset(self.gens.facts) & set(self.kinds)
         state = state or {}
-        self.schedule = SCHEDULES[schedule](self.kinds, state.get("schedule"))
+        self.schedule = SCHEDULES[schedule](self.kinds, state.get("schedule"), options=self.options,
+                                            needs=getattr(self.gens, "needs", {}))
+        self.plan: Plan | None = None
+        self.per_row: float | None = None                              # records a row, measured
+        self._pool = None                                              # worker processes, once needed
+        self.pending: dict[int, list] = {}                             # a lazy epoch's parts not drawn yet
         self.passed: dict[str, int] = dict(state.get("passed", {}))   # kind → step it first passed
-        self.drawn: dict[str, dict] = dict(state.get("drawn", {}))    # epoch → the weights it drew by
+        self.passed_records: dict[str, int] = dict(state.get("passed_records", {}))   # … records it had then
+        self.drawn: dict[str, dict] = dict(state.get("drawn", {}))    # epoch (.part) → the weights it drew by
+        self.tally: dict[str, list] = dict(state.get("tally", {}))    # epoch (.part) → [rows, records a kind]
 
     def state(self) -> dict:
-        return {"schedule": self.schedule.state(), "passed": self.passed, "drawn": self.drawn}
+        return {"schedule": self.schedule.state(), "passed": self.passed, "drawn": self.drawn,
+                "passed_records": self.passed_records, "tally": self.tally}
+
+    def by_units(self, weights: dict[str, float]) -> dict[str, float]:
+        """A schedule's weights with each kind's share of its skill (`units`):
+        the same weights where every kind is a skill of its own."""
+        if all(u == 1.0 for u in self.units.values()):
+            return weights
+        found = {k: w * self.units.get(k, 1.0) for k, w in weights.items()}
+        total = sum(found.values()) or 1.0
+        return {k: w / total for k, w in found.items()}
+
+    def records_per_row(self, layouts: dict[str, float] | None = None, rows: int = 400) -> float:
+        """Records a skill row holds, from about `rows` rows of records drawn
+        by the uniform weights; the same in every run of these skills."""
+        recs = self.records(random.Random("skills-per-row"), rows * (self.context - 1),
+                            self.by_units(Uniform(self.kinds).weights()))
+        kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
+        return len(recs) / packed_count(recs, self.context, 0, 0, self.tok if kept else None, kept or None)
+
+    def plan_run(self, text: list[int], layouts: dict[str, float] | None = None) -> Plan:
+        """The plan of a run sized by records: `text`, the corpus rows of each
+        epoch, and the skill rows that `records` per skill take, at the
+        records a row measured here."""
+        self.per_row = self.records_per_row(layouts)
+        skills = max(1, round(self.records_each * self.skills / self.per_row))
+        self.plan = Plan(text, skills, self.profile, self.options)
+        return self.plan
 
     def draw(self, kind: str, rng: random.Random, split: str,
              lang: str | None = None) -> tuple[str, str, str]:
@@ -656,40 +1081,179 @@ class SkillStream:
                     have += rec.size
         return found
 
-    def rows_for(self, corpus_rows: int) -> int:
-        """The skill rows an epoch adds to its corpus rows: `share` of all its rows."""
+    def batched(self, key: str, tokens: int, weights: dict[str, float], pool_records: int = POOL_RECORDS) -> list[Record]:
+        """Fresh training records of one part of a plan (`key`), each skill
+        drawn by its weight, until they hold `tokens` tokens with their
+        separators. They come in batches of BATCH, each seeded by the run's
+        seed, the part and its number, and are cut at the record that fills
+        `tokens`: the same records whether worker processes draw the batches
+        (a part of more than `pool_records` records) or this one does."""
+        kinds = [k for k in self.kinds if weights.get(k, 0) > 0]
+        shares = [weights[k] for k in kinds]
+        per_record = (self.context - 1) / (self.per_row or 10.0)          # tokens, about
+        expected = int(tokens / per_record * 1.05) + 1
+        pool = None
+        if expected > pool_records and workers() > 1:
+            if self._pool is None:
+                import concurrent.futures
+                import multiprocessing
+                self._pool = concurrent.futures.ProcessPoolExecutor(
+                    workers(), mp_context=multiprocessing.get_context("spawn"))
+            pool = self._pool
+        found: list[Record] = []
+        have, b = 0, 0
+        while have < tokens:
+            wave = max(1, -(-(expected - len(found)) // BATCH))
+            args = [(self.gens.name, kinds, shares, self.langs, f"skills:{self.seed}:{key}:{b + i}", "train", BATCH,
+                     self.scramble) for i in range(wave)]
+            b += wave
+            for batch in (pool.map(_texts, args) if pool and wave > 1 else map(_texts, args)):
+                encoded = self.tok.encode_batch([text for _, _, text in batch], add_special_tokens=False)
+                for (kind, lang, text), enc in zip(batch, encoded):
+                    rec = Record(lang, "skills", len(found), text, enc.ids, [], kind)
+                    if have < tokens and rec.size + 1 <= self.context:
+                        found.append(rec)
+                        have += rec.size
+                if have >= tokens:
+                    break
+            expected = len(found) + BATCH
+        return found
+
+    def rows_for(self, corpus_rows: int, epoch: int | None = None) -> int:
+        """The skill rows an epoch adds to its corpus rows: `share` of all its
+        rows, or what the plan gives the epoch."""
+        if self.plan is not None:
+            return self.plan.skill_rows(epoch)
+        if self.share is None:
+            raise ValueError("a stream sized by records needs its plan first (plan_run)")
         return round(corpus_rows * self.share / (1 - self.share))
+
+    def parts_of(self, n: int, epoch: int) -> list[tuple[str, object, int, float | None]]:
+        """(key, order, rows, where in the run) of each part of an epoch's `n`
+        skill rows: one part without a plan, the plan's parts with one."""
+        if self.plan is None:
+            return [(str(epoch), epoch, n, None)]
+        planned = self.plan.parts(epoch)
+        if sum(rows for rows, _ in planned) != n:
+            raise ValueError(f"epoch {epoch} has {self.plan.skill_rows(epoch)} skill rows in the plan, not {n}")
+        return [(f"{epoch}.{i}", f"{epoch}.{i}", rows, where) for i, (rows, where) in enumerate(planned)]
+
+    def part(self, key: str, order, rows: int, where: float | None, kept: dict) -> torch.Tensor:
+        """One part's rows of fresh records, drawn by the schedule's weights
+        now (kept in `drawn`, so a resumed run draws them again), and the
+        records they hold counted in `tally`."""
+        if key not in self.drawn:
+            self.drawn[key] = self.by_units(self.schedule.weights() if where is None
+                                            else self.schedule.weights(where))
+        if self.plan is None:
+            recs = self.records(random.Random(f"skills:{self.seed}:{order}"), rows * (self.context - 1),
+                                self.drawn[key])
+        else:
+            recs = self.batched(key, rows * (self.context - 1), self.drawn[key])
+        args = (self.context, self.seed, order, self.tok if kept else None, kept or None)
+        seqs, _ = packed(recs, args[0], self.eos, *args[1:])
+        placed = rows_of(recs, *args)
+        counts: dict[str, int] = {}
+        for rec, row in zip(recs, placed):
+            if 0 <= row < rows:
+                counts[rec.type] = counts.get(rec.type, 0) + 1
+        self.tally[key] = [rows, counts]
+        return seqs[:rows]                   # tokens for that many full rows fill at least as many
 
     def rows(self, n: int, epoch: int, layouts: dict[str, float] | None = None) -> torch.Tensor:
         """`n` rows of fresh records for `epoch`, packed as the corpus's are
         (-1 where padded). With `layouts`, each record is read in a layout
         drawn as a corpus record's is, `plain` left out: a skill's text alone
-        is its question without its answer."""
+        is its question without its answer. With a plan, the rows come in its
+        parts, each drawn by the schedule's weights where it comes in the run.
+        The records each part's rows hold are counted (`trained`)."""
         if n <= 0:
             return torch.zeros((0, self.context), dtype=torch.int32)
-        key = str(epoch)
-        if key not in self.drawn:
-            self.drawn[key] = self.schedule.weights()
-        recs = self.records(random.Random(f"skills:{self.seed}:{epoch}"), n * (self.context - 1),
-                            self.drawn[key])
         kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
-        seqs, _ = packed(recs, self.context, self.eos, self.seed, epoch,
-                         self.tok if kept else None, kept or None)
-        return seqs[:n]                # tokens for n full rows fill at least n rows
+        out = [self.part(key, order, rows, where, kept) for key, order, rows, where in self.parts_of(n, epoch)]
+        return out[0] if len(out) == 1 else torch.cat(out)
+
+    @property
+    def lazy(self) -> bool:
+        """Whether an epoch's skill rows are drawn as training reaches them
+        (`due`) rather than when the epoch starts: for a schedule that follows
+        the evaluations (`adaptive`), so each part takes its latest weights."""
+        return self.plan is not None and getattr(self.schedule, "adaptive", False)
+
+    def due(self, epoch: int, upto: int) -> list[tuple[torch.Tensor, torch.Tensor]]:
+        """(places in the epoch's rows, rows) of each part not drawn yet that
+        starts before row `upto`, drawn now: what a lazy epoch fills in
+        before training reads it."""
+        found = []
+        pending = self.pending.get(epoch, [])
+        while pending and int(pending[0][0][0]) < upto:
+            places, (key, order, rows, where), kept = pending.pop(0)
+            found.append((places, self.part(key, order, rows, where, kept)))
+        return found
 
     def mixed(self, seqs: torch.Tensor, epoch: int,
               layouts: dict[str, float] | None = None) -> tuple[torch.Tensor, torch.Tensor]:
         """An epoch's corpus rows with its skill rows spread among them, at
-        places drawn by the seed and the epoch; and which rows are skills'."""
-        n = self.rows_for(len(seqs))
-        total = len(seqs) + n
-        at = torch.zeros(total, dtype=torch.bool)
-        if n:
-            at[random.Random(f"skills-at:{self.seed}:{epoch}").sample(range(total), n)] = True
-        out = torch.empty((total, seqs.shape[1]), dtype=seqs.dtype)
+        places drawn by the seed and the epoch, or where the plan puts them;
+        and which rows are skills'."""
+        if self.plan is not None:
+            at = self.plan.at(epoch)
+            n = int(at.sum())
+            if len(seqs) != len(at) - n:
+                raise ValueError(f"epoch {epoch} has {len(at) - n} corpus rows in the plan, not {len(seqs)}")
+        else:
+            n = self.rows_for(len(seqs))
+            at = torch.zeros(len(seqs) + n, dtype=torch.bool)
+            if n:
+                at[random.Random(f"skills-at:{self.seed}:{epoch}").sample(range(len(at)), n)] = True
+        out = torch.empty((len(at), seqs.shape[1]), dtype=seqs.dtype)
         out[~at] = seqs
-        out[at] = self.rows(n, epoch, layouts)
+        if self.lazy:
+            # the skill rows stay empty until `due` draws them, part by part
+            kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
+            out[at] = -1
+            places = torch.nonzero(at).flatten()
+            self.pending[epoch], start = [], 0
+            for spec in (self.parts_of(n, epoch) if n else []):
+                self.pending[epoch].append((places[start:start + spec[2]], spec, kept))
+                start += spec[2]
+        else:
+            out[at] = self.rows(n, epoch, layouts)
         return out, at
+
+    def trained(self, epoch: int, rows: int) -> dict:
+        """The skill rows trained on and the records of each skill they held,
+        once `rows` skill rows of `epoch` (from 0) are trained: the epochs
+        before it whole, and the parts of this one in order (a part cut short
+        counted in proportion)."""
+        found = {k: 0.0 for k in self.kinds}
+        done, left = 0, rows
+        parts = sorted(self.tally.items(), key=lambda kv: tuple(int(x) for x in kv[0].split(".")))
+        for key, (n, counts) in parts:
+            e = int(key.split(".")[0])
+            if e > epoch:
+                continue
+            take = n
+            if e == epoch:
+                take = max(0, min(n, left))
+                left -= take
+            if take <= 0:
+                continue
+            done += take
+            for kind, c in counts.items():
+                found[kind] = found.get(kind, 0.0) + c * take / n
+        return {"rows": done, "records": {k: round(v) for k, v in found.items()}}
+
+    def seen(self, step: int, accuracy: dict[str, float], trained: dict | None = None) -> None:
+        """An evaluation of the skills at `step`: each skill's first pass is
+        noted, with the records of it trained on by then (`trained`), and
+        the schedule told."""
+        for kind, acc in accuracy.items():
+            if acc is not None and acc >= THRESHOLD and kind not in self.passed:
+                self.passed[kind] = step
+                if trained is not None:
+                    self.passed_records[kind] = trained["records"].get(kind, 0)
+        self.schedule.update(step, accuracy)
 
     def tests(self, n: int) -> dict[str, list[Record]]:
         """`n` held-out records of each skill, the same in every run on these
@@ -705,11 +1269,3 @@ class SkillStream:
                     for i, ((lang, text, _), enc) in enumerate(zip(drawn, encoded))]
             found[kind] = [r for r in recs if r.size + 1 <= self.context]
         return found
-
-    def seen(self, step: int, accuracy: dict[str, float]) -> None:
-        """An evaluation of the skills at `step`: each skill's first pass is
-        noted, and the schedule told."""
-        for kind, acc in accuracy.items():
-            if acc is not None and acc >= THRESHOLD and kind not in self.passed:
-                self.passed[kind] = step
-        self.schedule.update(step, accuracy)

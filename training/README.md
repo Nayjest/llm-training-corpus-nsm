@@ -298,7 +298,7 @@ a table of facts, and the step the skill first passed.
 `python -m training.report` draws each such run's `figures/skills`:
 skills passed against steps, and each skill's final share.
 
-Only `uniform` exists (`data.SCHEDULES`), and it stays the default:
+`uniform` stays the default schedule (`data.SCHEDULES`):
 catalogue C3 found none better (F17 in
 [experiments/README.md](../experiments/README.md)). In one model trained
 on all 81 skills, schedules that take data off mastered skills (mastery
@@ -308,7 +308,30 @@ the end. Keeping more for mastered skills cuts the forgetting, and still
 no schedule ends above the uniform mix. A schedule plugs into the same
 hook: it gives the weights each epoch draws by and is told every
 evaluation's per-skill accuracy (`update`). One that is added should
-never take a mastered skill below its uniform share.
+never take a mastered skill below its uniform share. `ordered` is
+one: it brings the skills with prerequisites in over the first part of
+the run and never lowers a skill that is in. `gated` is catalogue C3c's
+strict mastery gate (97% in two evaluations in a row, the mastered kept
+at 20% of the skill rows), the one cut C3c found to hold; its run draws
+the skill rows as training reaches them, so each part follows the latest
+evaluation.
+
+A config may size the stream by records per skill instead of a share
+(`[skills] records = 32000`). The run then reads the corpus for its
+epochs and the skill rows on top of them, as many as those records
+take at the records a row it measures, so its steps grow with the
+skills' data. `[skills] profile` says where in the run the skill rows
+come: `even`, `rising`, `late` (a final phase) or `blocks`. Every
+evaluation keeps the records each skill has been trained on, and
+`summary.json` the records each had when it first passed
+(`passed_records`). `[skills] notation = "both"` adds the kinds in
+words beside their siblings in digits, a pair sharing one skill's
+records; `scramble = true` gives every record another's answers, the
+control a claim of transfer needs; `[train] eval_numbers` sums the
+natural held-out records by the numbers they hold, in digits, in words
+or none. [skills-over-text.md](skills-over-text.md) designs the runs
+that use them: how many records a skill, how much text, when the skills
+should come, and whether their notation helps the text.
 
 What decides which skills pass is the data each one gets (F17). In the
 catalogue, a model of 0.8M parameters learned every skill that passed in

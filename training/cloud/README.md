@@ -143,7 +143,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 
 | key | what it does |
 |---|---|
-| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data. Or a `command` with its `name`, and optionally its `results` folder (it comes home), a `weight` (1 by default: how long it takes compared with the other command runs, for sharing them out) and the `languages` whose dataset files it reads ([an example](#examples)). |
+| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data; `weight` (1 by default) multiplies the run's estimated length, for a run longer than its epochs say (skill records on top of them). Or a `command` with its `name`, and optionally its `results` folder (it comes home), a `weight` (1 by default: how long it takes compared with the other command runs, for sharing them out) and the `languages` whose dataset files it reads ([an example](#examples)). |
 | `machines` | how many machines at once. Runs are shared out, the longest first onto the least loaded machine, and a machine trains its runs one after another. |
 | `gpus` | the GPUs to rent, with how fast each trains our models compared with a 3090. An offer is ranked by its price divided by this speed. |
 | `interruptible` | rent on demand (the default), or bid for spare capacity: a little cheaper, and may be taken away. |

@@ -68,6 +68,18 @@ class Runs(unittest.TestCase):
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
+    def test_a_config_run_may_weigh_more_than_its_epochs(self):
+        plain, heavy = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]},
+                                            {"config": "training/configs/qwen3-s-r128k.toml", "seeds": [0],
+                                             "weight": 3.68}])
+        self.assertAlmostEqual(heavy["weight"] / plain["weight"], 3.68)
+
+    def test_the_skills_over_text_launches_load(self):
+        for name in ("cloud-skills-over-text.yml", "cloud-skills-over-text-r512k.yml",
+                     "cloud-skills-over-text-r128k-scr.yml"):
+            runs = cloud_config.load(cloud_config.REPO / "training" / name)["runs"]
+            self.assertTrue(runs and all((cloud_config.REPO / r["config"]).exists() for r in runs), name)
+
     def test_a_run_twice_is_refused(self):
         with self.assertRaises(SystemExit):
             cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0, 0]}])
