@@ -2981,6 +2981,18 @@
     continent: ["On which continent is {city}?", "Which continent is {city} on?", "On what continent is {city}?", "What continent is {city} in?", "Tell me which continent {city} is on."]
     language: ["What language do people speak {city:in}?", "What language is spoken {city:in}?", "Which language do people speak {city:in}?", "What do people speak {city:in}?", "Tell me what language people speak {city:in}."]
     river: ["Which river flows through {city}?", "What river flows through {city}?", "Which river runs through {city}?", "Name the river that flows through {city}.", "Tell me which river flows through {city}."]
+    # a fact offered for a yes or no; a wrong one is answered no and {right}
+    check:
+      capital: ["Is {city} the capital of {country}?", "Is the capital of {country} {city}?", "Is it true that {city} is the capital of {country}?"]
+      continent: ["Is {city} {continent:in}?", "Does {city} lie {continent:in}?", "Is it true that {city} is {continent:in}?"]
+      language: ["Do people speak {language} {city:in}?", "Is {language} spoken {city:in}?", "Is it true that people speak {language} {city:in}?"]
+    check_no: {capital: "No, {right} is.", continent: "No, it's {right}.", language: "No, {right}."}
+    # the same fact of another place, by its name alone; then one more of it
+    follow: {capital: "And {country}?", capital_of: "And {city}?", continent: "And {city}?", language: "And {city:in}?", river: "And through {city}?"}
+    then:
+      continent: ["And which continent is that on?", "And what continent is it on?"]
+      language: ["And what language do people speak there?", "And what language is spoken there?"]
+      capital_of: ["And which country is that the capital of?", "And what country is it the capital of?"]
     elsewhere:
       canada: {nom: Canada}
       india: {nom: India}

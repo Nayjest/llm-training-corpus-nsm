@@ -828,11 +828,21 @@ not hold, and «now» — the time, the day of the week, the date, the
 season — which no text gives, are answered «Не знаю.», "I don't know.",
 «No lo sé.», «Nie wiem.». Other questions with no text keep their own
 types: the calendar and the clock from a day or an hour given, what a
-word means. Each fact is asked in five wordings (`known.capital`,
-`capital_of`, `continent`, `language`, `river`), so a chat meets it
-however it is put; what is not known in two. A quarter are typed as
-people type them (`TYPED`), lower case and with no mark: «яка столиця
-польщі». 334 records per language:
+word means. Each fact is asked in each of its five wordings
+(`known.capital`, `capital_of`, `continent`, `language`, `river`), and
+each once more typed as people type it, lower case and with no mark:
+«яка столиця польщі». So a chat meets a fact however it is put; what is
+not known is asked in two wordings, written and typed.
+
+A capital, a continent or a language is also offered for a yes or no
+(`known.check`, three wordings): the world's own or another of the same
+relation, half each. A wrong one is answered no and the right one
+(`known.check_no`). And a fact is followed up the way `followup` asks of
+people: the same fact of another place by its name alone (`known.follow`:
+«А Італії?», "And in Madrid?"), and half the time one more question of
+that place with the place left out (`known.then`: «А якою мовою там
+говорять?»). A quarter of the checks and follow-ups are typed (`TYPED`).
+918 records per language:
 
 ```text
 > Яка столиця США?
@@ -852,13 +862,34 @@ people type them (`TYPED`), lower case and with no mark: «яка столиця
 
 > Скажи, якою мовою говорять у Буенос-Айресі.
 < Іспанською.
+
+> Це правда, що Бразиліа — столиця Аргентини?
+< Ні, Буенос-Айрес.
+
+> Is Japanese spoken in London?
+< No, English.
+
+> Скажи, яка столиця Аргентини.
+< Буенос-Айрес.
+> А США?
+< Вашингтон.
+> А якою мовою там говорять?
+< Англійською.
+
+> ¿De qué país es capital Brasilia?
+< De Brasil.
+> ¿Y El Cairo?
+< De Egipto.
+> ¿Y qué idioma se habla allí?
+< Árabe.
 ```
 
 `nsm.audit` checks the `known` templates and the forms of every country
 the world does not hold. `nsm.validate` reads each question back by its
-kind and the country or city it names, and answers it again from the
-world; a country it does not hold, and now, must be answered «I don't
-know».
+kind and the country or city it names, a check by the value it offers,
+and a follow-up by the place it names alone and what it asks after, and
+answers each again from the world; a country it does not hold, and now,
+must be answered «I don't know».
 
 ## Conversations
 

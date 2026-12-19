@@ -1193,16 +1193,33 @@ def chatting(lang: Language) -> list[str]:
 def knowing(lang: Language) -> list[str]:
     """Every template of core/known.py is there with the slots it fills:
     a country's capital, the country of a capital and its answer, every
-    country the world does not hold in the forms the templates take,
-    every «now», and «I don't know»."""
+    fact offered for a yes or no with its place and value and the no
+    with the right one, every follow-up by the place alone and what it
+    asks after, every country the world does not hold in the forms the
+    templates take, every «now», and «I don't know»."""
     from nsm.core import known
     g = lang.known
     if not g:
         return ["known: missing"]
     gaps = [f"known {key}: missing" for key in ("capital", "capital_of", "capital_of_answer",
+                                                "check", "check_no", "follow", "then",
                                                 "elsewhere", "now", "dont_know") if key not in g]
     if gaps:
         return gaps
+    slots = {"capital": ("{country", "{city"), "continent": ("{city", "{continent"),
+             "language": ("{city", "{language")}
+    for rel in known.CHECKS:
+        gaps += [f"known check {rel}: «{t}» does not say {s}}}"
+                 for t in known.variant_list(g["check"].get(rel, [])) or [""]
+                 for s in slots[rel] if s not in t]
+        if "{right}" not in g["check_no"].get(rel, ""):
+            gaps.append(f"known check_no {rel}: does not say {{right}}")
+    for rel in known.FACTS:
+        slot = "{country" if rel == "capital" else "{city"
+        if slot not in g["follow"].get(rel, ""):
+            gaps.append(f"known follow {rel}: does not say {slot}}}")
+    gaps += [f"known then {rel}: missing" for rel in {r for rs in known.THEN.values() for r in rs}
+             if not g["then"].get(rel)]
     gaps += [f"known capital: «{t}» does not say {{country}}" for t in known.variant_list(g["capital"])
              if "{country" not in t]
     gaps += [f"known capital_of: «{t}» does not say {{city}}" for t in known.variant_list(g["capital_of"])

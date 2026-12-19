@@ -684,8 +684,13 @@ KNOWN_IDS = {"capital": {"geography:capital"}, "capital_of": {"geography:capital
 
 
 def known_ids(r) -> set[str]:
-    """What a question with no text says: the geography fact it asks, or
-    that it is not known — a country the world does not hold, or now."""
+    """What a question with no text says: the geography fact it asks —
+    offered for a yes or no, or followed up with another — or that it is
+    not known: a country the world does not hold, or now."""
+    if r.kind == "check":
+        return KNOWN_IDS[r.rel] | {"ask:yesno"}
+    if r.kind == "follow":
+        return KNOWN_IDS[r.rel] | (KNOWN_IDS[r.then] if r.then else set())
     return KNOWN_IDS[r.kind]
 
 
