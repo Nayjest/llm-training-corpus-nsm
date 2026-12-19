@@ -24,6 +24,8 @@ digit a token of its own (`digits = true`, F19):
 All three ran in one launch on 2026-12-18: 60 runs, $17 on RTX 3090s
 at vast.ai (more than the $9–12 estimated: the gated and ordered arms
 evaluate more slowly, and machines that never answered were paid for).
+The recipe, every stage's winner in one arm, ran on 2026-12-19: 6 runs,
+$2.54.
 The tables are in [skills_over_text/results.md](skills_over_text/results.md),
 made by `python -m training.skills_over_text.analyze`; section 6 keeps
 what I expected before the runs.
@@ -64,16 +66,39 @@ what I expected before the runs.
    every answer's numbers wrong cost 3.1–3.3 points of number answers
    against text alone. Measured against that control, the digits arm
    seems to transfer (+3.5); against text alone it does not.
+6. **The recipe.** Every stage's winner in one arm: 20 epochs of text,
+   the strict gate, digits and words; three seeds, $2.54.
+   - At 32,000 records a skill it passes 57.3 skills, against 55.7 for
+     the even spread in digits. It keeps the text (bpc −0.7, valid
+     answers −0.1, probe +1.5). Number answers gain +1.4.
+   - At 128,000 it passes 71.0 in every seed, the most of any arm, and
+     10 of the 15 kinds in words. The text pays +2.2 thousandths, where
+     it paid +19.5 at 10 epochs, and no answers: valid −0.0, probe
+     +2.8, number answers +3.2 (3.6, 1.9, 4.1 by seed).
+   - Against text alone at 10 epochs, the 128,000 recipe answers 3.2
+     points more of valid, 4.6 more of probe and 15.9 more of number
+     answers.
+   - Twice the text alone already answers 73.1% of number answers
+     (60.4% at 10 epochs). So the words add less on top of it: +3.2
+     instead of +10.2.
 
 By section 4's rules: E\* = 20 epochs of text; `gated` replaces `even`;
-the notation is digits and words. The recipe, 20 epochs, 32,000 records
-a skill, gated, in digits and words, has not been run as one arm yet.
-Stage 1b (512,000) is not triggered, since 128,000 fails the text test
-at 10 epochs. Stage 3b (scrambled at 128,000) is: `r128k-words` gains on
-number answers over `r128k`. Given item 5, text alone is the control
-that matters, and 3b adds little.
+the notation is digits and words. The recipe at 32,000 passes the text
+test. At 128,000 it fails it on bpc alone (+2.2 against +1.0), with
+every answer kept or better. Stage 1b (512,000) is not triggered,
+since 128,000 fails the text test at 10 epochs. Stage 3b (scrambled at
+128,000) is triggered: `r128k-words` gains on number answers over
+`r128k`. Given item 5, text alone is the control that matters, and 3b
+adds little.
 
-The ten skills S never passes at 128,000 fall into two groups:
+The recipe at 128,000 never passes eight skills. `partition` and
+`insert_after_marked` now pass. The other eight of the ten below remain.
+It also never passes five kinds in words: `div_mod_words`,
+`is_prime_words`, `sub_small_words`, `progressions_words` and
+`div_rem_words`.
+
+The ten skills S never passes at 128,000 at 10 epochs fall into two
+groups:
 - **Three that one pass cannot compute:** `mul_large`, `binary_enc`
   and `div_mod`. The corpus also has their written-steps kinds
   (`mul_large_scratch`, `binary_trace`, `div_steps`), which pass.

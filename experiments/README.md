@@ -283,6 +283,24 @@ are optimiser steps at batch 256.
   with digits. Against them the digits arm gains 3.5 points; against
   text alone it gains 0.1. A claim of transfer to text needs text alone
   as a control, not only the scrambled one.
+- **F26. The winners add up, and twice the text nearly pays for
+  128,000 records a skill.** One arm with every stage's winner: 20
+  epochs of text, the strict gate, the problems in digits and words;
+  three seeds, $2.54.
+  - At 32,000 a skill it passes 57.3 skills (55.7 in digits, spread
+    evenly) and keeps the text: bpc −0.7, valid −0.1, probe +1.5,
+    number answers +1.4.
+  - At 128,000 it passes 71.0 in every seed, the most of any arm, and
+    10 of the 15 kinds in words. The text pays +2.2 thousandths
+    (+19.5 at 10 epochs) and no answers: valid −0.0, probe +2.8, number
+    answers +3.2 (3.6, 1.9, 4.1 by seed).
+  - Against text alone at 10 epochs it answers 3.2 points more of
+    valid, 4.6 more of probe and 15.9 more of number answers.
+  - Twice the text alone already lifts number answers from 60.4% to
+    73.1%, so the words add +3.2 on top of it instead of +10.2.
+  - Never passed: `ring_multiturn`, `mul_large`, `div_mod`,
+    `binary_enc`, `is_prime`, `hex_dec`, `digit_prod`, `gcd_small`.
+    `partition` and `insert_after_marked` now pass.
 
 ## Rules for every experiment
 
@@ -367,9 +385,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    C2–C3 use digit-place positions.
 6. **Scale check.** One model of 12M parameters or more on the one-pass
    boundary, where Deng et al. 2024 say it must start to move.
-7. **Skills over text in the main model.** *Done (F22–F25): 20 epochs
-   of text, 32,000 records a skill under the strict gate, in digits and
-   words; that combination is to be confirmed in one arm
+7. **Skills over text in the main model.** *Done (F22–F26): 20 epochs
+   of text, the strict gate, in digits and words. At 32,000 records a
+   skill this keeps the text; at 128,000 it passes 71 of 79 for +2.2
+   thousandths of a bit
    ([training/skills-over-text.md](../training/skills-over-text.md)).*
    The 79 skills of `nsm.core.symbolic` in `qwen3-s` and `qwen3-xs`, on
    top of the corpus's text, sized in records a skill, digits apart in
@@ -381,4 +400,4 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    number text: does symbolic training help natural text when it shares
    its notation (F10's open question)? Measured in skills passing at the
    end with the text kept against its control. About 46 GPU-hours,
-   $17 in the end.
+   $17 in the end, and $2.54 for the recipe in one arm.

@@ -1,8 +1,8 @@
 # What a small transformer needs to learn 81 elementary symbolic skills: data, steps, order and size
 
 *Draft. Every number comes from the result files of the experiments it
-names; [RESULTS.md](RESULTS.md) has the same findings as twelve practical
-rules, and [README.md](README.md) indexes them (F1–F19).*
+names; [RESULTS.md](RESULTS.md) has the same findings as sixteen practical
+rules, and [README.md](README.md) indexes them (F1–F26).*
 
 ## Abstract
 
@@ -34,7 +34,10 @@ model's four-language text, a skill passes after a median of a few
 thousand records, about 14 times fewer than at 0.8M alone. With twice
 the text the skills cost it nothing. Problems written in words as well
 as digits raise the text's answers that say a number by 7–10 points;
-problems in digits alone do not.
+problems in digits alone do not. Together, twice the text, a strict
+mastery gate and problems in words pass 71 of 79 skills at 128,000
+records a skill, for about 1% of the text's bits per character and no
+answers lost.
 
 ## 1. Questions
 
@@ -97,7 +100,7 @@ above, at 90% on 512 held-out records each.
 
 **Compute.** Rented RTX 3090s: about $14 for the catalogue experiments
 (C1–C3, written steps, S1), $7 for the multiplication ones, $3 for the
-limits of one pass (S2), and $17 for the main model (60 runs).
+limits of one pass (S2), and $20 for the main model (66 runs).
 
 ## 3. Results
 
@@ -313,8 +316,10 @@ three seeds, against text alone at the same epochs (F22, F24, F25):
 | 128,000, digits and words | 10 | 65.3 | +18.7 | +0.5 | **+10.2** |
 | 32,000, digits, every answer wrong | 10 | 0 | +4.1 | −0.7 | −3.3 |
 | 32,000, digits | 20 | 55.7 | **−0.8** | −0.3 | −0.9 |
+| 32,000, digits and words, gated | 20 | 57.3 | **−0.7** | −0.1 | +1.4 |
+| 128,000, digits and words, gated | 20 | **71.0** | +2.2 | −0.0 | +3.2 |
 
-Four things follow:
+Five things follow:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
   alone.
@@ -329,6 +334,14 @@ Four things follow:
 - **Wrong answers transfer too.** The control with every answer wrong
   costs 3.3 points of number answers. Measured against it alone, the
   digits arm would seem to transfer by 3.5 points.
+- **The best settings add up.** The last two rows put 20 epochs of
+  text, the strict gate and problems in words in one arm (F26). At
+  128,000 records a skill it passes 71.0 skills in every seed, the most
+  of any arm. It costs the text 2.2 thousandths of a bit, against 19.5
+  at 10 epochs, and loses no answers. Against text alone at 10 epochs
+  it gets 3.2 points more of the text's answers right, and 15.9 more of
+  the answers that say a number. Twice the text alone already lifts those from 60.4% to
+  73.1%, so the words add less on top of it (+3.2).
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -436,10 +449,10 @@ and 0.15.0) and its training stream (`training/`).
   sums and differences of three digits or more written in columns: one
   of up to 35 lines goes wrong, most often a digit taken from the wrong
   place. It is learned at 8.9M.
-- The main model's results come from one launch: one corpus version,
-  two sizes, three seeds an arm. The best settings (20 epochs of text,
-  the strict gate, problems in words) were each measured against a
-  baseline, not yet together in one arm
+- The main model's results come from one corpus version, two sizes and
+  three seeds an arm. Whether more than 20 epochs of text make 128,000
+  records a skill free is not measured yet; at 20 they cost 2.2
+  thousandths of a bit
   ([training/skills-over-text.md](../training/skills-over-text.md)).
 - The transfer to text is measured on the corpus's own held-out
   records, synthetic like the training data, not on human-written text.
@@ -459,7 +472,8 @@ The other launches are `cloud-c2.yml`, `cloud-c3.yml` (and `-c3b`),
 `experiments/catalogue/`; the multiplication experiments are in
 [skill_unlock](skill_unlock/README.md); every result file is committed.
 The main model's runs are `python -m training.cloud up
-training/cloud-skills-over-text.yml`, and their tables and figure
+training/cloud-skills-over-text.yml` (and
+`-recipe.yml`), and their tables and figure
 `python -m training.skills_over_text.analyze`; each run's metrics, config
 and final summary are committed in `training/runs/` (the per-token losses
 and answers are not, for size).
