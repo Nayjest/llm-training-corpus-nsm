@@ -3094,6 +3094,18 @@
     continent: ["Na jakim kontynencie leży {city}?", "Na jakim kontynencie jest {city}?", "Na którym kontynencie leży {city}?", "Powiedz, na jakim kontynencie leży {city}.", "{city} leży na jakim kontynencie?"]
     language: ["W jakim języku mówi się {city:in}?", "Po jakiemu mówi się {city:in}?", "W jakim języku mówią ludzie {city:in}?", "Powiedz, w jakim języku mówi się {city:in}.", "W jakim języku rozmawia się {city:in}?"]
     river: ["Jaka rzeka płynie przez {city:acc}?", "Która rzeka płynie przez {city:acc}?", "Jak nazywa się rzeka, która płynie przez {city:acc}?", "Podaj rzekę, która płynie przez {city:acc}.", "Powiedz, jaka rzeka płynie przez {city:acc}."]
+    # a fact offered for a yes or no; a wrong one is answered no and {right}
+    check:
+      capital: ["Czy {city} to stolica {country:gen}?", "Czy stolicą {country:gen} jest {city}?", "Czy to prawda, że {city} to stolica {country:gen}?"]
+      continent: ["Czy {city} leży {continent:in}?", "{city} leży {continent:in}?", "Czy to prawda, że {city} leży {continent:in}?"]
+      language: ["Czy {city:in} mówi się {language}?", "{city:in} mówi się {language}?", "Czy to prawda, że {city:in} mówi się {language}?"]
+    check_no: {capital: "Nie, {right}.", continent: "Nie, {right}.", language: "Nie, {right}."}
+    # the same fact of another place, by its name alone; then one more of it
+    follow: {capital: "A {country:gen}?", capital_of: "A {city}?", continent: "A {city}?", language: "A {city:in}?", river: "A przez {city:acc}?"}
+    then:
+      continent: ["A na jakim to kontynencie?", "A na jakim kontynencie to leży?"]
+      language: ["A w jakim języku się tam mówi?", "A jakim językiem tam mówią?"]
+      capital_of: ["A stolicą jakiego kraju to jest?", "A to stolica jakiego kraju?"]
     elsewhere:
       canada: {nom: Kanada, gen: Kanady}
       india: {nom: Indie, gen: Indii}

@@ -3108,6 +3108,18 @@
     continent: ["На якому континенті лежить {city}?", "На якому континенті {city}?", "На якому континенті розташоване місто {city}?", "Скажи, на якому континенті {city}.", "{city} — на якому це континенті?"]
     language: ["Якою мовою говорять {city:in}?", "Якою мовою розмовляють {city:in}?", "Якою мовою говорять люди {city:in}?", "Якою мовою спілкуються {city:in}?", "Скажи, якою мовою говорять {city:in}."]
     river: ["Яка річка тече через {city:acc}?", "Яка річка протікає через {city:acc}?", "Як називається річка, що тече через {city:acc}?", "Назви річку, яка тече через {city:acc}.", "Скажи, яка річка тече через {city:acc}."]
+    # a fact offered for a yes or no; a wrong one is answered no and {right}
+    check:
+      capital: ["Столиця {country:gen} — {city}?", "Чи {city} — столиця {country:gen}?", "Це правда, що {city} — столиця {country:gen}?"]
+      continent: ["{city} лежить {continent:in}?", "Чи лежить {city} {continent:in}?", "Це правда, що {city} лежить {continent:in}?"]
+      language: ["{city:in} говорять {language}?", "Чи говорять {city:in} {language}?", "Це правда, що {city:in} говорять {language}?"]
+    check_no: {capital: "Ні, {right}.", continent: "Ні, {right}.", language: "Ні, {right}."}
+    # the same fact of another place, by its name alone; then one more of it
+    follow: {capital: "А {country:gen}?", capital_of: "А {city}?", continent: "А {city}?", language: "А {city:in}?", river: "А через {city:acc}?"}
+    then:
+      continent: ["А на якому це континенті?", "А це на якому континенті?"]
+      language: ["А якою мовою там говорять?", "А якою мовою там розмовляють?"]
+      capital_of: ["А це столиця якої країни?", "А це столиця якої держави?"]
     elsewhere:
       canada: {nom: Канада, gen: Канади}
       india: {nom: Індія, gen: Індії}

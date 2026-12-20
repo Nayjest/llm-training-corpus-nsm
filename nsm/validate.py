@@ -4502,36 +4502,92 @@ def chatted(lang: Language, kind: str) -> list[str]:
 
 
 def knowing(lang: Language) -> list[str]:
-    """Read each question with no text (core/known.py) back among every
-    one the grammar can ask, by kind and by the country or city it
-    names, and answer it again from the world of the geography records:
-    a capital, the country of a capital, a capital's continent, language
-    and river. A country the world does not hold, and «now», must be
-    answered «I don't know», and never a country the world does hold."""
+    """Read each record with no text (core/known.py) back by its lines
+    alone, and answer every question again from the world of the
+    geography records. A question asked outright is found among every
+    one the grammar can ask of every place, written and typed: a
+    capital, the country of a capital, a capital's continent, language
+    and river. A fact offered for a yes or no is found among every
+    value the grammar can offer of every place, and is answered yes if
+    the world holds it, else no and the world's value. A follow-up asks
+    the same fact of another place by its name alone, and may then ask
+    the continent, the language or whose capital that place is. A
+    country the world does not hold, and «now», must be answered «I
+    don't know», and never a country the world does hold."""
+    K = known_records
+    world = {"capital": lambda k: geography.CAPITAL[k], "capital_of": lambda k: k,
+             "continent": lambda k: geography.CONTINENT[K.country_of(k)],
+             "language": lambda k: geography.LANGUAGE[K.country_of(k)],
+             "river": lambda k: K.river_of(k)}
+    both = (False, True)
     asked: dict[str, tuple[str, str]] = {}
-    for r in known_records.made():
-        asked.setdefault(known_records.question(lang, r), (r.kind, r.key))
-    dont_know = {v for v in ([lang.known["dont_know"]] if isinstance(lang.known["dont_know"], str)
-                             else lang.known["dont_know"])}
+    for rel in K.FACTS:
+        for key in K.keys(rel):
+            for n in range(len(K.variant_list(lang.known[rel]))):
+                for typed in both:
+                    asked.setdefault(K.written(lang, K.asked(lang, rel, key, n), typed), (rel, key))
+    for kind, keys, wordings in (("elsewhere", K.ELSEWHERE, K.WORDINGS), ("now", K.NOW, K.WORDINGS)):
+        for key in keys:
+            for n in range(wordings):
+                for typed in both:
+                    asked.setdefault(K.question(lang, K.Record(kind, key, n, typed)), (kind, key))
+    offered: dict[str, tuple[str, str, str]] = {}
+    for rel in K.CHECKS:
+        values = sorted(set(map(world[rel], K.keys(rel))))
+        for key in K.keys(rel):
+            for other in values:
+                for n in range(len(K.variant_list(lang.known["check"][rel]))):
+                    for typed in both:
+                        offered.setdefault(K.written(lang, K.offered(lang, rel, key, other, n), typed),
+                                           (rel, key, other))
+    elided = {(rel, K.written(lang, K.elided(lang, rel, key), typed)): key
+              for rel in K.FACTS for key in K.keys(rel) for typed in both}
+    then = {K.written(lang, t, typed): rel for rel in {r for rs in K.THEN.values() for r in rs}
+            for t in K.variant_list(lang.known["then"][rel]) for typed in both}
+    dont_know = set(K.variant_list(lang.known["dont_know"]))
+    yes = lang.answers["yes"]
     found = [f"known: «{c}» is elsewhere, but the world has it"
-             for c in known_records.ELSEWHERE if c in geography.CAPITAL]
-    for r, text in records_of(known_records, lang):
-        question, _, said = text.partition("\n")
-        kind, key = asked.get(question[2:], ("", ""))
-        if not question.startswith("> ") or not said.startswith("< ") or not kind:
+             for c in K.ELSEWHERE if c in geography.CAPITAL]
+    for r, text in records_of(K, lang):
+        lines = text.split("\n")
+        pairs = list(zip(lines[::2], lines[1::2]))
+        if (len(lines) % 2 or len(pairs) > 3 or "{" in text
+                or not all(q.startswith("> ") and a.startswith("< ") for q, a in pairs)):
+            found.append(f"known: not questions and answers: «{text}»")
+            continue
+        q, said = pairs[0][0], [a[2:] for _, a in pairs]
+        if len(pairs) == 1 and q[2:] in offered:
+            rel, key, other = offered[q[2:]]
+            right = world[rel](key)
+            if (said[0] == yes) != (other == right) or said[0] != K.checked(lang, rel, key, other):
+                found.append(f"known: an answer the world does not give: «{text}»")
+            continue
+        rel, key = asked.get(q[2:], ("", ""))
+        if not rel or (len(pairs) > 1 and rel not in K.FACTS):
             found.append(f"known: not what the grammar asks: «{text}»")
             continue
-        if kind in ("elsewhere", "now"):
-            right = said[2:] in dont_know
-        else:
-            value = {"capital": lambda: geography.CAPITAL[key],
-                     "capital_of": lambda: key,
-                     "continent": lambda: geography.CONTINENT[known_records.country_of(key)],
-                     "language": lambda: geography.LANGUAGE[known_records.country_of(key)],
-                     "river": lambda: known_records.river_of(key)}[kind]()
-            right = said[2:] == known_records.answer(lang, known_records.Record(kind, key)) and value
-        if not right or "{" in text:
-            found.append(f"known: an answer the world does not give: «{text}»")
+        if rel in ("elsewhere", "now"):
+            if said[0] not in dont_know:
+                found.append(f"known: an answer the world does not give: «{text}»")
+            continue
+        places = [(rel, key)]
+        if len(pairs) > 1:
+            second = elided.get((rel, pairs[1][0][2:]))
+            if second is None or second == key:
+                found.append(f"known: not a follow-up the grammar asks: «{text}»")
+                continue
+            places.append((rel, second))
+        if len(pairs) > 2:
+            more = then.get(pairs[2][0][2:])
+            if more is None or more == rel:
+                found.append(f"known: not a follow-up the grammar asks: «{text}»")
+                continue
+            city = K.city(rel, places[1][1])
+            places.append((more, K.country_of(city) if more == "capital_of" else city))
+        for (rel, key), answer in zip(places, said):
+            if not world[rel](key) or answer != K.said(lang, rel, key):
+                found.append(f"known: an answer the world does not give: «{text}»")
+                break
     return found
 
 
