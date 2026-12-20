@@ -58,11 +58,20 @@ class Recall(unittest.TestCase):
             at = max(i for i, line in enumerate(lines) if line.startswith("> ")
                      and any(line == f"> {a}" for a, _ in lang.conversation[c.recall]))
             asks = [line[2:] for line in lines[:at] if line.startswith("> ")]
+            inner = str.maketrans(dict(lang.conversation["inner"]))
             if c.recall == "repeat":
                 self.assertEqual(lines[at + 1], lines[at - 1])
             elif c.recall == "asked":
-                inner = str.maketrans(dict(lang.conversation["inner"]))
                 self.assertIn(asks[-1].translate(inner).rstrip("?."), lines[at + 1])
+            elif c.recall == "before":
+                self.assertIn(asks[-2].translate(inner).rstrip("?."), lines[at + 1])
+            elif c.recall == "said":
+                self.assertIn(lines[at - 1][2:].translate(inner).rstrip("."), lines[at + 1])
+            elif c.recall == "count":
+                from nsm.core import arithmetic
+                topics = asks[1:] if c.opening else asks      # «Привіт!» is no question
+                self.assertEqual(lines[at + 1], f"< {arithmetic.number(lang, len(topics)).capitalize()}.")
+                self.assertFalse(c.opening and c.opening.opener)
         self.assertEqual(kinds, set(conversation.RECALLS))
 
 

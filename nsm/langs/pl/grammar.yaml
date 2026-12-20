@@ -3238,10 +3238,13 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
-    asked: [["O co zapytałem?", "Zapytałeś: „{q}”"], ["O co zapytałam?", "Zapytałaś: „{q}”"], ["Jakie było moje pytanie?", "Twoje pytanie brzmiało: „{q}”"]]
-    repeat: [["Powtórz.", "{a}"], ["Powtórz, proszę.", "{a}"], ["Możesz powtórzyć?", "{a}"]]
-    first: [["O co zapytałem najpierw?", "Najpierw zapytałeś: „{q}”"], ["Jakie było moje pierwsze pytanie?", "Twoje pierwsze pytanie brzmiało: „{q}”"]]
-    talked: [["O czym rozmawialiśmy?", "Najpierw padło pytanie „{q}”, a na końcu „{last}”"], ["Przypomnij, o czym rozmawialiśmy.", "Najpierw padło pytanie „{q}”, a na końcu „{last}”"]]
+    asked: [["O co zapytałem?", "Zapytałeś: „{q}”"], ["O co zapytałam?", "Zapytałaś: „{q}”"], ["Jakie było moje pytanie?", "Twoje pytanie brzmiało: „{q}”"], ["O co przed chwilą zapytałem?", "Przed chwilą zapytałeś: „{q}”"]]
+    repeat: [["Powtórz.", "{a}"], ["Powtórz, proszę.", "{a}"], ["Możesz powtórzyć?", "{a}"], ["Powtórz odpowiedź.", "{a}"], ["Jeszcze raz, jaka była odpowiedź?", "{a}"]]
+    first: [["O co zapytałem najpierw?", "Najpierw zapytałeś: „{q}”"], ["Jakie było moje pierwsze pytanie?", "Twoje pierwsze pytanie brzmiało: „{q}”"], ["O co zapytałam na początku?", "Na początku zapytałaś: „{q}”"]]
+    talked: [["O czym rozmawialiśmy?", "Najpierw padło pytanie „{q}”, a na końcu „{last}”"], ["Przypomnij, o czym rozmawialiśmy.", "Najpierw padło pytanie „{q}”, a na końcu „{last}”"], ["O czym do tej pory rozmawialiśmy?", "Najpierw padło pytanie „{q}”, a na końcu „{last}”"]]
+    before: [["A o co zapytałem wcześniej?", "Wcześniej zapytałeś: „{q}”"], ["A o co zapytałam wcześniej?", "Wcześniej zapytałaś: „{q}”"], ["Jakie było poprzednie pytanie?", "Poprzednie pytanie brzmiało: „{q}”"]]
+    said: [["Co odpowiedziałeś?", "Odpowiedziałem: „{q}”"], ["Co powiedziałeś?", "Powiedziałem: „{q}”"], ["Jaka była twoja odpowiedź?", "Moja odpowiedź brzmiała: „{q}”"]]
+    count: [["Ile pytań zadałem?", "{n}"], ["Ile pytań zadałam?", "{n}"], ["Ile razy cię o coś zapytałem?", "{n}"]]
     inner: [["„", "«"], ["”", "»"]]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is

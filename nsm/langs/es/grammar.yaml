@@ -3181,10 +3181,13 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
-    asked: [["¿Qué te pregunté?", "Me preguntaste: «{q}»"], ["¿Cuál fue mi pregunta?", "Tu pregunta fue: «{q}»"]]
-    repeat: [["Repite.", "{a}"], ["Repítelo, por favor.", "{a}"], ["¿Puedes repetirlo?", "{a}"]]
-    first: [["¿Qué te pregunté primero?", "Primero me preguntaste: «{q}»"], ["¿Cuál fue mi primera pregunta?", "Tu primera pregunta fue: «{q}»"]]
-    talked: [["¿De qué hablamos?", "Primero me preguntaste «{q}», y al final, «{last}»"], ["Recuérdame de qué hablamos.", "Primero me preguntaste «{q}», y al final, «{last}»"]]
+    asked: [["¿Qué te pregunté?", "Me preguntaste: «{q}»"], ["¿Cuál fue mi pregunta?", "Tu pregunta fue: «{q}»"], ["¿Qué te acabo de preguntar?", "Me acabas de preguntar: «{q}»"], ["¿Qué te pregunté hace un momento?", "Me preguntaste: «{q}»"]]
+    repeat: [["Repite.", "{a}"], ["Repítelo, por favor.", "{a}"], ["¿Puedes repetirlo?", "{a}"], ["Repite la respuesta.", "{a}"], ["Otra vez, ¿cuál era la respuesta?", "{a}"]]
+    first: [["¿Qué te pregunté primero?", "Primero me preguntaste: «{q}»"], ["¿Cuál fue mi primera pregunta?", "Tu primera pregunta fue: «{q}»"], ["¿Qué te pregunté al principio?", "Al principio me preguntaste: «{q}»"]]
+    talked: [["¿De qué hablamos?", "Primero me preguntaste «{q}», y al final, «{last}»"], ["Recuérdame de qué hablamos.", "Primero me preguntaste «{q}», y al final, «{last}»"], ["¿De qué hemos hablado?", "Primero me preguntaste «{q}», y al final, «{last}»"]]
+    before: [["¿Y qué te pregunté antes de eso?", "Antes de eso me preguntaste: «{q}»"], ["¿Cuál fue mi pregunta anterior?", "Tu pregunta anterior fue: «{q}»"], ["¿Qué pregunta hice antes?", "Antes preguntaste: «{q}»"]]
+    said: [["¿Qué respondiste?", "Respondí: «{q}»"], ["¿Qué dijiste?", "Dije: «{q}»"], ["¿Cuál fue tu respuesta?", "Mi respuesta fue: «{q}»"]]
+    count: [["¿Cuántas preguntas te hice?", "{n}"], ["¿Cuántas preguntas te he hecho?", "{n}"], ["¿Cuántas veces te pregunté algo?", "{n}"]]
     inner: [["«", "“"], ["»", "”"]]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
