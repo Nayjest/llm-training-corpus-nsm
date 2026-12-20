@@ -111,7 +111,8 @@ the notation is digits and words. The recipe at 32,000 passes the text
 test. At 128,000 it fails it on bpc alone (+2.2 against +1.0), with
 every answer kept or better, at 20 epochs of text, and passes it at 30
 and 40 (item 7). With 30 epochs of text, 128,000 records a skill cost
-the text nothing. Stage 1b (512,000) is not triggered,
+the text nothing. That is now the main model:
+[configs/qwen3-s.toml](configs/qwen3-s.toml). Stage 1b (512,000) is not triggered,
 since 128,000 fails the text test at 10 epochs. Stage 3b (scrambled at
 128,000) is triggered: `r128k-words` gains on number answers over
 `r128k`. Given item 5, text alone is the control that matters, and 3b

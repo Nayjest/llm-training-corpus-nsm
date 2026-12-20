@@ -25,6 +25,16 @@ python -m training.bench <run> --chat              # bench/ cases in the chat te
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
+`qwen3-s` is the main model: the corpus's text for 30 epochs with the
+79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
+strict mastery gate, in digits and in words
+([skills-over-text.md](skills-over-text.md), F27 of
+[experiments/](../experiments/README.md)): 69 of the 79 skills pass and
+the text is modelled better than by text alone at 30 epochs. A run is
+about 77,500 steps, 2.3 hours on an RTX 3090. `qwen3-s-plain` is S as
+the [paper](paper/README.md) trained it: the corpus as released, 10
+epochs, no skills.
+
 Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
 demand, the cheapest per unit of work, running in about 90 s, with a
 local dashboard and the results brought home where a local run puts
@@ -336,7 +346,8 @@ control a claim of transfer needs; `[train] eval_numbers` sums the
 natural held-out records by the numbers they hold, in digits, in words
 or none. [skills-over-text.md](skills-over-text.md) designs the runs
 that use them: how many records a skill, how much text, when the skills
-should come, and whether their notation helps the text.
+should come, and whether their notation helps the text. Its recipe is
+`qwen3-s`.
 
 What decides which skills pass is the data each one gets (F17). In the
 catalogue, a model of 0.8M parameters learned every skill that passed in

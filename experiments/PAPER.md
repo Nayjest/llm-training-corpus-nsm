@@ -447,7 +447,8 @@ with enough text epochs that they cost it nothing (30 at 8.9M and
 whole run under a strict gate; write the problems in words as well as
 in digits; and never let a wrong answer into the data. These
 rules already shape the corpus (`nsm/core/symbolic.py`, datasets 0.14.0
-and 0.15.0) and its training stream (`training/`).
+and 0.15.0) and its training stream (`training/`), and the main model's
+config trains with them (`training/configs/qwen3-s.toml`).
 
 ## 7. Limitations and what is next
 

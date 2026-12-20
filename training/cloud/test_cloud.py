@@ -60,16 +60,17 @@ class Offers(unittest.TestCase):
 class Runs(unittest.TestCase):
     def test_expand_and_share(self):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-m.toml", "seeds": [0]},
-                                    {"config": "training/configs/qwen3-s.toml", "seeds": [0, 1]},
+                                    {"config": "training/configs/qwen3-s-plain.toml", "seeds": [0, 1]},
                                     {"config": "training/configs/qwen3-2xs.toml", "seeds": [0], "smoke": True}])
-        self.assertEqual([r["key"] for r in runs], ["qwen3-m_s0", "qwen3-s_s0", "qwen3-s_s1", "qwen3-2xs_s0_smoke"])
+        self.assertEqual([r["key"] for r in runs],
+                         ["qwen3-m_s0", "qwen3-s-plain_s0", "qwen3-s-plain_s1", "qwen3-2xs_s0_smoke"])
         queues = cloud_config.share(runs, 2)
         self.assertEqual(queues[0][0]["key"], "qwen3-m_s0")      # the longest goes first, alone
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
     def test_a_config_run_may_weigh_more_than_its_epochs(self):
-        plain, heavy = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]},
+        plain, heavy = cloud_config.expand([{"config": "training/configs/qwen3-s-plain.toml", "seeds": [0]},
                                             {"config": "training/configs/qwen3-s-r128k.toml", "seeds": [0],
                                              "weight": 3.68}])
         self.assertAlmostEqual(heavy["weight"] / plain["weight"], 3.68)

@@ -647,7 +647,7 @@ gender from each language's list that the split holds out.
 
 ```
 python -m training.tokenizer
-python -m training.train training/configs/qwen3-s.toml --seed 0   # and --seed 1, --seed 2
+python -m training.train training/configs/qwen3-s-plain.toml --seed 0   # and --seed 1, --seed 2
 python -m training.train training/configs/qwen3-m.toml --seed 0   # and --seed 1, --seed 2
 python -m training.tokenizer --no-names                            # section 5.6
 python -m training.train training/configs/qwen3-s-nonames.toml --seed 0
