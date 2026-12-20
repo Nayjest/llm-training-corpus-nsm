@@ -182,7 +182,11 @@ are optimiser steps at batch 256.
   to 35: a digit taken from the wrong place (`1-3` for `3-3`, `0*5` for
   `2*5`), a two-digit sum in one line (`88+66=148`), or a small number
   added to a round one (`16+2000=2116`). The 8.9M main model learns it
-  (F22).
+  (F22), but the catalogue's model at the same depth and width (8 layers
+  × 256, 6.4M with bytes) does not: alone for 10,000 steps it reaches 88%
+  at best and ends at 81% (one seed), its first wrong line still a digit
+  from the wrong place (`5-3=8` after `10-2=8`). Depth and width alone
+  do not explain the main model's pass.
 - **F17. In one model, a schedule that takes data off mastered skills
   learns more of them and forgets a third.** One 0.8M model trained on
   all 81 skills for 40,000 steps passes 50 at the end with a uniform
@@ -256,7 +260,8 @@ are optimiser steps at batch 256.
   −0.8, valid answers −0.3, probe +1.2) and pass 55.7; the 20 epochs
   alone add 3.3 points of answers. XS (4.5M) passes 31 / 53 / 61 at a
   higher cost (+3.3 / +7.2 / +25.6 thousandths). `progressions_next`, which the 0.8M model never
-  learns, passes at 8.9M (94–96% at 128,000). Never passed at 128,000:
+  learns, passes at 8.9M (94–96% at 128,000), though not alone at the
+  same depth and width (88%, F16). Never passed at 128,000:
   `mul_large`, `binary_enc` and `div_mod` answered in one pass (their
   written-steps kinds pass), and seven that the catalogue learned
   alone from 64,000–830,000 records.
@@ -362,7 +367,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 
 1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14, F16):
    80 of 81 learned, in one pass or with written steps; `progressions_next`
-   at 76–86% at 0.8M, learned at 8.9M (F22).* All 81 pilot skills,
+   at 76–86% at 0.8M and 88% alone at 8 layers × 256, learned in the
+   8.9M main model (F22).* All 81 pilot skills,
    each trained alone with fresh records, a canonical prompt, and a
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need

@@ -293,7 +293,9 @@ In the main model, the larger size learns more of the same 79 skills
 from the same records: S (8.9M) passes 41 / 58 / 68 at 8,000 / 32,000 /
 128,000 records a skill, and XS (4.5M) 31 / 53 / 61. `progressions_next`,
 which the 0.86M model never learns alone, passes at 8.9M (94–96% at
-128,000 records).
+128,000 records). Trained alone at the same depth and width (8 layers ×
+256, 10,000 steps, one seed), it reaches only 88%, so depth and width
+alone do not explain the pass.
 
 ### 3.6 Text: problems in words help it, problems in digits do not
 
@@ -448,7 +450,8 @@ and 0.15.0) and its training stream (`training/`).
 - `progressions_next` is not learned at 0.86M (76–86%), even with its
   sums and differences of three digits or more written in columns: one
   of up to 35 lines goes wrong, most often a digit taken from the wrong
-  place. It is learned at 8.9M.
+  place. It is learned in the 8.9M main model, but not alone at the
+  same depth and width (88% at best after 10,000 steps, one seed).
 - The main model's results come from one corpus version, two sizes and
   three seeds an arm. Whether more than 20 epochs of text make 128,000
   records a skill free is not measured yet; at 20 they cost 2.2
