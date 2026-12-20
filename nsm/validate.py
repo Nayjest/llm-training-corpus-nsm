@@ -4315,7 +4315,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 for w in range(count(op) if op else 1) if gi >= 0 or op} if h else {}
     replies = {(gi, op, hello_said(greeting=gi, opener=op, reply=(d, a))[1]): (d, a)
                for gi in greetings for op in chatfacts.OPENERS if gi >= 0 or op
-               for d in range(max(count("does"), count("fine"), count("no_likes")))
+               for d in range(max(count(key) for key in chatfacts.REPLIES))
                for a in range(count("asks"))} if h else {}
     closings = {tuple(chatfacts.closing_lines(lang, chatfacts.ChatRecord(
                     "hello", (), (), closer=c, closing=(n, m)))): (c, (n, m))

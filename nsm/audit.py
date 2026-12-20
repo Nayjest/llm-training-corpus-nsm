@@ -1155,9 +1155,13 @@ def chatting(lang: Language) -> list[str]:
     # `hello`: the openings, what the corpus teaches and the invitation,
     # the closers and their replies
     gaps += [f"hello {key}: missing" for key in (
-                "greetings", *[o for o in chatfacts.OPENERS if o], "does", "fine", "no_likes", "asks",
+                "greetings", *[o for o in chatfacts.OPENERS if o], *chatfacts.REPLIES, "asks",
                 *chatfacts.CLOSERS, *{c for c in chatfacts.CLOSINGS.values() if c != "bye"})
              if not lang.hello.get(key)]
+    # one draw picks both «У мене немає імені…» and what the corpus teaches
+    gaps += [f"hello {key}: not as many wordings as does" for key in ("no_name", "not_human")
+             if lang.hello.get(key) and len(chatfacts.variant_list(lang.hello[key]))
+             != len(chatfacts.variant_list(lang.hello.get("does", [])))]
     # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»
     g = lang.followup
     for key, slot in (("and", "{name}"), ("else", ""), ("again", ""), ("nobody_else", ""),

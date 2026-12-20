@@ -48,7 +48,10 @@ in their own form («У кого є собака? — У Івана.», «Чий
   the days, what words mean, capitals, stories; then it invites a
   question. Asked what it likes or feels, «Ти любиш тепло?», «Ти
   сумуєш?», it says one plain thing in several wordings: «Я програма, у
-  мене немає ні вподобань, ні почуттів. А ти?». The user may also thank,
+  мене немає ні вподобань, ні почуттів. А ти?». Asked its name or
+  whether it is a person, «Як твоє ім'я?», «Ти людина?», it says it
+  has no name, or is none, being a program («У мене немає імені: я
+  програма.»), then what the corpus teaches. The user may also thank,
   say sorry, say «Добре» or goodbye, each with its short reply, a
   goodbye with the same words. Some records are a whole short chat:
   a greeting, facts and a question, the answer, then thanks or goodbye.
@@ -80,8 +83,12 @@ SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of a
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
-OPENERS = ("", "how", "who", "what", "likes")   # `hello`: a greeting alone, how things are,
-                                         # who this is, what it can do, what it likes
+OPENERS = ("", "how", "who", "what", "likes", "name", "human")   # `hello`: a greeting alone,
+                                         # how things are, who this is, what it can do, what it
+                                         # likes, its name, whether it is a person
+# `hello`: the first words of the reply to each opener that has its own,
+# drawn by the reply's first variant
+REPLIES = ("does", "fine", "no_likes", "no_name", "not_human")
 CLOSERS = ("thanks", "sorry", "ok", "bye")    # `hello`: what the user says to close
 # the reply to each closer: its own wordings, or the user's own words (a goodbye)
 CLOSINGS = {"thanks": "welcome", "sorry": "never_mind", "ok": "ok_back", "bye": "bye"}
@@ -276,8 +283,12 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
     opened = casual(lang.fill(" ".join(said))) if r.typed else lang.fill(" ".join(said))
     # «Як справи?» — «Усе гаразд, дякую.»; what it can do only when asked
     # who it is or what it can do; a greeting alone, the invitation
+    # «Як твоє ім'я?» — «У мене немає імені: я програма.», then what it does
     told = {"how": [variant(g["fine"], r.reply[0])], "who": [variant(g["does"], r.reply[0])],
-            "what": [variant(g["does"], r.reply[0])]}.get(r.opener, [])
+            "what": [variant(g["does"], r.reply[0])],
+            "name": [variant(g["no_name"], r.reply[0]), variant(g["does"], r.reply[0])],
+            "human": [variant(g["not_human"], r.reply[0]), variant(g["does"], r.reply[0])],
+            }.get(r.opener, [])
     if r.opener == "likes":            # «Ти любиш тепло?» — no likes, and «А ти?» back
         return [f"> {opened}", f"< {lang.fill(' '.join(greeting + [variant(g['no_likes'], r.reply[0])]))}"]
     reply = greeting + told + [variant(g["asks"], r.reply[1])]
@@ -307,7 +318,7 @@ def reply_table(code: str) -> dict[str, frozenset[str]]:
                     continue
                 opened = ChatRecord("hello", (), (), greeting=gi, opener=op, wording=w)
                 replies = {hello_lines(lang, replace(opened, reply=(d, a)))[1][2:]
-                           for d in range(max(count("does"), count("fine"), count("no_likes")))
+                           for d in range(max(count(key) for key in REPLIES))
                            for a in range(count("asks"))}
                 for typed in (False, True):
                     said = hello_lines(lang, replace(opened, typed=typed))[0][2:]
