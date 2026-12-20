@@ -3102,6 +3102,22 @@
       date: ["What's the date today?", "What is today's date?"]
       season: ["What season is it now?", "Which season is it?"]
     dont_know: ["I don't know.", "I do not know."]
+  # About records (core/about.py): what it knows of a thing, a person or
+  # a country, asked with no text. {about} is a card's `about` form in
+  # definitions.yaml, or a country's `country_case` form; `living` and
+  # `made` say what the worlds say of a thing, `country` of a country.
+  # `ask` leaves out the bench's own wording (chat_about_cats), which asks it unseen.
+  about:
+    ask: ["Tell me about {about}.", "What can you tell me about {about}?", "What can you say about {about}?"]
+    country_case: nom
+    country: "{country} is a country {continent:in}. Its capital is {city}, and people there speak {language}."
+    living: "{said}: {pron} {does}"
+    pron: {m: it, f: it, n: it}
+    does: {grow: grows, water: needs water}
+    not_does: {grow: does not grow, water: does not need water}
+    and: "{a} and {b}"
+    made: "{made_of}, and {behaves}"
+    fact: ["Tell me something interesting.", "Tell me a fact.", "Say something interesting."]
   # Conversation records (core/conversation.py): questions about the chat
   # itself, each with its answer, from the turns before it: {q} the
   # user's first or last question quoted, {last} the last, {a} the last

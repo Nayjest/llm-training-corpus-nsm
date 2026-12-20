@@ -79,6 +79,7 @@ class Entry:
     what: str = ""                # a thing, as «Що таке {what}?» says it: "a bird"
     who: str = ""                 # a person, as «Хто такий {who}?» says it: "a doctor"
     form: str = ""                # which wording agrees with it: «f» for «Хто така…»
+    about: str = ""               # as the `about` records ask of it: «Розкажи про котів.»
 
 
 @cache
@@ -107,7 +108,8 @@ def entries(code: str) -> tuple[Entry, ...]:
         lines = tuple(r.get("lines") or (card.explication if code == "en" else ()))
         found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0),
                            tuple(r.get("also", ())), c.depth.get(card.id, 0),
-                           what=r.get("what", ""), who=r.get("who", ""), form=r.get("form", "")))
+                           what=r.get("what", ""), who=r.get("who", ""), form=r.get("form", ""),
+                           about=r.get("about", "")))
     return tuple(sorted(found, key=lambda e: (e.level, e.rank, e.id)))
 
 
