@@ -1194,6 +1194,32 @@ def chatting(lang: Language) -> list[str]:
     return gaps
 
 
+def abouting(lang: Language) -> list[str]:
+    """Every template of core/about.py is there with the slots it fills:
+    the ways to ask of a thing, each with {about}, and for a fact, as
+    many as the records draw from; a country's reply and the form a
+    country takes in a question; what the worlds say of a thing — alive
+    or not with every trait, made of what — and how two traits join."""
+    from nsm.core import about, science
+    g = lang.about
+    gaps = [f"about {key}: missing" for key in ("ask", "country_case", "country", "living", "does",
+                                                "not_does", "and", "made", "fact") if key not in g]
+    if gaps:
+        return gaps
+    asks, facts = about.variant_list(g["ask"]), about.variant_list(g["fact"])
+    gaps += [f"about ask: «{t}» does not say {{about}}" for t in asks if "{about}" not in t]
+    gaps += ([f"about ask: {len(asks)} wordings, not {about.ASKS}"] if len(asks) != about.ASKS else [])
+    gaps += ([f"about fact: {len(facts)} wordings, not {about.FACT_WORDINGS}"]
+             if len(facts) != about.FACT_WORDINGS else [])
+    gaps += [f"about {key}: no {t}" for key in ("does", "not_does") for t in science.TRAITS
+             if t not in g[key]]
+    gaps += [f"about country: does not say {{{slot}" for slot in ("country", "continent", "city", "language")
+             if "{" + slot not in g["country"]]
+    gaps += [f"geography countries {c}: no {g['country_case']} form" for c, forms in
+             lang.geography.get("countries", {}).items() if g["country_case"] not in forms]
+    return gaps
+
+
 def knowing(lang: Language) -> list[str]:
     """Every template of core/known.py is there with the slots it fills:
     a country's capital, the country of a capital and its answer, every
@@ -1875,6 +1901,7 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang) + chatting(lang) + knowing(lang)
+                       + abouting(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + episoding(lang)
                        + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)

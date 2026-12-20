@@ -918,6 +918,45 @@ and a follow-up by the place it names alone and what it asks after, and
 answers each again from the world; a country it does not hold, and now,
 must be answered «I don't know».
 
+## What it knows of a thing
+
+`about` (`nsm/core/about.py`) is asked what the corpus knows of a
+thing, an animal, a person or a country, with no text: «Розкажи про
+котів.», "Tell me about Poland." (`about.ask`, three wordings, not the
+bench's own «Що ти знаєш про котів?», which asks it unseen). The
+reply is what the corpus holds about it, two to four sentences: a
+concept card's explication, as `meaning` says it, then the one sentence
+the worlds give of its thing — what it is made of and what that material
+does, else whether it is alive and what every living thing does; for a
+country, its continent, capital and language. «Розкажи щось цікаве.»,
+"Tell me a fact." (`about.fact`) gets one fact of the worlds, every fact
+once: a capital, a continent, a language, a river, a thing alive or made
+of something, a rule of the explanations. A card is named by its
+`about` form in each language's definitions («котів», "cats", «los
+gatos», «kotach»); 250 cards have one in all four languages, and those
+are asked. A quarter of the questions are typed as people type them.
+1,089 records per language:
+
+```text
+> Розкажи про котів.
+< Тварина одного виду. Тварини цього виду малі. Багато людей живуть із твариною цього виду у своєму домі. Кіт живий: він росте й потребує води.
+
+> Tell me about Poland.
+< Poland is a country in Europe. Its capital is Warsaw, and people there speak Polish.
+
+> Dime un dato.
+< El tarro es de vidrio y el vidrio se rompe fácilmente.
+
+> Opowiedz mi o ołówkach.
+< Długa mała rzecz jakiegoś rodzaju. Ludzie nią piszą, ludzie nią rysują. Ołówek jest zrobiony z drewna, a drewno pływa.
+```
+
+`nsm.audit` checks the `about` templates and the form every country
+takes in a question. `nsm.validate` finds each question among every one
+the grammar can ask of every card and country, written and typed, and
+checks the reply is what the card and the worlds give; a fact must be
+one the worlds hold.
+
 ## Conversations
 
 `conversation` (`nsm/core/conversation.py`) is a chat that changes topic,

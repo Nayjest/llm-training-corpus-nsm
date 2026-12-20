@@ -696,6 +696,34 @@ def known_ids(r) -> set[str]:
     return KNOWN_IDS[r.kind]
 
 
+def about_ids(r) -> set[str]:
+    """What a record of what it knows says: the card it is about and what
+    the worlds say of its thing; a country's continent, capital and
+    language; or the one fact it tells."""
+    from nsm.core import about
+    from nsm.core.science import BEHAVES, MADE_OF, TRAITS
+    kind, key = (r.kind, r.key) if r.kind != "fact" else r.key.split(":", 1)
+    ids = {"chat:about"}
+    if kind == "card":
+        ids.add(key)
+        world = about.world_ids(key)
+        kind = world[0] if world else ""
+    if kind == "made":
+        m = MADE_OF[key]
+        ids |= {key, "science:made_of", f"science:{m}", "science:behaves", f"science:{BEHAVES[m]}"}
+    elif kind == "living":
+        from nsm.core.science import ALIVE
+        ids |= ({key, "science:alive" if key in ALIVE else "science:not_alive"}
+                | {f"science:{t}" for t in TRAITS})
+    elif kind == "country":
+        ids |= {"geography:capital", "geography:continent", "geography:speaks"}
+    elif kind in ("capital", "continent", "speaks", "river"):
+        ids.add(f"geography:{kind}")
+    elif kind == "rule":
+        ids |= {f"explain:{x}" for x in key.split(":")}
+    return ids
+
+
 def conversation_ids(c) -> set[str]:
     """What a conversation says: what each record it tells says, and its
     greeting and closer."""
@@ -1062,5 +1090,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
-       "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids,
+       "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
        "conversation": conversation_ids}

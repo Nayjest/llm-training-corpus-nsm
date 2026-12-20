@@ -137,6 +137,9 @@ Record types:
            (`core/conversation.py`)
   known    a question with no text, answered from the geography world,
            or «Не знаю.» for what it does not hold (`core/known.py`)
+  about    what it knows of a thing, a person or a country, asked with
+           no text: the card's explication and what the worlds say of
+           it; or one fact of the worlds (`core/about.py`)
   hello    the social turns of a chat: a greeting, how things are, who
            this is, what it can do, thanks, sorry, «добре», goodbye, and
            the replies; some a short chat with facts and a question

@@ -299,6 +299,7 @@ from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
 from nsm.core import hello as hello_records
 from nsm.core import known as known_records
+from nsm.core import about as about_records
 from nsm.core import conversation as conversation_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
@@ -4507,6 +4508,53 @@ def chatted(lang: Language, kind: str) -> list[str]:
     return found
 
 
+def abouts(lang: Language) -> list[str]:
+    """Read each record of what it knows (core/about.py) back by its two
+    lines. The question is found among every one the grammar can ask of
+    every card and country, written and typed, or among the ways to ask
+    for a fact. A card's reply is its explication as the definitions say
+    it, then the one sentence the worlds give of its thing, if any, two
+    to four sentences in all; a country's, its continent, capital and
+    language as the geography world has them; a fact's, one sentence of
+    a fact the worlds hold."""
+    A, g = about_records, lang.about
+    both = (False, True)
+    asked: dict[str, tuple[str, str]] = {}
+    for kind, keys in (("card", A.cards()), ("country", tuple(geography.CAPITAL))):
+        for key in keys:
+            form = A.about_form(lang, A.Record(kind, key))
+            for frame in A.variant_list(g["ask"]):
+                for typed in both:
+                    asked.setdefault(A.written(lang, frame.format(about=form), typed), (kind, key))
+    for_fact = {A.written(lang, f, typed) for f in A.variant_list(g["fact"]) for typed in both}
+    facts = {A.fact(lang, key) for key in A.facts()}
+    entries = {e.id: e for e in meaning.entries(lang.code) if e.index == 0}
+    found = []
+    for r, text in records_of(A, lang):
+        lines = text.split("\n")
+        if len(lines) != 2 or not lines[0].startswith("> ") or not lines[1].startswith("< ") or "{" in text:
+            found.append(f"about: «{text}»")
+            continue
+        q, said = lines[0][2:], lines[1][2:]
+        if q in for_fact:
+            if said not in facts:
+                found.append(f"about: «{said}» is no fact the worlds hold")
+            continue
+        if q not in asked:
+            found.append(f"about: a question the grammar does not ask: «{q}»")
+            continue
+        kind, key = asked[q]
+        if kind == "country":
+            expected = A.country(lang, key)
+        else:
+            expected = " ".join([meaning.sentences(lang, entries[key].lines), *A.world_of(lang, key)])
+            if not A.LINES[0] <= len(A.split(said)) <= A.LINES[1]:
+                found.append(f"about: «{said}» is not two to four sentences")
+        if said != expected:
+            found.append(f"about: «{q}» answered «{said}», the card and the worlds give «{expected}»")
+    return found
+
+
 def knowing(lang: Language) -> list[str]:
     """Read each record with no text (core/known.py) back by its lines
     alone, and answer every question again from the world of the
@@ -4672,6 +4720,7 @@ CHECKS = {
     "form": by_lang(lambda lang: chatted(lang, "form")),
     "hello": by_lang(lambda lang: chatted(lang, "hello")),
     "known": by_lang(knowing),
+    "about": by_lang(abouts),
     "conversation": by_lang(conversing),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),

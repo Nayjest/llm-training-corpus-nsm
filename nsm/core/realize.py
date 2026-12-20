@@ -239,6 +239,7 @@ class Language:
     form: dict = field(default_factory=dict)         # instructions about the answer's form
     hello: dict = field(default_factory=dict)        # a chat opened with no text
     known: dict = field(default_factory=dict)        # questions with no text (core/known.py)
+    about: dict = field(default_factory=dict)        # what it knows of a thing (core/about.py)
     # a conversation (core/conversation.py) says nothing of its own: its
     # parts are other types' records, its greeting and closer `hello`'s
     conversation: dict = field(default_factory=dict)
@@ -329,7 +330,7 @@ class Language:
                    chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
-                   conversation=grammar.get("conversation", {}))
+                   about=grammar.get("about", {}), conversation=grammar.get("conversation", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:

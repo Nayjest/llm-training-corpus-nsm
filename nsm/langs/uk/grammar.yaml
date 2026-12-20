@@ -3229,6 +3229,22 @@
       date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
       season: ["Яка зараз пора року?", "Яка надворі пора року?"]
     dont_know: ["Не знаю.", "Я не знаю."]
+  # About records (core/about.py): what it knows of a thing, a person or
+  # a country, asked with no text. {about} is a card's `about` form in
+  # definitions.yaml, or a country's `country_case` form; `living` and
+  # `made` say what the worlds say of a thing, `country` of a country.
+  # `ask` leaves out the bench's own wording (chat_about_cats), which asks it unseen.
+  about:
+    ask: ["Розкажи про {about}.", "Що можеш розповісти про {about}?", "Що тобі відомо про {about}?"]
+    country_case: acc
+    country: "{country} — країна {continent:in}. Столиця {country:gen} — {city}, а говорять там {language}."
+    living: "{said}: {pron} {does}"
+    pron: {m: він, f: вона, n: воно}
+    does: {grow: росте, water: потребує води}
+    not_does: {grow: не росте, water: не потребує води}
+    and: "{a} і {b}"
+    made: "{made_of}, а {behaves}"
+    fact: ["Розкажи щось цікаве.", "Розкажи мені якийсь факт.", "Скажи щось цікаве."]
   # Conversation records (core/conversation.py): questions about the chat
   # itself, each with its answer, from the turns before it: {q} the
   # user's first or last question quoted, {last} the last, {a} the last
