@@ -1197,13 +1197,14 @@ def chatting(lang: Language) -> list[str]:
 def abouting(lang: Language) -> list[str]:
     """Every template of core/about.py is there with the slots it fills:
     the ways to ask of a thing, each with {about}, and for a fact, as
-    many as the records draw from; a country's reply and the form a
+    many as the records draw from, and the «why» no world answers; a country's reply and the form a
     country takes in a question; what the worlds say of a thing — alive
     or not with every trait, made of what — and how two traits join."""
     from nsm.core import about, science
     g = lang.about
     gaps = [f"about {key}: missing" for key in ("ask", "country_case", "country", "living", "does",
-                                                "not_does", "and", "made", "fact") if key not in g]
+                                                "not_does", "and", "made", "fact", "why_unknown")
+            if key not in g]
     if gaps:
         return gaps
     asks, facts = about.variant_list(g["ask"]), about.variant_list(g["fact"])
@@ -1211,6 +1212,9 @@ def abouting(lang: Language) -> list[str]:
     gaps += ([f"about ask: {len(asks)} wordings, not {about.ASKS}"] if len(asks) != about.ASKS else [])
     gaps += ([f"about fact: {len(facts)} wordings, not {about.FACT_WORDINGS}"]
              if len(facts) != about.FACT_WORDINGS else [])
+    unknown = about.variant_list(g["why_unknown"])
+    gaps += ([f"about why_unknown: {len(unknown)} questions, not {about.WHY_UNKNOWN}"]
+             if len(unknown) != about.WHY_UNKNOWN else [])
     gaps += [f"about {key}: no {t}" for key in ("does", "not_does") for t in science.TRAITS
              if t not in g[key]]
     gaps += [f"about country: does not say {{{slot}" for slot in ("country", "continent", "city", "language")

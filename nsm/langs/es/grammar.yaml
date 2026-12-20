@@ -3173,6 +3173,9 @@
     and: "{a} y {b}"
     made: "{made_of} y {behaves}"
     fact: ["Cuéntame algo interesante.", "Dime un dato.", "Dime algo interesante."]
+    # a «why» no world answers, answered as `known.dont_know`; not the bench's own
+    # (chat_why_unknown), which asks it unseen
+    why_unknown: ["¿Por qué la hierba es verde?", "¿Por qué el mar es salado?", "¿Por qué la gente bosteza?", "¿Por qué sale el arcoíris después de la lluvia?", "¿Por qué ronronean los gatos?", "¿Por qué la Luna no se cae a la Tierra?", "¿Por qué la cebra tiene rayas?", "¿Por qué el limón es ácido?"]
   # Conversation records (core/conversation.py): questions about the chat
   # itself, each with its answer, from the turns before it: {q} the
   # user's first or last question quoted, {last} the last, {a} the last

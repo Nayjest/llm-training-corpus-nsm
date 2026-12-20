@@ -935,7 +935,14 @@ of something, a rule of the explanations. A card is named by its
 `about` form in each language's definitions («котів», "cats", «los
 gatos», «kotach»); 250 cards have one in all four languages, and those
 are asked. A quarter of the questions are typed as people type them.
-1,089 records per language:
+«Why» with no text is asked of what the explanations and the science
+records answer after a text — a time's effect through its state, a
+living thing's trait, what a thing's material does — written and typed,
+and answered as they answer it. Eight «why» questions no world answers
+(`about.why_unknown`: «Чому трава зелена?», "Why do cats purr?") get «Не
+знаю.», as `known` answers what it does not hold; the bench's own («Чому
+сніг білий?») is left out, so it asks one unseen. 1,151 records per
+language:
 
 ```text
 > Розкажи про котів.
@@ -949,13 +956,24 @@ are asked. A quarter of the questions are typed as people type them.
 
 > Opowiedz mi o ołówkach.
 < Długa mała rzecz jakiegoś rodzaju. Ludzie nią piszą, ludzie nią rysują. Ołówek jest zrobiony z drewna, a drewno pływa.
+
+> Чому вночі погано видно?
+< Бо вночі темно, а коли темно, погано видно.
+
+> Чому трава зелена?
+< Я не знаю.
+
+> Why does a key sink?
+< Because a key is made of metal, and metal sinks.
 ```
 
 `nsm.audit` checks the `about` templates and the form every country
 takes in a question. `nsm.validate` finds each question among every one
 the grammar can ask of every card and country, written and typed, and
 checks the reply is what the card and the worlds give; a fact must be
-one the worlds hold.
+one the worlds hold. A «why» is answered as the explanations and the
+science records answer it, and one no world answers must get «I don't
+know».
 
 ## Conversations
 

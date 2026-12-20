@@ -196,21 +196,35 @@ def _frame(lang: Language, key: str, what: str, form: str) -> str:
     return table[what][form].format(**thing(lang, key))
 
 
+def whys() -> list[tuple[str, str]]:
+    """Every thing and what it does that a «why» can be asked of: a living
+    thing and a trait, a thing and what its material does."""
+    return ([(t, trait) for t in ALIVE for trait in TRAITS]
+            + [(t, BEHAVES[m]) for t, m in MADE_OF.items()])
+
+
+def why(lang: Language, key: str, what: str) -> tuple[str, str]:
+    """«Чому кіт росте?» and «Бо кіт живий, а все живе росте», as the
+    grammar says them, unfilled."""
+    grammar = lang.science
+    ask = grammar["why"].format(clause=_frame(lang, key, what, "clause"),
+                                ask=_frame(lang, key, what, "ask"))
+    if what in TRAITS:
+        first = sentence(lang, Fact("alive", key))
+        second = grammar["traits"][what]["yes"]
+    else:
+        material = MADE_OF[key]
+        first = sentence(lang, Fact("made_of", key, material))
+        second = sentence(lang, Fact("behaves", what=material))
+    return ask, grammar["because"].format(first=first, second=second)
+
+
 def render(lang: Language, r: Record) -> str:
     grammar = lang.science
     lines = [" ".join(capitalized(lang.fill(sentence(lang, f))) + "." for f in r.facts)]
     for q in r.questions:
         if q.kind == "why":
-            ask = grammar["why"].format(clause=_frame(lang, q.thing, q.what, "clause"),
-                                        ask=_frame(lang, q.thing, q.what, "ask"))
-            if q.what in TRAITS:
-                first = sentence(lang, Fact("alive", q.thing))
-                second = grammar["traits"][q.what]["yes"]
-            else:
-                material = MADE_OF[q.thing]
-                first = sentence(lang, Fact("made_of", q.thing, material))
-                second = sentence(lang, Fact("behaves", what=material))
-            said = grammar["because"].format(first=first, second=second)
+            ask, said = why(lang, q.thing, q.what)
         elif q.kind == "yesno":
             ask = grammar["yesno"].format(ask=_frame(lang, q.thing, q.what, "ask"))
             said = lang.answers["yes"] if q.yes else lang.answers["no"]

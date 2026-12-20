@@ -111,6 +111,24 @@ def sentence(lang: Language, rule: tuple[str, str]) -> str:
     return frame.format(start=grammar["starts"][start], clause=grammar["clauses"][clause])
 
 
+def chains() -> list[tuple[str, str, str]]:
+    """Every time, the state it brings and an effect of that state: what a
+    «why» can be asked of."""
+    return [(time, state, effect) for time, state in RULES if time in TIMES
+            for s, effect in RULES if s == state]
+
+
+def why(lang: Language, time: str, state: str, effect: str) -> tuple[str, str]:
+    """«Чому взимку вода стає льодом?» and «Бо взимку холодно, а коли
+    холодно, вода стає льодом», as the grammar says them, unfilled."""
+    grammar = lang.explain
+    ask = grammar["why"].format(start=grammar["starts"][time], clause=grammar["clauses"][effect],
+                                ask=grammar.get("asks", {}).get(effect) or grammar["clauses"][effect])
+    said = grammar["because"].format(first=sentence(lang, (time, state)),
+                                     second=sentence(lang, (state, effect)))
+    return ask, said
+
+
 def render(lang: Language, e: Explanation) -> str:
     grammar = lang.explain
 
@@ -122,10 +140,7 @@ def render(lang: Language, e: Explanation) -> str:
     for q in e.questions:
         if q.kind == "why":
             state = next(s for t, s in e.rules if t == q.start and (s, q.clause) in e.rules)
-            ask = grammar["why"].format(start=grammar["starts"][q.start], clause=q.clause and
-                                        grammar["clauses"][q.clause], ask=asks(q.clause))
-            said = grammar["because"].format(first=sentence(lang, (q.start, state)),
-                                             second=sentence(lang, (state, q.clause)))
+            ask, said = why(lang, q.start, state, q.clause)
         elif q.kind == "yesno":
             # half asked directly, a time only: «Чи взимку вода стає
             # льодом?», where «Чи коли холодно, вода…» is no question

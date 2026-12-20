@@ -699,9 +699,21 @@ def known_ids(r) -> set[str]:
 def about_ids(r) -> set[str]:
     """What a record of what it knows says: the card it is about and what
     the worlds say of its thing; a country's continent, capital and
-    language; or the one fact it tells."""
+    language; the one fact it tells; or a «why» asked bare, answered as
+    the explanations and the science records answer it, or not known."""
     from nsm.core import about
-    from nsm.core.science import BEHAVES, MADE_OF, TRAITS
+    from nsm.core.science import ALIVE, BEHAVES, MADE_OF, TRAITS
+    if r.kind == "why_not":
+        return {"ask:why", "known:none", *about.UNKNOWN_SAYS[int(r.key)]}
+    if r.kind == "why":
+        world, *rest = r.key.split(":")
+        if world == "explain":
+            return {"ask:why"} | {f"explain:{x}" for x in rest}
+        thing, what = rest
+        if what in TRAITS:
+            return {"ask:why", thing, "science:alive", f"science:{what}"}
+        m = MADE_OF[thing]
+        return {"ask:why", thing, "science:made_of", f"science:{m}", "science:behaves", f"science:{what}"}
     kind, key = (r.kind, r.key) if r.kind != "fact" else r.key.split(":", 1)
     ids = {"chat:about"}
     if kind == "card":
@@ -712,7 +724,6 @@ def about_ids(r) -> set[str]:
         m = MADE_OF[key]
         ids |= {key, "science:made_of", f"science:{m}", "science:behaves", f"science:{BEHAVES[m]}"}
     elif kind == "living":
-        from nsm.core.science import ALIVE
         ids |= ({key, "science:alive" if key in ALIVE else "science:not_alive"}
                 | {f"science:{t}" for t in TRAITS})
     elif kind == "country":

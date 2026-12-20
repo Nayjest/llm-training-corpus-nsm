@@ -3230,6 +3230,9 @@
     and: "{a} i {b}"
     made: "{made_of}, a {behaves}"
     fact: ["Powiedz coś ciekawego.", "Podaj jakiś fakt.", "Opowiedz coś ciekawego."]
+    # a «why» no world answers, answered as `known.dont_know`; not the bench's own
+    # (chat_why_unknown), which asks it unseen
+    why_unknown: ["Dlaczego trawa jest zielona?", "Dlaczego morze jest słone?", "Dlaczego ludzie ziewają?", "Dlaczego po deszczu pojawia się tęcza?", "Dlaczego koty mruczą?", "Dlaczego Księżyc nie spada na Ziemię?", "Dlaczego zebra ma paski?", "Dlaczego cytryna jest kwaśna?"]
   # Conversation records (core/conversation.py): questions about the chat
   # itself, each with its answer, from the turns before it: {q} the
   # user's first or last question quoted, {last} the last, {a} the last

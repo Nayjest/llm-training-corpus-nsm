@@ -2,7 +2,8 @@
 
 What it knows of a thing (core/about.py): every card and country asked
 in every wording, every fact once, the reply what the card and the
-worlds give, two to four sentences.
+worlds give, two to four sentences; a «why» asked bare, answered as the
+explanations and the science records answer it, or «I don't know».
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ class About(unittest.TestCase):
         self.assertEqual(kinds["card"], len(about.cards()) * about.ASKS)
         self.assertEqual(kinds["country"], len(geography.CAPITAL) * about.ASKS)
         self.assertEqual(kinds["fact"], len(about.facts()))
+        self.assertEqual(kinds["why"], 2 * len(about.whys()))
+        self.assertEqual(kinds["why_not"], 2 * about.WHY_UNKNOWN)
         typed = sum(r.typed for r in made) / len(made)
         self.assertTrue(0.15 < typed < 0.35, typed)
 
@@ -40,7 +43,17 @@ class About(unittest.TestCase):
                 self.assertTrue(q.startswith("> ") and said.startswith("< "), text)
                 self.assertNotIn("{", text)
                 n = len(about.split(said[2:]))
-                self.assertTrue(1 <= n <= 4 if r.kind == "fact" else 2 <= n <= 4, text)
+                self.assertTrue(2 <= n <= 4 if r.kind in ("card", "country") else n == 1, text)
+
+    def test_a_why_no_world_answers_is_not_known(self) -> None:
+        for code in LANGS:
+            lang = Language.load(code)
+            answered = {about.question(lang, r) for r in about.made() if r.kind == "why"}
+            for r, text in about.records(lang):
+                if r.kind == "why_not":
+                    q, said = text.split("\n")
+                    self.assertNotIn(q[2:], answered)
+                    self.assertIn(said[2:], lang.known["dont_know"])
 
     def test_records(self) -> None:
         uk = [t for _, t in about.records(Language.load("uk"))]
@@ -49,6 +62,8 @@ class About(unittest.TestCase):
                       "Кіт живий: він росте й потребує води.", uk)
         self.assertIn("> Розкажи про Польщу.\n< Польща — країна в Європі. "
                       "Столиця Польщі — Варшава, а говорять там польською.", uk)
+        self.assertIn("> Чому вночі погано видно?\n< Бо вночі темно, а коли темно, погано видно.", uk)
+        self.assertIn("> Чому трава зелена?\n< Я не знаю.", uk)
         en = [t for _, t in about.records(Language.load("en"))]
         self.assertIn("> Tell me about Poland.\n< Poland is a country in Europe. "
                       "Its capital is Warsaw, and people there speak Polish.", en)

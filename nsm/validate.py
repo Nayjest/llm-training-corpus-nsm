@@ -4516,7 +4516,10 @@ def abouts(lang: Language) -> list[str]:
     it, then the one sentence the worlds give of its thing, if any, two
     to four sentences in all; a country's, its continent, capital and
     language as the geography world has them; a fact's, one sentence of
-    a fact the worlds hold."""
+    a fact the worlds hold. A «why» asked bare is found among every one
+    the explanations and the science records answer, and answered as
+    they answer it; one no world answers must get «I don't know», and
+    must be none of those."""
     A, g = about_records, lang.about
     both = (False, True)
     asked: dict[str, tuple[str, str]] = {}
@@ -4528,14 +4531,26 @@ def abouts(lang: Language) -> list[str]:
                     asked.setdefault(A.written(lang, frame.format(about=form), typed), (kind, key))
     for_fact = {A.written(lang, f, typed) for f in A.variant_list(g["fact"]) for typed in both}
     facts = {A.fact(lang, key) for key in A.facts()}
+    because = {A.written(lang, A.why(lang, key)[0], typed): A.told(lang, A.why(lang, key)[1])
+               for key in A.whys() for typed in both}
+    unknown = {A.written(lang, q, typed) for q in A.variant_list(g["why_unknown"]) for typed in both}
+    dont_know = set(A.variant_list(lang.known["dont_know"]))
     entries = {e.id: e for e in meaning.entries(lang.code) if e.index == 0}
-    found = []
+    found = [f"about: «{q}» is answered, but asked as one no world answers" for q in unknown & set(because)]
     for r, text in records_of(A, lang):
         lines = text.split("\n")
         if len(lines) != 2 or not lines[0].startswith("> ") or not lines[1].startswith("< ") or "{" in text:
             found.append(f"about: «{text}»")
             continue
         q, said = lines[0][2:], lines[1][2:]
+        if q in because:
+            if said != because[q]:
+                found.append(f"about: «{q}» answered «{said}», the worlds give «{because[q]}»")
+            continue
+        if q in unknown:
+            if said not in dont_know:
+                found.append(f"about: «{q}» no world answers, but it is answered «{said}»")
+            continue
         if q in for_fact:
             if said not in facts:
                 found.append(f"about: «{said}» is no fact the worlds hold")
