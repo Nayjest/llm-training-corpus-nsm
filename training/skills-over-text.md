@@ -635,8 +635,12 @@ in fewer steps.
 - Two sizes. "Model size is key" needs at least a third point; M
   (17.3M) at the chosen recipe is the next one.
 - The corpus layout only. The chat runs (`qwen3-s-c`) read layouts and
-  a chat phase; skills in the chat layout follow the same plan once
-  the recipe is fixed.
+  a chat phase. **The chat check** puts the recipe into them:
+  `qwen3-s-c-r128k-e30-words-gated` (the recipe with `qwen3-s-c`'s
+  layouts and chat phase; a skill row is read in the chat or the corpus
+  layout, never plain) against `qwen3-s-c-text-e30` (the same without
+  skills), three seeds each. It is measured as the other arms are, and
+  also by the answers in the chat layout and the bench in chat.
 - Three seeds, Student's t with two degrees of freedom: thresholds of
   section 4 are set near the spread foundations measured, so a small
   real cost can pass as none.
@@ -654,5 +658,6 @@ python -m training.cloud up training/cloud-skills-over-text-r512k.yml     # stag
 python -m training.cloud up training/cloud-skills-over-text-r128k-scr.yml # stage 3b, if needed
 python -m training.cloud up training/cloud-skills-over-text-recipe.yml    # the recipe in one arm
 python -m training.cloud up training/cloud-skills-over-text-epochs.yml    # the 128k recipe at 30 and 40 epochs
+python -m training.cloud up training/cloud-skills-over-text-chat.yml      # the chat check
 python -m training.bench <run>                                       # each final model's bench
 ```

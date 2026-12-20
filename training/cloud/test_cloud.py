@@ -77,7 +77,7 @@ class Runs(unittest.TestCase):
 
     def test_the_skills_over_text_launches_load(self):
         for name in ("cloud-skills-over-text.yml", "cloud-skills-over-text-r512k.yml",
-                     "cloud-skills-over-text-r128k-scr.yml"):
+                     "cloud-skills-over-text-r128k-scr.yml", "cloud-skills-over-text-chat.yml"):
             runs = cloud_config.load(cloud_config.REPO / "training" / name)["runs"]
             self.assertTrue(runs and all((cloud_config.REPO / r["config"]).exists() for r in runs), name)
 
