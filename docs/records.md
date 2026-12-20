@@ -131,9 +131,11 @@ capitalized: four more ways to ask a sum in digits («{expr}=?»,
 «скільки буде {expr}», «скільки {expr}», «порахуй {expr}»; "whats
 {expr}"), a word for times («7 на 8», "7 times 8", «7 por 8», «7 razy
 8»), and two more ways to ask each sum, difference, product and division
-in words («два плюс два», «скільки буде сім на вісім»). Two operations
-in one expression (`mixed`, 420 a language) are answered with the
-number, the product first and brackets before it:
+in words («два плюс два», «скільки буде сім на вісім»). A sum or
+difference past nine typed in words is answered with the same short
+steps, said in words (`steps`), then what they give. Two operations in
+one expression (`mixed`, 420 a language) are answered with their two
+steps, the product first and brackets before it, then the number:
 
 ```text
 > скільки 8 + 6
@@ -142,19 +144,24 @@ number, the product first and brackets before it:
 > скільки буде три мінус два
 < Один.
 
+> скільки буде двадцять сім плюс п'ятдесят чотири
+< Сім плюс чотири — одинадцять, двадцять плюс п'ятдесят — сімдесят, сімдесят плюс одинадцять — вісімдесят один. Отже, вісімдесят один.
+
 > 26 - 2 × 5
-< 16.
+< 2 × 5 = 10, 26 - 10 = 16. Отже, 16.
 
 > whats (2+7)*8
-< 72.
+< 2 + 7 = 9, 9 * 8 = 72. The answer is 72.
 ```
 
 `nsm.validate` reads the numbers and the sign back from the question
 alone, or the wording of a comparison, a half or even or odd, works the
 answer out again, and checks every step: steps only for a sum or
-difference past nine, each one true, the last giving the answer. An
-expression of two operations is read back and worked out again by
-Python's own grammar of `+`, `-` and `*`.
+difference past nine, each one true, the last giving the answer; steps
+in words are read back by the grammar's `steps` and checked the same
+way. An expression of two operations is read back and worked out again
+by Python's own grammar of `+`, `-` and `*`, and its two steps must be
+true, the product or the brackets first, the last giving the answer.
 
 ## Clock
 

@@ -37,9 +37,20 @@ not, and a word for times («7 на 8», "7 times 8"), always spaced.
 As people type them, too (`typed`): lower case, with no final mark, and
 never capitalized — «1+1=?», «скільки буде 17 + 25», «скільки 7 на 8» in
 digits, «два плюс два», «скільки буде сім на вісім» in words, each sum
-in each of them beside the operation's own wordings. And two operations
-in one expression (`mixed`): «2+2*2», «(2+3)·4», «10 - 2*3», each
-answered with the number.
+in each of them beside the operation's own wordings. A sum or
+difference with a number past nine typed in words is answered with the
+same short steps, in words (`steps`), and then what they give:
+
+    > сорок вісім плюс тридцять один
+    < Вісім плюс один — дев'ять, сорок плюс тридцять — сімдесят, сімдесят
+      плюс дев'ять — сімдесят дев'ять. Отже, сімдесят дев'ять.
+
+And two operations in one expression (`mixed`): «2+2*2», «(2+3)·4»,
+«10 - 2*3», each answered with its two steps, the product or the
+brackets first, and then the number:
+
+    > 2+2*2
+    < 2 * 2 = 4, 2 + 4 = 6. Отже, 6.
 
 A number past ten is said from the grammar's `words`: «двадцять» and
 «три», "twenty-three", «treinta y uno», an exception where a language
@@ -345,10 +356,28 @@ def mixed_expression(lang: Language, m: Mixed) -> tuple[str, str]:
     return text, gap
 
 
+def mixed_steps(lang: Language, m: Mixed) -> list[tuple[int, str, int, int]]:
+    """The two steps of an expression, the product or the brackets first,
+    each (x, sign, y, z) with the expression's own signs."""
+    signs = lang.arithmetic["digits"]["signs"]
+    times = [x for x in signs["mul"] if not x.isalpha()]
+    plus, minus, mul = signs["add"][0], signs["sub"][m.signs[0] % len(signs["sub"])], times[m.signs[1] % len(times)]
+    a, b, c = m.a, m.b, m.c
+    return {"a+b*c": [(b, mul, c, b * c), (a, plus, b * c, a + b * c)],
+            "a*b+c": [(a, mul, b, a * b), (a * b, plus, c, a * b + c)],
+            "a-b*c": [(b, mul, c, b * c), (a, minus, b * c, a - b * c)],
+            "a*b-c": [(a, mul, b, a * b), (a * b, minus, c, a * b - c)],
+            "(a+b)*c": [(a, plus, b, a + b), (a + b, mul, c, (a + b) * c)],
+            "a*(b+c)": [(b, plus, c, b + c), (a, mul, b + c, a * (b + c))]}[m.shape]
+
+
 def render_mixed(lang: Language, m: Mixed) -> str:
-    """The expression in one of `asks`, answered with its number."""
+    """The expression in one of `asks`, answered with its two steps and
+    then the number they give («Отже, 6.»)."""
     expr, gap = mixed_expression(lang, m)
-    return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {m.result}."
+    steps = ", ".join(f"{x} {sign} {y} = {z}" for x, sign, y, z in mixed_steps(lang, m))
+    so = lang.fill(_variant(lang.arithmetic["digits"]["so"], m.ask).format(n=HOLE)).replace(HOLE, str(m.result))
+    return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {steps}. {so}"
 
 
 def records(lang: Language, library: Library,
@@ -399,7 +428,24 @@ def render(lang: Language, s: Sum, template: str, library: Library) -> str:
                   if s.op == "parity" else number(lang, s.result))
     if not typed(lang, template, s.op):
         question = capitalized(question)
+    elif chain(s, word_way(s)):
+        return f"> {question}\n< {said_in_words(lang, s)}"
     return f"> {question}\n< {capitalized(answer)}."
+
+
+def word_way(s: Sum) -> int:
+    """By columns or on, for a sum typed in words: half each, by the sum."""
+    return (s.a + s.b) % 2
+
+
+def said_in_words(lang: Language, s: Sum) -> str:
+    """The steps of a sum typed in words, in words, and what they give:
+    «Вісім плюс один — дев'ять, …. Отже, сімдесят дев'ять.»"""
+    g = lang.arithmetic["steps"]
+    steps = ", ".join(g["step"].format(x=number(lang, x), op=g[op], y=number(lang, y), z=number(lang, z))
+                      for x, op, y, z in chain(s, word_way(s)))
+    so = _variant(lang.arithmetic["digits"]["so"], s.a + s.b)
+    return f"{capitalized(lang.fill(steps))}. {lang.fill(so.format(n=HOLE)).replace(HOLE, number(lang, s.result))}"
 
 
 def number(lang: Language, n: int) -> str:

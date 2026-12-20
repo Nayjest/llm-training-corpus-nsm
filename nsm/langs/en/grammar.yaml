@@ -162,6 +162,8 @@
     # a sum in words as people type it, lower case and with no mark:
     # «два плюс два»; said of each sum beside the operation's own
     typed: {add: ["{a} plus {b}", "what is {a} plus {b}"], sub: ["{a} minus {b}", "what is {a} minus {b}"], mul: ["{a} times {b}", "what is {a} times {b}"], div: ["what is {a} divided by {b}"]}
+    # a sum typed in words is answered with its steps in words, then `so`
+    steps: {step: "{x} {op} {y} is {z}", add: plus, sub: minus}
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "x", "times"], div: ["÷", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "What is {expr}?", "How much is {expr}?", "Calculate {expr}.", "What's {expr}?"]
