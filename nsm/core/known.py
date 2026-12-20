@@ -36,15 +36,17 @@ the season — which no text gives, are answered «Не знаю.»: nothing in
 the world says them. Questions with no text that other types already ask
 (the calendar and the clock from a day or an hour given, what a word
 means) stay in those types; a conversation (`core/conversation.py`)
-mixes them.
+mixes them. One typed question in five has one slip in a word of its
+wording, never in a place's name (core/typos.py).
 """
 
 from __future__ import annotations
 
 import random
+from functools import cache
 from dataclasses import dataclass
 
-from nsm.core import geography
+from nsm.core import geography, typos
 from nsm.core.realize import Language, casual, opened
 
 FACTS = ("capital", "capital_of", "continent", "language", "river")    # a fact asked outright
@@ -270,7 +272,8 @@ def question(lang: Language, r: Record) -> str:
 def turns(lang: Language, r: Record) -> list[tuple[str, str]]:
     """Each question of a record and its answer: one, or a follow-up's
     two or three."""
-    out = [(question(lang, r), answer(lang, r))]
+    first = question(lang, r)
+    out = [(typos.slipped(first, frame(lang.code), repr(r), typos.lexicon(lang.code)) if r.typed else first, answer(lang, r))]
     if r.kind == "follow":
         out.append((written(lang, elided(lang, r.rel, r.other), r.typed),
                     said(lang, r.rel, r.other)))
@@ -280,6 +283,15 @@ def turns(lang: Language, r: Record) -> list[tuple[str, str]]:
             out.append((written(lang, variant(lang.known["then"][r.then], r.variant), r.typed),
                         said(lang, r.then, key)))
     return out
+
+
+@cache
+def frame(code: str) -> frozenset[str]:
+    """The frame words of the questions, which a typed one may slip in
+    (core/typos.py): the wordings' own words, not the places'."""
+    g = Language.load(code).known
+    return typos.steady(Language.load(code),
+                        typos.vocabulary([g[k] for k in (*FACTS, "check", "follow", "then", "now") if k in g]))
 
 
 def render(lang: Language, r: Record) -> str:

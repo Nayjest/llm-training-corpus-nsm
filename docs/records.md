@@ -859,7 +859,15 @@ word means. Each fact is asked in each of its five wordings
 (`known.capital`, `capital_of`, `continent`, `language`, `river`), and
 each once more typed as people type it, lower case and with no mark:
 «яка столиця польщі». So a chat meets a fact however it is put; what is
-not known is asked in two wordings, written and typed.
+not known is asked in two wordings, written and typed. One typed
+question in five also has one slip in a word of its wording — two
+letters swapped, one dropped or one doubled — never in a place's name
+and never in a word the euphony may change (`nsm/core/typos.py`): «скажи,
+яка столлиця анголи». The answer stays what it was. `about`, the
+openings of `hello` and the first question of `unknown`, `followup`
+and `form`, a quarter of whose records now type it, slip the same way,
+and the validators read a slipped question back as the one the grammar
+asks.
 
 A capital, a continent or a language is also offered for a yes or no
 (`known.check`, three wordings): the world's own or another of the same
@@ -874,6 +882,12 @@ that place with the place left out (`known.then`: «А якою мовою та�
 ```text
 > Яка столиця США?
 < Вашингтон.
+
+> скажи, яка столлиця анголи
+< Луанда.
+
+> which ity is the capital of bangladesh
+< Dhaka.
 
 > Яка столиця Канади?
 < Не знаю.

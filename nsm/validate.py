@@ -300,13 +300,14 @@ from nsm.core import form as form_records
 from nsm.core import hello as hello_records
 from nsm.core import known as known_records
 from nsm.core import about as about_records
+from nsm.core import typos
 from nsm.core import conversation as conversation_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
 from nsm.core.plan import World, laws
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, casual
 from nsm.core.story import follows as story_follows
 from nsm.core.story import (BEFORE, DAYS, FAMILY, SIZES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
@@ -4336,8 +4337,30 @@ def chatted(lang: Language, kind: str) -> list[str]:
     def said_of_one(facts) -> str:
         return lang.fill(" ".join(logic.facts_said(lang, everyone, facts)))
 
+    # a typed first question, in lower case with no final mark and maybe
+    # one slip in a frame word (core/typos.py), is read back as written
+    if kind == "hello":
+        firsts = {k[2:]: k[2:] for k in openings}
+    else:
+        written = [*logic_asks, *plain_asks, *who_asked, *where_by, *true_asks,
+                   *(who_by(lang.followup["who"]) if "who" in lang.followup else {}),
+                   *(who_by(lang.form["who"]) if "who" in lang.form else {})]
+        firsts = {casual(w): w for w in written} | {w: w for w in written}
+    reader = typos.Reader(firsts, chatfacts.frame(lang.code, kind))
+
+    def untyped(text: str) -> str:
+        lines = text.split("\n")
+        at = next((n for n, line in enumerate(lines) if line.startswith("> ")), None)
+        if at is None:
+            return text
+        clean = reader.read(lines[at][2:]) or reader.read(lines[at][2:].lower())
+        if clean is not None:
+            lines[at] = "> " + firsts[clean]
+        return "\n".join(lines)
+
     found = []
     for _, text in records_of(module, lang):
+        text = untyped(text)
         lines, at, system, form = text.split("\n"), 0, ("", -1), ""
         if kind == "form":
             form = instructions.get(lines[0], "")
@@ -4535,6 +4558,8 @@ def abouts(lang: Language) -> list[str]:
                for key in A.whys() for typed in both}
     unknown = {A.written(lang, q, typed) for q in A.variant_list(g["why_unknown"]) for typed in both}
     dont_know = set(A.variant_list(lang.known["dont_know"]))
+    # a typed question may have one slip in a frame word (core/typos.py)
+    reader = typos.Reader([*asked, *for_fact, *because, *unknown], A.frame(lang.code))
     entries = {e.id: e for e in meaning.entries(lang.code) if e.index == 0}
     found = [f"about: «{q}» is answered, but asked as one no world answers" for q in unknown & set(because)]
     for r, text in records_of(A, lang):
@@ -4543,6 +4568,7 @@ def abouts(lang: Language) -> list[str]:
             found.append(f"about: «{text}»")
             continue
         q, said = lines[0][2:], lines[1][2:]
+        q = reader.read(q) or q
         if q in because:
             if said != because[q]:
                 found.append(f"about: «{q}» answered «{said}», the worlds give «{because[q]}»")
@@ -4617,6 +4643,8 @@ def knowing(lang: Language) -> list[str]:
     yes = lang.answers["yes"]
     found = [f"known: «{c}» is elsewhere, but the world has it"
              for c in K.ELSEWHERE if c in geography.CAPITAL]
+    # a typed first question may have one slip in a frame word (core/typos.py)
+    reader = typos.Reader([*asked, *offered], K.frame(lang.code))
     for r, text in records_of(K, lang):
         lines = text.split("\n")
         pairs = list(zip(lines[::2], lines[1::2]))
@@ -4625,6 +4653,7 @@ def knowing(lang: Language) -> list[str]:
             found.append(f"known: not questions and answers: «{text}»")
             continue
         q, said = pairs[0][0], [a[2:] for _, a in pairs]
+        q = "> " + (reader.read(q[2:]) or q[2:])
         if len(pairs) == 1 and q[2:] in offered:
             rel, key, other = offered[q[2:]]
             right = world[rel](key)
