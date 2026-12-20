@@ -3126,10 +3126,13 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
-    asked: [["What did I ask?", "You asked: “{q}”"], ["What was my question?", "Your question was: “{q}”"], ["What did I just ask?", "You asked: “{q}”"]]
-    repeat: [["Repeat that.", "{a}"], ["Say that again, please.", "{a}"], ["Can you repeat that?", "{a}"]]
-    first: [["What did I ask first?", "First you asked: “{q}”"], ["What was my first question?", "Your first question was: “{q}”"]]
-    talked: [["What were we talking about?", "First you asked “{q}” and last “{last}”"], ["Remind me what we talked about.", "First you asked “{q}” and last “{last}”"]]
+    asked: [["What did I ask?", "You asked: “{q}”"], ["What was my question?", "Your question was: “{q}”"], ["What did I just ask?", "You asked: “{q}”"], ["What was I asking about just now?", "You asked: “{q}”"]]
+    repeat: [["Repeat that.", "{a}"], ["Say that again, please.", "{a}"], ["Can you repeat that?", "{a}"], ["Repeat the answer.", "{a}"], ["Once more, what was the answer?", "{a}"]]
+    first: [["What did I ask first?", "First you asked: “{q}”"], ["What was my first question?", "Your first question was: “{q}”"], ["What did I ask at the start?", "At the start you asked: “{q}”"]]
+    talked: [["What were we talking about?", "First you asked “{q}” and last “{last}”"], ["Remind me what we talked about.", "First you asked “{q}” and last “{last}”"], ["What have we talked about so far?", "First you asked “{q}” and last “{last}”"]]
+    before: [["And what did I ask before that?", "Before that you asked: “{q}”"], ["What was my question before that?", "Your question before that was: “{q}”"], ["What was the question before the last one?", "The question before it was: “{q}”"]]
+    said: [["What did you answer?", "I answered: “{q}”"], ["What did you say?", "I said: “{q}”"], ["What was your answer?", "My answer was: “{q}”"]]
+    count: [["How many questions did I ask?", "{n}"], ["How many questions have I asked?", "{n}"], ["How many times did I ask you something?", "{n}"]]
     inner: [["“", "‘"], ["”", "’"]]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is

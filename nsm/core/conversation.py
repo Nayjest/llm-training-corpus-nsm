@@ -21,11 +21,15 @@ learns to follow the newest turn. Most open with a greeting and its
 reply, and many close with thanks, «добре» or goodbye (`hello`'s own
 lines), so a greeting never derails a chat.
 
-Some end (`RECALL`) with a question about the chat itself, answered from
-its earlier turns (`RECALLS`): what the user asked last, «Що я спитав?»
-— «Ти спитав: «Яка столиця Польщі?»»; the last answer again on
-«Повтори.»; what the user asked first; and the first and the last
-question on «Про що ми говорили?». `nsm.validate` splits a conversation
+Half end (`RECALL`) with a question about the chat itself, answered
+from its earlier turns (`RECALLS`), every kind as often: what the user
+asked last, «Що я спитав?» — «Ти спитав: «Яка столиця Польщі?»»; the
+question before it, «А що я спитав перед цим?»; the last answer again
+on «Повтори.», or quoted on «Що ти відповів?» — «Я відповів:
+«Варшава»»; what the user asked first; the first and the last question
+on «Про що ми говорили?»; and how many questions they asked, «Скільки
+запитань я поставив?» — «Три.», counted in the topics, so a chat that
+asks it greets with no question. `nsm.validate` splits a conversation
 back into its parts and finds each among the records of its type, which
 their own checks read back, and answers a question about the chat again
 from the lines before it.
@@ -37,18 +41,20 @@ import random
 from dataclasses import dataclass, replace
 
 from nsm.core import arithmetic, calendar, chatfacts, clock, geography, known, meaning
-from nsm.core.realize import Language, stopped
+from nsm.core.realize import Language, capitalized, stopped
 from nsm.core.story import Library
 
 TEXTS = ("followup", "unknown", "geography")           # a text and its questions
 ASKED = ("arithmetic", "meaning", "calendar", "clock", "known")   # no text
 TOPICS = TEXTS + ASKED
-RECORDS = 480             # drawn per language; repeats are one in a release
+RECORDS = 1200            # drawn per language; repeats are one in a release
 OPENED = 0.6              # how often a chat opens with a greeting
 CLOSED = 0.5              # how often it closes with thanks, «добре» or goodbye
 WITH_TEXT = 0.7           # how often one topic is a text
-RECALL = 0.4              # how often it ends with a question about the chat itself
-RECALLS = ("asked", "repeat", "first", "talked")
+RECALL = 0.5              # how often it ends with a question about the chat itself
+RECALLS = ("asked", "repeat", "first", "talked", "before", "said", "count")
+# the wordings of each in every language, the same number in all
+WORDINGS = {"asked": 4, "repeat": 5, "first": 3, "talked": 3, "before": 3, "said": 3, "count": 3}
 HOLE, LAST = "\u2060", "\u2061"     # where the quoted questions go once the wording is filled
 
 
@@ -102,6 +108,8 @@ def _draw(rng: random.Random) -> Conversation:
         closing = chatfacts.ChatRecord("hello", (), (), closer=rng.choice(("thanks", "ok", "bye")),
                                        closing=(rng.randrange(12), rng.randrange(12)))
     recall = rng.choice(RECALLS) if rng.random() < RECALL else ""
+    if recall == "count" and opening is not None and opening.opener:
+        opening = replace(opening, opener="")       # the greeting alone: no question to count
     return Conversation(tuple((k, rng.randrange(10 ** 6)) for k in kinds), opening, closing,
                         recall=recall, recall_wording=rng.randrange(12))
 
@@ -126,14 +134,19 @@ def render(lang: Language, c: Conversation, drawn: dict | None = None) -> str:
 
 def recalled(lang: Language, kind: str, wording: int, before: list[str]) -> list[str]:
     """A question about the chat and its answer, from the lines before it
-    (the topics, no greeting): the last question quoted, the first, both,
-    or the last answer said again."""
+    (the topics, no greeting): the last question quoted, the one before
+    it, the first, the first and the last, the last answer said again or
+    quoted, or how many questions there were."""
     asked, reply = chatfacts.variant(lang.conversation[kind], wording)
     asks = [line[2:] for line in before if line.startswith("> ")]
+    answer = next(line[2:] for line in reversed(before) if line.startswith("< "))
     if kind == "repeat":
-        said = next(line[2:] for line in reversed(before) if line.startswith("< "))
+        said = answer
+    elif kind == "count":
+        said = capitalized(reply.format(n=arithmetic.number(lang, len(asks)))) + "."
     else:
-        said = quoted(lang, reply, asks[-1] if kind == "asked" else asks[0], asks[-1])
+        q = {"asked": asks[-1], "before": asks[-2], "said": answer}.get(kind, asks[0])
+        said = quoted(lang, reply, q, asks[-1])
     return [f"> {asked}", f"< {said}"]
 
 

@@ -1000,36 +1000,65 @@ what a word means, the calendar, the clock, a question of `known`. Two
 topics in a row are never of one type, so a reader learns to follow the
 newest turn. Most open with a greeting and its reply and half close with
 thanks, «добре» or goodbye, `hello`'s own lines, so a greeting never
-derails a chat. 480 drawn per language:
+derails a chat. 1,200 drawn per language:
 
 ```text
-> Вітаю!
-< Вітаю! Що тебе цікавить?
-Арина має собаку, а Зиновій не має.
-> У кого є собака?
-< У Арини.
-> Дякую!
-< Нема за що!
+> Добрий день! Як справи?
+< Добрий день! Усе гаразд, дякую. Про що хочеш запитати?
+> Зараз сьома. Котра година буде через пів години?
+< Пів на восьму.
+> скільки 8 · (9 + 5)
+< 112.
+> назви столицю японії
+< Токіо.
+> До зустрічі!
+< До зустрічі!
 ```
 
-Four in ten end, before the closer, with a question about the chat
-itself (`RECALLS`), answered from the turns before it: what the user
-asked last, «Що я спитав?», quoted as it was written, with its own
-quotes turned inner ones («Що означає „лід“?»); the last answer again,
-on «Повтори.»; what the user asked first; and the first and the last
-question, on «Про що ми говорили?». The wordings are the grammar's
-`conversation` section:
+Half end, before the closer, with a question about the chat itself
+(`RECALLS`), every kind as often, answered from the turns before it:
+what the user asked last, «Що я спитав?», quoted as it was written,
+with its own quotes turned inner ones («Що означає „лід“?»); the
+question before it, «А що я спитав перед цим?»; the last answer again,
+on «Повтори.», or quoted, on «Що ти відповів?»; what the user asked
+first; the first and the last question, on «Про що ми говорили?»; and
+how many questions there were, «Скільки запитань я поставив?» — «Три.»,
+counted in the topics, so a chat that asks it greets with no question.
+The wordings are the grammar's `conversation` section, the same number
+of each kind in every language (`WORDINGS`):
 
 ```text
-> Чи лежить Париж в Європі?
-< Так.
-> Що я спитав?
-< Ти спитав: «Чи лежить Париж в Європі?»
+> Привіт!
+< Привіт! Про що хочеш запитати?
+> Скільки годин від п'ятої до десятої?
+< П'ять годин.
+> Яка пора року у вересні?
+< Осінь.
+> А що я спитав перед цим?
+< Перед цим ти спитав: «Скільки годин від п'ятої до десятої?»
 
-> What does the Tiber flow into?
-< The Tyrrhenian Sea.
-> Say that again, please.
-< The Tyrrhenian Sea.
+> Вітаю!
+< Вітаю! Питай!
+> Скільки буде двадцять чотири плюс сімдесят п'ять?
+< Дев'яносто дев'ять.
+Луанда лежить на південь від Кінгстона. Кінгстон лежить на південь від Каїра.
+> Яке місто лежить далі на південь: Луанда чи Каїр?
+< Луанда.
+> Чи лежить Каїр на південь від Луанди?
+< Ні.
+> Скільки запитань я поставив?
+< Три.
+
+> Hey!
+< Hey! What do you want to ask?
+> What day comes before Sunday?
+< Saturday.
+> Which is smaller, eight or nine?
+< Eight.
+> Today is Saturday. What day will it be in five days?
+< Thursday.
+> What did you say?
+< I said: “Thursday.”
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
