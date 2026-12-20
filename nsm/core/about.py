@@ -54,7 +54,7 @@ import random
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import explain, geography, meaning, science
+from nsm.core import explain, geography, meaning, science, typos
 from nsm.core.realize import Language, capitalized, casual, opened
 
 KINDS = ("card", "country", "fact", "why", "why_not")
@@ -268,8 +268,22 @@ def reply(lang: Language, r: Record) -> str:
     return " ".join([meaning.sentences(lang, entry.lines), *world_of(lang, r.key)])
 
 
+@cache
+def frame(code: str) -> frozenset[str]:
+    """The frame words of the questions, which a typed one may slip in
+    (core/typos.py): the wordings of `about`, of the explanations' and
+    the science records' «why», not a card's or a country's name."""
+    lang = Language.load(code)
+    g, e, s = lang.about, lang.explain, lang.science
+    return typos.steady(lang, typos.vocabulary([g["ask"], g["fact"], g["why_unknown"], e["why"], e["starts"],
+                                                e["clauses"], e.get("asks", {}), s["why"],
+                                                [t["clause"] for t in s["traits"].values()],
+                                                [b["clause"] for b in s["behaves"].values()]]))
+
+
 def render(lang: Language, r: Record) -> str:
-    return f"> {question(lang, r)}\n< {reply(lang, r)}"
+    q = question(lang, r)
+    return f"> {typos.slipped(q, frame(lang.code), repr(r), typos.lexicon(lang.code)) if r.typed else q}\n< {reply(lang, r)}"
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:

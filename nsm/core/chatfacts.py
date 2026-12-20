@@ -64,6 +64,11 @@ form it asks for. In the corpus text these lines are plain first lines,
 as the `logic` rule already is; `nsm.chat` reads them back as system
 turns. Answers are computed from the facts here and read back by
 `nsm.validate`, as everywhere.
+
+A quarter of the records of `unknown`, `followup` and `form` type their
+first question as people type it, lower case and with no final mark
+(`TYPED_TURN`), as `hello` types its opening; one typed question in
+five also has one slip in a word of its wording (core/typos.py).
 """
 
 from __future__ import annotations
@@ -73,7 +78,7 @@ import zlib
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import logic
+from nsm.core import logic, typos
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, casual
 
@@ -97,6 +102,7 @@ HELLO_RECORDS = 480                      # `hello`: records drawn; repeats are o
 COMPACT = 0.5                            # facts said in a shared sentence where they can be
 PLAIN = 0.4                              # a yes-no asked with no «чи», where the language has it
 TYPED = 0.3                              # `hello`: an opening typed as people type it, «привіт, як справи»
+TYPED_TURN = 0.25                        # `form`, `followup`, `unknown`: the first question typed
 
 
 @dataclass(frozen=True, slots=True)
@@ -530,7 +536,7 @@ def _phrased(r: ChatRecord, key: str) -> ChatRecord:
     yes-no comes with no «чи»."""
     rng = random.Random(f"phrasing:{key}")
     return replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN,
-                   typed=r.kind == "hello" and rng.random() < TYPED)
+                   typed=rng.random() < (TYPED if r.kind == "hello" else TYPED_TURN))
 
 
 def made(kind: str) -> list[ChatRecord]:
@@ -551,4 +557,27 @@ def made(kind: str) -> list[ChatRecord]:
 
 
 def records(lang: Language, kind: str) -> list[tuple[ChatRecord, str]]:
-    return [(r, render(lang, r)) for r in made(kind)]
+    return [(r, as_typed(lang, r, render(lang, r))) for r in made(kind)]
+
+
+def as_typed(lang: Language, r: ChatRecord, text: str) -> str:
+    """A typed record's first question as people type it, in lower case
+    with no final mark (`hello` types its opening itself), one time in
+    five with one slip in a frame word (core/typos.py)."""
+    if not r.typed or (r.kind == "hello" and r.greeting < 0 and not r.opener):
+        return text
+    lines = text.split("\n")
+    i = next(n for n, line in enumerate(lines) if line.startswith("> "))
+    said = lines[i][2:] if r.kind == "hello" else casual(lines[i][2:])
+    lines[i] = "> " + typos.slipped(said, frame(lang.code, r.kind), repr(r), typos.lexicon(lang.code))
+    return "\n".join(lines)
+
+
+@cache
+def frame(code: str, kind: str) -> frozenset[str]:
+    """The frame words of a kind's questions, which a typed one may slip
+    in: the wordings' own words, not the names."""
+    lang = Language.load(code)
+    if kind == "hello":
+        return typos.steady(lang, typos.vocabulary([lang.hello.get(k, []) for k in ("greetings", *OPENERS) if k]))
+    return typos.steady(lang, typos.vocabulary([lang.logic, lang.followup, lang.form, lang.unknown]))
