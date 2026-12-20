@@ -375,6 +375,8 @@
     # two directions from one city in one sentence (core/together.py)
     tail: "al {dir} de {b}"
     joined: {and: "{a} y {b}"}
+    # countries that speak one language, named together in one sentence
+    places: "{a} y {b}"
     river: "{river} pasa por {city} y desemboca {sea}"
     ask_continent: "¿En qué continente está {city}?"
     ask_language: "¿Qué idioma se habla {city:in}?"
@@ -401,6 +403,42 @@
       beijing: {nom: Pekín, in: en Pekín}
       seoul: {nom: Seúl, in: en Seúl}
       cairo: {nom: El Cairo, in: en El Cairo}
+      lisbon: {nom: Lisboa, in: en Lisboa}
+      zagreb: {nom: Zagreb, in: en Zagreb}
+      stockholm: {nom: Estocolmo, in: en Estocolmo}
+      oslo: {nom: Oslo, in: en Oslo}
+      vienna: {nom: Viena, in: en Viena}
+      prague: {nom: Praga, in: en Praga}
+      budapest: {nom: Budapest, in: en Budapest}
+      bucharest: {nom: Bucarest, in: en Bucarest}
+      copenhagen: {nom: Copenhague, in: en Copenhague}
+      sofia: {nom: Sofía, in: en Sofía}
+      ankara: {nom: Ankara, in: en Ankara}
+      tehran: {nom: Teherán, in: en Teherán}
+      baghdad: {nom: Bagdad, in: en Bagdad}
+      riyadh: {nom: Riad, in: en Riad}
+      dhaka: {nom: Daca, in: en Daca}
+      ulaanbaatar: {nom: Ulán Bator, in: en Ulán Bator}
+      hanoi: {nom: Hanói, in: en Hanói}
+      bangkok: {nom: Bangkok, in: en Bangkok}
+      tripoli: {nom: Trípoli, in: en Trípoli}
+      dakar: {nom: Dakar, in: en Dakar}
+      accra: {nom: Acra, in: en Acra}
+      abuja: {nom: Abuya, in: en Abuya}
+      addis_ababa: {nom: Adís Abeba, in: en Adís Abeba}
+      luanda: {nom: Luanda, in: en Luanda}
+      maputo: {nom: Maputo, in: en Maputo}
+      mexico_city: {nom: Ciudad de México, in: en Ciudad de México}
+      havana: {nom: La Habana, in: en La Habana}
+      kingston: {nom: Kingston, in: en Kingston}
+      san_jose: {nom: San José, in: en San José}
+      bogota: {nom: Bogotá, in: en Bogotá}
+      caracas: {nom: Caracas, in: en Caracas}
+      lima: {nom: Lima, in: en Lima}
+      santiago: {nom: Santiago de Chile, in: en Santiago de Chile}
+      montevideo: {nom: Montevideo, in: en Montevideo}
+      canberra: {nom: Canberra, in: en Canberra}
+      wellington: {nom: Wellington, in: en Wellington}
     countries:
       ukraine: {nom: Ucrania, in: en Ucrania}
       poland: {nom: Polonia, in: en Polonia}
@@ -416,12 +454,49 @@
       china: {nom: China, in: en China}
       korea: {nom: Corea del Sur, in: en Corea del Sur}
       egypt: {nom: Egipto, in: en Egipto}
+      portugal: {nom: Portugal, in: en Portugal}
+      croatia: {nom: Croacia, in: en Croacia}
+      sweden: {nom: Suecia, in: en Suecia}
+      norway: {nom: Noruega, in: en Noruega}
+      austria: {nom: Austria, in: en Austria}
+      czechia: {nom: la República Checa, in: en la República Checa}
+      hungary: {nom: Hungría, in: en Hungría}
+      romania: {nom: Rumanía, in: en Rumanía}
+      denmark: {nom: Dinamarca, in: en Dinamarca}
+      bulgaria: {nom: Bulgaria, in: en Bulgaria}
+      turkey: {nom: Turquía, in: en Turquía}
+      iran: {nom: Irán, in: en Irán}
+      iraq: {nom: Irak, in: en Irak}
+      saudi_arabia: {nom: Arabia Saudí, in: en Arabia Saudí}
+      bangladesh: {nom: Bangladés, in: en Bangladés}
+      mongolia: {nom: Mongolia, in: en Mongolia}
+      vietnam: {nom: Vietnam, in: en Vietnam}
+      thailand: {nom: Tailandia, in: en Tailandia}
+      libya: {nom: Libia, in: en Libia}
+      senegal: {nom: Senegal, in: en Senegal}
+      ghana: {nom: Ghana, in: en Ghana}
+      nigeria: {nom: Nigeria, in: en Nigeria}
+      ethiopia: {nom: Etiopía, in: en Etiopía}
+      angola: {nom: Angola, in: en Angola}
+      mozambique: {nom: Mozambique, in: en Mozambique}
+      mexico: {nom: México, in: en México}
+      cuba: {nom: Cuba, in: en Cuba}
+      jamaica: {nom: Jamaica, in: en Jamaica}
+      costa_rica: {nom: Costa Rica, in: en Costa Rica}
+      colombia: {nom: Colombia, in: en Colombia}
+      venezuela: {nom: Venezuela, in: en Venezuela}
+      peru: {nom: Perú, in: en Perú}
+      chile: {nom: Chile, in: en Chile}
+      uruguay: {nom: Uruguay, in: en Uruguay}
+      australia: {nom: Australia, in: en Australia}
+      new_zealand: {nom: Nueva Zelanda, in: en Nueva Zelanda}
     continents:
       europe: {in: en Europa}
       asia: {in: en Asia}
       africa: {in: en África}
       north_america: {in: en América del Norte}
       south_america: {in: en América del Sur}
+      oceania: {in: en Oceanía}
     languages:
       ukrainian: ucraniano
       polish: polaco
@@ -435,7 +510,22 @@
       chinese: chino
       korean: coreano
       arabic: árabe
-    rivers: {dnipro: el Dniéper, vistula: el Vístula, thames: el Támesis, seine: el Sena, tiber: el Tíber, nile: el Nilo}
+      croatian: croata
+      swedish: sueco
+      norwegian: noruego
+      czech: checo
+      hungarian: húngaro
+      romanian: rumano
+      danish: danés
+      bulgarian: búlgaro
+      turkish: turco
+      persian: persa
+      bengali: bengalí
+      mongolian: mongol
+      vietnamese: vietnamita
+      thai: tailandés
+      amharic: amhárico
+    rivers: {dnipro: el Dniéper, vistula: el Vístula, thames: el Támesis, seine: el Sena, tiber: el Tíber, nile: el Nilo, danube: el Danubio, tagus: el Tajo, chao_phraya: el Chao Phraya, han: el Han, potomac: el Potomac}
     seas:
       black: en el mar Negro
       baltic: en el mar Báltico
@@ -443,6 +533,10 @@
       channel: en el canal de la Mancha
       tyrrhenian: en el mar Tirreno
       mediterranean: en el mar Mediterráneo
+      atlantic: en el océano Atlántico
+      gulf_thailand: en el golfo de Tailandia
+      yellow: en el mar Amarillo
+      chesapeake: en la bahía de Chesapeake
   # History records (core/history.py): an event is said by `said` after
   # `event`'s year, named by `noun` in a question and an answer, by `gen`
   # where a question needs another form («від падіння Берлінського муру»);
@@ -3052,12 +3146,12 @@
     elsewhere:
       canada: {nom: Canadá}
       india: {nom: la India}
-      mexico: {nom: México}
-      australia: {nom: Australia}
-      turkey: {nom: Turquía}
-      sweden: {nom: Suecia}
-      norway: {nom: Noruega}
       greece: {nom: Grecia}
+      finland: {nom: Finlandia}
+      switzerland: {nom: Suiza}
+      belgium: {nom: Bélgica}
+      kenya: {nom: Kenia}
+      indonesia: {nom: Indonesia}
     now:
       time: ["¿Qué hora es?", "¿Qué hora es ahora?"]
       day: ["¿Qué día es hoy?", "¿Qué día de la semana es hoy?"]

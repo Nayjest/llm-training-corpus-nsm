@@ -150,7 +150,7 @@ class Cards(unittest.TestCase):
     # divide, power, decimal, space, turn) are now said outside one pack
     # 134 with the whole symbolic catalogue: `latin` is said by its
     # copy_letters records too, not by spelling alone
-    ONE_PACK = 134
+    ONE_PACK = 132
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

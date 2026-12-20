@@ -368,15 +368,30 @@ Every fact is so in the world. Capitals, continents, languages and
 rivers are in `nsm/core/facts/geography.yaml`. A city lies north or east of another only if its
 latitude or longitude is 4 degrees greater. East and west are only said
 within 100 degrees of longitude, so going the other way round the Earth
-never makes the opposite true. There are 14 countries on five
-continents and six rivers (the Dnipro, the Vistula, the Thames, the
-Seine, the Tiber, the Nile), 287 records per language:
+never makes the opposite true. There are 50 countries on six
+continents, Oceania among them. Each has one language and one capital,
+so every question has one answer; Canada, India and Switzerland, with
+more than one language, are left out. Eleven rivers flow through
+capitals: the Dnipro, the Vistula, the Thames, the Seine, the Tiber, the
+Nile, the Danube, the Tagus, the Chao Phraya, the Han and the Potomac.
+Of the 962 pairs of countries on two continents 400 are drawn, and
+every two rivers make a record each way round: 606 records per
+language. Two countries of one language are named in one sentence (the
+grammar's `places`):
 
 ```text
-Brasília leży na południe od Waszyngtonu. Paryż leży na północ od Waszyngtonu.
-> Które miasto leży dalej na północ: Paryż czy Brasília?
-< Paryż.
-> Czy Paryż leży na północ od Brasílii?
+Сан-Хосе — столиця Коста-Рики. Сантьяго — столиця Чилі. Коста-Рика — країна в Північній Америці. Чилі — країна в Південній Америці. У Коста-Риці та в Чилі говорять іспанською.
+> На якому континенті лежить Сан-Хосе?
+< У Північній Америці.
+> Якою мовою говорять у Сантьяго?
+< Іспанською.
+> Чи лежить Сантьяго в Південній Америці?
+< Так.
+
+Londyn leży na południe od Sztokholmu. Luanda leży na południe od Londynu.
+> Które miasto leży dalej na południe: Sztokholm czy Luanda?
+< Luanda.
+> Czy Sztokholm leży na północ od Luandy?
 < Tak.
 ```
 
@@ -842,7 +857,7 @@ people: the same fact of another place by its name alone (`known.follow`:
 «А Італії?», "And in Madrid?"), and half the time one more question of
 that place with the place left out (`known.then`: «А якою мовою там
 говорять?»). A quarter of the checks and follow-ups are typed (`TYPED`).
-918 records per language:
+3,030 records per language:
 
 ```text
 > Яка столиця США?
@@ -866,13 +881,13 @@ that place with the place left out (`known.then`: «А якою мовою та�
 > Це правда, що Бразиліа — столиця Аргентини?
 < Ні, Буенос-Айрес.
 
-> Is Japanese spoken in London?
+> Is Italian spoken in London?
 < No, English.
 
-> Скажи, яка столиця Аргентини.
-< Буенос-Айрес.
-> А США?
-< Вашингтон.
+> Яка столиця Чехії?
+< Прага.
+> А Австралії?
+< Канберра.
 > А якою мовою там говорять?
 < Англійською.
 

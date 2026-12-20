@@ -42,8 +42,9 @@ never makes it true too).
 
 The grammar's `geography` section says the facts and the questions, with
 {slot} for a place in its nominative and {slot:case} in another form
-(`gen`, `acc`, `in`); `cities`, `countries`, `continents`, `languages`,
-`rivers`, `seas` and `dirs` hold the words.
+(`gen`, `acc`, `in`); `places` names the countries of one language
+together; `cities`, `countries`, `continents`, `languages`, `rivers`,
+`seas` and `dirs` hold the words.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ GAP = 4.0                 # degrees: less is too close to tell on a map
 SPAN = 100.0              # degrees of longitude east and west may span
 AXES = {"north": (0, 1), "south": (0, -1), "east": (1, 1), "west": (1, -1)}
 OPPOSITE = RULES.inverse
-VARIANTS = 2              # records per pair of countries or of rivers
+PAIRS = 400               # country records: pairs on two continents, drawn
 DIRECTIONS = 48           # direction records per axis
 
 
@@ -227,17 +228,19 @@ def chains(word: str) -> list[tuple[str, str, str]]:
 
 
 def made() -> list[Record]:
-    """Every pair of countries on two continents and every pair of rivers,
-    VARIANTS draws each; DIRECTIONS chains per axis, drawn; no record twice."""
+    """PAIRS pairs of countries on two continents, drawn; DIRECTIONS chains
+    per axis, drawn; every two rivers, each way round; no record twice."""
     countries = list(CAPITAL)
-    out = [_countries(a, b, v) for i, a in enumerate(countries) for b in countries[i + 1:]
-           if CONTINENT[a] != CONTINENT[b] for v in range(VARIANTS)]
+    pairs = [(a, b) for i, a in enumerate(countries) for b in countries[i + 1:]
+             if CONTINENT[a] != CONTINENT[b]]
+    rng = random.Random("geography:pairs")
+    out = [_countries(a, b, 0) for a, b in rng.sample(pairs, min(PAIRS, len(pairs)))]
     for word in ("north", "east"):
         found = chains(word)
         rng = random.Random(f"geography:chains:{word}")
         for i, chain in enumerate(rng.sample(found, min(DIRECTIONS, len(found)))):
             out.append(_directions(chain, word, i))
-    out += [_rivers(a, b, v) for a in RIVERS for b in RIVERS if a != b for v in range(VARIANTS)]
+    out += [_rivers(a, b, 0) for a in RIVERS for b in RIVERS if a != b]
     return list(dict.fromkeys(out))
 
 
@@ -281,10 +284,34 @@ def sentence(lang: Language, f: Fact) -> str:
                sea=g["seas"][f.word])
 
 
+def subject(f: Fact):
+    """What facts told in one sentence share: a direction's city, whose
+    others it is told with («Рим лежить на північ від Сеула й на південь
+    від Лондона»), and a language, whose countries are named together
+    («У США та в Австралії говорять англійською»); any other fact is told
+    on its own."""
+    if f.kind == "direction":
+        return f.a, "direction"
+    if f.kind == "speaks":
+        return "speaks", f.b
+    return f
+
+
 def _told(f: Fact) -> together.Told:
-    """A direction is told with the others from its city: «Рим лежить на
-    північ від Сеула й на південь від Лондона»."""
-    return together.Told(f, (f.a, "direction") if f.kind == "direction" else f, f.word)
+    return together.Told(f, subject(f), f.word)
+
+
+def _whole(lang: Language, facts: list[Fact]) -> str:
+    """The facts of one verb from one subject: one fact, or the countries
+    of one language, named together by the grammar's `places`."""
+    f = facts[0]
+    if f.kind != "speaks" or len(facts) == 1:
+        return sentence(lang, f)
+    g = lang.geography
+    places = g["countries"][f.a]["in"]
+    for x in facts[1:]:
+        places = g["places"].format(a=places, b=g["countries"][x.a]["in"])
+    return say(g["speaks"], country={"in": places}, language=g["languages"][f.b])
 
 
 def _tail(lang: Language, facts: list[Fact]) -> str:
@@ -295,15 +322,16 @@ def _tail(lang: Language, facts: list[Fact]) -> str:
 def said_together(lang: Language, facts: list[Fact]) -> str:
     """Facts from one city as one sentence, with its stop."""
     return told(lang, together.sentence([_told(f) for f in facts],
-                                        lambda fs: sentence(lang, fs[0]),
+                                        lambda fs: _whole(lang, fs),
                                         lambda fs: _tail(lang, fs),
                                         lang.geography.get("joined", {}))) + "."
 
 
 def facts_line(lang: Language, facts) -> str:
-    """The facts of a record, the directions from one city in one sentence."""
+    """The facts of a record, the directions from one city in one sentence
+    and the countries of one language in one."""
     return " ".join(told(lang, s) + "." for s in together.sentences(
-        [_told(f) for f in facts], lambda fs: sentence(lang, fs[0]),
+        [_told(f) for f in facts], lambda fs: _whole(lang, fs),
         lambda fs: _tail(lang, fs), lang.geography.get("joined")))
 
 

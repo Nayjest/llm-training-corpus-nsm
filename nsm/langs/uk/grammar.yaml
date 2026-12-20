@@ -433,6 +433,8 @@
     # two directions from one city in one sentence (core/together.py)
     tail: "на {dir} від {b:gen}"
     joined: {and: "{a} і {b}"}
+    # countries that speak one language, named together in one sentence
+    places: "{a} та {b}"
     river: "{river} тече через {city:acc} і впадає {sea}"
     ask_continent: "На якому континенті лежить {city}?"
     ask_language: "Якою мовою говорять {city:in}?"
@@ -459,6 +461,42 @@
       beijing: {nom: Пекін, gen: Пекіна, acc: Пекін, in: в Пекіні}
       seoul: {nom: Сеул, gen: Сеула, acc: Сеул, in: в Сеулі}
       cairo: {nom: Каїр, gen: Каїра, acc: Каїр, in: в Каїрі}
+      lisbon: {nom: Лісабон, gen: Лісабона, acc: Лісабон, in: в Лісабоні}
+      zagreb: {nom: Загреб, gen: Загреба, acc: Загреб, in: в Загребі}
+      stockholm: {nom: Стокгольм, gen: Стокгольма, acc: Стокгольм, in: в Стокгольмі}
+      oslo: {nom: Осло, gen: Осло, acc: Осло, in: в Осло}
+      vienna: {nom: Відень, gen: Відня, acc: Відень, in: в Відні}
+      prague: {nom: Прага, gen: Праги, acc: Прагу, in: в Празі}
+      budapest: {nom: Будапешт, gen: Будапешта, acc: Будапешт, in: в Будапешті}
+      bucharest: {nom: Бухарест, gen: Бухареста, acc: Бухарест, in: в Бухаресті}
+      copenhagen: {nom: Копенгаген, gen: Копенгагена, acc: Копенгаген, in: в Копенгагені}
+      sofia: {nom: Софія, gen: Софії, acc: Софію, in: в Софії}
+      ankara: {nom: Анкара, gen: Анкари, acc: Анкару, in: в Анкарі}
+      tehran: {nom: Тегеран, gen: Тегерана, acc: Тегеран, in: в Тегерані}
+      baghdad: {nom: Багдад, gen: Багдада, acc: Багдад, in: в Багдаді}
+      riyadh: {nom: Ер-Ріяд, gen: Ер-Ріяда, acc: Ер-Ріяд, in: в Ер-Ріяді}
+      dhaka: {nom: Дакка, gen: Дакки, acc: Дакку, in: в Дацці}
+      ulaanbaatar: {nom: Улан-Батор, gen: Улан-Батора, acc: Улан-Батор, in: в Улан-Баторі}
+      hanoi: {nom: Ханой, gen: Ханоя, acc: Ханой, in: в Ханої}
+      bangkok: {nom: Бангкок, gen: Бангкока, acc: Бангкок, in: в Бангкоку}
+      tripoli: {nom: Триполі, gen: Триполі, acc: Триполі, in: в Триполі}
+      dakar: {nom: Дакар, gen: Дакара, acc: Дакар, in: в Дакарі}
+      accra: {nom: Аккра, gen: Аккри, acc: Аккру, in: в Аккрі}
+      abuja: {nom: Абуджа, gen: Абуджі, acc: Абуджу, in: в Абуджі}
+      addis_ababa: {nom: Аддис-Абеба, gen: Аддис-Абеби, acc: Аддис-Абебу, in: в Аддис-Абебі}
+      luanda: {nom: Луанда, gen: Луанди, acc: Луанду, in: в Луанді}
+      maputo: {nom: Мапуту, gen: Мапуту, acc: Мапуту, in: в Мапуту}
+      mexico_city: {nom: Мехіко, gen: Мехіко, acc: Мехіко, in: в Мехіко}
+      havana: {nom: Гавана, gen: Гавани, acc: Гавану, in: в Гавані}
+      kingston: {nom: Кінгстон, gen: Кінгстона, acc: Кінгстон, in: в Кінгстоні}
+      san_jose: {nom: Сан-Хосе, gen: Сан-Хосе, acc: Сан-Хосе, in: в Сан-Хосе}
+      bogota: {nom: Богота, gen: Боготи, acc: Боготу, in: в Боготі}
+      caracas: {nom: Каракас, gen: Каракаса, acc: Каракас, in: в Каракасі}
+      lima: {nom: Ліма, gen: Ліми, acc: Ліму, in: в Лімі}
+      santiago: {nom: Сантьяго, gen: Сантьяго, acc: Сантьяго, in: в Сантьяго}
+      montevideo: {nom: Монтевідео, gen: Монтевідео, acc: Монтевідео, in: в Монтевідео}
+      canberra: {nom: Канберра, gen: Канберри, acc: Канберру, in: в Канберрі}
+      wellington: {nom: Веллінгтон, gen: Веллінгтона, acc: Веллінгтон, in: в Веллінгтоні}
     countries:
       ukraine: {nom: Україна, gen: України, acc: Україну, in: в Україні}
       poland: {nom: Польща, gen: Польщі, acc: Польщу, in: в Польщі}
@@ -474,12 +512,49 @@
       china: {nom: Китай, gen: Китаю, acc: Китай, in: в Китаї}
       korea: {nom: Південна Корея, gen: Південної Кореї, acc: Південну Корею, in: в Південній Кореї}
       egypt: {nom: Єгипет, gen: Єгипту, acc: Єгипет, in: в Єгипті}
+      portugal: {nom: Португалія, gen: Португалії, acc: Португалію, in: в Португалії}
+      croatia: {nom: Хорватія, gen: Хорватії, acc: Хорватію, in: в Хорватії}
+      sweden: {nom: Швеція, gen: Швеції, acc: Швецію, in: в Швеції}
+      norway: {nom: Норвегія, gen: Норвегії, acc: Норвегію, in: в Норвегії}
+      austria: {nom: Австрія, gen: Австрії, acc: Австрію, in: в Австрії}
+      czechia: {nom: Чехія, gen: Чехії, acc: Чехію, in: в Чехії}
+      hungary: {nom: Угорщина, gen: Угорщини, acc: Угорщину, in: в Угорщині}
+      romania: {nom: Румунія, gen: Румунії, acc: Румунію, in: в Румунії}
+      denmark: {nom: Данія, gen: Данії, acc: Данію, in: в Данії}
+      bulgaria: {nom: Болгарія, gen: Болгарії, acc: Болгарію, in: в Болгарії}
+      turkey: {nom: Туреччина, gen: Туреччини, acc: Туреччину, in: в Туреччині}
+      iran: {nom: Іран, gen: Ірану, acc: Іран, in: в Ірані}
+      iraq: {nom: Ірак, gen: Іраку, acc: Ірак, in: в Іраку}
+      saudi_arabia: {nom: Саудівська Аравія, gen: Саудівської Аравії, acc: Саудівську Аравію, in: в Саудівській Аравії}
+      bangladesh: {nom: Бангладеш, gen: Бангладеш, acc: Бангладеш, in: в Бангладеш}
+      mongolia: {nom: Монголія, gen: Монголії, acc: Монголію, in: в Монголії}
+      vietnam: {nom: В'єтнам, gen: В'єтнаму, acc: В'єтнам, in: в В'єтнамі}
+      thailand: {nom: Таїланд, gen: Таїланду, acc: Таїланд, in: в Таїланді}
+      libya: {nom: Лівія, gen: Лівії, acc: Лівію, in: в Лівії}
+      senegal: {nom: Сенегал, gen: Сенегалу, acc: Сенегал, in: в Сенегалі}
+      ghana: {nom: Гана, gen: Гани, acc: Гану, in: в Гані}
+      nigeria: {nom: Нігерія, gen: Нігерії, acc: Нігерію, in: в Нігерії}
+      ethiopia: {nom: Ефіопія, gen: Ефіопії, acc: Ефіопію, in: в Ефіопії}
+      angola: {nom: Ангола, gen: Анголи, acc: Анголу, in: в Анголі}
+      mozambique: {nom: Мозамбік, gen: Мозамбіку, acc: Мозамбік, in: в Мозамбіку}
+      mexico: {nom: Мексика, gen: Мексики, acc: Мексику, in: в Мексиці}
+      cuba: {nom: Куба, gen: Куби, acc: Кубу, in: на Кубі}
+      jamaica: {nom: Ямайка, gen: Ямайки, acc: Ямайку, in: на Ямайці}
+      costa_rica: {nom: Коста-Рика, gen: Коста-Рики, acc: Коста-Рику, in: в Коста-Риці}
+      colombia: {nom: Колумбія, gen: Колумбії, acc: Колумбію, in: в Колумбії}
+      venezuela: {nom: Венесуела, gen: Венесуели, acc: Венесуелу, in: в Венесуелі}
+      peru: {nom: Перу, gen: Перу, acc: Перу, in: в Перу}
+      chile: {nom: Чилі, gen: Чилі, acc: Чилі, in: в Чилі}
+      uruguay: {nom: Уругвай, gen: Уругваю, acc: Уругвай, in: в Уругваї}
+      australia: {nom: Австралія, gen: Австралії, acc: Австралію, in: в Австралії}
+      new_zealand: {nom: Нова Зеландія, gen: Нової Зеландії, acc: Нову Зеландію, in: в Новій Зеландії}
     continents:
       europe: {in: в Європі}
       asia: {in: в Азії}
       africa: {in: в Африці}
       north_america: {in: в Північній Америці}
       south_america: {in: в Південній Америці}
+      oceania: {in: в Океанії}
     languages:
       ukrainian: українською
       polish: польською
@@ -493,7 +568,22 @@
       chinese: китайською
       korean: корейською
       arabic: арабською
-    rivers: {dnipro: Дніпро, vistula: Вісла, thames: Темза, seine: Сена, tiber: Тибр, nile: Ніл}
+      croatian: хорватською
+      swedish: шведською
+      norwegian: норвезькою
+      czech: чеською
+      hungarian: угорською
+      romanian: румунською
+      danish: данською
+      bulgarian: болгарською
+      turkish: турецькою
+      persian: перською
+      bengali: бенгальською
+      mongolian: монгольською
+      vietnamese: в'єтнамською
+      thai: тайською
+      amharic: амхарською
+    rivers: {dnipro: Дніпро, vistula: Вісла, thames: Темза, seine: Сена, tiber: Тибр, nile: Ніл, danube: Дунай, tagus: Тахо, chao_phraya: Чаопхрая, han: Ханган, potomac: Потомак}
     seas:
       black: в Чорне море
       baltic: в Балтійське море
@@ -501,6 +591,10 @@
       channel: в Ла-Манш
       tyrrhenian: в Тірренське море
       mediterranean: в Середземне море
+      atlantic: в Атлантичний океан
+      gulf_thailand: в Сіамську затоку
+      yellow: в Жовте море
+      chesapeake: в Чесапікську затоку
   # History records (core/history.py): an event is said by `said` after
   # `event`'s year, named by `noun` in a question and an answer, by `gen`
   # where a question needs another form («від падіння Берлінського муру»);
@@ -3123,12 +3217,12 @@
     elsewhere:
       canada: {nom: Канада, gen: Канади}
       india: {nom: Індія, gen: Індії}
-      mexico: {nom: Мексика, gen: Мексики}
-      australia: {nom: Австралія, gen: Австралії}
-      turkey: {nom: Туреччина, gen: Туреччини}
-      sweden: {nom: Швеція, gen: Швеції}
-      norway: {nom: Норвегія, gen: Норвегії}
       greece: {nom: Греція, gen: Греції}
+      finland: {nom: Фінляндія, gen: Фінляндії}
+      switzerland: {nom: Швейцарія, gen: Швейцарії}
+      belgium: {nom: Бельгія, gen: Бельгії}
+      kenya: {nom: Кенія, gen: Кенії}
+      indonesia: {nom: Індонезія, gen: Індонезії}
     now:
       time: ["Котра зараз година?", "Скільки зараз часу?"]
       day: ["Який сьогодні день?", "Який сьогодні день тижня?"]
