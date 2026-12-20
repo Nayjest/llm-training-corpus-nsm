@@ -13,6 +13,54 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.16.0 - 2026-12-21
+
+The chat gaps of docs/proposals/chat-gaps.md: facts asked in every
+shape, a world of 50 countries, what the model knows of a thing with no
+text, typed questions with typos, longer conversations about the chat
+itself, and arithmetic with its steps. About 4,900 more records a
+language, 8% more records and 5% more text: `known` 334 → 3,030,
+`geography` 287 → 606, `about` 1,151 new, `conversation` 480 → 1,200.
+
+- **Facts in every shape**
+  ([#394](https://github.com/Nayjest/llm-training-corpus-nsm/pull/394)).
+  `known` asks every fact in every wording, written and typed, offers a
+  fact for a yes or no («Столиця Франції — Рим?» — «Ні, Париж.») and
+  follows one up («А Італії?», «А якою мовою там говорять?»).
+- **50 countries**
+  ([#397](https://github.com/Nayjest/llm-training-corpus-nsm/pull/397)).
+  The world has 50 countries on six continents and eleven rivers through
+  capitals. `geography` draws 400 pairs of countries, and two countries
+  of one language are named in one sentence («В Іспанії та в Аргентині
+  говорять іспанською.»).
+- **Its name**
+  ([#398](https://github.com/Nayjest/llm-training-corpus-nsm/pull/398)).
+  `hello` answers «Як твоє ім'я?» and «Ти людина?»: «У мене немає імені:
+  я програма.»
+- **What it knows of a thing**
+  ([#399](https://github.com/Nayjest/llm-training-corpus-nsm/pull/399),
+  [#400](https://github.com/Nayjest/llm-training-corpus-nsm/pull/400)).
+  The new kind `about` covers three kinds of question. «Розкажи про
+  котів.» gets the card's explication and what the worlds say of the
+  thing; a country gets its continent, capital and language. «Розкажи
+  щось цікаве.» gets one fact. A «why» with no text gets the answer the
+  explanations give, or «Не знаю.» where no world answers it.
+- **Typed questions and typos**
+  ([#404](https://github.com/Nayjest/llm-training-corpus-nsm/pull/404)).
+  A quarter of the chat records type their first question as people type
+  it. One typed question in five has one slip in a word of its wording:
+  «скажи, яка столииця анголи».
+- **Conversations**
+  ([#405](https://github.com/Nayjest/llm-training-corpus-nsm/pull/405)).
+  There are 1,200 conversations a language, up from 480, and half ask
+  about the chat itself. That includes the question before the last, the
+  last answer quoted, and how many questions there were.
+- **Arithmetic with its steps**
+  ([#406](https://github.com/Nayjest/llm-training-corpus-nsm/pull/406)).
+  Two operations are answered with their two steps: «2 × 5 = 10, 26 - 10
+  = 16. Отже, 16.». A two-digit sum typed in words gets its steps in
+  words.
+
 ## 0.15.0 - 2026-12-18
 
 The symbolic records say fifteen of their skills in words too: 600 more

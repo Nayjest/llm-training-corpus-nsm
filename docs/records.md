@@ -144,8 +144,8 @@ steps, the product first and brackets before it, then the number:
 > скільки буде три мінус два
 < Один.
 
-> скільки буде двадцять сім плюс п'ятдесят чотири
-< Сім плюс чотири — одинадцять, двадцять плюс п'ятдесят — сімдесят, сімдесят плюс одинадцять — вісімдесят один. Отже, вісімдесят один.
+> скільки буде одинадцять плюс вісімдесят вісім
+< Один плюс вісім — дев'ять, десять плюс вісімдесят — дев'яносто, дев'яносто плюс дев'ять — дев'яносто дев'ять. Отже, дев'яносто дев'ять.
 
 > 26 - 2 × 5
 < 2 × 5 = 10, 26 - 10 = 16. Отже, 16.
@@ -870,7 +870,7 @@ not known is asked in two wordings, written and typed. One typed
 question in five also has one slip in a word of its wording — two
 letters swapped, one dropped or one doubled — never in a place's name
 and never in a word the euphony may change (`nsm/core/typos.py`): «скажи,
-яка столлиця анголи». The answer stays what it was. `about`, the
+яка столииця анголи». The answer stays what it was. `about`, the
 openings of `hello` and the first question of `unknown`, `followup`
 and `form`, a quarter of whose records now type it, slip the same way,
 and the validators read a slipped question back as the one the grammar
@@ -890,10 +890,10 @@ that place with the place left out (`known.then`: «А якою мовою та�
 > Яка столиця США?
 < Вашингтон.
 
-> скажи, яка столлиця анголи
+> скажи, яка столииця анголи
 < Луанда.
 
-> which ity is the capital of bangladesh
+> which cty is the capital of bangladesh
 < Dhaka.
 
 > Яка столиця Канади?
@@ -1015,7 +1015,7 @@ derails a chat. 1,200 drawn per language:
 > Зараз сьома. Котра година буде через пів години?
 < Пів на восьму.
 > скільки 8 · (9 + 5)
-< 112.
+< 9 + 5 = 14, 8 · 14 = 112. Виходить 112.
 > назви столицю японії
 < Токіо.
 > До зустрічі!
