@@ -799,7 +799,12 @@ stories (`does`); then it invites a question. Asked what it likes or
 feels — «Ти любиш тепло?», «Що тобі подобається?», «Ти сумуєш?» — it
 gives one plain, honest answer in several wordings and asks back
 (`likes`, `no_likes`): «Я програма, у мене немає ні вподобань, ні
-почуттів. А ти?».
+почуттів. А ти?». Asked its name or whether it is a person — «Як твоє
+ім'я?», «Ти людина?» — it says it has no name, or is none, being a
+program (`name`, `no_name`; `human`, `not_human`), then what the corpus
+teaches and the invitation: «У мене немає імені: я програма.». The
+wordings leave out the bench's own («Як тебе звати?»), which asks it
+unseen.
 Three openings in ten are typed as people type them, lower case and
 with no final mark: «привіт, як справи», «hi, who are you». The user
 may also thank, say sorry, say «Добре»
@@ -822,7 +827,14 @@ text once:
 < I answer questions about a text, count, tell the time and the day, say what words mean, know the capitals of countries and tell stories. What would you like to know?
 
 > Як справи?
-< Усе гаразд, дякую. Що тебе цікавить?
+< Добре, дякую. Питай!
+…
+
+> Як твоє ім'я?
+< У мене немає імені: я програма. Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Що тебе цікавить?
+
+> Are you a real person?
+< No, I'm not a person, I'm a program. I can answer questions about a text, do sums, tell the time or the day of the week, say what a word means, name the capital of a country or tell a story. Ask me something.
 ```
 
 `nsm.audit` checks the `chat`, `unknown`, `followup`, `form` and `hello`

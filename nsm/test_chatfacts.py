@@ -96,7 +96,10 @@ class ChatFacts(unittest.TestCase):
             # «Як справи?» — «Усе гаразд, дякую.»; what it does only on
             # «Хто ти?» or «Що ти вмієш?»
             self.assertEqual(r.opener == "how", any(f in reply for f in lang.hello["fine"]))
-            self.assertEqual(r.opener in ("who", "what"), any(d in reply for d in lang.hello["does"]))
+            self.assertEqual(r.opener in ("who", "what", "name", "human"),
+                             any(d in reply for d in lang.hello["does"]))
+            self.assertEqual(r.opener == "name", any(n in reply for n in lang.hello["no_name"]))
+            self.assertEqual(r.opener == "human", any(n in reply for n in lang.hello["not_human"]))
             if r.opener == "likes":           # «Ти любиш тепло?» — no likes, «А ти?»
                 self.assertTrue(any(n in reply for n in lang.hello["no_likes"]), reply)
             else:
