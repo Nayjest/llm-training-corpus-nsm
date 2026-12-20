@@ -1016,8 +1016,8 @@ def placing(lang: Language) -> list[str]:
                  "ask_language", "in_continent", "farther", "ask_direction", "through",
                  "through_answer", "into", "which_river")
     gaps = [f"geography {key}: missing" for key in
-            templates + ("dirs", "cities", "countries", "continents", "languages", "rivers",
-                         "seas") if key not in table]
+            templates + ("places", "dirs", "cities", "countries", "continents", "languages",
+                         "rivers", "seas") if key not in table]
     if gaps:
         return gaps
     needed = {"cities": set(geography.COORDS), "countries": set(geography.CAPITAL),

@@ -429,6 +429,8 @@
     # two directions from one city in one sentence (core/together.py)
     tail: "na {dir} od {b:gen}"
     joined: {and: "{a} i {b}"}
+    # countries that speak one language, named together in one sentence
+    places: "{a} i {b}"
     river: "{river} płynie przez {city:acc} i wpada {sea}"
     ask_continent: "Na jakim kontynencie leży {city}?"
     ask_language: "W jakim języku mówi się {city:in}?"
@@ -455,6 +457,42 @@
       beijing: {nom: Pekin, gen: Pekinu, acc: Pekin, in: w Pekinie}
       seoul: {nom: Seul, gen: Seulu, acc: Seul, in: w Seulu}
       cairo: {nom: Kair, gen: Kairu, acc: Kair, in: w Kairze}
+      lisbon: {nom: Lizbona, gen: Lizbony, acc: Lizbonę, in: w Lizbonie}
+      zagreb: {nom: Zagrzeb, gen: Zagrzebia, acc: Zagrzeb, in: w Zagrzebiu}
+      stockholm: {nom: Sztokholm, gen: Sztokholmu, acc: Sztokholm, in: w Sztokholmie}
+      oslo: {nom: Oslo, gen: Oslo, acc: Oslo, in: w Oslo}
+      vienna: {nom: Wiedeń, gen: Wiednia, acc: Wiedeń, in: w Wiedniu}
+      prague: {nom: Praga, gen: Pragi, acc: Pragę, in: w Pradze}
+      budapest: {nom: Budapeszt, gen: Budapesztu, acc: Budapeszt, in: w Budapeszcie}
+      bucharest: {nom: Bukareszt, gen: Bukaresztu, acc: Bukareszt, in: w Bukareszcie}
+      copenhagen: {nom: Kopenhaga, gen: Kopenhagi, acc: Kopenhagę, in: w Kopenhadze}
+      sofia: {nom: Sofia, gen: Sofii, acc: Sofię, in: w Sofii}
+      ankara: {nom: Ankara, gen: Ankary, acc: Ankarę, in: w Ankarze}
+      tehran: {nom: Teheran, gen: Teheranu, acc: Teheran, in: w Teheranie}
+      baghdad: {nom: Bagdad, gen: Bagdadu, acc: Bagdad, in: w Bagdadzie}
+      riyadh: {nom: Rijad, gen: Rijadu, acc: Rijad, in: w Rijadzie}
+      dhaka: {nom: Dhaka, gen: Dhaki, acc: Dhakę, in: w Dhace}
+      ulaanbaatar: {nom: Ułan Bator, gen: Ułan Bator, acc: Ułan Bator, in: w Ułan Bator}
+      hanoi: {nom: Hanoi, gen: Hanoi, acc: Hanoi, in: w Hanoi}
+      bangkok: {nom: Bangkok, gen: Bangkoku, acc: Bangkok, in: w Bangkoku}
+      tripoli: {nom: Trypolis, gen: Trypolisu, acc: Trypolis, in: w Trypolisie}
+      dakar: {nom: Dakar, gen: Dakaru, acc: Dakar, in: w Dakarze}
+      accra: {nom: Akra, gen: Akry, acc: Akrę, in: w Akrze}
+      abuja: {nom: Abudża, gen: Abudży, acc: Abudżę, in: w Abudży}
+      addis_ababa: {nom: Addis Abeba, gen: Addis Abeby, acc: Addis Abebę, in: w Addis Abebie}
+      luanda: {nom: Luanda, gen: Luandy, acc: Luandę, in: w Luandzie}
+      maputo: {nom: Maputo, gen: Maputo, acc: Maputo, in: w Maputo}
+      mexico_city: {nom: miasto Meksyk, gen: miasta Meksyk, acc: miasto Meksyk, in: w mieście Meksyk}
+      havana: {nom: Hawana, gen: Hawany, acc: Hawanę, in: w Hawanie}
+      kingston: {nom: Kingston, gen: Kingstonu, acc: Kingston, in: w Kingstonie}
+      san_jose: {nom: San José, gen: San José, acc: San José, in: w San José}
+      bogota: {nom: Bogota, gen: Bogoty, acc: Bogotę, in: w Bogocie}
+      caracas: {nom: Caracas, gen: Caracas, acc: Caracas, in: w Caracas}
+      lima: {nom: Lima, gen: Limy, acc: Limę, in: w Limie}
+      santiago: {nom: Santiago, gen: Santiago, acc: Santiago, in: w Santiago}
+      montevideo: {nom: Montevideo, gen: Montevideo, acc: Montevideo, in: w Montevideo}
+      canberra: {nom: Canberra, gen: Canberry, acc: Canberrę, in: w Canberze}
+      wellington: {nom: Wellington, gen: Wellingtonu, acc: Wellington, in: w Wellingtonie}
     countries:
       ukraine: {nom: Ukraina, gen: Ukrainy, acc: Ukrainę, in: w Ukrainie}
       poland: {nom: Polska, gen: Polski, acc: Polskę, in: w Polsce}
@@ -470,12 +508,49 @@
       china: {nom: Chiny, gen: Chin, acc: Chiny, in: w Chinach}
       korea: {nom: Korea Południowa, gen: Korei Południowej, acc: Koreę Południową, in: w Korei Południowej}
       egypt: {nom: Egipt, gen: Egiptu, acc: Egipt, in: w Egipcie}
+      portugal: {nom: Portugalia, gen: Portugalii, acc: Portugalię, in: w Portugalii}
+      croatia: {nom: Chorwacja, gen: Chorwacji, acc: Chorwację, in: w Chorwacji}
+      sweden: {nom: Szwecja, gen: Szwecji, acc: Szwecję, in: w Szwecji}
+      norway: {nom: Norwegia, gen: Norwegii, acc: Norwegię, in: w Norwegii}
+      austria: {nom: Austria, gen: Austrii, acc: Austrię, in: w Austrii}
+      czechia: {nom: Czechy, gen: Czech, acc: Czechy, in: w Czechach}
+      hungary: {nom: Węgry, gen: Węgier, acc: Węgry, in: na Węgrzech}
+      romania: {nom: Rumunia, gen: Rumunii, acc: Rumunię, in: w Rumunii}
+      denmark: {nom: Dania, gen: Danii, acc: Danię, in: w Danii}
+      bulgaria: {nom: Bułgaria, gen: Bułgarii, acc: Bułgarię, in: w Bułgarii}
+      turkey: {nom: Turcja, gen: Turcji, acc: Turcję, in: w Turcji}
+      iran: {nom: Iran, gen: Iranu, acc: Iran, in: w Iranie}
+      iraq: {nom: Irak, gen: Iraku, acc: Irak, in: w Iraku}
+      saudi_arabia: {nom: Arabia Saudyjska, gen: Arabii Saudyjskiej, acc: Arabię Saudyjską, in: w Arabii Saudyjskiej}
+      bangladesh: {nom: Bangladesz, gen: Bangladeszu, acc: Bangladesz, in: w Bangladeszu}
+      mongolia: {nom: Mongolia, gen: Mongolii, acc: Mongolię, in: w Mongolii}
+      vietnam: {nom: Wietnam, gen: Wietnamu, acc: Wietnam, in: w Wietnamie}
+      thailand: {nom: Tajlandia, gen: Tajlandii, acc: Tajlandię, in: w Tajlandii}
+      libya: {nom: Libia, gen: Libii, acc: Libię, in: w Libii}
+      senegal: {nom: Senegal, gen: Senegalu, acc: Senegal, in: w Senegalu}
+      ghana: {nom: Ghana, gen: Ghany, acc: Ghanę, in: w Ghanie}
+      nigeria: {nom: Nigeria, gen: Nigerii, acc: Nigerię, in: w Nigerii}
+      ethiopia: {nom: Etiopia, gen: Etiopii, acc: Etiopię, in: w Etiopii}
+      angola: {nom: Angola, gen: Angoli, acc: Angolę, in: w Angoli}
+      mozambique: {nom: Mozambik, gen: Mozambiku, acc: Mozambik, in: w Mozambiku}
+      mexico: {nom: Meksyk, gen: Meksyku, acc: Meksyk, in: w Meksyku}
+      cuba: {nom: Kuba, gen: Kuby, acc: Kubę, in: na Kubie}
+      jamaica: {nom: Jamajka, gen: Jamajki, acc: Jamajkę, in: na Jamajce}
+      costa_rica: {nom: Kostaryka, gen: Kostaryki, acc: Kostarykę, in: w Kostaryce}
+      colombia: {nom: Kolumbia, gen: Kolumbii, acc: Kolumbię, in: w Kolumbii}
+      venezuela: {nom: Wenezuela, gen: Wenezueli, acc: Wenezuelę, in: w Wenezueli}
+      peru: {nom: Peru, gen: Peru, acc: Peru, in: w Peru}
+      chile: {nom: Chile, gen: Chile, acc: Chile, in: w Chile}
+      uruguay: {nom: Urugwaj, gen: Urugwaju, acc: Urugwaj, in: w Urugwaju}
+      australia: {nom: Australia, gen: Australii, acc: Australię, in: w Australii}
+      new_zealand: {nom: Nowa Zelandia, gen: Nowej Zelandii, acc: Nową Zelandię, in: w Nowej Zelandii}
     continents:
       europe: {in: w Europie}
       asia: {in: w Azji}
       africa: {in: w Afryce}
       north_america: {in: w Ameryce Północnej}
       south_america: {in: w Ameryce Południowej}
+      oceania: {in: w Oceanii}
     languages:
       ukrainian: po ukraińsku
       polish: po polsku
@@ -489,7 +564,22 @@
       chinese: po chińsku
       korean: po koreańsku
       arabic: po arabsku
-    rivers: {dnipro: Dniepr, vistula: Wisła, thames: Tamiza, seine: Sekwana, tiber: Tyber, nile: Nil}
+      croatian: po chorwacku
+      swedish: po szwedzku
+      norwegian: po norwesku
+      czech: po czesku
+      hungarian: po węgiersku
+      romanian: po rumuńsku
+      danish: po duńsku
+      bulgarian: po bułgarsku
+      turkish: po turecku
+      persian: po persku
+      bengali: po bengalsku
+      mongolian: po mongolsku
+      vietnamese: po wietnamsku
+      thai: po tajsku
+      amharic: po amharsku
+    rivers: {dnipro: Dniepr, vistula: Wisła, thames: Tamiza, seine: Sekwana, tiber: Tyber, nile: Nil, danube: Dunaj, tagus: Tag, chao_phraya: Menam, han: Han, potomac: Potomak}
     seas:
       black: do Morza Czarnego
       baltic: do Morza Bałtyckiego
@@ -497,6 +587,10 @@
       channel: do kanału La Manche
       tyrrhenian: do Morza Tyrreńskiego
       mediterranean: do Morza Śródziemnego
+      atlantic: do Oceanu Atlantyckiego
+      gulf_thailand: do Zatoki Tajlandzkiej
+      yellow: do Morza Żółtego
+      chesapeake: do Zatoki Chesapeake
   # History records (core/history.py): an event is said by `said` after
   # `event`'s year, named by `noun` in a question and an answer, by `gen`
   # where a question needs another form («від падіння Берлінського муру»);
@@ -3109,12 +3203,12 @@
     elsewhere:
       canada: {nom: Kanada, gen: Kanady}
       india: {nom: Indie, gen: Indii}
-      mexico: {nom: Meksyk, gen: Meksyku}
-      australia: {nom: Australia, gen: Australii}
-      turkey: {nom: Turcja, gen: Turcji}
-      sweden: {nom: Szwecja, gen: Szwecji}
-      norway: {nom: Norwegia, gen: Norwegii}
       greece: {nom: Grecja, gen: Grecji}
+      finland: {nom: Finlandia, gen: Finlandii}
+      switzerland: {nom: Szwajcaria, gen: Szwajcarii}
+      belgium: {nom: Belgia, gen: Belgii}
+      kenya: {nom: Kenia, gen: Kenii}
+      indonesia: {nom: Indonezja, gen: Indonezji}
     now:
       time: ["Która jest teraz godzina?", "Która godzina?"]
       day: ["Jaki dziś jest dzień?", "Jaki dziś dzień tygodnia?"]

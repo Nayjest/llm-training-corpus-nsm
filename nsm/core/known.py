@@ -55,7 +55,8 @@ THEN = {"capital": ("continent", "language"), "capital_of": ("continent", "langu
         "continent": ("language", "capital_of"), "language": ("continent", "capital_of"),
         "river": ("continent", "language")}
 # countries the world does not hold: a capital asked of them is not known
-ELSEWHERE = ("canada", "india", "mexico", "australia", "turkey", "sweden", "norway", "greece")
+ELSEWHERE = ("canada", "india", "greece", "finland", "switzerland", "belgium", "kenya",
+             "indonesia")
 NOW = ("time", "day", "date", "season")       # what «now» no text gives
 FACT_WORDINGS = 5                             # wordings of each fact, each written and typed
 CHECK_WORDINGS = 3                            # wordings of a yes or no, one record each

@@ -17,6 +17,42 @@
     china: beijing
     korea: seoul
     egypt: cairo
+    portugal: lisbon
+    croatia: zagreb
+    sweden: stockholm
+    norway: oslo
+    austria: vienna
+    czechia: prague
+    hungary: budapest
+    romania: bucharest
+    denmark: copenhagen
+    bulgaria: sofia
+    turkey: ankara
+    iran: tehran
+    iraq: baghdad
+    saudi_arabia: riyadh
+    bangladesh: dhaka
+    mongolia: ulaanbaatar
+    vietnam: hanoi
+    thailand: bangkok
+    libya: tripoli
+    senegal: dakar
+    ghana: accra
+    nigeria: abuja
+    ethiopia: addis_ababa
+    angola: luanda
+    mozambique: maputo
+    mexico: mexico_city
+    cuba: havana
+    jamaica: kingston
+    costa_rica: san_jose
+    colombia: bogota
+    venezuela: caracas
+    peru: lima
+    chile: santiago
+    uruguay: montevideo
+    australia: canberra
+    new_zealand: wellington
   # country: the continent it lies on
   continent:
     ukraine: europe
@@ -33,6 +69,42 @@
     china: asia
     korea: asia
     egypt: africa
+    portugal: europe
+    croatia: europe
+    sweden: europe
+    norway: europe
+    austria: europe
+    czechia: europe
+    hungary: europe
+    romania: europe
+    denmark: europe
+    bulgaria: europe
+    turkey: asia
+    iran: asia
+    iraq: asia
+    saudi_arabia: asia
+    bangladesh: asia
+    mongolia: asia
+    vietnam: asia
+    thailand: asia
+    libya: africa
+    senegal: africa
+    ghana: africa
+    nigeria: africa
+    ethiopia: africa
+    angola: africa
+    mozambique: africa
+    mexico: north_america
+    cuba: north_america
+    jamaica: north_america
+    costa_rica: north_america
+    colombia: south_america
+    venezuela: south_america
+    peru: south_america
+    chile: south_america
+    uruguay: south_america
+    australia: oceania
+    new_zealand: oceania
   # country: the language spoken there
   speaks:
     ukraine: ukrainian
@@ -49,6 +121,42 @@
     china: chinese
     korea: korean
     egypt: arabic
+    portugal: portuguese
+    croatia: croatian
+    sweden: swedish
+    norway: norwegian
+    austria: german
+    czechia: czech
+    hungary: hungarian
+    romania: romanian
+    denmark: danish
+    bulgaria: bulgarian
+    turkey: turkish
+    iran: persian
+    iraq: arabic
+    saudi_arabia: arabic
+    bangladesh: bengali
+    mongolia: mongolian
+    vietnam: vietnamese
+    thailand: thai
+    libya: arabic
+    senegal: french
+    ghana: english
+    nigeria: english
+    ethiopia: amharic
+    angola: portuguese
+    mozambique: portuguese
+    mexico: spanish
+    cuba: spanish
+    jamaica: english
+    costa_rica: spanish
+    colombia: spanish
+    venezuela: spanish
+    peru: spanish
+    chile: spanish
+    uruguay: spanish
+    australia: english
+    new_zealand: english
   # capital: latitude, longitude, degrees
   coords:
     kyiv: [50.45, 30.52]
@@ -65,6 +173,42 @@
     beijing: [39.90, 116.40]
     seoul: [37.57, 126.98]
     cairo: [30.04, 31.24]
+    lisbon: [38.72, -9.14]
+    zagreb: [45.81, 15.98]
+    stockholm: [59.33, 18.07]
+    oslo: [59.91, 10.75]
+    vienna: [48.21, 16.37]
+    prague: [50.08, 14.44]
+    budapest: [47.50, 19.04]
+    bucharest: [44.43, 26.10]
+    copenhagen: [55.68, 12.57]
+    sofia: [42.70, 23.32]
+    ankara: [39.93, 32.86]
+    tehran: [35.69, 51.39]
+    baghdad: [33.31, 44.37]
+    riyadh: [24.71, 46.68]
+    dhaka: [23.81, 90.41]
+    ulaanbaatar: [47.89, 106.91]
+    hanoi: [21.03, 105.85]
+    bangkok: [13.76, 100.50]
+    tripoli: [32.89, 13.19]
+    dakar: [14.72, -17.47]
+    accra: [5.60, -0.19]
+    abuja: [9.08, 7.40]
+    addis_ababa: [9.03, 38.74]
+    luanda: [-8.84, 13.23]
+    maputo: [-25.97, 32.57]
+    mexico_city: [19.43, -99.13]
+    havana: [23.11, -82.37]
+    kingston: [17.97, -76.79]
+    san_jose: [9.93, -84.08]
+    bogota: [4.71, -74.07]
+    caracas: [10.48, -66.90]
+    lima: [-12.05, -77.04]
+    santiago: [-33.45, -70.67]
+    montevideo: [-34.90, -56.16]
+    canberra: [-35.28, 149.13]
+    wellington: [-41.29, 174.78]
   # river: the capital it flows through, the sea it flows into
   rivers:
     dnipro: [kyiv, black]
@@ -73,8 +217,13 @@
     seine: [paris, channel]
     tiber: [rome, tyrrhenian]
     nile: [cairo, mediterranean]
-  # rivers that flow through more than one capital (the Nile: Cairo, Khartoum)
-  many_capitals: [nile]
+    danube: [vienna, black]
+    tagus: [lisbon, atlantic]
+    chao_phraya: [bangkok, gulf_thailand]
+    han: [seoul, yellow]
+    potomac: [washington, chesapeake]
+  # rivers that flow through more than one capital (the Nile: Cairo, Khartoum; the Danube: Vienna, Budapest)
+  many_capitals: [nile, danube]
   rules:
     inverse: {north: south, south: north, east: west, west: east}
     transitive: [north, south, east, west]

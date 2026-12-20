@@ -34,6 +34,14 @@ class Together(unittest.TestCase):
                  geography.Fact("direction", "rome", "london", "south"))
         self.assertEqual(geography.facts_line(en, facts), "Rome lies north of Seoul and south of London.")
 
+    def test_geography_names_the_countries_of_one_language_together(self):
+        facts = (geography.Fact("speaks", "spain", "spanish"), geography.Fact("speaks", "cuba", "spanish"),
+                 geography.Fact("speaks", "egypt", "arabic"))
+        self.assertEqual(geography.facts_line(Language.load("uk"), facts),
+                         "В Іспанії та на Кубі говорять іспанською. В Єгипті говорять арабською.")
+        self.assertEqual(geography.facts_line(Language.load("en"), facts),
+                         "In Spain and in Cuba people speak Spanish. In Egypt people speak Arabic.")
+
     def test_relation_lists_the_people_of_one_verb(self):
         for code in LANGS:
             lang = Language.load(code)

@@ -1668,11 +1668,17 @@ def geographies(lang: Language) -> list[str]:
                 for w in g.AXES]
              + [g.Fact("river", r, c, s) for r in g.RIVERS for c in cities for s in seas])
     known = {g.told(lang, g.sentence(lang, f)) + ".": f for f in facts}
+    # two countries of one language in one sentence, as the world has them
+    both = {g.said_together(lang, pair): pair for pair in
+            ((g.Fact("speaks", a, n), g.Fact("speaks", b, n)) for a, n in g.LANGUAGE.items()
+             for b, m in g.LANGUAGE.items() if a != b and m == n)}
     found = []
     for r, text in records_of(g, lang):
         story, *qa = text.split("\n")
-        said = read_together(known, story, lambda fs: g.said_together(lang, fs),
-                             lambda f: (f.a, f.kind) if f.kind == "direction" else f, most=2)
+        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+        said = [both.get(s) or read_together(known, s, lambda fs: g.said_together(lang, fs),
+                                             g.subject, most=2) for s in sentences]
+        said = None if None in said else tuple(f for fs in said for f in fs)
         if said is None or g.facts_line(lang, said) != story:
             found.append(f"geography: a sentence that is no fact: «{story}»")
             continue

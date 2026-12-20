@@ -67,7 +67,7 @@ class Known(unittest.TestCase):
         self.assertIn("> Яке місто — столиця Польщі?\n< Варшава.", uk)
         self.assertIn("> яка столиця польщі\n< Варшава.", uk)
         self.assertIn("> Це правда, що Бразиліа — столиця Аргентини?\n< Ні, Буенос-Айрес.", uk)
-        self.assertIn("> Скажи, яка столиця Аргентини.\n< Буенос-Айрес.\n> А США?\n< Вашингтон.\n"
+        self.assertIn("> Яка столиця Чехії?\n< Прага.\n> А Австралії?\n< Канберра.\n"
                       "> А якою мовою там говорять?\n< Англійською.", uk)
         en = [t for _, t in known.records(Language.load("en"))]
         self.assertIn("> Is it true that Brasília is the capital of Argentina?\n< No, Buenos Aires is.", en)
