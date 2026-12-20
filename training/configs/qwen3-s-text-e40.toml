@@ -1,0 +1,37 @@
+# Skills over text (training/skills-over-text.md): the control at size S with 40 epochs of text.
+# The corpus for 40 epochs and no skills.
+name = "qwen3-s-text-e40"
+
+[model]
+arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4              # full multi-head attention
+head_dim = 64
+ffn = 768                 # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
+digits = true             # every digit a token of its own, in every arm (F19)
+weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release
+
+[train]
+epochs = 40               # of the corpus; skill rows come on top of them, so the steps follow
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2            # epochs between evaluations; the last two epochs always evaluate
+eval_steps = 250          # and every 250 steps: text curves, and the records each skill had when it passed
+eval_types = true         # each evaluation also sums bits and answers per record type: natural text apart
+eval_numbers = true       # and by the numbers natural records hold: in digits, in words, none (Q5)
