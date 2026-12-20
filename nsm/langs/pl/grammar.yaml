@@ -240,6 +240,8 @@
     # a sum in words as people type it, lower case and with no mark:
     # «два плюс два»; said of each sum beside the operation's own
     typed: {add: ["{a} plus {b}", "ile to jest {a} plus {b}"], sub: ["{a} minus {b}", "ile to jest {a} minus {b}"], mul: ["{a} razy {b}", "ile to jest {a} razy {b}"], div: ["ile to jest {a} podzielić przez {b}"]}
+    # a sum typed in words is answered with its steps in words, then `so`
+    steps: {step: "{x} {op} {y} to {z}", add: plus, sub: minus}
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["·", "*", "×", "razy"], div: [":", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "Ile to jest {expr}?", "Ile wynosi {expr}?", "Oblicz {expr}.", "Ile będzie {expr}?"]

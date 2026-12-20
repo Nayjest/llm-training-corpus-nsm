@@ -189,6 +189,8 @@
     # a sum in words as people type it, lower case and with no mark:
     # «два плюс два»; said of each sum beside the operation's own
     typed: {add: ["{a} más {b}", "cuánto es {a} más {b}"], sub: ["{a} menos {b}", "cuánto es {a} menos {b}"], mul: ["{a} por {b}", "cuánto es {a} por {b}"], div: ["cuánto es {a} entre {b}"]}
+    # a sum typed in words is answered with its steps in words, then `so`
+    steps: {step: "{x} {op} {y} son {z}", add: más, sub: menos}
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "·", "por"], div: [":", "/", "÷"]}
       ask: ["{expr}", "{expr}{gap}=", "¿Cuánto es {expr}?", "{expr}, ¿cuánto es?", "Calcula {expr}.", "¿Cuánto da {expr}?"]

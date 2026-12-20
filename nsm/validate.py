@@ -1245,12 +1245,44 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
         phrases |= {tuple(WORD.findall(form.lower())): int(n) for form in _leaves(numeral)}
     phrases |= {tuple(WORD.findall(arithmetic.number(lang, n).lower())): n
                 for n in range(1, arithmetic.BIG + 1)}
+    # a sum typed in words may be answered with its steps in words
+    g = lang.arithmetic.get("steps", {})
+    step_at = re.compile(re.escape(g.get("step", "")).replace(re.escape("{x}"), "(.+?)")
+                         .replace(re.escape("{y}"), "(.+?)").replace(re.escape("{z}"), "(.+)")
+                         .replace(re.escape("{op}"), "(" + "|".join(re.escape(g.get(o, o)) for o in ("add", "sub")) + ")"))
+    by_word = {g.get("add"): "add", g.get("sub"): "sub"}
+    so_said = lang.arithmetic["digits"]["so"]
+    so_said = [so_said] if isinstance(so_said, str) else list(so_said)
+
+    def worked(said: str, expected: int) -> bool:
+        """Steps in words, each worked out again, the last giving what `so` says."""
+        steps, _, so = said.rpartition(". ")
+        last = None
+        for step in steps.split(", "):
+            m = step_at.fullmatch(step[:1].lower() + step[1:])
+            numbers = [_numbers(m.group(i), phrases) for i in (1, 3, 4)] if m else []
+            if not m or any(len(n) != 1 for n in numbers):
+                return False
+            (x,), (y,), (z,) = numbers
+            if OPERATION[by_word[m.group(2)]](x, y) != z:
+                return False
+            last = z
+        word = arithmetic.number(lang, expected)
+        return (len(steps.split(", ")) >= 2 and last == expected
+                and so in {lang.fill(v.format(n=arithmetic.HOLE)).replace(arithmetic.HOLE, word) for v in so_said})
+
     found = []
     for s in arithmetic.sums(library, random.Random(seed)):
         for template in arithmetic.templates(lang, s.op, s.past_ten):
             text = roster.plain(lang, arithmetic.render(roster.marked(lang), s, template, library))
             asked, said = text.split("\n")
             question, answer = _numbers(asked, phrases), _numbers(said, phrases)
+            if s.op in ("add", "sub") and ", " in said and arithmetic.typed(lang, template, s.op):
+                expected = OPERATION[s.op](*question) if len(question) == 2 else None
+                if (question != [s.a, s.b] or expected is None or max(question) < arithmetic.TOP
+                        or not worked(said[2:], expected)):
+                    found.append(f"arithmetic: steps in words the numbers do not give: «{text}»")
+                continue
             if s.op == "parity":
                 odd = "odd" if question and question[0] % 2 else "even"
                 right = not answer and said[2:].rstrip(".").lower() == \
@@ -1336,6 +1368,7 @@ def mixed_sums(lang: Language) -> list[str]:
     times = {sign: "*" for sign in g["signs"]["mul"] if not sign.isalpha()}
     ops = {g["signs"]["add"][0]: "+", **{sign: "-" for sign in g["signs"]["sub"]}, **times}
     token = re.compile(r"\d+|[()]|" + "|".join(map(re.escape, sorted(ops, key=len, reverse=True))))
+    step_at = re.compile(r"(\d+) (" + "|".join(map(re.escape, ops)) + r") (\d+) = (\d+)")
     expression = re.compile(r"[(\d][\d()" + re.escape("".join(ops)) + r" ]*[\d)]")
     found = []
     for m in arithmetic.mixed():
@@ -1349,9 +1382,19 @@ def mixed_sums(lang: Language) -> list[str]:
             value = _arithmetic(tree.body)
         except (SyntaxError, ValueError):
             value = None
+        # two steps, the product or the brackets first, then what they give
+        steps, _, so = said[2:].partition(". ")
+        done = [step_at.fullmatch(step) for step in steps.split(", ")]
+        first = "+-" if "(" in python else "*"
+        right = (len(done) == 2 and all(done) and value is not None
+                 and all(_arithmetic(ast.parse(f"{d.group(1)}{ops[d.group(2)]}{d.group(3)}", mode="eval").body)
+                         == int(d.group(4)) for d in done)
+                 and ops[done[0].group(2)] in first and int(done[1].group(4)) == value
+                 and so in {lang.fill(v.format(n=arithmetic.HOLE)).replace(arithmetic.HOLE, str(value))
+                            for v in ([g["so"]] if isinstance(g["so"], str) else g["so"])})
         if (asked[2:] not in {arithmetic.said_frame(lang, f, expr, gap) for f in arithmetic.asks(lang)}
                 or python.count("*") != 1 or not (python.count("+") + python.count("-")) == 1
-                or value is None or said != f"< {value}."):
+                or not right):
             found.append(f"arithmetic, two operations: not what the expression gives: «{text}»")
     return found
 

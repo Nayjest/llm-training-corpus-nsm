@@ -239,6 +239,8 @@
     # a sum in words as people type it, lower case and with no mark:
     # «два плюс два»; said of each sum beside the operation's own
     typed: {add: ["{a} плюс {b}", "скільки буде {a} плюс {b}"], sub: ["{a} мінус {b}", "скільки буде {a} мінус {b}"], mul: ["{a} на {b}", "скільки буде {a} на {b}"], div: ["скільки буде {a} поділити на {b}"]}
+    # a sum typed in words is answered with its steps in words, then `so`
+    steps: {step: "{x} {op} {y} — {z}", add: плюс, sub: мінус}
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["·", "*", "×", "на"], div: [":", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "Скільки буде {expr}?", "{expr} — це скільки?", "Порахуй: {expr}", "Скільки це — {expr}?"]
