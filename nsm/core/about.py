@@ -13,6 +13,12 @@ asked with no text.
     > Розкажи щось цікаве.
     < Дунай тече через Відень і впадає в Чорне море.
 
+    > Чому вночі погано видно?
+    < Бо вночі темно, а коли темно, погано видно.
+
+    > Чому трава зелена?
+    < Не знаю.
+
 A chat kind (docs/proposals/chat-gaps.md §3, D2). The reply to «tell me
 about X» is what the corpus holds about X: a concept card's
 explication, as `meaning` says it, then what the worlds say of the
@@ -23,7 +29,12 @@ Two to four sentences: a card whose explication and facts would make
 more, or one sentence alone, is not asked about. «Tell me something interesting»
 gets one fact of the worlds, every fact once: a capital, a continent, a
 language, a river, a thing alive or made of something, a rule of
-core/explain.py.
+core/explain.py. «Why» with no text is asked of what the explanations
+and the science records answer after a text — a time's effect through
+its state, a living thing's trait, what a thing's material does — and
+answered as they answer it; a «why» no world answers («Чому трава
+зелена?», the grammar's `about.why_unknown`) gets «Не знаю.», as
+core/known.py answers what it does not hold.
 
 Each card and country is asked in every wording of the grammar's
 `about.ask` — not the bench's own («Що ти знаєш про котів?»), which
@@ -46,11 +57,15 @@ from functools import cache
 from nsm.core import explain, geography, meaning, science
 from nsm.core.realize import Language, capitalized, casual, opened
 
-KINDS = ("card", "country", "fact")
+KINDS = ("card", "country", "fact", "why", "why_not")
 LINES = (2, 4)             # sentences a reply says, at least and at most
 TYPED = 0.25               # how often a question is typed as people type it
 ASKS = 3                   # wordings of `about.ask`, each language
 FACT_WORDINGS = 3          # wordings of `about.fact`, each language
+WHY_UNKNOWN = 8            # «why» questions no world answers, each language
+# the cards each of them names, in the order of `about.why_unknown`: «Чому
+# трава зелена?» says grass and green, «Чому коти муркочуть?» cats
+UNKNOWN_SAYS = (("grass", "green"), ("sea",), (), ("rain",), ("cat",), ("moon", "fall"), (), ())
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,7 +208,26 @@ def made() -> list[Record]:
     for key in facts():
         rng = random.Random(f"about:fact:{key}")
         out.append(Record("fact", key, rng.randrange(FACT_WORDINGS), rng.random() < TYPED))
+    # a «why» asked bare, written and typed; one no world answers, «Не знаю.»
+    out += [Record("why", key, 0, typed) for key in whys() for typed in (False, True)]
+    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(2), typed)
+            for n in range(WHY_UNKNOWN) for typed in (False, True)]
     return out
+
+
+def whys() -> tuple[str, ...]:
+    """Every «why» the worlds answer, by id: a time's effect
+    (core/explain.py), a living thing's trait or what a thing's material
+    does (core/science.py)."""
+    return (tuple(f"explain:{a}:{b}:{c}" for a, b, c in explain.chains())
+            + tuple(f"science:{k}:{w}" for k, w in science.whys()))
+
+
+def why(lang: Language, key: str) -> tuple[str, str]:
+    """A «why» and its answer, as the explanations and the science
+    records ask and answer it after a text, unfilled."""
+    kind, *rest = key.split(":")
+    return explain.why(lang, *rest) if kind == "explain" else science.why(lang, *rest)
 
 
 # --- the text ---------------------------------------------------------------
@@ -212,12 +246,20 @@ def about_form(lang: Language, r: Record) -> str:
 
 def question(lang: Language, r: Record) -> str:
     g = lang.about
+    if r.kind == "why":
+        return written(lang, why(lang, r.key)[0], r.typed)
+    if r.kind == "why_not":
+        return written(lang, variant_list(g["why_unknown"])[int(r.key)], r.typed)
     if r.kind == "fact":
         return written(lang, variant_list(g["fact"])[r.wording], r.typed)
     return written(lang, variant_list(g["ask"])[r.wording].format(about=about_form(lang, r)), r.typed)
 
 
 def reply(lang: Language, r: Record) -> str:
+    if r.kind == "why":
+        return told(lang, why(lang, r.key)[1])
+    if r.kind == "why_not":
+        return variant_list(lang.known["dont_know"])[r.wording]
     if r.kind == "fact":
         return fact(lang, r.key)
     if r.kind == "country":
