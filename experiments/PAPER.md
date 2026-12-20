@@ -2,7 +2,7 @@
 
 *Draft. Every number comes from the result files of the experiments it
 names; [RESULTS.md](RESULTS.md) has the same findings as sixteen practical
-rules, and [README.md](README.md) indexes them (F1–F26).*
+rules, and [README.md](README.md) indexes them (F1–F27).*
 
 ## Abstract
 
@@ -37,7 +37,9 @@ as digits raise the text's answers that say a number by 7–10 points;
 problems in digits alone do not. Together, twice the text, a strict
 mastery gate and problems in words pass 71 of 79 skills at 128,000
 records a skill, for about 1% of the text's bits per character and no
-answers lost.
+answers lost. With three times the text they cost nothing: 69 skills
+pass, the text is modelled better than by text alone at the same epochs,
+and every answer is kept or better.
 
 ## 1. Questions
 
@@ -100,7 +102,7 @@ above, at 90% on 512 held-out records each.
 
 **Compute.** Rented RTX 3090s: about $14 for the catalogue experiments
 (C1–C3, written steps, S1), $7 for the multiplication ones, $3 for the
-limits of one pass (S2), and $20 for the main model (66 runs).
+limits of one pass (S2), and $27 for the main model (78 runs).
 
 ## 3. Results
 
@@ -293,7 +295,9 @@ In the main model, the larger size learns more of the same 79 skills
 from the same records: S (8.9M) passes 41 / 58 / 68 at 8,000 / 32,000 /
 128,000 records a skill, and XS (4.5M) 31 / 53 / 61. `progressions_next`,
 which the 0.86M model never learns alone, passes at 8.9M (94–96% at
-128,000 records).
+128,000 records). Trained alone at the same depth and width (8 layers ×
+256, 10,000 steps, one seed), it reaches only 88%, so depth and width
+alone do not explain the pass.
 
 ### 3.6 Text: problems in words help it, problems in digits do not
 
@@ -304,7 +308,7 @@ fixed budget. At 0.87% of tokens they were neutral for the text; at 5%
 they cost about twice their share of its loss (F10). Here the skills
 come on top of the text, and the problems of 15 kinds are also written
 in words, as the text says its numbers («три телефони»). Results at S,
-three seeds, against text alone at the same epochs (F22, F24, F25):
+three seeds, against text alone at the same epochs (F22, F24–F27):
 
 | skill records a skill | text epochs | skills of 79 | text bpc, thousandths | text answers, points | answers that say a number, points |
 |---|---:|---:|---:|---:|---:|
@@ -318,8 +322,10 @@ three seeds, against text alone at the same epochs (F22, F24, F25):
 | 32,000, digits | 20 | 55.7 | **−0.8** | −0.3 | −0.9 |
 | 32,000, digits and words, gated | 20 | 57.3 | **−0.7** | −0.1 | +1.4 |
 | 128,000, digits and words, gated | 20 | **71.0** | +2.2 | −0.0 | +3.2 |
+| 128,000, digits and words, gated | 30 | 69.0 | **−5.3** | +0.2 | +2.3 |
+| 128,000, digits and words, gated | 40 | 69.0 | **−11.5** | +0.1 | +2.7 |
 
-Five things follow:
+Six things follow:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
   alone.
@@ -334,14 +340,25 @@ Five things follow:
 - **Wrong answers transfer too.** The control with every answer wrong
   costs 3.3 points of number answers. Measured against it alone, the
   digits arm would seem to transfer by 3.5 points.
-- **The best settings add up.** The last two rows put 20 epochs of
-  text, the strict gate and problems in words in one arm (F26). At
+- **The best settings add up.** The two gated rows at 20 epochs put 20
+  epochs of text, the strict gate and problems in words in one arm (F26). At
   128,000 records a skill it passes 71.0 skills in every seed, the most
   of any arm. It costs the text 2.2 thousandths of a bit, against 19.5
   at 10 epochs, and loses no answers. Against text alone at 10 epochs
   it gets 3.2 points more of the text's answers right, and 15.9 more of
   the answers that say a number. Twice the text alone already lifts those from 60.4% to
   73.1%, so the words add less on top of it (+3.2).
+- **With more text the skills cost nothing.** Text alone answers more
+  with every epoch but models the text worse: from 10 to 40 epochs its
+  bits per character rise from 0.192 to 0.206 while it gets 5.1 points
+  more of the text's answers and 19.0 more of the answers that say a
+  number. With the skills at 128,000 records a skill the text declines
+  less: 5.3 thousandths of a bit better than text alone at 30 epochs
+  and 11.5 at 40, most on records without numbers, with every answer
+  kept or better (F27). At 30 epochs the text is modelled as well as by
+  text alone at 20 (0.1929), with 1.3 / 3.3 / 6.5 points more of valid,
+  probe and number answers, and 69 skills pass: two fewer than at 20
+  epochs, most often `partition`.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -425,7 +442,8 @@ simpler skills' lines instead of teaching prerequisites first; mix skills
 uniformly, or gate mastery at 97% twice; use at least two layers; split
 numbers into digits in the tokenizer; train the lengths you need. For a
 general model: add the skills on top of the text in records a skill,
-with enough text epochs that they cost it nothing; spread them over the
+with enough text epochs that they cost it nothing (30 at 8.9M and
+128,000 records a skill); spread them over the
 whole run under a strict gate; write the problems in words as well as
 in digits; and never let a wrong answer into the data. These
 rules already shape the corpus (`nsm/core/symbolic.py`, datasets 0.14.0
@@ -448,11 +466,12 @@ and 0.15.0) and its training stream (`training/`).
 - `progressions_next` is not learned at 0.86M (76–86%), even with its
   sums and differences of three digits or more written in columns: one
   of up to 35 lines goes wrong, most often a digit taken from the wrong
-  place. It is learned at 8.9M.
+  place. It is learned in the 8.9M main model, but not alone at the
+  same depth and width (88% at best after 10,000 steps, one seed).
 - The main model's results come from one corpus version, two sizes and
-  three seeds an arm. Whether more than 20 epochs of text make 128,000
-  records a skill free is not measured yet; at 20 they cost 2.2
-  thousandths of a bit
+  three seeds an arm. More epochs repeat the same text: whether more
+  distinct text, rather than 30 epochs of the same, makes 128,000
+  records a skill free as well is not measured
   ([training/skills-over-text.md](../training/skills-over-text.md)).
 - The transfer to text is measured on the corpus's own held-out
   records, synthetic like the training data, not on human-written text.
@@ -473,7 +492,7 @@ The other launches are `cloud-c2.yml`, `cloud-c3.yml` (and `-c3b`),
 [skill_unlock](skill_unlock/README.md); every result file is committed.
 The main model's runs are `python -m training.cloud up
 training/cloud-skills-over-text.yml` (and
-`-recipe.yml`), and their tables and figure
+`-recipe.yml`, `-epochs.yml`), and their tables and figure
 `python -m training.skills_over_text.analyze`; each run's metrics, config
 and final summary are committed in `training/runs/` (the per-token losses
 and answers are not, for size).

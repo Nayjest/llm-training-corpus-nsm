@@ -25,7 +25,9 @@ All three ran in one launch on 2026-12-18: 60 runs, $17 on RTX 3090s
 at vast.ai (more than the $9–12 estimated: the gated and ordered arms
 evaluate more slowly, and machines that never answered were paid for).
 The recipe, every stage's winner in one arm, ran on 2026-12-19: 6 runs,
-$2.54.
+$2.54. The recipe at 128,000 with 30 and 40 epochs of text, beside text
+alone at the same epochs, ran on 2026-12-20: 12 runs, $7.19 (one run
+moved midway from a machine that trained at half speed).
 The tables are in [skills_over_text/results.md](skills_over_text/results.md),
 made by `python -m training.skills_over_text.analyze`; section 6 keeps
 what I expected before the runs.
@@ -81,18 +83,43 @@ what I expected before the runs.
    - Twice the text alone already answers 73.1% of number answers
      (60.4% at 10 epochs). So the words add less on top of it: +3.2
      instead of +10.2.
+7. **More text: the 128,000 recipe at 30 and 40 epochs.** Three seeds
+   each, beside text alone at the same epochs.
+   - Text alone answers more with every epoch and models the text
+     worse: at 10 / 20 / 30 / 40 epochs, bpc 0.1919 / 0.1929 / 0.1983 /
+     0.2058; valid answers 81.6 / 84.8 / 85.9 / 86.6; probe 76.6 /
+     78.4 / 79.4 / 79.9; number answers 60.4 / 73.1 / 77.2 / 79.4.
+   - With the skills the text worsens less: bpc −5.3 thousandths at 30
+     epochs and −11.5 at 40 against text alone at the same epochs: most
+     on records without numbers (−11.4 and −17.2), least on records
+     with numbers in digits (−0.9 and −5.4). Answers are kept or better:
+     valid +0.2 / +0.1, probe +2.3 / +2.1, number answers +2.3 / +2.7.
+     Both arms pass the text test.
+   - Both pass 69.0 skills (71.0 at 20 epochs): skills passed at 20
+     epochs fall below 90% in some seeds, `partition` most (0.98 at 20
+     epochs, 0.73 and 0.67 at 30 and 40). Kinds in words: 9.7 and 9.3
+     of 15.
+   - The 30-epoch recipe models the text as well as text alone at 20
+     epochs (bpc 0.1929 for both) and answers 1.3 / 3.3 / 6.5 points
+     more of valid / probe / number answers, with 69 skills. The
+     40-epoch recipe answers the most of any arm: 86.7 / 82.0 / 82.1.
+   - The recipe takes 1.7–2.1 times the GPU time of text alone at the
+     same epochs (136 against 66 minutes at 30 epochs).
 
 By section 4's rules: E\* = 20 epochs of text; `gated` replaces `even`;
 the notation is digits and words. The recipe at 32,000 passes the text
 test. At 128,000 it fails it on bpc alone (+2.2 against +1.0), with
-every answer kept or better. Stage 1b (512,000) is not triggered,
+every answer kept or better, at 20 epochs of text, and passes it at 30
+and 40 (item 7). With 30 epochs of text, 128,000 records a skill cost
+the text nothing. Stage 1b (512,000) is not triggered,
 since 128,000 fails the text test at 10 epochs. Stage 3b (scrambled at
 128,000) is triggered: `r128k-words` gains on number answers over
 `r128k`. Given item 5, text alone is the control that matters, and 3b
 adds little.
 
-The recipe at 128,000 never passes eight skills. `partition` and
-`insert_after_marked` now pass. The other eight of the ten below remain.
+The recipe at 128,000 never passes eight skills, the same eight at 20,
+30 and 40 epochs of text. `partition` and `insert_after_marked` now
+pass. The other eight of the ten below remain.
 It also never passes five kinds in words: `div_mod_words`,
 `is_prime_words`, `sub_small_words`, `progressions_words` and
 `div_rem_words`.
@@ -624,5 +651,7 @@ NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills.Smoke     # two tiny r
 python -m training.cloud up training/cloud-skills-over-text.yml      # stages 1, 2 and 3
 python -m training.cloud up training/cloud-skills-over-text-r512k.yml     # stage 1b, if needed
 python -m training.cloud up training/cloud-skills-over-text-r128k-scr.yml # stage 3b, if needed
+python -m training.cloud up training/cloud-skills-over-text-recipe.yml    # the recipe in one arm
+python -m training.cloud up training/cloud-skills-over-text-epochs.yml    # the 128k recipe at 30 and 40 epochs
 python -m training.bench <run>                                       # each final model's bench
 ```
