@@ -128,9 +128,10 @@ what I expected before the runs.
      5.3 kinds in words. An answer starts right and goes on as prose:
      `77+50=70+50=120: I have the first, then los demás.` where the
      record says `77+50=70+50=120 ; 7+0=7 ; 77+50=127.` Answers of
-     several steps fall from 0.98–1.00 to 0.00 (`add_column`,
-     `binary_trace`, `mul_large_scratch`, `copy_arrow`). The phase
-     reads the corpus's records only, never a skill row.
+     several parts fall from 0.98–1.00 to 0.00: steps (`add_column`,
+     `binary_trace`, `mul_large_scratch`) and chains (`copy_arrow`,
+     `9 -> 5 -> 5 -> 1.`). The phase reads the corpus's records only,
+     never a skill row.
    - The chat phase buys little here. Before it, 452–455 of the 455
      bench turns already end with `<|end|>`. It lowers the bench of
      both arms by 4–8 cases and raises bpc in the chat template by
