@@ -13,7 +13,7 @@ import random
 import re
 import unittest
 
-from nsm.core import arithmetic, chatfacts, conversation, known
+from nsm.core import about, arithmetic, chatfacts, conversation, known
 from nsm.core.realize import Language
 from nsm.core.story import Library
 
@@ -26,6 +26,7 @@ def texts(code: str) -> list[str]:
     lang, library = Language.load(code), Library.load()
     return ([t for kind in CHATS for _, t in chatfacts.records(lang, kind)]
             + [t for _, t in known.records(lang)] + [t for _, t in conversation.records(lang)]
+            + [t for _, t in about.records(lang)]
             + [t for _, t in arithmetic.records(lang, library, random.Random(0))])
 
 
