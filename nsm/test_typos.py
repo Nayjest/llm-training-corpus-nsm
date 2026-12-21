@@ -2,15 +2,20 @@
 
 A typed question's one slip (core/typos.py): two letters swapped, one
 dropped or one doubled, in one frame word, one typed question in five;
-read back as the question the grammar asks.
+read back as the question the grammar asks. A story's or a talk's
+questions are typed one record in four, in every form a story takes.
 """
 
 from __future__ import annotations
 
+import random
 import unittest
 
-from nsm.core import about, chatfacts, known, typos
+from nsm.core import about, chatfacts, forms, known, talk, typos
+from nsm.core import names as roster
 from nsm.core.realize import Language
+from nsm.core.story import Library, generate
+from nsm.validate import typed_back
 
 LANGS = ("uk", "en", "es", "pl")
 
@@ -59,6 +64,32 @@ class Typos(unittest.TestCase):
             made = chatfacts.made("form")
             share = sum(r.typed for r in made) / len(made)
             self.assertTrue(0.18 < share < 0.32, (code, share))
+
+
+    def test_story_and_talk_questions_typed_in_every_form_read_back(self) -> None:
+        library = Library.load()
+        rng = random.Random(3)
+        names = sorted(library.scenarios)
+        scenes = [generate(library, random.Random(f"{name}/{i}"), name) for name in names for i in range(2)]
+        talks = [talk.draw(library, rng) for _ in range(60)]
+        for code in ("uk", "en"):
+            lang = Language.load(code)
+            marked = roster.marked(lang)
+            slipped = 0
+            for n, scene in enumerate(scenes):
+                if not marked.supports(library.scenarios[scene.pattern], library.actions):
+                    continue
+                told = forms.render(marked, scene, random.Random(n))
+                self.assertEqual(typed_back(lang, scene.pattern, told, str(n)), [])
+                said = typos.typed(marked, told, str(n), always=True)
+                self.assertNotEqual(said, told)
+                slipped += said != typos.typed(marked, told, str(n), always=True, slips=False)
+            self.assertGreater(slipped, 0, code)
+            for n, said in enumerate(talks):
+                told = talk.render(marked, said, random.Random(n))
+                self.assertEqual(typed_back(lang, said.pattern, told, f"talk/{n}"), [])
+        shares = [typos.typed(marked, "x\n> Q?", str(n)) != "x\n> Q?" for n in range(2000)]
+        self.assertTrue(0.2 < sum(shares) / len(shares) < 0.3)
 
 
 if __name__ == "__main__":

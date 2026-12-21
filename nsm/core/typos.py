@@ -14,6 +14,10 @@ a word the answer quotes: two letters next to each other swapped, one
 dropped, or one doubled. The answer stays what it was. A word must
 have four letters or more to slip, so it stays recognizable.
 
+A story's or a talk's questions are typed so too, one record in four
+(`TYPED`): every question of it, the text it asks of as written
+(`typed`).
+
 The draw is made from the record itself (`slipped`): whether it slips,
 which word and how, so no other draw of the record moves. The
 validator reads a slipped question back with `Reader`: it is the one
@@ -28,6 +32,7 @@ import re
 from functools import cache
 
 SLIP = 0.2                 # of the typed questions, how many have one slip
+TYPED = 0.25               # stories and talks: how often a record's questions are typed
 LETTERS = 4                # a word slips only with this many letters or more
 WORD = re.compile(r"^[^\W\d_]+(?:['’][^\W\d_]+)*$")
 SLOT = re.compile(r"\{[^{}]*\}")
@@ -75,11 +80,14 @@ def eligible(text: str, frame: frozenset[str]) -> list[int]:
             if WORD.match(w) and len(w) >= LETTERS and w.lower() in frame]
 
 
-def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = frozenset()) -> str:
+def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = frozenset(),
+            ends: bool = False) -> str:
     """The typed question as typed: one time in SLIP with one slip in one
     of its frame words, drawn from `key` (the record) alone; never a slip
     that is a word itself (`words`, the language's `lexicon`): "what"
-    is not "hat"."""
+    is not "hat". `ends` — the word keeps its first and last letters,
+    where names are put in after the slip: the euphony chooses again
+    next to them, and «попросив у Павла» is «попросви в Павла»."""
     rng = random.Random(f"slip:{key}")
     if rng.random() >= SLIP:
         return text
@@ -90,7 +98,8 @@ def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = 
     # only a slip of this word alone: «poowiedz» is «powiedz» and «opowiedz» both
     said = text.split(" ")
     clean = [v for v in variants(said[i]) if sources(frame).get(v) == {said[i].lower()}
-             and v not in frame and v not in words]
+             and v not in frame and v not in words
+             and (not ends or (v[0], v[-1]) == (said[i][0], said[i][-1]))]
     if not clean:
         return text
     said[i] = rng.choice(clean)
@@ -159,3 +168,30 @@ def steady(lang, words: frozenset[str]) -> frozenset[str]:
                     for before in ("та", "кіт", "la", "el"))
                 and lang.fill(f"{w} та").split(" ")[0] == w)
     return frozenset(w for w in words if same(w))
+
+
+@cache
+def asked(code: str) -> frozenset[str]:
+    """The frame words of the questions after a story or a talk, and of
+    the request for a story: the words a slip may fall in."""
+    from nsm.core.realize import Language
+    lang = Language.load(code)
+    return steady(lang, vocabulary([lang.questions, lang.forms]))
+
+
+def typed(lang, text: str, key: str, always: bool = False, slips: bool = True) -> str:
+    """A story's or a talk's questions as people type them, one record in
+    TYPED drawn from `key` alone: every line the user says («> …») in
+    lower case and with no final mark, one in SLIP of them with a slip.
+    The text and the answers stay as written. `always` — typed whatever
+    the draw; `slips` — with no slips, as the validator reads them back."""
+    from nsm.core.realize import casual
+    if not always and random.Random(f"typed:{key}").random() >= TYPED:
+        return text
+    frame, words = asked(lang.code), lexicon(lang.code)
+    lines = text.split("\n")
+    for n, line in enumerate(lines):
+        if line.startswith("> "):
+            said = casual(line[2:])
+            lines[n] = "> " + (slipped(said, frame, f"{key}:{n}", words, ends=True) if slips else said)
+    return "\n".join(lines)

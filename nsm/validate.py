@@ -4020,6 +4020,7 @@ def talks(lang: Language, library: Library, seed: int) -> list[str]:
         said = talk.draw(library, rng, layout, kinds[i // len(talk.LAYOUTS) % len(kinds)])
         text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
         found += _talk(lang, said, roster.plain(lang, text))
+        found += typed_back(lang, f"talk ({said.layout}, {said.pattern})", text, f"talk/{i}")
     # a scene's feeling told as a short text (`cause`), never drawn with
     # a layout given: talks of feeling drawn as a release draws them
     told = 0
@@ -4270,13 +4271,36 @@ def check(lang: Language, library: Library, name: str, seed: int,
     for scene in scenes:
         # rendering is the costly part, and without a `rng` it is the same
         # every time: once for all the checks that read the text
-        text = roster.plain(lang, roster.marked(lang).render(scene, with_questions=False))
+        told = roster.marked(lang).render(scene)
+        text = roster.plain(lang, told.split("\n> ", 1)[0])
         found += (traits(lang, scene, library, text)
                   + kinds(lang, scene, library, text)
                   + early_pronouns(lang, scene, text)
                   + thin_text(lang, scene, text) + broken_slots(lang, scene, text)
-                  + layouts(lang, scene))
+                  + layouts(lang, scene)
+                  + typed_back(lang, f"{name}", told, repr(scene.props)))
     return sorted(set(found))
+
+
+def typed_back(lang: Language, where: str, told: str, key: str) -> list[str]:
+    """A story's or a talk's questions typed (core/typos.py), each read
+    back as the question written: the same line in lower case with no
+    final mark, or one that differs from it by one slip in one frame
+    word, and no other question of the record; the rest as written.
+    `told` — the marked text as written."""
+    marked = roster.marked(lang)
+    written = roster.plain(lang, typos.typed(marked, told, key, always=True, slips=False)).split("\n")
+    said = roster.plain(lang, typos.typed(marked, told, key, always=True)).split("\n")
+    reader = typos.Reader([line[2:] for line in written if line.startswith("> ")], typos.asked(lang.code))
+    found = []
+    if len(said) != len(written):
+        return [f"{where}: typed questions change the lines"]
+    for a, b in zip(written, said):
+        if a.startswith("> ") and reader.read(b[2:]) != a[2:]:
+            found.append(f"{where}: a typed question not read back as written: «{b}» for «{a}»")
+        elif not a.startswith("> ") and a != b:
+            found.append(f"{where}: a line not a question changed when typed: «{b}»")
+    return found
 
 
 def chatted(lang: Language, kind: str) -> list[str]:
