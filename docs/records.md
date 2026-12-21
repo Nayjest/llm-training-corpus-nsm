@@ -874,7 +874,11 @@ and never in a word the euphony may change (`nsm/core/typos.py`): «скажи,
 openings of `hello` and the first question of `unknown`, `followup`
 and `form`, a quarter of whose records now type it, slip the same way,
 and the validators read a slipped question back as the one the grammar
-asks.
+asks. A story's or a talk's questions are typed too, one record in four,
+every question of it, the text as written: «чому Тарас засмутився». A
+slip there keeps the word's first and last letters, as the names put in
+after it make the euphony choose again next to them («попросив у
+Павла», never «попросви в Павла»).
 
 A capital, a continent or a language is also offered for a yes or no
 (`known.check`, three wordings): the world's own or another of the same

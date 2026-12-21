@@ -177,7 +177,7 @@ from collections import Counter
 from pathlib import Path
 
 from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
-from nsm.core import arithmetic, forms, meaning, talk
+from nsm.core import arithmetic, forms, meaning, talk, typos
 from nsm.core import names as naming
 from nsm.core.kinds import ONE_PASS, RECORDS
 from nsm.core import words as word_records
@@ -288,10 +288,12 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # what the release may hold out: a green book, a scenario's thing
         tags = shown_traits(scene.props) | {f"scene:{scene.pattern}"}
         # the telling has its own draws: a change in how one text is told
-        # (one more variant, one join less) leaves the scene as it was
+        # (one more variant, one join less) leaves the scene as it was;
+        # one record in four has its questions typed (core/typos.py)
         told = seeded(base, kind, i, "told")
         item = Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(lang, scene)),
-                    text=forms.render(marked, scene, told), tags=tags)
+                    text=typos.typed(marked, forms.render(marked, scene, told), f"{base}/{kind}/{i}"),
+                    tags=tags)
         items.append(told_of(item, seeded(base, kind, i, "names"), naming.context(scene)))
 
     uk_types = [t for t in types if t in UK_ONLY]
@@ -372,7 +374,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             said = talk.draw(library, seeded(base, "talk", i))
             told = seeded(base, "talk", i, "told")
             item = Item(type="talk", layer=level_of(world_ids(said)),
-                        text=talk.render(marked, said, told),
+                        text=typos.typed(marked, talk.render(marked, said, told), f"{base}/talk/{i}"),
                         tags=shown_traits(said.props) | {f"scene:{said.pattern}"})
             items.append(told_of(item, seeded(base, "talk", i, "names"), "child"))
 

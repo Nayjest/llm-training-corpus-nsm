@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from nsm.core import forms, names, yamlio
-from nsm.core.realize import NOT_CASES, SLOT, Language
+from nsm.core.realize import NOT_CASES, SLOT, Language, casual
 from nsm.core.story import Library
 
 REPO = Path(__file__).resolve().parent.parent
@@ -99,10 +99,13 @@ class Masks:
                    for ending in table.values()}
         titles = {form.lower().rstrip(".") for group in lang.naming.get("titles", {}).values()
                   for title in group for key, form in title.items() if key in names.CASES}
+        # a question typed as people type it (core/typos.py) is the same question
+        firsts = [lang.questions[k] for k in ("first", "greeted")]
+        frames = forms.listed(lang.forms.get("asked_first", ()))
         return cls(people, frozenset(things), frozenset(colours),
                    frozenset((lang.answers["yes"], lang.answers["no"])),
-                   tuple(_matching(lang.questions[k]) for k in ("first", "greeted")),
-                   tuple(forms.listed(lang.forms.get("asked_first", ()))), frozenset(titles))
+                   tuple(_matching(t) for t in [*firsts, *map(casual, firsts)]),
+                   tuple([*frames, *map(casual, frames)]), frozenset(titles))
 
     def runs(self, line: str) -> list[tuple[str, list[str]]]:
         """The line as its pieces: a person — the words in a row that name
