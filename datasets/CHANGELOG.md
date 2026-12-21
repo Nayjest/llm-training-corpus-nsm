@@ -13,6 +13,24 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.17.0 - 2026-12-21
+
+The rest of the chat gaps of docs/proposals/chat-gaps.md: the questions
+after a story or a talk typed as people type them, and conversations
+that ask what the corpus knows of a thing.
+
+- **Typed questions after a text**
+  ([#408](https://github.com/Nayjest/llm-training-corpus-nsm/pull/408)).
+  One story or talk record in four has every question typed: lower
+  case, no final mark, and one typed question in five with a slip
+  («хто попрросив в Алевтини телефон»). The text and the answers stay
+  as written.
+- **What it knows of a thing, in a conversation**
+  ([#409](https://github.com/Nayjest/llm-training-corpus-nsm/pull/409)).
+  Half the time, a question of `known` in a conversation is one of
+  `about` instead: 211 of the 1,200 chats a language. `about` no longer
+  asks about Python and ASCII, names of code in another script.
+
 ## 0.16.0 - 2026-12-21
 
 The chat gaps of docs/proposals/chat-gaps.md: facts asked in every
