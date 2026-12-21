@@ -27,7 +27,10 @@ evaluate more slowly, and machines that never answered were paid for).
 The recipe, every stage's winner in one arm, ran on 2026-12-19: 6 runs,
 $2.54. The recipe at 128,000 with 30 and 40 epochs of text, beside text
 alone at the same epochs, ran on 2026-12-20: 12 runs, $7.19 (one run
-moved midway from a machine that trained at half speed).
+moved midway from a machine that trained at half speed). The chat
+check, the 30-epoch recipe in the chat model against the same without
+skills, ran the same night: 6 runs, $3.28 (one run moved from a slow
+machine).
 The tables are in [skills_over_text/results.md](skills_over_text/results.md),
 made by `python -m training.skills_over_text.analyze`; section 6 keeps
 what I expected before the runs.
@@ -105,6 +108,42 @@ what I expected before the runs.
      40-epoch recipe answers the most of any arm: 86.7 / 82.0 / 82.1.
    - The recipe takes 1.7–2.1 times the GPU time of text alone at the
      same epochs (136 against 66 minutes at 30 epochs).
+8. **The chat model.** The 30-epoch recipe with the chat model's
+   layouts (each record read in the chat, corpus or plain layout; a
+   skill row in chat or corpus) and its chat phase (2% more steps on
+   the chat layout alone, the loss on assistant turns), against the
+   same without skills; three seeds each, $3.28. The run's evaluations
+   end before the chat phase, so both models are also asked in the
+   chat template, after the phase and before it
+   ([chat_eval.py](skills_over_text/chat_eval.py), `training.bench
+   --chat`).
+   - Before the chat phase the recipe does what it does without
+     layouts. It passes 70.0 skills and 9.3 of 15 kinds in words, and
+     keeps the text: bpc −3.4 thousandths, valid answers +0.1, probe
+     +2.3, number answers +4.7. Asked in the chat template it passes
+     71.0 and answers more: valid +2.1, probe +4.0, number answers
+     +12.4. The bench in chat passes 219.3 of 455 cases against 175.7
+     (+47, +39, +45 by seed).
+   - The chat phase erases half the skills: 71.0 → 40.7, and 9.0 →
+     5.3 kinds in words. An answer starts right and goes on as prose:
+     `77+50=70+50=120: I have the first, then los demás.` where the
+     record says `77+50=70+50=120 ; 7+0=7 ; 77+50=127.` Answers of
+     several parts fall from 0.98–1.00 to 0.00: steps (`add_column`,
+     `binary_trace`, `mul_large_scratch`) and chains (`copy_arrow`,
+     `9 -> 5 -> 5 -> 1.`). The phase reads the corpus's records only,
+     never a skill row.
+   - The chat phase buys little here. Before it, 452–455 of the 455
+     bench turns already end with `<|end|>`. It lowers the bench of
+     both arms by 4–8 cases and raises bpc in the chat template by
+     40–55 thousandths (the loss is on assistant turns only). It adds
+     2.3 points of valid answers to text alone and 0.6 to the recipe.
+   - After the chat phase the recipe still answers more than text
+     alone: the bench in chat 211.7 against 172.0 (+47, +47, +25 by
+     seed), valid +0.4, probe +3.1, number answers +6.0. A third of
+     the bench's gain is on its symbolic cases (12.7 of 39.7), a third
+     on chat (13.7), and the rest is the net of the natural skills: 16
+     gain (`belief` and `names` +2.3, `count` and `relation` +2.0, …),
+     5 lose (`why` −2.3, `people` −1.0, …).
 
 By section 4's rules: E\* = 20 epochs of text; `gated` replaces `even`;
 the notation is digits and words. The recipe at 32,000 passes the text
@@ -112,7 +151,9 @@ test. At 128,000 it fails it on bpc alone (+2.2 against +1.0), with
 every answer kept or better, at 20 epochs of text, and passes it at 30
 and 40 (item 7). With 30 epochs of text, 128,000 records a skill cost
 the text nothing. That is now the main model:
-[configs/qwen3-s.toml](configs/qwen3-s.toml). Stage 1b (512,000) is not triggered,
+[configs/qwen3-s.toml](configs/qwen3-s.toml). In the chat model the
+same recipe passes about 40 more of the bench's 455 cases in chat,
+and the chat phase as it stands erases half its skills (item 8). Stage 1b (512,000) is not triggered,
 since 128,000 fails the text test at 10 epochs. Stage 3b (scrambled at
 128,000) is triggered: `r128k-words` gains on number answers over
 `r128k`. Given item 5, text alone is the control that matters, and 3b
@@ -634,13 +675,10 @@ in fewer steps.
   slightly smaller, never wrong.
 - Two sizes. "Model size is key" needs at least a third point; M
   (17.3M) at the chosen recipe is the next one.
-- The corpus layout only. The chat runs (`qwen3-s-c`) read layouts and
-  a chat phase. **The chat check** puts the recipe into them:
-  `qwen3-s-c-r128k-e30-words-gated` (the recipe with `qwen3-s-c`'s
-  layouts and chat phase; a skill row is read in the chat or the corpus
-  layout, never plain) against `qwen3-s-c-text-e30` (the same without
-  skills), three seeds each. It is measured as the other arms are, and
-  also by the answers in the chat layout and the bench in chat.
+- The chat check (item 8) ran one chat phase, the chat model's: the
+  corpus's records only. A phase with skill rows in it, or no phase at
+  all, is not run. The model before the phase is its best epoch: the
+  last for the recipe, 28–29 of 30 for text alone.
 - Three seeds, Student's t with two degrees of freedom: thresholds of
   section 4 are set near the spread foundations measured, so a small
   real cost can pass as none.
@@ -659,5 +697,8 @@ python -m training.cloud up training/cloud-skills-over-text-r128k-scr.yml # stag
 python -m training.cloud up training/cloud-skills-over-text-recipe.yml    # the recipe in one arm
 python -m training.cloud up training/cloud-skills-over-text-epochs.yml    # the 128k recipe at 30 and 40 epochs
 python -m training.cloud up training/cloud-skills-over-text-chat.yml      # the chat check
+python -m training.skills_over_text.chat_eval <run>                  # a chat run asked in the chat template
+python -m training.skills_over_text.chat_eval <run> --weights best   # the same before its chat phase
+python -m training.bench <run> --chat                                # the bench in chat (and --weights best)
 python -m training.bench <run>                                       # each final model's bench
 ```

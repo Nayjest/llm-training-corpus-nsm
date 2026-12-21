@@ -326,6 +326,25 @@ are optimiser steps at batch 256.
     probe / number answers. At 40 it answers the most of any arm: 86.7 /
     82.0 / 82.1. It takes 1.7–2.1 times the GPU time of text alone at
     the same epochs.
+- **F28. In the chat model the skills help the chat, and its chat
+  phase erases half of them.** The F27 recipe at 30 epochs with the
+  chat model's layouts and chat phase, against the same without skills;
+  three seeds each, $3.28. Both models asked in the chat template too
+  (`training/skills_over_text/chat_eval.py`, `training.bench --chat`).
+  - Before the chat phase it is F27 again: 70.0 skills, bpc −3.4
+    thousandths, valid +0.1, probe +2.3, number answers +4.7. In the
+    chat template it passes 71.0 skills, answers valid +2.1, probe +4.0
+    and number answers +12.4, and the bench in chat passes 219.3 of 455
+    cases against 175.7.
+  - The chat phase (2% more steps, chat layout, the corpus's records
+    only) leaves 40.7 skills: answers start right and go on as prose.
+    Answers of several steps fall from about 1.00 to 0.00. Turns
+    already end before the phase (452–455 of 455), and it lowers the
+    bench of both arms by 4–8 cases.
+  - After the phase the recipe still passes 39.7 more bench cases in
+    chat (211.7 against 172.0; +47, +47, +25 by seed): 12.7 symbolic,
+    13.7 chat, the rest natural. Valid +0.4, probe +3.1, number answers
+    +6.0.
 
 ## Rules for every experiment
 
@@ -411,10 +430,12 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    C2–C3 use digit-place positions.
 6. **Scale check.** One model of 12M parameters or more on the one-pass
    boundary, where Deng et al. 2024 say it must start to move.
-7. **Skills over text in the main model.** *Done (F22–F27): the strict
+7. **Skills over text in the main model.** *Done (F22–F28): the strict
    gate, in digits and words. At 32,000 records a skill and 20 epochs of
    text this keeps the text; at 128,000 it passes 71 of 79 for +2.2
-   thousandths of a bit at 20 epochs, and 69 for nothing at 30
+   thousandths of a bit at 20 epochs, and 69 for nothing at 30. In the
+   chat model it adds about 40 of 455 bench cases in chat, and the chat
+   phase must not leave the skills out
    ([training/skills-over-text.md](../training/skills-over-text.md)).*
    The 79 skills of `nsm.core.symbolic` in `qwen3-s` and `qwen3-xs`, on
    top of the corpus's text, sized in records a skill, digits apart in
@@ -426,5 +447,5 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    number text: does symbolic training help natural text when it shares
    its notation (F10's open question)? Measured in skills passing at the
    end with the text kept against its control. About 46 GPU-hours,
-   $17 in the end, $2.54 for the recipe in one arm and $7.19 for it at
-   30 and 40 epochs.
+   $17 in the end, $2.54 for the recipe in one arm, $7.19 for it at
+   30 and 40 epochs and $3.28 for the chat check.

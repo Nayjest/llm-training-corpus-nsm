@@ -1,15 +1,15 @@
 # What the skill experiments found, in practice
 
-Sixteen rules for building symbolic skill data and training small models
+Seventeen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F27)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F28)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through
 arithmetic, number bases, brackets and expressions to progressions, a
 ring and Collatz steps. Each skill is generated fresh, held out by a key
 of its inputs, and trained on a small GPT (0.03–6.4M parameters). Rules
-12 and 14–16 come from the main model (8.9M parameters), which learns
+12 and 14–17 come from the main model (8.9M parameters), which learns
 the skills on top of its four-language text.
 
 ## The rules
@@ -29,14 +29,16 @@ the skills on top of its four-language text.
 | 11 | **Train the lengths you need.** A skill is learned at any length it is trained on; it does not reach lengths it has not seen. | Trained at one size, 41 of 52 size-dependent skills are learned at every size, the longest included. At twice the trained length, 0 of 29 copy and edit skills pass, with rotary, no or randomised positions (F14, F21) | the corpus generators draw lengths up to what the model must handle |
 | 12 | **Write the problems in words as well as in digits.** In digits alone they do not help natural text. | Answers in the text that say a number: +6.9 points at 32,000 records a skill with the 15 kinds in words, +10.2 at 128,000; in digits alone +0.1 and −5.2 (F24, F10) | `[skills] notation = "both"` in `training/` |
 | 13 | **Know what one pass computes; write steps for the rest.** | The answer alone is learned for sums and differences to 6 × 6 digits, quotients and remainders only when the quotient has one digit, products to about 3 × 3 (F20, F6) | the symbolic kinds with steps (0.14.0) |
-| 14 | **Add the skills on top of the text, counted in records a skill, and train enough text that they cost nothing.** | At 8.9M a skill passes at a median of 3,700–8,400 records, 14 times fewer than at 0.8M alone. 32,000 a skill pass 58 of 79; with 10 epochs of text they cost +4.3 thousandths of a bit, with 20 epochs nothing. With 20 epochs, the gate and words, 128,000 a skill pass 71 of 79 for +2.2 thousandths and no answers lost; with 30 epochs they pass 69 and model the text 5.3 thousandths better than text alone, every answer kept (F22, F26, F27) | `training/configs/qwen3-s.toml`: 30 epochs of text, 128,000 records a skill |
+| 14 | **Add the skills on top of the text, counted in records a skill, and train enough text that they cost nothing.** | At 8.9M a skill passes at a median of 3,700–8,400 records, 14 times fewer than at 0.8M alone. 32,000 a skill pass 58 of 79; with 10 epochs of text they cost +4.3 thousandths of a bit, with 20 epochs nothing. With 20 epochs, the gate and words, 128,000 a skill pass 71 of 79 for +2.2 thousandths and no answers lost; with 30 epochs they pass 69 and model the text 5.3 thousandths better than text alone, every answer kept. In the chat model they add about 40 of 455 bench cases in chat (F22, F26–F28) | `training/configs/qwen3-s.toml`: 30 epochs of text, 128,000 records a skill |
 | 15 | **Spread the skills over the whole run under a strict mastery gate.** No final phase, no blocks. | Gated 61.0 skills, even 58.0, at the same cost to the text. A final phase passes 63.7 at ten times the cost; blocks pass 43.3 and forget 16.7 (F23) | `[skills] schedule = "gated"` |
 | 16 | **Never let a wrong answer into the data.** | Records with wrong answers cost 3.1–3.3 points of the text's number answers (F25) | the validator answers every question again from the text |
+| 17 | **Keep the skills in every phase of training.** A phase without them erases them. | The chat model's chat phase, 2% more steps on the corpus's records alone, takes the recipe from 71.0 to 40.7 skills in the chat template; answers of several steps fall from about 1.00 to 0.00. Turns already ended without it (F28) | not yet: `qwen3-s-c` still has that phase |
 
 ## What is still open
 
 - More epochs repeat the same text: from 10 to 40 epochs text alone answers 5.1 points more and models the text 14 thousandths of a bit worse, and the skills only slow that (F27). Whether more distinct text gives the answers without the cost is untested.
 - Eight skills the recipe does not pass at 128,000. Three are answers one pass cannot compute (`mul_large`, `binary_enc`, `div_mod`); their written-steps kinds pass, so the answer-only kinds can go. Five need more records (`is_prime`, `ring_multiturn`, `digit_prod`, `hex_dec`, `gcd_small`). Five kinds in words do not pass either, `sub_small_words` and `div_mod_words` among them. The same eight stay at 30 and 40 epochs of text.
+- The chat model's chat phase: with skill rows in it, or no phase at all (rule 17). Before the phase its turns already end, so dropping it may cost nothing (F28).
 - Length generalisation for the main model (rule 11).
 
 ## Charts
