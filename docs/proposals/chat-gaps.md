@@ -4,7 +4,9 @@ Status: **accepted** (2026-12-18, PR #383): the owner took every
 decision of §8 as proposed. They follow the rule of [chat
 turns](chat-turns.md) §6: the most diverse, high-quality dataset at
 once, for a model that talks adequately on general topics as soon as
-possible. The work follows §8, one PR each, the bench first.
+possible. The work follows §8, one PR each, the bench first. Built in
+datasets 0.16.0 and 0.17.0: §4's questions after a text in #408, and
+`about` in conversations in #409.
 
 The best chat model so far is M on datasets 0.13.0
 (`2026-12-17_qwen3-m-c_d0.13.0_s0`, 17.3M parameters). Asked in the chat

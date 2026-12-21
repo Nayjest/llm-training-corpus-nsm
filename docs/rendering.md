@@ -246,17 +246,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Silas | Two eggs |
-| Erlene Ham | Nine eggs |
-Erlene gave Silas six more eggs.
-> Who gave Silas six more eggs?
-< Erlene.
-> How many eggs does Erlene have?
-< Three eggs.
-> How many eggs does Silas have?
-< Eight eggs.
-> Who has more eggs, Silas or Erlene?
-< Silas.
+| Gus | Nine plums |
+| Huey | Two plums |
+Huey gave Gus one more plum.
+> Who gave Gus one more plum?
+< Huey.
+> How many plums does Huey have?
+< One plum.
+> How many plums does Gus have?
+< Ten plums.
+> Who has more plums, Gus or Huey?
+< Gus.
 ```
 
 A summary (`forms.summary`) keeps the text as it is and asks for a
@@ -279,17 +279,13 @@ steps, such as the second of two gifts. A retelling that would name a
 thing twice, or take more than 24 words, is not made.
 
 ```text
-Біля Єпистими лежала книжка, яку дуже хотів Добромир Марценюк. Єпистима взяла її й сховала. Тож Добромир не міг бачити її. Він не знав, де книжка, і довго шукав її. Нарешті він знайшов її й тепер знав, де вона. Він зрадів.
+Груша лежала біля Анатолії. Фабіо дуже хотів з'їсти її. Анатолія взяла її й сховала. Тому Фабіо не міг бачити її. Він не знав, де груша. Довго шукав її й нарешті знайшов. Він зрадів.
 > Перекажи коротко, що сталося.
-< Єпистима взяла книжку й сховала, а Добромир довго шукав її й нарешті знайшов.
-> Чому Добромир не міг бачити книжки?
-< Бо Єпистима сховала книжку.
-> Хто взяв книжку?
-< Єпистима.
-> Як почувається Добромир?
-< Радіє.
-> Чому Добромир почувається добре?
-< Бо Добромир знайшов книжку.
+< Анатолія взяла грушу й сховала, а Фабіо довго шукав її й нарешті знайшов.
+> Чому Фабіо не міг бачити груші?
+< Бо Анатолія сховала грушу.
+> Хто взяв грушу?
+< Анатолія.
 ```
 
 A dialogue (`forms.dialogue`) is the story as its two people say it,
@@ -317,15 +313,15 @@ tell.
 > Хто знайшов морквину?
 < Адам.
 
-“Gussie Yeomans, I looked for the carrot for a long time!”
-“Theron Duhon, I hid it.”
+“Judson Keyes, I looked for the key for a long time!”
+“Leo, I hid it.”
 “And I finally found it!”
-> Who hid the carrot?
-< Yeomans.
-> Who looked for the carrot for a long time?
-< Mr. Duhon.
-> Who found the carrot?
-< Mr. Duhon.
+> Who looked for the key for a long time?
+< Leo.
+> Who hid the key?
+< Judson.
+> Who found the key?
+< Leo.
 ```
 
 A story told on request (`forms.told`) is the answer to «Розкажи
