@@ -1,8 +1,8 @@
 # What a small transformer needs to learn 81 elementary symbolic skills: data, steps, order and size
 
 *Draft. Every number comes from the result files of the experiments it
-names; [RESULTS.md](RESULTS.md) has the same findings as sixteen practical
-rules, and [README.md](README.md) indexes them (F1–F27).*
+names; [RESULTS.md](RESULTS.md) has the same findings as seventeen practical
+rules, and [README.md](README.md) indexes them (F1–F28).*
 
 ## Abstract
 
@@ -39,7 +39,9 @@ mastery gate and problems in words pass 71 of 79 skills at 128,000
 records a skill, for about 1% of the text's bits per character and no
 answers lost. With three times the text they cost nothing: 69 skills
 pass, the text is modelled better than by text alone at the same epochs,
-and every answer is kept or better.
+and every answer is kept or better. In a chat model the same skills pass
+about 40 more of 455 benchmark cases asked in chat, but a final phase of
+chat records without them erases half of them.
 
 ## 1. Questions
 
@@ -102,7 +104,7 @@ above, at 90% on 512 held-out records each.
 
 **Compute.** Rented RTX 3090s: about $14 for the catalogue experiments
 (C1–C3, written steps, S1), $7 for the multiplication ones, $3 for the
-limits of one pass (S2), and $27 for the main model (78 runs).
+limits of one pass (S2), and $30 for the main model (84 runs).
 
 ## 3. Results
 
@@ -308,7 +310,7 @@ fixed budget. At 0.87% of tokens they were neutral for the text; at 5%
 they cost about twice their share of its loss (F10). Here the skills
 come on top of the text, and the problems of 15 kinds are also written
 in words, as the text says its numbers («три телефони»). Results at S,
-three seeds, against text alone at the same epochs (F22, F24–F27):
+three seeds, against text alone at the same epochs (F22, F24–F28):
 
 | skill records a skill | text epochs | skills of 79 | text bpc, thousandths | text answers, points | answers that say a number, points |
 |---|---:|---:|---:|---:|---:|
@@ -325,7 +327,7 @@ three seeds, against text alone at the same epochs (F22, F24–F27):
 | 128,000, digits and words, gated | 30 | 69.0 | **−5.3** | +0.2 | +2.3 |
 | 128,000, digits and words, gated | 40 | 69.0 | **−11.5** | +0.1 | +2.7 |
 
-Six things follow:
+Seven things follow:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
   alone.
@@ -359,6 +361,18 @@ Six things follow:
   text alone at 20 (0.1929), with 1.3 / 3.3 / 6.5 points more of valid,
   probe and number answers, and 69 skills pass: two fewer than at 20
   epochs, most often `partition`.
+- **In a chat model the skills help the chat, unless a last phase
+  leaves them out.** The 30-epoch recipe in the chat model (each record
+  read as chat turns, as a record, or as plain text, then a chat phase
+  of 2% more steps on chat turns alone) against the same without skills
+  (F28). Before the chat phase, asked in the chat template, it passes
+  71 skills, answers 4.0 points more of probe and 12.4 more of the
+  answers that say a number, and passes 219 of the benchmark's 455
+  cases asked in chat against 176. The chat phase reads the corpus's
+  records only and leaves 41 skills: an answer of several steps starts
+  right and goes on as prose. After it the recipe still passes 212
+  cases against 172, a third of the gain on symbolic cases, a third on
+  chat, the rest on natural ones. Turns already ended before the phase.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -445,7 +459,8 @@ general model: add the skills on top of the text in records a skill,
 with enough text epochs that they cost it nothing (30 at 8.9M and
 128,000 records a skill); spread them over the
 whole run under a strict gate; write the problems in words as well as
-in digits; and never let a wrong answer into the data. These
+in digits; never let a wrong answer into the data; and keep the skills
+in every phase, a chat phase included. These
 rules already shape the corpus (`nsm/core/symbolic.py`, datasets 0.14.0
 and 0.15.0) and its training stream (`training/`), and the main model's
 config trains with them (`training/configs/qwen3-s.toml`).
@@ -474,6 +489,10 @@ config trains with them (`training/configs/qwen3-s.toml`).
   distinct text, rather than 30 epochs of the same, makes 128,000
   records a skill free as well is not measured
   ([training/skills-over-text.md](../training/skills-over-text.md)).
+- The chat model was run with one chat phase, without skill rows; a
+  phase with them, or none, is not measured. Its model before the phase
+  is the best epoch: the last for the recipe, 28–29 of 30 for text
+  alone.
 - The transfer to text is measured on the corpus's own held-out
   records, synthetic like the training data, not on human-written text.
 
@@ -493,8 +512,10 @@ The other launches are `cloud-c2.yml`, `cloud-c3.yml` (and `-c3b`),
 [skill_unlock](skill_unlock/README.md); every result file is committed.
 The main model's runs are `python -m training.cloud up
 training/cloud-skills-over-text.yml` (and
-`-recipe.yml`, `-epochs.yml`), and their tables and figure
-`python -m training.skills_over_text.analyze`; each run's metrics, config
+`-recipe.yml`, `-epochs.yml`, `-chat.yml`), and their tables and figure
+`python -m training.skills_over_text.analyze` (the chat runs asked in
+the chat template by `training.skills_over_text.chat_eval` and
+`training.bench --chat` first); each run's metrics, config
 and final summary are committed in `training/runs/` (the per-token losses
 and answers are not, for size).
 
