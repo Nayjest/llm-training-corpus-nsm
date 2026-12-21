@@ -51,6 +51,8 @@ give.
 from __future__ import annotations
 
 import random
+import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from functools import cache
 
@@ -146,18 +148,34 @@ def split(text: str) -> list[str]:
 @cache
 def cards() -> tuple[str, ...]:
     """The cards asked about: those every language names with an `about`
-    form, whose reply has LINES sentences in every language."""
+    form, whose reply has LINES sentences in every language, and named
+    in each language's own script: «ASCII» is a name of code, no chat
+    kind's word in Ukrainian (nsm/test_language.py)."""
     codes = ("uk", "en", "es", "pl")
     named = [{e.id: e for e in meaning.entries(c) if e.index == 0 and e.about} for c in codes]
     found = []
     for e in meaning.entries("en"):
         if e.index or not all(e.id in n for n in named):
             continue
+        if not all(_own_script(n, n[e.id]) for n in named):
+            continue
         sizes = {len(n[e.id].lines) for n in named}
         world = len(world_ids(e.id))
         if all(LINES[0] <= s + world <= LINES[1] for s in sizes):
             found.append(e.id)
     return tuple(found)
+
+
+def _script(text: str) -> set[str]:
+    """The scripts of a text's letters: «LATIN», «CYRILLIC»."""
+    return {unicodedata.name(c, "").split(" ")[0] for c in text if c.isalpha()}
+
+
+def _own_script(named: dict, entry) -> bool:
+    """Whether a card's `about` form, the word its question says, is in
+    the script most of the language's `about` forms are in."""
+    main = Counter(s for e in named.values() for s in _script(e.about)).most_common(1)[0][0]
+    return _script(entry.about) <= {main}
 
 
 def world_ids(key: str) -> list[str]:

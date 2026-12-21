@@ -1007,11 +1007,13 @@ as people's chats do: two or three topics, each the whole of a record of
 another type. At most one is a text with its questions (`followup`,
 `unknown` or `geography`; two texts could say two things of one name),
 and the rest are questions with no text: a sum in digits or in words,
-what a word means, the calendar, the clock, a question of `known`. Two
-topics in a row are never of one type, so a reader learns to follow the
-newest turn. Most open with a greeting and its reply and half close with
-thanks, «добре» or goodbye, `hello`'s own lines, so a greeting never
-derails a chat. 1,200 drawn per language:
+what a word means, the calendar, the clock, a question of `known` or,
+half the time in its place, one of `about`: what the corpus knows of a
+thing, a country or the world. Two topics in a row are never of one
+type, so a reader learns to follow the newest turn. Most open with a
+greeting and its reply and half close with thanks, «добре» or goodbye,
+`hello`'s own lines, so a greeting never derails a chat. 1,200 drawn
+per language:
 
 ```text
 > Добрий день! Як справи?

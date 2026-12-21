@@ -15,7 +15,9 @@
 Two or three topics, each the whole of a record of another type
 (`TOPICS`): at most one a text with its questions — two texts could say
 two things of one name — and the rest questions with no text: a sum, what
-a word means, the calendar, the clock, a question of `known`. Two topics
+a word means, the calendar, the clock, a question of `known`, or, half the
+time in its place (`ABOUT`), what the corpus knows of a thing, a country or
+the world (`about`): «Розкажи про котів», «Чому сніг білий?». Two topics
 in a row are of different types, so the chat switches and a reader
 learns to follow the newest turn. Most open with a greeting and its
 reply, and many close with thanks, «добре» or goodbye (`hello`'s own
@@ -40,18 +42,21 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, replace
 
-from nsm.core import arithmetic, calendar, chatfacts, clock, geography, known, meaning
+from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning
 from nsm.core.realize import Language, capitalized, stopped
 from nsm.core.story import Library
 
 TEXTS = ("followup", "unknown", "geography")           # a text and its questions
 ASKED = ("arithmetic", "meaning", "calendar", "clock", "known")   # no text
-TOPICS = TEXTS + ASKED
+TOPICS = TEXTS + ASKED + ("about",)
 RECORDS = 1200            # drawn per language; repeats are one in a release
 OPENED = 0.6              # how often a chat opens with a greeting
 CLOSED = 0.5              # how often it closes with thanks, «добре» or goodbye
 WITH_TEXT = 0.7           # how often one topic is a text
 RECALL = 0.5              # how often it ends with a question about the chat itself
+# how often a question of `known` is one of `about` instead: drawn last,
+# so the chats drawn before `about` came keep every other draw
+ABOUT = 0.5
 RECALLS = ("asked", "repeat", "first", "talked", "before", "said", "count")
 # the wordings of each in every language, the same number in all
 WORDINGS = {"asked": 4, "repeat": 5, "first": 3, "talked": 3, "before": 3, "said": 3, "count": 3}
@@ -84,6 +89,7 @@ def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
         "calendar": calendar.records(lang),
         "clock": clock.records(lang),
         "known": known.records(lang),
+        "about": about.records(lang),
     }
 
 
@@ -110,8 +116,11 @@ def _draw(rng: random.Random) -> Conversation:
     recall = rng.choice(RECALLS) if rng.random() < RECALL else ""
     if recall == "count" and opening is not None and opening.opener:
         opening = replace(opening, opener="")       # the greeting alone: no question to count
-    return Conversation(tuple((k, rng.randrange(10 ** 6)) for k in kinds), opening, closing,
-                        recall=recall, recall_wording=rng.randrange(12))
+    at = [rng.randrange(10 ** 6) for _ in kinds]
+    wording = rng.randrange(12)
+    kinds = ["about" if k == "known" and rng.random() < ABOUT else k for k in kinds]
+    return Conversation(tuple(zip(kinds, at)), opening, closing,
+                        recall=recall, recall_wording=wording)
 
 
 def made() -> list[Conversation]:
