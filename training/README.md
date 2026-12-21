@@ -240,6 +240,34 @@ themselves are not in the repository until they are made.
 [`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
 on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
+On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
+(#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
+each, $0.18 for both. The bench is the same 455 cases. Valid and probe
+are 0.17.0's own, with typed questions, typos and the new kinds, so they
+compare with the rows above only roughly.
+
+| run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 13,860 | 81.9% | 77.9% | 64.8% | 63.9% | 201/455, every turn ended | 212/455 | 60/120 |
+| [qwen3-m-c](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/) | 13,860 | 86.3% | 83.2% | 70.1% | 70.7% | 233/455, every turn ended | 229/455 | 74/120 |
+
+M gets 92 of the bench's questions right that it got wrong on 0.13.0,
+and 37 wrong that it got right: one seed each, so a few of them are
+noise. Asked in wordings no record has, it now answers «Що ти знаєш про
+котів?» with the card's definition, «Поясни, чому вночі погано видно.»
+with «Бо вночі темно, а коли темно, погано видно.», «Чому сніг білий?»
+with «Я не знаю.», quotes the chat's first question and its own last
+answer, and reads «скільки бде 6 на 7» as 42. It still names the wrong
+country for a capital now and then, gets the steps of a sum in words
+wrong («Сорок вісім плюс тридцять — шістдесят вісім…»), and takes «Як
+тебе звати?», worded unlike any record, for «що ти любиш». Two new
+mistakes come from the new records: a world's sentence answers a story's
+question («Where is the cup?» — «Megan is a country in North America.»,
+«Because snow is not alive: it grows and needs water.»), and an
+expression in digits alone is worked out in English in a Ukrainian chat
+(«2 * 2 = 4, 2 + 4 = 6. So it's 6.»), as digits say nothing of the
+language.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -516,4 +544,6 @@ training.report` draws them all again.
 | [2026-12-17_qwen3-s-sym-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.7% | 80.5% | 134/327 |
 | [2026-12-17_qwen3-s-sym-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.6% | 80.6% | 136/327 |
 | [2026-12-17_qwen3-s-sym-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.4% | 124/327 |
+| [2026-12-21_qwen3-m-c_d0.17.0_s0](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/) | 17.3M | 0.17.0 | 27 | 0.224 | 70.1% | 70.7% | 229/455 |
+| [2026-12-21_qwen3-s-c_d0.17.0_s0](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 8.9M | 0.17.0 | 18 | 0.234 | 64.8% | 63.9% | 212/455 |
 <!-- runs:end -->
