@@ -148,6 +148,12 @@ def translating(lang: Language) -> list[str]:
             slots = set(re.findall(r"\{(\w+)\}", r))
             if slots - allowed or not slots & {"in", "into"} or (key == "say") != ("s" in slots):
                 gaps.append(f"translate: {key}: «{r}»")
+    for frame in spec.get("switch", []) or [""]:
+        if set(re.findall(r"\{(\w+)\}", frame)) != {"in"}:
+            gaps.append(f"translate: switch: «{frame}»")
+    for reply in spec.get("agree", []) or ["{}"]:
+        if "{" in reply:
+            gaps.append(f"translate: agree: «{reply}»")
     for frame in spec.get("answer", []) or [""]:
         if set(re.findall(r"\{(\w+)\}", frame)) != {"q", "in"} or not frame.startswith("{q}"):
             gaps.append(f"translate: answer: «{frame}»")

@@ -4833,35 +4833,57 @@ def conversing(lang: Language) -> list[str]:
     a closer and its reply, if any; and between them two or three
     records, each found whole among the records of a topic's type, which
     their own checks read back. Two topics in a row are of different
-    types, and at most one is a text."""
+    types, and at most one is a text. A chat that switches language
+    (`conversation.switched`) tells each topic from the switch on as a
+    record of the other language, and asks for the switch with a
+    request of this language and the other's reply, or not at all; its
+    question about the chat and its closer are in the other language."""
+    C = conversation_records
     marked = roster.marked(lang)
     of: dict[str, str] = {}
-    for kind, told in conversation_records.topics(marked).items():
-        for _, text in told:
-            of.setdefault(roster.plain(lang, text), kind)
+    for code in Language.available():
+        theirs = roster.marked(Language.load(code))
+        for kind, told in C.drawn_in(theirs).items():
+            for _, text in told:
+                of.setdefault(roster.plain(Language.load(code), text), kind)
     blank = chatfacts.ChatRecord("hello", (), ())
     openings = {tuple(chatfacts.hello_lines(lang, replace(blank, greeting=g, opener=o, wording=w,
                                                           reply=(d, a))))
                 for g in range(12) for o in chatfacts.OPENERS for w in range(8)
                 for d in range(3) for a in range(3)}
-    closings = {tuple(chatfacts.closing_lines(lang, replace(blank, closer=c, closing=(n, m))))
-                for c in chatfacts.CLOSERS for n in range(4) for m in range(2)}
     found = []
-    for _, text in records_of(conversation_records, lang):
+    for c, text in records_of(C, lang):
+        last = Language.load(C.other(lang, c).code) if c.switch else lang
+        closings = {tuple(chatfacts.closing_lines(last, replace(blank, closer=k, closing=(n, m))))
+                    for k in chatfacts.CLOSERS for n in range(4) for m in range(2)}
         lines = text.split("\n")
         if tuple(lines[:2]) in openings:
             lines = lines[2:]
         if tuple(lines[-2:]) in closings:
             lines = lines[:-2]
+        if c.switch and c.asked >= 0:
+            asking = C.asking(marked, c)
+            at = next((k for k in range(len(lines) - 1) if lines[k:k + 2] == asking), None)
+            if at is None:
+                found.append(f"conversation: no request to switch language: «{text}»")
+            else:
+                lines = lines[:at] + lines[at + 2:]
         # a question about the chat itself, answered again from the lines
-        # before it: «Що я спитав?» — «Ти спитав: «…»»
-        recall = next(((kind, n) for kind in conversation_records.RECALLS
-                       for n, (asked, _) in enumerate(lang.conversation.get(kind, []))
+        # before it, in the language the chat ends in: «Що я спитав?» — «Ти спитав: «…»»
+        recall = next(((kind, n) for kind in C.RECALLS
+                       for n, (asked, _) in enumerate(last.conversation.get(kind, []))
                        if len(lines) > 2 and lines[-2] == f"> {asked}"), None)
         if recall is not None:
-            if conversation_records.recalled(lang, *recall, lines[:-2]) != lines[-2:]:
+            if C.recalled(last, *recall, lines[:-2]) != lines[-2:]:
                 found.append(f"conversation: a question about the chat answered otherwise: «{text}»")
             lines = lines[:-2]
+        # the other language's topics, told of its own people: read with
+        # its slots' own names, as its records are
+        if c.switch:
+            joined = "\n".join(lines)
+            for *_, theirs, told in C.switched(marked, c):
+                joined = joined.replace(told, roster.plain(last, theirs), 1)
+            lines = joined.split("\n")
 
         def splits(at: int) -> list[list[str]]:
             """Every way the lines from `at` on are whole records, by type."""

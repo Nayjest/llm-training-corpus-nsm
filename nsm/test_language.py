@@ -2,7 +2,8 @@
 
 A chat answers in the language of the user's last message, every time:
 no record of a chat kind says a word in another script — Latin in
-Ukrainian, Cyrillic in English, Spanish or Polish. A word that is a name
+Ukrainian, Cyrillic in English, Spanish or Polish — but a chat that goes
+on in another language (`nsm.test_translate` reads those). A word that is a name
 of code («Python», «ASCII») is no chat kind's. And some user lines are
 typed as people type them: lower case, with no final mark.
 """
@@ -25,7 +26,8 @@ CHATS = ("unknown", "followup", "form", "hello")
 def texts(code: str) -> list[str]:
     lang, library = Language.load(code), Library.load()
     return ([t for kind in CHATS for _, t in chatfacts.records(lang, kind)]
-            + [t for _, t in known.records(lang)] + [t for _, t in conversation.records(lang)]
+            + [t for _, t in known.records(lang)]
+            + [t for c, t in conversation.records(lang) if not c.switch]
             + [t for _, t in about.records(lang)]
             + [t for _, t in arithmetic.records(lang, library, random.Random(0))])
 

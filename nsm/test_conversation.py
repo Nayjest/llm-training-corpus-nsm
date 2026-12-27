@@ -37,8 +37,10 @@ class Conversations(unittest.TestCase):
         lang = Language.load("uk")
         drawn = conversation.topics(lang)
         for c, text in conversation.records(lang)[:60]:
-            for kind, _, part in conversation.parts(lang, c, drawn):
+            for kind, _, part in conversation.parts(lang, c, drawn)[:c.switch or None]:
                 self.assertIn(part, text)
+            for *_, told in conversation.switched(lang, c):
+                self.assertIn(told, text)
             self.assertGreaterEqual(level_of(IDS["conversation"](c)),
                                     max((level_of(IDS[k](r)) for k, r in c.said
                                          if k in IDS), default=0))
@@ -51,7 +53,7 @@ class Recall(unittest.TestCase):
         lang = Language.load("uk")
         kinds = set()
         for c, text in conversation.records(lang):
-            if not c.recall:
+            if not c.recall or c.switch:      # in the other language: `validate.conversing` reads it
                 continue
             kinds.add(c.recall)
             lines = text.split("\n")

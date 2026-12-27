@@ -1079,6 +1079,29 @@ and its closer, finds each part whole among the records of its type —
 which their own checks read back — and checks that the topics switch;
 a question about the chat it answers again from the lines before it.
 
+One chat in ten goes on in another language from its second or third
+topic ([translation](proposals/translation.md)): the user asks in it,
+each reply follows the language asked, and a question about the chat
+and the closer are in it too. Half of those first ask for the switch in
+the chat's own language, and the reply agrees in the other. The topics
+after the switch are the other language's own records, told of its own
+people, and a question about the chat quotes each earlier question in
+the language it was asked in:
+
+```text
+> Можна далі англійською?
+< OK.
+> Is the capital of Mozambique Buenos Aires?
+< No, Maputo is.
+> Remind me what we talked about.
+< First you asked “Етері має собаку?” and last “Is the capital of Mozambique Buenos Aires?”
+```
+
+`nsm.validate` finds the request and its reply where the chat asks for
+the switch, reads the other language's topics with that language's
+slots' own names among its records, and answers the question about the
+chat again in the language the chat ends in.
+
 ## Translation
 
 `translate` (`nsm/core/translate.py`) is a scene told in one language,

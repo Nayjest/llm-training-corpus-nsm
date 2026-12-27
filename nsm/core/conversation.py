@@ -35,6 +35,13 @@ asks it greets with no question. `nsm.validate` splits a conversation
 back into its parts and finds each among the records of its type, which
 their own checks read back, and answers a question about the chat again
 from the lines before it.
+
+One in ten (`SWITCHED`) goes on in another language from a topic on: the
+user asks in it, the reply follows, and a question about the chat and
+the closer are in it too; half of those first ask for it, «Давай далі
+англійською.» — "Sure." A question about the chat quotes each earlier
+question in the language it was asked in. The topics in the other
+language are its own records, told of its own people.
 """
 
 from __future__ import annotations
@@ -42,7 +49,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, replace
 
-from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning
+from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
 from nsm.core.story import Library
 
@@ -61,6 +68,8 @@ RECALLS = ("asked", "repeat", "first", "talked", "before", "said", "count")
 # the wordings of each in every language, the same number in all
 WORDINGS = {"asked": 4, "repeat": 5, "first": 3, "talked": 3, "before": 3, "said": 3, "count": 3}
 HOLE, LAST = "\u2060", "\u2061"     # where the quoted questions go once the wording is filled
+SWITCHED = 0.1            # how often a chat goes on in another language from a topic on
+ASK_SWITCH = 0.5          # of those, how often the user asks for it first
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +80,9 @@ class Conversation:
     said: tuple[tuple[str, object], ...] = ()  # each topic's type and record, once told
     recall: str = ""                           # one of RECALLS, asked before the closer; "": none
     recall_wording: int = 0
+    switch: int = 0           # the first topic told in another language; 0: none
+    other: int = 0            # which other language, of `Language.available()` but this one
+    asked: int = -1           # the wording that asks for it, then the reply's; -1: not asked
 
 
 def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
@@ -119,8 +131,13 @@ def _draw(rng: random.Random) -> Conversation:
     at = [rng.randrange(10 ** 6) for _ in kinds]
     wording = rng.randrange(12)
     kinds = ["about" if k == "known" and rng.random() < ABOUT else k for k in kinds]
+    # drawn last, so the chats drawn before the switch came keep every other draw
+    switch, other, asked = 0, 0, -1
+    if rng.random() < SWITCHED:
+        switch, other = rng.randrange(1, n), rng.randrange(1 << 16)
+        asked = rng.randrange(12) if rng.random() < ASK_SWITCH else -1
     return Conversation(tuple(zip(kinds, at)), opening, closing,
-                        recall=recall, recall_wording=wording)
+                        recall=recall, recall_wording=wording, switch=switch, other=other, asked=asked)
 
 
 def made() -> list[Conversation]:
@@ -133,11 +150,55 @@ def parts(lang: Language, c: Conversation, drawn: dict | None = None) -> list[tu
     return [(kind, *drawn[kind][at % len(drawn[kind])]) for kind, at in c.topics]
 
 
+def other(lang: Language, c: Conversation) -> Language:
+    """The language a chat switches to, its names markers."""
+    codes = [code for code in Language.available() if code != lang.code]
+    return names.marked(Language.load(codes[c.other % len(codes)]))
+
+
+_DRAWN: dict[str, dict] = {}
+
+
+def drawn_in(lang: Language) -> dict:
+    """`topics` of a language a chat switches to, worked out once."""
+    if lang.code not in _DRAWN:
+        _DRAWN[lang.code] = topics(lang)
+    return _DRAWN[lang.code]
+
+
+def switched(lang: Language, c: Conversation) -> list[tuple[str, object, str, str]]:
+    """The topics a chat tells in the other language: type, record, its
+    text with the other language's markers, and the text told of people
+    of that language's own, drawn by the chat."""
+    if not c.switch:
+        return []
+    theirs = other(lang, c)
+    rng = random.Random(f"conversation/{c.topics}/names")
+    return [(kind, r, text, names.rename(theirs, text, rng))
+            for kind, r, text in parts(theirs, c, drawn_in(theirs))[c.switch:]]
+
+
+def asking(lang: Language, c: Conversation) -> list[str]:
+    """The user asking to go on in the other language, and the reply in it."""
+    theirs = other(lang, c)
+    request = chatfacts.variant(lang.translate["switch"], c.asked)
+    reply = chatfacts.variant(theirs.translate["agree"], c.asked // 3)
+    return [f"> {request.format(**{'in': lang.translate['languages'][theirs.code]['in']})}",
+            f"< {reply}"]
+
+
 def render(lang: Language, c: Conversation, drawn: dict | None = None) -> str:
     lines = chatfacts.hello_lines(lang, c.opening) if c.opening else []
-    body = "\n".join(text for _, _, text in parts(lang, c, drawn)).split("\n")
-    lines += body + (recalled(lang, c.recall, c.recall_wording, body) if c.recall else [])
-    lines += chatfacts.closing_lines(lang, c.closing) if c.closing else []
+    told = [text for _, _, text in parts(lang, c, drawn)]
+    last = lang
+    if c.switch:
+        last = other(lang, c)
+        told = told[:c.switch] + [text for *_, text in switched(lang, c)]
+    asked = "\n".join(told[:c.switch]).split("\n") if c.switch and c.asked >= 0 else []
+    body = "\n".join(told).split("\n")
+    shown = asked + asking(lang, c) + body[len(asked):] if asked else body
+    lines += shown + (recalled(last, c.recall, c.recall_wording, body) if c.recall else [])
+    lines += chatfacts.closing_lines(last, c.closing) if c.closing else []
     return "\n".join(lines)
 
 
@@ -179,5 +240,6 @@ def records(lang: Language) -> list[tuple[Conversation, str]]:
     """Each conversation with the records it told in this language, for
     what it says (`concepts.conversation_ids`), and its text."""
     drawn = topics(lang)
-    return [(replace(c, said=tuple((kind, r) for kind, r, _ in parts(lang, c, drawn))),
+    return [(replace(c, said=tuple((kind, r) for kind, r, _ in parts(lang, c, drawn))[:c.switch or None]
+                     + tuple((kind, r) for kind, r, *_ in switched(lang, c))),
              render(lang, c, drawn)) for c in made()]
