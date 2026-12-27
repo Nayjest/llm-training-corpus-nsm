@@ -6,7 +6,11 @@
 #   uk: Святвечір with carols, Великдень with a painted egg;
 #   pl: Wigilia with the first star and the wafer, imieniny;
 #   es: la noche de Reyes, a gift by the shoes in the morning;
-#   en: Christmas, a present under the tree; Thanksgiving.
+#   en: Christmas, a present under the tree; Thanksgiving;
+#   de: Heiligabend, the Christkind's present under the tree; Nikolaustag,
+#       sweets in the boots in the morning;
+#   fr: l'Épiphanie with the galette des rois; le réveillon de Noël, a
+#       present from le père Noël by the shoes.
 # Like any pack, it can be left out: `--packs` without `holidays`.
 #
 # A gift is the same act on every holiday; the step says why it was
@@ -187,6 +191,79 @@
   entails:
     - {pred: feel_good, args: {experiencer: addressee}}
 
+# de, Heiligabend: the tree is decorated in the afternoon; in the evening
+# a little bell rings, and under the tree is a present from the Christkind
+- action: decorate_tree
+  roles: {agent: person, other: person}
+  add: [[tree_decorated]]
+  say: decorate_tree
+
+- action: hear_bell
+  roles: {agent: person}
+  requires: [[tree_decorated]]
+  add: [[bell_rang]]
+  say: hear_bell
+
+- action: find_christkind_gift
+  roles: {agent: person, patient: thing}
+  requires: [[bell_rang]]
+  del: [[bell_rang]]
+  add: [[at, patient, agent]]
+  say: find_under_tree
+  entails:
+    - {pred: from_christkind, args: {theme: patient}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# de, Nikolaustag: boots outside the door on the evening of 5 December,
+# a sweet in them on the morning of the 6th (as the shoes of los Reyes)
+- action: find_in_boots
+  roles: {agent: person, patient: thing}
+  requires: [[shoes_out, agent], [asleep, agent]]
+  del: [[shoes_out, agent], [asleep, agent]]
+  add: [[at, patient, agent]]
+  say: find_in_boots
+  entails:
+    - {pred: from_nikolaus, args: {theme: patient}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# fr, l'Épiphanie: the galette des rois is shared; whoever finds the fève
+# in their slice is king or queen and puts on the paper crown
+- action: share_galette
+  roles: {agent: person, other: person}
+  add: [[has_slice, other]]
+  say: share_galette
+
+- action: find_feve
+  roles: {agent: person}
+  requires: [[has_slice, agent]]
+  del: [[has_slice, agent]]
+  add: [[crowned, agent]]
+  say: find_feve
+  entails:
+    - {pred: become_king, args: {experiencer: agent}}
+
+- action: wear_crown
+  roles: {agent: person}
+  requires: [[crowned, agent]]
+  say: wear_crown
+  because: find_feve
+
+# fr, le réveillon de Noël: supper with the family, shoes by the tree,
+# and in the night le père Noël leaves a present by them
+- action: dine_family
+  roles: {agent: person}
+  say: dine_family
+
+- action: find_noel_gift
+  roles: {agent: person, patient: thing}
+  requires: [[shoes_out, agent], [asleep, agent]]
+  del: [[shoes_out, agent], [asleep, agent]]
+  add: [[at, patient, agent]]
+  say: find_by_shoes
+  entails:
+    - {pred: from_pere_noel, args: {theme: patient}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
 # her birthday: Andrew gave her a book, she thanked him; Anna came to
 # visit and gave her a cup, she thanked her. Two people come, so neither
 # is «мама»: whose mother would it be?
@@ -293,6 +370,7 @@
 # es: la noche de Reyes — left her shoes by the door and went to bed;
 # the next morning found a gift by them
 - scenario: reyes
+  children: true
   langs: [es]
   needs: [leave_shoes, go_to_bed_eve, find_by_shoes]
   people: [A]
@@ -335,3 +413,65 @@
     - {action: come_dinner, agent: A, other: G}
     - {action: ask_thankful, agent: G, addressee: A, link: so}
     - {action: say_thankful, agent: A, addressee: G}
+
+# de: Heiligabend — in the afternoon she decorated the tree with Dad; in
+# the evening she heard the little bell, then found a present under the
+# tree: the Christkind had brought it
+- scenario: heiligabend
+  langs: [de]
+  needs: [decorate_tree, hear_bell, find_christkind_gift]
+  people: [A, P]
+  adult: {P: [mother, father, grandmother, grandfather]}
+  things: {X: gift}
+  opening:
+    - {pred: be_christmas_eve}
+  steps:
+    - {action: decorate_tree, agent: A, other: P}
+    - {action: hear_bell, agent: A, link: evening}
+    - {action: find_christkind_gift, agent: A, patient: X, link: then}
+
+# de: Nikolaustag — on the evening before, he put his boots outside the
+# door and went to bed; the next morning there was a sweet in them
+- scenario: nikolaus
+  children: true
+  langs: [de]
+  needs: [leave_shoes, go_to_bed_eve, find_in_boots]
+  people: [A]
+  things: {X: sweet}
+  opening:
+    - {pred: be_nikolaus_eve}
+  steps:
+    - {action: leave_shoes, agent: A, link: evening}
+    - {action: go_to_bed_eve, agent: A, link: then}
+    - {action: find_in_boots, agent: A, patient: X, link: next_morning}
+
+# fr: l'Épiphanie — Mum shared the galette des rois with her; she found
+# the fève in her slice, became the queen, so put on the paper crown
+- scenario: epiphanie
+  langs: [fr]
+  needs: [share_galette, find_feve, wear_crown]
+  people: [A, P]
+  adult: {P: [mother, father, grandmother, grandfather]}
+  opening:
+    - {pred: be_epiphany}
+  steps:
+    - {action: share_galette, agent: P, other: A}
+    - {action: find_feve, agent: A}
+    - {action: wear_crown, agent: A, link: so}
+
+# fr: le réveillon de Noël — supper with the family in the evening, shoes
+# by the tree, bed; the next morning a present by the shoes, from le père
+# Noël
+- scenario: reveillon
+  children: true
+  langs: [fr]
+  needs: [dine_family, leave_shoes, go_to_bed_eve, find_noel_gift]
+  people: [A]
+  things: {X: gift}
+  opening:
+    - {pred: be_christmas_eve}
+  steps:
+    - {action: dine_family, agent: A, link: evening}
+    - {action: leave_shoes, agent: A, link: then}
+    - {action: go_to_bed_eve, agent: A}
+    - {action: find_noel_gift, agent: A, patient: X, link: next_morning}

@@ -2020,6 +2020,7 @@
     owner: {m: était le propriétaire, f: était la propriétaire}
     the_sibling: {m: le frère, f: la sœur}
     su_pal: {m: son ami, f: son amie}
+    king: {m: roi, f: reine, any: roi}
     heavy: {m: était lourd, f: était lourde}
     light: {m: était léger, f: était légère}
     alone: {m: seul, f: seule}
@@ -2753,9 +2754,7 @@
     repair: "{agent:nom} {patient:cl} {V:repaired:agent} {patient:obj}"
     pay_repair: "{agent:nom} {recipient:cl} {V:pay:agent} {recipient:obj} pour la réparation"
     return_repaired: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
-    # pack holidays: «À minuit, maman dit à Thomas : « Bonne année ! »»; Christmas
-    # Eve in place of the Spanish Three Kings: shoes left by the tree, a
-    # present from Father Christmas
+    # pack holidays: «À minuit, maman dit à Thomas : « Bonne année ! »»
     have_birthday: "c'était l'anniversaire de {experiencer:obj:full}"
     give_gift: "{agent:nom} {recipient:cli} {V:give_gift:agent} {patient:obj} {recipient:dat}"
     come_visit: "{agent:nom} {V:come_visit:agent} voir {other:obj:full}"
@@ -2764,10 +2763,21 @@
     stay_up: "{agent:nom} {V:stay_up:agent} jusqu'à minuit"
     greet_new_year: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Bonne année ! »"
     greet_back: "{agent:nom} {V:answer:agent} : « Bonne année, {addressee:voc:full} ! »"
-    be_reyes_eve: "c'était la veille de Noël"
+    be_reyes_eve: "c'était la nuit des Rois"
     leave_shoes: "{agent:nom} {V:leave_shoes:agent} ses chaussures au pied du sapin"
     find_by_shoes: "{agent:nom} {V:find:agent} {patient:obj} près de ses chaussures"
-    from_kings: "{theme:nom} était un cadeau du père Noël"
+    from_kings: "{theme:nom} était un cadeau des Rois mages"
+    # French holidays: le réveillon de Noël, shoes by the tree and a
+    # present from le père Noël; l'Épiphanie, the fève in the galette
+    be_christmas_eve: "c'était le 24 décembre, la veille de Noël"
+    dine_family: "{agent:nom} {V:dine_family:agent} avec ses parents"
+    # «c'était», not «il était»: a pronoun does not say what something is
+    from_pere_noel: "c'était un cadeau du père Noël, qui était passé pendant la nuit"
+    be_epiphany: "c'était l'Épiphanie"
+    share_galette: "{agent:nom} {V:share_galette:agent} la galette des rois avec {other:obj:full}"
+    find_feve: "{agent:nom} {V:find:agent} la fève dans sa part"
+    become_king: "{experiencer:nom} {V:become_king:experiencer} {A:king:experiencer}"
+    wear_crown: "{agent:nom} {V:wear_crown:agent} la couronne en papier"
     # pack rules: «Tom prit le ballon à Ola sans demander la permission»; a rule said
     grab: "{agent:nom} {patient:cl} {V:grab:agent} {patient:obj} {other:dat:full} sans demander la permission"
     give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"

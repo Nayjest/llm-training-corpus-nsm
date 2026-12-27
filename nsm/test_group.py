@@ -19,7 +19,7 @@ from nsm.core.story import Ask
 LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 SAYS = {"en": "say that", "es": "dijo que se iría", "pl": "że pójdzie", "uk": "що піде",
-        "de": "nach Hause gehen würde", "fr": "rentrait à la maison"}
+        "de": "nach Hause gehen werde", "fr": "rentrait à la maison"}
 
 
 def leaving(n: int = 300):

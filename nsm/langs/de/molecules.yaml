@@ -4,7 +4,10 @@
 #   forms     forms by tense: `past` the Präteritum of a story, `pres`,
 #             `plup` the past before the past («hatte versteckt»), `perf`
 #             the Perfekt a question about the story asks in («hat
-#             versteckt», grammar `ask.tense`); `past1`
+#             versteckt», grammar `ask.tense`); `konj` the Konjunktiv I
+#             of reported speech («habe versteckt», «sei gelaufen»,
+#             grammar `talk.reported_tense`): «Er sagte, er habe den
+#             Ball versteckt»; `past1`
 #             — the one who speaks, in a talk: «Ich suchte den Ball lange»
 #             (the Präteritum says «ich» and «er» alike); a German verb
 #             does not change with the gender, so a form is one string,
@@ -34,6 +37,15 @@
       n: ist
       pl: sind
       genpl: sind
+- key: be_said
+  combines: "theme: any"
+  forms:
+    past:
+      m: sei
+      f: sei
+      n: sei
+      pl: seien
+      genpl: seien
 - key: be_not
   combines: "theme: any"
   forms:
@@ -48,6 +60,7 @@
     inf: verstecken
     past1: habe ~versteckt
     plup: hatte ~versteckt
+    konj: habe ~versteckt
 - key: cannot_see
   combines: "experiencer: person, stimulus: thing|food"
   forms:
@@ -71,6 +84,7 @@
     inf: suchen
     past1: habe ~gesucht
     plup: hatte ~gesucht
+    konj: habe ~gesucht
 - key: find
   action: find
   combines: "agent: person, patient: thing|food"
@@ -80,6 +94,7 @@
     inf: finden
     past1: habe ~gefunden
     plup: hatte ~gefunden
+    konj: habe ~gefunden
 - key: want_eat
   combines: "agent: person"
   forms:
@@ -114,6 +129,7 @@
     inf: geben
     past1: habe ~gegeben
     plup: hatte ~gegeben
+    konj: habe ~gegeben
 - key: not_give
   action: refuse
   combines: "agent: person, recipient: person, patient: thing|food"
@@ -122,6 +138,7 @@
     perf: hat ~nicht gegeben
     past1: habe ~nicht gegeben
     plup: hatte ~nicht gegeben
+    konj: habe ~nicht gegeben
 - key: eat
   action: eat
   combines: "agent: person, patient: food"
@@ -131,6 +148,7 @@
     inf: essen
     past1: habe ~gegessen
     plup: hatte ~gegessen
+    konj: habe ~gegessen
 - key: feel
   combines: "experiencer: person"
   forms:
@@ -193,6 +211,7 @@
     perf: hat ~nicht gefunden
     past1: habe ~nicht gefunden
     plup: hatte ~nicht gefunden
+    konj: habe ~nicht gefunden
 - key: want
   combines: "agent: person, patient: thing|food, experiencer: person"
   forms:
@@ -228,6 +247,7 @@
     past: konnte ~nicht erreichen
     past1: konnte ~nicht erreichen
     plup: konnte ~nicht erreichen
+    konj: könne ~nicht erreichen
 - key: can_do
   combines: "agent: person"
   forms:
@@ -248,6 +268,7 @@
     past: suchte
     perf: hat ~gesucht
     plup: hatte ~gesucht
+    konj: habe ~gesucht
     past1: habe ~gesucht
 - key: ask_for
   combines: "agent: person, addressee: person, patient: thing|food"
@@ -333,12 +354,14 @@
     perf: hat ~gelegt
     past1: habe ~gelegt
     plup: hatte ~gelegt
+    konj: habe ~gelegt
 - key: put_in
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
     past: legte
     perf: hat ~gelegt
     plup: hatte ~gelegt
+    konj: habe ~gelegt
 - key: move_over
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
@@ -401,6 +424,7 @@
     perf: hat ~getrunken
     inf: trinken
     plup: hatte ~getrunken
+    konj: habe ~getrunken
 - key: run
   action: run
   combines: "agent: person"
@@ -409,6 +433,7 @@
     perf: ist ~gelaufen
     inf: laufen
     plup: war ~gelaufen
+    konj: sei ~gelaufen
 - key: tired
   combines: "experiencer: person"
   forms:
@@ -438,6 +463,7 @@
     perf: hat ~angezogen
     inf: anziehen
     plup: hatte ~angezogen
+    konj: habe ~angezogen
 - key: go_to_bed
   action: go_to_bed
   combines: "agent: person"
@@ -445,6 +471,7 @@
     past: ging ~ins Bett
     perf: ist ~ins Bett gegangen
     plup: war ~ins Bett gegangen
+    konj: sei ~ins Bett gegangen
 - key: sleep
   action: sleep
   combines: "agent: person"
@@ -453,6 +480,7 @@
     perf: hat ~geschlafen
     inf: schlafen
     plup: hatte ~geschlafen
+    konj: habe ~geschlafen
 - key: wake_up
   action: wake_up|wake_rested
   combines: "agent: person"
@@ -461,6 +489,7 @@
     perf: ist ~aufgewacht
     inf: aufwachen
     plup: war ~aufgewacht
+    konj: sei ~aufgewacht
 - key: wash
   action: wash_face|wash_hands
   combines: "agent: person"
@@ -469,6 +498,7 @@
     perf: hat ^sich ~gewaschen
     inf: waschen
     plup: hatte ^sich ~gewaschen
+    konj: habe ^sich ~gewaschen
 - key: dress
   action: dress
   combines: "agent: person"
@@ -477,6 +507,7 @@
     perf: hat ^sich ~angezogen
     inf: anziehen
     plup: hatte ^sich ~angezogen
+    konj: habe ^sich ~angezogen
 - key: have_breakfast
   action: have_breakfast
   combines: "agent: person"
@@ -485,6 +516,7 @@
     perf: hat ~gefrühstückt
     inf: frühstücken
     plup: hatte ~gefrühstückt
+    konj: habe ~gefrühstückt
 - key: have_dinner
   action: have_dinner
   combines: "agent: person"
@@ -492,6 +524,7 @@
     past: aß ~zu Abend
     perf: hat ~zu Abend gegessen
     plup: hatte ~zu Abend gegessen
+    konj: habe ~zu Abend gegessen
 - key: agree
   combines: "agent: person"
   forms:
@@ -531,6 +564,7 @@
     perf: hat ~geklopft
     inf: klopfen
     plup: hatte ~geklopft
+    konj: habe ~geklopft
 - key: open_door
   action: open_door
   combines: "agent: person, other: person"
@@ -539,6 +573,7 @@
     perf: hat ~geöffnet
     inf: öffnen
     plup: hatte ~geöffnet
+    konj: habe ~geöffnet
 - key: sit_down
   action: sit_on
   combines: "agent: person, patient: seat"
@@ -547,6 +582,7 @@
     perf: hat ^sich ~gesetzt
     inf: setzen
     plup: hatte ^sich ~gesetzt
+    konj: habe ^sich ~gesetzt
 - key: ill
   combines: "experiencer: person"
   forms:
@@ -846,6 +882,7 @@
     inf: pflanzen
     past1: habe ~gepflanzt
     plup: hatte ~gepflanzt
+    konj: habe ~gepflanzt
 - key: water
   action: water_seed
   combines: "agent: person, patient: seed"
@@ -859,6 +896,7 @@
     past: wuchs
     perf: ist ~gewachsen
     plup: war ~gewachsen
+    konj: sei ~gewachsen
 - key: bring_in
   action: bring_in
   combines: "agent: person, patient: melts"
@@ -1150,6 +1188,7 @@
     past: versprach
     perf: hat ~versprochen
     plup: hatte ~versprochen
+    konj: habe ~versprochen
 - key: saw_that
   action: see_struggle
   combines: "agent: person, other: person"
@@ -1239,6 +1278,7 @@
     perf: hat ~gewartet
     past1: habe ~gewartet
     plup: hatte ~gewartet
+    konj: habe ~gewartet
 - key: thought
   action: think_unreliable
   combines: "agent: person, other: person, experiencer: person"
@@ -1637,6 +1677,7 @@
     perf: hat ~bestanden
     past1: habe ~bestanden
     plup: hatte ~bestanden
+    konj: habe ~bestanden
 - key: got_job
   combines: "agent: person"
   forms:
@@ -1644,6 +1685,7 @@
     perf: hat ~bekommen
     past1: habe ~bekommen
     plup: hatte ~bekommen
+    konj: habe ~bekommen
 - key: should_have
   combines: "agent: person"
   forms:
@@ -1772,6 +1814,7 @@
     perf: hat ^sich ~geputzt
     inf: putzen
     plup: hatte ^sich ~geputzt
+    konj: habe ^sich ~geputzt
 - key: celebrate
   combines: "experiencer: person"
   forms:
@@ -1946,11 +1989,13 @@
     perf: hat ~nicht bestanden
     past1: habe ~nicht bestanden
     plup: hatte ~nicht bestanden
+    konj: habe ~nicht bestanden
 - key: no_job
   combines: "agent: person"
   forms:
     past: bekam ~nicht
     plup: hatte ~nicht bekommen
+    konj: habe ~nicht bekommen
 - key: disobeyed
   combines: "agent: person"
   forms:
@@ -1986,6 +2031,7 @@
     past: konnte ~erreichen
     past1: konnte ~erreichen
     plup: konnte ~erreichen
+    konj: könne ~erreichen
 - key: go_away
   combines: "agent: person"
   forms:
@@ -1995,9 +2041,26 @@
   action: leave_shoes
   combines: "agent: person"
   forms:
-    past: ließ
-    perf: hat ~gelassen
-    inf: lassen
+    past: stellte
+    perf: hat ~gestellt
+    inf: stellen
+    plup: hatte ~gestellt
+- key: decorate_tree
+  action: decorate_tree
+  combines: "agent: person, other: person"
+  forms:
+    past: schmückte
+    perf: hat ~geschmückt
+    inf: schmücken
+    plup: hatte ~geschmückt
+- key: hear_bell
+  action: hear_bell
+  combines: "agent: person"
+  forms:
+    past: hörte
+    perf: hat ~hören
+    inf: hören
+    plup: hatte ~hören
 - key: take_out
   action: walk_dog
   combines: "agent: person, animal: animal"
