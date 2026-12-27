@@ -58,9 +58,10 @@ the problems shown in words lose nothing in any arm.
 - **Writing the digits first carries the facts too.** Asked to work in
   digits first, the model reads the words as digits, recalls the product
   and says it in words: 66% of the held-out products, 94–99% of the
-  rest. Answered straight in words they stay at 16%: the next test asks
-  whether the digit line can be dropped once learned. The digit skill is a line of the words answer, as a prerequisite
-  is a line of its target's solution (paper §3.2).
+  rest. The digit skill is a line of the words answer, as a prerequisite
+  is a line of its target's solution (paper §3.2). Answered straight in
+  words, the products stay at 16%: the next test asks whether the digit
+  line can be dropped once learned.
 
 So the generator draws the `via` form for every kind in words whose
 problem is an expression and whose result is one number
