@@ -53,7 +53,10 @@ CLAUSE, SUBJECT_MARK, FINITE, TAIL = "\ue010\ue011", "\ue012\ue013", "\ue014\ue0
 INVERT, FINAL = "⇄", "⇥"
 MARKS = CLAUSE + SUBJECT_MARK + FINITE + TAIL + INVERT + FINAL
 INNER_CLAUSE = re.compile(f"([{INVERT}{FINAL}]?){CLAUSE[0]}([^{CLAUSE}]*){CLAUSE[1]}")
-BOUNDARY = re.compile(r"\s*[,;:«»„“\"(—–]")
+# where a clause ends for its verb's tail: a quote is none, as direct
+# speech follows a colon and a quoted name stays inside its clause:
+# «…in den Laden „Sonnenblume“ gegangen»
+BOUNDARY = re.compile(r"\s*[,;:(—–]")
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
