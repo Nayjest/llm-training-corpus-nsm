@@ -172,7 +172,7 @@ answered in words.
 | `compare_words` | `compare_vals` | L1 | three forms | `> Say in words which is greater, 91 or 21.` → `< Ninety-one.` |
 | `mul_table_words` | `mul_table` | L1 | three forms | `> What is two times eight?` → `< Sixteen.` |
 | `add_ones_words` | `add_ones` | L1 | three forms | `> How much is one plus one plus one plus one plus one plus one plus one plus one plus one plus one?` → `< Ten.` |
-| `mixed_addsub_words` | `mixed_addsub` | L1 | steps, three forms | `> What is eighteen plus twenty-eight minus eleven minus thirty? Work from left to right.` → `< Eighteen plus twenty-eight is forty-six; forty-six minus eleven is thirty-five; thirty-five minus thirty is five.` |
+| `mixed_addsub_words` | `mixed_addsub` | L1 | steps, three forms | `> Find twenty minus two plus seven, going from left to right.` → `< Twenty minus two is eighteen; eighteen plus seven is twenty-five.` |
 | `div_rem_words` | `div_floor` | L2 | three forms | `> Divide sixty-two by six, with a remainder.` → `< Ten, remainder two.` |
 | `div_mod_words` | `div_mod` | L2 | three forms | `> What is the remainder when ten is divided by seven?` → `< Three.` |
 | `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply ninety-two by twenty. Answer in digits.` → `< 1840.` |
@@ -180,8 +180,8 @@ answered in words.
 | `is_prime_words` | `is_prime` | L2 | in words | `> Is ten prime?` → `< No.` |
 | `powers_small_words` | `powers_small` | L2 | three forms | `> What is two raised to the power of five? Answer in digits.` → `< 32.` |
 | `powers_two_words` | `powers_two` | L2 | three forms | `> What is two raised to the power of six?` → `< Sixty-four.` |
-| `powers_trace_words` | `powers_trace` | L2 | steps, three forms | `> Work out nine to the power of three, multiplying step by step.` → `< Nine times nine is eighty-one; eighty-one times nine is seven hundred and twenty-nine.` |
-| `digit_prod_words` | `digit_prod` | L2 | three forms | `> Multiply the digits 8 9 6 and say the product in words.` → `< Four hundred and thirty-two.` |
+| `powers_trace_words` | `powers_trace` | L2 | steps, three forms | `> How do you get three to the power of four? Show each multiplication.` → `< Three times three is nine; nine times three is twenty-seven; twenty-seven times three is eighty-one.` |
+| `digit_prod_words` | `digit_prod` | L2 | three forms | `> Multiply the digits 8 9 6 and say what you get in words.` → `< Four hundred and thirty-two.` |
 | `primes_list_words` | `primes_list` | L2 | three forms | `> Name all the prime numbers up to thirty-nine. Give the answer in digits.` → `< 2 3 5 7 11 13 17 19 23 29 31 37.` |
 | `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
 | `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
@@ -303,7 +303,7 @@ list, has no `via` and draws half `words`):
 - `from_digits`: asked in the sibling's notation («8*7», «107//6»,
   «4 8 6»), the question asking for words («Відповідай словами.»);
 - `via`: asked in words, with a sentence after the question that asks
-  for digits first («Спершу запиши цифрами.», "Work it out in digits
+  for digits first («Спершу запиши цифрами.», "Write it in digits
   first."), answered with the problem and its result as the sibling
   writes them, then the result in words: «Помнож десять на чотири.
   Спершу запиши цифрами.» → «10*4=40, тобто сорок.» A steps kind writes

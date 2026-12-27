@@ -56,7 +56,7 @@ from experiments.skill_unlock.run import Run, encode, parser as base_parser
 SKILLS = ("add_small", "sub_small", "mul_table", "add_100")
 HELD = 5                                   # one problem in five never said in words
 VIA = {"uk": ("Порахуй спершу цифрами.", "тобто"),
-       "en": ("Work it out in digits first.", "that is")}
+       "en": ("Write it in digits first.", "that is")}
 MIXES = {
     "words": {"digits": 1.0, "words": 1.0},
     "bridge": {"digits": 1.0, "words": 0.5, "bridge": 0.5},
