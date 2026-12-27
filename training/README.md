@@ -25,6 +25,13 @@ python -m training.bench <run> --chat              # bench/ cases in the chat te
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
+For a small matched comparison, run `training.train` with
+[`qwen3-4xs.toml`](configs/qwen3-4xs.toml) and
+[`qwen3-4xs-scale4.toml`](configs/qwen3-4xs-scale4.toml) on the same seed.
+The second multiplies the final normalized hidden state by four during
+training. Both export native Qwen3 checkpoints. See the
+[pilot and limits](../experiments/readout/README.md).
+
 `qwen3-s` is the main model: the corpus's text for 30 epochs with the
 79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
 strict mastery gate, in digits and in words

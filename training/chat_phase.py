@@ -56,6 +56,7 @@ def main() -> None:
     from transformers import Qwen3ForCausalLM
 
     from training import data, evaluate, samples, tokenizer
+    from training.model import export, scale_readout
     from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -109,6 +110,7 @@ def main() -> None:
         sets = {k: v[::20] for k, v in sets.items()}
 
     model = Qwen3ForCausalLM.from_pretrained(weights).cuda()
+    scale_readout(model, m, from_export=True)
     opt = optimizer_of(model, t)
     git = common.git()
     if git.get("dirty"):
@@ -138,7 +140,7 @@ def main() -> None:
     chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], src["seed"] + 7919,
                                     steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0)
     seconds = time.perf_counter() - start
-    model.save_pretrained(ckpt / "final")
+    export(model, ckpt / "final")
     hf_tokenizer(tok, chat=True).save_pretrained(ckpt / "final")
 
     results, scored = evaluate.evaluate(model, sets, eos, tok=tok)

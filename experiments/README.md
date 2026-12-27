@@ -433,6 +433,11 @@ are optimiser steps at batch 256.
     of its best, 0.18.0's one of its worst. Rule 3's three seeds hold for
     the main model's bench too.
 
+- **[4XS readout pilot](readout/README.md) (preliminary, item 7).**
+  Multiplying the final normalized state by four improved exact answers
+  and bench on both seeds after one epoch on a local corpus snapshot.
+  The full schedule and the current release still need a paired comparison.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -536,3 +541,5 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    end with the text kept against its control. About 46 GPU-hours,
    $17 in the end, $2.54 for the recipe in one arm, $7.19 for it at
    30 and 40 epochs and $3.28 for the chat check.
+   Follow-up for the text control: compare [fixed readout scales](readout/README.md)
+   at 4XS across the full training schedule before trying them with skills.

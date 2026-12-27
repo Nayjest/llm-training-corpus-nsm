@@ -133,7 +133,7 @@ import torch.nn.functional as F
 
 from training import books, common, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
-from training.model import autocast, build, device_of, sizes
+from training.model import autocast, build, device_of, export, logit_scale, sizes
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -374,6 +374,7 @@ def main() -> None:
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    scale = logit_scale(m)
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
     book_cfg = cfg.get("books", {})
     use_books = book_cfg.get("enabled", False)
@@ -405,6 +406,9 @@ def main() -> None:
         found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}")
         if found:
             run_id = found
+            before = common.read_json(root / run_id / "run.json")
+            if logit_scale(before["config"]["model"]) != scale:
+                raise SystemExit("model.logit_scale changed since the checkpoint")
             state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
             state.setdefault("next_batch", 0)    # a last.pt saved at the end of an epoch
     folder = root / run_id
@@ -603,7 +607,6 @@ def main() -> None:
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
-        before = common.read_json(folder / "run.json")
         if schedule and (before["dataset"] != info["dataset"] or before["config"] != info["config"]
                          or before["tokenizer"] != info["tokenizer"]):
             raise SystemExit("book run inputs changed since the checkpoint")
@@ -775,7 +778,7 @@ def main() -> None:
                 final_made, final_vocab = made, vocab_epoch
         if results is not None and results["valid/mean"]["bpc"] < best:
             best, best_epoch = results["valid/mean"]["bpc"], epoch
-            model.save_pretrained(ckpt / "best")
+            export(model, ckpt / "best")
             hf_tokenizer(tok, chat=bool((layouts or {}).get("chat"))).save_pretrained(ckpt / "best")
         save(epoch, 0, tokens + int(window["n"]))
         saved = time.perf_counter()
@@ -806,7 +809,7 @@ def main() -> None:
 
     seconds = time.perf_counter() - start
     chat_trained = bool((layouts or {}).get("chat")) or chat_steps > 0
-    model.save_pretrained(ckpt / "final")
+    export(model, ckpt / "final")
     hf_tokenizer(tok, chat=chat_trained).save_pretrained(ckpt / "final")
     if final_scored is None:
         results, scored = evaluate.evaluate(model, sets, eos, tok=tok)
