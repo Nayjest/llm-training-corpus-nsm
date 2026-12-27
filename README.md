@@ -478,8 +478,8 @@ python -m nsm.capacity                        # how many unique stories so many 
 Sixteen of the 27 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
 
-On GitHub, every pull request runs `nsm.ci` and `nsm.diff` against its
-base; the whole `nsm.check` runs on demand ([CI](docs/verification.md#ci)).
+On GitHub, a pull request runs `nsm.ci`, and `nsm.diff` against its base
+when it changes `nsm/`; the whole `nsm.check` runs on demand ([CI](docs/verification.md#ci)).
 
 The rules of `nsm.validate`, one for each flaw it was written after, are
 in [docs/verification.md](docs/verification.md).

@@ -1,33 +1,75 @@
 """The checks CI runs on every pull request: the quick part of `nsm.check`.
 
-    python -m nsm.ci
+    python -m nsm.ci                 # all of them
+    python -m nsm.ci --shard 1/2     # the first of two halves, as a CI job runs it
 
 Every test module, found as `python -m unittest` finds it, each a
 process of its own; the audit; the concept cards (`--audit --draw`);
 pyflakes; the closure audit; and twenty defrule records. As many run at
-once as there are processors, the tests after the concept cards they
-read. Each step passes or fails as in `nsm.check` and prints the same
-line. What takes minutes is left to `nsm.check` and to the Full check
-workflow: the validator, the release, the guess and the capacity.
+once as there are processors, the longest first; only the tests that
+read the concept cards (`READERS`) wait for them to be drawn. Each step
+passes or fails as in `nsm.check` and prints the same line. What takes
+minutes is left to `nsm.check` and to the Full check workflow: the
+validator, the release, the guess and the capacity.
+
+The shards share the steps out by how long each takes (`SECONDS`), every
+step in exactly one of them. A step not listed there, a new test module
+too, still runs: it only counts as a short one, so a stale number costs
+time and never a check.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 
 from nsm.check import REPO, Step, command, lines_with, modules, report, steps
 
+DRAW = "concepts --audit --draw"
+# the tests that read what the cards' step draws in docs/
+READERS = ("nsm.concepts.test_concepts", "nsm.test_docs")
+# seconds of the longer steps on a GitHub runner; any other counts as SHORT
+SECONDS = {
+    "unittest nsm.test_names": 139, "unittest nsm.test_edges": 127,
+    "unittest nsm.test_translate": 75, "unittest explorer.test_app": 53, DRAW: 44,
+    "unittest nsm.test_levels": 41, "unittest nsm.test_language": 38,
+    "unittest nsm.test_episode": 32, "unittest nsm.concepts.test_concepts": 26,
+    "unittest nsm.test_people": 22, "unittest nsm.test_mind": 21, "unittest nsm.test_chat": 20,
+    "unittest nsm.test_conversation": 19, "unittest nsm.test_symbolic": 17, "audit": 13,
+    "unittest nsm.test_estimate": 13, "unittest nsm.test_relation": 13,
+    "unittest nsm.test_propername": 12, "unittest nsm.test_docs": 10,
+}
+SHORT = 4
 
-def chosen() -> tuple[list[Step], list[Step]]:
-    """The steps in two waves: the tests read what the first wave draws."""
-    first = [step for step in steps(True, []) if not step.name.startswith(("validate", "unittest"))]
-    tests = [Step(f"unittest {name}", ["unittest", name], lines_with("Ran ", "OK", "FAILED"))
-             for name in modules()]
-    return first, tests
+
+def seconds(step: Step) -> int:
+    return SECONDS.get(step.name, SHORT)
+
+
+def chosen() -> list[Step]:
+    """Every step, the cards first, then the longest first."""
+    found = [step for step in steps(True, []) if not step.name.startswith(("validate", "unittest"))]
+    found += [Step(f"unittest {name}", ["unittest", name], lines_with("Ran ", "OK", "FAILED"),
+                   after=(DRAW,) if name in READERS else ())
+              for name in modules()]
+    return sorted(found, key=lambda step: (step.name != DRAW, -seconds(step), step.name))
+
+
+def shard(found: list[Step], i: int, n: int) -> list[Step]:
+    """The steps of shard `i` of `n`, counted from 1: the longest first,
+    each to the shard with the least so far. The cards and the tests that
+    read them go together."""
+    together = [step for step in found if step.name == DRAW or DRAW in step.after]
+    units = [together] + [[step] for step in found if step not in together]
+    units.sort(key=lambda unit: -sum(map(seconds, unit)))
+    shards: list[list[Step]] = [[] for _ in range(n)]
+    for unit in units:
+        min(shards, key=lambda s: sum(map(seconds, s))).extend(unit)
+    return [step for step in found if step in shards[i - 1]]
 
 
 def one(step: Step) -> bool:
@@ -44,20 +86,51 @@ def one(step: Step) -> bool:
     return passed
 
 
+def run(found: list[Step], workers: int) -> list[str]:
+    """The steps in order, `workers` at a time, a step that waits for
+    another only once that one has ended; the names of those that failed."""
+    waiting, running, failed = list(found), {}, []
+    ended: set[str] = set()
+    with ThreadPoolExecutor(workers) as pool:
+        while waiting or running:
+            for step in [s for s in waiting if ended.issuperset(s.after)][:workers - len(running)]:
+                waiting.remove(step)
+                future: Future[bool] = pool.submit(one, step)
+                running[future] = step
+            if not running:
+                raise ValueError(f"wait for steps that are not here: {[s.name for s in waiting]}")
+            for future in wait(running, return_when=FIRST_COMPLETED).done:
+                step = running.pop(future)
+                ended.add(step.name)
+                if not future.result():
+                    failed.append(step.name)
+    return failed
+
+
+def part(text: str) -> tuple[int, int]:
+    """"1/2" as (1, 2)."""
+    i, _, n = text.partition("/")
+    if not (i.isdecimal() and n.isdecimal() and 1 <= int(i) <= int(n)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a shard: 1/2 is the first of two")
+    return int(i), int(n)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--shard", type=part, default=(1, 1), metavar="I/N",
+                    help="only the steps of shard I of N, counted from 1")
+    a = ap.parse_args()
+
     start = time.perf_counter()
-    failed: list[str] = []
-    waves = chosen()
-    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
-        for wave in waves:
-            failed += [step.name for step, passed in zip(wave, pool.map(one, wave)) if not passed]
-    total, seconds = sum(map(len, waves)), time.perf_counter() - start
+    found = shard(chosen(), *a.shard)
+    failed = run(found, os.cpu_count() or 1)
+    took = time.perf_counter() - start
     if failed:
-        print(f"FAILED {len(failed)} of {total} steps in {seconds:.1f}s: {', '.join(failed)}")
+        print(f"FAILED {len(failed)} of {len(found)} steps in {took:.1f}s: {', '.join(failed)}")
         raise SystemExit(1)
-    print(f"all {total} steps passed in {seconds:.1f}s")
+    print(f"all {len(found)} steps passed in {took:.1f}s")
 
 
 if __name__ == "__main__":
