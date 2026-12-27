@@ -328,6 +328,83 @@ training.test_mix` tests them). [foundations/](foundations/README.md)
 uses them to ask whether the symbolic records make the rest of the
 corpus learn faster: at this scale they do not.
 
+## External books
+
+The [S](configs/qwen3-s-books.toml) and [M](configs/qwen3-m-books.toml)
+configs add prose to the ten-epoch chat recipe. All other configs keep
+their previous input and order. The [run plan and measurements](paper/books.md)
+give the comparisons and the rule for retaining NSM accuracy.
+
+Use the local `civilization_books` collection. Put its
+`quality/training.jsonl` and the files at its relative `clean_path`s
+under `training/external/books/`, or set `NSM_BOOKS_ROOT` to the collection
+root. Keep the directory structure. Git and the ordinary cloud package
+exclude the local input. A remote worker needs its own copy. The loader
+reads only rows for `data.languages`, requires `selected_for_training`
+and `training_eligibility = "eligible"`, and checks every clean file's
+SHA-256 before using even a cached encoding. It never scans the TXT tree.
+
+```sh
+python -m training.books training/configs/qwen3-s-books.toml --out training/checkpoints/book-costs.json
+python -m training.train training/configs/qwen3-s-books.toml --smoke
+python -m training.train training/configs/qwen3-s-books.toml --book-schedule none --seed 0
+python -m training.train training/configs/qwen3-s-books.toml --book-schedule ordered --seed 0
+python -m training.book_report qwen3-s-books --seed 0
+```
+
+In `[books]`, `enabled = true` turns on the input. `manifest` is relative
+to the collection root. `tokenizer_version` pins a published byte-level
+BPE across the arms. Omitting it uses the usual tokenizer for the
+dataset. Each document is split into disjoint spans at whitespace where
+possible, up to 510 content tokens plus the two separators. A usable
+chunk contains a word and at least `min_tokens` content tokens (64).
+Book rows always contain plain text, even when NSM layouts vary.
+
+The lowest hashes of whitespace-normalized chunks in each document
+form the holdout (`holdout = 0.02`, rounded, at least one per usable
+document). The same hash is reserved everywhere, across all seeds.
+Training uses the release's `layer` or the extra draw's layer with
+`data.pool`. A book follows the highest NSM layer by one plus the
+fraction of word occurrences absent from that language's NSM train
+split. The same Unicode word rule, NFC and case folding apply on both
+sides. Neither valid nor probe supplies vocabulary.
+
+`share = 0.30` caps the book fraction of predicted text tokens across
+the main epochs, including closing separators and excluding padding,
+extra first passes, the skill stream and the chat phase. Values from
+0 through 0.5 are supported. Each language gets the same token budget.
+The sampler reshuffles an exhausted language and stops a draw before it
+would exceed that budget. It keeps all NSM passes, so adding books costs
+steps. Use a fixed epoch count for these schedules. `train.steps` and
+`train.plateau` cannot guarantee the final NSM phase. `schedule` or
+`--book-schedule` selects the order and becomes part of the run name.
+Run metadata records the actual budget used, draws, unique chunks and
+input hashes. A resumed run checks its inputs before continuing.
+
+### Reading questions
+
+```sh
+python -m training.books training/configs/qwen3-s-books.toml --passages training/external/passages.jsonl
+```
+
+This writes a new local file of held-out passages. The owner writes
+5–10 fixed questions per `book_id`, across its editions, in
+`training/external/questions.jsonl`. Each line has four string fields.
+Copy `chunk` from the export and use a verbatim excerpt of that chunk as
+`passage`. Write a single-line `question` that requires reasoning from
+the passage and a single-line `answer`. Keep the passage, question and
+answer together within context. Set `questions = "external/questions.jsonl"`
+in both configs before the comparison. The loader rejects unknown
+chunks, passages outside their chunk, duplicates, incomplete counts and
+overlong items. Questions stay out of sampling, tokenizer fitting and
+checkpoint selection. Without this file the reading score is absent.
+
+The final model reads the passage, then `> question` and `<`. Exact
+match includes the answer's close, as on NSM. Held-out perplexity is
+the exponential of mean token loss over the prose alone, with fresh
+context for each chunk. See `books` in `eval/d<version>/summary.json`
+for pooled and per-language scores and reading results by book.
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))

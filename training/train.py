@@ -52,6 +52,9 @@ it changes a run whose config leaves it out):
                       seed (`pool.FIXED`) read K times an epoch, so every
                       type comes as often as in a run on the release and a
                       story K times less often; `weights` still overrides
+  [books] enabled     read the local training manifest, use BookSchedule
+                      for the fixed epochs, and evaluate held-out passages
+                      after chat (training/README.md, External books)
   [train] plateau     {patience, min_gain, max_steps}: how long to train is
                       found, not set. The learning rate holds while valid
                       answers improve; once `patience` evaluations in a row
@@ -128,7 +131,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import common, data, evaluate, pool, samples, tokenizer
+from training import books, common, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, sizes
 
@@ -345,6 +348,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
     ap.add_argument("--force", action="store_true", help="replace a run of the same name")
@@ -360,10 +364,20 @@ def main() -> None:
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
+    book_cfg = cfg.get("books", {})
+    use_books = book_cfg.get("enabled", False)
+    if a.book_schedule:
+        if not use_books:
+            ap.error("--book-schedule requires books.enabled")
+        book_cfg["schedule"] = a.book_schedule
+    if use_books:
+        if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
+            ap.error("the book schedule needs a fixed number of epochs")
+        cfg["name"] += "-" + book_cfg.get("schedule", "ordered")
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
-    tok_name = tokenizer.for_data(d, version)
+    tok_name = books.tokenizer_name(cfg, version) if use_books else tokenizer.for_data(d, version)
     tok = tokenizer.load(tok_name)
     eos = data.eos_id(tok)
     layouts = d.get("layouts")
@@ -396,14 +410,28 @@ def main() -> None:
     ckpt.mkdir(parents=True, exist_ok=True)
 
     print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
-    types = {lang: data.types(lang) for lang in langs}
+    levels = {lang: {} for lang in langs} if use_books else {}
+    if use_books:
+        hashes = common.stats()["sha256"]
+        for lang in langs:
+            path = f"{lang}/records.yaml"
+            if common.sha256(common.DATASETS / path) != hashes[path]:
+                raise SystemExit(f"{path}: record levels do not match datasets {version}")
+    types = {lang: data.types(lang, levels=levels.get(lang)) for lang in langs}
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool)
+        pool_meta = pool.ensure(langs, k_pool, levels=use_books)
         train_all = []
         for lang in langs:
             texts, kinds = pool.records(version, k_pool, lang)
+            if use_books:
+                path = pool.folder(version, k_pool) / lang / "layers.json"
+                if common.sha256(path) != pool_meta["sha256"][f"{lang}/layers.json"]:
+                    raise SystemExit(f"{path}: pool layers changed")
+                extra = common.read_json(path)
+                start = pool_meta["languages"][lang]["release_train"]
+                levels[lang].update((s.strip("\n"), v) for s, v in zip(texts[start:], extra, strict=True))
             train_all += data.encode(tok, lang, "train", kinds, texts)
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
@@ -437,6 +465,16 @@ def main() -> None:
         train_recs = train_recs[::50]
         first_recs = [p[::50] for p in first_recs]
         sets = {k: v[::20] for k, v in sets.items()}
+    corpus = schedule = None
+    if use_books:
+        vocabulary = {lang: set() for lang in langs}
+        for r in train_all:
+            r.level = levels[r.lang][r.text.strip("\n")]
+            vocabulary[r.lang].update(books.words(r.text))
+        print("reading external books", flush=True)
+        corpus = books.load(book_cfg, tok, m["context"], vocabulary)
+        schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts)
+        print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
     known = samples.known_words(langs)
@@ -453,7 +491,7 @@ def main() -> None:
     def text_rows(e: int) -> int:
         """Corpus sequences of epoch e (from 0): the first one's begin with the `first` passes."""
         if e not in text_counts:
-            n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+            n = schedule.count(e) if schedule else data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
             if e == 0:
                 n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
                          for k, p in enumerate(first_recs))
@@ -484,7 +522,8 @@ def main() -> None:
 
     def epoch_seqs(e: int):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
-        parts = [data.packed(train_recs, m["context"], eos, a.seed, e, tok, layouts)]
+        pack = schedule.packed if schedule else data.packed
+        parts = [pack(train_recs, m["context"], eos, a.seed, e, tok, layouts)]
         if e == 0 and first_recs:
             parts = [data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts)
                      for k, p in enumerate(first_recs)] + parts
@@ -522,6 +561,7 @@ def main() -> None:
         "seed": a.seed, "parameters": sizes(model),
         "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
+                    **({"books": {**corpus.meta, **schedule.meta}} if schedule else {}),
                     **({"weights": weights} if weights else {}),
                     **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
                                  "languages": {lang: pool_meta["languages"][lang] for lang in langs}}}
@@ -551,6 +591,9 @@ def main() -> None:
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
         before = common.read_json(folder / "run.json")
+        if schedule and (before["dataset"] != info["dataset"] or before["config"] != info["config"]
+                         or before["tokenizer"] != info["tokenizer"]):
+            raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"],
             "environment": info["environment"]}]}
@@ -774,6 +817,9 @@ def main() -> None:
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
+    if corpus:
+        summary["books"] = evaluate.books(model, corpus, eos)
+        print(f"held-out book perplexity {summary['books']['held']['all']['perplexity']:.3f}", flush=True)
     if t.get("eval_numbers"):
         summary["numbers"] = evaluate.number_sums(sets, scored)
     if chat_results:
@@ -796,6 +842,8 @@ def main() -> None:
                             "probe": results["probe/mean"]}})
     if chat_results:
         info["result"]["chat"] = {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}
+    if corpus:
+        info["result"]["books"] = summary["books"]
     if final_skills:
         info["result"]["skills"] = {k: final_skills[k] for k in ("threshold", "passed", "total", "mean")}
         shares = list(skill_shares.values())

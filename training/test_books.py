@@ -1,0 +1,182 @@
+"""The external input, curriculum, controls and book evaluation, on synthetic text."""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import tempfile
+import tomllib
+import unittest
+from array import array
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import numpy as np
+import torch
+
+from training import book_report, books, common, data, evaluate, tokenizer
+
+
+class External(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cfg = tomllib.loads((common.HERE / "configs/qwen3-s-books.toml").read_text(encoding="utf-8"))
+        cls.tok = tokenizer.load(books.tokenizer_name(cfg, common.stats()["version"]))
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.enterContext(patch.dict(os.environ, NSM_BOOKS_ROOT=tmp.name))
+        self.enterContext(patch.object(common, "CHECKPOINTS", self.root / "cache"))
+        self.rows = []
+        for lang in ("a", "b"):
+            path = self.root / f"{lang}.txt"
+            path.write_text(" ".join(f"One café, one! {i}." for i in range(120)), encoding="utf-8")
+            self.rows.append(dict(book_id=1, document_id=lang, language=lang, clean_path=path.name,
+                                  clean_sha256=common.sha256(path), selected_for_training=True,
+                                  training_eligibility="eligible"))
+        self.manifest = self.root / "index.jsonl"
+        self.cfg = dict(manifest=self.manifest.name, min_tokens=4, holdout=0.2)
+
+    def load(self):
+        self.manifest.write_text("".join(json.dumps(r) + "\n" for r in self.rows), encoding="utf-8")
+        return books.load(self.cfg, self.tok, 56, {"a": {"one"}, "b": {"café"}})
+
+    def test_roundtrip_multibyte_long_word_and_buffer(self):
+        text = ("  café\n🦉 70\tword " * 2500) + ("🦉" * 100)
+        spans = list(books.chunks(self.tok, text, 48))
+        self.assertEqual("".join(span for span, ids in spans), text)
+        for span, ids in spans:
+            self.assertLessEqual(len(ids), 48)
+            self.assertEqual(self.tok.decode(ids), span)
+
+    def test_occurrences_language_split_and_cache(self):
+        self.assertEqual(books.words("One, one CAFÉ cafe\u0301 don't."), ["one", "one", "café", "café", "don't"])
+        first = self.load()
+        self.rows.reverse()
+        cached = self.load()
+        self.assertEqual((first.held, first.train), (cached.held, cached.train))
+        self.assertNotEqual(first.meta["manifest_sha256"], cached.meta["manifest_sha256"])
+        self.assertTrue(first.held)
+        self.assertTrue({c.digest for c in first.held}.isdisjoint(c.digest for c in first.train))
+        self.assertEqual({c.lang for c in first.train}, {"a", "b"})
+        for c in first.train + first.held:
+            words = books.words(self.tok.decode(list(c.ids)))
+            known = {"a": "one", "b": "café"}[c.lang]
+            self.assertAlmostEqual(c.unseen, 1 - words.count(known) / len(words))
+        (self.root / "a.txt").write_text("changed", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "sha256"):
+            self.load()
+
+    def test_only_eligible_local_files(self):
+        self.rows[0]["clean_path"] = "../other.txt"
+        with self.assertRaisesRegex(ValueError, "outside"):
+            self.load()
+        self.rows[0]["selected_for_training"] = False
+        with self.assertRaisesRegex(ValueError, "selected"):
+            self.load()
+
+    def test_questions_only_on_held_passages_and_answer_boundary(self):
+        corpus = self.load()
+        c = corpus.held[0]
+        rows = [dict(chunk=c.key, passage=self.tok.decode(list(c.ids)).strip()[:28],
+                     question=f"Question {i}?", answer="The answer.") for i in range(5)]
+        recs = books.reading(rows, corpus.held, self.tok, 128)
+        self.assertEqual(len(recs), 5)
+        first, last, _ = recs[0].answers[0]
+        self.assertEqual(self.tok.decode(recs[0].ids[first:]), " The answer.")
+        self.assertEqual(last, recs[0].size)
+        for invalid in [rows[:4], rows + rows, [dict(rows[0], chunk=corpus.train[0].key), *rows[1:]],
+                        [dict(rows[0], passage="missing"), *rows[1:]]]:
+            with self.assertRaises(ValueError):
+                books.reading(invalid, corpus.held, self.tok, 128)
+        with self.assertRaisesRegex(ValueError, "shorten"):
+            books.reading(rows, corpus.held, self.tok, 10)
+
+
+class Schedule(unittest.TestCase):
+    def setUp(self):
+        self.recs = [data.Record("a", "train", i, str(i), [i + 1] * 6, [], level=(i % 5) / 2)
+                     for i in range(100)]
+        self.chunks = [data.Chunk(lang, "1", f"{lang}:{i}", array("I", [101 + i] * 6), i / 80, str(i))
+                       for lang, n in [("a", 3), ("b", 80)] for i in range(n)]
+
+    def plan(self, mode, epochs=5, seed=7):
+        return data.BookSchedule(self.recs, self.chunks, dict(schedule=mode, share=0.3), epochs, 8, seed, None, None)
+
+    def test_draws_replay_balance_and_order(self):
+        plan = self.plan("ordered")
+        self.assertEqual(plan.meta["book_targets"]["a"], plan.meta["book_targets"]["b"])
+        self.assertLessEqual(plan.meta["share"], 0.3)
+        self.assertGreater(plan.meta["share"], 0.29)
+        self.assertFalse(plan.chunks[0])
+        self.assertGreaterEqual(plan.count(4) - 1 - plan.places[4][-1], 50)
+        self.assertTrue(all(plan.chunks[1:-1]))
+        self.assertLess(data.difficulty(self.recs[4], 2), data.difficulty(self.chunks[0], 2))
+        levels = [int(20 * data.difficulty(c, 2)) for epoch in plan.chunks for c in epoch]
+        self.assertEqual(levels, sorted(levels))
+        for e in reversed(range(5)):  # a resumed epoch needs no previous draw
+            rows, fill = plan.packed(self.recs, 8, 0, 7, e, None, None)
+            self.assertEqual(len(rows), plan.count(e))
+            self.assertEqual(fill, 1)
+            nsm = [self.recs[i - 1].level for i in rows[:, 1].tolist() if i <= 100]
+            self.assertEqual(len(nsm), len(self.recs))
+            self.assertEqual(nsm == sorted(nsm), e == 0)
+            self.assertTrue((rows[:, [0, -1]] == 0).all())
+            self.assertTrue(torch.equal(rows, self.plan("ordered").packed(self.recs, 8, 0, 7, e, None, None)[0]))
+
+    def test_controls(self):
+        def keys(p):
+            return [c.key for epoch in p.chunks for c in epoch]
+        ordered = self.plan("ordered")
+        for mode in ("mixed", "staged", "books_first"):
+            plan = self.plan(mode)
+            self.assertCountEqual(keys(ordered), keys(plan))
+            self.assertNotEqual(keys(ordered), keys(plan))
+        first = self.plan("books_first")
+        self.assertEqual(first.places[0], list(range(first.meta["draws"])))
+        self.assertNotEqual(keys(self.plan("mixed")), keys(self.plan("mixed", seed=9)))
+        self.assertFalse(keys(self.plan("levels")))
+        base = self.plan("none")
+        for epoch in range(5):
+            args = (self.recs, 8, 0, 7, epoch, None, None)
+            self.assertTrue(torch.equal(base.packed(*args)[0], data.packed(*args)[0]))
+        self.assertTrue(self.plan("ordered", 1).chunks[0])
+        with self.assertRaises(ValueError):
+            self.plan("typo")
+
+    def test_perplexity_weights_tokens_and_excludes_close(self):
+        held = [data.Chunk("a", "1", "k", array("I", [2] * n), 0.1, "h") for n in (1, 3)]
+        rec = data.Record("a", "reading", 0, "", [1, 2, 3], [], "1", [(2, 4, 0)])
+        def score(model, recs, eos):
+            if recs[0].split == "reading":
+                return [(None, np.array([False, False, True, False]), None)]
+            return [(np.array([value] * len(r.ids) + [100]), None, None) for r, value in zip(recs, [1, 2])]
+        with patch.object(evaluate, "score", score):
+            got = evaluate.books(Mock(), books.Books([], held, [rec], {}), 0)
+        self.assertAlmostEqual(got["held"]["all"]["perplexity"], math.exp(7 / 4))
+        self.assertEqual(got["reading"]["all"]["accuracy"], 0)
+
+
+class Comparisons(unittest.TestCase):
+    def test_control_and_fixed_test_set(self):
+        run = dict(id="test", status="done", seed=1, smoke=False, steps=20, chat_steps=1,
+                   config={"books": {"schedule": "none"}}, tokenizer={"tokenizer_sha256": "tokenizer"},
+                   dataset={"version": "1", "books": {"schedule": "none", "manifest_sha256": "m",
+                                                      "held_sha256": "passages"}},
+                   result={"valid": {"accuracy": 0.8}, "probe": {"accuracy": 0.7},
+                           "books": {"held": {"all": {"perplexity": 8}}, "reading": None}})
+        ordered = copy.deepcopy(run)
+        ordered["config"]["books"]["schedule"] = ordered["dataset"]["books"]["schedule"] = "ordered"
+        ordered["result"]["probe"]["accuracy"] = 0.69
+        self.assertIn("-1.00", book_report.comparison([run, ordered]))
+        ordered["dataset"]["books"]["questions_sha256"] = "different"
+        with self.assertRaises(ValueError):
+            book_report.comparison([run, ordered])
+
+
+if __name__ == "__main__":
+    unittest.main()
