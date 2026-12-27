@@ -1,0 +1,1804 @@
+# Molecules — Deutsch: words for actions and states.
+#   action    which action from `nsm/core/packs/*.yaml` the word realizes
+#   combines  what it combines with: role → semantic class
+#   forms     forms by tense: `past` the Präteritum of a story, `pres`,
+#             `plup` the past before the past («hatte versteckt»); `past1`
+#             — the one who speaks, in a talk: «Ich suchte den Ball lange»
+#             (the Präteritum says «ich» and «er» alike); a German verb
+#             does not change with the gender, so a form is one string,
+#             or by gender where a noun in it does («als Arzt», «als
+#             Ärztin»), and by number where a counted subject takes its
+#             own («waren»)
+#   inf       the word itself, as a dictionary gives it: «verstecken» —
+#             asked in the word records (core/words.py), thing or action
+# Word order (grammar `word_order: v2`): what follows `~` goes to the end
+# of its clause — the participle, the infinitive after a modal, «nicht»,
+# a separable particle: «hatte ~versteckt» says «Er hatte den Ball
+# versteckt»; `~+` glues the particle to the verb when the verb goes
+# last: «hob ~+hoch» says «Er hob den Ball hoch» and «…, weil er den
+# Ball hochhob». A form with no `~` keeps its words together.
+- key: be
+  combines: "theme: any, experiencer: any, agent: person, holder: person"
+  forms:
+    past:
+      m: war
+      f: war
+      n: war
+      pl: waren
+      genpl: waren
+    pres:
+      m: ist
+      f: ist
+      n: ist
+      pl: sind
+      genpl: sind
+- key: be_not
+  combines: "theme: any"
+  forms:
+    past: war ~nicht
+    pres: ist ~nicht
+- key: hide
+  action: hide
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: versteckte
+    inf: verstecken
+    past1: versteckte
+    plup: hatte ~versteckt
+- key: cannot_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: konnte ~nicht sehen
+- key: know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: wusste
+    pres: weiß
+- key: not_know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: wusste ~nicht
+    pres: weiß ~nicht
+- key: search
+  action: search
+  combines: "agent: person, patient: thing|food|container"
+  forms:
+    past: suchte
+    inf: suchen
+    past1: suchte
+    plup: hatte ~gesucht
+- key: find
+  action: find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: fand
+    inf: finden
+    past1: fand
+    plup: hatte ~gefunden
+- key: want_eat
+  combines: "agent: person"
+  forms:
+    past: hatte ~Hunger
+    pres: hat ~Hunger
+- key: decline
+  combines: "agent: person"
+  forms:
+    past: lehnte ~+ab
+- key: say
+  action: ask_for|reassure
+  combines: "agent: person, addressee: person, other: person"
+  forms:
+    past: sagte
+    inf: sagen
+- key: good
+  combines: "experiencer: person"
+  forms:
+    past: war ~freundlich
+- key: not_good
+  combines: "experiencer: person"
+  forms:
+    past: war ~nicht freundlich
+- key: give
+  action: give
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: gab
+    inf: geben
+    past1: gab
+    plup: hatte ~gegeben
+- key: not_give
+  action: refuse
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: gab ~nicht
+    past1: gab ~nicht
+    plup: hatte ~nicht gegeben
+- key: eat
+  action: eat
+  combines: "agent: person, patient: food"
+  forms:
+    past: aß
+    inf: essen
+    past1: aß
+    plup: hatte ~gegessen
+- key: feel
+  combines: "experiencer: person"
+  forms:
+    past: fühlte ^sich
+- key: alone
+  combines: "experiencer: person"
+  forms:
+    past: war ~allein
+- key: think
+  combines: "experiencer: person, agent: person"
+  forms:
+    past: dachte
+    inf: denken
+- key: fear
+  combines: "experiencer: person"
+  forms:
+    past: hatte ~Angst
+- key: not_fear
+  combines: "experiencer: person"
+  forms:
+    past: hatte ~keine Angst mehr
+- key: friend
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: war ein Freund von
+      f: war eine Freundin von
+- key: move
+  action: move_near
+  combines: "agent: person, other: person"
+  forms:
+    past: ging
+- key: take
+  action: take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: nahm
+    inf: nehmen
+    past1: nahm
+- key: lie
+  action: lie
+  combines: "agent: person, addressee: person, theme: thing|food"
+  forms:
+    past: belog
+- key: not_find
+  combines: "agent: person, patient: thing|food|container"
+  forms:
+    past: fand ~nicht
+    past1: fand ~nicht
+    plup: hatte ~nicht gefunden
+- key: want
+  combines: "agent: person, patient: thing|food, experiencer: person"
+  forms:
+    past: wollte
+    past1: wollte
+    past2: wolltest
+- key: put
+  action: put
+  combines: "agent: person, patient: thing|food, place: home"
+  forms:
+    past: ließ
+- key: come_back
+  action: come_back
+  combines: "agent: person"
+  forms:
+    past: kam ~+zurück
+- key: hear
+  combines: "agent: person, other: person"
+  forms:
+    past: hörte
+    inf: hören
+- key: not_hear
+  combines: "agent: person, other: person"
+  forms:
+    past: hörte ~nicht
+- key: cannot_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: konnte ~nicht erreichen
+    past1: konnte ~nicht erreichen
+    plup: konnte ~nicht erreichen
+- key: can_do
+  combines: "agent: person"
+  forms:
+    past: konnte ~das tun
+- key: have
+  combines: "holder: person, theme: thing|food"
+  forms:
+    past: hatte
+    pres: hat
+- key: not_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: sah ~nicht
+- key: look_for
+  combines: "agent: person, patient: thing|food|container"
+  forms:
+    past: suchte
+    plup: hatte ~gesucht
+    past1: suchte
+- key: ask_for
+  combines: "agent: person, addressee: person, patient: thing|food"
+  forms:
+    past: bat
+- key: ask
+  combines: "agent: person, addressee: person"
+  forms:
+    past: fragte
+- key: glad
+  combines: "experiencer: person"
+  forms:
+    past: freute ~sich
+    pres: freut ~sich
+- key: sad
+  combines: "experiencer: person"
+  forms:
+    past: war ~traurig
+    pres: ist ~traurig
+- key: glad_very
+  combines: "experiencer: person"
+  forms:
+    past: freute ~sich sehr
+- key: sad_very
+  combines: "experiencer: person"
+  forms:
+    past: wurde ~sehr traurig
+- key: glad_still
+  combines: "experiencer: person"
+  forms:
+    past: war ~froh
+- key: sad_still
+  combines: "experiencer: person"
+  forms:
+    past: war ~traurig
+- key: surprised
+  combines: "experiencer: person"
+  forms:
+    past: war ~überrascht
+- key: disappointed
+  combines: "experiencer: person"
+  forms:
+    past: war ~enttäuscht
+- key: relieved
+  combines: "experiencer: person"
+  forms:
+    past: war ~erleichtert
+- key: surprised_very
+  combines: "experiencer: person"
+  forms:
+    past: war ~sehr überrascht
+- key: angry
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~wütend
+- key: angry_very
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~sehr wütend
+- key: lie_there
+  combines: "theme: thing|food"
+  forms:
+    past: lag
+- key: go_out
+  action: go_out_without
+  combines: "agent: person"
+  forms:
+    past: ging ~+hinaus
+- key: can_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: konnte ~erreichen
+- key: place
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: legte
+    past1: legte
+    plup: hatte ~gelegt
+- key: put_in
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: legte
+    plup: hatte ~gelegt
+- key: move_over
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: brachte
+    past1: brachte
+- key: greet
+  combines: "agent: person, addressee: person"
+  forms:
+    past: begrüßte
+- key: propose
+  combines: "agent: person"
+  forms:
+    past: schlug ~+vor
+- key: thank
+  combines: "agent: person, addressee: person"
+  forms:
+    past: dankte
+- key: apologize
+  combines: "agent: person, addressee: person"
+  forms:
+    past: entschuldigte ^sich
+- key: forgive
+  combines: "agent: person, addressee: person"
+  forms:
+    past: verzieh
+- key: not_want
+  combines: "experiencer: person"
+  forms:
+    past: wollte nicht
+- key: want_eat_drink
+  combines: "agent: person"
+  forms:
+    past: hatte ~Hunger und Durst
+- key: want_drink
+  combines: "agent: person"
+  forms:
+    past: hatte ~Durst
+    pres: hat ~Durst
+- key: not_want_drink
+  combines: "agent: person"
+  forms:
+    past: hatte ~keinen Durst mehr
+    pres: hat ~keinen Durst mehr
+- key: not_want_eat
+  combines: "agent: person"
+  forms:
+    past: hatte ~keinen Hunger mehr
+    pres: hat ~keinen Hunger mehr
+- key: drink
+  action: drink
+  combines: "agent: person, patient: drink"
+  forms:
+    past: trank
+    inf: trinken
+    plup: hatte ~getrunken
+- key: run
+  action: run
+  combines: "agent: person"
+  forms:
+    past: lief
+    inf: laufen
+    plup: war ~gelaufen
+- key: tired
+  combines: "experiencer: person"
+  forms:
+    past: wurde ~müde
+    pres: ist ~müde
+- key: not_tired
+  combines: "experiencer: person"
+  forms:
+    past: war ~nicht mehr müde
+    pres: ist ~nicht mehr müde
+- key: cold
+  combines: "experiencer: person"
+  forms:
+    past: fror
+    pres: friert
+- key: warm
+  combines: "experiencer: person"
+  forms:
+    past: fror ~nicht mehr
+    pres: friert ~nicht mehr
+- key: put_on
+  action: put_on
+  combines: "agent: person, patient: clothes"
+  forms:
+    past: zog ~+an
+    inf: anziehen
+    plup: hatte ~angezogen
+- key: go_to_bed
+  action: go_to_bed
+  combines: "agent: person"
+  forms:
+    past: ging ~ins Bett
+    plup: war ~ins Bett gegangen
+- key: sleep
+  action: sleep
+  combines: "agent: person"
+  forms:
+    past: schlief
+    inf: schlafen
+    plup: hatte ~geschlafen
+- key: wake_up
+  action: wake_up|wake_rested
+  combines: "agent: person"
+  forms:
+    past: wachte ~+auf
+    inf: aufwachen
+    plup: war ~aufgewacht
+- key: wash
+  action: wash_face|wash_hands
+  combines: "agent: person"
+  forms:
+    past: wusch ^sich
+    inf: waschen
+    plup: hatte ^sich ~gewaschen
+- key: dress
+  action: dress
+  combines: "agent: person"
+  forms:
+    past: zog ^sich ~+an
+    inf: anziehen
+    plup: hatte ^sich ~angezogen
+- key: have_breakfast
+  action: have_breakfast
+  combines: "agent: person"
+  forms:
+    past: frühstückte
+    inf: frühstücken
+    plup: hatte ~gefrühstückt
+- key: have_dinner
+  action: have_dinner
+  combines: "agent: person"
+  forms:
+    past: aß ~zu Abend
+    plup: hatte ~zu Abend gegessen
+- key: agree
+  combines: "agent: person"
+  forms:
+    past: stimmte ~+zu
+- key: change_mind
+  combines: "agent: person"
+  forms:
+    past:
+      m: änderte ~seine Meinung
+      f: änderte ~ihre Meinung
+- key: invite
+  combines: "agent: person, addressee: person"
+  forms:
+    past: lud ~+ein
+- key: come
+  combines: "agent: person"
+  forms:
+    past: kam
+- key: wake_other
+  action: wake_other
+  combines: "agent: person, other: person"
+  forms:
+    past: weckte
+    inf: wecken
+- key: knock
+  action: knock
+  combines: "agent: person, other: person"
+  forms:
+    past: klopfte
+    inf: klopfen
+    plup: hatte ~geklopft
+- key: open_door
+  action: open_door
+  combines: "agent: person, other: person"
+  forms:
+    past: öffnete
+    inf: öffnen
+    plup: hatte ~geöffnet
+- key: sit_down
+  action: sit_on
+  combines: "agent: person, patient: seat"
+  forms:
+    past: setzte ^sich
+    inf: setzen
+    plup: hatte ^sich ~gesetzt
+- key: ill
+  combines: "experiencer: person"
+  forms:
+    past: wurde ~krank
+    pres: ist ~krank
+- key: not_ill
+  combines: "experiencer: person"
+  forms:
+    past: war ~wieder gesund
+    pres: ist ~wieder gesund
+- key: take_to
+  action: take_to
+  combines: "agent: person, other: person, addressee: person"
+  forms:
+    past: brachte
+    inf: bringen
+- key: examine
+  action: examine
+  combines: "agent: person, other: person"
+  forms:
+    past: untersuchte
+    inf: untersuchen
+- key: look_mouth
+  combines: "agent: person, other: person"
+  forms:
+    past: sah
+- key: take_pill
+  action: take_medicine
+  combines: "agent: person, patient: medicine"
+  forms:
+    past: nahm
+    inf: nehmen
+- key: get_well
+  action: get_well
+  combines: "agent: person"
+  forms:
+    past: wurde ~wieder gesund
+    inf: genesen
+- key: able
+  combines: "agent: person"
+  forms:
+    past: konnte
+    pres: kann
+- key: not_able
+  combines: "agent: person"
+  forms:
+    past: konnte nicht
+    pres: kann nicht
+- key: teach
+  action: teach
+  combines: "agent: person, other: person"
+  forms:
+    past: lehrte
+    inf: lehren
+- key: teach_long
+  combines: "agent: person, other: person"
+  forms:
+    past: lehrte
+- key: not_learned
+  combines: "agent: person"
+  forms:
+    past: lernte ~es nicht
+- key: cook_meal
+  action: cook_meal
+  combines: "agent: person, patient: dish"
+  forms:
+    past: kochte
+    inf: kochen
+- key: drive_to
+  action: drive_to
+  combines: "agent: person, other: person, addressee: person"
+  forms:
+    past: fuhr
+    inf: fahren
+- key: come_shop
+  combines: "agent: person"
+  forms:
+    past: ging
+    inf: gehen
+- key: pay
+  action: pay
+  combines: "agent: person, recipient: person, patient: money"
+  forms:
+    past: zahlte
+    inf: zahlen
+- key: sell
+  action: sell
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: verkaufte
+    inf: verkaufen
+- key: have_holiday
+  combines: "experiencer: person"
+  forms:
+    past: hatte
+- key: give_gift
+  action: give_gift
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: schenkte
+    inf: schenken
+- key: come_visit
+  action: come_visit|come_dinner
+  combines: "agent: person, other: person"
+  forms:
+    past: kam
+    inf: kommen
+- key: stay_up
+  action: stay_up
+  combines: "agent: person"
+  forms:
+    past: blieb ~+auf
+- key: explain
+  combines: "agent: person"
+  forms:
+    past: erklärte
+- key: answer
+  combines: "agent: person"
+  forms:
+    past: antwortete
+    inf: antworten
+- key: wait
+  combines: "agent: person"
+  forms:
+    past: wartete
+    inf: warten
+- key: see_star
+  action: see_star
+  combines: "agent: person"
+  forms:
+    past: sah
+    inf: sehen
+- key: share_wafer
+  action: share_wafer
+  combines: "agent: person, other: person"
+  forms:
+    past: teilte
+- key: grab
+  action: grab
+  combines: "agent: person, patient: thing"
+  forms:
+    past: nahm ~+weg
+    inf: wegnehmen
+- key: give_back
+  action: give_back
+  combines: "agent: person, recipient: person, patient: thing"
+  forms:
+    past: gab ~+zurück
+    inf: zurückgeben
+- key: walked_on
+  action: walk_cold
+  combines: "agent: person"
+  forms:
+    past: ging ~+weiter
+- key: go_walk
+  action: go_walk
+  combines: "agent: person"
+  forms:
+    past: ging ~spazieren
+- key: play_outside
+  action: play_in_heat
+  combines: "agent: person"
+  forms:
+    past: spielte
+    inf: spielen
+- key: pet_want_eat
+  combines: "animal: animal"
+  forms:
+    past: hatte ~Hunger
+    pres: hat ~Hunger
+- key: pet_not_want_eat
+  combines: "animal: animal"
+  forms:
+    past: hatte ~keinen Hunger mehr
+    pres: hat ~keinen Hunger mehr
+- key: pet_want_walk
+  combines: "animal: animal"
+  forms:
+    past: wollte ~spazieren gehen
+    pres: will ~spazieren gehen
+- key: meow
+  action: meow
+  combines: "animal: animal"
+  forms:
+    past: miaute
+    inf: miauen
+- key: bark
+  action: bark
+  combines: "animal: animal"
+  forms:
+    past: bellte
+    inf: bellen
+- key: pet_eat
+  action: pet_eat
+  combines: "animal: animal, patient: feed"
+  forms:
+    past: fraß
+    inf: fressen
+- key: pet_glad
+  combines: "animal: animal"
+  forms:
+    past: freute ~sich
+    pres: freut ~sich
+- key: no_name
+  combines: "animal: animal"
+  forms:
+    past: hatte ~noch keinen Namen
+- key: give_name
+  action: give_name
+  combines: "agent: person, animal: animal, name: name"
+  forms:
+    past: nannte
+    inf: nennen
+- key: call_name
+  combines: "agent: person, animal: animal, name: name"
+  forms:
+    past: nannte
+    inf: nennen
+- key: be_named
+  combines: "animal: animal, name: name"
+  forms:
+    past: hieß
+    pres: heißt
+- key: call_pet
+  action: call_pet
+  combines: "agent: person, name: name, animal: animal"
+  forms:
+    past: rief
+    inf: rufen
+- key: come_running
+  action: come_running
+  combines: "animal: animal, agent: person"
+  forms:
+    past: kam ~angelaufen
+- key: very_old
+  combines: "experiencer: person"
+  forms:
+    past: war ~sehr alt
+    pres: ist ~sehr alt
+- key: love
+  combines: "experiencer: person, other: person"
+  forms:
+    past: liebte
+    pres: liebt
+- key: die
+  action: die
+  combines: "agent: person"
+  forms:
+    past: starb
+    inf: sterben
+- key: grieve
+  combines: "agent: person"
+  forms:
+    past: war ~sehr traurig
+    pres: ist ~sehr traurig
+- key: plant_seed
+  action: plant_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    past: pflanzte
+    inf: pflanzen
+    past1: pflanzte
+    plup: hatte ~gepflanzt
+- key: water
+  action: water_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    past: goss
+    inf: gießen
+- key: sprout
+  combines: "result: flower, patient: seed"
+  forms:
+    past: wuchs
+    plup: war ~gewachsen
+- key: bring_in
+  action: bring_in
+  combines: "agent: person, patient: melts"
+  forms:
+    past: brachte
+    inf: bringen
+- key: melt
+  combines: "patient: melts"
+  forms:
+    past: schmolz
+- key: freeze
+  combines: "patient: puddle"
+  forms:
+    past: fror ~+zu
+- key: see_ice
+  combines: "agent: person, patient: puddle"
+  forms:
+    past: sah
+- key: put_on_stove
+  action: put_on_stove
+  combines: "agent: person, patient: pot"
+  forms:
+    past: stellte
+    inf: stellen
+- key: boil
+  combines: "patient: pot"
+  forms:
+    past: kochte
+- key: step_away
+  combines: "agent: person"
+  forms:
+    past: trat ~+zurück
+- key: carry_glass
+  action: carry_glass
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: trug
+    inf: tragen
+- key: drop
+  action: drop
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: ließ ~fallen
+- key: fall
+  combines: "patient: fragile"
+  forms:
+    past: fiel
+- key: break
+  combines: "patient: fragile"
+  forms:
+    past: zerbrach
+- key: pick_up
+  action: pick_heavy
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    past: hob ~+hoch
+    inf: hochheben
+- key: throw_in
+  action: throw_in
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    past: warf
+    inf: werfen
+- key: sink
+  combines: "patient: sinks"
+  forms:
+    past: sank
+- key: float
+  combines: "patient: floats"
+  forms:
+    past: schwamm
+- key: jump
+  action: jump_for
+  combines: "agent: person"
+  forms:
+    past: sprang
+- key: bring
+  action: bring_climb
+  combines: "agent: person, patient: climb"
+  forms:
+    past: holte
+- key: stand_on
+  action: stand_on
+  combines: "agent: person, patient: climb"
+  forms:
+    past: stieg
+- key: practise
+  action: practise
+  combines: "agent: person"
+  forms:
+    past: übte
+- key: learned
+  action: learn_finally
+  combines: "agent: person"
+  forms:
+    past: lernte
+- key: give_up
+  action: give_up
+  combines: "agent: person"
+  forms:
+    past: hörte ~+auf
+- key: dream
+  combines: "agent: person"
+  forms:
+    past: träumte
+    pres: träumt
+- key: start
+  action: start_study
+  combines: "agent: person"
+  forms:
+    past: fing ~+an
+- key: liked
+  combines: "experiencer: person, other: person"
+  forms:
+    past: mochte
+- key: went
+  action: go_date
+  combines: "agent: person, other: person"
+  forms:
+    past: ging
+- key: called_out
+  action: not_insist
+  combines: "agent: person, other: person"
+  forms:
+    past: lud ~+ein
+- key: knew
+  action: know_no
+  combines: "agent: person"
+  forms:
+    past: wusste
+- key: was_on
+  combines: "agent: person, other: person"
+  forms:
+    past: war
+- key: wanted_to
+  combines: "experiencer: person, other: person"
+  forms:
+    past: wollte
+- key: smiled
+  action: kiss_yes
+  combines: "agent: person, other: person"
+  forms:
+    past: lächelte
+- key: kissed
+  action: kiss
+  combines: "agent: person, other: person"
+  forms:
+    past: küsste
+- key: lived
+  combines: "agent: person, other: person"
+  forms:
+    past: lebte
+- key: came_home
+  action: come_late
+  combines: "agent: person, other: person"
+  forms:
+    past: kam
+- key: phoned
+  action: come_late
+  combines: "agent: person, other: person"
+  forms:
+    past: rief ~+an
+- key: angry_now
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~wütend
+    pres: ist ~wütend
+- key: quarrelled
+  action: quarrel
+  combines: "agent: person, other: person"
+  forms:
+    past: geriet ~in Streit
+- key: made_up
+  action: make_up
+  combines: "agent: person, other: person"
+  forms:
+    past: versöhnte ^sich
+- key: saw
+  action: see_talk
+  combines: "agent: person, other: person, third: person"
+  forms:
+    past: sah
+- key: talked
+  combines: "other: person, third: person"
+  forms:
+    past: redete
+- key: talked_you
+  combines: "addressee: person"
+  forms:
+    past: hast du gesprochen
+- key: laughed
+  combines: "other: person"
+  forms:
+    past: lachte
+- key: got_jealous
+  combines: "experiencer: person, other: person"
+  forms:
+    past: wurde ~eifersüchtig
+- key: jealous_now
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~eifersüchtig
+    pres: ist ~eifersüchtig
+- key: believed
+  action: trust_again
+  combines: "agent: person, other: person"
+  forms:
+    past: glaubte
+- key: stopped_jealous
+  action: stop_jealous
+  combines: "agent: person, other: person"
+  forms:
+    past: war ~nicht mehr eifersüchtig
+- key: hugged
+  action: hug
+  combines: "agent: person, other: person"
+  forms:
+    past: umarmte
+- key: loved
+  combines: "agent: person, other: person"
+  forms:
+    past: liebte
+- key: married
+  action: marry
+  combines: "agent: person, other: person"
+  forms:
+    past: heiratete
+- key: got_pregnant
+  action: get_pregnant
+  combines: "agent: person"
+  forms:
+    past: wurde ~schwanger
+- key: gave_birth
+  action: give_birth
+  combines: "agent: person, other: person"
+  forms:
+    past: bekam
+- key: became
+  combines: "agent: person, other: person, experiencer: person"
+  forms:
+    past: wurde
+- key: carried_bag
+  combines: "agent: person"
+  forms:
+    past: trug
+- key: promised
+  action: promise_reward
+  combines: "agent: person, addressee: person, patient: homemade"
+  forms:
+    past: versprach
+    plup: hatte ~versprochen
+- key: saw_that
+  action: see_struggle
+  combines: "agent: person, other: person"
+  forms:
+    past: sah
+- key: carried_to
+  action: carry_reward
+  combines: "agent: person, other: person"
+  forms:
+    past: trug
+- key: wanted_1sg
+  combines: "agent: person"
+  forms:
+    past: wollte
+- key: broke
+  action: break_by_accident
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: zerbrach
+- key: got_scared
+  action: fear_blame
+  combines: "experiencer: person, other: person"
+  forms:
+    past: hatte ~Angst
+- key: lied
+  action: lie_blame
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: log und sagte
+- key: fell_itself
+  combines: "patient: fragile"
+  forms:
+    past: war ~von selbst heruntergefallen
+- key: believed_lie
+  action: believe_lie
+  combines: "experiencer: person, other: person"
+  forms:
+    past: glaubte
+- key: confessed
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: gestand
+- key: told_2sg
+  combines: "addressee: person"
+  forms:
+    past: gesagt hast
+- key: knows_truth
+  combines: "experiencer: person, other: person"
+  forms:
+    past: kannte
+    pres: kennt
+- key: invited_to
+  action: invite_out
+  combines: "agent: person, addressee: person"
+  forms:
+    past: lud ~+ein
+- key: wanted_go
+  action: want_go
+  combines: "experiencer: person"
+  forms:
+    past: wollte
+- key: refused
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    past: lehnte ~+ab
+- key: went_help
+  action: help_move
+  combines: "agent: person, other: person"
+  forms:
+    past: ging ~helfen
+- key: waited
+  action: wait_in_vain
+  combines: "agent: person, other: person"
+  forms:
+    past: wartete
+    past1: wartete
+    plup: hatte ~gewartet
+- key: thought
+  action: think_unreliable
+  combines: "agent: person, other: person, experiencer: person"
+  forms:
+    past: dachte
+- key: thinks_now
+  combines: "agent: person, other: person"
+  forms:
+    past: dachte
+    pres: denkt
+- key: stayed
+  action: keep_reward
+  combines: "theme: homemade, holder: person, agent: person"
+  forms:
+    past: blieb
+- key: helped
+  combines: "agent: person, other: person, experiencer: person"
+  forms:
+    past: half
+- key: helped_2sg
+  combines: "addressee: person"
+  forms:
+    past: hast geholfen
+- key: remembered
+  action: remember_help
+  combines: "agent: person, other: person"
+  forms:
+    past: erinnerte ~sich
+- key: painted_alone
+  action: paint_alone
+  combines: "agent: person"
+  forms:
+    past: strich ~den Zaun allein
+- key: stood
+  combines: "agent: person"
+  forms:
+    past: stand
+- key: ran_across
+  action: run_red
+  combines: "agent: person"
+  forms:
+    past: lief ~über die Straße
+- key: regretted
+  action: regret_red
+  combines: "experiencer: person"
+  forms:
+    past: bereute
+- key: waited_for
+  action: wait_green
+  combines: "agent: person, experiencer: person"
+  forms:
+    past: wartete
+- key: crossed
+  action: cross_green
+  combines: "agent: person"
+  forms:
+    past: überquerte
+- key: lent
+  action: lend_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    past: lieh
+- key: understood
+  action: see_distrust
+  combines: "experiencer: person"
+  forms:
+    past: verstand
+- key: decided
+  combines: "agent: person"
+  forms:
+    past: beschloss
+- key: has_habit
+  combines: "experiencer: person"
+  forms:
+    past: hatte
+    pres: hat
+- key: ran_through
+  action: run_ten
+  combines: "agent: person"
+  forms:
+    past: lief
+- key: tired_week
+  action: want_rest
+  combines: "experiencer: person"
+  forms:
+    past: war ~sehr müde
+- key: was_proud
+  action: be_proud
+  combines: "experiencer: person"
+  forms:
+    past: war ~sehr stolz auf sich
+- key: stopped_doing
+  action: quit_run
+  combines: "agent: person"
+  forms:
+    past: hörte ~+auf
+- key: was_free
+  combines: "agent: person"
+  forms:
+    past: hatte ~frei
+- key: had_to
+  combines: "agent: person"
+  forms:
+    past: musste
+- key: could
+  action: could_go
+  combines: "experiencer: person"
+  forms:
+    past: konnte
+- key: preferred
+  action: like_park
+  combines: "experiencer: person"
+  forms:
+    past: zog ~+vor
+- key: saw_out
+  combines: "experiencer: person"
+  forms:
+    past: sah
+- key: chose
+  combines: "agent: person"
+  forms:
+    past: wählte
+- key: watched
+  action: watch_comedy
+  combines: "agent: person"
+  forms:
+    past: sah
+- key: walked
+  action: walk_park
+  combines: "agent: person"
+  forms:
+    past: spazierte
+- key: planned
+  combines: "agent: person"
+  forms:
+    past: hatte ~+vor
+- key: went_in
+  action: go_work
+  combines: "agent: person"
+  forms:
+    past: ging
+- key: called_home
+  action: call_parents
+  combines: "agent: person"
+  forms:
+    past: telefonierte mit
+- key: went_to
+  action: visit_parents
+  combines: "agent: person"
+  forms:
+    past: fuhr
+- key: came_lake
+  combines: "agent: person"
+  forms:
+    past: fuhr
+- key: supposed
+  action: think_danger
+  combines: "experiencer: person"
+  forms:
+    past: dachte
+- key: went_off
+  action: obey_sign
+  combines: "agent: person"
+  forms:
+    past: ging
+- key: swam
+  action: swim_beach
+  combines: "agent: person"
+  forms:
+    past: schwamm
+- key: got_in
+  action: swim_anyway
+  combines: "agent: person"
+  forms:
+    past: ging
+- key: swam_back
+  action: swim_back
+  combines: "experiencer: person"
+  forms:
+    past: schwamm zurück
+- key: got_frightened
+  action: swim_back
+  combines: "experiencer: person"
+  forms:
+    past: erschrak
+- key: looked_for
+  combines: "agent: person"
+  forms:
+    past: suchte
+- key: walked_to
+  action: walk_work
+  combines: "agent: person"
+  forms:
+    past: ging zu Fuß
+- key: picked_up
+  action: walk_work
+  combines: "agent: person"
+  forms:
+    past: holte
+- key: rode
+  action: bus_work
+  combines: "agent: person"
+  forms:
+    past: fuhr
+- key: works
+  combines: "agent: person"
+  forms:
+    past: arbeitete
+    pres: arbeitet
+- key: found_purse
+  combines: "agent: person"
+  forms:
+    past: fand
+- key: thought_so
+  combines: "experiencer: person"
+  forms:
+    past: dachte
+- key: tracked_down
+  combines: "agent: person"
+  forms:
+    past: fand
+- key: handed_back
+  combines: "agent: person"
+  forms:
+    past: übergab
+- key: thanked_much
+  combines: "agent: person"
+  forms:
+    past: dankte
+- key: kept_for_self
+  combines: "agent: person"
+  forms:
+    past: behielt
+- key: noticed
+  combines: "experiencer: person"
+  forms:
+    past: sah
+- key: said_sorry
+  combines: "agent: person, experiencer: person"
+  forms:
+    past: entschuldigte ^sich
+- key: worked_doctor
+  combines: "agent: person"
+  forms:
+    past:
+      m: arbeitete ~als Arzt
+      f: arbeitete ~als Ärztin
+- key: knew_well
+  combines: "experiencer: person"
+  forms:
+    past: wusste ~genau
+- key: drove_to
+  combines: "agent: person"
+  forms:
+    past: fuhr
+- key: helped_night
+  combines: "agent: person"
+  forms:
+    past: versorgte
+- key: went_party
+  combines: "agent: person"
+  forms:
+    past: ging ~feiern
+- key: kept_thinking
+  combines: "experiencer: person"
+  forms:
+    past: dachte
+- key: was_able
+  combines: "experiencer: person"
+  forms:
+    past: konnte
+- key: left_early
+  combines: "agent: person"
+  forms:
+    past: verließ
+- key: helped_pick
+  combines: "agent: person"
+  forms:
+    past: half
+- key: picked_more
+  combines: "experiencer: person"
+  forms:
+    past: pflückte
+- key: gave_money
+  combines: "agent: person"
+  forms:
+    past: gab
+- key: shared_with
+  combines: "addressee: person"
+  forms:
+    past: teilte
+- key: got_greedy
+  combines: "agent: person"
+  forms:
+    past: wurde gierig
+- key: took_self
+  combines: "agent: person"
+  forms:
+    past: nahm ^sich
+- key: handed_over
+  combines: "agent: person"
+  forms:
+    past: gab
+- key: worked_at
+  combines: "agent: person, experiencer: person"
+  forms:
+    past: arbeitete
+- key: took_from
+  combines: "other: person"
+  forms:
+    past: nahm
+- key: was_pal
+  combines: "other: person"
+  forms:
+    past: war
+- key: talked_to
+  combines: "agent: person"
+  forms:
+    past: sprach
+- key: put_back
+  combines: "experiencer: person"
+  forms:
+    past: legte ~+zurück
+- key: told_all
+  combines: "agent: person"
+  forms:
+    past: erzählte
+- key: works_now
+  combines: "experiencer: person"
+  forms:
+    past: arbeitete
+    pres: arbeitet
+- key: passed_test
+  combines: "agent: person"
+  forms:
+    past: bestand
+    past1: bestand
+    plup: hatte ~bestanden
+- key: got_job
+  combines: "agent: person"
+  forms:
+    past: bekam
+    past1: bekam
+    plup: hatte ~bekommen
+- key: should_have
+  combines: "agent: person"
+  forms:
+    past: hätte
+- key: obeyed
+  combines: "agent: person"
+  forms:
+    past: gehorchte
+- key: praised
+  combines: "agent: person"
+  forms:
+    past: lobte
+    inf: loben
+- key: had_name
+  combines: "other: person"
+  forms:
+    past: hatte
+- key: faced
+  combines: "experiencer: person"
+  forms:
+    past: stand
+- key: gave_in
+  combines: "agent: person"
+  forms:
+    past: beugte ^sich
+    inf: beugen
+- key: ordered
+  combines: "agent: person"
+  forms:
+    past: befahl
+    inf: befehlen
+- key: forced
+  combines: "agent: person"
+  forms:
+    past: musste
+- key: thought_still
+  combines: "experiencer: person"
+  forms:
+    past: dachte ~immer noch
+- key: flirted
+  combines: "other: person"
+  forms:
+    past: flirtete
+- key: was_honest
+  combines: "agent: person"
+  forms:
+    past: war ehrlich
+- key: blamed
+  combines: "experiencer: person"
+  forms:
+    past: beschuldigte
+- key: was_greedy
+  combines: "agent: person"
+  forms:
+    past: war gierig
+- key: so_hungry
+  combines: "agent: person"
+  forms:
+    past: so hungrig
+- key: would_eat
+  combines: "agent: person"
+  forms:
+    past: essen könnte
+- key: was_very_hungry
+  combines: "agent: person"
+  forms:
+    past: hatte ~großen Hunger
+- key: would_drink
+  combines: "agent: person"
+  forms:
+    past: trinken könnte
+- key: wanted_drink
+  combines: "agent: person"
+  forms:
+    past: wollte
+- key: hired
+  combines: "agent: person, other: person"
+  forms:
+    past: stellte ~+ein
+    inf: einstellen
+- key: bought
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: kaufte
+    inf: kaufen
+- key: broke_down
+  combines: "theme: thing"
+  forms:
+    past: ging ~+kaputt
+    inf: kaputtgehen
+- key: took_away
+  combines: "agent: person, patient: thing"
+  forms:
+    past: brachte
+    inf: bringen
+- key: repaired
+  combines: "agent: person, patient: thing"
+  forms:
+    past: reparierte
+    inf: reparieren
+- key: friend_of
+  combines: ""
+  forms:
+    past:
+      m: war ein Freund von
+      f: war eine Freundin von
+- key: tell
+  combines: "agent: person, addressee: person"
+  forms:
+    past: sagte
+- key: brush
+  action: brush_teeth
+  combines: "agent: person"
+  forms:
+    past: putzte ^sich
+    inf: putzen
+    plup: hatte ^sich ~geputzt
+- key: celebrate
+  combines: "experiencer: person"
+  forms:
+    past: feierte
+    inf: feiern
+- key: keep_on
+  action: keep_on
+  combines: "agent: person, experiencer: person"
+  forms:
+    past: machte ~+weiter
+- key: asked_out
+  action: not_insist
+  combines: "agent: person, other: person"
+  forms:
+    past: lud ~+ein
+- key: did_not_kiss
+  action: not_kiss
+  combines: "agent: person, other: person"
+  forms:
+    past: küsste ~nicht
+- key: got_angry
+  combines: "experiencer: person, other: person"
+  forms:
+    past: wurde ~wütend
+- key: angry_still
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~immer noch wütend
+- key: did_not_forgive
+  action: not_forgive
+  combines: "agent: person, addressee: person"
+  forms:
+    past: verzieh ~nicht
+- key: angry_not
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~nicht wütend
+    pres: ist ~nicht wütend
+- key: jealous_still
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~immer noch eifersüchtig
+- key: did_not_believe
+  action: not_believe
+  combines: "agent: person, other: person"
+  forms:
+    past: glaubte ~nicht
+- key: jealous_not
+  combines: "experiencer: person, other: person"
+  forms:
+    past: war ~nicht eifersüchtig
+    pres: ist ~nicht eifersüchtig
+- key: stopped
+  action: stop_jealous
+  combines: "agent: person, other: person"
+  forms:
+    past: hörte ~+auf
+- key: felt_ashamed
+  action: get_ashamed
+  combines: "experiencer: person"
+  forms:
+    past: schämte ~sich
+- key: owned_up
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: gestand
+- key: told_nothing
+  action: keep_secret
+  combines: "agent: person, other: person"
+  forms:
+    past: sagte ~nie
+- key: ashamed_still
+  combines: "experiencer: person"
+  forms:
+    past: schämte ~sich immer noch
+- key: ashamed_now
+  combines: "experiencer: person"
+  forms:
+    past: schämte ~sich
+    pres: schämt ~sich
+- key: ashamed_not
+  combines: "experiencer: person"
+  forms:
+    past: schämte ~sich nicht
+- key: ashamed_gone
+  combines: "experiencer: person"
+  forms:
+    past: schämte ~sich nicht mehr
+    pres: schämt ~sich nicht mehr
+- key: knows_truth_not
+  combines: "experiencer: person, other: person"
+  forms:
+    past: kannte ~nicht
+    pres: kennt ~nicht
+- key: longed
+  action: want_go
+  combines: "experiencer: person"
+  forms:
+    past: wollte
+- key: said_no
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    past: sagte ~+ab
+- key: helped_move
+  combines: "agent: person"
+  forms:
+    past: half
+- key: said_no_stayed
+  action: stay_home
+  combines: "agent: person"
+  forms:
+    past: sagte ab und blieb
+- key: painted
+  action: paint_alone
+  combines: "agent: person"
+  forms:
+    past: strich
+- key: felt_hurt
+  action: feel_hurt
+  combines: "experiencer: person"
+  forms:
+    past: war ~gekränkt
+- key: scared_wished
+  action: regret_red
+  combines: "experiencer: person"
+  forms:
+    past: erschrak sehr und wünschte sich
+- key: gave_back
+  action: return_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    past: gab ~+zurück
+- key: has_habit_not
+  combines: "experiencer: person"
+  forms:
+    past: hatte ~nicht mehr
+    pres: hat ~nicht mehr
+- key: felt_proud
+  action: be_proud
+  combines: "experiencer: person"
+  forms:
+    past: war ~sehr stolz auf sich
+- key: liked_more
+  action: like_park
+  combines: "experiencer: person"
+  forms:
+    past: mochte
+- key: took_bus
+  action: bus_work
+  combines: "agent: person"
+  forms:
+    past: fuhr
+- key: works_not
+  combines: "agent: person"
+  forms:
+    past: arbeitete ~nicht
+    pres: arbeitet ~nicht
+- key: had_conscience
+  combines: "experiencer: person"
+  forms:
+    past: hatte ~ein schlechtes Gewissen
+- key: failed_test
+  combines: "agent: person"
+  forms:
+    past: bestand ~nicht
+    past1: bestand ~nicht
+    plup: hatte ~nicht bestanden
+- key: no_job
+  combines: "agent: person"
+  forms:
+    past: bekam ~nicht
+    plup: hatte ~nicht bekommen
+- key: disobeyed
+  combines: "agent: person"
+  forms:
+    past: missachtete
+- key: felt_forced
+  combines: "agent: person"
+  forms:
+    past: fühlte ^sich gezwungen
+- key: want_then
+  combines: "agent: person"
+  forms:
+    past: wollte
+- key: leave
+  action: leave
+  combines: "agent: person"
+  forms:
+    past: ging ~+weg
+- key: see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: sah
+- key: there_was
+  combines: "theme: thing|food|container"
+  forms:
+    past: war
+    pres: ist
+- key: could_reach
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: konnte ~erreichen
+    past1: konnte ~erreichen
+    plup: konnte ~erreichen
+- key: go_away
+  combines: "agent: person"
+  forms:
+    past: ging ~+weg
+- key: leave_shoes
+  action: leave_shoes
+  combines: "agent: person"
+  forms:
+    past: ließ
+    inf: lassen
+- key: take_out
+  action: walk_dog
+  combines: "agent: person, animal: animal"
+  forms:
+    past: führte ~+aus
+    inf: ausführen
+- key: slipped
+  action: drop
+  combines: "patient: fragile"
+  forms:
+    past: rutschte
+- key: wanted_kiss
+  combines: "experiencer: person, other: person"
+  forms:
+    past: wollte ~küssen
+- key: had_broken
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: hatte ~zerbrochen
+- key: scared_regretted
+  action: regret_red
+  combines: "experiencer: person"
+  forms:
+    past: erschrak sehr und bereute
+- key: had_promised
+  action: promised_parents
+  combines: "agent: person"
+  forms:
+    past: hatte ~versprochen
+- key: might
+  combines: "other: person"
+  forms:
+    past: könnte
+- key: eager
+  combines: "agent: person"
+  forms:
+    past: wollte unbedingt

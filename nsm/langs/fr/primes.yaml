@@ -1,0 +1,115 @@
+# Base vocabulary — français: concepts the scene picks by semantic class.
+#
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («une balle»), later ones refer back to it («la
+# balle», «elle»). A placeholder teaches nothing, so «chose» ("thing")
+# is only one of the objects, not the only one. A noun is given without
+# its article: grammar `determiner` adds «un», «une», «le», «la», and
+# euphony makes «le», «la» before a vowel «l'»: «l'œuf», «l'étagère».
+- concept: thing
+  words:
+    - {object: ball, gender: f, nom: balle, obj: balle, gen: balle, dat: balle, loc: balle, pl: balles}
+    - {object: book, gender: m, nom: livre, obj: livre, gen: livre, dat: livre, loc: livre, pl: livres}
+    - {object: key, gender: f, nom: clé, obj: clé, gen: clé, dat: clé, loc: clé, pl: clés}
+    - {object: pencil, gender: m, nom: crayon, obj: crayon, gen: crayon, dat: crayon, loc: crayon, pl: crayons}
+    - {object: cup, gender: f, nom: tasse, obj: tasse, gen: tasse, dat: tasse, loc: tasse, pl: tasses}
+    - {object: flower, gender: f, nom: fleur, obj: fleur, gen: fleur, dat: fleur, loc: fleur, pl: fleurs}
+    - {object: doll, gender: f, nom: poupée, obj: poupée, gen: poupée, dat: poupée, loc: poupée, pl: poupées}
+    - {object: phone, gender: m, nom: téléphone, obj: téléphone, gen: téléphone, dat: téléphone, loc: téléphone, pl: téléphones}
+    - {object: umbrella, gender: m, nom: parapluie, obj: parapluie, gen: parapluie, dat: parapluie, loc: parapluie, pl: parapluies}
+    - {object: toy, gender: m, nom: jouet, obj: jouet, gen: jouet, dat: jouet, loc: jouet, pl: jouets}
+    - {object: thing, gender: f, nom: chose, obj: chose, gen: chose, dat: chose, loc: chose}
+- concept: food
+  words:
+    - {object: apple, gender: f, nom: pomme, obj: pomme, gen: pomme, dat: pomme, loc: pomme, pl: pommes}
+    - {object: pear, gender: f, nom: poire, obj: poire, gen: poire, dat: poire, loc: poire, pl: poires}
+    - {object: plum, gender: f, nom: prune, obj: prune, gen: prune, dat: prune, loc: prune, pl: prunes}
+    - {object: cucumber, gender: m, nom: concombre, obj: concombre, gen: concombre, dat: concombre, loc: concombre, pl: concombres}
+    - {object: egg, gender: m, nom: œuf, obj: œuf, gen: œuf, dat: œuf, loc: œuf, pl: œufs}
+    - {object: candy, gender: m, nom: bonbon, obj: bonbon, gen: bonbon, dat: bonbon, loc: bonbon, pl: bonbons}
+    # a mass noun is first «du», «de la»: «Il avait du pain», never «une
+    # nourriture»; after a negation «de»: «Il n'avait pas de pain»
+    - {object: bread, gender: m, nom: pain, obj: pain, gen: pain, dat: pain, loc: pain, first: du, first_not: de}
+    - {object: carrot, gender: f, nom: carotte, obj: carotte, gen: carotte, dat: carotte, loc: carotte, pl: carottes}
+    - {object: fruit, gender: m, nom: fruit, obj: fruit, gen: fruit, dat: fruit, loc: fruit, pl: fruits}
+    - {object: vegetable, gender: m, nom: légume, obj: légume, gen: légume, dat: légume, loc: légume, pl: légumes}
+    - {object: food, gender: f, nom: nourriture, obj: nourriture, gen: nourriture, dat: nourriture, loc: nourriture, first: de la, first_not: de}
+# a drink is said by the glass: «un verre d'eau», never «une eau»
+- concept: drink
+  words:
+    - {object: water, gender: m, nom: verre d'eau, obj: verre d'eau, gen: verre d'eau, dat: verre d'eau, loc: verre d'eau}
+    - {object: milk, gender: m, nom: verre de lait, obj: verre de lait, gen: verre de lait, dat: verre de lait, loc: verre de lait}
+    - {object: juice, gender: m, nom: verre de jus, obj: verre de jus, gen: verre de jus, dat: verre de jus, loc: verre de jus}
+- concept: dish
+  words:
+    - {object: soup, gender: f, nom: soupe, obj: soupe, gen: soupe, dat: soupe, loc: soupe, first: de la, first_not: de}
+    - {object: jam, gender: m, nom: pot de confiture, obj: pot de confiture, gen: pot de confiture, dat: pot de confiture, loc: pot de confiture, pl: pots de confiture}
+    - {object: pie, gender: f, nom: tarte, obj: tarte, gen: tarte, dat: tarte, loc: tarte, pl: tartes}
+- concept: medicine
+  words:
+    - {object: pill, gender: m, nom: comprimé, obj: comprimé, gen: comprimé, dat: comprimé, loc: comprimé}
+- concept: clothes
+  words:
+    - {object: jacket, gender: f, nom: veste, obj: veste, gen: veste, dat: veste, loc: veste}
+    - {object: hat, gender: m, nom: bonnet, obj: bonnet, gen: bonnet, dat: bonnet, loc: bonnet}
+    - {object: sweater, gender: m, nom: pull, obj: pull, gen: pull, dat: pull, loc: pull}
+- concept: home
+  words:
+    - {object: home, gender: f, nom: maison, obj: maison, gen: maison, dat: maison, loc: à la maison, bare: 1, there: là}
+- concept: people
+  words:
+    # «des gens», «les gens»: a plural noun, so its own first article
+    - {object: people, gender: n, nom: gens, obj: gens, gen: gens, dat: gens, loc: gens, first: des, first_not: de}
+    # pack animals: a pet, and what it eats
+    - {object: cat, gender: m, nom: chat, obj: chat, gen: chat, dat: chat, loc: chat, pl: chats}
+    - {object: dog, gender: m, nom: chien, obj: chien, gen: chien, dat: chien, loc: chien, pl: chiens}
+    - {object: animal, gender: m, nom: animal, obj: animal, gen: animal, dat: animal, loc: animal, pl: animaux}
+    - {object: bird, gender: m, nom: oiseau, obj: oiseau, gen: oiseau, dat: oiseau, loc: oiseau, pl: oiseaux}
+    - {object: fish, gender: m, nom: poisson, obj: poisson, gen: poisson, dat: poisson, loc: poisson, first: du, first_not: de}
+    - {object: meat, gender: m, nom: morceau de viande, obj: morceau de viande, gen: morceau de viande, dat: morceau de viande, loc: morceau de viande}
+    # pack life: what one plants
+    - {object: seed, gender: f, nom: graine, obj: graine, gen: graine, dat: graine, loc: graine, pl: graines}
+    # pack matter: water in its states, and the kettle it boils in
+    - {object: icicle, gender: m, nom: glaçon, obj: glaçon, gen: glaçon, dat: glaçon, loc: glaçon}
+    - {object: snowball, gender: f, nom: boule de neige, obj: boule de neige, gen: boule de neige, dat: boule de neige, loc: boule de neige}
+    - {object: puddle, gender: f, nom: flaque, obj: flaque, gen: flaque, dat: flaque, loc: flaque}
+    - {object: kettle, gender: f, nom: bouilloire, obj: bouilloire, gen: bouilloire, dat: bouilloire, loc: bouilloire, first: la}
+    - {object: pot, gender: f, nom: casserole, obj: casserole, gen: casserole, dat: casserole, loc: casserole, first: la}
+    # pack physics: what breaks, sinks, floats
+    - {object: tumbler, gender: m, nom: verre, obj: verre, gen: verre, dat: verre, loc: verre}
+    - {object: jar, gender: m, nom: bocal, obj: bocal, gen: bocal, dat: bocal, loc: bocal}
+    - {object: bottle, gender: f, nom: bouteille, obj: bouteille, gen: bouteille, dat: bouteille, loc: bouteille}
+    - {object: pebble, gender: m, nom: caillou, obj: caillou, gen: caillou, dat: caillou, loc: caillou}
+    - {object: stick, gender: m, nom: bâton, obj: bâton, gen: bâton, dat: bâton, loc: bâton}
+    - {object: twig, gender: f, nom: brindille, obj: brindille, gen: brindille, dat: brindille, loc: brindille}
+    # pack shop: what one pays with
+    - {object: currency, gender: m, nom: euro, obj: euro, gen: euro, dat: euro, loc: euro, pl: euros}
+- concept: container
+  words:
+    - {object: box, gender: f, nom: boîte, obj: boîte, gen: boîte, dat: boîte, loc: boîte}
+    - {object: bag, gender: m, nom: sac, obj: sac, gen: sac, dat: sac, loc: sac}
+    - {object: basket, gender: m, nom: panier, obj: panier, gen: panier, dat: panier, loc: panier}
+- concept: furniture
+  words:
+    - {object: table, gender: f, nom: table, obj: table, gen: table, dat: table, loc: table, first: la}
+    - {object: chair, gender: f, nom: chaise, obj: chaise, gen: chaise, dat: chaise, loc: chaise, first: la}
+    - {object: bed, gender: m, nom: lit, obj: lit, gen: lit, dat: lit, loc: lit, first: le}
+    - {object: shelf, gender: f, nom: étagère, obj: étagère, gen: étagère, dat: étagère, loc: étagère, first: la}
+# properties: what tells two things of a kind apart — an adjective is a
+# stem and a declension type of grammar.yaml: `e` — the same for both
+# genders, «-s» in the plural (rouge, jaune); `reg` — «-e» for a woman's
+# gender, «-s», «-es» in the plural (vert, verte, verts, vertes); `blanc`
+# — blanc, blanche, blancs, blanches
+- concept: color
+  words:
+    - {property: red, stem: rouge, type: e}
+    - {property: green, stem: vert, type: reg}
+    - {property: blue, stem: bleu, type: reg}
+    - {property: yellow, stem: jaune, type: e}
+    - {property: white, stem: blan, type: blanc}
+    - {property: black, stem: noir, type: reg}
+- concept: size
+  words:
+    - {property: big, stem: grand, type: reg, before: true}
+    - {property: small, stem: petit, type: reg, before: true}

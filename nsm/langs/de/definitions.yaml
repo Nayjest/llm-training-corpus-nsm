@@ -1,0 +1,4244 @@
+# Definitions — Deutsch: every explicated concept card
+# (`nsm/concepts/<area>.yaml`) said in German NSM, for the definition
+# records (core/meaning.py).
+#
+#   word   what the record quotes: «Was bedeutet „froh“?»
+#   also   other words the stories call the card by («Mama» for
+#          «Mutter», «Ärztin» for «Arzt»), each asked too and
+#          answered with `word` and the definition
+#   lines  the card's lines, one for one; a molecule stays in braces with
+#          its card: «{Tiere:animal}» says «Tiere» and needs the card
+#          `animal`, of a lower level
+#
+# Outside braces a line says only the words listed at the top: the
+# exponents of the primes in the forms the definitions need, and the
+# function words. `nsm.audit` checks every line against them. «Diese
+# Person» is how German says "this someone", «diese andere Person» "this
+# other someone", «Leute» "people"; «gehören» is (IS) MINE. Narration is
+# in the Präteritum («tat», «sagte»), never the perfect with «haben»,
+# since "have" is a card. «gibt», «gab», «geben» are said plain only in
+# «es gibt» (THERE IS); "give" is always braced. A word that is a card of
+# its own is said in braces only: "make" is «herstellen», never the prime
+# «tun»; "again" is «wieder», "together" «zusammen», "whole" «ganz»
+# («die ganze Zeit» is «all die Zeit»), "as if" «als ob» («wie wenn» is
+# LIKE and IF).
+
+# --- the words a definition may say ---------------------------------------
+
+- prime: I
+  words: [ich, mich, mir, wir, uns]
+- prime: YOU
+  words: [du, dich, dir, dein, deine, deiner, deinem, deinen]
+- prime: SOMEONE
+  words: [jemand, jemanden, jemandem, jemandes, wer, wen, wem, person, personen, niemand, niemanden, niemandem]
+- prime: SOMETHING
+  words: [etwas, was, ding, dinge, dingen, dings, sache, sachen, nichts]
+- prime: PEOPLE
+  words: [leute, leuten, menschen]
+- prime: BODY
+  words: [körper, körpers, körpern]
+- prime: KIND
+  words: [art, arten]
+- prime: PART
+  words: [teil, teile, teilen, teils]
+- prime: THIS
+  words: [dies, diese, dieser, dieses, diesem, diesen]
+- prime: THE SAME
+  words: [derselbe, dieselbe, dasselbe, denselben, demselben, derselben, desselben, dieselben, selben, gleich, gleiche, gleichen, genauso]
+- prime: OTHER
+  words: [andere, anderer, anderes, anderem, anderen, anders]
+- prime: ONE
+  words: [ein, eine, einer, eines, einem, einen, eins, einmal]
+- prime: TWO
+  words: [zwei]
+- prime: SOME
+  words: [einige, einigen, einiger, einiges]
+- prime: ALL
+  words: [alle, allen, aller, alles, all, jede, jeder, jedes, jedem, jeden, immer]
+- prime: MUCH
+  words: [viel, viele, vielen, vieles, vieler]
+- prime: LITTLE
+  words: [wenig, wenige, wenigen]
+- prime: GOOD
+  words: [gut, gute, guten, guter, gutes, gutem]
+- prime: BAD
+  words: [schlecht, schlechte, schlechten, schlechter, schlechtes, schlechtem]
+- prime: BIG
+  words: [groß, große, großen, großer, großes, großem, größer, größere, größeren]
+- prime: SMALL
+  words: [klein, kleine, kleinen, kleiner, kleines, kleinem]
+- prime: THINK
+  words: [denken, denkt, denke, denkst, dachte, dachten, nachdenkt]
+- prime: KNOW
+  words: [wissen, weiß, weißt, wusste, wussten, kennen, kennt, kenne]
+- prime: WANT
+  words: [wollen, will, willst, wollt, wollte, wollten]
+- prime: "DON'T WANT"
+  words: [nicht, will, wollen, wollte]
+- prime: FEEL
+  words: [fühlen, fühlt, fühle, fühlst, fühlte, fühlten]
+- prime: SEE
+  words: [sehen, sieht, sehe, sah, sahen]
+- prime: HEAR
+  words: [hören, hört, höre, hörte]
+- prime: SAY
+  words: [sagen, sagt, sage, sagte, sagten]
+- prime: WORDS
+  words: [wort, worte, wörter, worten, wörtern, wortes]
+- prime: TRUE
+  words: [wahr]
+- prime: DO
+  words: [tun, tut, tue, tust, tat, taten, tatest, tu]
+- prime: HAPPEN
+  words: [passieren, passiert, passierte, passierten]
+- prime: MOVE
+  words: [bewegen, bewegt, bewegte, bewegten]
+- prime: BE (SOMEWHERE)
+  words: [sein, ist, sind, bist, war, waren, wäre, wären]
+- prime: THERE IS
+  words: [gibt, gab, geben]
+- prime: BE (SOMEONE/SOMETHING)
+  words: [sein, ist, sind, bist, war, waren, wäre, wären]
+- prime: (IS) MINE
+  words: [mein, meine, seine, seinem, seinen, seiner, ihr, ihre, ihrem, ihren, ihrer, gehört, gehören, gehörte]
+- prime: LIVE
+  words: [leben, lebt, lebst, lebte, lebten, lebendig, lebendiges]
+- prime: DIE
+  words: [sterben, stirbt, starb]
+- prime: WHEN
+  words: [wann, wenn, als, zeit, zeiten, mal, male, während]
+- prime: NOW
+  words: [jetzt]
+- prime: BEFORE
+  words: [vorher, bevor, vor, davor, früher]
+- prime: AFTER
+  words: [nachher, nach, danach, nachdem, später]
+- prime: A LONG TIME
+  words: [lange, lang, langer, länger, längerer]
+- prime: A SHORT TIME
+  words: [kurze, kurzer]
+- prime: FOR SOME TIME
+  words: [einige, einiger]
+- prime: MOMENT
+  words: [moment, augenblick]
+- prime: WHERE
+  words: [wo, ort, orte, orten, ortes, irgendwo, irgendwohin, dort, dorthin]
+- prime: HERE
+  words: [hier]
+- prime: ABOVE
+  words: [über, oben]
+- prime: BELOW
+  words: [unter, unten]
+- prime: FAR
+  words: [weit, weg]
+- prime: NEAR
+  words: [nahe, nah, näher, nähe]
+- prime: SIDE
+  words: [seite, seiten]
+- prime: INSIDE
+  words: [innen]
+- prime: TOUCH
+  words: [berühren, berührt, berührte]
+- prime: NOT
+  words: [nicht, kein, keine, keinen, keinem, keiner, nein]
+- prime: MAYBE
+  words: [vielleicht]
+- prime: CAN
+  words: [können, kann, kannst, konnte, konnten, könnte]
+- prime: BECAUSE
+  words: [weil, wegen, deshalb, warum]
+- prime: IF
+  words: [wenn, ob]
+- prime: VERY
+  words: [sehr]
+- prime: MORE
+  words: [mehr, noch]
+- prime: LIKE
+  words: [wie, so, solche, solchen, solcher, solches, weise, weisen]
+
+# grammar, not meaning: articles, pronouns, prepositions, conjunctions
+- function: [der, die, das, den, dem, des, dessen, er, sie, es, ihn, ihm, ihnen, sich, und, oder, dass, dann, welche, zu, zum, zur, um, in, im, an, am, auf, aus, bei, mit, von, vom, für, durch, bis, damit, dafür, daran, darauf, daraus, darin, darüber, davon, heraus, hinein, einander, beieinander, miteinander, aufeinander, zueinander, übereinander, füreinander]
+
+# --- the definitions, by area --------------------------------------------
+
+# animals
+- id: animal
+  word: Tier
+  what: ein Tier
+  about: Tiere
+  lines:
+    - etwas Lebendiges von einer Art
+    - es ist keine Person
+    - es kann sich bewegen, es kann etwas fühlen
+- id: bird
+  word: Vogel
+  what: ein Vogel
+  about: Vögel
+  lines:
+    - ein {Tier:animal} von einer Art
+    - "{Tiere:animal} dieser Art können sich über dem {Boden:ground} bewegen, am {Himmel:sky}"
+- id: cat
+  word: Katze
+  what: eine Katze
+  about: Katzen
+  lines:
+    - ein {Tier:animal} von einer Art
+    - "{Tiere:animal} dieser Art sind klein"
+    - viele Leute leben mit einem {Tier:animal} dieser Art in ihrem {Zuhause:home}
+- id: dog
+  word: Hund
+  what: ein Hund
+  about: Hunde
+  lines:
+    - ein {Tier:animal} von einer Art
+    - viele Leute leben mit einem {Tier:animal} dieser Art in ihrem {Zuhause:home}
+    - Leute können mit einem {Tier:animal} dieser Art an viele Orte {gehen:go}
+- id: fish
+  word: Fisch
+  what: ein Fisch
+  about: Fische
+  lines:
+    - ein {Tier:animal} von einer Art
+    - "{Tiere:animal} dieser Art leben im {Wasser:water}"
+    - Leute {essen:eat} {Tiere:animal} dieser Art
+- id: feed
+  word: füttern
+  lines:
+    - jemand {gibt:give} einem {Tier:animal} etwas
+    - diese Person tut es, weil sie will, dass dieses {Tier:animal} es {frisst:eat}
+- id: cow
+  word: Kuh
+  what: eine Kuh
+  about: Kühe
+  lines:
+    - ein großes {Tier:animal} von einer Art
+    - viele {Tiere:animal} dieser Art leben in der Nähe von Orten, wo Leute leben
+    - Leute wollen etwas, das in den Körpern dieser {Tiere:animal} ist
+
+# behaviour
+- id: reward
+  word: Belohnung
+  what: eine Belohnung
+  about: Belohnungen
+  lines:
+    - jemand tat etwas Gutes für jemand anderen oder tat etwas, was diese andere Person wollte
+    - danach {gibt:give} diese andere Person dieser Person deshalb etwas Gutes
+    - diese andere Person will, dass diese Person wegen dessen, was sie tat, etwas Gutes fühlt
+- id: kindness
+  word: Güte
+  what: Güte
+  about: Güte
+  lines:
+    - jemand denkt so über andere Leute:
+    - „ich will, dass sie etwas Gutes fühlen, ich will nicht, dass sie etwas Schlechtes fühlen“
+    - wenn jemand anderes etwas Schlechtes fühlt, will diese Person etwas Gutes für diese andere Person tun
+    - diese Person tut es und will nichts dafür
+- deeper: kindness
+  lines:
+    - jemand will, dass andere Leute etwas Gutes fühlen, diese Person will nicht, dass sie etwas Schlechtes fühlen
+    - wenn jemand anderes etwas Schlechtes fühlt, tut diese Person etwas Gutes {zum Wohl dieser anderen Person:benefit}
+    - diese Person will nichts dafür
+- id: blame
+  word: beschuldigen
+  lines:
+    - etwas Schlechtes passierte
+    - jemand denkt so über jemand anderen:
+    - „es passierte, weil diese Person etwas Schlechtes tat“
+    - deshalb denkt diese Person etwas Schlechtes über diese andere Person, vielleicht sagt sie es anderen Leuten
+- deeper: blame
+  lines:
+    - etwas Schlechtes passierte
+    - jemand denkt, dass jemand anderes es {verursachte:cause}, dass diese andere Person etwas Schlechtes tat
+    - deshalb denkt diese Person etwas Schlechtes über diese andere Person, vielleicht sagt sie es anderen Leuten
+- id: punish
+  word: bestrafen
+  lines:
+    - jemand tat etwas Schlechtes
+    - deshalb tut jemand anderes dieser Person etwas Schlechtes, oder sagt, dass sie einige Zeit etwas nicht tun {darf:allowed}
+    - diese andere Person tut es, weil sie nicht will, dass diese Person es danach tut
+- deeper: punish
+  lines:
+    - jemand tat etwas Schlechtes
+    - deshalb tut jemand anderes dieser Person etwas Schlechtes, oder {erlaubt:allowed} ihr einige Zeit nicht, etwas zu tun
+    - diese andere Person tut es, weil sie will, dass diese Person {vermeidet:avoid}, es {wieder:again} zu tun
+- id: praise
+  word: loben
+  lines:
+    - jemand tat etwas Gutes
+    - jemand anderes sagt dieser Person oder anderen Leuten gute Worte darüber
+    - diese andere Person will, dass diese Person weiß, dass es gut war
+- id: ashamed
+  word: beschämt
+  lines:
+    - jemand tat etwas Schlechtes
+    - diese Person denkt so:
+    - „die Leute wissen es oder können es wissen, sie können deshalb etwas Schlechtes über mich denken“
+    - deshalb fühlt diese Person etwas Schlechtes
+    - diese Person will nicht, dass andere Leute sie in dieser Zeit sehen
+- deeper: ashamed
+  lines:
+    - jemand tat etwas Schlechtes, diese Person denkt, dass andere Leute es wissen oder wissen können
+    - "diese Person denkt: „sie können deshalb etwas Schlechtes über mich denken“"
+    - deshalb fühlt diese Person etwas Schlechtes und will andere Leute einige Zeit {meiden:avoid}
+- id: proud
+  word: stolz
+  lines:
+    - jemand tat etwas Gutes, oder jemand, den diese Person {liebt:love}, tat es
+    - diese Person denkt so:
+    - „die Leute können deshalb etwas Gutes über mich denken“
+    - deshalb fühlt diese Person etwas Gutes, sie will, dass andere Leute es wissen
+- id: habit
+  word: Gewohnheit
+  what: eine Gewohnheit
+  about: Gewohnheiten
+  lines:
+    - jemand tat etwas vorher viele Male auf dieselbe Weise, vielleicht im selben Teil des {Tages:day}
+    - deshalb tut diese Person es jetzt auf diese Weise, sie denkt nicht darüber nach, bevor sie es tut
+    - diese Person kann es tun, wenn sie an etwas anderes denkt
+- deeper: habit
+  lines:
+    - jemand tat etwas vorher {oft:often} auf dieselbe Weise
+    - deshalb tut diese Person es jetzt {wieder:again}, sie {achtet:attend} nicht darauf
+    - diese Person kann es tun, wenn sie an etwas anderes denkt
+- id: reputation
+  word: Ruf
+  what: ein Ruf
+  about: den Ruf
+  lines:
+    - viele Leute wissen etwas über jemanden
+    - sie wissen, was diese Person vorher viele Male tat
+    - deshalb denken sie etwas Gutes oder etwas Schlechtes über diese Person
+    - deshalb wollen sie Dinge mit dieser Person tun, oder sie wollen es nicht
+- deeper: reputation
+  lines:
+    - viele Leute wissen, was jemand vorher {oft:often} tat
+    - deshalb {erwarten:expect} sie, dass diese Person {wieder:again} dasselbe tut
+    - deshalb denken sie etwas Gutes oder etwas Schlechtes über diese Person
+- id: peer_pressure
+  word: Gruppenzwang
+  lines:
+    - jemand ist bei einigen Leuten, diese Person will bei ihnen sein
+    - diese Leute tun etwas, sie wollen, dass diese Person dasselbe tut
+    - diese Person denkt so:
+    - „wenn ich es nicht tue, können sie etwas Schlechtes über mich denken, vielleicht wollen sie dann nicht bei mir sein“
+    - deshalb will diese Person es tun, vielleicht wollte sie es vorher nicht
+- deeper: peer_pressure
+  lines:
+    - jemand ist in einer {Gruppe:group}, diese Person will darin sein
+    - die Leute dieser {Gruppe:group} tun etwas und wollen, dass diese Person dasselbe tut
+    - "diese Person {erwartet:expect}: wenn sie es nicht tut, denken die anderen etwas Schlechtes über sie"
+    - deshalb tut diese Person es, {auch wenn:even_if} sie es vorher nicht wollte
+- id: return_favour
+  word: sich revanchieren
+  lines:
+    - jemand {half:help} vorher jemand anderem
+    - jetzt tut diese andere Person etwas Gutes für diese Person
+    - diese andere Person tut es wegen dessen, was diese Person vorher tat
+- id: own_up
+  word: gestehen
+  lines:
+    - jemand tat etwas Schlechtes, andere Leute wissen nicht, wer es tat
+    - "diese Person sagt ihnen: „ich war es“"
+    - diese Person sagt es, sie weiß, dass ihr deshalb etwas Schlechtes passieren kann
+- deeper: own_up
+  lines:
+    - jemand tat etwas Schlechtes, andere Leute wissen nicht, wer es tat
+    - "diese Person sagt ihnen: „ich war es“"
+    - diese Person sagt es, {auch wenn:even_if} ihr deshalb etwas Schlechtes passieren kann
+
+# choice
+- id: free
+  word: frei
+  lines:
+    - jemand kann tun, was diese Person tun will
+    - andere Leute können dieser Person nicht sagen, was sie tun {muss:must} oder was sie nicht tun kann
+    - diese Person tut Dinge, weil sie sie tun will, nicht weil andere Leute es wollen
+- deeper: free
+  lines:
+    - jemand kann {wählen:choose}, was diese Person tut
+    - andere Leute können dieser Person nicht sagen, was sie tun {muss:must}
+    - diese Person tut Dinge, weil sie sie tun will, nicht weil andere Leute es wollen
+- id: order
+  word: befehlen
+  lines:
+    - "jemand sagt zu jemand anderem: „tu das“"
+    - diese Person sagt es, weil sie denkt, dass diese andere Person tun {muss:must}, was sie sagt
+    - wenn diese andere Person es nicht tut, kann ihr etwas Schlechtes passieren
+- id: obey
+  word: gehorchen
+  lines:
+    - "jemand sagt zu jemand anderem: „tu das“, oder eine {Regel:rule} sagt es"
+    - diese andere Person tut es wegen dieser Worte
+    - vielleicht wollte diese andere Person es nicht tun
+- id: disobey
+  word: sich widersetzen
+  lines:
+    - "jemand sagt zu jemand anderem: „tu das“ oder „tu das nicht“, oder eine {Regel:rule} sagt es"
+    - diese andere Person weiß, was diese Worte sagen
+    - diese andere Person tut nicht, was diese Worte sagen, sie tut, was sie will
+- id: force
+  word: zwingen
+  lines:
+    - jemand will etwas nicht tun
+    - jemand anderes will, dass diese Person es tut
+    - "diese andere Person tut etwas, deshalb denkt diese Person: „wenn ich es nicht tue, passiert mir etwas Schlechtes“"
+    - deshalb tut diese Person es, sie will es nicht tun
+- deeper: force
+  lines:
+    - jemand will etwas nicht tun, jemand anderes will, dass diese Person es tut
+    - diese andere Person tut etwas, deshalb {erwartet:expect} diese Person, dass etwas Schlechtes passiert, wenn sie es nicht tut
+    - deshalb tut diese Person es, {auch wenn:even_if} sie es nicht tun will
+- id: choose
+  word: wählen
+  lines:
+    - jemand kann eins von zwei oder mehr Dingen tun, diese Person kann nicht alle tun
+    - diese Person denkt einige Zeit über sie nach
+    - "danach denkt diese Person: „ich will dieses hier tun“, und tut es"
+- deeper: choose
+  lines:
+    - jemand kann eins von zwei oder mehr Dingen tun, diese Person kann nicht alle tun
+    - diese Person denkt einige Zeit über sie nach
+    - "danach {greift diese Person eins davon heraus:one_of}, denkt: „ich will dieses hier tun“, und tut es"
+- id: prefer
+  word: vorziehen
+  lines:
+    - jemand denkt über zwei Dinge nach
+    - diese Person will eins davon mehr als das andere
+- id: reason
+  word: Grund
+  what: ein Grund
+  lines:
+    - jemand tut etwas wegen etwas anderem
+    - "diese Person kann sagen: „ich tue es deshalb“"
+    - wenn andere Leute es wissen, wissen sie, warum diese Person es tut
+- deeper: reason
+  lines:
+    - jemand tut etwas, etwas anderes {veranlasst:cause} diese Person, es zu tun
+    - "diese Person kann sagen: „ich tue es deshalb“"
+- id: honest
+  word: ehrlich
+  lines:
+    - jemand sagt, was wahr ist
+    - diese Person sagt es, wenn es für sie schlecht sein kann
+    - diese Person {nimmt:take} nicht die Dinge anderer Leute
+    - deshalb wissen die Leute, dass wahr ist, was diese Person sagt
+- deeper: honest
+  lines:
+    - jemand sagt, was wahr ist, {auch wenn:even_if} es für diese Person schlecht sein kann
+    - diese Person {lügt:lie} nicht und {stiehlt:steal} nicht
+    - deshalb {vertrauen:trust} die Leute dieser Person
+- id: steal
+  word: stehlen
+  lines:
+    - jemand {nimmt:take} etwas, das nicht dieser Person gehört
+    - es gehört jemand anderem, diese andere Person will das nicht, vielleicht weiß sie nichts davon
+    - diese Person will es nicht {zurückgeben:give_back}
+- deeper: steal
+  lines:
+    - jemand {nimmt:take} einem {Besitzer:owner} etwas
+    - der {Besitzer:owner} will es nicht, vielleicht weiß er nichts davon
+    - diese Person will es {haben:have} und will es nicht {zurückgeben:give_back}
+- id: cheat
+  word: schummeln
+  lines:
+    - jemand tut etwas in einem {Spiel:game}, in der {Schule:school} oder bei der {Arbeit:work}, nicht so, wie die {Regeln:rule} es sagen
+    - diese Person tut es, weil sie etwas Gutes für sich will
+    - diese Person will nicht, dass andere Leute es wissen
+    - andere Leute denken, dass diese Person es so tut, wie die {Regeln:rule} es sagen
+- id: harm
+  word: schaden
+  lines:
+    - jemand tut jemand anderem etwas, oder tut etwas in der Nähe dieser anderen Person
+    - deshalb passiert dieser anderen Person etwas Schlechtes
+    - der Körper dieser anderen Person ist nicht wie vorher, oder diese andere Person fühlt etwas Schlechtes
+    - vielleicht wollte diese Person nicht, dass es passiert
+- deeper: harm
+  lines:
+    - jemand tut jemand anderem etwas, oder tut etwas in der Nähe dieser anderen Person
+    - das {verursacht:cause}, dass dieser anderen Person etwas Schlechtes passiert
+    - der Körper dieser anderen Person ist nicht wie vorher, oder diese andere Person fühlt etwas Schlechtes
+    - vielleicht wollte diese Person nicht, dass es passiert
+- id: conscience
+  word: Gewissen
+  what: das Gewissen
+  about: das Gewissen
+  lines:
+    - "wenn jemand etwas Schlechtes tun will, sagt etwas in dieser Person: „das ist schlecht, tu es nicht“"
+    - wenn jemand etwas Schlechtes tat, fühlt diese Person deshalb einige Zeit etwas Schlechtes
+    - diese Person fühlt es, wenn andere Leute nichts davon wissen
+- deeper: conscience
+  lines:
+    - "wenn jemand etwas Schlechtes tun will, {denkt diese Person in Worten:inner_speech}: „das ist schlecht, tu es nicht“"
+    - wenn diese Person etwas Schlechtes tat, fühlt sie deshalb einige Zeit etwas Schlechtes
+    - diese Person fühlt es, {auch wenn:even_if} andere Leute nichts davon wissen
+- id: deserve
+  word: verdienen
+  lines:
+    - jemand tat etwas Gutes oder tat viel für andere Leute
+    - "deshalb denken die Leute: „es ist gut, wenn dieser Person deshalb etwas Gutes passiert“"
+    - wenn jemand etwas Schlechtes tat, können die Leute denken, dass es gut ist, wenn dieser Person deshalb etwas Schlechtes passiert
+- id: greedy
+  word: gierig
+  lines:
+    - jemand will, dass viele Dinge dieser Person gehören, mehr als anderen Leuten
+    - wenn etwas dieser Person gehört, will sie anderen Leuten keinen Teil davon {geben:give}
+    - wenn Leute etwas {teilen:share}, will diese Person einen größeren Teil als die anderen, wenn die anderen dasselbe oder mehr taten
+- deeper: greedy
+  lines:
+    - jemand will viele Dinge {haben:have}, mehr als andere Leute
+    - wenn etwas dieser Person gehört, will sie anderen Leuten keinen Teil davon {geben:give}
+    - wenn Leute etwas {teilen:share}, will diese Person einen größeren Teil als die anderen, wenn die anderen dasselbe oder mehr taten
+- id: dilemma
+  word: Dilemma
+  what: ein Dilemma
+  about: Dilemmas
+  lines:
+    - jemand {muss:must} eins von zwei Dingen {wählen:choose}
+    - wenn diese Person eins davon tut, kann etwas Schlechtes passieren
+    - wenn diese Person das andere tut, kann etwas anderes Schlechtes passieren
+    - diese Person kann etwas Gutes über das eine sagen und etwas Gutes über das andere
+    - deshalb weiß diese Person lange Zeit nicht, was zu tun ist
+- deeper: dilemma
+  lines:
+    - jemand {muss:must} eins von zwei Dingen {wählen:choose}, diese Person kann nicht {beide:both} tun
+    - diese Person {erwartet:expect} etwas Schlechtes, wenn sie eins davon tut, und etwas anderes Schlechtes, wenn sie das andere tut
+    - deshalb weiß diese Person lange Zeit nicht, was zu tun ist
+
+# body
+- id: hand
+  word: Hand
+  what: eine Hand
+  about: Hände
+  lines:
+    - ein Teil von jemandes Körper
+    - es gibt zwei solche Teile, einer auf der einen Seite des Körpers, einer auf der anderen Seite
+    - Leute können mit diesen Teilen Dinge berühren
+    - Leute können mit diesen Teilen viele Dinge tun
+- deeper: hand
+  lines:
+    - ein {Körperteil:body_part}
+    - es gibt zwei solche Teile, einer auf der einen Seite des Körpers, einer auf der anderen Seite
+    - Leute {benutzen:instrument} diese Teile, um Dinge zu berühren und um viele Dinge zu tun
+- id: mouth
+  word: Mund
+  what: ein Mund
+  about: den Mund
+  lines:
+    - ein Teil von jemandes Körper
+    - Leute sagen mit diesem Teil Worte
+    - wenn Leute wollen, dass etwas in ihrem Körper ist, tun sie etwas mit diesem Teil
+- id: leg
+  word: Bein
+  what: ein Bein
+  about: Beine
+  lines:
+    - ein Teil von jemandes Körper
+    - es gibt zwei solche Teile, unter den anderen Teilen des Körpers
+    - Leute bewegen sich wegen dieser Teile von Ort zu Ort
+- id: sit
+  word: sitzen
+  lines:
+    - jemandes Körper ist einige Zeit irgendwo
+    - die {Beine:leg} bewegen sich nicht
+    - ein Teil des Körpers ist auf etwas, das unter ihm ist
+- id: face
+  word: Gesicht
+  what: ein Gesicht
+  about: das Gesicht
+  lines:
+    - ein Teil von jemandes {Kopf:head}
+    - die {Augen:eye}, die {Nase:nose} und der {Mund:mouth} sind in diesem Teil
+    - wenn Leute jemanden sehen, sehen sie diesen Teil
+- id: tooth
+  word: Zahn
+  what: ein Zahn
+  about: Zähne
+  lines:
+    - ein kleiner {harter:hard} Teil in jemandes {Mund:mouth}
+    - es gibt viele solche Teile im {Mund:mouth}
+    - Leute tun mit diesen Teilen etwas mit dem {Essen:food}, wenn sie {essen:eat}
+- id: stand
+  word: stehen
+  lines:
+    - jemandes Körper ist einige Zeit irgendwo
+    - die {Beine:leg} bewegen sich nicht
+    - die {Beine:leg} sind auf etwas, das unter ihnen ist, die anderen Teile des Körpers sind über ihnen
+- id: jump
+  word: springen
+  lines:
+    - jemand bewegt in einem Moment die {Beine:leg} sehr viel
+    - deshalb ist der Körper dieser Person kurze Zeit über dem Ort, wo er vorher war
+    - in dieser Zeit berühren die {Beine:leg} nichts
+- id: run
+  word: rennen
+  lines:
+    - jemand bewegt sich von einem Ort zu einem anderen Ort
+    - die {Beine:leg} dieser Person bewegen sich in dieser Zeit sehr viel
+    - deshalb kann diese Person nach kurzer Zeit an einem anderen Ort sein
+- id: step
+  word: Schritt
+  what: ein Schritt
+  about: Schritte
+  lines:
+    - jemand bewegt ein {Bein:leg} an einen anderen Ort, nicht weit von dem Ort, wo es vorher war
+    - danach ist diese Person an einem anderen Ort, sehr nahe an dem Ort, wo sie vorher war
+- id: right
+  word: rechts
+  lines:
+    - eine der zwei Seiten von jemandes Körper
+    - viele Leute {schreiben:write} mit der {Hand:hand} auf dieser Seite
+- id: left
+  word: links
+  lines:
+    - eine der zwei Seiten von jemandes Körper
+    - es ist die andere Seite, nicht die {rechte:right} Seite
+- id: head
+  word: Kopf
+  what: ein Kopf
+  about: den Kopf
+  lines:
+    - ein Teil von jemandes Körper
+    - dieser Teil ist über allen anderen Teilen des Körpers
+    - Leute sehen, hören und sagen Worte mit einigen Teilen dieses Teils
+    - wenn jemand denkt, passiert etwas in diesem Teil
+- id: eye
+  word: Auge
+  what: ein Auge
+  about: Augen
+  lines:
+    - ein Teil von jemandes {Kopf:head}
+    - es gibt zwei solche Teile, nahe beieinander
+    - Leute sehen mit diesen Teilen
+- id: nose
+  word: Nase
+  what: eine Nase
+  about: die Nase
+  lines:
+    - ein Teil von jemandes {Kopf:head}, über dem {Mund:mouth}
+    - wenn jemand lebt, bewegt sich viele Male {Luft:air} in diesen Teil hinein und aus ihm heraus
+- id: foot
+  word: Fuß
+  what: ein Fuß
+  about: Füße
+  lines:
+    - ein Teil von jemandes {Bein:leg}, unter allen anderen Teilen des {Beins:leg}
+    - wenn sich jemand von Ort zu Ort bewegt, berührt dieser Teil etwas, das unter ihm ist
+
+# calendar
+- id: week
+  word: Woche
+  what: eine Woche
+  about: Wochen
+  lines:
+    - eine Zeit von einigen {Tagen:day}, ein {Tag:day} nach dem anderen
+    - nach dieser Zeit gibt es eine andere Zeit wie sie, mit denselben {Tagen:day}
+    - Leute können diese {Tage:day} {zählen:count}
+- id: month
+  word: Monat
+  what: ein Monat
+  lines:
+    - eine Zeit von vielen {Tagen:day}, ein {Tag:day} nach dem anderen
+    - es ist mehr Zeit als eine {Woche:week}
+    - nach dieser Zeit gibt es eine andere Zeit wie sie
+- id: year
+  word: Jahr
+  what: ein Jahr
+  about: Jahre
+  lines:
+    - eine lange Zeit von sehr vielen {Tagen:day}, ein {Tag:day} nach dem anderen
+    - in dieser Zeit gibt es eine Zeit, in der es {kalt:cold} ist, und eine Zeit, in der es {warm:warm} ist
+    - nach dieser Zeit gibt es eine andere Zeit wie sie, in ihr passieren dieselben Dinge
+- id: season
+  word: Jahreszeit
+  what: eine Jahreszeit
+  about: Jahreszeiten
+  lines:
+    - ein Teil eines {Jahres:year}
+    - in diesem Teil ist es nicht wie in den anderen Teilen des {Jahres:year}
+    - in einem Teil ist es {kalt:cold}, in einem anderen Teil ist es {warm:warm}
+- id: winter
+  word: Winter
+  what: der Winter
+  about: den Winter
+  lines:
+    - die {Jahreszeit:season}, in der es {kalt:cold} ist
+    - an vielen Orten gibt es {Schnee:snow} auf dem {Boden:ground}
+- id: spring
+  word: Frühling
+  what: der Frühling
+  about: den Frühling
+  lines:
+    - die {Jahreszeit:season}, in der es nach einer {kalten:cold} Zeit {wärmer:warm} ist als vorher
+    - "{Pflanzen:plant} {wachsen:grow}"
+- id: summer
+  word: Sommer
+  what: der Sommer
+  about: den Sommer
+  lines:
+    - die {Jahreszeit:season}, in der es sehr {warm:warm} ist
+    - die {Sonne:sun} ist an einem {Tag:day} lange Zeit oben
+- id: autumn
+  word: Herbst
+  what: der Herbst
+  about: den Herbst
+  lines:
+    - die {Jahreszeit:season}, in der es nach einer {warmen:warm} Zeit {kälter:cold} ist als vorher
+    - die {Blätter:leaf} sind nicht wie vorher an den {Bäumen:tree}
+
+# computers
+- id: computer
+  word: Computer
+  what: ein Computer
+  about: Computer
+  lines:
+    - ein Ding von einer Art, Leute {stellen Dinge dieser Art her:make}
+    - jemand kann für ein solches Ding einige Worte einer Art {schreiben:write}
+    - wenn jemand das tut, tut dieses Ding, was diese Worte sagen
+    - es tut in kurzer Zeit viele Dinge mit {Zahlen:number} und Worten
+- id: program
+  word: Programm
+  what: ein Programm
+  about: Programme
+  lines:
+    - einige Worte einer Art, jemand {schreibt:write} sie für einen {Computer:computer}
+    - diese Worte sagen, was der {Computer:computer} tun {muss:must}, ein Teil nach dem anderen
+    - wenn der {Computer:computer} es tut, können Leute deshalb etwas sehen
+- id: ascii
+  word: ASCII
+  what: ASCII
+  about: ASCII
+  lines:
+    - einige {Buchstaben:letter}, {Zahlen:number} und andere kleine Dinge, die Leute {schreiben:write}, nicht viele
+    - alle {Computer:computer} können diese Dinge auf dieselbe Weise {schreiben:write}
+    - die {Buchstaben:letter} des {lateinischen Alphabets:latin} sind einige dieser Dinge, viele andere {Buchstaben:letter} nicht
+- id: python
+  word: Python
+  what: Python
+  about: Python
+  lines:
+    - Worte einer Art
+    - viele Leute {schreiben:write} {Programme:program} mit Worten dieser Art
+- id: variable
+  word: Variable
+  what: eine Variable
+  about: Variablen
+  lines:
+    - ein Wort in einem {Programm:program}
+    - das {Programm:program} sagt, dass dieses Wort wie etwas ist, wie eine {Zahl:number} oder wie einige Worte
+    - wenn das {Programm:program} danach dieses Wort sagt, ist das so, wie wenn es dieses Etwas sagt
+    - zu einer anderen Zeit kann das {Programm:program} sagen, dass dieses Wort wie etwas anderes ist
+- id: loop
+  word: Schleife
+  what: eine Schleife
+  about: Schleifen
+  lines:
+    - ein Teil eines {Programms:program}
+    - der {Computer:computer} tut, was dieser Teil sagt, danach tut er dasselbe noch einmal
+    - er tut es viele Male, ein Mal nach dem anderen, so viele Male, wie das {Programm:program} sagt
+- id: function
+  word: Funktion
+  what: eine Funktion
+  about: Funktionen
+  lines:
+    - ein Teil eines {Programms:program}, es gibt ein Wort für diesen Teil
+    - andere Teile des {Programms:program} können dieses Wort sagen
+    - wenn sie es sagen, tut der {Computer:computer}, was dieser Teil sagt
+- id: list
+  word: Liste
+  what: eine Liste
+  about: Listen
+  lines:
+    - einige {Zahlen:number} oder einige Worte in einem {Programm:program}, eins nach dem anderen
+    - eins davon ist an einem Ort darin, es gibt eine {Zahl:number} für diesen Ort
+    - bei allen anderen ist es genauso
+- id: internet
+  word: Internet
+  what: das Internet
+  about: das Internet
+  lines:
+    - sehr viele {Computer:computer} an sehr vielen Orten
+    - jemand kann mit einem dieser {Computer:computer} etwas sagen
+    - nach kurzer Zeit kann jemand, der sehr weit von diesem Ort ist, es mit einem anderen {Computer:computer} sehen
+- id: phone
+  word: Telefon
+  what: ein Telefon
+  about: Telefone
+  lines:
+    - ein kleines Ding von einer Art, Leute {stellen es her:make}
+    - wenn jemand in seiner Nähe etwas sagt, kann jemand anderes, der sehr weit von diesem Ort ist, es zur selben Zeit hören
+    - diese andere Person kann dieser Person auf dieselbe Weise etwas sagen
+- deeper: phone
+  lines:
+    - ein kleines {Objekt:object} von einer Art, Leute {stellen es her:make}
+    - Leute {benutzen:instrument} es, um jemandem, der sehr weit von diesem Ort ist, Dinge zu sagen und diese Person zur selben Zeit zu hören
+
+# couple
+- id: attracted
+  word: sich hingezogen fühlen
+  lines:
+    - jemand sieht jemand anderen oder denkt an diese andere Person
+    - wenn das passiert, fühlt diese Person etwas Gutes
+    - diese Person will in der Nähe dieser anderen Person sein
+    - diese Person will, dass diese andere Person etwas Gutes über sie denkt
+- id: flirt
+  word: flirten
+  lines:
+    - jemand fühlt sich zu jemand anderem {hingezogen:attracted}
+    - diese Person will, dass diese andere Person es weiß, sie sagt es nicht mit Worten
+    - diese Person sagt dieser anderen Person gute Worte, {schaut:look} diese andere Person einige Zeit an
+    - es ist wie ein {Spiel:game}
+- id: date
+  word: Date
+  what: ein Date
+  about: Dates
+  lines:
+    - jemand fühlt sich zu jemand anderem {hingezogen:attracted}, vielleicht fühlt diese andere Person dasselbe
+    - diese zwei Leute {gehen:go} einige Zeit {zusammen:together} irgendwohin
+    - sie tun es, weil sie mehr übereinander wissen wollen
+    - sie wollen wissen, ob sie lange Zeit miteinander sein können
+- id: hug
+  word: umarmen
+  lines:
+    - jemandes Körper ist kurze Zeit sehr nahe am Körper von jemand anderem
+    - die {Hände:hand} dieser Person berühren den Körper dieser anderen Person auf allen Seiten
+    - diese Person tut es, weil sie etwas Gutes für diese andere Person fühlt oder will, dass diese andere Person etwas Gutes fühlt
+- deeper: hug
+  lines:
+    - jemandes {Hände:hand} sind kurze Zeit {um:around} den Körper von jemand anderem
+    - ihre Körper sind {einander:reciprocal} sehr nahe
+    - diese Person tut es, weil sie etwas Gutes für diese andere Person fühlt oder will, dass diese andere Person etwas Gutes fühlt
+- id: kiss
+  word: küssen
+  lines:
+    - jemand berührt jemand anderen kurze Zeit mit dem {Mund:mouth}
+    - diese Person tut es, weil sie etwas Gutes für diese andere Person fühlt
+    - Leute tun es, wenn sie jemanden {lieben:love} oder wenn sie jemanden {begrüßen:greet}
+- id: jealous
+  word: eifersüchtig
+  lines:
+    - jemand {liebt:love} jemand anderen
+    - diese Person denkt so:
+    - „vielleicht will diese Person mehr bei einer anderen Person sein als bei mir“
+    - deshalb fühlt diese Person etwas Schlechtes
+- deeper: jealous
+  lines:
+    - jemand {liebt:love} jemand anderen
+    - diese Person {fürchtet:afraid}, dass diese andere Person mehr bei einer anderen Person sein will als bei ihr
+    - deshalb fühlt diese Person etwas Schlechtes
+- id: trust
+  word: vertrauen
+  lines:
+    - jemand denkt so über jemand anderen:
+    - „diese Person tut mir nichts Schlechtes, sie {lügt:lie} mich nicht an“
+    - deshalb fühlt diese Person nichts Schlechtes, wenn sie nicht weiß, wo diese andere Person ist und was sie tut
+- deeper: trust
+  lines:
+    - jemand {erwartet:expect}, dass jemand anderes dieser Person nichts Schlechtes tut und sie nicht {anlügt:lie}
+    - deshalb {prüft:check} diese Person nicht, was diese andere Person tut
+    - wenn diese Person nicht weiß, wo diese andere Person ist, fühlt sie nichts Schlechtes
+- id: quarrel
+  word: sich streiten
+  lines:
+    - zwei Leute wollen etwas, sie wollen nicht dasselbe
+    - deshalb sagen sie einige Zeit schlechte Worte zueinander
+    - sie fühlen etwas Schlechtes, sie sind {wütend:angry} aufeinander
+- deeper: quarrel
+  lines:
+    - zwei Leute wollen {verschiedene:different} Dinge
+    - deshalb sagen sie einige Zeit schlechte Worte {zueinander:reciprocal}
+    - sie sind {wütend:angry} {aufeinander:reciprocal}
+- id: make_up
+  word: sich versöhnen
+  lines:
+    - zwei Leute {stritten sich:quarrel} vorher, sie fühlten deshalb etwas Schlechtes
+    - jetzt sagen sie gute Worte zueinander, vielleicht {entschuldigt sich:apologize} einer von ihnen, der andere {verzeiht:forgive}
+    - jetzt fühlen sie deshalb nichts Schlechtes
+    - sie wollen wie vorher miteinander sein
+- deeper: make_up
+  lines:
+    - zwei Leute {stritten sich:quarrel} vorher
+    - jetzt {hören sie auf:stop}, {wütend:angry} {aufeinander:reciprocal} zu sein
+    - sie wollen wie vorher {miteinander:reciprocal} sein
+- id: consent
+  word: Einwilligung
+  what: Einwilligung
+  about: Einwilligung
+  lines:
+    - jemand will etwas mit jemand anderem tun oder den Körper dieser anderen Person berühren
+    - "diese Person kann es tun, wenn diese andere Person sagt: „ich will es“"
+    - wenn diese andere Person nichts sagt oder „nein“ sagt, tut diese Person es nicht
+    - wenn diese andere Person vorher „ich will es“ sagte und es jetzt nicht will, tut diese Person es jetzt nicht
+- id: marry
+  word: heiraten
+  lines:
+    - zwei Leute {lieben:love} einander
+    - sie wollen ihr {Leben:life} lang {zusammen:together} leben
+    - sie sagen es an einem Ort, wo andere Leute es hören
+    - danach wissen die Leute, dass diese zwei Leute eine {Familie:family} sind
+- id: husband
+  word: Ehemann
+  who: ein Ehemann
+  lines:
+    - ein {Mann:man}
+    - dieser {Mann:man} {heiratete:marry} jemanden
+- id: wife
+  word: Ehefrau
+  who: eine Ehefrau
+  about: Ehefrauen
+  lines:
+    - eine {Frau:woman}
+    - diese {Frau:woman} {heiratete:marry} jemanden
+- id: pregnant
+  word: schwanger
+  lines:
+    - eine {Frau:woman}
+    - ein {Baby:baby} lebt jetzt im Körper dieser {Frau:woman}
+    - dieses {Baby:baby} {wächst:grow} dort viele {Monate:month} lang
+    - danach ist dieses {Baby:baby} {geboren:be_born}
+- id: sex
+  word: Sex
+  lines:
+    - zwei Leute, die keine {Kinder:child} sind, wollen, dass ihre Körper einander sehr nahe sind
+    - sie berühren einander am Körper, nicht so, wie Leute andere Leute berühren
+    - sie tun es, wenn keine anderen Leute in ihrer Nähe sind
+    - sie können es tun, wenn es {Einwilligung:consent} gibt
+    - wenn sie es tun, können sie etwas sehr Gutes fühlen
+    - wenn einer von ihnen ein {Mann:man} ist und der andere eine {Frau:woman}, kann die {Frau:woman} danach {schwanger:pregnant} sein
+
+# family
+- id: mother
+  word: Mutter
+  who: eine Mutter
+  about: Mütter
+  also: [Mama]
+  lines:
+    - eine {Frau:woman}
+    - bevor jemand lebte, war diese Person einige Zeit im Körper dieser {Frau:woman}
+    - danach will diese {Frau:woman} lange Zeit gute Dinge für diese Person tun
+- id: father
+  word: Vater
+  who: ein Vater
+  about: Väter
+  also: [Papa]
+  lines:
+    - ein {Mann:man}
+    - dieser {Mann:man} lebt mit jemandes {Mutter:mother} und mit dieser Person
+    - dieser {Mann:man} will lange Zeit gute Dinge für diese Person tun
+- id: parents
+  word: Eltern
+  lines:
+    - zwei Leute
+    - einer von ihnen ist jemandes {Mutter:mother}, der andere ist der {Vater:father} dieser Person
+- id: brother
+  word: Bruder
+  who: ein Bruder
+  about: Brüder
+  lines:
+    - ein {Junge:boy} oder ein {Mann:man}
+    - die {Mutter:mother} dieser Person ist die {Mutter:mother} von jemand anderem
+    - der {Vater:father} dieser Person ist der {Vater:father} dieser anderen Person
+- id: sister
+  word: Schwester
+  who: eine Schwester
+  about: Schwestern
+  lines:
+    - ein {Mädchen:girl} oder eine {Frau:woman}
+    - die {Mutter:mother} dieser Person ist die {Mutter:mother} von jemand anderem
+    - der {Vater:father} dieser Person ist der {Vater:father} dieser anderen Person
+- id: grandmother
+  word: Großmutter
+  who: eine Großmutter
+  about: Großmütter
+  also: [Oma]
+  lines:
+    - die {Mutter:mother} von jemandes {Mutter:mother} oder von jemandes {Vater:father}
+- id: grandfather
+  word: Großvater
+  who: ein Großvater
+  about: Großväter
+  also: [Opa]
+  lines:
+    - der {Vater:father} von jemandes {Mutter:mother} oder von jemandes {Vater:father}
+- id: son
+  word: Sohn
+  who: ein Sohn
+  about: Söhne
+  lines:
+    - ein {Junge:boy} oder ein {Mann:man}
+    - jemand ist die {Mutter:mother} oder der {Vater:father} dieser Person
+- id: daughter
+  word: Tochter
+  who: eine Tochter
+  about: Töchter
+  lines:
+    - ein {Mädchen:girl} oder eine {Frau:woman}
+    - jemand ist die {Mutter:mother} oder der {Vater:father} dieser Person
+- id: grandson
+  word: Enkel
+  who: ein Enkel
+  about: Enkel
+  lines:
+    - der {Sohn:son} von jemandes {Sohn:son} oder von jemandes {Tochter:daughter}
+- id: granddaughter
+  word: Enkelin
+  who: eine Enkelin
+  about: Enkelinnen
+  lines:
+    - die {Tochter:daughter} von jemandes {Sohn:son} oder von jemandes {Tochter:daughter}
+- id: uncle
+  word: Onkel
+  who: ein Onkel
+  about: Onkel
+  lines:
+    - der {Bruder:brother} von jemandes {Mutter:mother} oder von jemandes {Vater:father}
+- id: aunt
+  word: Tante
+  who: eine Tante
+  about: Tanten
+  lines:
+    - die {Schwester:sister} von jemandes {Mutter:mother} oder von jemandes {Vater:father}
+- id: cousin
+  word: Cousin
+  who: ein Cousin
+  about: Cousins
+  also: [Cousine]
+  lines:
+    - der {Sohn:son} oder die {Tochter:daughter} von jemandes {Onkel:uncle} oder von jemandes {Tante:aunt}
+- id: family
+  word: Familie
+  what: eine Familie
+  about: Familien
+  lines:
+    - einige Leute, die in einem {Zuhause:home} leben
+    - sie können eine {Mutter:mother}, ein {Vater:father} und ihre {Kinder:child} sein
+    - diese Leute wollen lange Zeit gute Dinge füreinander tun
+
+# feelings
+- id: glad
+  word: froh
+  lines:
+    - jemand fühlt etwas Gutes
+    - diese Person fühlt sich so, weil etwas Gutes passierte
+- id: sad
+  word: traurig
+  lines:
+    - jemand fühlt etwas Schlechtes
+    - diese Person fühlt sich so, weil etwas Schlechtes passierte
+- id: afraid
+  word: Angst haben
+  lines:
+    - jemand denkt, dass etwas Schlechtes passieren kann
+    - deshalb fühlt diese Person etwas Schlechtes
+- deeper: afraid
+  lines:
+    - jemand denkt, dass es eine {Gefahr:danger} für diese Person gibt
+    - deshalb fühlt diese Person etwas Schlechtes
+    - diese Person will sie {meiden:avoid}
+- id: sorry
+  word: Mitleid haben
+  lines:
+    - jemandem passierte etwas Schlechtes
+    - jemand anderes weiß es
+    - diese andere Person fühlt deshalb etwas Schlechtes
+    - diese andere Person fühlt sich so, weil sie will, dass dieser Person gute Dinge passieren
+- id: angry
+  word: wütend
+  lines:
+    - jemand tat jemand anderem etwas Schlechtes
+    - diese andere Person weiß es und denkt so darüber:
+    - „diese Person tat mir etwas Schlechtes, ich wollte das nicht“
+    - deshalb fühlt diese andere Person etwas Schlechtes
+    - diese andere Person will deshalb etwas tun
+- id: surprised
+  word: überrascht
+  lines:
+    - vorher dachte jemand, dass etwas so war
+    - jetzt weiß diese Person, dass es nicht so ist
+    - diese Person dachte nicht, dass es so sein könnte
+    - deshalb fühlt diese Person kurze Zeit etwas
+- deeper: surprised
+  lines:
+    - etwas passierte {plötzlich:suddenly}
+    - vorher {erwartete:expect} jemand etwas anderes
+    - deshalb fühlt diese Person kurze Zeit etwas
+- id: disappointed
+  word: enttäuscht
+  lines:
+    - jemand wollte, dass etwas passiert
+    - diese Person dachte, dass es passieren könnte
+    - es passierte nicht
+    - deshalb fühlt diese Person etwas Schlechtes
+- deeper: disappointed
+  lines:
+    - jemand wollte, dass etwas passiert, diese Person {erwartete:expect} es
+    - es passierte nicht
+    - deshalb fühlt diese Person etwas Schlechtes
+- id: relieved
+  word: erleichtert
+  lines:
+    - vorher dachte jemand, dass etwas Schlechtes passieren könnte
+    - jetzt weiß diese Person, dass es nicht passieren kann
+    - deshalb fühlt diese Person etwas Gutes
+- deeper: relieved
+  lines:
+    - vorher {erwartete:expect} jemand, dass etwas Schlechtes passieren könnte
+    - jetzt weiß diese Person, dass es nicht passieren kann
+    - deshalb fühlt diese Person etwas Gutes
+- id: love
+  word: lieben
+  lines:
+    - jemand fühlt etwas sehr Gutes, wenn diese Person an jemand anderen denkt
+    - diese Person will, dass dieser anderen Person gute Dinge passieren
+    - diese Person will lange Zeit bei dieser anderen Person sein
+
+# food
+- id: eat
+  word: essen
+  lines:
+    - jemand tut etwas mit etwas
+    - deshalb ist es danach im Körper dieser Person
+    - danach kann diese Person lange Zeit leben
+- id: meat
+  word: Fleisch
+  what: Fleisch
+  about: Fleisch
+  lines:
+    - "{Essen:food} von einer Art"
+    - vorher war es ein Teil des Körpers eines {Tieres:animal}
+- id: food
+  word: Essen
+  what: Essen
+  about: Essen
+  lines:
+    - etwas von einer Art
+    - Leute {essen:eat} es
+    - wenn jemand lange Zeit nicht {isst:eat}, kann diese Person nicht leben
+- id: drink
+  word: trinken
+  lines:
+    - jemand tut etwas mit dem {Mund:mouth}
+    - deshalb ist danach {Wasser:water} oder etwas wie {Wasser:water} im Körper dieser Person
+- id: sweet
+  word: süß
+  lines:
+    - wenn jemand so etwas {isst:eat}, fühlt diese Person etwas Gutes im {Mund:mouth}
+- id: fruit
+  word: Frucht
+  what: eine Frucht
+  about: Früchte
+  lines:
+    - "{Essen:food} von einer Art"
+    - Dinge dieser Art {wachsen:grow} an {Pflanzen:plant}
+    - Leute können sie so {essen:eat}, wie sie sind
+- id: vegetable
+  word: Gemüse
+  what: Gemüse
+  about: Gemüse
+  lines:
+    - "{Essen:food} von einer Art"
+    - Dinge dieser Art sind Teile von {Pflanzen:plant}
+    - diese {Pflanzen:plant} {wachsen:grow} auf dem {Boden:ground} oder in ihm
+- id: apple
+  word: Apfel
+  what: ein Apfel
+  about: Äpfel
+  lines:
+    - eine {Frucht:fruit} von einer Art
+    - er ist {rund:round}
+    - er {wächst:grow} an {Bäumen:tree}
+- id: pear
+  word: Birne
+  what: eine Birne
+  about: Birnen
+  lines:
+    - eine {Frucht:fruit} von einer Art
+    - sie {wächst:grow} an {Bäumen:tree}
+    - ein Teil von ihr ist größer als der andere Teil
+- id: plum
+  word: Pflaume
+  what: eine Pflaume
+  about: Pflaumen
+  lines:
+    - eine kleine {Frucht:fruit} von einer Art
+    - sie {wächst:grow} an {Bäumen:tree}
+    - in ihr gibt es einen {harten:hard} Teil
+- id: cucumber
+  word: Gurke
+  what: eine Gurke
+  about: Gurken
+  lines:
+    - ein {Gemüse:vegetable} von einer Art
+    - sie ist {lang:long}
+    - Leute können sie so {essen:eat}, wie sie ist
+- id: carrot
+  word: Karotte
+  what: eine Karotte
+  about: Karotten
+  lines:
+    - ein {Gemüse:vegetable} von einer Art
+    - sie ist {lang:long}
+    - sie {wächst:grow} im {Boden:ground}
+- id: egg
+  word: Ei
+  what: ein Ei
+  about: Eier
+  lines:
+    - ein Ding von einer Art
+    - ein kleiner {Vogel:bird} lebt einige Zeit darin, danach bewegt er sich aus ihm heraus
+    - Leute {essen:eat} Dinge dieser Art
+- id: candy
+  word: Bonbon
+  what: ein Bonbon
+  about: Bonbons
+  lines:
+    - ein kleines {süßes:sweet} {Essen:food} von einer Art
+    - "{Kinder:child} wollen es {essen:eat}"
+- id: bread
+  word: Brot
+  what: Brot
+  about: Brot
+  lines:
+    - "{Essen:food} von einer Art"
+    - Leute {machen:make} es
+    - Leute {essen:eat} es viele Male mit anderem {Essen:food}
+- id: milk
+  word: Milch
+  what: Milch
+  about: Milch
+  lines:
+    - etwas wie {Wasser:water}, von einer Art
+    - etwas von dieser Art ist in den Körpern von {Kühen:cow}
+    - Leute {trinken:drink} es
+- id: juice
+  word: Saft
+  what: ein Saft
+  about: Saft
+  lines:
+    - etwas wie {Wasser:water}, von einer Art
+    - Leute {machen:make} es aus {Obst:fruit} oder aus {Gemüse:vegetable}
+    - Leute {trinken:drink} es
+- id: soup
+  word: Suppe
+  what: Suppe
+  about: Suppe
+  lines:
+    - "{Essen:food} von einer Art, wie {Wasser:water}"
+    - Leute {kochen:cook_food} es mit {Wasser:water} und etwas anderem {Essen:food}
+    - Leute {essen:eat} es, wenn es {warm:warm} ist
+- id: breakfast
+  word: Frühstück
+  what: das Frühstück
+  about: das Frühstück
+  lines:
+    - "{Essen:food}, das Leute am {Morgen:morning} {essen:eat}"
+    - Leute {essen:eat} es kurze Zeit, nachdem sie {aufwachen:wake_up}
+- id: dinner
+  word: Abendessen
+  what: das Abendessen
+  about: das Abendessen
+  lines:
+    - "{Essen:food}, das Leute am {Abend:evening} {essen:eat}"
+    - danach {essen:eat} Leute nichts, bevor sie {schlafen:sleep}
+- id: cook_food
+  word: kochen
+  lines:
+    - jemand tut einige Zeit mit {Feuer:fire} einige Dinge mit {Essen:food}
+    - deshalb ist dieses {Essen:food} danach nicht so, wie es vorher war
+    - Leute können es {essen:eat}, es ist gut zu {essen:eat}
+
+# geography
+- id: street
+  word: Straße
+  what: eine Straße
+  about: Straßen
+  lines:
+    - ein {langer:long} Ort von einer Art in einer {Stadt:town}, auf seinen zwei Seiten gibt es {Gebäude:building}
+    - Leute bewegen sich auf ihm von einem Ort zu einem anderen Ort
+- id: town
+  word: Stadt
+  what: eine Stadt
+  about: Städte
+  lines:
+    - ein Ort von einer Art, es gibt sehr viele {Häuser:home} darin, sehr viele Leute leben dort
+    - viele Leute {arbeiten:work} dort, Leute {kaufen:buy} dort viele Dinge
+- id: country
+  word: Land
+  what: ein Land
+  about: Länder
+  lines:
+    - ein sehr großer Ort, viele {Städte:town} sind darin, sehr viele Leute leben dort
+    - einige Leute dort sagen, was alle Leute dieses Ortes tun {müssen:must}
+    - Leute von anderen Orten können das nicht sagen
+- id: capital
+  word: Hauptstadt
+  what: eine Hauptstadt
+  about: Hauptstädte
+  lines:
+    - eine {Stadt:town} eines {Landes:country}
+    - die Leute, die sagen, was alle Leute dieses {Landes:country} tun {müssen:must}, sind in dieser {Stadt:town}
+- id: sea
+  word: Meer
+  what: ein Meer
+  about: Meere
+  lines:
+    - ein sehr großer Ort, wo es sehr viel {Wasser:water} gibt
+    - es ist sehr weit von einer Seite zur anderen Seite
+    - das {Wasser:water} dort ist nicht gut zum {Trinken:drink}
+- id: continent
+  word: Kontinent
+  what: ein Kontinent
+  about: Kontinente
+  lines:
+    - ein sehr großer Teil der {Erde:ground}, wo Leute leben
+    - viele {Länder:country} sind in einem solchen Teil
+    - auf vielen Seiten davon gibt es {Meer:sea}
+- id: river
+  word: Fluss
+  what: ein Fluss
+  about: Flüsse
+  lines:
+    - ein {langer:long} Ort im {Boden:ground}, wo es viel {Wasser:water} gibt
+    - dieses {Wasser:water} bewegt sich immer, es bewegt sich weit
+- id: lake
+  word: See
+  what: ein See
+  about: Seen
+  lines:
+    - ein großer Ort im {Boden:ground}, wo es viel {Wasser:water} gibt
+    - auf allen Seiten dieses {Wassers:water} gibt es {Boden:ground}
+    - dieses {Wasser:water} bewegt sich nicht weit
+- id: mountain
+  word: Berg
+  what: ein Berg
+  about: Berge
+  lines:
+    - ein sehr großer Ort, wo der {Boden:ground} sehr {hoch:high} ist
+    - er ist {hoch:high} über allen Orten in seiner Nähe
+    - Leute können ihn sehen, wenn sie weit von ihm sind
+- id: field
+  word: Feld
+  what: ein Feld
+  about: Felder
+  lines:
+    - ein großer {flacher:flat} Ort auf dem {Boden:ground}
+    - auf allen Teilen davon gibt es {Gras:grass} oder andere {Pflanzen:plant}
+    - wenn jemand an einem solchen Ort ist, kann diese Person weit sehen
+- id: east
+  word: Osten
+  what: der Osten
+  about: den Osten
+  lines:
+    - eine der Seiten, wo Orte weit von jemandem sein können
+    - am {Morgen:morning} ist die {Sonne:sun} auf dieser Seite, nahe am {Boden:ground}
+- id: west
+  word: Westen
+  what: der Westen
+  about: den Westen
+  lines:
+    - eine der Seiten, wo Orte weit von jemandem sein können
+    - am {Abend:evening} ist die {Sonne:sun} auf dieser Seite, nahe am {Boden:ground}
+- id: north
+  word: Norden
+  what: der Norden
+  about: den Norden
+  lines:
+    - eine der Seiten, wo Orte weit von jemandem sein können
+    - es ist nicht der {Osten:east}, es ist nicht der {Westen:west}
+    - wo viele Leute leben, ist die {Sonne:sun} nicht auf dieser Seite
+- id: south
+  word: Süden
+  what: der Süden
+  about: den Süden
+  lines:
+    - eine der Seiten, wo Orte weit von jemandem sein können
+    - es ist die andere Seite, nicht die Seite des {Nordens:north}
+    - wo viele Leute leben, ist die {Sonne:sun} auf dieser Seite, wenn sie sehr {hoch:high} ist
+
+# group
+- id: play
+  word: spielen
+  lines:
+    - jemand tut einige Zeit etwas
+    - diese Person tut es, weil sie etwas Gutes fühlen will
+    - diese Person will nicht, dass deshalb etwas anderes passiert
+- deeper: play
+  lines:
+    - jemand tut einige Zeit etwas, weil diese Person etwas Gutes fühlen will
+    - diese Person tut es nicht wegen eines anderen {Ziels:goal}
+- id: game
+  word: Spiel
+  what: ein Spiel
+  about: Spiele
+  lines:
+    - einige Leute {spielen:play} einige Zeit
+    - wenn sie {spielen:play}, tun sie alle einige Dinge auf dieselbe Weise
+    - sie alle wissen, was sie in dieser Zeit tun können und was sie nicht tun können
+    - sie alle wollen, dass es so ist
+- deeper: game
+  lines:
+    - einige Leute {spielen:play} {zusammen:together}
+    - "sie alle kennen die {Regeln:rule}: was sie in dieser Zeit tun können und was sie nicht tun können"
+    - sie alle wollen, dass es so ist
+- id: turn
+  word: an der Reihe sein
+  lines:
+    - einige Leute {spielen:play} ein {Spiel:game}, sie tun darin Dinge, einer nach dem anderen
+    - zu einer Zeit kann einer von ihnen etwas tun, die anderen können es in dieser Zeit nicht tun
+    - danach kann ein anderer von ihnen etwas tun
+- id: win
+  word: gewinnen
+  lines:
+    - jemand {spielt:play} mit anderen Leuten ein {Spiel:game}, sie alle wollen, dass dasselbe passiert
+    - es passiert wegen dessen, was diese Person tut, nicht wegen dessen, was die anderen tun
+- deeper: win
+  lines:
+    - jemand {spielt:play} mit anderen Leuten ein {Spiel:game}, sie alle wollen dasselbe
+    - diese Person {schafft es:succeed}, die anderen nicht
+- id: team
+  word: Mannschaft
+  what: eine Mannschaft
+  about: Mannschaften
+  lines:
+    - einige Leute {spielen:play} viele Male {zusammen:together} {Spiele:game}
+    - wenn sie {spielen:play}, {spielen:play} andere Leute zur selben Zeit mit ihnen
+    - diese Leute wollen alle dasselbe, sie wollen {gewinnen:win}, nicht die anderen Leute
+- id: hide_and_seek
+  word: Verstecken
+  what: Verstecken
+  about: Verstecken
+  lines:
+    - einige {Kinder:child} {spielen:play} so ein {Spiel:game}
+    - einige Zeit sieht einer von ihnen die anderen {Kinder:child} nicht
+    - in dieser Zeit sind die anderen {Kinder:child} an Orten, wo dieser eine sie nicht sehen kann
+    - danach {sucht:search} dieser eine sie
+- id: together
+  word: zusammen
+  lines:
+    - einige Leute tun zur selben Zeit dasselbe
+    - sie sind am selben Ort, wenn sie es tun
+    - sie alle wollen es so tun
+- deeper: together
+  lines:
+    - einige Leute {begleiten:accompany} {einander:reciprocal}
+    - sie tun zur selben Zeit dasselbe, sie alle wollen es so
+- id: share
+  word: teilen
+  lines:
+    - etwas gehört jemandem
+    - diese Person will, dass etwas davon anderen Leuten gehört
+    - deshalb {gibt:give} diese Person diesen Leuten einige Teile davon
+- deeper: share
+  lines:
+    - etwas gehört jemandem
+    - diese Person {gibt:give} anderen Leuten {Teile:part_of} davon, sie will, dass sie etwas davon {haben:have}
+- id: fair
+  word: gerecht
+  lines:
+    - einige Leute {teilen:share} etwas oder {spielen:play} {zusammen:together} ein {Spiel:game}
+    - es ist für alle von ihnen gleich, alle können dieselben Dinge tun, ihre Teile sind gleich
+    - wenn einer von ihnen mehr tat als die anderen, kann der Teil dieser Person größer sein
+    - die Leute denken, dass es gut ist, wenn es so ist
+
+# history
+- id: history
+  word: Geschichte
+  what: die Geschichte
+  about: die Geschichte
+  lines:
+    - Leute wissen einige Dinge, die vor langer Zeit an vielen Orten passierten
+    - Leute wissen, wann diese Dinge passierten
+    - Leute {schreiben:write} über diese Dinge, deshalb können andere Leute davon wissen
+- id: war
+  word: Krieg
+  what: der Krieg
+  about: den Krieg
+  lines:
+    - einige Zeit tun Leute eines {Landes:country} Leuten eines anderen {Landes:country} sehr schlechte Dinge
+    - sie tun das, weil sie wollen, dass die Leute dieses anderen {Landes:country} tun, was sie wollen
+    - in dieser Zeit sterben sehr viele Leute
+- id: independence
+  word: Unabhängigkeit
+  what: Unabhängigkeit
+  about: die Unabhängigkeit
+  lines:
+    - ein {Land:country} ist so, wenn Leute anderer {Länder:country} nicht sagen können, was die Leute dieses {Landes:country} tun {müssen:must}
+- id: law
+  word: Gesetz
+  what: ein Gesetz
+  about: Gesetze
+  lines:
+    - "{Regeln:rule} einer Art, Leute in einem {Land:country} {schreiben:write} sie"
+    - alle Leute dieses {Landes:country} {müssen:must} tun, was diese {Regeln:rule} sagen
+- id: invent
+  word: erfinden
+  lines:
+    - jemand denkt lange Zeit über etwas nach
+    - danach {macht:make} diese Person etwas von einer Art
+    - vorher gab es keine Dinge dieser Art
+
+# holidays
+- id: holiday
+  word: Feiertag
+  what: ein Feiertag
+  about: Feiertage
+  lines:
+    - ein {Tag:day}, nicht wie andere {Tage:day}
+    - viele Leute wissen, dass dieser {Tag:day} nicht wie andere {Tage:day} ist
+    - an diesem {Tag:day} tun Leute {zusammen:together} einige Dinge, sie wollen etwas Gutes fühlen
+- id: gift
+  word: Geschenk
+  lines:
+    - etwas, das jemand jemand anderem {gibt:give}
+    - diese Person tut es, weil sie will, dass diese andere Person etwas Gutes fühlt
+    - diese Person will nichts dafür
+- id: birthday
+  word: Geburtstag
+  what: ein Geburtstag
+  about: Geburtstage
+  lines:
+    - ein {Tag:day} von einer Art
+    - an diesem {Tag:day} vor einigen {Jahren:year} {kam jemand zur Welt:be_born}
+    - jedes {Jahr:year} tun andere Leute an diesem {Tag:day} gute Dinge für diese Person, {geben:give} ihr {Geschenke:gift}
+- id: new_year
+  word: Neujahr
+  what: Neujahr
+  about: Neujahr
+  lines:
+    - ein {Feiertag:holiday} von einer Art
+    - vor {Mitternacht:midnight} einer {Nacht:night} ist es ein {Jahr:year}, danach ist es ein anderes {Jahr:year}
+    - viele Leute {schlafen:sleep} in dieser Zeit nicht, sie sagen um {Mitternacht:midnight} anderen Leuten gute Worte
+- id: christmas
+  word: Weihnachten
+  what: Weihnachten
+  about: Weihnachten
+  lines:
+    - ein {Feiertag:holiday} im {Winter:winter}
+    - Leute an vielen Orten kennen ihn
+    - an diesem {Tag:day} wollen Leute bei ihrer {Familie:family} sein, sie {geben:give} anderen Leuten {Geschenke:gift}
+- id: easter
+  word: Ostern
+  what: Ostern
+  about: Ostern
+  lines:
+    - ein {Feiertag:holiday} im {Frühling:spring}
+    - an diesem {Tag:day} tun Leute an einigen Orten einige Dinge mit {Eiern:egg}
+    - sie {bemalen:paint} diese {Eier:egg} und {geben:give} sie anderen Leuten
+- id: name_day
+  word: Namenstag
+  what: ein Namenstag
+  about: Namenstage
+  lines:
+    - ein {Tag:day} von einer Art, er ist nicht für alle Leute derselbe
+    - an diesem {Tag:day} tun Leute wegen jemandes {Namen:name} gute Dinge für diese Person
+    - Leute {geben:give} dieser Person an diesem {Tag:day} {Geschenke:gift}, wie an einem {Geburtstag:birthday}
+- id: thanksgiving
+  word: Thanksgiving
+  what: Thanksgiving
+  about: Thanksgiving
+  lines:
+    - ein {Feiertag:holiday} im {Herbst:autumn}
+    - an diesem {Tag:day} {essen:eat} Leute mit ihrer {Familie:family} {zusammen:together} {zu Abend:dinner}
+    - sie sagen, welche guten Dinge ihnen passierten, sie {danken:thank} für diese Dinge
+- id: three_kings
+  word: Heilige Drei Könige
+  lines:
+    - Leute von vor langer Zeit, Leute sagen viele Dinge über sie
+    - Leute sagen, dass diese Leute in einer {Nacht:night} im {Winter:winter} {Kindern:child} {Geschenke:gift} {geben:give}
+    - wenn die {Kinder:child} am {Morgen:morning} {aufwachen:wake_up}, können sie diese {Geschenke:gift} sehen
+- id: sing
+  word: singen
+  lines:
+    - jemand sagt einige Worte auf eine Weise, nicht so, wie Leute zu anderen Zeiten Worte sagen
+    - wenn andere Leute es hören, können sie etwas Gutes fühlen
+- id: song
+  word: Lied
+  what: ein Lied
+  about: Lieder
+  lines:
+    - einige Worte, die Leute {singen:sing}
+    - Leute können dieselben Worte viele Male {singen:sing}
+- id: choir
+  word: Chor
+  what: ein Chor
+  about: Chöre
+  lines:
+    - einige Leute {singen:sing} viele Male {zusammen:together}
+    - sie {singen:sing} zur selben Zeit dieselben {Lieder:song}
+    - andere Leute können sie hören
+- id: carol
+  word: Weihnachtslied
+  what: ein Weihnachtslied
+  about: Weihnachtslieder
+  lines:
+    - ein {Lied:song} von einer Art, Leute {singen:sing} es zu {Weihnachten:christmas}
+    - Leute {gehen:go} von einem Ort zu einem anderen und {singen:sing} es in der Nähe der {Häuser:home} anderer Leute
+    - deshalb {geben:give} ihnen diese anderen Leute etwas Gutes
+
+# home
+- id: home
+  word: Zuhause
+  what: ein Zuhause
+  about: das Zuhause
+  lines:
+    - ein Ort
+    - jemand lebt an diesem Ort
+- id: wall
+  word: Mauer
+  what: eine Mauer
+  about: Mauern
+  lines:
+    - ein {langes:long} Ding von einer Art, Leute {machen:make} es
+    - Leute auf einer Seite davon können sich nicht zur anderen Seite bewegen, können die andere Seite nicht sehen
+- id: building
+  word: Gebäude
+  what: ein Gebäude
+  about: Gebäude
+  lines:
+    - etwas sehr Großes von einer Art, Leute {bauen:make} es an einem Ort, es bewegt sich nicht
+    - auf seinen Seiten gibt es {Mauern:wall}, Leute können darin sein
+    - Leute leben darin oder {arbeiten:work} darin
+- id: on
+  word: auf
+  lines:
+    - etwas ist über etwas anderem
+    - es berührt dieses andere Ding
+- id: put
+  word: legen
+  lines:
+    - jemand tat etwas mit den {Händen:hand}
+    - deshalb war danach etwas an einem Ort
+    - diese Person wollte, dass es an diesem Ort ist
+- id: leave
+  word: lassen
+  lines:
+    - jemand {legte:put} etwas irgendwohin
+    - danach bewegte sich diese Person weit weg von diesem Ort
+    - es war danach an diesem Ort
+- id: carry
+  word: tragen
+  lines:
+    - jemand {nahm:take} etwas
+    - diese Person bewegte sich damit an einen anderen Ort
+    - dort {legte:put} diese Person es irgendwohin
+- id: go
+  word: gehen
+  lines:
+    - jemand bewegte sich von einem Ort zu einem anderen Ort
+    - diese Person wollte an dem anderen Ort sein
+- id: come_back
+  word: zurückkommen
+  lines:
+    - jemand war an einem Ort
+    - danach war diese Person einige Zeit an einem anderen Ort
+    - danach bewegte sich diese Person an denselben Ort wie vorher
+- id: high
+  word: hoch
+  lines:
+    - etwas ist über den Leuten
+    - es ist weit von dem Ort, wo die Leute sind
+- id: reach
+  word: erreichen
+  lines:
+    - jemand kann etwas mit den {Händen:hand} berühren
+    - diese Person kann es von dem Ort aus tun, wo sie ist
+- id: table
+  word: Tisch
+  what: ein Tisch
+  about: Tische
+  lines:
+    - ein Ding von einer Art in einem {Zuhause:home}
+    - ein Teil davon ist {flach:flat} und über den anderen Teilen
+    - Leute {legen:put} Dinge {auf:on} diesen Teil
+- id: chair
+  word: Stuhl
+  what: ein Stuhl
+  about: Stühle
+  lines:
+    - ein Ding von einer Art in einem {Zuhause:home}
+    - eine Person kann {auf:on} ihm {sitzen:sit}
+- id: bed
+  word: Bett
+  what: ein Bett
+  about: Betten
+  lines:
+    - ein großes Ding von einer Art in einem {Zuhause:home}
+    - Leute {schlafen:sleep} {auf:on} ihm
+- id: shelf
+  word: Regal
+  what: ein Regal
+  about: Regale
+  lines:
+    - ein {flaches:flat} Ding von einer Art
+    - es ist an einer Seite eines Ortes in einem {Zuhause:home}
+    - Leute {stellen:put} Dinge {darauf:on}
+- id: box
+  word: Kiste
+  what: eine Kiste
+  about: Kisten
+  lines:
+    - ein Ding von einer Art
+    - es können Dinge darin sein
+    - Leute {legen:put} Dinge hinein, und sie sind einige Zeit dort
+- deeper: box
+  lines:
+    - ein {Objekt:object} von einer Art, es kann andere Dinge {enthalten:inside_of}
+    - Leute {legen:put} Dinge hinein, und sie sind einige Zeit dort
+- id: bag
+  word: Tasche
+  what: eine Tasche
+  about: Taschen
+  lines:
+    - ein Ding von einer Art
+    - Leute {legen:put} Dinge hinein
+    - wenn sich jemand mit ihr bewegt, bewegen sich die Dinge darin mit dieser Person
+- id: basket
+  word: Korb
+  what: ein Korb
+  about: Körbe
+  lines:
+    - ein Ding von einer Art, nicht sehr groß
+    - Leute {legen:put} Dinge hinein, viele Dinge derselben Art
+- id: door
+  word: Tür
+  what: eine Tür
+  about: Türen
+  lines:
+    - ein Teil eines {Hauses:home}
+    - Leute können diesen Teil bewegen
+    - wenn sie ihn nicht bewegen, können Leute sich nicht in das {Haus:home} hinein oder aus ihm heraus bewegen
+- id: room
+  word: Zimmer
+  what: ein Zimmer
+  about: Zimmer
+  lines:
+    - ein Teil eines {Hauses:home}, ein Ort darin
+    - auf allen Seiten dieses Ortes ist etwas
+    - Leute können an diesem Ort sein und dort viele Dinge tun
+- id: floor
+  word: Fußboden
+  what: ein Fußboden
+  about: den Fußboden
+  lines:
+    - der Teil eines {Zimmers:room} unter allen anderen Teilen
+    - wenn Leute in diesem {Zimmer:room} sind, sind sie auf ihm, viele Dinge sind auf ihm
+
+# knowledge
+- id: tell
+  word: mitteilen
+  lines:
+    - jemand sagt jemand anderem etwas
+    - deshalb weiß die andere Person es danach
+- id: ask
+  word: fragen
+  lines:
+    - jemand sagt jemand anderem etwas
+    - diese Person sagt es, weil sie etwas wissen will
+    - diese Person denkt, dass die andere Person es sagen kann
+- id: lie
+  word: lügen
+  lines:
+    - jemand sagt jemand anderem etwas
+    - diese Person weiß, dass es nicht wahr ist
+    - diese Person will, dass die andere Person denkt, dass es wahr ist
+- deeper: lie
+  lines:
+    - jemand sagt jemand anderem etwas, diese Person weiß, dass es nicht wahr ist
+    - diese Person will, dass diese andere Person es {glaubt:believe}
+- id: remember
+  word: sich erinnern
+  lines:
+    - etwas passierte früher
+    - jemand wusste es zu dieser Zeit
+    - diese Person kann jetzt daran denken, weil sie es jetzt wie vorher weiß
+- deeper: remember
+  lines:
+    - etwas passierte in der {Vergangenheit:past}
+    - jemand wusste es zu dieser Zeit
+    - diese Person kann jetzt daran denken, weil sie es jetzt wie vorher weiß
+- id: learn
+  word: lernen
+  lines:
+    - jemand tut einige Zeit einige Dinge
+    - diese Person tut es, weil sie etwas wissen will
+    - deshalb weiß diese Person nach einiger Zeit einige Dinge, die sie vorher nicht wusste
+
+# language
+- id: read
+  word: lesen
+  lines:
+    - jemand sieht irgendwo Wörter
+    - deshalb weiß diese Person, was jemand anderes sagen wollte
+- deeper: read
+  lines:
+    - jemand sieht irgendwo Wörter
+    - diese Person weiß, was diese Wörter {bedeuten:mean}
+- id: write
+  word: schreiben
+  lines:
+    - jemand tut etwas mit einer {Hand:hand} auf etwas
+    - deshalb gibt es danach an diesem Ort Wörter
+    - andere Leute können diese Wörter sehen
+- id: draw
+  word: zeichnen
+  lines:
+    - jemand tut etwas mit einer {Hand:hand} auf etwas
+    - deshalb gibt es danach an diesem Ort etwas
+    - wenn Leute es sehen, können sie an etwas anderes denken
+- id: name
+  word: Name
+  what: ein Name
+  about: Namen
+  lines:
+    - ein Wort von einer Art
+    - wenn Leute etwas über jemanden oder etwas sagen wollen, können sie dieses Wort sagen
+    - wenn andere Leute dieses Wort hören, denken sie an diese Person oder an dieses Ding, nicht an ein anderes
+- id: surname
+  word: Nachname
+  what: ein Nachname
+  about: Nachnamen
+  also: [Familienname]
+  lines:
+    - ein {Name:name} von einer Art
+    - jemandes {Name:name} dieser Art ist derselbe wie dieser {Name:name} des {Vaters:father} oder der {Mutter:mother} dieser Person
+    - viele Leute in einer {Familie:family} sind so
+- id: letter
+  word: Buchstabe
+  what: ein Buchstabe
+  about: Buchstaben
+  lines:
+    - wenn Leute ein Wort {schreiben:write}, {schreiben:write} sie einige kleine Teile davon, einen nach dem anderen
+    - so etwas ist einer dieser Teile
+    - es gibt nicht viele Arten solcher Teile
+- id: alphabet
+  word: Alphabet
+  what: ein Alphabet
+  about: Alphabete
+  lines:
+    - alle {Buchstaben:letter} einer {Sprache:language}, einer nach dem anderen
+    - wenn Leute {schreiben:write} {lernen:learn}, {lernen:learn} sie diese {Buchstaben:letter} so
+    - deshalb wissen Leute, ob ein {Buchstabe:letter} vor einem anderen {Buchstaben:letter} ist oder nach ihm
+- id: vowel
+  word: Vokal
+  what: ein Vokal
+  about: Vokale
+  lines:
+    - ein {Buchstabe:letter} von einer Art
+    - es gibt nicht viele {Buchstaben:letter} dieser Art in einem {Alphabet:alphabet}
+    - in vielen Wörtern gibt es einen {Buchstaben:letter} dieser Art
+    - wenn jemand den Teil eines Wortes wie diesen {Buchstaben:letter} sagt, kann diese Person ihn lange sagen
+- id: consonant
+  word: Konsonant
+  what: ein Konsonant
+  about: Konsonanten
+  lines:
+    - ein {Buchstabe:letter} von einer Art, kein {Vokal:vowel}
+    - es gibt viele {Buchstaben:letter} dieser Art in einem {Alphabet:alphabet}
+- id: capital_letter
+  word: Großbuchstabe
+  what: ein Großbuchstabe
+  about: Großbuchstaben
+  lines:
+    - ein {Buchstabe:letter} von einer Art
+    - Leute {schreiben:write} einen {Buchstaben:letter} dieser Art größer als die anderen {Buchstaben:letter}
+    - wenn Leute einen {Namen:name} {schreiben:write}, {schreiben:write} sie den {Buchstaben:letter} vor allen anderen {Buchstaben:letter} so
+    - wenn Leute einen {Satz:sentence} {schreiben:write}, tun sie dasselbe mit dem Wort vor allen anderen Wörtern
+- id: latin
+  word: lateinisches Alphabet
+  what: das lateinische Alphabet
+  about: das lateinische Alphabet
+  lines:
+    - ein {Alphabet:alphabet} von einer Art
+    - Leute {schreiben:write} viele {Sprachen:language} mit den {Buchstaben:letter} dieses {Alphabets:alphabet}
+    - sehr viele Leute an sehr vielen Orten können diese {Buchstaben:letter} {lesen:read}
+- id: cyrillic
+  word: kyrillisches Alphabet
+  what: das kyrillische Alphabet
+  about: das kyrillische Alphabet
+  lines:
+    - ein {Alphabet:alphabet} von einer Art
+    - Leute {schreiben:write} einige {Sprachen:language} mit den {Buchstaben:letter} dieses {Alphabets:alphabet}, nicht viele
+    - wenn Leute einige dieser {Buchstaben:letter} sehen, können sie denken, dass es {Buchstaben:letter} des {lateinischen Alphabets:latin} sind
+    - es ist nicht so, es sind andere {Buchstaben:letter}
+- id: diacritic
+  word: diakritisches Zeichen
+  what: ein diakritisches Zeichen
+  about: diakritische Zeichen
+  lines:
+    - ein kleines Ding von einer Art, jemand {schreibt:write} es über einen {Buchstaben:letter} oder unter ihn
+    - wenn es dort ist, sagen Leute diesen {Buchstaben:letter} auf eine andere Weise, oder sie sagen diesen Teil des Wortes auf eine andere Weise
+- id: sentence
+  word: Satz
+  what: ein Satz
+  about: Sätze
+  lines:
+    - einige Wörter, eins nach dem anderen
+    - jemand sagt diese Wörter, wenn diese Person eine Sache sagen will
+- id: question
+  word: Frage
+  what: eine Frage
+  about: Fragen
+  lines:
+    - einige Wörter
+    - jemand sagt diese Wörter, wenn diese Person jemanden nach etwas {fragt:ask}
+- id: language
+  word: Sprache
+  what: eine Sprache
+  about: Sprachen
+  lines:
+    - Wörter einer Art
+    - Leute an einigen Orten sagen Dinge mit Wörtern dieser Art
+    - Leute an anderen Orten können dieselben Dinge mit anderen Wörtern sagen
+
+# life
+- id: compare
+  word: vergleichen
+  lines:
+    - jemand denkt zur selben Zeit über zwei Dinge nach
+    - diese Person will wissen, auf welche Weise eins davon wie das andere ist und auf welche Weise nicht
+    - "danach kann diese Person sagen: „dieses Ding ist wie dieses andere Ding“"
+- id: comparison
+  word: Vergleich
+  what: ein Vergleich
+  about: Vergleiche
+  lines:
+    - Wörter einer Art
+    - mit diesen Wörtern {vergleicht:compare} jemand etwas mit etwas anderem, sagt, dass es auf eine Weise wie das andere Ding ist
+    - in diesen Wörtern gibt es das Wort „wie“ oder die Wörter „so … wie“
+    - wenn andere Leute diese Wörter hören, denken sie an das andere Ding, deshalb wissen sie mehr über dieses Ding
+- id: metaphor
+  word: Metapher
+  what: eine Metapher
+  about: Metaphern
+  lines:
+    - Wörter einer Art
+    - mit diesen Wörtern sagt jemand, dass etwas etwas anderes ist, wenn es das nicht ist
+    - diese Person sagt es, weil, wenn sie diese zwei Dinge {vergleicht:compare}, eins auf eine Weise wie das andere ist
+    - in diesen Wörtern gibt es kein Wort „wie“
+    - wenn andere Leute diese Wörter hören, wissen sie, dass es nicht wahr ist, sie wissen, was diese Person sagen will
+- id: personification
+  word: Personifikation
+  what: Personifikation
+  about: Personifikation
+  lines:
+    - Wörter einer Art
+    - mit diesen Wörtern sagt jemand, dass ein Ding etwas so tut, wie Leute es tun, wenn es das nicht tun kann
+    - diese Person sagt es, weil das, was dieses Ding tut, wie etwas ist, das Leute tun
+    - wenn andere Leute diese Wörter hören, können sie über dieses Ding wie über jemanden denken
+- id: image
+  word: sprachliches Bild
+  what: ein sprachliches Bild
+  about: sprachliche Bilder
+  lines:
+    - etwas, das jemand mit Wörtern über etwas sagt
+    - wenn andere Leute diese Wörter hören, können sie daran denken, wie wenn sie es sehen
+    - deshalb können sie mehr darüber wissen, sie können etwas fühlen
+- deeper: image
+  lines:
+    - etwas, das jemand mit Wörtern über etwas sagt
+    - wenn andere Leute diese Wörter hören, können sie es sich {vorstellen:imagine}
+    - deshalb können sie mehr darüber wissen, sie können etwas fühlen
+- id: exaggerate
+  word: übertreiben
+  lines:
+    - jemand sagt, dass etwas sehr groß ist oder dass es sehr viel von etwas gibt
+    - diese Person weiß, dass es nicht so groß ist, dass es nicht so viel davon gibt
+    - diese Person sagt es, weil sie will, dass andere Leute wissen, dass es groß ist, dass es viel davon gibt
+- id: be_born
+  word: geboren werden
+  lines:
+    - jemandem passiert zu einer Zeit etwas
+    - vor dieser Zeit war diese Person im Körper ihrer {Mutter:mother}
+    - nach dieser Zeit lebt diese Person, wie andere Leute leben
+- id: old
+  word: alt
+  lines:
+    - jemand lebte lange Zeit, diese Person lebt jetzt
+    - diese Person lebte länger als viele andere Leute
+    - deshalb ist der Körper dieser Person nicht so, wie er vorher war
+- id: young
+  word: jung
+  lines:
+    - jemand lebte bis jetzt nicht lange, diese Person lebt jetzt
+    - viele andere Leute lebten länger als diese Person
+    - diese Person ist nicht {alt:old}
+- id: age
+  word: Alter
+  what: das Alter
+  about: das Alter
+  lines:
+    - vor einiger Zeit {kam jemand zur Welt:be_born}
+    - Leute können sagen, wie viele {Jahre:year} diese Person nach dieser Zeit lebte
+    - deshalb können Leute wissen, ob diese Person {jung:young} oder {alt:old} ist
+- id: life
+  word: Leben
+  what: das Leben
+  about: das Leben
+  lines:
+    - all die Zeit, in der jemand lebt
+    - diese Zeit ist, nachdem diese Person {zur Welt kam:be_born}, bevor sie stirbt
+
+# looks
+- id: color
+  word: Farbe
+  what: eine Farbe
+  about: Farben
+  lines:
+    - etwas, das Leute an einem Ding sehen können
+    - zwei Dinge können auf alle anderen Weisen gleich sein und darin nicht gleich
+- deeper: color
+  lines:
+    - ein {Merkmal:aspect} eines Dings, Leute können es sehen
+    - zwei Dinge können auf alle anderen Weisen gleich sein und darin nicht gleich
+- id: red
+  word: rot
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an {Feuer:fire} denken
+- id: yellow
+  word: gelb
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an die {Sonne:sun} denken
+- id: blue
+  word: blau
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an den {Himmel:sky} denken
+- id: green
+  word: grün
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an {Gras:grass} denken
+- id: white
+  word: weiß
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an {Schnee:snow} denken
+- id: black
+  word: schwarz
+  lines:
+    - eine {Farbe:color}
+    - wenn Leute solche Dinge sehen, können sie an Orte denken, wo Leute nichts sehen können
+- id: paint
+  word: anmalen
+  lines:
+    - jemand tut einige Zeit mit einer {Hand:hand} etwas mit einem Ding
+    - deshalb ist dieses Ding danach von einer {Farbe:color}, von der es vorher nicht war
+
+# mathematics
+- id: add
+  word: addieren
+  lines:
+    - jemand weiß, wie viele Dinge es an einem Ort gibt und wie viele Dinge es an einem anderen Ort gibt
+    - diese Person denkt über all diese Dinge, wie wenn sie an einem Ort wären
+    - "danach kann diese Person eine {Zahl:number} sagen: wie viele Dinge es an diesem Ort gibt"
+- id: subtract
+  word: subtrahieren
+  lines:
+    - an einem Ort gibt es einige Dinge, jemand weiß, wie viele
+    - danach sind einige dieser Dinge nicht an diesem Ort
+    - "diese Person denkt darüber nach und kann danach eine {Zahl:number} sagen: wie viele Dinge es jetzt an diesem Ort gibt"
+- id: less
+  word: weniger
+  lines:
+    - etwas ist so, wenn etwas anderes mehr ist als es
+- id: multiply
+  word: multiplizieren
+  lines:
+    - es gibt Dinge an einigen Orten, an all diesen Orten dieselbe {Anzahl:number} von Dingen
+    - jemand will wissen, wie viele Dinge es an all diesen Orten gibt
+    - diese Person kann es wissen, wenn sie diese {Zahl:number} so viele Male {addiert:add}, wie es Orte gibt
+- id: divide
+  word: dividieren
+  lines:
+    - an einem Ort gibt es einige Dinge
+    - jemand will all diese Dinge einigen Leuten {geben:give}, allen diesen Leuten dieselbe {Anzahl:number} von Dingen
+    - diese Person will diese {Zahl:number} wissen
+    - wenn diese Person diese {Zahl:number} so viele Male {nimmt:multiply}, wie es Leute gibt, sind es so viele Dinge, wie an diesem Ort waren
+- id: half
+  word: Hälfte
+  what: eine Hälfte
+  about: Hälften
+  lines:
+    - einer von zwei Teilen von etwas
+    - einer dieser Teile ist so groß wie der andere Teil
+- id: quarter
+  word: Viertel
+  what: ein Viertel
+  lines:
+    - eine {Hälfte:half} einer {Hälfte:half} von etwas
+- id: even
+  word: gerade
+  lines:
+    - eine {Zahl:number} ist so, wenn Dinge in dieser {Anzahl:number} an zwei Orten sein können, an einem Ort so viele wie am anderen Ort
+- id: odd
+  word: ungerade
+  lines:
+    - eine {Zahl:number} ist so, wenn sie nicht {gerade:even} ist
+- id: power
+  word: Potenz
+  what: eine Potenz
+  about: Potenzen
+  lines:
+    - eine {Zahl:number} von einer Art
+    - jemand kann sie wissen, wenn diese Person eine {Zahl:number} einige Male mit derselben {Zahl:number} {multipliziert:multiply}
+- id: root
+  word: Quadratwurzel
+  what: eine Quadratwurzel
+  about: Quadratwurzeln
+  lines:
+    - eine {Zahl:number} von einer Art
+    - jemand denkt über eine andere {Zahl:number} nach
+    - wenn diese Person diese {Zahl:number} mit derselben {Zahl:number} {multipliziert:multiply}, ist es diese andere {Zahl:number}
+- id: fraction
+  word: Bruch
+  what: ein Bruch
+  about: Brüche
+  lines:
+    - zwei {Zahlen:number}, als eine {geschrieben:write}
+    - jemand denkt über etwas, wie wenn es einige Teile wären, all diese Teile sind gleich
+    - eine {Zahl:number} sagt, wie viele Teile es gibt, die andere {Zahl:number} sagt, an wie viele dieser Teile jemand denkt
+- id: decimal
+  word: Dezimalzahl
+  lines:
+    - ein {Bruch:fraction} von einer Art
+    - jemand denkt über ein Ding, wie wenn es {zehn:number} Teile wären, oder {hundert:hundred} Teile, oder {tausend:thousand} Teile
+    - Leute {schreiben:write} es als eine {Zahl:number}, danach etwas Kleines, danach andere {Zahlen:number}
+- id: number_line
+  word: Zahlenstrahl
+  what: ein Zahlenstrahl
+  about: den Zahlenstrahl
+  lines:
+    - etwas {Langes:long} und {Dünnes:thin} von einer Art auf einem {Bild:picture}
+    - an einigen Orten darauf gibt es {Zahlen:number}
+    - eine {Zahl:number} darauf auf der {rechten:right} Seite einer anderen {Zahl:number} ist mehr als diese andere {Zahl:number}
+- id: circle
+  word: Kreis
+  what: ein Kreis
+  about: Kreise
+  lines:
+    - etwas {Flaches:flat} und {Rundes:round} von einer Art
+    - es gibt keine {Ecke:corner} daran
+- id: square
+  word: Quadrat
+  what: ein Quadrat
+  about: Quadrate
+  lines:
+    - etwas {Flaches:flat} von einer Art
+    - es gibt {vier:number} Seiten davon, all diese Seiten sind gleich {lang:long}
+    - es gibt {vier:number} {Ecken:corner} daran
+- id: triangle
+  word: Dreieck
+  what: ein Dreieck
+  about: Dreiecke
+  lines:
+    - etwas {Flaches:flat} von einer Art
+    - es gibt {drei:number} Seiten davon, es gibt {drei:number} {Ecken:corner} daran
+- id: right_angle
+  word: rechter Winkel
+  what: ein rechter Winkel
+  about: rechte Winkel
+  lines:
+    - eine {Ecke:corner} von einer Art
+    - alle {Ecken:corner} eines {Quadrats:square} sind so
+- id: acute_angle
+  word: spitzer Winkel
+  what: ein spitzer Winkel
+  about: spitze Winkel
+  lines:
+    - eine {Ecke:corner} von einer Art
+    - sie ist kleiner als ein {rechter Winkel:right_angle}
+- id: obtuse_angle
+  word: stumpfer Winkel
+  what: ein stumpfer Winkel
+  about: stumpfe Winkel
+  lines:
+    - eine {Ecke:corner} von einer Art
+    - sie ist größer als ein {rechter Winkel:right_angle}
+- id: rectangle
+  word: Rechteck
+  what: ein Rechteck
+  about: Rechtecke
+  lines:
+    - etwas {Flaches:flat} von einer Art
+    - es gibt {vier:number} Seiten davon, es gibt {vier:number} {Ecken:corner} daran
+    - all diese {Ecken:corner} sind {rechte Winkel:right_angle}
+- id: length
+  word: Länge
+  what: die Länge
+  about: die Länge
+  lines:
+    - eine {Zahl:number} von einer Art
+    - sie sagt, wie {lang:long} etwas ist
+- id: right_triangle
+  word: rechtwinkliges Dreieck
+  what: ein rechtwinkliges Dreieck
+  about: rechtwinklige Dreiecke
+  lines:
+    - ein {Dreieck:triangle} von einer Art
+    - eine seiner {Ecken:corner} ist ein {rechter Winkel:right_angle}
+- id: hypotenuse
+  word: Hypotenuse
+  what: eine Hypotenuse
+  about: die Hypotenuse
+  lines:
+    - eine der {drei:number} Seiten eines {rechtwinkligen Dreiecks:right_triangle}
+    - der {rechte Winkel:right_angle} ist die {Ecke:corner} weit von dieser Seite
+    - diese Seite ist {länger:long} als die anderen zwei Seiten
+- id: diagonal
+  word: Diagonale
+  what: eine Diagonale
+  about: Diagonalen
+  lines:
+    - etwas {Langes:long} und {Dünnes:thin} von einer Art in einem {Rechteck:rectangle} oder einem {Quadrat:square}
+    - es ist von einer {Ecke:corner} davon bis zu der {Ecke:corner} weit von dieser {Ecke:corner}
+- id: sine
+  word: Sinus
+  what: ein Sinus
+  lines:
+    - eine {Zahl:number} von einer Art
+    - jemand denkt über eine {Ecke:corner} eines {rechtwinkligen Dreiecks:right_triangle} nach, nicht über den {rechten Winkel:right_angle}
+    - wenn diese Person die {Länge:length} der Seite weit von dieser {Ecke:corner} durch die {Länge:length} der {Hypotenuse:hypotenuse} {dividiert:divide}, ist es diese {Zahl:number}
+- id: cosine
+  word: Kosinus
+  what: ein Kosinus
+  about: den Kosinus
+  lines:
+    - eine {Zahl:number} von einer Art
+    - jemand denkt über eine {Ecke:corner} eines {rechtwinkligen Dreiecks:right_triangle} nach, nicht über den {rechten Winkel:right_angle}
+    - wenn diese Person die {Länge:length} der Seite nahe an dieser {Ecke:corner}, nicht der {Hypotenuse:hypotenuse}, durch die {Länge:length} der {Hypotenuse:hypotenuse} {dividiert:divide}, ist es diese {Zahl:number}
+- id: tangent
+  word: Tangens
+  what: ein Tangens
+  about: den Tangens
+  lines:
+    - eine {Zahl:number} von einer Art
+    - jemand denkt über eine {Ecke:corner} eines {rechtwinkligen Dreiecks:right_triangle} nach, nicht über den {rechten Winkel:right_angle}
+    - wenn diese Person die {Länge:length} der Seite weit von dieser {Ecke:corner} durch die {Länge:length} der Seite nahe an ihr, nicht der {Hypotenuse:hypotenuse}, {dividiert:divide}, ist es diese {Zahl:number}
+- id: degree
+  word: Grad
+  what: ein Grad
+  about: Grade
+  lines:
+    - ein Teil einer {Ecke:corner} von einer Art
+    - ein {rechter Winkel:right_angle} ist {neunzig:number} solche Teile, all diese Teile sind gleich
+    - Leute sagen, wie groß eine {Ecke:corner} ist, wenn sie sagen, wie viele dieser Teile es darin gibt
+- id: picture
+  word: Bild
+  what: ein Bild
+  about: Bilder
+  lines:
+    - etwas, das jemand auf etwas {Flaches:flat} {zeichnete:draw}
+    - wenn Leute es sehen, können sie an andere Dinge denken, weil es wie diese Dinge ist
+- id: point
+  word: Punkt
+  what: ein Punkt
+  about: Punkte
+  lines:
+    - ein Ort von einer Art auf etwas {Flachem:flat}
+    - dieser Ort ist sehr klein, Leute können keine Teile davon sehen
+- id: grid
+  word: Gitter
+  what: ein Gitter
+  about: Gitter
+  lines:
+    - ein {Bild:picture} von einer Art, es gibt viele kleine {Quadrate:square} darin
+    - all diese {Quadrate:square} sind gleich, sie sind sehr nahe beieinander
+- id: coordinate
+  word: Koordinate
+  what: eine Koordinate
+  about: Koordinaten
+  lines:
+    - eine von zwei {Zahlen:number} eines {Punktes:point} auf einem {Gitter:grid}
+    - eine davon sagt, wie viele {Schritte:step} dieser {Punkt:point} auf der {rechten:right} Seite eines Ortes ist
+    - die andere sagt, wie viele {Schritte:step} er über diesem Ort ist
+
+# matter
+- id: ice
+  word: Eis
+  what: Eis
+  about: Eis
+  lines:
+    - etwas {Hartes:hard} von einer Art
+    - es war vorher {Wasser:water}, es ist so, weil es sehr {kalt:cold} war
+    - wenn es {warm:warm} ist, ist es nach einiger Zeit {Wasser:water} wie vorher
+- deeper: ice
+  lines:
+    - "{Wasser:water}, das {hart:hard} {wurde:become}, weil es sehr {kalt:cold} war"
+    - wenn es {warm:warm} ist, {wird:become} es {wieder:again} {Wasser:water}
+- id: steam
+  word: Dampf
+  what: Dampf
+  lines:
+    - etwas wie {Wasser:water}, Leute können es über {Wasser:water} sehen, wenn dieses {Wasser:water} sehr {heiß:hot} ist
+    - es bewegt sich an einen Ort oben, nach kurzer Zeit können Leute es nicht sehen
+- id: melt
+  word: schmelzen
+  lines:
+    - etwas passiert mit {Eis:ice}, wenn es {warm:warm} ist
+    - danach ist es kein {Eis:ice}, es ist {Wasser:water}
+- deeper: melt
+  lines:
+    - "{Eis:ice} {wird:become} zu {Wasser:water}, weil es {warm:warm} ist"
+- id: freeze
+  word: gefrieren
+  lines:
+    - etwas passiert mit {Wasser:water}, wenn es sehr {kalt:cold} ist
+    - danach ist es kein {Wasser:water}, es ist {Eis:ice}
+- deeper: freeze
+  lines:
+    - "{Wasser:water} {wird:become} zu {Eis:ice}, weil es sehr {kalt:cold} ist"
+- id: boil
+  word: sieden
+  lines:
+    - etwas passiert mit {Wasser:water}, wenn es sehr {heiß:hot} ist
+    - in dieser Zeit bewegt es sich innen, Leute können es hören
+    - deshalb ist nach einiger Zeit etwas von diesem {Wasser:water} {Dampf:steam}
+- id: wood
+  word: Holz
+  what: Holz
+  about: Holz
+  lines:
+    - etwas {Hartes:hard} von einer Art
+    - ein {Baum:tree} ist innen so
+    - Leute können viele Dinge daraus {machen:make}
+- id: stone
+  word: Stein
+  what: ein Stein
+  about: Steine
+  lines:
+    - etwas {Hartes:hard} von einer Art
+    - es gibt viele kleine und große Dinge dieser Art auf dem {Boden:ground} und im {Boden:ground}
+- id: metal
+  word: Metall
+  what: Metall
+  about: Metalle
+  lines:
+    - etwas {Hartes:hard} von einer Art
+    - es ist nicht wie {Holz:wood}, es ist nicht wie {Stein:stone}
+    - Leute können viele Dinge daraus {machen:make}, ein {Schlüssel:key} ist etwas von dieser Art
+- id: glass
+  word: Glas
+  what: Glas
+  about: Glas
+  lines:
+    - etwas {Hartes:hard} von einer Art
+    - Leute können sehen, was auf der anderen Seite davon ist
+    - wenn etwas von dieser Art {fällt:fall}, kann es {zerbrechen:break}
+
+# money
+- id: money
+  word: Geld
+  what: Geld
+  about: Geld
+  lines:
+    - Dinge einer Art, Leute {machen:make} sie
+    - wenn jemand etwas von jemand anderem will, kann diese Person dieser anderen Person einige dieser Dinge {geben:give}
+    - deshalb kann diese andere Person dieser Person dieses Ding {geben:give}
+    - danach kann diese andere Person dasselbe mit diesen Dingen tun
+- id: coin
+  word: Münze
+  what: eine Münze
+  about: Münzen
+  lines:
+    - ein kleines {rundes:round} {flaches:flat} Ding von einer Art, Leute {machen:make} Dinge dieser Art aus {Metall:metal}
+    - Dinge dieser Art können {Geld:money} sein
+- id: currency
+  word: Euro
+  what: ein Euro
+  about: den Euro
+  lines:
+    - "{Geld:money} von einer Art"
+    - Leute in einigen {Ländern:country} {kaufen:buy} Dinge mit {Geld:money} dieser Art
+    - wenn Leute den {Preis:price} von etwas sagen, können sie dieses Wort sagen
+- id: buy
+  word: kaufen
+  lines:
+    - jemand will etwas, dieses Ding gehört nicht dieser Person
+    - diese Person {gibt:give} der anderen Person dafür etwas {Geld:money}
+    - deshalb {gibt:give} die andere Person dieser Person dieses Ding
+    - danach gehört dieses Ding dieser Person
+- id: sell
+  word: verkaufen
+  lines:
+    - etwas gehört jemandem
+    - jemand anderes {gibt:give} dieser Person dafür etwas {Geld:money}
+    - deshalb {gibt:give} diese Person dieser anderen Person dieses Ding
+- id: pay
+  word: bezahlen
+  lines:
+    - jemand {gibt:give} jemand anderem etwas {Geld:money}
+    - diese Person tut es, weil diese andere Person dieser Person etwas {gibt:give} oder etwas für diese Person tut
+- id: price
+  word: Preis
+  what: ein Preis
+  about: Preise
+  lines:
+    - wie viel {Geld:money} jemand für etwas {gibt:give}, wenn diese Person es {kauft:buy}
+    - er ist nicht für alle Dinge derselbe
+- deeper: price
+  lines:
+    - die {Menge:amount} an {Geld:money}, die jemand für etwas {gibt:give}, wenn diese Person es {kauft:buy}
+    - er ist nicht für alle Dinge derselbe
+- id: shop
+  word: Laden
+  what: ein Laden
+  about: Läden
+  lines:
+    - eine {Organisation:organization} von einer Art, sie ist an einem Ort von einer Art
+    - einige Leute {arbeiten:work} lange Zeit an diesem Ort, sie {verkaufen:sell} dort viele Dinge
+    - andere Leute sind kurze Zeit an diesem Ort, sie {kaufen:buy} dort Dinge
+- id: cheap
+  word: billig
+  lines:
+    - der {Preis:price} von etwas ist klein
+    - jemand kann es mit wenig {Geld:money} {kaufen:buy}
+- id: expensive
+  word: teuer
+  lines:
+    - der {Preis:price} von etwas ist groß
+    - jemand kann es nicht mit wenig {Geld:money} {kaufen:buy}
+- id: organization
+  word: Organisation
+  what: eine Organisation
+  about: Organisationen
+  lines:
+    - etwas von einer Art, einige Leute sind ein Teil davon
+    - diese Leute tun lange Zeit {zusammen:together} einige Dinge, weil sie alle wollen, dass dieselben Dinge passieren
+    - es gibt {Regeln:rule} darin, deshalb wissen sie alle, was sie dort tun {müssen:must}
+    - es gibt einen {Namen:name} dafür; wenn Leute diesen {Namen:name} sagen, denken sie an all diese Leute, nicht an einen von ihnen
+    - nach langer Zeit können andere Leute ein Teil davon sein, nicht dieselben Leute; die Leute denken, dass es dasselbe ist
+- id: worker
+  word: Mitarbeiter
+  who: ein Mitarbeiter
+  about: Mitarbeiter
+  also: [Mitarbeiterin]
+  lines:
+    - jemand
+    - diese Person {arbeitet:work} lange Zeit für jemand anderen oder für eine {Organisation:organization}
+    - diese Person tut dort, was sie tun {muss:must}, jemand dort kann sagen, was das ist
+    - viele Male {zahlt:pay} diese andere Person oder diese {Organisation:organization} dieser Person {Geld:money} dafür
+- id: customer
+  word: Kunde
+  who: ein Kunde
+  about: Kunden
+  also: [Kundin]
+  lines:
+    - jemand
+    - diese Person {kauft:buy} etwas von jemandem oder von einer {Organisation:organization}, oder diese Person will, dass jemand etwas für sie tut
+    - diese Person {zahlt:pay} dafür
+    - diese Person kann es viele Male mit denselben Leuten tun
+- id: product
+  word: Produkt
+  what: ein Produkt
+  about: Produkte
+  lines:
+    - etwas von einer Art, Leute {machen:make} viele Dinge dieser Art, sie sind alle gleich
+    - Leute {machen:make} sie, weil sie sie {verkaufen:sell} wollen
+    - andere Leute {kaufen:buy} sie, weil sie etwas mit ihnen tun wollen
+- id: service
+  word: Dienstleistung
+  what: eine Dienstleistung
+  about: Dienstleistungen
+  lines:
+    - jemand tut etwas für jemand anderen, es ist kein Ding
+    - diese andere Person {bezahlt:pay} dafür
+    - diese Person kann dasselbe für viele Leute tun, für einen nach dem anderen
+- id: hire
+  word: einstellen
+  lines:
+    - jemand will, dass jemand anderes für diese Person oder für eine {Organisation:organization} {arbeitet:work}
+    - "diese Person sagt zu dieser anderen Person: „ich will, dass du hier {arbeitest:work}, ich {bezahle:pay} dich dafür“"
+    - "diese andere Person sagt: „ich will es tun“, danach {arbeitet:work} diese andere Person dort"
+
+# nature
+- id: sky
+  word: Himmel
+  what: der Himmel
+  about: den Himmel
+  lines:
+    - etwas sehr Großes über allen Orten
+    - Leute können es sehen
+    - Leute können es nicht berühren
+- id: sun
+  word: Sonne
+  what: die Sonne
+  about: die Sonne
+  lines:
+    - etwas am {Himmel:sky}
+    - wenn es über einem Ort ist, können Leute an diesem Ort deshalb Dinge sehen
+    - es ist sehr weit weg
+- id: ground
+  word: Boden
+  what: der Boden
+  about: den Boden
+  lines:
+    - ein sehr großer Ort unter allen Leuten
+    - Leute bewegen sich auf ihm
+    - viele Dinge sind auf ihm
+- id: water
+  word: Wasser
+  what: Wasser
+  about: Wasser
+  lines:
+    - etwas von einer Art
+    - es gibt viel davon an vielen Orten
+    - Leute sterben, wenn einige Zeit nichts dieser Art in ihren Körpern ist
+- id: fire
+  word: Feuer
+  what: Feuer
+  about: Feuer
+  lines:
+    - etwas, das an einem Ort mit Dingen passieren kann
+    - Leute können es sehen
+    - wenn jemand es berührt, passiert etwas sehr Schlechtes mit dem Körper dieser Person
+    - danach sind diese Dinge nicht dort
+- id: cold
+  word: kalt
+  lines:
+    - wenn jemand einige Zeit an so einem Ort ist, fühlt der Körper dieser Person etwas Schlechtes
+    - diese Person will deshalb an einem anderen Ort sein
+- id: warm
+  word: warm
+  lines:
+    - wenn jemand an so einem Ort ist, fühlt der Körper dieser Person etwas Gutes
+- id: hot
+  word: heiß
+  lines:
+    - sehr {warm:warm}
+    - wenn jemand lange Zeit an so einem Ort ist, fühlt der Körper dieser Person etwas Schlechtes
+    - wenn jemand so etwas berührt, kann mit dem Körper dieser Person etwas Schlechtes passieren
+- id: snow
+  word: Schnee
+  what: Schnee
+  about: Schnee
+  lines:
+    - etwas {Kaltes:cold} von einer Art
+    - sehr viele kleine Teile davon bewegen sich vom {Himmel:sky} zum {Boden:ground}
+    - wenn es {warm:warm} ist, ist es {Wasser:water}
+- id: rain
+  word: Regen
+  what: Regen
+  about: Regen
+  lines:
+    - "{Wasser:water} von einer Art"
+    - sehr viele kleine Teile davon bewegen sich vom {Himmel:sky} zum {Boden:ground}
+    - wenn jemand an einem Ort ist, wo das passiert, kann der Körper dieser Person es fühlen
+- id: wind
+  word: Wind
+  what: Wind
+  about: Wind
+  lines:
+    - etwas, das an einem Ort passieren kann, über dem der {Himmel:sky} ist
+    - wenn es passiert, bewegt sich an diesem Ort etwas, das Leute nicht sehen können
+    - die Körper der Leute können es fühlen, Leute können sehen, wie sich deshalb Dinge bewegen
+
+# needs
+- id: hungry
+  word: hungrig
+  lines:
+    - jemand fühlt etwas Schlechtes im Körper
+    - diese Person fühlt sich so, weil sie einige Zeit nichts {aß:eat}
+    - diese Person will {essen:eat}
+- deeper: hungry
+  lines:
+    - jemand {aß:eat} einige Zeit nichts
+    - deshalb fühlt diese Person eine schlechte {Empfindung:sensation} im Körper und {braucht:need} etwas zu {essen:eat}
+- id: thirsty
+  word: durstig
+  lines:
+    - jemand fühlt etwas Schlechtes im {Mund:mouth}
+    - diese Person fühlt sich so, weil einige Zeit kein {Wasser:water} in ihrem Körper war
+    - diese Person will {trinken:drink}
+- deeper: thirsty
+  lines:
+    - einige Zeit war kein {Wasser:water} in jemandes Körper
+    - deshalb fühlt diese Person eine schlechte {Empfindung:sensation} im {Mund:mouth} und {braucht:need} etwas zu {trinken:drink}
+- id: sleep
+  word: schlafen
+  lines:
+    - jemand ist einige Zeit irgendwo
+    - der Körper dieser Person bewegt sich nicht viel
+    - in dieser Zeit sieht, hört und denkt diese Person nichts
+- id: tired
+  word: müde
+  lines:
+    - jemandes Körper fühlt etwas Schlechtes
+    - diese Person fühlt sich so, weil sie lange Zeit viele Dinge tat
+    - diese Person will {schlafen:sleep} oder einige Zeit nichts tun
+- deeper: tired
+  lines:
+    - jemand tat lange Zeit viele Dinge
+    - deshalb fühlt der Körper dieser Person etwas Schlechtes
+    - diese Person {muss:need} {schlafen:sleep} oder einige Zeit nichts tun
+- id: ill
+  word: krank
+  lines:
+    - jemandes Körper fühlt einige Zeit etwas Schlechtes
+    - deshalb kann diese Person viele Dinge nicht tun
+    - Leute denken, dass im Körper dieser Person etwas Schlechtes passiert
+- id: get_well
+  word: gesund werden
+  lines:
+    - jemand war einige Zeit {krank:ill}
+    - danach fühlte sich der Körper dieser Person gut, diese Person war nicht {krank:ill}
+- id: examine
+  word: untersuchen
+  lines:
+    - jemand sieht den Körper von jemand anderem, berührt einige Teile dieses Körpers
+    - diese Person tut es, weil sie wissen will, ob in diesem Körper etwas Schlechtes passiert
+- id: medicine
+  word: Medikament
+  what: ein Medikament
+  about: Medikamente
+  lines:
+    - etwas von einer Art, Leute {machen:make} es
+    - "wenn jemand {krank:ill} ist, kann ein {Arzt:doctor} sagen: wenn dieses Etwas einige Zeit im Körper ist, ist diese Person danach nicht {krank:ill}"
+- deeper: medicine
+  lines:
+    - ein {Stoff:stuff} von einer Art, Leute {machen:make} ihn
+    - wenn jemand {krank:ill} ist, kann ein {Arzt:doctor} sagen, dass diese Person ihn {braucht:need}
+    - wenn er einige Zeit im Körper ist, kann sich der Körper danach gut fühlen
+- id: pill
+  word: Tablette
+  what: eine Tablette
+  about: Tabletten
+  lines:
+    - ein kleines Ding von einer Art
+    - wenn jemand {krank:ill} ist, kann diese Person es in den {Mund:mouth} {stecken:put}
+    - deshalb kann sich der Körper dieser Person nach einiger Zeit gut fühlen
+
+# people
+- id: friend
+  word: Freund
+  who: ein Freund
+  about: Freunde
+  also: [Freundin]
+  lines:
+    - jemand
+    - du denkst etwas Gutes über diese Person
+    - diese Person denkt etwas Gutes über dich
+- deeper: friend
+  lines:
+    - jemand
+    - du und diese Person denken etwas Gutes {übereinander:reciprocal}
+    - ihr wollt {miteinander:reciprocal} sein
+- id: neighbour
+  word: Nachbar
+  who: ein Nachbar
+  about: Nachbarn
+  also: [Nachbarin]
+  lines:
+    - jemand
+    - du lebst in einem {Zuhause:home}
+    - diese Person lebt in einem anderen {Zuhause:home} sehr nahe an diesem {Zuhause:home}
+- id: child
+  word: Kind
+  who: ein Kind
+  about: Kinder
+  lines:
+    - jemand
+    - der Körper dieser Person ist klein
+    - diese Person lebte bis jetzt nicht lange
+    - diese Person weiß nicht viel
+- id: baby
+  word: Baby
+  who: ein Baby
+  about: Babys
+  lines:
+    - jemand
+    - vor kurzer Zeit {kam diese Person zur Welt:be_born}
+    - der Körper dieser Person ist sehr klein
+    - diese Person kann viele Dinge nicht tun, andere Leute tun diese Dinge für sie
+- id: alone
+  word: allein
+  lines:
+    - jemand ist irgendwo
+    - es gibt keine anderen Leute in der Nähe dieser Person
+- id: man
+  word: Mann
+  who: ein Mann
+  about: Männer
+  lines:
+    - jemand von einer Art
+    - der Körper dieser Person ist nicht klein, diese Person lebte bis jetzt lange Zeit
+    - es gibt zwei solche Arten von Leuten, ihre Körper sind nicht gleich
+    - bevor jemand lebt, kann diese Person nicht im Körper von jemandem dieser Art sein
+- id: woman
+  word: Frau
+  who: eine Frau
+  about: Frauen
+  lines:
+    - jemand von einer Art
+    - der Körper dieser Person ist nicht klein, diese Person lebte bis jetzt lange Zeit
+    - es gibt zwei solche Arten von Leuten, ihre Körper sind nicht gleich
+    - bevor jemand lebt, kann diese Person einige Zeit im Körper von jemandem dieser Art sein
+- id: boy
+  word: Junge
+  who: ein Junge
+  about: Jungen
+  lines:
+    - ein {Kind:child}
+    - nach langer Zeit ist dieses {Kind:child} ein {Mann:man}
+- id: girl
+  word: Mädchen
+  who: ein Mädchen
+  about: Mädchen
+  lines:
+    - ein {Kind:child}
+    - nach langer Zeit ist dieses {Kind:child} eine {Frau:woman}
+
+# physics
+- id: fall
+  word: fallen
+  lines:
+    - etwas ist irgendwo über dem {Boden:ground}, nichts ist unter ihm
+    - deshalb bewegt es sich an einen Ort unten
+    - nach kurzer Zeit ist es auf dem {Boden:ground}
+- id: break
+  word: zerbrechen
+  lines:
+    - etwas passiert in einem Moment mit etwas {Hartem:hard}
+    - danach ist es nicht ein Ding, es sind viele Teile
+    - Leute können damit nicht tun, was sie vorher damit taten
+- id: push
+  word: schieben
+  lines:
+    - jemand berührt etwas mit den {Händen:hand}
+    - zur selben Zeit tut diese Person etwas mit diesem Ding
+    - deshalb bewegt sich dieses Ding, es bewegt sich nicht zu dem Ort, wo diese Person ist
+- id: gear
+  word: Zahnrad
+  what: ein Zahnrad
+  about: Zahnräder
+  lines:
+    - ein {rundes:round} Ding von einer Art, Leute {machen:make} Dinge dieser Art aus {Metall:metal} oder aus {Holz:wood}
+    - es gibt viele kleine Teile wie {Zähne:tooth} auf allen Seiten davon
+    - wenn zwei Dinge dieser Art sehr nahe sind, sind einige Teile des einen im anderen
+    - deshalb bewegt sich, wenn sich eins davon bewegt, das andere zur selben Zeit
+- id: light
+  word: hell
+  lines:
+    - wenn es an einem Ort so ist, können Leute an diesem Ort Dinge sehen
+    - an einem Ort ist es so, wenn die {Sonne:sun} über ihm ist
+- id: sound
+  word: Geräusch
+  what: ein Geräusch
+  about: Geräusche
+  lines:
+    - etwas an einem Ort
+    - Leute können es hören, Leute können es nicht sehen
+- deeper: sound
+  lines:
+    - etwas an einem Ort
+    - es ist {hörbar:audible}, es ist nicht {sichtbar:visible}
+- id: float
+  word: schwimmen
+  lines:
+    - etwas ist im {Wasser:water}, ein Teil davon ist über dem {Wasser:water}
+    - es bewegt sich nicht an einen Ort unten
+- id: sink
+  word: sinken
+  lines:
+    - etwas ist im {Wasser:water}, es bewegt sich an einen Ort unten
+    - nach einiger Zeit ist alles davon unter dem {Wasser:water}, Leute können es nicht sehen
+
+# plants
+- id: grow
+  word: wachsen
+  lines:
+    - nach einiger Zeit ist etwas größer, als es vorher war
+    - es ist so, weil etwas in ihm passiert
+- id: plant
+  word: Pflanze
+  what: eine Pflanze
+  about: Pflanzen
+  lines:
+    - etwas Lebendiges von einer Art
+    - es {wächst:grow} aus dem {Boden:ground}
+    - es kann sich nicht von dem Ort bewegen, wo es ist
+- id: tree
+  word: Baum
+  what: ein Baum
+  about: Bäume
+  lines:
+    - eine sehr große {Pflanze:plant} von einer Art
+    - sie kann lange Zeit leben
+- id: grass
+  word: Gras
+  what: Gras
+  about: Gras
+  lines:
+    - "{Pflanzen:plant} einer Art"
+    - sie sind klein, es gibt sehr viele davon an vielen Orten auf dem {Boden:ground}
+- id: seed
+  word: Samen
+  what: ein Samen
+  lines:
+    - ein sehr kleiner Teil einer {Pflanze:plant}
+    - wenn Leute ihn in den {Boden:ground} {stecken:put}, kann nach einiger Zeit eine {Pflanze:plant} derselben Art aus ihm {wachsen:grow}
+- id: leaf
+  word: Blatt
+  what: ein Blatt
+  lines:
+    - ein kleiner {dünner:thin} Teil einer {Pflanze:plant}
+    - es gibt viele solche Teile an vielen {Pflanzen:plant}
+
+# possession
+- id: give
+  word: geben
+  lines:
+    - vorher war etwas bei jemandem
+    - diese Person tat etwas
+    - deshalb war es danach bei jemand anderem
+- id: take
+  word: nehmen
+  lines:
+    - jemand tat etwas mit den {Händen:hand} mit etwas
+    - deshalb war es danach bei dieser Person
+- id: ask_for
+  word: bitten
+  lines:
+    - "jemand sagt zu jemand anderem: „ich will, dass du mir das {gibst:give}“"
+    - diese Person denkt, dass die andere Person es tun kann
+- id: help
+  word: helfen
+  lines:
+    - jemand wollte etwas tun und konnte es nicht tun
+    - jemand anderes tat etwas
+    - deshalb konnte die Person, die es wollte, es danach tun
+- deeper: help
+  lines:
+    - jemand wollte etwas tun und konnte es nicht tun
+    - jemand anderes tat etwas {dieser Person zuliebe:benefit}
+    - deshalb konnte diese Person es danach tun
+- id: give_back
+  word: zurückgeben
+  lines:
+    - vorher war etwas bei jemandem
+    - jemand anderes {nahm:take} es dieser Person
+    - nach einiger Zeit {gab:give} die andere Person es dieser Person
+    - deshalb war es wie vorher bei dieser Person
+- id: owner
+  word: Besitzer
+  who: ein Besitzer
+  about: Besitzer
+  also: [Besitzerin]
+  lines:
+    - jemand
+    - etwas gehört dieser Person
+    - diese Person kann damit tun, was sie will, sie kann es jemand anderem {geben:give}
+    - andere Leute können damit nichts tun, wenn diese Person es nicht will
+
+# quantity
+- id: count
+  word: zählen
+  lines:
+    - jemand sagt über einige Dinge einige Wörter, eins nach dem anderen
+    - diese Person sagt ein Wort über ein Ding, ein anderes Wort über ein anderes Ding
+    - danach kann diese Person wissen, wie viele Dinge es gibt
+- id: number
+  word: Zahl
+  what: eine Zahl
+  about: Zahlen
+  lines:
+    - ein Wort von einer Art
+    - Leute sagen Wörter dieser Art, wenn sie Dinge {zählen:count}
+
+# routine
+- id: wake_up
+  word: aufwachen
+  lines:
+    - jemand {schlief:sleep} einige Zeit
+    - in einem Moment passierte dieser Person etwas
+    - nach diesem Moment {schlief:sleep} diese Person nicht, diese Person konnte sehen, hören und denken
+- id: wash
+  word: waschen
+  lines:
+    - jemand tut etwas mit {Wasser:water} mit etwas
+    - deshalb ist danach nichts Schlechtes darauf
+- id: clothes
+  word: Kleidung
+  lines:
+    - Dinge einiger Arten
+    - lange Zeit sind Teile der Körper der Leute in solchen Dingen
+    - deshalb können andere Leute diese Teile nicht sehen, und diese Teile sind nicht {kalt:cold}
+- id: dress
+  word: sich anziehen
+  lines:
+    - jemand tut etwas mit {Kleidung:clothes}
+    - deshalb sind danach Teile des Körpers dieser Person in dieser {Kleidung:clothes}
+- id: brush_teeth
+  word: Zähne putzen
+  lines:
+    - jemand tut mit einem kleinen Ding und {Wasser:water} etwas mit den {Zähnen:tooth}
+    - deshalb ist danach nichts Schlechtes auf den {Zähnen:tooth}
+- id: go_to_bed
+  word: ins Bett gehen
+  lines:
+    - jemand bewegt sich zu einem {Bett:bed}, weil diese Person {schlafen:sleep} will
+    - danach ist der Körper dieser Person auf dem {Bett:bed}
+- id: jacket
+  word: Jacke
+  what: eine Jacke
+  about: Jacken
+  lines:
+    - "{Kleidung:clothes} von einer Art"
+    - der Teil des Körpers über den {Beinen:leg} ist darin
+    - Leute sind darin, wenn sie an einem {kalten:cold} Ort sind, nicht {zu Hause:home}
+- id: sweater
+  word: Pullover
+  what: ein Pullover
+  about: Pullover
+  lines:
+    - "{Kleidung:clothes} von einer Art"
+    - der Teil des Körpers über den {Beinen:leg} ist darin
+    - er ist {warm:warm}, Leute sind darin, wenn es {kalt:cold} ist
+- id: hat
+  word: Mütze
+  what: eine Mütze
+  about: Mützen
+  lines:
+    - "{Kleidung:clothes} von einer Art"
+    - die {Köpfe:head} der Leute sind darin
+    - Leute sind darin, wenn sie an einem {kalten:cold} Ort sind, nicht {zu Hause:home}
+- id: shoe
+  word: Schuh
+  what: ein Schuh
+  about: Schuhe
+  lines:
+    - ein Ding von einer Art, Leute {machen:make} es
+    - Leute {ziehen:put} es über einen {Fuß:foot}, wenn sie irgendwohin {gehen:go} wollen
+
+# rules
+- id: must
+  word: müssen
+  lines:
+    - wenn jemand das nicht tut, ist es schlecht
+    - Leute wissen das, diese Person weiß das
+    - deshalb tut diese Person es, wenn es Zeit ist, es zu tun
+- id: allowed
+  word: erlaubt
+  lines:
+    - jemand will etwas tun
+    - "jemand anderes sagt: „du kannst es tun, wenn du willst, es ist nicht schlecht“"
+    - deshalb kann diese Person es tun
+- id: rule
+  word: Regel
+  what: eine Regel
+  about: Regeln
+  lines:
+    - Leute sagen vielen Leuten einige Wörter wie diese
+    - Leute {müssen:must} einige Dinge tun, Leute {dürfen:allowed} einige andere Dinge nicht tun
+    - viele Leute kennen diese Wörter
+    - viele Leute tun deshalb, was diese Wörter sagen
+- id: promise
+  word: versprechen
+  lines:
+    - "jemand sagt zu jemand anderem: „ich tue es“"
+    - diese Person sagt es, weil diese andere Person will, dass es passiert
+    - danach denkt diese andere Person, dass diese Person es tut
+    - wenn diese Person es nicht tut, ist es schlecht, diese andere Person kann deshalb etwas Schlechtes fühlen
+- deeper: promise
+  lines:
+    - "jemand sagt zu jemand anderem: „ich tue es“"
+    - diese Person sagt es, weil diese andere Person will, dass es passiert
+    - danach {erwartet:expect} diese andere Person, dass diese Person es tut
+    - wenn diese Person es nicht tut, ist es schlecht, diese andere Person kann deshalb etwas Schlechtes fühlen
+- id: duty
+  word: Pflicht
+  what: eine Pflicht
+  about: die Pflicht
+  lines:
+    - jemand {muss:must} etwas tun, wegen der {Arbeit:work} dieser Person oder wegen etwas, das diese Person vorher sagte
+    - wenn diese Person es nicht tut, kann anderen Leuten etwas Schlechtes passieren
+    - deshalb tut diese Person es, wenn sie in dieser Zeit etwas anderes tun will
+
+# science
+- id: air
+  word: Luft
+  what: Luft
+  about: Luft
+  lines:
+    - etwas von einer Art, es ist an allen Orten, wo Leute leben
+    - Leute können es nicht sehen, wenn es sich bewegt, können Leute es fühlen
+    - Leute können nicht leben, wenn es nicht in ihren Körpern sein kann
+- deeper: air
+  lines:
+    - etwas von einer Art, es ist an allen Orten, wo Leute leben
+    - es ist nicht {sichtbar:visible}, wenn es sich bewegt, können Leute es fühlen
+    - Leute können nicht leben, wenn es nicht in ihren Körpern sein kann
+
+# search
+- id: hide
+  word: verstecken
+  lines:
+    - jemand tut etwas mit etwas
+    - deshalb können andere Leute es nicht sehen
+    - diese Person will, dass es so ist
+- deeper: hide
+  lines:
+    - jemand tut etwas mit etwas
+    - deshalb ist es für andere Leute nicht {sichtbar:visible}
+    - diese Person will, dass es so ist
+- id: search
+  word: suchen
+  lines:
+    - jemand will wissen, wo etwas ist
+    - deshalb tut diese Person einige Zeit einige Dinge
+- deeper: search
+  lines:
+    - jemand will wissen, wo etwas ist
+    - deshalb tut diese Person einige Zeit einige Dinge, sie will es {finden:find}
+- id: find
+  word: finden
+  lines:
+    - vorher wusste jemand nicht, wo etwas war
+    - danach weiß diese Person, wo es ist
+- id: look
+  word: schauen
+  lines:
+    - jemand tut einige Zeit etwas, weil diese Person etwas sehen will
+    - deshalb kann diese Person es sehen
+- deeper: look
+  lines:
+    - jemand {achtet:attend} einige Zeit auf etwas, weil diese Person es sehen will
+    - deshalb kann diese Person es sehen
+
+# shape
+- id: round
+  word: rund
+  lines:
+    - wenn Leute so etwas sehen, können sie denken, dass es auf allen Seiten gleich ist
+- id: flat
+  word: flach
+  lines:
+    - eine Seite von etwas ist so
+    - kein Teil dieser Seite ist über den anderen Teilen
+- id: hard
+  word: hart
+  lines:
+    - wenn jemand so etwas berührt, bewegt sich kein Teil davon
+    - wenn jemand etwas damit tut, ist es danach dasselbe wie vorher
+- id: soft
+  word: weich
+  lines:
+    - wenn jemand so etwas berührt, bewegen sich einige Teile davon
+    - es ist nicht {hart:hard}
+- id: long
+  word: lang
+  lines:
+    - ein Teil von etwas ist weit von einem anderen Teil davon
+- id: heavy
+  word: schwer
+  lines:
+    - wenn jemand so etwas mit den {Händen:hand} bewegt, fühlt diese Person deshalb etwas im Körper
+    - wenn so etwas sehr groß ist, können Leute es nicht bewegen
+- id: corner
+  word: Ecke
+  what: eine Ecke
+  about: Ecken
+  lines:
+    - ein Teil von etwas {Flachem:flat}
+    - an diesem Teil ist eine Seite davon sehr nahe an einer anderen Seite davon
+- id: thin
+  word: dünn
+  lines:
+    - zwei Seiten von etwas sind so
+    - sie sind sehr nahe beieinander
+
+# sky
+- id: moon
+  word: Mond
+  what: der Mond
+  about: den Mond
+  lines:
+    - etwas sehr Großes, sehr weit über dem {Boden:ground}
+    - Leute können es in der {Nacht:night} am {Himmel:sky} sehen
+    - es ist {rund:round}, zu einigen Zeiten können Leute einen Teil davon sehen, nicht alles
+- id: star
+  word: Stern
+  what: ein Stern
+  about: Sterne
+  lines:
+    - etwas sehr weit weg, am {Himmel:sky}
+    - Leute können in der {Nacht:night} viele solche Dinge am {Himmel:sky} sehen
+- id: space
+  word: Weltraum
+  what: der Weltraum
+  about: den Weltraum
+  lines:
+    - der Ort sehr weit über dem {Boden:ground}, weit über dem {Himmel:sky}
+    - dort gibt es keine {Luft:air}
+    - die {Sonne:sun}, der {Mond:moon} und die {Sterne:star} sind an diesem Ort
+
+# talk
+- id: greet
+  word: begrüßen
+  lines:
+    - jemand war einige Zeit weit weg von jemand anderem
+    - jetzt ist diese Person in der Nähe dieser anderen Person
+    - diese Person sagt deshalb einige Wörter zu dieser anderen Person
+    - "es ist, wie wenn diese Person sagt: „ich sehe dich, ich fühle deshalb etwas Gutes“"
+- id: goodbye
+  word: sich verabschieden
+  lines:
+    - jemand war einige Zeit in der Nähe von jemand anderem
+    - jetzt will diese Person einige Zeit weit weg von dieser anderen Person sein
+    - bevor sich diese Person bewegt, sagt sie einige Wörter zu dieser anderen Person
+    - "es ist, wie wenn diese Person sagt: „ich will zu einer anderen Zeit in deiner Nähe sein“"
+- id: thank
+  word: danken
+  lines:
+    - jemand tat etwas Gutes für jemand anderen
+    - diese andere Person sagt deshalb einige Wörter zu dieser Person
+    - "es ist, wie wenn diese andere Person sagt: „du tatest etwas Gutes für mich, ich fühle deshalb etwas Gutes“"
+- id: apologize
+  word: sich entschuldigen
+  lines:
+    - jemand tat vorher jemand anderem etwas Schlechtes
+    - diese Person weiß es und fühlt deshalb etwas Schlechtes
+    - diese Person sagt deshalb einige Wörter zu dieser anderen Person
+    - "es ist, wie wenn diese Person sagt: „ich tat dir etwas Schlechtes, ich will nicht, dass du wegen mir etwas Schlechtes fühlst“"
+- id: forgive
+  word: verzeihen
+  lines:
+    - jemand tat vorher jemand anderem etwas Schlechtes
+    - deshalb fühlte diese andere Person etwas Schlechtes
+    - jetzt denkt diese andere Person so darüber:
+    - „ich will jetzt deshalb nichts Schlechtes fühlen, ich will nicht, dass diese Person deshalb etwas Schlechtes fühlt“
+- deeper: forgive
+  lines:
+    - jemand tat vorher jemand anderem etwas Schlechtes
+    - jetzt {hört diese andere Person auf:stop}, {wütend:angry} auf diese Person zu sein
+    - diese andere Person will nicht, dass diese Person deshalb etwas Schlechtes fühlt
+- id: please
+  word: bitte
+  lines:
+    - jemand will, dass jemand anderes etwas tut
+    - diese Person sagt es dieser anderen Person
+    - diese Person sagt damit einige andere Wörter
+    - "es ist, wie wenn diese Person sagt: „ich will, dass du das tust, ich weiß, dass du es nicht tun kannst, wenn du nicht willst“"
+- id: invite
+  word: einladen
+  lines:
+    - jemand will, dass jemand anderes einige Zeit bei dieser Person ist
+    - diese Person sagt es dieser anderen Person
+    - "es ist, wie wenn diese Person sagt: „ich will, dass du bei mir bist, ich denke, du kannst dasselbe wollen“"
+- id: agree
+  word: zustimmen
+  lines:
+    - jemand sagte jemand anderem etwas
+    - diese andere Person sagt deshalb einige Wörter zu dieser Person
+    - "es ist, wie wenn diese andere Person sagt: „ich denke dasselbe, ich will dasselbe“"
+- id: disagree
+  word: widersprechen
+  lines:
+    - jemand sagte jemand anderem etwas
+    - diese andere Person sagt deshalb einige Wörter zu dieser Person
+    - "es ist, wie wenn diese andere Person sagt: „ich denke nicht dasselbe, ich will nicht dasselbe“"
+- id: change_mind
+  word: seine Meinung ändern
+  lines:
+    - jemand wollte vorher etwas
+    - nach einiger Zeit denkt diese Person noch einmal darüber nach
+    - jetzt will diese Person etwas anderes
+    - "es ist, wie wenn diese Person sagt: „ich will nicht dasselbe wie vorher“"
+- deeper: change_mind
+  lines:
+    - jemand wollte vorher etwas
+    - diese Person denkt {wieder:again} darüber nach
+    - jetzt will diese Person etwas {anderes:different}
+
+# things
+- id: toy
+  word: Spielzeug
+  what: ein Spielzeug
+  about: Spielzeug
+  lines:
+    - ein Ding von einer Art
+    - "{Kinder:child} {spielen:play} mit Dingen dieser Art"
+- id: ball
+  word: Ball
+  what: ein Ball
+  about: Bälle
+  lines:
+    - ein {Spielzeug:toy} von einer Art
+    - er ist {rund:round}
+    - wenn jemand ihn berührt, kann er sich weit bewegen
+- id: doll
+  word: Puppe
+  what: eine Puppe
+  about: Puppen
+  lines:
+    - ein {Spielzeug:toy} von einer Art
+    - sie ist wie eine kleine Person
+- id: book
+  word: Buch
+  what: ein Buch
+  about: Bücher
+  lines:
+    - ein Ding von einer Art
+    - es gibt viele Teile darin, und auf diesen Teilen gibt es viele Wörter
+    - Leute {lesen:read} diese Wörter
+- id: key
+  word: Schlüssel
+  what: ein Schlüssel
+  about: Schlüssel
+  lines:
+    - ein kleines {hartes:hard} Ding von einer Art
+    - Leute tun damit etwas mit einer {Tür:door}
+    - danach können andere Leute diese {Tür:door} nicht bewegen
+- id: pencil
+  word: Bleistift
+  what: ein Bleistift
+  about: Bleistifte
+  lines:
+    - ein {langes:long} kleines Ding von einer Art
+    - Leute {schreiben:write} damit, Leute {zeichnen:draw} damit
+- id: cup
+  word: Tasse
+  what: eine Tasse
+  about: Tassen
+  lines:
+    - ein kleines Ding von einer Art
+    - es kann {Wasser:water} darin sein
+    - Leute {trinken:drink} daraus
+- id: flower
+  word: Blume
+  what: eine Blume
+  about: Blumen
+  lines:
+    - ein Teil einer {Pflanze:plant}
+    - Leute können ihn gut sehen, er kann von vielen {Farben:color} sein
+    - Leute fühlen etwas Gutes, wenn sie ihn sehen
+- id: umbrella
+  word: Regenschirm
+  what: ein Regenschirm
+  about: Regenschirme
+  lines:
+    - ein Ding von einer Art, Leute {machen:make} es
+    - wenn es {Regen:rain} gibt, kann jemand unter ihm sein
+    - deshalb berührt der {Regen:rain} den Körper dieser Person nicht
+
+# time
+- id: day
+  word: Tag
+  what: ein Tag
+  about: den Tag
+  lines:
+    - die Zeit, in der die {Sonne:sun} über einem Ort ist
+    - Leute an diesem Ort können deshalb Dinge sehen
+- id: night
+  word: Nacht
+  what: die Nacht
+  about: die Nacht
+  lines:
+    - die Zeit, in der die {Sonne:sun} nicht über einem Ort ist
+    - Leute an diesem Ort können nicht gut sehen
+- id: morning
+  word: Morgen
+  what: der Morgen
+  about: den Morgen
+  lines:
+    - ein Teil eines {Tages:day}
+    - die {Nacht:night} war kurze Zeit davor
+- id: evening
+  word: Abend
+  what: der Abend
+  about: den Abend
+  lines:
+    - ein Teil eines {Tages:day}
+    - die {Nacht:night} ist kurze Zeit danach
+- id: today
+  word: heute
+  lines:
+    - der {Tag:day}, der jetzt ist
+- id: yesterday
+  word: gestern
+  lines:
+    - der {Tag:day} vor {heute:today}
+- id: tomorrow
+  word: morgen
+  lines:
+    - der {Tag:day} nach {heute:today}
+- id: hour
+  word: Stunde
+  what: eine Stunde
+  about: Stunden
+  lines:
+    - einer der Teile eines {Tages:day}
+    - es gibt viele solche Teile in einem {Tag:day}, alle sind gleich, einer ist nicht mehr Zeit als ein anderer
+    - Leute können sie {zählen:count}
+- id: minute
+  word: Minute
+  what: eine Minute
+  about: Minuten
+  lines:
+    - einer der Teile einer {Stunde:hour}, eine kurze Zeit
+    - es gibt viele solche Teile in einer {Stunde:hour}, alle sind gleich
+    - Leute können sie {zählen:count}, wenn sie eine {Uhr:clock} sehen
+- id: clock
+  word: Uhr
+  what: eine Uhr
+  about: Uhren
+  lines:
+    - etwas, das Leute sehen können
+    - einige Teile davon bewegen sich immer
+    - wenn Leute sehen, wo diese Teile sind, können sie wissen, welche {Stunde:hour} es jetzt ist
+- deeper: clock
+  lines:
+    - ein {Objekt:object} von einer Art, einige Teile davon bewegen sich immer
+    - Leute {benutzen:instrument} es, um zu wissen, welche {Stunde:hour} es jetzt ist
+- id: midnight
+  word: Mitternacht
+  what: Mitternacht
+  lines:
+    - ein Moment in der {Nacht:night}
+    - vor diesem Moment ist es ein {Tag:day}, nach diesem Moment ist es ein anderer {Tag:day}
+- id: wait
+  word: warten
+  lines:
+    - jemand will etwas tun, diese Person kann es jetzt nicht tun
+    - diese Person weiß, dass sie es nach einiger Zeit tun kann
+    - deshalb tut diese Person es einige Zeit nicht, diese Person ist an einem Ort
+- deeper: wait
+  lines:
+    - jemand will etwas tun, diese Person kann es jetzt nicht tun
+    - diese Person {erwartet:expect}, dass sie es nach einiger Zeit tun kann
+    - deshalb tut diese Person es einige Zeit nicht, diese Person ist an einem Ort
+
+# work
+- id: make
+  word: herstellen
+  lines:
+    - jemand tut einige Zeit etwas mit einigen Dingen
+    - deshalb gibt es danach etwas, das vorher nicht dort war
+    - diese Person wollte, dass es dort ist
+- id: work
+  word: arbeiten
+  lines:
+    - jemand tut lange Zeit etwas, es ist kein {Spielen:play}
+    - diese Person tut es, weil andere Leute es wollen oder weil diese Person dafür etwas will
+    - viele Male {geben:give} andere Leute dieser Person deshalb {Geld:money}
+- id: company
+  word: Firma
+  what: eine Firma
+  about: Firmen
+  lines:
+    - eine {Organisation:organization} von einer Art, die Leute darin {arbeiten:work} dort
+    - sie {stellen einige Dinge her:make} oder tun einige Dinge für andere Leute, diese anderen Leute {bezahlen:pay} dafür
+    - deshalb gibt es {Geld:money} darin, sie {bezahlt:pay} die Leute, die dort {arbeiten:work}
+- id: manage
+  word: leiten
+  lines:
+    - jemand kann bei der {Arbeit:work} sagen, was einige andere Leute dort tun {müssen:must}
+    - diese Leute tun es, weil diese Person es sagt
+- id: school
+  word: Schule
+  what: eine Schule
+  about: Schulen
+  lines:
+    - eine {Organisation:organization} von einer Art, sie ist an einem Ort von einer Art
+    - viele {Kinder:child} sind lange Zeit dort, {Lehrer:teacher} {arbeiten:work} dort
+    - die {Lehrer:teacher} sagen den {Kindern:child} viele Dinge, deshalb {lernen:learn} diese {Kinder:child} dort viele Dinge
+- id: teacher
+  word: Lehrer
+  who: ein Lehrer
+  about: Lehrer
+  also: [Lehrerin]
+  lines:
+    - jemand
+    - diese Person sagt {Kindern:child} lange Zeit viele Dinge
+    - diese Person tut es, weil sie will, dass sie diese Dinge wissen
+    - deshalb können diese {Kinder:child} nach einiger Zeit einige Dinge tun, die sie vorher nicht tun konnten
+- id: teach
+  word: beibringen
+  lines:
+    - jemand kann etwas nicht tun
+    - jemand anderes sagt dieser Person einige Dinge, tut einige Zeit einige Dinge
+    - deshalb kann diese Person es danach tun
+- id: doctor
+  word: Arzt
+  who: ein Arzt
+  about: Ärzte
+  also: [Ärztin, Doktor]
+  lines:
+    - jemand
+    - diese Person weiß viel über die Körper der Leute
+    - wenn jemand {krank:ill} ist, kann diese Person etwas mit seinem Körper tun
+    - deshalb kann sich dieser Körper nach einiger Zeit gut fühlen
+- id: cook
+  word: Koch
+  who: ein Koch
+  about: Köche
+  also: [Köchin]
+  lines:
+    - jemand
+    - diese Person {kocht:cook_food} {Essen:food} für viele Leute
+    - deshalb können diese Leute {essen:eat}, wenn sie {essen:eat} wollen
+- id: seller
+  word: Verkäufer
+  who: ein Verkäufer
+  about: Verkäufer
+  also: [Verkäuferin]
+  lines:
+    - jemand
+    - diese Person ist lange Zeit in einem {Laden:shop}
+    - diese Person {verkauft:sell} dort anderen Leuten Dinge
+- id: boss
+  word: Chef
+  who: ein Chef
+  about: Chefs
+  also: [Chefin]
+  lines:
+    - jemand
+    - diese Person {leitet:manage} bei der {Arbeit:work} einige andere Leute
+    - diese Leute tun, was diese Person sagt
+    - wenn sie es nicht tun, kann ihnen deshalb etwas Schlechtes passieren
+- id: driver
+  word: Fahrer
+  who: ein Fahrer
+  about: Fahrer
+  also: [Fahrerin]
+  lines:
+    - jemand
+    - diese Person {fährt:drive} ein {Auto:car}
+    - andere Leute sind in dieser Zeit in diesem {Auto:car}
+    - deshalb sind diese Leute nach kurzer Zeit an einem Ort, wo sie sein wollen
+- id: drive
+  word: fahren
+  lines:
+    - jemand ist in einem {Auto:car}
+    - diese Person tut etwas mit den {Händen:hand}
+    - deshalb bewegt sich das {Auto:car} dorthin, wo diese Person will
+- id: car
+  word: Auto
+  what: ein Auto
+  about: Autos
+  lines:
+    - ein großes Ding von einer Art
+    - Leute {machen:make} es
+    - Leute können darin sein
+    - es kann sich in kurzer Zeit weit bewegen, wenn jemand darin es will
+- id: airplane
+  word: Flugzeug
+  what: ein Flugzeug
+  about: Flugzeuge
+  lines:
+    - ein sehr großes Ding von einer Art
+    - Leute {machen:make} es
+    - Leute können darin sein
+    - es kann sich in kurzer Zeit sehr weit über dem {Boden:ground} bewegen
+- id: tool
+  word: Werkzeug
+  what: ein Werkzeug
+  about: Werkzeuge
+  lines:
+    - ein Ding von einer Art, Leute {machen:make} Dinge dieser Art
+    - jemand kann mit einem Ding dieser Art etwas mit etwas anderem tun
+    - deshalb passiert etwas mit diesem anderen Ding, diese Person will, dass es passiert
+    - wenn es kein Ding dieser Art in der Nähe dieser Person gibt, kann sie es nicht tun oder nicht gut tun
+- id: plan
+  word: Plan
+  what: ein Plan
+  about: Pläne
+  lines:
+    - jemand will, dass es nach einiger Zeit etwas gibt
+    - diese Person denkt darüber nach, was sie deshalb tun kann
+    - danach weiß diese Person, welche Dinge sie tun will, eins nach dem anderen
+- deeper: plan
+  lines:
+    - jemand will, dass nach einiger Zeit etwas passiert, es ist das {Ziel:goal} dieser Person
+    - diese Person denkt darüber nach, was sie deshalb tun kann
+    - danach weiß diese Person, welche Dinge sie tun will, in einer {Reihenfolge:sequence}
+- id: check
+  word: prüfen
+  lines:
+    - jemand will wissen, ob etwas gut ist, ob es so ist, wie jemand es wollte
+    - deshalb sieht diese Person es einige Zeit, tut einige Dinge damit
+    - danach weiß diese Person, ob es so ist oder nicht
+- deeper: check
+  lines:
+    - jemand will wissen, {ob:open_question} etwas gut ist, ob es so ist, wie jemand es wollte
+    - deshalb {achtet:attend} diese Person einige Zeit darauf, tut einige Dinge damit
+    - danach weiß diese Person, ob es so ist oder nicht
+- id: practice
+  word: üben
+  lines:
+    - jemand tut lange Zeit etwas viele Male
+    - diese Person tut es, weil sie es danach gut tun will
+    - vorher kann diese Person es nicht gut tun
+- deeper: practice
+  lines:
+    - jemand tut lange Zeit dasselbe viele Male {wieder:again}
+    - diese Person tut es, weil sie es danach gut tun will
+    - vorher kann diese Person es nicht gut tun
+- id: give_up
+  word: aufgeben
+  lines:
+    - jemand tut einige Zeit etwas, weil diese Person will, dass etwas passiert
+    - es passiert nicht, diese Person denkt, dass es nicht passieren kann, diese Person fühlt etwas Schlechtes
+    - deshalb tut diese Person es danach nicht
+- deeper: give_up
+  lines:
+    - jemand tat einige Zeit etwas, weil diese Person wollte, dass etwas passiert
+    - diese Person konnte es nicht tun, sie denkt, dass es nicht passieren kann, sie fühlt etwas Schlechtes
+    - deshalb {hört diese Person auf:stop}, es zu tun
+- id: dream
+  word: träumen
+  lines:
+    - jemand will, dass dieser Person etwas sehr Gutes passiert
+    - diese Person weiß, dass es jetzt nicht passieren kann, es kann lange Zeit später passieren
+    - diese Person denkt viele Male daran, wenn sie daran denkt, fühlt sie etwas Gutes
+- deeper: dream
+  lines:
+    - jemand will, dass dieser Person etwas sehr Gutes passiert, diese Person {stellt es sich vor:imagine}
+    - diese Person weiß, dass es jetzt nicht passieren kann, es kann lange Zeit später passieren
+    - diese Person denkt viele Male daran, wenn sie daran denkt, fühlt sie etwas Gutes
+- id: round_off
+  word: runden
+  lines:
+    - jemand kennt eine {Zahl:number}
+    - diese Person sagt eine andere {Zahl:number}, nicht diese
+    - die andere {Zahl:number} ist sehr nahe an dieser, Leute können in kurzer Zeit damit {rechnen:count}
+- id: estimate
+  word: schätzen
+  lines:
+    - jemand will wissen, wie viel es von etwas gibt
+    - diese Person will nicht lange Zeit {zählen:count}
+    - deshalb {rundet:round_off} diese Person einige {Zahlen:number}, danach sagt diese Person eine {Zahl:number}
+    - diese {Zahl:number} ist nicht, wie viel es gibt, sie ist sehr nahe daran
+- deeper: estimate
+  lines:
+    - jemand will wissen, wie viel es von etwas gibt
+    - diese Person will nicht lange Zeit {zählen:count}
+    - deshalb {rundet:round_off} diese Person einige {Zahlen:number}, danach sagt diese Person eine {Zahl:number}
+    - diese {Zahl:number} ist nicht, wie viel es gibt, sie ist {ungefähr:about}, wie viel es gibt
+- id: second
+  word: Sekunde
+  what: eine Sekunde
+  about: Sekunden
+  lines:
+    - einer der Teile einer {Minute:minute}, eine kurze Zeit
+    - es gibt viele solche Teile in einer {Minute:minute}, alle sind gleich
+- id: bus
+  word: Bus
+  what: ein Bus
+  about: Busse
+  lines:
+    - ein sehr großes {Auto:car} von einer Art
+    - viele Leute können zur selben Zeit darin sein
+    - es bewegt sich viele Male an denselben Orten, Leute, die an einem dieser Orte sein wollen, können einige Zeit darin sein
+- id: train
+  word: Zug
+  what: ein Zug
+  about: Züge
+  lines:
+    - ein sehr {langes:long} Ding von einer Art, Leute {machen:make} es
+    - viele Leute können zur selben Zeit darin sein
+    - es bewegt sich auf {langen:long} Dingen aus {Metall:metal} auf dem {Boden:ground}, es kann sich in kurzer Zeit sehr weit bewegen
+- id: repair
+  word: reparieren
+  lines:
+    - etwas kann nicht tun, was es vorher tat, Leute können damit nicht tun, was sie vorher damit taten
+    - jemand tut einige Zeit etwas damit
+    - deshalb kann es das danach wie vorher tun
+- id: workshop
+  word: Werkstatt
+  what: eine Werkstatt
+  about: Werkstätten
+  lines:
+    - ein Ort von einer Art
+    - einige Leute {arbeiten:work} dort, sie {reparieren:repair} dort Dinge oder {stellen sie her:make}
+    - andere Leute {tragen:carry} ihre Dinge dorthin, sie {bezahlen:pay} dafür
+- id: hundred
+  word: hundert
+  lines:
+    - eine {Zahl:number}
+    - wenn es an einem Ort {zehn:number} Dinge gibt und {zehn:number} solche Orte, sagt diese {Zahl:number}, wie viele Dinge es an all diesen Orten gibt
+- id: thousand
+  word: tausend
+  lines:
+    - eine {Zahl:number}
+    - wenn es an einem Ort {hundert:hundred} Dinge gibt und {zehn:number} solche Orte, sagt diese {Zahl:number}, wie viele Dinge es an all diesen Orten gibt
+- id: lend
+  word: leihen
+  lines:
+    - etwas ist bei jemandem
+    - jemand anderes will, dass es einige Zeit bei ihm ist
+    - diese Person {gibt:give} es dieser anderen Person für diese Zeit
+    - "diese Person denkt so: „nach dieser Zeit ist es wie vorher bei mir“"
+- deeper: lend
+  lines:
+    - jemand {hat:have} etwas, jemand anderes will es einige Zeit {haben:have}
+    - diese Person {gibt:give} es dieser anderen Person für diese Zeit
+    - diese Person {erwartet:expect}, dass diese andere Person es nach dieser Zeit {zurückgibt:give_back}
+- id: rest
+  word: sich ausruhen
+  lines:
+    - jemand tat lange Zeit etwas, deshalb ist diese Person {müde:tired}
+    - einige Zeit tut diese Person es nicht, diese Person tut nicht viel
+    - diese Person tut das, weil sie nach dieser Zeit etwas Gutes fühlen will
+- id: understand
+  word: verstehen
+  lines:
+    - jemand hört oder sieht etwas
+    - diese Person denkt einige Zeit darüber nach
+    - deshalb weiß diese Person etwas darüber, das sie vorher nicht wusste
+- deeper: understand
+  lines:
+    - jemand hört oder sieht etwas
+    - diese Person {achtet:attend} einige Zeit darauf
+    - deshalb weiß diese Person etwas darüber, das sie vorher nicht wusste
+- id: answer
+  word: antworten
+  lines:
+    - jemand {fragt:ask} jemand anderen etwas
+    - danach sagt diese andere Person dieser Person etwas
+    - diese andere Person sagt es, weil sie will, dass diese Person es weiß
+
+# frames: the operators of thought (change, cause, knowing, kinds, connectives)
+- id: become
+  word: werden
+  lines:
+    - vorher war etwas so
+    - nach einiger Zeit ist es nicht so
+    - jetzt ist es wie etwas anderes
+- id: appear
+  word: erscheinen
+  lines:
+    - vorher gab es hier so etwas nicht
+    - danach gibt es hier so etwas
+- id: vanish
+  word: verschwinden
+  lines:
+    - vorher gab es hier etwas
+    - danach gibt es hier so etwas nicht
+- id: begin
+  word: anfangen
+  lines:
+    - vor diesem Moment tat jemand etwas nicht
+    - in diesem Moment tut diese Person es
+    - nach diesem Moment tut diese Person es einige Zeit
+- id: stop
+  word: aufhören
+  lines:
+    - jemand tat einige Zeit etwas
+    - in einem Moment tut diese Person es nicht
+    - nach diesem Moment tut diese Person es nicht
+- id: continue
+  word: weitermachen
+  lines:
+    - jemand tat vorher etwas
+    - jetzt tut diese Person dasselbe
+    - all diese Zeit tat diese Person es
+- id: again
+  word: wieder
+  lines:
+    - jemand tat vorher etwas
+    - jetzt tut diese Person dasselbe noch einmal
+- id: sequence
+  word: Reihenfolge
+  what: eine Reihenfolge
+  about: Reihenfolgen
+  lines:
+    - einige Dinge passieren
+    - wenn eins davon passiert, passiert danach ein anderes davon
+    - so ist es bei allen von ihnen
+- id: simultaneous
+  word: gleichzeitig
+  lines:
+    - eine Sache passiert
+    - zur selben Zeit passiert etwas anderes
+- id: move_to
+  word: sich begeben
+  lines:
+    - etwas bewegt sich von einem Ort zu einem anderen Ort
+    - vorher war es an einem Ort
+    - danach ist es an dem anderen Ort
+- id: have
+  word: haben
+  lines:
+    - etwas ist bei jemandem
+    - diese Person kann Dinge damit tun, wenn sie will
+    - andere Leute können keine Dinge damit tun, wenn diese Person es nicht will
+- id: goal
+  word: Ziel
+  what: ein Ziel
+  about: Ziele
+  lines:
+    - jemand will, dass später etwas passiert
+    - jetzt ist es nicht so
+- id: attend
+  word: achten
+  lines:
+    - jemand denkt einige Zeit an etwas
+    - in dieser Zeit denkt diese Person nicht an andere Dinge
+- id: as_if
+  word: als ob
+  lines:
+    - jemand denkt etwas oder fühlt etwas
+    - es ist, wie wenn diese Person einige Wörter sagt, Wörter wie diese
+- id: perceive
+  word: wahrnehmen
+  lines:
+    - jemand sieht etwas oder hört etwas
+    - deshalb weiß diese Person in diesem Moment etwas darüber
+- id: self
+  word: sich selbst
+  lines:
+    - jemand denkt über sich nach
+    - es ist so, wie wenn diese Person über jemand anderen nachdenkt
+    - „ich denke über mich nach“
+- id: hidden_mind
+  word: Innenleben
+  lines:
+    - jemand denkt etwas, will etwas, fühlt etwas
+    - andere Leute können es nicht sehen
+    - sie können es wissen, wenn diese Person es sagt oder deshalb etwas tut
+- id: kind_of
+  word: Kategorie
+  what: eine Kategorie
+  lines:
+    - etwas ist etwas von einer Art
+    - es gibt andere Dinge derselben Art
+- id: part_of
+  word: Bestandteil
+  what: ein Bestandteil
+  lines:
+    - etwas ist ein Teil von etwas anderem
+    - dieses andere Ding ist eins, dieser Teil ist nicht alles davon
+    - es gibt andere Teile davon
+- id: aspect
+  word: Merkmal
+  what: ein Merkmal
+  lines:
+    - Leute können etwas über ein Ding wissen
+    - zwei Dinge können darin gleich sein und auf andere Weisen nicht gleich
+- id: more_than
+  word: übertreffen
+  lines:
+    - es gibt zwei Dinge, eins ist mehr so als das andere
+- id: amount
+  word: Menge
+  what: eine Menge
+  lines:
+    - es kann viel von etwas geben, es kann wenig davon geben
+    - Leute können wissen, wie viel es davon gibt
+- id: inside_of
+  word: enthalten
+  lines:
+    - etwas ist in etwas anderem
+    - deshalb können andere Dinge es nicht berühren, Leute können es nicht sehen
+- id: rule_if
+  word: immer wenn
+  lines:
+    - wenn eine Sache passiert, passiert danach eine andere Sache
+    - so ist es zu allen Zeiten
+- id: possible
+  word: möglich
+  lines:
+    - es kann so sein
+    - es kann sein, dass es nicht so ist
+    - Leute können es jetzt nicht wissen
+- id: alternative
+  word: entweder … oder
+  lines:
+    - es kann dies sein, oder es kann das sein
+    - es kann nicht zur selben Zeit dies und das sein
+- id: would
+  word: annehmen
+  lines:
+    - jemand denkt an etwas, das nicht passierte
+    - diese Person denkt daran, wie wenn es passiert wäre
+    - diese Person denkt darüber nach, was danach passieren kann
+- id: object
+  word: Objekt
+  what: ein Objekt
+  lines:
+    - etwas, das Leute sehen und berühren können
+    - es ist an einem Ort
+- id: body_part
+  word: Körperteil
+  what: ein Körperteil
+  about: Körperteile
+  lines:
+    - ein Teil von jemandes Körper
+    - diese Person kann ihn fühlen, wenn etwas ihn berührt
+- id: place_where
+  word: Standort
+  what: ein Standort
+  lines:
+    - der Ort, wo etwas ist oder wo jemand etwas tut
+- id: around
+  word: um … herum
+  lines:
+    - etwas ist auf allen Seiten von etwas anderem
+- id: surface
+  word: Oberfläche
+  what: eine Oberfläche
+  about: Oberflächen
+  lines:
+    - die Seite von etwas, die Leute sehen und berühren können
+- id: edge
+  word: Rand
+  what: ein Rand
+  about: Ränder
+  lines:
+    - ein Teil von etwas, wo es nahe an etwas anderem ist
+    - auf einer Seite dieses Teils ist dieses Ding, auf der anderen Seite nicht
+- id: empty
+  word: leer
+  lines:
+    - in etwas ist nichts
+- id: full
+  word: voll
+  lines:
+    - in etwas ist sehr viel
+    - es kann nicht mehr darin sein
+- id: enclosure
+  word: Unterschlupf
+  what: ein Unterschlupf
+  about: Unterschlüpfe
+  lines:
+    - etwas Großes, Leute können darin sein
+    - wenn Leute darin sind, können andere Dinge sie nicht berühren
+- id: same_parts
+  word: gleiche Teile
+  lines:
+    - es gibt viele solche Teile in etwas
+    - alle sind gleich
+- id: between
+  word: zwischen
+  lines:
+    - etwas ist auf einer Seite eines Dings, etwas anderes ist auf der anderen Seite
+    - dieses Ding ist nahe an diesen zwei
+- id: toward
+  word: in Richtung
+  lines:
+    - etwas bewegt sich
+    - danach ist es näher an etwas anderem als vorher
+- id: animate
+  word: sich von selbst bewegen
+  lines:
+    - etwas kann sich bewegen
+    - es bewegt sich, wenn niemand etwas mit ihm tut
+- id: still
+  word: bewegungslos
+  lines:
+    - etwas bewegt sich einige Zeit nicht
+- id: sensation
+  word: Empfindung
+  what: eine Empfindung
+  about: Empfindungen
+  lines:
+    - jemandes Körper fühlt etwas
+    - es ist so, wie wenn etwas ihn berührt
+- id: visible
+  word: sichtbar
+  lines:
+    - Leute können es sehen, wenn sie in der Nähe sind
+- id: audible
+  word: hörbar
+  lines:
+    - Leute können es hören, wenn sie in der Nähe sind
+- id: past
+  word: Vergangenheit
+  what: die Vergangenheit
+  about: die Vergangenheit
+  lines:
+    - etwas passierte früher
+    - es passiert jetzt nicht
+- id: future
+  word: Zukunft
+  what: die Zukunft
+  about: die Zukunft
+  lines:
+    - etwas passiert später
+    - es passiert jetzt nicht
+- id: fast
+  word: schnell
+  lines:
+    - jemand tut etwas in kurzer Zeit
+    - viele andere Leute tun es in längerer Zeit
+- id: slow
+  word: langsam
+  lines:
+    - jemand tut etwas lange Zeit
+    - viele andere Leute tun es in kurzer Zeit
+- id: time_point
+  word: Zeitpunkt
+  what: ein Zeitpunkt
+  lines:
+    - etwas passiert zu einer Zeit
+    - Leute können sagen, wann es passiert
+- id: first
+  word: erster
+  lines:
+    - etwas passiert vor allen anderen solchen Dingen
+- id: last
+  word: letzter
+  lines:
+    - etwas passiert nach allen anderen solchen Dingen
+- id: suddenly
+  word: plötzlich
+  lines:
+    - etwas passiert in einem Moment
+    - vor diesem Moment dachte niemand, dass es passiert
+- id: one_of
+  word: herausgreifen
+  lines:
+    - es gibt einige Dinge
+    - jemand denkt an eins davon, nicht an die anderen
+- id: whole
+  word: ganz
+  lines:
+    - etwas mit all seinen Teilen
+    - es gibt keinen Teil davon, der nicht dort ist
+- id: none
+  word: keiner
+  lines:
+    - es gibt so etwas nicht
+    - niemand ist so
+- id: only
+  word: nur
+  lines:
+    - eine Sache ist so
+    - keine andere Sache ist so
+- id: both
+  word: beide
+  lines:
+    - es gibt zwei Dinge
+    - eins ist so, das andere ist so
+- id: most
+  word: am meisten
+  lines:
+    - etwas ist mehr so als alle anderen Dinge
+- id: different
+  word: verschieden
+  lines:
+    - es gibt zwei Dinge
+    - eins ist so, das andere ist nicht so
+- id: same_as
+  word: identisch
+  lines:
+    - es gibt zwei Dinge
+    - sie sind auf alle Weisen gleich
+- id: impossible
+  word: unmöglich
+  lines:
+    - es kann nicht so sein
+    - es kann nicht passieren
+- id: certain
+  word: sicher
+  lines:
+    - es ist so
+    - es kann nicht sein, dass es nicht so ist
+- id: contrast
+  word: aber
+  lines:
+    - jemand kann denken, dass etwas so ist
+    - es ist nicht so
+- id: even_if
+  word: auch wenn
+  lines:
+    - "jemand kann denken: wenn eine Sache passiert, passiert eine andere Sache nicht"
+    - sie passiert, und die andere Sache passiert zur selben Zeit
+- id: about
+  word: ungefähr
+  lines:
+    - es ist so oder sehr nahe daran
+- id: avoid
+  word: vermeiden
+  lines:
+    - jemand will nicht, dass etwas passiert
+    - deshalb tut diese Person etwas
+- id: seek_good
+  word: Vergnügen suchen
+  lines:
+    - jemand will etwas Gutes fühlen
+    - deshalb tut diese Person etwas
+- id: danger
+  word: Gefahr
+  what: Gefahr
+  about: Gefahr
+  lines:
+    - hier kann jemandem etwas Schlechtes passieren
+- id: accompany
+  word: begleiten
+  lines:
+    - jemand ist bei jemand anderem
+    - sie sind einige Zeit am selben Ort
+- id: public
+  word: öffentlich
+  lines:
+    - viele Leute können es sehen, hören, wissen
+- id: secret
+  word: Geheimnis
+  what: ein Geheimnis
+  about: Geheimnisse
+  lines:
+    - jemand weiß etwas
+    - diese Person will nicht, dass andere Leute es wissen
+- id: inner_speech
+  word: in Worten denken
+  lines:
+    - jemand denkt einige Wörter
+    - diese Person sagt sie nicht, andere Leute können sie nicht hören
+- id: reminds
+  word: erinnern an
+  lines:
+    - wenn jemand so etwas sieht, kann diese Person an etwas anderes denken
+- id: take_turns
+  word: sich abwechseln
+  lines:
+    - jemand tut etwas
+    - danach tut jemand anderes es
+    - danach tut diese Person es noch einmal
+- id: resemble
+  word: ähneln
+  lines:
+    - etwas ist wie etwas anderes, wenn Leute es sehen
+- id: except
+  word: außer
+  lines:
+    - alle Dinge dieser Art sind so
+    - eins davon ist nicht so
+- id: cause
+  word: verursachen
+  lines:
+    - etwas passiert
+    - deshalb passiert danach etwas anderes
+    - wenn dieses Etwas nicht passiert wäre, wäre diese andere Sache nicht passiert
+- id: often
+  word: oft
+  lines:
+    - jemand tut viele Male dasselbe
+    - wenn es eine Zeit einer Art ist, tut diese Person es {wieder:again}
+- id: believe
+  word: glauben
+  lines:
+    - jemand denkt, dass das wahr ist
+    - diese Person weiß es nicht
+    - vielleicht ist es nicht wahr
+- id: open_question
+  word: ob
+  lines:
+    - jemand denkt über etwas nach
+    - diese Person weiß nicht, ob es so ist oder nicht so
+- id: group
+  word: Gruppe
+  what: eine Gruppe
+  about: Gruppen
+  lines:
+    - einige Leute sind an einem Ort, sie tun zur selben Zeit Dinge
+    - Leute können über sie denken, wie wenn sie eins wären
+- id: extent
+  word: Größe
+  what: eine Größe
+  lines:
+    - Leute können sehen, wie weit ein Teil von etwas von einem anderen Teil davon ist
+    - wenn es weit ist, ist das Ding groß
+- id: mean
+  word: bedeuten
+  lines:
+    - Leute sagen ein Wort
+    - wenn Leute es hören, denken sie an etwas
+    - alle Leute, die dieses Wort kennen, denken an dasselbe
+- id: sign
+  word: Zeichen
+  what: ein Zeichen
+  about: Zeichen
+  lines:
+    - Leute können hier etwas sehen
+    - wenn sie es sehen, denken sie an etwas anderes, nicht hier
+- id: expect
+  word: erwarten
+  lines:
+    - jemand {glaubt:believe}, dass etwas nach einiger Zeit passiert
+    - diese Person denkt so wegen dessen, was sie jetzt weiß
+- id: intend
+  word: beabsichtigen
+  lines:
+    - jemand will, dass etwas passiert, es ist das {Ziel:goal} dieser Person
+    - "diese Person denkt: „wenn ich das tue, kann es passieren“"
+    - deshalb tut diese Person es
+- id: try
+  word: versuchen
+  lines:
+    - jemand {beabsichtigt:intend}, etwas zu tun, diese Person tut deshalb einige Dinge
+    - diese Person weiß nicht, {ob:open_question} sie es tun kann
+    - "diese Person denkt: „vielleicht kann ich es“"
+- id: succeed
+  word: schaffen
+  lines:
+    - jemand {beabsichtigte:intend}, dass etwas passiert, diese Person tat deshalb einige Dinge
+    - deshalb passierte es so, wie diese Person wollte
+- id: affect
+  word: beeinflussen
+  lines:
+    - jemand tut etwas mit etwas oder mit jemand anderem
+    - deshalb passiert etwas mit diesem Ding oder mit dieser anderen Person
+- id: instrument
+  word: benutzen
+  lines:
+    - jemand tut etwas mit etwas
+    - diese Person kann es tun, weil dieses Ding hier ist
+    - wenn dieses Ding nicht hier wäre, könnte diese Person es nicht so tun
+- id: enable
+  word: ermöglichen
+  lines:
+    - jemand tut etwas
+    - deshalb kann jemand anderes etwas tun
+    - wenn diese Person es nicht tat, konnte diese andere Person es nicht tun
+- id: need
+  word: brauchen
+  lines:
+    - wenn jemand so etwas nicht {hat:have}, kann dieser Person etwas Schlechtes passieren
+    - deshalb will diese Person es {haben:have}
+- id: wonder
+  word: sich fragen
+  lines:
+    - jemand weiß nicht, {ob:open_question} etwas so ist
+    - diese Person will es wissen
+- id: evidence
+  word: Beweis
+  what: ein Beweis
+  about: Beweise
+  lines:
+    - etwas, das jemand {wahrnimmt:perceive}, oder etwas, das jemand anderes dieser Person {mitteilt:tell}
+    - deshalb weiß diese Person etwas
+- id: infer
+  word: folgern
+  lines:
+    - jemand kann etwas nicht sehen
+    - diese Person kann einige andere Dinge sehen
+    - wegen dieser Dinge {glaubt:believe} diese Person, dass das, was sie nicht sehen kann, wahr ist
+- id: valence
+  word: Emotion
+  what: eine Emotion
+  about: Emotionen
+  lines:
+    - etwas passiert
+    - deshalb fühlt jemand etwas Gutes oder etwas Schlechtes
+- id: imagine
+  word: sich vorstellen
+  lines:
+    - jemand denkt an etwas
+    - dieses Etwas ist nicht hier, vielleicht gibt es nichts wie es
+    - wenn diese Person daran denkt, ist es so, wie wenn sie es sehen kann
+- id: update
+  word: merken
+  lines:
+    - jemand {glaubte:believe} vorher etwas
+    - danach weiß diese Person etwas anderes
+    - deshalb denkt diese Person jetzt etwas anderes
+- id: mind_of_mind
+  word: erraten, was jemand denkt
+  lines:
+    - jemand denkt über das {Innenleben:hidden_mind} von jemand anderem nach
+    - diese Person kann es nicht sehen, diese Person {folgert:infer}, wie es ist
+    - "diese Person kann denken: „diese andere Person denkt etwas über mich“"
+- id: common_ground
+  word: gemeinsames Wissen
+  what: gemeinsames Wissen
+  about: gemeinsames Wissen
+  lines:
+    - ich weiß das, du weißt das
+    - ich weiß, dass du es weißt, du weißt, dass ich es weiß
+    - wir wissen es wegen desselben {Beweises:evidence}
+- id: norm
+  word: Norm
+  what: eine Norm
+  about: Normen
+  lines:
+    - "Leute denken: wenn jemand das tut, ist es gut"
+    - "Leute denken: wenn jemand es nicht tut, ist es schlecht"
+    - es ist {gemeinsames Wissen:common_ground}
+    - deshalb kann jemand etwas Schlechtes fühlen, wenn diese Person es nicht tut
+- id: benefit
+  word: zuliebe
+  lines:
+    - jemand tut etwas
+    - diese Person {beabsichtigt:intend}, dass jemand anderem etwas Gutes passiert
+- id: reciprocal
+  word: einander
+  lines:
+    - jemand tut jemand anderem etwas
+    - diese andere Person tut dieser Person dasselbe
+- id: role
+  word: Rolle
+  what: eine Rolle
+  lines:
+    - jemand von einer Art
+    - jemand dieser Art tut {oft:often} Dinge einer Art
+    - Leute wissen das
+- id: stuff
+  word: Stoff
+  what: ein Stoff
+  about: Stoffe
+  lines:
+    - etwas von einer Art, es ist nicht ein {Objekt:object}
+    - es kann viel oder wenig davon geben
+    - alle Teile davon sind etwas derselben Art
+- id: counterfactual
+  word: sonst
+  lines:
+    - etwas passierte nicht
+    - wenn es passiert wäre, wäre etwas anderes passiert
+- id: normally
+  word: normalerweise
+  lines:
+    - wenn etwas einer Art passiert, ist es {oft:often} so
+    - vielleicht ist es ein Mal nicht so
+    - Leute wissen das
+- id: paraphrase
+  word: umschreiben
+  lines:
+    - jemand sagt etwas mit einigen Wörtern
+    - jemand anderes kann dasselbe mit anderen Wörtern sagen, es {bedeutet:mean} dasselbe
+- id: self_ref
+  word: Selbstbezug
+  lines:
+    - jemand sagt einige Wörter
+    - diese Wörter sagen etwas über diese Wörter
+- id: correct
+  word: korrigieren
+  lines:
+    - jemand tat etwas, es passierte nicht so, wie diese Person wollte
+    - diese Person {merkt:update} es
+    - deshalb tut diese Person es {wieder:again}, nicht wie vorher
+- id: confidence
+  word: Gewissheit
+  what: Gewissheit
+  about: Gewissheit
+  lines:
+    - jemand {glaubt:believe} etwas
+    - diese Person denkt über den {Beweis:evidence} dafür nach
+    - "wenn diese Person es sah, kann sie sagen: „ich weiß es“"
+    - "wenn nicht, kann diese Person sagen: „ich denke, es ist so“ oder „vielleicht“"
+- id: generalize
+  word: verallgemeinern
+  lines:
+    - jemand sah einige Dinge einer Art, alle waren so
+    - "deshalb denkt diese Person: „wenn es etwas dieser Art gibt, ist es {normalerweise:normally} so“"
+    - vielleicht ist eins davon nicht so
+- id: limit
+  word: Grenze
+  what: eine Grenze
+  about: Grenzen
+  lines:
+    - es kann viel oder wenig von etwas geben
+    - wenn es mehr gibt als das, passiert etwas Schlechtes
+    - wenn es nicht so viel gibt wie das, passiert etwas Schlechtes
+- id: use_up
+  word: verbrauchen
+  lines:
+    - jemand tut etwas mit etwas
+    - danach gibt es nicht so viel davon wie vorher
+- id: emerge
+  word: entstehen
+  lines:
+    - viele kleine Dinge sind an einem Ort
+    - deshalb können Leute ein großes Ding sehen
