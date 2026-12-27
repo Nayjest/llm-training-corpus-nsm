@@ -139,6 +139,8 @@ def answer_text(lang: Language, answer) -> str:
     else as written."""
     if isinstance(answer, words.Said):
         return words.say(lang, answer)
+    if isinstance(answer, words.Via):
+        return words.say_via(lang, answer)
     if isinstance(answer, bool):
         return capitalized(lang.answers["yes" if answer else "no"].rstrip("."))
     return answer

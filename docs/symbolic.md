@@ -171,24 +171,24 @@ answered in words.
 | `sub_small_words` | `sub_small` | L1 | three forms | `> What is ten minus six?` → `< Four.` |
 | `compare_words` | `compare_vals` | L1 | three forms | `> Say in words which is greater, 91 or 21.` → `< Ninety-one.` |
 | `mul_table_words` | `mul_table` | L1 | three forms | `> What is two times eight?` → `< Sixteen.` |
+| `add_ones_words` | `add_ones` | L1 | three forms | `> How much is one plus one plus one plus one plus one plus one plus one plus one plus one plus one?` → `< Ten.` |
+| `mixed_addsub_words` | `mixed_addsub` | L1 | steps, three forms | `> What is eighteen plus twenty-eight minus eleven minus thirty? Work from left to right.` → `< Eighteen plus twenty-eight is forty-six; forty-six minus eleven is thirty-five; thirty-five minus thirty is five.` |
 | `div_rem_words` | `div_floor` | L2 | three forms | `> Divide sixty-two by six, with a remainder.` → `< Ten, remainder two.` |
 | `div_mod_words` | `div_mod` | L2 | three forms | `> What is the remainder when ten is divided by seven?` → `< Three.` |
 | `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply ninety-two by twenty. Answer in digits.` → `< 1840.` |
 | `digit_sum_words` | `digit_sum` | L2 | three forms | `> What is the sum of the digits of nine hundred and ten?` → `< Ten.` |
 | `is_prime_words` | `is_prime` | L2 | in words | `> Is ten prime?` → `< No.` |
-| `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
-| `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
-| `progressions_words` | `progressions_next` | L3 | three forms | `> The numbers go eight, ten, twelve, fourteen, sixteen. What comes next?` → `< Eighteen.` |
-| `add_ones_words` | `add_ones` | L1 | three forms | `> How much is one plus one plus one plus one plus one plus one plus one plus one plus one plus one?` → `< Ten.` |
-| `mixed_addsub_words` | `mixed_addsub` | L1 | steps, three forms | `> What is eighteen plus twenty-eight minus eleven minus thirty? Work from left to right.` → `< Eighteen plus twenty-eight is forty-six; forty-six minus eleven is thirty-five; thirty-five minus thirty is five.` |
-| `precedence_expr_words` | `precedence_expr` | L3 | steps, three forms | `> What is 24+2*9? Show the steps in words, multiplying first.` → `< Two times nine is eighteen; twenty-four plus eighteen is forty-two.` |
 | `powers_small_words` | `powers_small` | L2 | three forms | `> What is two raised to the power of five? Answer in digits.` → `< 32.` |
 | `powers_two_words` | `powers_two` | L2 | three forms | `> What is two raised to the power of six?` → `< Sixty-four.` |
 | `powers_trace_words` | `powers_trace` | L2 | steps, three forms | `> Work out nine to the power of three, multiplying step by step.` → `< Nine times nine is eighty-one; eighty-one times nine is seven hundred and twenty-nine.` |
 | `digit_prod_words` | `digit_prod` | L2 | three forms | `> Multiply the digits 8 9 6 and say the product in words.` → `< Four hundred and thirty-two.` |
-| `factorial_val_words` | `factorial_val` | L4 | three forms | `> What is the factorial of four?` → `< Twenty-four.` |
-| `gcd_small_words` | `gcd_small` | L3 | three forms | `> Find the greatest common divisor of these numbers: the first is twenty-five, the second is one hundred and thirty-nine.` → `< One.` |
 | `primes_list_words` | `primes_list` | L2 | three forms | `> Name all the prime numbers up to thirty-nine. Give the answer in digits.` → `< 2 3 5 7 11 13 17 19 23 29 31 37.` |
+| `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
+| `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
+| `progressions_words` | `progressions_next` | L3 | three forms | `> The numbers go eight, ten, twelve, fourteen, sixteen. What comes next?` → `< Eighteen.` |
+| `precedence_expr_words` | `precedence_expr` | L3 | steps, three forms | `> What is 24+2*9? Show the steps in words, multiplying first.` → `< Two times nine is eighteen; twenty-four plus eighteen is forty-two.` |
+| `gcd_small_words` | `gcd_small` | L3 | three forms | `> Find the greatest common divisor of these numbers: the first is twenty-five, the second is one hundred and thirty-nine.` → `< One.` |
+| `factorial_val_words` | `factorial_val` | L4 | three forms | `> What is the factorial of four?` → `< Twenty-four.` |
 
 ## Prompts and answers
 

@@ -47,6 +47,7 @@ from nsm.core.number_words import TOP
 from nsm.core.symbolic.base import Kind, Record, is_prime, value_of
 
 FORMS = ("words", "words", "to_digits", "from_digits")   # drawn: half in words
+VIA = False      # draw the `via` form too (experiments/notation: whether it carries digits to words)
 SIBLINGS = {k.name: k for module in (sequences, calc, numbers) for k in module.KINDS}
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?\}")
 DIGITS = re.compile(r"\d+")
@@ -60,6 +61,15 @@ class Said:
     grammar's `symbolic.words.answers` (or "", the numbers alone, apart
     by `list`) and the numbers it says; parts apart by `steps`."""
     parts: tuple[tuple[str, tuple[int, ...]], ...]
+
+
+@dataclass(frozen=True)
+class Via:
+    """An answer worked in digits first and then said in words: the
+    problem and its result as the sibling writes them, the grammar's
+    `so`, and the result in words («6*7=42, тобто сорок два»)."""
+    digits: str
+    said: Said
 
 
 def said(*numbers_: int) -> Said:
@@ -81,6 +91,7 @@ class Spec:
     build: Callable[[random.Random, int], dict] | None = None
     forms: tuple[str, ...] = FORMS
     chain: bool = False      # the question says an expression with its signs: `back` reads them too
+    via: bool = True         # its problem is an expression and its result one number: told in `via` too
 
 
 # --- what a question says, and what it gives back -----------------------------
@@ -261,15 +272,15 @@ SPECS = {
     "count_words": Spec("count_up", _count, _count_back,
                         lambda r: said(*range(1, r.n + 1)),
                         lambda r: ", ".join(str(x) for x in range(1, r.n + 1)),
-                        build=lambda rng, i: {**SIBLINGS["count_up"].build(rng, i), "sep": ", "}),
+                        build=lambda rng, i: {**SIBLINGS["count_up"].build(rng, i), "sep": ", "}, via=False),
     "continue_count_words": Spec("continue_count", _seq, _seq_back,
-                                 lambda r: said(r.seq[-1] + 1)),
+                                 lambda r: said(r.seq[-1] + 1), via=False),
     "add_small_words": Spec("add_small", _terms, _sum_back, lambda r: said(value_of(r.expr))),
     "add_100_words": Spec("add_100", _terms, _sum_back, lambda r: said(value_of(r.expr))),
     "sub_small_words": Spec("sub_small", _SUB, _SUB_BACK, lambda r: said(value_of(r.expr))),
     "compare_words": Spec("compare_vals", lambda r: {"a": r.seq[0], "b": r.seq[1]},
                           lambda found, form: {"seq": tuple(found)} if len(found) == 2 else None,
-                          lambda r: said(max(r.seq))),
+                          lambda r: said(max(r.seq)), via=False),
     "mul_table_words": Spec("mul_table", _MUL, _MUL_BACK, lambda r: said(value_of(r.expr))),
     "div_rem_words": Spec("div_floor", _DIV, _DIV_BACK,
                           lambda r: Said((("remainder", _remainder(r)),)),
@@ -278,13 +289,13 @@ SPECS = {
                           lambda r: said(_MOD(r)["a"] % _MOD(r)["b"])),
     "mul_tens_words": Spec("mul_tens", _MUL, _MUL_BACK, lambda r: said(value_of(r.expr))),
     "digit_sum_words": Spec("digit_sum", _digit_number, _digit_back, lambda r: said(sum(r.seq)),
-                            build=_digit_build),
+                            build=_digit_build, via=False),
     "is_prime_words": Spec("is_prime", _value, _value_back,
-                           lambda r: SIBLINGS["is_prime"].answer(r), forms=("words",)),
+                           lambda r: SIBLINGS["is_prime"].answer(r), forms=("words",), via=False),
     "add_column_words": Spec("add_column", _ADD, _ADD_BACK, lambda r: _column(r, "+")),
     "sub_column_words": Spec("sub_column", _SUB, _SUB_BACK, lambda r: _column(r, "-")),
     "progressions_words": Spec("progressions_next", _seq, _seq_back,
-                               lambda r: said(int(SIBLINGS["progressions_next"].answer(r)))),
+                               lambda r: said(int(SIBLINGS["progressions_next"].answer(r))), via=False),
     "add_ones_words": Spec("add_ones", _terms, _sum_back, lambda r: said(value_of(r.expr))),
     "mixed_addsub_words": Spec("mixed_addsub", _chain, _chain_back,
                                lambda r: _said_steps(_chain_steps(r.expr)), chain=True),
@@ -296,15 +307,19 @@ SPECS = {
     "powers_two_words": Spec("powers_two", _pow, _pow_back, lambda r: said(2 ** _pow(r)["b"])),
     "powers_trace_words": Spec("powers_trace", _pow, _pow_back, _power_steps),
     "digit_prod_words": Spec("digit_prod", _digit_number, _digit_back,
-                             lambda r: said(math.prod(r.seq)), build=_digit_build),
+                             lambda r: said(math.prod(r.seq)), build=_digit_build, via=False),
     "factorial_val_words": Spec("factorial_val", lambda r: {"a": int(r.expr[:-1])}, _factorial_back,
                                 lambda r: said(math.factorial(int(r.expr[:-1]))),
                                 build=lambda rng, i: {"expr": f"{rng.randint(2, 9)}!"}),
     "gcd_small_words": Spec("gcd_small", _gcd, _gcd_back, lambda r: said(math.gcd(*_gcd(r).values()))),
     "primes_list_words": Spec("primes_list", _value, _value_back,
                               lambda r: said(*(p for p in range(2, r.value + 1) if is_prime(p))),
-                              build=lambda rng, i: {"value": rng.randint(10, (20, 30, 50, 50)[i % 4])}),
+                              build=lambda rng, i: {"value": rng.randint(10, (20, 30, 50, 50)[i % 4])},
+                              via=False),
 }
+
+
+SPECS = dict(sorted(SPECS.items(), key=lambda kv: SIBLINGS[kv[1].sibling].level))  # by level, stable
 
 
 # --- saying and reading --------------------------------------------------------
@@ -367,17 +382,29 @@ def question(lang: Language, r: Record) -> str:
     else:
         templates = asks["words"]
         text = _fill(lang, templates[r.variant % len(templates)], r, True)
-        if r.form == "to_digits":
-            ask = table["digits"]
+        if r.form in ("to_digits", "via"):
+            ask = table["digits" if r.form == "to_digits" else "via"]
             text += " " + ask[r.variant // len(templates) % len(ask)]
     return capitalized(lang.fill(text))
 
 
+def _result(s: Said) -> Said:
+    """The result alone: a steps answer's last number, any other whole."""
+    if len(s.parts) == 1:
+        return s
+    return said(s.parts[-1][1][-1])
+
+
 def answer(r: Record):
-    """In digits where the question asks for them, in words otherwise."""
+    """In digits where the question asks for them, in words otherwise;
+    `via`, worked in digits and then said in words."""
     spec = SPECS[r.kind]
-    if r.form == "to_digits":
-        return (spec.digits or SIBLINGS[spec.sibling].answer)(r)
+    sibling = SIBLINGS[spec.sibling]
+    if r.form in ("to_digits", "via"):
+        digits = (spec.digits or sibling.answer)(r)
+        if r.form == "to_digits":
+            return digits
+        return Via(digits if sibling.steps else f"{r.expr}={digits}", _result(spec.words(r)))
     return spec.words(r)
 
 
@@ -392,6 +419,17 @@ def say(lang: Language, s: Said) -> str:
     return capitalized(lang.fill(table["steps"].join(parts)))
 
 
+def say_via(lang: Language, v: Via) -> str:
+    """«6*7=42, тобто сорок два», without its stop."""
+    words_ = say(lang, v.said)
+    return f"{v.digits}, {lang.symbolic['words']['so']} {words_[0].lower()}{words_[1:]}"
+
+
+def forms(spec: Spec) -> tuple[str, ...]:
+    """The forms a kind can be told in: its own, and `via` where it has one."""
+    return spec.forms + (("via",) if spec.via else ())
+
+
 def read(kind: str, text: str, lang: Language) -> dict | None:
     """The record's fields from its question alone: its numbers in digits
     (asked in digits) or in words, and whether it asks for digits."""
@@ -400,10 +438,15 @@ def read(kind: str, text: str, lang: Language) -> dict | None:
         form = "from_digits"
     else:
         found = number_words.read(lang, text)
-        asks = lang.symbolic["words"]["digits"]
-        form = "to_digits" if any(text.endswith(" " + ask) for ask in asks) else "words"
+        table = lang.symbolic["words"]
+        if any(text.endswith(" " + ask) for ask in table["via"]):
+            form = "via"
+        elif any(text.endswith(" " + ask) for ask in table["digits"]):
+            form = "to_digits"
+        else:
+            form = "words"
     spec = SPECS[kind]
-    if form not in spec.forms:
+    if form not in forms(spec):
         return None
     fields = spec.back(found, form, _ops(lang, text, form)) if spec.chain else spec.back(found, form)
     return {**fields, "form": form} if fields else None
@@ -414,8 +457,10 @@ def _kind(name: str) -> Kind:
     sibling = SIBLINGS[spec.sibling]
     build = spec.build or sibling.build
 
+    drawn = forms(spec) if VIA else spec.forms
+
     def made(rng: random.Random, i: int) -> dict:
-        return {**build(rng, i), "form": rng.choice(spec.forms)}
+        return {**build(rng, i), "form": rng.choice(drawn)}
     return Kind(name, "words", sibling.level, "words", made, answer,
                 lambda q, lang: read(name, q, lang), show=sibling.show,
                 needs=(spec.sibling,), steps=sibling.steps, sibling=spec.sibling)
