@@ -375,6 +375,61 @@ On the 0.17.0 runs, only the four cases where a chat switches language pass. Bot
 
 - **What the seeds show.** On three seeds, M on 0.18.0 is ahead by 9 questions in the template and 13 in the corpus layout. S is level in the template and ahead by 10 in the corpus layout. Seeds alone move a run by about 10 either way, so the drop that seed 0 showed was noise: the baseline's seed 0 was one of its best, 0.18.0's one of its worst. The records with two languages cost nothing on the rest of the bench and add 3–8 `translate` cases. Only M's `why` answers (questions about a reason) are lower on every seed, by about 4 of 20; that one is worth a look. The template's valid and probe are each release's own, so they compare only roughly.
 
+### The chat models with the skills recipe (#414), on datasets 0.17.0
+
+The next version of the chat models: `qwen3-s-c` at three seeds and
+`qwen3-m-c` at one, trained by #414's recipe:
+- 30 epochs of text in the three layouts, every digit a token of its own;
+- 128,000 records a skill under the strict gate, in digits and in words,
+  without the three answers one pass does not compute;
+- skill rows in the chat phase too.
+
+Four RTX 3090s, $3.42 for all four. Asked in the chat template, the final
+model, against the models of #411 and the same configs with digits split
+(`-e10`, three seeds, above):
+
+| run | steps | hours | valid / probe, template | bench, template | skills of 104 kinds | number answers |
+|---|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/), #411 | 14,553 | 0.3 | 81.9% / 77.9% | 205/495 | 3 | 51.6% |
+| qwen3-s-c-e10, digits split, 3 seeds | 14,553 | 0.4 | 83.4% / 80.1% | 214.3 | | |
+| [qwen3-s-c](runs/2026-12-27_qwen3-s-c_d0.17.0_s0/), seed 0 | 81,511 | 3.7 | 89.8% / 85.2% | 258/495 | 86 | 76.7% |
+| [qwen3-s-c](runs/2026-12-27_qwen3-s-c_d0.17.0_s1/), seed 1 | 81,513 | 3.6 | 90.3% / 87.0% | 249/495 | 83 | 77.8% |
+| [qwen3-s-c](runs/2026-12-27_qwen3-s-c_d0.17.0_s2/), seed 2 | 81,503 | 4.0 | 89.6% / 86.1% | 261/495 | 86 | 76.2% |
+| [qwen3-m-c](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/), #411 | 14,553 | 0.5 | 86.3% / 83.2% | 237/495 | 8 | 60.5% |
+| qwen3-m-c-e10, digits split, 3 seeds | 14,553 | 0.5 | 86.2% / 82.3% | 222.3 | | |
+| [qwen3-m-c](runs/2026-12-27_qwen3-m-c_d0.17.0_s0/), seed 0 | 81,511 | 4.5 | 91.4% / 88.0% | 265/495 | 90 | 80.5% |
+
+`python -m training.skills_over_text.release` prints the full tables:
+- the best epoch beside the final model;
+- number answers by the numbers a record holds (digits, words, none);
+- the skills in digits and in words;
+- the probe's arithmetic facts.
+
+- **The skills last through the chat phase.** 83–86 of 104 kinds pass in
+  the template after it (M 90); in the chat check without skill rows the
+  phase took the recipe from 71 to 41 (rule 17,
+  [experiments/RESULTS.md](../experiments/RESULTS.md)).
+- **Answers.** Every column gains. S answers 51 more of the bench (S's
+  three seeds 249–261, against 205–225 for the old recipe's), 8 points
+  more of valid and 25 more of the answers that say a number. M gains 28
+  on the bench, 5 on valid and 20 on number answers.
+- **The tokenizer and the skills cost the text nothing.** At the end of
+  the main phase, before the chat phase, records with no number take
+  0.2317–0.2333 bits a character in the template, against 0.2317 for the
+  old S.
+- **The chat phase does.** It reads at most one pass over the corpus's
+  rows, now 3,233 steps instead of 693, with the loss on answers alone. Over
+  those steps the bits of the text (not the answers) rise from 0.236 to
+  0.350 a character, against 0.234 to 0.256 for the old S. The answers do
+  not gain: S's bench is 255 before the phase and 256 after, M's 278 and
+  265, and the turns already end before it (495 of 495). A phase near the
+  old length (`[chat] share` about 0.01) should keep the text. Not tried
+  yet.
+- **The probe's facts are recall here, not transfer.** These runs' skill
+  stream drew 3 + 4, 2 + 6 and 6 × 7 (#426 stops that), so their 91–98%
+  on those facts, against 14–51% for the models of #411, is facts seen in
+  training.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -671,4 +726,9 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-s-c-e10_d0.17.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s2/) | 8.9M | 0.17.0 | 23 | 0.234 | 63.8% | 64.1% | 203/495 |
 | [2026-12-27_qwen3-s-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s1/) | 8.9M | 0.18.0 | 24 | 0.235 | 60.2% | 60.7% | 219/495 |
 | [2026-12-27_qwen3-s-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s2/) | 8.9M | 0.18.0 | 20 | 0.232 | 63.5% | 63.3% | 238/495 |
+| [2026-12-27_qwen3-m-c_d0.17.0_s0](runs/2026-12-27_qwen3-m-c_d0.17.0_s0/) | 17.3M | 0.17.0 | 178 | 0.340 | 44.8% | 46.5% | — |
+| [2026-12-27_qwen3-s-c-fast_d0.17.0_s0](runs/2026-12-27_qwen3-s-c-fast_d0.17.0_s0/) | 8.9M | 0.17.0 | 28 | 0.242 | 64.7% | 64.1% | — |
+| [2026-12-27_qwen3-s-c_d0.17.0_s0](runs/2026-12-27_qwen3-s-c_d0.17.0_s0/) | 8.9M | 0.17.0 | 145 | 0.374 | 43.7% | 44.8% | — |
+| [2026-12-27_qwen3-s-c_d0.17.0_s1](runs/2026-12-27_qwen3-s-c_d0.17.0_s1/) | 8.9M | 0.17.0 | 143 | 0.381 | 41.2% | 42.9% | — |
+| [2026-12-27_qwen3-s-c_d0.17.0_s2](runs/2026-12-27_qwen3-s-c_d0.17.0_s2/) | 8.9M | 0.17.0 | 156 | 0.367 | 42.5% | 43.8% | — |
 <!-- runs:end -->

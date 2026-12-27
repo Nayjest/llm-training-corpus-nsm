@@ -109,8 +109,9 @@ class Validator(unittest.TestCase):
 
     def test_every_frame_of_define(self):
         lang = load("es")
+        made = meaning.records(lang)
         for e in meaning.entries("es"):
-            asked = [t for c, w, t in meaning.records(lang) if c.id == e.id and w == e.word and c.index == 0]
+            asked = [t for c, w, t in made if c.id == e.id and w == e.word and c.index == 0]
             self.assertEqual(len(asked), len(meaning.frames(lang, "define")) + 1 + bool(e.what or e.who))
 
 
