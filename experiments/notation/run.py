@@ -22,6 +22,15 @@ problems are shown in words:
   of the words solution (paper §3.2: a prerequisite helps as a line of
   the solution).
 
+A second test (`--arm drop`, results in `results/v2/`) asks whether the
+`via` line can be dropped once learned, as written steps are (paper
+§3.2, F3): the first half of the steps as `via`, a quarter with the
+problem dropped from the answer («42, тобто сорок два.»), the last
+quarter answered in words alone («Сорок два.»), the question unchanged.
+Does a held-out product then come straight in words? It runs on
+`add_small` and the products of 2 to 12 (`--table 12`, 66 problems, 10
+held out), in Ukrainian and English, against `bridge` and `via`.
+
 Tests, each 512 records of one skill: `held_words` (held out, asked and answered in
 words), `seen_words` (shown in words), `held_via` (held out, asked in
 the `via` form), `held_digits` (held out, in digits). Exact match of the
@@ -52,20 +61,29 @@ MIXES = {
     "words": {"digits": 1.0, "words": 1.0},
     "bridge": {"digits": 1.0, "words": 0.5, "bridge": 0.5},
     "via": {"digits": 1.0, "words": 0.34, "bridge": 0.33, "via": 0.33},
+    "drop": {"digits": 1.0, "words": 0.34, "bridge": 0.33, "via": 0.33},   # `via`, its line dropped by stages
 }
+DROP = (0.5, 0.25, 0.25)        # shares of the steps at each stage of `drop`
 TASKS = ("held_words", "seen_words", "held_via", "held_digits")
 TESTS = tuple(f"{t}@{s}" for t in TASKS for s in SKILLS)   # each test on one skill
+
+
+def tests(skills) -> tuple[str, ...]:
+    return tuple(f"{t}@{s}" for t in TASKS for s in skills)
 
 
 def held(r) -> bool:
     return zlib.crc32(canonical_key(r).encode("utf-8")) % HELD == 0
 
 
-def problem(skill: str, rng: random.Random, want_held: bool | None):
+def problem(skill: str, rng: random.Random, want_held: bool | None, table: int = 0):
     """A record of `skill` (its digit kind) on the train side of the
-    corpus split, held out of words or not as asked (None: either)."""
+    corpus split, held out of words or not as asked (None: either);
+    `table` widens `mul_table` to the products of 2 to `table`."""
     for _ in range(10_000):
         r = _built(skill, rng, rng.randrange(1 << 20))
+        if table and skill == "mul_table":
+            r = dataclasses.replace(r, expr=f"{rng.randint(2, table)}*{rng.randint(2, table)}")
         if not is_fact(skill) and is_test(r):
             continue
         if want_held is None or held(r) == want_held:
@@ -73,29 +91,34 @@ def problem(skill: str, rng: random.Random, want_held: bool | None):
     raise RuntimeError(f"{skill}: no problem with held={want_held}")
 
 
-def via(lang: Language, r) -> tuple[str, str]:
+def via(lang: Language, r, stage: int = 0) -> tuple[str, str]:
     """Asked in words with a request to work in digits; answered with the
-    digit problem and its result, then the result in words."""
+    digit problem and its result, then the result in words. Stage 1
+    drops the problem, stage 2 the digits too."""
     ask, so = VIA[lang.code]
     q = words.question(lang, dataclasses.replace(r, form="words")) + " " + ask
     digits = KINDS[KINDS[r.kind].sibling].answer(dataclasses.replace(r, kind=KINDS[r.kind].sibling))
     said = words.say(lang, words.answer(dataclasses.replace(r, form="words")))
-    return q, f"{r.expr}={digits}, {so} {said[0].lower()}{said[1:]}."
+    if stage == 2:
+        return q, f"{said}."
+    line = digits if stage == 1 else f"{r.expr}={digits}"
+    return q, f"{line}, {so} {said[0].lower()}{said[1:]}."
 
 
-def text(task: str, lang: Language, rng: random.Random) -> tuple[str, str]:
+def text(task: str, lang: Language, rng: random.Random, skills=SKILLS, table: int = 0,
+         stage: int = 0) -> tuple[str, str]:
     """(question, answer) of one record of a task; a test names its
     skill after `@`, a training task draws one."""
     task, _, skill = task.partition("@")
-    skill = skill or rng.choice(SKILLS)
+    skill = skill or rng.choice(skills)
     in_words = f"{skill}_words"
     if task in ("digits", "held_digits"):
-        r = problem(skill, rng, True if task == "held_digits" else None)
+        r = problem(skill, rng, True if task == "held_digits" else None, table)
         return turns_of(lang, r)[0]
-    r = problem(skill, rng, task.startswith("held"))
+    r = problem(skill, rng, task.startswith("held"), table)
     r = dataclasses.replace(r, kind=in_words)
     if task in ("via", "held_via"):
-        return via(lang, r)
+        return via(lang, r, stage if task == "via" else 0)
     form = rng.choice(("to_digits", "from_digits")) if task == "bridge" else "words"
     return turns_of(lang, dataclasses.replace(r, form=form))[0]
 
@@ -104,9 +127,11 @@ class NotationRun(Run):
     def __init__(self, args):
         super().__init__(args)
         self.lang = Language.load(args.lang)
+        self.skills = tuple(args.skills.split(","))
+        self.stage = 0
 
     def record(self, name: str, rng: random.Random, split: str):
-        q, a = text(name, self.lang, rng)
+        q, a = text(name, self.lang, rng, self.skills, self.a.table, self.stage)
         return encode(f"> {q}\n< ", a, "bytes")
 
     def test_set(self, name: str):
@@ -126,6 +151,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = base_parser()
     ap.set_defaults(vocab="bytes", pos="rope", budget=8000, eval_every=500)
     ap.add_argument("--lang", default="uk", choices=sorted(VIA))
+    ap.add_argument("--skills", default=",".join(SKILLS), help="the skills, comma-separated")
+    ap.add_argument("--table", type=int, default=0, help="mul_table as the products of 2 to this")
     ap.add_argument("--examples", action="store_true", help="print records of every task and stop")
     a = ap.parse_args(argv)
     if a.examples:
@@ -134,12 +161,18 @@ def main(argv: list[str] | None = None) -> None:
     if a.arm not in MIXES:
         sys.exit(f"--arm is one of {', '.join(MIXES)}")
     run = NotationRun(a)
-    run.phase(a.arm, MIXES[a.arm], {}, a.budget, list(TESTS), fixed=a.budget)
+    watch = list(tests(run.skills))
+    if a.arm == "drop":
+        for stage, share in enumerate(DROP):
+            run.stage = stage
+            run.phase(f"drop{stage}", MIXES[a.arm], {}, 0, watch, fixed=round(a.budget * share))
+    else:
+        run.phase(a.arm, MIXES[a.arm], {}, a.budget, watch, fixed=a.budget)
     out = {"exp": "notation", "arm": a.arm, "seed": a.seed, "lang": a.lang,
            "params": sum(p.numel() for p in run.model.parameters()),
            "config": {k: v for k, v in vars(a).items() if k != "out"},
            "seconds": round(time.perf_counter() - run.t0, 1), "steps": run.step,
-           "final": {t: run.curve[-1][t] for t in TESTS}, "curve": run.curve}
+           "final": {t: run.curve[-1][t] for t in watch}, "curve": run.curve}
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
