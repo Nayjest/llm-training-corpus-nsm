@@ -50,9 +50,15 @@ separate from scene actions such as `put` or `leave`.
 | Level | 0 | 0.5 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ranked entries introduced | 30 | 10 | 47 | 44 | 27 | 16 | 14 | 7 | 5 |
-| Application training records | 0 | 0 | 75 | 63 | 88 | 69 | 100 | 71 | 102 |
+| Application training records | 0 | 0 | 12 | 28 | 83 | 115 | 115 | 80 | 135 |
 
-The level of a choice includes the other options. The release puts
+The level of a choice includes the other options. A question about
+the next train to York, for instance, also has to wait for the word
+“train”. The `context:` entries in [world.yaml](../nsm/concepts/world.yaml)
+list the extra vocabulary that raises a question or a passage above
+the level of its choices. These bounds are conservative for homographs.
+The [English layer audit](../nsm/test_levels.py) checks the rendered
+text, including the distractors. The release puts
 definitions first at each level, in dependency order. The 90 new cards
 use primitives and strictly earlier cards. The 20 new explanations
 revisit a card after higher-level vocabulary becomes available. The
