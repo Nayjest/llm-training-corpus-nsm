@@ -1,0 +1,38 @@
+# Qwen3-style decoder, size L (about 36M parameters), the recipe of qwen3-m-c-e10 one size
+# up: variant C of docs/proposals/chat.md §8, 10 epochs, no skills recipe. Lever L3 of
+# docs/proposals/dialogue.md: does room, not data, hold the chat models back?
+name = "qwen3-l-c-e10"
+
+[model]
+arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+hidden_size = 512
+layers = 10
+heads = 8
+kv_heads = 8              # full multi-head attention
+head_dim = 64
+ffn = 1408                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 10
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps

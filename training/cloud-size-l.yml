@@ -1,0 +1,11 @@
+# Lever L3 of docs/proposals/dialogue.md: qwen3-l-c-e10, the M recipe one size up (about
+# 36M parameters), at three seeds, launched from a worktree whose datasets/ is checked out at
+# datasets-v0.18.0, so it compares with the three seeds of S and M on that release (F32).
+# One run a machine.
+# python -m training.cloud up training/cloud-size-l.yml
+runs:
+  - {config: training/configs/qwen3-l-c-e10.toml, seeds: [0, 1, 2], weight: 2.4}
+machines: 3
+budget: 1.5
+max_hours: 4
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
