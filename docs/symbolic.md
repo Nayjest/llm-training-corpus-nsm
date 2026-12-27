@@ -310,8 +310,9 @@ list, has no `via` and draws half `words`):
   its digit trace first. The digit skill becomes a line of the words
   answer, and that carries it over: in a small model trained on every
   problem in digits and four in five of them in words, the problems
-  never said in words are answered in words by 0–48% with words alone,
-  by 7–94% with the other two forms, and by 53–100% asked `via`
+  never said in words are answered in words by 0–80% with words alone
+  (none of the products of the table), by 7–94% with the other two
+  forms, and by 53–100% asked `via`
   ([experiments/notation](../experiments/notation/README.md)).
 
 A question answers in the form its numbers are said in unless it asks

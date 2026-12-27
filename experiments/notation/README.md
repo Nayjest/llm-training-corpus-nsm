@@ -1,0 +1,69 @@
+# Notation transfer: does a skill learned in digits answer in words?
+
+The main model's skills help its text only in the notation they were
+trained in ([training/skills-over-text.md](../../training/skills-over-text.md),
+F24): problems in digits lift the text's numbers in digits by 8 points
+on the probe and its numbers in words by nothing, problems in words its
+numbers in words. A problem seen only in digits stays unknown in words.
+This test asks which form of a record carries it over.
+
+## Setup
+
+[`run.py`](run.py). Four skills of `nsm.core.symbolic`: `add_small`
+and `mul_table` (tables of facts: 103 and 45 problems), `sub_small` and
+`add_100` (thousands). Every problem is trained in digits. One problem
+in five (a hash of its canonical key) is never shown in words, in any
+form: 29 sums and 8 products of the tables among them. The arms differ
+only in how the other problems are shown in words:
+
+| arm | words share of the rows | forms in words |
+|---|---|---|
+| `words` | half | asked in words, answered in words |
+| `bridge` | half | half as `words`, half asked in words and answered in digits or asked in digits and answered in words (the generator's forms before this test) |
+| `via` | half | a third each: `words`, the two bridges, and `via`: asked in words, answered with the problem in digits and then in words |
+
+```text
+words   > Скільки буде вісім помножити на п'ять?
+        < Сорок.
+bridge  > Запиши словами суму 88+4.
+        < Дев'яносто два.
+via     > Скільки буде сімдесят мінус тринадцять? Порахуй спершу цифрами.
+        < 70-13=57, тобто п'ятдесят сім.
+```
+
+Ukrainian, a 0.8M model (4 layers × 128, rotary positions, bytes), 8,000
+steps at batch 256, one optimiser; exact match of the whole answer,
+512 records a test and skill. About 15 minutes a run on one laptop GPU.
+
+## Results
+
+[results.md](results.md), written by [`analyze.py`](analyze.py). Held
+out of words, asked in words (the first seeds; the rest follow):
+
+| arm | `add_small` | `sub_small` | `mul_table` | `add_100` |
+|---|---:|---:|---:|---:|
+| `words` | 43 | 36 | **0** | 80 |
+| `bridge` | 85 | 94 | 7 | 81 |
+| `via`, answered in words | 95 | 83 | 14 | 89 |
+| `via`, asked `via` | **100** | **95** | **53** | **94** |
+
+In digits the same held-out problems are right 90–100% in every arm, and
+the problems shown in words lose nothing in any arm.
+
+- **No bridge, no transfer.** A product of the table the model answers in
+  digits every time, it never answers in words: 0%. The sums it partly
+  works out from the words it knows.
+- **The bridges carry what can be computed, not facts.** Sums and
+  differences rise to 81–94%; the eight held-out products to 7%.
+- **Writing the digits first carries the facts too.** Asked to work in
+  digits first, the model reads the words as digits, recalls the product
+  and says it in words: 53% of the held-out products, 94–100% of the
+  rest. The digit skill is a line of the words answer, as a prerequisite
+  is a line of its target's solution (paper §3.2).
+
+So the generator draws the `via` form for every kind in words whose
+problem is an expression and whose result is one number
+([docs/symbolic.md](../../docs/symbolic.md#numbers-in-words)).
+
+    python -m experiments.notation.run --arm via --seed 0 --out experiments/notation/results/via_uk_s0.json
+    python -m experiments.notation.analyze
