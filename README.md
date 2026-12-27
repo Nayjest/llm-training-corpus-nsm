@@ -66,6 +66,7 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 1. [Status and open questions](#8-status-and-open-questions)
 1. [Evaluation plan](#9-evaluation-plan)
 1. [References](#10-references)
+1. [License](#11-license)
 
 Development rules live in [PRINCIPLES.md](PRINCIPLES.md). The only part
 that needs an LLM — defining new dictionary words — is the separate
@@ -216,6 +217,8 @@ takes a while.
 llm-training-corpus-nsm/
 ├── README.md                this file: an overview
 ├── PRINCIPLES.md            development rules
+├── LICENSE, LICENSE-DATA    Apache-2.0 for code, CC BY 4.0 for data and docs
+├── THIRD-PARTY.md           files that hold other people's work, and their terms
 ├── pyproject.toml           package metadata: Python 3.10+, no dependencies; pyflakes for dev
 ├── .github/workflows/       CI: ci.yml (nsm.ci, nsm.version), output.yml (nsm.diff), full.yml (nsm.check), tag.yml
 ├── docs/                    the documentation pages (see Documentation above)
@@ -341,7 +344,7 @@ llm-training-corpus-nsm/
     └── data/                LTWF reference and Minimal English paraphrases
 ```
 
-The VESUM dump (18 MB, GPL-3.0) is not committed; it is needed only to
+The VESUM dump (18 MB) is not committed; it is needed only to
 rebuild `words.yaml`: `python -m nsm.lexicon.build --fetch`. After adding
 rows to `sources/molecules.tsv`, rebuild the dictionary, otherwise the
 new words have no forms — `closure --audit` shows it.
@@ -574,7 +577,21 @@ has never read.
 * Overview: https://en.wikipedia.org/wiki/Natural_semantic_metalanguage
 
 **Ukrainian morphology**
-* VESUM, `brown-uk/dict_uk` (GPL-3.0): https://github.com/brown-uk/dict_uk
+* VESUM, `brown-uk/dict_uk` (the data under CC BY-NC-SA 4.0, the software under GPL-3.0): https://github.com/brown-uk/dict_uk
 
 **Restricted vocabulary for small models**
 * Eldan R., Li Y. TinyStories, 2023: https://arxiv.org/abs/2305.07759
+
+## 11. License
+
+© 2026 Vitalii Stepanenko.
+
+| What | License |
+|---|---|
+| Code: everything not named below | [Apache-2.0](LICENSE) |
+| Data and docs: `datasets/`, the `.yaml`, `.tsv` and `.txt` files of `nsm/`, `bench/cases/`, and every `.md` page with its pictures | [CC BY 4.0](LICENSE-DATA) |
+| Other people's work: `civilization_books/`, the VESUM and SGJP word forms, the Learn These Words First files | the terms of each source: [third-party material](THIRD-PARTY.md) |
+
+The last row comes first: a file named in THIRD-PARTY.md is not under
+the two licenses above it. The Ukrainian word forms from VESUM do not
+allow commercial use.
