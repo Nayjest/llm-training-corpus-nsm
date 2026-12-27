@@ -948,3 +948,128 @@
     <
   expect: [cuarenta y tres, "43"]
   reject: ["47", "53", "137"]
+
+- id: translate_word
+  skill: translate
+  checks: one word into another language, asked with no text
+  related: [words, meaning]
+  novelty: no record has two languages before datasets 0.18.0; «¿Cómo se dice … en …?» is kept out of the records
+  text: |-
+    > ¿Cómo se dice «perro» en inglés?
+    <
+  expect: [dog]
+  reject: [perro]
+  new_words: [dog]
+
+- id: translate_meaning
+  skill: translate
+  checks: a word of another language explained in the asker's language
+  related: [words, meaning]
+  novelty: «¿Qué significa la palabra …?» is kept out of the records
+  text: |-
+    > ¿Qué significa la palabra inglesa «apple»?
+    <
+  expect: [manzana]
+  reject: [apple]
+  new_words: [inglesa, apple]
+
+- id: translate_sentence_out
+  skill: translate
+  checks: a sentence of the corpus's own scene into English, given after a colon on the request's line
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Traduce al inglés: Ana encontró una cartera.
+    <
+  expect: [Ana found a wallet, Ana found the wallet]
+  reject: [encontró, cartera]
+  new_words: [Traduce, found, a, wallet]
+
+- id: translate_sentence_in
+  skill: translate
+  checks: an English sentence into Spanish
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Traduce al español: Adam found a wallet.
+    <
+  expect: [Adán encontró una cartera, Adam encontró una cartera]
+  reject: [found, wallet]
+  new_words: [Traduce, Adam, found, a, wallet]
+
+- id: translate_question
+  skill: translate
+  checks: a question translated, not answered
+  related: [found_wallet]
+  novelty: a question in quotes after «¿Cómo se dice en inglés …?»
+  text: |-
+    > ¿Cómo se dice en inglés «¿Quién encontró la cartera?»?
+    <
+  expect: [Who found the wallet]
+  reject: [Ana, Adán]
+  new_words: [Who, found, the, wallet]
+
+- id: translate_text_other
+  skill: translate
+  checks: a text in English and a question in Spanish; M 0.17.0 answered "Kate." to such a pair
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Ana had a cat. She gave it to Adam.
+  ask:
+    - q: ¿Quién tiene ahora el gato?
+      expect: [Adán, Adam]
+      reject: [Ana]
+  new_words: [had, a, cat, She, gave, it, to, Adam]
+
+- id: translate_question_other
+  skill: translate
+  checks: a text in Spanish and a question in English, answered in English
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Ana tenía un gato. Se lo dio a Adán.
+  ask:
+    - q: Who has the cat now?
+      expect: [Adam, Adán]
+      reject: [Ana]
+  new_words: [Who, has, the, cat, now, Adam]
+
+- id: translate_answer_in
+  skill: translate
+  checks: a request to answer in another language than the question's
+  related: [give_then_hide]
+  novelty: yes or no asked in Spanish, answered in English
+  text: |-
+    Ana tenía un gato. Se lo dio a Adán.
+  ask:
+    - q: Responde en inglés, ¿tenía Ana un gato?
+      expect: ["yes"]
+      reject: [sí, "no"]
+  new_words: ["yes"]
+
+- id: translate_which_language
+  skill: translate
+  checks: the language a sentence is written in
+  related: [words]
+  novelty: a Polish sentence in quotes
+  text: |-
+    > ¿En qué idioma está escrito «Kot śpi pod stołem»?
+    <
+  expect: [en polaco, polaco]
+  reject: [inglés, ucraniano, español]
+  new_words: [Kot, śpi, pod, stołem]
+
+- id: translate_switch
+  skill: translate
+  checks: the chat goes on in the language of the last turn
+  related: [conversation, geography]
+  novelty: a greeting in Spanish, then a fact asked in English
+  text: |-
+    > ¡Hola!
+    < ¡Hola! ¿Qué quieres preguntar?
+    > What is the capital of Poland?
+    <
+  expect: [Warsaw]
+  reject: [Varsovia]
+  new_words: [What, is, the, capital, of, Poland, Warsaw]
