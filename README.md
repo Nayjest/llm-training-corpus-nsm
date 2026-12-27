@@ -167,6 +167,7 @@ python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang en --types spelling --print 6
 python -m nsm --lang uk --types symbolic --print 4
+python -m nsm --lang uk --types application --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -304,6 +305,7 @@ llm-training-corpus-nsm/
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
 │   │   ├── spelling.py      spelling records: a name or a word letter by letter, case, letters that look alike, ASCII, marks
+│   │   ├── application.py   a concept applied to one of two situations
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -402,6 +404,7 @@ does not grow the alphabet.
 | `spelling` | en, es, pl, uk, de, fr | `> Продиктуй по літерах прізвище «Федорчук».` / `< Ф-е-д-о-р-ч-у-к.` — a word as it is written, not what it means: spelled and built back from its letters, its first, last and nth letter, how many letters and how many of one; capitals and small letters; which Ukrainian and Latin letters look alike, `> Яка латинська літера схожа на українську «В»?` / `< Латинська «B».`; in es and pl ASCII, the marked letters and the word without them | the language's names and lexicon, as they are written; its alphabet, twins and marks |
 | `symbolic` | en, es, pl, uk, de, fr | `> Повтори точно: Цифри такі: 9 1 0 2.` / `< 9 1 0 2.` — symbols as written, in short dialogues: the 79 skills of the symbolic-foundations catalogue — copy and edit a sequence (mirror, reverse, insert, delete, swap, sort), calculate with the result alone or worked out in steps (`27-15=20-10=10 ; 7-5=2 ; 27-15=12`), convert between bases, track and repair brackets, walk a ring a move a turn — and twenty-five of them in words («Скільки буде сім помножити на сім?» / «Сорок дев'ять.»), in digits, or mixed | the task as written (digits, expressions, `n=`/`ins=`/`value=`), worked out again by `nsm.validate` |
 | `talk` | en, es, pl, uk, de, fr | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts, or a scene's feeling told briefly with its cause («Данило розчарувався, бо Ганна не дала йому куртки.»); then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
+| [`application`](docs/records.md#applications) | en, es, pl, uk, de, fr | Two situations, one question about a concept such as a fact, a principle or an experiment. Which situation fits? | the role of each situation |
 | `meaning` | en, es, pl, uk, de, fr | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` in each of three wordings, `> Що таке хліб?` and `> Хто такий лікар?` for a thing or a person, and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що означає «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
@@ -418,7 +421,7 @@ flowchart LR
   P["packs<br/>actions + scenarios"] --> W["world model<br/>plan · story · goals"]
   W --> S["scene<br/>propositions + questions,<br/>no language"]
   S --> R["realize + langs/xx<br/>en · uk · es · pl"]
-  G["26 other record types<br/>arithmetic … spelling"] --> R
+  G["Other record types<br/>arithmetic … application"] --> R
   R --> D["datasets/xx<br/>train · valid · probe"]
   D --> C["checks<br/>audit · validate · guess · tests"]
 ```

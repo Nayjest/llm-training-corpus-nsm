@@ -428,6 +428,13 @@ def explain_ids(e) -> set[str]:
             | {f"ask:{q.kind}" for q in e.questions})
 
 
+def application_ids(r) -> set[str]:
+    """The question, the roles contrasted and the family's shared vocabulary."""
+    if r.match:
+        return {"words:fit", *(f"book:{c.role}" for c in r.cases)}
+    return {r.ask, *r.uses, *r.mentions, *(case.role for case in r.cases)}
+
+
 def spelling_ids(r) -> set[str]:
     """A spelling record says its operation, that the word is a name
     where it is one (a surname where the question calls it «прізвище»),
@@ -445,10 +452,13 @@ def symbolic_ids(r) -> set[str]:
 
 def word_ids(q, quoted: bool = True) -> set[str]:
     """A word record says its operation and the object or verb it asks
-    about. With `quoted`, also what else it quotes: the second word of
+    about. A fit question names every option explicitly. With `quoted`,
+    also count what else a record quotes: the second word of
     two, or all that a quoted sentence's scene says — more than the
     sentence, so a bound for the record's level, not a count of what it
     says."""
+    if q.op == "fit":
+        return {"words:fit", *q.ids}
     return ({f"words:{q.op}"} | ({q.key} if q.key else set())
             | (set(q.ids) if quoted else set()))
 
@@ -557,6 +567,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     asked = word_records.questions(Language.load("uk"), library)
     for op in word_records.OPERATIONS:     # with the object or verb it asks about
         of_op = [q for q in asked if q.op == op]
+        if op == "fit":
+            for q in of_op:
+                count(f"words:fit:{q.key}", "words", word_ids(q, quoted=False))
+            continue
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"words:{op}", "words", word_ids(q, quoted=False))
     for kind in ONE_PASS:                    # the rest, each with a seed of its own
@@ -573,6 +587,20 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
             told = [r for group in by_kind.values() for r in rng.sample(group, min(each, len(group)))]
             for r in told:
                 count(kind, kind, IDS[kind](r))
+            continue
+        if kind == "application":
+            # Each question is a distinct scenario with a small, finite
+            # set of contrasts. Count the question and explicit mentions.
+            # The other role and background vocabulary only bound the layer.
+            by_role = defaultdict(list)
+            for r in told:
+                if r.match:
+                    count(f"{kind}:match:{r.ask}", kind, {f"book:{r.ask}"})
+                elif not r.held:
+                    by_role[r.ask].append(r)
+            for key, cases in by_role.items():
+                for r in rng.sample(cases, min(per, len(cases))):
+                    count(f"{kind}:{key}", kind, {key, *r.mentions})
             continue
         for r in rng.sample(told, min(per, len(told))):
             count(kind, kind, IDS[kind](r))
@@ -1117,4 +1145,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
-       "conversation": conversation_ids, "translate": translate_ids}
+       "conversation": conversation_ids, "translate": translate_ids,
+       "application": application_ids}

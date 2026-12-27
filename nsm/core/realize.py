@@ -248,6 +248,7 @@ class Language:
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
     spelling: dict = field(default_factory=dict)     # a word as written: letters, case, twins
     symbolic: dict = field(default_factory=dict)     # symbol tasks: copies, edits, step traces, brackets
+    application: dict = field(default_factory=dict)  # questions and contrasting situations
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
@@ -355,6 +356,7 @@ class Language:
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
                    words=grammar.get("words", {}), spelling=grammar.get("spelling", {}),
                     symbolic=grammar.get("symbolic", {}),
+                   application=grammar.get("application", {}),
                    games=grammar.get("games", {}),
                    skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}),
                    org_names=grammar.get("org_names", {}),

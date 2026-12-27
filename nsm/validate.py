@@ -234,6 +234,8 @@ them. Each one appeared after a specific flaw in the output.
                 «one and many» whose noun has the wrong form; or what a
                 thing named for something is for, or its name, other
                 than the one `named_for` entry the question says.
+  application   a pair of situations whose question does not select exactly
+                the one named by the answer, read back from the grammar.
   spelling      a spelling record (core/spelling.py) whose answer does
                 not follow from the word or letters it quotes, read as
                 code points: a spelling, the word a spelling makes, the
@@ -293,7 +295,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       episode, geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
-from nsm.core import figure, propername, spelling, symbolic
+from nsm.core import application, figure, propername, spelling, symbolic
 from nsm.core import chatfacts, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
@@ -3773,7 +3775,7 @@ def _definition_problems(lang: Language, card, definition: str, words: frozenset
     # a quote that closes on a comma goes on: «says “Do this,” or»
     if any(not s.isupper() for s in re.findall(r"(?:^|(?<!,)[.”»] |: [“«„])(\w)", definition)):
         found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
-    if not re.search(r"\.[”»]?$|[”»]\.$", definition):
+    if not re.search(r"\.[”»“]?$|[”»“]\.$", definition):
         found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")
     return found
 
@@ -3881,6 +3883,9 @@ def wordings(lang: Language, library: Library) -> list[str]:
     verbs = {forms["inf"] for forms in lang.verbs.values() if "inf" in forms}
     abc, same = lang.words["alphabet"], lang.words.get("same", {})
     neither, sounds = lang.words.get("neither", ""), lang.words["sounds"]
+    clues = {v: k for k, v in lang.words["clues"].items()}
+    headwords = word_records.headwords(lang)
+    banks = {k: {headwords[i] for i in group} for group in word_records.choices() for k in group}
 
     def place(word: str) -> list[int]:
         return [abc.find(same.get(c, c)) for c in word.lower()]     # «Apfel»: a noun's capital
@@ -3891,7 +3896,14 @@ def wordings(lang: Language, library: Library) -> list[str]:
         said = said[2:].rstrip(".")
         quoted = QUOTED.findall(asked)
         letters = [c for c in quoted[0] if c.isalpha()] if quoted else []
-        if q.op == "first_letter":
+        if q.op == "fit":
+            # Recover the clue, the four options and the answer from
+            # the text, independently of q.key and the order of options.
+            clue, _, _ = asked[2:].partition(" [")
+            key = clues.get(clue)
+            right = (key in banks and len(quoted) == 4 and set(quoted) == banks[key]
+                     and said.casefold() == headwords[key].casefold())
+        elif q.op == "first_letter":
             right = letters and said == letters[0].upper()
         elif q.op == "last_letter":
             right = letters and said == letters[-1].upper()
@@ -3950,6 +3962,49 @@ def wordings(lang: Language, library: Library) -> list[str]:
 
 
 LETTERS_SPELT = re.compile(r"[^\W\d_](?:-[^\W\d_])+")     # «Т-к-а-ч-е-н-к-о», as written
+
+
+def applications(lang: Language) -> list[str]:
+    """Read back the options and the question without the generator's answer."""
+    passages = {}
+    labels = word_records.headwords(lang)
+    for source in ("scenes", "clues", "practice", "unseen"):
+        for i, group in enumerate(application.groups(source)):
+            for role in group:
+                if source == "scenes":
+                    texts = lang.application[role]["scenes"]
+                    question = lang.application[role]["ask"]
+                else:
+                    texts = [lang.words[source][role]]
+                    question = lang.words["match"].format(labels[role])
+                for passage in texts:
+                    passages[passage] = ((source, i), question)
+
+    def correct(text: str) -> bool:
+        rows = text.splitlines()
+        if not 4 <= len(rows) <= 6 or not rows[-2].startswith("> "):
+            return False
+        group = set()
+        answers = {}
+        copy = " " + lang.words["copy"]
+        prompt = rows[-2][2:]
+        for letter, line in zip("ABCD", rows[:-2]):
+            passage = line[3:]
+            if not line.startswith(f"{letter}. ") or passage not in passages:
+                return False
+            family, question = passages[passage]
+            if question in answers:
+                return False
+            group.add(family)
+            answers[question] = passage if prompt.endswith(copy) else letter + "."
+        answer = answers.get(prompt.removesuffix(copy))
+        return len(group) == 1 and answer is not None and rows[-1] == "< " + answer
+
+    found = []
+    for _, text in records_of(application, lang):
+        if not correct(text):
+            found.append(f"application: «{text}»")
+    return found
 
 
 def spellings(lang: Language) -> list[str]:
@@ -5042,6 +5097,7 @@ CHECKS = {
     "words": lambda lang, library, seed: wordings(lang, library),
     "spelling": by_lang(spellings),
     "symbolic": by_lang(symbolics),
+    "application": by_lang(applications),
     "meaning": by_lang(meanings),
     "talk": talks,
 }

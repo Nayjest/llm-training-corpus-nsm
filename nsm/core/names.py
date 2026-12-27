@@ -154,9 +154,15 @@ def _split(lang: Language) -> tuple[Pool, Pool]:
             j = owner.setdefault(form, i)
             parent[root(i)] = root(j)
     forced = {n["name"] for n in lang.held_names}
+    # Keep whole homograph families together. Holding Will out also
+    # removes the German exponent of WANT from definitions. Explicitly
+    # held names always take precedence.
+    common = {"de": {"will"}}.get(lang.code, set())
+    reserved = {root(i) for i, (_, entry) in enumerate(entries)
+                if any(form.lower() in common for form in _forms_of(entry))}
     held_roots = {root(i) for i, (_, entry) in enumerate(entries)
                   if _forms_of(entry) & forced
-                  or zlib.crc32(_key(entry).encode()) % HELD_EVERY == 0}
+                  or root(i) not in reserved and zlib.crc32(_key(entry).encode()) % HELD_EVERY == 0}
     train, held = (Pool({"m": [], "f": []}, {"m": [], "f": []}, []) for _ in range(2))
     for i, (kind, entry) in enumerate(entries):
         pool = held if root(i) in held_roots else train

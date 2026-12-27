@@ -2533,7 +2533,12 @@ its own data:
   makes; how many vowels the word has; which of two words comes first
   in a dictionary;
 - a name that says what a thing is for: what «цукорниця» is for («Для
-  цукру»), and what a vessel for sugar is called («Цукорниця»).
+  цукру»), and what a vessel for sugar is called («Цукорниця»)
+- which of four expressions fits a short context (`fit`). Each entry in
+  [the sets of four](../nsm/core/facts/word_choice.yaml) has its own
+  clue under `words.clues`. The choices come from the language's
+  headwords. Each is the answer once. These contexts are separate from
+  the situations used by [applications](#applications).
 
 So the records differ in number from language to language, about
 1,000 each:
@@ -2762,10 +2767,42 @@ numbers in words, the two skills left out, streaming fresh records for training,
 format token costs, the trainability screen and the benchmarks are in
 [Symbolic](symbolic.md).
 
+## Applications
+
+`application` (`nsm/core/application.py`) asks which of two situations
+fits a concept. The first 57 concepts come from the words missing from
+the English 0.6.0 training split in the category-balanced top 200 from
+the book corpus. The first 15 and the remaining 42 are listed in
+[`test_application.py`](../nsm/test_application.py). The layers follow
+dependencies, independently of frequency rank.
+
+```text
+A. Ми зняли з полиці дві книжки, а три залишили там.
+B. Учора в кімнаті було чотири стільці, а сьогодні шість.
+> Де кількість речей збільшилася?
+< B.
+```
+
+Each family in [the facts](../nsm/core/facts/application.yaml) groups
+roles with distinct questions. For each role the language supplies one
+question and two situations in `grammar.yaml`. Crossing the situations
+of each pair of roles gives four records. Each role is the answer once
+in each position. The same two situations never reappear together,
+even in reverse order. The layer covers the two roles and the family's
+background concepts. As in other records, the definitions of that layer
+come first. The usage audit credits the concept named by the question
+and explicit mentions in the situations. Each question has its own
+sample, as each operation does for the clock.
+
+The answer follows from the role of each situation. The validator
+recovers both roles and the question from the language data and checks
+the selected letter. The fit of each authored example to its role
+requires editorial review in each language.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 551 of them
+language's own NSM: every concept card with an explication, 611 of them
 from level 0.5 to level 7, and 68 deeper explications (see [Concepts,
 levels and areas](concepts.md)).
 Each card is asked with its word quoted in each of the language's three

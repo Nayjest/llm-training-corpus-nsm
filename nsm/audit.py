@@ -40,7 +40,7 @@ from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, es
                       geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
-from nsm.core import names, propername, spelling, symbolic
+from nsm.core import application, names, propername, spelling, symbolic
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -699,7 +699,8 @@ WORD_SLOTS = {"first_letter": {"word"}, "last_letter": {"word"}, "letters": {"wo
               "is_question": {"sentence"}, "after": {"letter"}, "before": {"letter"},
               "vowel": {"letter"}, "vowels_in": {"word"}, "spell": {"word"},
               "spelled": {"letters"}, "sooner": {"a", "b"},
-              "for_what": {"word"}, "called": {"what", "for"}}
+              "for_what": {"word"}, "called": {"what", "for"},
+              "fit": {"clue", "0", "1", "2", "3"}}
 VERBS_ASKED = 5           # verbs with `inf`, at least: «thing or action» needs both
 NAMED_FOR = 5             # names that say what a thing is for, at least
 
@@ -719,6 +720,18 @@ def wordings(lang: Language) -> list[str]:
              for key in ("thing", "action") if key in kinds and "kind" in said
              and kinds[key].split()[-1].lower() not in said["kind"].lower()]
     gaps += alphabet(said)
+    clues = said.get("clues", {})
+    terms = [key for group in word_records.choices() for key in group]
+    cards = word_records.headwords(lang)
+    gaps += [f"words fit: missing clue or headword for {key}" for key in terms
+             if not clues.get(key) or key not in cards]
+    if len(set(terms)) != len(terms) or any(len(group) != 4 for group in word_records.choices()):
+        gaps.append("words fit: expected groups of four distinct headwords")
+    for group in word_records.choices():
+        if len({cards.get(k) for k in group}) != len(group):
+            gaps.append(f"words fit: ambiguous alternatives {group}")
+    if len(set(clues.values())) != len(clues) or set(clues) - set(terms):
+        gaps.append("words fit: duplicate or unused clue")
     infs = [forms["inf"] for forms in lang.verbs.values() if "inf" in forms]
     gaps += [f"verb inf «{inf}»: not one word" for inf in infs
              if not word_records.ONE_WORD.fullmatch(inf)]
@@ -740,6 +753,36 @@ MARKED_SLOTS = {"marked": {"what", "word"}, "item": {"letter"}, "strip": {"what"
 # where it asks whether a word is in ASCII (`ascii`)
 ASCII_SLOTS = {"ascii": {"what", "word"}, "ascii_no": {"nth", "letter"}}
 PLACES = 10               # places a spelling record can ask about, at least
+
+
+def applications(lang: Language) -> list[str]:
+    """Every role can be asked about and read back unambiguously."""
+    roles = [role for family in application.families() for role in family["roles"]]
+    gaps = [f"application: repeated role {role}" for role, n in Counter(roles).items() if n > 1]
+    gaps += [f"application: unexpected role {role}" for role in set(lang.application) - set(roles)]
+    seen = set()
+    for role in roles:
+        row = lang.application.get(role, {})
+        ask, scenes = row.get("ask", ""), row.get("scenes", [])
+        if not ask.endswith("?") or len(scenes) != 2:
+            gaps.append(f"application: {role} needs a question and two scenes")
+        for line in (ask, *scenes):
+            if not line.strip() or "\n" in line or line in seen:
+                gaps.append(f"application: missing or ambiguous wording for {role}: «{line}»")
+            seen.add(line)
+    labels = word_records.headwords(lang)
+    for source in ("clues", "practice", "unseen"):
+        groups = application.groups(source)
+        if set(lang.words[source]) != {k for group in groups for k in group}:
+            gaps.append(f"application: incomplete or unused {source}")
+        for group in groups:
+            if len({labels.get(k) for k in group}) != len(group):
+                gaps.append(f"application: ambiguous headwords in {group}")
+        for key, line in lang.words[source].items():
+            if not line.strip() or "\n" in line or line in seen:
+                gaps.append(f"application: missing or reused passage {source}:{key}")
+            seen.add(line)
+    return gaps
 
 
 def spellings(lang: Language) -> list[str]:
@@ -1973,7 +2016,8 @@ def check(code: str) -> list[str]:
                        + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
-                       + wordings(lang) + spellings(lang) + symbolics(lang) + defining(lang)
+                       + wordings(lang) + spellings(lang) + symbolics(lang) + applications(lang)
+                       + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

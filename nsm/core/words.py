@@ -57,16 +57,18 @@ from __future__ import annotations
 import random
 import re
 from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
 
 from nsm.concepts import world_ids
-from nsm.core import arithmetic, names
+from nsm.core import arithmetic, meaning, names, yamlio
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, generate, shown_traits
 
 OPERATIONS = ("first_letter", "last_letter", "letters", "many", "kind",
               "sentence_words", "is_question",
               "after", "before", "vowel", "vowels_in", "spell", "spelled", "sooner", "size",
-              "for_what", "called")
+              "for_what", "called", "fit")
 # what «річ», "a thing", is said of: an object one handles, by its first class
 THINGS = frozenset({"thing", "toy", "clothes", "container", "furniture"})
 MANY = (2, 5)             # «дві груші», «п'ять груш»: the two plural forms
@@ -79,13 +81,40 @@ ONE_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")      # «м'яч», not 
 class Question:
     op: str
     text: str             # the word, the sentence or the letter asked about
-    key: str = ""         # the object or verb it is the word for; a sentence has none
-    n: int = 0            # `many`: how many; `for_what`, `called`: which `named_for`
+    key: str = ""         # the object, verb or concept the question is about
+    n: int = 0            # count, index in named_for, or index in choices
     thing: bool = True    # `kind`: a thing or an action
     tags: frozenset[str] = frozenset()     # a sentence: the traits its scene shows
     other: str = ""       # `sooner`: the second word
     ids: frozenset[str] = frozenset()      # what else it says, for its level: a
                                            # sentence's scene, `sooner`'s second word
+
+
+@cache
+def choices() -> tuple[tuple[str, ...], ...]:
+    path = Path(__file__).with_name("facts") / "word_choice.yaml"
+    return tuple(tuple(r["choices"]) for r in yamlio.loads(path.read_text(encoding="utf-8")))
+
+
+def headwords(lang: Language) -> dict[str, str]:
+    """Local headwords for the selected senses, including primitive exponents."""
+    names = {e.id: e.word for e in meaning.entries(lang.code)}
+    forms = lang.words["book_words"]
+    result = {}
+    for group in choices():
+        for key in group:
+            sense, = meaning.concepts().world[f"book:{key}"]
+            if key in forms or sense in names:
+                result[key] = forms[key] if key in forms else names[sense]
+    return result
+
+
+def fits(lang: Language) -> list[Question]:
+    """Choose a headword from a situation. One correct answer per slot per set."""
+    clues = lang.words["clues"]
+    return [Question("fit", clues[key], key, i, ids=frozenset(f"book:{k}" for k in group),
+                     tags=frozenset({"book:practice"}))
+            for i, group in enumerate(choices()) for key in group]
 
 
 def questions(lang: Language, library: Library) -> list[Question]:
@@ -108,7 +137,7 @@ def questions(lang: Language, library: Library) -> list[Question]:
                   Question("is_question", asked, tags=tags, ids=ids)]
     found += [Question(op, named["word"], n=i, ids=_named_ids(lang, named))
               for i, named in enumerate(lang.words["named_for"]) for op in ("for_what", "called")]
-    return found + alphabet_questions(lang, nouns)
+    return found + alphabet_questions(lang, nouns) + fits(lang)
 
 
 def _named_ids(lang: Language, named: dict) -> frozenset[str]:
@@ -195,6 +224,16 @@ def records(lang: Language, library: Library) -> list[tuple[Question, str]]:
 def render(lang: Language, q: Question) -> str:
     said = lang.words
     abc = said["alphabet"]
+    if q.op == "fit":
+        words = headwords(lang)
+        # Vary distractor order without moving the correct option.
+        group = list(choices()[q.n])
+        position = group.index(q.key)
+        group.remove(q.key)
+        random.Random(f"fit/{q.key}").shuffle(group)
+        group.insert(position, q.key)
+        question = said["fit"].format(*[words[k] for k in group], clue=q.text)
+        return f"> {question}\n< {capitalized(words[q.key])}."
     if q.op == "many":
         word = lang.objects[q.key]
         question = said["many"].format(one=lang.counted_word(word, "nom", 1),
