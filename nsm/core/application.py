@@ -42,6 +42,11 @@ class Record:
         return self.source != "scenes"
 
     @property
+    def frame(self) -> int:
+        """Which wording asks for a passage. The third names an example."""
+        return random.Random(self.draw).randrange(3)
+
+    @property
     def tags(self) -> frozenset[str]:
         return frozenset({"book:validation" if self.held else "book:practice"})
 
@@ -107,7 +112,7 @@ def render(lang: Language, r: Record, labels: dict[str, str] | None = None) -> s
     if r.match:
         labels = labels or words.headwords(lang)
         frames = [lang.words["match"], *lang.words["match_also"]]
-        question = random.Random(r.draw).choice(frames).format(labels[r.ask])
+        question = frames[r.frame].format(labels[r.ask])
         passages = [lang.words[r.source][c.role] for c in r.cases]
     else:
         question = lang.application[r.ask]["ask"]

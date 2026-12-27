@@ -97,7 +97,10 @@ def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
         "arithmetic": arithmetic.records(lang, Library.load(), random.Random(0)),
         # a card's own definition: a deeper one is said at a level of its own,
         # which the card alone does not tell (`concepts.conversation_ids`)
-        "meaning": [(e, text) for e, _, text in meaning.records(lang) if e.index == 0],
+        # Ukrainian chat stays in Cyrillic. Latin code names still have
+        # their own definition records outside the conversation pool.
+        "meaning": [(e, text) for e, _, text in meaning.records(lang)
+                    if e.index == 0 and not (lang.code == "uk" and e.id in {"ascii", "python"})],
         "calendar": calendar.records(lang),
         "clock": clock.records(lang),
         "known": known.records(lang),

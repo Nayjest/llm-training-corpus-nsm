@@ -75,7 +75,12 @@ class Application(unittest.TestCase):
             pairs.add(pair)
             ids = concepts.application_ids(r)
             self.assertTrue({a.role, b.role, r.ask} <= ids)
-            self.assertTrue(all(c.cards[k].explication for k in ids))
+            for k in ids:
+                if k.startswith("context:"):
+                    self.assertTrue(c.says(k))
+                    self.assertTrue(all(c.cards[card].explication for card in c.says(k)))
+                else:
+                    self.assertTrue(c.cards[k].explication)
             self.assertGreaterEqual(concepts.level_of(ids, c), c.levels[r.ask])
         self.assertTrue(TARGETS <= {k for k, _ in counts})
         for key in TARGETS:
