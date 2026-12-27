@@ -117,6 +117,18 @@ told of people named from those. Ukrainian draws a name no Ukrainian
 list attests, but Wikidata knows as a given name (Аманда, Джошуа), for
 one person in five (`naming.rare`).
 
+A record with two languages ([translation](proposals/translation.md))
+tells of the same people in both: each person is drawn a first name
+that both languages' lists write alike, said in each language's own
+forms («Адамові», "Adam"), and no surname or title (`names.same_names`,
+`names.told_both`). A name is found in the other list by its letters
+with the accents left out; a language in another script says how its
+names are written in Latin letters in `translate: latin` (Ukrainian, by
+the passport rules of 2010), so «Ілона» meets "Ilona" and «Інес» meets
+«Inés». Neither name of a pair is held out. Each pair of languages
+shares 34–423 names of each gender, and `nsm.audit` wants at least
+`CAST` of each.
+
 The `propername` records are about the names themselves: which word
 is the first name, a child's surname, a name in each case, a greeting
 in the vocative ([Record types](records.md#proper-names)).

@@ -3572,3 +3572,19 @@
         progressions_words:
           words: ["¿Qué número sigue: {seq}?", "Los números van así: {seq}. ¿Cuál es el siguiente?"]
           digits: ["¿Qué número sigue: {seq}? Responde con palabras.", "Di con palabras el número siguiente: {seq}."]
+  translate:
+    # records with two languages (core/translate.py): a scene told in one
+    # language, then again in another. Each language as this one names
+    # it: `in` — «dilo en inglés», `into` — «tradúcelo al inglés», `of` —
+    # «la palabra inglesa»
+    languages:
+      uk: {in: en ucraniano, into: al ucraniano, of: ucraniana}
+      en: {in: en inglés, into: al inglés, of: inglesa}
+      es: {in: en español, into: al español, of: española}
+      pl: {in: en polaco, into: al polaco, of: polaca}
+    # the request before the text, on a line of its own
+    ask: ["Tradúcelo {into}.", "Traduce este texto {into}.", "¿Puedes traducir esto {into}?"]
+    # the request after the text
+    after: ["Tradúcelo {into}.", "¿Cómo sería {in}?", "Dilo {in}, por favor."]
+    # one sentence asked of, in quotes
+    say: ["¿Cómo se traduce «{s}» {into}?", "Traduce «{s}» {into}.", "Di «{s}» {in}."]

@@ -3517,3 +3517,19 @@
         progressions_words:
           words: ["What number comes next: {seq}?", "The numbers go {seq}. What comes next?"]
           digits: ["What number comes next: {seq}? Answer in words.", "Say the next number in words: {seq}."]
+  translate:
+    # records with two languages (core/translate.py): a scene told in one
+    # language, then again in another. Each language as this one names
+    # it: `in` — "say it in English", `into` — "translate into English",
+    # `of` — "the English word"
+    languages:
+      uk: {in: in Ukrainian, into: into Ukrainian, of: Ukrainian}
+      en: {in: in English, into: into English, of: English}
+      es: {in: in Spanish, into: into Spanish, of: Spanish}
+      pl: {in: in Polish, into: into Polish, of: Polish}
+    # the request before the text, on a line of its own
+    ask: ["Translate this {into}.", "Please translate this text {into}.", "Can you translate this {into}?"]
+    # the request after the text
+    after: ["Translate that {into}.", "How would that be {in}?", "Now say the same {in}."]
+    # one sentence asked of, in quotes
+    say: ["How would you say “{s}” {in}?", "Translate “{s}” {into}.", "What is “{s}” {in}?"]

@@ -126,6 +126,38 @@ def naming(lang: Language) -> list[str]:
     return gaps
 
 
+def translating(lang: Language) -> list[str]:
+    """What records with two languages need (core/translate.py): every
+    language named, with `in`, and `into` where a request says it; each
+    request with the slots it fills and no other; `latin` written in
+    Latin letters; and enough first names this language and each other
+    list alike for a record's people (`names.CAST` of each gender)."""
+    spec = lang.translate
+    gaps = []
+    named = spec.get("languages", {})
+    requests = {key: spec.get(key, []) for key in ("ask", "after", "say")}
+    wanted = {"in"} | ({"into"} if any("{into}" in r for rs in requests.values() for r in rs) else set())
+    for code in Language.available():
+        gaps += [f"translate: languages: {code} has no `{w}`" for w in sorted(wanted)
+                 if w not in named.get(code, {})]
+    for key, found in requests.items():
+        if not found:
+            gaps.append(f"translate: no `{key}` request")
+        allowed = {"in", "into", "s"} if key == "say" else {"in", "into"}
+        for r in found:
+            slots = set(re.findall(r"\{(\w+)\}", r))
+            if slots - allowed or not slots & {"in", "into"} or (key == "say") != ("s" in slots):
+                gaps.append(f"translate: {key}: «{r}»")
+    gaps += [f"translate: latin: {c} → {v!r}" for c, v in spec.get("latin", {}).items()
+             if not re.fullmatch(r"[a-z]*", v)]
+    for code in Language.available():
+        if code != lang.code:
+            pairs = names.same_names(lang, Language.load(code))
+            gaps += [f"translate: {len(pairs[g])} {g} names alike in {lang.code} and {code}"
+                     for g in "mf" if len(pairs[g]) < names.CAST]
+    return gaps
+
+
 # the kinds of proper-name records every language has; `case` only one that
 # declines a name
 PROPERNAME_KINDS = ("parts", "family", "address")
@@ -1921,7 +1953,7 @@ def check(code: str) -> list[str]:
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
-    gaps += naming(lang) + propernaming(lang)
+    gaps += naming(lang) + propernaming(lang) + translating(lang)
 
     # names, and the family and work called by their words as by names:
     # «мама», «лікарка»

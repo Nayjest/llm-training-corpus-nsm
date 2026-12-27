@@ -247,5 +247,49 @@ def _masked(text: str, people: dict[int, names.Called], variants: dict[str, str]
     return re.sub(r"[\w'’]+(?= @)|(?<=@ )[\w'’]+", "~", text)
 
 
+class SameNames(unittest.TestCase):
+    """A record with two languages tells of the same people in both: a
+    first name both lists write alike, each in its own forms."""
+
+    def test_a_pair_is_one_name_of_one_gender(self):
+        for a in LANGS:
+            for b in LANGS:
+                if a == b:
+                    continue
+                la, lb = Language.load(a), Language.load(b)
+                found = names.same_names(la, lb)
+                self.assertGreaterEqual(min(map(len, found.values())), names.CAST, (a, b))
+                for g, pairs in found.items():
+                    for x, y in pairs:
+                        self.assertEqual((x["gender"], y["gender"]), (g, g))
+                        self.assertEqual(names.same_key(la, x["name"]), names.same_key(lb, y["name"]))
+
+    def test_found_across_scripts(self):
+        uk, en = Language.load("uk"), Language.load("en")
+        self.assertEqual(names.same_key(uk, "Ілона"), names.same_key(en, "Ilona"))
+        self.assertEqual(names.same_key(Language.load("es"), "Inés"), names.same_key(uk, "Інес"))
+
+    def test_no_held_out_name(self):
+        for a in LANGS:
+            for b in LANGS:
+                if a != b:
+                    la, lb = Language.load(a), Language.load(b)
+                    held_a, held_b = names.held_forms(la), names.held_forms(lb)
+                    for x, y in (p for ps in names.same_names(la, lb).values() for p in ps):
+                        self.assertFalse(names._forms_of(x) & held_a or names._forms_of(y) & held_b)
+
+    def test_a_scene_told_twice_of_the_same_people(self):
+        library = Library.load()
+        uk, en = (names.marked(Language.load(c)) for c in ("uk", "en"))
+        pairs = {(x["name"], y["name"]) for ps in names.same_names(uk, en).values() for x, y in ps}
+        for i in range(20):
+            scene = generate(library, seeded("same", i), "found_wallet")
+            a, b = uk.render(scene, rng=seeded("same", i, "told")), en.render(scene, rng=seeded("same", i, "told"))
+            told_a, told_b = names.told_both(uk, a, en, b, seeded("same", i, "names"))
+            self.assertIsNone(GLAGOLITIC.search(told_a + told_b))
+            said = [(x, y) for x, y in pairs if re.search(rf"\b{x}\b", told_a) and re.search(rf"\b{y}\b", told_b)]
+            self.assertTrue(said, (told_a, told_b))
+
+
 if __name__ == "__main__":
     unittest.main()
