@@ -223,6 +223,9 @@ class Scenario:
     langs: list = field(default_factory=list)      # told only in these: one calendar's holiday
     genders: dict = field(default_factory=dict)    # {W: f}; {B: A}: the other gender than A's
     asks: str = ""                                 # a step one branch takes, asked in each
+    # its people are children, with no parent among them to say so: no
+    # adult way of naming them («monsieur Wassermann» put out his shoes)
+    children: bool = False
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -232,7 +235,8 @@ class Scenario:
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
                    r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {},
-                   r.get("langs") or [], r.get("genders") or {}, r.get("asks", ""))
+                   r.get("langs") or [], r.get("genders") or {}, r.get("asks", ""),
+                   bool(r.get("children")))
 
 
 @dataclass(slots=True)

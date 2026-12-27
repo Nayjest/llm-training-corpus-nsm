@@ -28,10 +28,21 @@ one name's form is another's nominative (Jan → Jana, Олександр →
 `nsm/langs/de` and `nsm/langs/fr` `first_names.yaml` and `surnames.yaml`
 were written by hand from common knowledge of the names, not exported
 from a public list, so they carry no frequencies and have no row in the
-table above. They follow the filters of `export.py` (no hyphenated
-names, none under three letters, none that is an ordinary word of the
-language), applied by hand and checked against the language's own files.
-An export from public lists can replace them later.
+table above.
+
+| language | men's names | women's names | surnames |
+|---|---|---|---|
+| de | 820 | 820 | 6,000 |
+| fr | 820 | 820 | 6,000 |
+
+They follow the filters of `export.py` (no hyphenated names, none under
+three letters, none that is an ordinary word of the language), applied
+with a hand-written list of ordinary words and checked against the
+language's own files. Surname particles written apart («Le Gall», «Da
+Silva») are left out. Where more names were written down than the lists
+hold, those that also occur in the en, es or pl lists were taken first.
+Single spellings have not been checked against a source; an export from
+public lists can replace these files later.
 
 ## Rebuilding
 

@@ -24,6 +24,7 @@ held out: train never meets it, and `probe` tells stories of it.
 
 from __future__ import annotations
 
+import functools
 import random
 import re
 import unicodedata
@@ -322,7 +323,15 @@ def context(scene) -> str:
     from nsm.core.story import FAMILY, Concept
     kin = any(e.concept is Concept.PERSON and e.object in FAMILY
               for p in scene.props for e in p.args.values())
-    return "child" if kin else ""
+    # a scenario of children with no parent in it says so (`children`)
+    return "child" if kin or scene.pattern in _children() else ""
+
+
+@functools.cache
+def _children() -> frozenset[str]:
+    """The scenarios whose people are children (`children: true`)."""
+    from nsm.core.story import Library
+    return frozenset(name for name, s in Library.load().scenarios.items() if s.children)
 
 
 # --- the text ----------------------------------------------------------------
@@ -350,7 +359,8 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
     starts. A line the euphony has been through goes through it again
     for the names now there: first a word it changed next to a marker
     («й» for «і») is put back, so it chooses again («Оля і Ярослав»).
-    A line it has not been through, it does not touch."""
+    A line it has not been through, it does not touch. A quote of an
+    earlier line is that line as it was told (`_quotes_out`)."""
     if not MARKER.search(text):
         return text
     said: set[int] = set()
@@ -367,17 +377,62 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
             form = form[:1].upper() + form[1:]
         return form
 
-    lines = []
+    lines: list[str] = []
+    turns: list[tuple[str, str]] = []      # each earlier line with a name, marked and told
     for line in text.split("\n"):
         if MARKER.search(line):
+            marked = line
             euphonic = lang._euphonic(line) == line
+            line, quotes = _quotes_out(line, turns)
             if euphonic:
                 line = _undone(lang, line, near, variants)
             line = MARKER.sub(written, line)
             if euphonic:
                 line = lang._euphonic(line)
+            for n, quote in enumerate(quotes):
+                line = line.replace(chr(QUOTE + n), quote)
+            turns.append((marked, line))
         lines.append(line)
     return "\n".join(lines)
+
+
+TURN = re.compile(r"^[<>] ")            # a chat turn's mark, before what is said
+QUOTE = 0xE000                          # where the n-th quote of an earlier line waits for its words
+QUOTES = "\"«»‹›“”„‟‘‚"                # quotation marks; ’ and ' are apostrophes too
+
+
+def _quotes_out(line: str, turns: list[tuple[str, str]]) -> tuple[str, list[str]]:
+    """The line with each quote of an earlier line taken out, and the
+    words each quote is said in: the earlier line as it was told, without
+    its turn mark and its stop. A chat quotes a question in the language
+    it was asked in, which need not be the line's: «Est-ce qu'Anne a un
+    chien ?» quoted in a Spanish line keeps the French elision, and a
+    name said in full the first time stays in full. A quote follows an
+    opening quotation mark; one that turns the earlier line's own marks
+    into inner ones turns them in its told words too."""
+    quotes: list[str] = []
+    for marked, told in sorted(turns, key=lambda t: len(t[0]), reverse=True):
+        body, said = TURN.sub("", marked), TURN.sub("", told)
+        if body[-1:] in "?!.":
+            body = body[:-1]
+            said = said[:-1] if said[-1:] == marked[-1:] else said
+        first = MARKER.search(body)
+        if not first or first.group(0) not in line or not MARKER.sub("", body).strip(" .,?!"):
+            continue                       # not in the line, or a name alone: no quote to tell
+        pattern = "".join("[^\\w\\s]" if _quotes(c) else re.escape(c) for c in body)
+        for m in reversed(list(re.finditer(f"(?<!\\w)({pattern})(?!\\w)", line))):
+            before = line[:m.start()].rstrip()
+            if not before or not _quotes(before[-1]):
+                continue
+            inner = {a: b for a, b in zip(body, m.group(1)) if a != b}
+            quotes.append(said.translate(str.maketrans(inner)))
+            line = line[:m.start()] + chr(QUOTE + len(quotes) - 1) + line[m.end():]
+    return line, quotes
+
+
+def _quotes(c: str) -> bool:
+    """A quotation mark, an inner one too; not an apostrophe."""
+    return c in QUOTES
 
 
 def _near(variants: dict[str, str]) -> tuple[re.Pattern, re.Pattern]:
