@@ -311,8 +311,8 @@ list, has no `via` and draws half `words`):
   answer, and that carries it over: in a small model trained on every
   problem in digits and four in five of them in words, the problems
   never said in words are answered in words by 0–80% with words alone
-  (none of the products of the table), by 7–94% with the other two
-  forms, and by 53–100% asked `via`
+  (none of the products of the table), by 6–91% with the other two
+  forms, and by 66–99% asked `via`
   ([experiments/notation](../experiments/notation/README.md)).
 
 A question answers in the form its numbers are said in unless it asks

@@ -1,0 +1,37 @@
+# Notation transfer: results
+
+Written by `python -m experiments.notation.analyze` from `results/`. Exact match of the whole answer at the last step, in percent: the mean of the seeds, their range in brackets.
+
+## 1. Which form carries a problem from digits to words (Ukrainian)
+
+### held out, in words
+
+| arm | seeds | `add_small` | `sub_small` | `mul_table` | `add_100` |
+|---|---:|---:|---:|---:|---:|
+| words | 2 | 43.2 (38–48) | 35.5 (32–39) | 0.0 (0–0) | 79.7 (76–83) |
+| bridge | 2 | 82.1 (79–85) | 91.2 (89–94) | 5.5 (4–7) | 83.6 (81–86) |
+| via | 2 | 96.1 (95–97) | 88.2 (83–93) | 15.7 (14–17) | 90.7 (89–93) |
+
+### shown in words
+
+| arm | seeds | `add_small` | `sub_small` | `mul_table` | `add_100` |
+|---|---:|---:|---:|---:|---:|
+| words | 2 | 99.9 (100–100) | 80.4 (80–81) | 98.8 (98–100) | 85.9 (83–89) |
+| bridge | 2 | 99.2 (98–100) | 94.5 (94–95) | 97.6 (96–99) | 88.0 (87–89) |
+| via | 2 | 99.3 (99–100) | 92.0 (87–97) | 99.4 (99–100) | 91.8 (89–94) |
+
+### held out, via digits
+
+| arm | seeds | `add_small` | `sub_small` | `mul_table` | `add_100` |
+|---|---:|---:|---:|---:|---:|
+| words | 2 | 0.0 (0–0) | 0.0 (0–0) | 0.0 (0–0) | 0.0 (0–0) |
+| bridge | 2 | 0.0 (0–0) | 0.0 (0–0) | 0.0 (0–0) | 0.0 (0–0) |
+| via | 2 | 98.9 (98–100) | 94.4 (94–95) | 65.8 (53–79) | 94.4 (94–95) |
+
+### held out, in digits
+
+| arm | seeds | `add_small` | `sub_small` | `mul_table` | `add_100` |
+|---|---:|---:|---:|---:|---:|
+| words | 2 | 99.2 (98–100) | 97.7 (96–99) | 100.0 (100–100) | 91.9 (90–94) |
+| bridge | 2 | 99.9 (100–100) | 99.4 (99–100) | 100.0 (100–100) | 90.7 (90–92) |
+| via | 2 | 99.7 (99–100) | 99.3 (99–100) | 100.0 (100–100) | 97.2 (97–97) |

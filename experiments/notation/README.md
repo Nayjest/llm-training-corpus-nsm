@@ -38,14 +38,14 @@ steps at batch 256, one optimiser; exact match of the whole answer,
 ## Results
 
 [results.md](results.md), written by [`analyze.py`](analyze.py). Held
-out of words, asked in words (the first seeds; the rest follow):
+out of words, asked in words, the mean of two seeds:
 
 | arm | `add_small` | `sub_small` | `mul_table` | `add_100` |
 |---|---:|---:|---:|---:|
 | `words` | 43 | 36 | **0** | 80 |
-| `bridge` | 85 | 94 | 7 | 81 |
-| `via`, answered in words | 95 | 83 | 14 | 89 |
-| `via`, asked `via` | **100** | **95** | **53** | **94** |
+| `bridge` | 82 | 91 | 6 | 84 |
+| `via`, answered in words | 96 | 88 | 16 | 91 |
+| `via`, asked `via` | **99** | **94** | **66** (53, 79) | **94** |
 
 In digits the same held-out problems are right 90–100% in every arm, and
 the problems shown in words lose nothing in any arm.
@@ -54,11 +54,12 @@ the problems shown in words lose nothing in any arm.
   digits every time, it never answers in words: 0%. The sums it partly
   works out from the words it knows.
 - **The bridges carry what can be computed, not facts.** Sums and
-  differences rise to 81–94%; the eight held-out products to 7%.
+  differences rise to 82–91%; the eight held-out products to 6%.
 - **Writing the digits first carries the facts too.** Asked to work in
   digits first, the model reads the words as digits, recalls the product
-  and says it in words: 53% of the held-out products, 94–100% of the
-  rest. The digit skill is a line of the words answer, as a prerequisite
+  and says it in words: 66% of the held-out products, 94–99% of the
+  rest. Answered straight in words they stay at 16%: the next test asks
+  whether the digit line can be dropped once learned. The digit skill is a line of the words answer, as a prerequisite
   is a line of its target's solution (paper §3.2).
 
 So the generator draws the `via` form for every kind in words whose
