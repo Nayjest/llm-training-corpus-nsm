@@ -2,7 +2,7 @@
 
 Eighteen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F33)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F35)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through
@@ -33,12 +33,12 @@ the skills on top of its four-language text.
 | 15 | **Spread the skills over the whole run under a strict mastery gate.** No final phase, no blocks. | Gated 61.0 skills, even 58.0, at the same cost to the text. A final phase passes 63.7 at ten times the cost; blocks pass 43.3 and forget 16.7 (F23) | `[skills] schedule = "gated"` |
 | 16 | **Never let a wrong answer into the data.** | Records with wrong answers cost 3.1–3.3 points of the text's number answers (F25) | the validator answers every question again from the text |
 | 17 | **Keep the skills in every phase of training.** A phase without them erases them. | The chat model's chat phase, 2% more steps on the corpus's records alone, takes the recipe from 71.0 to 40.7 skills in the chat template; answers of several steps fall from about 1.00 to 0.00. Turns already ended without it (F28) | `qwen3-s-c` and `qwen3-m-c`: skill rows in the chat phase at the main phase's share (#414); after it 83–86 of 104 kinds pass in the template (M 90) |
-| 18 | **Let an answer in words write the digits first.** A fact seen only in digits reaches words through that line, not without it. | Products of the table trained in digits and never shown in words: 0% right in words with words alone, 6% with the old bridges, 66% when the answer writes the problem in digits first («10*4=40, тобто сорок»). Dropping the line once learned brings nothing straight into words (F29, F30) | the `via` form of 17 kinds in words, `nsm/core/symbolic/words.py` (#418) |
+| 18 | **Let an answer in words write the digits first.** A fact seen only in digits reaches words through that line, not without it. | Products of the table trained in digits and never shown in words: 0% right in words with words alone, 6% with the old bridges, 66% when the answer writes the problem in digits first («10*4=40, тобто сорок»). Dropping the line once learned brings nothing straight into words, nor does a model eight times the size (F29, F30, F34) | the `via` form of 17 kinds in words, `nsm/core/symbolic/words.py` (#418) |
 
 ## What is still open
 
-- A fact seen only in digits, answered straight in words: 9–20% at 0.8M with any form, including `via` with its line dropped (F29, F30). Whether a bigger model internalises the line is untested.
-- The main model's budget: the recipe of rule 14 re-reads the release 30 times and takes 3.4 hours on one RTX 3090, against 20 minutes for 10 epochs without skills. A fresh pool, a budget in steps and cheaper skill checks are being measured against abilities, to pick the point where the gains flatten.
+- A fact seen only in digits, answered straight in words: 9–20% at 0.8M with any form, including `via` with its line dropped (F29, F30), and 3–17% at 6.4M (F34, one seed). Whether the main model with the `via` form answers held-out facts in words is measurable cleanly from datasets 0.20.0, which keeps the probe's facts out of the release's steps (#432).
+- The main model's budget: the recipe of rule 14 re-reads the release 30 times and takes 3.6–4.0 hours on one RTX 3090. One pass over a fresh pool takes 24 minutes for 198 of 495 bench cases and 40 skills, 68 minutes at three times the steps for 237 and 65, and the gains flatten near that hour (F35). M at an hour is not measured.
 - More epochs repeat the same text: from 10 to 40 epochs text alone answers 5.1 points more and models the text 14 thousandths of a bit worse, and the skills only slow that (F27). Whether more distinct text gives the answers without the cost is untested.
 - Eight skills the recipe does not pass at 128,000. Three are answers one pass cannot compute (`mul_large`, `binary_enc`, `div_mod`); their written-steps kinds pass, so the chat models leave the answer-only kinds out (`[skills] limits`, #414). Five need more records (`is_prime`, `ring_multiturn`, `digit_prod`, `hex_dec`, `gcd_small`). Five kinds in words do not pass either, `sub_small_words` and `div_mod_words` among them. The same eight stay at 30 and 40 epochs of text.
 - The chat model's chat phase: with skill rows it keeps the skills (rule 17), but at 3,233 steps of loss on answers alone it raises the text's bits from 0.236 to 0.350 a character and gains no answers. A phase near its old length (about 700 steps) is untested.

@@ -63,6 +63,10 @@ def main() -> None:
         if runs:
             text += (f"\n## 2. Dropping the `via` line, products of 2 to 12 ({lang})\n\n"
                      + table(runs))
+    runs = load(HERE / "results" / "v3", "uk")
+    if runs:
+        text += ("\n## 3. The second test at eight times the size: 8 layers × 256, 6.4M (uk)\n\n"
+                 + table(runs))
     (HERE / "results.md").write_text(text, encoding="utf-8")
     print(text)
 

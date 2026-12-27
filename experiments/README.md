@@ -36,7 +36,8 @@ approval before it runs.
 | #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps, decidable prompts and wider generators teach all but one of the fourteen left: 80 of 81 (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
-| #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30) |
+| #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
+| #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
@@ -454,6 +455,45 @@ are optimiser steps at batch 256.
   Multiplying the final normalized state by four improved exact answers
   and bench on both seeds after one epoch on a local corpus snapshot.
   The full schedule and the current release still need a paired comparison.
+- **F34. Eight times the size does not internalise the digit line
+  either.** F30's test in Ukrainian at 8 layers × 256 (6.4M parameters
+  against 0.8M), the same data and steps, one seed
+  ([notation](notation/README.md#third-test-eight-times-the-size)).
+  Held-out products answered straight in words:
+  - `drop`: 9%;
+  - the bridges: 17%;
+  - `via`: 3%.
+
+  That is within the small model's 9–20%. Asked `via`, the `via` arm
+  answers 13%, against 43% at 0.8M, while its held-out sums stay at 90%
+  and every held-out problem in digits at 99–100%. With 10 facts a fact
+  is 10 points, so one seed tells only the direction: room does not
+  carry a fact from digits into words, and the bigger model leans on the
+  digit line less, not more. The corpus shows every kind in words and
+  draws `via` for 17 of them (#418), so nothing in it changes.
+- **F35. With skill rows in the chat phase the chat models keep the
+  skills and gain in every column; the gains flatten near an hour of
+  training.** Two runs ([training/README](../training/README.md#the-chat-models-with-the-skills-recipe-414-on-datasets-0170)):
+  - **The release recipe (#433).** 30 epochs of text, 128,000 records a
+    skill under the strict gate, skill rows in the chat phase, datasets
+    0.17.0 in four languages. S (8.9M, three seeds, 3.6–4.0 hours on an
+    RTX 3090) passes 83–86 of 104 kinds in the chat template after the
+    chat phase, against 3 for the model of #411, and 249–261 of the
+    bench's 495 cases, against 205 (214.3 for the same 10-epoch recipe
+    with digits split, three seeds). Valid rises 8 points and the answers
+    that say a number 25. M (17.3M, one seed) passes 90 kinds and 265
+    cases, against 8 and 237. Before the chat phase the text's records
+    without numbers cost what they did without skills (0.232 bits a
+    character). The chat phase, 3,233 steps with the loss on answers
+    alone, raises the text's bits from 0.236 to 0.350 and gains no case
+    (S 255 → 256, M 278 → 265).
+  - **The curve (#443).** One pass over a fresh pool, datasets 0.19.0 in
+    six languages, one seed each: S in 24 minutes passes 198 cases and 40
+    kinds; M on S's data in 33 minutes, 212 and 53; S at three times the
+    steps in 68 minutes, 237 and 65. From 24 to 68 minutes S gains about
+    a case a minute; from there to the release recipe's 225 minutes
+    (other data, so roughly) one case every eight minutes. The knee is
+    near an hour of S. M at an hour is not measured.
 
 ## Rules for every experiment
 

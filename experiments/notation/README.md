@@ -101,3 +101,31 @@ question (0%). At this size a fact seen only in digits comes out in
 words when the model writes the digits first, and only then.
 
     python -m experiments.notation.run --arm drop --seed 0 --lang en --skills add_small,mul_table --table 12 --out experiments/notation/results/v2/drop_en_s0.json
+
+## Third test: eight times the size
+
+Does a bigger model internalise the line? The second test again, in
+Ukrainian, at 8 layers × 256 (`--dim 256 --layers 8 --heads 8`, 6.4M
+parameters against 0.8M), the same data and 8,000 steps, one seed.
+Held-out problems asked in words:
+
+| arm | `add_small` | products | products, asked `via` |
+|---|---:|---:|---:|
+| `bridge` | 98 | 17 | — |
+| `via`, answered in words | 90 | 3 | **13** |
+| `drop` | 94 | 9 | — |
+
+In digits the held-out problems stay at 99–100%, and the problems shown
+in words at 100%. Answered straight in words, the products are within
+the small model's 9–20%: size does not internalise the line. Asked
+`via`, the bigger model answers fewer of them, 13% against 43%, while its
+sums stay at 90%. A likely reading: with room to spare it recalls each
+words question it saw whole instead of reading it as digits, and a
+held-out question has nothing to recall. One seed and 10 facts, so a
+fact or two either way. A fact the text should say in words has to be
+shown in words, or written in digits first in the answer; a bigger model
+does not fill that gap by itself.
+
+    python -m experiments.notation.run --arm drop --seed 0 --lang uk --skills add_small,mul_table --table 12 --dim 256 --layers 8 --heads 8 --out experiments/notation/results/v3/drop_uk_s0.json
+
+About 40–90 minutes a run on the shared laptop GPU.

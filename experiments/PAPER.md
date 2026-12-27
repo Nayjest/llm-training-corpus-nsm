@@ -2,7 +2,7 @@
 
 *Draft. Every number comes from the result files of the experiments it
 names; [RESULTS.md](RESULTS.md) has the same findings as eighteen practical
-rules, and [README.md](README.md) indexes them (F1–F31).*
+rules, and [README.md](README.md) indexes them (F1–F35).*
 
 ## Abstract
 
@@ -43,8 +43,12 @@ records a skill, for about 1% of the text's bits per character and no
 answers lost. With three times the text they cost nothing: 69 skills
 pass, the text is modelled better than by text alone at the same epochs,
 and every answer is kept or better. In a chat model the same skills pass
-about 40 more of 455 benchmark cases asked in chat, but a final phase of
-chat records without them erases half of them.
+about 40 more of 455 benchmark cases asked in chat. A final phase of
+chat records without them erases half of them; with skill rows in that
+phase they stay (83–86 of 104 kinds), and the chat model answers 249–261
+of 495 cases against 205 without skills. Their gains flatten near an
+hour of training on one GPU. A fact seen only in digits reaches words
+only through a digit line written in the answer, at 0.8M and at 6.4M.
 
 ## 1. Questions
 
@@ -392,6 +396,22 @@ Eight things follow:
   right and goes on as prose. After it the recipe still passes 212
   cases against 172, a third of the gain on symbolic cases, a third on
   chat, the rest on natural ones. Turns already ended before the phase.
+- **With skill rows in the chat phase the skills stay, and every column
+  gains.** The release recipe (#433): 30 epochs of text, 128,000 records
+  a skill, skill rows in the chat phase, datasets 0.17.0. After the
+  phase S passes 83–86 of 104 kinds in the chat template (three seeds,
+  3.6–4.0 hours on an RTX 3090) and 249–261 of the benchmark's 495
+  cases, against 3 kinds and 205 cases for the chat model without
+  skills; valid rises 8 points and the answers that say a number 25. M
+  (17.3M) passes 90 kinds and 265 cases, against 8 and 237. The phase
+  itself, 3,233 steps of loss on answers alone, gains no case and raises
+  the text's bits from 0.236 to 0.350 a character (F35).
+- **The gains flatten near an hour.** One pass over a fresh pool, six
+  languages, one seed each: S passes 198 cases and 40 kinds in 24
+  minutes, M on the same data 212 and 53 in 33, S at three times the
+  steps 237 and 65 in 68. From 24 to 68 minutes S gains about a case a
+  minute; from there to the release recipe's 225 minutes, on other data,
+  one every eight minutes (F35).
 - **A skill learned in digits reaches words only through a digit line.**
   The transfer above comes from the problems written in words. A
   separate test (F29, F30; 0.8M, two seeds) asks what carries a problem
@@ -407,9 +427,12 @@ Eight things follow:
 
   Sums and differences, which can be worked out, rise to 82–99% with any
   bridge. Dropping the digit line once learned, as written steps are
-  dropped in §3.2, leaves the held-out products at 9–30% in words. Only
-  a written line carries a fact across notations at this size. The
-  corpus now draws that form for its kinds in words.
+  dropped in §3.2, leaves the held-out products at 9–30% in words. A
+  model eight times the size (6.4M, one seed) answers them straight in
+  words 3–17% of the time, and asked for the digit line first 13%,
+  against 43% at 0.8M (F34). Only a written line carries a fact across
+  notations, and size does not replace it. The corpus now draws that
+  form for its kinds in words.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -482,7 +505,8 @@ What is new here, and what confirms known work:
   and is controlled by the notation alone. Across notations a problem
   seen only in digits reaches words through a digit line written in the
   answer (66% of held-out products, against 0–6% without one), and not
-  when that line is dropped (F29, F30).
+  when that line is dropped or the model is eight times larger (F29,
+  F30, F34).
 - Length generalisation needs position schemes beyond rotary positions
   (Kazemnejad et al. 2023; Zhou et al. 2024; McLeish et al. 2024): our F9
   and F14 confirm this, they do not extend it.
@@ -533,12 +557,15 @@ config trains with them (`training/configs/qwen3-s.toml`).
   records a skill free as well is not measured
   ([training/skills-over-text.md](../training/skills-over-text.md)).
 - A fact seen only in digits is answered straight in words in 9–30% of
-  cases at 0.8M, whatever the form of the records (F30). Bigger models,
-  and the release model with the `via` form, are not measured yet.
-- The chat model was run with one chat phase, without skill rows; a
-  phase with them, or none, is not measured. Its model before the phase
-  is the best epoch: the last for the recipe, 28–29 of 30 for text
-  alone.
+  cases at 0.8M, whatever the form of the records (F30), and 3–17% at
+  6.4M with one seed (F34). The release model with the `via` form is
+  measured cleanly only from datasets 0.20.0, which keeps the probe's
+  facts out of the release's steps.
+- The chat phase was run at two lengths: 2% more steps without skill
+  rows (it erases half the skills, F28) and 3,233 steps with them (it
+  keeps them but costs the text, F35). A phase of about 700 steps with
+  skill rows is not measured. The curve of F35 has one seed a point, and
+  M at an hour is not measured.
 - The transfer to text is measured on the corpus's own held-out
   records, synthetic like the training data, not on human-written text.
 
