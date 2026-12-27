@@ -13,6 +13,41 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.18.0 - 2026-12-27
+
+Records with two languages, and numbers in words that carry a skill
+from digits to words.
+
+- **Translation**
+  ([#416](https://github.com/Nayjest/llm-training-corpus-nsm/pull/416),
+  [#417](https://github.com/Nayjest/llm-training-corpus-nsm/pull/417)).
+  A new type, `translate`: a scene told in one language, then again in
+  another, 2,400 records a language, in three shapes (the request then
+  the text, the text then the request, one line in quotes). The people
+  are named from pairs both languages list.
+- **Questions and chats in two languages, words across languages**
+  ([#419](https://github.com/Nayjest/llm-training-corpus-nsm/pull/419)).
+  One story or talk in ten is asked in two languages: its text in one
+  and its questions in the other, or its first question asking to be
+  answered in another language. One chat in ten goes on in another
+  language, half of them asking for it first. `translate` gains 2,000
+  records with no text a language: a card's word into another language,
+  a word of another language explained, and the language a sentence is
+  in. The two tellings of a scene make the same choices of what to say,
+  and pack wordings that said other things in one language are fixed
+  («karta z imieniem», "melted and turned into water", «можна liczyć»,
+  and others).
+- **Numbers in words**
+  ([#418](https://github.com/Nayjest/llm-training-corpus-nsm/pull/418)).
+  Ten more symbolic kinds in words, 25 in all, 104 symbolic kinds:
+  chains of sums and differences, expressions with a product of the
+  table, powers, factorials, gcd, primes, products of digits and sums of
+  ones. A fourth form, `via`, for the 17 kinds in words whose problem is
+  an expression: asked in words, worked in digits first, answered in
+  words («Помнож десять на чотири. Спершу запиши цифрами.» →
+  «10*4=40, тобто сорок.»). Records of the other kinds in words keep
+  their problems; some are drawn in another form.
+
 ## 0.17.0 - 2026-12-21
 
 The rest of the chat gaps of docs/proposals/chat-gaps.md: the questions

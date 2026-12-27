@@ -1094,7 +1094,7 @@ the language it was asked in:
 > Is the capital of Mozambique Buenos Aires?
 < No, Maputo is.
 > Remind me what we talked about.
-< First you asked “Етері має собаку?” and last “Is the capital of Mozambique Buenos Aires?”
+< First you asked “Келлі має собаку?” and last “Is the capital of Mozambique Buenos Aires?”
 ```
 
 `nsm.validate` finds the request and its reply where the chat asks for
@@ -1181,11 +1181,11 @@ every story and talk, so each answer is the other telling's answer to
 the same question:
 
 ```text
-Леся не вміла водити машину. Тому бабуся вчила її водити машину, але Леся ще не навчилася. Леся подякувала бабусі.
-> Чому бабуся вчила Лесю водити машину? Відповідь дай англійською.
-< Because Lesia could not drive.
-> Хто вчив Лесю водити машину?
-< Grandma.
+У Діни була чашка. Маріо довго шукав її. До того Діна сховала її, тому Маріо не міг бачити її й не знав, де була чашка. Але він знайшов її й зітхнув із полегшенням.
+> Чому Маріо не міг бачити чашки? Відповідь дай англійською.
+< Because Dina hid the cup.
+> Хто довго шукав чашку?
+< Mario.
 …
 ```
 
