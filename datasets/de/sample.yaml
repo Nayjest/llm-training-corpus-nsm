@@ -15,6 +15,14 @@
     < Ein Telefon.
     > Welches Telefon hat Johannes?
     < Ein blaues.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. Meine Finger kribbeln.
+    B. Wie lauteten ihre genauen Worte?
+    > Wo wird die Bedeutung von „fühlen“ deutlich? Schreibe die gewählte Stelle ab.
+    < Meine Finger kribbeln.
 - type: arithmetic
   split: train
   layer: 2
@@ -25,15 +33,15 @@
   split: train
   layer: 4
   text: |-
-    Merle Selzer hatte einen Apfel und eine Puppe.
+    Adeline Selzer hatte einen Apfel und eine Puppe.
     1. Gerhard bat sie um die Frucht.
-    2. Merle gab ihm die Frucht. Er freute sich sehr.
+    2. Adeline gab ihm die Frucht. Er freute sich sehr.
     > Wo ist der Apfel?
     < Bei Gerhard.
-    > Wer bat Merle um die Frucht?
+    > Wer hat Adeline um die Frucht gebeten?
     < Gerhard.
-    > Gerhard bat Merle um die Frucht. Was geschah danach?
-    < Merle gab Gerhard die Frucht.
+    > Gerhard hat Adeline um die Frucht gebeten. Was ist danach passiert?
+    < Adeline hat Gerhard die Frucht gegeben.
     > Stimmt es, dass der Apfel eine Art Essen ist?
     < Ja.
 - type: ask_first
@@ -44,90 +52,90 @@
     < Hagen Weidner hatte ein Telefon. Reimund wollte es unbedingt haben und nahm Herrn Weidner das Telefon weg, ohne zu fragen. Herr Weidner war wütend auf ihn. Der Lehrer sagte zu Reimund: „Man darf fremde Sachen nicht nehmen, ohne zu fragen.“ Darum gehorchte Reimund und gab Herrn Weidner das Telefon zurück. Danach bat Reimund Herrn Weidner um das Telefon. Deshalb gab Herr Weidner Reimund das Telefon. Reimund freute sich sehr.
     > Wo ist das Telefon?
     < Bei Reimund.
-    > Warum gehorchte Reimund und gab Herrn Weidner das Telefon zurück?
-    < Weil der Lehrer zu Reimund sagte: „Man darf fremde Sachen nicht nehmen, ohne zu fragen.“
-    > Wer nahm Herrn Weidner das Telefon weg, ohne zu fragen?
+    > Warum hat Reimund gehorcht und Herrn Weidner das Telefon zurückgegeben?
+    < Weil der Lehrer zu Reimund gesagt hat: „Man darf fremde Sachen nicht nehmen, ohne zu fragen.“
+    > Wer hat Herrn Weidner das Telefon weggenommen, ohne zu fragen?
     < Reimund.
     > Hatte Herr Weidner das Telefon zuerst?
     < Ja.
 - type: ask_out
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Margit mochte Sergej Molnar sehr und fragte ihn: „Gehst du mit mir ins Kino?“ Er sagte: „Ja, gern!“ Deshalb ging Margit mit ihm ins Kino und freute sich sehr.
-    > Warum ging Margit mit Herrn Molnar ins Kino?
-    < Weil Herr Molnar sagte: „Ja, gern!“
-    > Wer lud Herrn Molnar ins Kino ein?
-    < Margit.
-    > Wie fühlt sich Margit?
+    Jeannette mochte Sergej Frankenstein sehr und fragte ihn: „Gehst du mit mir ins Kino?“ Er sagte: „Ja, gern!“ Deshalb ging Jeannette mit ihm ins Kino und freute sich sehr.
+    > Warum ist Jeannette mit Herrn Frankenstein ins Kino gegangen?
+    < Weil Herr Frankenstein gesagt hat: „Ja, gern!“
+    > Wer hat Herrn Frankenstein ins Kino eingeladen?
+    < Jeannette.
+    > Wie fühlt sich Jeannette?
     < Sehr froh.
-    > Ging Margit mit Herrn Molnar ins Kino?
+    > Ist Jeannette mit Herrn Frankenstein ins Kino gegangen?
     < Ja.
 - type: ask_warm
   split: train
   layer: 3
   text: |-
-    Ingeborg Strelow und die Jacke
-    Ingeborg fror. Nora hatte eine Jacke und fror auch. Ingeborg bat sie um die Jacke. Aber Nora gab Ingeborg die Jacke nicht. Ingeborg war enttäuscht.
-    > Warum gab Nora Ingeborg die Jacke nicht?
+    Loretta Krönert und die Jacke
+    Loretta fror. Nora hatte eine Jacke und fror auch. Loretta bat sie um die Jacke. Aber Nora gab Loretta die Jacke nicht. Loretta war enttäuscht.
+    > Warum hat Nora Loretta die Jacke nicht gegeben?
     < Weil Nora auch fror.
-    > Wer bat Nora um die Jacke?
-    < Ingeborg.
-    > Stimmt es, dass Ingeborg nicht mehr friert?
+    > Wer hat Nora um die Jacke gebeten?
+    < Loretta.
+    > Stimmt es, dass Loretta nicht mehr friert?
     < Nein.
-    > Wie fühlt sich Ingeborg?
+    > Wie fühlt sich Loretta?
     < Enttäuscht.
 - type: asked_twice
   split: train
   layer: 1
   text: |-
-    Siegfried hatte ein Buch. Helma Sauermann wollte es unbedingt lesen. Siegfried wollte es auch haben. Helma sagte zu ihm: „Gib mir bitte das Buch.“ Aber Siegfried gab ihr das Buch nicht. Sie war enttäuscht. Später dachte Siegfried lange und gründlich nach. Wieder bat Helma ihn um das Buch. Darum gab Siegfried ihr das Buch. Jetzt hatte Helma es und war froh.
+    Jacek hatte ein Buch. Helma Götting wollte es unbedingt lesen. Jacek wollte es auch haben. Helma sagte zu ihm: „Gib mir bitte das Buch.“ Aber Jacek gab ihr das Buch nicht. Sie war enttäuscht. Später dachte Jacek lange und gründlich nach. Wieder bat Helma ihn um das Buch. Darum gab Jacek ihr das Buch. Jetzt hatte Helma es und war froh.
     > Wo ist das Buch?
     < Bei Helma.
-    > Warum gab Siegfried Helma das Buch nicht?
-    < Weil Siegfried das Buch auch haben wollte.
-    > Wer sagte zu Siegfried: „Gib mir bitte das Buch“?
+    > Warum hat Jacek Helma das Buch nicht gegeben?
+    < Weil Jacek das Buch auch haben wollte.
+    > Wer hat zu Jacek gesagt: „Gib mir bitte das Buch“?
     < Helma.
     > Wie fühlt sich Helma?
     < Froh.
     > Warum?
-    < Weil Siegfried Helma das Buch gab.
+    < Weil Jacek Helma das Buch gegeben hat.
 - type: birthday
-  split: train
+  split: valid
   layer: 6
   text: |-
-    Esther hatte Geburtstag, deshalb schenkte Urs Stadler ihr eine Blume. Sie war froh. Sie dankte Urs. Danach kam Clemens zu ihr zu Besuch und schenkte ihr eine Puppe. Sie dankte Clemens.
+    Marianna hatte Geburtstag, deshalb schenkte Urs Stadler ihr eine Blume. Sie war froh. Sie dankte Urs. Danach kam Lenny zu ihr zu Besuch und schenkte ihr eine Puppe. Sie dankte Lenny.
     > Wo ist die Blume?
-    < Bei Esther.
-    > Warum schenkte Urs Esther die Blume?
-    < Weil Esther Geburtstag hatte.
-    > Wer schenkte Esther die Blume?
+    < Bei Marianna.
+    > Warum hat Urs Marianna die Blume geschenkt?
+    < Weil Marianna Geburtstag hatte.
+    > Wer hat Marianna die Blume geschenkt?
     < Urs.
-    > Clemens schenkte Esther die Puppe. Was geschah danach?
-    < Esther dankte Clemens.
+    > Lenny hat Marianna die Puppe geschenkt. Was ist danach passiert?
+    < Marianna hat Lenny gedankt.
 - type: box_moved
   split: train
   layer: 3
   text: |-
-    Sobre el estante había una caja. Dora tenía algo de pan. Puso el pan en la caja y se fue. Damián puso la caja sobre la mesa. Cuando Dora volvió, pensó que la caja todavía estaba sobre el estante. Buscó la caja sobre el estante. Pero no encontró la caja y se sorprendió. Se puso muy triste.
+    Sobre el estante había una caja. Flora tenía algo de pan. Puso el pan en la caja y se fue. Damián puso la caja sobre la mesa. Cuando Flora volvió, pensó que la caja todavía estaba sobre el estante. Buscó la caja sobre el estante. Pero no encontró la caja y se sorprendió mucho. Se puso muy triste.
     > Wo ist das Brot?
     < In der Schachtel auf dem Tisch.
-    > Wer legte das Brot in die Schachtel?
-    < Dora.
+    > Wer hat das Brot in die Schachtel gelegt?
+    < Flora.
     > Stimmt es, dass die Schachtel auf dem Tisch ist?
     < Ja.
-    > Wie fühlt sich Dora?
+    > Wie fühlt sich Flora?
     < Sehr traurig.
     > Und warum?
-    < Weil Dora die Schachtel nicht fand.
+    < Weil Flora die Schachtel nicht gefunden hat.
 - type: broken_glass
   split: train
   layer: 3
   text: |-
-    Michelle Pfeiffer zerbrach eine Flasche aus Versehen. Mama fragte: „Wer hat die Flasche zerbrochen?“ Michelle hatte Angst, dass Mama böse auf sie sein würde. Darum log Michelle ihr vor, dass die Flasche von selbst heruntergefallen war. Mama glaubte ihr. Dann schämte sich Michelle. Darum gestand sie Mama, dass sie die Flasche zerbrochen hatte. Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“ Michelle freute sich. Sie schämte sich nicht mehr.
-    > warum log Michelle mama vor, dass die flasche von selbst heruntergefallen war
+    Michelle Pfeiffer zerbrach eine Flasche aus Versehen. Mama fragte: „Wer hat die Flasche zerbrochen?“ Michelle hatte Angst, dass Mama böse auf sie sein würde. Darum log Michelle ihr vor, dass die Flasche von selbst heruntergefallen sei. Mama glaubte ihr. Dann schämte sich Michelle. Darum gestand sie Mama, dass sie die Flasche zerbrochen habe. Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“ Michelle freute sich. Sie schämte sich nicht mehr.
+    > warum hat Michelle mama vorgelogen, dass die flasche von selbst heruntergefallen sei
     < Weil Michelle Angst hatte, dass Mama böse auf sie sein würde.
-    > wer zerbrach die flasche aus versehen
+    > wer hat die flasche aus versehen zerbrochen
     < Michelle.
     > stimmt es, dass mama die wahrheit nicht kennt
     < Nein.
@@ -138,17 +146,17 @@
   layer: 7
   text: |-
     > Schreib eine kurze Geschichte über einen Bleistift.
-    < Sylvie ging in den Laden. Sie hatte vier Euro. Sie wollte einen Bleistift kaufen. Sie fragte die Verkäuferin, wie viel der Bleistift kostete. Die Verkäuferin sagte ihr, dass der Bleistift einen Euro kostete. Sylvie zahlte der Verkäuferin einen Euro. Deshalb verkaufte die Verkäuferin ihr den Bleistift. Sylvie dankte der Verkäuferin.
+    < Sylvie ging in den Laden. Sie hatte vier Euro. Sie wollte einen Bleistift kaufen. Sie fragte die Verkäuferin, wie viel der Bleistift koste. Die Verkäuferin sagte ihr, dass der Bleistift einen Euro koste. Sylvie zahlte der Verkäuferin einen Euro. Deshalb verkaufte die Verkäuferin ihr den Bleistift. Sylvie dankte der Verkäuferin.
     > Wo ist der Bleistift?
     < Bei Sylvie.
-    > Warum verkaufte die Verkäuferin Sylvie den Bleistift?
-    < Weil Sylvie der Verkäuferin einen Euro zahlte.
+    > Warum hat die Verkäuferin Sylvie den Bleistift verkauft?
+    < Weil Sylvie der Verkäuferin einen Euro bezahlt hat.
     > Wie viele Euro hat Sylvie?
     < Drei Euro.
-    > Die Verkäuferin sagte Sylvie, dass der Bleistift einen Euro kostete. Was geschah danach?
-    < Sylvie zahlte der Verkäuferin einen Euro.
+    > Die Verkäuferin hat Sylvie gesagt, dass der Bleistift einen Euro koste. Was ist danach passiert?
+    < Sylvie hat der Verkäuferin einen Euro bezahlt.
     > Und dann?
-    < Die Verkäuferin verkaufte Sylvie den Bleistift.
+    < Die Verkäuferin hat Sylvie den Bleistift verkauft.
 - type: calendar
   split: train
   layer: 2
@@ -169,10 +177,10 @@
   split: train
   layer: 5
   text: |-
-    Miriam Stettler suchte Arbeit und bekam zwei Angebote: eins im Stadtzentrum und eins in der Nähe von zu Hause. Sie wusste, dass man im Zentrum mehr verdiente. Aber sie wollte näher bei der kleinen Tochter sein. Darum wählte sie die Stelle in der Nähe von zu Hause und ging jetzt zu Fuß zur Arbeit und holte jeden Tag die Tochter vom Kindergarten ab.
-    > warum wählte Frau Stettler die stelle in der nähe von zu hause
-    < Weil Frau Stettler näher bei der kleinen Tochter sein wollte.
-    > stimmt es, dass Frau Stettler nicht in der nähe von zu hause arbeitet
+    Miriam Hausladen suchte Arbeit und bekam zwei Angebote: eins im Stadtzentrum und eins in der Nähe von zu Hause. Sie wusste, dass man im Zentrum mehr verdiente. Aber sie wollte näher bei der kleinen Tochter sein. Darum wählte sie die Stelle in der Nähe von zu Hause und ging jetzt zu Fuß zur Arbeit und holte jeden Tag die Tochter vom Kindergarten ab.
+    > warum hat Frau Hausladen die stelle in der nähe von zu hause gewählt
+    < Weil Frau Hausladen näher bei der kleinen Tochter sein wollte.
+    > stimmt es, dass Frau Hausladen nicht in der nähe von zu hause arbeitet
     < Nein.
 - type: clock
   split: train
@@ -184,12 +192,12 @@
   split: train
   layer: 5
   text: |-
-    Dina hatte eine Mütze. Am Morgen wachte sie auf und fror, also zog sie die Mütze an. Jetzt fror sie nicht mehr. Danach frühstückte sie.
+    Flora hatte eine Mütze. Am Morgen wachte sie auf und fror, deshalb zog sie die Mütze an. Jetzt fror sie nicht mehr. Danach frühstückte sie.
     > Gdzie jest czapka?
-    < U Diny.
-    > Dlaczego Dina założyła czapkę?
-    < Bo Dinie było zimno.
-    > Czy to prawda, że Dinie jest ciepło?
+    < U Flory.
+    > Dlaczego Flora założyła czapkę?
+    < Bo Florze było zimno.
+    > Czy to prawda, że Florze jest ciepło?
     < Tak.
 - type: cold_walk
   split: train
@@ -199,7 +207,7 @@
     Es war Winter. Es war draußen kalt. Henry hatte eine Mütze und wollte spazieren gehen. Er ging ohne die Mütze hinaus. Deshalb fror er und kam nach Hause zurück. Er zog die Mütze an. Jetzt fror er nicht mehr. Danach ging er spazieren.
     < Bei Henry.
     > warum fror Henry
-    < Weil Henry ohne die Mütze hinausging.
+    < Weil Henry ohne die Mütze hinausgegangen ist.
     > stimmt es, dass Henry nicht mehr friert
     < Ja.
 - type: come_and_ask
@@ -207,29 +215,29 @@
   layer: 1
   text: |-
     > Schreib eine kurze Geschichte über ein Buch.
-    < Dorit hatte ein Buch und war freundlich. Gundula war weit weg. Sie ging zu Dorit. Gundula bat sie um das Buch. Deshalb gab Dorit Gundula das Buch. Jetzt hatte Gundula es und freute sich.
+    < Dorit hatte ein Buch und war freundlich. Benita war weit weg. Sie ging zu Dorit. Benita bat sie um das Buch. Deshalb gab Dorit Benita das Buch. Jetzt hatte Benita es und freute sich.
     > Wo ist das Buch?
-    < Bei Gundula.
-    > Wer ging zu Dorit?
-    < Gundula.
-    > Wie fühlt sich Gundula?
+    < Bei Benita.
+    > Wer ist zu Dorit gegangen?
+    < Benita.
+    > Wie fühlt sich Benita?
     < Froh.
-    > Stimmt es, dass Gundula das Buch zuerst hatte?
+    > Stimmt es, dass Benita das Buch zuerst hatte?
     < Nein.
 - type: compare
   split: train
   layer: 2
   text: |-
-    Nathalie hatte eine Puppe. Rochus hatte eine Puppe.
-    > Wer hat mehr Puppen: Nathalie oder Rochus?
+    Cordelia hatte eine Puppe. Burak hatte eine Puppe.
+    > Wer hat mehr Puppen: Cordelia oder Burak?
     < Beide haben gleich viele.
 - type: conversation
-  split: valid
+  split: train
   layer: 1
   text: |-
-    > Erkläre, was ein Ruf ist.
-    < Viele Leute wissen etwas über jemanden. Sie wissen, was diese Person vorher viele Male tat. Deshalb denken sie etwas Gutes oder etwas Schlechtes über diese Person. Deshalb wollen sie Dinge mit dieser Person tun, oder sie wollen es nicht.
-    Gabi Lorenzen spricht kein Französisch. Martin spricht Französisch. Auch Linus Benz spricht kein Französisch.
+    > Was heißt das Wort „Bein“?
+    < Ein Teil von jemandes Körper. Es gibt zwei solche Teile, unter den anderen Teilen des Körpers. Leute bewegen sich wegen dieser Teile von Ort zu Ort.
+    Gabi Toepfer spricht kein Französisch. Martin spricht Französisch. Auch Linus Jalowy spricht kein Französisch.
     > Spricht Martin Französisch?
     < Ja.
     > Und wer noch?
@@ -243,37 +251,37 @@
   layer: 4
   text: |-
     > Erzähl mir eine Geschichte über etwas Suppe.
-    < Annegret Hildebrandt hatte Hunger, deshalb kochte der Koch etwas Suppe. Er gab Annegret die Suppe. Sie war froh. Sie aß die Suppe und dankte dem Koch.
-    > Wer kochte die Suppe?
+    < Annegret Ossowski hatte Hunger, deshalb kochte der Koch etwas Suppe. Er gab Annegret die Suppe. Sie war froh. Sie aß die Suppe und dankte dem Koch.
+    > Wer hat die Suppe gekocht?
     < Der Koch.
     > Hat Annegret Hunger?
     < Nein.
     > Wie fühlt sich Annegret?
     < Froh.
     > Warum fühlt sich Annegret gut?
-    < Weil der Koch Annegret die Suppe gab.
+    < Weil der Koch Annegret die Suppe gegeben hat.
 - type: day_off
   split: train
   layer: 4
   text: |-
-    Erna hatte am Samstag frei; sie musste nicht zur Arbeit, und niemand sagte ihr, was sie tun sollte. Sie konnte in den Park oder ins Kino gehen. Sie zog den Park dem Kino vor. Darum wählte sie den Park und spazierte lange dort.
-    > Warum wählte Erna den Park?
-    < Weil Erna den Park dem Kino vorzog.
-    > Stimmt es, dass Erna das Kino wählte?
+    Benita hatte am Samstag frei; sie musste nicht zur Arbeit, und niemand sagte ihr, was sie tun sollte. Sie konnte in den Park oder ins Kino gehen. Sie zog den Park dem Kino vor. Darum wählte sie den Park und spazierte lange dort.
+    > Warum hat Benita den Park gewählt?
+    < Weil Benita den Park dem Kino vorzog.
+    > Stimmt es, dass Benita das Kino gewählt hat?
     < Nein.
 - type: deal_broken
   split: train
   layer: 2
   text: |-
     > Schreib eine kurze Geschichte über ein Telefon.
-    < Hanno hatte ein Telefon. Annelie Gottschalk hatte etwas Essen. Sie war nicht freundlich. Sie sagte zu Hanno: „Wenn du mir das Telefon gibst, gebe ich dir das Essen.“ Er sagte: „Einverstanden.“ Deshalb gab er Frau Gottschalk das Telefon. Sie freute sich. Aber sie gab Hanno das Essen nicht. Hanno war sehr wütend auf sie.
-    > Warum war Hanno sehr wütend auf Frau Gottschalk?
-    < Weil Frau Gottschalk Hanno das Essen nicht gab.
-    > Wer sagte zu Hanno: „Wenn du mir das Telefon gibst, gebe ich dir das Essen“?
-    < Frau Gottschalk.
+    < Hanno hatte ein Telefon. Annelie Spohn hatte etwas Essen. Sie war nicht freundlich. Sie sagte zu Hanno: „Wenn du mir das Telefon gibst, gebe ich dir das Essen.“ Er sagte: „Einverstanden.“ Deshalb gab er Frau Spohn das Telefon. Sie freute sich. Aber sie gab Hanno das Essen nicht. Hanno war sehr wütend auf sie.
+    > Warum war Hanno sehr wütend auf Frau Spohn?
+    < Weil Frau Spohn Hanno das Essen nicht gegeben hat.
+    > Wer hat zu Hanno gesagt: „Wenn du mir das Telefon gibst, gebe ich dir das Essen“?
+    < Frau Spohn.
     > Wie fühlt sich Hanno?
     < Sehr wütend.
-    > Stimmt es, dass Frau Gottschalk das Telefon zuerst hatte?
+    > Stimmt es, dass Frau Spohn das Telefon zuerst hatte?
     < Nein.
 - type: deal_done
   split: train
@@ -282,7 +290,7 @@
     Am Anfang:
     | Wer | Was |
     |---|---|
-    | Claudius Naumann | Buch |
+    | Claudius Gausmann | Buch |
     | Janne | Essen |
     Janne wollte das Buch unbedingt lesen. Sie sagte zu Claudius: „Wenn du mir das Buch gibst, gebe ich dir das Essen.“ Er sagte: „Einverstanden.“ Darum gab er Janne das Buch. Sie freute sich und gab Claudius das Essen. Er war froh.
     > Wo ist das Buch?
@@ -290,57 +298,57 @@
     > Wie fühlt sich Claudius?
     < Froh.
     > Warum fühlt sich Claudius gut?
-    < Weil Janne Claudius das Essen gab.
+    < Weil Janne Claudius das Essen gegeben hat.
     > Stimmt es, dass Claudius das Buch zuerst hatte?
     < Ja.
 - type: deal_refused
   split: train
   layer: 2
   text: |-
-    Susanna hatte eine Tasse. Petra hatte etwas Essen. Susanna war nicht freundlich. Petra sagte zu ihr: „Wenn du mir die Tasse gibst, gebe ich dir das Essen.“ Aber Susanna lehnte ab. Petra war traurig.
+    Milena hatte eine Tasse. Marianna hatte etwas Essen. Milena war nicht freundlich. Marianna sagte zu ihr: „Wenn du mir die Tasse gibst, gebe ich dir das Essen.“ Aber Milena lehnte ab. Marianna war enttäuscht.
     > Де чашка?
-    < У Сусанни.
-    > Чому Сусанна сказала: «Ні»?
-    < Бо Сусанна не була добра.
-    > Як почувається Петра?
-    < Сумує.
+    < У Мілени.
+    > Чому Мілена сказала: «Ні»?
+    < Бо Мілена не була добра.
+    > Як почувається Маріанна?
+    < Розчарована.
     > Якого кольору чашка?
     < Невідомо.
 - type: did_not_hear
   split: train
   layer: 1
   text: |-
-    Kathrin hatte ein Buch. Lucia Gebhart wusste nicht, wo das Buch war, und war weit weg. Kathrin sagte Liam, wo das Buch war. Lucia hörte nicht, was Kathrin sagte, und ging zu Liam. Lucia fragte ihn: „Wo ist das Buch?“ Er sagte Lucia, wo das Buch war.
+    Kathrin hatte ein Buch. Lucia Gebhart wusste nicht, wo das Buch war, und war weit weg. Kathrin sagte Leonardo, wo das Buch sei. Lucia hörte nicht, was Kathrin sagte, und ging zu Leonardo. Lucia fragte ihn: „Wo ist das Buch?“ Er sagte Lucia, wo das Buch sei.
     > Wo ist das Buch?
     < Bei Kathrin.
-    > Wer sagte Liam, wo das Buch war?
+    > Wer hat Leonardo gesagt, wo das Buch sei?
     < Kathrin.
-    > Kathrin sagte Liam, wo das Buch war. Was geschah danach?
-    < Lucia hörte nicht, was Kathrin sagte.
+    > Kathrin hat Leonardo gesagt, wo das Buch sei. Was ist danach passiert?
+    < Lucia hat nicht gehört, was Kathrin hat gesagt.
 - type: doctor_duty
   split: train
   layer: 6
   text: |-
-    > Stimmt es, dass Cora Veit trotzdem feiern ging? Lies die Geschichte und antworte.
+    > Stimmt es, dass Cora Veit trotzdem feiern gegangen ist? Lies die Geschichte und antworte.
     Cora arbeitete als Ärztin. Sie hatte vor, am Abend zur Geburtstagsfeier von Klaudia Öztürk zu gehen, aber das Krankenhaus rief Cora an: Einem Patienten ging es plötzlich viel schlechter. Cora wollte unbedingt auf die Feier gehen, aber sie wusste genau, dass es die Pflicht eines Arztes ist, Kranken zu helfen. Darum fuhr sie ins Krankenhaus. Sie versorgte den Patienten die ganze Nacht, und am Morgen ging es dem Patienten besser.
     < Nein.
-    > Warum fuhr Cora ins Krankenhaus?
+    > Warum ist Cora ins Krankenhaus gefahren?
     < Weil Cora genau wusste, dass es die Pflicht eines Arztes ist, Kranken zu helfen.
-    > Wer fuhr ins Krankenhaus?
+    > Wer ist ins Krankenhaus gefahren?
     < Cora.
 - type: dream_far
   split: train
   layer: 4
   text: |-
     Celine träumte davon, eines Tages Kinder zu unterrichten. Sie fragte Opa: „Was muss ich tun, um Kinder zu unterrichten?“ Opa sagte zu ihr: „Dafür muss man lange lernen, viele Jahre.“ Darum fing sie an, jeden Tag Bücher zu lesen.
-    > warum fing Celine an, jeden tag bücher zu lesen
+    > warum hat Celine angefangen, jeden tag bücher zu lesen
     < Weil Celine davon träumte, eines Tages Kinder zu unterrichten.
-    > wer fragte opa, was man tun muss, um kinder zu unterrichten
+    > wer hat opa gefragt, was man tun muss, um kinder zu unterrichten
     < Celine.
-    > Celine fragte opa: „was muss ich tun, um kinder zu unterrichten?“ was geshah danach
-    < Opa sagte zu Celine: „Dafür muss man lange lernen, viele Jahre.“
+    > Celine hat opa gefragt: „was muss ich tun, um kinder zu unterrichten?“ was ist dnach passiert
+    < Opa hat zu Celine gesagt: „Dafür muss man lange lernen, viele Jahre.“
     > und daann
-    < Celine fing an, jeden Tag Bücher zu lesen.
+    < Celine hat angefangen, jeden Tag Bücher zu lesen.
 - type: eat_and_drink
   split: train
   layer: 3
@@ -352,24 +360,24 @@
   split: train
   layer: 3
   text: |-
-    Carolina Hollmann hatte fünf Eier. Sie aß zwei Eier. Jetzt hatte sie drei Eier.
+    Goldie Hollmann hatte fünf Eier. Sie aß zwei Eier. Jetzt hatte sie drei Eier.
     > Wie viele Eier hat Frau Hollmann?
     < Drei Eier.
 - type: episode
   split: train
   layer: 4
   text: |-
-    Am Freitag sprach Albrecht Drews im Lesekreis viel über den neuen Roman. Am Anfang der Woche hatte er das Buch noch nicht einmal. Albrecht dachte: „Ich leihe es mir in der Bibliothek aus. Wenn alle Exemplare ausgeliehen sind, leihe ich es mir bei einem Freund.“ Er ging in die Bibliothek, aber alle Exemplare waren ausgeliehen. Dann rief er einen Freund an und holte das Buch bei ihm ab.
-    > Warum rief Albrecht einen Freund an?
+    Am Freitag sprach Jochem Gotzmann im Lesekreis viel über den neuen Roman. Am Anfang der Woche hatte er das Buch noch nicht einmal. Jochem dachte: „Ich leihe es mir in der Bibliothek aus. Wenn alle Exemplare ausgeliehen sind, leihe ich es mir bei einem Freund.“ Er ging in die Bibliothek, aber alle Exemplare waren ausgeliehen. Dann rief er einen Freund an und holte das Buch bei ihm ab.
+    > Warum hat Jochem einen Freund angerufen?
     < Weil alle Exemplare in der Bibliothek ausgeliehen waren.
-    > Was wollte Albrecht tun, falls alle Exemplare in der Bibliothek ausgeliehen waren?
+    > Was wollte Jochem tun, falls alle Exemplare in der Bibliothek ausgeliehen waren?
     < Sich das Buch bei einem Freund leihen.
-    > Hat Albrecht den Roman vor Freitag gelesen?
+    > Hat Jochem den Roman vor Freitag gelesen?
     < Ja.
-    > Wenn in der Bibliothek ein Exemplar frei gewesen wäre, hätte Albrecht dann einen Freund angerufen?
+    > Wenn in der Bibliothek ein Exemplar frei gewesen wäre, hätte Jochem dann einen Freund angerufen?
     < Nein, er hätte sich das Buch in der Bibliothek ausgeliehen.
-    > Was machte Albrecht zuerst?
-    < Er ging in die Bibliothek.
+    > Was hat Jochem zuerst gemacht?
+    < Er ist in die Bibliothek gegangen.
     > Wozu?
     < Um ans Buch zu kommen.
 - type: estimate
@@ -378,19 +386,19 @@
   text: |-
     > Runde jede Zahl auf Zehner und schätze 177 − 88.
     < 180 − 90 = 90.
-    > Vincent hat ausgerechnet, dass 177 − 88 = 890 ist. Kann das stimmen?
+    > Hanjo hat ausgerechnet, dass 177 − 88 = 890 ist. Kann das stimmen?
     < Nein: 180 − 90 = 90, und 890 ist viel mehr.
     > Rechne 177 − 88 genau aus. Um wie viel weicht das Ergebnis von der Schätzung ab?
     < 89: um 1 weniger als die Schätzung.
 - type: evening
-  split: valid
+  split: train
   layer: 4
   text: |-
     1. Am Abend aß Louise eine Birne zum Abendessen.
     2. Louise putzte sich die Zähne.
     3. Louise ging ins Bett.
-    > Louise putzte sich die Zähne. Was geschah danach?
-    < Louise ging ins Bett.
+    > Louise hat sich die Zähne geputzt. Was ist danach passiert?
+    < Louise ist ins Bett gegangen.
 - type: explain
   split: train
   layer: 2
@@ -406,34 +414,34 @@
   split: train
   layer: 4
   text: |-
-    Sebastian half der Nachbarin zusammen mit Aline Jahn beim Apfelpflücken. Die Nachbarin gab ihm am Abend das Geld für die Arbeit, damit er es mit Aline teilte. Aline pflückte mehr Äpfel als Sebastian, also gab er Aline den größeren Teil und sagte zu ihr: „Das hast du dir verdient.“
-    > Warum gab Sebastian Aline den größeren Teil?
-    < Weil Aline mehr Äpfel als Sebastian pflückte.
-    > Wer gab Sebastian das Geld für die Arbeit?
+    Söhnke half der Nachbarin zusammen mit Aline Neuss beim Apfelpflücken. Die Nachbarin gab ihm am Abend das Geld für die Arbeit, damit er es mit Aline teilte. Aline pflückte mehr Äpfel als Söhnke, also gab er Aline den größeren Teil und sagte zu ihr: „Das hast du dir verdient.“
+    > Warum hat Söhnke Aline den größeren Teil gegeben?
+    < Weil Aline mehr Äpfel als Söhnke gepflückt hat.
+    > Wer hat Söhnke das Geld für die Arbeit gegeben?
     < Die Nachbarin.
-    > Stimmt es, dass Sebastian gierig wurde und sich den größeren Teil nahm?
+    > Stimmt es, dass Söhnke gierig geworden ist und sich den größeren Teil genommen hat?
     < Nein.
 - type: false_belief
   split: train
   layer: 3
   text: |-
-    > Wie fühlt sich Wolfram? Lies die Geschichte und antworte.
-    Wolfram hatte eine Tasse. Christiana Pitz wollte sie unbedingt haben. Wolfram ließ sie zu Hause und ging irgendwohin. Christiana nahm die Tasse. Danach kam Wolfram zurück und dachte, dass die Tasse noch zu Hause war. Er suchte sie dort. Aber er fand sie nicht und war überrascht. Wo war die Tasse nur? Wolfram war traurig.
+    > Wie fühlt sich Filip? Lies die Geschichte und antworte.
+    Filip hatte eine Tasse. Fabiola Stammen wollte sie unbedingt haben. Filip ließ sie zu Hause und ging irgendwohin. Fabiola nahm die Tasse. Danach kam Filip zurück und dachte, dass die Tasse noch zu Hause war. Er suchte sie dort. Aber er fand sie nicht und war überrascht. Wo war die Tasse nur? Filip war traurig.
     < Traurig.
     > Wo ist die Tasse?
-    < Bei Christiana.
-    > Wer ließ die Tasse zu Hause?
-    < Wolfram.
-    > Warum fühlt sich Wolfram schlecht?
-    < Weil Wolfram die Tasse nicht fand.
+    < Bei Fabiola.
+    > Wer hat die Tasse zu Hause gelassen?
+    < Filip.
+    > Warum fühlt sich Filip schlecht?
+    < Weil Filip die Tasse nicht gefunden hat.
 - type: false_belief_resolved
   split: train
   layer: 3
   text: |-
-    Daniel Hertwig hatte etwas Brot. Dietmar wollte es haben. Daniel ließ es zu Hause und ging irgendwohin. Dietmar nahm das Brot. Danach kam Daniel zurück und dachte, dass das Brot noch zu Hause war. Er suchte es dort. Aber er fand es nicht und war sehr überrascht. Wo war das Brot nur? Daniel war bedrückt. Dietmar sagte ihm, wo das Brot war.
+    Daniel Hertwig hatte etwas Brot. Dietmar wollte es haben. Daniel ließ es zu Hause und ging irgendwohin. Dietmar nahm das Brot. Danach kam Daniel zurück und dachte, dass das Brot noch zu Hause war. Er suchte es dort. Aber er fand es nicht und war sehr überrascht. Wo war das Brot nur? Daniel war bedrückt. Dietmar sagte ihm, wo das Brot sei.
     > Warum war Daniel sehr überrascht?
-    < Weil Daniel dachte, dass das Brot noch zu Hause war.
-    > Wer ließ das Brot zu Hause?
+    < Weil Daniel gedacht hat, dass das Brot noch zu Hause war.
+    > Wer hat das Brot zu Hause gelassen?
     < Daniel.
     > Stimmt es, dass Dietmar das Brot hat?
     < Ja.
@@ -443,26 +451,26 @@
   split: train
   layer: 7
   text: |-
-    Anton Hofmann liebte Tabea Thöne und Tabea liebte ihn. Bald sie heirateten. Ein Jahr später wurde Tabea schwanger.
-    > Wer heiratete Tabea?
-    < Anton.
+    Louie Schirdewahn liebte Tabea Klatte und Tabea liebte ihn. Bald sie heirateten. Ein Jahr später wurde Tabea schwanger.
+    > Wer hat Tabea? geheiratet
+    < Louie.
     > Ist Tabea schwanger?
     < Ja.
 - type: fear
   split: train
   layer: 1
   text: |-
-    Edeltraud Bockelmann war allein und dachte: „Es könnte etwas Schlimmes passieren.“ Darum hatte sie Angst. Frau Röhm war eine Freundin von Edeltraud und sagte zu ihr: „Hier passiert dir nichts Schlimmes.“ Jetzt hatte Edeltraud keine Angst mehr und freute sich sehr.
-    > Warum hatte Edeltraud Angst?
-    < Weil Edeltraud dachte: „Es könnte etwas Schlimmes passieren.“
-    > Wer sagte zu Edeltraud: „Hier passiert dir nichts Schlimmes“?
-    < Frau Röhm.
+    Marta Treschan war allein und dachte: „Es könnte etwas Schlimmes passieren.“ Darum hatte sie Angst. Frau Zeyß war eine Freundin von Marta und sagte zu ihr: „Hier passiert dir nichts Schlimmes.“ Jetzt hatte Marta keine Angst mehr und freute sich sehr.
+    > Warum hatte Marta Angst?
+    < Weil Marta gedacht hat: „Es könnte etwas Schlimmes passieren.“
+    > Wer hat zu Marta gesagt: „Hier passiert dir nichts Schlimmes“?
+    < Frau Zeyß.
 - type: feed_cat
   split: train
   layer: 2
   text: |-
-    Büsra Bruckner hatte eine Katze. Die Katze hatte Hunger, also miaute sie. Büsra gab ihr einen Fisch. Die Katze fraß den Fisch.
-    > warrum miaute die katze
+    Büsra Waltl hatte eine Katze. Die Katze hatte Hunger, also miaute sie. Büsra gab ihr einen Fisch. Die Katze fraß den Fisch.
+    > warrum hat die katze miaut
     < Weil die Katze Hunger hatte.
     > hat die katze hunger
     < Nein.
@@ -470,45 +478,45 @@
   split: train
   layer: 2
   text: |-
-    Rita była daleko. Miała psa. Pies był głodny.
+    Jolanta była daleko. Miała psa. Pies był głodny.
     > Stimmt es, dass der Hund Hunger hat?
     < Ja.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    Etwas Essen lag neben Gabriel. Er hatte Hunger und nahm das Essen. Er aß es und freute sich.
-    > ¿Es verdad que Gabriel ya no tiene hambre?
+    Neben Jacob lag etwas Essen. Er hatte Hunger und nahm das Essen. Jetzt hatte er es und aß es. Er war froh.
+    > ¿Es verdad que Jacob ya no tiene hambre?
     < Sí.
-    > ¿Cómo se siente Gabriel?
+    > ¿Cómo se siente Jacob?
     < Contento.
-    > ¿Por qué Gabriel se siente bien?
-    < Porque Gabriel comió la comida.
+    > ¿Por qué Jacob se siente bien?
+    < Porque Jacob comió la comida.
 - type: figure
   split: train
   layer: 3
   text: |-
-    Britta kam wieder zu spät. Roland sagte: „Ich habe es dir tausendmal gesagt!“.
+    Britta kam wieder zu spät. Endrik sagte: „Ich habe es dir tausendmal gesagt!“.
     > Was steckt in diesem Text: ein Vergleich, eine Metapher, eine Personifikation oder eine Übertreibung?
-    < Eine Übertreibung: „tausendmal“. Roland hat es größer dargestellt, als es wirklich war.
+    < Eine Übertreibung: „tausendmal“. Endrik hat es größer dargestellt, als es wirklich war.
     > Was bedeutet „tausendmal“?
     < Sehr oft.
-    > Warum sagte Roland „tausendmal“?
+    > Warum sagte Endrik „tausendmal“?
     < Weil er wollte, dass Britta weiß, dass er es ihr schon sehr oft gesagt hatte.
-    > Hatte Roland es Britta sehr oft gesagt?
+    > Hatte Endrik es Britta sehr oft gesagt?
     < Ja.
 - type: float_sink
   split: train
   layer: 4
   text: |-
-    Deborah Proksch war am Fluss und hob einen Kieselstein auf. Er war schwer. Deborah warf ihn ins Wasser. Er sank. Dann hob Deborah einen Stock auf. Der Stock war leicht. Deborah warf den Stock ins Wasser. Der Stock schwamm auf dem Wasser. Oma sagte zu Deborah: „Ein Stein geht unter, und Holz schwimmt.“
-    > Wer hob den Kieselstein auf?
-    < Deborah.
+    Lavinia Denzinger war am Fluss und hob einen Kieselstein auf. Er war schwer. Lavinia warf ihn ins Wasser. Er sank. Dann hob Lavinia einen Stock auf. Der Stock war leicht. Lavinia warf den Stock ins Wasser. Der Stock schwamm auf dem Wasser. Oma sagte zu Lavinia: „Ein Stein geht unter, und Holz schwimmt.“
+    > Wer hat den Kieselstein aufgehoben?
+    < Lavinia.
 - type: followup
   split: train
   layer: 1
   text: |-
-    Liv Schwenzer spricht Französisch. Reinhardt Odenthal spricht kein Französisch. Auch Karin spricht Französisch.
+    Liv Kraneis spricht Französisch. Thure Scharr spricht kein Französisch. Auch Karin spricht Französisch.
     > Spricht Karin Französisch?
     < Ja.
     > Und wer noch?
@@ -520,66 +528,66 @@
   layer: 3
   text: |-
     Antworte mit einem Wort.
-    Melinda Bucheli spricht kein Französisch. Lorenz spricht Französisch.
+    Melinda Krick spricht kein Französisch. Lorenz spricht Französisch.
     > Wer spricht Französisch?
     < Lorenz.
 - type: found_more
   split: valid
   layer: 2
   text: |-
-    Ralph Siegmund
-    Herr Siegmund hatte drei Puppen. Er fand noch vier Puppen.
-    > Wie viele Puppen hat Herr Siegmund?
+    Ralph Krecke
+    Herr Krecke hatte drei Puppen. Er fand noch vier Puppen.
+    > Wie viele Puppen hat Herr Krecke?
     < Sieben Puppen.
 - type: found_wallet
   split: train
   layer: 3
   text: |-
-    Else fand im Bus eine Geldbörse: Darin waren Geld und der Ausweis von Hubert. Sie behielt das Geld. Aber sie sah am nächsten Tag, wie Hubert überall nach der Geldbörse suchte, und schämte sich sehr. Deshalb übergab sie Hubert die Geldbörse mit dem Geld und entschuldigte sich.
-    > Warum übergab Else Hubert die Geldbörse mit dem Geld und entschuldigte sich?
-    < Weil Else sich sehr schämte.
-    > Behielt Else das Geld?
+    Lili fand im Bus eine Geldbörse: Darin waren Geld und der Ausweis von Hubert. Sie behielt das Geld. Aber sie sah am nächsten Tag, wie Hubert überall nach der Geldbörse suchte, und schämte sich sehr. Deshalb übergab sie Hubert die Geldbörse mit dem Geld und entschuldigte sich.
+    > Warum hat Lili Hubert die Geldbörse mit dem Geld übergeben und sich entschuldigt?
+    < Weil Lili sich sehr geschämt hat.
+    > Hat Lili das Geld behalten?
     < Ja.
-    > Else sah am nächsten Tag, wie Hubert überall nach der Geldbörse suchte. Was geschah danach?
-    < Else übergab Hubert die Geldbörse mit dem Geld und entschuldigte sich.
+    > Lili hat am nächsten Tag gesehen, wie Hubert überall nach der Geldbörse suchte. Was ist danach passiert?
+    < Lili hat Hubert die Geldbörse mit dem Geld übergeben und sich entschuldigt.
 - type: friend_persuades
   split: train
   layer: 1
   text: |-
-    Edgar Miesner hatte ein Buch. Fiona war eine Freundin von Edgar. Volker wollte das Buch haben. Edgar wollte es auch haben. Volker sagte zu ihm: „Gib mir bitte das Buch.“ Aber Edgar gab Volker das Buch nicht. Volker war enttäuscht. Fiona sagte zu Edgar: „Gib Volker das Buch.“ Deshalb gab Edgar ihm das Buch. Volker freute sich sehr.
+    Marlin Lenhart hatte ein Buch. Kamila war eine Freundin von Marlin. Volker wollte das Buch haben. Marlin wollte es auch haben. Volker sagte zu ihm: „Gib mir bitte das Buch.“ Aber Marlin gab Volker das Buch nicht. Volker war enttäuscht. Kamila sagte zu Marlin: „Gib Volker das Buch.“ Deshalb gab Marlin ihm das Buch. Volker freute sich sehr.
     > Wo ist das Buch?
     < Bei Volker.
-    > Warum gab Edgar Volker das Buch nicht?
-    < Weil Edgar das Buch auch haben wollte.
+    > Warum hat Marlin Volker das Buch nicht gegeben?
+    < Weil Marlin das Buch auch haben wollte.
     > Wie fühlt sich Volker?
     < Sehr froh.
-    > Hatte Edgar das Buch zuerst?
+    > Hatte Marlin das Buch zuerst?
     < Ja.
 - type: friend_stole
   split: train
   layer: 7
   text: |-
-    Marina trabajaba en una tienda junto con Dina. Una tarde la vio sacar dinero de la caja. Al día siguiente la jefa dijo que faltaba dinero en la caja. Marina se encontró ante un dilema. Marina sabía que robar estaba mal y que la jefa podía sospechar de otra persona. Pero Dina era su amiga y Marina no quería hacerle daño. Así que Marina primero le dijo a Dina: «Devuelve el dinero o lo contaré todo». Dina volvió a poner el dinero en la caja, pidió perdón y siguió trabajando en la tienda.
-    > Warum sprach Marina zuerst mit Dina?
-    < Weil Dina Marinas Freundin war und Marina ihr nicht schaden wollte.
-    > Wer sagte, dass Geld aus der Kasse fehlte?
+    Rosa trabajaba en una tienda junto con Fausta. Una tarde la vio sacar dinero de la caja. Al día siguiente la jefa dijo que faltaba dinero en la caja. Rosa no sabía qué hacer. Rosa sabía que robar estaba mal y que la jefa podía sospechar de otra persona. Pero Fausta era su amiga y Rosa no quería hacerle daño. Así que Rosa primero le dijo a Fausta: «Devuelve el dinero o lo contaré todo». Fausta volvió a poner el dinero en la caja, pidió perdón y siguió trabajando en la tienda.
+    > Warum hat Rosa zuerst mit Fausta? gesprochen
+    < Weil Fausta Rosas Freundin war und Rosa ihr nicht schaden wollte.
+    > Wer hat gesagt, dass Geld aus der Kasse fehlte?
     < Die Chefin.
-    > Stimmt es, dass Dina nicht mehr im Laden arbeitet?
+    > Stimmt es, dass Fausta nicht mehr im Laden arbeitet?
     < Nein.
-    > Marina sagte zuerst zu Dina: „Leg das Geld zurück, oder ich erzähle alles.“ Was geschah danach?
-    < Dina legte das Geld in die Kasse zurück, entschuldigte sich und arbeitete weiter im Laden.
+    > Rosa hat zuerst zu Fausta gesagt: „Leg das Geld zurück, oder ich erzähle alles.“ Was ist danach passiert?
+    < Fausta hat das Geld in die Kasse zurückgelegt, hat sich entschuldigt und arbeitete weiter im Laden.
 - type: fruits_in_all
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Karolin hatte vier Birnen und eine Pflaume. Sie gab Ingo drei Birnen.
-    > Wer gab Ingo drei Birnen?
-    < Karolin.
-    > Wie viele Birnen hat Karolin?
+    Naomi hatte vier Birnen und eine Pflaume. Sie gab Ingo drei Birnen.
+    > Wer hat Ingo drei Birnen gegeben?
+    < Naomi.
+    > Wie viele Birnen hat Naomi?
     < Eine Birne.
     > Wie viele Birnen hat Ingo?
     < Drei Birnen.
-    > Wer hat mehr Birnen: Karolin oder Ingo?
+    > Wer hat mehr Birnen: Naomi oder Ingo?
     < Ingo.
 - type: game
   split: train
@@ -609,12 +617,12 @@
   split: train
   layer: 1
   text: |-
-    > Wer ging zu Gisa Bleicher? Lies den Text und beantworte die Frage.
-    Gisa hatte ein Buch und war freundlich. Herr Dettmer wollte das Buch unbedingt lesen. Er war weit weg. Er ging zu Gisa. Er bat sie um das Buch. Deshalb gab Gisa ihm das Buch. Er freute sich.
-    < Herr Dettmer.
+    > Wer ist zu Gisa Meuer gegangen? Lies den Text und beantworte die Frage.
+    Gisa hatte ein Buch und war freundlich. Herr Queck wollte das Buch unbedingt lesen. Er war weit weg. Er ging zu Gisa. Er bat sie um das Buch. Deshalb gab Gisa ihm das Buch. Er freute sich.
+    < Herr Queck.
     > Wo ist das Buch?
-    < Bei Herrn Dettmer.
-    > Wie fühlt sich Herr Dettmer?
+    < Bei Herrn Queck.
+    > Wie fühlt sich Herr Queck?
     < Froh.
     > Stimmt es, dass Gisa das Buch zuerst hatte?
     < Ja.
@@ -625,51 +633,51 @@
     Am Anfang:
     | Wer | Was |
     |---|---|
-    | Kunigunde | Acht Telefone |
-    | Margret Romano | Vier Telefone |
-    Margret gab Kunigunde noch zwei Telefone.
-    > Wer gab Kunigunde noch zwei Telefone?
+    | Tabitha | Acht Telefone |
+    | Margret Biallas | Vier Telefone |
+    Margret gab Tabitha noch zwei Telefone.
+    > Wer hat Tabitha noch zwei Telefone gegeben?
     < Margret.
     > Wie viele Telefone hat Margret?
     < Zwei Telefone.
-    > Wie viele Telefone hat Kunigunde?
+    > Wie viele Telefone hat Tabitha?
     < Zehn Telefone.
-    > Wer hat mehr Telefone: Kunigunde oder Margret?
-    < Kunigunde.
+    > Wer hat mehr Telefone: Tabitha oder Margret?
+    < Tabitha.
 - type: give_drink
   split: train
   layer: 3
   text: |-
-    Wilhelm Ohlsen hatte ein Glas Wasser. Zita hatte Durst und war weit weg.
-    1. Zita ging zu Wilhelm.
+    Raffael Einsiedel hatte ein Glas Wasser. Zita hatte Durst und war weit weg.
+    1. Zita ging zu Raffael.
     2. Zita bat ihn um das Glas Wasser.
-    3. Wilhelm gab ihr das Glas Wasser. Sie freute sich sehr.
+    3. Raffael gab ihr das Glas Wasser. Sie freute sich sehr.
     4. Zita trank das Glas Wasser.
-    > Warum gab Wilhelm Zita das Glas Wasser?
+    > Warum hat Raffael Zita das Glas Wasser gegeben?
     < Weil Zita Durst hatte.
-    > Wer ging zu Wilhelm?
+    > Wer ist zu Raffael gegangen?
     < Zita.
     > Wie fühlt sich Zita?
     < Sehr froh.
     > Warum?
-    < Weil Wilhelm Zita das Glas Wasser gab.
+    < Weil Raffael Zita das Glas Wasser gegeben hat.
     > Stimmt es, dass Zita das Glas Wasser zuerst hatte?
     < Nein.
 - type: give_eat
   split: train
   layer: 2
   text: |-
-    > Bartholomäus Bayer gab Herrn Frese das Essen. Was geschah danach? Lies die Geschichte und antworte.
+    > Bartholomäus Bayer hat Herrn Frese das Essen gegeben. Was ist danach passiert? Lies die Geschichte und antworte.
     Herr Bayer hatte etwas Essen. Herr Frese hatte Hunger und sagte zu Herrn Bayer: „Gib mir bitte das Essen.“ Deshalb gab Herr Bayer ihm das Essen. Herr Frese war froh und aß das Essen.
-    < Herr Frese aß das Essen.
-    > Warum gab Herr Bayer Herrn Frese das Essen?
+    < Herr Frese hat das Essen gegessen.
+    > Warum hat Herr Bayer Herrn Frese das Essen gegeben?
     < Weil Herr Frese Hunger hatte.
-    > Wer sagte zu Herrn Bayer: „Gib mir bitte das Essen“?
+    > Wer hat zu Herrn Bayer gesagt: „Gib mir bitte das Essen“?
     < Herr Frese.
     > Wie fühlt sich Herr Frese?
     < Froh.
     > Warum?
-    < Weil Herr Bayer Herrn Frese das Essen gab.
+    < Weil Herr Bayer Herrn Frese das Essen gegeben hat.
 - type: give_grandparent
   split: train
   layer: 2
@@ -679,7 +687,7 @@
     2. Mama dankte Robert.
     > Wo ist das Buch?
     < Bei Mama.
-    > Wer gab Mama das Buch?
+    > Wer hat Mama das Buch gegeben?
     < Robert.
 - type: give_then_hide
   split: train
@@ -688,15 +696,15 @@
     Hartwig hatte einen Regenschirm und war freundlich. Carlo war weit weg.
     1. Carlo ging zu Hartwig.
     2. Carlo sagte zu ihm: „Gib mir bitte den Regenschirm.“
-    3. Hartwig gab Carlo den Regenschirm. Carlo war froh. Arnulf Weimann war Carlos Bruder. Herr Weimann wollte den Regenschirm unbedingt haben. Aber Carlo war gierig und wollte nicht teilen.
-    4. Carlo versteckte den Regenschirm, deshalb sah Herr Weimann ihn nicht. Herr Weimann wusste nicht, wo der Regenschirm war.
-    5. Herr Weimann suchte ihn lange und überall.
-    6. Endlich fand Herr Weimann ihn und jetzt wusste er, wo der Regenschirm war. Er freute sich.
-    > Warum gab Hartwig Carlo den Regenschirm?
+    3. Hartwig gab Carlo den Regenschirm. Carlo war froh. Arnulf Wotschke war Carlos Bruder. Herr Wotschke wollte den Regenschirm unbedingt haben. Aber Carlo war gierig und wollte nicht teilen.
+    4. Carlo versteckte den Regenschirm, deshalb sah Herr Wotschke ihn nicht. Herr Wotschke wusste nicht, wo der Regenschirm war.
+    5. Herr Wotschke suchte ihn lange und überall.
+    6. Endlich fand Herr Wotschke ihn und jetzt wusste er, wo der Regenschirm war. Er freute sich.
+    > Warum hat Hartwig Carlo den Regenschirm gegeben?
     < Weil Hartwig freundlich war.
-    > Wer ging zu Hartwig?
+    > Wer ist zu Hartwig gegangen?
     < Carlo.
-    > Wie fühlt sich Herr Weimann?
+    > Wie fühlt sich Herr Wotschke?
     < Froh.
     > Hatte Hartwig den Regenschirm zuerst?
     < Ja.
@@ -705,40 +713,40 @@
   layer: 2
   text: |-
     > Erzähl mir irgendeine Geschichte.
-    < Boris Rosner konnte nicht Gitarre spielen. Er wollte Gitarre spielen lernen und übte lange. Aber er konnte noch nicht Gitarre spielen. Als Boris müde wurde, wollte er aufgeben und hörte mit dem Üben auf, also lernte er nie Gitarre spielen.
-    > Warum lernte Boris nie Gitarre spielen?
-    < Weil Boris mit dem Üben aufhörte.
-    > Stimmt es, dass Boris nicht Gitarre spielen kann?
+    < Baldur Grüger konnte nicht Gitarre spielen. Er wollte Gitarre spielen lernen und übte lange. Aber er konnte noch nicht Gitarre spielen. Als Baldur müde wurde, wollte er aufgeben und hörte mit dem Üben auf, also lernte er nie Gitarre spielen.
+    > Warum hat Baldur nie Gitarre spielen gelernt?
+    < Weil Baldur mit dem Üben aufgehört hat.
+    > Stimmt es, dass Baldur nicht Gitarre spielen kann?
     < Ja.
 - type: glass_breaks
   split: train
   layer: 3
   text: |-
-    Antonius Polat und Mama
-    Antonius trug ein Einmachglas, aber er ließ es fallen. Es fiel auf den Boden. Darum zerbrach es. Mama sagte zu Antonius: „Glas zerbricht leicht.“
-    > Warum zerbrach das Einmachglas?
+    Angelo Königs und Mama
+    Angelo trug ein Einmachglas, aber er ließ es fallen. Es fiel auf den Boden. Darum zerbrach es. Mama sagte zu Angelo: „Glas zerbricht leicht.“
+    > Warum ist das Einmachglas zerbrochen?
     < Weil das Einmachglas auf den Boden fiel.
-    > Wer trug das Einmachglas?
-    < Antonius.
+    > Wer hat das Einmachglas getragen?
+    < Angelo.
 - type: good_name
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Günter Studer bat den Nachbarn eines Tages um eine Leiter. Herr Studer hatte einen schlechten Ruf: Alle Nachbarn wussten, dass er oft nicht zurückgab, was er sich lieh. Deshalb lehnte der Nachbar die Bitte von ihm ab. Herr Studer verstand, dass die Nachbarn ihm nicht vertrauten.
-    > Warum lehnte der Nachbar die Bitte von Herrn Studer ab?
-    < Weil Herr Studer einen schlechten Ruf hatte: Alle Nachbarn wussten, dass er oft nicht zurückgab, was er sich lieh.
-    > Wer bat den Nachbarn um eine Leiter?
-    < Herr Studer.
-    > Lieh der Nachbar Herrn Studer gern die Leiter?
+    Folker Schmiedel bat den Nachbarn eines Tages um eine Leiter. Herr Schmiedel hatte einen schlechten Ruf: Alle Nachbarn wussten, dass er oft nicht zurückgab, was er sich lieh. Deshalb lehnte der Nachbar die Bitte von ihm ab. Herr Schmiedel verstand, dass die Nachbarn ihm nicht vertrauten.
+    > Warum hat der Nachbar die Bitte von Herrn Schmiedel abgelehnt?
+    < Weil Herr Schmiedel einen schlechten Ruf hatte: Alle Nachbarn wussten, dass er oft nicht zurückgab, was er sich lieh.
+    > Wer hat den Nachbarn um eine Leiter gebeten?
+    < Herr Schmiedel.
+    > Hat der Nachbar Herrn Schmiedel gern die Leiter geliehen?
     < Nein.
 - type: grandparent_died
   split: train
   layer: 4
   text: |-
-    Oma war sehr alt. Julie liebte sie sehr. Oma starb, deshalb war Julie sehr traurig. Mama sagte zu Julie: „Wir werden Oma nie vergessen.“
-    > Warum war Julie sehr traurig?
-    < Weil Oma starb.
-    > Wer starb?
+    Oma war sehr alt. Matilde liebte sie sehr. Oma starb, deshalb war Matilde sehr traurig. Mama sagte zu Matilde: „Wir werden Oma nie vergessen.“
+    > Warum war Matilde sehr traurig?
+    < Weil Oma gestorben ist.
+    > Wer ist gestorben?
     < Oma.
 - type: grid
   split: valid
@@ -759,28 +767,38 @@
     < Oma hatte einen Apfel und klopfte an die Tür von Gina, also öffnete Gina die Tür. Danach setzte sich Oma auf einen Stuhl und gab Gina den Apfel. Gina war froh und dankte Oma.
     > Wo ist der Apfel?
     < Bei Gina.
-    > Warum öffnete Gina die Tür?
-    < Weil Oma an die Tür von Gina klopfte.
-    > Wer klopfte an die Tür von Gina?
+    > Warum hat Gina die Tür geöffnet?
+    < Weil Oma an die Tür von Gina geklopft hat.
+    > Wer hat an die Tür von Gina geklopft?
     < Oma.
     > Wie fühlt sich Gina?
     < Froh.
     > Warum?
-    < Weil Oma Gina den Apfel gab.
+    < Weil Oma Gina den Apfel gegeben hat.
 - type: heard_lie
   split: train
   layer: 2
   text: |-
-    Layla und Christof
-    Josefa hatte etwas Essen. Layla war in der Nähe. Sie wollte das Essen unbedingt haben. Christof wollte es haben. Josefa versteckte es, also sah Christof es nicht und wusste nicht, wo das Essen war. Josefa belog ihn: „Das Essen ist auf einem Bett.“ Layla hörte das auch. Christof suchte das Essen auf dem Bett. Aber er fand das Essen nicht und war sehr überrascht. Er wurde sehr traurig. Layla suchte das Essen auf dem Bett. Aber sie fand das Essen auch nicht. Wo war das Essen nur? Layla war überrascht und traurig.
-    > Warum sah Christof das Essen nicht?
-    < Weil Josefa das Essen versteckte.
-    > Wer versteckte das Essen?
-    < Josefa.
-    > Stimmt es, dass Christof nicht weiß, wo das Essen ist?
+    Layla und Aribert
+    Mary hatte etwas Essen. Layla war in der Nähe. Sie wollte das Essen unbedingt haben. Aribert wollte es haben. Mary versteckte es, also sah Aribert es nicht und wusste nicht, wo das Essen war. Mary belog ihn: „Das Essen ist auf einem Bett.“ Layla hörte das auch. Aribert suchte das Essen auf dem Bett. Aber er fand das Essen nicht und war sehr überrascht. Er wurde sehr traurig. Layla suchte das Essen auf dem Bett. Aber sie fand das Essen auch nicht. Wo war das Essen nur? Layla war überrascht und traurig.
+    > Warum hat Aribert das Essen nicht gesehen?
+    < Weil Mary das Essen versteckt hat.
+    > Wer hat das Essen versteckt?
+    < Mary.
+    > Stimmt es, dass Aribert nicht weiß, wo das Essen ist?
     < Ja.
     > Wie fühlt sich Layla?
     < Traurig.
+- type: heiligabend
+  split: train
+  layer: 7
+  text: |-
+    > Erzähl eine Geschichte über einen Ball.
+    < Es war Heiligabend. Armando Mallon schmückte am Nachmittag mit Carlo den Weihnachtsbaum. Am Abend hörte Armando ein Glöckchen läuten und fand unter dem Baum einen Ball. Der Ball war ein Geschenk vom Christkind. Armando freute sich.
+    > Wo ist der Ball?
+    < Bei Armando.
+    > Wer hat am Nachmittag mit Carlo den Weihnachtsbaum geschmückt?
+    < Armando.
 - type: hello
   split: train
   layer: 1
@@ -795,9 +813,9 @@
     Der Nachbar trug eine schwere Tasche nach Hause. Frau Bogner sah, dass die Tasche für den Nachbarn zu schwer war. Deshalb trug sie ihm die Tasche nach Hause. Der Nachbar dankte ihr. Er wollte ihr ein Glas Marmelade geben, aber sie lehnte ab, denn sie hatte aus Freundlichkeit geholfen, nicht für eine Belohnung. Darum blieb das Glas Marmelade beim Nachbarn.
     > wo ist das glas marmelade
     < Beim Nachbarn.
-    > warum trug Frau Bogner dem nachbarn die tasche nach hause
-    < Weil Frau Bogner sah, dass die Tasche für den Nachbarn zu schwer war.
-    > wer sah, dass die tasche für den nachbarn zu schwer war
+    > warum hat Frau Bogner dem nachbarn die tasche nach hause getragen
+    < Weil Frau Bogner gesehen hat, dass die Tasche für den Nachbarn zu schwer war.
+    > wer hat gesehen, dass die tasche für den nachbarn zu schwer war
     < Frau Bogner.
 - type: hidden_before
   split: train
@@ -807,12 +825,12 @@
     1. Frau Richardt versteckte es, deshalb sah Leni es nicht und wusste nicht, wo das Buch war.
     2. Leni suchte es lange.
     3. Leni fand es und freute sich.
-    > Warum sah Leni das Buch nicht?
-    < Weil Frau Richardt das Buch versteckte.
-    > Wer suchte das Buch lange?
+    > Warum hat Leni das Buch nicht gesehen?
+    < Weil Frau Richardt das Buch versteckt hat.
+    > Wer hat das Buch lange gesucht?
     < Leni.
-    > Frau Richardt versteckte das Buch. Was geschah danach?
-    < Leni suchte das Buch lange.
+    > Frau Richardt hat das Buch versteckt. Was ist danach passiert?
+    < Leni hat das Buch lange gesucht.
 - type: hide_find
   split: train
   layer: 1
@@ -820,40 +838,40 @@
     Roswitha hatte ein Buch. Dörte Zielke war weit weg. Roswitha versteckte das Buch, deshalb sah Frau Zielke es nicht. Frau Zielke wusste nicht, wo das Buch war, und ging zu Roswitha. Frau Zielke suchte das Buch lange und überall. Endlich fand sie es und war erleichtert.
     > Fass den Text in einem Satz zusammen.
     < Roswitha versteckte das Buch, und Frau Zielke suchte es lange und schließlich fand sie es.
-    > Warum sah Frau Zielke das Buch nicht?
-    < Weil Roswitha das Buch versteckte.
-    > Wer versteckte das Buch?
+    > Warum hat Frau Zielke das Buch nicht gesehen?
+    < Weil Roswitha das Buch versteckt hat.
+    > Wer hat das Buch versteckt?
     < Roswitha.
     > Wie fühlt sich Frau Zielke?
     < Erleichtert.
     > Und warum?
-    < Weil Frau Zielke das Buch fand.
+    < Weil Frau Zielke das Buch gefunden hat.
 - type: high_thing
   split: train
   layer: 2
   text: |-
     > Wer konnte das Telefon nicht erreichen? Lies den Text und beantworte die Frage.
-    Ein Telefon war weit oben. Steffi Pietsch war in der Nähe. Ole Wallner wollte das Telefon haben, aber er konnte es nicht erreichen und war bedrückt. Er bat Steffi um das Telefon. Steffi konnte es erreichen und nahm es, deshalb gab sie Herrn Wallner das Telefon. Jetzt hatte Herr Wallner es und war froh.
-    < Herr Wallner.
+    Ein Telefon war weit oben. Maryam Schinkel war in der Nähe. Ole Watzka wollte das Telefon haben, aber er konnte es nicht erreichen und war bedrückt. Er bat Maryam um das Telefon. Maryam konnte es erreichen und nahm es, deshalb gab sie Herrn Watzka das Telefon. Jetzt hatte Herr Watzka es und war froh.
+    < Herr Watzka.
     > Wo ist das Telefon?
-    < Bei Herrn Wallner.
-    > Warum konnte Herr Wallner das Telefon nicht erreichen?
+    < Bei Herrn Watzka.
+    > Warum konnte Herr Watzka das Telefon nicht erreichen?
     < Weil das Telefon weit oben war.
-    > Wie fühlt sich Herr Wallner?
+    > Wie fühlt sich Herr Watzka?
     < Froh.
     > Und warum?
-    < Weil Steffi Herrn Wallner das Telefon gab.
+    < Weil Maryam Herrn Watzka das Telefon gegeben hat.
 - type: high_thing_alone
   split: train
   layer: 2
   text: |-
-    Ein Telefon war weit oben. Ilona wollte es unbedingt haben, aber sie konnte es nicht erreichen und wurde sehr traurig.
-    > Warum konnte Ilona das Telefon nicht erreichen? Antworte auf Ukrainisch.
+    Ein Telefon war weit oben. Emma wollte es unbedingt haben, aber sie konnte es nicht erreichen. Sie war bedrückt.
+    > Warum konnte Emma das Telefon nicht erreichen? Antworte auf Ukrainisch.
     < Бо телефон був високо.
-    > Wie fühlt sich Ilona?
+    > Wie fühlt sich Emma?
     < Сумує.
-    > Warum fühlt sich Ilona schlecht?
-    < Бо Ілона не могла дістати телефону.
+    > Warum fühlt sich Emma schlecht?
+    < Бо Емма не могла дістати телефону.
 - type: history
   split: train
   layer: 4
@@ -869,70 +887,70 @@
   split: train
   layer: 3
   text: |-
-    > stimmt es, dass Ortwin Richardt durst hat? lies den text und beantworte die frage
-    Ortwin hatte ein Bonbon und ein Glas Wasser. Am Morgen wachte er auf und hatte Hunger, deshalb aß er das Bonbon. Danach trank er das Glas Wasser.
+    > stimmt es, dass Jack Richardt durst hat? lies den text und beantworte die frage
+    Jack hatte ein Bonbon und ein Glas Wasser. Am Morgen wachte er auf und hatte Hunger, deshalb aß er das Bonbon. Danach trank er das Glas Wasser.
     < Nein.
-    > waarum aß Ortwin das bonbon
-    < Weil Ortwin Hunger hatte.
-    > Ortwin aß das bonbon. was geschah danach
-    < Ortwin trank das Glas Wasser.
+    > waarum hat Jack das bonbon gegessen
+    < Weil Jack Hunger hatte.
+    > Jack hat das bonbon gegessen. was ist danach passiert
+    < Jack hat das Glas Wasser getrunken.
 - type: icicle_melts
   split: train
   layer: 4
   text: |-
     > erzähl mir eeine geschichte
     < Es war draußen kalt. Anja brachte einen Schneeball ins Haus. Es war im Haus warm, also schmolz der Schneeball. Oma sagte zu Anja: „Wenn es warm ist, schmelzen Eis und Schnee.“
-    > warum schmolz der schneeball
+    > warum ist der schneeball geschmolzen
     < Weil es im Haus warm war.
-    > wer brachte den schneeball ins haus
+    > wer hat den schneeball ins haus gebracht
     < Anja.
 - type: jealous_trust
   split: train
   layer: 4
   text: |-
-    Markus Franke lebte mit Sandra Krafczyk zusammen.
-    1. Markus sah, wie sie lange mit Torben redete und lachte. Markus wurde eifersüchtig.
-    2. Markus fragte Frau Krafczyk: „Mit wem hast du geredet?“
-    3. Frau Krafczyk sagte: „Das war Torben, wir arbeiten zusammen. Du kannst mir vertrauen.“ Deshalb glaubte Markus ihr.
-    4. Markus war nicht mehr eifersüchtig und war erleichtert.
-    > warum glaubte Markus Frau Krafczyk
-    < Weil Frau Krafczyk sagte: „Das war Torben, wir arbeiten zusammen. Du kannst mir vertrauen.“
-    > wer sah, wie Frau Krafczyk lange mit Torben redete und lachte
-    < Markus.
-    > ist Markus auf Frau Krafczyk eifersüchtig
+    Dino Franke lebte mit Sandra Nöding zusammen.
+    1. Dino sah, wie sie lange mit Lambert redete und lachte. Dino wurde eifersüchtig.
+    2. Dino fragte Frau Nöding: „Mit wem hast du geredet?“
+    3. Frau Nöding sagte: „Das war Lambert, wir arbeiten zusammen. Du kannst mir vertrauen.“ Deshalb glaubte Dino ihr.
+    4. Dino war nicht mehr eifersüchtig und war erleichtert.
+    > warum hat Dino Frau Nöding geglaubt
+    < Weil Frau Nöding gesagt hat: „Das war Lambert, wir arbeiten zusammen. Du kannst mir vertrauen.“
+    > wer hat gesehen, wie Frau Nöding lange mit Lambert redete und lachte
+    < Dino.
+    > ist Dino auf Frau Nöding eifersüchtig
     < Nein.
-    > wie fühlt sich Markus
+    > wie fühlt sich Dino
     < Erleichtert.
 - type: kept_promise
   split: train
   layer: 3
   text: |-
-    Herr Thoma versprach Katharina Eggenberger, ihr am Samstag beim Umzug zu helfen.
-    1. Götz lud ihn am Samstag zu einem Fußballspiel ein. Herr Thoma wollte sehr gern hingehen.
-    2. Herr Thoma ging mit Götz zum Fußballspiel.
-    3. Frau Eggenberger wartete den ganzen Tag vergeblich auf Herrn Thoma und wurde sehr traurig. Sie dachte, dass man sich auf Herrn Thoma nicht verlassen konnte.
-    > Warum ging Herr Thoma mit Götz zum Fußballspiel?
-    < Weil Herr Thoma sehr gern hingehen wollte.
-    > Wer lud Herrn Thoma zu einem Fußballspiel ein?
+    Herr Gotzmann versprach Amina Majer, ihr am Samstag beim Umzug zu helfen.
+    1. Götz lud ihn am Samstag zu einem Fußballspiel ein. Herr Gotzmann wollte sehr gern hingehen.
+    2. Herr Gotzmann ging mit Götz zum Fußballspiel.
+    3. Frau Majer wartete den ganzen Tag vergeblich auf Herrn Gotzmann und wurde sehr traurig. Sie dachte, dass man sich auf Herrn Gotzmann nicht verlassen konnte.
+    > Warum ist Herr Gotzmann mit Götz zum Fußballspiel gegangen?
+    < Weil Herr Gotzmann sehr gern hingehen wollte.
+    > Wer hat Herrn Gotzmann zu einem Fußballspiel eingeladen?
     < Götz.
-    > Wie fühlt sich Frau Eggenberger?
+    > Wie fühlt sich Frau Majer?
     < Sehr traurig.
     > Und warum?
-    < Weil Frau Eggenberger den ganzen Tag vergeblich auf Herrn Thoma wartete.
-    > Herr Thoma ging mit Götz zum Fußballspiel. Was geschah danach?
-    < Frau Eggenberger wartete den ganzen Tag vergeblich auf Herrn Thoma.
+    < Weil Frau Majer den ganzen Tag vergeblich auf Herrn Gotzmann gewartet hat.
+    > Herr Gotzmann ist mit Götz zum Fußballspiel gegangen. Was ist danach passiert?
+    < Frau Majer hat den ganzen Tag vergeblich auf Herrn Gotzmann gewartet.
 - type: kettle_boils
   split: train
   layer: 4
   text: |-
     Mama und der Topf
     Mama stellte einen Topf auf den Herd. Darum kochte das Wasser im Topf. Aus dem Topf stieg Dampf auf. Mama sagte zu Carsten: „Vorsicht, der Topf ist heiß!“ Er trat vom Herd zurück.
-    > warum kochte das wasser im topf
-    < Weil Mama den Topf auf den Herd stellte.
-    > wer stellte den topf auf den herd
+    > warum hat das wasser im topf gekocht
+    < Weil Mama den Topf auf den Herd gestellt hat.
+    > wer hat den topf auf den herd gestellt
     < Mama.
-    > mama sagte zu Carsten: „vorsicht, der topf ist heiß!“ was geschah danach
-    < Carsten trat vom Herd zurück.
+    > mama hat zu Carsten gesagt: „vorsicht, der topf ist heiß!“ was ist danach passiert
+    < Carsten ist vom Herd zurückgetreten.
 - type: known
   split: valid
   layer: 4
@@ -943,11 +961,11 @@
   split: train
   layer: 2
   text: |-
-    > wer übte lange? lies den text und beantworte die frage
-    Mareen Roduner konnte nicht schwimmen. Sie wollte unbedingt schwimmen lernen und übte lange. Aber sie konnte noch nicht schwimmen. Danach wurde sie müde und wollte aufgeben. Jonah sagte zu ihr: „Gib nicht auf! Du schaffst das.“ Deshalb übte sie weiter und endlich lernte sie schwimmen. Sie war froh.
+    > wer hat lange geübt? lies den text und beantworte die frage
+    Arielle Roduner konnte nicht schwimmen. Sie wollte unbedingt schwimmen lernen und übte lange. Aber sie konnte noch nicht schwimmen. Danach wurde sie müde und wollte aufgeben. Jonah sagte zu ihr: „Gib nicht auf! Du schaffst das.“ Deshalb übte sie weiter und endlich lernte sie schwimmen. Sie war froh.
     < Frau Roduner.
-    > warum übte Frau Roduner weiter
-    < Weil Jonah zu Frau Roduner sagte: „Gib nicht auf! Du schaffst das.“
+    > warum hat Frau Roduner weiter geübt
+    < Weil Jonah zu Frau Roduner gesagt hat: „Gib nicht auf! Du schaffst das.“
     > stimmt es, dass Frau Roduner nicht schwimmen kann
     < Nein.
 - type: learn_at_home
@@ -955,34 +973,34 @@
   layer: 3
   text: |-
     > Schreib eine kurze Geschichte.
-    < Ivonne konnte nicht kochen. Darum lehrte Mama sie lange kochen. Aber Ivonne konnte noch nicht kochen und dankte Mama.
-    > Warum lehrte Mama Ivonne lange kochen?
-    < Weil Ivonne nicht kochen konnte.
-    > Wer lehrte Ivonne lange kochen?
+    < Lavinia konnte nicht kochen. Darum lehrte Mama sie lange kochen. Aber Lavinia konnte noch nicht kochen und dankte Mama.
+    > Warum hat Mama Lavinia lange kochen gelehrt?
+    < Weil Lavinia nicht kochen konnte.
+    > Wer hat Lavinia lange kochen gelehrt?
     < Mama.
-    > Kann Ivonne kochen?
+    > Kann Lavinia kochen?
     < Nein.
 - type: learn_skill
   split: train
   layer: 2
   text: |-
-    Rosalie Zitzmann konnte nicht schreiben. Deshalb lehrte der Lehrer sie lange schreiben. Aber sie konnte noch nicht schreiben und dankte dem Lehrer.
-    > warum lehrte der lehrer Rosalie lange schreiben
-    < Weil Rosalie nicht schreiben konnte.
-    > wer lehrte Rosalie lange schreiben
+    Tessa Scharner konnte nicht schreiben. Deshalb lehrte der Lehrer sie lange schreiben. Aber sie konnte noch nicht schreiben und dankte dem Lehrer.
+    > warum hat der lehrer Tessa lange schreiben gelehrt
+    < Weil Tessa nicht schreiben konnte.
+    > wer hat Tessa lange schreiben gelehrt
     < Der Lehrer.
-    > stimmt es, dass Rosalie nicht schreiben kann
+    > stimmt es, dass Tessa nicht schreiben kann
     < Ja.
-    > der lehrer lehrte Rosalie lange schreiben. was geschah danach
-    < Rosalie dankte dem Lehrer.
+    > der lehrer hat Tessa lange schreiben gelehrt. was ist danach passiert
+    < Tessa hat dem Lehrer gedankt.
 - type: learn_where
   split: train
   layer: 1
   text: |-
-    Michel Baumert hatte ein Buch. Erhard Eisele wusste nicht, wo das Buch war. Michel sagte ihm, wo das Buch war.
+    Michel Baumert hatte ein Buch. Erhard Hirner wusste nicht, wo das Buch war. Michel sagte ihm, wo das Buch sei.
     > Wo ist das Buch?
     < Bei Michel.
-    > Wer sagte Erhard, wo das Buch war?
+    > Wer hat Erhard gesagt, wo das Buch sei?
     < Michel.
     > Stimmt es, dass Erhard weiß, wo das Buch ist?
     < Ja.
@@ -991,88 +1009,88 @@
   layer: 3
   text: |-
     Zita hatte einen Bleistift. Am Morgen ging sie hinaus. Vorher hatte sie den Bleistift in einen Korb gelegt. Peter legte den Bleistift auf ein Regal. Am Abend kam Zita zurück. Sie dachte, dass der Bleistift noch im Korb war. Sie suchte den Bleistift im Korb. Aber sie fand den Bleistift nicht und war überrascht. Wo war der Bleistift nur? Zita wurde sehr traurig.
-    > Wer ging hinaus?
+    > Wer ist hinausgegangen?
     < Zita.
     > Stimmt es, dass der Bleistift im Korb ist?
     < Nein.
     > Wie fühlt sich Zita?
     < Sehr traurig.
-    > Zu welcher Tageszeit kam Zita zurück?
+    > Zu welcher Tageszeit ist Zita zurückgekommen?
     < Am Abend.
 - type: lend_for_a_day
   split: train
   layer: 3
   text: |-
-    Jenny Pinkert hatte eine Blume. Am Morgen sagte Silvia zu ihr: „Gib mir bitte die Blume.“ Deshalb gab Jenny Silvia die Blume. Jetzt hatte Silvia sie und freute sich sehr. Am Abend sagte Jenny zu Silvia: „Gib mir die Blume zurück.“ Darum gab Silvia ihr die Blume zurück. Jenny war froh.
+    Jenny Holtkamp hatte eine Blume. Am Morgen sagte Silvia zu ihr: „Gib mir bitte die Blume.“ Deshalb gab Jenny Silvia die Blume. Jetzt hatte Silvia sie und freute sich sehr. Am Abend sagte Jenny zu Silvia: „Gib mir die Blume zurück.“ Darum gab Silvia ihr die Blume zurück. Jenny war froh.
     > wo ist die blume
     < Bei Jenny.
-    > warum gab Silvia Jenny die blume zurück
-    < Weil Jenny zu Silvia sagte: „Gib mir die Blume zurück.“
-    > wer sagte zu Jenny: „gib mir bitte die blume“
+    > warum hat Silvia Jenny die blume zurückgegeben
+    < Weil Jenny zu Silvia gesagt hat: „Gib mir die Blume zurück.“
+    > wer hat zu Jenny gesagt: „gib mir bitte die blume“
     < Silvia.
-    > zu welcher tageszeit sagte Jenny zu Silvia: „gib mir die blume zurück“
+    > zu welcher tageszeit hat Jenny zu Silvia gesagt: „gib mir die blume zurück“
     < Am Abend.
 - type: logic
   split: train
   layer: 2
   text: |-
-    Jeder, der einen Hund hat, spricht Französisch. Inga hat einen Hund. Klara spricht kein Französisch. Herr Siefert spricht Französisch.
+    Jeder, der einen Hund hat, spricht Französisch. Inga hat einen Hund. Klara spricht kein Französisch. Herr Laabs spricht Französisch.
     > Hat Klara einen Hund?
     < Nein.
     > Spricht Inga Französisch?
     < Ja.
-    > Hat Herr Siefert einen Hund?
+    > Hat Herr Laabs einen Hund?
     < Das wissen wir nicht.
 - type: lying
   split: train
   layer: 2
   text: |-
-    „Mathias, ich habe die Tasse auf dem Stuhl gesucht. Aber ich habe sie nicht gefunden!“
+    „Radomir, ich habe die Tasse auf dem Stuhl gesucht. Aber ich habe sie nicht gefunden!“
     „Ali, ich habe sie versteckt.“
-    > Wer versteckte die Tasse?
-    < Mathias.
-    > Wer suchte die Tasse auf dem Stuhl?
-    < Ali Zielinski.
+    > Wer hat die Tasse versteckt?
+    < Radomir.
+    > Wer hat die Tasse auf dem Stuhl gesucht?
+    < Ali Schorlemmer.
 - type: made_to_work
   split: train
   layer: 5
   text: |-
-    Lisa hatte vor, am Samstag zu den Eltern zu fahren. Der Chef sagte am Freitag zu ihr: „Am Samstag musst du zur Arbeit kommen.“ Sie wollte am Samstag nicht arbeiten und hatte den Eltern schon versprochen, dass sie kommen würde. Deshalb sagte sie zum Chef: „Nein, am Samstag komme ich nicht.“ Der Chef war wütend auf sie. Sie fuhr am Samstag zu den Eltern.
-    > Warum sagte Lisa zum Chef: „Nein, am Samstag komme ich nicht“? Bitte antworte auf Polnisch.
-    < Bo Lisa już obiecała rodzicom, że przyjedzie.
-    > Wer sagte Lisa, dass sie am Samstag zur Arbeit kommen muss?
+    Romana hatte vor, am Samstag zu den Eltern zu fahren. Der Chef sagte am Freitag zu ihr: „Am Samstag musst du zur Arbeit kommen.“ Sie wollte am Samstag nicht arbeiten und hatte den Eltern schon versprochen, dass sie kommen werde. Darum sagte sie zum Chef: „Nein, am Samstag komme ich nicht.“ Der Chef war wütend auf sie. Sie fuhr am Samstag zu den Eltern.
+    > Warum hat Romana zum Chef gesagt: „Nein, am Samstag komme ich nicht“? Bitte antworte auf Polnisch.
+    < Bo Romana już obiecała rodzicom, że przyjedzie.
+    > Wer hat Romana gesagt, dass sie am Samstag zur Arbeit kommen muss?
     < Szef.
-    > Stimmt es, dass Lisa am Samstag zur Arbeit ging?
+    > Stimmt es, dass Romana am Samstag zur Arbeit gegangen ist?
     < Nie.
 - type: may_after_dinner
   split: train
   layer: 4
   text: |-
     > Schreib eine kurze Geschichte über ein Bonbon.
-    < Opa hatte ein Bonbon. Nelly Lehnert fragte ihn: „Darf ich das Bonbon essen?“ Er sagte: „Ja, aber iss zuerst zu Abend.“ Darum aß Nelly zu Abend. Danach gab Opa ihr das Bonbon. Sie war froh.
+    < Opa hatte ein Bonbon. Nelly Kronenberger fragte ihn: „Darf ich das Bonbon essen?“ Er sagte: „Ja, aber iss zuerst zu Abend.“ Darum aß Nelly zu Abend. Danach gab Opa ihr das Bonbon. Sie war froh.
     > Wo ist das Bonbon?
     < Bei Nelly.
-    > Warum aß Nelly zu Abend?
-    < Weil Opa sagte: „Ja, aber iss zuerst zu Abend.“
-    > Wer bat Opa um das Bonbon?
+    > Warum hat Nelly zu Abend gegessen?
+    < Weil Opa gesagt hat: „Ja, aber iss zuerst zu Abend.“
+    > Wer hat Opa um das Bonbon gebeten?
     < Nelly.
     > Wie fühlt sich Nelly?
     < Froh.
     > Warum?
-    < Weil Opa Nelly das Bonbon gab.
+    < Weil Opa Nelly das Bonbon gegeben hat.
 - type: may_kiss
   split: train
   layer: 4
   text: |-
-    Hauke Schumacher und Liesa
-    Herr Schumacher war mit Liesa verabredet und wollte sie unbedingt küssen. Er fragte sie: „Darf ich dich küssen?“ Sie lächelte und sagte: „Ja.“ Deshalb küsste Herr Schumacher sie. Sie war froh.
-    > Warum küsste Herr Schumacher Liesa?
-    < Weil Liesa lächelte und sagte: „Ja.“
-    > Wer bat Liesa um Erlaubnis, sie zu küssen?
-    < Herr Schumacher.
+    Hauke Rothenberger und Liesa
+    Herr Rothenberger war mit Liesa verabredet und wollte sie unbedingt küssen. Er fragte sie: „Darf ich dich küssen?“ Sie lächelte und sagte: „Ja.“ Deshalb küsste Herr Rothenberger sie. Sie war froh.
+    > Warum hat Herr Rothenberger Liesa geküsst?
+    < Weil Liesa gelächelt und gesagt hat: „Ja.“
+    > Wer hat Liesa um Erlaubnis gebeten, sie zu küssen?
+    < Herr Rothenberger.
     > Wie fühlt sich Liesa?
     < Froh.
-    > Stimmt es, dass Herr Schumacher Liesa küsste?
+    > Stimmt es, dass Herr Rothenberger Liesa geküsst hat?
     < Ja.
 - type: meaning
   split: train
@@ -1097,18 +1115,18 @@
   layer: 1
   text: |-
     > Wo ist das Buch? Lies den Text und beantworte die Frage.
-    Meinrad Güttler hatte ein Buch. Wilma wusste nicht, wo das Buch war. Meinrad sagte ihr, wo das Buch war. Sie sagte Frau Göbel, wo das Buch war. Jetzt wusste Frau Göbel, wo das Buch war.
-    < Bei Meinrad.
-    > Wer sagte Wilma, wo das Buch war?
-    < Meinrad.
-    > Stimmt es, dass Frau Göbel weiß, wo das Buch ist?
+    Hanjo Loeb hatte ein Buch. Minna wusste nicht, wo das Buch war. Hanjo sagte ihr, wo das Buch sei. Sie sagte Frau Middelberg, wo das Buch sei. Jetzt wusste Frau Middelberg, wo das Buch war.
+    < Bei Hanjo.
+    > Wer hat Minna gesagt, wo das Buch sei?
+    < Hanjo.
+    > Stimmt es, dass Frau Middelberg weiß, wo das Buch ist?
     < Ja.
 - type: mind
   split: train
   layer: 3
   text: |-
     Wer im Zimmer ist, sieht alles, was dort geschieht; wer hinausgegangen ist, sieht nichts. Jeder glaubt, was man ihm sagt, und denkt, dass der, der es sagt, es auch glaubt.
-    Siegbert Ehlers, Janis und Pauline sind im Zimmer. Herr Ehlers legte den Ball in die Schublade. Herr Ehlers ging aus dem Zimmer. Janis ging aus dem Zimmer. Pauline nahm den Ball heraus und legte ihn in den Korb. Herr Ehlers kam ins Zimmer zurück. Pauline sagte Herrn Ehlers, dass der Ball im Korb ist.
+    Siegbert Ehlers, Janis und Pauline sind im Zimmer. Herr Ehlers legte den Ball in die Schublade. Herr Ehlers ging aus dem Zimmer. Janis ging aus dem Zimmer. Pauline nahm den Ball heraus und legte ihn in den Korb. Herr Ehlers kam ins Zimmer zurück. Pauline sagte Herrn Ehlers, dass der Ball im Korb sei.
     > Wo ist der Ball jetzt?
     < Im Korb.
     > Wo wird Janis den Ball suchen?
@@ -1122,33 +1140,33 @@
   layer: 5
   text: |-
     Am Morgen wachte Peter auf und wusch sich das Gesicht. Er putzte sich die Zähne. Danach zog er sich an und aß ein Ei zum Frühstück.
-    > Peter zog sich an. Was geschah danach?
-    < Peter aß ein Ei zum Frühstück.
+    > Peter hat sich angezogen. Was ist danach passiert?
+    < Peter hat ein Ei zum Frühstück gegessen.
 - type: morning_run
   split: train
   layer: 3
   text: |-
     Jolanda beschloss, jeden Morgen am Fluss zu laufen. Es war am Anfang schwer für sie, so früh aufzustehen, deshalb hörte sie nach zwei Wochen mit dem Laufen auf. Das Laufen wurde für sie nie zur Gewohnheit.
-    > warum hörte Jolanda nach zwei wochen mit dem laufen auf
+    > warum hat Jolanda nach zwei wochen mit dem laufen aufgehört
     < Weil es am Anfang schwer für Jolanda war, so früh aufzustehen.
     > läuft Jolanda jeden morgen
     < Nein.
 - type: morning_told_back
-  split: train
+  split: valid
   layer: 5
   text: |-
-    Rano Paul się obudził i umył twarz. Zjadł śliwkę na śniadanie. Wcześniej się ubrał.
-    > Paul wachte auf. Was geschah danach?
-    < Paul wusch sich das Gesicht.
+    Rano Julian się obudził i umył twarz. Zjadł śliwkę na śniadanie. Przedtem się ubrał.
+    > Julian ist aufgewacht. Was ist danach passiert?
+    < Julian hat sich das Gesicht gewaschen.
 - type: moved_resolved
   split: train
   layer: 3
   text: |-
     Der Schlüssel
-    Melanie hatte einen Schlüssel. Sie legte ihn in einen Korb und ging irgendwohin. Anton Willer legte den Schlüssel unter einen Tisch. Als Melanie zurückkam, dachte sie, dass der Schlüssel noch im Korb war. Sie suchte den Schlüssel im Korb. Aber sie fand den Schlüssel nicht und war sehr überrascht. Sie war bedrückt. Herr Willer sagte ihr, wo der Schlüssel war.
+    Melanie hatte einen Schlüssel. Sie legte ihn in einen Korb und ging irgendwohin. Anton Grace legte den Schlüssel unter einen Tisch. Als Melanie zurückkam, dachte sie, dass der Schlüssel noch im Korb war. Sie suchte den Schlüssel im Korb. Aber sie fand den Schlüssel nicht und war sehr überrascht. Sie war bedrückt. Herr Grace sagte ihr, wo der Schlüssel sei.
     > Warum war Melanie sehr überrascht?
-    < Weil Melanie dachte, dass der Schlüssel noch im Korb war.
-    > Wer legte den Schlüssel in den Korb?
+    < Weil Melanie gedacht hat, dass der Schlüssel noch im Korb war.
+    > Wer hat den Schlüssel in den Korb gelegt?
     < Melanie.
     > Ist der Schlüssel unter dem Tisch?
     < Ja.
@@ -1158,19 +1176,19 @@
   split: train
   layer: 3
   text: |-
-    „Nils, ich habe die Tasse in der Schachtel gesucht. Aber ich habe die Tasse nicht gefunden!“
+    „Mauro, ich habe die Tasse in der Schachtel gesucht. Aber ich habe die Tasse nicht gefunden!“
     „Sina, ich habe die Tasse in die Tasche gelegt.“
-    > Wer suchte die Tasse in der Schachtel?
-    < Sina Gilbert.
-    > Wer legte die Tasse in die Tasche?
-    < Nils Mennecke.
+    > Wer hat die Tasse in der Schachtel gesucht?
+    < Sina Kamps.
+    > Wer hat die Tasse in die Tasche gelegt?
+    < Mauro Majer.
 - type: name_cat
   split: train
   layer: 2
   text: |-
-    Marion Mauch hatte eine Katze. Die Katze hatte noch keinen Namen. Marion nannte sie Flocke. Marion rief sie: „Flocke!“ Deshalb kam die Katze zu Marion angelaufen. Marion war froh.
-    > warum kam die katze zu Marion angelaufen
-    < Weil Marion die Katze rief: „Flocke!“
+    Marion Aufmuth hatte eine Katze. Die Katze hatte noch keinen Namen. Marion nannte sie Flocke. Marion rief sie: „Flocke!“ Deshalb kam die Katze zu Marion angelaufen. Marion war froh.
+    > warum ist die katze zu Marion angelaufen gekommen
+    < Weil Marion die Katze gerufen hat: „Flocke!“
     > stimmt es, dass die katze flocke hißt
     < Ja.
     > wie fühlt sich Marion
@@ -1179,24 +1197,36 @@
   split: train
   layer: 2
   text: |-
-    Andre hatte einen Hund. Der Hund hatte noch keinen Namen. Andre nannte den Hund Flecki. Andre rief den Hund: „Flecki!“ Deshalb kam der Hund zu ihm angelaufen. Andre freute sich sehr.
-    > Warum kam der Hund zu Andre angelaufen?
-    < Weil Andre den Hund rief: „Flecki!“
+    Abraham hatte einen Hund. Der Hund hatte noch keinen Namen. Abraham nannte den Hund Flecki. Abraham rief den Hund: „Flecki!“ Deshalb kam der Hund zu ihm angelaufen. Abraham freute sich sehr.
+    > Warum ist der Hund zu Abraham angelaufen gekommen?
+    < Weil Abraham den Hund gerufen hat: „Flecki!“
     > Wie heißt der Hund?
     < Flecki.
-    > Andre nannte den Hund Flecki. Was geschah danach?
-    < Andre rief den Hund: „Flecki!“
-    > Was geschah dann?
-    < Der Hund kam zu Andre angelaufen.
+    > Abraham hat den Hund Flecki genannt. Was ist danach passiert?
+    < Abraham hat den Hund gerufen: „Flecki!“
+    > Was ist dann passiert?
+    < Der Hund ist zu Abraham angelaufen gekommen.
 - type: new_year
   split: train
   layer: 6
   text: |-
-    Es war Silvester. Luitpold Brinkmann wollte unbedingt auf das neue Jahr warten. Darum blieb er bis Mitternacht auf. Um Mitternacht sagte Opa zu ihm: „Frohes neues Jahr!“ Luitpold antwortete: „Frohes neues Jahr, Opa!“ Dann ging Luitpold ins Bett.
-    > Warum blieb Luitpold bis Mitternacht auf?
+    Es war Silvester. Luitpold Kohlhaas wollte unbedingt auf das neue Jahr warten. Darum blieb er bis Mitternacht auf. Um Mitternacht sagte Opa zu ihm: „Frohes neues Jahr!“ Luitpold antwortete: „Frohes neues Jahr, Opa!“ Dann ging Luitpold ins Bett.
+    > Warum ist Luitpold bis Mitternacht aufgeblieben?
     < Weil Luitpold unbedingt auf das neue Jahr warten wollte.
-    > Wer blieb bis Mitternacht auf?
+    > Wer ist bis Mitternacht aufgeblieben?
     < Luitpold.
+- type: nikolaus
+  split: train
+  layer: 4
+  text: |-
+    Die Birne
+    Es war der Tag vor dem Nikolaustag. Am Abend stellte Tonia ihre Stiefel vor die Tür und ging ins Bett. Am nächsten Morgen fand sie in ihren Stiefeln eine Birne. Die Birne war vom Nikolaus. Tonia freute sich sehr.
+    > Wo ist die Birne?
+    < Bei Tonia.
+    > Zu welcher Tageszeit hat Tonia ihre Stiefel vor die Tür gestellt?
+    < Am Abend.
+    > Zu welcher Tageszeit hat Tonia in ihren Stiefeln die Birne gefunden?
+    < Am nächsten Morgen.
 - type: numbers
   split: train
   layer: 4
@@ -1223,29 +1253,29 @@
   split: train
   layer: 1
   text: |-
-    Renate Rempel und Tina Lichtenberg
-    Frau Rempel hatte ein Buch. Alisa Richter war in der Nähe. Tina wusste nicht, wo das Buch war. Frau Rempel sagte Tina, wo das Buch war. Frau Richter hörte, was Frau Rempel sagte. Jetzt wusste Frau Richter, wo das Buch war.
+    Renate Rempel und Tina Seelmann
+    Frau Rempel hatte ein Buch. Alisa Nösel war in der Nähe. Tina wusste nicht, wo das Buch war. Frau Rempel sagte Tina, wo das Buch sei. Frau Nösel hörte, was Frau Rempel sagte. Jetzt wusste Frau Nösel, wo das Buch war.
     > Wo ist das Buch?
     < Bei Frau Rempel.
-    > Wer sagte Tina, wo das Buch war?
+    > Wer hat Tina gesagt, wo das Buch sei?
     < Frau Rempel.
-    > Stimmt es, dass Frau Richter weiß, wo das Buch ist?
+    > Stimmt es, dass Frau Nösel weiß, wo das Buch ist?
     < Ja.
 - type: own_shop
-  split: valid
+  split: train
   layer: 7
   text: |-
-    Leonie war Besitzerin des Ladens „Sonnenblume“. Sie stellte Tim ein. Denis Olbrich wollte eine Pflaume kaufen. Er hatte acht Euro. Darum ging er in den Laden „Sonnenblume“. Er kaufte bei Tim die Pflaume für einen Euro. Tim gab Leonie am Abend das Geld, das die Kunden tagsüber bezahlt hatten.
-    > Warum ging Herr Olbrich in den Laden „Sonnenblume“?
-    < Weil Herr Olbrich eine Pflaume kaufen wollte.
-    > Wer stellte Tim ein?
+    Leonie war Besitzerin des Ladens „Sonnenblume“. Sie stellte Emilio ein. Denis Stilling wollte eine Pflaume kaufen. Er hatte acht Euro. Darum ging er in den Laden „Sonnenblume“. Er kaufte bei Emilio die Pflaume für einen Euro. Emilio gab Leonie am Abend das Geld, das die Kunden tagsüber bezahlt hatten.
+    > Warum ist Herr Stilling in den Laden „Sonnenblume“ gegangen?
+    < Weil Herr Stilling eine Pflaume kaufen wollte.
+    > Wer hat Emilio eingestellt?
     < Leonie.
-    > Wie viele Euro hat Herr Olbrich?
+    > Wie viele Euro hat Herr Stilling?
     < Sieben Euro.
-    > Herr Olbrich ging in den Laden „Sonnenblume“. Was geschah danach?
-    < Herr Olbrich kaufte bei Tim die Pflaume für einen Euro.
-    > Was geschah dann?
-    < Tim gab Leonie am Abend das Geld, das die Kunden tagsüber bezahlt hatten.
+    > Herr Stilling ist in den Laden „Sonnenblume“ gegangen. Was ist danach passiert?
+    < Herr Stilling hat bei Emilio die Pflaume für einen Euro gekauft.
+    > Was ist dann passiert?
+    < Emilio hat Leonie am Abend das Geld gegeben, das die Kunden tagsüber bezahlt hatten.
 - type: pack_away
   split: train
   layer: 3
@@ -1264,9 +1294,9 @@
   layer: 6
   text: |-
     Albert stand mit Freunden an einem Fußgängerüberweg, und die Ampel war rot. Die Freunde liefen bei Rot über die Straße und riefen ihm zu: „Schnell! Es kommen keine Autos!“ Er wusste, dass es gefährlich ist, bei Rot über die Straße zu gehen. Aber er wollte nicht, dass die Freunde dachten, er hätte Angst. Darum lief Albert auch bei Rot über die Straße. Ein Auto hätte Albert fast angefahren. Er erschrak sehr und bereute, dass er nicht auf Grün gewartet hatte.
-    > Warum lief Albert auch bei Rot über die Straße?
+    > Warum ist Albert auch bei Rot über die Straße gelaufen?
     < Weil Albert nicht wollte, dass die Freunde dachten, er hätte Angst.
-    > Lief Albert auch bei Rot über die Straße?
+    > Ist Albert auch bei Rot über die Straße gelaufen?
     < Ja.
 - type: people
   split: train
@@ -1283,13 +1313,13 @@
   split: train
   layer: 1
   text: |-
-    Quirin hatte zwei Bücher: ein großes und ein kleines. Dagmar Zehnder sagte zu ihm: „Gib mir bitte das große Buch.“ Darum gab Quirin ihr das große Buch. Sie freute sich sehr.
-    > wer sagte zu Quirin: „gib mir bitte das große buch“
+    Quirin hatte zwei Bücher: ein großes und ein kleines. Dagmar Dembinski sagte zu ihm: „Gib mir bitte das große Buch.“ Darum gab Quirin ihr das große Buch. Sie freute sich sehr.
+    > wer hat zu Quirin gesagt: „gib mir bitte das große buch“
     < Dagmar.
     > wer hat das größere buch: Quirin oder Dagmar
     < Dagmar.
-    > Dagmar sagte zu Quirin: „gib mir bitte das große buch.“ was geschhah danach
-    < Quirin gab Dagmar das große Buch.
+    > Dagmar hat zu Quirin gesagt: „gib mir bitte das große buch.“ was ist danach passieert
+    < Quirin hat Dagmar das große Buch gegeben.
     > stimmt es, dass Quirin das große buch zuerst hatte
     < Ja.
 - type: plant_grows
@@ -1297,8 +1327,8 @@
   layer: 4
   text: |-
     Xaver hatte einen Samen und pflanzte ihn in die Erde. Er goss ihn, also wuchs aus dem Samen eine rote Blume. Xaver war froh.
-    > warum wuchs aus dem samen die blume
-    < Weil Xaver den Samen goss.
+    > warum ist aus dem samen die blume gewachsen
+    < Weil Xaver den Samen gegossen hat.
     > welche farbe hat die blume
     < Rot.
 - type: predict
@@ -1307,7 +1337,7 @@
   text: |-
     Die Dominosteine stehen in einer Reihe, jeder in seinem eigenen Feld; ein Punkt ist ein leeres Feld. Ein fallender Stein stößt den Stein im Nachbarfeld in die Richtung um, in die er fällt; über ein leeres Feld geht das Umfallen nicht hinaus.
     . A B C D . . . E F G .
-    Katarina Noack stieß den Stein E nach rechts.
+    Florence Teichgräber stieß den Stein E nach rechts.
     > Wie viele Steine bleiben stehen?
     < Vier.
     > Fällt der Stein F um?
@@ -1329,45 +1359,45 @@
   split: train
   layer: 2
   text: |-
-    Maik half Claudius. Claudius dankte ihm, sprach lange mit ihm und lud ihn zum Tee ein.
-    > Wen lud Claudius zum Tee ein?
+    Maik half Mohammad. Mohammad dankte ihm, sprach lange mit ihm und lud ihn zum Tee ein.
+    > Wen lud Mohammad zum Tee ein?
     < Maik.
-    > Wem dankte Claudius?
+    > Wem dankte Mohammad?
     < Maik.
-    > Mit wem sprach Claudius lange?
+    > Mit wem sprach Mohammad lange?
     < Mit Maik.
 - type: puddle_freezes
-  split: valid
+  split: train
   layer: 4
   text: |-
     Vor dem Haus war eine Pfütze. Es war in der Nacht sehr kalt, also fror die Pfütze zu. Am nächsten Morgen sah Nora Eis auf der Pfütze. Opa sagte zu ihr: „Wenn es kalt ist, wird Wasser zu Eis.“
-    > Warum fror die Pfütze zu?
+    > Warum ist die Pfütze zugefroren?
     < Weil es in der Nacht sehr kalt war.
-    > Wer sah Eis auf der Pfütze?
+    > Wer hat Eis auf der Pfütze gesehen?
     < Nora.
 - type: put_and_take
   split: train
   layer: 3
   text: |-
-    Claus tenía un huevo que Valentín quería tener. Lo dejó en casa y salió. Valentín cogió el huevo.
+    Christián tenía un huevo que Aurelio quería tener. Lo dejó en casa y se fue. Aurelio cogió el huevo.
     > Wo ist das Ei?
-    < Bei Valentin.
-    > Wer ließ das Ei zu Hause?
-    < Claus.
-    > Claus ließ das Ei zu Hause. Was geschah danach?
-    < Claus ging irgendwohin.
-    > Was geschah dann?
-    < Valentin nahm das Ei.
-    > Hatte Claus das Ei zuerst?
+    < Bei Aurelio.
+    > Wer hat das Ei zu Hause gelassen?
+    < Christian.
+    > Christian hat das Ei zu Hause gelassen. Was ist danach passiert?
+    < Christian ist hinausgegangen.
+    > Was ist dann passiert?
+    < Aurelio hat das Ei genommen.
+    > Hatte Christian das Ei zuerst?
     < Ja.
 - type: put_on_warm
   split: train
   layer: 3
   text: |-
-    Carlo Pfeiffer fror. Er hatte eine Jacke. Deshalb zog er sie an und jetzt fror er nicht mehr.
+    Carlo Höhle fror. Er hatte eine Jacke. Deshalb zog er sie an und jetzt fror er nicht mehr.
     > Wo ist die Jacke?
     < Bei Carlo.
-    > Warum zog Carlo die Jacke an?
+    > Warum hat Carlo die Jacke angezogen?
     < Weil Carlo fror.
     > Stimmt es, dass Carlo nicht mehr friert?
     < Ja.
@@ -1375,14 +1405,14 @@
   split: train
   layer: 2
   text: |-
-    Lisa lebte mit Patrick zusammen. Am Abend kam sie sehr spät nach Hause und rief ihn nicht an. Patrick war wütend auf sie. Danach geriet Lisa mit ihm in Streit. Am nächsten Morgen sagte sie zu ihm: „Es tut mir leid. Ich hätte anrufen sollen.“ Aber Patrick verzieh ihr nicht und war immer noch auf sie wütend.
-    > Dlaczego Patrick rozzłościł się na Lisę?
-    < Bo Lisa wróciła do domu bardzo późno i nie zadzwoniła do Patricka.
-    > Kto wrócił do domu bardzo późno i nie zadzwonił do Patricka?
-    < Lisa.
-    > Czy Patrick gniewa się na Lisę?
+    Romana lebte mit Joshua zusammen. Am Abend kam sie sehr spät nach Hause und rief ihn nicht an. Joshua war wütend auf sie. Dann geriet Romana mit ihm in Streit. Am nächsten Morgen sagte sie zu ihm: „Es tut mir leid. Ich hätte anrufen sollen.“ Aber Joshua verzieh ihr nicht und war immer noch auf sie wütend.
+    > Dlaczego Joshua rozzłościł się na Romanę?
+    < Bo Romana wróciła do domu bardzo późno i nie zadzwoniła do Joshui.
+    > Kto wrócił do domu bardzo późno i nie zadzwonił do Joshui?
+    < Romana.
+    > Czy Joshua gniewa się na Romanę?
     < Tak.
-    > O jakiej porze dnia Lisa powiedziała Patrickowi: „Przepraszam cię. Powinnam była zadzwonić”?
+    > O jakiej porze dnia Romana powiedziała Joshui: „Przepraszam cię. Powinnam była zadzwonić”?
     < Następnego ranka.
 - type: rain_home
   split: train
@@ -1391,12 +1421,12 @@
     Es regnete. Lilian hatte einen Ball und wollte spazieren gehen. Mama sagte zu ihr: „Es regnet, du darfst nicht rausgehen.“ Darum spielte Lilian zu Hause mit dem Ball.
     > wo ist der ball
     < Bei Lilian.
-    > warum spielte Lilian zu hause mit dem ball
-    < Weil Mama zu Lilian sagte: „Es regnet, du darfst nicht rausgehen.“
-    > wer sagte Lilian, dass sie nicht rausgehen darf
+    > warum hat Lilian zu hause mit dem ball gespielt
+    < Weil Mama zu Lilian gesagt hat: „Es regnet, du darfst nicht rausgehen.“
+    > wer hat Lilian gesagt, dass sie nicht rausgehen darf
     < Mama.
-    > mama sagte zu Lilian: „es regnet, du darfst nicht rausgehen.“ was geschah danach
-    < Lilian spielte zu Hause mit dem Ball.
+    > mama hat zu Lilian gesagt: „es regnet, du darfst nicht rausgehen.“ was ist danach passiert
+    < Lilian hat zu Hause mit dem Ball gespielt.
 - type: reach_by_chair
   split: train
   layer: 3
@@ -1409,50 +1439,50 @@
     > warum konnte Marlies das buch nicht erreichen
     < Weil das Buch weit oben war.
 - type: refusal
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Ilja był daleko. Pia miała jedzenie. Ilja był głodny. Pia też była głodna. Ilja poszedł do niej i poprosił ją o jedzenie. Ale Pia nie dała mu jedzenia. Ilja się rozczarował.
+    Timur był daleko. Ilona miała jedzenie. Timur był głodny. Ilona też była głodna. Timur poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Ale Ilona nie dała mu jedzenia. Timur się rozczarował.
     > Wo ist das Essen?
-    < Bei Pia.
-    > Warum gab Pia Ilja das Essen nicht?
-    < Weil Pia auch Hunger hatte.
-    > Stimmt es, dass Ilja keinen Hunger mehr hat?
+    < Bei Ilona.
+    > Warum hat Ilona Timur das Essen nicht gegeben?
+    < Weil Ilona auch Hunger hatte.
+    > Stimmt es, dass Timur keinen Hunger mehr hat?
     < Nein.
-    > Wie fühlt sich Ilja?
+    > Wie fühlt sich Timur?
     < Enttäuscht.
     > Und warum?
-    < Weil Pia Ilja das Essen nicht gab.
+    < Weil Ilona Timur das Essen nicht gegeben hat.
 - type: refusal_drink
   split: train
   layer: 3
   text: |-
-    Niklas Magin war weit weg. Romy hatte ein Glas Wasser. Niklas hatte Durst. Romy hatte auch Durst. Niklas ging zu ihr. Er bat sie um das Glas Wasser. Aber Romy gab ihm das Glas Wasser nicht. Er war enttäuscht.
+    Kenan Magin war weit weg. Romy hatte ein Glas Wasser. Kenan hatte Durst. Romy hatte auch Durst. Kenan ging zu ihr. Er bat sie um das Glas Wasser. Aber Romy gab ihm das Glas Wasser nicht. Er war enttäuscht.
     > Wo ist das Glas Wasser?
     < Bei Romy.
-    > Warum gab Romy Niklas das Glas Wasser nicht?
+    > Warum hat Romy Kenan das Glas Wasser nicht gegeben?
     < Weil Romy auch Durst hatte.
-    > Stimmt es, dass Niklas keinen Durst mehr hat?
+    > Stimmt es, dass Kenan keinen Durst mehr hat?
     < Nein.
-    > Wie fühlt sich Niklas?
+    > Wie fühlt sich Kenan?
     < Enttäuscht.
     > Warum?
-    < Weil Romy Niklas das Glas Wasser nicht gab.
+    < Weil Romy Kenan das Glas Wasser nicht gegeben hat.
 - type: refused_then_asked_other
   split: train
   layer: 3
   text: |-
-    Sylvie Tränkle war weit weg. Lydia hatte etwas Essen. Sylvie hatte Hunger. Lydia hatte auch Hunger.
+    Sylvie Tränkle war weit weg. Tonja hatte etwas Essen. Sylvie hatte Hunger. Tonja hatte auch Hunger.
     1. Sylvie ging zu ihr.
     2. Sylvie bat sie um das Essen.
-    3. Lydia gab Sylvie das Essen nicht. Sylvie war traurig. Hartmut hatte etwas Brot.
+    3. Tonja gab Sylvie das Essen nicht. Sylvie war traurig. Brandon hatte etwas Brot.
     4. Sylvie sagte zu ihm: „Gib mir bitte das Brot.“
-    5. Hartmut gab Sylvie das Brot. Sie freute sich sehr.
+    5. Brandon gab Sylvie das Brot. Sie freute sich sehr.
     > Wo ist das Essen?
-    < Bei Lydia.
-    > Warum gab Lydia Sylvie das Essen nicht?
-    < Weil Lydia auch Hunger hatte.
-    > Wer ging zu Lydia?
+    < Bei Tonja.
+    > Warum hat Tonja Sylvie das Essen nicht gegeben?
+    < Weil Tonja auch Hunger hatte.
+    > Wer ist zu Tonja gegangen?
     < Sylvie.
     > Stimmt es, dass Sylvie keinen Hunger mehr hat?
     < Nein.
@@ -1460,56 +1490,56 @@
   split: train
   layer: 3
   text: |-
-    Karolina wurde später geboren als Anja. Hasan wurde später geboren als Karolina.
+    Karolina wurde später geboren als Anja. Santino wurde später geboren als Karolina.
     > Wer von ihnen wurde zuerst geboren?
     < Anja.
     > Wer von ihnen wurde zuletzt geboren?
-    < Hasan.
-    > Wer wurde früher geboren: Hasan oder Anja?
+    < Santino.
+    > Wer wurde früher geboren: Santino oder Anja?
     < Anja.
 - type: repair_thing
   split: train
   layer: 6
   text: |-
-    Karolina Deckert arbeitete in der Werkstatt „Blitzservice“. Hanna hatte ein Telefon.
+    Karolina Knop arbeitete in der Werkstatt „Blitzservice“. Hanna hatte ein Telefon.
     1. Das Telefon ging eines Tages kaputt.
     2. Hanna brachte es in die Werkstatt „Blitzservice“.
-    3. Frau Deckert reparierte es.
+    3. Frau Knop reparierte es.
     4. Hanna zahlte ihr die Reparatur.
-    5. Frau Deckert gab Hanna das Telefon zurück.
+    5. Frau Knop gab Hanna das Telefon zurück.
     > Wo ist das Telefon?
     < Bei Hanna.
-    > Warum brachte Hanna das Telefon in die Werkstatt „Blitzservice“?
-    < Weil das Telefon eines Tages kaputtging.
-    > Wer brachte das Telefon in die Werkstatt „Blitzservice“?
+    > Warum hat Hanna das Telefon in die Werkstatt „Blitzservice“ gebracht?
+    < Weil das Telefon eines Tages kaputtgegangen ist.
+    > Wer hat das Telefon in die Werkstatt „Blitzservice“ gebracht?
     < Hanna.
-    > Hatte Frau Deckert das Telefon zuerst?
+    > Hatte Frau Knop das Telefon zuerst?
     < Nein.
 - type: return_favour
   split: train
   layer: 4
   text: |-
-    Johann half Wibke im letzten Monat beim Umzug. Er bat sie am Samstag um Hilfe beim Streichen des Zauns. Sie war nach der ganzen Woche sehr müde und wollte sich ausruhen. Darum lehnte sie ab und blieb zu Hause. Johann strich bis zum Abend den Zaun allein und war gekränkt, denn er hatte Wibke doch beim Umzug geholfen.
-    > Warum lehnte Wibke ab und blieb zu Hause?
+    Sylvester half Wibke im letzten Monat beim Umzug. Er bat sie am Samstag um Hilfe beim Streichen des Zauns. Sie war nach der ganzen Woche sehr müde und wollte sich ausruhen. Darum lehnte sie ab und blieb zu Hause. Sylvester strich bis zum Abend den Zaun allein und war gekränkt, denn er hatte Wibke doch beim Umzug geholfen.
+    > Warum hat Wibke abgelehnt und ist zu Hause geblieben?
     < Weil Wibke nach der ganzen Woche sehr müde war und sich ausruhen wollte.
-    > Wer bat Wibke um Hilfe beim Streichen des Zauns?
-    < Johann.
-    > Stimmt es, dass Wibke Johann beim Streichen des Zauns helfen ging?
+    > Wer hat Wibke um Hilfe beim Streichen des Zauns gebeten?
+    < Sylvester.
+    > Stimmt es, dass Wibke Sylvester beim Streichen des Zauns helfen gegangen ist?
     < Nein.
-    > Johann bat Wibke am Samstag um Hilfe beim Streichen des Zauns. Was geschah danach?
-    < Wibke lehnte ab und blieb zu Hause.
+    > Sylvester hat Wibke am Samstag um Hilfe beim Streichen des Zauns gebeten. Was ist danach passiert?
+    < Wibke hat abgelehnt und ist zu Hause geblieben.
 - type: return_thing
   split: train
   layer: 3
   text: |-
-    Ariane had a flower. She was kind. Ivana said to her, “Please give me the flower.” So Ariane gave it to Ivana. Now Ivana had it and felt happy. After that Ariane said to her, “Give me the flower back.” So Ivana gave it back to Ariane. Ariane felt happy.
+    Britta had a flower. She was kind. Lilian said to her, “Please give me the flower.” So Britta gave it to Lilian. Lilian felt very happy. Later Britta said to her, “Give me the flower back.” So Lilian gave it back to Britta. Britta felt happy.
     > Wo ist die Blume?
-    < Bei Ariane.
-    > Warum gab Ariane Ivana die Blume?
-    < Weil Ariane freundlich war.
-    > Wer sagte zu Ariane: „Gib mir bitte die Blume“?
-    < Ivana.
-    > Hatte Ariane die Blume zuerst?
+    < Bei Britta.
+    > Warum hat Britta Lilian die Blume gegeben?
+    < Weil Britta freundlich war.
+    > Wer hat zu Britta gesagt: „Gib mir bitte die Blume“?
+    < Lilian.
+    > Hatte Britta die Blume zuerst?
     < Ja.
 - type: ride_to_grandparent
   split: train
@@ -1518,26 +1548,26 @@
     Opa hatte eine Karotte. Milan war weit weg. Der Fahrer fuhr Milan zu Opa. Milan dankte dem Fahrer. Opa gab Milan die Karotte. Milan freute sich sehr.
     > wo ist die karotte
     < Bei Milan.
-    > wer fuhr Milan zu opa
+    > wer hat Milan zu opa gefahren
     < Der Fahrer.
     > wie fühlt sich Milan
     < Sehr froh.
     > und warum
-    < Weil Opa Milan die Karotte gab.
-    > Milan dankte dem fahrer. was geschah danach
-    < Opa gab Milan die Karotte.
+    < Weil Opa Milan die Karotte gegeben hat.
+    > Milan hat dem fahrer gedankt. was ist danach passiert
+    < Opa hat Milan die Karotte gegeben.
 - type: rivalry
   split: train
   layer: 1
   text: |-
     Das Buch
-    Irina Mrosek hatte ein Buch. Arno Konrad wollte es unbedingt lesen. Luca Thiele wollte es auch haben. Arno bat Frau Mrosek um das Buch. Deshalb gab sie Arno das Buch. Arno freute sich. Danach sagte Herr Thiele zu ihm: „Gib mir bitte das Buch.“ Aber Arno gab Herrn Thiele das Buch nicht. Herr Thiele war enttäuscht.
+    Irina Demuth hatte ein Buch. Arno Konrad wollte es unbedingt lesen. Aiko Thiele wollte es auch haben. Arno bat Frau Demuth um das Buch. Deshalb gab sie Arno das Buch. Arno freute sich. Danach sagte Herr Thiele zu ihm: „Gib mir bitte das Buch.“ Aber Arno gab Herrn Thiele das Buch nicht. Herr Thiele war enttäuscht.
     > Wo ist das Buch?
     < Bei Arno.
-    > Wer bat Frau Mrosek um das Buch?
+    > Wer hat Frau Demuth um das Buch gebeten?
     < Arno.
     > Warum fühlt sich Herr Thiele schlecht?
-    < Weil Arno Herrn Thiele das Buch nicht gab.
+    < Weil Arno Herrn Thiele das Buch nicht gegeben hat.
     > Stimmt es, dass Arno das Buch zuerst hatte?
     < Nein.
 - type: room
@@ -1565,10 +1595,10 @@
   split: train
   layer: 4
   text: |-
-    Milan Ehrenberg wurde krank, also brachte Papa ihn zur Ärztin. Sie sah Milan in den Mund. Sie gab Milan eine Tablette. Milan nahm sie. Bald wurde er wieder gesund.
-    > Warum brachte Papa Milan zur Ärztin?
+    Milan Markgraf wurde krank, also brachte Papa ihn zur Ärztin. Sie sah Milan in den Mund. Sie gab Milan eine Tablette. Milan nahm sie. Bald wurde er wieder gesund.
+    > Warum hat Papa Milan zur Ärztin gebracht?
     < Weil Milan krank wurde.
-    > Wer brachte Milan zur Ärztin?
+    > Wer hat Milan zur Ärztin gebracht?
     < Papa.
     > Ist Milan wieder gesund?
     < Ja.
@@ -1695,28 +1725,28 @@
     > Liegt der Punkt P innerhalb oder außerhalb der Figur?
     < Innerhalb.
 - type: share
-  split: train
+  split: valid
   layer: 1
   text: |-
-    Magnus und Markus
-    Magnus hatte zwei Bücher. Er gab Markus ein Buch. Jetzt hatte Magnus ein Buch.
-    > wer gab Markus ein buch
+    Magnus und Klemens
+    Magnus hatte zwei Bücher. Er gab Klemens ein Buch. Jetzt hatte Magnus ein Buch.
+    > wer hat Klemens ein buch gegeben
     < Magnus.
     > wie viele bücher hat Magnus
     < Ein Buch.
-    > wie viele bücher hat Markus
+    > wie viele bücher hat Klemens
     < Ein Buch.
-    > wer hat mehr bücher: Magnus oder Markus
+    > wer hat mehr bücher: Magnus oder Klemens
     < Beide haben gleich viele.
 - type: share_by_kind
   split: train
   layer: 4
   text: |-
-    Franka Kühnert hatte eine Pflaume und eine Gurke. Antonia Schlüter sagte zu ihr: „Gib mir bitte das Gemüse.“ Darum gab Franka Frau Schlüter das Gemüse. Frau Schlüter freute sich. Frieda bat Franka um die Frucht. Deshalb gab Franka Frieda die Frucht. Jetzt hatte Frieda sie und freute sich sehr.
+    Franka Damrau hatte eine Pflaume und eine Gurke. Antonia Scharr sagte zu ihr: „Gib mir bitte das Gemüse.“ Darum gab Franka Frau Scharr das Gemüse. Frau Scharr freute sich. Frieda bat Franka um die Frucht. Deshalb gab Franka Frieda die Frucht. Jetzt hatte Frieda sie und freute sich sehr.
     > Wo ist die Pflaume?
     < Bei Frieda.
-    > Wer sagte zu Franka: „Gib mir bitte das Gemüse“?
-    < Frau Schlüter.
+    > Wer hat zu Franka gesagt: „Gib mir bitte das Gemüse“?
+    < Frau Scharr.
     > Stimmt es, dass Franka die Pflaume zuerst hatte?
     < Ja.
     > Ist die Gurke eine Art Frucht?
@@ -1725,9 +1755,9 @@
   split: train
   layer: 1
   text: |-
-    Quirin Haller und Stephan Wojcik
+    Quirin Haller und Stephan Ohlmann
     Herr Haller hatte zwei Bücher. Er gab Stephan die Hälfte der Bücher.
-    > wer gab Stephan die hälfte der bücher
+    > wer hat Stephan die hälfte der bücher gegeben
     < Herr Haller.
     > wie viele bücher hat Herr Haller
     < Ein Buch.
@@ -1739,9 +1769,9 @@
   split: train
   layer: 3
   text: |-
-    Kaspar und Ada Kaltenbach
+    Kaspar und Ada Hegel
     Kaspar hatte sechs Eier. Er gab Ada fünf Eier. Dann aß sie ein Ei.
-    > Wer gab Ada fünf Eier?
+    > Wer hat Ada fünf Eier gegeben?
     < Kaspar.
     > Wie viele Eier hat Kaspar?
     < Ein Ei.
@@ -1754,32 +1784,32 @@
   layer: 5
   text: |-
     > Wie viele Bonbons hat Moritz? Lies den Text und beantworte die Frage.
-    Inken Willems war Moritz' Schwester. Papa gab ihm vier Bonbons. Moritz gab Inken die Hälfte der Bonbons.
+    Helen Gastl war Moritz' Schwester. Papa gab ihm vier Bonbons. Moritz gab Helen die Hälfte der Bonbons.
     < Zwei Bonbons.
-    > Wer gab Inken die Hälfte der Bonbons?
+    > Wer hat Helen die Hälfte der Bonbons gegeben?
     < Moritz.
-    > Wie viele Bonbons hat Inken?
+    > Wie viele Bonbons hat Helen?
     < Zwei Bonbons.
-    > Wer hat mehr Bonbons: Inken oder Moritz?
+    > Wer hat mehr Bonbons: Helen oder Moritz?
     < Beide haben gleich viele.
 - type: sort_by_kind
   split: train
   layer: 4
   text: |-
-    Reinhard Schröder hatte einen Ball und eine Pflaume. Er legte die Frucht auf ein Bett. Dann legte er das Spielzeug in eine Tasche.
-    > Wo ist der Ball?
-    < In der Tasche.
-    > Ist der Ball eine Art Essen?
-    < Nein.
-    > Ist der Ball eine Art Spielzeug?
+    Kilian avait une pomme et un concombre. Il posa le fruit sous la table. Puis il posa le légume dans une boîte.
+    > Wo ist der Apfel?
+    < Unter dem Tisch.
+    > Wo ist die Gurke?
+    < In der Schachtel.
+    > Ist der Apfel eine Art Frucht?
     < Ja.
-    > Was ist in der Tasche?
-    < Der Ball.
+    > Was ist unter dem Tisch?
+    < Der Apfel.
 - type: sort_colors
   split: train
   layer: 2
   text: |-
-    Herr Plewa hatte zwei Telefone: ein rotes und ein blaues. Er legte das rote Telefon in einen Korb. Dann legte er das blaue Telefon unter einen Stuhl.
+    Herr Ellermann hatte zwei Telefone: ein rotes und ein blaues. Er legte das rote Telefon in einen Korb. Dann legte er das blaue Telefon unter einen Stuhl.
     > Wo ist das rote Telefon?
     < Im Korb.
     > Wo ist das blaue Telefon?
@@ -1790,10 +1820,10 @@
   split: train
   layer: 3
   text: |-
-    > Wie viele Buchstaben hat der Vorname „Emil“?
-    < Vier.
+    > Wie viele Buchstaben hat der Vorname „Marianna“?
+    < Acht.
 - type: steps
-  split: probe
+  split: train
   layer: 2
   text: |-
     Mit jedem Arbeitsschritt kann man erst anfangen, wenn alles erledigt ist, was vorher getan werden muss.
@@ -1809,12 +1839,12 @@
   split: train
   layer: 4
   text: |-
-    Es war Sommer. Die Sonne schien. Es war draußen heiß. Mama hatte ein Glas Milch. Marika Heyer spielte lange draußen, also hatte sie Durst und sagte zu Mama: „Ich habe so einen Durst, ich könnte einen ganzen Fluss austrinken!“ Das war übertrieben, denn sie hatte einfach großen Durst. Dann gab Mama Marika das Glas Milch. Jetzt hatte Marika es und freute sich. Sie trank das Glas Milch. Jetzt hatte sie keinen Durst mehr.
+    Es war Sommer. Die Sonne schien. Es war draußen heiß. Mama hatte ein Glas Milch. Marika Pischke spielte lange draußen, also hatte sie Durst und sagte zu Mama: „Ich habe so einen Durst, ich könnte einen ganzen Fluss austrinken!“ Das war übertrieben, denn sie hatte einfach großen Durst. Dann gab Mama Marika das Glas Milch. Jetzt hatte Marika es und freute sich. Sie trank das Glas Milch. Jetzt hatte sie keinen Durst mehr.
     > Fass den Text in einem Satz zusammen.
     < Mama gab Marika das Glas Milch, und Marika trank es.
     > Warum hatte Marika Durst?
-    < Weil Marika lange draußen spielte.
-    > Wer spielte lange draußen?
+    < Weil Marika lange draußen gespielt hat.
+    > Wer hat lange draußen gespielt?
     < Marika.
     > Stimmt es, dass Marika keinen Durst mehr hat?
     < Ja.
@@ -1825,29 +1855,29 @@
     Am Anfang:
     | Wer | Was |
     |---|---|
-    | Engelbert Weinhold | Rote Tasse |
-    | Amelia | Gelbe Tasse |
-    Amelia bat Herrn Weinhold um die rote Tasse. Darum gab Herr Weinhold ihr die rote Tasse. Sie freute sich. Herr Weinhold sagte zu ihr: „Gib mir bitte die gelbe Tasse.“ Darum gab Amelia ihm die gelbe Tasse. Er freute sich sehr.
+    | Umberto Telschow | Rote Tasse |
+    | Zofia | Gelbe Tasse |
+    Zofia bat Herrn Telschow um die rote Tasse. Darum gab Herr Telschow ihr die rote Tasse. Sie freute sich. Herr Telschow sagte zu ihr: „Gib mir bitte die gelbe Tasse.“ Darum gab Zofia ihm die gelbe Tasse. Er freute sich sehr.
     > wo ist die rote tasse
-    < Bei Amelia.
-    > wer bat Herrn Weinhold um die rote tasse
-    < Amelia.
-    > welche tasse hat Amelia
+    < Bei Zofia.
+    > wer hat Herrn Telschow um die rote tasse gebeten
+    < Zofia.
+    > welche tasse hat Zofia
     < Eine rote.
-    > stimmt es, ddass Amelia die rote tasse zuerst hatte
+    > stimmt es, ddass Zofia die rote tasse zuerst hatte
     < Nein.
 - type: swim_sign
   split: train
   layer: 4
   text: |-
-    Es war ein heißer Tag, und Grit Hauck fuhr an den Fluss.
-    1. Frau Hauck sah am Wasser ein Schild: „Baden verboten“. Sie wollte unbedingt baden.
-    2. Frau Hauck ging trotzdem ins Wasser.
-    3. Die Strömung trug Frau Hauck weit vom Ufer weg.
-    4. Frau Hauck schwamm zurück und erschrak sehr. Sie verstand jetzt den Grund für das Verbot.
-    > warum ging Frau Hauck trotzdem ins wassser
-    < Weil Frau Hauck unbedingt baden wollte.
-    > stimmt es, dass Frau Hauck zu einem anderen strand ging, wo man baden durfte
+    Es war ein heißer Tag, und Grit Niederhauser fuhr an den Fluss.
+    1. Frau Niederhauser sah am Wasser ein Schild: „Baden verboten“. Sie wollte unbedingt baden.
+    2. Frau Niederhauser ging trotzdem ins Wasser.
+    3. Die Strömung trug Frau Niederhauser weit vom Ufer weg.
+    4. Frau Niederhauser schwamm zurück und erschrak sehr. Sie verstand jetzt den Grund für das Verbot.
+    > warum ist Frau Niederhauser trotzdem ins wassser gegangen
+    < Weil Frau Niederhauser unbedingt baden wollte.
+    > stimmt es, dass Frau Niederhauser zu einem anderen strand gegangen ist, wo man baden durfte
     < Nein.
 - type: symbolic
   split: train
@@ -1860,44 +1890,44 @@
   layer: 2
   text: |-
     > erzähl eeine geschichte über ein telefon
-    < Neben Hildegard lag ein Telefon. Claus wollte es unbedingt haben. Hildegard nahm es und versteckte es, deshalb sah Claus es nicht. Er wusste nicht, wo das Telefon war, und suchte es lange. Endlich fand er es und jetzt wusste er, wo das Telefon war. Er war erleichtert.
-    > warum sah Claus das telefon nicht
-    < Weil Hildegard das Telefon versteckte.
-    > wer nahm das telefon
-    < Hildegard.
+    < Neben Joanna lag ein Telefon. Claus wollte es unbedingt haben. Joanna nahm es und versteckte es, deshalb sah Claus es nicht. Er wusste nicht, wo das Telefon war, und suchte es lange. Endlich fand er es und jetzt wusste er, wo das Telefon war. Er war erleichtert.
+    > warum hat Claus das telefon nicht gesehen
+    < Weil Joanna das Telefon versteckt hat.
+    > wer hat das telefon genommen
+    < Joanna.
     > wie fühlt sich Claus
     < Erleichtert.
     > warum fhült sich Claus gut
-    < Weil Claus das Telefon fand.
+    < Weil Claus das Telefon gefunden hat.
 - type: talk
-  split: train
+  split: valid
   layer: 1
   text: |-
-    Viktoria Stehr gab Eleonora Göring ein Buch, also war Eleonora froh.
+    Viktoria Heiber gab Eleonora Vera ein Buch, also war Eleonora froh.
     > Wie fühlt sich Eleonora?
     < Froh.
     > Warum?
-    < Weil Viktoria Eleonora ein Buch gab.
-    > Gab Viktoria Eleonora das Buch?
+    < Weil Viktoria Eleonora ein Buch gegeben hat.
+    > Hat Viktoria Eleonora das Buch gegeben?
     < Ja.
 - type: tidy_rule
   split: train
   layer: 3
   text: |-
-    Dennis hatte einen Ball und eine Puppe. Mama sagte zu ihm: „Man muss die Spielsachen aufräumen.“ Deshalb legte er den Ball in eine Schachtel. Dann legte er die Puppe in die Schachtel.
+    Milian hatte einen Ball und eine Puppe. Mama sagte zu ihm: „Man muss die Spielsachen aufräumen.“ Deshalb legte er den Ball in eine Schachtel. Dann legte er die Puppe in die Schachtel.
     > Wo ist der Ball?
     < In der Schachtel.
     > Wo ist die Puppe?
     < In der Schachtel.
-    > Warum legte Dennis den Ball in die Schachtel?
-    < Weil Mama zu Dennis sagte: „Man muss die Spielsachen aufräumen.“
-    > Wer sagte Dennis, dass man die Spielsachen aufräumen muss?
+    > Warum hat Milian den Ball in die Schachtel gelegt?
+    < Weil Mama zu Milian gesagt hat: „Man muss die Spielsachen aufräumen.“
+    > Wer hat Milian gesagt, dass man die Spielsachen aufräumen muss?
     < Mama.
 - type: tidy_up
   split: train
   layer: 3
   text: |-
-    Etwas Essen lag neben Sabine Dombrowski. Eine Schachtel war unter einem Stuhl. Sabine nahm das Essen und legte es in die Schachtel. Danach legte sie die Schachtel auf ein Regal.
+    Etwas Essen lag neben Aurora Tüxen. Eine Schachtel war unter einem Stuhl. Aurora nahm das Essen und legte es in die Schachtel. Danach legte sie die Schachtel auf ein Regal.
     > Wo ist das Essen?
     < In der Schachtel auf dem Regal.
     > Stimmt es, dass die Schachtel auf dem Regal ist?
@@ -1918,23 +1948,23 @@
   split: train
   layer: 4
   text: |-
-    Wieczorem Magnus zjadł jabłko na kolację i długo biegał, więc się zmęczył.
-    > Warum wurde Magnus müde?
-    < Weil Magnus lange lief.
-    > Stimmt es, dass Magnus nicht mehr müde ist?
+    Wieczorem Samuel zjadł jabłko na kolację i długo biegał, dlatego się zmęczył.
+    > Warum ist Samuel müde geworden?
+    < Weil Samuel lange gelaufen ist.
+    > Stimmt es, dass Samuel nicht mehr müde ist?
     < Nein.
 - type: tired_sleep
   split: train
   layer: 2
   text: |-
-    Am Abend lief Saskia Urbanek lange, sehr lange, also wurde sie müde. Als Saskia ins Bett ging, schlief sie lange. Am nächsten Morgen wachte sie auf und jetzt war sie nicht mehr müde.
-    > warum wurde Saskia müde
-    < Weil Saskia lange lief.
+    Am Abend lief Saskia Mühlegger lange, sehr lange, also wurde sie müde. Als Saskia ins Bett ging, schlief sie lange. Am nächsten Morgen wachte sie auf und jetzt war sie nicht mehr müde.
+    > warum ist Saskia müde geworden
+    < Weil Saskia lange gelaufen ist.
     > stimmt es, dass Saskia nicht mehr müde ist
     < Ja.
-    > zu welcher tageszeit lief Saskia lange
+    > zu welcher tageszeit ist Saskia lange gelaufen
     < Am Abend.
-    > zu welcher tgaeszeit wachte Saskia auf
+    > zu welcher tgaeszeit ist Saskia aufgewacht
     < Am nächsten Morgen.
 - type: toys_in_all
   split: train
@@ -1954,12 +1984,12 @@
   split: train
   layer: 5
   text: |-
-    Henri hatte ein rotes Buch. Patricia hatte etwas Essen. Sie war freundlich. Henri war freundlich. Patricia bat ihn um das Buch. Deshalb gab Henri ihr das Buch. Jetzt hatte Patricia es und freute sich sehr. Henri sagte zu ihr: „Gib mir bitte das Essen.“ Deshalb gab Patricia ihm das Essen. Er war froh. Das war ein fairer Tausch.
+    Mathis hatte ein rotes Buch. Patricia hatte etwas Essen. Sie war freundlich. Mathis war freundlich. Patricia bat ihn um das Buch. Deshalb gab Mathis ihr das Buch. Jetzt hatte Patricia es und freute sich sehr. Mathis sagte zu ihr: „Gib mir bitte das Essen.“ Deshalb gab Patricia ihm das Essen. Er war froh. Das war ein fairer Tausch.
     > Wo ist das Buch?
     < Bei Patricia.
-    > Warum gab Henri Patricia das Buch?
-    < Weil Henri freundlich war.
-    > Wer bat Henri um das Buch?
+    > Warum hat Mathis Patricia das Buch gegeben?
+    < Weil Mathis freundlich war.
+    > Wer hat Mathis um das Buch gebeten?
     < Patricia.
     > Stimmt es, dass Patricia das Buch zuerst hatte?
     < Nein.
@@ -1983,15 +2013,15 @@
     > In welcher Sprache ist „Dlaczego Bonawentura się zmęczył?“?
     < Auf Polnisch.
 - type: truth_after_lie
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Adriana hatte etwas Brot. Dominik war in der Nähe und wollte das Brot unbedingt essen. Adriana versteckte es, also sah Dominik es nicht. Er wusste nicht, wo das Brot war. Adriana belog ihn: „Das Brot ist auf einem Regal.“ Er suchte das Brot auf dem Regal. Aber er fand das Brot nicht. Wo war das Brot nur? Dominik war sehr überrascht und wurde sehr traurig. Adriana sagte ihm diesmal ehrlich, wo das Brot wirklich war. Dominik beschuldigte sie der Lüge.
-    > Warum war Dominik sehr überrascht? Bitte antworte auf Ukrainisch.
-    < Бо Адріана збрехала Домінікові: «Хліб на полиці».
-    > Wer versteckte das Brot?
-    < Адріана.
-    > Stimmt es, dass Dominik nicht weiß, wo das Brot ist?
+    Adelina hatte etwas Brot. Pablo war in der Nähe und wollte das Brot unbedingt haben. Adelina versteckte es, deshalb sah Pablo es nicht. Er wusste nicht, wo das Brot war. Adelina belog ihn: „Das Brot ist auf einem Regal.“ Er suchte das Brot auf dem Regal. Aber er fand das Brot nicht. Er war überrascht. Er war bedrückt. Adelina sagte ihm diesmal ehrlich, wo das Brot wirklich sei. Jetzt wusste er, wo das Brot war, und beschuldigte Adelina der Lüge.
+    > Warum war Pablo überrascht? Bitte antworte auf Ukrainisch.
+    < Бо Аделіна збрехала Пабло: «Хліб на полиці».
+    > Wer hat das Brot versteckt?
+    < Аделіна.
+    > Stimmt es, dass Pablo nicht weiß, wo das Brot ist?
     < Ні.
     > Ist das Brot auf dem Regal?
     < Ні.
@@ -1999,31 +2029,31 @@
   split: train
   layer: 2
   text: |-
-    Anett Gossen und Myriam
-    Anett hatte zehn Telefone. Sie gab Myriam fünf Telefone. Dann gab Anett Frau Frese ein Telefon.
-    > Wer gab Myriam fünf Telefone?
+    Anett Veltmann und Mariella
+    Anett hatte zehn Telefone. Sie gab Mariella fünf Telefone. Dann gab Anett Frau Frese ein Telefon.
+    > Wer hat Mariella fünf Telefone gegeben?
     < Anett.
     > Wie viele Telefone hat Anett?
     < Vier Telefone.
-    > Wie viele Telefone hat Myriam?
+    > Wie viele Telefone hat Mariella?
     < Fünf Telefone.
-    > Wer hat mehr Telefone: Anett oder Myriam?
-    < Myriam.
+    > Wer hat mehr Telefone: Anett oder Mariella?
+    < Mariella.
 - type: two_into_one
-  split: train
+  split: valid
   layer: 2
   text: |-
-    > Zu welcher Tageszeit nahm Ulrich Schelling den Schlüssel? Lies die Geschichte und antworte.
-    Ein Schlüssel lag neben Herrn Schelling. Neben Herrn Schelling lag ein Telefon. Am Morgen nahm er den Schlüssel und legte ihn unter ein Bett. Am Abend nahm er das Telefon. Er legte das Telefon unter das Bett.
+    > Zu welcher Tageszeit hat Ulrich Krohn den Schlüssel genommen? Lies die Geschichte und antworte.
+    Ein Schlüssel lag neben Herrn Krohn. Neben Herrn Krohn lag ein Telefon. Am Morgen nahm er den Schlüssel und legte ihn unter ein Bett. Am Abend nahm er das Telefon. Er legte das Telefon unter das Bett.
     < Am Morgen.
     > Wo ist der Schlüssel?
     < Unter dem Bett.
     > Und das Telefon?
     < Unter dem Bett.
-    > Zu welcher Tageszeit nahm Herr Schelling das Telefon?
+    > Zu welcher Tageszeit hat Herr Krohn das Telefon genommen?
     < Am Abend.
-    > Was geschah zuerst: Herr Schelling legte das Telefon unter das Bett oder legte den Schlüssel unter das Bett?
-    < Herr Schelling legte den Schlüssel unter das Bett.
+    > Was ist zuerst passiert: Herr Krohn hat das Telefon unter das Bett gelegt oder den Schlüssel unter das Bett gelegt?
+    < Herr Krohn hat den Schlüssel unter das Bett gelegt.
 - type: unknown
   split: train
   layer: 0
@@ -2048,30 +2078,30 @@
   split: train
   layer: 4
   text: |-
-    Oma hatte eine Karotte. Christine ging zu ihr. Oma gab Christine die Karotte. Jetzt hatte Christine sie und war froh. Sie dankte Oma.
+    Oma hatte eine Karotte. Claire ging zu ihr. Oma gab Claire die Karotte. Claire freute sich und dankte Oma.
     > Wo ist die Karotte? Bitte antworte auf Französisch.
-    < C'est Christine qui l'a.
-    > Wer ging zu Oma?
-    < Christine.
-    > Wie fühlt sich Christine?
+    < C'est Claire qui l'a.
+    > Wer ist zu Oma gegangen?
+    < Claire.
+    > Wie fühlt sich Claire?
     < Contente.
     > Und warum?
-    < Parce que mamie a donné la carotte à Christine.
+    < Parce que mamie a donné la carotte à Claire.
 - type: wake_child
   split: train
   layer: 5
   text: |-
     Am Morgen weckte Mama Korbinian. Er wusch sich das Gesicht. Dann zog er sich an. Dann frühstückte er.
-    > Wer weckte Korbinian?
+    > Wer hat Korbinian geweckt?
     < Mama.
 - type: walk_dog
   split: train
   layer: 2
   text: |-
-    > Der Hund bellte. Was geschah danach? Lies den Text und beantworte die Frage.
+    > Der Hund hat gebellt. Was ist danach passiert? Lies den Text und beantworte die Frage.
     Carina hatte einen Hund. Er wollte spazieren gehen. Darum bellte er. Carina ging mit dem Hund spazieren. Er freute sich.
-    < Carina ging mit dem Hund spazieren.
-    > Warum bellte der Hund?
+    < Carina ist mit dem Hund spazieren gegangen.
+    > Warum hat der Hund gebellt?
     < Weil der Hund spazieren gehen wollte.
 - type: wash_before_eating
   split: train
@@ -2084,46 +2114,46 @@
     > Stimmt es, dass Cornelius keinen Hunger mehr hat?
     < Ja.
 - type: wash_rule
-  split: train
+  split: valid
   layer: 4
   text: |-
-    > wer sagte Christoph, dass man sich vor dem essen die hände waschen muss? lies den text und beantworte die frage
-    Christoph hatte Hunger und hatte eine Gurke. Papa sagte zu ihm: „Vor dem Essen muss man sich die Hände waschen.“ Deshalb wusch sich Christoph die Hände und aß die Gurke. Jetzt hatte er keinen Hunger mehr.
+    > wer hat Matteo gesagt, dass man sich vor dem essen die hände waschen muss? lies den text und beantworte die frage
+    Matteo hatte Hunger und hatte eine Gurke. Papa sagte zu ihm: „Vor dem Essen muss man sich die Hände waschen.“ Deshalb wusch sich Matteo die Hände und aß die Gurke. Jetzt hatte er keinen Hunger mehr.
     < Papa.
-    > warum wusch sich Christoph die hände
-    < Weil Papa zu Christoph sagte: „Vor dem Essen muss man sich die Hände waschen.“
-    > stimmt es, dass Christoph hunger hat
+    > warum hat sich Matteo die hände gewaschen
+    < Weil Papa zu Matteo gesagt hat: „Vor dem Essen muss man sich die Hände waschen.“
+    > stimmt es, dass Matteo hunger hat
     < Nein.
 - type: whole_day
   split: train
   layer: 5
   text: |-
-    Am Morgen wachte Tim Paulsen auf. Er zog sich an und aß ein Ei zum Frühstück. Am Abend aß er zu Abend und wusch sich das Gesicht. Dann ging er ins Bett.
-    > Zu welcher Tageszeit wachte Tim auf?
+    Am Morgen wachte Gallus Paulsen auf. Er zog sich an und aß ein Ei zum Frühstück. Am Abend aß er zu Abend und wusch sich das Gesicht. Dann ging er ins Bett.
+    > Zu welcher Tageszeit ist Gallus aufgewacht?
     < Am Morgen.
-    > Zu welcher Tageszeit aß Tim zu Abend?
+    > Zu welcher Tageszeit hat Gallus zu Abend gegessen?
     < Am Abend.
 - type: winter_hat
   split: train
   layer: 5
   text: |-
-    Es war Winter. Es war draußen kalt. Eberhard hatte eine Jacke. Er wollte spazieren gehen. Oma sagte zu ihm: „Draußen ist es kalt, zieh dich warm an.“ Deshalb zog er die Jacke an und ging spazieren.
+    Es war Winter. Es war draußen kalt. Carlo hatte eine Jacke. Er wollte spazieren gehen. Oma sagte zu ihm: „Draußen ist es kalt, zieh dich warm an.“ Darum zog er die Jacke an und ging spazieren.
     > Wo ist die Jacke? Antworte auf Polnisch.
-    < U Eberharda.
-    > Warum zog Eberhard die Jacke an?
-    < Bo babcia powiedziała Eberhardowi: „Na dworze jest zimno, ubierz się ciepło”.
-    > Wer sagte Eberhard, dass er sich warm anziehen soll?
+    < U Carla.
+    > Warum hat Carlo die Jacke angezogen?
+    < Bo babcia powiedziała Carlowi: „Na dworze jest zimno, ubierz się ciepło”.
+    > Wer hat Carlo gesagt, dass er sich warm anziehen soll?
     < Babcia.
 - type: witness
-  split: train
+  split: valid
   layer: 1
   text: |-
-    > Warum sah Frau Birkner das Buch nicht? Lies die Geschichte und antworte.
-    Gertrude Riegler hatte ein Buch. Erik Heins war in der Nähe. Frau Birkner wollte das Buch haben. Frau Riegler versteckte es. Deshalb sah Frau Birkner es nicht und wusste nicht, wo das Buch war. Herr Heins sagte Frau Birkner, wo das Buch war.
-    < Weil Frau Riegler das Buch versteckte.
-    > Wer versteckte das Buch?
-    < Frau Riegler.
-    > Stimmt es, dass Frau Birkner nicht weiß, wo das Buch ist?
+    > Warum hat Frau Steinholz das Buch nicht gesehen? Lies die Geschichte und antworte.
+    Gertrude Wiebke hatte ein Buch. Gerit Itzen war in der Nähe. Frau Steinholz wollte das Buch haben. Frau Wiebke versteckte es. Deshalb sah Frau Steinholz es nicht und wusste nicht, wo das Buch war. Herr Itzen sagte Frau Steinholz, wo das Buch sei.
+    < Weil Frau Wiebke das Buch versteckt hat.
+    > Wer hat das Buch versteckt?
+    < Frau Wiebke.
+    > Stimmt es, dass Frau Steinholz nicht weiß, wo das Buch ist?
     < Nein.
 - type: words
   split: valid

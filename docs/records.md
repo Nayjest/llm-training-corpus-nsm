@@ -1091,8 +1091,8 @@ the language it was asked in:
 ```text
 > 71 + 74 =?
 < 1 + 4 = 5, 70 + 70 = 140, 140 + 5 = 145. Отже, 145.
-> Що означає слово «їжа»?
-< Щось одного виду. Люди їдять це. Якщо хтось довго не їсть, ця людина не може жити.
+> Що означає «гора»?
+< Дуже велике місце, де земля дуже висока. Воно високо над усіма місцями біля нього. Люди можуть бачити його, коли вони далеко від нього.
 > cuanto es 24 : 8
 < 3.
 > ¿De qué hablamos?
@@ -1124,16 +1124,16 @@ text, on a line of its own, or after it:
 
 ```text
 > Переклади цей текст польською.
-Увечері Рената з'їла грушу на вечерю й почистила зуби. Тоді вона лягла спати.
-< Wieczorem Renata zjadła gruszkę na kolację i umyła zęby. Później poszła spać.
+Увечері Рената з'їла грушу на вечерю й почистила зуби. Потім вона лягла спати.
+< Wieczorem Renata zjadła gruszkę na kolację i umyła zęby. Potem poszła spać.
 > А потім?
 < Рената лягла спати.
 ```
 
 ```text
-Antonio had four candies. He ate three candies.
+Antonio had four candies. He ate three candies. Now he had one candy.
 > Translate that into Polish.
-< Antonio miał cztery cukierki. Zjadł trzy cukierki.
+< Antonio miał cztery cukierki. Zjadł trzy cukierki. Teraz miał jeden cukierek.
 ```
 
 Half the translated texts are then asked one of the scene's questions
@@ -2965,7 +2965,7 @@ time — and a yes-no of the cause. No one meets, so no one is greeted:
 > Чи правда, що Арні не дав Хосе води?
 < Так.
 
-Ulysses ate some food, so he felt happy.
+Ulysses ate some food, so he felt very happy.
 > How does Ulysses feel?
 < Happy.
 > Why?

@@ -15,6 +15,14 @@
     < Один телефон.
     > Який телефон в Івара?
     < Синій.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. У мене поколює в пальцях.
+    B. Які саме слова вона вимовила?
+    > Де наведено приклад до вислову «відчувати»? Випиши вибраний уривок.
+    < У мене поколює в пальцях.
 - type: arithmetic
   split: train
   layer: 2
@@ -106,10 +114,10 @@
     > Теодосій подарував Марічці ляльку. Що було потім?
     < Марічка подякувала Теодосієві.
 - type: box_moved
-  split: train
+  split: valid
   layer: 3
   text: |-
-    There was a box on the shelf. Elena had some bread. She put the bread in the box and went away. Ernest moved the box onto the table. When Elena came back, she thought that the box was still on the shelf. She looked for the box on the shelf. But she did not find the box and was surprised. She felt sad.
+    There was a box on the shelf. Elena had some bread. She put the bread in the box and went away. Ernest moved the box onto the table. When Elena came back, she thought that the box was still on the shelf. She looked for the box on the shelf. But she did not find the box and was very surprised. She felt very sad.
     > Де хліб?
     < У коробці на столі.
     > Хто поклав хліб у коробку?
@@ -192,15 +200,15 @@
     > Скільки годин від шостої до четвертої?
     < Десять годин.
 - type: cold_morning
-  split: train
+  split: valid
   layer: 5
   text: |-
-    У Лаури була шапка. Уранці вона прокинулася. Їй було холодно, тож вона одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
+    У Діни була шапка. Уранці вона прокинулася. Їй було холодно, тому вона одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
     > Où est le bonnet ?
-    < C'est Laura qui l'a.
-    > Pourquoi est-ce que Laura a mis le bonnet ?
-    < Parce que Laura avait froid.
-    > Est-il vrai que Laura n'a plus froid ?
+    < C'est Dina qui l'a.
+    > Pourquoi est-ce que Dina a mis le bonnet ?
+    < Parce que Dina avait froid.
+    > Est-il vrai que Dina n'a plus froid ?
     < Oui.
 - type: cold_walk
   split: train
@@ -236,19 +244,22 @@
     < Порівну.
 - type: conversation
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Що означає «з'явитися»?
-    < Раніше тут не було нічого такого. Після цього тут є щось таке.
-    Антонія Нитребич не говорить французькою. Гостомисл говорить французькою. Опанас Хорунжий теж не говорить французькою.
-    > Чи говорить Гостомисл французькою?
-    < Так.
-    > Хто ще?
-    < Більше ніхто.
-    > А що я щойно спитав?
-    < Ти щойно спитав: «Хто ще?»
-    > Гаразд.
-    < Гаразд. Питай, якщо щось треба.
+    > Сьогодні понеділок. Який день буде завтра?
+    < Вівторок.
+    > Сьогодні вівторок. Який день буде завтра?
+    < Середа.
+    > Сьогодні середа. Який день буде завтра?
+    < Четвер.
+    > Сьогодні четвер. Який день буде завтра?
+    < П'ятниця.
+    > Сьогодні п'ятниця. Який день буде завтра?
+    < Субота.
+    > Сьогодні понеділок. Який день буде через п'ять днів?
+    < Субота.
+    > Розкажи, хто така дитина.
+    < Хтось. Тіло цієї людини мале. Ця людина не жила довго до цього часу. Ця людина не знає багато.
 - type: cook_soup
   split: train
   layer: 4
@@ -308,13 +319,13 @@
   split: train
   layer: 2
   text: |-
-    У Ніки була чашка. У Міріам була їжа. Ніка не була добра. Міріам сказала їй: «Якщо ти даси мені чашку, я дам тобі їжу». Але Ніка сказала: «Ні». Міріам засмутилася.
+    У Ніки була чашка. У Міріам була їжа. Ніка не була добра. Міріам сказала їй: «Якщо ти даси мені чашку, я дам тобі їжу». Але Ніка сказала: «Ні». Міріам розчарувалася.
     > Gdzie jest kubek?
     < U Niki.
     > Dlaczego Nika odmówiła?
     < Bo Nika nie była dobra.
     > Jak się czuje Miriam?
-    < Smutna.
+    < Rozczarowana.
     > Jakiego koloru jest kubek?
     < Nie wiadomo.
 - type: define
@@ -506,14 +517,14 @@
   split: train
   layer: 2
   text: |-
-    Nadia était loin. Elle avait un chien. Il avait faim.
+    Paméla était loin. Elle avait un chien. Il avait faim.
     > Чи правда, що пес голодний?
     < Так.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    Їжа лежала біля Емануеля. Він був голодний і взяв їжу. Він їв її й зрадів.
+    Біля Емануеля лежала їжа. Він був голодний і взяв їжу. Тепер у нього була їжа. Емануель їв її й радів.
     > Is it true that Emanuel is not hungry?
     < Yes.
     > How does Emanuel feel?
@@ -595,7 +606,7 @@
   split: train
   layer: 7
   text: |-
-    Raisa worked in a shop together with Dina. One evening, Raisa saw her take money from the register. The next day, the boss said that some money was missing from the register. Raisa faced a dilemma. She knew that stealing was wrong and that the boss might suspect someone else, but Dina was her friend, and Raisa did not want to harm her. So Raisa first said to Dina, “Put the money back, or I will tell everything.” Dina put the money back in the register, apologized and kept working at the shop.
+    Raisa worked in a shop together with Dina. One evening, Raisa saw her take money from the register. The next day, the boss said that some money was missing from the register. Raisa did not know what to do. She knew that stealing was wrong and that the boss might suspect someone else, but Dina was her friend, and Raisa did not want to harm her. So Raisa first said to Dina, “Put the money back, or I will tell everything.” Dina put the money back in the register, apologized and kept working at the shop.
     > Чому Раїса спершу поговорила з Діною?
     < Бо Діна була їй подругою, і Раїса не хотіла їй шкодити.
     > Хто сказав, що з каси зникли гроші?
@@ -725,15 +736,15 @@
     1. Порфир пішов до Вірджіла.
     2. Порфир сказав йому: «Дай мені, будь ласка, парасольку».
     3. Вірджіл дав Порфирові парасольку. Порфир радів. Ратислав — брат Порфира. Ратислав хотів парасольку. Але Порфир був жадібним і не хотів ділитися.
-    4. Порфир сховав парасольку, тому Ратислав не бачив її. Ратислав не знав, де була парасолька.
+    4. Порфир сховав парасольку, тож Ратислав не бачив її. Ратислав не знав, де була парасолька.
     5. Ратислав довго шукав її.
-    6. Нарешті Ратислав знайшов її й зітхнув із полегшенням.
+    6. Нарешті Ратислав знайшов її й зрадів.
     > Чому Вірджіл дав Порфирові парасольку?
     < Бо Вірджіл був добрий.
     > Хто пішов до Вірджіла?
     < Порфир.
     > Як почувається Ратислав?
-    < Йому полегшало.
+    < Радіє.
     > Чи спочатку у Вірджіла була парасолька?
     < Так.
 - type: give_up_learning
@@ -771,8 +782,8 @@
   split: train
   layer: 4
   text: |-
-    Бабуся була дуже стара. Василиса дуже любила її. Бабуся померла, тому Василиса дуже сумувала. Мама сказала Василисі: «Ми завжди пам'ятатимемо бабусю».
-    > Чому Василиса дуже сумувала?
+    Бабуся була дуже стара. Василиса дуже любила її. Бабуся померла, тому Василиса сумувала. Мама сказала Василисі: «Ми завжди пам'ятатимемо бабусю».
+    > Чому Василиса сумувала?
     < Бо бабуся померла.
     > Хто помер?
     < Бабуся.
@@ -808,7 +819,7 @@
   layer: 2
   text: |-
     Любомира й пан Ямчук
-    В Юнії була їжа. Любомира була близько. Дуже хотіла їжу, яку хотів пан Ямчук. Юнія сховала її. Тому пан Ямчук не бачив її й не знав, де була їжа. Юнія збрехала йому: «Їжа на ліжку». Любомира теж почула це. Пан Ямчук шукав їжу на ліжку, але не знайшов її й здивувався. Де ж була їжа? Пан Ямчук засмутився. Любомира шукала їжу на ліжку, але теж не знайшла її й дуже здивувалася. Вона сумувала.
+    В Юнії була їжа. Любомира була близько. Дуже хотіла їжу, яку хотів пан Ямчук. Юнія сховала її, тож пан Ямчук не бачив її. Він не знав, де їжа. Юнія збрехала йому: «Їжа на ліжку». Любомира теж почула це. Пан Ямчук шукав їжу на ліжку, але не знайшов її й здивувався. Де ж була їжа? Пан Ямчук засмутився. Любомира шукала їжу на ліжку, але теж не знайшла її. Вона дуже здивувалася й сумувала.
     > Чому пан Ямчук не бачив їжі?
     < Бо Юнія сховала їжу.
     > Хто сховав їжу?
@@ -840,10 +851,10 @@
   layer: 1
   text: |-
     В Ірини Дудюк була книжка.
-    1. Пані Дудюк сховала її, тож Сусана Винник не могла бачити її й не знала, де була книжка, яку так хотіла почитати.
-    2. Сусана шукала й шукала її.
-    3. Сусана знайшла її й зраділа.
-    > Чому Сусана не могла бачити книжки?
+    1. Пані Дудюк сховала її, тому Сусана Винник не бачила її й не знала, де була книжка, яку так хотіла почитати.
+    2. Сусана довго шукала її.
+    3. Сусана знайшла її й зітхнула з полегшенням.
+    > Чому Сусана не бачила книжки?
     < Бо пані Дудюк сховала книжку.
     > Хто довго шукав книжку?
     < Сусана.
@@ -853,15 +864,15 @@
   split: train
   layer: 1
   text: |-
-    У Параскеви була книжка. Сніжана була далеко. Параскева сховала книжку, тож Сніжана не могла бачити її. Сніжана не знала, де була книжка, і пішла до Параскеви. Шукала й шукала книжку. Нарешті вона знайшла її. Зітхнула з полегшенням.
+    У Параскеви була книжка. Сніжана була далеко. Параскева сховала книжку, тому Сніжана не бачила її. Сніжана не знала, де була книжка, яку так хотіла почитати. Пішла до Параскеви й довго шукала книжку. Нарешті Сніжана знайшла її й зраділа.
     > Перекажи текст одним реченням.
     < Параскева сховала книжку, а Сніжана довго шукала її й нарешті знайшла.
-    > Чому Сніжана не могла бачити книжки?
+    > Чому Сніжана не бачила книжки?
     < Бо Параскева сховала книжку.
     > Хто сховав книжку?
     < Параскева.
     > Як почувається Сніжана?
-    < Їй полегшало.
+    < Радіє.
     > А чому?
     < Бо Сніжана знайшла книжку.
 - type: high_thing
@@ -883,11 +894,11 @@
   split: train
   layer: 2
   text: |-
-    Телефон був високо. Елеонора дуже хотіла його, але не могла дістати. Вона дуже засмутилася.
+    Телефон був високо. Елеонора дуже хотіла його, але не могла дістати. Вона сумувала.
     > Чому Елеонора не могла дістати телефону? Відповідай польською.
     < Bo telefon był wysoko.
     > Як почувається Елеонора?
-    < Bardzo smutna.
+    < Smutna.
     > Чому Елеонора почувається погано?
     < Bo Eleonora nie mogła dosięgnąć telefonu.
 - type: history
@@ -1072,12 +1083,12 @@
   split: train
   layer: 5
   text: |-
-    Стелла збиралася в суботу поїхати до батьків. У п'ятницю начальник сказав їй: «У суботу ви мусите вийти на роботу». Вона не хотіла працювати в суботу й уже пообіцяла батькам, що приїде. Тому сказала начальникові: «Ні, у суботу я не вийду». Начальник розсердився на неї. У суботу вона поїхала до батьків.
-    > Чому Стелла сказала начальникові: «Ні, у суботу я не вийду»? Відповідь дай французькою.
-    < Parce que Stella avait promis à ses parents qu'elle viendrait.
-    > Хто сказав Стеллі, що в суботу вона мусить вийти на роботу?
+    Сальма збиралася в суботу поїхати до батьків. У п'ятницю начальник сказав їй: «У суботу ви мусите вийти на роботу». Вона не хотіла працювати в суботу й уже пообіцяла батькам, що приїде. Тож сказала начальникові: «Ні, у суботу я не вийду». Начальник розсердився на неї. У суботу вона поїхала до батьків.
+    > Чому Сальма сказала начальникові: «Ні, у суботу я не вийду»? Відповідь дай французькою.
+    < Parce que Salma avait promis à ses parents qu'elle viendrait.
+    > Хто сказав Сальмі, що в суботу вона мусить вийти на роботу?
     < Le patron.
-    > Чи правда, що в суботу Стелла вийшла на роботу?
+    > Чи правда, що в суботу Сальма вийшла на роботу?
     < Non.
 - type: may_after_dinner
   split: train
@@ -1172,9 +1183,9 @@
   split: train
   layer: 5
   text: |-
-    Le matin, Killian se réveilla et se lava le visage. Il mangea une prune au petit-déjeuner. Avant cela, il s'était habillé.
-    > Кілліан прокинувся. Що було потім?
-    < Кілліан умився.
+    Le matin, Roland se réveilla et se lava le visage. Il mangea une prune au petit-déjeuner. Avant cela, il s'était habillé.
+    > Роланд прокинувся. Що було потім?
+    < Роланд умився.
 - type: moved_resolved
   split: train
   layer: 3
@@ -1399,13 +1410,13 @@
   split: train
   layer: 3
   text: |-
-    Emmanuel had an egg that Harold really wanted. Emmanuel left it at home and went out. Harold took the egg.
+    Emmanuel had an egg that Harold wanted. Emmanuel left it at home and went away. Harold took the egg.
     > Де яйце?
     < У Гарольда.
     > Хто залишив яйце вдома?
     < Еммануель.
     > Еммануель залишив яйце вдома. Що було потім?
-    < Еммануель кудись пішов.
+    < Еммануель пішов.
     > Що було далі?
     < Гарольд узяв яйце.
     > Чи спочатку в Еммануеля було яйце?
@@ -1425,14 +1436,14 @@
   split: train
   layer: 2
   text: |-
-    Астрід жила разом із Сашею. Увечері прийшла додому дуже пізно й не подзвонила йому. Саша розсердився на неї. Тоді Астрід посварилася з ним. Наступного ранку вона сказала йому: «Пробач мені. Треба було подзвонити». Але Саша не пробачив їй і досі сердився на неї.
-    > Pourquoi est-ce que Sasha s'est fâché contre Astrid ?
-    < Parce qu'Astrid est rentrée à la maison très tard et n'a pas prévenu Sasha.
-    > Qui est rentré à la maison très tard et n'a pas prévenu Sasha ?
-    < Astrid.
-    > Est-ce que Sasha est fâché contre Astrid ?
+    Міріам жила разом із Роландом. Увечері прийшла додому дуже пізно й не подзвонила йому. Роланд розсердився на неї. Потім Міріам посварилася з ним. Наступного ранку вона сказала йому: «Пробач мені. Треба було подзвонити». Але Роланд не пробачив їй і досі сердився на неї.
+    > Pourquoi est-ce que Roland s'est fâché contre Miriam ?
+    < Parce que Miriam est rentrée à la maison très tard et n'a pas prévenu Roland.
+    > Qui est rentré à la maison très tard et n'a pas prévenu Roland ?
+    < Miriam.
+    > Est-ce que Roland est fâché contre Miriam ?
     < Oui.
-    > À quel moment de la journée est-ce qu'Astrid a dit à Sasha : « Pardonne-moi. J'aurais dû te prévenir » ?
+    > À quel moment de la journée est-ce que Miriam a dit à Roland : « Pardonne-moi. J'aurais dû te prévenir » ?
     < Le lendemain matin.
 - type: rain_home
   split: train
@@ -1462,17 +1473,17 @@
   split: train
   layer: 2
   text: |-
-    Fernand était loin. Liliana avait de la nourriture. Fernand avait faim. Liliana avait faim aussi. Fernand s'approcha d'elle et lui demanda la nourriture. Mais Liliana ne la donna pas à Fernand. Il fut déçu.
+    Manuel était loin. Nina avait de la nourriture. Manuel avait faim. Nina avait faim aussi. Manuel s'approcha d'elle et lui dit : « Donne-moi la nourriture, s'il te plaît ». Mais Nina ne la donna pas à Manuel. Il fut déçu.
     > Де їжа?
-    < У Ліліани.
-    > Чому Ліліана не дала Фернандові їжі?
-    < Бо Ліліана теж була голодна.
-    > Чи правда, що Фернанд не хоче їсти?
+    < У Ніни.
+    > Чому Ніна не дала Мануелеві їжі?
+    < Бо Ніна теж була голодна.
+    > Чи правда, що Мануель не хоче їсти?
     < Ні.
-    > Як почувається Фернанд?
+    > Як почувається Мануель?
     < Розчарований.
     > А чому?
-    < Бо Ліліана не дала Фернандові їжі.
+    < Бо Ніна не дала Мануелеві їжі.
 - type: refusal_drink
   split: train
   layer: 3
@@ -1552,14 +1563,14 @@
   split: train
   layer: 3
   text: |-
-    Anna hatte eine Blume. Anna war freundlich. Nadia sagte zu ihr: „Gib mir bitte die Blume.“ Deshalb gab Anna Nadia die Blume. Jetzt hatte Nadia sie und war froh. Danach sagte Anna zu Nadia: „Gib mir die Blume zurück.“ Darum gab Nadia ihr die Blume zurück. Anna freute sich sehr.
+    Alisa hatte eine Blume. Alisa war freundlich. Leonora sagte zu ihr: „Gib mir bitte die Blume.“ Darum gab Alisa Leonora die Blume. Leonora freute sich sehr. Später sagte Alisa zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Leonora Alisa die Blume zurück. Alisa war froh.
     > Де квітка?
-    < В Анни.
-    > Чому Анна дала Наді квітку?
-    < Бо Анна була добра.
-    > Хто сказав Анні: «Дай мені, будь ласка, квітку»?
-    < Надя.
-    > Чи спочатку в Анни була квітка?
+    < В Аліси.
+    > Чому Аліса дала Леонорі квітку?
+    < Бо Аліса була добра.
+    > Хто сказав Алісі: «Дай мені, будь ласка, квітку»?
+    < Леонора.
+    > Чи спочатку в Аліси була квітка?
     < Так.
 - type: ride_to_grandparent
   split: train
@@ -1904,8 +1915,8 @@
   layer: 2
   text: |-
     > розкаажи мені історію про телефон
-    < Біля Стефані лежав телефон, який дуже хотів Герасим. Стефані взяла його й сховала, тому Герасим не міг бачити його. Герасим не знав, де був телефон, і довго шукав його. Нарешті він знайшов його й тепер знав, де телефон. Зітхнув із полегшенням.
-    > чому Герасим не міг бачити телефону
+    < Біля Стефані лежав телефон, який дуже хотів Герасим. Стефані взяла його й сховала, тому Герасим не бачив його. Він не знав, де телефон, і довго шукав його. Нарешті він знайшов його й тепер знав, де телефон. Зітхнув із полегшенням.
+    > чому Герасим не бачив телефону
     < Бо Стефані сховала телефон.
     > хто взяв телефон
     < Стефані.
@@ -1962,10 +1973,10 @@
   split: train
   layer: 4
   text: |-
-    Le soir, Aziz mangea une pomme au dîner et courut un bon moment, donc il se fatigua.
-    > Чому Азіз утомився?
-    < Бо Азіз довго бігав.
-    > Чи правда, що Азіз не втомлений?
+    Le soir, Lukas mangea une pomme au dîner et courut un bon moment, alors il se fatigua.
+    > Чому Лукас утомився?
+    < Бо Лукас довго бігав.
+    > Чи правда, що Лукас не втомлений?
     < Ні.
 - type: tired_sleep
   split: train
@@ -2025,14 +2036,14 @@
   layer: 2
   text: |-
     > Переклади, будь ласка, німецькою.
-    В Аманди був кіт. Він ще не мав імені. Аманда назвала кота Димком. Покликала кота: «Димку!» Тож кіт прибіг до неї. Вона зраділа.
-    < Amanda hatte eine Katze. Die Katze hatte noch keinen Namen. Amanda nannte sie Grauchen. Amanda rief sie: „Grauchen!“ Darum kam die Katze zu Amanda angelaufen. Amanda freute sich.
+    У Міріам був кіт. Він ще не мав імені. Міріам назвала кота Димком. Покликала кота: «Димку!» Тому кіт прибіг до неї. Вона раділа.
+    < Miriam hatte eine Katze. Die Katze hatte noch keinen Namen. Miriam nannte sie Grauchen. Miriam rief sie: „Grauchen!“ Deshalb kam die Katze zu Miriam angelaufen. Miriam war froh.
 - type: truth_after_lie
   split: train
   layer: 3
   text: |-
-    В Ілони був хліб. Каміль був близько й дуже хотів з'їсти хліб. Ілона сховала його, тож Каміль не міг бачити його. Він не знав, де хліб. Ілона збрехала йому: «Хліб на полиці». Каміль шукав його на полиці, але не знайшов. Де ж був хліб? Каміль дуже здивувався. Він дуже засмутився. Цього разу Ілона була чесною й сказала йому, де насправді хліб. Каміль звинуватив її у брехні.
-    > Чому Каміль дуже здивувався? Відповідь дай польською.
+    В Ілони був хліб. Каміль був близько й дуже хотів хліб. Ілона сховала його, тому Каміль не бачив його. Він не знав, де хліб. Ілона збрехала йому: «Хліб на полиці». Каміль шукав його на полиці, але не знайшов. Він здивувався. Він сумував. Цього разу Ілона була чесною й сказала йому, де насправді хліб. Тепер він знав, де хліб, і звинуватив Ілону у брехні.
+    > Чому Каміль здивувався? Відповідь дай польською.
     < Bo Ilona okłamała Kamila: „Chleb jest na półce”.
     > Хто сховав хліб?
     < Ilona.
@@ -2093,7 +2104,7 @@
   split: train
   layer: 4
   text: |-
-    У бабусі була морквина. Гелена пішла до неї. Бабуся дала Гелені морквину. Тепер у Гелени була морквина. Гелена раділа й подякувала бабусі.
+    У бабусі була морквина. Гелена пішла до неї. Бабуся дала Гелені морквину. Гелена зраділа й подякувала бабусі.
     > Де морквина? Відповідь дай іспанською.
     < La tiene Helena.
     > Хто пішов до бабусі?
@@ -2156,19 +2167,19 @@
   split: train
   layer: 5
   text: |-
-    Була зима. Надворі було холодно. У Генрі була куртка. Він хотів погуляти. Бабуся сказала йому: «Надворі холодно, одягнися тепло». Тому він одягнув куртку й пішов гуляти.
+    Була зима. Надворі було холодно. В Аміра була куртка. Він хотів погуляти. Бабуся сказала йому: «Надворі холодно, одягнися тепло». Тож він одягнув куртку. Тоді він пішов гуляти.
     > Де куртка? Відповідай французькою.
-    < C'est Henri qui l'a.
-    > Чому Генрі одягнув куртку?
-    < Parce que mamie a dit à Henri : « Il fait froid dehors, couvre-toi bien ».
-    > Хто сказав Генрі тепло одягнутися?
+    < C'est Amir qui l'a.
+    > Чому Амір одягнув куртку?
+    < Parce que mamie a dit à Amir : « Il fait froid dehors, couvre-toi bien ».
+    > Хто сказав Амірові тепло одягнутися?
     < Mamie.
 - type: witness
   split: train
   layer: 1
   text: |-
-    > Чому пані Шията не могла бачити книжки? Прочитай оповідання й дай відповідь.
-    В Олі Щаранської була книжка. Зиновій був близько. Пані Шията хотіла книжку. Оля сховала її, тому пані Шията не могла бачити її й не знала, де книжка. Зиновій сказав пані Шиятій, де книжка.
+    > Чому пані Шията не бачила книжки? Прочитай оповідання й дай відповідь.
+    В Олі Щаранської була книжка. Зиновій був близько. Пані Шията хотіла книжку. Оля сховала її, тому пані Шията не бачила її й не знала, де книжка. Зиновій сказав пані Шиятій, де книжка.
     < Бо Оля сховала книжку.
     > Хто сховав книжку?
     < Оля.

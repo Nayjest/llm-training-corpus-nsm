@@ -15,6 +15,14 @@
     < Jeden telefon.
     > Który telefon ma Johannes?
     < Niebieski.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. Mrowią mnie palce.
+    B. Jak dokładnie brzmiały jej słowa?
+    > Gdzie zilustrowano znaczenie wyrażenia „czuć”? Przepisz wybrany fragment.
+    < Mrowią mnie palce.
 - type: arithmetic
   split: train
   layer: 2
@@ -109,7 +117,7 @@
   split: train
   layer: 3
   text: |-
-    There was a box on the shelf. Filomena had some bread. She put the bread in the box and went away. Edgar moved the box onto the table. When Filomena came back, she thought that the box was still on the shelf. She looked for the box on the shelf. But she did not find the box and was surprised. She felt sad.
+    There was a box on the shelf. Filomena had some bread. She put the bread in the box and went away. Edgar moved the box onto the table. When Filomena came back, she thought that the box was still on the shelf. She looked for the box on the shelf. But she did not find the box and was very surprised. She felt very sad.
     > Gdzie jest chleb?
     < W pudełku na stole.
     > Kto włożył chleb do pudełka?
@@ -183,12 +191,12 @@
   split: train
   layer: 5
   text: |-
-    Fatima miała czapkę. Rano się obudziła. Było jej zimno, dlatego Fatima założyła czapkę. Teraz było jej ciepło. Później Fatima zjadła śniadanie.
+    Fabiola miała czapkę. Rano się obudziła. Było jej zimno, więc Fabiola założyła czapkę. Teraz było jej ciepło. Później Fabiola zjadła śniadanie.
     > Où est le bonnet ?
-    < C'est Fatima qui l'a.
-    > Pourquoi est-ce que Fatima a mis le bonnet ?
-    < Parce que Fatima avait froid.
-    > Est-il vrai que Fatima n'a plus froid ?
+    < C'est Fabiola qui l'a.
+    > Pourquoi est-ce que Fabiola a mis le bonnet ?
+    < Parce que Fabiola avait froid.
+    > Est-il vrai que Fabiola n'a plus froid ?
     < Oui.
 - type: cold_walk
   split: train
@@ -224,19 +232,22 @@
     < Mają tyle samo.
 - type: conversation
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Wyjaśnij znaczenie słowa „badać”.
-    < Ktoś widzi ciało kogoś innego, dotyka niektórych części tego ciała. Ta osoba to robi, bo chce wiedzieć, czy w tym ciele dzieje się coś złego.
-    Gabi Loch nie mówi po francusku. Hugon mówi po francusku. David Sadłocha też nie mówi po francusku.
-    > Czy Hugon mówi po francusku?
-    < Tak.
-    > A kto jeszcze?
-    < Nikt więcej.
-    > O co przed chwilą zapytałem?
-    < Przed chwilą zapytałeś: „A kto jeszcze?”
-    > W porządku.
-    < W porządku. Pytaj, jeśli czegoś potrzebujesz.
+    > Dziś jest poniedziałek. Jaki dzień będzie jutro?
+    < Wtorek.
+    > Dziś jest wtorek. Jaki dzień będzie jutro?
+    < Środa.
+    > Dziś jest środa. Jaki dzień będzie jutro?
+    < Czwartek.
+    > Dziś jest czwartek. Jaki dzień będzie jutro?
+    < Piątek.
+    > Dziś jest piątek. Jaki dzień będzie jutro?
+    < Sobota.
+    > Dziś jest poniedziałek. Jaki dzień będzie za pięć dni?
+    < Sobota.
+    > Ktoś mówi jakieś słowa w jeden sposób, nie tak, jak ludzie mówią słowa w innym czasie. Kiedy inni ludzie to słyszą, mogą czuć coś dobrego. Jak to nazwać jednym słowem?
+    < Śpiewać.
 - type: cook_soup
   split: train
   layer: 4
@@ -296,13 +307,13 @@
   split: train
   layer: 2
   text: |-
-    Milena miała kubek. Liza miała jedzenie. Milena nie była dobra. Liza powiedziała jej: „Jeśli dasz mi kubek, dam ci jedzenie”. Ale Milena odmówiła. Liza się zasmuciła.
+    Milena miała kubek. Liza miała jedzenie. Milena nie była dobra. Liza powiedziała jej: „Jeśli dasz mi kubek, dam ci jedzenie”. Ale Milena odmówiła. Liza się rozczarowała.
     > Де чашка?
     < У Мілени.
     > Чому Мілена сказала: «Ні»?
     < Бо Мілена не була добра.
     > Як почувається Ліза?
-    < Сумує.
+    < Розчарована.
     > Якого кольору чашка?
     < Невідомо.
 - type: did_not_hear
@@ -469,14 +480,14 @@
   split: train
   layer: 2
   text: |-
-    Sofia était loin. Elle avait un chien. Il avait faim.
+    Irina était loin. Elle avait un chien. Il avait faim.
     > Czy to prawda, że pies jest głodny?
     < Tak.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    Jedzenie leżało obok Marcela. Marcel był głodny i wziął jedzenie. Zjadł je i się ucieszył.
+    Obok Marcela leżało jedzenie. Marcel był głodny i wziął jedzenie. Teraz je miał i je zjadł. Był zadowolony.
     > Is it true that Marcel is not hungry?
     < Yes.
     > How does Marcel feel?
@@ -558,7 +569,7 @@
   split: train
   layer: 7
   text: |-
-    Nancy worked in a shop together with Eugenia. One evening, Nancy saw her take money from the register. The next day, the boss said that some money was missing from the register. Nancy faced a dilemma. She knew that stealing was wrong and that the boss might suspect someone else, but Eugenia was her friend, and Nancy did not want to harm her. So Nancy first said to Eugenia, “Put the money back, or I will tell everything.” Eugenia put the money back in the register, apologized and kept working at the shop.
+    Nancy worked in a shop together with Eugenia. One evening, Nancy saw her take money from the register. The next day, the boss said that some money was missing from the register. Nancy did not know what to do. She knew that stealing was wrong and that the boss might suspect someone else, but Eugenia was her friend, and Nancy did not want to harm her. So Nancy first said to Eugenia, “Put the money back, or I will tell everything.” Eugenia put the money back in the register, apologized and kept working at the shop.
     > Dlaczego Nancy najpierw porozmawiała z Eugenią?
     < Bo Eugenia była przyjaciółką Nancy i Nancy nie chciała jej szkodzić.
     > Kto powiedział, że z kasy zniknęły pieniądze?
@@ -846,7 +857,7 @@
   split: train
   layer: 2
   text: |-
-    Telefon był wysoko. Fatima bardzo go chciała, ale nie mogła dosięgnąć. Bardzo się zasmuciła.
+    Telefon był wysoko. Fatima bardzo go chciała, ale nie mogła dosięgnąć. Była smutna.
     > Dlaczego Fatima nie mogła dosięgnąć telefonu? Odpowiedz po ukraińsku.
     < Бо телефон був високо.
     > Jak się czuje Fatima?
@@ -1036,12 +1047,12 @@
   split: train
   layer: 5
   text: |-
-    Miranda zamierzała w sobotę pojechać do rodziców. W piątek szef powiedział jej: „W sobotę musisz przyjść do pracy”. Miranda nie chciała pracować w sobotę i już obiecała rodzicom, że przyjedzie. Dlatego powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Szef rozzłościł się na nią. W sobotę Miranda pojechała do rodziców.
-    > Dlaczego Miranda powiedziała szefowi: „Nie, w sobotę nie przyjdę”? Odpowiedz, proszę, po francusku.
-    < Parce que Miranda avait promis à ses parents qu'elle viendrait.
-    > Kto powiedział Mirandzie, że w sobotę musi przyjść do pracy?
+    Olivia zamierzała w sobotę pojechać do rodziców. W piątek szef powiedział jej: „W sobotę musisz przyjść do pracy”. Olivia nie chciała pracować w sobotę i już obiecała rodzicom, że przyjedzie. Dlatego powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Szef rozzłościł się na nią. W sobotę Olivia pojechała do rodziców.
+    > Dlaczego Olivia powiedziała szefowi: „Nie, w sobotę nie przyjdę”? Odpowiedz, proszę, po francusku.
+    < Parce qu'Olivia avait promis à ses parents qu'elle viendrait.
+    > Kto powiedział Olivii, że w sobotę musi przyjść do pracy?
     < Le patron.
-    > Czy to prawda, że w sobotę Miranda poszła do pracy?
+    > Czy to prawda, że w sobotę Olivia poszła do pracy?
     < Non.
 - type: may_after_dinner
   split: train
@@ -1136,9 +1147,9 @@
   split: train
   layer: 5
   text: |-
-    Le matin, Léopold se réveilla et se lava le visage. Il mangea une prune au petit-déjeuner. Avant cela, il s'était habillé.
-    > Leopold się obudził. Co było potem?
-    < Leopold umył twarz.
+    Le matin, Oscar se réveilla et se lava le visage. Il mangea une prune au petit-déjeuner. Avant cela, il s'était habillé.
+    > Oscar się obudził. Co było potem?
+    < Oscar umył twarz.
 - type: moved_resolved
   split: train
   layer: 3
@@ -1364,13 +1375,13 @@
   split: train
   layer: 3
   text: |-
-    Daniel had an egg that Carl really wanted. Daniel left it at home and went out. Carl took the egg.
+    Daniel had an egg that Carl wanted. Daniel left it at home and went away. Carl took the egg.
     > Gdzie jest jajko?
     < U Carla.
     > Kto zostawił jajko w domu?
     < Daniel.
     > Daniel zostawił jajko w domu. Co było potem?
-    < Daniel gdzieś poszedł.
+    < Daniel wyszedł.
     > Co było dalej?
     < Carl wziął jajko.
     > Czy na początku Daniel miał jajko?
@@ -1387,17 +1398,17 @@
     > Czy to prawda, że Carlowi jest ciepło?
     < Tak.
 - type: quarrel_make_up
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Miranda mieszkała razem z Leopoldem. Wieczorem wróciła do domu bardzo późno i nie zadzwoniła do niego. Leopold rozzłościł się na nią. Później Miranda pokłóciła się z nim. Następnego ranka Miranda powiedziała mu: „Przepraszam cię. Powinnam była zadzwonić”. Ale Leopold jej nie wybaczył i wciąż gniewał się na nią.
-    > Pourquoi est-ce que Léopold s'est fâché contre Miranda ?
-    < Parce que Miranda est rentrée à la maison très tard et n'a pas prévenu Léopold.
-    > Qui est rentré à la maison très tard et n'a pas prévenu Léopold ?
-    < Miranda.
-    > Est-ce que Léopold est fâché contre Miranda ?
+    Olivia mieszkała razem z Olivierem. Wieczorem wróciła do domu bardzo późno i nie zadzwoniła do niego. Olivier rozzłościł się na nią. Potem Olivia pokłóciła się z nim. Następnego ranka Olivia powiedziała mu: „Przepraszam cię. Powinnam była zadzwonić”. Ale Olivier jej nie wybaczył i wciąż gniewał się na nią.
+    > Pourquoi est-ce qu'Olivier s'est fâché contre Olivia ?
+    < Parce qu'Olivia est rentrée à la maison très tard et n'a pas prévenu Olivier.
+    > Qui est rentré à la maison très tard et n'a pas prévenu Olivier ?
+    < Olivia.
+    > Est-ce qu'Olivier est fâché contre Olivia ?
     < Oui.
-    > À quel moment de la journée est-ce que Miranda a dit à Léopold : « Pardonne-moi. J'aurais dû te prévenir » ?
+    > À quel moment de la journée est-ce qu'Olivia a dit à Olivier : « Pardonne-moi. J'aurais dû te prévenir » ?
     < Le lendemain matin.
 - type: rain_home
   split: train
@@ -1427,17 +1438,17 @@
   split: train
   layer: 2
   text: |-
-    Robert était loin. Héléna avait de la nourriture. Robert avait faim. Héléna avait faim aussi. Robert s'approcha d'elle et lui demanda la nourriture. Mais Héléna ne la donna pas à Robert. Il fut déçu.
+    Igor était loin. Jessica avait de la nourriture. Igor avait faim. Jessica avait faim aussi. Igor s'approcha d'elle et lui dit : « Donne-moi la nourriture, s'il te plaît ». Mais Jessica ne la donna pas à Igor. Il fut déçu.
     > Gdzie jest jedzenie?
-    < U Heleny.
-    > Dlaczego Helena nie dała Robertowi jedzenia?
-    < Bo Helena też była głodna.
-    > Czy to prawda, że Robert nie chce już jeść?
+    < U Jessiki.
+    > Dlaczego Jessica nie dała Igorowi jedzenia?
+    < Bo Jessica też była głodna.
+    > Czy to prawda, że Igor nie chce już jeść?
     < Nie.
-    > Jak się czuje Robert?
+    > Jak się czuje Igor?
     < Rozczarowany.
     > A dlaczego?
-    < Bo Helena nie dała Robertowi jedzenia.
+    < Bo Jessica nie dała Igorowi jedzenia.
 - type: refusal_drink
   split: train
   layer: 3
@@ -1517,14 +1528,14 @@
   split: train
   layer: 3
   text: |-
-    Angelina hatte eine Blume. Angelina war freundlich. Gabi sagte zu ihr: „Gib mir bitte die Blume.“ Deshalb gab Angelina Gabi die Blume. Jetzt hatte Gabi sie und war froh. Danach sagte Angelina zu Gabi: „Gib mir die Blume zurück.“ Darum gab Gabi ihr die Blume zurück. Angelina freute sich sehr.
+    Asta hatte eine Blume. Asta war freundlich. Kinga sagte zu ihr: „Gib mir bitte die Blume.“ Darum gab Asta Kinga die Blume. Kinga freute sich sehr. Später sagte Asta zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Kinga Asta die Blume zurück. Asta war froh.
     > Gdzie jest kwiat?
-    < U Angeliny.
-    > Dlaczego Angelina dała Gabi kwiat?
-    < Bo Angelina była dobra.
-    > Kto powiedział Angelinie: „Daj mi, proszę, kwiat”?
-    < Gabi.
-    > Czy na początku Angelina miała kwiat?
+    < U Asty.
+    > Dlaczego Asta dała Kindze kwiat?
+    < Bo Asta była dobra.
+    > Kto powiedział Aście: „Daj mi, proszę, kwiat”?
+    < Kinga.
+    > Czy na początku Asta miała kwiat?
     < Tak.
 - type: ride_to_grandparent
   split: train
@@ -1933,10 +1944,10 @@
   split: train
   layer: 4
   text: |-
-    Le soir, Wilfried mangea une pomme au dîner et courut un bon moment, donc il se fatigua.
-    > Dlaczego Wilfried się zmęczył?
-    < Bo Wilfried długo biegał.
-    > Czy to prawda, że Wilfried nie jest zmęczony?
+    Le soir, Lilian mangea une pomme au dîner et courut un bon moment, alors il se fatigua.
+    > Dlaczego Lilian się zmęczył?
+    < Bo Lilian długo biegał.
+    > Czy to prawda, że Lilian nie jest zmęczony?
     < Nie.
 - type: tired_sleep
   split: train
@@ -2001,8 +2012,8 @@
   split: train
   layer: 3
   text: |-
-    Adelaida miała chleb. Robin był blisko i bardzo chciał zjeść chleb. Adelaida go schowała, dlatego Robin go nie widział. Robin nie wiedział, gdzie jest chleb. Adelaida okłamała go: „Chleb jest na półce”. Robin szukał go na półce, ale nie znalazł. Gdzie był chleb? Robin bardzo się zdziwił. Bardzo się zasmucił. Tym razem Adelaida była uczciwa i powiedziała mu, gdzie naprawdę jest chleb. Robin obwinił ją o kłamstwo.
-    > Dlaczego Robin bardzo się zdziwił? Odpowiedz, proszę, po ukraińsku.
+    Adelaida miała chleb. Robin był blisko i bardzo chciał chleb. Adelaida go schowała, więc Robin go nie widział. Robin nie wiedział, gdzie jest chleb. Adelaida okłamała go: „Chleb jest na półce”. Robin szukał go na półce, ale nie znalazł. Zdziwił się. Robin był smutny. Tym razem Adelaida była uczciwa i powiedziała mu, gdzie naprawdę jest chleb. Teraz Robin wiedział, gdzie jest chleb, i obwinił Adelaidę o kłamstwo.
+    > Dlaczego Robin się zdziwił? Odpowiedz, proszę, po ukraińsku.
     < Бо Аделаїда збрехала Робінові: «Хліб на полиці».
     > Kto schował chleb?
     < Аделаїда.
@@ -2058,7 +2069,7 @@
   split: train
   layer: 4
   text: |-
-    Babcia miała marchewkę. Marcelina poszła do niej. Babcia dała Marcelinie marchewkę. Teraz Marcelina ją miała i była zadowolona. Podziękowała babci.
+    Babcia miała marchewkę. Marcelina poszła do niej. Babcia dała Marcelinie marchewkę. Marcelina się ucieszyła i podziękowała babci.
     > Gdzie jest marchewka? Odpowiedz, proszę, po hiszpańsku.
     < La tiene Marcelina.
     > Kto poszedł do babci?
@@ -2125,12 +2136,12 @@
   split: train
   layer: 5
   text: |-
-    Była zima. Na dworze było zimno. Charles miał kurtkę. Chciał iść na spacer. Babcia powiedziała mu: „Na dworze jest zimno, ubierz się ciepło”. Dlatego Charles założył kurtkę i poszedł na spacer.
+    Była zima. Na dworze było zimno. Christian miał kurtkę. Chciał iść na spacer. Babcia powiedziała mu: „Na dworze jest zimno, ubierz się ciepło”. Dlatego Christian założył kurtkę i poszedł na spacer.
     > Gdzie jest kurtka? Odpowiedz po francusku.
-    < C'est Charles qui l'a.
-    > Dlaczego Charles założył kurtkę?
-    < Parce que mamie a dit à Charles : « Il fait froid dehors, couvre-toi bien ».
-    > Kto kazał Charlesowi ciepło się ubrać?
+    < C'est Christian qui l'a.
+    > Dlaczego Christian założył kurtkę?
+    < Parce que mamie a dit à Christian : « Il fait froid dehors, couvre-toi bien ».
+    > Kto kazał Christianowi ciepło się ubrać?
     < Mamie.
 - type: witness
   split: train
