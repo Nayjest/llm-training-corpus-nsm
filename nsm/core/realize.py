@@ -1396,6 +1396,9 @@ class Language:
         `clause_breaks` or the mark before the second verb; the
         connective's order is the first one's."""
         how, body = match.group(1), match.group(2)
+        # the clause opens its sentence: the verb put first takes the capital
+        before = match.string[:match.start()].translate({ord(c): None for c in MARKS}).rstrip()
+        first = not before or before[-1] in ".!?\n«„“\"" or before.endswith(("> ", "< "))
         verbs = [m.start() for m in re.finditer(FINITE[0], body)]
         cuts = []
         breaks = self._memo.get("clause_breaks")
@@ -1408,12 +1411,14 @@ class Language:
             if found:
                 cuts.append(found[-1])
         if not cuts:
-            return self._one_clause(how, body)
+            return self._one_clause(how, body, first)
         parts = [body[a:b] for a, b in zip([0, *cuts], [*cuts, len(body)])]
-        return "".join(self._one_clause(how if i == 0 else "", part)
+        # «…, weil er spät kam und Anna nicht anrief»: every part goes last
+        return "".join(self._one_clause(how if i == 0 or how == FINAL else "", part,
+                                        first and i == 0)
                        for i, part in enumerate(parts))
 
-    def _one_clause(self, how: str, body: str) -> str:
+    def _one_clause(self, how: str, body: str, first: bool = True) -> str:
         lead = body[:len(body) - len(body.lstrip())]
         tail = ""
         if found := re.search(f"{TAIL[0]}([^{TAIL}]*){TAIL[1]}", body):
@@ -1423,7 +1428,7 @@ class Language:
         finite = verb.group(1) if verb else ""
         subject = re.search(f"{SUBJECT_MARK[0]}([^{SUBJECT_MARK}]*){SUBJECT_MARK[1]}", body)
         if how == INVERT and verb and subject and subject.start() < verb.start():
-            front = not body[:subject.start()].strip()
+            front = first and not body[:subject.start()].strip()
             said = subject.group(1)
             word, _, rest = said.partition(" ")
             if front and word[:1].isupper() and word.lower() in self._function_words():
