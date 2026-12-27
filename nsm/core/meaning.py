@@ -430,6 +430,8 @@ def unnamed(code: str) -> list[str]:
     for n in names:
         role, name = n.get("role"), n["name"]
         bare = name.split(" ", 1)[1] if " " in name and name[:1].islower() else name
+        # an elided article: «l'instituteur»
+        bare = re.sub(r"^[a-z]+['’](?=\w)", "", bare) if bare[:1].islower() else bare
         if role in words and bare.lower() not in words[role]:
             found.append(f"{code}: «{name}» ({role}) is neither the word of its card "
                          f"nor one of its `also`")
