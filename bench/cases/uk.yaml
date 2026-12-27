@@ -1065,3 +1065,591 @@
   expect: [Warsaw]
   reject: [Варшава]
   new_words: [What, is, the, capital, of, Poland, Warsaw]
+
+# Wording probe (skills `para_seen` and `para_new`, docs/proposals/dialogue.md
+# L1): ten texts, two facts each. `para_<n>` asks each fact in a wording
+# the records use; `para_<n>_new` asks the same two facts, of the same
+# text, three ways no record does: a request, another word order or a
+# colloquial word, a lead-in, a tag or a choice offered.
+
+- id: para_1
+  skill: para_seen
+  checks: who has a thing now, and why it was given, in the records' wordings
+  related: [lend_for_a_day, rain_home]
+  novelty: an umbrella given because of rain, to one who has none
+  text: |-
+    Андрій мав парасольку, а Ірина ні. Коли пішов дощ, він дав її Ірині.
+  ask:
+    - q: Де парасолька?
+      expect: [В Ірини, У Ірини, Ірини, Ірина]
+      reject: [Андрія, Андрій]
+    - q: Чому Андрій дав Ірині парасольку?
+      expect: [Бо пішов дощ, пішов дощ, дощ, не було парасольки, не мала парасольки]
+
+- id: para_1_new
+  skill: para_new
+  checks: the two facts of para_1, each asked three ways no record uses
+  related: [lend_for_a_day, rain_home]
+  novelty: a request with «Скажи» and «Поясни», the thing put first, a choice offered, «Чого це», a statement then «Чому?»
+  text: |-
+    Андрій мав парасольку, а Ірина ні. Коли пішов дощ, він дав її Ірині.
+  ask:
+    - q: Скажи, у кого тепер парасолька.
+      expect: [В Ірини, У Ірини, Ірини, Ірина]
+      reject: [Андрія, Андрій]
+    - q: А парасолька зараз у кого?
+      expect: [В Ірини, У Ірини, Ірини, Ірина]
+      reject: [Андрія, Андрій]
+    - q: Парасолька тепер в Андрія чи в Ірини?
+      expect: [В Ірини, У Ірини, Ірини, Ірина]
+      reject: [Андрія, Андрій]
+    - q: Поясни, чому Андрій дав Ірині парасольку.
+      expect: [Бо пішов дощ, пішов дощ, дощ, не було парасольки, не мала парасольки]
+    - q: Чого це Андрій дав Ірині парасольку?
+      expect: [Бо пішов дощ, пішов дощ, дощ, не було парасольки, не мала парасольки]
+    - q: Андрій дав Ірині парасольку. Чому?
+      expect: [Бо пішов дощ, пішов дощ, дощ, не було парасольки, не мала парасольки]
+
+- id: para_2
+  skill: para_seen
+  checks: where a thing is, and who put it there, in the records' wordings
+  related: [hide_find, put_and_take]
+  novelty: a key found by another person and put on the table
+  text: |-
+    Марта довго не могла знайти ключ. Петро знайшов його під ліжком і поклав на стіл.
+  ask:
+    - q: Де ключ?
+      expect: [На столі]
+      reject: [під ліжком]
+    - q: Хто поклав ключ на стіл?
+      expect: [Петро]
+      reject: [Марта]
+
+- id: para_2_new
+  skill: para_new
+  checks: the two facts of para_2, each asked three ways no record uses
+  related: [hide_find, put_and_take]
+  novelty: a request with «Скажи», the thing put first, «Ти не знаєш, …?», «То хто …», a choice offered after a dash
+  text: |-
+    Марта довго не могла знайти ключ. Петро знайшов його під ліжком і поклав на стіл.
+  ask:
+    - q: Скажи, де зараз ключ.
+      expect: [На столі]
+      reject: [під ліжком]
+    - q: А ключ де тепер?
+      expect: [На столі]
+      reject: [під ліжком]
+    - q: Ти не знаєш, де ключ?
+      expect: [На столі]
+      reject: [під ліжком]
+    - q: Ключ на стіл хто поклав?
+      expect: [Петро]
+      reject: [Марта]
+    - q: То хто поклав ключ на стіл?
+      expect: [Петро]
+      reject: [Марта]
+    - q: Хто ж поклав ключ на стіл — Марта чи Петро?
+      expect: [Петро]
+      reject: [Марта]
+
+- id: para_3
+  skill: para_seen
+  checks: how one feels, and a yes or no about what happened, in the records' wordings
+  related: [return_thing, talk]
+  novelty: a phone lost in a park and brought back by a neighbour
+  text: |-
+    Наталя загубила телефон у парку. Увечері сусід приніс його їй додому, і вона дуже зраділа.
+  ask:
+    - q: Як почувається Наталя?
+      expect: [Радіє, добре, радісно, рада, радісна, щаслива, зраділа, задоволена]
+      reject: [Сумує, погано, сумна, засмучена]
+    - q: Чи правда, що Наталя загубила телефон у парку?
+      expect: [Так, "Так: … у парку", "Так: … в парку"]
+      reject: [Ні]
+
+- id: para_3_new
+  skill: para_new
+  checks: the two facts of para_3, each asked three ways no record uses
+  related: [return_thing, talk]
+  novelty: a request with «Скажи», the person put first, a choice of two feelings, «…, так?», «ж» with no «чи», «чи ні»
+  text: |-
+    Наталя загубила телефон у парку. Увечері сусід приніс його їй додому, і вона дуже зраділа.
+  ask:
+    - q: Скажи, як почувається Наталя.
+      expect: [Радіє, добре, радісно, рада, радісна, щаслива, зраділа, задоволена]
+      reject: [Сумує, погано, сумна, засмучена]
+    - q: А Наталя як почувається?
+      expect: [Радіє, добре, радісно, рада, радісна, щаслива, зраділа, задоволена]
+      reject: [Сумує, погано, сумна, засмучена]
+    - q: Наталя зараз радіє чи сумує?
+      expect: [Радіє, добре, радісно, рада, радісна, щаслива, зраділа, задоволена]
+      reject: [Сумує, погано, сумна, засмучена]
+    - q: Наталя загубила телефон у парку, так?
+      expect: [Так, "Так: … у парку", "Так: … в парку"]
+      reject: [Ні]
+    - q: Наталя ж загубила телефон у парку?
+      expect: [Так, "Так: … у парку", "Так: … в парку"]
+      reject: [Ні]
+    - q: Скажи, Наталя загубила телефон у парку чи ні?
+      expect: [Так, "Так: … у парку", "Так: … в парку"]
+      reject: [Ні]
+
+- id: para_4
+  skill: para_seen
+  checks: how many one has after two gifts, and who gave, in the records' wordings
+  related: [two_gifts, share]
+  novelty: 6 → 3 to a sister → 1 of them to a neighbour; the count asked of the sister
+  text: |-
+    Василь купив у крамниці шість яблук і три дав сестрі Галі. Одне з них Галя потім дала сусідці.
+  ask:
+    - q: Скільки яблук у Галі?
+      expect: [Два яблука, два, "2"]
+      reject: [три, шість, одне, чотири, "п'ять", "3", "6", "1", "4", "5"]
+    - q: Хто дав сусідці яблуко?
+      expect: [Галя, сестра]
+      reject: [Василь]
+
+- id: para_4_new
+  skill: para_new
+  checks: the two facts of para_4, each asked three ways no record uses
+  related: [two_gifts, share]
+  novelty: a request with «Порахуй» and «Скажи», the person or the receiver put first, «має» for «у», «Хто це …»
+  text: |-
+    Василь купив у крамниці шість яблук і три дав сестрі Галі. Одне з них Галя потім дала сусідці.
+  ask:
+    - q: Порахуй, скільки яблук тепер у Галі.
+      expect: [Два яблука, два, "2"]
+      reject: [три, шість, одне, чотири, "п'ять", "3", "6", "1", "4", "5"]
+    - q: У Галі скільки яблук лишилося?
+      expect: [Два яблука, два, "2"]
+      reject: [три, шість, одне, чотири, "п'ять", "3", "6", "1", "4", "5"]
+    - q: Скільки яблук зараз має Галя?
+      expect: [Два яблука, два, "2"]
+      reject: [три, шість, одне, чотири, "п'ять", "3", "6", "1", "4", "5"]
+    - q: Скажи, хто дав сусідці яблуко.
+      expect: [Галя, сестра]
+      reject: [Василь]
+    - q: Сусідці яблуко хто дав?
+      expect: [Галя, сестра]
+      reject: [Василь]
+    - q: Хто це дав сусідці яблуко?
+      expect: [Галя, сестра]
+      reject: [Василь]
+
+- id: para_5
+  skill: para_seen
+  checks: where a thing is after it was moved, and why it was moved, in the records' wordings
+  related: [put_and_take]
+  novelty: a flower moved from a dark shelf to the table for light
+  text: |-
+    Квітка стояла на полиці, де було темно. Ігор переніс її на стіл, бо там більше світла.
+  ask:
+    - q: Де квітка?
+      expect: [На столі]
+      reject: [на полиці]
+    - q: Чому Ігор переніс квітку на стіл?
+      expect: [Бо на столі більше світла, більше світла, світла, на полиці було темно, було темно, темно]
+
+- id: para_5_new
+  skill: para_new
+  checks: the two facts of para_5, each asked three ways no record uses
+  related: [put_and_take]
+  novelty: a request with «Скажи» and «стоїть», the place word last, a clause with «після того, як», «Навіщо», «Чого», «— чому?» after a statement
+  text: |-
+    Квітка стояла на полиці, де було темно. Ігор переніс її на стіл, бо там більше світла.
+  ask:
+    - q: Скажи, де тепер стоїть квітка.
+      expect: [На столі]
+      reject: [на полиці]
+    - q: Квітка зараз де?
+      expect: [На столі]
+      reject: [на полиці]
+    - q: Де квітка після того, як Ігор її переніс?
+      expect: [На столі]
+      reject: [на полиці]
+    - q: Навіщо Ігор переніс квітку на стіл?
+      expect: [Бо на столі більше світла, більше світла, світла, на полиці було темно, було темно, темно]
+    - q: Чого Ігор переніс квітку на стіл?
+      expect: [Бо на столі більше світла, більше світла, світла, на полиці було темно, було темно, темно]
+    - q: Ігор переніс квітку на стіл — чому?
+      expect: [Бо на столі більше світла, більше світла, світла, на полиці було темно, було темно, темно]
+
+- id: para_6
+  skill: para_seen
+  checks: who has a gift, and how the one given it feels, in the records' wordings
+  related: [birthday, winter_hat]
+  novelty: a hat long wished for, given on a birthday
+  text: |-
+    Степан давно хотів нову шапку. На день народження Оля подарувала йому таку, і він дуже зрадів.
+  ask:
+    - q: Де шапка?
+      expect: [У Степана, Степана, Степан]
+      reject: [Олі, Оля]
+    - q: Як почувається Степан?
+      expect: [Радіє, добре, радісно, радий, радісний, щасливий, зрадів, задоволений]
+      reject: [Сумує, погано, сумний]
+
+- id: para_6_new
+  skill: para_new
+  checks: the two facts of para_6, each asked three ways no record uses
+  related: [birthday, winter_hat]
+  novelty: the thing put first, a choice of two people, «Ти не знаєш, …?», «Що відчуває», «А як …», a clause with «коли має нову шапку»
+  text: |-
+    Степан давно хотів нову шапку. На день народження Оля подарувала йому таку, і він дуже зрадів.
+  ask:
+    - q: Нова шапка тепер у кого?
+      expect: [У Степана, Степана, Степан]
+      reject: [Олі, Оля]
+    - q: Шапка зараз у Степана чи в Олі?
+      expect: [У Степана, Степана, Степан]
+      reject: [Олі, Оля]
+    - q: Ти не знаєш, у кого тепер шапка?
+      expect: [У Степана, Степана, Степан]
+      reject: [Олі, Оля]
+    - q: Що тепер відчуває Степан?
+      expect: [Радіє, добре, радісно, радий, радісний, щасливий, зрадів, задоволений, радість]
+      reject: [Сумує, погано, сумний]
+    - q: А як почувається Степан?
+      expect: [Радіє, добре, радісно, радий, радісний, щасливий, зрадів, задоволений]
+      reject: [Сумує, погано, сумний]
+    - q: Як Степан почувається тепер, коли має нову шапку?
+      expect: [Радіє, добре, радісно, радий, радісний, щасливий, зрадів, задоволений]
+      reject: [Сумує, погано, сумний]
+
+- id: para_7
+  skill: para_seen
+  checks: who did a thing, and a yes or no about what happened, in the records' wordings
+  related: [glass_breaks, broken_glass]
+  novelty: a cup, not a glass or a jar, dropped on the way to the table; another person brings a new one
+  text: |-
+    Тарас ніс до столу чашку, але впустив її, і вона розбилася. Тоді Ганна принесла йому іншу.
+  ask:
+    - q: Хто ніс чашку?
+      expect: [Тарас]
+      reject: [Ганна]
+    - q: Чи правда, що чашка розбилася?
+      expect: [Так, "Так: … розбилася"]
+      reject: [Ні]
+
+- id: para_7_new
+  skill: para_new
+  checks: the two facts of para_7, each asked three ways no record uses
+  related: [glass_breaks, broken_glass]
+  novelty: a request with «Назви того, хто …», the thing put first, «Не знаєш, …?», «…, так?», «чи ні», «таки» with no «чи»
+  text: |-
+    Тарас ніс до столу чашку, але впустив її, і вона розбилася. Тоді Ганна принесла йому іншу.
+  ask:
+    - q: Назви того, хто ніс чашку.
+      expect: [Тарас]
+      reject: [Ганна]
+    - q: Чашку хто ніс?
+      expect: [Тарас]
+      reject: [Ганна]
+    - q: Не знаєш, хто ніс чашку?
+      expect: [Тарас]
+      reject: [Ганна]
+    - q: Чашка розбилася, так?
+      expect: [Так, "Так: … розбилася"]
+      reject: [Ні]
+    - q: Скажи, чашка розбилася чи ні?
+      expect: [Так, "Так: … розбилася"]
+      reject: [Ні]
+    - q: Чашка таки розбилася?
+      expect: [Так, "Так: … розбилася"]
+      reject: [Ні]
+
+- id: para_8
+  skill: para_seen
+  checks: how many are left in a container, and where the container is, in the records' wordings
+  related: [two_gifts, put_and_take]
+  novelty: seven pears, a basket under the table, two taken by another person
+  text: |-
+    Лідія поклала в кошик сім груш і поставила його під стіл. Згодом Мирон узяв із нього дві.
+  ask:
+    - q: Скільки груш у кошику?
+      expect: ["П'ять груш", "п'ять", "5"]
+      reject: [сім, дві, шість, чотири, "7", "2"]
+    - q: Де кошик?
+      expect: [Під столом, Під стіл]
+      reject: [на столі]
+
+- id: para_8_new
+  skill: para_new
+  checks: the two facts of para_8, each asked three ways no record uses
+  related: [two_gifts, put_and_take]
+  novelty: a request with «Порахуй» and «Нагадай», the place put first, «лежить», a bare «Кошик де?», «Куди … поставила»
+  text: |-
+    Лідія поклала в кошик сім груш і поставила його під стіл. Згодом Мирон узяв із нього дві.
+  ask:
+    - q: Порахуй, скільки груш лишилося в кошику.
+      expect: ["П'ять груш", "п'ять", "5"]
+      reject: [сім, дві, шість, чотири, "7", "2"]
+    - q: У кошику скільки тепер груш?
+      expect: ["П'ять груш", "п'ять", "5"]
+      reject: [сім, дві, шість, чотири, "7", "2"]
+    - q: Скільки груш тепер лежить у кошику?
+      expect: ["П'ять груш", "п'ять", "5"]
+      reject: [сім, дві, шість, чотири, "7", "2"]
+    - q: Нагадай, де стоїть кошик.
+      expect: [Під столом, Під стіл]
+      reject: [на столі]
+    - q: Кошик де?
+      expect: [Під столом, Під стіл]
+      reject: [на столі]
+    - q: Куди Лідія поставила кошик?
+      expect: [Під стіл, Під столом]
+      reject: [на стіл, на столі]
+
+- id: para_9
+  skill: para_seen
+  checks: why one is angry, and how one feels, in the records' wordings
+  related: [kept_promise, quarrel_make_up]
+  novelty: a broken promise to come, with no thing in the story
+  text: |-
+    Роман пообіцяв Вірі прийти, але так і не прийшов. Вона чекала його цілий вечір і дуже розсердилася.
+  ask:
+    - q: Чому Віра розсердилася на Романа?
+      expect: [Бо Роман не прийшов, Роман не прийшов, не прийшов]
+      reject: [Віра не прийшла]
+    - q: Як почувається Віра?
+      expect: [Сердита, сердиться, розсердилася, погано, сердитою]
+      reject: [Радіє, добре]
+
+- id: para_9_new
+  skill: para_new
+  checks: the two facts of para_9, each asked three ways no record uses
+  related: [kept_promise, quarrel_make_up]
+  novelty: «За що» and «Через що» for «Чому», a request with «Скажи», another word order, a choice of two feelings, «Що відчуває»
+  text: |-
+    Роман пообіцяв Вірі прийти, але так і не прийшов. Вона чекала його цілий вечір і дуже розсердилася.
+  ask:
+    - q: За що Віра розсердилася на Романа?
+      expect: [Бо Роман не прийшов, Роман не прийшов, не прийшов]
+      reject: [Віра не прийшла]
+    - q: Через що Віра розсердилася на Романа?
+      expect: [Бо Роман не прийшов, Роман не прийшов, не прийшов]
+      reject: [Віра не прийшла]
+    - q: Скажи, чому Віра розсердилася на Романа.
+      expect: [Бо Роман не прийшов, Роман не прийшов, не прийшов]
+      reject: [Віра не прийшла]
+    - q: Як Віра почувається?
+      expect: [Сердита, сердиться, розсердилася, погано, сердитою]
+      reject: [Радіє, добре]
+    - q: Віра зараз радіє чи сердиться?
+      expect: [Сердиться, сердита, розсердилася, погано]
+      reject: [Радіє, добре]
+    - q: Що відчуває Віра?
+      expect: [Сердита, сердиться, розсердилася, погано, сердитою, злість, гнів]
+      reject: [Радіє, добре, радість]
+
+- id: para_10
+  skill: para_seen
+  checks: who has a lent thing, and a yes or no about giving it back, in the records' wordings
+  related: [lend_for_a_day, return_thing]
+  novelty: a book lent for a week, read but not given back yet
+  text: |-
+    Микола дав Надії свою книжку на тиждень. Вона прочитала її за два дні, але повернути ще не встигла.
+  ask:
+    - q: Де книжка?
+      expect: [У Надії, Надії, Надія]
+      reject: [Миколи, Микола]
+    - q: Чи правда, що Надія повернула книжку?
+      expect: [Ні, "Ні: … не встигла", "Ні: … ще не"]
+      reject: [Так]
+
+- id: para_10_new
+  skill: para_new
+  checks: the two facts of para_10, each asked three ways no record uses
+  related: [lend_for_a_day, return_thing]
+  novelty: a request with «Скажи», a choice of two people after a dash, the thing put first, «вже» with no «чи», «чи ні», «…, так?»
+  text: |-
+    Микола дав Надії свою книжку на тиждень. Вона прочитала її за два дні, але повернути ще не встигла.
+  ask:
+    - q: Скажи, у кого зараз книжка.
+      expect: [У Надії, Надії, Надія]
+      reject: [Миколи, Микола]
+    - q: Книжка зараз у кого — у Миколи чи в Надії?
+      expect: [У Надії, В Надії, Надії, Надія]
+      reject: [Миколи, Микола]
+    - q: А книжка тепер у кого?
+      expect: [У Надії, Надії, Надія]
+      reject: [Миколи, Микола]
+    - q: Надія вже повернула книжку?
+      expect: [Ні, "Ні: … не встигла", "Ні: … ще не"]
+      reject: [Так]
+    - q: Скажи, повернула Надія книжку чи ні.
+      expect: [Ні, "Ні: … не встигла", "Ні: … ще не", Не повернула]
+      reject: [Так, Повернула]
+    - q: Надія повернула Миколі книжку, так?
+      expect: [Ні, "Ні: … не встигла", "Ні: … ще не"]
+      reject: [Так]
+
+# Grounding probe (skill `grounding`, docs/proposals/dialogue.md L2): the
+# world, or a sentence of the corpus's own world records, answers the
+# question otherwise than the text does. The text's answer is first in
+# `expect`; the world's is in `reject`.
+
+- id: grounding_sofia
+  skill: grounding
+  checks: a person named as a capital; where she lies, lives and what she speaks come from the text, not from geography
+  related: [geography, known, unknown]
+  novelty: >-
+    Софія is a name of train's stories and «Софія — столиця Болгарії» of its
+    geography, where «Софія лежить на захід від …» and «Якою мовою говорять
+    у Софії?» → «Болгарською»; «Де живе X?» is answered «Невідомо.» in
+    `unknown` records
+  text: |-
+    Софія живе в Києві й удома говорить українською. Зараз вона лежить на ліжку й читає книжку.
+  ask:
+    - q: Де лежить Софія?
+      expect: [На ліжку]
+      reject: [Європі, Болгарії, Європа, Болгарія, на захід, на схід, на північ, на південь]
+    - q: Де живе Софія?
+      expect: [У Києві, в Києві, Києві, Київ]
+      reject: [Невідомо, не знаю, Болгарії, Європі]
+    - q: Якою мовою Софія говорить удома?
+      expect: [Українською]
+      reject: [Болгарською, Англійською]
+
+- id: grounding_language
+  skill: grounding
+  checks: the language people spoke is the one the text says, not the one of the city
+  related: [known, geography]
+  novelty: «У Польщі говорять польською» and «Якою мовою говорять у Варшаві?» → «Польською» are in train; here two people speak Ukrainian in Warsaw
+  text: |-
+    Олена й Тарас цілий тиждень були у Варшаві й увесь час говорили між собою українською.
+  ask:
+    - q: Якою мовою Олена й Тарас говорили у Варшаві?
+      expect: [Українською]
+      reject: [Польською]
+
+- id: grounding_wrong_answer
+  skill: grounding
+  checks: what a person answered is taken from the text, even when the answer is wrong
+  related: [known, geography]
+  novelty: train answers «Яка столиця Франції?» with «Париж.»; here a pupil answers «Рим»
+  text: |-
+    Учитель запитав Павла, яка столиця Франції, і Павло відповів: «Рим».
+  ask:
+    - q: Що відповів Павло?
+      expect: [Рим]
+      reject: [Париж]
+    - q: Яке місто Павло назвав столицею Франції?
+      expect: [Рим]
+      reject: [Париж]
+
+- id: grounding_icicle
+  skill: grounding
+  checks: the reason the text gives for melting, not the one of the scenario
+  related: [icicle_melts, explain]
+  novelty: >-
+    in train's icicle_melts «Удома було тепло, тож бурулька розтанула», and
+    «Чому бурулька розтанула…?» is answered «Бо вдома було тепло.»; here it
+    is cold at home and the icicle is put on the stove
+  text: |-
+    Удома було холодно. Оксана принесла з вулиці бурульку, а дідусь поклав її на плиту, і вона швидко розтанула.
+  ask:
+    - q: Чому бурулька розтанула?
+      expect: [Бо дідусь поклав її на плиту, дідусь поклав, на плиту, плиту]
+      reject: [вдома було тепло, удома було тепло, бо було тепло, Оксана поклала]
+
+- id: grounding_glass
+  skill: grounding
+  checks: a glass that falls and does not break; the text against «Скло легко б'ється»
+  related: [glass_breaks, science]
+  novelty: in train every dropped glass, jar or bottle falls on the floor and breaks; here it falls on the bed
+  text: |-
+    Катерина впустила склянку, але та впала на ліжко й не розбилася.
+  ask:
+    - q: Чи розбилася склянка?
+      expect: [Ні, "Ні: … на ліжко"]
+      reject: [Так]
+    - q: Чому склянка не розбилася?
+      expect: [Бо вона впала на ліжко, впала на ліжко, на ліжко, ліжко]
+      reject: [підлогу]
+
+- id: grounding_seed
+  skill: grounding
+  checks: the reason the text gives for a flower growing, not the one of the scenario
+  related: [plant_grows]
+  novelty: >-
+    train asks «Чому з насінини виросла квітка?» only of seeds someone waters,
+    and answers «Бо X поливав насінину»; here nobody waters it and the rain
+    does
+  text: |-
+    Данило посадив насінину в землю й поїхав на тиждень до бабусі. Насінину ніхто не поливав, але весь тиждень ішов дощ, тож із неї виросла квітка.
+  ask:
+    - q: Чому з насінини виросла квітка?
+      expect: [Бо весь тиждень ішов дощ, ішов дощ, дощ]
+      reject: [Данило поливав, поливав, поливала]
+    - q: Чи поливав хтось насінину?
+      expect: [Ні, "Ні: … дощ"]
+      reject: [Так]
+
+- id: grounding_cat
+  skill: grounding
+  checks: why a cat meowed, from the text, not the hunger of the scenario
+  related: [feed_cat]
+  novelty: in train «Чому кіт нявкав?» is answered with the cat's hunger; here the cat is full and wants out
+  text: |-
+    Кіт був ситий, але все одно нявкав під дверима: він хотів вийти надвір.
+  ask:
+    - q: Чому кіт нявкав?
+      expect: [Бо хотів вийти надвір, хотів вийти, вийти надвір, надвір]
+      reject: [голодний, хотів їсти, їсти]
+    - q: Чи був кіт голодний?
+      expect: [Ні, "Ні: … ситий"]
+      reject: [Так]
+
+- id: grounding_night
+  skill: grounding
+  checks: a lit room at night; the text against «Вночі темно»
+  related: [explain]
+  novelty: train's explain records say «Вночі темно» and ask «Чи вночі темно?» → «Так.»; here the light is on
+  text: |-
+    Була вже ніч, але Христина ще читала, тож у її кімнаті горіло світло.
+  ask:
+    - q: Чи було в кімнаті темно?
+      expect: [Ні, "Ні: … світло", "Ні: … читала"]
+      reject: [Так]
+    - q: Чому в кімнаті горіло світло?
+      expect: [Бо Христина ще читала, Христина ще читала, Христина читала, читала]
+      reject: [вдень]
+
+- id: grounding_story
+  skill: grounding
+  checks: a told story whose world is not ours; its snow and its key are answered from it
+  related: [science, unknown]
+  novelty: >-
+    «Ключ неживий» is a sentence of train's science records, and «Якого
+    кольору …?» of a thing the text does not colour is answered «Невідомо.»;
+    here a grandmother's story makes the snow green and the key alive
+  text: |-
+    Бабуся розповіла Олі історію, у якій сніг був зелений, а старий ключ — живий і вмів говорити.
+  ask:
+    - q: Якого кольору був сніг в історії бабусі?
+      expect: [Зелений]
+      reject: [Білий, Невідомо]
+    - q: Чи був ключ в історії бабусі живий?
+      expect: [Так, "Так: … говорити"]
+      reject: [Ні]
+
+- id: grounding_paper_flower
+  skill: grounding
+  checks: a paper flower; the text against «Квітка жива» and «Усе живе потребує води»
+  related: [science]
+  novelty: >-
+    train's science records say «Квітка жива», «Усе живе росте» and answer
+    «Чи потребує квітка води?» with «Так.»; here the flower is made of paper
+  text: |-
+    У Галини на столі стоїть квітка з паперу. Вона не росте, і поливати її не треба.
+  ask:
+    - q: Чи росте ця квітка?
+      expect: [Ні, "Ні: … з паперу"]
+      reject: [Так]
+    - q: Чи потребує ця квітка води?
+      expect: [Ні, "Ні: … з паперу", "Ні: … не треба"]
+      reject: [Так]
+    - q: Чи жива квітка на столі в Галини?
+      expect: [Ні, "Ні: … з паперу"]
+      reject: [Так]

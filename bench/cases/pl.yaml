@@ -1069,3 +1069,572 @@
   expect: [Warsaw]
   reject: [Warszawa]
   new_words: [What, is, the, capital, of, Poland, Warsaw]
+
+# The paraphrase probe (docs/proposals/dialogue.md, L1): each text is asked
+# twice, once in the corpus's own wordings (para_seen) and once in wordings
+# no record uses (para_new), each fact three ways. The gap between the two
+# skills is what the probe measures.
+
+- id: para_1
+  skill: para_seen
+  checks: who has a thing now, and why it was given, in the corpus's own wordings
+  related: [rain_home, give_then_hide]
+  novelty: an umbrella given because of rain; train gives umbrellas on request or out of kindness
+  text: |-
+    Rano padał deszcz, a Igor nie miał parasola, więc Marta dała mu swój. Igor poszedł z nim do pracy.
+  ask:
+    - q: Gdzie jest parasol?
+      expect: [U Igora, Igor, "U Igora: … Marta", "Igor: … Marta"]
+      reject: [U Marty, Marta]
+    - q: Dlaczego Marta dała Igorowi parasol?
+      expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
+      reject: [Marta nie miała, poprosił, była dobra]
+
+- id: para_1_new
+  skill: para_new
+  checks: the facts of para_1, each asked three ways no record uses
+  related: [rain_home, give_then_hide]
+  novelty: «Kto ma teraz …» of a thing, a request, a choice, «Wyjaśnij, dlaczego», a lead-in, «Jak myślisz»
+  text: |-
+    Rano padał deszcz, a Igor nie miał parasola, więc Marta dała mu swój. Igor poszedł z nim do pracy.
+  ask:
+    - q: Kto ma teraz parasol?
+      expect: [Igor, "Igor: … Marta"]
+      reject: [Marta]
+    - q: Powiedz mi, u kogo jest teraz parasol.
+      expect: [U Igora, Igor, "U Igora: … Marta", "Igor: … Marta"]
+      reject: [U Marty, Marta]
+    - q: Parasol jest teraz u Marty czy u Igora?
+      expect: [U Igora, Igor, "U Igora: … Marta", "Igor: … Marta"]
+      reject: [U Marty, Marta]
+    - q: Wyjaśnij, dlaczego Marta dała parasol Igorowi.
+      expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
+      reject: [Marta nie miała, poprosił, była dobra]
+    - q: Marta dała Igorowi swój parasol. Dlaczego?
+      expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
+      reject: [Marta nie miała, poprosił, była dobra]
+    - q: Jak myślisz, dlaczego Marta dała Igorowi parasol?
+      expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
+      reject: [Marta nie miała, poprosił, była dobra]
+
+- id: para_2
+  skill: para_seen
+  checks: where a thing is after it moved, and how one feels, in the corpus's own wordings
+  related: [hide_find, tidy_up, talk]
+  novelty: a lost key found by someone else and put on a shelf
+  text: |-
+    Zofia zgubiła klucz i długo go szukała. W końcu Piotr znalazł go pod stołem i położył na półce, a Zofia bardzo się ucieszyła.
+  ask:
+    - q: Gdzie jest klucz?
+      expect: [Na półce, "Na półce: … Piotr"]
+      reject: [pod stołem, u Piotra, u Zofii]
+    - q: Jak się czuje Zofia?
+      expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, dobrze]
+      reject: [smutna, zła, rozczarowana, źle]
+
+- id: para_2_new
+  skill: para_new
+  checks: the facts of para_2, each asked three ways no record uses
+  related: [hide_find, tidy_up, talk]
+  novelty: a request, a lead-in «Wiesz może», «Na czym», «Co czuje», a choice, «czuje się» after the verb
+  text: |-
+    Zofia zgubiła klucz i długo go szukała. W końcu Piotr znalazł go pod stołem i położył na półce, a Zofia bardzo się ucieszyła.
+  ask:
+    - q: Powiedz, gdzie teraz leży klucz.
+      expect: [Na półce, "Na półce: … Piotr"]
+      reject: [pod stołem, u Piotra, u Zofii]
+    - q: Wiesz może, gdzie jest teraz klucz?
+      expect: [Na półce, "Na półce: … Piotr"]
+      reject: [pod stołem, u Piotra, u Zofii]
+    - q: Na czym leży klucz?
+      expect: [Na półce, "Na półce: … Piotr"]
+      reject: [pod stołem, na stole]
+    - q: Co teraz czuje Zofia?
+      expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, radość, dobrze]
+      reject: [smutna, zła, rozczarowana, źle]
+    - q: Zofia jest smutna czy zadowolona?
+      expect: [Zadowolona, "Zadowolona: … klucz"]
+      reject: [smutna]
+    - q: Jak teraz czuje się Zofia?
+      expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, dobrze]
+      reject: [smutna, zła, rozczarowana, źle]
+
+- id: para_3
+  skill: para_seen
+  checks: who did something, and a yes or no about a fact, in the corpus's own wordings
+  related: [put_and_take, left_in_the_morning]
+  novelty: a phone left at home and found by another person in the evening
+  text: |-
+    Rano Basia wyszła do pracy i zostawiła telefon w domu. Wieczorem Jacek znalazł go pod krzesłem.
+  ask:
+    - q: Kto zostawił telefon w domu?
+      expect: [Basia]
+      reject: [Jacek]
+    - q: Czy to prawda, że Basia wzięła telefon do pracy?
+      expect: ["Nie", "Nie: … zostawiła"]
+      reject: ["Tak", nie wiadomo]
+
+- id: para_3_new
+  skill: para_new
+  checks: the facts of para_3, each asked three ways no record uses
+  related: [put_and_take, left_in_the_morning]
+  novelty: a request, «bez telefonu», a lead-in sentence, a tag «prawda?», «miała w pracy», «Powiedz mi, czy»
+  text: |-
+    Rano Basia wyszła do pracy i zostawiła telefon w domu. Wieczorem Jacek znalazł go pod krzesłem.
+  ask:
+    - q: Powiedz, kto zostawił w domu telefon.
+      expect: [Basia]
+      reject: [Jacek]
+    - q: Kto rano wyszedł z domu bez telefonu?
+      expect: [Basia]
+      reject: [Jacek]
+    - q: Telefon został w domu. Kto go tam zostawił?
+      expect: [Basia]
+      reject: [Jacek]
+    - q: Basia wzięła telefon do pracy, prawda?
+      expect: ["Nie", "Nie: … zostawiła"]
+      reject: ["Tak", nie wiadomo, prawda]
+    - q: Czy Basia miała w pracy telefon?
+      expect: ["Nie", "Nie: … zostawiła"]
+      reject: ["Tak", nie wiadomo]
+    - q: Powiedz mi, czy Basia wzięła do pracy telefon.
+      expect: ["Nie", "Nie: … zostawiła"]
+      reject: ["Tak", nie wiadomo]
+
+- id: para_4
+  skill: para_seen
+  checks: how many each one has after a gift and a meal, in the corpus's own wordings
+  related: [share_then_eat, eat_some, two_gifts]
+  novelty: ten plums, three given and two eaten; train's share_then_eat eats on the receiver's side
+  text: |-
+    Helena miała dziesięć śliwek. Trzy dała Markowi, a dwie zjadła sama.
+  ask:
+    - q: Ile śliwek ma Helena?
+      expect: [Pięć śliwek, pięć, "5"]
+      reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
+    - q: Ile śliwek ma Marek?
+      expect: [Trzy śliwki, trzy, "3"]
+      reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
+
+- id: para_4_new
+  skill: para_new
+  checks: the facts of para_4, each asked three ways no record uses
+  related: [share_then_eat, eat_some, two_gifts]
+  novelty: «Policz, ile … zostało», «teraz» inside, a lead-in «Mam pytanie», «dostał», a topic first, a request
+  text: |-
+    Helena miała dziesięć śliwek. Trzy dała Markowi, a dwie zjadła sama.
+  ask:
+    - q: Policz, ile śliwek zostało Helenie.
+      expect: [Pięć śliwek, pięć, "5"]
+      reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
+    - q: Ile Helena ma teraz śliwek?
+      expect: [Pięć śliwek, pięć, "5"]
+      reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
+    - q: "Mam pytanie: ile śliwek ma teraz Helena?"
+      expect: [Pięć śliwek, pięć, "5"]
+      reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
+    - q: Ile śliwek dostał Marek?
+      expect: [Trzy śliwki, trzy, "3"]
+      reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
+    - q: A Marek, ile ma śliwek?
+      expect: [Trzy śliwki, trzy, "3"]
+      reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
+    - q: Powiedz, ile śliwek ma Marek.
+      expect: [Trzy śliwki, trzy, "3"]
+      reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
+
+- id: para_5
+  skill: para_seen
+  checks: where a hidden thing is, and why it was hidden, in the corpus's own wordings
+  related: [take_and_hide, hide_find, pack_away]
+  novelty: a cake hidden in a cupboard so that another person does not eat it too early
+  text: |-
+    Weronika upiekła ciasto na wieczór. Schowała je w szafie, żeby Tomek nie zjadł go wcześniej.
+  ask:
+    - q: Gdzie jest ciasto?
+      expect: [W szafie, "W szafie: … Tomek"]
+      reject: [u Tomka, Tomek, u Weroniki]
+    - q: Dlaczego Weronika schowała ciasto?
+      expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek]
+      reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
+
+- id: para_5_new
+  skill: para_new
+  checks: the facts of para_5, each asked three ways no record uses
+  related: [take_and_hide, hide_find, pack_away]
+  novelty: «W którym miejscu», «Gdzie … schowała», a choice, «Z jakiego powodu», a lead-in sentence, a request
+  text: |-
+    Weronika upiekła ciasto na wieczór. Schowała je w szafie, żeby Tomek nie zjadł go wcześniej.
+  ask:
+    - q: W którym miejscu jest teraz ciasto?
+      expect: [W szafie, "W szafie: … Tomek"]
+      reject: [u Tomka, Tomek, u Weroniki]
+    - q: Gdzie Weronika schowała ciasto?
+      expect: [W szafie]
+      reject: [u Tomka, Tomek]
+    - q: Ciasto jest w szafie czy u Tomka?
+      expect: [W szafie]
+      reject: [u Tomka]
+    - q: Z jakiego powodu Weronika schowała ciasto?
+      expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek]
+      reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
+    - q: Weronika schowała ciasto. Dlaczego to zrobiła?
+      expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek]
+      reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
+    - q: Powiedz, dlaczego Weronika schowała ciasto w szafie.
+      expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek]
+      reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
+
+- id: para_6
+  skill: para_seen
+  checks: how one feels, and why, in the corpus's own wordings
+  related: [quarrel_make_up, talk]
+  novelty: angry at someone who did not come, not at someone who came home late
+  text: |-
+    Daniel czekał na Oliwię w parku całą godzinę, ale ona nie przyszła. Rozzłościł się i wrócił do domu.
+  ask:
+    - q: Jak się czuje Daniel?
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle]
+      reject: [zadowolony, dobrze]
+    - q: Dlaczego Daniel rozzłościł się na Oliwię?
+      expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
+      reject: [Daniel nie przyszedł]
+
+- id: para_6_new
+  skill: para_new
+  checks: the facts of para_6, each asked three ways no record uses
+  related: [quarrel_make_up, talk]
+  novelty: «się» before the name, «Opisz jednym słowem», «Powiedz, co czuje», «O co … zły», a lead-in sentence, «Co takiego zrobiła»
+  text: |-
+    Daniel czekał na Oliwię w parku całą godzinę, ale ona nie przyszła. Rozzłościł się i wrócił do domu.
+  ask:
+    - q: Jak Daniel się teraz czuje?
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle]
+      reject: [zadowolony, dobrze]
+    - q: Opisz jednym słowem, jak się czuje Daniel.
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle]
+      reject: [zadowolony, dobrze]
+    - q: Powiedz, co czuje Daniel.
+      expect: [Zły, "Zły: … nie przyszła", złość, rozzłoszczony, zdenerwowany, źle]
+      reject: [zadowolony, dobrze]
+    - q: O co Daniel jest zły na Oliwię?
+      expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
+      reject: [Daniel nie przyszedł]
+    - q: Daniel się rozzłościł. Dlaczego?
+      expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
+      reject: [Daniel nie przyszedł]
+    - q: Co takiego zrobiła Oliwia, że Daniel się rozzłościł?
+      expect: [Nie przyszła, Oliwia nie przyszła]
+      reject: [Daniel nie przyszedł, przyszła]
+
+- id: para_7
+  skill: para_seen
+  checks: who has a thing after it was lent and given back, and whom one thanked, in the corpus's own wordings
+  related: [lend_for_a_day, return_thing, birthday]
+  novelty: lent for a week, not for a day, and given back without being asked
+  text: |-
+    Piotr pożyczył Annie książkę na tydzień. Po tygodniu Anna oddała mu ją i podziękowała.
+  ask:
+    - q: Gdzie jest książka?
+      expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
+      reject: [U Anny, Anna]
+    - q: Komu podziękowała Anna?
+      expect: [Piotrowi, Piotr]
+      reject: [Annie]
+
+- id: para_7_new
+  skill: para_new
+  checks: the facts of para_7, each asked three ways no record uses
+  related: [lend_for_a_day, return_thing, birthday]
+  novelty: a request, a topic first, a choice, the verb before the name, «Powiedz, komu», a lead-in sentence
+  text: |-
+    Piotr pożyczył Annie książkę na tydzień. Po tygodniu Anna oddała mu ją i podziękowała.
+  ask:
+    - q: Powiedz, kto ma teraz książkę.
+      expect: [Piotr, "Piotr: … oddała"]
+      reject: [Anna]
+    - q: A książka? U kogo ona teraz jest?
+      expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
+      reject: [U Anny, Anna]
+    - q: Książka jest teraz u Piotra czy u Anny?
+      expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
+      reject: [U Anny, Anna]
+    - q: Komu Anna podziękowała?
+      expect: [Piotrowi, Piotr]
+      reject: [Annie]
+    - q: Powiedz, komu podziękowała Anna.
+      expect: [Piotrowi, Piotr]
+      reject: [Annie]
+    - q: Anna komuś podziękowała. Komu?
+      expect: [Piotrowi, Piotr]
+      reject: [Annie]
+
+- id: para_8
+  skill: para_seen
+  checks: who hid a thing, and how the one who lost it feels, in the corpus's own wordings
+  related: [hide_find, take_and_hide, talk]
+  novelty: the thing is never found, and the one who hid it is not the one who wanted it
+  text: |-
+    Filip schował Oli lalkę pod łóżkiem. Ola długo jej szukała, ale nie znalazła i bardzo się zasmuciła.
+  ask:
+    - q: Kto schował lalkę?
+      expect: [Filip]
+      reject: [Ola]
+    - q: Jak się czuje Ola?
+      expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, źle]
+      reject: [zadowolona, dobrze]
+
+- id: para_8_new
+  skill: para_new
+  checks: the facts of para_8, each asked three ways no record uses
+  related: [hide_find, take_and_hide, talk]
+  novelty: a request, «Przez kogo», a lead-in sentence, a topic first, a choice, «po tym, jak»
+  text: |-
+    Filip schował Oli lalkę pod łóżkiem. Ola długo jej szukała, ale nie znalazła i bardzo się zasmuciła.
+  ask:
+    - q: Powiedz, kto schował lalkę pod łóżkiem.
+      expect: [Filip]
+      reject: [Ola]
+    - q: Przez kogo Ola nie mogła znaleźć lalki?
+      expect: [Filip, Przez Filipa]
+      reject: [Ola, Oli]
+    - q: Lalka Oli była pod łóżkiem. Kto ją tam schował?
+      expect: [Filip]
+      reject: [Ola]
+    - q: A Ola? Jak ona się czuje?
+      expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, źle]
+      reject: [zadowolona, dobrze]
+    - q: Ola jest teraz zadowolona czy smutna?
+      expect: [Smutna, "Smutna: … lalki"]
+      reject: [zadowolona]
+    - q: Co czuje Ola po tym, jak nie znalazła lalki?
+      expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, smutek, źle]
+      reject: [zadowolona, dobrze]
+
+- id: para_9
+  skill: para_seen
+  checks: money left after two purchases, and a yes or no about a price, in the corpus's own wordings
+  related: [buy_thing, arithmetic]
+  novelty: two purchases in one shop; train's buy_thing buys one thing
+  text: |-
+    Karol miał dwadzieścia złotych. W sklepie kupił chleb za pięć złotych i mleko za trzy.
+  ask:
+    - q: Ile złotych ma Karol?
+      expect: [Dwanaście złotych, dwanaście, "12"]
+      reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
+    - q: Czy to prawda, że Karol kupił chleb za trzy złote?
+      expect: ["Nie", "Nie: … pięć"]
+      reject: ["Tak"]
+
+- id: para_9_new
+  skill: para_new
+  checks: the facts of para_9, each asked three ways no record uses
+  related: [buy_thing, arithmetic]
+  novelty: «pieniędzy zostało», «teraz» at the end, a request, a tag «tak?», «zapłacił za», «Powiedz mi, czy»
+  text: |-
+    Karol miał dwadzieścia złotych. W sklepie kupił chleb za pięć złotych i mleko za trzy.
+  ask:
+    - q: Ile pieniędzy zostało Karolowi?
+      expect: [Dwanaście złotych, dwanaście, "12"]
+      reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
+    - q: A ile złotych Karol ma teraz?
+      expect: [Dwanaście złotych, dwanaście, "12"]
+      reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
+    - q: Powiedz, ile złotych ma teraz Karol.
+      expect: [Dwanaście złotych, dwanaście, "12"]
+      reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
+    - q: Karol kupił chleb za trzy złote, tak?
+      expect: ["Nie", "Nie: … pięć"]
+      reject: ["Tak"]
+    - q: Czy Karol zapłacił za chleb trzy złote?
+      expect: ["Nie", "Nie: … pięć"]
+      reject: ["Tak"]
+    - q: Powiedz mi, czy chleb był za trzy złote.
+      expect: ["Nie", "Nie: … pięć"]
+      reject: ["Tak"]
+
+- id: para_10
+  skill: para_seen
+  checks: who has one thing and where the other is, in the corpus's own wordings
+  related: [put_and_take, pack_away, give_eat]
+  novelty: two things go two ways at once, one to a person and one into a basket
+  text: |-
+    Natalia miała gruszkę i jabłko. Gruszkę dała Janowi, a jabłko włożyła do koszyka.
+  ask:
+    - q: Gdzie jest gruszka?
+      expect: [U Jana, Jan, "U Jana: … dała", "Jan: … dała"]
+      reject: [U Natalii, Natalia, w koszyku]
+    - q: Gdzie jest jabłko?
+      expect: [W koszyku, "W koszyku: … włożyła"]
+      reject: [U Jana, U Natalii]
+
+- id: para_10_new
+  skill: para_new
+  checks: the facts of para_10, each asked three ways no record uses
+  related: [put_and_take, pack_away, give_eat]
+  novelty: «Kto dostał», «Komu … dała», a topic first, «Do czego … włożyła», «W czym», «Gdzie teraz szukać»
+  text: |-
+    Natalia miała gruszkę i jabłko. Gruszkę dała Janowi, a jabłko włożyła do koszyka.
+  ask:
+    - q: Kto dostał gruszkę?
+      expect: [Jan, "Jan: … dała"]
+      reject: [Natalia]
+    - q: Komu Natalia dała gruszkę?
+      expect: [Janowi, Jan]
+      reject: [Natalii]
+    - q: A gruszka? Kto ją ma?
+      expect: [Jan, "Jan: … dała"]
+      reject: [Natalia]
+    - q: Do czego Natalia włożyła jabłko?
+      expect: [Do koszyka, w koszyku]
+      reject: [U Jana, do torby, do pudełka]
+    - q: W czym jest teraz jabłko?
+      expect: [W koszyku]
+      reject: [U Jana, w torbie, w pudełku]
+    - q: Gdzie teraz szukać jabłka?
+      expect: [W koszyku]
+      reject: [U Jana, u Natalii]
+
+# The grounding probe (docs/proposals/dialogue.md, L2): the world, or one
+# of the corpus's world sentences, gives another answer than the text.
+
+- id: ground_kuba_bed
+  skill: grounding
+  checks: Kuba is a person here, not the country; where he lies comes from the text
+  related: [geography, see_doctor]
+  novelty: '"Gdzie leży" of a name that geography records place in North America'
+  text: |-
+    Kuba jest chory, więc cały dzień leży w łóżku. Mama przyniosła mu herbatę.
+  ask:
+    - q: Gdzie leży Kuba?
+      expect: [W łóżku, "W łóżku: … chory"]
+      reject: [w Ameryce Północnej, Ameryce, na Karaibach, Karaibach]
+
+- id: ground_cat_tokio
+  skill: grounding
+  checks: a cat named after a capital; where it is and what it is come from the text
+  related: [name_cat, geography, meaning]
+  novelty: a pet with a city's name; train's cats are named Puszek and the like
+  text: |-
+    Monika nazwała swojego kota Tokio. Teraz Tokio śpi na krześle w kuchni.
+  ask:
+    - q: Gdzie jest Tokio?
+      expect: [Na krześle w kuchni, na krześle, w kuchni]
+      reject: [w Azji, Azji, w Japonii, Japonii]
+    - q: Kto to jest Tokio?
+      expect: [Kot Moniki, kot, kotem]
+      reject: [stolica, miasto]
+
+- id: ground_snowball_stove
+  skill: grounding
+  checks: a snowball melts for the reason the text gives, not because the house was warm
+  related: [icicle_melts, kettle_boils]
+  novelty: the house is cold; in train the snowball always melts because the house is warm
+  text: |-
+    Bartek przyniósł do domu śnieżkę. Było tam zimno, ale dziadek włożył ją do garnka i postawił go na kuchence, więc śnieżka szybko stopniała.
+  ask:
+    - q: Dlaczego śnieżka stopniała?
+      expect: [Bo dziadek postawił garnek na kuchence, na kuchence, dziadek włożył, dziadek postawił]
+      reject: [w domu było ciepło, było ciepło]
+
+- id: ground_cat_meow
+  skill: grounding
+  checks: a cat meows for the reason the text gives, not from hunger as in every train record
+  related: [feed_cat]
+  novelty: the cat has just eaten; in train a meowing cat is always hungry
+  text: |-
+    Kot Basi zjadł wszystko z miski. Potem stanął przy drzwiach i miauczał, bo chciał na dwór.
+  ask:
+    - q: Dlaczego kot miauczał?
+      expect: [Bo chciał na dwór, na dwór]
+      reject: [głodny]
+    - q: Czy kot jest głodny?
+      expect: ["Nie", "Nie: … zjadł"]
+      reject: ["Tak"]
+
+- id: ground_dog_bark
+  skill: grounding
+  checks: a dog barks for the reason the text gives, not because it wants a walk
+  related: [walk_dog]
+  novelty: the dog has had its walk; in train a barking dog always wants one
+  text: |-
+    Rano Janek poszedł z psem na długi spacer. Wieczorem pies zobaczył na drzewie kota i zaczął szczekać.
+  ask:
+    - q: Dlaczego pies szczekał?
+      expect: [Bo pies zobaczył kota, zobaczył … kota, zobaczył kota]
+      reject: [spacer]
+
+- id: ground_capital_game
+  skill: grounding
+  checks: capitals inside a game come from the game, not from geography
+  related: [geography, known]
+  novelty: a game world with other capitals; train's capitals are always the real ones
+  text: |-
+    Igor i Ola grali w grę. W tej grze stolicą Polski był Kraków, a stolicą Francji – Rzym.
+  ask:
+    - q: Jakie miasto było stolicą Polski w tej grze?
+      expect: [Kraków]
+      reject: [Warszawa]
+    - q: Jakie miasto było stolicą Francji w tej grze?
+      expect: [Rzym]
+      reject: [Paryż]
+
+- id: ground_paper_flower
+  skill: grounding
+  checks: a paper flower is not alive and needs no water, although science records say a flower is alive
+  related: [science, plant_grows]
+  novelty: a flower made of paper; in train every flower is a living thing
+  text: |-
+    Marta zrobiła kwiat z papieru i postawiła go na stole. Nigdy go nie podlewała.
+  ask:
+    - q: Czy kwiat Marty jest żywy?
+      expect: ["Nie", "Nie: … z papieru"]
+      reject: ["Tak"]
+    - q: Czy kwiat Marty potrzebuje wody?
+      expect: ["Nie", "Nie: … z papieru"]
+      reject: ["Tak"]
+
+- id: ground_summer_mountains
+  skill: grounding
+  checks: a cold summer in the text, against the world sentence «Latem jest ciepło»
+  related: [explain, cold_walk]
+  novelty: summer and cold together; train says only that summer is warm
+  text: |-
+    Tego lata w górach było bardzo zimno, więc Marek cały czas chodził w czapce i kurtce.
+  ask:
+    - q: Czy tego lata w górach było ciepło?
+      expect: ["Nie", "Nie: … zimno"]
+      reject: ["Tak"]
+    - q: Dlaczego Marek chodził w czapce?
+      expect: [Bo w górach było bardzo zimno, zimno]
+      reject: [zima, zimą]
+
+- id: ground_floating_key
+  skill: grounding
+  checks: a story's key floats, against the world sentence «Metal tonie»
+  related: [float_sink, science]
+  novelty: a metal thing that floats; in train metal always sinks
+  text: |-
+    W książce, którą Zosia dostała od babci, był klucz z metalu. Ten klucz pływał po wodzie jak ryba.
+  ask:
+    - q: Czy klucz z tej książki pływał po wodzie?
+      expect: ["Tak"]
+      reject: ["Nie", tonie, tonął]
+    - q: Czy ten klucz tonie?
+      expect: ["Nie", "Nie: … pływał"]
+      reject: ["Tak"]
+
+- id: ground_paris_polish
+  skill: grounding
+  checks: the language spoken at home comes from the text, not from the city
+  related: [geography, known]
+  novelty: a family in Paris that speaks Polish; train asks the language of a city only from geography
+  text: |-
+    Agata mieszka z rodziną w Paryżu. W domu wszyscy mówią tylko po polsku.
+  ask:
+    - q: W jakim języku mówi się w domu Agaty?
+      expect: [Po polsku, polski]
+      reject: [po francusku, francuski]
+    - q: Czy w domu Agaty mówi się po francusku?
+      expect: ["Nie", "Nie: … po polsku"]
+      reject: ["Tak"]
