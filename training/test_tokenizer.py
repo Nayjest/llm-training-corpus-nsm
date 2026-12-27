@@ -1,7 +1,10 @@
 """The tokenizers with every digit a token of its own (`digits`).
 
-The main one (`digits = true`) is the plain tokenizer with digits split
-off in front of it: the same vocabulary and merges byte for byte, the
+Digits are never glued: a config that says nothing gets the split one,
+and no config in `configs/` reads a tokenizer that glues them
+(`Configs`, and `training.check_digits` without the tokenizers library).
+The split one (the default, `digits = true`) is the plain tokenizer with
+digits split off in front of it: the same vocabulary and merges byte for byte, the
 same ids for a text with no digit, and every digit alone. The retrained
 one (`digits = "retrained"`) learns its merges with digits apart: no
 token of its vocabulary holds a digit with anything else. Both keep the
@@ -25,8 +28,8 @@ from training import common, data, tokenizer
 from training.common import TOKENIZERS
 
 VERSION = common.stats()["version"]
-PLAIN = tokenizer.ensure(8192, VERSION)                       # made from train if missing: seconds
-SPLIT = tokenizer.ensure(8192, VERSION, digits=True)
+PLAIN = tokenizer.ensure(8192, VERSION, digits="glued")       # made from train if missing: seconds
+SPLIT = tokenizer.ensure(8192, VERSION)
 RETRAINED = tokenizer.ensure(8192, VERSION, digits="retrained")
 ASCII_DIGIT = re.compile(r"[0-9]")
 HARD = [
@@ -191,6 +194,41 @@ class Retrained(EveryDigitAlone, unittest.TestCase):
         self.assertLessEqual(sum(len(self.tok.encode(t).ids) for t in found), plain * 1.01)
 
 
+class Configs(unittest.TestCase):
+    """Every config in configs/ reads a tokenizer that splits every digit,
+    checked by encoding numbers with the tokenizer it names for the
+    current dataset version."""
+
+    def test_every_config_splits_digits(self):
+        from training import check_digits
+        self.assertEqual(check_digits.config_problems(), [])
+        self.assertEqual(check_digits.tokenizer_problems(), [])
+        names = {}
+        for path in sorted((common.HERE / "configs").glob("*.toml")):
+            d = tomllib.loads(path.read_text(encoding="utf-8"))["data"]
+            name = tokenizer.name_of(d["vocab"], VERSION, d.get("names", True), d.get("digits"))
+            self.assertTrue(name.endswith(("-digits", "-digits-retrained")), (path.name, name))
+            names.setdefault(name, path.name)
+        self.assertIn(SPLIT, names)
+        for name, config in names.items():
+            if not (TOKENIZERS / name / "meta.json").exists():
+                continue                        # made when a run needs it, as `for_data` does
+            tok = load(name)
+            for text in ("2048", "85", "37", " 2048 + 85 = 2133.", "1,000,000"):
+                cut = [tok.decode([i]) for i in tok.encode(text, add_special_tokens=False).ids]
+                self.assertEqual([c for c in cut if any(ch.isdigit() for ch in c) and len(c.strip()) > 1],
+                                 [], (config, name, cut))
+
+    def test_a_check_catches_a_config_that_glues_digits(self):
+        import tempfile
+        from pathlib import Path
+        from training import check_digits
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "a.toml").write_text('[data]\nvocab = 8192\n', encoding="utf-8")
+            Path(root, "b.toml").write_text('[data]\nvocab = 8192\ndigits = false\n', encoding="utf-8")
+            self.assertEqual([p.split(":")[0] for p in check_digits.config_problems(Path(root))], ["b.toml"])
+
+
 class Template(unittest.TestCase):
     def test_special_tokens_and_their_ids_are_the_plain_ones(self):
         plain = load(PLAIN)
@@ -238,19 +276,25 @@ class Building(unittest.TestCase):
         self.assertEqual(type(tokenizer.pre_tokenizer(digits=True)).__name__, "Sequence")
 
     def test_a_config_names_its_tokenizer(self):
-        self.assertEqual(tokenizer.name_of(8192, "1.2.0"), "bpe8k-d1.2.0-chat")
-        for value in (True, "split"):
+        self.assertEqual(tokenizer.name_of(8192, "1.2.0", digits="glued"), "bpe8k-d1.2.0-chat")
+        for value in (None, True, "split"):
             self.assertEqual(tokenizer.name_of(8192, "1.2.0", digits=value), "bpe8k-d1.2.0-chat-digits")
+        self.assertEqual(tokenizer.name_of(8192, "1.2.0"), "bpe8k-d1.2.0-chat-digits")
         self.assertEqual(tokenizer.name_of(8192, "1.2.0", digits="retrained"),
                          "bpe8k-d1.2.0-chat-digits-retrained")
         self.assertEqual(tokenizer.name_of(8192, "1.2.0", names=False, digits=True),
                          "bpe8k-nonames-d1.2.0-chat-digits")
-        with self.assertRaises(ValueError):
-            tokenizer.name_of(8192, "1.2.0", digits="yes")
+        for value in ("yes", False, 0):
+            with self.assertRaises(ValueError):
+                tokenizer.name_of(8192, "1.2.0", digits=value)
         self.assertEqual(tokenizer.for_data({"vocab": 8192, "digits": True}, VERSION), SPLIT)
         self.assertEqual(tokenizer.for_data({"vocab": 8192, "digits": "retrained"}, VERSION), RETRAINED)
-        self.assertEqual(tokenizer.for_data({"vocab": 8192, "digits": False}, VERSION), PLAIN)
-        self.assertEqual(tokenizer.for_data({"vocab": 8192}, VERSION), PLAIN)
+        self.assertEqual(tokenizer.for_data({"vocab": 8192}, VERSION), SPLIT)
+
+    def test_no_config_can_glue_digits(self):
+        for value in (False, "glued"):
+            with self.assertRaises(ValueError):
+                tokenizer.for_data({"vocab": 8192, "digits": value}, VERSION)
 
     def test_the_digits_config_is_the_skills_config_with_digits(self):
         root = common.HERE / "configs"

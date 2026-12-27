@@ -88,9 +88,19 @@ found teaches symbolic skills, on in a config with a `[skills]` share:
                       records
   [skills] scramble   with `records`: every record takes another's answers,
                       the control for a claim of transfer
+  [skills] limits     leave out the kinds whose answer one pass does not
+                      compute (`mul_large`, `binary_enc`, `div_mod`), and
+                      their kinds in words; their written steps stay (paper
+                      §3.3, `Kind.written`)
   [skills] kinds      the skills drawn (default: all the notation has)
   [skills] languages  their languages (default: `[data] languages`)
   [skills] eval_records  held-out records per skill at each evaluation (512)
+
+A run with skills and a chat phase reads skill rows in the phase too, at
+the main phase's share of the rows and in the chat layout, the loss on
+their answers (rule 17: a phase without them erased half the skills,
+F28); its final model is also scored on the skills asked in the chat
+template (`skills_chat` in summary.json, `result.skills_chat`).
 
 Every evaluation then also scores each skill on its held-out records
 (`evaluate.skills`), greedy and exact: metrics.jsonl keeps each skill's
@@ -109,6 +119,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import random
 import shutil
 import time
 import tomllib
@@ -199,7 +210,7 @@ def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None,
                                 eos, seed, float(s["share"]) if s.get("share") else None,
                                 s.get("schedule", "uniform"), s.get("generators", "symbolic"), s.get("kinds"),
                                 state, records, s.get("profile", "even"), s, s.get("notation", "digits"),
-                                bool(s.get("scramble")))
+                                bool(s.get("scramble")), bool(s.get("limits")))
     except ValueError as e:
         raise SystemExit(str(e))
 
@@ -226,15 +237,38 @@ def hf_tokenizer(tok, chat: bool):
 
 
 def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target: int, t: dict,
-               lr_at, metrics: Path, step0: int, epoch: float, tokens: int) -> tuple[int, int]:
+               lr_at, metrics: Path, step0: int, epoch: float, tokens: int,
+               stream=None, share: float = 0.0, found: dict | None = None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
-    `lr_at(step)`. A row goes to `metrics` every `t["log_every"]` steps,
-    numbered on from `step0`. Returns the steps taken, and `tokens` with
-    the trained ones added."""
+    `lr_at(step)`. With a skill `stream`, `share` of those sequences are
+    its fresh records, also in the chat layout, spread among the corpus's
+    (`SkillStream.chat_rows`); `found` gets their rows and records. A row
+    goes to `metrics` every `t["log_every"]` steps, numbered on from
+    `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
     seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
-    print(f"chat phase: up to {target:,} steps, loss on assistant turns only", flush=True)
+    n_skills = 0
+    if stream is not None and 0 < share < 1:
+        # the phase reads at most one pass over the corpus's rows: the skill rows are `share` of what it reads
+        total = min(target * t["batch"], math.floor(len(seqs) / (1 - share)))
+        n_skills = round(total * share)
+    if n_skills:
+        rows, row_masks, counts = stream.chat_rows(n_skills)
+        n_text = min(len(seqs), total - len(rows))
+        at = torch.zeros(n_text + len(rows), dtype=torch.bool)
+        at[random.Random(f"chat-skills-at:{seed}").sample(range(len(at)), len(rows))] = True
+        mixed, mixed_masks = torch.empty((len(at), context), dtype=seqs.dtype), torch.empty((len(at), context), dtype=masks.dtype)
+        mixed[~at], mixed_masks[~at] = seqs[:n_text], masks[:n_text]
+        mixed[at], mixed_masks[at] = rows, row_masks
+        held = mixed >= 0
+        fill = float(held.float().mean())
+        if found is not None:
+            found.update({"rows": len(rows), "share": round(len(rows) / len(at), 5), "records": counts,
+                          "token_share": round(float(held[at].sum() / held.sum()), 5)})
+        seqs, masks = mixed, mixed_masks
+    print(f"chat phase: up to {target:,} steps, loss on assistant turns only"
+          + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else ""), flush=True)
     steps = 0
     device = device_of(model)
     model.train()
@@ -501,6 +535,7 @@ def main() -> None:
                                    "kinds": list(stream.kinds), "facts": sorted(stream.facts),
                                    "eval_records": {k: len(v) for k, v in skill_tests.items()},
                                    "notation": stream.notation, "scramble": stream.scramble,
+                                   **({"left_out": stream.left_out} if stream.left_out else {}),
                                    **({"records": stream.records_each, "profile": stream.profile,
                                        "records_per_row": round(stream.per_row, 3),
                                        "rows": stream.plan.skills, "share": round(stream.plan.mean, 5),
@@ -701,11 +736,15 @@ def main() -> None:
     # final model ends its turns reliably. best/ stays the main phase's.
     chat_cfg = cfg.get("chat") or {}
     chat_steps = 0
+    chat_skills: dict = {}
     if chat_cfg.get("enabled"):
         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
+        # the skills come into the phase at the main phase's share of the rows (rule 17)
+        chat_share = (stream.plan.mean if stream.plan is not None else stream.share) if stream else 0.0
         chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
-                                        target, t, lambda _: chat_lr, metrics, step, epochs, tokens)
+                                        target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
+                                        stream, chat_share, chat_skills)
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 
@@ -719,6 +758,8 @@ def main() -> None:
         results, scored = final_results, final_scored
     chat_results = chat_evaluation(model, sets, tok, eos, m["context"]) if chat_trained else None
     final_skills = evaluate.skills(model, skill_tests, eos, stream.facts) if stream else None
+    skills_chat = evaluate.skills(model, evaluate.tests_in_layout(skill_tests, tok, "chat", m["context"]),
+                                  eos, stream.facts) if stream and chat_trained else None
     rows = evaluate.answer_rows(tok, sets, scored, eos)
     out = folder / "eval" / f"d{version}"
     evaluate.write_rows(out / "answers.jsonl.gz", rows)
@@ -740,6 +781,9 @@ def main() -> None:
     if final_skills:
         summary["skills"] = {**final_skills, "passed_at": dict(sorted(stream.passed.items())),
                              "passed_records": dict(sorted(stream.passed_records.items()))}
+    if skills_chat:
+        summary["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean", "by_lang")} | {
+            "accuracy": {k: v["accuracy"] for k, v in skills_chat["kinds"].items()}}
     write_json(out / "summary.json", summary)
     if plateau:                            # the steps it took, not the most it could
         info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
@@ -760,6 +804,10 @@ def main() -> None:
         last = next(e for e in range(len(counts)) if sum(counts[:e + 1]) >= step)    # a plateau may stop early
         trained = skills_trained((last, (step - sum(counts[:last])) * t["batch"]))
         info["dataset"]["skills"]["trained"] = {"rows": trained["rows"], "records": trained["records"]}
+        if chat_skills:
+            info["dataset"]["skills"]["chat_phase"] = chat_skills
+        if skills_chat:
+            info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
@@ -773,6 +821,9 @@ def main() -> None:
           f"answers {results['valid/mean']['accuracy']:.3f}; best epoch {best_epoch}", flush=True)
     if final_skills:
         print(skills_report(final_skills, stream.passed), flush=True)
+    if skills_chat:
+        print(f"skills in the chat template: {skills_chat['passed']} of {skills_chat['total']} "
+              f"(mean {skills_chat['mean']:.3f})", flush=True)
 
 
 if __name__ == "__main__":

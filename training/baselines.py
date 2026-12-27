@@ -64,7 +64,7 @@ def gzip_bpc(lang: str, split: str) -> float:
 def main() -> None:
     data_info = dataset(LANGS)
     version = data_info["version"]
-    tok = tokenizer.load(tokenizer.name_of(8192, version))
+    tok = tokenizer.load(tokenizer.ensure(8192, version))      # digits split, as every model reads them
     out = RUNS / "baselines" / f"d{version}"
     rows, results = [], {}
     majority = {lang: Majority(lang) for lang in LANGS}

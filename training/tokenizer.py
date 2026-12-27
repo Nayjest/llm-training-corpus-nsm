@@ -1,9 +1,8 @@
 """A byte-level BPE tokenizer trained on the train split of every language.
 
-    python -m training.tokenizer                 # bpe8k for the current dataset version
+    python -m training.tokenizer                 # bpe8k-…-digits for the current dataset version
     python -m training.tokenizer --vocab 4096
     python -m training.tokenizer --no-names      # learnt with no person's name in its text
-    python -m training.tokenizer --digits        # the same, every digit split off in front
     python -m training.tokenizer --digits retrained   # merges learnt anew with digits apart
 
 Trained on `train` only, so the held-out words and names of `probe` stay
@@ -13,15 +12,20 @@ text it learns its merges from: no name becomes a token of its own, so a
 name the model knows is spelt from the same kind of pieces as one it
 never saw.
 
-With `digits`, every digit is a pre-token of its own
-(`Digits(individual_digits=True)` in front of the byte-level split), so
-`2187` is always `2 1 8 7`: a digit's place in a number is the same
-token's place, as on the byte tokens of the foundations experiments.
-`digits = true` ("split") is the plain tokenizer with only that in front
-of it: its vocabulary and merges byte for byte, so a text with no digit
-gets the same ids, and the tokens of glued digits go unused.
-`digits = "retrained"` learns the merges anew with digits apart, so those
-slots go to words, and a text with no digit is cut a little differently.
+Digits are never glued (paper §3.5, F19): every digit is a pre-token of
+its own (`Digits(individual_digits=True)` in front of the byte-level
+split), so `2187` is always `2 1 8 7` and a digit's place in a number is
+the same token's place, as on the byte tokens of the foundations
+experiments. That is what a config gets when it says nothing (`digits`
+left out, `true` or "split"): the plain BPE with only that in front of
+it, its vocabulary and merges byte for byte, so a text with no digit gets
+the same ids and the tokens of glued digits go unused. `digits =
+"retrained"` learns the merges anew with digits apart, so those slots go
+to words, and a text with no digit is cut a little differently. A config
+cannot ask for glued digits: `digits = false` is refused. The plain BPE
+is still made and kept, as what the split one is made from and what runs
+before this rule read; `python -m training.check_digits` checks that no
+config and no tokenizer a run would choose glues digits.
 
 Five special tokens stand between and within records:
 `<|endoftext|>` between them, and `<|system|>`, `<|user|>`,
@@ -29,7 +33,7 @@ Five special tokens stand between and within records:
 the folder's `tokenizer_config.json` as `chat_template`, so
 `apply_chat_template` renders exactly what training renders. The
 tokenizer is kept in
-`training/tokenizers/bpe<k>k-d<version>-chat[-digits|-digits-retrained]/`
+`training/tokenizers/bpe<k>k-d<version>-chat-digits[-retrained]/`
 with a note of what it was made from. A config names its tokenizer by
 `[data] vocab`, `names` and `digits` (`for_data`).
 """
@@ -45,22 +49,28 @@ from training.common import (CHAT_TEMPLATE, EOS, SPECIALS, TOKENIZERS, dataset, 
                              stats, write_json)
 
 LANGS = ("en", "es", "pl", "uk")
-DIGITS = {None: "", "split": "-digits", "retrained": "-digits-retrained"}
+# the plain BPE ("glued") is only made as the base of the split one; no config can choose it
+DIGITS = {"glued": "", "split": "-digits", "retrained": "-digits-retrained"}
 
 
-def digits_of(value) -> str | None:
-    """A config's `digits`: false, true or "split", or "retrained"."""
-    if value is None or value is False:
-        return None
-    if value is True or value == "split":
+def digits_of(value) -> str:
+    """A config's `digits`: left out, true or "split" (the default), or
+    "retrained". Digits are never glued, so false is refused."""
+    if value is None or value is True or value == "split":
         return "split"
     if value == "retrained":
         return "retrained"
-    raise ValueError(f"digits is false, true, \"split\" or \"retrained\", not {value!r}")
+    if value is False:
+        raise ValueError("digits = false would glue digits into tokens: every tokenizer splits them "
+                         "(paper §3.5); leave digits out, or say true or \"retrained\"")
+    raise ValueError(f"digits is true, \"split\" or \"retrained\", not {value!r}")
 
 
-def name_of(vocab: int, version: str, names: bool = True, digits=None) -> str:
-    return f"bpe{vocab // 1024}k{'' if names else '-nonames'}-d{version}-chat{DIGITS[digits_of(digits)]}"
+def name_of(vocab: int, version: str, names: bool = True, digits="split") -> str:
+    """The folder of a tokenizer; `digits` as a config says it, or "glued"
+    for the plain BPE a split one is made from."""
+    kind = "glued" if digits == "glued" else digits_of(digits)
+    return f"bpe{vocab // 1024}k{'' if names else '-nonames'}-d{version}-chat{DIGITS[kind]}"
 
 
 def pre_tokenizer(digits: bool = False, byte_level=None):
@@ -108,7 +118,7 @@ def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = Fal
         pattern = person_names()
         texts = (pattern.sub("", r) for r in texts)
     tok.train_from_iterator(texts, trainer)
-    return save(tok, name_of(vocab, data["version"], names, "retrained" if digits else None), {
+    return save(tok, name_of(vocab, data["version"], names, "retrained" if digits else "glued"), {
         "digits": "retrained" if digits else False,
         "trained_on": "train" if names else "train, with every person's name taken out",
         "languages": list(langs), "dataset": data})
@@ -138,35 +148,35 @@ def load(name: str) -> Tokenizer:
     return Tokenizer.from_file(str(folder / "tokenizer.json"))
 
 
-def ensure(vocab: int, version: str, names: bool = True, digits=None) -> str:
-    """The tokenizer of this size for this dataset version, made if missing."""
+def ensure(vocab: int, version: str, names: bool = True, digits="split") -> str:
+    """The tokenizer of this size for this dataset version, made if missing:
+    digits split unless `digits` says "retrained" (or "glued", the plain
+    base, which only `split_digits` reads)."""
     name = name_of(vocab, version, names, digits)
     if (TOKENIZERS / name / "meta.json").exists():
         return name
+    if digits == "glued":
+        return train(vocab, names=names)
     if digits_of(digits) == "split":
-        return split_digits(ensure(vocab, version, names))
-    return train(vocab, names=names, digits=digits_of(digits) == "retrained")
+        return split_digits(ensure(vocab, version, names, "glued"))
+    return train(vocab, names=names, digits=True)
 
 
 def for_data(d: dict, version: str) -> str:
-    """The tokenizer a config's `[data]` names, made if missing."""
-    return ensure(d["vocab"], version, d.get("names", True), d.get("digits", False))
+    """The tokenizer a config's `[data]` names, made if missing: every digit
+    a token of its own (`digits_of` refuses a config that asks otherwise)."""
+    return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--vocab", type=int, default=8192)
     ap.add_argument("--no-names", action="store_true", help="learn no person's name as a token")
-    ap.add_argument("--digits", nargs="?", const="split", choices=["split", "retrained"],
-                    help="every digit a token of its own: split off in front of the plain tokenizer "
+    ap.add_argument("--digits", default="split", choices=["split", "retrained"],
+                    help="every digit a token of its own: split off in front of the plain BPE "
                          "(split, the default) or with the merges learnt anew (retrained)")
     a = ap.parse_args()
-    names = not a.no_names
-    if a.digits == "split":
-        plain = ensure(a.vocab, stats()["version"], names)
-        print(split_digits(plain))
-    else:
-        print(train(a.vocab, names=names, digits=a.digits == "retrained"))
+    print(ensure(a.vocab, stats()["version"], not a.no_names, a.digits))
 
 
 if __name__ == "__main__":

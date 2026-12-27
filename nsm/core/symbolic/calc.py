@@ -248,7 +248,7 @@ KINDS = [
           needs=("mul_table", "sub_small")),
     _kind("div_mod", "L2", "result", lambda rng, i: _divide(rng, "%"),
           lambda r: str(_parts(r.expr, "%")[0] % _parts(r.expr, "%")[1]),
-          needs=("mul_table", "div_floor")),
+          needs=("mul_table", "div_floor"), written="div_steps"),
     _kind("div_steps", "L2", "compute", _div_build, _div_steps,
           needs=("div_floor", "sub_small"), steps=True),
     _kind("mul_tens", "L2", "result",
@@ -267,7 +267,7 @@ KINDS = [
     _kind("mul_large", "L3", "result",
           lambda rng, i: {"expr": f"{rng.randint(11, tier(i, (99, 999, 999, 9999)))}"
                                   f"*{rng.randint(2, tier(i, (9, 99, 99, 99)))}"},
-          _value, needs=("mul_table", "add_100")),
+          _value, needs=("mul_table", "add_100"), written="mul_large_scratch"),
     _kind("mul_large_scratch", "L3", "steps",
           lambda rng, i: {"expr": f"{rng.randint(12, tier(i, (99, 99, 999, 999)))}*{rng.randint(11, 99)}"},
           _scratch, needs=("mul_as_add", "add_100"), steps=True),

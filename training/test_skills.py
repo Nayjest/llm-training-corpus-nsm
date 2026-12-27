@@ -30,7 +30,7 @@ EOS = 0
 
 
 def tok():
-    return tokenizer.load(tokenizer.name_of(8192, common.stats()["version"]))
+    return tokenizer.load(tokenizer.ensure(8192, common.stats()["version"]))
 
 
 def stream(**kw) -> data.SkillStream:
@@ -580,6 +580,50 @@ class Evaluation(unittest.TestCase):
         self.assertTrue(model.training)
 
 
+class Limits(unittest.TestCase):
+    """`limits`: the kinds whose answer one pass does not compute leave the
+    stream with their kinds in words; the kinds that write their steps stay."""
+
+    def test_the_answers_beyond_one_pass_leave_and_their_steps_stay(self):
+        gens = data.Symbolic()
+        self.assertEqual(gens.beyond, {"mul_large": "mul_large_scratch", "binary_enc": "binary_trace",
+                                       "div_mod": "div_steps", "div_mod_words": "div_steps"})
+        full = stream(notation="both")
+        s = stream(notation="both", limits=True)
+        self.assertEqual(set(full.kinds) - set(s.kinds), set(gens.beyond))
+        self.assertLessEqual(set(gens.beyond.values()), set(s.kinds))
+        self.assertEqual(s.left_out, gens.beyond)
+        self.assertEqual(full.left_out, {})
+        self.assertEqual(s.skills, full.skills - 3)       # div_mod and div_mod_words were one skill
+        self.assertFalse(set(gens.beyond) & set(s.tests(2)))
+
+    def test_named_kinds_keep_to_the_limits_too(self):
+        self.assertEqual(stream(limits=True, kinds=["mul_large", "count_up"]).kinds, ("count_up",))
+        self.assertEqual(stream(kinds=["mul_large", "count_up"]).kinds, ("mul_large", "count_up"))
+
+
+class ChatRows(unittest.TestCase):
+    """The chat phase's skill rows: fresh records in the chat layout, the
+    loss mask on their assistant turns alone."""
+
+    def test_rows_are_chat_turns_with_the_answers_masked_in(self):
+        t = tok()
+        s = stream(tok=t, kinds=["add_column", "count_up", "ring_multiturn"], context=256)
+        rows, masks, counts = s.chat_rows(6)
+        self.assertEqual(tuple(rows.shape), (6, 256))
+        self.assertEqual(rows.shape, masks.shape)
+        user, assistant, end = (t.token_to_id(x) for x in ("<|user|>", "<|assistant|>", "<|end|>"))
+        self.assertTrue(bool((rows == user).any()) and bool((rows == assistant).any()))
+        self.assertGreater(sum(counts.values()), 6)
+        self.assertLessEqual(set(counts), {"add_column", "count_up", "ring_multiturn"})
+        masked = rows[masks == 1]
+        self.assertFalse(bool((masked == user).any()) or bool((masked == assistant).any()))
+        self.assertTrue(bool((masked == end).any()))       # each turn's <|end|> is learnt
+        self.assertTrue(bool((masks == 0).any() & (rows >= 0).any()))
+        again, _, _ = stream(tok=t, kinds=["add_column", "count_up", "ring_multiturn"], context=256).chat_rows(6)
+        self.assertTrue(torch.equal(rows, again))
+
+
 TINY = """name = "qwen3-skills-tiny"
 
 [model]
@@ -627,6 +671,15 @@ TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-
                                          'schedule = "gated"\nscramble = true')
 
 
+# the chat model's recipe in small: the layouts, the gate, both notations, the limits, and a
+# chat phase that reads skill rows too
+TINY_CHAT = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-chat"').replace(
+    "epochs = 1", "epochs = 10").replace(
+    'vocab = 8192', 'vocab = 8192\nlayouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }').replace(
+    "share = 0.2", 'records = 2500\nschedule = "gated"\nnotation = "both"\nlimits = true\n\n'
+                   '[chat]\nenabled = true\nshare = 0.2')
+
+
 def smoke_run(test: unittest.TestCase, name: str, text: str):
     with tempfile.TemporaryDirectory() as tmp:
         config = Path(tmp) / f"{name}.toml"
@@ -662,6 +715,24 @@ class Smoke(unittest.TestCase):
         self.assertLessEqual({"valid/digits", "valid/words", "valid/none", "valid/number answers"},
                              set(summary["numbers"]))
         self.assertTrue(all("numbers" in r for r in rows if r["kind"] == "eval"))
+        print(done.stdout[-1500:])
+
+    def test_a_chat_run_keeps_the_skills_in_its_chat_phase(self):
+        done, folder = smoke_run(self, "qwen3-skills-tiny-chat", TINY_CHAT)
+        info = common.read_json(folder / "run.json")
+        skills = info["dataset"]["skills"]
+        self.assertEqual(set(skills["left_out"]), {"mul_large", "binary_enc", "div_mod", "div_mod_words"})
+        self.assertFalse(set(skills["left_out"]) & set(skills["kinds"]))
+        phase = skills["chat_phase"]
+        self.assertGreater(info["chat_steps"], 0)
+        self.assertGreater(phase["rows"], 0)
+        self.assertAlmostEqual(phase["share"], skills["share"], delta=0.05)
+        self.assertLessEqual(set(phase["records"]), set(skills["kinds"]))
+        self.assertEqual(info["result"]["skills_chat"]["total"], len(skills["kinds"]))
+        summary = common.read_json(folder / "eval" / f"d{info['dataset']['version']}" / "summary.json")
+        self.assertEqual(set(summary["skills_chat"]["accuracy"]), set(skills["kinds"]))
+        self.assertIn("skill rows", done.stdout)
+        self.assertTrue(info["tokenizer"]["name"].endswith("-digits"))
         print(done.stdout[-1500:])
 
     def test_a_tiny_run_on_the_cpu(self):

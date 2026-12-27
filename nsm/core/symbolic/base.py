@@ -47,7 +47,10 @@ class Kind:
     fields again from the question's text alone, or None. `show` prints
     the sequence the way the kind writes it. A kind in words says the
     problems of its `sibling` in words; its `read(question, lang)` reads
-    them back in the language's words."""
+    them back in the language's words. A kind whose answer one pass does
+    not compute names the kind that writes its steps (`written`, paper
+    §3.3): the main model never learns its answer alone, and learns the
+    steps."""
     name: str
     category: str
     level: str
@@ -60,6 +63,7 @@ class Kind:
     steps: bool = False      # the answer shows its steps; the prompt asks for them
     turns: bool = False      # told a move a turn: a question and an answer for each
     sibling: str = ""        # a kind in words: the kind whose problems it says
+    written: str = ""        # an answer beyond one pass: the kind that writes its steps
 
 
 def spaced(items, sep: str = " ") -> str:
