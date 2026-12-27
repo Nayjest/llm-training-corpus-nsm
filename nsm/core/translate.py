@@ -36,6 +36,11 @@ explained, answered with this language's word and its explication; and
 the language a sentence of a scene is in, answered «Англійською.». A
 word that two cards of a language share is asked of in neither way.
 
+Each language names its own money: the card `currency` is «гривня» in
+one and "dollar" in another (`OWN`). A scene that names money is told
+in one language only, so no translation turns six hryvnias into six
+dollars, and the card's word is asked of in no other language.
+
 A story or a talk of another type is asked in two languages one time in
 ten (`crossed`, `CROSSED`): its text in its file's language and its
 questions and answers in another, or its text in another and its
@@ -69,6 +74,7 @@ SHORTEST = 3              # words a question or answer has at least, to be asked
 # language explained, the language a sentence is in
 WORDED = {"word": 1200, "means": 400, "which": 400}
 CROSSED = 10              # stories and talks asked in two languages, out of 100
+OWN = frozenset({"currency"})   # cards each language names by a thing of its own
 WAYS = ("questions", "text", "answer")    # what of them is in the other language
 
 
@@ -118,6 +124,14 @@ def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
     return names.told_both(a, said_a, b, said_b, random.Random(f"{t.seed}/names"))
 
 
+def owned(scene) -> bool:
+    """Whether a scene (or a talk) names a thing each language names by
+    one of its own (`OWN`): money."""
+    props = [*scene.props, *(p for q in getattr(scene, "questions", ())
+                             for p in (q.about, q.cause, q.other) if p is not None)]
+    return any(e.object in OWN for p in props for e in p.args.values())
+
+
 def _quotable(sentence: str) -> bool:
     return not any(q in sentence for q in QUOTES)
 
@@ -142,7 +156,8 @@ def _words(code: str) -> dict[str, str]:
     said = {e.id: e.word for e in meaning.entries(code) if e.index == 0}
     shared = {w for w in said.values() if list(said.values()).count(w) > 1}
     main = Counter(x for w in said.values() for x in _script(w)).most_common(1)[0][0]
-    return {card: w for card, w in said.items() if w not in shared and _script(w) <= {main}}
+    return {card: w for card, w in said.items()
+            if w not in shared and _script(w) <= {main} and card not in OWN}
 
 
 @cache
@@ -200,12 +215,12 @@ def _which(lang: Language, rng: random.Random, i: int) -> tuple[str, Translation
     codes = Language.available()
     code = codes[i % len(codes)]
     sentences: list[str] = []
-    while not sentences:          # a scene of one bare question asks nothing of three words
+    while not sentences:          # a scene of one bare question asks nothing of three words, or names money
         token = rng.getrandbits(64)
         t = Translation(code, lang.code, "which", pick(str(token), _scenarios(code, code)),
                         f"translate/{lang.code}/which/{i}/{token}", frozenset(), frozenset(),
                         f"translate:which:{i}")
-        sentences = which_sentences(t)
+        sentences = [] if owned(scene(t)) else which_sentences(t)
     s = sentences[rng.randrange(len(sentences))]
     t = Translation(t.source, t.target, t.shape, t.scenario, t.seed,
                     frozenset(world_ids(scene(t))) | {"chat:translate"}, frozenset(), t.draw)
@@ -230,12 +245,14 @@ def told(lang: Language) -> list[tuple[Translation, str]]:
         other = others[i % len(others)]
         source, target = (lang.code, other) if (i // len(others)) % 2 == 0 else (other, lang.code)
         shape = rng.choices(list(SHAPES), weights=list(SHAPES.values()))[0]
-        token = rng.getrandbits(64)
-        scenario = pick(str(token), _scenarios(source, target))
-        seed = f"translate/{lang.code}/{i}/{token}"
-        t = Translation(source, target, shape, scenario, seed, frozenset(), frozenset(),
-                        f"translate:{i}")
-        drawn = scene(t)
+        drawn = None
+        while drawn is None or owned(drawn):      # money is each language's own
+            token = rng.getrandbits(64)
+            scenario = pick(str(token), _scenarios(source, target))
+            seed = f"translate/{lang.code}/{i}/{token}"
+            t = Translation(source, target, shape, scenario, seed, frozenset(), frozenset(),
+                            f"translate:{i}")
+            drawn = scene(t)
         said_src, said_dst = tellings(t, drawn)
         text_src, text_dst = body(said_src), body(said_dst)
         asked_src, asked_dst = pairs(said_src), pairs(said_dst)

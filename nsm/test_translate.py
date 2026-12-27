@@ -80,6 +80,16 @@ class Records(unittest.TestCase):
             self.assertLessEqual(max(len(text) for _, text in records(code)), translate.LONGEST)
             self.assertGreater(len(records(code)), 0.95 * translate.RECORDS)
 
+    def test_no_money_in_two_languages(self):
+        """Each language names its own money (`translate.OWN`): no scene of
+        a translation names it, nor does a word asked of."""
+        for code in ("uk", "en"):
+            for t, text in records(code):
+                if t.shape in translate.SHAPES or t.shape == "which":
+                    self.assertFalse(translate.owned(translate.scene(t)), (code, text))
+                else:
+                    self.assertNotIn(t.seed, translate.OWN, (code, text))
+
     def test_some_texts_are_asked_of_after(self):
         for code in LANGS:
             texts = [text for t, text in records(code) if t.shape in ("ask", "after")]

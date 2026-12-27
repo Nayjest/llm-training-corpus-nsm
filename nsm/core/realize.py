@@ -689,7 +689,8 @@ class Language:
         tells the rest, its first sentence naming who it is about."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF),
                        rich=bool(scene.since), details=candidates(scene.props, scene.since),
-                       parallel=parallel)
+                       parallel=parallel,
+                       order={id(p): i for i, p in enumerate(scene.props)} if parallel else {})
         if listed:
             text = self._euphonic("\n".join(self.listed(scene.props, state)))
         elif tabled:
@@ -726,7 +727,7 @@ class Language:
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
         props = [p for p in props
-                 if not (p.obvious and state.draw("omit", p.pred).random() < OMIT_RATE)]
+                 if not (p.obvious and state.draw("omit", p.pred, id(p)).random() < OMIT_RATE)]
         for i, prop in enumerate(props):
             following = props[i + 1] if i + 1 < len(props) else None
             state.current = id(prop)
@@ -817,7 +818,11 @@ class Language:
         found = self.templates.get(key, "")
         if isinstance(found, str):
             return found
-        return state.rng.choice(found) if state else found[0]
+        if state is None:
+            return found[0]
+        # a relative clause draws as its sentence would (`template_for`)
+        return (state.draw("variant", key.removeprefix("rel_")).choice(found) if state.parallel
+                else state.rng.choice(found))
 
     def _sentence(self, prop: Prop, state: _State, previous: str = "",
                   joins: list[str] | None = None, alone: bool = False,
@@ -1597,8 +1602,10 @@ class Language:
         fresh = ([t for t in plain if t not in state.last_template.values()]
                  or [t for t in plain if t != state.last_template.get(pred)] or plain)
         # in two languages, a variant of the same place in each list: the
-        # lists say the same things in the same order
-        chosen = state.draw("variant", pred).choice(found) if state.parallel else state.rng.choice(fresh)
+        # lists say the same things in the same order, and a clause joined as
+        # «…, який дуже хотів Павло» draws as the sentence would
+        chosen = (state.draw("variant", pred.removeprefix("rel_")).choice(found) if state.parallel
+                  else state.rng.choice(fresh))
         state.last_template[pred] = chosen
         return chosen
 
@@ -1965,7 +1972,7 @@ class _State:
     # what a want is for, the narrator's question — are made by what
     # they are about, so both tellings make the same ones
     parallel: str = ""
-    drawn: dict[tuple[str, str], int] = field(default_factory=dict)
+    order: dict[int, int] = field(default_factory=dict)   # a proposition's id → its place in the scene
     recent_subjects: list[Entity] = field(default_factory=list)
     last_template: dict[str, str] = field(default_factory=dict)
     current: int = 0                  # id of the proposition being told
@@ -2006,14 +2013,17 @@ class _State:
     # words the text says — «обняв її» after it, not «міцно обняв її»
     echo: str = ""
 
-    def draw(self, kind: str, about: str) -> random.Random:
+    def draw(self, kind: str, about: str, at: int | None = None) -> random.Random:
         """The draws of a choice of `kind` about `about`: the telling's
         own, or in a scene told in two languages (`parallel`) one of
-        their own, the same in both."""
+        their own, by the choice and the place in the scene of the
+        proposition it is made for (`at`, the one being told by
+        default), so both tellings make it alike however often each
+        asks."""
         if not self.parallel:
             return self.rng
-        n = self.drawn[kind, about] = self.drawn.get((kind, about), 0) + 1
-        return random.Random(f"{self.parallel}/{kind}/{about}/{n}")
+        place = self.order.get(self.current if at is None else at, -1)
+        return random.Random(f"{self.parallel}/{kind}/{about}/{place}")
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject

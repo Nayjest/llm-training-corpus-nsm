@@ -2534,7 +2534,7 @@
     rule_no: "après tout, {agent:nom} {V:knew:agent} que quand quelqu'un dit « non », c'est « non »"
     on_date: "{agent:nom} {V:was_on:agent} en rendez-vous avec {other:obj}"
     # no clitic before an infinitive after «voulait»: the noun
-    want_kiss: "{experiencer:nom} {V:wanted_kiss:experiencer} {other:obj:full}"
+    want_kiss: "{experiencer:nom} {V:eager:experiencer} embrasser {other:obj:full}"
     ask_kiss: ["{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} : « Je peux t'embrasser ? »", "{agent:nom} {addressee:cli} {V:ask:agent} la permission {addressee:dat} : « Est-ce que je peux t'embrasser ? »"]
     kiss_yes: "{agent:nom} {V:smiled:agent} et {V:say:agent} : « Oui »"
     kiss: "{agent:nom} {other:cl} {V:kissed:agent} {other:obj}"
@@ -2595,7 +2595,7 @@
     not_know_truth: "{experiencer:nom} ne {V:knows_truth:experiencer} pas la vérité"
     promise_help: "{agent:nom} {addressee:cli} {V:promised:agent} {addressee:dat} de l'aider à déménager samedi"
     invite_out: "Samedi, {agent:nom} {addressee:cl} {V:invited_to:agent} {addressee:obj} au match de football"
-    want_go: ["{experiencer:nom} {V:wanted_go:experiencer} aller au match", "{experiencer:nom} mourait d'envie d'y aller"]
+    want_go: "{experiencer:nom} mourait d'envie d'y aller"
     refuse_invite: "{agent:nom} {V:said_no:agent}"
     help_move: "{agent:nom} {V:went_help:agent} {other:obj:full} à déménager"
     say_reliable: "{agent:nom} {other:cli} {V:say:agent} : « Merci ! On peut compter sur toi »"
@@ -2820,7 +2820,7 @@
     grieve: "{agent:nom} {V:grieve:agent}"
     comfort_remember: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Nous nous souviendrons toujours de {other:obj:full} »"
     plant_seed: "{agent:nom} {patient:cl} {V:plant_seed:agent} {patient:obj} dans la terre"
-    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj} tous les jours"
+    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj}"
     sprout: "de {patient:obj:full} {V:sprout:result} {result:obj:full}"
     # pack matter: water in its states; a grown-up says the rule
     bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} de dehors"
@@ -2863,25 +2863,25 @@
     not_find_too: "{agent:nom} ne {patient:cl} {V:find:agent} pas non plus {patient:obj:not}"
     tell_where: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} où {V:be:theme} {theme:nom:full}"
     # «vouloir» with a thing takes the noun, not a clitic: «voulait la poire»
-    want_thing: "{agent:nom} {V:want:agent} {patient:obj:full}"
+    want_thing: ["{agent:nom} {V:want:agent} {patient:obj:full}", "{agent:nom} {V:eager:agent} avoir {patient:obj:full}"]
     want_get: "{agent:nom} {V:want:agent} attraper {patient:obj:full}"
     want_thing_too: "{agent:nom} {V:want:agent} aussi {patient:obj:full}"
     # the refuser's own need, a motive: «Pierre avait faim aussi»
     want_eat_too: "{agent:nom} {V:want_eat:agent} aussi"
     want_drink_too: "{agent:nom} {V:want_drink:agent} aussi"
     be_cold_too: "{experiencer:nom} {V:cold:experiencer} aussi"
-    rel_want_thing: "{patient:relobj} {agent:nom:full} {V:want:agent} avoir"
+    rel_want_thing: ["{patient:relobj} {agent:nom:full} {V:want:agent} avoir", "{patient:relobj} {agent:nom:full} {V:eager:agent} avoir"]
     # a want that says what for, where the thing's `use` makes it plain
     # (core/details.py): «Anne voulait lire le livre». Each pairs with its
     # `rel_` by position
-    want_thing_read: "{agent:nom} {V:want:agent} lire {patient:obj:full}"
-    want_thing_eat: "{agent:nom} {V:want:agent} manger {patient:obj:full}"
-    want_thing_drink: "{agent:nom} {V:want:agent} boire {patient:obj:full}"
-    want_thing_play: "{agent:nom} {V:want:agent} jouer avec {patient:obj:full}"
-    rel_want_thing_read: "{patient:relobj} {agent:nom:full} {V:want:agent} lire"
-    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} {V:want:agent} manger"
-    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} {V:want:agent} boire"
-    rel_want_thing_play: "{patient:relcon} {agent:nom:full} {V:want:agent} jouer"
+    want_thing_read: "{agent:nom} {V:eager:agent} lire {patient:obj:full}"
+    want_thing_eat: "{agent:nom} {V:eager:agent} manger {patient:obj:full}"
+    want_thing_drink: "{agent:nom} {V:eager:agent} boire {patient:obj:full}"
+    want_thing_play: "{agent:nom} {V:eager:agent} jouer avec {patient:obj:full}"
+    rel_want_thing_read: "{patient:relobj} {agent:nom:full} {V:eager:agent} lire"
+    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} {V:eager:agent} manger"
+    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} {V:eager:agent} boire"
+    rel_want_thing_play: "{patient:relcon} {agent:nom:full} {V:eager:agent} jouer"
     # what the scene knows of a thing, said beside it once a text
     # (core/details.py, `Language._detail`): «J'ai trouvé la tasse que je
     # cherchais depuis si longtemps» — the imparfait, so no participle

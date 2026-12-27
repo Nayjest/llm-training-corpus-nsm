@@ -1162,7 +1162,10 @@ answered with the word that language gives the card; a word of another
 language explained, with this language's word and then the card's
 explication; and the language a sentence of a scene is in. A word two
 cards of a language share is asked in neither way, nor one in another
-script than the language's own («ASCII»).
+script than the language's own («ASCII»). Each language names its own money (the card `currency` is
+«гривня» in one and "dollar" in another), so a scene that names money
+is never translated nor asked in two languages, and the card's word is
+not asked across languages.
 
 ```text
 > Explain the Spanish word “cuarto”.

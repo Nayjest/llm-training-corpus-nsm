@@ -2382,7 +2382,7 @@
     not_insist: "{agent:nom} no {other:cl} {V:called_out:agent} {other:dat} al cine"
     rule_no: "al fin y al cabo, {agent:nom} {V:knew:agent} que cuando alguien dice «no», es «no»"
     on_date: "{agent:nom} {V:was_on:agent} en una cita con {other:obj}"
-    want_kiss: "{experiencer:nom} {other:cl} {V:wanted_kiss:experiencer} {other:dat}"
+    want_kiss: "{experiencer:nom} {V:eager:experiencer} besar a {other:obj:full}"
     ask_kiss: ["{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Puedo darte un beso?»", "{agent:nom} {addressee:cli} pidió permiso {addressee:dat}: «¿Puedo darte un beso?»"]
     kiss_yes: "{agent:nom} {V:smiled:agent} y {V:say:agent}: «Sí»"
     kiss: "{agent:nom} {other:cl} {V:kissed:agent} {other:dat}"
@@ -2443,7 +2443,7 @@
     not_know_truth: "{experiencer:nom} no {V:knows_truth:experiencer} la verdad"
     promise_help: "{agent:nom} {addressee:cli} {V:promised:agent} {addressee:dat} ayudar con la mudanza el sábado"
     invite_out: "El sábado {agent:nom} {addressee:cl} {V:invited_to:agent} {addressee:dat} al fútbol"
-    want_go: ["{experiencer:nom} {V:wanted_go:experiencer} ir", "{experiencer:nom} estaba deseando ir"]
+    want_go: "{experiencer:nom} estaba deseando ir"
     refuse_invite: "{agent:nom} {V:said_no:agent}"
     help_move: "{agent:nom} {V:went_help:agent} {other:dat:full} con la mudanza"
     say_reliable: "{agent:nom} {other:cli} {V:say:agent}: «¡Gracias! Contigo se puede contar»"
@@ -2709,25 +2709,25 @@
     tell_where: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} dónde {V:be:theme} {theme:nom:full}"
     # «querer» with a thing takes the noun: «lo quería» could be «loved him»,
     # and «querer mucho» a thing is to love it — «quería tener»
-    want_thing: "{agent:nom} {V:want:agent} {patient:obj:full}"
+    want_thing: ["{agent:nom} {V:want:agent} {patient:obj:full}", "{agent:nom} {V:eager:agent} tener {patient:obj:full}"]
     want_get: "{agent:nom} {V:want:agent} bajar {patient:obj:full}"
     want_thing_too: "{agent:nom} también {V:want:agent} {patient:obj:full}"
     # the refuser's own need, a motive: «Pedro también quería comer»
     want_eat_too: "{agent:nom} también {V:want_eat:agent}"
     want_drink_too: "{agent:nom} también {V:want_drink:agent}"
     be_cold_too: "{experiencer:nom} también {V:cold:experiencer}"
-    rel_want_thing: "{patient:relobj} {agent:nom:full} {V:want:agent} tener"
+    rel_want_thing: ["{patient:relobj} {agent:nom:full} {V:want:agent} tener", "{patient:relobj} {agent:nom:full} {V:eager:agent} tener"]
     # a want that says what for, where the thing's `use` makes it plain
     # (core/details.py): «Ana quería leer el libro». Each pairs with its
     # `rel_` by position
-    want_thing_read: "{agent:nom} {V:want:agent} leer {patient:obj:full}"
-    want_thing_eat: "{agent:nom} {V:want:agent} comer {patient:obj:full}"
-    want_thing_drink: "{agent:nom} {V:want:agent} beber {patient:obj:full}"
-    want_thing_play: "{agent:nom} {V:want:agent} jugar con {patient:obj:full}"
-    rel_want_thing_read: "{patient:relobj} {agent:nom:full} {V:want:agent} leer"
-    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} {V:want:agent} comer"
-    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} {V:want:agent} beber"
-    rel_want_thing_play: "{patient:relcon} {agent:nom:full} {V:want:agent} jugar"
+    want_thing_read: "{agent:nom} {V:eager:agent} leer {patient:obj:full}"
+    want_thing_eat: "{agent:nom} {V:eager:agent} comer {patient:obj:full}"
+    want_thing_drink: "{agent:nom} {V:eager:agent} beber {patient:obj:full}"
+    want_thing_play: "{agent:nom} {V:eager:agent} jugar con {patient:obj:full}"
+    rel_want_thing_read: "{patient:relobj} {agent:nom:full} {V:eager:agent} leer"
+    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} {V:eager:agent} comer"
+    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} {V:eager:agent} beber"
+    rel_want_thing_play: "{patient:relcon} {agent:nom:full} {V:eager:agent} jugar"
     # what the scene knows of a thing, said beside it once a text
     # (core/details.py, `Language._detail`): «Encontré la taza que había
     # buscado tanto tiempo». `agent` — who searched or wanted, left out:
