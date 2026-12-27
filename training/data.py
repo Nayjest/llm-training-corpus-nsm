@@ -43,6 +43,7 @@ import hashlib
 import json
 import random
 import re
+import threading
 import zlib
 from array import array
 from dataclasses import dataclass, field
@@ -159,6 +160,41 @@ def variant(rec: Record, tok: Tokenizer, layout: str):
             rec.cache[layout] = (array("I", rec.ids), rec.answers)
     ids, answers = rec.cache[layout]
     return list(ids), answers
+
+
+def encode_variants(recs: list[Record], tok: Tokenizer, layouts: list[str]) -> None:
+    """Each record's variant in its layout (`variant`), encoded in one batch
+    for the records that do not have it yet: the same ids and answers as
+    `variant` gives one by one, many times faster on a large train split."""
+    chat = tok.token_to_id(ROLE_TOKENS["user"]) is not None
+    todo: dict[str, list] = {"plain": [], "chat": []}
+    for rec, layout in zip(recs, layouts):
+        if layout in rec.cache or layout not in todo:
+            continue
+        if layout == "plain":
+            todo["plain"].append((rec, plain_of(rec.text), None))
+        elif chat:
+            messages = messages_of(rec.text, system_lines_for(rec.lang))
+            if messages is None:
+                rec.cache["chat"] = rec.cache["corpus"] = (array("I", rec.ids), rec.answers)
+            else:
+                todo["chat"].append((rec, *chat_layout_text(messages)))
+    for layout, items in todo.items():
+        seen: set[int] = set()
+        items = [it for it in items if id(it[0]) not in seen and not seen.add(id(it[0]))]
+        for start in range(0, len(items), 8192):
+            part = items[start:start + 8192]
+            for (rec, text, spans), enc in zip(part, tok.encode_batch([t for _, t, _ in part],
+                                                                      add_special_tokens=False)):
+                if layout == "plain":
+                    rec.cache["plain"] = (array("I", enc.ids), [])
+                    continue
+                answers = []
+                for turn, (lo, hi) in enumerate(spans):
+                    toks = [k for k, (a, b) in enumerate(enc.offsets) if b > lo and a < hi]
+                    if toks:
+                        answers.append((toks[0], toks[-1] + 1, turn))
+                rec.cache["chat"] = (array("I", enc.ids), answers)
 
 
 def variant_categories(rec: Record, tok: Tokenizer, layout: str) -> np.ndarray:
@@ -326,7 +362,9 @@ def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
     """One epoch's (ids, answers, sizes) per record, in the layout drawn
     for it, and the shuffled order of the records that fit this layout."""
     if layouts and tok is not None:
-        chosen = [variant(r, tok, layout_of(r, seed, epoch, layouts)) for r in recs]
+        drawn = [layout_of(r, seed, epoch, layouts) for r in recs]
+        encode_variants(recs, tok, drawn)
+        chosen = [variant(r, tok, layout) for r, layout in zip(recs, drawn)]
     else:
         chosen = [(r.ids, r.answers) for r in recs]
     sizes = np.array([len(ids) + 1 for ids, _ in chosen], dtype=np.int64)
@@ -1042,6 +1080,9 @@ class SkillStream:
         self.plan: Plan | None = None
         self.per_row: float | None = None                              # records a row, measured
         self._pool = None                                              # worker processes, once needed
+        self._ahead: dict = {}                                         # part key → its rows, being drawn
+        self._drawer = None                                            # the thread that draws them
+        self._lock = threading.Lock()                                  # `drawn` and `tally`, between the two
         self.pending: dict[int, list] = {}                             # a lazy epoch's parts not drawn yet
         self.passed: dict[str, int] = dict(state.get("passed", {}))   # kind → step it first passed
         self.passed_records: dict[str, int] = dict(state.get("passed_records", {}))   # … records it had then
@@ -1049,8 +1090,9 @@ class SkillStream:
         self.tally: dict[str, list] = dict(state.get("tally", {}))    # epoch (.part) → [rows, records a kind]
 
     def state(self) -> dict:
-        return {"schedule": self.schedule.state(), "passed": self.passed, "drawn": self.drawn,
-                "passed_records": self.passed_records, "tally": self.tally}
+        with self._lock:
+            return {"schedule": self.schedule.state(), "passed": dict(self.passed), "drawn": dict(self.drawn),
+                    "passed_records": dict(self.passed_records), "tally": dict(self.tally)}
 
     def by_units(self, weights: dict[str, float]) -> dict[str, float]:
         """A schedule's weights with each kind's share of its skill (`units`):
@@ -1163,9 +1205,10 @@ class SkillStream:
         """One part's rows of fresh records, drawn by the schedule's weights
         now (kept in `drawn`, so a resumed run draws them again), and the
         records they hold counted in `tally`."""
-        if key not in self.drawn:
-            self.drawn[key] = self.by_units(self.schedule.weights() if where is None
-                                            else self.schedule.weights(where))
+        with self._lock:
+            if key not in self.drawn:
+                self.drawn[key] = self.by_units(self.schedule.weights() if where is None
+                                                else self.schedule.weights(where))
         if self.plan is None:
             recs = self.records(random.Random(f"skills:{self.seed}:{order}"), rows * (self.context - 1),
                                 self.drawn[key])
@@ -1178,7 +1221,8 @@ class SkillStream:
         for rec, row in zip(recs, placed):
             if 0 <= row < rows:
                 counts[rec.type] = counts.get(rec.type, 0) + 1
-        self.tally[key] = [rows, counts]
+        with self._lock:
+            self.tally[key] = [rows, counts]
         return seqs[:rows]                   # tokens for that many full rows fill at least as many
 
     def rows(self, n: int, epoch: int, layouts: dict[str, float] | None = None) -> torch.Tensor:
@@ -1203,13 +1247,23 @@ class SkillStream:
 
     def due(self, epoch: int, upto: int) -> list[tuple[torch.Tensor, torch.Tensor]]:
         """(places in the epoch's rows, rows) of each part not drawn yet that
-        starts before row `upto`, drawn now: what a lazy epoch fills in
-        before training reads it."""
+        starts before row `upto`: what a lazy epoch fills in before training
+        reads it. The part after them is then drawn in a thread of its own
+        while training reaches it, by the weights the schedule has then."""
         found = []
         pending = self.pending.get(epoch, [])
         while pending and int(pending[0][0][0]) < upto:
-            places, (key, order, rows, where), kept = pending.pop(0)
-            found.append((places, self.part(key, order, rows, where, kept)))
+            places, spec, kept = pending.pop(0)
+            ahead = self._ahead.pop(spec[0], None)
+            found.append((places, ahead.result() if ahead is not None else self.part(*spec, kept)))
+        if pending and pending[0][1][0] not in self._ahead:
+            # the next part is drawn while training reaches it, by the weights of now: one part
+            # earlier than drawing it on time, and no wait (the draws took a sixth of a short run)
+            if self._drawer is None:
+                import concurrent.futures
+                self._drawer = concurrent.futures.ThreadPoolExecutor(1)
+            places, spec, kept = pending[0]
+            self._ahead[spec[0]] = self._drawer.submit(self.part, *spec, kept)
         return found
 
     def chat_rows(self, n: int) -> tuple[torch.Tensor, torch.Tensor, dict[str, int]]:
@@ -1268,7 +1322,9 @@ class SkillStream:
         counted in proportion)."""
         found = {k: 0.0 for k in self.kinds}
         done, left = 0, rows
-        parts = sorted(self.tally.items(), key=lambda kv: tuple(int(x) for x in kv[0].split(".")))
+        with self._lock:
+            tally = dict(self.tally)
+        parts = sorted(tally.items(), key=lambda kv: tuple(int(x) for x in kv[0].split(".")))
         for key, (n, counts) in parts:
             e = int(key.split(".")[0])
             if e > epoch:
@@ -1293,7 +1349,8 @@ class SkillStream:
                 self.passed[kind] = step
                 if trained is not None:
                     self.passed_records[kind] = trained["records"].get(kind, 0)
-        self.schedule.update(step, accuracy)
+        with self._lock:                     # a part drawn ahead reads the weights meanwhile
+            self.schedule.update(step, accuracy)
 
     def tests(self, n: int) -> dict[str, list[Record]]:
         """`n` held-out records of each skill, the same in every run on these
