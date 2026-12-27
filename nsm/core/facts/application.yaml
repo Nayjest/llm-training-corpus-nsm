@@ -1,6 +1,10 @@
 # Each row groups mutually distinguishable roles. A record is placed
 # after both roles and the background concepts shared by their examples.
 # mentions lists specific cards named by a situation, indexed from zero.
+# An unseen set replaces the roles for the general headword question
+# only. A weight also gives a value, a consequence can be an outcome,
+# and a theory can be causal. Do not ask for those contrasts without
+# the more specific questions used in practice.
 - roles: [fact, view, idea, problem]
   uses: [school, door, key, count]
   mentions:
@@ -18,8 +22,10 @@
     hold_0: [hand, shelf, wall]
     hold_1: [cup, hand]
 - roles: [effect, process, outcome, method]
+  unseen: [effect, process, individual, method]
   uses: [cause, step, seed, grow, warm]
 - roles: [value, level, weight, probability]
+  unseen: [path, level, causal, probability]
   uses: [variable, water, heavy, number, half]
   mentions:
     value_1: [zero]
@@ -28,6 +34,7 @@
     probability_0: [blue, ball]
     probability_1: [coin]
 - roles: [data, theory, experiment, diagram, causal]
+  unseen: [data, theory, experiment, diagram, god]
   uses: [evidence, compare, draw, plant]
   mentions:
     diagram_1: [room, air]
@@ -35,18 +42,21 @@
     data_0: [count, bird]
     experiment_0: [seed, compare]
 - roles: [individual, society, population, god]
+  unseen: [outcome, society, population, weight]
   uses: [group, town, country, believe]
   mentions:
     society_0: [law]
     population_0: [town]
     individual_0: [woman, blue]
 - roles: [nature, smoke, path, earth]
+  unseen: [nature, smoke, value, earth]
   uses: [air, sky, fire, tree, ground]
   mentions:
     earth_1: [moon]
     nature_0: [tree, lake]
     smoke_0: [fire, eye]
 - roles: [condition, require, provide, important]
+  unseen: [condition, require, provide, scientific]
   uses: [allowed, need, rule]
 - roles: [system, model, represent, describe]
   uses: [sign, picture, draw]
@@ -62,4 +72,5 @@
     matter_1: [air, glass, water]
     natural_1: [wind]
 - roles: [science, information, simple, scientific]
+  unseen: [science, information, simple, important]
   uses: [learn, check, understand]

@@ -727,9 +727,9 @@ def wordings(lang: Language) -> list[str]:
              if not clues.get(key) or key not in cards]
     if len(set(terms)) != len(terms) or any(len(group) != 4 for group in word_records.choices()):
         gaps.append("words fit: expected groups of four distinct headwords")
-    for group in word_records.choices():
-        if len({cards.get(k) for k in group}) != len(group):
-            gaps.append(f"words fit: ambiguous alternatives {group}")
+    for bank in word_records.choices():
+        if len({cards.get(k) for k in bank}) != len(bank):
+            gaps.append(f"words fit: ambiguous alternatives {bank}")
     if len(set(clues.values())) != len(clues) or set(clues) - set(terms):
         gaps.append("words fit: duplicate or unused clue")
     infs = [forms["inf"] for forms in lang.verbs.values() if "inf" in forms]
@@ -775,9 +775,9 @@ def applications(lang: Language) -> list[str]:
         groups = application.groups(source)
         if set(lang.words[source]) != {k for group in groups for k in group}:
             gaps.append(f"application: incomplete or unused {source}")
-        for group in groups:
-            if len({labels.get(k) for k in group}) != len(group):
-                gaps.append(f"application: ambiguous headwords in {group}")
+        for bank in groups:
+            if len({labels.get(k) for k in bank}) != len(bank):
+                gaps.append(f"application: ambiguous headwords in {bank}")
         for key, line in lang.words[source].items():
             if not line.strip() or "\n" in line or line in seen:
                 gaps.append(f"application: missing or reused passage {source}:{key}")

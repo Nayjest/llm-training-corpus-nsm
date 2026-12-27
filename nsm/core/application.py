@@ -63,6 +63,8 @@ def groups(source: str) -> list[tuple[str, ...]]:
     if source == "practice":
         return [("case", "action", "object", "life"), ("law", "history", "variable", "eye"),
                 ("form", "cause", "possible", "self")]
+    if source == "unseen":
+        return [tuple(f.get("unseen", f["roles"])) for f in families()]
     return [tuple(f["roles"]) for f in families()]
 
 
