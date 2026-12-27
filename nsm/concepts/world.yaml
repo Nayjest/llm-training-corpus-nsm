@@ -137,8 +137,9 @@
 # it knows of a thing, said with no text
 - {id: chat:about, says: [I, KNOW, SOMETHING, SAY, tell]}
 # «Переклади англійською.» (core/translate.py): the same said in the
-# words of another language
-- {id: chat:translate, says: [language, SAY, THE SAME, OTHER]}
+# words of another language; «будь ласка» counted whether the request
+# says it or not
+- {id: chat:translate, says: [language, SAY, THE SAME, OTHER, please]}
 # a question with no text (core/known.py) the world does not answer:
 # «Не знаю.»; «now» — the time, the day, the date, the season — no text gives
 - {id: known:none, says: [I, KNOW, NOT]}

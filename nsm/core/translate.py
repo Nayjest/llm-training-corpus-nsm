@@ -108,6 +108,12 @@ def _said(request: str, s: str) -> str:
     return request
 
 
+def made() -> list[Translation]:
+    """The records of one language's file, for what they say: the
+    scenes and the requests are the same in every file."""
+    return [t for t, _ in records(_languages()[Language.available()[0]])]
+
+
 def records(lang: Language) -> list[tuple[Translation, str]]:
     """RECORDS records of this language's file, in a fixed order."""
     others = [c for c in Language.available() if c != lang.code]
