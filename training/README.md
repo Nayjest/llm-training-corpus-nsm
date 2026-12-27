@@ -299,6 +299,17 @@ reaches it. `qwen3-s-c-fast-x3` is the same at three times the steps and
 `qwen3-m-c-fast` M on the same data: the curve of abilities against
 training time and size ([`cloud-chat-fast.yml`](cloud-chat-fast.yml)).
 
+Since datasets 0.19.0 the three configs read six languages, German and
+French beside the four:
+- their tokenizer is learnt from all six (`tokenizer.langs_of`:
+  `bpe8k-de-en-es-fr-pl-uk-d0.19.0-chat-digits`). German takes 36% fewer
+  tokens than with the four-language tokenizer, French 26%, and English
+  and Ukrainian 1% and 4% more;
+- the pool holds four times the release's stories and talks. One pass
+  over it is 9,192 steps of text, against 8,331 for six times on four
+  languages, so the skills keep about a third of the rows at 14,000
+  records each: about 13,350 steps in all.
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe
