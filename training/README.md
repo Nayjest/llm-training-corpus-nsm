@@ -258,6 +258,38 @@ written steps pass (section 3.3 of the
 [paper](../experiments/PAPER.md)). A finished run is also scored on the
 skills asked in the template (`skills_chat`).
 
+[`qwen3-s-c-fast`](configs/qwen3-s-c-fast.toml) is that model in about
+20 minutes on one RTX 3090, a minimal model to test concepts on. It reads
+its text once: one pass over a fresh pool six times the release's stories
+and talks ([pool.py](pool.py), shipped with the code by
+`training.cloud`), so no story comes twice. The skills take 14,000 records
+each, about a third of the rows, under the same gate, and the checks come
+every 1,000 steps on 128 records a skill. On datasets 0.17.0 (the first
+run, before the speed-ups below: 30.4 minutes, 13,004 steps), asked in the
+chat template, against `qwen3-s-c` as #411 trained it (10 epochs, no skills,
+19.8 minutes):
+
+| | `qwen3-s-c` (#411) | `qwen3-s-c-fast` |
+|---|---:|---:|
+| valid / probe | 81.9% / 77.9% | 81.6% / 78.9% |
+| skills passing, of 104 kinds | 3 | 51 |
+| bench, of 495 | 205 | 205 |
+| the probe's held-out facts in digits: as asked / digits first | 23 / 4 of 104 | 65 / 61 of 104 |
+| … in words: as asked / digits first | 31 / 20 of 216 | 27 / 142 of 216 |
+
+The held-out facts (3 + 4, 2 + 6, 6 × 7, never in train) are asked by
+`skills_over_text/held_facts.py`, plainly and with «Write it in digits
+first.» after the question, the form datasets 0.18.0's kinds in words
+answer in. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
+2.2 checks, 3.2 waits for the next skill records, and 9 the chat phase
+laying all 1.35 million pool records out in the template to read 13,000
+rows. So layout variants are now encoded in batches (the same ids, 5.6
+times faster), the chat phase lays out only the records it can read, and
+the next part of the skill rows is drawn in a thread while training
+reaches it. `qwen3-s-c-fast-x3` is the same at three times the steps and
+`qwen3-m-c-fast` M on the same data: the curve of abilities against
+training time and size ([`cloud-chat-fast.yml`](cloud-chat-fast.yml)).
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe
