@@ -3737,15 +3737,49 @@
     # say an answer: {a}, {b}, {c} its numbers in words; steps apart by
     # `steps`.
     words:
+      via: ["Schreib es zuerst in Ziffern.", "Schreib es erst in Ziffern."]
+      so: "also"
+      ops: {plus: " plus ", minus: " minus ", times: " mal "}
       digits: ["Antworte in Ziffern.", "Schreib es in Ziffern.", "Schreib in Ziffern."]
       terms: " plus "
       list: ", "
       steps: "; "
       answers:
+        times: "{a} mal {b} ist {c}"
         remainder: "{a}, Rest {b}"
         plus: "{a} plus {b} ist {c}"
         minus: "{a} minus {b} ist {c}"
       asks:
+        add_ones_words:
+          words: ["Wie viel ist {terms}?", "Was ergibt {terms}?"]
+          digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib in Worten, wie viel {expr} ist."]
+        mixed_addsub_words:
+          words: ["Wie viel ist {chain}? Rechne von links nach rechts.", "Rechne {chain} von links nach rechts aus."]
+          digits: ["Rechne {expr} von links nach rechts aus und schreib die Schritte in Worten.", "Wie viel ist {expr}? Zeig die Schritte in Worten."]
+        precedence_expr_words:
+          words: ["Wie viel ist {chain}? Punkt vor Strich.", "Rechne {chain} aus, die Multiplikation zuerst."]
+          digits: ["Rechne {expr} aus und schreib die Schritte in Worten, die Multiplikation zuerst.", "Wie viel ist {expr}? Zeig die Schritte in Worten, Punkt vor Strich."]
+        powers_small_words:
+          words: ["Wie viel ist {a} hoch {b}?", "Was ergibt {a} hoch {b}?"]
+          digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib den Wert von {expr} in Worten."]
+        powers_two_words:
+          words: ["Wie viel ist {a} hoch {b}?", "Was ergibt {a} hoch {b}?"]
+          digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib den Wert von {expr} in Worten."]
+        powers_trace_words:
+          words: ["Rechne {a} hoch {b} Schritt für Schritt aus.", "Wie kommt man auf {a} hoch {b}? Zeig jede Multiplikation."]
+          digits: ["Zeig die Multiplikationen für {expr} in Worten.", "Rechne {expr} Schritt für Schritt aus und schreib die Schritte in Worten."]
+        digit_prod_words:
+          words: ["Was ergibt das Produkt der Ziffern von {a}?", "Multipliziere die Ziffern von {a} miteinander."]
+          digits: ["Multipliziere die Ziffern {seq} und sag das Ergebnis in Worten.", "Multipliziere die Ziffern {seq} miteinander. Antworte in Worten."]
+        factorial_val_words:
+          words: ["Wie viel ist die Fakultät von {a}?", "Was ergibt {a} Fakultät?"]
+          digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib den Wert von {expr} in Worten."]
+        gcd_small_words:
+          words: ["Die erste Zahl ist {a}, die zweite {b}. Was ist ihr größter gemeinsamer Teiler?", "Finde den größten gemeinsamen Teiler dieser Zahlen: die erste ist {a}, die zweite {b}."]
+          digits: ["Berechne {expr} und schreib die Antwort in Worten.", "Was ist der größte gemeinsame Teiler {expr}? Antworte in Worten."]
+        primes_list_words:
+          words: ["Nenne alle Primzahlen bis {a}.", "Welche Zahlen bis {a} sind Primzahlen?"]
+          digits: ["Nenne alle Primzahlen bis {a} in Worten.", "Welche Zahlen bis {a} sind Primzahlen? Antworte in Worten."]
         count_words:
           words: ["Zähle von {a} bis {b}.", "Zähl von {a} bis {b}."]
           digits: ["Zähle in Worten von {a} bis {b}.", "Schreib die Zahlen von {a} bis {b} in Worten."]
@@ -3808,3 +3842,15 @@
     after: ["Übersetze das {into}.", "Wie heißt das {in}?", "Sag dasselbe {in}."]
     # one sentence asked of, in quotes
     say: ["Wie übersetzt man „{s}“ {into}?", "Übersetze „{s}“ {into}.", "Wie sagt man „{s}“ {into}?"]
+    # a story's or a talk's first question, asked to be answered in another language
+    answer: ["{q} Antworte {in}.", "{q} Bitte antworte {in}."]
+    # a chat asked to go on in another language, and the reply, said in that one
+    switch: ["Lass uns {in} weitermachen.", "Können wir jetzt {in} reden?", "Antworte ab jetzt bitte {in}."]
+    agree: ["Klar.", "Gut."]
+    # a word into another language, the word of the card, answered with that word
+    word: ["Was heißt „{w}“ {in}?", "Wie übersetzt man „{w}“ {into}?", "Wie lautet das Wort für „{w}“ {in}?"]
+    # a word of another language explained: its word here, then its explication;
+    # `of` and `in` name the word's language
+    means: ["Erkläre das {of} Wort „{w}“.", "Ich habe das {of} Wort „{w}“ gesehen. Was bedeutet es?"]
+    # the language a sentence is in, answered as `in` says it: «Auf Englisch.»
+    which: ["In welcher Sprache ist „{s}“?", "In welcher Sprache ist dieser Satz: „{s}“?"]
