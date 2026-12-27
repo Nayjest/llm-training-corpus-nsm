@@ -60,8 +60,8 @@ the problems shown in words lose nothing in any arm.
   and says it in words: 66% of the held-out products, 94–99% of the
   rest. The digit skill is a line of the words answer, as a prerequisite
   is a line of its target's solution (paper §3.2). Answered straight in
-  words, the products stay at 16%: the next test asks whether the digit
-  line can be dropped once learned.
+  words, the products stay at 16%: the [second test](#second-test-dropping-the-digit-line)
+  asks whether the digit line can be dropped once learned.
 
 So the generator draws the `via` form for every kind in words whose
 problem is an expression and whose result is one number
@@ -69,3 +69,35 @@ problem is an expression and whose result is one number
 
     python -m experiments.notation.run --arm via --seed 0 --out experiments/notation/results/via_uk_s0.json
     python -m experiments.notation.analyze
+
+## Second test: dropping the digit line
+
+Written steps can be dropped once learned, line by line, and the model
+then answers straight (paper §3.2, F3). Does the `via` line drop the
+same way, leaving the fact answered straight in words? `--arm drop`
+trains in three stages:
+- half the steps as `via`;
+- a quarter with the problem dropped from the answer («42, тобто сорок
+  два.»);
+- a quarter in words alone («Сорок два.»).
+
+The question keeps the `via` sentence throughout.
+
+The test runs on `add_small` and the products of 2 to 12 (`--table 12`:
+66 problems, 10 held out of words), in Ukrainian and English, two seeds,
+against `bridge` and `via`. Held-out problems asked in words:
+
+| arm | uk `add_small` | uk products | en `add_small` | en products |
+|---|---:|---:|---:|---:|
+| `bridge` | 89 | 12 (9–15) | 96 | 17 (4–30) |
+| `via`, answered in words | 87 | 9 | 90 | 9 |
+| `via`, asked `via` | 96 | **43** (37–49) | 97 | **48** (43–53) |
+| `drop` | 88 | 9 | 92 | 20 (9–30) |
+
+With 10 held-out facts a fact is 10 points, so the arms answered
+straight in words do not differ: 9–20%. The line is not internalised:
+once it is dropped, the fact no longer comes out, even in the `via`
+question (0%). At this size a fact seen only in digits comes out in
+words when the model writes the digits first, and only then.
+
+    python -m experiments.notation.run --arm drop --seed 0 --lang en --skills add_small,mul_table --table 12 --out experiments/notation/results/v2/drop_en_s0.json

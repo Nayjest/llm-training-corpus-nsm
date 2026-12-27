@@ -35,3 +35,71 @@ Written by `python -m experiments.notation.analyze` from `results/`. Exact match
 | words | 2 | 99.2 (98–100) | 97.7 (96–99) | 100.0 (100–100) | 91.9 (90–94) |
 | bridge | 2 | 99.9 (100–100) | 99.4 (99–100) | 100.0 (100–100) | 90.7 (90–92) |
 | via | 2 | 99.7 (99–100) | 99.3 (99–100) | 100.0 (100–100) | 97.2 (97–97) |
+
+## 2. Dropping the `via` line, products of 2 to 12 (uk)
+
+### held out, in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 88.7 (79–99) | 12.1 (9–15) |
+| via | 2 | 86.9 (87–87) | 9.2 (9–9) |
+| drop | 2 | 87.7 (84–91) | 9.2 (9–9) |
+
+### shown in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| via | 2 | 99.5 (99–100) | 100.0 (100–100) |
+| drop | 2 | 100.0 (100–100) | 100.0 (100–100) |
+
+### held out, via digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 0.0 (0–0) | 0.0 (0–0) |
+| via | 2 | 95.5 (94–97) | 42.7 (37–49) |
+| drop | 2 | 0.0 (0–0) | 0.0 (0–0) |
+
+### held out, in digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| via | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| drop | 2 | 100.0 (100–100) | 100.0 (100–100) |
+
+## 2. Dropping the `via` line, products of 2 to 12 (en)
+
+### held out, in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 96.3 (95–97) | 16.9 (4–30) |
+| via | 2 | 89.5 (84–95) | 9.2 (9–9) |
+| drop | 2 | 91.6 (88–96) | 19.5 (9–30) |
+
+### shown in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| via | 2 | 99.9 (100–100) | 99.9 (100–100) |
+| drop | 2 | 97.8 (96–100) | 100.0 (100–100) |
+
+### held out, via digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 0.0 (0–0) | 0.0 (0–0) |
+| via | 2 | 96.6 (96–97) | 48.1 (43–53) |
+| drop | 2 | 0.0 (0–0) | 0.0 (0–0) |
+
+### held out, in digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| via | 2 | 100.0 (100–100) | 100.0 (100–100) |
+| drop | 2 | 100.0 (100–100) | 100.0 (100–100) |
