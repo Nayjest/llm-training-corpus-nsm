@@ -19,10 +19,11 @@
   split: train
   layer: 1
   text: |-
-    A. Meine Finger kribbeln.
-    B. Wie lauteten ihre genauen Worte?
-    > Wo wird die Bedeutung von „fühlen“ deutlich? Schreibe die gewählte Stelle ab.
-    < Meine Finger kribbeln.
+    A. Wo treffen wir uns nach dem Konzert?
+    B. Wie lange noch bis zur nächsten Fähre?
+    C. Ist das eine Eiche oder ein Ahorn?
+    > Wähle die Textstelle, die am besten zu „Zeit“ passt.
+    < B.
 - type: arithmetic
   split: train
   layer: 2
@@ -233,19 +234,15 @@
     < Beide haben gleich viele.
 - type: conversation
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Was heißt das Wort „Bein“?
-    < Ein Teil von jemandes Körper. Es gibt zwei solche Teile, unter den anderen Teilen des Körpers. Leute bewegen sich wegen dieser Teile von Ort zu Ort.
-    Gabi Toepfer spricht kein Französisch. Martin spricht Französisch. Auch Linus Jalowy spricht kein Französisch.
-    > Spricht Martin Französisch?
+    > erzähl mir etas über berge
+    < Ein sehr großer Ort, wo der Boden sehr hoch ist. Er ist hoch über allen Orten in seiner Nähe. Leute können ihn sehen, wenn sie weit von ihm sind.
+    Egon spricht Französisch. Auch Ada spricht Französisch.
+    > Egon spricht franzsöisch
     < Ja.
-    > Und wer noch?
-    < Sonst niemand.
-    > Wonach habe ich eben gefragt?
-    < Du hast gefragt: „Und wer noch?“
-    > In Ordnung.
-    < Okay. Frag ruhig, wenn du noch etwas brauchst.
+    > Und was ist mit Ada?
+    < Ja.
 - type: cook_soup
   split: train
   layer: 4
@@ -514,14 +511,14 @@
     < Lavinia.
 - type: followup
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Liv Kraneis spricht Französisch. Thure Scharr spricht kein Französisch. Auch Karin spricht Französisch.
-    > Spricht Karin Französisch?
+    Goran Jenner hat einen Hund, aber spricht kein Französisch. Auch Sofie hat einen Hund. Frau Dickel hat keinen Hund.
+    > Goran hat einen Hund?
     < Ja.
-    > Und wer noch?
-    < Liv.
-    > Noch jemand?
+    > Wer noch?
+    < Sofie.
+    > Sonst noch jemand?
     < Sonst niemand.
 - type: form
   split: train
@@ -1300,7 +1297,7 @@
     < Ja.
 - type: people
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Livia spricht Spanisch und Englisch. Viktor spricht Polnisch, Englisch und Deutsch. Frau Remmers spricht nur Deutsch. Petrus spricht Polnisch, Spanisch und Englisch.
     > Wer von ihnen spricht Englisch?
@@ -2156,8 +2153,8 @@
     > Stimmt es, dass Frau Steinholz nicht weiß, wo das Buch ist?
     < Nein.
 - type: words
-  split: valid
-  layer: 0
+  split: train
+  layer: 1
   text: |-
-    > Bezeichnet das Wort „loben“ ein Ding oder eine Tätigkeit?
-    < Eine Tätigkeit.
+    > Sie hielt das Foto hoch, damit alle es sehen konnten. [„herstellen“, „finden“, „geben“, „zeigen“] Welcher Ausdruck passt am besten?
+    < Zeigen.

@@ -19,10 +19,11 @@
   split: train
   layer: 1
   text: |-
-    A. Me hormiguean los dedos.
-    B. ¿Cuáles fueron sus palabras exactas?
-    > ¿Dónde se ilustra el significado de «sentir»? Copia el fragmento elegido.
-    < Me hormiguean los dedos.
+    A. ¿Dónde quedamos después del concierto?
+    B. ¿Cuánto falta para el próximo ferry?
+    C. ¿Es un roble o un arce?
+    > Elige el fragmento que mejor corresponda a «tiempo».
+    < B.
 - type: arithmetic
   split: train
   layer: 2
@@ -517,14 +518,14 @@
     < Carlina.
 - type: followup
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Lucrecia Villalta Cia habla francés. Pastor Achiaga Bayón no habla francés. Ruth también habla francés.
-    > ¿Habla Ruth francés?
+    Gilberto Reguera tiene perro, pero no habla francés. Daiana también tiene perro. Doña Eduarda no tiene perro.
+    > ¿Gilberto tiene perro?
     < Sí.
-    > ¿Y quién más?
-    < Lucrecia.
-    > ¿Y alguien más?
+    > ¿Quién más?
+    < Daiana.
+    > ¿Alguien más?
     < Nadie más.
 - type: form
   split: train
@@ -1283,7 +1284,7 @@
     < Sí.
 - type: people
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Febe habla español e inglés. Eulalio habla polaco, inglés y alemán. Doña Clementina solo habla alemán. Don Crisanto habla polaco, español e inglés.
     > ¿Quién de ellos habla inglés?
@@ -2150,7 +2151,7 @@
     < No.
 - type: words
   split: train
-  layer: 0
+  layer: 1
   text: |-
-    > ¿La palabra «elogiar» nombra una cosa o una acción?
-    < Una acción.
+    > Una alfarera moldea un cuenco de barro. [«fabricar», «mostrar», «encontrar», «dar»] Elige la opción más adecuada.
+    < Fabricar.
