@@ -30,3 +30,37 @@ attribution material only.
 
 See [training](../training/README.md#external-books) for the configs
 and evaluation procedure.
+
+## Additional editions
+
+See the [coverage review](COVERAGE.md), [reading guide](READING.md) and
+[edition catalog](quality/catalog.tsv). Only the training manifest is
+selected by the two book configs. Other texts under study/ have their
+own [study index](quality/study.jsonl) and are excluded by default.
+Catalog-only entries have an empty clean path. There is no bulk inclusion
+of downloads, unreviewed archive uploads or local caches.
+
+Keep each text with its credit in [attribution.tsv](quality/attribution.tsv),
+including the original title, creators, source, applicable license and
+changes. Rights vary by territory and edition. The texts were converted
+to UTF-8, and selections omit material such as navigation, figures,
+tables, notes and source boilerplate as specified for each edition.
+Modern introductions, third-party illustrations and facsimiles are not
+included in the historical additions. Online transcriptions are credited
+through their source pages. Project Gutenberg editions retain the
+historical text without the site's header and footer.
+
+The selected Creative Commons texts retain their respective licenses.
+Attribution is required. NC restricts use to noncommercial purposes and
+SA requires applicable share-alike terms for distributed adaptations.
+The conditions are per work. No endorsement is implied. See the linked
+license texts and their warranty disclaimers. The study collection
+includes personal accounts of war, displacement, disability and loss.
+Consider privacy and the risk of reproducing personal details before
+any reuse.
+
+The Hurricane Ian case consists of historical U.S. National Weather
+Service discussions and a post-event critique, with the original dates.
+The URLs for all six sources appear in its training entry. The case
+omits current advisories, illustrations, seals and third-party material.
+See the [NWS information policy](https://www.weather.gov/disclaimer).

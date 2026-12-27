@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import json
 import math
 import os
@@ -40,6 +41,36 @@ class Bundled(unittest.TestCase):
             self.assertEqual(row["text_qa"], "pass")
             path = books.inside(root, row["clean_path"])
             self.assertEqual(common.sha256(path), row["clean_sha256"], row["document_id"])
+
+    def test_book_catalog_separates_study_files_and_preserves_credits(self):
+        root = common.REPO / "civilization_books"
+        quality = root / "quality"
+        with (quality / "catalog.tsv").open(encoding="utf-8", newline="") as f:
+            catalog = list(csv.DictReader(f, delimiter="\t"))
+        with (quality / "attribution.tsv").open(encoding="utf-8", newline="") as f:
+            credits = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual(len(catalog), len({r["document_id"] for r in catalog}))
+        index = {r["document_id"]: r for r in catalog}
+        included = []
+        for tier, name in (("default", "training"), ("study", "study")):
+            for row in common.read_jsonl(quality / f"{name}.jsonl"):
+                doc = row["document_id"]
+                included.append(doc)
+                self.assertEqual(index[doc]["distribution"], tier, doc)
+                self.assertEqual(index[doc]["clean_path"], row["clean_path"], doc)
+                self.assertEqual(index[doc]["clean_sha256"], row["clean_sha256"], doc)
+                if tier == "study":
+                    self.assertFalse(row["selected_for_training"], doc)
+                    self.assertNotEqual(row["training_eligibility"], "eligible", doc)
+                    path = books.inside(root, row["clean_path"])
+                    self.assertEqual(common.sha256(path), row["clean_sha256"], doc)
+                else:
+                    self.assertNotIn("-NC", row["license"], doc)
+                    self.assertNotIn("-SA", row["license"], doc)
+        self.assertCountEqual(included, [r["document_id"] for r in credits])
+        self.assertCountEqual(included, [r["document_id"] for r in catalog if r["clean_path"]])
+        for row in catalog:
+            self.assertEqual(bool(row["clean_path"]), row["distribution"] != "catalog")
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])

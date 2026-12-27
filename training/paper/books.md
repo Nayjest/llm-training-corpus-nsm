@@ -59,9 +59,9 @@ done
 
 ## Input measurements
 
-The [quality-filtered training index](../../civilization_books/quality/training.jsonl) yielded 170
-documents from 68 books. Of 135,349 chunks, 135,329 contain a word
-and 64–510 content tokens. We reserved 2,707 and left 132,622 for
+The [quality-filtered training index](../../civilization_books/quality/training.jsonl) yielded 291
+documents from 188 books. Of 168,113 chunks, 168,069 contain a word
+and 64–510 content tokens. We reserved 3,371 and left 164,698 for
 sampling. Tokens per word exclude separators. For NSM we counted
 train records that fit, and for books we counted the whole selected
 text before the minimum length filter. See [measurements and hashes](book-costs.json).
@@ -69,13 +69,13 @@ text before the minimum length filter. See [measurements and hashes](book-costs.
 | language | NSM tokens/word | book tokens/word | ratio | usable chunks | held out | NSM dropped |
 |---|---:|---:|---:|---:|---:|---:|
 | de | 3.10 | 3.17 | 1.02 | 99.983% | 232 | 215 |
-| en | 1.85 | 2.28 | 1.24 | 99.982% | 1,532 | 61 |
-| es | 1.90 | 2.25 | 1.18 | 99.989% | 189 | 62 |
-| fr | 2.94 | 2.92 | 0.99 | 99.983% | 357 | 374 |
+| en | 1.85 | 2.30 | 1.24 | 99.973% | 1,984 | 61 |
+| es | 1.90 | 2.25 | 1.18 | 99.990% | 203 | 62 |
+| fr | 2.94 | 2.92 | 0.99 | 99.984% | 369 | 374 |
 | pl | 2.19 | 2.70 | 1.24 | 100.000% | 295 | 58 |
-| uk | 2.27 | 2.77 | 1.22 | 100.000% | 102 | 58 |
+| uk | 2.27 | 2.93 | 1.29 | 99.922% | 288 | 58 |
 
-The highest ratio was 1.24. We kept `bpe8k-d0.18.0-chat-digits`
+The highest ratio was 1.29. We kept `bpe8k-d0.18.0-chat-digits`
 unchanged. Its merges were learned before German and French entered
 the release. Both languages cost more tokens per NSM word and lose
 more NSM records at 512, even in the control. Compare each language
