@@ -97,6 +97,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Chat turns](docs/proposals/chat-turns.md) | accepted, being built: records for the turns the chat-phase models fail on — a bare «Чому?», «А Катя?» and «А хто ще?», arithmetic in digits, and openings with no text |
 | [Chat gaps](docs/proposals/chat-gaps.md) | accepted, built in datasets 0.16.0 and 0.17.0: what the 0.13.0 chat models still get wrong — facts in every shape, what the corpus knows about a thing asked with no text, typed input and typos, questions about the chat, steps for two operations and sums in words, and benching chats in real turns |
 | [Translation](docs/proposals/translation.md) | accepted, built in datasets 0.18.0: records with two languages — a scene told in one language and translated into another, questions in another language than the text, a language switch in a conversation, and words and meanings across languages, built on the same scene each language draws from one seed |
+| [Dialogue](docs/proposals/dialogue.md) | accepted, being built: towards a sane dialogue with the corpus we have: what #431's books would and would not change, and four levers, each with a cheap experiment: many wordings of every question, answering from the text and not the world, one model size up, longer conversations |
 | [Graph in the explorer](docs/proposals/explorer-graph.md) | built: the explorer's Graph tab — why an answer is given (or not), where each fact comes from, what if a file or sentence is taken away |
 
 ## 1. Why
