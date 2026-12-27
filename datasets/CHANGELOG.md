@@ -13,6 +13,36 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.20.0 - 2026-12-27
+
+The probe's held-out facts kept out of train in every form, and German
+and French brought level with the other languages.
+
+- **Held-out facts, in steps too**
+  ([#432](https://github.com/Nayjest/llm-training-corpus-nsm/pull/432)).
+  A record goes to `probe` when its text shows 3 + 4, 2 + 6 or 6 × 7
+  anywhere: in a step («4+3=7» in a ring, «7 - 4 = 3» in an answer),
+  said in words («сім мінус три»), or as a symbolic record's own problem
+  in any form («Помнож шість на сім»). About 160 records a language
+  move from `train` and `valid` to `probe`; no record's text changes.
+- **German questions in the Perfekt**
+  ([#429](https://github.com/Nayjest/llm-training-corpus-nsm/pull/429)).
+  Questions about a story, and answers that retell an event, are in the
+  Perfekt, the narration stays in the Präteritum; «kein» for a first
+  mention in a negative clause, and a title in the dative after «mit».
+  Other languages change only in their records that ask or answer in
+  German.
+- **German and French, level with the others**
+  ([#435](https://github.com/Nayjest/llm-training-corpus-nsm/pull/435)).
+  Their own holidays (Heiligabend, Nikolaustag; l'Épiphanie, le
+  réveillon), so de and fr tell 137 scenarios like en, pl and uk; German
+  and French surnames grow from about 1,700 to 6,000 and first names to
+  820 a gender; German reported speech in the Konjunktiv; a question
+  quoted later in a chat is that turn character for character, in every
+  language. A scenario of children alone (`children: true`) never names
+  them as adults. en, es, pl and uk change only in their records with
+  two languages and in chat quotes.
+
 ## 0.19.0 - 2026-12-27
 
 German and French.
