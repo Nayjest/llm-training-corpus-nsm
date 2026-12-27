@@ -1153,6 +1153,23 @@ the request among the grammar's, naming the language translated into
 and no other, and a question after the text among the scene's in the
 record's own language, answered as that telling answers it.
 
+Then records with no text: a card's word into another language,
+answered with the word that language gives the card; a word of another
+language explained, with this language's word and then the card's
+explication; and the language a sentence of a scene is in. A word two
+cards of a language share is asked in neither way, nor one in another
+script than the language's own («ASCII»).
+
+```text
+> Explain the Spanish word “año”.
+< Year. A long time of very many days, one day after another. In this time, there is a time when it is cold, there is a time when it is warm. After this time, there is another time like it, the same things happen in it.
+```
+
+```text
+> W jakim języku jest to zdanie: „Is Michael hungry?”
+< Po angielsku.
+```
+
 One story or talk in ten of the other types is asked in two languages
 (`translate.crossed`): its text in its file's language and its questions
 and answers in another, or its text in another and its questions and

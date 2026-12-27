@@ -4778,12 +4778,20 @@ def translations(lang: Language) -> list[str]:
     the scene's questions or answers in one language, answered by the
     same one in the other; a question after the text is one of the
     scene's in the record's own language, answered as that telling
-    answers it; and no marker or slot is left."""
+    answers it; and no marker or slot is left. A word asked of is a
+    card's word in its language and no other card's, answered with that
+    card's word in the language asked for, and explained with this
+    language's word and the card's explication; a sentence whose
+    language is asked is one of a scene's in that language, answered as
+    this language names it."""
     T, spec = translate_records, lang.translate
     named = spec["languages"]
     found = []
     for t, text in T.records(roster.marked(lang)):
         where = f"translate {t.draw} ({t.source} to {t.target}, {t.shape})"
+        if t.shape in ("word", "means", "which"):
+            found += worded_back(lang, t, text, where)
+            continue
         said_src, said_dst = T.tellings(t)
         src, dst = forms.body(said_src), forms.body(said_dst)
         asked_src, asked_dst = forms.pairs(said_src), forms.pairs(said_dst)
@@ -4825,6 +4833,35 @@ def translations(lang: Language) -> list[str]:
         if names_it != {t.target}:
             found.append(f"{where}: the request names {sorted(names_it)}, not {t.target}")
     return found
+
+
+def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
+    """A record with no text (`translate.worded`) read back from its two
+    lines: the quoted word or sentence, then what answers it."""
+    T, named = translate_records, lang.translate["languages"]
+    lines = text.split("\n")
+    quoted = re.findall(r"[«„“](.+)[»”]", lines[0])
+    if len(lines) != 2 or len(quoted) != 1:
+        return [f"{where}: not one request quoting one thing, then its answer: «{text}»"]
+    said = quoted[0]
+    if t.shape == "which":
+        whose = [c for c in Language.available() if t.scenario in T._scenarios(c, c)
+                 and {said, said + "."} & set(T.which_sentences(replace(t, source=c)))]
+        expect = f"< {capitalized(named[t.source]['in'])}."
+        return ([] if whose == [t.source] and lines[1] == expect
+                else [f"{where}: «{said}» is no sentence of its scene in {t.source} alone, "
+                      f"or its language is not named: «{lines[1]}»"])
+    cards = [card for card, w in T._words(t.source).items() if w == said]
+    if len(cards) != 1:
+        return [f"{where}: «{said}» is the word of {len(cards)} cards in {t.source}"]
+    w = T._words(t.target)[cards[0]]
+    expect = (f"< {capitalized(w)}." if t.shape == "word"
+              else f"< {capitalized(w)}. {T._explained(t.target)[cards[0]]}")
+    asked = named[t.target] if t.shape == "word" else named[t.source]
+    made = {T._said(r.format(w=said, **{"in": asked["in"]}, into=asked.get("into", asked["in"]),
+                             of=asked.get("of", "")), said) for r in lang.translate[t.shape]}
+    return ([] if lines[1] == expect and lines[0][2:] in made
+            else [f"{where}: «{lines[0]}» answered «{lines[1]}», not «{expect[2:]}»"])
 
 
 def conversing(lang: Language) -> list[str]:

@@ -47,6 +47,10 @@ def foreign(code: str, text: str) -> bool:
 def parts(code: str, t, text: str) -> list[tuple[str, str]]:
     """(language, text) for each part of a record."""
     lines = text.split("\n")
+    if t.shape in translate.WORDED:
+        quoted = QUOTED.search(lines[0][2:]).group(1)
+        answer = code if t.shape in ("means", "which") else t.target
+        return [(code, lines[0][2:].replace(quoted, "")), (t.source, quoted), (answer, lines[1][2:])]
     if t.shape == "say":
         quoted = QUOTED.search(lines[0][2:]).group(1)
         return [(code, lines[0][2:].replace(quoted, "")), (t.source, quoted), (t.target, lines[1][2:])]
@@ -58,12 +62,12 @@ def parts(code: str, t, text: str) -> list[tuple[str, str]]:
 class Records(unittest.TestCase):
     def test_both_ways_with_every_other_language(self):
         for code in LANGS:
-            ways = Counter((t.source, t.target) for t, _ in records(code))
+            ways = Counter((t.source, t.target) for t, _ in records(code) if t.shape in translate.SHAPES)
             others = [c for c in LANGS if c != code]
             self.assertEqual(set(ways), {(code, o) for o in others} | {(o, code) for o in others}, code)
             self.assertLess(max(ways.values()), 1.2 * min(ways.values()), code)
             shapes = Counter(t.shape for t, _ in records(code))
-            self.assertEqual(set(shapes), set(translate.SHAPES), code)
+            self.assertEqual(set(shapes), set(translate.SHAPES) | set(translate.WORDED), code)
 
     def test_each_part_in_its_own_script(self):
         for code in LANGS:
@@ -78,7 +82,7 @@ class Records(unittest.TestCase):
 
     def test_some_texts_are_asked_of_after(self):
         for code in LANGS:
-            texts = [text for t, text in records(code) if t.shape != "say"]
+            texts = [text for t, text in records(code) if t.shape in ("ask", "after")]
             after = [text for text in texts if len(text.split("\n")) > 3]
             self.assertGreater(len(after), 0.35 * len(texts), code)
             self.assertLess(len(after), 0.65 * len(texts), code)
@@ -99,6 +103,17 @@ class Check(unittest.TestCase):
         with mock.patch.object(translate, "records", lambda lang: swapped):
             found = validate.translations(uk)
         self.assertEqual(len([f for f in found if "the request names" in f]), len(first))
+
+    def test_finds_another_word(self):
+        en = Language.load("en")
+        words = [(t, text) for t, text in records("en") if t.shape in ("word", "means")][:30]
+        moved = [(t, text.split("\n")[0] + "\n" + words[(i + 1) % 30][1].split("\n")[1])
+                 for i, (t, text) in enumerate(words)]
+        with mock.patch.object(translate, "records", lambda lang: moved):
+            found = validate.translations(en)
+        self.assertEqual(len(found), len([1 for i, (t, _) in enumerate(words)
+                                          if words[(i + 1) % 30][0].seed != t.seed
+                                          or words[(i + 1) % 30][0].shape != t.shape]))
 
     def test_finds_another_scene(self):
         uk = Language.load("uk")
