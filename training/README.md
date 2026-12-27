@@ -240,7 +240,7 @@ themselves are not in the repository until they are made.
 [`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
 on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
-Since #413 both read the main model's skills recipe on top of variant C:
+Since #414 both read the main model's skills recipe on top of variant C:
 30 epochs of text and the skills of `nsm.core.symbolic`, 128,000
 records each, under the strict gate, in digits and in words (`qwen3-s`,
 F27), with every digit a token of its own. A skill row is read in the
