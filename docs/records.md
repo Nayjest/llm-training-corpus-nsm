@@ -2533,7 +2533,13 @@ its own data:
   makes; how many vowels the word has; which of two words comes first
   in a dictionary;
 - a name that says what a thing is for: what «цукорниця» is for («Для
-  цукру»), and what a vessel for sugar is called («Цукорниця»).
+  цукру»), and what a vessel for sugar is called («Цукорниця»)
+- which of four expressions fits a short context (`fit`). Each entry in
+  [the sets of four](../nsm/core/facts/word_choice.yaml) has its own
+  clue under `words.clues`. The choices come from the language's
+  headwords and the local forms of primitives and aliases. Each is the
+  answer once. [Applications](#applications) also ask in the reverse
+  direction. Both directions of a clue stay in the same split.
 
 So the records differ in number from language to language, about
 1,000 each:
@@ -2762,11 +2768,54 @@ numbers in words, the two skills left out, streaming fresh records for training,
 format token costs, the trainability screen and the benchmarks are in
 [Symbolic](symbolic.md).
 
+## Applications
+
+`application` (`nsm/core/application.py`) asks which of two to four
+passages fits a concept. The first 57 concepts come from the words missing from
+the English 0.6.0 training split in the category-balanced top 200 from
+the book corpus. The first 15 and the remaining 42 are listed in
+[`test_application.py`](../nsm/test_application.py). The layers follow
+dependencies, independently of frequency rank. See
+[book vocabulary](book-vocabulary.md) for all 200 targets and the coverage audit.
+
+```text
+A. Ми зняли з полиці дві книжки, а три залишили там.
+B. Учора в кімнаті було чотири стільці, а сьогодні шість.
+> Де кількість речей збільшилася?
+< B.
+```
+
+Each family in [the facts](../nsm/core/facts/application.yaml) groups
+roles with distinct questions. For each role the language supplies one
+question and two situations in `grammar.yaml`. Crossing the situations
+of each pair of roles gives four records. Each role is the answer once
+in each position. The same two situations never reappear together,
+even in reverse order. The layer covers the two roles and the family's
+background concepts. As in other records, the definitions of that layer
+come first. The usage audit credits the concept named by the question
+and explicit mentions in the situations. Each question has its own
+sample, as each operation does for the clock.
+
+The other questions ask for the passage that best illustrates a
+headword. The sources are `words.clues` (inverse word choice),
+`words.practice` (extra practice for twelve terms) and `words.unseen`
+(validation). The validator reads the options and the question from
+the text alone. It checks the letter or the full passage as requested.
+The fit of each authored example to its role requires editorial review
+in each language.
+
+```text
+A. We timed the same pendulum twice, changing only the length of the string.
+B. Plate tectonics explains why continents drift and mountains rise.
+> Which passage best illustrates “an experiment”? Copy the chosen passage.
+< We timed the same pendulum twice, changing only the length of the string.
+```
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 551 of them
-from level 0.5 to level 7, and 68 deeper explications (see [Concepts,
+language's own NSM. There are 641 concept cards with an explication
+from level 0.5 to level 7, and 88 deeper explications (see [Concepts,
 levels and areas](concepts.md)).
 Each card is asked with its word quoted in each of the language's three
 frames of `define`, and the definition answers; the definition said,

@@ -317,7 +317,7 @@
 - {id: fly_plane, says: [airplane]}
 - {id: swim, says: [water, MOVE]}
 - {id: play_guitar, says: [song, hand]}
-- {id: speak_french, says: [language, SAY]}
+- {id: speak_french, says: [language, SAY, speak]}
 - {id: play_outside, says: [play]}
 - {id: play_home, says: [play, home, toy]}
 - {id: advise_warm, says: [SAY, cold, dress, warm]}
@@ -756,9 +756,9 @@
 - {id: logic:choir, says: [choir, sing, PEOPLE]}
 - {id: logic:dog, says: [dog]}
 - {id: logic:read, says: [read, day]}
-- {id: logic:french, says: [language, SAY]}
+- {id: logic:french, says: [language, SAY, speak]}
 - {id: logic:town, says: [town, LIVE]}
-- {id: logic:early, says: [wake_up, morning]}
+- {id: logic:early, says: [wake_up, morning, early]}
 - {id: logic:rule, says: [rule, SAY, TRUE, KNOW, NOT]}
 - {id: logic:unknown, says: [KNOW, NOT]}
 - {id: ask:true_of_all, says: [TRUE, PEOPLE]}
@@ -874,7 +874,7 @@
 # against the exact value; the kind, the rule, what is worked out, a
 # trip's ride, a span's units, and what is asked
 - {id: estimate:round, says: [round_off, number, hundred, thousand]}
-- {id: estimate:round_rule, says: [round_off, NEAR, half, MORE]}
+- {id: estimate:round_rule, says: [round_off, NEAR, half, MORE, zero]}
 - {id: estimate:calc, says: [estimate, number]}
 - {id: estimate:add, says: [add]}
 - {id: estimate:sub, says: [subtract]}
@@ -907,7 +907,7 @@
 # the kind, the works, what a work does, how places lie in each other,
 # the groups, the rule of managing through others, and what is asked
 - {id: people:person, says: [work, age, year]}
-- {id: people:speak, says: [language, SAY]}
+- {id: people:speak, says: [language, SAY, speak, common]}
 - {id: people:doctor, says: [doctor]}
 - {id: people:teacher, says: [teacher]}
 - {id: people:cook, says: [cook]}
@@ -996,7 +996,7 @@
 # directions, and what is asked
 - {id: geography:capital, says: [capital, town, country]}
 - {id: geography:continent, says: [continent, country]}
-- {id: geography:speaks, says: [language, SAY, country]}
+- {id: geography:speaks, says: [language, SAY, country, speak]}
 - {id: geography:direction, says: [SIDE, town]}
 - {id: geography:north, says: [north]}
 - {id: geography:south, says: [south]}
@@ -1092,7 +1092,7 @@
 - {id: words:last_letter, says: [letter, WORDS, AFTER]}
 - {id: words:letters, says: [letter, WORDS, MUCH, number]}
 - {id: words:many, says: [ONE, MUCH, number]}
-- {id: words:kind, says: [WORDS, SOMETHING, DO]}
+- {id: words:kind, says: [WORDS, SOMETHING, DO, action]}
 - {id: words:sentence_words, says: [sentence, WORDS, MUCH, number]}
 - {id: words:is_question, says: [sentence, question]}
 - {id: words:after, says: [letter, alphabet, AFTER]}
@@ -1106,6 +1106,7 @@
 # a name that says what a thing is for: what people want to do with it
 - {id: words:for_what, says: [name, WORDS, SOMETHING, WANT, DO]}
 - {id: words:called, says: [name, WORDS, SOMETHING, WANT]}
+- {id: words:fit, says: [mean, WORDS, choose]}
 # spelling records (core/spelling.py): what each question asks; a name
 # asked about says `name`, a surname also `surname` (the question calls
 # it so: «прізвище «Федорчук»»), a word of the lexicon its own object or
@@ -1144,7 +1145,7 @@
 - {id: symbolic:sub_column, says: [number, subtract, write]}
 - {id: symbolic:div_steps, says: [divide, number, write]}
 - {id: symbolic:mul_as_add, says: [add, number, turn, write]}
-- {id: symbolic:binary_trace, says: [number, write]}
+- {id: symbolic:binary_trace, says: [number, write, zero]}
 - {id: symbolic:powers_trace, says: [number, power, write]}
 - {id: symbolic:binary_dec, says: [decimal, number, write]}
 - {id: symbolic:powers_two, says: [number, power, write]}
@@ -1203,32 +1204,32 @@
 - {id: symbolic:hex_dec, says: [decimal, number, write]}
 - {id: symbolic:primes_list, says: [divide, number, write]}
 - {id: symbolic:partition, says: [divide, number, write]}
-- {id: symbolic:bits_bytes, says: [number, write]}
+- {id: symbolic:bits_bytes, says: [number, write, zero]}
 - {id: symbolic:shift_byte, says: [half, multiply, number, write]}
 - {id: symbolic:paren_balance, says: [number, write]}
 - {id: symbolic:paren_eval, says: [add, number, subtract, write]}
 - {id: symbolic:paren_expr, says: [add, multiply, number, write]}
 - {id: symbolic:count_words, says: [number, SAY, WORDS, write]}
-- {id: symbolic:continue_count_words, says: [AFTER, number, SAY, WORDS, write]}
-- {id: symbolic:add_small_words, says: [add, number, SAY, WORDS, write]}
+- {id: symbolic:continue_count_words, says: [AFTER, number, SAY, WORDS, write, zero]}
+- {id: symbolic:add_small_words, says: [add, number, SAY, WORDS, write, zero]}
 - {id: symbolic:add_100_words, says: [add, number, SAY, WORDS, write]}
-- {id: symbolic:sub_small_words, says: [number, SAY, subtract, WORDS, write]}
-- {id: symbolic:compare_words, says: [less, number, SAY, thousand, WORDS, write]}
+- {id: symbolic:sub_small_words, says: [number, SAY, subtract, WORDS, write, zero]}
+- {id: symbolic:compare_words, says: [less, number, SAY, thousand, WORDS, write, zero]}
 - {id: symbolic:mul_table_words, says: [multiply, number, SAY, WORDS, write]}
-- {id: symbolic:div_rem_words, says: [divide, number, SAY, WORDS, write]}
-- {id: symbolic:div_mod_words, says: [divide, number, SAY, WORDS, write]}
+- {id: symbolic:div_rem_words, says: [divide, number, SAY, WORDS, write, zero]}
+- {id: symbolic:div_mod_words, says: [divide, number, SAY, WORDS, write, zero]}
 - {id: symbolic:mul_tens_words, says: [hundred, multiply, number, SAY, thousand, WORDS, write]}
 - {id: symbolic:digit_sum_words, says: [add, number, SAY, thousand, WORDS, write]}
 - {id: symbolic:is_prime_words, says: [number, SAY, WORDS, write]}
-- {id: symbolic:add_column_words, says: [add, number, SAY, WORDS, write]}
-- {id: symbolic:sub_column_words, says: [number, SAY, subtract, WORDS, write]}
+- {id: symbolic:add_column_words, says: [add, number, SAY, WORDS, write, zero]}
+- {id: symbolic:sub_column_words, says: [number, SAY, subtract, WORDS, write, zero]}
 - {id: symbolic:progressions_words, says: [AFTER, number, rule, SAY, thousand, WORDS, write]}
 - {id: symbolic:add_ones_words, says: [add, number, SAY, WORDS, write]}
-- {id: symbolic:mixed_addsub_words, says: [add, number, SAY, subtract, WORDS, write]}
+- {id: symbolic:mixed_addsub_words, says: [add, number, SAY, subtract, WORDS, write, zero]}
 - {id: symbolic:powers_small_words, says: [hundred, number, power, SAY, thousand, WORDS, write]}
 - {id: symbolic:powers_two_words, says: [hundred, number, power, SAY, thousand, WORDS, write]}
 - {id: symbolic:powers_trace_words, says: [hundred, multiply, number, power, SAY, thousand, WORDS, write]}
-- {id: symbolic:digit_prod_words, says: [hundred, multiply, number, SAY, thousand, WORDS, write]}
+- {id: symbolic:digit_prod_words, says: [hundred, multiply, number, SAY, thousand, WORDS, write, zero]}
 - {id: symbolic:primes_list_words, says: [divide, number, SAY, WORDS, write]}
 - {id: symbolic:precedence_expr_words, says: [add, hundred, multiply, number, SAY, subtract, WORDS, write]}
 - {id: symbolic:gcd_small_words, says: [divide, hundred, number, SAY, WORDS, write]}
@@ -1329,3 +1330,297 @@
 - {id: broke_down, says: [break]}
 - {id: took_away, says: [carry]}
 - {id: repaired, says: [repair]}
+
+# Book vocabulary in rank order. These keys name senses, not scene actions.
+- {id: book:make, says: [make]}
+- {id: book:time, says: [WHEN]}
+- {id: book:see, says: [SEE]}
+- {id: book:give, says: [give]}
+- {id: book:good, says: [GOOD]}
+- {id: book:say, says: [SAY]}
+- {id: book:way, says: [LIKE]}
+- {id: book:know, says: [KNOW]}
+- {id: book:find, says: [find]}
+- {id: book:take, says: [take]}
+- {id: book:use, says: [instrument]}
+- {id: book:great, says: [BIG]}
+- {id: book:think, says: [THINK]}
+- {id: book:part, says: [PART]}
+- {id: book:work, says: [work]}
+- {id: book:come, says: [come]}
+- {id: book:long, says: [long]}
+- {id: book:call, says: [call]}
+- {id: book:world, says: [world]}
+- {id: book:people, says: [PEOPLE]}
+- {id: book:new, says: [new]}
+- {id: book:man, says: [man]}
+- {id: book:different, says: [different]}
+- {id: book:year, says: [year]}
+- {id: book:case, says: [case]}
+- {id: book:example, says: [example]}
+- {id: book:thing, says: [SOMETHING]}
+- {id: book:place, says: [WHERE]}
+- {id: book:point, says: [point]}
+- {id: book:mean, says: [mean]}
+- {id: book:reason, says: [reason]}
+- {id: book:day, says: [day]}
+- {id: book:form, says: [emerge]}
+- {id: book:human, says: [SOMEONE]}
+- {id: book:life, says: [life]}
+- {id: book:change, says: [change]}
+- {id: book:fact, says: [fact]}
+- {id: book:need, says: [need]}
+- {id: book:number, says: [number]}
+- {id: book:high, says: [high]}
+- {id: book:question, says: [question]}
+- {id: book:end, says: [end]}
+- {id: book:word, says: [WORDS]}
+- {id: book:cause, says: [cause]}
+- {id: book:get, says: [get]}
+- {id: book:look, says: [look]}
+- {id: book:set, says: [set]}
+- {id: book:problem, says: [problem]}
+- {id: book:let, says: [let]}
+- {id: book:state, says: [state]}
+- {id: book:idea, says: [idea]}
+- {id: book:follow, says: [follow]}
+- {id: book:right, says: [right]}
+- {id: book:live, says: [LIVE]}
+- {id: book:go, says: [go]}
+- {id: book:want, says: [WANT]}
+- {id: book:small, says: [SMALL]}
+- {id: book:show, says: [show]}
+- {id: book:understand, says: [understand]}
+- {id: book:effect, says: [effect]}
+- {id: book:leave, says: [leave]}
+- {id: book:answer, says: [answer]}
+- {id: book:hand, says: [hand]}
+- {id: book:ask, says: [ask]}
+- {id: book:result, says: [outcome]}
+- {id: book:write, says: [write]}
+- {id: book:begin, says: [begin]}
+- {id: book:rule, says: [rule]}
+- {id: book:back, says: [come_back]}
+- {id: book:water, says: [water]}
+- {id: book:machine, says: [machine]}
+- {id: book:child, says: [child]}
+- {id: book:tell, says: [tell]}
+- {id: book:term, says: [term]}
+- {id: book:large, says: [BIG]}
+- {id: book:consider, says: [consider]}
+- {id: book:body, says: [BODY]}
+- {id: book:person, says: [SOMEONE]}
+- {id: book:system, says: [system]}
+- {id: book:kind, says: [KIND]}
+- {id: book:far, says: [FAR]}
+- {id: book:order, says: [order]}
+- {id: book:possible, says: [possible]}
+- {id: book:book, says: [book]}
+- {id: book:theory, says: [theory]}
+- {id: book:little, says: [LITTLE]}
+- {id: book:mind, says: [mind]}
+- {id: book:happen, says: [HAPPEN]}
+- {id: book:process, says: [process]}
+- {id: book:learn, says: [learn]}
+- {id: book:turn, says: [turn]}
+- {id: book:old, says: [old]}
+- {id: book:value, says: [value]}
+- {id: book:nature, says: [nature]}
+- {id: book:lead, says: [lead]}
+- {id: book:principle, says: [principle]}
+- {id: book:believe, says: [believe]}
+- {id: book:side, says: [SIDE]}
+- {id: book:group, says: [group]}
+- {id: book:sense, says: [sense]}
+- {id: book:science, says: [science]}
+- {id: book:power, says: [power]}
+- {id: book:control, says: [control]}
+- {id: book:produce, says: [produce]}
+- {id: book:law, says: [law]}
+- {id: book:knowledge, says: [knowledge]}
+- {id: book:put, says: [put]}
+- {id: book:level, says: [level]}
+- {id: book:try, says: [try]}
+- {id: book:whole, says: [whole]}
+- {id: book:important, says: [important]}
+- {id: book:simple, says: [simple]}
+- {id: book:model, says: [model]}
+- {id: book:general, says: [general]}
+- {id: book:individual, says: [individual]}
+- {id: book:keep, says: [keep]}
+- {id: book:speak, says: [speak]}
+- {id: book:probability, says: [probability]}
+- {id: book:difference, says: [difference]}
+- {id: book:present, says: [gift]}
+- {id: book:earth, says: [earth]}
+- {id: book:true, says: [TRUE]}
+- {id: book:language, says: [language]}
+- {id: book:data, says: [data]}
+- {id: book:fire, says: [fire]}
+- {id: book:fall, says: [fall]}
+- {id: book:method, says: [method]}
+- {id: book:object, says: [object]}
+- {id: book:exist, says: [exist]}
+- {id: book:animal, says: [animal]}
+- {id: book:head, says: [head]}
+- {id: book:door, says: [door]}
+- {id: book:draw, says: [draw]}
+- {id: book:feel, says: [FEEL]}
+- {id: book:action, says: [action]}
+- {id: book:explain, says: [explain]}
+- {id: book:name, says: [name]}
+- {id: book:variable, says: [variable]}
+- {id: book:start, says: [begin]}
+- {id: book:matter, says: [matter]}
+- {id: book:hold, says: [hold]}
+- {id: book:study, says: [study]}
+- {id: book:describe, says: [describe]}
+- {id: book:population, says: [population]}
+- {id: book:information, says: [information]}
+- {id: book:represent, says: [represent]}
+- {id: book:woman, says: [woman]}
+- {id: book:hear, says: [HEAR]}
+- {id: book:interest, says: [interest]}
+- {id: book:run, says: [run]}
+- {id: book:last, says: [last]}
+- {id: book:condition, says: [condition]}
+- {id: book:natural, says: [natural]}
+- {id: book:country, says: [country]}
+- {id: book:experience, says: [experience]}
+- {id: book:view, says: [view]}
+- {id: book:society, says: [society]}
+- {id: book:foot, says: [foot]}
+- {id: book:force, says: [force]}
+- {id: book:type, says: [type]}
+- {id: book:history, says: [history]}
+- {id: book:common, says: [common]}
+- {id: book:god, says: [god]}
+- {id: book:appear, says: [appear]}
+- {id: book:self, says: [self]}
+- {id: book:remain, says: [remain]}
+- {id: book:weight, says: [weight]}
+- {id: book:bring, says: [bring]}
+- {id: book:stand, says: [stand]}
+- {id: book:test, says: [test]}
+- {id: book:provide, says: [provide]}
+- {id: book:house, says: [house]}
+- {id: book:table, says: [table]}
+- {id: book:low, says: [low]}
+- {id: book:line, says: [line]}
+- {id: book:require, says: [require]}
+- {id: book:plant, says: [plant]}
+- {id: book:suppose, says: [would]}
+- {id: book:gene, says: [gene]}
+- {id: book:love, says: [love]}
+- {id: book:tree, says: [tree]}
+- {id: book:smoke, says: [smoke]}
+- {id: book:eye, says: [eye]}
+- {id: book:increase, says: [increase]}
+- {id: book:father, says: [father]}
+- {id: book:path, says: [path]}
+- {id: book:early, says: [early]}
+- {id: book:light, says: [light]}
+- {id: book:experiment, says: [experiment]}
+- {id: book:causal, says: [causal]}
+- {id: book:return, says: [come_back]}
+- {id: book:night, says: [night]}
+- {id: book:scientific, says: [scientific]}
+- {id: book:outcome, says: [outcome]}
+- {id: book:moment, says: [MOMENT]}
+- {id: book:open, says: [open]}
+- {id: book:war, says: [war]}
+- {id: book:diagram, says: [diagram]}
+- {id: book:move, says: [MOVE]}
+- {id: book:argument, says: [argument]}
+# Other options for contrast.
+- {id: book:cell, says: [cell]}
+- {id: book:ear, says: [ear]}
+- {id: book:sound, says: [sound]}
+- {id: book:zero, says: [zero]}
+
+# Additional vocabulary that can raise a book task above its options.
+# These are conservative scheduling bounds, including homographs. A
+# distractor affects the level but does not count as practice of a sense.
+- {id: context:clues:good, says: [soup]}
+- {id: context:clues:take, says: [pear]}
+- {id: context:clues:use, says: [coin]}
+- {id: context:clues:great, says: [reach]}
+- {id: context:clues:call, says: [plum]}
+- {id: context:clues:world, says: [continent]}
+- {id: context:clues:people, says: [square]}
+- {id: context:clues:man, says: [brother]}
+- {id: context:clues:reason, says: [minute, school]}
+- {id: context:clues:human, says: [shoe]}
+- {id: context:clues:change, says: [instrument]}
+- {id: context:clues:number, says: [free]}
+- {id: context:clues:high, says: [even, reach, shelf]}
+- {id: context:clues:question, says: [leave, train]}
+- {id: context:clues:word, says: [bird]}
+- {id: context:clues:look, says: [turn]}
+- {id: context:clues:state, says: [ice]}
+- {id: context:clues:right, says: [instrument]}
+- {id: context:clues:live, says: [leave, put, spring]}
+- {id: context:clues:leave, says: [umbrella]}
+- {id: context:clues:answer, says: [age]}
+- {id: context:clues:hand, says: [put]}
+- {id: context:clues:back, says: [step]}
+- {id: context:clues:water, says: [glass, ice, melt]}
+- {id: context:clues:child, says: [year]}
+- {id: context:clues:tell, says: [grandfather]}
+- {id: context:clues:large, says: [hold, thousand]}
+- {id: context:clues:far, says: [shop]}
+- {id: context:clues:possible, says: [bus]}
+- {id: context:clues:mind, says: [picture]}
+- {id: context:clues:happen, says: [yesterday]}
+- {id: context:clues:believe, says: [trust]}
+- {id: context:clues:side, says: [river, team]}
+- {id: context:clues:knowledge, says: [sea, year]}
+- {id: context:clues:put, says: [shelf]}
+- {id: context:clues:speak, says: [week]}
+- {id: context:clues:present, says: [birthday, sister]}
+- {id: context:clues:true, says: [check, correct]}
+- {id: context:clues:fall, says: [plum]}
+- {id: context:clues:study, says: [year]}
+- {id: context:clues:woman, says: [sister]}
+- {id: context:clues:hear, says: [even]}
+- {id: context:clues:self, says: [instrument, paint]}
+- {id: context:clues:table, says: [dinner]}
+- {id: context:clues:plant, says: [face, leave]}
+- {id: context:clues:suppose, says: [imagine, take]}
+- {id: context:clues:tree, says: [divide]}
+- {id: context:clues:father, says: [daughter]}
+- {id: context:clues:return, says: [year]}
+- {id: context:clues:night, says: [hour]}
+- {id: context:clues:move, says: [wind]}
+- {id: context:clues:sound, says: [break]}
+- {id: context:clues:example, says: [explain, tool]}
+- {id: context:clues:general, says: [rule, team]}
+- {id: context:clues:difference, says: [tooth]}
+- {id: context:clues:idea, says: [instrument]}
+- {id: context:clues:fact, says: [box]}
+- {id: context:clues:model, says: [house]}
+- {id: context:clues:society, says: [law]}
+- {id: context:clues:cell, says: [divide]}
+- {id: context:clues:ear, says: [hold]}
+- {id: context:clues:increase, says: [number]}
+- {id: context:clues:produce, says: [week]}
+- {id: context:clues:lead, says: [train]}
+- {id: context:clues:require, says: [school]}
+- {id: context:clues:provide, says: [bring]}
+- {id: context:practice:case, says: [doctor]}
+- {id: context:practice:object, says: [metal]}
+- {id: context:unseen:theory, says: [continent]}
+- {id: context:scenes:type_0, says: [seller]}
+- {id: context:scenes:consider_1, says: [buy]}
+- {id: context:scenes:principle_1, says: [pay]}
+- {id: context:scenes:interest_1, says: [work]}
+- {id: context:ask:data, says: [list]}
+- {id: context:scenes:society_1, says: [school]}
+- {id: context:ask:smoke, says: [describe]}
+- {id: context:scenes:smoke_0, says: [wood]}
+- {id: context:ask:path, says: [describe]}
+- {id: context:scenes:condition_1, says: [seed]}
+- {id: context:scenes:provide_1, says: [bring]}
+- {id: context:scenes:remain_0, says: [shelf]}
+- {id: context:scenes:remain_1, says: [carry]}
+- {id: context:scenes:information_0, says: [train]}

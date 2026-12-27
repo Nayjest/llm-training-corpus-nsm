@@ -268,6 +268,8 @@ def stem(word: str, code: str) -> str:
     «винайти» → «винай» finds «винайшов»; English keeps the token,
     "invent" finds "invented"."""
     token = max(WORD.findall(word.lower()), key=len)
+    if code == "fr" and token == "boucle":
+        return "boucl"  # boucle, boucles, boucler, etc., but not bouche (mouth)
     cut = Language.load(code).stem_cut
     return token[:max(4, len(token) - cut)] if cut else token
 
@@ -356,6 +358,12 @@ def split_of(item: Item, held: Held) -> str:
     different splits."""
     if held.shows(item):
         return "probe"
+    # A passage is either withheld in every position and every language,
+    # or practice, including its inverse (choose a word given the passage).
+    if "book:validation" in item.tags:
+        return "valid"
+    if "book:practice" in item.tags:
+        return "train"
     if item.type == "meaning":
         return "train"
     text = item.plain or item.text
@@ -493,6 +501,7 @@ def size_table(stats: dict) -> str:
     row("word records", lambda s: num(s["types"].get("words", 0)))
     row("spelling records", lambda s: num(s["types"].get("spelling", 0)))
     row("symbolic records", lambda s: num(s["types"].get("symbolic", 0)))
+    row("application records", lambda s: num(s["types"].get("application", 0)))
     row("definition records", lambda s: num(s["types"].get("meaning", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("translation records", lambda s: num(s["types"].get("translate", 0)))
@@ -593,7 +602,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`, the text told with names.yaml's names; a counted record (clock or calendar) by the direct question it ends with; a card's definitions never do) |
+| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, using the final direct question for counted clock and calendar records. |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |

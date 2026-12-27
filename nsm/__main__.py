@@ -118,6 +118,7 @@ Record types:
            and many, thing or action, words of a sentence, a question or
            not; the alphabet, spelling, a dictionary's order
            (`core/words.py`), every language
+  application Choose or quote one of two to four passages that fits a concept.
   spelling `> Продиктуй по літерах прізвище «Федорчук».`  `< Ф-е-д-о-р-ч-у-к.`
            — a word as it is written: letter by letter and back, its
            letters by place and count, case, which Ukrainian and Latin

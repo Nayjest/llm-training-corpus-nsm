@@ -188,7 +188,7 @@ def speech(text: str, named: frozenset[str] = frozenset()) -> str:
         if before and before[-1].lower() in named:
             return m.group(0)
         return m.group(1) + m.group(2).upper()
-    return re.sub(rf"([{OPENING}])(\w)", capital, text)
+    return re.sub(rf"([{OPENING}]\s*)(\w)", capital, text)
 
 
 def stopped(lang: Language, text: str) -> str:

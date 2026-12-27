@@ -53,7 +53,7 @@ the phrase «Що таке …?» takes ("a door", «el pan»), and a person `wh
 - prime: KIND
   words: [вид, види, виду, видів, видом]
 - prime: BEFORE
-  words: [раніше, перед, до, тому]
+  words: [раніше, перед, до, тому, перш]
 
 - id: mother
   word: мати

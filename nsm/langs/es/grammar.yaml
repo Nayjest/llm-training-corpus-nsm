@@ -2148,6 +2148,320 @@
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
   words:
+    # Context clues for the sets in core/facts/word_choice.yaml.
+    fit: "{clue} [«{0}», «{1}», «{2}», «{3}»] ¿Qué palabra o expresión encaja mejor?"
+    unseen:
+      fact: Ambos relojes se pararon a las doce. La grabación lo confirma.
+      view: Para mí, el retrato sin terminar es el más hermoso.
+      idea: ¿Y si convirtiéramos la vieja estación en una biblioteca?
+      problem: La caja no cabe por la escotilla. ¿Cómo la sacamos?
+      example: Pensemos en el cobre. Conduce la electricidad.
+      general: La prohibición se aplica a todos los vehículos sin excepción.
+      difference: Los gemelos tienen el mismo pelo, pero solo uno tiene pecas.
+      type: El catálogo distingue entre veleros y lanchas a motor.
+      consider: Déjame valorar los riesgos antes de aceptar.
+      principle: Nunca revelo mis fuentes, ni siquiera bajo presión.
+      experience: Después de afinar cientos de pianos, me basta con oír un acorde para saber qué cuerda debo ajustar.
+      interest: Nadie lo obliga a leer sobre escarabajos. Le fascinan.
+      machine: El telar alza los hilos alternos y hace pasar la lanzadera.
+      control: Desde la cabina puedo subir el telón hasta la mitad, detenerlo y volver a bajarlo.
+      produce: De cada hornada salen cincuenta baldosas.
+      hold: Sujeta este extremo de la cuerda mientras hago el nudo.
+      effect: La helada agrietó los adoquines.
+      process: La oruga se convierte en crisálida y luego en mariposa.
+      outcome: Tras el debate, los vecinos tomaron una decisión definitiva. En el solar habrá un parque infantil.
+      method: Para copiar el dibujo, cúbrelo con papel fino y calca el contorno.
+      value: La enfermera anotó la lectura del termómetro, 37,2 grados.
+      level: Al amanecer la nieve apenas me cubría las botas. A mediodía ya me llegaba a las rodillas.
+      weight: Levantó las maletas de una en una para saber cuál pesaba más.
+      probability: Solo uno de los cien boletos tiene premio. Si elijo uno al azar, tengo un 1 % de posibilidades de ganar.
+      data: El registro recoge la fecha, la velocidad del viento y la temperatura de cada vuelo.
+      theory: La tectónica de placas explica el desplazamiento de los continentes y la formación de montañas.
+      experiment: Medimos dos veces el período del mismo péndulo y solo cambiamos la longitud del hilo.
+      diagram: Las flechas del dibujo indican el sentido de la corriente.
+      causal: ¿Se aflojaron los tornillos por la vibración?
+      individual: El coro ensaya en grupo, pero los viernes la directora trabaja con cada cantante por separado.
+      society: En la ciudad, los gremios repartían el trabajo y resolvían conflictos según normas comunes.
+      population: El censo incluyó a todos los habitantes de la región, hasta a las familias de las fincas más apartadas.
+      god: En la fiesta de primavera, los vecinos ofrecen miel al dios que protege sus huertos.
+      nature: Más allá del último pueblo hay prados silvestres, arroyos y bosques.
+      smoke: Al arrancar el tren, una nube oscura salió de la chimenea de la locomotora y dejó hollín en nuestros abrigos.
+      path: Un camino estrecho serpenteaba junto al acantilado hasta el faro.
+      earth: Desde la estación espacial, los astronautas fotografiaron nuestro planeta azul. En la imagen se ve África entera.
+      condition: El timbre solo suena si los dos contactos se tocan.
+      require: Para la audición, la directora pide dos piezas de estilos distintos. Es obligatorio tocar ambas.
+      provide: La biblioteca presta lupas a quienes tienen dificultad para leer la letra pequeña.
+      important: En esa lata está la única copia de la película. Si la perdemos, nadie podrá volver a proyectarla.
+      system: En el centro de clasificación, un lector capta el código de cada paquete, un ordenador elige la ruta y una cinta lo lleva al canal correspondiente.
+      model: La arquitecta construyó un teatro en miniatura para comprobar la visibilidad.
+      represent: En este patrón de punto, una casilla vacía indica que hay que saltarse un punto.
+      describe: El testigo nos dijo que el jinete era alto y llevaba una bufanda roja.
+      increase: Las ventas subieron de doce a diecinueve unidades semanales.
+      remain: Me lavé las manos dos veces, pero todavía olían a ajo.
+      exist: ¿Habrá algún planeta con dos soles fuera del sistema solar?
+      lead: Si sigues tirando de ese hilo suelto, puede deshacerse toda la manga.
+      sense: Distinguí la seda del lino solo por el tacto.
+      gene: Este segmento de ADN heredado contribuye a determinar el grupo sanguíneo de una persona.
+      matter: El oro del anillo salió de una sola pepita. Al fundirse cambió de forma, pero siguió siendo oro.
+      natural: Nadie dibujó esas ramitas en el cristal. Las formó la escarcha durante la noche.
+      science: La astronomía estudia las estrellas, los planetas y las galaxias.
+      information: El aviso indica la nueva dirección y el horario de apertura.
+      simple: Basta con girar la llave una vez.
+      scientific: El autor se basaba en una sola anécdota. La editora le pidió datos de una muestra más amplia.
+    practice:
+      case: Un paciente se recuperó en una noche. El médico documentó la excepción por separado.
+      action: El operador solo pulsa el botón.
+      object: Nadie reconoció la pieza metálica del cajón.
+      life: Pasó sus noventa años en esta aldea.
+      law: La prohibición entró en vigor tras la firma presidencial.
+      history: El museo recorre el pasado de la ciudad desde su fundación hasta hoy.
+      variable: En la fórmula de la distancia, t representa la duración del viaje. Cuanto más viajamos, mayor es t.
+      eye: La pupila se dilata con poca luz.
+      form: Con los años, la arena que arrastraba el viento acabó convirtiéndose en una duna.
+      cause: La rotura de la tubería inundó el sótano.
+      possible: Aún puede despejarse el cielo esta noche.
+      self: La niña reconoció su propio reflejo.
+    fit_also: ["{clue} [«{0}», «{1}», «{2}», «{3}»] Elige la opción más adecuada.", "{clue} [«{0}», «{1}», «{2}», «{3}»] ¿Qué expresión recoge mejor el sentido del fragmento?"]
+    match_also: ["Elige el fragmento que mejor corresponda a «{}».", "¿Dónde se ilustra el significado de «{}»?"]
+    match: ¿Qué fragmento ilustra mejor la expresión «{}»?
+    copy: Copia el fragmento elegido.
+    book_words:
+      see: ver
+      hear: oír
+      feel: sentir
+      say: decir
+      want: querer
+      live: vivir
+      think: pensar
+      move: moverse
+      great: enorme
+      small: pequeño
+      good: bueno
+      far: lejos
+      time: tiempo
+      people: personas
+      body: el cuerpo
+      word: una palabra
+      part: una parte
+      place: un lugar
+      kind: una clase
+      moment: un momento
+      way: una manera de hacer algo
+      human: un ser humano
+      side: un lado
+      thing: una cosa
+      person: una persona
+      little: muy poco
+      large: grande
+      true: verdadero
+      know: saber
+      happen: suceder
+    clues:
+      make: Una alfarera moldea un cuenco de barro.
+      time: ¿Cuánto falta para el próximo ferry?
+      see: Se disipó la niebla. ¡Ahí estaba la orilla!
+      give: Esta bufanda ahora es tuya. Toma.
+      good: ¡Qué rica la sopa! ¿Puedo repetir?
+      say: ¿Cuáles fueron sus palabras exactas?
+      way: Tú te atas los cordones de otra manera.
+      know: Puedo recitar el poema de memoria.
+      find: ¡El anillo que perdí estaba bajo la alfombra!
+      take: Metió la mano en la cesta y sacó una pera.
+      use: Una moneda me sirvió de destornillador.
+      great: Los tres tuvimos que unir los brazos para rodear el tronco.
+      think: Aún estoy valorando las dos propuestas.
+      part: Se desprendió el asa de la jarra.
+      work: Mi turno en la panadería empieza a las seis.
+      come: Estoy en la puerta. ¿Te acercas?
+      long: Esta cuerda va de una orilla a otra.
+      call: En cuanto digo «¡Ciruela!», el gatito viene corriendo.
+      world: Este atlas abarca todos los continentes y océanos.
+      people: La calle se llenó de hombres, mujeres y niños.
+      new: Nadie ha estrenado estas botas.
+      man: El novio es mi hermano mayor.
+      different: Un calcetín es de rayas y el otro es liso.
+      year: Han pasado doce meses desde que nos conocimos.
+      case: Desaparecieron tres bicicletas. La policía investiga cada robo por separado.
+      thing: Algo traquetea dentro del cajón.
+      place: ¿Dónde quedamos después del concierto?
+      point: Aquí se cruzan las dos rectas.
+      mean: La bandera roja indica que está prohibido bañarse.
+      reason: Elegí este colegio porque está a cinco minutos a pie de casa.
+      day: La puerta está abierta desde el amanecer hasta el anochecer.
+      form: Las gotas se van juntando hasta que aparece un charco.
+      human: En el barro se distinguen el talón y los cinco dedos de un pie descalzo. Alguien pasó por aquí sin zapatos.
+      life: La biografía abarca desde el nacimiento hasta la muerte.
+      change: Antes había seis salidas en el horario. Ahora hay cuatro.
+      need: Sin llave no puedo entrar.
+      number: ¿Cuántos asientos quedan libres? Siete.
+      high: Ni de puntillas alcanzo el estante.
+      question: ¿A qué hora sale el próximo tren a Toledo?
+      end: Cayó el telón tras la última escena.
+      word: En «Cantan pájaros» hay dos. En «Cantan muchos pájaros» hay tres.
+      cause: Una chispa provocó el incendio del heno.
+      get: El cartero me entregó un paquete.
+      look: Dirige la mirada hacia la ventana.
+      set: Solo contiene los elementos 2, 4 y 6.
+      let: Tienes mi permiso para llevarte la bici.
+      state: El hielo sigue sólido.
+      follow: El guía iba delante. Íbamos tras sus pasos.
+      right: Usa la mano contraria a la izquierda.
+      live: El viejo roble sigue echando hojas cada primavera.
+      go: Vamos andando al río.
+      want: ¡Ojalá tuviera un cachorro!
+      small: El cuenco me cabe en la palma de la mano.
+      show: Levantó la foto para que todos la vieran.
+      understand: Ahora veo por qué flota el barco.
+      leave: Volvimos a casa sin el paraguas. Sigue en el café.
+      answer: Me preguntó mi edad. Le dije que tenía diez años.
+      hand: Me puse un guante para protegerla.
+      ask: Necesito indicaciones. Voy a parar a un peatón.
+      result: Contamos los votos. La propuesta fue aprobada.
+      write: Tomó la pluma y llenó una página.
+      begin: A la señal, la banda tocó la primera nota.
+      rule: En este juego solo se avanza una casilla por turno.
+      back: Desandamos el camino hasta el campamento.
+      water: El hielo del vaso se ha derretido. ¿Qué hay ahora dentro?
+      child: Nuestro pasajero más joven tiene cuatro años.
+      tell: La secretaria nos avisó de que habían cambiado la fecha de la reunión.
+      term: En geometría, «radio» designa el segmento que une el centro de una circunferencia con un punto de ella.
+      large: En la sala caben mil invitados.
+      body: El nadador estaba mojado de pies a cabeza.
+      person: En esta parada bajó un solo pasajero.
+      kind: ¿Es un roble o un arce?
+      far: La tienda más cercana está a dos horas a pie.
+      order: El capitán mandó arriar las velas.
+      possible: Si se despeja la carretera, quizá lleguemos a tiempo para tomar el autobús.
+      book: Dejé un marcapáginas entre sus páginas.
+      little: Apenas queda una cucharada de harina.
+      mind: Puedo imaginar la ruta entera sin un mapa.
+      happen: ¿Qué ocurrió aquí ayer?
+      learn: Ayer no sabía hacer este nudo. Ahora, después de tu clase, ya me sale.
+      turn: Ya has tirado el dado. Ahora me toca a mí.
+      old: Este violín se fabricó hace tres siglos.
+      believe: Confío en su relato incluso sin pruebas.
+      side: Los equipos estaban en orillas opuestas del río.
+      group: Cinco excursionistas viajaban juntos.
+      power: Ocho se escribe como producto de tres doses, 2 × 2 × 2.
+      law: El parlamento aprobó la prohibición de cazar aquí.
+      knowledge: Tras años en el mar lo sabía todo sobre las mareas.
+      put: El jarrón va aquí, en el estante.
+      try: Puede que falle, pero voy a lanzar la pelota a la canasta de todos modos.
+      whole: Nadie ha cortado una rebanada de este pan.
+      keep: Todavía tengo todas sus cartas.
+      speak: Por primera vez en semanas pudo decir unas palabras en voz alta.
+      present: Envolví un juguete para el cumpleaños de mi hermana.
+      true: Comprobamos la noticia. Cada detalle era correcto.
+      language: Tanto el español como el polaco tienen varios dialectos.
+      fire: De los troncos saltaban llamas.
+      fall: La ciruela madura se desprendió y fue a dar al suelo.
+      object: Puedo tocar la estatua, pero no su sombra.
+      animal: La veterinaria examinó a un erizo.
+      head: El casco me cubre la frente y las orejas.
+      door: Giré el pomo y entré en la habitación.
+      draw: Con unos trazos de lápiz apareció un gato en la hoja.
+      feel: Me hormiguean los dedos.
+      action: Extendió el brazo y tiró de la palanca.
+      explain: La maestra nos aclaró por qué vemos el relámpago antes de oír el trueno.
+      name: En casa me llaman Paco, pero en mi pasaporte figura Francisco.
+      variable: En la fórmula, x puede tomar un valor distinto cada vez.
+      start: El silbato dio la salida a los corredores.
+      study: Durante dos años investigó cómo construyen sus nidos las hormigas.
+      woman: La novia es mi hermana mayor.
+      hear: Sonó la campana. Hasta aquí llegó cada campanada.
+      run: Hizo al esprint los últimos cien metros.
+      last: Todos los demás cruzaron la meta antes que yo.
+      country: Portugal tiene bandera, fronteras y gobierno propios.
+      foot: El calcetín me cubre el talón y los dedos.
+      force: Firmó en contra de su voluntad porque lo amenazaron con despedirlo.
+      history: Las cartas antiguas nos permitieron reconstruir el auge y la caída del reino.
+      common: Aquí anidan gorriones bajo casi todos los tejados.
+      appear: De pronto se divisó una vela en el horizonte.
+      self: El pintor se miró al espejo para hacer su autorretrato.
+      bring: De camino aquí, tráenos pan.
+      stand: Se levantó de la silla y se quedó de pie.
+      test: En un aparcamiento vacío probé los frenos a poca velocidad para ver si respondían bien.
+      house: Vivimos en un edificio de dos plantas con tejado de tejas.
+      table: Los cuatro nos sentamos a su alrededor para cenar.
+      low: El techo está tan cerca del suelo que tengo que agacharme.
+      line: Une los dos puntos con un solo trazo.
+      plant: Sus raíces la sujetan al suelo. Sus hojas miran al sol.
+      suppose: Imaginemos que el puente estuviera cerrado. ¿Qué camino tomaríamos?
+      love: Es la persona más querida para mí.
+      tree: De las raíces sale un tronco que se divide en ramas.
+      eye: Se me metió una mota de polvo bajo el párpado.
+      father: Soy su hija. De mis padres solo él sigue vivo.
+      early: Llegamos una hora antes de lo previsto.
+      light: Al apagarse la lámpara, no veíamos nada.
+      return: Tras diez años en el extranjero estaba de nuevo en casa.
+      night: Hizo un frío intenso entre el anochecer y el amanecer.
+      moment: Por un instante todo quedó en silencio.
+      open: Empujé la verja para que pudiéramos pasar.
+      war: Dos ejércitos lucharon durante años antes de que se firmara la paz.
+      move: El viento hizo oscilar las cortinas.
+      argument: Las huellas son recientes, así que el zorro no puede estar lejos.
+      sound: Me despertó el estrépito de un plato al romperse.
+      example: Para explicar qué es una herramienta, la profesora menciona un martillo.
+      type: El violín pertenece al grupo de instrumentos de cuerda.
+      general: Una regla se aplica a todos los jugadores de todos los equipos.
+      difference: Las dos llaves se parecen, salvo que una tiene un diente más.
+      problem: Tenemos que cruzar el río, pero el puente está roto.
+      idea: Se me acaba de ocurrir que podríamos usar una barca.
+      method: Para hallar el centro de una cuerda, junta los extremos y marca el doblez.
+      principle: Digo la verdad aunque mentir me favorezca.
+      theory: Una explicación da cuenta de muchas observaciones y predice qué veremos después.
+      fact: Todos vemos que es cierto que la caja está vacía.
+      view: Para mí la última canción es la mejor, pero mi amiga no está de acuerdo.
+      information: Un mensaje nos indica dónde reunirnos y a qué hora llegar.
+      effect: Al abrir la ventana bajó la temperatura de la habitación.
+      outcome: El marcador final fue de tres a dos.
+      condition: La puerta solo se abre si las dos marcas coinciden.
+      process: La leche se espesa poco a poco y se convierte en yogur.
+      machine: El motor mueve las cuchillas que cortan la hierba.
+      model: Una copia pequeña de la casa nos permite estudiar su forma antes de construirla.
+      system: El corazón y los vasos sanguíneos trabajan juntos para llevar sangre por el cuerpo.
+      diagram: El dibujo muestra con recuadros y flechas cómo se conectan las partes.
+      value: En este cálculo la letra y representa el ocho.
+      probability: Hay una posibilidad entre seis de sacar un cuatro al lanzar el dado.
+      weight: La balanza nos dice cuánto pesa el paquete.
+      level: La superficie del lago está ahora a la altura de la marca más baja.
+      science: La física y la biología comparten una forma de buscar conocimiento mediante pruebas.
+      experiment: Cambiamos solo la cantidad de agua para comprobar cómo afecta al crecimiento.
+      data: En el cuaderno anotamos la temperatura y la presión de cada día del viaje.
+      experience: Tras años en el mar sé qué vientos evitar.
+      individual: Estudiamos a una persona por separado del resto de la multitud.
+      population: Contamos a todas las personas que viven hoy en la isla.
+      society: Muchos grupos conviven bajo leyes comunes y se ayudan entre sí.
+      god: En el relato antiguo la gente reza al señor del cielo.
+      smoke: Del papel ardiendo salió un hilo gris que subió por el aire.
+      earth: Es el planeta en el que vivimos.
+      path: Una franja estrecha marcada por muchas pisadas atraviesa la hierba.
+      nature: Los bosques, los animales silvestres y los mares forman parte del mundo que no construimos.
+      gene: Una pequeña unidad de información hereditaria influye en el color de las semillas.
+      cell: Al microscopio vimos una diminuta unidad viva dividirse en dos.
+      ear: Acerqué el teléfono a la parte de la cabeza con la que oigo.
+      sense: La vista, el oído y el gusto son maneras de percibir las cosas.
+      matter: El aire, la madera y el hierro ocupan espacio y tienen masa.
+      interest: Sigue preguntando por las estrellas porque le encanta aprender sobre ellas.
+      zero: Había tres manzanas en la cesta y sacamos las tres. ¿Cuántas quedan?
+      important: Un signo que falte puede cambiar toda la respuesta, así que revísalo con cuidado.
+      simple: Cualquiera puede aprender este juego en un minuto porque tiene una sola regla.
+      natural: Este arco se formó en la piedra sin intervención humana.
+      causal: La relación consiste en que al pulsar el interruptor se enciende la luz.
+      scientific: El informe presenta pruebas y explica cómo pueden comprobarlas otros investigadores.
+      consider: Antes de decidir, piensa en lo que supondría cada opción.
+      hold: Mantén el plato firme entre las manos para que no se caiga.
+      control: Usa este mando para regular la velocidad de la rueda.
+      describe: Dime con palabras cómo es la bolsa perdida.
+      remain: Tres invitados se quedaron después de que se fueran los demás.
+      exist: ¿Es real la isla o solo forma parte de un sueño?
+      increase: El número de lectores pasó de diez a treinta.
+      produce: La fábrica hace cien bicicletas a la semana.
+      lead: Perder el tren puede hacer que lleguemos tarde a la reunión.
+      require: La escuela insiste en que cada visitante enseñe un pase.
+      provide: Los anfitriones traen a los huéspedes todo lo necesario para pasar la noche.
+      represent: En este plano una estrella indica el punto de partida.
+    # End of context clues
     first_letter: "¿Cuál es la primera letra de la palabra «{word}»?"
     last_letter: "¿Cuál es la última letra de la palabra «{word}»?"
     letters: "¿Cuántas letras tiene la palabra «{word}»?"
@@ -3636,3 +3950,291 @@
     means: ["Explica la palabra {of} «{w}».", "¿Qué quiere decir «{w}» {in}?"]
     # the language a sentence is in, answered as `in` says it: «Англійською.»
     which: ["¿En qué idioma está «{s}»?", "¿En qué idioma está esta frase: «{s}»?"]
+
+  # Two independent situations for each role in core/facts/application.yaml.
+  application:
+    fact:
+      ask: ¿Qué frase expresa un hecho comprobado?
+      scenes:
+        - Contamos dos veces las sillas del aula. Hay doce.
+        - Medimos la puerta de la escuela. Mide dos metros de alto.
+    view:
+      ask: ¿Quién da su opinión sobre lo que queda mejor?
+      scenes:
+        - A mí me parece que el aula amarilla es la más bonita.
+        - Para mí, la puerta vieja es más bonita que la nueva.
+    idea:
+      ask: ¿Quién tiene una idea para ganar espacio?
+      scenes:
+        - ¿Y si ponemos las sillas junto a la pared para poder bailar?
+        - Podríamos pasar los libros a un estante para dejar libre la mesa.
+    problem:
+      ask: ¿Quién señala un problema que impide empezar la clase?
+      scenes:
+        - No podemos entrar en el aula. Se rompió la llave en la cerradura.
+        - No podemos empezar la clase de natación. La piscina está vacía.
+    example:
+      ask: ¿Quién da un ejemplo para explicar una palabra?
+      scenes:
+        - ¿Qué es una fruta? Piensa en una manzana.
+        - ¿Qué es un ave? Piensa en el gorrión de la ventana.
+    general:
+      ask: ¿Qué frase hace una afirmación general sobre todo un grupo?
+      scenes:
+        - Todas las aves tienen plumas.
+        - Todas las manzanas crecen en árboles.
+    difference:
+      ask: ¿Qué frase señala una diferencia entre dos cosas concretas?
+      scenes:
+        - Esta manzana es dulce y aquella es ácida.
+        - Una de estas dos aves tiene la cola más larga que la otra.
+    type:
+      ask: ¿En qué caso se ordenan las cosas por tipo?
+      scenes:
+        - La vendedora pone las peras en una cesta y las manzanas en otra.
+        - El niño pone los dibujos de aves en un montón y los de peces en otro.
+    consider:
+      ask: ¿Quién se toma tiempo para considerar una opción antes de decidir?
+      scenes:
+        - Antes de aceptar el trabajo, quiero pensar en el horario y en el tiempo que tardaría en llegar al trabajo.
+        - Antes de comprar el billete voy a pensar cuánto me costaría cada ruta.
+    principle:
+      ask: ¿Quién sigue un principio aunque le cueste algo?
+      scenes:
+        - Siempre cumplo mis promesas, aunque me pierda un partido.
+        - Siempre pago mi parte, aunque me quede poco dinero.
+    experience:
+      ask: ¿Quién sabe por experiencia qué hacer?
+      scenes:
+        - De tanto arreglar bicicletas, sé dónde mirar cuando se atasca una rueda.
+        - Después de tantos años haciendo pan, sé por el tacto cuándo está lista la masa.
+    interest:
+      ask: ¿Quién muestra interés por aprender más por puro gusto?
+      scenes:
+        - Me encanta aprender cosas sobre las estrellas y leo sobre ellas en mi tiempo libre.
+        - Me gusta averiguar cómo funcionan los relojes y siempre pregunto por las ruedecitas que llevan dentro.
+    machine:
+      ask: ¿Qué frase explica cómo trabajan juntas las piezas de una máquina?
+      scenes:
+        - En el molino, una rueda mueve dos piedras que muelen el grano.
+        - En el taller de costura, un motor hace girar una rueda que sube y baja una aguja.
+    control:
+      ask: ¿Quién puede controlar la velocidad de algo que se mueve?
+      scenes:
+        - Al girar este mando puedo hacer que el ventilador vaya más rápido o más despacio.
+        - Piso más el pedal para ir más rápido y lo suelto para ir más despacio.
+    produce:
+      ask: ¿En qué caso se indica cuánto se produce al día?
+      scenes:
+        - Cada día hacemos cien panes.
+        - En el taller hacemos diez sillas al día.
+    hold:
+      ask: ¿Quién tiene que sostener algo para que no se caiga?
+      scenes:
+        - Sujeto el estante con las dos manos mientras lo fijas a la pared.
+        - Agarro la taza mojada con las dos manos para que no se me resbale.
+    effect:
+      ask: ¿Qué observación muestra un efecto del calor?
+      scenes:
+        - El hielo junto al fuego se derritió y el de fuera siguió congelado.
+        - El agua caliente ablandó la cera, pero la fría no.
+    process:
+      ask: ¿Qué texto sigue las etapas de un proceso de crecimiento?
+      scenes:
+        - La semilla se abrió, la raíz creció hacia abajo y salieron dos hojas de la tierra.
+        - El capullo creció, se abrió en flor y poco a poco se convirtió en una manzanita.
+    outcome:
+      ask: ¿Qué frase da el resultado final de una competición?
+      scenes:
+        - Tras la última carrera, el equipo azul ganó por dos puntos.
+        - Al terminar el partido los dos equipos tenían cinco puntos. Hubo empate.
+    method:
+      ask: ¿Qué texto ofrece un método que otra persona puede seguir?
+      scenes:
+        - Para comparar la longitud de los palos, alinea un extremo de cada uno y mira los otros extremos.
+        - Para contar las semillas, júntalas de diez en diez y cuenta los grupos y las que sobran.
+    value:
+      ask: ¿En qué caso se indica qué número representa una letra?
+      scenes:
+        - Resolvimos la ecuación y vimos que x vale siete.
+        - En la primera fila de la tabla, x es cero.
+    level:
+      ask: ¿Qué lectura indica el nivel del agua?
+      scenes:
+        - Aquí la superficie del río está dos metros por encima del fondo.
+        - El agua llega a la tercera marca del depósito.
+    weight:
+      ask: ¿En qué caso se compara el peso?
+      scenes:
+        - La bolsa llena pesa más que las dos vacías juntas.
+        - En la balanza, dos manzanas pesan lo mismo que una pera grande.
+    probability:
+      ask: ¿En qué fragmento se expresa con un número la probabilidad de que algo ocurra?
+      scenes:
+        - Hay una posibilidad entre cuatro de sacar una bola azul.
+        - Al lanzar una moneda equilibrada, hay un 50 % de posibilidades de que salga cara.
+    data:
+      ask: ¿Qué anotación recoge los datos de tres días?
+      scenes:
+        - Contamos seis aves el lunes, ocho el martes y cinco el miércoles.
+        - Las lecturas diarias fueron diez, doce y once grados, en ese orden.
+    theory:
+      ask: ¿Qué frase propone una teoría que explica observaciones y permite hacer una predicción?
+      scenes:
+        - Creemos que las plantas se curvan porque el lado oscuro crece más rápido. Al mover la luz deberían curvarse al otro lado.
+        - Creemos que las aves vienen por las bayas. Cuando se acaben, deberían irse.
+    experiment:
+      ask: ¿Quién hace un experimento cambiando una sola cosa?
+      scenes:
+        - Cultivamos dos grupos de semillas iguales en las mismas condiciones salvo la luz y comparamos su crecimiento.
+        - Cargamos solo uno de los dos carros y medimos cuánto tardó cada uno en recorrer el mismo tramo.
+    diagram:
+      ask: ¿Qué nota explica cómo leer un diagrama?
+      scenes:
+        - Cada círculo indica una ciudad y cada línea muestra una carretera entre dos ciudades.
+        - Los recuadros representan las habitaciones y las flechas indican cómo pasa el aire de una a otra.
+    causal:
+      ask: ¿Qué pregunta se refiere a una relación causal?
+      scenes:
+        - ¿Habría muerto la planta si hubiera recibido suficiente agua?
+        - ¿El ruido hizo que se fueran las aves o ya se estaban yendo?
+    individual:
+      ask: ¿Qué relato destaca a un solo individuo de un grupo?
+      scenes:
+        - De todos los corredores, solo la mujer de azul llegó antes del mediodía.
+        - De toda la clase, solo una niña decidió volver sola a casa.
+    society:
+      ask: ¿Qué texto explica cómo se organiza una sociedad?
+      scenes:
+        - En toda la isla, agricultores y constructores intercambian bienes y siguen las mismas leyes.
+        - Desde hace generaciones, los pueblos comparten escuelas y eligen un consejo para resolver disputas.
+    population:
+      ask: ¿En qué fragmento se indica la población total de un lugar?
+      scenes:
+        - En este pueblo viven exactamente seiscientas personas.
+        - Contando a todos, desde los bebés hasta los abuelos, la isla tiene noventa habitantes.
+    god:
+      ask: ¿Qué relato habla de personas que adoran a un dios?
+      scenes:
+        - Los marineros rezaban a quien creían que gobernaba el mar.
+        - Los agricultores ofrecían grano al ser que, según creían, podía enviar la lluvia.
+    nature:
+      ask: ¿Qué texto describe un rincón de la naturaleza intacto?
+      scenes:
+        - Alrededor de un lago donde nunca había estado nadie crecían árboles silvestres.
+        - Las aves anidaban entre las rocas de una isla que nadie había visitado.
+    smoke:
+      ask: ¿Qué texto describe el humo que sale de algo que arde?
+      scenes:
+        - De la leña encendida salió una nube gris que nos irritó los ojos.
+        - De las llamas subió una nube oscura que olía a hojas quemadas.
+    path:
+      ask: ¿Qué texto describe un sendero abierto por el paso de la gente?
+      scenes:
+        - Tanta gente iba al pozo que apareció una franja estrecha de tierra entre la hierba.
+        - Los niños pasaban cada día por la misma franja estrecha entre los árboles hasta dejar al descubierto una franja de tierra entre las hojas.
+    earth:
+      ask: ¿Qué frase identifica a la Tierra como planeta?
+      scenes:
+        - Nuestro planeta da una vuelta al Sol cada año.
+        - La Luna gira alrededor del planeta donde vivimos.
+    condition:
+      ask: ¿Qué frase indica una condición física necesaria para que algo suceda?
+      scenes:
+        - Esta luz solo se enciende si el circuito está cerrado.
+        - Sin agua estas semillas no pueden germinar.
+    require:
+      ask: ¿En qué caso hace falta presentar un documento para obtener permiso?
+      scenes:
+        - El guardia puede impedir el paso a quien no muestre su entrada.
+        - La bibliotecaria solo puede prestar libros a quien muestre el carné de la biblioteca.
+    provide:
+      ask: ¿Quién se encargará de proporcionar lo que necesitan los visitantes?
+      scenes:
+        - Daremos una manta a cada huésped para pasar la noche.
+        - Llevaremos agua potable para todos los visitantes de la excursión.
+    important:
+      ask: ¿Quién explica por qué un pequeño detalle es importante para el resultado?
+      scenes:
+        - Compruebo cada cifra porque una cifra equivocada puede enviar el dinero a otra persona.
+        - Compruebo la última letra porque cambia el significado de toda la palabra.
+    system:
+      ask: ¿Qué texto explica cómo funciona un sistema de partes conectadas?
+      scenes:
+        - El depósito almacena el agua, la bomba la impulsa y las tuberías la llevan a las casas.
+        - Las raíces absorben agua, el tallo la transporta y las hojas la usan para producir alimento.
+    model:
+      ask: ¿Quién usa un modelo pequeño para estudiar algo mucho mayor?
+      scenes:
+        - Construimos un puente de madera en miniatura para ver por dónde podría romperse el de tamaño real.
+        - Pusimos a flote una copia diminuta del barco para ver cómo se movería entre las olas.
+    represent:
+      ask: ¿Dónde se usa un signo para representar un lugar en un mapa?
+      scenes:
+        - En nuestro mapa una cruz pequeña indica el hospital.
+        - En este mapa cada punto azul indica un pozo.
+    describe:
+      ask: ¿Quién usa palabras para describir el aspecto de una persona?
+      scenes:
+        - Es alta, tiene el pelo oscuro y los ojos marrones.
+        - Tiene la cara redonda, la barba corta y un sombrero verde.
+    increase:
+      ask: ¿En qué caso aumentó el número de cosas?
+      scenes:
+        - Ayer había cuatro sillas en la sala y hoy hay seis.
+        - Teníamos diez cajas antes de la entrega y doce después.
+    remain:
+      ask: ¿Dónde permanecieron algunas cosas en su sitio después de retirar otras?
+      scenes:
+        - Quitamos dos libros del estante y dejamos allí tres.
+        - Los niños se llevaron cinco sillas y dejaron una junto a la puerta.
+    exist:
+      ask: ¿Quién comprueba si algo de un relato existe de verdad?
+      scenes:
+        - Fuimos a ver si el pueblo del cuento era real o imaginario.
+        - Buscamos la cueva de la leyenda para averiguar si era real.
+    lead:
+      ask: ¿Quién prevé a qué podría dar lugar una lluvia intensa?
+      scenes:
+        - Si sigue lloviendo, el río podría crecer y cubrir la carretera.
+        - Si la lluvia ablanda demasiado el suelo, el árbol podría caerse.
+    sense:
+      ask: ¿Quién reconoce algo por un sentido distinto de la vista?
+      scenes:
+        - Incluso con los ojos cerrados y un oído tapado reconocí la voz de mi hermana.
+        - En la oscuridad reconocí una naranja por el olor.
+    gene:
+      ask: ¿Qué frase explica qué información puede transmitir un gen?
+      scenes:
+        - Las células de la semilla llevan instrucciones heredadas que ayudan a determinar el color de la flor.
+        - El gatito heredó de sus padres instrucciones que influyen en la longitud de su pelo.
+    matter:
+      ask: ¿Qué ejemplo muestra que la materia ocupa espacio aunque no se vea?
+      scenes:
+        - El aire llena el globo y estira sus paredes.
+        - El aire atrapado en un vaso boca abajo impide que se llene de agua.
+    natural:
+      ask: ¿Qué texto explica el origen natural de una forma del relieve?
+      scenes:
+        - A lo largo de los años el río excavó un barranco en la roca.
+        - El viento acumuló arena hasta formar una colina.
+    science:
+      ask: ¿Qué grupo compara observaciones para explicar un fenómeno natural?
+      scenes:
+        - Durante años varios equipos de investigación ponen a prueba distintas explicaciones de cómo se forman las estrellas.
+        - Biólogos de muchos países comparan observaciones para explicar por qué migran las aves.
+    information:
+      ask: ¿Qué mensaje da a los viajeros nueva información sobre su viaje?
+      scenes:
+        - Su tren saldrá ahora del andén cuatro.
+        - El autobús llegará una hora más tarde de lo previsto.
+    simple:
+      ask: ¿Quién explica por qué le resultó tan sencillo aprender algo?
+      scenes:
+        - Entendí el juego enseguida porque solo tiene una regla.
+        - Aprendí enseguida a abrir la caja. Bastaba con pulsar un botón.
+    scientific:
+      ask: ¿Quién permite que otros comprueben una afirmación científica?
+      scenes:
+        - Publicamos los resultados y cada paso de la prueba para que otros pudieran repetirla.
+        - Compartimos los recuentos originales y los cálculos para que cualquiera pudiera comprobar nuestra conclusión.

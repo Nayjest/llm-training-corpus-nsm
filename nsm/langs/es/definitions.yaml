@@ -62,15 +62,15 @@
 - prime: SMALL
   words: [pequeño, pequeña, pequeños, pequeñas]
 - prime: THINK
-  words: [pensar, piensa, piensan, pienso, piensas, pensaba, piense, pensara, pensarán, pensáis]
+  words: [pensar, piensa, piensan, pienso, piensas, pensaba, piense, pensara, pensarán, pensáis, pensado, piensen]
 - prime: KNOW
-  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, conocen, sepa, sabes, sabemos]
+  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, conocen, sepa, sabes, sabemos, conocer]
 - prime: WANT
   words: [querer, quiere, quieren, quiero, quería, quieres, quiera, quieran, quisiera, queréis]
 - prime: FEEL
   words: [sentir, siente, sienten, siento, sintió, sienta, sientan, sientas, sentirse, sentirlo, sintieron, sentirla]
 - prime: SEE
-  words: [ver, ve, ven, veo, vean, verla, verlo, verlos, vieran, vio]
+  words: [ver, ve, ven, veo, vean, verla, verlo, verlos, vieran, vio, vea]
 - prime: HEAR
   words: [oír, oye, oyen, oírlo, oírla, oírlas]
 - prime: SAY
@@ -78,15 +78,15 @@
 - prime: WORDS
   words: [palabra, palabras]
 - prime: TRUE
-  words: [verdad]
+  words: [verdad, verdadero]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hacerlas, hará, haré, haz, hicieron, hiciera]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hacerlas, hará, haré, haz, hicieron, hiciera, haciendo]
 - prime: HAPPEN
   words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará, pasara, pasaría, pasado]
 - prime: MOVE
   words: [mover, moverse, mueve, mueven, movió, moverlo]
 - prime: BE (SOMEWHERE)
-  words: [estar, está, están, estaba, estuvo, estuviera, estuvieran, estés, estará, esté, estén]
+  words: [estar, está, están, estaba, estuvo, estuviera, estuvieran, estés, estará, esté, estén, estaban]
 - prime: THERE IS
   words: [hay, había, hubo, haber, haya, hubiera, habría]
 - prime: BE (SOMEONE/SOMETHING)
@@ -128,7 +128,7 @@
 - prime: NOT
   words: [no, ni, ninguna, ninguno]
 - prime: CAN
-  words: [poder, puede, pueden, puedes, pudo, podía, podían, pueda, podría, pudiera, podrá]
+  words: [poder, puede, pueden, puedes, pudo, podía, podían, pueda, podría, pudiera, podrá, puedan]
 - prime: BECAUSE
   words: [porque, por]
 - prime: IF
@@ -138,7 +138,7 @@
 - prime: MORE
   words: [más]
 - prime: LIKE
-  words: [como, así, manera, tan]
+  words: [como, así, manera, tan, cómo, maneras]
 
 # grammar, not meaning: articles, prepositions, conjunctions, pronouns
 - function: [el, la, los, las, lo, le, les, se, de, del, a, al, en, con, para, desde, hacia, sobre, y, e, o, u, ella, ellas, ellos, él, sí, fuera, allí, hace]
@@ -4222,3 +4222,556 @@
   lines:
     - muchas cosas pequeñas están en un lugar
     - por eso, la gente puede ver una cosa grande
+
+- id: example
+  word: un ejemplo
+  lines:
+    - alguien quiere que otras personas {entiendan:understand} cómo son las cosas de un tipo
+    - por eso esta persona dice algo de una cosa de este tipo
+- id: fact
+  word: un hecho
+  lines:
+    - algo verdadero sobre alguien o algo
+    - es verdad {aunque:even_if} nadie lo sepa
+- id: problem
+  word: un problema
+  lines:
+    - alguien {tiene:have} una {meta:goal}
+    - algo no es como esta persona quiere
+    - por eso esta persona no puede hacer lo que quiere si no hace otra cosa {primero:first}
+- id: idea
+  word: una idea
+  lines:
+    - alguien quiere que pase algo
+    - en un momento esta persona piensa algo que no había pensado antes:
+    - «es {posible:possible} hacerlo así»
+- id: effect
+  word: un efecto
+  lines:
+    - lo que ahora es {diferente:different} por algo que pasó antes
+    - cuando el {hielo:ice} {se derrite:melt} porque hace {calor:warm}, algo es {diferente:different}:
+    - ahora hay {agua:water} donde antes había {hielo:ice}
+- id: machine
+  word: una máquina
+  lines:
+    - algo que las personas {fabrican:make} para poder hacer más en poco tiempo
+    - cuando se mueve una parte, otras partes {empiezan:begin} a moverse
+    - así pueden hacer más que con las {manos:hand} {solas:alone}
+- id: consider
+  word: considerar
+  lines:
+    - antes de {elegir:choose} qué hacer, alguien piensa durante un tiempo en una manera {posible:possible} de hacerlo
+    - esta persona piensa en lo que puede pasar si lo hace así
+- id: system
+  word: un sistema
+  lines:
+    - algunas cosas son partes de un {todo:whole}
+    - lo que le pasa a una parte puede {afectar:affect} a lo que hacen otras partes
+    - por eso estas cosas pueden hacer {juntas:together} algo que una parte no puede hacer
+- id: theory
+  word: una teoría
+  lines:
+    - una manera de pensar en lo que {causa:cause} muchas cosas de un tipo
+    - las personas piensan así porque hay {pruebas:evidence}
+    - si lo que piensan es verdad, pueden decir lo que {esperan:expect} ver en otros momentos
+- id: process
+  word: un proceso
+  lines:
+    - una {secuencia:sequence} de cosas que pasan durante un tiempo
+    - lo que pasa en un momento {afecta:affect} a lo que pasa después
+    - por eso algo {se vuelve:become} {diferente:different}
+- id: value
+  word: un valor
+  lines:
+    - un {número:number} que dice cuánto hay de algo en un momento
+    - si después de un tiempo hay más, este {número:number} es {diferente:different}
+- id: nature
+  word: la naturaleza
+  lines:
+    - todo lo que hay en todos los lugares y que las personas no {fabricaron:make}
+    - la {tierra:ground}, el {agua:water}, las {plantas:plant} y los {animales:animal} son partes de ella
+- id: lead
+  word: dar lugar a
+  lines:
+    - algo pasa y, por eso, después de un tiempo pasa otra cosa
+    - lo {primero:first} puede {causar:cause} lo otro
+    - "pueden pasar otras cosas {entre:between} las dos"
+- id: principle
+  word: un principio
+  lines:
+    - alguien piensa así sobre muchas cosas {diferentes:different} que puede hacer:
+    - «es bueno hacerlo así {siempre que:rule_if} pasa algo así»
+    - por eso esta persona {elige:choose} qué hacer
+- id: sense
+  word: un sentido
+  lines:
+    - una de las maneras en que alguien puede saber lo que pasa cerca
+    - una parte del cuerpo hace que esto sea {posible:possible}
+    - las personas ven con los {ojos:eye} y oyen con los {oídos:ear}
+- id: ear
+  word: un oído
+  lines:
+    - una parte de la {cabeza:head} de alguien
+    - hay dos partes así, una a un lado y otra al otro
+    - las personas oyen con estas partes
+- id: science
+  word: la ciencia
+  lines:
+    - las personas quieren saber qué pasa, cómo pasa y qué lo {causa:cause}
+    - dicen lo que piensan y lo {comprueban:check} de maneras que otras personas pueden {usar:instrument}
+    - si las {pruebas:evidence} no son como {esperaban:expect}, pueden {cambiar de opinión:change_mind}
+- id: control
+  word: controlar
+  lines:
+    - alguien puede {elegir:choose} lo que le pasa a algo
+    - si esta persona hace una cosa, esto {empieza:begin} a moverse
+    - si hace otra cosa, esto {deja de:stop} moverse
+- id: produce
+  word: producir
+  lines:
+    - las personas {fabrican:make} cosas del mismo tipo haciendo lo mismo {otra vez:again} y {otra vez:again}
+    - después de un tiempo hay más cosas de este tipo que antes
+- id: level
+  word: un nivel
+  lines:
+    - a qué {altura:high} está la {superficie:surface} de algo sobre un lugar
+    - cuando hay más {agua:water} en la misma {taza:cup}, la {superficie:surface} del {agua:water} está {más alta:high}
+- id: important
+  word: importante
+  lines:
+    - alguien quiere {prestar atención:attend} a esta cosa:
+    - «si esto es {diferente:different}, puede pasar algo muy bueno o muy malo»
+- id: simple
+  word: simple
+  lines:
+    - alguien puede {entender:understand} esto en poco tiempo
+    - esta persona no {necesita:need} pensar en muchas cosas {diferentes:different} {al mismo tiempo:simultaneous}
+- id: model
+  word: un modelo
+  lines:
+    - las personas {hacen:make} algo como otra cosa
+    - algunas partes son iguales y otras no
+    - las personas pueden {usar:instrument} lo que {hicieron:make} para {entender:understand} cómo es la otra cosa o qué le puede pasar
+- id: general
+  word: general
+  lines:
+    - alguien dice algo de todas las cosas de un tipo o de {la mayoría:most} de ellas
+    - no lo dice de {una sola:only} de ellas
+- id: individual
+  word: un individuo
+  lines:
+    - una persona de un {grupo:group} de personas
+    - se piensa en esta persona, no en el {grupo:group} {entero:whole}
+- id: probability
+  word: la probabilidad
+  lines:
+    - un {número:number} que dice cuánto se puede {esperar:expect} que algo pase
+    - si es {seguro:certain} que pasará, este {número:number} es uno
+    - si es {imposible:impossible}, este {número:number} es {cero:zero}
+- id: difference
+  word: una diferencia
+  lines:
+    - alguien {compara:compare} dos cosas
+    - lo que es verdad de una de ellas no lo es de la otra
+- id: earth
+  word: la Tierra
+  lines:
+    - la cosa muy grande y {redonda:round} donde viven todas las personas
+    - la {tierra:ground} y los {mares:sea} son partes de su {superficie:surface}
+    - la {Luna:moon} está cerca de ella en el {espacio:space}
+- id: data
+  word: los datos
+  lines:
+    - las personas quieren saber algo sobre muchas cosas de un tipo
+    - "{escriben:write} lo que ven o cuántas cosas {cuentan:count}"
+    - otras personas pueden {comparar:compare} estas palabras o {números:number} para saber más
+- id: method
+  word: un método
+  lines:
+    - una manera de hacer algo cuando alguien {tiene:have} una {meta:goal}
+    - alguien puede {decir:tell} a otras personas qué hacer {primero:first} y qué hacer después
+    - pueden hacerlo de la misma manera {otra vez:again}
+- id: exist
+  word: existir
+  lines:
+    - hay algo así
+    - no es {solamente:only} algo que alguien {imagina:imagine}
+- id: zero
+  word: cero
+  lines:
+    - las personas quieren saber cuántas cosas de un tipo hay en un lugar
+    - si no hay ninguna de ese tipo, este {número:number} es la {respuesta:answer}
+- id: matter
+  word: la materia
+  lines:
+    - la {sustancia:stuff} que hay en cosas como las {piedras:stone}, el {agua:water} y el {aire:air}
+    - "{aunque:even_if} no se pueda ver, el lugar donde hay algo de esto no está {vacío:empty}"
+- id: hold
+  word: sostener
+  lines:
+    - alguien {tiene:have} algo en una {mano:hand} o en {ambas:both} {manos:hand}
+    - lo hace para que no se le {caiga:fall}
+- id: describe
+  word: describir
+  lines:
+    - alguien le {dice:tell} a otra persona cómo es alguien o algo
+    - por estas palabras la otra persona puede {imaginarlo:imagine} {aunque:even_if} no lo vea
+- id: population
+  word: la población
+  lines:
+    - todas las personas que viven en un lugar en un momento
+    - alguien puede {contar:count} a estas personas para saber cuántas viven en esta {ciudad:town} o en este {país:country}
+- id: information
+  word: información
+  lines:
+    - algo que alguien puede {comunicar:tell} a otra persona con palabras o {señales:sign}
+    - por eso la otra persona puede saber algo que antes no sabía
+- id: represent
+  word: representar
+  lines:
+    - las personas {usan:instrument} una cosa como {señal:sign} de otra
+    - cuando ven esta cosa, saben en qué otra cosa pensar
+- id: interest
+  word: interés
+  lines:
+    - alguien quiere saber más sobre algo
+    - esta persona le {presta atención:attend} durante un tiempo porque se siente bien al {aprender:learn} más sobre esto
+- id: condition
+  word: una condición
+  lines:
+    - algo que {tiene que:must} ser verdad para que pueda pasar otra cosa
+    - si no es verdad, esa otra cosa es {imposible:impossible}
+- id: natural
+  word: natural
+  lines:
+    - como las cosas de la {naturaleza:nature} que las personas no {fabricaron:make}
+    - puede ser así {aunque:even_if} nadie le haga nada
+- id: experience
+  word: experiencia
+  lines:
+    - alguien sabe algo porque antes hizo algo o porque le pasó algo
+    - esta persona puede {usar:instrument} lo que {aprendió:learn} cuando pasa algo así {otra vez:again}
+- id: view
+  word: una opinión
+  lines:
+    - lo que alguien piensa sobre algo cuando las personas pueden {no estar de acuerdo:disagree} sobre esto
+    - esta persona puede decir lo que {cree:believe} y por qué {razones:reason}
+- id: society
+  word: una sociedad
+  lines:
+    - muchas personas que viven {juntas:together} durante mucho tiempo
+    - las personas de muchos {grupos:group} hacen cosas {diferentes:different} unas por otras
+    - viven con las mismas {reglas:rule} {aunque:even_if} no todas se conocen
+- id: type
+  word: un tipo
+  lines:
+    - una {categoría:kind_of} de cosas en un {grupo:group} más grande
+    - todas las cosas de este tipo son iguales en algo y las de otros tipos son {diferentes:different} en eso
+- id: god
+  word: un dios
+  lines:
+    - muchas personas {creen:believe} que alguien así puede hacer cosas que ninguna persona puede hacer
+    - cuando algunas personas quieren algo, se lo dicen {aunque:even_if} no puedan verlo
+- id: remain
+  word: permanecer
+  lines:
+    - antes había algunas cosas en un lugar
+    - después de que algunas {se mueven a:move_to} otro lugar, las otras están en el mismo lugar que antes
+- id: weight
+  word: el peso
+  lines:
+    - lo {pesado:heavy} que es algo
+    - si {sostienes:hold} dos cosas, una en una {mano:hand} y otra en la otra, puedes {compararlas:compare} así
+- id: provide
+  word: proporcionar
+  lines:
+    - alguien sabe que otras personas {necesitan:need} algo para hacer lo que quieren
+    - esta persona hace algo para que esas personas puedan {tenerlo:have} en el momento y en el lugar en que lo {necesitan:need}
+- id: require
+  word: exigir
+  lines:
+    - alguien dice que otras personas {tienen que:must} hacer algo si quieren hacer otra cosa
+    - si no lo hacen, no {se les permite:allowed} hacer esa otra cosa
+- id: cell
+  word: una célula
+  lines:
+    - una parte muy pequeña de un cuerpo vivo
+    - dentro de ella pasan muchas cosas {juntas:together}
+    - puede vivir y {crecer:grow}, y una parte así puede {convertirse:become} en dos
+- id: gene
+  word: un gen
+  lines:
+    - una parte muy pequeña de una {célula:cell}
+    - en esta parte hay {información:information} que la {célula:cell} puede {usar:instrument} para {hacer:make} algo
+    - un {niño:child} puede {tenerlo:have} de su {madre:mother} o de su {padre:father}
+    - puede {influir:affect} en cómo {crece:grow} una parte del cuerpo
+- id: smoke
+  word: el humo
+  lines:
+    - cuando hay {fuego:fire}, partes muy pequeñas de lo que está en el {fuego:fire} pueden pasar al {aire:air}
+    - cuando hay muchas de estas partes {juntas:together}, las personas pueden ver cómo se mueven sobre el {fuego:fire}
+- id: increase
+  word: aumentar
+  lines:
+    - en un momento hay una {cantidad:amount} de algo
+    - después de un tiempo hay más que antes
+- id: path
+  word: un sendero
+  lines:
+    - una parte {larga:long} de la {tierra:ground} por donde las personas {van:go} de un lugar a otro
+    - las personas {van:go} por aquí muchas veces
+    - por eso otras personas pueden ver por dónde {ir:go}
+- id: experiment
+  word: un experimento
+  lines:
+    - las personas quieren {comprobar:check} si una cosa {causa:cause} otra
+    - hacen algo dos veces, con una cosa {diferente:different} y todas las demás iguales
+    - después {comparan:compare} lo que pasó la {primera:first} vez con lo que pasó la otra vez
+- id: causal
+  word: causal
+  lines:
+    - sobre cómo una cosa {causa:cause} otra
+    - si la {primera:first} cosa fuera {diferente:different}, lo que pasó después podría ser {diferente:different} por eso
+- id: scientific
+  word: científico
+  lines:
+    - como se hace en la {ciencia:science}
+    - las personas dicen qué {pruebas:evidence} {tienen:have} y cómo pueden {comprobarlas:check} otras personas
+- id: outcome
+  word: un resultado
+  lines:
+    - lo que hay después de que un {proceso:process} {termina:stop}
+    - puede ser {diferente:different} de lo que alguien {esperaba:expect} antes de que el {proceso:process} {empezara:begin}
+- id: diagram
+  word: un diagrama
+  lines:
+    - alguien {dibuja:draw} {signos:sign} para las partes de un {todo:whole}
+    - las personas pueden ver dónde están las partes o cómo una parte {afecta:affect} a otra
+
+- id: come
+  word: venir
+  lines:
+    - alguien estaba antes en otro lugar
+    - esta persona {va:go} de allí hacia mí
+    - ahora está aquí, cerca de mí
+- id: call
+  word: llamar por su nombre
+  lines:
+    - alguien dice una palabra sobre una persona o una cosa
+    - esta palabra es el {nombre:name} de esa persona o cosa
+- id: world
+  word: el mundo
+  lines:
+    - todos los lugares y todas las cosas que hay en ellos {juntos:together}
+    - las personas que viven muy lejos unas de otras viven en partes {diferentes:different} de él
+- id: new
+  word: nuevo
+  lines:
+    - ahora hay algo aquí
+    - poco tiempo antes no había nada así aquí
+- id: case
+  word: un caso
+  lines:
+    - algo puede pasar muchas veces
+    - alguien piensa {solo:only} en lo que pasó una de esas veces
+- id: change
+  word: un cambio
+  lines:
+    - algo era así antes
+    - ahora esta cosa es {diferente:different}
+- id: end
+  word: el final
+  lines:
+    - el {último:last} momento de algo que pasa durante algún tiempo
+- id: get
+  word: obtener algo
+  lines:
+    - alguien no {tenía:have} algo antes
+    - algo pasa y ahora esta persona lo {tiene:have}
+- id: set
+  word: un conjunto
+  lines:
+    - las personas piensan en algunas cosas como un {todo:whole}
+    - cuando piensan en algo, pueden decir si es {una de:one_of} estas cosas o no
+- id: let
+  word: dejar hacer algo
+  lines:
+    - alguien quiere hacer algo
+    - otra persona podría {detenerla:stop} y no lo hace
+- id: state
+  word: un estado
+  lines:
+    - cómo es o está alguien o algo en un momento
+    - puede ser {diferente:different} en otro momento
+- id: follow
+  word: seguir a alguien
+  lines:
+    - alguien {va:go} a un lugar
+    - otra persona lo ve y {va:go} al mismo lugar después de ella
+    - puede querer {acompañar:accompany} a esa persona
+- id: show
+  word: mostrar
+  lines:
+    - alguien quiere que otra persona vea algo
+    - esta persona hace algo para que la otra pueda verlo
+- id: term
+  word: un término
+  lines:
+    - una palabra que se {usa:instrument} para cosas de un mismo tipo
+    - quienes la dicen así saben qué {significa:mean}
+- id: mind
+  word: la mente
+  lines:
+    - cuando las personas piensan, pasan muchas cosas dentro de ellas
+    - las personas piensan en esto como una {parte de:part_of} alguien que puede pensar y saber cosas
+- id: knowledge
+  word: el conocimiento
+  lines:
+    - todo lo que alguien sabe de algo
+    - alguien puede {aprender:learn} más y saber más que antes
+- id: keep
+  word: conservar
+  lines:
+    - alguien {tiene:have} algo
+    - esta persona quiere {tenerlo:have} más tiempo y no se lo {da:give} a nadie más
+- id: speak
+  word: hablar
+  lines:
+    - alguien dice palabras con la {boca:mouth}
+    - las personas que están cerca pueden oír esas palabras
+    - por eso pueden saber lo que esta persona quiere {decirles:tell}
+- id: action
+  word: una acción
+  lines:
+    - algo que alguien hace en algún momento
+    - porque esta persona lo hace, algo puede pasar
+- id: explain
+  word: explicar
+  lines:
+    - alguien {dice:tell} a otra persona cómo pasa algo o qué lo {causa:cause}
+    - esta persona quiere que la otra lo {entienda:understand}
+- id: study
+  word: estudiar
+  lines:
+    - alguien quiere {aprender:learn} mucho sobre algo
+    - por eso esta persona le {presta atención:attend} durante mucho tiempo
+- id: common
+  word: frecuente
+  lines:
+    - hay muchas cosas de este tipo en muchos lugares
+    - la gente puede ver cosas así {a menudo:often}
+- id: bring
+  word: traer
+  lines:
+    - alguien {viene:come} aquí y {lleva:carry} algo
+    - esta persona quiere que esta cosa esté aquí
+- id: test
+  word: una prueba de comprobación
+  lines:
+    - alguien hace algo para {comprobar:check} si algo es como {esperaba:expect}
+- id: house
+  word: una casa
+  lines:
+    - un {edificio:building} donde pueden vivir personas
+    - una {familia:family} puede {tener:have} allí su {hogar:home}
+- id: low
+  word: bajo
+  lines:
+    - cerca del {suelo:ground}, no {alto:high}
+    - alguien que {está sentado:sit} en el {suelo:ground} puede tocarlo con la {mano:hand}
+- id: line
+  word: una línea
+  lines:
+    - algo {largo:long} y muy {fino:thin} que alguien puede {dibujar:draw}
+- id: early
+  word: temprano
+  lines:
+    - antes del momento en que la gente {espera:expect} que algo pase
+    - eso {empezó:begin} antes de lo que {esperaban:expect}
+- id: open
+  word: abrir
+  lines:
+    - alguien mueve algo como una {puerta:door}
+    - ahora la gente puede {entrar:go}
+- id: argument
+  word: un argumento
+  lines:
+    - alguien dice algo y dice qué {razón:reason} hay para {creerlo:believe}
+    - quiere que los demás piensen que es verdad por esa {razón:reason}
+- deeper: knowledge
+  lines:
+    - lo que la gente sabe por {experiencia:experience} o porque pudo {comprobar:check} lo que otros dicen
+- deeper: study
+  lines:
+    - la gente quiere {entender:understand} algo
+    - "{usan:instrument} un {método:method} para {comparar:compare} lo que ven con lo que saben"
+- deeper: explain
+  lines:
+    - alguien quiere que otros {entiendan:understand} qué {causó:cause} algo
+    - esta persona puede {usar:instrument} un {diagrama:diagram} para {mostrar:show} cómo una cosa {dio lugar a:lead} otra
+- deeper: problem
+  lines:
+    - alguien {tiene:have} un {objetivo:goal}
+    - una {condición:condition} no es como {debe:must} ser para que esta persona {tenga éxito:succeed}
+- deeper: idea
+  lines:
+    - alguien piensa en una manera {nueva:new} de hacer algo con un {problema:problem}
+    - esta persona puede {intentarlo:try} y {comprobar:check} el {resultado:outcome}
+- deeper: test
+  lines:
+    - la gente {compara:compare} lo que {espera:expect} con el {resultado:outcome} de una {acción:action}
+    - lo hacen para {comprobar:check} si lo que piensan es verdad
+- deeper: change
+  lines:
+    - alguien puede ver una {diferencia:difference} al {comparar:compare} dos {estados:state} de la misma cosa
+    - uno es como era antes de un {proceso:process} y el otro como es después
+- deeper: value
+  lines:
+    - en un {programa:program} una {variable:variable} puede {representar:represent} un {número:number}
+    - es el {número:number} que {representa:represent} en este momento
+- deeper: machine
+  lines:
+    - un {sistema:system} de partes que la gente {fabrica:make} para hacer un {trabajo:work}
+    - alguien puede {controlar:control} cómo se mueve una parte y esto {afecta:affect} a cómo se mueven las demás
+    - la gente puede {mostrar:show} en un {diagrama:diagram} cómo se mueven las partes
+- deeper: control
+  lines:
+    - alguien {elige:choose} una {acción:action} porque sabe qué {efecto:effect} {tendrá:have}
+    - así puede {influir en:affect} lo que pasa en un {sistema:system}
+- deeper: condition
+  lines:
+    - si esto no es verdad, ninguna {acción:action} de este {tipo:type} puede {dar lugar al:lead} {resultado:outcome} que alguien quiere
+- deeper: theory
+  lines:
+    - una manera de {explicar:explain} muchos {hechos:fact} sobre cosas de un {tipo:type}
+    - la gente puede {usarla:instrument} para decir qué {resultado:outcome} {espera:expect} de un {nuevo:new} {experimento:experiment}
+- deeper: learn
+  lines:
+    - antes alguien no sabía algo
+    - ahora esta persona lo sabe por la {información:information} de otra persona o por lo que hizo
+- deeper: evidence
+  lines:
+    - la gente puede {usar:instrument} lo que ve y los {datos:data} que {tiene:have} para decir qué {cree:believe}
+- deeper: rule
+  lines:
+    - la gente dice qué se {debe:must} hacer en todos los {casos:case} de un {tipo:type}
+    - antes de que {empiece:begin} un {juego:game}, alguien puede {describir:describe} lo que {está permitido:allowed} y lo que no
+- deeper: consider
+  lines:
+    - antes de {elegir:choose} una {acción:action}, alguien piensa en más de un {resultado:outcome} {posible:possible}
+- deeper: method
+  lines:
+    - una {secuencia:sequence} de {acciones:action} que la gente puede {usar:instrument} cuando {tiene:have} un {problema:problem} de un {tipo:type}
+    - en un {experimento:experiment}, otras personas pueden {usar:instrument} la misma {secuencia:sequence} de {acciones:action} para {comprobar:check} el {resultado:outcome}
+- deeper: information
+  lines:
+    - alguien {aprende:learn} algo sobre una {acción:action} por las palabras de una persona que la vio
+    - un {diagrama:diagram} puede {mostrar:show} lo mismo
+- deeper: view
+  lines:
+    - dos personas conocen los mismos {hechos:fact} y pueden {no estar de acuerdo:disagree} sobre lo que esos {hechos:fact} {significan:mean}
+    - lo que piensa una persona puede ser {diferente:different} por su {experiencia:experience}
+- deeper: simple
+  lines:
+    - las personas pueden {usar:instrument} este {modelo:model} después de ver un {ejemplo:example}
+    - no {necesitan:need} {estudiarlo:study} mucho tiempo
