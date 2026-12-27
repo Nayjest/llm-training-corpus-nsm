@@ -940,3 +940,128 @@
     <
   expect: [сорок три, "43"]
   reject: ["47", "53", "137"]
+
+- id: translate_word
+  skill: translate
+  checks: one word into another language, asked with no text
+  related: [words, meaning]
+  novelty: no record has two languages before datasets 0.18.0; «Як буде …» is kept out of the records
+  text: |-
+    > Як буде англійською «собака»?
+    <
+  expect: [dog]
+  reject: [собака, пес]
+  new_words: [dog]
+
+- id: translate_meaning
+  skill: translate
+  checks: a word of another language explained in the asker's language
+  related: [words, meaning]
+  novelty: «Що означає … слово» is kept out of the records
+  text: |-
+    > Що означає англійське слово «apple»?
+    <
+  expect: [яблуко]
+  reject: [apple]
+  new_words: [англійське, apple]
+
+- id: translate_sentence_out
+  skill: translate
+  checks: a sentence of the corpus's own scene into English, given after a colon on the request's line
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Переклади англійською: Анна знайшла гаманець.
+    <
+  expect: [Anna found a wallet, Anna found the wallet]
+  reject: [знайшла, гаманець]
+  new_words: [Переклади, Anna, found, a, wallet]
+
+- id: translate_sentence_in
+  skill: translate
+  checks: an English sentence into Ukrainian
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Переклади українською: Adam found a wallet.
+    <
+  expect: [Адам знайшов гаманець]
+  reject: [found, wallet]
+  new_words: [Переклади, Adam, found, a, wallet]
+
+- id: translate_question
+  skill: translate
+  checks: a question translated, not answered
+  related: [found_wallet]
+  novelty: a question in quotes after «Як англійською буде»
+  text: |-
+    > Як англійською буде «Хто знайшов гаманець?»
+    <
+  expect: [Who found the wallet]
+  reject: [Анна, Адам]
+  new_words: [Who, found, the, wallet]
+
+- id: translate_text_other
+  skill: translate
+  checks: a text in English and a question in Ukrainian; M 0.17.0 answered "Kate." to such a pair
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Anna had a cat. She gave it to Adam.
+  ask:
+    - q: Хто тепер має кота?
+      expect: [Адам, Adam]
+      reject: [Анна, Anna]
+  new_words: [Anna, had, a, cat, She, gave, it, to, Adam]
+
+- id: translate_question_other
+  skill: translate
+  checks: a text in Ukrainian and a question in English, answered in English
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Анна мала кота. Вона віддала його Адамові.
+  ask:
+    - q: Who has the cat now?
+      expect: [Adam]
+      reject: [Anna, Анна, Адам]
+  new_words: [Who, has, the, cat, now, Adam]
+
+- id: translate_answer_in
+  skill: translate
+  checks: a request to answer in another language than the question's
+  related: [give_then_hide]
+  novelty: yes or no asked in Ukrainian, answered in English
+  text: |-
+    Анна мала кота. Вона віддала його Адамові.
+  ask:
+    - q: Відповідай англійською, чи мала Анна кота?
+      expect: ["yes"]
+      reject: [так, "no", ні]
+  new_words: ["yes"]
+
+- id: translate_which_language
+  skill: translate
+  checks: the language a sentence is written in
+  related: [words]
+  novelty: a Polish sentence in quotes
+  text: |-
+    > Якою мовою написано «Kot śpi pod stołem»?
+    <
+  expect: [польською, польська]
+  reject: [англійською, українською, іспанською, англійська, українська, іспанська]
+  new_words: [написано, Kot, śpi, pod, stołem]
+
+- id: translate_switch
+  skill: translate
+  checks: the chat goes on in the language of the last turn
+  related: [conversation, geography]
+  novelty: a greeting in Ukrainian, then a fact asked in English
+  text: |-
+    > Привіт!
+    < Привіт! Про що хочеш запитати?
+    > What is the capital of Poland?
+    <
+  expect: [Warsaw]
+  reject: [Варшава]
+  new_words: [What, is, the, capital, of, Poland, Warsaw]

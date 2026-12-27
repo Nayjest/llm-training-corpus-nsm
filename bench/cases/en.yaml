@@ -1146,3 +1146,128 @@
     <
   expect: [forty-three, "43"]
   reject: ["47", "53", "137"]
+
+- id: translate_word
+  skill: translate
+  checks: one word into another language, asked with no text
+  related: [words, meaning]
+  novelty: no record has two languages before datasets 0.18.0; "How do you say" with the word before the language is kept out of the records
+  text: |-
+    > How do you say “cat” in Ukrainian?
+    <
+  expect: [кіт]
+  reject: [cat]
+  new_words: [кіт]
+
+- id: translate_meaning
+  skill: translate
+  checks: a word of another language explained in the asker's language
+  related: [words, meaning]
+  novelty: '"What does the … word … mean" is kept out of the records'
+  text: |-
+    > What does the Spanish word “perro” mean?
+    <
+  expect: [dog]
+  reject: [perro]
+  new_words: [perro]
+
+- id: translate_sentence_out
+  skill: translate
+  checks: a sentence of the corpus's own scene into Ukrainian, given after a colon on the request's line
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Translate into Ukrainian: Anna found a wallet.
+    <
+  expect: [Анна знайшла гаманець]
+  reject: [found, wallet]
+  new_words: [Translate, Анна, знайшла, гаманець]
+
+- id: translate_sentence_in
+  skill: translate
+  checks: a Spanish sentence into English
+  related: [found_wallet]
+  novelty: the request and the sentence on one line, kept out of the records
+  text: |-
+    > Translate into English: Adam encontró una cartera.
+    <
+  expect: [Adam found a wallet, Adam found the wallet]
+  reject: [encontró, cartera]
+  new_words: [Translate, encontró, una, cartera]
+
+- id: translate_question
+  skill: translate
+  checks: a question translated, not answered
+  related: [found_wallet]
+  novelty: a question in quotes after "How do you say"
+  text: |-
+    > How do you say “Who found the wallet?” in Polish?
+    <
+  expect: [Kto znalazł portfel]
+  reject: [Anna, Adam]
+  new_words: [Kto, znalazł, portfel]
+
+- id: translate_text_other
+  skill: translate
+  checks: a text in Ukrainian and a question in English; M 0.17.0 answered in the text's language
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Анна мала кота. Вона віддала його Адамові.
+  ask:
+    - q: Who has the cat now?
+      expect: [Adam, Адам]
+      reject: [Anna, Анна]
+  new_words: [Анна, мала, кота, Вона, віддала, його, Адамові]
+
+- id: translate_question_other
+  skill: translate
+  checks: a text in English and a question in Ukrainian, answered in Ukrainian
+  related: [give_then_hide]
+  novelty: the person who has the thing now, asked across languages
+  text: |-
+    Anna had a cat. She gave it to Adam.
+  ask:
+    - q: Хто тепер має кота?
+      expect: [Адам]
+      reject: [Anna, Анна, Adam]
+  new_words: [Хто, тепер, має, кота, Адам]
+
+- id: translate_answer_in
+  skill: translate
+  checks: a request to answer in another language than the question's
+  related: [give_then_hide]
+  novelty: yes or no asked in English, answered in Ukrainian
+  text: |-
+    Anna had a cat. She gave it to Adam.
+  ask:
+    - q: Answer in Ukrainian, did Anna have a cat?
+      expect: [так]
+      reject: ["yes", "no", ні]
+  new_words: [так]
+
+- id: translate_which_language
+  skill: translate
+  checks: the language a sentence is written in
+  related: [words]
+  novelty: a Polish sentence in quotes
+  text: |-
+    > What language is “Kot śpi pod stołem” written in?
+    <
+  expect: [Polish]
+  reject: [Ukrainian, Spanish, English]
+  new_words: [Kot, śpi, pod, stołem]
+
+- id: translate_switch
+  skill: translate
+  checks: the chat goes on in the language of the last turn
+  related: [conversation, geography]
+  novelty: a greeting in English, then a fact asked in Ukrainian
+  text: |-
+    > Hello!
+    < Hello! What do you want to ask?
+    > Яка столиця Польщі?
+    <
+  expect: [Варшава]
+  reject: [Warsaw]
+  new_words: [Яка, столиця, Польщі, Варшава]

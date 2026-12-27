@@ -148,7 +148,8 @@ def flat(text: str) -> str:
 
 def check(cases: list[dict]) -> list[str]:
     """What a case may not do: repeat a text of the datasets, or say a word
-    or a character train never shows, unless `new_words` names the word;
+    or a character train never shows, unless `new_words` names the word
+    or a word with that character;
     or name in `related` a scenario or record type the datasets do not have.
     Of `expect` only the first phrase is held to train: it is the corpus's
     own answer, and the others are other ways to say it (another form of
@@ -176,8 +177,9 @@ def check(cases: list[dict]) -> list[str]:
             unknown = sorted({w for w in WORD.findall(said) if w.lower() not in words | new})
             if unknown:
                 problems.append(f"{name(case)}: words train never shows: {', '.join(unknown)}")
-            if set(said) - chars:
-                problems.append(f"{name(case)}: characters train never shows: {''.join(sorted(set(said) - chars))}")
+            strange = set(said) - chars - set("".join(case.get("new_words", [])))
+            if strange:
+                problems.append(f"{name(case)}: characters train never shows: {''.join(sorted(strange))}")
     return problems
 
 

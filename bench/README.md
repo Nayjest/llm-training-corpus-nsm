@@ -105,6 +105,20 @@ typos, typed questions after a text, the first question of the chat,
 its own last answer, two operations with a minus, and a difference in
 words. Thirty in each language, scored with the rest.
 
+## Translation
+
+The cases of skill `translate` ([translation](../docs/proposals/translation.md))
+were written before the records that teach them: a word into another
+language, a word of another language explained, a sentence of the
+corpus's own scenes into and out of the file's language, a question
+translated rather than answered, a text in one language with its
+question in another, a request to answer in another language, the
+language a sentence is written in, and a chat that switches language.
+Each is worded unlike the records will be («Як буде англійською …»,
+«Переклади англійською: …» on one line). Ten in each language. The words
+of the other language, and the requests no record says yet, are in
+`new_words`, which also lets a case show their letters.
+
 ## A case
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.
@@ -161,7 +175,7 @@ neighbour`, with `ask the neighbour for some` in `expect`.
   language (whitespace aside), so the model has not seen it;
 - every word of the text, the questions and the first phrase of each
   `expect` is a word form of `train.txt`, except `new_words`, and every
-  character is one train has: a model cannot be asked in words it never
+  character is one train has or a word of `new_words` has: a model cannot be asked in words it never
   read, and the corpus's own answer is one it can write;
 - every `expect` and `reject` is a string, and no two cases share an id;
 - every name in `related` is a scenario or record type of that
