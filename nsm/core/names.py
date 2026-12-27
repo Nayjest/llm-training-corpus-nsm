@@ -291,13 +291,29 @@ def declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str,
         return forms.get(case) or forms.get(like.get(case, case)) or forms["name"]
 
     if patterns:
-        phrase = template.format(**{p: f["name"] for p, f in parts.items()})
-        return {case: patterns.get(case, "{}").replace("{}", phrase) for case in CASES}
+        said = {}
+        for case in CASES:
+            # a part with a form of its own keeps it: German «Herrn Müllers»
+            phrase = template.format(**{p: form(f, case) for p, f in parts.items()})
+            pattern = patterns.get(case) or patterns.get(like.get(case, case)) or "{}"
+            said[case] = _wrapped(pattern, phrase)
+        return said
     said = {case: template.format(**{p: form(f, case) for p, f in parts.items()})
             for case in CASES}
     for pattern, replacement in naming.get("rewrite", ()):
         said = {case: re.sub(pattern, replacement, phrase) for case, phrase in said.items()}
     return said
+
+
+def _wrapped(pattern, phrase: str) -> str:
+    """A case's pattern around a whole name: "{}'s", «a {}»; or rules,
+    the first that matches the name's end: German «Klaus'», «Annas»."""
+    if isinstance(pattern, str):
+        return pattern.replace("{}", phrase)
+    for rule, replacement in pattern:
+        if re.search(rule, phrase):
+            return re.sub(rule, replacement, phrase, count=1)
+    return phrase
 
 
 def context(scene) -> str:
