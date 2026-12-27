@@ -71,7 +71,7 @@ Four workflows in `.github/workflows/` run on GitHub:
 
 | Workflow | When | What | Time |
 |---|---|---|---|
-| `ci.yml` | a pull request that changes more than `training/`, `experiments/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it; two jobs, half of the steps each | about 5 min |
+| `ci.yml` | a pull request that changes more than `training/`, `experiments/`, `civilization_books/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it; two jobs, half of the steps each | about 5 min |
 | `output.yml` | a pull request that changes `nsm/` | `python -m nsm.diff` against the base, on Python 3.10; two jobs, half of the languages each | about 5 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 | `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |

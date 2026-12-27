@@ -6,8 +6,9 @@
 # in README.md, datasets/ and docs/) is not in training/ or experiments/:
 # their tests need torch and are run where they are written. A pull request
 # that changes only those folders starts light.yml instead. Nor does one that
-# changes only docs/proposals/: a record of what was planned, which no check
-# reads. A draft starts nothing: mark it ready for review when it is done.
+# changes only docs/proposals/, a record of what was planned, or
+# civilization_books/, the books training/books.py reads: no check here
+# reads either. A draft starts nothing: mark it ready for review when it is done.
 name: CI
 
 on:
@@ -17,6 +18,7 @@ on:
       - "training/**"
       - "experiments/**"
       - "docs/proposals/**"
+      - "civilization_books/**"
   workflow_dispatch:
 
 concurrency:
@@ -38,7 +40,8 @@ jobs:
         shard: [1, 2]
     steps:
       # training/runs is most of the repository, and only each run's run.json
-      # is read here (training/check_digits.py)
+      # is read here (training/check_digits.py); civilization_books is another
+      # 295 MB that nothing here reads
       - uses: actions/checkout@v4
         with:
           sparse-checkout-cone-mode: false
@@ -46,6 +49,7 @@ jobs:
             /*
             !/training/runs/*/*
             /training/runs/*/run.json
+            !/civilization_books/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
