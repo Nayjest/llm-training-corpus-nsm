@@ -430,9 +430,11 @@ def main() -> None:
     first_recs = data.first_passes(fit, first)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
-    # every 20th record of train, read as valid is: the gap between them is what was memorized
-    sets.update({(lang, "train"): [r for r in fit if r.lang == lang and weights.get(r.type, 1)][::20]
-                 for lang in langs})
+    # every 20th record of train, read as valid is: the gap between them is what was memorized;
+    # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
+    for lang in langs:
+        trained = [r for r in fit if r.lang == lang and weights.get(r.type, 1)]
+        sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
         train_recs = train_recs[::50]
         first_recs = [p[::50] for p in first_recs]

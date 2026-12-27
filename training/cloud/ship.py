@@ -2,9 +2,9 @@
 
 The repository is private, so a machine does not clone it: it gets the
 working tree's own files (what git tracks under nsm/ and training/, the
-tokenizers and the dataset files the runs read; experiments/ too when a
-run is a command), with git.json saying which commit and diff they are,
-as run.json records at home.
+tokenizers, the fresh pools and the dataset files the runs read;
+experiments/ too when a run is a command), with git.json saying which
+commit and diff they are, as run.json records at home.
 """
 
 from __future__ import annotations
@@ -37,20 +37,27 @@ def tracked(*paths: str) -> list[str]:
 def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     """code.tar.gz: the files a run needs, as they are in the working tree. The runs'
     tokenizers are made here first if they are missing, so a machine never trains one
-    and a run there reads exactly the tokenizer a run here would."""
+    and a run there reads exactly the tokenizer a run here would; so are the fresh
+    pools a run reads (`[data] pool`), which take minutes to draw and are not in git."""
     import tomllib
-    from training import tokenizer
+    from training import pool, tokenizer
     version = common.stats()["version"]
+    pools = set()
     for run in runs:
         if run.get("command"):
             continue
         d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
         tokenizer.for_data(d, version)
+        if d.get("pool"):
+            pool.ensure(d["languages"], int(d["pool"]))
+            pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     if any(run.get("command") for run in runs):
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")
               if p.is_file()]                    # a tokenizer made here but not yet committed too
+    files += [p.relative_to(REPO).as_posix() for k in sorted(pools) for p in pool.folder(version, k).rglob("*")
+              if p.is_file()]                    # a pool, drawn here once, so a machine never draws one
     files += ["datasets/stats.json"]
     files += [p for p in tracked("datasets") if p.split("/")[1] in langs and not p.endswith("sample.yaml")]
     git = common.git()
