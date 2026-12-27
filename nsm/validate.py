@@ -4881,7 +4881,7 @@ def translations(lang: Language) -> list[str]:
                           or (after[0][2:], after[1][2:]) not in mine):
                 found.append(f"{where}: the question after the text is not one of the scene's "
                              f"in {lang.code}, answered as its telling answers it")
-        quoted = re.sub(r"[«„“][^»”]*[»”]", "", request)
+        quoted = re.sub(r"[«„“][^»”“]*[»”“]", "", request)
         names_it = {code for code, f in named.items()
                     if f["in"] in quoted or f.get("into", "\0") in quoted}
         if names_it != {t.target}:
@@ -4894,7 +4894,8 @@ def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
     lines: the quoted word or sentence, then what answers it."""
     T, named = translate_records, lang.translate["languages"]
     lines = text.split("\n")
-    quoted = re.findall(r"[«„“](.+)[»”]", lines[0])
+    # «…», “…”, German „…“, French « … » with its spaces inside
+    quoted = re.findall(r"[«„“]\s*(.+?)\s*[»”“](?!.*[»”“])", lines[0])
     if len(lines) != 2 or len(quoted) != 1:
         return [f"{where}: not one request quoting one thing, then its answer: «{text}»"]
     said = quoted[0]

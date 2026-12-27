@@ -148,7 +148,7 @@ A language is the five files in `nsm/langs/<code>/`:
 
 `realize.Language` loads them. `Language.supports(scenario, actions)` says whether the language has a template for every predicate the scenario says (its opening, its steps, what they entail, a rule asked about) and a form for every verb in those templates, and whether the scenario's `langs` include the language. A scenario that is not supported is left out of that language. Ukrainian alone has the [layered dictionary](languages.md) with its closure check.
 
-The four languages are not all told the same scenarios: seven holiday scenarios name the languages they are told in (`langs`), so each language tells 135 or 136 of the 141.
+The languages are not all told the same scenarios: seven holiday scenarios name the languages they are told in (`langs`), so each language tells 135 to 137 of the 142; German and French keep no holiday of their own yet.
 
 ## The release
 
