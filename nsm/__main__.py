@@ -294,8 +294,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # one in ten asked in two languages, told plain (core/translate.py)
         two = translate.crossed(marked, f"{base}/{kind}/{i}",
                                 lambda l, rng, key: l.render(scene, rng=rng, parallel=key),
-                                lambda code: Language.load(code).supports(library.scenarios[kind],
-                                                                          library.actions))
+                                lambda code: not translate.owned(scene)
+                                and Language.load(code).supports(library.scenarios[kind], library.actions))
         item = Item(type=scene.pattern,
                     layer=level_of(world_ids(scene) | ({"chat:translate"} if two else forms.ids(lang, scene))),
                     text=two or typos.typed(marked, forms.render(marked, scene, told),
@@ -381,7 +381,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             said = talk.draw(library, seeded(base, "talk", i))
             told = seeded(base, "talk", i, "told")
             two = translate.crossed(marked, f"{base}/talk/{i}",
-                                    lambda l, rng, key, said=said: talk.render(l, said, rng))
+                                    lambda l, rng, key, said=said: talk.render(l, said, rng),
+                                    lambda code, said=said: not translate.owned(said))
             item = Item(type="talk", layer=level_of(world_ids(said) | ({"chat:translate"} if two else set())),
                         text=two or typos.typed(marked, talk.render(marked, said, told),
                                                 f"{base}/talk/{i}"),
