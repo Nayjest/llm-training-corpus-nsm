@@ -1,36 +1,58 @@
-# Qwen3-style decoder (the proposal's §8 experiment, variant C, both: layouts mixed through training, then a short chat phase; see docs/proposals/chat.md §8).
+# Qwen3-style decoder, size S, the general-purpose chat model: variant C of
+# docs/proposals/chat.md §8 (the layouts mixed through training, then a short chat
+# phase) with the main model's skills recipe (qwen3-s, F27): 30 epochs of text and the
+# skills of nsm.core.symbolic on top, 128,000 records each, under the strict gate, in
+# digits and in words. Skill rows are read in the chat or the corpus layout from the
+# first step, and come into the chat phase at the main phase's share (rule 17, F28).
+# The three answers one pass does not compute are left out; their written steps stay.
 name = "qwen3-s-c"
 
 [model]
-arch = "qwen3"
+arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
 hidden_size = 256
 layers = 8
 heads = 4
-kv_heads = 4
+kv_heads = 4              # full multi-head attention
 head_dim = 64
-ffn = 768
-context = 512
+ffn = 768                 # SwiGLU
+context = 512             # tokens; longer records are dropped
 rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
 languages = ["en", "es", "pl", "uk"]
-vocab = 8192
-layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }  # each record's layout, drawn per epoch; a skill row chat or corpus, half each
+weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release
 
 [train]
-epochs = 10
-batch = 32
+epochs = 30               # of the corpus; skill rows come on top of them, so the steps follow
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
 lr = 1e-3
 min_lr = 0.0
-warmup = 200
-decay = 0.2
-weight_decay = 0.1
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
 betas = [0.9, 0.95]
 clip = 1.0
 log_every = 20
-eval_every = 2
+eval_every = 2            # epochs between evaluations; the last two epochs always evaluate
+eval_steps = 250          # and every 250 steps: text curves, and the records each skill had when it passed
+eval_types = true         # each evaluation also sums bits and answers per record type: natural text apart
+eval_numbers = true       # and by the numbers natural records hold: in digits, in words, none (Q5)
+
+[skills]
+records = 128000          # per skill over the run, drawn fresh (training/skills-over-text.md, Q1)
+profile = "even"          # the same share of the rows all through (Q2)
+gate = 0.97               # a skill is mastered at 97% of its held-out records right
+gate_checks = 2           # in two evaluations in a row (250 steps apart), and stays so
+kept = 0.2                # the mastered share a fifth of the skill rows, the rest the others
+notation = "both"         # the kinds in words too, each pair sharing a skill's records (F24)
+schedule = "gated"        # the strict gate: 61.0 skills against 58.0 even, same text cost (F23)
+limits = true             # no mul_large, binary_enc, div_mod (and div_mod_words): beyond one pass (§3.3)
+generators = "symbolic"   # nsm.core.symbolic, in the [data] languages
+eval_records = 512        # held-out records per skill at each evaluation (rule 3)
 
 [chat]
-enabled = true
-share = 0.05
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns, skill rows in it
+share = 0.05              # of the main phase's steps

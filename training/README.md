@@ -7,9 +7,9 @@ transformers; the generator in `nsm/` never imports it.
 
 ```
 pip install -r training/requirements.txt          # PyTorch for your CUDA first: pytorch.org
-python -m training.tokenizer                       # bpe8k for the current dataset version
+python -m training.tokenizer                       # bpe8k-…-digits for the current dataset version
 python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
-python -m training.tokenizer --digits              # bpe8k-…-digits: the same, every digit a token of its own
+python -m training.check_digits                    # no config and no tokenizer glues digits
 python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
 python -m training.cloud up                        # the runs of training/cloud.yml on rented GPUs
@@ -240,6 +240,24 @@ themselves are not in the repository until they are made.
 [`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
 on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
+Since #413 both read the main model's skills recipe on top of variant C:
+30 epochs of text and the skills of `nsm.core.symbolic`, 128,000
+records each, under the strict gate, in digits and in words (`qwen3-s`,
+F27), with every digit a token of its own. A skill row is read in the
+chat or the corpus layout, half each, from the first step (`plain`
+would leave only its question). The chat phase reads skill rows too, at
+the main phase's share of the rows, in the chat layout with the loss on
+their answers: without them the phase took the recipe from 71 skills to
+41 in the template (rule 17 of
+[experiments/RESULTS.md](../experiments/RESULTS.md), F28). The phase
+reads at most one pass over the corpus's rows, so with skill rows it is
+about twice as long as before. `[skills] limits` leaves out the three
+answers one pass does not compute (`mul_large`, `binary_enc`, `div_mod`,
+and `div_mod_words`, which says `div_mod`'s problems in words), whose
+written steps pass (section 3.3 of the
+[paper](../experiments/PAPER.md)). A finished run is also scored on the
+skills asked in the template (`skills_chat`).
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe
@@ -416,51 +434,57 @@ NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills    # and without it: t
 
 ## Digits
 
-The byte-level BPE learns merges of digits like any others, so a number
-falls into arbitrary pieces: `2187` is `2|18|7`, `19683` is `19|6|8|3`,
-`97` is `9|7` in one record and `18` one token. A digit's place in a
-number then lands in different tokens from record to record, which makes
-arithmetic harder to learn; the foundations experiments ran on bytes, one
-digit a token. With `digits`, every digit is a pre-token of its own
-(`Digits(individual_digits=True)` in front of the byte-level split), as
-in LLaMA, and the bytes, the special tokens and the chat template stay as
-they are (`test_tokenizer.py`). A config picks it with one key:
+Digits are never glued. The byte-level BPE learns merges of digits like
+any others, so a number falls into arbitrary pieces: `2048` is `20|48`,
+`85` is `8|5` and `37` one token, so a digit's place in a number lands in
+different tokens from record to record. On such a tokenizer the 4 × 128
+model of the catalogue fails four arithmetic skills that it learns with
+each digit a token of its own (section 3.5 of the
+[paper](../experiments/PAPER.md), F19). So every tokenizer splits every
+digit off first (`Digits(individual_digits=True)` in front of the
+byte-level split), as in LLaMA, and the bytes, the special tokens and the
+chat template stay as they are (`test_tokenizer.py`). A config gets it by
+saying nothing:
 
 ```toml
 [data]
-vocab = 8192
-digits = true             # tokenizers/bpe8k-d<version>-chat-digits
+vocab = 8192              # tokenizers/bpe8k-d<version>-chat-digits
 ```
 
-`digits = true` keeps the plain tokenizer's vocabulary and merges byte for
-byte and only puts the digit split in front of them
-(`python -m training.tokenizer --digits`): a text with no digit gets the
-same ids, a number gets one token a digit, and the 160 tokens the plain
-vocabulary spent on numbers go unused (2% of it: 49 numbers such as `00`,
-`12`, `000` and 111 with the space before them, ` 1`, ` 10`, ` 000`).
-`digits = "retrained"` (`--digits retrained`) learns the merges anew with
-digits apart, so those slots go to 156 words and pieces of words (` року`,
-` вечора`, ` kamieni`, ` independencia`) and five other tokens, and a text
-with no digit is cut a little differently.
-[`qwen3-s-skills-digits`](configs/qwen3-s-skills-digits.toml) is
-`qwen3-s-skills` with `digits = true`, step for step. On the train split
-of datasets 0.14.0, against `bpe8k-d0.14.0-chat`:
+`digits` left out, `true` or `"split"` keeps the plain BPE's vocabulary and
+merges byte for byte and only puts the digit split in front of them: a
+text with no digit gets the same ids, a number gets one token a digit,
+and the 160 tokens the plain vocabulary spent on numbers go unused (2% of
+it: 49 numbers such as `00`, `12`, `000` and 111 with the space before
+them, ` 1`, ` 10`, ` 000`). `digits = "retrained"` (`--digits retrained`)
+learns the merges anew with digits apart, so those slots go to 156 words
+and pieces of words (` року`, ` вечора`, ` kamieni`, ` independencia`)
+and five other tokens, and a text with no digit is cut a little
+differently. `digits = false` is refused. The plain BPE is still made, as
+what the split one is made from, and kept for the runs that read it
+before; `python -m training.check_digits`, in `nsm.check` and in the light
+check of every pull request that changes `training/`, fails on a config
+that would glue digits and on a glued tokenizer that is neither a split
+one's base nor a finished run's.
 
-| | plain | `digits = true` | `"retrained"` |
-|---|---|---|---|
-| tokens a record (all four languages) | 96.2 | 98.5 (+2.4%) | 98.2 (+2.1%) |
-| characters a token | 3.05 | 2.98 | 2.99 |
-| tokens of the records that fit 512 | 19.39M | 19.89M (+2.6%) | 19.82M (+2.3%) |
-| records with no digit (76%), their tokens | | the same ids | 0.3% fewer |
-| `arithmetic` records, tokens each | 17.9 | 24.7 (+38%) | 24.6 |
-| `symbolic` records of the release, tokens each | 41.5 | 53.2 (+28%) | 53.1 |
-| skill-stream records (79 kinds, en), tokens each | 40.0 | 51.7 (+29%) | 51.6 |
-| skill-stream records in a row of 512 (en) | 12.5 | 9.7 | 9.7 |
-| vocabulary slots that hold a digit | 170 | 170, 160 unused | 10 |
+On datasets 0.17.0, against the plain `bpe8k-d0.17.0-chat`, the records
+with no digit get exactly the same ids:
 
-The space before a number is now a token of its own: ` |1|8`, not ` 18`.
-At the same share of rows, the skill stream carries about a fifth fewer
-records.
+| train split of 0.17.0 | records | plain, tokens each | split, tokens each | same ids |
+|---|---:|---:|---:|---:|
+| all | 238,555 | 92.21 | 94.40 (+2.4%) | 80.8% |
+| no digit | 185,032 | 99.08 | 99.08 | 100% |
+| with digits | 53,523 | 68.46 | 78.23 (+14.3%) | 14.4% |
+| `arithmetic` | 31,526 | 19.50 | 26.64 (+36.7%) | 35.8% |
+| `symbolic` | 13,661 | 39.70 | 49.89 (+25.7%) | 10.9% |
+| `conversation` | 4,521 | 168.42 | 170.82 (+1.4%) | 80.2% |
+
+Valid gives the same: its 9,041 records with no digit get the same ids,
+and its records grow 2.35% in all. On 0.14.0 the retrained variant took
+0.3% fewer tokens on the records with no digit, and 98.2 tokens a record
+against 98.5 for the split one. The space before a number is now a token
+of its own: ` |1|8`, not ` 18`. At the same share of rows, the skill
+stream carries about a fifth fewer records.
 
 ## Layout
 
@@ -470,7 +494,7 @@ training/
   cloud.yml           what to train on rented GPUs, on what, for how much
   cloud/              the launcher, the agent on a machine, the dashboard
   foundations/        the foundations-transfer experiment: its report and analysis
-  tokenizers/         bpe8k-d<version>-chat[-digits[-retrained]]/: tokenizer.json and what it was made from
+  tokenizers/         bpe8k-d<version>-chat-digits[-retrained]/ (and the plain base): tokenizer.json and what it was made from
   runs/
     index.jsonl       one line per finished run
     <run>/            <date>_<config>_d<dataset version>_s<seed>

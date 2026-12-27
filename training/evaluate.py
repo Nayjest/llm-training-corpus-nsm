@@ -153,6 +153,21 @@ def in_layout(sets: dict[tuple[str, str], list[Record]], tok, layout: str,
     return out, cats
 
 
+def tests_in_layout(tests: dict[str, list[Record]], tok, layout: str, context: int) -> dict[str, list[Record]]:
+    """The skills' held-out records (`data.SkillStream.tests`) read in
+    `layout`, for `skills`: in `chat`, each answer an assistant turn that
+    must end with its `<|end|>`; a record that no longer fits is left out."""
+    found = {}
+    for kind, recs in tests.items():
+        made = []
+        for rec in recs:
+            ids, answers = variant(rec, tok, layout)
+            if len(ids) + 1 <= context:
+                made.append(replace(rec, ids=ids, starts=[], answers=answers, cache={}))
+        found[kind] = made
+    return found
+
+
 CHECKED = ("hello", "conversation")      # types whose replies a checker scores
 
 

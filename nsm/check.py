@@ -10,7 +10,8 @@ order of a set follows the hash seed, so each needs a process of its
 own), the validator per record kind (`validate.RECORDS`) and per
 `--scenario`, the audit, the concept cards (`--audit --draw`), every
 test module (`modules()`, as CI finds them), pyflakes, the closure
-audit, twenty defrule records, the generator capacity (`nsm.capacity`),
+audit, twenty defrule records, that no training config or tokenizer
+glues digits (`training.check_digits`), the generator capacity (`nsm.capacity`),
 the release and the questions a reader could answer without the text
 (`nsm.guess`). A step that reads what another writes waits for it: the
 tests read `docs/`, `datasets/` and the READMEs, the guess reads the
@@ -101,6 +102,7 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
              lambda out: counted("ERROR")(out) + out.splitlines()[:1],
              lambda code, out: code == 0 and "ERROR" not in out),
         Step("pyflakes", ["pyflakes", "nsm", "explorer"], lambda out: out.splitlines() or ["clean"]),
+        Step("digits", ["training.check_digits"], last(1)),
         Step("closure --audit", ["nsm.lexicon.closure", "--audit"],
              ok=lambda code, out: code == 0 and out.startswith("all allowed words have forms")),
         Step("defrule --check", ["nsm.lexicon.defrule", "--check", "--n", str(DEFRULES),

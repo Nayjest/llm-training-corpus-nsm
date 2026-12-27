@@ -538,6 +538,15 @@ class Symbolic:
         return {k: tuple(getattr(kinds[self.siblings.get(k, k)], "needs", ())) for k in self.kinds}
 
     @property
+    def beyond(self) -> dict[str, str]:
+        """Each kind whose answer one pass does not compute and the kind that
+        writes its steps (`Kind.written`, paper §3.3); a kind in words goes
+        with its sibling, whose problems it says."""
+        kinds = self.module.KINDS
+        written = {k: getattr(kinds[self.siblings.get(k, k)], "written", "") for k in self.kinds}
+        return {k: w for k, w in written.items() if w}
+
+    @property
     def siblings(self) -> dict[str, str]:
         """Each kind in words and the kind in digits whose problems it says
         (`Kind.sibling`, the same canonical key): none before
@@ -975,12 +984,16 @@ class SkillStream:
     kinds in words too, each with its sibling in digits sharing one
     skill's records, half each, so a run trains as many rows either way.
     `scramble` gives every record the answers of another of its kind
-    (`_texts`)."""
+    (`_texts`). With `limits`, the kinds whose answer one pass does not
+    compute (the source's `beyond`: `mul_large`, `binary_enc`, `div_mod`)
+    are left out with their kinds in words; the kinds that write their
+    steps stay (paper §3.3)."""
 
     def __init__(self, tok: Tokenizer, langs, context: int, eos: int, seed: int, share: float | None = None,
                  schedule: str = "uniform", generators: str = "symbolic", kinds=None,
                  state: dict | None = None, records: int | None = None, profile: str = "even",
-                 options: dict | None = None, notation: str = "digits", scramble: bool = False):
+                 options: dict | None = None, notation: str = "digits", scramble: bool = False,
+                 limits: bool = False):
         if (share is None) == (records is None):
             raise ValueError("the skill stream takes skills.share or skills.records, one of them")
         if share is not None and not 0 < share < 1:
@@ -1003,10 +1016,18 @@ class SkillStream:
         siblings = dict(getattr(self.gens, "siblings", {}))
         if notation == "both" and not siblings:
             raise ValueError(f"skills.notation both needs kinds in words, and {generators} has none yet")
-        self.kinds = tuple(kinds or (k for k in self.gens.kinds if notation == "both" or k not in siblings))
+        beyond = dict(getattr(self.gens, "beyond", {})) if limits else {}
+        if limits and not beyond:
+            raise ValueError(f"skills.limits needs kinds marked beyond one pass, and {generators} has none")
+        self.kinds = tuple(k for k in (kinds or (k for k in self.gens.kinds if notation == "both" or k not in siblings))
+                           if k not in beyond)
         unknown = set(self.kinds) - set(self.gens.kinds)
         if unknown:
             raise ValueError(f"skills.kinds names no kind of {generators}: {sorted(unknown)}")
+        self.left_out = {k: w for k, w in beyond.items() if k in (kinds or self.gens.kinds)}   # kind → its steps
+        missing = sorted({w for w in self.left_out.values() if w not in self.kinds})
+        if missing and not kinds:
+            raise ValueError(f"skills.limits leaves kinds out for their written steps, and those are not drawn: {missing}")
         self.notation, self.scramble = notation, scramble
         paired = {k for w, d in siblings.items() if w in self.kinds and d in self.kinds for k in (w, d)}
         self.units = {k: 0.5 if k in paired else 1.0 for k in self.kinds}   # a skill's share of records
@@ -1190,6 +1211,25 @@ class SkillStream:
             places, (key, order, rows, where), kept = pending.pop(0)
             found.append((places, self.part(key, order, rows, where, kept)))
         return found
+
+    def chat_rows(self, n: int) -> tuple[torch.Tensor, torch.Tensor, dict[str, int]]:
+        """`n` rows of fresh skill records for the chat phase, each read in
+        the chat layout with the mask of its assistant turns (the phase's
+        loss), drawn by the schedule's weights as the main phase ends: what
+        keeps the skills through the phase (rule 17). Also the records of
+        each skill the rows hold."""
+        empty = torch.zeros((0, self.context), dtype=torch.int32)
+        if n <= 0:
+            return empty, empty, {}
+        self.drawn["chat"] = self.by_units(self.schedule.weights())
+        recs = self.batched("chat", n * (self.context - 1), self.drawn["chat"])
+        seqs, _, masks = packed(recs, self.context, self.eos, self.seed, "chat", self.tok, {"chat": 1.0},
+                                answer_only=True)
+        counts: dict[str, int] = {}
+        for rec, row in zip(recs, rows_of(recs, self.context, self.seed, "chat", self.tok, {"chat": 1.0})):
+            if 0 <= row < n:
+                counts[rec.type] = counts.get(rec.type, 0) + 1
+        return seqs[:n], masks[:n], dict(sorted(counts.items()))
 
     def mixed(self, seqs: torch.Tensor, epoch: int,
               layouts: dict[str, float] | None = None) -> tuple[torch.Tensor, torch.Tensor]:

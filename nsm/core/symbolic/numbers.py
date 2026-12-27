@@ -109,7 +109,7 @@ KINDS = [
           needs=("copy_digits",)),
     _kind("binary_enc", "L2", "result",
           lambda rng, i: {"value": rng.randint(2, tier(i, (31, 255, 1023, 4095)))},
-          lambda r: " ".join(format(r.value, "b")), needs=("div_mod", "partition")),
+          lambda r: " ".join(format(r.value, "b")), needs=("div_mod", "partition"), written="binary_trace"),
     _kind("binary_dec", "L2", "steps",
           lambda rng, i: {"seq": tuple(int(c) for c in format(
               rng.randint(2, tier(i, (31, 63, 127, 255))), "b"))},
