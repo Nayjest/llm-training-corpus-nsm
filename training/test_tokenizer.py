@@ -206,7 +206,7 @@ class Configs(unittest.TestCase):
         names = {}
         for path in sorted((common.HERE / "configs").glob("*.toml")):
             d = tomllib.loads(path.read_text(encoding="utf-8"))["data"]
-            name = tokenizer.name_of(d["vocab"], VERSION, d.get("names", True), d.get("digits"))
+            name = tokenizer.name_of(d["vocab"], VERSION, d.get("names", True), d.get("digits"), d["languages"])
             self.assertTrue(name.endswith(("-digits", "-digits-retrained")), (path.name, name))
             names.setdefault(name, path.name)
         self.assertIn(SPLIT, names)
@@ -290,6 +290,17 @@ class Building(unittest.TestCase):
         self.assertEqual(tokenizer.for_data({"vocab": 8192, "digits": True}, VERSION), SPLIT)
         self.assertEqual(tokenizer.for_data({"vocab": 8192, "digits": "retrained"}, VERSION), RETRAINED)
         self.assertEqual(tokenizer.for_data({"vocab": 8192}, VERSION), SPLIT)
+
+    def test_a_tokenizer_learns_from_the_config_s_languages(self):
+        # the first four always; another language names it, a subset of the four does not
+        self.assertEqual(tokenizer.langs_of(["en", "uk"]), ("en", "es", "pl", "uk"))
+        self.assertEqual(tokenizer.langs_of(["uk", "fr", "de", "en"]), ("en", "es", "pl", "uk", "de", "fr"))
+        self.assertEqual(tokenizer.name_of(8192, "1.2.0", langs=["en", "uk"]), "bpe8k-d1.2.0-chat-digits")
+        self.assertEqual(tokenizer.name_of(8192, "1.2.0", langs=["en", "es", "pl", "uk", "de", "fr"]),
+                         "bpe8k-de-en-es-fr-pl-uk-d1.2.0-chat-digits")
+        self.assertEqual(tokenizer.name_of(8192, "1.2.0", names=False, digits="glued", langs=["de", "en"]),
+                         "bpe8k-de-en-es-pl-uk-nonames-d1.2.0-chat")
+        self.assertEqual(tokenizer.for_data({"vocab": 8192, "languages": ["en", "uk"]}, VERSION), SPLIT)
 
     def test_no_config_can_glue_digits(self):
         for value in (False, "glued"):

@@ -250,6 +250,17 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     (`SkillStream.chat_rows`); `found` gets their rows and records. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
     `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
+    # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
+    # down to about a fifth more than the phase can read before they are laid out in the template
+    want = 1.2 * target * t["batch"] * context
+    if sum(r.size + 16 for r in recs) > want:
+        sample, have = [], 0
+        for r in random.Random(f"chat-sample:{seed}").sample(recs, len(recs)):
+            if have >= want:
+                break
+            sample.append(r)
+            have += r.size + 16
+        recs = sample
     seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
     n_skills = 0
     if stream is not None and 0 < share < 1:
@@ -458,9 +469,11 @@ def main() -> None:
     first_recs = data.first_passes(fit, first)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
-    # every 20th record of train, read as valid is: the gap between them is what was memorized
-    sets.update({(lang, "train"): [r for r in fit if r.lang == lang and weights.get(r.type, 1)][::20]
-                 for lang in langs})
+    # every 20th record of train, read as valid is: the gap between them is what was memorized;
+    # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
+    for lang in langs:
+        trained = [r for r in fit if r.lang == lang and weights.get(r.type, 1)]
+        sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
         train_recs = train_recs[::50]
         first_recs = [p[::50] for p in first_recs]

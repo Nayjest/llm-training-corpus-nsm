@@ -73,6 +73,7 @@ from typing import Generator, Iterable
 
 from nsm import coverage, version
 from nsm.__main__ import build
+from nsm.core import facts as arithmetic_facts
 from nsm.core import meaning, yamlio
 from nsm.core import names as naming
 from nsm.core.kinds import RECORDS
@@ -281,6 +282,8 @@ class Held:
     words: re.Pattern | None            # those words with any ending
     scenes: dict[str, re.Pattern]       # scenario → its held thing's forms
     names: frozenset[str]               # every form of the held-out names, lower case
+    facts: frozenset[str] = frozenset()  # the held arithmetic facts: "sum:3+4", "mul:6x7"
+    lang: Language | None = None        # to read a fact said in words
 
     @classmethod
     def of(cls, lang: Language) -> Held:
@@ -300,17 +303,29 @@ class Held:
                                  if k not in NOT_CASES and isinstance(v, str))
                   for scenario, thing in HELD_SCENES if thing in lang.objects}
         names = frozenset(form.lower() for form in naming.held_forms(lang))
-        return cls(traits, cards, words, scenes, names)
+        facts = frozenset(tag for tag in PROBE if tag.startswith(("sum:", "mul:")))
+        return cls(traits, cards, words, scenes, names, facts, lang)
 
     def named(self, text: str) -> bool:
         """Whether the text names someone by a held-out name: word by
         word, for they are thousands."""
         return not self.names.isdisjoint(WORD.findall(text.lower()))
 
+    def shows_fact(self, text: str) -> bool:
+        """Whether the text says a held fact anywhere, a step included:
+        the ring's «4+3=7», an answer's «7 - 4 = 3», «сім мінус чотири»."""
+        if not self.facts:
+            return False
+        if not self.facts.isdisjoint(arithmetic_facts.in_digits(text)):
+            return True
+        return self.lang is not None and not self.facts.isdisjoint(arithmetic_facts.in_words(self.lang, text))
+
     def shows(self, item: Item) -> bool:
         text = item.text
         if any(tag in PROBE and (tag not in self.traits or self.traits[tag].search(text))
                for tag in item.tags):
+            return True
+        if self.shows_fact(text):
             return True
         if item.word in self.cards or (self.words and self.words.search(text)):
             return True

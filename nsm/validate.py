@@ -4438,7 +4438,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
         name_of.setdefault(entry["name"], i)
 
     g = lang.followup
-    and_by = {lang.fill(chatfacts.variant(g["and"], n).format(name=chatfacts.name_of(lang, i))): (i, n)
+    and_by = {chatfacts.and_asked(lang, i, n): (i, n)
               for i in range(len(lang.names)) for n in range(2)} if "and" in g else {}
     else_by = {lang.fill(chatfacts.variant(g["else"], n)): n for n in range(2)} if "else" in g else {}
 

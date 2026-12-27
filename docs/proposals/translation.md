@@ -4,8 +4,10 @@ Status: **accepted** (2026-12-27, PR #413): the owner took every
 decision of §8 as proposed. Built in #415–#419 and released in
 datasets 0.18.0. S and M with the 0.17.0 configs pass 11 of the 40
 `translate` bench cases, against 4, and reply in the language asked for,
-but the words and the content are mostly wrong, and M loses 19 other
-bench questions ([training/README](../../training/README.md)). The owner asked whether the models
+but the words and the content are mostly wrong. On three seeds a size
+the records cost nothing on the rest of the bench: M is ahead by 9
+questions in the template and S is level
+([training/README](../../training/README.md)). The owner asked whether the models
 lack a concept of translation, and whether the generator's scenes could
 teach it. They could: the corpus has no record with two languages in
 it, while the same seed already draws the same scene, layout and

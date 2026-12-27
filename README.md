@@ -365,7 +365,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (142 scenarios; 135 to 137 in each language) | en, es, pl, uk, de, fr | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
+| stories (146 scenarios; 136 to 137 in each language) | en, es, pl, uk, de, fr | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; eleven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
 | `arithmetic` | en, es, pl, uk, de, fr | `> Два й три — це скільки?` / `< П'ять.`; the same in digits, `> 9 * 1 =` / `< 9.`, the times table seen six times, and a drill of two-digit sums answered with their steps first: `> 13+74` / `< 3 + 4 = 7, 10 + 70 = 80, 80 + 7 = 87. Отже, 87.`; as people type them, `> скільки 7 на 8`, `> два плюс два`, and two operations with their steps, `> 26 - 2 × 5` / `< 2 × 5 = 10, 26 - 10 = 16. Отже, 16.`; a two-digit sum typed in words with its steps in words | the sum itself, read back from the words or the digits |
 | `clock` | en, es, pl, uk, de, fr | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk, de, fr | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -478,8 +478,8 @@ python -m nsm.capacity                        # how many unique stories so many 
 Sixteen of the 27 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
 
-On GitHub, every pull request runs `nsm.ci` and `nsm.diff` against its
-base; the whole `nsm.check` runs on demand ([CI](docs/verification.md#ci)).
+On GitHub, a pull request runs `nsm.ci`, and `nsm.diff` against its base
+when it changes `nsm/`; the whole `nsm.check` runs on demand ([CI](docs/verification.md#ci)).
 
 The rules of `nsm.validate`, one for each flaw it was written after, are
 in [docs/verification.md](docs/verification.md).

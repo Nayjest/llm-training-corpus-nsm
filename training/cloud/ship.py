@@ -2,9 +2,9 @@
 
 The repository is private, so a machine does not clone it: it gets the
 working tree's own files (what git tracks under nsm/ and training/, the
-tokenizers and the dataset files the runs read, the tracked book collection
-for a book config, experiments/ for a command), with git.json saying which commit and diff they are,
-as run.json records at home.
+tokenizers, fresh pools and datasets, plus the tracked book collection
+for a book config and experiments/ for a command), with git.json saying
+which commit and diff they are, as run.json records at home.
 """
 
 from __future__ import annotations
@@ -38,17 +38,23 @@ def tracked(*paths: str, include_new: bool = True) -> list[str]:
 def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     """code.tar.gz: the files a run needs, as they are in the working tree. The runs'
     tokenizers are made here first if they are missing, so a machine never trains one
-    and a run there reads exactly the tokenizer a run here would."""
+    and a run there reads exactly the tokenizer a run here would; so are the fresh
+    pools a run reads (`[data] pool`), which take minutes to draw and are not in git."""
     import tomllib
-    from training import tokenizer
+    from training import pool, tokenizer
     version = common.stats()["version"]
     with_books = False
+    pools = set()
     for run in runs:
         if run.get("command"):
             continue
         cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
         with_books = with_books or cfg.get("books", {}).get("enabled", False)
+        d = cfg["data"]
+        if d.get("pool"):
+            pool.ensure(d["languages"], int(d["pool"]))
+            pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     if with_books:
         # A local collector may have other editions, research files and raw downloads here.
@@ -57,6 +63,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")
               if p.is_file()]                    # a tokenizer made here but not yet committed too
+    files += [p.relative_to(REPO).as_posix() for k in sorted(pools) for p in pool.folder(version, k).rglob("*")
+              if p.is_file()]                    # a pool, drawn here once, so a machine never draws one
     files += ["datasets/stats.json"]
     files += [p for p in tracked("datasets") if p.split("/")[1] in langs and not p.endswith("sample.yaml")]
     git = common.git()

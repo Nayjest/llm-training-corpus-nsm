@@ -173,6 +173,21 @@ class People(unittest.TestCase):
             people = {0: called(uk, "{first}", "{first}", first={"name": him}), 1: olya}
             self.assertEqual(names.told(marked, text, people), joined + " прийшли.")
 
+    def test_a_quote_is_the_line_it_quotes(self):
+        """A chat that quotes a question in another language quotes it as
+        it was asked: with its own euphony and the name in full, as the
+        question said it the first time."""
+        fr = Language.load("fr")
+        marked = names.marked(fr)
+        her = marked.fill("{b:nom}", prop("a", "b"))
+        text = (f"> Est-ce que {her} a un chien ?\n< Oui.\n> Et {her} ?\n"
+                f"< Primero me preguntaste «Est-ce que {her} a un chien ?», y al final, «Et {her} ?».")
+        people = {1: called(fr, "{first} {surname}", "{first}", first={"name": "Alexandrine"},
+                            surname={"name": "Dupont"})}
+        self.assertEqual(names.told(marked, text, people).split("\n"), [
+            "> Est-ce qu'Alexandrine Dupont a un chien ?", "< Oui.", "> Et Alexandrine ?",
+            "< Primero me preguntaste «Est-ce qu'Alexandrine Dupont a un chien ?», y al final, «Et Alexandrine ?»."])
+
     def test_no_two_people_share_a_form(self):
         for code in LANGS:
             lang = Language.load(code)

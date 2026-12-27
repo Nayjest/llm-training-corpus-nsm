@@ -794,9 +794,46 @@
   action: leave_shoes
   combines: "agent: person"
   forms:
-    past: laissa
-    perf: a laissé
-    inf: laisser
+    past: mit
+    perf: a mis
+    inf: mettre
+    plup: avait mis
+- key: dine_family
+  action: dine_family
+  combines: "agent: person"
+  forms:
+    past: réveillonna
+    perf: a réveillonné
+    inf: réveillonner
+    plup: avait réveillonné
+- key: share_galette
+  action: share_galette
+  combines: "agent: person, other: person"
+  forms:
+    past: partagea
+    perf: a partagé
+    inf: partager
+    plup: avait partagé
+- key: become_king
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: fut sacré
+      f: fut sacrée
+    perf:
+      m: a été sacré
+      f: a été sacrée
+    plup:
+      m: avait été sacré
+      f: avait été sacrée
+- key: wear_crown
+  action: wear_crown
+  combines: "agent: person"
+  forms:
+    past: mit
+    perf: a mis
+    inf: mettre
+    plup: avait mis
 # pack rules
 - key: grab
   action: grab
@@ -1838,7 +1875,7 @@
     plup: avait obtenu
 # «il avait très envie d'apprendre», not «il voulait beaucoup apprendre»
 - key: eager
-  combines: "agent: person"
+  combines: "agent: person, experiencer: person"
   forms:
     past: avait très envie de
 # retrospective 2 G: words that say a card the scene names («preferred», «obeyed», «a reward»)

@@ -47,7 +47,8 @@ from itertools import groupby
 
 from nsm.core import group
 from nsm.core.details import candidates
-from nsm.core.realize import MARKS, WINDOW, Language, Mention, _State, capitalized, stopped
+from nsm.core.realize import (CLAUSE, FINAL, INVERT, MARKS, WINDOW, Language, Mention, _State,
+                               capitalized, stopped)
 from nsm.core.plan import laws
 from nsm.core.story import (PEOPLE_IN_LANGUAGE, Ask, Concept, Entity,
                             Library, Prop, Question, scene_of)
@@ -781,6 +782,11 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     template = lang.talk["reported"]["told_asked" if explains else "told"]
     if subject == "none":
         template = template.removeprefix("{agent:nom} ")
+    if FINAL + "{told}" in template:
+        # «…, dass er das Buch gesucht habe und es gefunden habe»: a clause
+        # joined to the first goes last as well (core/realize.py)
+        template = template.replace(FINAL + "{told}", "{told}")
+        first = re.sub(f"(?<![{INVERT}{FINAL}]){CLAUSE[0]}", FINAL + CLAUSE[0], first)
     frame = _fill(lang, talk, _subject(template, subject == "pron"),
                   Prop("tag", {"agent": who}))
     return frame.replace("{told}", first), lines[1:]

@@ -258,6 +258,58 @@ written steps pass (section 3.3 of the
 [paper](../experiments/PAPER.md)). A finished run is also scored on the
 skills asked in the template (`skills_chat`).
 
+[`qwen3-s-c-fast`](configs/qwen3-s-c-fast.toml) is that model in about
+20 minutes on one RTX 3090, a minimal model to test concepts on. It reads
+its text once: one pass over a fresh pool six times the release's stories
+and talks ([pool.py](pool.py), shipped with the code by
+`training.cloud`), so no story comes twice. The skills take 14,000 records
+each, about a third of the rows, under the same gate, and the checks come
+every 1,000 steps on 128 records a skill. On datasets 0.17.0 (the first
+run, before the speed-ups below: 30.4 minutes, 13,004 steps), asked in the
+chat template, against `qwen3-s-c` as #411 trained it (10 epochs, no skills,
+19.8 minutes):
+
+| | `qwen3-s-c` (#411) | `qwen3-s-c-fast` |
+|---|---:|---:|
+| valid / probe | 81.9% / 77.9% | 81.6% / 78.9% |
+| skills passing, of 104 kinds | 3 | 51 |
+| bench, of 495 | 205 | 205 |
+| the probe's facts in digits: as asked / digits first | 23 / 4 of 104 | 65 / 61 of 104 |
+| … in words: as asked / digits first | 31 / 20 of 216 | 27 / 142 of 216 |
+
+The probe's facts (3 + 4, 2 + 6, 6 × 7) are asked by
+`skills_over_text/held_facts.py`, plainly and with «Write it in digits
+first.» after the question, the form datasets 0.18.0's kinds in words
+answer in. They are held out of the release's records, not out of
+training: the skill stream draws them (`add_small`, `mul_table`,
+`sub_small` and their kinds in words, 2–5% of their records), and the
+release's train shows them inside the steps of other records. So these
+rows measure recall of facts the run saw, not transfer to unseen ones.
+Since #426 the stream draws again any train problem that shows one of
+them (`data.PROBE_FACTS`: in its text, steps included, and for a kind in
+words in its sibling's digits), so a run with skills no longer sees them
+there; the release's steps still show them in about 70 records a
+language, until a later release keeps them out too. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
+2.2 checks, 3.2 waits for the next skill records, and 9 the chat phase
+laying all 1.35 million pool records out in the template to read 13,000
+rows. So layout variants are now encoded in batches (the same ids, 5.6
+times faster), the chat phase lays out only the records it can read, and
+the next part of the skill rows is drawn in a thread while training
+reaches it. `qwen3-s-c-fast-x3` is the same at three times the steps and
+`qwen3-m-c-fast` M on the same data: the curve of abilities against
+training time and size ([`cloud-chat-fast.yml`](cloud-chat-fast.yml)).
+
+Since datasets 0.19.0 the three configs read six languages, German and
+French beside the four:
+- their tokenizer is learnt from all six (`tokenizer.langs_of`:
+  `bpe8k-de-en-es-fr-pl-uk-d0.19.0-chat-digits`). German takes 36% fewer
+  tokens than with the four-language tokenizer, French 26%, and English
+  and Ukrainian 1% and 4% more;
+- the pool holds four times the release's stories and talks. One pass
+  over it is 9,192 steps of text, against 8,331 for six times on four
+  languages, so the skills keep about a third of the rows at 14,000
+  records each: about 13,350 steps in all.
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe
@@ -312,7 +364,16 @@ On the 0.17.0 runs, only the four cases where a chat switches language pass. Bot
 - **What they say.** The words and the content are still mostly wrong. A text to translate gets a story of the model's own in the target language. A question asked in another language than its text («Anna had a cat. She gave it to Adam.» / «Хто тепер має кота?») is answered with the wrong person.
 - **The rest of the bench.** S gains 6 questions on the whole bench. M loses 19 in the template and 4 in the corpus layout, most of them in reasoning about stories: `plan` 16→9, `time` 14→8, `why` 18→13 of 20. In the template it loses one to two points on valid and probe.
 - **Why M fell.** The two `-e10` rows on 0.17.0 tell the causes apart. They are the same configs on the old data, with digits split as now, and cost $0.22 for both. Between the old M and that baseline only the tokenizer and the training code changed: M loses 11 questions in the template (`time` 14→9, `plan` 16→12) and gains 4 in the corpus layout. Between the baseline and 0.18.0 only the data changed: M loses 8 in each format (`why` 17→13, `plan` 12→9). S gains 4 and 12 from the same data. So the new records cost M about as much as the tokenizer did, and S gains from them.
-- **One seed each.** One seed per size moves a model by several questions either way, so neither change is clearly bad. Three seeds would settle it.
+- **Three seeds settle it.** [`cloud-translate-seeds.yml`](cloud-translate-seeds.yml) trained seeds 1 and 2 of both `-e10` configs on each release, from a worktree whose `datasets/` was checked out at the release's tag. Eight runs cost $0.90. Means and spread over seeds 0–2:
+
+| size, release | bench, template | bench, corpus | `translate` | `why` | template valid / probe |
+|---|---:|---:|---:|---:|---:|
+| S, 0.17.0 | 214.3 ± 9.5 | 216.7 ± 18.0 | 4, 4, 4 | 17, 18, 18 | 83.4% / 80.1% |
+| S, 0.18.0 | 215.3 ± 7.5 | 226.3 ± 10.2 | 11, 7, 12 | 14, 17, 18 | 81.9% / 78.4% |
+| M, 0.17.0 | 222.3 ± 12.9 | 224.7 ± 11.9 | 4, 4, 4 | 17, 20, 18 | 86.2% / 82.3% |
+| M, 0.18.0 | 231.0 ± 11.4 | 238.0 ± 7.0 | 11, 11, 7 | 13, 16, 13 | 85.3% / 81.5% |
+
+- **What the seeds show.** On three seeds, M on 0.18.0 is ahead by 9 questions in the template and 13 in the corpus layout. S is level in the template and ahead by 10 in the corpus layout. Seeds alone move a run by about 10 either way, so the drop that seed 0 showed was noise: the baseline's seed 0 was one of its best, 0.18.0's one of its worst. The records with two languages cost nothing on the rest of the bench and add 3–8 `translate` cases. Only M's `why` answers (questions about a reason) are lower on every seed, by about 4 of 20; that one is worth a look. The template's valid and probe are each release's own, so they compare only roughly.
 
 ## The mix of the data
 
@@ -684,4 +745,12 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-s-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 8.9M | 0.18.0 | 20 | 0.231 | 62.2% | 62.5% | 222/495 |
 | [2026-12-27_qwen3-m-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s0/) | 17.3M | 0.17.0 | 28 | 0.225 | 70.6% | 69.9% | 238/495 |
 | [2026-12-27_qwen3-s-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s0/) | 8.9M | 0.17.0 | 26 | 0.232 | 67.2% | 66.9% | 210/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.17.0_s1](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s1/) | 17.3M | 0.17.0 | 29 | 0.226 | 68.3% | 66.9% | 215/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.17.0_s2](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s2/) | 17.3M | 0.17.0 | 30 | 0.227 | 69.1% | 68.8% | 221/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s1/) | 17.3M | 0.18.0 | 30 | 0.225 | 65.7% | 65.8% | 243/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s2/) | 17.3M | 0.18.0 | 31 | 0.223 | 66.4% | 67.2% | 241/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.17.0_s1](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s1/) | 8.9M | 0.17.0 | 20 | 0.231 | 66.9% | 67.0% | 237/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.17.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s2/) | 8.9M | 0.17.0 | 23 | 0.234 | 63.8% | 64.1% | 203/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s1/) | 8.9M | 0.18.0 | 24 | 0.235 | 60.2% | 60.7% | 219/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s2/) | 8.9M | 0.18.0 | 20 | 0.232 | 63.5% | 63.3% | 238/495 |
 <!-- runs:end -->

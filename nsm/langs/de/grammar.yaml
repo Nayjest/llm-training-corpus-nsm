@@ -38,6 +38,11 @@
     - ["(?<!, )\b([Zz])u der\b", "\1ur"]
     - ["(?<!, )\b([Vv])on dem\b", "\1om"]
     - ["(?<!, )\b([Bb])ei dem\b", "\1eim"]
+    # two verbs in the Perfekt share one auxiliary: «Sie hat ihm das Geld
+    # gegeben und sich entschuldigt», «…, weil sie gelächelt und gesagt
+    # hat: „Ja“», not «hat … und hat», «gelächelt hat und gesagt hat»
+    - ["\b(hat|ist|haben|sind)\b([^,.!?:;„“]*) (und|oder) \1 ", "\1\2 \3 "]
+    - ["\b(hat|ist|haben|sind) und ([^,.!?:;„“]+? )\1(?=[,.!?:;“]|$)", "und \2\1"]
     # a clause with «kein…» says no «nicht» too: «Er fand keinen Ball»,
     # not «Er fand keinen Ball nicht»
     - ["\b(kein(?:e[nmrs]?)?\b[^,.;:!?»“]*?) nicht\b", "\1"]
@@ -62,8 +67,9 @@
     # fragte: „Wo ist der Ball?“»
     - ["([?!])“\.", "\1“"]
     # what someone says, quoted after a colon, keeps its own stop inside:
-    # «Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“»
-    - ["(\b(?:sagte|sagten|antwortete|antworteten|rief|riefen|meinte|erwiderte|flüsterte|schrie|dachte|dachten|belog|fragte)\b[^.!?„“]*[:] „[^„“]*[^.?!…„“\s])“\.", "\1.“"]
+    # «Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“», «…und hat
+    # gesagt: „Solche Menschen wie dich gibt es selten.“»
+    - ["(\b(?:sagte|sagten|antwortete|antworteten|rief|riefen|meinte|erwiderte|flüsterte|schrie|dachte|dachten|belog|fragte|gesagt|geantwortet|gerufen|gemeint|erwidert|geflüstert|geschrien|gedacht|belogen|gefragt)\b[^.!?„“]*[:] „[^„“]*[^.?!…„“\s])“\.", "\1.“"]
   # How a record's people are called (core/names.py). Each draws a style:
   # `first` is how the text names them the first time, `later` every time
   # after and to address them. {first}, {surname} and {title} each take
@@ -272,6 +278,8 @@
     pal_ins: {m: Freund, f: Freundin}
     su_pal: {m: der Freund, f: die Freundin}
     own: {m: seiner, f: ihrer, any: seiner}
+    own_pl: {m: seine, f: ihre, any: seine}
+    own_dat_pl: {m: seinen, f: ihren, any: seinen}
     alone: {m: allein, f: allein}
     first: {m: als Erster, f: als Erste, any: als Erster}
     hot: {m: heiß, f: heiß, n: heiß}
@@ -972,10 +980,10 @@
     leave: {m: "{a[nom]} ging aus dem Zimmer.", f: "{a[nom]} ging aus dem Zimmer."}
     back: {m: "{a[nom]} kam ins Zimmer zurück.", f: "{a[nom]} kam ins Zimmer zurück."}
     move: {m: "{a[nom]} nahm {thing[acc]} heraus und legte {thing[pron]} {into}.", f: "{a[nom]} nahm {thing[acc]} heraus und legte {thing[pron]} {into}."}
-    tell: {m: "{a[nom]} sagte {b[dat]}, dass {thing[nom]} {in} ist.", f: "{a[nom]} sagte {b[dat]}, dass {thing[nom]} {in} ist."}
+    tell: {m: "{a[nom]} sagte {b[dat]}, dass {thing[nom]} {in} sei.", f: "{a[nom]} sagte {b[dat]}, dass {thing[nom]} {in} sei."}
     open: {m: "{a[nom]} öffnete die Schachtel, sah, dass {inside[nom]} darin waren, und machte sie wieder zu.", f: "{a[nom]} öffnete die Schachtel, sah, dass {inside[nom]} darin waren, und machte sie wieder zu."}
     show: {m: "{a[nom]} öffnete die Schachtel, zeigte allen im Zimmer, dass {inside[nom]} darin waren, und machte sie wieder zu.", f: "{a[nom]} öffnete die Schachtel, zeigte allen im Zimmer, dass {inside[nom]} darin waren, und machte sie wieder zu."}
-    tell_box: {m: "{a[nom]} sagte {b[dat]}, dass in der Schachtel {said[nom]} sind.", f: "{a[nom]} sagte {b[dat]}, dass in der Schachtel {said[nom]} sind."}
+    tell_box: {m: "{a[nom]} sagte {b[dat]}, dass in der Schachtel {said[nom]} seien.", f: "{a[nom]} sagte {b[dat]}, dass in der Schachtel {said[nom]} seien."}
     where: "Wo ist {thing[nom]} jetzt?"
     look: "Wo wird {a[nom]} {thing[acc]} suchen?"
     knows: "Weiß {a[nom]}, wo {thing[nom]} ist?"
@@ -1054,14 +1062,18 @@
     yes: "Ja."
     no: "Nein, {would}."
     plan_if: "Was wollte {a[nom]} tun, falls {cond}?"
-    gave_up: "Gab {a[nom]} auf, als {cond}?"
+    gave_up: "Hat {a[nom]} aufgegeben, als {cond}?"
     gave_up_yes: "Ja, {pron} hatte keine andere Möglichkeit mehr."
     gave_up_no: "Nein, dann {pron} {go}."
     yes_would: "Ja, {would}."
     no_plan: "Nein, {pron} hatte keinen anderen Plan."
     surprised: "Warum war {a[nom]} über {b[gen]} Worte überrascht?"
     # what one did first, and what a way was for (`first`, `purpose`)
-    first_q: "Was machte {a[nom]} zuerst?"
+    first_q: "Was hat {a[nom]} zuerst gemacht?"
+    # an answer tells a way again in the Perfekt, as the questions ask:
+    # «Er ist in die Bibliothek gegangen.», not «Er ging…»; `go_q` is the
+    # same with the subject after the verb («Warum ist Anna … gegangen?»)
+    answer_way: go_perf
     first_a: "{pron} {go}."
     purpose: "Wozu {go}?"
     errands:
@@ -1096,7 +1108,8 @@
             if_fail: "der Laden zu ist"
             fail_q: "der Laden zu war"
             go: "ging zum Laden"
-            go_q: "ging {a[nom]} zum Laden"
+            go_q: "ist {a[nom]} zum Laden gegangen"
+            go_perf: "ist zum Laden gegangen"
             fail: "er hatte geschlossen"
             because: "der Laden geschlossen war"
             get: "kaufte dort Eier"
@@ -1111,7 +1124,8 @@
             if_fail: "die Nachbarin nicht zu Hause ist"
             fail_q: "die Nachbarin nicht zu Hause war"
             go: "ging zur Nachbarin"
-            go_q: "ging {a[nom]} zur Nachbarin"
+            go_q: "ist {a[nom]} zur Nachbarin gegangen"
+            go_perf: "ist zur Nachbarin gegangen"
             fail: "niemand machte auf"
             because: "die Nachbarin nicht zu Hause war"
             get: "lieh sich ein paar Eier bei ihr"
@@ -1124,7 +1138,8 @@
           market:
             will: "ich gehe auf den Markt"
             go: "ging auf den Markt"
-            go_q: "ging {a[nom]} auf den Markt"
+            go_q: "ist {a[nom]} auf den Markt gegangen"
+            go_perf: "ist auf den Markt gegangen"
             fail: "dort gab es keine Eier mehr"
             because: "es auf dem Markt keine Eier mehr gab"
             get: "kaufte dort Eier"
@@ -1150,7 +1165,7 @@
         end_fail: "Also blieb {pron} in der Stadt und rief {pos}e Freunde an, um abzusagen."
         first_ok: "Am Samstag verbrachte {a[nom]} den Tag mit {pos}en Freunden am See."
         first_fail: "Am Samstag verbrachten {a[gen]} Freunde den Tag ohne {obj} am See, obwohl {pron} sehr gern gekommen wäre."
-        how_q: "Wie kam {a[nom]} am Ende zum See?"
+        how_q: "Wie ist {a[nom]} am Ende zum See gekommen?"
         done_q: "Ist {a[nom]} zum See gekommen?"
         easier_q: "Hätte {a[nom]} leichter zum See kommen können?"
         easier_a: "Ja, {b[nom]} fuhr mit dem Auto hin und hätte {a[obj]} mitnehmen können."
@@ -1163,7 +1178,8 @@
             if_fail: "das Fahrrad kaputt ist"
             fail_q: "das Fahrrad kaputt war"
             go: "holte {pos} Fahrrad aus dem Keller"
-            go_q: "holte {a[nom]} {pos} Fahrrad aus dem Keller"
+            go_q: "hat {a[nom]} {pos} Fahrrad aus dem Keller geholt"
+            go_perf: "hat {pos} Fahrrad aus dem Keller geholt"
             fail: "der Hinterreifen war platt"
             because: "das Fahrrad einen Platten hatte"
             get: "fuhr zum See"
@@ -1178,7 +1194,8 @@
             if_fail: "der Bus mir wegfährt"
             fail_q: "der Bus schon weg war"
             go: "lief zur Haltestelle"
-            go_q: "lief {a[nom]} zur Haltestelle"
+            go_q: "ist {a[nom]} zur Haltestelle gelaufen"
+            go_perf: "ist zur Haltestelle gelaufen"
             fail: "der Bus war gerade abgefahren"
             because: "der Bus schon abgefahren war"
             get: "erwischte den Bus"
@@ -1191,7 +1208,8 @@
           train:
             will: "ich fahre mit dem Zug"
             go: "ging zum Bahnhof"
-            go_q: "ging {a[nom]} zum Bahnhof"
+            go_q: "ist {a[nom]} zum Bahnhof gegangen"
+            go_perf: "ist zum Bahnhof gegangen"
             fail: "der Zug fiel an diesem Tag aus"
             because: "der Zug ausgefallen war"
             get: "stieg in den Zug"
@@ -1230,7 +1248,8 @@
             if_fail: "alle Exemplare ausgeliehen sind"
             fail_q: "alle Exemplare in der Bibliothek ausgeliehen waren"
             go: "ging in die Bibliothek"
-            go_q: "ging {a[nom]} in die Bibliothek"
+            go_q: "ist {a[nom]} in die Bibliothek gegangen"
+            go_perf: "ist in die Bibliothek gegangen"
             fail: "alle Exemplare waren ausgeliehen"
             because: "alle Exemplare in der Bibliothek ausgeliehen waren"
             get: "lieh sich dort das Buch aus"
@@ -1245,7 +1264,8 @@
             if_fail: "der Freund es schon jemandem geliehen hat"
             fail_q: "der Freund das Buch schon jemandem geliehen hatte"
             go: "rief einen Freund an"
-            go_q: "rief {a[nom]} einen Freund an"
+            go_q: "hat {a[nom]} einen Freund angerufen"
+            go_perf: "hat einen Freund angerufen"
             fail: "der hatte sein Exemplar schon jemandem geliehen"
             because: "der Freund das Buch schon jemandem geliehen hatte"
             get: "holte das Buch bei ihm ab"
@@ -1258,7 +1278,8 @@
           bookshop:
             will: "ich kaufe es in der Buchhandlung"
             go: "ging in die Buchhandlung"
-            go_q: "ging {a[nom]} in die Buchhandlung"
+            go_q: "ist {a[nom]} in die Buchhandlung gegangen"
+            go_perf: "ist in die Buchhandlung gegangen"
             fail: "der Roman war schon ausverkauft"
             because: "der Roman schon ausverkauft war"
             get: "kaufte dort den Roman"
@@ -1284,7 +1305,7 @@
         end_fail: "Die Nacht verbrachte {pron} also bei Freunden."
         first_ok: "An diesem Abend trank {a[nom]} doch noch zu Hause Tee, obwohl es eine Weile so aussah, als müsste {pron} vor der Tür bleiben."
         first_fail: "Diese Nacht verbrachte {a[nom]} nicht zu Hause, sondern bei Freunden."
-        how_q: "Wie kam {a[nom]} am Ende in die Wohnung?"
+        how_q: "Wie ist {a[nom]} am Ende in die Wohnung gekommen?"
         done_q: "Ist {a[nom]} an diesem Abend in die Wohnung gekommen?"
         easier_q: "Hätte {a[nom]} leichter in die Wohnung kommen können?"
         easier_a: "Ja, {b[nom]} hatte die Schlüssel."
@@ -1297,7 +1318,8 @@
             if_fail: "die Nachbarin nicht zu Hause ist"
             fail_q: "die Nachbarin nicht zu Hause war"
             go: "klopfte bei der Nachbarin"
-            go_q: "klopfte {a[nom]} bei der Nachbarin"
+            go_q: "hat {a[nom]} bei der Nachbarin geklopft"
+            go_perf: "hat bei der Nachbarin geklopft"
             fail: "niemand machte auf"
             because: "die Nachbarin nicht zu Hause war"
             get: "holte sich bei ihr den Ersatzschlüssel"
@@ -1312,7 +1334,8 @@
             if_fail: "meine Schwester nicht abnimmt"
             fail_q: "die Schwester nicht abnahm"
             go: "rief {pos}e Schwester an"
-            go_q: "rief {a[nom]} {pos}e Schwester an"
+            go_q: "hat {a[nom]} {pos}e Schwester angerufen"
+            go_perf: "hat {pos}e Schwester angerufen"
             fail: "die nahm nicht ab"
             because: "die Schwester nicht ans Telefon ging"
             get: "sie kam mit ihrem Schlüssel vorbei"
@@ -1326,7 +1349,8 @@
           locksmith:
             will: "ich rufe den Schlüsseldienst"
             go: "rief den Schlüsseldienst"
-            go_q: "rief {a[nom]} den Schlüsseldienst"
+            go_q: "hat {a[nom]} den Schlüsseldienst gerufen"
+            go_perf: "hat den Schlüsseldienst gerufen"
             fail: "der konnte erst am nächsten Tag kommen"
             because: "der Schlüsseldienst erst am nächsten Tag kommen konnte"
             get: "nach einer Stunde war die Tür offen"
@@ -1334,7 +1358,7 @@
             would_go: "hätte {a[nom]} dann den Schlüsseldienst gerufen"
             would: "der Schlüsseldienst hätte die Tür geöffnet"
             do: "den Schlüsseldienst rufen"
-            how: "Der Schlüsseldienst öffnete die Tür."
+            how: "Der Schlüsseldienst hat die Tür geöffnet."
       shelf:
         purpose_a: "Um an eine Bohrmaschine zu kommen."
         goal: "Am Sonntag wollte {a[nom]} im Zimmer ein neues Regal aufhängen."
@@ -1366,7 +1390,8 @@
             if_fail: "der Nachbar nicht zu Hause ist"
             fail_q: "der Nachbar nicht zu Hause war"
             go: "klopfte beim Nachbarn"
-            go_q: "klopfte {a[nom]} beim Nachbarn"
+            go_q: "hat {a[nom]} beim Nachbarn geklopft"
+            go_perf: "hat beim Nachbarn geklopft"
             fail: "niemand machte auf"
             because: "der Nachbar nicht zu Hause war"
             get: "lieh sich bei ihm eine Bohrmaschine"
@@ -1381,7 +1406,8 @@
             if_fail: "mein Bruder nicht kommen kann"
             fail_q: "der Bruder nicht kommen konnte"
             go: "rief {pos}en Bruder an"
-            go_q: "rief {a[nom]} {pos}en Bruder an"
+            go_q: "hat {a[nom]} {pos}en Bruder angerufen"
+            go_perf: "hat {pos}en Bruder angerufen"
             fail: "der war gerade nicht in der Stadt"
             because: "der Bruder nicht in der Stadt war"
             get: "er brachte bald seine Bohrmaschine vorbei"
@@ -1395,7 +1421,8 @@
           store:
             will: "ich kaufe eine Bohrmaschine im Baumarkt"
             go: "ging in den Baumarkt"
-            go_q: "ging {a[nom]} in den Baumarkt"
+            go_q: "ist {a[nom]} in den Baumarkt gegangen"
+            go_perf: "ist in den Baumarkt gegangen"
             fail: "dort gab es keine Bohrmaschinen mehr"
             because: "es im Baumarkt keine Bohrmaschinen mehr gab"
             get: "kaufte dort eine Bohrmaschine"
@@ -1421,7 +1448,7 @@
         end_fail: "Zu {pos}en Eltern fuhr {pron} also erst mit dem Abendzug."
         first_ok: "Am Sonntag erwischte {a[nom]} doch noch den Morgenzug zu {pos}en Eltern."
         first_fail: "Am Sonntag verpasste {a[nom]} den Morgenzug zu {pos}en Eltern."
-        how_q: "Wie kam {a[nom]} am Ende zum Bahnhof?"
+        how_q: "Wie ist {a[nom]} am Ende zum Bahnhof gekommen?"
         done_q: "Hat {a[nom]} den Morgenzug erwischt?"
         easier_q: "Musste sich {a[nom]} wirklich so beeilen, um zum Bahnhof zu kommen?"
         easier_a: "Nein, der Zug hatte eine Stunde Verspätung."
@@ -1434,7 +1461,8 @@
             if_fail: "der Bus nicht kommt"
             fail_q: "der Bus nicht kam"
             go: "ging zur Haltestelle"
-            go_q: "ging {a[nom]} zur Haltestelle"
+            go_q: "ist {a[nom]} zur Haltestelle gegangen"
+            go_perf: "ist zur Haltestelle gegangen"
             fail: "der Bus kam einfach nicht"
             because: "der Bus nicht kam"
             get: "fuhr mit dem Bus zum Bahnhof"
@@ -1449,7 +1477,8 @@
             if_fail: "kein Taxi frei ist"
             fail_q: "kein Taxi frei war"
             go: "bestellte ein Taxi"
-            go_q: "bestellte {a[nom]} ein Taxi"
+            go_q: "hat {a[nom]} ein Taxi bestellt"
+            go_perf: "hat ein Taxi bestellt"
             fail: "es war kein Wagen frei"
             because: "kein Taxi frei war"
             get: "war nach zehn Minuten am Bahnhof"
@@ -1462,7 +1491,8 @@
           foot:
             will: "ich gehe zu Fuß"
             go: "ging zu Fuß los"
-            go_q: "ging {a[nom]} zu Fuß los"
+            go_q: "ist {a[nom]} zu Fuß losgegangen"
+            go_perf: "ist zu Fuß losgegangen"
             fail: "{pron} verpasste den Zug"
             because: "es zu Fuß zu weit war"
             get: "kam ein paar Minuten vor acht am Bahnhof an"
@@ -1897,7 +1927,7 @@
         yesno: "{a:waited} {a} {asked} gewartet?"
         answers: {yes: lange, no: kurz}
       hunger:
-        set: "{b} {b:asked_if} {a_obj}, ob {a:he} Hunger hatte"
+        set: "{b} {b:asked_if} {a_obj}, ob {a:he} Hunger habe"
         said: "{a} {a:said}: „Ich bin {a:so_hungry}, ich {a:would_eat_i} ein ganzes Pferd essen!“"
         quote: "ich {a:would_eat_i} ein ganzes Pferd essen"
         meaning: "dass {a:he} großen Hunger hatte"
@@ -2503,7 +2533,7 @@
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:full}"
-    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:obj:full}"
+    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:obj:not}"
     apologize: "{agent:nom} {V:apologize:agent} bei {addressee:dat}"
     forgive: "{agent:nom} {V:forgive:agent} {addressee:dat}"
     ask_please: "{agent:nom} {V:ask_for:agent} {addressee:obj} um {patient:obj}"
@@ -2630,7 +2660,7 @@
     give_birth: ["{agent:nom} {V:gave_birth:agent} ein Kind", "{agent:nom} {V:gave_birth:agent} einen Sohn", "{agent:nom} {V:gave_birth:agent} eine Tochter"]
     become_parents: "{agent:nom} {V:became:agent} Vater und {other:nom} wurde Mutter"
     # pack «motives»: «Die Nachbarin bat Tom um Hilfe mit der Tasche», «Tom
-    # log Mama vor, dass das Glas von selbst heruntergefallen war», «Tom wollte unbedingt hingehen»
+    # log Mama vor, das Glas sei von selbst heruntergefallen», «Tom wollte unbedingt hingehen»
     carry_heavy: "{agent:nom} {V:carried_bag:agent} eine schwere Tasche nach Hause"
     ask_carry: "{agent:nom} {V:ask_for:agent} {addressee:obj} um Hilfe mit der Tasche"
     promise_reward: ["{agent:nom} {V:promised:agent}, {addressee:dat:pron} dafür {patient:obj} zu geben", "{agent:nom} {V:promised:agent}, {addressee:dat:pron} {patient:obj} als Belohnung zu geben"]
@@ -2642,10 +2672,10 @@
     break_by_accident: "{agent:nom} {V:broke:agent} {patient:obj} aus Versehen"
     fear_blame: ["{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} böse auf {experiencer:obj:pron} sein würde", "{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} {experiencer:obj:pron} beschuldigen würde"]
     ask_who_broke: "{agent:nom} {V:ask:agent}: „Wer hat {patient:obj:full} zerbrochen?“"
-    lie_blame: "{agent:nom} {V:lied:agent} {addressee:dat}, dass {patient:nom:full} von selbst heruntergefallen war"
+    lie_blame: "{agent:nom} {V:lied:agent} {addressee:dat}, dass {patient:nom:full} von selbst heruntergefallen sei"
     believe_lie: "{experiencer:nom} {V:believed_lie:experiencer} {other:dat:pron}"
     get_ashamed: "{experiencer:nom} {V:felt_ashamed:experiencer}"
-    own_up: "{agent:nom} {V:confessed:agent} {addressee:dat}, dass {agent:nom:pron} {patient:obj} zerbrochen hatte"
+    own_up: "{agent:nom} {V:confessed:agent} {addressee:dat}, dass {agent:nom:pron} {patient:obj} zerbrochen habe"
     praise_truth: ["{agent:nom} {V:say:agent}: „Gut, dass du die Wahrheit gesagt hast“", "{agent:nom} {V:praised:agent} {addressee:obj} dafür, dass {addressee:nom:pron} die Wahrheit gesagt hatte"]
     keep_secret: "{agent:nom} {V:say:agent} {other:dat} nichts"
     still_ashamed: "{experiencer:nom} {V:ashamed_still:experiencer}"
@@ -2725,7 +2755,7 @@
     fear_fired: "{experiencer:nom} {V:fear:experiencer}, entlassen zu werden"
     go_work: ["{agent:nom} {V:went_in:agent} am Samstag zur Arbeit", "{agent:nom} {V:forced:agent} sich fügen und {V:went_in:agent} am Samstag zur Arbeit"]
     call_parents: ["{agent:nom} {V:called_home:agent} am Abend die Eltern und {V:promised:agent}, ein andermal zu kommen", "{agent:nom} {V:called_home:agent} am Abend die Eltern und {V:promised:agent}, in der nächsten Woche zu kommen"]
-    promised_parents: "{agent:nom} {V:had_promised:agent} den Eltern schon, dass {agent:nom:pron} kommen würde"
+    promised_parents: "{agent:nom} {V:had_promised:agent} den Eltern schon, dass {agent:nom:pron} kommen werde"
     refuse_work: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Nein, am Samstag komme ich nicht“"
     boss_angry: "{experiencer:nom} {V:angry:experiencer} auf {other:obj}"
     visit_parents: "{agent:nom} {V:went_to:agent} am Samstag zu den Eltern"
@@ -2779,24 +2809,24 @@
     say_deserve: "{agent:nom} {V:say:agent} zu {addressee:dat:pron}: „Das hast du dir verdient“"
     work_shop: "{agent:nom} {V:worked_at:agent} zusammen mit {other:dat} in einem Laden"
     see_take: "{experiencer:nom} {V:noticed:experiencer} eines Abends, wie {other:nom} Geld aus der Kasse {V:took_from:other}"
-    boss_missing: "{agent:nom} {V:say:agent} am nächsten Tag, dass Geld aus der Kasse fehlte"
+    boss_missing: "{agent:nom} {V:say:agent} am nächsten Tag, dass Geld aus der Kasse fehle"
     not_know: ["{experiencer:nom} {V:knew_well:experiencer} nicht, was {experiencer:nom:pron} tun sollte", "{experiencer:nom} {V:faced:experiencer} vor einem Dilemma"]
     friend_side: "{other:nom} {V:was_pal:other} {experiencer:gen:full} {A:pal_ins:other} und {experiencer:nom:full} {V:want:experiencer} {other:dat:pron} nicht schaden"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, dass Stehlen falsch ist und dass {other:nom} jemand anderen verdächtigen könnte"
     law_first: "{experiencer:nom} {V:knew_well:experiencer}, dass Stehlen falsch ist und dass {other:nom} jemand anderen verdächtigen könnte"
     talk_first: "{agent:nom} {V:say:agent} zuerst zu {addressee:dat}: „Leg das Geld zurück, oder ich erzähle alles“"
     return_money: "{experiencer:nom} {V:put_back:experiencer} das Geld in die Kasse, {V:said_sorry:experiencer} und {V:worked_at:experiencer} weiter im Laden"
-    tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, dass {other:nom:full} das Geld genommen hatte"
+    tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, dass {other:nom:full} das Geld genommen habe"
     get_fired: ["{experiencer:nom:full} {V:became:experiencer} entlassen", "{experiencer:nom:full} {V:became:experiencer} zur Strafe entlassen"]
     still_works_shop: "{experiencer:nom} {V:works_now:experiencer} immer noch im Laden"
     not_works_shop: "{experiencer:nom} {V:works_now:experiencer} nicht mehr im Laden"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} zu {addressee:dat:full}"
-    # pack shop: «Tom fragte die Verkäuferin, wie viel der Apfel kostete»
+    # pack shop: «Tom fragte die Verkäuferin, wie viel der Apfel koste»
     come_shop: "{agent:nom} {V:come_shop:agent} in den Laden"
     want_buy: "{agent:nom} {V:want:agent} {patient:obj} kaufen"
-    ask_price: "{agent:nom} {V:ask:agent} {addressee:obj}, wie viel {patient:nom:full} kostete"
-    say_price: "{agent:nom} {V:say:agent} {addressee:dat}, dass {patient:nom:full} {money:obj:num} kostete"
+    ask_price: "{agent:nom} {V:ask:agent} {addressee:obj}, wie viel {patient:nom:full} koste"
+    say_price: "{agent:nom} {V:say:agent} {addressee:dat}, dass {patient:nom:full} {money:obj:num} koste"
     pay: "{agent:nom} {V:pay:agent} {recipient:dat} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {recipient:dat} {patient:obj:full}"
     # pack business: «Irina war Besitzerin des Ladens „Sonnenblume“», «Also
@@ -2828,12 +2858,23 @@
     share_wafer: "{agent:nom} {V:share_wafer:agent} die Oblate mit {other:dat:full}"
     wish_merry: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Frohe Weihnachten!“"
     wish_back: "{agent:nom} {V:answer:agent}: „Frohe Weihnachten, {addressee:voc:full}!“"
+    # German holidays: Heiligabend, the bell and the Christkind's present
+    # under the tree; Nikolaustag, a sweet in the boots by the door
+    be_christmas_eve: "es {V:be:theme} Heiligabend"
+    decorate_tree: "{agent:nom} {V:decorate_tree:agent} am Nachmittag mit {other:dat:full} den Weihnachtsbaum"
+    hear_bell: "{agent:nom} {V:hear_bell:agent} ein Glöckchen läuten"
+    find_under_tree: "{agent:nom} {V:find:agent} unter dem Baum {patient:obj}"
+    from_christkind: ["{theme:nom} {V:be:theme} ein Geschenk vom Christkind", "{theme:nom} {V:be:theme} ein Geschenk vom Weihnachtsmann"]
+    be_nikolaus_eve: "es {V:be:theme} der Tag vor dem Nikolaustag"
+    leave_shoes: "{agent:nom} {V:leave_shoes:agent} {A:own_pl:agent} Stiefel vor die Tür"
+    find_in_boots: "{agent:nom} {V:find:agent} in {A:own_dat_pl:agent} Stiefeln {patient:obj}"
+    from_nikolaus: "{theme:nom} {V:be:theme} vom Nikolaus"
     # pack rules: «Tom nahm Ola den Ball weg, ohne zu fragen»; a rule said
     grab: "{agent:nom} {V:grab:agent} {other:dat} {patient:obj}, ohne zu fragen"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
     give_back_rule: ["{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}", "{agent:nom} {V:obeyed:agent} und {V:give_back:agent} {recipient:dat} {patient:obj}"]
     wash_by_rule: ["{agent:nom} {V:wash:agent} die Hände", "{agent:nom} {V:obeyed:agent} und {V:wash:agent} die Hände"]
-    tell_truth_where: "{agent:nom} {V:say:agent} {addressee:dat} diesmal ehrlich, wo {theme:nom:full} wirklich {V:be:theme}"
+    tell_truth_where: "{agent:nom} {V:say:agent} {addressee:dat} diesmal ehrlich, wo {theme:nom:full} wirklich {V:be_said:theme}"
     blame_lie: "{experiencer:nom} {V:blamed:experiencer} {other:obj} der Lüge"
     not_want_share: "{agent:nom} {V:was_greedy:agent} und {V:want:agent} nicht teilen"
     fair_trade: "das {V:be:theme} ein fairer Tausch"
@@ -2918,9 +2959,9 @@
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} {addressee:obj}"
     lie_where: "{agent:nom} {V:lie:agent} {addressee:obj}: „{theme:nom:cap} ist {place:at}“"
-    not_find: "{agent:nom} {V:not_find:agent} {patient:obj}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:obj:not}"
     not_find_too: "{agent:nom} {V:not_find:agent} {patient:obj} auch"
-    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, wo {theme:nom:full} {V:be:theme}"
+    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, wo {theme:nom:full} {V:be_said:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj} haben", "{agent:nom} {V:want:agent} {patient:obj} unbedingt haben"]
     want_get: "{agent:nom} {V:want:agent} {patient:obj} herunterholen"
     want_thing_too: "{agent:nom} {V:want:agent} {patient:obj} auch haben"
@@ -2975,7 +3016,7 @@
     accept: "{agent:nom} {V:say:agent}: „Einverstanden“"
     decline: "{agent:nom} {V:decline:agent}"
     be_high: "{theme:nom} {V:be:theme} weit oben"
-    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj}"
+    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj:not}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     # pack «tasks»: „sprang hoch, konnte ihn aber nicht erreichen“, „ging ohne die Mütze hinaus“
     jump: "{agent:nom} {V:jump:agent}"
@@ -3035,12 +3076,20 @@
     also_want_game: "{experiencer:nom} {V:want:experiencer} auch {game:inf}"
     invite_play: "{agent:nom} {V:invite:agent} {addressee:obj} zum Spielen"
     change_mind: "{agent:nom} {V:change_mind:agent}"
-    go_home: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nach Hause gehen würde"
-    others_want: "alle anderen wollten {game:inf}"
-    others_not_want: "die anderen wollten nicht {game:inf}"
-    all_played: "alle Kinder beschlossen, {game:zu}"
-    played: "die Kinder beschlossen, {game:zu}"
+    go_home: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nach Hause gehen werde"
+    # the group's verb is a slot, so a «weil» or «dass» clause puts it
+    # last: «…, weil alle anderen Ball spielen wollten»
+    others_want: "alle anderen {V:others_wanted:group} {game:inf}"
+    others_not_want: "die anderen {V:others_wanted:group} nicht {game:inf}"
+    all_played: "alle Kinder {V:children_decided:group}, {game:zu}"
+    played: "die Kinder {V:children_decided:group}, {game:zu}"
   ask:
+    # a question about a text, and an answer that tells one of its events
+    # again, say an event in the Perfekt, as people ask and answer: «Wer
+    # hat das Telefon versteckt?» — «Weil Anna den Ball versteckt hat.»;
+    # the narration keeps the Präteritum, and a verb with no `perf` form
+    # (a state: «war traurig», «konnte», «hatte Angst») keeps its `past`
+    tense: perf
     # what keeps «Stimmt es, dass»: a clause with no subject of its own to
     # put after the verb («es war Winter»: \ue012 marks a subject), a clause
     # that says no, or two clauses in one
@@ -3058,7 +3107,7 @@
     # why after «feel», what next after «what happened next», when of the
     # event just told, where of another thing (story.Question.bare)
     why_bare: ["Warum?", "Und warum?"]
-    next_bare: ["Und dann?", "Was geschah dann?"]
+    next_bare: ["Und dann?", "Was ist dann passiert?"]
     when_bare: ["Wann?", "Und wann war das?"]
     purpose_bare: ["Wozu?", "Und wozu?"]
     where_bare: "Und {theme}?"
@@ -3070,8 +3119,8 @@
     bigger: "Wer hat {A:bigger:theme} {theme:obj:kind}: {holder:nom} oder {other:nom}?"
     # a part of the day: «Am Morgen.», or «Das wissen wir nicht.» where no time word is said
     when: Zu welcher Tageszeit ⇄{clause}?
-    order: "Was geschah zuerst: {first} oder {second}?"
-    next: "{clause}. Was geschah danach?"
+    order: "Was ist zuerst passiert: {first} oder {second}?"
+    next: "{clause}. Was ist danach passiert?"
     first: Wer hatte {theme:obj} zuerst?
     what: "Was ist {place:at}?"
     greeted: Wer hat zuerst gegrüßt?
@@ -3083,26 +3132,26 @@
     who_ask_need: "Wer {V:ask:agent} {addressee:obj}, was man tun muss, um {skill:zu}?"
     why_talk_first: "Warum {V:talked_to:agent} {agent:nom} zuerst mit {addressee:dat}?"
     # a rule asked in reported speech, not with its quote
-    who_rule_wash: "Wer sagte {addressee:dat}, dass man sich vor dem Essen die Hände waschen muss?"
-    who_rule_tidy: "Wer sagte {addressee:dat}, dass man die Spielsachen aufräumen muss?"
-    who_ask_may: "Wer bat {addressee:obj} um {patient:obj}?"
-    who_advise_warm: "Wer sagte {addressee:dat}, dass {addressee:nom:pron} sich warm anziehen soll?"
-    who_rule_rain: "Wer sagte {addressee:dat}, dass {addressee:nom:pron} nicht rausgehen darf?"
-    who_tell_feed: "Wer sagte {addressee:dat}, dass {addressee:nom:pron} {animal:obj} füttern soll?"
-    who_rule_melt: "Wer sagte {addressee:dat}, dass Eis und Schnee schmelzen, wenn es warm ist?"
-    who_rule_freeze: "Wer sagte {addressee:dat}, dass Wasser zu Eis wird, wenn es kalt ist?"
-    who_warn_hot: "Wer sagte {addressee:dat}, dass {patient:nom} heiß ist?"
-    who_rule_glass: "Wer sagte {addressee:dat}, dass Glas leicht zerbricht?"
-    who_rule_float: "Wer sagte {addressee:dat}, dass ein Stein untergeht und Holz schwimmt?"
-    who_ask_date: "Wer lud {addressee:obj} ins Kino ein?"
-    who_ask_kiss: "Wer bat {addressee:obj} um Erlaubnis, {addressee:obj:pron} zu küssen?"
-    # «Am Samstag lud Andreas…»: the day stays out of «Wer…?»
-    who_invite_out: "Wer lud {addressee:obj} zu einem Fußballspiel ein?"
-    who_ask_paint: "Wer bat {addressee:obj} um Hilfe beim Streichen des Zauns?"
-    who_ask_ladder: "Wer bat {addressee:obj} um eine Leiter?"
-    who_order_work: "Wer sagte {addressee:dat}, dass {addressee:nom:pron} am Samstag zur Arbeit kommen muss?"
-    who_pay_both: "Wer gab {addressee:dat} das Geld für die Arbeit?"
-    who_boss_missing: "Wer sagte, dass Geld aus der Kasse fehlte?"
+    who_rule_wash: "Wer hat {addressee:dat} gesagt, dass man sich vor dem Essen die Hände waschen muss?"
+    who_rule_tidy: "Wer hat {addressee:dat} gesagt, dass man die Spielsachen aufräumen muss?"
+    who_ask_may: "Wer hat {addressee:obj} um {patient:obj} gebeten?"
+    who_advise_warm: "Wer hat {addressee:dat} gesagt, dass {addressee:nom:pron} sich warm anziehen soll?"
+    who_rule_rain: "Wer hat {addressee:dat} gesagt, dass {addressee:nom:pron} nicht rausgehen darf?"
+    who_tell_feed: "Wer hat {addressee:dat} gesagt, dass {addressee:nom:pron} {animal:obj} füttern soll?"
+    who_rule_melt: "Wer hat {addressee:dat} gesagt, dass Eis und Schnee schmelzen, wenn es warm ist?"
+    who_rule_freeze: "Wer hat {addressee:dat} gesagt, dass Wasser zu Eis wird, wenn es kalt ist?"
+    who_warn_hot: "Wer hat {addressee:dat} gesagt, dass {patient:nom} heiß ist?"
+    who_rule_glass: "Wer hat {addressee:dat} gesagt, dass Glas leicht zerbricht?"
+    who_rule_float: "Wer hat {addressee:dat} gesagt, dass ein Stein untergeht und Holz schwimmt?"
+    who_ask_date: "Wer hat {addressee:obj} ins Kino eingeladen?"
+    who_ask_kiss: "Wer hat {addressee:obj} um Erlaubnis gebeten, {addressee:obj:pron} zu küssen?"
+    # «Am Samstag lud Andreas…»: the day stays out of «Wer hat…?»
+    who_invite_out: "Wer hat {addressee:obj} zu einem Fußballspiel eingeladen?"
+    who_ask_paint: "Wer hat {addressee:obj} um Hilfe beim Streichen des Zauns gebeten?"
+    who_ask_ladder: "Wer hat {addressee:obj} um eine Leiter gebeten?"
+    who_order_work: "Wer hat {addressee:dat} gesagt, dass {addressee:nom:pron} am Samstag zur Arbeit kommen muss?"
+    who_pay_both: "Wer hat {addressee:dat} das Geld für die Arbeit gegeben?"
+    who_boss_missing: "Wer hat gesagt, dass Geld aus der Kasse fehlte?"
     # what the pet is called: «Wie heißt die Katze? — Mieze.»
     name: "Wie heißt {animal:nom}?"
   answers:
@@ -3153,10 +3202,11 @@
   # for that time of day; how a line is laid out (`prose`, `quoted`) and
   # who said it (`said`, `asked`); `reported`: the same told about, one
   # turn a sentence, its lines joined by `and`, by `and_comma` after a
-  # clause inside («sagte, dass es ihr leidtat, und…») and by
+  # clause inside («sagte, dass es ihr leidtue, und…») and by
   # `and_clause` where the next has a subject of its own; what had
-  # happened in `reported_tense`, said after a comma without «dass», as
-  # the story told it: «Tom sagte, er hatte den Ball lange gesucht». A
+  # happened in `reported_tense`, the Konjunktiv I of reported speech
+  # (`konj`), as the story told it: «Tom sagte, dass er den Ball lange
+  # gesucht habe»; every reported line is in the Konjunktiv too. A
   # `pron` slot is always a pronoun: «Lass uns ihn zusammen suchen».
   persons:
     1: {nom: ich, obj: mich, dat: mir, gen: mein}
@@ -3270,43 +3320,43 @@
     and: " und {s}"
     and_comma: ", und {s}"
     and_clause: ", und {s}"
-    reported_tense: plup
+    reported_tense: konj
     reported:
       hello: "{agent:nom} {V:greet:agent} {addressee:obj}"
       hello_back: "{agent:nom} grüßte zurück"
-      how_are_you: "{agent:nom} {V:ask:agent}, wie es {addressee:dat:pron} ging"
-      answer_good: "{agent:nom} {V:answer:agent}, dass es {agent:dat:pron} gut ging"
-      answer_bad: "{agent:nom} {V:answer:agent}, dass es {agent:dat:pron} schlecht ging"
-      answer_angry: "{agent:nom} {V:answer:agent}, dass {agent:nom:pron} wütend auf {other:obj} war"
-      what_happened: "{agent:nom} {V:ask:agent}, was passiert war"
+      how_are_you: "{agent:nom} {V:ask:agent}, wie es {addressee:dat:pron} gehe"
+      answer_good: "{agent:nom} {V:answer:agent}, dass es {agent:dat:pron} gut gehe"
+      answer_bad: "{agent:nom} {V:answer:agent}, dass es {agent:dat:pron} schlecht gehe"
+      answer_angry: "{agent:nom} {V:answer:agent}, dass {agent:nom:pron} wütend auf {other:obj} sei"
+      what_happened: "{agent:nom} {V:ask:agent}, was passiert sei"
       why_good: "{agent:nom} {V:ask:agent}, warum"
       told: "{agent:nom} {V:say:agent}, dass ⇥{told}"
       told_asked: "{agent:nom} {V:explain:agent}, dass ⇥{told}"
-      sorry: "{agent:nom} {V:say:agent}, dass es {agent:dat:pron} leidtat"
-      glad_for: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} sich für {addressee:obj:pron} freute"
+      sorry: "{agent:nom} {V:say:agent}, dass es {agent:dat:pron} leidtue"
+      glad_for: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} sich für {addressee:obj:pron} freue"
       search_together: "{agent:nom} {V:propose:agent}, {patient:obj:pron} zusammen zu suchen"
       help_offer: "{agent:nom} bot {addressee:dat:pron} Hilfe an"
       thanks: "{agent:nom} bedankte sich"
       bye: "dann verabschiedeten sie sich"
       apologize: "{agent:nom} {V:apologize:agent} bei {addressee:dat:pron}"
-      forgive: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} {addressee:dat:pron} verzieh"
-      not_forgive: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} {addressee:dat:pron} nicht verzieh"
-      sorry_again: "{agent:nom} {V:say:agent}, dass es {agent:dat:pron} wirklich leidtat"
+      forgive: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} {addressee:dat:pron} verzeihe"
+      not_forgive: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} {addressee:dat:pron} nicht verzeihe"
+      sorry_again: "{agent:nom} {V:say:agent}, dass es {agent:dat:pron} wirklich leidtue"
       please_give: "{agent:nom} {V:ask_for:agent} {addressee:obj:pron} um {patient:obj}"
       agree_give: "{agent:nom} {V:give:agent} {addressee:dat:pron} {patient:obj}"
-      refuse_give: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nicht wollte"
-      pity: "{agent:nom} {V:say:agent}, dass es schade war"
+      refuse_give: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nicht wolle"
+      pity: "{agent:nom} {V:say:agent}, dass es schade sei"
       what_play: "{agent:nom} {V:ask:agent}, was sie spielen sollten"
       lets_play: "{agent:nom} {V:propose:agent}, {game:zu}"
       agree: "{agent:nom} {V:agree:agent}"
-      me_too: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} auch {game:inf} wollte"
-      not_want_play: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nicht {game:inf} wollte"
+      me_too: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} auch {game:inf} wolle"
+      not_want_play: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nicht {game:inf} wolle"
       rather: "{agent:nom} {V:propose:agent}, lieber {game:zu}"
       we_want: "{agent:nom} {V:say:agent}, dass sie {game:inf} wollten"
       give_in: "{agent:nom} {V:change_mind:agent} und {V:agree:agent}"
-      go_home: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nach Hause gehen würde"
+      go_home: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} nach Hause gehen werde"
       first_then: "{agent:nom} {V:propose:agent}, zuerst {game:zu} und dann {game2:zu}"
-      look_alone: "{agent:nom} {V:say:agent}, dass {other:nom} allein war"
+      look_alone: "{agent:nom} {V:say:agent}, dass {other:nom} allein sei"
       come_play: "{agent:nom} {V:invite:agent} {addressee:obj} zum Spielen"
       coming: "{agent:nom} {V:thank:agent} und {V:come:agent}"
 
@@ -3321,7 +3371,7 @@
     where: "Wo wohnt {name}?"
   followup:
     who: ["Wer {p}?", "Wer von ihnen {p}?", "Und wer {p}?"]
-    and: ["Und {name}?", "Und was ist mit {name}?"]
+    and: ["Und {name}?", "Und was ist mit {dat}?"]
     else: ["Wer noch?", "Und wer noch?"]
     again: ["Sonst noch jemand?", "Noch jemand?"]
     nobody_else: Sonst niemand.

@@ -149,9 +149,13 @@ written is in [Scenarios and packs](scenarios.md).
 | `reyes` | holidays (es) | la noche de Reyes → in the evening left her shoes by the door and went to bed → the next morning found a ball by them, a gift of the Three Kings → was glad: when did she find it, where is the ball |
 | `christmas_present` | holidays (en) | Christmas Eve → in the evening Grandpa left a book under the Christmas tree → then she went to bed → the next morning found it and was glad → thanked Grandpa: who left the book, when did she find it |
 | `thanksgiving` | holidays (en) | Thanksgiving → came to Grandma's for dinner → so Grandma asked “What are you thankful for?” → “I am thankful for you, Grandma” → she was glad: why did Grandma ask |
+| `heiligabend` | holidays (de) | Heiligabend → in the afternoon decorated the tree with Dad → in the evening heard a little bell → then found a doll under the tree, a present from the Christkind → was glad: who decorated the tree, where is the doll |
+| `nikolaus` | holidays (de) | the day before Nikolaustag → in the evening put his boots outside the door and went to bed → the next morning found an apple in them, from Nikolaus → was glad: when did he find it, where is the apple |
+| `epiphanie` | holidays (fr) | l'Épiphanie → Grandma shared the galette des rois with him → he found the fève in his slice and was crowned king → so he put on the paper crown: why did he put on the crown, who shared the galette |
+| `reveillon` | holidays (fr) | Christmas Eve → in the evening had the réveillon supper with her parents → then put her shoes by the tree and went to bed → the next morning found a book by them, from le père Noël → was glad: when did she find it, where is the book |
 
 In `new_year`, `christmas_carols`, `easter_egg`, `wigilia`,
-`christmas_present` and `thanksgiving` the grown-up is drawn (`adult`):
+`christmas_present`, `thanksgiving`, `heiligabend` and `epiphanie` the grown-up is drawn (`adult`):
 Mom, Grandma or Grandpa in about two scenes of five, another child in
 the rest.
 
