@@ -1,0 +1,38 @@
+# Qwen3-style decoder, size S, variant C of docs/proposals/chat.md §8 as the runs on
+# datasets 0.17.0 had it (2026-12-21): 10 epochs, no skills recipe. Kept so a later
+# release is trained the same way (docs/proposals/translation.md §7).
+name = "qwen3-s-c-e10"
+
+[model]
+arch = "qwen3"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4
+head_dim = 64
+ffn = 768
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+
+[train]
+epochs = 10
+batch = 32
+lr = 1e-3
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.1
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2
+
+[chat]
+enabled = true
+share = 0.05
