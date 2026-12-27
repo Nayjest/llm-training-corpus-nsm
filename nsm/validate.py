@@ -4022,6 +4022,7 @@ def talks(lang: Language, library: Library, seed: int) -> list[str]:
         text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
         found += _talk(lang, said, roster.plain(lang, text))
         found += typed_back(lang, f"talk ({said.layout}, {said.pattern})", text, f"talk/{i}")
+        found += asked_each(f"talk ({said.layout}, {said.pattern})", text, said.questions)
     # a scene's feeling told as a short text (`cause`), never drawn with
     # a layout given: talks of feeling drawn as a release draws them
     told = 0
@@ -4279,8 +4280,19 @@ def check(lang: Language, library: Library, name: str, seed: int,
                   + early_pronouns(lang, scene, text)
                   + thin_text(lang, scene, text) + broken_slots(lang, scene, text)
                   + layouts(lang, scene)
-                  + typed_back(lang, f"{name}", told, repr(scene.props)))
+                  + typed_back(lang, f"{name}", told, repr(scene.props))
+                  + asked_each(name, told, scene.questions))
     return sorted(set(found))
+
+
+def asked_each(where: str, told: str, questions) -> list[str]:
+    """A story or a talk told plain asks each of its questions once, in
+    their order: so the tellings of one scene in two languages ask the
+    same questions one by one, and a record asked in two languages
+    (`translate.crossed`) answers each question with the other
+    telling's answer to it."""
+    n = len(forms.pairs(told))
+    return [] if n == len(questions) else [f"{where}: told, it asks {n} of its {len(questions)} questions"]
 
 
 def typed_back(lang: Language, where: str, told: str, key: str) -> list[str]:
@@ -4766,12 +4778,20 @@ def translations(lang: Language) -> list[str]:
     the scene's questions or answers in one language, answered by the
     same one in the other; a question after the text is one of the
     scene's in the record's own language, answered as that telling
-    answers it; and no marker or slot is left."""
+    answers it; and no marker or slot is left. A word asked of is a
+    card's word in its language and no other card's, answered with that
+    card's word in the language asked for, and explained with this
+    language's word and the card's explication; a sentence whose
+    language is asked is one of a scene's in that language, answered as
+    this language names it."""
     T, spec = translate_records, lang.translate
     named = spec["languages"]
     found = []
     for t, text in T.records(roster.marked(lang)):
         where = f"translate {t.draw} ({t.source} to {t.target}, {t.shape})"
+        if t.shape in ("word", "means", "which"):
+            found += worded_back(lang, t, text, where)
+            continue
         said_src, said_dst = T.tellings(t)
         src, dst = forms.body(said_src), forms.body(said_dst)
         asked_src, asked_dst = forms.pairs(said_src), forms.pairs(said_dst)
@@ -4815,41 +4835,92 @@ def translations(lang: Language) -> list[str]:
     return found
 
 
+def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
+    """A record with no text (`translate.worded`) read back from its two
+    lines: the quoted word or sentence, then what answers it."""
+    T, named = translate_records, lang.translate["languages"]
+    lines = text.split("\n")
+    quoted = re.findall(r"[«„“](.+)[»”]", lines[0])
+    if len(lines) != 2 or len(quoted) != 1:
+        return [f"{where}: not one request quoting one thing, then its answer: «{text}»"]
+    said = quoted[0]
+    if t.shape == "which":
+        whose = [c for c in Language.available() if t.scenario in T._scenarios(c, c)
+                 and {said, said + "."} & set(T.which_sentences(replace(t, source=c)))]
+        expect = f"< {capitalized(named[t.source]['in'])}."
+        return ([] if whose == [t.source] and lines[1] == expect
+                else [f"{where}: «{said}» is no sentence of its scene in {t.source} alone, "
+                      f"or its language is not named: «{lines[1]}»"])
+    cards = [card for card, w in T._words(t.source).items() if w == said]
+    if len(cards) != 1:
+        return [f"{where}: «{said}» is the word of {len(cards)} cards in {t.source}"]
+    w = T._words(t.target)[cards[0]]
+    expect = (f"< {capitalized(w)}." if t.shape == "word"
+              else f"< {capitalized(w)}. {T._explained(t.target)[cards[0]]}")
+    asked = named[t.target] if t.shape == "word" else named[t.source]
+    made = {T._said(r.format(w=said, **{"in": asked["in"]}, into=asked.get("into", asked["in"]),
+                             of=asked.get("of", "")), said) for r in lang.translate[t.shape]}
+    return ([] if lines[1] == expect and lines[0][2:] in made
+            else [f"{where}: «{lines[0]}» answered «{lines[1]}», not «{expect[2:]}»"])
+
+
 def conversing(lang: Language) -> list[str]:
     """Split each conversation (core/conversation.py) back into its parts:
     a greeting and its reply, if any, among every one `hello` can say;
     a closer and its reply, if any; and between them two or three
     records, each found whole among the records of a topic's type, which
     their own checks read back. Two topics in a row are of different
-    types, and at most one is a text."""
+    types, and at most one is a text. A chat that switches language
+    (`conversation.switched`) tells each topic from the switch on as a
+    record of the other language, and asks for the switch with a
+    request of this language and the other's reply, or not at all; its
+    question about the chat and its closer are in the other language."""
+    C = conversation_records
     marked = roster.marked(lang)
     of: dict[str, str] = {}
-    for kind, told in conversation_records.topics(marked).items():
-        for _, text in told:
-            of.setdefault(roster.plain(lang, text), kind)
+    for code in Language.available():
+        theirs = roster.marked(Language.load(code))
+        for kind, told in C.drawn_in(theirs).items():
+            for _, text in told:
+                of.setdefault(roster.plain(Language.load(code), text), kind)
     blank = chatfacts.ChatRecord("hello", (), ())
     openings = {tuple(chatfacts.hello_lines(lang, replace(blank, greeting=g, opener=o, wording=w,
                                                           reply=(d, a))))
                 for g in range(12) for o in chatfacts.OPENERS for w in range(8)
                 for d in range(3) for a in range(3)}
-    closings = {tuple(chatfacts.closing_lines(lang, replace(blank, closer=c, closing=(n, m))))
-                for c in chatfacts.CLOSERS for n in range(4) for m in range(2)}
     found = []
-    for _, text in records_of(conversation_records, lang):
+    for c, text in records_of(C, lang):
+        last = Language.load(C.other(lang, c).code) if c.switch else lang
+        closings = {tuple(chatfacts.closing_lines(last, replace(blank, closer=k, closing=(n, m))))
+                    for k in chatfacts.CLOSERS for n in range(4) for m in range(2)}
         lines = text.split("\n")
         if tuple(lines[:2]) in openings:
             lines = lines[2:]
         if tuple(lines[-2:]) in closings:
             lines = lines[:-2]
+        if c.switch and c.asked >= 0:
+            asking = C.asking(marked, c)
+            at = next((k for k in range(len(lines) - 1) if lines[k:k + 2] == asking), None)
+            if at is None:
+                found.append(f"conversation: no request to switch language: «{text}»")
+            else:
+                lines = lines[:at] + lines[at + 2:]
         # a question about the chat itself, answered again from the lines
-        # before it: «Що я спитав?» — «Ти спитав: «…»»
-        recall = next(((kind, n) for kind in conversation_records.RECALLS
-                       for n, (asked, _) in enumerate(lang.conversation.get(kind, []))
+        # before it, in the language the chat ends in: «Що я спитав?» — «Ти спитав: «…»»
+        recall = next(((kind, n) for kind in C.RECALLS
+                       for n, (asked, _) in enumerate(last.conversation.get(kind, []))
                        if len(lines) > 2 and lines[-2] == f"> {asked}"), None)
         if recall is not None:
-            if conversation_records.recalled(lang, *recall, lines[:-2]) != lines[-2:]:
+            if C.recalled(last, *recall, lines[:-2]) != lines[-2:]:
                 found.append(f"conversation: a question about the chat answered otherwise: «{text}»")
             lines = lines[:-2]
+        # the other language's topics, told of its own people: read with
+        # its slots' own names, as its records are
+        if c.switch:
+            joined = "\n".join(lines)
+            for *_, theirs, told in C.switched(marked, c):
+                joined = joined.replace(told, roster.plain(last, theirs), 1)
+            lines = joined.split("\n")
 
         def splits(at: int) -> list[list[str]]:
             """Every way the lines from `at` on are whole records, by type."""

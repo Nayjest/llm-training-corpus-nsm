@@ -2465,14 +2465,14 @@
     paint_alone: "{agent:nom} {V:painted_alone:agent} hasta la noche"
     feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}: al fin y al cabo, {experiencer:nom:pron} había ayudado {other:dat:full} con la mudanza"
     red_light: ["{agent:nom} {V:stood:agent} con sus amigos en un paso de peatones y el semáforo estaba en rojo", "{agent:nom} {V:stood:agent} con sus amigos ante un semáforo en rojo"]
-    friends_call: ["sus amigos cruzaron en rojo y {other:cli} gritaron: «¡Ven con nosotros! ¿De qué tienes miedo?»", "sus amigos cruzaron en rojo y {other:cli} gritaron: «¡Date prisa! ¡No viene ningún coche!»"]
+    friends_call: ["sus amigos cruzaron corriendo en rojo y {other:cli} gritaron: «¡Ven con nosotros! ¿De qué tienes miedo?»", "sus amigos cruzaron corriendo en rojo y {other:cli} gritaron: «¡Date prisa! ¡No viene ningún coche!»"]
     know_danger: "{experiencer:nom} {V:know:experiencer} que cruzar la calle en rojo es peligroso"
     fear_seem_afraid: "{experiencer:nom} no {V:want:experiencer} que sus amigos pensaran que tenía miedo"
     run_red: ["{agent:nom} también {V:ran_across:agent} en rojo", "{agent:nom} {V:gave_in:agent} a la presión del grupo y también {V:ran_across:agent} en rojo"]
     near_miss: ["un coche casi {experiencer:cl} atropella {experiencer:dat}", "un coche frenó en seco justo delante de {experiencer:obj}"]
     regret_red: "{experiencer:nom} {V:scared_regretted:experiencer} de no haber esperado al verde"
     wait_green: "{agent:nom} {V:waited:agent} a que el semáforo se pusiera en verde"
-    cross_green: ["después {agent:nom} {V:crossed:agent} la calle con calma", "con el verde {agent:nom} {V:crossed:agent} la calle con calma"]
+    cross_green: ["después {agent:nom} {V:crossed:agent} la calle con calma", "después {agent:nom} {V:crossed:agent} la calle con calma hacia sus amigos"]
     known_reliable: ["todos los vecinos sabían que {other:nom:full} siempre devolvía lo que le prestaban", "todos los vecinos sabían que se podía contar con {other:obj:full}", "{other:nom:full} tenía buena fama: todos los vecinos sabían que siempre devolvía lo que le prestaban"]
     known_unreliable: ["todos los vecinos sabían que {other:nom:full} muchas veces no devolvía lo que le prestaban", "todos los vecinos sabían que {other:nom:full} rompía todo lo que le prestaban", "{other:nom:full} tenía mala fama: todos los vecinos sabían que muchas veces no devolvía lo que le prestaban"]
     ask_ladder: "un día {agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} una escalera"
@@ -2665,7 +2665,7 @@
     grieve: "{agent:nom} {V:grieve:agent}"
     comfort_remember: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Siempre nos acordaremos de {other:obj:full}»"
     plant_seed: "{agent:nom} {patient:cl} {V:plant_seed:agent} {patient:obj} en la tierra"
-    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj} todos los días"
+    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj}"
     sprout: "de {patient:obj:full} {V:sprout:result} {result:obj:full}"
     # pack matter: water in its states; a grown-up says the rule
     bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} de la calle"
@@ -2744,7 +2744,7 @@
     look_in: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
     think_where: "{agent:nom} {V:think:agent} que {patient:nom:full} todavía estaba {place:loc:full}"
-    think_again: "{agent:nom} lo {V:think:agent} mejor"
+    think_again: "{agent:nom} {V:think:agent} mucho rato"
     speak_for: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Dale {patient:obj:full} a {other:obj}»"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: "{place:at} {V:there_was:theme} {theme:nom:full}"
@@ -3622,3 +3622,15 @@
     after: ["Tradúcelo {into}.", "¿Cómo sería {in}?", "Dilo {in}, por favor."]
     # one sentence asked of, in quotes
     say: ["¿Cómo se traduce «{s}» {into}?", "Traduce «{s}» {into}.", "Di «{s}» {in}."]
+    # a story's or a talk's first question, asked to be answered in another language
+    answer: ["{q} Responde {in}.", "{q} Contesta {in}, por favor."]
+    # a chat asked to go on in another language, and the reply, said in that one
+    switch: ["Sigamos {in}.", "¿Podemos hablar {in}?", "Responde {in} a partir de ahora, por favor."]
+    agree: ["Claro.", "De acuerdo."]
+    # a word into another language, the word of the card, answered with that word
+    word: ["¿Cómo se traduce «{w}» {into}?", "¿Qué palabra {in} significa «{w}»?"]
+    # a word of another language explained: its word here, then its explication;
+    # `of` and `in` name the word's language
+    means: ["Explica la palabra {of} «{w}».", "¿Qué quiere decir «{w}» {in}?"]
+    # the language a sentence is in, answered as `in` says it: «Англійською.»
+    which: ["¿En qué idioma está «{s}»?", "¿En qué idioma está esta frase: «{s}»?"]

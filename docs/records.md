@@ -1079,6 +1079,29 @@ and its closer, finds each part whole among the records of its type —
 which their own checks read back — and checks that the topics switch;
 a question about the chat it answers again from the lines before it.
 
+One chat in ten goes on in another language from its second or third
+topic ([translation](proposals/translation.md)): the user asks in it,
+each reply follows the language asked, and a question about the chat
+and the closer are in it too. Half of those first ask for the switch in
+the chat's own language, and the reply agrees in the other. The topics
+after the switch are the other language's own records, told of its own
+people, and a question about the chat quotes each earlier question in
+the language it was asked in:
+
+```text
+> Можна далі англійською?
+< OK.
+> Is the capital of Mozambique Buenos Aires?
+< No, Maputo is.
+> Remind me what we talked about.
+< First you asked “Етері має собаку?” and last “Is the capital of Mozambique Buenos Aires?”
+```
+
+`nsm.validate` finds the request and its reply where the chat asks for
+the switch, reads the other language's topics with that language's
+slots' own names among its records, and answers the question about the
+chat again in the language the chat ends in.
+
 ## Translation
 
 `translate` (`nsm/core/translate.py`) is a scene told in one language,
@@ -1129,6 +1152,42 @@ record's draws and finds the two tellings whole in the record's shape,
 the request among the grammar's, naming the language translated into
 and no other, and a question after the text among the scene's in the
 record's own language, answered as that telling answers it.
+
+Then records with no text: a card's word into another language,
+answered with the word that language gives the card; a word of another
+language explained, with this language's word and then the card's
+explication; and the language a sentence of a scene is in. A word two
+cards of a language share is asked in neither way, nor one in another
+script than the language's own («ASCII»).
+
+```text
+> Explain the Spanish word “año”.
+< Year. A long time of very many days, one day after another. In this time, there is a time when it is cold, there is a time when it is warm. After this time, there is another time like it, the same things happen in it.
+```
+
+```text
+> W jakim języku jest to zdanie: „Is Michael hungry?”
+< Po angielsku.
+```
+
+One story or talk in ten of the other types is asked in two languages
+(`translate.crossed`): its text in its file's language and its questions
+and answers in another, or its text in another and its questions and
+answers in its own, or its questions in its own, the first asking to be
+answered in another, and every answer in that one. The two tellings
+take the same draws and the same people, and each asks the scene's
+questions one by one in their order, which `nsm.validate` holds for
+every story and talk, so each answer is the other telling's answer to
+the same question:
+
+```text
+Леся не вміла водити машину. Тому бабуся вчила її водити машину, але Леся ще не навчилася. Леся подякувала бабусі.
+> Чому бабуся вчила Лесю водити машину? Відповідь дай англійською.
+< Because Lesia could not drive.
+> Хто вчив Лесю водити машину?
+< Grandma.
+…
+```
 
 ## Relations
 

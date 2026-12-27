@@ -6,7 +6,9 @@
 
 A scene is drawn once and each language tells it with its own packs and
 grammar (`Language.render`), from the same draws, so the two texts have
-the same events, things and questions in the same order, and the
+the same events, things and questions in the same order; the choices
+that change what is said (a variant, an event left unsaid, a detail)
+are made alike in both (`parallel`), and the
 people are the same in both: first names both languages list alike,
 each in its own forms (`names.told_both`). Neither text is the other
 word for word; each is how its language tells the scene.
@@ -26,18 +28,35 @@ After a translated text, one record in two asks one of the scene's
 questions in its own language, answered in it, whichever language the
 text was in. A told text is one paragraph, so the translation is one
 answer line. A sentence with quotes in it is not asked in quotes.
+
+Then words and sentences with no text (`WORDED`): a card's word into
+another language, answered with the word that language gives the card
+(«Як англійською «собака»?» — "Dog."); a word of another language
+explained, answered with this language's word and its explication; and
+the language a sentence of a scene is in, answered «Англійською.». A
+word that two cards of a language share is asked of in neither way.
+
+A story or a talk of another type is asked in two languages one time in
+ten (`crossed`, `CROSSED`): its text in its file's language and its
+questions and answers in another, or its text in another and its
+questions and answers in its own, or its questions in its own with a
+request to answer in another, the first of them: «Хто знайшов
+гаманець? Відповідай англійською.» — "Herman.". Each answer is in the
+language of the question, or of the one the request names.
 """
 
 from __future__ import annotations
 
 import random
+from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 
 from nsm.concepts import world_ids
-from nsm.core import names
+from nsm.core import meaning, names
 from nsm.core.forms import body, pairs
-from nsm.core.realize import Language
+from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, Scene, pick, scene_of, shown_traits
 
 RECORDS = 2400            # records a language: about 6% of its tokens
@@ -46,6 +65,11 @@ FOLLOWED = 50             # translated texts asked one question after, out of 10
 LONGEST = 1500            # characters a record has at most: both texts fit the context
 QUOTES = "«»„“”\"'"       # a sentence with one of these is not asked in quotes
 SHORTEST = 3              # words a question or answer has at least, to be asked in quotes
+# records with no text: a word into another language, a word of another
+# language explained, the language a sentence is in
+WORDED = {"word": 1200, "means": 400, "which": 400}
+CROSSED = 10              # stories and talks asked in two languages, out of 100
+WAYS = ("questions", "text", "answer")    # what of them is in the other language
 
 
 @dataclass(frozen=True)
@@ -89,8 +113,8 @@ def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
     langs = _languages()
     a, b = langs[t.source], langs[t.target]
     told = drawn or scene(t)
-    said_a = a.render(told, rng=random.Random(f"{t.seed}/told"))
-    said_b = b.render(told, rng=random.Random(f"{t.seed}/told"))
+    said_a = a.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
+    said_b = b.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
     return names.told_both(a, said_a, b, said_b, random.Random(f"{t.seed}/names"))
 
 
@@ -105,17 +129,99 @@ def _said(request: str, s: str) -> str:
     for close in "»”":
         if s[-1:] in "?!" and request.endswith(f"{s}{close}?"):
             return request[:-1]
+        if s[-1:] == "." and f"{s}{close}?" in request:
+            return request.replace(f"{s}{close}?", f"{s[:-1]}{close}?")
     return request
 
 
+@cache
+def _words(code: str) -> dict[str, str]:
+    """Each card's word in a language, but a word two of its cards share,
+    and one in another script than most of its words («ASCII»)."""
+    from nsm.core.about import _script
+    said = {e.id: e.word for e in meaning.entries(code) if e.index == 0}
+    shared = {w for w in said.values() if list(said.values()).count(w) > 1}
+    main = Counter(x for w in said.values() for x in _script(w)).most_common(1)[0][0]
+    return {card: w for card, w in said.items() if w not in shared and _script(w) <= {main}}
+
+
+@cache
+def _explained(code: str) -> dict[str, str]:
+    """Each card's explication as its definition record answers it, but
+    one that only says the word again: a prime has no other words."""
+    said = {e.id: (e.word, text.split("\n< ", 1)[1])
+            for e, _, text in meaning.records(_languages()[code]) if e.index == 0}
+    return {card: told for card, (w, told) in said.items()
+            if told.rstrip(".").lower() != w.lower()}
+
+
+def worded(lang: Language) -> list[tuple[Translation, str]]:
+    """The records with no text, in a fixed order: `WORDED` of each shape."""
+    others = [c for c in Language.available() if c != lang.code]
+    spec, named = lang.translate, lang.translate["languages"]
+    out = []
+    for shape, n in WORDED.items():
+        for i in range(n):
+            rng = random.Random(f"translate/{lang.code}/{shape}/{i}")
+            other = others[i % len(others)]
+            if shape == "which":
+                text, t = _which(lang, rng, i)
+                out.append((t, text))
+                continue
+            source, target = ((lang.code, other) if shape == "word" and (i // len(others)) % 2 == 0
+                              else (other, lang.code))
+            common = sorted(set(_words(source)) & set(_words(target))
+                            & (set(_explained(target)) if shape == "means" else set(_words(target))))
+            card = common[rng.randrange(len(common))]
+            w, w_target = _words(source)[card], _words(target)[card]
+            asked = named[target] if shape == "word" else named[source]
+            request = rng.choice(spec[shape]).format(w=w, **{"in": asked["in"]},
+                                                     into=asked.get("into", asked["in"]),
+                                                     of=asked.get("of", ""))
+            answer = (f"{capitalized(w_target)}." if shape == "word"
+                      else f"{capitalized(w_target)}. {_explained(target)[card]}")
+            out.append((Translation(source, target, shape, "", card, frozenset({card, "chat:translate"}),
+                                    frozenset(), f"translate:{shape}:{i}"),
+                        f"> {_said(request, w)}\n< {answer}"))
+    return out
+
+
+def which_sentences(t: Translation) -> list[str]:
+    """The sentences of a scene a `which` record may ask of: its questions
+    and answers of three words or more, with no quotes, told in the
+    language asked about of that language's own people."""
+    said = _languages()[t.source]
+    told = names.rename(said, said.render(scene(t), rng=random.Random(f"{t.seed}/told")),
+                        random.Random(f"{t.seed}/names"))
+    return [x for q, a in pairs(told) for x in (q, a) if len(x.split()) >= SHORTEST and _quotable(x)]
+
+
+def _which(lang: Language, rng: random.Random, i: int) -> tuple[str, Translation]:
+    codes = Language.available()
+    code = codes[i % len(codes)]
+    sentences: list[str] = []
+    while not sentences:          # a scene of one bare question asks nothing of three words
+        token = rng.getrandbits(64)
+        t = Translation(code, lang.code, "which", pick(str(token), _scenarios(code, code)),
+                        f"translate/{lang.code}/which/{i}/{token}", frozenset(), frozenset(),
+                        f"translate:which:{i}")
+        sentences = which_sentences(t)
+    s = sentences[rng.randrange(len(sentences))]
+    t = Translation(t.source, t.target, t.shape, t.scenario, t.seed,
+                    frozenset(world_ids(scene(t))) | {"chat:translate"}, frozenset(), t.draw)
+    said = capitalized(lang.translate["languages"][code]["in"]) + "."
+    return f"> {_said(rng.choice(lang.translate['which']).format(s=s), s)}\n< {said}", t
+
+
 def made() -> list[Translation]:
-    """The records of one language's file, for what they say: the
-    scenes and the requests are the same in every file."""
-    return [t for t, _ in records(_languages()[Language.available()[0]])]
+    """The scenes translated in one language's file, for what they say:
+    the scenes and the requests are the same in every file. A word asked
+    with no text says its card, which the card's own definition counts."""
+    return [t for t, _ in told(_languages()[Language.available()[0]])]
 
 
-def records(lang: Language) -> list[tuple[Translation, str]]:
-    """RECORDS records of this language's file, in a fixed order."""
+def told(lang: Language) -> list[tuple[Translation, str]]:
+    """RECORDS scenes translated, in a fixed order."""
     others = [c for c in Language.available() if c != lang.code]
     spec = lang.translate
     out = []
@@ -163,3 +269,45 @@ def records(lang: Language) -> list[tuple[Translation, str]]:
                         f"translate:{i}")
         out.append((t, text))
     return out
+
+
+def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, str], str],
+            tells: Callable[[str], bool] = lambda code: True, always: bool = False) -> str | None:
+    """A story's or a talk's record asked in two languages, one time in
+    `CROSSED` (drawn by `key`; every time `always`), or None. `tell` tells it in a language,
+    its questions after, from the draws it is given and the key that
+    makes both tellings choose alike (`Language.render`'s `parallel`); `tells` says which
+    languages can. Both tellings take the same draws and the same people
+    (`names.told_both`), and the record is the text of one and the
+    questions of the other, or this language's questions, the first
+    asking to be answered in the other, with the other's answers. None
+    where the two tellings ask a different number of questions."""
+    rng = random.Random(f"crossed/{key}")
+    if rng.randrange(100) >= CROSSED and not always:
+        return None
+    others = [c for c in Language.available() if c != lang.code and tells(c)]
+    if not others:
+        return None
+    other = _languages()[rng.choice(others)]
+    way = rng.choice(WAYS)
+    mine, theirs = names.told_both(lang, tell(lang, random.Random(f"{key}/told"), key),
+                                   other, tell(other, random.Random(f"{key}/told"), key),
+                                   random.Random(f"{key}/names"))
+    asked_mine, asked_theirs = pairs(mine), pairs(theirs)
+    if not asked_mine or len(asked_mine) != len(asked_theirs):
+        return None
+    if way == "text":
+        lines = body(theirs) + [f"> {q}\n< {a}" for q, a in asked_mine]
+    elif way == "questions":
+        lines = body(mine) + [f"> {q}\n< {a}" for q, a in asked_theirs]
+    else:
+        said = lang.translate["languages"][other.code]["in"]
+        first = rng.choice(lang.translate["answer"]).format(q=asked_mine[0][0], **{"in": said})
+        lines = body(mine) + [f"> {q if i else first}\n< {a}"
+                              for i, ((q, _), (_, a)) in enumerate(zip(asked_mine, asked_theirs))]
+    return "\n".join(lines)
+
+
+def records(lang: Language) -> list[tuple[Translation, str]]:
+    """This language's records: scenes translated, then words and sentences."""
+    return told(lang) + worded(lang)

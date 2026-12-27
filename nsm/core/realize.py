@@ -623,7 +623,7 @@ class Language:
     # ---- realization -------------------------------------------------------
     def render(self, scene: Scene, with_questions: bool = True,
                rng: random.Random | None = None, listed: bool = False,
-               tabled: frozenset[int] = frozenset()) -> str:
+               tabled: frozenset[int] = frozenset(), parallel: str = "") -> str:
         """Propositions → sentences. Neighbours share a sentence where the
         language has a way to join them: «… й пішла», «…, але не знайшла»,
         «Коли … повернулася, вона …». One clause per sentence is what made
@@ -632,7 +632,8 @@ class Language:
         ids of facts a table says (`forms.table`): the text knows them and
         tells the rest, its first sentence naming who it is about."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF),
-                       rich=bool(scene.since), details=candidates(scene.props, scene.since))
+                       rich=bool(scene.since), details=candidates(scene.props, scene.since),
+                       parallel=parallel)
         if listed:
             text = self._euphonic("\n".join(self.listed(scene.props, state)))
         elif tabled:
@@ -669,7 +670,7 @@ class Language:
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
         props = [p for p in props
-                 if not (p.obvious and state.rng.random() < OMIT_RATE)]
+                 if not (p.obvious and state.draw("omit", p.pred).random() < OMIT_RATE)]
         for i, prop in enumerate(props):
             following = props[i + 1] if i + 1 < len(props) else None
             state.current = id(prop)
@@ -702,7 +703,7 @@ class Language:
             # question, not one in what someone tells («Я шукав…»)
             if (not state.wondered and not state.persons
                     and (asked := self.devices.get("wonder", {}).get(prop.pred))
-                    and state.rng.random() < WONDER):
+                    and state.draw("wonder", prop.pred).random() < WONDER):
                 wonder = opened(self._fill(asked, prop, None))
                 state.wondered = state.asking = True
         if wonder:
@@ -985,7 +986,7 @@ class Language:
             return prop.pred
         plain = len(_listed(self.templates[prop.pred]))
         purposed = len(_listed(self.templates[key]))
-        if state.rng.random() < purposed / (plain + purposed):
+        if state.draw("purposed", prop.pred).random() < purposed / (plain + purposed):
             state.purposed |= {thing.key}
             return key
         return prop.pred
@@ -1043,7 +1044,7 @@ class Language:
                 if (_repeats(sentence, clause, pronouns | state.light, self.nouns_said)
                         or len(f"{sentence} {clause}".split()) > DETAILED):
                     continue
-                if state.rng.random() >= DETAIL_RATE:
+                if state.draw("detail", key).random() >= DETAIL_RATE:
                     return text
                 state.detailed, state.detail_line = detail, state.line
                 return text + self.pick("join_rel", state).format(s=clause)
@@ -1361,7 +1362,9 @@ class Language:
         # for `feel_bad`, then again for `feel_disappointed`, two sentences on
         fresh = ([t for t in plain if t not in state.last_template.values()]
                  or [t for t in plain if t != state.last_template.get(pred)] or plain)
-        chosen = state.rng.choice(fresh)
+        # in two languages, a variant of the same place in each list: the
+        # lists say the same things in the same order
+        chosen = state.draw("variant", pred).choice(found) if state.parallel else state.rng.choice(fresh)
         state.last_template[pred] = chosen
         return chosen
 
@@ -1723,6 +1726,12 @@ class _State:
     subject_key: str = ""
     subject: Entity | None = None
     rng: random.Random = field(default_factory=random.Random)
+    # a scene told in two languages (core/translate.py): the draws that
+    # change what is said — a variant, an event left unsaid, a detail,
+    # what a want is for, the narrator's question — are made by what
+    # they are about, so both tellings make the same ones
+    parallel: str = ""
+    drawn: dict[tuple[str, str], int] = field(default_factory=dict)
     recent_subjects: list[Entity] = field(default_factory=list)
     last_template: dict[str, str] = field(default_factory=dict)
     current: int = 0                  # id of the proposition being told
@@ -1762,6 +1771,15 @@ class _State:
     # the text a retelling says again: of a predicate's variants, one whose
     # words the text says — «обняв її» after it, not «міцно обняв її»
     echo: str = ""
+
+    def draw(self, kind: str, about: str) -> random.Random:
+        """The draws of a choice of `kind` about `about`: the telling's
+        own, or in a scene told in two languages (`parallel`) one of
+        their own, the same in both."""
+        if not self.parallel:
+            return self.rng
+        n = self.drawn[kind, about] = self.drawn.get((kind, about), 0) + 1
+        return random.Random(f"{self.parallel}/{kind}/{about}/{n}")
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject
