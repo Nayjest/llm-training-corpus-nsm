@@ -138,6 +138,15 @@ def name_of(lang: Language, i: int) -> str:
     return lang.names[i % len(lang.names)]["name"]
 
 
+def and_asked(lang: Language, i: int, wording: int) -> str:
+    """The same question of another person: «А Мар'ям?»; `dat` for a
+    frame that takes the name in the dative: «Und was ist mit Herrn
+    Fuchs?»"""
+    entry = lang.names[i % len(lang.names)]
+    return lang.fill(variant(lang.followup["and"], wording).format(
+        name=entry["name"], dat=entry.get("dat", entry["name"])))
+
+
 def _logic_record(r: ChatRecord) -> logic.Record:
     return logic.Record(r.kind, False, r.people, (), r.facts)
 
@@ -378,8 +387,7 @@ def render(lang: Language, r: ChatRecord) -> str:
         out.append(f"> {yes_no_asked(lang, r, r.asked, r.pred)}")
         out.append(f"< {yes_no(lang, said_of(r, r.asked, r.pred))}")
         if r.shape == "and":
-            name = name_of(lang, r.people[r.other])
-            out.append(f"> {lang.fill(variant(g['and'], r.wording).format(name=name))}")
+            out.append(f"> {and_asked(lang, r.people[r.other], r.wording)}")
             out.append(f"< {yes_no(lang, said_of(r, r.other, r.pred))}")
         else:                              # else
             more = also(r)
