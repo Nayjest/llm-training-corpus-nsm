@@ -101,6 +101,16 @@
     inf: donner
     past1: ai donné
     plup: avait donné
+# what was given, as speech tells it (`told_give`): «Pierre m'a donné
+# une poire», «je ne t'ai pas donné la tasse»; in reported speech the
+# plus-que-parfait: «qu'elle ne lui avait pas donné la tasse»
+- key: give_told
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: a donné
+    inf: donner
+    past1: ai donné
+    plup: avait donné
 - key: not_give
   action: refuse
   combines: "agent: person, recipient: person, patient: thing|food"
@@ -168,6 +178,8 @@
   combines: "agent: person, experiencer: person, patient: thing|food"
   forms:
     past: voulait
+    past1: voulais
+    past2: voulais
 # «Quand il se fatigua, il voulut abandonner»: a wish that came at that moment
 - key: want_then
   combines: "agent: person"
@@ -1544,7 +1556,7 @@
   forms:
     past: était avare
 # pack business: «Claire embaucha Pierre», «Julie acheta le pain à Pierre»,
-# «le téléphone tomba en panne», «Thomas porta le téléphone chez Minute», «Anne le répara»
+# «le parapluie se cassa», «Thomas porta le téléphone chez Minute», «Anne le répara»
 - key: hired
   combines: "agent: person, other: person"
   forms:
@@ -1558,7 +1570,7 @@
 - key: broke_down
   combines: "theme: thing"
   forms:
-    past: tomba en panne
+    past: se cassa
 - key: took_away
   combines: "agent: person, patient: thing"
   forms:

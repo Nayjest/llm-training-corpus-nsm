@@ -134,6 +134,11 @@
   forms:
     past: dachte
     inf: denken
+- key: think_over
+  combines: "agent: person"
+  forms:
+    past: dachte ~+nach
+    inf: nachdenken
 - key: fear
   combines: "experiencer: person"
   forms:
@@ -232,8 +237,8 @@
 - key: glad
   combines: "experiencer: person"
   forms:
-    past: freute ~sich
-    pres: freut ~sich
+    past: freute ^sich
+    pres: freut ^sich
 - key: sad
   combines: "experiencer: person"
   forms:
@@ -242,7 +247,7 @@
 - key: glad_very
   combines: "experiencer: person"
   forms:
-    past: freute ~sich sehr
+    past: freute ^sich ~sehr
 - key: sad_very
   combines: "experiencer: person"
   forms:
@@ -254,7 +259,7 @@
 - key: sad_still
   combines: "experiencer: person"
   forms:
-    past: war ~traurig
+    past: war ~bedrückt
 - key: surprised
   combines: "experiencer: person"
   forms:
@@ -274,11 +279,11 @@
 - key: angry
   combines: "experiencer: person, other: person"
   forms:
-    past: war ~wütend
+    past: war ^wütend
 - key: angry_very
   combines: "experiencer: person, other: person"
   forms:
-    past: war ~sehr wütend
+    past: war ^sehr wütend
 - key: lie_there
   combines: "theme: thing|food"
   forms:
@@ -685,8 +690,8 @@
 - key: pet_glad
   combines: "animal: animal"
   forms:
-    past: freute ~sich
-    pres: freut ~sich
+    past: freute ^sich
+    pres: freut ^sich
 - key: no_name
   combines: "animal: animal"
   forms:
@@ -923,8 +928,8 @@
 - key: angry_now
   combines: "experiencer: person, other: person"
   forms:
-    past: war ~wütend
-    pres: ist ~wütend
+    past: war ^wütend
+    pres: ist ^wütend
 - key: quarrelled
   action: quarrel
   combines: "agent: person, other: person"
@@ -1037,7 +1042,7 @@
   action: lie_blame
   combines: "agent: person, addressee: person, patient: fragile"
   forms:
-    past: log und sagte
+    past: log ~+vor
 - key: fell_itself
   combines: "patient: fragile"
   forms:
@@ -1115,7 +1120,7 @@
   action: remember_help
   combines: "agent: person, other: person"
   forms:
-    past: erinnerte ~sich
+    past: erinnerte ^sich
 - key: painted_alone
   action: paint_alone
   combines: "agent: person"
@@ -1233,7 +1238,7 @@
   action: call_parents
   combines: "agent: person"
   forms:
-    past: telefonierte mit
+    past: rief ~+an
 - key: went_to
   action: visit_parents
   combines: "agent: person"
@@ -1572,11 +1577,11 @@
 - key: got_angry
   combines: "experiencer: person, other: person"
   forms:
-    past: wurde ~wütend
+    past: wurde ^wütend
 - key: angry_still
   combines: "experiencer: person, other: person"
   forms:
-    past: war ~immer noch wütend
+    past: war ^immer noch wütend
 - key: did_not_forgive
   action: not_forgive
   combines: "agent: person, addressee: person"
@@ -1585,8 +1590,8 @@
 - key: angry_not
   combines: "experiencer: person, other: person"
   forms:
-    past: war ~nicht wütend
-    pres: ist ~nicht wütend
+    past: war ^nicht wütend
+    pres: ist ^nicht wütend
 - key: jealous_still
   combines: "experiencer: person, other: person"
   forms:
@@ -1610,7 +1615,7 @@
   action: get_ashamed
   combines: "experiencer: person"
   forms:
-    past: schämte ~sich
+    past: schämte ^sich
 - key: owned_up
   action: own_up
   combines: "agent: person, addressee: person, patient: fragile"
@@ -1624,21 +1629,21 @@
 - key: ashamed_still
   combines: "experiencer: person"
   forms:
-    past: schämte ~sich immer noch
+    past: schämte ^sich ~immer noch
 - key: ashamed_now
   combines: "experiencer: person"
   forms:
-    past: schämte ~sich
-    pres: schämt ~sich
+    past: schämte ^sich
+    pres: schämt ^sich
 - key: ashamed_not
   combines: "experiencer: person"
   forms:
-    past: schämte ~sich nicht
+    past: schämte ^sich ~nicht
 - key: ashamed_gone
   combines: "experiencer: person"
   forms:
-    past: schämte ~sich nicht mehr
-    pres: schämt ~sich nicht mehr
+    past: schämte ^sich ~nicht mehr
+    pres: schämt ^sich ~nicht mehr
 - key: knows_truth_not
   combines: "experiencer: person, other: person"
   forms:

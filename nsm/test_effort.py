@@ -89,7 +89,8 @@ class Effort(unittest.TestCase):
 
     def test_one_so_a_sentence(self):
         so = {"en": r"\bso\b", "uk": r"\b(тому|тож)\b", "pl": r"\b(dlatego|więc)\b",
-              "es": r"\b(por eso|así que)\b"}
+              "es": r"\b(por eso|así que)\b", "de": r"\b(deshalb|darum|deswegen|daher|also)\b",
+              "fr": r"\b(c'est pourquoi|donc|alors)\b"}
         for code in LANGS:
             lang = Language.load(code)
             for name, scenes in self.scenes.items():

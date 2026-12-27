@@ -85,7 +85,8 @@ class Ethics(unittest.TestCase):
             self.assertEqual({"think_duty", "help_night"} <= set(preds), dutiful)
             self.assertEqual({"no_joy", "leave_party"} <= set(preds), not dutiful)
         self.said("doctor_duty", "think_duty", {"uk": "обов'язок лікаря", "pl": "obowiązek lekarza",
-                                  "es": "la obligación de un médico", "en": "a doctor's duty"})
+                                  "es": "la obligación de un médico", "en": "a doctor's duty",
+                                  "de": "die Pflicht eines Arztes", "fr": "le devoir d'un médecin"})
 
     def test_a_share_given_for_the_work_or_back_after_a_protest(self):
         self.branches("fair_pay", "give_fair", "give_more")

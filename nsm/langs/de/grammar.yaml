@@ -54,14 +54,12 @@
     - ["(Bevor man das (\w+) [^,]+ kann, muss man )das \2\b", "\1es"]
     - ["(Bevor man den (\w+) [^,]+ kann, muss man )den \2\b", "\1ihn"]
     - ["(Bevor man die (\w+) [^,]+ kann, muss man )die \2\b", "\1sie"]
-    # and after «und» in a list of one person's steps: «hat den Brief
-    # geschrieben und ihn in den Umschlag gesteckt»
-    - ["(\b[Dd]en (\w+) [a-zäöüß]+ und )den \2\b", "\1ihn"]
-    - ["(\b[Dd]as (\w+) [a-zäöüß]+ und )das \2\b", "\1es"]
-    - ["(\b[Dd]ie (\w+) [a-zäöüß]+ und )die \2\b", "\1sie"]
     # a quoted question or exclamation ends the sentence too: «Er
     # fragte: „Wo ist der Ball?“»
     - ["([?!])“\.", "\1“"]
+    # what someone says, quoted after a colon, keeps its own stop inside:
+    # «Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“»
+    - ["(\b(?:sagte|sagten|antwortete|antworteten|rief|riefen|meinte|erwiderte|flüsterte|schrie|dachte|dachten|belog|fragte)\b[^.!?„“]*[:] „[^„“]*[^.?!…„“\s])“\.", "\1.“"]
   # How a record's people are called (core/names.py). Each draws a style:
   # `first` is how the text names them the first time, `later` every time
   # after and to address them. {first}, {surname} and {title} each take
@@ -285,7 +283,7 @@
     repentant: {m: reumütig, f: reumütig}
     all: {m: alle, f: alle}
     how_many: {m: Wie viele, f: Wie viele}
-    one: {m: einer, f: eine, n: eines}
+    one: {m: einen, f: eine, n: ein}
     other: {m: der andere, f: die andere}
     the: {m: der, f: die}
     happy: {m: froh, f: froh}
@@ -433,18 +431,20 @@
       see_badly: sieht man schlecht
       see_well: sieht man gut
       stars: sieht man die Sterne am Himmel
+    # {start}: where a time goes in the question, «Sieht man in der Nacht
+    # schlecht?»; a «wenn» clause comes after it
     asks:
-      cold: ist es kalt
-      warm: ist es warm
-      dark: ist es dunkel
-      light: ist es hell
-      freeze: gefriert das Wasser
-      warm_clothes: tragen die Menschen warme Kleidung
-      melt: schmilzt das Eis
-      plants_grow: wachsen die Pflanzen
-      see_badly: sieht man schlecht
-      see_well: sieht man gut
-      stars: sieht man die Sterne am Himmel
+      cold: ist es {start} kalt
+      warm: ist es {start} warm
+      dark: ist es {start} dunkel
+      light: ist es {start} hell
+      freeze: gefriert {start} das Wasser
+      warm_clothes: tragen die Menschen {start} warme Kleidung
+      melt: schmilzt {start} das Eis
+      plants_grow: wachsen {start} die Pflanzen
+      see_badly: sieht man {start} schlecht
+      see_well: sieht man {start} gut
+      stars: sieht man {start} die Sterne am Himmel
     rule: "{start} {clause}"
     rule_when: "{start}, {clause}"
     why: "Warum {ask} {start}?"
@@ -889,7 +889,7 @@
     earlier: "Wer wurde früher geboren: {a[nom]} oder {b[nom]}?"
     first: "Wer von ihnen wurde zuerst geboren?"
     last: "Wer von ihnen wurde zuletzt geboren?"
-    was_before: "Wurde {a[nom]} früher geboren als {b[nom]}?"
+    was_before: "Wurde {a[nom]} früher als {b[nom]} geboren?"
     kin_is: "{a[nom]} ist {b[gen]} {kin[nom]}."
     kin_ask: "Wie ist {a[nom]} mit {b[dat]} verwandt?"
     kin_answer: "{a[nom]} ist {b[gen]} {kin[nom]}."
@@ -1632,7 +1632,7 @@
         goal: ein Geschenk einpacken
         steps:
           paper: {do: ein Stück Papier abschneiden, done: ein Stück Papier abgeschnitten}
-          wrap: {do: das Geschenk in das Papier einwickeln, done: das Geschenk in das Papier eingewickelt}
+          wrap: {do: das Geschenk ins Papier einwickeln, done: das Geschenk ins Papier eingewickelt}
           ribbon: {do: ein Stück Band abschneiden, done: ein Stück Band abgeschnitten}
           tie: {do: das Band zubinden, done: das Band zugebunden}
           card: {do: die Karte unterschreiben, done: die Karte unterschrieben}
@@ -2276,16 +2276,17 @@
     dialogue:
       feeling: "{s}!"
       call: "{addressee:voc}, {s}"
-      back: "Und ich {s}"
+      # «Und schließlich fand ich ihn!»: the line keeps its own «ich»
+      back: "Und {s}"
   # language devices (core/realize.py): a long act said twice for
   # emphasis, now and then (`repeat`); a question the story asks itself
   # after a search that failed (`wonder`, once a text); a fact said short
   # after its opposite, joined by `join_contrast` (`contrast`)
   devices:
     repeat:
-      think_again: "{agent:nom} {V:think:agent} und {V:think:agent} nach"
-      run: "{agent:nom} {V:run:agent} und {V:run:agent}"
-      search: "{agent:nom} {V:look_for:agent} und {V:look_for:agent} {patient:obj}"
+      think_again: "{agent:nom} {V:think_over:agent} lange und gründlich"
+      run: "{agent:nom} {V:run:agent} lange, sehr lange"
+      search: "{agent:nom} {V:look_for:agent} {patient:obj} lange und überall"
     wonder:
       not_find: "wo {V:be:patient} {patient:nom} nur?"
       not_find_too: "wo {V:be:patient} {patient:nom} nur?"
@@ -2477,6 +2478,9 @@
     # A clause inside a template after a comma keeps its words as written,
     # so its verb is written last: «…, was Anna sagte».
     clause_breaks: [und, aber, oder, sondern, denn]
+    # a word that goes before a noun subject the verb has moved past:
+    # «Danach schämte sich Marit», but «Danach schämte sie sich»
+    before_noun_subject: [sich]
     be_at: "{holder:nom} {V:have:holder} {theme:obj}"
     had_first: "{holder:nom} {V:have:holder} {theme:obj} zuerst"
     not_at: "{theme:nom} {V:be:theme} nicht bei {holder:dat}"
@@ -2520,9 +2524,9 @@
     wash_face: "{agent:nom} {V:wash:agent} das Gesicht"
     wash_hands: "{agent:nom} {V:wash:agent} die Hände"
     exaggerate_hunger: "{agent:nom} {V:say:agent}: „Ich habe so einen Hunger, ich könnte ein ganzes Pferd essen!“"
-    exaggerated_hunger: "das war übertrieben: {agent:nom:pron} hatte einfach großen Hunger"
+    exaggerated_hunger: "das war übertrieben, denn {agent:nom:pron} hatte einfach großen Hunger"
     exaggerate_thirst: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Ich habe so einen Durst, ich könnte einen ganzen Fluss austrinken!“"
-    exaggerated_thirst: "das war übertrieben: {agent:nom:pron} hatte einfach großen Durst"
+    exaggerated_thirst: "das war übertrieben, denn {agent:nom:pron} hatte einfach großen Durst"
     brush_teeth: "{agent:nom} {V:brush:agent} die Zähne"
     dress: "{agent:nom} {V:dress:agent}"
     have_breakfast: "{agent:nom} {V:have_breakfast:agent}"
@@ -2582,7 +2586,7 @@
     go_date: "{agent:nom} {V:went:agent} mit {other:dat} ins Kino"
     date_no: "{agent:nom} {V:say:agent}: „Nein, danke“"
     not_insist: "{agent:nom} {V:called_out:agent} {other:obj} nie wieder ins Kino"
-    rule_no: "{agent:nom} {V:knew:agent} ja: Wenn jemand „Nein“ sagt, heißt das „Nein“"
+    rule_no: "schließlich {V:knew:agent} {agent:nom}: Wenn jemand „Nein“ sagt, heißt das „Nein“"
     on_date: "{agent:nom} {V:was_on:agent} mit {other:dat} verabredet"
     want_kiss: "{experiencer:nom} {V:wanted_to:experiencer} {other:obj} unbedingt küssen"
     ask_kiss: ["{agent:nom} {V:ask:agent} {addressee:obj}: „Darf ich dich küssen?“", "{agent:nom} {V:ask_for:agent} {addressee:obj} um Erlaubnis: „Darf ich dich küssen?“"]
@@ -2611,15 +2615,15 @@
     not_believe: "{agent:nom} {V:believed:agent} {other:dat} nicht"
     still_jealous: ["{experiencer:nom} {V:jealous_now:experiencer} immer noch auf {other:obj}", "{experiencer:nom} {V:thought_still:experiencer}, dass {other:nom:pron} geflirtet hatte"]
     stop_jealous: "{agent:nom} {V:stopped_jealous:agent}"
-    love_each: "{agent:nom} {V:loved:agent} {other:obj}, und {other:nom} {V:loved:other} {agent:obj:pron}"
+    love_each: "{agent:nom} {V:loved:agent} {other:obj} und {other:nom} {V:loved:other} {agent:obj:pron}"
     marry: ["sie heirateten", "die beiden heirateten", "die zwei heirateten"]
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} {V:be:agent} schwanger"
     not_pregnant: "{agent:nom} {V:be:agent} nicht schwanger"
     give_birth: ["{agent:nom} {V:gave_birth:agent} ein Kind", "{agent:nom} {V:gave_birth:agent} einen Sohn", "{agent:nom} {V:gave_birth:agent} eine Tochter"]
-    become_parents: "{agent:nom} {V:became:agent} Vater, und {other:nom} wurde Mutter"
+    become_parents: "{agent:nom} {V:became:agent} Vater und {other:nom} wurde Mutter"
     # pack «motives»: «Die Nachbarin bat Tom um Hilfe mit der Tasche», «Tom
-    # log und sagte, das Glas sei von selbst heruntergefallen», «Tom wollte unbedingt hingehen»
+    # log Mama vor, dass das Glas von selbst heruntergefallen war», «Tom wollte unbedingt hingehen»
     carry_heavy: "{agent:nom} {V:carried_bag:agent} eine schwere Tasche nach Hause"
     ask_carry: "{agent:nom} {V:ask_for:agent} {addressee:obj} um Hilfe mit der Tasche"
     promise_reward: ["{agent:nom} {V:promised:agent}, {addressee:dat:pron} dafür {patient:obj} zu geben", "{agent:nom} {V:promised:agent}, {addressee:dat:pron} {patient:obj} als Belohnung zu geben"]
@@ -2627,11 +2631,11 @@
     carry_for: "{agent:nom} {V:carried_to:agent} {other:dat} die Tasche nach Hause"
     thank_help: "{agent:nom} {V:thank:agent} {addressee:dat}"
     offer_thanks: "{agent:nom} {V:want:agent} {recipient:dat} {patient:obj} geben"
-    refuse_reward: ["{agent:nom} {V:say:agent}: „Nicht nötig, ich wollte einfach helfen“", "{agent:nom} {V:refused:agent}: {agent:nom:pron} hatte aus Freundlichkeit geholfen, nicht für eine Belohnung"]
+    refuse_reward: ["{agent:nom} {V:say:agent}: „Nicht nötig, ich wollte einfach helfen“", "{agent:nom} {V:refused:agent}, denn {agent:nom:pron} hatte aus Freundlichkeit geholfen, nicht für eine Belohnung"]
     break_by_accident: "{agent:nom} {V:broke:agent} {patient:obj} aus Versehen"
-    fear_blame: ["{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} auf {experiencer:obj:pron} böse sein würde", "{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} {experiencer:obj:pron} beschuldigen würde"]
+    fear_blame: ["{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} böse auf {experiencer:obj:pron} sein würde", "{experiencer:nom} {V:got_scared:experiencer}, dass {other:nom} {experiencer:obj:pron} beschuldigen würde"]
     ask_who_broke: "{agent:nom} {V:ask:agent}: „Wer hat {patient:obj:full} zerbrochen?“"
-    lie_blame: "{agent:nom} {V:lied:agent}, dass {patient:nom:full} von selbst heruntergefallen war"
+    lie_blame: "{agent:nom} {V:lied:agent} {addressee:dat}, dass {patient:nom:full} von selbst heruntergefallen war"
     believe_lie: "{experiencer:nom} {V:believed_lie:experiencer} {other:dat:pron}"
     get_ashamed: "{experiencer:nom} {V:felt_ashamed:experiencer}"
     own_up: "{agent:nom} {V:confessed:agent} {addressee:dat}, dass {agent:nom:pron} {patient:obj} zerbrochen hatte"
@@ -2665,9 +2669,9 @@
     reply_favour: ["{agent:nom} {V:say:agent}: „Du hast mir auch geholfen“", "{agent:nom} {V:say:agent}: „Du hast mir geholfen, jetzt helfe ich dir“"]
     stay_home: "{agent:nom} {V:refused:agent} und {V:stayed:agent} zu Hause"
     paint_alone: "{agent:nom} {V:painted_alone:agent} bis zum Abend"
-    feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}: {experiencer:nom:pron} hatte {other:dat:full} doch beim Umzug geholfen"
+    feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}, denn {experiencer:nom:pron} hatte {other:dat:full} doch beim Umzug geholfen"
     red_light: ["{agent:nom} {V:stood:agent} mit Freunden an einem Fußgängerüberweg, und die Ampel war rot", "{agent:nom} {V:stood:agent} mit Freunden an der Ampel, und sie zeigte Rot"]
-    friends_call: ["die Freunde liefen bei Rot über die Straße und riefen {other:dat}: „Komm rüber! Wovor hast du Angst?“", "die Freunde liefen bei Rot über die Straße und riefen {other:dat}: „Schnell! Es kommen keine Autos!“"]
+    friends_call: ["die Freunde liefen bei Rot über die Straße und riefen {other:dat} zu: „Komm rüber! Wovor hast du Angst?“", "die Freunde liefen bei Rot über die Straße und riefen {other:dat} zu: „Schnell! Es kommen keine Autos!“"]
     know_danger: "{experiencer:nom} {V:know:experiencer}, dass es gefährlich ist, bei Rot über die Straße zu gehen"
     fear_seem_afraid: "{experiencer:nom} {V:want:experiencer} nicht, dass die Freunde dachten, {experiencer:nom:pron} hätte Angst"
     run_red: ["{agent:nom:full} {V:ran_across:agent} auch bei Rot", "{agent:nom:full} {V:gave_in:agent} dem Druck der Gruppe und {V:ran_across:agent} auch bei Rot"]
@@ -2695,7 +2699,7 @@
     no_habit: "das Laufen {V:became:experiencer} für {experiencer:obj} nie zur Gewohnheit"
     # pack "choice": «Am Samstag hatte Anna frei», «Der Chef sagte zu Tom: „Am Samstag
     # musst du zur Arbeit kommen“», «Baden verboten»
-    free_saturday: "{agent:nom} {V:was_free:agent} am Samstag: {agent:nom:pron} musste nicht zur Arbeit, und niemand sagte {agent:dat:pron}, was {agent:nom:pron} tun sollte"
+    free_saturday: "{agent:nom} {V:was_free:agent} am Samstag; {agent:nom:pron} musste nicht zur Arbeit, und niemand sagte {agent:dat:pron}, was {agent:nom:pron} tun sollte"
     could_go: "{experiencer:nom} {V:could:experiencer} in den Park oder ins Kino gehen"
     like_park: "{experiencer:nom} {V:preferred:experiencer} den Park dem Kino"
     see_rain: ["{experiencer:nom} {V:saw_out:experiencer}, dass es draußen regnete", "{experiencer:nom} {V:saw_out:experiencer}, dass es draußen in Strömen goss"]
@@ -2713,8 +2717,8 @@
     not_want_work: "{experiencer:nom} {V:want:experiencer} am Samstag nicht arbeiten"
     fear_fired: "{experiencer:nom} {V:fear:experiencer}, entlassen zu werden"
     go_work: ["{agent:nom} {V:went_in:agent} am Samstag zur Arbeit", "{agent:nom} {V:forced:agent} sich fügen und {V:went_in:agent} am Samstag zur Arbeit"]
-    call_parents: ["{agent:nom} {V:called_home:agent} den Eltern am Abend und {V:promised:agent}, ein andermal zu kommen", "{agent:nom} {V:called_home:agent} den Eltern am Abend und {V:promised:agent}, in der nächsten Woche zu kommen"]
-    promised_parents: "{agent:nom} {V:promised:agent} den Eltern schon, dass {agent:nom:pron} kommen würde"
+    call_parents: ["{agent:nom} {V:called_home:agent} am Abend die Eltern und {V:promised:agent}, ein andermal zu kommen", "{agent:nom} {V:called_home:agent} am Abend die Eltern und {V:promised:agent}, in der nächsten Woche zu kommen"]
+    promised_parents: "{agent:nom} {V:had_promised:agent} den Eltern schon, dass {agent:nom:pron} kommen würde"
     refuse_work: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Nein, am Samstag komme ich nicht“"
     boss_angry: "{experiencer:nom} {V:angry:experiencer} auf {other:obj}"
     visit_parents: "{agent:nom} {V:went_to:agent} am Samstag zu den Eltern"
@@ -2770,7 +2774,7 @@
     see_take: "{experiencer:nom} {V:noticed:experiencer} eines Abends, wie {other:nom} Geld aus der Kasse {V:took_from:other}"
     boss_missing: "{agent:nom} {V:say:agent} am nächsten Tag, dass Geld aus der Kasse fehlte"
     not_know: ["{experiencer:nom} {V:knew_well:experiencer} nicht, was {experiencer:nom:pron} tun sollte", "{experiencer:nom} {V:faced:experiencer} vor einem Dilemma"]
-    friend_side: "{other:nom} {V:was_pal:other} {experiencer:gen:full} {A:pal_ins:other}, und {experiencer:nom:full} {V:want:experiencer} {other:dat:pron} nicht schaden"
+    friend_side: "{other:nom} {V:was_pal:other} {experiencer:gen:full} {A:pal_ins:other} und {experiencer:nom:full} {V:want:experiencer} {other:dat:pron} nicht schaden"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, dass Stehlen falsch ist und dass {other:nom} jemand anderen verdächtigen könnte"
     law_first: "{experiencer:nom} {V:knew_well:experiencer}, dass Stehlen falsch ist und dass {other:nom} jemand anderen verdächtigen könnte"
     talk_first: "{agent:nom} {V:say:agent} zuerst zu {addressee:dat}: „Leg das Geld zurück, oder ich erzähle alles“"
@@ -2817,8 +2821,8 @@
     share_wafer: "{agent:nom} {V:share_wafer:agent} die Oblate mit {other:dat:full}"
     wish_merry: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Frohe Weihnachten!“"
     wish_back: "{agent:nom} {V:answer:agent}: „Frohe Weihnachten, {addressee:voc:full}!“"
-    # pack rules: «Tom nahm Ola ohne zu fragen den Ball weg»; a rule said
-    grab: "{agent:nom} {V:grab:agent} {other:dat} ohne zu fragen {patient:obj}"
+    # pack rules: «Tom nahm Ola den Ball weg, ohne zu fragen»; a rule said
+    grab: "{agent:nom} {V:grab:agent} {other:dat} {patient:obj}, ohne zu fragen"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
     give_back_rule: ["{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}", "{agent:nom} {V:obeyed:agent} und {V:give_back:agent} {recipient:dat} {patient:obj}"]
     wash_by_rule: ["{agent:nom} {V:wash:agent} die Hände", "{agent:nom} {V:obeyed:agent} und {V:wash:agent} die Hände"]
@@ -2947,7 +2951,7 @@
     look_in: "{agent:nom} {V:look_for:agent} {patient:obj} {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
     think_where: "{agent:nom} {V:think:agent}, dass {patient:nom:full} noch {place:loc:full} war"
-    think_again: "{agent:nom} {V:think:agent} lange nach"
+    think_again: "{agent:nom} {V:think_over:agent} lange"
     speak_for: "{agent:nom} {V:say:agent} zu {addressee:dat}: „Gib {other:dat} {patient:obj:full}“"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: ["{place:at} {V:be:theme} {theme:nom:full}", "{theme:nom} {V:be:theme} {place:at}"]
@@ -3033,7 +3037,7 @@
     # what keeps «Stimmt es, dass»: a clause with no subject of its own to
     # put after the verb («es war Winter»: \ue012 marks a subject), a clause
     # that says no, or two clauses in one
-    keep_frame: '^(?!.*\ue012)|\b(?:nicht|kein|keine|keinen|keinem|keiner|nie|niemals|niemand|nichts|als|wenn|dass|ob|wo|was|wie|weil|und|aber|oder)\b'
+    keep_frame: "^(?!.*\ue012)|\b(?:nicht|kein|keine|keinen|keinem|keiner|nie|niemals|niemand|nichts|als|wenn|dass|ob|wo|was|wie|weil|und|aber|oder)\b"
   questions:
     why: Warum ⇄{clause}?
     where: Wo ist {theme}?
@@ -3269,8 +3273,8 @@
       answer_angry: "{agent:nom} {V:answer:agent}, dass {agent:nom:pron} wütend auf {other:obj} war"
       what_happened: "{agent:nom} {V:ask:agent}, was passiert war"
       why_good: "{agent:nom} {V:ask:agent}, warum"
-      told: "{agent:nom} {V:say:agent}, {told}"
-      told_asked: "{agent:nom} {V:explain:agent}, {told}"
+      told: "{agent:nom} {V:say:agent}, dass ⇥{told}"
+      told_asked: "{agent:nom} {V:explain:agent}, dass ⇥{told}"
       sorry: "{agent:nom} {V:say:agent}, dass es {agent:dat:pron} leidtat"
       glad_for: "{agent:nom} {V:say:agent}, dass {agent:nom:pron} sich für {addressee:obj:pron} freute"
       search_together: "{agent:nom} {V:propose:agent}, {patient:obj:pron} zusammen zu suchen"
@@ -3755,7 +3759,7 @@
           words: ["Wie viel ist {terms}?", "Rechne aus, wie viel {terms} ist."]
           digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib die Summe {expr} in Worten."]
         sub_small_words:
-          words: ["Wie viel ist {a} minus {b}?", "Zieh {b} von {a} ab. Wie viel bleibt übrig?"]
+          words: ["Wie viel ist {a} minus {b}?", "Wie viel bleibt übrig, wenn man von {a} {b} abzieht?"]
           digits: ["Wie viel ist {expr}? Antworte in Worten.", "Schreib die Differenz {expr} in Worten."]
         compare_words:
           words: ["Welche Zahl ist größer: {a} oder {b}?", "Was ist größer: {a} oder {b}?"]
@@ -3781,7 +3785,7 @@
           words: ["Addiere {a} und {b}: zuerst die Zehner, dann die Einer und am Ende alles zusammen.", "Wie addiert man {a} und {b}? Die Zehner für sich, die Einer für sich und dann alles zusammen."]
           digits: ["Beschreib in Worten, wie man {expr} rechnet: zuerst die Zehner, dann die Einer und am Ende alles zusammen.", "Rechne {expr} der Reihe nach und schreib die Schritte in Worten."]
         sub_column_words:
-          words: ["Zieh {b} von {a} ab: zuerst die Zehner, dann die Einer und am Ende alles zusammen.", "Wie viel ist {a} minus {b}? Die Zehner für sich, die Einer für sich und dann alles zusammen."]
+          words: ["Rechne {a} minus {b}: zuerst die Zehner, dann die Einer und am Ende alles zusammen.", "Wie viel ist {a} minus {b}? Die Zehner für sich, die Einer für sich und dann alles zusammen."]
           digits: ["Beschreib in Worten, wie man {expr} rechnet: zuerst die Zehner, dann die Einer und am Ende alles zusammen.", "Rechne {expr} der Reihe nach und schreib die Schritte in Worten."]
         progressions_words:
           words: ["Welche Zahl kommt als Nächstes: {seq}?", "Die Zahlen gehen so: {seq}. Wie geht es weiter?"]

@@ -9,6 +9,7 @@ a template asks for.
 from __future__ import annotations
 
 import random
+import re
 import unittest
 from dataclasses import replace
 
@@ -56,7 +57,8 @@ class Naming(unittest.TestCase):
                 _, name = self.named(scene)
                 forms = lang.pet_names[name.object]
                 text = lang.render(scene, rng=random.Random(0))
-                self.assertIn(forms.get("voc", forms["nom"]) + "!", text, code)
+                # French puts a space before «!»: «Moustache ! »
+                self.assertRegex(text, re.escape(forms.get("voc", forms["nom"])) + r"\s?!", code)
                 for q in scene.questions:
                     if q.kind is Ask.NAME:
                         asked, answer = lang.question(q)
@@ -72,7 +74,7 @@ class Naming(unittest.TestCase):
             lang = Language.load(code)
             for q in why:
                 _, answer = lang.question(q)
-                self.assertTrue(answer.endswith("!»." if code == "es" else ("!”", "!»")),
+                self.assertTrue(answer.endswith("!»." if code == "es" else ("!”", "!»", "!“", "! »")),
                                 (code, answer))
 
     def test_the_validator_replays_the_name(self):

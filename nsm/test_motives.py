@@ -125,7 +125,10 @@ class Motives(unittest.TestCase):
                  "pl": r"że (mu|jej) jest ciężko|Kto (go|ją) stłukł|że (on|ona) sam"
                        r"|(^|[.!?] )(Mu|Jej) (wciąż|było|zrobiło)",
                  "es": r"que (él|ella) (no podía|se había)|rompió (él|ella)\?",
-                 "en": r"too heavy for (him|her)\b|Who broke it\?|that (he|she|it) had fallen"}
+                 "en": r"too heavy for (him|her)\b|Who broke it\?|that (he|she|it) had fallen",
+                 "de": r"zu schwer für (ihn|sie)\b|Wer hat (es|ihn|sie) zerbrochen\?"
+                       r"|dass (er|sie|es) (von selbst )?heruntergefallen",
+                 "fr": r"trop lourd pour (lui|elle)\b|Qui l'a cassée? \?|qu'(il|elle) était tombée?\b"}
         for code in LANGS:
             for texts in self.told[code].values():
                 for text in texts:
@@ -134,7 +137,8 @@ class Motives(unittest.TestCase):
     def test_the_one_who_waits_is_the_one_who_is_sad(self):
         # one subject: «Оля марно чекала Тараса весь день і сумувала»,
         # never «але він так і не прийшов, і засмутився»
-        waited = {"uk": "марно", "pl": "na próżno", "es": "en vano", "en": "in vain"}
+        waited = {"uk": "марно", "pl": "na próżno", "es": "en vano", "en": "in vain", "de": "vergeblich",
+                  "fr": "en vain"}
         for code in LANGS:
             for scene, text in zip(self.scenes["kept_promise"], self.told[code]["kept_promise"]):
                 if "wait_in_vain" in [p.pred for p in scene.props]:

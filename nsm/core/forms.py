@@ -46,7 +46,7 @@ from dataclasses import replace
 from itertools import groupby
 
 from nsm.core import talk
-from nsm.core.realize import (WINDOW, Language, Mention, _repeats, _speech, _State, capitalized,
+from nsm.core.realize import (MARKS, WINDOW, Language, Mention, _repeats, _speech, _State, capitalized,
                               steps, stopped)
 from nsm.core.story import (ASKED, BEFORE, Ask, Concept, Entity, Prop, Question, Scene, _draw,
                             stepping)
@@ -71,7 +71,7 @@ TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Con
 # a word too general to be what a story is about: «Їжа», "The food"
 VAGUE = frozenset({"food"})
 # how a told line ends; a title ends in none of these
-ENDS = (".", "!", "?", "…", "»", "”", '"', ")", ":")
+ENDS = (".", "!", "?", "…", "»", "”", "“", '"', ")", ":")
 # a table of the opening: its kind, and the facts that make a row of it
 TABLES = {"has": ("be_at", "have_n"), "where": ("be_spot",)}
 # what an opening says of the same kind that no row says: «had a pear
@@ -495,7 +495,7 @@ def dialogue(lang: Language, scene: Scene) -> str:
         if who.key in called:
             # the frame names the speaker: «А я {s}», so the line does not
             # again: «нарешті я знайшла» → «А я нарешті знайшла»
-            if me:
+            if me and re.search(rf"(?<!\w){re.escape(me)}(?!\w)", frame["back"]):
                 first = re.sub(rf"(?<!\w){re.escape(me)} ", "", first, count=1)
             sentences[0] = frame["back"].replace("{s}", first)
         else:
@@ -567,5 +567,7 @@ def _lowered(clause: str, names: set[str]) -> str:
     """A sentence as the second part of another: «а Дарина…», «а дідусь…»,
     «Pedro, I…» — its first letter small unless it starts a name or a word
     always written so."""
-    first = clause.split(" ", 1)[0].strip(",")
-    return clause if first in names else clause[:1].lower() + clause[1:]
+    # the marks of verb-second order are no letters (core/realize.py)
+    at = len(clause) - len(clause.lstrip(MARKS))
+    first = clause[at:].split(" ", 1)[0].strip("," + MARKS)
+    return clause if first in names else clause[:at] + clause[at:at + 1].lower() + clause[at + 1:]

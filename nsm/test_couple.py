@@ -146,9 +146,12 @@ class Couple(unittest.TestCase):
                  "pl": r"\b(z|ze|do) (go|ją|jej)\b|\b(jej|go|ją) (do|z)\.",
                  # «y Marta a él» is how Spanish says «and Marta loved him»
                  "es": r"\b(besar|besó|avisó|perdonó|vio|creyó|abrazó|invitar) a (él|ella)\b",
-                 "en": r"\bdid\b[^?]*\bdid not\b"}
+                 "en": r"\bdid\b[^?]*\bdid not\b",
+                 "de": r"\b(mit|zu|von|bei) (er|ihn|sie)\b",
+                 "fr": r"\b(embrassa|crut|vit|invita|serra) (lui|elle)\b"}
         right = {"uk": r"\bз (ним|нею)\b", "pl": r"\bz (nim|nią)\b",
-                 "es": r"\b(la|lo) (besó|abrazó|perdonó)\b", "en": r"\bwith (him|her)\b"}
+                 "es": r"\b(la|lo) (besó|abrazó|perdonó)\b", "en": r"\bwith (him|her)\b",
+                 "de": r"\bmit (ihm|ihr)\b", "fr": r"\bl'(embrassa|invita)\b|\b(le|la) crut\b"}
         for code in LANGS:
             told = [t for texts in self.told[code].values() for t in texts]
             for text in told:
@@ -156,7 +159,8 @@ class Couple(unittest.TestCase):
             self.assertTrue(any(re.search(right[code], t) for t in told), code)
 
     def test_the_rule_is_a_sentence_of_its_own(self):
-        opens = {"en": "After all, ", "es": "Al fin y al cabo, ", "pl": "Przecież ", "uk": "Адже "}
+        opens = {"en": "After all, ", "es": "Al fin y al cabo, ", "pl": "Przecież ", "uk": "Адже ",
+                 "de": "Schließlich ", "fr": "Après tout, "}
         for code in LANGS:
             for name in ("ask_out", "may_kiss"):
                 for scene, text in zip(self.scenes[name], self.told[code][name]):

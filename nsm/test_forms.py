@@ -281,7 +281,9 @@ class Retold(unittest.TestCase):
         said = {code: forms.dialogue(lang, self.scene("hide_find")).split("\n")[1]
                 for code, lang in self.langs.items()}
         self.assertEqual(said, {"uk": "— Михайле, я сховав його.", "en": "“Henry, I hid it.”",
-                                "es": "—Gonzalo, la escondí.", "pl": "– Wiktorze, schowałem je."})
+                                "es": "—Gonzalo, la escondí.", "pl": "– Wiktorze, schowałem je.",
+                                "de": "„Felix, ich versteckte ihn.“",
+                                "fr": "— Denis, je l'ai cachée."})
 
     def test_only_a_search_is_said_as_a_dialogue(self):
         en = self.langs["en"]

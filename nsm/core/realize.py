@@ -866,7 +866,7 @@ class Language:
         # what `_fill` changes, to undo it if the subject must be named after all
         forms_before, pronoun_at_before = dict(state.clause_forms), dict(state.pronoun_at)
         mode = self._subject_mode(template, subject_role, same_subject,
-                                  joiner, alone, after_when)
+                                  joiner, alone, after_when, prop.link)
         if state.asking and not (joiner or after_when):
             mode = "name"                  # after «Де ж була парасолька?» not «Вона…»
         text = self._fill(template, prop, state, subject_role, rendered,
@@ -939,7 +939,9 @@ class Language:
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
                 and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
-                and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
+                and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)
+                and not (prop.link in KEPT and not self.prodrop
+                         and self._comma_link(prop.link))):
             key = "join_and"
         if key is None or key not in self.templates:
             return ""
@@ -954,7 +956,7 @@ class Language:
             return key                     # said short, so no word repeats
         # would a word repeat? Trial-render on a copy of the state, so the
         # pronouns and the dropped subject are the ones the text will get
-        mode = self._subject_mode(template, subject_role, same_subject, key)
+        mode = self._subject_mode(template, subject_role, same_subject, key, link=prop.link)
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=True)
         pronouns = self._memo.get("pronouns")
@@ -1133,9 +1135,23 @@ class Language:
                 return "elide"             # «którą tak bardzo chciałam»
         return None
 
+    def _comma_link(self, link: str) -> bool:
+        """Whether a link sets itself off with a comma: «maintenant, elle
+        savait». Where the subject is always said, such a clause does not
+        join with «and» and drop it («et maintenant, savait»)."""
+        found = self.templates.get(f"link_{link}", "")
+        return any("," in t.split("{s}")[0] for t in ([found] if isinstance(found, str) else found))
+
+    def _inverts(self, link: str) -> bool:
+        """Whether a link puts the verb before the subject: «jetzt ⇄{s}»
+        joined with «und» keeps its subject, «und jetzt wusste er»."""
+        # only a link «and» keeps (KEPT): «and» says the others by itself
+        found = self.templates.get(f"link_{link}", "") if link in KEPT else ""
+        return any(INVERT in t for t in ([found] if isinstance(found, str) else found))
+
     def _subject_mode(self, template: str, subject_role: str, same_subject: bool,
                       joiner: str = "", alone: bool = False,
-                      after_when: bool = False) -> str:
+                      after_when: bool = False, link: str = "") -> str:
         """How the subject of a clause is spoken, if not by the usual rules.
 
         `elide` — left out in every language: «Anna left and went away».
@@ -1151,7 +1167,7 @@ class Language:
         if after_when:
             return "pronoun" if self.when_pronoun else "elide"
         if joiner == "join_and":
-            return "elide"
+            return "pronoun" if self._inverts(link) else "elide"
         if not joiner:
             return ""
         # within one sentence the subject carries over: «…, but she did
@@ -1434,8 +1450,30 @@ class Language:
             if front and word[:1].isupper() and word.lower() in self._function_words():
                 said = (word.lower() + " " + rest).strip()
             moved = capitalized(finite) if front and subject.group(1)[:1].isupper() else finite
+            after = body[subject.end():verb.start()] + body[verb.end():]
+            # «Danach schämte sich Marit»: a word of `before_noun_subject`
+            # goes before a subject that is no pronoun
+            lean = re.match(r"\s*(\S+)", after)
+            if (lean and lean.group(1) in self.templates.get("before_noun_subject", ())
+                    and said.split(" ")[0].lower() not in self._pronoun_words()):
+                moved += " " + lean.group(1)
+                after = after[lean.end():]
             body = (body[:subject.start()] + moved + " " + SUBJECT_MARK[0] + said + SUBJECT_MARK[1]
-                    + body[subject.end():verb.start()] + body[verb.end():])
+                    + after)
+            verb = None
+        elif how == INVERT and verb and body[:verb.start()].strip():
+            # what stands before the verb is no subject of the template's
+            # («aus dem Samen wuchs…», «es war Winter»): the verb still
+            # comes second, after the connective — «Deshalb wuchs aus dem
+            # Samen…», «Dann war es Winter»
+            start = len(body) - len(body.lstrip())
+            front = first and not body[:start].strip()
+            word, _, rest = body[start:verb.start()].strip().partition(" ")
+            if front and word[:1].isupper() and word.lower() in self._function_words():
+                word = word.lower()
+            moved = capitalized(finite) if front and word[:1].isupper() else finite
+            body = (body[:start] + moved + " " + (word + " " + rest).strip() + " "
+                    + body[verb.end():].lstrip())
             verb = None
         # where the clause ends: its first mark of a phrase after the verb
         start = verb.end() if verb else 0
@@ -1450,6 +1488,21 @@ class Language:
             body = body[:end] + " " + tail.lstrip("+") + body[end:]
         trail = " " if body.endswith(" ") else ""
         return lead + " ".join(body.split()) + trail
+
+    def _pronoun_words(self) -> frozenset[str]:
+        """Every form of a personal pronoun: «er», «sie», «ihm»."""
+        found = self._memo.get("pronoun_words")
+        if found is None:
+            words = set()
+            def walk(value):
+                if isinstance(value, str):
+                    words.update(w.lower() for w in value.split())
+                elif isinstance(value, dict):
+                    for v in value.values():
+                        walk(v)
+            walk(self.pronouns), walk(self.persons)
+            found = self._memo["pronoun_words"] = frozenset(words)
+        return found
 
     def _function_words(self) -> frozenset[str]:
         """Pronouns and articles: a word the sentence's capital goes from

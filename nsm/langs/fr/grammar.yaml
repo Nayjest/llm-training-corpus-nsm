@@ -27,16 +27,21 @@
     # whole before them: «ne la avait caché pas» → «ne la avait pas
     # caché», «était fâché toujours» → «était toujours fâché», «avait honte
     # encore» → «avait encore honte»; not an adverb that stands there
-    # already («n'avait même pas») nor «plus de», «plus que»
-    - ["\b(ai|as|a|avait|avais|était|étais) (?!(?:pas|plus|jamais|toujours|encore|même|vraiment|déjà|trop|bien|très|tout|beaucoup|un|une|un peu)\b)([\wàâçéèêëîïôûù-]+) (pas|plus|jamais|toujours|encore)\b(?! que\b| de\b| d')", "\1 \3 \2"]
+    # already («n'avait même pas») nor «plus de», «plus que»; «pas de» is
+    # moved: «ne lui avait pas donné de bonnet»
+    - ["\b(ai|as|a|avait|avais|était|étais) (?!(?:pas|plus|jamais|toujours|encore|même|vraiment|déjà|trop|bien|très|tout|beaucoup|un|une|un peu)\b)([\wàâçéèêëîïôûù-]+) (pas|jamais|toujours|encore|enfin|plus(?! que\b| de\b| d'))\b", "\1 \3 \2"]
+    # «enfin» goes before the infinitive a verb takes: «apprit enfin à
+    # cuisiner», not «apprit à cuisiner enfin»
+    - ["(?<![\w'])([\wàâçéèêëîïôûù]+) (à|de|d') ?([\wàâçéèêëîïôûù]+(?:er|ir|re)) enfin\b", "\1 enfin \2 \3"]
+    - ["enfin d' ", "enfin d'"]
     # the participle agrees with a feminine object pronoun before it:
     # «la avait cachée»
-    - ["\bla (ai|as|a|avait|avais)( pas| plus| jamais| toujours| encore)? (?!(?:pas|plus|jamais|toujours|encore)\b)([\wàâçéèêëîïôûù-]*[éiust])\b", "la \1\2 \3e"]
+    - ["\bla (ai|as|a|avait|avais)( pas| plus| jamais| toujours| encore| enfin)? (?!(?:pas|plus|jamais|toujours|encore|enfin|et|mais|puis|ou|aussi|ensuite|déjà|bien|tout|très|trop|souvent|ici|là)\b)([\wàâçéèêëîïôûù-]*[éiust])\b", "la \1\2 \3e"]
     # elision before a vowel or a mute h: «l'arbre», «d'Anne», «qu'il»,
     # «j'ai», «n'a», «s'il»; not before «onze», «huit», «hibou», «haut»…
-    - ["(?<![\w-])([JjMmTtSsLlDdNn])e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect)|y\b))", "\1'"]
-    - ["(?<![\w-])([Ll])a (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect)))", "\1'"]
-    - ["(?<![\w-])((?:[Ll]ors|[Pp]uis|[Jj]us)?[Qq]u)e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect)))", "\1'"]
+    - ["(?<![\w-])([JjMmTtSsLlDdNn])e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)|y\b))", "\1'"]
+    - ["(?<![\w-])([Ll])a (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)))", "\1'"]
+    - ["(?<![\w-])((?:[Ll]ors|[Pp]uis|[Jj]us)?[Qq]u)e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)))", "\1'"]
     - ["(?<![\w-])([Cc])e (?=(?:est|était|étaient)\b)", "\1'"]
     - ["(?<![\w-])([Ss])i (?=ils?\b)", "\1'"]
     # «au», «aux», «du», «des» for «à le», «à les», «de le», «de les»,
@@ -57,6 +62,12 @@
     - ["(?<![\w-])de Le ", "du "]
     # an indefinite subject does not open a sentence: «En haut, il y avait
     # un ballon», where «Le ballon était en haut» stays
+    - ["(^|[.!?] )Un ([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait un \2"]
+    - ["(^|[.!?] )Une ([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait une \2"]
+    - ["(^|[.!?] )Un peu de ([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait un peu de \2"]
+    - ["(^|[.!?] )Du ([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait du \2"]
+    - ["(^|[.!?] )De la ([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait de la \2"]
+    - ["(^|[.!?] )De l'([^.!?,]+?) était tout en haut", "\1Tout en haut, il y avait de l'\2"]
     - ["(^|[.!?] )Un ([^.!?,]+?) était en haut", "\1En haut, il y avait un \2"]
     - ["(^|[.!?] )Une ([^.!?,]+?) était en haut", "\1En haut, il y avait une \2"]
     - ["(^|[.!?] )Un peu de ([^.!?,]+?) était en haut", "\1En haut, il y avait un peu de \2"]
@@ -66,8 +77,10 @@
     # a space before «?», «!», «;» and a «:» that ends a phrase, and inside
     # guillemets: « Où est-il ? »; a template that writes them already
     # stays as it is, and «12:4», «=?» are not touched
-    - ["(?<=[\w»)\]])([?!;])", " \1"]
-    - ["(?<=[\w»)\]]):(?=\s|$)", " :"]
+    - ["(?<=[\w»)\]°%])([?;])", " \1"]
+    # not a factorial: «5!»
+    - ["(?<=[^\W\d]|[»)\]°%])!", " !"]
+    - ["(?<=[\w»)\]°%]):(?=\s|$)", " :"]
     - ["«(?=\S)", "« "]
     - ["(?<=\S)»", " »"]
     # a dialogue tag after a quote or a comma puts its subject pronoun
@@ -271,10 +284,11 @@
       # any other is `other`. `cases`: another case, its `numbers` 0–19, the
       # tens and the hundreds, `units` a unit inside a larger number where it
       # differs, its `thousand`.
-      # «deux cents» alone takes its «s»; the engine says the same word
-      # before a rest («deux cents trois» for «deux cent trois»)
+      # «deux cents» alone takes its «s», `hundreds_before` a rest or
+      # «mille» does not: «deux cent trois», «deux cent mille»
       zero: zéro
       hundreds: {100: cent, 200: deux cents, 300: trois cents, 400: quatre cents, 500: cinq cents, 600: six cents, 700: sept cents, 800: huit cents, 900: neuf cents}
+      hundreds_before: {200: deux cent, 300: trois cent, 400: quatre cent, 500: cinq cent, 600: six cent, 700: sept cent, 800: huit cent, 900: neuf cent}
       hundred: "{hundreds} {rest}"
       thousand:
         forms: {other: mille}
@@ -297,7 +311,7 @@
     later: "L'horloge indique {now:nom}. Quelle heure sera-t-il dans {n:obj} ?"
     earlier: "L'horloge indique {now:nom}. Quelle heure était-il il y a {n:obj} ?"
     half_later: "L'horloge indique {now:nom}. Quelle heure sera-t-il dans {half_hour} ?"
-    between: "Combien d'heures y a-t-il de {a:nom} à {b:nom} ?"
+    between: "Combien d'heures y a-t-il entre {a:nom} et {b:nom} ?"
   # Calendar records (core/calendar.py): `days` from Monday, `months` from
   # January and `seasons` from winter, by case; `adj` is a season's
   # adjective for its months. `day` counts days with the numerals, `three`
@@ -324,7 +338,7 @@
     days_later: "Aujourd'hui, c'est {day:nom}. Quel jour serons-nous dans {n:nom} ?"
     month_after: "Quel mois vient après {month:nom} ?"
     month_before: "Quel mois vient avant {month:nom} ?"
-    season_of: "À quelle saison appartient le mois de {month:nom} ?"
+    season_of: "En quelle saison sommes-nous en {month:nom} ?"
     season_months: "Quels sont les mois de {season:the} ?"
     season_after: "Quelle saison vient après {season:the} ?"
     season_before: "Quelle saison vient avant {season:the} ?"
@@ -1602,6 +1616,9 @@
     arrive: "{a[nom]} part {at}. À quelle heure, à peu près, est-ce que {a[nom]} arrivera chez sa grand-mère ?"
     arrive_answer: "Vers {t}."
     at: "à {t}"
+    # a time of day as French writes it: «9 h 40», «9 h»
+    clock: "{h} h {m}"
+    clock_hour: "{h} h"
     lasts_exact: "Combien de temps dure exactement le trajet ? De combien cela diffère-t-il de l'estimation ?"
     # magnitude: four numbers to choose from
     nearest: "Lequel de ces nombres est le plus proche de {n} : {list} ?"
@@ -1843,7 +1860,9 @@
     speaks: "{a[nom]} parle {list}."
     speaks_only: "{a[nom]} ne parle que {list}."
     talk: "Est-ce que {a[nom]} et {b[nom]} peuvent se parler ?"
-    talk_yes: "Oui, en {list}."
+    talk_yes: "Oui, {list}."
+    # each language with its own «en»: «en espagnol et en allemand»
+    talk_in: "en {language}"
     talk_no: "Non : {gp[they]} n'ont aucune langue en commun."
     help: "Qui d'entre {gg[them]} peut aider {a[obj]} à parler avec {b[nom]} ?"
     who: "Qui d'entre {gg[them]} parle {language} ?"
@@ -2390,8 +2409,9 @@
     thank: "{agent:nom} {addressee:cl} {V:thank:agent} {addressee:obj}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): «Pierre m'a donné une poire»
-    told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
-    told_not_give: "{agent:nom} ne {recipient:cli} {V:give:agent} pas {patient:obj:not}"
+    # speech says it in the passé composé
+    told_give: "{agent:nom} {recipient:cli} {V:give_told:agent} {patient:obj}"
+    told_not_give: "{agent:nom} ne {recipient:cli} {V:give_told:agent} pas {patient:obj:not}"
     eat: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
     # needs of the body (pack needs) and the day's routine (pack day)
     want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
@@ -2612,7 +2632,7 @@
     order_work: ["vendredi, {agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Samedi, tu dois venir travailler »", "vendredi, {agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Demain, tu dois travailler »", "vendredi, {agent:nom} {addressee:cli} {V:ordered:agent} {addressee:dat} de venir travailler le lendemain"]
     not_want_work: "{experiencer:nom} ne {V:want:experiencer} pas travailler samedi"
     fear_fired: "{experiencer:nom} {V:fear:experiencer} qu'on {experiencer:cl:pron} licencie"
-    go_work: ["samedi, {agent:nom} {V:went_in:agent} travailler", "{agent:nom} {V:forced:agent} obéir et samedi, {V:went_in:agent} travailler"]
+    go_work: ["samedi, {agent:nom} {V:went_in:agent} travailler", "{agent:nom} {V:forced:agent} obéir et {V:went_in:agent} travailler samedi"]
     call_parents: ["le soir, {agent:nom} {V:called_home:agent} ses parents et leur {V:promised:agent} de venir un autre jour", "le soir, {agent:nom} {V:called_home:agent} ses parents et leur {V:promised:agent} de venir la semaine suivante"]
     promised_parents: "{agent:nom} {V:had_promised:agent} à ses parents que {agent:nom:pron} viendrait"
     refuse_work: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Non, samedi, je ne viendrai pas »"
@@ -2751,14 +2771,14 @@
     pet_want_walk: "{animal:nom} {V:pet_want_walk:animal}"
     meow: "{animal:nom} {V:meow:animal}"
     bark: "{animal:nom} {V:bark:animal}"
-    tell_feed: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Donne à manger {animal:dat:full} »"
-    feed: "{agent:nom} {patient:cl} {V:give:agent} {patient:obj} {animal:dat:full}"
+    tell_feed: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Donne à manger à {animal:obj:full} »"
+    feed: "{agent:nom} {patient:cl} {V:give:agent} {patient:obj} à {animal:obj:full}"
     pet_eat: "{animal:nom} {patient:cl} {V:pet_eat:animal} {patient:obj}"
     walk_dog: "{agent:nom} {V:take_out:agent} {animal:obj:full} pour la promenade"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
     # pack naming: «Anne donna le nom de Moustache au chat», «Anne appela le chat : « Moustache ! »»
     no_name: "{animal:nom} {V:no_name:animal}"
-    give_name: "{agent:nom} {V:give_name:agent} {name:nom} {animal:dat:full}"
+    give_name: "{agent:nom} {V:give_name:agent} {name:nom} à {animal:obj:full}"
     be_named: "{animal:nom} {V:be_named:animal} {name:nom}"
     call_pet: "{agent:nom} {V:call_pet:agent} {animal:obj:full} : « {name:nom} ! »"
     come_running: "{animal:nom} {V:come_running:animal} vers {agent:obj}"
@@ -2894,7 +2914,7 @@
     link_because: "car {s}"
     link_but: "mais {s}"
     link_now: "maintenant, {s}"
-    link_finally: "enfin {s}"
+    link_finally: "{s} enfin"
     link_again: ["à nouveau, {s}", "de nouveau, {s}"]
     link_morning: "le matin, {s}"
     link_evening: "le soir, {s}"
@@ -2976,7 +2996,7 @@
     who_ask_may: "Qui a demandé {patient:obj} {addressee:dat} ?"
     who_advise_warm: "Qui a dit {addressee:dat} de bien se couvrir ?"
     who_rule_rain: "Qui a dit {addressee:dat} qu'on ne pouvait pas sortir ?"
-    who_tell_feed: "Qui a dit {addressee:dat} de donner à manger {animal:dat:full} ?"
+    who_tell_feed: "Qui a dit {addressee:dat} de donner à manger à {animal:obj:full} ?"
     who_rule_melt: "Qui a dit {addressee:dat} que la glace et la neige fondent quand il fait chaud ?"
     who_rule_freeze: "Qui a dit {addressee:dat} que l'eau se change en glace quand il fait froid ?"
     who_warn_hot: "Qui a dit {addressee:dat} de ne pas toucher {patient:dat}, parce que ça brûlait ?"
@@ -3207,7 +3227,7 @@
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
     nobody_else: Personne d'autre.
     # a fact said of someone the sentence before already said it of
-    too: "{name} aussi {p[sg]}."
+    too: "{name} {p[sg]} aussi."
     too_not: "{name} {p[neg]} non plus."
     # a yes-no asked as a chat asks it, the subject first
     yesno: "Est-ce que {name} {p[sg]} ?"
@@ -3666,12 +3686,12 @@
           words: ["Quelle est la somme des chiffres de {a} ?", "Additionne les chiffres du nombre {a}."]
           digits: ["Additionne les chiffres {seq} et donne le résultat en toutes lettres.", "Combien font les chiffres {seq} additionnés ? Réponds en toutes lettres."]
         is_prime_words:
-          words: ["Le nombre {a} est-il premier ?", "Est-ce que {a} est un nombre premier ?"]
+          words: ["Le nombre {a} est-il premier ?", "Est-ce que {a} est premier ?"]
         add_column_words:
           words: ["Calcule {a} plus {b} par étapes : d'abord les dizaines, puis les unités, et ensuite le tout.", "Comment additionne-t-on {a} plus {b} ? Additionne les dizaines, puis les unités, et ensuite réunis-les."]
           digits: ["Explique en toutes lettres comment calculer {expr} : d'abord les dizaines, puis les unités, et ensuite le tout.", "Calcule {expr} par étapes et écris les étapes en toutes lettres."]
         sub_column_words:
-          words: ["Calcule {a} moins {b} par étapes : d'abord les dizaines, puis les unités, et ensuite le tout.", "Comment soustrait-on {b} de {a} ? Soustrais les dizaines, puis les unités, et ensuite réunis-les."]
+          words: ["Calcule {a} moins {b} par étapes : d'abord les dizaines, puis les unités, et ensuite le tout.", "Combien font {a} moins {b} ? Soustrais les dizaines, puis les unités, et ensuite réunis-les."]
           digits: ["Explique en toutes lettres comment calculer {expr} : d'abord les dizaines, puis les unités, et ensuite le tout.", "Calcule {expr} par étapes et écris les étapes en toutes lettres."]
         progressions_words:
           words: ["Quel nombre vient ensuite : {seq} ?", "Les nombres vont ainsi : {seq}. Quel est le suivant ?"]

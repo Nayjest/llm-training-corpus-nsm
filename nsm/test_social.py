@@ -115,7 +115,9 @@ class Social(unittest.TestCase):
         called = {"uk": ("«Біжи до нас!", "«Давай швидше!"),
                   "pl": ("„Chodź do nas!", "„Szybciej!"),
                   "es": ("«¡Ven con nosotros!", "«¡Date prisa!"),
-                  "en": ("“Come on over!", "“Hurry up!")}
+                  "en": ("“Come on over!", "“Hurry up!"),
+                  "de": ("„Komm rüber!", "„Schnell!"),
+                  "fr": ("« Viens avec nous !", "« Dépêche-toi !")}
         for code in LANGS:
             for text in self.told[code]["peer_pressure"]:
                 self.assertTrue(any(c in text for c in called[code]), (code, text))
