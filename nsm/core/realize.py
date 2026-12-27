@@ -529,7 +529,9 @@ class Language:
         # its kind is in the scene: «червоний м'яч» — then no «цей»
         if entity.trait and (not known or bare or entity.alike):
             adjective = self.adjective(entity.trait, gender, case, article)
-            form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
+            # a word may stand on the other side: French «une petite balle rouge»
+            after = self.adjective_after != bool(self.properties[entity.trait].get("before"))
+            form = f"{form} {adjective}" if after else f"{adjective} {form}"
             point = point and not entity.alike
         if bare:
             return form
