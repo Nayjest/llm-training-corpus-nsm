@@ -5,10 +5,11 @@
 The release holds 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 out of its train
 records (`nsm/release.py`, `PROBE`); the probe asks them, 80 `arithmetic`
 records a language, 26 in digits and 54 in words. They are not held out
-of training altogether: the skill stream draws them (`add_small`,
-`mul_table`, `sub_small` and their kinds in words), and train shows them
-inside the steps of other records, so a run with skills is asked facts
-it has seen. Each is asked in the chat
+of training altogether: before #426 the skill stream drew them
+(`add_small`, `mul_table`, `sub_small` and their kinds in words), and the
+release's train shows them inside the steps of other records (about 70 a
+language in 0.17.0), so those runs are asked facts they have seen. The
+stream now draws such a problem again (`data.PROBE_FACTS`). Each is asked in the chat
 template twice: as the probe asks it, and with the sentence that asks
 for the problem in digits first after the question (datasets 0.18.0's
 `via` form: «Помнож десять на чотири. Спершу запиши цифрами.» →

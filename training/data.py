@@ -535,6 +535,12 @@ def is_test(key: str) -> bool:
     return zlib.crc32(key.encode("utf-8")) % TEST_SHARE == 0
 
 
+# The facts the release holds out for the probe (`nsm/release.py`, `PROBE`: sum:3+4, sum:2+6,
+# mul:6x7) in every form a symbolic record writes in digits, a step's line included
+PROBE_FACTS = re.compile(r"(?<!\d)(?<!\d\.)(?:3\+4|4\+3|7-[34]|2\+6|6\+2|8-[26]|6\*7|7\*6|42(?://|/|:)[67])"
+                         r"(?!\d)(?!\.\d)")
+
+
 class Symbolic:
     """The skill generators of `nsm.core.symbolic`. A source of skills
     gives its `kinds`, the `facts` among them, and `draw(kind, rng, lang,
@@ -592,10 +598,15 @@ class Symbolic:
         return {k: v.sibling for k, v in self.module.KINDS.items() if getattr(v, "sibling", "")}
 
     def draw(self, kind: str, rng: random.Random, lang: str, split: str) -> tuple[str, str]:
-        """(text, canonical key) of one record of `kind` in `lang` on `split`."""
+        """(text, canonical key) of one record of `kind` in `lang` on `split`.
+        A train record never shows a fact the probe holds out (`shows_probe_fact`):
+        such a problem is drawn again, so `probe` stays unseen with skills too."""
         if self.streams:
-            sample = self.module.draw(kind, rng, lang, split)
-            return sample.text, sample.key
+            for _ in range(1000):
+                sample = self.module.draw(kind, rng, lang, split)
+                if split != "train" or not self.shows_probe_fact(kind, sample):
+                    return sample.text, sample.key
+            raise RuntimeError(f"{kind}: no train problem without a probe fact in 1,000 draws")
         fact = kind in self.facts
         for _ in range(10_000):
             problem = self._problem(kind, rng)
@@ -603,6 +614,23 @@ class Symbolic:
             if fact or is_test(key) == (split == "test"):
                 return self._text(problem, lang), key
         raise RuntimeError(f"{kind}: no {split} problem in 10,000 draws")
+
+    def shows_probe_fact(self, kind: str, sample) -> bool:
+        """Whether a record shows 3 + 4, 2 + 6 or 6 × 7 in any form (`PROBE_FACTS`):
+        in its text, and for a kind in words also in its sibling's digits, steps
+        included, as the same problem renders them."""
+        if PROBE_FACTS.search(sample.text.replace(" ", "")):
+            return True
+        if not hasattr(self, "_siblings"):
+            self._siblings = self.siblings
+        sibling = self._siblings.get(kind)
+        if not sibling:
+            return False
+        if "en" not in self.languages:
+            from nsm.core.realize import Language
+            self.languages["en"] = Language.load("en")
+        digits = self.module.render(self.languages["en"], dataclasses.replace(sample.record, kind=sibling))
+        return bool(PROBE_FACTS.search(digits.replace(" ", "")))
 
     # --- before nsm.core.symbolic streams: its 27 kinds, drawn and split here
     def _problem(self, kind: str, rng: random.Random):

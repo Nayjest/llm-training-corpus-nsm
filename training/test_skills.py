@@ -602,6 +602,51 @@ class Limits(unittest.TestCase):
         self.assertEqual(stream(kinds=["mul_large", "count_up"]).kinds, ("mul_large", "count_up"))
 
 
+class ProbeFacts(unittest.TestCase):
+    """The skill stream never trains a fact the probe holds out: 3 + 4, 2 + 6
+    and 6 × 7, in any form, a step's line included, in digits or in words."""
+
+    def test_10000_train_draws_hold_no_probe_fact(self):
+        import dataclasses
+        from nsm.core import symbolic
+        from nsm.core.realize import Language
+        gens = data.Symbolic()
+        rng = random.Random(0)
+        kinds = list(gens.kinds)
+        found = []
+        for i in range(10_000):
+            kind = kinds[i % len(kinds)]
+            lang = ("en", "es", "pl", "uk")[i % 4]
+            text, _ = gens.draw(kind, rng, lang, "train")
+            if data.PROBE_FACTS.search(text.replace(" ", "")):
+                found.append((kind, text))
+            sibling = gens.siblings.get(kind)
+            if sibling:                  # the problem said in words: its digits as the sibling writes them
+                q = text.split("\n")[0][2:]
+                r = symbolic.read_question(kind, q, Language.load(lang))
+                if r is not None:
+                    digits = symbolic.render(Language.load("en"), dataclasses.replace(r, kind=sibling))
+                    if data.PROBE_FACTS.search(digits.replace(" ", "")):
+                        found.append((kind, text))
+        self.assertEqual(found, [])
+
+    def test_the_facts_are_found_in_every_form(self):
+        for text in ("> Only the result: 3+4.\n< 7.", "< 4+3=7 ; 7-5=2", "< 8-6=2", "< 7-3=4", "6*7=42",
+                     "< 42//6=7", "> 2 + 6 =?"):
+            self.assertTrue(data.PROBE_FACTS.search(text.replace(" ", "")), text)
+        for text in ("14+3=17", "3+45", "24+13", "6*70", "1.3+4", "3+4.5", "17-4=13", "42//60"):
+            self.assertFalse(data.PROBE_FACTS.search(text.replace(" ", "")), text)
+
+    def test_a_test_draw_is_not_filtered(self):
+        # the held-out records that score the skills stay as every run before drew them
+        from nsm.core import symbolic
+        gens = data.Symbolic()
+        for seed in range(200):
+            a = gens.draw("add_small", random.Random(seed), "en", "test")
+            b = symbolic.draw("add_small", random.Random(seed), "en", "test")
+            self.assertEqual(a, (b.text, b.key))
+
+
 class ChatRows(unittest.TestCase):
     """The chat phase's skill rows: fresh records in the chat layout, the
     loss mask on their assistant turns alone."""

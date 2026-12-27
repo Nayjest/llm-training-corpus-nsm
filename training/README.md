@@ -284,7 +284,12 @@ answer in. They are held out of the release's records, not out of
 training: the skill stream draws them (`add_small`, `mul_table`,
 `sub_small` and their kinds in words, 2–5% of their records), and the
 release's train shows them inside the steps of other records. So these
-rows measure recall of facts the run saw, not transfer to unseen ones. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
+rows measure recall of facts the run saw, not transfer to unseen ones.
+Since #426 the stream draws again any train problem that shows one of
+them (`data.PROBE_FACTS`: in its text, steps included, and for a kind in
+words in its sibling's digits), so a run with skills no longer sees them
+there; the release's steps still show them in about 70 records a
+language, until a later release keeps them out too. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
 2.2 checks, 3.2 waits for the next skill records, and 9 the chat phase
 laying all 1.35 million pool records out in the template to read 13,000
 rows. So layout variants are now encoded in batches (the same ids, 5.6
