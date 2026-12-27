@@ -119,6 +119,25 @@ The bench in chat has 455 cases.
 | `s-r128k-e30-words-gated` | `s-text-e30` | +4.1, +1.9, +1.0 | +2.3 | -0.7 / +1.9 / +0.4 | -0.93 / -9.49 / -11.36 |
 | `s-r128k-e40-words-gated` | `s-text-e40` | +3.5, +1.3, +3.3 | +2.7 | -0.6 / +2.0 / +0.1 | -5.41 / -16.16 / -17.17 |
 
+## Number answers by split
+
+The skill stream drew the facts the probe holds out of the text (3 + 4, 2 + 6, 6 × 7 and their inverses), in digits and in words: it kept only nsm's own split. So the probe's number answers of an arm with skills partly recall those facts; valid's do not hold them. An arm minus text alone, points, mean ± sd over seeds; probe arithmetic is right answers of the control and of the arm.
+
+| arm | valid number answers | probe number answers | probe arithmetic |
+|---|---:|---:|---|
+| `s-r8k` | -1.4 ± 0.9 | +2.2 ± 1.3 | 24.5 → 34.2 |
+| `s-r32k` | -0.7 ± 0.7 | +3.4 ± 1.1 | 24.5 → 36.9 |
+| `s-r128k` | -6.4 ± 0.9 | -0.5 ± 1.4 | 24.5 → 37.1 |
+| `s-r8k-words` | -0.1 ± 0.7 | +2.8 ± 2.0 | 24.5 → 36.1 |
+| `s-r32k-words` | +4.4 ± 2.4 | +17.1 ± 4.4 | 24.5 → 72.8 |
+| `s-r128k-words` | +6.8 ± 0.5 | +23.8 ± 2.9 | 24.5 → 92.6 |
+| `s-r32k-scr` | -3.6 ± 1.2 | -2.3 ± 2.3 | 24.5 → 17.2 |
+| `s-r32k-e20` | -2.1 ± 0.4 | +4.0 ± 4.1 | 44.0 → 61.4 |
+| `s-r32k-e20-words-gated` | -0.6 ± 1.4 | +9.4 ± 3.8 | 44.0 → 78.1 |
+| `s-r128k-e20-words-gated` | +0.6 ± 0.6 | +13.6 ± 4.9 | 44.0 → 93.8 |
+| `s-r128k-e30-words-gated` | -0.4 ± 1.2 | +13.5 ± 4.2 | 54.0 → 96.5 |
+| `s-r128k-e40-words-gated` | +0.1 ± 1.4 | +13.4 ± 1.2 | 59.3 → 95.1 |
+
 ## Skills never passed, in any seed
 
 - `s-r128k` (3 seeds), 10: `ring_multiturn` 0.23, `mul_large` 0.37, `binary_enc` 0.39, `div_mod` 0.59, `hex_dec` 0.66, `partition` 0.68, `insert_after_marked` 0.68, `digit_prod` 0.71, `is_prime` 0.74, `gcd_small` 0.85

@@ -377,6 +377,27 @@ are optimiser steps at batch 256.
   is 10 points, so the arms do not differ. Unlike written steps (F3),
   the line is not internalised at this size: a fact seen only in digits
   comes out in words when the model writes the digits.
+- **F31. The skill stream drew the probe's held-out facts, so the probe
+  gains of every arm with skills are partly recall.** `data.Symbolic.draw`
+  kept only nsm's own split. The facts the probe holds out of the text
+  (3 + 4, 2 + 6, 6 × 7 and their inverses) came in digits and in words:
+  in 4,000 draws, 189 `add_small`, 176 `add_small_words`, 94
+  `mul_table`, 88 `mul_table_words` and 70 `sub_small`. On valid, which
+  holds no such facts, the number answers change as follows:
+  - problems in words: +4.4 and +6.8 points at 10 epochs;
+  - problems in digits: −0.7 and −6.4;
+  - the recipe at 20–40 epochs: −0.6 to +0.6.
+
+  The probe's arithmetic rises 24.5 → 92.6% at 10 epochs and 54.0 →
+  96.5% at 30, mostly on those facts. The number answers and probe
+  answers of F24 and F26–F28 pool valid and probe. Their valid parts are
+  in [results.md](../training/skills_over_text/results.md), "Number
+  answers by split".
+
+  The release's own text also shows the probe's facts inside the steps
+  of about 70 records a language: a generator leak still to fix. The
+  stream leaves the facts out from #426. The held facts that #426
+  measures in chat are recall too, for any model trained with skills.
 
 ## Rules for every experiment
 
