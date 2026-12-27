@@ -27,6 +27,23 @@ knowledge keep speak action explain study common bring test house low line early
 
 
 class Application(unittest.TestCase):
+    def test_new_revisits_are_at_a_higher_level(self):
+        keys = """knowledge study explain problem idea test change value machine control
+                  condition theory learn evidence rule consider method information view simple""".split()
+        c = concepts.loaded()
+        for code in Language.available():
+            deeper = meaning.deeper_entries(code)
+            for key in keys:
+                self.assertTrue(any(e.id == key and e.level > c.levels[key] and e.lines
+                                    for e in deeper), (code, key))
+
+    def test_generic_questions_separate_overlapping_readings(self):
+        conflicts = [{"value", "weight", "probability"}, {"causal", "theory"},
+                     {"effect", "outcome"}, {"condition", "important"}, {"science", "scientific"}]
+        for bank in application.groups("unseen"):
+            for conflict in conflicts:
+                self.assertLessEqual(len(conflict.intersection(bank)), 1, (bank, conflict))
+
     def test_strictly_earlier_definitions(self):
         c = concepts.loaded()
         self.assertEqual((len(FIRST), len(REST), len(TARGETS)), (15, 42, 57))
@@ -125,8 +142,11 @@ class Application(unittest.TestCase):
             # A different answer from the same menu must be rejected even
             # if the internal key has also been changed to that answer.
             wrong = rows[0][1].splitlines()[0] + "\n" + rows[1][1].splitlines()[1]
-            with patch.object(validate, "records_of", return_value=rows + [(rows[1][0], wrong)]):
-                self.assertEqual(validate.wordings(lang, None), [f"words: «{wrong}»"])
+            broken = rows[0][1].split("]")[0] + "] ?\n" + rows[0][1].splitlines()[1]
+            tests = rows + [(rows[1][0], wrong), (rows[0][0], broken)]
+            with patch.object(validate, "records_of", return_value=tests):
+                self.assertEqual(validate.wordings(lang, None),
+                                 [f"words: «{s}»" for s in (wrong, broken)])
 
 
 if __name__ == "__main__":

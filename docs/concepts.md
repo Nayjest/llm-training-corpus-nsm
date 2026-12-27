@@ -213,8 +213,8 @@ now two do, «I'm so hungry I could eat a horse!» and «…I could drink
 a whole river!», each with what it means.
 
 Both rules are ratchets in `nsm/concepts/test_concepts.py`. The cards
-said by one pack (`ONE_PACK`, 144) and the areas held by fewer than
-two (`ISLANDS`: history) may only shrink,
+said by one pack (`ONE_PACK`, 86) and the areas held by fewer than
+two (`ISLANDS`, now empty) may only shrink,
 and a change that shrinks them lowers the number in the test.
 `--audit` lists what breaks the rules, with each area's home packs. It
 also lists the defined cards that fewer than k ≈ 50 en train records

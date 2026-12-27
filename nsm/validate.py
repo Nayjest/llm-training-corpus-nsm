@@ -234,8 +234,8 @@ them. Each one appeared after a specific flaw in the output.
                 «one and many» whose noun has the wrong form; or what a
                 thing named for something is for, or its name, other
                 than the one `named_for` entry the question says.
-  application   a pair of situations whose question does not select exactly
-                the one named by the answer, read back from the grammar.
+  application   passages whose question does not select exactly the one
+                named or quoted in the answer, read back from the grammar.
   spelling      a spelling record (core/spelling.py) whose answer does
                 not follow from the word or letters it quotes, read as
                 code points: a spelling, the word a spelling makes, the
@@ -3902,7 +3902,9 @@ def wordings(lang: Language, library: Library) -> list[str]:
             clue, _, menu = asked[2:].partition(" [")
             quoted = QUOTED.findall(menu)  # a clue itself can quote speech
             key = clues.get(clue)
+            frames = [lang.words["fit"], *lang.words["fit_also"]]
             right = (key in banks and len(quoted) == 4 and set(quoted) == banks[key]
+                     and any(asked == "> " + frame.format(*quoted, clue=clue) for frame in frames)
                      and said.casefold() == headwords[key].casefold())
         elif q.op == "first_letter":
             right = letters and said == letters[0].upper()
