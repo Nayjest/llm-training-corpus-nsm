@@ -22,7 +22,7 @@ from nsm.core.kinds import ONE_PASS
 from nsm.core.realize import Language
 from nsm.core.story import Concept, Entity, Library, Prop, generate, seeded
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 GLAGOLITIC = re.compile("[Ⰰ-ⱟ]")
 
 
@@ -179,7 +179,9 @@ class People(unittest.TestCase):
             marked = names.marked(lang)
             text = marked.fill(" ".join(f"{{p{i}:nom}}" for i in range(10)),
                                prop(*(f"p{i}" for i in range(10))))
-            titles = {t["name"] for ts in lang.naming["titles"].values() for t in ts}
+            # a title in every case it takes: «Herr», «Herrn»
+            titles = {form for ts in lang.naming["titles"].values() for t in ts
+                      for form in t.values() if isinstance(form, str)}
             for seed in range(30):
                 people = names.cast(marked, text, random.Random(seed))
                 seen: set[str] = set()
@@ -243,7 +245,9 @@ def _masked(text: str, people: dict[int, names.Called], variants: dict[str, str]
     found = sorted({form for p in people.values() for f in (p.first, p.later)
                     for form in f.values()}, key=len, reverse=True)
     found += [form[:1].upper() + form[1:] for form in found]
-    text = re.sub("|".join(rf"(?<![\w'’]){re.escape(f)}(?![\w'’])" for f in found), "@", text)
+    # a word elided before a name is the word next to it: «qu'Agathe», «que Bob»
+    text = re.sub("|".join(rf"(?<![\w'’])(?:\w+['’])?{re.escape(f)}(?![\w'’])" for f in found),
+                  lambda m: "@" if m.group() in found else "~ @", text)
     return re.sub(r"[\w'’]+(?= @)|(?<=@ )[\w'’]+", "~", text)
 
 

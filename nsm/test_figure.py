@@ -25,7 +25,7 @@ from nsm.core import figure, names
 from nsm.core.figure import Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 MARTA, PETRO = 43, 6          # «Марта» and «Петро» in uk names.yaml
 
@@ -101,7 +101,11 @@ class Records(unittest.TestCase):
                   "pl": {"comparison": "Porównanie", "metaphor": "Metafora",
                          "person": "Personifikacja", "exaggerate": "Przesada"},
                   "es": {"comparison": "Una comparación", "metaphor": "Una metáfora",
-                         "person": "Una personificación", "exaggerate": "Una exageración"}}
+                         "person": "Una personificación", "exaggerate": "Una exageración"},
+                  "de": {"comparison": "Ein Vergleich", "metaphor": "Eine Metapher",
+                         "person": "Eine Personifikation", "exaggerate": "Eine Übertreibung"},
+                  "fr": {"comparison": "Une comparaison", "metaphor": "Une métaphore",
+                         "person": "Une personnification", "exaggerate": "Une exagération"}}
         for code in LANGS:
             lang = load(code)
             for r in figure.made():

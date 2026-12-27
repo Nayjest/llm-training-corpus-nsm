@@ -22,7 +22,7 @@ from nsm.core import logic, names
 from nsm.core.logic import Fact, Question, Record, Says
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 @functools.cache

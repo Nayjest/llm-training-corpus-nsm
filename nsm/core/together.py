@@ -80,9 +80,11 @@ def read(text: str, known: dict, told: Callable[[list], str], subject: Callable,
     word and ends in a word it has are tried. None if no facts say it."""
     if text in known:
         return [known[text]]
-    opens, words = text.split(" ", 1)[0], set(re.findall(r"[\w'’]+", text))
+    # words split at an apostrophe: an elided «d'Isabelle» of a fact
+    # said alone is «Isabelle» in a list («de Léa et Isabelle»)
+    opens, words = text.split(" ", 1)[0], set(re.findall(r"\w+", text))
     fits = [f for said, f in known.items() if said.split(" ", 1)[0] == opens
-            and re.findall(r"[\w'’]+", said)[-1] in words]
+            and re.findall(r"\w+", said)[-1] in words]
     for first in fits:
         pool = [f for f in fits if f != first and subject(f) == subject(first)]
         for n in range(1, min(most, len(pool) + 1)):

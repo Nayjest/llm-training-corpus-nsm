@@ -26,7 +26,7 @@ from nsm.core import predict
 from nsm.core.predict import Question, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

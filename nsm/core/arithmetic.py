@@ -225,7 +225,9 @@ def said_frame(lang: Language, frame: str, expr: str, gap: str) -> str:
     """A question of `asks` with its expression, capitalized unless typed;
     the expression stays as written: typography would take the space
     before «:» away, and «30: 3» is no division."""
-    question = lang.fill(frame.format(expr=HOLE, gap=gap)).replace(HOLE, expr)
+    # the euphony alone: a wording has no slots to fill, and its space
+    # before «?» stays where the language writes one («Combien fait 1+1 ?»)
+    question = lang._euphonic(frame.format(expr=HOLE, gap=gap)).replace(HOLE, expr)
     return question if typed(lang, frame) else capitalized(question)
 
 

@@ -6,7 +6,7 @@ import unittest
 from nsm.core import geography, logic, measure, relation, together
 from nsm.core.realize import Language
 
-LANGS = ("uk", "en", "es", "pl")
+LANGS = tuple(Language.available())
 
 
 class Together(unittest.TestCase):

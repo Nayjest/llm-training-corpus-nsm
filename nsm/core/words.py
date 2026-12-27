@@ -252,9 +252,10 @@ def order(lang: Language, word: str) -> tuple[int, ...]:
 
 
 def spelled(lang: Language, word: str) -> str:
-    """«К-І-Т», or "" for a word with a sign the alphabet lacks («м'яч»)."""
+    """«К-І-Т», or "" for a word with a sign the alphabet lacks («м'яч»);
+    a capital only as its first letter, as German writes a noun: «B-A-L-L»."""
     abc, same = lang.words["alphabet"], lang.words.get("same", {})
-    if word != word.lower() or not all(same.get(c, c) in abc for c in word):
+    if word[1:] != word[1:].lower() or not all(same.get(c, c) in abc for c in word.lower()):
         return ""
     return "-".join(c.upper() for c in word)
 

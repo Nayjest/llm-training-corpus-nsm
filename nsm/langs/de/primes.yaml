@@ -1,0 +1,116 @@
+# Base vocabulary — Deutsch: concepts the scene picks by semantic class.
+#
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («ein Ball»), later ones refer back to it («der Ball»,
+# «er»). A placeholder teaches nothing, so «Sache» ("thing") is only one
+# of the objects, not the only one. A noun gives its forms by case with
+# no article: the determiner of grammar.yaml adds «ein», «den», «dem».
+# `loc` is the dative a place preposition takes («auf dem Tisch»).
+
+- concept: thing
+  words:
+    - {object: ball, gender: m, nom: Ball, obj: Ball, gen: Balls, dat: Ball, loc: Ball, pl: Bälle}
+    - {object: book, gender: n, nom: Buch, obj: Buch, gen: Buches, dat: Buch, loc: Buch, pl: Bücher}
+    - {object: key, gender: m, nom: Schlüssel, obj: Schlüssel, gen: Schlüssels, dat: Schlüssel, loc: Schlüssel, pl: Schlüssel}
+    - {object: pencil, gender: m, nom: Bleistift, obj: Bleistift, gen: Bleistifts, dat: Bleistift, loc: Bleistift, pl: Bleistifte}
+    - {object: cup, gender: f, nom: Tasse, obj: Tasse, gen: Tasse, dat: Tasse, loc: Tasse, pl: Tassen}
+    - {object: flower, gender: f, nom: Blume, obj: Blume, gen: Blume, dat: Blume, loc: Blume, pl: Blumen}
+    - {object: doll, gender: f, nom: Puppe, obj: Puppe, gen: Puppe, dat: Puppe, loc: Puppe, pl: Puppen}
+    - {object: phone, gender: n, nom: Telefon, obj: Telefon, gen: Telefons, dat: Telefon, loc: Telefon, pl: Telefone}
+    - {object: umbrella, gender: m, nom: Regenschirm, obj: Regenschirm, gen: Regenschirms, dat: Regenschirm, loc: Regenschirm, pl: Regenschirme}
+    - {object: toy, gender: n, nom: Spielzeug, obj: Spielzeug, gen: Spielzeugs, dat: Spielzeug, loc: Spielzeug, pl: Spielzeuge}
+    - {object: thing, gender: f, nom: Sache, obj: Sache, gen: Sache, dat: Sache, loc: Sache}
+- concept: food
+  words:
+    - {object: apple, gender: m, nom: Apfel, obj: Apfel, gen: Apfels, dat: Apfel, loc: Apfel, pl: Äpfel}
+    - {object: pear, gender: f, nom: Birne, obj: Birne, gen: Birne, dat: Birne, loc: Birne, pl: Birnen}
+    - {object: plum, gender: f, nom: Pflaume, obj: Pflaume, gen: Pflaume, dat: Pflaume, loc: Pflaume, pl: Pflaumen}
+    - {object: cucumber, gender: f, nom: Gurke, obj: Gurke, gen: Gurke, dat: Gurke, loc: Gurke, pl: Gurken}
+    - {object: egg, gender: n, nom: Ei, obj: Ei, gen: Eies, dat: Ei, loc: Ei, pl: Eier}
+    - {object: candy, gender: n, nom: Bonbon, obj: Bonbon, gen: Bonbons, dat: Bonbon, loc: Bonbon, pl: Bonbons}
+    # a mass noun is first «etwas»: «Er hatte etwas Brot», in a negative
+    # clause «kein»: «Er gab ihr kein Brot»
+    - {object: bread, gender: n, nom: Brot, obj: Brot, gen: Brotes, dat: Brot, loc: Brot, first: etwas, first_not: kein}
+    - {object: carrot, gender: f, nom: Karotte, obj: Karotte, gen: Karotte, dat: Karotte, loc: Karotte, pl: Karotten}
+    - {object: fruit, gender: f, nom: Frucht, obj: Frucht, gen: Frucht, dat: Frucht, loc: Frucht, pl: Früchte}
+    - {object: vegetable, gender: n, nom: Gemüse, obj: Gemüse, gen: Gemüses, dat: Gemüse, loc: Gemüse, pl: Gemüse}
+    - {object: food, gender: n, nom: Essen, obj: Essen, gen: Essens, dat: Essen, loc: Essen, first: etwas, first_not: kein}
+# a drink is said by the glass: «ein Glas Wasser», never «ein Wasser»
+- concept: drink
+  words:
+    - {object: water, gender: n, nom: Glas Wasser, obj: Glas Wasser, gen: Glases Wasser, dat: Glas Wasser, loc: Glas Wasser}
+    - {object: milk, gender: n, nom: Glas Milch, obj: Glas Milch, gen: Glases Milch, dat: Glas Milch, loc: Glas Milch}
+    - {object: juice, gender: n, nom: Glas Saft, obj: Glas Saft, gen: Glases Saft, dat: Glas Saft, loc: Glas Saft}
+- concept: dish
+  words:
+    - {object: soup, gender: f, nom: Suppe, obj: Suppe, gen: Suppe, dat: Suppe, loc: Suppe, first: etwas, first_not: keine}
+    - {object: jam, gender: n, nom: Glas Marmelade, obj: Glas Marmelade, gen: Glases Marmelade, dat: Glas Marmelade, loc: Glas Marmelade, pl: Gläser Marmelade}
+    - {object: pie, gender: m, nom: Kuchen, obj: Kuchen, gen: Kuchens, dat: Kuchen, loc: Kuchen, pl: Kuchen}
+- concept: medicine
+  words:
+    - {object: pill, gender: f, nom: Tablette, obj: Tablette, gen: Tablette, dat: Tablette, loc: Tablette}
+- concept: clothes
+  words:
+    - {object: jacket, gender: f, nom: Jacke, obj: Jacke, gen: Jacke, dat: Jacke, loc: Jacke}
+    - {object: hat, gender: f, nom: Mütze, obj: Mütze, gen: Mütze, dat: Mütze, loc: Mütze}
+    - {object: sweater, gender: m, nom: Pullover, obj: Pullover, gen: Pullovers, dat: Pullover, loc: Pullover}
+- concept: home
+  words:
+    - {object: home, gender: n, nom: Haus, obj: Haus, gen: Hauses, dat: Haus, loc: zu Hause, bare: 1, there: dort}
+- concept: people
+  words:
+    # «die Leute» is a plural; of the three genders the feminine article
+    # fits it best («die Leute», «der Leute»)
+    - {object: people, gender: f, nom: Leute, obj: Leute, gen: Leute, dat: Leuten, loc: Leuten}
+    # pack animals: a pet, and what it eats
+    - {object: cat, gender: f, nom: Katze, obj: Katze, gen: Katze, dat: Katze, loc: Katze, pl: Katzen}
+    - {object: dog, gender: m, nom: Hund, obj: Hund, gen: Hundes, dat: Hund, loc: Hund, pl: Hunde}
+    - {object: animal, gender: n, nom: Tier, obj: Tier, gen: Tieres, dat: Tier, loc: Tier, pl: Tiere}
+    - {object: bird, gender: m, nom: Vogel, obj: Vogel, gen: Vogels, dat: Vogel, loc: Vogel, pl: Vögel}
+    - {object: fish, gender: m, nom: Fisch, obj: Fisch, gen: Fisches, dat: Fisch, loc: Fisch}
+    - {object: meat, gender: n, nom: Stück Fleisch, obj: Stück Fleisch, gen: Stücks Fleisch, dat: Stück Fleisch, loc: Stück Fleisch}
+    # pack life: what one plants
+    - {object: seed, gender: m, nom: Samen, obj: Samen, gen: Samens, dat: Samen, loc: Samen, pl: Samen}
+    # pack matter: water in its states, and the kettle it boils in
+    - {object: icicle, gender: m, nom: Eiszapfen, obj: Eiszapfen, gen: Eiszapfens, dat: Eiszapfen, loc: Eiszapfen}
+    - {object: snowball, gender: m, nom: Schneeball, obj: Schneeball, gen: Schneeballs, dat: Schneeball, loc: Schneeball}
+    - {object: puddle, gender: f, nom: Pfütze, obj: Pfütze, gen: Pfütze, dat: Pfütze, loc: Pfütze}
+    - {object: kettle, gender: m, nom: Wasserkocher, obj: Wasserkocher, gen: Wasserkochers, dat: Wasserkocher, loc: Wasserkocher}
+    - {object: pot, gender: m, nom: Topf, obj: Topf, gen: Topfes, dat: Topf, loc: Topf}
+    # pack physics: what breaks, sinks, floats
+    - {object: tumbler, gender: n, nom: Glas, obj: Glas, gen: Glases, dat: Glas, loc: Glas}
+    - {object: jar, gender: n, nom: Einmachglas, obj: Einmachglas, gen: Einmachglases, dat: Einmachglas, loc: Einmachglas}
+    - {object: bottle, gender: f, nom: Flasche, obj: Flasche, gen: Flasche, dat: Flasche, loc: Flasche}
+    - {object: pebble, gender: m, nom: Kieselstein, obj: Kieselstein, gen: Kieselsteins, dat: Kieselstein, loc: Kieselstein}
+    - {object: stick, gender: m, nom: Stock, obj: Stock, gen: Stockes, dat: Stock, loc: Stock}
+    - {object: twig, gender: n, nom: Stöckchen, obj: Stöckchen, gen: Stöckchens, dat: Stöckchen, loc: Stöckchen}
+    # pack shop: what one pays with
+    - {object: currency, gender: m, nom: Euro, obj: Euro, gen: Euro, dat: Euro, loc: Euro, pl: Euro}
+# things go in, on, under these
+- concept: container
+  words:
+    - {object: box, gender: f, nom: Schachtel, obj: Schachtel, gen: Schachtel, dat: Schachtel, loc: Schachtel}
+    - {object: bag, gender: f, nom: Tasche, obj: Tasche, gen: Tasche, dat: Tasche, loc: Tasche}
+    - {object: basket, gender: m, nom: Korb, obj: Korb, gen: Korbes, dat: Korb, loc: Korb}
+- concept: furniture
+  words:
+    - {object: table, gender: m, nom: Tisch, obj: Tisch, gen: Tisches, dat: Tisch, loc: Tisch}
+    - {object: chair, gender: m, nom: Stuhl, obj: Stuhl, gen: Stuhls, dat: Stuhl, loc: Stuhl}
+    - {object: bed, gender: n, nom: Bett, obj: Bett, gen: Bettes, dat: Bett, loc: Bett}
+    - {object: shelf, gender: n, nom: Regal, obj: Regal, gen: Regals, dat: Regal, loc: Regal}
+# properties: what tells two things of a kind apart — an adjective is a
+# stem and a declension type of grammar.yaml; the stem is the whole base
+# form («rot»), the declension adds the ending («ein roter Ball»)
+- concept: color
+  words:
+    - {property: red, stem: rot, type: adj}
+    - {property: green, stem: grün, type: adj}
+    - {property: blue, stem: blau, type: adj}
+    - {property: yellow, stem: gelb, type: adj}
+    - {property: white, stem: weiß, type: adj}
+    - {property: black, stem: schwarz, type: adj}
+- concept: size
+  words:
+    - {property: big, stem: groß, type: adj}
+    - {property: small, stem: klein, type: adj}

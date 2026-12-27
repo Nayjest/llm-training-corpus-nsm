@@ -166,12 +166,13 @@ def marked(lang: Language, word: str) -> list[str]:
 
 
 def stripped(lang: Language, word: str) -> str:
-    """The word with every mark taken off: «Wójcik» → «Wojcik»."""
+    """The word with every mark taken off: «Wójcik» → «Wojcik», «Özdemir»
+    → «Oezdemir» (a capital's two letters: only the first a capital)."""
     plain = lang.spelling.get("plain", {})
 
     def bare(c: str) -> str:
         p = plain.get(c.lower(), c.lower())
-        return p.upper() if c.isupper() else p if c.lower() in plain else c
+        return p[:1].upper() + p[1:] if c.isupper() else p if c.lower() in plain else c
     return "".join(map(bare, word))
 
 

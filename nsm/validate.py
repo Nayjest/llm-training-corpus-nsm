@@ -859,8 +859,13 @@ def layouts(lang: Language, scene) -> list[str]:
         words = {w.lower() for e in {e for p in scene.props for e in p.args.values()}
                  for k, form in lang.word(e).items()
                  if isinstance(form, str) and k != "gender" for w in form.split()}
-        words |= {w.lower() for table in (lang.determiner.get("later", {}).get("nom", {}),)
-                  for w in table.values()}
+        later = lang.determiner.get("later", {})     # by case, or by gender alone
+        later = later.get("nom", {}) if isinstance(later.get("nom"), dict) else later
+        articles = [w for w in later.values() if isinstance(w, str)]
+        # an article as the euphony joins it to the word: «l'œuf»
+        words |= {w.lower() for a in articles for noun in sorted(words)
+                  for w in lang._euphonic(f"{a} {noun}").split()}
+        words |= {w.lower() for w in articles}
         words |= {w.lower() for w in lang.forms["and"].split() if "{" not in w}
         # as the euphony says them after a vowel and after a consonant:
         # «Ганна й…», «й учителька», «Daniel e Isabel»
@@ -1086,8 +1091,8 @@ def summary_layout(lang: Language, scene, plain: str) -> list[str]:
     if (not retold.endswith(".") or re.search(r"[.!?] ", retold)
             or len(retold.split()) >= len(story.split())):
         found.append(f"summary: «{retold}» is not one sentence shorter than the story")
-    strange = sorted({w for w in WORD.findall(retold.lower())} - _words_of(
-        lang, scene, scene.props, story, lang.forms["summary"]["join"]))
+    allowed = _words_of(lang, scene, scene.props, story, lang.forms["summary"]["join"])
+    strange = sorted({w for w in WORD.findall(retold.lower()) if not _elided(w, allowed)})
     if strange:
         found.append(f"summary: «{retold}» says {strange}, which the story does not")
     # who it is about, in the story's words: the names it says, and no other
@@ -1142,7 +1147,10 @@ def dialogue_layout(lang: Language, scene, plain: str) -> list[str]:
                 found.append(f"dialogue: «{text}» does not name the one it is said to")
             called.add(who.key)
         me = lang.personal("1", who, "nom")     # «я», «I»; a verb's ending in es, pl
-        if me and me.lower() not in {w.lower() for w in words}:
+        # or elided before a vowel: «j'ai» says «je»
+        cut = {part.lower() for w in words for part in re.findall(r"(\w+)['’]", w)}
+        if me and me.lower() not in {w.lower() for w in words} and not any(
+                me.lower().startswith(part) and len(me) == len(part) + 1 for part in cut):
             found.append(f"dialogue: {lang.noun(who, 'nom')} does not say «{me}»: «{text}»")
         doers = {p.args["agent"].key for p in props if "agent" in p.args}
         if doers != {who.key}:
@@ -1166,7 +1174,7 @@ def dialogue_layout(lang: Language, scene, plain: str) -> list[str]:
                       *texts, *_strings(lang.answers))
     for question, answer in asked:
         if (question, answer) not in plainly and answer.rstrip(".") not in speakers and (
-                set(w.lower() for w in WORD.findall(answer)) - words):
+                {w for w in WORD.findall(answer.lower()) if not _elided(w, words)}):
             found.append(f"dialogue: «{question} {answer}» asks what the lines do not say")
         named = set(WORD.findall(answer))
         for e in everyone:
@@ -1207,7 +1215,7 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     for p in scene.props:
         found = lang.templates.get(p.pred)
         for template in [found] if isinstance(found, str) else found or []:
-            said = template if not p.args else template.split("{", 1)[0].strip()
+            said = template if not (p.args or "{" in template) else template.split("{", 1)[0].strip()
             if said:
                 text = re.sub(rf"(?<!\w){re.escape(said)}(?!\w)", " ", text, flags=re.I)
     names = {form for p in [*lang.names, *lang.held_names,
@@ -1218,9 +1226,20 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     words = re.sub("[«»“”„]", " ", text).split()
     pronouns = {v for table in ("subj", "obj", "gen", "genp", "insp", "dat")
                 for v in lang.pronouns.get(table, {}).values()}
+    # nor is a verb's own word, said in a template or by a verb slot: the
+    # «il» of «il y avait»
+    impersonal = {form for forms in lang.verbs.values() for form in forms.values()
+                  if isinstance(form, str) and " " in form.strip()
+                  and pronouns & set(form.split())}
+    for form in sorted(impersonal, key=len, reverse=True):
+        text = re.sub(rf"(?<!\w){re.escape(form)}(?!\w)", " ", text, flags=re.I)
+    words = re.sub("[«»“”„]", " ", text).split()
     seen_name = False
     for word in words:
         clean = word.strip(".,:!?")
+        if clean not in names:              # «d'Antoine» names Antoine
+            clean = re.sub(r"^\w+['’](?=\w)", "", clean) if re.sub(
+                r"^\w+['’](?=\w)", "", clean) in names else clean
         if clean in names:
             seen_name = True
         elif clean.lower() in pronouns and not seen_name:
@@ -1278,6 +1297,11 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
             text = roster.plain(lang, arithmetic.render(roster.marked(lang), s, template, library))
             asked, said = text.split("\n")
             question, answer = _numbers(asked, phrases), _numbers(said, phrases)
+            # a number word of the wording itself is no number of the sum:
+            # «ein Viertel von acht»
+            for own in _numbers(re.sub(r"\{[^}]*\}", " ", template), phrases):
+                if own in question:
+                    question.remove(own)
             if s.op in ("add", "sub") and ", " in said and arithmetic.typed(lang, template, s.op):
                 expected = OPERATION[s.op](*question) if len(question) == 2 else None
                 if (question != [s.a, s.b] or expected is None or max(question) < arithmetic.TOP
@@ -1414,19 +1438,38 @@ def clocks(lang: Language) -> list[str]:
     """Read the times and the hours back from the words of each clock
     record, as `sums` reads numbers, and count on a dial of half hours
     of its own: the question says the record's times and hours, and the
-    answer is the time they give, or the hours between."""
+    answer is the time they give, or the hours between. Where a time and
+    a number of hours are the same words («trois heures»), a phrase is
+    either, and what the question asks says which the answer is."""
     def tokens(text: str) -> tuple[str, ...]:
         return tuple(WORD.findall(text.lower()))
 
     def mark(t: clock.Time) -> tuple[str, int]:
         return "t", t.hour % clock.DIAL * 2 + t.half
 
-    phrases = {tokens(clock.time(lang, clock.Time(h, half), case)): mark(clock.Time(h, half))
-               for case in lang.clock["hours"] for h in range(1, clock.DIAL + 1)
-               for half in (False, True)}
-    phrases |= {tokens(clock.duration(lang, n, case)): ("d", 2 * n)
-                for case in ("nom", "obj") for n in range(1, clock.LONGEST + 1)}
-    phrases[tokens(lang.clock["half_hour"])] = ("d", 1)
+    phrases: dict[tuple[str, ...], tuple] = {}
+
+    def add(words: tuple[str, ...], reading: tuple[str, int]) -> None:
+        if reading not in phrases.get(words, ()):
+            phrases[words] = (*phrases.get(words, ()), reading)
+
+    for case in lang.clock["hours"]:
+        for h in range(1, clock.DIAL + 1):
+            for half in (False, True):
+                add(tokens(clock.time(lang, clock.Time(h, half), case)), mark(clock.Time(h, half)))
+    # hours in every case a question says them («in drei Stunden»)
+    said_in = {"nom", "obj"} | {case for op in clock.OPERATIONS if isinstance(lang.clock.get(op), str)
+                                for name, case in clock.SLOT.findall(lang.clock[op]) if name == "n"}
+    for case in sorted(said_in):
+        for n in range(1, clock.LONGEST + 1):
+            add(tokens(clock.duration(lang, n, case)), ("d", 2 * n))
+    add(tokens(lang.clock["half_hour"]), ("d", 1))
+
+    def fits(line: str, want: list) -> bool:
+        """Whether the line says these times and hours, in this order."""
+        read = _numbers(line, phrases)
+        return len(read) == len(want) and all(w in r for r, w in zip(read, want))
+
     dial = 2 * clock.DIAL
     found = []
     for q, text in records_of(clock, lang):
@@ -1439,34 +1482,23 @@ def clocks(lang: Language) -> list[str]:
             ok = len(lines) == 2 * (q.n + 1) and "{" not in text
             at = mark(q.a)
             for i in range(0, len(lines) - 2, 2):
-                question = _numbers(lines[i], phrases)
-                answer = _numbers(lines[i + 1], phrases)
-                want = ([("t", (question[0][1] + sign * question[1][1]) % dial)]
-                        if [k for k, _ in question] == ["t", "d"] else None)
-                ok = ok and question == [at, ("d", 2)] and answer == want
-                at = want[0] if want else ("t", -1)
-            if ok:
-                question = _numbers(lines[-2], phrases)
-                answer = _numbers(lines[-1], phrases)
-                ok = (question == [mark(q.a), ("d", 2 * q.n)] and answer == [at]
-                      and answer == [("t", (question[0][1] + sign * question[1][1]) % dial)]
-                      if [k for k, _ in question] == ["t", "d"] else False)
+                want = ("t", (at[1] + sign * 2) % dial)
+                ok = ok and fits(lines[i], [at, ("d", 2)]) and fits(lines[i + 1], [want])
+                at = want
+            ok = (ok and fits(lines[-2], [mark(q.a), ("d", 2 * q.n)]) and fits(lines[-1], [at])
+                  and at[1] == (mark(q.a)[1] + sign * 2 * q.n) % dial)
             if not ok:
                 found.append(f"clock: «{text}»")
             continue
         asked, said = text.split("\n")
-        question, answer = _numbers(asked, phrases), _numbers(said, phrases)
         own = [mark(q.a)] + ([("d", 2 * q.n)] if q.n else [("d", 1)] if q.op == "half_later"
                              else [mark(q.b)])
-        kinds = [kind for kind, _ in question]
-        if kinds == ["t", "d"]:
+        if own[1][0] == "d":
             sign = -1 if q.op == "earlier" else 1
-            expected = [("t", (question[0][1] + sign * question[1][1]) % dial)]
-        elif kinds == ["t", "t"]:
-            expected = [("d", (question[1][1] - question[0][1]) % dial)]
+            expected = ("t", (own[0][1] + sign * own[1][1]) % dial)
         else:
-            expected = None
-        if question != own or answer != expected or "{" in text:
+            expected = ("d", (own[1][1] - own[0][1]) % dial)
+        if not fits(asked, own) or not fits(said, [expected]) or "{" in text:
             found.append(f"clock: «{text}»")
     return found
 
@@ -2695,9 +2727,16 @@ def _figures(lang: Language, line: str) -> list[int]:
     """The numbers a line says in digits, grouped as the language groups
     them; a time of day «9:20» as its minute of the day."""
     mark = re.escape(lang.numbers["group"]["mark"])
+    time = re.escape(lang.estimate.get("clock", estimate.CLOCK)).replace(
+        re.escape("{h}"), r"(?P<h>\d{1,2})").replace(re.escape("{m}"), r"(?P<m>\d\d)")
+    hour = re.escape(lang.estimate.get("clock_hour", "")).replace(
+        re.escape("{h}"), r"(?P<whole>\d{1,2})")
+    hour = rf"{hour}(?!\w)|" if hour else ""
     out = []
-    for m in re.finditer(rf"(\d{{1,2}}):(\d\d)(?!\d)|\d{{1,3}}(?:{mark}\d{{3}})+(?!\d)|\d+", line):
-        out.append(int(m.group(1)) * 60 + int(m.group(2)) if m.group(1) else int(re.sub(r"\D", "", m.group())))
+    for m in re.finditer(rf"{time}(?!\d)|{hour}\d{{1,3}}(?:{mark}\d{{3}})+(?!\d)|\d+", line):
+        out.append(int(m.group("h")) * 60 + int(m.group("m")) if m.group("h")
+                   else int(m.group("whole")) * 60 if hour and m.group("whole")
+                   else int(re.sub(r"\D", "", m.group())))
     return out
 
 
@@ -3023,10 +3062,10 @@ def _read_people(lang: Language, head: str):
         return P.Record("group", tuple(named), groups=tuple(groups))
     if len(named) == 2 and len(said) == 3:                # a couple: met, married, a child
         # «через рік» is one year: read as «через 1 рік», not where an
-        # age says it («31 рік»)
+        # age says it («31 рік»); «Ein Jahr nach» at a sentence's start too
         one = lang.people["couple"].get("one_year")
         figures = _figures(lang, re.sub(rf"(?<!\d )(?<!\w){re.escape(one)}(?!\w)",
-                                        P.years(lang, 1), head) if one else head)
+                                        P.years(lang, 1), head, flags=re.IGNORECASE) if one else head)
         if len(figures) != 4:
             return None
         two = tuple(P.Person(x.name, age) for x, age in zip(named, figures))
@@ -3562,6 +3601,17 @@ def _frame(frame: str) -> re.Pattern:
     return re.compile(re.escape(head) + "(.+)" + re.escape(tail) + "$")
 
 
+def _elided(word: str, known: set[str] | frozenset[str], says=None) -> bool:
+    """A known word, or words elided before another: «l'avoir» is «le» or
+    «la» and «avoir», «n'atteignit» «ne» and «atteignit»."""
+    says = says or (lambda w: w in known)
+    if says(word):
+        return True
+    *cut, last = re.split(r"['’]", word)
+    return bool(cut) and _elided(last, known, says) and all(
+        any(len(k) == len(part) + 1 and k.startswith(part) for k in known) for part in cut)
+
+
 def _sounds(word: str) -> set[str]:
     """A word and its euphonic twins: `lang.fill` says «узяв» after a
     consonant and «взяв» after a vowel, «й» for «і»."""
@@ -3595,6 +3645,13 @@ def meanings(lang: Language) -> list[str]:
     noun_frames = [(shape, form, _asked(f)) for shape in m.NOUNS for form in sorted(forms)
                    if not isinstance(lang.meaning[shape], dict) or form in lang.meaning[shape]
                    for f in m.frames(lang, shape, form if isinstance(lang.meaning[shape], dict) else "")]
+    # each card in each frame as the euphony says it, where the language
+    # asks for it (`meaning.euphony`): «Qu'est-ce qu'un abri ?»
+    said_as = lang.fill if lang.meaning.get("euphony") else str
+    noun_said = {said_as(f.format(**{shape: getattr(e, shape)})): (shape, form, e)
+                 for e in m.entries(lang.code) for shape in m.NOUNS if getattr(e, shape)
+                 for s, form, _ in noun_frames if s == shape
+                 for f in m.frames(lang, shape, form if isinstance(lang.meaning[shape], dict) else "")}
     nouns: dict[str, str] = {}               # a card asked as a thing or a person → its definition
     wordings: set[tuple[str, int]] = set()   # (card, frame of `define`) asked
     deepers = [_asked(f) for shape in ("deeper2", "deeper") for f in lang.meaning.get(shape, [])]  # two words first: one word's pattern takes both
@@ -3627,8 +3684,9 @@ def meanings(lang: Language) -> list[str]:
                               if (g := f.match(asked))), (None, -1))
         frame = next((f for f in names if asked.endswith(" " + f)), None)
         if quoted is None and frame is None:
-            noun = next(((shape, form, by_noun[shape, g.group(shape)]) for shape, form, f in noun_frames
-                         if (g := f.match(asked)) and (shape, g.group(shape)) in by_noun), None)
+            noun = noun_said.get(asked) or next(
+                ((shape, form, by_noun[shape, g.group(shape)]) for shape, form, f in noun_frames
+                 if (g := f.match(asked)) and (shape, g.group(shape)) in by_noun), None)
             if noun is not None:
                 shape, form, e = noun
                 if isinstance(lang.meaning[shape], dict) and form != (e.form or "m"):
@@ -3705,7 +3763,9 @@ def _definition_problems(lang: Language, card, definition: str, words: frozenset
         rest = " " + definition.lower() + " "
         for phrase in phrases:
             rest = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", rest)
-        bad = sorted({w for w in WORD.findall(rest) if not _sounds(w) & (words | own)})
+        known = words | own
+        bad = sorted({w for w in WORD.findall(rest)
+                      if not _elided(w, known, lambda w: bool(_sounds(w) & known))})
         if bad:
             found.append(f"meaning: {card.id} says {', '.join(bad)}, "
                          f"not the language's NSM — «{definition}»")
@@ -3801,7 +3861,8 @@ def programs(lang: Language) -> list[str]:
     return found
 
 
-QUOTED = re.compile(r"[«“„](.+?)[»”]")
+# French pads its guillemets: « mot »; German closes „Wort“
+QUOTED = re.compile(r"[«“„]\s*(.+?)\s*[»”“]")
 SPELT = re.compile(r"[^\W\d_](?:-[^\W\d_])+")    # a word spelled: «К-І-Т»
 
 
@@ -3822,7 +3883,7 @@ def wordings(lang: Language, library: Library) -> list[str]:
     neither, sounds = lang.words.get("neither", ""), lang.words["sounds"]
 
     def place(word: str) -> list[int]:
-        return [abc.find(same.get(c, c)) for c in word]
+        return [abc.find(same.get(c, c)) for c in word.lower()]     # «Apfel»: a noun's capital
 
     found = []
     for q, text in records_of(word_records, lang, library):
@@ -3857,7 +3918,7 @@ def wordings(lang: Language, library: Library) -> list[str]:
         elif q.op == "vowels_in":
             word = quoted[0] if quoted else ""
             right = (word and not set(word) & set(neither) and -1 not in place(word)
-                     and _numbers(said, numbers) == [sum(c in lang.words["vowels"] for c in word)])
+                     and _numbers(said, numbers) == [sum(c in lang.words["vowels"] for c in word.lower())])
         elif q.op == "spell":
             word = quoted[0] if quoted else ""
             right = word and -1 not in place(word) and said == "-".join(word.upper())
@@ -3882,7 +3943,7 @@ def wordings(lang: Language, library: Library) -> list[str]:
         else:                                   # many: the form the number takes
             noun = lang.objects[q.key]
             form = noun.get(lang.count_form(q.n))
-            right = bool(form) and said.endswith(form) and noun["nom"] in asked.lower()
+            right = bool(form) and said.endswith(form) and noun["nom"].lower() in asked.lower()
         if not right or "{" in text:
             found.append(f"words: «{text}»")
     return found
@@ -3947,7 +4008,8 @@ def spellings(lang: Language) -> list[str]:
                              else word[:1].upper() + word[1:]) != word
         elif op == "strip":
             right = said == "".join(
-                (plain[c.lower()].upper() if c.isupper() else plain[c]) if c.lower() in plain
+                (plain[c.lower()][:1].upper() + plain[c.lower()][1:] if c.isupper() else plain[c])
+                if c.lower() in plain
                 else c for c in word) != word
         elif op == "twin":
             twin = pairs.get(word) or back.get(word, "")
@@ -4827,7 +4889,7 @@ def translations(lang: Language) -> list[str]:
                           or (after[0][2:], after[1][2:]) not in mine):
                 found.append(f"{where}: the question after the text is not one of the scene's "
                              f"in {lang.code}, answered as its telling answers it")
-        quoted = re.sub(r"[«„“][^»”]*[»”]", "", request)
+        quoted = re.sub(r"[«„“][^»”“]*[»”“]", "", request)
         names_it = {code for code, f in named.items()
                     if f["in"] in quoted or f.get("into", "\0") in quoted}
         if names_it != {t.target}:
@@ -4840,7 +4902,8 @@ def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
     lines: the quoted word or sentence, then what answers it."""
     T, named = translate_records, lang.translate["languages"]
     lines = text.split("\n")
-    quoted = re.findall(r"[«„“](.+)[»”]", lines[0])
+    # «…», “…”, German „…“, French « … » with its spaces inside
+    quoted = re.findall(r"[«„“]\s*(.+?)\s*[»”“](?!.*[»”“])", lines[0])
     if len(lines) != 2 or len(quoted) != 1:
         return [f"{where}: not one request quoting one thing, then its answer: «{text}»"]
     said = quoted[0]

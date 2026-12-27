@@ -44,7 +44,7 @@ from nsm.core import yamlio
 
 ROOT = Path(__file__).resolve().parent.parent
 DATASETS = ROOT / "datasets"
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(sorted(p.name for p in (ROOT / "nsm" / "langs").iterdir() if p.is_dir()))
 ROLES = ("system", "user", "assistant")
 
 Message = dict[str, str]

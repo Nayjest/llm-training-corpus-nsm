@@ -957,7 +957,11 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
     if q.kind == "talk":
         if not value:
             return lang.fill(g["talk_no"].format(**_slots(lang, r, q.a, q.b)))
-        return lang.fill(g["talk_yes"].format(list=tongues(lang, value)))
+        # `talk_in`: each language as the answer says it, «en espagnol et en allemand»
+        each = g.get("talk_in")
+        said = (listed([each.format(language=g["languages"][x]) for x in value], g["and"])
+                if each else tongues(lang, value))
+        return lang.fill(g["talk_yes"].format(list=said))
     return lang.fill(capitalized(names(lang, r, value)) + ".")
 
 

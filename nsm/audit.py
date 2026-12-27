@@ -264,6 +264,8 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
             if (role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS
                     or mod == "pron" or role in GAME_ROLES | SKILL_ROLES | NAME_ROLES | ORG_ROLES):
                 continue                                # see check, spatial, pronouns, games
+            if mod == "adj":            # the adjective alone: its declension (`adjectives`)
+                continue
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
                                            if mod != "kind" else set())
@@ -932,7 +934,8 @@ def _closest(form: str, names: list[str]) -> int:
     """Which name a form shares the longest start with, by last words
     («del lunes» is «lunes»); -1 if two share as much."""
     def shared(a: str, b: str) -> int:
-        a, b = a.lower().split()[-1], b.lower().split()[-1]
+        # by last words, an elided article off: «l'hiver» is «hiver»
+        a, b = (re.split(r"['’]", w.lower().split()[-1])[-1] for w in (a, b))
         return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
     scores = [shared(form, n) for n in names]
     best = max(scores)
@@ -1487,7 +1490,11 @@ def predicting(lang: Language) -> list[str]:
     gaps += [f"predict gears ways: no {w}" for w in ("cw", "ccw") if w not in table["gears"]["ways"]]
     gaps += [f"predict cycle colors: no {c}" for c in predict.COLORS
              if c not in table["cycle"]["colors"]]
-    if table["dominoes"]["gender"] not in ("m", "f", "n"):
+    # a gender of the numerals' own: German «Einer.», the numeral alone
+    one = lang.numerals.get("1")
+    own = {g for t in (one.values() if isinstance(one, dict) else ())
+           if isinstance(t, dict) for g in t} | (set(one) if isinstance(one, dict) else set())
+    if table["dominoes"]["gender"] not in {"m", "f", "n"} | own:
         gaps.append("predict dominoes gender: m, f or n")
     cases = {m.group(2) for kind in keys for said in table[kind].values() if isinstance(said, str)
              for m in predict.SLOT.finditer(said)}

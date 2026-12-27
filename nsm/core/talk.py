@@ -47,7 +47,7 @@ from itertools import groupby
 
 from nsm.core import group
 from nsm.core.details import candidates
-from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
+from nsm.core.realize import MARKS, WINDOW, Language, Mention, _State, capitalized, stopped
 from nsm.core.plan import laws
 from nsm.core.story import (PEOPLE_IN_LANGUAGE, Ask, Concept, Entity,
                             Library, Prop, Question, scene_of)
@@ -774,8 +774,10 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     names = {lang.noun(e, "nom") for p in told for e in p.args.values()
              if e.concept is Concept.PERSON}
     first = lines[0][:-1]
-    if first.split()[0] not in names:
-        first = first[:1].lower() + first[1:]
+    # past the marks of verb-second order (core/realize.py)
+    at = len(first) - len(first.lstrip(MARKS))
+    if first[at:].split()[0].strip(MARKS) not in names:
+        first = first[:at] + first[at:at + 1].lower() + first[at + 1:]
     template = lang.talk["reported"]["told_asked" if explains else "told"]
     if subject == "none":
         template = template.removeprefix("{agent:nom} ")

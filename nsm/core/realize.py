@@ -42,6 +42,18 @@ QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 FIRST_SLOT = re.compile(r"\{\w+:\w+(?::\w+)?\}")
 SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
+# Verb-second word order (grammar `word_order: v2`). A filled clause is
+# wrapped in CLAUSE marks, its subject in SUBJECT and its verb's finite
+# part in FINITE; a verb form "hatte ~versteckt" or "hob ~+auf" has a
+# TAIL that goes to the clause's end. A connective's template puts
+# INVERT («dann ⇄{s}») or FINAL («, weil ⇥{s}») right before its clause:
+# the verb goes before the subject, or to the very end. `_ordered` puts
+# the words in place and takes the marks away, before the euphony.
+CLAUSE, SUBJECT_MARK, FINITE, TAIL = "\ue010\ue011", "\ue012\ue013", "\ue014\ue015", "\ue016\ue017"
+INVERT, FINAL = "⇄", "⇥"
+MARKS = CLAUSE + SUBJECT_MARK + FINITE + TAIL + INVERT + FINAL
+INNER_CLAUSE = re.compile(f"([{INVERT}{FINAL}]?){CLAUSE[0]}([^{CLAUSE}]*){CLAUSE[1]}")
+BOUNDARY = re.compile(r"\s*[,;:«»„“\"(—–]")
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
@@ -111,6 +123,9 @@ SPOTS = ("at", "to", "from")
 
 
 def capitalized(text: str) -> str:
+    if text[:1] in MARKS and text:      # past the word-order marks (`_ordered`)
+        at = next((i for i, c in enumerate(text) if c not in MARKS), len(text))
+        return text[:at] + text[at:at + 1].upper() + text[at + 1:]
     return text[:1].upper() + text[1:]
 
 
@@ -259,6 +274,16 @@ class Language:
     naming: dict = field(default_factory=dict)
     propername: dict = field(default_factory=dict)  # a name itself, asked of
     held: bool = False               # its records' people come from the held-out names
+    # CLDR plural categories as data (grammar `plural`): the first rule a
+    # number matches names its category; none — "one" for 1, else "other"
+    plural_rules: list = field(default_factory=list)
+    # how many letters a held word loses to find its other forms
+    # (grammar `stem_cut`, release.stem): «винайти» → «винай»; 0 keeps it
+    stem_cut: int = 2
+    # verb-second word order (grammar `word_order: v2`, German): a clause
+    # marks its subject and its verb, and the connective before it says
+    # where the verb goes (`_ordered`)
+    v2: bool = False
     # what is worked out once from the data above and asked again and
     # again: a template's fixed words, what its verbs take, the compiled
     # euphony; the data is not changed once loaded
@@ -334,7 +359,10 @@ class Language:
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
                    about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),
-                   translate=grammar.get("translate", {}))
+                   translate=grammar.get("translate", {}),
+                   plural_rules=grammar.get("plural", []),
+                   stem_cut=grammar.get("stem_cut", 2),
+                   v2=grammar.get("word_order") == "v2")
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -486,23 +514,46 @@ class Language:
         if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
         gender = word["gender"]
+        # the article the noun takes: an adjective after "ein" ends
+        # otherwise than after "der" (German «ein roter Ball», «der rote Ball»)
+        own_first = _by_case((negative and word.get("first_not"))
+                             or (not fresh and word.get("first")), case)
+        if bare:
+            article = "bare"
+        elif not known and self.determiner.get("first"):
+            article = "own" if own_first else "first"
+        elif point or self.determiner.get("required"):
+            article = "later"
+        else:
+            article = "bare"
         # its trait at the first mention, and every time where another of
         # its kind is in the scene: «червоний м'яч» — then no «цей»
         if entity.trait and (not known or bare or entity.alike):
-            adjective = self.adjective(entity.trait, gender, case)
-            form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
+            adjective = self.adjective(entity.trait, gender, case, article)
+            # a word may stand on the other side: French «une petite balle rouge»
+            after = self.adjective_after != bool(self.properties[entity.trait].get("before"))
+            form = f"{form} {adjective}" if after else f"{adjective} {form}"
             point = point and not entity.alike
         if bare:
             return form
         if not known and self.determiner.get("first"):    # «some bread»
-            first = ((negative and word.get("first_not")) or (not fresh and word.get("first"))
-                     or self.determiner["first"][gender])
-            return f"{first} {form}"
+            first = own_first or (
+                negative and self.determiner.get("first_not")
+                and self._determined("first_not", case, gender)) or self._determined(
+                    "first", case, gender)
+            return f"{first} {form}".strip()
         if not (point or self.determiner.get("required")):
             return form
-        later = self.determiner["later"]
-        pointer = later.get(case, later["nom"])[gender]
-        return f"{pointer} {form}".strip()
+        return f"{self._determined('later', case, gender)} {form}".strip()
+
+    def _determined(self, which: str, case: str, gender: str) -> str:
+        """An article of grammar `determiner`: by gender alone («un»,
+        «una»), or by case, then gender («einen», «einem»)."""
+        table = self.determiner[which]
+        if isinstance(next(iter(table.values())), dict):     # by case
+            table = (table.get(case) or table.get(AFTER_PREPOSITION.get(case, case))
+                     or table["nom"])
+        return table.get(gender) or table.get("m", "")
 
     def counted_phrase(self, entity: Entity, case: str, count: int,
                        more: bool = False) -> str:
@@ -538,11 +589,16 @@ class Language:
         start = max((int(n) for n in self.counted if int(n) <= count), default=1)
         return self.counted.get(str(start)) or ""
 
-    def adjective(self, value: str, gender: str, case: str) -> str:
+    def adjective(self, value: str, gender: str, case: str, article: str = "") -> str:
         """«червоний», «червону», «червоною»: the stem and the ending its
-        declension gives for the gender and case."""
+        declension gives for the gender and case. A declension may end
+        otherwise by the article before it, as `<case>.<article>` —
+        `first` (German «einen roten»), `later` («den roten»), `bare`
+        («roten Saft»); the plain case serves the rest."""
         word = self.properties[value]
-        return word["stem"] + self.declension[word["type"]][gender][case]
+        table = self.declension[word["type"]][gender]
+        ending = table.get(f"{case}.{article}") if article else None
+        return word["stem"] + (ending if ending is not None else table[case])
 
     def spot_phrase(self, entity: Entity, frame: str, rel: str,
                     known: bool = True) -> str:
@@ -810,7 +866,7 @@ class Language:
         # what `_fill` changes, to undo it if the subject must be named after all
         forms_before, pronoun_at_before = dict(state.clause_forms), dict(state.pronoun_at)
         mode = self._subject_mode(template, subject_role, same_subject,
-                                  joiner, alone, after_when)
+                                  joiner, alone, after_when, prop.link)
         if state.asking and not (joiner or after_when):
             mode = "name"                  # after «Де ж була парасолька?» not «Вона…»
         text = self._fill(template, prop, state, subject_role, rendered,
@@ -883,7 +939,9 @@ class Language:
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
                 and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
-                and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
+                and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)
+                and not (prop.link in KEPT and not self.prodrop
+                         and self._comma_link(prop.link))):
             key = "join_and"
         if key is None or key not in self.templates:
             return ""
@@ -898,7 +956,7 @@ class Language:
             return key                     # said short, so no word repeats
         # would a word repeat? Trial-render on a copy of the state, so the
         # pronouns and the dropped subject are the ones the text will get
-        mode = self._subject_mode(template, subject_role, same_subject, key)
+        mode = self._subject_mode(template, subject_role, same_subject, key, link=prop.link)
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=True)
         pronouns = self._memo.get("pronouns")
@@ -1077,9 +1135,23 @@ class Language:
                 return "elide"             # «którą tak bardzo chciałam»
         return None
 
+    def _comma_link(self, link: str) -> bool:
+        """Whether a link sets itself off with a comma: «maintenant, elle
+        savait». Where the subject is always said, such a clause does not
+        join with «and» and drop it («et maintenant, savait»)."""
+        found = self.templates.get(f"link_{link}", "")
+        return any("," in t.split("{s}")[0] for t in ([found] if isinstance(found, str) else found))
+
+    def _inverts(self, link: str) -> bool:
+        """Whether a link puts the verb before the subject: «jetzt ⇄{s}»
+        joined with «und» keeps its subject, «und jetzt wusste er»."""
+        # only a link «and» keeps (KEPT): «and» says the others by itself
+        found = self.templates.get(f"link_{link}", "") if link in KEPT else ""
+        return any(INVERT in t for t in ([found] if isinstance(found, str) else found))
+
     def _subject_mode(self, template: str, subject_role: str, same_subject: bool,
                       joiner: str = "", alone: bool = False,
-                      after_when: bool = False) -> str:
+                      after_when: bool = False, link: str = "") -> str:
         """How the subject of a clause is spoken, if not by the usual rules.
 
         `elide` — left out in every language: «Anna left and went away».
@@ -1095,7 +1167,7 @@ class Language:
         if after_when:
             return "pronoun" if self.when_pronoun else "elide"
         if joiner == "join_and":
-            return "elide"
+            return "pronoun" if self._inverts(link) else "elide"
         if not joiner:
             return ""
         # within one sentence the subject carries over: «…, but she did
@@ -1139,16 +1211,23 @@ class Language:
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
               allow_drop: bool = True, subject: str = "", joined: bool = False,
-              fresh: frozenset[str] = frozenset()) -> str:
+              fresh: frozenset[str] = frozenset(), asked: bool = False) -> str:
         """Slots → words. `subject` overrides the usual subject rules
         (see `_subject_mode`); `allow_drop=False` always names it.
         `joined` — the clause continues a sentence, where an `opt` slot is
         left out if the sentence has just pointed to it: «шукала його там,
         але не знайшла». `fresh` — with no state, the keys said as at their
         first mention: an answer tells an event as the text told it, "John
-        did not give any bread to Sophia", not "the bread"."""
+        did not give any bread to Sophia", not "the bread". `asked` — a
+        question or an answer about the text, where an event told in the
+        past is said in the language's `ask.tense`, if its verb has that
+        form: «Pourquoi est-ce qu'André a caché la poire ?» after «André
+        cacha la poire»."""
         force_drop = subject == "drop"
         cliticized: set[str] = set()
+        tense = prop.tense
+        if asked and tense == "past" and self.ask.get("tense"):
+            tense = self.ask["tense"]
 
         def slot(match: re.Match) -> str:
             name, second, third = match.group(1), match.group(2), match.group(3)
@@ -1159,8 +1238,9 @@ class Language:
                            and agree_with.concept is not Concept.PERSON)
                 person = (state.persons.get(agree_with.key, "")
                           if state is not None and agree_with is not None else "")
-                return self.verb(second, gender, prop.tense,
+                said = self.verb(second, gender, tense,
                                  self.count_form(prop.count) if counted else "", person)
+                return self._marked_verb(said) if self.v2 and said else said
             if name == "A":                        # agrees in gender: «Cuántas»
                 if third not in prop.args:
                     # several people as one, `group0`, `group1`…: «wyszli»
@@ -1284,23 +1364,175 @@ class Language:
                              self._needs_pointer(entity, prop), known, negative=third == "not",
                              fresh=third == "new")
 
+        marked_subject = False
+
         def opening(match: re.Match) -> str:
+            nonlocal marked_subject
             if match.group(3) != "cap":
-                return slot(match)
-            return capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+                said = slot(match)
+            else:
+                said = capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+            # the clause's subject, for the verb to go before it (`_ordered`)
+            if (self.v2 and said and not marked_subject and match.group(2) == "nom"
+                    and match.group(1) == (subject_role or match.group(1))):
+                marked_subject = True
+                return SUBJECT_MARK[0] + said + SUBJECT_MARK[1]
+            return said
 
         text = template if "{" not in template else SLOT.sub(opening, template)
         text = " ".join(text.split())
-        return text if " " not in text else SPACE_BEFORE_MARK.sub("", text)
+        text = text if " " not in text else SPACE_BEFORE_MARK.sub("", text)
+        if self.v2 and FINITE[0] in text:
+            return CLAUSE[0] + text + CLAUSE[1]
+        return text
+
+    @staticmethod
+    def _marked_verb(form: str) -> str:
+        """A verb form with its finite part marked, and what follows «~»
+        as its tail: "hatte ~versteckt", "hob ~+auf" (`_ordered`)."""
+        finite, _, tail = form.partition("~")
+        # what follows «^» stays where the verb was: «setzte ^sich» says
+        # «…, weil sie sich auf den Stuhl setzte»
+        finite, _, stays = finite.partition("^")
+        marked = FINITE[0] + finite.strip() + FINITE[1] + (" " + stays.strip() if stays.strip() else "")
+        return marked + (TAIL[0] + tail.strip() + TAIL[1] if tail.strip() else "")
+
+    def _ordered(self, text: str) -> str:
+        """Verb-second order: in every clause, innermost first, the verb's
+        tail goes to the clause's end ("hob den Ball auf"); after INVERT
+        the finite verb goes before the subject ("Dann hob er…", "Hat er…?"),
+        after FINAL to the very end, a particle glued to it ("…, weil er
+        den Ball aufhob"). Then the marks go."""
+        while True:
+            done = INNER_CLAUSE.sub(self._clause_ordered, text)
+            if done == text:
+                break
+            text = done
+        text = text.translate({ord(c): None for c in MARKS})
+        # a form said outside a verb slot keeps its words in place
+        text = re.sub(r" ?~\+?", " ", text)
+        return SPACE_BEFORE_MARK.sub("", " ".join(text.split(" "))).replace("  ", " ")
+
+    def _clause_ordered(self, match: re.Match) -> str:
+        """One clause of a template. A template with two verbs («rief an
+        und versprach…») is two clauses, cut at the word of grammar
+        `clause_breaks` or the mark before the second verb; the
+        connective's order is the first one's."""
+        how, body = match.group(1), match.group(2)
+        # the clause opens its sentence: the verb put first takes the capital
+        before = match.string[:match.start()].translate({ord(c): None for c in MARKS}).rstrip()
+        first = not before or before[-1] in ".!?\n«„“\"" or before.endswith(("> ", "< "))
+        verbs = [m.start() for m in re.finditer(FINITE[0], body)]
+        cuts = []
+        breaks = self._memo.get("clause_breaks")
+        if breaks is None:
+            words = "|".join(map(re.escape, self.templates.get("clause_breaks", ())))
+            breaks = self._memo["clause_breaks"] = re.compile(
+                rf"\s*[,;:«»„“\"(—–]|\s+(?:{words})\s" if words else r"\s*[,;:«»„“\"(—–]")
+        for before, after in zip(verbs, verbs[1:]):
+            found = [m.start() for m in breaks.finditer(body, before, after)]
+            if found:
+                cuts.append(found[-1])
+        if not cuts:
+            return self._one_clause(how, body, first)
+        parts = [body[a:b] for a, b in zip([0, *cuts], [*cuts, len(body)])]
+        # «…, weil er spät kam und Anna nicht anrief»: every part goes last
+        return "".join(self._one_clause(how if i == 0 or how == FINAL else "", part,
+                                        first and i == 0)
+                       for i, part in enumerate(parts))
+
+    def _one_clause(self, how: str, body: str, first: bool = True) -> str:
+        lead = body[:len(body) - len(body.lstrip())]
+        tail = ""
+        if found := re.search(f"{TAIL[0]}([^{TAIL}]*){TAIL[1]}", body):
+            tail = found.group(1)
+            body = body[:found.start()] + body[found.end():]
+        verb = re.search(f"{FINITE[0]}([^{FINITE}]*){FINITE[1]}", body)
+        finite = verb.group(1) if verb else ""
+        subject = re.search(f"{SUBJECT_MARK[0]}([^{SUBJECT_MARK}]*){SUBJECT_MARK[1]}", body)
+        if how == INVERT and verb and subject and subject.start() < verb.start():
+            front = first and not body[:subject.start()].strip()
+            said = subject.group(1)
+            word, _, rest = said.partition(" ")
+            if front and word[:1].isupper() and word.lower() in self._function_words():
+                said = (word.lower() + " " + rest).strip()
+            moved = capitalized(finite) if front and subject.group(1)[:1].isupper() else finite
+            after = body[subject.end():verb.start()] + body[verb.end():]
+            # «Danach schämte sich Marit»: a word of `before_noun_subject`
+            # goes before a subject that is no pronoun
+            lean = re.match(r"\s*(\S+)", after)
+            if (lean and lean.group(1) in self.templates.get("before_noun_subject", ())
+                    and said.split(" ")[0].lower() not in self._pronoun_words()):
+                moved += " " + lean.group(1)
+                after = after[lean.end():]
+            body = (body[:subject.start()] + moved + " " + SUBJECT_MARK[0] + said + SUBJECT_MARK[1]
+                    + after)
+            verb = None
+        elif how == INVERT and verb and body[:verb.start()].strip():
+            # what stands before the verb is no subject of the template's
+            # («aus dem Samen wuchs…», «es war Winter»): the verb still
+            # comes second, after the connective — «Deshalb wuchs aus dem
+            # Samen…», «Dann war es Winter»
+            start = len(body) - len(body.lstrip())
+            front = first and not body[:start].strip()
+            word, _, rest = body[start:verb.start()].strip().partition(" ")
+            if front and word[:1].isupper() and word.lower() in self._function_words():
+                word = word.lower()
+            moved = capitalized(finite) if front and word[:1].isupper() else finite
+            body = (body[:start] + moved + " " + (word + " " + rest).strip() + " "
+                    + body[verb.end():].lstrip())
+            verb = None
+        # where the clause ends: its first mark of a phrase after the verb
+        start = verb.end() if verb else 0
+        end = BOUNDARY.search(body, start)
+        end = end.start() if end else len(body.rstrip())
+        if how == FINAL and verb:
+            words = tail[1:] + finite if tail.startswith("+") else " ".join(
+                w for w in (tail, finite) if w)
+            body = body[:end] + " " + words + body[end:]
+            body = body[:verb.start()] + body[verb.end():]
+        elif tail:
+            body = body[:end] + " " + tail.lstrip("+") + body[end:]
+        trail = " " if body.endswith(" ") else ""
+        return lead + " ".join(body.split()) + trail
+
+    def _pronoun_words(self) -> frozenset[str]:
+        """Every form of a personal pronoun: «er», «sie», «ihm»."""
+        found = self._memo.get("pronoun_words")
+        if found is None:
+            words = set()
+            def walk(value):
+                if isinstance(value, str):
+                    words.update(w.lower() for w in value.split())
+                elif isinstance(value, dict):
+                    for v in value.values():
+                        walk(v)
+            walk(self.pronouns), walk(self.persons)
+            found = self._memo["pronoun_words"] = frozenset(words)
+        return found
+
+    def _function_words(self) -> frozenset[str]:
+        """Pronouns and articles: a word the sentence's capital goes from
+        when the verb comes first ("Er hat" → "Hat er")."""
+        found = self._memo.get("function_words")
+        if found is None:
+            words = set()
+            def walk(value):
+                if isinstance(value, str):
+                    words.update(w.lower() for w in value.split())
+                elif isinstance(value, dict):
+                    for v in value.values():
+                        walk(v)
+            walk(self.pronouns), walk(self.determiner), walk(self.persons)
+            found = self._memo["function_words"] = frozenset(words)
+        return found
 
     def plural(self, n: int) -> str:
         """The CLDR plural category of a whole number: «1 рік», «2 роки»,
         «5 років», «21 рік»; Polish «1 rok», «22 lata», «21 lat»."""
-        if self.code in ("uk", "pl"):
-            if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
-                return "few"
-            one = n == 1 if self.code == "pl" else n % 10 == 1 and n % 100 != 11
-            return "one" if one else "many"
+        for rule in self.plural_rules:
+            if _plural_matches(rule, n):
+                return rule["category"]
         return "one" if n == 1 else "other"
 
     def fill(self, template: str, prop: Prop | None = None) -> str:
@@ -1314,6 +1546,8 @@ class Language:
         «був в Марічки» versus «був у Марічки»: between consonants
         Ukrainian and Polish take the full variant.
         """
+        if self.v2:
+            text = self._ordered(text)
         rules = self._memo.get("euphony")
         if rules is None:
             rules = self._memo["euphony"] = []
@@ -1404,7 +1638,7 @@ class Language:
 
     def _clause(self, prop: Prop, told: dict[int, str] | None = None) -> str:
         """A sentence with no connector or pronouns — questions stand alone."""
-        return self._fill(self._told_as(prop, told), prop, state=None)
+        return self._fill(self._told_as(prop, told), prop, state=None, asked=True)
 
     def _bare(self, prop: Prop, told: dict[int, str] | None) -> str | None:
         """The clause without its subject, the verb in its base form, for
@@ -1418,7 +1652,7 @@ class Language:
         if not (lead and base and verb.start() >= lead.end()):
             return None
         bare = template[lead.end():verb.start()] + base + self._joined_base(template[verb.end():])
-        return self._fill(bare.strip(), prop, state=None)
+        return self._fill(bare.strip(), prop, state=None, asked=True)
 
     def _joined_base(self, tail: str) -> str:
         """A verb joined to the asked one by «and» shares its «did»:
@@ -1465,12 +1699,12 @@ class Language:
             if subject:
                 said, after = verb.group(0), ""
                 if self.ask.get("after"):
-                    words = self._fill(said, prop, state=None).split(" ")
+                    words = self._fill(said, prop, state=None, asked=True).split(" ")
                     if len(words) > 1 and re.fullmatch(self.ask["after"], words[-1]):
                         said, after = " ".join(words[:-1]), " " + words[-1]
                 template = f"{head[subject.end():]}{said} {subject.group(0)}{after}{tail}"
-            return self._fill(template, prop, state=None)
-        said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
+            return self._fill(template, prop, state=None, asked=True)
+        said = self._fill(verb.group(0), prop, state=None, asked=True)      # «hid», «could not see»
         first, _, rest = said.partition(" ")
         # «had» alone is a verb of its own, not «had found»: «did Tom have»
         if first not in self.ask["auxiliaries"] or (
@@ -1480,7 +1714,7 @@ class Language:
         contracted = self.ask.get("not", {}).get(first)
         if contracted and rest.startswith("not "):              # «Why didn't Anna give…»
             first, rest = contracted, rest[len("not "):]
-        return self._fill(f"{first} {head}{rest}{tail}", prop, state=None)
+        return self._fill(f"{first} {head}{rest}{tail}", prop, state=None, asked=True)
 
     def _direct(self, prop: Prop, told: dict[int, str] | None, salt: str = "",
                 always: bool = False) -> str:
@@ -1563,7 +1797,7 @@ class Language:
             # promised to help Daniel move»
             cause = (replace(q.cause, tense="plup") if q.about.action and not q.cause.action
                      else q.cause)
-            clause = self._fill(self._told_as(q.cause, told), cause, state=None,
+            clause = self._fill(self._told_as(q.cause, told), cause, state=None, asked=True,
                                 fresh=self._first(fresh, q.cause, q.about))
             because = self.answers["because"].format(clause=clause)
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
@@ -1582,7 +1816,7 @@ class Language:
                 # a question of its own: «Чому Віктор спершу поговорив з
                 # Михайлом?», not the words the text quoted
                 return (capitalized(self._fill(self.questions[f"why_{q.about.pred}"], q.about,
-                                               state=None)), because)
+                                               state=None, asked=True)), because)
             return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
@@ -1601,7 +1835,7 @@ class Language:
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
-            return (self._fill(self.questions[key], q.about, state=None),
+            return (self._fill(self.questions[key], q.about, state=None, asked=True),
                     capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
@@ -1609,18 +1843,18 @@ class Language:
                 answer = self.answers["same"]
             else:
                 winner = replace(q.about, args={**q.about.args, "holder": q.entity})
-                answer = capitalized(self._fill(self.answers["more"], winner, state=None)) + "."
-            return self._fill(self.questions["more"], q.about, state=None), answer
+                answer = capitalized(self._fill(self.answers["more"], winner, state=None, asked=True)) + "."
+            return self._fill(self.questions["more"], q.about, state=None, asked=True), answer
         if q.kind in (Ask.WHICH, Ask.COLOR):    # «Який м'яч в Олі? — Червоний.»
-            question = self._fill(self.questions[q.kind.value], q.about, state=None)
+            question = self._fill(self.questions[q.kind.value], q.about, state=None, asked=True)
             if not q.about.arg("theme").trait:      # a colour the text never says
                 return question, self.answers["unknown"]
             return (question, capitalized(self._fill(self.answers[q.kind.value], q.about,
-                                                     state=None)) + ".")
+                                                     state=None, asked=True)) + ".")
         if q.kind is Ask.BIGGER:
             winner = replace(q.about, args={**q.about.args, "holder": q.entity})
-            return (self._fill(self.questions["bigger"], q.about, state=None),
-                    capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
+            return (self._fill(self.questions["bigger"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["more"], winner, state=None, asked=True)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
             return (self.bare("when", q) if q.bare else self._framed("when", q.about, told),
                     self.answers[q.about.day or "unknown"])
@@ -1640,7 +1874,7 @@ class Language:
                     return (self.questions["order_do"].format(
                                 who=self.noun(doers[0], "nom"), first=bare[0], second=bare[1]),
                             answer)
-            second = (self._fill(template[lead.end():].lstrip(), q.other, state=None) if same
+            second = (self._fill(template[lead.end():].lstrip(), q.other, state=None, asked=True) if same
                       else self._clause(q.other, told))
             frame = self.questions.get("order_same", "") if same else ""
             return ((frame or self.questions["order"]).format(
@@ -1650,33 +1884,33 @@ class Language:
             return (self.bare("next", q) if q.bare else QUOTED_STOP.sub(r"\1", self.questions["next"].format(
                         clause=capitalized(self._clause(q.about, told)))),
                     stopped(capitalized(self._fill(
-                        self._told_as(q.other, told), q.other, state=None,
+                        self._told_as(q.other, told), q.other, state=None, asked=True,
                         fresh=self._first(fresh, q.other, q.about)))))
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
-            return (self._fill(self.questions["what"], q.about, state=None),
-                    capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")
+            return (self._fill(self.questions["what"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["what"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
-            return (self._fill(self.questions["first"], q.about, state=None),
-                    capitalized(self._fill(self.answers["first"], q.about, state=None)) + ".")
+            return (self._fill(self.questions["first"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["first"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.WHO and f"who_{q.about.pred}" in self.questions:
             # a question of its own: «Хто сестра Тараса?», not «Хто — сестра Тараса?»
             return (capitalized(self._fill(self.questions[f"who_{q.about.pred}"], q.about,
-                                           state=None)),
+                                           state=None, asked=True)),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.WHO:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)*\}", "",
-                       self._told_as(q.about, told)), headless, state=None)
+                       self._told_as(q.about, told)), headless, state=None, asked=True)
             return (self.questions["who"].format(rest=without_subject),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
             return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.NAME:                  # «Як звати кота? — Вусик.»
-            return (capitalized(self._fill(self.questions["name"], q.about, state=None)),
-                    capitalized(self._fill(self.answers["name"], q.about, state=None)) + ".")
+            return (capitalized(self._fill(self.questions["name"], q.about, state=None, asked=True)),
+                    capitalized(self._fill(self.answers["name"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         who = q.about.arg("experiencer")
@@ -2181,6 +2415,25 @@ def _people(folder: Path) -> tuple[dict[str, list[dict]], list[dict]]:
         else:
             families.append({"m": forms, "f": forms})
     return first, families
+
+
+def _by_case(value, case: str):
+    """A word's own article, said alike in every case («the») or by case
+    («der Tisch», «auf dem Tisch»)."""
+    if isinstance(value, dict):
+        return value.get(case) or value.get(AFTER_PREPOSITION.get(case, case)) or value.get("nom")
+    return value
+
+
+def _plural_matches(rule: dict, n: int) -> bool:
+    """A rule of grammar `plural`: `is` — the number itself is one of
+    these; `mod10`, `mod100` — its last digit, its last two digits are;
+    `not_mod100` — its last two digits are not. A rule with none of
+    them matches every number."""
+    return ((n in rule["is"] if "is" in rule else True)
+            and (n % 10 in rule["mod10"] if "mod10" in rule else True)
+            and (n % 100 in rule["mod100"] if "mod100" in rule else True)
+            and (n % 100 not in rule.get("not_mod100", ())))
 
 
 def _one(path: Path) -> dict:

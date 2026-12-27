@@ -18,7 +18,7 @@ from nsm import validate
 from nsm.core.realize import Language, _State
 from nsm.core.story import Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 SEEDS = 40
 
 

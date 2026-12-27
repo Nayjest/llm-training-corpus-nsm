@@ -122,18 +122,30 @@ def why(lang: Language, time: str, state: str, effect: str) -> tuple[str, str]:
     """«Чому взимку вода стає льодом?» and «Бо взимку холодно, а коли
     холодно, вода стає льодом», as the grammar says them, unfilled."""
     grammar = lang.explain
-    ask = grammar["why"].format(start=grammar["starts"][time], clause=grammar["clauses"][effect],
-                                ask=grammar.get("asks", {}).get(effect) or grammar["clauses"][effect])
+    ask = _framed(grammar, grammar["why"], effect, time)
     said = grammar["because"].format(first=sentence(lang, (time, state)),
                                      second=sentence(lang, (state, effect)))
     return ask, said
 
 
+def _framed(grammar: dict, frame: str, what: str, start: str = "") -> str:
+    """A question frame with its clause in question order. An `asks`
+    clause may mark with {start} where a time goes inside it («sieht man
+    {start} schlecht»: «Sieht man in der Nacht schlecht?»); a state, or no
+    start at all, leaves the mark out, and the frame says the rest."""
+    ask = grammar.get("asks", {}).get(what) or grammar["clauses"][what]
+    said = grammar["starts"][start] if start else ""
+    if "{start}" in ask:
+        if start in TIMES:
+            ask, said = ask.replace("{start}", said), ""
+            frame = frame.replace(" {start}", "").replace("{start} ", "")
+        else:
+            ask = ask.replace(" {start}", "").replace("{start} ", "")
+    return frame.format(start=said, clause=grammar["clauses"][what], ask=ask)
+
+
 def render(lang: Language, e: Explanation) -> str:
     grammar = lang.explain
-
-    def asks(what: str) -> str:
-        return grammar.get("asks", {}).get(what) or grammar["clauses"][what]
 
     text = " ".join(capitalized(lang.fill(sentence(lang, r))) + "." for r in e.rules)
     lines = [text]
@@ -147,12 +159,11 @@ def render(lang: Language, e: Explanation) -> str:
             frame = grammar["yesno"]
             if "yesno_direct" in grammar and q.start in TIMES and direct(e.rules, q.start, q.clause):
                 frame = grammar["yesno_direct"]
-            ask = frame.format(start=grammar["starts"][q.start],
-                               clause=grammar["clauses"][q.clause], ask=asks(q.clause))
+            ask = _framed(grammar, frame, q.clause, q.start)
             said = lang.answers["yes"] if q.yes else lang.answers["no"]
         else:
             state = next(s for s, x in e.rules if x == q.clause)
-            ask = grammar["when"].format(clause=grammar["clauses"][q.clause], ask=asks(q.clause))
+            ask = _framed(grammar, grammar["when"], q.clause)
             said = grammar["starts"][state]
         lines.append(f"> {opened(lang.fill(ask))}")
         lines.append(f"< {capitalized(lang.fill(said)).rstrip('.')}.")

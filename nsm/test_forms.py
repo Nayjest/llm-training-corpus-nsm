@@ -209,7 +209,7 @@ class Retold(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library = Library.load()
-        cls.langs = {code: Language.load(code) for code in ("uk", "en", "es", "pl")}
+        cls.langs = {code: Language.load(code) for code in tuple(Language.available())}
 
     def scene(self, name: str, seed: int = 0):
         return generate(self.library, random.Random(seed), name)
@@ -281,7 +281,9 @@ class Retold(unittest.TestCase):
         said = {code: forms.dialogue(lang, self.scene("hide_find")).split("\n")[1]
                 for code, lang in self.langs.items()}
         self.assertEqual(said, {"uk": "— Михайле, я сховав його.", "en": "“Henry, I hid it.”",
-                                "es": "—Gonzalo, la escondí.", "pl": "– Wiktorze, schowałem je."})
+                                "es": "—Gonzalo, la escondí.", "pl": "– Wiktorze, schowałem je.",
+                                "de": "„Felix, ich habe ihn versteckt.“",
+                                "fr": "— Denis, je l'ai cachée."})
 
     def test_only_a_search_is_said_as_a_dialogue(self):
         en = self.langs["en"]

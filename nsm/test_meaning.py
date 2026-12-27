@@ -19,7 +19,7 @@ from nsm.concepts import loaded
 from nsm.core import meaning
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

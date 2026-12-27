@@ -19,7 +19,7 @@ import unittest
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 SEEDS = 40
 SCENARIOS = ("return_favour", "peer_pressure", "good_name", "morning_run")
 
@@ -115,7 +115,9 @@ class Social(unittest.TestCase):
         called = {"uk": ("«Біжи до нас!", "«Давай швидше!"),
                   "pl": ("„Chodź do nas!", "„Szybciej!"),
                   "es": ("«¡Ven con nosotros!", "«¡Date prisa!"),
-                  "en": ("“Come on over!", "“Hurry up!")}
+                  "en": ("“Come on over!", "“Hurry up!"),
+                  "de": ("„Komm rüber!", "„Schnell!"),
+                  "fr": ("« Viens avec nous !", "« Dépêche-toi !")}
         for code in LANGS:
             for text in self.told[code]["peer_pressure"]:
                 self.assertTrue(any(c in text for c in called[code]), (code, text))

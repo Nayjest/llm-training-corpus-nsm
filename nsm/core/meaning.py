@@ -236,7 +236,10 @@ def noun_frame(lang: Language, entry: Entry) -> str:
     shape = "who" if entry.who else "what"
     found = frames(lang, shape, entry.form)
     said = found[zlib.crc32(f"{entry.id}:{shape}".encode("utf-8")) % len(found)]
-    return said.format(**{shape: entry.who or entry.what})
+    said = said.format(**{shape: entry.who or entry.what})
+    # the euphony the answer gets too, where the language asks for it
+    # (`meaning.euphony`): «Qu'est-ce qu'un abri ?»
+    return lang.fill(said) if lang.meaning.get("euphony") else said
 
 
 def deeper_frame(lang: Language, entry: Entry) -> str:
@@ -430,6 +433,8 @@ def unnamed(code: str) -> list[str]:
     for n in names:
         role, name = n.get("role"), n["name"]
         bare = name.split(" ", 1)[1] if " " in name and name[:1].islower() else name
+        # an elided article: «l'instituteur»
+        bare = re.sub(r"^[a-z]+['’](?=\w)", "", bare) if bare[:1].islower() else bare
         if role in words and bare.lower() not in words[role]:
             found.append(f"{code}: «{name}» ({role}) is neither the word of its card "
                          f"nor one of its `also`")

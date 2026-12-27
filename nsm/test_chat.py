@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import json
 import subprocess
 import sys
@@ -23,9 +24,13 @@ from unittest import mock
 
 from nsm.chat import corpus_of, export, messages_of, messages_of_prompt, prompt_of, system_lines_for
 from nsm.core import yamlio
+from nsm.core.realize import Language
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ("en", "es", "pl", "uk")
+# the languages the datasets hold; a language added waits for its
+# release while one is pending (NSM_RELEASE_PENDING=1)
+LANGS = tuple(c for c in Language.available()
+              if (ROOT / "datasets" / c).is_dir() or not os.environ.get("NSM_RELEASE_PENDING") == "1")
 
 PQ = "Kate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n< Because she gave it."
 QP = "> Who left the cup at home?\nKate left the cup at home and went away.\n< Kate."

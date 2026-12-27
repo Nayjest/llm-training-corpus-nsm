@@ -28,10 +28,10 @@ from nsm.core import conversation, names, talk, translate
 from nsm.core.realize import Language
 from nsm.core.story import Library, generate, seeded
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 LATIN = re.compile(r"[A-Za-z]")
 CYRILLIC = re.compile(r"[Ѐ-ӿ]")
-QUOTED = re.compile(r"[«„“]([^»”]*[?!.]?)[»”]")
+QUOTED = re.compile(r"[«„“]\s*([^»”“]*?[?!.]?)\s*[»”“]")
 
 
 @cache

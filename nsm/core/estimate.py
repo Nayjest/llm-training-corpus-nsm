@@ -386,9 +386,17 @@ def counted(lang: Language, key: str, n: int, case: str) -> str:
     return f"{whole(lang, n)} {lang.estimate[key][case][lang.plural(n)]}"
 
 
-def clock(minute: int) -> str:
-    """A time of day in digits: «9:00», «10:20»."""
-    return f"{minute // 60}:{minute % 60:02d}"
+def clock(minute: int, lang: Language | None = None) -> str:
+    """A time of day in digits: «9:00», «10:20»; as the language writes
+    it (`clock`: {h} the hour, {m} the minutes in two digits): «9 h 40»,
+    and a whole hour (`clock_hour`): «9 h»."""
+    g = lang.estimate if lang is not None else {}
+    # `clock_hour`: a whole hour where it is written otherwise: «9 h»
+    frame = g.get("clock_hour", "") if not minute % 60 else ""
+    return (frame or g.get("clock", CLOCK)).format(h=minute // 60, m=f"{minute % 60:02d}")
+
+
+CLOCK = "{h}:{m}"
 
 
 def at(lang: Language, minute: int) -> str:
@@ -396,7 +404,7 @@ def at(lang: Language, minute: int) -> str:
     frame = lang.estimate["at"]
     if isinstance(frame, dict):
         frame = frame.get(str(minute // 60), frame["default"])
-    return frame.format(t=clock(minute))
+    return frame.format(t=clock(minute, lang))
 
 
 def unit_said(lang: Language, unit: int) -> str:
@@ -494,7 +502,7 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         return lang.fill(g["change_answer"].format(n=counted(lang, "money", value, "acc"),
                                                    sum=equation(lang, "sub", (q.n, estimated(r)))))
     if q.kind == "arrive":
-        return lang.fill(g["arrive_answer"].format(at=at(lang, value), t=clock(value)))
+        return lang.fill(g["arrive_answer"].format(at=at(lang, value), t=clock(value, lang)))
     if q.kind == "exact":
         d = abs(value - estimated(r))
         if r.kind == "calc":

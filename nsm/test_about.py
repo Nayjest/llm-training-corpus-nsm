@@ -14,7 +14,7 @@ from collections import Counter
 from nsm.core import about, geography, meaning
 from nsm.core.realize import Language
 
-LANGS = ("uk", "en", "es", "pl")
+LANGS = tuple(Language.available())
 
 
 class About(unittest.TestCase):

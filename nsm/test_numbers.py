@@ -22,7 +22,7 @@ from nsm.core import numbers
 from nsm.core.numbers import Expr, Question
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Writing(unittest.TestCase):
@@ -51,7 +51,8 @@ class Writing(unittest.TestCase):
 
     def test_each_language_names_its_functions(self):
         names = {code: numbers.written(Language.load(code), Expr("tan", 45)) for code in LANGS}
-        self.assertEqual(names, {"en": "tan 45°", "es": "tan 45°", "pl": "tg 45°", "uk": "tg 45°"})
+        self.assertEqual(names, {"en": "tan 45°", "es": "tan 45°", "pl": "tg 45°", "uk": "tg 45°",
+                                 "de": "tan 45°", "fr": "tan 45°"})
         self.assertEqual(numbers.written(Language.load("es"), Expr("sin", 30)), "sen 30°")
 
 

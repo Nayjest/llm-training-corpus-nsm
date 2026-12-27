@@ -31,11 +31,15 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from nsm.core.realize import Language
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = [ROOT / "README.md", ROOT / "datasets" / "README.md",
         *sorted((ROOT / "docs").glob("*.md"))]
-LANGS = ("en", "es", "pl", "uk")
+# the languages the datasets hold; a language added waits for its
+# release while one is pending (NSM_RELEASE_PENDING=1)
+LANGS = tuple(c for c in Language.available()
+              if (ROOT / "datasets" / c).is_dir() or not os.environ.get("NSM_RELEASE_PENDING") == "1")
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
 CUT = re.compile(r"^\s*(?:\.\.\.|…)\s*$", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")

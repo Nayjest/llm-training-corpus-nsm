@@ -15,7 +15,7 @@ from nsm import audit, validate
 from nsm.core import grid
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 A, B, C = grid.Point("A", 1, 4), grid.Point("B", 4, 4), grid.Point("C", 4, 1)
 
 

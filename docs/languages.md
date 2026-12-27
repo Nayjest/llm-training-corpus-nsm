@@ -8,7 +8,7 @@ checks lexical closure. How the words become text is in
 
 ## A language is five files
 
-Each language keeps its words separated by kind:
+Six languages are told: English, Spanish, Polish, Ukrainian, German and French (`nsm/langs/<code>/`: `en`, `es`, `pl`, `uk`, `de`, `fr`). Each language keeps its words separated by kind:
 
 | File | Content |
 |---|---|
@@ -17,7 +17,7 @@ Each language keeps its words separated by kind:
 | `names.yaml` | 50 people's names with their forms, a man's and a woman's in turn, the same place in the list in every language, and two more `held_out` for the probe (see [Valid and probe](datasets.md#valid-and-probe)); then mother, father, grandmother and grandfather, a doctor, a teacher, a cook, a driver and a seller, and a neighbour (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work and the neighbour have a man's word and a woman's, «лікар» and «лікарка», «сусід» and «сусідка» |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers, the templates of every record type, the alphabet, euphony and layouts; the few words that belong to no object: games, skills, pet names, places; and how people are named (`naming`, see [People and their names](#people-and-their-names)) |
 | `definitions.yaml` | every concept card said in the language's NSM, for the [definition records](records.md#definitions): the exponents of the primes, then a word and lines per card |
-| `first_names.yaml`, `surnames.yaml` | the names and surnames the people of a record are named by, thousands of each, with their forms; written by `tools/names/export.py` from public lists (`tools/names/SOURCES.md`), not by hand |
+| `first_names.yaml`, `surnames.yaml` | the names and surnames the people of a record are named by, thousands of each, with their forms; written by `tools/names/export.py` from public lists (`tools/names/SOURCES.md`); the German and French lists are written by hand for now |
 
 ```yaml
 - key: hide

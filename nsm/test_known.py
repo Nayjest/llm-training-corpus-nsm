@@ -51,7 +51,7 @@ class Known(unittest.TestCase):
         self.assertFalse(set(known.ELSEWHERE) & set(geography.CAPITAL))
 
     def test_answers(self) -> None:
-        for code in ("en", "uk", "es", "pl"):
+        for code in tuple(Language.available()):
             lang = Language.load(code)
             for r, text in known.records(lang):
                 lines = text.split("\n")

@@ -23,6 +23,16 @@ in lower case, names under three letters, and vulgar words. Pairs where
 one name's form is another's nominative (Jan → Jana, Олександр →
 Олександра) are kept and listed in `clashes`.
 
+## German and French (de, fr)
+
+`nsm/langs/de` and `nsm/langs/fr` `first_names.yaml` and `surnames.yaml`
+were written by hand from common knowledge of the names, not exported
+from a public list, so they carry no frequencies and have no row in the
+table above. They follow the filters of `export.py` (no hyphenated
+names, none under three letters, none that is an ordinary word of the
+language), applied by hand and checked against the language's own files.
+An export from public lists can replace them later.
+
 ## Rebuilding
 
 The scripts are a one-off step, not part of generation: they need the

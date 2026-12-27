@@ -14,7 +14,7 @@ import unittest
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Tasks(unittest.TestCase):

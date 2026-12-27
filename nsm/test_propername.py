@@ -19,7 +19,7 @@ from nsm.core import names, propername
 from nsm.core.propername import Person, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 
 
@@ -44,7 +44,7 @@ class Kinds(unittest.TestCase):
             lang = Language.load(code)
             kinds = propername.kinds(lang)
             self.assertLessEqual({"parts", "family", "address"}, set(kinds), code)
-            self.assertEqual("case" in kinds, code in ("pl", "uk"), code)
+            self.assertEqual("case" in kinds, code in ("pl", "uk", "de"), code)
             made = propername.made(lang)
             self.assertEqual(len(made), propername.RECORDS * len(kinds), code)
 

@@ -20,7 +20,7 @@ from nsm import audit, validate
 from nsm.core import chain, game, pebbles
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 def board(*rows: str) -> dict:
@@ -312,12 +312,12 @@ class Chains(unittest.TestCase):
             self.assertGreater(again, 0, code)      # a city named already is offered too
 
     def test_the_rules_where_the_game_is_not_known(self):
-        # English and Spanish have no `play` line: every chain says the rules
+        # English, Spanish and French have no `play` line: every chain says the rules
         for code in LANGS:
             lang = Language.load(code)
             g = lang.game["chain"]
             said = [chain.opening(lang, r).startswith(lang.fill(g["rules"])) for r in chain.made(lang)]
-            if code in ("en", "es"):
+            if code in ("en", "es", "fr"):
                 self.assertNotIn("play", g)
                 self.assertTrue(all(said), code)
             else:

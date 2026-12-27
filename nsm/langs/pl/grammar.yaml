@@ -10,6 +10,11 @@
 # present: «nie wiedział, gdzie jest piłka».
 - language: polski
   prodrop: true
+  # CLDR plural categories: «1 rok», «22 lata», «5 lat», «21 lat»
+  plural:
+    - {category: few, mod10: [2, 3, 4], not_mod100: [12, 13, 14]}
+    - {category: one, is: [1]}
+    - {category: many}
   when_pronoun: false
   subject_pronouns: false
   # Word order the templates cannot know: a weak pronoun that would end
@@ -3673,6 +3678,8 @@
       en: {in: po angielsku, into: na angielski, of: angielskie}
       es: {in: po hiszpańsku, into: na hiszpański, of: hiszpańskie}
       pl: {in: po polsku, into: na polski, of: polskie}
+      de: {in: po niemiecku, into: na niemiecki, of: niemieckie}
+      fr: {in: po francusku, into: na francuski, of: francuskie}
     # the request before the text, on a line of its own
     ask: ["Przetłumacz to {into}.", "Przetłumacz ten tekst {into}.", "Możesz to przetłumaczyć {into}?"]
     # the request after the text

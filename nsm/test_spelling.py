@@ -27,7 +27,7 @@ from nsm.core import names, spelling
 from nsm.core.realize import Language
 from nsm.core.spelling import Record
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 
@@ -38,7 +38,7 @@ def records(code: str) -> list[tuple[Record, str]]:
 
 class Records(unittest.TestCase):
     def test_every_operation_asked(self):
-        marked = {"es", "pl"}           # the languages whose section has `plain` and `ascii`
+        marked = {"es", "pl", "fr", "de"}     # the languages whose section has `plain` and `ascii`
         for code in LANGS:
             asked = Counter(r.op for r, _ in records(code))
             ops = set(spelling.OPERATIONS) - ({"marked", "strip", "ascii"} if code not in marked
@@ -93,7 +93,8 @@ class Records(unittest.TestCase):
                         self.assertNotEqual(answer, r.word)
                     elif r.op == "strip":
                         self.assertFalse({c.lower() for c in answer} & set(plain))
-                        self.assertEqual(len(answer), len(r.word))
+                        # a mark may come off as two letters: «ö» → «oe»
+                        self.assertEqual(len(answer), sum(len(plain.get(c.lower(), c)) for c in r.word))
                     elif r.op == "ascii":
                         self.assertEqual(r.word.isascii(), answer == lang.answers["yes"][:-1])
 

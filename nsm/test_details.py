@@ -28,7 +28,7 @@ from nsm.lexicon.defrule import candidates, definition_rule
 from nsm.lexicon.examples import Examples
 from nsm.lexicon.model import Lexicon
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 TALKS = 150
 STORIES = ("hide_find", "false_belief", "give_grandparent", "high_thing", "asked_twice")
 SEEDS = 15

@@ -34,7 +34,7 @@ def texts(code: str) -> list[str]:
 
 class OneLanguage(unittest.TestCase):
     def test_no_other_script(self) -> None:
-        for code in ("uk", "en", "es", "pl"):
+        for code in tuple(Language.available()):
             other = LATIN if code == "uk" else CYRILLIC
             stray = [t for t in texts(code) if other.search(t)]
             self.assertEqual(stray[:3], [], code)

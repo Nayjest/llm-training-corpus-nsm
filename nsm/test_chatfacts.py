@@ -29,7 +29,7 @@ class ChatFacts(unittest.TestCase):
                 self.assertTrue(0.3 * len(made) < with_system < 0.7 * len(made), (kind, with_system))
 
     def test_answers_come_from_the_facts(self) -> None:
-        for code in ("en", "uk", "es", "pl"):
+        for code in tuple(Language.available()):
             lang = Language.load(code)
             for kind in chatfacts.KINDS:
                 for r in chatfacts.made(kind):

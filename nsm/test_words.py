@@ -24,7 +24,7 @@ class NamedFor(unittest.TestCase):
         cls.library = Library.load(None)
 
     def test_every_name_asked_both_ways(self):
-        for code in ("en", "es", "pl", "uk"):
+        for code in tuple(Language.available()):
             lang = Language.load(code)
             asked = [(q.op, q.text) for q, _ in words.records(lang, self.library)
                      if q.op in ("for_what", "called")]

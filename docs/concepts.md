@@ -188,12 +188,12 @@ couple's cards on circle 6. What no scene says yet is listed under
 | 0 | 65 primes | | 10 (0.1%) |
 | 0.5 | 77 | 3 |  |
 | 1 | 134 | 99 | 175 (2.1%) |
-| 2 | 135 | 109 | 1030 (12.4%) |
-| 3 | 73 | 58 | 1938 (23.3%) |
-| 4 | 74 | 62 | 3020 (36.2%) |
-| 5 | 50 | 39 | 1092 (13.1%) |
-| 6 | 22 | 17 | 420 (5.0%) |
-| 7 | 27 | 23 | 650 (7.8%) |
+| 2 | 135 | 109 | 1028 (12.3%) |
+| 3 | 73 | 58 | 1939 (23.3%) |
+| 4 | 74 | 62 | 3019 (36.2%) |
+| 5 | 50 | 39 | 1090 (13.1%) |
+| 6 | 22 | 17 | 421 (5.1%) |
+| 7 | 27 | 23 | 653 (7.8%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -223,7 +223,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** alternative (episode), ashamed (motives), aunt (relation), building (people), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), customer (business), cyrillic (spelling), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), easter (holidays), edge (about), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), girl (about), granddaughter (relation), grandson (relation), group (episode), hard (figure), harm (ethics), hide_and_seek (talk), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), kindness (motives), kiss (couple), law (history), length (numbers), list (program), loop (program), make_up (couple), man (propername), manage (people), meat (animals), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), peer_pressure (social), personification (figure), plant (explain), praise (motives), prefer (choice), pregnant (couple), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), uncle (relation), variable (program), vowel (words), war (history), wife (couple), win (game), wind (figure), woman (propername), workshop (business), would (episode), yesterday (calendar).
+- **Said by one pack only:** alternative (episode), attracted (couple), aunt (relation), building (people), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cyrillic (spelling), date (couple), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), disobey (choice), dream (effort), easter (holidays), edge (about), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), girl (about), granddaughter (relation), grandson (relation), group (episode), hard (figure), hide_and_seek (talk), history (history), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), kindness (motives), kiss (couple), law (history), length (numbers), list (program), loop (program), man (propername), manage (people), meat (animals), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), personification (figure), plant (explain), prefer (choice), pregnant (couple), push (predict), quarter (arithmetic), reason (choice), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), uncle (relation), variable (program), vowel (words), war (history), wife (couple), win (game), wind (figure), woman (propername), workshop (business), would (episode), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** frames, history.
 <!-- end:notes -->
 

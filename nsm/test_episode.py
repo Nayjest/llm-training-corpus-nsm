@@ -23,7 +23,7 @@ from nsm.core import episode, meaning
 from nsm.core.episode import SHORT, WAYS, Question, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

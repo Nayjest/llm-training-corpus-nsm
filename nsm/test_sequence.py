@@ -23,7 +23,7 @@ from nsm.core import sequence
 from nsm.core.realize import Language
 from nsm.core.sequence import Question, Record
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

@@ -13,7 +13,7 @@ import unittest
 from nsm.core import arithmetic, number_words
 from nsm.core.realize import Language
 
-LANGS = ("en", "uk", "es", "pl")
+LANGS = tuple(Language.available())
 
 
 class Said(unittest.TestCase):

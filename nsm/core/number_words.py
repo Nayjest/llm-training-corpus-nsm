@@ -12,7 +12,8 @@ in another case: «від сорока», «od trzydziestu siedmiu».
 
 Every word is language data, the grammar's `arithmetic.words` beside
 `numerals` (1–10): `zero`, `teens`, `tens` and `compound` to a hundred,
-`hundreds` and `hundred` past it, `thousand` with its forms by the
+`hundreds` and `hundred` past it (`hundreds_before` where a hundred
+is said otherwise before more: «deux cent trois»), `thousand` with its forms by the
 count's `plural` category, and `cases` for a case other than the
 nominative (a case with no `numbers` says them as the nominative does,
 and only its thousand otherwise: «на тисячу»). `arithmetic.numbers` says any number to a hundred its own
@@ -116,11 +117,17 @@ def _group(lang: Language, g: int, case: str, counting: bool = False, inner: boo
     hundreds, r = divmod(g, 100)
     if not hundreds:
         return _small(lang, r, case, counting, inner)
+    # `hundreds_before`: a hundred said otherwise before a rest or as a
+    # thousand's count («deux cent trois», «deux cent mille», but «deux cents»)
+    before = w.get("hundreds_before", {})
     if not r:
         if nums:
             return nums[str(g)]
+        if counting and str(g) in before:
+            return before[str(g)]
         return w["tens"][str(g)] if g == 100 else w["hundreds"][str(g)]
-    head = nums[str(hundreds * 100)] if nums else w["hundreds"][str(hundreds * 100)]
+    head = (nums[str(hundreds * 100)] if nums
+            else before.get(str(hundreds * 100)) or w["hundreds"][str(hundreds * 100)])
     return w["hundred"].format(hundreds=head, rest=_small(lang, r, case, counting, True))
 
 
@@ -154,10 +161,15 @@ def tokens(text: str) -> tuple[str, ...]:
     return tuple(TOKEN.findall(text.lower()))
 
 
-def _joiner(template: str, first: str, second: str) -> tuple[str, ...]:
+def _joiner(template: str, first: str, second: str) -> tuple[str, ...] | None:
     """The words a template puts between two of its slots: «y» in «{tens}
-    y {units}», "and" in "{hundreds} and {rest}", "-" in "{tens}-{units}"."""
+    y {units}», "and" in "{hundreds} and {rest}", "-" in "{tens}-{units}";
+    None where it glues them into one word («{units}und{tens}»)."""
     between = template.split("{" + first + "}", 1)[1].split("{" + second + "}", 1)[0]
+    if "{" + second + "}" not in template.split("{" + first + "}", 1)[1]:
+        between = template.split("{" + second + "}", 1)[1].split("{" + first + "}", 1)[0]
+    if re.fullmatch(r"\w*", between):
+        return None             # one word, «siebenundzwanzig»: no two words make it
     return tokens(between)
 
 
@@ -183,6 +195,8 @@ def lexicon(code: str) -> tuple[dict, dict]:
             add(say(lang, n, case), n, role_of(n), case)
         for n in range(100, 1000, 100):
             add(nums[str(n)] if nums else w["hundreds"][str(n)], n, "hundred", case)
+        for n, word in ({} if nums else w.get("hundreds_before", {})).items():
+            add(word, int(n), "hundred", case)
         for n, word in c.get("units", {}).items():
             add(word, int(n), "unit", case)
         for n, word in ({} if nums else lang.arithmetic.get("numbers", {})).items():
@@ -230,7 +244,10 @@ def _thousand_at(lex: dict, toks: tuple, at: int, cases: set) -> bool:
 def read(lang: Language, text: str) -> list[int]:
     """The whole numbers a text says in words, in order."""
     lex, joins = lexicon(lang.code)
-    toks = tokens(text)
+    # an elided word before a number is a word of its own: «d'un» says «un»
+    # («п'ять» is a number whole)
+    firsts = {key[0] for key in lex}
+    toks = tuple(t if t in firsts else re.split(r"['’]", t)[-1] for t in tokens(text))
     found: list[int] = []
     i, number = 0, None          # number: [total, group, last role, cases]
     while i < len(toks):
@@ -241,6 +258,10 @@ def read(lang: Language, text: str) -> list[int]:
                 continue
             found.append(number[0] + number[1])
             number = None
+            continue
+        if toks[i] not in firsts and (whole := _whole(lang, toks[i])) is not None:
+            found.append(whole)                  # «siebenundzwanzig»: a number one word
+            i += 1
             continue
         for end, entries in _atoms(lex, toks, i):
             starts = [(v, role, case) for v, role, case in entries
@@ -260,15 +281,63 @@ def read(lang: Language, text: str) -> list[int]:
     return found
 
 
+@cache
+def _wholes(code: str) -> dict[str, int]:
+    """The numbers below a thousand a language says as one word, by it:
+    «siebenundzwanzig», «hundertvierundzwanzig»."""
+    lang = Language.load(code)
+    found = {}
+    for n in range(1000):
+        said = tokens(say(lang, n))
+        if len(said) == 1:
+            found.setdefault(said[0], n)
+    return found
+
+
+@cache
+def _counts(code: str) -> dict[str, int]:
+    """The numbers below a thousand said as one word as a thousand's
+    count: «dreihundertein» of «dreihunderteintausend»."""
+    lang = Language.load(code)
+    found = {}
+    for n in range(1, 1000):
+        said = tokens(_group(lang, n, "nom", counting=True))
+        if len(said) == 1:
+            found.setdefault(said[0], n)
+    return found
+
+
+def _whole(lang: Language, token: str) -> int | None:
+    """A number said as one word, a thousand inside it too
+    («viertausendzweihundert»); None where the word is no number."""
+    wholes = _wholes(lang.code)
+    if token in wholes:
+        return wholes[token]
+    said = _thousand(lang, "nom")
+    counts = _counts(lang.code)
+    for word in sorted({*said["forms"].values(), said["lone"]}, key=len, reverse=True):
+        head, mark, tail = token.partition(word)
+        if not mark:
+            continue
+        many = 1 if not head else counts.get(head)
+        rest = 0 if not tail else wholes.get(tail)
+        if many and rest is not None:
+            return many * 1000 + rest
+    return None
+
+
 def _extend(lex: dict, joins: dict, toks: tuple, at: int, number: list) -> int | None:
     """Where the number goes on to, if the words at `at` go on with it
     (and `number` is updated); None if it ends before them."""
     total, group, last, cases = number
     if last == "zero":
         return None
+    # the longest phrase that goes on, of any part: «quatre-vingt» before
+    # «mille» is a count, not «quatre»
+    best = None
     for role, join in _NEXT.get(last, {}).items():
         between = joins.get(join, ()) if join else ()
-        if toks[at:at + len(between)] != between:
+        if between is None or toks[at:at + len(between)] != between:
             continue
         start = at + len(between)
         for end, entries in _atoms(lex, toks, start):
@@ -279,10 +348,15 @@ def _extend(lex: dict, joins: dict, toks: tuple, at: int, number: list) -> int |
             if role == "thousand":
                 if group == 0 or total:
                     continue
-                number[:] = [group * 1000, 0, "thousand", fits]
-                return end
-            if role == "count" and not _thousand_at(lex, toks, end, fits):
+                step = (end, [group * 1000, 0, "thousand", fits])
+            elif role == "count" and not _thousand_at(lex, toks, end, fits):
                 continue
-            number[:] = [total, group + value, role, fits]
-            return end
-    return None
+            else:
+                step = (end, [total, group + value, role, fits])
+            if best is None or step[0] > best[0]:
+                best = step
+            break
+    if best is None:
+        return None
+    number[:] = best[1]
+    return best[0]

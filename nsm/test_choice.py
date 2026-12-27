@@ -21,7 +21,7 @@ from collections import Counter
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 SEEDS = 40
 SCENARIOS = ("day_off", "made_to_work", "swim_sign", "choose_job")
 
@@ -86,7 +86,8 @@ class Choice(unittest.TestCase):
 
     def test_the_boss_is_a_man_or_a_woman(self):
         bosses = {"uk": ("Начальник", "Начальниця"), "pl": ("Szef", "Szefowa"),
-                  "es": ("el jefe", "la jefa"), "en": ("the boss", "the boss")}
+                  "es": ("el jefe", "la jefa"), "en": ("the boss", "the boss"),
+                  "de": ("Chef", "Chefin"), "fr": ("patron", "patronne")}
         for code in LANGS:
             told = " ".join(self.told[code]["made_to_work"])
             for word in bosses[code]:
@@ -103,7 +104,8 @@ class Choice(unittest.TestCase):
             self.assertEqual({"current_carry", "swim_back", "understand_sign"} <= set(preds),
                              not obeyed)
         signs = {"uk": "«Купатися заборонено»", "pl": "„Kąpiel zabroniona”",
-                 "es": "«Prohibido bañarse»", "en": "“No swimming"}
+                 "es": "«Prohibido bañarse»", "en": "“No swimming",
+                 "de": "„Baden verboten“", "fr": "« Baignade interdite »"}
         for code in LANGS:
             for text in self.told[code]["swim_sign"]:
                 self.assertIn(signs[code], text, code)
