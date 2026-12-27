@@ -312,7 +312,16 @@ On the 0.17.0 runs, only the four cases where a chat switches language pass. Bot
 - **What they say.** The words and the content are still mostly wrong. A text to translate gets a story of the model's own in the target language. A question asked in another language than its text («Anna had a cat. She gave it to Adam.» / «Хто тепер має кота?») is answered with the wrong person.
 - **The rest of the bench.** S gains 6 questions on the whole bench. M loses 19 in the template and 4 in the corpus layout, most of them in reasoning about stories: `plan` 16→9, `time` 14→8, `why` 18→13 of 20. In the template it loses one to two points on valid and probe.
 - **Why M fell.** The two `-e10` rows on 0.17.0 tell the causes apart. They are the same configs on the old data, with digits split as now, and cost $0.22 for both. Between the old M and that baseline only the tokenizer and the training code changed: M loses 11 questions in the template (`time` 14→9, `plan` 16→12) and gains 4 in the corpus layout. Between the baseline and 0.18.0 only the data changed: M loses 8 in each format (`why` 17→13, `plan` 12→9). S gains 4 and 12 from the same data. So the new records cost M about as much as the tokenizer did, and S gains from them.
-- **One seed each.** One seed per size moves a model by several questions either way, so neither change is clearly bad. Three seeds would settle it.
+- **Three seeds settle it.** [`cloud-translate-seeds.yml`](cloud-translate-seeds.yml) trained seeds 1 and 2 of both `-e10` configs on each release, from a worktree whose `datasets/` was checked out at the release's tag. Eight runs cost $0.90. Means and spread over seeds 0–2:
+
+| size, release | bench, template | bench, corpus | `translate` | `why` | template valid / probe |
+|---|---:|---:|---:|---:|---:|
+| S, 0.17.0 | 214.3 ± 9.5 | 216.7 ± 18.0 | 4, 4, 4 | 17, 18, 18 | 83.4% / 80.1% |
+| S, 0.18.0 | 215.3 ± 7.5 | 226.3 ± 10.2 | 11, 7, 12 | 14, 17, 18 | 81.9% / 78.4% |
+| M, 0.17.0 | 222.3 ± 12.9 | 224.7 ± 11.9 | 4, 4, 4 | 17, 20, 18 | 86.2% / 82.3% |
+| M, 0.18.0 | 231.0 ± 11.4 | 238.0 ± 7.0 | 11, 11, 7 | 13, 16, 13 | 85.3% / 81.5% |
+
+- **What the seeds show.** On three seeds, M on 0.18.0 is ahead by 9 questions in the template and 13 in the corpus layout. S is level in the template and ahead by 10 in the corpus layout. Seeds alone move a run by about 10 either way, so the drop that seed 0 showed was noise: the baseline's seed 0 was one of its best, 0.18.0's one of its worst. The records with two languages cost nothing on the rest of the bench and add 3–8 `translate` cases. Only M's `why` answers (questions about a reason) are lower on every seed, by about 4 of 20; that one is worth a look. The template's valid and probe are each release's own, so they compare only roughly.
 
 ## The mix of the data
 
@@ -602,4 +611,12 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-s-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 8.9M | 0.18.0 | 20 | 0.231 | 62.2% | 62.5% | 222/495 |
 | [2026-12-27_qwen3-m-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s0/) | 17.3M | 0.17.0 | 28 | 0.225 | 70.6% | 69.9% | 238/495 |
 | [2026-12-27_qwen3-s-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s0/) | 8.9M | 0.17.0 | 26 | 0.232 | 67.2% | 66.9% | 210/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.17.0_s1](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s1/) | 17.3M | 0.17.0 | 29 | 0.226 | 68.3% | 66.9% | 215/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.17.0_s2](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s2/) | 17.3M | 0.17.0 | 30 | 0.227 | 69.1% | 68.8% | 221/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s1/) | 17.3M | 0.18.0 | 30 | 0.225 | 65.7% | 65.8% | 243/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s2/) | 17.3M | 0.18.0 | 31 | 0.223 | 66.4% | 67.2% | 241/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.17.0_s1](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s1/) | 8.9M | 0.17.0 | 20 | 0.231 | 66.9% | 67.0% | 237/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.17.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s2/) | 8.9M | 0.17.0 | 23 | 0.234 | 63.8% | 64.1% | 203/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s1/) | 8.9M | 0.18.0 | 24 | 0.235 | 60.2% | 60.7% | 219/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s2/) | 8.9M | 0.18.0 | 20 | 0.232 | 63.5% | 63.3% | 238/495 |
 <!-- runs:end -->
