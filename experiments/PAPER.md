@@ -1,8 +1,8 @@
 # What a small transformer needs to learn 81 elementary symbolic skills: data, steps, order and size
 
 *Draft. Every number comes from the result files of the experiments it
-names; [RESULTS.md](RESULTS.md) has the same findings as seventeen practical
-rules, and [README.md](README.md) indexes them (F1–F28).*
+names; [RESULTS.md](RESULTS.md) has the same findings as eighteen practical
+rules, and [README.md](README.md) indexes them (F1–F30).*
 
 ## Abstract
 
@@ -327,7 +327,7 @@ three seeds, against text alone at the same epochs (F22, F24–F28):
 | 128,000, digits and words, gated | 30 | 69.0 | **−5.3** | +0.2 | +2.3 |
 | 128,000, digits and words, gated | 40 | 69.0 | **−11.5** | +0.1 | +2.7 |
 
-Seven things follow:
+Eight things follow:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
   alone.
@@ -373,6 +373,24 @@ Seven things follow:
   right and goes on as prose. After it the recipe still passes 212
   cases against 172, a third of the gain on symbolic cases, a third on
   chat, the rest on natural ones. Turns already ended before the phase.
+- **A skill learned in digits reaches words only through a digit line.**
+  The transfer above comes from the problems written in words. A
+  separate test (F29, F30; 0.8M, two seeds) asks what carries a problem
+  seen only in digits into words. Every problem of four skills is
+  trained in digits, and one in five is never shown in words. Of the
+  table's products held out that way, the model answers in words:
+  - 0% when the other problems are shown in words alone;
+  - 6% when they are also asked in words and answered in digits, or the
+    other way;
+  - 16% when some answers write the problem in digits first and then
+    in words («10*4=40, тобто сорок»), and 66% when the question asks
+    for that form.
+
+  Sums and differences, which can be worked out, rise to 82–99% with any
+  bridge. Dropping the digit line once learned, as written steps are
+  dropped in §3.2, leaves the held-out products at 9–30% in words. Only
+  a written line carries a fact across notations at this size. The
+  corpus now draws that form for its kinds in words.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -440,7 +458,10 @@ What is new here, and what confirms known work:
   arithmetic to language is usually sought in larger models with
   pre-training on real text (Razeghi et al. 2022 relate arithmetic to term
   frequency in the pre-training data); here it shows at 8.9M parameters
-  and is controlled by the notation alone.
+  and is controlled by the notation alone. Across notations a problem
+  seen only in digits reaches words through a digit line written in the
+  answer (66% of held-out products, against 0–6% without one), and not
+  when that line is dropped (F29, F30).
 - Length generalisation needs position schemes beyond rotary positions
   (Kazemnejad et al. 2023; Zhou et al. 2024; McLeish et al. 2024): our F9
   and F14 confirm this, they do not extend it.
@@ -460,7 +481,8 @@ with enough text epochs that they cost it nothing (30 at 8.9M and
 128,000 records a skill); spread them over the
 whole run under a strict gate; write the problems in words as well as
 in digits; never let a wrong answer into the data; and keep the skills
-in every phase, a chat phase included. These
+in every phase, a chat phase included; and let an answer in words
+write the problem in digits first. These
 rules already shape the corpus (`nsm/core/symbolic.py`, datasets 0.14.0
 and 0.15.0) and its training stream (`training/`), and the main model's
 config trains with them (`training/configs/qwen3-s.toml`).
@@ -489,6 +511,9 @@ config trains with them (`training/configs/qwen3-s.toml`).
   distinct text, rather than 30 epochs of the same, makes 128,000
   records a skill free as well is not measured
   ([training/skills-over-text.md](../training/skills-over-text.md)).
+- A fact seen only in digits is answered straight in words in 9–30% of
+  cases at 0.8M, whatever the form of the records (F30). Bigger models,
+  and the release model with the `via` form, are not measured yet.
 - The chat model was run with one chat phase, without skill rows; a
   phase with them, or none, is not measured. Its model before the phase
   is the best epoch: the last for the recipe, 28–29 of 30 for text

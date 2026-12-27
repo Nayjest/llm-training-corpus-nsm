@@ -36,6 +36,7 @@ approval before it runs.
 | #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps, decidable prompts and wider generators teach all but one of the fourteen left: 80 of 81 (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
+| #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
@@ -345,6 +346,37 @@ are optimiser steps at batch 256.
     chat (211.7 against 172.0; +47, +47, +25 by seed): 12.7 symbolic,
     13.7 chat, the rest natural. Valid +0.4, probe +3.1, number answers
     +6.0.
+- **F29. A skill learned in digits reaches words only through a digit
+  line.** [notation](notation/README.md), a 0.8M model, Ukrainian, two
+  seeds. Every problem of four skills is trained in digits; one in five
+  is never shown in words. Asked in words, the held-out problems are
+  answered:
+  - with words alone: 0% of the table's products, 36–43% of the small
+    sums and differences, 80% of the sums to 100;
+  - with the old bridges (asked in words and answered in digits, or the
+    other way): 6% of the products, 82–91% of the rest;
+  - with `via` (asked in words, the problem in digits first, then the
+    answer in words): 16% of the products answered straight in words,
+    and 66% (53, 79 by seed) when asked `via`; 88–99% of the rest.
+
+  In digits the same problems stay at 90–100% in every arm, and the
+  problems shown in words lose nothing. The bridges carry what can be
+  computed; only a written digit line carries a fact. The generator
+  draws `via` for 17 kinds in words since #418.
+- **F30. Dropping the digit line once learned does not bring the fact
+  straight into words.** The products of 2 to 12 (10 of 66 held out of
+  words), Ukrainian and English, two seeds. The `drop` arm trains half
+  its steps as `via`, a quarter with the problem dropped from the
+  answer, and a quarter in words alone. Held-out products answered
+  straight in words:
+  - `drop`: 9% in Ukrainian and 9–30% in English;
+  - the bridges: 9–15% and 4–30%;
+  - `via`: 9% in both.
+
+  Asked `via`, the `via` arm answers 43% and 48%. With 10 facts a fact
+  is 10 points, so the arms do not differ. Unlike written steps (F3),
+  the line is not internalised at this size: a fact seen only in digits
+  comes out in words when the model writes the digits.
 
 ## Rules for every experiment
 
