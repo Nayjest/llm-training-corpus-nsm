@@ -335,14 +335,18 @@ configs add prose to the ten-epoch chat recipe. All other configs keep
 their previous input and order. The [run plan and measurements](paper/books.md)
 give the comparisons and the rule for retaining NSM accuracy.
 
-Use the local `civilization_books` collection. Put its
-`quality/training.jsonl` and the files at its relative `clean_path`s
-under `training/external/books/`, or set `NSM_BOOKS_ROOT` to the collection
-root. Keep the directory structure. Git and the ordinary cloud package
-exclude the local input. A remote worker needs its own copy. The loader
-reads only rows for `data.languages`, requires `selected_for_training`
-and `training_eligibility = "eligible"`, and checks every clean file's
-SHA-256 before using even a cached encoding. It never scans the TXT tree.
+The [book collection](../civilization_books/NOTICE.md) comes with the
+repository. After installing the training dependencies, run the commands
+below from the repository root. The S and M configs work offline with
+the bundled texts, index and pinned tokenizer. A `training.cloud` launch
+that includes a book config also packages the tracked collection.
+
+The loader reads [the training index](../civilization_books/quality/training.jsonl)
+and follows only its `clean_path` entries for `data.languages`. It checks
+`selected_for_training`, `training_eligibility = "eligible"` and every
+clean file's SHA-256 before using even a cached encoding. A local run
+can override the collection root with `NSM_BOOKS_ROOT`. The cloud
+package excludes untracked files from the collection.
 
 ```sh
 python -m training.books training/configs/qwen3-s-books.toml --out training/checkpoints/book-costs.json
@@ -387,7 +391,8 @@ input hashes. A resumed run checks its inputs before continuing.
 python -m training.books training/configs/qwen3-s-books.toml --passages training/external/passages.jsonl
 ```
 
-This writes a new local file of held-out passages. The owner writes
+This optional export writes a new local file of held-out passages.
+Training and perplexity evaluation work without questions. The owner writes
 5–10 fixed questions per `book_id`, across its editions, in
 `training/external/questions.jsonl`. Each line has four string fields.
 Copy `chunk` from the export and use a verbatim excerpt of that chunk as

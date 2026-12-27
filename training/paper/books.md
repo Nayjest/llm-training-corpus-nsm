@@ -46,7 +46,7 @@ with `staged` for difficulty, `levels` with `none` for NSM levels alone,
 and `staged` with `books_first` and `mixed` for placement.
 
 ```sh
-# Run from the repository root after setting up the external input and questions.
+# Run from the repository root. Enable the fixed questions for the reading comparison.
 for size in s m; do
   for seed in 0 1 2; do
     for order in none levels mixed books_first staged ordered; do
@@ -59,12 +59,12 @@ done
 
 ## Input measurements
 
-The [quality-filtered training index](book-costs.json) yielded 170
+The [quality-filtered training index](../../civilization_books/quality/training.jsonl) yielded 170
 documents from 68 books. Of 135,349 chunks, 135,329 contain a word
 and 64–510 content tokens. We reserved 2,707 and left 132,622 for
 sampling. Tokens per word exclude separators. For NSM we counted
 train records that fit, and for books we counted the whole selected
-text before the minimum length filter.
+text before the minimum length filter. See [measurements and hashes](book-costs.json).
 
 | language | NSM tokens/word | book tokens/word | ratio | usable chunks | held out | NSM dropped |
 |---|---:|---:|---:|---:|---:|---:|

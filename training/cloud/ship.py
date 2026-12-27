@@ -2,8 +2,8 @@
 
 The repository is private, so a machine does not clone it: it gets the
 working tree's own files (what git tracks under nsm/ and training/, the
-tokenizers and the dataset files the runs read; experiments/ too when a
-run is a command), with git.json saying which commit and diff they are,
+tokenizers and the dataset files the runs read, the tracked book collection
+for a book config, experiments/ for a command), with git.json saying which commit and diff they are,
 as run.json records at home.
 """
 
@@ -26,9 +26,10 @@ SKIP = ("training/runs/", "training/paper/", "training/checkpoints/")
 EXTRA = ("experiments",)            # sent too when a launch has a command run
 
 
-def tracked(*paths: str) -> list[str]:
-    """The files git keeps, or would keep (new files not yet added, not those it ignores)."""
-    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *paths],
+def tracked(*paths: str, include_new: bool = True) -> list[str]:
+    """Git's files, optionally with new files it would keep."""
+    extra = ["--others", "--exclude-standard"] if include_new else []
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", *extra, "--", *paths],
                          cwd=REPO, capture_output=True,
                          check=True).stdout.decode()
     return [p for p in out.split("\0") if p and not p.startswith(SKIP) and (REPO / p).is_file()]
@@ -41,12 +42,17 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     import tomllib
     from training import tokenizer
     version = common.stats()["version"]
+    with_books = False
     for run in runs:
         if run.get("command"):
             continue
-        d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
-        tokenizer.for_data(d, version)
+        cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
+        tokenizer.for_config(cfg, version)
+        with_books = with_books or cfg.get("books", {}).get("enabled", False)
     files = tracked("nsm", "training")
+    if with_books:
+        # A local collector may have other editions, research files and raw downloads here.
+        files += tracked("civilization_books", include_new=False)
     if any(run.get("command") for run in runs):
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")

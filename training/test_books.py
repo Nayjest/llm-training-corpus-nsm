@@ -17,13 +17,46 @@ import numpy as np
 import torch
 
 from training import book_report, books, common, data, evaluate, tokenizer
+from training.cloud import config as cloud_config, ship
+
+
+class Bundled(unittest.TestCase):
+    def test_release_contains_every_measured_document(self):
+        measured = common.read_json(common.PAPER / "book-costs.json")
+        for size in ("s", "m"):
+            path = common.HERE / f"configs/qwen3-{size}-books.toml"
+            cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+            self.assertTrue(cfg["books"]["enabled"])
+            self.assertEqual(tokenizer.for_config(cfg, common.stats()["version"]), measured["tokenizer"])
+            self.assertCountEqual(cfg["data"]["languages"], measured["languages"])
+            index = common.REPO / "civilization_books" / cfg["books"]["manifest"]
+            self.assertEqual(common.sha256(index), measured["manifest_sha256"])
+        root = common.REPO / "civilization_books"
+        rows = common.read_jsonl(index)
+        self.assertEqual(len(rows), sum(v["documents"] for v in measured["languages"].values()))
+        for row in rows:
+            self.assertTrue(row["selected_for_training"])
+            self.assertEqual(row["training_eligibility"], "eligible")
+            self.assertEqual(row["text_qa"], "pass")
+            path = books.inside(root, row["clean_path"])
+            self.assertEqual(common.sha256(path), row["clean_sha256"], row["document_id"])
+
+    def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
+        runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])
+        self.assertEqual(runs[0]["name"], "qwen3-s-books-ordered")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", return_value=[]) as tracked, \
+                patch.object(ship.tarfile, "open"), patch.object(common, "git", return_value={}):
+            ship.package(set(), Path(tmp) / "plain.tar.gz")
+            self.assertFalse(any("civilization_books" in call.args for call in tracked.call_args_list))
+            ship.package(set(), Path(tmp) / "books.tar.gz", runs)
+            tracked.assert_any_call("civilization_books", include_new=False)
 
 
 class External(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cfg = tomllib.loads((common.HERE / "configs/qwen3-s-books.toml").read_text(encoding="utf-8"))
-        cls.tok = tokenizer.load(books.tokenizer_name(cfg, common.stats()["version"]))
+        cls.tok = tokenizer.load(tokenizer.for_config(cfg, common.stats()["version"]))
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

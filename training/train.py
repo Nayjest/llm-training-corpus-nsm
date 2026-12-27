@@ -52,7 +52,7 @@ it changes a run whose config leaves it out):
                       seed (`pool.FIXED`) read K times an epoch, so every
                       type comes as often as in a run on the release and a
                       story K times less often; `weights` still overrides
-  [books] enabled     read the local training manifest, use BookSchedule
+  [books] enabled     read the bundled training manifest, use BookSchedule
                       for the fixed epochs, and evaluate held-out passages
                       after chat (training/README.md, External books)
   [train] plateau     {patience, min_gain, max_steps}: how long to train is
@@ -373,11 +373,11 @@ def main() -> None:
     if use_books:
         if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
             ap.error("the book schedule needs a fixed number of epochs")
-        cfg["name"] += "-" + book_cfg.get("schedule", "ordered")
+        cfg["name"] = common.run_name(cfg)
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
-    tok_name = books.tokenizer_name(cfg, version) if use_books else tokenizer.for_data(d, version)
+    tok_name = tokenizer.for_config(cfg, version)
     tok = tokenizer.load(tok_name)
     eos = data.eos_id(tok)
     layouts = d.get("layouts")

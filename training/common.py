@@ -31,6 +31,12 @@ CHAT_TEMPLATE = """{% for message in messages %}<|{{ message.role }}|>
 {% endif %}"""
 
 
+def run_name(cfg: dict) -> str:
+    """The trainer and the cloud agent must agree on the output folder."""
+    books = cfg.get("books", {})
+    return cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+
+
 def load_env() -> None:
     """KEY=VALUE lines of training/.env into the environment (the HF token)."""
     path = HERE / ".env"

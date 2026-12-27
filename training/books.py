@@ -1,4 +1,4 @@
-"""Read the local civilization_books training index and measure the current BPE.
+"""Read the bundled civilization_books training index and measure the current BPE.
 
     python -m training.books training/configs/qwen3-s-books.toml
     python -m training.books training/configs/qwen3-s-books.toml --passages training/external/passages.jsonl
@@ -111,7 +111,7 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
 def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
     """Only selected, eligible clean files. The split is independent of model,
     schedule, seed and manifest order. Equal passages always stay together."""
-    root = Path(os.environ.get("NSM_BOOKS_ROOT", common.HERE / "external/books")).resolve()
+    root = Path(os.environ.get("NSM_BOOKS_ROOT", common.REPO / "civilization_books")).resolve()
     manifest = inside(root, cfg.get("manifest", "quality/training.jsonl"))
     portion = float(cfg.get("holdout", 0.02))
     minimum = int(cfg.get("min_tokens", 64))
@@ -194,19 +194,10 @@ def reading(rows: list[dict], held: list[data.Chunk], tok, context: int) -> list
     return recs
 
 
-def tokenizer_name(cfg: dict, version: str) -> str:
-    """Optionally pin the already published BPE for every arm, including none."""
-    d = cfg["data"]
-    pinned = cfg.get("books", {}).get("tokenizer_version")
-    if pinned:
-        return tokenizer.name_of(d["vocab"], pinned, d.get("names", True), tokenizer.digits_of(d.get("digits")))
-    return tokenizer.for_data(d, version)
-
-
 def measure(cfg: dict, passages: Path | None = None) -> dict:
     d, context = cfg["data"], cfg["model"]["context"]
     dataset = common.dataset(d["languages"], ["train"])
-    name = tokenizer_name(cfg, dataset["version"])
+    name = tokenizer.for_config(cfg, dataset["version"])
     tok = tokenizer.load(name)
     vocabulary, costs = {}, {}
     for lang in d["languages"]:
