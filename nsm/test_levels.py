@@ -115,6 +115,25 @@ def card_matches(plain: str) -> dict[str, list[tuple[int, int]]]:
     return found
 
 
+def english(lang: Language, kind: str, r, text: str) -> str:
+    """The English of a record with two languages: a word of another
+    language («war», «son») is no English card word."""
+    if kind == "translate":
+        from nsm.core import translate
+        from nsm.test_translate import parts
+        told = parts(lang.code, r, text)
+        if r.shape in translate.WORDED or r.shape == "say":   # the quoted is a mention
+            told = told[:1] + told[2:]
+        return "\n".join(said for code, said in told if code == lang.code)
+    if kind == "conversation" and r.switch:
+        from nsm.core import conversation
+        ask = conversation.asking(lang, r)[0]
+        first = conversation.switched(lang, r)
+        cut = [i for i in (text.find(ask), text.find(first[0][3]) if first else -1) if i >= 0]
+        return text[:min(cut)] if cut else text
+    return text
+
+
 @functools.cache
 def records() -> list[tuple[str, int, str]]:
     """Every English one-pass record, word record and some talks: the
@@ -125,7 +144,8 @@ def records() -> list[tuple[str, int, str]]:
     for module, ids in ONE_PASS:
         kind = module.__name__.rsplit(".", 1)[1]
         if kind != "spelling":
-            found += [(kind, level_of(ids(r)), text) for r, text in module.records(lang)]
+            found += [(kind, level_of(ids(r)), english(lang, kind, r, text))
+                      for r, text in module.records(lang)]
     # the word a spelling record asks about is a mention in any case
     found += [("spelling", level_of(IDS["spelling"](r)),
                re.sub(re.escape(r.word), "“”", text, flags=re.I) if r.word else text)
