@@ -125,16 +125,28 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         there = Path(tmp)
         extract(sha, there)
-        jobs = [(root, lang) for lang in langs for root in (there, REPO)]
+        # a language the base has no folder for is new: told here only
+        new = {lang for lang in langs if not (there / "nsm" / "langs" / lang).is_dir()}
+        jobs = [(root, lang) for lang in langs for root in (there, REPO)
+                if not (root is there and lang in new)]
         with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
             made = list(pool.map(lambda job: sample(job[0], job[1], a.each), jobs))
     samples = {(root is REPO, lang): text for (root, lang), text in zip(jobs, made)}
+    samples.update({(False, lang): None for lang in new})
 
     print(f"against {a.base} ({sha[:9]}), {a.each} records of every kind, "
           f"seed {SEED}, in {time.perf_counter() - start:.0f}s:")
     differ = failed = False
     for lang in langs:
         base, here = samples[False, lang], samples[True, lang]
+        if lang in new and here is not None:
+            kinds = records(here, lang)
+            print(f"{lang}: new, {len(kinds)} kinds, {sum(map(len, kinds.values()))} records")
+            differ = True
+            if a.out:
+                a.out.mkdir(parents=True, exist_ok=True)
+                (a.out / f"here-{lang}.txt").write_text(here, encoding="utf-8", newline="\n")
+            continue
         if base is None or here is None:
             print(f"{lang}: fails {'here' if here is None else 'at the base'}")
             failed = True
