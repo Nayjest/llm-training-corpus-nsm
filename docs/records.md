@@ -1089,12 +1089,16 @@ people, and a question about the chat quotes each earlier question in
 the language it was asked in:
 
 ```text
-> Можна далі англійською?
-< OK.
-> Is the capital of Mozambique Buenos Aires?
-< No, Maputo is.
-> Remind me what we talked about.
-< First you asked “Келлі має собаку?” and last “Is the capital of Mozambique Buenos Aires?”
+> 71 + 74 =?
+< 1 + 4 = 5, 70 + 70 = 140, 140 + 5 = 145. Отже, 145.
+> Що означає слово «їжа»?
+< Щось одного виду. Люди їдять це. Якщо хтось довго не їсть, ця людина не може жити.
+> cuanto es 24 : 8
+< 3.
+> ¿De qué hablamos?
+< Primero me preguntaste «71 + 74 =?», y al final, «cuanto es 24 : 8».
+> ¡Muchas gracias!
+< ¡No hay de qué!
 ```
 
 `nsm.validate` finds the request and its reply where the chat asks for
@@ -1120,16 +1124,16 @@ text, on a line of its own, or after it:
 
 ```text
 > Переклади цей текст польською.
-Лаура мріяла керувати літаком, коли виросте. Запитала дідуся: «Що треба, щоб керувати літаком?» Дідусь сказав їй: «Треба довго вчитися, багато років». Тож вона почала щодня читати книжки.
-< Laura marzyła, że kiedy dorośnie, będzie pilotować samolot. Zapytała dziadka: „Co trzeba zrobić, żeby pilotować samolot?” Dziadek powiedział jej: „Trzeba się długo uczyć, wiele lat”. Dlatego Laura zaczęła codziennie czytać książki.
-> Чому Лаура почала щодня читати книжки?
-< Бо Лаура мріяла керувати літаком, коли виросте.
+Увечері Рената з'їла грушу на вечерю й почистила зуби. Тоді вона лягла спати.
+< Wieczorem Renata zjadła gruszkę na kolację i umyła zęby. Później poszła spać.
+> А потім?
+< Рената лягла спати.
 ```
 
 ```text
-Kirk had a book. Edith did not know where it was. Kirk told her where the book was.
+Antonio had four candies. He ate three candies.
 > Translate that into Polish.
-< Kirk miał książkę. Edith nie wiedziała, gdzie jest książka. Kirk powiedział jej, gdzie jest książka.
+< Antonio miał cztery cukierki. Zjadł trzy cukierki.
 ```
 
 Half the translated texts are then asked one of the scene's questions
@@ -1138,8 +1142,8 @@ text was in, as above. A third shape asks of one question or answer of
 the scene in quotes, which is translated and not answered:
 
 ```text
-> Переклади «Why did Ross start reading books every day?» українською.
-< Чому Росс почав щодня читати книжки?
+> Переклади «Toni has it.» українською.
+< У Тоні.
 ```
 
 Each language names the others in its grammar's `translate:
@@ -1161,12 +1165,12 @@ cards of a language share is asked in neither way, nor one in another
 script than the language's own («ASCII»).
 
 ```text
-> Explain the Spanish word “año”.
-< Year. A long time of very many days, one day after another. In this time, there is a time when it is cold, there is a time when it is warm. After this time, there is another time like it, the same things happen in it.
+> Explain the Spanish word “cuarto”.
+< Quarter. A half of a half of something.
 ```
 
 ```text
-> W jakim języku jest to zdanie: „Is Michael hungry?”
+> W jakim języku jest to zdanie: „Ivey has it”?
 < Po angielsku.
 ```
 
@@ -1181,12 +1185,11 @@ every story and talk, so each answer is the other telling's answer to
 the same question:
 
 ```text
-У Діни була чашка. Маріо довго шукав її. До того Діна сховала її, тому Маріо не міг бачити її й не знав, де була чашка. Але він знайшов її й зітхнув із полегшенням.
-> Чому Маріо не міг бачити чашки? Відповідь дай англійською.
-< Because Dina hid the cup.
-> Хто довго шукав чашку?
-< Mario.
-…
+Уранці Еміліо прокинувся. Він умився й з'їв сливу на сніданок. До того він одягнувся.
+> Еміліо прокинувся. Що було потім? Відповідь дай англійською.
+< Emilio washed his face.
+> Якого кольору слива?
+< We don't know.
 ```
 
 ## Relations
