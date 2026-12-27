@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import random
 import re
+import unicodedata
 import zlib
 from array import array
 from bisect import bisect_right
@@ -382,3 +383,65 @@ def _undone(lang: Language, line: str, near: tuple[re.Pattern, ...],
             if lang._euphonic(back) == line:
                 line = back
     return line
+
+
+# --- the same people in two languages ----------------------------------------
+
+def same_key(lang: Language, name: str) -> str:
+    """A name as Latin letters write it, accents left out: how a name is
+    found in another language's list. The letters come from the
+    grammar's `translate: latin`; a language with none writes in Latin."""
+    latin = lang.translate.get("latin", {})
+    written = "".join(latin.get(c, c) for c in name.lower())
+    return "".join(c for c in unicodedata.normalize("NFD", written)
+                   if unicodedata.category(c) != "Mn")
+
+
+def same_names(a: Language, b: Language) -> dict[str, list[tuple[dict, dict]]]:
+    """First names both languages list, by gender: (a's entry, b's entry),
+    the same name as each list writes it («Адам» and "Adam", «Inés» and
+    «Інес»). Only names neither language holds out, so a record told of
+    them stays out of `probe` in both."""
+    key = (id(a), id(b))
+    if key not in _SAME:
+        found: dict[str, list[tuple[dict, dict]]] = {"m": [], "f": []}
+        mine, theirs = pools(a)[0], pools(b)[0]
+        for g in found:
+            other: dict[str, dict] = {}
+            for entry in theirs.first[g] + theirs.rare[g]:
+                other.setdefault(same_key(b, entry["name"]), entry)
+            found[g] = [(entry, other[k]) for entry in mine.first[g] + mine.rare[g]
+                        if (k := same_key(a, entry["name"])) in other]
+        _SAME[key] = (a, b, found)        # the languages kept, so the ids are their own
+    return _SAME[key][2]
+
+
+_SAME: dict[tuple[int, int], tuple[Language, Language, dict]] = {}
+
+
+def told_both(a: Language, text_a: str, b: Language, text_b: str,
+              rng: random.Random) -> tuple[str, str]:
+    """Two marked texts of the same scene told of the same people, each in
+    its own language: for each slot a first name both languages list
+    (`same_names`), in each language's own forms, and no surname or
+    title, which a translation would have to carry over."""
+    table = same_names(a, b)
+    taken_a: set[str] = set()
+    taken_b: set[str] = set()
+    people_a: dict[int, Called] = {}
+    people_b: dict[int, Called] = {}
+    for slot in slots(text_a + "\n" + text_b):
+        choices = table[a.names[slot]["gender"]]
+        for _ in range(TRIES):
+            entry_a, entry_b = choices[rng.randrange(len(choices))]
+            if not (_forms_of(entry_a) & taken_a or _forms_of(entry_b) & taken_b):
+                break
+        else:
+            raise ValueError("no name pair left that shares no form with the others")
+        taken_a |= _forms_of(entry_a)
+        taken_b |= _forms_of(entry_b)
+        said_a = declined(a, "{first}", {"first": entry_a})
+        said_b = declined(b, "{first}", {"first": entry_b})
+        people_a[slot] = Called(said_a, said_a)
+        people_b[slot] = Called(said_b, said_b)
+    return told(a, text_a, people_a), told(b, text_b, people_b)

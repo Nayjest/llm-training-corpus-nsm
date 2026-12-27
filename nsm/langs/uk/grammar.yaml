@@ -3644,3 +3644,22 @@
         progressions_words:
           words: ["Яке число буде далі: {seq}?", "Числа йдуть так: {seq}. Яке наступне?"]
           digits: ["Яке число буде далі: {seq}? Відповідай словами.", "Назви словами наступне число: {seq}."]
+  translate:
+    # records with two languages (core/translate.py): a scene told in one
+    # language, then again in another. `latin` — how a name of this
+    # language is written in Latin letters (as the passport rules of 2010
+    # write it), to find the same name in another language's list
+latin: {а: a, б: b, в: v, г: h, ґ: g, д: d, е: e, є: ie, ж: zh, з: z, и: y, і: i, ї: i, й: i, к: k, л: l, м: m, н: n, о: o, п: p, р: r, с: s, т: t, у: u, ф: f, х: kh, ц: ts, ч: ch, ш: sh, щ: shch, ь: "", ю: iu, я: ia, "'": "", "’": ""}
+    # each language as this one names it: `in` — «скажи англійською»,
+    # «переклади англійською»; `of` — «англійське слово»
+    languages:
+      uk: {in: українською, of: українське}
+      en: {in: англійською, of: англійське}
+      es: {in: іспанською, of: іспанське}
+      pl: {in: польською, of: польське}
+    # the request before the text, on a line of its own
+    ask: ["Переклади {in}.", "Переклади цей текст {in}.", "Переклади, будь ласка, {in}.", "Можеш перекласти це {in}?"]
+    # the request after the text
+    after: ["Переклади це {in}.", "А як це буде {in}?", "Скажи те саме {in}."]
+    # one sentence asked of, in quotes
+    say: ["Як перекласти «{s}» {in}?", "Як сказати {in} «{s}»?", "Переклади «{s}» {in}."]

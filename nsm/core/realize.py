@@ -240,6 +240,9 @@ class Language:
     hello: dict = field(default_factory=dict)        # a chat opened with no text
     known: dict = field(default_factory=dict)        # questions with no text (core/known.py)
     about: dict = field(default_factory=dict)        # what it knows of a thing (core/about.py)
+    # records with two languages (core/translate.py): each language as this one names it,
+    # the requests, and how its names are written in Latin letters
+    translate: dict = field(default_factory=dict)
     # a conversation (core/conversation.py) says nothing of its own: its
     # parts are other types' records, its greeting and closer `hello`'s
     conversation: dict = field(default_factory=dict)
@@ -330,7 +333,8 @@ class Language:
                    chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
-                   about=grammar.get("about", {}), conversation=grammar.get("conversation", {}))
+                   about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),
+                   translate=grammar.get("translate", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:

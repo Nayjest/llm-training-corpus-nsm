@@ -3629,3 +3629,19 @@
         progressions_words:
           words: ["Jaka liczba jest następna: {seq}?", "Liczby idą tak: {seq}. Co będzie dalej?"]
           digits: ["Jaka liczba jest następna: {seq}? Odpowiedz słownie.", "Podaj słownie następną liczbę: {seq}."]
+  translate:
+    # records with two languages (core/translate.py): a scene told in one
+    # language, then again in another. Each language as this one names
+    # it: `in` — „powiedz po angielsku”, `into` — „przetłumacz na
+    # angielski”, `of` — „angielskie słowo”
+    languages:
+      uk: {in: po ukraińsku, into: na ukraiński, of: ukraińskie}
+      en: {in: po angielsku, into: na angielski, of: angielskie}
+      es: {in: po hiszpańsku, into: na hiszpański, of: hiszpańskie}
+      pl: {in: po polsku, into: na polski, of: polskie}
+    # the request before the text, on a line of its own
+    ask: ["Przetłumacz to {into}.", "Przetłumacz ten tekst {into}.", "Możesz to przetłumaczyć {into}?"]
+    # the request after the text
+    after: ["Przetłumacz to {into}.", "Jak to brzmi {in}?", "Powiedz to samo {in}."]
+    # one sentence asked of, in quotes
+    say: ["Jak przetłumaczyć „{s}” {into}?", "Przetłumacz „{s}” {into}.", "Jak przełożyć „{s}” {into}?"]
