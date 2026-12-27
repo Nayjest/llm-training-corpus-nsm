@@ -352,7 +352,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         if kind in types:
             module = importlib.import_module(f"nsm.core.{kind}")
             items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text,
-                                   draw=getattr(r, "draw", "")),
+                                   draw=getattr(r, "draw", ""), tags=getattr(r, "tags", frozenset())),
                               seeded(base, kind, j, "names"), naming.KIN.get(kind, ""))
                       for j, (r, text) in enumerate(module.records(marked)[:each or None])]
     if "words" in types:                     # one pass, with seeds of its own

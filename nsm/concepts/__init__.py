@@ -735,6 +735,12 @@ def about_ids(r) -> set[str]:
     return ids
 
 
+def translate_ids(t) -> set[str]:
+    """What a translation says: its scene, and that the words of one
+    language say the same as the other's."""
+    return set(t.ids)
+
+
 def conversation_ids(c) -> set[str]:
     """What a conversation says: what each record it tells says, and its
     greeting and closer."""
@@ -1102,4 +1108,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
-       "conversation": conversation_ids}
+       "conversation": conversation_ids, "translate": translate_ids}
