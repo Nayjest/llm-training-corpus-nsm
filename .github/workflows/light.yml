@@ -27,7 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # what the two checks read: no datasets, and of the runs only run.json
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /training/
+            /experiments/
+            !/training/runs/*/*
+            /training/runs/*/run.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

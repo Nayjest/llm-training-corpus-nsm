@@ -71,16 +71,18 @@ Four workflows in `.github/workflows/` run on GitHub:
 
 | Workflow | When | What | Time |
 |---|---|---|---|
-| `ci.yml` | every pull request | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
-| `output.yml` | every pull request | `python -m nsm.diff` against the base, on Python 3.10 | about 1 min |
+| `ci.yml` | a pull request that changes more than `training/`, `experiments/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it; two jobs, half of the steps each | about 5 min |
+| `output.yml` | a pull request that changes `nsm/` | `python -m nsm.diff` against the base, on Python 3.10 | 5–10 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 | `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |
 
 `nsm.ci` is the part of `nsm.check` that takes seconds: every test module
 (found as `python -m unittest` finds it, so a new one needs no list),
 the audit, the concept cards, pyflakes, the closure audit and twenty
-`defrule` records, as many at a time as there are processors. It takes
-about a minute on a desktop.
+`defrule` records, as many at a time as there are processors, the longest
+first. CI runs it as two jobs, `--shard 1/2` and `--shard 2/2`, that share
+the steps out by the seconds listed in `nsm/ci.py`; each step is in exactly
+one, and a new test module needs no entry there.
 
 `nsm.diff` makes a fixed sample twice, in this checkout and in the other
 commit's `nsm/`: ten records of every kind, every story scenario among

@@ -6,9 +6,9 @@
 # With the label "same output" on the pull request, a difference fails it:
 # that is the guard for a refactor.
 #
-# Only the generator (nsm/) and the released datasets can change the output,
-# so a pull request that touches neither starts nothing here; nor does a
-# draft, until it is marked ready for review. Six languages, each sampled at
+# Only the generator (nsm/) can change the output: the sample is made from
+# nsm/ alone and reads no released dataset. So a pull request that leaves it
+# alone, a release too, starts nothing here; nor does a draft, until it is marked ready for review. Six languages, each sampled at
 # the base and with the change, take about fifteen minutes.
 name: Output
 
@@ -17,7 +17,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
     paths:
       - "nsm/**"
-      - "datasets/**"
 
 concurrency:
   group: output-${{ github.event.pull_request.number }}
@@ -37,6 +36,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /nsm/
       - name: Fetch the base commit
         run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
       - uses: actions/setup-python@v5

@@ -1,12 +1,13 @@
 # The quick checks, on every pull request that is ready for review: about
-# three minutes. The validator, the release, the guess and the capacity are
+# five minutes, in two jobs that share the steps out (nsm/ci.py). The validator, the release, the guess and the capacity are
 # in full.yml.
 #
 # What this checks (nsm/ and explorer/: their tests, pyflakes and the docs
 # in README.md, datasets/ and docs/) is not in training/ or experiments/:
 # their tests need torch and are run where they are written. A pull request
-# that changes only those folders starts light.yml instead. A draft starts
-# nothing: mark it ready for review when it is done.
+# that changes only those folders starts light.yml instead. Nor does one that
+# changes only docs/proposals/: a record of what was planned, which no check
+# reads. A draft starts nothing: mark it ready for review when it is done.
 name: CI
 
 on:
@@ -15,6 +16,7 @@ on:
     paths-ignore:
       - "training/**"
       - "experiments/**"
+      - "docs/proposals/**"
   workflow_dispatch:
 
 concurrency:
@@ -26,12 +28,24 @@ permissions:
 
 jobs:
   checks:
-    name: Tests and audits
+    name: Tests and audits (${{ matrix.shard }}/2)
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false            # what fails in one half says nothing of the other
+      matrix:
+        shard: [1, 2]
     steps:
+      # training/runs is most of the repository, and only each run's run.json
+      # is read here (training/check_digits.py)
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/training/runs/*/*
+            /training/runs/*/run.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -63,7 +77,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: python -m nsm.version --since "$BASE"
       - name: Tests, audits, concept cards, pyflakes
-        run: python -m nsm.ci
+        run: python -m nsm.ci --shard ${{ matrix.shard }}/2
       - name: The concept cards are committed as drawn
         run: |
           git diff --exit-code --stat -- docs || {
