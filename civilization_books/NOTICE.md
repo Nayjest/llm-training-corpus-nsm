@@ -1,9 +1,9 @@
 # Civilization books
 
-The [training manifest](quality/training.jsonl) is the quality-filtered
-index of the collection. Only the files named by `clean_path` are input
-to training. Paths to raw editions and review material describe the
-upstream collection and are not needed here.
+Only [training files](quality/training.jsonl) supply training text. The
+[evaluation files](quality/held.jsonl) and [reading questions](quality/reading.jsonl)
+are reserved for scoring. See the [revision notes](REVISIONS.md) for all
+five manifests and the [sampling record](SAMPLING.md) for quality checks.
 
 The [attribution table](quality/attribution.tsv) keeps the source credits,
 edition, translators, links, license information and processing notes for
@@ -35,8 +35,8 @@ and evaluation procedure.
 
 See the [original targets](civilization_books.md), [coverage review](COVERAGE.md),
 [reading guide](READING.md), [sampling results](SAMPLING.md) and
-[edition catalog](quality/catalog.tsv). Only the training manifest is
-selected by the two book configs. Other texts under study/ have their
+[edition catalog](quality/catalog.tsv). Only the training manifest supplies
+optimizer targets. Other texts under study/ have their
 own [study index](quality/study.jsonl) and are excluded by default.
 Catalog-only entries have an empty clean path. There is no bulk inclusion
 of downloads, unreviewed archive uploads or local caches.
@@ -65,3 +65,19 @@ Service discussions and a post-event critique, with the original dates.
 The URLs for all six sources appear in its training entry. The case
 omits current advisories, illustrations, seals and third-party material.
 See the [NWS information policy](https://www.weather.gov/disclaimer).
+
+## Changes and attributions
+
+See the [source notes](quality/source_notes.tsv) for edition-specific
+notes in the source language, [German word edits](quality/edits-de.tsv),
+[Shevchenko sources](quality/shevchenko.tsv) and the [Franko collation](quality/franko.tsv).
+The source notices, catalog and editorial notes are outside the text inputs.
+
+The ABC of EU Law by Klaus-Dieter Borchardt, European Union, 2023,
+is reproduced in selected translations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+EU & ME, European Commission, Directorate-General for Communication,
+is reused with credit to the European Union under the notices on the
+linked national editions and [Decision 2011/833/EU](https://eur-lex.europa.eu/eli/dec/2011/833/oj/eng).
+Only selected narrative sections are included. Images, exercises,
+navigation and ancillary matter were removed. The publications reflect
+their dates of issue. These selections carry no endorsement by the EU.

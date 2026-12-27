@@ -43,22 +43,43 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     import tomllib
     from training import pool, tokenizer
     version = common.stats()["version"]
-    with_books = False
+    book_files = set()
     pools = set()
     for run in runs:
         if run.get("command"):
             continue
         cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
-        with_books = with_books or cfg.get("books", {}).get("enabled", False)
+        books = cfg.get("books", {})
+        if books.get("enabled"):
+            # Ship the exact selected manifests and credits. Historical and
+            # study texts remain in the checkout, outside the cloud archive.
+            root = REPO / "civilization_books"
+            wanted = {"NOTICE.md", "quality/attribution.tsv", "quality/source_notes.tsv",
+                      "logs/chemistry-notice.txt"}
+            if books.get("reading_index"):
+                wanted.add(books["reading_index"])
+            for key, default in (("manifest", "quality/training.jsonl"), ("held_manifest", "quality/held.jsonl")):
+                name = books.get(key, default)
+                if not (root / name).resolve().is_relative_to(root.resolve()):
+                    raise ValueError(f"book manifest outside collection: {name}")
+                wanted.add(name)
+                for row in common.read_jsonl(root / name):
+                    wanted.add(row["clean_path"])
+                    credit = f"partners/pl/notices/{row['document_id']}.txt"
+                    if (root / credit).is_file():
+                        wanted.add(credit)
+            book_files.update("civilization_books/" + path for path in wanted)
         d = cfg["data"]
         if d.get("pool"):
             pool.ensure(d["languages"], int(d["pool"]))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
-    if with_books:
-        # A local collector may have other editions, research files and raw downloads here.
-        files += tracked("civilization_books", include_new=False)
+    if book_files:
+        missing = book_files.difference(tracked("civilization_books", include_new=False))
+        if missing:
+            raise ValueError(f"book files missing from Git: {sorted(missing)[:3]}")
+        files.extend(sorted(book_files))
     if any(run.get("command") for run in runs):
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")

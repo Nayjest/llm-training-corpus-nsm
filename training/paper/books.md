@@ -1,95 +1,81 @@
-# From NSM to books
+# From NSM to unfamiliar prose
 
-## Question
+## Pilot question
 
-Does learning the NSM concepts in order help a model reason from
-unfamiliar prose? An answer has to follow from the passage given with
-the question. A lower perplexity alone shows only that the text became
-more predictable.
+How much NSM accuracy is retained when a small, bounded share of packed
+rows is replaced by multilingual reading passages? A short run can test
+integration. Transfer to independent reasoning requires further controls
+and a larger benchmark.
 
-## Comparison
+## Fixed comparisons
 
-Run [S](../configs/qwen3-s-books.toml) first, then
-[M](../configs/qwen3-m-books.toml). Use the same datasets, tokenizer,
-held-out passages and owner questions for all arms, first with seed 0,
-then with 1 and 2. Compare final weights after chat. Keep the existing
-valid and probe evaluation, including the per-language results, and
-report each seed. Reject an arm if either accuracy falls below its
-matched control in any language or in the mean. Retain the NSM-only
-default until this check passes.
-
-Each run uses the ten-epoch chat recipe, with all six languages of
-datasets 0.19.0. Hold NSM exposure fixed. The same seed gives each book
-arm the same passages and NSM layouts. Books take up to 30% of main
-text targets. Equal token budgets can repeat passages in a smaller
-language. Record both draws and distinct chunks. More draws from an
-NSM pool likewise add tokens without adding new kinds of reasoning.
-Report steps including chat. Extra training and the longer learning
-rate schedule are possible explanations for a difference from
-`none`. A causal claim of transfer would also need a compute-matched
-control.
-
-| `--book-schedule` | Order before the common chat phase |
-|---|---|
-| `none` | Shuffled NSM only. Score the same held-out books. |
-| `levels` | NSM by concept level on the first pass, then shuffled NSM. |
-| `mixed` | Shuffled NSM and shuffled passages interleaved throughout. |
-| `books_first` | All selected passages shuffled, then all NSM passes. |
-| `staged` | One shuffled NSM pass, shuffled passages with NSM replay, then NSM alone. |
-| `ordered` | One NSM pass by level, then passages with NSM replay in order of increasing unfamiliarity, then NSM alone. |
-
-The two staged arms reserve the last tenth of NSM rows for the return
-to NSM. In `ordered` the bound on unseen word forms rises in five
-percentage point bands, with shuffled ties. With just one epoch the
-first tenth of NSM rows serves as the opening phase. Contrast `ordered`
-with `staged` for difficulty, `levels` with `none` for NSM levels alone,
-and `staged` with `books_first` and `mixed` for placement.
+Use the S config first. Run the none and mixed schedules on the same
+release with the same seed. These schedules use the same NSM order and
+layout draws. Mixed replaces complete rows at regular intervals. This
+holds the batch shapes, optimizer steps, learning-rate schedule and chat
+budget fixed. It changes NSM exposure. Comparing equal NSM exposure is a
+separate question. M and curriculum ablations are follow-ups.
 
 ```sh
-# Run from the repository root. Enable the fixed questions for the reading comparison.
-for size in s m; do
-  for seed in 0 1 2; do
-    for order in none levels mixed books_first staged ordered; do
-      python -m training.train "training/configs/qwen3-$size-books.toml" --book-schedule "$order" --seed "$seed"
-    done
-    python -m training.book_report "qwen3-$size-books" --seed "$seed"
-  done
-done
+python -m training.books training/configs/qwen3-s-books.toml --out training/checkpoints/book-costs.json --draws training/checkpoints/draws.tsv
+python -m training.train training/configs/qwen3-s-books.toml --book-schedule none --seed 0
+python -m training.train training/configs/qwen3-s-books.toml --book-schedule mixed --seed 0
+python -m training.book_report qwen3-s-books --seed 0
 ```
 
-## Input measurements
+One seed is a screen. Repeat the same pair with seeds 1 and 2, then use
+```sh
+python -m training.book_report qwen3-s-books --seeds 0 1 2 --margin-pp 1
+```
 
-The [quality-filtered training index](../../civilization_books/quality/training.jsonl) yielded 291
-documents from 188 books. Of 167,223 chunks, 167,178 contain a word
-and 64–510 content tokens. We reserved 3,354 and left 163,824 for
-sampling. Tokens per word exclude separators. For NSM we counted
-train records that fit, and for books we counted the whole selected
-text before the minimum length filter. See [measurements and hashes](book-costs.json).
+The proposed noninferiority margin is one percentage point on valid
+and probe accuracy, for the mean and each language. Report each paired
+difference. For each metric use the mean and a two-sided 95% Student t
+interval with two degrees of freedom. An interval wholly below the
+negative margin indicates loss. A lower endpoint at or above that
+threshold supports retention. Keep the control when intervals straddle
+the threshold. Three seeds offer limited precision. Intervals are per
+metric and the report gives no joint confidence guarantee.
+A fixed-row comparison refuses unequal final step counts. The optional
+ordered, staged, books_first and levels schedules are exploratory.
+Ordered and levels use only the first tenth for their opening phase in
+a one-epoch smoke run. Use ten epochs for the intended curriculum.
 
-| language | NSM tokens/word | book tokens/word | ratio | usable chunks | held out | NSM dropped |
-|---|---:|---:|---:|---:|---:|---:|
-| de | 3.10 | 3.17 | 1.02 | 99.983% | 232 | 215 |
-| en | 1.85 | 2.28 | 1.24 | 99.971% | 1,967 | 61 |
-| es | 1.90 | 2.25 | 1.18 | 99.990% | 203 | 62 |
-| fr | 2.94 | 2.92 | 0.99 | 99.984% | 369 | 374 |
-| pl | 2.19 | 2.70 | 1.24 | 100.000% | 295 | 58 |
-| uk | 2.27 | 2.93 | 1.29 | 99.922% | 288 | 58 |
+## Inputs and split
 
-The highest ratio was 1.29. We kept `bpe8k-d0.18.0-chat-digits`
-unchanged. Its merges were learned before German and French entered
-the release. Both languages cost more tokens per NSM word and lose
-more NSM records at 512, even in the control. Compare each language
-against itself. If a later collection exceeds about twice the
-NSM cost per word, test a separate 8,192-token candidate with at most
-one third of its training text from training passages. Compare the
-NSM mean length and the count dropped at context 512 in every language
-before considering a change.
+Use the [training](../../civilization_books/quality/training.jsonl)
+and [evaluation](../../civilization_books/quality/held.jsonl) manifests.
+All editions and translations of a held work are barred from training.
+Grouping exact passages also protects against unchanged duplicate chunks.
+Paraphrases and unrecorded related editions can still overlap.
+The [reading check](../../civilization_books/quality/reading.jsonl)
+uses 24 assistant-authored literal questions grounded in authentic
+excerpts from 12 held files, two per language. Each file has two
+questions. This checks retrieval and format following. It is too small
+to measure general reading ability. Report exact answers, held-out
+perplexity and NSM accuracy separately.
 
-## Results to report
+The existing six-language 8,192-token BPE was trained on NSM data.
+The [measurement file](book-costs.json) records the release, tokenizer,
+input checksums, usable passages and evaluation counts. Each content
+span has 64–510 tokens and at least one word. Target counts below include
+one closing token per chunk. The references for the [draw audit](../../civilization_books/quality/draws.tsv)
+are 480 million pre-replacement NSM targets, seed 0, two passes at most
+and 5% per work or pooled group per language. The sampler leaves 2% of
+the work cap for chunk rounding when enough groups are available.
+For tiny smoke budgets one indivisible chunk can exceed the nominal
+work fraction. The minimum feasible language capacity bounds every
+language equally. The audit simulates sampling and runs no optimizer.
 
-For each size and seed the comparison command prints final valid and
-probe accuracies and their changes in percentage points, reading
-answers right over questions asked, and held-out token perplexity.
-Read changes against the spread across seeds. The full training and
-owner-written reading evaluations are pending. Short pipeline checks
-cannot establish that reasoning transfers or that NSM accuracy holds.
+| Language | Train files | Held files | Train targets | Held targets | NSM tokens/word | Book tokens/word | Ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| de | 33 | 2 | 5,438,668 | 101,690 | 1.97 | 2.37 | 1.21 |
+| en | 61 | 2 | 12,550,674 | 124,875 | 1.87 | 2.18 | 1.17 |
+| es | 48 | 2 | 6,720,013 | 268,187 | 1.95 | 2.25 | 1.15 |
+| fr | 36 | 2 | 8,267,178 | 80,389 | 1.96 | 2.34 | 1.19 |
+| pl | 41 | 2 | 8,804,282 | 93,099 | 2.28 | 2.82 | 1.24 |
+| uk | 33 | 2 | 3,856,187 | 71,652 | 2.39 | 2.93 | 1.23 |
+
+
+The earlier optimizer checks used a different corpus and a within-book
+split. They provide no scores for this protocol.

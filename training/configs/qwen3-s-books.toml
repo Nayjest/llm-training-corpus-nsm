@@ -37,10 +37,12 @@ share = 0.05
 
 [books]
 enabled = true
-tokenizer_version = "0.18.0"
 manifest = "quality/training.jsonl"
-schedule = "ordered"
-share = 0.30
-holdout = 0.02
+held_manifest = "quality/held.jsonl"
+schedule = "mixed"
+share = 0.05
+max_passes = 2
+max_work_share = 0.05
+fixed_rows = true
 min_tokens = 64
-# questions = "external/questions.jsonl"
+reading_index = "quality/reading.jsonl"

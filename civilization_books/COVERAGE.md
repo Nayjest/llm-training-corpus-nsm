@@ -2,16 +2,20 @@
 
 This review started with 374 documents representing 255 works, including editions held for research. The [evidence table](quality/evidence.tsv) records two passages per topic. Character offsets start at zero in the UTF-8 decoded text. They are pointers for inspection. Mentions do not measure competence or imply comprehensive coverage.
 
-The review added 12 books or chapter selections and one historical forecasting case, totalling 534,489 words. The [reading guide](READING.md) links to the selections. The [catalog](quality/catalog.tsv) distinguishes three sets.
+The initial review added 12 books or chapter selections and one historical forecasting case, totalling 534,489 words. The subsequent [revision](REVISIONS.md) added 151 texts and separated the collection into five manifests. This table counts each work once within a row. A work can have both archival and active editions. The numbers in the totals count it only once.
 
-| Set | Works | Work and language pairs | Files | Ukrainian files |
-|---|---:|---:|---:|---:|
-| Default training | 188 | 227 | 291 | 72 |
-| Additional study material | 12 | 12 | 12 | 3 |
-| Catalog only | 68 | 77 | 84 | 19 |
-| Total surveyed | 268 | 316 | 387 | 94 |
+| Scope | Works or cases | Language pairs | Documents | Ukrainian | Words |
+|---|---:|---:|---:|---:|---:|
+| Training | 215 | 230 | 252 | 33 | 18,989,854 |
+| Evaluation only | 11 | 12 | 12 | 2 | 294,023 |
+| Historical | 70 | 78 | 85 | 57 | 10,131,686 |
+| Extended | 48 | 61 | 93 | 3 | 15,252,383 |
+| Study | 12 | 12 | 12 | 3 | 531,318 |
+| All texts in the PR | 341 | 387 | 454 | 98 | 45,199,264 |
+| Catalog only | 68 | 77 | 84 | 19 | 8,715,389 |
+| Total surveyed | 409 | 464 | 538 | 117 | 53,914,653 |
 
-The repository includes 303 texts. The default [training manifest](quality/training.jsonl) gained 121 documents. The separate [study manifest](quality/study.jsonl) contains noncommercial or share-alike editions. The loader excludes them from both training configs. The catalog also records local editions held for review because of licensing, editorial provenance, formulas or other quality constraints. Multiple volumes, editions or languages of one work share a work identifier. Chapter selections count once per book. The sequence of five NHC discussions and the subsequent critique counts as one documentary case. It can be excluded using the completeness field.
+See the [catalog](quality/catalog.tsv) for individual editions. The [training](quality/training.jsonl) and [evaluation](quality/held.jsonl) manifests have disjoint work identifiers. Study, historical and extended texts are excluded from both. The catalog-only files remain local. The forecast sequence counts once. Selections are identified by their completeness field.
 
 ## What was already covered
 
@@ -30,6 +34,6 @@ The repository includes 303 texts. The default [training manifest](quality/train
 
 ## Source and use notes
 
-The [attribution table](quality/attribution.tsv) covers both manifests. Each entry identifies the source, edition or selection, rights basis and changes. Original orthography, dialect, dialogue, period viewpoints and substantive mathematical notation are retained. The source date and perspective matter when interpreting historical material.
+The [attribution table](quality/attribution.tsv) covers all five manifests. Each entry identifies the source, edition or selection, rights basis and changes. Original orthography, dialect, dialogue, period viewpoints and substantive mathematical notation are retained. The source date and perspective matter when interpreting historical material.
 
-The reading list gives priority to complementary kinds of reasoning and firsthand experience. It does not award quality scores or infer that the model learned a skill. No synthetic passages, training runs or new reading answers are included in this review.
+The reading list gives priority to complementary kinds of reasoning and firsthand experience. It does not award quality scores or infer that the model learned a skill. The new [reading check](quality/reading.jsonl) is separate from the training corpus and uses excerpts of held works.

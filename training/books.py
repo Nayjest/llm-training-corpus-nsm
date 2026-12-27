@@ -7,12 +7,14 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
 import tomllib
 import unicodedata
 from array import array
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -109,29 +111,36 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
 
 
 def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
-    """Only selected, eligible clean files. The split is independent of model,
-    schedule, seed and manifest order. Equal passages always stay together."""
+    """Keep entire works across languages and editions on one side of the split."""
     root = Path(os.environ.get("NSM_BOOKS_ROOT", common.REPO / "civilization_books")).resolve()
     manifest = inside(root, cfg.get("manifest", "quality/training.jsonl"))
-    portion = float(cfg.get("holdout", 0.02))
+    test = inside(root, cfg.get("held_manifest", "quality/held.jsonl"))
     minimum = int(cfg.get("min_tokens", 64))
-    if not 0 < portion < 1 or not 1 <= minimum <= context - 2:
-        raise ValueError("books.holdout must be in (0, 1) and min_tokens must fit the context")
-    meta = {"manifest_sha256": common.sha256(manifest), "languages": {}, "holdout": portion, "min_tokens": minimum}
+    if "holdout" in cfg or not 1 <= minimum <= context - 2:
+        raise ValueError("use a separate held_manifest and min_tokens that fits the context")
+    meta = {"manifest_sha256": common.sha256(manifest), "held_manifest_sha256": common.sha256(test),
+            "languages": {}, "min_tokens": minimum}
     base = hashlib.sha256(f"v1:{context}:{minimum}:{tok.to_str()}".encode())
     keys = {}
     for lang, known in nsm.items():
         h = base.copy()
         h.update("\n".join(sorted(known)).encode())
         keys[lang] = h.hexdigest()
-    rows = sorted(common.read_jsonl(manifest), key=lambda r: r["document_id"])
-    documents, reserved, usable = set(), set(), []
-    for row in rows:
+    rows = common.read_jsonl(manifest)
+    held_rows = common.read_jsonl(test)
+    held_books = {str(r["book_id"]) for r in held_rows}
+    if held_books.intersection(str(r["book_id"]) for r in rows):
+        raise ValueError("book_id appears in both train and held-out manifests")
+    documents, train, held = set(), [], []
+    for row in sorted(rows + held_rows, key=lambda r: r["document_id"]):
         lang, doc = row["language"], row["document_id"]
         if lang not in nsm:
             continue
-        if row.get("selected_for_training") is not True or row.get("training_eligibility") != "eligible":
-            raise ValueError(f"{doc}: expected the selected training manifest")
+        is_held = str(row["book_id"]) in held_books
+        expected = "evaluation_only" if is_held else "eligible"
+        selected = not is_held
+        if row.get("selected_for_training") is not selected or row.get("training_eligibility") != expected:
+            raise ValueError(f"{doc}: unexpected status for selected manifest")
         if doc in documents:
             raise ValueError(f"duplicate document_id {doc}")
         documents.add(doc)
@@ -145,39 +154,63 @@ def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
         for key, n in counts.items():
             stats[key] += n
         stats["usable"] += len(doc_chunks)
-        if doc_chunks:
-            count = max(1, round(portion * len(doc_chunks)))
-            reserved.update(sorted(c.digest for c in doc_chunks)[:count])
-            usable.extend(doc_chunks)
-
-    train, held = [], []
-    for c in usable:
-        if c.digest in reserved:
-            held.append(c)
-            meta["languages"][c.lang]["held"] += 1
+        for chunk in doc_chunks:
+            chunk.sampling_group = row.get("sampling_group") or chunk.book
+        if not doc_chunks:
+            raise ValueError(f"{doc}: no usable chunks")
+        if is_held:
+            held.extend(doc_chunks)
+            stats["held"] += len(doc_chunks)
         else:
-            train.append(c)
-    if not held or set(nsm) != {c.lang for c in train}:
+            train.extend(doc_chunks)
+
+    # Deduplicate matching passages within training and keep any shared
+    # passage exclusively in evaluation, even across unrelated book IDs.
+    seen = {c.digest for c in held}
+    unique = []
+    for c in train:
+        if c.digest in seen:
+            continue
+        seen.add(c.digest)
+        unique.append(c)
+    meta["removed_duplicates"] = len(train) - len(unique)
+    train = unique
+    if any({c.lang for c in part} != set(nsm) for part in (train, held)):
         raise ValueError("need held-out text and training chunks in every configured language")
-    meta["books"] = len({c.book for c in usable})
+    for lang, stats in meta["languages"].items():
+        stats["train_targets"] = sum(c.size for c in train if c.lang == lang)
+        stats["held_targets"] = sum(c.size for c in held if c.lang == lang)
+        stats["train_documents"] = sum(r["language"] == lang for r in rows)
+    meta["books"] = len({c.book for c in train})
+    meta["held_books"] = len({c.book for c in held})
     meta["held_sha256"] = hashlib.sha256("".join(c.digest for c in held).encode()).hexdigest()
     questions = []
-    if cfg.get("questions"):
-        path = common.HERE / cfg["questions"]
+    if cfg.get("questions") or cfg.get("reading_index"):
+        path = common.HERE / cfg["questions"] if cfg.get("questions") else inside(root, cfg["reading_index"])
         meta["questions_sha256"] = common.sha256(path)
-        questions = reading(common.read_jsonl(path), held, tok, context)
+        rows = common.read_jsonl(path)
+        # Keep the built-in extractive pilot auditable. Independent user
+        # questions may also ask for answers in the reader's own words.
+        if not cfg.get("questions") and any(not isinstance(r.get("answer"), str)
+                                            or r["answer"] not in r.get("passage", "") for r in rows):
+            raise ValueError("pilot answers must occur in their passages")
+        questions = reading(rows, held, tok, context)
     return Books(train, held, questions, meta)
 
 
 def reading(rows: list[dict], held: list[data.Chunk], tok, context: int) -> list[data.Record]:
     """One exact response per passage and question. Its close counts too."""
     by_key = {c.key: c for c in held}
-    seen, counts, recs = set(), {}, []
+    seen, recs = set(), []
     for i, row in enumerate(rows):
+        if not all(isinstance(row.get(k), str) for k in ("chunk", "passage", "question", "answer")):
+            raise ValueError(f"question {i + 1}: expected four text fields")
         c = by_key.get(row["chunk"])
         passage, q, answer = (row[k].strip() for k in ("passage", "question", "answer"))
         if c is None or not passage or passage not in tok.decode(list(c.ids)):
             raise ValueError(f"question {i + 1}: passage must come from the named held-out chunk")
+        if any(s in passage + q + answer for s in common.SPECIALS):
+            raise ValueError(f"question {i + 1}: unexpected template token")
         if not q or not answer or "\n" in q + answer or (passage, q) in seen:
             raise ValueError(f"question {i + 1}: expected a distinct question and a single-line answer")
         seen.add((passage, q))
@@ -188,13 +221,38 @@ def reading(rows: list[dict], held: list[data.Chunk], tok, context: int) -> list
         if len(ids) + 2 > context or ids[:len(prefix)] != prefix:
             raise ValueError(f"question {i + 1}: shorten the passage or check the answer boundary")
         recs.append(data.Record(c.lang, "reading", i, text, ids, [], c.book, [(len(prefix), len(ids) + 1, 0)]))
-        counts[c.book] = counts.get(c.book, 0) + 1
-    if set(counts) != {c.book for c in held} or any(not 5 <= n <= 10 for n in counts.values()):
-        raise ValueError("provide 5–10 questions for every book in the holdout")
+    if {r.lang for r in recs} != {c.lang for c in held}:
+        raise ValueError("provide at least one question per held-out language")
     return recs
 
 
-def measure(cfg: dict, passages: Path | None = None) -> dict:
+def audit_draws(cfg: dict, corpus: Books, path: Path, targets: int, seed: int = 0):
+    """Simulate a bounded sampler without building a model or training."""
+    if targets <= 0:
+        raise ValueError("the reference target count must be positive")
+    opts = cfg["books"]
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t", quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(["lang", "request", "targets", "chunks", "groups", "books", "unique",
+                         "max_repeat", "highest_share"])
+        for request in (0.05, 0.1, 0.3):
+            draws = data.book_draws(corpus.train, round(targets * request), seed,
+                                    opts["max_passes"], opts["max_work_share"])
+            for lang in cfg["data"]["languages"]:
+                selected = [c for c in draws if c.lang == lang]
+                amounts = Counter()
+                for c in selected:
+                    amounts[c.sampling_group or c.book] += c.size
+                total = sum(amounts.values())
+                if not total:
+                    raise ValueError("reference budget too small for every language")
+                counts = Counter(c.key for c in selected)
+                writer.writerow([lang, request, total, len(selected), len(amounts), len({c.book for c in selected}),
+                                 len(counts), max(counts.values()), max(amounts.values()) / total])
+
+
+def measure(cfg: dict, passages: Path | None = None, draws: Path | None = None,
+            targets: int = 480_000_000) -> dict:
     d, context = cfg["data"], cfg["model"]["context"]
     dataset = common.dataset(d["languages"], ["train"])
     name = tokenizer.for_config(cfg, dataset["version"])
@@ -216,10 +274,14 @@ def measure(cfg: dict, passages: Path | None = None) -> dict:
         costs[lang] = dict(nsm_tokens_per_word=tokens / forms, records=len(texts), dropped=dropped,
                            mean_length=tokens / (len(texts) - dropped))
     corpus = load(cfg["books"], tok, context, vocabulary)
+    if corpus.questions:
+        corpus.meta["reading_questions"] = len(corpus.questions)
     for lang, stats in corpus.meta["languages"].items():
         cost = stats["tokens"] / stats["words"]
         stats.update(costs[lang], book_tokens_per_word=cost, ratio=cost / costs[lang]["nsm_tokens_per_word"],
                      usable_share=stats["usable"] / stats["chunks"])
+    if draws:
+        audit_draws(cfg, corpus, draws, targets)
     if passages:
         with passages.open("x", encoding="utf-8", newline="\n") as out:
             for c in corpus.held:
@@ -233,8 +295,10 @@ def main():
     parser.add_argument("config", type=Path)
     parser.add_argument("--passages", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--draws", type=Path)
+    parser.add_argument("--targets", type=int, default=480_000_000)
     a = parser.parse_args()
-    measured = measure(tomllib.loads(a.config.read_text(encoding="utf-8")), a.passages)
+    measured = measure(tomllib.loads(a.config.read_text(encoding="utf-8")), a.passages, a.draws, a.targets)
     if a.out:
         common.write_json(a.out, measured)
     print(json.dumps(measured, indent=2))

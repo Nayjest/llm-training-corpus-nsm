@@ -1,29 +1,40 @@
-# Text sampling and cleanup
+# Sampling and text integrity
 
-The first sample was drawn after commit `c62f16c4` reached the PR branch.
-It included all 291 files in [training](quality/training.jsonl) and all
-12 files in [study](quality/study.jsonl). The separate local check of
-84 catalog-only editions does not count towards these results.
+## Current revision
 
-## How to repeat the inspection
+The [sampling table](quality/sampling.tsv) covers all 454 texts across
+the five manifests. The SHA-256 digest is over the bytes of each LF file.
+Join on document_id, verify the digest and decode as UTF-8. Offsets are
+zero-based Unicode character positions. Each of the five columns gives
+the start of a 950-character window. Random starts were drawn with
+replacement using Python random.Random(1464878462642) in manifest order,
+after selecting the short reading sample. The offsets are authoritative.
 
-The random seed was `11525818000823561994`. Five starts per document
-were drawn independently, allowing overlap. This gives short books the
-same representation as long ones. The [offsets](quality/sampling.tsv)
-record the repeat run on the cleaned files. Join by `document_id` and
-verify the SHA-256 digest of the bytes before decoding as UTF-8. Each
-offset is a zero-based Python string index. Inspect `text[i:i+950]`.
-All 1,515 windows were screened for residual markup and unusual
-concentrations of symbols or isolated letters.
+The 2,270 windows were screened for residual markup, unusual symbol
+density and isolated letters. The shorter reading sample covered 61
+documents. It combined all held files, five random training files per
+language, up to four further random additions per language, and the two
+Ukrainian replacement texts. Overlaps count once. The last column locates
+these excerpts, 300 characters into the first window.
 
-The shorter reading sample covered 50 distinct files. It combined five
-random training files per language, all study files and all 13 additions,
-with overlaps counted once. The last column identifies the start of
-each 165-character excerpt inspected in this sample. Its value is 300
-characters into the first window. For changed texts the offsets refer
-to the repeat run. The first run used the same seed.
+The inspection found a misencoded French ligature in German prose,
+publisher matter in two evaluation texts, a table rendered with box
+characters and eleven chapter-end reference lists. They were corrected
+or removed before remeasurement. The final window scan flagged three
+cases. Chemistry notation, a French accented word before a closing quote
+and a logic diagram accounted for all three.
 
-## Findings
+All files passed SHA-256, UTF-8, NFC, control-character and exact
+duplicate checks. No normalized paragraph of at least 110 source
+characters was found in both active sets after collapsing whitespace
+and lowercasing. The work-ID split also separates editions. Unmarked
+quotations, paraphrases, occasional transcription errors and exercises
+requiring missing illustrations remain possible.
+
+The findings below refer to the earlier 303-file collection at
+commit c62f16c4. Its initial random seed was 11525818000823561994.
+
+## Earlier inspection of the first PR expansion
 
 Full-file checks complemented the windows. They looked for invalid
 UTF-8, normalization issues, duplicate files, repeated lines, download
@@ -39,9 +50,9 @@ review found seven files to edit.
 | Wilson and Menla Jyab | Collapsed redundant spaces. |
 | Claude Bernard | Corrected a single transcription error. |
 
-The full-file scan still matches a fictional email exchange and a licensing
+The earlier full-file scan matched a fictional email exchange and a licensing
 discussion in Doctorow, and a web abbreviation and a social media handle
-in Wrench. These occur in the body of the works. A chemistry inequality also resembles an HTML tag. The repeat run
+in Wrench. These occur in the body of the works. A chemistry inequality also resembles an HTML tag. The earlier repeat run
 flagged three of the 1,515 windows. A numerical comparison, a logic
 diagram and a list of cathedral dates accounted for all three.
 They require context. Some textbook exercises refer to figures that the

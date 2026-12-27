@@ -92,6 +92,7 @@ class Chunk:
     ids: array
     unseen: float
     digest: str
+    sampling_group: str = ""
 
     @property
     def size(self) -> int:
@@ -510,24 +511,55 @@ def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]
 BOOK_SCHEDULES = ("ordered", "staged", "mixed", "books_first", "none", "levels")
 
 
-def book_draws(chunks: list[Chunk], budget: int, seed: int) -> list[Chunk]:
-    """Equal target-token budgets. Exhaust a language before repeating it.
-    Draw before ordering so ablations see precisely the same passages."""
-    pools = {}
+def book_draws(chunks: list[Chunk], budget: int, seed: int,
+               max_passes: int = 2, max_work_share: float = 1.0) -> list[Chunk]:
+    """Share a feasible budget across languages, capping all editions of a work together."""
+    if type(max_passes) is not int or max_passes < 1 or not 0 < max_work_share <= 1:
+        raise ValueError("invalid book repetition or work limit")
+    if not budget:
+        return []
+    pools, supply = {}, {}
     for c in chunks:
         pools.setdefault(c.lang, []).append(c)
+        amounts = supply.setdefault(c.lang, {})
+        group = c.sampling_group or c.book
+        amounts[group] = amounts.get(group, 0) + max_passes * c.size
+    if not pools:
+        raise ValueError("empty book pool")
+    # Reduce every language's quota to the capacity of the scarcest one.
+    # Work budgets are continuous here. Whole chunks are indivisible below.
+    quota = budget // len(pools)
+    # Leave room for incomplete final chunks in the per-work quotas.
+    # A smoke budget still needs to fit one whole passage per group.
+    if max_work_share < 1 and all(len(m) * max_work_share * 0.98 >= 1 for m in supply.values()):
+        max_work_share *= 0.98
+    for lang, amounts in supply.items():
+        if len(amounts) * max_work_share < 1 - 1e-10:
+            raise ValueError(f"{lang}: too few works for max_work_share")
+        lo, hi = 0, quota
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            capacity = sum(min(n, mid * max_work_share) for n in amounts.values())
+            if capacity + 1e-7 < mid:
+                hi = mid - 1
+            else:
+                lo = mid
+        quota = lo
+    cap = max(max(c.size for c in chunks), int(quota * max_work_share))
     drawn = []
     for lang, pool in sorted(pools.items()):
         rng = random.Random(f"books:{seed}:{lang}")
-        left = budget // len(pools)
-        while left:
+        left, used = quota, {}
+        for _ in range(max_passes):
             rng.shuffle(pool)
             for c in pool:
-                if c.size > left:
-                    left = 0
-                    break
-                drawn.append(c)
-                left -= c.size
+                group = c.sampling_group or c.book
+                if c.size <= left and used.get(group, 0) + c.size <= cap:
+                    drawn.append(c)
+                    left -= c.size
+                    used[group] = used.get(group, 0) + c.size
+            if not left:
+                break
     random.Random(f"books:{seed}").shuffle(drawn)
     return drawn
 
@@ -548,17 +580,21 @@ class BookSchedule:
         if mode not in BOOK_SCHEDULES or not 0 <= share <= 0.5:
             raise ValueError(f"unknown book schedule or invalid share: {mode}, {share}")
         self.prefix = (1.0 if epochs > 1 else 0.1) if mode in ("ordered", "levels") else 0.0
-        self.rows = []
+        self.fixed = cfg.get("fixed_rows", False)
+        self.rows, row_targets = [], []
         targets = 0
         for e in range(epochs):
             _, sizes, order = _epoch_view(recs, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
             if not order:
                 raise ValueError("books require fitting NSM records for replay")
             targets += int(sizes[order].sum())
-            self.rows.append(_assign_rows(sizes, order, context)[1])
+            indices, count = _assign_rows(sizes, order, context)
+            self.rows.append(count)
+            if self.fixed:
+                row_targets.append(np.bincount(indices, weights=sizes[order]).astype(np.int64))
 
-        budget = 0 if mode in ("none", "levels") else int(targets * share / (1 - share))
-        drawn = book_draws(chunks, budget, seed)
+        budget = 0 if mode in ("none", "levels") else int(targets * share / (1 if self.fixed else 1 - share))
+        drawn = book_draws(chunks, budget, seed, cfg.get("max_passes", 2), cfg.get("max_work_share", 1.0))
         if mode == "ordered":
             highest = max(r.level for r in recs)
             # A rising bound in five-point bands keeps repeated draws of a
@@ -584,17 +620,28 @@ class BookSchedule:
         self.chunks = [[] for _ in self.rows]
         # Spread passages over the available NSM rows, keeping even a small
         # replay share present throughout the middle of the curriculum.
+        if self.fixed and len(drawn) > n - warm - tail:
+            raise ValueError("not enough replaceable NSM rows for this book schedule")
         e, base = 0, 0
         for i, c in enumerate(drawn):
-            before = 0 if mode == "books_first" else warm + (2 * i + 1) * (n - warm - tail) // (2 * len(drawn))
+            if mode == "books_first":
+                before = i if self.fixed else 0
+            else:
+                before = warm + (2 * i + 1) * (n - warm - tail) // (2 * len(drawn))
             while before >= base + self.rows[e]:
                 base += self.rows[e]
                 e += 1
-            self.places[e].append(before - base + len(self.chunks[e]))
+            self.places[e].append(before - base + (0 if self.fixed else len(self.chunks[e])))
             self.chunks[e].append(c)
+        if self.fixed:
+            # Replace complete rows. Control and mixed have identical batch
+            # counts, learning-rate schedules and chat budgets for every seed.
+            removed = sum(int(t[p].sum()) for t, p in zip(row_targets, self.places))
+            targets -= removed
+            self.meta.update(replaced_targets=removed, nsm_targets=targets, share=total / (targets + total))
 
     def count(self, epoch: int) -> int:
-        return self.rows[epoch] + len(self.chunks[epoch])
+        return self.rows[epoch] + (0 if self.fixed else len(self.chunks[epoch]))
 
     def packed(self, recs, context, eos, seed, epoch, tok, layouts):
         seqs, fill = packed(recs, context, eos, seed, epoch, tok, layouts,
@@ -604,7 +651,7 @@ class BookSchedule:
         out = np.full((self.count(epoch), context), -1, dtype=np.int32)
         nsm = np.ones(len(out), dtype=bool)
         nsm[self.places[epoch]] = False
-        out[nsm] = seqs.numpy()
+        out[nsm] = seqs.numpy()[nsm] if self.fixed else seqs.numpy()
         for i, c in zip(self.places[epoch], self.chunks[epoch]):
             out[i, 0] = out[i, c.size] = eos
             out[i, 1:c.size] = c.ids
