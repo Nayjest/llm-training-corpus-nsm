@@ -4,6 +4,7 @@ here and at another commit.
     python -m nsm.diff                      # this checkout against origin/main
     python -m nsm.diff HEAD~1 --lang en     # against the last commit, English only
     python -m nsm.diff main --out diff      # and write both samples and their diff to diff/
+    python -m nsm.diff --shard 1/2          # half of the languages, as a CI job runs it
 
 The sample is what `python -m nsm --lang L --each 10 --seed 0 --print`
 prints under PYTHONHASHSEED=0: ten records of every kind, every story
@@ -87,6 +88,14 @@ def compare(base: dict[str, list[str]], here: dict[str, list[str]]) -> dict[str,
     return found
 
 
+def part(text: str) -> tuple[int, int]:
+    """"1/2" as (1, 2)."""
+    i, _, n = text.partition("/")
+    if not (i.isdecimal() and n.isdecimal() and 1 <= int(i) <= int(n)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a shard: 1/2 is the first of two")
+    return int(i), int(n)
+
+
 def commit(ref: str) -> str:
     done = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
                           cwd=REPO, capture_output=True, text=True)
@@ -114,12 +123,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("base", nargs="?", default="origin/main", help="the commit to compare with")
     ap.add_argument("--lang", default="", help="comma-separated; every language by default")
+    ap.add_argument("--shard", type=part, default=(1, 1), metavar="I/N",
+                    help="only the languages of shard I of N, counted from 1")
     ap.add_argument("--each", type=int, default=EACH, metavar="K", help="records of every kind")
     ap.add_argument("--out", type=Path, help="write both samples and their diff here")
     a = ap.parse_args()
 
     from nsm.core.realize import Language
     langs = a.lang.split(",") if a.lang else Language.available()
+    langs = langs[a.shard[0] - 1::a.shard[1]]
     sha = commit(a.base)
     start = time.perf_counter()
     with tempfile.TemporaryDirectory() as tmp:

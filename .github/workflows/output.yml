@@ -8,8 +8,9 @@
 #
 # Only the generator (nsm/) can change the output: the sample is made from
 # nsm/ alone and reads no released dataset. So a pull request that leaves it
-# alone, a release too, starts nothing here; nor does a draft, until it is marked ready for review. Six languages, each sampled at
-# the base and with the change, take about fifteen minutes.
+# alone, a release too, starts nothing here; nor does a draft, until it is
+# marked ready for review. Two jobs, half of the languages each: every
+# language is sampled at the base and with the change.
 name: Output
 
 on:
@@ -27,13 +28,17 @@ permissions:
 
 jobs:
   diff:
-    name: Output against the base
+    name: Output against the base (${{ matrix.shard }}/2)
     if: >-
       !github.event.pull_request.draft
       && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
       || github.event.label.name == 'same output')
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +56,7 @@ jobs:
           SAME: ${{ contains(github.event.pull_request.labels.*.name, 'same output') }}
         run: |
           set +e
-          python -m nsm.diff "$BASE" --out diff > report.txt
+          python -m nsm.diff "$BASE" --shard ${{ matrix.shard }}/2 --out diff > report.txt
           status=$?
           set -e
           cat report.txt
@@ -69,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: output-diff
+          name: output-diff-${{ matrix.shard }}
           path: diff/
           retention-days: 7
           if-no-files-found: ignore

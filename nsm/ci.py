@@ -4,7 +4,8 @@
     python -m nsm.ci --shard 1/2     # the first of two halves, as a CI job runs it
 
 Every test module, found as `python -m unittest` finds it, each a
-process of its own; the audit; the concept cards (`--audit --draw`);
+process of its own but those that read the same records (`TOGETHER`),
+which build them once in one; the audit; the concept cards (`--audit --draw`);
 pyflakes; the closure audit; and twenty defrule records. As many run at
 once as there are processors, the longest first; only the tests that
 read the concept cards (`READERS`) wait for them to be drawn. Each step
@@ -28,14 +29,16 @@ import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 
 from nsm.check import REPO, Step, command, lines_with, modules, report, steps
+from nsm.diff import part
 
 DRAW = "concepts --audit --draw"
 # the tests that read what the cards' step draws in docs/
 READERS = ("nsm.concepts.test_concepts", "nsm.test_docs")
+# the tests that read all the records of every type: one process, so they are built once (nsm/shared.py)
+TOGETHER = ("nsm.test_edges", "nsm.test_names", "nsm.test_translate")
 # seconds of the longer steps on a GitHub runner; any other counts as SHORT
 SECONDS = {
-    "unittest nsm.test_names": 139, "unittest nsm.test_edges": 127,
-    "unittest nsm.test_translate": 75, "unittest explorer.test_app": 53, DRAW: 44,
+    f"unittest {' '.join(TOGETHER)}": 200, "unittest explorer.test_app": 53, DRAW: 44,
     "unittest nsm.test_levels": 41, "unittest nsm.test_language": 38,
     "unittest nsm.test_episode": 32, "unittest nsm.concepts.test_concepts": 26,
     "unittest nsm.test_people": 22, "unittest nsm.test_mind": 21, "unittest nsm.test_chat": 20,
@@ -53,9 +56,10 @@ def seconds(step: Step) -> int:
 def chosen() -> list[Step]:
     """Every step, the cards first, then the longest first."""
     found = [step for step in steps(True, []) if not step.name.startswith(("validate", "unittest"))]
-    found += [Step(f"unittest {name}", ["unittest", name], lines_with("Ran ", "OK", "FAILED"),
-                   after=(DRAW,) if name in READERS else ())
-              for name in modules()]
+    alone = [(name,) for name in modules() if name not in TOGETHER]
+    found += [Step(f"unittest {' '.join(names)}", ["unittest", *names], lines_with("Ran ", "OK", "FAILED"),
+                   after=(DRAW,) if set(names) & set(READERS) else ())
+              for names in [TOGETHER, *alone]]
     return sorted(found, key=lambda step: (step.name != DRAW, -seconds(step), step.name))
 
 
@@ -105,14 +109,6 @@ def run(found: list[Step], workers: int) -> list[str]:
                 if not future.result():
                     failed.append(step.name)
     return failed
-
-
-def part(text: str) -> tuple[int, int]:
-    """"1/2" as (1, 2)."""
-    i, _, n = text.partition("/")
-    if not (i.isdecimal() and n.isdecimal() and 1 <= int(i) <= int(n)):
-        raise argparse.ArgumentTypeError(f"{text!r} is not a shard: 1/2 is the first of two")
-    return int(i), int(n)
 
 
 def main() -> None:

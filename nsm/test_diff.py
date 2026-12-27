@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+import argparse
 import unittest
 
-from nsm.diff import compare, records
+from nsm.diff import compare, part, records
 
 SAMPLE = """\
 — arithmetic, uk
@@ -45,6 +46,14 @@ class Compare(unittest.TestCase):
 
     def test_the_same(self) -> None:
         self.assertEqual(compare({"a": ["1"]}, {"a": ["1"]}), {"new": [], "gone": [], "changed": []})
+
+
+class Shard(unittest.TestCase):
+    def test_named_as_one_of_so_many(self) -> None:
+        self.assertEqual(part("2/3"), (2, 3))
+        for wrong in ("0/2", "3/2", "2", "a/b", ""):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                part(wrong)
 
 
 if __name__ == "__main__":
