@@ -1,6 +1,7 @@
 # Proposal: translation and questions across the four languages
 
-Status: **proposed** (2026-12-21). The owner asked whether the models
+Status: **accepted** (2026-12-27, PR #413): the owner took every
+decision of §8 as proposed. The owner asked whether the models
 lack a concept of translation, and whether the generator's scenes could
 teach it. They could: the corpus has no record with two languages in
 it, while the same seed already draws the same scene, layout and
