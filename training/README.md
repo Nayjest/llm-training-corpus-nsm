@@ -464,6 +464,21 @@ model, against the models of #411 and the same configs with digits split
   on those facts, against 14–51% for the models of #411, is facts seen in
   training.
 
+### One size up
+
+Lever L3 of the [dialogue proposal](../docs/proposals/dialogue.md): does room hold the chat models back? `qwen3-l-c-e10` is the `-e10` recipe at width 512, 10 layers and 8 heads, 36.3M parameters. [`cloud-size-l.yml`](cloud-size-l.yml) trained it at three seeds on datasets 0.18.0, from a worktree with `datasets/` at that release's tag, so it compares with the three seeds of S and M. Three runs, 52 minutes each on an RTX 3090, $0.58.
+
+The bench has 495 questions. The two probes of the proposal (#442) are asked apart, in the template: 80 questions worded as the records word them (`para_seen`), the same 80 facts asked three ways no record uses (`para_new`, 240), and 66 questions that a world sentence would answer wrongly (`grounding`). They are in each run's `eval/d0.18.0/probes_chat.jsonl`. Means of three seeds:
+
+| size | bench, template | bench, corpus | `chat` | template valid / probe | `para_seen` | `para_new` | `grounding` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| S, 8.9M | 215.3 ± 7.5 | 226.3 ± 10.2 | 66.7/120 | 81.9% / 78.4% | 40% | 29% | 27% |
+| M, 17.3M | 231.0 ± 11.4 | 238.0 ± 7.0 | 70.3/120 | 85.3% / 81.5% | 43% | 29% | 26% |
+| L, 36.3M | 254.0 ± 3.6 | 252.3 ± 8.4 | 78.7/120 | 87.4% / 83.1% | 41% | 28% | 28% |
+
+- **Size moves the bench.** L passes 23 questions more than M in the template, where S → M added 16, and 14 more in the corpus layout. Its seeds vary less. It also passes 8 more `chat` cases, and `count` rises from 14 to 20 of 30.
+- **Size does not move the probes.** A fact asked the way the records ask it is answered about 40–44% of the time at every size. The same fact asked another way is answered 28–29% of the time. A world sentence wins over the text about three times in four. Room makes the model better at what the corpus shows, not at wordings it never shows or at choosing the text over the world. Those come from the data: levers L1 and L2, tried at L.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -811,4 +826,7 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-m-c-fast_d0.19.0_s0](runs/2026-12-27_qwen3-m-c-fast_d0.19.0_s0/) | 17.3M | 0.19.0 | 28 | 0.224 | 65.6% | 64.1% | — |
 | [2026-12-27_qwen3-s-c-fast-x3_d0.19.0_s0](runs/2026-12-27_qwen3-s-c-fast-x3_d0.19.0_s0/) | 8.9M | 0.19.0 | 57 | 0.287 | 43.6% | 47.2% | — |
 | [2026-12-27_qwen3-s-c-fast_d0.19.0_s0](runs/2026-12-27_qwen3-s-c-fast_d0.19.0_s0/) | 8.9M | 0.19.0 | 20 | 0.239 | 62.0% | 61.9% | — |
+| [2026-12-27_qwen3-l-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s0/) | 36.3M | 0.18.0 | 51 | 0.217 | 76.3% | 73.3% | 247/495 |
+| [2026-12-27_qwen3-l-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s1/) | 36.3M | 0.18.0 | 53 | 0.220 | 72.0% | 70.8% | 248/495 |
+| [2026-12-27_qwen3-l-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s2/) | 36.3M | 0.18.0 | 52 | 0.217 | 72.8% | 71.6% | 262/495 |
 <!-- runs:end -->

@@ -38,6 +38,7 @@ approval before it runs.
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
@@ -432,6 +433,22 @@ are optimiser steps at batch 256.
     Seeds 1 and 2 turned both into noise: the baseline's seed 0 was one
     of its best, 0.18.0's one of its worst. Rule 3's three seeds hold for
     the main model's bench too.
+
+- **F33. Size moves the chat models' bench, not the wordings they never
+  saw nor the choice of the text over the world.** The `-e10` chat recipe
+  at three sizes, three seeds each, on datasets 0.18.0
+  ([training/README](../training/README.md#one-size-up)):
+  - **The bench rises with size.** In the template it is 215.3 at S
+    (8.9M), 231.0 at M (17.3M) and 254.0 at L (36.3M), of 495. The `chat`
+    cases rise from 66.7 to 70.3 to 78.7 of 120.
+  - **The wording probe of #442 stays flat.** A fact asked the way the
+    records ask it is answered 40%, 43% and 41% of the time; the same
+    fact asked three ways no record uses, 29%, 29% and 28%.
+  - **The grounding probe stays flat.** The text's answer against a
+    world sentence's comes out 27%, 26% and 28%.
+
+  Room buys the skills the corpus shows. The gap of a new wording and
+  the pull of the world are left to the data.
 
 ## Rules for every experiment
 
