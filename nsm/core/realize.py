@@ -516,7 +516,8 @@ class Language:
         gender = word["gender"]
         # the article the noun takes: an adjective after "ein" ends
         # otherwise than after "der" (German «ein roter Ball», «der rote Ball»)
-        own_first = (negative and word.get("first_not")) or (not fresh and word.get("first"))
+        own_first = _by_case((negative and word.get("first_not"))
+                             or (not fresh and word.get("first")), case)
         if bare:
             article = "bare"
         elif not known and self.determiner.get("first"):
@@ -1367,7 +1368,10 @@ class Language:
         """A verb form with its finite part marked, and what follows «~»
         as its tail: "hatte ~versteckt", "hob ~+auf" (`_ordered`)."""
         finite, _, tail = form.partition("~")
-        marked = FINITE[0] + finite.strip() + FINITE[1]
+        # what follows «^» stays where the verb was: «setzte ^sich» says
+        # «…, weil sie sich auf den Stuhl setzte»
+        finite, _, stays = finite.partition("^")
+        marked = FINITE[0] + finite.strip() + FINITE[1] + (" " + stays.strip() if stays.strip() else "")
         return marked + (TAIL[0] + tail.strip() + TAIL[1] if tail.strip() else "")
 
     def _ordered(self, text: str) -> str:
@@ -1387,7 +1391,30 @@ class Language:
         return SPACE_BEFORE_MARK.sub("", " ".join(text.split(" "))).replace("  ", " ")
 
     def _clause_ordered(self, match: re.Match) -> str:
+        """One clause of a template. A template with two verbs («rief an
+        und versprach…») is two clauses, cut at the word of grammar
+        `clause_breaks` or the mark before the second verb; the
+        connective's order is the first one's."""
         how, body = match.group(1), match.group(2)
+        verbs = [m.start() for m in re.finditer(FINITE[0], body)]
+        cuts = []
+        breaks = self._memo.get("clause_breaks")
+        if breaks is None:
+            words = "|".join(map(re.escape, self.templates.get("clause_breaks", ())))
+            breaks = self._memo["clause_breaks"] = re.compile(
+                rf"\s*[,;:«»„“\"(—–]|\s+(?:{words})\s" if words else r"\s*[,;:«»„“\"(—–]")
+        for before, after in zip(verbs, verbs[1:]):
+            found = [m.start() for m in breaks.finditer(body, before, after)]
+            if found:
+                cuts.append(found[-1])
+        if not cuts:
+            return self._one_clause(how, body)
+        parts = [body[a:b] for a, b in zip([0, *cuts], [*cuts, len(body)])]
+        return "".join(self._one_clause(how if i == 0 else "", part)
+                       for i, part in enumerate(parts))
+
+    def _one_clause(self, how: str, body: str) -> str:
+        lead = body[:len(body) - len(body.lstrip())]
         tail = ""
         if found := re.search(f"{TAIL[0]}([^{TAIL}]*){TAIL[1]}", body):
             tail = found.group(1)
@@ -1416,7 +1443,8 @@ class Language:
             body = body[:verb.start()] + body[verb.end():]
         elif tail:
             body = body[:end] + " " + tail.lstrip("+") + body[end:]
-        return " ".join(body.split(" ")).replace("  ", " ")
+        trail = " " if body.endswith(" ") else ""
+        return lead + " ".join(body.split()) + trail
 
     def _function_words(self) -> frozenset[str]:
         """Pronouns and articles: a word the sentence's capital goes from
@@ -2322,6 +2350,14 @@ def _people(folder: Path) -> tuple[dict[str, list[dict]], list[dict]]:
         else:
             families.append({"m": forms, "f": forms})
     return first, families
+
+
+def _by_case(value, case: str):
+    """A word's own article, said alike in every case («the») or by case
+    («der Tisch», «auf dem Tisch»)."""
+    if isinstance(value, dict):
+        return value.get(case) or value.get(AFTER_PREPOSITION.get(case, case)) or value.get("nom")
+    return value
 
 
 def _plural_matches(rule: dict, n: int) -> bool:
