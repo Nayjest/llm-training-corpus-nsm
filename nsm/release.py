@@ -263,10 +263,12 @@ def said(forms: Iterable[str]) -> re.Pattern | None:
 
 
 def stem(word: str, code: str) -> str:
-    """A held word's longest token, its ending cut: «винайти» → «винай»
-    finds «винайшов»; English keeps the token, "invent" finds "invented"."""
+    """A held word's longest token, its ending cut (grammar `stem_cut`):
+    «винайти» → «винай» finds «винайшов»; English keeps the token,
+    "invent" finds "invented"."""
     token = max(WORD.findall(word.lower()), key=len)
-    return token if code == "en" else token[:max(4, len(token) - 2)]
+    cut = Language.load(code).stem_cut
+    return token[:max(4, len(token) - cut)] if cut else token
 
 
 @dataclass(frozen=True)

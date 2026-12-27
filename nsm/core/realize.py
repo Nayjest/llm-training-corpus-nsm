@@ -42,6 +42,18 @@ QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 FIRST_SLOT = re.compile(r"\{\w+:\w+(?::\w+)?\}")
 SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
+# Verb-second word order (grammar `word_order: v2`). A filled clause is
+# wrapped in CLAUSE marks, its subject in SUBJECT and its verb's finite
+# part in FINITE; a verb form "hatte ~versteckt" or "hob ~+auf" has a
+# TAIL that goes to the clause's end. A connective's template puts
+# INVERT («dann ⇄{s}») or FINAL («, weil ⇥{s}») right before its clause:
+# the verb goes before the subject, or to the very end. `_ordered` puts
+# the words in place and takes the marks away, before the euphony.
+CLAUSE, SUBJECT_MARK, FINITE, TAIL = "\ue010\ue011", "\ue012\ue013", "\ue014\ue015", "\ue016\ue017"
+INVERT, FINAL = "⇄", "⇥"
+MARKS = CLAUSE + SUBJECT_MARK + FINITE + TAIL + INVERT + FINAL
+INNER_CLAUSE = re.compile(f"([{INVERT}{FINAL}]?){CLAUSE[0]}([^{CLAUSE}]*){CLAUSE[1]}")
+BOUNDARY = re.compile(r"\s*[,;:«»„“\"(—–]")
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
@@ -111,6 +123,9 @@ SPOTS = ("at", "to", "from")
 
 
 def capitalized(text: str) -> str:
+    if text[:1] in MARKS and text:      # past the word-order marks (`_ordered`)
+        at = next((i for i, c in enumerate(text) if c not in MARKS), len(text))
+        return text[:at] + text[at:at + 1].upper() + text[at + 1:]
     return text[:1].upper() + text[1:]
 
 
@@ -259,6 +274,16 @@ class Language:
     naming: dict = field(default_factory=dict)
     propername: dict = field(default_factory=dict)  # a name itself, asked of
     held: bool = False               # its records' people come from the held-out names
+    # CLDR plural categories as data (grammar `plural`): the first rule a
+    # number matches names its category; none — "one" for 1, else "other"
+    plural_rules: list = field(default_factory=list)
+    # how many letters a held word loses to find its other forms
+    # (grammar `stem_cut`, release.stem): «винайти» → «винай»; 0 keeps it
+    stem_cut: int = 2
+    # verb-second word order (grammar `word_order: v2`, German): a clause
+    # marks its subject and its verb, and the connective before it says
+    # where the verb goes (`_ordered`)
+    v2: bool = False
     # what is worked out once from the data above and asked again and
     # again: a template's fixed words, what its verbs take, the compiled
     # euphony; the data is not changed once loaded
@@ -334,7 +359,10 @@ class Language:
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
                    about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),
-                   translate=grammar.get("translate", {}))
+                   translate=grammar.get("translate", {}),
+                   plural_rules=grammar.get("plural", []),
+                   stem_cut=grammar.get("stem_cut", 2),
+                   v2=grammar.get("word_order") == "v2")
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -486,23 +514,43 @@ class Language:
         if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
         gender = word["gender"]
+        # the article the noun takes: an adjective after "ein" ends
+        # otherwise than after "der" (German «ein roter Ball», «der rote Ball»)
+        own_first = (negative and word.get("first_not")) or (not fresh and word.get("first"))
+        if bare:
+            article = "bare"
+        elif not known and self.determiner.get("first"):
+            article = "own" if own_first else "first"
+        elif point or self.determiner.get("required"):
+            article = "later"
+        else:
+            article = "bare"
         # its trait at the first mention, and every time where another of
         # its kind is in the scene: «червоний м'яч» — then no «цей»
         if entity.trait and (not known or bare or entity.alike):
-            adjective = self.adjective(entity.trait, gender, case)
+            adjective = self.adjective(entity.trait, gender, case, article)
             form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
             point = point and not entity.alike
         if bare:
             return form
         if not known and self.determiner.get("first"):    # «some bread»
-            first = ((negative and word.get("first_not")) or (not fresh and word.get("first"))
-                     or self.determiner["first"][gender])
-            return f"{first} {form}"
+            first = own_first or (
+                negative and self.determiner.get("first_not")
+                and self._determined("first_not", case, gender)) or self._determined(
+                    "first", case, gender)
+            return f"{first} {form}".strip()
         if not (point or self.determiner.get("required")):
             return form
-        later = self.determiner["later"]
-        pointer = later.get(case, later["nom"])[gender]
-        return f"{pointer} {form}".strip()
+        return f"{self._determined('later', case, gender)} {form}".strip()
+
+    def _determined(self, which: str, case: str, gender: str) -> str:
+        """An article of grammar `determiner`: by gender alone («un»,
+        «una»), or by case, then gender («einen», «einem»)."""
+        table = self.determiner[which]
+        if isinstance(next(iter(table.values())), dict):     # by case
+            table = (table.get(case) or table.get(AFTER_PREPOSITION.get(case, case))
+                     or table["nom"])
+        return table.get(gender) or table.get("m", "")
 
     def counted_phrase(self, entity: Entity, case: str, count: int,
                        more: bool = False) -> str:
@@ -538,11 +586,16 @@ class Language:
         start = max((int(n) for n in self.counted if int(n) <= count), default=1)
         return self.counted.get(str(start)) or ""
 
-    def adjective(self, value: str, gender: str, case: str) -> str:
+    def adjective(self, value: str, gender: str, case: str, article: str = "") -> str:
         """«червоний», «червону», «червоною»: the stem and the ending its
-        declension gives for the gender and case."""
+        declension gives for the gender and case. A declension may end
+        otherwise by the article before it, as `<case>.<article>` —
+        `first` (German «einen roten»), `later` («den roten»), `bare`
+        («roten Saft»); the plain case serves the rest."""
         word = self.properties[value]
-        return word["stem"] + self.declension[word["type"]][gender][case]
+        table = self.declension[word["type"]][gender]
+        ending = table.get(f"{case}.{article}") if article else None
+        return word["stem"] + (ending if ending is not None else table[case])
 
     def spot_phrase(self, entity: Entity, frame: str, rel: str,
                     known: bool = True) -> str:
@@ -1159,8 +1212,9 @@ class Language:
                            and agree_with.concept is not Concept.PERSON)
                 person = (state.persons.get(agree_with.key, "")
                           if state is not None and agree_with is not None else "")
-                return self.verb(second, gender, prop.tense,
+                said = self.verb(second, gender, prop.tense,
                                  self.count_form(prop.count) if counted else "", person)
+                return self._marked_verb(said) if self.v2 and said else said
             if name == "A":                        # agrees in gender: «Cuántas»
                 if third not in prop.args:
                     # several people as one, `group0`, `group1`…: «wyszli»
@@ -1284,23 +1338,106 @@ class Language:
                              self._needs_pointer(entity, prop), known, negative=third == "not",
                              fresh=third == "new")
 
+        marked_subject = False
+
         def opening(match: re.Match) -> str:
+            nonlocal marked_subject
             if match.group(3) != "cap":
-                return slot(match)
-            return capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+                said = slot(match)
+            else:
+                said = capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+            # the clause's subject, for the verb to go before it (`_ordered`)
+            if (self.v2 and said and not marked_subject and match.group(2) == "nom"
+                    and match.group(1) == (subject_role or match.group(1))):
+                marked_subject = True
+                return SUBJECT_MARK[0] + said + SUBJECT_MARK[1]
+            return said
 
         text = template if "{" not in template else SLOT.sub(opening, template)
         text = " ".join(text.split())
-        return text if " " not in text else SPACE_BEFORE_MARK.sub("", text)
+        text = text if " " not in text else SPACE_BEFORE_MARK.sub("", text)
+        if self.v2 and FINITE[0] in text:
+            return CLAUSE[0] + text + CLAUSE[1]
+        return text
+
+    @staticmethod
+    def _marked_verb(form: str) -> str:
+        """A verb form with its finite part marked, and what follows «~»
+        as its tail: "hatte ~versteckt", "hob ~+auf" (`_ordered`)."""
+        finite, _, tail = form.partition("~")
+        marked = FINITE[0] + finite.strip() + FINITE[1]
+        return marked + (TAIL[0] + tail.strip() + TAIL[1] if tail.strip() else "")
+
+    def _ordered(self, text: str) -> str:
+        """Verb-second order: in every clause, innermost first, the verb's
+        tail goes to the clause's end ("hob den Ball auf"); after INVERT
+        the finite verb goes before the subject ("Dann hob er…", "Hat er…?"),
+        after FINAL to the very end, a particle glued to it ("…, weil er
+        den Ball aufhob"). Then the marks go."""
+        while True:
+            done = INNER_CLAUSE.sub(self._clause_ordered, text)
+            if done == text:
+                break
+            text = done
+        text = text.translate({ord(c): None for c in MARKS})
+        # a form said outside a verb slot keeps its words in place
+        text = re.sub(r" ?~\+?", " ", text)
+        return SPACE_BEFORE_MARK.sub("", " ".join(text.split(" "))).replace("  ", " ")
+
+    def _clause_ordered(self, match: re.Match) -> str:
+        how, body = match.group(1), match.group(2)
+        tail = ""
+        if found := re.search(f"{TAIL[0]}([^{TAIL}]*){TAIL[1]}", body):
+            tail = found.group(1)
+            body = body[:found.start()] + body[found.end():]
+        verb = re.search(f"{FINITE[0]}([^{FINITE}]*){FINITE[1]}", body)
+        finite = verb.group(1) if verb else ""
+        subject = re.search(f"{SUBJECT_MARK[0]}([^{SUBJECT_MARK}]*){SUBJECT_MARK[1]}", body)
+        if how == INVERT and verb and subject and subject.start() < verb.start():
+            front = not body[:subject.start()].strip()
+            said = subject.group(1)
+            word, _, rest = said.partition(" ")
+            if front and word[:1].isupper() and word.lower() in self._function_words():
+                said = (word.lower() + " " + rest).strip()
+            moved = capitalized(finite) if front and subject.group(1)[:1].isupper() else finite
+            body = (body[:subject.start()] + moved + " " + SUBJECT_MARK[0] + said + SUBJECT_MARK[1]
+                    + body[subject.end():verb.start()] + body[verb.end():])
+            verb = None
+        # where the clause ends: its first mark of a phrase after the verb
+        start = verb.end() if verb else 0
+        end = BOUNDARY.search(body, start)
+        end = end.start() if end else len(body.rstrip())
+        if how == FINAL and verb:
+            words = tail[1:] + finite if tail.startswith("+") else " ".join(
+                w for w in (tail, finite) if w)
+            body = body[:end] + " " + words + body[end:]
+            body = body[:verb.start()] + body[verb.end():]
+        elif tail:
+            body = body[:end] + " " + tail.lstrip("+") + body[end:]
+        return " ".join(body.split(" ")).replace("  ", " ")
+
+    def _function_words(self) -> frozenset[str]:
+        """Pronouns and articles: a word the sentence's capital goes from
+        when the verb comes first ("Er hat" → "Hat er")."""
+        found = self._memo.get("function_words")
+        if found is None:
+            words = set()
+            def walk(value):
+                if isinstance(value, str):
+                    words.update(w.lower() for w in value.split())
+                elif isinstance(value, dict):
+                    for v in value.values():
+                        walk(v)
+            walk(self.pronouns), walk(self.determiner), walk(self.persons)
+            found = self._memo["function_words"] = frozenset(words)
+        return found
 
     def plural(self, n: int) -> str:
         """The CLDR plural category of a whole number: «1 рік», «2 роки»,
         «5 років», «21 рік»; Polish «1 rok», «22 lata», «21 lat»."""
-        if self.code in ("uk", "pl"):
-            if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
-                return "few"
-            one = n == 1 if self.code == "pl" else n % 10 == 1 and n % 100 != 11
-            return "one" if one else "many"
+        for rule in self.plural_rules:
+            if _plural_matches(rule, n):
+                return rule["category"]
         return "one" if n == 1 else "other"
 
     def fill(self, template: str, prop: Prop | None = None) -> str:
@@ -1314,6 +1451,8 @@ class Language:
         «був в Марічки» versus «був у Марічки»: between consonants
         Ukrainian and Polish take the full variant.
         """
+        if self.v2:
+            text = self._ordered(text)
         rules = self._memo.get("euphony")
         if rules is None:
             rules = self._memo["euphony"] = []
@@ -2181,6 +2320,17 @@ def _people(folder: Path) -> tuple[dict[str, list[dict]], list[dict]]:
         else:
             families.append({"m": forms, "f": forms})
     return first, families
+
+
+def _plural_matches(rule: dict, n: int) -> bool:
+    """A rule of grammar `plural`: `is` — the number itself is one of
+    these; `mod10`, `mod100` — its last digit, its last two digits are;
+    `not_mod100` — its last two digits are not. A rule with none of
+    them matches every number."""
+    return ((n in rule["is"] if "is" in rule else True)
+            and (n % 10 in rule["mod10"] if "mod10" in rule else True)
+            and (n % 100 in rule["mod100"] if "mod100" in rule else True)
+            and (n % 100 not in rule.get("not_mod100", ())))
 
 
 def _one(path: Path) -> dict:

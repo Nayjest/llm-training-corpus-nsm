@@ -11,6 +11,11 @@
 # joined clause if the sentence has just pointed to it.
 - language: українська
   prodrop: true
+  # CLDR plural categories: «1 рік», «2 роки», «5 років», «21 рік»
+  plural:
+    - {category: few, mod10: [2, 3, 4], not_mod100: [12, 13, 14]}
+    - {category: one, mod10: [1], not_mod100: [11]}
+    - {category: many}
   when_pronoun: true
   letters:
     C: бвгґджзклмнпрстфхцчшщйьБВГҐДЖЗКЛМНПРСТФХЦЧШЩЙ
