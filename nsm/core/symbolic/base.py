@@ -37,6 +37,14 @@ class Record:
         stays when the records before it change."""
         return f"symbolic:{self.kind}:{self.variant}"
 
+    @property
+    def tags(self) -> frozenset[str]:
+        """The arithmetic facts its problem shows («sum:3+4», «mul:6x7»),
+        in any form it is told in, so the release keeps the probe's
+        facts out of train («Помнож шість на сім» shows «mul:6x7»)."""
+        from nsm.core.facts import in_digits
+        return frozenset(in_digits(self.expr)) if self.expr else frozenset()
+
 
 @dataclass(frozen=True)
 class Kind:
