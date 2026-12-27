@@ -37,6 +37,7 @@ approval before it runs.
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30) |
+| #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
@@ -398,6 +399,39 @@ are optimiser steps at batch 256.
   of about 70 records a language: a generator leak still to fix. The
   stream leaves the facts out from #426. The held facts that #426
   measures in chat are recall too, for any model trained with skills.
+- **F32. Records in two languages teach the language of the answer, not
+  the translation; they cost the rest nothing; one seed is not enough
+  to tell.** The chat models `qwen3-s-c-e10` (8.9M) and `qwen3-m-c-e10`
+  (17.3M), variant C at 10 epochs with no skills, digits split. They are
+  trained on datasets 0.17.0, with no record in two languages, and on
+  0.18.0, which adds about 4,240 `translate` records a language (about
+  6% of the tokens) and asks one story, talk or chat in ten in two
+  languages. Three seeds each; the bench has 495 questions, 40 of them
+  `translate`
+  ([training/README](../training/README.md#layouts-and-the-chat-phase)):
+
+  | size, release | bench, template | bench, corpus | `translate` |
+  |---|---:|---:|---:|
+  | S, 0.17.0 | 214.3 ± 9.5 | 216.7 ± 18.0 | 4, 4, 4 |
+  | S, 0.18.0 | 215.3 ± 7.5 | 226.3 ± 10.2 | 11, 7, 12 |
+  | M, 0.17.0 | 222.3 ± 12.9 | 224.7 ± 11.9 | 4, 4, 4 |
+  | M, 0.18.0 | 231.0 ± 11.4 | 238.0 ± 7.0 | 11, 11, 7 |
+
+  - The new records teach the language of the answer: «Як сказати
+    англійською «кіт»?» gets "Candy." from M, and S translates «Хто
+    знайшов гаманець?» into Polish right. The words and the content are
+    mostly wrong, though: a text to translate gets a story of the
+    model's own in the target language.
+  - The rest of the bench loses nothing: M +9 and S +1 in the template,
+    +13 and +10 in the corpus layout. That is within the noise of three
+    seeds. Only M's `why` answers are lower on every seed, by about 4 of
+    20.
+  - One seed moves a run by about 10 questions either way. Seed 0 alone
+    showed M losing 19 questions on 0.18.0, and a baseline on 0.17.0
+    with digits split put 11 of them on the tokenizer and 8 on the data.
+    Seeds 1 and 2 turned both into noise: the baseline's seed 0 was one
+    of its best, 0.18.0's one of its worst. Rule 3's three seeds hold for
+    the main model's bench too.
 
 ## Rules for every experiment
 
