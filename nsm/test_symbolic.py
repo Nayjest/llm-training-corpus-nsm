@@ -1,7 +1,7 @@
 """Symbolic records: every kind renders in every language, and its
 answer is the one its question's own data gives (nsm.validate's
 `symbolics` check over the same records); the kinds are the pilot's
-skills, and fifteen of them in words; every output is decidable from its
+skills, and twenty-five of them in words; every output is decidable from its
 prompt; every written step holds; a trainer's draws keep to their split.
 
     python -m unittest nsm.test_symbolic

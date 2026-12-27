@@ -3580,10 +3580,12 @@
       terms: " plus "
       list: ", "
       steps: "; "
+      ops: {plus: " plus ", minus: " minus ", times: " razy "}
       answers:
         remainder: "{a}, reszta {b}"
         plus: "{a} plus {b} to {c}"
         minus: "{a} minus {b} to {c}"
+        times: "{a} razy {b} to {c}"
       asks:
         count_words:
           words: ["Policz od {a:gen} do {b:gen}.", "Odlicz od {a:gen} do {b:gen}."]
@@ -3629,6 +3631,36 @@
         progressions_words:
           words: ["Jaka liczba jest następna: {seq}?", "Liczby idą tak: {seq}. Co będzie dalej?"]
           digits: ["Jaka liczba jest następna: {seq}? Odpowiedz słownie.", "Podaj słownie następną liczbę: {seq}."]
+        add_ones_words:
+          words: ["Ile to jest {terms}?", "Ile wynosi {terms}?"]
+          digits: ["Ile to jest {expr}? Odpowiedz słownie.", "Zapisz słownie, ile to jest {expr}."]
+        mixed_addsub_words:
+          words: ["Ile to jest {chain}? Licz od lewej do prawej.", "Oblicz {chain} od lewej do prawej."]
+          digits: ["Oblicz {expr} od lewej do prawej i zapisz kroki słownie.", "Ile to jest {expr}? Pokaż kroki słownie."]
+        precedence_expr_words:
+          words: ["Ile to jest {chain}? Najpierw mnożenie.", "Oblicz {chain}: mnożenie przed dodawaniem i odejmowaniem."]
+          digits: ["Oblicz {expr} i zapisz kroki słownie: mnożenie przed dodawaniem i odejmowaniem.", "Ile to jest {expr}? Pokaż kroki słownie, najpierw mnożenie."]
+        powers_small_words:
+          words: ["Ile wynosi {a} do potęgi o wykładniku {b}?", "Podnieś {a} do potęgi o wykładniku {b}."]
+          digits: ["Ile wynosi {expr}? Odpowiedz słownie.", "Zapisz słownie wartość {expr}."]
+        powers_two_words:
+          words: ["Ile wynosi {a} do potęgi o wykładniku {b}?", "Podnieś {a} do potęgi o wykładniku {b}."]
+          digits: ["Ile wynosi {expr}? Odpowiedz słownie.", "Zapisz słownie wartość {expr}."]
+        powers_trace_words:
+          words: ["Oblicz {a} do potęgi o wykładniku {b}, mnożąc krok po kroku.", "Policz {a} do potęgi o wykładniku {b} i pokaż każde mnożenie."]
+          digits: ["Pokaż słownie mnożenia dla {expr}.", "Oblicz {expr} krok po kroku i zapisz kroki słownie."]
+        digit_prod_words:
+          words: ["Ile wynosi iloczyn cyfr liczby {a}?", "Pomnóż cyfry liczby {a}."]
+          digits: ["Pomnóż cyfry {seq} i podaj iloczyn słownie.", "Ile wynosi iloczyn cyfr {seq}? Odpowiedz słownie."]
+        factorial_val_words:
+          words: ["Ile wynosi silnia z {a:gen}?", "Oblicz silnię z {a:gen}."]
+          digits: ["Ile wynosi {expr}? Odpowiedz słownie.", "Zapisz słownie wartość {expr}."]
+        gcd_small_words:
+          words: ["Jaki jest największy wspólny dzielnik liczb {a} i {b}?", "Znajdź największy wspólny dzielnik liczb {a} i {b}."]
+          digits: ["Oblicz {expr} i zapisz wynik słownie.", "Jaki jest największy wspólny dzielnik {expr}? Odpowiedz słownie."]
+        primes_list_words:
+          words: ["Wymień wszystkie liczby pierwsze do {a:gen} włącznie.", "Które liczby do {a:gen} włącznie są pierwsze?"]
+          digits: ["Wymień słownie wszystkie liczby pierwsze do {a} włącznie.", "Które liczby do {a} włącznie są pierwsze? Odpowiedz słownie."]
   translate:
     # records with two languages (core/translate.py): a scene told in one
     # language, then again in another. Each language as this one names

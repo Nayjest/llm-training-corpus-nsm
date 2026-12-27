@@ -34,6 +34,7 @@ spoken: the tens, the units, then both together.
 
 from __future__ import annotations
 
+import math
 import random
 import re
 from dataclasses import dataclass
@@ -42,12 +43,15 @@ from typing import Callable
 from nsm.core import number_words
 from nsm.core.realize import Language, capitalized
 from nsm.core.symbolic import calc, numbers, sequences
-from nsm.core.symbolic.base import Kind, Record, value_of
+from nsm.core.number_words import TOP
+from nsm.core.symbolic.base import Kind, Record, is_prime, value_of
 
 FORMS = ("words", "words", "to_digits", "from_digits")   # drawn: half in words
 SIBLINGS = {k.name: k for module in (sequences, calc, numbers) for k in module.KINDS}
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?\}")
 DIGITS = re.compile(r"\d+")
+OPS = re.compile(r"(?<=\d)([+\-*])(?=\d)")
+OP_NAMES = {"+": "plus", "-": "minus", "*": "times"}
 
 
 @dataclass(frozen=True)
@@ -76,6 +80,7 @@ class Spec:
     digits: Callable[[Record], str] | None = None
     build: Callable[[random.Random, int], dict] | None = None
     forms: tuple[str, ...] = FORMS
+    chain: bool = False      # the question says an expression with its signs: `back` reads them too
 
 
 # --- what a question says, and what it gives back -----------------------------
@@ -141,6 +146,78 @@ def _value_back(found: list[int], form: str) -> dict | None:
     return {"value": found[0]} if len(found) == 1 else None
 
 
+def _chain(r: Record) -> dict:
+    """An expression of sums, differences and one product, said with its
+    signs in words: «сім помножити на вісім плюс дванадцять»."""
+    return {"chain": r.expr}
+
+
+def _chain_back(found: list[int], form: str, ops: list[str]) -> dict | None:
+    if len(found) < 2 or len(ops) != len(found) - 1:
+        return None
+    return {"expr": "".join(f"{op}{n}" for op, n in zip([""] + ops, found))}
+
+
+def _chain_steps(expr: str) -> list[tuple[int, str, int, int]]:
+    """The steps of an expression a person says: its product first, then
+    the sums and differences from the left, each (a, sign, b, result)."""
+    terms = re.split(r"([+\-*])", expr)
+    numbers_, ops = [int(x) for x in terms[::2]], terms[1::2]
+    steps = []
+    while "*" in ops:
+        at = ops.index("*")
+        a, b = numbers_[at], numbers_[at + 1]
+        steps.append((a, "*", b, a * b))
+        numbers_[at:at + 2], ops[at:at + 1] = [a * b], []
+    while ops:
+        a, op, b = numbers_[0], ops[0], numbers_[1]
+        value = a + b if op == "+" else a - b
+        steps.append((a, op, b, value))
+        numbers_[:2], ops[:1] = [value], []
+    return steps
+
+
+def _pow(r: Record) -> dict:
+    a, b = r.expr.split("^")
+    return {"a": int(a), "b": int(b)}
+
+
+def _pow_back(found: list[int], form: str) -> dict | None:
+    return {"expr": f"{found[0]}^{found[1]}"} if len(found) == 2 else None
+
+
+def _powers_build(rng: random.Random, i: int) -> dict:
+    """`powers_small`'s problems that words can say: up to 999,999."""
+    while True:
+        a, b = rng.randint(2, 10), rng.randint(2, (4, 5, 6, 6)[i % 4])
+        if a ** b <= TOP:
+            return {"expr": f"{a}^{b}"}
+
+
+def _precedence_build(rng: random.Random, i: int) -> dict:
+    """`precedence_expr`'s shapes with a product of the table, so that
+    every step said is one a single pass computes (paper §3.3)."""
+    a, b = rng.randint(2, 10), rng.randint(2, 10)
+    shape = rng.randrange(3)
+    if shape == 2:
+        return {"expr": f"{a}*{b}-{rng.randint(2, min(30, a * b))}"}
+    c = rng.randint(2, 30)
+    return {"expr": f"{a}*{b}+{c}" if shape == 0 else f"{c}+{a}*{b}"}
+
+
+def _gcd(r: Record) -> dict:
+    a, b = r.expr[4:-1].split(",")
+    return {"a": int(a), "b": int(b)}
+
+
+def _gcd_back(found: list[int], form: str) -> dict | None:
+    return {"expr": f"gcd({found[0]},{found[1]})"} if len(found) == 2 else None
+
+
+def _factorial_back(found: list[int], form: str) -> dict | None:
+    return {"expr": f"{found[0]}!"} if len(found) == 1 else None
+
+
 # --- answers -----------------------------------------------------------------
 
 def _column(r: Record, op: str) -> Said:
@@ -152,6 +229,21 @@ def _column(r: Record, op: str) -> Said:
     name, sign = ("plus", 1) if op == "+" else ("minus", -1)
     tens, units = ta + sign * tb, ua + sign * ub
     return Said(((name, (ta, tb, tens)), (name, (ua, ub, units)), ("plus", (tens, units, tens + units))))
+
+
+def _said_steps(steps: list[tuple[int, str, int, int]]) -> Said:
+    return Said(tuple((OP_NAMES[op], (a, b, c)) for a, op, b, c in steps))
+
+
+def _power_steps(r: Record) -> Said:
+    """7^3 → seven times seven is forty-nine; forty-nine times seven is
+    three hundred and forty-three."""
+    a, b = (int(x) for x in r.expr.split("^"))
+    steps, v = [], a
+    for _ in range(b - 1):
+        steps.append((v, "*", a, v * a))
+        v *= a
+    return _said_steps(steps)
 
 
 def _remainder(r: Record) -> tuple[int, int]:
@@ -193,6 +285,25 @@ SPECS = {
     "sub_column_words": Spec("sub_column", _SUB, _SUB_BACK, lambda r: _column(r, "-")),
     "progressions_words": Spec("progressions_next", _seq, _seq_back,
                                lambda r: said(int(SIBLINGS["progressions_next"].answer(r)))),
+    "add_ones_words": Spec("add_ones", _terms, _sum_back, lambda r: said(value_of(r.expr))),
+    "mixed_addsub_words": Spec("mixed_addsub", _chain, _chain_back,
+                               lambda r: _said_steps(_chain_steps(r.expr)), chain=True),
+    "precedence_expr_words": Spec("precedence_expr", _chain, _chain_back,
+                                  lambda r: _said_steps(_chain_steps(r.expr)),
+                                  build=_precedence_build, chain=True),
+    "powers_small_words": Spec("powers_small", _pow, _pow_back,
+                               lambda r: said(_pow(r)["a"] ** _pow(r)["b"]), build=_powers_build),
+    "powers_two_words": Spec("powers_two", _pow, _pow_back, lambda r: said(2 ** _pow(r)["b"])),
+    "powers_trace_words": Spec("powers_trace", _pow, _pow_back, _power_steps),
+    "digit_prod_words": Spec("digit_prod", _digit_number, _digit_back,
+                             lambda r: said(math.prod(r.seq)), build=_digit_build),
+    "factorial_val_words": Spec("factorial_val", lambda r: {"a": int(r.expr[:-1])}, _factorial_back,
+                                lambda r: said(math.factorial(int(r.expr[:-1]))),
+                                build=lambda rng, i: {"expr": f"{rng.randint(2, 9)}!"}),
+    "gcd_small_words": Spec("gcd_small", _gcd, _gcd_back, lambda r: said(math.gcd(*_gcd(r).values()))),
+    "primes_list_words": Spec("primes_list", _value, _value_back,
+                              lambda r: said(*(p for p in range(2, r.value + 1) if is_prime(p))),
+                              build=lambda rng, i: {"value": rng.randint(10, (20, 30, 50, 50)[i % 4])}),
 }
 
 
@@ -206,6 +317,8 @@ def _fill(lang: Language, template: str, r: Record, in_words: bool) -> str:
 
     def slot(m: re.Match) -> str:
         name, case = m[1], m[2] or "nom"
+        if name == "chain" and in_words:
+            return _said_chain(lang, r.expr)
         if not in_words:
             if name == "expr":
                 return r.expr
@@ -218,6 +331,30 @@ def _fill(lang: Language, template: str, r: Record, in_words: bool) -> str:
             return apart.join(number_words.say(lang, x, case) for x in value)
         return number_words.say(lang, value, case)
     return SLOT.sub(slot, template)
+
+
+def _said_chain(lang: Language, expr: str) -> str:
+    """An expression in words, each sign said by the grammar's `ops`
+    (`plus`, `minus`, `times`), the number after it in the case
+    `op_cases` gives the sign («помножити на вісім»)."""
+    table = lang.symbolic["words"]
+    terms = re.split(r"([+\-*])", expr)
+    out = number_words.say(lang, int(terms[0]))
+    for op, n in zip(terms[1::2], terms[2::2]):
+        name = OP_NAMES[op]
+        out += table["ops"][name] + number_words.say(lang, int(n), table.get("op_cases", {}).get(name, "nom"))
+    return out
+
+
+def _ops(lang: Language, text: str, form: str) -> list[str]:
+    """The signs a question says, in order: in digits, or as the words
+    of the grammar's `ops`."""
+    if form == "from_digits":
+        return OPS.findall(text)
+    sign = {name: op for op, name in OP_NAMES.items()}
+    said_as = {w.strip().lower(): sign[name] for name, w in lang.symbolic["words"]["ops"].items()}
+    pattern = r"(?<!\w)(" + "|".join(map(re.escape, sorted(said_as, key=len, reverse=True))) + r")(?!\w)"
+    return [said_as[m.lower()] for m in re.findall(pattern, text, flags=re.IGNORECASE)]
 
 
 def question(lang: Language, r: Record) -> str:
@@ -265,9 +402,10 @@ def read(kind: str, text: str, lang: Language) -> dict | None:
         found = number_words.read(lang, text)
         asks = lang.symbolic["words"]["digits"]
         form = "to_digits" if any(text.endswith(" " + ask) for ask in asks) else "words"
-    if form not in SPECS[kind].forms:
+    spec = SPECS[kind]
+    if form not in spec.forms:
         return None
-    fields = SPECS[kind].back(found, form)
+    fields = spec.back(found, form, _ops(lang, text, form)) if spec.chain else spec.back(found, form)
     return {**fields, "form": form} if fields else None
 
 

@@ -12,7 +12,7 @@ bases, track brackets, walk a ring.
 The kinds are the skills of the symbolic-foundations pilot
 (`experiments/catalogue/cases.py`), one module per category, levels L0
 to L4 as the pilot set them: `sequences`, `calc`, `numbers`,
-`brackets`; and `words`, the problems of fifteen of them said in words
+`brackets`; and `words`, the problems of twenty-five of them said in words
 («сім помножити на вісім»), each kind beside its `sibling` in digits. A kind whose answer shows its steps asks for them in its
 prompt, and a kind that answers with the result alone where another
 writes steps asks for the result alone (`result` frames), so every
