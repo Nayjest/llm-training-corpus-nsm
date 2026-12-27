@@ -3520,13 +3520,17 @@
     # `steps`.
     words:
       digits: ["Responde con cifras.", "Escríbelo con cifras.", "Usa cifras."]
+      via: ["Calcula primero con cifras.", "Escríbelo primero con cifras."]
+      so: "es decir"
       terms: " más "
       list: ", "
       steps: "; "
+      ops: {plus: " más ", minus: " menos ", times: " por "}
       answers:
         remainder: "{a}, resto {b}"
         plus: "{a} más {b} da {c}"
         minus: "{a} menos {b} da {c}"
+        times: "{a} por {b} da {c}"
       asks:
         count_words:
           words: ["Cuenta de {a} a {b}.", "Cuenta desde {a} hasta {b}."]
@@ -3572,6 +3576,36 @@
         progressions_words:
           words: ["¿Qué número sigue: {seq}?", "Los números van así: {seq}. ¿Cuál es el siguiente?"]
           digits: ["¿Qué número sigue: {seq}? Responde con palabras.", "Di con palabras el número siguiente: {seq}."]
+        add_ones_words:
+          words: ["¿Cuánto es {terms}?", "¿Cuánto da {terms}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras cuánto es {expr}."]
+        mixed_addsub_words:
+          words: ["¿Cuánto es {chain}? Calcula de izquierda a derecha.", "Calcula {chain} de izquierda a derecha."]
+          digits: ["Calcula {expr} de izquierda a derecha y escribe los pasos con palabras.", "¿Cuánto es {expr}? Muestra los pasos con palabras."]
+        precedence_expr_words:
+          words: ["¿Cuánto es {chain}? Primero la multiplicación.", "Calcula {chain}: multiplica antes de sumar o restar."]
+          digits: ["Calcula {expr} y escribe los pasos con palabras: multiplica antes de sumar o restar.", "¿Cuánto es {expr}? Muestra los pasos con palabras, primero la multiplicación."]
+        powers_small_words:
+          words: ["¿Cuánto es {a} elevado a {b}?", "¿Cuánto da {a} elevado a {b}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras el valor de {expr}."]
+        powers_two_words:
+          words: ["¿Cuánto es {a} elevado a {b}?", "¿Cuánto da {a} elevado a {b}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras el valor de {expr}."]
+        powers_trace_words:
+          words: ["Calcula {a} elevado a {b} multiplicando paso a paso.", "¿Cómo se llega a {a} elevado a {b}? Muestra cada multiplicación."]
+          digits: ["Muestra con palabras las multiplicaciones de {expr}.", "Calcula {expr} paso a paso y escribe los pasos con palabras."]
+        digit_prod_words:
+          words: ["¿Cuánto da el producto de las cifras de {a}?", "Multiplica las cifras del número {a}."]
+          digits: ["Multiplica las cifras {seq} y di el resultado con palabras.", "¿Cuánto da el producto de las cifras {seq}? Responde con palabras."]
+        factorial_val_words:
+          words: ["¿Cuánto es el factorial de {a}?", "¿Cuál es el factorial de {a}?"]
+          digits: ["¿Cuánto es {expr}? Responde con palabras.", "Escribe con palabras el valor de {expr}."]
+        gcd_small_words:
+          words: ["El primer número es {a} y el segundo es {b}. ¿Cuál es su máximo común divisor?", "Halla el máximo común divisor de estos números: el primero es {a}, el segundo es {b}."]
+          digits: ["Halla {expr} y escribe la respuesta con palabras.", "¿Cuál es el máximo común divisor {expr}? Responde con palabras."]
+        primes_list_words:
+          words: ["Di todos los números primos hasta el {a}.", "¿Qué números hasta el {a} son primos?"]
+          digits: ["Di con palabras todos los números primos hasta el {a}.", "¿Qué números hasta el {a} son primos? Responde con palabras."]
   translate:
     # records with two languages (core/translate.py): a scene told in one
     # language, then again in another. Each language as this one names

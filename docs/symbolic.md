@@ -1,10 +1,10 @@
 # Symbolic records: symbols as written, and numbers in words
 
-`symbolic` (`nsm/core/symbolic/`) is one record type with 94 kinds in
+`symbolic` (`nsm/core/symbolic/`) is one record type with 104 kinds in
 five categories: the skills of the symbolic-foundations pilot
 (`experiments/catalogue/cases.py`, 81 skills, levels L0–L4), but for two
-that no corpus record can hold ([Left out](#left-out)), and fifteen kinds
-that say the problems of fifteen of them in words
+that no corpus record can hold ([Left out](#left-out)), and twenty-five
+kinds that say the problems of twenty-five of them in words
 ([Numbers in words](#numbers-in-words)). Every record is a
 short dialogue — one task asked, one answer, or a move a turn on a ring —
 in the corpus's own `>`/`<` shape, so `nsm.chat` renders it as chat
@@ -171,14 +171,24 @@ answered in words.
 | `sub_small_words` | `sub_small` | L1 | three forms | `> What is ten minus six?` → `< Four.` |
 | `compare_words` | `compare_vals` | L1 | three forms | `> Say in words which is greater, 91 or 21.` → `< Ninety-one.` |
 | `mul_table_words` | `mul_table` | L1 | three forms | `> What is two times eight?` → `< Sixteen.` |
+| `add_ones_words` | `add_ones` | L1 | three forms | `> How much is one plus one plus one plus one plus one plus one plus one plus one plus one plus one?` → `< Ten.` |
+| `mixed_addsub_words` | `mixed_addsub` | L1 | steps, three forms | `> Find twenty minus two plus seven, going from left to right.` → `< Twenty minus two is eighteen; eighteen plus seven is twenty-five.` |
 | `div_rem_words` | `div_floor` | L2 | three forms | `> Divide sixty-two by six, with a remainder.` → `< Ten, remainder two.` |
 | `div_mod_words` | `div_mod` | L2 | three forms | `> What is the remainder when ten is divided by seven?` → `< Three.` |
 | `mul_tens_words` | `mul_tens` | L2 | three forms | `> Multiply ninety-two by twenty. Answer in digits.` → `< 1840.` |
 | `digit_sum_words` | `digit_sum` | L2 | three forms | `> What is the sum of the digits of nine hundred and ten?` → `< Ten.` |
 | `is_prime_words` | `is_prime` | L2 | in words | `> Is ten prime?` → `< No.` |
+| `powers_small_words` | `powers_small` | L2 | three forms | `> What is two raised to the power of five? Answer in digits.` → `< 32.` |
+| `powers_two_words` | `powers_two` | L2 | three forms | `> What is two raised to the power of six?` → `< Sixty-four.` |
+| `powers_trace_words` | `powers_trace` | L2 | steps, three forms | `> How do you get three to the power of four? Show each multiplication.` → `< Three times three is nine; nine times three is twenty-seven; twenty-seven times three is eighty-one.` |
+| `digit_prod_words` | `digit_prod` | L2 | three forms | `> Multiply the digits 8 9 6 and say what you get in words.` → `< Four hundred and thirty-two.` |
+| `primes_list_words` | `primes_list` | L2 | three forms | `> Name all the prime numbers up to thirty-nine. Give the answer in digits.` → `< 2 3 5 7 11 13 17 19 23 29 31 37.` |
 | `add_column_words` | `add_column` | L3 | steps, three forms | `> Find 60+31 by place value and write the steps in words.` → `< Sixty plus thirty is ninety; zero plus one is one; ninety plus one is ninety-one.` |
 | `sub_column_words` | `sub_column` | L3 | steps, three forms | `> What is fifty-five minus fifty? Take away the tens, then the ones, then put them together. Write it in digits.` → `< 55-50=50-50=0 ; 5-0=5 ; 55-50=5.` |
 | `progressions_words` | `progressions_next` | L3 | three forms | `> The numbers go eight, ten, twelve, fourteen, sixteen. What comes next?` → `< Eighteen.` |
+| `precedence_expr_words` | `precedence_expr` | L3 | steps, three forms | `> What is 24+2*9? Show the steps in words, multiplying first.` → `< Two times nine is eighteen; twenty-four plus eighteen is forty-two.` |
+| `gcd_small_words` | `gcd_small` | L3 | three forms | `> Find the greatest common divisor of these numbers: the first is twenty-five, the second is one hundred and thirty-nine.` → `< One.` |
+| `factorial_val_words` | `factorial_val` | L4 | three forms | `> What is the factorial of four?` → `< Twenty-four.` |
 
 ## Prompts and answers
 
@@ -269,14 +279,20 @@ digits and in words.
 ```
 
 **One problem, one key.** A kind in words draws its problems with its
-sibling's generator (`digit_sum_words` stops at six digits), and a
+sibling's generator, within what words say and a pass computes:
+`digit_sum_words` and `digit_prod_words` stop at six digits,
+`powers_small_words` at 999,999, `factorial_val_words` at 9!,
+`primes_list_words` at fifty, and `precedence_expr_words` keeps its
+product to the table. A
 record keeps the sibling's fields, so `canonical_key` and `is_test` are
 the same for `mul_table_words` «сім помножити на шість» and `mul_table`
 `7*6`: a test problem is test in every form. `Record.form` is no part of
 the key.
 
-**Three forms, and the prompt says which answer.** A record is told in
-one of three forms, drawn half `words` and a quarter each of the others:
+**Four forms, and the prompt says which answer.** A record is told in
+one of four forms, drawn two in five `words` and one in five each of the
+others (a kind whose problem is no expression, or whose answer is a
+list, has no `via` and draws half `words`):
 
 - `words`: asked in words, answered in words («Помнож дев'ять на
   дев'ять.» → «Вісімдесят один.»);
@@ -285,24 +301,42 @@ one of three forms, drawn half `words` and a quarter each of the others:
   sibling answers: `42`, `49 r3` for a division with its remainder, the
   column trace for `add_column_words`;
 - `from_digits`: asked in the sibling's notation («8*7», «107//6»,
-  «4 8 6»), the question asking for words («Відповідай словами.»).
+  «4 8 6»), the question asking for words («Відповідай словами.»);
+- `via`: asked in words, with a sentence after the question that asks
+  for digits first («Спершу запиши цифрами.», "Write it in digits
+  first."), answered with the problem and its result as the sibling
+  writes them, then the result in words: «Помнож десять на чотири.
+  Спершу запиши цифрами.» → «10*4=40, тобто сорок.» A steps kind writes
+  its digit trace first. The digit skill becomes a line of the words
+  answer, and that carries it over: in a small model trained on every
+  problem in digits and four in five of them in words, the problems
+  never said in words are answered in words by 0–80% with words alone
+  (none of the products of the table), by 6–91% with the other two
+  forms, and by 66–99% asked `via`
+  ([experiments/notation](../experiments/notation/README.md)).
 
 A question answers in the form its numbers are said in unless it asks
 for the other, as the corpus's `arithmetic` records do («Скільки буде
 шість помножити на сім?» → «Сорок два.», «6 · 7» → `42`): rule 13 holds
 (`nsm.test_symbolic` checks that no wording, its numbers said one way,
 is answered both in words and in digits). `is_prime_words` is asked in
-words only: its answer is a yes or no either way.
+words only: its answer is a yes or no either way. The `via` sentences
+(`via`) and the word before the result in words (`so`: «тобто», "that
+is", «es decir», «czyli») are the grammar's.
 
 **Steps in words.** Column addition and subtraction are said the way a
 person works them out aloud: the tens, the units, then both together
 («сорок мінус двадцять буде двадцять; шість мінус один буде п'ять;
 двадцять плюс п'ять буде двадцять п'ять»), every line a fact a
 model learns alone, as in the digit trace. Asked for digits, the same
-question is answered with the digit trace of `add_column`. The other
-step kinds are not said in words: a long division, a product a digit at
-a time or an expression with precedence is no longer something people
-say.
+question is answered with the digit trace of `add_column`. A chain of
+sums and differences, an expression with a product of the table, and a
+power are said a step at a time too, the product first
+(«дев'ять помножити на дев'ять буде вісімдесят один; вісімдесят один
+мінус чотирнадцять буде шістдесят сім»; "nine times nine is
+eighty-one; eighty-one times nine is seven hundred and twenty-nine"),
+every step one a single pass computes (paper §3.3). A long division and
+a product a digit at a time are not said in words: no one says them.
 
 **The words are data.** The numbers come from `core/number_words.py`,
 which says any whole number from 0 to 999 999 from the grammar's
@@ -316,7 +350,9 @@ a number in the genitive where a preposition needs it (`cases.gen`:
 last «jeden» unchanged). The questions and the answers are the
 grammar's `symbolic.words`: per kind a question in words (`{a:gen}`
 names the case) and one in digits, the sentences that ask for digits,
-and the answers («{a}, остача {b}», «{a} плюс {b} буде {c}»). Ukrainian
+and the answers («{a}, остача {b}», «{a} плюс {b} буде {c}»), and the
+signs of an expression (`ops`: «плюс», «мінус», «помножити на», the
+number after «на» in the accusative by `op_cases`). Ukrainian
 says «на тисячу» in the accusative (`cases.acc`, the thousand alone: the
 other numbers are said as the nominative).
 
@@ -326,7 +362,11 @@ text says, in order, the longest phrase first, the parts of one number
 in one case («від сорока два» is 40 and 2), a joining word only where
 the language puts one («treinta y uno», "one hundred and five",
 "twenty-three"), and a count form only before a thousand («одна»,
-«veintiún»). Digits in the question make it `from_digits`; a question
+«veintiún»), and an expression's signs in order from the same `ops`
+words. Two numbers are never joined by a word a number can hold: "the
+first is …, the second is …", not "of two hundred and one hundred and
+fifty-six". Digits in the question make it `from_digits`; a question
+ending in one of the `via` sentences is `via`; a question
 ending in one of the sentences that ask for digits is `to_digits`. The
 answer is then worked out again and compared, word for word.
 

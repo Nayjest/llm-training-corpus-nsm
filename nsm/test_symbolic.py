@@ -1,7 +1,7 @@
 """Symbolic records: every kind renders in every language, and its
 answer is the one its question's own data gives (nsm.validate's
 `symbolics` check over the same records); the kinds are the pilot's
-skills, and fifteen of them in words; every output is decidable from its
+skills, and twenty-five of them in words; every output is decidable from its
 prompt; every written step holds; a trainer's draws keep to their split.
 
     python -m unittest nsm.test_symbolic
@@ -139,7 +139,8 @@ class Decidable(unittest.TestCase):
 def _wordings(code: str):
     """Every wording of every kind, its slots blank: (wording, kind,
     (numbers said in words, answered in)). A kind in words is asked in
-    words, in words with each sentence asking for digits, or in digits."""
+    words, in words with each sentence asking for digits or for digits
+    first (`via`), or in digits."""
     said = Language.load(code).symbolic
     blank = lambda text: re.sub(r"\{\w+(?::\w+)?\}", "{}", text)  # noqa: E731
     for kind, spec in symbolic.KINDS.items():
@@ -149,6 +150,8 @@ def _wordings(code: str):
                 yield blank(template), spec, (True, "words")
                 for ask in said["words"]["digits"]:
                     yield blank(f"{template} {ask}"), spec, (True, "digits")
+                for ask in said["words"]["via"] if symbolic.words.SPECS[kind].via else ():
+                    yield blank(f"{template} {ask}"), spec, (True, "via")
             for template in asks.get("digits", []):
                 yield blank(template), spec, (False, "words")
             continue
@@ -192,7 +195,9 @@ class Words(unittest.TestCase):
                     back = symbolic.read_question(kind, sample.turns[0][0], lang)
                     self.assertEqual(back, dataclasses.replace(r, variant=0), sample.text)
                     self.assertEqual(symbolic.compute(back), symbolic.compute(r), sample.text)
-                self.assertEqual(forms, set(symbolic.words.SPECS[kind].forms), kind)
+                spec = symbolic.words.SPECS[kind]
+                drawn = symbolic.words.forms(spec) if symbolic.words.VIA else spec.forms
+                self.assertEqual(forms, set(drawn), kind)
 
     def test_answers_in_words_and_in_digits(self):
         uk, en = Language.load("uk"), Language.load("en")

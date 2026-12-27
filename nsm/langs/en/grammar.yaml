@@ -3465,13 +3465,17 @@
     # `steps`.
     words:
       digits: ["Answer in digits.", "Write it in digits.", "Give the answer in digits."]
+      via: ["Write it in digits first.", "First write it in digits."]
+      so: "that is"
       terms: " plus "
       list: ", "
       steps: "; "
+      ops: {plus: " plus ", minus: " minus ", times: " times "}
       answers:
         remainder: "{a}, remainder {b}"
         plus: "{a} plus {b} is {c}"
         minus: "{a} minus {b} is {c}"
+        times: "{a} times {b} is {c}"
       asks:
         count_words:
           words: ["Count from {a} to {b}.", "Count up from {a} to {b}."]
@@ -3517,6 +3521,36 @@
         progressions_words:
           words: ["What number comes next: {seq}?", "The numbers go {seq}. What comes next?"]
           digits: ["What number comes next: {seq}? Answer in words.", "Say the next number in words: {seq}."]
+        add_ones_words:
+          words: ["What is {terms}?", "How much is {terms}?"]
+          digits: ["What is {expr}? Answer in words.", "Write in words how much {expr} is."]
+        mixed_addsub_words:
+          words: ["What is {chain}? Go from left to right.", "Find {chain}, going from left to right."]
+          digits: ["Find {expr} from left to right and write the steps in words.", "What is {expr}? Show the steps in words."]
+        precedence_expr_words:
+          words: ["What is {chain}? Multiply first.", "Find {chain}, multiplying before adding or subtracting."]
+          digits: ["Find {expr} and write the steps in words, multiplying before adding or subtracting.", "What is {expr}? Show the steps in words, multiplying first."]
+        powers_small_words:
+          words: ["What is {a} to the power of {b}?", "What is {a} raised to the power of {b}?"]
+          digits: ["What is {expr}? Answer in words.", "Write the value of {expr} in words."]
+        powers_two_words:
+          words: ["What is {a} to the power of {b}?", "What is {a} raised to the power of {b}?"]
+          digits: ["What is {expr}? Answer in words.", "Write the value of {expr} in words."]
+        powers_trace_words:
+          words: ["Find {a} to the power of {b}, multiplying step by step.", "How do you get {a} to the power of {b}? Show each multiplication."]
+          digits: ["Show the multiplications for {expr} in words.", "Find {expr} step by step and write the steps in words."]
+        digit_prod_words:
+          words: ["What do you get when you multiply the digits of {a}?", "Multiply the digits of {a} together."]
+          digits: ["Multiply the digits {seq} and say what you get in words.", "Multiply the digits {seq} together. Answer in words."]
+        factorial_val_words:
+          words: ["What is the factorial of {a}?", "What is {a} factorial?"]
+          digits: ["What is {expr}? Answer in words.", "Write the value of {expr} in words."]
+        gcd_small_words:
+          words: ["The first number is {a} and the second is {b}. What is their greatest common divisor?", "Find the greatest common divisor of these numbers: the first is {a}, the second is {b}."]
+          digits: ["Find {expr} and write the answer in words.", "What is the greatest common divisor {expr}? Answer in words."]
+        primes_list_words:
+          words: ["Name all the prime numbers up to {a}.", "Which numbers up to {a} are prime?"]
+          digits: ["Name all the prime numbers up to {a} in words.", "Which numbers up to {a} are prime? Answer in words."]
   translate:
     # records with two languages (core/translate.py): a scene told in one
     # language, then again in another. Each language as this one names
