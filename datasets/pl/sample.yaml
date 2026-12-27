@@ -15,6 +15,15 @@
     < Jeden telefon.
     > Który telefon ma Johannes?
     < Niebieski.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. Gdzie się spotkamy po koncercie?
+    B. Ile jeszcze trzeba czekać na prom?
+    C. To dąb czy klon?
+    > Wskaż fragment, do którego najlepiej pasuje „czas”.
+    < B.
 - type: arithmetic
   split: train
   layer: 2
@@ -224,19 +233,22 @@
     < Mają tyle samo.
 - type: conversation
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Wyjaśnij znaczenie słowa „badać”.
-    < Ktoś widzi ciało kogoś innego, dotyka niektórych części tego ciała. Ta osoba to robi, bo chce wiedzieć, czy w tym ciele dzieje się coś złego.
-    Gabi Loch nie mówi po francusku. Hugon mówi po francusku. David Sadłocha też nie mówi po francusku.
-    > Czy Hugon mówi po francusku?
-    < Tak.
-    > A kto jeszcze?
-    < Nikt więcej.
-    > O co przed chwilą zapytałem?
-    < Przed chwilą zapytałeś: „A kto jeszcze?”
-    > W porządku.
-    < W porządku. Pytaj, jeśli czegoś potrzebujesz.
+    > Dziś jest poniedziałek. Jaki dzień będzie jutro?
+    < Wtorek.
+    > Dziś jest wtorek. Jaki dzień będzie jutro?
+    < Środa.
+    > Dziś jest środa. Jaki dzień będzie jutro?
+    < Czwartek.
+    > Dziś jest czwartek. Jaki dzień będzie jutro?
+    < Piątek.
+    > Dziś jest piątek. Jaki dzień będzie jutro?
+    < Sobota.
+    > Dziś jest poniedziałek. Jaki dzień będzie za pięć dni?
+    < Sobota.
+    > Ktoś mówi jakieś słowa w jeden sposób, nie tak, jak ludzie mówią słowa w innym czasie. Kiedy inni ludzie to słyszą, mogą czuć coś dobrego. Jak to nazwać jednym słowem?
+    < Śpiewać.
 - type: cook_soup
   split: train
   layer: 4
@@ -505,14 +517,14 @@
     < Agrypina.
 - type: followup
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Anita Dobrosz mówi po francusku. Rodion Jasnoch nie mówi po francusku. Petronela też mówi po francusku.
-    > Czy Petronela mówi po francusku?
+    Bojan Jurga ma psa, ale nie mówi po francusku. Zyta też ma psa. Pani Beer nie ma psa.
+    > Bojan ma psa?
     < Tak.
-    > A kto jeszcze?
-    < Anita.
-    > A ktoś jeszcze?
+    > Kto jeszcze?
+    < Zyta.
+    > Ktoś jeszcze?
     < Nikt więcej.
 - type: form
   split: train
@@ -1285,7 +1297,7 @@
     < Tak.
 - type: people
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Krystyna mówi po hiszpańsku i po angielsku. Cyryl mówi po polsku, po angielsku i po niemiecku. Pani Łągwa mówi tylko po niemiecku. Dalemir mówi po polsku, po hiszpańsku i po angielsku.
     > Kto z nich mówi po angielsku?
@@ -2145,7 +2157,7 @@
     < Nie.
 - type: words
   split: train
-  layer: 0
+  layer: 1
   text: |-
-    > Czy słowo „umrzeć” nazywa rzecz, czy czynność?
-    < Czynność.
+    > Jedna skarpetka jest w kropki, druga gładka. [„możliwy”, „ostatni”, „różny”, „cały”] Które słowo lub wyrażenie pasuje najlepiej?
+    < Różny.

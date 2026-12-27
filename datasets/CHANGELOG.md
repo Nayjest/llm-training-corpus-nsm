@@ -13,6 +13,18 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.21.0 - 2026-12-27
+
+Book vocabulary in English, Ukrainian, Spanish, Polish, German and French
+([#437](https://github.com/Nayjest/llm-training-corpus-nsm/pull/437)).
+
+- Teach 90 additional concepts and 20 further explanations of concepts
+  already introduced. Order explanations by the concepts they use.
+- Match words and passages in both directions. Keep 57 independently
+  written passages per language for validation, including as distractors.
+- Keep German WANT and French MOUTH available to definitions while
+  holding out names and the forms of the French word for a loop.
+
 ## 0.20.0 - 2026-12-27
 
 The probe's held-out facts kept out of train in every form, and German

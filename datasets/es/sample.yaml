@@ -15,6 +15,15 @@
     < Un teléfono.
     > ¿Qué teléfono tiene Honorio?
     < El azul.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. ¿Dónde quedamos después del concierto?
+    B. ¿Cuánto falta para el próximo ferry?
+    C. ¿Es un roble o un arce?
+    > Elige el fragmento que mejor corresponda a «tiempo».
+    < B.
 - type: arithmetic
   split: train
   layer: 2
@@ -239,8 +248,8 @@
     < Sábado.
     > Hoy es lunes. ¿Qué día será dentro de cinco días?
     < Sábado.
-    > Alguien le pregunta algo a otra persona. Después de esto, esta otra persona le dice algo a esta persona. Esta otra persona lo dice porque quiere que esta persona lo sepa. ¿Qué palabra significa esto?
-    < Responder.
+    > Una parte de algo, la parte que está cerca de otra cosa. En un lado de esta parte está esta cosa, en el otro lado no está. ¿Cuál es la palabra para esto?
+    < Un borde.
 - type: cook_soup
   split: train
   layer: 4
@@ -509,14 +518,14 @@
     < Carlina.
 - type: followup
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Lucrecia Villalta Cia habla francés. Pastor Achiaga Bayón no habla francés. Ruth también habla francés.
-    > ¿Habla Ruth francés?
+    Gilberto Reguera tiene perro, pero no habla francés. Daiana también tiene perro. Doña Eduarda no tiene perro.
+    > ¿Gilberto tiene perro?
     < Sí.
-    > ¿Y quién más?
-    < Lucrecia.
-    > ¿Y alguien más?
+    > ¿Quién más?
+    < Daiana.
+    > ¿Alguien más?
     < Nadie más.
 - type: form
   split: train
@@ -1275,7 +1284,7 @@
     < Sí.
 - type: people
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Febe habla español e inglés. Eulalio habla polaco, inglés y alemán. Doña Clementina solo habla alemán. Don Crisanto habla polaco, español e inglés.
     > ¿Quién de ellos habla inglés?
@@ -1995,8 +2004,8 @@
   split: train
   layer: 2
   text: |-
-    > ¿Cómo se traduce «una parte del cuerpo» al ucraniano?
-    < Частина тіла.
+    > ¿Cómo se traduce «culpar» al ucraniano?
+    < Звинувачувати.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -2142,7 +2151,7 @@
     < No.
 - type: words
   split: train
-  layer: 0
+  layer: 1
   text: |-
-    > ¿La palabra «elogiar» nombra una cosa o una acción?
-    < Una acción.
+    > Una alfarera moldea un cuenco de barro. [«fabricar», «mostrar», «encontrar», «dar»] Elige la opción más adecuada.
+    < Fabricar.

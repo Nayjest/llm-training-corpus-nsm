@@ -15,6 +15,15 @@
     < Un téléphone.
     > Qu'est-ce que Milan a comme téléphone ?
     < Le bleu.
+- type: application
+  split: train
+  layer: 1
+  text: |-
+    A. Où se retrouve-t-on après le concert ?
+    B. Dans combien de minutes part le prochain bac ?
+    C. Est-ce un chêne ou un érable ?
+    > Choisis le passage qui correspond le mieux à « le temps ».
+    < B.
 - type: arithmetic
   split: train
   layer: 2
@@ -239,8 +248,8 @@
     < Samedi.
     > Aujourd'hui, c'est lundi. Quel jour serons-nous dans cinq jours ?
     < Samedi.
-    > Quelqu'un demande quelque chose à une autre personne. Après cela, cette autre personne dit quelque chose à cette personne. Cette autre personne le dit parce qu'elle veut que cette personne le sache. Quel mot signifie cela ?
-    < Répondre.
+    > Une partie de quelque chose, la partie qui est près d'une autre chose. D'un côté de cette partie, il y a cette chose, de l'autre côté, il n'y en a pas. Quel est le mot pour cela ?
+    < Bord.
 - type: cook_soup
   split: train
   layer: 4
@@ -340,7 +349,7 @@
     < Parce que Yasmina rêvait d'enseigner aux enfants un jour.
     > qui a demandé à papi ce q'il fallait faire pour enseigner aux enfants
     < Yasmina.
-    > Yasmina a demandé à papi : « que faut-il faire pur enseigner aux enfants ? » que s'est-il passé ensuite
+    > Yasmina a demandé à papi : « que faut-il faire por enseigner aux enfants ? » que s'est-il passé ensuite
     < Papi a dit à Yasmina : « Il faut étudier longtemps, pendant de nombreuses années ».
     > et ensuite
     < Yasmina a commencé à lire des livres tous les jours.
@@ -518,14 +527,14 @@
     < Ysée.
 - type: followup
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Yuna Villalta parle français. Gwendal Midon ne parle pas français. Annaïg parle français aussi.
-    > Est-ce qu'Annaïg parle français ?
+    Gislain Zivkovic a un chien, mais ne parle pas français. Léontine a un chien aussi. Madame Provencher n'a pas de chien.
+    > Est-ce que Gislain a un chien ?
     < Oui.
-    > Et qui d'autre ?
-    < Yuna.
-    > Et quelqu'un d'autre ?
+    > Qui d'autre ?
+    < Léontine.
+    > Quelqu'un d'autre ?
     < Personne d'autre.
 - type: form
   split: train
@@ -1282,7 +1291,7 @@
     < Oui.
 - type: people
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Lydie parle espagnol et anglais. Sylvio parle polonais, anglais et allemand. Madame Castex ne parle qu'allemand. Gustave parle polonais, espagnol et anglais.
     > Qui d'entre eux parle anglais ?
@@ -1588,7 +1597,7 @@
     > Est-il vrai que le chat a besoin d'eau ?
     < Oui.
 - type: see_doctor
-  split: probe
+  split: train
   layer: 4
   text: |-
     Milan Philippeau tomba malade. Alors papa emmena Milan chez la médecin. Elle regarda dans la bouche de Milan. Elle donna un comprimé à Milan. Milan le prit. Bientôt, il guérit.
@@ -2156,7 +2165,7 @@
     < Non.
 - type: words
   split: train
-  layer: 0
+  layer: 1
   text: |-
-    > Le mot « donner » désigne-t-il une chose ou une action ?
-    < Une action.
+    > Un seul passager est descendu à cet arrêt. [« une personne », « grand », « vrai », « très peu »] Quelle expression convient le mieux ?
+    < Une personne.
