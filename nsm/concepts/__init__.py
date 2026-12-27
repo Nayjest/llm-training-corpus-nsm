@@ -372,6 +372,8 @@ def world_ids(scene) -> set[str]:
             ids.update(x for x in (q.entity.object, q.entity.trait) if x)
     if talk and scene.layout in ANSWERED_IN and any(p.pred in ASKING for p in scene.props):
         ids.add("talk:answered")
+        if scene.layout == "reported":
+            ids.add("explain")
     # what a want may say it is for, and what may be said beside a thing
     # («…, яку так довго шукала»): counted whether the text says it or not
     ids |= detail_ids(scene.props, getattr(scene, "since", {}))
@@ -428,11 +430,21 @@ def explain_ids(e) -> set[str]:
             | {f"ask:{q.kind}" for q in e.questions})
 
 
+def context_ids(source: str, *keys: str) -> set[str]:
+    """Additional layer bounds for the question and all visible passages."""
+    world = loaded().world
+    return {wid for key in keys if (wid := f"context:{source}:{key}") in world}
+
+
 def application_ids(r) -> set[str]:
     """The question, the roles contrasted and the family's shared vocabulary."""
     if r.match:
-        return {"words:fit", *(f"book:{c.role}" for c in r.cases)}
-    return {r.ask, *r.uses, *r.mentions, *(case.role for case in r.cases)}
+        return ({"words:fit", *(f"book:{c.role}" for c in r.cases)}
+                | ({"example"} if r.frame == 2 else set())
+                | context_ids(r.source, *(c.role for c in r.cases)))
+    return ({r.ask, *r.uses, *r.mentions, *(case.role for case in r.cases)}
+            | context_ids("ask", r.ask)
+            | context_ids("scenes", *(f"{c.role}_{c.variant}" for c in r.cases)))
 
 
 def spelling_ids(r) -> set[str]:
@@ -458,7 +470,7 @@ def word_ids(q, quoted: bool = True) -> set[str]:
     sentence, so a bound for the record's level, not a count of what it
     says."""
     if q.op == "fit":
-        return {"words:fit", *q.ids}
+        return {"words:fit", *q.ids} | (context_ids("clues", q.key) if quoted else set())
     return ({f"words:{q.op}"} | ({q.key} if q.key else set())
             | (set(q.ids) if quoted else set()))
 
@@ -775,7 +787,7 @@ def about_ids(r) -> set[str]:
 def translate_ids(t) -> set[str]:
     """What a translation says: its scene, and that the words of one
     language say the same as the other's."""
-    return set(t.ids)
+    return set(t.ids) | ({"explain"} if t.shape == "means" else set())
 
 
 def conversation_ids(c) -> set[str]:

@@ -67,7 +67,7 @@ FACT_WORDINGS = 3          # wordings of `about.fact`, each language
 WHY_UNKNOWN = 8            # «why» questions no world answers, each language
 # the cards each of them names, in the order of `about.why_unknown`: «Чому
 # трава зелена?» says grass and green, «Чому коти муркочуть?» cats
-UNKNOWN_SAYS = (("grass", "green"), ("sea",), (), ("rain",), ("cat",), ("moon", "fall"), (), ())
+UNKNOWN_SAYS = (("grass", "green"), ("sea",), (), ("rain",), ("cat",), ("moon", "fall", "earth"), (), ())
 
 
 @dataclass(frozen=True, slots=True)
