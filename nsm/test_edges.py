@@ -18,7 +18,7 @@ from __future__ import annotations
 import os
 import unittest
 
-from nsm import release
+from nsm import release, shared
 from nsm.__main__ import UK_ONLY, build
 from nsm.core import corpus
 from nsm.core.kinds import RECORDS
@@ -28,6 +28,9 @@ RELEASE_PENDING = os.environ.get("NSM_RELEASE_PENDING") == "1"
 EACH = 4
 SEED = 0
 PARTS = ("train", "valid", "probe")
+
+# all the records of a type are built once for the tests that read them (nsm/shared.py)
+setUpModule, tearDownModule = shared.start, shared.stop
 
 
 def edged(text: str) -> bool:

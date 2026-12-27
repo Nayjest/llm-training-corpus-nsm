@@ -22,7 +22,7 @@ from collections import Counter
 from functools import cache
 from unittest import mock
 
-from nsm import validate
+from nsm import shared, validate
 from nsm.__main__ import build
 from nsm.core import conversation, names, talk, translate
 from nsm.core.realize import Language
@@ -32,6 +32,9 @@ LANGS = tuple(Language.available())
 LATIN = re.compile(r"[A-Za-z]")
 CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 QUOTED = re.compile(r"[«„“]\s*([^»”“]*?[?!.]?)\s*[»”“]")
+
+# all the records of a type are built once for the tests that read them (nsm/shared.py)
+setUpModule, tearDownModule = shared.start, shared.stop
 
 
 @cache

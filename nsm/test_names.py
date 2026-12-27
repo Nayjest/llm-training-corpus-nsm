@@ -16,6 +16,7 @@ import random
 import re
 import unittest
 
+from nsm import shared
 from nsm.__main__ import build
 from nsm.core import forms, names
 from nsm.core.kinds import ONE_PASS
@@ -24,6 +25,9 @@ from nsm.core.story import Concept, Entity, Library, Prop, generate, seeded
 
 LANGS = tuple(Language.available())
 GLAGOLITIC = re.compile("[Ⰰ-ⱟ]")
+
+# all the records of a type are built once for the tests that read them (nsm/shared.py)
+setUpModule, tearDownModule = shared.start, shared.stop
 
 
 def prop(*keys: str) -> Prop:

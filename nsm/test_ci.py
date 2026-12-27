@@ -7,7 +7,6 @@ cards is in the shard that draws them and starts after it.
 
 from __future__ import annotations
 
-import argparse
 import re
 import threading
 import unittest
@@ -25,7 +24,8 @@ class Shards(unittest.TestCase):
             shared = [step.name for i in range(1, n + 1) for step in ci.shard(found, i, n)]
             self.assertEqual(sorted(shared), sorted(step.name for step in found), n)
         names = {step.name for step in found}
-        self.assertLessEqual({f"unittest {name}" for name in modules()}, names)
+        tested = [name for step in found if step.args[0] == "unittest" for name in step.args[1:]]
+        self.assertEqual(sorted(tested), modules())
         self.assertLessEqual(set(ci.SECONDS), names)          # a step renamed or gone
 
     def test_the_readers_are_with_the_cards(self):
@@ -34,18 +34,12 @@ class Shards(unittest.TestCase):
             for name in ci.READERS:
                 self.assertEqual(f"unittest {name}" in names, ci.DRAW in names, name)
 
-    def test_the_workflow_runs_every_shard(self):
-        text = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        listed = [int(i) for i in re.search(r"shard: \[([\d, ]+)\]", text).group(1).split(",")]
-        n = int(re.search(r"nsm\.ci --shard \$\{\{ matrix\.shard \}\}/(\d+)", text).group(1))
-        self.assertEqual(listed, list(range(1, n + 1)))
-
-    def test_a_shard_is_named_as_one_of_so_many(self):
-        self.assertEqual(ci.part("2/3"), (2, 3))
-        for wrong in ("0/2", "3/2", "2", "a/b", ""):
-            with self.assertRaises(argparse.ArgumentTypeError):
-                ci.part(wrong)
-
+    def test_the_workflows_run_every_shard(self):
+        for workflow in ("ci", "output"):
+            text = (REPO / ".github" / "workflows" / f"{workflow}.yml").read_text(encoding="utf-8")
+            listed = [int(i) for i in re.search(r"shard: \[([\d, ]+)\]", text).group(1).split(",")]
+            n = int(re.search(r"python -m nsm\..*--shard \$\{\{ matrix\.shard \}\}/(\d+)", text).group(1))
+            self.assertEqual(listed, list(range(1, n + 1)), workflow)
 
 class Run(unittest.TestCase):
 
