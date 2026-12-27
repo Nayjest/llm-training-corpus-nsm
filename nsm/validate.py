@@ -302,6 +302,7 @@ from nsm.core import known as known_records
 from nsm.core import about as about_records
 from nsm.core import typos
 from nsm.core import conversation as conversation_records
+from nsm.core import translate as translate_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -4756,6 +4757,64 @@ def knowing(lang: Language) -> list[str]:
     return found
 
 
+def translations(lang: Language) -> list[str]:
+    """Read each record with two languages (core/translate.py) back. Its
+    request is one the grammar makes, and names one language, the one
+    the record translates into; the text and its translation are the two
+    tellings of one scene (`translate.tellings`), whole and each one
+    line, in the record's shape; a sentence asked of in quotes is one of
+    the scene's questions or answers in one language, answered by the
+    same one in the other; a question after the text is one of the
+    scene's in the record's own language, answered as that telling
+    answers it; and no marker or slot is left."""
+    T, spec = translate_records, lang.translate
+    named = spec["languages"]
+    found = []
+    for t, text in T.records(roster.marked(lang)):
+        where = f"translate {t.draw} ({t.source} to {t.target}, {t.shape})"
+        said_src, said_dst = T.tellings(t)
+        src, dst = forms.body(said_src), forms.body(said_dst)
+        asked_src, asked_dst = forms.pairs(said_src), forms.pairs(said_dst)
+        if len(src) != 1 or len(dst) != 1 or len(asked_src) != len(asked_dst):
+            found.append(f"{where}: the two tellings differ in shape")
+            continue
+        lines = text.split("\n")
+        if roster.MARKER.search(text) or "{" in text:
+            found.append(f"{where}: a marker or slot is left")
+        slots = {"in": named[t.target]["in"], "into": named[t.target].get("into", named[t.target]["in"])}
+        if t.shape == "say":
+            sentences = [*zip((q for q, _ in asked_src), (q for q, _ in asked_dst)),
+                         *zip((a for _, a in asked_src), (a for _, a in asked_dst))]
+            made = {T._said(r.format(s=s, **slots), s): f"< {s_dst}"
+                    for r in spec["say"] for s, s_dst in sentences}
+            if len(lines) != 2 or made.get(lines[0][2:]) != lines[1]:
+                found.append(f"{where}: «{lines[0]}» is no sentence of the scene asked, "
+                             f"or is not answered by the same one: «{lines[-1]}»")
+            request = lines[0][2:]
+        else:
+            made = {r.format(**slots) for r in spec[t.shape]}
+            head = (["> ", src[0], f"< {dst[0]}"] if t.shape == "ask"
+                    else [src[0], "> ", f"< {dst[0]}"])
+            asking = lines[0] if t.shape == "ask" else lines[1] if len(lines) > 1 else ""
+            if len(lines) < 3 or asking[2:] not in made or \
+                    [line if not line.startswith("> ") else "> " for line in lines[:3]] != head:
+                found.append(f"{where}: the request, the text and its translation are not "
+                             f"the two tellings in its shape")
+            request = asking[2:]
+            mine = asked_src if t.source == lang.code else asked_dst
+            after = lines[3:]
+            if after and (len(after) != 2 or not after[0].startswith("> ")
+                          or (after[0][2:], after[1][2:]) not in mine):
+                found.append(f"{where}: the question after the text is not one of the scene's "
+                             f"in {lang.code}, answered as its telling answers it")
+        quoted = re.sub(r"[«„“][^»”]*[»”]", "", request)
+        names_it = {code for code, f in named.items()
+                    if f["in"] in quoted or f.get("into", "\0") in quoted}
+        if names_it != {t.target}:
+            found.append(f"{where}: the request names {sorted(names_it)}, not {t.target}")
+    return found
+
+
 def conversing(lang: Language) -> list[str]:
     """Split each conversation (core/conversation.py) back into its parts:
     a greeting and its reply, if any, among every one `hello` can say;
@@ -4833,6 +4892,7 @@ CHECKS = {
     "known": by_lang(knowing),
     "about": by_lang(abouts),
     "conversation": by_lang(conversing),
+    "translate": by_lang(translations),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),

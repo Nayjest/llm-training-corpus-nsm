@@ -1079,6 +1079,57 @@ and its closer, finds each part whole among the records of its type —
 which their own checks read back — and checks that the topics switch;
 a question about the chat it answers again from the lines before it.
 
+## Translation
+
+`translate` (`nsm/core/translate.py`) is a scene told in one language,
+then again in another ([translation](proposals/translation.md)). The
+scene is drawn once and each language tells it with its own packs and
+grammar from the same draws, so the two texts have the same events,
+things and questions in the same order; neither is the other word for
+word. The people are the same in both: each is given a first name both
+languages list alike, in each language's own forms
+([languages](languages.md#people-and-their-names)).
+
+A record is in the file of the language its request is in, and goes
+both ways: from that language into each of the other three, and from
+each of them into it, the six as often. The request comes before the
+text, on a line of its own, or after it:
+
+```text
+> Переклади цей текст польською.
+Лаура мріяла керувати літаком, коли виросте. Запитала дідуся: «Що треба, щоб керувати літаком?» Дідусь сказав їй: «Треба довго вчитися, багато років». Тож вона почала щодня читати книжки.
+< Laura marzyła, że kiedy dorośnie, będzie pilotować samolot. Zapytała dziadka: „Co trzeba zrobić, żeby pilotować samolot?” Dziadek powiedział jej: „Trzeba się długo uczyć, wiele lat”. Dlatego Laura zaczęła codziennie czytać książki.
+> Чому Лаура почала щодня читати книжки?
+< Бо Лаура мріяла керувати літаком, коли виросте.
+```
+
+```text
+Kirk had a book. Edith did not know where it was. Kirk told her where the book was.
+> Translate that into Polish.
+< Kirk miał książkę. Edith nie wiedziała, gdzie jest książka. Kirk powiedział jej, gdzie jest książka.
+```
+
+Half the translated texts are then asked one of the scene's questions
+in the record's own language, answered in it, whichever language the
+text was in, as above. A third shape asks of one question or answer of
+the scene in quotes, which is translated and not answered:
+
+```text
+> Переклади «Why did Ross start reading books every day?» українською.
+< Чому Росс почав щодня читати книжки?
+```
+
+Each language names the others in its grammar's `translate:
+languages` («англійською», "into Polish", «al inglés», «na
+angielski»), and says the requests in `ask`, `after` and `say`. A told
+text is one paragraph, so its translation is one answer line; a
+sentence with quotes in it is not asked in quotes, nor one of fewer
+than three words. `nsm.validate` tells the scene again from the
+record's draws and finds the two tellings whole in the record's shape,
+the request among the grammar's, naming the language translated into
+and no other, and a question after the text among the scene's in the
+record's own language, answered as that telling answers it.
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

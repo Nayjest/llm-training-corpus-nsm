@@ -478,6 +478,7 @@ def size_table(stats: dict) -> str:
     row("symbolic records", lambda s: num(s["types"].get("symbolic", 0)))
     row("definition records", lambda s: num(s["types"].get("meaning", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
+    row("translation records", lambda s: num(s["types"].get("translate", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))
     row("scenes drawn", lambda s: f"{s['draws']:,}")
