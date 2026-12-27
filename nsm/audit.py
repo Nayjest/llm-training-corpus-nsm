@@ -1212,15 +1212,17 @@ def chatting(lang: Language) -> list[str]:
     gaps += [f"hello {key}: not as many wordings as does" for key in ("no_name", "not_human")
              if lang.hello.get(key) and len(chatfacts.variant_list(lang.hello[key]))
              != len(chatfacts.variant_list(lang.hello.get("does", [])))]
-    # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»
+    # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»;
+    # `and` may take the name in the dative: «Und was ist mit Herrn Fuchs?»
     g = lang.followup
-    for key, slot in (("and", "{name}"), ("else", ""), ("again", ""), ("nobody_else", ""),
+    for key, slot in (("and", "{name}|{dat}"), ("else", ""), ("again", ""), ("nobody_else", ""),
                       ("too", "{name}"), ("too_not", "{name}")):
         variants = g.get(key)
         if not variants:
             gaps.append(f"followup {key}: missing")
-        elif slot and any(slot not in v for v in ([variants] if isinstance(variants, str) else variants)):
-            gaps.append(f"followup {key}: no {slot}")
+        elif slot and any(not any(s in v for s in slot.split("|"))
+                          for v in ([variants] if isinstance(variants, str) else variants)):
+            gaps.append(f"followup {key}: no {slot.replace('|', ' or ')}")
     # two people's facts in one sentence, and a yes-no with no «чи»: a
     # language says all four or none
     shared = ("both", "both_not", "contrast", "contrast_not")

@@ -2531,7 +2531,7 @@
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:full}"
-    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:obj:full}"
+    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:obj:not}"
     apologize: "{agent:nom} {V:apologize:agent} bei {addressee:dat}"
     forgive: "{agent:nom} {V:forgive:agent} {addressee:dat}"
     ask_please: "{agent:nom} {V:ask_for:agent} {addressee:obj} um {patient:obj}"
@@ -2946,7 +2946,7 @@
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} {addressee:obj}"
     lie_where: "{agent:nom} {V:lie:agent} {addressee:obj}: „{theme:nom:cap} ist {place:at}“"
-    not_find: "{agent:nom} {V:not_find:agent} {patient:obj}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:obj:not}"
     not_find_too: "{agent:nom} {V:not_find:agent} {patient:obj} auch"
     tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, wo {theme:nom:full} {V:be:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj} haben", "{agent:nom} {V:want:agent} {patient:obj} unbedingt haben"]
@@ -3003,7 +3003,7 @@
     accept: "{agent:nom} {V:say:agent}: „Einverstanden“"
     decline: "{agent:nom} {V:decline:agent}"
     be_high: "{theme:nom} {V:be:theme} weit oben"
-    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj}"
+    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj:not}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     # pack «tasks»: „sprang hoch, konnte ihn aber nicht erreichen“, „ging ohne die Mütze hinaus“
     jump: "{agent:nom} {V:jump:agent}"
@@ -3357,7 +3357,7 @@
     where: "Wo wohnt {name}?"
   followup:
     who: ["Wer {p}?", "Wer von ihnen {p}?", "Und wer {p}?"]
-    and: ["Und {name}?", "Und was ist mit {name}?"]
+    and: ["Und {name}?", "Und was ist mit {dat}?"]
     else: ["Wer noch?", "Und wer noch?"]
     again: ["Sonst noch jemand?", "Noch jemand?"]
     nobody_else: Sonst niemand.
