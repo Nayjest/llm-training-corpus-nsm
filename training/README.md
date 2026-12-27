@@ -300,8 +300,10 @@ roughly: 0.18.0's hold the translation records too.
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases | `translate` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [qwen3-s-c, 0.17.0](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 81.9% | 77.9% | 64.8% | 63.9% | 205/495 | 216/495 | 60/120 | 4/40 |
+| [qwen3-s-c-e10, 0.17.0](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s0/) | 83.3% | 80.1% | 67.2% | 66.9% | 207/495 | 210/495 | 61/120 | 4/40 |
 | [qwen3-s-c-e10, 0.18.0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 81.8% | 77.9% | 62.2% | 62.5% | 211/495 | 222/495 | 63/120 | 11/40 |
 | [qwen3-m-c, 0.17.0](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/) | 86.3% | 83.2% | 70.1% | 70.7% | 237/495 | 234/495 | 74/120 | 4/40 |
+| [qwen3-m-c-e10, 0.17.0](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s0/) | 86.6% | 82.6% | 70.6% | 69.9% | 226/495 | 238/495 | 72/120 | 4/40 |
 | [qwen3-m-c-e10, 0.18.0](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s0/) | 85.3% | 80.9% | 66.2% | 66.5% | 218/495 | 230/495 | 70/120 | 11/40 |
 
 On the 0.17.0 runs, only the four cases where a chat switches language pass. Both new models now pass 11 of the 40 `translate` cases.
@@ -309,7 +311,8 @@ On the 0.17.0 runs, only the four cases where a chat switches language pass. Bot
 - **The language.** The models now reply in the language a request names: «Як сказати англійською «кіт»?» gets "Candy." from M, and «Як перекласти «Хто знайшов гаманець?» польською?» gets «Kto znalazł portfel?» from S, which is right.
 - **What they say.** The words and the content are still mostly wrong. A text to translate gets a story of the model's own in the target language. A question asked in another language than its text («Anna had a cat. She gave it to Adam.» / «Хто тепер має кота?») is answered with the wrong person.
 - **The rest of the bench.** S gains 6 questions on the whole bench. M loses 19 in the template and 4 in the corpus layout, most of them in reasoning about stories: `plan` 16→9, `time` 14→8, `why` 18→13 of 20. In the template it loses one to two points on valid and probe.
-- **Why M fell is not settled.** There is one seed each, the digits are tokenized differently, and the release also changed numbers in words. Training the e10 configs on 0.17.0 with the tokenizer that splits digits would tell these apart.
+- **Why M fell.** The two `-e10` rows on 0.17.0 tell the causes apart. They are the same configs on the old data, with digits split as now, and cost $0.22 for both. Between the old M and that baseline only the tokenizer and the training code changed: M loses 11 questions in the template (`time` 14→9, `plan` 16→12) and gains 4 in the corpus layout. Between the baseline and 0.18.0 only the data changed: M loses 8 in each format (`why` 17→13, `plan` 12→9). S gains 4 and 12 from the same data. So the new records cost M about as much as the tokenizer did, and S gains from them.
+- **One seed each.** One seed per size moves a model by several questions either way, so neither change is clearly bad. Three seeds would settle it.
 
 ## The mix of the data
 
@@ -597,4 +600,6 @@ training.report` draws them all again.
 | [2026-12-21_qwen3-s-c_d0.17.0_s0](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 8.9M | 0.17.0 | 18 | 0.234 | 64.8% | 63.9% | 212/455 |
 | [2026-12-27_qwen3-m-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s0/) | 17.3M | 0.18.0 | 43 | 0.223 | 66.2% | 66.5% | 230/495 |
 | [2026-12-27_qwen3-s-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 8.9M | 0.18.0 | 20 | 0.231 | 62.2% | 62.5% | 222/495 |
+| [2026-12-27_qwen3-m-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-m-c-e10_d0.17.0_s0/) | 17.3M | 0.17.0 | 28 | 0.225 | 70.6% | 69.9% | 238/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.17.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.17.0_s0/) | 8.9M | 0.17.0 | 26 | 0.232 | 67.2% | 66.9% | 210/495 |
 <!-- runs:end -->
