@@ -47,7 +47,7 @@ from nsm.core.number_words import TOP
 from nsm.core.symbolic.base import Kind, Record, is_prime, value_of
 
 FORMS = ("words", "words", "to_digits", "from_digits")   # drawn: half in words
-VIA = False      # draw the `via` form too (experiments/notation: whether it carries digits to words)
+VIA = True       # draw the `via` form too: it carries a problem seen in digits to words (experiments/notation)
 SIBLINGS = {k.name: k for module in (sequences, calc, numbers) for k in module.KINDS}
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?\}")
 DIGITS = re.compile(r"\d+")

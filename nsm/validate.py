@@ -3972,7 +3972,7 @@ def symbolics(lang: Language) -> list[str]:
     writes its sequence (spaces, commas, dashes, arrows, packed,
     numbered), and for a kind in words its numbers read back from the
     language's words (core/number_words.py) and whether it asks for
-    digits: each answer the text gives must be the one the text's own
+    digits, or for digits first: each answer the text gives must be the one the text's own
     data gives, and a record is one line a turn."""
     found = []
     for r, text in records_of(symbolic, lang):
@@ -3985,7 +3985,7 @@ def symbolics(lang: Language) -> list[str]:
             expected = (expected,)
         right = (back is not None and len(asked) + len(said) == len(lines)
                  and len(said) == len(asked) == len(expected)
-                 and all(isinstance(e, (str, bool, symbolic.words.Said))
+                 and all(isinstance(e, (str, bool, symbolic.words.Said, symbolic.words.Via))
                          and s == f"{symbolic.answer_text(lang, e)}."
                          for s, e in zip(said, expected))
                  and "{" not in text)

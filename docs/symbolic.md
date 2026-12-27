@@ -289,8 +289,10 @@ the same for `mul_table_words` «сім помножити на шість» and
 `7*6`: a test problem is test in every form. `Record.form` is no part of
 the key.
 
-**Three forms, and the prompt says which answer.** A record is told in
-one of three forms, drawn half `words` and a quarter each of the others:
+**Four forms, and the prompt says which answer.** A record is told in
+one of four forms, drawn two in five `words` and one in five each of the
+others (a kind whose problem is no expression, or whose answer is a
+list, has no `via` and draws half `words`):
 
 - `words`: asked in words, answered in words («Помнож дев'ять на
   дев'ять.» → «Вісімдесят один.»);
@@ -299,14 +301,27 @@ one of three forms, drawn half `words` and a quarter each of the others:
   sibling answers: `42`, `49 r3` for a division with its remainder, the
   column trace for `add_column_words`;
 - `from_digits`: asked in the sibling's notation («8*7», «107//6»,
-  «4 8 6»), the question asking for words («Відповідай словами.»).
+  «4 8 6»), the question asking for words («Відповідай словами.»);
+- `via`: asked in words, with a sentence after the question that asks
+  for digits first («Спершу запиши цифрами.», "Work it out in digits
+  first."), answered with the problem and its result as the sibling
+  writes them, then the result in words: «Помнож десять на чотири.
+  Спершу запиши цифрами.» → «10*4=40, тобто сорок.» A steps kind writes
+  its digit trace first. The digit skill becomes a line of the words
+  answer, and that carries it over: in a small model trained on every
+  problem in digits and four in five of them in words, the problems
+  never said in words are answered in words by 0–48% with words alone,
+  by 7–94% with the other two forms, and by 53–100% asked `via`
+  ([experiments/notation](../experiments/notation/README.md)).
 
 A question answers in the form its numbers are said in unless it asks
 for the other, as the corpus's `arithmetic` records do («Скільки буде
 шість помножити на сім?» → «Сорок два.», «6 · 7» → `42`): rule 13 holds
 (`nsm.test_symbolic` checks that no wording, its numbers said one way,
 is answered both in words and in digits). `is_prime_words` is asked in
-words only: its answer is a yes or no either way.
+words only: its answer is a yes or no either way. The `via` sentences
+(`via`) and the word before the result in words (`so`: «тобто», "that
+is", «es decir», «czyli») are the grammar's.
 
 **Steps in words.** Column addition and subtraction are said the way a
 person works them out aloud: the tens, the units, then both together
@@ -350,6 +365,7 @@ the language puts one («treinta y uno», "one hundred and five",
 words. Two numbers are never joined by a word a number can hold: "the
 first is …, the second is …", not "of two hundred and one hundred and
 fifty-six". Digits in the question make it `from_digits`; a question
+ending in one of the `via` sentences is `via`; a question
 ending in one of the sentences that ask for digits is `to_digits`. The
 answer is then worked out again and compared, word for word.
 
