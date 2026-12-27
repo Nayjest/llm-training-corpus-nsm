@@ -13,6 +13,20 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.19.0 - 2026-12-27
+
+German and French.
+
+- **Two more languages**
+  ([#423](https://github.com/Nayjest/llm-training-corpus-nsm/pull/423)).
+  `datasets/de` and `datasets/fr` hold every record type the other
+  languages have: stories (135 of the 142 scenarios: German and French
+  keep no holiday of their own yet), talks, every one-pass type,
+  definitions, the chat types and the records with two languages.
+- **Every language gains German and French** in its records with two
+  languages: translations to and from them, questions asked in them, chats
+  that go on in them, their words and sentences named.
+
 ## 0.18.0 - 2026-12-27
 
 Records with two languages, and numbers in words that carry a skill
