@@ -119,6 +119,28 @@ Each is worded unlike the records will be («Як буде англійсько�
 of the other language, and the requests no record says yet, are in
 `new_words`, which also lets a case show their letters.
 
+## Wordings and grounding
+
+Two probes of the [dialogue](../docs/proposals/dialogue.md) proposal,
+written before the records that teach them:
+
+- **Wordings.** Ten short texts in each language, each with two facts.
+  The case `para_<n>`, skill `para_seen`, asks each fact once, worded as
+  the records word such a question. The case `para_<n>_new`, skill
+  `para_new`, has the same text and asks each fact three more ways that
+  no record uses: a request («Скажи, у кого тепер парасолька.»), another
+  word order, a colloquial word, a lead-in, a tag or a choice of two. The
+  two skills' scores differ only by the wording, and the gap between
+  them is what lever L1 should close.
+- **Grounding.** Ten cases in each language, skill `grounding`, where a
+  world sentence of the corpus or a scenario's usual answer would be
+  wrong for the text. Examples: a person named like a capital, an icicle
+  melting in a cold house because it is put on the stove, a game where
+  the garden is a country. The text's answer comes first in `expect`, and
+  the world's answer is in `reject`. This is lever L2.
+
+Every word is one train shows, so neither probe needs `new_words`.
+
 ## A case
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.

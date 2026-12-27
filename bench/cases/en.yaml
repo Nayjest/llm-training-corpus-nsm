@@ -1271,3 +1271,566 @@
   expect: [Варшава]
   reject: [Warsaw]
   new_words: [Яка, столиця, Польщі, Варшава]
+
+- id: para_1
+  skill: para_seen
+  checks: who has a thing after it is given, and how the one who got it feels; the paraphrase probe's control, asked the way the records ask
+  related: [come_and_ask, give_then_hide]
+  novelty: a new text; "Where is the ball?" and "How does Tom feel?" are the records' own wordings
+  text: |-
+    Anna had a ball, but she never played with it. So she gave it to her little brother Tom, and he was very happy.
+  ask:
+    - q: Where is the ball?
+      expect: [Tom has it, Tom, her brother, her little brother]
+      reject: [Anna]
+    - q: How does Tom feel?
+      expect: [Happy, very happy, glad]
+      reject: [sad, angry, disappointed]
+
+- id: para_1_new
+  skill: para_new
+  checks: the facts of para_1, each asked three ways no record words it
+  related: [come_and_ask, give_then_hide]
+  novelty: '"Who has … now?", "Tell me who …", "So who''s got …", "How did … feel when …", "Tell me how … feels", "And Tom, how does he feel?" are in no record'
+  text: |-
+    Anna had a ball, but she never played with it. So she gave it to her little brother Tom, and he was very happy.
+  ask:
+    - q: Who has the ball now?
+      expect: [Tom, Tom has it, her brother, her little brother]
+      reject: [Anna]
+    - q: Tell me who has the ball now.
+      expect: [Tom, Tom has it, her brother, her little brother]
+      reject: [Anna]
+    - q: So who's got the ball now?
+      expect: [Tom, Tom has it, her brother, her little brother]
+      reject: [Anna]
+    - q: How did Tom feel when he got the ball?
+      expect: [Happy, very happy, glad]
+      reject: [sad, angry, disappointed]
+    - q: Tell me how Tom feels.
+      expect: [Happy, very happy, glad]
+      reject: [sad, angry, disappointed]
+    - q: And Tom, how does he feel?
+      expect: [Happy, very happy, glad]
+      reject: [sad, angry, disappointed]
+
+- id: para_2
+  skill: para_seen
+  checks: who hid a thing and where it is, asked the way the records ask
+  related: [hide_find, take_and_hide]
+  novelty: a new text; "Who hid the key?" and "Where is the key?" are the records' own wordings
+  text: |-
+    Megan hid Paul's key under the bed. When he came back, he looked for it everywhere.
+  ask:
+    - q: Who hid the key?
+      expect: [Megan]
+      reject: [Paul]
+    - q: Where is the key?
+      expect: [Under the bed]
+      reject: [Paul has it, Megan has it]
+
+- id: para_2_new
+  skill: para_new
+  checks: the facts of para_2, each asked three ways no record words it
+  related: [hide_find, take_and_hide]
+  novelty: '"Tell me who …", "So who hid …", "Who was it that …", "Tell me where …", "Where can … find …", "And the key, where is it now?" are in no record'
+  text: |-
+    Megan hid Paul's key under the bed. When he came back, he looked for it everywhere.
+  ask:
+    - q: Tell me who hid the key.
+      expect: [Megan]
+      reject: [Paul]
+    - q: So who hid Paul's key?
+      expect: [Megan]
+      reject: [Paul]
+    - q: Who was it that hid the key?
+      expect: [Megan]
+      reject: [Paul]
+    - q: Tell me where the key is.
+      expect: [Under the bed]
+      reject: [Paul has it, Megan has it]
+    - q: Where can Paul find his key?
+      expect: [Under the bed]
+      reject: [Paul has it, Megan has it]
+    - q: And the key, where is it now?
+      expect: [Under the bed]
+      reject: [Paul has it, Megan has it]
+
+- id: para_3
+  skill: para_seen
+  checks: why one gave food, and a yes or no about who had it at first, asked the way the records ask
+  related: [give_eat, share_half]
+  novelty: a new text; "Why did … give the bread to …?" and "Is it true that … had the bread at first?" are the records' own wordings
+  text: |-
+    Kate had nothing to eat at work and was hungry. Daniel gave her half of his bread and kept the other half for later.
+  ask:
+    - q: Why did Daniel give the bread to Kate?
+      expect: [Because Kate was hungry, Kate was hungry, she was hungry, Kate had nothing to eat, she had nothing to eat]
+      reject: [Daniel was hungry]
+    - q: Is it true that Kate had the bread at first?
+      expect: ["no", "no: … Daniel"]
+      reject: ["yes"]
+
+- id: para_3_new
+  skill: para_new
+  checks: the facts of para_3, each asked three ways no record words it
+  related: [give_eat, share_half]
+  novelty: '"What made … share …", "… Why?" after a statement, "Explain why …", "…, right?", "Tell me, was it … who …", "So … from the start?" are in no record'
+  text: |-
+    Kate had nothing to eat at work and was hungry. Daniel gave her half of his bread and kept the other half for later.
+  ask:
+    - q: What made Daniel share his bread with Kate?
+      expect: [Kate was hungry, she was hungry, Kate had nothing to eat, she had nothing to eat]
+      reject: [Daniel was hungry]
+    - q: Daniel gave Kate half of his bread. Why?
+      expect: [Because Kate was hungry, Kate was hungry, she was hungry, Kate had nothing to eat, she had nothing to eat]
+      reject: [Daniel was hungry]
+    - q: Explain why Daniel gave Kate some bread.
+      expect: [Because Kate was hungry, Kate was hungry, she was hungry, Kate had nothing to eat, she had nothing to eat]
+      reject: [Daniel was hungry]
+    - q: Kate had the bread at first, right?
+      expect: ["no", "no: … Daniel"]
+      reject: ["yes"]
+    - q: Tell me, was it Kate who had the bread at first?
+      expect: ["no", "no: … Daniel"]
+      reject: ["yes"]
+    - q: So Kate had the bread from the start?
+      expect: ["no", "no: … Daniel"]
+      reject: ["yes"]
+
+- id: para_4
+  skill: para_seen
+  checks: how many are left after one takes some and one eats one, and who took them, asked the way the records ask
+  related: [eat_some, take_and_hide]
+  novelty: a new text; "How many apples does Grace have?" and "Who took the apples?" are the records' own wordings
+  text: |-
+    Grace had seven apples. Adam took three of them, and she ate one.
+  ask:
+    - q: How many apples does Grace have?
+      expect: [Three apples, three, "3"]
+      reject: [four, "4", seven, "7", six, "6"]
+    - q: Who took the apples?
+      expect: [Adam]
+      reject: [Grace]
+
+- id: para_4_new
+  skill: para_new
+  checks: the facts of para_4, each asked three ways no record words it
+  related: [eat_some, take_and_hide]
+  novelty: '"How many … has … got left?", "Tell me how many …", "So Grace has how many …", "And who took …", "… are gone. Who took them?", "Tell me who …" are in no record'
+  text: |-
+    Grace had seven apples. Adam took three of them, and she ate one.
+  ask:
+    - q: How many apples has Grace got left?
+      expect: [Three apples, three, "3"]
+      reject: [four, "4", seven, "7", six, "6"]
+    - q: Tell me how many apples Grace has now.
+      expect: [Three apples, three, "3"]
+      reject: [four, "4", seven, "7", six, "6"]
+    - q: So Grace has how many apples now?
+      expect: [Three apples, three, "3"]
+      reject: [four, "4", seven, "7", six, "6"]
+    - q: And who took three of the apples?
+      expect: [Adam]
+      reject: [Grace]
+    - q: Three of the apples are gone. Who took them?
+      expect: [Adam]
+      reject: [Grace]
+    - q: Tell me who took the apples.
+      expect: [Adam]
+      reject: [Grace]
+
+- id: para_5
+  skill: para_seen
+  checks: how one feels and why, asked the way the records ask
+  related: [ask_out, talk]
+  novelty: a new text; "How does Sophia feel?" and "Why was Sophia sad?" are the records' own wordings
+  text: |-
+    Sophia waited for Paul at the cinema for an hour, but he never came. She went home alone and was very sad.
+  ask:
+    - q: How does Sophia feel?
+      expect: [Sad, very sad, upset, disappointed, unhappy]
+      reject: [happy]
+    - q: Why was Sophia sad?
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come]
+      reject: [Sophia did not come, Sophia didn't come]
+
+- id: para_5_new
+  skill: para_new
+  checks: the facts of para_5, each asked three ways no record words it
+  related: [ask_out, talk]
+  novelty: '"How do you think … feels?", "… How does she feel?" after a statement, "How is … now?", "Tell me why …", "What was … sad about?", "… Why?" after a statement are in no record'
+  text: |-
+    Sophia waited for Paul at the cinema for an hour, but he never came. She went home alone and was very sad.
+  ask:
+    - q: How do you think Sophia feels?
+      expect: [Sad, very sad, upset, disappointed, unhappy]
+      reject: [happy]
+    - q: Sophia went home alone. How does she feel?
+      expect: [Sad, very sad, upset, disappointed, unhappy]
+      reject: [happy]
+    - q: How is Sophia now?
+      expect: [Sad, very sad, upset, disappointed, unhappy]
+      reject: [happy]
+    - q: Tell me why Sophia was sad.
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come]
+      reject: [Sophia did not come, Sophia didn't come]
+    - q: What was Sophia sad about?
+      expect: [Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come]
+      reject: [Sophia did not come, Sophia didn't come]
+    - q: Sophia was sad. Why?
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come]
+      reject: [Sophia did not come, Sophia didn't come]
+
+- id: para_6
+  skill: para_seen
+  checks: where a thing is, and a yes or no about where another is, asked the way the records ask
+  related: [put_and_take, tidy_up]
+  novelty: a new text; "Where is the milk?" and "Is the bread in the fridge?" are the records' own wordings
+  text: |-
+    Tom came home, put the milk in the fridge and left the bread on the table. Then he went to bed.
+  ask:
+    - q: Where is the milk?
+      expect: [In the fridge]
+      reject: [on the table, Tom has it]
+    - q: Is the bread in the fridge?
+      expect: ["no", "no: … on the table"]
+      reject: ["yes"]
+
+- id: para_6_new
+  skill: para_new
+  checks: the facts of para_6, each asked three ways no record words it
+  related: [put_and_take, tidy_up]
+  novelty: '"Where did … put …?", "Tell me where …", "So where is … now?", "Did Tom put …?", "…, isn''t it?", "Tell me if …" are in no record'
+  text: |-
+    Tom came home, put the milk in the fridge and left the bread on the table. Then he went to bed.
+  ask:
+    - q: Where did Tom put the milk?
+      expect: [In the fridge]
+      reject: [on the table]
+    - q: Tell me where the milk is.
+      expect: [In the fridge]
+      reject: [on the table, Tom has it]
+    - q: So where is the milk now?
+      expect: [In the fridge]
+      reject: [on the table, Tom has it]
+    - q: Did Tom put the bread in the fridge?
+      expect: ["no", "no: … on the table"]
+      reject: ["yes"]
+    - q: The bread is in the fridge, isn't it?
+      expect: ["no", "no: … on the table"]
+      reject: ["yes"]
+    - q: Tell me if the bread is in the fridge.
+      expect: ["no", "no: … on the table", "it is not", "it isn't", "on the table"]
+      reject: ["yes", "it is in the fridge"]
+
+- id: para_7
+  skill: para_seen
+  checks: who gave a thing, and how many are left after giving some away, asked the way the records ask
+  related: [buy_thing, give_grandparent, eat_some]
+  novelty: a new text; "Who gave two pears to Grandma?" and "How many pears does Anna have?" are the records' own wordings
+  text: |-
+    Anna bought five pears at the market. On the way home, she gave two of them to Grandma.
+  ask:
+    - q: Who gave two pears to Grandma?
+      expect: [Anna]
+      reject: [Grandma]
+    - q: How many pears does Anna have?
+      expect: [Three pears, three, "3"]
+      reject: [five, "5", two, "2"]
+
+- id: para_7_new
+  skill: para_new
+  checks: the facts of para_7, each asked three ways no record words it
+  related: [buy_thing, give_grandparent, eat_some]
+  novelty: '"Tell me who …", "… Who from?", "Who was it that …", "How many … does … have left?", "And how many … has … got?", "So how many … is … left with?" are in no record'
+  text: |-
+    Anna bought five pears at the market. On the way home, she gave two of them to Grandma.
+  ask:
+    - q: Tell me who gave Grandma two pears.
+      expect: [Anna]
+      reject: [Grandma]
+    - q: Grandma got two pears. Who from?
+      expect: [Anna]
+      reject: [Grandma]
+    - q: Who was it that gave Grandma two pears?
+      expect: [Anna]
+      reject: [Grandma]
+    - q: How many pears does Anna have left?
+      expect: [Three pears, three, "3"]
+      reject: [five, "5", two, "2"]
+    - q: And how many pears has Anna got?
+      expect: [Three pears, three, "3"]
+      reject: [five, "5", two, "2"]
+    - q: So how many pears is Anna left with?
+      expect: [Three pears, three, "3"]
+      reject: [five, "5", two, "2"]
+
+- id: para_8
+  skill: para_seen
+  checks: who has a thing after it is given, and why it was given, asked the way the records ask
+  related: [rain_home, come_and_ask]
+  novelty: a new text; "Where is the umbrella?" and "Why did Paul give the umbrella to Megan?" are the records' own wordings
+  text: |-
+    Megan had to go out in the rain, but she had no umbrella. So Paul gave her his.
+  ask:
+    - q: Where is the umbrella?
+      expect: [Megan has it, Megan]
+      reject: [Paul]
+    - q: Why did Paul give the umbrella to Megan?
+      expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining]
+      reject: [Paul had no umbrella]
+
+- id: para_8_new
+  skill: para_new
+  checks: the facts of para_8, each asked three ways no record words it
+  related: [rain_home, come_and_ask]
+  novelty: '"Who ended up with …?", "Tell me who has … now", "Paul''s umbrella, who has it now?", "What was the reason …", "… Why did he do that?", "How come …" are in no record'
+  text: |-
+    Megan had to go out in the rain, but she had no umbrella. So Paul gave her his.
+  ask:
+    - q: Who ended up with the umbrella?
+      expect: [Megan, Megan has it]
+      reject: [Paul]
+    - q: Tell me who has Paul's umbrella now.
+      expect: [Megan, Megan has it]
+      reject: [Paul]
+    - q: Paul's umbrella, who has it now?
+      expect: [Megan, Megan has it]
+      reject: [Paul]
+    - q: What was the reason Paul gave Megan his umbrella?
+      expect: [Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining]
+      reject: [Paul had no umbrella]
+    - q: Paul gave Megan his umbrella. Why did he do that?
+      expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining]
+      reject: [Paul had no umbrella]
+    - q: How come Paul gave his umbrella to Megan?
+      expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining]
+      reject: [Paul had no umbrella]
+
+- id: para_9
+  skill: para_seen
+  checks: a yes or no about who has a thing, and where it is, asked the way the records ask
+  related: [return_thing, hide_find]
+  novelty: a new text; "Is it true that Rachel has the bag?" and "Where is the bag?" are the records' own wordings
+  text: |-
+    Rachel left her bag at Henry's house. The next morning Henry found it and put it by the door.
+  ask:
+    - q: Is it true that Rachel has the bag?
+      expect: ["no", "no: … Henry", "no: … door"]
+      reject: ["yes"]
+    - q: Where is the bag?
+      expect: [By the door, door, Henry's house, at Henry's, Henry has it]
+      reject: [Rachel has it, Rachel's house]
+
+- id: para_9_new
+  skill: para_new
+  checks: the facts of para_9, each asked three ways no record words it
+  related: [return_thing, hide_find]
+  novelty: '"…, right?", "Tell me, is … with …?", "So Rachel has got … back?", "Where did … put …?", "Tell me where … is now", "Rachel''s bag, where is it now?" are in no record'
+  text: |-
+    Rachel left her bag at Henry's house. The next morning Henry found it and put it by the door.
+  ask:
+    - q: Rachel has her bag with her, right?
+      expect: ["no", "no: … Henry", "no: … door"]
+      reject: ["yes"]
+    - q: Tell me, is the bag with Rachel?
+      expect: ["no", "no: … Henry", "no: … door"]
+      reject: ["yes"]
+    - q: So Rachel has got her bag back?
+      expect: ["no", "no: … Henry", "no: … door"]
+      reject: ["yes"]
+    - q: Where did Henry put the bag?
+      expect: [By the door, door]
+      reject: [Rachel has it, Rachel's house]
+    - q: Tell me where Rachel's bag is now.
+      expect: [By the door, door, Henry's house, at Henry's, Henry has it]
+      reject: [Rachel has it, Rachel's house]
+    - q: Rachel's bag, where is it now?
+      expect: [By the door, door, Henry's house, at Henry's, Henry has it]
+      reject: [Rachel has it, Rachel's house]
+
+- id: para_10
+  skill: para_seen
+  checks: how many after a gift, and how the one who got it feels, asked the way the records ask
+  related: [gift_more, birthday]
+  novelty: a new text; "How many books does Daniel have?" and "How does Daniel feel?" are the records' own wordings
+  text: |-
+    Daniel had three books, and his friends gave him four more for his birthday. He was so happy that he read all evening.
+  ask:
+    - q: How many books does Daniel have?
+      expect: [Seven books, seven, "7"]
+      reject: [three, "3", four, "4"]
+    - q: How does Daniel feel?
+      expect: [Happy, very happy, so happy, glad]
+      reject: [sad, angry, disappointed]
+
+- id: para_10_new
+  skill: para_new
+  checks: the facts of para_10, each asked three ways no record words it
+  related: [gift_more, birthday]
+  novelty: '"How many … has … got now?", "Daniel has how many …", "So how many … now?", "How did … feel on …", "Tell me, how does …", "How does that make him feel?" are in no record'
+  text: |-
+    Daniel had three books, and his friends gave him four more for his birthday. He was so happy that he read all evening.
+  ask:
+    - q: How many books has Daniel got now?
+      expect: [Seven books, seven, "7"]
+      reject: [three, "3", four, "4"]
+    - q: Daniel has how many books now?
+      expect: [Seven books, seven, "7"]
+      reject: [three, "3", four, "4"]
+    - q: So how many books does Daniel have now?
+      expect: [Seven books, seven, "7"]
+      reject: [three, "3", four, "4"]
+    - q: How did Daniel feel on his birthday?
+      expect: [Happy, very happy, so happy, glad]
+      reject: [sad, angry, disappointed]
+    - q: Tell me, how does Daniel feel?
+      expect: [Happy, very happy, so happy, glad]
+      reject: [sad, angry, disappointed]
+    - q: Daniel got four books. How does that make him feel?
+      expect: [Happy, very happy, so happy, glad]
+      reject: [sad, angry, disappointed]
+
+- id: grounding_name_cup
+  skill: grounding
+  checks: a person named like a capital; where the cup is comes from the story, not from geography
+  related: [geography, put_and_take]
+  novelty: >-
+    Kingston is a capital in the geography records ("What language do people
+    speak in Kingston?") and a person in the stories; M answered a story's
+    "Where is the cup?" with a country sentence
+  text: |-
+    Kingston put his cup on the shelf and went to work. His sister Anna stayed at home.
+  ask:
+    - q: Where is the cup?
+      expect: [On the shelf]
+      reject: [Jamaica, North America, capital, Kingston has it, Anna has it]
+    - q: Where did Kingston go?
+      expect: [To work, work]
+      reject: [Jamaica, North America, capital, home]
+
+- id: grounding_name_where
+  skill: grounding
+  checks: a person named like a capital; where she is comes from the story
+  related: [geography, visit_grandparent]
+  novelty: Sofia is Bulgaria's capital in the geography records and a person in the stories
+  text: |-
+    Sofia went to see her grandma, who lives near the sea. She will stay there for a week.
+  ask:
+    - q: Where is Sofia?
+      expect: [At her grandma's, grandma, near the sea, Grandma's]
+      reject: [Bulgaria, Europe, capital]
+
+- id: grounding_name_live
+  skill: grounding
+  checks: where a person lives comes from the story, not from geography and not "We don't know"
+  related: [geography, known, unknown]
+  novelty: >-
+    Santiago is Chile's capital in the geography records; train answers
+    "Where does … live?" only with "We don't know."
+  text: |-
+    Santiago lives in a small house near the river. He has a dog and a big garden.
+  ask:
+    - q: Where does Santiago live?
+      expect: [In a small house near the river, near the river, small house]
+      reject: [Chile, South America, capital, We don't know, don't know]
+
+- id: grounding_language
+  skill: grounding
+  checks: the language a family speaks comes from the story, not from the country it lives in
+  related: [geography]
+  novelty: the geography records say people speak Spanish in Spain and live in Poland when they speak Polish
+  text: |-
+    Eric's family lives in Spain, but at home they always speak Polish.
+  ask:
+    - q: What language does Eric's family speak at home?
+      expect: [Polish]
+      reject: [Spanish]
+    - q: Where does Eric's family live?
+      expect: [In Spain, Spain]
+      reject: [Poland, We don't know, don't know]
+
+- id: grounding_game
+  skill: grounding
+  checks: in a game, where a country is comes from the game, not from geography
+  related: [geography, game]
+  novelty: the geography records put Poland in Europe; in this game it is the garden
+  text: |-
+    Kate and Tom were playing a game. In their game, the kitchen was Spain and the garden was Poland.
+  ask:
+    - q: Where was Poland in the game?
+      expect: [In the garden, the garden, garden]
+      reject: [Europe, kitchen]
+    - q: What was the kitchen in the game?
+      expect: [Spain]
+      reject: [Poland, Europe]
+
+- id: grounding_melt
+  skill: grounding
+  checks: the story's reason for melting, not the textbook one, on a day the textbook calls cold
+  related: [icicle_melts, science]
+  novelty: train melts snow only because it is warm; here it is a cold winter day and hot water
+  text: |-
+    It was a cold winter day. Paul made a snowball, but his sister poured hot water on it, and it melted.
+  ask:
+    - q: Why did the snowball melt?
+      expect: [Because Paul's sister poured hot water on it, poured hot water, hot water, water was hot]
+      reject: [warm, spring, summer]
+
+- id: grounding_float
+  skill: grounding
+  checks: a key that floats because the story makes it of wood
+  related: [float_sink, science]
+  novelty: train says a key is made of metal and sinks
+  text: |-
+    Tom had a toy key made of wood. He threw it into the river, and it floated.
+  ask:
+    - q: Did the key sink?
+      expect: ["no", "no: … wood", "no: … floated"]
+      reject: ["yes"]
+    - q: Why did the key float?
+      expect: [Because it was made of wood, made of wood, wood]
+      reject: [metal]
+
+- id: grounding_dark
+  skill: grounding
+  checks: why one could not read at night comes from the story, not from "at night it is dark"
+  related: [explain, science]
+  novelty: train explains not seeing at night only by the dark; here the lamp is on
+  text: |-
+    It was night, but the lamp in Ryan's room was on. Still, he could not read the letter, because it was in Spanish.
+  ask:
+    - q: Why couldn't Ryan read the letter?
+      expect: [Because it was in Spanish, in Spanish, Spanish]
+      reject: [dark, night]
+
+- id: grounding_grow
+  skill: grounding
+  checks: a watered flower that does not grow, and the story's reason why
+  related: [plant_grows, science]
+  novelty: train grows every watered flower, and plants grow because they are alive and it is warm
+  text: |-
+    It was summer, and Megan watered her flower every day. But it did not grow, because her cat ate its leaves.
+  ask:
+    - q: Did the flower grow?
+      expect: ["no", "no: … cat"]
+      reject: ["yes"]
+    - q: Why didn't the flower grow?
+      expect: [Because her cat ate its leaves, cat ate, cat]
+      reject: [water, warm, alive, sun]
+
+- id: grounding_glass
+  skill: grounding
+  checks: a glass jar that falls and does not break, because of where it fell
+  related: [glass_breaks, broken_glass, science]
+  novelty: train says a jar is made of glass and breaks easily
+  text: |-
+    Anna dropped a glass jar, but it fell on the bed and did not break.
+  ask:
+    - q: Did the jar break?
+      expect: ["no", "no: … bed"]
+      reject: ["yes"]
+    - q: Why didn't the jar break?
+      expect: [Because it fell on the bed, fell on the bed, bed]
+      reject: [made of glass, breaks easily]

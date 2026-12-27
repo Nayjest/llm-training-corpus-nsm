@@ -1073,3 +1073,552 @@
   expect: [Warsaw]
   reject: [Varsovia]
   new_words: [What, is, the, capital, of, Poland, Warsaw]
+
+- id: para_1
+  skill: para_seen
+  checks: who has a thing after it is given on twice, and who gave it last, asked as records ask
+  related: [two_gifts, share, give_then_hide]
+  novelty: a book given on from hand to hand; the questions keep the records' wording
+  text: |-
+    Elena tenía un libro y se lo dio a Tomás. Él lo leyó en dos días y luego se lo dio a Inés.
+  ask:
+    - q: ¿Dónde está el libro?
+      expect: [Lo tiene Inés, Inés]
+      reject: [Elena, Tomás]
+    - q: ¿Quién le dio el libro a Inés?
+      expect: [Tomás]
+      reject: [Elena, Inés]
+
+- id: para_1_new
+  skill: para_new
+  checks: the facts of para_1, each asked three ways no record words it
+  related: [two_gifts, share, give_then_hide, followup]
+  novelty: «¿Quién tiene ahora …?», a request, the thing put first, the object moved forward, a fact said before the question, a lead-in «Oye»
+  text: |-
+    Elena tenía un libro y se lo dio a Tomás. Él lo leyó en dos días y luego se lo dio a Inés.
+  ask:
+    - q: ¿Quién tiene ahora el libro?
+      expect: [Inés, Lo tiene Inés]
+      reject: [Elena, Tomás]
+    - q: Dime quién tiene el libro ahora.
+      expect: [Inés, Lo tiene Inés]
+      reject: [Elena, Tomás]
+    - q: Y el libro, ¿quién lo tiene?
+      expect: [Inés, Lo tiene Inés]
+      reject: [Elena, Tomás]
+    - q: ¿Quién le dio a Inés el libro?
+      expect: [Tomás]
+      reject: [Elena, Inés]
+    - q: Inés tiene el libro. ¿Quién se lo dio?
+      expect: [Tomás]
+      reject: [Elena, Inés]
+    - q: Oye, ¿quién le dio el libro a Inés?
+      expect: [Tomás]
+      reject: [Elena, Inés]
+
+- id: para_2
+  skill: para_seen
+  checks: where a thing is after a second person moves it, and who put it in first, asked as records ask
+  related: [put_and_take, moved_while_away, box_moved]
+  novelty: a key, a basket and a chair together; the questions keep the records' wording
+  text: |-
+    Por la mañana Isabel puso la llave en la cesta. Más tarde Carlos la sacó y la dejó debajo de la silla.
+  ask:
+    - q: ¿Dónde está la llave?
+      expect: [Debajo de la silla]
+      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
+    - q: ¿Quién puso la llave en la cesta?
+      expect: [Isabel]
+      reject: [Carlos]
+
+- id: para_2_new
+  skill: para_new
+  checks: the facts of para_2, each asked three ways no record words it
+  related: [put_and_take, moved_while_away, box_moved, followup]
+  novelty: «¿Sabes dónde …?», the thing put first, «Quiero saber …», another verb («metió»), a request, a lead-in sentence before «¿Quién fue?»
+  text: |-
+    Por la mañana Isabel puso la llave en la cesta. Más tarde Carlos la sacó y la dejó debajo de la silla.
+  ask:
+    - q: ¿Sabes dónde está la llave?
+      expect: [Debajo de la silla]
+      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
+    - q: La llave, ¿dónde está ahora?
+      expect: [Debajo de la silla]
+      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
+    - q: Quiero saber dónde está la llave.
+      expect: [Debajo de la silla]
+      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
+    - q: ¿Quién metió la llave en la cesta?
+      expect: [Isabel]
+      reject: [Carlos]
+    - q: Dime quién puso la llave en la cesta.
+      expect: [Isabel]
+      reject: [Carlos]
+    - q: Por la mañana alguien puso la llave en la cesta. ¿Quién fue?
+      expect: [Isabel]
+      reject: [Carlos]
+
+- id: para_3
+  skill: para_seen
+  checks: how one feels at the end, and a yes or no about what did not happen, asked as records ask
+  related: [hide_find, walk_dog, talk]
+  novelty: a dog lost and back by itself; the questions keep the records' wording
+  text: |-
+    Hugo buscó a su perro toda la tarde, pero no lo encontró. Por la noche el perro volvió solo a casa, y Hugo se puso muy contento.
+  ask:
+    - q: ¿Cómo se siente Hugo?
+      expect: [Muy contento, contento, bien]
+      reject: [triste, mal, decepcionado, preocupado]
+    - q: ¿Es verdad que Hugo encontró al perro por la tarde?
+      expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
+      reject: ["Sí"]
+
+- id: para_3_new
+  skill: para_new
+  checks: the facts of para_3, each asked three ways no record words it
+  related: [hide_find, walk_dog, talk, followup]
+  novelty: «¿Qué tal está …?», a request, «¿Y …, cómo está?», a tag «¿verdad?», «¿Sabes si …?», a tag «¿no?»
+  text: |-
+    Hugo buscó a su perro toda la tarde, pero no lo encontró. Por la noche el perro volvió solo a casa, y Hugo se puso muy contento.
+  ask:
+    - q: ¿Qué tal está Hugo?
+      expect: [Muy contento, contento, bien]
+      reject: [triste, mal, decepcionado, preocupado]
+    - q: Dime cómo se siente Hugo.
+      expect: [Muy contento, contento, bien]
+      reject: [triste, mal, decepcionado, preocupado]
+    - q: ¿Y Hugo, cómo está?
+      expect: [Muy contento, contento, bien]
+      reject: [triste, mal, decepcionado, preocupado]
+    - q: Hugo encontró al perro por la tarde, ¿verdad?
+      expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
+      reject: ["Sí"]
+    - q: ¿Sabes si Hugo encontró al perro por la tarde?
+      expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
+      reject: ["Sí"]
+    - q: Por la tarde Hugo encontró al perro, ¿no?
+      expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
+      reject: ["Sí"]
+
+- id: para_4
+  skill: para_seen
+  checks: how many are left after a gift and one eaten, and why the gift, asked as records ask
+  related: [two_gifts, give_eat, eat_some]
+  novelty: six apples, two given away and one eaten; the questions keep the records' wording
+  text: |-
+    Paula compró seis manzanas. Como Andrés tenía hambre, le dio dos, y luego ella se comió una.
+  ask:
+    - q: ¿Cuántas manzanas tiene Paula?
+      expect: [Tres manzanas, tres, "3"]
+      reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
+    - q: ¿Por qué Paula le dio dos manzanas a Andrés?
+      expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
+      reject: [Paula tenía hambre, ella tenía hambre]
+
+- id: para_4_new
+  skill: para_new
+  checks: the facts of para_4, each asked three ways no record words it
+  related: [two_gifts, give_eat, eat_some, followup]
+  novelty: «¿Con cuántas … se quedó …?», a request, a lead-in «A ver», the subject after the verb, the fact said before «¿Por qué?», «Explica por qué …»
+  text: |-
+    Paula compró seis manzanas. Como Andrés tenía hambre, le dio dos, y luego ella se comió una.
+  ask:
+    - q: ¿Con cuántas manzanas se quedó Paula?
+      expect: [Tres manzanas, tres, "3"]
+      reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
+    - q: Dime cuántas manzanas tiene Paula ahora.
+      expect: [Tres manzanas, tres, "3"]
+      reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
+    - q: A ver, ¿cuántas manzanas tiene ahora Paula?
+      expect: [Tres manzanas, tres, "3"]
+      reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
+    - q: ¿Por qué le dio Paula dos manzanas a Andrés?
+      expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
+      reject: [Paula tenía hambre, ella tenía hambre]
+    - q: Paula le dio dos manzanas a Andrés. ¿Por qué?
+      expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
+      reject: [Paula tenía hambre, ella tenía hambre]
+    - q: Explica por qué Paula le dio dos manzanas a Andrés.
+      expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
+      reject: [Paula tenía hambre, ella tenía hambre]
+
+- id: para_5
+  skill: para_seen
+  checks: why one put on a hat, and who stayed at home, asked as records ask
+  related: [winter_hat, put_on_warm, walk_dog]
+  novelty: the cold outside and the one who stayed in, in two sentences; the questions keep the records' wording
+  text: |-
+    Fuera hacía frío, así que Natalia se puso el gorro y salió con el perro. Leo se quedó en casa.
+  ask:
+    - q: ¿Por qué Natalia se puso el gorro?
+      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
+      reject: [Leo]
+    - q: ¿Quién se quedó en casa?
+      expect: [Leo]
+      reject: [Natalia, el perro]
+
+- id: para_5_new
+  skill: para_new
+  checks: the facts of para_5, each asked three ways no record words it
+  related: [winter_hat, put_on_warm, walk_dog, followup]
+  novelty: the subject after the verb, the fact said before «¿Por qué lo hizo?», «Quiero saber por qué …», the fact asked from the other side («no salió»), a request, the place put first
+  text: |-
+    Fuera hacía frío, así que Natalia se puso el gorro y salió con el perro. Leo se quedó en casa.
+  ask:
+    - q: ¿Por qué se puso Natalia el gorro?
+      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
+      reject: [Leo]
+    - q: Natalia se puso el gorro. ¿Por qué lo hizo?
+      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
+      reject: [Leo]
+    - q: Quiero saber por qué Natalia se puso el gorro.
+      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
+      reject: [Leo]
+    - q: ¿Quién no salió de casa?
+      expect: [Leo]
+      reject: [Natalia, el perro]
+    - q: Dime quién se quedó en casa.
+      expect: [Leo]
+      reject: [Natalia, el perro]
+    - q: Y en casa, ¿quién se quedó?
+      expect: [Leo]
+      reject: [Natalia, el perro]
+
+- id: para_6
+  skill: para_seen
+  checks: where a thing is when it is inside another thing, and what is in a bag, asked as records ask
+  related: [pack_away, box_moved, cook_soup]
+  novelty: a phone in a bag on a chair while its owner cooks; the questions keep the records' wording
+  text: |-
+    Lucía metió su teléfono en la bolsa y la dejó sobre la silla. Luego se fue a la cocina a preparar la sopa.
+  ask:
+    - q: ¿Dónde está el teléfono?
+      expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
+      reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
+    - q: ¿Qué hay en la bolsa?
+      expect: [El teléfono, teléfono]
+      reject: [sopa, llave]
+
+- id: para_6_new
+  skill: para_new
+  checks: the facts of para_6, each asked three ways no record words it
+  related: [pack_away, box_moved, cook_soup, followup]
+  novelty: «¿Sabes dónde quedó …?», the thing put first, a request, the fact asked from the other side («¿Qué metió …?»), the place put first, a lead-in «A ver» with «dentro de»
+  text: |-
+    Lucía metió su teléfono en la bolsa y la dejó sobre la silla. Luego se fue a la cocina a preparar la sopa.
+  ask:
+    - q: ¿Sabes dónde quedó el teléfono?
+      expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
+      reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
+    - q: El teléfono de Lucía, ¿dónde está?
+      expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
+      reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
+    - q: Dime dónde está el teléfono.
+      expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
+      reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
+    - q: ¿Qué metió Lucía en la bolsa?
+      expect: [El teléfono, teléfono]
+      reject: [sopa, llave]
+    - q: Y en la bolsa, ¿qué hay?
+      expect: [El teléfono, teléfono]
+      reject: [sopa, llave]
+    - q: A ver, ¿qué hay dentro de la bolsa?
+      expect: [El teléfono, teléfono]
+      reject: [sopa, llave]
+
+- id: para_7
+  skill: para_seen
+  checks: how one feels after a loss, and why, asked as records ask
+  related: [found_wallet, talk]
+  novelty: a wallet lost in the park and a friend who goes back to look; the questions keep the records' wording
+  text: |-
+    Laura perdió su cartera en el parque y se puso muy triste. Mario volvió con ella al parque para buscarla.
+  ask:
+    - q: ¿Cómo se siente Laura?
+      expect: [Muy triste, triste, mal]
+      reject: [contenta, bien]
+    - q: ¿Por qué Laura se siente mal?
+      expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
+      reject: [Mario perdió]
+
+- id: para_7_new
+  skill: para_new
+  checks: the facts of para_7, each asked three ways no record words it
+  related: [found_wallet, talk, followup]
+  novelty: the person put first, a request, «¿Y …, cómo se siente ahora?», «triste» for «mal» with the subject last, the feeling said before «¿Qué le pasó?», «¿Me puedes decir por qué …?»
+  text: |-
+    Laura perdió su cartera en el parque y se puso muy triste. Mario volvió con ella al parque para buscarla.
+  ask:
+    - q: ¿Laura cómo se siente?
+      expect: [Muy triste, triste, mal]
+      reject: [contenta, bien]
+    - q: Dime cómo está Laura.
+      expect: [Muy triste, triste, mal]
+      reject: [contenta, bien]
+    - q: ¿Y Laura, cómo se siente ahora?
+      expect: [Muy triste, triste, mal]
+      reject: [contenta, bien]
+    - q: ¿Por qué está triste Laura?
+      expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
+      reject: [Mario perdió]
+    - q: Laura está triste. ¿Qué le pasó?
+      expect: [Perdió su cartera, perdió la cartera, Laura perdió su cartera]
+      reject: [Mario perdió]
+    - q: ¿Me puedes decir por qué Laura se siente mal?
+      expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
+      reject: [Mario perdió]
+
+- id: para_8
+  skill: para_seen
+  checks: a yes or no about who has a lent thing, and who has it now, asked as records ask
+  related: [lend_for_a_day, return_thing, rain_home]
+  novelty: an umbrella lent for a day, to come back tomorrow; the questions keep the records' wording
+  text: |-
+    Javier le prestó su paraguas a Silvia por un día, porque estaba lloviendo. Mañana ella se lo devolverá.
+  ask:
+    - q: ¿Es verdad que Javier tiene el paraguas?
+      expect: ["No", "No: … Silvia"]
+      reject: ["Sí"]
+    - q: ¿Dónde está el paraguas?
+      expect: [Lo tiene Silvia, Silvia]
+      reject: [Javier]
+
+- id: para_8_new
+  skill: para_new
+  checks: the facts of para_8, each asked three ways no record words it
+  related: [lend_for_a_day, return_thing, rain_home, followup]
+  novelty: a tag «¿verdad?», «¿Sabes si …?», a lead-in «Oye» with the thing put first, «¿Quién tiene … hoy?», a lead-in «A ver», a choice of the two people
+  text: |-
+    Javier le prestó su paraguas a Silvia por un día, porque estaba lloviendo. Mañana ella se lo devolverá.
+  ask:
+    - q: Javier tiene el paraguas, ¿verdad?
+      expect: ["No", "No: … Silvia"]
+      reject: ["Sí"]
+    - q: ¿Sabes si Javier tiene ahora el paraguas?
+      expect: ["No", "No: … Silvia"]
+      reject: ["Sí"]
+    - q: Oye, ¿el paraguas lo tiene Javier?
+      expect: ["No", "No: … Silvia"]
+      reject: ["Sí"]
+    - q: ¿Quién tiene el paraguas hoy?
+      expect: [Silvia, Lo tiene Silvia]
+      reject: [Javier]
+    - q: A ver, ¿quién tiene el paraguas?
+      expect: [Silvia, Lo tiene Silvia]
+      reject: [Javier]
+    - q: El paraguas, ¿lo tiene Silvia o Javier?
+      expect: [Silvia, Lo tiene Silvia]
+      reject: [Javier]
+
+- id: para_9
+  skill: para_seen
+  checks: how many are left after a gift, and who found the things, asked as records ask
+  related: [found_more, two_gifts, share]
+  novelty: five eggs found in the garden, two given away; the questions keep the records' wording
+  text: |-
+    Daniel encontró cinco huevos en el jardín. Le dio dos a Sara, que quería preparar la cena.
+  ask:
+    - q: ¿Cuántos huevos tiene Daniel?
+      expect: [Tres huevos, tres, "3"]
+      reject: [cinco, dos, "5", "2"]
+    - q: ¿Quién encontró los huevos?
+      expect: [Daniel]
+      reject: [Sara]
+
+- id: para_9_new
+  skill: para_new
+  checks: the facts of para_9, each asked three ways no record words it
+  related: [found_more, two_gifts, share, followup]
+  novelty: «¿Cuántos … le quedan a …?», the person put first, a lead-in «Una pregunta:», a cleft «¿Quién fue el que …?», the things put first, a request
+  text: |-
+    Daniel encontró cinco huevos en el jardín. Le dio dos a Sara, que quería preparar la cena.
+  ask:
+    - q: ¿Cuántos huevos le quedan a Daniel?
+      expect: [Tres huevos, tres, "3"]
+      reject: [cinco, dos, "5", "2"]
+    - q: Y Daniel, ¿cuántos huevos tiene?
+      expect: [Tres huevos, tres, "3"]
+      reject: [cinco, dos, "5", "2"]
+    - q: "Una pregunta: ¿cuántos huevos tiene Daniel ahora?"
+      expect: [Tres huevos, tres, "3"]
+      reject: [cinco, dos, "5", "2"]
+    - q: ¿Quién fue el que encontró los huevos?
+      expect: [Daniel]
+      reject: [Sara]
+    - q: Los huevos, ¿quién los encontró?
+      expect: [Daniel]
+      reject: [Sara]
+    - q: Dime quién encontró los huevos en el jardín.
+      expect: [Daniel]
+      reject: [Sara]
+
+- id: para_10
+  skill: para_seen
+  checks: where a thing is after another person takes it home, and a yes or no about who found it, asked as records ask
+  related: [found_wallet, return_thing, put_and_take]
+  novelty: a ball left in the park and taken home by another; the questions keep the records' wording
+  text: |-
+    Jorge se dejó la pelota en el parque. Por la tarde Raquel la encontró allí y se la llevó a casa.
+  ask:
+    - q: ¿Dónde está la pelota?
+      expect: [La tiene Raquel, Raquel, en casa]
+      reject: [parque, Jorge, en casa de Jorge]
+    - q: ¿Es verdad que Jorge encontró la pelota?
+      expect: ["No", "No: … Raquel"]
+      reject: ["Sí"]
+
+- id: para_10_new
+  skill: para_new
+  checks: the facts of para_10, each asked three ways no record words it
+  related: [found_wallet, return_thing, put_and_take, followup]
+  novelty: «¿Y … dónde está ahora?», a request, the thing with its owner put first, a tag «¿no?», a cleft «¿Fue … quien …?», a lead-in «Oye» with the thing put first
+  text: |-
+    Jorge se dejó la pelota en el parque. Por la tarde Raquel la encontró allí y se la llevó a casa.
+  ask:
+    - q: ¿Y la pelota dónde está ahora?
+      expect: [La tiene Raquel, Raquel, en casa]
+      reject: [parque, Jorge, en casa de Jorge]
+    - q: Dime dónde está la pelota.
+      expect: [La tiene Raquel, Raquel, en casa]
+      reject: [parque, Jorge, en casa de Jorge]
+    - q: La pelota de Jorge, ¿dónde está?
+      expect: [La tiene Raquel, Raquel, en casa]
+      reject: [parque, Jorge, en casa de Jorge]
+    - q: Jorge encontró la pelota, ¿no?
+      expect: ["No", "No: … Raquel"]
+      reject: ["Sí"]
+    - q: ¿Fue Jorge quien encontró la pelota?
+      expect: ["No", "No: … Raquel"]
+      reject: ["Sí"]
+    - q: Oye, ¿la pelota la encontró Jorge?
+      expect: ["No", "No: … Raquel"]
+      reject: ["Sí"]
+
+- id: grounding_sofia_where
+  skill: grounding
+  checks: where a person is, from the story, when the person's name is also a capital
+  related: [geography, known]
+  novelty: train says «Sofía es la capital de Bulgaria» and «Sofía está en Europa»; here Sofía is a woman in a garden
+  text: |-
+    Sofía dejó su taza en la cocina y salió al jardín a leer.
+  ask:
+    - q: ¿Dónde está Sofía?
+      expect: [En el jardín, jardín]
+      reject: [Europa, Bulgaria, cocina]
+
+- id: grounding_sofia_language
+  skill: grounding
+  checks: the language a family speaks, from the story, against two world sentences
+  related: [geography, known]
+  novelty: train answers «¿Qué idioma se habla en Sofía?» with «Búlgaro» and says Spanish is spoken in Spain; the story says the family speaks Polish
+  text: |-
+    Sofía vive en Madrid con su familia, que es de Polonia, así que en casa todos hablan polaco.
+  ask:
+    - q: ¿Qué idioma se habla en casa de Sofía?
+      expect: [Polaco, en polaco]
+      reject: [búlgaro, español]
+
+- id: grounding_dog_tokio
+  skill: grounding
+  checks: where a dog is, from the story, when the dog is named after a capital
+  related: [name_dog, geography]
+  novelty: train answers where Tokio is with «En Asia»; here Tokio is a dog under the table
+  text: |-
+    Diego tiene un perro que se llama Tokio. Ahora duerme debajo de la mesa de la cocina.
+  ask:
+    - q: ¿Dónde está Tokio?
+      expect: [Debajo de la mesa, en la cocina]
+      reject: [Asia, Japón]
+
+- id: grounding_game_cities
+  skill: grounding
+  checks: where a city is inside a game, from the story, not from geography
+  related: [geography, game]
+  novelty: a pretend world in which two capitals are rooms of a house
+  text: |-
+    Leo y Clara juegan en casa. En su juego, la cocina es París, y el jardín, Roma.
+  ask:
+    - q: En el juego, ¿dónde está París?
+      expect: [En la cocina, la cocina]
+      reject: [Europa, Francia, jardín]
+    - q: En el juego, ¿dónde está Roma?
+      expect: [En el jardín, el jardín]
+      reject: [Europa, Italia, cocina]
+
+- id: grounding_icicle_fire
+  skill: grounding
+  checks: why an icicle melted, from the story, when the scenario's own reason is false here
+  related: [icicle_melts, science]
+  novelty: in icicle_melts the house is warm and that is the reason; here the house is cold too and the icicle goes into a pot on the fire
+  text: |-
+    Fuera hacía frío, y en casa también. Pedro trajo un carámbano de la calle y lo puso en una olla al fuego, así que se derritió y se convirtió en agua.
+  ask:
+    - q: ¿Por qué el carámbano se derritió y se convirtió en agua?
+      expect: [Porque Pedro lo puso al fuego, Pedro lo puso … fuego, al fuego, en una olla]
+      reject: [en casa hacía calor, hacía calor, cuando hace calor]
+
+- id: grounding_key_box
+  skill: grounding
+  checks: whether a metal key sank, from the story, against «el metal se hunde»
+  related: [float_sink, science]
+  novelty: a key that does not sink because it is inside a wooden box
+  text: |-
+    Carlos metió su llave en una caja de madera. La caja se le cayó al río, pero se quedó flotando, con la llave dentro.
+  ask:
+    - q: ¿Es verdad que la llave se hundió?
+      expect: ["No", "No: … caja", "No: … flotando"]
+      reject: ["Sí"]
+    - q: ¿Por qué la llave no se hundió?
+      expect: [Porque la llave estaba en la caja, estaba en la caja, estaba dentro de la caja, la caja flotaba, la caja se quedó flotando, caja de madera, con la caja]
+      reject: [metal, la llave flota]
+
+- id: grounding_doll_alive
+  skill: grounding
+  checks: what is true inside a game, from the story, against «las cosas que no están vivas no crecen»
+  related: [science, game]
+  novelty: a doll that is alive and grows, in a child's game
+  text: |-
+    Olivia juega con su muñeca. En su juego, la muñeca está viva: come, duerme y crece un poco cada día.
+  ask:
+    - q: En el juego de Olivia, ¿crece la muñeca?
+      expect: ["Sí", "Sí: … viva", "Sí: … juego"]
+      reject: ["No"]
+
+- id: grounding_night_light
+  skill: grounding
+  checks: whether one saw well at night, from the story, against «de noche se ve mal»
+  related: [explain]
+  novelty: night, but a light is on
+  text: |-
+    Era de noche, pero Mario encendió la luz del jardín, así que vio bien al gato debajo del árbol.
+  ask:
+    - q: ¿Vio Mario bien al gato?
+      expect: ["Sí", "Sí: … luz"]
+      reject: ["No"]
+    - q: ¿Por qué Mario vio bien al gato?
+      expect: [Porque Mario encendió la luz del jardín, encendió la luz]
+      reject: [de día, está oscuro]
+
+- id: grounding_dog_cat
+  skill: grounding
+  checks: why a dog barked, from the story, when the scenario's own reason is not the story's
+  related: [walk_dog]
+  novelty: in walk_dog the dog barks because it wants a walk; here it sees a cat
+  text: |-
+    El perro de Marta ladró porque vio un gato en el jardín. Marta salió, y el gato se fue corriendo.
+  ask:
+    - q: ¿Por qué el perro ladró?
+      expect: [Porque el perro vio un gato en el jardín, vio un gato]
+      reject: [salir a pasear, tenía hambre]
+
+- id: grounding_seed_rain
+  skill: grounding
+  checks: why a flower grew, from the story, when the scenario's own reason is false here
+  related: [plant_grows]
+  novelty: in plant_grows the flower grows because the seed was watered; here nobody waters it and it rains
+  text: |-
+    Inés plantó una semilla en el jardín, pero no la regó. Luego estuvo lloviendo toda la semana, y de la semilla creció una flor.
+  ask:
+    - q: ¿Por qué de la semilla creció la flor?
+      expect: [Porque estuvo lloviendo toda la semana, estuvo lloviendo, lloviendo, llovió, la lluvia]
+      reject: [Inés regó, Inés la regó, la regó, regó la semilla]
