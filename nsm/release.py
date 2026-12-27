@@ -602,7 +602,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`, the text told with names.yaml's names; a counted record (clock or calendar) by the direct question it ends with; a card's definitions never do) |
+| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, using the final direct question for counted clock and calendar records. |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |

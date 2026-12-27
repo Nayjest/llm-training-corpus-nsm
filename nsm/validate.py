@@ -3899,7 +3899,8 @@ def wordings(lang: Language, library: Library) -> list[str]:
         if q.op == "fit":
             # Recover the clue, the four options and the answer from
             # the text, independently of q.key and the order of options.
-            clue, _, _ = asked[2:].partition(" [")
+            clue, _, menu = asked[2:].partition(" [")
+            quoted = QUOTED.findall(menu)  # a clue itself can quote speech
             key = clues.get(clue)
             right = (key in banks and len(quoted) == 4 and set(quoted) == banks[key]
                      and said.casefold() == headwords[key].casefold())
@@ -3973,12 +3974,13 @@ def applications(lang: Language) -> list[str]:
             for role in group:
                 if source == "scenes":
                     texts = lang.application[role]["scenes"]
-                    question = lang.application[role]["ask"]
+                    questions = (lang.application[role]["ask"],)
                 else:
                     texts = [lang.words[source][role]]
-                    question = lang.words["match"].format(labels[role])
+                    frames = [lang.words["match"], *lang.words["match_also"]]
+                    questions = tuple(frame.format(labels[role]) for frame in frames)
                 for passage in texts:
-                    passages[passage] = ((source, i), question)
+                    passages[passage] = ((source, i), questions)
 
     def correct(text: str) -> bool:
         rows = text.splitlines()
@@ -3992,11 +3994,12 @@ def applications(lang: Language) -> list[str]:
             passage = line[3:]
             if not line.startswith(f"{letter}. ") or passage not in passages:
                 return False
-            family, question = passages[passage]
-            if question in answers:
+            family, questions = passages[passage]
+            if any(question in answers for question in questions):
                 return False
             group.add(family)
-            answers[question] = passage if prompt.endswith(copy) else letter + "."
+            for question in questions:
+                answers[question] = passage if prompt.endswith(copy) else letter + "."
         answer = answers.get(prompt.removesuffix(copy))
         return len(group) == 1 and answer is not None and rows[-1] == "< " + answer
 

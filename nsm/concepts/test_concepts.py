@@ -152,8 +152,8 @@ class Cards(unittest.TestCase):
     # copy_letters records too, not by spelling alone
     # 125 with the records of what it knows (core/about.py): a card asked
     # about is said outside its own pack
-    ONE_PACK = 103
-    ISLANDS = {"history"}
+    ONE_PACK = 86
+    ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
         n = len(audit(self.concepts, self.use).one_pack)

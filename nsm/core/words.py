@@ -232,7 +232,8 @@ def render(lang: Language, q: Question) -> str:
         group.remove(q.key)
         random.Random(f"fit/{q.key}").shuffle(group)
         group.insert(position, q.key)
-        question = said["fit"].format(*[words[k] for k in group], clue=q.text)
+        frame = random.Random(f"question/{q.key}").choice([said["fit"], *said["fit_also"]])
+        question = frame.format(*[words[k] for k in group], clue=q.text)
         return f"> {question}\n< {capitalized(words[q.key])}."
     if q.op == "many":
         word = lang.objects[q.key]

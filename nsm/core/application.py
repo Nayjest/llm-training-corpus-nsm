@@ -74,9 +74,11 @@ def matches(source: str) -> list[Record]:
         for j, key in enumerate(group):
             rng = random.Random(f"{source}/{key}")
             others = rng.sample([k for k in group if k != key], size - 1)
+            # Position and response format are independent. In particular,
+            # a three-way copy prompt must not reveal the correct slot.
             others.insert((j + i) % size, key)
             cases = tuple(Case(k, 0) for k in others)
-            records.append(Record(cases, key, source=source, copy=(i + j) % 3 == 0))
+            records.append(Record(cases, key, source=source, copy=rng.randrange(3) == 0))
     return records
 
 
@@ -92,8 +94,8 @@ def made() -> list[Record]:
                     cases = cases[::-1]
                 terms = family.get("mentions", {})
                 mentions = tuple(k for c in cases for k in terms.get(f"{c.role}_{c.variant}", ()))
-                records.append(Record(cases, ask, tuple(family["uses"]), mentions,
-                                      copy=(x + y + i + j) % 3 == 0))
+                copy = random.Random(f"{a}/{x}/{b}/{y}").randrange(3) == 0
+                records.append(Record(cases, ask, tuple(family["uses"]), mentions, copy=copy))
     for source in ("clues", "practice", "unseen"):
         records.extend(matches(source))
     return records
@@ -102,7 +104,8 @@ def made() -> list[Record]:
 def render(lang: Language, r: Record, labels: dict[str, str] | None = None) -> str:
     if r.match:
         labels = labels or words.headwords(lang)
-        question = lang.words["match"].format(labels[r.ask])
+        frames = [lang.words["match"], *lang.words["match_also"]]
+        question = random.Random(r.draw).choice(frames).format(labels[r.ask])
         passages = [lang.words[r.source][c.role] for c in r.cases]
     else:
         question = lang.application[r.ask]["ask"]
