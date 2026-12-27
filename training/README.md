@@ -258,6 +258,58 @@ written steps pass (section 3.3 of the
 [paper](../experiments/PAPER.md)). A finished run is also scored on the
 skills asked in the template (`skills_chat`).
 
+[`qwen3-s-c-fast`](configs/qwen3-s-c-fast.toml) is that model in about
+20 minutes on one RTX 3090, a minimal model to test concepts on. It reads
+its text once: one pass over a fresh pool six times the release's stories
+and talks ([pool.py](pool.py), shipped with the code by
+`training.cloud`), so no story comes twice. The skills take 14,000 records
+each, about a third of the rows, under the same gate, and the checks come
+every 1,000 steps on 128 records a skill. On datasets 0.17.0 (the first
+run, before the speed-ups below: 30.4 minutes, 13,004 steps), asked in the
+chat template, against `qwen3-s-c` as #411 trained it (10 epochs, no skills,
+19.8 minutes):
+
+| | `qwen3-s-c` (#411) | `qwen3-s-c-fast` |
+|---|---:|---:|
+| valid / probe | 81.9% / 77.9% | 81.6% / 78.9% |
+| skills passing, of 104 kinds | 3 | 51 |
+| bench, of 495 | 205 | 205 |
+| the probe's facts in digits: as asked / digits first | 23 / 4 of 104 | 65 / 61 of 104 |
+| … in words: as asked / digits first | 31 / 20 of 216 | 27 / 142 of 216 |
+
+The probe's facts (3 + 4, 2 + 6, 6 × 7) are asked by
+`skills_over_text/held_facts.py`, plainly and with «Write it in digits
+first.» after the question, the form datasets 0.18.0's kinds in words
+answer in. They are held out of the release's records, not out of
+training: the skill stream draws them (`add_small`, `mul_table`,
+`sub_small` and their kinds in words, 2–5% of their records), and the
+release's train shows them inside the steps of other records. So these
+rows measure recall of facts the run saw, not transfer to unseen ones.
+Since #426 the stream draws again any train problem that shows one of
+them (`data.PROBE_FACTS`: in its text, steps included, and for a kind in
+words in its sibling's digits), so a run with skills no longer sees them
+there; the release's steps still show them in about 70 records a
+language, until a later release keeps them out too. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
+2.2 checks, 3.2 waits for the next skill records, and 9 the chat phase
+laying all 1.35 million pool records out in the template to read 13,000
+rows. So layout variants are now encoded in batches (the same ids, 5.6
+times faster), the chat phase lays out only the records it can read, and
+the next part of the skill rows is drawn in a thread while training
+reaches it. `qwen3-s-c-fast-x3` is the same at three times the steps and
+`qwen3-m-c-fast` M on the same data: the curve of abilities against
+training time and size ([`cloud-chat-fast.yml`](cloud-chat-fast.yml)).
+
+Since datasets 0.19.0 the three configs read six languages, German and
+French beside the four:
+- their tokenizer is learnt from all six (`tokenizer.langs_of`:
+  `bpe8k-de-en-es-fr-pl-uk-d0.19.0-chat-digits`). German takes 36% fewer
+  tokens than with the four-language tokenizer, French 26%, and English
+  and Ukrainian 1% and 4% more;
+- the pool holds four times the release's stories and talks. One pass
+  over it is 9,192 steps of text, against 8,331 for six times on four
+  languages, so the skills keep about a third of the rows at 14,000
+  records each: about 13,350 steps in all.
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe

@@ -33,9 +33,11 @@ Five special tokens stand between and within records:
 the folder's `tokenizer_config.json` as `chat_template`, so
 `apply_chat_template` renders exactly what training renders. The
 tokenizer is kept in
-`training/tokenizers/bpe<k>k-d<version>-chat-digits[-retrained]/`
-with a note of what it was made from. A config names its tokenizer by
-`[data] vocab`, `names` and `digits` (`for_data`).
+`training/tokenizers/bpe<k>k[-<languages>]-d<version>-chat-digits[-retrained]/`
+with a note of what it was made from. It learns from English, Spanish,
+Polish and Ukrainian, and from any other language a config names, which
+then names it (`-de-en-es-fr-pl-uk`). A config names its tokenizer by
+`[data] vocab`, `languages`, `names` and `digits` (`for_data`).
 """
 
 from __future__ import annotations
@@ -48,7 +50,20 @@ from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 from training.common import (CHAT_TEMPLATE, EOS, SPECIALS, TOKENIZERS, dataset, read_json, records, sha256,
                              stats, write_json)
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = ("en", "es", "pl", "uk")    # what a tokenizer learns from, with any other language a config names
+
+
+def langs_of(langs=()) -> tuple[str, ...]:
+    """The languages a tokenizer for these learns from: the first four,
+    and any other the config names (a release with German and French)."""
+    return LANGS + tuple(sorted(set(langs) - set(LANGS)))
+
+
+def langs_tag(langs=()) -> str:
+    """"" for the first four languages; else the languages it learnt from,
+    so a tokenizer of other text is another tokenizer: `-de-en-es-fr-pl-uk`."""
+    found = langs_of(langs)
+    return "" if found == LANGS else "-" + "-".join(sorted(found))
 # the plain BPE ("glued") is only made as the base of the split one; no config can choose it
 DIGITS = {"glued": "", "split": "-digits", "retrained": "-digits-retrained"}
 
@@ -66,11 +81,11 @@ def digits_of(value) -> str:
     raise ValueError(f"digits is true, \"split\" or \"retrained\", not {value!r}")
 
 
-def name_of(vocab: int, version: str, names: bool = True, digits="split") -> str:
+def name_of(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS) -> str:
     """The folder of a tokenizer; `digits` as a config says it, or "glued"
-    for the plain BPE a split one is made from."""
+    for the plain BPE a split one is made from; `langs` the config's."""
     kind = "glued" if digits == "glued" else digits_of(digits)
-    return f"bpe{vocab // 1024}k{'' if names else '-nonames'}-d{version}-chat{DIGITS[kind]}"
+    return f"bpe{vocab // 1024}k{langs_tag(langs)}{'' if names else '-nonames'}-d{version}-chat{DIGITS[kind]}"
 
 
 def pre_tokenizer(digits: bool = False, byte_level=None):
@@ -81,11 +96,11 @@ def pre_tokenizer(digits: bool = False, byte_level=None):
     return pre_tokenizers.Sequence([pre_tokenizers.Digits(individual_digits=True), byte_level])
 
 
-def person_names() -> re.Pattern:
+def person_names(langs=LANGS) -> re.Pattern:
     """Every form of every person's name, the held-out ones too, in every
     language: one pattern, longest forms first."""
     from nsm.core.realize import Language
-    forms = {v for lang in LANGS for n in Language.load(lang).names + Language.load(lang).held_names
+    forms = {v for lang in langs for n in Language.load(lang).names + Language.load(lang).held_names
              for k, v in n.items() if k != "gender"}
     return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True))) + r")(?!\w)")
 
@@ -107,6 +122,7 @@ def save(tok: Tokenizer, name: str, note: dict) -> str:
 
 def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = False) -> str:
     """BPE merges learnt from train; with `digits`, learnt with every digit apart."""
+    langs = langs_of(langs)
     data = dataset(langs, ["train"])
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizer(digits)
@@ -115,10 +131,10 @@ def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = Fal
                                   initial_alphabet=pre_tokenizers.ByteLevel.alphabet())
     texts = (r for lang in langs for r in records(lang, "train"))
     if not names:
-        pattern = person_names()
+        pattern = person_names(langs)
         texts = (pattern.sub("", r) for r in texts)
     tok.train_from_iterator(texts, trainer)
-    return save(tok, name_of(vocab, data["version"], names, "retrained" if digits else "glued"), {
+    return save(tok, name_of(vocab, data["version"], names, "retrained" if digits else "glued", langs), {
         "digits": "retrained" if digits else False,
         "trained_on": "train" if names else "train, with every person's name taken out",
         "languages": list(langs), "dataset": data})
@@ -148,24 +164,26 @@ def load(name: str) -> Tokenizer:
     return Tokenizer.from_file(str(folder / "tokenizer.json"))
 
 
-def ensure(vocab: int, version: str, names: bool = True, digits="split") -> str:
-    """The tokenizer of this size for this dataset version, made if missing:
-    digits split unless `digits` says "retrained" (or "glued", the plain
-    base, which only `split_digits` reads)."""
-    name = name_of(vocab, version, names, digits)
+def ensure(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS) -> str:
+    """The tokenizer of this size for this dataset version and these
+    languages (`langs_of`), made if missing: digits split unless `digits`
+    says "retrained" (or "glued", the plain base, which only `split_digits`
+    reads)."""
+    name = name_of(vocab, version, names, digits, langs)
     if (TOKENIZERS / name / "meta.json").exists():
         return name
     if digits == "glued":
-        return train(vocab, names=names)
+        return train(vocab, langs, names=names)
     if digits_of(digits) == "split":
-        return split_digits(ensure(vocab, version, names, "glued"))
-    return train(vocab, names=names, digits=True)
+        return split_digits(ensure(vocab, version, names, "glued", langs))
+    return train(vocab, langs, names=names, digits=True)
 
 
 def for_data(d: dict, version: str) -> str:
-    """The tokenizer a config's `[data]` names, made if missing: every digit
-    a token of its own (`digits_of` refuses a config that asks otherwise)."""
-    return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")))
+    """The tokenizer a config's `[data]` names, made if missing: learnt from
+    its languages (`langs_of`), every digit a token of its own (`digits_of`
+    refuses a config that asks otherwise)."""
+    return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")), d.get("languages", LANGS))
 
 
 def main() -> None:
