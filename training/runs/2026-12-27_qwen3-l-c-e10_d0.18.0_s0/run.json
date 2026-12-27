@@ -1,0 +1,207 @@
+{
+ "id": "2026-12-27_qwen3-l-c-e10_d0.18.0_s0",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-l-c-e10",
+  "model": {
+   "arch": "qwen3",
+   "hidden_size": 512,
+   "layers": 10,
+   "heads": 8,
+   "kv_heads": 8,
+   "head_dim": 64,
+   "ffn": 1408,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true
+  },
+  "data": {
+   "languages": [
+    "en",
+    "es",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05
+  }
+ },
+ "config_file": "training/configs/qwen3-l-c-e10.toml",
+ "seed": 0,
+ "parameters": {
+  "total": 36318976,
+  "embedding": 4194304,
+  "non_embedding": 32124672
+ },
+ "dataset": {
+  "version": "0.18.0",
+  "sha256": {
+   "en/probe.txt": "9b7bfa0b075f681af37dad6dcadcba3f12ab86243d4fc4c118811d60219e53ef",
+   "en/train.txt": "f29977573915debb76fef1c509105e0f5a790e331ae5ad0043749cda202e850a",
+   "en/valid.txt": "cef6c0919fbd293b032b82c11daf6e737e4e83192c2e051bcafda06b11550717",
+   "es/probe.txt": "383085a7b738a6b5c1ea0d94069a3509381c1d78d82596eda4a272d998e3bfcd",
+   "es/train.txt": "2ed775001f181c4d2b82a882b22b678a5ffe884ded5e8fb0e7f4f6312d520721",
+   "es/valid.txt": "5cd9a760beca685e5efb427922a7ad284fb626a92b34927aa95426268cb24108",
+   "pl/probe.txt": "a0c6134a06aacfdf1688b600ab0ad1d57c4471aa7d9ede2e47e5bd27b9d5a813",
+   "pl/train.txt": "13d3f617eae2dbe27f695fad0bad6af28b6bc0b2298dba21e9b490800b6831c3",
+   "pl/valid.txt": "b0a9f6fe1da221d5a1d5c30ff34b2321b44d2c93a0f6ea7460eab70cab69d2df",
+   "uk/probe.txt": "a014ea7b04c60c8cf21ba2d4efdc25df426e5b4bdcd2675b611ad43045a0e719",
+   "uk/train.txt": "7b12ed516636642e734b137774921726fab965d1377ddeac354c9b47bd2dc3f0",
+   "uk/valid.txt": "5327a7b71b6bbdaafdcb413b78db1a54c4dd9849f46031202e5481b4f6e48a3d"
+  },
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 255708,
+  "train_tokens": 22176116,
+  "dropped": {
+   "records": 226,
+   "tokens": 1557497
+  },
+  "eval_records": {
+   "valid/en": 3092,
+   "valid/es": 3164,
+   "valid/pl": 3132,
+   "valid/uk": 3451,
+   "probe/en": 804,
+   "probe/es": 810,
+   "probe/pl": 781,
+   "probe/uk": 711,
+   "train/en": 3122,
+   "train/es": 3146,
+   "train/pl": 3160,
+   "train/uk": 3360
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-d0.18.0-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-d0.18.0-chat",
+   "tokenizer_sha256": "3b042539a43998afe05afb2a414db0f5d4258b1f80b6690b75b48665962a16c2",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "dataset": {
+   "version": "0.18.0",
+   "sha256": {
+    "en/train.txt": "f29977573915debb76fef1c509105e0f5a790e331ae5ad0043749cda202e850a",
+    "es/train.txt": "2ed775001f181c4d2b82a882b22b678a5ffe884ded5e8fb0e7f4f6312d520721",
+    "pl/train.txt": "13d3f617eae2dbe27f695fad0bad6af28b6bc0b2298dba21e9b490800b6831c3",
+    "uk/train.txt": "7b12ed516636642e734b137774921726fab965d1377ddeac354c9b47bd2dc3f0"
+   }
+  },
+  "tokenizer_sha256": "bede0925ca5e4c3b62bd045f08c06d63ea40cf28431921f58646b7a3d7a98865"
+ },
+ "steps": 14779,
+ "git": {
+  "commit": "c0d5907673eaa6502f577256ce07db752aa0359b",
+  "branch": "",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-27T21:15:38",
+ "chat_steps": 739,
+ "ended": "2026-12-27T22:07:16",
+ "seconds": 3043,
+ "tokens": 213318120,
+ "train_seconds": 2939,
+ "tokens_per_second": 72592,
+ "best_epoch": 10,
+ "result": {
+  "train": {
+   "bpc": 0.16449918282396603,
+   "bpc_text": 0.1988250807796218,
+   "bpc_answers": 0.05770621939334451,
+   "accuracy": 0.7978626808715511
+  },
+  "valid": {
+   "bpc": 0.21687231902942683,
+   "bpc_text": 0.2567025605677644,
+   "bpc_answers": 0.08727514047152371,
+   "accuracy": 0.7627274443307045
+  },
+  "probe": {
+   "bpc": 0.3330894732084331,
+   "bpc_text": 0.3467507407057275,
+   "bpc_answers": 0.28698828622256534,
+   "accuracy": 0.7326749977007383
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.2035535003794824,
+    "bpc_text": 0.24458282852140684,
+    "bpc_answers": 0.07000232536078947,
+    "accuracy": 0.8726037556264226,
+    "bpc_format": 0.0044872090781425365
+   },
+   "probe": {
+    "bpc": 0.3227748973905201,
+    "bpc_text": 0.33769608960440506,
+    "bpc_answers": 0.27248661586750467,
+    "accuracy": 0.8217120230756508,
+    "bpc_format": 0.0034889713440885983
+   }
+  }
+ }
+}
