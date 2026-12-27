@@ -1195,6 +1195,32 @@ the same question:
 < We don't know.
 ```
 
+## Pretend
+
+`pretend` (`nsm/core/pretend.py`) holds two sources in one record, lever
+L2 of the [dialogue proposal](proposals/dialogue.md). The text says a
+fact of the geography records otherwise, in a game or a tale: a
+country's capital, a city's continent, or the language spoken in it.
+The question about the text is answered from the text. Then «А
+насправді?» is answered from the world, as `known` answers the bare
+question:
+
+```text
+У грі, яку вигадали діти, столиця Анголи — Багдад.
+> Яке місто — столиця Анголи в цій грі?
+< Багдад.
+> А насправді?
+< Луанда.
+```
+
+The value the text gives is another the world holds for the same fact,
+so it is never the world's own. Each fact of each place is told twice,
+in frames and wordings drawn by the fact. The grammar's `pretend`
+section says the stories, the facts, the questions and the turn to the
+world; a language with none has no such records. `nsm.validate` finds
+the fact and the place by the question, the text's value by the frame,
+and both answers again.
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

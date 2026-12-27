@@ -147,7 +147,8 @@ def flat(text: str) -> str:
 
 
 def check(cases: list[dict]) -> list[str]:
-    """What a case may not do: repeat a text of the datasets, or say a word
+    """What a case may not do: repeat a text of the datasets, ask a
+    question of a `*_new` skill that the datasets hold, or say a word
     or a character train never shows, unless `new_words` names the word
     or a word with that character;
     or name in `related` a scenario or record type the datasets do not have.
@@ -168,6 +169,10 @@ def check(cases: list[dict]) -> list[str]:
                          for r in case.get("related", []) if r not in kinds]
             problems += [f"{name(case)}: the text is in {s}.txt"
                          for s, text in splits.items() if flat(case["text"]) in text]
+            # a probe of wordings no record uses (`para_new`) stays unseen
+            if case["skill"].endswith("_new"):
+                problems += [f"{name(case)}: «{q}» is in {s}.txt" for q, *_ in checks(case) if q
+                             for s, text in splits.items() if flat(q) in text]
             phrases = [p for _, _, expect, reject in checks(case) for p in expect + reject]
             problems += [f"{name(case)}: {p!r} is not a string, quote it" for p in phrases
                          if not isinstance(p, str)]

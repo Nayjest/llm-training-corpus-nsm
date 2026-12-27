@@ -3226,13 +3226,13 @@
     # теж перебігла дорогу?», not «Чи теж перебігла Оля дорогу?»
     keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а|теж|також|одно)\b"
   questions:
-    why: Чому {clause}?
-    where: Де {theme}?
-    who: Хто {rest}?
-    yesno: Чи правда, що {clause}?
+    why: ["Чому {clause}?", "З якої причини {clause}?", "Цікаво, чому {clause}?", "Можеш пояснити, чому {clause}?", "Підкажи, чому {clause}."]
+    where: ["Де {theme}?", "Де зараз {theme}?", "Де тепер {theme}?", "Цікаво, де {theme}?", "Можеш сказати, де {theme}?", "Підкажи, де {theme}."]
+    who: ["Хто {rest}?", "Хто саме {rest}?", "Цікаво, хто {rest}?", "Можеш сказати, хто {rest}?", "Підкажи, хто {rest}."]
+    yesno: ["Чи правда, що {clause}?", "Це правда, що {clause}?", "Правда, що {clause}?", "Чи можна сказати, що {clause}?", "Можна сказати, що {clause}?", "Підкажи, чи правда, що {clause}."]
     # half the yes-no questions ask the clause itself: «Чи Оля дала Тарасові грушу?»
     yesno_direct: "Чи {ask}?"
-    feel: Як почувається {who}?
+    feel: ["Як почувається {who}?", "Як почувається {who} зараз?", "Цікаво, як почувається {who}?", "Підкажи, як почувається {who}."]
     why_feel: Чому {who} почувається {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3242,7 +3242,7 @@
     when_bare: ["А коли?", "Коли це було?"]
     purpose_bare: ["Навіщо?", "А навіщо?"]
     where_bare: "А {theme}?"
-    how_many: Скільки {theme:genpl:kind} в {holder:genp}?
+    how_many: ["Скільки {theme:genpl:kind} в {holder:genp}?", "Скільки {theme:genpl:kind} тепер в {holder:genp}?", "Цікаво, скільки {theme:genpl:kind} в {holder:genp}?", "Можеш сказати, скільки {theme:genpl:kind} в {holder:genp}?", "Підкажи, скільки {theme:genpl:kind} в {holder:genp}."]
     how_many_at: Скільки {theme:genpl:kind} {place:at}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
     which: "{A:which:theme} {theme:nom:kind} в {holder:genp}?"
@@ -3253,7 +3253,7 @@
     order: "Що було раніше: {first} чи {second}?"
     next: "{clause}. Що було потім?"
     first: У кого спочатку {V:be:theme} {theme:nom}?
-    what: "Що {place:at}?"
+    what: ["Що {place:at}?", "Що є {place:at}?", "Цікаво, що {place:at}?", "Підкажи, що {place:at}."]
     greeted: Хто привітався першим?
     # «Хто сестра Тараса? — Оля.»: a question of its own for a kinship
     who_be_sibling: "Хто {A:sibling:agent} {other:gen}?"
@@ -4319,3 +4319,20 @@
       scenes:
         - Ми оприлюднили вимірювання й усі кроки досліду, щоб інші могли його повторити.
         - Ми надали початкові підрахунки й обчислення, щоб кожен міг перевірити наш висновок.
+  pretend:
+    # a fact of the world turned around in a game or a tale (core/pretend.py):
+    # `stories` — how the text opens and how a question names it
+    stories:
+      - {tell: "У грі, яку вигадали діти,", in: "в цій грі"}
+      - {tell: "У казці, яку розповіла бабуся,", in: "в цій казці"}
+      - {tell: "Діти гралися й домовилися, що", in: "в їхній грі"}
+    said:
+      capital: ["{tell} столиця {country:gen} — {city}."]
+      continent: ["{tell} місто {city} лежить {continent:in}."]
+      language: ["{tell} {city:in} говорять {language}."]
+    ask:
+      capital: ["Яка столиця {country:gen} {story}?", "Яке місто — столиця {country:gen} {story}?"]
+      continent: ["На якому континенті лежить {city} {story}?", "Де лежить місто {city} {story}?"]
+      language: ["Якою мовою говорять {city:in} {story}?", "Як говорять люди {city:in} {story}?"]
+    # the turn to the world, answered as the bare question is
+    real: ["А насправді?", "А як насправді?", "А в житті?"]

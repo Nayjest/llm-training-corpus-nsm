@@ -3209,13 +3209,13 @@
     # what keeps «czy to prawda, że»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:nie|nikt|nic|nigdy|nikogo|niczego|nikomu|żaden|żadna|żadne|kiedy|a)\b"
   questions:
-    why: Dlaczego {clause}?
-    where: Gdzie jest {theme}?
-    who: Kto {rest}?
-    yesno: Czy to prawda, że {clause}?
+    why: ["Dlaczego {clause}?", "Czemu {clause}?", "Ciekawe, dlaczego {clause}?", "Czy wiadomo, dlaczego {clause}?", "Przypomnij mi, dlaczego {clause}."]
+    where: ["Gdzie jest {theme}?", "Gdzie w tej chwili jest {theme}?", "Gdzie się teraz znajduje {theme}?", "Ciekawe, gdzie jest {theme}?", "Czy wiadomo, gdzie jest {theme}?", "Przypomnij mi, gdzie jest {theme}."]
+    who: ["Kto {rest}?", "Kto właściwie {rest}?", "Ciekawe, kto {rest}?", "Czy wiadomo, kto {rest}?", "Przypomnij mi, kto {rest}."]
+    yesno: ["Czy to prawda, że {clause}?", "To prawda, że {clause}?", "Czy to naprawdę prawda, że {clause}?", "Czy dobrze rozumiem, że {clause}?", "Czy się zgodzisz, że {clause}?", "Sprawdź, czy to prawda, że {clause}."]
     # half the yes-no questions ask the clause itself: «Czy Anna dała Tomkowi gruszkę?»
     yesno_direct: "Czy {clause}?"
-    feel: Jak się czuje {who}?
+    feel: ["Jak się czuje {who}?", "Jak się w tej chwili czuje {who}?", "Ciekawe, jak się czuje {who}?", "Czy wiadomo, jak się czuje {who}?", "Przypomnij mi, jak się czuje {who}."]
     why_feel: Dlaczego {who} czuje się {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3225,7 +3225,7 @@
     when_bare: ["Kiedy?", "A kiedy to było?"]
     purpose_bare: ["Po co?", "A po co?"]
     where_bare: "A {theme}?"
-    how_many: Ile {theme:genpl:kind} ma {holder:nom}?
+    how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}."]
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
     which: "{A:which:theme} {theme:obj:kind} ma {holder:nom}?"
@@ -3236,7 +3236,7 @@
     order: "Co było wcześniej: {first} czy {second}?"
     next: "{clause}. Co było potem?"
     first: Kto miał {theme:obj} na początku?
-    what: "Co jest {place:at}?"
+    what: ["Co jest {place:at}?", "Co się znajduje {place:at}?", "Co jest teraz {place:at}?", "Ciekawe, co jest {place:at}?", "Przypomnij mi, co jest {place:at}."]
     greeted: Kto pierwszy się przywitał?
     # «Kto jest siostrą Jana? — Ola.»: a question of its own for a kinship
     who_be_sibling: "Kto jest {A:sibling_ins:agent} {other:gen}?"
@@ -4300,3 +4300,23 @@
       scenes:
         - Opublikowaliśmy pomiary i wszystkie etapy próby, żeby inni mogli ją powtórzyć.
         - Udostępniliśmy surowe dane i obliczenia, żeby każdy mógł sprawdzić nasz wniosek.
+  pretend:
+    # a fact of the world turned around in a game or a tale (core/pretend.py):
+    # `stories` — how the text opens and how a question names it; a fact
+    # is said in the present, which needs no city's gender («stolica Polski
+    # to Rzym», not «był Rzym», «była Warszawa»). `said` has one wording a
+    # story, by its place in `stories`
+    stories:
+      - {tell: "W grze, którą wymyśliły dzieci,", in: "w tej grze"}
+      - {tell: "W bajce, którą opowiedziała babcia,", in: "w tej bajce"}
+      - {tell: "Dzieci się bawiły i ustaliły, że", in: "w ich zabawie"}
+    said:
+      capital: ["{tell} stolica {country:gen} to {city}.", "{tell} stolicą {country:gen} jest {city}.", "{tell} {city} to stolica {country:gen}."]
+      continent: ["{tell} {city} leży {continent:in}.", "{tell} {city} znajduje się {continent:in}.", "{tell} {city} jest {continent:in}."]
+      language: ["{tell} {city:in} mówi się {language}.", "{tell} ludzie {city:in} mówią {language}.", "{tell} {city:in} rozmawia się {language}."]
+    ask:
+      capital: ["Jaka jest stolica {country:gen} {story}?", "Które miasto jest stolicą {country:gen} {story}?"]
+      continent: ["Na jakim kontynencie leży {city} {story}?", "Gdzie leży {city} {story}?"]
+      language: ["W jakim języku mówi się {city:in} {story}?", "Jakim językiem mówią ludzie {city:in} {story}?"]
+    # the turn to the world, answered as the bare question is
+    real: ["A naprawdę?", "A w rzeczywistości?", "A jak jest naprawdę?"]

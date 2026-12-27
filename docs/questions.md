@@ -45,7 +45,12 @@ event after that one, «А потім?» or «Що було далі?»; when of
 just told, «А коли? — Уранці», where the text says two parts of the
 day; after "where is the cucumber", where the second thing is, «А
 яблуко? — У сумці». Each bare question has two wordings, «Чому?» and
-«А чому?» among them — "how many" reads
+«А чому?» among them. The main questions have several too (lever L1 of
+the [dialogue proposal](proposals/dialogue.md)): «Де книжка?», «Де зараз
+книжка?», «Цікаво, де книжка?», «Підкажи, де книжка.»; each question takes
+one, drawn by what it asks about (`Language._form`), so it is worded
+the same way every time. None is a wording of the bench's `para_new`
+probe, which stays unseen — "how many" reads
 the final amounts of whoever the story changed, and "who has more"
 compares two holders (equal amounts have an answer too: «Порівну», "They have the same
 number"). "What is on the shelf" goes the other way, from a place to the

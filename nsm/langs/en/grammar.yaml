@@ -3086,13 +3086,13 @@
     # Yes.» answers either way), or two clauses in one
     keep_frame: "\b(?:not|no|cannot|never|nobody|nothing|no one|when|and)\b|n't\b"
   questions:
-    why: Why {ask}?
-    where: Where is {theme}?
-    who: Who {rest}?
-    yesno: Is it true that {clause}?
+    why: ["Why {ask}?", "For what reason {ask}?", "Do you know why {clause}?", "Can you explain why {clause}?"]
+    where: ["Where is {theme}?", "Where is {theme} now?", "Where is {theme} at the moment?", "Do you know where {theme} is?", "Can you say where {theme} is?"]
+    who: ["Who {rest}?", "Do you know who {rest}?", "Can you say who {rest}?"]
+    yesno: ["Is it true that {clause}?", "Is it really true that {clause}?", "Am I right that {clause}?", "Would you say that {clause}?", "Is it the case that {clause}?"]
     # half the yes-no questions ask the clause itself: «Did Anna give Tom a pear?»
     yesno_direct: "{ask}?"
-    feel: How does {who} feel?
+    feel: ["How does {who} feel?", "How is {who} feeling?", "How does {who} feel now?", "Do you know how {who} feels?"]
     why_feel: Why does {who} feel {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3102,7 +3102,7 @@
     when_bare: ["When?", "And when was that?"]
     purpose_bare: ["What for?", "What was that for?"]
     where_bare: "And {theme}?"
-    how_many: How many {theme:pl:kind} does {holder:nom} have?
+    how_many: ["How many {theme:pl:kind} does {holder:nom} have?", "How many {theme:pl:kind} does {holder:nom} have now?", "Do you know how many {theme:pl:kind} {holder:nom} has?", "Can you count how many {theme:pl:kind} {holder:nom} has?"]
     how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
     which: Which {theme:nom:kind} does {holder:nom} have?
@@ -3116,7 +3116,7 @@
     order_do: "What did {who} do first: {first} or {second}?"
     next: "{clause}. What happened after that?"
     first: Who had {theme:obj} at first?
-    what: "What is {place:at}?"
+    what: ["What is {place:at}?", "Do you know what is {place:at}?", "What can be found {place:at}?"]
     greeted: Who said hello first?
     # "Who is Tom's sister? — Mary.": a question of its own for a kinship
     who_be_sibling: "Who is {other:gen} {A:sibling:agent}?"
@@ -4188,3 +4188,20 @@
       scenes:
         - We published our measurements and every step of the test so others could repeat it.
         - We shared the original counts and calculations so anyone could check our conclusion.
+  pretend:
+    # a fact of the world turned around in a game or a tale (core/pretend.py):
+    # `stories` — how the text opens and how a question names it
+    stories:
+      - {tell: "In a game the children made up,", in: "in this game"}
+      - {tell: "In a tale Grandma told,", in: "in this tale"}
+      - {tell: "The children played and agreed that", in: "in their game"}
+    said:
+      capital: ["{tell} the capital of {country} was {city}."]
+      continent: ["{tell} {city} was {continent:in}."]
+      language: ["{tell} people {city:in} spoke {language}."]
+    ask:
+      capital: ["What was the capital of {country} {story}?", "Which city was the capital of {country} {story}?"]
+      continent: ["Which continent was {city} on {story}?", "Where was {city} {story}?"]
+      language: ["What language did people speak {city:in} {story}?", "What did people speak {city:in} {story}?"]
+    # the turn to the world, answered as the bare question is
+    real: ["And in real life?", "And really?", "And in fact?"]
