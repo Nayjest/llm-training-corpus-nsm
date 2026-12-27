@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO
+from training.common import REPO, run_name
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -85,9 +85,10 @@ def expand(runs: list[dict]) -> list[dict]:
         m = toml["model"]
         epochs = 1 if row.get("smoke") else int(row.get("epochs") or toml["train"]["epochs"])
         width = m["layers"] * m["hidden_size"] * (4 * m["hidden_size"] + 3 * m["ffn"])
+        name = run_name(toml)
         for seed in row.get("seeds", [0]):
-            key = f"{toml['name']}_s{seed}" + ("_smoke" if row.get("smoke") else "")
-            out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": toml["name"],
+            key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
+            out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]

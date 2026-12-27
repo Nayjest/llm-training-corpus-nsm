@@ -19,7 +19,9 @@ valid or probe. Same version, same `K`, same bytes, on any machine.
 
 Per language, in `training/pools/d<version>-x<K>/<lang>/`: `train.txt` (records
 separated by a blank line, as the release's) and `types.json` (each record's type, by
-text). `meta.json` holds the counts and the sha256 of every file.
+text). When the curriculum needs levels, `layers.json` holds the layers
+of the extra draws in order. `meta.json` holds the counts and the sha256
+of every file.
 """
 
 from __future__ import annotations
@@ -51,7 +53,7 @@ def fresh(items, held, release_texts: set[str]) -> list:
             if release.split_of(item, held) == "train" and item.text.strip(NL) not in release_texts]
 
 
-def build_lang(pool, lang: str, k: int, target: int, max_draws: int, seed: int) -> dict:
+def build_lang(pool, lang: str, k: int, target: int, max_draws: int, seed: int, levels: bool = False) -> dict:
     held = release.Held.of(Language.load(lang))
     splits = {split: common.records(lang, split) for split in ("train", "valid", "probe")}
     have = {t.strip(NL) for texts in splits.values() for t in texts}
@@ -68,11 +70,14 @@ def build_lang(pool, lang: str, k: int, target: int, max_draws: int, seed: int) 
     out.mkdir(parents=True, exist_ok=True)
     release.write_text(out / "train.txt", "\n\n".join(texts) + "\n")
     release.write_text(out / "types.json", json.dumps(kinds, ensure_ascii=False) + "\n")
+    # The release's layers are in records.yaml. Only the extra draws need a sidecar.
+    if levels:
+        common.write_json(out / "layers.json", [item.layer for item in added])
     return {"release_train": len(splits["train"]), "stories": sum(i.type != "talk" for i in added),
             "talks": sum(i.type == "talk" for i in added), "records": len(texts)}
 
 
-def ensure(langs: list[str], k: int) -> dict:
+def ensure(langs: list[str], k: int, *, levels: bool = False) -> dict:
     """The pool for the release on disk and `k`, built where it is missing; its meta."""
     stats = common.stats()
     version = stats["version"]
@@ -80,14 +85,18 @@ def ensure(langs: list[str], k: int) -> dict:
     meta_path = where / "meta.json"
     meta = common.read_json(meta_path) if meta_path.exists() else {"version": version, "k": k,
                                                                    "languages": {}, "sha256": {}}
-    missing = [lang for lang in langs if lang not in meta["languages"]]
+    missing = [lang for lang in langs if lang not in meta["languages"]
+               or (levels and f"{lang}/layers.json" not in meta["sha256"])]
     if missing:
         print(f"pool d{version}-x{k}: drawing {', '.join(missing)}", flush=True)
         with ProcessPoolExecutor() as pool:
             for lang in missing:
                 meta["languages"][lang] = build_lang(pool, lang, k, stats.get("target", 25_000),
-                                                     200_000 * k, stats.get("seed", 0))
-                for name in ("train.txt", "types.json"):
+                                                     200_000 * k, stats.get("seed", 0), levels)
+                files = ["train.txt", "types.json"]
+                if levels:
+                    files.append("layers.json")
+                for name in files:
                     meta["sha256"][f"{lang}/{name}"] = common.sha256(where / lang / name)
                 print(f"  {lang}: {meta['languages'][lang]}", flush=True)
         common.write_json(meta_path, meta)

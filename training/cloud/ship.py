@@ -2,9 +2,9 @@
 
 The repository is private, so a machine does not clone it: it gets the
 working tree's own files (what git tracks under nsm/ and training/, the
-tokenizers, the fresh pools and the dataset files the runs read;
-experiments/ too when a run is a command), with git.json saying which
-commit and diff they are, as run.json records at home.
+tokenizers, fresh pools and datasets, plus the tracked book collection
+for a book config and experiments/ for a command), with git.json saying
+which commit and diff they are, as run.json records at home.
 """
 
 from __future__ import annotations
@@ -26,9 +26,10 @@ SKIP = ("training/runs/", "training/paper/", "training/checkpoints/")
 EXTRA = ("experiments",)            # sent too when a launch has a command run
 
 
-def tracked(*paths: str) -> list[str]:
-    """The files git keeps, or would keep (new files not yet added, not those it ignores)."""
-    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *paths],
+def tracked(*paths: str, include_new: bool = True) -> list[str]:
+    """Git's files, optionally with new files it would keep."""
+    extra = ["--others", "--exclude-standard"] if include_new else []
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", *extra, "--", *paths],
                          cwd=REPO, capture_output=True,
                          check=True).stdout.decode()
     return [p for p in out.split("\0") if p and not p.startswith(SKIP) and (REPO / p).is_file()]
@@ -42,16 +43,43 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     import tomllib
     from training import pool, tokenizer
     version = common.stats()["version"]
+    book_files = set()
     pools = set()
     for run in runs:
         if run.get("command"):
             continue
-        d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
-        tokenizer.for_data(d, version)
+        cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
+        tokenizer.for_config(cfg, version)
+        books = cfg.get("books", {})
+        if books.get("enabled"):
+            # Ship the exact selected manifests and credits. Historical and
+            # study texts remain in the checkout, outside the cloud archive.
+            root = REPO / "civilization_books"
+            wanted = {"NOTICE.md", "quality/attribution.tsv", "quality/source_notes.tsv",
+                      "logs/chemistry-notice.txt"}
+            if books.get("reading_index"):
+                wanted.add(books["reading_index"])
+            for key, default in (("manifest", "quality/training.jsonl"), ("held_manifest", "quality/held.jsonl")):
+                name = books.get(key, default)
+                if not (root / name).resolve().is_relative_to(root.resolve()):
+                    raise ValueError(f"book manifest outside collection: {name}")
+                wanted.add(name)
+                for row in common.read_jsonl(root / name):
+                    wanted.add(row["clean_path"])
+                    credit = f"partners/pl/notices/{row['document_id']}.txt"
+                    if (root / credit).is_file():
+                        wanted.add(credit)
+            book_files.update("civilization_books/" + path for path in wanted)
+        d = cfg["data"]
         if d.get("pool"):
             pool.ensure(d["languages"], int(d["pool"]))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
+    if book_files:
+        missing = book_files.difference(tracked("civilization_books", include_new=False))
+        if missing:
+            raise ValueError(f"book files missing from Git: {sorted(missing)[:3]}")
+        files.extend(sorted(book_files))
     if any(run.get("command") for run in runs):
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")

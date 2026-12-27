@@ -233,6 +233,27 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
     return found, scored_all
 
 
+def books(model, corpus, eos: int) -> dict:
+    """Held-out perplexity per content token, and exact reading answers.
+    Neither the template nor a synthetic passage boundary counts as prose."""
+    recs = [Record(c.lang, "held", i, "", list(c.ids), []) for i, c in enumerate(corpus.held)]
+    totals = defaultdict(lambda: [0.0, 0])
+    for rec, (loss, _, _) in zip(recs, score(model, recs, eos)):
+        for key in ("all", rec.lang):
+            totals[key][0] += float(loss[:-1].sum(dtype=np.float64))
+            totals[key][1] += len(rec.ids)
+    ppl = {key: {"tokens": n, "perplexity": math.exp(nats / n)} for key, (nats, n) in totals.items()}
+    counts = defaultdict(lambda: [0, 0])
+    for rec, (_, ok, _) in zip(corpus.questions, score(model, corpus.questions, eos)):
+        first, last, _ = rec.answers[0]
+        for key in ("all", f"book/{rec.type}", f"lang/{rec.lang}"):
+            counts[key][0] += int(ok[first:last].all())
+            counts[key][1] += 1
+    reading = {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in counts.items()}
+    model.train()
+    return {"held": ppl, "reading": reading or None}
+
+
 def skills(model, tests: dict[str, list[Record]], eos: int, facts=frozenset(),
            threshold: float = THRESHOLD) -> dict:
     """Each skill's share of its held-out records (`data.SkillStream.tests`)

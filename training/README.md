@@ -444,6 +444,49 @@ training.test_mix` tests them). [foundations/](foundations/README.md)
 uses them to ask whether the symbolic records make the rest of the
 corpus learn faster: at this scale they do not.
 
+## External books
+
+The [S](configs/qwen3-s-books.toml) and [M](configs/qwen3-m-books.toml)
+book configs use the six-language release tokenizer, a 5% book budget and
+matched row counts. Configs without enabled books continue to use their
+ordinary inputs. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
+and [selection](../civilization_books/REVISIONS.md).
+
+The trainer verifies two manifests and the SHA-256 of every selected
+file before reading a cached encoding. Training and evaluation must
+have disjoint book IDs across all configured editions and languages.
+The loader removes duplicate training passages and passages shared with
+the holdout. Only the two active manifests supply prose to the book
+configs. A local collection can override the root with NSM_BOOKS_ROOT.
+Cloud packages use Git-tracked active files, questions and credits.
+
+Run these from the repository root with the training dependencies installed.
+
+```sh
+python -m training.books training/configs/qwen3-s-books.toml --out training/checkpoints/book-costs.json --draws training/checkpoints/draws.tsv
+python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --book-schedule none
+python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --book-schedule mixed
+python -m training.book_report qwen3-s-books --smoke --seed 0
+```
+
+Use a fixed epoch count. With fixed_rows enabled, each sampled passage
+replaces a packed row. The mixed arm and its none control share the same
+layout draws, epoch sizes, optimizer step counts and chat budget for a seed.
+The sampler reduces all language quotas if even one language runs out
+of eligible material. The share setting is a ceiling on the requested
+budget before packing. Actual shares appear in the run metadata.
+
+The bundled reading_index is a small extractive check. For independent
+questions use the optional --passages export of training.books. Set
+books.questions to a JSONL file relative to training/ with fields chunk,
+passage, question and answer. This overrides the bundled check. Include
+each language and quote a substring of its held-out chunk. A question
+and answer must each fit one line and the complete prompt must fit the
+context. The validator checks passage provenance, unique questions and
+the answer boundary. Independent questions can use paraphrased answers.
+The evaluation scores held-out text per token and reading answers exactly,
+including their closing token.
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))

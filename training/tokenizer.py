@@ -186,6 +186,17 @@ def for_data(d: dict, version: str) -> str:
     return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")), d.get("languages", LANGS))
 
 
+def for_config(cfg: dict, version: str) -> str:
+    """Resolve the same tokenizer for measurement, training and cloud packaging."""
+    d, books = cfg["data"], cfg.get("books", {})
+    if books.get("enabled") and books.get("tokenizer_version"):
+        name = name_of(d["vocab"], books["tokenizer_version"], d.get("names", True), digits_of(d.get("digits")))
+        if not (TOKENIZERS / name / "meta.json").is_file():
+            raise FileNotFoundError(f"missing pinned tokenizer {name}")
+        return name
+    return for_data(d, version)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--vocab", type=int, default=8192)

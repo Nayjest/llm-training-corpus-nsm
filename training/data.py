@@ -10,6 +10,10 @@ So every record is read from its start, as at evaluation, and no record
 is cut in two. A record longer than the context is dropped (the dot
 pictures of `figure`, about 10,000 tokens each).
 
+With `[books]`, BookSchedule plans the whole run before counting steps.
+The same NSM rows, layouts and weights are available for replay. A book
+chunk always has its own row, with neither a chat wrapper nor a neighbour.
+
 A config's `[skills]` adds the skill stream (`SkillStream`, at the end
 of this file): records of the symbolic skills, drawn fresh by their
 generators while training, packed into rows of their own and spread
@@ -73,10 +77,31 @@ class Record:
     # indexes; the last token may be len(ids): the closing <|endoftext|>
     cache: dict = field(default_factory=dict, repr=False)
     # layout → (ids as array, answers) of `variant`, filled as layouts are read
+    level: float = 0           # release layer, including the basic frames at 0.5
 
     @property
     def size(self) -> int:
         return len(self.ids) + 1      # with the <|endoftext|> after it
+
+
+@dataclass
+class Chunk:
+    lang: str
+    book: str
+    key: str
+    ids: array
+    unseen: float
+    digest: str
+    sampling_group: str = ""
+
+    @property
+    def size(self) -> int:
+        return len(self.ids) + 1
+
+
+def difficulty(unit: Record | Chunk, highest: float = 0) -> float:
+    """Keep fractional NSM layers. The next interval belongs to book text."""
+    return unit.level if isinstance(unit, Record) else highest + 1 + unit.unseen
 
 
 def lines_of(text: str) -> list[tuple[int, int, bool]]:
@@ -308,12 +333,14 @@ def answered(rec: Record) -> Record:
     return rec
 
 
-def types(lang: str, version: str | None = None) -> dict[str, str]:
+def types(lang: str, version: str | None = None, *, levels: dict | None = None) -> dict[str, str]:
     """The type of each record, by its text, from records.yaml. Line breaks
     around a text are left out: in datasets 0.1.0, 342 Ukrainian `defrule`
     records end with one, so the .txt file splits it off to the next record."""
     from nsm.core import yamlio
     rows = yamlio.loads(dataset_file(lang, "records.yaml", version))
+    if levels is not None:
+        levels.update((row["text"].strip(NL), float(row["layer"])) for row in rows if row["split"] == "train")
     return {row["text"].strip(NL): row["type"] for row in rows}
 
 
@@ -358,7 +385,7 @@ def layout_of(rec: Record, seed: int, epoch: int, layouts: dict[str, float]) -> 
 
 
 def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
-                tok: Tokenizer | None, layouts: dict[str, float] | None):
+                tok: Tokenizer | None, layouts: dict[str, float] | None, level_prefix: float = 0):
     """One epoch's (ids, answers, sizes) per record, in the layout drawn
     for it, and the shuffled order of the records that fit this layout."""
     if layouts and tok is not None:
@@ -371,6 +398,9 @@ def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
     order = list(range(len(recs)))
     random.Random(f"{seed}:{epoch}").shuffle(order)
     fits = [i for i in order if sizes[i] <= context - 1]
+    if level_prefix:
+        n = round(len(fits) * level_prefix)
+        fits[:n] = sorted(fits[:n], key=lambda i: difficulty(recs[i]))  # ties stay shuffled
     return chosen, sizes, fits
 
 
@@ -400,7 +430,7 @@ def rows_of(recs: list[Record], context: int, seed: int, epoch,
 
 def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
            tok: Tokenizer | None = None, layouts: dict[str, float] | None = None,
-           answer_only: bool = False):
+           answer_only: bool = False, *, level_prefix: float = 0):
     """One epoch's sequences: (n, context) token ids, -1 where padded; and
     the share of positions that hold tokens. With `layouts`, each record
     is read in the layout `layout_of` draws for it (a record too long in
@@ -413,7 +443,7 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
         if answer_only:
             return seqs, fill, torch.zeros((1, context), dtype=torch.int32)
         return seqs, fill
-    chosen, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    chosen, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts, level_prefix)
     if not order:
         seqs = torch.full((1, context), -1, dtype=torch.int32)
         seqs[0, 0] = eos
@@ -476,6 +506,156 @@ def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]
     p passes. Pass p is packed as epoch -1 - p, so its order is its own."""
     return [[r for r in recs if first.get(r.type, 0) > p]
             for p in range(max(first.values(), default=0))]
+
+
+BOOK_SCHEDULES = ("ordered", "staged", "mixed", "books_first", "none", "levels")
+
+
+def book_draws(chunks: list[Chunk], budget: int, seed: int,
+               max_passes: int = 2, max_work_share: float = 1.0) -> list[Chunk]:
+    """Share a feasible budget across languages, capping all editions of a work together."""
+    if type(max_passes) is not int or max_passes < 1 or not 0 < max_work_share <= 1:
+        raise ValueError("invalid book repetition or work limit")
+    if not budget:
+        return []
+    pools, supply = {}, {}
+    for c in chunks:
+        pools.setdefault(c.lang, []).append(c)
+        amounts = supply.setdefault(c.lang, {})
+        group = c.sampling_group or c.book
+        amounts[group] = amounts.get(group, 0) + max_passes * c.size
+    if not pools:
+        raise ValueError("empty book pool")
+    # Reduce every language's quota to the capacity of the scarcest one.
+    # Work budgets are continuous here. Whole chunks are indivisible below.
+    quota = budget // len(pools)
+    # Leave room for incomplete final chunks in the per-work quotas.
+    # A smoke budget still needs to fit one whole passage per group.
+    if max_work_share < 1 and all(len(m) * max_work_share * 0.98 >= 1 for m in supply.values()):
+        max_work_share *= 0.98
+    for lang, amounts in supply.items():
+        if len(amounts) * max_work_share < 1 - 1e-10:
+            raise ValueError(f"{lang}: too few works for max_work_share")
+        lo, hi = 0, quota
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            capacity = sum(min(n, mid * max_work_share) for n in amounts.values())
+            if capacity + 1e-7 < mid:
+                hi = mid - 1
+            else:
+                lo = mid
+        quota = lo
+    cap = max(max(c.size for c in chunks), int(quota * max_work_share))
+    drawn = []
+    for lang, pool in sorted(pools.items()):
+        rng = random.Random(f"books:{seed}:{lang}")
+        left, used = quota, {}
+        for _ in range(max_passes):
+            rng.shuffle(pool)
+            for c in pool:
+                group = c.sampling_group or c.book
+                if c.size <= left and used.get(group, 0) + c.size <= cap:
+                    drawn.append(c)
+                    left -= c.size
+                    used[group] = used.get(group, 0) + c.size
+            if not left:
+                break
+    random.Random(f"books:{seed}").shuffle(drawn)
+    return drawn
+
+
+class BookSchedule:
+    """A fixed plan of NSM rows and passages, reproducible from any epoch.
+
+    The scale is the release layer, then max(layer) + 1 + unseen.
+    Raise the bound through the first pass, then through the selected
+    passages. All subsequent NSM passes are shuffled replay. Reserve the
+    last tenth of NSM rows for consolidation before the usual chat phase.
+    """
+
+    def __init__(self, recs: list[Record], chunks: list[Chunk], cfg: dict, epochs: int,
+                 context: int, seed: int, tok, layouts):
+        mode = cfg.get("schedule", "ordered")
+        share = float(cfg.get("share", 0.3))
+        if mode not in BOOK_SCHEDULES or not 0 <= share <= 0.5:
+            raise ValueError(f"unknown book schedule or invalid share: {mode}, {share}")
+        self.prefix = (1.0 if epochs > 1 else 0.1) if mode in ("ordered", "levels") else 0.0
+        self.fixed = cfg.get("fixed_rows", False)
+        self.rows, row_targets = [], []
+        targets = 0
+        for e in range(epochs):
+            _, sizes, order = _epoch_view(recs, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
+            if not order:
+                raise ValueError("books require fitting NSM records for replay")
+            targets += int(sizes[order].sum())
+            indices, count = _assign_rows(sizes, order, context)
+            self.rows.append(count)
+            if self.fixed:
+                row_targets.append(np.bincount(indices, weights=sizes[order]).astype(np.int64))
+
+        budget = 0 if mode in ("none", "levels") else int(targets * share / (1 if self.fixed else 1 - share))
+        drawn = book_draws(chunks, budget, seed, cfg.get("max_passes", 2), cfg.get("max_work_share", 1.0))
+        if mode == "ordered":
+            highest = max(r.level for r in recs)
+            # A rising bound in five-point bands keeps repeated draws of a
+            # small language shuffled rather than next to one another.
+            drawn.sort(key=lambda c: int(20 * difficulty(c, highest)))
+        amounts = {}
+        for c in drawn:
+            amounts[c.lang] = amounts.get(c.lang, 0) + c.size
+        if budget and (not drawn or set(amounts) != {c.lang for c in chunks}):
+            raise ValueError("book share too small to draw a chunk per language")
+        total = sum(amounts.values())
+        self.meta = {"schedule": mode, "nsm_targets": targets, "book_targets": amounts,
+                     "share": total / (total + targets), "draws": len(drawn),
+                     "unique": len({c.key for c in drawn})}
+
+        # A slot is a row of the combined stream. Keep NSM in its packed order.
+        n = sum(self.rows)
+        warm = tail = 0
+        if mode in ("ordered", "staged"):
+            warm = self.rows[0] if epochs > 1 else round(0.1 * n)
+            tail = min(n - warm, max(1, round(0.1 * n)))
+        self.places = [[] for _ in self.rows]
+        self.chunks = [[] for _ in self.rows]
+        # Spread passages over the available NSM rows, keeping even a small
+        # replay share present throughout the middle of the curriculum.
+        if self.fixed and len(drawn) > n - warm - tail:
+            raise ValueError("not enough replaceable NSM rows for this book schedule")
+        e, base = 0, 0
+        for i, c in enumerate(drawn):
+            if mode == "books_first":
+                before = i if self.fixed else 0
+            else:
+                before = warm + (2 * i + 1) * (n - warm - tail) // (2 * len(drawn))
+            while before >= base + self.rows[e]:
+                base += self.rows[e]
+                e += 1
+            self.places[e].append(before - base + (0 if self.fixed else len(self.chunks[e])))
+            self.chunks[e].append(c)
+        if self.fixed:
+            # Replace complete rows. Control and mixed have identical batch
+            # counts, learning-rate schedules and chat budgets for every seed.
+            removed = sum(int(t[p].sum()) for t, p in zip(row_targets, self.places))
+            targets -= removed
+            self.meta.update(replaced_targets=removed, nsm_targets=targets, share=total / (targets + total))
+
+    def count(self, epoch: int) -> int:
+        return self.rows[epoch] + (0 if self.fixed else len(self.chunks[epoch]))
+
+    def packed(self, recs, context, eos, seed, epoch, tok, layouts):
+        seqs, fill = packed(recs, context, eos, seed, epoch, tok, layouts,
+                            level_prefix=self.prefix if epoch == 0 else 0)
+        if not self.chunks[epoch]:
+            return seqs, fill
+        out = np.full((self.count(epoch), context), -1, dtype=np.int32)
+        nsm = np.ones(len(out), dtype=bool)
+        nsm[self.places[epoch]] = False
+        out[nsm] = seqs.numpy()[nsm] if self.fixed else seqs.numpy()
+        for i, c in zip(self.places[epoch], self.chunks[epoch]):
+            out[i, 0] = out[i, c.size] = eos
+            out[i, 1:c.size] = c.ids
+        return torch.from_numpy(out), float((out >= 0).mean())
 
 
 # ------------------------------------------------------------------ skills
