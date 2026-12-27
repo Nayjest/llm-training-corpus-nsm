@@ -35,9 +35,11 @@ from training import data, tokenizer
 from training.bench import generate_chat
 from training.common import CHECKPOINTS, END, RUNS, read_json, write_json
 
-# the sentence 0.18.0's `via` form adds to a question in words, in each language
+# the sentence the `via` form adds to a question in words, in each language: of the grammar's
+# `symbolic.words.via`, the one that asks to write the digits (German and French since 0.19.0)
 VIA = {"uk": "Спершу запиши цифрами.", "en": "Write it in digits first.",
-       "es": "Escríbelo primero con cifras.", "pl": "Zapisz to najpierw cyframi."}
+       "es": "Escríbelo primero con cifras.", "pl": "Zapisz to najpierw cyframi.",
+       "de": "Schreib es zuerst in Ziffern.", "fr": "Écris-le d'abord en chiffres."}
 DIGIT = re.compile(r"\d+")
 
 

@@ -310,6 +310,40 @@ French beside the four:
   languages, so the skills keep about a third of the rows at 14,000
   records each: about 13,350 steps in all.
 
+The curve, one seed each on datasets 0.19.0 in six languages, $0.53 for
+the three (`python -m training.skills_over_text.curve`). Each model is
+asked in the chat template, final weights. The long recipe of #433 is the
+far point, on datasets 0.17.0 in four languages, so it compares only
+roughly:
+
+| point | minutes | params | valid / probe | bench of 495 | skills of 104 | text bpc, before / after the chat phase |
+|---|---:|---:|---:|---:|---:|---:|
+| [S, 20 min](runs/2026-12-27_qwen3-s-c-fast_d0.19.0_s0/) | 24 | 8.9M | 76.4% / 73.6% | 198 | 40 | 0.258 / 0.271 |
+| [M, S's 20-minute data](runs/2026-12-27_qwen3-m-c-fast_d0.19.0_s0/) | 33 | 17.3M | 79.9% / 75.2% | 212 | 53 | 0.247 / 0.257 |
+| [S, 1 hour](runs/2026-12-27_qwen3-s-c-fast-x3_d0.19.0_s0/) | 68 | 8.9M | 84.7% / 82.7% | 237 | 65 | 0.239 / 0.286 |
+| S, long recipe (#433), 3 seeds | 225 | 8.9M | 89.9% / 86.1% | 256 | 85 | 0.250 / 0.338 |
+| M, long recipe (#433) | 269 | 17.3M | 91.4% / 88.0% | 265 | 90 | 0.251 / 0.324 |
+
+- **Where the gains flatten.** From 24 to 68 minutes, S gains 39 bench
+  cases, 8 points of valid and 25 skills: almost one case a minute. From
+  there to the long recipe's 225 minutes, it gains 19 more cases: one every
+  eight minutes, on other data. The knee is near an hour, so the
+  1-hour config, `qwen3-s-c-fast-x3`, is the candidate for the default.
+- **Size.** M on S's 20-minute data gains 14 cases for 9 more minutes, the
+  cheapest gain here. An M at an hour is not yet measured; it may beat S
+  at an hour.
+- **Time.** S at 20 minutes took 24: the checks over six languages (about
+  15 seconds each, 14 of them) and a few waits for skill rows. The chat
+  phase's tail is now 84 seconds, from 543 on the first run.
+- **The chat phase costs the text again.** At an hour it is 2,000 steps of
+  loss on answers alone, and the text's bits rise from 0.239 to 0.286. A
+  shorter phase is still to try (#433).
+- **The probe's facts.** The stream no longer trains them (#426). The
+  release still shows them in the steps of about 130 records a language
+  until datasets 0.20.0. Asked in words, S answers them 8% at 20 minutes
+  and 61% at an hour, and 48% and 72% asked digits first. Until that
+  release this is not clean transfer.
+
 On datasets 0.17.0, the [chat gaps](../docs/proposals/chat-gaps.md)
 (#394–#410), the same two configs took 20 and 28 minutes on one RTX 3090
 each, $0.18 for both. The bench is the same 455 cases. Valid and probe
@@ -774,4 +808,7 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-s-c_d0.17.0_s0](runs/2026-12-27_qwen3-s-c_d0.17.0_s0/) | 8.9M | 0.17.0 | 145 | 0.374 | 43.7% | 44.8% | — |
 | [2026-12-27_qwen3-s-c_d0.17.0_s1](runs/2026-12-27_qwen3-s-c_d0.17.0_s1/) | 8.9M | 0.17.0 | 143 | 0.381 | 41.2% | 42.9% | — |
 | [2026-12-27_qwen3-s-c_d0.17.0_s2](runs/2026-12-27_qwen3-s-c_d0.17.0_s2/) | 8.9M | 0.17.0 | 156 | 0.367 | 42.5% | 43.8% | — |
+| [2026-12-27_qwen3-m-c-fast_d0.19.0_s0](runs/2026-12-27_qwen3-m-c-fast_d0.19.0_s0/) | 17.3M | 0.19.0 | 28 | 0.224 | 65.6% | 64.1% | — |
+| [2026-12-27_qwen3-s-c-fast-x3_d0.19.0_s0](runs/2026-12-27_qwen3-s-c-fast-x3_d0.19.0_s0/) | 8.9M | 0.19.0 | 57 | 0.287 | 43.6% | 47.2% | — |
+| [2026-12-27_qwen3-s-c-fast_d0.19.0_s0](runs/2026-12-27_qwen3-s-c-fast_d0.19.0_s0/) | 8.9M | 0.19.0 | 20 | 0.239 | 62.0% | 61.9% | — |
 <!-- runs:end -->
