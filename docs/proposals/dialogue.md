@@ -1,6 +1,7 @@
 # Proposal: towards a sane dialogue with the corpus we have
 
-Status: **proposed** (2026-12-27). The goal is a model that holds a
+Status: **accepted** (2026-12-27, PR #439): the owner took D1–D4 as
+proposed; L3 comes first. The goal is a model that holds a
 sane, meaningful dialogue. The means stay what they are: the corpus is
 written without any LLM, every answer is computed from a world state,
 and the models are small. This proposal says where the chat models fall
