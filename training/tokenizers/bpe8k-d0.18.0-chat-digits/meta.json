@@ -1,0 +1,36 @@
+{
+ "name": "bpe8k-d0.18.0-chat-digits",
+ "kind": "byte-level BPE",
+ "vocab_size": 8192,
+ "special": [
+  "<|endoftext|>",
+  "<|system|>",
+  "<|user|>",
+  "<|assistant|>",
+  "<|end|>"
+ ],
+ "chat_template": true,
+ "digits": "split",
+ "made_from": {
+  "tokenizer": "bpe8k-d0.18.0-chat",
+  "tokenizer_sha256": "3b042539a43998afe05afb2a414db0f5d4258b1f80b6690b75b48665962a16c2",
+  "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+ },
+ "trained_on": "train",
+ "languages": [
+  "en",
+  "es",
+  "pl",
+  "uk"
+ ],
+ "dataset": {
+  "version": "0.18.0",
+  "sha256": {
+   "en/train.txt": "f29977573915debb76fef1c509105e0f5a790e331ae5ad0043749cda202e850a",
+   "es/train.txt": "2ed775001f181c4d2b82a882b22b678a5ffe884ded5e8fb0e7f4f6312d520721",
+   "pl/train.txt": "13d3f617eae2dbe27f695fad0bad6af28b6bc0b2298dba21e9b490800b6831c3",
+   "uk/train.txt": "7b12ed516636642e734b137774921726fab965d1377ddeac354c9b47bd2dc3f0"
+  }
+ },
+ "tokenizer_sha256": "bede0925ca5e4c3b62bd045f08c06d63ea40cf28431921f58646b7a3d7a98865"
+}
