@@ -514,6 +514,10 @@ def ask(lang: Language, r: Record, q: Question) -> str:
 
 def said(lang: Language, r: Record, q: Question, value) -> str:
     s = _Say(lang, r)
+    # a way told again in an answer: as the story told it (`go`), or as
+    # the questions say it where the grammar names that key: French
+    # answers in the passé composé, «Il est allé au magasin»
+    go = s.g.get("answer_way", "go")
     if q.kind == "why":
         text = s.section("because", clause=s.way(value, "because"))
     elif q.kind == "would":
@@ -524,13 +528,13 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         text = s.section("yes_would", would=s.way(way, "would")) if went else s.section("no_plan")
     elif q.kind == "gave_up":
         last, then = value
-        text = s.section("gave_up_yes") if last else s.section("gave_up_no", go=s.way(then, "go"))
+        text = s.section("gave_up_yes") if last else s.section("gave_up_no", go=s.way(then, go))
     elif q.kind == "surprised":
         text = s.of("surprised_a")
     elif q.kind == "plan_if":
         text = _cap(s.way(value, "do")) + "."
     elif q.kind == "first":
-        text = _cap(s.section("first_a", go=s.way(value, "go")))
+        text = _cap(s.section("first_a", go=s.way(value, go)))
     elif q.kind == "purpose":
         text = s.of("purpose_a")
     elif q.kind == "how":

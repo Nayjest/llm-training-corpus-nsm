@@ -3645,6 +3645,13 @@ def meanings(lang: Language) -> list[str]:
     noun_frames = [(shape, form, _asked(f)) for shape in m.NOUNS for form in sorted(forms)
                    if not isinstance(lang.meaning[shape], dict) or form in lang.meaning[shape]
                    for f in m.frames(lang, shape, form if isinstance(lang.meaning[shape], dict) else "")]
+    # each card in each frame as the euphony says it, where the language
+    # asks for it (`meaning.euphony`): «Qu'est-ce qu'un abri ?»
+    said_as = lang.fill if lang.meaning.get("euphony") else str
+    noun_said = {said_as(f.format(**{shape: getattr(e, shape)})): (shape, form, e)
+                 for e in m.entries(lang.code) for shape in m.NOUNS if getattr(e, shape)
+                 for s, form, _ in noun_frames if s == shape
+                 for f in m.frames(lang, shape, form if isinstance(lang.meaning[shape], dict) else "")}
     nouns: dict[str, str] = {}               # a card asked as a thing or a person → its definition
     wordings: set[tuple[str, int]] = set()   # (card, frame of `define`) asked
     deepers = [_asked(f) for shape in ("deeper2", "deeper") for f in lang.meaning.get(shape, [])]  # two words first: one word's pattern takes both
@@ -3677,8 +3684,9 @@ def meanings(lang: Language) -> list[str]:
                               if (g := f.match(asked))), (None, -1))
         frame = next((f for f in names if asked.endswith(" " + f)), None)
         if quoted is None and frame is None:
-            noun = next(((shape, form, by_noun[shape, g.group(shape)]) for shape, form, f in noun_frames
-                         if (g := f.match(asked)) and (shape, g.group(shape)) in by_noun), None)
+            noun = noun_said.get(asked) or next(
+                ((shape, form, by_noun[shape, g.group(shape)]) for shape, form, f in noun_frames
+                 if (g := f.match(asked)) and (shape, g.group(shape)) in by_noun), None)
             if noun is not None:
                 shape, form, e = noun
                 if isinstance(lang.meaning[shape], dict) and form != (e.form or "m"):

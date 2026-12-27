@@ -11,6 +11,12 @@
 #             the form is the auxiliary and the participle, «ai cherché»,
 #             the subject and a clitic come from the template, euphony
 #             makes «je ai» «j'ai» and «la ai» «l'ai»
+#   perf      an event in the passé composé, for a question about the text
+#             and an answer that tells the event again (grammar `ask.tense`):
+#             «a caché», «est parti» / «est partie», «s'est fâché» /
+#             «s'est fâchée»; a negated key carries its negation, «n'a pas
+#             trouvé», and a template that writes «ne … pas» around the
+#             verb gets «ne a trouvé pas», which the euphony orders
 #   inf       the word itself, as a dictionary gives it: «cacher» — asked in
 #             the word records (core/words.py), thing or action
 #
@@ -37,6 +43,7 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past: cacha
+    perf: a caché
     inf: cacher
     past1: ai caché
     plup: avait caché
@@ -44,6 +51,7 @@
   combines: "experiencer: person, stimulus: thing|food"
   forms:
     past: ne put pas voir
+    perf: n'a pas pu voir
 - key: know
   combines: "experiencer: person, theme: thing|food"
   forms:
@@ -59,6 +67,7 @@
   combines: "agent: person, patient: thing|food|container"
   forms:
     past: chercha
+    perf: a cherché
     inf: chercher
     past1: ai cherché
     plup: avait cherché
@@ -67,6 +76,7 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past: trouva
+    perf: a trouvé
     inf: trouver
     past1: ai trouvé
     plup: avait trouvé
@@ -80,6 +90,7 @@
   combines: "agent: person, addressee: person, other: person"
   forms:
     past: dit
+    perf: a dit
     inf: dire
 - key: good
   combines: "experiencer: person"
@@ -98,6 +109,7 @@
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: donna
+    perf: a donné
     inf: donner
     past1: ai donné
     plup: avait donné
@@ -116,11 +128,13 @@
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: ne donna pas
+    perf: n'a pas donné
 - key: eat
   action: eat
   combines: "agent: person, patient: food"
   forms:
     past: mangea
+    perf: a mangé
     inf: manger
     past1: ai mangé
     plup: avait mangé
@@ -128,6 +142,7 @@
   combines: "experiencer: person"
   forms:
     past: ressentit
+    perf: a ressenti
 - key: alone
   combines: "experiencer: person"
   forms:
@@ -138,6 +153,7 @@
   combines: "experiencer: person, agent: person"
   forms:
     past: pensa
+    perf: a pensé
     inf: penser
 - key: fear
   combines: "experiencer: person"
@@ -158,11 +174,15 @@
   combines: "agent: person, other: person"
   forms:
     past: s'approcha
+    perf:
+      m: s'est approché
+      f: s'est approchée
 - key: take
   action: take
   combines: "agent: person, patient: thing|food"
   forms:
     past: prit
+    perf: a pris
     inf: prendre
     past1: ai pris
 - key: lie
@@ -170,10 +190,12 @@
   combines: "agent: person, addressee: person, theme: thing|food"
   forms:
     past: mentit
+    perf: a menti
 - key: not_find
   combines: "agent: person, patient: thing|food|container"
   forms:
     past: ne trouva pas
+    perf: n'a pas trouvé
 - key: want
   combines: "agent: person, experiencer: person, patient: thing|food"
   forms:
@@ -185,27 +207,36 @@
   combines: "agent: person"
   forms:
     past: voulut
+    perf: a voulu
 - key: put
   action: put
   combines: "agent: person, patient: thing|food, place: home"
   forms:
     past: laissa
+    perf: a laissé
 - key: come_back
   action: come_back
   combines: "agent: person"
   forms:
     past: revint
+    perf:
+      m: est revenu
+      f: est revenue
 - key: leave
   action: leave
   combines: "agent: person"
   forms:
     past: partit
+    perf:
+      m: est parti
+      f: est partie
 - key: hear
   combines: "agent: person, other: person"
   forms:
     past:
       m: entendit
       f: entendit
+    perf: a entendu
     inf: entendre
       m: entendit
       f: entendit
@@ -215,12 +246,14 @@
     past:
       m: n'entendit pas
       f: n'entendit pas
+    perf: n'a pas entendu
 - key: cannot_take
   combines: "agent: person, patient: thing|food"
   forms:
     past:
       m: ne put pas prendre
       f: ne put pas prendre
+    perf: n'a pas pu prendre
 - key: can_do
   combines: "agent: person"
   forms:
@@ -237,18 +270,24 @@
   combines: "experiencer: person, stimulus: thing|food"
   forms:
     past: vit
+    perf: a vu
 - key: ask_for
   combines: "agent: person, addressee: person, patient: thing|food"
   forms:
     past: demanda
+    perf: a demandé
 - key: ask
   combines: "agent: person, addressee: person"
   forms:
     past: demanda
+    perf: a demandé
 - key: glad
   combines: "experiencer: person"
   forms:
     past: se réjouit
+    perf:
+      m: s'est réjoui
+      f: s'est réjouie
     pres:
       m: est content
       f: est contente
@@ -256,15 +295,24 @@
   combines: "experiencer: person"
   forms:
     past: se réjouit beaucoup
+    perf:
+      m: s'est beaucoup réjoui
+      f: s'est beaucoup réjouie
 - key: sad
   combines: "experiencer: person"
   forms:
     past: devint triste
+    perf:
+      m: est devenu triste
+      f: est devenu tristee
     pres: est triste
 - key: sad_very
   combines: "experiencer: person"
   forms:
     past: devint très triste
+    perf:
+      m: est devenu très triste
+      f: est devenu très tristee
 # the state, not its start: «elle était contente», «elle était triste»
 - key: glad_still
   combines: "experiencer: person"
@@ -282,6 +330,9 @@
     past:
       m: fut surpris
       f: fut surprise
+    perf:
+      m: a été surpris
+      f: a été surprise
 # asked and not given; found after a search
 - key: disappointed
   combines: "experiencer: person"
@@ -289,24 +340,37 @@
     past:
       m: fut déçu
       f: fut déçue
+    perf:
+      m: a été déçu
+      f: a été déçue
 - key: relieved
   combines: "experiencer: person"
   forms:
     past: poussa un soupir de soulagement
+    perf: a poussé un soupir de soulagement
 - key: surprised_very
   combines: "experiencer: person"
   forms:
     past:
       m: fut très surpris
       f: fut très surprise
+    perf:
+      m: a été très surpris
+      f: a été très surprise
 - key: angry
   combines: "experiencer: person, other: person"
   forms:
     past: se fâcha
+    perf:
+      m: s'est fâché
+      f: s'est fâchée
 - key: angry_very
   combines: "experiencer: person, other: person"
   forms:
     past: se mit très en colère
+    perf:
+      m: s'est mis très en colère
+      f: s'est mise très en colère
 - key: there_was
   combines: "theme: thing|food|container"
   forms:
@@ -316,10 +380,14 @@
   combines: "agent: person"
   forms:
     past: sortit
+    perf:
+      m: est sorti
+      f: est sortie
 - key: could_reach
   combines: "agent: person, patient: thing|food"
   forms:
     past: atteignit
+    perf: a atteint
     past1: ai atteint
     plup: avait atteint
 - key: can_take
@@ -330,6 +398,7 @@
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
     past: posa
+    perf: a posé
     past1: ai posé
     plup: avait posé
 # a talk, told about (core/talk.py)
@@ -337,22 +406,29 @@
   combines: "agent: person, addressee: person"
   forms:
     past: salua
+    perf: a salué
 - key: propose
   combines: "agent: person"
   forms:
     past: proposa
+    perf: a proposé
 - key: apologize
   combines: "agent: person, addressee: person"
   forms:
     past: s'excusa
+    perf:
+      m: s'est excusé
+      f: s'est excusée
 - key: forgive
   combines: "agent: person, addressee: person"
   forms:
     past: pardonna
+    perf: a pardonné
 - key: thank
   combines: "agent: person, addressee: person"
   forms:
     past: remercia
+    perf: a remercié
 - key: not_want
   combines: "experiencer: person"
   forms:
@@ -381,6 +457,7 @@
   combines: "agent: person, patient: drink"
   forms:
     past: but
+    perf: a bu
     inf: boire
     plup: avait bu
 - key: run
@@ -388,12 +465,16 @@
   combines: "agent: person"
   forms:
     past: courut
+    perf: a couru
     inf: courir
     plup: avait couru
 - key: tired
   combines: "experiencer: person"
   forms:
     past: se fatigua
+    perf:
+      m: s'est fatigué
+      f: s'est fatiguée
     pres:
       m: est fatigué
       f: est fatiguée
@@ -429,6 +510,7 @@
   combines: "agent: person, patient: clothes"
   forms:
     past: mit
+    perf: a mis
     inf: mettre
     plup: avait mis
 - key: go_to_bed
@@ -436,6 +518,9 @@
   combines: "agent: person"
   forms:
     past: se coucha
+    perf:
+      m: s'est couché
+      f: s'est couchée
     plup:
       m: s'était couché
       f: s'était couchée
@@ -444,6 +529,7 @@
   combines: "agent: person"
   forms:
     past: dormit
+    perf: a dormi
     inf: dormir
     plup: avait dormi
 - key: wake_up
@@ -451,6 +537,9 @@
   combines: "agent: person"
   forms:
     past: se réveilla
+    perf:
+      m: s'est réveillé
+      f: s'est réveillée
     plup:
       m: s'était réveillé
       f: s'était réveillée
@@ -459,18 +548,25 @@
   combines: "agent: person"
   forms:
     past: se lava
+    # a body part after it: «s'est lavé les mains», no agreement
+    perf: s'est lavé
     plup: s'était lavé
 - key: brush
   action: brush_teeth
   combines: "agent: person"
   forms:
     past: se brossa
+    # a body part after it: «s'est brossé les dents», no agreement
+    perf: s'est brossé
     plup: s'était brossé
 - key: dress
   action: dress
   combines: "agent: person"
   forms:
     past: s'habilla
+    perf:
+      m: s'est habillé
+      f: s'est habillée
     inf: "s'habiller"
     plup:
       m: s'était habillé
@@ -480,39 +576,51 @@
   combines: "agent: person"
   forms:
     past: prit le petit-déjeuner
+    perf: a pris le petit-déjeuner
     plup: avait pris le petit-déjeuner
 - key: have_dinner
   action: have_dinner
   combines: "agent: person"
   forms:
     past: dîna
+    perf: a dîné
     inf: dîner
     plup: avait dîné
 - key: agree
   combines: "agent: person"
   forms:
     past: accepta
+    perf: a accepté
 - key: change_mind
   combines: "agent: person"
   forms:
     past: changea d'avis
+    perf: a changé d'avis
 - key: invite
   combines: "agent: person, addressee: person"
   forms:
     past: invita
+    perf: a invité
 - key: come
   combines: "agent: person"
   forms:
     past: vint
+    perf:
+      m: est venu
+      f: est venue
 - key: go_away
   combines: "agent: person"
   forms:
     past: s'en alla
+    perf:
+      m: s'en est allé
+      f: s'en est allée
 - key: wake_other
   action: wake_other
   combines: "agent: person, other: person"
   forms:
     past: réveilla
+    perf: a réveillé
     inf: réveiller
 # a guest at the door: «Mamie frappa à la porte de Thomas»,
 # «il ouvrit la porte», «elle s'assit sur une chaise»
@@ -521,24 +629,32 @@
   combines: "agent: person, other: person"
   forms:
     past: frappa
+    perf: a frappé
     inf: frapper
 - key: open_door
   action: open_door
   combines: "agent: person, other: person"
   forms:
     past: ouvrit
+    perf: a ouvert
     inf: ouvrir
 - key: sit_down
   action: sit_on
   combines: "agent: person, patient: seat"
   forms:
     past: s'assit
+    perf:
+      m: s'est assis
+      f: s'est assise
     inf: "s'asseoir"
 # pack work: health, school, the kitchen, the road
 - key: ill
   combines: "experiencer: person"
   forms:
     past: tomba malade
+    perf:
+      m: est tombé malade
+      f: est tombé maladee
     pres: est malade
 - key: not_ill
   combines: "experiencer: person"
@@ -550,29 +666,34 @@
   combines: "agent: person, other: person, addressee: person"
   forms:
     past: emmena
+    perf: a emmené
     inf: emmener
 - key: examine
   action: examine
   combines: "agent: person, other: person"
   forms:
     past: examina
+    perf: a examiné
     inf: examiner
 # the other way to tell it: «le médecin regarda dans la bouche de Thomas»
 - key: look_mouth
   combines: "agent: person, other: person"
   forms:
     past: regarda
+    perf: a regardé
 - key: take_pill
   action: take_medicine
   combines: "agent: person, patient: medicine"
   forms:
     past: prit
+    perf: a pris
     inf: prendre
 - key: get_well
   action: get_well
   combines: "agent: person"
   forms:
     past: guérit
+    perf: a guéri
     inf: guérir
 - key: able
   combines: "agent: person"
@@ -589,6 +710,7 @@
   combines: "agent: person, other: person"
   forms:
     past: apprit
+    perf: a appris
     inf: apprendre
 - key: teach_long
   combines: "agent: person, other: person"
@@ -599,29 +721,36 @@
   combines: "agent: person, patient: dish"
   forms:
     past: prépara
+    perf: a préparé
     inf: préparer
 - key: drive_to
   action: drive_to
   combines: "agent: person, other: person, addressee: person"
   forms:
     past: conduisit
+    perf: a conduit
 # pack shop: «Thomas alla au magasin», «il paya trois euros à la vendeuse»
 - key: come_shop
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
     inf: aller
 - key: pay
   action: pay
   combines: "agent: person, recipient: person, patient: money"
   forms:
     past: paya
+    perf: a payé
     inf: payer
 - key: sell
   action: sell
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: vendit
+    perf: a vendu
     inf: vendre
 # pack holidays: «Maman offrit un livre à Lucie», «elle vint voir Lucie»
 - key: give_gift
@@ -629,12 +758,16 @@
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: offrit
+    perf: a offert
     inf: offrir
 - key: come_visit
   action: come_visit
   combines: "agent: person, other: person"
   forms:
     past: vint
+    perf:
+      m: est venu
+      f: est venue
     inf: venir
 - key: stay_up
   action: stay_up
@@ -643,20 +776,26 @@
     past:
       m: resta éveillé
       f: resta éveillée
+    perf:
+      m: est resté éveillé
+      f: est resté éveillée
 - key: explain
   combines: "agent: person"
   forms:
     past: expliqua
+    perf: a expliqué
 - key: answer
   combines: "agent: person"
   forms:
     past: répondit
+    perf: a répondu
     inf: répondre
 - key: leave_shoes
   action: leave_shoes
   combines: "agent: person"
   forms:
     past: laissa
+    perf: a laissé
     inf: laisser
 # pack rules
 - key: grab
@@ -664,12 +803,14 @@
   combines: "agent: person, patient: thing"
   forms:
     past: prit
+    perf: a pris
     inf: prendre
 - key: give_back
   action: give_back
   combines: "agent: person, recipient: person, patient: thing"
   forms:
     past: rendit
+    perf: a rendu
     inf: rendre
 # pack weather
 - key: walked_on
@@ -677,17 +818,22 @@
   combines: "agent: person"
   forms:
     past: continua sa promenade
+    perf: a continué sa promenade
 - key: go_walk
   action: go_walk
   combines: "agent: person"
   forms:
     past: sortit
+    perf:
+      m: est sorti
+      f: est sortie
     inf: sortir
 - key: play_outside
   action: play_in_heat
   combines: "agent: person"
   forms:
     past: joua
+    perf: a joué
     inf: jouer
 # pack animals: what a pet wants, says and does
 - key: pet_want_eat
@@ -710,18 +856,21 @@
   combines: "animal: animal"
   forms:
     past: miaula
+    perf: a miaulé
     inf: miauler
 - key: bark
   action: bark
   combines: "animal: animal"
   forms:
     past: aboya
+    perf: a aboyé
     inf: aboyer
 - key: pet_eat
   action: pet_eat
   combines: "animal: animal, patient: feed"
   forms:
     past: mangea
+    perf: a mangé
     inf: manger
 - key: pet_glad
   combines: "animal: animal"
@@ -730,6 +879,10 @@
       m: fut content
       f: fut contente
       n: fut content
+    perf:
+      m: a été content
+      f: a été contente
+      n: a été content
     pres:
       m: est content
       f: est contente
@@ -744,6 +897,7 @@
   combines: "agent: person, animal: animal, name: name"
   forms:
     past: donna le nom de
+    perf: a donné le nom de
 - key: be_named
   combines: "animal: animal, name: name"
   forms:
@@ -754,17 +908,22 @@
   combines: "agent: person, animal: animal, name: name"
   forms:
     past: appela
+    perf: a appelé
     inf: appeler
 - key: come_running
   action: come_running
   combines: "animal: animal, agent: person"
   forms:
     past: accourut
+    perf:
+      m: est accouru
+      f: est accourue
 - key: take_out
   action: walk_dog
   combines: "agent: person, animal: animal"
   forms:
     past: sortit
+    perf: a sorti
     inf: sortir
 # pack life: old age and death, love and grief; a seed planted, watered, grown
 - key: very_old
@@ -786,6 +945,9 @@
   combines: "agent: person"
   forms:
     past: mourut
+    perf:
+      m: est mort
+      f: est morte
     inf: mourir
 - key: grieve
   combines: "agent: person"
@@ -797,6 +959,7 @@
   combines: "agent: person, patient: seed"
   forms:
     past: planta
+    perf: a planté
     inf: planter
     past1: ai planté
     plup: avait planté
@@ -805,11 +968,13 @@
   combines: "agent: person, patient: seed"
   forms:
     past: arrosa
+    perf: a arrosé
     inf: arroser
 - key: sprout
   combines: "result: flower, patient: seed"
   forms:
     past: poussa
+    perf: a poussé
     plup: avait poussé
 # pack matter: ice melts in the warm, water freezes in the cold, boils on the stove
 - key: bring_in
@@ -817,33 +982,44 @@
   combines: "agent: person, patient: melts"
   forms:
     past: rapporta
+    perf: a rapporté
     inf: rapporter
 - key: melt
   combines: "patient: melts"
   forms:
     past: fondit et se changea en eau
+    perf:
+      m: a fondu et s'est changé en eau
+      f: a fondu et s'est changée en eau
 - key: freeze
   combines: "patient: puddle"
   forms:
     past: gela
+    perf: a gelé
 - key: see_ice
   combines: "agent: person, patient: puddle"
   forms:
     past: vit
+    perf: a vu
 - key: put_on_stove
   action: put_on_stove
   combines: "agent: person, patient: pot"
   forms:
     past: mit
+    perf: a mis
     inf: mettre
 - key: boil
   combines: "patient: pot"
   forms:
     past: bouillit
+    perf: a bouilli
 - key: step_away
   combines: "agent: person"
   forms:
     past: s'écarta
+    perf:
+      m: s'est écarté
+      f: s'est écartée
 # pack physics: what one lets go of falls, glass breaks, a stone sinks, wood floats
 - key: carry_glass
   action: carry_glass
@@ -856,71 +1032,93 @@
   combines: "patient: fragile"
   forms:
     past: glissa
+    perf: a glissé
 - key: fall
   combines: "patient: fragile"
   forms:
     past: tomba
+    perf:
+      m: est tombé
+      f: est tombée
 - key: break
   combines: "patient: fragile"
   forms:
     past: se cassa
+    perf:
+      m: s'est cassé
+      f: s'est cassée
 - key: pick_up
   action: pick_heavy
   combines: "agent: person, patient: floats_or_sinks"
   forms:
     past: ramassa
+    perf: a ramassé
     inf: ramasser
 - key: throw_in
   action: throw_in
   combines: "agent: person, patient: floats_or_sinks"
   forms:
     past: jeta
+    perf: a jeté
     inf: jeter
 - key: sink
   combines: "patient: sinks"
   forms:
     past: coula
+    perf: a coulé
 - key: float
   combines: "patient: floats"
   forms:
     past: flotta
+    perf: a flotté
 # pack tasks: a way that fails and the way that works
 - key: jump
   action: jump_for
   combines: "agent: person"
   forms:
     past: sauta
+    perf: a sauté
 - key: bring
   action: bring_climb
   combines: "agent: person, patient: climb"
   forms:
     past: apporta
+    perf: a apporté
 - key: stand_on
   action: stand_on
   combines: "agent: person, patient: climb"
   forms:
     past: monta
+    perf:
+      m: est monté
+      f: est montée
 # pack effort: practise, give up, go on, learn
 - key: practise
   action: practise
   combines: "agent: person"
   forms:
     past: s'entraîna
+    perf:
+      m: s'est entraîné
+      f: s'est entraînée
 - key: keep_on
   action: keep_on
   combines: "agent: person"
   forms:
     past: continua
+    perf: a continué
 - key: learned
   action: learn_finally
   combines: "agent: person"
   forms:
     past: apprit
+    perf: a appris
 - key: give_up
   action: give_up
   combines: "agent: person"
   forms:
     past: arrêta
+    perf: a arrêté
 - key: dream
   combines: "agent: person"
   forms:
@@ -931,17 +1129,22 @@
   combines: "agent: person"
   forms:
     past: commença
+    perf: a commencé
 # pack couple: asking out, a kiss, a quarrel, jealousy, a family
 - key: went
   action: go_date
   combines: "agent: person, other: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: called_out
   action: not_insist
   combines: "agent: person, other: person"
   forms:
     past: réinvita
+    perf: a réinvité
 - key: knew
   action: know_no
   combines: "agent: person"
@@ -960,11 +1163,13 @@
   combines: "agent: person, other: person"
   forms:
     past: sourit
+    perf: a souri
 - key: kissed
   action: kiss
   combines: "agent: person, other: person"
   forms:
     past: embrassa
+    perf: a embrassé
 - key: lived
   combines: "agent: person, other: person"
   forms:
@@ -974,11 +1179,15 @@
   combines: "agent: person, other: person"
   forms:
     past: rentra
+    perf:
+      m: est rentré
+      f: est rentrée
 - key: phoned
   action: come_late
   combines: "agent: person, other: person"
   forms:
     past: prévint
+    perf: a prévenu
 - key: angry_now
   combines: "experiencer: person, other: person"
   forms:
@@ -993,22 +1202,32 @@
   combines: "agent: person, other: person"
   forms:
     past: se disputa
+    perf:
+      m: s'est disputé
+      f: s'est disputée
 - key: made_up
   action: make_up
   combines: "agent: person, other: person"
   forms:
     past: se réconcilia
+    perf:
+      m: s'est réconcilié
+      f: s'est réconciliée
 - key: saw
   action: see_talk
   combines: "agent: person, other: person, third: person"
   forms:
     past: vit
+    perf: a vu
 - key: got_jealous
   combines: "experiencer: person, other: person"
   forms:
     past:
       m: devint jaloux
       f: devint jalouse
+    perf:
+      m: est devenu jaloux
+      f: est devenue jalouse
 - key: jealous_now
   combines: "experiencer: person, other: person"
   forms:
@@ -1023,6 +1242,7 @@
   combines: "agent: person, other: person"
   forms:
     past: crut
+    perf: a cru
 - key: stopped_jealous
   action: stop_jealous
   combines: "agent: person, other: person"
@@ -1030,11 +1250,15 @@
     past:
       m: cessa d'être jaloux
       f: cessa d'être jalouse
+    perf:
+      m: a cessé d'être jaloux
+      f: a cessé d'être jalouse
 - key: hugged
   action: hug
   combines: "agent: person, other: person"
   forms:
     past: étreignit
+    perf: a étreint
 - key: loved
   combines: "agent: person, other: person"
   forms:
@@ -1044,20 +1268,30 @@
   combines: "agent: person, other: person"
   forms:
     past: se maria
+    perf:
+      m: s'est marié
+      f: s'est mariée
 - key: got_pregnant
   action: get_pregnant
   combines: "agent: person"
   forms:
     past: tomba enceinte
+    perf:
+      m: est tombée enceinte
+      f: est tombée enceinte
 - key: gave_birth
   action: give_birth
   combines: "agent: person, other: person"
   forms:
     past: donna naissance
+    perf: a donné naissance
 - key: became
   combines: "agent: person, other: person"
   forms:
     past: devint
+    perf:
+      m: est devenu
+      f: est devenue
 # pack motives: a reward or kindness, a lie for fear of blame, a promise kept
 - key: carried_bag
   combines: "agent: person"
@@ -1068,31 +1302,37 @@
   combines: "agent: person, addressee: person, patient: homemade"
   forms:
     past: promit
+    perf: a promis
 - key: saw_that
   action: see_struggle
   combines: "agent: person, other: person"
   forms:
     past: vit
+    perf: a vu
 - key: carried_to
   action: carry_reward
   combines: "agent: person, other: person"
   forms:
     past: porta
+    perf: a porté
 - key: broke
   action: break_by_accident
   combines: "agent: person, patient: fragile"
   forms:
     past: cassa
+    perf: a cassé
 - key: got_scared
   action: fear_blame
   combines: "experiencer: person, other: person"
   forms:
     past: eut peur
+    perf: a eu peur
 - key: lied
   action: lie_blame
   combines: "agent: person, addressee: person, patient: fragile"
   forms:
     past: mentit en disant
+    perf: a menti en disant
 - key: fell_itself
   combines: "patient: fragile"
   forms:
@@ -1105,16 +1345,19 @@
   combines: "experiencer: person, other: person"
   forms:
     past: crut
+    perf: a cru
 - key: felt_ashamed
   action: get_ashamed
   combines: "experiencer: person"
   forms:
     past: eut honte
+    perf: a eu honte
 - key: confessed
   action: own_up
   combines: "agent: person, addressee: person, patient: fragile"
   forms:
     past: avoua
+    perf: a avoué
 - key: had_broken
   combines: "agent: person, patient: fragile"
   forms:
@@ -1134,6 +1377,7 @@
   combines: "agent: person, addressee: person"
   forms:
     past: invita
+    perf: a invité
 - key: wanted_go
   action: want_go
   combines: "experiencer: person"
@@ -1144,16 +1388,21 @@
   combines: "agent: person"
   forms:
     past: dit non
+    perf: a dit non
 - key: went_help
   action: help_move
   combines: "agent: person, other: person"
   forms:
     past: alla aider
+    perf:
+      m: est allé aider
+      f: est allé aidere
 - key: waited
   action: wait_in_vain
   combines: "agent: person, other: person"
   forms:
     past: attendit
+    perf: a attendu
     past1: ai attendu
     plup: avait attendu
 - key: thought
@@ -1161,6 +1410,7 @@
   combines: "agent: person, other: person, experiencer: person"
   forms:
     past: pensa
+    perf: a pensé
 - key: thinks_now
   combines: "agent: person, other: person"
   forms:
@@ -1171,21 +1421,29 @@
   combines: "theme: homemade, holder: person"
   forms:
     past: garda
+    perf: a gardé
 # pack social: a favour returned, peer pressure, a good name, a habit and pride
 - key: helped
   combines: "agent: person"
   forms:
     past: aida
+    perf: a aidé
 - key: remembered
   action: remember_help
   combines: "agent: person, other: person"
   forms:
     past: se souvint
+    perf:
+      m: s'est souvenu
+      f: s'est souvenue
 - key: said_no_stayed
   action: stay_home
   combines: "agent: person"
   forms:
     past: dit non et resta
+    perf:
+      m: a dit non et est resté
+      f: a dit non et est restée
 - key: painted_alone
   action: paint_alone
   combines: "agent: person"
@@ -1193,6 +1451,9 @@
     past:
       m: peignit la clôture tout seul
       f: peignit la clôture toute seule
+    perf:
+      m: a peint la clôture tout seul
+      f: a peint la clôture toute seule
 - key: felt_hurt
   action: feel_hurt
   combines: "experiencer: person"
@@ -1200,6 +1461,9 @@
     past:
       m: se sentit blessé
       f: se sentit blessée
+    perf:
+      m: s'est senti blessé
+      f: s'est senti blessée
 - key: stood
   combines: "agent: person"
   forms:
@@ -1209,30 +1473,36 @@
   combines: "agent: person"
   forms:
     past: traversa en courant
+    perf: a traversé en courant
 - key: scared_regretted
   action: regret_red
   combines: "experiencer: person"
   forms:
     past: eut très peur et regretta
+    perf: a eu très peur et a regretté
 - key: crossed
   action: cross_green
   combines: "agent: person"
   forms:
     past: traversa
+    perf: a traversé
 - key: lent
   action: lend_ladder
   combines: "agent: person, recipient: person"
   forms:
     past: prêta
+    perf: a prêté
 - key: understood
   action: see_distrust
   combines: "experiencer: person"
   forms:
     past: comprit
+    perf: a compris
 - key: decided
   combines: "agent: person"
   forms:
     past: décida
+    perf: a décidé
 - key: has_habit
   combines: "experiencer: person"
   forms:
@@ -1250,6 +1520,7 @@
   combines: "agent: person"
   forms:
     past: arrêta de
+    perf: a arrêté de
 # pack choice: a free day, a boss's order, a sign obeyed or not, a choice of jobs
 - key: was_free
   combines: "agent: person"
@@ -1264,20 +1535,26 @@
   combines: "experiencer: person"
   forms:
     past: vit
+    perf: a vu
 - key: chose
   combines: "agent: person"
   forms:
     past: choisit
+    perf: a choisi
 - key: watched
   action: watch_comedy
   combines: "agent: person"
   forms:
     past: vit
+    perf: a vu
 - key: walked
   action: walk_park
   combines: "agent: person"
   forms:
     past: se promena
+    perf:
+      m: s'est promené
+      f: s'est promenée
 - key: planned
   combines: "agent: person"
   forms:
@@ -1287,11 +1564,15 @@
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: called_home
   action: call_parents
   combines: "agent: person"
   forms:
     past: appela
+    perf: a appelé
 - key: had_promised
   action: promised_parents
   combines: "agent: person"
@@ -1302,40 +1583,56 @@
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: came_lake
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: supposed
   action: think_danger
   combines: "experiencer: person"
   forms:
     past: se dit
+    perf: s'est dit
 - key: went_off
   action: obey_sign
   combines: "agent: person"
   forms:
     past: partit
+    perf:
+      m: est parti
+      f: est partie
 - key: swam
   action: swim_beach
   combines: "agent: person"
   forms:
     past: nagea
+    perf: a nagé
 - key: got_in
   action: swim_anyway
   combines: "agent: person"
   forms:
     past: entra
+    perf:
+      m: est entré
+      f: est entrée
 - key: swam_back
   action: swim_back
   combines: "experiencer: person"
   forms:
     past: regagna la rive
+    perf: a regagné la rive
 - key: got_frightened
   action: swim_back
   combines: "experiencer: person"
   forms:
     past: eut peur
+    perf: a eu peur
 - key: looked_for
   combines: "agent: person"
   forms:
@@ -1365,30 +1662,37 @@
   combines: "agent: person"
   forms:
     past: trouva
+    perf: a trouvé
 - key: thought_so
   combines: "experiencer: person"
   forms:
     past: se dit
+    perf: s'est dit
 - key: tracked_down
   combines: "agent: person"
   forms:
     past: retrouva
+    perf: a retrouvé
 - key: handed_back
   combines: "agent: person"
   forms:
     past: rendit
+    perf: a rendu
 - key: thanked_much
   combines: "agent: person"
   forms:
     past: remercia chaleureusement
+    perf: a remercié chaleureusement
 - key: kept_for_self
   combines: "agent: person"
   forms:
     past: garda
+    perf: a gardé
 - key: noticed
   combines: "experiencer: person"
   forms:
     past: aperçut
+    perf: a aperçu
 - key: had_conscience
   combines: "experiencer: person"
   forms:
@@ -1397,6 +1701,9 @@
   combines: "agent: person, experiencer: person"
   forms:
     past: s'excusa
+    perf:
+      m: s'est excusé
+      f: s'est excusée
 - key: worked_doctor
   combines: "agent: person"
   forms:
@@ -1409,30 +1716,43 @@
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: helped_night
   combines: "agent: person"
   forms:
     past: soigna
+    perf: a soigné
 - key: went_party
   combines: "agent: person"
   forms:
     past: alla
+    perf:
+      m: est allé
+      f: est allée
 - key: kept_thinking
   combines: "experiencer: person"
   forms:
     past: pensa
+    perf: a pensé
 - key: was_able
   combines: "experiencer: person"
   forms:
     past: put
+    perf: a pu
 - key: left_early
   combines: "agent: person"
   forms:
     past: partit
+    perf:
+      m: est parti
+      f: est partie
 - key: helped_pick
   combines: "agent: person"
   forms:
     past: aida
+    perf: a aidé
 - key: picked_more
   combines: "experiencer: person"
   forms:
@@ -1442,6 +1762,7 @@
   combines: "agent: person"
   forms:
     past: donna
+    perf: a donné
 - key: shared_with
   combines: "addressee: person"
   forms:
@@ -1450,14 +1771,17 @@
   combines: "agent: person"
   forms:
     past: céda à la cupidité
+    perf: a cédé à la cupidité
 - key: took_self
   combines: "agent: person"
   forms:
     past: prit
+    perf: a pris
 - key: handed_over
   combines: "agent: person"
   forms:
     past: remit
+    perf: a remis
 - key: worked_at
   combines: "agent: person"
   forms:
@@ -1474,14 +1798,17 @@
   combines: "agent: person"
   forms:
     past: parla
+    perf: a parlé
 - key: put_back
   combines: "experiencer: person"
   forms:
     past: remit
+    perf: a remis
 - key: told_all
   combines: "agent: person"
   forms:
     past: raconta
+    perf: a raconté
 - key: works_now
   combines: "experiencer: person"
   forms:
@@ -1492,18 +1819,21 @@
   combines: "agent: person"
   forms:
     past: réussit
+    perf: a réussi
     past1: ai réussi
     plup: avait réussi
 - key: failed_test
   combines: "agent: person"
   forms:
     past: échoua à
+    perf: a échoué à
     past1: ai échoué à
     plup: avait échoué à
 - key: got_job
   combines: "agent: person"
   forms:
     past: obtint
+    perf: a obtenu
     past1: ai obtenu
     plup: avait obtenu
 # «il avait très envie d'apprendre», not «il voulait beaucoup apprendre»
@@ -1516,20 +1846,24 @@
   combines: "agent: person"
   forms:
     past: obéit
+    perf: a obéi
 - key: praised
   combines: "agent: person"
   forms:
     past: félicita
+    perf: a félicité
     inf: féliciter
 - key: gave_in
   combines: "agent: person"
   forms:
     past: céda
+    perf: a cédé
     inf: céder
 - key: ordered
   combines: "agent: person"
   forms:
     past: ordonna
+    perf: a ordonné
     inf: ordonner
 - key: forced
   combines: "agent: person"
@@ -1537,6 +1871,9 @@
     past:
       m: se vit obligé de
       f: se vit obligée de
+    perf:
+      m: s'est vu obligé de
+      f: s'est vue obligée de
 # retrospective 2 G: jealousy says what it believes, «il pensait toujours qu'elle avait flirté»
 - key: thought_still
   combines: "experiencer: person"
@@ -1547,10 +1884,12 @@
   combines: "agent: person"
   forms:
     past: fut honnête
+    perf: a été honnête
 - key: blamed
   combines: "experiencer: person"
   forms:
     past: accusa
+    perf: a accusé
 - key: was_greedy
   combines: "agent: person"
   forms:
@@ -1561,23 +1900,30 @@
   combines: "agent: person, other: person"
   forms:
     past: embaucha
+    perf: a embauché
     inf: embaucher
 - key: bought
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: acheta
+    perf: a acheté
     inf: acheter
 - key: broke_down
   combines: "theme: thing"
   forms:
     past: se cassa
+    perf:
+      m: s'est cassé
+      f: s'est cassée
 - key: took_away
   combines: "agent: person, patient: thing"
   forms:
     past: porta
+    perf: a porté
     inf: porter
 - key: repaired
   combines: "agent: person, patient: thing"
   forms:
     past: répara
+    perf: a réparé
     inf: réparer

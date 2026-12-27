@@ -236,7 +236,10 @@ def noun_frame(lang: Language, entry: Entry) -> str:
     shape = "who" if entry.who else "what"
     found = frames(lang, shape, entry.form)
     said = found[zlib.crc32(f"{entry.id}:{shape}".encode("utf-8")) % len(found)]
-    return said.format(**{shape: entry.who or entry.what})
+    said = said.format(**{shape: entry.who or entry.what})
+    # the euphony the answer gets too, where the language asks for it
+    # (`meaning.euphony`): «Qu'est-ce qu'un abri ?»
+    return lang.fill(said) if lang.meaning.get("euphony") else said
 
 
 def deeper_frame(lang: Language, entry: Entry) -> str:

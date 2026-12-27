@@ -151,8 +151,8 @@
   combines: "agent: person, other: person"
   forms:
     past:
-      m: war ein Freund von
-      f: war eine Freundin von
+      m: war ^ein Freund von
+      f: war ^eine Freundin von
 - key: move
   action: move_near
   combines: "agent: person, other: person"
@@ -311,8 +311,8 @@
 - key: move_over
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
-    past: brachte
-    past1: habe ~gebracht
+    past: legte
+    past1: habe ~gelegt
 - key: greet
   combines: "agent: person, addressee: person"
   forms:
@@ -336,7 +336,7 @@
 - key: not_want
   combines: "experiencer: person"
   forms:
-    past: wollte nicht
+    past: wollte ^nicht
 - key: want_eat_drink
   combines: "agent: person"
   forms:
@@ -535,8 +535,8 @@
 - key: not_able
   combines: "agent: person"
   forms:
-    past: konnte nicht
-    pres: kann nicht
+    past: konnte ^nicht
+    pres: kann ^nicht
 - key: teach
   action: teach
   combines: "agent: person, other: person"
@@ -818,8 +818,8 @@
   action: pick_heavy
   combines: "agent: person, patient: floats_or_sinks"
   forms:
-    past: hob ~+hoch
-    inf: hochheben
+    past: hob ~+auf
+    inf: aufheben
 - key: throw_in
   action: throw_in
   combines: "agent: person, patient: floats_or_sinks"
@@ -928,8 +928,8 @@
 - key: angry_now
   combines: "experiencer: person, other: person"
   forms:
-    past: war ^wütend
-    pres: ist ^wütend
+    past: war ~wütend
+    pres: ist ~wütend
 - key: quarrelled
   action: quarrel
   combines: "agent: person, other: person"
@@ -952,7 +952,7 @@
 - key: talked_you
   combines: "addressee: person"
   forms:
-    past: hast du gesprochen
+    past: hast ^du ~gesprochen
 - key: laughed
   combines: "other: person"
   forms:
@@ -1060,7 +1060,7 @@
 - key: told_2sg
   combines: "addressee: person"
   forms:
-    past: gesagt hast
+    past: hast ~gesagt
 - key: knows_truth
   combines: "experiencer: person, other: person"
   forms:
@@ -1115,7 +1115,7 @@
 - key: helped_2sg
   combines: "addressee: person"
   forms:
-    past: hast geholfen
+    past: hast ~geholfen
 - key: remembered
   action: remember_help
   combines: "agent: person, other: person"
@@ -1167,8 +1167,8 @@
 - key: has_habit
   combines: "experiencer: person"
   forms:
-    past: hatte
-    pres: hat
+    past: lief
+    pres: läuft
 - key: ran_through
   action: run_ten
   combines: "agent: person"
@@ -1272,7 +1272,7 @@
   action: swim_back
   combines: "experiencer: person"
   forms:
-    past: schwamm zurück
+    past: schwamm ~+zurück
 - key: got_frightened
   action: swim_back
   combines: "experiencer: person"
@@ -1286,12 +1286,12 @@
   action: walk_work
   combines: "agent: person"
   forms:
-    past: ging zu Fuß
+    past: ging
 - key: picked_up
   action: walk_work
   combines: "agent: person"
   forms:
-    past: holte
+    past: holte ~+ab
 - key: rode
   action: bus_work
   combines: "agent: person"
@@ -1387,7 +1387,7 @@
 - key: got_greedy
   combines: "agent: person"
   forms:
-    past: wurde gierig
+    past: wurde ~gierig
 - key: took_self
   combines: "agent: person"
   forms:
@@ -1483,7 +1483,7 @@
 - key: was_honest
   combines: "agent: person"
   forms:
-    past: war ehrlich
+    past: war ~ehrlich
 - key: blamed
   combines: "experiencer: person"
   forms:
@@ -1491,7 +1491,7 @@
 - key: was_greedy
   combines: "agent: person"
   forms:
-    past: war gierig
+    past: war ~gierig
 - key: so_hungry
   combines: "agent: person"
   forms:
@@ -1499,7 +1499,7 @@
 - key: would_eat
   combines: "agent: person"
   forms:
-    past: essen könnte
+    past: könnte ~essen
 - key: was_very_hungry
   combines: "agent: person"
   forms:
@@ -1507,7 +1507,7 @@
 - key: would_drink
   combines: "agent: person"
   forms:
-    past: trinken könnte
+    past: könnte ~austrinken
 - key: wanted_drink
   combines: "agent: person"
   forms:
@@ -1541,8 +1541,8 @@
   combines: ""
   forms:
     past:
-      m: war ein Freund von
-      f: war eine Freundin von
+      m: war ^ein Freund von
+      f: war ^eine Freundin von
 - key: tell
   combines: "agent: person, addressee: person"
   forms:
@@ -1667,7 +1667,7 @@
   action: stay_home
   combines: "agent: person"
   forms:
-    past: sagte ab und blieb
+    past: blieb ^lieber
 - key: painted
   action: paint_alone
   combines: "agent: person"
@@ -1682,7 +1682,7 @@
   action: regret_red
   combines: "experiencer: person"
   forms:
-    past: erschrak sehr und wünschte sich
+    past: wünschte ^sich erschrocken
 - key: gave_back
   action: return_ladder
   combines: "agent: person, recipient: person"
@@ -1793,7 +1793,7 @@
   action: regret_red
   combines: "experiencer: person"
   forms:
-    past: erschrak sehr und bereute
+    past: bereute ^erschrocken
 - key: had_promised
   action: promised_parents
   combines: "agent: person"
@@ -1806,4 +1806,4 @@
 - key: eager
   combines: "agent: person"
   forms:
-    past: wollte unbedingt
+    past: wollte ^unbedingt

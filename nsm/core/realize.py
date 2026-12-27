@@ -1211,16 +1211,23 @@ class Language:
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
               allow_drop: bool = True, subject: str = "", joined: bool = False,
-              fresh: frozenset[str] = frozenset()) -> str:
+              fresh: frozenset[str] = frozenset(), asked: bool = False) -> str:
         """Slots → words. `subject` overrides the usual subject rules
         (see `_subject_mode`); `allow_drop=False` always names it.
         `joined` — the clause continues a sentence, where an `opt` slot is
         left out if the sentence has just pointed to it: «шукала його там,
         але не знайшла». `fresh` — with no state, the keys said as at their
         first mention: an answer tells an event as the text told it, "John
-        did not give any bread to Sophia", not "the bread"."""
+        did not give any bread to Sophia", not "the bread". `asked` — a
+        question or an answer about the text, where an event told in the
+        past is said in the language's `ask.tense`, if its verb has that
+        form: «Pourquoi est-ce qu'André a caché la poire ?» after «André
+        cacha la poire»."""
         force_drop = subject == "drop"
         cliticized: set[str] = set()
+        tense = prop.tense
+        if asked and tense == "past" and self.ask.get("tense"):
+            tense = self.ask["tense"]
 
         def slot(match: re.Match) -> str:
             name, second, third = match.group(1), match.group(2), match.group(3)
@@ -1231,7 +1238,7 @@ class Language:
                            and agree_with.concept is not Concept.PERSON)
                 person = (state.persons.get(agree_with.key, "")
                           if state is not None and agree_with is not None else "")
-                said = self.verb(second, gender, prop.tense,
+                said = self.verb(second, gender, tense,
                                  self.count_form(prop.count) if counted else "", person)
                 return self._marked_verb(said) if self.v2 and said else said
             if name == "A":                        # agrees in gender: «Cuántas»
@@ -1631,7 +1638,7 @@ class Language:
 
     def _clause(self, prop: Prop, told: dict[int, str] | None = None) -> str:
         """A sentence with no connector or pronouns — questions stand alone."""
-        return self._fill(self._told_as(prop, told), prop, state=None)
+        return self._fill(self._told_as(prop, told), prop, state=None, asked=True)
 
     def _bare(self, prop: Prop, told: dict[int, str] | None) -> str | None:
         """The clause without its subject, the verb in its base form, for
@@ -1645,7 +1652,7 @@ class Language:
         if not (lead and base and verb.start() >= lead.end()):
             return None
         bare = template[lead.end():verb.start()] + base + self._joined_base(template[verb.end():])
-        return self._fill(bare.strip(), prop, state=None)
+        return self._fill(bare.strip(), prop, state=None, asked=True)
 
     def _joined_base(self, tail: str) -> str:
         """A verb joined to the asked one by «and» shares its «did»:
@@ -1692,12 +1699,12 @@ class Language:
             if subject:
                 said, after = verb.group(0), ""
                 if self.ask.get("after"):
-                    words = self._fill(said, prop, state=None).split(" ")
+                    words = self._fill(said, prop, state=None, asked=True).split(" ")
                     if len(words) > 1 and re.fullmatch(self.ask["after"], words[-1]):
                         said, after = " ".join(words[:-1]), " " + words[-1]
                 template = f"{head[subject.end():]}{said} {subject.group(0)}{after}{tail}"
-            return self._fill(template, prop, state=None)
-        said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
+            return self._fill(template, prop, state=None, asked=True)
+        said = self._fill(verb.group(0), prop, state=None, asked=True)      # «hid», «could not see»
         first, _, rest = said.partition(" ")
         # «had» alone is a verb of its own, not «had found»: «did Tom have»
         if first not in self.ask["auxiliaries"] or (
@@ -1707,7 +1714,7 @@ class Language:
         contracted = self.ask.get("not", {}).get(first)
         if contracted and rest.startswith("not "):              # «Why didn't Anna give…»
             first, rest = contracted, rest[len("not "):]
-        return self._fill(f"{first} {head}{rest}{tail}", prop, state=None)
+        return self._fill(f"{first} {head}{rest}{tail}", prop, state=None, asked=True)
 
     def _direct(self, prop: Prop, told: dict[int, str] | None, salt: str = "",
                 always: bool = False) -> str:
@@ -1790,7 +1797,7 @@ class Language:
             # promised to help Daniel move»
             cause = (replace(q.cause, tense="plup") if q.about.action and not q.cause.action
                      else q.cause)
-            clause = self._fill(self._told_as(q.cause, told), cause, state=None,
+            clause = self._fill(self._told_as(q.cause, told), cause, state=None, asked=True,
                                 fresh=self._first(fresh, q.cause, q.about))
             because = self.answers["because"].format(clause=clause)
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
@@ -1809,7 +1816,7 @@ class Language:
                 # a question of its own: «Чому Віктор спершу поговорив з
                 # Михайлом?», not the words the text quoted
                 return (capitalized(self._fill(self.questions[f"why_{q.about.pred}"], q.about,
-                                               state=None)), because)
+                                               state=None, asked=True)), because)
             return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
@@ -1828,7 +1835,7 @@ class Language:
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
-            return (self._fill(self.questions[key], q.about, state=None),
+            return (self._fill(self.questions[key], q.about, state=None, asked=True),
                     capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
@@ -1836,18 +1843,18 @@ class Language:
                 answer = self.answers["same"]
             else:
                 winner = replace(q.about, args={**q.about.args, "holder": q.entity})
-                answer = capitalized(self._fill(self.answers["more"], winner, state=None)) + "."
-            return self._fill(self.questions["more"], q.about, state=None), answer
+                answer = capitalized(self._fill(self.answers["more"], winner, state=None, asked=True)) + "."
+            return self._fill(self.questions["more"], q.about, state=None, asked=True), answer
         if q.kind in (Ask.WHICH, Ask.COLOR):    # «Який м'яч в Олі? — Червоний.»
-            question = self._fill(self.questions[q.kind.value], q.about, state=None)
+            question = self._fill(self.questions[q.kind.value], q.about, state=None, asked=True)
             if not q.about.arg("theme").trait:      # a colour the text never says
                 return question, self.answers["unknown"]
             return (question, capitalized(self._fill(self.answers[q.kind.value], q.about,
-                                                     state=None)) + ".")
+                                                     state=None, asked=True)) + ".")
         if q.kind is Ask.BIGGER:
             winner = replace(q.about, args={**q.about.args, "holder": q.entity})
-            return (self._fill(self.questions["bigger"], q.about, state=None),
-                    capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
+            return (self._fill(self.questions["bigger"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["more"], winner, state=None, asked=True)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
             return (self.bare("when", q) if q.bare else self._framed("when", q.about, told),
                     self.answers[q.about.day or "unknown"])
@@ -1867,7 +1874,7 @@ class Language:
                     return (self.questions["order_do"].format(
                                 who=self.noun(doers[0], "nom"), first=bare[0], second=bare[1]),
                             answer)
-            second = (self._fill(template[lead.end():].lstrip(), q.other, state=None) if same
+            second = (self._fill(template[lead.end():].lstrip(), q.other, state=None, asked=True) if same
                       else self._clause(q.other, told))
             frame = self.questions.get("order_same", "") if same else ""
             return ((frame or self.questions["order"]).format(
@@ -1877,33 +1884,33 @@ class Language:
             return (self.bare("next", q) if q.bare else QUOTED_STOP.sub(r"\1", self.questions["next"].format(
                         clause=capitalized(self._clause(q.about, told)))),
                     stopped(capitalized(self._fill(
-                        self._told_as(q.other, told), q.other, state=None,
+                        self._told_as(q.other, told), q.other, state=None, asked=True,
                         fresh=self._first(fresh, q.other, q.about)))))
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
-            return (self._fill(self.questions["what"], q.about, state=None),
-                    capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")
+            return (self._fill(self.questions["what"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["what"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
-            return (self._fill(self.questions["first"], q.about, state=None),
-                    capitalized(self._fill(self.answers["first"], q.about, state=None)) + ".")
+            return (self._fill(self.questions["first"], q.about, state=None, asked=True),
+                    capitalized(self._fill(self.answers["first"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.WHO and f"who_{q.about.pred}" in self.questions:
             # a question of its own: «Хто сестра Тараса?», not «Хто — сестра Тараса?»
             return (capitalized(self._fill(self.questions[f"who_{q.about.pred}"], q.about,
-                                           state=None)),
+                                           state=None, asked=True)),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.WHO:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)*\}", "",
-                       self._told_as(q.about, told)), headless, state=None)
+                       self._told_as(q.about, told)), headless, state=None, asked=True)
             return (self.questions["who"].format(rest=without_subject),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
             return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.NAME:                  # «Як звати кота? — Вусик.»
-            return (capitalized(self._fill(self.questions["name"], q.about, state=None)),
-                    capitalized(self._fill(self.answers["name"], q.about, state=None)) + ".")
+            return (capitalized(self._fill(self.questions["name"], q.about, state=None, asked=True)),
+                    capitalized(self._fill(self.answers["name"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         who = q.about.arg("experiencer")

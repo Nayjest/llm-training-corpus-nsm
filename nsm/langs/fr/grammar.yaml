@@ -38,12 +38,32 @@
     # «la avait cachée»
     - ["\bla (ai|as|a|avait|avais)( pas| plus| jamais| toujours| encore| enfin)? (?!(?:pas|plus|jamais|toujours|encore|enfin|et|mais|puis|ou|aussi|ensuite|déjà|bien|tout|très|trop|souvent|ici|là)\b)([\wàâçéèêëîïôûù-]*[éiust])\b", "la \1\2 \3e"]
     # elision before a vowel or a mute h: «l'arbre», «d'Anne», «qu'il»,
-    # «j'ai», «n'a», «s'il»; not before «onze», «huit», «hibou», «haut»…
-    - ["(?<![\w-])([JjMmTtSsLlDdNn])e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)|y\b))", "\1'"]
-    - ["(?<![\w-])([Ll])a (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)))", "\1'"]
-    - ["(?<![\w-])((?:[Ll]ors|[Pp]uis|[Jj]us)?[Qq]u)e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)))", "\1'"]
+    # «j'ai», «n'a», «s'il», and before a name said with /i/: «qu'Yvonne»,
+    # «d'Ysaline» (not «Yann», «Youssef»); not before «onze», «huit»,
+    # «hibou», «haut»…
+    - ["(?<![\w-])([JjMmTtSsLlDdNn])e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)|y\b|Y[vs]))", "\1'"]
+    - ["(?<![\w-])([Ll])a (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)|Y[vs]))", "\1'"]
+    - ["(?<![\w-])((?:[Ll]ors|[Pp]uis|[Jj]us)?[Qq]u)e (?![oO]nz)(?=(?:[aeiouâàäéèêëîïôöûùüœæAEIOUÂÀÄÉÈÊËÎÏÔÖÛÙÜŒÆ]|[hH](?:abit|eur|erb|ier|istoir|iver|omm|onn|onor|orlog|ôpital|ôtel|uil|um|élic|ippo|irond|ect|adrien|ermine|ervé|ilaire|ilda|orace|ortense|ubert|ugo\b|uguette|éloïse|élèn|élén|enri\b|enriette)|Y[vs]))", "\1'"]
     - ["(?<![\w-])([Cc])e (?=(?:est|était|étaient)\b)", "\1'"]
     - ["(?<![\w-])([Ss])i (?=ils?\b)", "\1'"]
+    # «pas», «plus», «jamais» after «est» where a negation stands before it, the passé
+    # composé of an être verb: «n'est parti pas» → «n'est pas parti», «ne
+    # s'est fâché pas» → «ne s'est pas fâché»
+    - ["(?<![\w'])((?:n'|ne [mts]')est) ([\wàâçéèêëîïôûù-]+) (pas|plus|jamais)\b", "\1 \3 \2"]
+    # a plural subject that a template says in its own words, in a
+    # question or an answer about the text: the passé composé, as for a
+    # verb with a `perf` form («Est-ce que les enfants ont décidé de jouer
+    # au ballon ?», «Ils se sont mariés. Que s'est-il passé ensuite ?»)
+    - ["((?:[Ee]st-il vrai qu|[Ee]st-ce qu|[Pp]ourquoi est-ce qu|^Parce qu)(?:e |')[^.?!]*?)\bdécidèrent\b", "\1ont décidé"]
+    - ["((?:[Ee]st-il vrai qu|[Ee]st-ce qu|[Pp]ourquoi est-ce qu|^Parce qu)(?:e |')[^.?!]*?)\bse marièrent et devinrent\b", "\1se sont mariés et sont devenus"]
+    - ["((?:[Ee]st-il vrai qu|[Ee]st-ce qu|[Pp]ourquoi est-ce qu|^Parce qu)(?:e |')[^.?!]*?)\bse marièrent\b", "\1se sont mariés"]
+    - ["((?:[Ee]st-il vrai qu|[Ee]st-ce qu|[Pp]ourquoi est-ce qu|^Parce qu)(?:e |')[^.?!]*?)\bcélébrèrent\b", "\1ont célébré"]
+    - ["\bse marièrent et devinrent mari et femme(?=\. [Qq]ue s'est-il passé ensuite)", "se sont mariés et sont devenus mari et femme"]
+    - ["\bse marièrent(?=\. [Qq]ue s'est-il passé ensuite)", "se sont mariés"]
+    - ["\bcélébrèrent leur mariage(?=\. [Qq]ue s'est-il passé ensuite)", "ont célébré leur mariage"]
+    - ["^Ils se marièrent et devinrent mari et femme\.$", "Ils se sont mariés et sont devenus mari et femme."]
+    - ["^Ils se marièrent\.$", "Ils se sont mariés."]
+    - ["^Ils célébrèrent leur mariage\.$", "Ils ont célébré leur mariage."]
     # «au», «aux», «du», «des» for «à le», «à les», «de le», «de les»,
     # but not where «le», «les» is a pronoun before an infinitive («de le
     # chercher», «à les ranger»): an infinitive is a word in -er, -ir (a
@@ -74,6 +94,11 @@
     - ["(^|[.!?] )Du ([^.!?,]+?) était en haut", "\1En haut, il y avait du \2"]
     - ["(^|[.!?] )De la ([^.!?,]+?) était en haut", "\1En haut, il y avait de la \2"]
     - ["(^|[.!?] )De l'([^.!?,]+?) était en haut", "\1En haut, il y avait de l'\2"]
+    # a country named in the plural takes a plural verb: «Les États-Unis
+    # sont en Amérique du Nord»
+    - ["(?<![\w-])([Ll]es États-Unis) est\b", "\1 sont"]
+    - ["(?<![\w-])([Ll]es États-Unis) était\b", "\1 étaient"]
+    - ["(?<![\w-])([Ll]es États-Unis) se trouve\b", "\1 se trouvent"]
     # a space before «?», «!», «;» and a «:» that ends a phrase, and inside
     # guillemets: « Où est-il ? »; a template that writes them already
     # stays as it is, and «12:4», «=?» are not touched
@@ -311,7 +336,7 @@
     later: "L'horloge indique {now:nom}. Quelle heure sera-t-il dans {n:obj} ?"
     earlier: "L'horloge indique {now:nom}. Quelle heure était-il il y a {n:obj} ?"
     half_later: "L'horloge indique {now:nom}. Quelle heure sera-t-il dans {half_hour} ?"
-    between: "Combien d'heures y a-t-il entre {a:nom} et {b:nom} ?"
+    between: "Combien d'heures y a-t-il de {a:nom} à {b:nom} ?"
   # Calendar records (core/calendar.py): `days` from Monday, `months` from
   # January and `seasons` from winter, by case; `adj` is a season's
   # adjective for its months. `day` counts days with the numerals, `three`
@@ -981,6 +1006,9 @@
     surprised: {m: "Pourquoi est-ce que {a[nom]} a été surpris par ce que {b[nom]} a dit ?", f: "Pourquoi est-ce que {a[nom]} a été surprise par ce que {b[nom]} a dit ?"}
     # what one did first, and what a way was for (`first`, `purpose`)
     first_q: "Qu'est-ce que {a[nom]} a fait en premier ?"
+    # an answer tells a way again as the questions say it, in the passé
+    # composé: «Il est allé à la bibliothèque.», not «Il alla…»
+    answer_way: go_q
     first_a: "{pron} {go}."
     purpose: "Dans quel but est-ce que {a[nom]} {go} ?"
     errands:
@@ -1456,7 +1484,8 @@
     either: "Peut-on d'abord {a} et ensuite {b} ?"
     wants: "{a[nom]} veut {goal}. Pour cela, il faut {list}."
     has: "{a[nom]} a {list}."
-    which: "De quoi est-ce que {a[nom]} aura besoin pour {step} ?"
+    # asked so that the answer is the tool alone: «Un couteau.»
+    which: "Qu'est-ce qu'il faudra à {a[nom]} pour {step} ?"
     purpose: "À quoi servira {tool} à {a[nom]} ?"
     purpose_answer: "À {list}."
     need: "Est-ce que {a[nom]} aura besoin de {tool} ?"
@@ -2010,7 +2039,7 @@
     happy: {m: content, f: contente}
     together: {m: ensemble, f: ensemble}
     angry: {m: fâché, f: fâchée}
-    biggest: {m: le plus gros, f: la plus grosse}
+    biggest: {m: le plus grand, f: la plus grande}
     they: {m: ils, f: elles, any: ils}
 
   game:
@@ -2138,6 +2167,8 @@
   # plain one. The full stop goes after a closing quote.
   meaning:
     outside: true
+    # a question about a thing gets the euphony: «Qu'est-ce qu'un abri ?»
+    euphony: true
     define:
       - "Que signifie « {word} » ?"
       - "Que veut dire le mot « {word} » ?"
@@ -2605,7 +2636,7 @@
     decide_run: ["{agent:nom} {V:decided:agent} d'aller courir au parc chaque matin", "{agent:nom} {V:decided:agent} d'aller courir au bord de la rivière chaque matin"]
     hard_at_first: ["au début, c'était très dur pour {experiencer:obj}", "au début, se lever si tôt était très dur pour {experiencer:obj}"]
     run_month: "{agent:nom} {V:run:agent} chaque matin pendant tout un mois"
-    become_habit: "courir devint une habitude pour {experiencer:obj}"
+    become_habit: "courir {V:became} une habitude pour {experiencer:obj}"
     have_habit: "{experiencer:nom} {V:has_habit:experiencer} l'habitude de courir chaque matin"
     no_habit_now: "{experiencer:nom} ne {V:has_habit:experiencer} pas l'habitude de courir chaque matin"
     run_unthinking: "maintenant, {agent:nom} allait courir chaque matin sans même y penser"
@@ -2951,6 +2982,12 @@
   # revint ?»): no `order`, as a verb before a full subject with objects
   # after it is no French question.
   ask:
+    # a question about a text, and an answer that tells one of its events
+    # again, say an event in the passé composé, as people ask and answer:
+    # «Pourquoi est-ce qu'André a caché la poire ?» — «Parce que Marie a
+    # pris sa pomme.»; the narration keeps the passé simple, and a verb
+    # with no `perf` form keeps its `past`
+    tense: perf
     # what keeps «est-il vrai que»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:ne|n'|pas|plus|jamais|personne|rien|aucun|aucune|quand|et)\b"
   questions:
@@ -3221,7 +3258,7 @@
   unknown:
     where: "Où habite {name} ?"
   followup:
-    who: ["Qui {p} ?", "Lequel d'entre eux {p} ?", "Et qui {p} ?"]
+    who: ["Qui {p} ?", "Qui est-ce qui {p} ?", "Et qui {p} ?"]
     and: ["Et {name} ?", "Et pour {name} ?"]
     else: ["Qui d'autre ?", "Et qui d'autre ?"]
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
@@ -3283,7 +3320,7 @@
       day: ["Quel jour sommes-nous ?", "Quel jour de la semaine est-on aujourd'hui ?"]
       date: ["Quelle est la date d'aujourd'hui ?", "On est le combien aujourd'hui ?"]
       season: ["En quelle saison sommes-nous ?", "Quelle saison est-ce en ce moment ?"]
-    dont_know: ["Je ne sais pas.", "Je ne le sais pas."]
+    dont_know: ["Je ne sais pas.", "Je l'ignore."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

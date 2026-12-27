@@ -46,6 +46,10 @@
     - ["([Ww]enn [^,.!?„“]+, )ich (\w+)", "\1\2 ich"]
     # likewise after «dann», «danach»: «dann ging sie zum Bahnhof»
     - ["\b([Dd]ann|[Dd]anach) (er|sie) (?!und\b|oder\b|aber\b)([a-zäöüß]\w*)", "\1 \3 \2"]
+    # two feelings share one «war»: «Er war überrascht und traurig»,
+    # «…, weil er überrascht und traurig war»
+    - ["\b(war|waren) ((?:sehr )?(?:überrascht|traurig|bedrückt|froh|enttäuscht|erleichtert|wütend|müde)) und \1 (?=(?:sehr )?(?:überrascht|traurig|bedrückt|froh|enttäuscht|erleichtert|wütend|müde)\b)", "\1 \2 und "]
+    - ["\b((?:sehr )?(?:überrascht|traurig|bedrückt|froh|enttäuscht|erleichtert|wütend|müde)) (war|waren) und ((?:sehr )?(?:überrascht|traurig|bedrückt|froh|enttäuscht|erleichtert|wütend|müde)) \2\b", "\1 und \3 \2"]
     # a «wenn» clause after its main clause takes a comma: «Gefriert das
     # Wasser, wenn es kalt ist?»
     - ["(?<!\bund)(?<!\boder)(?<=[a-zäöüß]) (wenn es (?:kalt|warm|dunkel|hell) ist)", ", \1"]
@@ -79,8 +83,10 @@
     styles:
       - {first: "{first}", later: "{first}", weight: 8}
       - {first: "{first} {surname}", later: "{first}", weight: 5}
-      - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
-      - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
+      # an adult named by the surname is «Frau Wörz» or «Herr Seidler»,
+      # never the bare «Wörz»: plain German says a bare surname only of
+      # men, and the styles cannot tell the genders apart
+      - {first: "{first} {surname}", later: "{title} {surname}", weight: 3, adult: true}
       - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
     # a name said whole, its genitive on its end: «Anna Müllers», «Herrn
     # Fuchs'»; a title keeps its own form
@@ -519,7 +525,8 @@
   # one is answered, `seas` as a river flows into one.
   geography:
     capital: "{city} ist die Hauptstadt {country:gen}"
-    continent: "{country} ist ein Land {continent:in}"
+    # `is`: «ist», or «sind» for a plural name («die Vereinigten Staaten sind»)
+    continent: "{country} {country:is} ein Land {continent:in}"
     speaks: "{country:in} spricht man {language}"
     direction: "{a} liegt {dir} von {b}"
     # two directions from one city in one sentence (core/together.py)
@@ -533,7 +540,7 @@
     in_continent: "Liegt {city} {continent:in}?"
     farther: "Welche Stadt liegt weiter {dir}: {a} oder {b}?"
     ask_direction: "Liegt {a} {dir} von {b}?"
-    through: "Durch die Hauptstadt welches Landes fließt {river}?"
+    through: "Durch die Hauptstadt von welchem Land fließt {river}?"
     through_answer: "{country}"
     into: "Wohin mündet {river}?"
     which_river: "Welcher Fluss fließt durch {city}?"
@@ -568,7 +575,7 @@
       baghdad: {nom: Bagdad, in: in Bagdad}
       riyadh: {nom: Riad, in: in Riad}
       dhaka: {nom: Dhaka, in: in Dhaka}
-      ulaanbaatar: {nom: Ulaanbaatar, in: in Ulaanbaatar}
+      ulaanbaatar: {nom: Ulan Bator, in: in Ulan Bator}
       hanoi: {nom: Hanoi, in: in Hanoi}
       bangkok: {nom: Bangkok, in: in Bangkok}
       tripoli: {nom: Tripolis, in: in Tripolis}
@@ -590,56 +597,56 @@
       canberra: {nom: Canberra, in: in Canberra}
       wellington: {nom: Wellington, in: in Wellington}
     countries:
-      ukraine: {nom: die Ukraine, gen: der Ukraine, in: in der Ukraine, about: die Ukraine}
-      poland: {nom: Polen, gen: Polens, in: in Polen, about: Polen}
-      spain: {nom: Spanien, gen: Spaniens, in: in Spanien, about: Spanien}
-      britain: {nom: das Vereinigte Königreich, gen: des Vereinigten Königreichs, in: im Vereinigten Königreich, about: das Vereinigte Königreich}
-      france: {nom: Frankreich, gen: Frankreichs, in: in Frankreich, about: Frankreich}
-      germany: {nom: Deutschland, gen: Deutschlands, in: in Deutschland, about: Deutschland}
-      italy: {nom: Italien, gen: Italiens, in: in Italien, about: Italien}
-      usa: {nom: die Vereinigten Staaten, gen: der Vereinigten Staaten, in: in den Vereinigten Staaten, about: die Vereinigten Staaten}
-      argentina: {nom: Argentinien, gen: Argentiniens, in: in Argentinien, about: Argentinien}
-      brazil: {nom: Brasilien, gen: Brasiliens, in: in Brasilien, about: Brasilien}
-      japan: {nom: Japan, gen: Japans, in: in Japan, about: Japan}
-      china: {nom: China, gen: Chinas, in: in China, about: China}
-      korea: {nom: Südkorea, gen: Südkoreas, in: in Südkorea, about: Südkorea}
-      egypt: {nom: Ägypten, gen: Ägyptens, in: in Ägypten, about: Ägypten}
-      portugal: {nom: Portugal, gen: Portugals, in: in Portugal, about: Portugal}
-      croatia: {nom: Kroatien, gen: Kroatiens, in: in Kroatien, about: Kroatien}
-      sweden: {nom: Schweden, gen: Schwedens, in: in Schweden, about: Schweden}
-      norway: {nom: Norwegen, gen: Norwegens, in: in Norwegen, about: Norwegen}
-      austria: {nom: Österreich, gen: Österreichs, in: in Österreich, about: Österreich}
-      czechia: {nom: Tschechien, gen: Tschechiens, in: in Tschechien, about: Tschechien}
-      hungary: {nom: Ungarn, gen: Ungarns, in: in Ungarn, about: Ungarn}
-      romania: {nom: Rumänien, gen: Rumäniens, in: in Rumänien, about: Rumänien}
-      denmark: {nom: Dänemark, gen: Dänemarks, in: in Dänemark, about: Dänemark}
-      bulgaria: {nom: Bulgarien, gen: Bulgariens, in: in Bulgarien, about: Bulgarien}
-      turkey: {nom: die Türkei, gen: der Türkei, in: in der Türkei, about: die Türkei}
-      iran: {nom: der Iran, gen: des Iran, in: im Iran, about: den Iran}
-      iraq: {nom: der Irak, gen: des Irak, in: im Irak, about: den Irak}
-      saudi_arabia: {nom: Saudi-Arabien, gen: Saudi-Arabiens, in: in Saudi-Arabien, about: Saudi-Arabien}
-      bangladesh: {nom: Bangladesch, gen: Bangladeschs, in: in Bangladesch, about: Bangladesch}
-      mongolia: {nom: die Mongolei, gen: der Mongolei, in: in der Mongolei, about: die Mongolei}
-      vietnam: {nom: Vietnam, gen: Vietnams, in: in Vietnam, about: Vietnam}
-      thailand: {nom: Thailand, gen: Thailands, in: in Thailand, about: Thailand}
-      libya: {nom: Libyen, gen: Libyens, in: in Libyen, about: Libyen}
-      senegal: {nom: der Senegal, gen: des Senegal, in: im Senegal, about: den Senegal}
-      ghana: {nom: Ghana, gen: Ghanas, in: in Ghana, about: Ghana}
-      nigeria: {nom: Nigeria, gen: Nigerias, in: in Nigeria, about: Nigeria}
-      ethiopia: {nom: Äthiopien, gen: Äthiopiens, in: in Äthiopien, about: Äthiopien}
-      angola: {nom: Angola, gen: Angolas, in: in Angola, about: Angola}
-      mozambique: {nom: Mosambik, gen: Mosambiks, in: in Mosambik, about: Mosambik}
-      mexico: {nom: Mexiko, gen: Mexikos, in: in Mexiko, about: Mexiko}
-      cuba: {nom: Kuba, gen: Kubas, in: auf Kuba, about: Kuba}
-      jamaica: {nom: Jamaika, gen: Jamaikas, in: auf Jamaika, about: Jamaika}
-      costa_rica: {nom: Costa Rica, gen: Costa Ricas, in: in Costa Rica, about: Costa Rica}
-      colombia: {nom: Kolumbien, gen: Kolumbiens, in: in Kolumbien, about: Kolumbien}
-      venezuela: {nom: Venezuela, gen: Venezuelas, in: in Venezuela, about: Venezuela}
-      peru: {nom: Peru, gen: Perus, in: in Peru, about: Peru}
-      chile: {nom: Chile, gen: Chiles, in: in Chile, about: Chile}
-      uruguay: {nom: Uruguay, gen: Uruguays, in: in Uruguay, about: Uruguay}
-      australia: {nom: Australien, gen: Australiens, in: in Australien, about: Australien}
-      new_zealand: {nom: Neuseeland, gen: Neuseelands, in: in Neuseeland, about: Neuseeland}
+      ukraine: {nom: die Ukraine, gen: der Ukraine, in: in der Ukraine, about: die Ukraine, is: ist}
+      poland: {nom: Polen, gen: Polens, in: in Polen, about: Polen, is: ist}
+      spain: {nom: Spanien, gen: Spaniens, in: in Spanien, about: Spanien, is: ist}
+      britain: {nom: das Vereinigte Königreich, gen: des Vereinigten Königreichs, in: im Vereinigten Königreich, about: das Vereinigte Königreich, is: ist}
+      france: {nom: Frankreich, gen: Frankreichs, in: in Frankreich, about: Frankreich, is: ist}
+      germany: {nom: Deutschland, gen: Deutschlands, in: in Deutschland, about: Deutschland, is: ist}
+      italy: {nom: Italien, gen: Italiens, in: in Italien, about: Italien, is: ist}
+      usa: {nom: die Vereinigten Staaten, gen: der Vereinigten Staaten, in: in den Vereinigten Staaten, about: die Vereinigten Staaten, is: sind}
+      argentina: {nom: Argentinien, gen: Argentiniens, in: in Argentinien, about: Argentinien, is: ist}
+      brazil: {nom: Brasilien, gen: Brasiliens, in: in Brasilien, about: Brasilien, is: ist}
+      japan: {nom: Japan, gen: Japans, in: in Japan, about: Japan, is: ist}
+      china: {nom: China, gen: Chinas, in: in China, about: China, is: ist}
+      korea: {nom: Südkorea, gen: Südkoreas, in: in Südkorea, about: Südkorea, is: ist}
+      egypt: {nom: Ägypten, gen: Ägyptens, in: in Ägypten, about: Ägypten, is: ist}
+      portugal: {nom: Portugal, gen: Portugals, in: in Portugal, about: Portugal, is: ist}
+      croatia: {nom: Kroatien, gen: Kroatiens, in: in Kroatien, about: Kroatien, is: ist}
+      sweden: {nom: Schweden, gen: Schwedens, in: in Schweden, about: Schweden, is: ist}
+      norway: {nom: Norwegen, gen: Norwegens, in: in Norwegen, about: Norwegen, is: ist}
+      austria: {nom: Österreich, gen: Österreichs, in: in Österreich, about: Österreich, is: ist}
+      czechia: {nom: Tschechien, gen: Tschechiens, in: in Tschechien, about: Tschechien, is: ist}
+      hungary: {nom: Ungarn, gen: Ungarns, in: in Ungarn, about: Ungarn, is: ist}
+      romania: {nom: Rumänien, gen: Rumäniens, in: in Rumänien, about: Rumänien, is: ist}
+      denmark: {nom: Dänemark, gen: Dänemarks, in: in Dänemark, about: Dänemark, is: ist}
+      bulgaria: {nom: Bulgarien, gen: Bulgariens, in: in Bulgarien, about: Bulgarien, is: ist}
+      turkey: {nom: die Türkei, gen: der Türkei, in: in der Türkei, about: die Türkei, is: ist}
+      iran: {nom: der Iran, gen: des Iran, in: im Iran, about: den Iran, is: ist}
+      iraq: {nom: der Irak, gen: des Irak, in: im Irak, about: den Irak, is: ist}
+      saudi_arabia: {nom: Saudi-Arabien, gen: Saudi-Arabiens, in: in Saudi-Arabien, about: Saudi-Arabien, is: ist}
+      bangladesh: {nom: Bangladesch, gen: Bangladeschs, in: in Bangladesch, about: Bangladesch, is: ist}
+      mongolia: {nom: die Mongolei, gen: der Mongolei, in: in der Mongolei, about: die Mongolei, is: ist}
+      vietnam: {nom: Vietnam, gen: Vietnams, in: in Vietnam, about: Vietnam, is: ist}
+      thailand: {nom: Thailand, gen: Thailands, in: in Thailand, about: Thailand, is: ist}
+      libya: {nom: Libyen, gen: Libyens, in: in Libyen, about: Libyen, is: ist}
+      senegal: {nom: der Senegal, gen: des Senegal, in: im Senegal, about: den Senegal, is: ist}
+      ghana: {nom: Ghana, gen: Ghanas, in: in Ghana, about: Ghana, is: ist}
+      nigeria: {nom: Nigeria, gen: Nigerias, in: in Nigeria, about: Nigeria, is: ist}
+      ethiopia: {nom: Äthiopien, gen: Äthiopiens, in: in Äthiopien, about: Äthiopien, is: ist}
+      angola: {nom: Angola, gen: Angolas, in: in Angola, about: Angola, is: ist}
+      mozambique: {nom: Mosambik, gen: Mosambiks, in: in Mosambik, about: Mosambik, is: ist}
+      mexico: {nom: Mexiko, gen: Mexikos, in: in Mexiko, about: Mexiko, is: ist}
+      cuba: {nom: Kuba, gen: Kubas, in: auf Kuba, about: Kuba, is: ist}
+      jamaica: {nom: Jamaika, gen: Jamaikas, in: auf Jamaika, about: Jamaika, is: ist}
+      costa_rica: {nom: Costa Rica, gen: Costa Ricas, in: in Costa Rica, about: Costa Rica, is: ist}
+      colombia: {nom: Kolumbien, gen: Kolumbiens, in: in Kolumbien, about: Kolumbien, is: ist}
+      venezuela: {nom: Venezuela, gen: Venezuelas, in: in Venezuela, about: Venezuela, is: ist}
+      peru: {nom: Peru, gen: Perus, in: in Peru, about: Peru, is: ist}
+      chile: {nom: Chile, gen: Chiles, in: in Chile, about: Chile, is: ist}
+      uruguay: {nom: Uruguay, gen: Uruguays, in: in Uruguay, about: Uruguay, is: ist}
+      australia: {nom: Australien, gen: Australiens, in: in Australien, about: Australien, is: ist}
+      new_zealand: {nom: Neuseeland, gen: Neuseelands, in: in Neuseeland, about: Neuseeland, is: ist}
     continents:
       europe: {in: in Europa}
       asia: {in: in Asien}
@@ -858,7 +865,7 @@
   # has the forms the templates take: `sg`, `pl`, `neg`, `negpl`, `ask`,
   # and `rel`, `relpl` with the verb last, for «jeder, der …».
   logic:
-    rule: "Antworte nur auf Grundlage dessen, was gesagt wurde: Wenn daraus weder „ja“ noch „nein“ folgt, lautet die Antwort „das ist nicht bekannt“."
+    rule: "Antworte nur auf Grundlage dessen, was gesagt wurde: Wenn daraus weder „ja“ noch „nein“ folgt, lautet die Antwort „das wissen wir nicht“."
     all: "Jeder, der {p[rel]}, {q[sg]}."
     none: "Niemand, der {p[rel]}, {q[sg]}."
     some: "Manche von denen, die {p[relpl]}, {q[pl]}."
@@ -882,7 +889,7 @@
   # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
   # `kin` each relation by gender, in the forms the templates take.
   relation:
-    rule: "Antworte nur auf Grundlage dessen, was gesagt wurde: Wenn sich die Antwort daraus nicht ergibt, lautet sie „das ist nicht bekannt“."
+    rule: "Antworte nur auf Grundlage dessen, was gesagt wurde: Wenn sich die Antwort daraus nicht ergibt, lautet sie „das wissen wir nicht“."
     born: {m: wurde, f: wurde}
     before: "{a[nom]} {born} früher geboren als {b[nom]}."
     after: "{a[nom]} {born} später geboren als {b[nom]}."
@@ -2690,8 +2697,8 @@
     hard_at_first: ["es {V:be:experiencer} am Anfang schwer für {experiencer:obj}", "es {V:be:experiencer} am Anfang schwer für {experiencer:obj}, so früh aufzustehen"]
     run_month: "{agent:nom} {V:run:agent} einen ganzen Monat lang jeden Morgen"
     become_habit: "das Laufen {V:became:experiencer} für {experiencer:obj} zur Gewohnheit"
-    have_habit: "{experiencer:nom} {V:has_habit:experiencer} die Gewohnheit, jeden Morgen zu laufen"
-    no_habit_now: "{experiencer:nom} {V:has_habit:experiencer} nicht die Gewohnheit, jeden Morgen zu laufen"
+    have_habit: "{experiencer:nom} {V:has_habit:experiencer} jeden Morgen"
+    no_habit_now: "{experiencer:nom} {V:has_habit:experiencer} nicht jeden Morgen"
     run_unthinking: "{agent:nom} {V:run:agent} jetzt jeden Morgen, ohne auch nur darüber nachzudenken"
     run_ten: "{agent:nom} {V:ran_through:agent} im Herbst zum ersten Mal zehn Kilometer"
     feel_proud: "{experiencer:nom} {V:was_proud:experiencer}"
@@ -2736,7 +2743,7 @@
     know_pay: "{experiencer:nom} {V:know:experiencer}, dass man im Zentrum mehr verdiente"
     want_near: ["{experiencer:nom} {V:want:experiencer} näher bei der kleinen Tochter sein", "{experiencer:nom} {V:want:experiencer} Zeit für die kleine Tochter haben"]
     choose_near: "{agent:nom} {V:chose:agent} die Stelle in der Nähe von zu Hause"
-    walk_work: "{agent:nom} {V:walked_to:agent} jetzt zur Arbeit und {V:picked_up:agent} jeden Tag die Tochter vom Kindergarten ab"
+    walk_work: "{agent:nom} {V:walked_to:agent} jetzt zu Fuß zur Arbeit und {V:picked_up:agent} jeden Tag die Tochter vom Kindergarten"
     want_save: ["{experiencer:nom} {V:want:experiencer} für ein Auto sparen", "{experiencer:nom} {V:want:experiencer} für eine neue Wohnung sparen"]
     choose_centre: "{agent:nom} {V:chose:agent} die Stelle im Zentrum"
     bus_work: "{agent:nom} {V:rode:agent} jetzt jeden Tag mit dem Bus zur Arbeit"
@@ -2983,7 +2990,7 @@
     have_two: "{holder:nom} {V:have:holder} {theme:obj} und {second:obj}"
     all_in_n: "{place:at} {V:be:theme} {theme:nom:num}, und alle waren {theme:pred:adj}"
     take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
-    is_kind: "{theme:nom:kind} ist eine Art {kind:nom:kind}"
+    is_kind: "{theme:nom} {V:be:theme} eine Art {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_half: "{agent:nom} {V:give:agent} {recipient:dat} die Hälfte der {patient:pl:kind}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
@@ -3345,7 +3352,7 @@
   # `language` and `river`
   known:
     capital: ["Was ist die Hauptstadt von {country}?", "Welche Stadt ist die Hauptstadt von {country}?", "Wie heißt die Hauptstadt von {country}?", "Nenne die Hauptstadt von {country}.", "Sag mir, was die Hauptstadt von {country} ist."]
-    capital_of: ["Von welchem Land ist {city} die Hauptstadt?", "{city} ist die Hauptstadt welches Landes?", "Welches Land hat {city} als Hauptstadt?", "Wessen Hauptstadt ist {city}?", "Sag mir, von welchem Land {city} die Hauptstadt ist."]
+    capital_of: ["Von welchem Land ist {city} die Hauptstadt?", "{city} ist die Hauptstadt von welchem Land?", "Welches Land hat {city} als Hauptstadt?", "Welches Land hat die Hauptstadt {city}?", "Sag mir, von welchem Land {city} die Hauptstadt ist."]
     capital_of_answer: "{country}"
     continent: ["Auf welchem Kontinent liegt {city}?", "Auf welchem Kontinent ist {city}?", "Wo liegt {city}, auf welchem Kontinent?", "Sag mir, auf welchem Kontinent {city} liegt.", "{city} liegt auf welchem Kontinent?"]
     language: ["Welche Sprache spricht man {city:in}?", "Welche Sprache wird {city:in} gesprochen?", "Welche Sprache sprechen die Menschen {city:in}?", "Sag mir, welche Sprache man {city:in} spricht.", "Was für eine Sprache spricht man {city:in}?"]
@@ -3361,7 +3368,7 @@
     then:
       continent: ["Und auf welchem Kontinent liegt das?", "Und auf welchem Kontinent ist das?"]
       language: ["Und welche Sprache spricht man dort?", "Und welche Sprache wird dort gesprochen?"]
-      capital_of: ["Und von welchem Land ist das die Hauptstadt?", "Und welches Landes Hauptstadt ist das?"]
+      capital_of: ["Und von welchem Land ist das die Hauptstadt?", "Und welches Land hat diese Stadt als Hauptstadt?"]
     elsewhere:
       canada: {nom: Kanada}
       india: {nom: Indien}
@@ -3385,7 +3392,7 @@
   about:
     ask: ["Erzähl mir etwas über {about}.", "Was kannst du über {about} sagen?", "Was weißt du über {about}?"]
     country_case: nom
-    country: "{country} ist ein Land {continent:in}. Die Hauptstadt ist {city}, und man spricht dort {language}."
+    country: "{country} {country:is} ein Land {continent:in}. Die Hauptstadt ist {city}, und man spricht dort {language}."
     living: "{said}: {pron} {does}"
     pron: {m: er, f: sie, n: es}
     does: {grow: wächst, water: braucht Wasser}
