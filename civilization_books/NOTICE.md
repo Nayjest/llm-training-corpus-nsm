@@ -33,7 +33,8 @@ and evaluation procedure.
 
 ## Additional editions
 
-See the [coverage review](COVERAGE.md), [reading guide](READING.md) and
+See the [original targets](civilization_books.md), [coverage review](COVERAGE.md),
+[reading guide](READING.md), [sampling results](SAMPLING.md) and
 [edition catalog](quality/catalog.tsv). Only the training manifest is
 selected by the two book configs. Other texts under study/ have their
 own [study index](quality/study.jsonl) and are excluded by default.

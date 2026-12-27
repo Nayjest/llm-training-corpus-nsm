@@ -60,8 +60,8 @@ done
 ## Input measurements
 
 The [quality-filtered training index](../../civilization_books/quality/training.jsonl) yielded 291
-documents from 188 books. Of 168,113 chunks, 168,069 contain a word
-and 64–510 content tokens. We reserved 3,371 and left 164,698 for
+documents from 188 books. Of 167,223 chunks, 167,178 contain a word
+and 64–510 content tokens. We reserved 3,354 and left 163,824 for
 sampling. Tokens per word exclude separators. For NSM we counted
 train records that fit, and for books we counted the whole selected
 text before the minimum length filter. See [measurements and hashes](book-costs.json).
@@ -69,7 +69,7 @@ text before the minimum length filter. See [measurements and hashes](book-costs.
 | language | NSM tokens/word | book tokens/word | ratio | usable chunks | held out | NSM dropped |
 |---|---:|---:|---:|---:|---:|---:|
 | de | 3.10 | 3.17 | 1.02 | 99.983% | 232 | 215 |
-| en | 1.85 | 2.30 | 1.24 | 99.973% | 1,984 | 61 |
+| en | 1.85 | 2.28 | 1.24 | 99.971% | 1,967 | 61 |
 | es | 1.90 | 2.25 | 1.18 | 99.990% | 203 | 62 |
 | fr | 2.94 | 2.92 | 0.99 | 99.984% | 369 | 374 |
 | pl | 2.19 | 2.70 | 1.24 | 100.000% | 295 | 58 |
