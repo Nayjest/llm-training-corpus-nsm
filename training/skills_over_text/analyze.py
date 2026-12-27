@@ -131,6 +131,9 @@ def one(run_dir: Path) -> dict | None:
         p = pooled(numbers, ("valid", "probe"), lambda name, g=group: name == g)
         r[f"{group}_bpc"], r[f"{group}_acc"] = p["bpc"], p["acc"]
     r["number_acc"] = pooled(numbers, ("valid", "probe"), lambda name: name == "number answers")["acc"]
+    for split in ("valid", "probe"):        # apart: the skill stream drew the probe's held-out facts
+        r[f"number_{split}"] = pooled(numbers, (split,), lambda name: name == "number answers")["acc"]
+    r["probe_arithmetic"] = pooled(types, ("probe",), lambda name: name == "arithmetic")["acc"]
     skills = last.get("skills")
     if skills:
         acc = skills["accuracy"]
@@ -275,6 +278,23 @@ def tables(R: dict, alone: dict[str, float]) -> list[str]:
             bpcs = " / ".join(f"{mean(paired(R, arm, other, f'{g}_bpc', 1000)):+.2f}" for g in ("digits", "words", "none"))
             md.append(f"| `{arm.removeprefix('qwen3-')}` | `{other.removeprefix('qwen3-')}` | "
                       f"{', '.join(f'{x:+.1f}' for x in gain)} | {mean(gain):+.1f} | {accs} | {bpcs} |")
+    md += [""]
+    md += ["## Number answers by split", "",
+           "The skill stream drew the facts the probe holds out of the text (3 + 4, 2 + 6, 6 × 7 and their "
+           "inverses), in digits and in words: it kept only nsm's own split. So the probe's number answers of "
+           "an arm with skills partly recall those facts; valid's do not hold them. An arm minus text alone, "
+           "points, mean ± sd over seeds; probe arithmetic is right answers of the control and of the arm.", "",
+           "| arm | valid number answers | probe number answers | probe arithmetic |", "|---|---:|---:|---|"]
+    for arm in ("qwen3-s-r8k", "qwen3-s-r32k", "qwen3-s-r128k", "qwen3-s-r8k-words", "qwen3-s-r32k-words",
+                "qwen3-s-r128k-words", "qwen3-s-r32k-scr", "qwen3-s-r32k-e20", "qwen3-s-r32k-e20-words-gated",
+                "qwen3-s-r128k-e20-words-gated", "qwen3-s-r128k-e30-words-gated", "qwen3-s-r128k-e40-words-gated"):
+        ctrl = control_of(arm)
+        if arm not in R or ctrl not in R:
+            continue
+        arith = f"{100 * mean([r['probe_arithmetic'] for r in R[ctrl].values()]):.1f} → " \
+                f"{100 * mean([r['probe_arithmetic'] for r in R[arm].values()]):.1f}"
+        md.append(f"| `{arm.removeprefix('qwen3-')}` | {pm(paired(R, arm, ctrl, 'number_valid', 100), 1)} | "
+                  f"{pm(paired(R, arm, ctrl, 'number_probe', 100), 1)} | {arith} |")
     md += [""]
     md += ["## Skills never passed, in any seed", ""]
     for arm in ("qwen3-s-r128k", "qwen3-s-r128k-words", "qwen3-xs-r128k", "qwen3-s-r128k-e20-words-gated",

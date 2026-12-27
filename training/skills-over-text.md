@@ -39,6 +39,15 @@ what I expected before the runs.
 
 ![What the skills cost the text, and what they do to answers that say a number](skills_over_text/figures/cost_and_transfer.svg)
 
+**A correction (F31).** "Number answers" and "probe answers" below pool
+the valid and probe splits. The skill stream drew the facts the probe
+holds out of the text (3 + 4, 2 + 6, 6 × 7), so the probe part of every
+arm with skills partly recalls trained facts. On valid alone, which
+holds no such facts, problems in words add 4.4 and 6.8 points of number
+answers at 10 epochs (32,000 and 128,000 records a skill), digits −0.7
+and −6.4, and the recipe at 20–40 epochs −0.6 to +0.6. See "Number
+answers by split" in [results.md](skills_over_text/results.md).
+
 1. **How much.** At S, 10 epochs of text, 8,000 / 32,000 / 128,000
    records a skill pass 41 / 58 / 68 of the 79 skills. A skill passes
    at a median of 3,700–8,400 records, about 14 times fewer than the

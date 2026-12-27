@@ -2,7 +2,7 @@
 
 *Draft. Every number comes from the result files of the experiments it
 names; [RESULTS.md](RESULTS.md) has the same findings as eighteen practical
-rules, and [README.md](README.md) indexes them (F1–F30).*
+rules, and [README.md](README.md) indexes them (F1–F31).*
 
 ## Abstract
 
@@ -33,8 +33,11 @@ never recurs, and a small fixed pool. Added on top of a general 8.9M
 model's four-language text, a skill passes after a median of a few
 thousand records, about 14 times fewer than at 0.8M alone. With twice
 the text the skills cost it nothing. Problems written in words as well
-as digits raise the text's answers that say a number by 7–10 points;
-problems in digits alone do not. Together, twice the text, a strict
+as digits raise the text's valid answers that say a number by 4–7 points
+at 10 epochs of text, and by nothing at 20–40 epochs, where text alone
+catches up; problems in digits alone do not. (Larger gains on the probe
+were partly recall: the skill stream also drew the facts the probe holds
+out of the text.) Together, twice the text, a strict
 mastery gate and problems in words pass 71 of 79 skills at 128,000
 records a skill, for about 1% of the text's bits per character and no
 answers lost. With three times the text they cost nothing: 69 skills
@@ -327,6 +330,20 @@ three seeds, against text alone at the same epochs (F22, F24–F28):
 | 128,000, digits and words, gated | 30 | 69.0 | **−5.3** | +0.2 | +2.3 |
 | 128,000, digits and words, gated | 40 | 69.0 | **−11.5** | +0.1 | +2.7 |
 
+**A correction to the last column.** It pools the valid and probe splits.
+The skill stream drew the facts the probe holds out of the text (3 + 4,
+2 + 6, 6 × 7 and their inverses) in digits and in words: it kept only
+the corpus's split of its own problems (F31). An arm's probe answers
+therefore partly recall facts it was trained on. On valid alone, which
+holds no such facts, problems in words add 4.4 and 6.8 points at 32,000
+and 128,000 records a skill at 10 epochs, problems in digits −0.7 and
+−6.4. At 20–40 epochs the recipe's rows add −0.6 to +0.6. The probe's
+arithmetic rises from 24.5% to 92.6% at 10 epochs and from 54.0% to
+96.5% at 30, mostly on those facts. The stream now leaves the probe's
+facts out. The points below read the pooled numbers; their valid parts
+are in `training/skills_over_text/results.md` ("Number answers by
+split").
+
 Eight things follow:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
@@ -335,10 +352,11 @@ Eight things follow:
   epochs of text, 32,000 records a skill cost 4.3 thousandths of a bit
   (2% of 0.192). At 20 epochs they cost nothing, and the 20 epochs alone
   add 3.3 points of answers.
-- **Problems in words transfer to the text's numbers.** The gain is on
-  records that say numbers in words: +3.0 points of their answers at
-  32,000, against −0.1 on records with no number. Problems in digits do
-  not transfer.
+- **Problems in words transfer to the text's numbers, at 10 epochs.**
+  On valid alone they add 4.4 and 6.8 points of the answers that say a
+  number at 32,000 and 128,000 records a skill. Problems in digits do not
+  transfer. With 20 epochs of text or more, text alone answers as well,
+  and the gain on valid is gone.
 - **Wrong answers transfer too.** The control with every answer wrong
   costs 3.3 points of number answers. Measured against it alone, the
   digits arm would seem to transfer by 3.5 points.
@@ -348,7 +366,8 @@ Eight things follow:
   of any arm. It costs the text 2.2 thousandths of a bit, against 19.5
   at 10 epochs, and loses no answers. Against text alone at 10 epochs
   it gets 3.2 points more of the text's answers right, and 15.9 more of
-  the answers that say a number. Twice the text alone already lifts those from 60.4% to
+  the answers that say a number, pooled with the probe (on valid, against
+  text alone at 20 epochs, +0.6). Twice the text alone already lifts those from 60.4% to
   73.1%, so the words add less on top of it (+3.2).
 - **With more text the skills cost nothing.** Text alone answers more
   with every epoch but models the text worse: from 10 to 40 epochs its
@@ -452,8 +471,10 @@ What is new here, and what confirms known work:
   the BPE result here confirms it on a general model's tokenizer.
 - **Transfer to text through shared notation** (section 3.6). Symbolic
   data in digits leaves a small model's natural text as it is (F10). The
-  same problems also written in words raise its answers that say a number
-  by 7–10 points. A scrambled-answer control is not neutral for text: wrong
+  same problems also written in words raise its valid answers that say a
+  number by 4–7 points at 10 epochs of text, and by nothing once the text
+  is read 20 times or more. The probe's larger gains were partly recall
+  of facts the skill stream also drew (F31). A scrambled-answer control is not neutral for text: wrong
   answers lower those answers by 3 points. Transfer from synthetic
   arithmetic to language is usually sought in larger models with
   pre-training on real text (Razeghi et al. 2022 relate arithmetic to term
