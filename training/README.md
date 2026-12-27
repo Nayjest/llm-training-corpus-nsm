@@ -286,6 +286,31 @@ expression in digits alone is worked out in English in a Ukrainian chat
 («2 * 2 = 4, 2 + 4 = 6. So it's 6.»), as digits say nothing of the
 language.
 
+On datasets 0.18.0, which has records in two languages
+([translation](../docs/proposals/translation.md), #416–#419) and #418's
+numbers in words, `qwen3-s-c-e10` and `qwen3-m-c-e10` are the same two
+configs as the 0.17.0 runs had them: 10 epochs, no skills recipe. One
+change could not be avoided: since #414 every digit is a token of its
+own. [`cloud-translate.yml`](cloud-translate.yml) trained them on two
+RTX 3090s for $0.24 in all. The bench has 40 more cases, `translate`,
+ten a language, and the 0.17.0 runs are benched again on all 495. Valid
+and probe are each release's own, so the corpus columns compare only
+roughly: 0.18.0's hold the translation records too.
+
+| run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases | `translate` cases |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c, 0.17.0](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 81.9% | 77.9% | 64.8% | 63.9% | 205/495 | 216/495 | 60/120 | 4/40 |
+| [qwen3-s-c-e10, 0.18.0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 81.8% | 77.9% | 62.2% | 62.5% | 211/495 | 222/495 | 63/120 | 11/40 |
+| [qwen3-m-c, 0.17.0](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/) | 86.3% | 83.2% | 70.1% | 70.7% | 237/495 | 234/495 | 74/120 | 4/40 |
+| [qwen3-m-c-e10, 0.18.0](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s0/) | 85.3% | 80.9% | 66.2% | 66.5% | 218/495 | 230/495 | 70/120 | 11/40 |
+
+On the 0.17.0 runs, only the four cases where a chat switches language pass. Both new models now pass 11 of the 40 `translate` cases.
+
+- **The language.** The models now reply in the language a request names: «Як сказати англійською «кіт»?» gets "Candy." from M, and «Як перекласти «Хто знайшов гаманець?» польською?» gets «Kto znalazł portfel?» from S, which is right.
+- **What they say.** The words and the content are still mostly wrong. A text to translate gets a story of the model's own in the target language. A question asked in another language than its text («Anna had a cat. She gave it to Adam.» / «Хто тепер має кота?») is answered with the wrong person.
+- **The rest of the bench.** S gains 6 questions on the whole bench. M loses 19 in the template and 4 in the corpus layout, most of them in reasoning about stories: `plan` 16→9, `time` 14→8, `why` 18→13 of 20. In the template it loses one to two points on valid and probe.
+- **Why M fell is not settled.** There is one seed each, the digits are tokenized differently, and the release also changed numbers in words. Training the e10 configs on 0.17.0 with the tokenizer that splits digits would tell these apart.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -570,4 +595,6 @@ training.report` draws them all again.
 | [2026-12-17_qwen3-s-sym-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.4% | 124/327 |
 | [2026-12-21_qwen3-m-c_d0.17.0_s0](runs/2026-12-21_qwen3-m-c_d0.17.0_s0/) | 17.3M | 0.17.0 | 27 | 0.224 | 70.1% | 70.7% | 229/455 |
 | [2026-12-21_qwen3-s-c_d0.17.0_s0](runs/2026-12-21_qwen3-s-c_d0.17.0_s0/) | 8.9M | 0.17.0 | 18 | 0.234 | 64.8% | 63.9% | 212/455 |
+| [2026-12-27_qwen3-m-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-m-c-e10_d0.18.0_s0/) | 17.3M | 0.18.0 | 43 | 0.223 | 66.2% | 66.5% | 230/495 |
+| [2026-12-27_qwen3-s-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-s-c-e10_d0.18.0_s0/) | 8.9M | 0.18.0 | 20 | 0.231 | 62.2% | 62.5% | 222/495 |
 <!-- runs:end -->
