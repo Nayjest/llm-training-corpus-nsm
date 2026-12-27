@@ -2,9 +2,13 @@
 
     python -m training.skills_over_text.held_facts <run> [<run> ...] [--weights best]
 
-Train never shows 3 + 4 = 7, 2 + 6 = 8 or 6 × 7 = 42 in any form
-(`nsm/release.py`, `PROBE`); the probe asks them, 80 `arithmetic` records
-a language, 26 in digits and 54 in words. Each is asked in the chat
+The release holds 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 out of its train
+records (`nsm/release.py`, `PROBE`); the probe asks them, 80 `arithmetic`
+records a language, 26 in digits and 54 in words. They are not held out
+of training altogether: the skill stream draws them (`add_small`,
+`mul_table`, `sub_small` and their kinds in words), and train shows them
+inside the steps of other records, so a run with skills is asked facts
+it has seen. Each is asked in the chat
 template twice: as the probe asks it, and with the sentence that asks
 for the problem in digits first after the question (datasets 0.18.0's
 `via` form: «Помнож десять на чотири. Спершу запиши цифрами.» →

@@ -274,13 +274,17 @@ chat template, against `qwen3-s-c` as #411 trained it (10 epochs, no skills,
 | valid / probe | 81.9% / 77.9% | 81.6% / 78.9% |
 | skills passing, of 104 kinds | 3 | 51 |
 | bench, of 495 | 205 | 205 |
-| the probe's held-out facts in digits: as asked / digits first | 23 / 4 of 104 | 65 / 61 of 104 |
+| the probe's facts in digits: as asked / digits first | 23 / 4 of 104 | 65 / 61 of 104 |
 | … in words: as asked / digits first | 31 / 20 of 216 | 27 / 142 of 216 |
 
-The held-out facts (3 + 4, 2 + 6, 6 × 7, never in train) are asked by
+The probe's facts (3 + 4, 2 + 6, 6 × 7) are asked by
 `skills_over_text/held_facts.py`, plainly and with «Write it in digits
 first.» after the question, the form datasets 0.18.0's kinds in words
-answer in. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
+answer in. They are held out of the release's records, not out of
+training: the skill stream draws them (`add_small`, `mul_table`,
+`sub_small` and their kinds in words, 2–5% of their records), and the
+release's train shows them inside the steps of other records. So these
+rows measure recall of facts the run saw, not transfer to unseen ones. Of its 30.4 minutes, 14.5 were training (14.2 steps a second),
 2.2 checks, 3.2 waits for the next skill records, and 9 the chat phase
 laying all 1.35 million pool records out in the template to read 13,000
 rows. So layout variants are now encoded in batches (the same ids, 5.6
