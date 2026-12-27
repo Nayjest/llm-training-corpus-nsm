@@ -17,7 +17,7 @@ from nsm import validate
 from nsm.core import clock
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Clock(unittest.TestCase):

@@ -22,7 +22,7 @@ from nsm.core import numbers
 from nsm.core.numbers import Expr, Question
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Writing(unittest.TestCase):

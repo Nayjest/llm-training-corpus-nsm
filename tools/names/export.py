@@ -53,7 +53,8 @@ HEAD = {
 # itself. Sources: tools/names/SOURCES.md.
 """,
 }
-LANGUAGE = {"en": "English", "es": "español", "pl": "polski", "uk": "українська"}
+LANGUAGE = {"en": "English", "es": "español", "pl": "polski", "uk": "українська",
+            "de": "Deutsch", "fr": "français"}
 
 
 def scalar(text: str) -> str:

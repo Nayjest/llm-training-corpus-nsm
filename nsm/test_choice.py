@@ -21,7 +21,7 @@ from collections import Counter
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 SEEDS = 40
 SCENARIOS = ("day_off", "made_to_work", "swim_sign", "choose_job")
 

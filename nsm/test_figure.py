@@ -25,7 +25,7 @@ from nsm.core import figure, names
 from nsm.core.figure import Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 MARTA, PETRO = 43, 6          # «Марта» and «Петро» in uk names.yaml
 

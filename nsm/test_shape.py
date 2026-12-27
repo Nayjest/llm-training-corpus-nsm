@@ -19,7 +19,7 @@ from nsm import audit, validate
 from nsm.core import shape
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 M = shape.Mark
 
 

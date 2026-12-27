@@ -209,7 +209,7 @@ class Retold(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library = Library.load()
-        cls.langs = {code: Language.load(code) for code in ("uk", "en", "es", "pl")}
+        cls.langs = {code: Language.load(code) for code in tuple(Language.available())}
 
     def scene(self, name: str, seed: int = 0):
         return generate(self.library, random.Random(seed), name)

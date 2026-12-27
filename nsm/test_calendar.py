@@ -19,7 +19,7 @@ from nsm import validate
 from nsm.core import calendar
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Calendar(unittest.TestCase):

@@ -20,7 +20,7 @@ from nsm import audit, validate
 from nsm.core import chain, game, pebbles
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 def board(*rows: str) -> dict:

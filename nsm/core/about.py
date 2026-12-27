@@ -151,7 +151,7 @@ def cards() -> tuple[str, ...]:
     form, whose reply has LINES sentences in every language, and named
     in each language's own script: «ASCII» is a name of code, no chat
     kind's word in Ukrainian (nsm/test_language.py)."""
-    codes = ("uk", "en", "es", "pl")
+    codes = Language.available()
     named = [{e.id: e for e in meaning.entries(c) if e.index == 0 and e.about} for c in codes]
     found = []
     for e in meaning.entries("en"):

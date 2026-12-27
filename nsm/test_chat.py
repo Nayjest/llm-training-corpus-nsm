@@ -23,9 +23,10 @@ from unittest import mock
 
 from nsm.chat import corpus_of, export, messages_of, messages_of_prompt, prompt_of, system_lines_for
 from nsm.core import yamlio
+from nsm.core.realize import Language
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 PQ = "Kate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n< Because she gave it."
 QP = "> Who left the cup at home?\nKate left the cup at home and went away.\n< Kate."

@@ -89,13 +89,16 @@ Then run the release and `python -m nsm.concepts --audit --draw`. The levels and
 
 A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`, and two lists of names it may have: `first_names.yaml` and `surnames.yaml`.
 
-1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself.
+1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself, and so do the generator, the release, `nsm.diff`, `nsm.chat` and the tests.
 2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place (`names.gender`): a couple in `story.py`, and the people of every record type that draws them. `python -m nsm.audit` checks the order.
    The names a record's people are called by come from `first_names.yaml` and `surnames.yaml`, which `tools/names/export.py` writes from public lists with their forms, and from `naming` in `grammar.yaml`: the styles, titles and euphony ([People and their names](languages.md#people-and-their-names)). Without the two files a language names its people from `names.yaml`, as before.
-3. **Add code where the data cannot say it.** Today that is these places:
-   - the plural of a counted noun, in `Language.plural` (`nsm/core/realize.py`), which knows uk and pl and treats every other language like English;
-   - word stems for the held-out words, in `nsm/release.py` (`stem`);
-   - the definitions of the concept cards: English reads the NSM explication itself, and every other language says it in `definitions.yaml` (`nsm/core/meaning.py`).
+3. **Say in `grammar.yaml` what other languages leave to the defaults:**
+   - `plural`: the plural categories of a whole number, first rule a number matches (`is`, `mod10`, `mod100`, `not_mod100`); none — "one" for 1, else "other". Ukrainian and Polish have `one`, `few`, `many`, French counts 0 as one;
+   - `stem_cut`: how many letters a held-out word loses to find its other forms in `nsm/release.py` (`stem`); 2 by default, English 0;
+   - `determiner`: articles by gender, or by case and then gender («einen», «einem»), with an optional `first_not` («keinen»); a declension may end otherwise after each article (`nom.first`, `nom.later`, `nom.bare`: «ein roter», «der rote»);
+   - `word_order: v2` for a verb-second language (German): a verb form puts what follows `~` at its clause's end («hatte ~versteckt», «hob ~+auf»), and a connective's template puts `⇄` before `{s}` to put the verb before the subject («dann ⇄{s}») or `⇥` to put it last («, weil ⇥{s}»). See [Rendering](rendering.md#verb-second-order).
+
+   The definitions of the concept cards are still code: English reads the NSM explication itself, and every other language says it in `definitions.yaml` (`nsm/core/meaning.py`).
 4. **Run `python -m nsm.audit --lang <code>`** until it reports nothing missing. Then read a few hundred stories of every type: only the structure is checked by machine.
 
 The Ukrainian layered dictionary and its closure check exist for `uk` only. See [Languages and the dictionary](languages.md).

@@ -23,7 +23,7 @@ from nsm.core import relation, names
 from nsm.core.realize import Language
 from nsm.core.relation import Fact, Question, Record
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

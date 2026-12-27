@@ -22,7 +22,7 @@ import unittest
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 SEEDS = 40
 SCENARIOS = ("found_wallet", "doctor_duty", "fair_pay", "friend_stole")
 

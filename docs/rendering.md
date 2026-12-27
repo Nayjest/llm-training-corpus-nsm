@@ -37,6 +37,28 @@ even after «?» («¿Dónde está?».); Ukrainian and Polish put no stop after
 a quote that ends in «?» or «!». The comma where two conjunctions meet
 is set there as well: «Чи правда, що, коли тепло, лід тане?».
 
+### Verb-second order
+
+German puts the finite verb second in a main clause, first in a yes-no
+question and last in a subordinate clause, and the rest of the verb at
+the clause's end. A grammar with `word_order: v2` gets this before the
+euphony, from three marks in the data:
+
+- a verb form puts what follows `~` at the end of its clause: «hatte
+  ~versteckt» says «Er hatte den Ball versteckt»; `~+` is a particle
+  glued to the verb when the verb goes last: «hob ~+auf» says «Er hob
+  den Ball auf» and «…, weil er den Ball aufhob»;
+- `⇄` before a connective's `{s}` puts the verb before the subject:
+  «dann ⇄{s}» says «Dann hob er den Ball auf», «⇄{s}?» says «Hatte er
+  den Ball versteckt?»;
+- `⇥` before `{s}` puts the verb last: «, weil ⇥{s}», «, dass ⇥{s}».
+
+A template names the subject first and the verb right after it; the
+engine marks both while it fills the template and moves them once the
+connective is known (`Language._ordered`). The marks work where the
+story engine fills a template; the plain format strings of the other
+record types are written in their final order.
+
 ## The discourse layer
 
 On top of that sits a small discourse layer ([principles](../PRINCIPLES.md) 14–16). The

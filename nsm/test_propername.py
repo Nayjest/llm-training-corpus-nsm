@@ -19,7 +19,7 @@ from nsm.core import names, propername
 from nsm.core.propername import Person, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 
 

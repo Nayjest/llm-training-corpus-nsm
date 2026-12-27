@@ -17,7 +17,7 @@ from nsm.core.realize import Language
 from nsm.core.story import Library, generate
 from nsm.validate import typed_back
 
-LANGS = ("uk", "en", "es", "pl")
+LANGS = tuple(Language.available())
 
 
 class Typos(unittest.TestCase):

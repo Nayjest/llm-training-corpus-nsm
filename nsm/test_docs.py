@@ -31,11 +31,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from nsm.core.realize import Language
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = [ROOT / "README.md", ROOT / "datasets" / "README.md",
         *sorted((ROOT / "docs").glob("*.md"))]
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
 CUT = re.compile(r"^\s*(?:\.\.\.|…)\s*$", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")

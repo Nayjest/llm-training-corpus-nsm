@@ -16,7 +16,7 @@ from nsm import audit, validate
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Concept, Library, generate
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 
 
 class Naming(unittest.TestCase):

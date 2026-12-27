@@ -22,7 +22,7 @@ from nsm.core.kinds import ONE_PASS
 from nsm.core.realize import Language
 from nsm.core.story import Concept, Entity, Library, Prop, generate, seeded
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 GLAGOLITIC = re.compile("[Ⰰ-ⱟ]")
 
 

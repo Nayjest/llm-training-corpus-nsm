@@ -27,7 +27,7 @@ from nsm.core import names, spelling
 from nsm.core.realize import Language
 from nsm.core.spelling import Record
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

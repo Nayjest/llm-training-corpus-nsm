@@ -18,7 +18,7 @@ from nsm import audit, chat, validate
 from nsm.core import symbolic
 from nsm.core.realize import Language
 
-LANGS = ("en", "uk", "es", "pl")
+LANGS = tuple(Language.available())
 # a written step: x op y=z, a long-division line with its remainder, a
 # doubling with the next bit, a numbered term
 STEP = re.compile(r"^(?:t\d+=)?(\d+)(\+|-|\*|//)(\d+)=(-?\d+)(?: r(\d+))?$")

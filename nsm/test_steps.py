@@ -27,7 +27,7 @@ from nsm.core import steps
 from nsm.core.realize import Language
 from nsm.core.steps import Question, Record
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

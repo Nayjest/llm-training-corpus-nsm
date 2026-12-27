@@ -27,7 +27,7 @@ from nsm.core import mind, names
 from nsm.core.mind import Event, Question, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

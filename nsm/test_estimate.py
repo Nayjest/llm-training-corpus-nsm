@@ -28,7 +28,7 @@ from nsm.core import estimate
 from nsm.core.estimate import Question, Record
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 

@@ -33,7 +33,7 @@ from nsm.core import people, names
 from nsm.core.people import Group, Person, Question, Record, Tie
 from nsm.core.realize import Language
 
-LANGS = ("en", "es", "pl", "uk")
+LANGS = tuple(Language.available())
 load = functools.cache(Language.load)
 
 
