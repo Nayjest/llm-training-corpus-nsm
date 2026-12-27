@@ -565,6 +565,15 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         rng = random.Random(f"concepts:{kind}")
         told = (game.made() + chain.made(Language.load("uk")) + pebbles.made() if kind == "game"
                 else importlib.import_module(f"nsm.core.{kind}").made())
+        if kind == "symbolic":                 # every kind, as many records each: a sample of
+            by_kind: dict[str, list] = defaultdict(list)    # all of them missed kinds as kinds grew
+            for r in told:
+                by_kind[r.kind].append(r)
+            each = max(1, per // len(by_kind))
+            told = [r for group in by_kind.values() for r in rng.sample(group, min(each, len(group)))]
+            for r in told:
+                count(kind, kind, IDS[kind](r))
+            continue
         for r in rng.sample(told, min(per, len(told))):
             count(kind, kind, IDS[kind](r))
     return found
