@@ -4022,6 +4022,7 @@ def talks(lang: Language, library: Library, seed: int) -> list[str]:
         text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
         found += _talk(lang, said, roster.plain(lang, text))
         found += typed_back(lang, f"talk ({said.layout}, {said.pattern})", text, f"talk/{i}")
+        found += asked_each(f"talk ({said.layout}, {said.pattern})", text, said.questions)
     # a scene's feeling told as a short text (`cause`), never drawn with
     # a layout given: talks of feeling drawn as a release draws them
     told = 0
@@ -4279,8 +4280,19 @@ def check(lang: Language, library: Library, name: str, seed: int,
                   + early_pronouns(lang, scene, text)
                   + thin_text(lang, scene, text) + broken_slots(lang, scene, text)
                   + layouts(lang, scene)
-                  + typed_back(lang, f"{name}", told, repr(scene.props)))
+                  + typed_back(lang, f"{name}", told, repr(scene.props))
+                  + asked_each(name, told, scene.questions))
     return sorted(set(found))
+
+
+def asked_each(where: str, told: str, questions) -> list[str]:
+    """A story or a talk told plain asks each of its questions once, in
+    their order: so the tellings of one scene in two languages ask the
+    same questions one by one, and a record asked in two languages
+    (`translate.crossed`) answers each question with the other
+    telling's answer to it."""
+    n = len(forms.pairs(told))
+    return [] if n == len(questions) else [f"{where}: told, it asks {n} of its {len(questions)} questions"]
 
 
 def typed_back(lang: Language, where: str, told: str, key: str) -> list[str]:

@@ -1130,6 +1130,25 @@ the request among the grammar's, naming the language translated into
 and no other, and a question after the text among the scene's in the
 record's own language, answered as that telling answers it.
 
+One story or talk in ten of the other types is asked in two languages
+(`translate.crossed`): its text in its file's language and its questions
+and answers in another, or its text in another and its questions and
+answers in its own, or its questions in its own, the first asking to be
+answered in another, and every answer in that one. The two tellings
+take the same draws and the same people, and each asks the scene's
+questions one by one in their order, which `nsm.validate` holds for
+every story and talk, so each answer is the other telling's answer to
+the same question:
+
+```text
+Леся не вміла водити машину. Тому бабуся вчила її водити машину, але Леся ще не навчилася. Леся подякувала бабусі.
+> Чому бабуся вчила Лесю водити машину? Відповідь дай англійською.
+< Because Lesia could not drive.
+> Хто вчив Лесю водити машину?
+< Grandma.
+…
+```
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people
