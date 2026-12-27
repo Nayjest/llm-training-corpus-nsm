@@ -6,7 +6,9 @@
 
 A scene is drawn once and each language tells it with its own packs and
 grammar (`Language.render`), from the same draws, so the two texts have
-the same events, things and questions in the same order, and the
+the same events, things and questions in the same order; the choices
+that change what is said (a variant, an event left unsaid, a detail)
+are made alike in both (`parallel`), and the
 people are the same in both: first names both languages list alike,
 each in its own forms (`names.told_both`). Neither text is the other
 word for word; each is how its language tells the scene.
@@ -111,8 +113,8 @@ def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
     langs = _languages()
     a, b = langs[t.source], langs[t.target]
     told = drawn or scene(t)
-    said_a = a.render(told, rng=random.Random(f"{t.seed}/told"))
-    said_b = b.render(told, rng=random.Random(f"{t.seed}/told"))
+    said_a = a.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
+    said_b = b.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
     return names.told_both(a, said_a, b, said_b, random.Random(f"{t.seed}/names"))
 
 
@@ -212,9 +214,10 @@ def _which(lang: Language, rng: random.Random, i: int) -> tuple[str, Translation
 
 
 def made() -> list[Translation]:
-    """The records of one language's file, for what they say: the
-    scenes and the requests are the same in every file."""
-    return [t for t, _ in records(_languages()[Language.available()[0]])]
+    """The scenes translated in one language's file, for what they say:
+    the scenes and the requests are the same in every file. A word asked
+    with no text says its card, which the card's own definition counts."""
+    return [t for t, _ in told(_languages()[Language.available()[0]])]
 
 
 def told(lang: Language) -> list[tuple[Translation, str]]:
@@ -268,11 +271,12 @@ def told(lang: Language) -> list[tuple[Translation, str]]:
     return out
 
 
-def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random], str],
+def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, str], str],
             tells: Callable[[str], bool] = lambda code: True, always: bool = False) -> str | None:
     """A story's or a talk's record asked in two languages, one time in
     `CROSSED` (drawn by `key`; every time `always`), or None. `tell` tells it in a language,
-    its questions after, from the draws it is given; `tells` says which
+    its questions after, from the draws it is given and the key that
+    makes both tellings choose alike (`Language.render`'s `parallel`); `tells` says which
     languages can. Both tellings take the same draws and the same people
     (`names.told_both`), and the record is the text of one and the
     questions of the other, or this language's questions, the first
@@ -286,8 +290,8 @@ def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random], 
         return None
     other = _languages()[rng.choice(others)]
     way = rng.choice(WAYS)
-    mine, theirs = names.told_both(lang, tell(lang, random.Random(f"{key}/told")),
-                                   other, tell(other, random.Random(f"{key}/told")),
+    mine, theirs = names.told_both(lang, tell(lang, random.Random(f"{key}/told"), key),
+                                   other, tell(other, random.Random(f"{key}/told"), key),
                                    random.Random(f"{key}/names"))
     asked_mine, asked_theirs = pairs(mine), pairs(theirs)
     if not asked_mine or len(asked_mine) != len(asked_theirs):

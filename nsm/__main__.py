@@ -292,7 +292,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # one record in four has its questions typed (core/typos.py)
         told = seeded(base, kind, i, "told")
         # one in ten asked in two languages, told plain (core/translate.py)
-        two = translate.crossed(marked, f"{base}/{kind}/{i}", lambda l, rng: l.render(scene, rng=rng),
+        two = translate.crossed(marked, f"{base}/{kind}/{i}",
+                                lambda l, rng, key: l.render(scene, rng=rng, parallel=key),
                                 lambda code: Language.load(code).supports(library.scenarios[kind],
                                                                           library.actions))
         item = Item(type=scene.pattern,
@@ -380,7 +381,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             said = talk.draw(library, seeded(base, "talk", i))
             told = seeded(base, "talk", i, "told")
             two = translate.crossed(marked, f"{base}/talk/{i}",
-                                    lambda l, rng, said=said: talk.render(l, said, rng))
+                                    lambda l, rng, key, said=said: talk.render(l, said, rng))
             item = Item(type="talk", layer=level_of(world_ids(said) | ({"chat:translate"} if two else set())),
                         text=two or typos.typed(marked, talk.render(marked, said, told),
                                                 f"{base}/talk/{i}"),

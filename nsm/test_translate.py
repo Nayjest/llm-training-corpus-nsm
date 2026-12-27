@@ -155,7 +155,7 @@ class Crossed(unittest.TestCase):
                 if all(Language.load(c).supports(s, library.actions) for c in ("uk", "en"))]
         for i, kind in enumerate(told[:60]):
             scene = generate(library, seeded("crossed", i), kind)
-            text = translate.crossed(uk, f"crossed/{i}", lambda l, rng: l.render(scene, rng=rng),
+            text = translate.crossed(uk, f"crossed/{i}", lambda l, rng, key: l.render(scene, rng=rng, parallel=key),
                                      lambda code: code == "en", always=True)
             self.check(text)
 
@@ -164,7 +164,7 @@ class Crossed(unittest.TestCase):
         uk = names.marked(Language.load("uk"))
         for i in range(40):
             said = talk.draw(library, seeded("talk", i))
-            text = translate.crossed(uk, f"talk/{i}", lambda l, rng: talk.render(l, said, rng),
+            text = translate.crossed(uk, f"talk/{i}", lambda l, rng, key: talk.render(l, said, rng),
                                      lambda code: code == "en", always=True)
             if text is not None:
                 self.check(text)
