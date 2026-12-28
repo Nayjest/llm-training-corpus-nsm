@@ -146,7 +146,8 @@ class Couple(unittest.TestCase):
                  "pl": r"\b(z|ze|do) (go|ją|jej)\b|\b(jej|go|ją) (do|z)\.",
                  # «y Marta a él» is how Spanish says «and Marta loved him»
                  "es": r"\b(besar|besó|avisó|perdonó|vio|creyó|abrazó|invitar) a (él|ella)\b",
-                 "en": r"\bdid\b[^?]*\bdid not\b",
+                 # a question «Why did he did not …»; a question may lead in with «Do you know»
+                 "en": r"(?m)^> [^\n]*\bdid\b[^\n]*\bdid not\b",
                  "de": r"\b(mit|zu|von|bei) (er|ihn|sie)\b",
                  "fr": r"\b(embrassa|crut|vit|invita|serra) (lui|elle)\b"}
         right = {"uk": r"\bз (ним|нею)\b", "pl": r"\bz (nim|nią)\b",
