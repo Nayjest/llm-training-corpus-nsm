@@ -1,74 +1,35 @@
 """Fresh chat instructions in spare space after complete NSM conversations."""
 
 from collections import Counter
-import hashlib
-import json
-from pathlib import Path
+from functools import cache
 import random
 
+from nsm import release
+from nsm.core import choices
+from nsm.core.choices import held_out
+from nsm.core.corpus import Item
 from nsm.core.realize import Language
 
+__all__ = ["cases", "held_out", "insert"]
 
-def held_out(kind, a, b):
-    """Keep both orders, targets, output forms and translations together."""
-    prefix = "letter-routing" if kind == "number" else "people-routing"
-    key = f"{prefix}:{min(a, b)}:{max(a, b)}"
-    return hashlib.sha256(key.encode()).digest()[0] < 32
+
+@cache
+def _held(code: str) -> release.Held:
+    return release.Held.of(Language.load(code))
+
+
+def _practice(code: str, text: str) -> bool:
+    # Pair hashing already excludes validation. The release also reserves
+    # names and other content for probe, including names used as distractors.
+    return not _held(code).shows(Item("instruction", text=text))
 
 
 def cases(languages, seed, *, testing=False):
-    """Generate an unambiguous user message and one assistant turn per draw."""
-    rng = random.Random(f"chat-instructions-v2:{seed}")
-    forms = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8"))
-    if not languages or set(languages) - forms.keys():
+    """Fresh draws in these languages; training draws keep out what the release holds for probe."""
+    if not languages or set(languages) - set(Language.available()):
         raise ValueError(f"unsupported instruction languages: {languages}")
-    names = {lang: list(dict.fromkeys(n["name"] for n in Language.load(lang).names)) for lang in languages}
-    # Match the output to the instruction. A majority of label targets teaches
-    # a shortcut: always answer A/B whenever options appear, even for name requests.
-    # Calibrated on the four-language L runs and the six-language book run.
-    # The book run needed more label examples to retain name-to-letter accuracy.
-    lookup = "find_letter" if len(names) == 6 else "find_name"
-    tasks = ["repeat", "fact_letter", "find_number", lookup] + ["find_name"] * 2 + ["fact_name"] * 2
-    order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]
-    seen = set()
-    while True:
-        rng.shuffle(order)
-        for lang, task, side in order:
-            f = forms[lang]
-            numeric = task in ("find_number", "repeat")
-            kind = "number" if numeric else "name"
-            for _ in range(1000):
-                a, b = rng.sample(range(10, 10000) if numeric else range(len(names[lang])), 2)
-                if held_out(kind, a, b) != testing:
-                    continue
-                values = (str(a), str(b)) if numeric else (names[lang][a], names[lang][b])
-                label, target = "AB"[side], values[side]
-                options = f"A. {values[0]}\nB. {values[1]}"
-                if task == "repeat":
-                    prompt = options + "\n" + rng.choice(f["repeat"]).format(x=label)
-                    answer = label
-                else:
-                    if task.startswith("fact"):
-                        actions = rng.sample(range(len(f["fact"])), 2)
-                        facts = [f["fact"][i].format(x=x) for i, x in zip(actions, values)]
-                        rng.shuffle(facts)
-                        body = " ".join(facts + [f["ask"][actions[side]]])
-                        by_letter = task == "fact_letter"
-                    else:
-                        body = rng.choice(f["find"]).format(x=target)
-                        by_letter = task == "find_letter"
-                    answer = label if by_letter else target
-                    suffix = rng.choice(f["letter" if by_letter else kind])
-                    pieces = [body]
-                    if by_letter or task.startswith("find") or rng.choice((True, False)):
-                        pieces.insert(rng.randrange(2), options)
-                    prompt = "\n".join(pieces + [suffix])
-                if prompt not in seen:
-                    seen.add(prompt)
-                    yield lang, task, prompt, answer + "."
-                    break
-            else:
-                raise ValueError(f"exhausted unique {lang}/{task} instructions")
+    return choices.cases([Language.load(code) for code in languages], seed,
+                         testing=testing, accept=_practice)
 
 
 def insert(seqs, masks, tok, eos, languages, seed, rate):
