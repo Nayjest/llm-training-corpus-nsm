@@ -909,6 +909,74 @@ run also asks the held-out works at that length (`questions_short`, in
 the corpus layout, and `questions_chat`, in the chat layout with each
 answer's `<|end|>` when the run trains chat).
 
+**In the chat phase it moves Belebele.** Three seeds of S on datasets
+0.23.0 with `chat_questions = 0.5` and no questions in the main phase
+(`question_share = 0`), about 19,550 question rows of the chat phase's
+39,100 (32,800 records) a run, against the pair above (`question_share`
+0 and 0.5, no chat questions):
+
+| | control | main phase | chat phase |
+|---|---:|---:|---:|
+| short questions, chat layout, of 206 | 0 / 2 / 0 | 12 / 10 / 17 | 46 / 40 / 43 |
+| short questions, corpus layout, of 206 | 1 / 2 / 0 | 25 / 24 / 26 | 16 / 27 / 8 |
+| Belebele, the most likely of four (a guess: 25%) | 26.6% / 26.5% / 26.5% | 26.4% / 26.5% / 25.8% | 27.5% / 29.0% / 27.7% |
+| SVAMP, of 1,000 | 23 / 21 / 14 | 31 / 22 / 19 | 40 / 21 / 33 |
+| NSM valid / probe, chat | 80.6% / 75.2% | 80.7% / 75.2% | 78.6% / 73.4% |
+| NSM valid / probe, corpus layout | 51.1% / 48.7% | 52.5% / 49.8% | 50.2% / 49.1% |
+| held-out perplexity | 65 / 64 / 63 | 71 / 71 / 71 | 118 / 107 / 130 |
+
+On the same Belebele items, the chat phase's model is right where its
+control is wrong 1,249 times and wrong where it is right 1,087 times
+(z = 3.4, all three seeds the same way). Making the records takes about
+two minutes on a laptop CPU; seed 2, on a machine as fast as its
+control's, took 25.9 minutes against 25.7. It costs the chat layout
+about 2 points of NSM, and the books' prose
+nearly doubles its perplexity. Each item recurs across seeds and
+languages, so the pooled z score is descriptive.
+
+Against the main-phase arm, chat-only questions improve option ranking
+by 1.82 percentage points. Both arms passed exactly 29 of 10,620 open
+Belebele replies. The improvement in the chat layout also comes with a
+drop from 25 to 17 of 206 on short passages in the corpus layout. These
+runs used the earlier Qwen3 decoder at S. They do not measure other sizes,
+Value + Gated Attention, or the combined treatment.
+
+The default keeps the main mix at every size to preserve NSM chat and
+support runs without a chat phase. For a chat-only comparison on a recipe
+with chat enabled, setting `[books] chat_questions = 0.5` selects
+300-character excerpts and defaults `question_share` to zero. A combined
+allocation requires both shares to be explicit. The none and levels
+controls use no book questions in training.
+
+**A quarter of the chat phase keeps the reading, not the Belebele gain.**
+A matched pair on current main (value_gated S, datasets 0.26.0), three
+seeds each: [qwen3-s-books-chatq](configs/qwen3-s-books-chatq.toml),
+`chat_questions = 0.25` and no main-phase questions (about 10,660 question
+rows of the chat phase, 18,100 records), against
+[qwen3-s-books-prose](configs/qwen3-s-books-prose.toml), the books as
+prose alone. Belebele is the option most likely as the reply; SVAMP and
+open replies were not asked.
+
+| | prose | chat phase, 0.25 |
+|---|---:|---:|
+| short questions, chat layout, of 206 | 1 / 0 / 0 | 38 / 42 / 42 |
+| short questions, corpus layout, of 206 | 0 / 0 / 0 | 44 / 28 / 25 |
+| Belebele, the most likely of four | 28.2% / 26.6% / 26.8% | 27.9% / 28.2% / 26.9% |
+| NSM valid / probe, chat | 77.4% / 71.7% | 76.6% / 71.3% |
+| NSM valid / probe, corpus layout | 46.3% / 44.4% | 47.0% / 45.6% |
+| held-out perplexity | 68 / 71 / 65 | 95 / 94 / 78 |
+
+The rule agreed before the runs was to make it the default if Belebele
+rose by at least a point with a paired z of at least 2, NSM chat valid
+fell by at most a point, and the books' perplexity stayed within 1.3
+times the control's. Belebele rose by 0.48 points (the arm alone right
+1,164 times, the control alone 1,113 times; z = 1.07), NSM chat valid fell
+by 0.72 and the perplexity rose 1.31 times: the defaults stay. Half of
+the chat phase moved Belebele by 1.6 points at twice these costs; a
+quarter keeps the reading of a passage and half the cost, and almost none
+of that gain. The control on current main already answers 27.2% of
+Belebele, against 26.5% on 0.23.0.
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))

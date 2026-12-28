@@ -63,6 +63,19 @@ class Bundled(unittest.TestCase):
         self.assertFalse(common.book_config({"books": {"enabled": False}})["enabled"])
         self.assertEqual(common.book_config(cfg)["question_share"], 0)
 
+    def test_selecting_chat_questions_does_not_also_train_on_main_questions(self):
+        cfg = {"name": "reader", "chat": {"enabled": True}, "books": {"chat_questions": .5}}
+        books = common.book_config(cfg)
+        self.assertEqual((books["question_share"], books["chat_questions"], books["question_chars"]),
+                         (0, .5, 300))
+        self.assertEqual(common.run_name(cfg), "reader-mixed-chatq0.5-inplace0.5")
+        for control in ("none", "levels"):
+            cfg["books"]["schedule"] = control
+            self.assertEqual(common.book_config(cfg)["chat_questions"], 0)
+            self.assertNotIn("-chatq", common.run_name(cfg))
+        with self.assertRaisesRegex(ValueError, "enabled chat phase"):
+            common.book_config({"books": {"chat_questions": .5}})
+
     def test_bundled_draws_and_questions(self):
         quality = common.REPO / "civilization_books" / "quality"
         test = common.read_jsonl(quality / "held.jsonl")
