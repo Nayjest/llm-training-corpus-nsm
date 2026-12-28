@@ -1,0 +1,589 @@
+{
+ "tokenizer_sha256": "29c5d626569c6f3556c4ff8935d859c47b4df5316f61b97c1bf6bd368709ec8b",
+ "config_sha256": "de9f996f4667901d70966f4f2103f615b7ce0794200cd915f780ee17776b0374",
+ "torch": "2.13.0+cu130",
+ "weights_sha256": {
+  "model.safetensors": "69bf1c54528d46e5eef69958b5f932adf4882a6c8c01ef2fc5518459d999476e"
+ },
+ "workspace_dataset": "0.25.0",
+ "settings": {
+  "device": "cuda",
+  "seed": 0,
+  "steps": 96,
+  "train_keys": 96,
+  "test_keys": 48,
+  "lr": 3e-05,
+  "weight": 0.1,
+  "eval_batch": 32,
+  "panel_limit": null,
+  "max_new": 32,
+  "smoke": false
+ },
+ "plan_sha256": "1ea62acfc9ec32d5965fd1c492d8fbc1257f178b463512808a61686a4a72b18b",
+ "groups_sha256": "f1ce3b88f30f1aa682a4eafe630843a90418077e354c61d34c6de0258edc68c0",
+ "bench_sha256": "b3544c22058886856c9449680ee917bc5ee9cf885651876aa89f182692f1eedd",
+ "arms": {
+  "baseline": {
+   "synthetic": {
+    "whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "yes_no_pair": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "forced_whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "exact": {
+     "passed": 50,
+     "total": 576,
+     "rate": 0.08680555555555555
+    },
+    "by_label": {
+     "yes": {
+      "passed": 0,
+      "total": 192,
+      "rate": 0.0
+     },
+     "no": {
+      "passed": 50,
+      "total": 192,
+      "rate": 0.2604166666666667
+     },
+     "unknown": {
+      "passed": 0,
+      "total": 192,
+      "rate": 0.0
+     }
+    },
+    "whole_by_language": {
+     "en": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "es": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "pl": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "uk": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     }
+    },
+    "whole_by_relation": {
+     "equal": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "above": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "below": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     }
+    }
+   },
+   "polar": {
+    "passed": 36,
+    "total": 68,
+    "rate": 0.5294117647058824,
+    "ended": 68,
+    "yes": {
+     "passed": 8,
+     "total": 23,
+     "rate": 0.34782608695652173
+    },
+    "no": {
+     "passed": 28,
+     "total": 45,
+     "rate": 0.6222222222222222
+    }
+   },
+   "rest": {
+    "passed": 147,
+    "total": 857,
+    "rate": 0.17152858809801633,
+    "ended": 806
+   }
+  },
+  "control": {
+   "synthetic": {
+    "whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "yes_no_pair": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "forced_whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "exact": {
+     "passed": 187,
+     "total": 576,
+     "rate": 0.3246527777777778
+    },
+    "by_label": {
+     "yes": {
+      "passed": 25,
+      "total": 192,
+      "rate": 0.13020833333333334
+     },
+     "no": {
+      "passed": 100,
+      "total": 192,
+      "rate": 0.5208333333333334
+     },
+     "unknown": {
+      "passed": 62,
+      "total": 192,
+      "rate": 0.3229166666666667
+     }
+    },
+    "whole_by_language": {
+     "en": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "es": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "pl": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "uk": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     }
+    },
+    "whole_by_relation": {
+     "equal": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "above": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "below": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     }
+    }
+   },
+   "polar": {
+    "passed": 38,
+    "total": 68,
+    "rate": 0.5588235294117647,
+    "ended": 68,
+    "yes": {
+     "passed": 9,
+     "total": 23,
+     "rate": 0.391304347826087
+    },
+    "no": {
+     "passed": 29,
+     "total": 45,
+     "rate": 0.6444444444444445
+    }
+   },
+   "rest": {
+    "passed": 138,
+    "total": 857,
+    "rate": 0.16102683780630106,
+    "ended": 826
+   },
+   "training": {
+    "budget": {
+     "steps": 96,
+     "groups": 384,
+     "gold_tokens": 4320,
+     "candidate_input_tokens": 453024,
+     "padded_input_tokens": 477684
+    },
+    "weight": 0.0,
+    "seconds": 4.646233408013359,
+    "input_tokens_s": 97503.49588952409,
+    "ce_first_last": [
+     0.9681731462478638,
+     0.31521838903427124
+    ],
+    "contrast_first_last": [
+     1.1131126880645752,
+     1.1127374172210693
+    ]
+   }
+  },
+  "contrast": {
+   "synthetic": {
+    "whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "yes_no_pair": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "forced_whole": {
+     "passed": 0,
+     "total": 192,
+     "rate": 0.0
+    },
+    "exact": {
+     "passed": 189,
+     "total": 576,
+     "rate": 0.328125
+    },
+    "by_label": {
+     "yes": {
+      "passed": 29,
+      "total": 192,
+      "rate": 0.15104166666666666
+     },
+     "no": {
+      "passed": 104,
+      "total": 192,
+      "rate": 0.5416666666666666
+     },
+     "unknown": {
+      "passed": 56,
+      "total": 192,
+      "rate": 0.2916666666666667
+     }
+    },
+    "whole_by_language": {
+     "en": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "es": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "pl": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     },
+     "uk": {
+      "passed": 0,
+      "total": 48,
+      "rate": 0.0
+     }
+    },
+    "whole_by_relation": {
+     "equal": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "above": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     },
+     "below": {
+      "passed": 0,
+      "total": 64,
+      "rate": 0.0
+     }
+    }
+   },
+   "polar": {
+    "passed": 36,
+    "total": 68,
+    "rate": 0.5294117647058824,
+    "ended": 68,
+    "yes": {
+     "passed": 10,
+     "total": 23,
+     "rate": 0.43478260869565216
+    },
+    "no": {
+     "passed": 26,
+     "total": 45,
+     "rate": 0.5777777777777777
+    }
+   },
+   "rest": {
+    "passed": 131,
+    "total": 857,
+    "rate": 0.1528588098016336,
+    "ended": 828
+   },
+   "training": {
+    "budget": {
+     "steps": 96,
+     "groups": 384,
+     "gold_tokens": 4320,
+     "candidate_input_tokens": 453024,
+     "padded_input_tokens": 477684
+    },
+    "weight": 0.1,
+    "seconds": 3.8645253040012904,
+    "input_tokens_s": 117226.29931571247,
+    "ce_first_last": [
+     0.9681731462478638,
+     0.3147514760494232
+    ],
+    "contrast_first_last": [
+     1.1131126880645752,
+     1.1167361736297607
+    ]
+   }
+  }
+ },
+ "comparisons": {
+  "control_vs_baseline": {
+   "whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "forced_whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "polar": {
+    "won": 7,
+    "lost": 5,
+    "delta_pp": 2.9411764705882355,
+    "retained": {
+     "passed": 31,
+     "total": 36,
+     "rate": 0.8611111111111112
+    }
+   },
+   "polar_yes": {
+    "won": 4,
+    "lost": 3,
+    "delta_pp": 4.3478260869565215,
+    "retained": {
+     "passed": 5,
+     "total": 8,
+     "rate": 0.625
+    }
+   },
+   "polar_no": {
+    "won": 3,
+    "lost": 2,
+    "delta_pp": 2.2222222222222223,
+    "retained": {
+     "passed": 26,
+     "total": 28,
+     "rate": 0.9285714285714286
+    }
+   },
+   "rest": {
+    "won": 27,
+    "lost": 36,
+    "delta_pp": -1.0501750291715286,
+    "retained": {
+     "passed": 111,
+     "total": 147,
+     "rate": 0.7551020408163265
+    }
+   }
+  },
+  "contrast_vs_baseline": {
+   "whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "forced_whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "polar": {
+    "won": 5,
+    "lost": 5,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 31,
+     "total": 36,
+     "rate": 0.8611111111111112
+    }
+   },
+   "polar_yes": {
+    "won": 4,
+    "lost": 2,
+    "delta_pp": 8.695652173913043,
+    "retained": {
+     "passed": 6,
+     "total": 8,
+     "rate": 0.75
+    }
+   },
+   "polar_no": {
+    "won": 1,
+    "lost": 3,
+    "delta_pp": -4.444444444444445,
+    "retained": {
+     "passed": 25,
+     "total": 28,
+     "rate": 0.8928571428571429
+    }
+   },
+   "rest": {
+    "won": 25,
+    "lost": 41,
+    "delta_pp": -1.866977829638273,
+    "retained": {
+     "passed": 106,
+     "total": 147,
+     "rate": 0.7210884353741497
+    }
+   }
+  },
+  "contrast_vs_control": {
+   "whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "forced_whole": {
+    "won": 0,
+    "lost": 0,
+    "delta_pp": 0.0,
+    "retained": {
+     "passed": 0,
+     "total": 0,
+     "rate": null
+    }
+   },
+   "polar": {
+    "won": 1,
+    "lost": 3,
+    "delta_pp": -2.9411764705882355,
+    "retained": {
+     "passed": 35,
+     "total": 38,
+     "rate": 0.9210526315789473
+    }
+   },
+   "polar_yes": {
+    "won": 1,
+    "lost": 0,
+    "delta_pp": 4.3478260869565215,
+    "retained": {
+     "passed": 9,
+     "total": 9,
+     "rate": 1.0
+    }
+   },
+   "polar_no": {
+    "won": 0,
+    "lost": 3,
+    "delta_pp": -6.666666666666667,
+    "retained": {
+     "passed": 26,
+     "total": 29,
+     "rate": 0.896551724137931
+    }
+   },
+   "rest": {
+    "won": 0,
+    "lost": 7,
+    "delta_pp": -0.8168028004667445,
+    "retained": {
+     "passed": 131,
+     "total": 138,
+     "rate": 0.9492753623188406
+    }
+   }
+  }
+ },
+ "model_type": "nsm_value_gated",
+ "prefix": {
+  "size": "s",
+  "steps": 600,
+  "tokens": 8518049,
+  "seed": 0,
+  "loss": 3.4016264176619724,
+  "source": "71add3d40e4b4063e0421ba9f21843c29c908eca",
+  "data": {
+   "version": "0.25.0",
+   "sha256": {
+    "en/probe.txt": "3caf33eeec098d9299e07475207e24ad81e885ec836d4d78da33bf04aab01673",
+    "en/train.txt": "49331fa1623af8dba8df29de71dd5c86b3ee5b1d77987a108ddb26a7ce68d8db",
+    "en/valid.txt": "084ab4ab4f9587174fbeb161f71aa7ab0a3d02f1eaa37a9d94019479928eeb32",
+    "es/probe.txt": "fe15f0c40b5127f5fb54c6709014fd99e08eb0b51def9678079c3afaa95d2c62",
+    "es/train.txt": "5a39fdad0db31fbe391f5636d7a56cc23211d5457bea2a1d03d3260abe9ee799",
+    "es/valid.txt": "4f2b771742cc777f4bfeee6ae67585763c142af38c85ad04b90cbca2e0232172",
+    "pl/probe.txt": "87eff24b3b63687d9ce2237a74c3b37633684d0546dc2e1388ff8a70b98e2d86",
+    "pl/train.txt": "17e6571524939ca2b5dc36931d842a8510cdd075f0483dc9becfeb06faed53a8",
+    "pl/valid.txt": "0832d112c071a4052549bdb6af0b9165a8ce24ec5ea6296b706e64084d919e3d",
+    "uk/probe.txt": "d4a59a5c5116538d224ea624937f6c2311cf532688512f98a03f022c70e31904",
+    "uk/train.txt": "cb76b51728d719aa140a17f67b62a3a9781e7aae5f2293d12e96d721369584ee",
+    "uk/valid.txt": "70145571bc930d2fbb0eab0ba1751cdbdee12b3b8fba99a903351d9ffb2b147a"
+   }
+  },
+  "tokenizer": "52c65ec282ded8ca3cfe57979194bc56385b3e85c02e975b4b8be1d1abbf4ffe",
+  "packed": "f35803ae2269195881d7f6e4cce005f523867893a16b145315ec0a3c34f68768"
+ }
+}

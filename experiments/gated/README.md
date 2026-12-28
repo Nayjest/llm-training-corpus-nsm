@@ -1,26 +1,94 @@
-# Value + Gated research on 0.25.0
+# Which changes improve Value + Gated?
 
-The production decoder is the reference for all four studies. The work uses a
-single shared cloud allocation. No study changes a production default.
+[Results by size](results.md) · [Raw 0.25.0 measurements](results) · [Six-language replication](results026) · [Compiled training](compiled026)
 
-| Study | Main comparison | Status |
-| --- | --- | --- |
-| [Architecture](architecture/README.md) | Selective access to the first layer, dynamic interpolation and no mixing | Prototype |
-| [Intelligence](intelligence/README.md) | Counterfactual answer groups and retention | Prototype |
-| [Performance](performance/README.md) | Joint QKV and gate projection, compilation and loss computation | Prototype |
-| [Optimization](optimization/README.md) | Learning curves, Muon, rate, decay and weight averaging | Prototype |
+All four studies use the same production decoder. Experiments live here, outside
+the production CLI, configuration and export paths.
 
-## Short selection protocol
+## Protocol
 
-Compare S, M and L on the same release, languages, tokenizer, parameter ceiling and
-packed batches within each size and seed. Preserve the C text recipe and compare early
-validation accuracy and answer bits per character before the chat phase. Exclude warmup
-windows from steady-state throughput. Report exact answers and training rate separately.
-Run speed probes on the same device as their control. For paired questions, score the
-entire group and check retention on unrelated examples.
+- **Architecture.** Compare [three ways of using first-layer values](architecture/README.md)
+  with the production `gated` model and the historical packed Qwen3 (`legacy`).
+  Keep the output gate for all three variants. Charge new matrices to the final
+  feed-forward width and enforce the Qwen3 parameter ceiling separately at each size.
+- **Optimization.** Test [Muon on projection matrices, and a 20% higher AdamW rate](optimization/README.md)
+  separately. Evaluate an EMA of the control at 30-step window boundaries with
+  decay `0.99 ** 30`. This is a sampled average. No averaging work enters timing.
+- **Logic.** Recreate the control on matching packed data. Export it once per size
+  and seed, reload twice and compare [two equal 96-step refinements](intelligence/README.md).
+  The loss changes. Data, supervised targets and candidate-token counts stay fixed.
+  Use the 192 held-out trios and every one of the 925 four-language bench checks
+  with a 32-token generation cap. The three translations of a semantic key beyond
+  its original language are correlated. The same test items recur across seeds.
+- **Speed.** Measure [projection fusion, chunked cross-entropy, Inductor and fusion with Inductor](performance/README.md)
+  in BF16 autocast on the same GPU per size. Each of four paired repeats starts
+  from identical weights and packed rows. Reverse the order on alternate repeats.
+  Exclude one cold and six warm-up steps before timing 40 updates. The dedicated
+  speed probe samples train records independently of the training-prefix study.
 
-A short screen can eliminate weak variants and select a candidate for a full run. It
-cannot demonstrate a lasting improvement or measure the 30-epoch skills recipe. The
-[previous study](../fast_study/value_results.md) illustrates the risk of early rankings
-changing later. Compare each arm with the current default, weight sizes equally, and
-report per-size regressions and missing runs.
+### Training comparisons
+
+Use the first 600 updates of the respective S/M/L C text recipes, three seeds
+(0, 1, 2), 32 sequences of length 512 per step and 200 warm-up steps. The first
+screen uses en, es, pl and uk on 0.25.0. During the study the project moved to
+0.26.0 with de and fr added. Freeze the first run. On the new release repeat
+the two selective Value variants and the higher rate, try the exploratory SAT
+and higher-rate combination, and measure compilation in a separate paired run.
+Never pool scores or speed ratios across releases. Each release has its own BPE.
+
+Each job packs once and rotates the execution order every 30 updates.
+For training speed, count non-padding targets starting in the second window.
+The compiled comparison also includes the entire first window in its elapsed
+training time. Each job runs in a separate process. On reused machines,
+Inductor may find previously compiled kernels in its disk cache. Data preparation,
+validation and export are outside the timed windows. This measures training
+updates, excluding the cost of the full pipeline.
+
+At steps 300 and 600, score all-token exact answers in the chat layout with
+`training.evaluate`, averaging the four or six language scores equally.
+Draw 512 fixed validation records per language before length filtering. The
+raw files include retained counts, release hashes, packed tensor digest,
+tokenizer digest, parameter counts, source commit and per-window losses and
+times. Compare each variant to its own control. Average the three seed
+differences per size and give all sizes equal weight. A positive accuracy
+delta is in percentage points. A negative BPC delta means fewer bits per answer
+character. Wins are descriptive counts and do not imply significance.
+
+These prefixes end before learning-rate decay, chat tuning and the skills
+curriculum. They cannot establish final accuracy, skill mastery or the effect
+of replacing ten epochs with seven or eight. The [historical curves](optimization/README.md)
+show why a first-epoch lead needs confirmation.
+
+## Reproduction
+
+Regenerate and verify the tables from the committed JSON and JSONL files
+without a GPU, network access or model weights.
+
+```sh
+python -m experiments.gated.analyze
+python -m experiments.gated.analyze --check
+python -m unittest discover -s experiments/gated -p 'test_*.py'
+```
+
+For a new paid run use a clean checkout at the corresponding commit, with
+no earlier output directories. Run each manifest separately. Command jobs
+need the release tokenizer locally before packaging. The 0.25.0 tokenizer is
+tracked. For 0.26.0 the following command builds the six-language BPE if absent.
+
+```sh
+python -c "from experiments.gated.screen import recipe, tokenizer; tokenizer.for_config(recipe('s'), '0.26.0')"
+```
+
+| Study | Code revision | Manifest | Launcher |
+| --- | --- | --- | --- |
+| First screen | `fb6eb892` | [screen.yml](screen.yml) | `python -m training.cloud up experiments/gated/screen.yml` |
+| Refinement and timing | `71add3d4` | [probes.yml](probes.yml) | `python -m experiments.gated.cloud up experiments/gated/probes.yml` |
+| S/M timing retry | `842b98bd` | [realign.yml](realign.yml) | `python -m training.cloud up experiments/gated/realign.yml` |
+| Six-language screen | `26db6ca8` | [six.yml](six.yml) | `python -m training.cloud up experiments/gated/six.yml` |
+| Compiled quality and timing | `9c8c1ba9` | [compiled.yml](compiled.yml) | `python -m training.cloud up experiments/gated/compiled.yml` |
+
+The refinement launcher adds `bench/run.py` and `bench/cases` to the remote
+archive. The original S/M timing runs failed during the fused projection
+test with CUDA alignment errors. The affected directories contain only the
+first control row. The `-fixed` runs repeat the whole comparison, including
+the control. L has aligned rows already. No partial comparison enters the tables.

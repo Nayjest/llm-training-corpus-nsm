@@ -71,7 +71,7 @@ def quality(runs, arms):
                     mean(p[a]["tokens_s"] / p["gated"]["tokens_s"] - 1 for p in pairs))
                 yield [size.upper(), a, f'{mean(p[a]["600"]["accuracy"] for p in pairs):.2%}',
                        f'{100 * mean(diff("300", "accuracy")):+.2f}', f"{100 * mean(acc):+.2f}",
-                       f'{sum(d > 0 for d in acc)}/{len(acc)}',
+                       "—" if a == "gated" else f'{sum(d > 0 for d in acc)}/{len(acc)}',
                        f'{mean(p[a]["600"]["bpc_answers"] for p in pairs):.4f}',
                        f'{mean(diff("600", "bpc_answers")):+.4f}', speed]
     return table(["Size", "Variant", "Acc. 600", "Δ pp 300", "Δ pp 600", "Acc. wins",
@@ -108,8 +108,16 @@ def logic(folder, runs):
                        f'{mean(m["rest"]["passed"] for m in values):.2f}',
                        f'{mean(m["polar"]["passed"] + m["rest"]["passed"] for m in values):.2f}']
     ref = probes["s0"]["arms"]["baseline"]["polar"]
-    return table(["Size", "Refinement", "All 3 exact", "All 3 forced", f'Yes / {ref["yes"]["total"]}',
-                  f'No / {ref["no"]["total"]}', "Other / 857", "All / 925"], rows())
+    summary = table(["Size", "Refinement", "All 3 exact", "All 3 forced", f'Yes / {ref["yes"]["total"]}',
+                     f'No / {ref["no"]["total"]}', "Other / 857", "All / 925"], rows())
+    synthetic = []
+    for arm in ("baseline", "control", "contrast"):
+        tests = [p["arms"][arm]["synthetic"] for p in probes.values()]
+        labels = [sum(t["by_label"][key]["passed"] for t in tests) for key in ("yes", "no", "unknown")]
+        synthetic.append([arm, *labels, sum(t["yes_no_pair"]["passed"] for t in tests),
+                          sum(t["whole"]["passed"] for t in tests)])
+    counts = table(["Refinement", "Yes", "No", "Unknown", "Both yes and no", "All three"], synthetic)
+    return summary + "\n\nSynthetic counts out of 1,728 per column across nine runs.\n\n" + counts
 
 
 def timing(folder):
