@@ -724,6 +724,13 @@ are optimiser steps at batch 256.
   matched seeds. The separate compiler comparison supports compiling
   the decoder for long training runs.
 
+- **F46. Short QKV convolutions cost speed and lose ground on L.**
+  In the [0.28.0 screen](confirm_sat/README.md#three-challengers-on-0280),
+  convolutions gained 14 and 1 of 977 checks at S and M but lost 8 at L.
+  Warm training throughput fell 9.6%. Per-head and token-dependent mixing
+  both fell below the baseline on average. All three improved validation.
+  Keep scalar Value + Gated across sizes.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -834,8 +841,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
    is complete (F41). [The ten-epoch confirmation](confirm_sat/README.md)
-   is complete (F45). Next, check dynamic interpolation, per-head weights
-   and dynamic short convolutions at the original rate, including chat.
+   is complete (F45). The [three-way follow-up](confirm_sat/README.md#three-challengers-on-0280)
+   kept the same default (F46). Revisit short convolutions if a fused
+   implementation can recover the lost throughput.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same
