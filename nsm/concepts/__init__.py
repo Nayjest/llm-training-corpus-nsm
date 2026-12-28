@@ -154,6 +154,18 @@ class Concepts:
                 cards[r["id"]] = Card(r["id"], area, lines, needs,
                                       tuple(r.get("lexicon") or ()),
                                       tuple(r.get("frames") or ()))
+        if root == ROOT:
+            # the book senses: a card each, generated from nsm/lexicon/senses.yaml
+            from nsm.lexicon import senses
+            drafts = frozenset(cid for cid, card in cards.items() if card.draft)
+            for r in senses.cards({cid: card.area for cid, card in cards.items()}, drafts):
+                if r["area"] not in areas:
+                    errors.append(f"{r['id']}: no such area {r['area']}")
+                lines = tuple(r["explication"])
+                draft = cards.get(r["id"])
+                cards[r["id"]] = Card(r["id"], draft.area if draft else r["area"], lines,
+                                      tuple(dict.fromkeys(m for line in lines for m in molecules(line))),
+                                      draft.lexicon if draft else ())
         world = {str(r["id"]): tuple(r["says"])
                  for r in yamlio.loads((root / "world.yaml").read_text(encoding="utf-8"))}
         found = cls(cards, areas, primes, frozenset(words),
@@ -326,7 +338,11 @@ class Concepts:
     # --- what the world says ---------------------------------------------
 
     def says(self, wid: str) -> tuple[str, ...] | None:
-        """Primes and concepts a world id says; None if nothing accounts for it."""
+        """Primes and concepts a world id says; None if nothing accounts for it.
+        `card:<id>` is the card itself, where a world id of the same name says
+        something else: the action «leave», the dog's «bark»."""
+        if wid.startswith("card:") and wid[5:] in self.cards:
+            return (wid[5:],)
         if wid in self.world:
             return self.world[wid]
         return (wid,) if wid in self.cards else None
@@ -434,6 +450,24 @@ def explain_ids(e) -> set[str]:
     and what it asks."""
     return ({f"explain:{x}" for rule in e.rules for x in rule}
             | {f"ask:{q.kind}" for q in e.questions})
+
+
+# the cards a vocabulary fact's sentence says besides its senses: "people
+# use", "people make", "the opposite of", "means the same as"
+FACT_CARDS = {"for": ("instrument",), "from": ("make",), "not": ("opposite",), "same": ("mean",)}
+
+
+def vocabulary_ids(r) -> set[str]:
+    """A vocabulary record says its sense and every sense or card its fact
+    names, its genus and trait too, and the cards its sentence says
+    (core/vocabulary.py); its cards as cards, though a world id has their
+    name."""
+    from nsm.lexicon import senses
+    cards = loaded().cards
+    s = senses.network().get(r.sense)
+    named = set(r.ids) | ({s.genus, s.trait} - {""} if s else set())
+    named |= {c for c in FACT_CARDS.get(r.fact, ()) if c in cards}
+    return {f"card:{i}" for i in named if i in cards}       # a head or a prime is level 0
 
 
 def context_ids(source: str, *keys: str) -> set[str]:
@@ -819,8 +853,13 @@ def about_ids(r) -> set[str]:
 
 def translate_ids(t) -> set[str]:
     """What a translation says: its scene, and that the words of one
-    language say the same as the other's."""
-    return set(t.ids) | ({"explain"} if t.shape == "means" else set())
+    language say the same as the other's; a word asked of with no scene,
+    its card, though a world id has its name."""
+    from nsm.core import translate
+    cards = loaded().cards
+    worded = t.shape in translate.WORDED
+    return ({f"card:{i}" if worded and i in cards else i for i in t.ids}
+            | ({"explain"} if t.shape == "means" else set()))
 
 
 def conversation_ids(c) -> set[str]:
@@ -1202,4 +1241,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
        "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids,
-       "application": application_ids}
+       "application": application_ids, "vocabulary": vocabulary_ids}

@@ -92,7 +92,10 @@ def source(code: str) -> list[dict]:
     """The language's definitions file, read once: the words it may use
     (`prime`, `function` records) and one record per card (`id`)."""
     path = LANGS / code / "definitions.yaml"
-    return yamlio.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    found = yamlio.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    # the book senses (nsm/lexicon/senses.py): their definitions are made, not written
+    from nsm.lexicon import senses
+    return found + list(senses.definitions(code))
 
 
 @cache
@@ -328,8 +331,11 @@ def problems(code: str) -> list[str]:
     c = concepts()
     found: list[str] = []
     said = {r["id"] for r in source(code) if "id" in r}
+    # a book sense a language has no word for is left out of it, not missing
+    # (nsm/lexicon/senses.py; `python -m nsm.lexicon.senses --check`)
+    from nsm.lexicon import senses
     found += [f"{code}: no definition of {card.id}" for card in c.cards.values()
-              if card.explication and card.id not in said]
+              if card.explication and card.id not in said and card.id not in senses.network()]
     found += [f"{code}: {i} is no explicated card" for i in sorted(said)
               if i not in c.cards or not c.cards[i].explication]
     seen: dict[str, str] = {}

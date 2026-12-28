@@ -2988,6 +2988,44 @@ B. Plate tectonics explains why continents drift and mountains rise.
 < We timed the same pendulum twice, changing only the length of the string.
 ```
 
+## Vocabulary
+
+`vocabulary` (`nsm/core/vocabulary.py`) says a fact of a [book
+sense](book-vocabulary.md#the-book-senses) in a plain sentence and asks
+about it. A sense that the network defines by its genus and relations,
+not in lines of NSM, gives one record for its genus and one for each
+relation. The question takes the word in another form: the plural, a case,
+a preposition.
+
+```text
+A jaw is a part of a head.
+> What is a jaw a part of?
+< A head.
+
+Copper is a red metal.
+> Is copper a stone or a metal?
+< A metal.
+```
+
+The other genus a question offers belongs to another sense of the same
+area. It is neither the sense's own genus nor one above or below it, so
+the statement alone tells the answer. An adjective that says a very great
+degree or the opposite of another is asked for by it. A language's own
+word that means what a word it defines means is said to mean it, from
+`same.yaml` of the language:
+
+```text
+“Upon” means the same as “on.”
+> What does “upon” mean?
+< The same as “on.”
+```
+
+The validator renders every fact of the network, and checks each
+statement against them. It must say exactly one fact, the answer must
+be the one that fact gives, and a genus question must offer the answer
+and an option the sense does not have. A synonym must mean a word of
+the language's NSM or of one of its cards.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

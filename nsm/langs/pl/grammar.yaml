@@ -4570,3 +4570,104 @@
       places: ["pod stołem", "na krześle", "na łóżku", "przy drzwiach", "w koszyku", "na podłodze"]
       where: ["Gdzie jest {name}?", "Gdzie teraz jest {name}?"]
       city: ["A gdzie leży miasto {name}?", "A miasto {name}?"]
+  # The book senses (nsm/lexicon/senses.py): the lines that define a
+  # sense, said in the language's NSM. {G} is the genus, {A} the trait and
+  # {X} what a relation names, in the form after the colon; `@G.sg`
+  # agrees with the genus in the singular, by `classes`; a table's word
+  # agrees the same way. A card's id in a slot says that card. A variant
+  # is chosen by the genus: `kind` a card, or a head (someone, something,
+  # place, part, time).
+  senses:
+    classes:
+      sg: {m1: m, m2: m, m3: m, f: f, n: n, pl: pl}
+      pl: {m1: mp, m2: pl, m3: pl, f: pl, n: pl, pl: pl}
+    tables:
+      it: {m.nom: on, f.nom: ona, n.nom: ono, pl.nom: one, mp.nom: oni, m.loc: nim, f.loc: niej, n.loc: nim, pl.loc: nich, mp.loc: nich}
+    noun:
+      head:
+        kind: "{G:sg.nom} jakiegoś rodzaju"
+        trait: "{A:@G.sg.nom} {G:sg.nom} jakiegoś rodzaju"
+        someone: {trait: "ktoś {A:m.nom}", any: "ktoś"}
+        something: {trait: "coś {A:n.gen} jakiegoś rodzaju", any: "coś jakiegoś rodzaju"}
+        place: {trait: "{A:n.nom} miejsce jakiegoś rodzaju", any: "miejsce jakiegoś rodzaju"}
+        part: {trait: "{A:f.nom} część {X:sg.gen}", any: "część {X:sg.gen}"}
+        time: "czas jakiegoś rodzaju"
+      lines:
+        lives: {kind: "{G:pl.nom} tego rodzaju żyją w {X:sg.loc}", any: "tacy ludzie żyją w {X:sg.loc}"}
+        in: {place: {mass_arg: "w takich miejscach jest bardzo dużo {X:sg.gen}", any: "w takich miejscach jest bardzo dużo {X:pl.gen}"}, kind: "w {X:sg.loc} jest dużo takich {G:pl.gen}", someone: "w {X:sg.loc} jest dużo takich ludzi", any: "w {X:sg.loc} jest dużo takich rzeczy"}
+        of: "w {it:@G.sg.loc} jest bardzo dużo {X:pl.gen}"
+        from: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}"
+        for: "ludzie {instrument:3pl} takich rzeczy, kiedy chcą {X:inf}"
+        does: {someone: "ta osoba {X:3sg}", kind: "{G:pl.nom} tego rodzaju mogą {X:inf}", any: "to może {X:inf}"}
+        where: "w takich miejscach ludzie {X:3pl}"
+        has: {kind: "{X:pl.nom} to części {G:pl.gen} tego rodzaju", someone: "{X:pl.nom} to części ciała tej osoby", any: "{X:pl.nom} to części takich rzeczy"}
+        like: {kind: "{it:@G.sg.nom} jest jak {X:sg.nom}", any: "to jest jak {X:sg.nom}"}
+      event: "to, co się dzieje, kiedy ktoś albo coś {X:3sg}"
+      act: "to, co się dzieje, kiedy ktoś coś {X:3sg}"
+      quality: "jak bardzo coś jest {X:n.nom}"
+    verb:
+      head:
+        do: {none: "ktoś coś robi", how: "ktoś coś robi {X:base}", what: "ktoś coś robi z {X:pl.ins}"}
+        move: {none: "ktoś się rusza", how: "ktoś {X:base} się rusza", what: "ktoś rusza {X:pl.acc}"}
+        say: {none: "ktoś coś mówi", how: "ktoś {X:base} coś mówi", what: "ktoś mówi coś {X:pl.dat}"}
+        see: {none: "ktoś coś widzi", how: "ktoś {X:base} coś widzi", what: "ktoś widzi {X:pl.acc}"}
+        hear: {none: "ktoś coś słyszy", how: "ktoś {X:base} coś słyszy", what: "ktoś słyszy {X:pl.acc}"}
+        feel: {none: "ktoś coś czuje", how: "ktoś {X:base} coś czuje", what: "ktoś czuje {X:pl.acc}"}
+        think: {none: "ktoś o czymś myśli", how: "ktoś {X:base} o czymś myśli", what: "ktoś myśli o {X:pl.loc}"}
+        know: {none: "ktoś coś wie", how: "ktoś {X:base} coś wie", what: "ktoś zna {X:pl.acc}"}
+        want: {none: "ktoś czegoś chce", how: "ktoś {X:base} czegoś chce", what: "ktoś chce {X:pl.gen}"}
+        happen: {none: "coś się dzieje", how: "coś się {X:base} dzieje"}
+        live: {none: "ktoś żyje", how: "ktoś {X:base} żyje", what: "ktoś żyje w {X:sg.loc}"}
+        die: {none: "ktoś umiera", how: "ktoś {X:base} umiera"}
+        touch: {none: "ktoś czegoś dotyka", how: "ktoś {X:base} czegoś dotyka", what: "ktoś dotyka {X:pl.gen}"}
+      kind: {none: "ktoś {G:3sg}", how: "ktoś {X:base} {G:3sg}", what: "ktoś {G:3sg} {X:pl.acc}"}
+      make: "ktoś coś robi z czymś, dlatego potem to jest {X:n.nom}"
+      become: "po jakimś czasie coś jest {X:n.nom}, wcześniej takie nie było"
+      same: "{X:inf}"
+    adj:
+      very: "bardzo {X:m.nom}"
+      not: "coś, co nie jest {X:n.nom}"
+      same: "{X:m.nom}"
+    adv:
+      like: "w {X:m.acc} sposób"
+      same: "{X:base}"
+  # Vocabulary records (core/vocabulary.py): a fact of the book senses in
+  # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
+  # trait, {X} what the relation names, {O} the other genus a question
+  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
+  # sense has no plural use), `animate` (what the relation names is
+  # someone), `before` and `trait`, then the genus (`kind`, or a head).
+  vocabulary:
+    is:
+      trait: {say: "{W:sg.nom} to {A:@G.sg.nom} {G:sg.nom}.", ask: "Czy {W:sg.nom} to {G:sg.nom}, czy {O:sg.nom}?", ask_other: "Czy {W:sg.nom} to {O:sg.nom}, czy {G:sg.nom}?", answer: "{G:sg.nom}."}
+      any: {say: "{W:sg.nom} to {G:sg.nom}.", ask: "Czy {W:sg.nom} to {G:sg.nom}, czy {O:sg.nom}?", ask_other: "Czy {W:sg.nom} to {O:sg.nom}, czy {G:sg.nom}?", answer: "{G:sg.nom}."}
+    lives: {say: "{W:pl.nom} żyją w {X:sg.loc}.", ask: "Gdzie żyją {W:pl.nom}?", answer: "W {X:sg.loc}."}
+    in:
+      place:
+        animate: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
+        any: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Czego jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
+      any: {say: "Dużo {W:pl.gen} jest w {X:sg.loc}.", ask: "Gdzie jest dużo {W:pl.gen}?", answer: "W {X:sg.loc}."}
+    of:
+      part: {say: "{W:sg.nom} to część {X:sg.gen}.", ask: "Częścią czego jest {W:sg.nom}?", answer: "{X:sg.gen}."}
+      any:
+        animate: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
+        any: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Czego jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
+    from:
+      mass: {say: "{W:sg.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:sg.acc}?", answer: "Z {X:sg.gen}."}
+      any: {say: "{W:pl.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:sg.gen}."}
+    for: {say: "{W:sg.ins} można {X:inf}.", ask: "Co można robić {W:sg.ins}?", answer: "{X:inf}."}
+    does:
+      someone: {say: "{W:sg.nom} {X:3sg}.", ask: "Co robi {W:sg.nom}?", answer: "{X:3sg}."}
+      any: {say: "{W:pl.nom} potrafią {X:inf}.", ask: "Co potrafią {W:pl.nom}?", answer: "{X:inf}."}
+    where: {say: "W {W:sg.loc} ludzie {X:3pl}.", ask: "Co ludzie robią w {W:sg.loc}?", answer: "{X:3pl}."}
+    has: {say: "{W:pl.nom} mają {X:pl.acc}.", ask: "Co mają {W:pl.nom}?", answer: "{X:pl.acc}."}
+    very: {say: "Coś bardzo {X:n.gen} można nazwać {W:n.ins}.", ask: "Jak można nazwać coś bardzo {X:n.gen}?", answer: "{W:n.ins}."}
+    not: {say: "„{W:m.nom}” to przeciwieństwo słowa „{X:m.nom}”.", ask: "Jakie słowo jest przeciwieństwem słowa „{X:m.nom}”?", answer: "{W:m.nom}."}
+    same: {say: "Słowo „{word}” znaczy to samo, co „{same}”.", ask: "Co znaczy słowo „{word}”?", answer: "To samo, co „{same}”."}
+    forms:
+      noun:
+        plural: {ask: "Jak odmienia się słowo „{W:pl.nom}”?", answer: "{W:pl.nom}, {W:pl.gen}, {W:pl.dat}, {W:pl.acc}, {W:pl.ins}, o {W:pl.loc}."}
+        mass: {ask: "Jak odmienia się słowo „{W:sg.nom}”?", answer: "{W:sg.nom}, {W:sg.gen}, {W:sg.dat}, {W:sg.acc}, {W:sg.ins}, o {W:sg.loc}."}
+        any: {ask: "Jak odmienia się słowo „{W:sg.nom}”?", answer: "{W:sg.nom}, {W:sg.gen}, {W:sg.dat}, {W:sg.acc}, {W:sg.ins}, o {W:sg.loc}; w liczbie mnogiej: {W:pl.nom}, {W:pl.gen}, {W:pl.dat}, {W:pl.acc}, {W:pl.ins}, o {W:pl.loc}."}
+      verb: {ask: "Jak odmienia się czasownik „{W:inf}”?", answer: "On {W:3sg}, oni {W:3pl}."}
+      adj: {ask: "Jak odmienia się słowo „{W:m.nom}”?", answer: "{W:m.nom}, {W:f.nom}, {W:n.nom}; {W:m.gen}, {W:f.gen}; {W:pl.gen}, {W:pl.ins}."}

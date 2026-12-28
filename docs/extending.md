@@ -12,6 +12,7 @@ The pieces covered here:
 - [A record type](#a-record-type)
 - [A language](#a-language)
 - [A concept card](#a-concept-card)
+- [A book sense](#a-book-sense)
 - [A Ukrainian molecule](#a-ukrainian-molecule)
 - [Before a merge](#before-a-merge)
 
@@ -137,6 +138,23 @@ The Ukrainian layered dictionary and its closure check exist for `uk` only. See 
 1. **Add the card** to `nsm/concepts/<area>.yaml`: an NSM English explication, with the molecules it uses in `{braces}`.
 2. **Say it in every language** in `nsm/langs/<code>/definitions.yaml`. The `meaning` records are made from these.
 3. **Run `python -m nsm.concepts --audit --draw`.** It checks closure, levels and coupling, and redraws [Concepts](concepts.md).
+
+## A book sense
+
+A word of the books that the corpus lacks is a line of the network, not a
+card written by hand.
+
+1. **Add its record** to `nsm/lexicon/senses.yaml`: its genus and relations, or
+   lines of NSM English ([the shapes](book-vocabulary.md#the-network)). What it
+   names must be a card, a sense or a prime defined without it.
+2. **Give each language its word** in `nsm/lexicon/sources/senses/<code>/`:
+   the lemma, the forms the dictionary does not give, and its lines if it is said
+   in NSM lines. A language with no word of its own for it writes `drop`.
+3. **Write the forms:** `python -m nsm.lexicon.forms`, then check the part:
+   `python -m nsm.lexicon.forms --lang pl --check nsm/lexicon/sources/senses/pl/1-1.yaml`.
+4. **Run `python -m nsm.concepts --audit --draw` and `python -m nsm.audit`.**
+   The card gets its level from what it names; the audit holds its lines to the
+   language's NSM and its word to one card.
 
 ## A Ukrainian molecule
 

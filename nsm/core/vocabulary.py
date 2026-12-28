@@ -1,0 +1,220 @@
+"""Vocabulary records: a book word in a sentence, and a question it answers.
+
+    Сокири роблять із металу.               Whales live in the sea.
+    > З чого роблять сокири?                > Where do whales live?
+    < З металу.                             < In the sea.
+
+    Кит — це велика тварина.
+    > Кит — це тварина чи риба?
+    < Тварина.
+
+Each sense of the book vocabulary (`nsm/lexicon/senses.yaml`) that the
+network says by its genus and relations, not in lines of NSM, gives one
+record for its genus and one for each relation: the fact in a plain
+sentence of the grammar's `vocabulary` section, asked about, and answered
+in the form the question takes. So a word the definitions say once in its
+dictionary form is said here in the plural and in the cases its relations
+ask: «у морі», «із металу», «сокирою». An adjective that says a very great
+degree or the opposite of another is asked for by it.
+
+And each sense is asked for its forms, in the order a grammar gives them:
+«Як відмінюється слово «сокира»?» — «Сокира, сокири, сокирі, …», a verb's
+persons, an adjective's genders, as many as the language's data holds.
+
+A language's own word that means what a word it already has means, an
+older or plainer form or a function word the definitions do not use, is
+said to mean it (`same.yaml` of the language): «Слово «знов» означає те
+саме, що «знову».»
+
+The other genus a question offers is a genus of another sense of the
+same part of speech, neither the sense's own nor one above or below it, so
+the statement alone tells the answer. Every word is the language's own
+(`nsm/langs/<code>/senses.yaml`); a fact the language lacks a word or a
+form for is not told in it.
+"""
+
+from __future__ import annotations
+
+import zlib
+from dataclasses import dataclass
+from functools import cache
+
+from nsm.core import yamlio
+from nsm.core.realize import Language
+from nsm.lexicon import senses
+
+# what a record may be about: the genus, then the relations the grammar says
+FACTS = ("is", "lives", "in", "of", "from", "for", "does", "where", "has", "very", "not")
+
+
+@dataclass(frozen=True, slots=True)
+class Record:
+    sense: str            # the word the record is about
+    fact: str             # one of FACTS, or `same`
+    arg: str = ""         # the genus, or what the relation names
+    other: str = ""       # `is`: the genus offered beside the true one
+    first: bool = True    # `is`: the true genus is the first option
+    word: str = ""        # `same`: the language's word, and `arg` the one it means
+
+    @property
+    def ids(self) -> frozenset[str]:
+        return frozenset(i for i in (self.sense, self.arg, self.other) if i)
+
+
+def lineage(sense: str) -> set[str]:
+    """A sense and every genus above it."""
+    net = senses.network()
+    found, at = set(), sense
+    while at and at not in found:
+        found.add(at)
+        at = net[at].genus if at in net else ""
+    return found
+
+
+@cache
+def area(sense: str) -> str:
+    """The area of a sense's card or of a hand-written card."""
+    from nsm import concepts
+    card = concepts.loaded().cards.get(sense)
+    return card.area if card else ""
+
+
+@cache
+def made() -> tuple[Record, ...]:
+    """Every fact of the network, in its order: the genus first."""
+    net = senses.network()
+    genera: dict[str, list[str]] = {}
+    for s in net.values():
+        if s.genus and not s.head and not s.nsm:
+            genera.setdefault(s.pos, [])
+            if s.genus not in genera[s.pos]:
+                genera[s.pos].append(s.genus)
+    found = []
+    for s in net.values():
+        if s.nsm:
+            continue
+        if s.genus and not s.head and s.pos == "noun":
+            mine = lineage(s.id)
+            others = [g for g in genera["noun"] if g not in mine and s.genus not in lineage(g)]
+            # a genus of the same area, where there is one: "a bird or a fish"
+            near = [g for g in others if area(g) == area(s.genus)]
+            others = near or others
+            if others:
+                n = zlib.crc32(s.id.encode())
+                found.append(Record(s.id, "is", s.genus, others[n % len(others)], n % 2 == 0))
+        for rel, arg in s.relations:
+            if rel in FACTS:
+                found.append(Record(s.id, rel, arg))
+        if s.shape[0] in ("very", "not"):
+            found.append(Record(s.id, s.shape[0], s.shape[1]))
+    # every sense's forms, which its definition and facts say only some of
+    found += [Record(s.id, "forms") for s in net.values() if s.pos in ("noun", "verb", "adj")]
+    return tuple(found)
+
+
+def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
+    """The templates of a fact, by `mass` (the sense is said with no
+    plural), `animate` (what the relation names is someone), `mass_arg`
+    (what it names is said with no plural), `before` and `trait`, then the
+    genus: a head (`place`, `someone`, `part`), or `kind`."""
+    table = senses.words(code)
+    keys = []
+    if table.get(sense.id) is not None and table[sense.id].mass:
+        keys.append("mass")
+    if table.get(arg) is not None and table[arg].animate:
+        keys.append("animate")
+    if table.get(arg) is not None and table[arg].mass:
+        keys.append("mass_arg")
+    if sense.trait:
+        trait = table.get(sense.trait)
+        if trait is not None and trait.before:
+            keys.append("before")
+        keys.append("trait")
+    keys.append(sense.genus if sense.head else "kind")
+    while isinstance(node, dict) and "say" not in node:
+        node = senses.pick(node, *keys)
+    return node
+
+
+def render(lang: Language, r: Record) -> str:
+    """The fact said, asked and answered; raises `senses.Missing` where the
+    language lacks a word or a form."""
+    s = senses.network()[r.sense]
+    roles = {"W": r.sense, "G": s.genus, "A": s.trait, "X": r.arg, "O": r.other}
+
+    def say(template: str) -> str:
+        return capitalized(lang.fill(senses.fill(lang.code, template, roles, plain=True)))
+    if r.fact == "forms":
+        node = lang.vocabulary["forms"][s.pos]
+        word = senses.word_of(lang.code, r.sense)
+        keys = (["plural"] if word.gender == "pl" else []) + (["mass"] if word.mass else [])
+        if word.mass and not (isinstance(node, dict) and "mass" in node):
+            raise senses.Missing(f"{lang.code}: no plural of «{word.word}» to ask for")
+        while isinstance(node, dict) and "ask" not in node:
+            node = senses.pick(node, *keys)
+        return f"> {say(node['ask'])}\n< {say(node['answer'])}"
+    if r.fact == "does" and senses.same_stem(senses.word_of(lang.code, r.sense).word,
+                                             senses.word_of(lang.code, r.arg).word):
+        # "An operator operates": the question answers itself
+        raise senses.Missing(f"{lang.code}: «{r.sense}» is said by what it does")
+    t = variant(lang.vocabulary[r.fact], s, lang.code, r.arg)
+    statement = say(t["say"])
+    ask = t["ask" if r.first else "ask_other"] if r.fact == "is" else t["ask"]
+    return f"{statement}\n> {say(ask)}\n< {say(t['answer'])}"
+
+
+def capitalized(text: str) -> str:
+    """A capital at the start, past an opening quote."""
+    i = next((i for i, ch in enumerate(text) if ch not in "«“„\"¿¡ "), len(text))
+    return text[:i] + text[i:i + 1].upper() + text[i + 1:]
+
+
+@cache
+def known(code: str) -> frozenset[str]:
+    """The words a language defines: its NSM (English's in
+    `concepts/english.yaml`) and every card's word."""
+    from nsm import concepts
+    from nsm.core import meaning
+    if code == "en":
+        nsm = concepts.loaded().words | {w for p in concepts.loaded().phrases for w in p.split()}
+    else:
+        words, phrases = meaning.vocabulary(code)
+        nsm = words | {w for p in phrases for w in p.split()}
+    cards = {w.lower() for e in meaning.entries(code) for w in (e.word, *e.also)}
+    return frozenset(nsm | cards | {w.removeprefix("to ") for w in cards})
+
+
+@cache
+def synonyms(code: str) -> tuple[Record, ...]:
+    """The language's own words that mean what a word it defines means
+    (`nsm/langs/<code>/same.yaml`): «знов» is «знову», "thus" is "so"."""
+    path = senses.LANGS / code / "same.yaml"
+    if not path.exists():
+        return ()
+    from nsm.core import meaning
+    # the card the other word is the word of, if any, so the record comes
+    # after its definition: "nearly", «знову» are cards; "so", «але» are NSM
+    cards = {w.lower().removeprefix("to "): e.id for e in meaning.entries(code)
+             for w in (e.word, *e.also)}
+    rows = yamlio.loads(path.read_text(encoding="utf-8"))
+    return tuple(Record("", "same", str(r["same"]), cards.get(str(r["same"]).lower(), ""),
+                        word=str(r["word"])) for r in rows)
+
+
+def records(lang: Language) -> list[tuple[Record, str]]:
+    found = []
+    t = lang.vocabulary.get("same")
+    for r in synonyms(lang.code):
+        said = {"word": r.word, "same": r.arg}
+        found.append((r, f"{capitalized(t['say'].format(**said))}\n> {t['ask'].format(**said)}\n"
+                         f"< {t['answer'].format(**said)}"))
+    for r in made():
+        if r.fact not in lang.vocabulary:
+            continue
+        if r.fact == "forms" and senses.network()[r.sense].pos not in lang.vocabulary["forms"]:
+            continue
+        try:
+            found.append((r, render(lang, r)))
+        except senses.Missing:
+            continue
+    return found

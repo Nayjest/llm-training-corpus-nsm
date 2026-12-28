@@ -4602,3 +4602,104 @@
       places: ["під столом", "на стільці", "на ліжку", "біля дверей", "у кошику", "на підлозі"]
       where: ["Де {name}?", "Де зараз {name}?"]
       city: ["А де місто {name}?", "А місто {name}?"]
+  # The book senses (nsm/lexicon/senses.py): the lines that define a
+  # sense, said in the language's NSM. {G} is the genus, {A} the trait and
+  # {X} what a relation names, in the form after the colon; `@G.sg`
+  # agrees with the genus in the singular, by `classes`; a table's word
+  # agrees the same way: {it:@G.sg.loc}. A card's id in a slot says that
+  # card: {make:pres.3pl}. A variant is chosen by the genus: `kind` a card,
+  # or a head (someone, something, place, part, time).
+  senses:
+    classes:
+      sg: {m: m, f: f, n: n, pl: pl}
+      pl: {m: pl, f: pl, n: pl, pl: pl}
+    tables:
+      it: {m.nom: він, f.nom: вона, n.nom: воно, pl.nom: вони, m.loc: ньому, f.loc: ній, n.loc: ньому, pl.loc: них}
+    noun:
+      head:
+        kind: "{G:sg.nom} одного виду"
+        trait: "{A:@G.sg.nom} {G:sg.nom} одного виду"
+        someone: {trait: "хтось {A:m.nom}", any: "хтось"}
+        something: {trait: "щось {A:n.nom} одного виду", any: "щось одного виду"}
+        place: {trait: "{A:n.nom} місце одного виду", any: "місце одного виду"}
+        part: {trait: "{A:f.nom} частина {X:sg.gen}", any: "частина {X:sg.gen}"}
+        time: "час одного виду"
+      lines:
+        lives: {kind: "{G:pl.nom} цього виду живуть у {X:sg.loc}", any: "такі люди живуть у {X:sg.loc}"}
+        in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
+        of: "у {it:@G.sg.loc} є дуже багато {X:pl.gen}"
+        from: "люди {make:pres.3pl} такі речі з {X:sg.gen}"
+        for: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:inf}"
+        does: {someone: "ця людина {X:pres.3sg}", kind: "{G:pl.nom} цього виду можуть {X:inf}", any: "воно може {X:inf}"}
+        where: "у таких місцях люди {X:pres.3pl}"
+        has: {kind: "{X:pl.nom} — частини {G:pl.gen} цього виду", someone: "{X:pl.nom} — частини тіла цієї людини", any: "{X:pl.nom} — частини таких речей"}
+        like: {kind: "{it:@G.sg.nom} як {X:sg.nom}", any: "воно як {X:sg.nom}"}
+      event: "це те, що відбувається, коли хтось або щось {X:pres.3sg}"
+      act: "це те, що відбувається, коли хтось щось {X:pres.3sg}"
+      quality: "наскільки щось {X:n.nom}"
+    verb:
+      head:
+        do: {none: "хтось щось робить", how: "хтось щось робить {X:base}", what: "хтось щось робить із {X:pl.ins}"}
+        move: {none: "хтось рухається", how: "хтось {X:base} рухається", what: "хтось рухає {X:pl.acc}"}
+        say: {none: "хтось щось каже", how: "хтось {X:base} щось каже", what: "хтось каже щось {X:pl.dat}"}
+        see: {none: "хтось щось бачить", how: "хтось {X:base} щось бачить", what: "хтось бачить {X:pl.acc}"}
+        hear: {none: "хтось щось чує", how: "хтось {X:base} щось чує", what: "хтось чує {X:pl.acc}"}
+        feel: {none: "хтось щось відчуває", how: "хтось {X:base} щось відчуває", what: "хтось відчуває {X:pl.acc}"}
+        think: {none: "хтось про щось думає", how: "хтось {X:base} про щось думає", what: "хтось думає про {X:pl.acc}"}
+        know: {none: "хтось щось знає", how: "хтось {X:base} щось знає", what: "хтось знає {X:pl.acc}"}
+        want: {none: "хтось щось хоче", how: "хтось {X:base} щось хоче", what: "хтось хоче {X:pl.gen}"}
+        happen: {none: "щось відбувається", how: "щось {X:base} відбувається"}
+        live: {none: "хтось живе", how: "хтось {X:base} живе", what: "хтось живе в {X:sg.loc}"}
+        die: {none: "хтось вмирає", how: "хтось {X:base} вмирає"}
+        touch: {none: "хтось торкається чогось", how: "хтось {X:base} торкається чогось", what: "хтось торкається {X:pl.gen}"}
+      kind: {none: "хтось {G:pres.3sg}", how: "хтось {X:base} {G:pres.3sg}", what: "хтось {G:pres.3sg} {X:pl.acc}"}
+      make: "хтось щось робить із чимось, через це згодом воно {X:n.nom}"
+      become: "через якийсь час щось {X:n.nom}, раніше воно не було таким"
+      same: "{X:inf}"
+    adj:
+      very: "дуже {X:m.nom}"
+      not: "не {X:m.nom}"
+      same: "{X:m.nom}"
+    adv:
+      like: "{X:m.ins} способом"
+      same: "{X:base}"
+  # Vocabulary records (core/vocabulary.py): a fact of the book senses in
+  # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
+  # trait, {X} what the relation names, {O} the other genus a question
+  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
+  # sense has no plural use), `animate` (what the relation names is asked
+  # of with «хто»), `trait`, then the genus (`kind`, or a head).
+  vocabulary:
+    is:
+      trait: {say: "{W:sg.nom} — це {A:@G.sg.nom} {G:sg.nom}.", ask: "{W:sg.nom} — це {G:sg.nom} чи {O:sg.nom}?", ask_other: "{W:sg.nom} — це {O:sg.nom} чи {G:sg.nom}?", answer: "{G:sg.nom}."}
+      any: {say: "{W:sg.nom} — це {G:sg.nom}.", ask: "{W:sg.nom} — це {G:sg.nom} чи {O:sg.nom}?", ask_other: "{W:sg.nom} — це {O:sg.nom} чи {G:sg.nom}?", answer: "{G:sg.nom}."}
+    lives: {say: "{W:pl.nom} живуть у {X:sg.loc}.", ask: "Де живуть {W:pl.nom}?", answer: "У {X:sg.loc}."}
+    in:
+      place:
+        animate: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Кого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
+        any: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Чого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
+      any: {say: "Багато {W:pl.gen} є в {X:sg.loc}.", ask: "Де є багато {W:pl.gen}?", answer: "У {X:sg.loc}."}
+    of:
+      part: {say: "{W:sg.nom} — це частина {X:sg.gen}.", ask: "Частиною чого є {W:sg.nom}?", answer: "{X:sg.gen}."}
+      any:
+        animate: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Кого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
+        any: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Чого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
+    from:
+      mass: {say: "{W:sg.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:sg.acc}?", answer: "З {X:sg.gen}."}
+      any: {say: "{W:pl.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:sg.gen}."}
+    for: {say: "{W:sg.ins} можна {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf}."}
+    does:
+      someone: {say: "{W:sg.nom} {X:pres.3sg}.", ask: "Що робить {W:sg.nom}?", answer: "{X:pres.3sg}."}
+      any: {say: "{W:pl.nom} можуть {X:inf}.", ask: "Що можуть робити {W:pl.nom}?", answer: "{X:inf}."}
+    where: {say: "У {W:sg.loc} люди {X:pres.3pl}.", ask: "Що люди роблять у {W:sg.loc}?", answer: "{X:pres.3pl}."}
+    has: {say: "У {W:pl.gen} є {X:pl.nom}.", ask: "Що є в {W:pl.gen}?", answer: "{X:pl.nom}."}
+    very: {say: "Щось дуже {X:n.nom} можна назвати {W:n.ins}.", ask: "Як можна назвати щось дуже {X:n.nom}?", answer: "{W:n.ins}."}
+    not: {say: "«{W:m.nom}» — протилежне за значенням до «{X:m.nom}».", ask: "Яке слово протилежне за значенням до «{X:m.nom}»?", answer: "{W:m.nom}."}
+    same: {say: "Слово «{word}» означає те саме, що «{same}».", ask: "Що означає слово «{word}»?", answer: "Те саме, що «{same}»."}
+    forms:
+      noun:
+        plural: {ask: "Як відмінюється слово «{W:pl.nom}»?", answer: "{W:pl.nom}, {W:pl.gen}, {W:pl.dat}, {W:pl.acc}, {W:pl.ins}, {W:pl.loc}."}
+        mass: {ask: "Як відмінюється слово «{W:sg.nom}»?", answer: "{W:sg.nom}, {W:sg.gen}, {W:sg.dat}, {W:sg.acc}, {W:sg.ins}, {W:sg.loc}."}
+        any: {ask: "Як відмінюється слово «{W:sg.nom}»?", answer: "{W:sg.nom}, {W:sg.gen}, {W:sg.dat}, {W:sg.acc}, {W:sg.ins}, {W:sg.loc}; у множині — {W:pl.nom}, {W:pl.gen}, {W:pl.dat}, {W:pl.acc}, {W:pl.ins}, {W:pl.loc}."}
+      verb: {ask: "Як змінюється дієслово «{W:inf}»?", answer: "Я {W:pres.1sg}, ти {W:pres.2sg}, він {W:pres.3sg}, ми {W:pres.1pl}, ви {W:pres.2pl}, вони {W:pres.3pl}; він {W:past.m}, вона {W:past.f}, вони {W:past.pl}."}
+      adj: {ask: "Як змінюється слово «{W:m.nom}»?", answer: "{W:m.nom}, {W:f.nom}, {W:n.nom}, {W:pl.nom}; {W:m.gen}, {W:f.gen}, {W:pl.gen}; {W:m.ins}, {W:f.ins}, {W:pl.ins}."}

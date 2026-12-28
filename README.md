@@ -170,6 +170,7 @@ python -m nsm --lang uk --types words --print 6
 python -m nsm --lang en --types spelling --print 6
 python -m nsm --lang uk --types symbolic --print 4
 python -m nsm --lang uk --types application --print 4
+python -m nsm --lang uk --types vocabulary --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -324,20 +325,27 @@ llm-training-corpus-nsm/
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
 │   │   ├── spelling.py      spelling records: a name or a word letter by letter, case, letters that look alike, ASCII, marks
 │   │   ├── application.py   a concept applied to one of two to four passages
+│   │   ├── vocabulary.py    a book sense in a sentence of its facts, asked about
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
-│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml, definitions.yaml
-│   ├── lexicon/             UKRAINIAN LAYERED DICTIONARY — uk only
+│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml, definitions.yaml,
+│   │                        senses.yaml (the book senses' words and forms), same.yaml
+│   ├── lexicon/             UKRAINIAN LAYERED DICTIONARY, and the BOOK SENSES of every language
 │   │   ├── words.yaml       one block per word with all its forms (from VESUM)
 │   │   ├── model.py         Form, Word, Kind, Lexicon + closure check
 │   │   ├── build.py         sources + VESUM → words.yaml
 │   │   ├── closure.py       closure check from the command line
 │   │   ├── defrule.py       definition as rule, case and conclusion
 │   │   ├── examples.py      usage examples from the scene machinery
-│   │   └── sources/         primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt
+│   │   ├── senses.yaml      the book senses: each one's genus and relations, or NSM lines
+│   │   ├── senses.py        a concept card for each, its definition in every language
+│   │   ├── books.py         the training books' lemmas, category-balanced
+│   │   ├── dictionary.py, forms.py   lemmas and forms → langs/<code>/senses.yaml
+│   │   └── sources/         primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt,
+│   │                        book_categories.tsv, senses/<code>/ (each language's words of the senses)
 │   └── data/                150 NSM canonical sentences
 ├── explorer/                read-only web UI: python -m explorer (needs FastAPI)
 │   ├── app.py               pages; data is read on first use and cached
@@ -424,6 +432,7 @@ does not grow the alphabet.
 | `symbolic` | en, es, pl, uk, de, fr | `> Повтори точно: Цифри такі: 9 1 0 2.` / `< 9 1 0 2.` — symbols as written, in short dialogues: the 79 skills of the symbolic-foundations catalogue — copy and edit a sequence (mirror, reverse, insert, delete, swap, sort), calculate with the result alone or worked out in steps (`27-15=20-10=10 ; 7-5=2 ; 27-15=12`), convert between bases, track and repair brackets, walk a ring a move a turn — and twenty-five of them in words («Скільки буде сім помножити на сім?» / «Сорок дев'ять.»), in digits, or mixed | the task as written (digits, expressions, `n=`/`ins=`/`value=`), worked out again by `nsm.validate` |
 | `talk` | en, es, pl, uk, de, fr | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts, or a scene's feeling told briefly with its cause («Данило розчарувався, бо Ганна не дала йому куртки.»); then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | [`application`](docs/records.md#applications) | en, es, pl, uk, de, fr | Choose or quote a passage that illustrates a concept from the [book vocabulary](docs/book-vocabulary.md). | the role of each passage |
+| [`vocabulary`](docs/records.md#vocabulary) | en, es, pl, uk, de, fr | `Сокири роблять з металу.` / `> З чого роблять сокири?` / `< З металу.` — a fact of a [book sense](docs/book-vocabulary.md#the-book-senses) in a plain sentence, asked about in another form of the word; a word the language says for another | the book senses' network |
 | `meaning` | en, es, pl, uk, de, fr | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` in each of three wordings, `> Що таке хліб?` and `> Хто такий лікар?` for a thing or a person, and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що означає «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
