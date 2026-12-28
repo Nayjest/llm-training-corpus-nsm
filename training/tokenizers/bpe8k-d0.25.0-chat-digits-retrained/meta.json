@@ -1,0 +1,31 @@
+{
+ "name": "bpe8k-d0.25.0-chat-digits-retrained",
+ "kind": "byte-level BPE",
+ "vocab_size": 8192,
+ "special": [
+  "<|endoftext|>",
+  "<|system|>",
+  "<|user|>",
+  "<|assistant|>",
+  "<|end|>"
+ ],
+ "chat_template": true,
+ "digits": "retrained",
+ "trained_on": "train",
+ "languages": [
+  "en",
+  "es",
+  "pl",
+  "uk"
+ ],
+ "dataset": {
+  "version": "0.25.0",
+  "sha256": {
+   "en/train.txt": "49331fa1623af8dba8df29de71dd5c86b3ee5b1d77987a108ddb26a7ce68d8db",
+   "es/train.txt": "5a39fdad0db31fbe391f5636d7a56cc23211d5457bea2a1d03d3260abe9ee799",
+   "pl/train.txt": "17e6571524939ca2b5dc36931d842a8510cdd075f0483dc9becfeb06faed53a8",
+   "uk/train.txt": "cb76b51728d719aa140a17f67b62a3a9781e7aae5f2293d12e96d721369584ee"
+  }
+ },
+ "tokenizer_sha256": "62fdcc72cc0811fef409c09cbba355e662784ebcd46fad96720dac879c52e9cc"
+}

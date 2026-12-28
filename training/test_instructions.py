@@ -126,7 +126,8 @@ class Cases(unittest.TestCase):
         self.assertEqual(budget, dict(steps=96, batch=8, lr=6e-5, replay_per_language=2400))
         n = round(budget["steps"] * budget["batch"] * common.instruction_rate(cfg))
         self.assertEqual(n, 384)
-        for langs, labels in ((cfg["data"]["languages"], 96), (LANGS, 144)):
+        self.assertEqual(sorted(cfg["data"]["languages"]), sorted(LANGS))     # every recipe: all six
+        for langs, labels in ((("en", "es", "pl", "uk"), 96), (LANGS, 144)):
             examples = list(itertools.islice(instructions.cases(langs, 7921), n))
             self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
             self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)

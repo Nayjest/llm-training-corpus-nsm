@@ -18,7 +18,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk", "de", "fr"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192              # byte-level BPE learnt from the six: tokenizers/bpe8k-de-en-es-fr-pl-uk-d<version>-chat-digits
 layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }  # each record's layout; a skill row chat or corpus, half each
 pool = 4                  # training/pools/d<version>-xK: K times the stories and talks, each new
