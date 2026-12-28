@@ -15,6 +15,7 @@ import re
 import unittest
 
 from nsm import audit, chat, validate
+from nsm.__main__ import one_pass
 from nsm.core import symbolic
 from nsm.core.realize import Language
 
@@ -52,7 +53,9 @@ class Records(unittest.TestCase):
             lang = Language.load(code)
             self.assertEqual(audit.symbolics(lang), [], code)
             self.assertEqual(validate.symbolics(lang), [], code)
-            kinds = {r.kind for r, _t in symbolic.records(lang)}
+            records = symbolic.records(lang)
+            self.assertEqual(one_pass("symbolic", lang, 10), records[:10])
+            kinds = {r.kind for r, _t in records}
             self.assertEqual(kinds, set(symbolic.KINDS), code)
 
     def test_the_same_problem_in_every_language(self):

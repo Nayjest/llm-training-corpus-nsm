@@ -242,6 +242,28 @@ class SaidWords(unittest.TestCase):
 class StoryWords(unittest.TestCase):
     """A card's definition explains the word the stories say."""
 
+    def test_release_counts_match_phrases_and_alternatives_once_per_record(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from nsm import concepts
+        from nsm.core import meaning
+        entries = [SimpleNamespace(id="phrase", word="to see a child", also=("kid",)),
+                   SimpleNamespace(id="empty", word="to be", also=()),
+                   SimpleNamespace(id="absent", word="pear", also=())]
+        rows = [("story", "train", "She saw children. Kid, kid."), ("story", "train", "kids"),
+                ("story", "train", "see"), ("story", "train", "child"),
+                ("meaning", "train", "kid"), ("story", "valid", "kid")]
+        with TemporaryDirectory() as tmp, mock.patch.object(concepts, "RELEASE", Path(tmp)), \
+                mock.patch.object(meaning, "entries", return_value=entries):
+            path = Path(tmp) / "en" / "records.yaml"
+            path.parent.mkdir()
+            path.write_text("".join(f"\n- type: {kind}\n  split: {split}\n  text: {text}\n"
+                                    for kind, split, text in rows), encoding="utf-8")
+            self.assertEqual(dict(concepts.release_counts()), {"phrase": 2, "empty": 4, "absent": 0})
+
     def test_a_word_of_also_is_asked(self) -> None:
         from nsm.core import meaning
         from nsm.core.realize import Language

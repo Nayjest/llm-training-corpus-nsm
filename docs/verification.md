@@ -76,15 +76,23 @@ Four workflows in `.github/workflows/` run on GitHub:
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 | `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |
 
-`nsm.ci` is the part of `nsm.check` that takes seconds: every test module
+A PR confined to Markdown in the root or `docs/` (except generated
+`docs/concepts.md`), the licenses and `bench/` runs the docs tests.
+When `bench/` changes, CI also checks its cases against the datasets,
+runs the grading tests and checks its Python files with pyflakes. These
+checks need PyYAML and run without a model.
+
+The usual `nsm.ci` suite includes every test module
 (found as `python -m unittest` finds it, so a new one needs no list),
 the audit, the concept cards, pyflakes, the closure audit and twenty
 `defrule` records, as many at a time as there are processors, the longest
 first. CI runs it as two jobs, `--shard 1/2` and `--shard 2/2`, that share
 the steps out by the seconds listed in `nsm/ci.py`; each step is in exactly
-one, and a new test module needs no entry there. The tests that read all
-the records of every type run in one process, which builds them once
-(`nsm/shared.py`).
+one, and a new test module needs no entry there. The edge and name tests
+share a process so they can reuse lists of records (`nsm/shared.py`).
+They and `nsm.diff` take only the first records from types that provide
+`iter_records`. The translation tests still check the full set in a
+separate process.
 
 `nsm.diff` makes a fixed sample twice, in this checkout and in the other
 commit's `nsm/`: ten records of every kind, every story scenario among

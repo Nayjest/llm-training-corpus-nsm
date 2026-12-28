@@ -175,6 +175,7 @@ import importlib
 import random
 import sys
 from collections import Counter
+from itertools import islice
 from pathlib import Path
 
 from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
@@ -255,6 +256,13 @@ PER_WORD = {"define": define, "name": name, "newword": newword}
 EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # how many examples `newword` asks for
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
+
+def one_pass(kind: str, lang: Language, each: int) -> list[tuple[object, str]]:
+    """Keep the original order, stopping expensive producers at the requested prefix."""
+    module = importlib.import_module(f"nsm.core.{kind}")
+    if each > 0 and hasattr(module, "iter_records"):
+        return list(islice(module.iter_records(lang), each))
+    return module.records(lang)[:each or None]
 
 
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
@@ -358,11 +366,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     # before it change; the others are placed by their number
     for kind in ONE_PASS:
         if kind in types:
-            module = importlib.import_module(f"nsm.core.{kind}")
             items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text,
                                    draw=getattr(r, "draw", ""), tags=getattr(r, "tags", frozenset())),
                               seeded(base, kind, j, "names"), naming.KIN.get(kind, ""))
-                      for j, (r, text) in enumerate(module.records(marked)[:each or None])]
+                      for j, (r, text) in enumerate(one_pass(kind, marked, each))]
     if "words" in types:                     # one pass, with seeds of its own
         # placed in a release by its question, not by its number in the
         # list: a scenario more adds its sentence, and the others keep their place

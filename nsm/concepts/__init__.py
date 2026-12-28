@@ -1123,11 +1123,15 @@ def release_counts(code: str = "en") -> Counter:
     path = RELEASE / code / "records.yaml"
     if not path.exists():
         return Counter()
-    records = []
+    # Index once. Each definition used to scan the entire training split.
+    by_word: dict[str, set[int]] = defaultdict(set)
+    total = 0
     for chunk in path.read_text(encoding="utf-8").split("\n- type: ")[1:]:
         kind, _, rest = chunk.partition("\n")
         if kind != "meaning" and "\n  split: train\n" in "\n" + rest:
-            records.append(set(re.findall(r"[a-z']+", rest.lower())))
+            for word in set(re.findall(r"[a-z']+", rest.lower())):
+                by_word[word].add(total)
+            total += 1
     # a verb's other forms, past the words of its base: "sit" → "sat"
     # from «sat down», «had sat down»
     verbs: dict[str, set[str]] = defaultdict(set)
@@ -1142,9 +1146,16 @@ def release_counts(code: str = "en") -> Counter:
         # a phrase by all its words but the function words: "to say
         # goodbye" by "said" and "goodbye", "to return a favour" by
         # "returned" and "favor"
-        words = [[forms(p, verbs) for p in re.findall(r"[a-z']+", w.lower())
-                  if p not in AUXILIARIES] for w in (e.word, *e.also)]
-        counts[e.id] = sum(1 for r in records if any(all(f & r for f in w) for w in words))
+        matches: set[int] = set()
+        for phrase in (e.word, *e.also):
+            words = [p for p in re.findall(r"[a-z']+", phrase.lower()) if p not in AUXILIARIES]
+            if not words:  # every record contains all zero required words
+                counts[e.id] = total
+                break
+            hits = [set().union(*(by_word.get(f, ()) for f in forms(p, verbs))) for p in words]
+            matches.update(set.intersection(*hits))
+        else:
+            counts[e.id] = len(matches)
     return counts
 
 

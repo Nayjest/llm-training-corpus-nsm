@@ -11,9 +11,11 @@ from __future__ import annotations
 import dataclasses
 import importlib
 import unittest
+from unittest import mock
 
 from nsm import concepts, release, validate
-from nsm.core import kinds
+from nsm.__main__ import one_pass
+from nsm.core import kinds, symbolic, translate
 from nsm.core.realize import Language
 
 
@@ -38,6 +40,21 @@ class Kinds(unittest.TestCase):
 
     def test_the_release_builds_every_type(self):
         self.assertEqual(set(release.ONE_PASS) | {"talk"}, set(kinds.RECORDS))
+
+    def test_sample_stops_before_the_next_record(self):
+        lang = Language.load("en")
+        with mock.patch.object(symbolic, "render", wraps=symbolic.render) as render:
+            sample = one_pass("symbolic", lang, 4)
+            self.assertEqual(render.call_count, 4)
+        self.assertEqual(len(sample), 4)
+
+    def test_sample_crosses_from_scenes_to_words_in_order(self):
+        lang = Language.load("en")
+        with mock.patch.object(translate, "RECORDS", 3), mock.patch.object(translate, "WORDED", {"word": 2}):
+            full = translate.told(lang) + translate.worded(lang)
+            self.assertEqual(len(full), 5)
+            for each in (0, 1, 3, 4, 5, 6):
+                self.assertEqual(one_pass("translate", lang, each), full[:each or None])
 
 
 if __name__ == "__main__":

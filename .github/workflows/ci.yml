@@ -8,7 +8,8 @@
 # that changes only those folders starts light.yml instead. Nor does one that
 # changes only docs/proposals/, a record of what was planned, or
 # civilization_books/, the books training/books.py reads: no check here
-# reads either. A draft starts nothing: mark it ready for review when it is done.
+# reads either. For documentation and bench changes alone, nsm.ci selects
+# just their checks. A draft starts nothing until it is ready for review.
 name: CI
 
 on:
@@ -61,12 +62,15 @@ jobs:
       # is left alone, a docs example the coming release will make is named
       # and skipped, not failed; the release's pull request checks it. The
       # changelog is written by hand, not by the release.
-      - name: Is the release in this pull request?
+      - name: Check for changes to datasets and bench
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
+          if ! git diff --quiet --no-renames "$BASE" HEAD -- bench; then
+            pip install PyYAML
+          fi
           if git diff --quiet "$BASE" HEAD -- datasets ':(exclude)datasets/CHANGELOG.md'; then
             echo "datasets/ unchanged: docs examples of the coming release are skipped"
             echo "NSM_RELEASE_PENDING=1" >> "$GITHUB_ENV"
@@ -81,7 +85,9 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: python -m nsm.version --since "$BASE"
       - name: Tests, audits, concept cards, pyflakes
-        run: python -m nsm.ci --shard ${{ matrix.shard }}/2
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python -m nsm.ci --shard ${{ matrix.shard }}/2 --since "$BASE"
       - name: The concept cards are committed as drawn
         run: |
           git diff --exit-code --stat -- docs || {

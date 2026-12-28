@@ -47,6 +47,7 @@ import json
 import random
 import re
 import zlib
+from collections.abc import Iterator
 from dataclasses import fields
 from functools import cache
 
@@ -162,22 +163,29 @@ def _built(kind: str, rng: random.Random, i: int) -> Record:
     return Record(kind, variant=i, **KINDS[kind].build(rng, i))
 
 
-def made() -> list[Record]:
+def _problems() -> Iterator[Record]:
     """Every kind's records, the same problems in every language, train
     problems only."""
-    out = []
     for kind in KINDS:
         for i in range(PER_KIND):
             rng = random.Random(f"symbolic:{kind}:{i}")
             r = _built(kind, rng, i)
             while is_test(r):
                 r = _built(kind, rng, i)
-            out.append(r)
-    return out
+            yield r
+
+
+def made() -> list[Record]:
+    return list(_problems())
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _problems():
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    return list(iter_records(lang))
 
 
 def read_question(kind: str, question: str, lang: Language | None = None) -> Record | None:
