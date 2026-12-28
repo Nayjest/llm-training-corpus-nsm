@@ -236,8 +236,6 @@
   split: train
   layer: 2
   text: |-
-    > Hoy es lunes. ¿Qué día será mañana?
-    < Martes.
     > Hoy es martes. ¿Qué día será mañana?
     < Miércoles.
     > Hoy es miércoles. ¿Qué día será mañana?
@@ -246,10 +244,13 @@
     < Viernes.
     > Hoy es viernes. ¿Qué día será mañana?
     < Sábado.
-    > Hoy es lunes. ¿Qué día será dentro de cinco días?
+    > Hoy es martes. ¿Qué día será dentro de cuatro días?
     < Sábado.
-    > Una parte de algo, la parte que está cerca de otra cosa. En un lado de esta parte está esta cosa, en el otro lado no está. ¿Cuál es la palabra para esto?
-    < Un borde.
+    René habla francés. Fidelia tiene perro.
+    > ¿Dónde vive Millaray?
+    < No se sabe.
+    > ¿Qué te pregunté?
+    < Me preguntaste: «¿Dónde vive Millaray?».
 - type: cook_soup
   split: train
   layer: 4
@@ -797,8 +798,8 @@
   split: train
   layer: 1
   text: |-
-    > Entendido.
-    < De acuerdo. Pregunta lo que quieras.
+    > Vale.
+    < Vale. Si tienes otra pregunta, pregunta.
 - type: help_neighbour
   split: train
   layer: 3
@@ -1330,13 +1331,13 @@
     < La ficha G.
 - type: pretend
   split: train
-  layer: 6
+  layer: 4
   text: |-
-    Los niños jugaban y decidieron que en Bangkok se hablaba inglés.
-    > ¿Qué idioma se hablaba en Bangkok en su juego?
-    < Inglés.
+    En un cuento que contó la abuela, un lápiz crecía.
+    > En este cuento, ¿crecía el lápiz?
+    < Sí.
     > ¿Y en el mundo real?
-    < Tailandés.
+    < No, el lápiz no crece.
 - type: program
   split: train
   layer: 5

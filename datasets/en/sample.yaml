@@ -249,13 +249,21 @@
   split: train
   layer: 2
   text: |-
-    > tell me abut mountains
-    < A very big place where the ground is very high. It is high above all the places near it. People can see it when they are far from it.
-    Andrew speaks French. Ema speaks French too.
-    > does Andrew speak ffrench
-    < Yes.
-    > What about Ema?
-    < Yes.
+    > Today is Tuesday. What day will it be tomorrow?
+    < Wednesday.
+    > Today is Wednesday. What day will it be tomorrow?
+    < Thursday.
+    > Today is Thursday. What day will it be tomorrow?
+    < Friday.
+    > Today is Friday. What day will it be tomorrow?
+    < Saturday.
+    > Today is Tuesday. What day will it be in four days?
+    < Saturday.
+    Dane speaks French. Minerva has a dog.
+    > Where does Ilana live?
+    < We don't know.
+    > What did I ask?
+    < You asked: “Where does Ilana live?”
 - type: cook_soup
   split: train
   layer: 4
@@ -800,11 +808,11 @@
     > How does Sherrie feel now?
     < Sad.
 - type: hello
-  split: train
+  split: valid
   layer: 1
   text: |-
-    > I see.
-    < OK. Ask me anything else you like.
+    > All right.
+    < All right. Ask if you have another question.
 - type: help_neighbour
   split: train
   layer: 3
@@ -1332,13 +1340,13 @@
     < Domino G.
 - type: pretend
   split: train
-  layer: 6
+  layer: 4
   text: |-
-    The children played and agreed that people in Bangkok spoke English.
-    > What language did people speak in Bangkok in their game?
-    < English.
+    In a tale Grandma told, a pencil grew.
+    > Is it true that the pencil grew in this tale?
+    < Yes.
     > And in fact?
-    < Thai.
+    < No, a pencil does not grow.
 - type: program
   split: train
   layer: 5

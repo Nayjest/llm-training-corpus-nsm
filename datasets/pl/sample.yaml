@@ -235,8 +235,6 @@
   split: train
   layer: 2
   text: |-
-    > Dziś jest poniedziałek. Jaki dzień będzie jutro?
-    < Wtorek.
     > Dziś jest wtorek. Jaki dzień będzie jutro?
     < Środa.
     > Dziś jest środa. Jaki dzień będzie jutro?
@@ -245,10 +243,13 @@
     < Piątek.
     > Dziś jest piątek. Jaki dzień będzie jutro?
     < Sobota.
-    > Dziś jest poniedziałek. Jaki dzień będzie za pięć dni?
+    > Dziś jest wtorek. Jaki dzień będzie za cztery dni?
     < Sobota.
-    > Ktoś mówi jakieś słowa w jeden sposób, nie tak, jak ludzie mówią słowa w innym czasie. Kiedy inni ludzie to słyszą, mogą czuć coś dobrego. Jak to nazwać jednym słowem?
-    < Śpiewać.
+    René mówi po francusku. Domka ma psa.
+    > Gdzie mieszka Zenona?
+    < Nie wiadomo.
+    > O co zapytałem?
+    < Zapytałeś: „Gdzie mieszka Zenona?”
 - type: cook_soup
   split: train
   layer: 4
@@ -796,8 +797,8 @@
   split: train
   layer: 1
   text: |-
-    > Rozumiem.
-    < W porządku. Pytaj, jeśli czegoś potrzebujesz.
+    > W porządku.
+    < Dobrze. Jeśli masz jeszcze pytanie, pytaj.
 - type: help_neighbour
   split: train
   layer: 3
@@ -1343,13 +1344,13 @@
     < Kostka G.
 - type: pretend
   split: train
-  layer: 6
+  layer: 4
   text: |-
-    Dzieci się bawiły i ustaliły, że w Bangkoku rozmawia się po angielsku.
-    > W jakim języku mówi się w Bangkoku w ich zabawie?
-    < Po angielsku.
+    W bajce, którą opowiedziała babcia, ołówek rośnie.
+    > Czy to prawda, że w tej bajce ołówek rośnie?
+    < Tak.
     > A jak jest naprawdę?
-    < Po tajsku.
+    < Nie, ołówek nie rośnie.
 - type: program
   split: train
   layer: 5
