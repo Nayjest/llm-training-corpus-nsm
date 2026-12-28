@@ -1,0 +1,381 @@
+{
+ "source": "Local pre-release snapshot labelled 0.7.0 (differs from datasets-v0.7.0)",
+ "dataset": {
+  "version": "0.7.0",
+  "sha256": {
+   "en/probe.txt": "81115f3a6d15f5bf931f1fb8f924c49673208cd72bedd7142614d22d9cb530c9",
+   "en/train.txt": "91cd6c04f4e7234ce4d0e05abc4ea2df134487f943d1fc03d1055ef709e19343",
+   "en/valid.txt": "efb05bc70602aaa7050b6ead017a3ee4e0e3b41ba1975bb7f6805e2845da9c31",
+   "es/probe.txt": "832109f6c71dfe577fa4daa0f0c2fa7c869bd43c53bb1475c8662e868ac93ced",
+   "es/train.txt": "17940e5e9f242884d6d87dc5cd59df6b208e0bee8e91e54e82e0274f55923bc9",
+   "es/valid.txt": "697ef4ea82880f89f6816d1d58900b3596ad5fcf8bf43695a06dc0c805ecd9f6",
+   "pl/probe.txt": "8120be8afbb0947c491a8034dfe6b1f8ac378131a8fe9834785fb805fa86cdaa",
+   "pl/train.txt": "ee22a0b97b19b082edc866fa27ceceb3c62570cad760deee33bd594b23701808",
+   "pl/valid.txt": "d8c852de1117cbed32d64ab8728ebbb67944a041b61b5ec7111f1f507a122321",
+   "uk/probe.txt": "322c411dccb4b4a4184f62e401738359feacb3bcf7a1ef15fce281de143d7c6d",
+   "uk/train.txt": "125e3af4f3322d7df8a56d8e3c1baca11cd5d9d4758f464c58a22ca295b16e21",
+   "uk/valid.txt": "ea66f41e2014c00ac9878cbd025c26a446ee81e93ecdf5ad1d9b2c9191d79e85"
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-d0.7.0",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>"
+  ],
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "dataset": {
+   "version": "0.7.0",
+   "sha256": {
+    "en/train.txt": "91cd6c04f4e7234ce4d0e05abc4ea2df134487f943d1fc03d1055ef709e19343",
+    "es/train.txt": "17940e5e9f242884d6d87dc5cd59df6b208e0bee8e91e54e82e0274f55923bc9",
+    "pl/train.txt": "ee22a0b97b19b082edc866fa27ceceb3c62570cad760deee33bd594b23701808",
+    "uk/train.txt": "125e3af4f3322d7df8a56d8e3c1baca11cd5d9d4758f464c58a22ca295b16e21"
+   }
+  },
+  "tokenizer_sha256": "950b5ca3b7edad1fef418a63fb0e8a40393cdc838313b7b4d7c2f9181cbe3c69"
+ },
+ "environment": {
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "driver": "581.95",
+  "gpu_memory_gb": 8.0
+ },
+ "config": {
+  "name": "qwen3-4xs",
+  "model": {
+   "arch": "qwen3",
+   "hidden_size": 64,
+   "layers": 4,
+   "heads": 2,
+   "kv_heads": 2,
+   "head_dim": 32,
+   "ffn": 192,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true
+  },
+  "data": {
+   "languages": [
+    "en",
+    "es",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  }
+ },
+ "epochs": 1,
+ "runs": [
+  {
+   "seed": 0,
+   "steps": 1221,
+   "tokens": 17347876,
+   "matched_init": true,
+   "packed_sha256": "3a3cc8950c827a62c5014ad8b7d139207e506e39d854492799c3fc9d067b262a",
+   "models": {
+    "qwen3": {
+     "parameters": {
+      "total": 738112,
+      "embedding": 524288,
+      "non_embedding": 213824
+     },
+     "logit_scale": 1.0,
+     "results": {
+      "valid/en": {
+       "records": 1977,
+       "answers": 5992,
+       "right": 750
+      },
+      "probe/en": {
+       "records": 679,
+       "answers": 1947,
+       "right": 259
+      },
+      "valid/es": {
+       "records": 2036,
+       "answers": 5935,
+       "right": 831
+      },
+      "probe/es": {
+       "records": 697,
+       "answers": 1908,
+       "right": 261
+      },
+      "valid/pl": {
+       "records": 1969,
+       "answers": 5774,
+       "right": 728
+      },
+      "probe/pl": {
+       "records": 703,
+       "answers": 1884,
+       "right": 243
+      },
+      "valid/uk": {
+       "records": 2317,
+       "answers": 6439,
+       "right": 794
+      },
+      "probe/uk": {
+       "records": 654,
+       "answers": 1846,
+       "right": 254
+      }
+     },
+     "bench": {
+      "passed": 42,
+      "total": 227,
+      "rate": 0.18502202643171806
+     }
+    },
+    "qwen3_scaled": {
+     "parameters": {
+      "total": 738112,
+      "embedding": 524288,
+      "non_embedding": 213824
+     },
+     "logit_scale": 4.0,
+     "results": {
+      "valid/en": {
+       "records": 1977,
+       "answers": 5992,
+       "right": 2011
+      },
+      "probe/en": {
+       "records": 679,
+       "answers": 1947,
+       "right": 711
+      },
+      "valid/es": {
+       "records": 2036,
+       "answers": 5935,
+       "right": 1957
+      },
+      "probe/es": {
+       "records": 697,
+       "answers": 1908,
+       "right": 630
+      },
+      "valid/pl": {
+       "records": 1969,
+       "answers": 5774,
+       "right": 1574
+      },
+      "probe/pl": {
+       "records": 703,
+       "answers": 1884,
+       "right": 496
+      },
+      "valid/uk": {
+       "records": 2317,
+       "answers": 6439,
+       "right": 1831
+      },
+      "probe/uk": {
+       "records": 654,
+       "answers": 1846,
+       "right": 501
+      }
+     },
+     "bench": {
+      "passed": 63,
+      "total": 227,
+      "rate": 0.2775330396475771
+     }
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "steps": 1219,
+   "tokens": 17347876,
+   "matched_init": true,
+   "packed_sha256": "c522016b8e1c76538b5b47553143ae332f1541003e257eca71daf7188ef9b31f",
+   "models": {
+    "qwen3": {
+     "parameters": {
+      "total": 738112,
+      "embedding": 524288,
+      "non_embedding": 213824
+     },
+     "logit_scale": 1.0,
+     "results": {
+      "valid/en": {
+       "records": 1977,
+       "answers": 5992,
+       "right": 767
+      },
+      "probe/en": {
+       "records": 679,
+       "answers": 1947,
+       "right": 270
+      },
+      "valid/es": {
+       "records": 2036,
+       "answers": 5935,
+       "right": 840
+      },
+      "probe/es": {
+       "records": 697,
+       "answers": 1908,
+       "right": 274
+      },
+      "valid/pl": {
+       "records": 1969,
+       "answers": 5774,
+       "right": 730
+      },
+      "probe/pl": {
+       "records": 703,
+       "answers": 1884,
+       "right": 240
+      },
+      "valid/uk": {
+       "records": 2317,
+       "answers": 6439,
+       "right": 849
+      },
+      "probe/uk": {
+       "records": 654,
+       "answers": 1846,
+       "right": 235
+      }
+     },
+     "bench": {
+      "passed": 33,
+      "total": 227,
+      "rate": 0.14537444933920704
+     }
+    },
+    "qwen3_scaled": {
+     "parameters": {
+      "total": 738112,
+      "embedding": 524288,
+      "non_embedding": 213824
+     },
+     "logit_scale": 4.0,
+     "results": {
+      "valid/en": {
+       "records": 1977,
+       "answers": 5992,
+       "right": 2181
+      },
+      "probe/en": {
+       "records": 679,
+       "answers": 1947,
+       "right": 715
+      },
+      "valid/es": {
+       "records": 2036,
+       "answers": 5935,
+       "right": 2088
+      },
+      "probe/es": {
+       "records": 697,
+       "answers": 1908,
+       "right": 656
+      },
+      "valid/pl": {
+       "records": 1969,
+       "answers": 5774,
+       "right": 1735
+      },
+      "probe/pl": {
+       "records": 703,
+       "answers": 1884,
+       "right": 567
+      },
+      "valid/uk": {
+       "records": 2317,
+       "answers": 6439,
+       "right": 2046
+      },
+      "probe/uk": {
+       "records": 654,
+       "answers": 1846,
+       "right": 570
+      }
+     },
+     "bench": {
+      "passed": 75,
+      "total": 227,
+      "rate": 0.3303964757709251
+     }
+    }
+   }
+  }
+ ],
+ "smoke": {
+  "version": "0.21.0",
+  "base": "0a9c8ea87b9d9440b709f081257c38c1129dfb30",
+  "device": "cpu",
+  "seed": 0,
+  "steps": 32,
+  "tokens": 454240,
+  "tokenizer_sha256": "236c0ff92a3d6601b265a9d5f1acd9a190e11f5add5d927faa3e4ef8c2706b87",
+  "models": [
+   {
+    "config": "qwen3-4xs",
+    "logit_scale": 1,
+    "valid": {
+     "bpc": 4.182770709889953,
+     "bpc_text": 4.078824669960017,
+     "bpc_answers": 4.5064909858168685,
+     "accuracy": 0.0
+    },
+    "probe": {
+     "bpc": 4.287901088911943,
+     "bpc_text": 4.070570947217769,
+     "bpc_answers": 4.984465284774845,
+     "accuracy": 0.0
+    }
+   },
+   {
+    "config": "qwen3-4xs-scale4",
+    "logit_scale": 4.0,
+    "valid": {
+     "bpc": 3.9603911572073,
+     "bpc_text": 3.873833829100421,
+     "bpc_answers": 4.229861843465406,
+     "accuracy": 0.0
+    },
+    "probe": {
+     "bpc": 4.058788859034927,
+     "bpc_text": 3.868670385760093,
+     "bpc_answers": 4.668563795565791,
+     "accuracy": 0.0
+    }
+   }
+  ]
+ }
+}

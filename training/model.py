@@ -7,6 +7,9 @@ trained model saves and loads as any transformers checkpoint.
 
 from __future__ import annotations
 
+import math
+from pathlib import Path
+
 import torch
 from transformers import Qwen3Config, Qwen3ForCausalLM
 
@@ -27,7 +30,42 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
 
 def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
     torch.manual_seed(seed)
-    return Qwen3ForCausalLM(config_of(cfg, vocab, eos))
+    model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
+    scale_readout(model, cfg["model"])
+    return model
+
+
+def logit_scale(m: dict) -> float:
+    scale = m.get("logit_scale", 1.0)
+    if type(scale) not in (int, float) or not math.isfinite(scale) or scale <= 0:
+        raise ValueError("model.logit_scale must be a positive finite number")
+    return float(scale)
+
+
+def scale_readout(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> None:
+    """Keep the original trainable RMSNorm gain and apply a fixed multiplier after it."""
+    scale = logit_scale(m)
+    if scale == 1.0:
+        return
+    norm = model.model.norm
+    if from_export:
+        # A separate chat phase starts from an exported checkpoint.
+        with torch.no_grad():
+            norm.weight.div_(scale)
+    # Both the trainer's masked projection and HF generation use this norm.
+    norm.register_forward_hook(lambda module, inputs, output: output * scale)
+    model.training_logit_scale = scale
+
+
+def export(model: Qwen3ForCausalLM, path: Path) -> None:
+    """Fold the scale into a native Qwen3 checkpoint without changing the live model or last.pt."""
+    scale = getattr(model, "training_logit_scale", 1.0)
+    if scale == 1.0:
+        model.save_pretrained(path)
+        return
+    weights = model.state_dict()
+    weights["model.norm.weight"] = weights["model.norm.weight"] * scale
+    model.save_pretrained(path, state_dict=weights)
 
 
 def device_of(model: torch.nn.Module) -> torch.device:
