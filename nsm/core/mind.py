@@ -78,8 +78,8 @@ from nsm.core.realize import Language
 
 KINDS = ("moved", "contents")
 RECORDS = 60              # records of each kind
-THINGS = ("ball", "book", "phone", "wallet")  # no key: a false belief about one is held out (release.HELD_SCENES)
-PLACES = ("drawer", "basket", "bag", "box", "cupboard")
+THINGS = ("ball", "book", "phone", "wallet", "map")  # no key: a false belief about one is held out (release.HELD_SCENES)
+PLACES = ("drawer", "basket", "bag", "box", "cupboard", "backpack", "suitcase")
 LABELS = ("pencils", "candies", "matches", "cookies")
 INSIDE = ("buttons", "stones", "coins", "shells", "nails")
 EVENTS = ("put", "leave", "back", "move", "tell", "open", "search")

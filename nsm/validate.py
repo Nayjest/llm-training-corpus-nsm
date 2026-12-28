@@ -1886,13 +1886,21 @@ def grids(lang: Language) -> list[str]:
             found.append(f"grid: not three points in three places on the grid: «{text}»")
             continue
         drawn = len(sentences) < len(head)
-        if head not in [grid.opening(lang, grid.Record(points, drawn, rule, ()))
+        landmarks = ()
+        if drawn and sentences and sentences[0] == table["map"]["orientation"]:
+            keys = {v: k for k, v in table["map"]["places"].items()}
+            marks = sentences[-1].removesuffix(".").split(", ")
+            landmarks = tuple(keys.get(m.partition(" — ")[2]) for m in marks)
+            if (None in landmarks or len(landmarks) != len(grid.NAMES)
+                    or len(set(landmarks)) != len(landmarks)):
+                found.append(f"grid: invalid map legend «{sentences[-1]}»")
+                continue
+        if head not in [grid.opening(lang, grid.Record(points, drawn, rule, (), landmarks))
                         for rule in (True, False)]:
             found.append(f"grid: not what the grammar says of its points: «{head[0]}»")
         for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
-            value = grid.answer(points, q)
-            expected = None if value is None else grid.said(lang, value)
-            if asked != f"> {lang.fill(grid.ask(lang, q))}" or answer != f"< {expected}":
+            question, expected = grid.exchange(lang, grid.Record(points, drawn, False, (), landmarks), q)
+            if expected is None or asked != f"> {question}" or answer != f"< {expected}":
                 found.append(f"grid: «{asked}» answered «{answer}», the points give «{expected}»")
         if len(qa) != 2 * len(r.questions) or "{" in text:
             found.append(f"grid: «{text}»")

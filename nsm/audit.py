@@ -1182,6 +1182,15 @@ def gridding(lang: Language) -> list[str]:
         return gaps
     gaps += [f"grid {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
+    labels = table.get("map", {})
+    places = labels.get("places", {})
+    if set(places) != set(grid.LANDMARKS) or len(set(places.values())) != len(grid.LANDMARKS):
+        gaps.append("grid map: missing or duplicate landmark")
+    if set(labels.get("directions", {})) != set(grid.SIDES):
+        gaps.append("grid map: missing direction")
+    for key, wanted in {"orientation": "", "at": "{xy}", "coords": "{p}", "compare": "{a} {b} {dir}"}.items():
+        if not labels.get(key) or any(slot not in labels[key] for slot in wanted.split()):
+            gaps.append(f"grid map: incomplete {key}")
     gaps += [f"grid dirs: no {d}" for d in grid.DIRS if d not in table["dirs"]]
     gaps += [f"grid steps: no {c}" for c in sorted({lang.plural(n)
                                                            for n in range(1, grid.SIZE)})
