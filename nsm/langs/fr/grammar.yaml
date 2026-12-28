@@ -3490,7 +3490,8 @@
     next_bare: ["Et ensuite ?", "Que s'est-il passé ensuite ?"]
     when_bare: ["Quand ?", "Et c'était quand ?"]
     purpose_bare: ["Pour quoi faire ?", "Et pour quoi faire ?"]
-    where_bare: "Et {theme} ?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["Et {theme} ?", "Non, je voulais dire {theme_obj}."]
     how_many: Combien de {theme:pl:kind} a {holder:nom} ?
     how_many_at: Combien de {theme:pl:kind} y a-t-il {place:at} ?
     more: Qui a le plus de {theme:pl:kind}, {holder:nom} ou {other:nom} ?
@@ -3757,7 +3758,9 @@
   followup:
     who: ["Qui {p} ?", "Qui est-ce qui {p} ?", "Et qui {p} ?"]
     and: ["Et {name} ?", "Et pour {name} ?"]
-    else: ["Qui d'autre ?", "Et qui d'autre ?"]
+    else: ["Qui d'autre ?", "Et qui d'autre ?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["Non, je voulais dire {name}.", "Non, je pensais à {name}.", "Pardon, je voulais dire {name}."]
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
     nobody_else: Personne d'autre.
     # a fact said of someone the sentence before already said it of
@@ -3845,6 +3848,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, « Et {q} »;
+    # which capital the chat named first or last
+    back: "Et {q}"
+    capital:
+      first: [["Quelle capitale as-tu nommée en premier ?", "{city}."], ["Quelle ville as-tu citée en premier ?", "{city}."], ["Quelle capitale est venue en premier ?", "{city}."]]
+      last: [["Quelle capitale as-tu nommée en dernier ?", "{city}."], ["Quelle ville as-tu citée en dernier ?", "{city}."], ["Quelle capitale est venue en dernier ?", "{city}."]]
     asked: [["Qu'est-ce que je t'ai demandé ?", "Tu m'as demandé : « {q} »"], ["Quelle était ma question ?", "Ta question était : « {q} »"], ["Qu'est-ce que je viens de te demander ?", "Tu viens de me demander : « {q} »"], ["Qu'est-ce que je t'ai demandé tout à l'heure ?", "Tu m'as demandé : « {q} »"]]
     repeat: [["Répète.", "{a}"], ["Répète, s'il te plaît.", "{a}"], ["Tu peux répéter ?", "{a}"], ["Répète la réponse.", "{a}"], ["Encore une fois, quelle était la réponse ?", "{a}"]]
     first: [["Qu'est-ce que je t'ai demandé en premier ?", "D'abord, tu m'as demandé : « {q} »"], ["Quelle a été ma première question ?", "Ta première question était : « {q} »"], ["Qu'est-ce que je t'ai demandé au début ?", "Au début, tu m'as demandé : « {q} »"]]

@@ -36,6 +36,16 @@ back into its parts and finds each among the records of its type, which
 their own checks read back, and answers a question about the chat again
 from the lines before it.
 
+Longer chats keep a thread (lever L4 of docs/proposals/dialogue.md).
+Some have a topic more (`LONGER`). Where a text of people's facts
+(`followup`, `unknown`) has two topics or more after it, half go back
+to it at the end (`BACK`): «А чи має Іван собаку?» — «Так.», a fact of
+that text asked again by name, answered from it. And some chats whose
+`known` topic names two capitals («Яка столиця Польщі? — Варшава. — А
+Італії? — Рим.») ask which came first or last (`CAPITAL`): «Яку
+столицю ти назвав першою?» — «Варшаву.». The grammar's
+`conversation.back` and `conversation.capital` say them.
+
 One in ten (`SWITCHED`) goes on in another language from a topic on: the
 user asks in it, the reply follows, and a question about the chat and
 the closer are in it too; half of those first ask for it, «Давай далі
@@ -72,6 +82,10 @@ WORDINGS = {"asked": 4, "repeat": 5, "first": 3, "talked": 3, "before": 3, "said
 HOLE, LAST = "\u2060", "\u2061"     # where the quoted questions go once the wording is filled
 SWITCHED = 0.1            # how often a chat goes on in another language from a topic on
 ASK_SWITCH = 0.5          # of those, how often the user asks for it first
+LONGER = 0.3              # how often a chat has one topic more
+BACK = 0.5                # how often a text with two topics after it is asked of again at the end
+CAPITAL = 0.15            # how often a chat with a `known` topic makes it two capitals and asks which first or last
+CAPITALS = ("first", "last")
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +99,9 @@ class Conversation:
     switch: int = 0           # the first topic told in another language; 0: none
     other: int = 0            # which other language, of `Language.available()` but this one
     asked: int = -1           # the wording that asks for it, then the reply's; -1: not asked
+    back: int = -1            # which fact of the text is asked again at the end; -1: none
+    capital: str = ""         # one of CAPITALS: which capital it asks it named; "": none
+    capital_wording: int = 0
 
 
 @cache
@@ -176,8 +193,59 @@ def _draw(rng: random.Random) -> Conversation:
     if rng.random() < SWITCHED:
         switch, other = rng.randrange(1, n), rng.randrange(1 << 16)
         asked = rng.randrange(12) if rng.random() < ASK_SWITCH else -1
+    # lever L4, drawn last so the chats drawn before keep every other draw
+    if rng.random() < LONGER:
+        kinds.append(rng.choice([k for k in ASKED if k != kinds[-1] and k != "known"]))
+        at.append(rng.randrange(10 ** 6))
+    back = -1
+    texts = [i for i, k in enumerate(kinds) if k in ("followup", "unknown")]
+    if texts and len(kinds) - texts[0] > 2 and not switch and rng.random() < BACK:
+        back = rng.randrange(12)
+    capital, capital_wording = "", 0
+    asks = [i for i, k in enumerate(kinds) if k == "known"]
+    if asks and not switch and rng.random() < CAPITAL:
+        at[asks[0]] = rng.choice(_two_capitals())
+        capital, capital_wording, recall = rng.choice(CAPITALS), rng.randrange(12), ""
     return Conversation(tuple(zip(kinds, at)), opening, closing,
-                        recall=recall, recall_wording=wording, switch=switch, other=other, asked=asked)
+                        recall=recall, recall_wording=wording, switch=switch, other=other, asked=asked,
+                        back=back, capital=capital, capital_wording=capital_wording)
+
+
+@cache
+def _two_capitals() -> tuple[int, ...]:
+    """Where in `known`'s records one names two capitals: «Яка столиця
+    Польщі?», then «А Італії?»."""
+    return tuple(i for i, r in enumerate(known.made()) if r.kind == "follow" and r.rel == "capital")
+
+
+def capitals_of(said) -> list[str]:
+    """The capitals a chat's answers name, in order: of each `known` topic
+    that asks a capital, and of its follow-up."""
+    found = []
+    for kind, r in said:
+        if kind == "known" and r.kind == "capital":
+            found.append(known.value("capital", r.key))
+        elif kind == "known" and r.kind == "follow" and r.rel == "capital":
+            found += [known.value("capital", r.key), known.value("capital", r.other)]
+    return found
+
+
+def back_lines(lang: Language, r, n: int) -> list[str]:
+    """A fact of a text asked again by name at the end of the chat, and
+    its answer: «А чи має Іван собаку?» — «Так.»"""
+    fact = r.facts[n % len(r.facts)]
+    g = lang.conversation
+    asked = chatfacts.yes_no_asked(lang, replace(r, plain=False), fact.who, fact.pred)
+    asked = asked.removeprefix(g.get("back_strip", ""))
+    return [f"> {g['back'].format(q=asked[:1].lower() + asked[1:])}", f"< {chatfacts.yes_no(lang, fact.yes)}"]
+
+
+def capital_lines(lang: Language, which: str, wording: int, capitals: list[str]) -> list[str]:
+    """Which capital the chat named first or last, and that one."""
+    asked, reply = chatfacts.variant(lang.conversation["capital"][which], wording)
+    city = capitals[0] if which == "first" else capitals[-1]
+    said = geography.say(reply, city=lang.geography["cities"][city])
+    return [f"> {asked}", f"< {lang.fill(capitalized(said))}"]
 
 
 def _draws() -> Iterator[Conversation]:
@@ -260,7 +328,13 @@ def _record(lang: Language, c: Conversation, drawn: dict | None) -> tuple[Conver
     asked = "\n".join(told[:c.switch]).split("\n") if c.switch and c.asked >= 0 else []
     body = "\n".join(told).split("\n")
     shown = asked + asking(lang, c) + body[len(asked):] if asked else body
-    lines += shown + (recalled(last, c.recall, c.recall_wording, body) if c.recall else [])
+    more = []                  # lever L4: the end goes back to the text, or asks which capital
+    if c.back >= 0:
+        r = next(r for kind, r in said if kind in ("followup", "unknown"))
+        more += back_lines(lang, r, c.back)
+    if c.capital and len(capitals_of(said)) >= 2:
+        more += capital_lines(lang, c.capital, c.capital_wording, capitals_of(said))
+    lines += shown + more + (recalled(last, c.recall, c.recall_wording, body + more) if c.recall else [])
     lines += chatfacts.closing_lines(last, c.closing) if c.closing else []
     return replace(c, said=said), "\n".join(lines)
 

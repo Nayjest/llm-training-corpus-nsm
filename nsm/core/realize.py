@@ -1937,7 +1937,10 @@ class Language:
         fixed = {f"> {v}" for what in ("why", "next", "when")
                  for v in ([self.questions[f"{what}_bare"]] if isinstance(self.questions[f"{what}_bare"], str)
                            else self.questions[f"{what}_bare"])}
-        where = re.compile("> " + re.escape(self.questions["where_bare"]).replace(re.escape("{theme}"), ".+"))
+        found = self.questions["where_bare"]
+        where = re.compile("(?:" + "|".join(
+            "> " + re.escape(t).replace(re.escape("{theme}"), ".+").replace(re.escape("{theme_obj}"), ".+")
+            for t in ([found] if isinstance(found, str) else found)) + ")")
         return fixed, where
 
     def yesno_forms(self, prop: Prop) -> set[str]:
@@ -1986,8 +1989,10 @@ class Language:
                       if q.chain else self.answers[at].format(
                           holder=self.noun(q.entity, self.answers["at_case"]),
                           cl=self.pronoun(theme, "cl")))
-            asked = "where_bare" if q.bare else "where"     # «А книжка?» after «Де квітка?»
-            return (capitalized(self._form(asked, q.about).format(theme=self.noun(theme, "nom"))),
+            # «А книжка?» after «Де квітка?», or the user correcting it: «Ні, я про книжку.»
+            asked = "where_bare" if q.bare else "where"
+            return (capitalized(self._form(asked, q.about).format(theme=self.noun(theme, "nom"),
+                                                                  theme_obj=self.noun(theme, "obj"))),
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
             key = "how_many_at" if "place" in q.about.args else "how_many"

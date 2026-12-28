@@ -3599,7 +3599,8 @@
     next_bare: ["Und dann?", "Was ist dann passiert?"]
     when_bare: ["Wann?", "Und wann war das?"]
     purpose_bare: ["Wozu?", "Und wozu?"]
-    where_bare: "Und {theme}?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["Und {theme}?", "Nein, ich meinte {theme_obj}."]
     how_many: Wie viele {theme:pl:kind} hat {holder:nom}?
     how_many_at: Wie viele {theme:pl:kind} sind {place:at}?
     more: "Wer hat mehr {theme:pl:kind}: {holder:nom} oder {other:nom}?"
@@ -3874,7 +3875,9 @@
   followup:
     who: ["Wer {p}?", "Wer von ihnen {p}?", "Und wer {p}?"]
     and: ["Und {name}?", "Und was ist mit {dat}?"]
-    else: ["Wer noch?", "Und wer noch?"]
+    else: ["Wer noch?", "Und wer noch?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["Nein, ich meinte {name}.", "Nein, ich habe nach {dat} gefragt.", "Entschuldigung, ich wollte nach {dat} fragen.", "Ach, ich meinte {name}."]
     again: ["Sonst noch jemand?", "Noch jemand?"]
     nobody_else: Sonst niemand.
     # a fact said of someone the sentence before already said it of
@@ -3964,6 +3967,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, „Und {q}";
+    # which capital the chat named first or last
+    back: "Und {q}"
+    capital:
+      first: [["Welche Hauptstadt hast du zuerst genannt?", "{city}."], ["Welche Stadt hast du als erste genannt?", "{city}."], ["Welche Hauptstadt kam zuerst?", "{city}."]]
+      last: [["Welche Hauptstadt hast du zuletzt genannt?", "{city}."], ["Welche Stadt hast du als letzte genannt?", "{city}."], ["Welche Hauptstadt kam zuletzt?", "{city}."]]
     asked: [["Was habe ich gefragt?", "Du hast gefragt: „{q}“"], ["Was war meine Frage?", "Deine Frage war: „{q}“"], ["Was habe ich gerade gefragt?", "Du hast gerade gefragt: „{q}“"], ["Wonach habe ich eben gefragt?", "Du hast gefragt: „{q}“"]]
     repeat: [["Wiederhole das.", "{a}"], ["Sag das bitte noch einmal.", "{a}"], ["Kannst du das wiederholen?", "{a}"], ["Wiederhole die Antwort.", "{a}"], ["Noch einmal, was war die Antwort?", "{a}"]]
     first: [["Was habe ich zuerst gefragt?", "Zuerst hast du gefragt: „{q}“"], ["Was war meine erste Frage?", "Deine erste Frage war: „{q}“"], ["Was habe ich am Anfang gefragt?", "Am Anfang hast du gefragt: „{q}“"]]

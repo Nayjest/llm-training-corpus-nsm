@@ -26,6 +26,13 @@ facts of `core/logic.py`, said in its sentences), then questions.
   - `else`, three people, and of each it is said whether they have it:
     «Чи має Іван собаку? — Так. — А хто ще? — Оксана», or «Більше
     ніхто»; after a name, half of them ask «А ще?» — «Більше ніхто».
+  - `correct`, the user correcting whom they asked of: «Чи має Іван
+    собаку? — Так. — Ні, я про Мар'ям. — Ні.», the same question of
+    the other one, as `and` asks it but in the words of a correction
+    (lever L4 of docs/proposals/dialogue.md);
+  - `back`, a pronoun two turns back: «Хто має собаку? — Іван. — Чи
+    співає Мар'ям у хорі? — Так. — Чи ходить він до музичної школи?»;
+    the two are of different genders, so «він» can only be Іван.
   A fact said of someone the sentence before already said it of is said
   with `too`: «Оксана теж має собаку», «Тарас теж не має собаки».
 
@@ -91,12 +98,13 @@ from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.core import logic, typos
-from nsm.core.names import PEOPLE
+from nsm.core.names import PEOPLE, gender
 from nsm.core.realize import Language, casual, listed
 
 KINDS = ("unknown", "followup", "form", "hello")
 RECORDS = 400                             # of each kind, and of each shape of `followup`
-SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of another, who else
+SHAPES = ("", "and", "else", "correct", "back")   # `followup`: a pronoun, the same of another,
+                                         # who else, a correction, a pronoun two turns back
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
@@ -130,7 +138,7 @@ class ChatRecord:
     form: str = ""                        # `form`: the form the answer is asked in
     system: tuple[str, int] = ("", -1)    # a `chat` wording: section and variant
     shape: str = ""                       # `followup`: one of SHAPES
-    other: int = -1                       # `and`: the person asked of next (into `people`)
+    other: int = -1                       # `and`, `correct`, `back`: the person asked of next (into `people`)
     again: bool = False                   # `else`: «А ще?» after the name
     wording: int = 0                      # `and`, `else`: which variant of the follow-up
     asking: str = ""                      # `unknown` with no text: one of ASKING;
@@ -145,6 +153,7 @@ class ChatRecord:
     typed: bool = False                   # `hello`: the opening typed as people type it
     asks: int = 0                         # the form its questions say a predicate in (logic.words)
     answer: int = 0                       # `unknown`: which wording of `unknown.answers` answers
+    between: str = ""                     # `back`: the predicate asked of the other one in between
 
 
 # --- the facts --------------------------------------------------------------
@@ -160,6 +169,14 @@ def and_asked(lang: Language, i: int, wording: int) -> str:
     entry = lang.names[i % len(lang.names)]
     return lang.fill(variant(lang.followup["and"], wording).format(
         name=entry["name"], dat=entry.get("dat", entry["name"])))
+
+
+def corrected(lang: Language, i: int, wording: int) -> str:
+    """The user correcting whom they asked of: «Ні, я про Мар'ям.»,
+    the name as the wording takes it (`obj`, else as it is)."""
+    entry = lang.names[i % len(lang.names)]
+    return lang.fill(variant(lang.followup["correct"], wording).format(
+        name=entry["name"], obj=entry.get("obj", entry["name"]), dat=entry.get("dat", entry["name"])))
 
 
 def _logic_record(r: ChatRecord) -> logic.Record:
@@ -403,12 +420,22 @@ def render(lang: Language, r: ChatRecord) -> str:
     if r.kind == "unknown":
         out.append(f"> {unknown_asked(lang, r)}")
         out.append(f"< {unknown_answer(lang, r)}")
+    elif r.kind == "followup" and r.shape == "back":
+        asked, answer = who_said(lang, r, r.people[r.asked])
+        out += [f"> {asked}", f"< {answer}"]
+        out.append(f"> {yes_no_asked(lang, r, r.other, r.between)}")
+        out.append(f"< {yes_no(lang, said_of(r, r.other, r.between))}")
+        gender = lang.names[r.people[r.asked] % len(lang.names)]["gender"]
+        following = logic.asked_of(lang, r.pred2, r.asks, {"name": lang.pronouns["subj"][gender]})
+        out.append(f"> {lang.fill(following)}")
+        out.append(f"< {yes_no(lang, fact_of(r, r.asked, r.pred2).yes)}")
     elif r.kind == "followup" and r.shape:
         g = lang.followup
         out.append(f"> {yes_no_asked(lang, r, r.asked, r.pred)}")
         out.append(f"< {yes_no(lang, said_of(r, r.asked, r.pred))}")
-        if r.shape == "and":
-            out.append(f"> {and_asked(lang, r.people[r.other], r.wording)}")
+        if r.shape in ("and", "correct"):
+            asked = and_asked if r.shape == "and" else corrected
+            out.append(f"> {asked(lang, r.people[r.other], r.wording)}")
             out.append(f"< {yes_no(lang, said_of(r, r.other, r.pred))}")
         else:                              # else
             more = also(r)
@@ -539,6 +566,29 @@ def _else(rng: random.Random) -> ChatRecord:
                       wording=rng.randrange(2))
 
 
+def _correct(rng: random.Random) -> ChatRecord:
+    """A correction: drawn as `and` is, worded as the user correcting
+    whom they asked of."""
+    r = _and(rng)
+    return replace(r, shape="correct", wording=rng.randrange(12))
+
+
+def _back(rng: random.Random) -> ChatRecord:
+    """A pronoun two turns back: who has it — one of the two, of
+    different genders; a yes-no of the other by name; then a yes-no of
+    the first by their pronoun."""
+    first = rng.randrange(PEOPLE)
+    other = rng.choice([i for i in range(PEOPLE) if gender(i) != gender(first)])
+    people = (first, other) if rng.random() < 0.5 else (other, first)
+    asked = people.index(first)
+    system = _system(rng)
+    p, q, then = rng.sample(logic.PREDICATES, 3)
+    facts = [logic.Fact(asked, p, True), logic.Fact(1 - asked, p, False),
+             logic.Fact(1 - asked, q, rng.random() < 0.5), logic.Fact(asked, then, rng.random() < 0.5)]
+    return ChatRecord("followup", people, _shuffled(rng, facts), asked, pred=p, pred2=then, system=system,
+                      shape="back", other=1 - asked, between=q)
+
+
 def _no_text(rng: random.Random) -> ChatRecord:
     """A question with no text before it: of someone, or who does
     something; nothing is said, so nothing is known."""
@@ -648,6 +698,10 @@ def made(kind: str) -> list[ChatRecord]:
         found += [_phrased(_and(random.Random(f"followup:and:{i}")), f"followup:and:{i}")
                   for i in range(RECORDS)]
         found += [_phrased(_else(random.Random(f"followup:else:{i}")), f"followup:else:{i}")
+                  for i in range(RECORDS)]
+        found += [_phrased(_correct(random.Random(f"followup:correct:{i}")), f"followup:correct:{i}")
+                  for i in range(RECORDS)]
+        found += [_phrased(_back(random.Random(f"followup:back:{i}")), f"followup:back:{i}")
                   for i in range(RECORDS)]
     return found
 

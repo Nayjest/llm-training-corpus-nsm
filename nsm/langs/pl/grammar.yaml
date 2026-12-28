@@ -3417,7 +3417,8 @@
     next_bare: ["A potem?", "Co było dalej?"]
     when_bare: ["Kiedy?", "A kiedy to było?"]
     purpose_bare: ["Po co?", "A po co?"]
-    where_bare: "A {theme}?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["A {theme}?", "Nie, chodziło mi o {theme_obj}."]
     how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}."]
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
@@ -3681,7 +3682,9 @@
   followup:
     who: ["Kto {p}?", "Kto z nich {p}?", "A kto {p}?"]
     and: "A {name}?"
-    else: ["Kto jeszcze?", "A kto jeszcze?"]
+    else: ["Kto jeszcze?", "A kto jeszcze?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["Nie, chodziło mi o {obj}.", "Nie, pytałem o {obj}.", "Przepraszam, chodziło mi o {obj}.", "Nie, mówię o {obj}."]
     again: ["Ktoś jeszcze?", "A ktoś jeszcze?"]
     nobody_else: Nikt więcej.
     # a fact said of someone the sentence before already said it of
@@ -3769,6 +3772,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, «A {q}»;
+    # which capital the chat named first or last
+    back: "A {q}"
+    capital:
+      first: [["Jakie miasto powiedziałeś najpierw?", "{city}."], ["Którą stolicę podałeś jako pierwszą?", "{city:acc}."], ["Jaka stolica była pierwsza?", "{city}."]]
+      last: [["Jakie miasto powiedziałeś na końcu?", "{city}."], ["Którą stolicę podałeś jako ostatnią?", "{city:acc}."], ["Jaka stolica była ostatnia?", "{city}."]]
     asked: [["O co zapytałem?", "Zapytałeś: „{q}”"], ["O co zapytałam?", "Zapytałaś: „{q}”"], ["Jakie było moje pytanie?", "Twoje pytanie brzmiało: „{q}”"], ["O co przed chwilą zapytałem?", "Przed chwilą zapytałeś: „{q}”"]]
     repeat: [["Powtórz.", "{a}"], ["Powtórz, proszę.", "{a}"], ["Możesz powtórzyć?", "{a}"], ["Powtórz odpowiedź.", "{a}"], ["Jeszcze raz, jaka była odpowiedź?", "{a}"]]
     first: [["O co zapytałem najpierw?", "Najpierw zapytałeś: „{q}”"], ["Jakie było moje pierwsze pytanie?", "Twoje pierwsze pytanie brzmiało: „{q}”"], ["O co zapytałam na początku?", "Na początku zapytałaś: „{q}”"]]

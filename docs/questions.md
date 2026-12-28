@@ -44,7 +44,8 @@ time where their question can follow: after "what happened next", the
 event after that one, «А потім?» or «Що було далі?»; when of the event
 just told, «А коли? — Уранці», where the text says two parts of the
 day; after "where is the cucumber", where the second thing is, «А
-яблуко? — У сумці». Each bare question has two wordings, «Чому?» and
+яблуко? — У сумці», or the user correcting what they asked of, «Ні, я
+про яблуко.» (lever L4). Each bare question has two wordings, «Чому?» and
 «А чому?» among them. The main questions have several too (lever L1 of
 the [dialogue proposal](proposals/dialogue.md)): «Де книжка?», «Де зараз
 книжка?», «Цікаво, де книжка?», «Підкажи, де книжка.»; each question takes
