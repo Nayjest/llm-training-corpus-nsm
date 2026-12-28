@@ -16,7 +16,10 @@ not as a skill (F39,
 longer chats with the user's corrections raise the thread probe from
 10.7 to 15.0 of 44 on the turns the records show, and the rest of the
 bench with it; turns they do not show stay where they were (F43,
-[training/README](../../training/README.md#longer-conversations-at-l)). The goal is a model that holds a
+[training/README](../../training/README.md#longer-conversations-at-l)). A second round (datasets 0.28.0)
+adds those turns in a few hundred records each, and they are not learned
+from so few (F46,
+[training/README](../../training/README.md#longer-conversations-at-l-second-round)). The goal is a model that holds a
 sane, meaningful dialogue. The means stay what they are: the corpus is
 written without any LLM, every answer is computed from a world state,
 and the models are small. This proposal says where the chat models fall

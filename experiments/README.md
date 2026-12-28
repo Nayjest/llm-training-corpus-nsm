@@ -42,6 +42,7 @@ approval before it runs.
 | #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; on text written by people, Belebele +0.8 points at the edge of chance and SVAMP 36.7 → 27.5 (F44) |
 | #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
+| #487, #494, #496, #PR | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l-second-round) | do the moves the first round of L4 did not teach come with a few hundred records that show them? | no: 7 of 60 before, 6 of 40 after; the thread probe +7.7 of 96 on moves already shown (F46) |
 | #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
@@ -751,6 +752,16 @@ are optimiser steps at batch 256.
   Warm training throughput fell 9.6%. Per-head and token-dependent mixing
   both fell below the baseline on average. All three improved validation.
   Keep scalar Value + Gated across sizes.
+
+- **F46. A move of a conversation that a few hundred records show is
+  not learned.** L at three seeds on 0.26.0 and two on 0.26.0 with
+  the second round of lever L4 (#494), Value + Gated, six languages
+  ([training/README](../training/README.md#longer-conversations-at-l-second-round)).
+  The five moves it adds pass 7 of 60 before and 6 of 40 after; «А в
+  Остапа?» stays at 0. They are in 47–172 of 83,222 Ukrainian train
+  records, where the first round's corrections, which were learned
+  (F43), were in about 800. The thread probe rises 25.3 → 33.0 of 96,
+  on moves the first round already showed.
 
 ## Rules for every experiment
 
