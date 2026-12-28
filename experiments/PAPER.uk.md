@@ -6,7 +6,7 @@
 *Чернетка. Кожне число взято з файлів результатів тих експериментів, які
 названо поруч із ним; [RESULTS.md](RESULTS.md) подає ті самі висновки як
 вісімнадцять практичних правил, а [README.md](README.md) веде їхній перелік
-(F1–F36).*
+(F1–F37).*
 
 ## Анотація
 
@@ -57,6 +57,9 @@
 кейсів проти 205 без навичок. Приріст вирівнюється близько години
 навчання на одному GPU. Факт, який модель бачила лише цифрами, доходить
 до слів тільки через рядок цифр у відповіді, і за 0.8M, і за 6.4M.
+Усе це виміряно на власних записах корпусу: на тексті, написаному
+людьми (тест на читання чотирма мовами й текстові задачі англійською),
+чат-моделі відповідають на рівні вгадування, з навичками чи без них.
 
 ## 1. Питання
 
@@ -368,7 +371,7 @@ a//b до шести цифр, коли дільник має одну цифр�
 об'єднані числа; їхні частини valid наведено в
 `training/skills_over_text/results.md` («Number answers by split»).
 
-Звідси випливають вісім речей:
+Звідси випливає таке:
 - **Навички дешеві в записах.** Навичка проходить за медіани
   3,700–8,400 записів, приблизно в 14 разів менше, ніж потрібно було
   моделі на 0.8M окремо.
@@ -455,6 +458,27 @@ a//b до шести цифр, коли дільник має одну цифр�
   просять спершу цифри, у 13% проти 43% за 0.8M (F34). Факт переходить
   між нотаціями лише через записаний рядок, і розмір його не заміняє.
   Корпус тепер має цю форму для своїх задач словами.
+- **На тексті, написаному людьми, за такого розміру нічого не
+  переноситься.** Усі здобутки вище виміряно на відкладених записах
+  корпусу, написаних його власними словами. Чат-моделям у шаблоні чату
+  поставили питання з двох джерел, які написали й переклали люди: 885
+  питань Belebele (Bandarkar et al. 2024), що вміщаються в 512 токенів
+  моделей, однакові англійською, українською, польською та іспанською, і
+  1,000 текстових задач SVAMP на одну дію (Patel et al. 2021),
+  англійською. 18 чат-моделей відповідають на них на рівні вгадування
+  (F37):
+  - На SVAMP рецепт релізу розв'язує 35.0 задачі за S і 26 за M. Моделі
+    без навичок розв'язують 23.0–69, а відповідь «2» щоразу дала б 77.
+    Пара з F28, що відрізняється лише навичками, розв'язує 29.7 з ними
+    і 29.7 без них.
+  - На Belebele варіант, який модель вважає найімовірнішим, правильний
+    у 25.6–27.9% питань, а випадковий вибір дає 25 ± 1.5. Написана
+    відповідь називає правильний варіант щонайбільше в 5 з 885.
+
+  Корпус має 81% слів задачі SVAMP і 47–67% слів уривка Belebele, а
+  українською відповіді змішують абетки й слова. Навички допомагають
+  тому текстові, який модель уміє читати; щоб вони допомогли на тексті
+  людей, модель спершу має навчитися читати такий текст.
 
 Менша модель (XS, 4.5M) проходить 31 / 53 / 61 навичку за трьох доз,
 дорожчою ціною для тексту: +3.3 / +7.2 / +25.6 тисячних біта.
@@ -597,7 +621,13 @@ a//b до шести цифр, коли дільник має одну цифр�
   навичок не виміряно. Крива F35 має по одному сиду на точку, а M за
   годину не виміряно.
 - Перенесення на текст виміряно на власних відкладених записах корпусу,
-  синтетичних, як і навчальні дані, а не на тексті, написаному людьми.
+  синтетичних, як і навчальні дані. На тексті, написаному людьми
+  (Belebele чотирма мовами, SVAMP англійською), чат-моделі відповідають
+  на рівні вгадування, з навичками чи без них (F37). Чи допомагають
+  навички моделі, яка читає такий текст, бо бачила частину його в
+  навчанні або бо вона більша, не виміряно;
+  `training.skills_over_text.human` ставить ті самі питання будь-якому
+  запуску.
 
 ## 8. Відтворюваність
 
@@ -625,6 +655,7 @@ training/cloud-skills-over-text.yml` (і `-recipe.yml`, `-epochs.yml`,
 ## Література
 
 - Abbe, Bengio, Lotfi, Sandon & Saremi 2024, *How Far Can Transformers Reason? The Globality Barrier and Inductive Scratchpad*, NeurIPS 2024, arXiv 2406.06467.
+- Bandarkar et al. 2024, *The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants*, ACL 2024, arXiv 2308.16884.
 - Chen et al. 2023, *Skill-it! A Data-Driven Skills Framework for Understanding and Training Language Models*, NeurIPS 2023, arXiv 2307.14430.
 - Cho et al. 2024, *Position Coupling: Improving Length Generalization of Arithmetic Transformers Using Task Structure*, NeurIPS 2024, arXiv 2405.20671.
 - Graves, Bellemare, Menick, Munos & Kavukcuoglu 2017, *Automated Curriculum Learning for Neural Networks*, ICML 2017, arXiv 1704.03003.
@@ -634,6 +665,7 @@ training/cloud-skills-over-text.yml` (і `-recipe.yml`, `-epochs.yml`,
 - McCloskey & Cohen 1989, *Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem*, Psychology of Learning and Motivation 24, 109–165.
 - McLeish et al. 2024, *Transformers Can Do Arithmetic with the Right Embeddings*, NeurIPS 2024, arXiv 2405.17399.
 - Nye et al. 2021, *Show Your Work: Scratchpads for Intermediate Computation with Language Models*, arXiv 2112.00114.
+- Patel, Bhattamishra & Goyal 2021, *Are NLP Models really able to Solve Simple Math Word Problems?*, NAACL 2021, arXiv 2103.07191.
 - Razeghi, Logan IV, Gardner & Singh 2022, *Impact of Pretraining Term Frequencies on Few-Shot Numerical Reasoning*, Findings of EMNLP 2022, arXiv 2202.07206.
 - Wang, Nichani, Bietti, Damian, Hsu, Lee & Wu 2025, *Learning Compositional Functions with Transformers from Easy-to-Hard Data*, COLT 2025, arXiv 2505.23683.
 - Wei et al. 2022, *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*, NeurIPS 2022, arXiv 2201.11903.
