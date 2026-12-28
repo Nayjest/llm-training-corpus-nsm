@@ -222,11 +222,13 @@ def propernaming(lang: Language) -> list[str]:
 
 
 def _texts(lang: Language) -> list[str]:
-    """Every template, question and answer, and all a talk says: all of
-    them fill slots."""
+    """Every template, question and answer, all a talk says, and how
+    a story's sentences are put together (`compose`): all of them fill
+    slots."""
     found = [*lang.templates.values(), *lang.questions.values(), *lang.answers.values(),
              *(v for op, v in lang.arithmetic.items() if op in arithmetic.OPERATIONS)]
-    return [v for f in found for v in ([f] if isinstance(f, str) else f)] + _leaves(lang.talk)
+    return ([v for f in found for v in ([f] if isinstance(f, str) else f)] + _leaves(lang.talk)
+            + _leaves(lang.compose.get("more", {})) + _leaves(lang.compose.get("reported", {})))
 
 
 def _leaves(found) -> list[str]:
@@ -395,7 +397,8 @@ def unlisted(lang: Language) -> list[str]:
     сказала Оля», and no other check would have noticed.
     """
     gaps = set()
-    for template in [*_leaves(lang.templates), *_leaves(lang.talk)]:
+    for template in [*_leaves(lang.templates), *_leaves(lang.talk),
+                     *_leaves(lang.compose.get("reported", {}))]:
         for key, role in VERB.findall(template):
             listed = {pair.partition(":")[0].strip()
                       for pair in lang.combines.get(key, "").split(",")}

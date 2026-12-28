@@ -2171,6 +2171,67 @@
     wonder:
       not_find: "де ж {V:be:patient} {patient:nom}?"
       not_find_too: "де ж {V:be:patient} {patient:nom}?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example, which keeps to the words it shows. `more` —
+  # further variants of a connective, and those a story alone has:
+  # `join_though`, a contrast told after what it goes against («Він не
+  # знайшов її, хоча довго шукав»); `since` and `although`, a cause or
+  # what a contrast goes against told first («Оскільки Оля сховала її,
+  # Тарас не бачив її»); `since_state`, where a language has one, a cause
+  # that is how someone was; `<key>_conceded`, words said only of a
+  # contrast that concedes («Попри це він не знайшов її»).
+  # `after_subject` — the words a link may be said by right after the
+  # subject («Оля потім повернулася»). `reported` — what someone said,
+  # told without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_after: ["невдовзі {s}"]
+      link_so: ["через це {s}"]
+      link_but: ["проте {s}", "однак {s}"]
+      link_but_conceded: ["попри це {s}"]
+      link_finally: ["зрештою {s}"]
+      link_soon: ["невдовзі {s}"]
+      link_again: ["ще раз {s}"]
+      link_before: ["перед цим {s}"]
+      # «і» twice as often as «та»
+      join_and: [" і {s}", " та {s}"]
+      join_so: [", і тому {s}", ", через це {s}"]
+      join_because: [", тому що {s}", ", адже {s}"]
+      join_but: [", проте {s}", ", однак {s}", ", та {s}"]
+      join_though: [", хоча {s}", ", хоч {s}"]
+      when: ["щойно {sub}, {main}", "як тільки {sub}, {main}", "після того як {sub}, {main}"]
+      since: ["оскільки {sub}, {main}", "через те що {sub}, {main}"]
+      although: ["хоча {sub}, {main}", "попри те що {sub}, {main}"]
+    after_subject:
+      then: [потім]
+      after: [потім, згодом]
+      after_state: [тепер]
+      now: [тепер]
+      finally: [нарешті, зрештою]
+      soon: [скоро, невдовзі]
+      again: [знову]
+      morning: [вранці]
+      evening: [увечері]
+      midnight: [опівночі]
+      next_morning: [наступного ранку]
+    reported:
+      ask_for: "{agent:nom} {V:ask_for:agent} в {addressee:genp} {patient:obj:full}"
+      ask_back: "{agent:nom} {V:ask_for:agent} {addressee:obj} повернути {patient:obj:full}"
+      lie_where: "{agent:nom} {V:lie_once:agent} {addressee:dat}, що {theme:nom:full} {place:at}"
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, де {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent}, хто розбив {patient:obj:full}"
+      reassure: "{agent:nom} {V:say:agent} {addressee:dat}, що нічого поганого не станеться"
+      tell_feed: "{agent:nom} {V:ask_for:agent} {addressee:obj} нагодувати {animal:obj:full}"
+      rule_float: "{agent:nom} {V:explain:agent} {addressee:dat}, що камінь тоне, а дерево плаває"
+      rule_freeze: "{agent:nom} {V:explain:agent} {addressee:dat}, що коли холодно, вода стає льодом"
+      rule_melt: "{agent:nom} {V:explain:agent} {addressee:dat}, що коли тепло, лід і сніг тануть"
+      rule_glass: "{agent:nom} {V:explain:agent} {addressee:dat}, що скло легко б'ється"
+      rule_rain: "{agent:nom} {V:say:agent} {addressee:dat}, що надворі дощ і гуляти не можна"
+      accept: "{agent:nom} {V:agree:agent}"
+      ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}, чи можна взяти {patient:obj:full}"
+      tell_study: "{agent:nom} {V:say:agent} {addressee:dat}, що треба довго вчитися, багато років"
+      ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, що треба, щоб {skill:inf}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

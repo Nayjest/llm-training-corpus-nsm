@@ -2026,6 +2026,59 @@
     wonder:
       not_find: "where could {patient:nom} be?"
       not_find_too: "where could {patient:nom} be?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `join_though`, a contrast told after
+  # what it goes against ("He did not find it, although he looked for it
+  # for a long time"); `since` and `although`, a cause or what a contrast
+  # goes against told first ("Because Olga hid it, Tom could not see
+  # it"), and `since_state`, a cause that is how someone was ("Since the
+  # cat was hungry, it meowed": "since" before an event reads as a time).
+  # `<key>_conceded` — words said only of a contrast that concedes: "He
+  # looked for it, yet he did not find it", not "…, yet he saw that it
+  # was raining".
+  # `after_subject` — the words a link may be said by right after the
+  # subject ("Olga finally found it"). `reported` — what someone said,
+  # told without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_then: ["next, {s}"]
+      link_after: ["afterwards {s}"]
+      link_so: ["that is why {s}", "because of this, {s}"]
+      link_but: ["however, {s}"]
+      link_but_conceded: ["still, {s}"]
+      link_finally: ["in the end {s}", "at last {s}"]
+      link_soon: ["before long {s}"]
+      link_again: ["once more {s}"]
+      link_before: ["earlier {s}"]
+      join_so: [", and so {s}"]
+      join_but_conceded: [", yet {s}"]
+      join_though: [", although {s}", ", though {s}", ", even though {s}"]
+      when: ["as soon as {sub}, {main}", "once {sub}, {main}", "after {sub}, {main}"]
+      since: ["because {sub}, {main}"]
+      since_state: ["since {sub}, {main}", "because {sub}, {main}"]
+      although: ["although {sub}, {main}", "though {sub}, {main}", "even though {sub}, {main}"]
+    after_subject:
+      then: [then]
+      after: [later]
+      after_state: [now]
+      now: [now]
+      finally: [finally]
+      soon: [soon]
+    reported:
+      ask_back: "{agent:nom} {V:ask:agent} {addressee:obj} to give {patient:obj:full} back"
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj} where {theme:nom:full} was"
+      ask_who_broke: "{agent:nom} {V:ask:agent} who had broken {patient:obj:full}"
+      reassure: "{agent:nom} {V:tell:agent} {addressee:obj} that nothing bad would happen"
+      tell_feed: "{agent:nom} {V:ask:agent} {addressee:obj} to feed {animal:obj:full}"
+      rule_float: "{agent:nom} {V:tell:agent} {addressee:obj} that a stone sinks and wood floats"
+      rule_freeze: "{agent:nom} {V:tell:agent} {addressee:obj} that water turns into ice when it is cold"
+      rule_melt: "{agent:nom} {V:tell:agent} {addressee:obj} that ice and snow melt when it is warm"
+      rule_glass: "{agent:nom} {V:tell:agent} {addressee:obj} that glass breaks easily"
+      ask_may: "{agent:nom} {V:ask:agent} {addressee:obj} for permission to have {patient:obj:full}"
+      tell_study: "{agent:nom} {V:tell:agent} {addressee:obj} that it took many years of study"
+      ask_need: "{agent:nom} {V:ask:agent} {addressee:obj} what it took to {skill:inf}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

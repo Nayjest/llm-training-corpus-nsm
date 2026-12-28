@@ -37,13 +37,14 @@ class Forms(unittest.TestCase):
 
     def test_the_slots_names_give_the_text_written_before(self):
         """Read with the slots' own names, a marked story is the story the
-        realizer writes with them: a marker is a name to it. One in a
-        hundred may join a sentence the other way, where a name begins
+        realizer writes with them: a marker is a name to it. About one in
+        a hundred may join a sentence the other way, where a name begins
         like a word near it («William … will»), or where a name too short
         to count as a repeated word is said twice («Ana …, y Ana», which
         its marker does not join). Every scenario: in a third of them one
         in a hundred is one story, and which third shifts with each
-        scenario added."""
+        scenario added and each choice a telling draws (core/compose.py),
+        so the bound leaves room for one in eighty."""
         for code in Language.available():
             lang = Language.load(code)
             marked, differ, n = names.marked(lang), 0, 0
@@ -56,7 +57,7 @@ class Forms(unittest.TestCase):
                     new = names.plain(lang, forms.render(marked, scene, seeded(5, kind, i, "told")))
                     differ += old != new
                     n += 1
-            self.assertLessEqual(differ, n // 100, code)
+            self.assertLessEqual(differ, n // 80, code)
 
     def test_every_form_says_the_plain_text(self):
         for name in ("false_belief", "share", "see_doctor", "guest", "feed_cat",
@@ -137,12 +138,17 @@ class Forms(unittest.TestCase):
         """«Before that he had gotten dressed» becomes its own line, in
         its place: the list's order is the order of what happened."""
         scene = self.scene("morning_told_back")
-        self.assertIn("Before that", self.en.render(scene, with_questions=False))
+        # «Before that», «Earlier»: the language's words for it
+        before = [t.split(" {")[0].capitalize() for t in (
+            forms.listed(self.en.templates["link_before"])
+            + forms.listed(self.en.compose["more"].get("link_before", [])))]
+        told = self.en.render(scene, with_questions=False)
+        self.assertTrue(any(word in told for word in before), told)
         out = self.en.render(scene, listed=True)
         lines = forms.body(out)
         self.assertEqual([line.split(". ", 1)[0] for line in lines],
                          [str(i) for i in range(1, len(lines) + 1)])
-        self.assertNotIn("Before that", out)
+        self.assertFalse(any(word in out for word in before), out)
         self.assertNotIn(" had ", out.split("\n>")[0])
         self.assertEqual(lines[2], f"3. {lines[2][3:].split()[0]} got dressed.")
         self.assertEqual(len(forms.pairs(out)), len(forms.pairs(self.en.render(scene))))
@@ -263,7 +269,7 @@ class Retold(unittest.TestCase):
         звільнили» in its retelling, and the other way round."""
         uk = self.langs["uk"]
         scene = self.scene("friend_stole", 2)
-        stories = [uk.render(scene, rng=random.Random(r)).split("\n")[0] for r in range(3)]
+        stories = [uk.render(scene, rng=random.Random(r)).split("\n")[0] for r in range(8)]
         self.assertEqual({"покарали" in story for story in stories}, {True, False})
         for story in stories:
             with self.subTest(story=story):

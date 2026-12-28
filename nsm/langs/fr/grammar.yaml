@@ -2239,6 +2239,39 @@
     wonder:
       not_find: "où pouvait bien être {patient:nom} ?"
       not_find_too: "où pouvait bien être {patient:nom} ?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `since_state`, a cause told first where
+  # it is how someone was, « Comme Rafaël ne savait pas écrire, … », as
+  # « Comme André cacha la poire » would want « avait caché »; there is
+  # no `since` for an event. No « bien que » either, which wants the
+  # subjunctive: a contrast keeps its order. `<key>_conceded` — words
+  # said only of a contrast that concedes: « Il s'entraîna longtemps, et
+  # pourtant il ne savait pas encore nager ». `reported` — what someone
+  # said, told without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_after: ["peu après, {s}"]
+      link_so: ["c'est pour cela que {s}"]
+      link_but: ["cependant, {s}"]
+      link_but_conceded: ["pourtant, {s}"]
+      link_finally: ["finalement, {s}"]
+      link_soon: ["peu après, {s}"]
+      join_so: [", si bien que {s}", ", c'est pourquoi {s}"]
+      join_because: [", car {s}"]
+      join_but_conceded: [", et pourtant {s}"]
+      when: ["lorsque {sub}, {main}"]
+      since_state: ["comme {sub}, {main}"]
+    reported:
+      ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} où était {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent} qui avait cassé {patient:obj:full}"
+      reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} qu'il ne pouvait rien arriver de grave"
+      rule_float: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que la pierre coule et que le bois flotte"
+      rule_freeze: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que l'eau se change en glace quand il fait froid"
+      rule_melt: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que la glace et la neige fondent quand il fait chaud"
+      rule_glass: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que le verre se casse facilement"
+      accept: "{agent:nom} {V:agree:agent}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
