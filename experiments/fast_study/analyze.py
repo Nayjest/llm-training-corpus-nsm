@@ -113,7 +113,7 @@ def check(d, size, seed, mode, arms):
         layouts.append(([(w["step"], w["tokens"]) for w in windows], m.get("chat_targets")))
     require(all(x == layouts[0] for x in layouts), label)
     return (d["train_records"], [(r["sha256"], r["targets"], r["steps"]) for r in d["packed"]],
-            d["models"]["q"].get("chat_targets"))
+            d["models"][arms[0]].get("chat_targets"))
 
 
 def audit(path, size, seed, mode, arms, streams):
@@ -162,7 +162,7 @@ def audit(path, size, seed, mode, arms, streams):
                 require(delta["gained"] - delta["lost"] == delta["all"], key)
             changes[f"{key}-{control}"] = delta
     return dict(job=path.name, source=d["source"], seed=seed, values=values, changes=changes, curves=curves,
-                targets=sum(r["targets"] for r in d["packed"]) + d["models"]["q"].get("chat_targets", 0))
+                targets=sum(r["targets"] for r in d["packed"]) + d["models"][arms[0]].get("chat_targets", 0))
 
 
 def screen(root, streams):

@@ -104,7 +104,11 @@ def run(a):
     full = a.mode == "full"
     tiny = a.mode == "cpu"
     arms = a.arms or (CONTROLS if full else CONTROLS[:2] if a.mode == "timing" else CONTROLS + CANDIDATES)
-    if len(arms) != len(set(arms)) or arms[0] != "q":
+    if a.challenger:
+        if not (full or tiny) or a.arms or a.keep_packed:
+            raise ValueError("--challenger needs full or CPU mode and no other arm or export flags")
+        arms = (a.challenger,)
+    elif len(arms) != len(set(arms)) or arms[0] != "q":
         raise ValueError("Provide unique arms starting with q")
     cfg = recipe(a.size)
     t = cfg["train"]
@@ -154,6 +158,11 @@ def run(a):
     total = sum(counts) if full or tiny else counts[0] + 15000
     d.update(steps=sum(counts), schedule_steps=total)
     models, opts = {}, {}
+    # A follow-up reuses the saved controls for quality, and runs an extra
+    # native prefix locally for a same-host throughput comparison.
+    calibrate = a.challenger is not None
+    if calibrate:
+        arms = ("q", *arms)
     for key in arms:
         net = make(cfg, tok.get_vocab_size(), eos, a.seed, key).train().to(device)
         models[key] = net
@@ -179,6 +188,16 @@ def run(a):
             raise ValueError("inconsistent packing")
         width = 1 if tiny else 10 if not full else 20
         for start in range(0, steps, width):
+            if calibrate and epoch == 1 and start == (10 if tiny else 100):
+                control = d["models"].pop("q")
+                windows = control["windows"][1:]
+                control["targets_s"] = sum(w["tokens"] for w in windows) / sum(w["seconds"] for w in windows)
+                d["calibration"] = control
+                order.remove("q")
+                del models["q"], opts["q"]
+                gc.collect()
+                if not tiny:
+                    torch.cuda.empty_cache()
             end = min(start + width, steps)
             for key in order:
                 sync()
@@ -247,5 +266,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--mode", choices=("cpu", "timing", "screen", "full"), required=True)
     parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES)
+    parser.add_argument("--challenger", choices=CANDIDATES,
+                        help="train just this candidate and time 100 native steps on the same host")
     parser.add_argument("--keep-packed", action="store_true")
     run(parser.parse_args())

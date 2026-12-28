@@ -87,3 +87,21 @@ the launch. With a fresh results directory and a spending allocation,
 rents GPUs. Other runs can be selected with `--arms` starting with `q`.
 Only seed 0 of each full comparison requests a packed checkpoint.
 It is saved in native Qwen3 format. Weights stay outside Git.
+
+## Follow-up after the 360-step comparison
+
+Value ×1 had the highest validation accuracy on all three sizes. It is
+already in the full comparison. Parallel was fastest on all three sizes
+and had lower answer BPC than the research reference on all three. Its
+early accuracy against native was mixed. We selected it for nine further
+runs with [parallel.yml](parallel.yml) using the same seeds and recipe.
+
+The follow-up reuses the saved controls for quality, requiring identical
+packed tensor digests, step counts and target budgets. Throughput on
+different hosts cannot be paired directly. In each additional job, time
+a fresh native control alongside the challenger for its first 100 steps,
+exclude the first 20 and compare the other 80. Only the challenger
+continues to the end of training. Report this prefix separately from
+full-run speed. Use the original 360-step screen for same-host speed
+relative to Packed. Run the follow-up with the same cloud command and
+substitute the second YAML file. Each launch costs money.

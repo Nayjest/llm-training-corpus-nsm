@@ -30,6 +30,16 @@ class AuditTests(unittest.TestCase):
         self.assertEqual({Path(j["results"]).name for j in jobs}, expected)
         self.assertTrue(all(j["languages"] == ["en", "es", "pl", "uk"] for j in jobs))
 
+    def test_parallel_grid(self):
+        jobs = config.load(ROOT / "parallel.yml")["runs"]
+        self.assertEqual(len(jobs), 9)
+        expected = {f"parallel-{s}{seed}" for s in SIZES[-3:] for seed in range(3)}
+        self.assertEqual({Path(j["results"]).name for j in jobs}, expected)
+        for job in jobs:
+            name = Path(job["results"]).name
+            self.assertIn(f"run {name[-2]} {name[-1]} {job['results']} --mode full --challenger parallel",
+                          job["command"])
+
     def test_timing_and_stream_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
