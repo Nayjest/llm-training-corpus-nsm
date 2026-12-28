@@ -928,7 +928,16 @@ def _bare_follows(lang: Language, out: str) -> bool:
             return "> " + "".join(out)
         return re.compile("(?:" + "|".join(one(t) for t in ([found] if isinstance(found, str) else found)) + ")")
 
-    many = loose(g["how_many"]) if "how_many_bare" in g else None
+    def asked_as(found) -> re.Pattern:
+        """A line of any of a form's wordings: its words of three letters
+        or more in their order; the rest may be anything, as a slot,
+        euphony and elision («¿Cuántos…», «Combien d'œufs») change it."""
+        def one(t: str) -> str:
+            said = [w for w in re.findall(r"\w+", re.sub(r"\{[^}]*\}", " ", t)) if len(w) >= 3]
+            return "> " + "".join(".*" + re.escape(w) for w in said) + ".*"
+        return re.compile("(?:" + "|".join(one(t) for t in ([found] if isinstance(found, str) else found)) + ")")
+
+    many = asked_as(g["how_many"]) if "how_many_bare" in g else None
     many_bare = loose(g["how_many_bare"]) if "how_many_bare" in g else None
     lines = out.split("\n")
     for k, line in enumerate(lines):
