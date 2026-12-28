@@ -52,6 +52,17 @@ class Bundled(unittest.TestCase):
             path = books.inside(root, row["clean_path"])
             self.assertEqual(common.sha256(path), row["clean_sha256"], row["document_id"])
 
+    def test_book_defaults_and_controls(self):
+        for key in ("question_share", "chat_questions"):
+            for value in (True, -1, 1.1, "0.5", float("nan")):
+                with self.assertRaises(ValueError):
+                    common.book_config({"books": {key: value}})
+        cfg = {"name": "reader", "books": {"question_share": 0}}
+        self.assertEqual(common.run_name(cfg), "reader-mixed")
+        self.assertFalse(common.book_config(cfg, disable=True)["enabled"])
+        self.assertFalse(common.book_config({"books": {"enabled": False}})["enabled"])
+        self.assertEqual(common.book_config(cfg)["question_share"], 0)
+
     def test_bundled_draws_and_questions(self):
         quality = common.REPO / "civilization_books" / "quality"
         test = common.read_jsonl(quality / "held.jsonl")
@@ -104,10 +115,11 @@ class Bundled(unittest.TestCase):
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed")
+        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed-q0.5")
+        runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml"}])
         with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
                 patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):
-            ship.package(set(), Path(tmp) / "plain.tar.gz")
+            ship.package(set(), Path(tmp) / "plain.tar.gz", [dict(runs[0], no_books=True)])
             self.assertFalse(any("civilization_books" in call.args for call in tracked.call_args_list))
             ship.package(set(), Path(tmp) / "books.tar.gz", runs)
             tracked.assert_any_call("civilization_books", include_new=False)

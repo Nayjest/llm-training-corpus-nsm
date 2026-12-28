@@ -233,9 +233,16 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
     return found, scored_all
 
 
-def books(model, corpus, eos: int) -> dict:
-    """Held-out perplexity per content token, and exact reading answers.
-    Neither the template nor a synthetic passage boundary counts as prose."""
+def books(model, corpus, eos: int, tok=None, context: int = 512) -> dict:
+    """Held-out perplexity per content token, exact reading answers, and
+    exact answers to the held-out passages' `book_questions` (`questions`,
+    by form and language, without the close: in training a question
+    row's answer is followed by its next question or by the end). With
+    the short excerpts of the chat phase's questions (`asked_short`), the
+    same of those (`questions_short`), and with `tok` of those in the chat
+    layout (`questions_chat`, each answer an assistant turn with its
+    `<|end|>`). Neither the template nor a synthetic passage boundary
+    counts as prose."""
     recs = [Record(c.lang, "held", i, "", list(c.ids), []) for i, c in enumerate(corpus.held)]
     totals = defaultdict(lambda: [0.0, 0])
     for rec, (loss, _, _) in zip(recs, score(model, recs, eos)):
@@ -250,8 +257,24 @@ def books(model, corpus, eos: int) -> dict:
             counts[key][0] += int(ok[first:last].all())
             counts[key][1] += 1
     reading = {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in counts.items()}
+    def exact(tests: list[Record], close: int) -> dict | None:
+        asked = defaultdict(lambda: [0, 0])
+        for rec, (_, ok, _) in zip(tests, score(model, tests, eos) if tests else []):
+            first, last, _ = rec.answers[0]
+            for key in ("all", f"form/{rec.type}", f"lang/{rec.lang}"):
+                asked[key][0] += int(ok[first:last - close].all())
+                asked[key][1] += 1
+        return {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in sorted(asked.items())} or None
+
+    found = {"held": ppl, "reading": reading or None, "questions": exact(getattr(corpus, "asked", []), 1)}
+    short = getattr(corpus, "asked_short", [])
+    if short:
+        found["questions_short"] = exact(short, 1)
+        if tok is not None:
+            found["questions_chat"] = exact(in_layout({("books", "asked"): short}, tok, "chat", context)[0][
+                ("books", "asked")], 0)
     model.train()
-    return {"held": ppl, "reading": reading or None}
+    return found
 
 
 def skills(model, tests: dict[str, list[Record]], eos: int, facts=frozenset(),

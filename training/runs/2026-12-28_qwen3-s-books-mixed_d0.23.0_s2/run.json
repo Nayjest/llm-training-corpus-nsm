@@ -1,0 +1,524 @@
+{
+ "id": "2026-12-28_qwen3-s-books-mixed_d0.23.0_s2",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-s-books-mixed",
+  "model": {
+   "arch": "qwen3",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true,
+   "backend": "packed"
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05
+  },
+  "books": {
+   "enabled": true,
+   "manifest": "quality/training.jsonl",
+   "held_manifest": "quality/held.jsonl",
+   "schedule": "mixed",
+   "share": 0.05,
+   "max_passes": 2,
+   "max_work_share": 0.05,
+   "fixed_rows": true,
+   "min_tokens": 64,
+   "reading_index": "quality/reading.jsonl"
+  }
+ },
+ "config_file": "training/configs/qwen3-s-books.toml",
+ "seed": 2,
+ "parameters": {
+  "total": 8918272,
+  "embedding": 2097152,
+  "non_embedding": 6821120
+ },
+ "dataset": {
+  "version": "0.23.0",
+  "sha256": {
+   "de/probe.txt": "f6970e65216befe332b703716e26efc2bbcb2cae6aece75aa47b5fb23a6fb4d2",
+   "de/train.txt": "0545ecfe94db26ce9648a15f13652661d9f5644746e125cde0d1c104be809764",
+   "de/valid.txt": "74068f9e43a87099d103aab5fc8c4bf7f214f7cc4baf21b4b74abb6239333d6f",
+   "en/probe.txt": "34f404cb38621d7585598d236fa1cc8e58e9fba32b2024f071d10ca7147fec9a",
+   "en/train.txt": "7c5a439ea5c9c774e0db0587645201121c209083089cdd2bc2ca7ab5e6609ba1",
+   "en/valid.txt": "6fd8075bb133fd0221f7f7fa68960e7f08211de195a237158ccc890a534111f4",
+   "es/probe.txt": "f449d40b218e1ffa50aa6d6b825b1b91eeff08f9850cc9b3b2e7f968c75149fe",
+   "es/train.txt": "350b96adda189db92a7ccb3173a6edb000c155acd0c0f253d7fd22768cec5a24",
+   "es/valid.txt": "68221bd0235f9783311afd8a78a879e6285c09e41844b609dfae01135921d434",
+   "fr/probe.txt": "3e13f6b64baf7e7985acb1ad9983ce4ab97301913a32cb6647278ceeeef54a01",
+   "fr/train.txt": "dd6b179ecc10b19627b64a94f14e37cfdfa52f1dfc985bb62f11a9b20be2a494",
+   "fr/valid.txt": "252e303f9f8d61a9fd08d0090805311f1f36489a48e1be66873cc6a466f31f56",
+   "pl/probe.txt": "d733c125ada806b494d1e5a38d699c659462b31b496e288699ec37502d8c5455",
+   "pl/train.txt": "e79d83a55b5cd04a87d1c3a7193f4aadbf2491e8a22bf06d0004390ccd3e652b",
+   "pl/valid.txt": "0afada8c6012118e4047a9fa0134189dd2d70f267fefa6821351e2a20a837818",
+   "uk/probe.txt": "4f3a4bd781b8561cf05d4ed717622fff51f0c30773c045a567f1f9b5f8f59d39",
+   "uk/train.txt": "e3ad43870118ac0ad75e9336bafcfdbb298e23989a3cfe67d9e6bd11286de3cb",
+   "uk/valid.txt": "ba90def542d18e2bee7edc764e860b171a95f534bf721a4d6dfab849ea659f4f"
+  },
+  "languages": [
+   "de",
+   "en",
+   "es",
+   "fr",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 389660,
+  "train_tokens": 36381135,
+  "books": {
+   "manifest_sha256": "f1b93dc67ba8ee2d96f6c17b70cf0648fe51d94344675bf97faf9d6e7711aa97",
+   "held_manifest_sha256": "041392a1e8c4a3ef4ac15d2cb1e8bdce4f6bfcfb0e5bad2fb0e3524e1679491e",
+   "languages": {
+    "en": {
+     "documents": 63,
+     "tokens": 12595882,
+     "words": 5808634,
+     "chunks": 24785,
+     "usable": 24769,
+     "held": 243,
+     "train_targets": 12493169,
+     "held_targets": 123577,
+     "train_documents": 61
+    },
+    "fr": {
+     "documents": 38,
+     "tokens": 8284056,
+     "words": 3552952,
+     "chunks": 16299,
+     "usable": 16296,
+     "held": 157,
+     "train_targets": 8220683,
+     "held_targets": 79570,
+     "train_documents": 36
+    },
+    "es": {
+     "documents": 50,
+     "tokens": 6948571,
+     "words": 3099040,
+     "chunks": 13678,
+     "usable": 13669,
+     "held": 526,
+     "train_targets": 6694349,
+     "held_targets": 267575,
+     "train_documents": 48
+    },
+    "pl": {
+     "documents": 43,
+     "tokens": 8882451,
+     "words": 3154156,
+     "chunks": 17483,
+     "usable": 17480,
+     "held": 184,
+     "train_targets": 8806530,
+     "held_targets": 93232,
+     "train_documents": 41
+    },
+    "de": {
+     "documents": 35,
+     "tokens": 5464134,
+     "words": 2331683,
+     "chunks": 10754,
+     "usable": 10751,
+     "held": 197,
+     "train_targets": 5374585,
+     "held_targets": 100203,
+     "train_documents": 33
+    },
+    "uk": {
+     "documents": 35,
+     "tokens": 3902350,
+     "words": 1339504,
+     "chunks": 7692,
+     "usable": 7688,
+     "held": 140,
+     "train_targets": 3838895,
+     "held_targets": 71030,
+     "train_documents": 33
+    }
+   },
+   "min_tokens": 64,
+   "removed_duplicates": 0,
+   "books": 215,
+   "held_books": 11,
+   "held_sha256": "bbf4f69fa037b71bfd93f03f07a1a1a090bfabd93a19016c03d9ae8bc7a6d4c6",
+   "questions_sha256": "eb3e8a61e00e7aa1f1c4fdefa06bd022ee51b6ebac9371e8b6947f8156aeaa83",
+   "question_tests": 271,
+   "schedule": "mixed",
+   "nsm_targets": 335110162,
+   "book_targets": {
+    "de": 1839015,
+    "uk": 1837486,
+    "es": 1839063,
+    "fr": 1838968,
+    "pl": 1839035,
+    "en": 1839061
+   },
+   "share": 0.03187305446980421,
+   "draws": 21696,
+   "unique": 20729,
+   "replaced_targets": 9563622
+  },
+  "dropped": {
+   "records": 359,
+   "tokens": 2381771
+  },
+  "eval_records": {
+   "valid/de": 3219,
+   "valid/en": 3186,
+   "valid/es": 3210,
+   "valid/fr": 3238,
+   "valid/pl": 3305,
+   "valid/uk": 3600,
+   "probe/de": 910,
+   "probe/en": 1012,
+   "probe/es": 1124,
+   "probe/fr": 1144,
+   "probe/pl": 952,
+   "probe/uk": 883,
+   "train/de": 3207,
+   "train/en": 3198,
+   "train/es": 3220,
+   "train/fr": 3190,
+   "train/pl": 3235,
+   "train/uk": 3436
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-de-en-es-fr-pl-uk-d0.23.0-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.23.0-chat",
+   "tokenizer_sha256": "f9c221f003ed87946ac001965599a4a6da99ffe58df66da7e38bfe602aee5ce2",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk",
+   "de",
+   "fr"
+  ],
+  "dataset": {
+   "version": "0.23.0",
+   "sha256": {
+    "de/train.txt": "0545ecfe94db26ce9648a15f13652661d9f5644746e125cde0d1c104be809764",
+    "en/train.txt": "7c5a439ea5c9c774e0db0587645201121c209083089cdd2bc2ca7ab5e6609ba1",
+    "es/train.txt": "350b96adda189db92a7ccb3173a6edb000c155acd0c0f253d7fd22768cec5a24",
+    "fr/train.txt": "dd6b179ecc10b19627b64a94f14e37cfdfa52f1dfc985bb62f11a9b20be2a494",
+    "pl/train.txt": "e79d83a55b5cd04a87d1c3a7193f4aadbf2491e8a22bf06d0004390ccd3e652b",
+    "uk/train.txt": "e3ad43870118ac0ad75e9336bafcfdbb298e23989a3cfe67d9e6bd11286de3cb"
+   }
+  },
+  "tokenizer_sha256": "2aeb9745926f563d616ebac3cb278c248ef0be12ab3c6b95a768962cc552db49"
+ },
+ "steps": 24432,
+ "git": {
+  "commit": "c072888c5cd57546ac8c6886d99c62b5ef209d01",
+  "branch": "books/questions",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-28T14:03:04",
+ "chat_steps": 1222,
+ "ended": "2026-12-28T14:29:37",
+ "seconds": 1542,
+ "tokens": 350140324,
+ "train_seconds": 1464,
+ "tokens_per_second": 239151,
+ "best_epoch": 10,
+ "result": {
+  "train": {
+   "bpc": 0.24153322671144992,
+   "bpc_text": 0.2529415965407799,
+   "bpc_answers": 0.2051826129428401,
+   "accuracy": 0.5054751411795938
+  },
+  "valid": {
+   "bpc": 0.30319485248797573,
+   "bpc_text": 0.32537560103684626,
+   "bpc_answers": 0.2280659569712223,
+   "accuracy": 0.5027714727237559
+  },
+  "probe": {
+   "bpc": 0.3531477743129445,
+   "bpc_text": 0.3532537964130648,
+   "bpc_answers": 0.3524913809244256,
+   "accuracy": 0.48193582995338075
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.28029880985278566,
+    "bpc_text": 0.33459057884100735,
+    "bpc_answers": 0.09627490413031875,
+    "accuracy": 0.8072525120074497,
+    "bpc_format": 0.0032337447235668768
+   },
+   "probe": {
+    "bpc": 0.3303787482460656,
+    "bpc_text": 0.36317048822913095,
+    "bpc_answers": 0.23072984590354864,
+    "accuracy": 0.7595040547183207,
+    "bpc_format": 0.002648401802952148
+   }
+  },
+  "books": {
+   "held": {
+    "all": {
+     "tokens": 733740,
+     "perplexity": 63.40874477193328
+    },
+    "es": {
+     "tokens": 267049,
+     "perplexity": 58.37094903298447
+    },
+    "en": {
+     "tokens": 123334,
+     "perplexity": 62.562103783641426
+    },
+    "fr": {
+     "tokens": 79413,
+     "perplexity": 45.09831557913989
+    },
+    "pl": {
+     "tokens": 93048,
+     "perplexity": 77.02512567612857
+    },
+    "de": {
+     "tokens": 100006,
+     "perplexity": 85.58182148371661
+    },
+    "uk": {
+     "tokens": 70890,
+     "perplexity": 65.9039404910999
+    }
+   },
+   "reading": {
+    "all": {
+     "right": 0,
+     "questions": 24,
+     "accuracy": 0.0
+    },
+    "book/50": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/es": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-es-pg68154": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/120": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "lang/en": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-en-pg97": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-fr-pg71820": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg29376": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/de": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg59161": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/131": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-pl-prawo-dziecka-szacunku": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/ua-lit-449681": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/uk": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/uk-knowledge-rusova-pryroda-1922": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    }
+   },
+   "questions": {
+    "all": {
+     "right": 0,
+     "questions": 271,
+     "accuracy": 0.0
+    },
+    "form/gap_choice": {
+     "right": 0,
+     "questions": 55,
+     "accuracy": 0.0
+    },
+    "form/gap_open": {
+     "right": 0,
+     "questions": 55,
+     "accuracy": 0.0
+    },
+    "form/next_word": {
+     "right": 0,
+     "questions": 60,
+     "accuracy": 0.0
+    },
+    "form/number_present": {
+     "right": 0,
+     "questions": 5,
+     "accuracy": 0.0
+    },
+    "form/order": {
+     "right": 0,
+     "questions": 36,
+     "accuracy": 0.0
+    },
+    "form/word_present": {
+     "right": 0,
+     "questions": 60,
+     "accuracy": 0.0
+    },
+    "lang/de": {
+     "right": 0,
+     "questions": 50,
+     "accuracy": 0.0
+    },
+    "lang/en": {
+     "right": 0,
+     "questions": 42,
+     "accuracy": 0.0
+    },
+    "lang/es": {
+     "right": 0,
+     "questions": 43,
+     "accuracy": 0.0
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 42,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 0,
+     "questions": 46,
+     "accuracy": 0.0
+    },
+    "lang/uk": {
+     "right": 0,
+     "questions": 48,
+     "accuracy": 0.0
+    }
+   }
+  }
+ }
+}

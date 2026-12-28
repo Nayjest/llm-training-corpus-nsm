@@ -64,10 +64,34 @@ def instruction_rate(cfg: dict) -> float:
     return float(rate)
 
 
+def book_config(cfg: dict, *, disable: bool = False) -> dict:
+    """One bounded mix for training, cloud packaging and run identity."""
+    books = dict(enabled=True, schedule="mixed", share=0.05, fixed_rows=True,
+                 manifest="quality/training.jsonl", held_manifest="quality/held.jsonl",
+                 reading_index="quality/reading.jsonl", max_passes=2, max_work_share=0.05,
+                 min_tokens=64, question_share=0.5)
+    books.update(cfg.get("books", {}))
+    if type(disable) is not bool or type(books["enabled"]) is not bool:
+        raise ValueError("no_books and books.enabled must be booleans")
+    if disable or not books["enabled"]:
+        return {"enabled": False}
+    for key in ("question_share", "chat_questions"):
+        value = books.get(key, 0)
+        if type(value) not in (int, float) or not 0 <= value <= 1:
+            raise ValueError(f"books.{key} must be a number in [0, 1]")
+    return books
+
+
 def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
-    books = cfg.get("books", {})
-    name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    books = book_config(cfg)
+    name = cfg["name"]
+    if books["enabled"]:
+        name += "-" + books["schedule"]
+        if books["question_share"] and books["schedule"] not in ("levels", "none"):
+            name += f"-q{books['question_share']}"
+        if books.get("chat_questions"):
+            name += f"-chatq{books['chat_questions']}"
     if rate := instruction_rate(cfg):
         name += f"-instructions{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.
