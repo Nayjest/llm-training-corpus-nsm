@@ -41,13 +41,12 @@ do not establish a quality gain or strict equivalence.
   FFN widths and adding the preceding value gave mixed results. Only
   the [short comparisons](results.md#candidate-selection) cover these arms.
 
-**Next test.** Value led Packed by 5.40–6.24 points of exact chat accuracy
-after one epoch. At M it was already behind at epoch nine. Compare a
-gradual reduction in first-layer mixing late in training against the
-unchanged Value and Packed controls. Record the last text checkpoint
-separately from chat tuning and hash the chat IDs and loss masks. Keep
-one recipe for all sizes. A different outcome at L alone cannot justify
-changing the pipeline.
+**Follow-up completed.** Value led Packed by 5.40–6.24 points of exact
+chat accuracy after one epoch. At M it was already behind at epoch nine.
+The [next 27 runs](value_trials.md) tested a late multiplier, per-head
+gates and attention across layer pairs. All nine M runs still lost exact
+chat accuracy to Packed. The [paired results](value_results.md) include
+the final text checkpoint before chat tuning. Keep Packed for all sizes.
 
 ### Cloud cost
 
@@ -62,8 +61,7 @@ from the four launches were released.
 | [Combinations](mix.yml) | Second screen | 0.118 |
 | [Follow-up](pair.yml) | Six full runs with timing prefixes | 0.615 |
 
-The [Value follow-up](value_trials.md) compares late decay, gated attention
-and attention across layer pairs under the same release and scoring rules.
+The [Value follow-up costs](value_trials.md#cloud-cost) are separate.
 
 ## Protocol
 

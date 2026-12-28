@@ -5,7 +5,7 @@ import unittest
 
 from experiments.fast_study.analyze import LARGE, PARAMETERS, RESULTS, cases
 from experiments.fast_study.run import CONTROLS, ROOT, VALUE_TRIALS
-from experiments.fast_study.value_analysis import check_trial, eligible, expected_parameters, negatives
+from experiments.fast_study.value_analysis import check_trial, eligible, expected_parameters, negatives, overview
 from training import common
 from training.cloud import config
 
@@ -30,6 +30,16 @@ class TrialAuditTests(unittest.TestCase):
         self.assertEqual((counts["logic_yes"], counts["other_yes"]), (4, 41))
         counts = negatives(replies, [True] * len(replies))
         self.assertEqual(counts["other_yes"], 0)
+
+    def test_shared_baselines_and_joint_wins(self):
+        base = dict(probe=75, bench=225, all=360)
+        trials = [dict(size="s", seed=0, arm=arm, controls=dict.fromkeys(CONTROLS, base),
+                       values=dict(probe=76, bench=226, all=total))
+                  for arm, total in zip(VALUE_TRIALS, (361, 360, 359), strict=True)]
+        summary = overview(trials)
+        self.assertIn("| Packed | 1 | 75.00% | 225.0 | 360.0 | – |", summary)
+        self.assertIn("| Decay | 1 | 76.00% | 226.0 | 361.0 | 1 |", summary)
+        self.assertIn("| Gated | 1 | 76.00% | 226.0 | 360.0 | 0 |", summary)
 
     def test_decision_is_joint(self):
         rows = [dict(arm=VALUE_TRIALS[0], size=s, seed=i, changes={"packed": {"all": 1, "probe": .2}},

@@ -89,8 +89,10 @@ def trial(root, key, size, seed, control, flags, replay, streams):
         saved = common.read_json(root / control["job"] / f"{arm}.json")
         detail["negative"][arm] = negatives(saved["answers"], flags[arm])
     delta = {}
+    detail["controls"] = {}
     for arm in CONTROLS:
         base = control["values"][arm]
+        detail["controls"][arm] = {m: base[m] for m in ("probe", "bench", "all")}
         change = {k: values[k] - base[k] for k in ("probe", "all", "bench", "uk", *METRICS)}
         change.update(transitions(answers, flags[arm]))
         require(change["gained"] - change["lost"] == change["all"], key)
@@ -178,6 +180,27 @@ def negative_table(runs):
     return table(["Decoder", "Runs", "Logic passed", "Logic answered yes", "Other passed", "Other answered yes"], rows)
 
 
+def overview(runs):
+    # Reuse each control once per size and seed, even when it has three challengers.
+    metrics = ("probe", "bench", "all")
+    scores = {arm: {} for arm in LABELS}
+    for r in runs:
+        pair = r["size"], r["seed"]
+        scores[r["arm"]][pair] = tuple(r["values"][m] for m in metrics)
+        for arm in CONTROLS:
+            scores[arm][pair] = tuple(r["controls"][arm][m] for m in metrics)
+    rows = []
+    for arm, pairs in scores.items():
+        if not pairs:
+            continue
+        chat, core, total = map(mean, zip(*pairs.values(), strict=True))
+        wins = sum(v[0] > scores["packed"][k][0] and v[2] > scores["packed"][k][2]
+                   for k, v in pairs.items())
+        rows.append([LABELS[arm], len(pairs), f"{chat:.2f}%", f"{core:.1f}", f"{total:.1f}",
+                     wins if arm != "packed" else "–"])
+    return table(["Decoder", "Runs", "Exact chat", "Core /495", "All /881", "Wins on both vs Packed"], rows)
+
+
 def report(runs):
     quality, paired, phases, skills, seeds = [], [], [], [], []
     progress = []
@@ -218,6 +241,10 @@ def report(runs):
         "# Value follow-up on 0.23.0",
         f"**{decision}** The [protocol](value_trials.md) defines the variants and decision rule. "
         f"The tables use {len(runs)} completed runs and [matched controls](results.md#final-quality).",
+        "## Across S, M and L",
+        "Each size and seed pair has equal weight. A joint win means higher exact chat accuracy and more "
+        "passes out of 881 than Packed on the same pair. The selection rule uses means at each size.",
+        overview(runs),
         "![Paired differences in exact chat accuracy and passed checks](value_changes.png)",
         "## Final quality and paired throughput",
         "Chat is exact held-out accuracy averaged over four languages. Core and All count passed checks. "
