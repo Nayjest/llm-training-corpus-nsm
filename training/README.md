@@ -34,7 +34,7 @@ training. Use `--legacy-qwen3` for the original decoder. See the
 
 Every recipe trains on every language of the release, six since datasets
 0.19.0 (`[data] languages`); `training.test_languages` fails on a recipe
-that lists fewer. Runs before #PR were mostly trained on four (en,
+that lists fewer. Runs before #486 were mostly trained on four (en,
 es, pl, uk) and compare with six-language runs only roughly.
 
 `qwen3-s` is the main model: the corpus's text for 30 epochs with the
