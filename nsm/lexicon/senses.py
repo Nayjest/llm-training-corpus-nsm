@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -249,6 +250,20 @@ def fill(code: str, template: str, roles: dict[str, str], plain: bool = False) -
     return SLOT.sub(slot, template)
 
 
+def same_stem(a: str, b: str) -> bool:
+    """Whether two words share a stem: their first letters, marks aside,
+    four of them or all but the last of the shorter. «повільно» and
+    «повільний», «légèrement» and «léger», "student" and "study"; not
+    «раніше» and «попередній»."""
+    def plain(word: str) -> str:
+        word = word.lower().removeprefix("to ")
+        return "".join(ch for ch in unicodedata.normalize("NFD", word)
+                       if not unicodedata.combining(ch))
+    a, b = plain(a), plain(b)
+    n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    return n >= max(3, min(4, min(len(a), len(b)) - 1))
+
+
 def pick(node, *keys: str):
     """A template, or the first of `keys` a dict of variants has, or `any`."""
     if isinstance(node, str):
@@ -271,6 +286,11 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
     t = templates(code)[sense.pos]
     roles = {"G": sense.genus, "A": sense.trait, "W": sense.id}
     shape, arg = sense.shape
+    # "in a quick way" defines "quickly" only where the adverb is said with
+    # the adjective's own stem: «повільно» is «повільним способом», but
+    # «раніше» is no «попереднім способом»
+    if shape == "like" and not same_stem(word_of(code, sense.id).word, word_of(code, arg).word):
+        raise Missing(f"{code}: «{word_of(code, sense.id).word}» is no way of «{word_of(code, arg).word}»")
     if shape:
         return (fill(code, t[shape], {**roles, "X": arg}),)
     if sense.pos == "noun":

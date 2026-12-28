@@ -153,6 +153,10 @@ def render(lang: Language, r: Record) -> str:
         while isinstance(node, dict) and "ask" not in node:
             node = senses.pick(node, *keys)
         return f"> {say(node['ask'])}\n< {say(node['answer'])}"
+    if r.fact == "does" and senses.same_stem(senses.word_of(lang.code, r.sense).word,
+                                             senses.word_of(lang.code, r.arg).word):
+        # "An operator operates": the question answers itself
+        raise senses.Missing(f"{lang.code}: «{r.sense}» is said by what it does")
     t = variant(lang.vocabulary[r.fact], s, lang.code, r.arg)
     statement = say(t["say"])
     ask = t["ask" if r.first else "ask_other"] if r.fact == "is" else t["ask"]

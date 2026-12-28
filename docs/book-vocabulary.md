@@ -128,8 +128,8 @@ card ("used", "greater"), spellings of another candidate ("colour",
 "favor"), function words ("upon", "thus"), names and abbreviations. A
 merge dropped 205 more: what named nothing defined, a circle, a record the
 same as another's, a relation that named a sense of the wrong part of
-speech. 2,573 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
-144 adverbs.
+speech. 2,571 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
+142 adverbs.
 
 ### The network
 
@@ -160,10 +160,10 @@ Each language's grammar says each shape in its own NSM (`senses` in
 `grammar.yaml`), with the slot's form: «{X:sg.loc}» is the locative,
 «{A:@G.sg.nom}» the trait agreeing with the genus. So a structured sense
 needs nothing of a language but its word and forms. Lines of NSM English
-are said in each language by hand. Of the 2,573, 1,844 are said in NSM lines
-and 729 by the network: 300 by a genus, the others by a shape. Their
+are said in each language by hand. Of the 2,571, 1,844 are said in NSM lines
+and 727 by the network: 300 by a genus, the others by a shape. Their
 cards stand on the hand-written cards and on one another, from level 1
-(903) to level 7 (381); a sense whose id was a draft card explicates it.
+(902) to level 7 (381); a sense whose id was a draft card explicates it.
 
 ### Each language's words
 
@@ -183,13 +183,17 @@ the senses:
 
 | | en | uk | pl | es | fr | de |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| senses defined | 2,573 | 2,291 | 2,437 | 2,375 | 2,381 | 2,395 |
+| senses defined | 2,571 | 2,273 | 2,421 | 2,362 | 2,366 | 2,381 |
 
 A language leaves a sense out when its only word is a prime's exponent
 (Ukrainian «великий» for "great"), a card's word or a more frequent
 sense's (two senses never share a word), or when it has no distinct word
 (German «laut» is both "loud" and "loudly"); and so a sense that names one
-it left out.
+it left out. An adverb said as the way of an adjective ("quickly": in a
+{quick} way) is said only where the two words share a stem: «повільно» is
+«повільним способом», but «раніше» is no «попереднім способом» and goes
+unsaid in Ukrainian; and a vocabulary record does not ask what someone
+does where the answer is the word's own stem ("An operator operates").
 
 ### Records
 
@@ -216,12 +220,12 @@ word).
 
 | | train words before | added | training works before → after | Belebele before → after |
 | --- | ---: | ---: | --- | --- |
-| en | 3,172,181 | 210,977 (+6.7%) | 76.4% → 86.3% | 72.2% → 81.3% |
-| uk | 2,624,061 | 187,326 (+7.1%) | 56.9% → 64.5% | 51.8% → 64.7% |
-| pl | 2,649,035 | 199,598 (+7.5%) | 59.4% → 67.7% | 52.8% → 64.8% |
-| es | 3,207,303 | 210,885 (+6.6%) | 72.6% → 79.0% | 70.0% → 79.6% |
-| fr | 3,338,599 | 222,340 (+6.7%) | 74.0% → 81.1% | |
-| de | 2,984,082 | 224,056 (+7.5%) | 71.8% → 77.4% | |
+| en | 3,172,181 | 210,759 (+6.6%) | 76.4% → 86.3% | 72.2% → 81.3% |
+| uk | 2,624,061 | 186,849 (+7.1%) | 56.9% → 64.5% | 51.8% → 64.7% |
+| pl | 2,649,035 | 199,039 (+7.5%) | 59.4% → 67.7% | 52.8% → 64.8% |
+| es | 3,207,303 | 210,268 (+6.6%) | 72.6% → 79.0% | 70.0% → 79.6% |
+| fr | 3,338,599 | 221,729 (+6.6%) | 74.0% → 81.1% | |
+| de | 2,984,082 | 223,404 (+7.5%) | 71.8% → 77.4% | |
 
 "Before" is the train text of datasets 0.25.0. The words added are those of the new records' training split, before
 the release that makes them (`python -m nsm.book_coverage --senses`

@@ -187,11 +187,11 @@ couple's cards on circle 6. What no scene says yet is listed under
 |---|---|---|---|
 | 0 | 65 primes | | 38 (0.4%) |
 | 0.5 | 77 | 10 | 13 (0.1%) |
-| 1 | 1035 | 130 | 323 (3.4%) |
+| 1 | 1034 | 130 | 323 (3.4%) |
 | 2 | 536 | 141 | 1185 (12.6%) |
 | 3 | 368 | 88 | 2104 (22.4%) |
 | 4 | 313 | 82 | 3182 (33.8%) |
-| 5 | 314 | 65 | 1226 (13.0%) |
+| 5 | 313 | 65 | 1226 (13.0%) |
 | 6 | 169 | 25 | 487 (5.2%) |
 | 7 | 412 | 45 | 855 (9.1%) |
 <!-- end:levels -->
@@ -243,7 +243,7 @@ their forms.
 | food — food | 1 | 49 | 20 | 28 | 1 | 1–7 |
 | looks — colours | 1 | 36 | 9 | 27 |  | 1–6 |
 | quantity — counting | 1 | 98 | 6 | 92 |  | 1–7 |
-| time — time of day | 1 | 140 | 22 | 118 |  | 1–6 |
+| time — time of day | 1 | 139 | 22 | 117 |  | 1–6 |
 | body — the body | 2 | 89 | 18 | 70 | 1 | 1–7 |
 | needs — needs of the body | 2 | 31 | 10 | 21 |  | 1–5 |
 | routine — the day's routine | 2 | 24 | 12 | 12 |  | 1–6 |
@@ -252,7 +252,7 @@ their forms.
 | plants — plants | 2 | 41 | 6 | 35 |  | 1–7 |
 | animals — animals | 2 | 65 | 12 | 53 |  | 1–7 |
 | shape — shape and feel of things | 2 | 261 | 11 | 250 |  | 1–7 |
-| group — play and the group | 3 | 41 | 11 | 30 |  | 1–7 |
+| group — play and the group | 3 | 40 | 11 | 29 |  | 1–7 |
 | family — family | 3 | 20 | 15 | 5 |  | 1–6 |
 | work — work and professions | 3 | 312 | 30 | 282 |  | 1–7 |
 | rules — rules and duties | 3 | 55 | 10 | 45 |  | 1–7 |
