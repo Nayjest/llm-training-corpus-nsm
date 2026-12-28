@@ -85,13 +85,13 @@ def expand(runs: list[dict]) -> list[dict]:
         m = toml["model"]
         epochs = 1 if row.get("smoke") else int(row.get("epochs") or toml["train"]["epochs"])
         width = m["layers"] * m["hidden_size"] * (4 * m["hidden_size"] + 3 * m["ffn"])
-        if "backend" in row:
-            toml["model"]["backend"] = row["backend"]
+        overrides = {k: row[k] for k in ("arch", "backend") if k in row}
+        m.update(overrides)
         name = run_name(toml)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
-                        **({"backend": row["backend"]} if "backend" in row else {}),
+                        **overrides,
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]

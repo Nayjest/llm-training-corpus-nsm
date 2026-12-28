@@ -329,13 +329,13 @@ def totals(rows: list[dict]) -> dict:
 
 
 def ask(run: str, checkpoints: Path, weights: str = "final") -> dict:
-    from transformers import Qwen3ForCausalLM
+    from training.model import load_export
     from training import data, tokenizer
     from training.common import END
     info = read_json(RUNS / run / "run.json")
     tok = tokenizer.load(info["tokenizer"]["name"])
     eos, end = data.eos_id(tok), tok.token_to_id(END)
-    model = Qwen3ForCausalLM.from_pretrained(checkpoints / run / weights).cuda()
+    model = load_export(checkpoints / run / weights).cuda()
     items = svamp() + belebele()
     said, ended = replies(model, tok, eos, end, items)
     picked = choices(model, tok, eos, [i for i in items if i["set"] == "belebele"])

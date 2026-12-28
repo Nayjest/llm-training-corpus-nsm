@@ -27,6 +27,11 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 [Watching, stopping, coming back](#watching-stopping-coming-back) ·
 [When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
+A config row can also override the TOML architecture with `arch: value`
+or `arch: parallel`. Both have distinct run names and checkpoint formats.
+Use them with the default backend, tied embeddings and scale 1. See
+[decoder selection](../README.md#decoder-selection).
+
 A config run may set `backend: packed` for any supported size. It uses
 the same config with a distinct `-packed` run name. For example, these
 two rows can share a launch for a matched pair.

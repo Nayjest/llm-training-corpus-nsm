@@ -79,6 +79,43 @@ Qwen3 weights, including with a readout multiplier. A separate
 `training.chat_phase` restores the source run's training layout.
 Inference and publishing need no new arguments.
 
+## Decoder selection
+
+The [0.23.0 study](../experiments/fast_study/README.md) compares two
+additional architectures with the same seeds, vocabulary, optimization
+recipe and parameter limits. Use any size from 4XS to L. The original
+recipes still default to Qwen3. The four smallest sizes have shape and
+cache tests only for these architectures.
+
+```sh
+python -m training.train training/configs/qwen3-s-c-e10.toml --arch value --seed 0
+python -m training.train training/configs/qwen3-s-c-e10.toml --arch parallel --seed 0
+```
+
+* `value` lets each later layer mix its projected values with the first
+  layer's. Each layer learns a scalar initialized at 0.5. Removing one
+  channel from the last SwiGLU keeps the model within budget.
+* `parallel` computes attention and the feed-forward branch from the same
+  normalized input. A single projection prepares both branches and a
+  second projection combines their outputs.
+
+Set `arch` in the TOML `[model]` table, override it with `--arch`, or use
+`arch: value` or `arch: parallel` on a cloud config row. Both decoders
+include fused projections, use tied embeddings and require a readout
+scale of 1. Leave `--backend packed` for Qwen3. The run names start with
+`value-` and `parallel-` for the supplied Qwen3 recipes. Repeat the same
+flags with `--resume`.
+
+These architectures require their own weights. The chat, evaluation and
+benchmark commands select the correct loader from `config.json`. To load
+an export directly, use the training repository's local implementations.
+
+```python
+from training.model import load_export
+
+model = load_export("training/checkpoints/<run>/final").eval()
+```
+
 ## Talking to a model
 
 `python -m training.chat <run>` is a conversation, not a record grown

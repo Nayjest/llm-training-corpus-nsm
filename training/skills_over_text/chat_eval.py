@@ -90,7 +90,7 @@ def skills(model, tok, eos: int, cfg: dict, seed: int) -> dict:
 
 
 def main() -> None:
-    from transformers import Qwen3ForCausalLM
+    from training.model import load_export
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("runs", nargs="+")
@@ -103,7 +103,7 @@ def main() -> None:
         info = read_json(RUNS / run / "run.json")
         tok = tokenizer.load(info["tokenizer"]["name"])
         eos = data.eos_id(tok)
-        model = Qwen3ForCausalLM.from_pretrained(CHECKPOINTS / run / a.weights).cuda()
+        model = load_export(CHECKPOINTS / run / a.weights).cuda()
         path = RUNS / run / "eval" / f"d{info['dataset']['version']}" / "summary.json"
         summary = read_json(path)
         said = []

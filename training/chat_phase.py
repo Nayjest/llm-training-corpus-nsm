@@ -53,10 +53,8 @@ def lr_schedule(lr: float, steps: int, warmup: int = WARMUP):
 
 
 def main() -> None:
-    from transformers import Qwen3ForCausalLM
-
     from training import data, evaluate, samples, tokenizer
-    from training.model import export, prepare
+    from training.model import export, load_export, prepare
     from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -109,7 +107,7 @@ def main() -> None:
         train_recs = train_recs[::50]
         sets = {k: v[::20] for k, v in sets.items()}
 
-    model = prepare(Qwen3ForCausalLM.from_pretrained(weights), m, from_export=True).cuda()
+    model = prepare(load_export(weights), m, from_export=True).cuda()
     opt = optimizer_of(model, t)
     git = common.git()
     if git.get("dirty"):

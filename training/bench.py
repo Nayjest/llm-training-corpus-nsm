@@ -145,7 +145,7 @@ def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int
 
 
 def main() -> None:
-    from transformers import Qwen3ForCausalLM
+    from training.model import load_export
     from training import data, tokenizer
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -157,7 +157,7 @@ def main() -> None:
     version = info["dataset"]["version"]
     tok = tokenizer.load(info["tokenizer"]["name"])
     eos = data.eos_id(tok)
-    model = Qwen3ForCausalLM.from_pretrained(CHECKPOINTS / a.run / a.weights).cuda()
+    model = load_export(CHECKPOINTS / a.run / a.weights).cuda()
     asked = items()
     out = RUNS / a.run / "eval" / f"d{version}"
     suffix = "" if a.weights == "final" else f"_{a.weights}"
