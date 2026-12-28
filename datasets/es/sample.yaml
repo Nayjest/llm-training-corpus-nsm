@@ -233,16 +233,18 @@
     > ¿Quién tiene más muñecas, Brígida o César?
     < Tienen la misma cantidad.
 - type: conversation
-  split: valid
+  split: train
   layer: 2
   text: |-
     > cuéntame algo sobre las montañas
     < Un lugar muy grande donde la tierra está muy alta. Está más alto que todos los lugares cerca de él. La gente puede verlo cuando está lejos de él.
-    Decoroso habla francés. Ema también sabe hablar francés.
-    > Decoroso sabe francés
+    Decoroso lee a diario y sabe francés. Ema no sabe hablar francés.
+    > cul de ellos habla francés
+    < Decoroso.
+    > ¿Lee él todos los días?
     < Sí.
-    > ¿Y qué hay de Ema?
-    < Sí.
+    > Hoy es sábado. ¿Qué día será dentro de seis días?
+    < Viernes.
 - type: cook_soup
   split: train
   layer: 4
@@ -1223,7 +1225,7 @@
     < Sobre la silla había una taza. Debajo de la silla había una llave.
     > ¿Tienes idea de dónde está la taza?
     < Sobre la silla.
-    > ¿Y la llave?
+    > No, te pregunté por la llave.
     < Debajo de la silla.
     > ¿Tienes idea de qué hay debajo de la silla?
     < La llave.
@@ -1261,7 +1263,7 @@
     Baltasar Galíndez tenía un huevo. Debajo de la mesa había una caja. Baltasar puso el huevo en la caja. Después puso la caja debajo de la silla.
     > Me pregunto dónde está el huevo.
     < En la caja debajo de la silla.
-    > ¿Y la caja?
+    > No, te pregunté por la caja.
     < Debajo de la silla.
     > Por cierto, ¿qué hay debajo de la silla?
     < La caja.
@@ -2045,7 +2047,7 @@
     < Por la mañana.
     > ¿Dónde se encuentra la llave?
     < Debajo de la cama.
-    > ¿Y el teléfono?
+    > No, te pregunté por el teléfono.
     < Debajo de la cama.
     > ¿En qué momento del día cogió Castilla el teléfono?
     < Por la noche.

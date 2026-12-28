@@ -840,29 +840,29 @@ language.
 
 Two shapes keep a thread a turn longer (lever L4 of the
 [dialogue proposal](proposals/dialogue.md)). **Correct:** drawn as
-*and*, but the user corrects whom they asked of, «Ні, я про Уляну.»,
-«Вибач, я хотів дізнатися про Уляну.», and the same question is
+*and*, but the user corrects whom they asked of, «Ні, я про Філомену.»,
+«Вибач, я хотів дізнатися про Магдалину.», and the same question is
 answered of the other person. **Back:** who has it, then a yes-no of
 the other person by name, then a question with the first person's
 pronoun. The two are of different genders, so the pronoun reaches two
 turns back to one person only:
 
 ```text
-Тетяна грає за футбольну команду. Уляна не розмовляє французькою.
-> Чи грає Тетяна у футбольній команді?
+Філомена рано встає. Марін грає за футбольну команду.
+> Чи грає Марін у футбольній команді?
 < Так.
-> Вибач, я хотів дізнатися про Уляну.
+> Ні, я про Філомену.
 < Невідомо.
 ```
 
 ```text
-Марічка не живе біля моря й не має собаки. Василь не грає у футбольній команді, але тримає собаку.
+Отар Крутенко має собаку й щодня читає. Аня не має собаки, але співає в хорі.
 > Хто з них має собаку?
-< Василь.
-> Чи живе Марічка біля моря?
-< Ні.
-> Чи виступає він за футбольну команду?
-< Ні.
+< Отар.
+> Чи співає Аня в хорі?
+< Так.
+> Чи читає він кожного дня?
+< Так.
 ```
 
 **Form.** An instruction about the answer's form opens the record —
@@ -1136,15 +1136,12 @@ of each kind in every language (`WORDINGS`):
 > А що я спитав перед цим?
 < Перед цим ти спитав: «Скільки годин від п'ятої до десятої?»
 
-> Вітаю!
-< Вітаю! Питай!
-> Скільки буде двадцять чотири плюс сімдесят п'ять?
-< Дев'яносто дев'ять.
-Як відомо, Луанда лежить на південь від Кінгстона. Кінгстон лежить південніше за Каїр.
-> Що лежить далі на південь — Луанда чи Каїр?
-< Луанда.
-> Чи правда, що Луанда лежить північніше за Каїр?
-< Ні.
+> Зараз пів на сьому. Котра година буде через вісім годин?
+< Пів на третю.
+> Яка пора року буває перед літом?
+< Весна.
+> яка річка протікає через каїр
+< Ніл.
 > Скільки запитань я поставив?
 < Три.
 
@@ -1163,26 +1160,22 @@ of each kind in every language (`WORDINGS`):
 Longer chats keep a thread (lever L4). Three in ten have a topic more,
 up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
-name: «А чи співає Дарина в хорі?». And some chats whose `known` topic
+name: «А чи щодня читає пан Татарчук?». And some chats whose `known` topic
 names two capitals ask which came first or last, «Яку столицю ти назвав
 першою?» — «Ліму.»:
 
 ```text
-> Який день іде перед неділею?
-< Субота.
-Христина не читає щодня. Дарина співає в хорі.
-> Чи читає Христина кожного дня?
+Марта Богданюк мешкає біля моря. Пан Татарчук не читає кожного дня.
+> хто тримає собаку
+< Про це нічого не сказано.
+> на якому континенті лежить берлін
+< В Європі.
+> Що означає «перевірка»?
+< Хтось щось робить, щоб перевірити, чи все так, як очікували.
+> А чи щодня читає пан Татарчук?
 < Ні.
-> А Дарина?
-< Невідомо.
-> Столицею якої країни є Анкара?
-< Туреччини.
-> Що означає слово «малювати»?
-< Хтось щось робить рукою на чомусь. Через це після цього в цьому місці є щось. Коли люди бачать це, вони можуть думати про щось інше.
-> А чи співає Дарина в хорі?
-< Так.
-> Бувай!
-< Бувай!
+> Дякую.
+< Нема за що!
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
@@ -1206,8 +1199,10 @@ the language it was asked in:
 < Коли люди думають, усередині них багато чого відбувається. Люди думають про це як про частину людини, яка може думати й знати.
 > cuanto es 24 : 8
 < 3.
+> ¿Qué mes viene antes de septiembre?
+< Agosto.
 > ¿De qué hablamos?
-< Primero me preguntaste «71 + 74 =?», y al final, «cuanto es 24 : 8».
+< Primero me preguntaste «71 + 74 =?», y al final, «¿Qué mes viene antes de septiembre?».
 > ¡Muchas gracias!
 < ¡No hay de qué!
 ```
