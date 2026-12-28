@@ -4708,7 +4708,7 @@
         lives: {kind: "{G:pl.nom} цього виду живуть у {X:sg.loc}", any: "такі люди живуть у {X:sg.loc}"}
         in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, mass: "у {X:sg.loc} цього є багато", kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
         of: "у {it:@G.sg.loc} є дуже багато {X:pl.gen}"
-        from: {mass: "люди {make:pres.3pl} це з {X:sg.gen}", mass_genus: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:sg.gen}", kind: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} такі речі з {X:sg.gen}"}
+        from: {mass: {mass_arg: "люди {make:pres.3pl} це з {X:sg.gen}", any: "люди {make:pres.3pl} це з {X:pl.gen}"}, mass_genus: {mass_arg: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:pl.gen}"}, kind: {mass_arg: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:pl.gen}"}, any: {mass_arg: "люди {make:pres.3pl} такі речі з {X:sg.gen}", any: "люди {make:pres.3pl} такі речі з {X:pl.gen}"}}
         for: {mass: "люди {instrument:pres.3pl} це, коли хочуть {X:inf}", mass_genus: "люди {instrument:pres.3pl} {G:sg.acc} цього виду, коли хочуть {X:inf}", kind: "люди {instrument:pres.3pl} {G:pl.acc} цього виду, коли хочуть {X:inf}", any: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:inf}"}
         does: {someone: "ця людина {X:pres.3sg}", kind: "{G:pl.nom} цього виду можуть {X:inf}", any: "воно може {X:inf}"}
         where: "у таких місцях люди {X:pres.3pl}"
@@ -4765,8 +4765,12 @@
         animate: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Кого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
         any: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Чого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
     from:
-      mass: {say: "{W:sg.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:sg.acc}?", answer: "З {X:sg.gen}."}
-      any: {say: "{W:pl.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:sg.gen}."}
+      mass:
+        mass_arg: {say: "{W:sg.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:sg.acc}?", answer: "З {X:sg.gen}."}
+        any: {say: "{W:sg.acc} роблять з {X:pl.gen}.", ask: "З чого роблять {W:sg.acc}?", answer: "З {X:pl.gen}."}
+      any:
+        mass_arg: {say: "{W:pl.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:sg.gen}."}
+        any: {say: "{W:pl.acc} роблять з {X:pl.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:pl.gen}."}
     for: {say: "{W:sg.ins} можна {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf}."}
     does:
       someone: {say: "{W:sg.nom} {X:pres.3sg}.", ask: "Що робить {W:sg.nom}?", answer: "{X:pres.3sg}."}

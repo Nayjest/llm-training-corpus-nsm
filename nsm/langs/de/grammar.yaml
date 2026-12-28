@@ -4825,7 +4825,7 @@
         lives: {kind: "{G:pl.nom} dieser Art leben in {der:@X.sg.dat} {X:sg.dat}", any: "solche Menschen leben in {der:@X.sg.dat} {X:sg.dat}"}
         in: {place: {mass_arg: "an solchen Orten gibt es sehr viel {X:sg.acc}", any: "an solchen Orten gibt es sehr viele {X:pl.acc}"}, mass: "in {der:@X.sg.dat} {X:sg.dat} gibt es viel davon", kind: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche {G:pl.acc}", someone: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Menschen", any: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Dinge"}
         of: "in {it:@G.sg.dat} gibt es sehr viele {X:pl.acc}"
-        from: {mass: "Menschen können es aus {X:sg.dat} {make:inf}", mass_genus: "Menschen können {G:sg.acc} dieser Art aus {X:sg.dat} {make:inf}", kind: "Menschen können {G:pl.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können solche Dinge aus {X:sg.dat} {make:inf}"}
+        from: {mass: {mass_arg: "Menschen können es aus {X:sg.dat} {make:inf}", any: "Menschen können es aus {X:pl.dat} {make:inf}"}, mass_genus: {mass_arg: "Menschen können {G:sg.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:sg.acc} dieser Art aus {X:pl.dat} {make:inf}"}, kind: {mass_arg: "Menschen können {G:pl.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:pl.acc} dieser Art aus {X:pl.dat} {make:inf}"}, any: {mass_arg: "Menschen können solche Dinge aus {X:sg.dat} {make:inf}", any: "Menschen können solche Dinge aus {X:pl.dat} {make:inf}"}}
         for: {mass: "Menschen {instrument:3pl} es, wenn sie {X:inf} wollen", mass_genus: "Menschen {instrument:3pl} {G:sg.acc} dieser Art, wenn sie {X:inf} wollen", kind: "Menschen {instrument:3pl} {G:pl.acc} dieser Art, wenn sie {X:inf} wollen", any: "Menschen {instrument:3pl} solche Dinge, wenn sie {X:inf} wollen"}
         does: {someone: "diese Person {X:3sg}", kind: "{G:pl.nom} dieser Art können {X:inf}", any: "es kann {X:inf}"}
         where: "an solchen Orten {X:3pl} Menschen"
@@ -4881,8 +4881,12 @@
       part: {say: "{der:@W.sg.nom} {W:sg.nom} ist ein Teil {der:@X.sg.gen} {X:sg.gen}.", ask: "Wovon ist {der:@W.sg.nom} {W:sg.nom} ein Teil?", answer: "Von {der:@X.sg.dat} {X:sg.dat}."}
       any: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viele {X:pl.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viele {X:pl.acc}."}
     from:
-      mass: {say: "{W:sg.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:sg.dat}."}
-      any: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
+      mass:
+        mass_arg: {say: "{W:sg.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:sg.dat}."}
+        any: {say: "{W:sg.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:pl.dat}."}
+      any:
+        mass_arg: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
+        any: {say: "{W:pl.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:pl.dat}."}
     for:
       mass: {say: "Mit {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {W:sg.dat} tun?", answer: "{X:inf}."}
       any: {say: "Mit {ein:@W.sg.dat} {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:inf}."}

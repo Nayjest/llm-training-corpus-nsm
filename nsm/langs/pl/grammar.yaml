@@ -4672,7 +4672,7 @@
         lives: {kind: "{G:pl.nom} tego rodzaju żyją w {X:sg.loc}", any: "tacy ludzie żyją w {X:sg.loc}"}
         in: {place: {mass_arg: "w takich miejscach jest bardzo dużo {X:sg.gen}", any: "w takich miejscach jest bardzo dużo {X:pl.gen}"}, mass: "w {X:sg.loc} jest tego dużo", kind: "w {X:sg.loc} jest dużo takich {G:pl.gen}", someone: "w {X:sg.loc} jest dużo takich ludzi", any: "w {X:sg.loc} jest dużo takich rzeczy"}
         of: "w {it:@G.sg.loc} jest bardzo dużo {X:pl.gen}"
-        from: {mass: "ludzie {make:3pl} to z {X:sg.gen}", mass_genus: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:sg.gen}", kind: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}"}
+        from: {mass: {mass_arg: "ludzie {make:3pl} to z {X:sg.gen}", any: "ludzie {make:3pl} to z {X:pl.gen}"}, mass_genus: {mass_arg: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:pl.gen}"}, kind: {mass_arg: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:pl.gen}"}, any: {mass_arg: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}", any: "ludzie {make:3pl} takie rzeczy z {X:pl.gen}"}}
         for: {mass: "ludzie {instrument:3pl} tego, kiedy chcą {X:inf}", mass_genus: "ludzie {instrument:3pl} {G:sg.gen} tego rodzaju, kiedy chcą {X:inf}", kind: "ludzie {instrument:3pl} {G:pl.gen} tego rodzaju, kiedy chcą {X:inf}", any: "ludzie {instrument:3pl} takich rzeczy, kiedy chcą {X:inf}"}
         does: {someone: "ta osoba {X:3sg}", kind: "{G:pl.nom} tego rodzaju mogą {X:inf}", any: "to może {X:inf}"}
         where: "w takich miejscach ludzie {X:3pl}"
@@ -4729,8 +4729,12 @@
         animate: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
         any: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Czego jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
     from:
-      mass: {say: "{W:sg.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:sg.acc}?", answer: "Z {X:sg.gen}."}
-      any: {say: "{W:pl.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:sg.gen}."}
+      mass:
+        mass_arg: {say: "{W:sg.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:sg.acc}?", answer: "Z {X:sg.gen}."}
+        any: {say: "{W:sg.acc} robi się z {X:pl.gen}.", ask: "Z czego robi się {W:sg.acc}?", answer: "Z {X:pl.gen}."}
+      any:
+        mass_arg: {say: "{W:pl.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:sg.gen}."}
+        any: {say: "{W:pl.acc} robi się z {X:pl.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:pl.gen}."}
     for: {say: "{W:sg.ins} można {X:inf}.", ask: "Co można robić {W:sg.ins}?", answer: "{X:inf}."}
     does:
       someone: {say: "{W:sg.nom} {X:3sg}.", ask: "Co robi {W:sg.nom}?", answer: "{X:3sg}."}

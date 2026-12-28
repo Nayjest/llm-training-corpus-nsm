@@ -4606,7 +4606,7 @@
         lives: {kind: "{el:@G.pl} {G:pl} de este tipo viven en {el:@X.sg} {X:sg}", any: "las personas así viven en {el:@X.sg} {X:sg}"}
         in: {place: {mass_arg: "en lugares así hay {much:@X.sg} {X:sg}", any: "en lugares así hay {very_many:@X.pl} {X:pl}"}, mass: "en {el:@X.sg} {X:sg} hay mucho de esto", kind: "en {el:@X.sg} {X:sg} hay {many:@G.pl} {G:pl} así", someone: "en {el:@X.sg} {X:sg} hay muchas personas así", any: "en {el:@X.sg} {X:sg} hay muchas cosas así"}
         of: "en {it:@G.sg} hay {very_many:@X.pl} {X:pl}"
-        from: {mass: "la gente {make:3sg} esto con {X:sg}", mass_genus: "la gente {make:3sg} {G:sg} de este tipo con {X:sg}", kind: "la gente {make:3sg} {G:pl} de este tipo con {X:sg}", any: "la gente {make:3sg} cosas de este tipo con {X:sg}"}
+        from: {mass: {mass_arg: "la gente {make:3sg} esto con {X:sg}", any: "la gente {make:3sg} esto con {X:pl}"}, mass_genus: {mass_arg: "la gente {make:3sg} {G:sg} de este tipo con {X:sg}", any: "la gente {make:3sg} {G:sg} de este tipo con {X:pl}"}, kind: {mass_arg: "la gente {make:3sg} {G:pl} de este tipo con {X:sg}", any: "la gente {make:3sg} {G:pl} de este tipo con {X:pl}"}, any: {mass_arg: "la gente {make:3sg} cosas de este tipo con {X:sg}", any: "la gente {make:3sg} cosas de este tipo con {X:pl}"}}
         for: {mass: "la gente {instrument:3sg} esto cuando quiere {X:inf}", mass_genus: "la gente {instrument:3sg} {G:sg} de este tipo cuando quiere {X:inf}", kind: "la gente {instrument:3sg} {G:pl} de este tipo cuando quiere {X:inf}", any: "la gente {instrument:3sg} cosas de este tipo cuando quiere {X:inf}"}
         does: {someone: "esta persona {X:3sg}", kind: "{el:@G.pl} {G:pl} de este tipo pueden {X:inf}", any: "puede {X:inf}"}
         where: "en lugares así la gente {X:3sg}"
@@ -4659,8 +4659,12 @@
       part: {say: "{el:@W.sg} {W:sg} es una parte de {el:@X.sg} {X:sg}.", ask: "¿De qué es parte {el:@W.sg} {W:sg}?", answer: "De {el:@X.sg} {X:sg}."}
       any: {say: "En {un:@W.sg} {W:sg} hay {many:@X.pl} {X:pl}.", ask: "¿Qué hay en {un:@W.sg} {W:sg}?", answer: "{many:@X.pl} {X:pl}."}
     from:
-      mass: {say: "{el:@W.sg} {W:sg} se hace de {X:sg}.", ask: "¿De qué se hace {el:@W.sg} {W:sg}?", answer: "De {X:sg}."}
-      any: {say: "{el:@W.pl} {W:pl} se hacen de {X:sg}.", ask: "¿De qué se hacen {el:@W.pl} {W:pl}?", answer: "De {X:sg}."}
+      mass:
+        mass_arg: {say: "{el:@W.sg} {W:sg} se hace de {X:sg}.", ask: "¿De qué se hace {el:@W.sg} {W:sg}?", answer: "De {X:sg}."}
+        any: {say: "{el:@W.sg} {W:sg} se hace de {X:pl}.", ask: "¿De qué se hace {el:@W.sg} {W:sg}?", answer: "De {X:pl}."}
+      any:
+        mass_arg: {say: "{el:@W.pl} {W:pl} se hacen de {X:sg}.", ask: "¿De qué se hacen {el:@W.pl} {W:pl}?", answer: "De {X:sg}."}
+        any: {say: "{el:@W.pl} {W:pl} se hacen de {X:pl}.", ask: "¿De qué se hacen {el:@W.pl} {W:pl}?", answer: "De {X:pl}."}
     for:
       mass: {say: "{el:@W.sg} {W:sg} sirve para {X:inf}.", ask: "¿Para qué sirve {el:@W.sg} {W:sg}?", answer: "Para {X:inf}."}
       any: {say: "{un:@W.sg} {W:sg} sirve para {X:inf}.", ask: "¿Para qué sirve {un:@W.sg} {W:sg}?", answer: "Para {X:inf}."}
