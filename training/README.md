@@ -948,6 +948,35 @@ with chat enabled, setting `[books] chat_questions = 0.5` selects
 allocation requires both shares to be explicit. The none and levels
 controls use no book questions in training.
 
+**A quarter of the chat phase keeps the reading, not the Belebele gain.**
+A matched pair on current main (value_gated S, datasets 0.26.0), three
+seeds each: [qwen3-s-books-chatq](configs/qwen3-s-books-chatq.toml),
+`chat_questions = 0.25` and no main-phase questions (about 10,660 question
+rows of the chat phase, 18,100 records), against
+[qwen3-s-books-prose](configs/qwen3-s-books-prose.toml), the books as
+prose alone. Belebele is the option most likely as the reply; SVAMP and
+open replies were not asked.
+
+| | prose | chat phase, 0.25 |
+|---|---:|---:|
+| short questions, chat layout, of 206 | 1 / 0 / 0 | 38 / 42 / 42 |
+| short questions, corpus layout, of 206 | 0 / 0 / 0 | 44 / 28 / 25 |
+| Belebele, the most likely of four | 28.2% / 26.6% / 26.8% | 27.9% / 28.2% / 26.9% |
+| NSM valid / probe, chat | 77.4% / 71.7% | 76.6% / 71.3% |
+| NSM valid / probe, corpus layout | 46.3% / 44.4% | 47.0% / 45.6% |
+| held-out perplexity | 68 / 71 / 65 | 95 / 94 / 78 |
+
+The rule agreed before the runs was to make it the default if Belebele
+rose by at least a point with a paired z of at least 2, NSM chat valid
+fell by at most a point, and the books' perplexity stayed within 1.3
+times the control's. Belebele rose by 0.48 points (the arm alone right
+1,164 times, the control alone 1,113 times; z = 1.07), NSM chat valid fell
+by 0.72 and the perplexity rose 1.31 times: the defaults stay. Half of
+the chat phase moved Belebele by 1.6 points at twice these costs; a
+quarter keeps the reading of a passage and half the cost, and almost none
+of that gain. The control on current main already answers 27.2% of
+Belebele, against 26.5% on 0.23.0.
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))

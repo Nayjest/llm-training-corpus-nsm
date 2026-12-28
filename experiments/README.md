@@ -567,6 +567,11 @@ are optimiser steps at batch 256.
   of 10,620 open replies. NSM chat validation dropped from 80.74% to
   78.55% and book perplexity rose from 71.0 to 118.5. Keep the main
   mix pending a smaller chat allocation tested against both controls.
+  A quarter of the chat phase, on current main (value_gated S, 0.26.0)
+  against the books as prose alone, kept the short questions (38-42 of
+  206 against 0-1) and halved the costs (NSM chat valid -0.72 points,
+  perplexity x1.31) but moved Belebele by 0.48 points only (z = 1.07):
+  it failed the rule agreed before the runs, and the defaults stay.
 
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
