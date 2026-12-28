@@ -59,6 +59,9 @@ class DepthBlock(nn.Module):
         # The decoder passes this state only along depth, never between calls.
         sources, start = ((x,), x) if history is None else history
         y, _ = self.block(x, phases, mask, cache, depth, None)
+        return self._combine(y, sources, start)
+
+    def _combine(self, y, sources, start):
         if self.query is None:
             return y, (sources, start)
         sources = (*sources, y - start)
@@ -69,6 +72,20 @@ class DepthBlock(nn.Module):
         weights = logits.float().softmax(dim=-2).to(values.dtype) * len(sources)
         mixed = (weights * values).sum(dim=-2)
         return mixed, (sources, mixed)
+
+
+class ValueDepthBlock(DepthBlock):
+    """Keep the original first-layer values separate from the pair summaries."""
+
+    @property
+    def mix(self):
+        return self.block.mix
+
+    def forward(self, x, phases, mask, cache, depth, history):
+        (sources, start), first_v = (((x,), x), None) if history is None else history
+        y, first_v = self.block(x, phases, mask, cache, depth, first_v)
+        mixed, pair = self._combine(y, sources, start)
+        return mixed, (pair, first_v)
 
 
 def _trim_ffn(block, count):
@@ -84,7 +101,20 @@ def _trim_ffn(block, count):
 
 @torch.no_grad()
 def transform(model, arm: str):
-    """Modify a fresh Packed ×1 model in place, before building the optimizer."""
+    """Modify a fresh Packed ×1 or Value ×1 model in place before optimizer setup."""
+    if arm == "value_depth":
+        if (not isinstance(model, ValueForCausalLM) or not model.config.value_residual
+                or model.config.logit_scale != 1. or any(type(layer) is not Block for layer in model.model.layers)):
+            raise ValueError("Expected a fresh Value ×1 model")
+        layers = model.model.layers
+        n, d = len(layers), model.config.hidden_size
+        # Value ×1 already removed one 3d-wide channel for its n-1 scalars.
+        extra = ((n + 1) // 2 * d + n - 1 + 3 * d - 1) // (3 * d) - 1
+        if extra:
+            _trim_ffn(layers[-1], extra)
+        blocks = [ValueDepthBlock(layer, i % 2 == 0 or i == n) for i, layer in enumerate(layers, 1)]
+        model.model.layers = nn.ModuleList(blocks).train(model.training)
+        return model
     if (not isinstance(model, ValueForCausalLM) or model.config.value_residual or model.config.logit_scale != 1.
             or any(type(layer) is not Block for layer in model.model.layers)):
         raise ValueError("Expected a fresh Packed ×1 model")
