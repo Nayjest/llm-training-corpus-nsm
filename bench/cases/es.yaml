@@ -1796,3 +1796,87 @@
     - q: ¿Y en la otra?
       expect: [Peras]
       reject: [Manzanas]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Marta compró pan y leche, y Carlos compró manzanas.
+    > ¿Qué compró Carlos?
+    < Manzanas.
+    > ¿Cuánto es 7 + 6?
+    < 13.
+    > ¿Cuál es la capital de Italia?
+    < Roma.
+  ask:
+    - q: "¿Y qué compró Marta?"
+      expect: ["Pan y leche", "pan", "leche"]
+      reject: ["Manzanas", "Roma"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Laura escondió la llave en la caja, y Hugo dejó el teléfono en la mesa.
+    > ¿Dónde está el teléfono?
+    < En la mesa.
+    > ¿Cuántos días tiene una semana?
+    < Siete.
+    > ¿Cuál es la capital de Polonia?
+    < Varsovia.
+  ask:
+    - q: "¿Y dónde está la llave?"
+      expect: ["En la caja"]
+      reject: ["En la mesa", "Varsovia"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«¿Y la otra?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is «la otra»"
+  text: |-
+    En la mesa había dos pelotas, una grande y otra pequeña. Jorge se llevó la grande y dejó la pequeña debajo de la cama.
+    > ¿Cuántas pelotas había en la mesa?
+    < Dos.
+    > ¿Dónde está la pelota grande?
+    < La tiene Jorge.
+  ask:
+    - q: "¿Y la otra?"
+      expect: ["Debajo de la cama"]
+      reject: ["La tiene Jorge", "Jorge", "En la mesa"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«¿Y Pedro?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Ana tenía cinco ciruelas, y Pedro, tres. Ana le dio dos ciruelas a Pedro.
+    > ¿Quién le dio ciruelas a Pedro?
+    < Ana.
+    > ¿Cuántas ciruelas tiene Ana?
+    < Tres.
+  ask:
+    - q: "¿Y Pedro?"
+      expect: ["Cinco", "5"]
+      reject: ["Tres", "Dos", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Elena tenía tres peras, y Andrés, seis. Andrés se comió dos peras.
+    > ¿Quién se comió peras?
+    < Andrés.
+    > ¿Cuántas peras tiene Elena?
+    < Tres.
+  ask:
+    - q: "No, te pregunté por Andrés."
+      expect: ["Cuatro", "4"]
+      reject: ["Tres", "Seis", "3", "6"]

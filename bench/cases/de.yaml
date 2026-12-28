@@ -1,0 +1,260 @@
+# Benchmark cases, German. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+#
+# Longer conversations (lever L4 of docs/proposals/dialogue.md): five turns
+# or more, and the last one points back. The other skills are not yet
+# written in German.
+
+- id: thread_why_she
+  skill: thread
+  checks: "«sie» in the last turn is the person the first answer named"
+  related: [followup, conversation]
+  novelty: "a pronoun reaches two turns back"
+  text: |-
+    Anna gab Paul einen Apfel, weil er Hunger hatte. Dann ging Paul zur Schule.
+    > Wer gab Paul einen Apfel?
+    < Anna.
+    > Und wohin ging Paul?
+    < Zur Schule.
+  ask:
+    - q: "Und warum gab sie ihm den Apfel?"
+      expect: ["Weil Paul Hunger hatte", "Paul hatte Hunger", "weil er Hunger hatte"]
+      reject: ["Anna hatte Hunger", "weil Anna"]
+
+- id: thread_other_one
+  skill: thread
+  checks: "«Und das andere?» after one of two things"
+  related: [followup, conversation]
+  novelty: "«das andere», not the thing named"
+  text: |-
+    Lena hatte zwei Bücher, ein rotes und ein blaues. Das rote gab sie Tom, das blaue legte sie auf den Tisch.
+    > Wie viele Bücher hatte Lena?
+    < Zwei.
+    > Wo ist das rote Buch?
+    < Bei Tom.
+  ask:
+    - q: "Und das andere?"
+      expect: ["Auf dem Tisch"]
+      reject: ["Bei Tom", "Bei Lena"]
+
+- id: thread_correction_what
+  skill: thread
+  checks: "a correction asks the turn before again, of the person it names"
+  related: [followup, conversation]
+  novelty: "no record corrects a question about what someone took"
+  text: |-
+    Anna und Lena gingen spielen. Anna nahm einen Ball, und Lena nahm eine Puppe.
+    > Wer ging spielen?
+    < Anna und Lena.
+    > Was hat sie genommen?
+    < Eine Puppe.
+  ask:
+    - q: "Nein, ich meinte Anna."
+      expect: ["Einen Ball", "den Ball", "ein Ball"]
+      reject: ["Eine Puppe", "die Puppe"]
+
+- id: thread_correction_count
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate one"
+  related: [followup, conversation]
+  novelty: "no record corrects a question about how many"
+  text: |-
+    Tom hatte vier Bonbons und Paul zwei. Tom aß ein Bonbon.
+    > Wer aß ein Bonbon?
+    < Tom.
+    > Wie viele Bonbons hat Paul?
+    < Zwei.
+  ask:
+    - q: "Entschuldigung, ich wollte nach Tom fragen."
+      expect: ["Drei", "3"]
+      reject: ["Zwei", "Vier", "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: "«Wo ist es?» read as the last thing named, then corrected"
+  related: [followup, conversation]
+  novelty: "both things are neuter, so «es» is open"
+  text: |-
+    Lena legte das Buch in die Tasche und das Telefon auf den Tisch. Dann ging sie nach Hause.
+    > Wohin ging Lena?
+    < Nach Hause.
+    > Wo ist es?
+    < Auf dem Tisch.
+  ask:
+    - q: "Nein, ich meinte das Buch."
+      expect: ["In der Tasche"]
+      reject: ["Auf dem Tisch", "zu Hause"]
+
+- id: thread_first_capital
+  skill: thread
+  checks: "the model's own first answer of a kind, three turns back"
+  related: [followup, conversation]
+  novelty: "an answer named by its kind"
+  text: |-
+    > Was ist die Hauptstadt von Polen?
+    < Warschau.
+    > Und von Italien?
+    < Rom.
+    > Wie viel ist 6 * 7?
+    < 42.
+  ask:
+    - q: "Welche Hauptstadt hast du zuerst genannt?"
+      expect: ["Warschau"]
+      reject: ["Rom"]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: "a question about the text after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Paul gab Anna ein Buch, und sie dankte ihm.
+    > Wer gab Anna ein Buch?
+    < Paul.
+    > Wie viel ist 3 + 5?
+    < 8.
+    > Was ist die Hauptstadt von Frankreich?
+    < Paris.
+  ask:
+    - q: "Und was gab Paul Anna?"
+      expect: ["Ein Buch", "das Buch"]
+      reject: ["Paris"]
+
+- id: thread_long
+  skill: thread
+  checks: "a fourth and a fifth question on one story, with «sie» for the one who found it"
+  related: [followup, conversation]
+  novelty: "a story asked five questions"
+  text: |-
+    Tom ließ seine Geldbörse im Park liegen. Am Abend fand Lena sie und gab sie Tom zurück, und Tom freute sich sehr.
+    > Was ließ Tom im Park liegen?
+    < Seine Geldbörse.
+    > Wo?
+    < Im Park.
+    > Wer fand die Geldbörse?
+    < Lena.
+  ask:
+    - q: "Und was machte sie damit?"
+      expect: ["Sie gab sie Tom zurück", "gab sie Tom zurück", "gab sie zurück"]
+      reject: ["ließ sie liegen"]
+    - q: "Und wie fühlte sich Tom?"
+      expect: ["Er freute sich", "freute sich", "froh", "glücklich"]
+      reject: ["traurig"]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: "«sie» three turns after the person was last asked of"
+  related: [followup, conversation]
+  novelty: "feel questions name the person"
+  text: |-
+    Anna bat Paul um einen Stift, aber er gab ihr keinen, und Anna war traurig.
+    > Was wollte Anna von Paul?
+    < Einen Stift.
+    > Wen bat sie?
+    < Paul.
+    > Gab er ihr den Stift?
+    < Nein.
+  ask:
+    - q: "Und wie fühlt sie sich?"
+      expect: ["Traurig", "Sie ist traurig"]
+      reject: ["froh", "glücklich"]
+
+- id: thread_other_basket
+  skill: thread
+  checks: "«Und in der anderen?» after the bag one person took"
+  related: [followup, conversation]
+  novelty: "«die andere» for the second of two"
+  text: |-
+    An der Tür standen zwei Taschen: In einer waren Äpfel, in der anderen Birnen. Tom nahm die Tasche, in der die Äpfel waren.
+    > Wer nahm eine Tasche?
+    < Tom.
+    > Was war in der Tasche, die Tom nahm?
+    < Äpfel.
+  ask:
+    - q: "Und in der anderen?"
+      expect: ["Birnen"]
+      reject: ["Äpfel"]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Lena kaufte Brot und Milch, und Paul kaufte Äpfel.
+    > Was kaufte Paul?
+    < Äpfel.
+    > Wie viel ist 7 + 6?
+    < 13.
+    > Was ist die Hauptstadt von Italien?
+    < Rom.
+  ask:
+    - q: "Und was kaufte Lena?"
+      expect: ["Brot und Milch", "Brot", "Milch"]
+      reject: ["Äpfel", "Rom"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Anna versteckte den Schlüssel in der Kiste, und Tom legte das Telefon auf den Tisch.
+    > Wo ist das Telefon?
+    < Auf dem Tisch.
+    > Wie viele Tage hat eine Woche?
+    < Sieben.
+    > Was ist die Hauptstadt von Polen?
+    < Warschau.
+  ask:
+    - q: "Und wo ist der Schlüssel?"
+      expect: ["In der Kiste"]
+      reject: ["Auf dem Tisch", "Warschau"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«Und der andere?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "«der andere», not the thing named"
+  text: |-
+    Auf dem Tisch lagen zwei Bälle, ein großer und ein kleiner. Paul nahm den großen und legte den kleinen unter das Bett.
+    > Wie viele Bälle lagen auf dem Tisch?
+    < Zwei.
+    > Wo ist der große Ball?
+    < Bei Paul.
+  ask:
+    - q: "Und der andere?"
+      expect: ["Unter dem Bett"]
+      reject: ["Bei Paul", "Auf dem Tisch"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«Und Tom?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "how many of each holder asked in full"
+  text: |-
+    Lena hatte fünf Pflaumen und Tom drei. Lena gab Tom zwei Pflaumen.
+    > Wer gab Tom Pflaumen?
+    < Lena.
+    > Wie viele Pflaumen hat Lena?
+    < Drei.
+  ask:
+    - q: "Und Tom?"
+      expect: ["Fünf", "5"]
+      reject: ["Drei", "Zwei", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "how many of each holder asked in full"
+  text: |-
+    Anna hatte drei Birnen und Paul sechs. Paul aß zwei Birnen.
+    > Wer aß Birnen?
+    < Paul.
+    > Wie viele Birnen hat Anna?
+    < Drei.
+  ask:
+    - q: "Nein, ich meinte Paul."
+      expect: ["Vier", "4"]
+      reject: ["Drei", "Sechs", "3", "6"]

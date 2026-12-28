@@ -162,6 +162,16 @@ given, and only the last turn is asked. On datasets 0.23.0 the three
 L models pass 13, 14 and 7 of the 44 questions. None of them passes a
 correction or the first answer of a kind.
 
+A second round adds five cases in each language for the moves L4's
+first records did not teach (F43): a story asked again after two other
+topics, of the other person or the other thing («А що купила Марта?»),
+«А другий?» of the second of two balls, and how many the other person
+has, asked bare («А в Остапа?») or as a correction («Ні, я про
+Данила.»). German and French have the fifteen `thread` cases and no
+others yet. On datasets 0.25.0 the three L models, trained on four
+languages, pass 10 of the 60 new questions in uk, en, es and pl, and
+1–5 of 6 at most of any case in German and French.
+
 ## A case
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.

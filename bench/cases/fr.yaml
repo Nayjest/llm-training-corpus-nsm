@@ -1,0 +1,260 @@
+# Benchmark cases, French. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+#
+# Longer conversations (lever L4 of docs/proposals/dialogue.md): five turns
+# or more, and the last one points back. The other skills are not yet
+# written in French.
+
+- id: thread_why_she
+  skill: thread
+  checks: "«elle» in the last turn is the person the first answer named"
+  related: [followup, conversation]
+  novelty: "a pronoun reaches two turns back"
+  text: |-
+    Anna a donné une pomme à Paul parce qu'il avait faim. Ensuite, Paul est allé à l'école.
+    > Qui a donné une pomme à Paul ?
+    < Anna.
+    > Et où est allé Paul ?
+    < À l'école.
+  ask:
+    - q: "Et pourquoi lui a-t-elle donné la pomme ?"
+      expect: ["Parce que Paul avait faim", "Paul avait faim", "parce qu'il avait faim"]
+      reject: ["Anna avait faim", "parce qu'Anna"]
+
+- id: thread_other_one
+  skill: thread
+  checks: "«Et l'autre ?» after one of two things"
+  related: [followup, conversation]
+  novelty: "«l'autre», not the thing named"
+  text: |-
+    Léa avait deux livres, un rouge et un bleu. Elle a donné le rouge à Tom et a posé le bleu sur la table.
+    > Combien de livres avait Léa ?
+    < Deux.
+    > Où est le livre rouge ?
+    < C'est Tom qui l'a.
+  ask:
+    - q: "Et l'autre ?"
+      expect: ["Sur la table"]
+      reject: ["C'est Tom qui l'a", "Tom", "Léa"]
+
+- id: thread_correction_what
+  skill: thread
+  checks: "a correction asks the turn before again, of the person it names"
+  related: [followup, conversation]
+  novelty: "no record corrects a question about what someone took"
+  text: |-
+    Anna et Léa sont parties jouer dehors. Anna a pris un ballon, et Léa une poupée.
+    > Qui est parti jouer dehors ?
+    < Anna et Léa.
+    > Qu'a-t-elle pris ?
+    < Une poupée.
+  ask:
+    - q: "Non, je voulais dire Anna."
+      expect: ["Un ballon", "le ballon"]
+      reject: ["Une poupée", "la poupée"]
+
+- id: thread_correction_count
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate one"
+  related: [followup, conversation]
+  novelty: "no record corrects a question about how many"
+  text: |-
+    Tom avait quatre bonbons, et Paul deux. Tom a mangé un bonbon.
+    > Qui a mangé un bonbon ?
+    < Tom.
+    > Combien de bonbons a Paul ?
+    < Deux.
+  ask:
+    - q: "Pardon, je voulais dire Tom."
+      expect: ["Trois", "3"]
+      reject: ["Deux", "Quatre", "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: "«Où est-il ?» read as the last thing named, then corrected"
+  related: [followup, conversation]
+  novelty: "both things are masculine, so «il» is open"
+  text: |-
+    Léa a mis le livre dans le sac et le téléphone sur la table. Puis elle est rentrée à la maison.
+    > Où est allée Léa ?
+    < À la maison.
+    > Où est-il ?
+    < Sur la table.
+  ask:
+    - q: "Non, je pensais au livre."
+      expect: ["Dans le sac"]
+      reject: ["Sur la table", "à la maison"]
+
+- id: thread_first_capital
+  skill: thread
+  checks: "the model's own first answer of a kind, three turns back"
+  related: [followup, conversation]
+  novelty: "an answer named by its kind"
+  text: |-
+    > Quelle est la capitale de la Pologne ?
+    < Varsovie.
+    > Et de l'Italie ?
+    < Rome.
+    > Combien font 6 * 7 ?
+    < 42.
+  ask:
+    - q: "Quelle capitale as-tu nommée en premier ?"
+      expect: ["Varsovie"]
+      reject: ["Rome"]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: "a question about the text after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Paul a donné un livre à Anna, et elle l'a remercié.
+    > Qui a donné un livre à Anna ?
+    < Paul.
+    > Combien font 3 + 5 ?
+    < 8.
+    > Quelle est la capitale de la France ?
+    < Paris.
+  ask:
+    - q: "Et qu'est-ce que Paul a donné à Anna ?"
+      expect: ["Un livre", "le livre"]
+      reject: ["Paris"]
+
+- id: thread_long
+  skill: thread
+  checks: "a fourth and a fifth question on one story, with «elle» for the one who found it"
+  related: [followup, conversation]
+  novelty: "a story asked five questions"
+  text: |-
+    Tom a perdu son portefeuille dans le parc. Le soir, Léa l'a trouvé et l'a rendu à Tom, et Tom était très content.
+    > Qu'a perdu Tom ?
+    < Son portefeuille.
+    > Où ?
+    < Dans le parc.
+    > Qui a trouvé le portefeuille ?
+    < Léa.
+  ask:
+    - q: "Et qu'en a-t-elle fait ?"
+      expect: ["Elle l'a rendu à Tom", "l'a rendu à Tom", "l'a rendu"]
+      reject: ["perdu"]
+    - q: "Et comment s'est senti Tom ?"
+      expect: ["Content", "très content", "heureux"]
+      reject: ["triste"]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: "«elle» three turns after the person was last asked of"
+  related: [followup, conversation]
+  novelty: "feel questions name the person"
+  text: |-
+    Anna a demandé un crayon à Paul, mais il ne lui en a pas donné, et Anna était triste.
+    > Qu'a demandé Anna ?
+    < Un crayon.
+    > À qui ?
+    < À Paul.
+    > Est-ce qu'il lui a donné le crayon ?
+    < Non.
+  ask:
+    - q: "Et comment se sent-elle ?"
+      expect: ["Triste", "elle est triste"]
+      reject: ["contente", "heureuse"]
+
+- id: thread_other_basket
+  skill: thread
+  checks: "«Et dans l'autre ?» after the bag one person took"
+  related: [followup, conversation]
+  novelty: "«l'autre» for the second of two"
+  text: |-
+    Près de la porte, il y avait deux sacs : dans l'un, des pommes, et dans l'autre, des poires. Tom a pris le sac avec les pommes.
+    > Qui a pris un sac ?
+    < Tom.
+    > Qu'y avait-il dans le sac que Tom a pris ?
+    < Des pommes.
+  ask:
+    - q: "Et dans l'autre ?"
+      expect: ["Des poires", "poires"]
+      reject: ["pommes"]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Léa a acheté du pain et du lait, et Paul a acheté des pommes.
+    > Qu'a acheté Paul ?
+    < Des pommes.
+    > Combien font 7 + 6 ?
+    < 13.
+    > Quelle est la capitale de l'Italie ?
+    < Rome.
+  ask:
+    - q: "Et qu'a acheté Léa ?"
+      expect: ["Du pain et du lait", "du pain", "du lait"]
+      reject: ["pommes", "Rome"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a story it left"
+  text: |-
+    Anna a caché la clé dans la boîte, et Tom a posé le téléphone sur la table.
+    > Où est le téléphone ?
+    < Sur la table.
+    > Combien de jours y a-t-il dans une semaine ?
+    < Sept.
+    > Quelle est la capitale de la Pologne ?
+    < Varsovie.
+  ask:
+    - q: "Et où est la clé ?"
+      expect: ["Dans la boîte"]
+      reject: ["Sur la table", "Varsovie"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«Et l'autre ?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "«l'autre», not the thing named"
+  text: |-
+    Sur la table, il y avait deux balles, une grande et une petite. Paul a pris la grande et a mis la petite sous le lit.
+    > Combien de balles y avait-il sur la table ?
+    < Deux.
+    > Où est la grande balle ?
+    < C'est Paul qui l'a.
+  ask:
+    - q: "Et l'autre ?"
+      expect: ["Sous le lit"]
+      reject: ["C'est Paul qui l'a", "Paul", "sur la table"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«Et Tom ?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "how many of each holder asked in full"
+  text: |-
+    Léa avait cinq prunes, et Tom trois. Léa a donné deux prunes à Tom.
+    > Qui a donné des prunes à Tom ?
+    < Léa.
+    > Combien de prunes a Léa ?
+    < Trois.
+  ask:
+    - q: "Et Tom ?"
+      expect: ["Cinq", "5"]
+      reject: ["Trois", "Deux", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "how many of each holder asked in full"
+  text: |-
+    Anna avait trois poires, et Paul six. Paul a mangé deux poires.
+    > Qui a mangé des poires ?
+    < Paul.
+    > Combien de poires a Anna ?
+    < Trois.
+  ask:
+    - q: "Non, je voulais dire Paul."
+      expect: ["Quatre", "4"]
+      reject: ["Trois", "Six", "3", "6"]

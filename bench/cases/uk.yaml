@@ -1827,3 +1827,87 @@
     - q: А в іншій?
       expect: [Груші]
       reject: [Яблука]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Марта купила хліб і молоко, а Петро купив яблука.
+    > Що купив Петро?
+    < Яблука.
+    > Скільки буде 7 + 6?
+    < 13.
+    > Яка столиця Італії?
+    < Рим.
+  ask:
+    - q: "А що купила Марта?"
+      expect: ["Хліб і молоко", "хліб", "молоко"]
+      reject: ["Яблука", "Рим"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Оксана сховала ключ у коробку, а Тарас поклав телефон на стіл.
+    > Де телефон?
+    < На столі.
+    > Скільки днів у тижні?
+    < Сім.
+    > Яка столиця Польщі?
+    < Варшава.
+  ask:
+    - q: "А де ключ?"
+      expect: ["У коробці", "В коробці"]
+      reject: ["На столі", "Варшава"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«А другий?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is «другий»"
+  text: |-
+    На столі було два м'ячі: великий і маленький. Великий Ігор узяв собі, а маленький поклав під ліжко.
+    > Скільки м'ячів було на столі?
+    < Два.
+    > Де великий м'яч?
+    < В Ігоря.
+  ask:
+    - q: "А другий?"
+      expect: ["Під ліжком"]
+      reject: ["В Ігоря", "На столі"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«А в Остапа?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    У Наді було п'ять слив, а в Остапа — три. Надя дала Остапові дві сливи.
+    > Хто дав Остапові сливи?
+    < Надя.
+    > Скільки слив у Наді?
+    < Три.
+  ask:
+    - q: "А в Остапа?"
+      expect: ["П'ять", "5"]
+      reject: ["Три", "Дві", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    У Ганни було три груші, а в Данила — шість. Данило з'їв дві груші.
+    > Хто з'їв груші?
+    < Данило.
+    > Скільки груш у Ганни?
+    < Три.
+  ask:
+    - q: "Ні, я про Данила."
+      expect: ["Чотири", "4"]
+      reject: ["Три", "Шість", "3", "6"]

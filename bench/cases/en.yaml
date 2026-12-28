@@ -2008,3 +2008,87 @@
     - q: And in the other one?
       expect: [Pears]
       reject: [Apples]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Kate bought bread and milk, and Paul bought apples.
+    > What did Paul buy?
+    < Apples.
+    > How much is 7 + 6?
+    < 13.
+    > What is the capital of Italy?
+    < Rome.
+  ask:
+    - q: "And what did Kate buy?"
+      expect: ["Bread and milk", "bread", "milk"]
+      reject: ["Apples", "Rome"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Megan hid the key in the box, and Tom put the phone on the table.
+    > Where is the phone?
+    < On the table.
+    > How many days are there in a week?
+    < Seven.
+    > What is the capital of Poland?
+    < Warsaw.
+  ask:
+    - q: "And where is the key?"
+      expect: ["In the box"]
+      reject: ["On the table", "Warsaw"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "\"And the other one?\" of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is \"the other one\""
+  text: |-
+    There were two balls on the table, a big one and a small one. Adam took the big one and put the small one under the bed.
+    > How many balls were on the table?
+    < Two.
+    > Where is the big ball?
+    < Adam has it.
+  ask:
+    - q: "And the other one?"
+      expect: ["Under the bed"]
+      reject: ["Adam has it", "On the table"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "\"And Daniel?\" after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Grace had five plums, and Daniel had three. Grace gave Daniel two plums.
+    > Who gave Daniel plums?
+    < Grace.
+    > How many plums does Grace have?
+    < Three.
+  ask:
+    - q: "And Daniel?"
+      expect: ["Five", "5"]
+      reject: ["Three", "Two", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Anna had three pears, and Tom had six. Tom ate two pears.
+    > Who ate pears?
+    < Tom.
+    > How many pears does Anna have?
+    < Three.
+  ask:
+    - q: "No, I meant Tom."
+      expect: ["Four", "4"]
+      reject: ["Three", "Six", "3", "6"]

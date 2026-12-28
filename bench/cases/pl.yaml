@@ -1812,3 +1812,87 @@
     - q: A w drugiej?
       expect: [Gruszki]
       reject: [Jabłka]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Marta kupiła chleb i mleko, a Piotr kupił jabłka.
+    > Co kupił Piotr?
+    < Jabłka.
+    > Ile jest 7 + 6?
+    < 13.
+    > Jaka jest stolica Włoch?
+    < Rzym.
+  ask:
+    - q: "A co kupiła Marta?"
+      expect: ["Chleb i mleko", "chleb", "mleko"]
+      reject: ["Jabłka", "Rzym"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Zofia schowała klucz do pudełka, a Adam położył telefon na stole.
+    > Gdzie jest telefon?
+    < Na stole.
+    > Ile dni ma tydzień?
+    < Siedem.
+    > Jaka jest stolica Polski?
+    < Warszawa.
+  ask:
+    - q: "A gdzie jest klucz?"
+      expect: ["W pudełku"]
+      reject: ["Na stole", "Warszawa"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«A druga?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is «druga»"
+  text: |-
+    Na stole były dwie piłki: duża i mała. Igor wziął dużą, a małą położył pod łóżkiem.
+    > Ile piłek było na stole?
+    < Dwie.
+    > Gdzie jest duża piłka?
+    < U Igora.
+  ask:
+    - q: "A druga?"
+      expect: ["Pod łóżkiem"]
+      reject: ["U Igora", "Na stole"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«A Tomek?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Ola miała pięć śliwek, a Tomek trzy. Ola dała Tomkowi dwie śliwki.
+    > Kto dał Tomkowi śliwki?
+    < Ola.
+    > Ile śliwek ma Ola?
+    < Trzy.
+  ask:
+    - q: "A Tomek?"
+      expect: ["Pięć", "5"]
+      reject: ["Trzy", "Dwie", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Anna miała trzy gruszki, a Szymon sześć. Szymon zjadł dwie gruszki.
+    > Kto zjadł gruszki?
+    < Szymon.
+    > Ile gruszek ma Anna?
+    < Trzy.
+  ask:
+    - q: "Nie, chodziło mi o Szymona."
+      expect: ["Cztery", "4"]
+      reject: ["Trzy", "Sześć", "3", "6"]
