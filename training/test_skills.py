@@ -16,7 +16,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 import numpy as np
 import torch
@@ -408,9 +407,15 @@ class Records(unittest.TestCase):
     def test_drawn_the_same_by_worker_processes(self):
         s = self.make()
         weights = s.schedule.weights()
-        with mock.patch.dict(os.environ, {"NSM_SKILL_WORKERS": "2"}):
-            here = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=10 ** 9)
-            pooled = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=0)
+        # Clearing os.environ on Windows loses empty Git variables used by later cloud tests.
+        key = "NSM_SKILL_WORKERS"
+        if key in os.environ:
+            self.addCleanup(os.environ.__setitem__, key, os.environ[key])
+        else:
+            self.addCleanup(os.environ.pop, key, None)
+        os.environ[key] = "2"
+        here = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=10 ** 9)
+        pooled = s.batched("3.1", 40 * (CONTEXT - 1), weights, pool_records=0)
         s._pool.shutdown()
         self.assertEqual([r.text for r in here], [r.text for r in pooled])
         self.assertGreaterEqual(sum(r.size for r in here), 40 * (CONTEXT - 1))
