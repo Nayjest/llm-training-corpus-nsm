@@ -555,6 +555,67 @@ The grounding questions passed, by kind, in each seed:
 - **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
 - **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
 
+### Fresh instructions in the chat phase
+
+The L recipe (`qwen3-l-c-e10`) keeps its normal chat phase, then runs
+a short refinement by default. It starts a fresh optimizer, draws up to
+2,400 training records per language and takes up to 96 steps of 8 rows
+with a 20-step warmup and cosine decay from a peak of 0.00006. At
+`instruction_rate = 0.5` this adds up to 384 instructions. A smoke run
+caps the refinement at two steps. The run name includes
+`-instructions0.5`. Pass `--instruction-rate 0` to skip the entire
+refinement and keep the original run name. Other recipes default to
+zero. Setting a positive rate without a `[chat.refinement]` table
+uses the existing chat steps.
+
+```sh
+python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2
+python -m training.chat_phase <run> --steps 96 --batch 8 --lr 0.00006 --replay-per-language 2400 --instruction-rate 0.5
+```
+
+The second command applies the same recipe to a finished local model.
+Use the same dataset version and tokenizer as the source run. For a
+matched replay control change only its rate to zero. A standalone chat
+phase on an already refined model needs an explicit positive rate to
+add instructions again.
+
+The rate limits the fraction of NSM rows that can receive an extra
+conversation, one per row. Rows with more free space go first. If a
+complete conversation and separator cannot fit, that draw is skipped.
+Insertion preserves the original tokens, masks and symbolic skill rows
+within the selected phase. The extra supervised targets change the gradients. Check
+`dataset.chat_instructions` in the run metadata for the realized counts
+by task and language, tokens inserted and supervised answer tokens.
+
+The generator balances the configured languages and both answer
+positions in shuffled cycles. The four-language L recipe uses five
+tasks with 96 label targets out of 384. When all six supported
+languages are present, 48 of the name requests instead ask for the
+corresponding letter, for 144 label targets in total. This preserved
+both formats on the six-language book checkpoint. Smaller language
+sets use the four-language mix. This choice is based on the tested
+checkpoints and does not isolate a language effect.
+
+The generator draws numbers, names and actions, changes the question
+and choice order, and varies whether the requested output is the
+content or its label. Each prompt occurs
+at most once in a phase. A canonical pair hash holds out both orders
+and both targets together. A fixed seed reproduces the draws.
+The [wordings](instructions.json) cover de, en, es, fr, pl and uk.
+Only the languages of the source model are used.
+
+Run `python -m training.check_instructions <run>` on a finished model
+to check the two answer formats separately. In each language, 24 pairs
+of names appear in unfamiliar prompts. The model either receives the
+target name (`named`) or has to identify who is reading or sleeping
+(`fact`). It must return the name (`word`) or the matching letter
+(`letter`). The first count scores complete replies. The second counts
+scenes where both targets were answered correctly in both option orders.
+Pass `--no-options` to remove choices and ask for both names. The
+`unchanged` count reports scenes where all replies were the same after
+normalizing case and punctuation. These checks use familiar names and
+do not enter the main benchmark.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments

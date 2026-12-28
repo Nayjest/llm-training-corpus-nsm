@@ -1,0 +1,210 @@
+"""Exercise the same chat path as both training entry points."""
+
+from collections import Counter
+import itertools
+import json
+from pathlib import Path
+import tempfile
+import tomllib
+import unittest
+
+import torch
+
+from training import check_instructions, common, data, instructions, tokenizer
+from training.chat_phase import replay_sample
+from training.model import build
+from training.train import chat_phase, optimizer_of
+
+
+LANGS = ("de", "en", "es", "fr", "pl", "uk")
+
+
+class Cases(unittest.TestCase):
+    def test_seed_balance_and_diversity(self):
+        def draw(seed):
+            return list(itertools.islice(instructions.cases(LANGS, seed), 6144))
+
+        rows = draw(12)
+        self.assertEqual(rows, draw(12))
+        self.assertNotEqual(rows, draw(13))
+        self.assertEqual(len(set(prompt for _, _, prompt, _ in rows)), len(rows))
+        self.assertEqual(Counter(lang for lang, *_ in rows), dict.fromkeys(LANGS, 1024))
+        tasks = Counter(task for _, task, _, _ in rows)
+        self.assertEqual(tasks, dict(repeat=768, fact_letter=768, find_number=768,
+                                     find_name=1536, find_letter=768, fact_name=1536))
+        labels = Counter((lang, answer) for lang, _, _, answer in rows if answer in ("A.", "B."))
+        self.assertEqual(labels, {(lang, label): 192 for lang in LANGS for label in ("A.", "B.")})
+        for lang, task, prompt, answer in rows:
+            self.assertTrue(answer.endswith("."))
+            if answer not in ("A.", "B."):
+                self.assertIn(answer[:-1], prompt)
+            else:
+                self.assertIn(answer + " ", prompt)
+            if task == "repeat":
+                self.assertIn(answer[0], prompt.splitlines()[-1])
+
+    def test_answer_from_text(self):
+        forms = json.loads(Path(instructions.__file__).with_suffix(".json").read_text(encoding="utf-8"))
+        for lang, task, prompt, answer in itertools.islice(instructions.cases(LANGS, 19), 1920):
+            if task == "repeat":
+                continue
+            lines = prompt.splitlines()
+            suffix = lines.pop()
+            options = {line[0]: line[3:] for line in lines if line.startswith(("A. ", "B. "))}
+            body, = [line for line in lines if not line.startswith(("A. ", "B. "))]
+            f = forms[lang]
+            if task.startswith("fact"):
+                # Recover the action from the question, then the actor from the two facts.
+                action, = [i for i, question in enumerate(f["ask"]) if body.endswith(question)]
+                predicate = f["fact"][action].removeprefix("{x}")
+                left, _ = body.rsplit(predicate, 1)
+                target = left.split(". ")[-1]
+            else:
+                target, = [x for x in options.values() if any(
+                    form.format(x=x) == body for form in f["find"])]
+            if suffix in f["letter"]:
+                self.assertEqual(options[answer[:-1]], target)
+            else:
+                self.assertIn(suffix, f["number"] if task == "find_number" else f["name"])
+                self.assertEqual(answer, target + ".")
+
+    def test_diagnostic(self):
+        found = check_instructions.questions(LANGS)
+        self.assertEqual(set(found), {"named_word", "named_letter", "fact_word", "fact_letter"})
+        for task, rows in found.items():
+            self.assertEqual(len(rows), len(LANGS) * 96)
+            self.assertEqual(len(set(text for _, text, _ in rows)), len(rows))
+            for i in range(0, len(rows), 4):
+                group = rows[i:i+4]
+                self.assertEqual(len(set(key for key, _, _ in group)), 1)
+                names = []
+                for _, text, answer in group:
+                    a, b, *_ = text.splitlines()
+                    if task.endswith("letter"):
+                        names.append({"A.": a[3:], "B.": b[3:]}[answer])
+                    else:
+                        self.assertIn(answer, (a[3:], b[3:]))
+                        names.append(answer)
+                self.assertEqual(names[::2], names[1::2])
+                self.assertNotEqual(names[0], names[2])
+        self.assertTrue(check_instructions.correct("Олена", "олена.", True))
+        self.assertFalse(check_instructions.correct("Олена", "Олена.", False))
+        self.assertFalse(check_instructions.correct("Олена", "A.", True))
+        self.assertFalse(check_instructions.correct("A.", "A. Олена", True))
+
+    def test_without_options(self):
+        rows = check_instructions.questions(LANGS, options=False)
+        self.assertEqual(set(rows), {"named_word", "fact_word"})
+        for task, items in rows.items():
+            full = check_instructions.questions(LANGS)[task]
+            self.assertEqual(len(items), 48 * len(LANGS))
+            self.assertEqual(items, [(key, text.split("\n", 2)[2], answer)
+                                     for key, text, answer in full[::2]])
+
+    def test_partition(self):
+        for kind in ("number", "name"):
+            for i in range(500):
+                self.assertEqual(instructions.held_out(kind, i, 999),
+                                 instructions.held_out(kind, 999, i))
+        for test in (False, True):
+            examples = instructions.cases(["en"], 24, testing=test)
+            for _, task, prompt, answer in itertools.islice(examples, 1200):
+                if task in ("find_number", "repeat"):
+                    options = [line[3:] for line in prompt.splitlines() if line.startswith(("A. ", "B. "))]
+                    a, b = map(int, options)
+                    self.assertEqual(test, instructions.held_out("number", a, b))
+                    if task == "find_number":
+                        needle = options["AB".index(answer[0])] if answer in ("A.", "B.") else answer[:-1]
+                        self.assertIn(needle, " ".join(line for line in prompt.splitlines()
+                                                      if not line.startswith(("A. ", "B. "))))
+
+    def test_l_default_and_opt_out(self):
+        path = common.HERE / "configs" / "qwen3-l-c-e10.toml"
+        cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-instructions0.5")
+        budget = cfg["chat"]["refinement"]
+        self.assertEqual(budget, dict(steps=96, batch=8, lr=6e-5, replay_per_language=2400))
+        n = round(budget["steps"] * budget["batch"] * common.instruction_rate(cfg))
+        self.assertEqual(n, 384)
+        for langs, labels in ((cfg["data"]["languages"], 96), (LANGS, 144)):
+            examples = list(itertools.islice(instructions.cases(langs, 7921), n))
+            self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
+            self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)
+            self.assertEqual(sum(x[1] == "find_letter" for x in examples), labels - 96)
+        for key in budget:
+            cfg["chat"]["refinement"] = dict(budget, **{key: 0})
+            with self.assertRaises(ValueError):
+                common.run_name(cfg)
+        cfg["chat"].update(refinement=budget, instruction_rate=0)
+        self.assertEqual(common.instruction_rate(cfg), 0)
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10")
+
+    def test_replay_sample(self):
+        rows = list(range(100))
+        sample = replay_sample(rows, 7, "en", 10)
+        self.assertEqual(len(set(sample)), 10)
+        self.assertEqual(sample, replay_sample(rows, 7, "en", 10))
+        self.assertNotEqual(sample, replay_sample(rows, 7, "uk", 10))
+        self.assertNotEqual(sample, replay_sample(rows, 8, "en", 10))
+        self.assertEqual(rows, list(range(100)))
+
+    def test_identity_and_validation(self):
+        cfg = {"name": "q", "chat": {"enabled": True}}
+        self.assertEqual(common.run_name(cfg), "q")
+        cfg["chat"]["instruction_rate"] = .5
+        self.assertEqual(common.run_name(cfg), "q-instructions0.5")
+        for bad in (1.01, -.1, True, "0.5", float("nan")):
+            cfg["chat"]["instruction_rate"] = bad
+            with self.assertRaises(ValueError):
+                common.run_name(cfg)
+        with self.assertRaises(ValueError):
+            common.instruction_rate({"chat": {"enabled": False, "instruction_rate": .1}})
+
+
+class Packing(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tok = tokenizer.load("bpe8k-d0.23.0-chat-digits")
+        cls.eos = data.eos_id(cls.tok)
+
+    def test_preserve_inputs_and_supervise_only_complete_answers(self):
+        seqs = torch.full((120, 512), -1, dtype=torch.int32)
+        seqs[:, :100] = self.eos
+        seqs[0, :] = self.eos
+        seqs[1, :-5] = self.eos
+        masks = torch.zeros_like(seqs)
+        masks[:, 30:40] = 1
+        original, targets = seqs.clone(), masks.clone()
+        stats = instructions.insert(seqs, masks, self.tok, self.eos, LANGS, 321, 1)
+        self.assertEqual(stats["records"], 118)
+        self.assertEqual(set(stats["by_language"]), set(LANGS))
+        self.assertTrue(torch.equal(seqs[original >= 0], original[original >= 0]))
+        self.assertTrue(torch.equal(masks[original >= 0], targets[original >= 0]))
+        self.assertEqual(stats["answer_tokens"], int((masks - targets).sum()))
+        self.assertEqual(stats["tokens"], int((seqs != original).sum()))
+        for ids, mask in zip(seqs[2:, 100:], masks[2:, 100:]):
+            text = self.tok.decode(ids[ids >= 0].tolist(), skip_special_tokens=False)
+            reply = self.tok.decode(ids[mask == 1].tolist(), skip_special_tokens=False)
+            self.assertTrue(text.endswith(common.END + "\n" + common.EOS))
+            self.assertTrue(reply.endswith("." + common.END))
+            self.assertEqual(text.split("<|assistant|>\n")[1], reply + "\n" + common.EOS)
+
+    def test_one_update(self):
+        cfg = {"model": dict(arch="qwen3", hidden_size=32, layers=1, heads=2, kv_heads=2,
+                             head_dim=16, ffn=64, context=128, rope_theta=10000, tie_embeddings=True)}
+        t = dict(lr=.001, betas=[.9, .95], weight_decay=.1, clip=1, batch=2, log_every=1)
+        recs = data.encode(self.tok, "en", "train", texts=["> Test?\n< Yes."] * 8)
+        model = build(cfg, self.tok.get_vocab_size(), self.eos, 0)
+        opt = optimizer_of(model, t)
+        found = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            n, tokens = chat_phase(model, opt, recs, self.tok, self.eos, 512, 3, 1, t,
+                                   lambda _: .001, Path(tmp) / "metrics.jsonl", 0, 0, 0,
+                                   instruction_rate=1, languages=["en"], instruction_stats=found)
+        self.assertEqual(n, 1)
+        self.assertGreater(found["records"], 0)
+        self.assertGreater(tokens, found["answer_tokens"])
+
+
+if __name__ == "__main__":
+    unittest.main()
