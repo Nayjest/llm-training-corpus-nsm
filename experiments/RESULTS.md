@@ -2,7 +2,7 @@
 
 Eighteen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F37)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F39)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through

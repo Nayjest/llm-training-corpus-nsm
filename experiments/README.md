@@ -39,6 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #457, #458, #PR | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
@@ -559,6 +560,21 @@ are optimiser steps at batch 256.
   gained 0.88 percentage points and 25.0 checks by the end. At S and
   M it lost 0.45 and 1.62 points. Parallel lost chat accuracy in all
   nine comparisons. The study used no additional skills stream.
+
+- **F39. Keeping to the text over the world is learned fact by fact,
+  not as a skill.** L at three seeds on datasets 0.22.0 and 0.23.0
+  ([training/README](../training/README.md#pretend-beyond-geography-at-l)):
+  - **Pretend records in new domains do not move the probe.** 0.23.0
+    adds things of the science world turned around and pets named as
+    capitals, but not the probe's own names and metal key. Of the
+    probe's questions about names that are places, L passes 1.7 of 8
+    before and 2.3 after; about the physical world, 15.0 of 41 before
+    and 12.3 after. Both are within the seeds' spread.
+  - **The geography gain of F36 was on the probe's own facts.** The
+    0.22.0 records turn around the capital of France and the language
+    of Paris, which the probe's geography asks about in its own texts.
+    Pretend records help a question about a fact they themselves turn
+    around, and not about another.
 
 ## Rules for every experiment
 

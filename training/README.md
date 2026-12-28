@@ -536,6 +536,25 @@ Levers L1 and L2 of the [dialogue proposal](../docs/proposals/dialogue.md), trie
 - **The rest holds.** The bench gains 3.6 questions in the template and 2.3 in the corpus layout, both within the seeds' spread. `chat` gains 2.4 of 120.
 - **L lost ground between 0.18.0 and 0.21.0.** On the same 495 questions, the same recipe passed 254.0 in the template on 0.18.0 and 229.7 on 0.21.0. `count` falls most, from 59 to 39 of 90 over three seeds, in cases such as five pears with two given away. Between those releases, 0.20.0 moved the records holding the held-out facts to `probe`, and 0.21.0 added book vocabulary. These arms do not say which change cost it.
 
+### Pretend beyond geography at L
+
+The second step of lever L2. With pretend records about geography only, L kept to the text in geography and nowhere else (F36). So datasets 0.23.0 (#457, #458) add 206 records a language: things of the science world turned around (a ball alive, a table that sinks in a tale) and pets named as capitals («Кота звуть Каїр. Зараз Каїр лежить на ліжку.»). The probe's own names (Tokyo, Sofia, Kingston, Santiago) and its metal key stay out of them. [`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.23.0, against the three on 0.22.0. The first machine of seed 1 could not send its results home, so that seed was trained again on another machine. That cost $1.24. Means of three seeds:
+
+| datasets | bench, template | bench, corpus | `chat` | template valid / probe | `para_seen` | `para_new` | `grounding` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.22.0 | 233.3 ± 4.5 | 238.0 ± 5.2 | 74.7/120 | 85.4% / 78.7% | 44% | 32% | 34% |
+| 0.23.0 | 229.3 ± 2.9 | 238.3 ± 9.1 | 70.7/120 | 85.6% / 78.3% | 44% | 32% | 29% |
+
+The grounding questions passed, by kind, in each seed:
+
+| datasets | geography (17) | names that are places (8) | physical world (41) |
+|---|---|---|---|
+| 0.22.0 | 6, 5, 6 | 2, 2, 1 | 13, 11, 21 |
+| 0.23.0 | 5, 3, 5 | 1, 3, 3 | 10, 14, 13 |
+
+- **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
+- **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -892,4 +911,7 @@ training.report` draws them all again.
 | [2026-12-28_qwen3-l-c-e10_d0.22.0_s0](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s0/) | 36.3M | 0.22.0 | 55 | 0.281 | 69.9% | 65.4% | 235/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.22.0_s1](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s1/) | 36.3M | 0.22.0 | 54 | 0.287 | 67.2% | 64.5% | 244/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.22.0_s2](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s2/) | 36.3M | 0.22.0 | 55 | 0.283 | 68.9% | 64.9% | 235/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.23.0_s0](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s0/) | 36.3M | 0.23.0 | 54 | 0.283 | 68.4% | 64.0% | 237/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.23.0_s1](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s1/) | 36.3M | 0.23.0 | 70 | 0.280 | 71.4% | 67.0% | 248/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.23.0_s2](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s2/) | 36.3M | 0.23.0 | 47 | 0.284 | 68.4% | 64.6% | 230/495 |
 <!-- runs:end -->

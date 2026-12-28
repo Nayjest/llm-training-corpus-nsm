@@ -8,7 +8,11 @@ questions against M's 231 on three seeds, but the probes of L1 and L2
 0.22.0): pretend records triple the answers from the text in geography,
 the domain they cover, and change nothing beyond it; four to seven
 wordings a question leave the new-wording probe flat (F36,
-[training/README](../../training/README.md#wordings-and-pretend-at-l)). The goal is a model that holds a
+[training/README](../../training/README.md#wordings-and-pretend-at-l)). Pretend records about things
+and pets named as capitals (datasets 0.23.0) do not move the probe where
+its own facts are held out: the model keeps to the text fact by fact,
+not as a skill (F39,
+[training/README](../../training/README.md#pretend-beyond-geography-at-l)). The goal is a model that holds a
 sane, meaningful dialogue. The means stay what they are: the corpus is
 written without any LLM, every answer is computed from a world state,
 and the models are small. This proposal says where the chat models fall
