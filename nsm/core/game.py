@@ -41,7 +41,9 @@ pebble game (core/pebbles.py).
 from __future__ import annotations
 
 import random
+from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cache
 
 from nsm.core import chain, pebbles
 from nsm.core.arithmetic import number
@@ -167,7 +169,8 @@ def _playing(at: dict) -> tuple[Question, ...]:
     return (*asked, Question("moves"))
 
 
-def made() -> list[Record]:
+@cache
+def _boards() -> tuple[Record, ...]:
     """PLAYING positions in play, half with a win at hand, and OVER
     finished games: every draw (a game reaches 16) and the rest won;
     LEAST marks at least."""
@@ -186,13 +189,24 @@ def made() -> list[Record]:
                      else (Question("winner"), Question("moves")))
         board = tuple((x, y, m) for (x, y), m in sorted(at.items(), key=lambda c: (c[0][1], c[0][0])))
         out.append(Record(board, rng.random() < RULE, questions))
-    return out
+    return tuple(out)
+
+
+def made() -> list[Record]:
+    return list(_boards())
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record | chain.Chain | pebbles.Record, str]]:
+    """The tic-tac-toe positions, then the city chains (core/chain.py)
+    and the pebble games (core/pebbles.py)."""
+    for r in _boards():
+        yield r, render(lang, r)
+    yield from chain.records(lang)
+    yield from pebbles.records(lang)
 
 
 def records(lang: Language) -> list[tuple[Record | chain.Chain | pebbles.Record, str]]:
-    """The tic-tac-toe positions, then the city chains (core/chain.py)
-    and the pebble games (core/pebbles.py)."""
-    return [(r, render(lang, r)) for r in made()] + chain.records(lang) + pebbles.records(lang)
+    return list(iter_records(lang))
 
 
 def drawing(board) -> list[str]:

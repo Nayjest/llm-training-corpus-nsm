@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 from nsm import shared, validate
+from nsm.__main__ import one_pass
 from nsm.concepts import IDS, level_of
 from nsm.core import conversation, names
 from nsm.core.realize import Language
@@ -52,6 +53,19 @@ class Conversations(unittest.TestCase):
             self.assertEqual(list(all_topics), list(conversation.TOPICS))
             self.assertEqual(all_topics, pools)
             self.assertEqual(make.call_count, len(pools))
+
+    def test_a_sample_draws_only_the_requested_turns_in_their_own_languages(self):
+        lang = Language.load("en")
+        chat = conversation.Conversation((("clock", 3), ("meaning", 2)), switch=1)
+        other = conversation.other(lang, chat)
+        with mock.patch.dict(conversation._DRAWN, clear=True), mock.patch.object(
+                conversation, "_draw", side_effect=[chat]) as draw, mock.patch.object(
+                conversation, "_topic", side_effect=[[(1, "first")], [(2, "second")]]) as make:
+            (record, text), = one_pass("conversation", lang, 1)
+            self.assertEqual(draw.call_count, 1)
+            self.assertEqual(make.call_args_list, [mock.call(lang, "clock"), mock.call(other, "meaning")])
+            self.assertEqual(record.said, (("clock", 1), ("meaning", 2)))
+            self.assertEqual(text, "first\nsecond")
 
     def test_a_conversation_tells_its_parts_and_says_them(self) -> None:
         lang = Language.load("uk")

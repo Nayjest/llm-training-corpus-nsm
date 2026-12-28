@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from nsm.core import words
@@ -178,30 +179,39 @@ def stripped(lang: Language, word: str) -> str:
 
 # --- the records -------------------------------------------------------------
 
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _asked(lang):
+        yield r, render(lang, r)
+
+
 def records(lang: Language) -> list[tuple[Record, str]]:
     return [(r, render(lang, r)) for r in asked(lang)]
 
 
 def asked(lang: Language) -> list[Record]:
     """Every record the language asks, by operation."""
+    return list(_asked(lang))
+
+
+def _asked(lang: Language) -> Iterator[Record]:
     said = lang.spelling
     people, words_of = names(lang), lexicon(lang)
-    found: list[Record] = []
     for op in OPERATIONS:
         if op not in said or op in ("marked", "strip") and not said.get("plain"):
             continue
         if op == "twin":                # each pair asked both ways
-            found += [Record(op, letter=x, own=own) for a, b in twins(lang).items()
-                      for x, own in ((a, True), (b, False))]
+            for a, b in twins(lang).items():
+                yield Record(op, letter=a, own=True)
+                yield Record(op, letter=b, own=False)
             continue
         pool = [(w, what, "") for w, what in people.items() if _fits(lang, op, w)]
-        lexical = [(w, "word", key) for w, key in words_of.items() if _fits(lang, op, w)]
+        lexical = ([(w, "word", key) for w, key in words_of.items() if _fits(lang, op, w)]
+                   if op in POOLED or op in LEXICON else [])
         if op in POOLED:
-            found += _pooled(lang, op, pool + lexical)
+            yield from _pooled(lang, op, pool + lexical)
             continue
-        chosen = first_of(pool, op, NAMES.get(op, 0)) + (lexical if op in LEXICON else [])
-        found += [_record(lang, op, w, what, key) for w, what, key in chosen]
-    return found
+        for w, what, key in first_of(pool, op, NAMES.get(op, 0)) + lexical:
+            yield _record(lang, op, w, what, key)
 
 
 def _pooled(lang: Language, op: str, pool: list[tuple[str, str, str]]) -> list[Record]:

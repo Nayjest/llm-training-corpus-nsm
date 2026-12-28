@@ -384,26 +384,37 @@ def render_mixed(lang: Language, m: Mixed) -> str:
     return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {steps}. {so}"
 
 
-def _records(lang: Language, library: Library,
-             rng: random.Random) -> Iterator[tuple[Sum | Mixed, str]]:
+Example = tuple[Sum, str] | Written | Mixed
+
+
+def examples(lang: Language, library: Library, rng: random.Random) -> Iterator[Example]:
     """Every sum in every template of its operation, with the sum; then
     each once more in digits, after them, so the first keep their place;
     then two operations in one expression."""
     found = sums(library, rng)
     for s in found:
         for template in templates(lang, s.op, s.past_ten):
-            yield s, render(lang, s, template, library)
-    for w in written(found):
-        yield w.sum, render_written(lang, w)
-    for m in mixed():
-        yield m, render_mixed(lang, m)
+            yield s, template
+    yield from written(found)
+    yield from mixed()
+
+
+def told(lang: Language, library: Library, example: Example) -> tuple[Sum | Mixed, str]:
+    """Render one example, whether selected by a chat or in a full pass."""
+    if isinstance(example, Written):
+        return example.sum, render_written(lang, example)
+    if isinstance(example, Mixed):
+        return example, render_mixed(lang, example)
+    s, template = example
+    return s, render(lang, s, template, library)
 
 
 def records(lang: Language, library: Library,
             rng: random.Random, each: int = 0) -> list[tuple[Sum | Mixed, str]]:
     """Render only the requested prefix, or all records for a full pass."""
-    rows = _records(lang, library, rng)
-    return list(rows)[:each] if each < 0 else list(islice(rows, each or None))
+    rows = examples(lang, library, rng)
+    selected = list(rows)[:each] if each < 0 else islice(rows, each or None)
+    return [told(lang, library, row) for row in selected]
 
 
 def family(s: Sum) -> str:
