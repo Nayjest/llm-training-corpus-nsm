@@ -704,6 +704,20 @@ Each seed's `thread` and bench:
 - **The rest rises with it.** Every 0.25.0 seed beats every 0.24.0 seed in the template. That is 9 questions more of 495, `chat` +4 of 120, and new wordings 31% → 34%. The text over the world goes 28% → 35% too, with no grounding record added. The likeliest cause is more chat to read: `followup` grows from 1200 to 2000 records a language, and three in ten chats get a topic more.
 - **The baseline's recipe costs bench.** On the same 0.24.0, L without instruction rows passed 243.7 in the template (the section above), and with them 228.3.
 
+### Book vocabulary at L
+
+Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add about 2,400 senses of the training books a language, each defined through simpler words, and the `vocabulary` records. The share of the books' word tokens the train text has rises by 5.6–9.9 points, and the corpus by 6–7% in words. [`cloud-size-l.yml`](cloud-size-l.yml) trained `qwen3-l-c-e10` as it stood after #480 (Value + Gated Attention, the instruction rows and the short refinement; four languages, before #486) at three seeds on 0.25.0 and on 0.26.0, from the same training code and bench (`f2b77be4`). Runs took 43–53 minutes on an RTX 3090; both launches cost $1.35. One 0.26.0 machine trained its seed but could not send it home, so 0.26.0 has two seeds. The bench was asked in the template on the CPU, as for F42.
+
+| datasets | bench, template | `chat` | `para_seen` | `para_new` | `grounding` | `thread` |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.25.0, three seeds | 244.0 (243, 233, 256) | 75.7 | 45.4% | 37.4% | 31.8% | 33.3% |
+| 0.26.0, two seeds | 236.0 (233, 239) | 77.0 | 46.9% | 36.5% | 26.5% | 46.6% |
+
+- **The bench and the probes do not move.** Every 0.26.0 seed falls within the spread of the 0.25.0 seeds on the bench, `chat`, `para_seen` and `para_new`. The baseline's own seeds differ by 23 questions.
+- **The thread probe rises in both seeds.** Its 44 questions of #470 are passed 45.5% and 47.7% of the time on 0.26.0, against 29.5–36.4% on 0.25.0. Conversations now draw the book senses for their definitions, but two seeds are too few to call this an effect.
+- **What the vocabulary is for is not measured here.** The bench asks in the corpus's own words. Whether the book senses help on text written by people (F37) needs a check on it.
+- **The 0.25.0 runs are not committed.** Their ids are those of F43's runs, which trained the same recipe name with the Qwen3 decoder earlier the same day (`common.run_name` does not name the decoder). Their numbers are in the table above.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
