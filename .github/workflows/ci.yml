@@ -1,6 +1,5 @@
-# The quick checks, on every pull request that is ready for review: about
-# five minutes, in two jobs that share the steps out (nsm/ci.py). The validator, the release, the guess and the capacity are
-# in full.yml.
+# The quick checks run in two jobs (nsm/ci.py). The validator, the release,
+# the guess and the capacity are in full.yml.
 #
 # What this checks (nsm/ and explorer/: their tests, pyflakes and the docs
 # in README.md, datasets/ and docs/) is not in training/ or experiments/:
@@ -40,9 +39,9 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      # training/runs is most of the repository, and only each run's run.json
-      # is read here (training/check_digits.py); civilization_books is another
-      # 295 MB that nothing here reads
+      # Keep the run metadata for training.check_digits and the experiment
+      # READMEs for the docs tests. Fetch the language folders with nsm.ci
+      # while the generator tests run. Version checks need only the top level.
       - uses: actions/checkout@v4
         with:
           sparse-checkout-cone-mode: false
@@ -51,6 +50,9 @@ jobs:
             !/training/runs/*/*
             /training/runs/*/run.json
             !/civilization_books/
+            !/experiments/catalogue/results/
+            !/experiments/skill_unlock/results/
+            !/datasets/*/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -87,7 +89,7 @@ jobs:
       - name: Tests, audits, concept cards, pyflakes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: python -m nsm.ci --shard ${{ matrix.shard }}/2 --since "$BASE"
+        run: python -m nsm.ci --shard ${{ matrix.shard }}/2 --since "$BASE" --fetch-datasets
       - name: The concept cards are committed as drawn
         run: |
           git diff --exit-code --stat -- docs || {

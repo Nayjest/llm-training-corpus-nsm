@@ -6,11 +6,9 @@
 # With the label "same output" on the pull request, a difference fails it:
 # that is the guard for a refactor.
 #
-# Only the generator (nsm/) can change the output: the sample is made from
-# nsm/ alone and reads no released dataset. So a pull request that leaves it
-# alone, a release too, starts nothing here; nor does a draft, until it is
-# marked ready for review. Two jobs, half of the languages each: every
-# language is sampled at the base and with the change.
+# Only the generator can change the sample. It reads no released dataset,
+# tests or test runner. Changes to nsm.diff itself still run the comparison.
+# Each job samples half of the languages at the base and with the change.
 name: Output
 
 on:
@@ -18,6 +16,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
     paths:
       - "nsm/**"
+      - "!nsm/**/test_*.py"
+      - "!nsm/ci.py"
+      - "!nsm/shared.py"
 
 concurrency:
   group: output-${{ github.event.pull_request.number }}

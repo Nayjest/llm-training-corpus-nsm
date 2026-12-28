@@ -7,7 +7,9 @@ cards is in the shard that draws them and starts after it.
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 import threading
 import unittest
 from unittest import mock
@@ -89,6 +91,41 @@ class Run(unittest.TestCase):
         ended, failed = self.ran(found, ("draws",))
         self.assertEqual(len(ended), 3)
         self.assertEqual(failed, ["draws"])
+
+    def test_only_generator_checks_overlap_checkout(self):
+        started = threading.Event()
+        fetched = threading.Event()
+
+        def fetch():
+            self.assertTrue(started.wait(timeout=5))
+            fetched.set()
+
+        def one(step):
+            if step.name == "translations":
+                started.set()
+            else:
+                self.assertTrue(fetched.is_set(), step.name)
+            return True
+
+        found = [Step("new", ["unittest", "nsm.test_something"]),
+                 Step("translations", ["unittest", "nsm.test_translate"]),
+                 Step(ci.DRAW, ["nsm.concepts"]), Step("docs", ["unittest", "nsm.test_docs"], after=(ci.DRAW,))]
+        with mock.patch.object(ci, "fetch_datasets", fetch), mock.patch.object(ci, "one", one):
+            self.assertEqual(ci.run(found, 1, sparse=True), [])
+
+    def test_failed_checkout_stops_readers(self):
+        error = subprocess.CalledProcessError(1, ["git", "sparse-checkout"])
+        with mock.patch.object(ci, "fetch_datasets", side_effect=error), mock.patch.object(ci, "one") as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                ci.run(ci.for_changes(["README.md"]), 2, sparse=True)
+            run.assert_not_called()
+
+    def test_edge_checks_wait_for_a_release(self):
+        group = Step("prefixes", ["unittest", *ci.TOGETHER])
+        for flag, early in (("1", True), ("", False)):
+            with mock.patch.dict(os.environ, NSM_RELEASE_PENDING=flag):
+                self.assertEqual(ci.independent(group), early)
+                self.assertFalse(ci.independent(Step("mixed", [*group.args, "nsm.test_chat"])))
 
 
 if __name__ == "__main__":

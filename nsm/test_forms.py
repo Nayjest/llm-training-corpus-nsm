@@ -18,9 +18,9 @@ import unittest
 from unittest import mock
 
 from nsm import validate
-from nsm.core import forms
+from nsm.core import forms, names
 from nsm.core.realize import Language, capitalized, steps
-from nsm.core.story import Ask, Library, follows, generate
+from nsm.core.story import Ask, Library, follows, generate, seeded
 from nsm.guess import Masks, patterns
 
 
@@ -34,6 +34,29 @@ class Forms(unittest.TestCase):
 
     def scene(self, name: str, seed: int = 0):
         return generate(self.library, random.Random(seed), name)
+
+    def test_the_slots_names_give_the_text_written_before(self):
+        """Read with the slots' own names, a marked story is the story the
+        realizer writes with them: a marker is a name to it. One in a
+        hundred may join a sentence the other way, where a name begins
+        like a word near it («William … will»), or where a name too short
+        to count as a repeated word is said twice («Ana …, y Ana», which
+        its marker does not join). Every scenario: in a third of them one
+        in a hundred is one story, and which third shifts with each
+        scenario added."""
+        for code in Language.available():
+            lang = Language.load(code)
+            marked, differ, n = names.marked(lang), 0, 0
+            kinds = [k for k, s in self.library.scenarios.items()
+                     if lang.supports(s, self.library.actions)]
+            for kind in kinds:
+                for i in range(3):
+                    scene = generate(self.library, seeded(5, kind, i), kind)
+                    old = forms.render(lang, scene, seeded(5, kind, i, "told"))
+                    new = names.plain(lang, forms.render(marked, scene, seeded(5, kind, i, "told")))
+                    differ += old != new
+                    n += 1
+            self.assertLessEqual(differ, n // 100, code)
 
     def test_every_form_says_the_plain_text(self):
         for name in ("false_belief", "share", "see_doctor", "guest", "feed_cat",

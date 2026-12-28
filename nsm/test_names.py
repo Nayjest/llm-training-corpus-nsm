@@ -1,12 +1,11 @@
 """python -m unittest nsm.test_names
 
 A record is written with a marker where a name goes and told of people
-of its own (core/names.py). Renaming changes nothing but the names: the
-text read with the slots' own names, as the checks read it, is the text
-the realizer always wrote, and the corpus text differs from it in the
-names alone. A person is named in full the first time, in the case the
-sentence asks for, by the style drawn; no two people share a form; a
-child is no «пан»; the euphony chooses again next to a new name.
+of its own (core/names.py). The text read with the slots' own names
+(see test_forms.py) and the corpus text differ in the names alone.
+A person is named in full the first time, in the case the sentence asks
+for, by the style drawn. No two people share a form, a child is no «пан»
+and the euphony chooses again next to a new name.
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ import unittest
 
 from nsm import shared
 from nsm.__main__ import build, one_pass
-from nsm.core import forms, names
+from nsm.core import names
 from nsm.core.kinds import ONE_PASS
 from nsm.core.realize import Language
 from nsm.core.story import Concept, Entity, Library, Prop, generate, seeded
@@ -43,30 +42,7 @@ class Text(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.library = Library.load()
         cls.langs = {code: Language.load(code) for code in LANGS}
-
-    def test_the_slots_names_give_the_text_written_before(self):
-        """Read with the slots' own names, a marked story is the story the
-        realizer writes with them: a marker is a name to it. One in a
-        hundred may join a sentence the other way, where a name begins
-        like a word near it («William … will»), or where a name too short
-        to count as a repeated word is said twice («Ana …, y Ana», which
-        its marker does not join). Every scenario: in a third of them one
-        in a hundred is one story, and which third shifts with each
-        scenario added."""
-        for code, lang in self.langs.items():
-            marked, differ, n = names.marked(lang), 0, 0
-            kinds = [k for k, s in self.library.scenarios.items()
-                     if lang.supports(s, self.library.actions)]
-            for kind in kinds:
-                for i in range(3):
-                    scene = generate(self.library, seeded(5, kind, i), kind)
-                    old = forms.render(lang, scene, seeded(5, kind, i, "told"))
-                    new = names.plain(lang, forms.render(marked, scene, seeded(5, kind, i, "told")))
-                    differ += old != new
-                    n += 1
-            self.assertLessEqual(differ, n // 100, code)
 
     def test_renaming_changes_the_names_alone(self):
         """Every record type: the corpus text and the text the checks read
