@@ -39,7 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
-| #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; text written by people not yet asked (F44) |
+| #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; on text written by people, Belebele +0.8 points at the edge of chance and SVAMP 36.7 → 27.5 (F44) |
 | #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
@@ -700,7 +700,8 @@ are optimiser steps at batch 256.
     31% → 34% and the text over the world 28% → 35%, with only more
     chat to read: 800 more records a language.
 
-- **F44. The book vocabulary does not move the bench.** L with the
+- **F44. The book vocabulary moves neither the bench nor text written
+  by people.** L with the
   Value + Gated Attention recipe on datasets 0.25.0 (three seeds) and
   0.26.0 (two)
   ([training/README](../training/README.md#book-vocabulary-at-l)).
@@ -710,8 +711,28 @@ are optimiser steps at batch 256.
   and 36.5%; every new seed lies within the old seeds' spread. The
   thread probe rises in both new seeds (45.5% and 47.7% against
   29.5–36.4%), too few to call. The bench asks in the corpus's own
-  words, so what the vocabulary is for, text written by people (F37),
-  is still to be asked.
+  words, so the same models were also asked F37's Belebele and SVAMP,
+  on the CPU in fp32
+  ([human.md](../training/skills_over_text/human.md)):
+  - **Belebele.** The train text now has 9–13 more points of a
+    passage's words (Ukrainian 51.5% → 64.4%). The right option is
+    picked in 26.5% of the 3,540 questions before (25.4, 27.0, 27.2)
+    and 27.3% after (26.6, 28.0). That is +0.8 points, with a 95%
+    interval over the items of −0.4 to +1.9 and a seeds' standard error
+    of 0.9. Three seeds against two cannot tell it from nothing, but
+    make a gain above about 3 points unlikely. Both versions sit at the
+    edge of chance (25 ± 1.5), as F37's models did. Ukrainian rises
+    most (27.5% → 29.2%), yet the items whose words the vocabulary added
+    most gain no more than the rest. Written replies name the right
+    option in 6–8 of 3,540 in both versions.
+  - **SVAMP falls, 36.7 → 27.5 of 1,000**, though 549 problems have
+    90% of their words known, against 306 before. The models say a
+    number less often (91% against 96–98%).
+  - **Ukrainian replies mix in more Latin letters**: 199 and 204 of 885
+    replies, against 129–148.
+
+  The words alone do not make a model of 36M read text written by
+  people.
 
 - **F45. Early exact answers can give the wrong ranking for chat.**
   The [600-step screen](https://github.com/Nayjest/llm-training-corpus-nsm/pull/488)

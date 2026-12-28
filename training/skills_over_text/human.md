@@ -14,12 +14,16 @@
 | M, no skills: 10 epochs, digits split | 3 | 26.7 (29/15/36) | 0.7 (1/1/0) / 0.0 (0/0/0) / 0.7 (0/1/1) / 0.0 (0/0/0) | 2.3 (2/3/2) / 1.7 (1/3/1) / 0.7 (2/0/0) / 1.3 (1/2/1) | 27.0 / 27.0 / 26.7 / 26.6 | 26.8 (26/27/27) |
 | S on 0.15.0, skills, 30 epochs (F28) | 3 | 29.7 (36/26/27) | 0.0 (0/0/0) / 0.3 (0/0/1) / 0.3 (0/1/0) / 0.0 (0/0/0) | 1.0 (1/1/1) / 0.7 (1/0/1) / 0.7 (1/1/0) / 0.3 (0/0/1) | 25.2 / 25.6 / 26.1 / 25.4 | 25.6 (26/26/25) |
 | S on 0.15.0, text alone, 30 epochs (F28) | 3 | 29.7 (32/27/30) | 0.7 (0/1/1) / 0.3 (0/1/0) / 0.0 (0/0/0) / 0.3 (1/0/0) | 2.0 (2/2/2) / 1.7 (2/2/1) / 1.0 (0/1/2) / 1.3 (3/1/0) | 27.2 / 26.8 / 26.5 / 26.1 | 26.7 (27/27/26) |
+| L on 0.25.0, Value + Gated Attention, instruction rows (F44) | 3 | 36.7 (30/34/46) | 0.3 (0/0/1) / 0.3 (0/0/1) / 0.0 (0/0/0) / 0.0 (0/0/0) | 3.7 (5/3/3) / 1.0 (1/0/2) / 1.0 (1/2/0) / 1.7 (1/3/1) | 26.5 / 27.5 / 26.2 / 25.8 | 26.5 (25/27/27) |
+| L on 0.26.0, the same with the book vocabulary (F44) | 2 | 27.5 (27/28) | 0.5 (1/0) / 0.0 (0/0) / 0.0 (0/0) / 1.0 (0/2) | 2.5 (2/3) / 1.0 (1/1) / 2.5 (2/3) / 1.5 (2/1) | 27.2 / 29.2 / 26.7 / 26.0 | 27.3 (27/28) |
 
 Chance in the choice is 25%; two standard deviations of chance over the four languages' 3,540 questions are ±1.5 points. On SVAMP a reply that copies the text's first number answers 14 problems, its last 19, and one that says 2 every time 77.
 
+Not in training/runs, and read from outside it with `table --runs`: L on 0.25.0, Value + Gated Attention, instruction rows (F44). Runs of another architecture there share their ids.
+
 ## SVAMP: what the reply's first number is
 
-Of the 1,000 problems. The last two columns: the answer on the 198 problems at least 90% of whose words the corpus's train text has (it has 81% of a problem's words on average), and the right answers the same replies would get shuffled across the problems.
+Of the 1,000 problems. The last two columns: the answer on the 198 problems at least 90% of whose words the train text of datasets 0.17.0 has (it has 81% of a problem's words on average), and the right answers the same replies would get shuffled across the problems.
 
 | models | a number | one of the problem's numbers | a sum, difference, product or quotient of two of them, not one of them | the answer | the answer, words known | replies shuffled |
 |---|---:|---:|---:|---:|---:|---:|
@@ -31,8 +35,18 @@ Of the 1,000 problems. The last two columns: the answer on the 198 problems at l
 | M, no skills: 10 epochs, digits split | 976.0 (984/973/971) | 148.0 (193/85/166) | 79.7 (73/66/100) | 26.7 (29/15/36) | 6.0 (6/3/9) | 22.5 (21/14/33) |
 | S on 0.15.0, skills, 30 epochs (F28) | 937.3 (938/944/930) | 129.7 (115/154/120) | 106.3 (104/102/113) | 29.7 (36/26/27) | 6.0 (6/7/5) | 21.6 (19/21/24) |
 | S on 0.15.0, text alone, 30 epochs (F28) | 937.0 (954/887/970) | 115.0 (127/70/148) | 103.3 (104/115/91) | 29.7 (32/27/30) | 6.3 (7/4/8) | 24.6 (24/24/26) |
+| L on 0.25.0, Value + Gated Attention, instruction rows (F44) | 969.0 (979/969/959) | 260.3 (276/271/234) | 95.7 (90/82/115) | 36.7 (30/34/46) | 9.7 (4/6/19) | 24.7 (18/22/34) |
+| L on 0.26.0, the same with the book vocabulary (F44) | 910.0 (911/909) | 276.0 (285/267) | 75.5 (73/78) | 27.5 (27/28) | 6.0 (7/5) | 21.7 (21/22) |
 
-The share of Belebele's words (passage and question) that the corpus's train text has: en 67%, uk 47%, pl 48%, es 66%.
+## The sources' words in the train text
+
+The share of an item's words (passage or problem, and question) that a datasets version's train text has, on average; SVAMP's problems with at least 90% of them; and the share of the source's distinct words.
+
+| datasets | SVAMP | SVAMP, problems known | Belebele: en / uk / pl / es | distinct, SVAMP | distinct, Belebele: en / uk / pl / es |
+|---|---:|---:|---|---:|---|
+| 0.17.0 | 81.1% | 198 | 67.3 / 47.2 / 47.6 / 65.7 | 61.4% | 23.9 / 13.2 / 13.2 / 16.8 |
+| 0.25.0 | 83.9% | 306 | 71.9 / 51.5 / 52.5 / 69.9 | 67.8% | 28.9 / 16.8 / 17.1 / 21.7 |
+| 0.26.0 | 89.6% | 549 | 81.0 / 64.4 / 64.5 / 79.2 | 75.5% | 45.0 / 34.8 / 33.5 / 38.5 |
 
 ## SVAMP by operation
 
@@ -46,3 +60,5 @@ The share of Belebele's words (passage and question) that the corpus's train tex
 | M, no skills: 10 epochs, digits split | 2.7 (4/3/1) | 5.7 (8/3/6) | 0.3 (1/0/0) | 18.0 (16/9/29) |
 | S on 0.15.0, skills, 30 epochs (F28) | 3.3 (6/2/2) | 7.0 (6/7/8) | 0.3 (1/0/0) | 19.0 (23/17/17) |
 | S on 0.15.0, text alone, 30 epochs (F28) | 2.0 (2/4/0) | 7.3 (11/5/6) | 0.0 (0/0/0) | 20.3 (19/18/24) |
+| L on 0.25.0, Value + Gated Attention, instruction rows (F44) | 1.7 (3/1/1) | 11.0 (10/13/10) | 0.3 (0/1/0) | 23.7 (17/19/35) |
+| L on 0.26.0, the same with the book vocabulary (F44) | 0.0 (0/0) | 10.0 (11/9) | 0.5 (0/1) | 17.0 (16/18) |

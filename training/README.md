@@ -805,8 +805,20 @@ Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add abo
 
 - **The bench and the probes do not move.** Every 0.26.0 seed falls within the spread of the 0.25.0 seeds on the bench, `chat`, `para_seen` and `para_new`. The baseline's own seeds differ by 23 questions.
 - **The thread probe rises in both seeds.** Its 44 questions of #470 are passed 45.5% and 47.7% of the time on 0.26.0, against 29.5–36.4% on 0.25.0. Conversations now draw the book senses for their definitions, but two seeds are too few to call this an effect.
-- **What the vocabulary is for is not measured here.** The bench asks in the corpus's own words. Whether the book senses help on text written by people (F37) needs a check on it.
 - **The 0.25.0 runs are not committed.** Their ids are those of F43's runs, which trained the same recipe name with the Qwen3 decoder earlier the same day (`common.run_name` does not name the decoder). Their numbers are in the table above. Such a launch is now refused: see [Run ids](#run-ids).
+
+The bench asks in the corpus's own words, but the vocabulary was made for text written by people. The same five models were therefore asked F37's Belebele (885 questions in each of the four languages) and SVAMP (1,000 problems in English) with `python -m training.skills_over_text.human ask`; `table --runs` read the 0.25.0 runs from outside `training/runs`. The questions were asked on the CPU in fp32, both versions the same way: the GPU was busy with other work, and bf16 matrix products on this CPU are about 80 times slower than fp32. A model took 21–27 minutes. There was no training and no cloud. The per-seed tables are in [skills_over_text/human.md](skills_over_text/human.md).
+
+| datasets | Belebele choice, %: en / uk / pl / es | all four, % | SVAMP, of 1,000 | words of a Belebele passage the train text has, %: en / uk / pl / es | SVAMP problems with 90% of their words known |
+|---|---|---:|---:|---|---:|
+| 0.25.0, three seeds | 26.5 / 27.5 / 26.2 / 25.8 | 26.5 (25.4, 27.0, 27.2) | 36.7 (30, 34, 46) | 71.9 / 51.5 / 52.5 / 69.9 | 306 |
+| 0.26.0, two seeds | 27.2 / 29.2 / 26.7 / 26.0 | 27.3 (26.6, 28.0) | 27.5 (27, 28) | 81.0 / 64.4 / 64.5 / 79.2 | 549 |
+
+- **The vocabulary is in the text, but the models do not read better.** The train text now has 9–13 more points of a Belebele passage's words and 243 more SVAMP problems almost whole. Over the four languages, 0.26.0 picks Belebele's right option 0.8 points more often than 0.25.0. The 0.26.0 seeds lie inside and just above the 0.25.0 seeds' range. Resampling the 885 items gives the difference a 95% interval of −0.4 to +1.9 points, and the seeds alone a standard error of 0.9. Three seeds against two cannot tell 0.8 points from nothing. They make a gain of more than about 3 points unlikely.
+- **Both versions answer at the edge of a guess.** Chance is 25%, ±1.5 points for one model, and F37's models picked 25.6–27.9%. Ukrainian, whose coverage rose most, rises most: 27.5% → 29.2%. Yet the items whose words the vocabulary added most do not gain more. Split into thirds by coverage gain, no language rises with the gain: in Ukrainian, the third that gained least goes 26.2% → 30.5%, the third that gained most 29.7% → 28.8%.
+- **Written replies still do not answer.** 6–8 of the 3,540 replies name the right option before the others in both versions, and 0–2 of the 76 number questions get their number.
+- **SVAMP falls, from 36.7 to 27.5.** Both are below the 77 that a reply of «2» every time scores. 0.26.0 says a number to 91% of the problems, against 96–98% before. On the 243 problems whose words only 0.26.0 has, it answers 8 and 10, against 6–16.
+- **Ukrainian replies mix alphabets more.** A Latin letter appears in 199 and 204 of the 885 Ukrainian replies, against 129–148 before. Asked in how many EU countries H5N1 was found (right: «У семи»), a 0.25.0 seed says «Так.» and a 0.26.0 seed «Йишиістька.». In English, the same seeds say «49 anden.» and «Five.».
 
 ## The mix of the data
 
