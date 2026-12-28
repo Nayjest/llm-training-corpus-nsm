@@ -1,0 +1,259 @@
+{
+ "id": "2026-12-28_qwen3-l-c-e10-instructions0.5-l4b_d0.26.1_s2",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-l-c-e10-instructions0.5",
+  "model": {
+   "arch": "value_gated",
+   "hidden_size": 512,
+   "layers": 10,
+   "heads": 8,
+   "kv_heads": 8,
+   "head_dim": 64,
+   "ffn": 1408,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true,
+   "backend": "packed"
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05,
+   "instruction_rate": 0.5,
+   "refinement": {
+    "steps": 96,
+    "batch": 8,
+    "lr": 6e-05,
+    "replay_per_language": 2400
+   }
+  },
+  "tag": "l4b"
+ },
+ "config_file": "training/configs/qwen3-l-c-e10.toml",
+ "seed": 2,
+ "parameters": {
+  "total": 36310793,
+  "embedding": 4194304,
+  "non_embedding": 32116489
+ },
+ "dataset": {
+  "version": "0.26.1",
+  "sha256": {
+   "de/probe.txt": "d4592b18271d5a2462fb5eac17d34fe86d5241c7829b6b4bd53171c0196a69d7",
+   "de/train.txt": "b5b2dfd3ff5df6d40777c8d02f5d6c7db4de8362a99ad0347c08a776db430f92",
+   "de/valid.txt": "cd78717078f58a97c9769797ac3b50a54eabac3307732d25c7f2eacdfb05c6e5",
+   "en/probe.txt": "f5a3f6ff80e70a8d2438c164108e0f921c8788c4b134ee8c59d2e397e53698dd",
+   "en/train.txt": "127b5c72a7b7e59cfea6f9de9714af309bccfe20d402a0261ab061580a091679",
+   "en/valid.txt": "dd7f10d285ddeb4457cd4971a32c67ab5c7399a15e3be0736c3b9eca2bb202ec",
+   "es/probe.txt": "66b8cd1b86c5d7ccf7c6f00b4035d95cc82ecdd5def1169ec106bd9f749ff04d",
+   "es/train.txt": "eabeb98099763bf728a4d20c471e9e7309379bca71a16c26dc4e2cda63d61da9",
+   "es/valid.txt": "f46c4bddfdb5f78fb2b012ce35d86aba556de16fdfea8ca540957ab228870d80",
+   "fr/probe.txt": "94b2d987df06c182d03fe49ffd737d8f3f43733e0a0d3e8c0977f30e4a2bcdd1",
+   "fr/train.txt": "f99ae0d6a51cf74f3c4113589976d84388b43c2a11ddbf92d6993f29427600ed",
+   "fr/valid.txt": "3295610ac3518766b247c4e6869c489f3568e11bd9ce2e162ea82417677f23cf",
+   "pl/probe.txt": "87039d09e8492621d90f937fb3dd3459f18d2c99e9bfc58970ae432358a06ed0",
+   "pl/train.txt": "a67f54fb6194f5b0b09e8d89ad5bce7bdfb144b6553488b4bf9548b557cadaa5",
+   "pl/valid.txt": "7a41308b47db2f36c1a0957b651cfe80d12deef70d8ce9354e22dc98056e0b97",
+   "uk/probe.txt": "7664b8f93bbc36c59c6385440d584100012d87fa0beaf0b2a798aa1b83593bbe",
+   "uk/train.txt": "f68a38603acfd72039a6dbf3f2b575fb8b339e01dc226bee5d0ac926cf260288",
+   "uk/valid.txt": "c0b9ca57c16c4205c0fba1ca0e59d79013d0dba3a2e4f375391034617e0367d8"
+  },
+  "languages": [
+   "de",
+   "en",
+   "es",
+   "fr",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 478195,
+  "train_tokens": 40044370,
+  "dropped": {
+   "records": 397,
+   "tokens": 2402857
+  },
+  "eval_records": {
+   "valid/de": 3434,
+   "valid/en": 3364,
+   "valid/es": 3459,
+   "valid/fr": 3451,
+   "valid/pl": 3517,
+   "valid/uk": 3708,
+   "probe/de": 943,
+   "probe/en": 1130,
+   "probe/es": 1212,
+   "probe/fr": 1227,
+   "probe/pl": 1072,
+   "probe/uk": 900,
+   "train/de": 3440,
+   "train/en": 3413,
+   "train/es": 3597,
+   "train/fr": 3570,
+   "train/pl": 3627,
+   "train/uk": 3781
+  },
+  "chat_instructions": {
+   "records": 384,
+   "tokens": 17113,
+   "answer_tokens": 1692,
+   "by_language": {
+    "es": 64,
+    "fr": 64,
+    "en": 64,
+    "de": 64,
+    "uk": 64,
+    "pl": 64
+   },
+   "by_task": {
+    "fact_name": 96,
+    "find_name": 96,
+    "find_number": 48,
+    "fact_letter": 48,
+    "repeat": 48,
+    "find_letter": 48
+   },
+   "steps": 96,
+   "replay_records": 14381
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-de-en-es-fr-pl-uk-d0.26.1-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.26.1-chat",
+   "tokenizer_sha256": "0b7c10a9cb1f3e84a60d492bb10a34c25c9df6e7245d3b90e633022910784592",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk",
+   "de",
+   "fr"
+  ],
+  "dataset": {
+   "version": "0.26.1",
+   "sha256": {
+    "de/train.txt": "b5b2dfd3ff5df6d40777c8d02f5d6c7db4de8362a99ad0347c08a776db430f92",
+    "en/train.txt": "127b5c72a7b7e59cfea6f9de9714af309bccfe20d402a0261ab061580a091679",
+    "es/train.txt": "eabeb98099763bf728a4d20c471e9e7309379bca71a16c26dc4e2cda63d61da9",
+    "fr/train.txt": "f99ae0d6a51cf74f3c4113589976d84388b43c2a11ddbf92d6993f29427600ed",
+    "pl/train.txt": "a67f54fb6194f5b0b09e8d89ad5bce7bdfb144b6553488b4bf9548b557cadaa5",
+    "uk/train.txt": "f68a38603acfd72039a6dbf3f2b575fb8b339e01dc226bee5d0ac926cf260288"
+   }
+  },
+  "tokenizer_sha256": "55437a02225212caa0d3c4dfc358204cebc70afa34927c3c1b970ed4939082cf"
+ },
+ "steps": 26694,
+ "git": {
+  "commit": "4cfeb640465d7ef9ae35bd8b619fdd6d4cd2428a",
+  "branch": "",
+  "dirty": true
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-28T21:36:19",
+ "chat_steps": 1431,
+ "ended": "2026-12-28T22:53:24",
+ "seconds": 4535,
+ "tokens": 383919168,
+ "train_seconds": 4384,
+ "tokens_per_second": 87574,
+ "best_epoch": 10,
+ "result": {
+  "train": {
+   "bpc": 0.2235573801925698,
+   "bpc_text": 0.25359346013358863,
+   "bpc_answers": 0.13707786759321797,
+   "accuracy": 0.5456082368842211
+  },
+  "valid": {
+   "bpc": 0.2941916681409795,
+   "bpc_text": 0.333396435637388,
+   "bpc_answers": 0.16215085269164564,
+   "accuracy": 0.5725000850719155
+  },
+  "probe": {
+   "bpc": 0.3825295905949009,
+   "bpc_text": 0.3886038443888604,
+   "bpc_answers": 0.36395146388409644,
+   "accuracy": 0.5372437831770088
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.2751764598767907,
+    "bpc_text": 0.3347857040386739,
+    "bpc_answers": 0.07421391178988411,
+    "accuracy": 0.8631999107991649,
+    "bpc_format": 0.005231255865186302
+   },
+   "probe": {
+    "bpc": 0.3634530083448897,
+    "bpc_text": 0.3907214317016842,
+    "bpc_answers": 0.2820865070198307,
+    "accuracy": 0.7847767682513251,
+    "bpc_format": 0.004910783227945872
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 *Draft. Every number comes from the result files of the experiments it
 names; [RESULTS.md](RESULTS.md) has the same findings as eighteen practical
-rules, and [README.md](README.md) indexes them (F1–F43).*
+rules, and [README.md](README.md) indexes them (F1–F46).*
 
 ## Abstract
 
