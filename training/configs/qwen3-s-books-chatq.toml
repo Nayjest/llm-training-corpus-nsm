@@ -1,0 +1,53 @@
+# qwen3-s-books with a quarter of the chat phase's rows read as short
+# excerpts of the books and questions they answer, the loss on the
+# answers alone, and no questions in the main phase; qwen3-s-books-prose
+# is its control (training/README.md, External books).
+name = "qwen3-s-books-chatq"
+
+[model]
+arch = "value_gated"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4
+head_dim = 64
+ffn = 768
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+
+[train]
+epochs = 10
+batch = 32
+lr = 1e-3
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.1
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2
+
+[chat]
+enabled = true
+share = 0.05
+
+[books]
+enabled = true
+manifest = "quality/training.jsonl"
+held_manifest = "quality/held.jsonl"
+schedule = "mixed"
+share = 0.05
+max_passes = 2
+max_work_share = 0.05
+fixed_rows = true
+min_tokens = 64
+reading_index = "quality/reading.jsonl"
+chat_questions = 0.25
+question_chars = 300
