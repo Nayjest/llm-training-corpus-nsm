@@ -10,7 +10,7 @@ from nsm.core.realize import Language
 from training import common, data
 
 
-def questions(languages):
+def questions(languages, *, options=True):
     """Two questions and both option orders per scene, with unfamiliar wording."""
     rows = defaultdict(list)
     forms = Path(__file__).with_suffix(".tsv").read_text(encoding="utf-8")
@@ -27,6 +27,9 @@ def questions(languages):
             for target, question in enumerate((who_reads, who_sleeps)):
                 person = pair[target]
                 for kind, task in (("named", given.format(target=person)), ("fact", story + " " + question)):
+                    if not options:
+                        rows[kind + "_word"].append(((lang, i), f"{task}\n{word}", person))
+                        continue
                     for form, suffix in (("word", word), ("letter", letter)):
                         for gold in "AB":
                             a, b = (person, pair[1-target]) if gold == "A" else (pair[1-target], person)
@@ -44,10 +47,11 @@ def correct(expected, reply, ended):
     if expected in ("A.", "B."):
         return reply == expected
 
-    def name(text):
-        return unicodedata.normalize("NFC", text).strip().rstrip(".!?").strip().casefold()
+    return normalize(reply) == normalize(expected)
 
-    return name(reply) == name(expected)
+
+def normalize(text):
+    return unicodedata.normalize("NFC", text).strip().rstrip(".!?").strip().casefold()
 
 
 def check(model, tok, rows):
@@ -62,6 +66,7 @@ def check(model, tok, rows):
         prompts.append((ids, key, answer))
     prompts.sort(key=lambda row: len(row[0]))
     groups = defaultdict(list)
+    replies = defaultdict(set)
     with torch.inference_mode():
         for start in range(0, len(prompts), batch):
             part = prompts[start:start + batch]
@@ -77,8 +82,10 @@ def check(model, tok, rows):
                 stop = next((i for i, t in enumerate(ids) if t in (end, eos)), len(ids))
                 reply = tok.decode(ids[:stop], skip_special_tokens=False)
                 groups[key].append(correct(answer, reply, stop < len(ids) and ids[stop] == end))
+                replies[key].add(normalize(reply))
     return dict(passed=sum(map(sum, groups.values())), total=len(rows),
-                all_four=sum(all(v) for v in groups.values()), scenes=len(groups))
+                complete=sum(all(v) for v in groups.values()), scenes=len(groups),
+                unchanged=sum(len(v) == 1 for v in replies.values()))
 
 
 def main():
@@ -88,6 +95,7 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", help="local run id or path to a run directory")
+    parser.add_argument("--no-options", action="store_true", help="ask for both names without listing options")
     args = parser.parse_args()
     run = (common.RUNS / args.run).resolve()
     info = common.read_json(run / "run.json")
@@ -95,10 +103,12 @@ def main():
     tok = Tokenizer.from_file(str(weights / "tokenizer.json"))
     model = Qwen3ForCausalLM.from_pretrained(weights, local_files_only=True)
     model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
-    for task, rows in questions(info["dataset"]["languages"]).items():
+    for task, rows in questions(info["dataset"]["languages"], options=not args.no_options).items():
         result = check(model, tok, rows)
+        unit = "both" if args.no_options else "all four"
         print(f"{task}: {result['passed']}/{result['total']}, "
-              f"all four {result['all_four']}/{result['scenes']}", flush=True)
+              f"{unit} {result['complete']}/{result['scenes']}, "
+              f"unchanged {result['unchanged']}/{result['scenes']}", flush=True)
 
 
 if __name__ == "__main__":

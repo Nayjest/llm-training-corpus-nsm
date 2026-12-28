@@ -587,11 +587,18 @@ within the selected phase. The extra supervised targets change the gradients. Ch
 `dataset.chat_instructions` in the run metadata for the realized counts
 by task and language, tokens inserted and supervised answer tokens.
 
-The generator cycles through all configured languages, six tasks
-and both answer positions in shuffled order. Three eighths of the
-targets are labels, the rest are names or numbers. It draws numbers, names
-and actions, changes the question and choice order, and varies whether
-the requested output is the content or its label. Each prompt occurs
+The generator balances the configured languages and both answer
+positions in shuffled cycles. The four-language L recipe uses five
+tasks with 96 label targets out of 384. When all six supported
+languages are present, 48 of the name requests instead ask for the
+corresponding letter, for 144 label targets in total. This preserved
+both formats on the six-language book checkpoint. Smaller language
+sets use the four-language mix. This choice is based on the tested
+checkpoints and does not isolate a language effect.
+
+The generator draws numbers, names and actions, changes the question
+and choice order, and varies whether the requested output is the
+content or its label. Each prompt occurs
 at most once in a phase. A canonical pair hash holds out both orders
 and both targets together. A fixed seed reproduces the draws.
 The [wordings](instructions.json) cover de, en, es, fr, pl and uk.
@@ -604,8 +611,10 @@ target name (`named`) or has to identify who is reading or sleeping
 (`fact`). It must return the name (`word`) or the matching letter
 (`letter`). The first count scores complete replies. The second counts
 scenes where both targets were answered correctly in both option orders.
-These are development checks. They use familiar names and do not enter
-the main benchmark.
+Pass `--no-options` to remove choices and ask for both names. The
+`unchanged` count reports scenes where all replies were the same after
+normalizing case and punctuation. These checks use familiar names and
+do not enter the main benchmark.
 
 ## The mix of the data
 

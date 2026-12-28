@@ -576,6 +576,25 @@ are optimiser steps at batch 256.
     Pretend records help a question about a fact they themselves turn
     around, and not about another.
 
+- **F40. Giving a requested name and identifying an actor are separate
+  checks.** [The L chat refinement](../training/README.md#fresh-instructions-in-the-chat-phase)
+  (plan item 4, #471) used 384 fresh instructions in 96 additional
+  steps. Against the same updates with ordinary replay alone, the
+  selected mixes scored 404 vs 394, 387 vs 372 and 379 vs 379 on 925
+  greedy chat checks (0.18 seed 2, 0.21 with books seed 0, 0.23 seed 2).
+  These are development results, one checkpoint per recipe. The mixes
+  were selected using the format checks. The number of languages, books
+  and data version were not varied independently.
+  - **Check both output formats.** Too many label targets cut requested
+    names on 0.18 from 174 to 91 of 384. The selected mix gave 291.
+    The six-language model needed more label examples to retain accuracy
+    when asked for the letter beside a name.
+  - **Change the question while keeping the facts fixed.** Without
+    options, the three models answered both “Who is reading?” and
+    “Who is sleeping?” correctly in just 1/96, 3/144 and 1/96 scenes.
+    Train on paired questions about the same facts next and test both
+    questions together on other actions.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed

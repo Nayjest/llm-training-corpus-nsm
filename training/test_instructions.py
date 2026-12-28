@@ -22,18 +22,18 @@ LANGS = ("de", "en", "es", "fr", "pl", "uk")
 class Cases(unittest.TestCase):
     def test_seed_balance_and_diversity(self):
         def draw(seed):
-            return list(itertools.islice(instructions.cases(LANGS, seed), 6048))
+            return list(itertools.islice(instructions.cases(LANGS, seed), 6144))
 
         rows = draw(12)
         self.assertEqual(rows, draw(12))
         self.assertNotEqual(rows, draw(13))
         self.assertEqual(len(set(prompt for _, _, prompt, _ in rows)), len(rows))
-        self.assertEqual(Counter(lang for lang, *_ in rows), dict.fromkeys(LANGS, 1008))
+        self.assertEqual(Counter(lang for lang, *_ in rows), dict.fromkeys(LANGS, 1024))
         tasks = Counter(task for _, task, _, _ in rows)
-        self.assertEqual(tasks, dict(repeat=756, fact_letter=756, find_number=756,
-                                     find_name=1512, find_letter=756, fact_name=1512))
+        self.assertEqual(tasks, dict(repeat=768, fact_letter=768, find_number=768,
+                                     find_name=1536, find_letter=768, fact_name=1536))
         labels = Counter((lang, answer) for lang, _, _, answer in rows if answer in ("A.", "B."))
-        self.assertEqual(labels, {(lang, label): 189 for lang in LANGS for label in ("A.", "B.")})
+        self.assertEqual(labels, {(lang, label): 192 for lang in LANGS for label in ("A.", "B.")})
         for lang, task, prompt, answer in rows:
             self.assertTrue(answer.endswith("."))
             if answer not in ("A.", "B."):
@@ -92,6 +92,15 @@ class Cases(unittest.TestCase):
         self.assertFalse(check_instructions.correct("Олена", "A.", True))
         self.assertFalse(check_instructions.correct("A.", "A. Олена", True))
 
+    def test_without_options(self):
+        rows = check_instructions.questions(LANGS, options=False)
+        self.assertEqual(set(rows), {"named_word", "fact_word"})
+        for task, items in rows.items():
+            full = check_instructions.questions(LANGS)[task]
+            self.assertEqual(len(items), 48 * len(LANGS))
+            self.assertEqual(items, [(key, text.split("\n", 2)[2], answer)
+                                     for key, text, answer in full[::2]])
+
     def test_partition(self):
         for kind in ("number", "name"):
             for i in range(500):
@@ -117,10 +126,11 @@ class Cases(unittest.TestCase):
         self.assertEqual(budget, dict(steps=96, batch=8, lr=6e-5, replay_per_language=2400))
         n = round(budget["steps"] * budget["batch"] * common.instruction_rate(cfg))
         self.assertEqual(n, 384)
-        for langs in (cfg["data"]["languages"], LANGS):
+        for langs, labels in ((cfg["data"]["languages"], 96), (LANGS, 144)):
             examples = list(itertools.islice(instructions.cases(langs, 7921), n))
             self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
-            self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), 3 * n // 8)
+            self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)
+            self.assertEqual(sum(x[1] == "find_letter" for x in examples), labels - 96)
         for key in budget:
             cfg["chat"]["refinement"] = dict(budget, **{key: 0})
             with self.assertRaises(ValueError):

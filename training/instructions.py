@@ -25,7 +25,10 @@ def cases(languages, seed, *, testing=False):
     names = {lang: list(dict.fromkeys(n["name"] for n in Language.load(lang).names)) for lang in languages}
     # Match the output to the instruction. A majority of label targets teaches
     # a shortcut: always answer A/B whenever options appear, even for name requests.
-    tasks = ["repeat", "fact_letter", "find_number", "find_letter"] + ["find_name"] * 2 + ["fact_name"] * 2
+    # Calibrated on the four-language L runs and the six-language book run.
+    # The book run needed more label examples to retain name-to-letter accuracy.
+    lookup = "find_letter" if len(names) == 6 else "find_name"
+    tasks = ["repeat", "fact_letter", "find_number", lookup] + ["find_name"] * 2 + ["fact_name"] * 2
     order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]
     seen = set()
     while True:
