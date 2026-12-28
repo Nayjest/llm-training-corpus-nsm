@@ -2,6 +2,7 @@
 
     python -m nsm.book_coverage > coverage.csv
     python -m nsm.book_coverage --datasets datasets > released.csv
+    python -m nsm.book_coverage --senses             # the book senses, a row a language
 
 This counts explicitly targeted meanings. It does not award credit for a
 substring, an unasked distractor, or a situation reused in the other direction.
@@ -100,10 +101,43 @@ def coverage(lang: Language, datasets: Path | None = None) -> list[dict]:
     return rows
 
 
+def senses_report(lang: Language) -> dict:
+    """The book senses in one language (nsm/lexicon/senses.py): how many it
+    defines of the network's cards, its definition and vocabulary records
+    and their training split, and the words it says for another."""
+    from nsm.core import vocabulary
+    from nsm.lexicon import senses
+    c = concepts.loaded()
+    held = release.Held.of(lang)
+    net = senses.network()
+    cards = [i for i in net if i in c.cards]
+    defined = {r["id"] for r in meaning.source(lang.code) if r.get("senses")}
+    split = Counter()
+    for entry, name, text in meaning.records(lang):
+        if entry.id in net:
+            split["meaning:" + release.split_of(Item(type="meaning", word=name, text=text), held)] += 1
+    for r, text in vocabulary.records(lang):
+        split["vocabulary:" + release.split_of(Item(type="vocabulary", text=text), held)] += 1
+    return dict(language=lang.code, cards=len(cards), defined=len(defined),
+                synonyms=len(vocabulary.synonyms(lang.code)),
+                meaning_train=split["meaning:train"], meaning_other=sum(
+                    n for k, n in split.items() if k.startswith("meaning:") and k != "meaning:train"),
+                vocabulary_train=split["vocabulary:train"], vocabulary_other=sum(
+                    n for k, n in split.items() if k.startswith("vocabulary:") and k != "vocabulary:train"))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--datasets", type=Path, help="verify the texts against these released splits")
+    parser.add_argument("--senses", action="store_true",
+                        help="one row a language for the book senses instead")
     args = parser.parse_args()
+    if args.senses:
+        rows = [senses_report(Language.load(code)) for code in Language.available()]
+        writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        return
     rows = [r for code in Language.available() for r in coverage(Language.load(code), args.datasets)]
     writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()

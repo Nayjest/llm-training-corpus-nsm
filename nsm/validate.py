@@ -235,6 +235,11 @@ them. Each one appeared after a specific flaw in the output.
                 «one and many» whose noun has the wrong form; or what a
                 thing named for something is for, or its name, other
                 than the one `named_for` entry the question says.
+  vocabulary    a vocabulary record (core/vocabulary.py) whose statement is
+                not the sentence of exactly one fact of the book senses, whose
+                answer is not what that fact gives or is not offered by its
+                question, or a genus question whose other option is a genus
+                the sense has.
   application   passages whose question does not select exactly the one
                 named or quoted in the answer, read back from the grammar.
   spelling      a spelling record (core/spelling.py) whose answer does
@@ -4114,6 +4119,62 @@ def applications(lang: Language) -> list[str]:
     return found
 
 
+def vocabularies(lang: Language) -> list[str]:
+    """Each vocabulary record read back: its statement is the sentence of
+    one fact of the book senses and no other, its answer what that fact
+    gives, and its question offers the answer; a genus asked of is one the
+    sense has, and the other option one it has not (core/vocabulary.py)."""
+    from nsm.core import vocabulary
+    from nsm.lexicon import senses as book
+    answers: dict[str, set[str]] = {}
+    for r in vocabulary.made():
+        if r.fact == "forms":
+            continue
+        try:
+            statement, _, answer = vocabulary.render(lang, r).split("\n")
+        except book.Missing:
+            continue
+        answers.setdefault(statement, set()).add(answer)
+    # a word said to mean what another means: that other the language
+    # knows, a word of its NSM or of a card it defines
+    known = vocabulary.known(lang.code)
+    t = lang.vocabulary.get("same", {})
+    for r in vocabulary.synonyms(lang.code):
+        said = {"word": r.word, "same": r.arg}
+        answers.setdefault(vocabulary.capitalized(t["say"].format(**said)), set()).add(
+            "< " + t["answer"].format(**said))
+    found = [f"vocabulary: «{r.word}» means «{r.arg}», a word the language does not define"
+             for r in vocabulary.synonyms(lang.code)
+             if not all(w in known for w in r.arg.lower().split())]
+    for r, text in vocabulary.records(lang):
+        lines = text.split("\n")
+        if r.fact == "forms":
+            word = book.word_of(lang.code, r.sense)
+            forms = {f.lower() for _, f in word.forms} | {word.word.lower()}
+            asked = re.findall(r"[«“„] ?([^»”“]+?) ?[»”“]", lines[0])
+            if len(lines) != 2 or not asked or asked[0].lower().removeprefix("to ") not in forms:
+                found.append(f"vocabulary: a forms question that does not quote its word: «{text}»")
+            elif text != vocabulary.render(lang, r):
+                found.append(f"vocabulary: forms other than the language's data gives: «{text}»")
+            continue
+        if len(lines) != 3 or not lines[1].startswith("> ") or not lines[2].startswith("< "):
+            found.append(f"vocabulary: not a statement, a question and an answer: «{text}»")
+            continue
+        statement, ask, answer = lines
+        said = answers.get(statement, set())
+        if len(said) != 1:
+            found.append(f"vocabulary: a statement {len(said)} facts say: «{text}»")
+        elif answer not in said:
+            found.append(f"vocabulary: an answer the statement does not give: «{text}»")
+        elif r.fact == "is" and answer[2:].rstrip(".").lower() not in ask.lower():
+            found.append(f"vocabulary: a question that does not offer its answer: «{text}»")
+        if r.fact == "is" and (r.arg not in vocabulary.lineage(r.sense)
+                               or r.other in vocabulary.lineage(r.sense)
+                               or r.arg in vocabulary.lineage(r.other)):
+            found.append(f"vocabulary: a genus question both options of which can be true: «{text}»")
+    return found
+
+
 def spellings(lang: Language) -> list[str]:
     """Each spelling record against the word or the letters its question
     quotes, read as code points: what its operation gives of them, by the
@@ -5419,6 +5480,7 @@ CHECKS = {
     "spelling": by_lang(spellings),
     "symbolic": by_lang(symbolics),
     "application": by_lang(applications),
+    "vocabulary": by_lang(vocabularies),
     "meaning": by_lang(meanings),
     "talk": talks,
 }
