@@ -214,11 +214,11 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Oren Rada had a cucumber. Chara really wanted it. Rada left it at home
-and went out. Chara took the cucumber. When Rada came back, he thought
-that the cucumber was still at home and looked for it there, but he did
-not find it. He was surprised. He was sad. Chara told him where the
-cucumber was. Now Rada knew where it was.
+Oren Rada had a cucumber that Chara really wanted to eat. He left it at
+home and went away. Chara took the cucumber. When Rada came back, he
+thought that the cucumber was still at home and looked for it there, but
+he did not find it. He was very surprised and sad. Chara told him where
+the cucumber was. Rada now knew where it was.
 > Where is the cucumber at the moment?
 < Chara has it.
 ...
@@ -291,10 +291,10 @@ shapes, from two steps (asked, given) to eight; this one has six:
 
 ```text
 Книжка була високо. Реймонд не був добрий. Він був близько. Велі дуже
-хотів книжку, але не міг дістати її й сумував. Сказав Реймондові: «Дай
-мені, будь ласка, книжку». Реймонд міг дістати її й узяв, але не дав
-Велі книжки. Велі засмутився. Потім Реймонд думав і думав. Тому він дав
-Велі книжку. Велі дуже зрадів.
+хотів книжку, однак не міг дістати її. Він сумував. Сказав Реймондові:
+«Дай мені, будь ласка, книжку». Реймонд міг дістати її. Хоча Реймонд
+узяв її, він не дав Велі книжки. Велі засмутився. Потім Реймонд довго
+думав, через це дав Велі книжку. Велі радів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -315,12 +315,11 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Фуміо була шапка. Уранці він прокинувся. Йому було холодно. Тож він
-одягнув шапку. Тепер йому було тепло. Тоді він поснідав.
+У Фуміо була шапка. Уранці він прокинувся. Йому було холодно, через це
+він одягнув шапку. Тепер йому було тепло. Він потім поснідав.
 ...
 > Підкажи, чому Фуміо одягнув шапку.
 < Бо Фуміо було холодно.
-...
 > Чи можна сказати, що Фуміо холодно?
 < Ні.
 ```

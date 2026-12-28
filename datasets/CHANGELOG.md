@@ -13,6 +13,30 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.24.0 - 2026-12-28
+
+Each fact in many forms, and stories put together from independent
+choices: two of the three paths against the wording gap of F33, where
+a fact asked as the records ask it is answered 40–44% of the time and
+asked another way 28–32%.
+
+- **Each fact and question in many forms**
+  ([#466](https://github.com/Nayjest/llm-training-corpus-nsm/pull/466)).
+  In `geography`, `about`, `known`, `logic` and the chat kinds built on
+  its predicates (`unknown`, `followup`, `form`, `hello`), `relation`
+  and `history`, a fact is said in one of several forms: another verb
+  («мешкає», "attends"), another construction, both directions of a
+  relation, a fact told in a two-person dialogue. A question asks any
+  slot, a choice of two, a follow-up with the place left out, or an
+  indirect request. Of 800 `unknown` records, 398 ended with «Де живе
+  X? — Невідомо.»; now 16 do.
+- **Sentences from independent choices**
+  ([#465](https://github.com/Nayjest/llm-training-corpus-nsm/pull/465)).
+  Stories and talks draw their rhythm, connectives, clause order, word
+  order and reported speech from a new `compose` section of each
+  `grammar.yaml`. Told 400 times, one scene gives three to five times
+  as many distinct texts as before.
+
 ## 0.23.0 - 2026-12-28
 
 Pretend records beyond geography, and a chat that says which languages
