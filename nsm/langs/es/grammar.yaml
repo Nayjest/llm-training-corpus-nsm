@@ -3336,7 +3336,8 @@
     next_bare: ["¿Y luego?", "¿Qué pasó después?"]
     when_bare: ["¿Cuándo?", "¿Y cuándo fue?"]
     purpose_bare: ["¿Para qué?", "¿Y para qué?"]
-    where_bare: "¿Y {theme}?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["¿Y {theme}?", "No, te pregunté por {theme_obj}."]
     # «Cuántas» is capitalized in `agree`, so every wording begins with it
     how_many: ["¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} en este momento?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} exactamente?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}, por cierto?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}? Recuérdamelo."]
     how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?
@@ -3604,7 +3605,9 @@
   followup:
     who: ["¿Quién {p}?", "¿Cuál de ellos {p}?", "¿Y quién {p}?"]
     and: ["¿Y {name}?", "¿Y qué hay de {name}?"]
-    else: ["¿Quién más?", "¿Y quién más?"]
+    else: ["¿Quién más?", "¿Y quién más?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["No, te pregunté por {name}.", "No, me refería a {name}.", "Perdón, quería saber de {name}.", "Ah, no, hablaba de {name}."]
     again: ["¿Alguien más?", "¿Y alguien más?"]
     nobody_else: Nadie más.
     # a fact said of someone the sentence before already said it of
@@ -3692,6 +3695,13 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, «¿Y {q}»
+    # (its own «¿» left off); which capital the chat named first or last
+    back: "¿Y {q}"
+    back_strip: "¿"
+    capital:
+      first: [["¿Qué capital dijiste primero?", "{city}."], ["¿Cuál fue la primera ciudad que nombraste?", "{city}."], ["¿Qué capital nombraste primero?", "{city}."]]
+      last: [["¿Qué capital dijiste al final?", "{city}."], ["¿Cuál fue la última ciudad que nombraste?", "{city}."], ["¿Qué capital nombraste por último?", "{city}."]]
     asked: [["¿Qué te pregunté?", "Me preguntaste: «{q}»"], ["¿Cuál fue mi pregunta?", "Tu pregunta fue: «{q}»"], ["¿Qué te acabo de preguntar?", "Me acabas de preguntar: «{q}»"], ["¿Qué te pregunté hace un momento?", "Me preguntaste: «{q}»"]]
     repeat: [["Repite.", "{a}"], ["Repítelo, por favor.", "{a}"], ["¿Puedes repetirlo?", "{a}"], ["Repite la respuesta.", "{a}"], ["Otra vez, ¿cuál era la respuesta?", "{a}"]]
     first: [["¿Qué te pregunté primero?", "Primero me preguntaste: «{q}»"], ["¿Cuál fue mi primera pregunta?", "Tu primera pregunta fue: «{q}»"], ["¿Qué te pregunté al principio?", "Al principio me preguntaste: «{q}»"]]

@@ -1,8 +1,10 @@
 """python -m unittest nsm.test_conversation
 
-Conversations switch topic: two or three records of other types, two in
+Conversations switch topic: two to four records of other types, two in
 a row never of one type, at most one a text; most open with a greeting
-and many close with thanks or goodbye. The full split is `nsm.validate`'s
+and many close with thanks or goodbye. Lever L4: some go back to their
+text at the end, two topics on, and some ask which capital came first or
+last; the validator finds either answered from the wrong turn. The full split is `nsm.validate`'s
 (`conversing`). Here we check the draw, the topics, the language of
 each turn and whether the validator detects a missing switch request.
 """
@@ -30,10 +32,59 @@ class Conversations(unittest.TestCase):
     def test_topics_switch(self) -> None:
         for c in self.made:
             kinds = [k for k, _ in c.topics]
-            self.assertIn(len(kinds), (2, 3))
+            self.assertIn(len(kinds), (2, 3, 4))
             self.assertTrue(all(a != b for a, b in zip(kinds, kinds[1:])), kinds)
             self.assertLessEqual(sum(k in conversation.TEXTS for k in kinds), 1)
         self.assertEqual({k for c in self.made for k, _ in c.topics}, set(conversation.TOPICS))
+
+    def test_longer_chats_keep_a_thread(self) -> None:
+        n = len(self.made)
+        self.assertTrue(0.05 * n < sum(len(c.topics) == 4 for c in self.made) < 0.3 * n)
+        backs = [c for c in self.made if c.back >= 0]
+        self.assertTrue(backs)
+        for c in backs:
+            kinds = [k for k, _ in c.topics]
+            text = next(i for i, k in enumerate(kinds) if k in ("followup", "unknown"))
+            self.assertGreaterEqual(len(kinds) - text - 1, 2, kinds)
+            self.assertEqual(c.switch, 0)
+        self.assertTrue(any(c.capital for c in self.made))
+
+    def test_the_end_goes_back_to_the_text(self) -> None:
+        lang = names.marked(Language.load("uk"))
+        raw = Language.load("uk")
+        for c in [c for c in self.made if c.back >= 0][:20]:
+            _, text = conversation._record(lang, c, None)
+            r = next(r for kind, r, _ in conversation.parts(lang, c) if kind in ("followup", "unknown"))
+            fact = r.facts[c.back % len(r.facts)]
+            lines = names.plain(raw, text).split("\n")
+            at = lines.index(names.plain(raw, conversation.back_lines(lang, r, c.back)[0]))
+            self.assertTrue(lines[at].startswith("> А "), lines[at])
+            self.assertEqual(lines[at + 1], "< " + ("Так." if fact.yes else "Ні."))
+
+    def test_which_capital_came_first(self) -> None:
+        lang = Language.load("en")
+        for c in [c for c in self.made if c.capital][:20]:
+            said = [(kind, r) for kind, r, _ in conversation.parts(lang, c)]
+            capitals = conversation.capitals_of(said)
+            self.assertGreaterEqual(len(capitals), 2)
+            asked, answer = conversation.capital_lines(lang, c.capital, c.capital_wording, capitals)
+            city = capitals[0] if c.capital == "first" else capitals[-1]
+            self.assertEqual(answer, f"< {lang.geography['cities'][city]['nom']}.")
+
+    def test_finds_the_thread_answered_from_the_wrong_turn(self) -> None:
+        lang = Language.load("uk")
+        made = [(c, text) for c, text in validate.records_of(conversation, lang) if c.back >= 0 or c.capital][:12]
+        wrong = []
+        for c, text in made:
+            lines = text.split("\n")
+            k = next(i for i in range(len(lines) - 1, 0, -1) if lines[i - 1].startswith(("> А ", "> Яку", "> Яке",
+                                                                                         "> Нагадай")))
+            lines[k] = "< Не знаю."
+            wrong.append((c, "\n".join(lines)))
+        with mock.patch.object(validate, "records_of", lambda module, lang, *more: wrong):
+            found = validate.conversing(lang)
+        # each changed chat found, once or more (a question about the chat after it reads the turn too)
+        self.assertEqual(len({f[f.index("«"):] for f in found}), len(made))
 
     def test_greetings_and_closers(self) -> None:
         n = len(self.made)

@@ -709,12 +709,15 @@ def unknown_ids(r) -> set[str]:
 
 def followup_ids(r) -> set[str]:
     """What a follow-up record says: its facts' predicates, its system
-    wording if it has one, that it asks who or yes-no, then refers back,
-    and that an answer is not known where the record says so."""
+    wording if it has one, that it asks who or yes-no, then refers back
+    (a correction, «Вибач, я про Мар'ям», says sorry too), and that an
+    answer is not known where the record says so."""
     from nsm.core import chatfacts
-    unknown = r.shape == "and" and chatfacts.said_of(r, r.other, r.pred) is None
+    same = r.shape in ("and", "correct")         # the same question of the other one
+    unknown = same and chatfacts.said_of(r, r.other, r.pred) is None
     return ({f"logic:{f.pred}" for f in r.facts}
-            | ({"ask:yesno"} if r.shape == "and" else {"ask:who", "ask:yesno"})
+            | ({"ask:yesno"} if same else {"ask:who", "ask:yesno"})
+            | ({"chat:sorry"} if r.shape == "correct" else set())
             | ({"logic:unknown"} if unknown else set())
             | ({"logic:rule"} if r.system[1] >= 0 else set()))
 
@@ -828,7 +831,7 @@ def conversation_ids(c) -> set[str]:
         ids |= ({r.id} if kind == "meaning" else sum_ids(r) if kind == "arithmetic"
                 else IDS[kind](r))
     return ids | (hello_ids(c.opening) if c.opening else set()) | (
-        hello_ids(c.closing) if c.closing else set())
+        hello_ids(c.closing) if c.closing else set()) | ({"geography:capital"} if c.capital else set())
 
 
 def form_ids(r) -> set[str]:

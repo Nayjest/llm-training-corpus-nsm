@@ -233,7 +233,7 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | `nsm.test_edges` | no leading or trailing whitespace in four generated records of every type in every language | 1 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text, including when names are replaced by markers and restored | 36 |
 | `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
-| `nsm.test_conversation` | topic selection, sampling, recall and requests to switch languages | 9 |
+| `nsm.test_conversation` | topic selection, sampling, recall, requests to switch languages, and the end that goes back to the text or asks which capital came first | 13 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers, the Graph pages with what they explain | 14 |

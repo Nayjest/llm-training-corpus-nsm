@@ -3280,7 +3280,8 @@
     next_bare: ["And then?", "What happened next?"]
     when_bare: ["When?", "And when was that?"]
     purpose_bare: ["What for?", "What was that for?"]
-    where_bare: "And {theme}?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["And {theme}?", "No, I meant {theme_obj}."]
     how_many: ["How many {theme:pl:kind} does {holder:nom} have?", "How many {theme:pl:kind} does {holder:nom} have now?", "Do you know how many {theme:pl:kind} {holder:nom} has?", "Can you count how many {theme:pl:kind} {holder:nom} has?"]
     how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
@@ -3556,7 +3557,9 @@
   followup:
     who: ["Who {p}?", "Which of them {p}?", "And who {p}?"]
     and: ["And {name}?", "What about {name}?"]
-    else: ["Who else?", "And who else?"]
+    else: ["Who else?", "And who else?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["No, I asked about {name}.", "No, I meant {name}.", "Sorry, I wanted to ask about {name}.", "Oh, I meant {name}."]
     again: ["Anyone else?", "Anybody else?"]
     nobody_else: Nobody else.
     # a fact said of someone the sentence before already said it of
@@ -3643,6 +3646,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, "And {q}";
+    # which capital the chat named first or last
+    back: "And {q}"
+    capital:
+      first: [["Which capital did you name first?", "{city}."], ["What was the first city you named?", "{city}."], ["Which capital came first?", "{city}."]]
+      last: [["Which capital did you name last?", "{city}."], ["What was the last city you named?", "{city}."], ["Which capital came last?", "{city}."]]
     asked: [["What did I ask?", "You asked: “{q}”"], ["What was my question?", "Your question was: “{q}”"], ["What did I just ask?", "You asked: “{q}”"], ["What was I asking about just now?", "You asked: “{q}”"]]
     repeat: [["Repeat that.", "{a}"], ["Say that again, please.", "{a}"], ["Can you repeat that?", "{a}"], ["Repeat the answer.", "{a}"], ["Once more, what was the answer?", "{a}"]]
     first: [["What did I ask first?", "First you asked: “{q}”"], ["What was my first question?", "Your first question was: “{q}”"], ["What did I ask at the start?", "At the start you asked: “{q}”"]]

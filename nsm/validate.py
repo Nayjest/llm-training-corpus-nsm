@@ -890,8 +890,8 @@ def _bare_follows(lang: Language, out: str) -> bool:
     happened next» or «А потім?», «А книжка?» after a «where»."""
     def pattern(found: str | list[str], slot: str) -> re.Pattern:
         """Any of a form's wordings (`Language._form`), its slot anything."""
-        return re.compile("(?:" + "|".join("> " + re.escape(t).replace(re.escape(slot), ".+")
-                                           for t in ([found] if isinstance(found, str) else found)) + ")")
+        return re.compile("(?:" + "|".join("> " + re.escape(t.replace("{theme_obj}", "{theme}")).replace(
+            re.escape(slot), ".+") for t in ([found] if isinstance(found, str) else found)) + ")")
 
     def listed(found) -> set[str]:
         return {f"> {v}" for v in ([found] if isinstance(found, str) else found)}
@@ -4614,6 +4614,9 @@ def chatted(lang: Language, kind: str) -> list[str]:
     and_by = {chatfacts.and_asked(lang, i, n): (i, n)
               for i in range(len(lang.names)) for n in range(2)} if "and" in g else {}
     else_by = {lang.fill(chatfacts.variant(g["else"], n)): n for n in range(2)} if "else" in g else {}
+    correct_by = {chatfacts.corrected(lang, i, n): (i, n)
+                  for i in range(len(lang.names)) for n in range(len(chatfacts.variant_list(g["correct"])))
+                  } if "correct" in g else {}
 
     # `hello`: every opening the grammar can say, every reply to it, and
     # every closer with each reply it may get
@@ -4817,17 +4820,20 @@ def chatted(lang: Language, kind: str) -> list[str]:
             plain = qa[0][2:] in plain_asks
             i, pred, _ = logic_asks.get(qa[0][2:]) or plain_asks[qa[0][2:]]
             then = qa[2][2:] if qa[2].startswith("> ") else ""
-            if i not in people or (then not in and_by and then not in else_by):
+            if i not in people or (then not in and_by and then not in else_by and then not in correct_by):
                 found.append(f"followup: not what the grammar says: «{text}»")
                 continue
             asked = people.index(i)
-            if then in and_by:
-                other, n = and_by[then]
+            if then in and_by or then in correct_by:
+                # «А Мар'ям?», or the user correcting whom they asked of:
+                # «Ні, я про Мар'ям.» — the same question of the other one
+                shape = "and" if then in and_by else "correct"
+                other, n = and_by[then] if then in and_by else correct_by[then]
                 if other not in people or other == i or len(qa) != 4 or len(people) != 2:
-                    found.append(f"followup: «and» not of the other one: «{text}»")
+                    found.append(f"followup: «{shape}» not of the other one: «{text}»")
                     continue
                 read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
-                                             shape="and", other=people.index(other), wording=n, plain=plain)
+                                             shape=shape, other=people.index(other), wording=n, plain=plain)
             else:
                 read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
                                              shape="else", again=len(qa) == 6, wording=else_by[then],
@@ -4839,6 +4845,29 @@ def chatted(lang: Language, kind: str) -> list[str]:
                         or (read.again and not chatfacts.also(read))):
                     found.append(f"followup: «who else» the facts do not answer: «{text}»")
                     continue
+        elif kind == "followup" and len(qa) == 6 and len(people) == 2:
+            # «Хто має собаку? — Іван. — Чи співає Мар'ям у хорі? — Так. —
+            # Чи ходить він до музичної школи?»: the pronoun is the first
+            # answer's, two turns back, and not the other one's
+            asked_who = who_asked.get(qa[0][2:]) if qa[0].startswith("> ") else None
+            name_at = who_answer(*asked_who, qa[1]) if asked_who else None
+            between = (logic_asks.get(qa[2][2:]) or plain_asks.get(qa[2][2:])) if qa[2].startswith("> ") else None
+            got = pronoun_asks.get(qa[4][2:]) if qa[4].startswith("> ") else None
+            if asked_who is None or name_at not in people or between is None or got is None \
+                    or between[0] not in people or between[0] == name_at:
+                found.append(f"followup: not what the grammar says: «{text}»")
+                continue
+            asked, other = people.index(name_at), people.index(between[0])
+            pred2, pronoun, _ = got
+            own = lang.pronouns["subj"][lang.names[name_at]["gender"]]
+            theirs = lang.pronouns["subj"][lang.names[between[0]]["gender"]]
+            if not alone(asked, asked_who[0]) or fact(asked, pred2) is None or fact(other, between[1]) is None \
+                    or pronoun != own or pronoun == theirs:
+                found.append(f"followup: the pronoun does not reach the first answer alone: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts, asked, pred=asked_who[0], pred2=pred2, system=system,
+                                         phrasing=asked_who[1], shape="back", other=other, between=between[1],
+                                         plain=qa[2][2:] in plain_asks)
         elif kind == "followup":
             asked_who = who_asked.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 and len(people) == 2 else None
             pred = asked_who[0] if asked_who else None
@@ -5251,9 +5280,21 @@ def conversing(lang: Language) -> list[str]:
     (`conversation.switched`) tells each topic from the switch on as a
     record of the other language, and asks for the switch with a
     request of this language and the other's reply, or not at all; its
-    question about the chat and its closer are in the other language."""
+    question about the chat and its closer are in the other language.
+
+    Lever L4: a chat may have four topics; a fact of its text of
+    people's facts asked again by name at the end, two topics or more
+    after it, answered from that text's facts; and which capital its
+    answers named first or last, answered from its `known` topic."""
     C = conversation_records
     marked = roster.marked(lang)
+    pools = C.drawn_in(marked)
+    # the texts of people's facts, read with their names, by text: what
+    # a question at the end may go back to
+    texts = {roster.plain(lang, told): r for kind in ("followup", "unknown") for r, told in pools[kind]}
+    knowns = [(roster.plain(lang, told), r) for r, told in pools["known"]]
+    capital_asks = {asked: (which, n) for which in C.CAPITALS
+                    for n, (asked, _) in enumerate(lang.conversation.get("capital", {}).get(which, []))}
     of: dict[str, str] = {}
     for code in Language.available():
         theirs = roster.marked(Language.load(code))
@@ -5291,6 +5332,26 @@ def conversing(lang: Language) -> list[str]:
             if C.recalled(last, *recall, lines[:-2]) != lines[-2:]:
                 found.append(f"conversation: a question about the chat answered otherwise: «{text}»")
             lines = lines[:-2]
+        # which capital the chat named first or last, from its `known` topics
+        if c.capital and len(lines) > 2 and lines[-2][2:] in capital_asks:
+            joined = "\n".join(lines[:-2])
+            said = sorted(((joined.find(told), k) for k, (told, _) in enumerate(knowns)
+                           if f"\n{told}\n" in f"\n{joined}\n"))
+            capitals = C.capitals_of([("known", knowns[k][1]) for _, k in said])
+            if len(capitals) < 2 or C.capital_lines(lang, *capital_asks[lines[-2][2:]], capitals) != lines[-2:]:
+                found.append(f"conversation: which capital came first or last answered otherwise: «{text}»")
+            lines = lines[:-2]
+        # a fact of the chat's text asked again at the end, two topics on
+        if c.back >= 0 and len(lines) > 2:
+            joined = "\n".join(lines[:-2])
+            back = [(told, r) for told, r in texts.items() if f"\n{told}\n" in f"\n{joined}\n"]
+            fits = [told for told, r in back for n in range(len(r.facts))
+                    if [roster.plain(lang, x) for x in C.back_lines(marked, r, n)] == lines[-2:]]
+            after = joined[joined.find(fits[0]) + len(fits[0]):].count("\n> ") if fits else 0
+            if not fits or after < 2:
+                found.append(f"conversation: a question at the end not of its text two topics before: «{text}»")
+            else:
+                lines = lines[:-2]
         # the other language's topics, told of its own people: read with
         # its slots' own names, as its records are
         if c.switch:
@@ -5306,10 +5367,10 @@ def conversing(lang: Language) -> list[str]:
             return [[of[part], *rest] for end in range(at + 1, len(lines) + 1)
                     if (part := "\n".join(lines[at:end])) in of for rest in splits(end)]
 
-        if not any(2 <= len(kinds) <= 3 and all(a != b for a, b in zip(kinds, kinds[1:]))
+        if not any(2 <= len(kinds) <= 4 and all(a != b for a, b in zip(kinds, kinds[1:]))
                    and sum(k in conversation_records.TEXTS for k in kinds) <= 1
                    for kinds in splits(0)):
-            found.append(f"conversation: not two or three records of other types: «{text}»")
+            found.append(f"conversation: not two to four records of other types: «{text}»")
     return found
 
 

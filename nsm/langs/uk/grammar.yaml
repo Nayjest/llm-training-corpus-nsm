@@ -3450,7 +3450,8 @@
     next_bare: ["А потім?", "Що було далі?"]
     when_bare: ["А коли?", "Коли це було?"]
     purpose_bare: ["Навіщо?", "А навіщо?"]
-    where_bare: "А {theme}?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["А {theme}?", "Ні, я про {theme_obj}."]
     how_many: ["Скільки {theme:genpl:kind} в {holder:genp}?", "Скільки {theme:genpl:kind} тепер в {holder:genp}?", "Цікаво, скільки {theme:genpl:kind} в {holder:genp}?", "Можеш сказати, скільки {theme:genpl:kind} в {holder:genp}?", "Підкажи, скільки {theme:genpl:kind} в {holder:genp}."]
     how_many_at: Скільки {theme:genpl:kind} {place:at}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
@@ -3711,7 +3712,9 @@
   followup:
     who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
-    else: ["А хто ще?", "Хто ще?"]
+    else: ["А хто ще?", "Хто ще?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["Ні, я про {obj}.", "Ні, я питав про {obj}.", "Вибач, я хотів дізнатися про {obj}.", "Ой, я мав на увазі {obj}."]
     again: ["А ще?", "Ще хтось?"]
     nobody_else: Більше ніхто.
     # a fact said of someone the sentence before already said it of
@@ -3800,6 +3803,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, «А {q}»;
+    # which capital the chat named first or last
+    back: "А {q}"
+    capital:
+      first: [["Яку столицю ти назвав першою?", "{city:acc}."], ["Яке місто ти назвав першим?", "Першим я назвав {city:acc}."], ["Нагадай, яка столиця була першою?", "{city}."]]
+      last: [["Яку столицю ти назвав останньою?", "{city:acc}."], ["Яке місто ти назвав останнім?", "Останнім я назвав {city:acc}."], ["А яка столиця була останньою?", "{city}."]]
     asked: [["Що я спитав?", "Ти спитав: «{q}»"], ["Що я спитала?", "Ти спитала: «{q}»"], ["Яке було моє запитання?", "Твоє запитання було: «{q}»"], ["А що я щойно спитав?", "Ти щойно спитав: «{q}»"]]
     repeat: [["Повтори.", "{a}"], ["Повтори, будь ласка.", "{a}"], ["Ще раз, будь ласка.", "{a}"], ["Повтори відповідь.", "{a}"], ["Ще раз, яка відповідь?", "{a}"]]
     first: [["Про що я спитав спочатку?", "Спочатку ти спитав: «{q}»"], ["Що я спитала першим?", "Першим ти спитала: «{q}»"], ["Яке було моє перше запитання?", "Твоє перше запитання було: «{q}»"]]

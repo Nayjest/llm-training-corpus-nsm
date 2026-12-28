@@ -838,6 +838,33 @@ with «теж», "too", "either", «también», «tampoco», «też»: «Вол�
 Жиздюк теж говорить французькою», not the same words twice. Each shape has 240 records per
 language.
 
+Two shapes keep a thread a turn longer (lever L4 of the
+[dialogue proposal](proposals/dialogue.md)). **Correct:** drawn as
+*and*, but the user corrects whom they asked of, «Ні, я про Уляну.»,
+«Вибач, я хотів дізнатися про Уляну.», and the same question is
+answered of the other person. **Back:** who has it, then a yes-no of
+the other person by name, then a question with the first person's
+pronoun. The two are of different genders, so the pronoun reaches two
+turns back to one person only:
+
+```text
+Тетяна грає за футбольну команду. Уляна не розмовляє французькою.
+> Чи грає Тетяна у футбольній команді?
+< Так.
+> Вибач, я хотів дізнатися про Уляну.
+< Невідомо.
+```
+
+```text
+Марічка не живе біля моря й не має собаки. Василь не грає у футбольній команді, але тримає собаку.
+> Хто з них має собаку?
+< Василь.
+> Чи живе Марічка біля моря?
+< Ні.
+> Чи виступає він за футбольну команду?
+< Ні.
+```
+
 **Form.** An instruction about the answer's form opens the record —
 the system's part — and the question is asked in that form: one word,
 a full sentence, or так чи ні:
@@ -1131,6 +1158,31 @@ of each kind in every language (`WORDINGS`):
 < Sunday.
 > What did you say?
 < I said: “Sunday.”
+```
+
+Longer chats keep a thread (lever L4). Three in ten have a topic more,
+up to four. Where a text of people's facts has two topics or more after
+it, half go back to it at the end, a fact of that text asked again by
+name: «А чи співає Дарина в хорі?». And some chats whose `known` topic
+names two capitals ask which came first or last, «Яку столицю ти назвав
+першою?» — «Ліму.»:
+
+```text
+> Який день іде перед неділею?
+< Субота.
+Христина не читає щодня. Дарина співає в хорі.
+> Чи читає Христина кожного дня?
+< Ні.
+> А Дарина?
+< Невідомо.
+> Столицею якої країни є Анкара?
+< Туреччини.
+> Що означає слово «малювати»?
+< Хтось щось робить рукою на чомусь. Через це після цього в цьому місці є щось. Коли люди бачать це, вони можуть думати про щось інше.
+> А чи співає Дарина в хорі?
+< Так.
+> Бувай!
+< Бувай!
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts

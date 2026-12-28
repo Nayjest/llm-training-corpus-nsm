@@ -57,9 +57,15 @@ class ChatFacts(unittest.TestCase):
                     elif kind == "unknown":
                         self.assertEqual(len(answers), 1)
                         self.assertIn(answers[0], unknown_answers(lang, r))
+                    elif kind == "followup" and r.shape == "back":
+                        # who, then the other one by name, then the first by their pronoun
+                        self.assertEqual(answers[0], chatfacts.who_said(lang, r, r.people[r.asked])[1])
+                        self.assertEqual(answers[1], chatfacts.yes_no(lang, chatfacts.said_of(r, r.other, r.between)))
+                        self.assertEqual(answers[2], chatfacts.yes_no(lang, chatfacts.fact_of(r, r.asked, r.pred2).yes))
+                        self.assertNotEqual(chatfacts.gender(r.people[r.asked]), chatfacts.gender(r.people[r.other]))
                     elif kind == "followup" and r.shape:
                         self.assertEqual(answers[0], chatfacts.yes_no(lang, chatfacts.said_of(r, r.asked, r.pred)))
-                        if r.shape == "and":
+                        if r.shape in ("and", "correct"):
                             self.assertEqual(answers[1], chatfacts.yes_no(lang, chatfacts.said_of(r, r.other, r.pred)))
                         else:
                             more = chatfacts.also(r)
@@ -83,8 +89,8 @@ class ChatFacts(unittest.TestCase):
         made = chatfacts.made("followup")
         self.assertEqual(Counter(r.shape for r in made), {s: chatfacts.RECORDS for s in chatfacts.SHAPES})
         # «А Мар'ям?»: yes, no and not said, about a third each
-        others = Counter(chatfacts.said_of(r, r.other, r.pred) for r in made if r.shape == "and")
-        third = chatfacts.RECORDS / 3
+        others = Counter(chatfacts.said_of(r, r.other, r.pred) for r in made if r.shape in ("and", "correct"))
+        third = 2 * chatfacts.RECORDS / 3
         self.assertTrue(all(0.75 * third < n < 1.25 * third for n in others.values()) and len(others) == 3, others)
         # «А хто ще?»: a name or nobody, about half each; «А ще?» only after a name
         named = [bool(chatfacts.also(r)) for r in made if r.shape == "else"]
@@ -160,6 +166,23 @@ class ChatFacts(unittest.TestCase):
         self.assertTrue(all(n > 50 for n in forms.values()))
 
 
+class Thread(unittest.TestCase):
+    def test_finds_a_correction_or_a_pronoun_back_answered_otherwise(self) -> None:
+        from unittest import mock
+        from nsm import validate
+        from nsm.core import followup
+        lang = Language.load("uk")
+        made = [(r, t) for r, t in validate.records_of(followup, lang) if r.shape in ("correct", "back")][::40]
+        flipped = []
+        for r, t in made:
+            lines = t.split("\n")
+            lines[-1] = "< Ні." if lines[-1] != "< Ні." else "< Так."
+            flipped.append((r, "\n".join(lines)))
+        with mock.patch.object(validate, "records_of", lambda module, lang, *more: flipped):
+            found = validate.chatted(lang, "followup")
+        self.assertEqual(len(found), len(made))
+
+
 class Phrasing(unittest.TestCase):
     """Facts said as a chat says them, and questions in several wordings."""
 
@@ -182,7 +205,8 @@ class Phrasing(unittest.TestCase):
 
     def test_a_yes_no_with_no_chy(self) -> None:
         lang = Language.load("pl")
-        texts = [t for r, t in chatfacts.records(lang, "followup") if r.plain and r.shape]
+        # `back`'s last question has a pronoun, which takes «czy»
+        texts = [t for r, t in chatfacts.records(lang, "followup") if r.plain and r.shape and r.shape != "back"]
         self.assertTrue(texts and all("\n> Czy " not in t for t in texts))
 
     def test_every_allowed_reply_is_in_the_table(self) -> None:
