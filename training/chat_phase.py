@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import math
+import random
 import time
 
 from training import common
@@ -52,6 +53,11 @@ def lr_schedule(lr: float, steps: int, warmup: int = WARMUP):
     return at
 
 
+def replay_sample(records, seed: int, lang: str, count: int):
+    """Same language-specific draws for encoded records and for standalone text."""
+    return random.Random(f"chat-replay:{seed}:{lang}").sample(records, count)
+
+
 def main() -> None:
     from transformers import Qwen3ForCausalLM
 
@@ -64,6 +70,9 @@ def main() -> None:
     ap.add_argument("--steps", type=int, help=f"instead of {SHARE:.0%} of the run's own steps")
     ap.add_argument("--lr", type=float, default=2e-4, help="the peak learning rate")
     ap.add_argument("--smoke", action="store_true", help="20 steps on a sliver of the data, into runs/_smoke/")
+    ap.add_argument("--batch", type=int, help="override the source batch size for this phase")
+    ap.add_argument("--replay-per-language", type=int, help="draw this many training records per language")
+    ap.add_argument("--instruction-rate", type=float, help="try a fresh instruction in this fraction of chat rows")
     ap.add_argument("--force", action="store_true", help="replace a run of the same name")
     a = ap.parse_args()
 
@@ -74,7 +83,24 @@ def main() -> None:
     if not weights.exists():
         raise SystemExit(f"no {weights}: the run's weights are not on this machine")
     cfg, t, m = src["config"], src["config"]["train"], src["config"]["model"]
+    if a.batch is not None:
+        if a.batch < 1:
+            ap.error("--batch must be positive")
+        t = dict(t, batch=a.batch)
+    if a.replay_per_language is not None and a.replay_per_language < 1:
+        ap.error("--replay-per-language must be positive")
     langs = src["dataset"]["languages"]
+    # A finished model has already had its bounded refinement. Never extend
+    # that dose to a whole new chat phase merely by inheriting the rate.
+    if a.instruction_rate is not None:
+        rate = common.instruction_rate({"chat": {"enabled": True, "instruction_rate": a.instruction_rate}})
+    else:
+        rate = 0.0 if (cfg.get("chat") or {}).get("refinement") else common.instruction_rate(cfg)
+    tag = f"-instructions{rate}" if rate else ""
+    if a.batch:
+        tag += f"-b{a.batch}"
+    if a.replay_per_language:
+        tag += f"-r{a.replay_per_language}"
     dataset = common.dataset(langs)
     version = dataset["version"]
     if version != src["dataset"]["version"]:
@@ -88,7 +114,7 @@ def main() -> None:
     if steps < 1:
         raise SystemExit("--steps must be at least 1")
 
-    run_id = f"{dt.date.today().isoformat()}_{cfg['name']}-chat_d{version}_s{src['seed']}"
+    run_id = f"{dt.date.today().isoformat()}_{cfg['name']}-chat{tag}_d{version}_s{src['seed']}"
     folder = (SMOKE if a.smoke else RUNS) / run_id
     ckpt = CHECKPOINTS / ("_smoke" if a.smoke else "") / run_id
     if (folder / "run.json").exists() and not a.force:
@@ -100,8 +126,14 @@ def main() -> None:
 
     print(f"{run_id}: from {a.run}, reading the datasets {version} with {tok_name}", flush=True)
     types = {lang: data.types(lang) for lang in langs}
-    train_recs = data.fitting([r for lang in langs for r in data.encode(tok, lang, "train", types[lang])],
-                              m["context"])
+    train_recs = []
+    for lang in langs:
+        texts = common.records(lang, "train")
+        if a.replay_per_language:
+            if a.replay_per_language > len(texts):
+                ap.error(f"--replay-per-language exceeds the {lang} training split")
+            texts = replay_sample(texts, src["seed"], lang, a.replay_per_language)
+        train_recs.extend(data.fitting(data.encode(tok, lang, "train", types[lang], texts), m["context"]))
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
     sets.update({(lang, "train"): [r for r in train_recs if r.lang == lang][::20] for lang in langs})
@@ -116,7 +148,7 @@ def main() -> None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
     info = {
         "id": run_id, "status": "running", "smoke": a.smoke, "from": a.run,
-        "config": {**cfg, "name": f"{cfg['name']}-chat",
+        "config": {**cfg, "train": t, "name": f"{cfg['name']}-chat{tag}",
                    "chat": {"enabled": True, "steps": steps, "lr": a.lr, "warmup": WARMUP,
                             "schedule": "cosine", "on_top_of": a.run}},
         "seed": src["seed"], "parameters": src["parameters"],
@@ -126,6 +158,10 @@ def main() -> None:
         "git": {k: v for k, v in git.items() if k != "diff"}, "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
+    if a.replay_per_language:
+        info["config"]["chat"]["replay_per_language"] = a.replay_per_language
+    if rate:
+        info["config"]["chat"]["instruction_rate"] = rate
     write_json(folder / "run.json", info)
 
     def eval_row(step: int) -> dict:
@@ -136,8 +172,12 @@ def main() -> None:
     before = eval_row(0)
     before_chat = chat_evaluation(model, sets, tok, eos, m["context"])
     start = time.perf_counter()
+    stats = {}
     chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], src["seed"] + 7919,
-                                    steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0)
+                                    steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0,
+                                    instruction_rate=rate, languages=langs, instruction_stats=stats)
+    if stats:
+        info["dataset"]["chat_instructions"] = stats
     seconds = time.perf_counter() - start
     export(model, ckpt / "final")
     hf_tokenizer(tok, chat=True).save_pretrained(ckpt / "final")
