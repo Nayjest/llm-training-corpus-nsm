@@ -1228,11 +1228,45 @@ question:
 
 The value the text gives is another the world holds for the same fact,
 so it is never the world's own. Each fact of each place is told twice,
-in frames and wordings drawn by the fact. The grammar's `pretend`
-section says the stories, the facts, the questions and the turn to the
-world; a language with none has no such records. `nsm.validate` finds
-the fact and the place by the question, the text's value by the frame,
-and both answers again.
+in frames and wordings drawn by the fact.
+
+Two more families take the two sources beyond geography. The science
+records' world turned around: a thing that is not alive is alive, grows
+or needs water; a living one does not grow or need water; a thing does
+the opposite of what its material does. The question about the text is
+a yes or no, of the fact told or of its opposite (what floats does not
+sink), and the world answers it as the science records' world says:
+
+```text
+У казці, яку розповіла бабуся, стіл тоне.
+> Чи плаває стіл у цій казці?
+< Ні.
+> А насправді?
+< Так, стіл плаває.
+```
+
+Each such fact is told four times, and once of the four as the world
+says it («стіл не тоне»), so the world's answer is not merely the
+text's turned over. And a pet named as a capital is where the text puts it,
+while the city is where the world does:
+
+```text
+Кота звуть Каїр. Зараз Каїр лежить на ліжку.
+> Де зараз Каїр?
+< На ліжку.
+> А де місто Каїр?
+< В Африці.
+```
+
+Each capital names a pet twice. The bench's grounding probe names a pet
+and people after Tokyo, Sofia, Kingston and Santiago, and makes a metal
+key float or live in a story; those stay out of the records, so the
+probe asks what no record shows. The grammar's `pretend` section says
+the stories, the facts, the questions and the turns to the world, and
+its `science` and `named` the two families; a language with none has
+no such records, and one without a family has none of that family.
+`nsm.validate` finds the family, the fact and the place or thing by the
+question, what the text tells by the frame, and both answers again.
 
 ## Relations
 

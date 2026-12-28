@@ -4346,3 +4346,27 @@
       language: ["Якою мовою говорять {city:in} {story}?", "Як говорять люди {city:in} {story}?"]
     # the turn to the world, answered as the bare question is
     real: ["А насправді?", "А як насправді?", "А в житті?"]
+    # the science world turned around (core/pretend.py): `facts` — each
+    # fact `is` and `not` as the world says it of a thing, its `ask` of the
+    # text, `answer` of the text, `real` of the world
+    science:
+      told: ["{tell} {clause}."]
+      facts:
+        alive: {is: "{thing} {alive}", not: "{thing} {not_alive}", ask: ["Чи {alive} {thing} {story}?", "Чи правда, що {story} {thing} {alive}?"]}
+        grow: {is: "{thing} росте", not: "{thing} не росте", ask: ["Чи росте {thing} {story}?", "Чи правда, що {story} {thing} росте?"]}
+        water: {is: "{thing} потребує води", not: "{thing} не потребує води", ask: ["Чи потребує {thing} води {story}?", "Чи правда, що {story} {thing} потребує води?"]}
+        floats: {is: "{thing} плаває", not: "{thing} не плаває", ask: ["Чи плаває {thing} {story}?", "Чи правда, що {story} {thing} плаває?"]}
+        sinks: {is: "{thing} тоне", not: "{thing} не тоне", ask: ["Чи тоне {thing} {story}?", "Чи правда, що {story} {thing} тоне?"]}
+        breaks: {is: "{thing} легко б'ється", not: "{thing} не б'ється", ask: ["Чи легко б'ється {thing} {story}?", "Чи правда, що {story} {thing} легко б'ється?"]}
+      answer: {yes: "Так.", no: "Ні."}
+      real: {yes: "Так, {clause}.", no: "Ні, {clause}."}
+    # a pet named as a capital: where the text puts it, and the city
+    named:
+      told:
+        cat: ["Кота звуть {name}. Зараз {name} {does} {place}.", "Кіт, якого звуть {name}, {does} {place}.", "Удома живе кіт на ім'я {name}. Зараз {name} {does} {place}."]
+        dog: ["Пса звуть {name}. Зараз {name} {does} {place}.", "Пес, якого звуть {name}, {does} {place}.", "Удома живе пес на ім'я {name}. Зараз {name} {does} {place}."]
+      does: ["спить", "лежить", "сидить"]
+      # the places of PLACES, in its order
+      places: ["під столом", "на стільці", "на ліжку", "біля дверей", "у кошику", "на підлозі"]
+      where: ["Де {name}?", "Де зараз {name}?"]
+      city: ["А де місто {name}?", "А місто {name}?"]

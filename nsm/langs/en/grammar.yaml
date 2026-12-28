@@ -4215,3 +4215,29 @@
       language: ["What language did people speak {city:in} {story}?", "What did people speak {city:in} {story}?"]
     # the turn to the world, answered as the bare question is
     real: ["And in real life?", "And really?", "And in fact?"]
+    # the science world turned around (core/pretend.py): `facts` — each
+    # fact `is` and `not` as the world says it of a thing, `was` and
+    # `was_not` as the text tells it, its `ask` of the text; `answer` of
+    # the text, `real` of the world
+    science:
+      article: {text: {m: a, f: a, n: a}, asked: {m: the, f: the, n: the}}
+      told: ["{tell} {clause}."]
+      facts:
+        alive: {is: "{thing} is alive", not: "{thing} is not alive", was: "{thing} was alive", was_not: "{thing} was not alive", ask: ["Was {thing} alive {story}?", "Is it true that {thing} was alive {story}?"]}
+        grow: {is: "{thing} grows", not: "{thing} does not grow", was: "{thing} grew", was_not: "{thing} did not grow", ask: ["Did {thing} grow {story}?", "Is it true that {thing} grew {story}?"]}
+        water: {is: "{thing} needs water", not: "{thing} does not need water", was: "{thing} needed water", was_not: "{thing} did not need water", ask: ["Did {thing} need water {story}?", "Is it true that {thing} needed water {story}?"]}
+        floats: {is: "{thing} floats", not: "{thing} does not float", was: "{thing} floated", was_not: "{thing} did not float", ask: ["Did {thing} float {story}?", "Is it true that {thing} floated {story}?"]}
+        sinks: {is: "{thing} sinks", not: "{thing} does not sink", was: "{thing} sank", was_not: "{thing} did not sink", ask: ["Did {thing} sink {story}?", "Is it true that {thing} sank {story}?"]}
+        breaks: {is: "{thing} breaks easily", not: "{thing} does not break easily", was: "{thing} broke easily", was_not: "{thing} never broke", ask: ["Did {thing} break easily {story}?", "Is it true that {thing} broke easily {story}?"]}
+      answer: {yes: "Yes.", no: "No."}
+      real: {yes: "Yes, {clause}.", no: "No, {clause}."}
+    # a pet named as a capital: where the text puts it, and the city
+    named:
+      told:
+        cat: ["The cat's name is {name}. Now {name} is {does} {place}.", "A cat called {name} is {does} {place}.", "At home there is a cat called {name}. Now {name} is {does} {place}."]
+        dog: ["The dog's name is {name}. Now {name} is {does} {place}.", "A dog called {name} is {does} {place}.", "At home there is a dog called {name}. Now {name} is {does} {place}."]
+      does: ["sleeping", "lying", "sitting"]
+      # the places of PLACES, in its order
+      places: ["under the table", "on the chair", "on the bed", "by the door", "in the basket", "on the floor"]
+      where: ["Where is {name}?", "Where is {name} now?"]
+      city: ["And where is the city of {name}?", "And the city of {name}?"]

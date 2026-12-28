@@ -4330,3 +4330,27 @@
       language: ["W jakim języku mówi się {city:in} {story}?", "Jakim językiem mówią ludzie {city:in} {story}?"]
     # the turn to the world, answered as the bare question is
     real: ["A naprawdę?", "A w rzeczywistości?", "A jak jest naprawdę?"]
+    # świat nauki na odwrót (core/pretend.py): `facts` — każdy fakt `is`
+    # i `not`, jak mówi go świat o rzeczy, jego `ask` o tekst; `answer`
+    # z tekstu, `real` ze świata
+    science:
+      told: ["{tell} {clause}."]
+      facts:
+        alive: {is: "{thing} jest {alive}", not: "{thing} nie jest {alive}", ask: ["Czy {thing} jest {alive} {story}?", "Czy to prawda, że {story} {thing} jest {alive}?"]}
+        grow: {is: "{thing} rośnie", not: "{thing} nie rośnie", ask: ["Czy {thing} rośnie {story}?", "Czy to prawda, że {story} {thing} rośnie?"]}
+        water: {is: "{thing} potrzebuje wody", not: "{thing} nie potrzebuje wody", ask: ["Czy {thing} potrzebuje wody {story}?", "Czy to prawda, że {story} {thing} potrzebuje wody?"]}
+        floats: {is: "{thing} pływa", not: "{thing} nie pływa", ask: ["Czy {thing} pływa {story}?", "Czy to prawda, że {story} {thing} pływa?"]}
+        sinks: {is: "{thing} tonie", not: "{thing} nie tonie", ask: ["Czy {thing} tonie {story}?", "Czy to prawda, że {story} {thing} tonie?"]}
+        breaks: {is: "{thing} łatwo się tłucze", not: "{thing} się nie tłucze", ask: ["Czy {thing} łatwo się tłucze {story}?", "Czy to prawda, że {story} {thing} łatwo się tłucze?"]}
+      answer: {yes: "Tak.", no: "Nie."}
+      real: {yes: "Tak, {clause}.", no: "Nie, {clause}."}
+    # zwierzę nazwane jak stolica: gdzie stawia je tekst, i miasto
+    named:
+      told:
+        cat: ["Kot ma na imię {name}. Teraz {name} {does} {place}.", "Kot, który ma na imię {name}, {does} {place}.", "W domu mieszka kot o imieniu {name}. Teraz {name} {does} {place}."]
+        dog: ["Pies ma na imię {name}. Teraz {name} {does} {place}.", "Pies, który ma na imię {name}, {does} {place}.", "W domu mieszka pies o imieniu {name}. Teraz {name} {does} {place}."]
+      does: ["śpi", "leży", "siedzi"]
+      # the places of PLACES, in its order
+      places: ["pod stołem", "na krześle", "na łóżku", "przy drzwiach", "w koszyku", "na podłodze"]
+      where: ["Gdzie jest {name}?", "Gdzie teraz jest {name}?"]
+      city: ["A gdzie leży miasto {name}?", "A miasto {name}?"]

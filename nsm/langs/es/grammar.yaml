@@ -4268,3 +4268,29 @@
       language: ["¿Qué idioma se hablaba {city:in} {story}?", "¿Qué idioma hablaba la gente {city:in} {story}?"]
     # the turn to the world, answered as the bare question is
     real: ["¿Y en realidad?", "¿Y en la vida real?", "¿Y en el mundo real?"]
+    # el mundo de las ciencias al revés (core/pretend.py): `facts` — cada
+    # hecho `is` y `not` como lo dice el mundo de una cosa, `was` y
+    # `was_not` como lo cuenta el texto, su `ask` del texto; `answer` del
+    # texto, `real` del mundo
+    science:
+      article: {text: {m: un, f: una}, asked: {m: el, f: la}, real: {m: el, f: la}}
+      told: ["{tell} {clause}."]
+      facts:
+        alive: {is: "{thing} está {alive}", not: "{thing} no está {alive}", was: "{thing} estaba {alive}", was_not: "{thing} no estaba {alive}", ask: ["¿Estaba {thing} {alive} {story}?", "{story}, ¿estaba {thing} {alive}?"]}
+        grow: {is: "{thing} crece", not: "{thing} no crece", was: "{thing} crecía", was_not: "{thing} no crecía", ask: ["¿Crecía {thing} {story}?", "{story}, ¿crecía {thing}?"]}
+        water: {is: "{thing} necesita agua", not: "{thing} no necesita agua", was: "{thing} necesitaba agua", was_not: "{thing} no necesitaba agua", ask: ["¿Necesitaba agua {thing} {story}?", "{story}, ¿necesitaba agua {thing}?"]}
+        floats: {is: "{thing} flota", not: "{thing} no flota", was: "{thing} flotaba", was_not: "{thing} no flotaba", ask: ["¿Flotaba {thing} {story}?", "{story}, ¿flotaba {thing}?"]}
+        sinks: {is: "{thing} se hunde", not: "{thing} no se hunde", was: "{thing} se hundía", was_not: "{thing} no se hundía", ask: ["¿Se hundía {thing} {story}?", "{story}, ¿se hundía {thing}?"]}
+        breaks: {is: "{thing} se rompe fácilmente", not: "{thing} no se rompe fácilmente", was: "{thing} se rompía fácilmente", was_not: "{thing} nunca se rompía", ask: ["¿Se rompía fácilmente {thing} {story}?", "{story}, ¿se rompía fácilmente {thing}?"]}
+      answer: {yes: "Sí.", no: "No."}
+      real: {yes: "Sí, {clause}.", no: "No, {clause}."}
+    # una mascota con el nombre de una capital: dónde la pone el texto, y la ciudad
+    named:
+      told:
+        cat: ["El gato se llama {name}. Ahora {name} {does} {place}.", "Un gato que se llama {name} {does} {place}.", "En casa vive un gato que se llama {name}. Ahora {name} {does} {place}."]
+        dog: ["El perro se llama {name}. Ahora {name} {does} {place}.", "Un perro que se llama {name} {does} {place}.", "En casa vive un perro que se llama {name}. Ahora {name} {does} {place}."]
+      does: ["duerme", "está tumbado", "está sentado"]
+      # the places of PLACES, in its order
+      places: ["debajo de la mesa", "en la silla", "en la cama", "junto a la puerta", "en la cesta", "en el suelo"]
+      where: ["¿Dónde está {name}?", "¿Dónde está {name} ahora?"]
+      city: ["¿Y dónde está la ciudad de {name}?", "¿Y la ciudad de {name}?"]
