@@ -1,0 +1,147 @@
+runs:
+  - name: sat-l0-base
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 0 base experiments/confirm_sat/results/l0-base
+    results: experiments/confirm_sat/results/l0-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l0-sat
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 0 sat experiments/confirm_sat/results/l0-sat
+    results: experiments/confirm_sat/results/l0-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l0-rate
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 0 rate experiments/confirm_sat/results/l0-rate
+    results: experiments/confirm_sat/results/l0-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m0-base
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 0 base experiments/confirm_sat/results/m0-base
+    results: experiments/confirm_sat/results/m0-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m0-sat
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 0 sat experiments/confirm_sat/results/m0-sat
+    results: experiments/confirm_sat/results/m0-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m0-rate
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 0 rate experiments/confirm_sat/results/m0-rate
+    results: experiments/confirm_sat/results/m0-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s0-base
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 0 base experiments/confirm_sat/results/s0-base
+    results: experiments/confirm_sat/results/s0-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s0-sat
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 0 sat experiments/confirm_sat/results/s0-sat
+    results: experiments/confirm_sat/results/s0-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s0-rate
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 0 rate experiments/confirm_sat/results/s0-rate
+    results: experiments/confirm_sat/results/s0-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l1-base
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 1 base experiments/confirm_sat/results/l1-base
+    results: experiments/confirm_sat/results/l1-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l1-sat
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 1 sat experiments/confirm_sat/results/l1-sat
+    results: experiments/confirm_sat/results/l1-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l1-rate
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 1 rate experiments/confirm_sat/results/l1-rate
+    results: experiments/confirm_sat/results/l1-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m1-base
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 1 base experiments/confirm_sat/results/m1-base
+    results: experiments/confirm_sat/results/m1-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m1-sat
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 1 sat experiments/confirm_sat/results/m1-sat
+    results: experiments/confirm_sat/results/m1-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m1-rate
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 1 rate experiments/confirm_sat/results/m1-rate
+    results: experiments/confirm_sat/results/m1-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s1-base
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 1 base experiments/confirm_sat/results/s1-base
+    results: experiments/confirm_sat/results/s1-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s1-sat
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 1 sat experiments/confirm_sat/results/s1-sat
+    results: experiments/confirm_sat/results/s1-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s1-rate
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 1 rate experiments/confirm_sat/results/s1-rate
+    results: experiments/confirm_sat/results/s1-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l2-base
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 2 base experiments/confirm_sat/results/l2-base
+    results: experiments/confirm_sat/results/l2-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l2-sat
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 2 sat experiments/confirm_sat/results/l2-sat
+    results: experiments/confirm_sat/results/l2-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-l2-rate
+    weight: 1.85
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run l 2 rate experiments/confirm_sat/results/l2-rate
+    results: experiments/confirm_sat/results/l2-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m2-base
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 2 base experiments/confirm_sat/results/m2-base
+    results: experiments/confirm_sat/results/m2-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m2-sat
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 2 sat experiments/confirm_sat/results/m2-sat
+    results: experiments/confirm_sat/results/m2-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-m2-rate
+    weight: 1.32
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run m 2 rate experiments/confirm_sat/results/m2-rate
+    results: experiments/confirm_sat/results/m2-rate
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s2-base
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 2 base experiments/confirm_sat/results/s2-base
+    results: experiments/confirm_sat/results/s2-base
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s2-sat
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 2 sat experiments/confirm_sat/results/s2-sat
+    results: experiments/confirm_sat/results/s2-sat
+    languages: [de, en, es, fr, pl, uk]
+  - name: sat-s2-rate
+    weight: 1
+    command: TORCHINDUCTOR_COMPILE_THREADS=2 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 RAYON_NUM_THREADS=4 python -u -m experiments.confirm_sat.run s 2 rate experiments/confirm_sat/results/s2-rate
+    results: experiments/confirm_sat/results/s2-rate
+    languages: [de, en, es, fr, pl, uk]
+machines: 18
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
+max_price: 0.29
+price_slack: 0.03
+budget: 6.45
+max_hours: 2.4
+boot_minutes: 8
+pull_minutes: 7
+linger_minutes: 20
+offer: {cpu_cores: 4, inet_down: 500, disk: 20}

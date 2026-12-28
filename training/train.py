@@ -127,10 +127,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib.util
 import json
 import math
 import random
 import shutil
+import sys
 import time
 import tomllib
 from pathlib import Path
@@ -141,6 +143,34 @@ import torch.nn.functional as F
 from training import books, common, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
+
+
+def text_decoder(model, steps):
+    """Compile the fixed-shape text pass only. Keep state, export and decoding eager."""
+    # The longest measured median break-even was 1,872 steps. Leave room
+    # for cold compilation and skip the last short batch of each epoch.
+    if (steps < 2500 or device_of(model).type != "cuda" or model.config.model_type != "nsm_value_gated"
+            or sys.platform != "linux" or not torch.cuda.is_bf16_supported(including_emulation=False)
+            or importlib.util.find_spec("triton") is None):
+        return model.model
+    return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
+
+
+def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
+    """The variable-length head and loss stay outside the fixed decoder graph."""
+    labels = batch.masked_fill(batch < 0, -100)
+    # The instruction window can end inside this batch. Keep the remaining
+    # rows intact and include prompt tokens in the decoder's context.
+    if instruction_mask is not None:
+        labels[:len(instruction_mask)].masked_fill_(~instruction_mask, -100)
+    ids = batch.masked_fill(batch < 0, eos)
+    with autocast(batch.device):
+        forward = decoder if len(batch) == batch_size else model.model
+        hidden = forward(input_ids=ids, use_cache=False).last_hidden_state
+        targets = labels[:, 1:]
+        keep = targets != -100
+        logits = model.lm_head(hidden[:, :-1][keep]).float()
+        return F.cross_entropy(logits, targets[keep]), keep.sum()
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -700,6 +730,11 @@ def main() -> None:
     total_steps = sum(counts)
     if plateau and plateau.stop_at:
         total_steps = plateau.stop_at
+    remaining = total_steps - (state or {}).get("step", 0)
+    # Resuming a pre-compilation run preserves its original arithmetic.
+    decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
+               else text_decoder(model, remaining))
+    text_backend = "eager" if decoder is model.model else "inductor"
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -731,7 +766,7 @@ def main() -> None:
                                       if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
-        "steps": total_steps, "git": {k: v for k, v in git.items() if k != "diff"},
+        "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
@@ -747,7 +782,7 @@ def main() -> None:
         if schedule and (before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]):
             raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
-            "at": info["started"], "step": state["step"], "git": info["git"],
+            "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
             "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
@@ -867,25 +902,15 @@ def main() -> None:
                     seqs[places.to(device)] = rows.long().to(device)
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
-            labels = batch.masked_fill(batch < 0, -100)
-            if instruction_mask is not None and b < len(instruction_mask):
-                keep_rows_mask = instruction_mask[b:b + len(batch)]
-                labels[:len(keep_rows_mask)].masked_fill_(~keep_rows_mask, -100)
-            ids = batch.masked_fill(batch < 0, eos)
+            keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, t)
-            with autocast(device):
-                hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
-                targets = labels[:, 1:]
-                keep = targets != -100
-                logits = model.lm_head(hidden[:, :-1][keep]).float()
-                loss = F.cross_entropy(logits, targets[keep])
+            loss, n = text_loss(model, decoder, batch, t["batch"], eos, keep_rows_mask)
             loss.backward()
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)
             step += 1
-            n = keep.sum()
             window["loss"] += loss.detach().to(torch.float64) * n.to(torch.float64)
             window["n"] += n
             if step % t["log_every"] == 0 or step == total_steps:
