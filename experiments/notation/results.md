@@ -103,3 +103,37 @@ Written by `python -m experiments.notation.analyze` from `results/`. Exact match
 | bridge | 2 | 100.0 (100–100) | 100.0 (100–100) |
 | via | 2 | 100.0 (100–100) | 100.0 (100–100) |
 | drop | 2 | 100.0 (100–100) | 100.0 (100–100) |
+
+## 3. The second test at eight times the size: 8 layers × 256, 6.4M (uk)
+
+### held out, in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 1 | 97.9 | 17.4 |
+| via | 1 | 90.2 | 2.5 |
+| drop | 1 | 94.0 | 8.6 |
+
+### shown in words
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 1 | 100.0 | 100.0 |
+| via | 1 | 100.0 | 100.0 |
+| drop | 1 | 100.0 | 100.0 |
+
+### held out, via digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 1 | 0.0 | 0.0 |
+| via | 1 | 89.6 | 13.5 |
+| drop | 1 | 0.0 | 0.0 |
+
+### held out, in digits
+
+| arm | seeds | `add_small` | `mul_table` |
+|---|---:|---:|---:|
+| bridge | 1 | 100.0 | 100.0 |
+| via | 1 | 100.0 | 98.6 |
+| drop | 1 | 100.0 | 100.0 |
