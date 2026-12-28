@@ -415,18 +415,18 @@ countries of one language are named in one sentence (the grammar's
 `places`):
 
 ```text
-Сан-Хосе — столиця Коста-Рики. Сантьяго — столиця Чилі. Коста-Рика — країна в Північній Америці. Чилі — країна в Південній Америці. У Коста-Риці та в Чилі говорять іспанською.
-> На якому континенті лежить Сан-Хосе?
-< У Північній Америці.
-> Якою мовою говорять у Сантьяго?
+Столиця Коста-Рики — Сан-Хосе. У Північній Америці лежить Коста-Рика. Іспанською говорять у Коста-Риці та в Чилі. Сантьяго є столицею Чилі. У Південній Америці є країна Чилі.
+> Якою мовою розмовляють у Сантьяго?
 < Іспанською.
-> Чи лежить Сантьяго в Південній Америці?
+> А це на якому континенті?
+< У Південній Америці.
+> Це правда, що Сан-Хосе лежить у Північній Америці?
 < Так.
 
-Londyn leży na południe od Sztokholmu. Luanda leży na południe od Londynu.
-> Które miasto leży dalej na południe: Sztokholm czy Luanda?
-< Luanda.
-> Czy Sztokholm leży na północ od Luandy?
+Na południe od Sztokholmu leży Londyn. Luanda znajduje się na południe od Londynu.
+> Które miasto leży dalej na północ: Luanda czy Sztokholm?
+< Sztokholm.
+> Luanda leży na południe od Sztokholmu czy nie?
 < Tak.
 ```
 
@@ -473,7 +473,7 @@ Berlin Wall fell in 1989"; a birth «Оля народилася 1985 року»
 подія сталася раніше…?», «Що з цього сталося останнім?»).
 
 ```text
-У 1991 році Тім Бернерс-Лі запустив перший вебсайт. Слободан Лобко народився 1936 року. У 1876 році Александер Белл здійснив перший телефонний дзвінок. У 1989 році впав Берлінський мур.
+1991 рік — це рік, коли Тім Бернерс-Лі запустив перший вебсайт. Слободан Лобко народився у 1936 році. Коли Александер Белл здійснив перший телефонний дзвінок, був 1876 рік. 1989 року впав Берлінський мур.
 > Що сталося до народження Слободана: падіння Берлінського муру чи перший телефонний дзвінок?
 < Перший телефонний дзвінок.
 > Скільки років минуло від народження Слободана до падіння Берлінського муру?
@@ -728,21 +728,21 @@ yes; a test searches every world the record allows and gets the same.
 A chain, and a record that first says what «not known» means:
 
 ```text
-Кожен, хто має собаку, устає рано. Кожен, хто встає рано, читає щодня. Назар має собаку. Ванесса Торська встає рано.
-> Чи встає Назар рано?
+Кожен, хто тримає собаку, рано встає. Кожен, хто рано встає, щодня читає. У Назара є собака. Ванесса Торська рано встає.
+> Чи встає Назар рано-вранці?
 < Так.
-> Чи правда, що кожен, хто читає щодня, має собаку?
+> Чи правда, що кожен, хто читає кожного дня, має собаку?
 < Невідомо.
 > Чи читає Торська щодня?
 < Так.
 
 Відповідай лише на підставі сказаного: якщо з нього не випливає ні «так», ні «ні», відповідь — «невідомо».
-Ніхто з тих, хто ходить до музичної школи, не живе біля моря. Влад Животинський не ходить до музичної школи. Зара живе біля моря.
+Ніхто з тих, хто відвідує музичну школу, не живе біля моря. Влад Животинський не навчається в музичній школі. Біля моря живе Зара.
 > Чи ходить Зара до музичної школи?
 < Ні.
 > Чи живе Влад біля моря?
 < Невідомо.
-> Чи правда, що ніхто з тих, хто живе біля моря, не ходить до музичної школи?
+> Чи правда, що ніхто з тих, хто мешкає біля моря, не відвідує музичної школи?
 < Так.
 ```
 
@@ -777,9 +777,10 @@ brief, any of them with no such line («Про це нічого не сказа
 «Тут не сказано, чи Оля співає в хорі.»):
 
 ```text
-Радан Ханенко має собаку. Лада не встає рано.
-> Де живе Ханенко?
-< Невідомо.
+Де текст не каже, відповідай, що невідомо.
+Мілена Матійко не встає рано. Дарина Митрахович навчається в музичній школі.
+> Де мешкає Мілена?
+< Невідомо, де живе Мілена.
 ```
 
 As many again have no text at all, as a chat may open with a question
@@ -790,7 +791,7 @@ clock, is still answered, so the cue is a person no text names:
 
 ```text
 > Чи говорить Варфоломій Сичук французькою?
-< Невідомо.
+< Мені невідомо, чи Сичук говорить французькою.
 
 > Who plays on a football team?
 < We don't know.
@@ -801,10 +802,10 @@ next question refers back with that person's pronoun, as only a
 conversation can, and is answered from their facts:
 
 ```text
-Мечислав не співає в хорі, але має собаку. Альба не має собаки.
-> Хто з них має собаку?
+Мечислав не ходить на хор, але має собаку. Альба не має собаки.
+> Хто з них тримає собаку?
 < Мечислав.
-> Чи співає він у хорі?
+> Чи ходить він на хор?
 < Ні.
 ```
 
@@ -817,16 +818,16 @@ answered with the one more who has it, or «Більше ніхто», half each
 and after a name half of them ask «А ще?»:
 
 ```text
-Емілі Кикошенко говорить французькою. Полель не говорить французькою.
-> Чи говорить Емілі французькою?
+Емілі Кикошенко розмовляє французькою. Полель не розмовляє французькою.
+> Чи розмовляє Емілі французькою?
 < Так.
 > А Полель?
 < Ні.
 ```
 
 ```text
-Kent does not speak French. Kourtney speaks French. Kristle does not speak French either.
-> Does Kourtney speak French?
+Kent cannot speak French. Kourtney can speak French. Kristle cannot speak French either.
+> Does Kourtney know French?
 < Yes.
 > And who else?
 < Nobody else.
@@ -843,7 +844,7 @@ a full sentence, or так чи ні:
 
 ```text
 Відповідай одним словом.
-Демянів Олівія не говорить французькою. Корній говорить французькою.
+Демянів Олівія не говорить французькою. Корній розмовляє французькою.
 > Хто говорить французькою?
 < Корній.
 ```
@@ -880,8 +881,8 @@ text once:
 ```text
 > Що ти можеш?
 < Я можу відповісти на запитання про текст, порахувати, сказати, котра година чи який день тижня, пояснити слово, назвати столицю країни або розповісти історію. Про що хочеш запитати?
-Олег Чехович грає у футбольній команді. Сусанна встає рано.
-> Сусанна встає рано?
+Олег Чехович грає за футбольну команду. Сусанна рано встає.
+> Сусанна встає рано-вранці?
 < Так.
 > Дякую.
 < Нема за що!
@@ -915,8 +916,9 @@ all, and answers it from what the corpus knows: the geography records'
 world, a country's capital and the country of a capital, a capital's
 continent and language, the river through it. A country the world does
 not hold, and «now» — the time, the day of the week, the date, the
-season — which no text gives, are answered «Не знаю.», "I don't know.",
-«No lo sé.», «Nie wiem.». Other questions with no text keep their own
+season — which no text gives, are answered in one of five forms of «I
+don't know» (`known.dont_know`): «Не знаю.», «Я цього не знаю.», «Не
+можу сказати.», "I can't say.", «Eso no lo sé.», «Tego nie wiem.». Other questions with no text keep their own
 types: the calendar and the clock from a day or an hour given, what a
 word means. Each fact is asked in each of its five wordings
 (`known.capital`, `capital_of`, `continent`, `language`, `river`), and
@@ -956,10 +958,10 @@ that place with the place left out (`known.then`: «А якою мовою та�
 > which cty is the capital of bangladesh
 < Dhaka.
 
-> Яка столиця Канади?
+> Яка столиця Фінляндії?
 < Не знаю.
 
-> Котра зараз година?
+> Який сьогодні день тижня?
 < Не знаю.
 
 > Which country is Buenos Aires the capital of?
@@ -997,7 +999,7 @@ the world does not hold. `nsm.validate` reads each question back by its
 kind and the country or city it names, a check by the value it offers,
 and a follow-up by the place it names alone and what it asks after, and
 answers each again from the world; a country it does not hold, and now,
-must be answered «I don't know».
+must be answered with one of the `dont_know` forms.
 
 ## What it knows of a thing
 
@@ -1020,8 +1022,9 @@ are asked. A quarter of the questions are typed as people type them.
 records answer after a text — a time's effect through its state, a
 living thing's trait, what a thing's material does — written and typed,
 and answered as they answer it. Eight «why» questions no world answers
-(`about.why_unknown`: «Чому трава зелена?», "Why do cats purr?") get «Не
-знаю.», as `known` answers what it does not hold; the bench's own («Чому
+(`about.why_unknown`: «Чому трава зелена?», "Why do cats purr?") get one of
+the five forms with which `known` answers what it does not hold («Не
+знаю.», «Не можу сказати.»); the bench's own («Чому
 сніг білий?») is left out, so it asks one unseen. 1,151 records per
 language:
 
@@ -1041,8 +1044,8 @@ language:
 > Чому вночі погано видно?
 < Бо вночі темно, а коли темно, погано видно.
 
-> Чому трава зелена?
-< Я не знаю.
+> Чому Місяць не падає на Землю?
+< Не знаю.
 
 > Why does a key sink?
 < Because a key is made of metal, and metal sinks.
@@ -1110,10 +1113,10 @@ of each kind in every language (`WORDINGS`):
 < Вітаю! Питай!
 > Скільки буде двадцять чотири плюс сімдесят п'ять?
 < Дев'яносто дев'ять.
-Луанда лежить на південь від Кінгстона. Кінгстон лежить на південь від Каїра.
-> Яке місто лежить далі на південь: Луанда чи Каїр?
+Як відомо, Луанда лежить на південь від Кінгстона. Кінгстон лежить південніше за Каїр.
+> Що лежить далі на південь — Луанда чи Каїр?
 < Луанда.
-> Чи лежить Каїр на південь від Луанди?
+> Чи правда, що Луанда лежить північніше за Каїр?
 < Ні.
 > Скільки запитань я поставив?
 < Три.
@@ -1180,8 +1183,8 @@ text, on a line of its own, or after it:
 
 ```text
 > Переклади цей текст польською.
-Увечері Рената з'їла грушу на вечерю й почистила зуби. Потім вона лягла спати.
-< Wieczorem Renata zjadła gruszkę na kolację i umyła zęby. Potem poszła spać.
+Увечері Рената з'їла грушу на вечерю та почистила зуби. Потім вона лягла спати.
+< Wieczorem Renata zjadła gruszkę na kolację i umyła zęby. Następnie poszła spać.
 > А потім?
 < Рената лягла спати.
 ```
@@ -1198,8 +1201,8 @@ text was in, as above. A third shape asks of one question or answer of
 the scene in quotes, which is translated and not answered:
 
 ```text
-> Переклади «Toni has it.» українською.
-< У Тоні.
+> Переклади «Who hid the phone?» українською.
+< Хто сховав телефон?
 ```
 
 Each language names the others in its grammar's `translate:
@@ -1244,7 +1247,7 @@ every story and talk, so each answer is the other telling's answer to
 the same question:
 
 ```text
-Уранці Еміліо прокинувся. Він умився й з'їв сливу на сніданок. До того він одягнувся.
+Еміліо вранці прокинувся. Він умився й з'їв сливу на сніданок. Перед цим він одягнувся.
 > Еміліо прокинувся. Що було потім? Відповідь дай англійською.
 < Emilio washed his face.
 > Якого кольору слива?
@@ -1366,20 +1369,20 @@ another; each of the eight relations is asked about as often as the
 others, and yes as often as no. Births, and a family:
 
 ```text
-Симона народилася раніше, ніж Христо і Іво. Сусанна народилася раніше, ніж Симона.
-> Хто народився раніше: Христо чи Сусанна?
+Симона старша за Христа і Іво. Сусанна народилася раніше, ніж Симона.
+> Хто старший: Христо чи Сусанна?
 < Сусанна.
-> Чи народився Христо раніше, ніж Іво?
+> Христо народився раніше, ніж Іво?
 < Невідомо.
-> Хто з них народився найраніше?
+> Хто з них найстарший?
 < Сусанна.
 
-Амвросій — брат Автанділа та тато Роальда. Мірко — тато Амвросія. Роальд — брат Пимона.
-> Ким Мірко доводиться Пимонові?
+Амвросій — брат Автанділа та тато Роальда. Мірко є татом Амвросія. Роальд є братом Пимона.
+> Скажи, ким Мірко доводиться Пимонові.
 < Дідусем.
-> Чи є Мірко онуком Роальда?
+> Мірко — онук Роальда?
 < Ні.
-> Ким Роальд доводиться Міркові?
+> Ким є Роальд для Мірка?
 < Онуком.
 ```
 
@@ -3066,7 +3069,7 @@ questions ask it back in the third person:
 — Що сталося?
 — Я марно чекав Ратимира Феліпенка весь день.
 — Мені шкода.
-— Дякую!
+— Дякую! — сказав Любослав.
 > Хто привітався першим?
 < Любослав.
 > Підкажи, як почувається Любослав.
@@ -3092,7 +3095,7 @@ time — and a yes-no of the cause. No one meets, so no one is greeted:
 > Чи можна сказати, що Арні не дав Хосе води?
 < Так.
 
-Ulysses ate some food, so he felt very happy.
+Ulysses ate some food, and so he felt very happy.
 > How is Ulysses feeling?
 < Happy.
 > Why?
@@ -3142,8 +3145,8 @@ forgives, or not:
 ```text
 Тіна: Привіт, Йоно!
 Йона Сторчак: Привіт!
-Тіна: Вибач мені, будь ласка. Я не дала тобі огірка.
-Йона: Ні, не прощаю.
+Тіна: Вибач мені, будь ласка. Я не дала тобі огірка, який ти так хотів з'їсти.
+Йона: Ні. Я тебе не прощаю.
 Тіна: Мені дуже шкода.
 > Хто привітався першим?
 < Тіна.

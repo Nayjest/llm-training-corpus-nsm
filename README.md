@@ -16,15 +16,15 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Jodee had an umbrella that Claude wanted. She left it at home and went
-away. Claude took the umbrella. When Jodee came back, she thought that
-the umbrella was still at home and looked for it there, but she did not
-find it. Where could the umbrella be? Jodee was surprised. She felt sad.
+Jodee had an umbrella that Claude wanted. She left it at home. She went
+out. Claude took the umbrella. Jodee later came back and thought that
+the umbrella was still at home. She looked for it there, yet she did not
+find it. She was very surprised and felt sad.
 > Do you know why Jodee did not find the umbrella?
 < Because Claude took the umbrella.
 > Do you know who left the umbrella at home?
 < Jodee.
-> Jodee went away. What happened after that?
+> Jodee went out. What happened after that?
 < Claude took the umbrella.
 > And then?
 < Jodee came back.
@@ -37,10 +37,10 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Судислава Крип'якевича був хліб, який дуже хотів з'їсти Антал
-Андрущак. Судислав залишив його вдома й кудись пішов. Антал узяв хліб.
-Коли Судислав повернувся, він думав, що хліб досі вдома, і шукав його
-там, але не знайшов. Він здивувався й сумував.
+У Судислава Крип'якевича був хліб. Антал Андрущак дуже хотів з'їсти
+його. Судислав залишив його вдома й кудись пішов. Антал узяв хліб. Потім
+Судислав повернувся. Він думав, що хліб досі вдома. Шукав його там, але
+не знайшов. Де ж був хліб? Судислав дуже здивувався й засмутився.
 > Перекажи коротко, що сталося.
 < Антал узяв хліб, а Судислав шукав його вдома, але не знайшов.
 > Де хліб?
