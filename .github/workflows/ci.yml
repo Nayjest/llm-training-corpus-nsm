@@ -6,8 +6,8 @@
 # their tests need torch and are run where they are written. A pull request
 # that changes only those folders starts light.yml instead. Nor does one that
 # changes only docs/proposals/, a record of what was planned, or
-# civilization_books/, the books training/books.py reads: no check here
-# reads either. For documentation and bench changes alone, nsm.ci selects
+# civilization_books/, the books training/books.py reads. explorer.yml
+# covers Markdown in those directories. For docs and bench alone, nsm.ci selects
 # just their checks. A draft starts nothing until it is ready for review.
 name: CI
 
@@ -53,6 +53,7 @@ jobs:
             !/experiments/catalogue/results/
             !/experiments/skill_unlock/results/
             !/datasets/*/
+            /**/*.md
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

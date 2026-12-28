@@ -10,6 +10,8 @@ from pathlib import Path
 import yaml
 
 from explorer.reference import doc_url
+from nsm.__main__ import UK_ONLY
+from nsm.core import kinds
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURED = ("pretend", "conversation", "translate", "symbolic", "application",
@@ -23,12 +25,18 @@ SECTIONS = {
 }
 
 
+def record_types(languages: dict, scenarios: dict) -> list[str]:
+    """Include new generator types before release and older types still in the data."""
+    released = {k for info in languages.values() for k in info["types"]}
+    return sorted(set(kinds.RECORDS) | UK_ONLY | (released - scenarios.keys()))
+
+
 @cache
 def type_doc(kind: str) -> str:
     if kind == "symbolic":
         return doc_url("docs/symbolic.md")
-    for section, kinds in SECTIONS.items():
-        if kind in kinds:
+    for section, members in SECTIONS.items():
+        if kind in members:
             break
     else:
         section = kind + "s" if kind in ("shape", "relation", "sequence", "mind", "episode",

@@ -194,11 +194,12 @@ after changing the data. Its dependencies stay separate from `nsm/`.
 pip install -r explorer/requirements.txt
 python -m explorer                            # → http://127.0.0.1:8765 (--port to change)
 python -m unittest explorer.test_app          # smoke test of every page
+python -m unittest explorer.test_coverage     # check the guide against the repository
 ```
 
 | Page | What it shows |
 |---|---|
-| Guide | Release counts and splits, examples in the chosen language, and a searchable index of local documentation with links between pages |
+| Guide | Release counts and splits, a table of record types by language, examples and a searchable index of local documentation. [Coverage checks](docs/verification.md#explorer-coverage) catch missing links before a release. |
 | Release changes | Compare two snapshots or the working copy at `/releases`. Inspect record changes by language and type, concept cards and release notes. Uses the locally available Git history of `datasets/stats.json` on HEAD and origin/main. |
 | Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
 | Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
