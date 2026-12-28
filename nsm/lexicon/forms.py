@@ -113,16 +113,26 @@ def uk_key(pos: str, tag: str) -> str | None:
 
 def preferred(key: str, variants: list[str], paradigm: dict[str, list[str]], animate: bool) -> str:
     """The form a key is said by: VESUM's first, but «-ому» for «-ім»
-    («великому», not «великім»), and an animate noun's accusative plural
-    like its genitive («бачу китів»)."""
+    («великому», not «великім»), a thing's locative in «-у» or «-і», not
+    «-ові» («на шляху», not «на шляхові»), a reflexive verb's «-ся», not
+    «-сь» («здавався»), and an animate noun's accusative plural like its
+    genitive («бачу китів»)."""
     if key.endswith(".loc"):
         for v in variants:
             if v.endswith("ому"):
                 return v
+        if not animate and key == "sg.loc":
+            plain = [v for v in variants if not v.endswith(("ові", "еві", "єві"))]
+            if plain:
+                return plain[0]
     if animate and key == "pl.acc":
         gen = paradigm.get("pl.gen", [])
         for v in variants:
             if v in gen:
+                return v
+    if variants[0].endswith("сь"):
+        for v in variants:
+            if v.endswith("ся"):
                 return v
     return variants[0]
 
@@ -306,6 +316,7 @@ def from_source(code: str, pos: str, r: dict) -> dict | None:
 
 
 ARTICLES = {"es": {"m": "los", "f": "las"}, "fr": {"m": "les", "f": "les"}}
+DEFINITE = {"es": {"m": "el", "f": "la"}, "fr": {"m": "le", "f": "la"}}
 INDEFINITE = {"es": {"m": "un", "f": "una"}, "fr": {"m": "un", "f": "une"},
               "de": {"m": "ein", "f": "eine", "n": "ein"}}
 
@@ -322,10 +333,22 @@ def what_about(code: str, lemma: str, found: dict) -> dict:
         return {"what": lemma, "about": forms.get("pl.acc", lemma)}
     if code == "pl":
         return {"what": lemma, "about": forms.get("pl.loc") or forms.get("sg.loc", lemma)}
-    if code == "de":
+    mass = found.get("mass")
+    if code == "de":       # «Was ist Eisen?»
+        if mass:
+            return {"what": lemma, "about": lemma}
         return {"what": f"{INDEFINITE['de'].get(gender, 'ein')} {lemma}",
                 "about": forms.get("pl.nom", lemma)}
-    return {"what": f"{INDEFINITE[code].get(gender, 'un')} {lemma}",
+    # «¿Qué es el hierro?», «un alma»; «Qu'est-ce que l'acier ?»
+    stressed = code == "es" and gender == "f" and stressed_a(lemma)
+    if mass:
+        if code == "fr":
+            the = "l'" if lemma[:1].lower() in "aeiouhéèêàâîôûœ" else DEFINITE["fr"].get(gender, "le") + " "
+        else:
+            the = ("el" if stressed else DEFINITE[code].get(gender, "el")) + " "
+        return {"what": the + lemma, "about": the + lemma}
+    a = "un" if stressed else INDEFINITE[code].get(gender, "un")
+    return {"what": f"{a} {lemma}",
             "about": f"{ARTICLES[code].get(gender, 'los')} {forms.get('pl', lemma)}"}
 
 

@@ -315,12 +315,15 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
             first = pick(node, *keys)
         out = [fill(code, first, roles)]
         own = words(code).get(sense.id)
+        genus = words(code).get(sense.genus) if head == "kind" else None
         for rel, arg in rels:
             other = words(code).get(arg)
             # "people make it from wood", not "things of this kind", of
-            # paper; «піску», not «пісків»: a mass noun's singular
+            # paper; «піску», not «пісків»: a mass noun's singular; «їжу
+            # цього виду», not «їжі», of a genus with no plural
             keys = ((("mass",) if own is not None and own.mass else ())
-                    + (("mass_arg",) if other is not None and other.mass else ()) + (head,))
+                    + (("mass_arg",) if other is not None and other.mass else ())
+                    + (("mass_genus",) if genus is not None and genus.mass else ()) + (head,))
             node = t["lines"][rel]
             while isinstance(node, dict):
                 node = pick(node, *keys)

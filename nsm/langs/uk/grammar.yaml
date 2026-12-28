@@ -4706,10 +4706,10 @@
         time: "час одного виду"
       lines:
         lives: {kind: "{G:pl.nom} цього виду живуть у {X:sg.loc}", any: "такі люди живуть у {X:sg.loc}"}
-        in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
+        in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, mass: "у {X:sg.loc} цього є багато", kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
         of: "у {it:@G.sg.loc} є дуже багато {X:pl.gen}"
-        from: "люди {make:pres.3pl} такі речі з {X:sg.gen}"
-        for: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:inf}"
+        from: {mass: "люди {make:pres.3pl} це з {X:sg.gen}", mass_genus: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:sg.gen}", kind: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} такі речі з {X:sg.gen}"}
+        for: {mass: "люди {instrument:pres.3pl} це, коли хочуть {X:inf}", mass_genus: "люди {instrument:pres.3pl} {G:sg.acc} цього виду, коли хочуть {X:inf}", kind: "люди {instrument:pres.3pl} {G:pl.acc} цього виду, коли хочуть {X:inf}", any: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:inf}"}
         does: {someone: "ця людина {X:pres.3sg}", kind: "{G:pl.nom} цього виду можуть {X:inf}", any: "воно може {X:inf}"}
         where: "у таких місцях люди {X:pres.3pl}"
         has: {kind: "{X:pl.nom} — частини {G:pl.gen} цього виду", someone: "{X:pl.nom} — частини тіла цієї людини", any: "{X:pl.nom} — частини таких речей"}
@@ -4720,7 +4720,7 @@
     verb:
       head:
         do: {none: "хтось щось робить", how: "хтось щось робить {X:base}", what: "хтось щось робить із {X:pl.ins}"}
-        move: {none: "хтось або щось рухається", how: "хтось або щось {X:base} рухається", what: "хтось рухає {X:pl.acc}"}
+        move: {none: "хтось або щось рухається", how: "хтось або щось рухається {X:base}", what: "хтось рухає {X:pl.acc}"}
         say: {none: "хтось щось каже", how: "хтось {X:base} щось каже", what: "хтось каже щось {X:pl.dat}"}
         see: {none: "хтось щось бачить", how: "хтось {X:base} щось бачить", what: "хтось бачить {X:pl.acc}"}
         hear: {none: "хтось щось чує", how: "хтось {X:base} щось чує", what: "хтось чує {X:pl.acc}"}

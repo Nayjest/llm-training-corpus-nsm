@@ -4674,21 +4674,21 @@
         time: "czas jakiegoś rodzaju"
       lines:
         lives: {kind: "{G:pl.nom} tego rodzaju żyją w {X:sg.loc}", any: "tacy ludzie żyją w {X:sg.loc}"}
-        in: {place: {mass_arg: "w takich miejscach jest bardzo dużo {X:sg.gen}", any: "w takich miejscach jest bardzo dużo {X:pl.gen}"}, kind: "w {X:sg.loc} jest dużo takich {G:pl.gen}", someone: "w {X:sg.loc} jest dużo takich ludzi", any: "w {X:sg.loc} jest dużo takich rzeczy"}
+        in: {place: {mass_arg: "w takich miejscach jest bardzo dużo {X:sg.gen}", any: "w takich miejscach jest bardzo dużo {X:pl.gen}"}, mass: "w {X:sg.loc} jest tego dużo", kind: "w {X:sg.loc} jest dużo takich {G:pl.gen}", someone: "w {X:sg.loc} jest dużo takich ludzi", any: "w {X:sg.loc} jest dużo takich rzeczy"}
         of: "w {it:@G.sg.loc} jest bardzo dużo {X:pl.gen}"
-        from: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}"
-        for: "ludzie {instrument:3pl} takich rzeczy, kiedy chcą {X:inf}"
+        from: {mass: "ludzie {make:3pl} to z {X:sg.gen}", mass_genus: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:sg.gen}", kind: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}"}
+        for: {mass: "ludzie {instrument:3pl} tego, kiedy chcą {X:inf}", mass_genus: "ludzie {instrument:3pl} {G:sg.gen} tego rodzaju, kiedy chcą {X:inf}", kind: "ludzie {instrument:3pl} {G:pl.gen} tego rodzaju, kiedy chcą {X:inf}", any: "ludzie {instrument:3pl} takich rzeczy, kiedy chcą {X:inf}"}
         does: {someone: "ta osoba {X:3sg}", kind: "{G:pl.nom} tego rodzaju mogą {X:inf}", any: "to może {X:inf}"}
         where: "w takich miejscach ludzie {X:3pl}"
         has: {kind: "{X:pl.nom} to części {G:pl.gen} tego rodzaju", someone: "{X:pl.nom} to części ciała tej osoby", any: "{X:pl.nom} to części takich rzeczy"}
-        like: {kind: "{it:@G.sg.nom} jest jak {X:sg.nom}", any: "to jest jak {X:sg.nom}"}
+        like: {kind: "jest jak {X:sg.nom}", any: "to jest jak {X:sg.nom}"}
       event: "to, co się dzieje, kiedy ktoś albo coś {X:3sg}"
       act: "to, co się dzieje, kiedy ktoś coś {X:3sg}"
       quality: "jak bardzo coś jest {X:n.nom}"
     verb:
       head:
         do: {none: "ktoś coś robi", how: "ktoś coś robi {X:base}", what: "ktoś coś robi z {X:pl.ins}"}
-        move: {none: "ktoś albo coś się rusza", how: "ktoś albo coś {X:base} się rusza", what: "ktoś rusza {X:pl.acc}"}
+        move: {none: "ktoś albo coś rusza się", how: "ktoś albo coś rusza się {X:base}", what: "ktoś rusza {X:pl.acc}"}
         say: {none: "ktoś coś mówi", how: "ktoś {X:base} coś mówi", what: "ktoś mówi coś {X:pl.dat}"}
         see: {none: "ktoś coś widzi", how: "ktoś {X:base} coś widzi", what: "ktoś widzi {X:pl.acc}"}
         hear: {none: "ktoś coś słyszy", how: "ktoś {X:base} coś słyszy", what: "ktoś słyszy {X:pl.acc}"}
@@ -4706,7 +4706,7 @@
       same: "{X:inf}"
     adj:
       very: "bardzo {X:m.nom}"
-      not: "coś, co nie jest {X:n.nom}"
+      not: "taki, który nie jest {X:m.nom}"
       same: "{X:m.nom}"
     adv:
       like: "w {X:m.acc} sposób"

@@ -4600,17 +4600,17 @@
         someone: {trait: "alguien {A:m.sg}", does: "alguien que {X:3sg}", any: "alguien"}
         something: {trait: "un tipo de cosa {A:f.sg}", any: "un tipo de cosa"}
         place: {trait: "un tipo de lugar {A:m.sg}", any: "un tipo de lugar"}
-        part: {trait: "una parte {A:f.sg} de {el:@X.sg} {X:sg}", any: "una parte de {el:@X.sg} {X:sg}"}
+        part: {trait: "una parte {A:f.sg} de {un:@X.sg} {X:sg}", any: "una parte de {un:@X.sg} {X:sg}"}
         time: "un tipo de tiempo"
       lines:
         lives: {kind: "{el:@G.pl} {G:pl} de este tipo viven en {el:@X.sg} {X:sg}", any: "las personas así viven en {el:@X.sg} {X:sg}"}
-        in: {place: {mass_arg: "en lugares así hay {much:@X.sg} {X:sg}", any: "en lugares así hay {very_many:@X.pl} {X:pl}"}, kind: "en {el:@X.sg} {X:sg} hay {many:@G.pl} {G:pl} así", someone: "en {el:@X.sg} {X:sg} hay muchas personas así", any: "en {el:@X.sg} {X:sg} hay muchas cosas así"}
+        in: {place: {mass_arg: "en lugares así hay {much:@X.sg} {X:sg}", any: "en lugares así hay {very_many:@X.pl} {X:pl}"}, mass: "en {el:@X.sg} {X:sg} hay mucho de esto", kind: "en {el:@X.sg} {X:sg} hay {many:@G.pl} {G:pl} así", someone: "en {el:@X.sg} {X:sg} hay muchas personas así", any: "en {el:@X.sg} {X:sg} hay muchas cosas así"}
         of: "en {it:@G.sg} hay {very_many:@X.pl} {X:pl}"
-        from: "la gente {make:3sg} cosas de este tipo con {X:sg}"
-        for: "la gente {instrument:3sg} cosas de este tipo cuando quiere {X:inf}"
+        from: {mass: "la gente {make:3sg} esto con {X:sg}", mass_genus: "la gente {make:3sg} {G:sg} de este tipo con {X:sg}", kind: "la gente {make:3sg} {G:pl} de este tipo con {X:sg}", any: "la gente {make:3sg} cosas de este tipo con {X:sg}"}
+        for: {mass: "la gente {instrument:3sg} esto cuando quiere {X:inf}", mass_genus: "la gente {instrument:3sg} {G:sg} de este tipo cuando quiere {X:inf}", kind: "la gente {instrument:3sg} {G:pl} de este tipo cuando quiere {X:inf}", any: "la gente {instrument:3sg} cosas de este tipo cuando quiere {X:inf}"}
         does: {someone: "esta persona {X:3sg}", kind: "{el:@G.pl} {G:pl} de este tipo pueden {X:inf}", any: "puede {X:inf}"}
         where: "en lugares así la gente {X:3sg}"
-        has: {kind: "{el:@X.pl} {X:pl} son partes de {el:@G.pl} {G:pl} de este tipo", someone: "{el:@X.pl} {X:pl} son partes del cuerpo de esta persona", any: "{el:@X.pl} {X:pl} son partes de las cosas así"}
+        has: {kind: "{el:@X.pl} {X:pl} son partes de {el:@G.pl} {G:pl} de este tipo", someone: "{el:@X.pl} {X:pl} son partes del cuerpo de esta persona", any: "{el:@X.pl} {X:pl} son partes de cosas así"}
         like: "es como {un:@X.sg} {X:sg}"
       event: "lo que pasa cuando alguien o algo {X:3sg}"
       act: "lo que pasa cuando alguien {X:3sg} algo"
@@ -4631,12 +4631,12 @@
         die: {none: "alguien muere", how: "alguien muere {X:base}"}
         touch: {none: "alguien toca algo", how: "alguien toca algo {X:base}", what: "alguien toca {X:pl}"}
       kind: {none: "alguien {G:3sg}", how: "alguien {G:3sg} {X:base}", what: "alguien {G:3sg} {X:pl}"}
-      make: "alguien le hace algo a algo, por eso después es {X:m.sg}"
-      become: "después de un tiempo algo es {X:m.sg}, antes no lo era"
+      make: "alguien le hace algo a algo, por eso después está {X:m.sg}"
+      become: "después de un tiempo algo está {X:m.sg}, antes no lo estaba"
       same: "{X:inf}"
     adj:
       very: "muy {X:m.sg}"
-      not: "no {X:m.sg}"
+      not: "que no es {X:m.sg}"
       same: "{X:m.sg}"
     adv:
       like: "de una manera {X:f.sg}"
