@@ -13,6 +13,22 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.25.0 - 2026-12-28
+
+Longer conversations that keep a thread, lever L4 of
+docs/proposals/dialogue.md
+([#478](https://github.com/Nayjest/llm-training-corpus-nsm/pull/478)).
+
+- **Corrections.** The user corrects what or whom they asked of: half
+  of a story's follow-ups about the second thing ask «Ні, я про ключ.»
+  instead of «А ключ?». A new follow-up shape asks the same question of
+  the other person, «Вибач, я хотів дізнатися про Уляну.».
+- **A pronoun two turns back.** Another new shape asks who has it,
+  then the other person by name, then the first by their pronoun.
+- **Longer chats.** Three in ten conversations have one topic more, up
+  to four. Some go back to their text at the end, two topics on, and
+  some ask which capital came first or last.
+
 ## 0.24.0 - 2026-12-28
 
 Each fact in many forms, and stories put together from independent
