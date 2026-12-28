@@ -12,7 +12,10 @@ pictures of `figure`, about 10,000 tokens each).
 
 With `[books]`, BookSchedule plans the whole run before counting steps.
 The same NSM rows, layouts and weights are available for replay. A book
-chunk always has its own row, with neither a chat wrapper nor a neighbour.
+chunk always has its own row, with neither a chat wrapper nor a neighbour;
+with `[books] question_share`, a share of those rows instead holds an excerpt
+of the chunk and questions it answers (`book_questions`), in the chat or
+the corpus layout.
 
 A config's `[skills]` adds the skill stream (`SkillStream`, at the end
 of this file): records of the symbolic skills, drawn fresh by their
@@ -564,6 +567,29 @@ def book_draws(chunks: list[Chunk], budget: int, seed: int,
     return drawn
 
 
+def question_row(tok, text: str, other: str, lang: str, rng: random.Random, context: int,
+                 layout: str, n: int = 3) -> tuple[array, list] | None:
+    """The ids of an excerpt of `text` and its questions in `layout`,
+    the excerpt cut shorter until the row fits; None when the passage
+    gives no question in that language."""
+    from training import book_questions
+    if lang not in book_questions.wordings():
+        return None
+    chars = int(0.7 * len(text))
+    for _ in range(6):
+        made = book_questions.ask(text, lang, rng, other, chars, n=n)
+        if made is None:
+            return None
+        text_of = book_questions.record(*made)
+        if layout == "chat":
+            text_of = chat_layout_text(messages_of(text_of))[0]
+        ids = tok.encode(text_of, add_special_tokens=False).ids
+        if len(ids) + 2 <= context:
+            return array("I", ids), made[1]
+        chars = int(0.75 * chars)
+    return None
+
+
 class BookSchedule:
     """A fixed plan of NSM rows and passages, reproducible from any epoch.
 
@@ -633,12 +659,60 @@ class BookSchedule:
                 e += 1
             self.places[e].append(before - base + (0 if self.fixed else len(self.chunks[e])))
             self.chunks[e].append(c)
+        asked = float(cfg.get("question_share", 0))
+        if not 0 <= asked <= 1:
+            raise ValueError("question_share is a share of the book rows, from 0 to 1")
+        if asked and drawn:
+            self.meta.update(self.ask(asked, chunks, seed, context, tok, layouts,
+                                      int(cfg.get("questions_per_row", 3))))
         if self.fixed:
             # Replace complete rows. Control and mixed have identical batch
             # counts, learning-rate schedules and chat budgets for every seed.
             removed = sum(int(t[p].sum()) for t, p in zip(row_targets, self.places))
             targets -= removed
             self.meta.update(replaced_targets=removed, nsm_targets=targets, share=total / (targets + total))
+
+    def ask(self, share: float, pool: list[Chunk], seed: int, context: int, tok, layouts, n: int) -> dict:
+        """Read a share of the placed passages as an excerpt and questions
+        that it answers (`book_questions`), in the chat or the corpus
+        layout by the config's shares of the two. The row keeps its place,
+        so a control and this run still read the same NSM rows."""
+        if tok is None:
+            raise ValueError("book questions need the tokenizer")
+        weights = {k: (layouts or {}).get(k, 0.0) for k in ("chat", "corpus")}
+        if tok.token_to_id(ROLE_TOKENS["user"]) is None or not sum(weights.values()):
+            weights = {"corpus": 1.0}
+        by_lang: dict[str, list[Chunk]] = {}
+        for c in pool:
+            by_lang.setdefault(c.lang, []).append(c)
+        rows = targets = 0
+        forms: dict[str, int] = {}
+        read: dict[str, int] = {}
+        for e, epoch in enumerate(self.chunks):
+            for j, c in enumerate(epoch):
+                rng = random.Random(f"questions:{seed}:{e}:{j}:{c.key}")
+                if rng.random() >= share:
+                    continue
+                at, layout = rng.random() * sum(weights.values()), "corpus"
+                for name, weight in weights.items():
+                    at -= weight
+                    if at < 0:
+                        layout = name
+                        break
+                other = rng.choice(by_lang[c.lang])
+                made = question_row(tok, tok.decode(list(c.ids)), tok.decode(list(other.ids)),
+                                    c.lang, rng, context, layout, n)
+                if made is None:
+                    continue
+                ids, asked = made
+                epoch[j] = dataclasses.replace(c, ids=ids, key=f"{c.key}?")
+                rows += 1
+                targets += len(ids) + 1
+                read[layout] = read.get(layout, 0) + 1
+                for form, _, _ in asked:
+                    forms[form] = forms.get(form, 0) + 1
+        return {"question_rows": rows, "question_targets": targets,
+                "question_forms": dict(sorted(forms.items())), "question_layouts": dict(sorted(read.items()))}
 
     def count(self, epoch: int) -> int:
         return self.rows[epoch] + (0 if self.fixed else len(self.chunks[epoch]))

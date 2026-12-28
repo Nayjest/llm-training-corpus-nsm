@@ -234,8 +234,10 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
 
 
 def books(model, corpus, eos: int) -> dict:
-    """Held-out perplexity per content token, and exact reading answers.
-    Neither the template nor a synthetic passage boundary counts as prose."""
+    """Held-out perplexity per content token, exact reading answers, and
+    exact answers to the held-out passages' `book_questions` (`questions`,
+    by form and language). Neither the template nor a synthetic passage
+    boundary counts as prose."""
     recs = [Record(c.lang, "held", i, "", list(c.ids), []) for i, c in enumerate(corpus.held)]
     totals = defaultdict(lambda: [0.0, 0])
     for rec, (loss, _, _) in zip(recs, score(model, recs, eos)):
@@ -250,8 +252,16 @@ def books(model, corpus, eos: int) -> dict:
             counts[key][0] += int(ok[first:last].all())
             counts[key][1] += 1
     reading = {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in counts.items()}
+    asked = defaultdict(lambda: [0, 0])
+    tests = getattr(corpus, "asked", [])
+    for rec, (_, ok, _) in zip(tests, score(model, tests, eos) if tests else []):
+        first, last, _ = rec.answers[0]
+        for key in ("all", f"form/{rec.type}", f"lang/{rec.lang}"):
+            asked[key][0] += int(ok[first:last].all())
+            asked[key][1] += 1
+    questions = {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in sorted(asked.items())}
     model.train()
-    return {"held": ppl, "reading": reading or None}
+    return {"held": ppl, "reading": reading or None, "questions": questions or None}
 
 
 def skills(model, tests: dict[str, list[Record]], eos: int, facts=frozenset(),

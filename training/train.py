@@ -844,6 +844,9 @@ def main() -> None:
     if corpus:
         summary["books"] = evaluate.books(model, corpus, eos)
         print(f"held-out book perplexity {summary['books']['held']['all']['perplexity']:.3f}", flush=True)
+        if summary["books"]["questions"]:
+            q = summary["books"]["questions"]["all"]
+            print(f"held-out book questions {q['right']}/{q['questions']}", flush=True)
     if t.get("eval_numbers"):
         summary["numbers"] = evaluate.number_sums(sets, scored)
     if chat_results:

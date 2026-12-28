@@ -612,6 +612,43 @@ the answer boundary. Independent questions can use paraphrased answers.
 The evaluation scores held-out text per token and reading answers exactly,
 including their closing token.
 
+### Questions about the passages
+
+A model that reads the books learns to continue their prose, not to
+answer about it: in the paired runs on datasets 0.21.0 held-out
+perplexity fell from 11,000–16,000 to 46–65, while the reading check
+stayed at 0 of 24 in every run and Belebele and SVAMP at the level of a
+guess (F37). No record asked about
+a text the generator did not write.
+[`book_questions`](book_questions.py) asks such questions with answers
+computed from the passage, and solves each again from the record's text
+alone:
+
+- which word is missing in a quoted sentence, of four or open;
+- which of four words the text uses, the other three from another passage;
+- which of four numbers the text gives;
+- which word comes right after a quoted run of three words;
+- which of two quoted sentences comes first.
+
+`question_share` reads that share of the placed book rows as an excerpt
+of the passage and up to `questions_per_row` (3) of these questions, in
+the chat or the corpus layout by the config's shares of the two. The row
+keeps its place, so a run and its control read the same NSM rows for the
+same number of steps. [qwen3-s-books-questions](configs/qwen3-s-books-questions.toml)
+reads half of the book rows so; [qwen3-s-books](configs/qwen3-s-books.toml)
+is its control. Every book run also asks the held-out works the same
+questions, one a record, each form of `question_tests` (10) passages a
+language, and reports exact answers by form and language
+(`books.questions` in the summary). Wordings, two a form, are in
+[book_questions.json](book_questions.json).
+
+```
+> Якого слова бракує в реченні «Де ж я ___ свій віднайду?»: скарб, погоди, глядівсь чи великий?
+< скарб.
+> Which word comes right after “danger; not forcibly” in the text?
+< prevented.
+```
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))
