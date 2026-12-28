@@ -5,7 +5,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from experiments.fast_study.analyze import PARAMETERS, audit, calibration, cases, dataset, score
+from experiments.fast_study.analyze import (
+    PARAMETERS, audit, calibration, cases, chat_trace, dataset, score, transitions,
+)
 from experiments.fast_study.run import BPE, CONTROLS, ROOT, SIZES, recipe
 from training import common
 from training.cloud import config
@@ -39,6 +41,32 @@ class AuditTests(unittest.TestCase):
             name = Path(job["results"]).name
             self.assertIn(f"run {name[-2]} {name[-1]} {job['results']} --mode full --challenger parallel",
                           job["command"])
+
+    def test_followup_design(self):
+        for file in ("mix", "pair"):
+            jobs = config.load(ROOT / f"{file}.yml")["runs"]
+            self.assertEqual(len(jobs), 3)
+            for job in jobs:
+                name = Path(job["results"]).name
+                size = name.split("-")[1][0]
+                self.assertIn(size, SIZES[-3:])
+                if file == "mix":
+                    self.assertIn(f"run {size} 0 {job['results']} --mode screen", job["command"])
+                else:
+                    self.assertIn(f"run {size} 1 {job['results']} --mode full --challenger hybrid factor_value",
+                                  job["command"])
+
+    def test_logged_chat_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            d = dict(models={"q": dict(chat_steps=21, chat_targets=250)}, steps=100, cfg=recipe("s"))
+            for step, tokens in ((120, 240), (121, 250)):
+                common.append_jsonl(root / "q.jsonl", dict(step=step, tokens=tokens, epoch=10, phase="chat",
+                                                         fill=.87, loss=.5, lr=.0001))
+            self.assertEqual(len(chat_trace(root, d, "q")), 2)
+            d["models"]["q"]["chat_targets"] += 1
+            with self.assertRaises(ValueError):
+                chat_trace(root, d, "q")
 
     def test_timing_and_stream_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -91,6 +119,9 @@ class AuditTests(unittest.TestCase):
         flags = [True] * len(items)
         counts, passed = score(dict(answers=answers, ended=flags))
         self.assertTrue(all(passed))
+        self.assertEqual(sum(counts["bench_" + k] for k in ("en", "es", "pl", "uk")), 495)
+        self.assertEqual(transitions(passed, [False] * len(items)),
+                         dict(gained=881, lost=0, core_gained=495, core_lost=0))
         self.assertEqual((counts["all"], counts["bench"], counts["reasoning"]), (881, 495, 125))
         for bad in (answers[:-1], answers + [""], [None, *answers[1:]]):
             with self.assertRaises(ValueError):

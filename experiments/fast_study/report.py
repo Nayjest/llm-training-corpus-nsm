@@ -86,6 +86,14 @@ def report(result):
                 if control == "q":
                     rank.append([contrast] + [f"{mean(paired(runs[1:], arm, k, control)):+.2f}"
                                               for k in ("probe", "bench", "all")])
+    follow = []
+    for size, data in result["pair"].items():
+        for key, values in data["values"].items():
+            diff = data["changes"][key + "-q"]
+            prefix = data["prefix"][key]
+            follow.append([f"{size.upper()} · {key}", f"{values['probe']:.2f}%", values["bench"], values["all"],
+                           f"{diff['probe']:+.2f}", f"{diff['bench']:+d}", f"{diff['all']:+d}",
+                           f"{prefix['q']['speed']:+.1f}%", f"{prefix['packed']['speed']:+.1f}%"])
     targets = ", ".join(f"{r['targets']:,}" for r in full["s"]["runs"])
     sections = [
         "# Decoder comparison on 0.23.0",
@@ -141,5 +149,9 @@ def report(result):
         screens(result["screen"]),
         "### Combination screen",
         screens(result["mix"]),
+        "## Combinations after ten epochs",
+        "Exploratory results on seed 1 only. Final quality differences are against Qwen3 with seed 1. "
+        "Rates are paired within the same GPU across steps 21–100 only.",
+        table(["Arm", "Probe", "Core", "All", "Δ pp", "Δ core", "Δ all", "vs Qwen3", "vs Packed"], follow),
     ]
     return "\n\n".join(sections) + "\n"

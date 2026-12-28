@@ -212,9 +212,9 @@ def pooled(runs):
     return dict(**summary, wins=wins, runs=runs)
 
 
-def calibration(d, key):
+def calibration(d, key, field="calibration"):
     """Only the first 100 steps were timed against a control on this host."""
-    native = d["calibration"]
+    native = d[field]
     windows = native["windows"]
     prefix = d["models"][key]["windows"][:5]
     require(native["parameters"] == PARAMETERS[d["size"]] and not native["scores"], key)
@@ -252,6 +252,25 @@ def followup(root, size, baseline, streams):
     return out
 
 
+def combinations(root, size, baseline, streams):
+    """The two combination leaders have one confirmation seed, absent from the screen."""
+    seed = 1
+    folder = root / f"pair-{size}{seed}"
+    arms = ("hybrid", "factor_value")
+    run = audit(folder, size, seed, "full", arms, streams)
+    require(run["targets"] == baseline["runs"][seed]["targets"], folder)
+    d = common.read_json(folder / "metrics.json")
+    run["prefix"] = {key: {"q": calibration(d, key), "packed": calibration(d, key, "packed_calibration")}
+                     for key in arms}
+    for key in arms:
+        for control in CONTROLS:
+            comp = baseline["runs"][seed]["values"][control]
+            delta = {k: v - comp[k] for k, v in run["values"][key].items()
+                     if k != "targets_s" and not k.endswith("seconds")}
+            run["changes"][f"{key}-{control}"] = delta
+    return run
+
+
 def collect(root=RESULTS):
     streams = {}
     results = dict(screen=screen(root, streams), timing={}, full={})
@@ -267,6 +286,8 @@ def collect(root=RESULTS):
     require(len({r["source"] for r in results["mix"].values()}) == 1, "mix source")
     results["followup"] = {s: followup(root, s, results["full"][s], streams) for s in LARGE}
     require(len({r["source"] for s in LARGE for r in results["followup"][s]["runs"]}) == 1, "follow-up source")
+    results["pair"] = {s: combinations(root, s, results["full"][s], streams) for s in LARGE}
+    require(len({r["source"] for r in results["pair"].values()}) == 1, "combination source")
     return results
 
 
