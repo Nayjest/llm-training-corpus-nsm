@@ -164,6 +164,10 @@ def audit(path, size, seed, mode, arms, streams):
             if mode == "full":
                 row.update(probe=100 * stage["probe/mean"]["accuracy"], uk=100 * stage["probe/uk"]["accuracy"],
                            probe_bpc=stage["probe/mean"]["bpc"])
+            if key == "value1":
+                gains = stage["mix"]
+                require(len(gains) == d["cfg"]["model"]["layers"] - 1 and all(map(math.isfinite, gains)), path)
+                # Keep the coefficient history separate from cross-arm deltas.
             require(all(map(math.isfinite, row.values())), path)
             samples.append(row)
         values[key] = dict(parameters=m["parameters"], targets_s=m["targets_s"], seconds=m["train_s"])
@@ -193,7 +197,8 @@ def audit(path, size, seed, mode, arms, streams):
                 require(delta["core_gained"] - delta["core_lost"] == delta["bench"], key)
                 require(delta["gained"] - delta["lost"] == delta["all"], key)
             changes[f"{key}-{control}"] = delta
-    return dict(job=path.name, source=d["source"], seed=seed, values=values, changes=changes, curves=curves,
+    mix = [mean(e["mix"]) for e in d["models"].get("value1", {}).get("scores", [])]
+    return dict(job=path.name, source=d["source"], seed=seed, values=values, changes=changes, curves=curves, mix=mix,
                 targets=sum(r["targets"] for r in d["packed"]) + d["models"][arms[0]].get("chat_targets", 0))
 
 
@@ -288,6 +293,16 @@ def collect(root=RESULTS):
     require(len({r["source"] for s in LARGE for r in results["followup"][s]["runs"]}) == 1, "follow-up source")
     results["pair"] = {s: combinations(root, s, results["full"][s], streams) for s in LARGE}
     require(len({r["source"] for r in results["pair"].values()}) == 1, "combination source")
+    replay = root / "replay.json"
+    if replay.exists():
+        manifest = common.read_json(replay)
+        require(manifest["version"] == dataset()["version"] and manifest["tokenizer"] == BPE, replay)
+        for seed in range(3):
+            recs, packed, chat_targets = streams["full", seed]
+            part = manifest["seeds"][str(seed)]
+            require(manifest["records"] == recs and part["text_sha256"] == [p[0] for p in packed], replay)
+            require(part["chat"]["targets"] == chat_targets and
+                    part["chat"]["matched_log_rows"] == len(streams["chat", seed]), replay)
     return results
 
 

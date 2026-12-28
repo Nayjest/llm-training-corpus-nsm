@@ -12,8 +12,55 @@ phase. All arms use ×1 readout gain. The native and packed paths use the
 Use **Packed Qwen3** for new training at every size. It changes how the
 model is computed while preserving the original decoder and standard
 Transformers exports. Its speed benefit is the reason for adoption.
-Value, Parallel and the remaining alternatives are research code only.
-Early improvements did not reliably survive the full schedule.
+Across the nine matched size and seed pairs, training processed **32.9%
+more text targets per second** and took **24.6% less update time**.
+Mean exact chat accuracy was 75.70% versus 75.87% for native Qwen3.
+They passed 352.0 and 352.6 of 881 checks respectively. These comparisons
+do not establish a quality gain or strict equivalence.
+
+[Full results](results.md) · [Learning curves](curves.png) · [Data audit](#checking-the-evidence)
+
+### What to pursue
+
+- **Value** was the clearest architectural improvement at L. It beat
+  Packed on both chat accuracy and the 881 checks on all three seeds.
+  It added 25.0 passes on average, including 12.0 on new wordings.
+  At M it lost 1.62 percentage points of exact chat accuracy despite
+  gaining 3.7 passes. At S it lost 0.45 points and 5.3 passes.
+- **Parallel** beat Packed by 4.0–6.3% in short speed tests, then lost
+  exact chat accuracy in every full pair. Adding Value to Parallel
+  still lost chat accuracy at all sizes on the one follow-up seed.
+- **Factorized embeddings with Value** had the lowest early answer
+  bits per character. On seed 1 the combination passed 21 fewer checks
+  than Packed at S, tied at M and passed 12 more at L. It also ran
+  slower in their paired prefixes. Keep these combinations in research.
+- **Depth attention and gated attention** improved early validation
+  accuracy at each size over the research reference. Both trailed
+  Value in accuracy and Packed in speed in that screen. Recursive
+  layers cost additional compute and lost early accuracy. Redistributing
+  FFN widths and adding the preceding value gave mixed results. Only
+  the [short comparisons](results.md#candidate-selection) cover these arms.
+
+**Next test.** Value led Packed by 5.40–6.24 points of exact chat accuracy
+after one epoch. At M it was already behind at epoch nine. Compare a
+gradual reduction in first-layer mixing late in training against the
+unchanged Value and Packed controls. Record the last text checkpoint
+separately from chat tuning and hash the chat IDs and loss masks. Keep
+one recipe for all sizes. A different outcome at L alone cannot justify
+changing the pipeline.
+
+### Cloud cost
+
+Vast.ai instance charges after shutdown, including disk and bandwidth,
+totaled about **$5.02** against the $5.50 allocation. All 19 instances
+from the four launches were released.
+
+| Launch | Scope | Charge (USD) |
+| --- | --- | ---: |
+| [Primary](launch.yml) | 27 full runs, first screen and small-size timing | 3.393 |
+| [Parallel](parallel.yml) | Nine full runs with native timing prefixes | 0.889 |
+| [Combinations](mix.yml) | Second screen | 0.118 |
+| [Follow-up](pair.yml) | Six full runs with timing prefixes | 0.615 |
 
 ## Protocol
 
@@ -41,7 +88,7 @@ Early improvements did not reliably survive the full schedule.
 - For each size require a better mean final chat probe and more passed
   checks alongside faster training before recommending an architectural
   replacement. Compare architectural changes with both native and packed.
-  Report a speed improvement separately for the optional packed execution
+  Report a speed improvement separately for the packed execution
   layout. Keep native available and do not infer quality equivalence from
   floating-point agreement at initialization.
 
@@ -78,12 +125,62 @@ of those facts and 66 grounding checks.
 | parallel | Evaluate attention and the FFN on the same input with fused projections |
 | attnres | Learn which earlier groups of layers each token should read |
 
-The original two variants adapt [Value Residual Learning](https://arxiv.org/abs/2410.17897)
+The two learned Value variants adapt [Value Residual Learning](https://arxiv.org/abs/2410.17897)
 and spend one neuron in the final FFN to stay within budget. Their formula before attention is `V_i + a_i (V_1 − V_i)` with
 an unconstrained learned scalar. The Q and K projections remain local
 to each layer. See [structural changes](structural.md) and
 [parallel and depth attention](alternative.md) for the other mechanisms,
 their parameter counts, extra compute and research references.
+
+## Checking the evidence
+
+[Results and per-seed tables](results.md) · [Generated summary](results/summary.json) ·
+[Learning curves](curves.png) · [CPU replay](results/replay.json)
+
+The study includes 42 complete training runs, two validation screens
+with 66 short runs across 16 distinct variants including controls, and
+four timing comparisons at smaller sizes. The full runs comprise 27
+primary, nine Parallel and six one-seed combination runs. The models
+trained on the four-language release with 261,739 fitting records and
+8,192 vocabulary entries. The recipe has no additional skills stream.
+These numbers do not estimate the effect on the separate 30-epoch
+skills recipe or general knowledge beyond these tests.
+
+All 31 jobs checked the same 12 release files, tokenizer and prompts.
+Within each primary job, the same tensors fed all three models. The
+21 full jobs recorded the digest of each of ten text epochs. All 210
+entries agree by seed and epoch, including independent CPU regeneration
+of the 30 distinct inputs using the trainer's normal release-loading path.
+The CPU replay also called the production chat sampler for each seed.
+The resulting cumulative target counts and packing ratios matched all
+39 checkpoints per seed. The chat IDs and loss-mask digests in the replay
+describe that reconstruction. The original jobs logged counts only.
+
+The three retained seed-0 Packed exports loaded with the standard
+Transformers Qwen3 class. Repacking and unpacking preserved every
+weight exactly. CPU float32 predictions before and after packing chose
+the same first token on all 2,643 prompts. This test covers conversion
+of trained weights. It does not imply identical reduced-precision
+training or bitwise reproduction of the GPU answers. The benchmark
+audit rescores the original first lines and checks their end flags.
+
+Run these from the repository root with the 0.23.0 release and its
+matching bench. The first command checks the committed data, scores the
+replies and rebuilds the report. Plotting needs Matplotlib.
+
+```sh
+python -m experiments.fast_study.analyze
+python -m experiments.fast_study.plot
+```
+
+With the study tokenizer available, `python -m experiments.fast_study.replay`
+rebuilds the release streams on CPU. With the local exports available,
+`python -m experiments.fast_study.verify s m l` repeats the conversion
+checks. See the saved checks for [S](results/s0/export_check.json),
+[M](results/m0/export_check.json) and [L](results/l0/export_check.json).
+Use the original sources for training from scratch on a clean results
+directory. Each source commit is recorded in its metrics. The experiment
+pins native initialization when constructing the research models.
 
 ## Reproduction
 

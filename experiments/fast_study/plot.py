@@ -28,7 +28,7 @@ def plot(result, path):
     maximum = max(abs(run["changes"][k]["all"])
                   for part in ("full", "followup") for group in result[part].values()
                   for run in group["runs"] for k in run["changes"] if k.endswith("-q"))
-    lim = 5 * (1 + int(maximum / 5))
+    lim = 5 * (2 + int(maximum / 5))
     for j, size in enumerate(sizes):
         ax, bx = grid[:, j]
         for pane in (ax, bx):

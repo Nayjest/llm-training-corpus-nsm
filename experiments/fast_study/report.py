@@ -86,6 +86,26 @@ def report(result):
                 if control == "q":
                     rank.append([contrast] + [f"{mean(paired(runs[1:], arm, k, control)):+.2f}"
                                               for k in ("probe", "bench", "all")])
+    combined = []
+    development = []
+    for arm, name in NAMES.items():
+        pools = extra if arm == "parallel" else full
+        rows = [r["values"][arm] for group in pools.values() for r in group["runs"]]
+        rate, time = "–", "–"
+        if arm in ("packed", "value1"):
+            effects = [r["changes"][arm + "-q"] for group in full.values() for r in group["runs"]]
+            rate = f"{mean(e['speed'] for e in effects):+.1f}%"
+            time = f"{mean(e['time'] for e in effects):+.1f}%"
+        combined.append([name, f"{mean(r['probe'] for r in rows):.2f}%", f"{mean(r['bench'] for r in rows):.1f}",
+                         f"{mean(r['all'] for r in rows):.1f}", rate, time])
+    for size, data in full.items():
+        for epoch in (1, 5, 9, 10):
+            i = epoch - 1
+            q, packed, value = (mean(r["curves"][key][i]["probe"] for r in data["runs"])
+                                for key in ("q", "packed", "value1"))
+            mix = mean(r["mix"][i] for r in data["runs"])
+            development.append([size.upper(), epoch, f"{q:.2f}%", f"{packed:.2f}%", f"{value:.2f}%",
+                                f"{value-packed:+.2f}", f"{mix:.3f}"])
     follow = []
     for size, data in result["pair"].items():
         for key, values in data["values"].items():
@@ -101,6 +121,14 @@ def report(result):
         f"Each arm saw {targets} loss targets for seeds 0, 1 and 2, respectively. "
         "The [protocol](README.md) defines the controls and selection criteria. "
         "Every table below is generated from the [audited results](results/summary.json).",
+        "## One decision across sizes",
+        "Keep **Packed Qwen3** for new training at every size. It reduces training time. "
+        "No architectural change improved both final chat accuracy and the benchmark consistently "
+        "across S, M and L. [Value](#when-value-helps) led on both measures at L.",
+        "Each of the nine size and seed pairs has equal weight. Speed and update time compare matched "
+        "runs to the native implementation. Parallel has paired timing only on a short prefix.",
+        table(["Decoder", "Exact chat", "Core /495", "All /881", "Δ targets/s", "Δ update time"], combined),
+        "![Chat accuracy and final benchmark differences by seed](curves.png)",
         "## Final quality",
         "Probe is exact chat answer accuracy averaged over four languages. Core and All count "
         "passed greedy checks. Corpus is the same held-out split in record format. Ended counts "
@@ -111,7 +139,7 @@ def report(result):
         "on the same seed. Wins count positive differences in probe, core and all checks out of three. "
         "The 881 checks overlap in prompts and facts. Small differences with mixed signs across "
         "seeds need replication.",
-        table(["Comparison", "Δ probe", "Δ core", "Δ all", "Core gained / lost", "Wins"], delta),
+        table(["Comparison", "Δ probe, pp", "Δ core", "Δ all", "Core gained / lost", "Wins, probe / core / all"], delta),
         "## Training speed",
         "Text targets per second exclude padding and the first 20 steps. Minutes include all text "
         "updates and the separate chat phase, which also includes chat data preparation. "
@@ -130,6 +158,12 @@ def report(result):
         "was chosen after the first results. A dash means no crossing or no paired timing. "
         "Minutes average only seeds that crossed. Checkpoints are one epoch apart.",
         table(["Size · decoder", "Epoch by seed 0 / 1 / 2", "Mean update min"], thresholds),
+        "## When Value helps",
+        "Exact chat accuracy and mean learned interpolation coefficient across later layers and seeds. "
+        "The coefficient starts at 0.5. Epoch 10 combines the last text epoch and the chat phase, "
+        "so their individual effects cannot be separated.",
+        table(["Size", "Epoch", "Qwen3", "Packed", "Value", "Value vs Packed, pp", "Mean coefficient"],
+              development),
         "## Skills and generalization",
         "Reasoning groups why, plan, predict, relation, measure, space and time. "
         "Seen and New use different wordings of the same facts. Entries are mean passed checks.",
@@ -138,7 +172,7 @@ def report(result):
         "Core checks per language, with Ukrainian held-out exact chat accuracy in the last column.",
         table(["Size · decoder", *LANGS.values(), "UK probe"], langs),
         "## Seed sensitivity",
-        "Cells show probe accuracy, core passes and all passes in that order.",
+        "Each seed shows exact chat accuracy, passed core checks out of 495 and total passes out of 881.",
         table(["Size · decoder", "Seed 0", "Seed 1", "Seed 2"], seeds),
         "The screen used seed 0. Here are the mean differences on seeds 1 and 2 only.",
         table(["Comparison", "Δ probe, pp", "Δ core", "Δ all"], rank),
@@ -152,6 +186,7 @@ def report(result):
         "## Combinations after ten epochs",
         "Exploratory results on seed 1 only. Final quality differences are against Qwen3 with seed 1. "
         "Rates are paired within the same GPU across steps 21–100 only.",
-        table(["Arm", "Probe", "Core", "All", "Δ pp", "Δ core", "Δ all", "vs Qwen3", "vs Packed"], follow),
+        table(["Arm", "Exact chat", "Core /495", "All /881", "Δ chat, pp", "Δ core", "Δ all",
+               "Rate vs Qwen3", "Rate vs Packed"], follow),
     ]
     return "\n\n".join(sections) + "\n"
