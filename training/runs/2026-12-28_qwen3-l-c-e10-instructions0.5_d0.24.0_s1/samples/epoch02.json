@@ -1,0 +1,364 @@
+{
+ "epoch": 2,
+ "vocabulary": {
+  "en": {
+   "words": 797,
+   "unknown": 3,
+   "unknown_forms": [
+    "afterward",
+    "ruman"
+   ]
+  },
+  "es": {
+   "words": 741,
+   "unknown": 1,
+   "unknown_forms": [
+    "twoquerri"
+   ]
+  },
+  "pl": {
+   "words": 607,
+   "unknown": 7,
+   "unknown_forms": [
+    "głęzowski",
+    "kolan",
+    "marwinka",
+    "naumowska"
+   ]
+  },
+  "uk": {
+   "words": 468,
+   "unknown": 14,
+   "unknown_forms": [
+    "zdzisława",
+    "кенрі",
+    "ковтовська",
+    "ковтовської",
+    "ковтовській",
+    "фалка"
+   ]
+  }
+ },
+ "samples": [
+  {
+   "lang": "en",
+   "record": 4,
+   "type": "fear",
+   "prompt": "Brendan was alone and thought, “Something bad might happen.” That is why he was afraid.",
+   "text": " Mr. Ruman was Brendan's friend and told him that nothing bad would happen. Now Brendan was not afraid. He felt happy.\n> For what reason was Brendan afraid?\n< Because Brendan thought, “Something bad might happen.”\n> Can you say who told Brendan that nothing bad would happen?\n< Mr. Ruman.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 7,
+   "type": "hidden_before",
+   "prompt": "Mrs.",
+   "text": " Raney had a cucumber. She put it on the shelf and went out. Mr. Raney moved the cucumber into a basket. After Mrs. Raney came back, she thought that the cucumber was still on the shelf. She looked for the cucumber on the shelf. However, she did not find the cucumber and was very surprised. She felt very sad. Mr. Raney told her where the cucumber was. Now Mrs. Raney knew where it was.\n> For what reason was Mrs. Raney very surprised?\n< Because Mrs. Raney thought that the cucumber was still on the shelf.\n> Can you say who put the cucumber on the shelf?\n< Mrs. Raney.\n> Is the cucumber in the basket?\n< Yes.\n> Is the cucumber in the basket?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 18,
+   "type": "witness",
+   "prompt": "Corrie Lightner had a book.",
+   "text": " She was kind. Mr. Ridley said to her, “Please give me the book.” So Corrie gave it to Mr. Ridley. He felt happy. Afterward later asked him to give the book back. So Mr. Ridley gave it back to Mr. Ridley. He felt very happy.\n> Where is the book?\n< Mr. Ridley has it.\n> Why did Corrie give the book to Mr. Ridley?\n< Because Corrie was kind.\n> Can you say who said to Corrie, “Please give me the book”?\n< Mr. Ridley.\n> Did Corrie have the book at first?\n< Yes.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 20,
+   "type": "overheard",
+   "prompt": "Abraham Conti had a book.",
+   "text": " He was not kind. He said to Abraham, “If you give me the book, I will give you the pear.” He said, “All right.” So he gave the book to He. He felt happy. He then gave the book to Abraham. He felt happy. Abraham was happy.\n> Where is the book?\n< Abraham has it.\n> Why did Abraham give the book to Abraham?\n< Because Abraham was not kind.\n> Can you say who said to Abraham, “If you give me the book, I will give you the pear”?\n< Abraham.\n> How is Abraham feeling?\n< Happy.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 24,
+   "type": "asked_twice",
+   "prompt": "Brock Largent had a book.",
+   "text": " He was not kind. He said to Brock, “If you give me the book, I will give you the egg.” Brock said, “All right.” So he gave the book to Mr. Largent. Mr. Largent felt very happy, but he did not give the egg to Brock. Brock was angry with him.\n> Where is the book?\n< Mr. Largent has it.\n> Why was Brock angry with Mr. Largent?\n< Because Mr. Largent did not give the egg to Brock.\n> Can you say who said to Brock, “If you give me the book, I will give you the egg”?\n< Mr. Largent.\n> How does Brock feel?\n< Angry.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 27,
+   "type": "learn_where",
+   "prompt": "Grady had a book.",
+   "text": " He was not kind. He said to Grady, “If you give me the book, I will give you the pear.” He said, “All right.” So he gave the book to him. He felt happy. Then he gave the book to Grady. He felt happy.\n> Where is the book?\n< Grady has it.\n> Why did Grady give the book to Grady?\n< Because Grady was not kind.\n> Can you say who said to Grady, “If you give me the book, I will give you the pear”?\n< Grady.\n> How is Grady feeling?\n< Happy.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 32,
+   "type": "friend_persuades",
+   "prompt": "Andrew had a book.",
+   "text": " He was not kind. He said to Andrew, “If you give me the book, I will give you the bread.” He said, “All right.” So he gave the book to him. He felt happy. Then he gave the bread to Andrew. He felt happy.\n> Where is the book?\n< Andrew has it.\n> Why did Andrew give the book to Andrew?\n< Because Andrew was not kind.\n> Can you say who said to Andrew, “If you give me the book, I will give you the bread”?\n< Andrew.\n> How is Andrew feeling?\n< Happy.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 35,
+   "type": "hide_find",
+   "prompt": "“Mr.",
+   "text": " Raney, I looked for the phone on the shelf. But I didn't find the phone!”\n“Mr. Raney, I moved the phone onto the shelf.”\n> Do you know who hid the phone?\n< Mr. Raney.\n> Can you say who looked for the phone on the shelf?\n< Mr. Raney.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 37,
+   "type": "predict",
+   "prompt": "A snail is crawling up a wall six meters high.",
+   "text": " Every day it climbs three meters, and every night it slides down two meters. It started in the morning at the very bottom; when it reaches the top, it will stay there.\n> How many days will the snail need to reach the top?\n< Four days.\n> How many meters from the bottom will the first one after another person in the whole cell?\n< Four meters.\n> Will the snail reach the top in two days?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 40,
+   "type": "share_half",
+   "prompt": "Susanna had two keys.",
+   "text": " She gave one key to Mr. Raney. Now Susanna had one key.\n> Who gave one key to Mr. Raney?\n< Susanna.\n> How many keys does Susanna have?\n< One key.\n> How many keys does Mr. Raney have?\n< One key.\n> Who has more keys, Susanna or Mr. Raney?\n< They have the same number.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 6,
+   "type": "messenger",
+   "prompt": "Priscila Gaviria tenía un libro.",
+   "text": " Por la mañana doña Mariela le dijo: «Dame el libro, por favor». Por esa razón Priscila se lo dio a doña Mariela. Doña Mariela se alegró mucho. Por la noche Priscila le dijo: «Devuélveme el libro». Por esa razón doña Mariela se lo devolvió a Priscila. Priscila se alegró mucho.\n> ¿Dónde está el libro?\n< Lo tiene Priscila.\n> ¿Por qué motivo doña Mariela le devolvió el libro a Priscila?\n< Porque Priscila le dijo a doña Mariela: «Devuélveme el libro».\n> ¿Cómo se encuentra Priscila?\n< Muy contenta.\n> ¿Por qué?\n< Porque doña Mariela le dio el libro a Priscila.\n> ¿Es verdad que doña Mariela tenía el libro al principio?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 11,
+   "type": "fear",
+   "prompt": "Salvador Iturriondobeitia estaba solo.",
+   "text": " Tenía miedo, por eso tenía miedo. Salvador le dijo: «Twoquerri me das el pan». Por esa razón Salvador se lo dio a Salvador. Salvador se alegró mucho.\n> ¿Dónde está el pan?\n< Lo tiene Salvador.\n> ¿Por qué motivo Salvador le dio el pan a Salvador?\n< Porque Salvador tenía miedo.\n> ¿Quién le dijo a Salvador: «Dame el pan, por favor»?\n< Salvador.\n> ¿Cómo se siente Salvador?\n< Muy contento.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 12,
+   "type": "witness",
+   "prompt": "Don Alfonzo tenía un libro.",
+   "text": " Por la mañana don Alfonzo le dijo: «Dame el libro, por favor». Por esa razón don Alfonzo se lo dio a don Alfonzo. Don Alfonzo se alegró mucho. Por la noche don Alfonzo le dijo: «Devuélveme el libro». Por esa razón don Alfonzo se lo devolvió a don Alfonzo. Don Alfonzo se alegró mucho.\n> ¿Dónde está el libro?\n< Lo tiene don Alfonzo.\n> ¿Por qué don Alfonzo le devolvió el libro a don Alfonzo?\n< Porque don Alfonzo le dijo a don Alfonzo: «Devuélveme el libro».\n> ¿Tienes idea de quién le dijo a don Alfonzo: «Dame el libro, por favor»?\n< Don Alfonzo.\n> ¿Es verdad que don Alfonzo tenía el libro al principio?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 16,
+   "type": "asked_twice",
+   "prompt": "Evaristo Gilabert tenía un libro.",
+   "text": " Por la mañana salió. Antes de eso había puesto el libro en una cesta. Doña Amparo puso el libro sobre el estante. Por la noche Evaristo volvió y pensó que el libro todavía estaba en la cesta. A pesar de que Evaristo buscó el libro en la cesta, no encontró el libro y se sorprendió mucho. ¿Dónde estaría el libro? Evaristo estaba triste.\n> ¿Tienes idea de por qué Evaristo no encontró el libro?\n< Porque doña Amparo puso el libro sobre el estante.\n> ¿Quién salió?\n< Evaristo.\n> ¿Es verdad que el libro está sobre el estante?\n< No.\n> ¿Cómo se encuentra Evaristo?\n< Muy triste.\n> ¿Por qué?\n< Porque Evaristo no encontró el libro.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 26,
+   "type": "learn_where",
+   "prompt": "Maicol tenía un libro.",
+   "text": " Por la mañana don Ailín le dijo: «Dame el libro, por favor». Por esa razón Maicol se lo dio a don Ailín. Don Ailín se alegró mucho. Por la noche Maicol le dijo: «Devuélveme el libro». Por esa razón don Ailín se lo devolvió a Maicol. Maicol se alegró mucho.\n> ¿Dónde está el libro?\n< Lo tiene Maicol.\n> ¿Por qué don Ailín le devolvió el libro a Maicol?\n< Porque Maicol le dijo a don Ailín: «Devuélveme el libro».\n> ¿Tienes idea de quién le dijo a don Ailín: «Dame el libro, por favor»?\n< Don Ailín.\n> ¿Es verdad que don Ailín tenía el libro al principio?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 29,
+   "type": "name_cat",
+   "prompt": "Hermes Guerricagoitia Oyon tenía un gato.",
+   "text": " El gato todavía no tenía nombre. Hermes le puso de nombre Pelusa al gato. Llamó al gato: «¡Pelusa!». Por esa razón el gato vino corriendo hacia él. Hermes se alegró mucho.\n> ¿Por qué el gato vino corriendo hacia Hermes?\n< Porque Hermes llamó al gato: «¡Pelusa!».\n> ¿Cómo se llama el gato?\n< Pelusa.\n> ¿Cómo se siente Hermes?\n< Muy contento.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 38,
+   "type": "science",
+   "prompt": "El pájaro está vivo.",
+   "text": " Ahora me toca a mí. [«un dios», «un dios», «un dios», «un dios»] ¿Qué expresión recoge mejor el sentido del fragmento?",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 40,
+   "type": "feed_cat",
+   "prompt": "Anacleto Osorio estaba lejos y tenía un gato.",
+   "text": " El gato tenía hambre. Por esa razón el gato maulló.\n> ¿Por qué motivo el gato maulló?\n< Porque el gato tenía hambre.\n> ¿Es verdad que el gato tiene hambre?\n< Sí.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 46,
+   "type": "pick_trait",
+   "prompt": "Milagros Chasco tenía dos tazas, una grande y otra pequeña.",
+   "text": " Puso la taza grande en una cesta. Luego puso la taza grande en una cesta.\n> ¿Dónde está la taza grande en este momento?\n< En la cesta.\n> ¿Y la taza grande?\n< En la cesta.\n> ¿Qué hay en la cesta?\n< La taza grande.\n> ¿La taza grande está en la cesta?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 51,
+   "type": "high_thing_alone",
+   "prompt": "En lo alto había una taza.",
+   "text": " Doña Loreta tenía muchas ganas de tener la taza.\n1. Doña Loreta no la pudo alcanzar. Estaba triste.\n2. Doña Loreta trajo una caja.\n3. Doña Loreta se subió a la caja.\n4. Doña Loreta cogió la taza. Ahora tenía la taza.\n5. Doña Loreta cogió la taza.\n> ¿Dónde está la taza?\n< La tiene doña Loreta.\n> ¿Por qué motivo doña Loreta no pudo alcanzar la taza?\n< Porque la taza estaba en lo alto.\n> ¿Cómo se siente doña Loreta?\n< Muy contenta.\n> ¿Por qué?\n< Porque doña Loreta no pudo alcanzar la taza.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 5,
+   "type": "fear",
+   "prompt": "Natalka Czerny była sama i myślała, że może się stać coś złego, więc się bała.",
+   "text": " Pan Głęzowski był przyjacielem Natalki i powiedział jej: „Tutaj nic złego ci się nie stanie”. Teraz Natalka już się nie bała i bardzo się ucieszyła.\n> Czemu Natalka się bała?\n< Bo Natalka myślała, że może się stać coś złego.\n> Kto powiedział Natalce: „Tutaj nic złego ci się nie stanie”?\n< Pan Głęzowski.\n> Jak się czuje Natalka?\n< Bardzo zadowolona.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 9,
+   "type": "hidden_before",
+   "prompt": "Balladyna Ryszewska miała książkę.",
+   "text": "\n1. Balladyna włożyła ją do torby.\n2. Balladyna wyszła.\n3. Marzenka przeniosła książkę na krzesło.\n4. Balladyna wieczorem wróciła i myślała, że książka wciąż jest w torbie.\n5. Balladyna szukała jej w torbie, ale nie znalazła. Gdzie była książka? Balladyna się zdziwiła. Bardzo się zasmuciła.\n> czy wiadomo, dlaczego Balladyna nie znalazła książki\n< Bo Marzenka przeniosła książkę na krzesło.\n> czy wiadomo, kto włożył książkę do torby\n< Balladyna.\n> czy to naprawdę prawda, że książka jest w torbie\n< Nie.\n> jak się czuje Balladyna\n< Bardzo smutna.\n> dlaczego\n< Bo Balladyna nie znalazła książki.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 18,
+   "type": "learn_where",
+   "prompt": "Gaudenty miał książkę.",
+   "text": " Rano wyszedł. Wcześniej położył książkę na półce. Pan Kolan przeniósł ją na łóżko. Gaudenty wieczorem wrócił i myślał, że książka wciąż jest na półce. Szukał jej na półce, jednak nie znalazł. Gdzie była książka? Gaudenty się zdziwił i był smutny.\n> Opowiedz krótko, co się stało.\n< Pan Kolan przeniósł książkę na łóżko, a Gaudenty szukał jej na półce, ale nie znalazł.\n> Czy wiadomo, dlaczego Gaudenty się zdziwił?\n< Bo Gaudenty myślał, że książka wciąż jest na półce.\n> Kto wyszedł?\n< Gaudenty.\n> Czy książka jest na półce?\n< Nie.\n> O jakiej porze dnia Gaudenty wyszedł?\n< Rano.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 19,
+   "type": "name_cat",
+   "prompt": "Wilhelmina Ciołkowska miała kota.",
+   "text": " Kot był głodny, i dlatego miauczał. Wilhelmina dała mu rybę. Kot zjadł rybę.\n> Czemu kot miauczał?\n< Bo kot był głodny.\n> Czy kot jest głodny?\n< Nie.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 20,
+   "type": "followup",
+   "prompt": "Bojan Jurga ma w domu psa, ale nie mówi po francusku.",
+   "text": " Pan Kolan nie ma w domu psa.\n> Kto ma w domu psa?\n< Bojan.\n> Czy on ma psa?\n< Nie.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 23,
+   "type": "learn_alone",
+   "prompt": "Tetyda Kupś nie umiała pływać.",
+   "text": " Bardzo chciała nauczyć się pływać.\n1. Choć pani Kupś długo ćwiczyła, jeszcze się nie nauczyła. Gdy pani Kupś się zmęczyła, chciała się poddać.\n2. Pani Kupś ćwiczyła dalej.\n3. Wreszcie pani Kupś nauczyła się pływać i była zadowolona.\n> Czy wiadomo, dlaczego pani Kupś ćwiczyła dalej?\n< Bo pani Kupś chciała nauczyć się pływać.\n> Czy pani Kupś umie pływać?\n< Tak.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 24,
+   "type": "talk",
+   "prompt": "Liwia Okulska: Cześć, sąsiadko!",
+   "text": "\nSąsiadka: Cześć, Liwio!\nLiwia: Przepraszam. Wybacz mi, proszę. Nie dałam ci jedzenia.\nSąsiadka: Już dobrze, wybaczam ci.\nLiwia: Dzięki!\n> Kto pierwszy się przywitał?\n< Liwia.\n> Kto przeprosił sąsiadkę?\n< Liwia.\n> Czy wiadomo, dlaczego Liwia przeprosiła sąsiadkę?\n< Bo Liwia nie dała sąsiadce jedzenia.\n> Czy to naprawdę prawda, że sąsiadka wybaczyła Liwii?\n< Tak.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 26,
+   "type": "quarrel_make_up",
+   "prompt": "Olivia mieszkała razem z Olivierem.",
+   "text": " Wieczorem wróciła do domu bardzo późno i nie zadzwoniła do niego. Olivia rozzłościła się na nią. Olivia potem pokłóciła się z nim. Następnego ranka Olivia powiedziała mu: „Przepraszam cię. To się więcej nie powtórzy”. Olivia mu wybaczyła. Dlatego Olivia pogodziła się z nim. Olivia mocno ją przytuliła.\n> Czy wiadomo, dlaczego Olivia rozzłościła się na Olivię?\n< Bo Olivia wróciła do domu bardzo późno i nie zadzwoniła do Olivii.\n> Kto wrócił do domu bardzo późno i nie zadzwonił do Olivii?\n< Olivia.\n> Czy to naprawdę prawda, że Olivia nie gniewa się na Olivię?\n< Nie.\n> O jakiej porze dnia Olivia wróciła do domu bardzo późno i nie zadzwoniła do Olivii?\n< Wieczorem.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 30,
+   "type": "walk_dog",
+   "prompt": "Malwinka Miszczyk miała psa.",
+   "text": " Pies chciał iść na spacer.\n1. Malwinka zawołała psa: „Kruczku!”\n2. Malwinka zawołała psa: „Kruczku!”\n3. Malwinka zawołała psa: „Kruczku!”\n4. Malwinka zawołała psa: „Kruczku!”\nMarwinka powiedziała: „Ja też chcę Naumowska”.\n> Kto pierwszy się przywitał?\n< Malwinka.\n> Czy wiadomo, jak się czuje Malwinka?\n< Bardzo zadowolona.\n> Dlaczego Malwinka czuje się dobrze?\n< Bo Malwinka zawołała psa: „Kruczku!”\n> Czy to naprawdę prawda, że Malwinka nie zdała egzaminu na prawo jazdy?\n< Nie.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 35,
+   "type": "fetch",
+   "prompt": "Obok Marcela leżało jedzenie.",
+   "text": " Koszyk był na półce. Marcela wzięła jedzenie. Teraz miała jedzenie. Potem włożyła jedzenie do koszyka. Następnie Marcela przeniosła koszyk na stół.\n> Ciekawe, gdzie jest jedzenie?\n< W koszyku na stole.\n> Gdzie się teraz znajduje koszyk?\n< Na stole.\n> Ciekawe, co jest w koszyku?\n< Koszyk.\n> Czy koszyk jest na półce?\n< Nie.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 3,
+   "type": "defrule",
+   "prompt": "Слово «сховати» означає зробити так, що інші люди не можуть цього бачити.",
+   "text": "\nСкажи ще щось зі словом «сховати».",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 28,
+   "type": "pick_trait",
+   "prompt": "Генрі Кічук мав дві книжки: велику й маленьку.",
+   "text": " Милослав попросив у нього велику книжку. Тому Кенрі дав Милославові велику книжку. Милослав дуже зрадів.\n> Підкажи, де велика книжка.\n< У Милослава.\n> Хто саме попросив у Кенрі велику книжку?\n< Милослав.\n> Яка книжка в Кенрі?\n< Маленька.\n> Чи спочатку в Кенрі була велика книжка?\n< Так.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 30,
+   "type": "fear",
+   "prompt": "Івета Голубицька була сама.",
+   "text": " Думала: «Може статися щось погане». Через це вона боялася. Милослав був другом Голубицької й сказав їй: «Тут не може статися нічого поганого». Тепер вона не боялася й дуже зраділа.\n> Чому Голубицька боялася?\n< Бо Голубицька думала: «Може статися щось погане».\n> Хто саме сказав Голубицькій: «Тут не може статися нічого поганого»?\n< Милослав.\n> Як почувається Голубицька?\n< Радіє.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 32,
+   "type": "friend_persuades",
+   "prompt": "У Наума Янкевича була книжка.",
+   "text": " У пані Ковальчук була їжа. Наум не був добрий. Пані Ковальчук сказала йому: «Якщо ти даси мені книжку, я дам тобі їжу». Однак він сказав: «Ні». Пані Ковальчук засмутилася.\n> Де книжка?\n< У Наума.\n> Можеш пояснити, чому Наум сказав: «Ні»?\n< Бо Наум не був добрий.\n> Підкажи, хто сказав Наумові: «Якщо ти даси мені книжку, я дам тобі їжу».\n< Пані Ковальчук.\n> Як почувається пані Ковальчук зараз?\n< Сумує.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 34,
+   "type": "get_it",
+   "prompt": "В Юнуса Новаковського була книжка.",
+   "text": " У пані Ковтовської була цукерка. Юнус не був добрий. Пані Ковтовська сказала йому: «Якщо ти даси мені книжку, я дам тобі цукерку». Однак він сказав: «Ні». Пані Ковтовській засмутилася.\n> Де зараз книжка?\n< В Юнуса.\n> Можеш пояснити, чому Юнус сказав: «Ні»?\n< Бо Юнус не був добрий.\n> Хто сказав Юнусові: «Якщо ти даси мені книжку, я дам тобі цукерку»?\n< Пані Ковтовська.\n> Як почувається пані Ковтовська зараз?\n< Сумує.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 39,
+   "type": "rivalry",
+   "prompt": "У Пелагії була книжка, яку хотів Мустафа.",
+   "text": " Мустафа був далеко. Пелагія залишила книжку вдома й пішла. Після цього вона повернулася й думала, що книжка досі вдома. Шукала її там і знайшла. Вона дуже зраділа.\n> Хто саме залишив книжку вдома?\n< Пелагія.\n> Чи книжка вдома?\n< Так.\n> Як почувається Пелагія зараз?\n< Радіє.\n> Чому Пелагія почувається добре?\n< Бо Пелагія знайшла книжку.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 121,
+   "type": "name_dog",
+   "prompt": "У Стівена був пес.",
+   "text": " Пес ще не мав імені. Стівен назвав пса Дружком. Покликав пса: «Дружку!» Тому пес прибіг до нього. Стівен зрадів.\n> Можеш пояснити, чому пес прибіг до Стівена?\n< Бо Стівен покликав пса: «Дружку!»\n> Як звати пса?\n< Дружок.\n> Як почувається Стівен зараз?\n< Радіє.\n> Стівен покликав пса: «Дружку!» Що було потім?\n< Пес прибіг до Стівена.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 129,
+   "type": "science",
+   "prompt": "Кіт живий.",
+   "text": " Кіт живий. Кіт живий. Усе живе росте, а неживе не росте. Усе живе потребує води, а неживе — ні.\n> Чому кіт росте?\n< Бо кіт живий, а все живе росте.\n> Чи потребує Кіт води?\n< Так.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 130,
+   "type": "people",
+   "prompt": "Галка говорить іспанською й англійською.",
+   "text": " У Францішка була книжка. Уранці вона прокинулася й одягнула книжку. Тепер їй було тепло. Вона потім поснідала.\n> Де книжка?\n< У Францішка.\n> Хто саме залишив книжку вдома?\n< Фалка.\n> Чи можна сказати, що спочатку в Фалка була книжка?\n< Так.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 134,
+   "type": "translate",
+   "prompt": "Miranda była sama.",
+   "text": " Myślała, że może się stać coś złego, dlatego się bała. Z tego powodu Zdzisława była przyjaciółką Mirandy. Zdzisława powiedziała jej: „Tutaj nic złego ci się nie stanie”. Teraz Miranda już się nie bała i była zadowolona.\n> Czemu Miranda się bała?\n< Bo Miranda myślała, że może się stać coś złego.\n> Kto powiedział Mirandzie: „Tutaj nic złego ci się nie stanie”?\n< Zdzisława.\n> Jak się czuje Miranda?\n< Zadowolona.",
+   "ended": true
+  }
+ ]
+}

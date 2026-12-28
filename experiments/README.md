@@ -40,6 +40,7 @@ approval before it runs.
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
+| #470, #478, #479, #PR | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
@@ -635,6 +636,22 @@ are optimiser steps at batch 256.
   - **The bench rises with it.** 229.3 → 243.7 of 495 in the template
     (seeds 226–231 → 240–249), `chat` 70.7 → 74.7 of 120, two
     questions each in names, translation, time, plans and people.
+
+- **F43. Longer chats teach the turns they show, and lift the rest
+  with them.** L at three seeds on datasets 0.24.0 and 0.25.0, both with
+  main's instruction rows
+  ([training/README](../training/README.md#longer-conversations-at-l)).
+  0.25.0 adds the user's corrections, a pronoun two turns back and
+  longer chats (lever L4):
+  - **The thread probe rises on what the records show.** It goes from
+    10.7 to 15.0 of 44 (seeds 8–14 → 12–18). Corrections about where
+    a thing is go 1 → 6 of 12, and which capital came first 0 → 5.
+    Turns no record shows, such as a story asked again after two
+    topics or «А друга?», do not move.
+  - **The rest of the bench rises too.** It goes 228.3 → 237.3 of 495,
+    and every seed after beats every seed before. New wordings go
+    31% → 34% and the text over the world 28% → 35%, with only more
+    chat to read: 800 more records a language.
 
 ## Rules for every experiment
 
