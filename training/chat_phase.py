@@ -69,7 +69,7 @@ def continuation_rate(cfg: dict, override: float | None = None) -> float:
 
 
 def main() -> None:
-    from training import data, evaluate, samples, tokenizer
+    from training import book_bench, data, evaluate, samples, tokenizer
     from training.model import export, load_model, prepare
     from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of
 
@@ -199,10 +199,9 @@ def main() -> None:
     made = samples.continue_(model, tok, eos, samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG))
     vocab = samples.vocabulary(made, samples.known_words(langs))
     write_json(folder / "samples" / "final.json", {"epoch": 1, "vocabulary": vocab, "samples": made})
-    write_json(out / "summary.json", {"model": "final", "dataset": version, "results": results,
-                                     "results_chat": chat_results, "results_before": before,
-                                     "results_chat_before": before_chat,
-                                     "by_type": evaluate.by_type(rows), "vocabulary": vocab})
+    summary = {"model": "final", "dataset": version, "results": results,
+               "results_chat": chat_results, "results_before": before, "results_chat_before": before_chat,
+               "by_type": evaluate.by_type(rows), "vocabulary": vocab}
     info.update({"status": "done", "steps": chat_steps, "chat_steps": chat_steps,
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
                  "seconds": round(seconds), "tokens": tokens, "train_seconds": round(seconds),
@@ -210,6 +209,9 @@ def main() -> None:
                  "result": {"train": results["train/mean"], "valid": results["valid/mean"],
                             "probe": results["probe/mean"],
                             "chat": {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}}})
+    book_bench.add_to_summary(summary, model, tok, info, out)
+    write_json(out / "summary.json", summary)
+    info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {

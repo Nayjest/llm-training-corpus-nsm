@@ -772,6 +772,16 @@ def readme_runs(found: list[dict]) -> None:
                     f"{r['dataset']['version']} | {r['train_seconds'] / 60:.0f} | {s['valid/mean']['bpc']:.3f} | "
                     f"{100 * s['valid/mean']['accuracy']:.1f}% | {100 * s['probe/mean']['accuracy']:.1f}% | "
                     + (f"{bench['all']['passed']}/{bench['all']['total']}" if bench else "—") + " |")
+    cognitive = [(r["id"], r["summary"]["book_cognition_v2"]) for r in found if "book_cognition_v2" in r["summary"]]
+    if cognitive:
+        rows += ["", "### [Book cognition v2](../bench/books/README.md)", "",
+                 "| run | layout | content | format | both orders | changed fact | all four |",
+                 "|---|---|---:|---:|---:|---:|---:|"]
+        for run, block in cognitive:
+            s = block["all"]
+            rows.append(f"| [{run}](runs/{run}/) | {block['layout']} | {s['content_ok']}/{s['prompts']} | "
+                        f"{s['format_ok']}/{s['prompts']} | {s['both_content']}/{s['questions']} | "
+                        f"{s['switched_content']}/{s['pair_orders']} | {s['joint_content']}/{s['pairs']} |")
     head, rest = text.split(MARK[0], 1)
     _, tail = rest.split(MARK[1], 1)
     path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",

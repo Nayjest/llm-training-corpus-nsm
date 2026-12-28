@@ -17,7 +17,8 @@ each «> …» a user turn and each «< …» an answer before it — generation
 stops at `<|end|>` —
 each row records whether the turn ended so — and the results go to
 `bench_chat.jsonl` and `summary.json`'s `bench_chat` totals, beside the
-record-format ones.
+record-format ones. Both commands also write book_cognition_v2 in the
+weights' trained layout. Its denominators stay separate.
 """
 
 from __future__ import annotations
@@ -146,7 +147,7 @@ def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int
 
 def main() -> None:
     from training.model import load_model
-    from training import data, tokenizer
+    from training import book_bench, data, tokenizer
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run")
@@ -161,6 +162,8 @@ def main() -> None:
     asked = items()
     out = RUNS / a.run / "eval" / f"d{version}"
     suffix = "" if a.weights == "final" else f"_{a.weights}"
+    summary_path = out / "summary.json"
+    summary = read_json(summary_path)
     if a.chat:
         from training.common import END
         end = tok.token_to_id(END)
@@ -174,25 +177,20 @@ def main() -> None:
         answers, ended = generate_chat(model, tok, eos, end, prompts)
         rows = score(asked, answers, ended)
         write(out / f"bench_chat{suffix}.jsonl", rows)
-        summary_path = out / "summary.json"
-        summary = read_json(summary_path)
         handed = {**totals(rows), "ended": sum(ended)}
         summary[f"bench_chat{suffix}"] = handed
-        write_json(summary_path, summary)
         t = handed
         print(f"{a.run} ({a.weights}, chat): {t['all']['passed']}/{t['all']['total']}, "
               f"turns ended {t['ended']}/{len(rows)}",
               {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
-        return
-    rows = score(asked, generate(model, tok, eos, [i["prompt"] for i in asked]))
-    write(out / f"bench{suffix}.jsonl", rows)
-    summary_path = out / "summary.json"
-    summary = read_json(summary_path)
-    summary[f"bench{suffix}"] = totals(rows)
+    else:
+        rows = score(asked, generate(model, tok, eos, [i["prompt"] for i in asked]))
+        write(out / f"bench{suffix}.jsonl", rows)
+        t = summary[f"bench{suffix}"] = totals(rows)
+        print(f"{a.run} ({a.weights}): {t['all']['passed']}/{t['all']['total']}",
+              {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
+    book_bench.add_to_summary(summary, model, tok, info, out, a.weights)
     write_json(summary_path, summary)
-    t = totals(rows)
-    print(f"{a.run} ({a.weights}): {t['all']['passed']}/{t['all']['total']}",
-          {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
 
 
 if __name__ == "__main__":
