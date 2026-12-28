@@ -216,14 +216,14 @@ word).
 
 | | train words before | added | training works before → after | Belebele before → after |
 | --- | ---: | ---: | --- | --- |
-| en | 3,131,877 | 210,977 (+6.7%) | 76.4% → 86.3% | 72.1% → 81.3% |
-| uk | 2,591,666 | 187,326 (+7.2%) | 56.8% → 64.4% | 51.8% → 64.7% |
-| pl | 2,614,677 | 199,598 (+7.6%) | 59.3% → 67.7% | 52.8% → 64.8% |
-| es | 3,168,414 | 210,896 (+6.7%) | 72.5% → 79.0% | 70.0% → 79.6% |
-| fr | 3,293,031 | 222,340 (+6.8%) | 74.0% → 81.1% | |
-| de | 2,948,092 | 224,056 (+7.6%) | 71.8% → 77.4% | |
+| en | 3,172,181 | 210,977 (+6.7%) | 76.4% → 86.3% | 72.2% → 81.3% |
+| uk | 2,624,061 | 187,326 (+7.1%) | 56.9% → 64.5% | 51.8% → 64.7% |
+| pl | 2,649,035 | 199,598 (+7.5%) | 59.4% → 67.7% | 52.8% → 64.8% |
+| es | 3,207,303 | 210,885 (+6.6%) | 72.6% → 79.0% | 70.0% → 79.6% |
+| fr | 3,338,599 | 222,340 (+6.7%) | 74.0% → 81.1% | |
+| de | 2,984,082 | 224,056 (+7.5%) | 71.8% → 77.4% | |
 
-"Before" is the train text of datasets 0.24.0. The words added are those of the new records' training split, before
+"Before" is the train text of datasets 0.25.0. The words added are those of the new records' training split, before
 the release that makes them (`python -m nsm.book_coverage --senses`
 counts the records). Where it stops short of 90%:
 
