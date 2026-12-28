@@ -103,9 +103,12 @@ Local runs use the existing checkout.
 
 `nsm.diff` makes a fixed sample twice, in this checkout and in the other
 commit's `nsm/`: ten records of every kind, every story scenario among
-them, in every language, with seed 0 and hash seed 0. It prints the
-kinds that are new, gone or changed, and with `--out` writes both
-samples and their diff. On a pull request the report is on the run's
+them, in every language, with seed 0 and hash seed 0. Each CI job runs
+up to six sample processes at once, one for each language and revision
+in its shard. Locally, `--workers N` sets the limit, which defaults to the
+CPU count. The report lists the kinds that are new, gone or changed.
+With `--out`, the command writes both samples and their diff.
+On a pull request the report is on the run's
 page and the diff is an artifact. A difference only fails the run when
 the pull request has the label `same output`, which is the guard for a
 refactor: a change that must not alter what the generator says. Each
