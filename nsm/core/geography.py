@@ -510,10 +510,11 @@ def name_of(lang: Language, i: int) -> str:
 
 
 def framed(lang: Language, clause: str, n: int, person: int) -> str:
-    """A sentence told as what is known or read: «Відомо, що…», «Тарас
-    знає, що…»; {S} the sentence capitalized, after a colon."""
+    """A sentence told as what is known or read: «Як відомо, …», «За
+    словами Тараса, …»; {S} the sentence capitalized, after a colon."""
+    entry = lang.names[person % len(lang.names)]
     return told(lang, form(lang.geography["frames"], n).format(
-        s=clause, S=capitalized(clause), name=name_of(lang, person))) + "."
+        s=clause, S=capitalized(clause), name=entry["name"], gen=entry.get("gen", entry["name"]))) + "."
 
 
 def lines(lang: Language, facts, voice: tuple = ()) -> list[str]:

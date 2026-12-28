@@ -477,9 +477,10 @@
       - "{river}, що тече через {city:acc}, впадає {sea}"
       - "через {city:acc} тече {river}, що впадає {sea}"
       - "{city} стоїть на {river:on}, що впадає {sea}"
-    # a record's first sentence told as what is known or read ({s}), and
-    # a line of two people who say a record's facts
-    frames: ["відомо, що {s}", "у довіднику написано, що {s}", "{name} знає, що {s}"]
+    # a record's first sentence told as what is known or read ({s}; {S}
+    # capitalized, {gen} a name's genitive), never with «що», which a fact
+    # may have; and a line of two people who say a record's facts
+    frames: ["як відомо, {s}", "у довіднику написано: {S}", "за словами {gen}, {s}"]
     line: "{name}: {text}"
     ask_continent:
       - "На якому континенті лежить {city}?"

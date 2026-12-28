@@ -1794,9 +1794,13 @@ def geographies(lang: Language) -> list[str]:
                     said = g.said_together(lang, list(pair))
                     by_first.setdefault(said.split(" ", 1)[0], {}).setdefault(said, pair)
     people = {lang.names[i]["name"]: i for i in range(roster.PEOPLE)}
+    # a frame names its person in the nominative or the genitive
+    named = {**{lang.names[i].get("gen", lang.names[i]["name"]): i for i in range(roster.PEOPLE)},
+             **people}
     line = re.compile(re.escape(table.get("line", "\0")).replace(re.escape("{name}"), "(.+?)")
                       .replace(re.escape("{text}"), "(.+)"))
     frames = [re.compile(re.escape(capitalized(t)).replace(re.escape("{name}"), "(?P<name>.+?)")
+                         .replace(re.escape("{gen}"), "(?P<name>.+?)")
                          .replace(re.escape("{s}"), "(?P<s>.+)").replace(re.escape("{S}"), "(?P<s>.+)")
                          + r"\.") for t in g.forms(table.get("frames", []))]
 
@@ -1825,8 +1829,8 @@ def geographies(lang: Language) -> list[str]:
             sentences = split(" ".join(story))
             for k, frame in enumerate(frames):
                 m = frame.fullmatch(sentences[0]) if sentences else None
-                if m and m.groupdict().get("name", next(iter(people))) in people:
-                    voice = ("frame", k, people[m.groupdict().get("name", next(iter(people)))])
+                if m and m.groupdict().get("name", next(iter(people))) in named:
+                    voice = ("frame", k, named[m.groupdict().get("name", next(iter(people)))])
                     sentences[0] = g.told(lang, m["s"]) + "."
                     break
         said = [read(s) for s in sentences]
