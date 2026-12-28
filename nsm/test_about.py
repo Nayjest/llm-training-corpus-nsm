@@ -60,13 +60,20 @@ class About(unittest.TestCase):
         self.assertIn("> Розкажи про котів.\n< Тварина одного виду. Тварини цього виду малі. "
                       "Багато людей живуть із твариною цього виду у своєму домі. "
                       "Кіт живий: він росте й потребує води.", uk)
-        self.assertIn("> Розкажи про Польщу.\n< Польща — країна в Європі. "
-                      "Столиця Польщі — Варшава, а говорять там польською.", uk)
+        # a country in one of the forms of `about.country`
+        poland = next(t for t in uk if t.startswith("> Розкажи про Польщу.\n"))
+        self.assertIn(poland.split("\n")[1][2:], {
+            "Польща — країна в Європі. Столиця Польщі — Варшава, а говорять там польською.",
+            "У Польщі столиця — Варшава, а говорять там польською. Ця країна лежить в Європі.",
+            "Столицею Польщі є Варшава. Ця країна лежить в Європі, і люди там говорять польською."})
         self.assertIn("> Чому вночі погано видно?\n< Бо вночі темно, а коли темно, погано видно.", uk)
-        self.assertIn("> Чому трава зелена?\n< Я не знаю.", uk)
+        grass = next(t for t in uk if t.startswith("> Чому трава зелена?\n"))
+        self.assertIn(grass.split("\n")[1][2:], Language.load("uk").known["dont_know"])
         en = [t for _, t in about.records(Language.load("en"))]
-        self.assertIn("> Tell me about Poland.\n< Poland is a country in Europe. "
-                      "Its capital is Warsaw, and people there speak Polish.", en)
+        self.assertIn(next(t for t in en if t.startswith("> Tell me about Poland.\n")).split("\n")[1][2:], {
+            "Poland is a country in Europe. Its capital is Warsaw, and people there speak Polish.",
+            "The capital of Poland is Warsaw, and Polish is spoken there. The country lies in Europe.",
+            "Poland lies in Europe. People there speak Polish, and the capital is Warsaw."})
 
 
 if __name__ == "__main__":
