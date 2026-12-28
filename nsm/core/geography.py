@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 
@@ -227,7 +228,8 @@ def chains(word: str) -> list[tuple[str, str, str]]:
             if len({a, b, c}) == 3 and lies(word, a, b) and lies(word, b, c) and lies(word, a, c)]
 
 
-def made() -> list[Record]:
+@cache
+def _made() -> tuple[Record, ...]:
     """PAIRS pairs of countries on two continents, drawn; DIRECTIONS chains
     per axis, drawn; every two rivers, each way round; no record twice."""
     countries = list(CAPITAL)
@@ -241,11 +243,20 @@ def made() -> list[Record]:
         for i, chain in enumerate(rng.sample(found, min(DIRECTIONS, len(found)))):
             out.append(_directions(chain, word, i))
     out += [_rivers(a, b, 0) for a in RIVERS for b in RIVERS if a != b]
-    return list(dict.fromkeys(out))
+    return tuple(dict.fromkeys(out))
+
+
+def made() -> list[Record]:
+    return list(_made())
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _made():
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    return list(iter_records(lang))
 
 
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?\}")

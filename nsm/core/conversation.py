@@ -47,7 +47,7 @@ language are its own records, told of its own people.
 from __future__ import annotations
 
 import random
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from functools import cache
 
@@ -92,12 +92,12 @@ def _library() -> Library:
     return Library.load()
 
 
-class _Sums:
-    """Keep the original arithmetic indexes, rendering only the sums a chat uses."""
+class _Pool:
+    """Keep the original topic indexes, rendering only the turns a chat uses."""
 
-    def __init__(self, lang: Language):
-        self.lang = lang
-        self.examples = list(arithmetic.examples(lang, _library(), random.Random(0)))
+    def __init__(self, examples: Iterable, tell: Callable):
+        self.examples = list(examples)
+        self.tell = tell
         self.rendered: dict[int, tuple[object, str]] = {}
 
     def __len__(self) -> int:
@@ -109,18 +109,21 @@ class _Sums:
 
     def __getitem__(self, index: int) -> tuple[object, str]:
         if index not in self.rendered:
-            self.rendered[index] = arithmetic.told(self.lang, _library(), self.examples[index])
+            self.rendered[index] = self.tell(self.examples[index])
         return self.rendered[index]
 
 
-def _topic(lang: Language, kind: str) -> list[tuple[object, str]] | _Sums:
+def _topic(lang: Language, kind: str) -> list[tuple[object, str]] | _Pool:
     """Keep the entire pool for a topic: the draw indexes it modulo its length."""
     if kind in ("followup", "unknown"):
         # A system instruction cannot come in the middle of a chat.
-        return [(r, t) for r, t in chatfacts.records(lang, kind)
-                if r.system[1] < 0 and (kind != "unknown" or r.facts)]
+        eligible = (r for r in chatfacts.made(kind)
+                    if r.system[1] < 0 and (kind != "unknown" or r.facts))
+        return _Pool(eligible, lambda r: (r, chatfacts.told(lang, r)))
     if kind == "arithmetic":
-        return _Sums(lang)
+        library = _library()
+        return _Pool(arithmetic.examples(lang, library, random.Random(0)),
+                     lambda r: arithmetic.told(lang, library, r))
     if kind == "meaning":
         # a card's own definition: a deeper one is said at a level of its own,
         # which the card alone does not tell (`concepts.conversation_ids`)
@@ -128,8 +131,13 @@ def _topic(lang: Language, kind: str) -> list[tuple[object, str]] | _Sums:
         # their own definition records outside the conversation pool.
         return [(e, text) for e, _, text in meaning.records(lang)
                 if e.index == 0 and not (lang.code == "uk" and e.id in {"ascii", "python"})]
-    return {"geography": geography, "calendar": calendar, "clock": clock,
-            "known": known, "about": about}[kind].records(lang)
+    if kind in ("clock", "calendar"):
+        module = clock if kind == "clock" else calendar
+        examples = module.questions()
+    else:
+        module = {"geography": geography, "known": known, "about": about}[kind]
+        examples = module.made()
+    return _Pool(examples, lambda r: (r, module.render(lang, r)))
 
 
 def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:

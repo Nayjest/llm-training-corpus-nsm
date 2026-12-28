@@ -70,6 +70,7 @@ from __future__ import annotations
 import functools
 import random
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE, gender, person
@@ -383,23 +384,31 @@ def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str,
     return Record(kind, r.people, thing, r.events, inside, asked)
 
 
-@functools.cache
-def made() -> tuple[Record, ...]:
+def _draws() -> Iterator[Record]:
     """RECORDS of each kind, half with a telling (a sincere one or a
     lie): whether the one asked of believes what is so, knows it, and
     is right about another's belief, each as often as not. Every other
     four (so with each telling alike, and the next where one is drawn
     with no one who looks) ask too of surprise: why one was surprised,
     whether one was, whether one was not, yes as often as no."""
-    out = []
     for kind in KINDS:
         given = {name: Counter() for name in ("look", "knows", "thinks", "surprise")}
+        planned = 0
         for i in range(RECORDS):
-            planned = sum(j // 4 % 2 == 0 for j in range(i + 1))    # every other four: each telling
+            planned += i // 4 % 2 == 0    # every other four: each telling
             wanted = sum(given["surprise"].values()) < planned
-            out.append(_draw(random.Random(f"mind:{kind}:{i}"), kind, given,
-                             ("sincere", "", "lie", "")[i % 4], wanted))
-    return tuple(out)
+            yield _draw(random.Random(f"mind:{kind}:{i}"), kind, given,
+                        ("sincere", "", "lie", "")[i % 4], wanted)
+
+
+@functools.cache
+def made() -> tuple[Record, ...]:
+    return tuple(_draws())
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _draws():
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:

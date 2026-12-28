@@ -125,9 +125,13 @@ def main() -> None:
     ap.add_argument("--lang", default="", help="comma-separated; every language by default")
     ap.add_argument("--shard", type=part, default=(1, 1), metavar="I/N",
                     help="only the languages of shard I of N, counted from 1")
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1, metavar="N",
+                    help="maximum concurrent sample processes (default: CPU count)")
     ap.add_argument("--each", type=int, default=EACH, metavar="K", help="records of every kind")
     ap.add_argument("--out", type=Path, help="write both samples and their diff here")
     a = ap.parse_args()
+    if a.workers < 1:
+        ap.error("--workers must be positive")
 
     from nsm.core.realize import Language
     langs = a.lang.split(",") if a.lang else Language.available()
@@ -141,7 +145,7 @@ def main() -> None:
         new = {lang for lang in langs if not (there / "nsm" / "langs" / lang).is_dir()}
         jobs = [(root, lang) for lang in langs for root in (there, REPO)
                 if not (root is there and lang in new)]
-        with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        with ThreadPoolExecutor(a.workers) as pool:
             made = list(pool.map(lambda job: sample(job[0], job[1], a.each), jobs))
     samples = {(root is REPO, lang): text for (root, lang), text in zip(jobs, made)}
     samples.update({(False, lang): None for lang in new})
