@@ -48,14 +48,14 @@ def draw_counts(info, corpus, schedule=None):
 
 def chat_excerpts(info, corpus, tok, questions):
     """Recover the excerpt in each question record packed into the chat rows actually used."""
-    from training.train import chat_questions
-
     cfg = info["config"]
     recorded = info["dataset"]["books"].get("chat_questions")
     if not recorded:
         return []
     context, seed = cfg["model"]["context"], info["seed"]
     if questions is None:
+        from training.train import chat_questions
+
         target = max(1, round(float(cfg["chat"].get("share", 0.05)) * info["steps"]))
         rows = round(float(cfg["books"]["chat_questions"]) * target * cfg["train"]["batch"])
         questions = chat_questions(corpus, tok, data.eos_id(tok), context, rows,
@@ -118,6 +118,8 @@ def for_run(info, tok, sources, weights, corpus=None, schedule=None, questions=N
         return unknown("books_disabled" if cfg.get("books", {}).get("enabled") is False else "no_record")
     if cfg["train"].get("steps") or cfg["train"].get("plateau"):
         return unknown("possibly_partial_schedule")
+    if cfg["books"].get("chat_questions") and "chat_questions" not in info["dataset"]["books"]:
+        return unknown("missing_chat_record")
     if corpus is None:
         if not replay_run or info["dataset"]["books"].get("question_rows"):
             return unknown("schedule_unavailable")

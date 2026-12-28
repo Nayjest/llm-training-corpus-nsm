@@ -143,6 +143,9 @@ def evaluate(model, tok, info, out, *, weights="final", batch=32, seed=book_case
     layout = trained_layout(info, weights)
     digest = hashlib.sha256(json.dumps([asdict(i) for i in items], sort_keys=True).encode()).hexdigest()
     if (previous and previous["run"] == info["id"] and previous["weights"] == weights
+            and previous["seed"] == info["seed"] and previous["decoder"] == common.decoder_name(info)
+            and previous["version"] == info["dataset"]["version"]
+            and previous["evidence"].get("manifest_sha256") == info["dataset"].get("books", {}).get("manifest_sha256")
             and previous["suite_sha256"] == digest
             and previous["tokenizer_sha256"] == info["tokenizer"]["tokenizer_sha256"]):
         # A re-bench need not ship the training collection. Keep the live schedule audit.

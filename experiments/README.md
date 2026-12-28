@@ -574,6 +574,14 @@ are optimiser steps at batch 256.
   perplexity x1.31) but moved Belebele by 0.48 points only (z = 1.07):
   it failed the rule agreed before the runs, and the defaults stay.
 
+  On those [six final checkpoints](../bench/books/RESULTS.md), book
+  cognition v2 gave prose and 25% chat questions 770 and 774 correct
+  choices out of 1,620, including 8 and 6 correct replies in words.
+  Format compliance was 1,528 and 1,544. The same letter survived
+  reversed options in 719 and 735 of 810 questions. Only 23 and 13
+  passed both orders, and neither arm passed any of 288 pairs in both
+  orders. This comparison cannot isolate the effect of reading books.
+
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
   [0.23.0 text control](fast_study/results.md), S, M and L each ran
@@ -883,6 +891,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    kept the same default (F47). The [fusion check](confirm_sat/README.md#compiled-attention-on-0280)
    supports faster causal attention on the scalar decoder (F48). Stop
    work on this convolution variant for now.
+   The [paired book cognition check](../bench/books/README.md) now
+   accompanies final evaluation at every size (F37).
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same

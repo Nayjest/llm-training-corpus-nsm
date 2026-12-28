@@ -849,6 +849,21 @@ training.test_mix` tests them). [foundations/](foundations/README.md)
 uses them to ask whether the symbolic records make the rest of the
 corpus learn faster: at this scale they do not.
 
+## Book cognition v2
+
+Every model size gets a [separate block](../bench/books/README.md) at
+final evaluation and in both modes of `training.bench`, including runs
+without book training. Look for `book_cognition_v2` in `summary.json`
+and the full replies in `book_cognition_v2.jsonl.gz`. The block measures
+content, instruction following, both option orders and both conditions
+of each pair. The existing bench and held-out reading scores keep their
+original denominators.
+
+On the [six S checkpoints from #497](../bench/books/RESULTS.md), the
+prose and 25% chat-question arms passed 770 and 774 of 1,620 prompts
+on content. They passed 23 and 13 of 810 questions in both orders.
+Neither passed a full pair in both orders. Both arms read book prose.
+
 ## External books
 
 Every size reads the same six-language book collection by default.
