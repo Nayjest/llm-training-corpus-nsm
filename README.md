@@ -20,9 +20,9 @@ Jodee had an umbrella that Claude wanted. She left it at home and went
 away. Claude took the umbrella. When Jodee came back, she thought that
 the umbrella was still at home and looked for it there, but she did not
 find it. Where could the umbrella be? Jodee was surprised. She felt sad.
-> Why didn't Jodee find the umbrella?
+> Do you know why Jodee did not find the umbrella?
 < Because Claude took the umbrella.
-> Who left the umbrella at home?
+> Do you know who left the umbrella at home?
 < Jodee.
 > Jodee went away. What happened after that?
 < Claude took the umbrella.
@@ -45,11 +45,11 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 < Антал узяв хліб, а Судислав шукав його вдома, але не знайшов.
 > Де хліб?
 < В Антала.
-> Чому Судислав не знайшов хліба?
+> Цікаво, чому Судислав не знайшов хліба?
 < Бо Антал узяв хліб.
-> Хто залишив хліб удома?
+> Хто саме залишив хліб удома?
 < Судислав.
-> Як почувається Судислав?
+> Цікаво, як почувається Судислав?
 < Сумує.
 ```
 
