@@ -638,7 +638,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    thousandths of a bit at 20 epochs, and 69 for nothing at 30. In the
    chat model it adds about 40 of 455 bench cases in chat, and the chat
    phase must not leave the skills out
-   ([training/skills-over-text.md](../training/skills-over-text.md)).*
+   ([training/skills-over-text.md](../training/skills-over-text.md)).
+   On text written by people no chat model answers above a guess, with
+   the skills or without (F37).*
    The 79 skills of `nsm.core.symbolic` in `qwen3-s` and `qwen3-xs`, on
    top of the corpus's text, sized in records a skill, digits apart in
    every arm. Stage 1: 8,000, 32,000 and 128,000 records a skill against
