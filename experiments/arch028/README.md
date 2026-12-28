@@ -26,10 +26,20 @@ python -m experiments.arch028.run l 0 training/checkpoints/screen028/l --cpu
 python -m experiments.arch028.check training/checkpoints/screen028 --cpu
 ```
 
+To verify the completed study offline, run `python -m experiments.arch028.analyze --check`
+at the revision containing the [result tables](RESULTS.md). It re-scores
+every completion with this checkout's scorer, checks the release, tokenizer, book
+collection, text batches, chat masks, parameter limits and timings, then compares
+the regenerated tables. Verification runs on CPU without provider credentials.
+
 The [cloud manifest](screen.yml) has nine paired groups. Launching it incurs
-rental charges. Use an empty results directory and the stock training dependencies.
+rental charges. To reproduce the launch, use the [frozen revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/7a125e71d81b6297140e2f9de958bbcadfb82474/experiments/arch028)
+in a clean worktree, the stock training dependencies and an empty results directory.
+Use the default split-digit tokenizer for the six languages. The runner verifies
+the tokenizer digest before training.
 
 ```sh
+python -m training.tokenizer
 python -m experiments.arch028.cloud up experiments/arch028/screen.yml --no-dashboard
 python -m experiments.arch028.check training/checkpoints/arch028/0
 ```
