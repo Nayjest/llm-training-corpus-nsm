@@ -653,6 +653,18 @@ are optimiser steps at batch 256.
     31% → 34% and the text over the world 28% → 35%, with only more
     chat to read: 800 more records a language.
 
+- **F44. A higher learning rate wins early at S, M and L.** In the
+  [paired Value + Gated study](gated/README.md), 20% more AdamW learning
+  rate improved exact validation answers after 600 updates in all nine
+  pairs on each release. The gain was 1.81 percentage points on 0.25.0
+  and 1.96 on six-language 0.26.0. At that higher rate, selective additive
+  Value reuse (SAT) added another 1.09 points on 0.26.0 at a 2% throughput
+  cost. Compiling the decoder improved warmed throughput 34–35% on
+  0.25.0. Contrastive refinement did not solve a single full held-out
+  trio. The [tables](gated/results.md) separate initialization cost,
+  paired prefix quality and the four-language benchmark. Final chat
+  quality still needs a full run.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -762,8 +774,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
-   is complete (F41). Next, evaluate the new Gated default against
-   `--legacy-qwen3` on the current release with the full skills
-   recipe. Include paired yes and no questions on the same
-   fact, along with exact chat and the full benchmark. Keep the same
-   recipe and parameter budget across candidates at each size.
+   is complete (F41). The [short S/M/L screen](gated/README.md)
+   is complete (F44). Next, confirm the default, the higher AdamW rate
+   and SAT at the higher rate through the full training schedule.
+   Measure compilation separately, including setup and time to target.
+   Keep the comparison with `--legacy-qwen3` for the full skills recipe,
+   with paired yes and no questions on the same fact, exact chat and the
+   full benchmark. Keep the parameter ceiling fixed within each size.

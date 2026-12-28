@@ -85,7 +85,10 @@ def logic(folder, runs):
         check(prefix["size"] + str(prefix["seed"]) == k and prefix["steps"] == 600, k)
         check(prefix["packed"] == runs[k]["packed"] and prefix["tokens"] == runs[k]["targets"], k)
         check(prefix["data"] == runs[k]["data"] and prefix["tokenizer"] == runs[k]["tokenizer"], k)
-        check(p["settings"]["steps"] == 96 and p["settings"]["panel_limit"] is None, k)
+        settings = p["settings"]
+        check(settings["steps"] == 96 and settings["panel_limit"] is None, k)
+        check(settings["device"] == "cuda" and settings["max_new"] == 32, k)
+        check(settings["seed"] == prefix["seed"] and p["workspace_dataset"] == "0.25.0", k)
         for key in ("groups_sha256", "bench_sha256", "tokenizer_sha256"):
             check(p[key] == probes["s0"][key], key)
         check(p["plan_sha256"] == probes["s" + k[1]]["plan_sha256"], k)
@@ -135,6 +138,8 @@ def timing(folder):
             for i in range(1, 5):
                 m, c = index[v, i], index["control", i]
                 check(m["size"] == s and m["device"] == "cuda" and m["dataset"] == "0.25.0", s)
+                check(m["steps"] == 40 and m["warmup"] == 6 and m["seed"] == 7, s)
+                check(math.isclose(m["tokens_per_s"], m["valid_targets"] / m["elapsed_s"]), s)
                 times.append(m["ms_per_step"])
                 speed.append(c["elapsed_s"] / m["elapsed_s"] - 1)
                 memory.append(m["peak_allocated_bytes"] / c["peak_allocated_bytes"] - 1)
@@ -147,10 +152,29 @@ def timing(folder):
                   "First step (s)", "Max abs. Δ loss"], rows)
 
 
+def sat_effect(runs):
+    rows = []
+    for size in ("all", "s", "m", "l"):
+        group = {k: r["models"] for k, r in runs.items() if size == "all" or k[0] == size}
+        diff = {}
+        for k, m in group.items():
+            trial, base = m["sat_lr"], m["higher_lr"]
+            check(trial["rates"] == base["rates"], "unequal peak learning rates " + k)
+            diff[k] = 100 * (trial["600"]["accuracy"] - base["600"]["accuracy"])
+        bpc = mean(m["sat_lr"]["600"]["bpc_answers"] - m["higher_lr"]["600"]["bpc_answers"]
+                   for m in group.values())
+        rate = mean(m["sat_lr"]["tokens_s"] / m["higher_lr"]["tokens_s"] - 1 for m in group.values())
+        worst = min(diff, key=diff.get)
+        rows.append([size.upper(), f"{mean(diff.values()):+.2f}", f"{mean(d > 0 for d in diff.values()):.1%}",
+                     f"{worst} ({diff[worst]:+.2f})", f"{bpc:+.4f}", f"{rate:+.1%}"])
+    return table(["Size", "Δ accuracy (pp)", "Win rate", "Worst pair (pp)", "Δ BPC", "Δ targets/s"], rows)
+
+
 def compilation(reference, pairs):
     rows = []
     for size in ("all", "s", "m", "l"):
         speed, acc, bpc, elapsed, crossing = [], [], [], [], []
+        rerun = []
         for k, r in pairs.items():
             if size != "all" and k[0] != size:
                 continue
@@ -160,6 +184,7 @@ def compilation(reference, pairs):
             check(base["rates"] == trial["rates"], "different rates")
             speed.append(trial["tokens_s"] / base["tokens_s"] - 1)
             acc.append(trial["600"]["accuracy"] - base["600"]["accuracy"])
+            rerun.append(base["600"]["accuracy"] - reference[k]["models"]["gated"]["600"]["accuracy"])
             bpc.append(trial["600"]["bpc_answers"] - base["600"]["bpc_answers"])
             seconds = [sum(w["seconds"] for w in m["windows"]) for m in (base, trial)]
             elapsed.append(seconds[1] / seconds[0] - 1)
@@ -169,9 +194,10 @@ def compilation(reference, pairs):
                 crossing.append(max(0, 600 + (seconds[1] - seconds[0]) / saved))
         rows.append([size.upper(), f"{mean(speed):+.1%}", f"{mean(elapsed):+.1%}",
                      f"{median(crossing):.0f}" if len(crossing) == len(speed) else "—",
-                     f"{100 * mean(acc):+.2f}", f"{mean(bpc):+.4f}", f"{sum(x > 0 for x in acc)}/{len(acc)}"])
+                     f"{100 * mean(acc):+.2f}", f"{mean(bpc):+.4f}", f"{sum(x > 0 for x in acc)}/{len(acc)}",
+                     f"{100 * mean(map(abs, acc)):.2f}", f"{100 * mean(map(abs, rerun)):.2f}"])
     return table(["Size", "Warm Δ targets/s", "Δ 600-step time", "Break-even step",
-                  "Δ accuracy (pp)", "Δ answer BPC", "Acc. wins"], rows)
+                  "Δ accuracy (pp)", "Δ answer BPC", "Acc. wins", "Abs. Δ pp", "Rerun abs. Δ pp"], rows)
 
 
 def render():
@@ -190,10 +216,16 @@ def render():
         "Six languages, a new tokenizer and newly packed data. sat_lr combines SAT with 1.2× LR. "
         "Only compare within this table.",
         quality(followup, FOLLOWUP),
+        "## Isolating SAT at the higher rate",
+        "Both arms use 1.2× the configured learning rate. Compare sat_lr against higher_lr at step 600. "
+        "This isolates the effect of replacing scalar Value interpolation within the parameter ceiling.",
+        sat_effect(followup),
         "## Compiled decoder on 0.26.0",
         "Paired with eager training at the original rate. Time includes the first training window and "
         "excludes validation and data preparation. The median break-even step extrapolates the measured "
-        "time saved per step after step 30. A dash means some pairs did not save time.",
+        "time saved per step after step 30. A dash means some pairs did not save time. "
+        "The final columns are mean absolute accuracy differences in percentage points, first for "
+        "compilation in these pairs and then for the two eager controls trained on different machines.",
         compilation(followup, compiled),
         "## Counterfactual refinement",
         "Mean checks passed per run on the four-language benchmark with a 32-token cap. "

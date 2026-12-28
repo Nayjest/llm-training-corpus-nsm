@@ -2,8 +2,29 @@
 
 [Results by size](results.md) · [Raw 0.25.0 measurements](results) · [Six-language replication](results026) · [Compiled training](compiled026)
 
-All four studies use the same production decoder. Experiments live here, outside
-the production CLI, configuration and export paths.
+**Keep Value + Gated as the single default.** The short six-language screen
+selects SAT with a 20% higher AdamW learning rate for a full comparison.
+The results describe learning early in the text phase. They leave the final
+chat benchmark and skill retention open.
+
+| Question | Observed result | Decision |
+| --- | --- | --- |
+| Which architecture leads? | On 0.26.0, SAT at 1.2× LR reached 31.06% exact against 28.01% for the default. The paired improvement was 2.47 pp at S, 2.76 at M and 3.92 at L. | Advance this combination to confirmation. It won 8 of 9 pairs and cost 1.9% of throughput. |
+| How much did SAT add? | Against the higher-rate control SAT added 1.09 pp, winning 7 of 9. The worst pair fell 1.88 pp. Dynamic interpolation won all nine pairs against the stock model on each release, at a 2.3–2.4% throughput cost. | Keep the rate-matched control. Require recovery of the speed penalty and a final quality win for a change of default. |
+| Which optimizer change helps? | Increasing AdamW from 0.001 to 0.0012 won 9 of 9 on each release (+1.81 pp, +1.96 pp) at essentially unchanged throughput. The Muon hybrid gained 1.68 pp on 0.25.0 and cost 11.6% of throughput. | Prioritize the rate. Stop this Muon variant. The sampled EMA regressed on S on 0.26.0. |
+| Does contrast improve reasoning? | Across nine prefixes the baseline, ordinary and contrastive refinements passed 198.78, 196.00 and 192.44 checks out of 925 on average. No arm got a whole held-out trio right. | Drop this loss at this stage. More correct negative answers coexisted with worse performance on the other checks. |
+| Which implementation is faster? | Compiling just the decoder improved warmed training throughput by 34.9%, 33.7% and 33.6% at S, M and L on 0.25.0. Peak allocated memory fell 18.3–23.2%. Fusion added little. Chunking saved memory but slowed all three sizes. | Prioritize compilation for long runs. Keep eager execution in short tests. |
+
+### Next experiment
+
+Use the same full recipe, tokenizer, parameter ceiling and three paired seeds
+at S, M and L. Compare the default, the rate increase alone and SAT at the
+higher rate. Measure compilation on the default separately before combining
+it with architecture changes. Include cold setup, final exact chat, held-out
+answer BPC, the benchmark by skill, training time and time to the same fixed
+quality threshold. Use one decision across sizes. The 0.23.0 archive shows
+why the full run matters. The M lead over Packed at epoch one reversed by
+the end of chat tuning.
 
 ## Protocol
 

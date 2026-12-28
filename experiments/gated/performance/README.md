@@ -115,7 +115,7 @@ relative. CUDA numerical equivalence remains unverified.
 
 ## Proposed decision rule
 
-Keep the control pending paired GPU evidence. Require numerical checks on the
+Keep the control through a full quality trial. Require numerical checks on the
 target backend and a common outcome across S, M and L over at least four paired
 repeats. Advance a candidate to a quality trial if median throughput improves
 by at least 5% without increasing peak allocated memory, or peak allocated
