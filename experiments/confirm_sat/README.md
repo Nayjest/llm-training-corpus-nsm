@@ -19,9 +19,9 @@ Measure the contribution of SAT against the **rate** control as well as against
 **base**. Prefer the least complex option supported by final chat and benchmark
 quality across sizes. Report losses as well as gains.
 
-The [manifest](launch.yml) launched at `49df8f83` from `673e75eb`. The
-default book mix introduced in #469 after the study was prepared is outside
-this comparison. The production 30-epoch skills curriculum is also outside it.
+The [manifest](launch.yml) launched at `49df8f83` from `673e75eb`. The book mix
+in #469, scheduled instruction rows in #475, 0.27.0 in #490 and the
+30-epoch skills curriculum are outside this comparison.
 Each result records release and tokenizer hashes, packed inputs, masks used for
 the chat loss, actual target counts and per-epoch timings. Runs on different
 machines can differ in speed even with the same GPU model.

@@ -7,7 +7,7 @@ import itertools
 import json
 import math
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 from training import bench
 
@@ -57,6 +57,7 @@ def verify_epochs(d):
     for i, e in enumerate(epochs, 1):
         require(e["epoch"] == i and len(e["packed"]) == 64, "epoch order or digest")
         start = step
+        require(len(e["windows"]) == math.ceil(e["steps"] / 200), "window count")
         for w in e["windows"]:
             step += min(200, e["steps"] - (step - start))
             require(w["step"] == step and math.isfinite(w["loss"]) and w["tokens"] > 0
@@ -76,10 +77,13 @@ def verify_chat(d, log):
     require(chat["steps"] == round(.05 * d["steps"]), "chat length")
     require(("refinement" in chat) == (d["size"] == "l"), "instruction phase")
     phases = [chat]
+    require(all(r["lr"] == chat["lr"] for r in log if r["step"] <= d["steps"] + chat["steps"]),
+            "logged chat rate")
     if "refinement" in chat:
         require(chat["refinement"]["steps"] == 96, "instruction steps")
         phases.append(chat["refinement"])
     step = d["steps"]
+    require([r["step"] for r in log] == sorted(set(r["step"] for r in log)), "duplicate chat windows")
     for phase in phases:
         require(phase["tokens"] > 0 and len(phase["ids"]) == len(phase["masks"]) == 64, "chat inputs")
         step += phase["steps"]
@@ -139,11 +143,12 @@ def passed(d):
 
 
 def hit(d, target):
-    steps = 0
+    steps, seconds = 0, d["setup_s"]
     for e in d["epochs"]:
         steps += e["steps"]
+        seconds += e["train_s"]
         if e["valid/mean"]["accuracy"] >= target:
-            return steps
+            return steps, seconds
     return None
 
 
@@ -196,6 +201,19 @@ def render(runs):
                   for es in zip(*(d["epochs"] for d in group(arm, size)), strict=True)]
         lines.append(f"| {size.upper()} | {arm} | " + " | ".join(f"{100*v:.2f}" for v in values) + " |")
 
+    lines += ["", "## Time to the same validation accuracy", "",
+              "Each row counts the seeds reaching the threshold before chat. Medians use only those hits.",
+              "The clock sums setup and text update windows through the first qualifying epoch, including",
+              "compilation. It excludes per-epoch packing and evaluation, which were timed only in total.",
+              "Host speeds vary. All three arms used the same compiler policy.", "",
+              "| Size | Arm | Target | Hits / 3 | Median updates | Median setup + updates (min) |",
+              "|---|---|---:|---:|---:|---:|"]
+    for size, target, arm in itertools.product(SIZES, (.75, .80, .90), ARMS):
+        hits = [h for r in group(arm, size) if (h := hit(r, target))]
+        updates = f"{median(h[0] for h in hits):,.0f}" if hits else "–"
+        minutes = f"{median(h[1] for h in hits)/60:.1f}" if hits else "–"
+        lines.append(f"| {size.upper()} | {arm} | {target:.0%} | {len(hits)} | {updates} | {minutes} |")
+
     lines += ["", "## Individual runs and compute", "",
               "Thresholds show the first end-of-epoch text update reaching the stated validation accuracy.",
               "A dash means it was never reached. Best is the highest pre-chat validation percentage.",
@@ -207,7 +225,7 @@ def render(runs):
         name = f"{size}{seed}-{arm}"
         best = max(e["valid/mean"]["accuracy"] for e in d["epochs"])
         steps = d["steps"] + d["chat"]["steps"] + d["chat"].get("refinement", {}).get("steps", 0)
-        hits = " | ".join(str(hit(d, t) or "–") for t in (.6, .7, .75, .9))
+        hits = " | ".join(str(h[0]) if (h := hit(d, t)) else "–" for t in (.6, .7, .75, .9))
         lines.append(f"| [{name}](results/{name}/metrics.json) | {hits} | {100*best:.2f} | {steps} | "
                      f"{valid(d):.2f} | {probe(d):.2f} | {passed(d)} | {d['wall_s']/60:.1f} |")
 

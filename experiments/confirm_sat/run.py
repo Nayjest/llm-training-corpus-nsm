@@ -152,7 +152,11 @@ def run(a):
         lambda e: data.packed_count(training, ctx, a.seed, e, tok, d["layouts"]), t["batch"], t["epochs"])
     total = sum(counts)
     print("steps", total, flush=True)
-    net = build(cfg, tok.get_vocab_size(), eos, a.seed).train().to(device)
+    net = build(cfg, tok.get_vocab_size(), eos, a.seed)
+    if a.arm == "sat":
+        from .selective import selective
+        net = selective(net)
+    net = net.train().to(device)
     opt = train.optimizer_of(net, t)
     decoder = train.text_decoder(net, total)
     report.update(parameters=sizes(net), steps=total, setup_s=now()-started)

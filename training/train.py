@@ -143,7 +143,7 @@ def text_decoder(model, steps):
     # The longest measured median break-even was 1,872 steps. Leave room
     # for cold compilation and skip the last short batch of each epoch.
     if (steps < 2500 or device_of(model).type != "cuda" or model.config.model_type != "nsm_value_gated"
-            or sys.platform != "linux" or not torch.cuda.is_bf16_supported()
+            or sys.platform != "linux" or not torch.cuda.is_bf16_supported(including_emulation=False)
             or importlib.util.find_spec("triton") is None):
         return model.model
     return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
@@ -475,7 +475,6 @@ def main() -> None:
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
-        m.pop("selective_values", None)
     if a.backend is not None:
         m["backend"] = a.backend
     scale = logit_scale(m)
@@ -526,10 +525,6 @@ def main() -> None:
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
             m["arch"] = arch
-            if arch == "value_gated" and "selective_values" in saved:
-                m["selective_values"] = saved["selective_values"]
-            else:
-                m.pop("selective_values", None)
             previous = common.backend(saved, historical=arch == "qwen3")
             if m.setdefault("backend", previous) != previous:
                 raise SystemExit("model.backend changed since the checkpoint")

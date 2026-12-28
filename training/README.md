@@ -87,7 +87,7 @@ text epochs plus chat. The longer skills recipe needs separate evaluation.
 
 ### Long text runs
 
-For Linux CUDA training with BF16 and Triton available, the trainer compiles
+For Linux CUDA training with native BF16 support and Triton available, the trainer compiles
 the fixed-size Value + Gated decoder with Inductor when at least 2,500 updates
 remain. The same rule applies from 4XS through L. The measured median warm-up
 break-even on the S/M/L screen ranged from 651 to 1,872 steps

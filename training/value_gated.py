@@ -33,8 +33,6 @@ class ValueGatedConfig(PreTrainedConfig):
     initializer_range: float = .02
     attention_dropout: float = 0.
     tie_word_embeddings: bool = True
-    # Missing in exports from the original scalar-interpolation decoder.
-    selective_values: bool = False
     use_cache: bool = True
     bos_token_id: int = 0
     eos_token_id: int = 0
@@ -44,8 +42,7 @@ class ValueGatedConfig(PreTrainedConfig):
     def final_ffn_width(self):
         """Largest multiple of eight that pays for all gates and mixing scalars."""
         d, n = self.hidden_size, self.num_hidden_layers
-        head_matrix = self.num_attention_heads * d
-        extra = n * head_matrix + (n - 1) * (head_matrix if self.selective_values else 1)
+        extra = n * self.num_attention_heads * d + n - 1
         return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d))
 
     def __post_init__(self, **kwargs):
@@ -85,7 +82,7 @@ class _Block(nn.Module):
         self.ffn_norm = nn.RMSNorm(d, eps=cfg.rms_norm_eps)
         self.gate_up = nn.Linear(d, 2 * f, bias=False)
         self.down = nn.Linear(f, d, bias=False)
-        self.mix = nn.Parameter(torch.tensor(.5)) if index and not cfg.selective_values else None
+        self.mix = nn.Parameter(torch.tensor(.5)) if index else None
 
 
 class ValueGatedLayer(nn.Module):
@@ -93,14 +90,13 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
-        self.value_gate = None
-        if index and cfg.selective_values:
-            self.value_gate = nn.Parameter(torch.empty_like(self.gate))
-            nn.init.kaiming_uniform_(self.value_gate, a=5 ** .5)
 
     @property
     def mix(self):
         return self.block.mix
+
+    def mix_values(self, z, v, first_v):
+        return torch.lerp(v, first_v, self.mix.to(v.dtype))
 
     def forward(self, x, phases, mask, cache, depth, first_v):
         b = self.block
@@ -117,13 +113,8 @@ class ValueGatedLayer(nn.Module):
         # Each cache slot already holds this layer's mixed values for past tokens.
         if first_v is None:
             first_v = v
-        elif self.value_gate is not None:
-            # One nonnegative coefficient per source token and head. Keep this
-            # before the cache so incremental decoding reuses the same values.
-            strength = F.relu(F.linear(z, self.value_gate)).unsqueeze(-1)
-            v = torch.addcmul(v, first_v, strength)
         else:
-            v = torch.lerp(v, first_v, b.mix.to(v.dtype))
+            v = self.mix_values(z, v, first_v)
         v = v.transpose(1, 2)
         if cache is not None:
             k, v = cache.update(k, v, depth)
@@ -193,7 +184,7 @@ class ValueGatedForCausalLM(PreTrainedModel, GenerationMixin):
 
 
 @torch.no_grad()
-def from_qwen3(native: Qwen3ForCausalLM, *, selective_values=False) -> ValueGatedForCausalLM:
+def from_qwen3(native: Qwen3ForCausalLM) -> ValueGatedForCausalLM:
     """Copy the matching native matrices before applying any training readout scale."""
     if type(native) is not Qwen3ForCausalLM:
         raise TypeError("Expected a native Qwen3ForCausalLM")
@@ -210,19 +201,13 @@ def from_qwen3(native: Qwen3ForCausalLM, *, selective_values=False) -> ValueGate
         rope_theta=c.rope_parameters["rope_theta"], tie_word_embeddings=c.tie_word_embeddings,
         rms_norm_eps=c.rms_norm_eps, initializer_range=c.initializer_range, attention_dropout=c.attention_dropout,
         bos_token_id=c.bos_token_id, eos_token_id=c.eos_token_id, pad_token_id=c.pad_token_id,
-        use_cache=c.use_cache, selective_values=selective_values, attn_implementation="sdpa")
+        use_cache=c.use_cache, attn_implementation="sdpa")
     embedding = native.model.embed_tokens.weight
     model = ValueGatedForCausalLM(cfg).to(device=embedding.device, dtype=embedding.dtype)
     model.generation_config = deepcopy(native.generation_config)
     model.model.embed_tokens.weight.copy_(embedding)
     model.model.norm.weight.copy_(native.model.norm.weight)
-    # Reproduce the measured SAT initialization independently of the Qwen3 weights.
-    rng = torch.Generator(device="cpu").manual_seed(torch.initial_seed() ^ 0x534154)
     for layer, source in zip(model.model.layers, native.model.layers, strict=True):
-        if layer.value_gate is not None:
-            gate = torch.empty(layer.value_gate.shape, device="cpu")
-            nn.init.kaiming_uniform_(gate, a=5 ** .5, generator=rng)
-            layer.value_gate.copy_(gate)
         b, attn, mlp = layer.block, source.self_attn, source.mlp
         b.attn_norm.weight.copy_(source.input_layernorm.weight)
         b.ffn_norm.weight.copy_(source.post_attention_layernorm.weight)
