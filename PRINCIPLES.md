@@ -280,12 +280,20 @@ would:
 | a brief event before the next one | subordinate «коли / when» | «Коли Тарас повернувся, він думав…» |
 | the next sentence is about the noun just said | relative clause | «був м'яч, який хотів Данило» |
 
-Limits keep the joins readable: at most three clauses and about sixteen
-words to a sentence, direct speech never joined, a join that would
+Limits keep the joins readable: two to four clauses and twelve to
+twenty words to a sentence, by the rhythm a text draws (`compose.Style`),
+direct speech never joined, a join that would
 repeat a word (principle 10) not made; a relative clause takes its
 variant without the repeated word instead («дуже хотів ключ, який
 хотіла Оксана»). Not every allowed join is made
 either — some sentences stay short, or the text gets a rhythm of its own.
+
+The order of two related clauses is a choice too: a cause may follow its
+effect («Тарас не бачив її, бо Оля сховала її»), a concession what it
+concedes («Він не знайшов її, хоча довго шукав»), or a clause go first
+as the subordinate one («Оскільки…, …», «Хоча…, …»). Every choice is
+drawn on its own, from the language's data, so no shape of text recurs
+often enough to be learnt as the shape ([Rendering](docs/rendering.md#composition)).
 
 ## 15. What the reader infers goes unsaid
 

@@ -225,7 +225,8 @@ def answer(lang: Language, r: Record) -> str:
     hold; yes, or no and the right value, for a check."""
     g = lang.known
     if r.kind in ("elsewhere", "now"):
-        return variant(g["dont_know"], r.variant)
+        # a wording of its own, drawn by the record, not the question's
+        return variant(g["dont_know"], random.Random(f"known:dont_know:{r}").randrange(60))
     if r.kind == "check":
         return checked(lang, r.rel, r.key, r.other)
     return said(lang, r.rel if r.kind == "follow" else r.kind, r.key)

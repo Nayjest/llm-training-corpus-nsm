@@ -1240,7 +1240,20 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     for form in sorted(impersonal, key=len, reverse=True):
         text = re.sub(rf"(?<!\w){re.escape(form)}(?!\w)", " ", text, flags=re.I)
     words = re.sub("[«»“”„]", " ", text).split()
+    # a thing the text has named may be said by its pronoun before anyone
+    # is named: «Il y avait une flaque. Elle gela, parce que…» — the
+    # pronoun of that thing's gender, not any: «Il y avait une pomme. Il…»
+    # is still someone not yet named
+    things: dict[str, set[str]] = {}
+    for entity in {e.key: e for p in scene.props for e in p.args.values()
+                   if e.concept is not Concept.PERSON and e.object}.values():
+        said = {lang.pronoun(entity, case).lower()
+                for case in ("subj", "obj", "gen", "genp", "insp", "dat")} - {""}
+        for key, form in lang.word(entity).items():
+            if isinstance(form, str) and key not in ("gender", "object"):
+                things.setdefault(form.lower(), set()).update(said)
     seen_name = False
+    named: set[str] = set()              # the pronouns of the things named so far
     for word in words:
         clean = word.strip(".,:!?")
         if clean not in names:              # «d'Antoine» names Antoine
@@ -1248,7 +1261,9 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
                 r"^\w+['’](?=\w)", "", clean) in names else clean
         if clean in names:
             seen_name = True
-        elif clean.lower() in pronouns and not seen_name:
+        elif clean.lower() in things:
+            named |= things[clean.lower()]
+        elif clean.lower() in pronouns and not seen_name and clean.lower() not in named:
             return [f"early-pronoun: «{clean}» before the first name"]
     return []
 
@@ -1747,41 +1762,88 @@ def measures(lang: Language) -> list[str]:
 
 def geographies(lang: Language) -> list[str]:
     """Read each geography record's facts back from its sentences — any
-    capital, continent, language, direction or river the grammar can
-    say — check each is so in the world, and answer its questions from
-    the facts alone: a city's continent and language through its country,
-    a direction from one city to the next, a river's country through the
-    capital it flows through."""
+    capital, continent, language, direction or river that is so in the
+    world, in any form the grammar says it — after the people who say
+    them, if two do, and the frame of its first sentence, if it has one;
+    check the record says it so, and answer its questions from the facts
+    alone: a city's continent and language through its country, a
+    direction from one city to the next, a river's country through the
+    capital it flows through. A fact not so in the world is no sentence
+    the table holds, so it is read as no fact."""
     g = geography
-    cities, countries = list(g.COORDS), list(g.CAPITAL)
-    seas = {sea for _, sea in g.RIVERS.values()}
-    facts = ([g.Fact("capital", c, k) for c in cities for k in countries]
-             + [g.Fact("continent", k, z) for k in countries for z in set(g.CONTINENT.values())]
-             + [g.Fact("speaks", k, n) for k in countries for n in set(g.LANGUAGE.values())]
-             + [g.Fact("direction", a, b, w) for a in cities for b in cities if a != b
-                for w in g.AXES]
-             + [g.Fact("river", r, c, s) for r in g.RIVERS for c in cities for s in seas])
-    known = {g.told(lang, g.sentence(lang, f)) + ".": f for f in facts}
-    # two countries of one language in one sentence, as the world has them
-    both = {g.said_together(lang, pair): pair for pair in
-            ((g.Fact("speaks", a, n), g.Fact("speaks", b, n)) for a, n in g.LANGUAGE.items()
-             for b, m in g.LANGUAGE.items() if a != b and m == n)}
+    facts = [f for f in
+             ([g.Fact("capital", city, k) for k, city in g.CAPITAL.items()]
+              + [g.Fact("continent", k, z) for k, z in g.CONTINENT.items()]
+              + [g.Fact("speaks", k, n) for k, n in g.LANGUAGE.items()]
+              + [g.Fact("direction", a, b, w) for a in g.COORDS for b in g.COORDS if a != b
+                 for w in g.AXES]
+              + [g.Fact("river", r, c, s) for r, (c, s) in g.RIVERS.items()])
+             if g.true(f)]
+    table = lang.geography
+    by_first: dict[str, dict] = {}
+    for f in facts:
+        for k in range(len(g.forms(table[f.kind]))):
+            said = g.told(lang, g.sentence(lang, replace(f, form=k))) + "."
+            by_first.setdefault(said.split(" ", 1)[0], {}).setdefault(said, replace(f, form=k))
+    # countries of one language in one sentence, as the world has them, in each form
+    for a, n in g.LANGUAGE.items():
+        for b, m in g.LANGUAGE.items():
+            if a != b and m == n:
+                for k in range(len(g.forms(table["speaks"]))):
+                    pair = (g.Fact("speaks", a, n, form=k), g.Fact("speaks", b, n))
+                    said = g.said_together(lang, list(pair))
+                    by_first.setdefault(said.split(" ", 1)[0], {}).setdefault(said, pair)
+    people = {lang.names[i]["name"]: i for i in range(roster.PEOPLE)}
+    # a frame names its person in the nominative or the genitive
+    named = {**{lang.names[i].get("gen", lang.names[i]["name"]): i for i in range(roster.PEOPLE)},
+             **people}
+    line = re.compile(re.escape(table.get("line", "\0")).replace(re.escape("{name}"), "(.+?)")
+                      .replace(re.escape("{text}"), "(.+)"))
+    frames = [re.compile(re.escape(capitalized(t)).replace(re.escape("{name}"), "(?P<name>.+?)")
+                         .replace(re.escape("{gen}"), "(?P<name>.+?)")
+                         .replace(re.escape("{s}"), "(?P<s>.+)").replace(re.escape("{S}"), "(?P<s>.+)")
+                         + r"\.") for t in g.forms(table.get("frames", []))]
+
+    def read(sentence: str):
+        found = by_first.get(sentence.split(" ", 1)[0], {})
+        said = found.get(sentence)
+        if isinstance(said, tuple):
+            return list(said)
+        return together.read(sentence, {k: v for k, v in found.items() if not isinstance(v, tuple)},
+                             lambda fs: g.said_together(lang, fs), g.subject, most=2)
+
+    def split(text: str) -> list[str]:
+        return [s.strip() for s in re.findall(r"[^.]+\.", text)]
+
     found = []
     for r, text in records_of(g, lang):
-        story, *qa = text.split("\n")
-        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
-        said = [both.get(s) or read_together(known, s, lambda fs: g.said_together(lang, fs),
-                                             g.subject, most=2) for s in sentences]
+        lines = text.split("\n")
+        at = next(i for i, x in enumerate(lines) if x.startswith("> "))
+        story, qa = lines[:at], lines[at:]
+        voice: tuple = ()
+        spoken = [line.fullmatch(x) for x in story]
+        if len(story) == 2 and all(spoken) and all(m[1] in people for m in spoken):
+            voice = ("dialogue", people[spoken[0][1]], people[spoken[1][1]])
+            sentences = [s for m in spoken for s in split(m[2])]
+        else:
+            sentences = split(" ".join(story))
+            for k, frame in enumerate(frames):
+                m = frame.fullmatch(sentences[0]) if sentences else None
+                if m and m.groupdict().get("name", next(iter(people))) in named:
+                    voice = ("frame", k, named[m.groupdict().get("name", next(iter(people)))])
+                    sentences[0] = g.told(lang, m["s"]) + "."
+                    break
+        said = [read(s) for s in sentences]
         said = None if None in said else tuple(f for fs in said for f in fs)
-        if said is None or g.facts_line(lang, said) != story:
-            found.append(f"geography: a sentence that is no fact: «{story}»")
+        if said is None or g.facts_line(lang, said, voice) != "\n".join(story):
+            found.append(f"geography: a sentence that is no fact: «{' '.join(story)}»")
             continue
         found += [f"geography: «{g.sentence(lang, f)}» is not so in the world"
                   for f in said if not g.true(f)]
         for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
             value = g.answer(said, q)
             expected = None if value is None else g.said(lang, q, value)
-            if asked != f"> {g.told(lang, g.ask(lang, q))}" or answer != f"< {expected}":
+            if asked != f"> {g.told(lang, g.ask(lang, q, value))}" or answer != f"< {expected}":
                 found.append(f"geography: «{asked}» answered «{answer}», the text gives «{expected}»")
         if len(qa) != 2 * len(r.questions) or "{" in text:
             found.append(f"geography: «{text}»")
@@ -1969,17 +2031,20 @@ def reasoned(lang: Language) -> list[str]:
     sentences, questions = {}, {}
     for p in logic.PREDICATES:
         for i in everyone.people:
-            for yes in (True, False):
-                f = logic.Fact(i, p, yes)
-                sentences[lang.fill(logic.fact(lang, everyone, f))] = f
-            questions[logic.ask(lang, everyone, logic.Question(i, p))] = logic.Question(i, p)
+            for k in range(logic.count(lang, p)):
+                for yes in (True, False):
+                    f = logic.Fact(i, p, yes, k)
+                    sentences.setdefault(lang.fill(logic.fact(lang, everyone, f)), f)
+                questions.setdefault(logic.ask(lang, everyone, logic.Question(i, p, form=k)),
+                                     logic.Question(i, p, form=k))
         for q in logic.PREDICATES:
             for form in logic.FORMS:
-                s = logic.Says(form, p, q)
-                if p != q:
-                    sentences[lang.fill(logic.statement(lang, s))] = s
-                    questions[logic.ask(lang, everyone, logic.Question(says=s))] = (
-                        logic.Question(says=s))
+                for k in range(math.lcm(logic.count(lang, p), logic.count(lang, q))):
+                    s = logic.Says(form, p, q, k)
+                    if p != q:
+                        sentences.setdefault(lang.fill(logic.statement(lang, s)), s)
+                        questions.setdefault(logic.ask(lang, everyone, logic.Question(says=s)),
+                                             logic.Question(says=s))
     rule = lang.fill(g["rule"])
     found = []
     for _, text in records_of(logic, lang):
@@ -2038,8 +2103,10 @@ def kinned(lang: Language) -> list[str]:
         for kind, said in (("born", ("before", "after")), ("kin", relation.SAID)):
             everyone[kind] = relation.Record(kind, False, tuple(named), ())
             for (a, b), what in itertools.product(pairs, said):
-                f = relation.Fact(a, b, what)
-                sentences[lang.fill(relation.fact(lang, everyone[kind], f))] = (kind, f)
+                key = what if kind == "born" else "kin_is"
+                for k in range(len(relation.forms(lang.relation[key]))):
+                    f = relation.Fact(a, b, what, k)
+                    sentences.setdefault(lang.fill(relation.fact(lang, everyone[kind], f)), (kind, f))
 
         def said_together(facts) -> str:
             kind = facts[0][0]
@@ -2048,15 +2115,15 @@ def kinned(lang: Language) -> list[str]:
         told = []
         for sentence in re.split(r"(?<=\.) ", head):
             read = together.read(sentence, sentences, said_together, lambda t: (t[0], t[1].a))
-            told += [None] if read is None else [(kind, named[f.a], named[f.b], f.what)
+            told += [None] if read is None else [(kind, named[f.a], named[f.b], f.what, f.form)
                                                  for kind, f in read]
         if None in told or not qa or len(qa) % 2 or len({t[0] for t in told}) != 1:
             found.append(f"relation: not what the grammar says: «{text}»")
             continue
-        people = tuple(dict.fromkeys(x for t in told for x in t[1:3]))
+        people = tuple(dict.fromkeys(x for t in told if t for x in t[1:3]))
         read = relation.Record(told[0][0], ruled, people,
-                               tuple(relation.Fact(people.index(a), people.index(b), what)
-                                     for _, a, b, what in told))
+                               tuple(relation.Fact(people.index(a), people.index(b), what, k)
+                                     for _, a, b, what, k in told))
         if relation.opening(lang, read) != lines[:len(lines) - len(qa)]:
             found.append(f"relation: not what the grammar says: «{text}»")
             continue
@@ -2073,7 +2140,8 @@ def kinned(lang: Language) -> list[str]:
             asked += [relation.Question("kin_yesno", a, b, what)
                       for (a, b), what in itertools.product(two, relation.RELATIONS)]
         for q in asked:
-            questions[relation.ask(lang, read, q)] = q
+            for k in range(len(relation.forms(lang.relation[q.kind]))):
+                questions.setdefault(relation.ask(lang, read, replace(q, form=k)), replace(q, form=k))
         direct = {frozenset((f.a, f.b)) for f in read.facts}
         for line, answer in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
@@ -3576,13 +3644,31 @@ def histories(lang: Language) -> list[str]:
     answer it from the years alone."""
     h = history
     people = range(len(lang.names))
-    facts = ([h.Fact("event", e, y) for e in h.EVENTS for y in range(1000, 2031)]
-             + [h.Fact("born", str(i), y) for i in people for y in range(1900, 2031)])
-    known = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
+    # every event and birth in every form, its year a mark to read back
+    # (no year is a word the euphony reads), any year from 1000 to 2030
+    mark = 9999
+    facts = ([h.Fact("event", e, mark, k) for e in h.EVENTS
+              for k in range(len(h.forms(lang.history["event"])))]
+             + [h.Fact("born", str(i), mark, k) for i in people
+                for k in range(len(h.forms(lang.history["born"])))])
+    shapes = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
+    year = re.compile(r"(?<!\d)(1\d{3}|20[0-2]\d|2030)(?!\d)")
+
+    def known_of(story: str) -> dict:
+        """The sentences of the story that say an event or a birth, each as
+        the fact it says in its year."""
+        found = {}
+        for sentence in re.split(r"(?<=\.) ", story):
+            years = year.findall(sentence)
+            f = shapes.get(year.sub(str(mark), sentence)) if len(years) == 1 else None
+            if f is not None:
+                found[sentence] = replace(f, year=int(years[0]))
+        return found
+
     found = []
     for r, text in records_of(h, lang):
         story, *qa = text.split("\n")
-        said = read_back(known, story)
+        said = read_back(known_of(story), story)
         if said is None:
             found.append(f"history: a sentence that is no event or birth: «{story}»")
             continue
@@ -3596,10 +3682,12 @@ def histories(lang: Language) -> list[str]:
                 + [h.Question(kind, e) for e in events for kind in ("since_birth", "yesno")])
         heard = {}
         for q in asks:
-            try:
-                heard[f"> {h.told(lang, h.ask(lang, q, said))}"] = q
-            except KeyError:                  # «who» asked of a record with no birth
-                pass
+            for k in range(len(h.forms(lang.history[q.kind]))):
+                try:
+                    heard.setdefault(f"> {h.told(lang, h.ask(lang, replace(q, form=k), said))}",
+                                     replace(q, form=k))
+                except KeyError:                  # «who» asked of a record with no birth
+                    pass
         for asked, reply in zip(qa[::2], qa[1::2]):
             q = heard.get(asked)
             value = None if q is None else h.answer(said, q)
@@ -4465,23 +4553,30 @@ def chatted(lang: Language, kind: str) -> list[str]:
     everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
     facts_by_sentence, logic_asks, plain_asks = {}, {}, {}
     said_too = chatfacts.ChatRecord(kind, everyone.people, ())
+    # every predicate in each of its forms (core/logic.py `words`): a
+    # question's form is read with it, a fact's with the fact
+    forms = {p: range(logic.count(lang, p)) for p in logic.PREDICATES}
     for p in logic.PREDICATES:
-        for i in everyone.people:
-            for yes in (True, False):
-                f = logic.Fact(i, p, yes)
-                facts_by_sentence[lang.fill(logic.fact(lang, everyone, f))] = f
-                if "too" in lang.followup:          # «Оксана теж має собаку.»
-                    facts_by_sentence[lang.fill(chatfacts.too(lang, said_too, f))] = f
-            logic_asks[logic.ask(lang, everyone, logic.Question(i, p))] = (i, p)
-            if "yesno" in lang.followup:            # «Іван має собаку?»
-                plain_asks[lang.fill(lang.followup["yesno"].format(
-                    name=chatfacts.name_of(lang, i), p=lang.logic["predicates"][p]))] = (i, p)
-    who_asked = {lang.fill(asked): (p, k) for p in reversed(logic.PREDICATES)
-                 for k, (asked, _) in reversed(list(enumerate(chatfacts.who_wordings(lang, p))))}
+        for k in forms[p]:
+            for i in everyone.people:
+                for yes in (True, False):
+                    f = logic.Fact(i, p, yes, k)
+                    facts_by_sentence.setdefault(lang.fill(logic.fact(lang, everyone, f)), f)
+                    if "too" in lang.followup:          # «Оксана теж має собаку.»
+                        facts_by_sentence.setdefault(lang.fill(chatfacts.too(lang, said_too, f)), f)
+                logic_asks.setdefault(logic.ask(lang, everyone, logic.Question(i, p, form=k)), (i, p, k))
+                if "yesno" in lang.followup:            # «Іван має собаку?»
+                    plain_asks.setdefault(lang.fill(lang.followup["yesno"].format(
+                        name=chatfacts.name_of(lang, i), p=logic.words(lang, p, k))), (i, p, k))
+    who_asked: dict[str, tuple[str, int, int]] = {}
+    for p in logic.PREDICATES:
+        for k in forms[p]:
+            for j, (asked, _) in enumerate(chatfacts.who_wordings(lang, p, k)):
+                who_asked.setdefault(lang.fill(asked), (p, j, k))
 
-    def who_answer(pred: str, k: int, line: str) -> int | None:
+    def who_answer(pred: str, j: int, k: int, line: str) -> int | None:
         """The person a who-question's answer names, in that wording's form."""
-        _, answer = chatfacts.who_wordings(lang, pred)[k]
+        _, answer = chatfacts.who_wordings(lang, pred, k)[j]
         return next((i for i, e in enumerate(lang.names)
                      if line == "< " + lang.fill(answer.format(name=e["name"], gen=e.get("gen", e["name"])))), None)
 
@@ -4496,17 +4591,21 @@ def chatted(lang: Language, kind: str) -> list[str]:
         for i, j in itertools.permutations(named, 2):
             pair = chatfacts.ChatRecord("", (i, j), ())
             for p in logic.PREDICATES:
-                for a, b in itertools.product((True, False), repeat=2):
-                    first, second = logic.Fact(0, p, a), logic.Fact(1, p, b)
-                    if any(lang.fill(chatfacts.paired(lang, pair, first, second, n)) == sentence
-                           for n in range(2)):
-                        return [logic.Fact(i, p, a), logic.Fact(j, p, b)]
+                for k in forms[p]:
+                    for a, b in itertools.product((True, False), repeat=2):
+                        first, second = logic.Fact(0, p, a, k), logic.Fact(1, p, b, k)
+                        if any(lang.fill(chatfacts.paired(lang, pair, first, second, n)) == sentence
+                               for n in range(2)):
+                            return [logic.Fact(i, p, a, k), logic.Fact(j, p, b, k)]
         return None
     wordings = {lang.fill(text): (section, n) for section, variants in lang.chat.items()
                 for n, text in enumerate(variants)}
     instructions = {lang.fill(lang.form[k]): k for k in chatfacts.FORMS}
-    where_by = {lang.fill(lang.unknown["where"].format(name=chatfacts.name_of(lang, i))): i
-                for i in range(len(lang.names))}
+    where_by = {}
+    for i, entry in enumerate(lang.names):
+        for n, where in enumerate(chatfacts.variant_list(lang.unknown["where"])):
+            where_by.setdefault(lang.fill(where.format(name=entry["name"], gen=entry.get("gen", entry["name"]))),
+                                (i, n))
     name_of = {}
     for i, entry in enumerate(lang.names):
         name_of.setdefault(entry["name"], i)
@@ -4540,15 +4639,41 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 for c in chatfacts.CLOSERS for n in range(count(c))
                 for m in range(count(chatfacts.CLOSINGS[c]) if c != "bye" else 1)} if h else {}
 
-    def who_by(template: str | list[str]) -> dict[str, tuple[str, int]]:
-        return {lang.fill(t.format(p=lang.logic["predicates"][p]["sg"])): (p, n)
-                for p in logic.PREDICATES for n, t in enumerate(chatfacts.variant_list(template))}
+    def who_by(template: str | list[str]) -> dict[str, tuple[str, int, int]]:
+        found: dict[str, tuple[str, int, int]] = {}
+        for p in logic.PREDICATES:
+            for k in forms[p]:
+                for n, t in enumerate(chatfacts.variant_list(template)):
+                    found.setdefault(lang.fill(t.format(p=logic.words(lang, p, k)["sg"])), (p, n, k))
+        return found
 
-    pronoun_asks = {(lang.fill(lang.logic["predicates"][p]["ask"].format(name=pronoun))): (p, pronoun)
-                    for pronoun in set(lang.pronouns["subj"].values()) for p in logic.PREDICATES}
-    true_asks = {(lang.fill(lang.form["true_ask"].format(name=chatfacts.name_of(lang, i),
-                                                        p=lang.logic["predicates"][p]["sg"]))): (i, p)
-                 for i in range(len(lang.names)) for p in logic.PREDICATES}
+    pronoun_asks = {}
+    for pronoun in sorted(set(lang.pronouns["subj"].values())):
+        for p in logic.PREDICATES:
+            for k in forms[p]:
+                pronoun_asks.setdefault(lang.fill(logic.asked_of(lang, p, k, {"name": pronoun})),
+                                        (p, pronoun, k))
+    true_asks = {}
+    for i in range(len(lang.names)):
+        for p in logic.PREDICATES:
+            for k in forms[p]:
+                true_asks.setdefault(lang.fill(lang.form["true_ask"].format(
+                    name=chatfacts.name_of(lang, i), p=logic.words(lang, p, k)["sg"])), (i, p, k))
+
+    def same(read: chatfacts.ChatRecord, text: str) -> bool:
+        """Whether the record read back says exactly the text, in some form
+        of its questions' predicates and, for `unknown`, some answer."""
+        answers = range(len(chatfacts.answers_of(lang, read))) if read.kind == "unknown" else (0,)
+        if any(chatfacts.render(lang, replace(read, asks=n, answer=a)) == text
+               for n in range(12) for a in answers):
+            return True
+        # a who-question in the predicate's own wording reads the same in
+        # every form, so the wording read may not be the one drawn
+        if not read.pred or not ("who" in (read.asking, read.form) or read.pred2):
+            return False
+        return any(chatfacts.render(lang, replace(read, asks=n, answer=a, phrasing=j)) == text
+                   for j in range(len(chatfacts.who_wordings(lang, read.pred)))
+                   for n in range(12) for a in answers)
 
     def said_of_one(facts) -> str:
         return lang.fill(" ".join(logic.facts_said(lang, everyone, facts)))
@@ -4611,18 +4736,17 @@ def chatted(lang: Language, kind: str) -> list[str]:
             # no text at all: of someone, or who does something, nothing
             # is said, so the answer can only be «невідомо»
             asked = lines[at][2:]
-            got = ([("where", i, "") for t, i in where_by.items() if t == asked]
-                   + ([("yesno", *logic_asks[asked])] if asked in logic_asks else [])
-                   + [("who", n, p) for t, (p, n) in who_by(lang.followup["who"]).items() if t == asked])
-            if len(lines) != at + 2 or not got or lines[at + 1] != f"< {lang.answers['unknown']}":
+            got = ([chatfacts.ChatRecord(kind, (), (), absent=i, system=system, asking="where", wording=n)
+                    for t, (i, n) in where_by.items() if t == asked]
+                   + ([chatfacts.ChatRecord(kind, (), (), absent=logic_asks[asked][0], system=system,
+                                            pred=logic_asks[asked][1], asking="yesno")]
+                      if asked in logic_asks else [])
+                   + [chatfacts.ChatRecord(kind, (), (), absent=0, system=system, pred=p, asking="who",
+                                           phrasing=n)
+                      for t, (p, n, _) in who_by(lang.followup["who"]).items() if t == asked])
+            # the answer is one of the grammar's for what is not known
+            if len(lines) != at + 2 or not got or not same(got[0], text):
                 found.append(f"unknown: no text, but not asked or not «unknown»: «{text}»")
-                continue
-            asking, i, pred = got[0]
-            read = chatfacts.ChatRecord(kind, (), (), absent=i if asking != "who" else 0,
-                                         system=system, pred=pred, asking=asking,
-                                         phrasing=i if asking == "who" else 0)
-            if chatfacts.render(lang, read) != text:
-                found.append(f"unknown: not what the grammar says: «{text}»")
             continue
         if len(lines) < at + 3:
             found.append(f"{kind}: too short to read: «{text}»")
@@ -4657,7 +4781,8 @@ def chatted(lang: Language, kind: str) -> list[str]:
             whom = who_answer(*asked_who, qa[1]) if asked_who else None
             if asked_who is not None and whom in people and alone(people.index(whom), asked_who[0]):
                 read = chatfacts.ChatRecord(kind, people, facts, people.index(whom), pred=asked_who[0],
-                                             asking="who", phrasing=asked_who[1], **hello)
+                                             asking="who", phrasing=asked_who[1], asks=asked_who[2],
+                                             **hello)
             elif asked_yesno is not None and asked_yesno[0] in people and fact(
                     people.index(asked_yesno[0]), asked_yesno[1]) is not None:
                 read = chatfacts.ChatRecord(kind, people, facts, people.index(asked_yesno[0]),
@@ -4666,17 +4791,31 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 found.append(f"hello: a question the facts do not answer: «{text}»")
                 continue
         elif kind == "unknown":
-            asked_at = where_by.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
-            if asked_at is None or qa[1] != f"< {lang.answers['unknown']}":
-                found.append(f"unknown: not asked where no sentence answers: «{text}»")
+            # where someone lives, which no fact says (and of one of them,
+            # not one who lives by the sea); a yes-no of what is not said
+            # of that person; who does what is said of no one
+            asked = qa[0][2:] if qa[0].startswith("> ") and len(qa) == 2 else None
+            where, yesno = where_by.get(asked), logic_asks.get(asked)
+            who = who_by(lang.followup["who"]).get(asked)
+            if where is not None and (where[0] not in people
+                                      or not (fact(people.index(where[0]), "town") or logic.Fact(0, "", False)).yes):
+                i = where[0]
+                read = chatfacts.ChatRecord(kind, people, facts, people.index(i) if i in people else 0,
+                                             absent=-1 if i in people else i, system=system,
+                                             asking="where", wording=where[1])
+            elif yesno is not None and yesno[0] in people and fact(people.index(yesno[0]), yesno[1]) is None:
+                read = chatfacts.ChatRecord(kind, people, facts, people.index(yesno[0]), system=system,
+                                             pred=yesno[1], asking="yesno")
+            elif who is not None and all(fact(x, who[0]) is None for x in range(len(people))):
+                read = chatfacts.ChatRecord(kind, people, facts, 0, system=system, pred=who[0],
+                                             asking="who", phrasing=who[1])
+            else:
+                found.append(f"unknown: not asked what no sentence answers: «{text}»")
                 continue
-            read = chatfacts.ChatRecord(kind, people, facts,
-                                         people.index(asked_at) if asked_at in people else 0,
-                                         absent=-1 if asked_at in people else asked_at, system=system)
         elif kind == "followup" and (qa[0][2:] in logic_asks or qa[0][2:] in plain_asks) and len(qa) in (4, 6):
             # «Чи має Іван собаку? — Так. — А Мар'ям?» or «— А хто ще?»
             plain = qa[0][2:] in plain_asks
-            i, pred = logic_asks.get(qa[0][2:]) or plain_asks[qa[0][2:]]
+            i, pred, _ = logic_asks.get(qa[0][2:]) or plain_asks[qa[0][2:]]
             then = qa[2][2:] if qa[2].startswith("> ") else ""
             if i not in people or (then not in and_by and then not in else_by):
                 found.append(f"followup: not what the grammar says: «{text}»")
@@ -4709,7 +4848,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 found.append(f"followup: not what the grammar says: «{text}»")
                 continue
             asked = people.index(name_at)
-            pred2, pronoun = got
+            pred2, pronoun, _ = got
             own = lang.pronouns["subj"][lang.names[name_at]["gender"]]
             if not alone(asked, pred) or fact(asked, pred2) is None or pronoun != own:
                 found.append(f"followup: the pronoun does not follow the answer: «{text}»")
@@ -4717,7 +4856,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
             read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, pred2=pred2, system=system,
                                          phrasing=asked_who[1])
         elif form == "one_word":
-            pred = (who_by(lang.form["who"]).get(qa[0][2:]) or ("", 0))[0] if qa[0].startswith("> ") and len(qa) == 2 else None
+            pred = (who_by(lang.form["who"]).get(qa[0][2:]) or ("", 0, 0))[0] if qa[0].startswith("> ") and len(qa) == 2 else None
             pred = pred or None
             name_at = named(qa[1]) if pred else None
             if pred is None or name_at is None or name_at not in people:
@@ -4740,7 +4879,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 found.append(f"form: not what the grammar says: «{text}»")
                 continue
             read = chatfacts.ChatRecord(kind, people, facts, people.index(got[0]), pred=got[1], form=form)
-        if read is not None and chatfacts.render(lang, read) != text:
+        if read is not None and not same(read, text):
             found.append(f"{kind}: not what the grammar says: «{text}»")
         if "{" in text:
             found.append(f"{kind}: «{text}»")
@@ -4769,7 +4908,7 @@ def abouts(lang: Language) -> list[str]:
                 for typed in both:
                     asked.setdefault(A.written(lang, frame.format(about=form), typed), (kind, key))
     for_fact = {A.written(lang, f, typed) for f in A.variant_list(g["fact"]) for typed in both}
-    facts = {A.fact(lang, key) for key in A.facts()}
+    facts = {A.fact(lang, key, k) for key in A.facts() for k in range(geography.FORMS // 10)}
     because = {A.written(lang, A.why(lang, key)[0], typed): A.told(lang, A.why(lang, key)[1])
                for key in A.whys() for typed in both}
     unknown = {A.written(lang, q, typed) for q in A.variant_list(g["why_unknown"]) for typed in both}
@@ -4802,7 +4941,8 @@ def abouts(lang: Language) -> list[str]:
             continue
         kind, key = asked[q]
         if kind == "country":
-            expected = A.country(lang, key)
+            expected = next((c for c in (A.country(lang, key, k) for k in range(geography.FORMS // 10))
+                             if c == said), A.country(lang, key))
         else:
             expected = " ".join([meaning.sentences(lang, entries[key].lines), *A.world_of(lang, key)])
             if not A.LINES[0] <= len(A.split(said)) <= A.LINES[1]:

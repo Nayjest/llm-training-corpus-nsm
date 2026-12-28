@@ -44,9 +44,15 @@ The grammar's `logic` section says it: `rule`, the general statements
 `all`, `none`, `some`, `some_not`, a person's facts `is`, `is_not`, a
 question of everyone `everyone`, and `predicates`, each in the forms
 the templates take: `sg` (goes), `pl` (go), `neg` (does not go), `negpl`
-(do not go), `ask` (Does {name} go…?). `nsm.validate` reads the
-statements, the facts and the questions back from the text and answers
-again.
+(do not go), `ask` (Does {name} go…?). A predicate is said in more ways
+than one (`forms`, read by `words`): another verb («мешкає біля моря»,
+«тримає собаку»), another construction ("is an early riser", "can speak
+French"), or a sentence of its own for a person's fact, possessive or
+with the place first («У Івана є собака», «Біля моря живе Оксана»).
+Each fact, statement and question draws its form apart from the rest of
+the record (`_worded`), so a question often asks in other words than the
+fact it asks of. `nsm.validate` reads the statements, the facts and the
+questions back from the text, in any form, and answers again.
 """
 
 from __future__ import annotations
@@ -54,11 +60,11 @@ from __future__ import annotations
 import random
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core import together
 from nsm.core.names import PEOPLE
-from nsm.core.realize import Language
+from nsm.core.realize import Language, capitalized
 
 KINDS = ("all", "none", "chain", "some")
 RECORDS = 60              # records of each kind
@@ -79,6 +85,7 @@ class Says:
     form: str
     p: str
     q: str
+    wording: int = 0              # the form both predicates are said in (`words`)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +93,7 @@ class Fact:
     who: int                      # the person, by place in the record's people
     pred: str
     yes: bool
+    form: int = 0                 # the form the predicate is said in (`words`)
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +101,7 @@ class Question:
     who: int = -1                 # a person; -1: a question of everyone
     pred: str = ""
     says: Says | None = None
+    form: int = 0                 # the form the predicate is asked in (`words`)
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,12 +273,27 @@ def _draws() -> Iterator[Record]:
             yield _draw(random.Random(f"logic:{kind}:{i}"), kind, given)
 
 
+WORDINGS = 60          # a form is drawn below this, so it falls evenly on a predicate's 1 to 4
+
+
+def _worded(r: Record, key: str) -> Record:
+    """The record with a form drawn for each fact, statement and question,
+    by a draw of its own, so what is said and asked stays as it was."""
+    rng = random.Random(f"logic:forms:{key}")
+    return replace(r, premises=tuple(replace(s, wording=rng.randrange(WORDINGS)) for s in r.premises),
+                   facts=tuple(replace(f, form=rng.randrange(WORDINGS)) for f in r.facts),
+                   questions=tuple(replace(q, form=rng.randrange(WORDINGS),
+                                           says=q.says and replace(q.says, wording=rng.randrange(WORDINGS)))
+                                   for q in r.questions))
+
+
 def made() -> list[Record]:
-    return list(_draws())
+    return list(_worded(r, str(i)) for i, r in enumerate(_draws()))
 
 
 def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
-    for r in _draws():
+    for i, r in enumerate(_draws()):
+        r = _worded(r, str(i))
         yield r, render(lang, r)
 
 
@@ -283,21 +307,55 @@ def name(lang: Language, i: int) -> str:
     return lang.names[i % len(lang.names)]["name"]
 
 
+def _person(lang: Language, i: int) -> dict:
+    """A name in the forms a predicate's own sentence takes."""
+    entry = lang.names[i % len(lang.names)]
+    return {"name": entry["name"], "gen": entry.get("gen", entry["name"])}
+
+
+def count(lang: Language, pred: str) -> int:
+    """How many forms the language says a predicate in."""
+    return 1 + len(lang.logic.get("forms", {}).get(pred, []))
+
+
+def words(lang: Language, pred: str, n: int = 0) -> dict:
+    """A predicate's words in its form n, counted round the grammar's own
+    and its `forms`: a form with `sg` has all its own words (and the
+    predicate's `who`, which asks of it); one with a sentence of its own
+    (`is`, `is_not`, `ask`) keeps the grammar's words besides."""
+    base = lang.logic["predicates"][pred]
+    k = n % count(lang, pred)
+    if k == 0:
+        return base
+    alt = lang.logic["forms"][pred][k - 1]
+    if "sg" in alt:
+        return {**({"who": base["who"]} if "who" in base else {}), **alt}
+    return {**base, **alt}
+
+
+def own(lang: Language, f: Fact) -> str | None:
+    """The sentence of its own a fact's form says it in, if it has one."""
+    return words(lang, f.pred, f.form).get("is" if f.yes else "is_not")
+
+
 def statement(lang: Language, s: Says) -> str:
     g = lang.logic
-    return g[s.form].format(p=g["predicates"][s.p], q=g["predicates"][s.q])
+    return g[s.form].format(p=words(lang, s.p, s.wording), q=words(lang, s.q, s.wording))
 
 
 def fact(lang: Language, r: Record, f: Fact) -> str:
     g = lang.logic
+    said = own(lang, f)
+    if said is not None:
+        return capitalized(said.format(**_person(lang, r.people[f.who]))) + "."
     return g["is" if f.yes else "is_not"].format(name=name(lang, r.people[f.who]),
-                                                p=g["predicates"][f.pred])
+                                                p=words(lang, f.pred, f.form))
 
 
-def _told(f: Fact) -> together.Told:
+def _told(lang: Language, f: Fact) -> together.Told:
     """A fact is told with the others of its person: «Харитон читає
-    щодня, але не встає рано»."""
-    return together.Told(f, f.who, f.pred, f.yes)
+    щодня, але не встає рано»; one said in a sentence of its own, alone."""
+    return together.Told(f, f if own(lang, f) is not None else f.who, f.pred, f.yes)
 
 
 def facts_said(lang: Language, r: Record, facts) -> list[str]:
@@ -306,17 +364,31 @@ def facts_said(lang: Language, r: Record, facts) -> list[str]:
     g = lang.logic
 
     def tail(fs: list[Fact]) -> str:
-        return g["predicates"][fs[0].pred]["sg" if fs[0].yes else "neg"]
+        return words(lang, fs[0].pred, fs[0].form)["sg" if fs[0].yes else "neg"]
 
+    # a person with more facts than one is named once: none of them in a
+    # sentence of its own, which would name the person again
+    many = Counter(f.who for f in facts)
+    facts = [replace(f, form=0) if many[f.who] > 1 and own(lang, f) is not None else f for f in facts]
     return [s + "." for s in together.sentences(
-        [_told(f) for f in facts], lambda fs: fact(lang, r, fs[0]).removesuffix("."), tail,
+        [_told(lang, f) for f in facts], lambda fs: fact(lang, r, fs[0]).removesuffix("."), tail,
         g.get("joined"))]
+
+
+def asked_of(lang: Language, pred: str, n: int, who: dict) -> str:
+    """A yes-no of a person in a predicate's form n; `who` the name, or a
+    pronoun, in the forms its question takes. A pronoun has no genitive
+    here: a form that asks with one is asked in the grammar's own."""
+    w = words(lang, pred, n)
+    if "gen" not in who and "{gen}" in w["ask"]:
+        w = words(lang, pred, 0)
+    return w["ask"].format(**who)
 
 
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.logic
     if q.who >= 0:
-        return lang.fill(g["predicates"][q.pred]["ask"].format(name=name(lang, r.people[q.who])))
+        return lang.fill(asked_of(lang, q.pred, q.form, _person(lang, r.people[q.who])))
     s = statement(lang, q.says).removesuffix(".")
     return lang.fill(g["everyone"].format(s=s[:1].lower() + s[1:]))
 

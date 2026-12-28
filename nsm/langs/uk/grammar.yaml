@@ -436,26 +436,124 @@
   # its preposition; `languages` as a question about one is answered,
   # `seas` as a river flows into one.
   geography:
-    capital: "{city} — столиця {country:gen}"
-    continent: "{country} — країна {continent:in}"
-    speaks: "{country:in} говорять {language}"
-    direction: "{a} лежить на {dir} від {b:gen}"
-    # two directions from one city in one sentence (core/together.py)
-    tail: "на {dir} від {b:gen}"
+    # Each fact and each question in several forms, each its own
+    # construction (core/geography.py): a record draws one for each. A
+    # template starts in lower case unless with a name; the text
+    # capitalizes it. {more} is a direction as a comparative.
+    capital:
+      - "{city} — столиця {country:gen}"
+      - "столиця {country:gen} — {city}"
+      - "{city} є столицею {country:gen}"
+      - "столицею {country:gen} є {city}"
+      - "{country:in} столиця — {city}"
+    continent:
+      - "{country} — країна {continent:in}"
+      - "{country} лежить {continent:in}"
+      - "{continent:in} лежить {country}"
+      - "{continent:in} є країна {country}"
+      - "{country} — одна з країн, що лежать {continent:in}"
+    speaks:
+      - "{country:in} говорять {language}"
+      - "{country:in} розмовляють {language}"
+      - "люди {country:in} говорять {language}"
+      - "{language} говорять {country:in}"
+    direction:
+      - "{a} лежить на {dir} від {b:gen}"
+      - "{a} лежить {more} за {b:acc}"
+      - "{a} — на {dir} від {b:gen}"
+      - "на {dir} від {b:gen} лежить {a}"
+    # the same without the city, for two directions from one city in one
+    # sentence (core/together.py), form by form; "": not joined
+    tail:
+      - "на {dir} від {b:gen}"
+      - "{more} за {b:acc}"
+      - "на {dir} від {b:gen}"
+      - ""
     joined: {and: "{a} і {b}"}
     # countries that speak one language, named together in one sentence
     places: "{a} та {b}"
-    river: "{river} тече через {city:acc} і впадає {sea}"
-    ask_continent: "На якому континенті лежить {city}?"
-    ask_language: "Якою мовою говорять {city:in}?"
-    in_continent: "Чи лежить {city} {continent:in}?"
-    farther: "Яке місто лежить далі на {dir}: {a} чи {b}?"
-    ask_direction: "Чи лежить {a} на {dir} від {b:gen}?"
-    through: "Через столицю якої країни тече {river}?"
+    river:
+      - "{river} тече через {city:acc} і впадає {sea}"
+      - "{river}, що тече через {city:acc}, впадає {sea}"
+      - "через {city:acc} тече {river}, що впадає {sea}"
+      - "{city} стоїть на {river:on}, що впадає {sea}"
+    # a record's first sentence told as what is known or read ({s}; {S}
+    # capitalized, {gen} a name's genitive), never with «що», which a fact
+    # may have; and a line of two people who say a record's facts
+    frames: ["як відомо, {s}", "у довіднику написано: {S}", "за словами {gen}, {s}"]
+    line: "{name}: {text}"
+    ask_continent:
+      - "На якому континенті лежить {city}?"
+      - "{city} лежить на якому континенті?"
+      - "Скажи, на якому континенті лежить {city}."
+      - "На якому континенті розташоване місто {city}?"
+    ask_language:
+      - "Якою мовою говорять {city:in}?"
+      - "Якою мовою розмовляють {city:in}?"
+      - "{city:in} говорять якою мовою?"
+      - "Скажи, якою мовою говорять {city:in}."
+    ask_capital:
+      - "Яка столиця {country:gen}?"
+      - "Яке місто є столицею {country:gen}?"
+      - "Як називається столиця {country:gen}?"
+      - "Скажи, яке місто — столиця {country:gen}."
+    ask_capital_of:
+      - "Столицею якої країни є {city}?"
+      - "{city} — столиця якої країни?"
+      - "Чия столиця {city}?"
+    capital_of_answer: "{country:gen}"
+    ask_country:
+      - "На якому континенті лежить {country}?"
+      - "{country} — країна на якому континенті?"
+      - "Скажи, на якому континенті лежить {country}."
+    in_continent:
+      - "Чи лежить {city} {continent:in}?"
+      - "{city} лежить {continent:in}?"
+      - "Це правда, що {city} лежить {continent:in}?"
+      - "{city} лежить {continent:in} чи ні?"
+    # two answers offered, {x} and {y}
+    choice:
+      continent:
+        - "{city} лежить {x:in} чи {y:in}?"
+        - "Де лежить {city}: {x:in} чи {y:in}?"
+        - "На якому континенті {city} — {x:in} чи {y:in}?"
+      language:
+        - "Якою мовою говорять {city:in}: {x} чи {y}?"
+        - "{city:in} говорять {x} чи {y}?"
+      capital_of:
+        - "{city} — столиця {x:gen} чи {y:gen}?"
+        - "Столицею якої країни є {city}: {x:gen} чи {y:gen}?"
+    # of the city the question before asked of, the city left out
+    then:
+      continent: ["А на якому це континенті?", "А це на якому континенті?"]
+      language: ["А якою мовою там говорять?", "А якою мовою там розмовляють?"]
+      capital_of: ["А це столиця якої країни?", "А столицею якої країни є це місто?"]
+    farther:
+      - "Яке місто лежить далі на {dir}: {a} чи {b}?"
+      - "Яке з двох міст {more}: {a} чи {b}?"
+      - "Що лежить далі на {dir} — {a} чи {b}?"
+      - "Скажи, яке місто лежить далі на {dir}: {a} чи {b}."
+    ask_direction:
+      - "Чи лежить {a} на {dir} від {b:gen}?"
+      - "{a} лежить на {dir} від {b:gen}?"
+      - "Чи правда, що {a} лежить {more} за {b:acc}?"
+      - "{a} — на {dir} від {b:gen} чи ні?"
+    through:
+      - "Через столицю якої країни тече {river}?"
+      - "Столицю якої країни перетинає {river}?"
+      - "Скажи, через столицю якої країни тече {river}."
     through_answer: "{country:gen}"
-    into: "Куди впадає {river}?"
-    which_river: "Яка річка тече через {city:acc}?"
+    into:
+      - "Куди впадає {river}?"
+      - "{river} впадає куди?"
+      - "Скажи, куди впадає {river}."
+    which_river:
+      - "Яка річка тече через {city:acc}?"
+      - "Через {city:acc} тече яка річка?"
+      - "Як називається річка, що тече через {city:acc}?"
+      - ["На якій річці стоїть {city}?", "на {river:on}"]
     dirs: {north: північ, south: південь, east: схід, west: захід}
+    more: {north: північніше, south: південніше, east: східніше, west: західніше}
     cities:
       kyiv: {nom: Київ, gen: Києва, acc: Київ, in: в Києві}
       warsaw: {nom: Варшава, gen: Варшави, acc: Варшаву, in: в Варшаві}
@@ -593,7 +691,19 @@
       vietnamese: в'єтнамською
       thai: тайською
       amharic: амхарською
-    rivers: {dnipro: Дніпро, vistula: Вісла, thames: Темза, seine: Сена, tiber: Тибр, nile: Ніл, danube: Дунай, tagus: Тахо, chao_phraya: Чаопхрая, han: Ханган, potomac: Потомак}
+    # a river's name, and where it is after «на» («Київ стоїть на Дніпрі»)
+    rivers:
+      dnipro: {nom: Дніпро, on: Дніпрі}
+      vistula: {nom: Вісла, on: Віслі}
+      thames: {nom: Темза, on: Темзі}
+      seine: {nom: Сена, on: Сені}
+      tiber: {nom: Тибр, on: Тибрі}
+      nile: {nom: Ніл, on: Нілі}
+      danube: {nom: Дунай, on: Дунаї}
+      tagus: {nom: Тахо, on: Тахо}
+      chao_phraya: {nom: Чаопхрая, on: Чаопхраї}
+      han: {nom: Ханган, on: Хангані}
+      potomac: {nom: Потомак, on: Потомаку}
     seas:
       black: в Чорне море
       baltic: в Балтійське море
@@ -610,15 +720,15 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "У {year} році {said}"
-    born: "{who} {born} {year} року"
+    event: ["У {year} році {said}", "{year} року {said}", "{year} рік — це рік, коли {said}", "Коли {said}, був {year} рік"]
+    born: ["{who} {born} {year} року", "{who} {born} у {year} році", "Рік народження {who_gen} — {year}"]
     born_verb: {m: народився, f: народилася}
-    earlier: "Що сталося раніше: {a} чи {b}?"
-    between: "Скільки років минуло від {a_gen} до {b_gen}?"
-    latest: "Яка з цих подій сталася найпізніше?"
-    before_birth: "Що сталося до народження {who_gen}: {a} чи {b}?"
-    since_birth: "Скільки років минуло від народження {who_gen} до {a_gen}?"
-    yesno: "Чи {a_said} до народження {who_gen}?"
+    earlier: ["Що сталося раніше: {a} чи {b}?", "Яка подія сталася раніше: {a} чи {b}?", "Скажи, що сталося раніше: {a} чи {b}."]
+    between: ["Скільки років минуло від {a_gen} до {b_gen}?", "Скажи, скільки років минуло від {a_gen} до {b_gen}."]
+    latest: ["Яка з цих подій сталася найпізніше?", "Що з цього сталося останнім?", "Яка з цих подій найпізніша?"]
+    before_birth: ["Що сталося до народження {who_gen}: {a} чи {b}?", "Скажи, що сталося до народження {who_gen}: {a} чи {b}."]
+    since_birth: ["Скільки років минуло від народження {who_gen} до {a_gen}?", "Скажи, скільки років минуло від народження {who_gen} до {a_gen}."]
+    yesno: ["Чи {a_said} до народження {who_gen}?", "Це правда, що {a_said} ще до народження {who_gen}?"]
     years_phrase: "{n} {years}"
     years: {one: рік, few: роки, many: років}
     events:
@@ -792,6 +902,37 @@
       french: {sg: говорить французькою, pl: говорять французькою, neg: не говорить французькою, negpl: не говорять французькою, ask: "Чи говорить {name} французькою?"}
       town: {sg: живе біля моря, pl: живуть біля моря, neg: не живе біля моря, negpl: не живуть біля моря, ask: "Чи живе {name} біля моря?"}
       early: {sg: встає рано, pl: встають рано, neg: не встає рано, negpl: не встають рано, ask: "Чи встає {name} рано?"}
+    # Other ways to say each predicate (core/logic.py `words`), drawn for
+    # each fact, statement and question: a form with `sg` has all its own
+    # words; one with only `is` (and `is_not`, `ask`) says a person's fact
+    # in a sentence of its own — {gen} is the name's genitive — and keeps
+    # the predicate's words elsewhere
+    forms:
+      school:
+        - {sg: навчається в музичній школі, pl: навчаються в музичній школі, neg: не навчається в музичній школі, negpl: не навчаються в музичній школі, v: навчається, ask: "Чи навчається {name} в музичній школі?"}
+        - {sg: відвідує музичну школу, pl: відвідують музичну школу, neg: не відвідує музичної школи, negpl: не відвідують музичної школи, v: відвідує, ask: "Чи відвідує {name} музичну школу?"}
+      team:
+        - {sg: грає за футбольну команду, pl: грають за футбольну команду, neg: не грає за футбольну команду, negpl: не грають за футбольну команду, v: грає, ask: "Чи грає {name} за футбольну команду?"}
+        - {sg: виступає за футбольну команду, pl: виступають за футбольну команду, neg: не виступає за футбольну команду, negpl: не виступають за футбольну команду, v: виступає, ask: "Чи виступає {name} за футбольну команду?"}
+      choir:
+        - {sg: ходить на хор, pl: ходять на хор, neg: не ходить на хор, negpl: не ходять на хор, v: ходить, ask: "Чи ходить {name} на хор?"}
+        - {is: "у хорі співає {name}"}
+      dog:
+        - {sg: тримає собаку, pl: тримають собаку, neg: не тримає собаки, negpl: не тримають собаки, v: тримає, ask: "Чи тримає {name} собаку?"}
+        - {is: "у {gen} є собака", is_not: "у {gen} немає собаки", ask: "Чи є в {gen} собака?"}
+      read:
+        - {sg: щодня читає, pl: щодня читають, neg: не читає щодня, negpl: не читають щодня, ask: "Чи щодня читає {name}?"}
+        - {sg: читає кожного дня, pl: читають кожного дня, neg: не читає кожного дня, negpl: не читають кожного дня, ask: "Чи читає {name} кожного дня?"}
+      french:
+        - {sg: розмовляє французькою, pl: розмовляють французькою, neg: не розмовляє французькою, negpl: не розмовляють французькою, ask: "Чи розмовляє {name} французькою?"}
+        - {sg: знає французьку, pl: знають французьку, neg: не знає французької, negpl: не знають французької, ask: "Чи знає {name} французьку?"}
+      town:
+        - {sg: мешкає біля моря, pl: мешкають біля моря, neg: не мешкає біля моря, negpl: не мешкають біля моря, ask: "Чи мешкає {name} біля моря?"}
+        - {sg: живе недалеко від моря, pl: живуть недалеко від моря, neg: не живе недалеко від моря, negpl: не живуть недалеко від моря, ask: "Чи живе {name} недалеко від моря?"}
+        - {is: "біля моря живе {name}"}
+      early:
+        - {sg: рано встає, pl: рано встають, neg: не встає рано, negpl: не встають рано, ask: "Чи рано встає {name}?"}
+        - {sg: встає рано-вранці, pl: встають рано-вранці, neg: не встає рано-вранці, negpl: не встають рано-вранці, ask: "Чи встає {name} рано-вранці?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
   # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
@@ -799,22 +940,26 @@
   relation:
     rule: "Відповідай лише на підставі сказаного: якщо з нього відповідь не випливає, відповідь — «невідомо»."
     born: {m: народився, f: народилася}
-    before: "{a[nom]} {born} раніше, ніж {b[nom]}."
-    after: "{a[nom]} {born} пізніше, ніж {b[nom]}."
-    earlier: "Хто народився раніше: {a[nom]} чи {b[nom]}?"
-    first: "Хто з них народився найраніше?"
-    last: "Хто з них народився найпізніше?"
-    was_before: "Чи {born} {a[nom]} раніше, ніж {b[nom]}?"
-    kin_is: "{a[nom]} — {kin[nom]} {b[gen]}."
-    kin_ask: "Ким {a[nom]} доводиться {b[dat]}?"
+    older: {m: старший, f: старша}
+    younger: {m: молодший, f: молодша}
+    before: ["{a[nom]} {born} раніше, ніж {b[nom]}.", "{a[nom]} {older} за {b[obj]}.", "{a[nom]} {born} раніше за {b[obj]}."]
+    after: ["{a[nom]} {born} пізніше, ніж {b[nom]}.", "{a[nom]} {younger} за {b[obj]}.", "{a[nom]} {born} пізніше за {b[obj]}."]
+    earlier: ["Хто народився раніше: {a[nom]} чи {b[nom]}?", "Хто старший: {a[nom]} чи {b[nom]}?", "Хто з двох старший — {a[nom]} чи {b[nom]}?", "Скажи, хто народився раніше: {a[nom]} чи {b[nom]}."]
+    first: ["Хто з них народився найраніше?", "Хто з них найстарший?", "Хто народився першим?"]
+    last: ["Хто з них народився найпізніше?", "Хто з них наймолодший?", "Хто народився останнім?"]
+    was_before: ["Чи {born} {a[nom]} раніше, ніж {b[nom]}?", "Чи {older} {a[nom]} за {b[obj]}?", "{a[nom]} {born} раніше, ніж {b[nom]}?"]
+    kin_is: ["{a[nom]} — {kin[nom]} {b[gen]}.", "{a[nom]} є {kin[ins]} {b[gen]}.", "{a[nom]} доводиться {b[dat]} {kin[ins]}.", "{kin[nom]} {b[gen]} — {a[nom]}.", "{b[nom]} — {inv[nom]} {a[gen]}."]
+    kin_ask: ["Ким {a[nom]} доводиться {b[dat]}?", ["Хто {a[nom]} для {b[gen]}?", "{kin[nom]}."], "Ким є {a[nom]} для {b[gen]}?", "Скажи, ким {a[nom]} доводиться {b[dat]}."]
     kin_answer: "{kin[ins]}."
-    kin_yesno: "Чи є {a[nom]} {kin[ins]} {b[gen]}?"
-    # the facts of one person in one sentence (core/together.py): each
+    kin_yesno: ["Чи є {a[nom]} {kin[ins]} {b[gen]}?", "{a[nom]} — {kin[nom]} {b[gen]}?", "Чи правда, що {a[nom]} — {kin[nom]} {b[gen]}?", "Чи доводиться {a[nom]} {b[dat]} {kin[ins]}?"]
+    # Each fact and question in one of these forms (core/relation.py): a
+    # person's facts share one; {inv} is the relation as the other one has it.
+    # The facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "раніше, ніж {b[nom]}"
-    after_tail: "пізніше, ніж {b[nom]}"
-    kin_tail: "{kin[nom]} {b[gen]}"
+    before_tail: ["раніше, ніж {b[nom]}", "{older} за {b[obj]}", "раніше за {b[obj]}"]
+    after_tail: ["пізніше, ніж {b[nom]}", "{younger} за {b[obj]}", "пізніше за {b[obj]}"]
+    kin_tail: ["{kin[nom]} {b[gen]}", "{kin[ins]} {b[gen]}", "{b[dat]} {kin[ins]}", "", ""]
     list: і
     joined: {and: "{a} та {b}", but: "{a}, але {b}"}
     kin:
@@ -2171,6 +2316,67 @@
     wonder:
       not_find: "де ж {V:be:patient} {patient:nom}?"
       not_find_too: "де ж {V:be:patient} {patient:nom}?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example, which keeps to the words it shows. `more` —
+  # further variants of a connective, and those a story alone has:
+  # `join_though`, a contrast told after what it goes against («Він не
+  # знайшов її, хоча довго шукав»); `since` and `although`, a cause or
+  # what a contrast goes against told first («Оскільки Оля сховала її,
+  # Тарас не бачив її»); `since_state`, where a language has one, a cause
+  # that is how someone was; `<key>_conceded`, words said only of a
+  # contrast that concedes («Попри це він не знайшов її»).
+  # `after_subject` — the words a link may be said by right after the
+  # subject («Оля потім повернулася»). `reported` — what someone said,
+  # told without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_after: ["невдовзі {s}"]
+      link_so: ["через це {s}"]
+      link_but: ["проте {s}", "однак {s}"]
+      link_but_conceded: ["попри це {s}"]
+      link_finally: ["зрештою {s}"]
+      link_soon: ["невдовзі {s}"]
+      link_again: ["ще раз {s}"]
+      link_before: ["перед цим {s}"]
+      # «і» twice as often as «та»
+      join_and: [" і {s}", " та {s}"]
+      join_so: [", і тому {s}", ", через це {s}"]
+      join_because: [", тому що {s}", ", адже {s}"]
+      join_but: [", проте {s}", ", однак {s}", ", та {s}"]
+      join_though: [", хоча {s}", ", хоч {s}"]
+      when: ["щойно {sub}, {main}", "як тільки {sub}, {main}", "після того як {sub}, {main}"]
+      since: ["оскільки {sub}, {main}", "через те що {sub}, {main}"]
+      although: ["хоча {sub}, {main}", "попри те що {sub}, {main}"]
+    after_subject:
+      then: [потім]
+      after: [потім, згодом]
+      after_state: [тепер]
+      now: [тепер]
+      finally: [нарешті, зрештою]
+      soon: [скоро, невдовзі]
+      again: [знову]
+      morning: [вранці]
+      evening: [увечері]
+      midnight: [опівночі]
+      next_morning: [наступного ранку]
+    reported:
+      ask_for: "{agent:nom} {V:ask_for:agent} в {addressee:genp} {patient:obj:full}"
+      ask_back: "{agent:nom} {V:ask_for:agent} {addressee:obj} повернути {patient:obj:full}"
+      lie_where: "{agent:nom} {V:lie_once:agent} {addressee:dat}, що {theme:nom:full} {place:at}"
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, де {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent}, хто розбив {patient:obj:full}"
+      reassure: "{agent:nom} {V:say:agent} {addressee:dat}, що нічого поганого не станеться"
+      tell_feed: "{agent:nom} {V:ask_for:agent} {addressee:obj} нагодувати {animal:obj:full}"
+      rule_float: "{agent:nom} {V:explain:agent} {addressee:dat}, що камінь тоне, а дерево плаває"
+      rule_freeze: "{agent:nom} {V:explain:agent} {addressee:dat}, що коли холодно, вода стає льодом"
+      rule_melt: "{agent:nom} {V:explain:agent} {addressee:dat}, що коли тепло, лід і сніг тануть"
+      rule_glass: "{agent:nom} {V:explain:agent} {addressee:dat}, що скло легко б'ється"
+      rule_rain: "{agent:nom} {V:say:agent} {addressee:dat}, що надворі дощ і гуляти не можна"
+      accept: "{agent:nom} {V:agree:agent}"
+      ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}, чи можна взяти {patient:obj:full}"
+      tell_study: "{agent:nom} {V:say:agent} {addressee:dat}, що треба довго вчитися, багато років"
+      ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, що треба, щоб {skill:inf}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -3488,7 +3694,20 @@
     brief: [Відповідай коротко., Дай коротку відповідь.]
     unknown: ["Якщо в тексті цього немає, скажи, що не знаєш.", "Де текст не каже, відповідай, що невідомо."]
   unknown:
-    where: "Де живе {name}?"
+    # where someone lives, which no text says, asked in each of these
+    where: ["Де живе {name}?", "Де мешкає {name}?", "{name} живе де?", "Скажи, де живе {name}.", "Де саме живе {name}?"]
+    # what is not known, as a clause: «Невідомо, де живе Іван.»
+    what: {where: "де живе {name}", yesno: "чи {name} {p[sg]}", who: "хто {p[sg]}"}
+    # the answer to what is not said, by what a system line asks: that it
+    # is not known (`unknown`), that one does not know (`dont_know`),
+    # briefly (`brief`); with no such line, after a text (`told`) or with
+    # none (`asked`)
+    answers:
+      unknown: ["Невідомо.", "Невідомо, {what}."]
+      dont_know: ["Не знаю.", "Я не знаю, {what}."]
+      brief: ["Невідомо."]
+      told: ["Невідомо.", "Про це нічого не сказано.", "Невідомо, {what}.", "Тут не сказано, {what}."]
+      asked: ["Невідомо.", "Не знаю.", "Я не знаю, {what}.", "Мені невідомо, {what}."]
   followup:
     who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
@@ -3552,7 +3771,7 @@
       day: ["Який сьогодні день?", "Який сьогодні день тижня?"]
       date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
       season: ["Яка зараз пора року?", "Яка надворі пора року?"]
-    dont_know: ["Не знаю.", "Я не знаю."]
+    dont_know: ["Не знаю.", "Я не знаю.", "Цього я не знаю.", "Я цього не знаю.", "Не можу сказати."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and
@@ -3561,7 +3780,11 @@
   about:
     ask: ["Розкажи про {about}.", "Що можеш розповісти про {about}?", "Що тобі відомо про {about}?"]
     country_case: acc
-    country: "{country} — країна {continent:in}. Столиця {country:gen} — {city}, а говорять там {language}."
+    # a country in one of these forms, drawn for each record
+    country:
+      - "{country} — країна {continent:in}. Столиця {country:gen} — {city}, а говорять там {language}."
+      - "{country:in} столиця — {city}, а говорять там {language}. Ця країна лежить {continent:in}."
+      - "Столицею {country:gen} є {city}. Ця країна лежить {continent:in}, і люди там говорять {language}."
     living: "{said}: {pron} {does}"
     pron: {m: він, f: вона, n: воно}
     does: {grow: росте, water: потребує води}
