@@ -9,7 +9,7 @@ import hashlib
 import math
 from statistics import mean
 
-from experiments.fast_study.run import BPE, CANDIDATES, CONTROLS, ROOT, SIZES, recipe
+from experiments.fast_study.run import BPE, CANDIDATES, CONTROLS, MIX_SCREEN, ROOT, SIZES, recipe
 from training import bench, common, data
 
 RESULTS = ROOT / "results"
@@ -53,7 +53,29 @@ def score(raw):
     counts = dict(all=sum(passes), bench=sum(v for k, v in by_skill.items() if k not in PROBES),
                   reasoning=sum(by_skill[k] for k in REASONING), ended=sum(ended))
     counts.update({k: by_skill[k] for k in sorted({q["skill"] for q in cases()})})
+    for lang in ("en", "es", "pl", "uk"):
+        counts["bench_" + lang] = sum(r["passed"] for r in rows if r["lang"] == lang and r["skill"] not in PROBES)
     return counts, passes
+
+
+def transitions(a, b):
+    pairs = list(zip(a, b, strict=True))
+    core = [p for p, q in zip(pairs, cases(), strict=True) if q["skill"] not in PROBES]
+    return dict(gained=pairs.count((True, False)), lost=pairs.count((False, True)),
+                core_gained=core.count((True, False)), core_lost=core.count((False, True)))
+
+
+def chat_trace(path, d, key):
+    """Match the logged cumulative targets and schedule of the separate chat phase."""
+    logs = common.read_jsonl(path / f"{key}.jsonl")
+    m, train = d["models"][key], d["cfg"]["train"]
+    steps = m["chat_steps"]
+    expected = [*range(train["log_every"], steps, train["log_every"]), steps]
+    require([r["step"] - d["steps"] for r in logs] == expected, path)
+    require(all(r["phase"] == "chat" and r["epoch"] == 10 and math.isfinite(r["loss"])
+                and math.isclose(r["lr"], train["lr"] * .1) for r in logs), path)
+    require(logs[-1]["tokens"] == m["chat_targets"], path)
+    return [(r["step"], r["tokens"], r["lr"], r["fill"]) for r in logs]
 
 
 def timing(windows):
@@ -86,9 +108,14 @@ def check(d, size, seed, mode, arms):
         require(0 < m["parameters"] <= limit, tag)
         if arm in ("q", "packed", "reference", "taper", "shift", "recursive"):
             require(m["parameters"] == limit, tag)
+        if arm == "fixed":
+            require(m["parameters"] == limit, tag)
+        if arm == "hybrid":
+            width, depth = cfg["model"]["hidden_size"], cfg["model"]["layers"]
+            require(m["parameters"] == limit - width * depth + depth - 1, tag)
         if arm == "parallel":
             require(m["parameters"] == limit - cfg["model"]["hidden_size"] * cfg["model"]["layers"], tag)
-        if arm in ("value0", "value1"):
+        if arm in ("value0", "value1", "disabled"):
             require(m["parameters"] == limit - 3*cfg["model"]["hidden_size"] + cfg["model"]["layers"] - 1, tag)
         require(len(m["scores"]) == (0 if mode == "timing" else n), tag)
         if full:
@@ -144,6 +171,9 @@ def audit(path, size, seed, mode, arms, streams):
             values[key].update(samples[-1])
             curves[key] = samples
         if mode == "full":
+            trace = chat_trace(path, d, key)
+            require(streams.setdefault(("chat", seed), trace) == trace, f"{path}/chat")
+            values[key].update(chat_seconds=m["chat_seconds"], text_seconds=m["train_s"])
             counts, passed[key] = score(common.read_json(path / f"{key}.json"))
             require(counts["ended"] == m["scores"][-1]["ended"], key)
             values[key].update(counts, corpus=100 * m["scores"][-1]["corpus"]["probe/mean"]["accuracy"])
@@ -159,8 +189,8 @@ def audit(path, size, seed, mode, arms, streams):
             delta.update(speed=100 * (a["targets_s"] / b["targets_s"] - 1),
                          time=100 * (a["seconds"] / b["seconds"] - 1))
             if passed:
-                pairs = list(zip(passed[key], passed[control], strict=True))
-                delta.update(gained=pairs.count((True, False)), lost=pairs.count((False, True)))
+                delta.update(transitions(passed[key], passed[control]))
+                require(delta["core_gained"] - delta["core_lost"] == delta["bench"], key)
                 require(delta["gained"] - delta["lost"] == delta["all"], key)
             changes[f"{key}-{control}"] = delta
     return dict(job=path.name, source=d["source"], seed=seed, values=values, changes=changes, curves=curves,
@@ -210,10 +240,10 @@ def followup(root, size, baseline, streams):
         passes = score(common.read_json(folder / "parallel.json"))[1]
         for control in CONTROLS:
             comp = primary["values"][control]
-            delta = {k: v - comp[k] for k, v in values.items() if k not in ("targets_s", "seconds")}
+            delta = {k: v - comp[k] for k, v in values.items() if k != "targets_s" and not k.endswith("seconds")}
             saved = common.read_json(root / primary["job"] / f"{control}.json")
-            pairs = list(zip(passes, score(saved)[1], strict=True))
-            delta.update(gained=pairs.count((True, False)), lost=pairs.count((False, True)))
+            delta.update(transitions(passes, score(saved)[1]))
+            require(delta["core_gained"] - delta["core_lost"] == delta["bench"], folder)
             require(delta["gained"] - delta["lost"] == delta["all"], folder)
             run["changes"]["parallel-" + control] = delta
         runs.append(run)
@@ -233,13 +263,15 @@ def collect(root=RESULTS):
     sources = {r["source"] for size in LARGE for r in results["full"][size]["runs"]}
     sources.update(r["source"] for part in ("screen", "timing") for r in results[part].values())
     require(len(sources) == 1, "mixed sources")
+    results["mix"] = {s: audit(root / f"mix-{s}", s, 0, "screen", MIX_SCREEN, streams) for s in LARGE}
+    require(len({r["source"] for r in results["mix"].values()}) == 1, "mix source")
     results["followup"] = {s: followup(root, s, results["full"][s], streams) for s in LARGE}
     require(len({r["source"] for s in LARGE for r in results["followup"][s]["runs"]}) == 1, "follow-up source")
     return results
 
 
 def show_screen(data):
-    for key in (*CONTROLS, *CANDIDATES):
+    for key in next(iter(data.values()))["values"]:
         print(f"{key:10s}", end=" ")
         for r in data.values():
             v = r["values"][key]
@@ -258,7 +290,13 @@ if __name__ == "__main__":
         result = collect()
         common.write_json(RESULTS / "summary.json", result)
         show_screen(result["screen"])
+        show_screen(result["mix"])
         for name, summary in result["full"].items():
             extra = result["followup"][name]
             for arm, values in {**summary["values"], **extra["values"]}.items():
-                print(name, arm, {k: round(values[k], 3) for k in ("probe", "all", "bench", "targets_s")})
+                detail = {k: round(values[k], 3) for k in ("probe", "all", "bench")}
+                if arm == "parallel":
+                    detail["prefix_speed_pct"] = round(extra["prefix"]["speed"], 2)
+                elif arm != "q":
+                    detail["speed_pct"] = round(summary["changes"][f"{arm}-q"]["speed"], 2)
+                print(name, arm, detail)

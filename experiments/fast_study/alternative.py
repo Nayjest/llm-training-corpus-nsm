@@ -10,9 +10,10 @@ from experiments.fast_study.model import Block, ValueForCausalLM
 class ParallelBlock(nn.Module):
     """Attention and SwiGLU read the same normalized input. Fuse both ends."""
 
-    def __init__(self, source):
+    def __init__(self, source, *, value=False, index=0):
         super().__init__()
         self.heads, self.dim, self.dropout = source.heads, source.dim, source.dropout
+        self.mix = nn.Parameter(torch.tensor(.5)) if value and index else None
         self.norm = source.attn_norm
         self.qk_norm, self.qk_gain = source.qk_norm, source.qk_gain
         self.input_weight = nn.Parameter(torch.cat((source.qkv.weight, source.gate_up.weight)))
@@ -32,13 +33,17 @@ class ParallelBlock(nn.Module):
         a, b = qk.chunk(2, dim=-1)
         rotated = torch.cat((a * cos - b * sin, b * cos + a * sin), dim=-1)
         q, k = rotated.to(v.dtype).transpose(1, 2).chunk(2, dim=1)
+        if depth == 0:
+            first_v = v
+        elif self.mix is not None:
+            v = torch.lerp(v, first_v, self.mix.to(v.dtype))
         v = v.transpose(1, 2)
         if cache is not None:
             k, v = cache.update(k, v, depth)
         y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, is_causal=mask is None and length > 1,
                                            dropout_p=self.dropout if self.training else 0.)
         combined = torch.cat((y.transpose(1, 2).reshape(batch, length, width), hidden), dim=-1)
-        return x + F.linear(combined, self.output_weight), None
+        return x + F.linear(combined, self.output_weight), first_v
 
 
 class DepthBlock(nn.Module):
@@ -84,8 +89,21 @@ def transform(model, arm: str):
             or any(type(layer) is not Block for layer in model.model.layers)):
         raise ValueError("Expected a fresh Packed ×1 model")
     layers = model.model.layers
-    if arm == "parallel":
-        blocks = [ParallelBlock(layer) for layer in layers]
+    if arm in ("parallel", "hybrid"):
+        blocks = [ParallelBlock(layer, value=arm == "hybrid", index=i) for i, layer in enumerate(layers)]
+    elif arm in ("factor_value", "fixed"):
+        if arm == "factor_value":
+            from experiments.fast_study import structural
+            structural.transform(model, "factor")
+            _trim_ffn(layers[-1], 1)
+        for block in layers[1:]:
+            if arm == "fixed":
+                # Keep the entire FFN and use a constant coefficient.
+                del block.mix
+                block.register_buffer("mix", torch.tensor(.5))
+            else:
+                block.mix = nn.Parameter(torch.tensor(.5))
+        return model
     elif arm == "attnres":
         queries = (len(layers) + 1) // 2
         _trim_ffn(layers[-1], (queries + 2) // 3)

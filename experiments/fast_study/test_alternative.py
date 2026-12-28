@@ -9,6 +9,7 @@ import torch.nn.functional as F
 
 from experiments.fast_study.alternative import transform
 from experiments.fast_study.model import build, rotary
+from experiments.fast_study.run import EXTRA, make
 from training.train import optimizer_of
 
 ARMS = ("parallel", "attnres")
@@ -103,6 +104,33 @@ class AlternativeTests(unittest.TestCase):
                         expected = generated
                     else:
                         torch.testing.assert_close(generated, expected)
+
+    def test_combined_interventions(self):
+        cfg = config()
+        ids = torch.tensor([[0, 3, 5, 6, 9]])
+        budget = sum(p.numel() for p in make(cfg, 8192, 0, 0, "q").parameters())
+        for arm in EXTRA:
+            with self.subTest(arm=arm):
+                model = make(cfg, 8192, 0, 0, arm)
+                self.assertLessEqual(sum(p.numel() for p in model.parameters()), budget)
+                model(ids, labels=ids, use_cache=False).loss.backward()
+                for block in model.model.layers[1:]:
+                    self.assertEqual(block.mix.item(), 0. if arm == "disabled" else .5)
+                    self.assertEqual(block.mix.grad is None, arm in ("fixed", "disabled"))
+                    if block.mix.grad is not None:
+                        self.assertTrue(torch.isfinite(block.mix.grad))
+                model.eval()
+                with torch.no_grad():
+                    whole = model(ids, use_cache=False).logits
+                    prompt = model(ids[:, :-1], use_cache=True)
+                    step = model(ids[:, -1:], past_key_values=prompt.past_key_values, use_cache=True)
+                    torch.testing.assert_close(step.logits[:, -1], whole[:, -1], atol=2e-6, rtol=2e-5)
+                if arm in ("hybrid", "fixed"):
+                    with torch.no_grad():
+                        for block in model.model.layers[1:]:
+                            block.mix.zero_()
+                        base = make(cfg, 8192, 0, 0, "parallel" if arm == "hybrid" else "reference")
+                        torch.testing.assert_close(model(ids).logits, base(ids).logits)
 
     def test_reject_combinations(self):
         cfg = config()

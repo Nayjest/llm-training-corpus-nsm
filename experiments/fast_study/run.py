@@ -22,6 +22,10 @@ CONTROLS = ("q", "packed", "value1")
 CANDIDATES = ("reference", "taper", "factor", "parallel", "attnres", "recursive", "gated", "shift", "value0")
 
 
+EXTRA = ("hybrid", "factor_value", "fixed", "disabled")
+MIX_SCREEN = CONTROLS + ("reference", "parallel", "factor") + EXTRA
+
+
 def recipe(size):
     # All seven shapes use C's exact text, layouts, update schedule and chat phase.
     def read(stem):
@@ -36,17 +40,19 @@ def make(cfg, vocab, eos, seed, arm):
     if arm in ("q", "packed"):
         m = dict(cfg["model"], backend="native" if arm == "q" else "packed")
         return build(dict(cfg, model=m), vocab, eos, seed)
-    if arm in ("value1", "value0"):
+    if arm in ("value1", "value0", "disabled"):
         net = model.build(cfg, vocab, eos, seed, "value1")
-        if arm == "value0":
+        if arm != "value1":
             with torch.no_grad():
                 for block in net.model.layers[1:]:
                     block.mix.zero_()
+                    if arm == "disabled":
+                        block.mix.requires_grad_(False)
         return net
     net = model.build(cfg, vocab, eos, seed, "packed")
     if arm == "reference":
         return net
-    if arm in ("parallel", "attnres"):
+    if arm in ("parallel", "attnres", "hybrid", "fixed", "factor_value"):
         return alternative.transform(net, arm)
     return structural.transform(net, arm)
 
@@ -240,7 +246,7 @@ def run(a):
                                                      common.read_json(prompts), batch=96)
                 common.write_json(a.out / f"{key}.json", {"answers": answers, "ended": ended})
                 score["ended"] = sum(ended)
-            if key in ("value1", "value0"):
+            if key in ("value1", "value0", *EXTRA):
                 score["mix"] = [block.mix.item() for block in net.model.layers[1:]]
             row["scores"].append(score)
             net.train()
@@ -265,8 +271,8 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=range(3))
     parser.add_argument("out", type=Path)
     parser.add_argument("--mode", choices=("cpu", "timing", "screen", "full"), required=True)
-    parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES)
-    parser.add_argument("--challenger", choices=CANDIDATES,
+    parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES+EXTRA)
+    parser.add_argument("--challenger", choices=CANDIDATES+EXTRA,
                         help="train just this candidate and time 100 native steps on the same host")
     parser.add_argument("--keep-packed", action="store_true")
     run(parser.parse_args())

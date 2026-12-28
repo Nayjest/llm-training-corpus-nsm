@@ -13,7 +13,7 @@ phase. All arms use ×1 readout gain. The native and packed paths use the
   and the research decoder with a first-layer value residual (`value1`).
   Use seeds 0, 1 and 2 at S, M and L. Report chat validation and probe
   accuracy at each epoch. Score the final greedy replies on the 495 core
-  cases and all 881 checks, including the 386 wording and grounding
+  checks and all 881 checks, including the 386 wording and grounding
   probes. Keep all per-seed scores and show changes in reasoning, counting,
   belief, logic, Ukrainian and answers under new wordings. The probe counts
   exact whole turns averaged over four languages. The final point includes
@@ -40,10 +40,18 @@ phase. All arms use ×1 readout gain. The native and packed paths use the
 Every size/seed job rotates the order in which the models take a window
 of steps on one GPU. Compare non-padding targets per second within a job,
 excluding the first window (20 steps in full runs, 10 otherwise).
-Update times include the first window and the chat phase and exclude
-data preparation, evaluation and transfers. Accuracy and throughput
-deltas are paired before averaging. A single device runs all models
-of a comparison, so the recorded memory peak is for the job.
+Text update times include the first window and exclude packing, transfers
+and evaluation. The separately timed chat phase includes its own packing,
+transfers, logging and synchronization. Combined time adds these two
+measurements. The ten text tensors per seed have recorded SHA-256 digests.
+For chat we can check the same seed, sampling code, logged target counts,
+fill and learning rates. The chat tensors and masks were not hashed. Accuracy and throughput
+deltas are paired before averaging. Each memory peak
+covers the entire job on a single device. The first-line benchmark
+scores and turn termination flags are separate. The 881 checks share
+prompts and facts, so the seed is the replication unit. The core has
+495 checks. The extra 386 comprise 80 seen wordings, 240 new wordings
+of those facts and 66 grounding checks.
 
 ## What changes
 
@@ -85,7 +93,7 @@ Generate the tokenizer with `python -m training.tokenizer` before using
 the launch. With a fresh results directory and a spending allocation,
 `python -m training.cloud up experiments/fast_study/launch.yml --no-dashboard`
 rents GPUs. Other runs can be selected with `--arms` starting with `q`.
-Only seed 0 of each full comparison requests a packed checkpoint.
+Only seed 0 of each primary full comparison requests a packed checkpoint.
 It is saved in native Qwen3 format. Weights stay outside Git.
 
 ## Follow-up after the 360-step comparison
@@ -105,3 +113,24 @@ continues to the end of training. Report this prefix separately from
 full-run speed. Use the original 360-step screen for same-host speed
 relative to Packed. Run the follow-up with the same cloud command and
 substitute the second YAML file. Each launch costs money.
+
+## Combining the early leaders
+
+The parallel block gained the most throughput in the first screen.
+Factorization had a lower answer BPC than the parallel block at all
+three sizes. Value led early accuracy. To test whether the improvements
+coexist, [mix.yml](mix.yml) compares them again with four more variants
+over the same 360 steps. This is exploratory. The seed used for
+selection is also seed 0 of the full runs. Seeds 1 and 2 give a separate
+check of the ranking.
+
+| Arm | Contrast |
+|---|---|
+| hybrid | Add the learned Value interpolation to the parallel block. Sharing the norm already frees enough parameters to keep the full FFN. |
+| factor_value | Add Value to the factorized tied vocabulary. Remove one FFN channel in the last layer to cover the learned coefficients. |
+| fixed | Set every interpolation to 0.5. This keeps the original FFN widths and costs no learned parameters. |
+| disabled | Match Value's narrower final FFN with every coefficient frozen at zero. This isolates mixing from the width change. |
+
+Prioritize a follow-up that retains the early accuracy advantage and
+improves throughput over the production packed layout. Compare speed
+within each screen, as the hosts and set of models differ.
