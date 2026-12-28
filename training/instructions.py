@@ -25,7 +25,7 @@ def _practice(code: str, text: str) -> bool:
 
 
 def cases(languages, seed, *, testing=False):
-    """Balance the four- and six-language mixes independently of model size."""
+    """Fresh draws in these languages; training draws keep out what the release holds for probe."""
     if not languages or set(languages) - set(Language.available()):
         raise ValueError(f"unsupported instruction languages: {languages}")
     return choices.cases([Language.load(code) for code in languages], seed,

@@ -33,6 +33,8 @@ def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[s
     names = {lang.code: names_of(lang) for lang in languages}
     # Match the output to the instruction. A majority of label targets teaches
     # a shortcut: always answer A/B whenever options appear, even for name requests.
+    # Calibrated on the four-language L runs and the six-language book run (#471,
+    # F40). The book run needed more label examples to retain name-to-letter accuracy.
     lookup = "find_letter" if len(names) == 6 else "find_name"
     tasks = ["repeat", "fact_letter", "find_number", lookup] + ["find_name"] * 2 + ["fact_name"] * 2
     order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]

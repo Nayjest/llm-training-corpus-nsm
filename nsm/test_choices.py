@@ -19,12 +19,14 @@ class FreshChoices(unittest.TestCase):
         langs = {code: Language.load(code) for code in Language.available()}
         rows = draws(list(langs.values()), 64 * len(langs))
         self.assertEqual(len({prompt for _, _, prompt, _ in rows}), len(rows))
+        # Six languages swap one name lookup for a letter lookup; other mixes keep it.
+        expected = Counter(fact_name=16, find_name=16, fact_letter=8, find_number=8, repeat=8)
+        expected["find_letter" if len(langs) == 6 else "find_name"] += 8
         for code, lang in langs.items():
             with self.subTest(lang=code):
                 systems = chat.system_lines_for(code)
                 tasks = Counter(task for c, task, _, _ in rows if c == code)
-                self.assertEqual(tasks, dict(fact_name=16, find_name=16, find_letter=8,
-                                             fact_letter=8, find_number=8, repeat=8))
+                self.assertEqual(tasks, expected)
                 for c, _, prompt, answer in rows:
                     if c != code:
                         continue

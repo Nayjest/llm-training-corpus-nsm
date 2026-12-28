@@ -601,8 +601,9 @@ are optimiser steps at batch 256.
     seeds 7919 and 7921, four and six languages). Filtering the whole
     exchange reduced that count to zero. A retry preserves the
     task, language and target position but changes later draws at the
-    same seed. The results above predate this change. They do not measure
-    refinement on other sizes or on Value + Gated Attention.
+    same seed. The results above were measured before this change and
+    only at L. They say nothing about the same refinement at other sizes
+    or with Value + Gated Attention.
   - **Before adding records to a release**, compare paired questions
     against matched replay and the current generator on a small model
     and L, with three seeds each. Use the same steps and data in each
