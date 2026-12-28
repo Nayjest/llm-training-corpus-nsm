@@ -2000,7 +2000,7 @@ class Language:
                           cl=self.pronoun(theme, "cl")))
             # «А книжка?» after «Де квітка?», or the user correcting it: «Ні, я про книжку.»
             asked = "where_bare" if q.bare else "where"
-            if q.alike and "where_other" in self.questions and self._other_one(q):
+            if q.bare and q.alike and "where_other" in self.questions and self._other_one(q):
                 # the other of two things of one kind: «А друга?», by the thing's gender
                 other = self.questions["where_other"]
                 gender = self.objects[theme.object]["gender"]
