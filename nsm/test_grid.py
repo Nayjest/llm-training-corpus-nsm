@@ -63,6 +63,27 @@ class Texts(unittest.TestCase):
             drawn = [t for t in texts if "\n  0 1 2 3 4 5\n" in t]
             self.assertEqual(len(drawn), grid.RECORDS, code)
 
+    def test_map_labels_change_neither_the_coordinates_nor_the_correct_point(self):
+        maps = [r for r in grid.made() if r.landmarks]
+        self.assertEqual(len(maps), grid.RECORDS // 2)
+        labels = [k for r in maps for k in r.landmarks]
+        self.assertEqual(set(labels), set(grid.LANDMARKS))
+        self.assertEqual({labels.count(k) for k in grid.LANDMARKS}, {len(labels) // len(grid.LANDMARKS)})
+        for code in LANGS:
+            lang = Language.load(code)
+            self.assertFalse(audit.gridding(lang))
+            for r in maps:
+                self.assertEqual(len(set(r.landmarks)), 3)
+                for q in r.questions:
+                    label = grid.answer(r.points, q)
+                    question, response = grid.exchange(lang, r, q)
+                    if isinstance(label, str):
+                        key = r.landmarks[grid.NAMES.index(label)]
+                        self.assertEqual(response.casefold(), lang.grid["map"]["places"][key].casefold() + ".")
+                    else:
+                        self.assertEqual(response, grid.said(lang, label))
+                    self.assertTrue(question)
+
     def test_a_step_is_one_and_more_are_counted(self):
         expected = {"uk": ("на 1 крок", "на 2 кроки"), "pl": ("o 1 krok", "o 2 kroki"),
                     "en": ("1 step", "2 steps"), "es": ("1 paso", "2 pasos")}
@@ -119,6 +140,11 @@ class Validator(unittest.TestCase):
             return "\n".join(lines)
         found = self.mutated("uk", moved)
         self.assertGreater(len(found), grid.RECORDS // 2)
+
+    def test_wrong_legend_is_rejected(self):
+        def broken(r, text):
+            return text.replace("A — ", "B — ") if r.landmarks else text
+        self.assertGreaterEqual(len(self.mutated("uk", broken)), grid.RECORDS // 2)
 
     def test_the_audit_wants_every_step_form(self):
         lang = Language.load("uk")
