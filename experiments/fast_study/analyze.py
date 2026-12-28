@@ -288,7 +288,9 @@ if __name__ == "__main__":
         show_screen(screen(RESULTS, {}))
     else:
         result = collect()
+        from experiments.fast_study.report import report
         common.write_json(RESULTS / "summary.json", result)
+        (ROOT / "results.md").write_text(report(result), encoding="utf-8", newline="\n")
         show_screen(result["screen"])
         show_screen(result["mix"])
         for name, summary in result["full"].items():

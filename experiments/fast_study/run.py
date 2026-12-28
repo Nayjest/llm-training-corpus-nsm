@@ -113,7 +113,9 @@ def run(a):
     if a.challenger:
         if not (full or tiny) or a.arms or a.keep_packed:
             raise ValueError("--challenger needs full or CPU mode and no other arm or export flags")
-        arms = (a.challenger,)
+        arms = tuple(a.challenger)
+        if len(set(arms)) != len(arms):
+            raise ValueError("Challengers must be unique")
     elif len(arms) != len(set(arms)) or arms[0] != "q":
         raise ValueError("Provide unique arms starting with q")
     cfg = recipe(a.size)
@@ -167,8 +169,9 @@ def run(a):
     # A follow-up reuses the saved controls for quality, and runs an extra
     # native prefix locally for a same-host throughput comparison.
     calibrate = a.challenger is not None
+    controls = ("q", "packed") if len(arms) > 1 else ("q",)
     if calibrate:
-        arms = ("q", *arms)
+        arms = (*controls, *arms)
     for key in arms:
         net = make(cfg, tok.get_vocab_size(), eos, a.seed, key).train().to(device)
         models[key] = net
@@ -195,12 +198,13 @@ def run(a):
         width = 1 if tiny else 10 if not full else 20
         for start in range(0, steps, width):
             if calibrate and epoch == 1 and start == (10 if tiny else 100):
-                control = d["models"].pop("q")
-                windows = control["windows"][1:]
-                control["targets_s"] = sum(w["tokens"] for w in windows) / sum(w["seconds"] for w in windows)
-                d["calibration"] = control
-                order.remove("q")
-                del models["q"], opts["q"]
+                for name in controls:
+                    control = d["models"].pop(name)
+                    windows = control["windows"][1:]
+                    control["targets_s"] = sum(w["tokens"] for w in windows) / sum(w["seconds"] for w in windows)
+                    d["calibration" if name == "q" else "packed_calibration"] = control
+                    order.remove(name)
+                    del models[name], opts[name]
                 gc.collect()
                 if not tiny:
                     torch.cuda.empty_cache()
@@ -272,7 +276,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--mode", choices=("cpu", "timing", "screen", "full"), required=True)
     parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES+EXTRA)
-    parser.add_argument("--challenger", choices=CANDIDATES+EXTRA,
-                        help="train just this candidate and time 100 native steps on the same host")
+    parser.add_argument("--challenger", nargs="+", choices=CANDIDATES+EXTRA,
+                        help="train the candidates and time 100 control steps on the same host")
     parser.add_argument("--keep-packed", action="store_true")
     run(parser.parse_args())

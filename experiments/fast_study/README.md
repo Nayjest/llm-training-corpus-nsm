@@ -70,8 +70,8 @@ of those facts and 66 grounding checks.
 | parallel | Evaluate attention and the FFN on the same input with fused projections |
 | attnres | Learn which earlier groups of layers each token should read |
 
-The value variants spend one neuron in the final FFN to stay within
-budget. Their formula before attention is `V_i + a_i (V_1 − V_i)` with
+The original two variants adapt [Value Residual Learning](https://arxiv.org/abs/2410.17897)
+and spend one neuron in the final FFN to stay within budget. Their formula before attention is `V_i + a_i (V_1 − V_i)` with
 an unconstrained learned scalar. The Q and K projections remain local
 to each layer. See [structural changes](structural.md) and
 [parallel and depth attention](alternative.md) for the other mechanisms,
@@ -134,3 +134,14 @@ check of the ranking.
 Prioritize a follow-up that retains the early accuracy advantage and
 improves throughput over the production packed layout. Compare speed
 within each screen, as the hosts and set of models differ.
+
+## Additional held-out seed
+
+Hybrid was faster than Packed and more accurate in the second screen
+at S, M and L. Factorization plus Value achieved the lowest answer BPC
+at each size. [pair.yml](pair.yml) follows both through ten epochs and
+the chat phase on seed 1. This seed was absent from the screens. Native
+and Packed are each timed for a 100-step prefix on the same host as the
+two combinations. The first 20 steps are excluded. Compare only the
+final quality to the full controls on that same seed. Treat the results
+as exploratory because one seed cannot establish a stable gain.
