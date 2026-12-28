@@ -13,6 +13,22 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.28.0 - 2026-12-28
+
+The second round of lever L4: the moves of a conversation the first
+records did not teach
+([#494](https://github.com/Nayjest/llm-training-corpus-nsm/pull/494)).
+
+- **«А в Остапа?» in stories.** After how many one person has, how many
+  the other person has of the same thing, asked bare or as the user
+  correcting it («Ні, я про Остапа.»).
+- **«А друга?» in stories.** Half the bare follow-ups about the second
+  of two things of one kind call it «друга», "the other one".
+- **Stories in chats.** Four in ten chats with a text tell a story of
+  the scenarios. Most of those with two topics after it ask one of its
+  questions again at the end, «А чому тато дав Ірині огірок?», and not
+  with the story.
+
 ## 0.27.0 - 2026-12-28
 
 [Maps and containers](https://github.com/Nayjest/llm-training-corpus-nsm/pull/463)
