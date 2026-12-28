@@ -188,6 +188,10 @@ def english(lemma: str, pos: str, record: dict) -> dict[str, str]:
             pl = record["plural"]
         elif lemma in IRREGULAR_PLURAL:
             pl = IRREGULAR_PLURAL[lemma]
+        elif lemma.endswith("man") and lemma not in ("human", "german", "roman"):
+            pl = lemma[:-3] + "men"                 # "gentlemen", "workmen"
+        elif lemma.endswith("is") and len(lemma) > 4:
+            pl = lemma[:-2] + "es"                  # "axes", "bases", "analyses"
         elif lemma.endswith("y") and lemma[-2:-1] not in "aeiou":
             pl = lemma[:-1] + "ies"
         elif lemma.endswith(("s", "sh", "ch", "x", "z")):
@@ -310,7 +314,9 @@ def what_about(code: str, lemma: str, found: dict) -> dict:
     """How the meaning records ask of a noun: «Що таке {what}?», «Розкажи
     про {about}», as the language's hand-written cards give them."""
     forms, gender = found["forms"], found.get("gender", "")
-    if code == "en":
+    if code == "en":       # "What is heat?", not "What is a heat?"
+        if found.get("mass"):
+            return {"what": lemma, "about": lemma}
         return {"what": article(lemma), "about": forms["pl"]}
     if code == "uk":
         return {"what": lemma, "about": forms.get("pl.acc", lemma)}
@@ -347,7 +353,7 @@ def mass(code: str, lemma: str, forms: dict[str, str], id_: str = "") -> bool:
 
 
 # "a unit", "a European", "a one-way", "an hour": a vowel letter, a consonant sound
-CONSONANT_SOUND = ("uni", "use", "usu", "uti", "ura", "uro", "eu", "one")
+CONSONANT_SOUND = ("uni", "use", "usa", "usu", "uti", "ura", "uro", "eu", "one")
 VOWEL_SOUND = ("hour", "honest", "honor", "honour", "heir")
 
 
@@ -449,8 +455,9 @@ def build(code: str, folder=None) -> list[str]:
             record["animate"] = True
         if found["forms"]:       # an empty map would swallow the records after it
             record["forms"] = found["forms"]
-        if pos == "noun" and (
-                r.get("mass") or mass(code, lemma, found["forms"], id_)):
+        # `mass: false` in a source keeps a noun the books seldom write in
+        # the plural countable: "a course", "an origin"
+        if pos == "noun" and r.get("mass", mass(code, lemma, found["forms"], id_)):
             record["mass"] = True
         if code == "en" and "noun" in parts and found["forms"]:
             # a noun with its article, and as said of things of its kind or
@@ -458,8 +465,11 @@ def build(code: str, folder=None) -> list[str]:
             sg = found["forms"]["sg"]
             plain = record.get("mass") or id_ in PRIMES
             matter = (senses[id_].area if sense else areas.get(id_)) == "matter"
-            record["forms"]["a.sg"] = sg if plain else article(sg)
+            record["forms"]["a.sg"] = sg if plain or sg.startswith("the ") else article(sg)
             record["forms"]["bare"] = sg if plain or matter else found["forms"]["pl"]
+            # where things of a kind are: "in rivers", "in water", or as a
+            # source says it: "in the sea", "on farms"
+            record["forms"]["in"] = r.get("in") or f"in {record['forms']['bare']}"
         if code == "es" and "noun" in parts and found.get("gender") == "f" and stressed_a(lemma):
             record["forms"].update({"el.f.sg": "el", "un.f.sg": "un"})
         if code == "en" and "adj" in parts and found["forms"]:
@@ -470,7 +480,7 @@ def build(code: str, folder=None) -> list[str]:
                 continue
             record["lines"] = list(r["lines"])
         if sense and pos == "noun":
-            record.update(what_about(code, lemma, found))
+            record.update(what_about(code, lemma, {**found, "mass": record.get("mass")}))
             if record.get("what", "").lower() in asked:      # «un papel» is the card role's
                 del record["what"]
         if sense and pos == "verb" and code == "en":
