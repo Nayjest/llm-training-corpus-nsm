@@ -904,6 +904,35 @@
   # numbers or drawn; `xy` writes a place («A(2|3)», as German schools
   # write it), `steps` go by plural category.
   grid:
+    map:
+      orientation: "Auf der Karte ist Norden oben und Osten rechts."
+      coords: "Welche Koordinaten hat {p}?"
+      at: "Was befindet sich am Punkt {xy}?"
+      compare: "Was liegt weiter {dir}, {a} oder {b}?"
+      directions:
+        right: "östlich"
+        left: "westlich"
+        above: "nördlich"
+        below: "südlich"
+      places:
+        park: "der Park"
+        school: "die Schule"
+        bridge: "die Brücke"
+        garden: "der Garten"
+        lake: "der See"
+        shop: "der Laden"
+        house: "das Haus"
+        station: "der Bahnhof"
+        library: "die Bibliothek"
+        museum: "das Museum"
+        tower: "der Turm"
+        fountain: "der Brunnen"
+        river: "der Fluss"
+        mountain: "der Berg"
+        shoe_repair: "die Schuhwerkstatt"
+        internet_cafe: "das Internetcafé"
+        market: "der Markt"
+        company_office: "das Firmenbüro"
     xy: "({x}|{y})"
     point: "{p}{xy}"
     and: und
@@ -1154,8 +1183,11 @@
       book: {nom: das Buch, acc: das Buch, gen: des Buchs, pron: es}
       phone: {nom: das Handy, acc: das Handy, gen: des Handys, pron: es}
       wallet: {nom: die Geldbörse, acc: die Geldbörse, gen: der Geldbörse, pron: sie}
+      map: {nom: die Karte, acc: die Karte, gen: der Karte, pron: sie}
     places:
       drawer: {into: in die Schublade, in: in der Schublade}
+      backpack: {into: in den Rucksack, in: im Rucksack}
+      suitcase: {into: in den Koffer, in: im Koffer}
       basket: {into: in den Korb, in: im Korb}
       bag: {into: in die Tasche, in: in der Tasche}
       box: {into: in die Kiste, in: in der Kiste}

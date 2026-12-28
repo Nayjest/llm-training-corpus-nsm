@@ -701,6 +701,35 @@
   # Grid records (core/grid.py): three points on a grid, said as
   # numbers or drawn; `xy` writes a place, `steps` go by plural category.
   grid:
+    map:
+      orientation: "North is up on the map and east is to the right."
+      coords: "What are the coordinates of the {p}?"
+      at: "What is at {xy}?"
+      compare: "Which is farther {dir}, the {a} or the {b}?"
+      directions:
+        right: "east"
+        left: "west"
+        above: "north"
+        below: "south"
+      places:
+        park: "park"
+        school: "school"
+        bridge: "bridge"
+        garden: "garden"
+        lake: "lake"
+        shop: "shop"
+        house: "house"
+        station: "station"
+        library: "library"
+        museum: "museum"
+        tower: "tower"
+        fountain: "fountain"
+        river: "river"
+        mountain: "mountain"
+        shoe_repair: "shoe repair shop"
+        internet_cafe: "internet café"
+        market: "market"
+        company_office: "company office"
     xy: "({x}, {y})"
     point: "{p}{xy}"
     and: and
@@ -949,8 +978,11 @@
       book: {nom: the book}
       phone: {nom: the phone}
       wallet: {nom: the wallet}
+      map: {nom: the map}
     places:
       drawer: {into: into the drawer, in: in the drawer}
+      backpack: {into: into the backpack, in: in the backpack}
+      suitcase: {into: into the suitcase, in: in the suitcase}
       basket: {into: into the basket, in: in the basket}
       bag: {into: into the bag, in: in the bag}
       box: {into: into the box, in: in the box}
