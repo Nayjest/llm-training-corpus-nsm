@@ -17,6 +17,10 @@ and [Extending](docs/extending.md) before changing generation.
   records), not in Python.
 - Code, comments, docs and PR texts are in English. Generated texts use
   an adult, plain register.
+- A run id (`<date>_<name>_d<version>_s<seed>`) is not unique by itself:
+  it names the recipe, not the decoder or the code. Before training,
+  make sure no run of another decoder or config has the same id, and give
+  a new one its own with `--tag` or `tag:` (training/README.md#run-ids).
 - Text must sound the way a native speaker would say it. Related things are named together, a person's consecutive actions are linked with a conjunction (і, й, та), and a repeated noun is replaced with a pronoun or dropped (PRINCIPLES 12–15). Not «На столі лежала слива. На столі лежала книжка», but «На столі лежали слива й книжка».
 
 ## Commands

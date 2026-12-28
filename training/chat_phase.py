@@ -120,8 +120,8 @@ def main() -> None:
     run_id = f"{dt.date.today().isoformat()}_{cfg['name']}-chat{tag}_d{version}_s{src['seed']}"
     folder = (SMOKE if a.smoke else RUNS) / run_id
     ckpt = CHECKPOINTS / ("_smoke" if a.smoke else "") / run_id
-    if (folder / "run.json").exists() and not a.force:
-        raise SystemExit(f"{folder} exists: pass --force to replace it")
+    if (taken := common.clash(folder, ckpt)) and not a.force:
+        raise SystemExit(f"{run_id}: {taken}: pass --force to replace it; see {common.RUN_IDS}")
     folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
     metrics = folder / "metrics.jsonl"

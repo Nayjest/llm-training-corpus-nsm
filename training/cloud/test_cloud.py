@@ -250,6 +250,196 @@ class CommandRuns(unittest.TestCase):
         self.assertEqual(found, {"files": 2, "new": 1, "line": "step 500 acc 0.62"})
 
 
+def run_json(started: str, arch: str, status: str = "done") -> dict:
+    return {"id": "x", "status": status, "started": started, "config_file": "training/configs/qwen3-l-c-e10.toml",
+            "config": {"name": "qwen3-l-c-e10-instructions0.5", "model": {"arch": arch}}}
+
+
+F43 = run_json("2026-12-28T16:50:24", "qwen3")                      # the Qwen3 run at home
+F44 = run_json("2026-12-28T18:34:10", "value_gated", "running")     # the run of the same id on the machine
+
+
+class RunIds(unittest.TestCase):
+    """Launch 2026-12-28: a Value + Gated Attention run got the id of a Qwen3 run at home, and
+    its saved state and results were copied into that run's folders (training/README.md#run-ids)."""
+
+    def setUp(self):
+        from unittest import mock
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        for target, value in (("REPO", self.home), ("RUNS", self.home / "training/runs"),
+                              ("CHECKPOINTS", self.home / "training/checkpoints"),
+                              ("HOME", self.home / "training/checkpoints/_cloud")):
+            patcher = mock.patch(f"training.cloud.control.{target}", value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.addCleanup(self.tmp.cleanup)
+        self.run_ = cloud_config.expand([{"config": "training/configs/qwen3-l-c-e10.toml", "seeds": [0]}])[0]
+        self.id = f"2026-12-28_{self.run_['name']}_d0.25.0_s0"
+        self.remote = F44
+
+    def launch(self, state: str = "running"):
+        from unittest import mock
+        from training.cloud.control import Launch
+        launch = Launch.__new__(Launch)
+        launch.cfg, launch.folder = cfg(), self.home / "training/checkpoints/_cloud/t"
+        launch.folder.mkdir(parents=True, exist_ok=True)
+        launch.state = {"name": "t", "state": "running", "cost": 0.0, "machines": []}
+        self.said = []
+        launch.event = lambda m, text: self.said.append(text)
+        launch.fetch_logs = lambda m, ssh: None
+        m = {"name": "m1", "queue": [self.run_], "runs": {self.run_["key"]: {"state": state, "run_id": self.id}},
+             "events": [], "instances": [], "instance": None}
+        ssh = mock.Mock()
+        ssh.run.side_effect = self.answer
+        ssh.fetch.side_effect = self.fetch
+        return launch, m, ssh
+
+    def answer(self, command: str, **kw) -> str:
+        if command.endswith(f"{self.id}/run.json"):
+            return json.dumps(self.remote)
+        if "index.jsonl" in command:
+            return json.dumps({"id": self.id, "arch": decoder(self.remote)}) + "\n"
+        return ""
+
+    def fetch(self, paths: list[str], into: Path, **kw) -> int:
+        """The machine's files of the run, unpacked under `into` as ssh.fetch does."""
+        for path in paths:
+            if path.startswith("training/runs/"):
+                (into / path).mkdir(parents=True, exist_ok=True)
+                (into / path / "run.json").write_text(json.dumps(self.remote), encoding="utf-8")
+                (into / path / "metrics.jsonl").write_text('{"step": 1}\n', encoding="utf-8")
+            elif path.endswith("last.pt"):
+                (into / path).parent.mkdir(parents=True, exist_ok=True)
+                (into / path).write_bytes(b"value_gated")
+        return 1 << 20
+
+    def at(self, root: Path, *parts: str) -> Path:
+        return root.joinpath("training/runs", self.id, *parts)
+
+    def with_f43_at_home(self) -> None:
+        from training import common
+        common.write_json(self.at(self.home, "run.json"), F43)
+        common.write_json(self.at(self.home, "eval/d0.25.0/summary.json"), {"arch": "qwen3"})
+        (self.home / "training/checkpoints" / self.id / "final").mkdir(parents=True)
+        (self.home / "training/checkpoints" / self.id / "last.pt").write_bytes(b"qwen3")
+        common.append_jsonl(self.home / "training/runs/index.jsonl", {"id": self.id, "arch": "qwen3"})
+
+    def test_results_never_come_home_into_another_runs_folder(self):
+        from training import common
+        self.with_f43_at_home()
+        launch, m, ssh = self.launch(state="done")
+        launch.pull_run(m, ssh, self.run_, m["runs"][self.run_["key"]])
+        side = launch.folder / "collided"
+        self.assertEqual(ssh.fetch.call_args.args[1], side)
+        self.assertEqual(common.read_json(self.at(self.home, "run.json"))["started"], F43["started"])   # untouched
+        self.assertFalse(self.at(self.home, "metrics.jsonl").exists())
+        self.assertTrue(self.at(self.home, "eval/d0.25.0/summary.json").exists())
+        self.assertEqual(common.read_json(self.at(side, "run.json"))["started"], F44["started"])
+        self.assertEqual([r["arch"] for r in common.read_jsonl(self.home / "training/runs/index.jsonl")], ["qwen3"])
+        self.assertEqual([r["arch"] for r in common.read_jsonl(side / "training/runs/index.jsonl")], ["value_gated"])
+        said = "\n".join(self.said)
+        self.assertIn("holds another run (started 2026-12-28T16:50:24, qwen3", said)
+        self.assertIn("decoder qwen3, this one value_gated", said)
+        self.assertIn("a tag in the yml", said)
+        self.assertIn("taken to", said)
+
+    def test_saved_state_goes_aside_and_only_that_goes_to_the_next_machine(self):
+        self.with_f43_at_home()
+        launch, m, ssh = self.launch()
+        launch.pull_progress(m, ssh)
+        side = launch.folder / "collided"
+        self.assertEqual(ssh.fetch.call_args.args[1], side)
+        self.assertEqual((self.home / "training/checkpoints" / self.id / "last.pt").read_bytes(), b"qwen3")
+        launch.pull_progress(m, ssh)                                   # decided once: no new look at home
+        self.assertEqual(sum("holds another run" in s for s in self.said), 1)
+        with tarfile.open(launch.carry(m, [self.run_])) as tar:
+            sent = {n: tar.extractfile(n).read() for n in tar.getnames() if tar.getmember(n).isfile()}
+        self.assertEqual(sent[f"training/checkpoints/{self.id}/last.pt"], b"value_gated")
+        self.assertEqual(json.loads(sent[f"training/runs/{self.id}/run.json"])["started"], F44["started"])
+
+    def test_a_new_machine_is_never_given_another_runs_state(self):
+        """F43's finished run, with its last.pt, is at home; the machine of the new run of the id
+        is lost before its first copy came home: the next machine starts the run anew."""
+        self.with_f43_at_home()
+        launch, m, _ = self.launch()
+        self.assertIsNone(launch.carry(m, [self.run_]))
+
+    def test_the_launchs_own_run_comes_home_and_goes_on(self):
+        from training import common
+        launch, m, ssh = self.launch()
+        launch.pull_progress(m, ssh)                                   # nothing at home: it comes home
+        self.assertEqual(ssh.fetch.call_args.args[1], self.home)
+        self.assertEqual(m["runs"][self.run_["key"]]["run_started"], F44["started"])
+        self.remote = {**F44, "resumed": [{"step": 500}]}               # on the next machine, resumed
+        launch.pull_progress(m, ssh)
+        self.assertEqual(ssh.fetch.call_args.args[1], self.home)
+        self.assertFalse(any("another run" in s for s in self.said))
+        self.assertIsNotNone(launch.carry(m, [self.run_]))
+        common.write_json(self.at(self.home, "run.json"), F43)         # something else wrote there since
+        self.assertIsNone(launch.carry(m, [self.run_]))
+
+    def test_up_refuses_ids_that_other_runs_have(self):
+        from unittest import mock
+        from training import common
+        from training.cloud import control
+        from training.cloud.__main__ import ids_taken
+        runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "seeds": [0, 1, 2, 3, 4, 5]},
+                                    {"config": "training/configs/qwen3-4xs.toml", "seeds": [0], "smoke": True},
+                                    {"config": "training/configs/qwen3-4xs.toml", "seeds": [0], "tag": "vg"}])
+        other = self.home / "other-checkout"
+        launches = self.home / "training/checkpoints/_cloud"
+        with mock.patch.object(control.common, "stats", return_value={"version": "0.25.0"}):
+            ids = {}
+            for run, run_id in control.planned_ids(runs):
+                ids.setdefault(run["key"], run_id)
+            s0, s1, s2, s3, s4, s5, smoke, tagged = (ids[r["key"]] for r in runs)
+            common.write_json(self.home / "training/runs" / s0 / "run.json", F43)
+            common.write_json(other / "training/runs" / s1 / "run.json", F43)
+            common.write_json(other / "training/runs/_smoke" / smoke / "run.json", F43)   # never meets this one's
+            common.write_json(launches / "l/launch.json", {"name": "l", "state": "running", "ids": [], "machines": [
+                {"queue": [runs[3]], "runs": {runs[3]["key"]: {"run_id": s3}}}]})          # one its machine began
+            common.write_json(launches / "p/launch.json", {"name": "p", "state": "running", "ids": [s5],
+                                                           "machines": []})              # one it will begin
+            common.write_json(launches / "s/launch.json", {"name": "s", "state": "running",
+                                                           "ids": [f"_smoke/{s4}"], "machines": []})
+            common.write_json(launches / "d/launch.json", {"name": "d", "state": "done", "ids": [s4], "machines": []})
+            self.assertEqual(tagged, s0.replace("_d0.25.0", "-vg_d0.25.0"))
+            with mock.patch.object(control, "worktrees", return_value=[other]), \
+                    mock.patch.object(control, "on_main", return_value={s2}), \
+                    mock.patch.object(control, "held_on_main", return_value=(f"training/runs/{s2}", "holds a run (...)")):
+                found = "\n".join(control.taken(runs))
+                said = ids_taken(runs)
+        for run_id in (s0, s1, s2, s3, s5):
+            self.assertIn(run_id, found)
+        self.assertNotIn(s4, found)                 # a smoke run of a running launch, a launch that ended
+        self.assertNotIn(runs[6]["key"], found)                     # the smoke run's id is s0's, in _smoke/
+        self.assertNotIn(tagged, found)
+        self.assertIn(f"holds a run (started 2026-12-28T16:50:24, qwen3, training/configs/qwen3-l-c-e10.toml, "
+                      f"done): {other.as_posix()}", found)
+        self.assertIn("launch l is training a run of this id: this checkout", found)
+        self.assertIn("launch p is training a run of this id: this checkout", found)
+        self.assertIn("tag: <word>", said)
+        common.write_json(self.home / "training/runs/_smoke" / smoke / "run.json", F43)
+        with mock.patch.object(control.common, "stats", return_value={"version": "0.25.0"}), \
+                mock.patch.object(control, "worktrees", return_value=[]), \
+                mock.patch.object(control, "on_main", return_value=set()):
+            self.assertIn(runs[6]["key"], "\n".join(control.taken(runs)))   # a smoke run meets this checkout's
+
+    def test_a_tag_reaches_the_trainer(self):
+        from training.cloud import agent
+        run, = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "tag": "vg"}])
+        self.assertTrue(run["key"].endswith("-vg_s0") and run["name"].endswith("-vg"))
+        argv, _ = agent.command_of(run, {"save_minutes": 10})
+        self.assertEqual(argv[argv.index("--tag") + 1], "vg")
+        with self.assertRaisesRegex(ValueError, "tag 'v_g'"):          # as another bad row
+            cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "tag": "v_g"}])
+
+
+def decoder(info: dict) -> str:
+    return info["config"]["model"]["arch"]
+
+
 class Machine(unittest.TestCase):
     def test_onstart_fits_and_does_each_thing_once(self):
         script = onstart(cloud_config.load()["pip"])

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from training import common
 from training.cloud import config as cloud_config
-from training.cloud import dashboard
+from training.cloud import control, dashboard
 from training.cloud.control import HOME, Launch
 from training.cloud.vast import Vast
 
@@ -73,6 +73,19 @@ def credit_short(balance: float | None, budget: float, running: float) -> str:
     others = f" and ${running:.2f} that running launches may still spend" if running else ""
     return (f"the vast.ai balance is ${balance:.2f}, below this launch's budget of ${budget:.2f}{others}: "
             f"add credit, lower `budget` in the yml, or pass --any-balance")
+
+
+def ids_taken(runs: list[dict]) -> str:
+    """Why `up` refuses: the ids its runs would have are other runs'. "" when they are free."""
+    found = control.taken(runs)
+    if not found:
+        return ""
+    return "\n".join([
+        "this launch's runs would get the ids of other runs, and their files would mix (training/README.md#run-ids):",
+        *(f"  {line}" for line in found),
+        "An id is <date>_<name>_d<datasets version>_s<seed>: it names the recipe, not the decoder or the code.",
+        "Give these runs ids of their own with `tag: <word>` on their rows under `runs`, e.g. `tag: vg` makes "
+        "<date>_<name>-vg_d<version>_s<seed>. A smoke run's folder under training/runs/_smoke/ may be deleted instead."])
 
 
 def offers(cfg: dict) -> None:
@@ -150,6 +163,9 @@ def main() -> None:
     else:
         if a.command == "up":
             source = Path(a.target) if a.target else cloud_config.DEFAULT
+            clash = ids_taken(cfg["runs"])
+            if clash:
+                raise SystemExit(clash)
             v = vast()
             if not a.any_balance:
                 short = credit_short(v.balance(), cfg["budget"], running_budgets())

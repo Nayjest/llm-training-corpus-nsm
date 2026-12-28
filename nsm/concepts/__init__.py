@@ -875,7 +875,7 @@ def conversation_ids(c) -> set[str]:
     ids: set[str] = set()
     for kind, r in c.said:
         ids |= ({r.id} if kind == "meaning" else sum_ids(r) if kind == "arithmetic"
-                else IDS[kind](r))
+                else world_ids(r.scene) if kind == "story" else IDS[kind](r))
     return ids | (hello_ids(c.opening) if c.opening else set()) | (
         hello_ids(c.closing) if c.closing else set()) | ({"geography:capital"} if c.capital else set())
 

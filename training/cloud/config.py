@@ -93,10 +93,13 @@ def expand(runs: list[dict]) -> list[dict]:
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
         toml["books"] = book_config(toml, disable=row.get("no_books", False))
+        if "tag" in row:                   # an id of its own: training/README.md#run-ids
+            toml["tag"] = row["tag"]
         name = run_name(toml, legacy_qwen3=legacy)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
+                        **({"tag": row["tag"]} if "tag" in row else {}),
                         **({"backend": row["backend"]} if "backend" in row else {}),
                         **({"no_books": True} if row.get("no_books") else {}),
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),

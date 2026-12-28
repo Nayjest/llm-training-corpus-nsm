@@ -51,6 +51,8 @@ local dashboard and the results brought home where a local run puts
 them. See [cloud/](cloud/README.md); the keys go in `training/.env`
 ([.env.example](.env.example)).
 A run that was stopped goes on from its last saved step with `--resume`.
+A run id names the recipe, not the decoder: see [Run ids](#run-ids)
+before training a recipe that another run trained the same day.
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
@@ -126,6 +128,49 @@ from training.model import load_model
 
 model = load_model("training/checkpoints/<run>/final").eval()
 ```
+
+## Run ids
+
+A run lives in `training/runs/<id>/` and `training/checkpoints/<id>/`.
+The id is `<date>_<name>_d<datasets version>_s<seed>`, where the name is
+the config's `name` with the suffixes `common.run_name` adds (books,
+in-place instructions, `-packed`, `-legacy-qwen3`). The id names the
+recipe, not the code. A run of another decoder or config under the same
+name, on the same day, gets the same id.
+
+That happened on 2026-12-28. After #480 made Value + Gated Attention the
+default, `qwen3-l-c-e10.toml` trained as `qwen3-l-c-e10-instructions0.5`,
+the name F43's Qwen3 runs had earlier that day. So
+`2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s{0,1,2}` named two
+runs each. The launcher copied the new runs' `run.json`, `metrics.jsonl`
+and `samples/` into the folders of the old ones, next to the old
+`eval/`. The mixed runs were caught by hand and never committed
+([F44](#book-vocabulary-at-l)).
+
+Since then nothing writes into the folders of another run:
+
+- `training.train` starts a new run only in empty folders, and only when
+  `runs/index.jsonl` has no line of its id. `--force` deletes the old
+  run and its line first. `--resume` goes on only with the run that
+  `last.pt` belongs to, with its decoder, and refuses a config that
+  differs from the one the run began with.
+- `python -m training.cloud up` refuses a launch whose ids another run
+  has: in this checkout, in another worktree of the repository, on
+  `origin/main` (as of the last fetch) or in a launch still running. It
+  says what holds each id and where.
+- Before anything comes home, the launcher compares the machine's
+  `run.json` with the one at home: the start, the decoder
+  (`config.model.arch`) and the config. A run that differs in any of
+  them goes to `training/checkpoints/_cloud/<launch>/collided/` instead,
+  and the launch says so. A new machine gets only the launch's own copies.
+
+A tag gives a run an id of its own: `--tag vg` for `training.train`, or
+`tag: vg` on the run's row in a [launch file](cloud/README.md#the-launch-file).
+It ends the name, as in
+`2026-12-28_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg_d0.26.0_s0`.
+Without a tag, names stay as they are. `training.train` checks only its
+own checkout: a run of the same recipe that another session trains
+that day, in its own worktree, is seen by `up`.
 
 ## Talking to a model
 
@@ -720,7 +765,7 @@ Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add abo
 - **The bench and the probes do not move.** Every 0.26.0 seed falls within the spread of the 0.25.0 seeds on the bench, `chat`, `para_seen` and `para_new`. The baseline's own seeds differ by 23 questions.
 - **The thread probe rises in both seeds.** Its 44 questions of #470 are passed 45.5% and 47.7% of the time on 0.26.0, against 29.5–36.4% on 0.25.0. Conversations now draw the book senses for their definitions, but two seeds are too few to call this an effect.
 - **What the vocabulary is for is not measured here.** The bench asks in the corpus's own words. Whether the book senses help on text written by people (F37) needs a check on it.
-- **The 0.25.0 runs are not committed.** Their ids are those of F43's runs, which trained the same recipe name with the Qwen3 decoder earlier the same day (`common.run_name` does not name the decoder). Their numbers are in the table above.
+- **The 0.25.0 runs are not committed.** Their ids are those of F43's runs, which trained the same recipe name with the Qwen3 decoder earlier the same day (`common.run_name` does not name the decoder). Their numbers are in the table above. Such a launch is now refused: see [Run ids](#run-ids).
 
 ## The mix of the data
 

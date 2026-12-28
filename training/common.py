@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 from functools import cache
@@ -89,7 +91,107 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
     model = cfg.get("model", {})
     if "backend" in model and backend(model) == "packed":
         name += "-packed"
-    return name + ("-legacy-qwen3" if legacy_qwen3 else "")
+    name += "-legacy-qwen3" if legacy_qwen3 else ""
+    if "tag" in cfg:
+        tag = cfg["tag"]
+        if not isinstance(tag, str) or not TAG.fullmatch(tag):
+            raise ValueError(f"tag {tag!r}: letters, digits, '.' and '-', beginning with a letter or digit")
+        name += f"-{tag}"
+    return name
+
+
+# A tag ends a run's name: `_` would split the id, which names its parts with it.
+TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*")
+RUN_IDS = "training/README.md#run-ids"
+
+
+def run_id(name: str, version: str, seed: int, date: str | None = None) -> str:
+    """The folder of a run in runs/ and checkpoints/: `<date>_<name>_d<version>_s<seed>`.
+    It names the recipe, not the code: another decoder or config of the same name trained
+    the same day gets the same id, so the folders are checked first (`clash`) and a `tag`
+    gives a run its own id (RUN_IDS)."""
+    return f"{date or dt.date.today().isoformat()}_{name}_d{version}_s{seed}"
+
+
+def decoder(info: dict) -> str:
+    """The decoder of a run.json: runs from before `model.arch` were Qwen3."""
+    return ((info.get("config") or {}).get("model") or {}).get("arch", "qwen3")
+
+
+def about(info: dict) -> str:
+    """A run.json in a few words, for messages: its start, decoder, config file and state."""
+    return (f"started {info.get('started', '?')}, {decoder(info)}, "
+            f"{info.get('config_file', '?')}, {info.get('status', '?')}")
+
+
+def config_changes(before: dict, now: dict) -> list[str]:
+    """The keys of two run configs that differ, a section's as `section.key`."""
+    out = []
+    for key in sorted(set(before) | set(now)):
+        a, b = before.get(key), now.get(key)
+        if a == b:
+            continue
+        if isinstance(a, dict) and isinstance(b, dict):
+            out += [f"{key}.{k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        else:
+            out.append(key)
+    return out
+
+
+def other_run(have: dict, new: dict) -> list[str]:
+    """How run.json `new` shows another run than `have`, the one under the same id: another
+    start, decoder or config. Empty for the same run, resumed or copied again."""
+    out = []
+    if have.get("started") != new.get("started"):
+        out.append(f"started {have.get('started')}, this one {new.get('started')}")
+    if decoder(have) != decoder(new):
+        out.append(f"decoder {decoder(have)}, this one {decoder(new)}")
+    if changed := config_changes(have.get("config") or {}, new.get("config") or {}):
+        out.append("config differs in " + ", ".join(changed[:6]) + (" ..." if len(changed) > 6 else ""))
+    return out
+
+
+def shown(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def held(folder: Path, ckpt: Path, index: Path | None = None) -> tuple[Path, str] | None:
+    """What the places of a run id hold already, if anything: the path, and a few words.
+    `folder` is runs/<id>, `ckpt` checkpoints/<id>, `index` runs/index.jsonl."""
+    if (folder / "run.json").exists():
+        return folder, f"holds a run ({about(read_json(folder / 'run.json'))})"
+    for where, what in ((folder, "files"), (ckpt, "weights")):
+        if where.is_dir() and any(where.iterdir()):
+            return where, f"holds the {what} of a run"
+    if index is not None and any(row.get("id") == folder.name for row in read_jsonl(index)):
+        return index, "lists a run of this id"
+    return None
+
+
+def clash(folder: Path, ckpt: Path, info: dict | None = None, index: Path | None = None) -> str:
+    """Why the run whose run.json is `info` may not write into its `folder` (runs/<id>) and
+    `ckpt` (checkpoints/<id>): they, or the `index` (runs/index.jsonl), hold another run of
+    its id. `info` None is a run that has written nothing yet: anything there is another
+    run's. "" when the run may write: the places are empty or hold this very run."""
+    if info is not None and (folder / "run.json").exists():
+        have = read_json(folder / "run.json")
+        diff = other_run(have, info)
+        return f"{shown(folder)} holds another run ({about(have)}): {'; '.join(diff)}" if diff else ""
+    found = held(folder, ckpt, index)
+    return f"{shown(found[0])} {found[1]}" if found else ""
+
+
+def drop_rows(index: Path, run: str) -> None:
+    """Take a run's lines out of runs/index.jsonl: --force replaces the run."""
+    if not index.exists():
+        return
+    lines = [line for line in index.read_text(encoding="utf-8").splitlines() if line]
+    kept = [line for line in lines if json.loads(line).get("id") != run]
+    if len(kept) < len(lines):
+        index.write_text("".join(f"{line}\n" for line in kept), encoding="utf-8", newline="\n")
 
 
 def load_env() -> None:

@@ -181,6 +181,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         command.append("--no-books")
     if run.get("legacy_qwen3"):
         command.append("--legacy-qwen3")
+    if run.get("tag"):
+        command += ["--tag", run["tag"]]
     if run.get("backend"):
         command += ["--backend", run["backend"]]
     if "instruction_rate" in run:
