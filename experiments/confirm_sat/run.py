@@ -11,11 +11,10 @@ import tomllib
 from unittest.mock import patch
 
 import torch
-import torch.nn.functional as F
 
 from training import bench, common, data, evaluate, tokenizer, train
 from training.chat_phase import lr_schedule, replay_sample
-from training.model import autocast, build, sizes
+from training.model import build, sizes
 
 BPE = "07dc673950c59ad2fb457e589692bbd2635081e082dae8fe4c5a41dbde2c7091"
 ARMS = ("base", "rate", "sat")
@@ -176,25 +175,15 @@ def run(a):
             losses = []
             tic = now()
             for batch in batches[start:start + 200]:
-                labels = batch.masked_fill(batch < 0, -100)
-                ids = batch.masked_fill(batch < 0, eos)
                 for group in opt.param_groups:
                     group["lr"] = train.lr_at(step, total, t)
-                with autocast(device):
-                    forward = decoder if len(batch) == t["batch"] else net.model
-                    hidden = forward(input_ids=ids, use_cache=False).last_hidden_state
-                    targets = labels[:, 1:]
-                    keep = targets != -100
-                    logits = net.lm_head(hidden[:, :-1][keep]).float()
-                    loss = F.cross_entropy(logits, targets[keep])
+                loss, n = train.text_loss(net, decoder, batch, t["batch"], eos)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(net.parameters(), t["clip"])
                 opt.step()
                 opt.zero_grad(set_to_none=True)
-                n = keep.sum()
                 losses.append(torch.stack([loss.detach().double() * n, n]))
                 step += 1
-                del logits, hidden
             loss_sum, n = torch.stack(losses).sum(0).tolist()
             if not math.isfinite(loss_sum) or not n:
                 raise ValueError(f"invalid loss at {step}")

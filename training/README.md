@@ -85,6 +85,22 @@ against packed Qwen3. It lost six checks at S and 0.40 points of chat
 accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
 text epochs plus chat. The longer skills recipe needs separate evaluation.
 
+### Long text runs
+
+For Linux CUDA training with BF16 and Triton available, the trainer compiles
+the fixed-size Value + Gated decoder with Inductor when at least 2,500 updates
+remain. The same rule applies from 4XS through L. The measured median warm-up
+break-even on the S/M/L screen ranged from 651 to 1,872 steps
+([#488](https://github.com/Nayjest/llm-training-corpus-nsm/pull/488)).
+The 2,500-step threshold allows for variation in compilation time. On CPU,
+on short runs and for the legacy decoder, training stays eager.
+
+The head, variable-length loss selection, short final batch, chat phase and
+evaluation stay eager. The optimizer, state dict and exports always use the
+original model. `run.json` records `text_backend` for the first run and each
+resumption. Earlier runs with no recorded compiler retain eager execution.
+Floating point rounding may differ across backends.
+
 ### Compatibility
 
 - `--legacy-qwen3` trains the previous packed Qwen3 and appends
