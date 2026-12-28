@@ -2247,9 +2247,11 @@ class _State:
         return clone, self.rng.getstate()
 
     def restore(self, saved: tuple[_State, object]) -> None:
+        """Back to a `snapshot`, which stays as it was for another restore."""
         clone, rng = saved
         for name in _STATE_NAMES:
-            setattr(self, name, getattr(clone, name))
+            value = getattr(clone, name)
+            setattr(self, name, type(value)(value) if isinstance(value, (dict, list)) else value)
         self.rng.setstate(rng)
 
     def copy(self) -> _State:

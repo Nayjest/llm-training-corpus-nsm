@@ -1240,7 +1240,20 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     for form in sorted(impersonal, key=len, reverse=True):
         text = re.sub(rf"(?<!\w){re.escape(form)}(?!\w)", " ", text, flags=re.I)
     words = re.sub("[«»“”„]", " ", text).split()
+    # a thing the text has named may be said by its pronoun before anyone
+    # is named: «Il y avait une flaque. Elle gela, parce que…» — the
+    # pronoun of that thing's gender, not any: «Il y avait une pomme. Il…»
+    # is still someone not yet named
+    things: dict[str, set[str]] = {}
+    for entity in {e.key: e for p in scene.props for e in p.args.values()
+                   if e.concept is not Concept.PERSON and e.object}.values():
+        said = {lang.pronoun(entity, case).lower()
+                for case in ("subj", "obj", "gen", "genp", "insp", "dat")} - {""}
+        for key, form in lang.word(entity).items():
+            if isinstance(form, str) and key not in ("gender", "object"):
+                things.setdefault(form.lower(), set()).update(said)
     seen_name = False
+    named: set[str] = set()              # the pronouns of the things named so far
     for word in words:
         clean = word.strip(".,:!?")
         if clean not in names:              # «d'Antoine» names Antoine
@@ -1248,7 +1261,9 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
                 r"^\w+['’](?=\w)", "", clean) in names else clean
         if clean in names:
             seen_name = True
-        elif clean.lower() in pronouns and not seen_name:
+        elif clean.lower() in things:
+            named |= things[clean.lower()]
+        elif clean.lower() in pronouns and not seen_name and clean.lower() not in named:
             return [f"early-pronoun: «{clean}» before the first name"]
     return []
 
