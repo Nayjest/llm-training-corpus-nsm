@@ -12,7 +12,7 @@ It tests a single cross-size decision. The trial labels exist only in this study
 Use the same S, M and L C recipes on the six-language release, seeds 0–2,
 ten full text epochs with validation after each, then the original 5% chat
 tail. Chat uses one tenth of the text rate. L also uses its configured 96-step
-instruction refinement at the same fixed rate in every arm. All arms compile
+instruction refinement with the same LR schedule in every arm. All arms compile
 the fixed-size text decoder, using eager mode for validation, partial batches
 and chat. The final benchmark uses all 977 checks from the launch revision.
 Measure the contribution of SAT against the **rate** control as well as against
@@ -34,3 +34,12 @@ cases to the standard training archive. A new launch rents GPUs.
 python -m experiments.confirm_sat.run 4xs 0 sat training/checkpoints/trial-sat-cpu --cpu
 python -m experiments.confirm_sat.cloud up experiments/confirm_sat/launch.yml
 ```
+
+To audit the completed run without renting GPUs, run
+`python -m experiments.confirm_sat.analyze --check` from the repository root.
+Omit `--check` to regenerate the tables. The analysis checks the original
+source, release, TOML recipes, tokenizer and [frozen checks](cases.json).
+For each size and seed it compares actual text and chat pack hashes,
+target counts and assistant masks, then re-scores the individual answers.
+The chat tail uses the text optimizer, followed
+at L by a fresh optimizer for instruction refinement.
