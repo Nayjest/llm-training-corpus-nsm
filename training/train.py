@@ -136,6 +136,13 @@ from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
 
+def text_decoder(model, steps):
+    """Compile the fixed-shape text pass only. Keep state, export and decoding eager."""
+    if steps < 2500 or device_of(model).type != "cuda" or model.config.model_type != "nsm_value_gated":
+        return model.model
+    return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
+
+
 def lr_at(step: int, total: int, t: dict) -> float:
     """Warm up, hold, then decay linearly to `min_lr` over the last `decay` of the steps."""
     if step < t["warmup"]:

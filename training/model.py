@@ -45,7 +45,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     torch.manual_seed(seed)
     model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
     if cfg["model"]["arch"] == "value_gated":
-        model = from_qwen3(model)
+        model = from_qwen3(model, selective_values=cfg["model"].get("selective_values", False))
     return prepare(model, cfg["model"])
 
 
@@ -55,6 +55,8 @@ def prepare(model: Decoder, m: dict, *, from_export: bool = False) -> Decoder:
     arch = "value_gated" if gated else "qwen3"
     if m.get("arch", "qwen3") != arch:
         raise ValueError(f"model.arch does not match the {arch} checkpoint")
+    if gated and model.config.selective_values != m.get("selective_values", False):
+        raise SystemExit("model.selective_values does not match the checkpoint")
     layout = backend(m, historical=from_export and not gated)
     if gated and layout != "packed":
         raise ValueError("Value + Gated Attention requires the packed layout")
