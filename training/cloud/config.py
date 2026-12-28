@@ -87,11 +87,15 @@ def expand(runs: list[dict]) -> list[dict]:
         width = m["layers"] * m["hidden_size"] * (4 * m["hidden_size"] + 3 * m["ffn"])
         if "backend" in row:
             toml["model"]["backend"] = row["backend"]
-        name = run_name(toml)
+        legacy = row.get("legacy_qwen3", False)
+        if not isinstance(legacy, bool):
+            raise ValueError("legacy_qwen3 must be a boolean")
+        name = run_name(toml, legacy_qwen3=legacy)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
                         **({"backend": row["backend"]} if "backend" in row else {}),
+                        **({"legacy_qwen3": True} if legacy else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]

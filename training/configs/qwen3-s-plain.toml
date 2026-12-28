@@ -1,10 +1,10 @@
-# Qwen3-style decoder, size S, as the training paper trained it (training/paper/README.md,
+# Value + Gated Attention decoder, size S, as the training paper trained it (training/paper/README.md,
 # Setup): the corpus as released, 10 epochs, no skill stream. qwen3-s.toml was this
 # until the skills-over-text recipe became the main model (F27).
 name = "qwen3-s-plain"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4

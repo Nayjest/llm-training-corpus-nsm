@@ -64,7 +64,7 @@ def instruction_rate(cfg: dict) -> float:
     return float(rate)
 
 
-def run_name(cfg: dict) -> str:
+def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
     name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
@@ -72,7 +72,9 @@ def run_name(cfg: dict) -> str:
         name += f"-instructions{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
-    return name + ("-packed" if "backend" in model and backend(model) == "packed" else "")
+    if "backend" in model and backend(model) == "packed":
+        name += "-packed"
+    return name + ("-legacy-qwen3" if legacy_qwen3 else "")
 
 
 def load_env() -> None:

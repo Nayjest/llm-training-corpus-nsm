@@ -91,7 +91,7 @@ def check(model, tok, rows):
 def main():
     import torch
     from tokenizers import Tokenizer
-    from transformers import Qwen3ForCausalLM
+    from training.model import load_model
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", help="local run id or path to a run directory")
@@ -101,7 +101,7 @@ def main():
     info = common.read_json(run / "run.json")
     weights = run.parents[1] / "checkpoints" / run.name / "final"
     tok = Tokenizer.from_file(str(weights / "tokenizer.json"))
-    model = Qwen3ForCausalLM.from_pretrained(weights, local_files_only=True)
+    model = load_model(weights, local_files_only=True)
     model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
     for task, rows in questions(info["dataset"]["languages"], options=not args.no_options).items():
         result = check(model, tok, rows)

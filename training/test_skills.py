@@ -723,7 +723,8 @@ TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-
 
 # the chat model's recipe in small: the layouts, the gate, both notations, the limits, and a
 # chat phase that reads skill rows too
-TINY_CHAT = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-chat"').replace(
+TINY_CHAT = TINY.replace('arch = "qwen3"', 'arch = "value_gated"').replace("layers = 1", "layers = 2").replace(
+    'name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-chat"').replace(
     "epochs = 1", "epochs = 10").replace(
     'vocab = 8192', 'vocab = 8192\nlayouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }').replace(
     "share = 0.2", 'records = 2500\nschedule = "gated"\nnotation = "both"\nlimits = true\n\n'
@@ -771,6 +772,7 @@ class Smoke(unittest.TestCase):
         done, folder = smoke_run(self, "qwen3-skills-tiny-chat", TINY_CHAT)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
+        self.assertEqual(info["config"]["model"]["arch"], "value_gated")
         self.assertEqual(set(skills["left_out"]), {"mul_large", "binary_enc", "div_mod", "div_mod_words"})
         self.assertFalse(set(skills["left_out"]) & set(skills["kinds"]))
         phase = skills["chat_phase"]

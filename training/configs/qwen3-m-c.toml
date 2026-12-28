@@ -1,4 +1,4 @@
-# Qwen3-style decoder, size M, the general-purpose chat model: variant C of
+# Value + Gated Attention decoder, size M, the general-purpose chat model: variant C of
 # docs/proposals/chat.md §8 (the layouts mixed through training, then a short chat
 # phase) with the main model's skills recipe (qwen3-s, F27): 30 epochs of text and the
 # skills of nsm.core.symbolic on top, 128,000 records each, under the strict gate, in
@@ -8,7 +8,7 @@
 name = "qwen3-m-c"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 384
 layers = 8
 heads = 6

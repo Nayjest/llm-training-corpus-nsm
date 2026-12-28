@@ -27,11 +27,12 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 [Watching, stopping, coming back](#watching-stopping-coming-back) ·
 [When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
-New config runs train with [packed Qwen3](../README.md#packed-qwen3-training)
-at every size. No additional key is needed. To resume an older launch,
-keep its YAML as written. Explicit `backend: packed` still uses the
-`-packed` run name. Historical runs without a saved backend resume in
-their native layout.
+New config runs train with [Value + Gated Attention](../README.md#value--gated-attention)
+at every size. To reproduce the previous architecture add `legacy_qwen3: true`
+to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
+the separate `-legacy-qwen3` name. To resume an older launch, keep its
+YAML as written. Explicit `backend: packed` retains historical `-packed`
+names. Old Qwen3 runs without a saved backend resume in native layout.
 
 ## Before the first launch
 

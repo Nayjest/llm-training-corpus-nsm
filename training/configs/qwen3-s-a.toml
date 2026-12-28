@@ -1,8 +1,8 @@
-# Qwen3-style decoder (the proposal's §8 experiment, variant A, the template on top: the corpus format throughout the main phase, then a short chat phase; see docs/proposals/chat.md §8).
+# Value + Gated Attention decoder (the proposal's §8 experiment, variant A, the template on top: the corpus format throughout the main phase, then a short chat phase; see docs/proposals/chat.md §8).
 name = "qwen3-s-a"
 
 [model]
-arch = "qwen3"
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4
