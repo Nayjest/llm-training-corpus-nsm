@@ -486,6 +486,20 @@ The bench has 495 questions. The two probes of the proposal (#442) are asked apa
 - **Size moves the bench.** L passes 23 questions more than M in the template, where S → M added 16, and 14 more in the corpus layout. Its seeds vary less. It also passes 8 more `chat` cases, and `count` rises from 14 to 20 of 30.
 - **Size does not move the probes.** A fact asked the way the records ask it is answered about 40–44% of the time at every size. The same fact asked another way is answered 28–29% of the time. A world sentence wins over the text about three times in four. Room makes the model better at what the corpus shows, not at wordings it never shows or at choosing the text over the world. Those come from the data: levers L1 and L2, tried at L.
 
+### Wordings and pretend at L
+
+Levers L1 and L2 of the [dialogue proposal](../docs/proposals/dialogue.md), tried at L. Datasets 0.22.0 (#450, #453) word each main question four to seven ways and add 300 `pretend` records a language, where a game or a tale turns a geography fact around. [`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.22.0 and, as the baseline, on 0.21.0, the release before it. Six runs of 51–55 minutes on an RTX 3090 cost $1.17. Each run's bench, in its `eval/d<version>/bench_chat.jsonl`, now holds the probes too: 495 questions and the 386 of the two probes. Means of three seeds:
+
+| datasets | bench, template | bench, corpus | `chat` | template valid / probe | `para_seen` | `para_new` | `grounding` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.21.0 | 229.7 ± 11.4 | 235.7 ± 9.2 | 72.3/120 | 85.2% / 77.8% | 43% | 32% | 26% |
+| 0.22.0 | 233.3 ± 4.5 | 238.0 ± 5.2 | 74.7/120 | 85.4% / 78.7% | 44% | 32% | 34% |
+
+- **Pretend moves grounding, in geography only.** Seventeen of the 66 grounding questions are about places and languages. In them a text says that a family in Paris speaks only Polish at home, or that in a game the capital of France was Rome. L answers 1.7 of those 17 from the text on 0.21.0 and 5.7 on 0.22.0, and every new seed beats every old one (2, 1, 2 against 6, 5, 6). Questions about names that are also places, such as a cat called Tokyo, stay at 1.7 of 8. Questions about the physical world, such as a glass that falls on a bed, go from 14.0 to 15.0 of 41, which is within the seeds' spread. The pretend records cover geography only, and the model keeps to the text where it was shown to, no further.
+- **More wordings do not reach new ones.** A fact asked the way the records ask it is answered 43% of the time on 0.21.0 and 44% on 0.22.0. Asked three ways no record uses, it is answered 32% of the time on both. Four to seven lead-ins a question («Цікаво, …», «Підкажи, …», "Do you know …") do not teach the model to read the probe's own wordings.
+- **The rest holds.** The bench gains 3.6 questions in the template and 2.3 in the corpus layout, both within the seeds' spread. `chat` gains 2.4 of 120.
+- **L lost ground between 0.18.0 and 0.21.0.** On the same 495 questions, the same recipe passed 254.0 in the template on 0.18.0 and 229.7 on 0.21.0. `count` falls most, from 59 to 39 of 90 over three seeds, in cases such as five pears with two given away. Between those releases, 0.20.0 moved the records holding the held-out facts to `probe`, and 0.21.0 added book vocabulary. These arms do not say which change cost it.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -836,4 +850,10 @@ training.report` draws them all again.
 | [2026-12-27_qwen3-l-c-e10_d0.18.0_s0](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s0/) | 36.3M | 0.18.0 | 51 | 0.217 | 76.3% | 73.3% | 247/495 |
 | [2026-12-27_qwen3-l-c-e10_d0.18.0_s1](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s1/) | 36.3M | 0.18.0 | 53 | 0.220 | 72.0% | 70.8% | 248/495 |
 | [2026-12-27_qwen3-l-c-e10_d0.18.0_s2](runs/2026-12-27_qwen3-l-c-e10_d0.18.0_s2/) | 36.3M | 0.18.0 | 52 | 0.217 | 72.8% | 71.6% | 262/495 |
+| [2026-12-27_qwen3-l-c-e10_d0.21.0_s0](runs/2026-12-27_qwen3-l-c-e10_d0.21.0_s0/) | 36.3M | 0.21.0 | 54 | 0.284 | 67.6% | 64.1% | 241/495 |
+| [2026-12-27_qwen3-l-c-e10_d0.21.0_s1](runs/2026-12-27_qwen3-l-c-e10_d0.21.0_s1/) | 36.3M | 0.21.0 | 52 | 0.282 | 70.1% | 65.8% | 241/495 |
+| [2026-12-27_qwen3-l-c-e10_d0.21.0_s2](runs/2026-12-27_qwen3-l-c-e10_d0.21.0_s2/) | 36.3M | 0.21.0 | 51 | 0.280 | 70.8% | 65.3% | 225/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.22.0_s0](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s0/) | 36.3M | 0.22.0 | 55 | 0.281 | 69.9% | 65.4% | 235/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.22.0_s1](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s1/) | 36.3M | 0.22.0 | 54 | 0.287 | 67.2% | 64.5% | 244/495 |
+| [2026-12-28_qwen3-l-c-e10_d0.22.0_s2](runs/2026-12-28_qwen3-l-c-e10_d0.22.0_s2/) | 36.3M | 0.22.0 | 55 | 0.283 | 68.9% | 64.9% | 235/495 |
 <!-- runs:end -->

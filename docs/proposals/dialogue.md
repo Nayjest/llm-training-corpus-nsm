@@ -4,7 +4,11 @@ Status: **accepted** (2026-12-27, PR #439): the owner took D1–D4 as
 proposed; L3 comes first. L3 is done: L (36.3M) passes 254 bench
 questions against M's 231 on three seeds, but the probes of L1 and L2
 (#442) do not move with size, so L1 and L2 come next, tried at L
-([training/README](../../training/README.md#one-size-up)). The goal is a model that holds a
+([training/README](../../training/README.md#one-size-up)). L1 and L2 are done (datasets
+0.22.0): pretend records triple the answers from the text in geography,
+the domain they cover, and change nothing beyond it; four to seven
+wordings a question leave the new-wording probe flat (F36,
+[training/README](../../training/README.md#wordings-and-pretend-at-l)). The goal is a model that holds a
 sane, meaningful dialogue. The means stay what they are: the corpus is
 written without any LLM, every answer is computed from a world state,
 and the models are small. This proposal says where the chat models fall
