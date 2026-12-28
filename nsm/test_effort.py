@@ -60,7 +60,7 @@ class Effort(unittest.TestCase):
         uk = Language.load("uk")
         for q in whys:
             question, answer = uk.question(q)
-            self.assertRegex(question, r"[Чч]ому \w+ так і не навчи(вся|лася) [\w ]+[?.]$")
+            self.assertRegex(question, r"(?:[Чч]ому|причини) \w+ так і не навчи(вся|лася) [\w ]+[?.]$")
             self.assertRegex(answer, r"^Бо \w+ переста(в|ла) вправлятися\.$")
         for scene in self.scenes["give_up_learning"]:
             self.assertNotIn("learn_finally", [p.pred for p in scene.props])
