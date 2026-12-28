@@ -1,6 +1,7 @@
 """Interleaved train-step benchmark. No quality, inference or convergence claims."""
 import argparse
-from itertools import permutations
+from transformers.modeling_outputs import BaseModelOutputWithPast
+from training.value_gated import ValueGatedDecoder, _rotary
 import math
 from pathlib import Path
 import time
@@ -13,11 +14,11 @@ from training.model import build, sizes
 from experiments.arch028.run import recipe
 from .verify import check_layer, enable, transform, verify
 
-ARMS = ("base", "shifts", "triton")
+ARMS = ("base", "shifts", "triton", "causal")
 INPUT = Path("training/checkpoints/qkv-input.npy")
 INPUT_SHA = "b157de7110181168ad6cee1dfbe5facaeefb443c6dab00effef63e76bc134269"
 WARM = 100
-BLOCK = 64
+BLOCK = 48
 TOTAL = 2673
 
 
@@ -27,21 +28,54 @@ def sync(cuda):
     return time.perf_counter()
 
 
+class DenseDecoder(ValueGatedDecoder):
+    """Scalar control with SDPA's native causal flag for dense text."""
+
+    def forward(self, input_ids, use_cache=False):
+        if use_cache or not self.training:
+            raise ValueError("dense training only")
+        x = self.embed_tokens(input_ids)
+        positions = torch.arange(x.size(1), device=x.device)[None, :]
+        phases = _rotary(positions, self.config.head_dim, self.config.rope_theta)
+        first = None
+        for depth, layer in enumerate(self.layers):
+            x, first = layer(x, phases, None, None, depth, first)
+        return BaseModelOutputWithPast(last_hidden_state=self.norm(x))
+
+
+def checked_compile(net, info):
+    from torch._dynamo import lookup_backend
+    inductor = lookup_backend("inductor")
+
+    def compiler(gm, inputs):
+        # Record actual Triton call sites in the compiled decoder graph.
+        names = [str(n.target) for n in gm.graph.nodes if n.op == "call_function"]
+        events = [s for s in names if "triton_kernel_wrapper" in s or "qkv_study" in s]
+        info["compiled_filter_calls"] = len(events)
+        info["filter_ops"] = sorted(set(events))
+        print("graph: filter calls", len(events), info["filter_ops"], flush=True)
+        return inductor(gm, inputs)
+    return torch.compile(net.model, backend=compiler, fullgraph=True, dynamic=False)
+
+
 class Job:
     def __init__(self, cfg, arm, batch, cpu):
         self.cpu = cpu
         self.t = cfg["train"]
         self.net = build(cfg, 8192, 0, 0).train()
-        if arm != "base":
+        if arm in ("shifts", "triton"):
             transform(self.net)
         if arm == "triton":
             enable(self.net)
+        if arm == "causal":
+            self.net.model.__class__ = DenseDecoder
         self.net.to(batch.device)
         self.info = {"parameters": sizes(self.net)["total"], "windows": []}
         if arm == "triton":
             self.info["projection_errors"] = check_layer(self.net, batch)
         self.opt = train.optimizer_of(self.net, self.t)
-        self.decoder = train.text_decoder(self.net, TOTAL)
+        self.decoder = (checked_compile(self.net, self.info) if not cpu and arm == "triton"
+                        else train.text_decoder(self.net, TOTAL))
         self.info["compiled"] = self.decoder is not self.net.model
         if self.info["compiled"] == cpu:
             raise ValueError("unexpected training backend")
@@ -87,7 +121,7 @@ def run(size, out, cpu):
     if common.sha256(INPUT) != INPUT_SHA:
         raise ValueError("wrong input data")
     raw = np.load(INPUT, allow_pickle=False)
-    assert raw.shape == (32*(WARM+BLOCK*6), 512)
+    assert raw.shape == (32*(WARM+BLOCK*8), 512)
     data = raw[:6, :64].copy() if cpu else raw
     batches = torch.as_tensor(data, device=device, dtype=torch.long).split(cfg["train"]["batch"])
     out.mkdir(exist_ok=True, parents=True)
@@ -117,7 +151,8 @@ def run(size, out, cpu):
         print(name, "cold s", round(w["seconds"], 2), "loss", w["loss"], flush=True)
         save()
     assert jobs["shifts"].info["parameters"] == jobs["triton"].info["parameters"]
-    orders = list(permutations(ARMS))
+    # Two balanced Williams squares. Each arm appears twice in each slot.
+    orders = [tuple(ARMS[(j+k) % 4] for j in (0, 1, 3, 2)) for k in (0, 1, 2, 3, 2, 0, 3, 1)]
     for i, order in enumerate(orders[:2] if cpu else orders):
         r["order"].append(order)
         for name in order:
