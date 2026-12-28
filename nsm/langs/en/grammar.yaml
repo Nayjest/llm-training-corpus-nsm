@@ -3540,7 +3540,7 @@
     unknown: ["If the text does not say, say that you do not know.", "Where the text does not say, answer that it is not known."]
   unknown:
     # where someone lives, which no text says, asked in each of these
-    where: ["Where does {name} live?", "Which city does {name} live in?", "Tell me where {name} lives.", "Where exactly does {name} live?", "In which city does {name} live?"]
+    where: ["Where does {name} live?", "Do you know where {name} lives?", "Where exactly does {name} live?", "Where is it that {name} lives?", "{name} lives where?"]
     # what is not known, as a clause: «Невідомо, де живе Іван.»
     what: {where: "where {name} lives", yesno: "whether {name} {p[sg]}", who: "who {p[sg]}"}
     # the answer to what is not said, by what a system line asks: that it
@@ -3552,7 +3552,7 @@
       dont_know: ["I don't know.", "I don't know {what}."]
       brief: ["We don't know."]
       told: ["We don't know.", "The text does not say.", "It is not known {what}.", "The text does not say {what}."]
-      asked: ["We don't know.", "I don't know.", "I don't know {what}.", "Nobody has told me {what}."]
+      asked: ["We don't know.", "I don't know.", "I don't know {what}.", "Nobody has said {what}."]
   followup:
     who: ["Who {p}?", "Which of them {p}?", "And who {p}?"]
     and: ["And {name}?", "What about {name}?"]
@@ -3614,7 +3614,7 @@
       day: ["What day is it today?", "What day of the week is it?"]
       date: ["What's the date today?", "What is today's date?"]
       season: ["What season is it now?", "Which season is it?"]
-    dont_know: ["I don't know.", "I do not know.", "I'm afraid I don't know.", "That I don't know.", "Sorry, I don't know."]
+    dont_know: ["I don't know.", "I do not know.", "That I don't know.", "I don't know that.", "I can't say."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

@@ -3741,7 +3741,7 @@
     unknown: ["Si le texte ne le dit pas, dis que tu ne le sais pas.", "Là où le texte ne le dit pas, réponds qu'on ne sait pas."]
   unknown:
     # where someone lives, which no text says, asked in each of these
-    where: ["Où habite {name} ?", "Dans quelle ville habite {name} ?", "Dis-moi où habite {name}.", "Où vit {name} ?", "{name} habite où ?"]
+    where: ["Où habite {name} ?", "Sais-tu où habite {name} ?", "Dis-moi où habite {name}.", "Où vit {name} ?", "{name} habite où ?"]
     # what is not known, as a clause: «Невідомо, де живе Іван.»
     what: {where: "où habite {name}", yesno: "si {name} {p[sg]}", who: "qui {p[sg]}"}
     # the answer to what is not said, by what a system line asks: that it
@@ -3817,7 +3817,7 @@
       day: ["Quel jour sommes-nous ?", "Quel jour de la semaine est-on aujourd'hui ?"]
       date: ["Quelle est la date d'aujourd'hui ?", "On est le combien aujourd'hui ?"]
       season: ["En quelle saison sommes-nous ?", "Quelle saison est-ce en ce moment ?"]
-    dont_know: ["Je ne sais pas.", "Je l'ignore.", "Malheureusement, je ne sais pas.", "Ça, je ne le sais pas.", "Aucune idée."]
+    dont_know: ["Je ne sais pas.", "Je l'ignore.", "Ça, je ne le sais pas.", "Je ne peux pas le dire.", "Je n'en sais rien."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

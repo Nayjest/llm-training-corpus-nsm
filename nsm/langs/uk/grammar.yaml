@@ -3695,7 +3695,7 @@
     unknown: ["Якщо в тексті цього немає, скажи, що не знаєш.", "Де текст не каже, відповідай, що невідомо."]
   unknown:
     # where someone lives, which no text says, asked in each of these
-    where: ["Де живе {name}?", "Де мешкає {name}?", "У якому місті живе {name}?", "Скажи, де живе {name}.", "Де саме живе {name}?"]
+    where: ["Де живе {name}?", "Де мешкає {name}?", "{name} живе де?", "Скажи, де живе {name}.", "Де саме живе {name}?"]
     # what is not known, as a clause: «Невідомо, де живе Іван.»
     what: {where: "де живе {name}", yesno: "чи {name} {p[sg]}", who: "хто {p[sg]}"}
     # the answer to what is not said, by what a system line asks: that it
@@ -3771,7 +3771,7 @@
       day: ["Який сьогодні день?", "Який сьогодні день тижня?"]
       date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
       season: ["Яка зараз пора року?", "Яка надворі пора року?"]
-    dont_know: ["Не знаю.", "Я не знаю.", "Цього я не знаю.", "На жаль, не знаю.", "Я цього не знаю."]
+    dont_know: ["Не знаю.", "Я не знаю.", "Цього я не знаю.", "Я цього не знаю.", "Не можу сказати."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

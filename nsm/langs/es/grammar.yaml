@@ -3588,7 +3588,7 @@
     unknown: ["Si el texto no lo dice, di que no lo sabes.", "Donde el texto no lo dice, responde que no se sabe."]
   unknown:
     # where someone lives, which no text says, asked in each of these
-    where: ["¿Dónde vive {name}?", "¿En qué ciudad vive {name}?", "Dime dónde vive {name}.", "¿Dónde vive exactamente {name}?", "¿{name} vive dónde?"]
+    where: ["¿Dónde vive {name}?", "¿Sabes dónde vive {name}?", "Dime dónde vive {name}.", "¿Dónde vive exactamente {name}?", "¿{name} vive dónde?"]
     # what is not known, as a clause: «Невідомо, де живе Іван.»
     what: {where: "dónde vive {name}", yesno: "si {name} {p[sg]}", who: "quién {p[sg]}"}
     # the answer to what is not said, by what a system line asks: that it
@@ -3664,7 +3664,7 @@
       day: ["¿Qué día es hoy?", "¿Qué día de la semana es hoy?"]
       date: ["¿Qué fecha es hoy?", "¿A qué fecha estamos?"]
       season: ["¿En qué estación del año estamos?", "¿Qué estación es ahora?"]
-    dont_know: ["No lo sé.", "No sé.", "Lo siento, no lo sé.", "Eso no lo sé.", "No tengo ni idea."]
+    dont_know: ["No lo sé.", "No sé.", "Eso no lo sé.", "Yo no lo sé.", "No lo puedo decir."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and
