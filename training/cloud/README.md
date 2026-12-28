@@ -27,6 +27,19 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 [Watching, stopping, coming back](#watching-stopping-coming-back) ·
 [When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
+A config run may set `backend: packed` for any supported size. It uses
+the same config with a distinct `-packed` run name. For example, these
+two rows can share a launch for a matched pair.
+
+```yaml
+runs:
+  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [0], backend: native}
+  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [0], backend: packed}
+```
+
+See [Packed Qwen3 training](../README.md#packed-qwen3-training) for
+resume and export details.
+
 ## Before the first launch
 
 1. **An account with credit.** Top up a few dollars at

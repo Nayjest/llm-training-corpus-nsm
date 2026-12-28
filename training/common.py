@@ -31,10 +31,22 @@ CHAT_TEMPLATE = """{% for message in messages %}<|{{ message.role }}|>
 {% endif %}"""
 
 
+BACKENDS = ("native", "packed")
+
+
+def backend(model: dict) -> str:
+    """A missing backend denotes the native layout, including for historical runs."""
+    name = model.get("backend", "native")
+    if name not in BACKENDS:
+        raise ValueError(f"Unknown model.backend {name!r}, expected one of {BACKENDS}")
+    return name
+
+
 def run_name(cfg: dict) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
-    return cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    return name + ("-packed" if backend(cfg.get("model", {})) == "packed" else "")
 
 
 def load_env() -> None:
