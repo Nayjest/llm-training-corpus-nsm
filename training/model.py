@@ -13,6 +13,8 @@ from pathlib import Path
 import torch
 from transformers import Qwen3Config, Qwen3ForCausalLM
 
+from training.common import backend
+
 
 def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
     m = cfg["model"]
@@ -31,7 +33,16 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
 def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
     torch.manual_seed(seed)
     model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
-    scale_readout(model, cfg["model"])
+    return prepare(model, cfg["model"])
+
+
+def prepare(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> Qwen3ForCausalLM:
+    """Set up a native initialization or exported checkpoint before creating AdamW."""
+    layout = backend(m)
+    scale_readout(model, m, from_export=from_export)
+    if layout == "packed":
+        from training.packed import pack
+        return pack(model)
     return model
 
 
@@ -59,6 +70,9 @@ def scale_readout(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False
 
 def export(model: Qwen3ForCausalLM, path: Path) -> None:
     """Fold the scale into a native Qwen3 checkpoint without changing the live model or last.pt."""
+    from training.packed import PackedForCausalLM, unpack
+    if isinstance(model, PackedForCausalLM):
+        model = unpack(model)
     scale = getattr(model, "training_logit_scale", 1.0)
     if scale == 1.0:
         model.save_pretrained(path)

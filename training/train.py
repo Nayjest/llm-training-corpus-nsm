@@ -359,6 +359,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--backend", choices=common.BACKENDS, help="override model.backend for this run")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
@@ -374,6 +375,8 @@ def main() -> None:
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.backend is not None:
+        m["backend"] = a.backend
     scale = logit_scale(m)
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
     book_cfg = cfg.get("books", {})
@@ -385,7 +388,7 @@ def main() -> None:
     if use_books:
         if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
             ap.error("the book schedule needs a fixed number of epochs")
-        cfg["name"] = common.run_name(cfg)
+    cfg["name"] = common.run_name(cfg)
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
@@ -407,6 +410,8 @@ def main() -> None:
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
+            if common.backend(before["config"]["model"]) != common.backend(m):
+                raise SystemExit("model.backend changed since the checkpoint")
             if logit_scale(before["config"]["model"]) != scale:
                 raise SystemExit("model.logit_scale changed since the checkpoint")
             state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
