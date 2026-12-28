@@ -470,6 +470,14 @@ model, against the models of #411 and the same configs with digits split
   stream drew 3 + 4, 2 + 6 and 6 × 7 (#426 stops that), so their 91–98%
   on those facts, against 14–51% for the models of #411, is facts seen in
   training.
+- **None of it reaches text written by people.** Asked about Belebele's
+  passages (en, uk, pl, es) and SVAMP's word problems (en), these models,
+  the models of #411, the `-e10` controls and F28's 30-epoch pair all answer
+  at the level of a guess: 23–69 of SVAMP's 1,000 problems, below the 77 a
+  reply of «2» every time gets, and 25.6–27.9% of Belebele's choices
+  against a chance of 25%. `python -m training.skills_over_text.human`
+  fetches the two sources and asks the models; the tables are in
+  [skills_over_text/human.md](skills_over_text/human.md) (F37).
 
 ### One size up
 

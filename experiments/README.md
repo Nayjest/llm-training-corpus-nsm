@@ -40,6 +40,7 @@ approval before it runs.
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
+| #PR | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
 
@@ -513,6 +514,39 @@ are optimiser steps at batch 256.
   - **The bench holds.** 229.7 and 233.3 of 495, within the seeds'
     spread. On the same questions L passed 254.0 on 0.18.0 (F33); the
     releases in between cost it, most of all in `count`.
+- **F37. On text written by people the chat models answer at the level
+  of a guess, with the skills or without them.** The chat models of F35
+  and their controls, 18 models, were asked in the chat template about
+  two sources that people wrote and translated, and that no record holds
+  ([human.md](../training/skills_over_text/human.md)). Belebele (Bandarkar
+  et al. 2024) has 885 questions on Wikipedia passages, the same in English,
+  Ukrainian, Polish and Spanish. SVAMP (Patel et al. 2021) has 1,000
+  one-step word problems in English:
+  - **SVAMP.** The release recipe answers 35.0 at S (44/31/30) and 26 at
+    M. Without the skills, the 10-epoch recipe answers 23.0 at S and 26.7
+    at M, and the models of #411 answer 69 and 38. A reply of «2» every
+    time would answer 77. The same replies shuffled across the problems
+    answer 15–36, so most right answers are small numbers said often. On
+    the 198 problems whose words the corpus has, every model answers
+    3–15.
+  - **The pair that differs only in the skills** (F28, 30 epochs,
+    datasets 0.15.0, three seeds each) answers 29.7 with them and 29.7
+    without.
+  - **Belebele.** The option a model finds most likely is right in
+    25.6–27.9% of the questions over the four languages; chance is
+    25 ± 1.5. A written reply names the right option in 0–5 of 885, and
+    the number in 0–1 of the 19 questions whose answer is a number.
+    Ukrainian does no better: 25.6–29.4% of the choices, 0–1 numbers.
+
+  The corpus has 81% of a SVAMP problem's words and 47–67% of a
+  Belebele passage's. The replies say a number to 89–98% of the
+  problems, but in Ukrainian they mix alphabets and words: asked in how
+  many countries of the EU the virus was found (right: «У семи»), S
+  without the skills says «Ученią на роботу.» and with them «Скільки разів
+  у someади Тоді…». The 25 points of number answers in F35 are measured
+  on the corpus's own records. At 8.9–17.3M nothing reaches text written
+  by people: a model must first read such text before the skills can help
+  it there.
 
 ## Rules for every experiment
 

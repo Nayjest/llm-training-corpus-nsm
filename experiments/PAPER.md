@@ -2,7 +2,7 @@
 
 *Draft. Every number comes from the result files of the experiments it
 names; [RESULTS.md](RESULTS.md) has the same findings as eighteen practical
-rules, and [README.md](README.md) indexes them (F1–F36).*
+rules, and [README.md](README.md) indexes them (F1–F37).*
 
 ## Abstract
 
@@ -49,6 +49,10 @@ phase they stay (83–86 of 104 kinds), and the chat model answers 249–261
 of 495 cases against 205 without skills. Their gains flatten near an
 hour of training on one GPU. A fact seen only in digits reaches words
 only through a digit line written in the answer, at 0.8M and at 6.4M.
+All of this is measured on the corpus's own records: on text written by
+people (a reading test in four languages and word problems in English)
+the chat models answer at the level of a guess, with the skills or
+without them.
 
 ## 1. Questions
 
@@ -348,7 +352,7 @@ facts out. The points below read the pooled numbers; their valid parts
 are in `training/skills_over_text/results.md` ("Number answers by
 split").
 
-Eight things follow:
+What follows:
 - **The skills are cheap in records.** A skill passes at a median of
   3,700–8,400 records, about 14 times fewer than the 0.8M model needed
   alone.
@@ -433,6 +437,26 @@ Eight things follow:
   against 43% at 0.8M (F34). Only a written line carries a fact across
   notations, and size does not replace it. The corpus now draws that
   form for its kinds in words.
+- **On text written by people nothing transfers at this size.** Every
+  gain above is measured on the corpus's held-out records, written in its
+  own words. Two sources that people wrote and translated were asked in
+  the chat template: the 885 questions of Belebele (Bandarkar et al.
+  2024) that fit the models' 512 tokens, the same in English, Ukrainian,
+  Polish and Spanish, and the 1,000 one-step word problems of SVAMP
+  (Patel et al. 2021), in English. 18 chat models answer them at the
+  level of a guess (F37):
+  - On SVAMP the release recipe answers 35.0 problems at S and 26 at M.
+    The models without the skills answer 23.0–69, and a reply of «2»
+    every time 77. The pair of F28 that differs only in the skills
+    answers 29.7 with them and 29.7 without.
+  - On Belebele the option a model finds most likely is right in
+    25.6–27.9% of the questions, against a chance of 25 ± 1.5. A written
+    reply names the right option in at most 5 of 885.
+
+  The corpus has 81% of a SVAMP problem's words and 47–67% of a
+  Belebele passage's, and in Ukrainian the replies mix alphabets and
+  words. The skills help the text the model reads; a model has to read
+  text written by people before they can help it there.
 
 The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
 doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
@@ -567,7 +591,12 @@ config trains with them (`training/configs/qwen3-s.toml`).
   skill rows is not measured. The curve of F35 has one seed a point, and
   M at an hour is not measured.
 - The transfer to text is measured on the corpus's own held-out
-  records, synthetic like the training data, not on human-written text.
+  records, synthetic like the training data. On text written by people
+  (Belebele in four languages, SVAMP in English) the chat models answer
+  at the level of a guess, with the skills or without them (F37). Whether
+  the skills help a model that reads such text, one trained on some of
+  it or a larger one, is not measured; `training.skills_over_text.human`
+  asks the same questions of any run.
 
 ## 8. Reproducibility
 
@@ -595,6 +624,7 @@ and answers are not, for size).
 ## References
 
 - Abbe, Bengio, Lotfi, Sandon & Saremi 2024, *How Far Can Transformers Reason? The Globality Barrier and Inductive Scratchpad*, NeurIPS 2024, arXiv 2406.06467.
+- Bandarkar et al. 2024, *The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants*, ACL 2024, arXiv 2308.16884.
 - Chen et al. 2023, *Skill-it! A Data-Driven Skills Framework for Understanding and Training Language Models*, NeurIPS 2023, arXiv 2307.14430.
 - Cho et al. 2024, *Position Coupling: Improving Length Generalization of Arithmetic Transformers Using Task Structure*, NeurIPS 2024, arXiv 2405.20671.
 - Graves, Bellemare, Menick, Munos & Kavukcuoglu 2017, *Automated Curriculum Learning for Neural Networks*, ICML 2017, arXiv 1704.03003.
@@ -604,6 +634,7 @@ and answers are not, for size).
 - McCloskey & Cohen 1989, *Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem*, Psychology of Learning and Motivation 24, 109–165.
 - McLeish et al. 2024, *Transformers Can Do Arithmetic with the Right Embeddings*, NeurIPS 2024, arXiv 2405.17399.
 - Nye et al. 2021, *Show Your Work: Scratchpads for Intermediate Computation with Language Models*, arXiv 2112.00114.
+- Patel, Bhattamishra & Goyal 2021, *Are NLP Models really able to Solve Simple Math Word Problems?*, NAACL 2021, arXiv 2103.07191.
 - Razeghi, Logan IV, Gardner & Singh 2022, *Impact of Pretraining Term Frequencies on Few-Shot Numerical Reasoning*, Findings of EMNLP 2022, arXiv 2202.07206.
 - Wang, Nichani, Bietti, Damian, Hsu, Lee & Wu 2025, *Learning Compositional Functions with Transformers from Easy-to-Hard Data*, COLT 2025, arXiv 2505.23683.
 - Wei et al. 2022, *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*, NeurIPS 2022, arXiv 2201.11903.

@@ -116,7 +116,8 @@ def generate(model, tok, eos: int, prompts: list[str], batch: int = 32) -> list[
     return out
 
 
-def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int = 32) -> tuple[list[str], list[bool]]:
+def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int = 32,
+                  max_new: int = MAX_NEW) -> tuple[list[str], list[bool]]:
     """Greedy chat replies, each cut at `<|end|>`; the second list says
     whether the reply's turn ended with it (the measure of §8)."""
     import torch
@@ -134,7 +135,7 @@ def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int
             ids[row, width - len(seq):] = torch.tensor(seq)
             mask[row, width - len(seq):] = 1
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=MAX_NEW,
+            made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=max_new,
                                   do_sample=False, eos_token_id=[eos, end], pad_token_id=eos)
         for row in made[:, width:].cpu().tolist():
             stop = next((k for k, t in enumerate(row) if t in (eos, end)), len(row))

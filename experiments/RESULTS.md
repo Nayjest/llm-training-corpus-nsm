@@ -2,7 +2,7 @@
 
 Eighteen rules for building symbolic skill data and training small models
 on it. Each rule has the number that supports it and the place where it
-is already applied. The evidence is in [README.md](README.md) (findings F1–F36)
+is already applied. The evidence is in [README.md](README.md) (findings F1–F37)
 and the reports it links.
 
 The setting: 81 elementary skills, from copying and counting through
@@ -43,6 +43,7 @@ the skills on top of its four-language text.
 - Eight skills the recipe does not pass at 128,000. Three are answers one pass cannot compute (`mul_large`, `binary_enc`, `div_mod`); their written-steps kinds pass, so the chat models leave the answer-only kinds out (`[skills] limits`, #414). Five need more records (`is_prime`, `ring_multiturn`, `digit_prod`, `hex_dec`, `gcd_small`). Five kinds in words do not pass either, `sub_small_words` and `div_mod_words` among them. The same eight stay at 30 and 40 epochs of text.
 - The chat model's chat phase: with skill rows it keeps the skills (rule 17), but at 3,233 steps of loss on answers alone it raises the text's bits from 0.236 to 0.350 a character and gains no answers. A phase near its old length (about 700 steps) is untested.
 - Length generalisation for the main model (rule 11).
+- Text written by people. Every rule above is measured on the corpus's own records. On Belebele (four languages) and SVAMP (English) every chat model answers at the level of a guess, with the skills or without: 23–69 of SVAMP's 1,000 problems, below the 77 of a reply «2» every time, and 25.6–27.9% of Belebele's choices against 25% by chance (F37). The skills can help there only once the model reads such text; how much text written by people that takes, at what size, is not measured.
 
 ## Charts
 
