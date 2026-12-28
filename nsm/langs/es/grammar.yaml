@@ -2058,6 +2058,54 @@
     wonder:
       not_find: "¿dónde estaría {patient:nom}?"
       not_find_too: "¿dónde estaría {patient:nom}?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `join_though`, a contrast told after
+  # what it goes against («No lo encontró, aunque lo buscó mucho»);
+  # `since` and `although`, a cause or what a contrast goes against told
+  # first («Como Ana lo escondió, Tomás no lo vio»). `after_subject` —
+  # the words a link may be said by right after the subject («Ana por fin
+  # lo encontró»). `reported` — what someone said, told without quoting:
+  # more variants of the predicate's own.
+  compose:
+    more:
+      link_then: ["entonces {s}"]
+      link_after: ["poco después {s}"]
+      link_so: ["por esa razón {s}"]
+      link_but: ["sin embargo, {s}"]
+      link_but_conceded: ["aun así, {s}"]
+      link_finally: ["al final {s}", "finalmente {s}"]
+      link_soon: ["poco después {s}"]
+      link_again: ["una vez más {s}"]
+      join_so: [", de modo que {s}", ", por lo que {s}"]
+      join_because: [", ya que {s}", ", pues {s}"]
+      join_though: [", aunque {s}"]
+      when: ["en cuanto {sub}, {main}"]
+      since: ["como {sub}, {main}", "ya que {sub}, {main}"]
+      although: ["aunque {sub}, {main}", "a pesar de que {sub}, {main}"]
+    after_subject:
+      then: [luego]
+      after: [luego, después]
+      after_state: [ahora]
+      now: [ahora]
+      finally: [por fin, al final]
+      soon: [pronto]
+    reported:
+      ask_back: "{agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} que le devolviera {patient:obj:full}"
+      ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} dónde estaba {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent} quién había roto {patient:obj:full}"
+      reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que allí no podía pasar nada malo"
+      tell_feed: "{agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} que diera de comer a {animal:obj:full}"
+      rule_float: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que la piedra se hunde y la madera flota"
+      rule_freeze: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que el agua se convierte en hielo cuando hace frío"
+      rule_melt: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que el hielo y la nieve se derriten cuando hace calor"
+      rule_glass: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que el vidrio se rompe fácilmente"
+      rule_rain: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que estaba lloviendo y no se podía salir"
+      accept: "{agent:nom} {V:agree:agent}"
+      ask_may: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} si podía comer {patient:obj:full}"
+      tell_study: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que había que estudiar mucho tiempo, muchos años"
+      ask_need: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} qué había que hacer para {skill:inf}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

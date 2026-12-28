@@ -173,11 +173,16 @@ class Details(unittest.TestCase):
                     self.assertNotIn(s, told.asked, told.text)
 
     def test_a_want_says_what_for_once_a_thing(self):
+        """A want told in another order is tried and may be taken back
+        (`compose.reordered`): of a want told twice, the last telling is
+        the text's."""
         purposed = plain = 0
         for code in LANGS:
             for told in self.told[code]:
                 things = []
-                for prop, key, state in told.wants:
+                last = {(prop.pred, prop.moment, tuple(sorted((r, e.key) for r, e in prop.args.items()))):
+                        (prop, key, state) for prop, key, state in told.wants}
+                for prop, key, state in last.values():
                     use = use_of(prop.args.get("patient"))
                     if key == prop.pred:
                         plain += bool(use)

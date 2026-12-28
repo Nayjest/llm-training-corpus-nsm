@@ -2157,6 +2157,57 @@
     wonder:
       not_find: "gdzie {V:be:patient} {patient:nom}?"
       not_find_too: "gdzie {V:be:patient} {patient:nom}?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `join_though`, a contrast told after
+  # what it goes against („Nie znalazł jej, chociaż długo szukał”);
+  # `since` and `although`, a cause or what a contrast goes against told
+  # first („Ponieważ Ola ją schowała, Tomek jej nie widział”).
+  # `after_subject` — the words a link may be said by right after the
+  # subject („Ola potem wróciła”). `reported` — what someone said, told
+  # without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_then: ["następnie {s}"]
+      link_after: ["niedługo potem {s}"]
+      link_so: ["z tego powodu {s}"]
+      link_but: ["jednak {s}"]
+      link_but_conceded: ["mimo to {s}"]
+      link_finally: ["wreszcie {s}"]
+      link_soon: ["niedługo potem {s}"]
+      link_again: ["jeszcze raz {s}"]
+      join_so: [", i dlatego {s}"]
+      join_because: [", ponieważ {s}", ", gdyż {s}"]
+      join_but: [", jednak {s}", ", lecz {s}"]
+      join_though: [", chociaż {s}", ", choć {s}"]
+      when: ["gdy {sub}, {main}", "gdy tylko {sub}, {main}"]
+      since: ["ponieważ {sub}, {main}"]
+      although: ["chociaż {sub}, {main}", "choć {sub}, {main}", "mimo że {sub}, {main}"]
+    after_subject:
+      then: [potem]
+      after: [potem, później]
+      after_state: [teraz]
+      now: [teraz]
+      finally: [w końcu, wreszcie]
+      soon: [wkrótce]
+      again: [znowu]
+      morning: [rano]
+      evening: [wieczorem]
+    reported:
+      ask_back: "{agent:nom} {V:ask_for:agent} {addressee:obj} o zwrot {patient:gen:full}"
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, gdzie jest {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent}, kto stłukł {patient:obj:full}"
+      reassure: "{agent:nom} {V:say:agent} {addressee:dat}, że nic złego się nie stanie"
+      rule_float: "{agent:nom} {V:explain:agent} {addressee:dat}, że kamień tonie, a drewno pływa"
+      rule_freeze: "{agent:nom} {V:explain:agent} {addressee:dat}, że kiedy jest zimno, woda zamienia się w lód"
+      rule_melt: "{agent:nom} {V:explain:agent} {addressee:dat}, że kiedy jest ciepło, lód i śnieg topnieją"
+      rule_glass: "{agent:nom} {V:explain:agent} {addressee:dat}, że szkło łatwo się tłucze"
+      rule_rain: "{agent:nom} {V:say:agent} {addressee:dat}, że pada deszcz i nie wolno wychodzić"
+      accept: "{agent:nom} {V:agree:agent} się"
+      ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}, czy może zjeść {patient:obj:full}"
+      tell_study: "{agent:nom} {V:say:agent} {addressee:dat}, że trzeba się długo uczyć, wiele lat"
+      ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, co trzeba zrobić, żeby {skill:inf}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

@@ -27,7 +27,7 @@ from functools import cache
 from operator import attrgetter
 from pathlib import Path
 
-from nsm.core import yamlio
+from nsm.core import compose, yamlio
 from nsm.core.details import Detail, candidates, use_of
 from nsm.core.story import (BEFORE, DAYS, RELATIONS, Ask, Concept, Entity, Prop, Question,
                             Scene, stepping)
@@ -62,11 +62,11 @@ INNER_CLAUSE = re.compile(f"([{INVERT}{FINAL}]?){CLAUSE[0]}([^{CLAUSE}]*){CLAUSE
 BOUNDARY = re.compile(r"\s*[,;:(—–]")
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
-JOIN_RATE = 0.8     # how often a clause joins the previous sentence
-WHEN_RATE = 0.6     # how often a brief event becomes a «when» clause
-MAX_JOINED = 16     # a longer sentence is not joined any further
-CONTRAST_EXTRA = 6  # …except by a contrast, which matters more
-MAX_CLAUSES = 3     # nor one that already has this many clauses
+# how often a clause joins the previous sentence, how long a sentence
+# may grow and how many clauses it may take are the text's rhythm
+# (`compose.Style`); a longer sentence is joined further only by a
+# contrast, which matters more
+CONTRAST_EXTRA = 6
 BRIEF = 4           # a template this short is an event fit for «when»
 STEM = 4            # a shared prefix this long means the same word
 QUOTED = re.compile(r"[«“„][^»”]*[»”]")    # direct speech in a template
@@ -101,7 +101,8 @@ NAMED_LAST = {"have_pet", "known_reliable", "known_unreliable"}
 # a dilemma and knew that…"
 WEIGHED = {"not_know"}
 # how a clause attaches to the sentence before it, by the link it carries
-JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
+JOINS = {"so": "join_so", "because": "join_because", "but": "join_but",
+         "though": "join_though"}
 # a fact joined to its opposite just before: «Тарас був близько, а Оля
 # далеко» (grammar `join_contrast`, said short by `devices.contrast`)
 CONTRASTS = frozenset({("be_near", "be_far"), ("be_far", "be_near"),
@@ -113,7 +114,7 @@ REPEAT = 0.3
 # how often a detail the scene knows is said where it may be (`_detail`),
 # and how long its sentence may grow with it
 DETAIL_RATE = 0.5
-DETAILED = MAX_JOINED + 4
+DETAILED = 20
 WONDER = 0.5
 # slots that say a number of things, their kind or their trait: «дві
 # груші», «ще дві груші», «груш», «два м'ячі» (`pair`), «червоний»
@@ -247,6 +248,9 @@ class Language:
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
     devices: dict = field(default_factory=dict)      # repetition, a question asked itself, contrast
+    # how sentences are put together (core/compose.py): more connectives,
+    # clauses told first, time words after the subject, reported speech
+    compose: dict = field(default_factory=dict)
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -357,7 +361,7 @@ class Language:
                    people=grammar.get("people", {}), figure=grammar.get("figure", {}),
                    game=grammar.get("game", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
-                   devices=grammar.get("devices", {}),
+                   devices=grammar.get("devices", {}), compose=grammar.get("compose", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
@@ -713,7 +717,8 @@ class Language:
         ids of facts a table says (`forms.table`): the text knows them and
         tells the rest, its first sentence naming who it is about."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF),
-                       rich=bool(scene.since), details=candidates(scene.props, scene.since),
+                       rich=bool(scene.since), composed=bool(scene.since),
+                       details=candidates(scene.props, scene.since),
                        parallel=parallel,
                        order={id(p): i for i, p in enumerate(scene.props)} if parallel else {})
         if listed:
@@ -743,56 +748,114 @@ class Language:
         first clause names who acts, and keeps its link, as the line
         before it is what it links to. `named` — its first clause names
         who acts, as after a table. `starts` — if given, gets the
-        proposition each sentence starts with."""
-        starts = [] if starts is None else starts
-        lines: list[str] = []
-        wonder = ""                    # a question the story asks itself, after the sentence
-        joins: list[str] = []          # how the last sentence's clauses were joined
-        held = ""                      # a «when» clause waiting for its main one
+        proposition each sentence starts with.
+
+        Two neighbours may be told in another order or shape
+        (`compose.reordered`): «Коли …, …», «…, бо …». Such a telling is
+        tried on the state and taken back if it does not come out — the
+        clause would not join, or would say direct speech — and the two
+        are then told plainly."""
+        text = _Text([], [] if starts is None else starts)
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
         props = [p for p in props
                  if not (p.obvious and state.draw("omit", p.pred, id(p)).random() < OMIT_RATE)]
-        for i, prop in enumerate(props):
+        i = 0
+        while i < len(props):
+            prop = props[i]
             following = props[i + 1] if i + 1 < len(props) else None
             state.current = id(prop)
-            if not held and self._opens_when(prop, following, state):
-                held, _ = self._sentence(prop, state, "", alone=True)
-                starts.append(props[i])
-                continue
-            if not (lines or held or item) and prop.link not in ("", *DAYS):   # nothing to link to
-                prop = replace(prop, link="")
-            if prop.link == BEFORE:    # told after what followed it: «had put»
-                prop = replace(prop, tense="plup")
-            clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
-                                            joins, alone=(item or named) and not (lines or held),
-                                            after_when=bool(held))
-            if wonder and not joiner:  # the sentence it follows has ended
-                lines.append(wonder)
-                starts.append(None)
-                wonder, state.asking = "", False
-            if held:
-                lines.append(stopped(capitalized(
-                    self.pick("when", state).format(sub=held, main=clause))))
-                held, joins = "", []
-            elif joiner:
-                lines[-1] = stopped(lines[-1][:-1] + joiner.format(s=clause))
-            else:
-                lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
-                starts.append(props[i])
-                joins = []
-            # «…, але не знайшов її. Де ж була парасолька?» — the narrator's
-            # question, not one in what someone tells («Я шукав…»)
-            if (not state.wondered and not state.persons
-                    and (asked := self.devices.get("wonder", {}).get(prop.pred))
-                    and state.draw("wonder", prop.pred).random() < WONDER):
-                wonder = opened(self._fill(asked, prop, None))
-                state.wondered = state.asking = True
-        if wonder:
-            lines.append(wonder)
-            starts.append(None)
+            plan = compose.reordered(self, prop, following, state, item)
+            if plan:
+                saved = state.snapshot(), text.copy()
+                if self._planned(plan, prop, following, state, text, named):
+                    i += 2
+                    continue
+                state.restore(saved[0])
+                text.restore(saved[1])
+            self._tell(prop, state, text, item, named)
+            i += 1
+        if text.wonder:
+            text.lines.append(text.wonder)
+            text.starts.append(None)
             state.asking = False
-        return lines
+        return text.lines
+
+    def _tell(self, prop: Prop, state: _State, text: _Text, item: bool = False,
+              named: bool = False, told_as: Prop | None = None, must_join: bool = False) -> bool:
+        """One proposition told on: a sentence of its own, or a clause
+        joined to the last one. `told_as` — the proposition it stands for,
+        when it is a copy told in another order (`compose.reordered`):
+        the questions ask the original as the text said it. `must_join` —
+        it is told only joined to the sentence before, and not at all,
+        returning False, if it would not join or would quote someone."""
+        original = told_as or prop
+        state.current = id(original)
+        lines = text.lines
+        if not (lines or item) and prop.link not in ("", *DAYS):   # nothing to link to
+            prop = replace(prop, link="")
+        if prop.link == BEFORE:    # told after what followed it: «had put»
+            prop = replace(prop, tense="plup")
+        state.must_join = must_join
+        clause, joiner = self._sentence(prop, state, lines[-1] if lines else "", text.joins,
+                                        alone=(item or named) and not lines)
+        state.must_join = False
+        if must_join and (not joiner or _speech(clause)):
+            return False
+        if text.wonder and not joiner:  # the sentence it follows has ended
+            lines.append(text.wonder)
+            text.starts.append(None)
+            text.wonder, state.asking = "", False
+        if joiner:
+            lines[-1] = stopped(lines[-1][:-1] + joiner.format(s=clause))
+        else:
+            lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
+            text.starts.append(original)
+            text.joins = []
+        self._wondered(prop, state, text)
+        return True
+
+    def _planned(self, plan: tuple, prop: Prop, following: Prop, state: _State,
+                 text: _Text, named: bool) -> bool:
+        """Two neighbours told as `compose.reordered` drew: a subordinate
+        clause first («Хоча Олег довго шукав її, він не знайшов її»), or
+        the second one first with the first joined after it («Тарас не
+        бачив її, бо Оля сховала її»). False if it does not come out."""
+        if plan[0] == "turn":
+            _, first, second = plan
+            return (self._tell(first, state, text, named=named, told_as=following)
+                    and self._tell(second, state, text, named=named, told_as=prop, must_join=True)
+                    and compose.fits(text.lines[-1], state))
+        _, key, sub, main = plan
+        state.current = id(prop)
+        held, _ = self._sentence(sub, state, "", alone=True)
+        if _speech(held) or (key != "when" and len(held.split()) > compose.FRONTED_WORDS):
+            return False
+        state.current = id(following)
+        clause, _ = self._sentence(main, state, text.lines[-1] if text.lines else "", text.joins,
+                                   after_when=True)
+        sentence = stopped(capitalized(self.pick(key, state).format(sub=held, main=clause)))
+        if key != "when" and not compose.fits(sentence, state):
+            return False
+        if text.wonder:
+            text.lines.append(text.wonder)
+            text.starts.append(None)
+            text.wonder, state.asking = "", False
+        text.lines.append(sentence)
+        text.starts.append(prop)
+        text.joins = []
+        self._wondered(following, state, text)
+        return True
+
+    def _wondered(self, prop: Prop, state: _State, text: _Text) -> None:
+        """«…, але не знайшов її. Де ж була парасолька?» — the narrator's
+        question, after the sentence ends; not one in what someone tells
+        («Я шукав…»)."""
+        if (not state.wondered and not state.persons
+                and (asked := self.devices.get("wonder", {}).get(prop.pred))
+                and state.draw("wonder", prop.pred).random() < WONDER):
+            text.wonder = opened(self._fill(asked, prop, None))
+            state.wondered = state.asking = True
 
     def listed(self, props: list[Prop], state: _State) -> list[str]:
         """What happened, numbered in the order it happened: the opening
@@ -838,13 +901,28 @@ class Language:
                 items.append(" ".join(sentences))
         return [" ".join(head)] * bool(head) + [f"{i}. {t}" for i, t in enumerate(items, 1)]
 
-    def pick(self, key: str, state: _State | None) -> str:
-        """A connective or frame; a list in the grammar means variants."""
+    def pick(self, key: str, state: _State | None, conceded: bool = False,
+             clause: str = "") -> str:
+        """A connective or frame; a list in the grammar means variants. A
+        story or a talk (`_State.composed`) has the language's further
+        ones too (`compose.more`): «тому», «тож», «через це»; and, for a
+        contrast that concedes (`compose.concessive`), the words that say
+        so: "Still, he did not find it" (`<key>_conceded`). `clause` — what
+        the connective goes with: not one that says a word of it again,
+        "Still, she still could not swim", where another will do."""
         found = self.templates.get(key, "")
+        if state is not None and state.composed:
+            more = self.compose.get("more", {})
+            further = [*_listed(more.get(key, [])),
+                       *(_listed(more.get(f"{key}_conceded", [])) if conceded else [])]
+            if further:
+                found = (_listed(found) if found else []) + further
         if isinstance(found, str):
             return found
         if state is None:
             return found[0]
+        if clause and len(found) > 1:
+            found = [f for f in found if not _repeats(clause, SLOT.sub(" ", f))] or found
         # a relative clause draws as its sentence would (`template_for`)
         return (state.draw("variant", key.removeprefix("rel_")).choice(found) if state.parallel
                 else state.rng.choice(found))
@@ -877,6 +955,10 @@ class Language:
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
             prop.args[subject_role].key if subject_role in prop.args else "")
+        # a contrast with what the clause before says may concede it
+        state.conceded = compose.concedes(
+            state.last_pred, state.last_keys, prop,
+            prop.args[subject_role].key if subject_role in prop.args else "")
         if free and not joiner:
             joiner = self._joiner(prop, template, subject_role, same_subject,
                                   state, previous, joins)
@@ -899,8 +981,10 @@ class Language:
                                   joiner, alone, after_when, prop.link)
         if state.asking and not (joiner or after_when):
             mode = "name"                  # after «Де ж була парасолька?» not «Вона…»
+        # a cause after its effect keeps its object: «не бачив її, бо Джин
+        # її сховала», not «…, бо Джин сховала»
         text = self._fill(template, prop, state, subject_role, rendered,
-                          subject=mode, joined=bool(joiner))
+                          subject=mode, joined=bool(joiner) and joiner != "join_because")
         # a two-word sentence almost always means a dropped subject where
         # the sentence is empty without it: «Був далеко», «Сховав її».
         # Then we name it. A joined clause may be short: «… й пішла».
@@ -935,10 +1019,14 @@ class Language:
         last, state.last_clause = state.last_clause, text
         if joiner == "join_and" and "," in last and "join_and_comma" in self.templates:
             joiner = "join_and_comma"     # «думала, що він удома, і шукала»
-        connective = self.pick(joiner, state)
+        connective = self.pick(joiner, state, conceded=state.conceded, clause=text)
         if joiner.startswith("join_and") and prop.link in KEPT:    # «… і тепер знав»
             connective = connective.replace("{s}", self.pick(f"link_{prop.link}", state))
         return text, connective
+
+    def _has(self, key: str, state: _State) -> bool:
+        """Whether the language has this connective for this telling."""
+        return key in self.templates or (state.composed and key in self.compose.get("more", {}))
 
     def _joiner(self, prop: Prop, template: str, subject_role: str,
                 same_subject: bool, state: _State, previous: str,
@@ -958,8 +1046,8 @@ class Language:
         she had the pear. She moved the bag…», not «… had the pear and
         moved the bag».
         """
-        extra = CONTRAST_EXTRA if prop.link == "but" else 0
-        if not self._joinable(previous, joins, extra) or state.detail_line == state.line:
+        extra = CONTRAST_EXTRA if prop.link == "but" or state.must_join else 0
+        if not self._joinable(previous, joins, state, extra) or state.detail_line == state.line:
             return ""                      # nothing joins after a detail either
         key = JOINS.get(prop.link)
         if key is None and not prop.link and (state.last_pred, prop.pred) in CONTRASTS:
@@ -973,14 +1061,15 @@ class Language:
                 and not (prop.link in KEPT and not self.prodrop
                          and self._comma_link(prop.link))):
             key = "join_and"
-        if key is None or key not in self.templates:
+        if key is None or not self._has(key, state):
             return ""
         if key == "join_so" and (state.opened == "so" or key in joins):
             return ""                      # one «so» a sentence: not «So …, so …»
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        if prop.link != "but" and not state.brief and state.rng.random() >= JOIN_RATE:
+        if (prop.link != "but" and not (state.brief or state.must_join)
+                and state.rng.random() >= compose.style(state).join):
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
             return key                     # said short, so no word repeats
@@ -988,7 +1077,7 @@ class Language:
         # pronouns and the dropped subject are the ones the text will get
         mode = self._subject_mode(template, subject_role, same_subject, key, link=prop.link)
         trial = self._fill(template, prop, state.copy(), subject_role,
-                           subject=mode, joined=True)
+                           subject=mode, joined=key != "join_because")
         pronouns = self._memo.get("pronouns")
         if pronouns is None:
             pronouns = self._memo["pronouns"] = frozenset(
@@ -1017,15 +1106,20 @@ class Language:
         return any(w in words for w in re.findall(r"\w+", SLOT.sub(" ", sentence)))
 
     @staticmethod
-    def _joinable(previous: str, joins: list[str], extra: int = 0) -> bool:
-        """Room for one more clause: not after direct speech, not too long,
-        not after a relative clause — «had an apple that Mary wanted and
-        was nearby» gives the next clause the wrong subject — nor after an
-        explanation: «It was an exaggeration: he was just very hungry»
-        would take «and washed his hands» into what it explains."""
-        return (bool(previous) and not _speech(previous) and "join_rel" not in joins
+    def _joinable(previous: str, joins: list[str], state: _State, extra: int = 0) -> bool:
+        """Room for one more clause: not after direct speech, not too long
+        for the text's rhythm (`compose.Style`), not after a relative
+        clause — «had an apple that Mary wanted and was nearby» gives the
+        next clause the wrong subject — nor after an explanation: «It was
+        an exaggeration: he was just very hungry» would take «and washed
+        his hands» into what it explains. Nor after a cause or a concession
+        told after its effect: «не міг дістати її, хоч дуже хотів її й
+        засмутився» would take the sadness into the concession."""
+        rhythm = compose.style(state)
+        return (bool(previous) and not _speech(previous)
+                and not {"join_rel", "join_because", "join_though"} & set(joins)
                 and ": " not in previous and (
-            len(joins) + 1 < MAX_CLAUSES and len(previous.split()) < MAX_JOINED + extra))
+            len(joins) + 1 < rhythm.clauses and len(previous.split()) < rhythm.words + extra))
 
     def _relative(self, prop: Prop, state: _State, previous: str,
                   joins: list[str], key: str = "") -> str:
@@ -1037,7 +1131,7 @@ class Language:
         key = key or prop.pred
         if prop.link or f"rel_{key}" not in self.templates:
             return ""
-        if not self._joinable(previous, joins) or state.detail_line == state.line:
+        if not self._joinable(previous, joins, state) or state.detail_line == state.line:
             return ""
         template = self.pick(f"rel_{key}", state)
         if _repeats(previous, SLOT.sub("", template)):   # not «дуже хотів …, яку дуже хотіла»
@@ -1053,7 +1147,7 @@ class Language:
             return ""
         last = previous.rstrip(".").split()[-1]
         forms = {v for k, v in self.word(entity).items() if isinstance(v, str)}
-        if last not in forms or state.rng.random() >= JOIN_RATE:
+        if last not in forms or state.rng.random() >= compose.style(state).join:
             return ""
         return template
 
@@ -1204,26 +1298,30 @@ class Language:
         # not find it» even with another «she» in the story
         return "drop" if self.prodrop else "pronoun"
 
-    def _opens_when(self, prop: Prop, following: Prop | None, state: _State) -> bool:
-        """Whether a brief event becomes «Коли …, …» for the next clause.
+    def brief_event(self, prop: Prop, following: Prop) -> bool:
+        """Whether a brief event may become «Коли …, …» for the next clause.
 
         «Після цього Ганна повернулась. Ганна думала, що…» says one thing
         in two flat sentences; «Коли Ганна повернулася, вона думала…» says
         it once. Only for a short event followed by a plain clause about
-        the same person.
+        the same person (`compose.reordered` draws whether it is).
         """
-        if state.brief or not (following and prop.action and prop.link in TEMPORAL
-                               and not following.link and "when" in self.templates):
+        if not (prop.action and prop.link in TEMPORAL and not following.link
+                and "when" in self.templates):
             return False
         template = self.template_for(prop.pred, rel=prop.rel)
         if len(template.split()) > BRIEF or _speech(template):
             return False
-        subject = prop.args.get(_subject_role(template))
-        theirs = following.args.get(
-            _subject_role(self.template_for(following.pred, rel=following.rel)))
-        if not (subject and theirs and subject.key == theirs.key):
-            return False
-        return state.rng.random() < WHEN_RATE
+        return self.same_subject(prop, following)
+
+    def subject_of(self, prop: Prop) -> Entity | None:
+        """Whom a proposition is about, as its first template says."""
+        return prop.args.get(_subject_role(self.template_for(prop.pred, rel=prop.rel)))
+
+    def same_subject(self, prop: Prop, other: Prop) -> bool:
+        """Whether two propositions are about the same person."""
+        subject, theirs = self.subject_of(prop), self.subject_of(other)
+        return bool(subject and theirs and subject.key == theirs.key)
 
     def _standalone(self, prop: Prop, clause: str, state: _State) -> str:
         """A sentence on its own: the connector becomes its beginning.
@@ -1236,7 +1334,11 @@ class Language:
         key = f"link_{link}"
         if not prop.action and f"{key}_state" in self.templates:
             key += "_state"
-        return (self.pick(key, state) or "{s}").format(s=clause)
+        # «Оля потім повернулася», where the language says it so
+        if state.composed and (moved := compose.after_subject(
+                self, key.removeprefix("link_"), clause, state)):
+            return moved
+        return (self.pick(key, state, conceded=state.conceded, clause=clause) or "{s}").format(s=clause)
 
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
@@ -1255,6 +1357,8 @@ class Language:
         cacha la poire»."""
         force_drop = subject == "drop"
         cliticized: set[str] = set()
+        if state is not None:
+            state.said_subject = ""
         tense = prop.tense
         if asked and tense == "past" and self.ask.get("tense"):
             tense = self.ask["tense"]
@@ -1402,6 +1506,9 @@ class Language:
                 said = slot(match)
             else:
                 said = capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+            # the subject said first, for a time word after it (`compose.after_subject`)
+            if state is not None and not match.start() and match.group(1) == subject_role:
+                state.said_subject = said
             # the clause's subject, for the verb to go before it (`_ordered`)
             if (self.v2 and said and not marked_subject and match.group(2) == "nom"
                     and match.group(1) == (subject_role or match.group(1))):
@@ -1614,6 +1721,10 @@ class Language:
         if rel and f"{pred}_{rel}" in self.templates:
             pred = f"{pred}_{rel}"
         found = self.templates[pred]
+        # what someone said may be reported in a story or a talk: «Джефф
+        # попросив у неї книжку» for «…сказав їй: «Дай мені книжку»»
+        if state is not None and state.composed and (said := self.compose.get("reported", {}).get(pred)):
+            found = _listed(found) + _listed(said)
         if isinstance(found, str):
             return found
         if state is None:
@@ -2029,6 +2140,7 @@ class _State:
     drop_run: int = 0                # subjectless sentences in a row
     pending_drop: bool = False
     last_pred: str = ""              # the predicate of the previous clause
+    last_keys: frozenset = frozenset()   # …and whom and what it was about
     last_action: str = ""            # the action it tells, if it tells one
     last_link: str = ""              # its link: «now» for «Тепер у неї була груша»
     last_clause: str = ""            # its text: «, і» after «…, де він»
@@ -2054,6 +2166,13 @@ class _State:
     # the text a retelling says again: of a predicate's variants, one whose
     # words the text says — «обняв її» after it, not «міцно обняв її»
     echo: str = ""
+    # a story's or a talk's telling: its sentences are put together by the
+    # choices of `core/compose.py`, in a rhythm drawn once a text (`style`)
+    composed: bool = False
+    style: compose.Style | None = None
+    said_subject: str = ""           # the subject the last clause started with
+    conceded: bool = False           # the clause is a contrast that concedes (`compose.concessive`)
+    must_join: bool = False          # the clause is told only joined to the last
 
     def draw(self, kind: str, about: str, at: int | None = None) -> random.Random:
         """The draws of a choice of `kind` about `about`: the telling's
@@ -2118,6 +2237,21 @@ class _State:
         last = self.seen.get(entity.key)
         return last is not None and last.object != entity.object
 
+    def snapshot(self) -> tuple[_State, object]:
+        """Everything a telling changes, to take it back (`restore`)."""
+        clone = _State(*_STATE_FIELDS(self))
+        for name in _STATE_NAMES:
+            value = getattr(clone, name)
+            if isinstance(value, (dict, list)):
+                setattr(clone, name, type(value)(value))
+        return clone, self.rng.getstate()
+
+    def restore(self, saved: tuple[_State, object]) -> None:
+        clone, rng = saved
+        for name in _STATE_NAMES:
+            setattr(self, name, getattr(clone, name))
+        self.rng.setstate(rng)
+
     def copy(self) -> _State:
         """A copy for a trial rendering: `_fill` changes only these fields."""
         clone = _State(*_STATE_FIELDS(self))        # `replace(self)`, but faster
@@ -2130,6 +2264,7 @@ class _State:
         self.fresh[self.current] = frozenset(rendered.keys() - self.mentions.keys())
         self.sentence += 1
         self.last_pred = prop.pred
+        self.last_keys = frozenset(e.key for e in prop.args.values())
         self.last_action = prop.action
         self.last_link = prop.link
         self.drop_run = self.drop_run + 1 if self.pending_drop else 0
@@ -2145,6 +2280,23 @@ class _State:
             self.mentions[entity.key] = Mention(self.sentence,
                                                 entity.key == self.subject_key, self.line)
             self.seen[entity.key] = entity
+
+
+@dataclass(slots=True)
+class _Text:
+    """The sentences told so far (`Language.narrate`)."""
+
+    lines: list[str]
+    starts: list                       # the proposition each sentence starts with
+    joins: list[str] = field(default_factory=list)   # how the last sentence was joined
+    wonder: str = ""                   # a question the story asks itself, after the sentence
+
+    def copy(self) -> _Text:
+        return _Text(list(self.lines), list(self.starts), list(self.joins), self.wonder)
+
+    def restore(self, other: _Text) -> None:
+        self.lines[:], self.starts[:] = other.lines, other.starts
+        self.joins, self.wonder = list(other.joins), other.wonder
 
 
 def _repeats(before: str, clause: str, pronouns: set[str] = frozenset(),
@@ -2494,4 +2646,5 @@ def _one(path: Path) -> dict:
 
 
 # every field of `_State`, in order: its constructor takes them so in `copy`
-_STATE_FIELDS = attrgetter(*(f.name for f in fields(_State)))
+_STATE_NAMES = tuple(f.name for f in fields(_State))
+_STATE_FIELDS = attrgetter(*_STATE_NAMES)

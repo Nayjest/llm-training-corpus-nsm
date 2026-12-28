@@ -2330,6 +2330,42 @@
     wonder:
       not_find: "wo {V:be:patient} {patient:nom} nur?"
       not_find_too: "wo {V:be:patient} {patient:nom} nur?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `join_though`, a contrast told after
+  # what it goes against („Er fand ihn nicht, obwohl er lange suchte“);
+  # `since` and `although`, a cause or what a contrast goes against told
+  # first („Weil Olga ihn versteckte, sah Tom ihn nicht“). `reported` —
+  # what someone said, told without quoting: more variants of the
+  # predicate's own. The finite verb goes second, last or first as the
+  # marks say (`⇄`, `⇥`, Rendering): no link stands between the subject
+  # and the verb, so there is no `after_subject`.
+  compose:
+    more:
+      link_then: ["anschließend ⇄{s}"]
+      link_after: ["kurz darauf ⇄{s}"]
+      link_so: ["daher ⇄{s}"]
+      link_but: ["doch {s}"]
+      link_but_conceded: ["trotzdem ⇄{s}"]
+      link_finally: ["am Ende ⇄{s}"]
+      link_soon: ["kurz darauf ⇄{s}"]
+      join_so: [", darum ⇄{s}", ", daher ⇄{s}"]
+      join_because: [", da ⇥{s}", ", denn {s}"]
+      join_but: [", doch {s}"]
+      join_though: [", obwohl ⇥{s}"]
+      when: ["sobald ⇥{sub}, ⇄{main}"]
+      since: ["weil ⇥{sub}, ⇄{main}", "da ⇥{sub}, ⇄{main}"]
+      although: ["obwohl ⇥{sub}, ⇄{main}"]
+    reported:
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, wo {theme:nom:full} war"
+      ask_who_broke: "{agent:nom} {V:ask:agent}, wer {patient:obj:full} zerbrochen hatte"
+      reassure: "{agent:nom} {V:tell:agent} {addressee:dat}, dass nichts Schlimmes passieren würde"
+      rule_float: "{agent:nom} {V:explain:agent} {addressee:dat}, dass ein Stein untergeht und Holz schwimmt"
+      rule_freeze: "{agent:nom} {V:explain:agent} {addressee:dat}, dass Wasser zu Eis wird, wenn es kalt ist"
+      rule_melt: "{agent:nom} {V:explain:agent} {addressee:dat}, dass Eis und Schnee schmelzen, wenn es warm ist"
+      rule_glass: "{agent:nom} {V:explain:agent} {addressee:dat}, dass Glas leicht zerbricht"
+      accept: "{agent:nom} {V:agree:agent}"
   # Program records (core/program.py): `names` are Python identifiers
   # (ASCII, no apostrophe, words joined by `_`, «ä» written «ae»), `says`
   # the strings a branch prints, `words` the words whose length is

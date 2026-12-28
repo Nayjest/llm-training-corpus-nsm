@@ -130,6 +130,57 @@ nauczyła, a już się zmęczyła». Three flags tune subjects per language: `pr
 «él», «on») and `when_pronoun` (whether the main clause after «when»
 names the subject with a pronoun).
 
+## Composition
+
+How the clauses of a story or a talk are put together is a set of
+choices, each drawn on its own from data in the language's `compose`
+section, so they combine freely and one scene reads in thousands of
+ways (`nsm/core/compose.py`):
+
+| Choice | Grammar key | Ukrainian | English |
+|---|---|---|---|
+| the text's rhythm: how often clauses join, 2–4 clauses and 12–20 words to a sentence | `compose.Style` (code) | short plain sentences in one text, long joined ones in the next | |
+| more connectives of each relation | `more.link_<x>`, `more.join_<x>` | «через це», «проте», «однак», «та», «зрештою», «невдовзі» | "that is why", "however", "yet", "at last" |
+| a cause after its effect | `join_because` | «Тарас не бачив її, бо Оля сховала її» | "Tom did not see it, since Olga hid it" |
+| a contrast after what it goes against, the same person | `more.join_though` | «Він не знайшов її, хоча довго шукав» | "He did not find it, although he looked for it" |
+| a subordinate clause first | `when`, `more.when`, `more.since`, `more.although` | «Щойно…», «Оскільки Оля сховала її, Тарас не бачив її», «Хоча він довго вправлявся, він ще не навчився» | "As soon as…", "Since Olga hid it, …", "Although he practised…, …" |
+| a time word after the subject | `after_subject` | «Оля потім повернулася», «Харита ввечері довго бігала» | "Corrie finally found it" |
+| what someone said, reported | `reported.<pred>` | «Рустам попросив у Теодори книжку», «сказав їй, що нічого поганого не станеться» | "asked Tom where the key was" |
+
+A clause goes after its effect only where it is that effect's cause
+(`compose.caused`): its declared cause, or what the same step brought
+about. So «чому» is still answered by the clause after «бо», and «що
+було потім» by the next event. A clause told first is no direct speech,
+and the sentence stays within the rhythm's length; a time word does not
+go before an auxiliary ("Olga was now…", never "Olga now was"). Each
+choice is tried on the state: if the clause would not join, would
+repeat a word or say direct speech, it is taken back and the two are
+told plainly. A question asks a proposition with the words the text
+said, in whatever order the text said it. German, a verb-second
+language, puts no word between the subject and the verb, so it has no
+`after_subject`; French, whose stories are in the passé simple, tells a
+cause first only where it is how someone was (`since_of: state`):
+« Comme Rafaël ne savait pas écrire, … ».
+
+```yaml
+  compose:
+    more:
+      join_though: [", хоча {s}", ", хоч {s}"]
+      since: ["оскільки {sub}, {main}", "через те що {sub}, {main}"]
+      although: ["хоча {sub}, {main}", "попри те що {sub}, {main}"]
+    after_subject:
+      finally: [нарешті, зрештою]
+    reported:
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, де {theme:nom:full}"
+```
+
+None of this reaches a dictionary's example, which keeps to the words
+it shows (`_State.composed` is set by a story with details and by a
+talk), nor a retelling in one sentence, which joins all it can, nor a
+line of a list, which keeps its event first. A text told in two
+languages (`core/translate.py`) makes the same choices in both: each
+is drawn by what it is about (`_State.draw`).
+
 ## Numbers
 
 Numbers are grammar too. `numerals` gives 1–10 in every gender and case
