@@ -172,7 +172,8 @@ class Concepts:
         for short, full in CONTRACTIONS:
             text = text.replace(short, full)
         for phrase in self.phrases:
-            text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text)
+            if phrase in text:
+                text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text)
         return [w for w in WORD.findall(text) if w not in self.words]
 
     def _check(self) -> None:
@@ -252,15 +253,16 @@ class Concepts:
         """Prime words in a card's lines: the exponents and the phrases,
         not the function words nor the molecules."""
         count = 0
+        words = self.prime_words
         for line in card.explication:
             text = MOLECULE.sub(" ", line.lower())
             for short, full in CONTRACTIONS:
                 text = text.replace(short, full)
             for phrase in self.phrases:
-                pattern = rf"\b{re.escape(phrase)}\b"
-                count += len(re.findall(pattern, text))
-                text = re.sub(pattern, " ", text)
-            count += sum(1 for w in WORD.findall(text) if w in self.prime_words)
+                if phrase in text:
+                    text, hits = re.subn(rf"\b{re.escape(phrase)}\b", " ", text)
+                    count += hits
+            count += sum(1 for w in WORD.findall(text) if w in words)
         return count
 
     @property
@@ -272,6 +274,7 @@ class Concepts:
         cards get none."""
         state: dict[str, int] = {}          # 1 — on the path, 2 — done
         below: dict[str, set[str]] = {}     # every card a card builds on
+        own = {cid: self.own_size(card) for cid, card in self.cards.items()}
 
         def visit(cid: str, path: list[str]) -> float:
             if cid in self.levels:
@@ -285,7 +288,7 @@ class Concepts:
             levels = [visit(n, path + [cid]) for n in parts]
             below[cid] = set(parts).union(*(below.get(n, set()) for n in parts))
             card = self.cards[cid]
-            size = self.own_size(card) + sum(self.own_size(self.cards[n]) for n in below[cid])
+            size = own[cid] + sum(own[n] for n in below[cid])
             if card.area == FRAMES and size <= BASIC_SIZE and all(lv <= BASIC for lv in levels):
                 level: float = BASIC
             else:

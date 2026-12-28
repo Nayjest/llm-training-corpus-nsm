@@ -152,12 +152,10 @@ def cards() -> tuple[str, ...]:
     in each language's own script: «ASCII» is a name of code, no chat
     kind's word in Ukrainian (nsm/test_language.py)."""
     codes = Language.available()
-    named = [{e.id: e for e in meaning.entries(c) if e.index == 0 and e.about} for c in codes]
+    named = [_own_script(c) for c in codes]
     found = []
     for e in meaning.entries("en"):
         if e.index or not all(e.id in n for n in named):
-            continue
-        if not all(_own_script(n, n[e.id]) for n in named):
             continue
         sizes = {len(n[e.id].lines) for n in named}
         world = len(world_ids(e.id))
@@ -171,11 +169,13 @@ def _script(text: str) -> set[str]:
     return {unicodedata.name(c, "").split(" ")[0] for c in text if c.isalpha()}
 
 
-def _own_script(named: dict, entry) -> bool:
-    """Whether a card's `about` form, the word its question says, is in
-    the script most of the language's `about` forms are in."""
+def _own_script(code: str) -> dict[str, meaning.Entry]:
+    """Cards whose `about` form uses the predominant script of this language."""
+    named = {e.id: e for e in meaning.entries(code) if e.index == 0 and e.about}
+    if not named:
+        return {}
     main = Counter(s for e in named.values() for s in _script(e.about)).most_common(1)[0][0]
-    return _script(entry.about) <= {main}
+    return {key: e for key, e in named.items() if _script(e.about) <= {main}}
 
 
 def world_ids(key: str) -> list[str]:

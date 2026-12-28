@@ -15,7 +15,7 @@ from unittest import mock
 
 from nsm import concepts, release, validate
 from nsm.__main__ import one_pass
-from nsm.core import kinds, symbolic, translate
+from nsm.core import kinds, propername, symbolic, translate
 from nsm.core.realize import Language
 
 
@@ -55,6 +55,14 @@ class Kinds(unittest.TestCase):
             self.assertEqual(len(full), 5)
             for each in (0, 1, 3, 4, 5, 6):
                 self.assertEqual(one_pass("translate", lang, each), full[:each or None])
+
+    def test_name_sample_stops_after_crossing_a_kind_boundary(self):
+        lang = Language.load("en")
+        each = propername.RECORDS + 1
+        with mock.patch.object(propername, "draw", wraps=propername.draw) as draw:
+            sample = one_pass("propername", lang, each)
+            self.assertEqual(draw.call_count, each)
+        self.assertEqual(sample, propername.records(lang)[:each])
 
 
 if __name__ == "__main__":

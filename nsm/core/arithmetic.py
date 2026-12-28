@@ -65,7 +65,9 @@ stand alone.
 from __future__ import annotations
 
 import random
+from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import islice
 
 from nsm.core import number_words
 from nsm.core.realize import Language, capitalized
@@ -382,16 +384,26 @@ def render_mixed(lang: Language, m: Mixed) -> str:
     return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {steps}. {so}"
 
 
-def records(lang: Language, library: Library,
-            rng: random.Random) -> list[tuple[Sum, str]]:
+def _records(lang: Language, library: Library,
+             rng: random.Random) -> Iterator[tuple[Sum | Mixed, str]]:
     """Every sum in every template of its operation, with the sum; then
     each once more in digits, after them, so the first keep their place;
     then two operations in one expression."""
     found = sums(library, rng)
-    return ([(s, render(lang, s, template, library)) for s in found
-             for template in templates(lang, s.op, s.past_ten)]
-            + [(w.sum, render_written(lang, w)) for w in written(found)]
-            + [(m, render_mixed(lang, m)) for m in mixed()])
+    for s in found:
+        for template in templates(lang, s.op, s.past_ten):
+            yield s, render(lang, s, template, library)
+    for w in written(found):
+        yield w.sum, render_written(lang, w)
+    for m in mixed():
+        yield m, render_mixed(lang, m)
+
+
+def records(lang: Language, library: Library,
+            rng: random.Random, each: int = 0) -> list[tuple[Sum | Mixed, str]]:
+    """Render only the requested prefix, or all records for a full pass."""
+    rows = _records(lang, library, rng)
+    return list(rows)[:each] if each < 0 else list(islice(rows, each or None))
 
 
 def family(s: Sum) -> str:

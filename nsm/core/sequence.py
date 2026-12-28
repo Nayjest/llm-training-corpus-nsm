@@ -122,9 +122,17 @@ def _table(n: int) -> tuple[tuple[tuple, tuple[int, ...]], ...]:
 
 
 @functools.cache
+def _by_terms(n: int) -> dict[tuple[int, ...], tuple[tuple, ...]]:
+    """Keep all rules for a prefix, in the same order as the search table."""
+    groups: dict[tuple[int, ...], list[tuple]] = {}
+    for rule, shown in _table(n):
+        groups.setdefault(shown, []).append(rule)
+    return {shown: tuple(rules) for shown, rules in groups.items()}
+
+
 def fitting(shown: tuple[int, ...]) -> tuple[tuple, ...]:
     """The rules that give these numbers."""
-    return tuple(r for r, t in _table(len(shown)) if t == shown)
+    return _by_terms(len(shown)).get(shown, ())
 
 
 @functools.cache
@@ -237,14 +245,14 @@ def _thirds(rule: tuple) -> dict[str, list[Question]]:
 def _pool(family: str) -> tuple[tuple, ...]:
     """The rules of a family a numbers record can show: no other rule
     gives its five numbers, and it has a third question."""
-    return tuple(r for r in known() if r[0] == family and _thirds(r)
-                 and fitting(terms(r, SHOWN["numbers"])) == (r,))
+    return tuple((r, shown) for r, shown in _table(SHOWN["numbers"])
+                 if r[0] == family and fitting(shown) == (r,) and _thirds(r))
 
 
 def _numbers(rng: random.Random, given: dict[str, Counter], seen: set) -> Record:
     """Five numbers; then what comes next, a third question (`_thirds`),
     whichever has been asked less, and the rule."""
-    left = {f: [r for r in _pool(f) if terms(r, SHOWN["numbers"]) not in seen] for f in FAMILIES}
+    left = {f: [r for r, shown in _pool(f) if shown not in seen] for f in FAMILIES}
     family = _least(rng, [f for f in FAMILIES if left[f]], given["family"])
     rule = rng.choice(left[family])
     third = _thirds(rule)

@@ -405,6 +405,7 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
 TURN = re.compile(r"^[<>] ")            # a chat turn's mark, before what is said
 QUOTE = 0xE000                          # where the n-th quote of an earlier line waits for its words
 QUOTES = "\"«»‹›“”„‟‘‚"                # quotation marks; ’ and ' are apostrophes too
+QUOTE_MARK = re.compile(f"[{re.escape(QUOTES)}]")
 
 
 def _quotes_out(line: str, turns: list[tuple[str, str]]) -> tuple[str, list[str]]:
@@ -416,6 +417,9 @@ def _quotes_out(line: str, turns: list[tuple[str, str]]) -> tuple[str, list[str]
     name said in full the first time stays in full. A quote follows an
     opening quotation mark; one that turns the earlier line's own marks
     into inner ones turns them in its told words too."""
+    # A match must follow a quotation mark. Most turns have none.
+    if not turns or not QUOTE_MARK.search(line):
+        return line, []
     quotes: list[str] = []
     for marked, told in sorted(turns, key=lambda t: len(t[0]), reverse=True):
         body, said = TURN.sub("", marked), TURN.sub("", told)
