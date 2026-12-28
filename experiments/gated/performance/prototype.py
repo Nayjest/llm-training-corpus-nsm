@@ -27,6 +27,11 @@ class FusedLayer(nn.Module):
         b = self.block
         batch, length, width = x.shape
         projected, gates = b.qkv(b.attn_norm(x)).split((3 * width, b.heads), dim=-1)
+        # Appending four or six BF16 gates breaks 16-byte row alignment on S/M.
+        # Materialize dense rows before the first V reaches CUDA attention.
+        if b.heads % 8:
+            projected = projected.contiguous()
+            gates = gates.contiguous()
         # Keep the control's layout, rotary arithmetic and first-V residual.
         qk, v = projected.view(batch, length, 3 * b.heads, b.dim).split((2 * b.heads, b.heads), dim=2)
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))
