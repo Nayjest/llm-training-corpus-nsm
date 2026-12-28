@@ -45,8 +45,8 @@
     - ["\b(hat|ist|haben|sind)\b([^,.!?:;„“]*) (und|oder) \1 ", "\1\2 \3 "]
     - ["\b(hat|ist|haben|sind) und ([^,.!?:;„“]+? )\1(?=[,.!?:;“]|$)", "und \2\1"]
     # a clause with «kein…» says no «nicht» too: «Er fand keinen Ball»,
-    # not «Er fand keinen Ball nicht»
-    - ["\b(kein(?:e[nmrs]?)?\b[^,.;:!?»“]*?) nicht\b", "\1"]
+    # not «Er fand keinen Ball nicht»; up to «und», «oder», «aber» only
+    - ["\b(kein(?:e[nmrs]?)?\b(?:(?! und | oder | aber )[^,.;:!?»“])*?) nicht\b", "\1"]
     # after a fronted «wenn» clause the verb comes before «ich»: «Wenn
     # der Laden zu ist, leihe ich mir welche bei der Nachbarin»
     - ["([Ww]enn [^,.!?„“]+, )ich (\w+)", "\1\2 ich"]
