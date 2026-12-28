@@ -145,7 +145,7 @@ def git() -> dict:
     def out(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True,
                               encoding="utf-8").stdout
-    diff = out("diff", "HEAD", "--", "training/*.py", "training/instructions.json", "training/configs", "nsm")
+    diff = out("diff", "HEAD", "--", "training/*.py", "training/configs", "nsm")
     return {"commit": out("rev-parse", "HEAD").strip(), "branch": out("branch", "--show-current").strip(),
             "dirty": bool(diff), "diff": diff}
 

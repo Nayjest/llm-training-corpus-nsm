@@ -596,6 +596,22 @@ are optimiser steps at batch 256.
     “Who is sleeping?” correctly in just 1/96, 3/144 and 1/96 scenes.
     Train on paired questions about the same facts next and test both
     questions together on other actions.
+  - **Keep the probe out of fresh draws.** The #471 generator included
+    a reserved name in 86 of 1,536 draws (384 per seed and language set,
+    seeds 7919 and 7921, four and six languages). Filtering the whole
+    exchange reduced that count to zero. A retry preserves the
+    task, language and target position but changes later draws at the
+    same seed. The results above predate this change. They do not measure
+    refinement on other sizes or on Value + Gated Attention.
+  - **Before adding records to a release**, compare paired questions
+    against matched replay and the current generator on a small model
+    and L, with three seeds each. Use the same steps and data in each
+    comparison. Start with two label targets in eight, draw the people
+    from the training cast and keep both questions in one split. Run
+    the main benchmark and `training.check_instructions` with and without
+    options. Check requested names, letters and both answers per scene
+    separately. Require a gain without a material regression before
+    giving these questions a separate record kind and validation score.
 
 - **F41. First-layer values still lose exact chat accuracy at M after
   adding head gates, depth attention or a late multiplier.** Each of

@@ -1275,6 +1275,15 @@ def chatting(lang: Language) -> list[str]:
             gaps.append(f"{label}: missing")
         elif slot and any(slot not in v for v in chatfacts.variant_list(table[key])):
             gaps.append(f"{label}: no {slot}")
+    for key in ("find", "repeat", "name", "number", "letter", "fact", "ask"):
+        lines = lang.choices.get(key)
+        if not isinstance(lines, list) or not lines or len(set(lines)) != len(lines):
+            gaps.append(f"choices {key}: need distinct wordings")
+        elif key in ("find", "repeat", "fact") and any(t.count("{x}") != 1 for t in lines):
+            gaps.append(f"choices {key}: need one slot")
+    if len(lang.choices.get("fact", ())) != len(lang.choices.get("ask", ())) or any(
+            not t.startswith("{x}") or not t.endswith(".") for t in lang.choices.get("fact", ())):
+        gaps.append("choices: each fact needs a leading name, a period and its own question")
     # `hello`: the openings, what the corpus teaches and the invitation,
     # the closers and their replies
     gaps += [f"hello {key}: missing" for key in (
