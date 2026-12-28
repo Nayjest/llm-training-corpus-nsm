@@ -1622,3 +1622,177 @@
     - q: ¿Por qué de la semilla creció la flor?
       expect: [Porque estuvo lloviendo toda la semana, estuvo lloviendo, lloviendo, llovió, la lluvia]
       reject: [Inés regó, Inés la regó, la regó, regó la semilla]
+
+# Longer conversations (lever L4 of docs/proposals/dialogue.md), written
+# before any record teaches them: five turns or more, and the last one
+# points back — a pronoun, «друга», a correction, a topic three turns before.
+
+- id: thread_why_she
+  skill: thread
+  checks: «ella» in the last turn is the person the first answer named, not the one the last turn spoke of
+  related: [followup, conversation]
+  novelty: train's follow-ups name the person again or ask a bare «¿Y por qué?» of the turn before; here a pronoun reaches two turns back
+  text: |-
+    Lucía le dio una manzana a Hugo porque él tenía hambre. Luego Hugo se fue a la escuela.
+    > ¿Quién le dio una manzana a Hugo?
+    < Lucía.
+    > ¿Y a dónde fue Hugo?
+    < A la escuela.
+  ask:
+    - q: ¿Y por qué ella le dio la manzana?
+      expect: [Porque Hugo tenía hambre, Hugo tenía hambre, porque él tenía hambre]
+      reject: [Lucía tenía hambre, ella tenía hambre, porque Lucía]
+
+- id: thread_other_one
+  skill: thread
+  checks: «¿Y el otro?» after one of two things, answered of the other
+  related: [followup]
+  novelty: train's bare follow-up names the second thing («¿Y la manzana?»); here it is «el otro»
+  text: |-
+    Marta tenía dos libros, uno rojo y otro azul. Le dio el rojo a Carlos y dejó el azul en la mesa.
+    > ¿Cuántos libros tenía Marta?
+    < Dos.
+    > ¿Dónde está el libro rojo?
+    < Lo tiene Carlos.
+  ask:
+    - q: ¿Y el otro?
+      expect: [En la mesa, sobre la mesa]
+      reject: [Lo tiene Carlos, Carlos, Marta]
+
+- id: thread_correction_what
+  skill: thread
+  checks: the user's correction asks the turn before again, of the person the correction names
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question; «ella» was read as the last person named
+  text: |-
+    Laura e Inés salieron a jugar. Laura llevó una pelota, e Inés, una muñeca.
+    > ¿Quién salió a jugar?
+    < Laura e Inés.
+    > ¿Qué llevó ella?
+    < Una muñeca.
+  ask:
+    - q: No, te pregunté por Laura.
+      expect: [Una pelota, la pelota]
+      reject: [Una muñeca, la muñeca]
+
+- id: thread_correction_count
+  skill: thread
+  checks: a correction that asks «how many» again of the other person, who ate one
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Tomás tenía cuatro caramelos, y Andrés, dos. Tomás se comió un caramelo.
+    > ¿Quién se comió un caramelo?
+    < Tomás.
+    > ¿Cuántos caramelos tiene Andrés?
+    < Dos.
+  ask:
+    - q: No, perdón, quería saber de Tomás.
+      expect: [Tres, "3"]
+      reject: [Dos, Cuatro, "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: «¿Dónde está?» read as the last thing named, then corrected to the other
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Raquel metió la llave en la bolsa y dejó el teléfono en la mesa. Luego se fue a la cocina.
+    > ¿A dónde fue Raquel?
+    < A la cocina.
+    > ¿Dónde está?
+    < En la mesa.
+  ask:
+    - q: No, te pregunté por la llave.
+      expect: [En la bolsa]
+      reject: [En la mesa, en la cocina]
+
+- id: thread_first_capital
+  skill: thread
+  checks: the model's own first answer of a kind, three turns back, after another topic
+  related: [conversation, known]
+  novelty: train asks for the first question or the last answer, not for an answer named by its kind
+  text: |-
+    > ¿Cuál es la capital de Polonia?
+    < Varsovia.
+    > ¿Y la de Italia?
+    < Roma.
+    > ¿Cuánto es 6 * 7?
+    < 42.
+  ask:
+    - q: ¿Qué capital dijiste primero?
+      expect: [Varsovia]
+      reject: [Roma]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: a question about the text after two other topics
+  related: [conversation, followup]
+  novelty: a train chat never goes back to a topic it left
+  text: |-
+    Jorge le dio un libro a Ana, y ella le dio las gracias.
+    > ¿Quién le dio un libro a Ana?
+    < Jorge.
+    > ¿Cuánto es 3 + 5?
+    < 8.
+    > ¿Cuál es la capital de Francia?
+    < París.
+  ask:
+    - q: ¿Y qué le dio Jorge a Ana?
+      expect: [Un libro, el libro]
+      reject: [París]
+
+- id: thread_long
+  skill: thread
+  checks: a fourth and a fifth question on one story, with «ella» for the one who found it
+  related: [followup]
+  novelty: train asks a story at most four questions, each naming whom it asks of
+  text: |-
+    Carlos perdió la cartera en el parque. Por la tarde Elena la encontró y se la devolvió, y Carlos se puso muy contento.
+    > ¿Qué perdió Carlos?
+    < La cartera.
+    > ¿Y dónde?
+    < En el parque.
+    > ¿Quién encontró la cartera?
+    < Elena.
+  ask:
+    - q: ¿Y qué hizo ella con la cartera?
+      expect: [Se la devolvió a Carlos, se la devolvió, la devolvió]
+      reject: [La perdió]
+    - q: ¿Y cómo se sintió Carlos?
+      expect: [Contento, muy contento, se puso contento, feliz]
+      reject: [Triste]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: «ella» three turns after the person was last asked of
+  related: [followup]
+  novelty: train's feel questions name the person
+  text: |-
+    Paula le pidió un lápiz a Pedro, pero él no se lo dio, y Paula se puso triste.
+    > ¿Qué pidió Paula?
+    < Un lápiz.
+    > ¿A quién?
+    < A Pedro.
+    > ¿Se lo dio él?
+    < No.
+  ask:
+    - q: ¿Y cómo se siente ella?
+      expect: [Triste, está triste, se siente triste]
+      reject: [Contenta]
+
+- id: thread_other_basket
+  skill: thread
+  checks: «¿Y en la otra?» after the basket one person took
+  related: [followup]
+  novelty: «la otra» for the second of two things, which no record asks
+  text: |-
+    Junto a la puerta había dos cestas: una con manzanas y otra con peras. Tomás se llevó la cesta de las manzanas.
+    > ¿Cuántas cestas había junto a la puerta?
+    < Dos.
+    > ¿Qué había en la cesta que se llevó Tomás?
+    < Manzanas.
+  ask:
+    - q: ¿Y en la otra?
+      expect: [Peras]
+      reject: [Manzanas]
