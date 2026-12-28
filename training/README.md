@@ -55,29 +55,31 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Packed Qwen3 training
 
-All model sizes from 4XS through L support the same optional execution
-layout. Add `--backend packed` to an existing training command, set
-`backend = "packed"` in the TOML `[model]` section or use
-`backend: packed` on a config run in the [cloud launcher](cloud/README.md).
-The command line takes precedence. The default is `native`.
+All sizes from 4XS through L train with packed projections by default,
+both locally and in the cloud. The same recipes, commands, run names,
+optimizer settings and parameter counts apply.
 
 ```sh
-python -m training.train training/configs/qwen3-s-c-e10.toml --backend packed --seed 0
-python -m training.train training/configs/qwen3-s-c-e10.toml --backend packed --seed 0 --resume
+python -m training.train training/configs/qwen3-s-c-e10.toml
+python -m training.train training/configs/qwen3-s-c-e10.toml --resume
 ```
 
 Packed combines the Q, K and V projections in one matrix and the
 SwiGLU gate and up projections in another. Both Q/K gains stay trainable
-and outside weight decay. This preserves the parameter count, attention
-pattern, tokenizer, schedule and loss. Changing operation order may
-change floating-point rounding and the trajectory of training.
+and outside weight decay. This speeds up training. Changing the operation
+order can change rounding and the training trajectory. See the
+[0.23.0 comparison](../experiments/fast_study/README.md) for experiments
+on quality and throughput.
 
-The run name gains `-packed` so both variants can use the same seed.
-Use the same backend when resuming. `last.pt` stores its training
-layout and AdamW state. `best/` and `final/` always contain ordinary
-Qwen3 weights, including with a readout multiplier. A separate
-`training.chat_phase` restores the source run's training layout.
-Inference and publishing need no new arguments.
+The trainer records the layout in `run.json`. Both `--resume` and the
+standalone chat phase honor the source layout. Runs that predate this
+field use native Qwen3. The `last.pt` optimizer state is layout-specific.
+Both `best/` and `final/` remain standard Transformers Qwen3 checkpoints.
+
+For compatibility, keep the same explicit backend if a run used one.
+An explicit `--backend packed` still selects the separate `-packed` name
+introduced in #461. To reproduce an older native training run use
+`--backend native`. Inference and publishing are unchanged.
 
 ## Talking to a model
 

@@ -1,8 +1,8 @@
 """The model a config names: a Qwen3-style decoder from transformers, randomly initialised.
 
 Pre-norm RMSNorm, QK-norm, rotary positions, SwiGLU, no biases, tied
-input and output embeddings. The architecture is `Qwen3ForCausalLM`, so a
-trained model saves and loads as any transformers checkpoint.
+input and output embeddings. New training packs the projections. Exports
+remain ordinary Transformers Qwen3 checkpoints.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
 
 def prepare(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> Qwen3ForCausalLM:
     """Set up a native initialization or exported checkpoint before creating AdamW."""
-    layout = backend(m)
+    layout = backend(m, historical=from_export)
     scale_readout(model, m, from_export=from_export)
     if layout == "packed":
         from training.packed import pack

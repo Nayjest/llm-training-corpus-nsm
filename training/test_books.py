@@ -28,7 +28,8 @@ class Bundled(unittest.TestCase):
             path = common.HERE / f"configs/qwen3-{size}-books.toml"
             cfg = tomllib.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(cfg["books"]["enabled"])
-            self.assertEqual(tokenizer.for_config(cfg, common.stats()["version"]), measured["tokenizer"])
+            # Compare the archived measurement with the tokenizer from that same release.
+            self.assertEqual(tokenizer.for_config(cfg, measured["dataset"]["version"]), measured["tokenizer"])
             self.assertCountEqual(cfg["data"]["languages"], measured["languages"])
             index = common.REPO / "civilization_books" / cfg["books"]["manifest"]
             self.assertEqual(common.sha256(index), measured["manifest_sha256"])

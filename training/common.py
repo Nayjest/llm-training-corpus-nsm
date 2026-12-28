@@ -34,9 +34,9 @@ CHAT_TEMPLATE = """{% for message in messages %}<|{{ message.role }}|>
 BACKENDS = ("native", "packed")
 
 
-def backend(model: dict) -> str:
-    """A missing backend denotes the native layout, including for historical runs."""
-    name = model.get("backend", "native")
+def backend(model: dict, *, historical: bool = False) -> str:
+    """Pack new training. Old run metadata without a layout predates packing."""
+    name = model.get("backend", "native" if historical else "packed")
     if name not in BACKENDS:
         raise ValueError(f"Unknown model.backend {name!r}, expected one of {BACKENDS}")
     return name
@@ -46,7 +46,9 @@ def run_name(cfg: dict) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
     name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
-    return name + ("-packed" if backend(cfg.get("model", {})) == "packed" else "")
+    # Preserve the ordinary run names and the explicit -packed names from #461.
+    model = cfg.get("model", {})
+    return name + ("-packed" if "backend" in model and backend(model) == "packed" else "")
 
 
 def load_env() -> None:
