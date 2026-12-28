@@ -436,26 +436,123 @@
   # its preposition; `languages` as a question about one is answered,
   # `seas` as a river flows into one.
   geography:
-    capital: "{city} — столиця {country:gen}"
-    continent: "{country} — країна {continent:in}"
-    speaks: "{country:in} говорять {language}"
-    direction: "{a} лежить на {dir} від {b:gen}"
-    # two directions from one city in one sentence (core/together.py)
-    tail: "на {dir} від {b:gen}"
+    # Each fact and each question in several forms, each its own
+    # construction (core/geography.py): a record draws one for each. A
+    # template starts in lower case unless with a name; the text
+    # capitalizes it. {more} is a direction as a comparative.
+    capital:
+      - "{city} — столиця {country:gen}"
+      - "столиця {country:gen} — {city}"
+      - "{city} є столицею {country:gen}"
+      - "столицею {country:gen} є {city}"
+      - "{country:in} столиця — {city}"
+    continent:
+      - "{country} — країна {continent:in}"
+      - "{country} лежить {continent:in}"
+      - "{continent:in} лежить {country}"
+      - "{continent:in} є країна {country}"
+      - "{country} — одна з країн, що лежать {continent:in}"
+    speaks:
+      - "{country:in} говорять {language}"
+      - "{country:in} розмовляють {language}"
+      - "люди {country:in} говорять {language}"
+      - "{language} говорять {country:in}"
+    direction:
+      - "{a} лежить на {dir} від {b:gen}"
+      - "{a} лежить {more} за {b:acc}"
+      - "{a} — на {dir} від {b:gen}"
+      - "на {dir} від {b:gen} лежить {a}"
+    # the same without the city, for two directions from one city in one
+    # sentence (core/together.py), form by form; "": not joined
+    tail:
+      - "на {dir} від {b:gen}"
+      - "{more} за {b:acc}"
+      - "на {dir} від {b:gen}"
+      - ""
     joined: {and: "{a} і {b}"}
     # countries that speak one language, named together in one sentence
     places: "{a} та {b}"
-    river: "{river} тече через {city:acc} і впадає {sea}"
-    ask_continent: "На якому континенті лежить {city}?"
-    ask_language: "Якою мовою говорять {city:in}?"
-    in_continent: "Чи лежить {city} {continent:in}?"
-    farther: "Яке місто лежить далі на {dir}: {a} чи {b}?"
-    ask_direction: "Чи лежить {a} на {dir} від {b:gen}?"
-    through: "Через столицю якої країни тече {river}?"
+    river:
+      - "{river} тече через {city:acc} і впадає {sea}"
+      - "{river}, що тече через {city:acc}, впадає {sea}"
+      - "через {city:acc} тече {river}, що впадає {sea}"
+      - "{city} стоїть на {river:on}, що впадає {sea}"
+    # a record's first sentence told as what is known or read ({s}), and
+    # a line of two people who say a record's facts
+    frames: ["відомо, що {s}", "у довіднику написано, що {s}", "{name} знає, що {s}"]
+    line: "{name}: {text}"
+    ask_continent:
+      - "На якому континенті лежить {city}?"
+      - "{city} лежить на якому континенті?"
+      - "Скажи, на якому континенті лежить {city}."
+      - "На якому континенті розташоване місто {city}?"
+    ask_language:
+      - "Якою мовою говорять {city:in}?"
+      - "Якою мовою розмовляють {city:in}?"
+      - "{city:in} говорять якою мовою?"
+      - "Скажи, якою мовою говорять {city:in}."
+    ask_capital:
+      - "Яка столиця {country:gen}?"
+      - "Яке місто є столицею {country:gen}?"
+      - "Як називається столиця {country:gen}?"
+      - "Скажи, яке місто — столиця {country:gen}."
+    ask_capital_of:
+      - "Столицею якої країни є {city}?"
+      - "{city} — столиця якої країни?"
+      - "Чия столиця {city}?"
+    capital_of_answer: "{country:gen}"
+    ask_country:
+      - "На якому континенті лежить {country}?"
+      - "{country} — країна на якому континенті?"
+      - "Скажи, на якому континенті лежить {country}."
+    in_continent:
+      - "Чи лежить {city} {continent:in}?"
+      - "{city} лежить {continent:in}?"
+      - "Це правда, що {city} лежить {continent:in}?"
+      - "{city} лежить {continent:in} чи ні?"
+    # two answers offered, {x} and {y}
+    choice:
+      continent:
+        - "{city} лежить {x:in} чи {y:in}?"
+        - "Де лежить {city}: {x:in} чи {y:in}?"
+        - "На якому континенті {city} — {x:in} чи {y:in}?"
+      language:
+        - "Якою мовою говорять {city:in}: {x} чи {y}?"
+        - "{city:in} говорять {x} чи {y}?"
+      capital_of:
+        - "{city} — столиця {x:gen} чи {y:gen}?"
+        - "Столицею якої країни є {city}: {x:gen} чи {y:gen}?"
+    # of the city the question before asked of, the city left out
+    then:
+      continent: ["А на якому це континенті?", "А це на якому континенті?"]
+      language: ["А якою мовою там говорять?", "А якою мовою там розмовляють?"]
+      capital_of: ["А це столиця якої країни?", "А столицею якої країни є це місто?"]
+    farther:
+      - "Яке місто лежить далі на {dir}: {a} чи {b}?"
+      - "Яке з двох міст {more}: {a} чи {b}?"
+      - "Що лежить далі на {dir} — {a} чи {b}?"
+      - "Скажи, яке місто лежить далі на {dir}: {a} чи {b}."
+    ask_direction:
+      - "Чи лежить {a} на {dir} від {b:gen}?"
+      - "{a} лежить на {dir} від {b:gen}?"
+      - "Чи правда, що {a} лежить {more} за {b:acc}?"
+      - "{a} — на {dir} від {b:gen} чи ні?"
+    through:
+      - "Через столицю якої країни тече {river}?"
+      - "Столицю якої країни перетинає {river}?"
+      - "Скажи, через столицю якої країни тече {river}."
     through_answer: "{country:gen}"
-    into: "Куди впадає {river}?"
-    which_river: "Яка річка тече через {city:acc}?"
+    into:
+      - "Куди впадає {river}?"
+      - "{river} впадає куди?"
+      - "Скажи, куди впадає {river}."
+    which_river:
+      - "Яка річка тече через {city:acc}?"
+      - "Через {city:acc} тече яка річка?"
+      - "Як називається річка, що тече через {city:acc}?"
+      - ["На якій річці стоїть {city}?", "на {river:on}"]
     dirs: {north: північ, south: південь, east: схід, west: захід}
+    more: {north: північніше, south: південніше, east: східніше, west: західніше}
     cities:
       kyiv: {nom: Київ, gen: Києва, acc: Київ, in: в Києві}
       warsaw: {nom: Варшава, gen: Варшави, acc: Варшаву, in: в Варшаві}
@@ -593,7 +690,19 @@
       vietnamese: в'єтнамською
       thai: тайською
       amharic: амхарською
-    rivers: {dnipro: Дніпро, vistula: Вісла, thames: Темза, seine: Сена, tiber: Тибр, nile: Ніл, danube: Дунай, tagus: Тахо, chao_phraya: Чаопхрая, han: Ханган, potomac: Потомак}
+    # a river's name, and where it is after «на» («Київ стоїть на Дніпрі»)
+    rivers:
+      dnipro: {nom: Дніпро, on: Дніпрі}
+      vistula: {nom: Вісла, on: Віслі}
+      thames: {nom: Темза, on: Темзі}
+      seine: {nom: Сена, on: Сені}
+      tiber: {nom: Тибр, on: Тибрі}
+      nile: {nom: Ніл, on: Нілі}
+      danube: {nom: Дунай, on: Дунаї}
+      tagus: {nom: Тахо, on: Тахо}
+      chao_phraya: {nom: Чаопхрая, on: Чаопхраї}
+      han: {nom: Ханган, on: Хангані}
+      potomac: {nom: Потомак, on: Потомаку}
     seas:
       black: в Чорне море
       baltic: в Балтійське море
@@ -792,6 +901,37 @@
       french: {sg: говорить французькою, pl: говорять французькою, neg: не говорить французькою, negpl: не говорять французькою, ask: "Чи говорить {name} французькою?"}
       town: {sg: живе біля моря, pl: живуть біля моря, neg: не живе біля моря, negpl: не живуть біля моря, ask: "Чи живе {name} біля моря?"}
       early: {sg: встає рано, pl: встають рано, neg: не встає рано, negpl: не встають рано, ask: "Чи встає {name} рано?"}
+    # Other ways to say each predicate (core/logic.py `words`), drawn for
+    # each fact, statement and question: a form with `sg` has all its own
+    # words; one with only `is` (and `is_not`, `ask`) says a person's fact
+    # in a sentence of its own — {gen} is the name's genitive — and keeps
+    # the predicate's words elsewhere
+    forms:
+      school:
+        - {sg: навчається в музичній школі, pl: навчаються в музичній школі, neg: не навчається в музичній школі, negpl: не навчаються в музичній школі, v: навчається, ask: "Чи навчається {name} в музичній школі?"}
+        - {sg: відвідує музичну школу, pl: відвідують музичну школу, neg: не відвідує музичної школи, negpl: не відвідують музичної школи, v: відвідує, ask: "Чи відвідує {name} музичну школу?"}
+      team:
+        - {sg: грає за футбольну команду, pl: грають за футбольну команду, neg: не грає за футбольну команду, negpl: не грають за футбольну команду, v: грає, ask: "Чи грає {name} за футбольну команду?"}
+        - {sg: виступає за футбольну команду, pl: виступають за футбольну команду, neg: не виступає за футбольну команду, negpl: не виступають за футбольну команду, v: виступає, ask: "Чи виступає {name} за футбольну команду?"}
+      choir:
+        - {sg: ходить на хор, pl: ходять на хор, neg: не ходить на хор, negpl: не ходять на хор, v: ходить, ask: "Чи ходить {name} на хор?"}
+        - {is: "у хорі співає {name}"}
+      dog:
+        - {sg: тримає собаку, pl: тримають собаку, neg: не тримає собаки, negpl: не тримають собаки, v: тримає, ask: "Чи тримає {name} собаку?"}
+        - {is: "у {gen} є собака", is_not: "у {gen} немає собаки", ask: "Чи є в {gen} собака?"}
+      read:
+        - {sg: щодня читає, pl: щодня читають, neg: не читає щодня, negpl: не читають щодня, ask: "Чи щодня читає {name}?"}
+        - {sg: читає кожного дня, pl: читають кожного дня, neg: не читає кожного дня, negpl: не читають кожного дня, ask: "Чи читає {name} кожного дня?"}
+      french:
+        - {sg: розмовляє французькою, pl: розмовляють французькою, neg: не розмовляє французькою, negpl: не розмовляють французькою, ask: "Чи розмовляє {name} французькою?"}
+        - {sg: знає французьку, pl: знають французьку, neg: не знає французької, negpl: не знають французької, ask: "Чи знає {name} французьку?"}
+      town:
+        - {sg: мешкає біля моря, pl: мешкають біля моря, neg: не мешкає біля моря, negpl: не мешкають біля моря, ask: "Чи мешкає {name} біля моря?"}
+        - {sg: живе недалеко від моря, pl: живуть недалеко від моря, neg: не живе недалеко від моря, negpl: не живуть недалеко від моря, ask: "Чи живе {name} недалеко від моря?"}
+        - {is: "біля моря живе {name}"}
+      early:
+        - {sg: рано встає, pl: рано встають, neg: не встає рано, negpl: не встають рано, ask: "Чи рано встає {name}?"}
+        - {sg: встає рано-вранці, pl: встають рано-вранці, neg: не встає рано-вранці, negpl: не встають рано-вранці, ask: "Чи встає {name} рано-вранці?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
   # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
@@ -3549,7 +3689,20 @@
     brief: [Відповідай коротко., Дай коротку відповідь.]
     unknown: ["Якщо в тексті цього немає, скажи, що не знаєш.", "Де текст не каже, відповідай, що невідомо."]
   unknown:
-    where: "Де живе {name}?"
+    # where someone lives, which no text says, asked in each of these
+    where: ["Де живе {name}?", "Де мешкає {name}?", "У якому місті живе {name}?", "Скажи, де живе {name}.", "Де саме живе {name}?"]
+    # what is not known, as a clause: «Невідомо, де живе Іван.»
+    what: {where: "де живе {name}", yesno: "чи {name} {p[sg]}", who: "хто {p[sg]}"}
+    # the answer to what is not said, by what a system line asks: that it
+    # is not known (`unknown`), that one does not know (`dont_know`),
+    # briefly (`brief`); with no such line, after a text (`told`) or with
+    # none (`asked`)
+    answers:
+      unknown: ["Невідомо.", "Невідомо, {what}."]
+      dont_know: ["Не знаю.", "Я не знаю, {what}."]
+      brief: ["Невідомо."]
+      told: ["Невідомо.", "Про це нічого не сказано.", "Невідомо, {what}.", "Тут не сказано, {what}."]
+      asked: ["Невідомо.", "Не знаю.", "Я не знаю, {what}.", "Мені невідомо, {what}."]
   followup:
     who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
@@ -3622,7 +3775,11 @@
   about:
     ask: ["Розкажи про {about}.", "Що можеш розповісти про {about}?", "Що тобі відомо про {about}?"]
     country_case: acc
-    country: "{country} — країна {continent:in}. Столиця {country:gen} — {city}, а говорять там {language}."
+    # a country in one of these forms, drawn for each record
+    country:
+      - "{country} — країна {continent:in}. Столиця {country:gen} — {city}, а говорять там {language}."
+      - "{country:in} столиця — {city}, а говорять там {language}. Ця країна лежить {continent:in}."
+      - "Столицею {country:gen} є {city}. Ця країна лежить {continent:in}, і люди там говорять {language}."
     living: "{said}: {pron} {does}"
     pron: {m: він, f: вона, n: воно}
     does: {grow: росте, water: потребує води}

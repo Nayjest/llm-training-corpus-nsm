@@ -432,25 +432,120 @@
   # its preposition; `languages` as a question about one is answered,
   # `seas` as a river flows into one.
   geography:
-    capital: "{city} to stolica {country:gen}"
-    continent: "{country} to kraj {continent:in}"
-    speaks: "{country:in} mówi się {language}"
-    direction: "{a} leży na {dir} od {b:gen}"
-    # two directions from one city in one sentence (core/together.py)
-    tail: "na {dir} od {b:gen}"
+    # Each fact and each question in several forms, each its own
+    # construction (core/geography.py): a record draws one for each. A
+    # template starts in lower case unless with a name; the text
+    # capitalizes it. {country:lies} is «leży» or «leżą» by the name.
+    capital:
+      - "{city} to stolica {country:gen}"
+      - "stolicą {country:gen} jest {city}"
+      - "{city} jest stolicą {country:gen}"
+      - "stolica {country:gen} to {city}"
+    continent:
+      - "{country} to kraj {continent:in}"
+      - "{country} {country:lies} {continent:in}"
+      - "{continent:in} {country:lies} {country}"
+      - "{country} to jeden z krajów, które leżą {continent:in}"
+      - "{country} to państwo {continent:in}"
+    speaks:
+      - "{country:in} mówi się {language}"
+      - "{country:in} ludzie mówią {language}"
+      - "{language} mówi się {country:in}"
+      - "{country:in} mówią {language}"
+    direction:
+      - "{a} leży na {dir} od {b:gen}"
+      - "{a} leży dalej na {dir} niż {b}"
+      - "{a} znajduje się na {dir} od {b:gen}"
+      - "na {dir} od {b:gen} leży {a}"
+    # the same without the city, for two directions from one city in one
+    # sentence (core/together.py), form by form; "": not joined
+    tail:
+      - "na {dir} od {b:gen}"
+      - "dalej na {dir} niż {b}"
+      - "na {dir} od {b:gen}"
+      - ""
     joined: {and: "{a} i {b}"}
     # countries that speak one language, named together in one sentence
     places: "{a} i {b}"
-    river: "{river} płynie przez {city:acc} i wpada {sea}"
-    ask_continent: "Na jakim kontynencie leży {city}?"
-    ask_language: "W jakim języku mówi się {city:in}?"
-    in_continent: "Czy {city} leży {continent:in}?"
-    farther: "Które miasto leży dalej na {dir}: {a} czy {b}?"
-    ask_direction: "Czy {a} leży na {dir} od {b:gen}?"
-    through: "Przez stolicę jakiego kraju płynie {river}?"
+    river:
+      - "{river} płynie przez {city:acc} i wpada {sea}"
+      - "{city} leży nad rzeką {river}, która wpada {sea}"
+      - "{river} wpada {sea}, a po drodze płynie przez {city:acc}"
+      - "przez {city:acc} płynie {river} i wpada {sea}"
+    # a record's first sentence told as what is known or read ({s}), and
+    # a line of two people who say a record's facts
+    frames: ["wiadomo, że {s}", "w przewodniku napisano, że {s}", "{name} wie, że {s}"]
+    line: "{name}: {text}"
+    ask_continent:
+      - "Na jakim kontynencie leży {city}?"
+      - "{city} leży na jakim kontynencie?"
+      - "Powiedz, na jakim kontynencie leży {city}."
+      - "Na którym kontynencie znajduje się {city}?"
+    ask_language:
+      - "W jakim języku mówi się {city:in}?"
+      - "Jakim językiem mówią {city:in}?"
+      - "{city:in} mówi się w jakim języku?"
+      - "Powiedz, w jakim języku mówi się {city:in}."
+    ask_capital:
+      - "Jaka jest stolica {country:gen}?"
+      - "Które miasto jest stolicą {country:gen}?"
+      - "Jak nazywa się stolica {country:gen}?"
+      - "Powiedz, które miasto jest stolicą {country:gen}."
+    ask_capital_of:
+      - "Stolicą jakiego kraju jest {city}?"
+      - "{city} to stolica jakiego kraju?"
+      - "Czyją stolicą jest {city}?"
+    capital_of_answer: "{country:gen}"
+    ask_country:
+      - "Na jakim kontynencie {country:lies} {country}?"
+      - "{country} to kraj na jakim kontynencie?"
+      - "Powiedz, na jakim kontynencie {country:lies} {country}."
+    in_continent:
+      - "Czy {city} leży {continent:in}?"
+      - "{city} leży {continent:in}?"
+      - "Czy to prawda, że {city} leży {continent:in}?"
+      - "{city} leży {continent:in} czy nie?"
+    # two answers offered, {x} and {y}
+    choice:
+      continent:
+        - "{city} leży {x:in} czy {y:in}?"
+        - "Gdzie leży {city}: {x:in} czy {y:in}?"
+        - "Na jakim kontynencie jest {city} — {x:in} czy {y:in}?"
+      language:
+        - "W jakim języku mówi się {city:in}: {x} czy {y}?"
+        - "{city:in} mówi się {x} czy {y}?"
+      capital_of:
+        - "{city} to stolica {x:gen} czy {y:gen}?"
+        - "Stolicą jakiego kraju jest {city}: {x:gen} czy {y:gen}?"
+    # of the city the question before asked of, the city left out
+    then:
+      continent: ["A na jakim to kontynencie?", "A to jest na jakim kontynencie?"]
+      language: ["A w jakim języku się tam mówi?", "A jak się tam mówi?"]
+      capital_of: ["A to stolica jakiego kraju?", "A czyją stolicą jest to miasto?"]
+    farther:
+      - "Które miasto leży dalej na {dir}: {a} czy {b}?"
+      - "Co leży dalej na {dir} — {a} czy {b}?"
+      - "Które z dwóch miast, {a} czy {b}, leży dalej na {dir}?"
+      - "Powiedz, które miasto leży dalej na {dir}: {a} czy {b}."
+    ask_direction:
+      - "Czy {a} leży na {dir} od {b:gen}?"
+      - "{a} leży na {dir} od {b:gen}?"
+      - "Czy to prawda, że {a} leży dalej na {dir} niż {b}?"
+      - "{a} leży na {dir} od {b:gen} czy nie?"
+    through:
+      - "Przez stolicę jakiego kraju płynie {river}?"
+      - "Stolicę jakiego kraju przecina {river}?"
+      - "Powiedz, przez stolicę jakiego kraju płynie {river}."
     through_answer: "{country:gen}"
-    into: "Dokąd wpada {river}?"
-    which_river: "Jaka rzeka płynie przez {city:acc}?"
+    into:
+      - "Dokąd wpada {river}?"
+      - "{river} wpada dokąd?"
+      - "Powiedz, dokąd wpada {river}."
+    which_river:
+      - "Jaka rzeka płynie przez {city:acc}?"
+      - "Przez {city:acc} płynie jaka rzeka?"
+      - "Jak nazywa się rzeka, która płynie przez {city:acc}?"
+      - ["Nad jaką rzeką leży {city}?", "nad {river:on}"]
     dirs: {north: północ, south: południe, east: wschód, west: zachód}
     cities:
       kyiv: {nom: Kijów, gen: Kijowa, acc: Kijów, in: w Kijowie}
@@ -504,56 +599,56 @@
       canberra: {nom: Canberra, gen: Canberry, acc: Canberrę, in: w Canberze}
       wellington: {nom: Wellington, gen: Wellingtonu, acc: Wellington, in: w Wellingtonie}
     countries:
-      ukraine: {nom: Ukraina, gen: Ukrainy, acc: Ukrainę, in: w Ukrainie, about: Ukrainie}
-      poland: {nom: Polska, gen: Polski, acc: Polskę, in: w Polsce, about: Polsce}
-      spain: {nom: Hiszpania, gen: Hiszpanii, acc: Hiszpanię, in: w Hiszpanii, about: Hiszpanii}
-      britain: {nom: Wielka Brytania, gen: Wielkiej Brytanii, acc: Wielką Brytanię, in: w Wielkiej Brytanii, about: Wielkiej Brytanii}
-      france: {nom: Francja, gen: Francji, acc: Francję, in: we Francji, about: Francji}
-      germany: {nom: Niemcy, gen: Niemiec, acc: Niemcy, in: w Niemczech, about: Niemczech}
-      italy: {nom: Włochy, gen: Włoch, acc: Włochy, in: we Włoszech, about: Włoszech}
-      usa: {nom: Stany Zjednoczone, gen: Stanów Zjednoczonych, acc: Stany Zjednoczone, in: w Stanach Zjednoczonych, about: Stanach Zjednoczonych}
-      argentina: {nom: Argentyna, gen: Argentyny, acc: Argentynę, in: w Argentynie, about: Argentynie}
-      brazil: {nom: Brazylia, gen: Brazylii, acc: Brazylię, in: w Brazylii, about: Brazylii}
-      japan: {nom: Japonia, gen: Japonii, acc: Japonię, in: w Japonii, about: Japonii}
-      china: {nom: Chiny, gen: Chin, acc: Chiny, in: w Chinach, about: Chinach}
-      korea: {nom: Korea Południowa, gen: Korei Południowej, acc: Koreę Południową, in: w Korei Południowej, about: Korei Południowej}
-      egypt: {nom: Egipt, gen: Egiptu, acc: Egipt, in: w Egipcie, about: Egipcie}
-      portugal: {nom: Portugalia, gen: Portugalii, acc: Portugalię, in: w Portugalii, about: Portugalii}
-      croatia: {nom: Chorwacja, gen: Chorwacji, acc: Chorwację, in: w Chorwacji, about: Chorwacji}
-      sweden: {nom: Szwecja, gen: Szwecji, acc: Szwecję, in: w Szwecji, about: Szwecji}
-      norway: {nom: Norwegia, gen: Norwegii, acc: Norwegię, in: w Norwegii, about: Norwegii}
-      austria: {nom: Austria, gen: Austrii, acc: Austrię, in: w Austrii, about: Austrii}
-      czechia: {nom: Czechy, gen: Czech, acc: Czechy, in: w Czechach, about: Czechach}
-      hungary: {nom: Węgry, gen: Węgier, acc: Węgry, in: na Węgrzech, about: Węgrzech}
-      romania: {nom: Rumunia, gen: Rumunii, acc: Rumunię, in: w Rumunii, about: Rumunii}
-      denmark: {nom: Dania, gen: Danii, acc: Danię, in: w Danii, about: Danii}
-      bulgaria: {nom: Bułgaria, gen: Bułgarii, acc: Bułgarię, in: w Bułgarii, about: Bułgarii}
-      turkey: {nom: Turcja, gen: Turcji, acc: Turcję, in: w Turcji, about: Turcji}
-      iran: {nom: Iran, gen: Iranu, acc: Iran, in: w Iranie, about: Iranie}
-      iraq: {nom: Irak, gen: Iraku, acc: Irak, in: w Iraku, about: Iraku}
-      saudi_arabia: {nom: Arabia Saudyjska, gen: Arabii Saudyjskiej, acc: Arabię Saudyjską, in: w Arabii Saudyjskiej, about: Arabii Saudyjskiej}
-      bangladesh: {nom: Bangladesz, gen: Bangladeszu, acc: Bangladesz, in: w Bangladeszu, about: Bangladeszu}
-      mongolia: {nom: Mongolia, gen: Mongolii, acc: Mongolię, in: w Mongolii, about: Mongolii}
-      vietnam: {nom: Wietnam, gen: Wietnamu, acc: Wietnam, in: w Wietnamie, about: Wietnamie}
-      thailand: {nom: Tajlandia, gen: Tajlandii, acc: Tajlandię, in: w Tajlandii, about: Tajlandii}
-      libya: {nom: Libia, gen: Libii, acc: Libię, in: w Libii, about: Libii}
-      senegal: {nom: Senegal, gen: Senegalu, acc: Senegal, in: w Senegalu, about: Senegalu}
-      ghana: {nom: Ghana, gen: Ghany, acc: Ghanę, in: w Ghanie, about: Ghanie}
-      nigeria: {nom: Nigeria, gen: Nigerii, acc: Nigerię, in: w Nigerii, about: Nigerii}
-      ethiopia: {nom: Etiopia, gen: Etiopii, acc: Etiopię, in: w Etiopii, about: Etiopii}
-      angola: {nom: Angola, gen: Angoli, acc: Angolę, in: w Angoli, about: Angoli}
-      mozambique: {nom: Mozambik, gen: Mozambiku, acc: Mozambik, in: w Mozambiku, about: Mozambiku}
-      mexico: {nom: Meksyk, gen: Meksyku, acc: Meksyk, in: w Meksyku, about: Meksyku}
-      cuba: {nom: Kuba, gen: Kuby, acc: Kubę, in: na Kubie, about: Kubie}
-      jamaica: {nom: Jamajka, gen: Jamajki, acc: Jamajkę, in: na Jamajce, about: Jamajce}
-      costa_rica: {nom: Kostaryka, gen: Kostaryki, acc: Kostarykę, in: w Kostaryce, about: Kostaryce}
-      colombia: {nom: Kolumbia, gen: Kolumbii, acc: Kolumbię, in: w Kolumbii, about: Kolumbii}
-      venezuela: {nom: Wenezuela, gen: Wenezueli, acc: Wenezuelę, in: w Wenezueli, about: Wenezueli}
-      peru: {nom: Peru, gen: Peru, acc: Peru, in: w Peru, about: Peru}
-      chile: {nom: Chile, gen: Chile, acc: Chile, in: w Chile, about: Chile}
-      uruguay: {nom: Urugwaj, gen: Urugwaju, acc: Urugwaj, in: w Urugwaju, about: Urugwaju}
-      australia: {nom: Australia, gen: Australii, acc: Australię, in: w Australii, about: Australii}
-      new_zealand: {nom: Nowa Zelandia, gen: Nowej Zelandii, acc: Nową Zelandię, in: w Nowej Zelandii, about: Nowej Zelandii}
+      ukraine: {nom: Ukraina, gen: Ukrainy, acc: Ukrainę, in: w Ukrainie, about: Ukrainie, lies: leży}
+      poland: {nom: Polska, gen: Polski, acc: Polskę, in: w Polsce, about: Polsce, lies: leży}
+      spain: {nom: Hiszpania, gen: Hiszpanii, acc: Hiszpanię, in: w Hiszpanii, about: Hiszpanii, lies: leży}
+      britain: {nom: Wielka Brytania, gen: Wielkiej Brytanii, acc: Wielką Brytanię, in: w Wielkiej Brytanii, about: Wielkiej Brytanii, lies: leży}
+      france: {nom: Francja, gen: Francji, acc: Francję, in: we Francji, about: Francji, lies: leży}
+      germany: {nom: Niemcy, gen: Niemiec, acc: Niemcy, in: w Niemczech, about: Niemczech, lies: leżą}
+      italy: {nom: Włochy, gen: Włoch, acc: Włochy, in: we Włoszech, about: Włoszech, lies: leżą}
+      usa: {nom: Stany Zjednoczone, gen: Stanów Zjednoczonych, acc: Stany Zjednoczone, in: w Stanach Zjednoczonych, about: Stanach Zjednoczonych, lies: leżą}
+      argentina: {nom: Argentyna, gen: Argentyny, acc: Argentynę, in: w Argentynie, about: Argentynie, lies: leży}
+      brazil: {nom: Brazylia, gen: Brazylii, acc: Brazylię, in: w Brazylii, about: Brazylii, lies: leży}
+      japan: {nom: Japonia, gen: Japonii, acc: Japonię, in: w Japonii, about: Japonii, lies: leży}
+      china: {nom: Chiny, gen: Chin, acc: Chiny, in: w Chinach, about: Chinach, lies: leżą}
+      korea: {nom: Korea Południowa, gen: Korei Południowej, acc: Koreę Południową, in: w Korei Południowej, about: Korei Południowej, lies: leży}
+      egypt: {nom: Egipt, gen: Egiptu, acc: Egipt, in: w Egipcie, about: Egipcie, lies: leży}
+      portugal: {nom: Portugalia, gen: Portugalii, acc: Portugalię, in: w Portugalii, about: Portugalii, lies: leży}
+      croatia: {nom: Chorwacja, gen: Chorwacji, acc: Chorwację, in: w Chorwacji, about: Chorwacji, lies: leży}
+      sweden: {nom: Szwecja, gen: Szwecji, acc: Szwecję, in: w Szwecji, about: Szwecji, lies: leży}
+      norway: {nom: Norwegia, gen: Norwegii, acc: Norwegię, in: w Norwegii, about: Norwegii, lies: leży}
+      austria: {nom: Austria, gen: Austrii, acc: Austrię, in: w Austrii, about: Austrii, lies: leży}
+      czechia: {nom: Czechy, gen: Czech, acc: Czechy, in: w Czechach, about: Czechach, lies: leżą}
+      hungary: {nom: Węgry, gen: Węgier, acc: Węgry, in: na Węgrzech, about: Węgrzech, lies: leżą}
+      romania: {nom: Rumunia, gen: Rumunii, acc: Rumunię, in: w Rumunii, about: Rumunii, lies: leży}
+      denmark: {nom: Dania, gen: Danii, acc: Danię, in: w Danii, about: Danii, lies: leży}
+      bulgaria: {nom: Bułgaria, gen: Bułgarii, acc: Bułgarię, in: w Bułgarii, about: Bułgarii, lies: leży}
+      turkey: {nom: Turcja, gen: Turcji, acc: Turcję, in: w Turcji, about: Turcji, lies: leży}
+      iran: {nom: Iran, gen: Iranu, acc: Iran, in: w Iranie, about: Iranie, lies: leży}
+      iraq: {nom: Irak, gen: Iraku, acc: Irak, in: w Iraku, about: Iraku, lies: leży}
+      saudi_arabia: {nom: Arabia Saudyjska, gen: Arabii Saudyjskiej, acc: Arabię Saudyjską, in: w Arabii Saudyjskiej, about: Arabii Saudyjskiej, lies: leży}
+      bangladesh: {nom: Bangladesz, gen: Bangladeszu, acc: Bangladesz, in: w Bangladeszu, about: Bangladeszu, lies: leży}
+      mongolia: {nom: Mongolia, gen: Mongolii, acc: Mongolię, in: w Mongolii, about: Mongolii, lies: leży}
+      vietnam: {nom: Wietnam, gen: Wietnamu, acc: Wietnam, in: w Wietnamie, about: Wietnamie, lies: leży}
+      thailand: {nom: Tajlandia, gen: Tajlandii, acc: Tajlandię, in: w Tajlandii, about: Tajlandii, lies: leży}
+      libya: {nom: Libia, gen: Libii, acc: Libię, in: w Libii, about: Libii, lies: leży}
+      senegal: {nom: Senegal, gen: Senegalu, acc: Senegal, in: w Senegalu, about: Senegalu, lies: leży}
+      ghana: {nom: Ghana, gen: Ghany, acc: Ghanę, in: w Ghanie, about: Ghanie, lies: leży}
+      nigeria: {nom: Nigeria, gen: Nigerii, acc: Nigerię, in: w Nigerii, about: Nigerii, lies: leży}
+      ethiopia: {nom: Etiopia, gen: Etiopii, acc: Etiopię, in: w Etiopii, about: Etiopii, lies: leży}
+      angola: {nom: Angola, gen: Angoli, acc: Angolę, in: w Angoli, about: Angoli, lies: leży}
+      mozambique: {nom: Mozambik, gen: Mozambiku, acc: Mozambik, in: w Mozambiku, about: Mozambiku, lies: leży}
+      mexico: {nom: Meksyk, gen: Meksyku, acc: Meksyk, in: w Meksyku, about: Meksyku, lies: leży}
+      cuba: {nom: Kuba, gen: Kuby, acc: Kubę, in: na Kubie, about: Kubie, lies: leży}
+      jamaica: {nom: Jamajka, gen: Jamajki, acc: Jamajkę, in: na Jamajce, about: Jamajce, lies: leży}
+      costa_rica: {nom: Kostaryka, gen: Kostaryki, acc: Kostarykę, in: w Kostaryce, about: Kostaryce, lies: leży}
+      colombia: {nom: Kolumbia, gen: Kolumbii, acc: Kolumbię, in: w Kolumbii, about: Kolumbii, lies: leży}
+      venezuela: {nom: Wenezuela, gen: Wenezueli, acc: Wenezuelę, in: w Wenezueli, about: Wenezueli, lies: leży}
+      peru: {nom: Peru, gen: Peru, acc: Peru, in: w Peru, about: Peru, lies: leży}
+      chile: {nom: Chile, gen: Chile, acc: Chile, in: w Chile, about: Chile, lies: leży}
+      uruguay: {nom: Urugwaj, gen: Urugwaju, acc: Urugwaj, in: w Urugwaju, about: Urugwaju, lies: leży}
+      australia: {nom: Australia, gen: Australii, acc: Australię, in: w Australii, about: Australii, lies: leży}
+      new_zealand: {nom: Nowa Zelandia, gen: Nowej Zelandii, acc: Nową Zelandię, in: w Nowej Zelandii, about: Nowej Zelandii, lies: leży}
     continents:
       europe: {in: w Europie}
       asia: {in: w Azji}
@@ -589,7 +684,19 @@
       vietnamese: po wietnamsku
       thai: po tajsku
       amharic: po amharsku
-    rivers: {dnipro: Dniepr, vistula: Wisła, thames: Tamiza, seine: Sekwana, tiber: Tyber, nile: Nil, danube: Dunaj, tagus: Tag, chao_phraya: Menam, han: Han, potomac: Potomak}
+    # a river's name, and after «nad» («Kijów leży nad Dnieprem»)
+    rivers:
+      dnipro: {nom: Dniepr, on: Dnieprem}
+      vistula: {nom: Wisła, on: Wisłą}
+      thames: {nom: Tamiza, on: Tamizą}
+      seine: {nom: Sekwana, on: Sekwaną}
+      tiber: {nom: Tyber, on: Tybrem}
+      nile: {nom: Nil, on: Nilem}
+      danube: {nom: Dunaj, on: Dunajem}
+      tagus: {nom: Tag, on: Tagiem}
+      chao_phraya: {nom: Menam, on: Menamem}
+      han: {nom: Han, on: Hanem}
+      potomac: {nom: Potomak, on: Potomakiem}
     seas:
       black: do Morza Czarnego
       baltic: do Morza Bałtyckiego
@@ -788,6 +895,36 @@
       french: {sg: mówi po francusku, pl: mówią po francusku, neg: nie mówi po francusku, negpl: nie mówią po francusku, ask: "Czy {name} mówi po francusku?"}
       town: {sg: mieszka nad morzem, pl: mieszkają nad morzem, neg: nie mieszka nad morzem, negpl: nie mieszkają nad morzem, ask: "Czy {name} mieszka nad morzem?"}
       early: {sg: wstaje wcześnie, pl: wstają wcześnie, neg: nie wstaje wcześnie, negpl: nie wstają wcześnie, ask: "Czy {name} wstaje wcześnie?"}
+    # Other ways to say each predicate (core/logic.py `words`), drawn for
+    # each fact, statement and question: a form with `sg` has all its own
+    # words; one with only `is` (and `is_not`, `ask`) says a person's fact
+    # in a sentence of its own — {gen} is the name's genitive — and keeps
+    # the predicate's words elsewhere
+    forms:
+      school:
+        - {sg: uczy się w szkole muzycznej, pl: uczą się w szkole muzycznej, neg: nie uczy się w szkole muzycznej, negpl: nie uczą się w szkole muzycznej, ask: "Czy {name} uczy się w szkole muzycznej?"}
+        - {sg: uczęszcza do szkoły muzycznej, pl: uczęszczają do szkoły muzycznej, neg: nie uczęszcza do szkoły muzycznej, negpl: nie uczęszczają do szkoły muzycznej, ask: "Czy {name} uczęszcza do szkoły muzycznej?"}
+      team:
+        - {sg: jest w drużynie piłkarskiej, pl: są w drużynie piłkarskiej, neg: nie jest w drużynie piłkarskiej, negpl: nie są w drużynie piłkarskiej, ask: "Czy {name} jest w drużynie piłkarskiej?"}
+        - {sg: należy do drużyny piłkarskiej, pl: należą do drużyny piłkarskiej, neg: nie należy do drużyny piłkarskiej, negpl: nie należą do drużyny piłkarskiej, ask: "Czy {name} należy do drużyny piłkarskiej?"}
+      choir:
+        - {sg: należy do chóru, pl: należą do chóru, neg: nie należy do chóru, negpl: nie należą do chóru, ask: "Czy {name} należy do chóru?"}
+        - {is: "w chórze śpiewa {name}"}
+      dog:
+        - {sg: ma w domu psa, pl: mają w domu psa, neg: nie ma w domu psa, negpl: nie mają w domu psa, ask: "Czy {name} ma w domu psa?"}
+        - {is: "u {gen} w domu jest pies", is_not: "u {gen} w domu nie ma psa", ask: "Czy u {gen} w domu jest pies?"}
+      read:
+        - {sg: codziennie czyta, pl: codziennie czytają, neg: nie czyta codziennie, negpl: nie czytają codziennie, ask: "Czy {name} codziennie czyta?"}
+        - {sg: czyta każdego dnia, pl: czytają każdego dnia, neg: nie czyta każdego dnia, negpl: nie czytają każdego dnia, ask: "Czy {name} czyta każdego dnia?"}
+      french:
+        - {sg: zna francuski, pl: znają francuski, neg: nie zna francuskiego, negpl: nie znają francuskiego, ask: "Czy {name} zna francuski?"}
+        - {sg: potrafi mówić po francusku, pl: potrafią mówić po francusku, neg: nie potrafi mówić po francusku, negpl: nie potrafią mówić po francusku, ask: "Czy {name} potrafi mówić po francusku?"}
+      town:
+        - {sg: mieszka blisko morza, pl: mieszkają blisko morza, neg: nie mieszka blisko morza, negpl: nie mieszkają blisko morza, ask: "Czy {name} mieszka blisko morza?"}
+        - {is: "nad morzem mieszka {name}"}
+      early:
+        - {sg: wcześnie wstaje, pl: wcześnie wstają, neg: nie wstaje wcześnie, negpl: nie wstają wcześnie, ask: "Czy {name} wcześnie wstaje?"}
+        - {sg: wstaje wcześnie rano, pl: wstają wcześnie rano, neg: nie wstaje wcześnie rano, negpl: nie wstają wcześnie rano, ask: "Czy {name} wstaje wcześnie rano?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
   # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
@@ -3525,7 +3662,20 @@
     brief: [Odpowiadaj krótko., Podaj krótką odpowiedź.]
     unknown: ["Jeśli tekst tego nie mówi, powiedz, że nie wiesz.", "Gdzie tekst nie mówi, odpowiedz, że nie wiadomo."]
   unknown:
-    where: "Gdzie mieszka {name}?"
+    # where someone lives, which no text says, asked in each of these
+    where: ["Gdzie mieszka {name}?", "W jakim mieście mieszka {name}?", "Powiedz, gdzie mieszka {name}.", "Gdzie dokładnie mieszka {name}?", "{name} mieszka gdzie?"]
+    # what is not known, as a clause: «Невідомо, де живе Іван.»
+    what: {where: "gdzie mieszka {name}", yesno: "czy {name} {p[sg]}", who: "kto {p[sg]}"}
+    # the answer to what is not said, by what a system line asks: that it
+    # is not known (`unknown`), that one does not know (`dont_know`),
+    # briefly (`brief`); with no such line, after a text (`told`) or with
+    # none (`asked`)
+    answers:
+      unknown: ["Nie wiadomo.", "Nie wiadomo, {what}."]
+      dont_know: ["Nie wiem.", "Nie wiem, {what}."]
+      brief: ["Nie wiadomo."]
+      told: ["Nie wiadomo.", "Nic o tym nie powiedziano.", "Nie wiadomo, {what}.", "Tu nie powiedziano, {what}."]
+      asked: ["Nie wiadomo.", "Nie wiem.", "Nie wiem, {what}.", "Nie mam pojęcia, {what}."]
   followup:
     who: ["Kto {p}?", "Kto z nich {p}?", "A kto {p}?"]
     and: "A {name}?"
@@ -3598,7 +3748,11 @@
   about:
     ask: ["Opowiedz mi o {about}.", "Co możesz powiedzieć o {about}?", "Powiedz mi coś o {about}."]
     country_case: about
-    country: "{country} to kraj {continent:in}. Stolica {country:gen} to {city}, a mówi się tam {language}."
+    # a country in one of these forms, drawn for each record
+    country:
+      - "{country} to kraj {continent:in}. Stolica {country:gen} to {city}, a mówi się tam {language}."
+      - "Stolicą {country:gen} jest {city}, a mówi się tam {language}. Ten kraj leży {continent:in}."
+      - "{country} to państwo {continent:in}. Ludzie mówią tam {language}, a stolica to {city}."
     living: "{said}: {does}"
     does: {grow: rośnie, water: potrzebuje wody}
     not_does: {grow: nie rośnie, water: nie potrzebuje wody}
