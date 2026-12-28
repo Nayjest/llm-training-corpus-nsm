@@ -48,6 +48,7 @@ from __future__ import annotations
 import functools
 import random
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from nsm.core.realize import Language
@@ -311,13 +312,11 @@ def _pattern(rng: random.Random, given: dict[str, Counter], seen: set) -> Record
     return Record("pattern", shown, (Question("next"), Question("at", place), Question("rule")))
 
 
-@functools.cache
-def made(size: int = 26) -> tuple[Record, ...]:
+def _draws(size: int) -> Iterator[Record]:
     """RECORDS of each kind, no two alike, the families, steps and groups
     drawn in turn, and the places changed or asked spread evenly. Letters
     are places in an alphabet of `size` letters: each language's own, so
     the letters near its end are drawn too."""
-    out = []
     for kind in KINDS:
         given = {name: Counter() for name in ("family", "third", "place", "step", "unit")}
         seen: set[tuple] = set()
@@ -327,8 +326,17 @@ def made(size: int = 26) -> tuple[Record, ...]:
                  else {"numbers": _numbers, "breaks": _breaks,
                        "pattern": _pattern}[kind](rng, given, seen))
             seen.add(r.shown)
-            out.append(r)
-    return tuple(out)
+            yield r
+
+
+@functools.cache
+def made(size: int = 26) -> tuple[Record, ...]:
+    return tuple(_draws(size))
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _draws(len(lang.words["alphabet"])):
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:

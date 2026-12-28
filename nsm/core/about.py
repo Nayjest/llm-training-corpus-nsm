@@ -53,6 +53,7 @@ from __future__ import annotations
 import random
 import unicodedata
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 
@@ -304,5 +305,10 @@ def render(lang: Language, r: Record) -> str:
     return f"> {typos.slipped(q, frame(lang.code), repr(r), typos.lexicon(lang.code)) if r.typed else q}\n< {reply(lang, r)}"
 
 
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in made():
+        yield r, render(lang, r)
+
+
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    return list(iter_records(lang))

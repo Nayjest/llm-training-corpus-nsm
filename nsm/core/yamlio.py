@@ -69,6 +69,10 @@ def dumps(records: list[dict], block_keys: frozenset[str] = frozenset()) -> str:
 
 def _split_top(text: str) -> list[str]:
     """Split «a, [b, c], {d: e}» into top-level items."""
+    # Most name records are flat maps. Only quotes and nesting can
+    # make a comma part of an item.
+    if '"' not in text and '[' not in text and '{' not in text and ']' not in text and '}' not in text:
+        return [item for part in text.split(",") if (item := part.strip())]
     parts, depth, start, quoted = [], 0, 0, False
     for i, ch in enumerate(text):
         if ch == '"':
@@ -95,6 +99,8 @@ def _parse(text: str) -> object:
         return True
     if text == "false":
         return False
+    if text and text[0].isalpha():
+        return text
     if text.lstrip("-").isdigit():
         return int(text)
     if DECIMAL.fullmatch(text):
