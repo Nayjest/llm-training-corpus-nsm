@@ -31,11 +31,15 @@ Every config run includes the selected books and passage questions by
 default. Set `no_books: true` on a run to omit them. The agent passes
 `--no-books` and the package skips the books if no run needs them.
 
+The same runs fill spare space with fresh instructions once, with up to
+384 attempts by default. Set `instruction_rate: 0` on a run to opt out.
+The agent passes the rate to the trainer and both use the same name.
+
 New config runs train with [Value + Gated Attention](../README.md#value--gated-attention)
 at every size. To reproduce the previous architecture add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
-the separate `-legacy-qwen3` name. To resume an older launch, keep its
-YAML as written. Explicit `backend: packed` retains historical `-packed`
+the separate `-legacy-qwen3` name. Resume a historical launch with its
+original revision and YAML. New defaults change what data the model sees. Explicit `backend: packed` retains historical `-packed`
 names. Old Qwen3 runs without a saved backend resume in native layout.
 
 ## Before the first launch

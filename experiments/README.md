@@ -612,6 +612,14 @@ are optimiser steps at batch 256.
     same seed. The results above were measured before this change and
     only at L. They say nothing about the same refinement at other sizes
     or with Value + Gated Attention.
+  - **Keep the existing training budget.** In [the paired check](refinement/results.md)
+    (#475), nine S, M and L checkpoints answered 3,326 of 8,325 chat
+    questions before a 96-step continuation. Matched replay and fresh
+    instructions both scored 3,291. Requested names improved from
+    964 to 2,574 of 3,456 with fresh instructions, yet paired questions
+    without choices went from 15 to just 18 of 864 scenes. The shared
+    default now inserts instructions within the scheduled steps. These
+    older four-language results do not measure that default.
   - **Before adding records to a release**, compare paired questions
     against matched replay and the current generator on a small model
     and L, with three seeds each. Use the same steps and data in each

@@ -742,7 +742,11 @@ def smoke_run(test: unittest.TestCase, name: str, text: str):
                               encoding="utf-8")
         test.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
     test.assertIn("skills: ", done.stdout)
-    return done, max(SMOKE.glob(f"*_{name}_*"), key=lambda p: p.stat().st_mtime)
+    folder = max(SMOKE.glob(f"*_{name}-inplace0.5_*"), key=lambda p: p.stat().st_mtime)
+    inserted = common.read_json(folder / "run.json")["dataset"]["chat_instructions"]
+    test.assertGreater(inserted["records"], 0)
+    test.assertEqual(inserted["phase"], "chat" if "[chat]" in text else "main")
+    return done, folder
 
 
 @unittest.skipUnless(os.environ.get("NSM_TRAIN_SMOKE"), "a whole run on the CPU: NSM_TRAIN_SMOKE=1")
