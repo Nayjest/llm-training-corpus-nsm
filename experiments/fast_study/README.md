@@ -1,0 +1,89 @@
+# Decoder comparison on release 0.23.0
+
+This is a matched text comparison for [plan item 7](../README.md#plan).
+The central question is whether a decoder can deliver more exact held-out
+answers and higher throughput within the existing parameter and data budget.
+The control is the four-language C recipe for ten epochs with a 5% chat
+phase. All arms use ×1 readout gain. The native and packed paths use the
+[standard trainer's model builder](../../training/model.py).
+
+## Protocol
+
+- **Full runs** compare native Qwen3 (`q`), its packed backend (`packed`)
+  and the research decoder with a first-layer value residual (`value1`).
+  Use seeds 0, 1 and 2 at S, M and L. Report chat validation and probe
+  accuracy at each epoch. Score the final greedy replies on the 495 core
+  cases and all 881 checks, including the 386 wording and grounding
+  probes. Keep all per-seed scores and show changes in reasoning, counting,
+  belief, logic, Ukrainian and answers under new wordings. The probe counts
+  exact whole turns averaged over four languages. The final point includes
+  the assistant-only phase.
+- **Short comparisons** use the first 360 updates of seed 0 at each of
+  S, M and L. The first 200 steps warm up and the others use the constant
+  learning rate. No decay or chat phase occurs this early. Evaluate only
+  the validation split. All 12 variants share the same packed tensors
+  within each job. Select a follow-up that improves mean validation answer
+  bits per character over the matching research control across sizes,
+  prioritizing candidates that are faster than native and also improve
+  exact answers. Use three sizes as an initial check of consistency.
+  A short comparison cannot decide a default or establish a new skill.
+- **Timing only** compares native and packed over 100 updates on 4XS,
+  3XS, 2XS and XS with the same four-language recipe and only the model
+  shape changed. No claim about final accuracy at these sizes follows.
+- For each size require a better mean final chat probe and more passed
+  checks alongside faster training before recommending an architectural
+  replacement. Compare architectural changes with both native and packed.
+  Report a speed improvement separately for the optional packed execution
+  layout. Keep native available and do not infer quality equivalence from
+  floating-point agreement at initialization.
+
+Every size/seed job rotates the order in which the models take a window
+of steps on one GPU. Compare non-padding targets per second within a job,
+excluding the first window (20 steps in full runs, 10 otherwise).
+Update times include the first window and the chat phase and exclude
+data preparation, evaluation and transfers. Accuracy and throughput
+deltas are paired before averaging. A single device runs all models
+of a comparison, so the recorded memory peak is for the job.
+
+## What changes
+
+| Arm | Difference |
+|---|---|
+| q | Original Qwen3 from Transformers |
+| packed | Same model in [the production training layout](../../training/packed.py) |
+| reference | Separate packed research implementation that the architectural variants share |
+| value1 | Later layers blend in first-layer values, one scalar per layer initialized to 0.5 |
+| value0 | Same as value1 with the scalars initialized to zero |
+| taper | Reallocate complete SwiGLU channels toward early layers |
+| recursive | Run the middle blocks twice, with shared parameters and distinct KV slots |
+| factor | Factorize the tied embedding and put the savings into the FFNs |
+| shift | Add a quarter of the preceding token's value after attention |
+| gated | Learn an output gate on each attention head |
+| parallel | Evaluate attention and the FFN on the same input with fused projections |
+| attnres | Learn which earlier groups of layers each token should read |
+
+The value variants spend one neuron in the final FFN to stay within
+budget. Their formula before attention is `V_i + a_i (V_1 − V_i)` with
+an unconstrained learned scalar. The Q and K projections remain local
+to each layer. See [structural changes](structural.md) and
+[parallel and depth attention](alternative.md) for the other mechanisms,
+their parameter counts, extra compute and research references.
+
+## Reproduction
+
+Use the dataset, tokenizer and prompts of 0.23.0 and the dependency
+versions from [the launch](launch.yml). The runner verifies the tokenizer
+digest. The local CPU mode uses sampled records, a shorter context and
+a short schedule for exercising code paths. It provides no ranking.
+
+```sh
+python -m unittest experiments.fast_study.test_structural experiments.fast_study.test_alternative
+python -m experiments.fast_study.run s 0 training/checkpoints/study-cpu/s0 --mode cpu
+```
+
+Generate the tokenizer with `python -m training.tokenizer` before using
+the launch. With a fresh results directory and a spending allocation,
+`python -m training.cloud up experiments/fast_study/launch.yml --no-dashboard`
+rents GPUs. Other runs can be selected with `--arms` starting with `q`.
+Only seed 0 of each full comparison requests a packed checkpoint.
+It is saved in native Qwen3 format. Weights stay outside Git.
