@@ -366,6 +366,10 @@ def facts_said(lang: Language, r: Record, facts) -> list[str]:
     def tail(fs: list[Fact]) -> str:
         return words(lang, fs[0].pred, fs[0].form)["sg" if fs[0].yes else "neg"]
 
+    # a person with more facts than one is named once: none of them in a
+    # sentence of its own, which would name the person again
+    many = Counter(f.who for f in facts)
+    facts = [replace(f, form=0) if many[f.who] > 1 and own(lang, f) is not None else f for f in facts]
     return [s + "." for s in together.sentences(
         [_told(lang, f) for f in facts], lambda fs: fact(lang, r, fs[0]).removesuffix("."), tail,
         g.get("joined"))]

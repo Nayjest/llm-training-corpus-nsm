@@ -72,6 +72,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from functools import cache
@@ -96,6 +97,7 @@ OPPOSITE = RULES.inverse
 PAIRS = 400               # country records: pairs on two continents, drawn
 DIRECTIONS = 48           # direction records per axis
 FORMS = 60                # a form is drawn below this, so it falls evenly on a grammar's 1 to 6
+JOINED = 3                # the first forms of a direction, which every language joins with its city's others
 ORDERS = ("kind", "country", "shuffled")     # how a country record orders its facts
 VOICES = (("", 0.6), ("frame", 0.2), ("dialogue", 0.2))   # who says the facts, and how often
 CHOICE = 0.25             # how often a question offers two answers
@@ -309,8 +311,11 @@ def _directions(chain: tuple[str, str, str], word: str, variant: int) -> Record:
         facts.append(Fact("direction", x, y, word) if rng.random() < 0.5
                      else Fact("direction", y, x, OPPOSITE[word]))
     rng.shuffle(facts)
+    # the facts of one city share a form, one every language joins
+    many = Counter(f.a for f in facts)
     forms: dict[str, int] = {}
-    facts = [replace(f, form=forms.setdefault(f.a, _form(rng))) for f in facts]
+    facts = [replace(f, form=forms.setdefault(f.a, rng.randrange(JOINED) if many[f.a] > 1 else _form(rng)))
+             for f in facts]
     a, c = chain[0], chain[-1]
     ends = rng.sample((a, c), 2)
     yes = _yes_first(rng)

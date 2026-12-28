@@ -1124,6 +1124,9 @@ def placing(lang: Language) -> list[str]:
              for kind in geography.OF_CITY if kind not in table[key]]
     if len(geography.forms(table["tail"])) != len(geography.forms(table["direction"])):
         gaps.append("geography tail: not one for each form of direction")
+    # the facts of one city are drawn in the first JOINED forms, which join
+    gaps += [f"geography tail: form {k} must join" for k in range(geography.JOINED)
+             if not geography.form(table["tail"], k)]
     needed = {"cities": set(geography.COORDS), "countries": set(geography.CAPITAL),
               "continents": set(geography.CONTINENT.values()),
               "languages": set(geography.LANGUAGE.values()), "rivers": set(geography.RIVERS),
