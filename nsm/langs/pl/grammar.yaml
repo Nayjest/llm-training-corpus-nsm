@@ -49,7 +49,7 @@
     - ["(^|[.!?] )(?:Jej) zrobiło się\b", "\1Zrobiło jej się"]
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
-    - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
+    - ["(?<![\w])([wW]) (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "\1e "]
     # «ze» before s, z, ś, ź, ż, sz, rz and a consonant, «wsz» and «mną»:
     # «ze Stanisławem», «ze stołu», «ze wszystkimi», but «z szafy»
     - ["(?<![\w])([zZ]) (?=(?:[sSrR]z|[sSzZśŚźŹżŻ])[bcćdfghjklłmnńprsśtwźż]|[wW]sz|mn[ąe])", "\1e "]
@@ -3451,10 +3451,6 @@
     purpose_bare: ["Po co?", "A po co?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["A {theme}?", "Nie, chodziło mi o {theme_obj}."]
-    # the other of two things of one kind, by its gender (lever L4)
-    where_other: {m: "A drugi?", f: "A druga?", n: "A drugie?"}
-    # how many the second person has, right after the first: bare, or the user correcting it
-    how_many_bare: ["A {holder:nom}?", "Nie, chodziło mi o {holder:obj}."]
     how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}."]
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
@@ -3718,7 +3714,7 @@
   followup:
     who: ["Kto {p}?", "Kto z nich {p}?", "A kto {p}?"]
     and: "A {name}?"
-    else: ["Kto jeszcze?", "A kto jeszcze?"]
+    else: ["Kto jeszcze?", "A kto jeszcze?"]
     # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Nie, chodziło mi o {obj}.", "Nie, pytałem o {obj}.", "Przepraszam, chodziło mi o {obj}.", "Nie, mówię o {obj}."]
     again: ["Ktoś jeszcze?", "A ktoś jeszcze?"]

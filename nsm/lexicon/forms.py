@@ -256,20 +256,25 @@ DE_ENDINGS = {
 }
 
 
-def german_adjective(base: str) -> dict[str, str]:
-    """A German adjective's endings after no article, «der» and «ein»."""
-    stem = base
-    if base == "hoch":
-        stem = "hoh"
-    elif base.endswith("el"):
-        stem = base[:-2] + "l"
-    elif base.endswith(("auer", "euer")):
-        stem = base[:-2] + "r"
+def german_adjective(base: str, stem: str = "", fixed: bool = False) -> dict[str, str]:
+    """A German adjective's endings after no article, «der» and «ein»: on
+    the stem a source gives («nächst» of «nächster»), «bös» of «böse»;
+    none on a word that takes none («genug»)."""
+    if not stem:
+        stem = base
+        if base == "hoch":
+            stem = "hoh"
+        elif base.endswith("el"):
+            stem = base[:-2] + "l"
+        elif base.endswith(("auer", "euer")):
+            stem = base[:-2] + "r"
+        elif base.endswith("e"):
+            stem = base[:-1]
     forms = {"base": base}
     for decl, table in DE_ENDINGS.items():
         for klass, ends in table.items():
             for case, end in zip(("nom", "acc", "dat", "gen"), ends):
-                forms[f"{klass}.{decl}.{case}"] = stem + end
+                forms[f"{klass}.{decl}.{case}"] = base if fixed else stem + end
     return forms
 
 
@@ -298,7 +303,7 @@ def from_source(code: str, pos: str, r: dict) -> dict | None:
         if code == "pl":
             return {"forms": polish_adjective(lemma)}
         if code == "de":
-            return {"forms": german_adjective(lemma)}
+            return {"forms": german_adjective(lemma, r.get("stem", ""), bool(r.get("indeclinable")))}
         values = split(r.get("a", ""))
         if len(values) != 4:
             return None
