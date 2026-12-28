@@ -13,6 +13,15 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.27.0 - 2026-12-28
+
+[Maps and containers](https://github.com/Nayjest/llm-training-corpus-nsm/pull/463)
+in all six languages. Of the 120 grid pictures per language, 60 now
+give a legend of three named places. Each of the 18 places appears ten
+times. Stories can put things in backpacks and suitcases. In the belief
+stories a person can also move a map. The validator reads the legend,
+the coordinates and the events back from the text.
+
 ## 0.26.0 - 2026-12-28
 
 The words of the training books, each defined through simpler words:

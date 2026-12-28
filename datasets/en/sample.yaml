@@ -5,16 +5,16 @@
     > why is a lemon sour
     < I don't know that.
 - type: all_in_the_box
-  split: train
+  split: probe
   layer: 2
   text: |-
-    There were six phones in a bag, and all of them were red. There were four phones in a basket, and all of them were blue. Percy Farrell took one phone out of the basket.
-    > How many phones are in the basket?
-    < Three phones.
-    > Can you count how many phones Percy has?
-    < One phone.
-    > Which phone does Percy have?
-    < The blue one.
+    There were ten keys in a basket, and all of them were yellow. There were five keys in a box, and all of them were black. Laurie took one key out of the box.
+    > How many keys are in the box?
+    < Four keys.
+    > How many keys does Laurie have now?
+    < One key.
+    > Which key does Laurie have?
+    < The black one.
 - type: application
   split: train
   layer: 1
@@ -1014,15 +1014,20 @@
   split: train
   layer: 3
   text: |-
-    Kristan had a pencil. In the morning she went away. Before that she had put the pencil in a basket. Jon moved the pencil onto the shelf. In the evening Kristan came back and thought that the pencil was still in the basket. Although Kristan looked for the pencil in the basket, she did not find the pencil. She was very surprised. She was sad.
+    Kristan had a pencil.
+    1. Kristan put it in a suitcase.
+    2. In the morning Kristan went away.
+    3. Jon moved the pencil onto the shelf.
+    4. In the evening Kristan came back. She thought that the pencil was still in the suitcase.
+    5. Kristan looked for the pencil in the suitcase. But she did not find the pencil and was very surprised. She was sad.
     > Can you say who went away?
     < Kristan.
-    > Am I right that the pencil is in the basket?
-    < No.
-    > Do you know how Kristan feels?
-    < Sad.
+    > Is the pencil on the shelf?
+    < Yes.
     > At what time of day did Kristan come back?
     < In the evening.
+    > Kristan went away. What happened after that?
+    < Jon moved the pencil onto the shelf.
 - type: lend_for_a_day
   split: train
   layer: 3
@@ -1132,15 +1137,15 @@
   layer: 3
   text: |-
     Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
-    Jefferson Duclos, Allan and Ruth are in the room. Duclos put the ball in the drawer. Duclos left the room. Allan left the room. Ruth moved the ball into the basket. Duclos came back into the room. Ruth told Duclos that the ball was in the basket.
-    > Where is the ball now?
-    < In the basket.
-    > Where will Allan look for the ball?
-    < In the drawer.
-    > Does Ruth know where the ball is?
+    Xuan Duclos, Genesis and Deangelo are in the room. Duclos put the book in the bag. Deangelo left the room. Genesis left the room. Duclos moved the book into the cupboard. Genesis came back into the room. Duclos told Genesis that the book was in the cupboard.
+    > Where is the book now?
+    < In the cupboard.
+    > Where will Deangelo look for the book?
+    < In the bag.
+    > Does Genesis know where the book is?
     < Yes.
-    > Where does Allan think Duclos will look for the ball?
-    < In the drawer.
+    > Where does Genesis think Duclos will look for the book?
+    < In the cupboard.
 - type: morning
   split: train
   layer: 5
@@ -1168,26 +1173,33 @@
   split: train
   layer: 3
   text: |-
-    The key
-    Veronique had a key and put it in a basket. Next, she went out. Anton Pimentel moved the key under the table. As soon as Veronique came back, she thought that the key was still in the basket. She looked for the key in the basket. But she did not find the key and was very surprised. She was sad. Mr. Pimentel told her where the key was.
-    > Do you know why Veronique was very surprised?
-    < Because Veronique thought that the key was still in the basket.
-    > Who put the key in the basket?
-    < Veronique.
-    > Is the key under the table?
-    < Yes.
-    > Am I right that the key is in the basket?
+    > Is it the case that the key is in the suitcase? Read the story and answer.
+    Veronique had a key and put it in a suitcase. Next, she went out. Anton Pimentel moved the key under the table. As soon as Veronique came back, she thought that the key was still in the suitcase. She looked for the key in the suitcase. But she did not find the key and was very surprised. She was sad. Mr. Pimentel told her where the key was.
     < No.
+    > Why didn't Veronique find the key?
+    < Because Mr. Pimentel moved the key under the table.
+    > Can you say who put the key in the suitcase?
+    < Veronique.
+    > Is it really true that the key is under the table?
+    < Yes.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    “Mauro Fredrick, I looked for the cup in the box. But I didn't find the cup!”
-    “Alline Furtado, I moved the cup into the bag.”
-    > Can you say who looked for the cup in the box?
-    < Alline.
-    > Can you say who moved the cup into the bag?
-    < Mauro.
+    Audie Fredrick had a cup.
+    1. Audie put it in a box.
+    2. Audie went out.
+    3. Nicholas Furtado moved the cup into a basket.
+    4. Audie came back and thought that the cup was still in the box.
+    5. Audie looked for the cup in the box. However, she did not find the cup and was surprised. She felt very sad.
+    > Why was Audie surprised?
+    < Because Audie thought that the cup was still in the box.
+    > Do you know who put the cup in the box?
+    < Audie.
+    > How does Audie feel?
+    < Sad.
+    > Did Audie have the cup at first?
+    < Yes.
 - type: name_cat
   split: train
   layer: 2
@@ -1274,15 +1286,13 @@
   split: train
   layer: 3
   text: |-
-    Todd Holcombe had an egg. There was a box under the table. Todd put the egg in the box. He then moved the box under the chair.
+    Todd Holcombe had an egg. There was a bag under the table. Todd put the egg in the bag. He then moved the bag under the chair.
     > Can you say where the egg is?
-    < In the box under the chair.
-    > No, I meant the box.
-    < Under the chair.
-    > What is under the chair?
-    < The box.
-    > Is the box under the table?
-    < No.
+    < In the bag under the chair.
+    > What is in the bag?
+    < The egg.
+    > Is it the case that the bag is under the chair?
+    < Yes.
 - type: peer_pressure
   split: train
   layer: 6
@@ -1573,16 +1583,17 @@
     < No.
 - type: room
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    > tell me any story
-    < There was a basket on the chair. There was a key under the bed. There was a cup in the basket.
-    > wwhere is the cup now
-    < In the basket on the chair.
-    > what is under the bed
-    < The key.
-    > is the basket on the chair
-    < Yes.
+    There was a bag under the bed. There was a key in the bag. There was a pencil under the table.
+    > Do you know where the key is?
+    < In the bag under the bed.
+    > And the bag?
+    < Under the bed.
+    > What can be found under the bed?
+    < The bag.
+    > Am I right that the pencil is under the bed?
+    < No.
 - type: science
   split: train
   layer: 2
@@ -1797,26 +1808,28 @@
   split: train
   layer: 4
   text: |-
-    Johnathon Loper had a ball and a plum. He put the fruit on the bed and put the toy in a bag.
+    Johnathon Loper had a ball and a plum. He put the fruit on the bed and put the toy in a basket.
     > Where is the ball now?
-    < In the bag.
+    < In the basket.
     > Is a ball a kind of food?
     < No.
     > Is a ball a kind of toy?
     < Yes.
-    > Do you know what is in the bag?
+    > Do you know what is in the basket?
     < The ball.
 - type: sort_colors
   split: train
   layer: 2
   text: |-
-    Mr. Emrick had two phones, one red and one blue. He put the red phone in a basket. Then he put the blue phone under the chair.
-    > Can you say where the red phone is?
-    < In the basket.
-    > Where is the blue phone?
-    < Under the chair.
-    > What is in the basket?
-    < The red phone.
+    Arron had two books, one red and one black. He put the red book on a box. Then he put the black book in a bag.
+    > do you know where the red book is
+    < On the box.
+    > can you say where the black book is
+    < In the bag.
+    > what is in the bag
+    < The black book.
+    > is the black book in the box
+    < No.
 - type: spelling
   split: train
   layer: 3
@@ -1948,14 +1961,16 @@
   split: train
   layer: 3
   text: |-
-    The book
-    There was a book near Lorenzo. There was a basket under the table. Lorenzo took the book and moved the basket under the chair. Earlier he had put the book in the basket.
+    Lorenzo and the book
+    There was a book near Lorenzo. There was a box under the table. Lorenzo took the book and moved the box onto the shelf. Earlier he had put the book in the box.
     > Where is the book at the moment?
-    < In the basket under the chair.
-    > What can be found in the basket?
-    < The book.
-    > Is it true that the basket is under the chair?
-    < Yes.
+    < In the box on the shelf.
+    > Do you know where the box is?
+    < On the shelf.
+    > What can be found on the shelf?
+    < The box.
+    > Is the box on the table?
+    < No.
 - type: tired_evening
   split: train
   layer: 4
@@ -2009,14 +2024,12 @@
   split: train
   layer: 2
   text: |-
-    At the beginning:
-    | What | Where |
-    |---|---|
-    | Big phone | In the bag |
-    | Small phone | On the box |
-    > Where is the small phone now?
-    < On the box.
-    > Would you say that the big phone is in the bag?
+    There was a small book under the bed. There was a big book on a box.
+    > do you know where the small book is
+    < Under the bed.
+    > do you know what is under the bed
+    < The small book.
+    > is the big book on the box
     < Yes.
 - type: translate
   split: train

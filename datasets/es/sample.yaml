@@ -5,16 +5,16 @@
     > por qué el limón es ácido
     < Yo no lo sé.
 - type: all_in_the_box
-  split: train
+  split: probe
   layer: 2
   text: |-
-    En una bolsa había seis teléfonos y todos eran rojos. En una cesta había cuatro teléfonos y todos eran azules. Honorio Dendariarena cogió un teléfono de la cesta.
-    > ¿Cuántos teléfonos hay en la cesta?
-    < Tres teléfonos.
-    > ¿Cuántos teléfonos tiene Honorio en este momento?
-    < Un teléfono.
-    > ¿Qué teléfono tiene Honorio?
-    < El azul.
+    En una cesta había diez llaves y todas eran amarillas. En una caja había cinco llaves y todas eran negras. Ventura cogió una llave de la caja.
+    > ¿Cuántas llaves hay en la caja?
+    < Cuatro llaves.
+    > ¿Cuántas llaves tiene Ventura, por cierto?
+    < Una llave.
+    > ¿Qué llave tiene Ventura?
+    < La negra.
 - type: application
   split: train
   layer: 1
@@ -1000,15 +1000,20 @@
   split: train
   layer: 3
   text: |-
-    Mabel tenía un lápiz. Por la mañana se fue. Antes de eso había puesto el lápiz en una cesta. Isabelo lo puso sobre el estante. Por la noche Mabel volvió. Mabel pensó que el lápiz todavía estaba en la cesta. Buscó el lápiz en la cesta. Aun así, no encontró el lápiz y se sorprendió. ¿Dónde estaría el lápiz? Mabel se puso muy triste.
+    Mabel tenía un lápiz.
+    1. Mabel lo puso en una maleta.
+    2. Por la mañana Mabel se fue.
+    3. Isabelo puso el lápiz sobre el estante.
+    4. Por la noche Mabel volvió. Mabel pensó que el lápiz todavía estaba en la maleta.
+    5. Mabel buscó el lápiz en la maleta. Pero no encontró el lápiz y se sorprendió mucho. Estaba triste.
     > ¿Quién se fue?
     < Mabel.
-    > ¿Es realmente cierto que el lápiz está en la cesta?
-    < No.
-    > ¿Cómo se siente Mabel?
-    < Muy triste.
+    > ¿El lápiz está sobre el estante?
+    < Sí.
     > ¿En qué momento del día volvió Mabel?
     < Por la noche.
+    > Mabel se fue. ¿Qué pasó después?
+    < Isabelo puso el lápiz sobre el estante.
 - type: lend_for_a_day
   split: train
   layer: 3
@@ -1118,15 +1123,15 @@
   layer: 3
   text: |-
     Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
-    Rigoberto Yanguela, Dositeo y Venancia estaban en la habitación. Yanguela puso la pelota en el cajón. Yanguela salió de la habitación. Dositeo salió de la habitación. Venancia sacó la pelota y la puso en la cesta. Yanguela volvió a la habitación. Venancia le dijo a Yanguela que la pelota estaba en la cesta.
-    > ¿Dónde está ahora la pelota?
-    < En la cesta.
-    > ¿Dónde buscará Dositeo la pelota?
-    < En el cajón.
-    > ¿Sabe Venancia dónde está la pelota?
+    Eliana Yanguela, Eloísa y Oriol estaban en la habitación. Yanguela puso el libro en la bolsa. Oriol salió de la habitación. Eloísa salió de la habitación. Yanguela sacó el libro y lo puso en el armario. Eloísa volvió a la habitación. Yanguela le dijo a Eloísa que el libro estaba en el armario.
+    > ¿Dónde está ahora el libro?
+    < En el armario.
+    > ¿Dónde buscará Oriol el libro?
+    < En la bolsa.
+    > ¿Sabe Eloísa dónde está el libro?
     < Sí.
-    > ¿Dónde cree Dositeo que Yanguela buscará la pelota?
-    < En el cajón.
+    > ¿Dónde cree Eloísa que Yanguela buscará el libro?
+    < En el armario.
 - type: morning
   split: train
   layer: 5
@@ -1154,26 +1159,33 @@
   split: train
   layer: 3
   text: |-
-    La llave
-    Martina tenía una llave y la puso en una cesta. Después salió. Amadeo Leveque puso la llave debajo de la mesa. Más tarde Martina volvió y pensó que la llave todavía estaba en la cesta. Buscó la llave en la cesta. Pero no encontró la llave. ¿Dónde estaría la llave? Martina se sorprendió y se puso muy triste. Don Amadeo le dijo dónde estaba la llave.
-    > Recuérdame por qué Martina se sorprendió.
-    < Porque Martina pensó que la llave todavía estaba en la cesta.
-    > Recuérdame quién puso la llave en la cesta.
-    < Martina.
-    > ¿La llave está debajo de la mesa?
-    < Sí.
-    > ¿Es realmente cierto que la llave está en la cesta?
+    > ¿Dirías que la llave está en la maleta? Lee el cuento y responde.
+    Martina tenía una llave y la puso en una maleta. Después salió. Amadeo Leveque puso la llave debajo de la mesa. Más tarde Martina volvió y pensó que la llave todavía estaba en la maleta. Buscó la llave en la maleta. Pero no encontró la llave. ¿Dónde estaría la llave? Martina se sorprendió y se puso muy triste. Don Amadeo le dijo dónde estaba la llave.
     < No.
+    > ¿Por qué motivo Martina no encontró la llave?
+    < Porque don Amadeo puso la llave debajo de la mesa.
+    > ¿Quién puso la llave en la maleta?
+    < Martina.
+    > ¿Es cierto que la llave está debajo de la mesa?
+    < Sí.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    —Mauro, busqué la taza en la caja. ¡Pero no encontré la taza!
-    —Livia, puse la taza en la bolsa.
-    > Me pregunto quién buscó la taza en la caja.
-    < Livia Mezquia.
-    > ¿Quién puso la taza en la bolsa?
-    < Mauro Urtubi.
+    Amandina Urtubi tenía una taza.
+    1. Amandina la puso en una caja.
+    2. Amandina salió.
+    3. Nicholas Mezquia Zobaran puso la taza en una cesta.
+    4. Amandina volvió y pensó que la taza todavía estaba en la caja.
+    5. Amandina buscó la taza en la caja. Sin embargo, no encontró la taza y se sorprendió. Se puso muy triste.
+    > Me pregunto por qué Amandina se sorprendió.
+    < Porque Amandina pensó que la taza todavía estaba en la caja.
+    > Por cierto, ¿quién puso la taza en la caja?
+    < Amandina.
+    > Me pregunto cómo se siente Amandina.
+    < Muy triste.
+    > ¿Amandina tenía la taza al principio?
+    < Sí.
 - type: name_cat
   split: train
   layer: 2
@@ -1260,15 +1272,13 @@
   split: train
   layer: 3
   text: |-
-    Baltasar Galíndez tenía un huevo. Debajo de la mesa había una caja. Baltasar puso el huevo en la caja. Después puso la caja debajo de la silla.
+    Baltasar Galíndez tenía un huevo. Debajo de la mesa había una bolsa. Baltasar puso el huevo en la bolsa. Después puso la bolsa debajo de la silla.
     > Me pregunto dónde está el huevo.
-    < En la caja debajo de la silla.
-    > No, te pregunté por la caja.
-    < Debajo de la silla.
-    > Por cierto, ¿qué hay debajo de la silla?
-    < La caja.
-    > ¿La caja está debajo de la mesa?
-    < No.
+    < En la bolsa debajo de la silla.
+    > ¿Qué hay en la bolsa?
+    < El huevo.
+    > ¿Dirías que la bolsa está debajo de la silla?
+    < Sí.
 - type: peer_pressure
   split: train
   layer: 6
@@ -1570,17 +1580,18 @@
     > ¿Se puede decir que Abelardo tenía el libro al principio?
     < No.
 - type: room
-  split: valid
-  layer: 2
+  split: train
+  layer: 3
   text: |-
-    > cuéntame alguna historia
-    < Sobre la silla había una cesta. Debajo de la cama había una llave. En la cesta había una taza.
-    > tienes idea de dónde esá la taza
-    < En la cesta sobre la silla.
-    > qué hay debajo de la cama
-    < La llave.
-    > la cesta está sobre la silla
-    < Sí.
+    Debajo de la cama había una bolsa. En la bolsa había una llave. Debajo de la mesa había un lápiz.
+    > ¿Dónde se encuentra la llave?
+    < En la bolsa debajo de la cama.
+    > ¿Y la bolsa?
+    < Debajo de la cama.
+    > Recuérdame qué hay debajo de la cama.
+    < La bolsa.
+    > ¿Es realmente cierto que el lápiz está debajo de la cama?
+    < No.
 - type: science
   split: train
   layer: 2
@@ -1795,26 +1806,28 @@
   split: train
   layer: 4
   text: |-
-    Waldemar Fica tenía una pelota y una ciruela. Puso la fruta sobre la cama. Después puso el juguete en una bolsa.
+    Waldemar Fica tenía una pelota y una ciruela. Puso la fruta sobre la cama. Después puso el juguete en una cesta.
     > Me pregunto dónde está la pelota.
-    < En la bolsa.
+    < En la cesta.
     > ¿La pelota es un tipo de comida?
     < No.
     > ¿La pelota es un tipo de juguete?
     < Sí.
-    > ¿Qué hay en la bolsa en este momento?
+    > Recuérdame qué hay en la cesta.
     < La pelota.
 - type: sort_colors
   split: train
   layer: 2
   text: |-
-    Don Gaetano tenía dos teléfonos, uno rojo y otro azul. Puso el teléfono rojo en una cesta. Entonces puso el teléfono azul debajo de la silla.
-    > ¿Tienes idea de dónde está el teléfono rojo?
-    < En la cesta.
-    > ¿Dónde está el teléfono azul en este momento?
-    < Debajo de la silla.
-    > ¿Tienes idea de qué hay en la cesta?
-    < El teléfono rojo.
+    Dionisio tenía dos libros, uno rojo y otro negro. Puso el libro rojo sobre una caja. Entonces puso el libro negro en una bolsa.
+    > recuérdame dónde está el libro rojo
+    < Sobre la caja.
+    > dónde está el libro negro en este momento
+    < En la bolsa.
+    > qué hay en la bolsa
+    < El libro negro.
+    > el libro negro está en la caja
+    < No.
 - type: spelling
   split: valid
   layer: 3
@@ -1935,14 +1948,16 @@
   split: train
   layer: 3
   text: |-
-    El libro
-    Cerca de Lorenzo había un libro. Debajo de la mesa había una cesta. Lorenzo cogió el libro y puso la cesta debajo de la silla. Antes de eso había puesto el libro en la cesta.
+    Lorenzo y el libro
+    Cerca de Lorenzo había un libro. Debajo de la mesa había una caja. Lorenzo cogió el libro y puso la caja sobre el estante. Antes de eso había puesto el libro en la caja.
     > ¿Tienes idea de dónde está el libro?
-    < En la cesta debajo de la silla.
-    > ¿Qué hay en la cesta?
-    < El libro.
-    > ¿Es verdad que la cesta está debajo de la silla?
-    < Sí.
+    < En la caja sobre el estante.
+    > ¿Dónde está la caja en este momento?
+    < Sobre el estante.
+    > ¿Qué hay sobre el estante en este momento?
+    < La caja.
+    > ¿La caja está sobre la mesa?
+    < No.
 - type: tired_evening
   split: train
   layer: 4
@@ -1996,14 +2011,12 @@
   split: train
   layer: 2
   text: |-
-    Al principio:
-    | Qué | Dónde |
-    |---|---|
-    | Teléfono grande | En la bolsa |
-    | Teléfono pequeño | Sobre la caja |
-    > ¿Dónde está el teléfono pequeño?
-    < Sobre la caja.
-    > ¿Se puede decir que el teléfono grande está en la bolsa?
+    Debajo de la cama había un libro pequeño. Sobre una caja había un libro grande.
+    > me pregunto dónde está el libro pequeño
+    < Debajo de la cama.
+    > por cierto, qué hay debajo de la cama
+    < El libro pequeño.
+    > el libro grande está sobre la caja
     < Sí.
 - type: translate
   split: train

@@ -5,16 +5,16 @@
     > warum ist eine zitrone sauer
     < Ich weiß das nicht.
 - type: all_in_the_box
-  split: train
+  split: probe
   layer: 2
   text: |-
-    In einer Tasche waren sechs Telefone, und alle waren rot. In einem Korb waren vier Telefone, und alle waren blau. Johannes Jovanovic nahm ein Telefon aus dem Korb.
-    > Wie viele Telefone sind im Korb?
-    < Drei Telefone.
-    > Wie viele Telefone hat Johannes?
-    < Ein Telefon.
-    > Welches Telefon hat Johannes?
-    < Ein blaues.
+    In einem Korb waren zehn Schlüssel, und alle waren gelb. In einer Schachtel waren fünf Schlüssel, und alle waren schwarz. Marita nahm einen Schlüssel aus der Schachtel.
+    > Wie viele Schlüssel sind in der Schachtel?
+    < Vier Schlüssel.
+    > Wie viele Schlüssel hat Marita?
+    < Einen Schlüssel.
+    > Welchen Schlüssel hat Marita?
+    < Einen schwarzen.
 - type: application
   split: train
   layer: 1
@@ -1005,15 +1005,20 @@
   split: train
   layer: 3
   text: |-
-    Zita hatte einen Bleistift. Am Morgen ging sie hinaus. Vorher hatte sie den Bleistift in einen Korb gelegt. Peter legte den Bleistift auf ein Regal. Am Abend kam Zita zurück und dachte, dass der Bleistift noch im Korb war. Obwohl Zita den Bleistift im Korb suchte, fand sie den Bleistift nicht. Sie war sehr überrascht. Sie war traurig.
+    Zita hatte einen Bleistift.
+    1. Zita legte ihn in einen Koffer.
+    2. Am Morgen ging Zita hinaus.
+    3. Peter legte den Bleistift auf ein Regal.
+    4. Am Abend kam Zita zurück. Sie dachte, dass der Bleistift noch im Koffer war.
+    5. Zita suchte den Bleistift im Koffer. Aber sie fand den Bleistift nicht und war sehr überrascht. Sie war bedrückt.
     > Wer ist hinausgegangen?
     < Zita.
-    > Stimmt es, dass der Bleistift im Korb ist?
-    < Nein.
-    > Wie fühlt sich Zita?
-    < Traurig.
+    > Ist der Bleistift auf dem Regal?
+    < Ja.
     > Zu welcher Tageszeit ist Zita zurückgekommen?
     < Am Abend.
+    > Zita ist hinausgegangen. Was ist danach passiert?
+    < Peter hat den Bleistift auf ein Regal gelegt.
 - type: lend_for_a_day
   split: train
   layer: 3
@@ -1123,15 +1128,15 @@
   layer: 3
   text: |-
     Wer im Zimmer ist, sieht alles, was dort geschieht; wer hinausgegangen ist, sieht nichts. Jeder glaubt, was man ihm sagt, und denkt, dass der, der es sagt, es auch glaubt.
-    Siegbert Ehlers, Janis und Pauline sind im Zimmer. Herr Ehlers legte den Ball in die Schublade. Herr Ehlers ging aus dem Zimmer. Janis ging aus dem Zimmer. Pauline nahm den Ball heraus und legte ihn in den Korb. Herr Ehlers kam ins Zimmer zurück. Pauline sagte Herrn Ehlers, dass der Ball im Korb sei.
-    > Wo ist der Ball jetzt?
-    < Im Korb.
-    > Wo wird Janis den Ball suchen?
-    < In der Schublade.
-    > Weiß Pauline, wo der Ball ist?
+    Edda Ehlers, Luise und Umut sind im Zimmer. Frau Ehlers legte das Buch in die Tasche. Umut ging aus dem Zimmer. Luise ging aus dem Zimmer. Frau Ehlers nahm das Buch heraus und legte es in den Schrank. Luise kam ins Zimmer zurück. Frau Ehlers sagte Luise, dass das Buch im Schrank sei.
+    > Wo ist das Buch jetzt?
+    < Im Schrank.
+    > Wo wird Umut das Buch suchen?
+    < In der Tasche.
+    > Weiß Luise, wo das Buch ist?
     < Ja.
-    > Wo, glaubt Janis, wird Herr Ehlers den Ball suchen?
-    < In der Schublade.
+    > Wo, glaubt Luise, wird Frau Ehlers das Buch suchen?
+    < Im Schrank.
 - type: morning
   split: train
   layer: 5
@@ -1159,26 +1164,33 @@
   split: train
   layer: 3
   text: |-
-    Der Schlüssel
-    Melanie hatte einen Schlüssel. Sie legte ihn in einen Korb und ging irgendwohin. Anton Grace legte den Schlüssel unter einen Tisch. Später kam Melanie zurück und dachte, dass der Schlüssel noch im Korb war. Sie suchte den Schlüssel im Korb. Aber sie fand den Schlüssel nicht und war sehr überrascht. Sie war traurig. Herr Grace sagte ihr, wo der Schlüssel sei.
-    > Warum war Melanie sehr überrascht?
-    < Weil Melanie gedacht hat, dass der Schlüssel noch im Korb war.
-    > Wer hat den Schlüssel in den Korb gelegt?
-    < Melanie.
-    > Ist der Schlüssel unter dem Tisch?
-    < Ja.
-    > Stimmt es, dass der Schlüssel im Korb ist?
+    > Stimmt es, dass der Schlüssel im Koffer ist? Lies die Geschichte und antworte.
+    Melanie hatte einen Schlüssel. Sie legte ihn in einen Koffer und ging irgendwohin. Anton Grace legte den Schlüssel unter einen Tisch. Später kam Melanie zurück und dachte, dass der Schlüssel noch im Koffer war. Sie suchte den Schlüssel im Koffer. Aber sie fand den Schlüssel nicht und war sehr überrascht. Sie war traurig. Herr Grace sagte ihr, wo der Schlüssel sei.
     < Nein.
+    > Warum hat Melanie den Schlüssel nicht gefunden?
+    < Weil Herr Grace den Schlüssel unter einen Tisch gelegt hat.
+    > Wer hat den Schlüssel in den Koffer gelegt?
+    < Melanie.
+    > Stimmt es, dass der Schlüssel unter dem Tisch ist?
+    < Ja.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    „Mauro, ich habe die Tasse in der Schachtel gesucht. Aber ich habe die Tasse nicht gefunden!“
-    „Sina, ich habe die Tasse in die Tasche gelegt.“
-    > Wer hat die Tasse in der Schachtel gesucht?
-    < Sina Kamps.
-    > Wer hat die Tasse in die Tasche gelegt?
-    < Mauro Majer.
+    Elea Majer hatte eine Tasse.
+    1. Elea legte sie in eine Schachtel.
+    2. Elea ging irgendwohin.
+    3. Jacek Kamps legte die Tasse in einen Korb.
+    4. Elea kam zurück und dachte, dass die Tasse noch in der Schachtel war.
+    5. Elea suchte die Tasse in der Schachtel. Doch sie fand die Tasse nicht und war überrascht. Sie wurde sehr traurig.
+    > Warum war Elea überrascht?
+    < Weil Elea gedacht hat, dass die Tasse noch in der Schachtel war.
+    > Wer hat die Tasse in die Schachtel gelegt?
+    < Elea.
+    > Wie fühlt sich Elea?
+    < Sehr traurig.
+    > Hatte Elea die Tasse zuerst?
+    < Ja.
 - type: name_cat
   split: train
   layer: 2
@@ -1277,15 +1289,13 @@
   split: train
   layer: 3
   text: |-
-    Hartwig Thies hatte ein Ei. Eine Schachtel war unter einem Tisch. Hartwig legte das Ei in die Schachtel und legte sie unter einen Stuhl.
+    Hartwig Thies hatte ein Ei. Eine Tasche war unter einem Tisch. Hartwig legte das Ei in die Tasche und legte sie unter einen Stuhl.
     > Wo ist das Ei?
-    < In der Schachtel unter dem Stuhl.
-    > Nein, ich meinte die Schachtel.
-    < Unter dem Stuhl.
-    > Was ist unter dem Stuhl?
-    < Die Schachtel.
-    > Ist die Schachtel unter dem Tisch?
-    < Nein.
+    < In der Tasche unter dem Stuhl.
+    > Was ist in der Tasche?
+    < Das Ei.
+    > Stimmt es, dass die Tasche unter dem Stuhl ist?
+    < Ja.
 - type: peer_pressure
   split: train
   layer: 6
@@ -1569,16 +1579,17 @@
     < Nein.
 - type: room
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    > erzähl mir irgendeine geschichte
-    < Ein Korb war auf einem Stuhl. Unter einem Bett war ein Schlüssel. Eine Tasse war im Korb.
-    > wo ist die tasse
-    < Im Korb auf dem Stuhl.
-    > was ist unter dem bett
-    < Der Schlüssel.
-    > ist der korb auf dem stuhl
-    < Ja.
+    Eine Tasche war unter einem Bett. In der Tasche war ein Schlüssel. Ein Bleistift war unter einem Tisch.
+    > Wo ist der Schlüssel?
+    < In der Tasche unter dem Bett.
+    > Und die Tasche?
+    < Unter dem Bett.
+    > Was ist unter dem Bett?
+    < Die Tasche.
+    > Stimmt es, dass der Bleistift unter dem Bett ist?
+    < Nein.
 - type: science
   split: train
   layer: 2
@@ -1806,13 +1817,15 @@
   split: train
   layer: 2
   text: |-
-    Herr Ellermann hatte zwei Telefone: ein rotes und ein blaues. Er legte das rote Telefon in einen Korb. Anschließend legte er das blaue Telefon unter einen Stuhl.
-    > Wo ist das rote Telefon?
-    < Im Korb.
-    > Wo ist das blaue Telefon?
-    < Unter dem Stuhl.
-    > Was ist im Korb?
-    < Das rote Telefon.
+    Hajo hatte zwei Bücher: ein rotes und ein schwarzes. Er legte das rote Buch auf eine Schachtel. Anschließend legte er das schwarze Buch in eine Tasche.
+    > wo ist das rote buch
+    < Auf der Schachtel.
+    > wo ist das schwarze buch
+    < In der Tasche.
+    > was ist in der tasche
+    < Das schwarze Buch.
+    > ist das schwarze buch in der schachtel
+    < Nein.
 - type: spelling
   split: train
   layer: 3
@@ -1933,14 +1946,16 @@
   split: train
   layer: 3
   text: |-
-    Das Buch
-    Ein Buch lag neben Xaver. Unter einem Tisch war ein Korb. Xaver nahm das Buch und legte den Korb unter einen Stuhl. Davor hatte er das Buch in den Korb gelegt.
+    Xaver und das Buch
+    Ein Buch lag neben Xaver. Unter einem Tisch war eine Schachtel. Xaver nahm das Buch und legte die Schachtel auf ein Regal. Davor hatte er das Buch in die Schachtel gelegt.
     > Wo ist das Buch?
-    < Im Korb unter dem Stuhl.
-    > Was ist im Korb?
-    < Das Buch.
-    > Stimmt es, dass der Korb unter dem Stuhl ist?
-    < Ja.
+    < In der Schachtel auf dem Regal.
+    > Wo ist die Schachtel?
+    < Auf dem Regal.
+    > Was ist auf dem Regal?
+    < Die Schachtel.
+    > Ist die Schachtel auf dem Tisch?
+    < Nein.
 - type: tired_evening
   split: train
   layer: 4
@@ -1994,14 +2009,12 @@
   split: train
   layer: 2
   text: |-
-    Am Anfang:
-    | Was | Wo |
-    |---|---|
-    | Großes Telefon | In der Tasche |
-    | Kleines Telefon | Auf der Schachtel |
-    > Wo ist das kleine Telefon?
-    < Auf der Schachtel.
-    > Stimmt es, dass das große Telefon in der Tasche ist?
+    Ein kleines Buch war unter einem Bett. Auf einer Schachtel war ein großes Buch.
+    > wo ist das kleine buch
+    < Unter dem Bett.
+    > was ist unter dem bett
+    < Das kleine Buch.
+    > ist das große buch auf der schachtel
     < Ja.
 - type: translate
   split: train
