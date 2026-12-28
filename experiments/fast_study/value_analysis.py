@@ -2,10 +2,11 @@
 
 import argparse
 import math
+from collections import Counter
 from statistics import mean
 
 from experiments.fast_study.analyze import (
-    LARGE, PARAMETERS, RESULTS, audit, calibration, require, score, transitions,
+    LARGE, PARAMETERS, RESULTS, audit, calibration, cases, require, score, transitions,
 )
 from experiments.fast_study.report import METRICS, table
 from experiments.fast_study.run import BPE, CONTROLS, ROOT, VALUE_TRIALS, decay_scale
@@ -54,6 +55,22 @@ def check_trial(d, key, replay):
     return dict(mix=weights, before_chat=before)
 
 
+def negatives(answers, passes):
+    """Count affirmative errors on checks with one accepted negative word."""
+    labels = {"en": ("no", "yes"), "es": ("no", "sí"), "pl": ("nie", "tak"), "uk": ("ні", "так")}
+    counts = Counter()
+    for q, reply, passed in zip(cases(), answers, passes, strict=True):
+        no, yes = labels[q["lang"]]
+        if [x.strip().casefold() for x in q["expect"]] != [no]:
+            continue
+        group = "logic" if q["skill"] == "logic" else "other"
+        counts[group] += 1
+        counts[group + "_pass"] += passed
+        counts[group + "_yes"] += not passed and reply.strip().rstrip(".").casefold() == yes
+    require(counts["logic"] == 4 and counts["other"] == 41, "negative questions")
+    return dict(counts)
+
+
 def trial(root, key, size, seed, control, flags, replay, streams):
     folder = root / f"{key}-{size}{seed}"
     run = audit(folder, size, seed, "full", (key,), streams)
@@ -65,7 +82,12 @@ def trial(root, key, size, seed, control, flags, replay, streams):
         detail["base_mix"] = control["mix"]
         detail["raw_mix"] = [mean(e["mix"]) for e in d["models"][key]["scores"]]
         detail["scale"] = [e["mix_scale"] for e in d["models"][key]["scores"]]
-    answers = score(common.read_json(folder / f"{key}.json"))[1]
+    raw = common.read_json(folder / f"{key}.json")
+    answers = score(raw)[1]
+    detail["negative"] = {key: negatives(raw["answers"], answers)}
+    for arm in CONTROLS:
+        saved = common.read_json(root / control["job"] / f"{arm}.json")
+        detail["negative"][arm] = negatives(saved["answers"], flags[arm])
     delta = {}
     for arm in CONTROLS:
         base = control["values"][arm]
@@ -74,6 +96,11 @@ def trial(root, key, size, seed, control, flags, replay, streams):
         require(change["gained"] - change["lost"] == change["all"], key)
         require(change["core_gained"] - change["core_lost"] == change["bench"], key)
         delta[arm] = change
+    skills = sorted({q["skill"] for q in cases()})
+    detail["by_skill"] = {k: values[k] - control["values"]["packed"][k] for k in skills}
+    require(sum(detail["by_skill"].values()) == delta["packed"]["all"], key)
+    detail["chat_change"] = [a["probe"] - b["probe"] for a, b in zip(
+        run["curves"][key], control["curves"]["packed"], strict=True)]
     prefix = {a: calibration(d, key, field) for a, field in (("q", "calibration"), ("packed", "packed_calibration"))}
     return dict(source=d["source"], seed=seed, size=size, arm=key, values=values, changes=delta, prefix=prefix,
                 probe=[x["probe"] for x in run["curves"][key]], **detail)
@@ -124,8 +151,36 @@ def coefficients(runs):
                   "Change vs Value"], rows)
 
 
+def breakdown(runs):
+    counts = Counter(q["skill"] for q in cases())
+    columns = [(s, k) for s in LARGE for k in VALUE_TRIALS]
+    headings = [f"{s.upper()} {LABELS[k]}" for s, k in columns]
+    rows = []
+    for skill, n in counts.most_common():
+        row = [f"{skill} /{n}"]
+        for size, key in columns:
+            changes = [r["by_skill"][skill] for r in runs if r["size"] == size and r["arm"] == key]
+            row.append(f"{mean(changes):+.1f}" if changes else "–")
+        rows.append(row)
+    return table(["Check family", *headings], rows)
+
+
+def negative_table(runs):
+    rows = []
+    for arm, label in LABELS.items():
+        # A given baseline was shared by all three candidates.
+        pairs = {(r["size"], r["seed"]): r["negative"][arm] for r in runs if arm in r["negative"]}
+        if not pairs:
+            continue
+        counts = sum((Counter(item) for item in pairs.values()), Counter())
+        rows.append([label, len(pairs), *[f"{counts[group + suffix]} / {counts[group]}"
+                                         for group in ("logic", "other") for suffix in ("_pass", "_yes")]])
+    return table(["Decoder", "Runs", "Logic passed", "Logic answered yes", "Other passed", "Other answered yes"], rows)
+
+
 def report(runs):
     quality, paired, phases, skills, seeds = [], [], [], [], []
+    progress = []
     for key in VALUE_TRIALS:
         group = [r for r in runs if r["arm"] == key]
         for size in (*LARGE, "all"):
@@ -142,6 +197,7 @@ def report(runs):
                            *[sum(r["changes"]["packed"][m] > 0 for r in rows) for m in ("probe", "all")]])
             if size == "all":
                 continue
+            progress.append([label, *[f"{mean(r['chat_change'][i] for r in rows):+.2f}" for i in range(10)]])
             phases.append([label, *[f"{mean(r['probe'][i] for r in rows):.2f}%" for i in (0, 4, 8)],
                            f"{mean(r['before_chat'] for r in rows):.2f}%",
                            f"{mean(r['probe'][-1] for r in rows):.2f}%",
@@ -177,6 +233,9 @@ def report(runs):
         "layers at the end of training. Chat training and the last text epoch have separate measurements.",
         table(["Size · variant", "Epoch 1", "Epoch 5", "Epoch 9", "Epoch 10 before chat", "After chat",
                "Chat gain, pp", "Mean mix"], phases),
+        "### Exact chat differences from Packed by epoch",
+        "Entries are percentage points. Epoch 10 includes the chat phase for both models.",
+        table(["Size · variant", *range(1, 11)], progress),
         "## Did the multiplier reduce the first-layer contribution?",
         "The effective coefficient multiplies the learned scalar by the scheduled multiplier. "
         "Scalars are unconstrained. Each cell averages over later layers and seeds. "
@@ -186,6 +245,19 @@ def report(runs):
         "## Changes in passed checks from Packed",
         "Each column shows the mean difference on the indicated subset. The subsets overlap.",
         table(["Size · variant", *METRICS.values()], skills),
+        "### All check families",
+        "Each check belongs to exactly one row. The numbers are mean passes gained or lost relative to "
+        "Packed, rounded independently. The chat family here uses first-line checks, while the held-out "
+        "chat metric above requires exact whole answers.",
+        breakdown(runs),
+        "### Answering yes when the reference says no",
+        "Exploratory breakdown after seeing the logic results. There are four negative checks on the same "
+        "logic story in different languages and another 41 checks where the only accepted answer is the "
+        "negative word in the question language. Passed uses the regular grader. Answered yes counts failed "
+        "replies equal to the corresponding affirmative word after ignoring case, spaces around the reply "
+        "and trailing periods. Counts pool repeated questions across runs. They are descriptive and cannot "
+        "establish a general reasoning deficit.",
+        negative_table(runs),
         "## Per-seed scores",
         "Differences compare against Packed on the same size and seed. Gained and lost count individual "
         "checks that changed outcome out of 881.",

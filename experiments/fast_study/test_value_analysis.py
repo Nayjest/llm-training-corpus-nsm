@@ -3,9 +3,9 @@
 from copy import deepcopy
 import unittest
 
-from experiments.fast_study.analyze import LARGE, PARAMETERS, RESULTS
+from experiments.fast_study.analyze import LARGE, PARAMETERS, RESULTS, cases
 from experiments.fast_study.run import CONTROLS, ROOT, VALUE_TRIALS
-from experiments.fast_study.value_analysis import check_trial, eligible, expected_parameters
+from experiments.fast_study.value_analysis import check_trial, eligible, expected_parameters, negatives
 from training import common
 from training.cloud import config
 
@@ -22,6 +22,14 @@ class TrialAuditTests(unittest.TestCase):
                 self.assertEqual(run["languages"], ["en", "es", "pl", "uk"])
                 items.append((arm, size, int(seed)))
         self.assertCountEqual(items, [(k, s, i) for k in VALUE_TRIALS for s in LARGE for i in range(3)])
+
+    def test_negative_checks(self):
+        yes = {"en": "Yes.", "es": "Sí.", "pl": "Tak.", "uk": "Так."}
+        replies = [yes[q["lang"]] for q in cases()]
+        counts = negatives(replies, [False] * len(replies))
+        self.assertEqual((counts["logic_yes"], counts["other_yes"]), (4, 41))
+        counts = negatives(replies, [True] * len(replies))
+        self.assertEqual(counts["other_yes"], 0)
 
     def test_decision_is_joint(self):
         rows = [dict(arm=VALUE_TRIALS[0], size=s, seed=i, changes={"packed": {"all": 1, "probe": .2}},
