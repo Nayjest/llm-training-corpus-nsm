@@ -1,9 +1,9 @@
 - type: about
-  split: probe
+  split: train
   layer: 0
   text: |-
-    > dlaczego zebra ma paski
-    < Ja tego nie wiem.
+    > dlaczego cytryna jest kwaśna
+    < Nie wiem tego.
 - type: all_in_the_box
   split: train
   layer: 2
@@ -235,15 +235,15 @@
   split: train
   layer: 2
   text: |-
-    > opowiedz mi o górach
-    < Bardzo duże miejsce, gdzie ziemia jest bardzo wysoko. To jest wyżej niż wszystkie miejsca blisko tego miejsca. Ludzie mogą to widzieć, kiedy są daleko od tego.
-    Kuba czyta każdego dnia i zna francuski. Ada nie potrafi mówić po francusku.
-    > kto z nich mówi po frrancusku
-    < Kuba.
-    > Czy on czyta codziennie?
+    > Co znaczy „kopia”?
+    < Coś, co ktoś zrobił, żeby było takie samo jak inna rzecz.
+    Wirginia Kiljańska śpiewa w chórze i ma w domu psa. Iwonna nie ma psa.
+    > cyzj to pies
+    < Pani Kiljańskiej.
+    > Czy ona śpiewa w chórze?
     < Tak.
-    > Dziś jest sobota. Jaki dzień będzie za sześć dni?
-    < Piątek.
+    > O co zapytałem najpierw?
+    < Najpierw zapytałeś: „Co znaczy «kopia»?”
 - type: cook_soup
   split: valid
   layer: 4
@@ -2012,8 +2012,9 @@
   split: train
   layer: 2
   text: |-
-    > W jakim języku jest „Bo pies chciał iść na spacer”?
-    < Po polsku.
+    > Możesz to przetłumaczyć na ukraiński?
+    Klemens miał dziewięć lalek. Platon miał dziesięć lalek.
+    < Клеменс мав дев'ять ляльок. Платон мав десять ляльок.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -2084,6 +2085,12 @@
     < Contenta.
     > A dlaczego?
     < Porque la abuela le dio la zanahoria a Marcelina.
+- type: vocabulary
+  split: valid
+  layer: 1
+  text: |-
+    > Jak odmienia się słowo „zapytanie”?
+    < Zapytanie, zapytania, zapytaniu, zapytanie, zapytaniem, o zapytaniu; w liczbie mnogiej: zapytania, zapytań, zapytaniom, zapytania, zapytaniami, o zapytaniach.
 - type: wake_child
   split: train
   layer: 5
