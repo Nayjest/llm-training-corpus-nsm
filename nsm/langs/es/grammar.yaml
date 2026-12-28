@@ -870,7 +870,7 @@
     first: ["¿Quién de {they} nació primero?", "¿Quién de {they} tiene más años?", "¿Quién nació primero?"]
     last: ["¿Quién de {they} nació el último?", "¿Quién de {they} tiene menos años?", "¿Quién nació el último?"]
     was_before: ["¿Nació {a[nom]} antes que {b[nom]}?", "¿Es {a[nom]} {older} que {b[nom]}?", "¿{a[nom]} {born} antes que {b[nom]}?"]
-    kin_is: ["{a[nom]} es {the} {kin[nom]} de {b[nom]}.", "{the} {kin[nom]} de {b[nom]} es {a[nom]}.", "{b[nom]} es {the_b} {inv[nom]} de {a[nom]}."]
+    kin_is: ["{a[nom]} es {the} {kin[nom]} de {b[nom]}.", "{a[nom]} es {kin[nom]} de {b[nom]}.", "{the} {kin[nom]} de {b[nom]} es {a[nom]}.", "{b[nom]} es {the_b} {inv[nom]} de {a[nom]}."]
     kin_ask: ["¿Qué es {a[nom]} de {b[nom]}?", "¿Qué parentesco tiene {a[nom]} con {b[nom]}?", "Dime qué es {a[nom]} de {b[nom]}."]
     kin_answer: "Su {kin[nom]}."
     kin_yesno: ["¿Es {a[nom]} {the} {kin[nom]} de {b[nom]}?", "¿{a[nom]} es {the} {kin[nom]} de {b[nom]}?", "¿Es verdad que {a[nom]} es {the} {kin[nom]} de {b[nom]}?"]
@@ -879,7 +879,7 @@
     # and how two kinds of fact are joined
     before_tail: ["antes que {b[nom]}", "{older} que {b[nom]}", "antes de {b[nom]}"]
     after_tail: ["después que {b[nom]}", "{younger} que {b[nom]}", "después de {b[nom]}"]
-    kin_tail: ["{the} {kin[nom]} de {b[nom]}", "", ""]
+    kin_tail: ["{the} {kin[nom]} de {b[nom]}", "{kin[nom]} de {b[nom]}", "", ""]
     list: y
     joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     kin:

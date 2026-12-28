@@ -1355,8 +1355,8 @@ def abouting(lang: Language) -> list[str]:
              if len(unknown) != about.WHY_UNKNOWN else [])
     gaps += [f"about {key}: no {t}" for key in ("does", "not_does") for t in science.TRAITS
              if t not in g[key]]
-    gaps += [f"about country: does not say {{{slot}" for slot in ("country", "continent", "city", "language")
-             if "{" + slot not in g["country"]]
+    gaps += [f"about country: «{form}» does not say {{{slot}" for form in about.variant_list(g["country"])
+             for slot in ("country", "continent", "city", "language") if "{" + slot not in form]
     gaps += [f"geography countries {c}: no {g['country_case']} form" for c, forms in
              lang.geography.get("countries", {}).items() if g["country_case"] not in forms]
     return gaps
@@ -1418,23 +1418,38 @@ def relating(lang: Language) -> list[str]:
     gaps = [f"relation {key}: missing" for key in (*slots, "born", "kin") if key not in table]
     if gaps:
         return gaps
+    # a template may be a list of forms, a question's form with its own
+    # answer: each slot is in some form of it
+    def said(entry) -> str:
+        return " ".join(said(x) for x in entry) if isinstance(entry, list) else entry
+
     gaps += [f"relation {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
-             for slot in wanted.split() if slot not in table[key]]
+             for slot in wanted.split() if slot not in said(table[key])]
     gaps += [f"relation born: no {g}" for g in "mf" if g not in table["born"]]
     used: dict[str, set[str]] = {}
-    for key in slots:
-        for m in re.finditer(r"\{(\w+)\[(\w+)\]", table[key]):
+    for key in (*slots, "before_tail", "after_tail", "kin_tail"):
+        for m in re.finditer(r"\{(\w+)\[(\w+)\]", said(table.get(key, ""))):
             used.setdefault(m.group(1), set()).add(m.group(2))
+        # a person's facts share a form, so each form has its tail
+        if key.endswith("_tail") and key in table:
+            whole = table[key.removesuffix("_tail") if key != "kin_tail" else "kin_is"]
+            if len(relation.forms(table[key])) != len(relation.forms(whole)):
+                gaps.append(f"relation {key}: not one for each form")
+            gaps += [f"relation {key}: form {k} must join" for k in range(relation.JOINED)
+                     if not relation.form(table[key], k)]
+    gaps += [f"relation {word}: no {g}" for key in slots for word in ("older", "younger")
+             if "{" + word + "}" in said(table[key]) for g in "mf" if g not in table.get(word, {})]
     for what in relation.RELATIONS:
         for g in "mf":
             forms = table["kin"].get(what, {}).get(g)
             if not isinstance(forms, dict):
                 gaps.append(f"relation kin {what}: no {g}")
                 continue
-            for via, said in ([(v, forms.get(f"via_{v}")) for v in "mf"] if "via_m" in forms
-                              else [("", forms)]):
+            for via, known_forms in ([(v, forms.get(f"via_{v}")) for v in "mf"] if "via_m" in forms
+                                     else [("", forms)]):
                 gaps += [f"relation kin {what} {g}{' via ' + via if via else ''}: no {form}"
-                         for form in sorted(used.get("kin", ())) if form not in (said or {})]
+                         for form in sorted(used.get("kin", ()) | used.get("inv", ()))
+                         if form not in (known_forms or {})]
     gaps += name_forms(lang, "relation", used.get("a", set()) | used.get("b", set()))
     return gaps
 

@@ -940,7 +940,7 @@
     first: ["Kto z nich urodził się najwcześniej?", "Kto z nich jest najstarszy?", "Kto urodził się pierwszy?"]
     last: ["Kto z nich urodził się najpóźniej?", "Kto z nich jest najmłodszy?", "Kto urodził się ostatni?"]
     was_before: ["Czy {a[nom]} {born} wcześniej niż {b[nom]}?", "Czy {a[nom]} jest {older} od {b[gen]}?", "{a[nom]} {born} wcześniej niż {b[nom]}?"]
-    kin_is: ["{a[nom]} jest {kin[ins]} {b[gen]}.", "{kin[ins]} {b[gen]} jest {a[nom]}.", "{b[nom]} jest {inv[ins]} {a[gen]}."]
+    kin_is: ["{a[nom]} jest {kin[ins]} {b[gen]}.", "{a[nom]} jest dla {b[gen]} {kin[ins]}.", "{kin[ins]} {b[gen]} jest {a[nom]}.", "{b[nom]} jest {inv[ins]} {a[gen]}."]
     kin_ask: ["Kim {a[nom]} jest dla {b[gen]}?", "Kim jest {a[nom]} dla {b[gen]}?", "Powiedz, kim {a[nom]} jest dla {b[gen]}."]
     kin_answer: "{kin[ins]}."
     kin_yesno: ["Czy {a[nom]} jest {kin[ins]} {b[gen]}?", "{a[nom]} jest {kin[ins]} {b[gen]}?", "Czy to prawda, że {a[nom]} jest {kin[ins]} {b[gen]}?"]
@@ -949,7 +949,7 @@
     # and how two kinds of fact are joined
     before_tail: ["wcześniej niż {b[nom]}", "{older} od {b[gen]}", "przed {b[ins]}"]
     after_tail: ["później niż {b[nom]}", "{younger} od {b[gen]}", "{younger} niż {b[nom]}"]
-    kin_tail: ["{kin[ins]} {b[gen]}", "", ""]
+    kin_tail: ["{kin[ins]} {b[gen]}", "dla {b[gen]} {kin[ins]}", "", ""]
     list: i
     joined: {and: "{a} oraz {b}", but: "{a}, ale {b}"}
     kin:

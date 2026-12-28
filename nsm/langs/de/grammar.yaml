@@ -1039,13 +1039,14 @@
   relation:
     rule: "Antworte nur auf Grundlage dessen, was gesagt wurde: Wenn sich die Antwort daraus nicht ergibt, lautet sie „das wissen wir nicht“."
     born: {m: wurde, f: wurde}
+    the: {m: der, f: die}
     before: ["{a[nom]} {born} früher geboren als {b[nom]}.", "{a[nom]} ist älter als {b[nom]}.", "{a[nom]} {born} vor {b[dat]} geboren."]
     after: ["{a[nom]} {born} später geboren als {b[nom]}.", "{a[nom]} ist jünger als {b[nom]}.", "{a[nom]} {born} nach {b[dat]} geboren."]
     earlier: ["Wer wurde früher geboren: {a[nom]} oder {b[nom]}?", "Wer ist älter: {a[nom]} oder {b[nom]}?", "Sag mir, wer früher geboren wurde: {a[nom]} oder {b[nom]}."]
     first: ["Wer von ihnen wurde zuerst geboren?", "Wer von ihnen ist am ältesten?", "Wer von ihnen kam zuerst zur Welt?"]
     last: ["Wer von ihnen wurde zuletzt geboren?", "Wer von ihnen ist am jüngsten?", "Wer von ihnen kam zuletzt zur Welt?"]
     was_before: ["Wurde {a[nom]} früher als {b[nom]} geboren?", "Ist {a[nom]} älter als {b[nom]}?", "Wurde {a[nom]} vor {b[dat]} geboren?"]
-    kin_is: ["{a[nom]} ist {b[gen]} {kin[nom]}.", "{b[gen]} {kin[nom]} ist {a[nom]}.", "{b[nom]} ist {a[gen]} {inv[nom]}."]
+    kin_is: ["{a[nom]} ist {b[gen]} {kin[nom]}.", "{a[nom]} ist {the} {kin[nom]} von {b[dat]}.", "{b[gen]} {kin[nom]} ist {a[nom]}.", "{b[nom]} ist {a[gen]} {inv[nom]}."]
     kin_ask: ["Wie ist {a[nom]} mit {b[dat]} verwandt?", "In welcher Beziehung steht {a[nom]} zu {b[dat]}?", "Sag mir, wie {a[nom]} mit {b[dat]} verwandt ist."]
     kin_answer: "{a[nom]} ist {b[gen]} {kin[nom]}."
     kin_yesno: ["Ist {a[nom]} {b[gen]} {kin[nom]}?", "{a[nom]} ist {b[gen]} {kin[nom]}, oder?", "Stimmt es, dass {a[nom]} {b[gen]} {kin[nom]} ist?"]
@@ -1054,7 +1055,7 @@
     # and how two kinds of fact are joined
     before_tail: ["früher als {b[nom]}", "älter als {b[nom]}", "vor {b[dat]}"]
     after_tail: ["später als {b[nom]}", "jünger als {b[nom]}", "nach {b[dat]}"]
-    kin_tail: ["{b[gen]} {kin[nom]}", "", ""]
+    kin_tail: ["{b[gen]} {kin[nom]}", "{the} {kin[nom]} von {b[dat]}", "", ""]
     list: und
     joined: {and: "{a} und {b}", but: "{a}, aber {b}"}
     kin:
