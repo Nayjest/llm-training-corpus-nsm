@@ -154,10 +154,10 @@ def _words(code: str) -> dict[str, str]:
     and one in another script than most of its words («ASCII»)."""
     from nsm.core.about import _script
     said = {e.id: e.word for e in meaning.entries(code) if e.index == 0}
-    shared = {w for w in said.values() if list(said.values()).count(w) > 1}
+    counts = Counter(said.values())
     main = Counter(x for w in said.values() for x in _script(w)).most_common(1)[0][0]
     return {card: w for card, w in said.items()
-            if w not in shared and _script(w) <= {main} and card not in OWN}
+            if counts[w] == 1 and _script(w) <= {main} and card not in OWN}
 
 
 @cache
@@ -172,21 +172,30 @@ def _explained(code: str) -> dict[str, str]:
 
 def worded(lang: Language) -> list[tuple[Translation, str]]:
     """The records with no text, in a fixed order: `WORDED` of each shape."""
-    others = [c for c in Language.available() if c != lang.code]
+    codes = Language.available()
+    others = [c for c in codes if c != lang.code]
     spec, named = lang.translate, lang.translate["languages"]
+    # Many draws use the same pair of dictionaries. Keep the sorted order
+    # so the same random index still chooses the same card.
+    @cache
+    def candidates(source: str, target: str, shape: str) -> list[str]:
+        common = _words(source).keys() & _words(target).keys()
+        if shape == "means":
+            common.intersection_update(_explained(target))
+        return sorted(common)
+
     out = []
     for shape, n in WORDED.items():
         for i in range(n):
             rng = random.Random(f"translate/{lang.code}/{shape}/{i}")
             other = others[i % len(others)]
             if shape == "which":
-                text, t = _which(lang, rng, i)
+                text, t = _which(lang, rng, i, codes[i % len(codes)])
                 out.append((t, text))
                 continue
             source, target = ((lang.code, other) if shape == "word" and (i // len(others)) % 2 == 0
                               else (other, lang.code))
-            common = sorted(set(_words(source)) & set(_words(target))
-                            & (set(_explained(target)) if shape == "means" else set(_words(target))))
+            common = candidates(source, target, shape)
             card = common[rng.randrange(len(common))]
             w, w_target = _words(source)[card], _words(target)[card]
             asked = named[target] if shape == "word" else named[source]
@@ -201,29 +210,28 @@ def worded(lang: Language) -> list[tuple[Translation, str]]:
     return out
 
 
-def which_sentences(t: Translation) -> list[str]:
+def which_sentences(t: Translation, drawn: Scene | None = None) -> list[str]:
     """The sentences of a scene a `which` record may ask of: its questions
     and answers of three words or more, with no quotes, told in the
     language asked about of that language's own people."""
     said = _languages()[t.source]
-    told = names.rename(said, said.render(scene(t), rng=random.Random(f"{t.seed}/told")),
+    told = names.rename(said, said.render(drawn or scene(t), rng=random.Random(f"{t.seed}/told")),
                         random.Random(f"{t.seed}/names"))
     return [x for q, a in pairs(told) for x in (q, a) if len(x.split()) >= SHORTEST and _quotable(x)]
 
 
-def _which(lang: Language, rng: random.Random, i: int) -> tuple[str, Translation]:
-    codes = Language.available()
-    code = codes[i % len(codes)]
+def _which(lang: Language, rng: random.Random, i: int, code: str) -> tuple[str, Translation]:
     sentences: list[str] = []
     while not sentences:          # a scene of one bare question asks nothing of three words, or names money
         token = rng.getrandbits(64)
         t = Translation(code, lang.code, "which", pick(str(token), _scenarios(code, code)),
                         f"translate/{lang.code}/which/{i}/{token}", frozenset(), frozenset(),
                         f"translate:which:{i}")
-        sentences = [] if owned(scene(t)) else which_sentences(t)
+        drawn = scene(t)
+        sentences = [] if owned(drawn) else which_sentences(t, drawn)
     s = sentences[rng.randrange(len(sentences))]
     t = Translation(t.source, t.target, t.shape, t.scenario, t.seed,
-                    frozenset(world_ids(scene(t))) | {"chat:translate"}, frozenset(), t.draw)
+                    frozenset(world_ids(drawn)) | {"chat:translate"}, frozenset(), t.draw)
     said = capitalized(lang.translate["languages"][code]["in"]) + "."
     return f"> {_said(rng.choice(lang.translate['which']).format(s=s), s)}\n< {said}", t
 
@@ -304,7 +312,7 @@ def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, s
     rng = random.Random(f"crossed/{key}")
     if rng.randrange(100) >= CROSSED and not always:
         return None
-    others = [c for c in Language.available() if c != lang.code and tells(c)]
+    others = [c for c in _languages() if c != lang.code and tells(c)]
     if not others:
         return None
     other = _languages()[rng.choice(others)]

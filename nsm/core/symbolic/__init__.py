@@ -234,8 +234,12 @@ def canonical_key(r: Record) -> str:
 def is_fact(kind: str, draws: int = 3000) -> bool:
     """A table of facts: at most `FACT_LIMIT` problems in `draws` draws."""
     rng = random.Random(0)
-    seen = {canonical_key(_built(kind, rng, rng.randrange(1 << 20))) for _ in range(draws)}
-    return len(seen) <= FACT_LIMIT
+    seen = set()
+    for _ in range(draws):
+        seen.add(canonical_key(_built(kind, rng, rng.randrange(1 << 20))))
+        if len(seen) > FACT_LIMIT:
+            return False
+    return True
 
 
 def is_test(r: Record) -> bool:

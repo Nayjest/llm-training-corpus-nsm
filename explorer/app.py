@@ -25,7 +25,7 @@ from markupsafe import Markup, escape
 from explorer import graph_data
 from explorer.graph_pages import router as graph_router
 from nsm import audit, validate
-from nsm.concepts import Concepts, usage
+from nsm.concepts import loaded, usage
 from nsm.core import meaning, yamlio
 from nsm.core.plan import PACKS
 from nsm.core.realize import Language
@@ -85,7 +85,7 @@ def concepts_core():
     """(Concepts, usage sample), computed once: the sample draws 40 scenes of
     every scenario, so it is not instant.
     """
-    concepts = Concepts.load()
+    concepts = loaded()
     return concepts, usage(concepts)
 
 
@@ -194,7 +194,7 @@ def world_reverse() -> dict[str, list[str]]:
     """
     from collections import defaultdict
 
-    concepts = Concepts.load()
+    concepts = loaded()
     rev: dict[str, list[str]] = defaultdict(list)
     for wid in [*concepts.world, *[c for c in concepts.cards if c not in concepts.world]]:
         for item in concepts.says(wid) or ():
@@ -621,7 +621,7 @@ def grammar(request: Request):
     preds = dict.fromkeys(p for table in tables for p in table)   # file order
     rows = [(pred, [[t] if isinstance(t := table.get(pred, []), str) else t
                     for table in tables]) for pred in preds]
-    concepts = Concepts.load()
+    concepts = loaded()
     by_pred: dict[str, list[str]] = {}
     for item, wids in world_reverse().items():
         for wid in wids:
@@ -663,13 +663,13 @@ def checks(request: Request, run: str = ""):
 @cache
 def lemma_cards() -> dict[str, str]:
     """Ukrainian lexicon lemma -> concept card id, for words a card claims."""
-    concepts = Concepts.load()
+    concepts = loaded()
     return {lemma: c.id for c in concepts.cards.values() for lemma in c.lexicon}
 
 
 @cache
 def prime_order() -> dict[str, int]:
-    return {prime: i for i, prime in enumerate(Concepts.load().primes)}
+    return {prime: i for i, prime in enumerate(loaded().primes)}
 
 
 @app.get("/dictionary")

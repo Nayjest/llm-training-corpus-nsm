@@ -52,6 +52,8 @@ SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
 CLAUSE, SUBJECT_MARK, FINITE, TAIL = "\ue010\ue011", "\ue012\ue013", "\ue014\ue015", "\ue016\ue017"
 INVERT, FINAL = "⇄", "⇥"
 MARKS = CLAUSE + SUBJECT_MARK + FINITE + TAIL + INVERT + FINAL
+ORDER_MARK = re.compile(f"[{MARKS}]")
+REMOVE_MARKS = str.maketrans("", "", MARKS)
 INNER_CLAUSE = re.compile(f"([{INVERT}{FINAL}]?){CLAUSE[0]}([^{CLAUSE}]*){CLAUSE[1]}")
 # where a clause ends for its verb's tail: a quote is none, as direct
 # speech follows a colon and a quoted name stays inside its clause:
@@ -1429,15 +1431,17 @@ class Language:
         the finite verb goes before the subject ("Dann hob er…", "Hat er…?"),
         after FINAL to the very end, a particle glued to it ("…, weil er
         den Ball aufhob"). Then the marks go."""
-        while True:
-            done = INNER_CLAUSE.sub(self._clause_ordered, text)
-            if done == text:
-                break
-            text = done
-        text = text.translate({ord(c): None for c in MARKS})
+        if ORDER_MARK.search(text):
+            while True:
+                done = INNER_CLAUSE.sub(self._clause_ordered, text)
+                if done == text:
+                    break
+                text = done
+            text = text.translate(REMOVE_MARKS)
         # a form said outside a verb slot keeps its words in place
-        text = re.sub(r" ?~\+?", " ", text)
-        return SPACE_BEFORE_MARK.sub("", " ".join(text.split(" "))).replace("  ", " ")
+        if "~" in text:
+            text = re.sub(r" ?~\+?", " ", text)
+        return SPACE_BEFORE_MARK.sub("", text).replace("  ", " ")
 
     def _clause_ordered(self, match: re.Match) -> str:
         """One clause of a template. A template with two verbs («rief an
@@ -1446,7 +1450,7 @@ class Language:
         connective's order is the first one's."""
         how, body = match.group(1), match.group(2)
         # the clause opens its sentence: the verb put first takes the capital
-        before = match.string[:match.start()].translate({ord(c): None for c in MARKS}).rstrip()
+        before = match.string[:match.start()].translate(REMOVE_MARKS).rstrip()
         first = not before or before[-1] in ".!?\n«„“\"" or before.endswith(("> ", "< "))
         verbs = [m.start() for m in re.finditer(FINITE[0], body)]
         cuts = []
@@ -1583,7 +1587,10 @@ class Language:
         for pattern, replacement, guard in rules:
             if guard:
                 for clause in guard:
-                    if not any(word in text for word in clause):
+                    if len(clause) == 1:
+                        if clause[0] not in text:
+                            break
+                    elif not any(map(text.__contains__, clause)):
                         break
                 else:
                     text = pattern.sub(replacement, text)
