@@ -1,9 +1,9 @@
-# Qwen3-style decoder, size M, on qwen3-s-c-fast's data, step for step: the size axis
+# Value + Gated Attention decoder, size M, on qwen3-s-c-fast's data, step for step: the size axis
 # of the curve of abilities against training time, at about 1.4 times S's time.
 name = "qwen3-m-c-fast"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 384
 layers = 8
 heads = 6

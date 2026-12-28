@@ -183,7 +183,7 @@ def build(cfg, vocab, eos, seed, arm):
         raise ValueError(f"Unknown arm {arm}")
     m = cfg["model"]
     scale = 4. if arm in ("q4", "value") else 1.
-    ref = build_qwen({"model": dict(m, logit_scale=scale, backend="native")}, vocab, eos, seed)
+    ref = build_qwen({"model": dict(m, arch="qwen3", logit_scale=scale, backend="native")}, vocab, eos, seed)
     if arm in ("q", "q4"):
         return ref
     conf = ValueConfig(

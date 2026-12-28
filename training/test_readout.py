@@ -1,4 +1,4 @@
-"""The 4XS readout changes training while preserving native Qwen3 checkpoints."""
+"""The 4XS readout changes training while preserving the trained architecture."""
 
 import tempfile
 import tomllib
@@ -7,10 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import torch
-from transformers import Qwen3ForCausalLM
 
 from training import common, train
-from training.model import build, export, logit_scale, scale_readout, sizes
+from training.model import build, export, load_model, logit_scale, scale_readout, sizes
 from training.train import optimizer_of
 
 
@@ -62,7 +61,7 @@ class Readout(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for name in ("best", "final"):
                 export(net, Path(d) / name)
-                loaded = Qwen3ForCausalLM.from_pretrained(Path(d) / name)
+                loaded = load_model(Path(d) / name)
                 self.assertIs(loaded.lm_head.weight, loaded.model.embed_tokens.weight)
                 torch.testing.assert_close(loaded.model.norm.weight, before * 4)
                 torch.testing.assert_close(loaded(ids).logits, expected)

@@ -1,10 +1,10 @@
-# Qwen3-style decoder, size M, variant C of docs/proposals/chat.md §8 as the runs on
+# Value + Gated Attention decoder, size M, variant C of docs/proposals/chat.md §8 as the runs on
 # datasets 0.17.0 had it (2026-12-21): 10 epochs, no skills recipe. Kept so a later
 # release is trained the same way (docs/proposals/translation.md §7).
 name = "qwen3-m-c-e10"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 384
 layers = 8
 heads = 6

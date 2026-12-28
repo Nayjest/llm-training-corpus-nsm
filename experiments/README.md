@@ -555,7 +555,7 @@ are optimiser steps at batch 256.
   for ten epochs and a 5% chat phase on three seeds. Packed processed
   32.9% more text targets per second than native Qwen3. Their mean exact
   chat accuracies were 75.70% and 75.87%, with 352.0 and 352.6 passes
-  out of 881. Keep Packed for training at all sizes. Mixing first-layer
+  out of 881. Packed was adopted after this study. Mixing first-layer
   values into later layers led Packed early at every size. At L it
   gained 0.88 percentage points and 25.0 checks by the end. At S and
   M it lost 0.45 and 1.62 points. Parallel lost chat accuracy in all
@@ -609,8 +609,11 @@ are optimiser steps at batch 256.
   on average). At S the gates gained 1.22 points but lost six checks.
   Halving the multiplier late left an effective coefficient of 0.726
   at M, close to the original 0.766, because the learned scalars grew.
-  Keep Packed at all sizes. The [tables](fast_study/value_results.md)
-  separate exact answers, first-line checks and short timing comparisons.
+  The [tables](fast_study/value_results.md) separate exact answers,
+  first-line checks and short timing comparisons. The
+  [current trainer](../training/README.md#value--gated-attention)
+  adopts Gated across sizes on the strength of the pooled results,
+  despite missing the original criterion at S and M.
 
 ## Rules for every experiment
 
@@ -721,8 +724,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
-   is complete (F41). Next, compare Packed, Gated and Gated with an
-   upper bound on the effective first-layer coefficient after epoch
-   five on 0.24.0. Include paired yes and no questions on the same
+   is complete (F41). Next, evaluate the new Gated default against
+   `--legacy-qwen3` on the current release with the full skills
+   recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
    recipe and parameter budget across candidates at each size.

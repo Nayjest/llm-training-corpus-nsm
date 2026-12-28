@@ -1,6 +1,6 @@
 """Publish to the Hugging Face Hub, privately: a run's weights, or a version of the datasets.
 
-    python -m training.publish <run> [<run> ...]    # final/ and best/ to Nayjest/nsm-lm/<run>/
+    python -m training.publish <run> [<run> ...]    # final/ and any best/ to Nayjest/nsm-lm/<run>/
     python -m training.publish --dataset            # datasets/ to Nayjest/nsm-corpus, tagged v<version>
 
 The token is read from training/.env (HF_TOKEN). Where a run's weights
@@ -20,25 +20,29 @@ MODEL_REPO = "Nayjest/nsm-lm"
 DATA_REPO = "Nayjest/nsm-corpus"
 MODEL_CARD = """# nsm-lm
 
-Small language models trained on the NSM corpus (llm-training-corpus-nsm),
-one folder per run: `<run>/final/` is the model after the last epoch,
-`<run>/best/` the epoch with the lowest valid loss, `<run>/run.json`
-everything about the run. Each folder loads with
-`Qwen3ForCausalLM.from_pretrained(repo, subfolder="<run>/final")`.
+Small language models trained on the NSM corpus (llm-training-corpus-nsm).
+Each run has final weights in `<run>/final/` and training details in
+`<run>/run.json`. When available, `<run>/best/` contains the checkpoint
+with the lowest validation loss.
 
-A run whose tokenizer carries a `chat_template` (its
-`generation_config.json` lists `<|end|>` and `<|endoftext|>` as stop
-ids) chats with plain transformers, no other code:
+Use `training.model.load_model` from the training repository for both
+Qwen3 and Value + Gated Attention. It reads the checkpoint type and uses the matching
+local implementation. Run the example from the repository root with its
+training dependencies installed and access to this private model repository.
+Choose a checkpoint with a chat template. Its generation settings stop
+at either `<|end|>` or `<|endoftext|>`.
 
 ```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-where = dict(pretrained_model_name_or_path="Nayjest/nsm-lm", subfolder="<run>/final")
-tok = AutoTokenizer.from_pretrained(**where)
-model = AutoModelForCausalLM.from_pretrained(**where)
+from transformers import PreTrainedTokenizerFast
+from training.model import load_model
+
+repo, folder = "Nayjest/nsm-lm", "<run>/final"
+tok = PreTrainedTokenizerFast.from_pretrained(repo, subfolder=folder)
+model = load_model(repo, subfolder=folder).eval()
 messages = [{"role": "user", "content": "Kate had a cat. She gave it to Tom.\\nWho has the cat?"}]
-ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt")
-out = model.generate(ids, max_new_tokens=60, do_sample=False)
-print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
+inputs = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt", return_dict=True)
+out = model.generate(**inputs, max_new_tokens=60, do_sample=False)
+print(tok.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 """
 
@@ -56,7 +60,7 @@ def generation_config(folder: Path) -> dict | None:
     tok, cfg = folder / "tokenizer.json", folder / "tokenizer_config.json"
     if not tok.exists() or not cfg.exists():
         return None
-    if not json.loads(cfg.read_text("utf-8")).get("chat_template"):
+    if not (folder / "chat_template.jinja").is_file() and not json.loads(cfg.read_text("utf-8")).get("chat_template"):
         return None
     ids = {t["content"]: t["id"] for t in json.loads(tok.read_text("utf-8")).get("added_tokens", [])}
     if END not in ids or EOS not in ids:
@@ -65,13 +69,18 @@ def generation_config(folder: Path) -> dict | None:
 
 
 def publish_run(hf, run: str) -> None:
+    root = CHECKPOINTS / run
+    if not (root / "final").is_dir():
+        raise SystemExit(f"no final weights for {run}")
+    # Standalone chat phases only export final weights.
+    exports = ["final", "best"] if (root / "best").is_dir() else ["final"]
     hf.create_repo(MODEL_REPO, repo_type="model", private=True, exist_ok=True)
     files = hf.list_repo_files(MODEL_REPO)
     if "README.md" not in files:
         hf.upload_file(path_or_fileobj=MODEL_CARD.encode("utf-8"), path_in_repo="README.md", repo_id=MODEL_REPO,
                        commit_message="README")
-    for weights in ("final", "best"):
-        folder = CHECKPOINTS / run / weights
+    for weights in exports:
+        folder = root / weights
         gc = generation_config(folder)
         if gc:
             write_json(folder / "generation_config.json", gc)
@@ -81,7 +90,7 @@ def publish_run(hf, run: str) -> None:
                           repo_id=MODEL_REPO, commit_message=f"{run}: run.json")
     revision = done.oid if hasattr(done, "oid") else str(done)
     write_json(RUNS / run / "weights.json", {"repo": MODEL_REPO, "folder": run, "revision": revision,
-                                            "files": ["final", "best", "run.json"], "private": True})
+                                            "files": [*exports, "run.json"], "private": True})
     print(f"{run} → {MODEL_REPO}/{run} @ {revision[:12]}")
 
 

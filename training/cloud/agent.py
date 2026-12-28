@@ -177,6 +177,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         return ["bash", "-c", run["command"]], env
     command = [sys.executable, "-u", "-m", "training.train", run["config"], "--seed", str(run["seed"]),
                "--resume", "--save-minutes", str(queue["save_minutes"])]
+    if run.get("legacy_qwen3"):
+        command.append("--legacy-qwen3")
     if run.get("backend"):
         command += ["--backend", run["backend"]]
     if run.get("epochs"):

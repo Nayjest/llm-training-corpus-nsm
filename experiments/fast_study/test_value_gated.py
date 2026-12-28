@@ -8,6 +8,7 @@ import torch.nn.functional as F
 from experiments.fast_study.model import build
 from experiments.fast_study.structural import transform
 from experiments.fast_study.test_structural import recipe
+from training.model import build as production_model
 from training.train import optimizer_of
 
 
@@ -16,6 +17,26 @@ def candidate(seed=7):
 
 
 class ValueGatedTests(unittest.TestCase):
+    def test_production_matches_the_measured_candidate(self):
+        # Also compare gradients through the shared value tensor and per-head gates.
+        for size in ("4xs", "s-c-e10", "m-c-e10", "l-c-e10"):
+            with self.subTest(size=size):
+                cfg = recipe(size)
+                actual = production_model(cfg, 256, 0, 7)
+                study = transform(build(cfg, 256, 0, 7, "value1"), "value_gated")
+                torch.testing.assert_close(actual.state_dict(), study.state_dict(), rtol=0, atol=0)
+                ids = torch.tensor([[0, 3, 10, 4, 8]])
+                if size == "4xs":
+                    for model in (actual, study):
+                        opt = optimizer_of(model, cfg["train"])
+                        model(ids, labels=ids, use_cache=False).loss.backward()
+                        opt.step()
+                    torch.testing.assert_close(actual.state_dict(), study.state_dict(), rtol=0, atol=0)
+                with torch.no_grad():
+                    torch.testing.assert_close(actual(ids, use_cache=False).logits,
+                                               study(ids, use_cache=False).logits, rtol=0, atol=0)
+                del actual, study
+
     @torch.no_grad()
     def test_native_budget_and_alignment(self):
         for size in ("4xs", "3xs", "2xs", "xs", "s-c-e10", "m-c-e10", "l-c-e10"):

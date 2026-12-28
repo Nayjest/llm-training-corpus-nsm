@@ -29,18 +29,16 @@ For a small matched comparison, run `training.train` with
 [`qwen3-4xs.toml`](configs/qwen3-4xs.toml) and
 [`qwen3-4xs-scale4.toml`](configs/qwen3-4xs-scale4.toml) on the same seed.
 The second multiplies the final normalized hidden state by four during
-training. Both export native Qwen3 checkpoints. See the
+training. Use `--legacy-qwen3` for the original decoder. See the
 [pilot and limits](../experiments/readout/README.md).
 
 `qwen3-s` is the main model: the corpus's text for 30 epochs with the
 79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
-strict mastery gate, in digits and in words
-([skills-over-text.md](skills-over-text.md), F27 of
-[experiments/](../experiments/README.md)): 69 of the 79 skills pass and
-the text is modelled better than by text alone at 30 epochs. A run is
-about 77,500 steps, 2.3 hours on an RTX 3090. `qwen3-s-plain` is S as
-the [paper](paper/README.md) trained it: the corpus as released, 10
-epochs, no skills.
+strict mastery gate, in digits and in words. The previous Qwen3 run
+passed 69 of 79 skills in about 77,500 steps over 2.3 hours on an RTX
+3090 ([skills-over-text.md](skills-over-text.md), F27 of
+[experiments/](../experiments/README.md)). `qwen3-s-plain` uses the
+[paper](paper/README.md)'s ten-epoch text recipe without skills.
 
 Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
 demand, the cheapest per unit of work, running in about 90 s, with a
@@ -53,33 +51,56 @@ Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
-## Packed Qwen3 training
+## Value + Gated Attention
 
-All sizes from 4XS through L train with packed projections by default,
-both locally and in the cloud. The same recipes, commands, run names,
-optimizer settings and parameter counts apply.
+New runs from 4XS through L use **Value + Gated Attention**, locally and
+in the cloud. Existing `qwen3-*.toml` file names and run names identify
+recipes. The effective architecture and layout are in the run's
+`config.model.arch` and `config.model.backend` in `run.json`.
 
 ```sh
 python -m training.train training/configs/qwen3-s-c-e10.toml
 python -m training.train training/configs/qwen3-s-c-e10.toml --resume
+python -m training.train training/configs/qwen3-s-c-e10.toml --legacy-qwen3
 ```
 
-Packed combines the Q, K and V projections in one matrix and the
-SwiGLU gate and up projections in another. Both Q/K gains stay trainable
-and outside weight decay. This speeds up training. Changing the operation
-order can change rounding and the training trajectory. See the
-[0.23.0 comparison](../experiments/fast_study/README.md) for experiments
-on quality and throughput.
+[The decoder](value_gated.py) retains packed QKV and SwiGLU projections,
+trainable Q/K gains, rotary positions and tied embeddings. In each layer
+after the first, a learned scalar initialized to 0.5 mixes local values
+with the first layer's values before attention. Each attention head's
+output is multiplied by `2 * sigmoid(W x)` using the normalized input.
+Zero gate weights give unit gain at initialization. The final feed-forward
+layer gives up enough channels to keep the total parameter count within
+the original budget, at a multiple of eight channels.
 
-The trainer records the layout in `run.json`. Both `--resume` and the
-standalone chat phase honor the source layout. Runs that predate this
-field use native Qwen3. The `last.pt` optimizer state is layout-specific.
-Both `best/` and `final/` remain standard Transformers Qwen3 checkpoints.
+The choice prioritizes mean chat accuracy and benchmark passes across S,
+M and L. In the [0.23.0 study](../experiments/fast_study/value_results.md)
+Gated gained 0.66 percentage points and 9.8 of 881 checks on average
+against packed Qwen3. It lost six checks at S and 0.40 points of chat
+accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
+text epochs plus chat. The longer skills recipe needs separate evaluation.
 
-For compatibility, keep the same explicit backend if a run used one.
-An explicit `--backend packed` still selects the separate `-packed` name
-introduced in #461. To reproduce an older native training run use
-`--backend native`. Inference and publishing are unchanged.
+### Compatibility
+
+- `--legacy-qwen3` trains the previous packed Qwen3 and appends
+  `-legacy-qwen3` to the name. Use `legacy_qwen3: true` on a
+  [cloud run](cloud/README.md) for the same behavior.
+- Resume with the same command plus `--resume`. Runs from before the
+  switch retain their architecture and optimizer layout automatically.
+  Keep any explicit `--backend packed` flag for historical `-packed` names.
+  An older run without a saved layout uses native Qwen3. For a fresh
+  reproduction of that layout use `--legacy-qwen3 --backend native`.
+- Both `best/` and `final/` use the trained model's own checkpoint format.
+  New exports use `nsm_value_gated` and include `value_gated.py`. Legacy
+  exports remain ordinary Transformers Qwen3. All repository commands use
+  the installed model code. To load either format directly, run this
+  from the repository root with the training dependencies installed.
+
+```python
+from training.model import load_model
+
+model = load_model("training/checkpoints/<run>/final").eval()
+```
 
 ## Talking to a model
 

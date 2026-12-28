@@ -4,11 +4,14 @@
 advantage in exact chat accuracy at S, M and L. Only L kept the advantage
 on both exact chat and the final benchmark. This follow-up compares three
 changes to the unscaled Value decoder, with one shared recipe for S, M
-and L. All three are research variants.
+and L. The trainer now uses the Gated variant for all sizes.
 
 ## Outcome
 
-**Keep Packed Qwen3 across sizes.** The [full report](value_results.md)
+**The trial's joint criterion favored retaining Packed Qwen3.**
+The subsequent [pipeline decision](../../training/README.md#value--gated-attention)
+prioritizes the best mean over sizes and adopts Gated, accepting the
+speed and quality trade-offs below. The [full report](value_results.md)
 contains machine-generated tables, [paired differences](value_changes.png)
 and a [summary of the runs](results/value_summary.json). The three
 candidates process fewer text targets per second than Packed in the
@@ -131,13 +134,13 @@ release and extra conversation checks are outside this comparison.
 
 ## Next test
 
-On 0.24.0 start with Packed and Gated under the same training recipe.
+Compare the new default with `--legacy-qwen3` on the same current release
+under the full training recipe, including the skills stream.
 Add a control with a hard upper bound on the effective first-layer
 coefficient in Gated after epoch five. This isolates late mixing while
 keeping the gate. First check whether the M gap persists and whether S
 handles new wordings better. Keep L in the comparison. Score positive
-and negative questions about the same facts together. Reserve a change
-to the shared decoder for a result that holds across sizes.
+and negative questions about the same facts together.
 
 ## Cloud cost
 

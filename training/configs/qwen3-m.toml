@@ -1,8 +1,8 @@
-# Qwen3-style decoder, size M: see training/paper/README.md (Setup).
+# Value + Gated Attention decoder, size M: see training/paper/README.md (Setup).
 name = "qwen3-m"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 384
 layers = 8
 heads = 6

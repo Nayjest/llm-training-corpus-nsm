@@ -1,9 +1,9 @@
-# Qwen3-style decoder, size S, with a tokenizer that learnt no person's name as a
+# Value + Gated Attention decoder, size S, with a tokenizer that learnt no person's name as a
 # token (exploratory: training/paper/README.md, 5.6).
 name = "qwen3-s-nonames"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4

@@ -1,9 +1,9 @@
-# Qwen3-style decoder, size 4XS (0.74M parameters): S made smaller,
+# Value + Gated Attention decoder, size 4XS (0.74M parameters): S made smaller,
 # trained the same way, to find how small a model can be: see training/paper/README.md.
 name = "qwen3-4xs"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 64
 layers = 4
 heads = 2

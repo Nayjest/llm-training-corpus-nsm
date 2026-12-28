@@ -372,7 +372,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--backend", choices=common.BACKENDS, help="compatibility override for an existing run (new training uses packed)")
+    ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="override chat.instruction_rate")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
@@ -389,6 +390,8 @@ def main() -> None:
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.legacy_qwen3:
+        m["arch"] = "qwen3"
     if a.backend is not None:
         m["backend"] = a.backend
     scale = logit_scale(m)
@@ -405,7 +408,7 @@ def main() -> None:
     if a.instruction_rate is not None:
         cfg.setdefault("chat", {})["instruction_rate"] = a.instruction_rate
     instruction_rate = common.instruction_rate(cfg)
-    cfg["name"] = common.run_name(cfg)
+    cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
@@ -427,15 +430,24 @@ def main() -> None:
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
-            previous = common.backend(before["config"]["model"], historical=True)
+            saved = before["config"]["model"]
+            # The same recipe name was used by Qwen3 before the switch.
+            # Its optimizer slots must stay paired with the original decoder.
+            arch = saved.get("arch", "qwen3")
+            if a.legacy_qwen3 and arch != "qwen3":
+                raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
+            m["arch"] = arch
+            previous = common.backend(saved, historical=arch == "qwen3")
             if m.setdefault("backend", previous) != previous:
                 raise SystemExit("model.backend changed since the checkpoint")
-            if logit_scale(before["config"]["model"]) != scale:
+            if logit_scale(saved) != scale:
                 raise SystemExit("model.logit_scale changed since the checkpoint")
             state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
             state.setdefault("next_batch", 0)    # a last.pt saved at the end of an epoch
     # Record the effective layout even when no flag or TOML setting was given.
     m["backend"] = common.backend(m)
+    if m["arch"] == "value_gated" and m["backend"] != "packed":
+        ap.error("--backend native requires --legacy-qwen3 or an existing native Qwen3 run")
     folder = root / run_id
     ckpt = ckpt_root / run_id
     if state is not None:
@@ -449,7 +461,7 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
 
-    print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
+    print(f"{run_id}: {m['arch']} ({m['backend']}), reading the datasets {version} with {tok_name}", flush=True)
     levels = {lang: {} for lang in langs} if use_books else {}
     if use_books:
         hashes = common.stats()["sha256"]

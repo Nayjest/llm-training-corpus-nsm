@@ -9,9 +9,13 @@ phase. All arms use ×1 readout gain. The native and packed paths use the
 
 ## Pipeline decision
 
-Use **Packed Qwen3** for new training at every size. It changes how the
-model is computed while preserving the original decoder and standard
-Transformers exports. Its speed benefit is the reason for adoption.
+New training uses [Value + Gated Attention](../../training/README.md#value--gated-attention)
+at every size. The decision prioritizes the average across S, M and L
+in the [follow-up](value_trials.md). The original study below and its
+generated results describe the earlier choice of packed Qwen3.
+
+Packed Qwen3 preserves the original decoder and standard Transformers
+exports. Its speed benefit was the reason for its initial adoption.
 Across the nine matched size and seed pairs, training processed **32.9%
 more text targets per second** and took **24.6% less update time**.
 Mean exact chat accuracy was 75.70% versus 75.87% for native Qwen3.
@@ -46,7 +50,9 @@ chat accuracy after one epoch. At M it was already behind at epoch nine.
 The [next 27 runs](value_trials.md) tested a late multiplier, per-head
 gates and attention across layer pairs. All nine M runs still lost exact
 chat accuracy to Packed. The [paired results](value_results.md) include
-the final text checkpoint before chat tuning. Keep Packed for all sizes.
+the final text checkpoint before chat tuning. Gated had the highest
+mean chat accuracy and the most passes across sizes. The study's
+stricter criterion requiring gains at each size was unmet.
 
 ### Cloud cost
 

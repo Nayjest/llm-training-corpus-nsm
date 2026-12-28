@@ -1,4 +1,4 @@
-# Qwen3-style decoder, size S, the chat model in about 20 minutes on one RTX 3090: a
+# Value + Gated Attention decoder, size S, the chat model in about 20 minutes on one RTX 3090: a
 # minimal model to test concepts on. qwen3-s-c's layouts, skills and chat phase, but
 # its text read once: one pass over a fresh pool (training/pool.py), so a story or a
 # talk never comes twice and only the types that give the same texts with any seed
@@ -7,7 +7,7 @@
 name = "qwen3-s-c-fast"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4

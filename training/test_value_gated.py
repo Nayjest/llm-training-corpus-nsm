@@ -1,0 +1,125 @@
+"""The default decoder must match the measured candidate and survive a real update and export."""
+
+import tempfile
+import tomllib
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+import torch
+from transformers import Qwen3ForCausalLM
+
+from training import common
+from training.model import build, export, load_model, prepare, sizes
+from training.train import optimizer_of
+from training.value_gated import ValueGatedForCausalLM
+
+
+def recipe(size="4xs"):
+    path = common.HERE / "configs" / f"qwen3-{size}.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+IDS = torch.tensor([[0, 7, 9, 3, 5], [0, 0, 0, 8, 7]])
+MASK = torch.tensor([[1, 1, 1, 1, 1], [0, 0, 1, 1, 1]])
+
+
+def update(net, opt):
+    opt.zero_grad(set_to_none=True)
+    labels = IDS.masked_fill(MASK == 0, -100)
+    net(IDS, attention_mask=MASK, labels=labels, use_cache=False).loss.backward()
+    opt.step()
+
+
+class ValueGatedTests(unittest.TestCase):
+    @torch.no_grad()
+    def test_budget_and_shapes(self):
+        for size in ("4xs", "3xs", "2xs", "xs", "s", "m", "l-c-e10"):
+            with self.subTest(size=size):
+                cfg = recipe(size)
+                m = cfg["model"]
+                d, n, f = m["hidden_size"], m["layers"], m["ffn"]
+                vocab = cfg["data"]["vocab"]
+                net = build(cfg, vocab, 0, 7)
+                self.assertIsInstance(net, ValueGatedForCausalLM)
+                self.assertIs(net.lm_head.weight, net.model.embed_tokens.weight)
+                self.assertEqual(net.config.final_ffn_width % 8, 0)
+                self.assertIsNone(net.model.layers[0].mix)
+                self.assertTrue(all(b.mix.item() == .5 for b in net.model.layers[1:]))
+                self.assertTrue(all(torch.count_nonzero(b.gate) == 0 for b in net.model.layers))
+                native = d * (vocab + 1) + n * (4 * d * d + 3 * d * f + 2 * d + 2 * m["head_dim"])
+                self.assertTrue(0 <= native - sizes(net)["total"] < 24 * d)
+                self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
+                del net
+
+    def test_optimizer_resume_and_trainable_gates(self):
+        cfg = recipe()
+        net = build(cfg, 97, 0, 5)
+        opt = optimizer_of(net, cfg["train"])
+        update(net, opt)
+        decay = {id(p) for g in opt.param_groups if g["weight_decay"] for p in g["params"]}
+        for layer in net.model.layers:
+            self.assertIn(id(layer.gate), decay)
+            self.assertGreater(layer.gate.grad.abs().sum().item(), 0.)
+            if layer.mix is not None:
+                self.assertNotIn(id(layer.mix), decay)
+                self.assertGreater(layer.mix.grad.abs().item(), 0.)
+        restored = build(cfg, 97, 0, 0)
+        restored.load_state_dict(net.state_dict())
+        other = optimizer_of(restored, cfg["train"])
+        other.load_state_dict(deepcopy(opt.state_dict()))
+        update(net, opt)
+        update(restored, other)
+        torch.testing.assert_close(net.state_dict(), restored.state_dict(), rtol=0, atol=0)
+        torch.testing.assert_close(opt.state_dict(), other.state_dict(), rtol=0, atol=0)
+
+    def test_cache_and_export(self):
+        cfg = recipe()
+        net = build(cfg, 97, 0, 11)
+        update(net, optimizer_of(net, cfg["train"]))
+        net.eval()
+        with tempfile.TemporaryDirectory() as tmp, torch.no_grad():
+            path = Path(tmp) / "run" / "final"
+            export(net, path)
+            meta = common.read_json(path / "config.json")
+            self.assertEqual(meta["model_type"], "nsm_value_gated")
+            self.assertIn("AutoModelForCausalLM", meta["auto_map"])
+            # Loading must use the installed class, even with no source in the export.
+            source = path / "value_gated.py"
+            self.assertTrue(source.is_file())
+            source.unlink()
+            model, info = load_model(tmp, subfolder="run/final", local_files_only=True, output_loading_info=True)
+            self.assertFalse(info["missing_keys"] or info["unexpected_keys"])
+            self.assertIs(type(model), ValueGatedForCausalLM)
+            self.assertIs(model.lm_head.weight, model.model.embed_tokens.weight)
+            self.assertIs(prepare(model, cfg["model"], from_export=True), model)
+            full = net(IDS, attention_mask=MASK, use_cache=False).logits
+            torch.testing.assert_close(model(IDS, attention_mask=MASK, use_cache=False).logits, full)
+            cache = model(IDS[:, :-1], attention_mask=MASK[:, :-1], use_cache=True).past_key_values
+            last = model(IDS[:, -1:], attention_mask=MASK, past_key_values=cache, use_cache=True)
+            torch.testing.assert_close(last.logits, full[:, -1:])
+            args = dict(attention_mask=MASK, do_sample=False, max_new_tokens=5)
+            self.assertTrue(torch.equal(model.generate(IDS, use_cache=True, **args),
+                                        model.generate(IDS, use_cache=False, **args)))
+            with self.assertRaisesRegex(ValueError, "model.arch"):
+                prepare(model, {"arch": "qwen3"}, from_export=True)
+
+    def test_old_checkpoints_use_native_qwen3(self):
+        cfg = recipe()
+        cfg["model"]["arch"] = "qwen3"
+        for layout in ("native", "packed"):
+            with self.subTest(layout=layout), tempfile.TemporaryDirectory() as tmp, torch.no_grad():
+                cfg["model"]["backend"] = layout
+                old = build(cfg, 97, 0, 3).eval()
+                export(old, Path(tmp))
+                native = load_model(tmp, local_files_only=True)
+                self.assertIs(type(native), Qwen3ForCausalLM)
+                with self.assertRaisesRegex(ValueError, "model.arch"):
+                    prepare(native, recipe()["model"], from_export=True)
+                resumed = prepare(native, cfg["model"], from_export=True)
+                torch.testing.assert_close(resumed(IDS).logits, old(IDS).logits)
+                self.assertIs(type(resumed), type(old))
+
+
+if __name__ == "__main__":
+    unittest.main()

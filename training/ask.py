@@ -66,7 +66,8 @@ class Model:
 
     @classmethod
     def load(cls, run: str, weights: str = "final", hub: bool = False, device: str | None = None) -> "Model":
-        from transformers import PreTrainedTokenizerFast, Qwen3ForCausalLM
+        from transformers import PreTrainedTokenizerFast
+        from training.model import load_model
         if hub:
             load_env()
             where, extra = HUB, {"subfolder": f"{run}/{weights}"}
@@ -76,7 +77,7 @@ class Model:
                 raise SystemExit(f"no {where}: train the run here, or pass hub=True (--hub)")
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         tok = PreTrainedTokenizerFast.from_pretrained(where, **extra)
-        model = Qwen3ForCausalLM.from_pretrained(where, **extra).to(device).eval()
+        model = load_model(where, **extra).to(device).eval()
         return cls(model, tok, tok.convert_tokens_to_ids(EOS), device)
 
     @torch.no_grad()

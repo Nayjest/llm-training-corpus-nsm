@@ -35,6 +35,9 @@ def recipe(size):
         return tomllib.loads((common.HERE / f"configs/qwen3-{stem}.toml").read_text(encoding="utf-8"))
     cfg = read("s-c-e10")
     cfg["model"] = read(size + ("-c-e10" if size in ("s", "m", "l") else ""))["model"]
+    # This study predates the Value + Gated default. Keep its controls and
+    # archived recipe fixed when loading current model shapes.
+    cfg["model"]["arch"] = "qwen3"
     cfg["name"] = f"fast-{size}"
     return cfg
 
@@ -71,7 +74,7 @@ def make(cfg, vocab, eos, seed, arm):
             return net
         return (alternative if arm == "value_depth" else structural).transform(net, arm)
     if arm in ("q", "packed"):
-        m = dict(cfg["model"], backend="native" if arm == "q" else "packed")
+        m = dict(cfg["model"], arch="qwen3", backend="native" if arm == "q" else "packed")
         return build(dict(cfg, model=m), vocab, eos, seed)
     if arm in ("value1", "value0", "disabled"):
         net = model.build(cfg, vocab, eos, seed, "value1")
