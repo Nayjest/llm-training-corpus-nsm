@@ -835,22 +835,22 @@
   relation:
     rule: "Answer only from what is said: if it does not show the answer, the answer is “we don't know”."
     born: {m: was born, f: was born}
-    before: "{a[nom]} {born} before {b[nom]}."
-    after: "{a[nom]} {born} after {b[nom]}."
-    earlier: "Who was born earlier: {a[nom]} or {b[nom]}?"
-    first: "Which of them was born first?"
-    last: "Which of them was born last?"
-    was_before: "Was {a[nom]} born before {b[nom]}?"
-    kin_is: "{a[nom]} is {b[gen]} {kin[nom]}."
-    kin_ask: "How is {a[nom]} related to {b[nom]}?"
+    before: ["{a[nom]} {born} before {b[nom]}.", "{a[nom]} is older than {b[nom]}.", "{a[nom]} {born} earlier than {b[nom]}."]
+    after: ["{a[nom]} {born} after {b[nom]}.", "{a[nom]} is younger than {b[nom]}.", "{a[nom]} {born} later than {b[nom]}."]
+    earlier: ["Who was born earlier: {a[nom]} or {b[nom]}?", "Who is older: {a[nom]} or {b[nom]}?", "Which of the two is older, {a[nom]} or {b[nom]}?", "Tell me who was born earlier: {a[nom]} or {b[nom]}."]
+    first: ["Which of them was born first?", "Who is the oldest of them?", "Which of them is the oldest?"]
+    last: ["Which of them was born last?", "Who is the youngest of them?", "Which of them is the youngest?"]
+    was_before: ["Was {a[nom]} born before {b[nom]}?", "Is {a[nom]} older than {b[nom]}?", "Was {a[nom]} born earlier than {b[nom]}?"]
+    kin_is: ["{a[nom]} is {b[gen]} {kin[nom]}.", "{a[nom]} is the {kin[nom]} of {b[nom]}.", "{b[gen]} {kin[nom]} is {a[nom]}.", "{b[nom]} is {a[gen]} {inv[nom]}."]
+    kin_ask: ["How is {a[nom]} related to {b[nom]}?", ["Who is {a[nom]} to {b[nom]}?", "{b[gen]} {kin[nom]}."], "Tell me how {a[nom]} is related to {b[nom]}."]
     kin_answer: "{a[nom]} is {b[gen]} {kin[nom]}."
-    kin_yesno: "Is {a[nom]} {b[gen]} {kin[nom]}?"
+    kin_yesno: ["Is {a[nom]} {b[gen]} {kin[nom]}?", "Is {a[nom]} the {kin[nom]} of {b[nom]}?", "Is it true that {a[nom]} is {b[gen]} {kin[nom]}?"]
     # the facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "before {b[nom]}"
-    after_tail: "after {b[nom]}"
-    kin_tail: "{b[gen]} {kin[nom]}"
+    before_tail: ["before {b[nom]}", "older than {b[nom]}", "earlier than {b[nom]}"]
+    after_tail: ["after {b[nom]}", "younger than {b[nom]}", "later than {b[nom]}"]
+    kin_tail: ["{b[gen]} {kin[nom]}", "the {kin[nom]} of {b[nom]}", "", ""]
     list: and
     joined: {and: "{a} and {b}", but: "{a} but {b}"}
     kin:

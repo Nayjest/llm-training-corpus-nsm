@@ -860,24 +860,26 @@
   relation:
     rule: "Responde solo a partir de lo que se dice: si de ello no se sigue la respuesta, la respuesta es «no se sabe»."
     born: {m: nació, f: nació}
+    older: {m: mayor, f: mayor}
+    younger: {m: menor, f: menor}
     the: {m: el, f: la}
     they: {m: ellos, f: ellas}
-    before: "{a[nom]} {born} antes que {b[nom]}."
-    after: "{a[nom]} {born} después que {b[nom]}."
-    earlier: "¿Quién nació antes: {a[nom]} o {b[nom]}?"
-    first: "¿Quién de {they} nació primero?"
-    last: "¿Quién de {they} nació el último?"
-    was_before: "¿Nació {a[nom]} antes que {b[nom]}?"
-    kin_is: "{a[nom]} es {the} {kin[nom]} de {b[nom]}."
-    kin_ask: "¿Qué es {a[nom]} de {b[nom]}?"
+    before: ["{a[nom]} {born} antes que {b[nom]}.", "{a[nom]} es {older} que {b[nom]}.", "{a[nom]} {born} antes de {b[nom]}."]
+    after: ["{a[nom]} {born} después que {b[nom]}.", "{a[nom]} es {younger} que {b[nom]}.", "{a[nom]} {born} después de {b[nom]}."]
+    earlier: ["¿Quién nació antes: {a[nom]} o {b[nom]}?", "¿Quién es mayor: {a[nom]} o {b[nom]}?", "Dime quién nació antes: {a[nom]} o {b[nom]}."]
+    first: ["¿Quién de {they} nació primero?", "¿Quién de {they} tiene más años?", "¿Quién nació primero?"]
+    last: ["¿Quién de {they} nació el último?", "¿Quién de {they} tiene menos años?", "¿Quién nació el último?"]
+    was_before: ["¿Nació {a[nom]} antes que {b[nom]}?", "¿Es {a[nom]} {older} que {b[nom]}?", "¿{a[nom]} {born} antes que {b[nom]}?"]
+    kin_is: ["{a[nom]} es {the} {kin[nom]} de {b[nom]}.", "{the} {kin[nom]} de {b[nom]} es {a[nom]}.", "{b[nom]} es {the_b} {inv[nom]} de {a[nom]}."]
+    kin_ask: ["¿Qué es {a[nom]} de {b[nom]}?", "¿Qué parentesco tiene {a[nom]} con {b[nom]}?", "Dime qué es {a[nom]} de {b[nom]}."]
     kin_answer: "Su {kin[nom]}."
-    kin_yesno: "¿Es {a[nom]} {the} {kin[nom]} de {b[nom]}?"
+    kin_yesno: ["¿Es {a[nom]} {the} {kin[nom]} de {b[nom]}?", "¿{a[nom]} es {the} {kin[nom]} de {b[nom]}?", "¿Es verdad que {a[nom]} es {the} {kin[nom]} de {b[nom]}?"]
     # the facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "antes que {b[nom]}"
-    after_tail: "después que {b[nom]}"
-    kin_tail: "{the} {kin[nom]} de {b[nom]}"
+    before_tail: ["antes que {b[nom]}", "{older} que {b[nom]}", "antes de {b[nom]}"]
+    after_tail: ["después que {b[nom]}", "{younger} que {b[nom]}", "después de {b[nom]}"]
+    kin_tail: ["{the} {kin[nom]} de {b[nom]}", "", ""]
     list: y
     joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     kin:

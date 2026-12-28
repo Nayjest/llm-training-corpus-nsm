@@ -2099,8 +2099,10 @@ def kinned(lang: Language) -> list[str]:
         for kind, said in (("born", ("before", "after")), ("kin", relation.SAID)):
             everyone[kind] = relation.Record(kind, False, tuple(named), ())
             for (a, b), what in itertools.product(pairs, said):
-                f = relation.Fact(a, b, what)
-                sentences[lang.fill(relation.fact(lang, everyone[kind], f))] = (kind, f)
+                key = what if kind == "born" else "kin_is"
+                for k in range(len(relation.forms(lang.relation[key]))):
+                    f = relation.Fact(a, b, what, k)
+                    sentences.setdefault(lang.fill(relation.fact(lang, everyone[kind], f)), (kind, f))
 
         def said_together(facts) -> str:
             kind = facts[0][0]
@@ -2109,15 +2111,15 @@ def kinned(lang: Language) -> list[str]:
         told = []
         for sentence in re.split(r"(?<=\.) ", head):
             read = together.read(sentence, sentences, said_together, lambda t: (t[0], t[1].a))
-            told += [None] if read is None else [(kind, named[f.a], named[f.b], f.what)
+            told += [None] if read is None else [(kind, named[f.a], named[f.b], f.what, f.form)
                                                  for kind, f in read]
         if None in told or not qa or len(qa) % 2 or len({t[0] for t in told}) != 1:
             found.append(f"relation: not what the grammar says: «{text}»")
             continue
-        people = tuple(dict.fromkeys(x for t in told for x in t[1:3]))
+        people = tuple(dict.fromkeys(x for t in told if t for x in t[1:3]))
         read = relation.Record(told[0][0], ruled, people,
-                               tuple(relation.Fact(people.index(a), people.index(b), what)
-                                     for _, a, b, what in told))
+                               tuple(relation.Fact(people.index(a), people.index(b), what, k)
+                                     for _, a, b, what, k in told))
         if relation.opening(lang, read) != lines[:len(lines) - len(qa)]:
             found.append(f"relation: not what the grammar says: «{text}»")
             continue
@@ -2134,7 +2136,8 @@ def kinned(lang: Language) -> list[str]:
             asked += [relation.Question("kin_yesno", a, b, what)
                       for (a, b), what in itertools.product(two, relation.RELATIONS)]
         for q in asked:
-            questions[relation.ask(lang, read, q)] = q
+            for k in range(len(relation.forms(lang.relation[q.kind]))):
+                questions.setdefault(relation.ask(lang, read, replace(q, form=k)), replace(q, form=k))
         direct = {frozenset((f.a, f.b)) for f in read.facts}
         for line, answer in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))

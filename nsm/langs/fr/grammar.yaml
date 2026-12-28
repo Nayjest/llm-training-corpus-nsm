@@ -963,24 +963,26 @@
   relation:
     rule: "Réponds uniquement à partir de ce qui est dit : si l'on ne peut pas en déduire la réponse, la réponse est « on ne sait pas »."
     born: {m: est né, f: est née}
+    older: {m: plus âgé, f: plus âgée}
+    younger: {m: plus jeune, f: plus jeune}
     the: {m: le, f: la}
     they: {m: eux, f: elles}
-    before: "{a[nom]} {born} avant {b[nom]}."
-    after: "{a[nom]} {born} après {b[nom]}."
-    earlier: "Qui est né en premier : {a[nom]} ou {b[nom]} ?"
-    first: "Qui d'entre {they} a vu le jour en premier ?"
-    last: "Qui d'entre {they} a vu le jour en dernier ?"
-    was_before: "Est-ce que {a[nom]} {born} avant {b[nom]} ?"
-    kin_is: "{a[nom]} est {the} {kin[nom]} de {b[nom]}."
-    kin_ask: "Qui est {a[nom]} pour {b[nom]} ?"
+    before: ["{a[nom]} {born} avant {b[nom]}.", "{a[nom]} est {older} que {b[nom]}.", "{a[nom]} {born} plus tôt que {b[nom]}."]
+    after: ["{a[nom]} {born} après {b[nom]}.", "{a[nom]} est {younger} que {b[nom]}.", "{a[nom]} {born} plus tard que {b[nom]}."]
+    earlier: ["Qui est né en premier : {a[nom]} ou {b[nom]} ?", "Qui a vu le jour en premier : {a[nom]} ou {b[nom]} ?", "Dis-moi qui est né en premier : {a[nom]} ou {b[nom]}."]
+    first: ["Qui d'entre {they} a vu le jour en premier ?", "Dis-moi qui d'entre {they} a vu le jour en premier."]
+    last: ["Qui d'entre {they} a vu le jour en dernier ?", "Dis-moi qui d'entre {they} a vu le jour en dernier."]
+    was_before: ["Est-ce que {a[nom]} {born} avant {b[nom]} ?", "Est-ce que {a[nom]} {born} plus tôt que {b[nom]} ?", "{a[nom]} {born} avant {b[nom]} ?"]
+    kin_is: ["{a[nom]} est {the} {kin[nom]} de {b[nom]}.", "{the} {kin[nom]} de {b[nom]}, c'est {a[nom]}.", "{b[nom]} est {the_b} {inv[nom]} de {a[nom]}."]
+    kin_ask: ["Qui est {a[nom]} pour {b[nom]} ?", "Quel lien de parenté y a-t-il entre {a[nom]} et {b[nom]} ?" , "Dis-moi qui est {a[nom]} pour {b[nom]}."]
     kin_answer: "{kin[pos]}."
-    kin_yesno: "Est-ce que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?"
+    kin_yesno: ["Est-ce que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?", "{a[nom]} est {the} {kin[nom]} de {b[nom]} ?", "Est-il vrai que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?"]
     # the facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "avant {b[nom]}"
-    after_tail: "après {b[nom]}"
-    kin_tail: "{the} {kin[nom]} de {b[nom]}"
+    before_tail: ["avant {b[nom]}", "{older} que {b[nom]}", "plus tôt que {b[nom]}"]
+    after_tail: ["après {b[nom]}", "{younger} que {b[nom]}", "plus tard que {b[nom]}"]
+    kin_tail: ["{the} {kin[nom]} de {b[nom]}", "", ""]
     list: et
     joined: {and: "{a} et {b}", but: "{a}, mais {b}"}
     kin:

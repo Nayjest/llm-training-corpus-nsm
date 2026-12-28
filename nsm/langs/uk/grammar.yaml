@@ -939,22 +939,26 @@
   relation:
     rule: "Відповідай лише на підставі сказаного: якщо з нього відповідь не випливає, відповідь — «невідомо»."
     born: {m: народився, f: народилася}
-    before: "{a[nom]} {born} раніше, ніж {b[nom]}."
-    after: "{a[nom]} {born} пізніше, ніж {b[nom]}."
-    earlier: "Хто народився раніше: {a[nom]} чи {b[nom]}?"
-    first: "Хто з них народився найраніше?"
-    last: "Хто з них народився найпізніше?"
-    was_before: "Чи {born} {a[nom]} раніше, ніж {b[nom]}?"
-    kin_is: "{a[nom]} — {kin[nom]} {b[gen]}."
-    kin_ask: "Ким {a[nom]} доводиться {b[dat]}?"
+    older: {m: старший, f: старша}
+    younger: {m: молодший, f: молодша}
+    before: ["{a[nom]} {born} раніше, ніж {b[nom]}.", "{a[nom]} {older} за {b[obj]}.", "{a[nom]} {born} раніше за {b[obj]}."]
+    after: ["{a[nom]} {born} пізніше, ніж {b[nom]}.", "{a[nom]} {younger} за {b[obj]}.", "{a[nom]} {born} пізніше за {b[obj]}."]
+    earlier: ["Хто народився раніше: {a[nom]} чи {b[nom]}?", "Хто старший: {a[nom]} чи {b[nom]}?", "Хто з двох старший — {a[nom]} чи {b[nom]}?", "Скажи, хто народився раніше: {a[nom]} чи {b[nom]}."]
+    first: ["Хто з них народився найраніше?", "Хто з них найстарший?", "Хто народився першим?"]
+    last: ["Хто з них народився найпізніше?", "Хто з них наймолодший?", "Хто народився останнім?"]
+    was_before: ["Чи {born} {a[nom]} раніше, ніж {b[nom]}?", "Чи {older} {a[nom]} за {b[obj]}?", "{a[nom]} {born} раніше, ніж {b[nom]}?"]
+    kin_is: ["{a[nom]} — {kin[nom]} {b[gen]}.", "{a[nom]} є {kin[ins]} {b[gen]}.", "{a[nom]} доводиться {b[dat]} {kin[ins]}.", "{kin[nom]} {b[gen]} — {a[nom]}.", "{b[nom]} — {inv[nom]} {a[gen]}."]
+    kin_ask: ["Ким {a[nom]} доводиться {b[dat]}?", ["Хто {a[nom]} для {b[gen]}?", "{kin[nom]}."], "Ким є {a[nom]} для {b[gen]}?", "Скажи, ким {a[nom]} доводиться {b[dat]}."]
     kin_answer: "{kin[ins]}."
-    kin_yesno: "Чи є {a[nom]} {kin[ins]} {b[gen]}?"
-    # the facts of one person in one sentence (core/together.py): each
+    kin_yesno: ["Чи є {a[nom]} {kin[ins]} {b[gen]}?", "{a[nom]} — {kin[nom]} {b[gen]}?", "Чи правда, що {a[nom]} — {kin[nom]} {b[gen]}?", "Чи доводиться {a[nom]} {b[dat]} {kin[ins]}?"]
+    # Each fact and question in one of these forms (core/relation.py): a
+    # person's facts share one; {inv} is the relation as the other one has it.
+    # The facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "раніше, ніж {b[nom]}"
-    after_tail: "пізніше, ніж {b[nom]}"
-    kin_tail: "{kin[nom]} {b[gen]}"
+    before_tail: ["раніше, ніж {b[nom]}", "{older} за {b[obj]}", "раніше за {b[obj]}"]
+    after_tail: ["пізніше, ніж {b[nom]}", "{younger} за {b[obj]}", "пізніше за {b[obj]}"]
+    kin_tail: ["{kin[nom]} {b[gen]}", "{kin[ins]} {b[gen]}", "{b[dat]} {kin[ins]}", "", ""]
     list: і
     joined: {and: "{a} та {b}", but: "{a}, але {b}"}
     kin:
