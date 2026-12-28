@@ -27,6 +27,10 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 [Watching, stopping, coming back](#watching-stopping-coming-back) ·
 [When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
+Every config run includes the selected books and passage questions by
+default. Set `no_books: true` on a run to omit them. The agent passes
+`--no-books` and the package skips the books if no run needs them.
+
 New config runs train with [Value + Gated Attention](../README.md#value--gated-attention)
 at every size. To reproduce the previous architecture add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks

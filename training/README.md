@@ -706,10 +706,18 @@ corpus learn faster: at this scale they do not.
 
 ## External books
 
-The [S](configs/qwen3-s-books.toml) and [M](configs/qwen3-m-books.toml)
-book configs use the six-language release tokenizer, a 5% book budget and
-matched row counts. Configs without enabled books continue to use their
-ordinary inputs. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
+Every size reads the same six-language book collection by default.
+The normal trainer and cloud launcher use `common.book_config`. It requests
+5% of the text budget, keeps the packed row count fixed and tries to
+turn half the selected passages into question rows. Skill rows retain
+their own allocation. A short passage with no unambiguous question stays
+prose. Run metadata gives the actual row and token counts for the plan.
+
+Pass `--no-books` (cloud `no_books: true`, or TOML `[books] enabled = false`)
+to skip both the collection and its evaluation. For a matched comparison,
+`--book-schedule none` retains evaluation but uses no book rows. Set
+`[books] question_share = 0` for the prose-only comparison.
+The default run suffix is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
 The trainer verifies two manifests and the SHA-256 of every selected
@@ -717,7 +725,7 @@ file before reading a cached encoding. Training and evaluation must
 have disjoint book IDs across all configured editions and languages.
 The loader removes duplicate training passages and passages shared with
 the holdout. Only the two active manifests supply prose to the book
-configs. A local collection can override the root with NSM_BOOKS_ROOT.
+runs. A local collection can override the root with NSM_BOOKS_ROOT.
 Cloud packages use Git-tracked active files, questions and credits.
 
 Run these from the repository root with the training dependencies installed.
@@ -729,7 +737,9 @@ python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --boo
 python -m training.book_report qwen3-s-books --smoke --seed 0
 ```
 
-Use a fixed epoch count. With fixed_rows enabled, each sampled passage
+The mixed and none schedules also accept fixed steps and plateau stopping
+with fixed rows. They plan through the step cap. An early stop can leave
+part of that plan unread. With fixed_rows enabled, each sampled passage
 replaces a packed row. The mixed arm and its none control share the same
 layout draws, epoch sizes, optimizer step counts and chat budget for a seed.
 The sampler reduces all language quotas if even one language runs out
@@ -769,14 +779,12 @@ alone:
 of the passage and up to `questions_per_row` (3) of these questions, in
 the chat or the corpus layout by the config's shares of the two. The row
 keeps its place, so a run and its control read the same NSM rows for the
-same number of steps. [qwen3-s-books-questions](configs/qwen3-s-books-questions.toml)
-reads half of the book rows so; [qwen3-s-books](configs/qwen3-s-books.toml)
-is its control. Every book run also asks the held-out works the same
+same number of steps. Every book run also asks the held-out works the same
 questions, one a record, each form of `question_tests` (10) passages a
 language, and reports exact answers by form and language
 (`books.questions` in the summary), without the close: in training a
 question row's answer is followed by its next question or by the end.
-Wordings, two a form, are in [book_questions.json](book_questions.json).
+Each language gives two wordings per form in `nsm/langs/<code>/book_questions.yaml`.
 
 **The first pair teaches the form of an answer, not reading.** Three
 seeds each on datasets 0.23.0, about 10,800 question rows a run (31,800
@@ -815,16 +823,14 @@ of 55. On excerpts of 300 characters it comes sooner: 93 of 206 after
 250 steps, against 60 of 271 on the long ones. In the paired runs an
 answer was about 9 of a row's 400 tokens, in about 10,800 rows.
 
-So the chat phase, whose loss is on the assistant turns alone, reads the
-questions too. `chat_questions` is the share of its rows that are book
+The chat phase can also read book questions with loss on assistant
+turns only. This separate allocation defaults to zero. `chat_questions` is the share of its rows that are book
 questions instead of the corpus's: each an excerpt of about
 `question_chars` (300) from a sentence drawn in a training passage and up
 to three questions, in the chat layout, about two to a row. Every book
 run also asks the held-out works at that length (`questions_short`, in
 the corpus layout, and `questions_chat`, in the chat layout with each
-answer's `<|end|>`). [qwen3-s-books-chat-questions](configs/qwen3-s-books-chat-questions.toml)
-reads half of the chat phase so, and no questions in the main phase; its
-control is qwen3-s-books of the pair above.
+answer's `<|end|>` when the run trains chat).
 
 ## The skill stream
 

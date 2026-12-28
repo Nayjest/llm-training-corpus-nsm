@@ -738,7 +738,7 @@ def smoke_run(test: unittest.TestCase, name: str, text: str):
         env = {**os.environ, "PYTHONPATH": str(common.REPO), "PYTHONIOENCODING": "utf-8",
                "CUDA_VISIBLE_DEVICES": ""}
         done = subprocess.run([sys.executable, "-m", "training.train", str(config), "--smoke", "--force",
-                               "--cpu"], cwd=common.REPO, env=env, capture_output=True, text=True,
+                               "--cpu", "--no-books"], cwd=common.REPO, env=env, capture_output=True, text=True,
                               encoding="utf-8")
         test.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
     test.assertIn("skills: ", done.stdout)

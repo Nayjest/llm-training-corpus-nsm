@@ -63,9 +63,9 @@ class Runs(unittest.TestCase):
                                     {"config": "training/configs/qwen3-s-plain.toml", "seeds": [0, 1]},
                                     {"config": "training/configs/qwen3-2xs.toml", "seeds": [0], "smoke": True}])
         self.assertEqual([r["key"] for r in runs],
-                         ["qwen3-m_s0", "qwen3-s-plain_s0", "qwen3-s-plain_s1", "qwen3-2xs_s0_smoke"])
+                         ["qwen3-m-mixed-q0.5_s0", "qwen3-s-plain-mixed-q0.5_s0", "qwen3-s-plain-mixed-q0.5_s1", "qwen3-2xs-mixed-q0.5_s0_smoke"])
         queues = cloud_config.share(runs, 2)
-        self.assertEqual(queues[0][0]["key"], "qwen3-m_s0")      # the longest goes first, alone
+        self.assertEqual(queues[0][0]["key"], "qwen3-m-mixed-q0.5_s0")      # the longest goes first, alone
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
@@ -114,7 +114,7 @@ class CommandRuns(unittest.TestCase):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]}, BOUNDARY,
                                     {"command": "python -c 'print(1)'", "name": "plain", "weight": 3,
                                      "languages": "en"}])
-        self.assertEqual([r["key"] for r in runs], ["qwen3-s_s0", "boundary-s0", "plain"])
+        self.assertEqual([r["key"] for r in runs], ["qwen3-s-mixed-q0.5_s0", "boundary-s0", "plain"])
         boundary, plain = runs[1], runs[2]
         self.assertEqual(boundary["command"], BOUNDARY["command"])
         self.assertEqual(boundary["results"], "experiments/skill_unlock/results/boundary")

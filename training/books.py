@@ -330,6 +330,7 @@ def audit_draws(cfg: dict, corpus: Books, path: Path, targets: int, seed: int = 
 
 def measure(cfg: dict, passages: Path | None = None, draws: Path | None = None,
             targets: int = 480_000_000) -> dict:
+    cfg = dict(cfg, books=common.book_config(cfg))
     d, context = cfg["data"], cfg["model"]["context"]
     dataset = common.dataset(d["languages"], ["train"])
     name = tokenizer.for_config(cfg, dataset["version"])

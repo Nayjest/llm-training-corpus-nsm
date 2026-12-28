@@ -20,17 +20,17 @@ from the record's text alone. The forms:
 
 An answer is a word or a number as the excerpt writes it, followed by a
 full stop, or a sentence as the excerpt writes it. The wordings, two a
-form in every language, are in book_questions.json.
+form in every language, are in nsm/langs/<code>/book_questions.yaml.
 """
 
 from __future__ import annotations
 
-import json
 import random
 import re
 from functools import cache
 
-from training import common
+from nsm.core import yamlio
+from nsm.core.realize import LANGS, Language
 
 FORMS = ("gap_choice", "gap_open", "word_present", "number_present", "next_word", "order")
 GAP = "___"
@@ -49,7 +49,8 @@ ROUNDS = 40              # tries at drawing an absent number
 
 @cache
 def wordings() -> dict:
-    return json.loads((common.HERE / "book_questions.json").read_text(encoding="utf-8"))
+    return {code: yamlio.loads((LANGS / code / "book_questions.yaml").read_text(encoding="utf-8"))[0]
+            for code in Language.available()}
 
 
 def reflow(text: str) -> str:

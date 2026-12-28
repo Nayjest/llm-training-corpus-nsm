@@ -665,6 +665,14 @@ class BookSchedule:
         if asked and drawn:
             self.meta.update(self.ask(asked, chunks, seed, context, tok, layouts,
                                       int(cfg.get("questions_per_row", 3))))
+            # A question row can be shorter than its source. Report what
+            # was packed while keeping the original draw and its position.
+            amounts = dict.fromkeys(amounts, 0)
+            for epoch in self.chunks:
+                for c in epoch:
+                    amounts[c.lang] += c.size
+            total = sum(amounts.values())
+            self.meta.update(book_targets=amounts, share=total / (targets + total))
         if self.fixed:
             # Replace complete rows. Control and mixed have identical batch
             # counts, learning-rate schedules and chat budgets for every seed.

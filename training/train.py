@@ -276,15 +276,6 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         # the phase reads at most one pass over the corpus's rows: the skill rows are `share` of what it reads
         total = min(target * t["batch"], math.floor(len(seqs) / (1 - share)))
         n_skills = round(total * share)
-    if instruction_rate:
-        from training.instructions import insert
-        n = total - n_skills
-        stats = insert(seqs[:n], masks[:n], tok, eos, languages, seed, instruction_rate)
-        if instruction_stats is not None:
-            instruction_stats.update(stats)
-        if n:
-            fill = float((seqs[:n] >= 0).float().mean())
-        print(f"chat instructions: {stats}", flush=True)
     if n_skills:
         rows, row_masks, counts = stream.chat_rows(n_skills)
         n_text = min(len(seqs), total - len(rows))
@@ -317,6 +308,23 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             asked.update({"rows": n_questions, "share": round(n_questions / rows, 5), "records": used,
                           "token_share": round(float(held[places].sum() / held.sum()), 5),
                           "answer_tokens": int(masks[places].sum())})
+    if instruction_rate:
+        from training.instructions import insert
+        # Select only the rows that survive both mixes, in corpus order.
+        eligible = torch.ones(total, dtype=torch.bool)
+        if n_skills:
+            eligible[at[:total]] = False
+        if n_questions:
+            eligible[places] = False
+        indices = eligible.nonzero().flatten()
+        extra_seqs, extra_masks = seqs[indices], masks[indices]
+        stats = insert(extra_seqs, extra_masks, tok, eos, languages, seed, instruction_rate)
+        seqs[indices], masks[indices] = extra_seqs, extra_masks
+        if instruction_stats is not None:
+            instruction_stats.update(stats)
+        if total:
+            fill = float((seqs[:total] >= 0).float().mean())
+        print(f"chat instructions: {stats}", flush=True)
     print(f"chat phase: up to {target:,} steps, loss on assistant turns only"
           + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else "")
           + (f", {n_questions:,} book question rows" if n_questions else ""), flush=True)
@@ -413,6 +421,7 @@ def main() -> None:
     ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="override chat.instruction_rate")
+    ap.add_argument("--no-books", action="store_true", help="omit the external books and their evaluation")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
@@ -434,15 +443,15 @@ def main() -> None:
         m["backend"] = a.backend
     scale = logit_scale(m)
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
-    book_cfg = cfg.get("books", {})
+    book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
     use_books = book_cfg.get("enabled", False)
     if a.book_schedule:
         if not use_books:
             ap.error("--book-schedule requires books.enabled")
         book_cfg["schedule"] = a.book_schedule
-    if use_books:
-        if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
-            ap.error("the book schedule needs a fixed number of epochs")
+    steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
+    if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
+        ap.error("a step budget needs the fixed-row mixed or none book schedule")
     if a.instruction_rate is not None:
         cfg.setdefault("chat", {})["instruction_rate"] = a.instruction_rate
     instruction_rate = common.instruction_rate(cfg)
@@ -500,8 +509,9 @@ def main() -> None:
     ckpt.mkdir(parents=True, exist_ok=True)
 
     print(f"{run_id}: {m['arch']} ({m['backend']}), reading the datasets {version} with {tok_name}", flush=True)
-    levels = {lang: {} for lang in langs} if use_books else {}
-    if use_books:
+    need_levels = use_books and book_cfg["schedule"] in ("ordered", "levels")
+    levels = {lang: {} for lang in langs} if need_levels else {}
+    if need_levels:
         hashes = common.stats()["sha256"]
         for lang in langs:
             path = f"{lang}/records.yaml"
@@ -511,11 +521,11 @@ def main() -> None:
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool, levels=use_books)
+        pool_meta = pool.ensure(langs, k_pool, levels=need_levels)
         train_all = []
         for lang in langs:
             texts, kinds = pool.records(version, k_pool, lang)
-            if use_books:
+            if need_levels:
                 path = pool.folder(version, k_pool) / lang / "layers.json"
                 if common.sha256(path) != pool_meta["sha256"][f"{lang}/layers.json"]:
                     raise SystemExit(f"{path}: pool layers changed")
@@ -561,10 +571,25 @@ def main() -> None:
     if use_books:
         vocabulary = {lang: set() for lang in langs}
         for r in train_all:
-            r.level = levels[r.lang][r.text.strip("\n")]
+            if need_levels:
+                r.level = levels[r.lang][r.text.strip("\n")]
             vocabulary[r.lang].update(books.words(r.text))
         print("reading external books", flush=True)
         corpus = books.load(book_cfg, tok, m["context"], vocabulary)
+        # A fixed-row mix preserves the original schedule. For a step cap,
+        # plan exactly the epochs the unmodified corpus would need to reach it.
+        if steps:
+            if stream and stream.records_each:
+                ap.error("skills.records needs a fixed epoch count")
+
+            def rows_before_books(e):
+                n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+                if e == 0:
+                    n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
+                             for k, p in enumerate(first_recs))
+                return n + (stream.rows_for(n, e) if stream else 0)
+
+            epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
@@ -638,7 +663,6 @@ def main() -> None:
         return seqs, float(held.float().mean())
 
     plateau = Plateau(t["plateau"], t["decay"], (state or {}).get("plateau")) if t.get("plateau") else None
-    steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if plateau else t.get("steps"))
     counts = step_counts(epoch_rows, t["batch"], epochs, steps)
     epochs = len(counts)
     total_steps = sum(counts)
@@ -939,7 +963,7 @@ def main() -> None:
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
     if corpus:
-        summary["books"] = evaluate.books(model, corpus, eos, tok, m["context"])
+        summary["books"] = evaluate.books(model, corpus, eos, tok if chat_trained else None, m["context"])
         print(f"held-out book perplexity {summary['books']['held']['all']['perplexity']:.3f}", flush=True)
         if summary["books"]["questions"]:
             q = summary["books"]["questions"]["all"]

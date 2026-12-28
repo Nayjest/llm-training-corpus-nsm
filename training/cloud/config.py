@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO, run_name
+from training.common import REPO, book_config, run_name
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -90,11 +90,13 @@ def expand(runs: list[dict]) -> list[dict]:
         legacy = row.get("legacy_qwen3", False)
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
+        toml["books"] = book_config(toml, disable=row.get("no_books", False))
         name = run_name(toml, legacy_qwen3=legacy)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
                         **({"backend": row["backend"]} if "backend" in row else {}),
+                        **({"no_books": True} if row.get("no_books") else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})

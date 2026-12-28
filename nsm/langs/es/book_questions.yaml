@@ -1,0 +1,13 @@
+- quote: [«, »]
+  or: o
+  or_before:
+    pattern: ^\W*[hH]?[oóOÓ]
+    word: u
+  options: "{a}, {b}, {c} {or} {d}"
+  forms:
+    gap_choice: ["¿Qué palabra falta en la frase {q}: {opts}?", "¿Qué palabra se ha omitido en la frase {q}: {opts}?"]
+    gap_open: ["¿Qué palabra falta en la frase {q}?", "¿Qué palabra se ha omitido en la frase {q}?"]
+    word_present: ["¿Cuál de estas palabras aparece en el texto: {opts}?", "¿Cuál de estas palabras se usa en el texto: {opts}?"]
+    number_present: ["¿Cuál de estos números aparece en el texto: {opts}?", "¿Cuál de estos números menciona el texto: {opts}?"]
+    next_word: ["¿Qué palabra va justo después de {q} en el texto?", "En el texto, ¿qué palabra sigue a {q}?"]
+    order: ["¿Qué aparece antes en el texto: {a} {or} {b}?", "¿Qué frase va primero en el texto: {a} {or} {b}?"]

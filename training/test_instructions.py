@@ -142,7 +142,7 @@ class Cases(unittest.TestCase):
     def test_l_default_and_opt_out(self):
         path = common.HERE / "configs" / "qwen3-l-c-e10.toml"
         cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-instructions0.5")
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-mixed-q0.5-instructions0.5")
         budget = cfg["chat"]["refinement"]
         self.assertEqual(budget, dict(steps=96, batch=8, lr=6e-5, replay_per_language=2400))
         n = round(budget["steps"] * budget["batch"] * common.instruction_rate(cfg))
@@ -159,7 +159,7 @@ class Cases(unittest.TestCase):
                 common.run_name(cfg)
         cfg["chat"].update(refinement=budget, instruction_rate=0)
         self.assertEqual(common.instruction_rate(cfg), 0)
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10")
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-mixed-q0.5")
 
     def test_replay_sample(self):
         rows = list(range(100))
@@ -171,7 +171,7 @@ class Cases(unittest.TestCase):
         self.assertEqual(rows, list(range(100)))
 
     def test_identity_and_validation(self):
-        cfg = {"name": "q", "chat": {"enabled": True}}
+        cfg = {"name": "q", "chat": {"enabled": True}, "books": {"enabled": False}}
         self.assertEqual(common.run_name(cfg), "q")
         cfg["chat"]["instruction_rate"] = .5
         self.assertEqual(common.run_name(cfg), "q-instructions0.5")

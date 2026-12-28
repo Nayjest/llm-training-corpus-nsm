@@ -154,6 +154,8 @@ class Rows(unittest.TestCase):
         self.assertEqual(asked.meta["question_rows"], sum(len(e) for e in asked.chunks))
         self.assertEqual(set(asked.meta["question_layouts"]), {"chat", "corpus"})
         self.assertNotIn("question_rows", prose.meta)
+        for code, count in asked.meta["book_targets"].items():
+            self.assertEqual(count, sum(c.size for e in asked.chunks for c in e if c.lang == code))
         for a, b in zip(prose.chunks, asked.chunks):
             for x, y in zip(a, b):
                 self.assertEqual(y.key, f"{x.key}?")
