@@ -16,6 +16,12 @@ and training/checkpoints/<run>/{final,best}, where a run trained here
 puts them too. Every `pull_minutes` the last.pt of a running run is
 copied home as well, so a machine that is lost costs at most that much
 work: the next one is given the copy and resumes from it.
+
+A run's id names its recipe, not its code, so another run may have it
+(training/README.md#run-ids). `up` refuses a launch whose ids are taken
+(`taken`), and nothing comes home into folders that hold another run
+(`common.clash`): such a run's files go to the launch's collided/ instead,
+and only this launch's own copies are given to a new machine.
 """
 
 from __future__ import annotations
@@ -43,6 +49,8 @@ FAST_TICK = 5                     # while a machine is starting: every second of
 PY = "export PATH=/usr/local/bin:/opt/conda/bin:$PATH;"
 PAUSED = {"stopped", "exited", "offline", "unknown", "frozen"}
 ORPHAN_MINUTES = 30               # a machine given no code by then destroys itself: its launcher is gone
+COLLIDED = "collided"             # in a launch's folder: the runs whose id at home holds another run
+RUNS_IN, CHECKPOINTS_IN = RUNS.relative_to(REPO), CHECKPOINTS.relative_to(REPO)
 
 
 def bad_hosts() -> dict:
@@ -61,6 +69,117 @@ def mark_bad_host(machine_id: int | None, why: str) -> None:
     found[str(machine_id)] = {"until": time.time() + 86400, "why": why}
     HOME.mkdir(parents=True, exist_ok=True)
     common.write_json(BAD_HOSTS, found)
+
+
+def planned_ids(runs: list[dict]) -> list[tuple[dict, str]]:
+    """The ids the config runs of a launch will have, with their runs: today's by this
+    computer's clock and by UTC (a machine's), on the datasets this checkout sends."""
+    version = common.stats()["version"]
+    dates = sorted({dt.date.today().isoformat(), dt.datetime.now(dt.timezone.utc).date().isoformat()})
+    return [(run, common.run_id(run["name"], version, run["seed"], date))
+            for run in runs if not run.get("command") for date in dates]
+
+
+def place(run: dict, run_id: str) -> str:
+    """A run id with its folder: a smoke run's is under _smoke/, apart from a run of its id."""
+    return f"_smoke/{run_id}" if run.get("smoke") else run_id
+
+
+def git_lines(*args: str) -> list[str]:
+    try:
+        done = subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, encoding="utf-8")
+    except OSError:
+        return []
+    return done.stdout.splitlines() if done.returncode == 0 else []
+
+
+def worktrees() -> list[Path]:
+    """The repository's other checkouts: their runs meet this one's on main."""
+    paths = [Path(line[len("worktree "):]) for line in git_lines("worktree", "list", "--porcelain")
+             if line.startswith("worktree ")]
+    return [p for p in paths if p.is_dir() and p.resolve() != REPO.resolve()]
+
+
+def on_main() -> set[str]:
+    """The run ids origin/main has, as of the last fetch: its runs/ folders and index.jsonl."""
+    ids = {Path(line).name for line in git_lines("ls-tree", "-d", "--name-only", "origin/main", f"{RUNS_IN.as_posix()}/")}
+    for line in git_lines("show", f"origin/main:{RUNS_IN.as_posix()}/index.jsonl"):
+        try:
+            ids.add(json.loads(line)["id"])
+        except (ValueError, KeyError):
+            pass
+    return ids
+
+
+def held_on_main(run_id: str) -> tuple[str, str]:
+    """What origin/main holds under a run id it has, as `common.held` says it."""
+    text = "\n".join(git_lines("show", f"origin/main:{RUNS_IN.as_posix()}/{run_id}/run.json"))
+    try:
+        return f"{RUNS_IN.as_posix()}/{run_id}", f"holds a run ({common.about(json.loads(text))})"
+    except ValueError:
+        return f"{RUNS_IN.as_posix()}/index.jsonl", "lists a run of this id"
+
+
+def listed(places: list[str]) -> str:
+    """Where a thing was found, in a few words: this checkout and origin/main by name, two
+    other checkouts by path, more by count."""
+    named = [p for p in places if p in ("this checkout", "origin/main")]
+    others = [p for p in places if p not in named]
+    if len(others) > 2:
+        others = [f"{len(others)} other checkouts (one is {others[0]})"]
+    return ", ".join(named + others)
+
+
+def launched(home: Path) -> dict[str, str]:
+    """The run ids (as `place` gives them) of the launches still running in a checkout's
+    launch folder, with the launch: those they planned (`ids`) and those their machines began."""
+    found = {}
+    for path in home.glob("*/launch.json"):
+        try:
+            s = common.read_json(path)
+        except (OSError, ValueError):
+            continue
+        if s.get("state") != "running":
+            continue
+        began = [place(run, e["run_id"]) for m in s.get("machines", []) for run in m.get("queue", [])
+                 if (e := m.get("runs", {}).get(run.get("key"), {})).get("run_id")]
+        for run_id in [*s.get("ids", []), *began]:
+            found[run_id] = s.get("name", path.parent.name)
+    return found
+
+
+def taken(runs: list[dict]) -> list[str]:
+    """Why the ids this launch's runs would have are not free, an id and what holds it, then
+    a line for each thing found and where: a run's folders or a line of index.jsonl in this
+    checkout, in another checkout of the repository or on origin/main, or a launch still
+    running that trains a run of the id. Smoke runs meet only this checkout's."""
+    places = [(REPO, RUNS, CHECKPOINTS, HOME)] + [
+        (w, w / RUNS_IN, w / CHECKPOINTS_IN, w / CHECKPOINTS_IN / "_cloud") for w in worktrees()]
+    running = [(root, launched(home)) for root, _, _, home in places]
+    main = None
+    out = []
+    for run, run_id in planned_ids(runs):
+        sub = "_smoke" if run["smoke"] else ""
+        found: dict[tuple[str, str], list[str]] = {}      # (path in a checkout, what) -> where
+        for root, runs_dir, ckpt, _ in places[:1] if sub else places:
+            hit = common.held(runs_dir / sub / run_id, ckpt / sub / run_id,
+                              index=None if sub else runs_dir / "index.jsonl")
+            if hit:
+                where = "this checkout" if root == REPO else root.as_posix()
+                found.setdefault((hit[0].relative_to(root).as_posix(), hit[1]), []).append(where)
+        if not sub:
+            main = on_main() if main is None else main
+            if run_id in main:
+                found.setdefault(held_on_main(run_id), []).append("origin/main")
+        for root, ids in running[:1] if sub else running:
+            if place(run, run_id) in ids:
+                where = "this checkout" if root == REPO else root.as_posix()
+                found.setdefault(("", f"launch {ids[place(run, run_id)]} is training a run of this id"),
+                                 []).append(where)
+        if found:
+            out.append(f"{run_id} ({run['key']}):")
+            out += [f"  {(path + ' ') if path else ''}{what}: {listed(where)}" for (path, what), where in found.items()]
+    return out
 
 
 def languages(runs: list[dict]) -> set[str]:
@@ -144,6 +263,7 @@ class Launch:
         queues = cloud_config.share(cfg["runs"], cfg["machines"])
         state = {
             "name": name, "source": source.as_posix(), "created": time.time(), "config": cfg,
+            "ids": sorted({place(r, i) for r, i in planned_ids(cfg["runs"])}),   # for `taken` of later launches
             "state": "running", "cost": 0.0, "balance_start": vast.balance(), "balance": None,
             "machines": [{"name": f"m{i + 1}", "queue": q, "state": "renting", "instance": None,
                           "instances": [], "runs": {}, "events": [], "cost": 0.0}
@@ -504,8 +624,14 @@ class Launch:
                     found.append((run, [folder]))
                 continue
             run_id = entry.get("run_id")
-            if run_id and (self.run_dirs(run, run_id)[1] / "last.pt").exists():
-                runs_dir, ckpt = self.run_dirs(run, run_id)
+            if not run_id:
+                continue
+            root = self.home(m, run)
+            runs_dir, ckpt = self.run_dirs(run, run_id, root)
+            # Only this launch's own copy: what was at home before it is another run's (F44).
+            ours = entry.get("collided") or (entry.get("run_started") and
+                                             self.started_at(runs_dir) == entry["run_started"])
+            if ours and (ckpt / "last.pt").exists():
                 found.append((run, [runs_dir, *(ckpt / p for p in ("last.pt", "best") if (ckpt / p).exists())]))
         return found
 
@@ -516,16 +642,63 @@ class Launch:
             return None
         out = self.folder / f"carry-{m['name']}.tar.gz"
         with tarfile.open(out, "w:gz", compresslevel=1) as tar:
-            for _, paths in found:
+            for run, paths in found:
+                root = self.home(m, run)
                 for path in paths:
-                    tar.add(path, arcname=path.relative_to(REPO).as_posix())
+                    tar.add(path, arcname=path.relative_to(root).as_posix())
         return out
 
     @staticmethod
-    def run_dirs(run: dict, run_id: str) -> tuple[Path, Path]:
-        """A run's folder and its checkpoints' folder, where training.train puts them."""
+    def run_dirs(run: dict, run_id: str, root: Path | None = None) -> tuple[Path, Path]:
+        """A run's folder and its checkpoints' folder, where training.train puts them, under
+        the repository or another `root` (a launch's collided/)."""
         sub = "_smoke" if run["smoke"] else ""
-        return RUNS / sub / run_id, CHECKPOINTS / sub / run_id
+        root = REPO if root is None else root
+        return root / RUNS_IN / sub / run_id, root / CHECKPOINTS_IN / sub / run_id
+
+    def home(self, m: dict, run: dict) -> Path:
+        """Where a run's files come home: the repository, or the launch's collided/ once its
+        id there was found to hold another run (`check_home`)."""
+        return self.folder / COLLIDED if m["runs"].get(run["key"], {}).get("collided") else REPO
+
+    @staticmethod
+    def started_at(runs_dir: Path) -> str | None:
+        try:
+            return common.read_json(runs_dir / "run.json").get("started")
+        except (OSError, ValueError):
+            return None
+
+    def check_home(self, m: dict, ssh: Ssh, run: dict, run_id: str) -> Path:
+        """Where the files of a config run may come home, looked at before every copy: the
+        repository while its runs/<id> and checkpoints/<id> there are empty or hold this run
+        (the same start, decoder and config as the run.json on the machine), the launch's
+        collided/ from the first look that finds another run there, said once. On 2026-12-28 a
+        launch copied a Value-Gated run into the folders of a Qwen3 run of the same id."""
+        entry = m["runs"].setdefault(run["key"], {})
+        if entry.get("collided"):
+            return self.folder / COLLIDED
+        runs_dir, ckpt = self.run_dirs(run, run_id)
+        there = None
+        if (runs_dir / "run.json").exists():              # this run's, or another's: the machine's says
+            sub = "_smoke/" if run["smoke"] else ""
+            try:
+                there = json.loads(ssh.run(f"cat {REMOTE}/{RUNS_IN.as_posix()}/{sub}{run_id}/run.json"))
+            except ValueError as e:                        # being written: the next look reads it
+                raise OSError(f"{run_id}/run.json on the machine: {e}") from e
+        why = common.clash(runs_dir, ckpt, there, index=None if run["smoke"] else RUNS / "index.jsonl")
+        if not why:
+            return REPO
+        entry["collided"] = why
+        self.event(m, f"{run['key']}: {why}. Its files go to {common.shown(self.folder / COLLIDED)}/ "
+                      f"instead; a tag in the yml gives a run an id of its own ({common.RUN_IDS})")
+        return self.folder / COLLIDED
+
+    def came_home(self, m: dict, run: dict, run_id: str, root: Path) -> None:
+        """Note the start of the run that is now at home: a new machine is given only its files."""
+        if root == REPO:
+            started = self.started_at(self.run_dirs(run, run_id)[0])
+            if started:
+                m["runs"].setdefault(run["key"], {})["run_started"] = started
 
     def read_status(self, m: dict, ssh: Ssh) -> dict | None:
         try:
@@ -557,9 +730,12 @@ class Launch:
                 self.event(m, f"{run['key']} {entry['state']}: its log is in logs/")
         elif run_id:
             started = time.time()
-            n = ssh.fetch(self.run_paths(run, run_id, ("final", "best")), REPO)
-            self.merge_index(ssh, run_id)
-            self.event(m, f"{run['key']} {entry['state']}: {run_id} taken home "
+            root = self.check_home(m, ssh, run, run_id)
+            n = ssh.fetch(self.run_paths(run, run_id, ("final", "best")), root)
+            self.came_home(m, run, run_id, root)
+            self.merge_index(ssh, run_id, root)
+            where = "taken home" if root == REPO else f"taken to {common.shown(root)}/, not home"
+            self.event(m, f"{run['key']} {entry['state']}: {run_id} {where} "
                           f"({n / 2**20:.0f} MB in {time.time() - started:.0f} s)")
         else:
             self.event(m, f"{run['key']} {entry['state']} before it began: see logs/")
@@ -569,19 +745,25 @@ class Launch:
     def pull_progress(self, m: dict, ssh: Ssh) -> None:
         """The running runs' folders and last.pt, for the next machine should this one be lost;
         the results folders of the command runs that have begun."""
-        paths = []
+        paths: dict[Path, list[str]] = {}         # by where they go: home, or the launch's collided/
+        came: list[tuple[dict, str, Path]] = []
         for run in self.left(m):
             entry = m["runs"].get(run["key"], {})
             if run.get("command"):
-                if run.get("results") and entry.get("started") and run["results"] not in paths:
-                    paths.append(run["results"])
+                if run.get("results") and entry.get("started") and run["results"] not in paths.get(REPO, []):
+                    paths.setdefault(REPO, []).append(run["results"])
                 continue
             run_id = entry.get("run_id")
             if run_id:
-                paths += self.run_paths(run, run_id, ("last.pt", "best"))
-        if paths:
-            n = ssh.fetch(paths, REPO)
-            self.event(m, f"saved state copied home ({n / 2**20:.0f} MB)")
+                root = self.check_home(m, ssh, run, run_id)
+                paths.setdefault(root, []).extend(self.run_paths(run, run_id, ("last.pt", "best")))
+                came.append((run, run_id, root))
+        for root, some in paths.items():
+            n = ssh.fetch(some, root)
+            where = "home" if root == REPO else f"to {common.shown(root)}/"
+            self.event(m, f"saved state copied {where} ({n / 2**20:.0f} MB)")
+        for run, run_id, root in came:
+            self.came_home(m, run, run_id, root)
 
     def fetch_logs(self, m: dict, ssh: Ssh) -> None:
         logs = self.folder / "logs" / m["name"]
@@ -604,9 +786,10 @@ class Launch:
             self.event(m, f"results not taken home in {minutes:.0f} min: instance {m['instance']} is stopped "
                           f"with them on its disk; python -m training.cloud down destroys it")
 
-    def merge_index(self, ssh: Ssh, run_id: str) -> None:
+    def merge_index(self, ssh: Ssh, run_id: str, root: Path | None = None) -> None:
         text = ssh.run(f"cat {REMOTE}/training/runs/index.jsonl 2>/dev/null || true")
-        index = RUNS / "index.jsonl"
+        index = RUNS / "index.jsonl" if root in (None, REPO) else root / RUNS_IN / "index.jsonl"
+        index.parent.mkdir(parents=True, exist_ok=True)
         have = {json.loads(l)["id"] for l in index.read_text(encoding="utf-8").splitlines() if l} \
             if index.exists() else set()
         for line in text.splitlines():

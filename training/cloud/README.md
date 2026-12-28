@@ -16,6 +16,10 @@ python -m training.cloud up           # launch, and watch it until it ends
 ```
 
 `up` serves a [dashboard](#the-dashboard) at http://127.0.0.1:8790 while it watches.
+It first works out the run ids the launch will use and refuses it when
+another run has one of them, here, in another worktree, on `origin/main`
+or in a running launch. A run id names the recipe, not the decoder, so a
+recipe trained twice in a day needs `tag:` ([Run ids](../README.md#run-ids)).
 From renting a machine to its first training step takes about 90 seconds
 on a host with a fast link, most of it the host pulling the image: see
 [A fast start](#a-fast-start-what-it-costs-measured).
@@ -158,7 +162,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 
 | key | what it does |
 |---|---|
-| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data; `weight` (1 by default) multiplies the run's estimated length, for a run longer than its epochs say (skill records on top of them). Or a `command` with its `name`, and optionally its `results` folder (it comes home), a `weight` (1 by default: how long it takes compared with the other command runs, for sharing them out) and the `languages` whose dataset files it reads ([an example](#examples)). |
+| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data; `tag` (letters, digits, `.` and `-`) ends the run's name, for an id that no other run has ([Run ids](../README.md#run-ids)); `weight` (1 by default) multiplies the run's estimated length, for a run longer than its epochs say (skill records on top of them). Or a `command` with its `name`, and optionally its `results` folder (it comes home), a `weight` (1 by default: how long it takes compared with the other command runs, for sharing them out) and the `languages` whose dataset files it reads ([an example](#examples)). |
 | `machines` | how many machines at once. Runs are shared out, the longest first onto the least loaded machine, and a machine trains its runs one after another. |
 | `gpus` | the GPUs to rent, with how fast each trains our models compared with a 3090. An offer is ranked by its price divided by this speed. |
 | `interruptible` | rent on demand (the default), or bid for spare capacity: a little cheaper, and may be taken away. |
@@ -300,7 +304,12 @@ all ended: take the logs, destroy
   machine that disappears.
 - **Results.** As soon as a run ends, its `training/runs/<run>/`, its
   `final/` and `best/` weights and its line of `runs/index.jsonl` come
-  home. After that, `training.report`, `training.bench` and
+  home. Before each copy, the saved state too, the launcher compares the
+  machine's `run.json` with the one at home. If the folders at home hold
+  another run of the id (another start, decoder or config), the files go
+  to `training/checkpoints/_cloud/<launch>/collided/` instead and the
+  launch says so. Only the launch's own copies go to a new machine
+  ([Run ids](../README.md#run-ids)). After that, `training.report`, `training.bench` and
   `training.publish` ([training/README](../README.md)) work on it as on a run trained here. A
   command run's `results` folder comes home to the same path in your
   working tree. The machines'
@@ -365,6 +374,8 @@ Messages you may see:
 
 | message | what it means |
 |---|---|
+| `this launch's runs would get the ids of other runs` | `up` found another run under an id this launch would use, and names where. Add `tag: <word>` to the run's row; a smoke run's old folder may be deleted instead. |
+| `<run>: training/runs/<id> holds another run (...). Its files go to .../collided/ instead` | an id became taken after `up` (by another launch, or a run that started after midnight). The run is kept in the launch's `collided/`, and nothing at home is changed. |
 | `no offer within $0.3/h ...: waiting` | nothing matches now. Raise `max_price`, add a GPU to `gpus`, or lower `offer.inet_down`. `python -m training.cloud offers` shows what matches. |
 | `not running after 8 min (loading)` | the host was too slow pulling the image; another one is rented. |
 | `no ssh: another machine` | the machine runs but takes no ssh connection; `setup` may not have registered the key. |

@@ -19,12 +19,19 @@ A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
 The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
+The id names the recipe, not the code: a run of another decoder or config
+under the same name, the same day, gets the same id. A new run refuses
+folders that hold anything (`common.clash`); `--tag <word>` ends the name
+with the word, for an id of its own (training/README.md#run-ids).
+
 `--resume` continues the newest unfinished run of the same config,
 dataset version and seed from its last.pt, at the step it was saved
 (`--save-minutes` also saves it during an epoch), and starts a new run
 when there is none: a machine that may be taken away (training/cloud/)
 always passes it. The data order depends only on the seed and the
 epoch, so a resumed run reads the batches it would have read anyway.
+A resumed run keeps its decoder, and refuses a config that differs from
+the one it began with.
 
 What a config may add, for experiments on the mix of the data (none of
 it changes a run whose config leaves it out):
@@ -431,7 +438,9 @@ def main() -> None:
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
-    ap.add_argument("--force", action="store_true", help="replace a run of the same name")
+    ap.add_argument("--tag", help="a word that ends the run's name, for an id of its own: "
+                                  "<date>_<name>-<tag>_d<version>_s<seed> (training/README.md#run-ids)")
+    ap.add_argument("--force", action="store_true", help="replace a run of the same id")
     ap.add_argument("--resume", action="store_true",
                     help="continue the newest unfinished run of this config and seed, or start one")
     ap.add_argument("--save-minutes", type=float, default=0.0,
@@ -466,7 +475,12 @@ def main() -> None:
     instruction_rate = chat_cfg["instruction_rate"] = common.instruction_rate(cfg)
     if instruction_rate:
         chat_cfg["instruction_rows"] = common.INSTRUCTION_ROWS
-    cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
+    if a.tag is not None:
+        cfg["tag"] = a.tag
+    try:
+        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
+    except ValueError as e:
+        ap.error(str(e))
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
@@ -480,7 +494,7 @@ def main() -> None:
         if "chat" in layouts and tok.token_to_id("<|user|>") is None:
             raise SystemExit(f"{tok_name} has no chat template tokens: train it again")
 
-    run_id = f"{dt.date.today().isoformat()}_{cfg['name']}_d{version}_s{a.seed}"
+    run_id = common.run_id(cfg["name"], version, a.seed)
     root, ckpt_root = (SMOKE if a.smoke else RUNS), CHECKPOINTS / ("_smoke" if a.smoke else "")
     state = None                     # what last.pt holds, when resuming
     if a.resume:
@@ -511,11 +525,18 @@ def main() -> None:
     if state is not None:
         print(f"{run_id}: resuming after step {state['step']} (epoch {state['epoch']}, "
               f"next batch {state['next_batch']})", flush=True)
-    elif folder.exists():
+    elif taken := common.clash(folder, ckpt, index=None if a.smoke else RUNS / "index.jsonl"):
+        # A new run never writes into another's folders: the id names the recipe, not the
+        # decoder or the code, and the same name the same day is the same id (2026-12-28, F44).
         if not a.force:
-            raise SystemExit(f"{folder} exists: --force to replace it")
-        shutil.rmtree(folder)
+            raise SystemExit(f"{run_id}: {taken}. --tag <word> gives this run an id of its own "
+                             f"({common.run_id(cfg['name'] + '-<word>', version, a.seed)}), --force deletes "
+                             f"that run; see {common.RUN_IDS}")
+        print(f"{run_id}: --force replaces what is there: {taken}", flush=True)
+        shutil.rmtree(folder, ignore_errors=True)
         shutil.rmtree(ckpt, ignore_errors=True)
+        if not a.smoke:
+            common.drop_rows(RUNS / "index.jsonl", run_id)
     folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
 
@@ -717,8 +738,13 @@ def main() -> None:
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
-        if schedule and (before["dataset"] != info["dataset"] or before["config"] != info["config"]
-                         or before["tokenizer"] != info["tokenizer"]):
+        saved = before["config"]["model"]
+        kept = {**before["config"], "model": {"arch": m["arch"], "backend": m["backend"], **saved}}
+        if changed := common.config_changes(kept, info["config"]):
+            raise SystemExit(f"{run_id}: the config changed since the checkpoint ({', '.join(changed)}): "
+                             f"resume with the code it began with (git in its run.json), or train a new run "
+                             f"with --tag; see {common.RUN_IDS}")
+        if schedule and (before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]):
             raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"],
