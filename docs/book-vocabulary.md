@@ -192,8 +192,13 @@ sense's (two senses never share a word), or when it has no distinct word
 it left out. An adverb said as the way of an adjective ("quickly": in a
 {quick} way) is said only where the two words share a stem: «повільно» is
 «повільним способом», but «раніше» is no «попереднім способом» and goes
-unsaid in Ukrainian; and a vocabulary record does not ask what someone
-does where the answer is the word's own stem ("An operator operates").
+unsaid in Ukrainian. Only an adverb of manner is the way of an adjective:
+one of frequency, degree, time or stance has lines of its own ("rarely":
+not often, only very few times; "considerably": much, more than a little),
+since «рідко» is no «рідкісним способом». A person known by what they do
+is said in one line ("a reader": someone who reads), and a vocabulary
+record does not ask what someone does where the answer is the word's own
+stem ("An operator operates").
 
 ### Records
 
@@ -203,7 +208,11 @@ The meaning records ask it in each frame of `define`, and as a thing or a
 person, and name it back; translation and conversation records draw it.
 A structured sense also gets [vocabulary records](records.md#vocabulary):
 its genus and each relation as a fact in a plain sentence, asked about in
-another form of the word. Every sense is also asked for its forms, which
+another form of the word. A genus question offers beside the genus another
+kind at its level ([siblings.yaml](../nsm/lexicon/siblings.yaml)): a
+whale is an animal or a plant, a ship a boat or a car; a sense whose genus
+has no kind beside it, "a piece", "a group", is not asked its genus.
+Every sense is also asked for its forms, which
 its definition says only some of: a Ukrainian noun's fourteen from VESUM,
 a Polish noun's twelve, a German noun's eight with its articles, a verb's
 persons, an adjective's genders. And each language has a short list of
