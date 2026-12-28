@@ -194,6 +194,12 @@ class Minds(unittest.TestCase):
 
 
 class Records(unittest.TestCase):
+    def test_moved_objects_and_containers_are_used(self):
+        moves = [r for r in mind.made() if r.kind == "moved"]
+        self.assertEqual({r.thing for r in moves}, set(mind.THINGS))
+        for kind in ("put", "move"):
+            self.assertEqual({e.what for r in moves for e in r.events if e.kind == kind}, set(mind.PLACES))
+
 
     def test_the_events_keep_the_rule_and_someone_is_wrong(self):
         for r in mind.made():

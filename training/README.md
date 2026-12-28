@@ -722,10 +722,18 @@ corpus learn faster: at this scale they do not.
 
 ## External books
 
-The [S](configs/qwen3-s-books.toml) and [M](configs/qwen3-m-books.toml)
-book configs use the six-language release tokenizer, a 5% book budget and
-matched row counts. Configs without enabled books continue to use their
-ordinary inputs. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
+Every size reads the same six-language book collection by default.
+The normal trainer and cloud launcher use `common.book_config`. It requests
+5% of the text budget, keeps the packed row count fixed and tries to
+turn half the selected passages into question rows. Skill rows retain
+their own allocation. A short passage with no unambiguous question stays
+prose. Run metadata gives the actual row and token counts for the plan.
+
+Pass `--no-books` (cloud `no_books: true`, or TOML `[books] enabled = false`)
+to skip both the collection and its evaluation. For a matched comparison,
+`--book-schedule none` retains evaluation but uses no book rows. Set
+`[books] question_share = 0` for the prose-only comparison.
+The default run suffix is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
 The trainer verifies two manifests and the SHA-256 of every selected
@@ -733,7 +741,7 @@ file before reading a cached encoding. Training and evaluation must
 have disjoint book IDs across all configured editions and languages.
 The loader removes duplicate training passages and passages shared with
 the holdout. Only the two active manifests supply prose to the book
-configs. A local collection can override the root with NSM_BOOKS_ROOT.
+runs. A local collection can override the root with NSM_BOOKS_ROOT.
 Cloud packages use Git-tracked active files, questions and credits.
 
 Run these from the repository root with the training dependencies installed.
@@ -745,7 +753,9 @@ python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --boo
 python -m training.book_report qwen3-s-books --smoke --seed 0
 ```
 
-Use a fixed epoch count. With fixed_rows enabled, each sampled passage
+The mixed and none schedules also accept fixed steps and plateau stopping
+with fixed rows. They plan through the step cap. An early stop can leave
+part of that plan unread. With fixed_rows enabled, each sampled passage
 replaces a packed row. The mixed arm and its none control share the same
 layout draws, epoch sizes, optimizer step counts and chat budget for a seed.
 The sampler reduces all language quotas if even one language runs out
@@ -762,6 +772,81 @@ context. The validator checks passage provenance, unique questions and
 the answer boundary. Independent questions can use paraphrased answers.
 The evaluation scores held-out text per token and reading answers exactly,
 including their closing token.
+
+### Questions about the passages
+
+A model that reads the books learns to continue their prose, not to
+answer about it: in the paired runs on datasets 0.21.0 held-out
+perplexity fell from 11,000–16,000 to 46–65, while the reading check
+stayed at 0 of 24 in every run and Belebele and SVAMP at the level of a
+guess (F37). No record asked about
+a text the generator did not write.
+[`book_questions`](book_questions.py) asks such questions with answers
+computed from the passage, and solves each again from the record's text
+alone:
+
+- which word is missing in a quoted sentence, of four or open;
+- which of four words the text uses, the other three from another passage;
+- which of four numbers the text gives;
+- which word comes right after a quoted run of three words;
+- which of two quoted sentences comes first.
+
+`question_share` reads that share of the placed book rows as an excerpt
+of the passage and up to `questions_per_row` (3) of these questions, in
+the chat or the corpus layout by the config's shares of the two. The row
+keeps its place, so a run and its control read the same NSM rows for the
+same number of steps. Every book run also asks the held-out works the same
+questions, one a record, each form of `question_tests` (10) passages a
+language, and reports exact answers by form and language
+(`books.questions` in the summary), without the close: in training a
+question row's answer is followed by its next question or by the end.
+Each language gives two wordings per form in `nsm/langs/<code>/book_questions.yaml`.
+
+**The first pair teaches the form of an answer, not reading.** Three
+seeds each on datasets 0.23.0, about 10,800 question rows a run (31,800
+questions):
+
+| | questions | control |
+|---|---:|---:|
+| exact answers, of 271 | 28 / 24 / 32 | 1 / 3 / 2 |
+| the open forms (gap, next word, order), of 151 | 4 / 1 / 5 | 0 / 0 / 0 |
+| the next word after a quoted run, of 60 | 1 / 0 / 1 | 0 / 0 / 0 |
+| the most likely of four options, of 120 (a guess: 30) | 36 / 29 / 35 | 26 / 30 / 23 |
+| held-out perplexity | 71.3 / 70.7 / 71.2 | 65.3 / 64.2 / 63.4 |
+| NSM valid / probe, corpus layout | 52.5% / 49.8% | 51.1% / 48.7% |
+| NSM valid / probe, chat | 80.7% / 75.2% | 80.6% / 75.2% |
+| SVAMP, of 1,000 | 31 / 22 / 19 | 23 / 21 / 14 |
+| Belebele, the most likely of four, 4 languages (a guess: 25%) | 26.4% / 26.5% / 25.8% | 26.6% / 26.5% / 26.5% |
+
+The model learns to answer with one of the options, and its exact
+answers are about as many as a guess among them. Copying the word
+after three quoted words, the simplest lookup, it does not learn at S,
+and the human tests stay where they were.
+
+```
+> Якого слова бракує в реченні «Де ж я ___ свій віднайду?»: скарб, погоди, глядівсь чи великий?
+< скарб.
+> Which word comes right after “danger; not forcibly” in the text?
+< prevented.
+```
+
+**With the loss on the answers alone, S learns it.** Fine-tuning the
+first seed of that pair on question rows alone, the loss on the answer
+tokens only (16 rows a step, learning rate 3e-4, about 12 minutes on a
+laptop RTX A2000), the held-out questions went from 29 to 216 of 271 in
+1,500 steps: the next word from 2 to 57 of 60, the open gap from 1 to 43
+of 55. On excerpts of 300 characters it comes sooner: 93 of 206 after
+250 steps, against 60 of 271 on the long ones. In the paired runs an
+answer was about 9 of a row's 400 tokens, in about 10,800 rows.
+
+The chat phase can also read book questions with loss on assistant
+turns only. This separate allocation defaults to zero. `chat_questions` is the share of its rows that are book
+questions instead of the corpus's: each an excerpt of about
+`question_chars` (300) from a sentence drawn in a training passage and up
+to three questions, in the chat layout, about two to a row. Every book
+run also asks the held-out works at that length (`questions_short`, in
+the corpus layout, and `questions_chat`, in the chat layout with each
+answer's `<|end|>` when the run trains chat).
 
 ## The skill stream
 

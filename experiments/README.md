@@ -551,6 +551,14 @@ are optimiser steps at batch 256.
   by people: a model must first read such text before the skills can help
   it there.
 
+  [Questions about book passages](../training/README.md#external-books)
+  (#469, plan item 4) improved exact replies on the same held-out forms
+  at S on 0.23.0 from 6 to 84 of 813 over three seeds. Only 10 of 453
+  open questions passed, up from zero. Held-out perplexity rose from
+  64.3 to 71.1. The comparison measures replacing half the book rows
+  with questions. It does not show general reading transfer or predict
+  the effect of the new default at other sizes.
+
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
   [0.23.0 text control](fast_study/results.md), S, M and L each ran

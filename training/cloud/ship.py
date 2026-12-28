@@ -50,7 +50,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             continue
         cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
-        books = cfg.get("books", {})
+        books = common.book_config(cfg, disable=run.get("no_books", False))
         if books.get("enabled"):
             # Ship the exact selected manifests and credits. Historical and
             # study texts remain in the checkout, outside the cloud archive.
@@ -72,7 +72,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             book_files.update("civilization_books/" + path for path in wanted)
         d = cfg["data"]
         if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]))
+            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     if book_files:
