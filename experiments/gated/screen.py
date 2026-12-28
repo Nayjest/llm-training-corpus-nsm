@@ -74,8 +74,10 @@ def candidate(cfg, key, vocab, eos, seed, device):
     return net, opt
 
 
-def window(net, opt, batches, start, t, eos):
+def window(net, opt, batches, start, t, eos, decoder=None):
     """Same masked training objective. This prefix precedes decay for every tested schedule."""
+    if decoder is None:
+        decoder = net.model
     losses = []
     for i, batch in enumerate(batches, start):
         labels = batch.masked_fill(batch < 0, -100)
@@ -83,7 +85,7 @@ def window(net, opt, batches, start, t, eos):
         for group in opt.param_groups:
             group["lr"] = group["screen_lr"] * min(1., (i + 1) / t["warmup"])
         with autocast(batch.device):
-            hidden = net.model(input_ids=ids, use_cache=False).last_hidden_state
+            hidden = decoder(input_ids=ids, use_cache=False).last_hidden_state
             targets = labels[:, 1:]
             keep = targets != -100
             logits = net.lm_head(hidden[:, :-1][keep]).float()
@@ -145,7 +147,7 @@ def run(a):
                  targets=int((tensor[:, 1:] >= 0).sum()),
                  valid={lang: len(v) for (lang, _), v in valid.items()})
     batches = tensor.long().to(device).split(t["batch"])
-    models = {}
+    models, decoders = {}, {}
     d = m["hidden_size"]
     cap = d * (tok.get_vocab_size() + 1) + m["layers"] * (
         4 * d * d + 3 * d * m["ffn"] + 2 * d + 2 * m["head_dim"])
@@ -156,6 +158,11 @@ def run(a):
             raise ValueError(f"{key} exceeds {cap} parameters")
         stats["models"][key] = dict(parameters=params, windows=[], rates=[g["screen_lr"] for g in opt.param_groups])
         models[key] = net, opt
+        if key == "compiled":
+            # Use the original weights for eval and state access. The first timing
+            # window includes lazy compilation, including backward.
+            decoders[key] = torch.compile(net.model, backend="eager" if a.cpu else "inductor",
+                                          dynamic=False, fullgraph=True)
 
     def write():
         tmp = path.with_suffix(".tmp")
@@ -176,7 +183,8 @@ def run(a):
             net, opt = models[key]
             sync()
             tic = time.perf_counter()
-            loss, count = window(net, opt, batches[start:end], start, t, eos)
+            loss, count = window(net, opt, batches[start:end], start, t, eos,
+                                     decoder=decoders.get(key))
             sync()
             seconds = time.perf_counter() - tic
             row = stats["models"][key]
@@ -205,7 +213,7 @@ if __name__ == "__main__":
     parser.add_argument("size", choices=("4xs", "s", "m", "l"))
     parser.add_argument("seed", type=int, choices=range(3))
     parser.add_argument("out", type=Path)
-    parser.add_argument("--arms", nargs="+", choices=(*ARMS, "sat_lr"), default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=(*ARMS, "sat_lr", "compiled"), default=list(ARMS))
     parser.add_argument("--release", choices=("0.25.0", "0.26.0"), default="0.25.0")
     parser.add_argument("--cpu", action="store_true", help="four tiny updates to test the pipeline only")
     run(parser.parse_args())

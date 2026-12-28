@@ -22,7 +22,6 @@ from training.train import optimizer_of
 
 from .prototype import backward_batch, decoder_for, fuse_
 
-TOKENIZER = "bpe8k-d0.25.0-chat-digits"
 VARIANTS = ("fused", "chunked", "compile", "fused+compile", "fused+chunked",
             "chunked+compile", "fused+chunked+compile")
 
@@ -36,10 +35,11 @@ def packed_batches(cfg, seed, rows, context, samples):
     """Sample before encoding. Do not write to the trainer's token cache."""
     langs = cfg["data"]["languages"]
     release = common.dataset(langs, splits=["train"])
-    metadata = common.read_json(common.TOKENIZERS / TOKENIZER / "meta.json")
+    name = tokenizer.for_config(cfg, release["version"])
+    metadata = common.read_json(common.TOKENIZERS / name / "meta.json")
     if release != metadata["dataset"]:
-        raise ValueError(f"Expected local training data for {TOKENIZER}")
-    tok = tokenizer.load(TOKENIZER)
+        raise ValueError(f"Expected local training data for {name}")
+    tok = tokenizer.load(name)
     if tok.get_vocab_size() != cfg["data"]["vocab"]:
         raise ValueError("Vocabulary mismatch")
     eos = data.eos_id(tok)
@@ -160,11 +160,13 @@ def benchmark(size, args):
     batches = seqs.view(-1, batch, context).to(args.device)
     base = build(cfg, cfg["data"]["vocab"], eos, args.seed)
     cuda = args.device == "cuda"
+    version = common.stats()["version"]
     meta = dict(size=size, config=cfg["name"], device=args.device, seed=args.seed,
                 gpu=torch.cuda.get_device_name() if cuda else None, torch=torch.__version__,
                 cuda=torch.version.cuda, transformers=transformers.__version__,
                 precision="bf16-autocast" if cuda else "fp32", threads=torch.get_num_threads(),
-                dataset="0.25.0", tokenizer=TOKENIZER, samples_per_language=args.samples_per_language,
+                dataset=version, tokenizer=tokenizer.for_config(cfg, version),
+                samples_per_language=args.samples_per_language,
                 context=context, batch=batch, steps=args.steps, warmup=args.warmup,
                 valid_targets=valid, batches_sha256=fingerprint([seqs]),
                 initial_weights_sha256=fingerprint(base.parameters()))
