@@ -266,6 +266,7 @@ class Language:
     chat: dict = field(default_factory=dict)         # system wordings (core/chatfacts.py)
     unknown: dict = field(default_factory=dict)      # asking what the text does not say
     followup: dict = field(default_factory=dict)     # a question that follows an answer
+    choices: dict = field(default_factory=dict)      # names, numbers and option labels
     form: dict = field(default_factory=dict)         # instructions about the answer's form
     hello: dict = field(default_factory=dict)        # a chat opened with no text
     known: dict = field(default_factory=dict)        # questions with no text (core/known.py)
@@ -374,6 +375,7 @@ class Language:
                    skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}),
                    org_names=grammar.get("org_names", {}),
                    chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
+                   choices=grammar.get("choices", {}),
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
                    about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),

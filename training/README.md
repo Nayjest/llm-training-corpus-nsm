@@ -626,8 +626,13 @@ The generator draws numbers, names and actions, changes the question
 and choice order, and varies whether the requested output is the
 content or its label. Each prompt occurs
 at most once in a phase. A canonical pair hash holds out both orders
-and both targets together. A fixed seed reproduces the draws.
-The [wordings](instructions.json) cover de, en, es, fr, pl and uk.
+and both targets together. Fresh training draws also pass the release's
+probe check. If either the answer or the prompt includes a reserved
+name, the generator retries the same task, language and answer position.
+A fixed seed reproduces the draws within this revision. Earlier runs
+used the unfiltered stream (see [F40](../experiments/README.md#key-findings)).
+The wordings live under `choices` in the [grammar files](../nsm/langs)
+for de, en, es, fr, pl and uk.
 Only the languages of the source model are used.
 
 Run `python -m training.check_instructions <run>` on a finished model

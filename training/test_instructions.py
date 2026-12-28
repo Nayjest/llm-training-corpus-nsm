@@ -2,7 +2,6 @@
 
 from collections import Counter
 import itertools
-import json
 from pathlib import Path
 import tempfile
 import tomllib
@@ -10,6 +9,10 @@ import unittest
 
 import torch
 
+from nsm import release
+from nsm.core import choices
+from nsm.core.corpus import Item
+from nsm.core.realize import Language
 from training import check_instructions, common, data, instructions, tokenizer
 from training.chat_phase import replay_sample
 from training.model import build
@@ -43,8 +46,19 @@ class Cases(unittest.TestCase):
             if task == "repeat":
                 self.assertIn(answer[0], prompt.splitlines()[-1])
 
+    def test_fresh_training_draws_respect_the_release_probe(self):
+        held = {code: release.Held.of(Language.load(code)) for code in LANGS}
+        for codes in (("en", "es", "pl", "uk"), LANGS):
+            for seed in (7919, 7921):
+                stream = instructions.cases(codes, seed)
+                rows = list(itertools.islice(stream, 384))
+                self.assertEqual(Counter(row[0] for row in rows), dict.fromkeys(codes, 384 // len(codes)))
+                for code, _, prompt, answer in rows:
+                    text = choices.text_of(prompt, answer)
+                    self.assertFalse(held[code].shows(Item("instruction", text=text)), text)
+
     def test_answer_from_text(self):
-        forms = json.loads(Path(instructions.__file__).with_suffix(".json").read_text(encoding="utf-8"))
+        forms = {code: Language.load(code).choices for code in LANGS}
         for lang, task, prompt, answer in itertools.islice(instructions.cases(LANGS, 19), 1920):
             if task == "repeat":
                 continue
@@ -91,6 +105,13 @@ class Cases(unittest.TestCase):
         self.assertFalse(check_instructions.correct("Олена", "Олена.", False))
         self.assertFalse(check_instructions.correct("Олена", "A.", True))
         self.assertFalse(check_instructions.correct("A.", "A. Олена", True))
+
+    def test_fact_diagnostic_keeps_both_actions_out_of_the_training_generator(self):
+        for line in Path(check_instructions.__file__).with_suffix(".tsv").read_text("utf-8").splitlines():
+            code, first, second, ask_first, ask_second, *_ = line.split("\t")
+            forms = Language.load(code).choices
+            self.assertTrue({first, second}.isdisjoint(t.replace("{x}", "{name}") for t in forms["fact"]))
+            self.assertTrue({ask_first, ask_second}.isdisjoint(forms["ask"]))
 
     def test_without_options(self):
         rows = check_instructions.questions(LANGS, options=False)
