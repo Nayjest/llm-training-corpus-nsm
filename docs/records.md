@@ -1029,8 +1029,8 @@ greeting and its reply and half close with thanks, «добре» or goodbye,
 per language:
 
 ```text
-> Добрий день! Як справи?
-< Добрий день! Усе гаразд, дякую. Про що хочеш запитати?
+> Добрий день! Що ти вмієш?
+< Добрий день! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Про що хочеш запитати?
 > Зараз сьома. Котра година буде через пів години?
 < Пів на восьму.
 > скільки 8 · (9 + 5)
@@ -1054,12 +1054,12 @@ The wordings are the grammar's `conversation` section, the same number
 of each kind in every language (`WORDINGS`):
 
 ```text
-> Привіт!
-< Привіт! Про що хочеш запитати?
+> Привіт! Як справи?
+< Привіт! Усе добре, дякую. Про що хочеш запитати?
 > Скільки годин від п'ятої до десятої?
 < П'ять годин.
-> Яка пора року у вересні?
-< Осінь.
+> Сьогодні понеділок. Який день буде через п'ять днів?
+< Субота.
 > А що я спитав перед цим?
 < Перед цим ти спитав: «Скільки годин від п'ятої до десятої?»
 
@@ -1077,14 +1077,14 @@ of each kind in every language (`WORDINGS`):
 
 > Hey!
 < Hey! What do you want to ask?
-> What day comes before Sunday?
-< Saturday.
+> What month comes after October?
+< November.
 > Which is smaller, eight or nine?
 < Eight.
-> Today is Saturday. What day will it be in five days?
-< Thursday.
+> What day comes before Monday?
+< Sunday.
 > What did you say?
-< I said: “Thursday.”
+< I said: “Sunday.”
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts

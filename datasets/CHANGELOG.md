@@ -13,6 +13,28 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.23.0 - 2026-12-28
+
+Pretend records beyond geography, and a chat that says which languages
+it speaks and which days a week has.
+
+- **Pretend beyond geography**
+  ([#457](https://github.com/Nayjest/llm-training-corpus-nsm/pull/457)).
+  This adds 206 records a language in uk, en, es and pl: 212 drawn, six
+  of them the same as another. In 120 drawn, a thing of the science
+  world is turned around in a game or a tale: a ball is alive, a flower
+  needs no water, a table sinks. The text answers a yes
+  or no, and «А насправді?» the science world. In 92, a pet is named as
+  a capital: «Де зараз Каїр?» is answered from the text and «А де місто
+  Каїр?» from the world. The grounding probe's names (Tokyo, Sofia,
+  Kingston, Santiago) and its metal key stay out.
+- **Which languages, and which days**
+  ([#451](https://github.com/Nayjest/llm-training-corpus-nsm/pull/451)).
+  «Які мови ти знаєш?» is answered with the languages the corpus
+  speaks, and «Які це?» after how many days, months or seasons with
+  their names, in all six languages; de and fr grow by 20 and 24
+  records.
+
 ## 0.22.0 - 2026-12-28
 
 Levers L1 and L2 of docs/proposals/dialogue.md: questions worded more
