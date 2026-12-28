@@ -746,9 +746,22 @@ KNOWN_IDS = {"capital": {"geography:capital"}, "capital_of": {"geography:capital
 
 
 def pretend_ids(r) -> set[str]:
-    """What a fact turned around in a game says: the geography fact,
-    and that the text's world is not the real one."""
-    return KNOWN_IDS[r.rel] | {"chat:pretend"}
+    """What a fact turned around in a game says: the geography fact, or
+    the thing and what the science world says of it, or a pet, where it
+    is and the continent of the city it is named as; and that the text's
+    world is not the real one. A game or a tale is told by a grandmother
+    and the turn to the world may say «in real life», in any language's
+    wordings, so every story says those too."""
+    from nsm.core import pretend
+    from nsm.core.science import MADE_OF
+    if pretend.family(r) == pretend.NAMED:
+        return {r.pet, "ask:where", pretend.PLACES[r.place % len(pretend.PLACES)], *KNOWN_IDS["continent"],
+                "chat:pretend"}
+    told = {"chat:pretend", "grandmother", "life"}
+    if pretend.family(r) == "science":
+        material = {f"science:{MADE_OF[r.key]}"} if r.key in MADE_OF and r.rel != "alive" else set()
+        return {r.key, f"science:{r.rel}", f"science:{r.asked}", "ask:yesno", *told, *material}
+    return KNOWN_IDS[r.rel] | told
 
 
 def known_ids(r) -> set[str]:

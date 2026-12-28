@@ -5004,41 +5004,100 @@ def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
 def pretends(lang: Language) -> list[str]:
     """Read each record of a fact turned around (core/pretend.py) back
     from its five lines. The question is found among every one the
-    grammar asks of every fact of every place, and names the fact and the
-    place; the text is the frame saying that fact of that place with one
-    value, which must not be the world's; the question about the text is
-    answered with that value, the turn to the world is one of the
+    grammar asks, and names the family, the fact and the place or thing.
+
+    Geography: the text is the frame saying that fact of that place with
+    one value, which must not be the world's; the question about the text
+    is answered with that value, the turn to the world is one of the
     grammar's, and it is answered with the world's value as `known`
-    answers it."""
+    answers it. Science: the text tells a fact of the same thing, yes or
+    no, in the question's own story; asked of that fact or of its
+    opposite, the text answers as it tells, and the world as the science
+    records' world says it. A named pet: the text puts the pet the
+    question names somewhere, the answer is that place, and the city of
+    that name is where the world puts it."""
     P = pretend_records
     if not lang.pretend:
         return []
-    frames, asks = range(len(lang.pretend["stories"])), range(max(map(len, lang.pretend["ask"].values())))
+    g = lang.pretend
+    stories = len(g["stories"])
+    width = 12      # more than any list of wordings the grammar gives
     asked: dict[str, tuple[str, str]] = {}
     for rel in P.RELS:
         for key in known_records.keys(rel):
-            for f in frames:
-                for n in asks:
+            for f in range(stories):
+                for n in range(width):
                     asked.setdefault(P.asked(lang, P.Pretend(rel, key, "", f, n, 0, "")), (rel, key))
+    things = sorted({*science.ALIVE, *science.NOT_ALIVE, *science.MADE_OF})
+    facts = ("alive", *science.TRAITS, *sorted(set(science.BEHAVES.values())))
+    told: dict[str, tuple[str, str, bool, int]] = {}
+    sasked: dict[str, tuple[str, str, int]] = {}
+    if "science" in g:
+        for thing in things:
+            for what in facts:
+                for f in range(stories):
+                    for yes in (True, False):
+                        told.setdefault(P.stated(lang, P.Pretend(what, thing, "yes" if yes else "no", f, 0, 0, "")),
+                                        (thing, what, yes, f))
+                    for n in range(width):
+                        sasked.setdefault(P.asked(lang, P.Pretend(what, thing, "", f, n, 0, "", asked=what)),
+                                          (thing, what, f))
+    where: dict[str, str] = {}
+    put: dict[str, tuple[str, int]] = {}
+    if P.NAMED in g:
+        for key in known_records.keys("continent"):
+            for n in range(width):
+                where.setdefault(P.asked(lang, P.Pretend(P.NAMED, key, "", 0, n, 0, "")), key)
+                for pet in P.PETS:
+                    for d in range(width):
+                        for at in range(width):
+                            put.setdefault(P.stated(lang, P.Pretend(P.NAMED, key, "", n, 0, 0, "", pet=pet,
+                                                                     does=d, place=at)), (key, at))
     found = []
     for r, text in records_of(P, lang):
         lines = text.split("\n")
-        where = f"pretend {r.draw}"
-        if len(lines) != 5 or (lines[1][2:] not in asked):
-            found.append(f"{where}: not a text, a question the grammar asks and two answers")
-            continue
-        rel, key = asked[lines[1][2:]]
-        values = [v for v in known_records.values(rel) for f in frames
-                  if P.stated(lang, P.Pretend(rel, key, v, f, 0, 0, "")) == lines[0]]
-        right = known_records.value(rel, key)
-        if len(set(values)) != 1 or values[0] == right:
-            found.append(f"{where}: the text says {sorted(set(values))} of {key}, not one value other than the world's")
-            continue
-        if lines[2] != f"< {P.answered(lang, rel, values[0])}":
-            found.append(f"{where}: the question about the text is answered otherwise: «{lines[2]}»")
-        if lines[3][2:] not in known_records.variant_list(lang.pretend["real"]) or \
-                lines[4] != f"< {known_records.said(lang, rel, key)}":
-            found.append(f"{where}: the turn to the world is not answered with the world's value: «{lines[4]}»")
+        at = f"pretend {r.draw}"
+        q = lines[1][2:] if len(lines) == 5 else None
+        if q in asked:
+            rel, key = asked[q]
+            values = [v for v in known_records.values(rel) for f in range(stories)
+                      if P.stated(lang, P.Pretend(rel, key, v, f, 0, 0, "")) == lines[0]]
+            right = known_records.value(rel, key)
+            if len(set(values)) != 1 or values[0] == right:
+                found.append(f"{at}: the text says {sorted(set(values))} of {key}, not one value other than the world's")
+                continue
+            if lines[2] != f"< {P.answered(lang, rel, values[0])}":
+                found.append(f"{at}: the question about the text is answered otherwise: «{lines[2]}»")
+            if lines[3][2:] not in known_records.variant_list(g["real"]) or \
+                    lines[4] != f"< {known_records.said(lang, rel, key)}":
+                found.append(f"{at}: the turn to the world is not answered with the world's value: «{lines[4]}»")
+        elif q in sasked:
+            thing, what, f = sasked[q]
+            if lines[0] not in told or told[lines[0]][0] != thing or told[lines[0]][3] % stories != f % stories:
+                found.append(f"{at}: the text does not tell a fact of {thing} in the question's story")
+                continue
+            _, fact, yes, _ = told[lines[0]]
+            if what not in (fact, science.OPPOSITE.get(fact)):
+                found.append(f"{at}: the question asks {what}, which the text's {fact} does not answer")
+                continue
+            says = yes if what == fact else not yes
+            if lines[2] != f"< {g['science']['answer']['yes' if says else 'no']}":
+                found.append(f"{at}: the question about the text is answered otherwise: «{lines[2]}»")
+            world = P.science_real(lang, P.Pretend(fact, thing, "", 0, 0, 0, "", asked=what))
+            if lines[3][2:] not in known_records.variant_list(g["real"]) or lines[4] != f"< {world}":
+                found.append(f"{at}: the turn to the world is not answered as the world says: «{lines[4]}»")
+        elif q in where:
+            key = where[q]
+            if put.get(lines[0], ("",))[0] != key:
+                found.append(f"{at}: the text does not put the pet the question names")
+                continue
+            if lines[2] != f"< {P.place(lang, P.Pretend(P.NAMED, key, '', 0, 0, 0, '', place=put[lines[0]][1]))}":
+                found.append(f"{at}: where the pet is is answered otherwise: «{lines[2]}»")
+            turns = [P.turned(lang, P.Pretend(P.NAMED, key, "", 0, 0, n, "")) for n in range(width)]
+            if lines[3][2:] not in turns or lines[4] != f"< {known_records.said(lang, 'continent', key)}":
+                found.append(f"{at}: the city is not where the world puts it: «{lines[4]}»")
+        else:
+            found.append(f"{at}: not a text, a question the grammar asks and two answers")
     return found
 
 
