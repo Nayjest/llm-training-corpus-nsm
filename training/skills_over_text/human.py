@@ -1,8 +1,11 @@
 """The chat models asked about text written by people: reading questions and number answers.
 
     python -m training.skills_over_text.human fetch                 # the sources, into training/external/human/
-    python -m training.skills_over_text.human ask <run> [<run> ...] [--checkpoints DIR]
-    python -m training.skills_over_text.human table                 # the comparison, into human.md
+    python -m training.skills_over_text.human ask <run> [<run> ...] [--checkpoints DIR] [--runs DIR]
+    python -m training.skills_over_text.human table [--runs DIR]    # the comparison, into human.md
+
+`--runs` names a folder of runs kept out of training/runs, such as runs
+whose ids other runs there already have; it is looked in first.
 
 Every other measure of the corpus's models reads the corpus's own records,
 synthetic like the training data. These two sources were written and
@@ -77,6 +80,11 @@ FILES = {
     "svamp.json": "5be77703a6d891ae476d7c082787ad361392aa02453b132516cdd5f4e7934e3e",
 }
 VOCAB_REV = "7b08b3b89d476cf2b3ebf101c6e68e5f0ada2991"   # main with datasets 0.17.0, the release runs' train text
+# The commits of the train text of each datasets version the table compares,
+# for the share of the sources' words that each has.
+VOCAB = {"0.17.0": VOCAB_REV,
+         "0.25.0": "4414109e4bdb4a018359c6396d00230449345742",
+         "0.26.0": "1ea6baa65b9961af503fdb46f4434bdd922bb1e3"}
 KNOWN = 0.9                  # a SVAMP problem whose words the corpus has at least this share of
 MAX_NEW = 64                 # a reply here is a few words; longer ones are cut and do not end
 # A number in digits: with thousands separated by commas or spaces
@@ -89,7 +97,9 @@ WORD = re.compile(r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*")
 # out in every language, so that each asks the same 885.
 LONG = frozenset({21, 22, 88, 106, 107, 140, 141, 195, 196, 337, 539, 540, 606, 738, 739})
 
-# The comparison: groups of runs that differ in the skills, each a list of seeds.
+# The comparison: groups of runs that differ in the skills or the data, each
+# a list of seeds, and the architecture its runs must have, where runs of
+# another one share their ids.
 GROUPS = [
     ("S, skills: the release recipe (#433), 30 epochs", "2026-12-27_qwen3-s-c_d0.17.0_s{}", (0, 1, 2)),
     ("S, no skills: #411, 10 epochs, digits glued", "2026-12-21_qwen3-s-c_d0.17.0_s{}", (0,)),
@@ -99,7 +109,18 @@ GROUPS = [
     ("M, no skills: 10 epochs, digits split", "2026-12-27_qwen3-m-c-e10_d0.17.0_s{}", (0, 1, 2)),
     ("S on 0.15.0, skills, 30 epochs (F28)", "2026-12-20_qwen3-s-c-r128k-e30-words-gated_d0.15.0_s{}", (0, 1, 2)),
     ("S on 0.15.0, text alone, 30 epochs (F28)", "2026-12-20_qwen3-s-c-text-e30_d0.15.0_s{}", (0, 1, 2)),
+    ("L on 0.25.0, Value + Gated Attention, instruction rows (F44)",
+     "2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s{}", (0, 1, 2), "value_gated"),
+    ("L on 0.26.0, the same with the book vocabulary (F44)",
+     "2026-12-28_qwen3-l-c-e10-instructions0.5_d0.26.0_s{}", (1, 2), "value_gated"),
 ]
+# `--runs`: folders of runs that are not in training/runs, looked in first.
+ELSEWHERE: list[Path] = []
+
+
+def folder(run: str) -> Path:
+    """The run's folder: in a `--runs` folder that has it, else in training/runs."""
+    return next((d / run for d in ELSEWHERE if (d / run / "run.json").exists()), RUNS / run)
 
 
 # ------------------------------------------------------------------ the sources
@@ -332,7 +353,7 @@ def ask(run: str, checkpoints: Path, weights: str = "final") -> dict:
     from training.model import load_model
     from training import data, tokenizer
     from training.common import END
-    info = read_json(RUNS / run / "run.json")
+    info = read_json(folder(run) / "run.json")
     tok = tokenizer.load(info["tokenizer"]["name"])
     eos, end = data.eos_id(tok), tok.token_to_id(END)
     model = load_model(checkpoints / run / weights).cuda()
@@ -348,7 +369,7 @@ def ask(run: str, checkpoints: Path, weights: str = "final") -> dict:
             at += 1
             row["choice"], row["choice_sum"] = by_char == item["right"], by_sum == item["right"]
         rows.append(row)
-    out = RUNS / run / "eval" / f"d{info['dataset']['version']}"
+    out = folder(run) / "eval" / f"d{info['dataset']['version']}"
     suffix = "" if weights == "final" else f"_{weights}"
     out.mkdir(parents=True, exist_ok=True)
     with gzip.open(out / f"human_chat{suffix}.jsonl.gz", "wt", encoding="utf-8", newline="\n") as f:
@@ -383,18 +404,43 @@ def baselines() -> dict:
 
 
 @cache
-def corpus_words(lang: str) -> frozenset[str]:
-    """The words of the train text the release runs read (datasets 0.17.0), lower case."""
+def corpus_words(lang: str, rev: str = VOCAB_REV) -> frozenset[str]:
+    """The words of the train text at `rev` (by default the release runs',
+    datasets 0.17.0), lower case."""
     import subprocess
-    text = subprocess.run(["git", "show", f"{VOCAB_REV}:datasets/{lang}/train.txt"], cwd=HERE.parent,
+    text = subprocess.run(["git", "show", f"{rev}:datasets/{lang}/train.txt"], cwd=HERE.parent,
                           capture_output=True, check=True).stdout.decode("utf-8")
     return frozenset(w.lower() for w in WORD.findall(text))
 
 
-def coverage(item: dict) -> float:
-    """The share of an item's words (text and question) that the corpus's train text has."""
-    words = [w.lower() for w in WORD.findall(f"{item['text']} {item['question']}")]
-    return sum(w in corpus_words(item["lang"]) for w in words) / max(len(words), 1)
+def item_words(item: dict) -> list[str]:
+    return [w.lower() for w in WORD.findall(f"{item['text']} {item['question']}")]
+
+
+def coverage(item: dict, rev: str = VOCAB_REV) -> float:
+    """The share of an item's words (text and question) that the train text at `rev` has."""
+    words = item_words(item)
+    return sum(w in corpus_words(item["lang"], rev) for w in words) / max(len(words), 1)
+
+
+def vocabulary_rows() -> list[dict]:
+    """For each datasets version of `VOCAB`, the share of the sources'
+    words its train text has: a problem's or passage's words on average,
+    SVAMP's problems with at least `KNOWN` of them, and the share of the
+    distinct words."""
+    out = []
+    for version, rev in VOCAB.items():
+        row = {"version": version, "svamp": statistics.fmean(coverage(i, rev) for i in svamp()),
+               "svamp_known": sum(coverage(i, rev) >= KNOWN for i in svamp()), "belebele": {}, "distinct": {}}
+        for lang in CODES:
+            items = [i for i in belebele() if i["lang"] == lang]
+            row["belebele"][lang] = statistics.fmean(coverage(i, rev) for i in items)
+            distinct = {w for i in items for w in item_words(i)}
+            row["distinct"][lang] = len(distinct & corpus_words(lang, rev)) / len(distinct)
+        distinct = {w for i in svamp() for w in item_words(i)}
+        row["distinct"]["svamp"] = len(distinct & corpus_words("en", rev)) / len(distinct)
+        out.append(row)
+    return out
 
 
 @cache
@@ -404,8 +450,8 @@ def known() -> frozenset[str]:
 
 
 def rows_of(run: str) -> list[dict]:
-    version = read_json(RUNS / run / "run.json")["dataset"]["version"]
-    with gzip.open(RUNS / run / "eval" / f"d{version}" / "human_chat.jsonl.gz", "rt", encoding="utf-8") as f:
+    version = read_json(folder(run) / "run.json")["dataset"]["version"]
+    with gzip.open(folder(run) / "eval" / f"d{version}" / "human_chat.jsonl.gz", "rt", encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 
@@ -424,12 +470,15 @@ def svamp_parts(run: str) -> dict:
             "shuffled": sum(n * answers[v] for v, n in said.items() if v is not None) / len(rows)}
 
 
-def found(run: str, key: str = "human_chat") -> dict | None:
-    info = RUNS / run / "run.json"
+def found(run: str, key: str = "human_chat", arch: str | None = None) -> dict | None:
+    """The run's totals, if it was asked, and has the architecture `arch` where one is given."""
+    info = folder(run) / "run.json"
     if not info.exists():
         return None
-    version = read_json(info)["dataset"]["version"]
-    path = RUNS / run / "eval" / f"d{version}" / "summary.json"
+    info = read_json(info)
+    if arch is not None and info["config"]["model"].get("arch") != arch:
+        return None
+    path = folder(run) / "eval" / f"d{info['dataset']['version']}" / "summary.json"
     return read_json(path).get(key) if path.exists() else None
 
 
@@ -445,14 +494,16 @@ def cell(values: list[float], digits: int = 1) -> str:
 def table() -> str:
     """The comparison as markdown, into `REPORT`."""
     langs = list(CODES)
-    groups, parts = [], {}
-    for name, pattern, seeds in GROUPS:
-        runs = [pattern.format(s) for s in seeds if found(pattern.format(s))]
+    groups, parts, away = [], {}, []
+    for name, pattern, seeds, *arch in GROUPS:
+        arch = arch[0] if arch else None
+        runs = [pattern.format(s) for s in seeds if found(pattern.format(s), arch=arch)]
         if runs:
             groups.append((name, [found(r) for r in runs]))
             parts[name] = [svamp_parts(r) for r in runs]
+            if any(folder(r) != RUNS / r for r in runs):
+                away.append(name)
     mean_svamp = statistics.fmean(coverage(i) for i in svamp())
-    mean_belebele = {lang: statistics.fmean(coverage(i) for i in belebele() if i["lang"] == lang) for lang in langs}
     b = baselines()
     n = groups[0][1][0]["belebele"]["en"]["choice"]["total"] if groups else 0
     spread = 100 * 2 * math.sqrt(0.25 * 0.75 / (4 * n)) if n else 0
@@ -486,12 +537,17 @@ def table() -> str:
         f"{4 * n:,} questions are ±{spread:.1f} points. On SVAMP a reply that copies the text's first "
         f"number answers {b['svamp_first']} problems, its last {b['svamp_last']}, and one that says "
         f"{b['svamp_common']:.0f} every time {b['svamp_common_hits']}.",
+    ]
+    if away:
+        out += ["", "Not in training/runs, and read from outside it with `table --runs`: "
+                + "; ".join(away) + ". Runs of another architecture there share their ids."]
+    out += [
         "",
         "## SVAMP: what the reply's first number is",
         "",
         f"Of the 1,000 problems. The last two columns: the answer on the {len(known())} problems at least "
-        f"{KNOWN:.0%} of whose words the corpus's train text has (it has {mean_svamp:.0%} of a problem's words "
-        "on average), and the right answers the same replies would get shuffled across the problems.",
+        f"{KNOWN:.0%} of whose words the train text of datasets 0.17.0 has (it has {mean_svamp:.0%} of a "
+        "problem's words on average), and the right answers the same replies would get shuffled across the problems.",
         "",
         "| models | a number | one of the problem's numbers | a sum, difference, product or quotient of two of them, "
         "not one of them | the answer | the answer, words known | replies shuffled |",
@@ -501,8 +557,18 @@ def table() -> str:
         out.append(f"| {name} | " + " | ".join(cell([g[k]["passed"] for g in got]) for k in
                                               ("svamp_said", "svamp_copied", "svamp_computed", "svamp"))
                    + f" | {cell([p['known'] for p in parts[name]])} | {cell([p['shuffled'] for p in parts[name]])} |")
-    out += ["", "The share of Belebele's words (passage and question) that the corpus's train text has: "
-            + ", ".join(f"{lang} {v:.0%}" for lang, v in mean_belebele.items()) + "."]
+    out += ["", "## The sources' words in the train text", "",
+            "The share of an item's words (passage or problem, and question) that a datasets version's "
+            f"train text has, on average; SVAMP's problems with at least {KNOWN:.0%} of them; and the share "
+            "of the source's distinct words.", "",
+            "| datasets | SVAMP | SVAMP, problems known | Belebele: " + " / ".join(langs)
+            + " | distinct, SVAMP | distinct, Belebele: " + " / ".join(langs) + " |",
+            "|---|---:|---:|---|---:|---|"]
+    for v in vocabulary_rows():
+        out.append(f"| {v['version']} | {100 * v['svamp']:.1f}% | {v['svamp_known']} | "
+                   + " / ".join(f"{100 * v['belebele'][lang]:.1f}" for lang in langs)
+                   + f" | {100 * v['distinct']['svamp']:.1f}% | "
+                   + " / ".join(f"{100 * v['distinct'][lang]:.1f}" for lang in langs) + " |")
     kinds = list(groups[0][1][0]["svamp_by_type"]) if groups else []
     out += ["", "## SVAMP by operation", "",
             "| models | " + " | ".join(f"{k}, of {groups[0][1][0]['svamp_by_type'][k]['total']}" for k in kinds) + " |",
@@ -527,8 +593,12 @@ def main() -> None:
     a_ask.add_argument("--checkpoints", type=Path, default=CHECKPOINTS,
                        help="the folder of the runs' weights (default training/checkpoints)")
     a_ask.add_argument("--weights", default="final", choices=("final", "best"))
-    sub.add_parser("table", help="the comparison, as markdown")
+    a_table = sub.add_parser("table", help="the comparison, as markdown")
+    for p in (a_ask, a_table):
+        p.add_argument("--runs", dest="elsewhere", type=Path, action="append", default=[],
+                       help="a folder of runs not in training/runs, looked in first (ask writes there)")
     a = ap.parse_args()
+    ELSEWHERE.extend(getattr(a, "elsewhere", []))
     if a.command == "fetch":
         fetch()
     elif a.command == "ask":
