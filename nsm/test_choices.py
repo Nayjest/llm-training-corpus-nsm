@@ -3,10 +3,12 @@
 from collections import Counter
 from dataclasses import replace
 from itertools import islice
+import random
 import unittest
+from unittest.mock import patch
 
-from nsm import chat
-from nsm.core import choices
+from nsm import chat, validate
+from nsm.core import choices, grounded
 from nsm.core.realize import Language
 
 
@@ -15,12 +17,14 @@ def draws(langs, count):
 
 
 class FreshChoices(unittest.TestCase):
-    def test_six_tasks_round_trip_and_recompute_every_answer(self):
+    def test_round_trip_and_recompute_every_answer(self):
         langs = {code: Language.load(code) for code in Language.available()}
         rows = draws(list(langs.values()), 64 * len(langs))
         self.assertEqual(len({prompt for _, _, prompt, _ in rows}), len(rows))
         # Six languages swap one name lookup for a letter lookup; other mixes keep it.
-        expected = Counter(fact_name=16, find_name=16, fact_letter=8, find_number=8, repeat=8)
+        expected = Counter(fact_name=4, find_name=12, fact_letter=8, find_number=8, repeat=8,
+                           fact_open=2, fact_other=2, fact_gap=2, fact_changed=2, fact_extra=2,
+                           fact_kept=2, fact_reword=2, fact_retold=2)
         expected["find_letter" if len(langs) == 6 else "find_name"] += 8
         for code, lang in langs.items():
             with self.subTest(lang=code):
@@ -35,6 +39,55 @@ class FreshChoices(unittest.TestCase):
                     self.assertEqual([t["role"] for t in turns], ["user", "assistant"])
                     self.assertEqual(chat.corpus_of(turns), text)
                     self.assertEqual(choices.read_answer(lang, turns[0]["content"]), turns[1]["content"])
+
+    def test_one_fact_changes_and_only_its_answer_moves(self):
+        rng = random.Random(42)
+        for code in Language.available():
+            lang = Language.load(code)
+            for i in range(24):
+                group = grounded.family(lang, (2*i, 2*i+1), i % 2, rng)
+                self.assertEqual(len({p for _, p, _ in group}), 8)
+                text, question, answer = {}, {}, {}
+                for task, prompt, reply in group:
+                    self.assertNotRegex(prompt, r"(?m)^[AB]\. ")
+                    self.assertEqual(len(reply.split()), 1)
+                    self.assertEqual(choices.read_answer(lang, prompt), reply)
+                    text[task], question[task] = prompt.split("\n", 1)
+                    answer[task] = reply
+                for task in ("fact_gap", "fact_other", "fact_reword"):
+                    self.assertEqual(text[task], text["fact_open"])
+                self.assertNotEqual(question["fact_open"].splitlines()[0], question["fact_reword"].splitlines()[0])
+                self.assertEqual(answer["fact_open"], answer["fact_reword"])
+                self.assertEqual(question["fact_other"], question["fact_retold"])
+                self.assertEqual(answer["fact_other"], answer["fact_retold"])
+                self.assertNotEqual(text["fact_other"], text["fact_retold"])
+                self.assertEqual(text["fact_kept"], text["fact_changed"])
+                self.assertNotEqual(answer["fact_open"], answer["fact_other"])
+                self.assertEqual(answer["fact_changed"], answer["fact_other"])
+                for task in ("fact_kept", "fact_extra", "fact_gap"):
+                    self.assertEqual(answer[task], answer["fact_open"])
+                for task in ("fact_changed", "fact_extra"):
+                    self.assertEqual(question[task], question["fact_open"])
+                base, changed, extra = [set(grounded.read_facts(lang, text[t]))
+                                        for t in ("fact_open", "fact_changed", "fact_extra")]
+                before, = base - changed
+                after, = changed - base
+                self.assertNotEqual(before.who, after.who)
+                self.assertEqual(replace(before, who=after.who), after)
+                self.assertEqual({(f.who, f.pred) for f in base},
+                                 {(f.who, f.pred) for f in grounded.read_facts(lang, text["fact_retold"])})
+                self.assertTrue(base < extra)
+                self.assertEqual(len(extra - base), 1)
+
+    def test_reject_ambiguous_unasked_and_wrong_answers(self):
+        lang = Language.load("en")
+        for text in ("John owns a dog. Mary has a dog.", "John speaks French. Mary lives by the sea.",
+                     "John owns a dog. John speaks French."):
+            with self.assertRaises(ValueError):
+                choices.read_answer(lang, text + "\nWho has a dog?")
+        with patch.object(choices, "cases", return_value=[
+                ("en", "fact_open", "John owns a dog. Mary speaks French.\nWho has a dog?", "Mary.")]):
+            self.assertTrue(validate.instructions(lang, 42))
 
     def test_choices_use_the_supplied_grammar(self):
         lang = Language.load("en")

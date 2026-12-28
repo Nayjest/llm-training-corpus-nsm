@@ -219,6 +219,14 @@ scenario; and one full pass of every record kind. A scenario a language
 does not support is skipped there without a word; `nsm.audit` is what
 reports it.
 
+`python -m nsm.validate --scenario form` also checks 64
+[fresh instructions](../training/README.md#fresh-instructions-within-the-planned-steps)
+on each side of the name-pair split per language. The reader receives
+only the prompt. It recovers a missing name from the quoted sentence
+or reads both people's facts back with `together.read`, matches the
+question to a predicate in any of its joinable forms and requires a
+unique answer. It checks the number and option tasks as well.
+
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.
 
@@ -233,6 +241,7 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | `nsm.test_release` | stable release tables, held-out records, level order and record boundaries in the committed datasets | 17 |
 | `nsm.test_edges` | no leading or trailing whitespace in four generated records of every type in every language | 1 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text, including when names are replaced by markers and restored | 36 |
+| `nsm.test_choices` | fresh prompts round-trip as chat, both names are asked about, rewording and extra detail preserve the answer, and changing one fact switches it | 5 |
 | `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
 | `nsm.test_conversation` | topic selection, sampling, recall, requests to switch languages, and the end that goes back to the text or asks which capital came first | 13 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |

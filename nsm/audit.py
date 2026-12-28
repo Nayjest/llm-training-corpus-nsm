@@ -37,7 +37,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, estimate, explain, figure, game,
-                      geography,
+                      geography, grounded,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import application, names, propername, spelling, symbolic
@@ -1265,6 +1265,10 @@ def reasoning(lang: Language) -> list[str]:
             continue
         gaps += [f"logic {p}: no {form}" for form in logic.SAID if form not in forms]
         gaps += [] if "{name}" in forms.get("ask", "") else [f"logic {p} ask: no {{name}}"]
+        if p in grounded.PREDICATES:
+            wordings = {logic.words(lang, p, k).get("sg") for k in grounded.forms(lang, p)}
+            if len(wordings - {None}) < 2:
+                gaps.append(f"logic {p}: need two joinable forms for fresh questions")
     return gaps
 
 

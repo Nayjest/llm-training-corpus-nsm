@@ -29,12 +29,9 @@ import random
 import re
 from functools import cache
 
-from nsm.core import yamlio
-from nsm.core.realize import LANGS, Language
+from nsm.core.passage import GAP, WORD_PATTERN, fills as _fills, quote as _quote, wordings
 
 FORMS = ("gap_choice", "gap_open", "word_present", "number_present", "next_word", "order")
-GAP = "___"
-WORD_PATTERN = r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*"
 WORD = re.compile(WORD_PATTERN)
 NUMBER = re.compile(r"\d+")
 QUOTES = frozenset('"“”„«»‘’‚‹›')
@@ -45,12 +42,6 @@ ORDER_WORDS = (4, 16)    # words in a sentence of an order question
 CONTEXT_WORDS = 3        # words quoted before the asked word
 LETTERS = 4              # letters of an asked or offered word
 ROUNDS = 40              # tries at drawing an absent number
-
-
-@cache
-def wordings() -> dict:
-    return {code: yamlio.loads((LANGS / code / "book_questions.yaml").read_text(encoding="utf-8"))[0]
-            for code in Language.available()}
 
 
 def reflow(text: str) -> str:
@@ -117,17 +108,6 @@ def excerpt_of(text: str, chars: int, rng: random.Random | None = None) -> str |
     cut = flowed[:chars]
     ends = [m.end() for m in SENTENCE_END.finditer(cut + " ")]
     return cut[:ends[-1]] if ends else None
-
-
-def _fills(excerpt: str, before: str, after: str) -> list[str]:
-    """Words that complete `before` ___ `after` to a span of the excerpt."""
-    pattern = re.escape(before) + rf"(?<![^\W\d_'’ʼ])({WORD_PATTERN})(?![^\W\d_'’ʼ])" + re.escape(after)
-    return [m.group(1) for m in re.finditer(pattern, excerpt)]
-
-
-def _quote(lang: dict, span: str) -> str:
-    left, right = lang["quote"]
-    return f"{left}{span}{right}"
 
 
 def _or(lang: dict, following: str) -> str:
