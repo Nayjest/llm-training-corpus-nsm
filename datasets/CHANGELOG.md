@@ -13,6 +13,27 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.26.0 - 2026-12-28
+
+The words of the training books, each defined through simpler words:
+path 3 of the plan against the wording gap of F33
+([#473](https://github.com/Nayjest/llm-training-corpus-nsm/pull/473)).
+
+- **About 2,400 book senses a language** (2,571 in English, 2,273 in
+  Ukrainian), ranked from the training works only, never the held
+  ones. Each is defined through words defined before it, so it takes a
+  level after them, and the definitions come through `meaning`, so
+  translation and conversation records draw them too.
+- **A new record type, `vocabulary`.** A fact of a sense in a plain
+  sentence and a question about it («Сокири роблять з металу. — З чого
+  роблять сокири?»), its forms («Як відмінюється слово «бджола»?»), and
+  for an older or function word the books use, the word it means
+  («знов» is «знову», "upon" is "on").
+- **Coverage.** The share of word tokens of the training books whose
+  form the train text has rises by 5.6–9.9 points (English 76.4% →
+  86.3%, Ukrainian 56.9% → 64.5%); of Belebele, by 9.1–12.9 points.
+  The corpus grows by about 7% in words.
+
 ## 0.25.0 - 2026-12-28
 
 Longer conversations that keep a thread, lever L4 of

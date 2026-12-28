@@ -2,8 +2,8 @@
   split: train
   layer: 0
   text: |-
-    > why is a zebra striped
-    < That I don't know.
+    > why is a lemon sour
+    < I don't know that.
 - type: all_in_the_box
   split: train
   layer: 2
@@ -246,18 +246,15 @@
     > Who has more dolls, Wai or Derrick?
     < They have the same number.
 - type: conversation
-  split: train
+  split: valid
   layer: 2
   text: |-
-    > What is meant by “the world”?
-    < All places and all things in all these places together. People who live very far from one another live in different parts of it.
-    Maribeth Maas sings in a choir and owns a dog. Zelma does not have a dog.
-    > whosse dog is it
-    < Ms. Maas's.
-    > Does she sing in a choir?
-    < Yes.
-    > What did I ask first?
-    < First you asked: “What is meant by ‘the world’?”
+    > Which number is bigger, 1 or 3?
+    < 3.
+    > Today is Monday. What day will it be in four days?
+    < Friday.
+    > Thank you!
+    < No problem!
 - type: cook_soup
   split: train
   layer: 4
@@ -2102,6 +2099,12 @@
     < Contente.
     > And why?
     < Parce que mamie a donné la carotte à Mavis.
+- type: vocabulary
+  split: train
+  layer: 1
+  text: |-
+    > What is the plural of “trench”?
+    < Trenches.
 - type: wake_child
   split: train
   layer: 5
