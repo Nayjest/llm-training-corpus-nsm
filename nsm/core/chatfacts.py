@@ -5,13 +5,17 @@ Three kinds, one shape below: two people and what is said of each (the
 facts of `core/logic.py`, said in its sentences), then questions.
 
 - `unknown`: a question the text cannot answer — where someone lives,
-  said of no one — answered «невідомо». The answer is computed (no
-  sentence of the text says where anyone lives, and the validator
-  reads the facts back and checks that), and it teaches not inventing.
-  As many again have no text at all, as a chat opens with a question
-  about someone no one has told of: where they live, a yes-no about
-  them, or who does something (`ASKING`) — «Чи має Тарас собаку? —
-  Невідомо».
+  said of no one; a yes-no of what is not said of a person; who does
+  what is said of no one (`ASKING`) — answered that it is not known.
+  The answer is computed (no sentence of the text says it, and the
+  validator reads the facts back and checks that), and it teaches not
+  inventing. As many again have no text at all, as a chat opens with a
+  question about someone no one has told of — «Чи має Тарас собаку? —
+  Невідомо». Where someone lives is asked in several wordings
+  (`unknown.where`), and the answer in one of the grammar's
+  `unknown.answers`, by what the system line asks: «Невідомо.», «Не
+  знаю.», or what is not known said again as a clause («Невідомо, де
+  живе Тарас.», `unknown.what`).
 - `followup`: a question, then one that refers back to it, in one of
   three shapes (`SHAPES`), answered from the facts:
   - a pronoun: «Хто має собаку? — Іван. — Чи ходить він до музичної
@@ -22,8 +26,19 @@ facts of `core/logic.py`, said in its sentences), then questions.
   - `else`, three people, and of each it is said whether they have it:
     «Чи має Іван собаку? — Так. — А хто ще? — Оксана», or «Більше
     ніхто»; after a name, half of them ask «А ще?» — «Більше ніхто».
+  - `correct`, the user correcting whom they asked of: «Чи має Іван
+    собаку? — Так. — Ні, я про Мар'ям. — Ні.», the same question of
+    the other one, as `and` asks it but in the words of a correction
+    (lever L4 of docs/proposals/dialogue.md);
+  - `back`, a pronoun two turns back: «Хто має собаку? — Іван. — Чи
+    співає Мар'ям у хорі? — Так. — Чи ходить він до музичної школи?»;
+    the two are of different genders, so «він» can only be Іван.
   A fact said of someone the sentence before already said it of is said
   with `too`: «Оксана теж має собаку», «Тарас теж не має собаки».
+
+A fact's predicate and a question's are said in forms of their own
+(core/logic.py `words`): «Іван тримає собаку» may be asked «Чи має
+Іван собаку?», «У Оксани є собака» answered of «Хто має собаку?».
 
 Facts are said as people put them in a chat (`COMPACT`): two people
 next to each other, one fact each of one predicate, share one sentence —
@@ -77,17 +92,19 @@ five also has one slip in a word of its wording (core/typos.py).
 from __future__ import annotations
 
 import random
+import re
 import zlib
 from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.core import logic, typos
-from nsm.core.names import PEOPLE
+from nsm.core.names import PEOPLE, gender
 from nsm.core.realize import Language, casual, listed
 
 KINDS = ("unknown", "followup", "form", "hello")
 RECORDS = 400                             # of each kind, and of each shape of `followup`
-SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of another, who else
+SHAPES = ("", "and", "else", "correct", "back")   # `followup`: a pronoun, the same of another,
+                                         # who else, a correction, a pronoun two turns back
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
@@ -121,7 +138,7 @@ class ChatRecord:
     form: str = ""                        # `form`: the form the answer is asked in
     system: tuple[str, int] = ("", -1)    # a `chat` wording: section and variant
     shape: str = ""                       # `followup`: one of SHAPES
-    other: int = -1                       # `and`: the person asked of next (into `people`)
+    other: int = -1                       # `and`, `correct`, `back`: the person asked of next (into `people`)
     again: bool = False                   # `else`: «А ще?» after the name
     wording: int = 0                      # `and`, `else`: which variant of the follow-up
     asking: str = ""                      # `unknown` with no text: one of ASKING;
@@ -134,6 +151,9 @@ class ChatRecord:
     phrasing: int = 0                     # which wording asks who (`who_wordings`)
     plain: bool = False                   # a yes-no asked with no «чи»: «Іван має собаку?»
     typed: bool = False                   # `hello`: the opening typed as people type it
+    asks: int = 0                         # the form its questions say a predicate in (logic.words)
+    answer: int = 0                       # `unknown`: which wording of `unknown.answers` answers
+    between: str = ""                     # `back`: the predicate asked of the other one in between
 
 
 # --- the facts --------------------------------------------------------------
@@ -149,6 +169,14 @@ def and_asked(lang: Language, i: int, wording: int) -> str:
     entry = lang.names[i % len(lang.names)]
     return lang.fill(variant(lang.followup["and"], wording).format(
         name=entry["name"], dat=entry.get("dat", entry["name"])))
+
+
+def corrected(lang: Language, i: int, wording: int) -> str:
+    """The user correcting whom they asked of: «Ні, я про Мар'ям.»,
+    the name as the wording takes it (`obj`, else as it is)."""
+    entry = lang.names[i % len(lang.names)]
+    return lang.fill(variant(lang.followup["correct"], wording).format(
+        name=entry["name"], obj=entry.get("obj", entry["name"]), dat=entry.get("dat", entry["name"])))
 
 
 def _logic_record(r: ChatRecord) -> logic.Record:
@@ -181,6 +209,7 @@ def facts_line(lang: Language, r: ChatRecord) -> str:
         own = [f for f in r.facts if f.who == by_person[k]]
         theirs = [f for f in r.facts if k + 1 < len(by_person) and f.who == by_person[k + 1]]
         if (pair >= 0 and len(own) == len(theirs) == 1 and own[0].pred == theirs[0].pred
+                and logic.own(lang, own[0]) is None    # the pair says the first's words
                 and not {(f.pred, f.yes) for f in own + theirs} & seen):
             out.append(paired(lang, r, own[0], theirs[0], pair))
             seen |= {(f.pred, f.yes) for f in own + theirs}
@@ -199,30 +228,32 @@ def paired(lang: Language, r: ChatRecord, first: logic.Fact, second: logic.Fact,
     """Two people's facts of one predicate in one sentence: «Іван і
     Оксана мають собаку», «Іван має собаку, а Оксана ні»; a wording that
     needs the verb alone (`v`) only where the predicate has one."""
-    g, p = lang.followup, lang.logic["predicates"][first.pred]
+    g, p = lang.followup, logic.words(lang, first.pred, first.form)
     if first.yes == second.yes:
         key = "both" if first.yes else "both_not"
     else:
         key = "contrast" if second.yes else "contrast_not"
-    wordings = [w for w in ([g[key]] if isinstance(g[key], str) else g[key]) if "{p[v]}" not in w or "v" in p]
+    wordings = [w for w in ([g[key]] if isinstance(g[key], str) else g[key])
+                if all(k in p for k in re.findall(r"\{p\[(\w+)\]\}", w))]
     a = logic.fact(lang, _logic_record(r), first).removesuffix(".")
     return wordings[n % len(wordings)].format(
         a=a if key.startswith("contrast") else name_of(lang, r.people[first.who]),
         b=name_of(lang, r.people[second.who]), name=name_of(lang, r.people[second.who]), p=p)
 
 
-def who_wordings(lang: Language, pred: str) -> list[tuple[str, str]]:
-    """Every way a chat asks who of a predicate, with the form of its
-    answer: the language's own («Хто {p}?» — «{name}.») and the
-    predicate's («У кого є собака?» — «У {gen}.»)."""
-    p = lang.logic["predicates"][pred]
+def who_wordings(lang: Language, pred: str, n: int = 0) -> list[tuple[str, str]]:
+    """Every way a chat asks who of a predicate in its form n, with the
+    form of its answer: the language's own («Хто {p}?» — «{name}.») and
+    the predicate's («У кого є собака?» — «У {gen}.»)."""
+    p = logic.words(lang, pred, n)
     own = [(w.format(p=p["sg"]), "{name}.") for w in variant_list(lang.followup["who"])]
     return own + [(ask, answer) for ask, answer in p.get("who", [])]
 
 
 def who_said(lang: Language, r: ChatRecord, person: int) -> tuple[str, str]:
     """Who has it, asked in the record's wording, and the person who does."""
-    asked, answer = who_wordings(lang, r.pred)[r.phrasing % len(who_wordings(lang, r.pred))]
+    found = who_wordings(lang, r.pred, r.asks)
+    asked, answer = found[r.phrasing % len(found)]
     entry = lang.names[person % len(lang.names)]
     return lang.fill(asked), lang.fill(answer.format(name=entry["name"], gen=entry.get("gen", entry["name"])))
 
@@ -232,15 +263,15 @@ def yes_no_asked(lang: Language, r: ChatRecord, who: int, pred: str) -> str:
     the language has it, without."""
     if r.plain and "yesno" in lang.followup:
         return lang.fill(lang.followup["yesno"].format(name=name_of(lang, r.people[who]),
-                                                       p=lang.logic["predicates"][pred]))
-    return logic.ask(lang, _logic_record(r), logic.Question(who, pred))
+                                                       p=logic.words(lang, pred, r.asks)))
+    return logic.ask(lang, _logic_record(r), logic.Question(who, pred, form=r.asks))
 
 
 def too(lang: Language, r: ChatRecord, f: logic.Fact) -> str:
     """A fact said again of another: «Оксана теж має собаку.», «Tom does
     not have a dog either.»"""
     return lang.followup["too" if f.yes else "too_not"].format(
-        name=name_of(lang, r.people[f.who]), p=lang.logic["predicates"][f.pred])
+        name=name_of(lang, r.people[f.who]), p=logic.words(lang, f.pred, f.form))
 
 
 def fact_of(r: ChatRecord, who: int, pred: str) -> logic.Fact:
@@ -386,23 +417,25 @@ def render(lang: Language, r: ChatRecord) -> str:
             out.append(f"< {yes_no(lang, said_of(r, r.asked, r.pred))}")
         return "\n".join(out + closing_lines(lang, r))
     out = opening(lang, r)
-    if r.kind == "unknown" and r.asking in ("yesno", "who"):
-        if r.asking == "yesno":
-            asked = lang.logic["predicates"][r.pred]["ask"].format(name=name_of(lang, r.absent))
-        else:
-            asked = variant(lang.followup["who"], r.phrasing).format(p=lang.logic["predicates"][r.pred]["sg"])
-        out.append(f"> {lang.fill(asked)}")
-        out.append(f"< {lang.answers['unknown']}")
-    elif r.kind == "unknown":
-        who = name_of(lang, r.absent if r.absent >= 0 else r.people[r.asked])
-        out.append(f"> {lang.fill(lang.unknown['where'].format(name=who))}")
-        out.append(f"< {lang.answers['unknown']}")
+    if r.kind == "unknown":
+        out.append(f"> {unknown_asked(lang, r)}")
+        out.append(f"< {unknown_answer(lang, r)}")
+    elif r.kind == "followup" and r.shape == "back":
+        asked, answer = who_said(lang, r, r.people[r.asked])
+        out += [f"> {asked}", f"< {answer}"]
+        out.append(f"> {yes_no_asked(lang, r, r.other, r.between)}")
+        out.append(f"< {yes_no(lang, said_of(r, r.other, r.between))}")
+        gender = lang.names[r.people[r.asked] % len(lang.names)]["gender"]
+        following = logic.asked_of(lang, r.pred2, r.asks, {"name": lang.pronouns["subj"][gender]})
+        out.append(f"> {lang.fill(following)}")
+        out.append(f"< {yes_no(lang, fact_of(r, r.asked, r.pred2).yes)}")
     elif r.kind == "followup" and r.shape:
         g = lang.followup
         out.append(f"> {yes_no_asked(lang, r, r.asked, r.pred)}")
         out.append(f"< {yes_no(lang, said_of(r, r.asked, r.pred))}")
-        if r.shape == "and":
-            out.append(f"> {and_asked(lang, r.people[r.other], r.wording)}")
+        if r.shape in ("and", "correct"):
+            asked = and_asked if r.shape == "and" else corrected
+            out.append(f"> {asked(lang, r.people[r.other], r.wording)}")
             out.append(f"< {yes_no(lang, said_of(r, r.other, r.pred))}")
         else:                              # else
             more = also(r)
@@ -416,22 +449,71 @@ def render(lang: Language, r: ChatRecord) -> str:
         out += [f"> {asked}", f"< {answer}"]
         gender = lang.names[r.people[r.asked] % len(lang.names)]["gender"]
         pronoun = lang.pronouns["subj"][gender]
-        following = lang.logic["predicates"][r.pred2]["ask"].format(name=pronoun)
+        following = logic.asked_of(lang, r.pred2, r.asks, {"name": pronoun})
         out.append(f"> {lang.fill(following)}")
         out.append(f"< {yes_no(lang, fact_of(r, r.asked, r.pred2).yes)}")
     else:                                  # form
         who = name_of(lang, r.people[r.asked])
+        words = logic.words(lang, r.pred, r.asks)
         if r.form == "one_word":
-            out.append(f"> {lang.fill(lang.form['who'].format(p=lang.logic['predicates'][r.pred]['sg']))}")
+            out.append(f"> {lang.fill(lang.form['who'].format(p=words['sg']))}")
             out.append(f"< {lang.fill(who + '.')}")
         elif r.form == "full_sentence":
-            out.append(f"> {lang.fill(logic.ask(lang, _logic_record(r), logic.Question(r.asked, r.pred)))}")
-            out.append(f"< {lang.fill(logic.fact(lang, _logic_record(r), fact_of(r, r.asked, r.pred)))}")
+            # the answer says the fact in the words it is asked in
+            out.append(f"> {lang.fill(logic.ask(lang, _logic_record(r), logic.Question(r.asked, r.pred, form=r.asks)))}")
+            out.append(f"< {lang.fill(logic.fact(lang, _logic_record(r), replace(fact_of(r, r.asked, r.pred), form=r.asks)))}")
         else:                              # yes_no
-            asked = lang.form["true_ask"].format(name=who, p=lang.logic["predicates"][r.pred]["sg"])
+            asked = lang.form["true_ask"].format(name=who, p=words["sg"])
             out.append(f"> {lang.fill(asked)}")
             out.append(f"< {yes_no(lang, fact_of(r, r.asked, r.pred).yes)}")
     return "\n".join(out)
+
+
+def _unknown_of(r: ChatRecord) -> int:
+    """The name an `unknown` question asks of: one not in the text, or
+    one of the text's people."""
+    return r.absent if r.absent >= 0 else r.people[r.asked]
+
+
+def unknown_asked(lang: Language, r: ChatRecord) -> str:
+    """What an `unknown` record asks: where someone lives, in one of the
+    wordings of `unknown.where`; a yes-no of a person; who does something."""
+    if r.asking == "yesno":
+        entry = lang.names[_unknown_of(r) % len(lang.names)]
+        return lang.fill(logic.asked_of(lang, r.pred, r.asks,
+                                        {"name": entry["name"], "gen": entry.get("gen", entry["name"])}))
+    if r.asking == "who":
+        return lang.fill(variant(lang.followup["who"], r.phrasing).format(
+            p=logic.words(lang, r.pred, r.asks)["sg"]))
+    entry = lang.names[_unknown_of(r) % len(lang.names)]
+    return lang.fill(variant(lang.unknown["where"], r.wording).format(
+        name=entry["name"], gen=entry.get("gen", entry["name"])))
+
+
+def answers_of(lang: Language, r: ChatRecord) -> list[str]:
+    """The wordings an `unknown` record may answer in, by what its system
+    line asks: that it is not known, that one does not know, briefly; or,
+    with no such line, any of those after a text or with none."""
+    found = lang.unknown.get("answers", {})
+    if r.system[0] == "unknown" and r.system[1] >= 0:
+        key = ("dont_know", "unknown")[r.system[1] % 2]
+    elif r.system[0] == "brief" and r.system[1] >= 0:
+        key = "brief"
+    else:
+        key = "told" if r.facts else "asked"
+    return variant_list(found.get(key, [lang.answers["unknown"]]))
+
+
+def unknown_answer(lang: Language, r: ChatRecord) -> str:
+    """That it is not known, in the record's wording; one with {what}
+    says again what is not known, as a clause: «Невідомо, де живе Іван.»"""
+    what = lang.unknown.get("what", {})
+    clause = ""
+    if "{what}" in (said := variant(answers_of(lang, r), r.answer)):
+        entry = lang.names[_unknown_of(r) % len(lang.names)]
+        clause = what[r.asking or "where"].format(
+            name=entry["name"], p=logic.words(lang, r.pred, r.asks) if r.pred else {})
+    return lang.fill(said.format(what=clause))
 
 
 # --- the draw -----------------------------------------------------------------
@@ -482,6 +564,29 @@ def _else(rng: random.Random) -> ChatRecord:
     return ChatRecord("followup", people, _shuffled(rng, facts), asked, pred=p, system=system,
                       shape="else", again=more >= 0 and rng.random() < 0.5,
                       wording=rng.randrange(2))
+
+
+def _correct(rng: random.Random) -> ChatRecord:
+    """A correction: drawn as `and` is, worded as the user correcting
+    whom they asked of."""
+    r = _and(rng)
+    return replace(r, shape="correct", wording=rng.randrange(12))
+
+
+def _back(rng: random.Random) -> ChatRecord:
+    """A pronoun two turns back: who has it — one of the two, of
+    different genders; a yes-no of the other by name; then a yes-no of
+    the first by their pronoun."""
+    first = rng.randrange(PEOPLE)
+    other = rng.choice([i for i in range(PEOPLE) if gender(i) != gender(first)])
+    people = (first, other) if rng.random() < 0.5 else (other, first)
+    asked = people.index(first)
+    system = _system(rng)
+    p, q, then = rng.sample(logic.PREDICATES, 3)
+    facts = [logic.Fact(asked, p, True), logic.Fact(1 - asked, p, False),
+             logic.Fact(1 - asked, q, rng.random() < 0.5), logic.Fact(asked, then, rng.random() < 0.5)]
+    return ChatRecord("followup", people, _shuffled(rng, facts), asked, pred=p, pred2=then, system=system,
+                      shape="back", other=1 - asked, between=q)
 
 
 def _no_text(rng: random.Random) -> ChatRecord:
@@ -543,23 +648,41 @@ def _draw(rng: random.Random, kind: str) -> ChatRecord:
             facts = _shuffled(rng, [logic.Fact(asked, pred, rng.random() < 0.5),
                                     logic.Fact(1 - asked, other, rng.random() < 0.5)])
         return ChatRecord(kind, people, facts, asked, pred=pred, form=form)
-    # unknown
+    # unknown: where someone lives, a yes-no of what is not said of a
+    # person, or who does what is said of no one
     first, second = rng.sample(logic.PREDICATES, 2)
     facts = _shuffled(rng, [logic.Fact(0, first, rng.random() < 0.5),
                             logic.Fact(1, second, rng.random() < 0.5)])
+    asking = rng.choice(ASKING)
+    if asking == "who":
+        pred = rng.choice([p for p in logic.PREDICATES if p not in (first, second)])
+        return ChatRecord(kind, people, facts, 0, system=system, pred=pred, asking=asking)
+    if asking == "yesno":
+        asked = rng.randrange(2)
+        pred = rng.choice([p for p in logic.PREDICATES if p != (first, second)[asked]])
+        return ChatRecord(kind, people, facts, asked, system=system, pred=pred, asking=asking)
     if rng.random() < 0.5:
         absent = rng.choice([i for i in range(PEOPLE) if i not in people])
-        return ChatRecord(kind, people, facts, 0, absent=absent, system=system)
-    return ChatRecord(kind, people, facts, rng.randrange(2), system=system)
+        return ChatRecord(kind, people, facts, 0, absent=absent, system=system, asking=asking)
+    # of one of them, not one who is said to live by the sea
+    asked = rng.choice([i for i in range(2) if not said_of(ChatRecord(kind, people, facts), i, "town")])
+    return ChatRecord(kind, people, facts, asked, system=system, asking=asking)
 
 
 def _phrased(r: ChatRecord, key: str) -> ChatRecord:
     """How its questions are put, drawn apart from the rest of the record
-    so it moves no other draw: which wording asks who, and whether a
-    yes-no comes with no «чи»."""
+    so it moves no other draw: which wording asks who, whether a yes-no
+    comes with no «чи», the form each fact and the questions say a
+    predicate in (core/logic.py `words`); for `unknown`, which wording
+    asks where and which answers."""
     rng = random.Random(f"phrasing:{key}")
-    return replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN,
-                   typed=rng.random() < (TYPED if r.kind == "hello" else TYPED_TURN))
+    r = replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN,
+                typed=rng.random() < (TYPED if r.kind == "hello" else TYPED_TURN))
+    r = replace(r, facts=tuple(replace(f, form=rng.randrange(logic.WORDINGS)) for f in r.facts),
+                asks=rng.randrange(logic.WORDINGS))
+    if r.kind == "unknown":
+        r = replace(r, wording=rng.randrange(60), answer=rng.randrange(60))
+    return r
 
 
 def made(kind: str) -> list[ChatRecord]:
@@ -575,6 +698,10 @@ def made(kind: str) -> list[ChatRecord]:
         found += [_phrased(_and(random.Random(f"followup:and:{i}")), f"followup:and:{i}")
                   for i in range(RECORDS)]
         found += [_phrased(_else(random.Random(f"followup:else:{i}")), f"followup:else:{i}")
+                  for i in range(RECORDS)]
+        found += [_phrased(_correct(random.Random(f"followup:correct:{i}")), f"followup:correct:{i}")
+                  for i in range(RECORDS)]
+        found += [_phrased(_back(random.Random(f"followup:back:{i}")), f"followup:back:{i}")
                   for i in range(RECORDS)]
     return found
 

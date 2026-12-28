@@ -56,6 +56,18 @@ name in its forms («{b[gen]}»); `the` and `they` are an article and a
 pronoun by gender where the language has them. Names alternate by
 gender in names.yaml, a man's at an even place, so a record draws its
 people by gender in any language.
+
+A fact and a question come in several forms (`Fact.form`,
+`Question.form`), each a construction of its own: «Оля народилася
+раніше, ніж Петро», «Оля старша за Петра»; «Ганна — мама Олі», «Ганна
+є мамою Олі», «Мама Олі — Ганна», and the other way round, «Оля —
+донька Ганни» ({inv}: the relation as the other one has it). A
+person's facts share one form, the first JOINED of which every language
+can join in one sentence (`*_tail`, form by form); a person with one
+fact takes any form. The questions: «Хто старший: Оля чи Петро?», «Хто
+з них наймолодший?», «Хто Ганна для Івана?» — «Бабуся.» (a form may give
+its own answer, as a pair). Forms are drawn apart from the rest of the
+record (`_worded`), so what it says and asks stays as drawn.
 """
 
 from __future__ import annotations
@@ -63,12 +75,12 @@ from __future__ import annotations
 import itertools
 import random
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.core import infer, together
 from nsm.core.names import PEOPLE, gender, person
-from nsm.core.realize import Language, listed
+from nsm.core.realize import Language, capitalized, listed
 
 KINDS = ("born", "kin")
 RULES = infer.rules("relation")
@@ -78,6 +90,9 @@ RULE = 0.5                # how often a born record says its rule first
 RELATIONS = ("parent", "child", "sibling", "grandparent", "grandchild", "aunt", "niece",
              "cousin")
 SAID = ("parent", "sibling")      # what a kin record says; the rest follow
+INVERSE = {"parent": "child", "sibling": "sibling"}     # a said relation as the other one has it
+FORMS = 60                # a form is drawn below this, so it falls evenly on a grammar's 1 to 6
+JOINED = 2                # the first forms, which every language joins with a person's others
 BORN_ASKS = ("earlier", "first", "last", "was_before")
 
 
@@ -86,6 +101,7 @@ class Fact:
     a: int                # by place in the record's people
     b: int
     what: str             # born: before, after; kin: parent, sibling (a is b's …)
+    form: int = 0         # which of the grammar's forms says it
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +110,7 @@ class Question:
     a: int = -1
     b: int = -1
     what: str = ""        # kin_yesno: the relation asked of
+    form: int = 0         # which of the grammar's forms asks it
 
 
 @dataclass(frozen=True, slots=True)
@@ -431,6 +448,19 @@ def _kin_short(rng: random.Random, given: dict[str, Counter]) -> Record:
     return Record("kin", False, r.people, r.facts, tuple(_kin_asked(rng, given, found, open_)))
 
 
+def _worded(r: Record, key: str) -> Record:
+    """The record with a form drawn for each fact and question, by a draw
+    of its own: a person's facts share one, of the JOINED forms where
+    they are more than one."""
+    rng = random.Random(f"relation:forms:{key}")
+    many = Counter(f.a for f in r.facts)
+    forms: dict[int, int] = {}
+    for f in r.facts:
+        forms.setdefault(f.a, rng.randrange(JOINED) if many[f.a] > 1 else rng.randrange(FORMS))
+    return replace(r, facts=tuple(replace(f, form=forms[f.a]) for f in r.facts),
+                   questions=tuple(replace(q, form=rng.randrange(FORMS)) for q in r.questions))
+
+
 def made() -> list[Record]:
     """RECORDS of each kind and SHORT_RECORDS of each short kind, the
     answers of each question as even as the facts let them be."""
@@ -439,7 +469,8 @@ def made() -> list[Record]:
                               ("born_short", _born_short, SHORT_RECORDS),
                               ("kin_short", _kin_short, SHORT_RECORDS)):
         given = {name: Counter() for name in (*BORN_ASKS, "ends", "kin_ask", "kin_yesno")}
-        out += [draw(random.Random(f"relation:{kind}:{i}"), given) for i in range(count)]
+        out += [_worded(draw(random.Random(f"relation:{kind}:{i}"), given), f"{kind}:{i}")
+                for i in range(count)]
     return out
 
 
@@ -454,10 +485,38 @@ def _slots(lang: Language, r: Record, a: int = -1, b: int = -1) -> dict:
     slots = {"they": g.get("they", {}).get("f" if set(r.genders) == {"f"} else "m", "")}
     if a >= 0:
         slots |= {"a": person(lang, r.people[a]), "born": g["born"][r.genders[a]],
-                  "the": g.get("the", {}).get(r.genders[a], "")}
+                  "the": g.get("the", {}).get(r.genders[a], ""),
+                  **{k: g[k][r.genders[a]] for k in ("older", "younger") if k in g}}
     if b >= 0:
-        slots["b"] = person(lang, r.people[b])
+        slots |= {"b": person(lang, r.people[b]), "the_b": g.get("the", {}).get(r.genders[b], "")}
     return slots
+
+
+def forms(found) -> list:
+    """A grammar entry's forms: one template, or a list of them."""
+    return list(found) if isinstance(found, list) else [found]
+
+
+def form(found, n: int):
+    """The form `n` of a grammar entry: n counts round its forms."""
+    found = forms(found)
+    return found[n % len(found)]
+
+
+def said_form(lang: Language, r: Record, f: Fact) -> int:
+    """The form a fact is said in: its own, but a relation the same both
+    ways round (a sister's sister) is not said the other way round, which
+    would be the grammar's first form of the other fact."""
+    if r.kind == "kin" and INVERSE[f.what] == f.what and "{inv" in form(lang.relation["kin_is"], f.form):
+        return 0
+    return f.form
+
+
+def joins(lang: Language, r: Record, f: Fact) -> bool:
+    """Whether a fact's form is said with the others of its person: the
+    grammar has its tail."""
+    key = f.what if r.kind == "born" else "kin"
+    return bool(form(lang.relation.get(f"{key}_tail", ""), said_form(lang, r, f)))
 
 
 def kin_forms(lang: Language, what: str, gender: str, via: str = "") -> dict:
@@ -481,36 +540,48 @@ def _said(lang: Language, r: Record, facts: list[Fact], tail: bool = False) -> s
         each = [person(lang, r.people[x.b]) for x in facts]
         slots["b"] = {case: listed([p[case] for p in each], g["list"]) for case in each[0]}
     key = f.what if r.kind == "born" else "kin"
-    template = g[f"{key}_tail"] if tail else g[f.what] if r.kind == "born" else g["kin_is"]
+    template = form(g[f"{key}_tail"] if tail else g[f.what] if r.kind == "born" else g["kin_is"],
+                    said_form(lang, r, f))
     if r.kind == "born":
-        return template.format(**slots)
-    return template.format(kin=kin_forms(lang, f.what, r.genders[f.a]), **slots)
+        text = template.format(**slots)
+    else:
+        text = template.format(kin=kin_forms(lang, f.what, r.genders[f.a]),
+                               inv=kin_forms(lang, INVERSE[f.what], r.genders[f.b]), **slots)
+    return text if tail else capitalized(text)
 
 
-def _told(f: Fact) -> together.Told:
+def _told(lang: Language, r: Record, f: Fact) -> together.Told:
     """A fact is told with the others of its person: «Тодора народилася
-    пізніше, ніж Станіслав, але раніше, ніж Джулія й Галка»."""
-    return together.Told(f, f.a, f.what, f.what != "after")
+    пізніше, ніж Станіслав, але раніше, ніж Джулія й Галка»; one in a
+    form that is not joined, alone."""
+    return together.Told(f, f.a if joins(lang, r, f) else f, f.what, f.what != "after")
 
 
 def said_together(lang: Language, r: Record, facts: list[Fact]) -> str:
     """Facts of one person as one sentence, with its stop."""
-    text = together.sentence([_told(f) for f in facts], lambda fs: _said(lang, r, fs)[:-1],
+    text = together.sentence([_told(lang, r, f) for f in facts], lambda fs: _said(lang, r, fs)[:-1],
                              lambda fs: _said(lang, r, fs, tail=True),
                              lang.relation.get("joined", {}))
     return lang.fill(text + ".")
 
 
+def _asking(found, n: int) -> tuple[str, str | None]:
+    """A question's form, and the answer it takes if its own."""
+    chosen = form(found, n)
+    return (chosen[0], chosen[1]) if isinstance(chosen, list) else (chosen, None)
+
+
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.relation
+    template, _ = _asking(g[q.kind], q.form)
     if q.kind == "kin_yesno":
         found = (relations(r, q.a, q.b) or [("", "")])[0]
         via = found[1] if found[0] == q.what else ""
-        text = g["kin_yesno"].format(kin=kin_forms(lang, q.what, r.genders[q.a], via),
-                                     **_slots(lang, r, q.a, q.b))
+        text = template.format(kin=kin_forms(lang, q.what, r.genders[q.a], via),
+                               **_slots(lang, r, q.a, q.b))
     else:
-        text = g[q.kind].format(**_slots(lang, r, q.a, q.b))
-    return lang.fill(text)
+        text = template.format(**_slots(lang, r, q.a, q.b))
+    return lang.fill(capitalized(text))
 
 
 def said(lang: Language, r: Record, q: Question, value) -> str:
@@ -521,15 +592,16 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
     if r.kind == "born":
         return f"{person(lang, r.people[value])['nom']}."
     what, via = value
-    text = lang.relation["kin_answer"].format(kin=kin_forms(lang, what, r.genders[q.a], via),
-                                              **_slots(lang, r, q.a, q.b))
+    own = _asking(lang.relation[q.kind], q.form)[1]
+    text = (own or lang.relation["kin_answer"]).format(kin=kin_forms(lang, what, r.genders[q.a], via),
+                                                       **_slots(lang, r, q.a, q.b))
     return lang.fill(text[:1].upper() + text[1:])
 
 
 def opening(lang: Language, r: Record) -> list[str]:
     """The rule, if the record says it; then the facts, in one line."""
     told = lang.fill(" ".join(s + "." for s in together.sentences(
-        [_told(f) for f in r.facts], lambda fs: _said(lang, r, fs)[:-1],
+        [_told(lang, r, f) for f in r.facts], lambda fs: _said(lang, r, fs)[:-1],
         lambda fs: _said(lang, r, fs, tail=True), lang.relation.get("joined"))))
     return ([lang.fill(lang.relation["rule"])] if r.rule else []) + [told]
 

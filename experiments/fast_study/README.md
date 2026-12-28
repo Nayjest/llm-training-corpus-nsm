@@ -9,9 +9,13 @@ phase. All arms use ×1 readout gain. The native and packed paths use the
 
 ## Pipeline decision
 
-Use **Packed Qwen3** for new training at every size. It changes how the
-model is computed while preserving the original decoder and standard
-Transformers exports. Its speed benefit is the reason for adoption.
+New training uses [Value + Gated Attention](../../training/README.md#value--gated-attention)
+at every size. The decision prioritizes the average across S, M and L
+in the [follow-up](value_trials.md). The original study below and its
+generated results describe the earlier choice of packed Qwen3.
+
+Packed Qwen3 preserves the original decoder and standard Transformers
+exports. Its speed benefit was the reason for its initial adoption.
 Across the nine matched size and seed pairs, training processed **32.9%
 more text targets per second** and took **24.6% less update time**.
 Mean exact chat accuracy was 75.70% versus 75.87% for native Qwen3.
@@ -41,13 +45,14 @@ do not establish a quality gain or strict equivalence.
   FFN widths and adding the preceding value gave mixed results. Only
   the [short comparisons](results.md#candidate-selection) cover these arms.
 
-**Next test.** Value led Packed by 5.40–6.24 points of exact chat accuracy
-after one epoch. At M it was already behind at epoch nine. Compare a
-gradual reduction in first-layer mixing late in training against the
-unchanged Value and Packed controls. Record the last text checkpoint
-separately from chat tuning and hash the chat IDs and loss masks. Keep
-one recipe for all sizes. A different outcome at L alone cannot justify
-changing the pipeline.
+**Follow-up completed.** Value led Packed by 5.40–6.24 points of exact
+chat accuracy after one epoch. At M it was already behind at epoch nine.
+The [next 27 runs](value_trials.md) tested a late multiplier, per-head
+gates and attention across layer pairs. All nine M runs still lost exact
+chat accuracy to Packed. The [paired results](value_results.md) include
+the final text checkpoint before chat tuning. Gated had the highest
+mean chat accuracy and the most passes across sizes. The study's
+stricter criterion requiring gains at each size was unmet.
 
 ### Cloud cost
 
@@ -61,6 +66,8 @@ from the four launches were released.
 | [Parallel](parallel.yml) | Nine full runs with native timing prefixes | 0.889 |
 | [Combinations](mix.yml) | Second screen | 0.118 |
 | [Follow-up](pair.yml) | Six full runs with timing prefixes | 0.615 |
+
+The [Value follow-up costs](value_trials.md#cloud-cost) are separate.
 
 ## Protocol
 
@@ -164,16 +171,25 @@ of trained weights. It does not imply identical reduced-precision
 training or bitwise reproduction of the GPU answers. The benchmark
 audit rescores the original first lines and checks their end flags.
 
-Run these from the repository root with the 0.23.0 release and its
-matching bench. The first command checks the committed data, scores the
-replies and rebuilds the report. Plotting needs Matplotlib.
+Run these from the repository root. The first command checks the
+committed runs, scores the replies and rebuilds the report. Plotting
+needs Matplotlib. The [release archive](results/release.json) pins
+the split hashes and all 881 grading cases, including expected and
+rejected answers, to the experiment. It contains the output of
+`training.bench.items()` and `training.common.dataset(["en", "es",
+"pl", "uk"])` at the recorded commit. On a newer checkout the analysis
+can still verify the saved digests and score the same answers. With
+0.23.0 checked out it also verifies the local bytes of the data files.
 
 ```sh
 python -m experiments.fast_study.analyze
 python -m experiments.fast_study.plot
 ```
 
-With the study tokenizer available, `python -m experiments.fast_study.replay`
+For training or replay, use a checkout of the source recorded in the
+metrics (commit `6009f46c` for the Value follow-up) with its 0.23.0
+dataset, tokenizer and matching bench. The training runner rejects a
+different dataset. `python -m experiments.fast_study.replay`
 rebuilds the release streams on CPU. With the local exports available,
 `python -m experiments.fast_study.verify s m l` repeats the conversion
 checks. See the saved checks for [S](results/s0/export_check.json),

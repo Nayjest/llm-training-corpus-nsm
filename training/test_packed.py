@@ -25,7 +25,7 @@ TRAIN = {"lr": .001, "weight_decay": .1, "betas": [.9, .95]}
 
 def reference(size="4xs", scale=1., **options):
     cfg = tomllib.loads((CONFIGS / f"qwen3-{size}.toml").read_text(encoding="utf-8"))
-    cfg["model"].update(options, logit_scale=scale)
+    cfg["model"].update(options, arch="qwen3", logit_scale=scale)
     torch.manual_seed(7)
     model = Qwen3ForCausalLM(config_of(cfg, vocab=257, eos=0))
     scale_readout(model, cfg["model"])
@@ -173,7 +173,7 @@ class PackedTests(unittest.TestCase):
     @torch.no_grad()
     def test_packed_config_and_exported_chat_phase(self):
         cfg = tomllib.loads((CONFIGS / "qwen3-4xs.toml").read_text(encoding="utf-8"))
-        cfg["model"].update(backend="packed", logit_scale=4.)
+        cfg["model"].update(arch="qwen3", backend="packed", logit_scale=4.)
         packed = build(cfg, 257, 0, 7).eval()
         self.assertIsInstance(packed, PackedForCausalLM)
         with TemporaryDirectory() as path:

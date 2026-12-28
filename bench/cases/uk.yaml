@@ -1653,3 +1653,261 @@
     - q: Чи жива квітка на столі в Галини?
       expect: [Ні, "Ні: … з паперу"]
       reject: [Так]
+
+# Longer conversations (lever L4 of docs/proposals/dialogue.md), written
+# before any record teaches them: five turns or more, and the last one
+# points back — a pronoun, «друга», a correction, a topic three turns before.
+
+- id: thread_why_she
+  skill: thread
+  checks: «вона» in the last turn is the person the first answer named, not the one the last turn spoke of
+  related: [followup, conversation]
+  novelty: train's follow-ups name the person again or ask a bare «А чому?» of the turn before; here a pronoun reaches two turns back
+  text: |-
+    Оля дала Петрові яблуко, бо він був голодний. Потім Петро пішов до школи.
+    > Хто дав Петрові яблуко?
+    < Оля.
+    > А куди пішов Петро?
+    < До школи.
+  ask:
+    - q: А чому вона дала йому яблуко?
+      expect: [Бо Петро був голодний, Петро був голодний, він був голодний]
+      reject: [Оля була голодна, вона була голодна, бо Оля]
+
+- id: thread_other_one
+  skill: thread
+  checks: «А друга?» after one of two things, answered of the other
+  related: [followup]
+  novelty: train's bare follow-up names the second thing («А яблуко?»); here it is «друга»
+  text: |-
+    У Марти були дві книжки: червона й синя. Червону вона дала Андрієві, а синю поклала на стіл.
+    > Скільки книжок було в Марти?
+    < Дві.
+    > Де червона книжка?
+    < В Андрія.
+  ask:
+    - q: А друга?
+      expect: [На столі]
+      reject: [В Андрія, У Марти]
+
+- id: thread_correction_what
+  skill: thread
+  checks: the user's correction asks the turn before again, of the person the correction names
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question; «вона» was read as the last person named
+  text: |-
+    Оля й Ніна пішли гуляти. Оля взяла м'яч, а Ніна — ляльку.
+    > Хто пішов гуляти?
+    < Оля й Ніна.
+    > Що вона взяла?
+    < Ляльку.
+  ask:
+    - q: Ні, я про Олю.
+      expect: [М'яч]
+      reject: [Ляльку]
+
+- id: thread_correction_count
+  skill: thread
+  checks: a correction that asks «how many» again of the other person, who ate one
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    У Тараса було чотири цукерки, а в Остапа — дві. Тарас з'їв одну цукерку.
+    > Хто з'їв цукерку?
+    < Тарас.
+    > Скільки цукерок в Остапа?
+    < Дві.
+  ask:
+    - q: Вибач, я хотів дізнатися про Тараса.
+      expect: [Три, "3"]
+      reject: [Дві, Чотири, "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: «Де він?» read as the last thing named, then corrected to the other
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Ірина поклала ключ у сумку, а телефон — на стіл. Потім вона пішла додому.
+    > Куди пішла Ірина?
+    < Додому.
+    > Де він?
+    < На столі.
+  ask:
+    - q: Ні, я про ключ.
+      expect: [У сумці, в сумці]
+      reject: [На столі, Вдома]
+
+- id: thread_first_capital
+  skill: thread
+  checks: the model's own first answer of a kind, three turns back, after another topic
+  related: [conversation, known]
+  novelty: train asks for the first question or the last answer, not for an answer named by its kind
+  text: |-
+    > Яка столиця Польщі?
+    < Варшава.
+    > А Італії?
+    < Рим.
+    > Скільки буде 6 * 7?
+    < 42.
+  ask:
+    - q: Яку столицю ти назвав першою?
+      expect: [Варшаву, Варшава]
+      reject: [Рим]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: a question about the text after two other topics
+  related: [conversation, followup]
+  novelty: a train chat never goes back to a topic it left
+  text: |-
+    Андрій дав Олі книжку, і вона подякувала йому.
+    > Хто дав Олі книжку?
+    < Андрій.
+    > Скільки буде 3 + 5?
+    < 8.
+    > Яка столиця Франції?
+    < Париж.
+  ask:
+    - q: А що Андрій дав Олі?
+      expect: [Книжку]
+      reject: [Париж]
+
+- id: thread_long
+  skill: thread
+  checks: a fourth and a fifth question on one story, with «вона» for the one who found it
+  related: [followup]
+  novelty: train asks a story at most four questions, each naming whom it asks of
+  text: |-
+    Остап загубив гаманець у парку. Увечері Софія знайшла його й віддала Остапові, і Остап дуже зрадів.
+    > Що загубив Остап?
+    < Гаманець.
+    > А де?
+    < У парку.
+    > Хто знайшов гаманець?
+    < Софія.
+  ask:
+    - q: І що вона з ним зробила?
+      expect: [Віддала Остапові, віддала його Остапові, віддала гаманець Остапові]
+      reject: [Загубила]
+    - q: А як почувається Остап?
+      expect: [Радіє, Зрадів, Радий]
+      reject: [Сумував, Сумує]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: «вона» three turns after the person was last asked of
+  related: [followup]
+  novelty: train's feel questions name the person
+  text: |-
+    Оля попросила в Петра олівець, але Петро не дав їй олівця, і Оля засмутилася.
+    > Що попросила Оля?
+    < Олівець.
+    > У кого?
+    < У Петра.
+    > Чи дав він їй олівець?
+    < Ні.
+  ask:
+    - q: І як вона почувається?
+      expect: [Сумує, Сумна, Засмутилася]
+      reject: [Радіє]
+
+- id: thread_other_basket
+  skill: thread
+  checks: «А в іншій?» after the bag one person took
+  related: [followup]
+  novelty: «інший» for the second of two things, which no record asks
+  text: |-
+    Біля дверей стояли дві сумки: в одній були яблука, а в іншій — груші. Тарас узяв ту, де були яблука.
+    > Хто взяв сумку?
+    < Тарас.
+    > Що було в сумці, яку взяв Тарас?
+    < Яблука.
+  ask:
+    - q: А в іншій?
+      expect: [Груші]
+      reject: [Яблука]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Марта купила хліб і молоко, а Петро купив яблука.
+    > Що купив Петро?
+    < Яблука.
+    > Скільки буде 7 + 6?
+    < 13.
+    > Яка столиця Італії?
+    < Рим.
+  ask:
+    - q: "А що купила Марта?"
+      expect: ["Хліб і молоко", "хліб", "молоко"]
+      reject: ["Яблука", "Рим"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Оксана сховала ключ у коробку, а Тарас поклав телефон на стіл.
+    > Де телефон?
+    < На столі.
+    > Скільки днів у тижні?
+    < Сім.
+    > Яка столиця Польщі?
+    < Варшава.
+  ask:
+    - q: "А де ключ?"
+      expect: ["У коробці", "В коробці"]
+      reject: ["На столі", "Варшава"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«А другий?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is «другий»"
+  text: |-
+    На столі було два м'ячі: великий і маленький. Великий Ігор узяв собі, а маленький поклав під ліжко.
+    > Скільки м'ячів було на столі?
+    < Два.
+    > Де великий м'яч?
+    < В Ігоря.
+  ask:
+    - q: "А другий?"
+      expect: ["Під ліжком"]
+      reject: ["В Ігоря", "На столі"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«А в Остапа?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    У Наді було п'ять слив, а в Остапа — три. Надя дала Остапові дві сливи.
+    > Хто дав Остапові сливи?
+    < Надя.
+    > Скільки слив у Наді?
+    < Три.
+  ask:
+    - q: "А в Остапа?"
+      expect: ["П'ять", "5"]
+      reject: ["Три", "Дві", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    У Ганни було три груші, а в Данила — шість. Данило з'їв дві груші.
+    > Хто з'їв груші?
+    < Данило.
+    > Скільки груш у Ганни?
+    < Три.
+  ask:
+    - q: "Ні, я про Данила."
+      expect: ["Чотири", "4"]
+      reject: ["Три", "Шість", "3", "6"]

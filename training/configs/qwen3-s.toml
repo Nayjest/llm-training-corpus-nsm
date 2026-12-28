@@ -1,14 +1,12 @@
-# Qwen3-style decoder, size S, the main model: the corpus's text for 30 epochs
+# Value + Gated Attention decoder, size S, the main model: the corpus's text for 30 epochs
 # and the 79 skills of nsm.core.symbolic on top of it, 128,000 records each, under
-# the strict gate, in digits and in words. In training/skills-over-text.md (F27)
-# this passes 69 of 79 skills and models the text better than text alone at 30
-# epochs, every answer kept or better: about 77,500 steps, 2.3 hours on an RTX 3090.
-# The architecture: training/paper/README.md (Setup); the paper's runs, at 10
-# epochs with no skill stream, are qwen3-s-plain.toml.
+# the strict gate, in digits and in words. The F27 measurements in
+# training/skills-over-text.md used legacy Qwen3. See training/README.md
+# for the current decoder and qwen3-s-plain.toml for the text-only recipe.
 name = "qwen3-s"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4
@@ -20,7 +18,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
 digits = true             # every digit a token of its own, in every arm (F19)
 weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release

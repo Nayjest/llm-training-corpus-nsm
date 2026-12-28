@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Generate{% endblock %}
 {% block body %}
+<p><a href="/learn">Scenario workshop</a> · Build and test a draft with existing actions.</p>
 <form>
   <span>{% for c in langs %}<label><input type="checkbox" name="lang" value="{{ c }}"{% if c in codes %} checked{% endif %}> {{ c }}</label> {% endfor %}</span>
   <select name="scenario">

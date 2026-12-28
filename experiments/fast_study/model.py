@@ -77,6 +77,7 @@ class Block(nn.Module):
         self.gate_up = nn.Linear(d, 2 * f, bias=False)
         self.down = nn.Linear(f, d, bias=False)
         self.mix = nn.Parameter(torch.tensor(.5)) if cfg.value_residual and index else None
+        self.mix_scale = 1.
 
     def forward(self, x, phases, mask, cache, depth, first_v):
         batch, length, width = x.shape
@@ -92,7 +93,8 @@ class Block(nn.Module):
         if first_v is None:
             first_v = v
         elif self.mix is not None:
-            v = torch.lerp(v, first_v, self.mix.to(v.dtype))
+            mix = self.mix if self.mix_scale == 1. else self.mix * self.mix_scale
+            v = torch.lerp(v, first_v, mix.to(v.dtype))
         v = v.transpose(1, 2)
         if cache is not None:
             k, v = cache.update(k, v, depth)
@@ -181,7 +183,7 @@ def build(cfg, vocab, eos, seed, arm):
         raise ValueError(f"Unknown arm {arm}")
     m = cfg["model"]
     scale = 4. if arm in ("q4", "value") else 1.
-    ref = build_qwen({"model": dict(m, logit_scale=scale, backend="native")}, vocab, eos, seed)
+    ref = build_qwen({"model": dict(m, arch="qwen3", logit_scale=scale, backend="native")}, vocab, eos, seed)
     if arm in ("q", "q4"):
         return ref
     conf = ValueConfig(

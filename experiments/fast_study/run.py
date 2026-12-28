@@ -6,7 +6,9 @@ import hashlib
 import math
 import time
 import tomllib
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 import torch.nn.functional as F
@@ -23,6 +25,7 @@ CANDIDATES = ("reference", "taper", "factor", "parallel", "attnres", "recursive"
 
 
 EXTRA = ("hybrid", "factor_value", "fixed", "disabled")
+VALUE_TRIALS = ("value_decay", "value_gated", "value_depth")
 MIX_SCREEN = CONTROLS + ("reference", "parallel", "factor") + EXTRA
 
 
@@ -32,13 +35,46 @@ def recipe(size):
         return tomllib.loads((common.HERE / f"configs/qwen3-{stem}.toml").read_text(encoding="utf-8"))
     cfg = read("s-c-e10")
     cfg["model"] = read(size + ("-c-e10" if size in ("s", "m", "l") else ""))["model"]
+    # This study predates the Value + Gated default. Keep its controls and
+    # archived recipe fixed when loading current model shapes.
+    cfg["model"]["arch"] = "qwen3"
     cfg["name"] = f"fast-{size}"
     return cfg
 
 
+def decay_scale(progress):
+    """Reduce first-layer mixing from 100% to 50% over text epochs 6 to 9."""
+    phase = min(1., max(0., (progress - .5) / .4))
+    return .75 + .25 * math.cos(math.pi * phase)
+
+
+@contextmanager
+def observe_chat(row, count):
+    """Hash the actual input rows and assistant masks consumed by the trainer."""
+    pack = data.packed
+
+    def capture(*args, **kwargs):
+        ids, fill, masks = pack(*args, **kwargs)
+        if len(ids) < count or len(masks) != len(ids):
+            raise ValueError("Incomplete chat stream")
+        row["chat_hashes"] = {
+            k: hashlib.sha256(x[:count].contiguous().numpy()).hexdigest()
+            for k, x in (("ids_sha256", ids), ("mask_sha256", masks))
+        }
+        return ids, fill, masks
+
+    with patch.object(data, "packed", capture):
+        yield
+
+
 def make(cfg, vocab, eos, seed, arm):
+    if arm in VALUE_TRIALS:
+        net = model.build(cfg, vocab, eos, seed, "value1")
+        if arm == "value_decay":
+            return net
+        return (alternative if arm == "value_depth" else structural).transform(net, arm)
     if arm in ("q", "packed"):
-        m = dict(cfg["model"], backend="native" if arm == "q" else "packed")
+        m = dict(cfg["model"], arch="qwen3", backend="native" if arm == "q" else "packed")
         return build(dict(cfg, model=m), vocab, eos, seed)
     if arm in ("value1", "value0", "disabled"):
         net = model.build(cfg, vocab, eos, seed, "value1")
@@ -169,7 +205,8 @@ def run(a):
     # A follow-up reuses the saved controls for quality, and runs an extra
     # native prefix locally for a same-host throughput comparison.
     calibrate = a.challenger is not None
-    controls = ("q", "packed") if len(arms) > 1 else ("q",)
+    trial = any(key in VALUE_TRIALS for key in arms)
+    controls = ("q", "packed") if len(arms) > 1 or trial else ("q",)
     if calibrate:
         arms = (*controls, *arms)
     for key in arms:
@@ -209,6 +246,9 @@ def run(a):
                 if not tiny:
                     torch.cuda.empty_cache()
             end = min(start + width, steps)
+            if "value_decay" in models:
+                for block in models["value_decay"].model.layers[1:]:
+                    block.mix_scale = decay_scale((base + start) / total)
             for key in order:
                 sync()
                 tic = time.perf_counter()
@@ -230,11 +270,16 @@ def run(a):
                 raise ValueError("unequal targets")
             if full and epoch == len(counts):
                 tail = max(1, round(total * cfg["chat"]["share"]))
+                log = a.out / f"{key}.jsonl"
+                if trial:
+                    row["before_chat"] = train.chat_evaluation(net, tests, tok, eos, context)
+                    log.write_text("", encoding="utf-8")
                 sync()
                 tic = time.perf_counter()
-                updates, trained = train.chat_phase(net, opts[key], train_set, tok, eos, context,
-                                                    a.seed + 7919, tail, t, lambda _: t["lr"] * .1,
-                                                    a.out / f"{key}.jsonl", total, epoch, 0)
+                with observe_chat(row, tail * t["batch"]) if trial else nullcontext():
+                    updates, trained = train.chat_phase(net, opts[key], train_set, tok, eos, context,
+                                                        a.seed + 7919, tail, t, lambda _: t["lr"] * .1,
+                                                        log, total, epoch, 0)
                 sync()
                 row.update(chat_steps=updates, chat_targets=trained, chat_seconds=time.perf_counter() - tic)
             row["train_s"] = sum(w["seconds"] for w in windows)
@@ -250,7 +295,9 @@ def run(a):
                                                      common.read_json(prompts), batch=96)
                 common.write_json(a.out / f"{key}.json", {"answers": answers, "ended": ended})
                 score["ended"] = sum(ended)
-            if key in ("value1", "value0", *EXTRA):
+            if key == "value_decay":
+                score["mix_scale"] = net.model.layers[1].mix_scale
+            if key in ("value1", "value0", *EXTRA, *VALUE_TRIALS):
                 score["mix"] = [block.mix.item() for block in net.model.layers[1:]]
             row["scores"].append(score)
             net.train()
@@ -275,8 +322,8 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=range(3))
     parser.add_argument("out", type=Path)
     parser.add_argument("--mode", choices=("cpu", "timing", "screen", "full"), required=True)
-    parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES+EXTRA)
-    parser.add_argument("--challenger", nargs="+", choices=CANDIDATES+EXTRA,
+    parser.add_argument("--arms", nargs="+", choices=CONTROLS+CANDIDATES+EXTRA+VALUE_TRIALS)
+    parser.add_argument("--challenger", nargs="+", choices=CANDIDATES+EXTRA+VALUE_TRIALS,
                         help="train the candidates and time 100 control steps on the same host")
     parser.add_argument("--keep-packed", action="store_true")
     run(parser.parse_args())

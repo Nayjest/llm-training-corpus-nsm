@@ -1834,3 +1834,261 @@
     - q: Why didn't the jar break?
       expect: [Because it fell on the bed, fell on the bed, bed]
       reject: [made of glass, breaks easily]
+
+# Longer conversations (lever L4 of docs/proposals/dialogue.md), written
+# before any record teaches them: five turns or more, and the last one
+# points back — a pronoun, «друга», a correction, a topic three turns before.
+
+- id: thread_why_she
+  skill: thread
+  checks: '"she" in the last turn is the person the first answer named, not the one the last turn spoke of'
+  related: [followup, conversation]
+  novelty: train's follow-ups name the person again or ask a bare "And why?" of the turn before; here a pronoun reaches two turns back
+  text: |-
+    Anna gave Paul an apple because he was hungry. Then Paul went to school.
+    > Who gave Paul an apple?
+    < Anna.
+    > Where did Paul go?
+    < To school.
+  ask:
+    - q: And why did she give him the apple?
+      expect: [Because Paul was hungry, Paul was hungry, he was hungry]
+      reject: [Anna was hungry, she was hungry, because Anna]
+
+- id: thread_other_one
+  skill: thread
+  checks: '"And the other one?" after one of two things, answered of the other'
+  related: [followup]
+  novelty: train's bare follow-up names the second thing ("And the apple?"); here it is "the other one"
+  text: |-
+    Kate had two books, a red one and a blue one. She gave the red one to Tom and put the blue one on the table.
+    > How many books did Kate have?
+    < Two.
+    > Where is the red book?
+    < Tom has it.
+  ask:
+    - q: And the other one?
+      expect: [On the table]
+      reject: [Tom has it, Tom, Kate has it]
+
+- id: thread_correction_what
+  skill: thread
+  checks: the user's correction asks the turn before again, of the person the correction names
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question; "she" was read as the last person named
+  text: |-
+    Megan and Grace went out to play. Megan took a ball, and Grace took a doll.
+    > Who went out to play?
+    < Megan and Grace.
+    > What did she take?
+    < A doll.
+  ask:
+    - q: No, I asked about Megan.
+      expect: [A ball, the ball]
+      reject: [A doll, the doll]
+
+- id: thread_correction_count
+  skill: thread
+  checks: a correction that asks "how many" again of the other person, who ate one
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Daniel had four candies, and Adam had two. Daniel ate one candy.
+    > Who ate a candy?
+    < Daniel.
+    > How many candies does Adam have?
+    < Two.
+  ask:
+    - q: Oh, no, I meant Daniel.
+      expect: [Three, "3"]
+      reject: [Two, Four, "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: '"Where is it?" read as the last thing named, then corrected to the other'
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Sophia put the key in her bag and the phone on the table. Then she went to the kitchen.
+    > Where did Sophia go?
+    < To the kitchen.
+    > Where is it?
+    < On the table.
+  ask:
+    - q: No, I asked about the key.
+      expect: [In the bag, in her bag]
+      reject: [On the table, in the kitchen]
+
+- id: thread_first_capital
+  skill: thread
+  checks: the model's own first answer of a kind, three turns back, after another topic
+  related: [conversation, known]
+  novelty: train asks for the first question or the last answer, not for an answer named by its kind
+  text: |-
+    > What is the capital of Poland?
+    < Warsaw.
+    > And of Italy?
+    < Rome.
+    > How much is 6 * 7?
+    < 42.
+  ask:
+    - q: Which capital did you name first?
+      expect: [Warsaw]
+      reject: [Rome]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: a question about the text after two other topics
+  related: [conversation, followup]
+  novelty: a train chat never goes back to a topic it left
+  text: |-
+    Paul gave Anna a book, and she thanked him.
+    > Who gave Anna a book?
+    < Paul.
+    > How much is 3 + 5?
+    < 8.
+    > What is the capital of France?
+    < Paris.
+  ask:
+    - q: And what did Paul give Anna?
+      expect: [A book, the book]
+      reject: [Paris]
+
+- id: thread_long
+  skill: thread
+  checks: a fourth and a fifth question on one story, with "she" for the one who found it
+  related: [followup]
+  novelty: train asks a story at most four questions, each naming whom it asks of
+  text: |-
+    Tom left his wallet in the park. In the evening Kate found it and gave it back to Tom, and he was very happy.
+    > What did Tom leave in the park?
+    < His wallet.
+    > Who found it?
+    < Kate.
+    > When?
+    < In the evening.
+  ask:
+    - q: And what did she do with it?
+      expect: [Gave it back to Tom, gave it to Tom, gave the wallet back to Tom, gave it back]
+      reject: [Lost it]
+    - q: And how did Tom feel?
+      expect: [Happy, very happy, he was happy]
+      reject: [Sad]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: '"she" three turns after the person was last asked of'
+  related: [followup]
+  novelty: train's feel questions name the person
+  text: |-
+    Grace asked Paul for a pencil, but he did not give her one, and Grace was sad.
+    > What did Grace ask for?
+    < A pencil.
+    > Who did she ask?
+    < Paul.
+    > Did he give her the pencil?
+    < No.
+  ask:
+    - q: And how does she feel?
+      expect: [Sad, she is sad, she feels sad]
+      reject: [Happy]
+
+- id: thread_other_basket
+  skill: thread
+  checks: '"And in the other one?" after the basket one person took'
+  related: [followup]
+  novelty: '"the other one" for the second of two things, which no record asks'
+  text: |-
+    Two baskets stood by the door: one with apples and the other with pears. Tom took the basket with the apples.
+    > How many baskets stood by the door?
+    < Two.
+    > What was in the basket Tom took?
+    < Apples.
+  ask:
+    - q: And in the other one?
+      expect: [Pears]
+      reject: [Apples]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Kate bought bread and milk, and Paul bought apples.
+    > What did Paul buy?
+    < Apples.
+    > How much is 7 + 6?
+    < 13.
+    > What is the capital of Italy?
+    < Rome.
+  ask:
+    - q: "And what did Kate buy?"
+      expect: ["Bread and milk", "bread", "milk"]
+      reject: ["Apples", "Rome"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Megan hid the key in the box, and Tom put the phone on the table.
+    > Where is the phone?
+    < On the table.
+    > How many days are there in a week?
+    < Seven.
+    > What is the capital of Poland?
+    < Warsaw.
+  ask:
+    - q: "And where is the key?"
+      expect: ["In the box"]
+      reject: ["On the table", "Warsaw"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "\"And the other one?\" of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is \"the other one\""
+  text: |-
+    There were two balls on the table, a big one and a small one. Adam took the big one and put the small one under the bed.
+    > How many balls were on the table?
+    < Two.
+    > Where is the big ball?
+    < Adam has it.
+  ask:
+    - q: "And the other one?"
+      expect: ["Under the bed"]
+      reject: ["Adam has it", "On the table"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "\"And Daniel?\" after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Grace had five plums, and Daniel had three. Grace gave Daniel two plums.
+    > Who gave Daniel plums?
+    < Grace.
+    > How many plums does Grace have?
+    < Three.
+  ask:
+    - q: "And Daniel?"
+      expect: ["Five", "5"]
+      reject: ["Three", "Two", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Anna had three pears, and Tom had six. Tom ate two pears.
+    > Who ate pears?
+    < Tom.
+    > How many pears does Anna have?
+    < Three.
+  ask:
+    - q: "No, I meant Tom."
+      expect: ["Four", "4"]
+      reject: ["Three", "Six", "3", "6"]

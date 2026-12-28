@@ -12,7 +12,11 @@ wordings a question leave the new-wording probe flat (F36,
 and pets named as capitals (datasets 0.23.0) do not move the probe where
 its own facts are held out: the model keeps to the text fact by fact,
 not as a skill (F39,
-[training/README](../../training/README.md#pretend-beyond-geography-at-l)). The goal is a model that holds a
+[training/README](../../training/README.md#pretend-beyond-geography-at-l)). L4 is done (datasets 0.25.0):
+longer chats with the user's corrections raise the thread probe from
+10.7 to 15.0 of 44 on the turns the records show, and the rest of the
+bench with it; turns they do not show stay where they were (F43,
+[training/README](../../training/README.md#longer-conversations-at-l)). The goal is a model that holds a
 sane, meaningful dialogue. The means stay what they are: the corpus is
 written without any LLM, every answer is computed from a world state,
 and the models are small. This proposal says where the chat models fall

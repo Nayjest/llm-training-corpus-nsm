@@ -43,6 +43,7 @@ HOMOGRAPHS = {
     "letter": "a letter one sends",
     "name": "to name a thing",
     "cook": "to cook food",
+    "round_off": "a round edge",
 }
 ONE_PASS = tuple((importlib.import_module(f"nsm.core.{kind}"), IDS[kind]) for kind in kinds.ONE_PASS)
 TALKS = 400

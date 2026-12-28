@@ -25,7 +25,7 @@ word for years by plural category (CLDR: «21 рік», «22 роки», «25
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized
@@ -45,6 +45,7 @@ class Fact:
     kind: str                  # event, born
     what: str                  # the event; for a birth, the index of the name
     year: int
+    form: int = 0              # which of the grammar's forms says it
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +53,7 @@ class Question:
     kind: str                  # earlier, between, latest, before_birth, since_birth, yesno
     a: str = ""                # events
     b: str = ""
+    form: int = 0              # which of the grammar's forms asks it
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,9 +120,32 @@ def _life(who: int, rng: random.Random) -> Record:
                                  Question("since_birth", then), Question("yesno", other)))
 
 
+FORMS = 60                     # a form is drawn below this, so it falls evenly on a grammar's 1 to 6
+
+
+def _worded(r: Record, key: str) -> Record:
+    """The record with a form drawn for each fact and question, by a draw
+    of its own, so what it says and asks stays as drawn."""
+    rng = random.Random(f"history:forms:{key}")
+    return Record(tuple(replace(f, form=n) for f, n in zip(r.facts, apart(rng, len(r.facts)))),
+                  tuple(replace(q, form=rng.randrange(FORMS)) for q in r.questions))
+
+
+def apart(rng: random.Random, n: int) -> list[int]:
+    """n forms, each other than the others wherever a grammar has as many:
+    consecutive numbers from a drawn start, in a drawn order."""
+    start = rng.randrange(FORMS)
+    return [start + k for k in rng.sample(range(n), n)]
+
+
 def made() -> list[Record]:
     """TRIPLES events records, drawn from every three events of three
-    years, and LIVES life records per name; no record twice."""
+    years, and LIVES life records per name; no record twice; each fact
+    and question in a form of its own (`_worded`)."""
+    return [_worded(r, str(i)) for i, r in enumerate(_made())]
+
+
+def _made() -> list[Record]:
     names = list(EVENTS)
     triples = [(a, b, c) for i, a in enumerate(names) for j, b in enumerate(names[i + 1:], i + 1)
                for c in names[j + 1:] if len({EVENTS[a], EVENTS[b], EVENTS[c]}) == 3]
@@ -140,14 +165,27 @@ def person(lang: Language, what: str) -> dict:
     return lang.names[int(what) % len(lang.names)]
 
 
+def forms(found) -> list[str]:
+    """A grammar entry's forms: one template, or a list of them."""
+    return found if isinstance(found, list) else [found]
+
+
+def form(found, n: int) -> str:
+    """The form `n` of a grammar entry, one template or a list: n counts
+    round its forms."""
+    found = found if isinstance(found, list) else [found]
+    return found[n % len(found)]
+
+
 def sentence(lang: Language, f: Fact) -> str:
     """«1876 року Александер Белл здійснив перший телефонний дзвінок»,
-    «Оля народилася 1985 року»."""
+    «Оля народилася 1985 року», «Коли впав Берлінський мур, був 1989 рік»."""
     g = lang.history
     if f.kind == "event":
-        return g["event"].format(year=f.year, said=g["events"][f.what]["said"])
+        return form(g["event"], f.form).format(year=f.year, said=g["events"][f.what]["said"])
     who = person(lang, f.what)
-    return g["born"].format(who=who["name"], born=g["born_verb"][who["gender"]], year=f.year)
+    return form(g["born"], f.form).format(who=who["name"], who_gen=who.get("gen", who["name"]),
+                                          born=g["born_verb"][who["gender"]], year=f.year)
 
 
 def ask(lang: Language, q: Question, facts) -> str:
@@ -160,7 +198,7 @@ def ask(lang: Language, q: Question, facts) -> str:
     if born := next((f for f in facts if f.kind == "born"), None):
         who = person(lang, born.what)
         slots |= {"who": who["name"], "who_gen": who.get("gen", who["name"])}
-    return g[q.kind].format(**slots)
+    return form(g[q.kind], q.form).format(**slots)
 
 
 def years(lang: Language, n: int) -> str:

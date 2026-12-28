@@ -152,7 +152,10 @@ class Cards(unittest.TestCase):
     # copy_letters records too, not by spelling alone
     # 125 with the records of what it knows (core/about.py): a card asked
     # about is said outside its own pack
-    ONE_PACK = 86
+    # 155 with the book senses (nsm/lexicon/senses.yaml): 65 of them have
+    # the name of an object or an action the scenes say («knife», «bottle»,
+    # «frog»), so the scenes of one pack say their cards now
+    ONE_PACK = 155
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

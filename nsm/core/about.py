@@ -77,6 +77,7 @@ class Record:
     key: str               # a card id, a country, or a fact (`facts()`)
     wording: int = 0       # which wording of `about.ask` or `about.fact`
     typed: bool = False
+    form: int = 0          # a country's or a geography fact's form (core/geography.py)
 
 
 def variant_list(found: str | list[str]) -> list[str]:
@@ -121,11 +122,11 @@ def world_of(lang: Language, key: str) -> list[str]:
     return [material(lang, key)] if kind == ["made"] else [living(lang, key)] if kind else []
 
 
-def country(lang: Language, key: str) -> str:
+def country(lang: Language, key: str, form: int = 0) -> str:
     """«Польща — країна в Європі. Столиця Польщі — Варшава, а говорять
-    там польською.»"""
+    там польською.», in one of the forms of `about.country`."""
     g = lang.geography
-    text = geography.say(lang.about["country"], country=g["countries"][key],
+    text = geography.say(geography.form(lang.about["country"], form), country=g["countries"][key],
                          continent=g["continents"][geography.CONTINENT[key]],
                          city=g["cities"][geography.CAPITAL[key]],
                          language=g["languages"][geography.LANGUAGE[key]])
@@ -197,16 +198,17 @@ def facts() -> tuple[str, ...]:
     return tuple(found)
 
 
-def fact(lang: Language, key: str) -> str:
-    """A fact said as one sentence."""
+def fact(lang: Language, key: str, form: int = 0) -> str:
+    """A fact said as one sentence; a geography fact in its `form`."""
     kind, _, rest = key.partition(":")
     if kind in ("capital", "continent", "speaks"):
-        f = (geography.Fact("capital", geography.CAPITAL[rest], rest) if kind == "capital" else
+        f = (geography.Fact("capital", geography.CAPITAL[rest], rest, form=form) if kind == "capital" else
              geography.Fact(kind, rest, (geography.CONTINENT if kind == "continent"
-                                         else geography.LANGUAGE)[rest]))
+                                         else geography.LANGUAGE)[rest], form=form))
         return told(lang, geography.sentence(lang, f))
     if kind == "river":
-        return told(lang, geography.sentence(lang, geography.Fact("river", rest, *geography.RIVERS[rest])))
+        return told(lang, geography.sentence(lang, geography.Fact("river", rest, *geography.RIVERS[rest],
+                                                                  form=form)))
     if kind == "living":
         return living(lang, rest)
     if kind == "made":
@@ -223,13 +225,14 @@ def made() -> list[Record]:
         for key in keys:
             for n in range(ASKS):
                 rng = random.Random(f"about:{kind}:{key}:{n}")
-                out.append(Record(kind, key, n, rng.random() < TYPED))
+                out.append(Record(kind, key, n, rng.random() < TYPED, rng.randrange(geography.FORMS)))
     for key in facts():
         rng = random.Random(f"about:fact:{key}")
-        out.append(Record("fact", key, rng.randrange(FACT_WORDINGS), rng.random() < TYPED))
+        out.append(Record("fact", key, rng.randrange(FACT_WORDINGS), rng.random() < TYPED,
+                          rng.randrange(geography.FORMS)))
     # a «why» asked bare, written and typed; one no world answers, «Не знаю.»
     out += [Record("why", key, 0, typed) for key in whys() for typed in (False, True)]
-    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(2), typed)
+    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(60), typed)
             for n in range(WHY_UNKNOWN) for typed in (False, True)]
     return out
 
@@ -278,11 +281,12 @@ def reply(lang: Language, r: Record) -> str:
     if r.kind == "why":
         return told(lang, why(lang, r.key)[1])
     if r.kind == "why_not":
-        return variant_list(lang.known["dont_know"])[r.wording]
+        found = variant_list(lang.known["dont_know"])
+        return found[r.wording % len(found)]
     if r.kind == "fact":
-        return fact(lang, r.key)
+        return fact(lang, r.key, r.form)
     if r.kind == "country":
-        return country(lang, r.key)
+        return country(lang, r.key, r.form)
     entry = next(e for e in meaning.entries(lang.code) if e.id == r.key and e.index == 0)
     return " ".join([meaning.sentences(lang, entry.lines), *world_of(lang, r.key)])
 

@@ -130,6 +130,65 @@ nauczyła, a już się zmęczyła». Three flags tune subjects per language: `pr
 «él», «on») and `when_pronoun` (whether the main clause after «when»
 names the subject with a pronoun).
 
+## Composition
+
+How the clauses of a story or a talk are put together is a set of
+choices, each drawn on its own from data in the language's `compose`
+section, so they combine freely and one scene reads in thousands of
+ways (`nsm/core/compose.py`):
+
+| Choice | Grammar key | Ukrainian | English |
+|---|---|---|---|
+| the text's rhythm: how often clauses join, 2–4 clauses and 12–20 words to a sentence | `compose.Style` (code) | short plain sentences in one text, long joined ones in the next | |
+| more connectives of each relation | `more.link_<x>`, `more.join_<x>` | «через це», «проте», «однак», «та», «зрештою», «невдовзі» | "that is why", "however", "yet", "at last" |
+| a cause after its effect | `join_because`, `more.join_because` | «Остап не бачив його, тому що Кевін сховав його» | "Ken did not see it, because Leonard hid it" |
+| a contrast after what it goes against, the same person | `more.join_though` | «Він не знайшов її, хоча довго шукав» | "He did not find it, although he looked for it" |
+| a subordinate clause first | `when`, `more.when`, `more.since`, `more.since_state`, `more.although` | «Щойно…», «Оскільки Оля сховала її, Тарас не бачив її», «Хоча він довго вправлявся, він ще не навчився» | "As soon as…", "Because Olga hid it, …", "Since the cat was hungry, …", "Although he practised…, …" |
+| words only a contrast that concedes takes | `more.<key>_conceded` | «Попри це він не знайшов її» | "Still, …", "…, yet …" |
+| a time word after the subject | `after_subject` | «Оля потім повернулася», «Харита ввечері довго бігала» | "Corrie finally found it" |
+| what someone said, reported | `reported.<pred>` | «Рустам попросив у Теодори книжку», «сказав їй, що нічого поганого не станеться» | "asked Tom where the key was" |
+
+A clause goes after its effect only where it is that effect's cause
+(`compose.caused`): its declared cause, or what the same step brought
+about. So «чому» is still answered by the clause after «бо», and «що
+було потім» by the next event. A contrast concedes (`compose.concessive`:
+«хоча», "still", "yet") only where one of the two says what did not
+happen and the second is about someone who takes part in the first:
+«Хоча він шукав її, він не знайшов її», «Хоча Ліза попросила в неї
+яблуко, Мелісса не дала їй його», never "Mom was nearby, yet Boris
+could not reach it". Nothing joins after a «бо» or «хоча» clause, which
+would draw the next clause into it. A clause told first is no direct speech,
+and the sentence stays within the rhythm's length; a time word does not
+go before an auxiliary ("Olga was now…", never "Olga now was"). Each
+choice is tried on the state: if the clause would not join, would
+repeat a word or say direct speech, it is taken back and the two are
+told plainly. A question asks a proposition with the words the text
+said, in whatever order the text said it. German, a verb-second
+language, puts no word between the subject and the verb, so it has no
+`after_subject`; French, whose stories are in the passé simple, tells a
+cause first only where it is how someone was (`since_state`):
+« Comme Rafaël ne savait pas écrire, … »; English says "since" only of
+such a cause too, as before an event it reads as a time.
+
+```yaml
+  compose:
+    more:
+      join_though: [", хоча {s}", ", хоч {s}"]
+      since: ["оскільки {sub}, {main}", "через те що {sub}, {main}"]
+      although: ["хоча {sub}, {main}", "попри те що {sub}, {main}"]
+    after_subject:
+      finally: [нарешті, зрештою]
+    reported:
+      ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, де {theme:nom:full}"
+```
+
+None of this reaches a dictionary's example, which keeps to the words
+it shows (`_State.composed` is set by a story with details and by a
+talk), nor a retelling in one sentence, which joins all it can, nor a
+line of a list, which keeps its event first. A text told in two
+languages (`core/translate.py`) makes the same choices in both: each
+is drawn by what it is about (`_State.draw`).
+
 ## Numbers
 
 Numbers are grammar too. `numerals` gives 1–10 in every gender and case
@@ -179,9 +238,9 @@ feelings the scene brings:
 
 ```text
 В Ельжбети була слива, яку хотіла Ніка Дідович. Ельжбета залишила її
-вдома й кудись пішла. Ніка взяла сливу. Потім Ельжбета повернулася й
-думала, що слива досі вдома. Шукала її там, але не знайшла й
-здивувалася. Де ж була слива? Ельжбета дуже засмутилася.
+вдома й кудись пішла. Ніка взяла сливу. Коли Ельжбета повернулася, вона
+думала, що слива досі вдома. Хоча Ельжбета шукала її там, вона не
+знайшла її й дуже здивувалася. Де ж була слива? Ельжбета сумувала.
 ```
 
 ## Presentation forms
@@ -242,8 +301,8 @@ plain.
 ```text
 У Кнута була книжка.
 1. Уранці Катря Фелінська сказала йому: «Дай мені, будь ласка, книжку».
-2. Кнут дав їй книжку. Вона дуже зраділа.
-3. Увечері Кнут сказав їй: «Поверни мені книжку».
+2. Кнут дав їй книжку. Вона зраділа.
+3. Кнут увечері сказав їй: «Поверни мені книжку».
 4. Катря віддала йому книжку. Він радів.
 ...
 > Можеш пояснити, чому Катря віддала Кнутові книжку?
@@ -270,7 +329,7 @@ At the beginning:
 |---|---|
 | Gus | Nine plums |
 | Huey | Two plums |
-Huey gave Gus one more plum.
+Huey gave Gus one more plum. Now Gus had ten plums.
 > Who gave Gus one more plum?
 < Huey.
 > Do you know how many plums Huey has?
@@ -301,7 +360,7 @@ steps, such as the second of two gifts. A retelling that would name a
 thing twice, or take more than 24 words, is not made.
 
 ```text
-Біля Аїди Аузяк лежала квітка, яку дуже хотіла Орися Тихович. Аїда взяла її. Вона сховала її, тому Тихович не бачила її й не знала, де квітка. Шукала й шукала її. Нарешті вона знайшла її. Зітхнула з полегшенням.
+Квітка лежала біля Аїди Аузяк. Орися Тихович хотіла її. Аїда взяла її й сховала. Тож Тихович не бачила її й не знала, де квітка. Довго шукала її й нарешті знайшла. Зітхнула з полегшенням.
 > Перекажи коротко, що сталося.
 < Аїда взяла квітку й сховала, а Тихович довго шукала її й нарешті знайшла.
 > Підкажи, чому Тихович не бачила квітки.
@@ -356,7 +415,7 @@ questions follow as the user asks them:
 
 ```text
 > Розкажи мені історію про книжку.
-< У пана Горотака була книжка. Він був добрий. Віринея була далеко й дуже хотіла почитати книжку. Пішла до пана Горотака й сказала йому: «Дай мені, будь ласка, книжку». Тому пан Горотак дав їй книжку. Вона раділа.
+< У пана Горотака була книжка. Він був добрий. Віринея була далеко та хотіла книжку. Пішла до пана Горотака. Сказала йому: «Дай мені, будь ласка, книжку». Тож пан Горотак дав їй книжку. Вона раділа.
 > Підкажи, де книжка.
 < У Віринеї.
 ```

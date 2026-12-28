@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import platform
 import subprocess
@@ -42,13 +43,38 @@ def backend(model: dict, *, historical: bool = False) -> str:
     return name
 
 
-def run_name(cfg: dict) -> str:
+def instruction_rate(cfg: dict) -> float:
+    """Fraction of NSM chat rows to try filling with an extra instruction."""
+    chat = cfg.get("chat") or {}
+    rate = chat.get("instruction_rate", 0)
+    if type(rate) not in (int, float) or not 0 <= rate <= 1:
+        raise ValueError("chat.instruction_rate must be a number in [0, 1]")
+    if rate and not chat.get("enabled"):
+        raise ValueError("chat.instruction_rate requires chat.enabled")
+    if rate and "refinement" in chat:
+        budget = chat["refinement"]
+        if not isinstance(budget, dict):
+            raise ValueError("chat.refinement must be a table")
+        for key in ("steps", "batch", "replay_per_language"):
+            if type(budget.get(key)) is not int or budget[key] < 1:
+                raise ValueError(f"chat.refinement.{key} must be a positive integer")
+        lr = budget.get("lr")
+        if type(lr) not in (int, float) or not math.isfinite(lr) or lr <= 0:
+            raise ValueError("chat.refinement.lr must be positive and finite")
+    return float(rate)
+
+
+def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
     name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    if rate := instruction_rate(cfg):
+        name += f"-instructions{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
-    return name + ("-packed" if "backend" in model and backend(model) == "packed" else "")
+    if "backend" in model and backend(model) == "packed":
+        name += "-packed"
+    return name + ("-legacy-qwen3" if legacy_qwen3 else "")
 
 
 def load_env() -> None:

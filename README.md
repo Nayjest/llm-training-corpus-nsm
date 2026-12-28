@@ -16,15 +16,15 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Jodee had an umbrella that Claude wanted. She left it at home and went
-away. Claude took the umbrella. When Jodee came back, she thought that
-the umbrella was still at home and looked for it there, but she did not
-find it. Where could the umbrella be? Jodee was surprised. She felt sad.
+Jodee had an umbrella that Claude wanted. She left it at home. She went
+out. Claude took the umbrella. Jodee later came back and thought that
+the umbrella was still at home. She looked for it there, yet she did not
+find it. She was very surprised and felt sad.
 > Do you know why Jodee did not find the umbrella?
 < Because Claude took the umbrella.
 > Do you know who left the umbrella at home?
 < Jodee.
-> Jodee went away. What happened after that?
+> Jodee went out. What happened after that?
 < Claude took the umbrella.
 > And then?
 < Jodee came back.
@@ -37,10 +37,10 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Судислава Крип'якевича був хліб, який дуже хотів з'їсти Антал
-Андрущак. Судислав залишив його вдома й кудись пішов. Антал узяв хліб.
-Коли Судислав повернувся, він думав, що хліб досі вдома, і шукав його
-там, але не знайшов. Він здивувався й сумував.
+У Судислава Крип'якевича був хліб. Антал Андрущак дуже хотів з'їсти
+його. Судислав залишив його вдома й кудись пішов. Антал узяв хліб. Потім
+Судислав повернувся. Він думав, що хліб досі вдома. Шукав його там, але
+не знайшов. Де ж був хліб? Судислав дуже здивувався й засмутився.
 > Перекажи коротко, що сталося.
 < Антал узяв хліб, а Судислав шукав його вдома, але не знайшов.
 > Де хліб?
@@ -170,6 +170,7 @@ python -m nsm --lang uk --types words --print 6
 python -m nsm --lang en --types spelling --print 6
 python -m nsm --lang uk --types symbolic --print 4
 python -m nsm --lang uk --types application --print 4
+python -m nsm --lang uk --types vocabulary --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -185,9 +186,10 @@ the output reproducible. Without `--print` the corpus is written to
 
 ### Explorer: a web UI
 
-A small read-only web app for looking at the data while working on it.
-It is the only part with dependencies (FastAPI, uvicorn, Jinja2), and
-`nsm/` does not import it.
+Open **Guide** at `/guide` to trace a story from its rules to a released
+record and a benchmark question. **Datasets** remains at `/`. The app
+reads the files in this checkout and caches data in memory. Restart it
+after changing the data. Its dependencies stay separate from `nsm/`.
 
 ```bash
 pip install -r explorer/requirements.txt
@@ -197,19 +199,31 @@ python -m unittest explorer.test_app          # smoke test of every page
 
 | Page | What it shows |
 |---|---|
-| Datasets | `datasets/<lang>/records.yaml` filtered by type, split and word, with substring or regex search; counts from `stats.json` |
+| Guide | Release counts and splits, examples in the chosen language, and a searchable index of local documentation with links between pages |
+| Release changes | Compare two snapshots or the working copy at `/releases`. Inspect record changes by language and type, concept cards and release notes. Uses the locally available Git history of `datasets/stats.json` on HEAD and origin/main. |
+| Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
+| Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
+| Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. |
+| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
+| Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
+| Bench | Filter the cases in `bench/cases/` by skill and language, reveal expected answers and find related records. |
+| Training | Compare validation and probe accuracy from completed `training/runs/*/run.json` files by configuration and dataset release. |
 | Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
 | Grammar | every predicate template, question and answer, one row per predicate, one column per language |
-| Concepts | every NSM prime and concept card by computed level and area, said / explained / planned, filterable, in the chosen language (`en`/`uk`/`es`/`pl`); hover a card for its explication, click it for its own page with the explanation, its molecules, and the packs and scenarios that say it |
+| Concepts | Browse primes and cards by level and area in any corpus language. Open a card for its definition, deeper explanations, frames, dependencies and examples. |
 | Checks | `nsm.audit`, `nsm.validate` and `closure --audit` on demand |
 | Dictionary | a Ukrainian word by any of its forms (with kind/layer badges and its concept page); the closure check of any text at a layer, offending words marked; all words listed by prime group and molecule layer |
 | Graph | [`graph/`](graph/README.md), the rule engine and the card graph, as a research bench: a story or question with the template that read each sentence, the proof of each answer as a tree and why a question has no answer; minds as contexts; situations with how a card's score is made and its near misses; every `.kg` file, rule and predicate linked to who makes and uses it; the cards as statements; a lab to compare knowledge sets, run the hand-written stories, find what never fires or does not connect. Every page's URL is the experiment; `?format=json` gives its data |
 
-It writes nothing. Data is read once and kept in memory, so restart it
-after editing packs, grammar, concepts or the dictionary. The Concepts page
-additionally samples scenes once (`nsm.concepts.usage`), so its first load
-takes a while.
+Books reads `civilization_books/quality/catalog.tsv` and uses the
+attribution and sampling tables where available. In a collector's checkout
+without that catalog it reads `revision/combined.jsonl`. Catalog-only
+entries have no preview. The app verifies the SHA-256 of a text before
+showing its opening or a sampled window.
+
+The Concepts page samples scenes once (`nsm.concepts.usage`).
+The server starts this work in the background.
 
 ## 3. Repository layout
 
@@ -279,6 +293,7 @@ llm-training-corpus-nsm/
 │   │   ├── goals.py         a goal scenario's plot: the shortest way to the goal
 │   │   ├── forms.py         presentation forms: a title, a question first, a list, a table
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
+│   │   ├── compose.py       how its sentences are put together: rhythm, connectives, clause order
 │   │   ├── together.py      a subject's facts in one sentence: «важчий за книжку, але легший за ліжко»
 │   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
 │   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
@@ -310,20 +325,27 @@ llm-training-corpus-nsm/
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
 │   │   ├── spelling.py      spelling records: a name or a word letter by letter, case, letters that look alike, ASCII, marks
 │   │   ├── application.py   a concept applied to one of two to four passages
+│   │   ├── vocabulary.py    a book sense in a sentence of its facts, asked about
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
-│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml, definitions.yaml
-│   ├── lexicon/             UKRAINIAN LAYERED DICTIONARY — uk only
+│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml, definitions.yaml,
+│   │                        senses.yaml (the book senses' words and forms), same.yaml
+│   ├── lexicon/             UKRAINIAN LAYERED DICTIONARY, and the BOOK SENSES of every language
 │   │   ├── words.yaml       one block per word with all its forms (from VESUM)
 │   │   ├── model.py         Form, Word, Kind, Lexicon + closure check
 │   │   ├── build.py         sources + VESUM → words.yaml
 │   │   ├── closure.py       closure check from the command line
 │   │   ├── defrule.py       definition as rule, case and conclusion
 │   │   ├── examples.py      usage examples from the scene machinery
-│   │   └── sources/         primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt
+│   │   ├── senses.yaml      the book senses: each one's genus and relations, or NSM lines
+│   │   ├── senses.py        a concept card for each, its definition in every language
+│   │   ├── books.py         the training books' lemmas, category-balanced
+│   │   ├── dictionary.py, forms.py   lemmas and forms → langs/<code>/senses.yaml
+│   │   └── sources/         primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt,
+│   │                        book_categories.tsv, senses/<code>/ (each language's words of the senses)
 │   └── data/                150 NSM canonical sentences
 ├── explorer/                read-only web UI: python -m explorer (needs FastAPI)
 │   ├── app.py               pages; data is read on first use and cached
@@ -385,9 +407,9 @@ does not grow the alphabet.
 | `numbers` | en, es, pl, uk, de, fr | `> Скільки буде 2⁷?` / `< 128.`, the square or cube of a number, which of two powers is greater; a root, between which two whole numbers it lies; a fraction as a decimal and back, a fraction reduced; or points on a number line drawn in characters, then which number a point marks, which is greater or closer to zero, how far apart two are; a side of a right triangle, whether three sides make one; the sine, cosine or tangent of a triangle's angle, of 0°, 30°, 45°, 60°, 90°, which acute angle has one; half of them say the rule first | the numbers themselves, exactly |
 | `logic` | en, es, pl, uk, de, fr | `Кожен, хто має собаку, живе біля моря.` and a fact about each of two or three people, then `> Чи має Мирослава собаку?` / `< Ні.`; or two statements joined by their middle («кожен, хто…», «ніхто з тих, хто…», «деякі з тих, хто…»), then what follows of a person or `> Чи правда, що…?` of everyone; the answer yes, no, or `< Невідомо.` where what is said decides neither; half of them say so first | what is said, every world it allows searched |
 | `unknown` | en, es, pl, uk, de, fr | facts about two people, then `> Де живе Назар?` / `< Невідомо.` — where someone lives, which nothing in the text says, of a person there or of one not there at all; as many with no text at all, `> Чи має Тарас собаку?` / `< Невідомо.`; half open with a system line (answer from the text, briefly, that you do not know) | the facts read back: no sentence says where anyone lives; with no text, nothing is said |
-| `followup` | en, es, pl, uk, de, fr | facts about two people, then `> Хто має собаку?` / `< Іван.`, then a pronoun question about that person, `> Чи говорить вона французькою?` / `< Так.`, answered from their facts; or a yes-no question, then `> А Мар'ям?` of the other one, or, of three people, `> А хто ще?` / `< Оксана.` or `< Більше ніхто.`; half open with a system line | the facts: who alone has what, the answered person's own pronoun, who else has it |
+| `followup` | en, es, pl, uk, de, fr | facts about two people, then `> Хто має собаку?` / `< Іван.`, then a pronoun question about that person, `> Чи говорить вона французькою?` / `< Так.`, answered from their facts; or a yes-no question, then `> А Мар'ям?` of the other one, or the user correcting whom they asked of, `> Ні, я про Мар'ям.`; or, of three people, `> А хто ще?` / `< Оксана.` or `< Більше ніхто.`; or a pronoun two turns back, past a question of the other person; half open with a system line | the facts: who alone has what, the answered person's own pronoun, of the other gender than the one between, who else has it |
 | `form` | en, es, pl, uk, de, fr | an instruction opens the record («Відповідай одним словом.»), then the question in that form — one word (`< Іван.`), a full sentence, or так чи ні | the facts, and the form the instruction asks, checked mechanically |
-| `conversation` | en, es, pl, uk, de, fr | a chat that changes topic: a greeting, then two or three records of other types — a text and its questions, a sum, what a word means, the calendar, the clock, a question with no text — then thanks or goodbye; some end with a question about the chat itself, `> Що я спитав?` / `< Ти спитав: «…»`, «Повтори.»; one in ten goes on in another language, half of them asking for it first (`> Можна далі англійською?` / `< OK.`) | each part found whole among the records of its type, two topics in a row of different types |
+| `conversation` | en, es, pl, uk, de, fr | a chat that changes topic: a greeting, then two to four records of other types — a text and its questions, a sum, what a word means, the calendar, the clock, a question with no text — then thanks or goodbye; some end with a question about the chat itself, `> Що я спитав?` / `< Ти спитав: «…»`, «Повтори.»; one in ten goes on in another language, half of them asking for it first (`> Можна далі англійською?` / `< OK.`) | each part found whole among the records of its type, two topics in a row of different types |
 | `known` | en, es, pl, uk, de, fr | a question with no text, `> Яка столиця Польщі?` / `< Варшава.`, each fact in five wordings, answered from the geography world; a country it does not hold and «now» (the time, the day, the date) `< Не знаю.` | the world of the geography records, by the country or city the question names |
 | `about` | en, es, pl, uk, de, fr | what it knows of a thing, a person or a country, asked with no text: `> Розкажи про котів.` and the card's explication, then what the worlds say of it (`Кіт живий: він росте й потребує води.`); a country's continent, capital and language; «Розкажи щось цікаве.» and one fact of the worlds; «Чому вночі погано видно?» as the explanations answer it, «Чому трава зелена?» `< Не знаю.` | the card in the language's definitions and the worlds of the geography, science and explanation records |
 | `translate` | en, es, pl, uk, de, fr | a scene told in one language and translated into another, both ways between the file's language and each other: `> Переклади цей текст польською.`, the text, and its Polish telling on the answer line; the text, then «Скажи те саме українською.»; a question or answer of the scene in quotes, translated and not answered; half the texts then asked one question in the file's language; a card's word into another language, a word of another language explained, and the language a sentence is in; and one story or talk in ten of the other types asked in two languages, its text in one and its questions in the other, or its first question asking to be answered in another language | the two tellings of one scene from the same draws, of the same people; the request names the language translated into; a question after the text answered as that language's telling answers it |
@@ -410,6 +432,7 @@ does not grow the alphabet.
 | `symbolic` | en, es, pl, uk, de, fr | `> Повтори точно: Цифри такі: 9 1 0 2.` / `< 9 1 0 2.` — symbols as written, in short dialogues: the 79 skills of the symbolic-foundations catalogue — copy and edit a sequence (mirror, reverse, insert, delete, swap, sort), calculate with the result alone or worked out in steps (`27-15=20-10=10 ; 7-5=2 ; 27-15=12`), convert between bases, track and repair brackets, walk a ring a move a turn — and twenty-five of them in words («Скільки буде сім помножити на сім?» / «Сорок дев'ять.»), in digits, or mixed | the task as written (digits, expressions, `n=`/`ins=`/`value=`), worked out again by `nsm.validate` |
 | `talk` | en, es, pl, uk, de, fr | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts, or a scene's feeling told briefly with its cause («Данило розчарувався, бо Ганна не дала йому куртки.»); then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | [`application`](docs/records.md#applications) | en, es, pl, uk, de, fr | Choose or quote a passage that illustrates a concept from the [book vocabulary](docs/book-vocabulary.md). | the role of each passage |
+| [`vocabulary`](docs/records.md#vocabulary) | en, es, pl, uk, de, fr | `Сокири роблять з металу.` / `> З чого роблять сокири?` / `< З металу.` — a fact of a [book sense](docs/book-vocabulary.md#the-book-senses) in a plain sentence, asked about in another form of the word; a word the language says for another | the book senses' network |
 | `meaning` | en, es, pl, uk, de, fr | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` in each of three wordings, `> Що таке хліб?` and `> Хто такий лікар?` for a thing or a person, and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що означає «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
@@ -512,6 +535,12 @@ Decisions that hold:
 * **Closure is an exact form match**, without a lemmatizer. It applies
   only to Ukrainian for now, because only Ukrainian has a layered
   dictionary.
+* **A dialogue move is taught by showing it.** Corrections, a pronoun
+  that reaches back, a question about the chat itself: the chat models
+  learn the moves the records show, and next to nothing of those they
+  do not (F39, F43). Many forms of a fact move new wordings where more
+  lead-ins did not (F36, F42), and more chat lifts the whole bench. How
+  to add a move: [Extending](docs/extending.md#a-dialogue-move).
 
 Open questions:
 

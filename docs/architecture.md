@@ -116,6 +116,7 @@ The parts and where to read on:
 | questions read from the state | `story.py` (`_questions`, `_spatial`, `_timeline`, `_kinds`, `_unknown`) | [World and questions](questions.md) |
 | one scene, several layouts | `forms.py` | [Rendering: presentation forms](rendering.md#presentation-forms) |
 | templates, agreement, pronouns, joins | `realize.py` | [Rendering](rendering.md) |
+| how the sentences are put together: rhythm, connectives, clause order, reported speech | `compose.py` | [Rendering: composition](rendering.md#composition) |
 
 A step whose preconditions do not hold does not happen. That is how `vary` makes branches: a branch switches a start fact on or off, and the steps that depended on it drop out of the story.
 

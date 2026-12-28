@@ -243,7 +243,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                lr_at, metrics: Path, step0: int, epoch: float, tokens: int,
                stream=None, share: float = 0.0, found: dict | None = None,
                questions: list | None = None, question_share: float = 0.0,
-               asked: dict | None = None) -> tuple[int, int]:
+               asked: dict | None = None, *,
+               instruction_rate: float = 0.0, languages=(), instruction_stats=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -252,7 +253,9 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     (`SkillStream.chat_rows`); `found` gets their rows and records. With
     book `questions` (`books.question_records`), `question_share` of the
     rows the phase reads, drawn among the corpus's, are theirs instead, in
-    the chat layout; `asked` gets their rows and records. A row
+    the chat layout; `asked` gets their rows and records.
+    `instruction_rate` targets a fraction of corpus rows for extra turns
+    in the padding. `instruction_stats` reports what actually fit. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
     `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
@@ -267,11 +270,21 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             have += r.size + 16
         recs = sample
     seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
+    total = min(target * t["batch"], len(seqs))
     n_skills = 0
     if stream is not None and 0 < share < 1:
         # the phase reads at most one pass over the corpus's rows: the skill rows are `share` of what it reads
         total = min(target * t["batch"], math.floor(len(seqs) / (1 - share)))
         n_skills = round(total * share)
+    if instruction_rate:
+        from training.instructions import insert
+        n = total - n_skills
+        stats = insert(seqs[:n], masks[:n], tok, eos, languages, seed, instruction_rate)
+        if instruction_stats is not None:
+            instruction_stats.update(stats)
+        if n:
+            fill = float((seqs[:n] >= 0).float().mean())
+        print(f"chat instructions: {stats}", flush=True)
     if n_skills:
         rows, row_masks, counts = stream.chat_rows(n_skills)
         n_text = min(len(seqs), total - len(rows))
@@ -397,7 +410,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--backend", choices=common.BACKENDS, help="compatibility override for an existing run (new training uses packed)")
+    ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
+    ap.add_argument("--instruction-rate", type=float, help="override chat.instruction_rate")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
@@ -413,6 +428,8 @@ def main() -> None:
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.legacy_qwen3:
+        m["arch"] = "qwen3"
     if a.backend is not None:
         m["backend"] = a.backend
     scale = logit_scale(m)
@@ -426,7 +443,10 @@ def main() -> None:
     if use_books:
         if (t.get("steps") or t.get("plateau")) and not (a.smoke or a.epochs):
             ap.error("the book schedule needs a fixed number of epochs")
-    cfg["name"] = common.run_name(cfg)
+    if a.instruction_rate is not None:
+        cfg.setdefault("chat", {})["instruction_rate"] = a.instruction_rate
+    instruction_rate = common.instruction_rate(cfg)
+    cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
@@ -448,15 +468,24 @@ def main() -> None:
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
-            previous = common.backend(before["config"]["model"], historical=True)
+            saved = before["config"]["model"]
+            # The same recipe name was used by Qwen3 before the switch.
+            # Its optimizer slots must stay paired with the original decoder.
+            arch = saved.get("arch", "qwen3")
+            if a.legacy_qwen3 and arch != "qwen3":
+                raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
+            m["arch"] = arch
+            previous = common.backend(saved, historical=arch == "qwen3")
             if m.setdefault("backend", previous) != previous:
                 raise SystemExit("model.backend changed since the checkpoint")
-            if logit_scale(before["config"]["model"]) != scale:
+            if logit_scale(saved) != scale:
                 raise SystemExit("model.logit_scale changed since the checkpoint")
             state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
             state.setdefault("next_batch", 0)    # a last.pt saved at the end of an epoch
     # Record the effective layout even when no flag or TOML setting was given.
     m["backend"] = common.backend(m)
+    if m["arch"] == "value_gated" and m["backend"] != "packed":
+        ap.error("--backend native requires --legacy-qwen3 or an existing native Qwen3 run")
     folder = root / run_id
     ckpt = ckpt_root / run_id
     if state is not None:
@@ -470,7 +499,7 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
 
-    print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
+    print(f"{run_id}: {m['arch']} ({m['backend']}), reading the datasets {version} with {tok_name}", flush=True)
     levels = {lang: {} for lang in langs} if use_books else {}
     if use_books:
         hashes = common.stats()["sha256"]
@@ -843,6 +872,7 @@ def main() -> None:
     chat_steps = 0
     chat_skills: dict = {}
     chat_asked: dict = {}
+    instruction_stats: dict = {}
     if chat_cfg.get("enabled"):
         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
@@ -851,9 +881,34 @@ def main() -> None:
         asked_share = float(book_cfg.get("chat_questions", 0)) if corpus else 0.0
         questions = chat_questions(corpus, tok, eos, m["context"], round(asked_share * target * t["batch"]),
                                    int(book_cfg.get("question_chars", 300)), a.seed) if asked_share else []
+        budget = chat_cfg.get("refinement") if instruction_rate else None
         chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
-                                        stream, chat_share, chat_skills, questions, asked_share, chat_asked)
+                                        stream, chat_share, chat_skills, questions, asked_share, chat_asked,
+                                        instruction_rate=0.0 if budget else instruction_rate,
+                                        languages=langs, instruction_stats=instruction_stats)
+        if budget:
+            from training.chat_phase import lr_schedule, replay_sample
+
+            # Match a short standalone continuation with a fresh optimizer.
+            # Sample before the length filter, in the release's original order.
+            del opt
+            replay = []
+            for lang in langs:
+                rows = [r for r in (train_recs if a.smoke else train_all)
+                        if r.lang == lang and weights.get(r.type, 1)]
+                replay.extend(replay_sample(rows, a.seed, lang, min(len(rows), budget["replay_per_language"])))
+            replay = data.fitting(replay, m["context"])
+            extra = min(2, budget["steps"]) if a.smoke else budget["steps"]
+            opts = dict(t, batch=budget["batch"])
+            done, tokens = chat_phase(model, optimizer_of(model, opts), replay, tok, eos, m["context"],
+                                      a.seed + 7919, extra, opts, lr_schedule(budget["lr"], extra),
+                                      metrics, step + chat_steps, epochs, tokens, instruction_rate=instruction_rate,
+                                      languages=langs, instruction_stats=instruction_stats)
+            chat_steps += done
+            instruction_stats.update(steps=done, replay_records=len(replay))
+        if instruction_stats:
+            info["dataset"]["chat_instructions"] = instruction_stats
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 

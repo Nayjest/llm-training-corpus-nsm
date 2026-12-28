@@ -105,12 +105,16 @@ def _previous_value(v, length, mask):
 
 
 class _AttentionEdit(nn.Module):
-    """Reuse the packed block's parameters and edit only its post-SDPA output."""
+    """Keep the original value path, then edit the post-SDPA output."""
 
     def __init__(self, block, gated):
         super().__init__()
         self.block = block
         self.gate = nn.Parameter(block.qkv.weight.new_zeros(block.heads, block.qkv.in_features)) if gated else None
+
+    @property
+    def mix(self):
+        return self.block.mix
 
     def forward(self, x, phases, mask, cache, depth, first_v):
         b = self.block
@@ -126,6 +130,8 @@ class _AttentionEdit(nn.Module):
         q, k = qk.to(v.dtype).transpose(1, 2).chunk(2, dim=1)
         if first_v is None:
             first_v = v
+        elif b.mix is not None:
+            v = torch.lerp(v, first_v, b.mix.to(v.dtype))
         v = v.transpose(1, 2)
         if cache is not None:
             k, v = cache.update(k, v, depth)
@@ -149,22 +155,35 @@ def _shift(model):
 def _gated(model):
     layers = model.model.layers
     # One FFN channel costs 3*d parameters. Keep the final FFN tile-aligned.
-    trim = 8 * math.ceil(len(layers) * layers[0].heads / 24)
-    if trim >= layers[-1].down.in_features:
+    if model.config.value_residual:
+        # Value already removed one channel. Budget from native width so
+        # the gates and L-1 scalars together cost the fewest whole tiles.
+        d = model.config.hidden_size
+        extra = len(layers) * layers[0].heads * d + len(layers) - 1
+        width = 8 * ((3 * d * model.config.intermediate_size - extra) // (24 * d))
+    else:
+        width = layers[-1].down.in_features - 8 * math.ceil(len(layers) * layers[0].heads / 24)
+    if width <= 0:
         raise ValueError("the final FFN cannot pay for the head gates")
-    _set_units(layers[-1], *(w[:-trim] for w in _units(layers[-1])))
+    _set_units(layers[-1], *(w[:width] for w in _units(layers[-1])))
     model.model.layers = nn.ModuleList(_AttentionEdit(b, True) for b in layers)
 
 
-_ARMS = {"taper": _taper, "recursive": _recursive, "factor": _factor, "shift": _shift, "gated": _gated}
+_ARMS = {"taper": _taper, "recursive": _recursive, "factor": _factor, "shift": _shift, "gated": _gated,
+         "value_gated": _gated}
 
 
 @torch.no_grad()
 def transform(model, arm: str):
-    """Transform a fresh 'packed' model before the optimizer and return the same object."""
+    """Transform a fresh 'packed' model ('value1' for value_gated) before the optimizer."""
     if arm not in _ARMS:
         raise ValueError(f"Unknown structural arm {arm!r}")
-    if getattr(model, "structural_arm", None) or model.config.value_residual:
+    if getattr(model, "structural_arm", None):
+        raise ValueError("structural experiments require a fresh model")
+    if arm == "value_gated":
+        if not model.config.value_residual or model.config.logit_scale != 1.:
+            raise ValueError("value_gated requires a fresh value1 model")
+    elif model.config.value_residual:
         raise ValueError("structural experiments require a fresh packed control")
     if model.model.embed_tokens.weight is not model.lm_head.weight:
         raise ValueError("expected tied token weights")

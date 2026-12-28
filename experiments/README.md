@@ -39,6 +39,8 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
+| #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
@@ -555,7 +557,7 @@ are optimiser steps at batch 256.
   for ten epochs and a 5% chat phase on three seeds. Packed processed
   32.9% more text targets per second than native Qwen3. Their mean exact
   chat accuracies were 75.70% and 75.87%, with 352.0 and 352.6 passes
-  out of 881. Keep Packed for training at all sizes. Mixing first-layer
+  out of 881. Packed was adopted after this study. Mixing first-layer
   values into later layers led Packed early at every size. At L it
   gained 0.88 percentage points and 25.0 checks by the end. At S and
   M it lost 0.45 and 1.62 points. Parallel lost chat accuracy in all
@@ -575,6 +577,98 @@ are optimiser steps at batch 256.
     of Paris, which the probe's geography asks about in its own texts.
     Pretend records help a question about a fact they themselves turn
     around, and not about another.
+
+- **F40. Giving a requested name and identifying an actor are separate
+  checks.** [The L chat refinement](../training/README.md#fresh-instructions-in-the-chat-phase)
+  (plan item 4, #471) used 384 fresh instructions in 96 additional
+  steps. Against the same updates with ordinary replay alone, the
+  selected mixes scored 404 vs 394, 387 vs 372 and 379 vs 379 on 925
+  greedy chat checks (0.18 seed 2, 0.21 with books seed 0, 0.23 seed 2).
+  These are development results, one checkpoint per recipe. The mixes
+  were selected using the format checks. The number of languages, books
+  and data version were not varied independently.
+  - **Check both output formats.** Too many label targets cut requested
+    names on 0.18 from 174 to 91 of 384. The selected mix gave 291.
+    The six-language model needed more label examples to retain accuracy
+    when asked for the letter beside a name.
+  - **Change the question while keeping the facts fixed.** Without
+    options, the three models answered both “Who is reading?” and
+    “Who is sleeping?” correctly in just 1/96, 3/144 and 1/96 scenes.
+    Train on paired questions about the same facts next and test both
+    questions together on other actions.
+  - **Keep the probe out of fresh draws.** The #471 generator included
+    a reserved name in 86 of 1,536 draws (384 per seed and language set,
+    seeds 7919 and 7921, four and six languages). Filtering the whole
+    exchange reduced that count to zero. A retry preserves the
+    task, language and target position but changes later draws at the
+    same seed. The results above were measured before this change and
+    only at L. They say nothing about the same refinement at other sizes
+    or with Value + Gated Attention.
+  - **Before adding records to a release**, compare paired questions
+    against matched replay and the current generator on a small model
+    and L, with three seeds each. Use the same steps and data in each
+    comparison. Start with two label targets in eight, draw the people
+    from the training cast and keep both questions in one split. Run
+    the main benchmark and `training.check_instructions` with and without
+    options. Check requested names, letters and both answers per scene
+    separately. Require a gain without a material regression before
+    giving these questions a separate record kind and validation score.
+
+- **F41. First-layer values still lose exact chat accuracy at M after
+  adding head gates, depth attention or a late multiplier.** Each of
+  the [three variants](fast_study/value_trials.md) ran at S, M and L
+  with three seeds on the 0.23.0 text control. At M each variant led
+  Packed by epoch five, trailed it by epoch nine and lost chat accuracy
+  on every seed at the end. Mean differences were −0.40, −1.67 and
+  −0.94 percentage points respectively, despite gains of 5.3, 12.7 and
+  1.3 passed checks out of 881. The gap opened before chat tuning.
+  Gated had the best mean over sizes, gaining 0.66 points and 9.8
+  checks at 5.7% lower throughput in the short timing windows. It
+  won both metrics on every L seed (+1.16 points and +30.0 checks
+  on average). At S the gates gained 1.22 points but lost six checks.
+  Halving the multiplier late left an effective coefficient of 0.726
+  at M, close to the original 0.766, because the learned scalars grew.
+  The [tables](fast_study/value_results.md) separate exact answers,
+  first-line checks and short timing comparisons. The
+  [current trainer](../training/README.md#value--gated-attention)
+  adopts Gated across sizes on the strength of the pooled results,
+  despite missing the original criterion at S and M.
+
+- **F42. Many forms of a fact, not more lead-ins, move the wordings
+  the model never saw.** L at three seeds on datasets 0.23.0 and 0.24.0
+  ([training/README](../training/README.md#each-fact-in-many-forms-at-l)).
+  0.24.0 says each fact and question in 4 to 10 forms of sentence
+  (another verb, another construction, both directions, a dialogue, a
+  choice of two, a follow-up) and puts a story's sentences together
+  from independent choices, for 0.5–0.8% more tokens:
+  - **New wordings rise for the first time.** A fact asked three ways
+    no record uses is answered 35.8% of the time instead of 31.9%; the
+    seeds go from 31.7–32.1% to 34.6–37.1%. Asked as the records ask
+    it, it stays at 44%, so the gap closes from 12 points to 8. Four to
+    seven lead-ins a question (F36) did not move it.
+  - **Most of it is on wordings the corpus still does not use.** In 12
+    of the 240 probe questions, the first or last two words became
+    common in train; they rise from 44% to 58%. The other 228 rise from
+    31.3% to 34.6%, about four fifths of the gain.
+  - **The bench rises with it.** 229.3 → 243.7 of 495 in the template
+    (seeds 226–231 → 240–249), `chat` 70.7 → 74.7 of 120, two
+    questions each in names, translation, time, plans and people.
+
+- **F43. Longer chats teach the turns they show, and lift the rest
+  with them.** L at three seeds on datasets 0.24.0 and 0.25.0, both with
+  main's instruction rows
+  ([training/README](../training/README.md#longer-conversations-at-l)).
+  0.25.0 adds the user's corrections, a pronoun two turns back and
+  longer chats (lever L4):
+  - **The thread probe rises on what the records show.** It goes from
+    10.7 to 15.0 of 44 (seeds 8–14 → 12–18). Corrections about where
+    a thing is go 1 → 6 of 12, and which capital came first 0 → 5.
+    Turns no record shows, such as a story asked again after two
+    topics or «А друга?», do not move.
+  - **The rest of the bench rises too.** It goes 228.3 → 237.3 of 495,
+    and every seed after beats every seed before. New wordings go
+    31% → 34% and the text over the world 28% → 35%, with only more
+    chat to read: 800 more records a language.
 
 ## Rules for every experiment
 
@@ -684,6 +778,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    Follow-up for the text control: compare [fixed readout scales](readout/README.md)
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
-   (F38). Next, test reducing the first-layer value contribution late
-   in training and measure accuracy before and after the chat phase.
-   Keep the same Packed control and parameter budget at all sizes.
+   (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
+   is complete (F41). Next, evaluate the new Gated default against
+   `--legacy-qwen3` on the current release with the full skills
+   recipe. Include paired yes and no questions on the same
+   fact, along with exact chat and the full benchmark. Keep the same
+   recipe and parameter budget across candidates at each size.

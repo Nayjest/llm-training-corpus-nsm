@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc %}
+{% block title %}Bench{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Model evaluation</div>
+  <h1>Benchmark cases</h1>
+  <p class="intro">Try the prompt before opening the expected phrases. These cases are written separately from the released records.</p>
+  <div class="refs">{{ doc("bench/README.md", "Scoring rules") }} <a href="/training">Training results</a>
+    <a href="/answers?lang={{ lang }}">Compare model answers</a>
+    {% if lang in available %}<code>bench/cases/{{ lang }}.yaml</code>{% endif %}</div>
+  <form class="filters">
+    <select name="lang" aria-label="Case language">{% for code in available %}<option{% if code == lang %} selected{% endif %}>{{ code }}</option>{% endfor %}</select>
+    <select name="skill" aria-label="Skill"><option value="">All skills</option>
+      {% for name, count in counts|dictsort %}<option value="{{ name }}"{% if name == skill %} selected{% endif %}>{{ name }} ({{ count }})</option>{% endfor %}
+    </select>
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">Related to {{ kind }}{% endif %}
+    <button>Filter</button><a href="/bench?lang={{ lang }}">Reset</a>
+  </form>
+  <p><b>{{ rows|length }} cases</b> · {{ lang }}</p>
+  {% for case in rows %}
+  <section class="record" id="{{ case.id }}">
+    <div class="actions"><a href="#{{ case.id }}"><b>{{ case.id }}</b></a>
+      <a href="/bench?lang={{ lang }}&amp;skill={{ case.skill|urlencode }}">{{ case.skill }}</a>
+      {% if 'bench' in archives %}<a href="/answers?lang={{ lang }}&amp;case={{ lang }}.{{ case.id|urlencode }}">Saved answers</a>{% endif %}
+      {% for k in case.related if k in types %}<a href="/?lang={{ lang }}&amp;kind={{ k|urlencode }}">{{ k }} records →</a>{% endfor %}
+    </div>
+    <p>{{ case.checks }}</p>
+    <div class="text" lang="{{ lang }}">{{ case.text }}</div>
+    {% for item in case.ask or [case] %}
+    <details>
+      <summary>{{ item.q or "Continue the text" }} · Show scoring phrases</summary>
+      <div class="ok">Expect · {{ item.expect|join(" / ") }}</div>
+      {% if item.reject %}<div class="bad">Reject · {{ item.reject|join(" / ") }}</div>{% endif %}
+    </details>
+    {% endfor %}
+    <p class="muted">What’s new · {{ case.novelty }}</p>
+  </section>
+  {% else %}<p>No matching cases in this language. <a href="/bench">Browse the available cases</a></p>{% endfor %}
+</main>
+{% endblock %}

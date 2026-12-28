@@ -24,22 +24,24 @@ DECIMAL = re.compile(r"-?\d+\.\d+")   # 0.5 is a number, «1.» or «.5» stay w
 NOT_WORDS = frozenset({"true", "false", "yes", "no", "on", "off", "y", "n", "null", "~"})
 
 
-def scalar(value: object) -> str:
-    """Value to string; quotes only where it would be ambiguous without."""
+def scalar(value: object, inline: bool = False) -> str:
+    """Value to string; quotes only where it would be ambiguous without:
+    inside an inline list or map (`inline`), a comma or a bracket too."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
         return repr(value)
     if isinstance(value, (set, frozenset)):
-        return "[" + ", ".join(sorted(scalar(v) for v in value)) + "]"
+        return "[" + ", ".join(sorted(scalar(v, True) for v in value)) + "]"
     if isinstance(value, (list, tuple)):
-        return "[" + ", ".join(scalar(v) for v in value) + "]"
+        return "[" + ", ".join(scalar(v, True) for v in value) + "]"
     if isinstance(value, dict):
-        return "{" + ", ".join(f"{k}: {scalar(v)}" for k, v in value.items()) + "}"
+        return "{" + ", ".join(f"{k}: {scalar(v, True)}" for k, v in value.items()) + "}"
     text = str(value)
     risky = (not text or text[0] in "-?:,[]{}#&*!|>'\"%@`"
              or text != text.strip() or ": " in text
-             or text.lower() in NOT_WORDS or text.replace(".", "", 1).isdigit())
+             or text.lower() in NOT_WORDS or text.replace(".", "", 1).isdigit()
+             or inline and any(ch in text for ch in ",[]{}"))
     return f'"{text}"' if risky else text
 
 

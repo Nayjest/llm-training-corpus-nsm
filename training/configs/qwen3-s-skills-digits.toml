@@ -7,7 +7,7 @@
 name = "qwen3-s-skills-digits"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4
@@ -19,7 +19,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat
 digits = true             # every digit split off in front of its merges: bpe8k-d<version>-chat-digits
 weights = { symbolic = 0 }  # the stream draws these anew (train.py leaves them out anyway)

@@ -29,18 +29,21 @@ For a small matched comparison, run `training.train` with
 [`qwen3-4xs.toml`](configs/qwen3-4xs.toml) and
 [`qwen3-4xs-scale4.toml`](configs/qwen3-4xs-scale4.toml) on the same seed.
 The second multiplies the final normalized hidden state by four during
-training. Both export native Qwen3 checkpoints. See the
+training. Use `--legacy-qwen3` for the original decoder. See the
 [pilot and limits](../experiments/readout/README.md).
+
+Every recipe trains on every language of the release, six since datasets
+0.19.0 (`[data] languages`); `training.test_languages` fails on a recipe
+that lists fewer. Runs before #486 were mostly trained on four (en,
+es, pl, uk) and compare with six-language runs only roughly.
 
 `qwen3-s` is the main model: the corpus's text for 30 epochs with the
 79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
-strict mastery gate, in digits and in words
-([skills-over-text.md](skills-over-text.md), F27 of
-[experiments/](../experiments/README.md)): 69 of the 79 skills pass and
-the text is modelled better than by text alone at 30 epochs. A run is
-about 77,500 steps, 2.3 hours on an RTX 3090. `qwen3-s-plain` is S as
-the [paper](paper/README.md) trained it: the corpus as released, 10
-epochs, no skills.
+strict mastery gate, in digits and in words. The previous Qwen3 run
+passed 69 of 79 skills in about 77,500 steps over 2.3 hours on an RTX
+3090 ([skills-over-text.md](skills-over-text.md), F27 of
+[experiments/](../experiments/README.md)). `qwen3-s-plain` uses the
+[paper](paper/README.md)'s ten-epoch text recipe without skills.
 
 Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
 demand, the cheapest per unit of work, running in about 90 s, with a
@@ -53,33 +56,56 @@ Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
-## Packed Qwen3 training
+## Value + Gated Attention
 
-All sizes from 4XS through L train with packed projections by default,
-both locally and in the cloud. The same recipes, commands, run names,
-optimizer settings and parameter counts apply.
+New runs from 4XS through L use **Value + Gated Attention**, locally and
+in the cloud. Existing `qwen3-*.toml` file names and run names identify
+recipes. The effective architecture and layout are in the run's
+`config.model.arch` and `config.model.backend` in `run.json`.
 
 ```sh
 python -m training.train training/configs/qwen3-s-c-e10.toml
 python -m training.train training/configs/qwen3-s-c-e10.toml --resume
+python -m training.train training/configs/qwen3-s-c-e10.toml --legacy-qwen3
 ```
 
-Packed combines the Q, K and V projections in one matrix and the
-SwiGLU gate and up projections in another. Both Q/K gains stay trainable
-and outside weight decay. This speeds up training. Changing the operation
-order can change rounding and the training trajectory. See the
-[0.23.0 comparison](../experiments/fast_study/README.md) for experiments
-on quality and throughput.
+[The decoder](value_gated.py) retains packed QKV and SwiGLU projections,
+trainable Q/K gains, rotary positions and tied embeddings. In each layer
+after the first, a learned scalar initialized to 0.5 mixes local values
+with the first layer's values before attention. Each attention head's
+output is multiplied by `2 * sigmoid(W x)` using the normalized input.
+Zero gate weights give unit gain at initialization. The final feed-forward
+layer gives up enough channels to keep the total parameter count within
+the original budget, at a multiple of eight channels.
 
-The trainer records the layout in `run.json`. Both `--resume` and the
-standalone chat phase honor the source layout. Runs that predate this
-field use native Qwen3. The `last.pt` optimizer state is layout-specific.
-Both `best/` and `final/` remain standard Transformers Qwen3 checkpoints.
+The choice prioritizes mean chat accuracy and benchmark passes across S,
+M and L. In the [0.23.0 study](../experiments/fast_study/value_results.md)
+Gated gained 0.66 percentage points and 9.8 of 881 checks on average
+against packed Qwen3. It lost six checks at S and 0.40 points of chat
+accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
+text epochs plus chat. The longer skills recipe needs separate evaluation.
 
-For compatibility, keep the same explicit backend if a run used one.
-An explicit `--backend packed` still selects the separate `-packed` name
-introduced in #461. To reproduce an older native training run use
-`--backend native`. Inference and publishing are unchanged.
+### Compatibility
+
+- `--legacy-qwen3` trains the previous packed Qwen3 and appends
+  `-legacy-qwen3` to the name. Use `legacy_qwen3: true` on a
+  [cloud run](cloud/README.md) for the same behavior.
+- Resume with the same command plus `--resume`. Runs from before the
+  switch retain their architecture and optimizer layout automatically.
+  Keep any explicit `--backend packed` flag for historical `-packed` names.
+  An older run without a saved layout uses native Qwen3. For a fresh
+  reproduction of that layout use `--legacy-qwen3 --backend native`.
+- Both `best/` and `final/` use the trained model's own checkpoint format.
+  New exports use `nsm_value_gated` and include `value_gated.py`. Legacy
+  exports remain ordinary Transformers Qwen3. All repository commands use
+  the installed model code. To load either format directly, run this
+  from the repository root with the training dependencies installed.
+
+```python
+from training.model import load_model
+
+model = load_model("training/checkpoints/<run>/final").eval()
+```
 
 ## Talking to a model
 
@@ -555,6 +581,115 @@ The grounding questions passed, by kind, in each seed:
 - **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
 - **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
 
+### Fresh instructions in the chat phase
+
+The L recipe (`qwen3-l-c-e10`) keeps its normal chat phase, then runs
+a short refinement by default. It starts a fresh optimizer, draws up to
+2,400 training records per language and takes up to 96 steps of 8 rows
+with a 20-step warmup and cosine decay from a peak of 0.00006. At
+`instruction_rate = 0.5` this adds up to 384 instructions. A smoke run
+caps the refinement at two steps. The run name includes
+`-instructions0.5`. Pass `--instruction-rate 0` to skip the entire
+refinement and keep the original run name. Other recipes default to
+zero. Setting a positive rate without a `[chat.refinement]` table
+uses the existing chat steps.
+
+```sh
+python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2
+python -m training.chat_phase <run> --steps 96 --batch 8 --lr 0.00006 --replay-per-language 2400 --instruction-rate 0.5
+```
+
+The second command applies the same recipe to a finished local model.
+Use the same dataset version and tokenizer as the source run. For a
+matched replay control change only its rate to zero. A standalone chat
+phase on an already refined model needs an explicit positive rate to
+add instructions again.
+
+The rate limits the fraction of NSM rows that can receive an extra
+conversation, one per row. Rows with more free space go first. If a
+complete conversation and separator cannot fit, that draw is skipped.
+Insertion preserves the original tokens, masks and symbolic skill rows
+within the selected phase. The extra supervised targets change the gradients. Check
+`dataset.chat_instructions` in the run metadata for the realized counts
+by task and language, tokens inserted and supervised answer tokens.
+
+The generator balances the configured languages and both answer
+positions in shuffled cycles. The four-language L recipe uses five
+tasks with 96 label targets out of 384. When all six supported
+languages are present, 48 of the name requests instead ask for the
+corresponding letter, for 144 label targets in total. This preserved
+both formats on the six-language book checkpoint. Smaller language
+sets use the four-language mix. This choice is based on the tested
+checkpoints and does not isolate a language effect.
+
+The generator draws numbers, names and actions, changes the question
+and choice order, and varies whether the requested output is the
+content or its label. Each prompt occurs
+at most once in a phase. A canonical pair hash holds out both orders
+and both targets together. Fresh training draws also pass the release's
+probe check. If either the answer or the prompt includes a reserved
+name, the generator retries the same task, language and answer position.
+A fixed seed reproduces the draws within this revision. Earlier runs
+used the unfiltered stream (see [F40](../experiments/README.md#key-findings)).
+The wordings live under `choices` in the [grammar files](../nsm/langs)
+for de, en, es, fr, pl and uk.
+Only the languages of the source model are used.
+
+Run `python -m training.check_instructions <run>` on a finished model
+to check the two answer formats separately. In each language, 24 pairs
+of names appear in unfamiliar prompts. The model either receives the
+target name (`named`) or has to identify who is reading or sleeping
+(`fact`). It must return the name (`word`) or the matching letter
+(`letter`). The first count scores complete replies. The second counts
+scenes where both targets were answered correctly in both option orders.
+Pass `--no-options` to remove choices and ask for both names. The
+`unchanged` count reports scenes where all replies were the same after
+normalizing case and punctuation. These checks use familiar names and
+do not enter the main benchmark.
+
+### Each fact in many forms at L
+
+Paths 1 and 2 of the plan against the wording gap (F33, F36): datasets 0.24.0 (#465, #466, #472) say each fact and each question about it in several forms of sentence, not in one with a lead-in, and put a story's sentences together from independent choices. A relation is said in 4 to 10 forms instead of 1 or 2: another verb, another construction, both directions, a fact told in a dialogue. A question asks any slot, a choice of two, a follow-up with the place left out, or an indirect request. The probe's own questions are in no split. [`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.24.0, against the three on 0.23.0; 34 and 48 minutes a run on an RTX 3090, 115 on a slow one, $0.90. The bench is the one the 0.23.0 runs were asked, from before #470 added its longer conversations. It was asked in the template only, on the CPU in bf16, as the GPU was taken: asked again on the CPU, a 0.23.0 model passed the same questions as on the GPU, except one `chat` case (71 against 72). Means of three seeds:
+
+| datasets | bench, template | `chat` | `para_seen` | `para_new` | `grounding` |
+|---|---:|---:|---:|---:|---:|
+| 0.23.0 | 229.3 ± 2.9 | 70.7/120 | 44.2% | 31.9% | 28.8% |
+| 0.24.0 | 243.7 ± 4.7 | 74.7/120 | 44.2% | 35.8% | 31.3% |
+
+Each seed:
+
+| datasets | bench, template | `para_new` |
+|---|---|---|
+| 0.23.0 | 231, 226, 231 | 31.7%, 32.1%, 32.1% |
+| 0.24.0 | 249, 242, 240 | 37.1%, 35.8%, 34.6% |
+
+- **New wordings rise for the first time.** A fact asked three ways no record uses is answered 35.8% of the time instead of 31.9%, and every new seed beats every old one. Asked as the records ask it, it stays at 44%, so the gap closes from 12 points to 8. Four to seven lead-ins a question (F36) left it where it was.
+- **Most of the gain is on wordings the corpus still does not use.** For 12 of the 240 probe questions, the first two words or the last two became common in the questions of train (20 or more) where they had been rare: Spanish «Dime quién…», «¿Sabes…», Ukrainian «… де?». They rise from 44% to 58%. The other 228 rise from 31.3% to 34.6%, about four fifths of the gain.
+- **The bench rises across skills.** 14.4 questions more in the template: `chat` +4 of 120, and two each in names, translation, time, plans and people. `relation` loses 2 of 19 and `symbolic_numbers` 1.3 of 12, within a seed's spread.
+- **Cost.** The corpus grows 0.5–0.8% in tokens a language, and a run takes the same time.
+
+### Longer conversations at L
+
+Lever L4 of the [dialogue proposal](../docs/proposals/dialogue.md). Datasets 0.25.0 (#478, #479) add corrections from the user («Ні, я про ключ.», «Вибач, я хотів дізнатися про Уляну.»), a pronoun two turns back, and longer chats. Some of those go back to their text at the end, and some ask which capital came first. The bench cases came first (#470): ten chats in each language, skill `thread`, whose last turn points back.
+
+[`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.25.0 and, as the baseline, on 0.24.0, the release before it. By then main's L recipe had instruction rows in its chat phase (`instruction_rate` 0.5, #471), so both arms are `qwen3-l-c-e10-instructions0.5` and compare with each other, not with the runs above. Six runs of 41–50 minutes cost about $1.1. The bench was asked in the template only (the runs table's bench column is the template's for these six). Means of three seeds:
+
+| datasets | bench, template | `chat` | template valid / probe | `para_seen` | `para_new` | `grounding` | `thread` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.24.0 | 228.3 ± 2.5 | 70.7/120 | 84.8% / 77.7% | 38% | 31% | 28% | 10.7/44 |
+| 0.25.0 | 237.3 ± 5.1 | 74.7/120 | 84.9% / 77.8% | 43% | 34% | 35% | 15.0/44 |
+
+Each seed's `thread` and bench:
+
+| datasets | `thread` | bench, template |
+|---|---|---|
+| 0.24.0 | 10, 14, 8 | 231, 228, 226 |
+| 0.25.0 | 18, 15, 12 | 243, 236, 233 |
+
+- **The thread rises where the records teach it.** Corrections about where a thing is go from 1 to 6 of 12 («Ні, я про ключ.» after «Де він?»), and which capital came first from 0 to 5 of 12. A correction that asks again how many someone has goes from 0 to 2. A pronoun two or three turns back moves little (13 → 15 of 24). So do a correction about what a person took (2 → 2), a story asked again after two other topics (2 → 1), and «А друга?» (5 + 0 → 5 + 0), which no record teaches.
+- **The rest rises with it.** Every 0.25.0 seed beats every 0.24.0 seed in the template. That is 9 questions more of 495, `chat` +4 of 120, and new wordings 31% → 34%. The text over the world goes 28% → 35% too, with no grounding record added. The likeliest cause is more chat to read: `followup` grows from 1200 to 2000 records a language, and three in ten chats get a topic more.
+- **The baseline's recipe costs bench.** On the same 0.24.0, L without instruction rows passed 243.7 in the template (the section above), and with them 228.3.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -993,4 +1128,10 @@ training.report` draws them all again.
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s0](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s0/) | 36.3M | 0.23.0 | 54 | 0.283 | 68.4% | 64.0% | 237/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s1](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s1/) | 36.3M | 0.23.0 | 70 | 0.280 | 71.4% | 67.0% | 248/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s2](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s2/) | 36.3M | 0.23.0 | 47 | 0.284 | 68.4% | 64.6% | 230/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s0/) | 36.3M | 0.24.0 | 42 | 0.289 | 69.2% | 64.2% | 231/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s1/) | 36.3M | 0.24.0 | 41 | 0.290 | 67.7% | 64.6% | 228/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s2/) | 36.3M | 0.24.0 | 44 | 0.285 | 71.7% | 67.4% | 226/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0/) | 36.3M | 0.25.0 | 49 | 0.292 | 67.5% | 64.1% | 243/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1/) | 36.3M | 0.25.0 | 50 | 0.292 | 67.9% | 64.6% | 236/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2/) | 36.3M | 0.25.0 | 43 | 0.291 | 68.4% | 63.4% | 233/495 |
 <!-- runs:end -->

@@ -1,0 +1,46 @@
+{% macro pager(request, page, pages, anchor) %}
+{% if pages > 1 %}
+<div class="pager">
+  <span>Page {{ page }} of {{ pages }}</span>
+  <div class="actions">
+    {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page-1) }}#{{ anchor }}">← Previous</a>{% endif %}
+    {% if page < pages %}<a href="{{ request.url.include_query_params(page=page+1) }}#{{ anchor }}">Next →</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro doc(path, label) -%}
+{% if doc_url(path) %}<a href="{{ doc_url(path) }}">{{ label }}</a>{% endif %}
+{%- endmacro %}
+
+{% macro books_nav() %}
+<div class="refs">
+  <a href="/books">All editions</a>
+  <a href="/vocabulary">Book vocabulary</a>
+  {{ doc("civilization_books/REVISIONS.md", "Selection rules") }}
+  {{ doc("civilization_books/COVERAGE.md", "Coverage") }}
+  {{ doc("civilization_books/READING.md", "Reading lists") }}
+  {{ doc("civilization_books/SAMPLING.md", "Sampling") }}
+  {{ doc("training/paper/books.md", "Training pilot") }}
+  {{ doc("civilization_books/NOTICE.md", "Credits and licenses") }}
+  {{ doc("civilization_books/revision/REPORT.md", "Revision report") }}
+  {{ doc("civilization_books/LICENSES.md", "License notes") }}
+</div>
+{% endmacro %}
+
+{% macro filter_list(id, selector, placeholder) %}
+<input type="search" id="{{ id }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" size="36">
+<span class="muted" role="status" id="{{ id }}-count"></span>
+<script>
+  document.getElementById({{ id|tojson }}).addEventListener("input", e => {
+    const query = e.target.value.trim().toLowerCase();
+    let matches = 0;
+    document.querySelectorAll({{ selector|tojson }}).forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().includes(query);
+      if (!item.hidden) matches++;
+    });
+    document.getElementById({{ id|tojson }} + "-count").textContent = query ? matches + " matches" : "";
+  });
+</script>
+{% endmacro %}

@@ -543,7 +543,7 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
     for is_told, part in groupby(said, key=lambda p: p.pred not in ACTS):
         if is_told:
             told = _own(lang, list(part))
-            state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
+            state = _State(rng=rng, persons={who.key: "1", other.key: "2"}, composed=True,
                            mentions=_known(talk), details=candidates(told, talk.since))
             lines += [_spoken(lang, line) for line in lang.narrate(told, state)]
         else:
@@ -769,7 +769,7 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     # що не дав їй води», not «…не дав Ярині води»
     other = talk.friend if who is talk.speaker else talk.speaker
     persons = {who.key: "3", **({other.key: "3"} if _alternates(lang, talk) else {})}
-    lines = lang.narrate(props, _State(rng=rng, persons=persons, light=light,
+    lines = lang.narrate(props, _State(rng=rng, persons=persons, light=light, composed=True,
                                        mentions=_known(talk),
                                        details=candidates(props, talk.since)))
     names = {lang.noun(e, "nom") for p in told for e in p.args.values()
@@ -809,7 +809,7 @@ def _cause(lang: Language, talk: Talk, rng: random.Random, told: dict[int, str],
         orders.reverse()
     said = []
     for props in orders:
-        state = _State(rng=random.Random(rng.random()), brief=True)
+        state = _State(rng=random.Random(rng.random()), brief=True, composed=True)
         said.append((lang.narrate(list(props), state), props, state.told, state.fresh))
     # fewest sentences; where neither joins, the cause first: «… Тому
     # Аліна розсердилася», not a sentence of «Бо …» alone

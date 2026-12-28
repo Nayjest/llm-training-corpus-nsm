@@ -99,6 +99,8 @@
     - ["(?<![\w-])([Ll]es États-Unis) est\b", "\1 sont"]
     - ["(?<![\w-])([Ll]es États-Unis) était\b", "\1 étaient"]
     - ["(?<![\w-])([Ll]es États-Unis) se trouve\b", "\1 se trouvent"]
+    - ["(?<![\w-])([Ll]es États-Unis) a pour\b", "\1 ont pour"]
+    - ["\bse trouve (les États-Unis)\b", "se trouvent \1"]
     # a space before «?», «!», «;» and a «:» that ends a phrase, and inside
     # guillemets: « Où est-il ? »; a template that writes them already
     # stays as it is, and «12:4», «=?» are not touched
@@ -471,25 +473,119 @@
   # article («la France», «le Japon»): «de le Japon» becomes «du Japon».
   # `dirs` carry their preposition: «au nord», «à l'est».
   geography:
-    capital: "{city} est la capitale de {country}"
-    continent: "{country} est {continent:in}"
-    speaks: "{country:in}, on parle {language}"
-    direction: "{a} est {dir} de {b}"
-    # two directions from one city in one sentence (core/together.py)
-    tail: "{dir} de {b}"
+    # Each fact and each question in several forms, each its own
+    # construction (core/geography.py): a record draws one for each. A
+    # template starts in lower case unless with a name; the text
+    # capitalizes it.
+    capital:
+      - "{city} est la capitale de {country}"
+      - "la capitale de {country} est {city}"
+      - "{country} a pour capitale {city}"
+      - "{country} est le pays dont la capitale est {city}"
+    continent:
+      - "{country} est {continent:in}"
+      - "{country} se trouve {continent:in}"
+      - "{country} est un pays {continent:in}"
+      - "{continent:in}, il y a {country}"
+    speaks:
+      - "{country:in}, on parle {language}"
+      - "{country:in}, les gens parlent {language}"
+      - "on parle {language} {country:in}"
+      - "le {language} se parle {country:in}"
+    direction:
+      - "{a} est {dir} de {b}"
+      - "{a} se trouve {dir} de {b}"
+      - "{a} est plus {dir} que {b}"
+      - "{dir} de {b} se trouve {a}"
+    # the same without the city, for two directions from one city in one
+    # sentence (core/together.py), form by form; "": not joined
+    tail:
+      - "{dir} de {b}"
+      - "{dir} de {b}"
+      - "plus {dir} que {b}"
+      - ""
     joined: {and: "{a} et {b}"}
     # countries that speak one language, named together in one sentence
     places: "{a} et {b}"
-    river: "{river} traverse {city} et se jette {sea}"
-    ask_continent: "Sur quel continent se trouve {city} ?"
-    ask_language: "Quelle langue parle-t-on {city:in} ?"
-    in_continent: "Est-ce que {city} se trouve {continent:in} ?"
-    farther: "Quelle ville est le plus {dir} : {a} ou {b} ?"
-    ask_direction: "Est-ce que {a} est {dir} de {b} ?"
-    through: "La capitale de quel pays est traversée par {river} ?"
+    river:
+      - "{river} traverse {city} et se jette {sea}"
+      - "{river}, qui traverse {city}, se jette {sea}"
+      - "{city} se trouve sur {river}, qui se jette {sea}"
+      - "{river} passe par {city} avant de se jeter {sea}"
+    # a record's first sentence told as what is known or read ({s}), and
+    # a line of two people who say a record's facts
+    frames: ["comme chacun sait, {s}", "selon le guide, {s}", "comme le sait {name}, {s}"]
+    line: "{name} : {text}"
+    ask_continent:
+      - "Sur quel continent se trouve {city} ?"
+      - "{city} se trouve sur quel continent ?"
+      - "Dis-moi sur quel continent se trouve {city}."
+      - "Sur quel continent est {city} ?"
+    ask_language:
+      - "Quelle langue parle-t-on {city:in} ?"
+      - "{city:in}, on parle quelle langue ?"
+      - "Dis-moi quelle langue on parle {city:in}."
+      - "Quelle est la langue parlée {city:in} ?"
+    ask_capital:
+      - "Quelle est la capitale de {country} ?"
+      - "Quelle ville est la capitale de {country} ?"
+      - "Dis-moi quelle est la capitale de {country}."
+      - "Comment s'appelle la capitale de {country} ?"
+    ask_capital_of:
+      - "Quel pays a pour capitale {city} ?"
+      - "{city} est la capitale de quel pays ?"
+      - "Dis-moi de quel pays {city} est la capitale."
+    capital_of_answer: "{country}"
+    ask_country:
+      - "Sur quel continent se trouve {country} ?"
+      - "{country} se trouve sur quel continent ?"
+      - "Dis-moi sur quel continent se trouve {country}."
+    in_continent:
+      - "Est-ce que {city} se trouve {continent:in} ?"
+      - "{city} est {continent:in} ?"
+      - "Est-il vrai que {city} se trouve {continent:in} ?"
+      - "{city} est {continent:in}, n'est-ce pas ?"
+    # two answers offered, {x} and {y}
+    choice:
+      continent:
+        - "Est-ce que {city} est {x:in} ou {y:in} ?"
+        - "Où se trouve {city} : {x:in} ou {y:in} ?"
+        - "Sur quel continent est {city}, {x:in} ou {y:in} ?"
+      language:
+        - "Est-ce qu'on parle {x} ou {y} {city:in} ?"
+        - "Quelle langue parle-t-on {city:in} : {x} ou {y} ?"
+      capital_of:
+        - "Est-ce que {city} est la capitale de {x} ou de {y} ?"
+        - "{city} est la capitale de quel pays : de {x} ou de {y} ?"
+    # of the city the question before asked of, the city left out
+    then:
+      continent: ["Et c'est sur quel continent ?", "Et sur quel continent est-ce ?"]
+      language: ["Et quelle langue parle-t-on là-bas ?", "Et on y parle quelle langue ?"]
+      capital_of: ["Et c'est la capitale de quel pays ?", "Et de quel pays est-ce la capitale ?"]
+    farther:
+      - "Quelle ville est le plus {dir} : {a} ou {b} ?"
+      - "Laquelle est plus {dir}, {a} ou {b} ?"
+      - "Dis-moi quelle ville est le plus {dir} : {a} ou {b}."
+      - "De {a} et {b}, laquelle se trouve le plus {dir} ?"
+    ask_direction:
+      - "Est-ce que {a} est {dir} de {b} ?"
+      - "{a} se trouve {dir} de {b} ?"
+      - "Est-il vrai que {a} est plus {dir} que {b} ?"
+      - "{a} est {dir} de {b}, n'est-ce pas ?"
+    through:
+      - "La capitale de quel pays est traversée par {river} ?"
+      - "{river} traverse la capitale de quel pays ?"
+      - "{river} passe par la capitale de quel pays ?"
     through_answer: "{country}"
-    into: "Où se jette {river} ?"
-    which_river: "Quel fleuve traverse {city} ?"
+    into:
+      - "Où se jette {river} ?"
+      - "{river} se jette où ?"
+      - "Dis-moi où se jette {river}."
+    which_river:
+      - "Quel fleuve traverse {city} ?"
+      - "Quel est le fleuve qui traverse {city} ?"
+      - "Dis-moi quel fleuve traverse {city}."
+      - ["Sur quel fleuve se trouve {city} ?", "sur {river}"]
     dirs: {north: au nord, south: au sud, east: à l'est, west: à l'ouest}
     cities:
       kyiv: {nom: Kyiv, in: à Kyiv}
@@ -646,15 +742,15 @@
   # Berlin et…»); `years` by CLDR plural category. Every `noun` is
   # singular: a question asks whether it «a eu lieu».
   history:
-    event: "En {year}, {said}"
-    born: "{who} {born} en {year}"
+    event: ["En {year}, {said}", "{said} en {year}", "{year} est l'année où {said}"]
+    born: ["{who} {born} en {year}", "L'année de naissance de {who_gen} est {year}"]
     born_verb: {m: est né, f: est née}
-    earlier: "Qu'est-ce qui s'est passé en premier : {a} ou {b} ?"
-    between: "Combien d'années se sont écoulées entre {a_gen} et {b_gen} ?"
-    latest: "Lequel de ces événements est le plus récent ?"
-    before_birth: "Qu'est-ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b} ?"
-    since_birth: "Combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen} ?"
-    yesno: "Est-ce que {a} a eu lieu avant la naissance de {who_gen} ?"
+    earlier: ["Qu'est-ce qui s'est passé en premier : {a} ou {b} ?", "Qu'est-ce qui a eu lieu d'abord : {a} ou {b} ?", "Dis-moi ce qui s'est passé en premier : {a} ou {b}."]
+    between: ["Combien d'années se sont écoulées entre {a_gen} et {b_gen} ?", "Dis-moi combien d'années se sont écoulées entre {a_gen} et {b_gen}."]
+    latest: ["Lequel de ces événements est le plus récent ?", "Lequel de ces événements a eu lieu en dernier ?", "Qu'est-ce qui s'est passé en dernier ?"]
+    before_birth: ["Qu'est-ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b} ?", "Dis-moi ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b}."]
+    since_birth: ["Combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen} ?", "Dis-moi combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen}."]
+    yesno: ["Est-ce que {a} a eu lieu avant la naissance de {who_gen} ?", "Est-il vrai que {a} a eu lieu avant la naissance de {who_gen} ?"]
     years_phrase: "{n} {years}"
     years: {one: an, other: ans}
     events:
@@ -830,6 +926,34 @@
       french: {sg: parle français, pl: parlent français, neg: ne parle pas français, negpl: ne parlent pas français, ask: "Est-ce que {name} parle français ?"}
       town: {sg: vit au bord de la mer, pl: vivent au bord de la mer, neg: ne vit pas au bord de la mer, negpl: ne vivent pas au bord de la mer, ask: "Est-ce que {name} vit au bord de la mer ?"}
       early: {sg: se lève tôt, pl: se lèvent tôt, neg: ne se lève pas tôt, negpl: ne se lèvent pas tôt, ask: "Est-ce que {name} se lève tôt ?"}
+    # Other ways to say each predicate (core/logic.py `words`), drawn for
+    # each fact, statement and question: a form with `sg` has all its own
+    # words; one with only `is` (and `is_not`, `ask`) says a person's fact
+    # in a sentence of its own and keeps the predicate's words elsewhere
+    forms:
+      school:
+        - {sg: va dans une école de musique, pl: vont dans une école de musique, neg: ne va pas dans une école de musique, negpl: ne vont pas dans une école de musique, ask: "Est-ce que {name} va dans une école de musique ?"}
+        - {sg: fréquente une école de musique, pl: fréquentent une école de musique, neg: ne fréquente pas d'école de musique, negpl: ne fréquentent pas d'école de musique, ask: "Est-ce que {name} fréquente une école de musique ?"}
+      team:
+        - {sg: fait partie d'une équipe de football, pl: font partie d'une équipe de football, neg: ne fait pas partie d'une équipe de football, negpl: ne font pas partie d'une équipe de football, ask: "Est-ce que {name} fait partie d'une équipe de football ?"}
+        - {sg: est dans une équipe de football, pl: sont dans une équipe de football, neg: n'est pas dans une équipe de football, negpl: ne sont pas dans une équipe de football, ask: "Est-ce que {name} est dans une équipe de football ?"}
+      choir:
+        - {sg: fait partie d'une chorale, pl: font partie d'une chorale, neg: ne fait pas partie d'une chorale, negpl: ne font pas partie d'une chorale, ask: "Est-ce que {name} fait partie d'une chorale ?"}
+        - {sg: chante dans un chœur, pl: chantent dans un chœur, neg: ne chante pas dans un chœur, negpl: ne chantent pas dans un chœur, ask: "Est-ce que {name} chante dans un chœur ?"}
+      dog:
+        - {sg: possède un chien, pl: possèdent un chien, neg: ne possède pas de chien, negpl: ne possèdent pas de chien, ask: "Est-ce que {name} possède un chien ?"}
+        - {is: "chez {name}, il y a un chien", is_not: "chez {name}, il n'y a pas de chien", ask: "Est-ce qu'il y a un chien chez {name} ?"}
+      read:
+        - {sg: lit chaque jour, pl: lisent chaque jour, neg: ne lit pas chaque jour, negpl: ne lisent pas chaque jour, ask: "Est-ce que {name} lit chaque jour ?"}
+        - {sg: lit quotidiennement, pl: lisent quotidiennement, neg: ne lit pas quotidiennement, negpl: ne lisent pas quotidiennement, ask: "Est-ce que {name} lit quotidiennement ?"}
+      french:
+        - {sg: sait parler français, pl: savent parler français, neg: ne sait pas parler français, negpl: ne savent pas parler français, ask: "Est-ce que {name} sait parler français ?"}
+      town:
+        - {sg: habite au bord de la mer, pl: habitent au bord de la mer, neg: n'habite pas au bord de la mer, negpl: n'habitent pas au bord de la mer, ask: "Est-ce que {name} habite au bord de la mer ?"}
+        - {sg: vit près de la mer, pl: vivent près de la mer, neg: ne vit pas près de la mer, negpl: ne vivent pas près de la mer, ask: "Est-ce que {name} vit près de la mer ?"}
+        - {is: "la maison de {name} est au bord de la mer", is_not: "la maison de {name} n'est pas au bord de la mer", ask: "Est-ce que la maison de {name} est au bord de la mer ?"}
+      early:
+        - {sg: se lève de bonne heure, pl: se lèvent de bonne heure, neg: ne se lève pas de bonne heure, negpl: ne se lèvent pas de bonne heure, ask: "Est-ce que {name} se lève de bonne heure ?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
   # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
@@ -839,24 +963,26 @@
   relation:
     rule: "Réponds uniquement à partir de ce qui est dit : si l'on ne peut pas en déduire la réponse, la réponse est « on ne sait pas »."
     born: {m: est né, f: est née}
+    older: {m: plus âgé, f: plus âgée}
+    younger: {m: plus jeune, f: plus jeune}
     the: {m: le, f: la}
     they: {m: eux, f: elles}
-    before: "{a[nom]} {born} avant {b[nom]}."
-    after: "{a[nom]} {born} après {b[nom]}."
-    earlier: "Qui est né en premier : {a[nom]} ou {b[nom]} ?"
-    first: "Qui d'entre {they} a vu le jour en premier ?"
-    last: "Qui d'entre {they} a vu le jour en dernier ?"
-    was_before: "Est-ce que {a[nom]} {born} avant {b[nom]} ?"
-    kin_is: "{a[nom]} est {the} {kin[nom]} de {b[nom]}."
-    kin_ask: "Qui est {a[nom]} pour {b[nom]} ?"
+    before: ["{a[nom]} {born} avant {b[nom]}.", "{a[nom]} est {older} que {b[nom]}.", "{a[nom]} {born} plus tôt que {b[nom]}."]
+    after: ["{a[nom]} {born} après {b[nom]}.", "{a[nom]} est {younger} que {b[nom]}.", "{a[nom]} {born} plus tard que {b[nom]}."]
+    earlier: ["Qui est né en premier : {a[nom]} ou {b[nom]} ?", "Qui a vu le jour en premier : {a[nom]} ou {b[nom]} ?", "Dis-moi qui est né en premier : {a[nom]} ou {b[nom]}."]
+    first: ["Qui d'entre {they} a vu le jour en premier ?", "Dis-moi qui d'entre {they} a vu le jour en premier."]
+    last: ["Qui d'entre {they} a vu le jour en dernier ?", "Dis-moi qui d'entre {they} a vu le jour en dernier."]
+    was_before: ["Est-ce que {a[nom]} {born} avant {b[nom]} ?", "Est-ce que {a[nom]} {born} plus tôt que {b[nom]} ?", "{a[nom]} {born} avant {b[nom]} ?"]
+    kin_is: ["{a[nom]} est {the} {kin[nom]} de {b[nom]}.", "{a[nom]}, c'est {the} {kin[nom]} de {b[nom]}.", "{the} {kin[nom]} de {b[nom]}, c'est {a[nom]}.", "{b[nom]} est {the_b} {inv[nom]} de {a[nom]}."]
+    kin_ask: ["Qui est {a[nom]} pour {b[nom]} ?", "Quel lien de parenté y a-t-il entre {a[nom]} et {b[nom]} ?" , "Dis-moi qui est {a[nom]} pour {b[nom]}."]
     kin_answer: "{kin[pos]}."
-    kin_yesno: "Est-ce que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?"
+    kin_yesno: ["Est-ce que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?", "{a[nom]} est {the} {kin[nom]} de {b[nom]} ?", "Est-il vrai que {a[nom]} est {the} {kin[nom]} de {b[nom]} ?"]
     # the facts of one person in one sentence (core/together.py): each
     # fact without the person, `list` before the last of several people,
     # and how two kinds of fact are joined
-    before_tail: "avant {b[nom]}"
-    after_tail: "après {b[nom]}"
-    kin_tail: "{the} {kin[nom]} de {b[nom]}"
+    before_tail: ["avant {b[nom]}", "{older} que {b[nom]}", "plus tôt que {b[nom]}"]
+    after_tail: ["après {b[nom]}", "{younger} que {b[nom]}", "plus tard que {b[nom]}"]
+    kin_tail: ["{the} {kin[nom]} de {b[nom]}", "{the} {kin[nom]} de {b[nom]}", "", ""]
     list: et
     joined: {and: "{a} et {b}", but: "{a}, mais {b}"}
     kin:
@@ -2239,6 +2365,39 @@
     wonder:
       not_find: "où pouvait bien être {patient:nom} ?"
       not_find_too: "où pouvait bien être {patient:nom} ?"
+  # How the sentences of a story or a talk are put together
+  # (core/compose.py), on top of the connectives of `templates`; never in
+  # a dictionary's example. `more` — further variants of a connective,
+  # and those a story alone has: `since_state`, a cause told first where
+  # it is how someone was, « Comme Rafaël ne savait pas écrire, … », as
+  # « Comme André cacha la poire » would want « avait caché »; there is
+  # no `since` for an event. No « bien que » either, which wants the
+  # subjunctive: a contrast keeps its order. `<key>_conceded` — words
+  # said only of a contrast that concedes: « Il s'entraîna longtemps, et
+  # pourtant il ne savait pas encore nager ». `reported` — what someone
+  # said, told without quoting: more variants of the predicate's own.
+  compose:
+    more:
+      link_after: ["peu après, {s}"]
+      link_so: ["c'est pour cela que {s}"]
+      link_but: ["cependant, {s}"]
+      link_but_conceded: ["pourtant, {s}"]
+      link_finally: ["finalement, {s}"]
+      link_soon: ["peu après, {s}"]
+      join_so: [", si bien que {s}", ", c'est pourquoi {s}"]
+      join_because: [", car {s}"]
+      join_but_conceded: [", et pourtant {s}"]
+      when: ["lorsque {sub}, {main}"]
+      since_state: ["comme {sub}, {main}"]
+    reported:
+      ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} où était {theme:nom:full}"
+      ask_who_broke: "{agent:nom} {V:ask:agent} qui avait cassé {patient:obj:full}"
+      reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} qu'il ne pouvait rien arriver de grave"
+      rule_float: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que la pierre coule et que le bois flotte"
+      rule_freeze: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que l'eau se change en glace quand il fait froid"
+      rule_melt: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que la glace et la neige fondent quand il fait chaud"
+      rule_glass: "{agent:nom} {addressee:cli} {V:explain:agent} {addressee:dat} que le verre se casse facilement"
+      accept: "{agent:nom} {V:agree:agent}"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -3331,7 +3490,8 @@
     next_bare: ["Et ensuite ?", "Que s'est-il passé ensuite ?"]
     when_bare: ["Quand ?", "Et c'était quand ?"]
     purpose_bare: ["Pour quoi faire ?", "Et pour quoi faire ?"]
-    where_bare: "Et {theme} ?"
+    # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
+    where_bare: ["Et {theme} ?", "Non, je voulais dire {theme_obj}."]
     how_many: Combien de {theme:pl:kind} a {holder:nom} ?
     how_many_at: Combien de {theme:pl:kind} y a-t-il {place:at} ?
     more: Qui a le plus de {theme:pl:kind}, {holder:nom} ou {other:nom} ?
@@ -3581,11 +3741,26 @@
     brief: ["Réponds brièvement.", "Donne une réponse courte."]
     unknown: ["Si le texte ne le dit pas, dis que tu ne le sais pas.", "Là où le texte ne le dit pas, réponds qu'on ne sait pas."]
   unknown:
-    where: "Où habite {name} ?"
+    # where someone lives, which no text says, asked in each of these
+    where: ["Où habite {name} ?", "Sais-tu où habite {name} ?", "Dis-moi où habite {name}.", "Où vit {name} ?", "{name} habite où ?"]
+    # what is not known, as a clause: «Невідомо, де живе Іван.»
+    what: {where: "où habite {name}", yesno: "si {name} {p[sg]}", who: "qui {p[sg]}"}
+    # the answer to what is not said, by what a system line asks: that it
+    # is not known (`unknown`), that one does not know (`dont_know`),
+    # briefly (`brief`); with no such line, after a text (`told`) or with
+    # none (`asked`)
+    answers:
+      unknown: ["On ne sait pas.", "On ne sait pas {what}."]
+      dont_know: ["Je ne sais pas.", "Je ne sais pas {what}."]
+      brief: ["On ne sait pas."]
+      told: ["On ne sait pas.", "Le texte n'en dit rien.", "On ne sait pas {what}.", "Le texte ne dit pas {what}."]
+      asked: ["On ne sait pas.", "Je ne sais pas.", "Je ne sais pas {what}.", "Personne ne m'a dit {what}."]
   followup:
     who: ["Qui {p} ?", "Qui est-ce qui {p} ?", "Et qui {p} ?"]
     and: ["Et {name} ?", "Et pour {name} ?"]
-    else: ["Qui d'autre ?", "Et qui d'autre ?"]
+    else: ["Qui d'autre ?", "Et qui d'autre ?"]
+    # the user correcting whom they asked of (`correct`): the same question of the other one
+    correct: ["Non, je voulais dire {name}.", "Non, je pensais à {name}.", "Pardon, je voulais dire {name}."]
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
     nobody_else: Personne d'autre.
     # a fact said of someone the sentence before already said it of
@@ -3600,6 +3775,50 @@
     both_not: ["{a} et {b} {p[negpl]}.", "{a} comme {b} {p[negpl]}."]
     contrast: ["{a}, mais {name}, si."]
     contrast_not: ["{a}, mais pas {name}."]
+  choices:
+    find:
+      - "Cherche {x}."
+      - "Choisis « {x} »."
+      - "Trouve « {x} » dans la liste."
+      - "La réponse voulue est {x}."
+    repeat:
+      - "Affiche {x} puis un point."
+      - "Ta réponse doit être {x}."
+      - "Répète seulement {x} avec un point."
+      - "Écris {x}. Rien de plus."
+    name:
+      - "Donne seulement le prénom."
+      - "Réponds par un prénom."
+      - "Donne le prénom de cette personne."
+      - "Donne le prénom suivi d’un point."
+    letter:
+      - "Quelle lettre correspond à la réponse ?"
+      - "Donne seulement la lettre suivie d’un point."
+      - "Quelle lettre désigne la bonne réponse ?"
+      - "Réponds par une lettre."
+    number:
+      - "Donne seulement le nombre."
+      - "Écris le nombre suivi d’un point."
+      - "Indique le nombre."
+      - "Réponds par un nombre."
+    fact:
+      - "{x} danse."
+      - "{x} dessine."
+      - "{x} travaille."
+      - "{x} chante."
+      - "{x} court."
+      - "{x} rit."
+      - "{x} prépare le déjeuner."
+      - "{x} écrit une lettre."
+    ask:
+      - "Qui danse ?"
+      - "Qui dessine ?"
+      - "Qui travaille ?"
+      - "Qui chante ?"
+      - "Qui court ?"
+      - "Qui rit ?"
+      - "Qui prépare le déjeuner ?"
+      - "Qui écrit une lettre ?"
   form:
     one_word: Réponds en un seul mot.
     full_sentence: Réponds par une phrase complète.
@@ -3645,7 +3864,7 @@
       day: ["Quel jour sommes-nous ?", "Quel jour de la semaine est-on aujourd'hui ?"]
       date: ["Quelle est la date d'aujourd'hui ?", "On est le combien aujourd'hui ?"]
       season: ["En quelle saison sommes-nous ?", "Quelle saison est-ce en ce moment ?"]
-    dont_know: ["Je ne sais pas.", "Je l'ignore."]
+    dont_know: ["Je ne sais pas.", "Je l'ignore.", "Ça, je ne le sais pas.", "Je ne peux pas le dire.", "Je n'en sais rien."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and
@@ -3654,7 +3873,11 @@
   about:
     ask: ["Parle-moi de {about}.", "Que peux-tu me dire sur {about} ?", "Raconte-moi un peu ce que tu sais sur {about}."]
     country_case: nom
-    country: "{country} se trouve {continent:in}. Sa capitale est {city} et on y parle {language}."
+    # a country in one of these forms, drawn for each record
+    country:
+      - "{country} se trouve {continent:in}. Sa capitale est {city} et on y parle {language}."
+      - "La capitale de {country} est {city}, et on y parle {language}. Ce pays se trouve {continent:in}."
+      - "{country} est un pays {continent:in}. On y parle {language}, et la capitale est {city}."
     living: "{said} : {does}"
     does: {grow: pousse, water: a besoin d'eau}
     not_does: {grow: ne pousse pas, water: n'a pas besoin d'eau}
@@ -3669,6 +3892,12 @@
   # user's first or last question quoted, {last} the last, {a} the last
   # answer said again; `inner` the quotes a quoted question's own become
   conversation:
+    # lever L4 (core/conversation.py): a text asked of again at the end, « Et {q} »;
+    # which capital the chat named first or last
+    back: "Et {q}"
+    capital:
+      first: [["Quelle capitale as-tu nommée en premier ?", "{city}."], ["Quelle ville as-tu citée en premier ?", "{city}."], ["Quelle capitale est venue en premier ?", "{city}."]]
+      last: [["Quelle capitale as-tu nommée en dernier ?", "{city}."], ["Quelle ville as-tu citée en dernier ?", "{city}."], ["Quelle capitale est venue en dernier ?", "{city}."]]
     asked: [["Qu'est-ce que je t'ai demandé ?", "Tu m'as demandé : « {q} »"], ["Quelle était ma question ?", "Ta question était : « {q} »"], ["Qu'est-ce que je viens de te demander ?", "Tu viens de me demander : « {q} »"], ["Qu'est-ce que je t'ai demandé tout à l'heure ?", "Tu m'as demandé : « {q} »"]]
     repeat: [["Répète.", "{a}"], ["Répète, s'il te plaît.", "{a}"], ["Tu peux répéter ?", "{a}"], ["Répète la réponse.", "{a}"], ["Encore une fois, quelle était la réponse ?", "{a}"]]
     first: [["Qu'est-ce que je t'ai demandé en premier ?", "D'abord, tu m'as demandé : « {q} »"], ["Quelle a été ma première question ?", "Ta première question était : « {q} »"], ["Qu'est-ce que je t'ai demandé au début ?", "Au début, tu m'as demandé : « {q} »"]]
@@ -4416,3 +4645,104 @@
       scenes:
         - Nous avons publié nos mesures et toutes les étapes de l'essai pour que d'autres puissent le reproduire.
         - Nous avons communiqué nos relevés et nos calculs pour que chacun puisse vérifier notre conclusion.
+  # The book senses (nsm/lexicon/senses.py): the lines that define a
+  # sense, said in the language's NSM. {G} is the genus, {A} the trait and
+  # {X} what a relation names, in the form after the colon; `@G.sg`
+  # agrees with the genus in the singular, by `classes`; a table's word
+  # agrees the same way. A card's id in a slot says that card. A variant
+  # is chosen by the genus: `kind` a card, or a head (someone, something,
+  # place, part, time).
+  senses:
+    classes:
+      sg: {m: m.sg, f: f.sg, n: m.sg, pl: m.pl}
+      pl: {m: m.pl, f: f.pl, n: m.pl, pl: m.pl}
+    tables:
+      le: {m.sg: le, f.sg: la, m.pl: les, f.pl: les}
+      un: {m.sg: un, f.sg: une, m.pl: des, f.pl: des}
+      il: {m.sg: il, f.sg: elle, m.pl: ils, f.pl: elles}
+    noun:
+      head:
+        kind: "une sorte de {G:sg}"
+        trait: {before: "une sorte de {A:@G.sg} {G:sg}", after: "une sorte de {G:sg} {A:@G.sg}"}
+        someone: {trait: "quelqu'un de {A:m.sg}", any: "quelqu'un"}
+        something: {before: "une sorte de {A:f.sg} chose", trait: "une sorte de chose {A:f.sg}", any: "une sorte de chose"}
+        place: {before: "une sorte de {A:m.sg} endroit", trait: "une sorte d'endroit {A:m.sg}", any: "une sorte d'endroit"}
+        part: {before: "une {A:f.sg} partie de {le:@X.sg} {X:sg}", trait: "une partie {A:f.sg} de {le:@X.sg} {X:sg}", any: "une partie de {le:@X.sg} {X:sg}"}
+        time: "une sorte de temps"
+      lines:
+        lives: {kind: "{le:@G.pl} {G:pl} de cette sorte vivent dans {le:@X.sg} {X:sg}", any: "les gens comme ça vivent dans {le:@X.sg} {X:sg}"}
+        in: {place: {mass_arg: "il y a beaucoup de {X:sg} dans les endroits de cette sorte", any: "il y a beaucoup de {X:pl} dans les endroits de cette sorte"}, kind: "il y a beaucoup de {G:pl} comme ça dans {le:@X.sg} {X:sg}", someone: "il y a beaucoup de gens comme ça dans {le:@X.sg} {X:sg}", any: "il y a beaucoup de choses comme ça dans {le:@X.sg} {X:sg}"}
+        of: "il y a beaucoup de {X:pl} dedans"
+        from: "les gens {make:3pl} des choses de cette sorte en {X:sg}"
+        for: "les gens {instrument:3pl} des choses de cette sorte quand ils veulent {X:inf}"
+        does: {someone: "cette personne {X:3sg}", kind: "{le:@G.pl} {G:pl} de cette sorte peuvent {X:inf}", any: "ça peut {X:inf}"}
+        where: "les gens {X:3pl} dans les endroits de cette sorte"
+        has: {kind: "{le:@X.pl} {X:pl} sont des parties des {G:pl} de cette sorte", someone: "{le:@X.pl} {X:pl} sont des parties du corps de cette personne", any: "{le:@X.pl} {X:pl} sont des parties des choses comme ça"}
+        like: "c'est comme {un:@X.sg} {X:sg}"
+      event: "ce qui arrive quand quelqu'un ou quelque chose {X:3sg}"
+      act: "ce qui arrive quand quelqu'un {X:3sg} quelque chose"
+      quality: "combien quelque chose est {X:m.sg}"
+    verb:
+      head:
+        do: {none: "quelqu'un fait quelque chose", how: "quelqu'un fait quelque chose {X:base}", what: "quelqu'un fait quelque chose avec des {X:pl}"}
+        move: {none: "quelqu'un bouge", how: "quelqu'un bouge {X:base}", what: "quelqu'un bouge des {X:pl}"}
+        say: {none: "quelqu'un dit quelque chose", how: "quelqu'un dit quelque chose {X:base}", what: "quelqu'un dit quelque chose à des {X:pl}"}
+        see: {none: "quelqu'un voit quelque chose", how: "quelqu'un voit quelque chose {X:base}", what: "quelqu'un voit des {X:pl}"}
+        hear: {none: "quelqu'un entend quelque chose", how: "quelqu'un entend quelque chose {X:base}", what: "quelqu'un entend des {X:pl}"}
+        feel: {none: "quelqu'un sent quelque chose", how: "quelqu'un sent quelque chose {X:base}", what: "quelqu'un sent des {X:pl}"}
+        think: {none: "quelqu'un pense à quelque chose", how: "quelqu'un pense à quelque chose {X:base}", what: "quelqu'un pense à des {X:pl}"}
+        know: {none: "quelqu'un sait quelque chose", how: "quelqu'un sait quelque chose {X:base}", what: "quelqu'un connaît des {X:pl}"}
+        want: {none: "quelqu'un veut quelque chose", how: "quelqu'un veut quelque chose {X:base}", what: "quelqu'un veut des {X:pl}"}
+        happen: {none: "quelque chose arrive", how: "quelque chose arrive {X:base}"}
+        live: {none: "quelqu'un vit", how: "quelqu'un vit {X:base}", what: "quelqu'un vit dans {le:@X.sg} {X:sg}"}
+        die: {none: "quelqu'un meurt", how: "quelqu'un meurt {X:base}"}
+        touch: {none: "quelqu'un touche quelque chose", how: "quelqu'un touche quelque chose {X:base}", what: "quelqu'un touche des {X:pl}"}
+      kind: {none: "quelqu'un {G:3sg}", how: "quelqu'un {G:3sg} {X:base}", what: "quelqu'un {G:3sg} des {X:pl}"}
+      make: "quelqu'un fait quelque chose à quelque chose, à cause de ça, après, c'est {X:m.sg}"
+      become: "après un certain temps, quelque chose est {X:m.sg}, avant, ce n'était pas comme ça"
+      same: "{X:inf}"
+    adj:
+      very: "très {X:m.sg}"
+      not: "pas {X:m.sg}"
+      same: "{X:m.sg}"
+    adv:
+      like: "d'une manière {X:f.sg}"
+      same: "{X:base}"
+  # Vocabulary records (core/vocabulary.py): a fact of the book senses in
+  # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
+  # trait, {X} what the relation names, {O} the other genus a question
+  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
+  # sense has no plural use), `animate` (what the relation names is
+  # someone), `before` and `trait`, then the genus (`kind`, or a head).
+  vocabulary:
+    is:
+      before: {say: "{le:@W.sg} {W:sg} est {un:@G.sg} {A:@G.sg} {G:sg}.", ask: "Est-ce que {le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} ou {un:@O.sg} {O:sg} ?", ask_other: "Est-ce que {le:@W.sg} {W:sg} est {un:@O.sg} {O:sg} ou {un:@G.sg} {G:sg} ?", answer: "{un:@G.sg} {G:sg}."}
+      trait: {say: "{le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} {A:@G.sg}.", ask: "Est-ce que {le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} ou {un:@O.sg} {O:sg} ?", ask_other: "Est-ce que {le:@W.sg} {W:sg} est {un:@O.sg} {O:sg} ou {un:@G.sg} {G:sg} ?", answer: "{un:@G.sg} {G:sg}."}
+      any: {say: "{le:@W.sg} {W:sg} est {un:@G.sg} {G:sg}.", ask: "Est-ce que {le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} ou {un:@O.sg} {O:sg} ?", ask_other: "Est-ce que {le:@W.sg} {W:sg} est {un:@O.sg} {O:sg} ou {un:@G.sg} {G:sg} ?", answer: "{un:@G.sg} {G:sg}."}
+    lives: {say: "{le:@W.pl} {W:pl} vivent dans {le:@X.sg} {X:sg}.", ask: "Où vivent {le:@W.pl} {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
+    in:
+      place: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:pl}."}
+      any: {say: "Il y a beaucoup de {W:pl} dans {le:@X.sg} {X:sg}.", ask: "Où y a-t-il beaucoup de {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
+    of:
+      part: {say: "{le:@W.sg} {W:sg} est une partie de {le:@X.sg} {X:sg}.", ask: "De quoi est-ce que {le:@W.sg} {W:sg} est une partie ?", answer: "De {le:@X.sg} {X:sg}."}
+      any: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:pl}."}
+    from:
+      mass: {say: "On fait {le:@W.sg} {W:sg} en {X:sg}.", ask: "En quoi fait-on {le:@W.sg} {W:sg} ?", answer: "En {X:sg}."}
+      any: {say: "On fait {le:@W.pl} {W:pl} en {X:sg}.", ask: "En quoi fait-on {le:@W.pl} {W:pl} ?", answer: "En {X:sg}."}
+    for:
+      mass: {say: "{le:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {le:@W.sg} {W:sg} ?", answer: "À {X:inf}."}
+      any: {say: "{un:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {un:@W.sg} {W:sg} ?", answer: "À {X:inf}."}
+    does:
+      someone: {say: "{un:@W.sg} {W:sg} {X:3sg}.", ask: "Que fait {un:@W.sg} {W:sg} ?", answer: "{il:@W.sg} {X:3sg}."}
+      any: {say: "{le:@W.pl} {W:pl} peuvent {X:inf}.", ask: "Que peuvent faire {le:@W.pl} {W:pl} ?", answer: "{X:inf}."}
+    where: {say: "Dans {un:@W.sg} {W:sg}, les gens {X:3pl}.", ask: "Que font les gens dans {un:@W.sg} {W:sg} ?", answer: "Ils {X:3pl}."}
+    has: {say: "{le:@W.pl} {W:pl} ont des {X:pl}.", ask: "Qu'ont {le:@W.pl} {W:pl} ?", answer: "Des {X:pl}."}
+    very: {say: "Quelque chose de très {X:m.sg} est {W:m.sg}.", ask: "Comment appelle-t-on quelque chose de très {X:m.sg} ?", answer: "{W:m.sg}."}
+    not: {say: "« {W:m.sg} » est le contraire de « {X:m.sg} ».", ask: "Quel mot est le contraire de « {X:m.sg} » ?", answer: "{W:m.sg}."}
+    same: {say: "Le mot « {word} » veut dire la même chose que « {same} ».", ask: "Que veut dire le mot « {word} » ?", answer: "La même chose que « {same} »."}
+    forms:
+      noun:
+        mass: {ask: "Comment dit-on « {W:sg} » avec l'article ?", answer: "{le:@W.sg} {W:sg}."}
+        any: {ask: "Quel est le pluriel de « {W:sg} » ?", answer: "{le:@W.pl} {W:pl}."}
+      verb: {ask: "Comment se conjugue « {W:inf} » ?", answer: "Il {W:3sg}, ils {W:3pl}."}
+      adj: {ask: "Quelles sont les formes de « {W:m.sg} » ?", answer: "{W:m.sg}, {W:f.sg}, {W:m.pl}, {W:f.pl}."}

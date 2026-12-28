@@ -5,6 +5,7 @@
   {% for c in langs %}<a href="/concepts/{{ item|urlencode }}?lang={{ c }}"{% if c == lang %} class="on"{% endif %}>{{ c }}</a>{% endfor %}
   <span class="muted">— explanation in this language</span>
   · <a href="/concepts?lang={{ lang }}">all concepts</a>
+  · <a href="/dependencies?item={{ item|urlencode }}&amp;lang={{ lang }}&amp;direction={{ 'users' if kind == 'prime' else 'needs' }}">Concept map →</a>
 </p>
 
 {% if kind == "prime" %}
@@ -30,7 +31,7 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 {% endif %}
 
 {% else %}
-<p class="muted"><a href="/concepts?lang={{ lang }}">Concepts</a> / <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a> / {{ card.area }} / <b>{{ card.id }}</b></p>
+<p class="muted"><a href="/concepts?lang={{ lang }}">Concepts</a> / <a href="/concepts?lang={{ lang }}#l{{ level|string|replace('.', '_') }}">level {{ level }}</a> / {{ card.area }} / <b>{{ card.id }}</b></p>
 <h1>{{ entry.word if entry else card.id }} <span class="muted">({{ card.id }})</span></h1>
 <p>
   <span class="badge">level {{ level }}</span>
@@ -56,7 +57,7 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <h2>Deeper definitions</h2>
 <p class="muted">The card said again with higher cards, once a reader knows them. The first definition above stays and gives the card its level; each deeper one comes at the level of the highest card it names.</p>
 {% for d in deeper %}
-<h3><a href="/concepts?lang={{ lang }}#l{{ d.level }}">level {{ d.level }}</a> · using {% for c in d.needs %}<a class="chip" href="/concepts/{{ c.id|urlencode }}?lang={{ lang }}">{{ c.word }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</h3>
+<h3><a href="/concepts?lang={{ lang }}#l{{ d.level|replace('.', '_') }}">level {{ d.level }}</a> · using {% for c in d.needs %}<a class="chip" href="/concepts/{{ c.id|urlencode }}?lang={{ lang }}">{{ c.word }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</h3>
 {% if d.lines %}<div class="text">{% for line in d.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% else %}<p class="muted">Not said in {{ lang }} yet.</p>{% endif %}
 {% if lang != "en" %}<div class="text muted">{% for line in d.english_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
 {% endfor %}
@@ -109,7 +110,7 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
   {% if kinds %}<tr><th>record kinds</th><td>{% for k in kinds %}<a href="/?lang={{ lang }}&amp;kind={{ k|urlencode }}">{{ k }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
 </table>
 <p class="muted">Status from the <code>nsm.concepts.usage</code> sample (40 scenes per scenario plus records of the other kinds);
-“said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a>.</p>
+“said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level|string|replace('.', '_') }}">level {{ level }}</a>.</p>
 {% endif %}
 
 <h2>In a story</h2>

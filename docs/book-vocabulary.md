@@ -99,3 +99,147 @@ role and checks the requested answer using the visible text alone.
 The [tests](../nsm/test_application.py) also corrupt answers and check
 the separation of the two splits. A disjoint set of passages cannot
 on its own rule out shortcuts or demonstrate generalization.
+
+## The book senses
+
+The top 200 above are taught one by one, with written clues and passages.
+The next few thousand words of the books come through
+a network instead: each word is one record of
+[`nsm/lexicon/senses.yaml`](../nsm/lexicon/senses.yaml), the same in
+every language, and becomes a concept card defined through words defined
+before it.
+
+### Selection
+
+`python -m nsm.lexicon.books --lang en` ranks the lemmas of the training
+manifest's works (never the held ones) by their share of a work's
+tokens. Every work weighs the same as any other of its category, and every
+category the same as any other: a work's category is its title's
+in `civilization_books/civilization_books.md`, or,
+for a work the inventory does not list, what it is
+([book_categories.tsv](../nsm/lexicon/sources/book_categories.tsv)). The
+ranking is English: its works fall in seven of the eight categories, while
+the Ukrainian ones are nearly all 19th-century literature, and the
+two Ukrainian works of category 6 would weigh half of a Ukrainian ranking.
+The 3,000 most frequent English content lemmas that are no card, no
+prime and no function word were the candidates. The agents that wrote the network (below) kept 2,780 of them
+and dropped 220 as no lemma of their own: inflected forms whose lemma is a
+card ("used", "greater"), spellings of another candidate ("colour",
+"favor"), function words ("upon", "thus"), names and abbreviations. A
+merge dropped 205 more: what named nothing defined, a circle, a record the
+same as another's, a relation that named a sense of the wrong part of
+speech. 2,571 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
+142 adverbs.
+
+### The network
+
+A record says what a sense is, in one of a few shapes:
+
+```yaml
+- {id: chapter, pos: noun, gloss: a main division of a book, is: part, of: book}
+```
+
+- a genus (`is`: a card, a sense, or a head: someone, something, place,
+  part, time), a trait, and up to two relations: where its kind lives
+  (`lives`) or is found (`in`), what it is a part of or a group of (`of`),
+  what it is made from (`from`), what people do with it (`for`), what one
+  of its kind does (`does`), what people do in such a place (`where`), a
+  part it has (`has`);
+- for a noun with no better genus, what happens when something or someone
+  does what a verb says (`event`, `act`), or how much it is what an
+  adjective says (`quality`);
+- for a verb, a genus verb and how it is done (`how`) or to what (`what`);
+  doing something so that it is as an adjective says (`make`), becoming
+  so (`become`), or the same as a simpler verb (`same`);
+- for an adjective, a very great degree of another (`very`), its opposite
+  (`not`), or the same as another (`same`); for an adverb, the way of an
+  adjective (`like`) or the same as another (`same`);
+- or one to three lines of NSM English, with what they name in braces.
+
+Each language's grammar says each shape in its own NSM (`senses` in
+`grammar.yaml`), with the slot's form: «{X:sg.loc}» is the locative,
+«{A:@G.sg.nom}» the trait agreeing with the genus. So a structured sense
+needs nothing of a language but its word and forms. Lines of NSM English
+are said in each language by hand. Of the 2,571, 1,844 are said in NSM lines
+and 727 by the network: 300 by a genus, the others by a shape. Their
+cards stand on the hand-written cards and on one another, from level 1
+(902) to level 7 (381); a sense whose id was a draft card explicates it.
+
+### Each language's words
+
+`python -m nsm.lexicon.forms` writes `nsm/langs/<code>/senses.yaml`: every
+sense's word, and every card's and prime's that a sense or a template
+names, with the forms the templates take. They come from
+`nsm/lexicon/sources/senses/<code>/` (the lemma, and the lines of a sense
+said in NSM lines), from VESUM for Ukrainian, from the source records for
+the forms of a Polish, German, Spanish or French noun, and from rules for
+English, a Polish adjective's cases and a German adjective's endings. A
+sense a language has no word of its own for is left out of that language
+and nowhere else. `python -m nsm.lexicon.forms --lang pl --check <part>`
+checks a source part, writing nothing: a word with no forms, a line that
+names other cards than the English one, a word outside the language's
+NSM, a word two cards share. Each language has a word of its own for most of
+the senses:
+
+| | en | uk | pl | es | fr | de |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| senses defined | 2,571 | 2,273 | 2,421 | 2,362 | 2,366 | 2,381 |
+
+A language leaves a sense out when its only word is a prime's exponent
+(Ukrainian «великий» for "great"), a card's word or a more frequent
+sense's (two senses never share a word), or when it has no distinct word
+(German «laut» is both "loud" and "loudly"); and so a sense that names one
+it left out. An adverb said as the way of an adjective ("quickly": in a
+{quick} way) is said only where the two words share a stem: «повільно» is
+«повільним способом», but «раніше» is no «попереднім способом» and goes
+unsaid in Ukrainian; and a vocabulary record does not ask what someone
+does where the answer is the word's own stem ("An operator operates").
+
+### Records
+
+Each sense is a card like any other. `nsm.concepts` gives it its level
+from what it names, so its definition comes after those of its words.
+The meaning records ask it in each frame of `define`, and as a thing or a
+person, and name it back; translation and conversation records draw it.
+A structured sense also gets [vocabulary records](records.md#vocabulary):
+its genus and each relation as a fact in a plain sentence, asked about in
+another form of the word. Every sense is also asked for its forms, which
+its definition says only some of: a Ukrainian noun's fourteen from VESUM,
+a Polish noun's twelve, a German noun's eight with its articles, a verb's
+persons, an adjective's genders. And each language has a short list of
+its own words that mean what a word it defines means
+(`nsm/langs/<code>/same.yaml`): an older form or a function word the
+definitions do not use, «знов» for «знову», "thus" for "so".
+
+### Coverage
+
+The share of the word tokens, lower case, whose form the train text of a
+language has: of the training works, and of Belebele's passages and
+questions (FLORES-200; the evaluation's text is never read to choose a
+word).
+
+| | train words before | added | training works before → after | Belebele before → after |
+| --- | ---: | ---: | --- | --- |
+| en | 3,172,181 | 210,759 (+6.6%) | 76.4% → 86.3% | 72.2% → 81.3% |
+| uk | 2,624,061 | 186,849 (+7.1%) | 56.9% → 64.5% | 51.8% → 64.7% |
+| pl | 2,649,035 | 199,039 (+7.5%) | 59.4% → 67.7% | 52.8% → 64.8% |
+| es | 3,207,303 | 210,268 (+6.6%) | 72.6% → 79.0% | 70.0% → 79.6% |
+| fr | 3,338,599 | 221,729 (+6.6%) | 74.0% → 81.1% | |
+| de | 2,984,082 | 223,404 (+7.5%) | 71.8% → 77.4% | |
+
+"Before" is the train text of datasets 0.25.0. The words added are those of the new records' training split, before
+the release that makes them (`python -m nsm.book_coverage --senses`
+counts the records). Where it stops short of 90%:
+
+- **Words that are no content lemma.** Names (Valjean, Wokulski, Castorp),
+  function words beyond the synonym lists ("such", "however", «аж»,
+  «lecz»), and in the Ukrainian works the spelling of 19th-century
+  editions («ј», «шчо») are no sense to define.
+- **Forms the records do not say.** English, Spanish, French and German
+  verbs are said in the infinitive and the present; their past forms are
+  not. A Polish or a German adjective takes the cases its rules give, a
+  Polish verb only three forms.
+- **Senses chosen in English.** A Ukrainian or Polish word of the books
+  with no English sense in the 3,000 is not taught: the Ukrainian works,
+  19th-century literature, use «хата», «пан», «дід» far more than English
+  books use "hut", "master" or "grandfather".

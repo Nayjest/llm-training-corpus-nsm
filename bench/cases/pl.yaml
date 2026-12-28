@@ -1638,3 +1638,261 @@
     - q: Czy w domu Agaty mówi się po francusku?
       expect: ["Nie", "Nie: … po polsku"]
       reject: ["Tak"]
+
+# Longer conversations (lever L4 of docs/proposals/dialogue.md), written
+# before any record teaches them: five turns or more, and the last one
+# points back — a pronoun, «друга», a correction, a topic three turns before.
+
+- id: thread_why_she
+  skill: thread
+  checks: «ona» in the last turn is the person the first answer named, not the one the last turn spoke of
+  related: [followup, conversation]
+  novelty: train's follow-ups name the person again or ask a bare «A dlaczego?» of the turn before; here a pronoun reaches two turns back
+  text: |-
+    Ola dała Piotrowi jabłko, bo był głodny. Potem Piotr poszedł do szkoły.
+    > Kto dał Piotrowi jabłko?
+    < Ola.
+    > A dokąd poszedł Piotr?
+    < Do szkoły.
+  ask:
+    - q: A dlaczego ona dała mu jabłko?
+      expect: [Bo Piotr był głodny, Piotr był głodny, bo był głodny]
+      reject: [Ola była głodna, ona była głodna, bo Ola]
+
+- id: thread_other_one
+  skill: thread
+  checks: «A druga?» after one of two things, answered of the other
+  related: [followup]
+  novelty: train's bare follow-up names the second thing («A jabłko?»); here it is «druga»
+  text: |-
+    Marta miała dwie książki: czerwoną i niebieską. Czerwoną dała Adamowi, a niebieską położyła na stole.
+    > Ile książek miała Marta?
+    < Dwie.
+    > Gdzie jest czerwona książka?
+    < U Adama.
+  ask:
+    - q: A druga?
+      expect: [Na stole]
+      reject: [U Adama, U Marty]
+
+- id: thread_correction_what
+  skill: thread
+  checks: the user's correction asks the turn before again, of the person the correction names
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question; «ona» was read as the last person named
+  text: |-
+    Zofia i Julia wyszły się bawić. Zofia wzięła piłkę, a Julia lalkę.
+    > Kto poszedł się bawić?
+    < Zofia i Julia.
+    > Co ona wzięła?
+    < Lalkę.
+  ask:
+    - q: Nie, chodziło mi o Zofię.
+      expect: [Piłkę]
+      reject: [Lalkę]
+
+- id: thread_correction_count
+  skill: thread
+  checks: a correction that asks «how many» again of the other person, who ate one
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Tomek miał cztery cukierki, a Adam dwa. Tomek zjadł jednego cukierka.
+    > Kto zjadł cukierka?
+    < Tomek.
+    > Ile cukierków ma Adam?
+    < Dwa.
+  ask:
+    - q: Przepraszam, chodziło mi o Tomka.
+      expect: [Trzy, "3"]
+      reject: [Dwa, Cztery, "2", "4"]
+
+- id: thread_correction_where
+  skill: thread
+  checks: «Gdzie on jest?» read as the last thing named, then corrected to the other
+  related: [followup, conversation]
+  novelty: no record has a user correcting a question
+  text: |-
+    Monika włożyła klucz do torby, a telefon położyła na stole. Potem poszła do kuchni.
+    > Dokąd poszła Monika?
+    < Do kuchni.
+    > Gdzie on jest?
+    < Na stole.
+  ask:
+    - q: Nie, chodziło mi o klucz.
+      expect: [W torbie]
+      reject: [Na stole, w kuchni]
+
+- id: thread_first_capital
+  skill: thread
+  checks: the model's own first answer of a kind, three turns back, after another topic
+  related: [conversation, known]
+  novelty: train asks for the first question or the last answer, not for an answer named by its kind
+  text: |-
+    > Jaka jest stolica Polski?
+    < Warszawa.
+    > A Włoch?
+    < Rzym.
+    > Ile jest 6 * 7?
+    < 42.
+  ask:
+    - q: Jakie miasto powiedziałeś najpierw?
+      expect: [Warszawę, Warszawa]
+      reject: [Rzym]
+
+- id: thread_back_to_story
+  skill: thread
+  checks: a question about the text after two other topics
+  related: [conversation, followup]
+  novelty: a train chat never goes back to a topic it left
+  text: |-
+    Szymon dał Helenie książkę, a ona mu podziękowała.
+    > Kto dał Helenie książkę?
+    < Szymon.
+    > Ile jest 3 + 5?
+    < 8.
+    > Jaka jest stolica Francji?
+    < Paryż.
+  ask:
+    - q: A co Szymon dał Helenie?
+      expect: [Książkę]
+      reject: [Paryż]
+
+- id: thread_long
+  skill: thread
+  checks: a fourth and a fifth question on one story, with «ona» for the one who found it
+  related: [followup]
+  novelty: train asks a story at most four questions, each naming whom it asks of
+  text: |-
+    Kamil zgubił portfel w parku. Wieczorem Natalia go znalazła i oddała Kamilowi, a Kamil bardzo się ucieszył.
+    > Co zgubił Kamil?
+    < Portfel.
+    > A gdzie?
+    < W parku.
+    > Kto znalazł portfel?
+    < Natalia.
+  ask:
+    - q: I co ona z nim zrobiła?
+      expect: [Oddała go Kamilowi, oddała Kamilowi, oddała portfel Kamilowi, oddała go]
+      reject: [Zgubiła]
+    - q: A jak się czuł Kamil?
+      expect: [Ucieszył się, cieszył się, cieszy się, był zadowolony]
+      reject: [Smutno, był smutny]
+
+- id: thread_pronoun_feel
+  skill: thread
+  checks: «ona» three turns after the person was last asked of
+  related: [followup]
+  novelty: train's feel questions name the person
+  text: |-
+    Weronika poprosiła Piotra o ołówek, ale on jej go nie dał i Weronika się zasmuciła.
+    > O co poprosiła Weronika?
+    < O ołówek.
+    > Kogo?
+    < Piotra.
+    > Czy on dał jej ołówek?
+    < Nie.
+  ask:
+    - q: I jak ona się czuje?
+      expect: [Jest smutna, smutno, smuci się, zasmuciła się]
+      reject: [Cieszy się, jest wesoła]
+
+- id: thread_other_basket
+  skill: thread
+  checks: «A w drugiej?» after the bag one person took
+  related: [followup]
+  novelty: «drugi» for the second of two things, asked bare, which no record asks
+  text: |-
+    Przy drzwiach stały dwie torby: w jednej były jabłka, a w drugiej gruszki. Tomek wziął torbę, w której były jabłka.
+    > Kto wziął torbę?
+    < Tomek.
+    > Co było w torbie, którą wziął Tomek?
+    < Jabłka.
+  ask:
+    - q: A w drugiej?
+      expect: [Gruszki]
+      reject: [Jabłka]
+
+- id: thread_back_bought
+  skill: thread
+  checks: "a question about the text after two other topics, of the other person"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Marta kupiła chleb i mleko, a Piotr kupił jabłka.
+    > Co kupił Piotr?
+    < Jabłka.
+    > Ile jest 7 + 6?
+    < 13.
+    > Jaka jest stolica Włoch?
+    < Rzym.
+  ask:
+    - q: "A co kupiła Marta?"
+      expect: ["Chleb i mleko", "chleb", "mleko"]
+      reject: ["Jabłka", "Rzym"]
+
+- id: thread_back_where
+  skill: thread
+  checks: "where the other thing of the text is, after two other topics"
+  related: [followup, conversation]
+  novelty: "a train chat never goes back to a topic it left"
+  text: |-
+    Zofia schowała klucz do pudełka, a Adam położył telefon na stole.
+    > Gdzie jest telefon?
+    < Na stole.
+    > Ile dni ma tydzień?
+    < Siedem.
+    > Jaka jest stolica Polski?
+    < Warszawa.
+  ask:
+    - q: "A gdzie jest klucz?"
+      expect: ["W pudełku"]
+      reject: ["Na stole", "Warszawa"]
+
+- id: thread_other_ball
+  skill: thread
+  checks: "«A druga?» of the second of two things of one kind"
+  related: [followup, conversation]
+  novelty: "train's bare follow-up names the second thing; here it is «druga»"
+  text: |-
+    Na stole były dwie piłki: duża i mała. Igor wziął dużą, a małą położył pod łóżkiem.
+    > Ile piłek było na stole?
+    < Dwie.
+    > Gdzie jest duża piłka?
+    < U Igora.
+  ask:
+    - q: "A druga?"
+      expect: ["Pod łóżkiem"]
+      reject: ["U Igora", "Na stole"]
+
+- id: thread_count_and
+  skill: thread
+  checks: "«A Tomek?» after how many one person has, of the other, who got some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Ola miała pięć śliwek, a Tomek trzy. Ola dała Tomkowi dwie śliwki.
+    > Kto dał Tomkowi śliwki?
+    < Ola.
+    > Ile śliwek ma Ola?
+    < Trzy.
+  ask:
+    - q: "A Tomek?"
+      expect: ["Pięć", "5"]
+      reject: ["Trzy", "Dwie", "3", "2"]
+
+- id: thread_count_correct
+  skill: thread
+  checks: "a correction that asks how many again, of the one who ate some"
+  related: [followup, conversation]
+  novelty: "train asks how many of each holder in full"
+  text: |-
+    Anna miała trzy gruszki, a Szymon sześć. Szymon zjadł dwie gruszki.
+    > Kto zjadł gruszki?
+    < Szymon.
+    > Ile gruszek ma Anna?
+    < Trzy.
+  ask:
+    - q: "Nie, chodziło mi o Szymona."
+      expect: ["Cztery", "4"]
+      reject: ["Trzy", "Sześć", "3", "6"]

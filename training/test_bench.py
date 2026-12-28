@@ -1,13 +1,14 @@
 """python -m unittest training.test_bench
 
 The chat bench asks each case as the turns it writes, split as training
-splits a record: a case with a question keeps its text and question as
-one user turn, and a case written as turns is asked in those turns."""
+splits a record. The first question shares a turn with its text.
+Follow-up questions keep the previous user and assistant turns."""
 
 from __future__ import annotations
 
 import unittest
 
+from nsm.chat import prompt_of
 from training import bench
 
 
@@ -25,9 +26,18 @@ class ChatTurns(unittest.TestCase):
 
     def test_a_question_and_its_text_are_one_turn(self) -> None:
         for item in self.items.values():
-            if item["question"]:
+            if item["question"] and "\n< " not in item["text"]:
                 self.assertEqual(bench.chat_messages(item),
                                  [{"role": "user", "content": f"{item['text']}\n{item['question']}"}])
+
+    def test_follow_up_questions_keep_their_history(self) -> None:
+        follow_ups = [item for item in self.items.values() if item["question"] and "\n< " in item["text"]]
+        self.assertTrue(follow_ups)
+        for item in follow_ups:
+            messages = bench.chat_messages(item)
+            self.assertEqual(messages[-1], {"role": "user", "content": item["question"]})
+            self.assertEqual(messages[-2]["role"], "assistant")
+            self.assertEqual(prompt_of(messages), item["prompt"])
 
     def test_a_chat_case_is_asked_in_its_turns(self) -> None:
         item = self.items["en.chat_what_did_i_ask|None"]

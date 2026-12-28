@@ -1,10 +1,10 @@
-# Qwen3-style decoder, size L (about 36M parameters), the recipe of qwen3-m-c-e10 one size
+# Value + Gated Attention decoder, size L (about 36M parameters), the recipe of qwen3-m-c-e10 one size
 # up: variant C of docs/proposals/chat.md §8, 10 epochs, no skills recipe. Lever L3 of
 # docs/proposals/dialogue.md: does room, not data, hold the chat models back?
 name = "qwen3-l-c-e10"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 512
 layers = 10
 heads = 8
@@ -16,7 +16,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
 layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
 
@@ -36,3 +36,10 @@ eval_every = 2             # epochs between evaluations; the last two epochs alw
 [chat]
 enabled = true            # then a chat phase: chat layout only, loss on assistant turns
 share = 0.05              # of the main phase's steps
+instruction_rate = 0.5    # only in the short refinement below; zero skips it entirely
+
+[chat.refinement]
+steps = 96
+batch = 8
+lr = 6e-5
+replay_per_language = 2400

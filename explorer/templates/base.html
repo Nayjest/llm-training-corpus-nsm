@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% endblock %} · nsm explorer</title>
 <style>
   body { font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 0 1.2rem 2rem; color: #222; }
@@ -40,16 +41,43 @@
   .langswitch a.on { background: #16232e; color: #fff; border-color: #16232e; font-weight: bold; }
   .badge { display: inline-block; border: 1px solid #b9c4d4; border-radius: 999px; padding: .15em .7em; margin-right: .3em; background: #eef3ff; font-size: 13px; }
 </style>
+<link rel="stylesheet" href="/static/explorer.css">
 {% block head %}{% endblock %}
 </head>
 <body>
-<nav>
-  <b>nsm explorer</b>
-  {% for url, name in [("/", "Datasets"), ("/generate", "Generate"), ("/packs", "Packs"),
-                       ("/grammar", "Grammar"), ("/concepts", "Concepts"), ("/checks", "Checks"), ("/dictionary", "Dictionary"), ("/graph", "Graph")] %}
-  <a href="{{ url }}"{% if request.url.path == url or (url == "/graph" and request.url.path.startswith("/graph/")) %} class="on"{% endif %}>{{ name }}</a>
+{% set section = request.url.path.split('/')[1] %}
+{% if section in ['civilization_books', 'civilisation_books', 'vocabulary'] %}{% set section = 'books' %}{% endif %}
+{% if section == 'read' %}{% set section = 'guide' %}{% endif %}
+{% set tools = [('releases','Release changes'),('dependencies','Concept map'),('learn','Scenario workshop'),('answers','Model answers')] %}
+{% set in_guide = section in ['guide','releases','dependencies','learn','answers'] %}
+{% if in_guide %}{% set section = 'guide' %}{% endif %}
+<nav class="main-nav" aria-label="Explorer">
+  <a class="brand" href="/guide"><b>nsm explorer</b></a>
+  {% for url, name in [("/guide", "Guide"), ("/", "Datasets"), ("/books", "Books"),
+                       ("/generate", "Generate"), ("/packs", "Packs"), ("/grammar", "Grammar"),
+                       ("/concepts", "Concepts"), ("/dictionary", "Dictionary"), ("/graph", "Graph"),
+                       ("/checks", "Checks"), ("/bench", "Bench"), ("/training", "Training")] %}
+  <a href="{{ url }}"{% if '/' + section == url %} class="on" aria-current="page"{% endif %}>{{ name }}</a>
   {% endfor %}
 </nav>
+{% if in_guide %}
+<div class="wrap tags tool-nav">
+  {% for path, label in tools %}<a href="/{{ path }}"{% if request.url.path == '/' + path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</div>
+{% endif %}
+{% set references = {
+  "generate": [("architecture","Architecture"), ("questions","World and questions")],
+  "packs": [("scenarios","Scenarios and packs"), ("catalogue","Scenario catalogue"), ("extending","Extending")],
+  "grammar": [("rendering","Rendering"), ("languages","Language files")],
+  "concepts": [("concepts","Concepts and levels"), ("extending","Extending")],
+  "dictionary": [("languages","Languages and the dictionary"), ("concepts","Concepts")],
+  "checks": [("verification","Verification"), ("extending","Extending")]
+} %}
+{% if section in references %}
+<div class="refs">Read
+  {% for path, title in references[section] %}<a href="/read/docs/{{ path }}.md">{{ title }}</a>{% endfor %}
+</div>
+{% endif %}
 {% block body %}{% endblock %}
 <script>
   // a link to a collapsed block (#action-hide) should show it open

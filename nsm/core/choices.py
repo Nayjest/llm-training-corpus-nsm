@@ -1,0 +1,127 @@
+"""Fresh questions about names, numbers and answer labels for chat training."""
+
+from collections.abc import Callable
+import hashlib
+import random
+
+from nsm.chat import corpus_of
+from nsm.core.realize import Language
+
+
+def names_of(lang: Language) -> tuple[str, ...]:
+    """Keep #471's slot order for the pair hash, including names a draw can reject."""
+    return tuple(dict.fromkeys(n["name"] for n in lang.names))
+
+
+def held_out(kind: str, a: int, b: int) -> bool:
+    """Keep both orders, targets, output forms and translations together."""
+    prefix = "letter-routing" if kind == "number" else "people-routing"
+    key = f"{prefix}:{min(a, b)}:{max(a, b)}"
+    return hashlib.sha256(key.encode()).digest()[0] < 32
+
+
+def text_of(prompt: str, answer: str) -> str:
+    return corpus_of([dict(role="user", content=prompt), dict(role="assistant", content=answer)])
+
+
+def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[str, str], bool]):
+    """Retry a rejected draw in its original language, task and answer position."""
+    rng = random.Random(f"chat-instructions-v2:{seed}")
+    if not languages:
+        raise ValueError("at least one language is required")
+    forms = {lang.code: lang.choices for lang in languages}
+    names = {lang.code: names_of(lang) for lang in languages}
+    # Match the output to the instruction. A majority of label targets teaches
+    # a shortcut: always answer A/B whenever options appear, even for name requests.
+    # Calibrated on the four-language L runs and the six-language book run (#471,
+    # F40). The book run needed more label examples to retain name-to-letter accuracy.
+    lookup = "find_letter" if len(names) == 6 else "find_name"
+    tasks = ["repeat", "fact_letter", "find_number", lookup] + ["find_name"] * 2 + ["fact_name"] * 2
+    order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]
+    seen = set()
+    while True:
+        rng.shuffle(order)
+        for lang, task, side in order:
+            f = forms[lang]
+            numeric = task in ("find_number", "repeat")
+            kind = "number" if numeric else "name"
+            for _ in range(1000):
+                a, b = rng.sample(range(10, 10000) if numeric else range(len(names[lang])), 2)
+                if held_out(kind, a, b) != testing:
+                    continue
+                values = (str(a), str(b)) if numeric else (names[lang][a], names[lang][b])
+                label, target = "AB"[side], values[side]
+                options = f"A. {values[0]}\nB. {values[1]}"
+                if task == "repeat":
+                    prompt = options + "\n" + rng.choice(f["repeat"]).format(x=label)
+                    answer = label
+                else:
+                    if task.startswith("fact"):
+                        actions = rng.sample(range(len(f["fact"])), 2)
+                        facts = [f["fact"][i].format(x=x) for i, x in zip(actions, values)]
+                        rng.shuffle(facts)
+                        body = " ".join(facts + [f["ask"][actions[side]]])
+                        by_letter = task == "fact_letter"
+                    else:
+                        body = rng.choice(f["find"]).format(x=target)
+                        by_letter = task == "find_letter"
+                    answer = label if by_letter else target
+                    suffix = rng.choice(f["letter" if by_letter else kind])
+                    pieces = [body]
+                    if by_letter or task.startswith("find") or rng.choice((True, False)):
+                        pieces.insert(rng.randrange(2), options)
+                    prompt = "\n".join(pieces + [suffix])
+                answer += "."
+                if prompt in seen or (not testing and not accept(lang, text_of(prompt, answer))):
+                    continue
+                seen.add(prompt)
+                yield lang, task, prompt, answer
+                break
+            else:
+                raise ValueError(f"exhausted unique {lang}/{task} instructions")
+
+
+def read_answer(lang: Language, prompt: str) -> str:
+    """Reconstruct the answer from the user's words alone, including its requested form."""
+    table = lang.choices
+    names = names_of(lang)
+    lines = prompt.splitlines()
+    if len(lines) < 2:
+        raise ValueError("missing question or instruction")
+    request = lines.pop()
+    options = {}
+    if any(line.startswith(("A. ", "B. ")) for line in lines):
+        at = next(i for i, line in enumerate(lines) if line.startswith(("A. ", "B. ")))
+        a, b = lines[at:at+2]
+        if not a.startswith("A. ") or not b.startswith("B. ") or a[3:] == b[3:]:
+            raise ValueError("two different options required")
+        options = {"A": a[3:], "B": b[3:]}
+        if not (all(x.isdecimal() for x in options.values()) or
+                all(x in names for x in options.values())):
+            raise ValueError("expected two names or two numbers")
+        del lines[at:at+2]
+    if not lines:
+        label, = (key for key in options if any(t.format(x=key) == request for t in table["repeat"]))
+        return label + "."
+
+    body, = lines
+    found = [x for x in options.values() if any(t.format(x=x) == body for t in table["find"])]
+    if not found:
+        first, second, question = body.split(". ", 2)
+        facts = {}
+        for sentence in (first, second):
+            predicate, = (i for i, t in enumerate(table["fact"]) if (sentence + ".").endswith(t[3:]))
+            actor = (sentence + ".").removesuffix(table["fact"][predicate][3:])
+            if predicate in facts or actor in facts.values() or actor not in names:
+                raise ValueError("two people and two different actions required")
+            facts[predicate] = actor
+        if options and set(options.values()) != set(facts.values()):
+            raise ValueError("the choices must be the two people in the text")
+        found = [actor for i, actor in facts.items() if table["ask"][i] == question]
+    target, = found
+    if request in table["letter"]:
+        label, = (key for key, value in options.items() if value == target)
+        return label + "."
+    if request not in table["number" if target.isdecimal() else "name"]:
+        raise ValueError("unknown or mismatched answer format")
+    return target + "."

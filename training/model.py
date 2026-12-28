@@ -1,9 +1,4 @@
-"""The model a config names: a Qwen3-style decoder from transformers, randomly initialised.
-
-Pre-norm RMSNorm, QK-norm, rotary positions, SwiGLU, no biases, tied
-input and output embeddings. New training packs the projections. Exports
-remain ordinary Transformers Qwen3 checkpoints.
-"""
+"""Build the Value + Gated decoder and preserve historical Qwen3 checkpoints."""
 
 from __future__ import annotations
 
@@ -11,14 +6,30 @@ import math
 from pathlib import Path
 
 import torch
-from transformers import Qwen3Config, Qwen3ForCausalLM
+from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
 from training.common import backend
+from training.value_gated import ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
+
+# Install the local implementation for both local and Hub inference. Include
+# the standalone definition in new exports for readers without this package.
+AutoConfig.register(ValueGatedConfig.model_type, ValueGatedConfig, exist_ok=True)
+AutoModelForCausalLM.register(ValueGatedConfig, ValueGatedForCausalLM, exist_ok=True)
+ValueGatedConfig.register_for_auto_class()
+ValueGatedForCausalLM.register_for_auto_class("AutoModelForCausalLM")
+
+Decoder = ValueGatedForCausalLM | Qwen3ForCausalLM
+
+
+def load_model(where, **kwargs):
+    """Use the checkpoint's model type and installed code, including for Hub subfolders."""
+    return AutoModelForCausalLM.from_pretrained(where, trust_remote_code=False, **kwargs)
 
 
 def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
+    """Native initialization shared by both architectures, as in the paired trials."""
     m = cfg["model"]
-    if m["arch"] != "qwen3":
+    if m["arch"] not in ("value_gated", "qwen3"):
         raise SystemExit(f"unknown architecture {m['arch']!r}")
     return Qwen3Config(
         vocab_size=vocab, hidden_size=m["hidden_size"], num_hidden_layers=m["layers"],
@@ -30,17 +41,25 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
         pad_token_id=eos, attn_implementation="sdpa")
 
 
-def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
+def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     torch.manual_seed(seed)
     model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
+    if cfg["model"]["arch"] == "value_gated":
+        model = from_qwen3(model)
     return prepare(model, cfg["model"])
 
 
-def prepare(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> Qwen3ForCausalLM:
-    """Set up a native initialization or exported checkpoint before creating AdamW."""
-    layout = backend(m, historical=from_export)
+def prepare(model: Decoder, m: dict, *, from_export: bool = False) -> Decoder:
+    """Validate the architecture before attaching a readout or restoring AdamW."""
+    gated = isinstance(model, ValueGatedForCausalLM)
+    arch = "value_gated" if gated else "qwen3"
+    if m.get("arch", "qwen3") != arch:
+        raise ValueError(f"model.arch does not match the {arch} checkpoint")
+    layout = backend(m, historical=from_export and not gated)
+    if gated and layout != "packed":
+        raise ValueError("Value + Gated Attention requires the packed layout")
     scale_readout(model, m, from_export=from_export)
-    if layout == "packed":
+    if not gated and layout == "packed":
         from training.packed import pack
         return pack(model)
     return model
@@ -53,7 +72,7 @@ def logit_scale(m: dict) -> float:
     return float(scale)
 
 
-def scale_readout(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> None:
+def scale_readout(model: Decoder, m: dict, *, from_export: bool = False) -> None:
     """Keep the original trainable RMSNorm gain and apply a fixed multiplier after it."""
     scale = logit_scale(m)
     if scale == 1.0:
@@ -68,8 +87,8 @@ def scale_readout(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False
     model.training_logit_scale = scale
 
 
-def export(model: Qwen3ForCausalLM, path: Path) -> None:
-    """Fold the scale into a native Qwen3 checkpoint without changing the live model or last.pt."""
+def export(model: Decoder, path: Path) -> None:
+    """Fold the scale into the exported checkpoint without changing the live model or last.pt."""
     from training.packed import PackedForCausalLM, unpack
     if isinstance(model, PackedForCausalLM):
         model = unpack(model)

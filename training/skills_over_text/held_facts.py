@@ -72,7 +72,7 @@ def asked(langs: list[str], tok) -> list[dict]:
 
 
 def main() -> None:
-    from transformers import Qwen3ForCausalLM
+    from training.model import load_model
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("runs", nargs="+")
@@ -83,7 +83,7 @@ def main() -> None:
         info = read_json(RUNS / run / "run.json")
         tok = tokenizer.load(info["tokenizer"]["name"])
         eos, stop = data.eos_id(tok), tok.token_to_id(END)
-        model = Qwen3ForCausalLM.from_pretrained(CHECKPOINTS / run / a.weights).cuda()
+        model = load_model(CHECKPOINTS / run / a.weights).cuda()
         langs = info["config"]["data"]["languages"]
         facts = asked(langs, tok)
         rows, totals = [], {}

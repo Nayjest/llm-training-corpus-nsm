@@ -66,8 +66,13 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
     ring = {k: i + 1 for i, k in enumerate(rings)}
     top = rings[-1]
     cells: dict[tuple[str, float], list[str]] = defaultdict(list)
+    # the cards written by hand: the book senses' 2,500 dots would bury them
+    # (nsm/lexicon/senses.yaml; the tables count them)
+    from nsm.lexicon import senses
+    book = senses.network()
     for card in concepts.cards.values():
-        cells[card.area, concepts.levels[card.id]].append(card.id)
+        if card.id not in book:
+            cells[card.area, concepts.levels[card.id]].append(card.id)
     order = {"said": 0, "explained": 1, "planned": 2}
     for key, ids in cells.items():
         ids.sort(key=lambda c: (order[_status(c, concepts, use)], c))

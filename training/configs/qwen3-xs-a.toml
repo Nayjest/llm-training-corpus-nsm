@@ -1,10 +1,10 @@
 # The proposal's §8 experiment, variant A, size XS: see qwen3-3xs-a.
-# Qwen3-style decoder, size XS (4.5M parameters): S made smaller,
+# Value + Gated Attention decoder, size XS (4.5M parameters): S made smaller,
 # trained the same way, to find how small a model can be: see training/paper/README.md.
 name = "qwen3-xs-a"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 192
 layers = 6
 heads = 3
@@ -16,7 +16,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192
 layouts = { corpus = 1.0 }
 

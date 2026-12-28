@@ -1,4 +1,4 @@
-# Qwen3-style decoder, size S, the general-purpose chat model: variant C of
+# Value + Gated Attention decoder, size S, the general-purpose chat model: variant C of
 # docs/proposals/chat.md §8 (the layouts mixed through training, then a short chat
 # phase) with the main model's skills recipe (qwen3-s, F27): 30 epochs of text and the
 # skills of nsm.core.symbolic on top, 128,000 records each, under the strict gate, in
@@ -8,7 +8,7 @@
 name = "qwen3-s-c"
 
 [model]
-arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+arch = "value_gated"
 hidden_size = 256
 layers = 8
 heads = 4
@@ -20,7 +20,7 @@ rope_theta = 10000.0
 tie_embeddings = true
 
 [data]
-languages = ["en", "es", "pl", "uk"]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
 vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
 layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }  # each record's layout, drawn per epoch; a skill row chat or corpus, half each
 weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release

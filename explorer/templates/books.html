@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_guide.html" import books_nav %}
+{% block title %}Civilization books{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Reading collection</div>
+  <h1>Civilization books</h1>
+  {{ books_nav() }}
+  {% if not source %}
+  <p>No edition index in this checkout. Look for <code>civilization_books/quality/catalog.tsv</code>
+    or <code>civilization_books/revision/combined.jsonl</code>.</p>
+  {% else %}
+  <p class="intro">Only Training supplies text to the sampler. Evaluation keeps whole works aside for scoring.
+    Historical, Extended and Study are separate collections. Catalog-only entries contribute no text.</p>
+  <form class="filters" action="/books">
+    <input type="search" name="q" value="{{ q }}" placeholder="Title, author, translator, ID, license…" aria-label="Search editions">
+    <select name="lang" aria-label="Book language">
+      <option value="">All languages</option>
+      {% for code in languages %}<option{% if lang == code %} selected{% endif %}>{{ code }}</option>{% endfor %}
+    </select>
+    <select name="group" aria-label="Collection">
+      <option value="">All collections</option>
+      {% for key, label in groups.items() %}<option value="{{ key }}"{% if group == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button>Filter</button><a href="/books">Reset</a>
+  </form>
+  <div class="stats">
+    <div><b>{{ total }}</b>matching entries</div>
+    <div><b>{{ texts }}</b>texts</div>
+    <div><b>{{ works }}</b>works with text</div>
+    <div><b>{{ "{:,}".format(words) }}</b>words in texts</div>
+    <div><b>{{ total - texts }}</b>catalog only</div>
+  </div>
+  {% macro cell(code, key, count) -%}
+    {% if count %}<a href="/books?{{ dict(lang=code, group=key, q=q)|urlencode }}"
+      aria-label="{{ code or 'All languages' }} · {{ groups.get(key, 'All collections') }} · {{ count }}"
+      {% if code and key %}style="--share:{{ 100 * count / by_language[code] }}%" title="{{ '%.1f'|format(100 * count / by_language[code]) }}% of {{ code }} entries"{% endif %}
+      {% if code == lang and key == group %}aria-current="true"{% endif %}>{{ count }}</a>{% else %}—{% endif %}
+  {%- endmacro %}
+  <details{% if not (lang or group or page > 1) %} open{% endif %}>
+    <summary><b>Browse by language and collection</b> <span class="muted">· bars show each share of the row · select a count{% if q %} within this search{% endif %}</span></summary>
+    <div class="scroll">
+      <table class="data matrix">
+        <thead><tr><th>Language</th>{% for label in groups.values() %}<th>{{ label }}</th>{% endfor %}<th>All</th></tr></thead>
+        <tbody>
+        {% for code in languages %}
+        <tr><th scope="row">{{ code|upper }}</th>
+          {% for key in groups %}<td>{{ cell(code, key, matrix[code, key]) }}</td>{% endfor %}
+          <td>{{ cell(code, '', by_language[code]) }}</td></tr>
+        {% endfor %}
+        <tr><th scope="row">All</th>{% for key in groups %}<td>{{ cell('', key, totals[key]) }}</td>{% endfor %}
+          <td>{{ cell('', '', pool) }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% macro pager() %}
+  <div class="pager">
+    <b>Edition index · {{ total }}</b>
+    {% if pages > 1 %}<div class="actions">
+      {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page-1) }}">← Previous</a>{% endif %}
+      <span>Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a href="{{ request.url.include_query_params(page=page+1) }}">Next →</a>{% endif %}
+    </div>{% endif %}
+  </div>
+  {% endmacro %}
+  {{ pager() }}
+  {% if rows %}
+  <div class="scroll">
+    <table class="data">
+      <thead><tr><th>Title and author</th><th>Lang</th><th>Collection</th><th class="num hide-small">Words</th><th class="hide-small">License label</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="/books/{{ r.document_id|urlencode }}"><b>{{ r.title }}</b></a><br>
+            <span class="muted">{{ r.author or "Unknown author" }}{% if r.publication_year %} · {{ r.publication_year }}{% endif %}</span></td>
+        <td>{{ r.language }}</td>
+        <td><span class="set {{ r.distribution }}">{{ groups[r.distribution] }}</span></td>
+        <td class="num hide-small">{{ "{:,}".format(r.words) if r.distribution != "catalog" else "—" }}</td>
+        <td class="hide-small">{{ r.license }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}{{ pager() }}{% endif %}
+  {% else %}<p>No matching editions. <a href="/books">Clear filters</a></p>{% endif %}
+  <p class="muted">Source · <code>civilization_books/{{ source }}</code> · Works are counted by <code>work_id</code> across editions and translations.</p>
+  {% endif %}
+</main>
+{% endblock %}
