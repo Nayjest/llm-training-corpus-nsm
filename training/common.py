@@ -42,10 +42,23 @@ def backend(model: dict, *, historical: bool = False) -> str:
     return name
 
 
+def instruction_rate(cfg: dict) -> float:
+    """Fraction of NSM chat rows to try filling with an extra instruction."""
+    chat = cfg.get("chat") or {}
+    rate = chat.get("instruction_rate", 0)
+    if type(rate) not in (int, float) or not 0 <= rate <= 1:
+        raise ValueError("chat.instruction_rate must be a number in [0, 1]")
+    if rate and not chat.get("enabled"):
+        raise ValueError("chat.instruction_rate requires chat.enabled")
+    return float(rate)
+
+
 def run_name(cfg: dict) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
     name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    if rate := instruction_rate(cfg):
+        name += f"-instructions{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
     return name + ("-packed" if "backend" in model and backend(model) == "packed" else "")
@@ -119,7 +132,7 @@ def git() -> dict:
     def out(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True,
                               encoding="utf-8").stdout
-    diff = out("diff", "HEAD", "--", "training/*.py", "training/configs", "nsm")
+    diff = out("diff", "HEAD", "--", "training/*.py", "training/instructions.json", "training/configs", "nsm")
     return {"commit": out("rev-parse", "HEAD").strip(), "branch": out("branch", "--show-current").strip(),
             "dirty": bool(diff), "diff": diff}
 

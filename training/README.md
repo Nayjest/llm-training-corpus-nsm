@@ -555,6 +555,40 @@ The grounding questions passed, by kind, in each seed:
 - **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
 - **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
 
+### Fresh instructions in the chat phase
+
+Set `instruction_rate = 0.5` under an enabled `[chat]`, or pass the
+same rate on the command line. The default is zero. The normal trainer
+and a separate chat phase use the same generator and loss mask.
+
+```sh
+python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2 --instruction-rate 0.5
+python -m training.chat_phase <run> --steps 96 --batch 8 --lr 0.00006 --replay-per-language 2400 --instruction-rate 0.5
+```
+
+The second command starts from a completed local model. Use the same
+dataset version and tokenizer as the source run. For a matched replay
+control change only the rate to zero. The batch and replay overrides
+are optional. The latter samples training records without replacement
+per language, before the usual chat sampling and packing.
+
+The rate limits the fraction of NSM rows that can receive an extra
+conversation, one per row. Rows with more free space go first. If a
+complete conversation and separator cannot fit, that draw is skipped.
+All existing tokens, masks, symbolic skill rows and the step budget are
+preserved. The extra supervised targets change the gradients. Check
+`dataset.chat_instructions` in the run metadata for the realized counts
+by task and language, tokens inserted and supervised answer tokens.
+
+The generator cycles through all configured languages, five tasks
+and both answer positions in shuffled order. It draws numbers, names
+and actions, changes the question and choice order, and varies whether
+the requested output is the content or its label. Each prompt occurs
+at most once in a phase. A canonical pair hash holds out both orders
+and both targets together. A fixed seed reproduces the draws.
+The [wordings](instructions.json) cover de, en, es, fr, pl and uk.
+Only the languages of the source model are used.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
