@@ -1935,16 +1935,21 @@ class Language:
             return found
         return found[zlib.crc32(repr(q.about).encode("utf-8")) % len(found)]
 
+    def _other_one(self, q: Question) -> bool:
+        """Whether «А друга?» asks this follow-up, else its usual wording
+        does: half and half, drawn by what it asks of."""
+        return zlib.crc32(f"where_other:{q.about!r}".encode("utf-8")) % 2 == 0
+
     def bare_lines(self) -> tuple[set[str], re.Pattern]:
         """Every bare follow-up a record may ask, as its line: the fixed
-        ones, and a pattern for «А книжка?»."""
-        fixed = {f"> {v}" for what in ("why", "next", "when")
-                 for v in ([self.questions[f"{what}_bare"]] if isinstance(self.questions[f"{what}_bare"], str)
-                           else self.questions[f"{what}_bare"])}
-        found = self.questions["where_bare"]
-        where = re.compile("(?:" + "|".join(
-            "> " + re.escape(t).replace(re.escape("{theme}"), ".+").replace(re.escape("{theme_obj}"), ".+")
-            for t in ([found] if isinstance(found, str) else found)) + ")")
+        ones («Чому?», «А друга?»), and a pattern for «А книжка?» and «А в
+        Остапа?»."""
+        listed = lambda found: [found] if isinstance(found, str) else list(found)
+        fixed = {f"> {v}" for what in ("why", "next", "when") for v in listed(self.questions[f"{what}_bare"])}
+        other = self.questions.get("where_other", [])
+        fixed |= {f"> {v}" for v in (listed(other) if not isinstance(other, dict) else other.values())}
+        found = listed(self.questions["where_bare"]) + listed(self.questions.get("how_many_bare", []))
+        where = re.compile("(?:" + "|".join("> " + re.sub(r"\\\{[^}]*\\\}", ".+", re.escape(t)) for t in found) + ")")
         return fixed, where
 
     def yesno_forms(self, prop: Prop) -> set[str]:
@@ -1995,11 +2000,18 @@ class Language:
                           cl=self.pronoun(theme, "cl")))
             # «А книжка?» after «Де квітка?», or the user correcting it: «Ні, я про книжку.»
             asked = "where_bare" if q.bare else "where"
+            if q.alike and "where_other" in self.questions and self._other_one(q):
+                # the other of two things of one kind: «А друга?», by the thing's gender
+                other = self.questions["where_other"]
+                gender = self.objects[theme.object]["gender"]
+                return capitalized(other if isinstance(other, str) else other[gender]), capitalized(answer) + "."
             return (capitalized(self._form(asked, q.about).format(theme=self.noun(theme, "nom"),
                                                                   theme_obj=self.noun(theme, "obj"))),
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
             key = "how_many_at" if "place" in q.about.args else "how_many"
+            # of the second person, right after the first: «А в Остапа?», «Ні, я про Остапа.»
+            key = "how_many_bare" if q.bare and "how_many_bare" in self.questions else key
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"

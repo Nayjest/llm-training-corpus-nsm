@@ -45,7 +45,10 @@ event after that one, «А потім?» or «Що було далі?»; when of
 just told, «А коли? — Уранці», where the text says two parts of the
 day; after "where is the cucumber", where the second thing is, «А
 яблуко? — У сумці», or the user correcting what they asked of, «Ні, я
-про яблуко.» (lever L4). Each bare question has two wordings, «Чому?» and
+про яблуко.» (lever L4); of the second of two things of one kind, half
+of them «А друга?» — «У кошику»; after "how many" of one person, of the
+other one who has the same thing, «А в Остапа?» or «Ні, я про Остапа.».
+Each bare question has two wordings, «Чому?» and
 «А чому?» among them. The main questions have several too (lever L1 of
 the [dialogue proposal](proposals/dialogue.md)): «Де книжка?», «Де зараз
 книжка?», «Цікаво, де книжка?», «Підкажи, де книжка.»; each question takes

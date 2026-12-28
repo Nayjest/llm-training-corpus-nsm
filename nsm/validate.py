@@ -892,7 +892,8 @@ def _bare_follows(lang: Language, out: str) -> bool:
     """Every bare follow-up of a record comes right after the question it
     follows and its answer, in whatever form the record is laid out:
     «Чому?» after «how does X feel», «А потім?» and «А коли?» after «what
-    happened next» or «А потім?», «А книжка?» after a «where»."""
+    happened next» or «А потім?», «А книжка?» or «А друга?» after a
+    «where», «А в Остапа?» after a «how many»."""
     def pattern(found: str | list[str], slot: str) -> re.Pattern:
         """Any of a form's wordings (`Language._form`), its slot anything."""
         return re.compile("(?:" + "|".join("> " + re.escape(t.replace("{theme_obj}", "{theme}")).replace(
@@ -907,10 +908,35 @@ def _bare_follows(lang: Language, out: str) -> bool:
     feel = pattern(g["feel"], "{who}")
     next_ = re.compile("> .+?" + r"\.?" + re.escape(g["next"].split("{clause}", 1)[1].lstrip(".")))
     where, where_bare = pattern(g["where"], "{theme}"), pattern(g["where_bare"], "{theme}")
+    other = g.get("where_other", [])
+    other = listed(list(other.values()) if isinstance(other, dict) else other)
+
+    def loose(found) -> re.Pattern:
+        """Any of a form's wordings, every slot anything, and a word of
+        one or two letters after the first any short word: euphony makes
+        «в Олі» «у Сергія»."""
+        def one(t: str) -> str:
+            out, first = [], True
+            for part in re.split(r"(\{[^}]*\})", t):
+                if part.startswith("{"):
+                    out.append(".+")
+                    continue
+                for x in re.split(r"(\w+)", part):
+                    short = re.fullmatch(r"\w{1,2}", x) and not first
+                    first = first and not re.fullmatch(r"\w+", x)
+                    out.append(r"\w{1,3}" if short else re.escape(x))
+            return "> " + "".join(out)
+        return re.compile("(?:" + "|".join(one(t) for t in ([found] if isinstance(found, str) else found)) + ")")
+
+    many = loose(g["how_many"]) if "how_many_bare" in g else None
+    many_bare = loose(g["how_many_bare"]) if "how_many_bare" in g else None
     lines = out.split("\n")
     for k, line in enumerate(lines):
+        # «А в Ганни?» reads as «А книжка?» too: either question may lead to it
+        places = [where, where_bare] if where_bare.fullmatch(line) or line in other else []
+        counts = [many, many_bare] if many_bare is not None and many_bare.fullmatch(line) else []
         leads = (([feel] if line in why else [next_] if line in after | when else [])
-                 or ([where, where_bare] if where_bare.fullmatch(line) else None))
+                 or places + counts or None)
         if leads is None:
             continue
         lead = lines[k - 2] if k >= 2 else ""
@@ -5362,6 +5388,13 @@ def conversing(lang: Language) -> list[str]:
     # a question at the end may go back to
     texts = {roster.plain(lang, told): r for kind in ("followup", "unknown") for r, told in pools[kind]}
     knowns = [(roster.plain(lang, told), r) for r, told in pools["known"]]
+    # a story told without one question, kept for the end: its lines, and
+    # the whole story they stand for, by the question and its answer
+    stories: dict[tuple[str, ...], list[tuple[str, str]]] = {}
+    for s, told in pools["story"]:
+        for shown, moved in conversation_records.story_splits(marked, s):
+            stories.setdefault(tuple(roster.plain(lang, x) for x in moved), []).append(
+                (roster.plain(lang, "\n".join(shown)), roster.plain(lang, told)))
     capital_asks = {asked: (which, n) for which in C.CAPITALS
                     for n, (asked, _) in enumerate(lang.conversation.get("capital", {}).get(which, []))}
     of: dict[str, str] = {}
@@ -5411,7 +5444,16 @@ def conversing(lang: Language) -> list[str]:
                 found.append(f"conversation: which capital came first or last answered otherwise: «{text}»")
             lines = lines[:-2]
         # a fact of the chat's text asked again at the end, two topics on
-        if c.back >= 0 and len(lines) > 2:
+        kept = next(((shown_story, whole) for shown_story, whole in stories.get(tuple(lines[-2:]), [])
+                     if f"\n{shown_story}\n" in "\n" + "\n".join(lines[:-2]) + "\n"), None)
+        if c.back >= 0 and len(lines) > 2 and kept is not None:
+            # a story's question kept for the end: the story, two topics or more before it
+            shown_story, whole = kept
+            joined = "\n".join(lines[:-2])
+            if joined[joined.find(shown_story) + len(shown_story):].count("\n> ") < 2:
+                found.append(f"conversation: a story asked again with fewer than two topics after it: «{text}»")
+            lines = joined.replace(shown_story, whole, 1).split("\n")
+        elif c.back >= 0 and len(lines) > 2:
             joined = "\n".join(lines[:-2])
             back = [(told, r) for told, r in texts.items() if f"\n{told}\n" in f"\n{joined}\n"]
             fits = [told for told, r in back for n in range(len(r.facts))
