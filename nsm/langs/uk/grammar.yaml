@@ -343,6 +343,9 @@
     season_after: "Яка пора року настає після {season:gen}?"
     season_before: "Яка пора року буває перед {season:ins}?"
     how_many: ["Скільки днів у тижні?", "Скільки місяців у році?", "Скільки є пір року?"]
+    # `how_many` followed by which they are; `and` joins all of them
+    which: ["Які це?", "Які саме?", "Назви їх."]
+    and: і
   # Explanation records (core/explain.py): `starts` begins a sentence
   # with a time or a state, `clauses` says a state or an effect, `asks`
   # says one in question order where the language needs it; `rule` is a
@@ -3604,6 +3607,13 @@
     human: ["Ти людина?", "Ти справжня людина?", "Я говорю з людиною?"]
     no_name: ["У мене немає імені: я програма.", "Я програма, і в мене немає імені.", "Я програма, тому не маю імені."]
     not_human: ["Ні, я програма.", "Ні, я не людина, а програма.", "Ні, ти говориш із програмою."]
+    # which languages it speaks, and the plain answer: every language of
+    # the corpus, as this one names them after `speaks`, its own first;
+    # `and` joins the last
+    languages: ["Якими мовами ти говориш?", "Які мови ти знаєш?", "Якими мовами ти розмовляєш?"]
+    speaks: ["Я говорю {list}.", "Я розмовляю {list}.", "Говорю {list}."]
+    tongues: {uk: українською, en: англійською, es: іспанською, pl: польською, de: німецькою, fr: французькою}
+    and: і
     does:
       - Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії.
       - Я можу відповісти на запитання про текст, порахувати, сказати, котра година чи який день тижня, пояснити слово, назвати столицю країни або розповісти історію.

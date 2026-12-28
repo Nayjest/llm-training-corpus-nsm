@@ -424,6 +424,9 @@
     season_after: "Welche Jahreszeit kommt nach {season:dat}?"
     season_before: "Welche Jahreszeit kommt vor {season:dat}?"
     how_many: ["Wie viele Tage hat eine Woche?", "Wie viele Monate hat ein Jahr?", "Wie viele Jahreszeiten gibt es?"]
+    # `how_many` followed by which they are; `and` joins all of them
+    which: ["Welche?", "Welche sind das?", "Zähl sie auf."]
+    and: und
   # Explanation records (core/explain.py): `starts` begins a sentence
   # with a time or a state, `clauses` says a state or an effect, `asks`
   # says one in question order where the language needs it; `rule` is a
@@ -3800,6 +3803,13 @@
     human: ["Bist du ein Mensch?", "Bist du ein echter Mensch?", "Spreche ich mit einem Menschen?"]
     no_name: ["Ich habe keinen Namen: Ich bin ein Programm.", "Ich bin ein Programm und habe keinen Namen.", "Ich bin ein Programm, deshalb habe ich keinen Namen."]
     not_human: ["Nein, ich bin ein Programm.", "Nein, ich bin kein Mensch, sondern ein Programm.", "Nein, du sprichst mit einem Programm."]
+    # which languages it speaks, and the plain answer: every language of
+    # the corpus, as this one names them after `speaks`, its own first;
+    # `and` joins the last
+    languages: ["Welche Sprachen sprichst du?", "Welche Sprachen kannst du?", "Welche Sprachen verstehst du?"]
+    speaks: ["Ich spreche {list}.", "Ich kann {list}.", "Ich verstehe und spreche {list}."]
+    tongues: {de: Deutsch, en: Englisch, uk: Ukrainisch, pl: Polnisch, es: Spanisch, fr: Französisch}
+    and: und
     does:
       - Ich beantworte Fragen zu einem Text, rechne, sage die Uhrzeit und den Tag, erkläre, was Wörter bedeuten, kenne die Hauptstädte der Länder und erzähle Geschichten.
       - Ich kann Fragen zu einem Text beantworten, rechnen, die Uhrzeit oder den Wochentag sagen, ein Wort erklären, die Hauptstadt eines Landes nennen oder eine Geschichte erzählen.

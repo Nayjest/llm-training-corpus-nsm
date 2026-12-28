@@ -8,6 +8,10 @@
     < Зима.
     > Які місяці зимові?
     < Грудень, січень і лютий.
+    > Скільки є пір року?
+    < Чотири.
+    > Які це?
+    < Зима, весна, літо й осінь.
 
 Seven days from Monday, twelve months from January, four seasons from
 winter, each three months: December, January and February are winter,
@@ -18,12 +22,15 @@ two to six days is also asked counted: the record asks tomorrow again
 and again from the day the step before gave, and then asks the whole
 move, so the answer is the last day counted to. The steps are the
 plain `tomorrow` questions, so a counted record needs no template of
-its own.
+its own. A `how_many` is also asked again with a follow-up, «Які це?»,
+in each of the grammar's `which` wordings, and the answer names them
+all in order: the days from Monday, the months from January, the
+seasons from winter.
 
 The grammar's `calendar` section says it: `days`, `months` and
 `seasons` name them by case (`adj` is the season's adjective: «зимові»,
 "winter months"), `day` counts days with the numerals («два дні», «za
-pięć dni»), `three` lists three months; a question's slots are
+pięć dni»), `three` lists three months, `and` joins a longer list; a question's slots are
 {day:case}, {month:case}, {season:case} and {n:case}. The answer is a
 day, a month or a season in `nom`, or in the case `answers` names for
 the operation (Spanish «El martes»), three months, or a number.
@@ -35,7 +42,7 @@ import re
 from dataclasses import dataclass
 
 from nsm.core.arithmetic import number
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, listed
 
 WEEK, YEAR, SEASONS = 7, 12, 4
 LONGEST = 6               # the most days a question moves by
@@ -47,6 +54,8 @@ STEPS = {"day_after": ("day", 1), "day_before": ("day", -1), "tomorrow": ("day",
          "yesterday": ("day", -1), "month_after": ("month", 1), "month_before": ("month", -1),
          "season_after": ("season", 1), "season_before": ("season", -1)}
 COUNTED = (WEEK, YEAR, SEASONS)   # `how_many`: days in a week, months in a year, seasons
+NAMED = ("day", "month", "season")  # what each of COUNTED counts, named in a follow-up
+WHICH = 3                 # `how_many`: the follow-up wordings, «Які це?», in each grammar
 SLOT = re.compile(r"\{(day|month|season|n):(\w+)\}")
 
 
@@ -68,6 +77,7 @@ class Question:
     #                       season (0 is winter), or what `how_many` counts
     n: int = 0            # `days_later`: how many days on
     stepped: bool = False  # `days_later`: ask it one day at a time, then whole
+    then: int = -1         # `how_many`: the `which` wording asked after; -1: none
 
     @property
     def asks(self) -> str:
@@ -96,7 +106,8 @@ def questions() -> list[Question]:
     """Every day a day on and back, tomorrow and yesterday, two to six
     days on and the same counted one day at a time; every month a month
     on and back, and its season; every season its months, a season on
-    and back; and how many days, months and seasons there are."""
+    and back; and how many days, months and seasons there are, also
+    followed by «Які це?» in each wording."""
     days, months, seasons = range(WEEK), range(YEAR), range(SEASONS)
     return ([Question(op, d) for op in ("day_after", "day_before", "tomorrow", "yesterday")
              for d in days]
@@ -107,7 +118,9 @@ def questions() -> list[Question]:
                for m in months]
             + [Question(op, s) for op in ("season_months", "season_after", "season_before")
                for s in seasons]
-            + [Question("how_many", i) for i in range(len(COUNTED))])
+            + [Question("how_many", i) for i in range(len(COUNTED))]
+            + [Question("how_many", i, then=w) for i in range(len(COUNTED))
+               for w in range(WHICH)])
 
 
 def records(lang: Language) -> list[tuple[Question, str]]:
@@ -124,8 +137,17 @@ def days(lang: Language, n: int, case: str) -> str:
     return lang.counted_word(lang.calendar["day"], case, n)
 
 
+def every(lang: Language, which: int) -> str:
+    """All the days, months or seasons in order, joined: «Зима, весна,
+    літо й осінь»."""
+    kind = NAMED[which]
+    names = [name(lang, kind, i, "nom") for i in range(COUNTED[which])]
+    return listed(names, lang.calendar["and"])
+
+
 def render(lang: Language, q: Question) -> str:
-    """The question and its answer, as two marked lines. A stepped
+    """The question and its answer, as two marked lines; a `how_many`
+    with `then` asks which they are next and names them all. A stepped
     `days_later` asks tomorrow one day at a time from `a`, each step
     starting at the day the step before gave, and then asks the whole
     move from `a`."""
@@ -152,4 +174,8 @@ def render(lang: Language, q: Question) -> str:
     else:
         own = lang.calendar.get("answers", {}).get(q.op, f"{{{kind}:nom}}")
         said = SLOT.sub(lambda m: name(lang, kind, which, m.group(2)), own)
-    return f"> {capitalized(question)}\n< {capitalized(lang.fill(said))}."
+    out = f"> {capitalized(question)}\n< {capitalized(lang.fill(said))}."
+    if q.then >= 0:
+        asked = lang.calendar["which"][q.then]
+        out += f"\n> {lang.fill(asked)}\n< {capitalized(lang.fill(every(lang, q.a)))}."
+    return out

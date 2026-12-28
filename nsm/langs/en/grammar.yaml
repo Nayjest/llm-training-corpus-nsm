@@ -247,6 +247,9 @@
     season_after: "What season comes after {season:nom}?"
     season_before: "What season comes before {season:nom}?"
     how_many: ["How many days are there in a week?", "How many months are there in a year?", "How many seasons are there in a year?"]
+    # `how_many` followed by which they are; `and` joins all of them
+    which: ["Which ones?", "What are they?", "Name them."]
+    and: and
   # Explanation records (core/explain.py): `starts` begins a sentence
   # with a time or a state, `clauses` says a state or an effect, `asks`
   # says one in question order where the language needs it; `rule` is a
@@ -3477,6 +3480,13 @@
     human: ["Are you a human?", "Are you a real person?", "Am I talking to a person?"]
     no_name: ["I have no name: I'm a program.", "I don't have a name. I'm a program.", "I'm a program, so I have no name."]
     not_human: ["No, I'm a program.", "No, I'm not a person, I'm a program.", "No, you are talking to a program."]
+    # which languages it speaks, and the plain answer: every language of
+    # the corpus, as this one names them after `speaks`, its own first;
+    # `and` joins the last
+    languages: ["What languages do you speak?", "Which languages do you know?", "What languages can you speak?"]
+    speaks: ["I speak {list}.", "I can speak {list}.", "I know {list}."]
+    tongues: {en: English, uk: Ukrainian, es: Spanish, pl: Polish, de: German, fr: French}
+    and: and
     does:
       - I answer questions about a text, count, tell the time and the day, say what words mean, know the capitals of countries and tell stories.
       - I can answer questions about a text, do sums, tell the time or the day of the week, say what a word means, name the capital of a country or tell a story.

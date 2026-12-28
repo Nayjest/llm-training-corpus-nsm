@@ -51,7 +51,10 @@ in their own form («У кого є собака? — У Івана.», «Чий
   мене немає ні вподобань, ні почуттів. А ти?». Asked its name or
   whether it is a person, «Як твоє ім'я?», «Ти людина?», it says it
   has no name, or is none, being a program («У мене немає імені: я
-  програма.»), then what the corpus teaches. The user may also thank,
+  програма.»), then what the corpus teaches. Asked which languages it
+  speaks, «Якими мовами ти говориш?», it names every language of the
+  corpus, as the grammar's `tongues` names them, its own first: «Я
+  говорю українською, англійською, …». The user may also thank,
   say sorry, say «Добре» or goodbye, each with its short reply, a
   goodbye with the same words. Some records are a whole short chat:
   a greeting, facts and a question, the answer, then thanks or goodbye.
@@ -80,7 +83,7 @@ from functools import cache
 
 from nsm.core import logic, typos
 from nsm.core.names import PEOPLE
-from nsm.core.realize import Language, casual
+from nsm.core.realize import Language, casual, listed
 
 KINDS = ("unknown", "followup", "form", "hello")
 RECORDS = 400                             # of each kind, and of each shape of `followup`
@@ -88,12 +91,13 @@ SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of a
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
-OPENERS = ("", "how", "who", "what", "likes", "name", "human")   # `hello`: a greeting alone,
-                                         # how things are, who this is, what it can do, what it
-                                         # likes, its name, whether it is a person
+OPENERS = ("", "how", "who", "what", "likes", "name", "human", "languages")
+                                         # `hello`: a greeting alone, how things are, who this is,
+                                         # what it can do, what it likes, its name, whether it is a
+                                         # person, which languages it speaks
 # `hello`: the first words of the reply to each opener that has its own,
 # drawn by the reply's first variant
-REPLIES = ("does", "fine", "no_likes", "no_name", "not_human")
+REPLIES = ("does", "fine", "no_likes", "no_name", "not_human", "speaks")
 CLOSERS = ("thanks", "sorry", "ok", "bye")    # `hello`: what the user says to close
 # the reply to each closer: its own wordings, or the user's own words (a goodbye)
 CLOSINGS = {"thanks": "welcome", "sorry": "never_mind", "ok": "ok_back", "bye": "bye"}
@@ -303,11 +307,22 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
             "what": [variant(g["does"], r.reply[0])],
             "name": [variant(g["no_name"], r.reply[0]), variant(g["does"], r.reply[0])],
             "human": [variant(g["not_human"], r.reply[0]), variant(g["does"], r.reply[0])],
+            "languages": [spoken(lang, r.reply[0])],
             }.get(r.opener, [])
     if r.opener == "likes":            # «Ти любиш тепло?» — no likes, and «А ти?» back
         return [f"> {opened}", f"< {lang.fill(' '.join(greeting + [variant(g['no_likes'], r.reply[0])]))}"]
     reply = greeting + told + [variant(g["asks"], r.reply[1])]
     return [f"> {opened}", f"< {lang.fill(' '.join(reply))}"]
+
+
+def spoken(lang: Language, n: int) -> str:
+    """Every language of the corpus, as this one names them after «я
+    говорю», in the grammar's order: «Я говорю українською, англійською,
+    іспанською, польською, німецькою й французькою.»"""
+    g = lang.hello
+    corpus = set(Language.available())
+    names = [said for code, said in g["tongues"].items() if code in corpus]
+    return variant(g["speaks"], n).format(list=listed(names, g["and"]))
 
 
 @cache

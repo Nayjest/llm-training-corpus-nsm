@@ -991,10 +991,12 @@ def calendars(lang: Language) -> list[str]:
     its own nominative («середою» to «середа», not to «субота»), so a
     list out of order shows; no record said twice."""
     table = lang.calendar
-    gaps = [f"calendar {op}: missing" for op in (*calendar.OPERATIONS, "three", "day")
+    gaps = [f"calendar {op}: missing" for op in (*calendar.OPERATIONS, "three", "day", "and")
             if op not in table]
     if len(table.get("how_many", [])) != len(calendar.COUNTED):
         gaps.append(f"calendar how_many: not {len(calendar.COUNTED)} questions")
+    if len(table.get("which", [])) != calendar.WHICH:
+        gaps.append(f"calendar which: not {calendar.WHICH} follow-ups")
     for kind, size in (("days", calendar.WEEK), ("months", calendar.YEAR),
                        ("seasons", calendar.SEASONS)):
         for case, words in table.get(kind, {}).items():
@@ -1251,6 +1253,12 @@ def chatting(lang: Language) -> list[str]:
                 "greetings", *[o for o in chatfacts.OPENERS if o], *chatfacts.REPLIES, "asks",
                 *chatfacts.CLOSERS, *{c for c in chatfacts.CLOSINGS.values() if c != "bye"})
              if not lang.hello.get(key)]
+    # «Я говорю …»: every language of the corpus named, and `and` to join them
+    gaps += [f"hello tongues: no {code}" for code in Language.available()
+             if lang.hello and code not in lang.hello.get("tongues", {})]
+    gaps += ["hello speaks: no {list}" for v in chatfacts.variant_list(lang.hello.get("speaks", []))
+             if "{list}" not in v]
+    gaps += ["hello and: missing"] if lang.hello and not lang.hello.get("and") else []
     # one draw picks both «У мене немає імені…» and what the corpus teaches
     gaps += [f"hello {key}: not as many wordings as does" for key in ("no_name", "not_human")
              if lang.hello.get(key) and len(chatfacts.variant_list(lang.hello[key]))

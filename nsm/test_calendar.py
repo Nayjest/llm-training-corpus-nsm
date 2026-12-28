@@ -43,9 +43,31 @@ class Calendar(unittest.TestCase):
                                  calendar.render(lang, calendar.Question("days_later", q.a, q.n)))
                 self.assertNotIn("{", text)
 
+    def test_which_names_all_in_order(self):
+        lang = Language.load("uk")
+        text = calendar.render(lang, calendar.Question("how_many", 2, then=0))
+        self.assertEqual(text, "> Скільки є пір року?\n< Чотири.\n> Які це?\n< Зима, весна, літо й осінь.")
+        followed = [q for q in calendar.questions() if q.then >= 0]
+        self.assertEqual(len(followed), len(calendar.COUNTED) * calendar.WHICH)
+
     def test_validator_reads_every_record_back(self):
         for code in LANGS:
             self.assertEqual(validate.calendars(Language.load(code)), [], code)
+
+    def test_validator_finds_a_list_out_of_order(self):
+        lang = Language.load("uk")
+        render = calendar.render
+
+        def swapped(lang, q):
+            text = render(lang, q)
+            return text.replace("Зима, весна", "Весна, зима") if q.then >= 0 else text
+
+        calendar.render = swapped
+        try:
+            found = validate.calendars(lang)
+        finally:
+            calendar.render = render
+        self.assertEqual(len(found), calendar.WHICH, found)
 
 
 if __name__ == "__main__":
