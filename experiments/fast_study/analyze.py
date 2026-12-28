@@ -86,6 +86,8 @@ def check(d, size, seed, mode, arms):
         require(0 < m["parameters"] <= limit, tag)
         if arm in ("q", "packed", "reference", "taper", "shift", "recursive"):
             require(m["parameters"] == limit, tag)
+        if arm == "parallel":
+            require(m["parameters"] == limit - cfg["model"]["hidden_size"] * cfg["model"]["layers"], tag)
         if arm in ("value0", "value1"):
             require(m["parameters"] == limit - 3*cfg["model"]["hidden_size"] + cfg["model"]["layers"] - 1, tag)
         require(len(m["scores"]) == (0 if mode == "timing" else n), tag)
@@ -176,8 +178,48 @@ def screen(root, streams):
 def pooled(runs):
     summary = {k: {arm: avg([r[k][arm] for r in runs]) for arm in runs[0][k]} for k in ("values", "changes")}
     wins = {key: {k: sum(r["changes"][key][k] > 0 for r in runs)
-                  for k in ("probe", "all", "bench", "speed")} for key in summary["changes"]}
+                  for k in ("probe", "all", "bench", "speed") if k in summary["changes"][key]} for key in summary["changes"]}
     return dict(**summary, wins=wins, runs=runs)
+
+
+def calibration(d, key):
+    """Only the first 100 steps were timed against a control on this host."""
+    native = d["calibration"]
+    windows = native["windows"]
+    prefix = d["models"][key]["windows"][:5]
+    require(native["parameters"] == PARAMETERS[d["size"]] and not native["scores"], key)
+    require([w["step"] for w in windows] == [20, 40, 60, 80, 100], key)
+    require(all((a["step"], a["tokens"]) == (b["step"], b["tokens"]) and
+                0 < a["seconds"] < math.inf and math.isfinite(a["loss"])
+                for a, b in zip(windows, prefix, strict=True)), key)
+    speed = timing(windows)
+    require(math.isclose(native["targets_s"], speed), key)
+    return dict(native=speed, candidate=timing(prefix), speed=100 * (timing(prefix) / speed - 1))
+
+
+def followup(root, size, baseline, streams):
+    """Pair final scores across identical streams. Keep cross-host time out of the deltas."""
+    runs = []
+    for primary in baseline["runs"]:
+        seed = primary["seed"]
+        folder = root / f"parallel-{size}{seed}"
+        run = audit(folder, size, seed, "full", ("parallel",), streams)
+        require(run["targets"] == primary["targets"], folder)
+        run["prefix"] = calibration(common.read_json(folder / "metrics.json"), "parallel")
+        values = run["values"]["parallel"]
+        passes = score(common.read_json(folder / "parallel.json"))[1]
+        for control in CONTROLS:
+            comp = primary["values"][control]
+            delta = {k: v - comp[k] for k, v in values.items() if k not in ("targets_s", "seconds")}
+            saved = common.read_json(root / primary["job"] / f"{control}.json")
+            pairs = list(zip(passes, score(saved)[1], strict=True))
+            delta.update(gained=pairs.count((True, False)), lost=pairs.count((False, True)))
+            require(delta["gained"] - delta["lost"] == delta["all"], folder)
+            run["changes"]["parallel-" + control] = delta
+        runs.append(run)
+    out = pooled(runs)
+    out["prefix"] = avg([r["prefix"] for r in runs])
+    return out
 
 
 def collect(root=RESULTS):
@@ -191,6 +233,8 @@ def collect(root=RESULTS):
     sources = {r["source"] for size in LARGE for r in results["full"][size]["runs"]}
     sources.update(r["source"] for part in ("screen", "timing") for r in results[part].values())
     require(len(sources) == 1, "mixed sources")
+    results["followup"] = {s: followup(root, s, results["full"][s], streams) for s in LARGE}
+    require(len({r["source"] for s in LARGE for r in results["followup"][s]["runs"]}) == 1, "follow-up source")
     return results
 
 
@@ -215,5 +259,6 @@ if __name__ == "__main__":
         common.write_json(RESULTS / "summary.json", result)
         show_screen(result["screen"])
         for name, summary in result["full"].items():
-            for arm, values in summary["values"].items():
+            extra = result["followup"][name]
+            for arm, values in {**summary["values"], **extra["values"]}.items():
                 print(name, arm, {k: round(values[k], 3) for k in ("probe", "all", "bench", "targets_s")})

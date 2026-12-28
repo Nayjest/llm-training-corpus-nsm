@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from experiments.fast_study.analyze import PARAMETERS, audit, cases, dataset, score
+from experiments.fast_study.analyze import PARAMETERS, audit, calibration, cases, dataset, score
 from experiments.fast_study.run import BPE, CONTROLS, ROOT, SIZES, recipe
 from training import common
 from training.cloud import config
@@ -69,6 +69,21 @@ class AuditTests(unittest.TestCase):
                 d[key] = value
                 with self.assertRaises(ValueError):
                     read(d)
+
+    def test_calibration_uses_only_the_paired_prefix(self):
+        points = [dict(step=i, loss=1., seconds=1., tokens=100) for i in range(20, 101, 20)]
+        native = dict(windows=points, scores=[], targets_s=100., parameters=PARAMETERS["s"])
+        other = [dict(w, seconds=.8) for w in points]
+        other[0]["seconds"] = 20.
+        other.append(dict(step=120, seconds=1000., tokens=100))
+        d = dict(size="s", calibration=native, models={"parallel": dict(windows=other)})
+        self.assertAlmostEqual(calibration(d, "parallel")["speed"], 25.)
+        for k, v in (("step", 80), ("tokens", 101), ("seconds", 0), ("loss", float("nan"))):
+            with self.subTest(k=k):
+                bad = copy.deepcopy(d)
+                bad["calibration"]["windows"][1][k] = v
+                with self.assertRaises(ValueError):
+                    calibration(bad, "parallel")
 
     def test_saved_reply_checks(self):
         items = cases()
