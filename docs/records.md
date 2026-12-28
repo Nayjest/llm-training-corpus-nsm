@@ -1165,7 +1165,30 @@ up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
 name: «А чи щодня читає пан Татарчук?». And some chats whose `known` topic
 names two capitals ask which came first or last, «Яку столицю ти назвав
-першою?» — «Ліму.»:
+першою?» — «Ліму.». A chat's text is a story of the scenarios four times
+in ten, its text and questions as a story record asks them, and where two
+topics or more come after it, most ask one of its questions again at the
+end, in the question's first wording, and not with the story:
+
+```text
+Андрій мав вісім огірків. Дав Софії три огірки. Потім дав Артемові три огірки.
+> Цікаво, хто дав Софії три огірки?
+< Андрій.
+> Підкажи, скільки огірків в Андрія.
+< Два огірки.
+> Скільки огірків тепер у Софії?
+< Три огірки.
+> Що означає «лаяти»?
+< Хтось сердито каже комусь іншому, що ця інша людина зробила щось погане.
+> Зараз пів на п'яту. Котра година буде через три години?
+< Пів на восьму.
+> А у кого більше огірків: в Андрія чи в Софії?
+< У Софії.
+> Гаразд.
+< Гаразд. Питай, якщо щось треба.
+```
+
+A chat's text of people's facts:
 
 ```text
 Марта Богданюк мешкає біля моря. Пан Татарчук не читає кожного дня.

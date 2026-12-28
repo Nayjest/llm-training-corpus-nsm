@@ -46,6 +46,13 @@ that text asked again by name, answered from it. And some chats whose
 столицю ти назвав першою?» — «Варшаву.». The grammar's
 `conversation.back` and `conversation.capital` say them.
 
+A chat's text may also be a story of the scenarios (`STORY`, of
+`STORIES`): its text and questions as a story record asks them. Where two
+topics or more come after it, half ask one of its questions again at the
+end, in the question's first wording (`Language.first_wordings`): «А
+скільки чашок у Катерини?» — «Дві чашки.»; that question is not asked
+with the text, and a bare follow-up stays with the question it follows.
+
 One in ten (`SWITCHED`) goes on in another language from a topic on: the
 user asks in it, the reply follows, and a question about the chat and
 the closer are in it too; half of those first ask for it, «Давай далі
@@ -63,9 +70,9 @@ from functools import cache
 
 from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
-from nsm.core.story import Library
+from nsm.core.story import Library, Scene, generate, seeded
 
-TEXTS = ("followup", "unknown", "geography")           # a text and its questions
+TEXTS = ("followup", "unknown", "geography", "story")  # a text and its questions
 ASKED = ("arithmetic", "meaning", "calendar", "clock", "known")   # no text
 TOPICS = TEXTS + ASKED + ("about",)
 RECORDS = 1200            # drawn per language; repeats are one in a release
@@ -84,8 +91,65 @@ SWITCHED = 0.1            # how often a chat goes on in another language from a 
 ASK_SWITCH = 0.5          # of those, how often the user asks for it first
 LONGER = 0.3              # how often a chat has one topic more
 BACK = 0.5                # how often a text with two topics after it is asked of again at the end
+BACK_STORY = 0.8          # how often a story with two topics after it is
 CAPITAL = 0.15            # how often a chat with a `known` topic makes it two capitals and asks which first or last
 CAPITALS = ("first", "last")
+STORY = 0.4               # how often a chat's text is a story of the scenarios
+# the scenarios a chat's story comes from: things and places, giving, asking
+STORIES = ("on_and_under", "traits_apart", "share", "share_half", "two_gifts", "gift_more",
+           "give_eat", "come_and_ask", "refusal", "hide_find")
+STORY_SCENES = 40         # scenes of each
+
+
+@dataclass(frozen=True, slots=True)
+class Story:
+    """A story a chat tells: a scene of a scenario, by its place in `_stories`."""
+    scenario: str
+    index: int
+    scene: Scene
+
+
+@cache
+def _stories() -> tuple[Story, ...]:
+    library = _library()
+    return tuple(Story(name, i, generate(library, seeded("conversation:story", name, i), name))
+                 for name in STORIES for i in range(STORY_SCENES))
+
+
+def told_story(lang: Language, s: Story) -> str:
+    return lang.render(s.scene, rng=random.Random(f"conversation:story:{s.scenario}:{s.index}"))
+
+
+def story_splits(lang: Language, s: Story) -> list[tuple[list[str], list[str]]]:
+    """Every way the story is told with one of its questions kept for the
+    end: its lines without it, and that question in its first wording,
+    «А …», with its answer. Never the first question, a bare follow-up
+    nor one a bare follow-up follows."""
+    lines = told_story(lang, s).split("\n")
+    first = told_story(lang.first_wordings(), s).split("\n")
+    if len(first) != len(lines):
+        return []
+    fixed, pattern = lang.bare_lines()
+
+    def bare(line: str) -> bool:
+        return line in fixed or bool(pattern.fullmatch(line))
+
+    asked = [k for k, line in enumerate(lines) if line.startswith("> ")]
+    g = lang.conversation
+    out = []
+    for j, k in enumerate(asked):
+        if j and not bare(lines[k]) and not (j + 1 < len(asked) and bare(lines[asked[j + 1]])):
+            q = first[k][2:].removeprefix(g.get("back_strip", ""))
+            out.append((lines[:k] + lines[k + 2:],
+                        [f"> {lang._euphonic(geography.told(lang, g['back'].format(q=q[:1].lower() + q[1:])))}",
+                         lines[k + 1]]))
+    return out
+
+
+def story_back(lang: Language, s: Story, n: int) -> tuple[list[str], list[str]] | None:
+    """One of `story_splits`, by the chat's draw; None where there is none."""
+    splits = story_splits(lang, s)
+    return splits[n % len(splits)] if splits else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +212,8 @@ def _topic(lang: Language, kind: str) -> list[tuple[object, str]] | _Pool:
         # their own definition records outside the conversation pool.
         return [(e, text) for e, _, text in meaning.records(lang)
                 if e.index == 0 and not (lang.code == "uk" and e.id in {"ascii", "python"})]
+    if kind == "story":
+        return _Pool(_stories(), lambda s: (s, told_story(lang, s)))
     if kind in ("clock", "calendar"):
         module = clock if kind == "clock" else calendar
         examples = module.questions()
@@ -201,9 +267,15 @@ def _draw(rng: random.Random) -> Conversation:
     texts = [i for i, k in enumerate(kinds) if k in ("followup", "unknown")]
     if texts and len(kinds) - texts[0] > 2 and not switch and rng.random() < BACK:
         back = rng.randrange(12)
+    texts = [i for i, k in enumerate(kinds) if k in TEXTS]
+    if texts and not switch and rng.random() < STORY:
+        kinds[texts[0]], at[texts[0]] = "story", rng.randrange(10 ** 6)
+        back = rng.randrange(12) if len(kinds) - texts[0] > 2 and rng.random() < BACK_STORY else -1
     capital, capital_wording = "", 0
     asks = [i for i, k in enumerate(kinds) if k == "known"]
-    if asks and not switch and rng.random() < CAPITAL:
+    # the only capitals of the chat: no other topic names cities («Як називається столиця Ірану?»)
+    alone = len(asks) == 1 and not any(k in ("geography", "about") for k in kinds)
+    if asks and alone and not switch and rng.random() < CAPITAL:
         at[asks[0]] = rng.choice(_two_capitals())
         capital, capital_wording, recall = rng.choice(CAPITALS), rng.randrange(12), ""
     return Conversation(tuple(zip(kinds, at)), opening, closing,
@@ -329,7 +401,16 @@ def _record(lang: Language, c: Conversation, drawn: dict | None) -> tuple[Conver
     body = "\n".join(told).split("\n")
     shown = asked + asking(lang, c) + body[len(asked):] if asked else body
     more = []                  # lever L4: the end goes back to the text, or asks which capital
-    if c.back >= 0:
+    story = next((r for kind, r in said if kind == "story"), None)
+    if c.back >= 0 and story is not None and (split := story_back(lang, story, c.back)):
+        # the story told without the question asked again at the end
+        shown_story, moved = split
+        whole = told_story(lang, story).split("\n")
+        for lines_of in {id(shown): shown, id(body): body}.values():     # one list where nothing was asked before
+            at = lines_of.index(whole[0])
+            lines_of[at:at + len(whole)] = shown_story
+        more += moved
+    elif c.back >= 0 and story is None:
         r = next(r for kind, r in said if kind in ("followup", "unknown"))
         more += back_lines(lang, r, c.back)
     if c.capital and len(capitals_of(said)) >= 2:
