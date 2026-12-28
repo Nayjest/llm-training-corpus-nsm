@@ -39,6 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; text written by people not yet asked (F44) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
@@ -685,6 +686,19 @@ are optimiser steps at batch 256.
     and every seed after beats every seed before. New wordings go
     31% → 34% and the text over the world 28% → 35%, with only more
     chat to read: 800 more records a language.
+
+- **F44. The book vocabulary does not move the bench.** L with the
+  Value + Gated Attention recipe on datasets 0.25.0 (three seeds) and
+  0.26.0 (two)
+  ([training/README](../training/README.md#book-vocabulary-at-l)).
+  0.26.0 adds about 2,400 book senses a language, defined through
+  simpler words, and the corpus grows 6–7% in words. The bench is 244.0
+  before (243, 233, 256) and 236.0 after (233, 239); `para_new` 37.4%
+  and 36.5%; every new seed lies within the old seeds' spread. The
+  thread probe rises in both new seeds (45.5% and 47.7% against
+  29.5–36.4%), too few to call. The bench asks in the corpus's own
+  words, so what the vocabulary is for, text written by people (F37),
+  is still to be asked.
 
 ## Rules for every experiment
 
