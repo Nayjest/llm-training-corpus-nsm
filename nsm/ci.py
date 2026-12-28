@@ -37,14 +37,20 @@ DRAW = "concepts --audit --draw"
 READERS = ("nsm.concepts.test_concepts", "nsm.test_docs")
 # Share the two prefix checks. The full translation suite runs independently.
 TOGETHER = ("nsm.test_edges", "nsm.test_names")
+# Only these generator tests may start before the language folders arrive.
+# New tests wait by default, even if they need no entry in SECONDS.
+EARLY = {"nsm.test_translate", "nsm.test_levels", "nsm.test_episode", "nsm.test_language",
+         "nsm.test_conversation", "nsm.test_forms", "nsm.test_people", "nsm.test_mind",
+         "nsm.test_symbolic", "nsm.test_names"}
 # seconds of the longer steps on a GitHub runner; any other counts as SHORT
 SECONDS = {
-    f"unittest {' '.join(TOGETHER)}": 110, "unittest nsm.test_translate": 100,
+    f"unittest {' '.join(TOGETHER)}": 89, "unittest nsm.test_translate": 82,
     "unittest explorer.test_app": 53, DRAW: 30,
-    "unittest nsm.test_levels": 41, "unittest nsm.test_language": 38,
+    "unittest nsm.test_levels": 43, "unittest nsm.test_language": 30,
     "unittest nsm.test_episode": 32, "unittest nsm.concepts.test_concepts": 26,
     "unittest nsm.test_people": 22, "unittest nsm.test_mind": 21, "unittest nsm.test_chat": 20,
-    "unittest nsm.test_conversation": 19, "unittest nsm.test_symbolic": 17, "audit": 13,
+    "unittest nsm.test_conversation": 20, "unittest nsm.test_forms": 19,
+    "unittest nsm.test_symbolic": 17, "audit": 13,
     "unittest nsm.test_estimate": 13, "unittest nsm.test_relation": 13,
     "unittest nsm.test_propername": 12, "unittest nsm.test_docs": 10,
 }
@@ -120,20 +126,41 @@ def one(step: Step) -> bool:
     return passed
 
 
-def run(found: list[Step], workers: int) -> list[str]:
+def independent(step: Step) -> bool:
+    """The edge tests also read the published splits on a release PR."""
+    early = EARLY | {"nsm.test_edges"} if os.environ.get("NSM_RELEASE_PENDING") == "1" else EARLY
+    return step.args[:1] == ["unittest"] and len(step.args) > 1 and early.issuperset(step.args[1:])
+
+
+def fetch_datasets() -> None:
+    start = time.perf_counter()
+    subprocess.run(["git", "sparse-checkout", "add", "/datasets/*/"], cwd=REPO, check=True)
+    print(f"Fetched datasets in {time.perf_counter() - start:.1f}s", flush=True)
+
+
+def run(found: list[Step], workers: int, *, sparse: bool = False) -> list[str]:
     """The steps in order, `workers` at a time, a step that waits for
     another only once that one has ended; the names of those that failed."""
     waiting, running, failed = list(found), {}, []
     ended: set[str] = set()
-    with ThreadPoolExecutor(workers) as pool:
-        while waiting or running:
-            for step in [s for s in waiting if ended.issuperset(s.after)][:workers - len(running)]:
+    with ThreadPoolExecutor(workers + int(sparse)) as pool:
+        checkout = pool.submit(fetch_datasets) if sparse else None
+        while waiting or running or checkout:
+            ready = [s for s in waiting if ended.issuperset(s.after) and (not checkout or independent(s))]
+            for step in ready[:workers - len(running)]:
                 waiting.remove(step)
                 future: Future[bool] = pool.submit(one, step)
                 running[future] = step
-            if not running:
+            pending = list(running)
+            if checkout:
+                pending.append(checkout)
+            if not pending:
                 raise ValueError(f"wait for steps that are not here: {[s.name for s in waiting]}")
-            for future in wait(running, return_when=FIRST_COMPLETED).done:
+            for future in wait(pending, return_when=FIRST_COMPLETED).done:
+                if future is checkout:
+                    checkout.result()  # A failed checkout must never look like an empty release.
+                    checkout = None
+                    continue
                 step = running.pop(future)
                 ended.add(step.name)
                 if not future.result():
@@ -146,6 +173,8 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--since", metavar="COMMIT", help="select PR checks by the files changed against COMMIT")
+    ap.add_argument("--fetch-datasets", action="store_true",
+                    help="expand the CI sparse checkout while generator tests run")
     ap.add_argument("--shard", type=part, default=(1, 1), metavar="I/N",
                     help="only the steps of shard I of N, counted from 1")
     a = ap.parse_args()
@@ -156,7 +185,7 @@ def main() -> None:
     if not found:
         print("All selected checks are in other shards.")
         return
-    failed = run(found, os.cpu_count() or 1)
+    failed = run(found, os.cpu_count() or 1, sparse=a.fetch_datasets)
     took = time.perf_counter() - start
     if failed:
         print(f"FAILED {len(failed)} of {len(found)} steps in {took:.1f}s: {', '.join(failed)}")

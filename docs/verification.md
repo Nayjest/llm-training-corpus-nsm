@@ -52,7 +52,7 @@ would type, in a process of its own:
 - the audit, the concept cards (`nsm.concepts --audit --draw`), the
   closure audit, twenty `defrule` records that must all be closed, and
   `pyflakes nsm explorer`;
-- the unit tests of 24 modules (below), after the concept pictures and
+- the unit tests (below), after the concept pictures and
   the release they read;
 - the release, then `nsm.guess` on what it wrote, and the capacity
   curve (`nsm.capacity --no-speed`) at a lower priority.
@@ -71,8 +71,8 @@ Four workflows in `.github/workflows/` run on GitHub:
 
 | Workflow | When | What | Time |
 |---|---|---|---|
-| `ci.yml` | a pull request that changes more than `training/`, `experiments/`, `civilization_books/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it; two jobs, half of the steps each | about 5 min |
-| `output.yml` | a pull request that changes `nsm/` | `python -m nsm.diff` against the base, on Python 3.10; two jobs, half of the languages each | about 5 min |
+| `ci.yml` | a pull request that changes more than `training/`, `experiments/`, `civilization_books/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it. Two jobs share the steps. | about 3–4 min |
+| `output.yml` | changes under `nsm/` except `test_*.py`, `nsm/ci.py` and `nsm/shared.py` | `python -m nsm.diff` against the base, on Python 3.10. Each of two jobs compares half the languages. | about 2–3 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 | `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |
 
@@ -91,8 +91,14 @@ the steps out by the seconds listed in `nsm/ci.py`; each step is in exactly
 one, and a new test module needs no entry there. The edge and name tests
 share a process so they can reuse lists of records (`nsm/shared.py`).
 They and `nsm.diff` take only the first records from types that provide
-`iter_records`. The translation tests still check the full set in a
-separate process.
+`iter_records`. The translation tests check the full set while the
+language and conversation tests check bilingual stories and chats.
+
+CI checks out the version files first. With `--fetch-datasets` it adds
+the language folders to the sparse checkout while the generator tests
+listed in `EARLY` run. The edge tests can also start early when a release
+is pending. All other checks wait for the data, including new modules.
+Local runs use the existing checkout.
 
 `nsm.diff` makes a fixed sample twice, in this checkout and in the other
 commit's `nsm/`: ten records of every kind, every story scenario among
@@ -213,15 +219,17 @@ lexicon and refuses to write a record with an unfilled slot.
 
 ## The tests
 
-`nsm.check` runs 28 test modules; each also runs alone, as
-`python -m unittest nsm.test_people`.
+`nsm.check` discovers every test module in `nsm/` and `explorer/`.
+Each also runs alone, as in `python -m unittest nsm.test_people`.
 
 | Module | What it tests | Tests |
 |---|---|---:|
 | `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
 | `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
 | `nsm.test_edges` | no record starts or ends with a space or a line break: four of every type built in every language, and the committed datasets | 3 |
-| `nsm.test_forms` | a presentation form adds nothing to the plain text | 32 |
+| `nsm.test_forms` | a presentation form adds nothing to the plain text, including when names are replaced by markers and restored | 36 |
+| `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
+| `nsm.test_conversation` | topics, recall and requests to switch languages | 8 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers, the Graph pages with what they explain | 14 |

@@ -3,7 +3,8 @@
 Conversations switch topic: two or three records of other types, two in
 a row never of one type, at most one a text; most open with a greeting
 and many close with thanks or goodbye. The full split is `nsm.validate`'s
-(`conversing`); here the draw and what a conversation says.
+(`conversing`). Here we check the draw, the topics, the language of
+each turn and whether the validator detects a missing switch request.
 """
 
 from __future__ import annotations
@@ -11,9 +12,13 @@ from __future__ import annotations
 import unittest
 from unittest import mock
 
+from nsm import shared, validate
 from nsm.concepts import IDS, level_of
-from nsm.core import conversation
+from nsm.core import conversation, names
 from nsm.core.realize import Language
+from nsm.test_language import script
+
+setUpModule, tearDownModule = shared.start, shared.stop
 
 
 class Conversations(unittest.TestCase):
@@ -90,6 +95,35 @@ class Recall(unittest.TestCase):
                 self.assertEqual(lines[at + 1], f"< {arithmetic.number(lang, len(topics)).capitalize()}.")
                 self.assertFalse(c.opening and c.opening.opener)
         self.assertEqual(kinds, set(conversation.RECALLS))
+
+
+class Switched(unittest.TestCase):
+    def test_one_in_ten(self):
+        made = conversation.made()
+        self.assertGreater(sum(bool(c.switch) for c in made), 0.06 * len(made))
+        self.assertLess(sum(bool(c.switch) for c in made), 0.14 * len(made))
+
+    def test_asked_in_each_language_in_turn(self):
+        uk = names.marked(Language.load("uk"))
+        for c, text in conversation.records(uk):
+            if not c.switch:
+                continue
+            asked = [line for line in text.split("\n") if line.startswith("> ")]
+            mine = [script(q) for q in asked[:2] if script(q)]
+            self.assertIn(script(asked[-1]), ("en", ""), text)
+            if c.asked >= 0:
+                request, reply = conversation.asking(uk, c)
+                self.assertEqual((script(request), script(reply)), ("uk", "en"), text)
+            self.assertTrue(mine, text)
+
+    def test_finds_a_request_missing(self):
+        uk = Language.load("uk")
+        made = [(c, t) for c, t in conversation.records(names.marked(uk)) if c.switch and c.asked >= 0][:5]
+        cut = [(c, t.replace("\n".join(conversation.asking(names.marked(uk), c)) + "\n", "", 1))
+               for c, t in made]
+        with mock.patch.object(conversation, "records", lambda lang: cut):
+            found = validate.conversing(uk)
+        self.assertEqual(len([f for f in found if "no request to switch" in f]), len(made))
 
 
 if __name__ == "__main__":
