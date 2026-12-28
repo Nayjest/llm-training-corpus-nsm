@@ -30,6 +30,8 @@ from training.common import TOKENIZERS
 VERSION = common.stats()["version"]
 PLAIN = tokenizer.ensure(8192, VERSION, digits="glued")       # made from train if missing: seconds
 SPLIT = tokenizer.ensure(8192, VERSION)
+# what every recipe reads: all six languages (training.test_languages)
+SIX = tokenizer.name_of(8192, VERSION, True, True, ("de", "en", "es", "fr", "pl", "uk"))
 RETRAINED = tokenizer.ensure(8192, VERSION, digits="retrained")
 ASCII_DIGIT = re.compile(r"[0-9]")
 HARD = [
@@ -209,7 +211,7 @@ class Configs(unittest.TestCase):
             name = tokenizer.name_of(d["vocab"], VERSION, d.get("names", True), d.get("digits"), d["languages"])
             self.assertTrue(name.endswith(("-digits", "-digits-retrained")), (path.name, name))
             names.setdefault(name, path.name)
-        self.assertIn(SPLIT, names)
+        self.assertIn(SIX, names)
         for name, config in names.items():
             if not (TOKENIZERS / name / "meta.json").exists():
                 continue                        # made when a run needs it, as `for_data` does
@@ -311,7 +313,7 @@ class Building(unittest.TestCase):
         root = common.HERE / "configs"
         a = tomllib.loads((root / "qwen3-s-skills.toml").read_text(encoding="utf-8"))
         b = tomllib.loads((root / "qwen3-s-skills-digits.toml").read_text(encoding="utf-8"))
-        self.assertEqual(tokenizer.for_data(b["data"], VERSION), SPLIT)
+        self.assertEqual(tokenizer.for_data(b["data"], VERSION), SIX)
         self.assertIs(b["data"].pop("digits"), True)
         self.assertEqual(b.pop("name"), "qwen3-s-skills-digits")
         a.pop("name")
