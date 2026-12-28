@@ -15,6 +15,13 @@ chat benchmark and skill retention open.
 | Does contrast improve reasoning? | Across nine prefixes the baseline, ordinary and contrastive refinements passed 198.78, 196.00 and 192.44 checks out of 925 on average. No arm got a whole held-out trio right. | Drop this loss at this stage. More correct negative answers coexisted with worse performance on the other checks. |
 | Which implementation is faster? | Compiling just the decoder improved warmed training throughput by 34.9%, 33.7% and 33.6% at S, M and L on 0.25.0. Peak allocated memory fell 18.3–23.2%. Fusion added little. Chunking saved memory but slowed all three sizes. | Prioritize compilation for long runs. Keep eager execution in short tests. |
 
+**Compilation pays back slowly.** The independent 0.26.0 training pairs
+gained 34.2% throughput after warm-up with a mean exact accuracy change of
++0.01 pp. Including compilation, 600 updates took 29.3% longer on average.
+Estimated median break-even was 1,872 steps at S, 1,497 at M and 651 at L.
+These estimates assume the measured step times persist. The [cost table](results.md#cost)
+includes retries and all five launches.
+
 ### Next experiment
 
 Use the same full recipe, tokenizer, parameter ceiling and three paired seeds

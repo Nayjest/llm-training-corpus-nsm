@@ -200,6 +200,16 @@ def compilation(reference, pairs):
                   "Δ accuracy (pp)", "Δ answer BPC", "Acc. wins", "Abs. Δ pp", "Rerun abs. Δ pp"], rows)
 
 
+def costs():
+    records = read(ROOT / "costs.json")
+    labels = ["First screen", "Logic and timing", "S/M timing retry", "Six languages", "Compiled prefixes"]
+    rows = [[label, r["launch"], r["leases"], f'${r["launcher_usd"]:.4f}', f'${r["billed_usd"]:.3f}']
+            for label, r in zip(labels, records, strict=True)]
+    rows.append(["Total", "", sum(r["leases"] for r in records),
+                 f'${sum(r["launcher_usd"] for r in records):.4f}', f'${sum(r["billed_usd"] for r in records):.3f}'])
+    return table(["Study", "Local launch ID", "Rentals", "Launcher estimate", "Vast.ai charges"], rows)
+
+
 def render():
     folder = ROOT / "results"
     runs = screens(folder, "0.25.0", ARMS)
@@ -235,6 +245,11 @@ def render():
         "Medians of four paired repeats. Negative memory change saves allocated GPU memory. "
         "The first cold step includes any compilation. Loss is the largest absolute final-step difference.",
         timing(folder),
+        "## Cost",
+        "Provider totals are a post-shutdown snapshot of the charges for these rental IDs, including "
+        "failed attempts. The launcher estimates running compute time. The shared account also had "
+        "unrelated jobs, so its balance change would overstate this study's cost.",
+        costs(),
     ]) + "\n"
 
 

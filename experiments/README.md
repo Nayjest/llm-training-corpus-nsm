@@ -680,7 +680,8 @@ are optimiser steps at batch 256.
   0.25.0. Contrastive refinement did not solve a single full held-out
   trio. The [tables](gated/results.md) separate initialization cost,
   paired prefix quality and the four-language benchmark. Final chat
-  quality still needs a full run.
+  quality still needs a full run. Across all five launches the provider
+  charged about $1.50, including retries.
 
 ## Rules for every experiment
 
