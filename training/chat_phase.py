@@ -53,6 +53,11 @@ def lr_schedule(lr: float, steps: int, warmup: int = WARMUP):
     return at
 
 
+def replay_sample(records, seed: int, lang: str, count: int):
+    """Same language-specific draws for encoded records and for standalone text."""
+    return random.Random(f"chat-replay:{seed}:{lang}").sample(records, count)
+
+
 def main() -> None:
     from transformers import Qwen3ForCausalLM
 
@@ -85,8 +90,12 @@ def main() -> None:
     if a.replay_per_language is not None and a.replay_per_language < 1:
         ap.error("--replay-per-language must be positive")
     langs = src["dataset"]["languages"]
-    rate = common.instruction_rate(cfg) if a.instruction_rate is None else common.instruction_rate(
-        {"chat": {"enabled": True, "instruction_rate": a.instruction_rate}})
+    # A finished model has already had its bounded refinement. Never extend
+    # that dose to a whole new chat phase merely by inheriting the rate.
+    if a.instruction_rate is not None:
+        rate = common.instruction_rate({"chat": {"enabled": True, "instruction_rate": a.instruction_rate}})
+    else:
+        rate = 0.0 if (cfg.get("chat") or {}).get("refinement") else common.instruction_rate(cfg)
     tag = f"-instructions{rate}" if rate else ""
     if a.batch:
         tag += f"-b{a.batch}"
@@ -123,8 +132,7 @@ def main() -> None:
         if a.replay_per_language:
             if a.replay_per_language > len(texts):
                 ap.error(f"--replay-per-language exceeds the {lang} training split")
-            rng = random.Random(f"chat-replay:{src['seed']}:{lang}")
-            texts = rng.sample(texts, a.replay_per_language)
+            texts = replay_sample(texts, src["seed"], lang, a.replay_per_language)
         train_recs.extend(data.fitting(data.encode(tok, lang, "train", types[lang], texts), m["context"]))
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}

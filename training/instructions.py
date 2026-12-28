@@ -18,12 +18,14 @@ def held_out(kind, a, b):
 
 def cases(languages, seed, *, testing=False):
     """Generate an unambiguous user message and one assistant turn per draw."""
-    rng = random.Random(f"chat-instructions-v1:{seed}")
+    rng = random.Random(f"chat-instructions-v2:{seed}")
     forms = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8"))
     if not languages or set(languages) - forms.keys():
         raise ValueError(f"unsupported instruction languages: {languages}")
     names = {lang: list(dict.fromkeys(n["name"] for n in Language.load(lang).names)) for lang in languages}
-    tasks = ["repeat", "find_name", "find_number", "fact_name", "fact_letter"]
+    # Match the output to the instruction. A majority of label targets teaches
+    # a shortcut: always answer A/B whenever options appear, even for name requests.
+    tasks = ["repeat", "fact_letter", "find_number", "find_letter"] + ["find_name"] * 2 + ["fact_name"] * 2
     order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]
     seen = set()
     while True:
@@ -51,7 +53,7 @@ def cases(languages, seed, *, testing=False):
                         by_letter = task == "fact_letter"
                     else:
                         body = rng.choice(f["find"]).format(x=target)
-                        by_letter = rng.choice((True, False))
+                        by_letter = task == "find_letter"
                     answer = label if by_letter else target
                     suffix = rng.choice(f["letter" if by_letter else kind])
                     pieces = [body]

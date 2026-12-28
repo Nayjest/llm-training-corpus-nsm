@@ -557,37 +557,55 @@ The grounding questions passed, by kind, in each seed:
 
 ### Fresh instructions in the chat phase
 
-Set `instruction_rate = 0.5` under an enabled `[chat]`, or pass the
-same rate on the command line. The default is zero. The normal trainer
-and a separate chat phase use the same generator and loss mask.
+The L recipe (`qwen3-l-c-e10`) keeps its normal chat phase, then runs
+a short refinement by default. It starts a fresh optimizer, draws up to
+2,400 training records per language and takes up to 96 steps of 8 rows
+with a 20-step warmup and cosine decay from a peak of 0.00006. At
+`instruction_rate = 0.5` this adds up to 384 instructions. A smoke run
+caps the refinement at two steps. The run name includes
+`-instructions0.5`. Pass `--instruction-rate 0` to skip the entire
+refinement and keep the original run name. Other recipes default to
+zero. Setting a positive rate without a `[chat.refinement]` table
+uses the existing chat steps.
 
 ```sh
-python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2 --instruction-rate 0.5
+python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2
 python -m training.chat_phase <run> --steps 96 --batch 8 --lr 0.00006 --replay-per-language 2400 --instruction-rate 0.5
 ```
 
-The second command starts from a completed local model. Use the same
-dataset version and tokenizer as the source run. For a matched replay
-control change only the rate to zero. The batch and replay overrides
-are optional. The latter samples training records without replacement
-per language, before the usual chat sampling and packing.
+The second command applies the same recipe to a finished local model.
+Use the same dataset version and tokenizer as the source run. For a
+matched replay control change only its rate to zero. A standalone chat
+phase on an already refined model needs an explicit positive rate to
+add instructions again.
 
 The rate limits the fraction of NSM rows that can receive an extra
 conversation, one per row. Rows with more free space go first. If a
 complete conversation and separator cannot fit, that draw is skipped.
-All existing tokens, masks, symbolic skill rows and the step budget are
-preserved. The extra supervised targets change the gradients. Check
+Insertion preserves the original tokens, masks and symbolic skill rows
+within the selected phase. The extra supervised targets change the gradients. Check
 `dataset.chat_instructions` in the run metadata for the realized counts
 by task and language, tokens inserted and supervised answer tokens.
 
-The generator cycles through all configured languages, five tasks
-and both answer positions in shuffled order. It draws numbers, names
+The generator cycles through all configured languages, six tasks
+and both answer positions in shuffled order. Three eighths of the
+targets are labels, the rest are names or numbers. It draws numbers, names
 and actions, changes the question and choice order, and varies whether
 the requested output is the content or its label. Each prompt occurs
 at most once in a phase. A canonical pair hash holds out both orders
 and both targets together. A fixed seed reproduces the draws.
 The [wordings](instructions.json) cover de, en, es, fr, pl and uk.
 Only the languages of the source model are used.
+
+Run `python -m training.check_instructions <run>` on a finished model
+to check the two answer formats separately. In each language, 24 pairs
+of names appear in unfamiliar prompts. The model either receives the
+target name (`named`) or has to identify who is reading or sleeping
+(`fact`). It must return the name (`word`) or the matching letter
+(`letter`). The first count scores complete replies. The second counts
+scenes where both targets were answered correctly in both option orders.
+These are development checks. They use familiar names and do not enter
+the main benchmark.
 
 ## The mix of the data
 

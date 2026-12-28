@@ -827,10 +827,32 @@ def main() -> None:
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
         # the skills come into the phase at the main phase's share of the rows (rule 17)
         chat_share = (stream.plan.mean if stream.plan is not None else stream.share) if stream else 0.0
+        budget = chat_cfg.get("refinement") if instruction_rate else None
         chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
-                                        stream, chat_share, chat_skills, instruction_rate=instruction_rate,
+                                        stream, chat_share, chat_skills,
+                                        instruction_rate=0.0 if budget else instruction_rate,
                                         languages=langs, instruction_stats=instruction_stats)
+        if budget:
+            from training.chat_phase import lr_schedule, replay_sample
+
+            # Match a short standalone continuation with a fresh optimizer.
+            # Sample before the length filter, in the release's original order.
+            del opt
+            replay = []
+            for lang in langs:
+                rows = [r for r in (train_recs if a.smoke else train_all)
+                        if r.lang == lang and weights.get(r.type, 1)]
+                replay.extend(replay_sample(rows, a.seed, lang, min(len(rows), budget["replay_per_language"])))
+            replay = data.fitting(replay, m["context"])
+            extra = min(2, budget["steps"]) if a.smoke else budget["steps"]
+            opts = dict(t, batch=budget["batch"])
+            done, tokens = chat_phase(model, optimizer_of(model, opts), replay, tok, eos, m["context"],
+                                      a.seed + 7919, extra, opts, lr_schedule(budget["lr"], extra),
+                                      metrics, step + chat_steps, epochs, tokens, instruction_rate=instruction_rate,
+                                      languages=langs, instruction_stats=instruction_stats)
+            chat_steps += done
+            instruction_stats.update(steps=done, replay_records=len(replay))
         if instruction_stats:
             info["dataset"]["chat_instructions"] = instruction_stats
         if chat_steps:                     # the final weights are the phase's: re-evaluate below

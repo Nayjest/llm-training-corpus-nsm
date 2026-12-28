@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import platform
 import subprocess
@@ -50,6 +51,16 @@ def instruction_rate(cfg: dict) -> float:
         raise ValueError("chat.instruction_rate must be a number in [0, 1]")
     if rate and not chat.get("enabled"):
         raise ValueError("chat.instruction_rate requires chat.enabled")
+    if rate and "refinement" in chat:
+        budget = chat["refinement"]
+        if not isinstance(budget, dict):
+            raise ValueError("chat.refinement must be a table")
+        for key in ("steps", "batch", "replay_per_language"):
+            if type(budget.get(key)) is not int or budget[key] < 1:
+                raise ValueError(f"chat.refinement.{key} must be a positive integer")
+        lr = budget.get("lr")
+        if type(lr) not in (int, float) or not math.isfinite(lr) or lr <= 0:
+            raise ValueError("chat.refinement.lr must be positive and finite")
     return float(rate)
 
 
