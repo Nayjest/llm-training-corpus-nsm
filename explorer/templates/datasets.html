@@ -1,22 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Datasets{% endblock %}
 {% block body %}
+<div class="refs">
+  <b>Datasets {{ version }}</b>
+  <a href="/guide?lang={{ lang }}">Repository guide</a>
+  <a href="/read/datasets/CHANGELOG.md">What changed</a>
+  <a href="/releases?lang={{ lang }}">Compare releases</a>
+  <a href="/read/docs/datasets.md">Splits and coverage</a>
+  <a href="/read/docs/records.md">Record types</a>
+  <a href="/vocabulary?lang={{ lang }}">Book vocabulary</a>
+</div>
 <form>
-  <select name="lang" onchange="this.form.submit()">
+  <select name="lang" aria-label="Language" onchange="this.form.submit()">
     {% for c in langs %}<option{% if c == lang %} selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>
-  <select name="kind">
+  <select name="kind" aria-label="Record type">
     <option value="">every type ({{ info.records }})</option>
     {% for k, count in info.types|dictsort %}
     <option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ k }} ({{ count }})</option>
     {% endfor %}
   </select>
-  <select name="split">
+  <select name="split" aria-label="Split">
     <option value="">every split</option>
     {% for s in ["train", "valid", "probe"] %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
   {% if words %}
-  <select name="word">
+  <select name="word" aria-label="Word">
     <option value="">any word</option>
     {% for w in words %}<option{% if w == word %} selected{% endif %}>{{ w }}</option>{% endfor %}
   </select>
@@ -34,12 +43,33 @@
   · {{ "{:,}".format(info.draws) }} scenes drawn
 </p>
 {% if error %}<p class="bad">{{ error }}</p>{% endif %}
-{% if type_docs.get(kind) %}<p><a href="/docs/{{ type_docs[kind] }}">documentation for {{ kind }}</a></p>{% endif %}
+{% if kind in info.types %}
+<div class="refs">
+  {% if kind in scenarios %}
+  <a href="/packs#scenario-{{ kind }}">Scenario rules</a>
+  <a href="/generate?lang={{ lang }}&amp;scenario={{ kind }}&amp;seed=7">Generate {{ kind }}</a>
+  {% else %}<a href="{{ type_doc(kind) }}">Documentation for {{ kind }}</a>{% endif %}
+  {% if related %}<a href="/bench?lang={{ lang }}&amp;kind={{ kind }}">Related benchmark cases</a>{% endif %}
+</div>
+{% endif %}
 <p><b>{{ "{:,}".format(total) }}</b> matching records{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
 
-{% for r, text in rows %}
-<div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}», layer {{ r.layer }}{% endif %}{% if r.get("layer") is not none %} · <a href="/concepts?lang={{ lang }}#l{{ r.layer }}">level {{ r.layer }}</a>{% endif %}{% if type_docs.get(r.type) %} · <a href="/docs/{{ type_docs[r.type] }}">docs</a>{% endif %}</div>
-<div class="text">{{ text }}</div>
+{% for r, text, messages in rows %}
+<section class="record">
+  <div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}»{% endif %}
+    {% if r.get("layer") is not none %} · <a href="/concepts?lang={{ lang }}#l{{ r.layer|string|replace('.', '_') }}">level {{ r.layer }}</a>{% endif %}
+    {% if r.type in scenarios %} · <a href="/packs#scenario-{{ r.type }}">scenario</a>
+    {% else %} · <a href="{{ type_doc(r.type) }}">docs</a>{% endif %}
+  </div>
+  <div class="text" lang="{{ lang }}">{{ text }}</div>
+  {% if messages %}
+  <details>
+    <summary>Chat view · {{ messages|length }} messages</summary>
+    {% for m in messages %}<div class="turn {{ m.role }}"><b>{{ m.role }}</b>{{ m.content }}</div>{% endfor %}
+    <small class="muted">From the record via <code>nsm.chat.messages_of</code></small>
+  </details>
+  {% else %}<small class="muted">No answer turn in this record.</small>{% endif %}
+</section>
 {% endfor %}
 
 {% if pages > 1 %}

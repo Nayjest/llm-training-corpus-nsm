@@ -2,8 +2,8 @@
 
     python -m explorer                # → http://127.0.0.1:8765
 
-Data is read from the repository on first use and kept in memory; nothing
-is written. FastAPI lives here and only here, so `nsm/` stays standard
+Data is read from the repository on first use and kept in memory. Workshop
+drafts run in a temporary directory. FastAPI lives here so `nsm/` stays standard
 library only. The pages call the generator's own functions — no logic of
 the generator is repeated here.
 """
@@ -13,18 +13,20 @@ from __future__ import annotations
 import json
 import random
 import re
+import subprocess
 from functools import cache
 from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from explorer import graph_data
-from explorer.graph_pages import router as graph_router
-from nsm import audit, validate
+from explorer import answers, books, dependencies, graph_data, guide, lesson, reference, releases
+from explorer.graph_pages import FALSE_BELIEF, example_url, router as graph_router
+from nsm import audit, chat, validate
 from nsm.concepts import loaded, usage
 from nsm.core import meaning, yamlio
 from nsm.core.plan import PACKS
@@ -36,13 +38,14 @@ ROOT = Path(__file__).resolve().parent
 DATASETS = ROOT.parent / "datasets"
 LANGS = Language.available()
 PER_PAGE = 50                     # dataset records per page
-TYPE_DOCS = {"symbolic": "symbolic.md"}   # record type -> its page in docs/ (served at /docs/<file>)
 MAX_SCENES = 50                   # scenes per playground request
 WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
                "action", "example", "source", "also")
 
 app = FastAPI(title="nsm explorer")
 templates = Jinja2Templates(ROOT / "templates")
+templates.env.globals.update(doc_url=reference.doc_url, type_doc=guide.type_doc)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.include_router(graph_router)          # the Graph tab: graph_pages.py
 
 
@@ -264,7 +267,7 @@ def cards_by_prime() -> dict[str, list[str]]:
     """Prime -> cards whose (English) explication uses that prime, outside braces."""
     from collections import defaultdict
 
-    concepts, _used = concepts_core()
+    concepts = loaded()
     pattern, mapping = prime_pattern("en")
     found: dict[str, list[str]] = defaultdict(list)
     if pattern:
@@ -537,13 +540,148 @@ def card(word: Word) -> list[tuple[str, str]]:
 
 
 # ---- pages -----------------------------------------------------------------
+@app.get("/releases")
+def releases_page(request: Request, before: str = "", after: str = "", lang: str = "uk",
+                  kind: str = "", page: int = 1):
+    try:
+        data = releases.compare(before, after, lang, kind, page)
+        data["notes"] = [(v, reference.render_text("datasets/CHANGELOG.md", note)[0])
+                         for v, note in data.get("notes", ())]
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except (OSError, subprocess.SubprocessError):
+        data = {"versions": {}, "unavailable": True}
+    return show(request, "releases.html", current_cards=loaded().cards, **data)
+
+
+@app.get("/dependencies")
+def dependency_page(request: Request, item: str = "country", lang: str = "uk",
+                    direction: str = "needs", depth: int = Query(2, ge=0, le=6),
+                    primes: bool = False):
+    known(lang)
+    item = item.strip()
+    include = primes or item in loaded().primes
+    try:
+        data = dependencies.graph(loaded(), entries_by_lang()[lang], prime_words(lang),
+                                  cards_by_prime() if include else {}, item, direction, depth)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return show(request, "dependencies.html", item=item, lang=lang, direction=direction,
+                depth=depth, primes=include, **data)
+
+
+@app.get("/learn")
+def learn_page(request: Request, base: str = "hide_find", lang: str = "uk",
+               source: str | None = Query(None, max_length=6000), seed: int = 7):
+    known(lang)
+    if base not in lesson.STARTERS:
+        raise HTTPException(404, "Unknown starter scenario")
+    lib = library()
+    result = {}
+    if source is not None:
+        result = lesson.try_story(source, seed, lib, language(lang))
+        if scene := result.get("scene"):
+            result.update(props=[proposition(p) for p in scene.props],
+                          questions=[question(q) for q in scene.questions])
+    return show(request, "learn.html", lang=lang, seed=seed, base=base, starters=lesson.STARTERS,
+                source=lesson.starter(base) if source is None else source,
+                actions=lib.actions, objects=sorted(lib.objects), result=result)
+
+
+@app.get("/answers")
+def answers_page(request: Request, mode: str = "", a: str = "", b: str = "", lang: str = "uk",
+                 case: str = "", skill: str = "", outcome: str = "", page: int = 1):
+    try:
+        data = answers.compare(mode, a, b, lang, case, skill, outcome, page)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return show(request, "answers.html", **data)
+
+
+@app.get("/guide")
+def guide_page(request: Request, lang: str = "uk"):
+    known(lang)
+    data = stats()
+    types = data["languages"][lang]["types"]
+    return show(request, "guide.html", data=data, lang=lang, bench_langs=guide.case_languages(),
+                proof_url=example_url(FALSE_BELIEF),
+                featured=[k for k in guide.FEATURED if k in types],
+                documents=sorted(reference.documents()))
+
+
+@app.get("/read/{path:path}")
+def read_page(request: Request, path: str):
+    if path not in reference.documents():
+        raise HTTPException(404, "no such document")
+    content, headings = reference.render(path)
+    return show(request, "read.html", path=path, content=content, headings=headings)
+
+
+@app.get("/figure/{path:path}")
+def figure(path: str):
+    if path not in reference.figures():
+        raise HTTPException(404, "no such diagram")
+    return FileResponse(reference.figures()[path], headers={"Content-Security-Policy": "sandbox"})
+
+
+@app.get("/civilisation_books", include_in_schema=False)
+@app.get("/civilization_books", include_in_schema=False)
+@app.get("/books")
+def books_page(request: Request, lang: str = "", group: str = "", q: str = "", page: int = 1):
+    return show(request, "books.html", lang=lang, group=group, q=q,
+                **books.overview(q, lang, group, page))
+
+
+@app.get("/books/{document_id}")
+def book_page(request: Request, document_id: str, window: int = 0):
+    data = books.edition(document_id, window)
+    if data is None:
+        raise HTTPException(404, "no such edition or sample window")
+    return show(request, "book.html", **data)
+
+
+@app.get("/vocabulary")
+def vocabulary_page(request: Request, lang: str = "uk"):
+    """Link the vocabulary exercises to their selected senses and local headwords."""
+    from nsm.core import words
+
+    known(lang)
+    if hasattr(words, "headwords"):
+        from nsm.book_coverage import ranked
+        senses = ranked()
+        names = words.headwords(language(lang))
+        ranked_list = True
+    elif hasattr(words, "choices"):
+        # Earlier releases have the word-choice groups, before the ranked index.
+        senses = {key: key for group in words.choices() for key in group}
+        names = {e.id: e.word for e in meaning.entries(lang)}
+        ranked_list = False
+    else:
+        senses, names, ranked_list = {}, {}, False
+    rows = [(key, names.get(key, key), sense, loaded().levels.get(sense, 0))
+            for key, sense in senses.items()]
+    return show(request, "vocabulary.html", lang=lang, rows=rows, ranked=ranked_list)
+
+
+@app.get("/bench")
+def bench_page(request: Request, lang: str = "uk", skill: str = "", kind: str = ""):
+    known(lang)
+    return show(request, "bench.html", lang=lang, skill=skill, kind=kind, archives=answers.archives(),
+                types=stats()["languages"][lang]["types"], **guide.benchmarks(lang, skill, kind))
+
+
+@app.get("/training")
+def training_page(request: Request, version: str = "", model: str = ""):
+    return show(request, "training.html", version=version, model=model, archives=answers.archives(),
+                **guide.training(version, model))
+
+
 @app.get("/docs/{path:path}")
 def doc_page(path: str):
     """A documentation page from docs/ (the `docs:` field of a pack
     header, or a record type's page), read as markdown text."""
-    docs_root = (ROOT.parent / "docs").resolve()
-    target = (docs_root / path).resolve()
-    if not target.is_relative_to(docs_root) or target.suffix != ".md" or not target.is_file():
+    target = reference.documents().get("docs/" + path)
+    if target is None:
         raise HTTPException(status_code=404, detail="no such document")
     return PlainTextResponse(target.read_text(encoding="utf-8"),
                              media_type="text/markdown; charset=utf-8")
@@ -566,12 +704,16 @@ def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = ""
     pages = max(1, -(-len(found) // PER_PAGE))
     page = min(max(page, 1), pages)
     shown = found[(page - 1) * PER_PAGE:page * PER_PAGE]
+    systems = (chat.system_lines_for(lang),) if hasattr(chat, "system_lines_for") else ()
+    scenarios = library().scenarios
     return show(request, "datasets.html", lang=lang, kind=kind, split=split,
                 word=word, q=q, regex=regex, error=error, total=len(found),
                 page=page, pages=pages, info=stats()["languages"][lang],
                 words=sorted({r["word"] for r in records(lang) if "word" in r}),
-                type_docs=TYPE_DOCS,
-                rows=[(r, mark(r["text"], pattern)) for r in shown])
+                scenarios=scenarios, version=stats()["version"],
+                related=kind and any(kind in case["related"] for case in guide.cases(lang)),
+                rows=[(r, mark(r["text"], pattern), chat.messages_of(r["text"], *systems))
+                      for r in shown])
 
 
 @app.get("/generate")

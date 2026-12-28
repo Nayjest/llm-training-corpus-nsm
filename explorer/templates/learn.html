@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc, filter_list %}
+{% block title %}Scenario workshop{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Learn by doing</div>
+  <h1>Scenario workshop</h1>
+  <div class="refs">{{ doc("docs/extending.md#a-scenario", "Add a scenario") }}
+    {{ doc("docs/scenarios.md", "YAML fields") }} <a href="/packs#scenario-{{ base }}">Original pack</a>
+    <a href="/generate?lang={{ lang }}&amp;scenario={{ base }}">Generate the original</a>
+  </div>
+  <p class="intro">Try a standalone scenario with existing actions. Explorer checks a temporary copy and leaves the repository untouched. Submitting puts the draft in the local URL.</p>
+  <h2>1 · Pick a starting story</h2>
+  <div class="tags">{% for name in starters %}<a href="/learn?base={{ name }}&amp;lang={{ lang }}&amp;seed={{ seed }}"{% if name == base %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}</div>
+  <div class="columns">
+    <section>
+      <h2>2 · Edit your copy</h2>
+      <p>Give the scenario a unique name. {% if base == "hide_find" %}Try changing <code>thing_or_food</code> to <code>food</code> to hide something edible.{% elif base == "give_eat" %}Try changing <code>food</code> to <code>fruit</code>.{% else %}Try removing <code>[afraid, A]</code> from the starting facts. Which action stops working?{% endif %}</p>
+      <form method="get" action="/learn#results" id="lesson">
+        <input type="hidden" name="base" value="{{ base }}">
+        <textarea name="source" rows="19" aria-label="Scenario YAML" required maxlength="6000" spellcheck="false">{{ source }}</textarea>
+        <label>Language <select name="lang">{% for code in langs %}<option{% if lang == code %} selected{% endif %}>{{ code }}</option>{% endfor %}</select></label>
+        <label>Seed <input type="number" name="seed" value="{{ seed }}" required></label>
+        <button>Check and generate</button>
+        <a href="/learn?base={{ base }}&amp;lang={{ lang }}">Reset draft</a>
+      </form>
+      <details class="note">
+        <summary>Action reference · {{ actions|length }} actions</summary>
+        <p>List the actions under <code>needs</code>. Give each step all its roles. Use the same keys in <code>people</code>, <code>things</code> and the facts in <code>start</code>.</p>
+        {{ filter_list("action-query", ".action-ref", "Find an action or role") }}
+        <div class="action-list">{% for key, action in actions|dictsort %}
+          <div class="action-ref"><a href="/packs#action-{{ key }}">{{ key }}</a>
+            {% for role, kind in action.roles.items() %}<code>{{ role }}</code> ({{ kind }}) {% endfor %}
+          </div>
+        {% endfor %}</div>
+      </details>
+      <details class="note"><summary>Object classes · {{ objects|length }}</summary>
+        {% for group in objects %}<code class="chip">{{ group }}</code>{% endfor %}
+      </details>
+    </section>
+    <section id="results" aria-live="polite">
+      <h2>3 · Inspect the result</h2>
+      {% if not result %}
+        <p>Check your draft to see the rendered scene, the actions that fired and the questions the generator can ask.</p>
+        <p class="muted">Try another seed to explore optional branches. This exercise supports up to 16 steps and five variations. Use the full pack for goals, sequels and gender constraints.</p>
+      {% else %}
+        <p id="dirty" class="bad" hidden>Draft changed. Check again to update this preview.</p>
+        {% if result.findings %}
+          <b class="bad">Review the draft</b>
+          {% for finding in result.findings %}<pre>{{ finding }}</pre>{% endfor %}
+        {% else %}
+          <b class="ok">Checks passed · {{ lang }} · seed {{ seed }}</b>
+        {% endif %}
+        {% if result.scene %}
+          <div class="passage" lang="{{ lang }}">{{ result.text }}</div>
+          <details open><summary>Scene propositions · {{ result.props|length }}</summary>
+            <pre>{{ result.props|join("\n") }}</pre></details>
+          <details><summary>Questions and answers · {{ result.questions|length }}</summary>
+            <pre>{{ result.questions|join("\n") }}</pre></details>
+        {% endif %}
+        {% if result.scene and not result.findings %}
+          <section id="export">
+            <h2>4 · Add it to a pack</h2>
+            <a href="data:text/yaml;charset=utf-8,{{ source|urlencode }}" download="{{ result.name }}.yaml">Download {{ result.name }}.yaml</a>
+            <p>Save the YAML under <code>nsm/core/packs/</code> or append the record to an existing pack. Check other languages and seeds before updating the {{ doc("docs/catalogue.md", "scenario catalogue") }}.</p>
+            <pre>python -m nsm.validate --scenario {{ result.name }}
+python -m nsm.audit
+python -m nsm --lang {{ lang }} --types {{ result.name }} --n 3 --print</pre>
+          </section>
+        {% endif %}
+        <script>
+          document.getElementById("lesson").addEventListener("input", () => {
+            document.getElementById("dirty").hidden = false;
+            document.getElementById("export")?.setAttribute("hidden", "");
+          });
+        </script>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

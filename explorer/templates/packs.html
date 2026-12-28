@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Packs{% endblock %}
 {% block body %}
+<a href="/learn">Build your own scenario →</a>
 <p class="muted">Scene packs from <code>nsm/core/packs/*.yaml</code>, shown as written.
   A scenario runs only if its pack set provides every action it <b>needs</b>,
   and only in the languages that have words and templates for all its steps.</p>
@@ -9,7 +10,7 @@
 {% for p in packs %}
 <h2 id="{{ p.name }}">{{ p.name }}</h2>
 {% if p.about %}<p class="muted">{{ p.about }}</p>{% endif %}
-{% if p.docs %}<p><a href="/docs/{{ p.docs }}">documentation</a></p>{% endif %}
+{% if p.docs %}<p><a href="/read/docs/{{ p.docs }}">documentation</a></p>{% endif %}
 <h4>Scenarios</h4>
 {% for r, source in p.scenarios %}
 <details id="scenario-{{ r.scenario }}">

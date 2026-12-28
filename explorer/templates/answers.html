@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc, pager %}
+{% block title %}Model answers{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Training and evaluation</div>
+  <h1>Model answers</h1>
+  <div class="refs"><a href="/training">Run metrics</a> <a href="/bench">Benchmark cases</a>
+    {{ doc("bench/README.md", "Scoring rules") }} {{ doc("training/README.md", "Training and chat") }}</div>
+  {% if not files %}
+    <p>No archived outputs in this checkout. This view uses the evaluation files and final samples under <code>training/runs/</code>.</p>
+  {% else %}
+    <div class="tags">{% for key, available in files.items() %}
+      <a href="/answers?mode={{ key }}"{% if key == mode %} aria-current="true"{% endif %}>{{ modes[key] }} · {{ available|length }} runs</a>
+    {% endfor %}</div>
+    <form class="filters">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <div class="columns run-pair">
+        {% for field, selected in [("a",a),("b",b)] %}
+          <label><b>Run {{ field|upper }}</b> · <a href="/training#{{ selected }}">{{ runs[selected].model }}</a> · {{ runs[selected].version }} · seed {{ runs[selected].seed }}
+            <select name="{{ field }}" aria-label="Run {{ field|upper }}">
+              {% for run in choices %}<option{% if selected == run %} selected{% endif %}>{{ run }}</option>{% endfor %}
+            </select>
+          </label>
+        {% endfor %}
+      </div>
+      <label>Language <select name="lang">{% for code in languages %}<option{% if lang == code %} selected{% endif %}>{{ code }}</option>{% endfor %}</select></label>
+      {% for field, title, values, active in [("skill", "Type" if examples else "Skill", skills, skill), ("case", "Task", tasks, case)] if not examples or field != "case" %}
+      <label>{{ title }} <select name="{{ field }}"><option value="">All</option>
+        {% if active and active not in values %}<option value="{{ active }}" selected>{{ active }} (unavailable)</option>{% endif %}
+        {% for value in values %}<option{% if value == active %} selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select></label>
+      {% endfor %}
+      <select name="outcome" aria-label="Outcome">
+        <option value="">All pairs</option>
+        <option value="different"{% if outcome == "different" %} selected{% endif %}>Different text</option>
+        {% if not examples %}<option value="flip"{% if outcome == "flip" %} selected{% endif %}>Pass / fail changed</option>{% endif %}
+      </select>
+      <button>Compare</button><a href="/answers?mode={{ mode }}&amp;a={{ a|urlencode }}&amp;b={{ b|urlencode }}&amp;lang={{ lang }}">Clear filters</a>
+    </form>
+    {% if a == b %}<p class="bad">Both sides show the same run. Choose another run to see changes.</p>{% endif %}
+    <div class="stats">
+      <div><b>{{ total }} / {{ shared }}</b>selected / paired in {{ lang }}</div>
+      <div><b>{{ different }}</b>different texts</div>
+      {% if not examples %}{% for n in passed %}<div><b>{{ n }} / {{ total }}</b>passed by {{ 'A' if loop.first else 'B' }}</div>{% endfor %}{% endif %}
+    </div>
+    <p class="muted">{% if examples %}Matching final samples by language, type and exact prompt. These continuations have no benchmark scores.
+    {% else %}Matching by language, task ID and exact question. Scores come from each run’s evaluation.
+      {% if skipped %}Excluded {{ skipped }} pairs with changed task text.{% endif %}
+      {% if unverified %}For {{ unverified }} pairs the original context could not be verified in both Git trees. These show the available context for reference.{% endif %}
+    {% endif %}</p>
+    <section id="pairs">
+      {{ pager(request, page, pages, "pairs") }}
+      {% for row in rows %}
+        <article class="record">
+          <div class="actions">
+            {% if row.current %}<a href="/bench?lang={{ lang }}#{{ row.current }}">{{ row.name }}</a>{% else %}<b>{{ row.name }}</b>{% endif %}
+            {% if row.skill != row.name %}{{ row.skill }}{% endif %}
+            {% if row.flip %}<span class="set held">Pass / fail changed</span>{% elif row.different %}<span class="set">Different text</span>{% else %}<span class="set catalog">Same text</span>{% endif %}
+            {% if not examples and not row.verified %}<span class="set held">Context unverified</span>{% endif %}
+          </div>
+          {% if row.prompt %}<p class="prompt" lang="{{ lang }}">{{ row.prompt }}</p>{% endif %}
+          {% if row.question %}<p class="prompt" lang="{{ lang }}"><b>{{ row.question }}</b></p>{% endif %}
+          <div class="columns">
+            {% for side in [row.x, row.y] %}
+            <div class="turn{% if loop.last %} assistant{% endif %}">
+              <b>Run {{ 'A' if loop.first else 'B' }} · {% if examples %}{{ 'Ended' if side.ended else 'Unfinished' }}{% else %}<span class="{{ 'ok' if side.passed else 'bad' }}">{{ 'Pass' if side.passed else 'Fail' }}</span>{% endif %}</b>
+              <span lang="{{ lang }}">{{ side.answer or '(empty)' }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+      {% else %}<p>No paired records match. Clear the filters or select runs that share tasks in this language.</p>{% endfor %}
+      {{ pager(request, page, pages, "pairs") }}
+    </section>
+  {% endif %}
+</main>
+{% endblock %}

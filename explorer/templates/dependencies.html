@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc %}
+{% block title %}Concept map · {{ item }}{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Semantic vocabulary</div>
+  <h1>Concept map</h1>
+  <div class="refs"><a href="/concepts?lang={{ lang }}">All concepts</a>
+    {{ doc("docs/concepts.md#levels-are-computed", "How levels work") }}
+    <a href="/concepts/{{ item|urlencode }}?lang={{ lang }}">Open {{ item }}</a></div>
+  <form class="filters">
+    <label>Concept ID <input type="search" name="item" list="concept-ids" value="{{ item }}" required size="17"></label>
+    <datalist id="concept-ids">{% for key in options %}<option value="{{ key }}"></option>{% endfor %}</datalist>
+    <select name="direction" aria-label="Direction">
+      <option value="needs"{% if direction == 'needs' %} selected{% endif %}>Depends on</option>
+      <option value="users"{% if direction == 'users' %} selected{% endif %}>Used by</option>
+    </select>
+    <label>Depth <select name="depth">{% for n in [1,2,3,4,5,6,0] %}<option value="{{ n }}"{% if n == depth %} selected{% endif %}>{{ n or 'All' }}</option>{% endfor %}</select></label>
+    <label>Language <select name="lang">{% for code in langs %}<option{% if lang == code %} selected{% endif %}>{{ code }}</option>{% endfor %}</select></label>
+    <label><input type="checkbox" name="primes" value="true"{% if primes %} checked{% endif %}> Include primes</label>
+    <button>Draw map</button>
+  </form>
+  <div class="pager">
+    <b>{{ count }} nodes · {{ edges|length }} links · {{ groups|length }} levels</b>
+    <div class="actions">
+      <span class="line-key">Definition</span><span class="line-key frame">Frame</span>
+      {% if primes %}<span class="line-key prime">Prime in English text</span>{% endif %}
+      <button id="fold" type="button" hidden>Collapse levels</button>
+    </div>
+  </div>
+  <p class="muted">Arrows point to {{ 'concepts used in a definition' if direction == 'needs' else 'concepts that use this one' }}.
+    Select a level to fold it. Hover or focus to trace links. Select a name to open its card or ◎ to start a new map there.</p>
+  {% if not edges %}
+    <p>No links in this direction.
+      <a href="{{ request.url.include_query_params(direction='needs' if direction == 'users' else 'users') }}">Reverse direction</a>
+      {% if not primes %} · <a href="{{ request.url.include_query_params(primes='true') }}">Include primes</a>{% endif %}
+    </p>
+  {% endif %}
+  <div class="concept-map">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#326b92"/></marker></defs>
+      <g marker-end="url(#arrow)"></g>
+    </svg>
+    {% for group in groups %}
+    <details class="map-level" open>
+      <summary>Level {{ group.level }} · {{ group.count }}</summary>
+      {% for row in group.rows %}
+        <div class="map-row">
+          {% for node in row %}
+            <div class="map-node{% if node.id == item %} root-node{% endif %}" data-node="{{ node.id }}" title="{{ node.definition }}">
+              <a href="/concepts/{{ node.id|urlencode }}?lang={{ lang }}"><b lang="{{ lang }}">{{ node.word }}</b><small>{{ node.id }}</small></a>
+              <a href="{{ request.url.include_query_params(item=node.id) }}" aria-label="Map {{ node.id }}">◎</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </details>
+    {% endfor %}
+  </div>
+  <details class="note"><summary>Link list · {{ edges|length }}</summary>
+    {% for start, end, relation in edges %}<div>{{ start }} → {{ end }} · {{ relation }}</div>{% endfor %}
+  </details>
+  <script id="map-links" type="application/json">{{ edges|tojson }}</script>
+  <script src="/static/dependencies.js"></script>
+</main>
+{% endblock %}

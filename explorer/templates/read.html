@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ path }}{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="refs">
+    <a href="/guide#documentation">Documentation</a> / <code>{{ path }}</code>
+    {% if path.startswith("docs/") %}<a href="/{{ path }}">Markdown source</a>{% endif %}
+    {% if path.startswith("civilization_books/") %}<a href="/books">Browse editions</a>
+    {% elif path.startswith(("training/", "experiments/")) %}<a href="/training">Saved runs</a>
+    {% elif path.startswith("bench/") %}<a href="/bench">Browse cases</a>
+    {% elif path.startswith("graph/") %}<a href="/graph">Explore graph</a>
+    {% else %}<a href="/">Browse records</a>{% endif %}
+  </div>
+  <div class="reader">
+    <article>{{ content }}</article>
+    {% if headings %}<aside><b>On this page</b>{% for anchor, title in headings %}<a href="#{{ anchor }}">{{ title }}</a>{% endfor %}</aside>{% endif %}
+  </div>
+</main>
+{% endblock %}
