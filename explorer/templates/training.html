@@ -14,6 +14,7 @@
     {{ doc("experiments/README.md", "Research plan") }}
     {{ doc("experiments/RESULTS.md", "Results") }}
     <a href="/bench">Benchmark cases</a>
+    <a href="/answers">Compare model answers</a>
   </div>
   <p class="intro">Answer accuracy from completed <code>training/runs/*/run.json</code> files.
     Compare runs on the same release and split. Open a run to see its saved configuration.
@@ -37,7 +38,9 @@
       {% if has_chat %}<th>Chat valid</th><th>Chat probe</th>{% endif %}</tr></thead>
     <tbody>{% for r in rows %}
       <tr id="{{ r.name }}">
-        <td><details><summary>{{ r.model }}</summary><a href="#{{ r.name }}">{{ r.name }}</a><pre>{{ r.config|tojson(indent=2) }}</pre></details></td>
+        <td><details><summary>{{ r.model }}</summary><a href="#{{ r.name }}">{{ r.name }}</a>
+          <div class="refs">{% for mode, files in archives.items() if r.name in files %}<a href="/answers?mode={{ mode }}&amp;a={{ r.name|urlencode }}">Compare {{ mode }}</a>{% endfor %}</div>
+          <pre>{{ r.config|tojson(indent=2) }}</pre></details></td>
         <td><a href="/training?version={{ r.version }}">{{ r.version }}</a></td><td>{{ r.seed }}</td>
         <td class="num">{{ "{:,}".format(r.parameters) }}</td><td class="num">{{ "{:,}".format(r.steps) }}</td>
         {{ score(r.scores, "valid") }}{{ score(r.scores, "probe") }}

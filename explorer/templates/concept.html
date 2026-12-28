@@ -5,6 +5,7 @@
   {% for c in langs %}<a href="/concepts/{{ item|urlencode }}?lang={{ c }}"{% if c == lang %} class="on"{% endif %}>{{ c }}</a>{% endfor %}
   <span class="muted">— explanation in this language</span>
   · <a href="/concepts?lang={{ lang }}">all concepts</a>
+  · <a href="/dependencies?item={{ item|urlencode }}&amp;lang={{ lang }}&amp;direction={{ 'users' if kind == 'prime' else 'needs' }}">Concept map →</a>
 </p>
 
 {% if kind == "prime" %}

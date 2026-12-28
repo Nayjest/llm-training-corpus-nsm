@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc, pager %}
+{% block title %}Release changes{% endblock %}
+{% macro delta(n) %}<span class="{{ 'ok' if n > 0 else 'bad' if n < 0 else 'muted' }}">{{ "{:+,}".format(n) if n else "—" }}</span>{% endmacro %}
+{% macro version_select(field, label, active) %}
+<label>{{ label }}
+  <select name="{{ field }}">
+    {% for key, entry in versions.items() %}
+    <option value="{{ key }}"{% if active == key %} selected{% endif %}>{{ entry.stats.version }} · {{ entry.ref[:8] or 'working copy' }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Dataset history</div>
+  <h1>Release changes</h1>
+  <div class="refs">{{ doc("datasets/CHANGELOG.md", "Release notes") }} {{ doc("docs/datasets.md", "Splits and coverage") }} <a href="/training">Training by release</a></div>
+  {% if versions|length < 2 %}
+  <p>No usable Git history for these releases. Open Explorer in a checkout with the dataset history to compare versions.</p>
+  {% else %}
+  <form class="filters">
+    {{ version_select("before", "From", before) }}
+    {{ version_select("after", "To", after) }}
+    <label>Language <select name="lang">{% for code in languages %}<option{% if code == lang %} selected{% endif %}>{{ code }}</option>{% endfor %}</select></label>
+    <button>Compare</button><a href="/releases?before={{ after }}&amp;after={{ before }}&amp;lang={{ lang }}">Swap</a>
+  </form>
+  <p class="muted">Each version comes from the commit that changed <code>datasets/stats.json</code>. Working copy includes local edits. Concept cards come from the same trees.</p>
+  {% set total_a = a.values()|sum(attribute='records') %}
+  {% set total_b = b.values()|sum(attribute='records') %}
+  <div class="stats">
+    <div><b>{{ "{:,}".format(total_a) }} → {{ "{:,}".format(total_b) }}</b>all records</div>
+    <div><b>{{ delta(total_b - total_a) }}</b>net change</div>
+    <div><b>{{ a|length }} → {{ b|length }}</b>languages</div>
+    <div><b>{{ changes.Added|length }} / {{ changes.Revised|length }} / {{ changes.Removed|length }}</b>cards added / revised / removed</div>
+  </div>
+  <div class="scroll"><table class="data matrix">
+    <thead><tr><th>Language</th><th>Before</th><th>After</th><th>Δ Train</th><th>Δ Valid</th><th>Δ Probe</th><th>Δ Total</th></tr></thead>
+    <tbody>{% for code in languages %}
+      {% set old = a.get(code, {}) %}{% set new = b.get(code, {}) %}
+      <tr><td><a href="/releases?before={{ before }}&amp;after={{ after }}&amp;lang={{ code }}#types"{% if lang == code %} aria-current="true"{% endif %}>{{ code|upper }}</a></td>
+        <td>{{ "{:,}".format(old.get("records",0)) }}</td><td>{{ "{:,}".format(new.get("records",0)) }}</td>
+        {% for part in ["train","valid","probe"] %}<td>{{ delta(new.get(part,{}).get("records",0) - old.get(part,{}).get("records",0)) }}</td>{% endfor %}
+        <td><b>{{ delta(new.get("records",0) - old.get("records",0)) }}</b></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <h2>Features and definitions</h2>
+  {% for version, note in notes %}
+    <details class="note"{% if loop.first %} open{% endif %}><summary>{{ version }} · Release notes</summary>
+      <div class="prose">{{ note }}</div>
+    </details>
+  {% endfor %}
+  {% for label, ids in changes.items() if ids %}
+    <details class="note"><summary>{{ label }} concept cards · {{ ids|length }}</summary>
+      <p class="muted">Links open the definition in the working copy. A revision includes changes to deeper definitions and frames.</p>
+      {% for id in ids %}{% if id in current_cards and lang in langs %}<a class="chip" href="/concepts/{{ id|urlencode }}?lang={{ lang }}">{{ id }}</a>{% else %}<span class="chip">{{ id }}</span>{% endif %}{% endfor %}
+    </details>
+  {% endfor %}
+  {% if kind %}
+    <section id="diff">
+      <h2>{{ kind }} · {{ lang }} · {{ added }} added · {{ removed }} removed</h2>
+      <p class="muted">A changed text, split, layer or word counts as one removal and one addition. The lists are independent.</p>
+      {{ pager(request, page, pages, "diff") }}
+      {% if not added and not removed %}<p>All records of this type match.</p>{% endif %}
+      <div class="columns">
+        {% for label, rows in sides if rows %}
+        <div><b>{{ label }}</b>
+          {% for split, layer, word, text in rows %}<div class="record">
+            <small>{{ split }} · L{{ layer }} {{ word }}</small><div class="text" lang="{{ lang }}">{{ text }}</div>
+          </div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {{ pager(request, page, pages, "diff") }}
+    </section>
+  {% endif %}
+  <h2 id="types">Record types · {{ lang }} · {{ kinds|length }}</h2>
+  <p>Open a type to compare its actual records. Equal counts can hide different texts.</p>
+  <div class="scroll"><table class="data matrix">
+    <thead><tr><th>Type</th><th>Before</th><th>After</th><th>Change</th><th>Compare</th></tr></thead>
+    <tbody>{% for k in kinds %}
+      {% set count_a = left.get(k, 0) %}{% set count_b = right.get(k, 0) %}
+      <tr><td>{{ k }} {% if k not in left %}<span class="set default">New</span>{% elif k not in right %}<span class="set held">Removed</span>{% endif %}</td>
+        <td>{{ count_a }}</td><td>{{ count_b }}</td><td>{{ delta(count_b - count_a) }}</td>
+        <td><a href="/releases?before={{ before }}&amp;after={{ after }}&amp;lang={{ lang }}&amp;kind={{ k|urlencode }}#diff">Inspect {{ k }} →</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</main>
+{% endblock %}

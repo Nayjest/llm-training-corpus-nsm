@@ -1,3 +1,15 @@
+{% macro pager(request, page, pages, anchor) %}
+{% if pages > 1 %}
+<div class="pager">
+  <span>Page {{ page }} of {{ pages }}</span>
+  <div class="actions">
+    {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page-1) }}#{{ anchor }}">← Previous</a>{% endif %}
+    {% if page < pages %}<a href="{{ request.url.include_query_params(page=page+1) }}#{{ anchor }}">Next →</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
 {% macro doc(path, label) -%}
 {% if doc_url(path) %}<a href="{{ doc_url(path) }}">{{ label }}</a>{% endif %}
 {%- endmacro %}

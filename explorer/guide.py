@@ -67,6 +67,7 @@ def runs() -> list[dict]:
         if run.get("status") != "done" or run.get("smoke") or not run.get("result"):
             continue
         result.append(dict(name=run["id"], model=run["config"]["name"], seed=run["seed"],
+                           commit=run.get("git", {}).get("commit", ""),
                            version=run["dataset"]["version"], parameters=run["parameters"]["total"],
                            steps=run["steps"], scores=run["result"], config=run["config"]))
     return result

@@ -72,8 +72,11 @@ def resolve_link(file: str, link: str, image: bool) -> str:
 
 
 def render(file: str) -> tuple[Markup, list[tuple[str, str]]]:
+    return render_text(file, documents()[file].read_text(encoding="utf-8"))
+
+
+def render_text(file: str, text: str) -> tuple[Markup, list[tuple[str, str]]]:
     md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
-    text = documents()[file].read_text(encoding="utf-8")
     # Strip generated-table markers and turn GitHub disclosure titles into headings.
     text = re.sub(r"(?m)^(?:<!-- (?:begin|end):.*? -->|</?details>)$", "", text)
     text = re.sub(r"(?m)^<summary>(.+?)</summary>$",

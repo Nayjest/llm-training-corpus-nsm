@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Concepts{% endblock %}
 {% block body %}
+<a href="/dependencies?lang={{ lang }}">Explore the interactive concept map →</a>
 <p class="langswitch">
   {% for c in langs %}<a href="/concepts?lang={{ c }}"{% if c == lang %} class="on"{% endif %}>{{ c }}</a>{% endfor %}
   <span class="muted">— words and explanations in this language; click any item for its page</span>

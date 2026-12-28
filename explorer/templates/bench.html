@@ -7,6 +7,7 @@
   <h1>Benchmark cases</h1>
   <p class="intro">Try the prompt before opening the expected phrases. These cases are written separately from the released records.</p>
   <div class="refs">{{ doc("bench/README.md", "Scoring rules") }} <a href="/training">Training results</a>
+    <a href="/answers?lang={{ lang }}">Compare model answers</a>
     {% if lang in available %}<code>bench/cases/{{ lang }}.yaml</code>{% endif %}</div>
   <form class="filters">
     <select name="lang" aria-label="Case language">{% for code in available %}<option{% if code == lang %} selected{% endif %}>{{ code }}</option>{% endfor %}</select>
@@ -21,6 +22,7 @@
   <section class="record" id="{{ case.id }}">
     <div class="actions"><a href="#{{ case.id }}"><b>{{ case.id }}</b></a>
       <a href="/bench?lang={{ lang }}&amp;skill={{ case.skill|urlencode }}">{{ case.skill }}</a>
+      {% if 'bench' in archives %}<a href="/answers?lang={{ lang }}&amp;case={{ lang }}.{{ case.id|urlencode }}">Saved answers</a>{% endif %}
       {% for k in case.related if k in types %}<a href="/?lang={{ lang }}&amp;kind={{ k|urlencode }}">{{ k }} records →</a>{% endfor %}
     </div>
     <p>{{ case.checks }}</p>

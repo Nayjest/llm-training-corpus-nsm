@@ -2,8 +2,8 @@
 
     python -m explorer                # → http://127.0.0.1:8765
 
-Data is read from the repository on first use and kept in memory; nothing
-is written. FastAPI lives here and only here, so `nsm/` stays standard
+Data is read from the repository on first use and kept in memory. Workshop
+drafts run in a temporary directory. FastAPI lives here so `nsm/` stays standard
 library only. The pages call the generator's own functions — no logic of
 the generator is repeated here.
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import subprocess
 from functools import cache
 from pathlib import Path
 from urllib.parse import quote
@@ -23,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from explorer import books, graph_data, guide, reference
+from explorer import answers, books, dependencies, graph_data, guide, lesson, reference, releases
 from explorer.graph_pages import FALSE_BELIEF, example_url, router as graph_router
 from nsm import audit, chat, validate
 from nsm.concepts import loaded, usage
@@ -266,7 +267,7 @@ def cards_by_prime() -> dict[str, list[str]]:
     """Prime -> cards whose (English) explication uses that prime, outside braces."""
     from collections import defaultdict
 
-    concepts, _used = concepts_core()
+    concepts = loaded()
     pattern, mapping = prime_pattern("en")
     found: dict[str, list[str]] = defaultdict(list)
     if pattern:
@@ -539,6 +540,64 @@ def card(word: Word) -> list[tuple[str, str]]:
 
 
 # ---- pages -----------------------------------------------------------------
+@app.get("/releases")
+def releases_page(request: Request, before: str = "", after: str = "", lang: str = "uk",
+                  kind: str = "", page: int = 1):
+    try:
+        data = releases.compare(before, after, lang, kind, page)
+        data["notes"] = [(v, reference.render_text("datasets/CHANGELOG.md", note)[0])
+                         for v, note in data.get("notes", ())]
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except (OSError, subprocess.SubprocessError):
+        data = {"versions": {}, "unavailable": True}
+    return show(request, "releases.html", current_cards=loaded().cards, **data)
+
+
+@app.get("/dependencies")
+def dependency_page(request: Request, item: str = "country", lang: str = "uk",
+                    direction: str = "needs", depth: int = Query(2, ge=0, le=6),
+                    primes: bool = False):
+    known(lang)
+    item = item.strip()
+    include = primes or item in loaded().primes
+    try:
+        data = dependencies.graph(loaded(), entries_by_lang()[lang], prime_words(lang),
+                                  cards_by_prime() if include else {}, item, direction, depth)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return show(request, "dependencies.html", item=item, lang=lang, direction=direction,
+                depth=depth, primes=include, **data)
+
+
+@app.get("/learn")
+def learn_page(request: Request, base: str = "hide_find", lang: str = "uk",
+               source: str | None = Query(None, max_length=6000), seed: int = 7):
+    known(lang)
+    if base not in lesson.STARTERS:
+        raise HTTPException(404, "Unknown starter scenario")
+    lib = library()
+    result = {}
+    if source is not None:
+        result = lesson.try_story(source, seed, lib, language(lang))
+        if scene := result.get("scene"):
+            result.update(props=[proposition(p) for p in scene.props],
+                          questions=[question(q) for q in scene.questions])
+    return show(request, "learn.html", lang=lang, seed=seed, base=base, starters=lesson.STARTERS,
+                source=lesson.starter(base) if source is None else source,
+                actions=lib.actions, objects=sorted(lib.objects), result=result)
+
+
+@app.get("/answers")
+def answers_page(request: Request, mode: str = "", a: str = "", b: str = "", lang: str = "uk",
+                 case: str = "", skill: str = "", outcome: str = "", page: int = 1):
+    try:
+        data = answers.compare(mode, a, b, lang, case, skill, outcome, page)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return show(request, "answers.html", **data)
+
+
 @app.get("/guide")
 def guide_page(request: Request, lang: str = "uk"):
     known(lang)
@@ -607,13 +666,13 @@ def vocabulary_page(request: Request, lang: str = "uk"):
 @app.get("/bench")
 def bench_page(request: Request, lang: str = "uk", skill: str = "", kind: str = ""):
     known(lang)
-    return show(request, "bench.html", lang=lang, skill=skill, kind=kind,
+    return show(request, "bench.html", lang=lang, skill=skill, kind=kind, archives=answers.archives(),
                 types=stats()["languages"][lang]["types"], **guide.benchmarks(lang, skill, kind))
 
 
 @app.get("/training")
 def training_page(request: Request, version: str = "", model: str = ""):
-    return show(request, "training.html", version=version, model=model,
+    return show(request, "training.html", version=version, model=model, archives=answers.archives(),
                 **guide.training(version, model))
 
 

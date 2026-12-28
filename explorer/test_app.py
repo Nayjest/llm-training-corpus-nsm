@@ -14,7 +14,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi.testclient import TestClient
 
-from explorer import books, guide, reference
+from explorer import answers, books, guide, lesson, reference, releases
 from explorer.app import app, library, stats
 from nsm import validate
 
@@ -131,6 +131,89 @@ class RepositoryGuide(unittest.TestCase):
         self.assertIn(run["name"], result.text)
         self.assertIn(f'{run["scores"]["valid"]["accuracy"]:.1%}', result.text)
         self.assertTrue(all(r["version"] == run["version"] for r in result.context["rows"]))
+
+
+class InteractiveGuide(unittest.TestCase):
+    def test_release_history(self):
+        response = client.get("/releases")
+        self.assertEqual(response.status_code, 200)
+        if len(releases.history()) > 1:
+            data = response.context
+            self.assertEqual(data["b"], stats()["languages"])
+            self.assertTrue(data["kinds"])
+            self.assertIn("working copy", response.text)
+            self.assertEqual(client.get("/releases?before=unknown").status_code, 404)
+            self.assertEqual(client.get("/releases?kind=__missing__").status_code, 404)
+        with mock.patch.object(releases, "history", return_value={"workspace": {}}):
+            self.assertIn("No usable Git history", client.get("/releases").text)
+
+    def test_release_preserves_duplicates_and_splits(self):
+        template = "- type: story\n  split: {}\n  text: same\n"
+        with mock.patch.object(releases, "read", return_value=template.format("train") * 2
+                               + template.format("probe")):
+            rows = releases.records.__wrapped__("test", "uk", "story")
+        self.assertEqual(rows[("train", "", "", "same")], 2)
+        self.assertEqual(rows[("probe", "", "", "same")], 1)
+
+    def test_map_both_directions(self):
+        forward = client.get("/dependencies?item=food&depth=1&lang=en")
+        self.assertIn(("food", "eat", "needs"), forward.context["edges"])
+        self.assertIn('data-node="eat"', forward.text)
+        self.assertIn('class="map-level"', forward.text)
+        reverse = client.get("/dependencies?item=eat&direction=users&depth=1")
+        self.assertIn(("eat", "food", "needs"), reverse.context["edges"])
+        prime = client.get("/dependencies?item=SOMEONE&direction=users&depth=1")
+        self.assertTrue(any(edge[2] == "prime" for edge in prime.context["edges"]))
+        self.assertEqual(client.get("/dependencies?item=missing_id").status_code, 404)
+        self.assertEqual(client.get("/static/dependencies.js").status_code, 200)
+
+    def test_temporary_scenario(self):
+        original = set(library().scenarios)
+        for base in lesson.STARTERS:
+            form = client.get("/learn", params={"base": base})
+            self.assertEqual(form.context["source"], lesson.starter(base))
+        draft = lesson.starter("hide_find").replace("thing_or_food", "food")
+        page = client.get("/learn", params={"source": draft})
+        result = page.context["result"]
+        self.assertFalse(result["findings"])
+        self.assertTrue(result["props"] and result["text"])
+        self.assertIn('download="my_hide_find.yaml"', page.text)
+        for invalid in (draft.replace("my_hide_find", "hide_find"), draft.replace("agent: A", "agent: Z"),
+                        draft.replace("action: hide", "action: missing"), "<script>alert(1)</script>"):
+            page = client.get("/learn", params={"source": invalid})
+            self.assertTrue(page.context["result"]["findings"])
+            self.assertNotIn("download=", page.text)
+            self.assertNotIn("<script>alert", page.text)
+        self.assertEqual(set(library().scenarios), original)
+
+    def test_answer_pairs(self):
+        files = {"bench": {"one": None, "two": None}}
+        runs = [dict(name=name, commit=name) for name in files["bench"]]
+        left = {("uk", "uk.a", "q1"): dict(answer="one", passed=False, skill="belief"),
+                ("uk", "uk.a", "q2"): dict(answer="two", passed=True, skill="belief"),
+                ("uk", "uk.b", "q1"): dict(answer="one", passed=True, skill="reason")}
+        right = {("uk", "uk.b", "q1"): left[("uk", "uk.b", "q1")],
+                 ("uk", "uk.a", "other"): left[("uk", "uk.a", "q2")],
+                 ("uk", "uk.a", "q1"): dict(answer="three", passed=True, skill="belief")}
+        with (mock.patch.object(answers, "archives", return_value=files),
+              mock.patch.object(guide, "runs", return_value=runs),
+              mock.patch.object(answers, "outputs", side_effect=[left, right]),
+              mock.patch.object(answers, "prompts", side_effect=[{"uk.a": "same", "uk.b": "x"},
+                                                                {"uk.a": "same", "uk.b": "y"}])):
+            page = client.get("/answers?case=uk.a&skill=belief&outcome=flip")
+            self.assertEqual(page.context["shared"], 1)
+            self.assertEqual(page.context["skipped"], 1)
+            self.assertEqual(page.context["passed"], [0, 1])
+            self.assertEqual(page.context["rows"][0]["y"]["answer"], "three")
+        with mock.patch.object(answers, "archives", return_value={}):
+            self.assertIn("No archived outputs", client.get("/answers").text)
+
+    def test_saved_outputs(self):
+        for mode in answers.archives():
+            response = client.get("/answers", params={"mode": mode})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context["examples"], mode == "samples")
+            self.assertLessEqual(len(response.context["rows"]), 15)
 
 
 class Pages(unittest.TestCase):

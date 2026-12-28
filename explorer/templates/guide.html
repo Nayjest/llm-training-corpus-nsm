@@ -40,10 +40,11 @@ python -m nsm.chat --lang {{ lang }} --limit 3</pre>
         <p>To change the story, start with the {{ doc("docs/extending.md", "extension guide") }}.
           Restart Explorer after editing the files and run <a href="/checks">Checks</a>.</p>
       </details>
+      <p><a href="/learn?lang={{ lang }}">Create and validate a scenario →</a></p>
       <h2>From books to word meanings</h2>
       <p>Browse <a href="/books?lang={{ lang }}">editions in {{ lang }}</a> or <a href="/books?group=held">held-out works</a>.
         The <a href="/vocabulary?lang={{ lang }}">vocabulary index</a> connects word choices to concept cards and exercises.</p>
-      <div class="refs">{{ doc("docs/book-vocabulary.md", "How words were selected") }} {{ doc("docs/concepts.md", "Concept levels") }} <a href="/concepts/surprised?lang={{ lang }}">A deeper definition</a></div>
+      <div class="refs">{{ doc("docs/book-vocabulary.md", "How words were selected") }} {{ doc("docs/concepts.md", "Concept levels") }} <a href="/concepts/surprised?lang={{ lang }}">A deeper definition</a> <a href="/dependencies?lang={{ lang }}">Trace dependencies</a></div>
     </section>
     <section>
       <h2>Inspect the release</h2>
@@ -57,11 +58,11 @@ python -m nsm.chat --lang {{ lang }} --limit 3</pre>
           {% endfor %}</tbody>
         </table>
       </div>
-      <p class="muted"><code>datasets/stats.json</code> · {{ doc("docs/datasets.md", "How the splits work") }}</p>
+      <p class="muted"><code>datasets/stats.json</code> · {{ doc("docs/datasets.md", "How the splits work") }} · <a href="/releases?lang={{ lang }}">Compare releases</a></p>
       <div class="tags">{% for kind in featured %}<a href="/?lang={{ lang }}&amp;kind={{ kind }}">{{ kind }} · {{ info.types[kind] }}</a>{% endfor %}</div>
       <h2>Check and evaluate</h2>
       <p><a href="/checks">Run the corpus checks</a>, then try a <a href="/bench?lang={{ lang if lang in bench_langs else 'en' }}">benchmark case</a> ({{ bench_langs|join(", ") }}).
-        Compare <a href="/training">saved training runs</a> by dataset and model.</p>
+        Compare <a href="/training">saved training runs</a> and <a href="/answers?lang={{ lang if lang in bench_langs else 'en' }}">their answers</a>.</p>
       <div class="refs">{{ doc("docs/verification.md", "Verification") }} {{ doc("training/README.md", "Training and chat") }} {{ doc("experiments/README.md", "Experiment findings") }}</div>
     </section>
   </div>

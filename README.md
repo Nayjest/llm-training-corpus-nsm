@@ -199,6 +199,10 @@ python -m unittest explorer.test_app          # smoke test of every page
 | Page | What it shows |
 |---|---|
 | Guide | Release counts and splits, examples in the chosen language, and a searchable index of local documentation with links between pages |
+| Release changes | Compare two snapshots or the working copy at `/releases`. Inspect record changes by language and type, concept cards and release notes. Uses the locally available Git history of `datasets/stats.json` on HEAD and origin/main. |
+| Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
+| Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
+| Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. |
 | Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
 | Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
 | Bench | Filter the cases in `bench/cases/` by skill and language, reveal expected answers and find related records. |

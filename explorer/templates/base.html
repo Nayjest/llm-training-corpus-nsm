@@ -48,6 +48,9 @@
 {% set section = request.url.path.split('/')[1] %}
 {% if section in ['civilization_books', 'civilisation_books', 'vocabulary'] %}{% set section = 'books' %}{% endif %}
 {% if section == 'read' %}{% set section = 'guide' %}{% endif %}
+{% set tools = [('releases','Release changes'),('dependencies','Concept map'),('learn','Scenario workshop'),('answers','Model answers')] %}
+{% set in_guide = section in ['guide','releases','dependencies','learn','answers'] %}
+{% if in_guide %}{% set section = 'guide' %}{% endif %}
 <nav class="main-nav" aria-label="Explorer">
   <a class="brand" href="/guide"><b>nsm explorer</b></a>
   {% for url, name in [("/guide", "Guide"), ("/", "Datasets"), ("/books", "Books"),
@@ -57,6 +60,11 @@
   <a href="{{ url }}"{% if '/' + section == url %} class="on" aria-current="page"{% endif %}>{{ name }}</a>
   {% endfor %}
 </nav>
+{% if in_guide %}
+<div class="wrap tags tool-nav">
+  {% for path, label in tools %}<a href="/{{ path }}"{% if request.url.path == '/' + path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</div>
+{% endif %}
 {% set references = {
   "generate": [("architecture","Architecture"), ("questions","World and questions")],
   "packs": [("scenarios","Scenarios and packs"), ("catalogue","Scenario catalogue"), ("extending","Extending")],
