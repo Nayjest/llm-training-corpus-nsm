@@ -4709,7 +4709,7 @@
         lives: {kind: "{le:@G.pl} {G:pl} de cette sorte vivent dans {le:@X.sg} {X:sg}", any: "les gens comme ça vivent dans {le:@X.sg} {X:sg}"}
         in: {place: {mass_arg: "il y a beaucoup de {X:sg} dans les endroits de cette sorte", any: "il y a beaucoup de {X:pl} dans les endroits de cette sorte"}, mass: "il y en a beaucoup dans {le:@X.sg} {X:sg}", kind: "il y a beaucoup de {G:pl} comme ça dans {le:@X.sg} {X:sg}", someone: "il y a beaucoup de gens comme ça dans {le:@X.sg} {X:sg}", any: "il y a beaucoup de choses comme ça dans {le:@X.sg} {X:sg}"}
         of: "il y a beaucoup de {X:pl} dedans"
-        from: {mass: {mass_arg: "les gens {make:3pl} cela en {X:sg}", any: "les gens {make:3pl} cela en {X:pl}"}, mass_genus: {mass_arg: "les gens {make:3pl} cette sorte de {G:sg} en {X:sg}", any: "les gens {make:3pl} cette sorte de {G:sg} en {X:pl}"}, kind: {mass_arg: "les gens {make:3pl} des {G:pl} de cette sorte en {X:sg}", any: "les gens {make:3pl} des {G:pl} de cette sorte en {X:pl}"}, any: {mass_arg: "les gens {make:3pl} des choses de cette sorte en {X:sg}", any: "les gens {make:3pl} des choses de cette sorte en {X:pl}"}}
+        from: {mass: {mass_arg: "les gens {make:3pl} cela en {X:sg}", any: "les gens {make:3pl} cela avec des {X:pl}"}, mass_genus: {mass_arg: "les gens {make:3pl} cette sorte de {G:sg} en {X:sg}", any: "les gens {make:3pl} cette sorte de {G:sg} avec des {X:pl}"}, kind: {mass_arg: "les gens {make:3pl} des {G:pl} de cette sorte en {X:sg}", any: "les gens {make:3pl} des {G:pl} de cette sorte avec des {X:pl}"}, any: {mass_arg: "les gens {make:3pl} des choses de cette sorte en {X:sg}", any: "les gens {make:3pl} des choses de cette sorte avec des {X:pl}"}}
         for: {mass: "les gens {instrument:3pl} cela quand ils veulent {X:inf}", mass_genus: "les gens {instrument:3pl} cette sorte de {G:sg} quand ils veulent {X:inf}", kind: "les gens {instrument:3pl} des {G:pl} de cette sorte quand ils veulent {X:inf}", any: "les gens {instrument:3pl} des choses de cette sorte quand ils veulent {X:inf}"}
         does: {someone: "cette personne {X:3sg}", kind: "{le:@G.pl} {G:pl} de cette sorte peuvent {X:inf}", any: "ça peut {X:inf}"}
         where: "les gens {X:3pl} dans les endroits de cette sorte"
@@ -4757,7 +4757,9 @@
       any: {say: "{le:@W.sg} {W:sg} est {un:@G.sg} {G:sg}.", ask: "Est-ce que {le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} ou {un:@O.sg} {O:sg} ?", ask_other: "Est-ce que {le:@W.sg} {W:sg} est {un:@O.sg} {O:sg} ou {un:@G.sg} {G:sg} ?", answer: "{un:@G.sg} {G:sg}."}
     lives: {say: "{le:@W.pl} {W:pl} vivent dans {le:@X.sg} {X:sg}.", ask: "Où vivent {le:@W.pl} {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
     in:
-      place: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:pl}."}
+      place:
+        mass_arg: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:sg}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:sg}."}
+        any: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:pl}."}
       any: {say: "Il y a beaucoup de {W:pl} dans {le:@X.sg} {X:sg}.", ask: "Où y a-t-il beaucoup de {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
     of:
       part: {say: "{le:@W.sg} {W:sg} est une partie de {le:@X.sg} {X:sg}.", ask: "De quoi est-ce que {le:@W.sg} {W:sg} est une partie ?", answer: "De {le:@X.sg} {X:sg}."}
@@ -4765,10 +4767,10 @@
     from:
       mass:
         mass_arg: {say: "On fait {le:@W.sg} {W:sg} en {X:sg}.", ask: "En quoi fait-on {le:@W.sg} {W:sg} ?", answer: "En {X:sg}."}
-        any: {say: "On fait {le:@W.sg} {W:sg} en {X:pl}.", ask: "En quoi fait-on {le:@W.sg} {W:sg} ?", answer: "En {X:pl}."}
+        any: {say: "On fait {le:@W.sg} {W:sg} à partir de {X:pl}.", ask: "À partir de quoi fait-on {le:@W.sg} {W:sg} ?", answer: "À partir de {X:pl}."}
       any:
         mass_arg: {say: "On fait {le:@W.pl} {W:pl} en {X:sg}.", ask: "En quoi fait-on {le:@W.pl} {W:pl} ?", answer: "En {X:sg}."}
-        any: {say: "On fait {le:@W.pl} {W:pl} en {X:pl}.", ask: "En quoi fait-on {le:@W.pl} {W:pl} ?", answer: "En {X:pl}."}
+        any: {say: "On fait {le:@W.pl} {W:pl} à partir de {X:pl}.", ask: "À partir de quoi fait-on {le:@W.pl} {W:pl} ?", answer: "À partir de {X:pl}."}
     for:
       mass: {say: "{le:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {le:@W.sg} {W:sg} ?", answer: "À {X:inf}."}
       any: {say: "{un:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {un:@W.sg} {W:sg} ?", answer: "À {X:inf}."}

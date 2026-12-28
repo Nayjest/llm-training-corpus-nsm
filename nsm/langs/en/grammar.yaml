@@ -4601,7 +4601,9 @@
     lives: {say: "{W:pl} live {X:in}.", ask: "Where do {W:pl} live?", answer: "{X:in}."}
     in:
       mass: {say: "There is much {W:sg} {X:in}.", ask: "Where is there much {W:sg}?", answer: "{X:in}."}
-      place: {say: "There are many {X:pl} in {W:a.sg}.", ask: "What are there many of in {W:a.sg}?", answer: "{X:pl}."}
+      place:
+        mass_arg: {say: "There is much {X:sg} in {W:a.sg}.", ask: "What is there much of in {W:a.sg}?", answer: "{X:sg}."}
+        any: {say: "There are many {X:pl} in {W:a.sg}.", ask: "What are there many of in {W:a.sg}?", answer: "{X:pl}."}
       any: {say: "There are many {W:pl} {X:in}.", ask: "Where are there many {W:pl}?", answer: "{X:in}."}
     of:
       part: {say: "{W:a.sg} is a part of {X:a.sg}.", ask: "What is {W:a.sg} a part of?", answer: "{X:a.sg}."}

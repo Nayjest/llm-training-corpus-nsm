@@ -4653,7 +4653,9 @@
       any: {say: "{el:@W.sg} {W:sg} es {un:@G.sg} {G:sg}.", ask: "¿{el:@W.sg} {W:sg} es {un:@G.sg} {G:sg} o {un:@O.sg} {O:sg}?", ask_other: "¿{el:@W.sg} {W:sg} es {un:@O.sg} {O:sg} o {un:@G.sg} {G:sg}?", answer: "{un:@G.sg} {G:sg}."}
     lives: {say: "{el:@W.pl} {W:pl} viven en {el:@X.sg} {X:sg}.", ask: "¿Dónde viven {el:@W.pl} {W:pl}?", answer: "En {el:@X.sg} {X:sg}."}
     in:
-      place: {say: "En {un:@W.sg} {W:sg} hay {many:@X.pl} {X:pl}.", ask: "¿Qué hay en {un:@W.sg} {W:sg}?", answer: "{many:@X.pl} {X:pl}."}
+      place:
+        mass_arg: {say: "En {un:@W.sg} {W:sg} hay {much:@X.sg} {X:sg}.", ask: "¿Qué hay en {un:@W.sg} {W:sg}?", answer: "{much:@X.sg} {X:sg}."}
+        any: {say: "En {un:@W.sg} {W:sg} hay {many:@X.pl} {X:pl}.", ask: "¿Qué hay en {un:@W.sg} {W:sg}?", answer: "{many:@X.pl} {X:pl}."}
       any: {say: "Hay {many:@W.pl} {W:pl} en {el:@X.sg} {X:sg}.", ask: "¿Dónde hay {many:@W.pl} {W:pl}?", answer: "En {el:@X.sg} {X:sg}."}
     of:
       part: {say: "{el:@W.sg} {W:sg} es una parte de {el:@X.sg} {X:sg}.", ask: "¿De qué es parte {el:@W.sg} {W:sg}?", answer: "De {el:@X.sg} {X:sg}."}
