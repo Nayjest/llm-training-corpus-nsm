@@ -9,12 +9,12 @@
 - {id: bush, lemma: arbusto, gender: m, n: "arbusto | arbustos"}
 - {id: lessen, lemma: aminorar, v: "aminorar, aminora, aminoran"}
 - {id: reproduction, lemma: reproducción, gender: f, n: "reproducción | reproducciones"}
-- {id: peculiarity, lemma: peculiaridad, gender: f, n: "peculiaridad | peculiaridades"}
+- {id: peculiarity, lemma: peculiaridad, gender: f, n: "peculiaridad | peculiaridades", lines: ["algo que es verdad sobre una cosa o sobre un tipo de cosa, y no sobre otras cosas"]}
 - {id: moderate, lemma: moderado, a: "moderado, moderada, moderados, moderadas", lines: ["no hay muchísimo de algo, y no hay muy poco"]}
 - {id: polish, lemma: pulir, v: "pulir, pule, pulen", lines: ["alguien {frota:rub} algo durante algún tiempo, después de esto está {liso:smooth} y {brillante:bright}"]}
 - {id: hint, lemma: indirecta, gender: f, n: "indirecta | indirectas", lines: ["alguien dice un poco sobre algo, y por eso otra persona puede {adivinar:guess} lo que piensa"]}
 - {id: profitable, lemma: rentable, a: "rentable, rentable, rentables, rentables", lines: ["cuando alguien hace algo así, {obtiene:get} más {dinero:money} que el que {pagó:pay} por esto"]}
-- {id: rotate, lemma: girar, v: "girar, gira, giran", lines: ["algo se mueve {alrededor:around} de una {línea:line} que está dentro de él, y no se mueve a otro lugar"]}
+- {id: rotate, lemma: rotar, v: "rotar, rota, rotan", lines: ["algo se mueve {alrededor:around} de una {línea:line} que está dentro de él, y no se mueve a otro lugar"]}
 - {id: deceive, lemma: engañar, v: "engañar, engaña, engañan", lines: ["alguien hace algo porque quiere que otra persona piense algo que no es verdad"]}
 - {id: province, lemma: provincia, gender: f, n: "provincia | provincias"}
 - {id: whip, lemma: látigo, gender: m, n: "látigo | látigos"}
@@ -30,10 +30,10 @@
 - {id: drag, lemma: arrastrar, v: "arrastrar, arrastra, arrastran", lines: ["alguien {tira de:pull} algo {pesado:heavy}, esta cosa se mueve sobre la {tierra:ground}"]}
 - {id: newspaper, lemma: periódico, gender: m, n: "periódico | periódicos", lines: ["{páginas:page} {impresas:print}, en ellas la gente puede {leer:read} lo que pasó poco tiempo antes"]}
 - {id: emperor, lemma: emperador, gender: m, n: "emperador | emperadores", lines: ["un {rey:king} que {gobierna:govern} muchos {países:country}"]}
-- {id: invest, lemma: invertir, v: "invertir, invierte, invierten", lines: ["alguien {da:give} {dinero:money} para algo, porque quiere {obtener:get} más {dinero:money} después de algún tiempo"]}
+- {id: invest, drop: "invertir is the word of reverse; Spanish has no other verb for it"}
 - {id: admire, lemma: admirar, v: "admirar, admira, admiran", lines: ["alguien piensa que alguien o algo es muy bueno, y por eso siente algo bueno"]}
 - {id: holder, lemma: soporte, gender: m, n: "soporte | soportes"}
-- {id: pace, lemma: ritmo, gender: m, n: "ritmo | ritmos", lines: ["lo {rápido:fast} que alguien {camina:walk} o {corre:run}"]}
+- {id: pace, drop: "ritmo is the word of rate, paso of the card step"}
 - {id: locomotive, lemma: locomotora, gender: f, n: "locomotora | locomotoras", lines: ["la {máquina:machine} en la {parte delantera:front} de un {tren:train}, {tira de:pull} el {tren:train}"]}
 - {id: advise, lemma: aconsejar, v: "aconsejar, aconseja, aconsejan", lines: ["alguien le dice a otra persona lo que es bueno hacer"]}
 - {id: approximately, drop: "aproximadamente is the word of about"}
@@ -41,9 +41,9 @@
 - {id: kitchen, lemma: cocina, gender: f, n: "cocina | cocinas"}
 - {id: score, lemma: puntuación, gender: f, n: "puntuación | puntuaciones", lines: ["un {número:number} que dice lo bien que alguien lo hizo en un {juego:game} o en una {prueba:test}"]}
 - {id: pot, lemma: olla, gender: f, n: "olla | ollas", lines: ["una cosa {profunda:deep} y {redonda:round}, la gente {cocina:cook_food} {comida:food} en ella"]}
-- {id: eighth, lemma: octavo, a: "octavo, octava, octavos, octavas", lines: ["algo es así cuando hay {siete:number} otras cosas antes de esto, una después de otra"]}
+- {id: eighth, lemma: octavo, a: "octavo, octava, octavos, octavas", lines: ["algo es así cuando hay otras {siete:number} cosas antes de esto, una después de otra"]}
 - {id: torpedo, lemma: torpedo, gender: m, n: "torpedo | torpedos", lines: ["un {arma:weapon} {larga:long} que se mueve dentro del {agua:water} hacia un {barco:ship} y lo {destruye:destroy}"]}
-- {id: cheek, lemma: mejilla, gender: f, n: "mejilla | mejillas"}
+- {id: cheek, lemma: mejilla, gender: f, n: "mejilla | mejillas", lines: ["uno de los dos lados de la {cara:face} debajo de los {ojos:eye}"]}
 - {id: elementary, lemma: elemental, a: "elemental, elemental, elementales, elementales"}
 - {id: midst, drop: "Spanish says en medio de, the word of middle"}
 - {id: whisper, lemma: susurrar, v: "susurrar, susurra, susurran"}
@@ -60,17 +60,17 @@
 - {id: noun, lemma: sustantivo, gender: m, n: "sustantivo | sustantivos", lines: ["un tipo de palabra, es el {nombre:name} de una persona, de una cosa o de un lugar"]}
 - {id: weary, lemma: agotado, a: "agotado, agotada, agotados, agotadas"}
 - {id: larder, lemma: despensa, gender: f, n: "despensa | despensas", lines: ["una {habitación:room} pequeña o un lugar en una {casa:home} donde la gente {conserva:keep} la {comida:food}"]}
-- {id: detect, lemma: detectar, v: "detectar, detecta, detectan", lines: ["alguien {descubre:find} que algo está en algún lugar, no era {fácil:easy} saberlo"]}
+- {id: detect, lemma: detectar, v: "detectar, detecta, detectan", lines: ["alguien {encuentra:find} algo en algún lugar, no era {fácil:easy} saber que estaba allí"]}
 - {id: countenance, lemma: semblante, gender: m, n: "semblante | semblantes", lines: ["la {cara:face} de alguien, la gente puede ver en ella lo que siente esta persona"]}
 - {id: simplicity, lemma: sencillez, gender: f, n: "sencillez"}
 - {id: dig, lemma: cavar, v: "cavar, cava, cavan", lines: ["alguien mueve {tierra:soil} de un lugar en el {suelo:ground}, después de esto hay un {agujero:hole} allí"]}
 - {id: pollen, lemma: polen, gender: m, n: "polen"}
 - {id: horizon, lemma: horizonte, gender: m, n: "horizonte | horizontes", lines: ["la {línea:line} lejos de alguien, donde el {cielo:sky} {parece:seem} tocar la {tierra:ground} o el {mar:sea}"]}
-- {id: specially, lemma: especialmente}
+- {id: specially, drop: "especialmente is the word of especially; Spanish has no other adverb for it"}
 - {id: performance, lemma: actuación, gender: f, n: "actuación | actuaciones"}
 - {id: pale, lemma: pálido, a: "pálido, pálida, pálidos, pálidas", lines: ["hay poco {color} en algo, es como el {blanco:white}"]}
 - {id: novel, lemma: novela, gender: f, n: "novela | novelas"}
-- {id: balloon, lemma: globo, gender: m, n: "globo | globos"}
+- {id: balloon, lemma: globo, gender: m, n: "globo | globos", lines: ["una cosa {redonda:round} con lados {delgados:thin} y con {aire:air} o {gas} dentro", "algunas cosas así pueden {volar:fly} {alto:high} en el {cielo:sky}"]}
 - {id: descent, lemma: descenso, gender: m, n: "descenso | descensos"}
 - {id: temporary, lemma: temporal, a: "temporal, temporal, temporales, temporales"}
 - {id: hurry, lemma: apresurarse, v: "apresurarse, se apresura, se apresuran", lines: ["alguien hace algo muy {rápido:fast} porque hay poco tiempo"]}
@@ -85,7 +85,7 @@
 - {id: exclusively, lemma: exclusivamente, lines: ["{solamente:only} esto, no otra cosa"]}
 - {id: ash, lemma: ceniza, gender: f, n: "ceniza | cenizas", lines: ["el {polvo:powder} {gris:grey} que está allí después de que algo se {quema:burn}"]}
 - {id: dive, lemma: zambullirse, v: "zambullirse, se zambulle, se zambullen", lines: ["alguien {salta:jump} al {agua:water} con la {cabeza:head} {primero:first}"]}
-- {id: affirm, lemma: afirmar, v: "afirmar, afirma, afirman", lines: ["alguien dice que algo es verdad, y lo dice como alguien que lo sabe"]}
+- {id: affirm, drop: "afirmar is the word of claim, asegurar of assure, aseverar of assert"}
 - {id: staff, lemma: plantilla, gender: f, n: "plantilla | plantillas", lines: ["todas las personas que {trabajan:work} en una {organización:organization}"]}
 - {id: analogous, lemma: análogo, a: "análogo, análoga, análogos, análogas", lines: ["algo es como otra cosa de algunas maneras"]}
 - {id: trout, lemma: trucha, gender: f, n: "trucha | truchas"}
@@ -102,7 +102,7 @@
 - {id: confuse, lemma: confundir, v: "confundir, confunde, confunden", lines: ["alguien hace algo, por eso, otra persona no sabe qué pensar"]}
 - {id: despair, lemma: desesperación, gender: f, n: "desesperación", lines: ["lo que alguien siente cuando piensa que no puede pasar nada bueno"]}
 - {id: disadvantage, lemma: desventaja, gender: f, n: "desventaja | desventajas", lines: ["algo malo para alguien, por eso, es más {difícil:difficult} para esta persona hacer algo"]}
-- {id: prime, lemma: primordial, a: "primordial, primordial, primordiales, primordiales"}
+- {id: prime, lemma: "de primer orden", a: "de primer orden, de primer orden, de primer orden, de primer orden"}
 - {id: inclination, lemma: inclinación, gender: f, n: "inclinación | inclinaciones", lines: ["alguien quiere hacer algo de un tipo más que otras cosas"]}
 - {id: sharpen, lemma: afilar, v: "afilar, afila, afilan"}
 - {id: plural, lemma: plural, a: "plural, plural, plurales, plurales", lines: ["una palabra es así cuando la gente la dice sobre dos o más cosas"]}
@@ -118,7 +118,7 @@
 - {id: affix, lemma: adherir, v: "adherir, adhiere, adhieren"}
 - {id: treatment, lemma: tratamiento, gender: m, n: "tratamiento | tratamientos"}
 - {id: leisure, lemma: ocio, gender: m, n: "ocio", lines: ["tiempo cuando alguien no {trabaja:work} y puede hacer lo que quiere"]}
-- {id: feather, lemma: pluma, gender: f, n: "pluma | plumas"}
+- {id: feather, lemma: pluma, gender: f, n: "pluma | plumas", lines: ["una de las muchas partes {blandas:soft} que {cubren:cover} el cuerpo de un {pájaro:bird}"]}
 - {id: phosphorus, lemma: fósforo, gender: m, n: "fósforo"}
 - {id: brace, lemma: refuerzo, gender: m, n: "refuerzo | refuerzos", lines: ["una cosa que {mantiene:hold} {juntas:together} partes de algo o lo {sostiene:support}"]}
 - {id: demonstration, lemma: demostración, gender: f, n: "demostración | demostraciones"}
@@ -146,10 +146,10 @@
 - {id: title, lemma: título, gender: m, n: "título | títulos", lines: ["el {nombre:name} de un {libro:book}, de un {cuadro:picture} o de una {canción:song}"]}
 - {id: representation, lemma: representación, gender: f, n: "representación | representaciones"}
 - {id: exclude, lemma: excluir, v: "excluir, excluye, excluyen", lines: ["alguien no {deja:let} que alguien o algo esté en un lugar o en un {grupo:group}"]}
-- {id: weapon, lemma: arma, gender: f, n: "arma | armas"}
+- {id: weapon, lemma: arma, gender: f, n: "arma | armas", lines: ["algo que la gente {usa:instrument} cuando {lucha:fight}, para {hacerle daño:harm} a alguien o {matarlo:kill}"]}
 - {id: rightly, lemma: "con razón", lines: ["de una manera buena, o como es verdad"]}
 - {id: hub, lemma: buje, gender: m, n: "buje | bujes"}
-- {id: powder, lemma: polvo, gender: m, n: "polvo | polvos", lines: ["{trozos:piece} muy pequeños y {secos:dry} de algo, muchísimos de ellos en un lugar"]}
+- {id: powder, drop: "polvo is the word of dust; Spanish has no other noun for it"}
 - {id: comparative, lemma: comparativo, a: "comparativo, comparativa, comparativos, comparativas", lines: ["sobre cómo es una cosa cuando alguien la {compara:compare} con otras cosas"]}
 - {id: ripe, lemma: maduro, a: "maduro, madura, maduros, maduras", lines: ["una {fruta:fruit} es así cuando está {lista:ready} para que la gente la {coma:eat}"]}
 - {id: lap, lemma: regazo, gender: m, n: "regazo | regazos", lines: ["la parte de {arriba:top} de las {piernas:leg} de alguien cuando esta persona {está sentada:sit}"]}
@@ -163,22 +163,22 @@
 - {id: horror, lemma: horror, gender: m, n: "horror | horrores", lines: ["lo que alguien siente cuando ve u oye algo muy malo, y {tiene mucho miedo:afraid}"]}
 - {id: sample, lemma: muestra, gender: f, n: "muestra | muestras", lines: ["una parte pequeña de algo, la gente la {mira:look} para saber cómo es todo esto"]}
 - {id: musical, lemma: musical, a: "musical, musical, musicales, musicales", lines: ["sobre la {música:music}, o como la {música:music}"]}
-- {id: temper, lemma: temperamento, gender: m, n: "temperamento | temperamentos", lines: ["la manera como alguien se siente {a menudo:often}", "es malo si esta persona puede sentirse {enfadada:angry} cuando pasa algo muy pequeño"]}
+- {id: temper, drop: "genio is the word of genius, carácter of character, temperamento of disposition"}
 - {id: owe, drop: "deber is the word of must; adeudar is rare"}
 - {id: boundary, lemma: linde, gender: f, n: "linde | lindes", lines: ["una {línea:line} {entre:between} dos lugares", "en un lado está un lugar, en el otro lado está otro lugar"]}
 - {id: anvil, lemma: yunque, gender: m, n: "yunque | yunques", lines: ["un {bloque:block} {pesado:heavy} de {hierro:iron}, la gente {pone:put} {metal} {caliente:hot} sobre él y lo {golpea:hit} con un {martillo:hammer}"]}
 - {id: mathematical, lemma: matemático, a: "matemático, matemática, matemáticos, matemáticas", lines: ["sobre {números:number}, {formas:shape} y cómo la gente {cuenta:count} y {mide:measure} cosas"]}
 - {id: thunder, lemma: trueno, gender: m, n: "trueno | truenos", lines: ["el {sonido:sound} muy {fuerte:loud} que la gente oye desde el {cielo:sky} en una {tormenta:storm}"]}
 - {id: arrest, lemma: arrestar, v: "arrestar, arresta, arrestan", lines: ["alguien {coge:take} a otra persona y no la {deja:let} {irse:go}, porque la {ley:law} dice que esta otra persona hizo algo malo"]}
-- {id: engagement, lemma: compromiso, gender: m, n: "compromiso | compromisos", lines: ["cuando dos personas se {prometen:promise} la una a la otra que se {casarán:marry}"]}
+- {id: engagement, lemma: compromiso, gender: m, n: "compromiso | compromisos", lines: ["cuando dos personas se {prometen:promise} que se {casarán:marry}"]}
 - {id: technical, lemma: técnico, a: "técnico, técnica, técnicos, técnicas", lines: ["sobre cómo la gente hace un tipo de {trabajo:work} o de {ciencia:science}, o sobre {máquinas:machine}"]}
 - {id: stomach, lemma: estómago, gender: m, n: "estómago | estómagos", lines: ["la parte dentro del cuerpo donde está la {comida:food} después de que alguien la {come:eat}"]}
-- {id: thatch, lemma: "techo de paja", gender: m, n: "techo de paja | techos de paja"}
+- {id: thatch, lemma: "techo de paja", gender: m, n: "techo de paja | techos de paja", lines: ["{paja:straw} o {juncos:reed} que la gente {pone:put} sobre un {tejado:roof} para {cubrirlo:cover}"]}
 - {id: intelligible, lemma: inteligible, a: "inteligible, inteligible, inteligibles, inteligibles", lines: ["la gente puede {entenderlo:understand}"]}
 - {id: leader, lemma: líder, gender: m, n: "líder | líderes", lines: ["alguien de un {grupo:group} que dice lo que hará la gente del {grupo:group}, y la gente lo hace"]}
 - {id: suffix, lemma: sufijo, gender: m, n: "sufijo | sufijos", lines: ["algunas {letras:letter} que la gente {escribe:write} después de las otras {letras:letter} de una palabra, para {formar:make} otra palabra"]}
 - {id: vine, lemma: enredadera, gender: f, n: "enredadera | enredaderas"}
-- {id: prompt, lemma: pronto, a: "pronto, pronta, prontos, prontas", lines: ["que se hace poco tiempo después de que algo pasa, no mucho tiempo después"]}
+- {id: prompt, drop: "pronto is the word of soon, inmediato of immediate, rápido of the card fast"}
 - {id: brick, lemma: ladrillo, gender: m, n: "ladrillo | ladrillos"}
 - {id: stable, lemma: estable, a: "estable, estable, estables, estables", lines: ["algo así no se mueve ni se {cae:fall}, y es igual durante mucho tiempo"]}
 - {id: promote, lemma: fomentar, v: "fomentar, fomenta, fomentan", lines: ["alguien hace cosas porque quiere que algo pase más, o que {crezca:grow}"]}
@@ -187,7 +187,7 @@
 - {id: agreement, lemma: acuerdo, gender: m, n: "acuerdo | acuerdos"}
 - {id: mercy, lemma: clemencia, gender: f, n: "clemencia", lines: ["alguien puede {castigar:punish} a otra persona o {hacerle daño:harm} y no lo hace, porque {compadece:sorry} a esta otra persona"]}
 - {id: miserable, lemma: desdichado, a: "desdichado, desdichada, desdichados, desdichadas"}
-- {id: drawer, lemma: cajón, gender: m, n: "cajón | cajones", lines: ["una {caja:box} dentro de una {mesa:table} o de otro {mueble:furniture}, alguien puede {sacarla:pull} hacia fuera y {empujarla:push} hacia dentro"]}
+- {id: drawer, lemma: cajón, gender: m, n: "cajón | cajones", lines: ["una {caja:box} dentro de una {mesa:table} o de otro {mueble:furniture}, alguien puede {tirar de:pull} ella hacia fuera y {empujarla:push} hacia dentro"]}
 - {id: transparent, lemma: transparente, a: "transparente, transparente, transparentes, transparentes", lines: ["cuando algo así está {entre:between} alguien y otra cosa, esta persona puede ver esta otra cosa"]}
 - {id: vibrate, lemma: vibrar, v: "vibrar, vibra, vibran", lines: ["algo se mueve muy poco hacia un lado y hacia el otro lado, muchísimas veces en poco tiempo"]}
 - {id: speculation, lemma: especulación, gender: f, n: "especulación | especulaciones", lines: ["pensar en lo que puede ser verdad cuando alguien no sabe mucho sobre esto"]}
