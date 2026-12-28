@@ -713,15 +713,15 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "W {year} roku {said}"
-    born: "{who} {born} w {year} roku"
+    event: ["W {year} roku {said}", "{said} w {year} roku", "{year} rok to rok, w którym {said}"]
+    born: ["{who} {born} w {year} roku", "Rok urodzenia {who_gen} to {year}"]
     born_verb: {m: urodził się, f: urodziła się}
-    earlier: "Co wydarzyło się wcześniej: {a} czy {b}?"
-    between: "Ile lat minęło od {a_gen} do {b_gen}?"
-    latest: "Które z tych wydarzeń nastąpiło najpóźniej?"
-    before_birth: "Co wydarzyło się przed urodzeniem {who_gen}: {a} czy {b}?"
-    since_birth: "Ile lat minęło od urodzenia {who_gen} do {a_gen}?"
-    yesno: "Czy {a_said} przed urodzeniem {who_gen}?"
+    earlier: ["Co wydarzyło się wcześniej: {a} czy {b}?", "Które wydarzenie było wcześniej: {a} czy {b}?", "Powiedz, co wydarzyło się wcześniej: {a} czy {b}."]
+    between: ["Ile lat minęło od {a_gen} do {b_gen}?", "Powiedz, ile lat minęło od {a_gen} do {b_gen}."]
+    latest: ["Które z tych wydarzeń nastąpiło najpóźniej?", "Co z tego wydarzyło się ostatnie?", "Które z tych wydarzeń jest najpóźniejsze?"]
+    before_birth: ["Co wydarzyło się przed urodzeniem {who_gen}: {a} czy {b}?", "Powiedz, co wydarzyło się przed urodzeniem {who_gen}: {a} czy {b}."]
+    since_birth: ["Ile lat minęło od urodzenia {who_gen} do {a_gen}?", "Powiedz, ile lat minęło od urodzenia {who_gen} do {a_gen}."]
+    yesno: ["Czy {a_said} przed urodzeniem {who_gen}?", "Czy to prawda, że {a_said} jeszcze przed urodzeniem {who_gen}?"]
     years_phrase: "{n} {years}"
     years: {one: rok, few: lata, many: lat}
     events:
@@ -3741,7 +3741,7 @@
       day: ["Jaki dziś jest dzień?", "Jaki dziś dzień tygodnia?"]
       date: ["Którego dziś jest?", "Jaka jest dziś data?"]
       season: ["Jaka jest teraz pora roku?", "Jaka pora roku jest teraz?"]
-    dont_know: ["Nie wiem.", "Tego nie wiem."]
+    dont_know: ["Nie wiem.", "Tego nie wiem.", "Niestety nie wiem.", "Nie mam pojęcia.", "Tego niestety nie wiem."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

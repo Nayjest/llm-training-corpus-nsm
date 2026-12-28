@@ -278,8 +278,9 @@ def _countries(a: str, b: str, variant: int) -> Record:
     rng = random.Random(f"geography:countries:{a}:{b}:{variant}")
     groups = []
     for kind, table in (("capital", None), ("continent", CONTINENT), ("speaks", LANGUAGE)):
-        pair = [Fact(kind, CAPITAL[c], c, form=_form(rng)) if kind == "capital"
-                else Fact(kind, c, table[c], form=_form(rng)) for c in (a, b)]
+        start = _form(rng)                 # the two of a kind in two forms
+        pair = [Fact(kind, CAPITAL[c], c, form=start + k) if kind == "capital"
+                else Fact(kind, c, table[c], form=start + k) for k, c in enumerate((a, b))]
         rng.shuffle(pair)
         groups += pair
     facts = _ordered(rng, groups, lambda f: f.b if f.kind == "capital" else f.a)

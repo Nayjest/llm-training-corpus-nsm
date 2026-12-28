@@ -617,15 +617,15 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "In {year}, {said}"
-    born: "{who} {born} in {year}"
+    event: ["In {year}, {said}", "{said} in {year}", "{year} was the year when {said}"]
+    born: ["{who} {born} in {year}", "{who_gen} year of birth is {year}"]
     born_verb: {m: was born, f: was born}
-    earlier: "Which happened earlier: {a} or {b}?"
-    between: "How many years passed from {a_gen} to {b_gen}?"
-    latest: "Which of these events happened last?"
-    before_birth: "Which happened before {who_gen} birth: {a} or {b}?"
-    since_birth: "How many years passed from {who_gen} birth to {a_gen}?"
-    yesno: "Did {a} happen before {who_gen} birth?"
+    earlier: ["Which happened earlier: {a} or {b}?", "Which came first: {a} or {b}?", "Tell me which happened earlier: {a} or {b}."]
+    between: ["How many years passed from {a_gen} to {b_gen}?", "How many years lie between {a_gen} and {b_gen}?"]
+    latest: ["Which of these events happened last?", "Which of these events is the most recent?", "Which of these happened latest?"]
+    before_birth: ["Which happened before {who_gen} birth: {a} or {b}?", "Tell me which happened before {who_gen} birth: {a} or {b}."]
+    since_birth: ["How many years passed from {who_gen} birth to {a_gen}?", "Tell me how many years passed from {who_gen} birth to {a_gen}."]
+    yesno: ["Did {a} happen before {who_gen} birth?", "Is it true that {a} happened before {who_gen} birth?"]
     years_phrase: "{n} {years}"
     years: {one: year, other: years}
     events:
@@ -3614,7 +3614,7 @@
       day: ["What day is it today?", "What day of the week is it?"]
       date: ["What's the date today?", "What is today's date?"]
       season: ["What season is it now?", "Which season is it?"]
-    dont_know: ["I don't know.", "I do not know."]
+    dont_know: ["I don't know.", "I do not know.", "I'm afraid I don't know.", "That I don't know.", "Sorry, I don't know."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

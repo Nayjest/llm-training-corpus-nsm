@@ -3640,13 +3640,31 @@ def histories(lang: Language) -> list[str]:
     answer it from the years alone."""
     h = history
     people = range(len(lang.names))
-    facts = ([h.Fact("event", e, y) for e in h.EVENTS for y in range(1000, 2031)]
-             + [h.Fact("born", str(i), y) for i in people for y in range(1900, 2031)])
-    known = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
+    # every event and birth in every form, its year a mark to read back
+    # (no year is a word the euphony reads), any year from 1000 to 2030
+    mark = 9999
+    facts = ([h.Fact("event", e, mark, k) for e in h.EVENTS
+              for k in range(len(h.forms(lang.history["event"])))]
+             + [h.Fact("born", str(i), mark, k) for i in people
+                for k in range(len(h.forms(lang.history["born"])))])
+    shapes = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
+    year = re.compile(r"(?<!\d)(1\d{3}|20[0-2]\d|2030)(?!\d)")
+
+    def known_of(story: str) -> dict:
+        """The sentences of the story that say an event or a birth, each as
+        the fact it says in its year."""
+        found = {}
+        for sentence in re.split(r"(?<=\.) ", story):
+            years = year.findall(sentence)
+            f = shapes.get(year.sub(str(mark), sentence)) if len(years) == 1 else None
+            if f is not None:
+                found[sentence] = replace(f, year=int(years[0]))
+        return found
+
     found = []
     for r, text in records_of(h, lang):
         story, *qa = text.split("\n")
-        said = read_back(known, story)
+        said = read_back(known_of(story), story)
         if said is None:
             found.append(f"history: a sentence that is no event or birth: «{story}»")
             continue
@@ -3660,10 +3678,12 @@ def histories(lang: Language) -> list[str]:
                 + [h.Question(kind, e) for e in events for kind in ("since_birth", "yesno")])
         heard = {}
         for q in asks:
-            try:
-                heard[f"> {h.told(lang, h.ask(lang, q, said))}"] = q
-            except KeyError:                  # «who» asked of a record with no birth
-                pass
+            for k in range(len(h.forms(lang.history[q.kind]))):
+                try:
+                    heard.setdefault(f"> {h.told(lang, h.ask(lang, replace(q, form=k), said))}",
+                                     replace(q, form=k))
+                except KeyError:                  # «who» asked of a record with no birth
+                    pass
         for asked, reply in zip(qa[::2], qa[1::2]):
             q = heard.get(asked)
             value = None if q is None else h.answer(said, q)

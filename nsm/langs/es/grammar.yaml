@@ -642,15 +642,15 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "En {year}, {said}"
-    born: "{who} {born} en {year}"
+    event: ["En {year}, {said}", "{said} en {year}", "{year} fue el año en que {said}"]
+    born: ["{who} {born} en {year}", "El año de nacimiento de {who_gen} es {year}"]
     born_verb: {m: nació, f: nació}
-    earlier: "¿Qué ocurrió antes: {a} o {b}?"
-    between: "¿Cuántos años pasaron desde {a_gen} hasta {b_gen}?"
-    latest: "¿Cuál de estos acontecimientos es el más reciente?"
-    before_birth: "¿Qué ocurrió antes del nacimiento de {who_gen}: {a} o {b}?"
-    since_birth: "¿Cuántos años pasaron desde el nacimiento de {who_gen} hasta {a_gen}?"
-    yesno: "¿Ocurrió {a} antes del nacimiento de {who_gen}?"
+    earlier: ["¿Qué ocurrió antes: {a} o {b}?", "¿Qué fue primero: {a} o {b}?", "Dime qué ocurrió antes: {a} o {b}."]
+    between: ["¿Cuántos años pasaron desde {a_gen} hasta {b_gen}?", "Dime cuántos años pasaron desde {a_gen} hasta {b_gen}."]
+    latest: ["¿Cuál de estos acontecimientos es el más reciente?", "¿Cuál de estos acontecimientos ocurrió el último?", "¿Qué ocurrió más tarde de todo esto?"]
+    before_birth: ["¿Qué ocurrió antes del nacimiento de {who_gen}: {a} o {b}?", "Dime qué ocurrió antes del nacimiento de {who_gen}: {a} o {b}."]
+    since_birth: ["¿Cuántos años pasaron desde el nacimiento de {who_gen} hasta {a_gen}?", "Dime cuántos años pasaron desde el nacimiento de {who_gen} hasta {a_gen}."]
+    yesno: ["¿Ocurrió {a} antes del nacimiento de {who_gen}?", "¿Es verdad que {a} ocurrió antes del nacimiento de {who_gen}?"]
     years_phrase: "{n} {years}"
     years: {one: año, other: años}
     events:
@@ -3664,7 +3664,7 @@
       day: ["¿Qué día es hoy?", "¿Qué día de la semana es hoy?"]
       date: ["¿Qué fecha es hoy?", "¿A qué fecha estamos?"]
       season: ["¿En qué estación del año estamos?", "¿Qué estación es ahora?"]
-    dont_know: ["No lo sé.", "No sé."]
+    dont_know: ["No lo sé.", "No sé.", "Lo siento, no lo sé.", "Eso no lo sé.", "No tengo ni idea."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

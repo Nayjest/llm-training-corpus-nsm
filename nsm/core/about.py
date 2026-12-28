@@ -232,7 +232,7 @@ def made() -> list[Record]:
                           rng.randrange(geography.FORMS)))
     # a «why» asked bare, written and typed; one no world answers, «Не знаю.»
     out += [Record("why", key, 0, typed) for key in whys() for typed in (False, True)]
-    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(2), typed)
+    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(60), typed)
             for n in range(WHY_UNKNOWN) for typed in (False, True)]
     return out
 
@@ -281,7 +281,8 @@ def reply(lang: Language, r: Record) -> str:
     if r.kind == "why":
         return told(lang, why(lang, r.key)[1])
     if r.kind == "why_not":
-        return variant_list(lang.known["dont_know"])[r.wording]
+        found = variant_list(lang.known["dont_know"])
+        return found[r.wording % len(found)]
     if r.kind == "fact":
         return fact(lang, r.key, r.form)
     if r.kind == "country":

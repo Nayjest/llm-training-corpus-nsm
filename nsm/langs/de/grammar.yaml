@@ -820,15 +820,15 @@
   # another form — in German the dative after «von», «bis zu» («bis zum
   # Fall der Berliner Mauer»); `years` by CLDR plural category.
   history:
-    event: "Im Jahr {year} {said}"
-    born: "{who} {born} {year} geboren"
+    event: ["Im Jahr {year} {said}", "{year} {said}"]
+    born: ["{who} {born} {year} geboren", "{who} {born} im Jahr {year} geboren", "{who_gen} Geburtsjahr ist {year}"]
     born_verb: {m: wurde, f: wurde}
-    earlier: "Was geschah früher: {a} oder {b}?"
-    between: "Wie viele Jahre vergingen von {a_gen} bis zu {b_gen}?"
-    latest: "Welches dieser Ereignisse geschah als letztes?"
-    before_birth: "Was geschah vor {who_gen} Geburt: {a} oder {b}?"
-    since_birth: "Wie viele Jahre vergingen von {who_gen} Geburt bis zu {a_gen}?"
-    yesno: "Geschah {a} vor {who_gen} Geburt?"
+    earlier: ["Was geschah früher: {a} oder {b}?", "Was kam zuerst: {a} oder {b}?", "Sag mir, was früher geschah: {a} oder {b}."]
+    between: ["Wie viele Jahre vergingen von {a_gen} bis zu {b_gen}?", "Sag mir, wie viele Jahre von {a_gen} bis zu {b_gen} vergingen."]
+    latest: ["Welches dieser Ereignisse geschah als letztes?", "Welches dieser Ereignisse ist das jüngste?", "Was davon geschah zuletzt?"]
+    before_birth: ["Was geschah vor {who_gen} Geburt: {a} oder {b}?", "Sag mir, was vor {who_gen} Geburt geschah: {a} oder {b}."]
+    since_birth: ["Wie viele Jahre vergingen von {who_gen} Geburt bis zu {a_gen}?", "Sag mir, wie viele Jahre von {who_gen} Geburt bis zu {a_gen} vergingen."]
+    yesno: ["Geschah {a} vor {who_gen} Geburt?", "Stimmt es, dass {a} vor {who_gen} Geburt geschah?"]
     years_phrase: "{n} {years}"
     years: {one: Jahr, other: Jahre}
     events:
@@ -3934,7 +3934,7 @@
       day: ["Welcher Tag ist heute?", "Welcher Wochentag ist heute?"]
       date: ["Der Wievielte ist heute?", "Welches Datum haben wir heute?"]
       season: ["Welche Jahreszeit ist jetzt?", "Welche Jahreszeit haben wir gerade?"]
-    dont_know: ["Das weiß ich nicht.", "Ich weiß es nicht."]
+    dont_know: ["Das weiß ich nicht.", "Ich weiß es nicht.", "Leider weiß ich das nicht.", "Keine Ahnung.", "Das kann ich nicht sagen."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

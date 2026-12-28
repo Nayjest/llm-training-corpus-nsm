@@ -719,15 +719,15 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "У {year} році {said}"
-    born: "{who} {born} {year} року"
+    event: ["У {year} році {said}", "{year} року {said}", "{year} рік — це рік, коли {said}", "Коли {said}, був {year} рік"]
+    born: ["{who} {born} {year} року", "{who} {born} у {year} році", "Рік народження {who_gen} — {year}"]
     born_verb: {m: народився, f: народилася}
-    earlier: "Що сталося раніше: {a} чи {b}?"
-    between: "Скільки років минуло від {a_gen} до {b_gen}?"
-    latest: "Яка з цих подій сталася найпізніше?"
-    before_birth: "Що сталося до народження {who_gen}: {a} чи {b}?"
-    since_birth: "Скільки років минуло від народження {who_gen} до {a_gen}?"
-    yesno: "Чи {a_said} до народження {who_gen}?"
+    earlier: ["Що сталося раніше: {a} чи {b}?", "Яка подія сталася раніше: {a} чи {b}?", "Скажи, що сталося раніше: {a} чи {b}."]
+    between: ["Скільки років минуло від {a_gen} до {b_gen}?", "Скажи, скільки років минуло від {a_gen} до {b_gen}."]
+    latest: ["Яка з цих подій сталася найпізніше?", "Що з цього сталося останнім?", "Яка з цих подій найпізніша?"]
+    before_birth: ["Що сталося до народження {who_gen}: {a} чи {b}?", "Скажи, що сталося до народження {who_gen}: {a} чи {b}."]
+    since_birth: ["Скільки років минуло від народження {who_gen} до {a_gen}?", "Скажи, скільки років минуло від народження {who_gen} до {a_gen}."]
+    yesno: ["Чи {a_said} до народження {who_gen}?", "Це правда, що {a_said} ще до народження {who_gen}?"]
     years_phrase: "{n} {years}"
     years: {one: рік, few: роки, many: років}
     events:
@@ -3770,7 +3770,7 @@
       day: ["Який сьогодні день?", "Який сьогодні день тижня?"]
       date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
       season: ["Яка зараз пора року?", "Яка надворі пора року?"]
-    dont_know: ["Не знаю.", "Я не знаю."]
+    dont_know: ["Не знаю.", "Я не знаю.", "Цього я не знаю.", "На жаль, не знаю.", "Я цього не знаю."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and

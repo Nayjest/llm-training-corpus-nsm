@@ -742,15 +742,15 @@
   # Berlin et…»); `years` by CLDR plural category. Every `noun` is
   # singular: a question asks whether it «a eu lieu».
   history:
-    event: "En {year}, {said}"
-    born: "{who} {born} en {year}"
+    event: ["En {year}, {said}", "{said} en {year}", "{year} est l'année où {said}"]
+    born: ["{who} {born} en {year}", "L'année de naissance de {who_gen} est {year}"]
     born_verb: {m: est né, f: est née}
-    earlier: "Qu'est-ce qui s'est passé en premier : {a} ou {b} ?"
-    between: "Combien d'années se sont écoulées entre {a_gen} et {b_gen} ?"
-    latest: "Lequel de ces événements est le plus récent ?"
-    before_birth: "Qu'est-ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b} ?"
-    since_birth: "Combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen} ?"
-    yesno: "Est-ce que {a} a eu lieu avant la naissance de {who_gen} ?"
+    earlier: ["Qu'est-ce qui s'est passé en premier : {a} ou {b} ?", "Qu'est-ce qui a eu lieu d'abord : {a} ou {b} ?", "Dis-moi ce qui s'est passé en premier : {a} ou {b}."]
+    between: ["Combien d'années se sont écoulées entre {a_gen} et {b_gen} ?", "Dis-moi combien d'années se sont écoulées entre {a_gen} et {b_gen}."]
+    latest: ["Lequel de ces événements est le plus récent ?", "Lequel de ces événements a eu lieu en dernier ?", "Qu'est-ce qui s'est passé en dernier ?"]
+    before_birth: ["Qu'est-ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b} ?", "Dis-moi ce qui s'est passé avant la naissance de {who_gen} : {a} ou {b}."]
+    since_birth: ["Combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen} ?", "Dis-moi combien d'années se sont écoulées entre la naissance de {who_gen} et {a_gen}."]
+    yesno: ["Est-ce que {a} a eu lieu avant la naissance de {who_gen} ?", "Est-il vrai que {a} a eu lieu avant la naissance de {who_gen} ?"]
     years_phrase: "{n} {years}"
     years: {one: an, other: ans}
     events:
@@ -3817,7 +3817,7 @@
       day: ["Quel jour sommes-nous ?", "Quel jour de la semaine est-on aujourd'hui ?"]
       date: ["Quelle est la date d'aujourd'hui ?", "On est le combien aujourd'hui ?"]
       season: ["En quelle saison sommes-nous ?", "Quelle saison est-ce en ce moment ?"]
-    dont_know: ["Je ne sais pas.", "Je l'ignore."]
+    dont_know: ["Je ne sais pas.", "Je l'ignore.", "Malheureusement, je ne sais pas.", "Ça, je ne le sais pas.", "Aucune idée."]
   # About records (core/about.py): what it knows of a thing, a person or
   # a country, asked with no text. {about} is a card's `about` form in
   # definitions.yaml, or a country's `country_case` form; `living` and
