@@ -658,6 +658,28 @@ Each seed:
 - **The bench rises across skills.** 14.4 questions more in the template: `chat` +4 of 120, and two each in names, translation, time, plans and people. `relation` loses 2 of 19 and `symbolic_numbers` 1.3 of 12, within a seed's spread.
 - **Cost.** The corpus grows 0.5–0.8% in tokens a language, and a run takes the same time.
 
+### Longer conversations at L
+
+Lever L4 of the [dialogue proposal](../docs/proposals/dialogue.md). Datasets 0.25.0 (#478, #479) add corrections from the user («Ні, я про ключ.», «Вибач, я хотів дізнатися про Уляну.»), a pronoun two turns back, and longer chats. Some of those go back to their text at the end, and some ask which capital came first. The bench cases came first (#470): ten chats in each language, skill `thread`, whose last turn points back.
+
+[`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.25.0 and, as the baseline, on 0.24.0, the release before it. By then main's L recipe had instruction rows in its chat phase (`instruction_rate` 0.5, #471), so both arms are `qwen3-l-c-e10-instructions0.5` and compare with each other, not with the runs above. Six runs of 41–50 minutes cost about $1.1. The bench was asked in the template only (the runs table's bench column is the template's for these six). Means of three seeds:
+
+| datasets | bench, template | `chat` | template valid / probe | `para_seen` | `para_new` | `grounding` | `thread` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.24.0 | 228.3 ± 2.5 | 70.7/120 | 84.8% / 77.7% | 38% | 31% | 28% | 10.7/44 |
+| 0.25.0 | 237.3 ± 5.1 | 74.7/120 | 84.9% / 77.8% | 43% | 34% | 35% | 15.0/44 |
+
+Each seed's `thread` and bench:
+
+| datasets | `thread` | bench, template |
+|---|---|---|
+| 0.24.0 | 10, 14, 8 | 231, 228, 226 |
+| 0.25.0 | 18, 15, 12 | 243, 236, 233 |
+
+- **The thread rises where the records teach it.** Corrections about where a thing is go from 1 to 6 of 12 («Ні, я про ключ.» after «Де він?»), and which capital came first from 0 to 5 of 12. A correction that asks again how many someone has goes from 0 to 2. A pronoun two or three turns back moves little (13 → 15 of 24). So do a correction about what a person took (2 → 2), a story asked again after two other topics (2 → 1), and «А друга?» (5 + 0 → 5 + 0), which no record teaches.
+- **The rest rises with it.** Every 0.25.0 seed beats every 0.24.0 seed in the template. That is 9 questions more of 495, `chat` +4 of 120, and new wordings 31% → 34%. The text over the world goes 28% → 35% too, with no grounding record added. The likeliest cause is more chat to read: `followup` grows from 1200 to 2000 records a language, and three in ten chats get a topic more.
+- **The baseline's recipe costs bench.** On the same 0.24.0, L without instruction rows passed 243.7 in the template (the section above), and with them 228.3.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -1017,4 +1039,10 @@ training.report` draws them all again.
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s0](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s0/) | 36.3M | 0.23.0 | 54 | 0.283 | 68.4% | 64.0% | 237/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s1](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s1/) | 36.3M | 0.23.0 | 70 | 0.280 | 71.4% | 67.0% | 248/495 |
 | [2026-12-28_qwen3-l-c-e10_d0.23.0_s2](runs/2026-12-28_qwen3-l-c-e10_d0.23.0_s2/) | 36.3M | 0.23.0 | 47 | 0.284 | 68.4% | 64.6% | 230/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s0/) | 36.3M | 0.24.0 | 42 | 0.289 | 69.2% | 64.2% | 231/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s1/) | 36.3M | 0.24.0 | 41 | 0.290 | 67.7% | 64.6% | 228/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.24.0_s2/) | 36.3M | 0.24.0 | 44 | 0.285 | 71.7% | 67.4% | 226/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0/) | 36.3M | 0.25.0 | 49 | 0.292 | 67.5% | 64.1% | 243/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1/) | 36.3M | 0.25.0 | 50 | 0.292 | 67.9% | 64.6% | 236/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2/) | 36.3M | 0.25.0 | 43 | 0.291 | 68.4% | 63.4% | 233/495 |
 <!-- runs:end -->
