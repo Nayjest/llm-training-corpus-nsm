@@ -39,6 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
 
@@ -494,6 +495,24 @@ are optimiser steps at batch 256.
     a case a minute; from there to the release recipe's 225 minutes
     (other data, so roughly) one case every eight minutes. The knee is
     near an hour of S. M at an hour is not measured.
+
+- **F36. Pretend records teach the chat models to keep to the text over
+  the world, in the domain they cover; more wordings of a question do
+  not teach new ones.** L at three seeds on datasets 0.21.0 and 0.22.0,
+  levers L1 and L2 of the dialogue proposal
+  ([training/README](../training/README.md#wordings-and-pretend-at-l)):
+  - **Grounding in geography triples.** Of 17 questions about places
+    and languages, L answers 1.7 from the text before and 5.7 after,
+    and every seed after beats every seed before. Names that are also
+    places, and the physical world, do not move. The pretend records
+    are about geography only.
+  - **The wording probe stays flat.** 32% of the facts asked in
+    wordings no record uses, before and after four to seven wordings a
+    question. Variety within one kind of wording, a lead-in, does not
+    carry to the probe's other kinds.
+  - **The bench holds.** 229.7 and 233.3 of 495, within the seeds'
+    spread. On the same questions L passed 254.0 on 0.18.0 (F33); the
+    releases in between cost it, most of all in `count`.
 
 ## Rules for every experiment
 
