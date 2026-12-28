@@ -639,8 +639,27 @@ reads half of the book rows so; [qwen3-s-books](configs/qwen3-s-books.toml)
 is its control. Every book run also asks the held-out works the same
 questions, one a record, each form of `question_tests` (10) passages a
 language, and reports exact answers by form and language
-(`books.questions` in the summary). Wordings, two a form, are in
-[book_questions.json](book_questions.json).
+(`books.questions` in the summary), without the close: in training a
+question row's answer is followed by its next question or by the end.
+Wordings, two a form, are in [book_questions.json](book_questions.json).
+
+**The first pair teaches the form of an answer, not reading.** Three
+seeds each on datasets 0.23.0, about 10,800 question rows a run (31,800
+questions):
+
+| | questions | control |
+|---|---:|---:|
+| exact answers, of 271 | 28 / 24 / 32 | 1 / 3 / 2 |
+| the open forms (gap, next word, order), of 151 | 4 / 1 / 5 | 0 / 0 / 0 |
+| the next word after a quoted run, of 60 | 1 / 0 / 1 | 0 / 0 / 0 |
+| the most likely of four options, of 120 (a guess: 30) | 36 / 29 / 35 | 26 / 30 / 23 |
+| held-out perplexity | 71.3 / 70.7 / 71.2 | 65.3 / 64.2 / 63.4 |
+| NSM valid / probe, corpus layout | 52.5% / 49.8% | 51.1% / 48.7% |
+| NSM valid / probe, chat | 80.7% / 75.2% | 80.6% / 75.2% |
+
+The model learns to answer with one of the options, and its exact
+answers are about as many as a guess among them. Copying the word
+after three quoted words, the simplest lookup, it does not learn at S.
 
 ```
 > Якого слова бракує в реченні «Де ж я ___ свій віднайду?»: скарб, погоди, глядівсь чи великий?

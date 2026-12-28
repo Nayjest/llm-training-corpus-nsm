@@ -236,8 +236,9 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
 def books(model, corpus, eos: int) -> dict:
     """Held-out perplexity per content token, exact reading answers, and
     exact answers to the held-out passages' `book_questions` (`questions`,
-    by form and language). Neither the template nor a synthetic passage
-    boundary counts as prose."""
+    by form and language, without the close: in training a question
+    row's answer is followed by its next question or by the end). Neither
+    the template nor a synthetic passage boundary counts as prose."""
     recs = [Record(c.lang, "held", i, "", list(c.ids), []) for i, c in enumerate(corpus.held)]
     totals = defaultdict(lambda: [0.0, 0])
     for rec, (loss, _, _) in zip(recs, score(model, recs, eos)):
@@ -257,7 +258,7 @@ def books(model, corpus, eos: int) -> dict:
     for rec, (_, ok, _) in zip(tests, score(model, tests, eos) if tests else []):
         first, last, _ = rec.answers[0]
         for key in ("all", f"form/{rec.type}", f"lang/{rec.lang}"):
-            asked[key][0] += int(ok[first:last].all())
+            asked[key][0] += int(ok[first:last - 1].all())
             asked[key][1] += 1
     questions = {key: {"right": r, "questions": n, "accuracy": r / n} for key, (r, n) in sorted(asked.items())}
     model.train()
