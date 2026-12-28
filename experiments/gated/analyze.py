@@ -1,0 +1,175 @@
+"""Validate raw paired results and regenerate the selection tables with the standard library."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+from statistics import mean, median
+
+ROOT = Path(__file__).parent
+KEYS = [s + str(i) for s in "sml" for i in range(3)]
+ARMS = ["gated", "legacy", "sat", "dynamic", "no_value", "muon", "higher_lr"]
+
+
+FOLLOWUP = ["gated", "legacy", "sat", "dynamic", "higher_lr", "sat_lr"]
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def table(header, rows):
+    def line(values):
+        return "| " + " | ".join(map(str, values)) + " |"
+    return "\n".join([line(header), line(["---"] + ["---:"] * (len(header) - 1)), *map(line, rows)])
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def throughput(m, targets):
+    windows = m["windows"]
+    check([w["step"] for w in windows] == list(range(30, 601, 30)), "missing window")
+    check(all(w["seconds"] > 0 and math.isfinite(w["loss"]) for w in windows), "invalid window")
+    check(sum(w["tokens"] for w in windows) == targets, "unequal training budget")
+    warm = windows[1:]
+    rate = sum(w["tokens"] for w in warm) / sum(w["seconds"] for w in warm)
+    check(math.isclose(m["tokens_s"], rate), "incorrect throughput")
+    return rate
+
+
+def screens(folder, version, arms):
+    runs = {k: read(folder / k / "metrics.json") for k in KEYS}
+    first = runs["s0"]
+    for k, r in runs.items():
+        check(r["complete"] and not r["cpu"] and r["steps"] == 600, k)
+        check(r["size"] + str(r["seed"]) == k and r["arms"] == arms, k)
+        check(first["data"] == r["data"] and r["data"]["version"] == version, k)
+        check(first["valid"] == r["valid"] and first["tokenizer"] == r["tokenizer"], k)
+        check(r["packed"] == runs["s" + k[1]]["packed"], "different training batches " + k)
+        check(r["cfg"] == runs[k[0] + "0"]["cfg"], "different config " + k)
+        models = r["models"]
+        for a in arms:
+            throughput(models[a], r["targets"])
+            check(models[a]["parameters"] <= models["legacy"]["parameters"], "parameter cap")
+        models["ema"] = r["ema"]
+    check(len({r["packed"] for r in runs.values()}) == 3, "repeated seed data")
+    return runs
+
+
+def quality(runs, arms):
+    def rows():
+        for size in ("all", "s", "m", "l"):
+            pairs = [r["models"] for k, r in runs.items() if size == "all" or k[0] == size]
+            for a in arms + ["ema"]:
+                def diff(step, key):
+                    return [p[a][step][key] - p["gated"][step][key] for p in pairs]
+                acc = diff("600", "accuracy")
+                speed = "—" if a == "ema" else "{:+.1%}".format(
+                    mean(p[a]["tokens_s"] / p["gated"]["tokens_s"] - 1 for p in pairs))
+                yield [size.upper(), a, f'{mean(p[a]["600"]["accuracy"] for p in pairs):.2%}',
+                       f'{100 * mean(diff("300", "accuracy")):+.2f}', f"{100 * mean(acc):+.2f}",
+                       f'{sum(d > 0 for d in acc)}/{len(acc)}',
+                       f'{mean(p[a]["600"]["bpc_answers"] for p in pairs):.4f}',
+                       f'{mean(diff("600", "bpc_answers")):+.4f}', speed]
+    return table(["Size", "Variant", "Acc. 600", "Δ pp 300", "Δ pp 600", "Acc. wins",
+                  "Answer BPC 600", "Δ BPC 600", "Δ targets/s"], rows())
+
+
+def logic(folder, runs):
+    probes = {k: read(folder / ("logic-" + k) / "refine.json") for k in KEYS}
+    for k, p in probes.items():
+        prefix = p["prefix"]
+        check(prefix["size"] + str(prefix["seed"]) == k and prefix["steps"] == 600, k)
+        check(prefix["packed"] == runs[k]["packed"] and prefix["tokens"] == runs[k]["targets"], k)
+        check(prefix["data"] == runs[k]["data"] and prefix["tokenizer"] == runs[k]["tokenizer"], k)
+        check(p["settings"]["steps"] == 96 and p["settings"]["panel_limit"] is None, k)
+        for key in ("groups_sha256", "bench_sha256", "tokenizer_sha256"):
+            check(p[key] == probes["s0"][key], key)
+        check(p["plan_sha256"] == probes["s" + k[1]]["plan_sha256"], k)
+        control, contrast = (p["arms"][a] for a in ("control", "contrast"))
+        check(control["training"]["budget"] == contrast["training"]["budget"], k)
+        for arm in p["arms"].values():
+            check((arm["synthetic"]["whole"]["total"], arm["polar"]["total"], arm["rest"]["total"])
+                  == (192, 68, 857), "incomplete panel " + k)
+
+    def rows():
+        for size in ("all", "s", "m", "l"):
+            group = [p for k, p in probes.items() if size == "all" or k[0] == size]
+            for label in ("baseline", "control", "contrast"):
+                values = [p["arms"][label] for p in group]
+                yield [size.upper(), label,
+                       f'{mean(m["synthetic"]["whole"]["rate"] for m in values):.2%}',
+                       f'{mean(m["synthetic"]["forced_whole"]["rate"] for m in values):.2%}',
+                       f'{mean(m["polar"]["yes"]["passed"] for m in values):.2f}',
+                       f'{mean(m["polar"]["no"]["passed"] for m in values):.2f}',
+                       f'{mean(m["rest"]["passed"] for m in values):.2f}',
+                       f'{mean(m["polar"]["passed"] + m["rest"]["passed"] for m in values):.2f}']
+    ref = probes["s0"]["arms"]["baseline"]["polar"]
+    return table(["Size", "Refinement", "All 3 exact", "All 3 forced", f'Yes / {ref["yes"]["total"]}',
+                  f'No / {ref["no"]["total"]}', "Other / 857", "All / 925"], rows())
+
+
+def timing(folder):
+    variants = ["control", "fused", "chunked", "compile", "fused+compile"]
+    rows = []
+    for s in "sml":
+        lines = (folder / ("speed-" + s + ("-fixed" if s in "sm" else "")) / "timing.jsonl").read_text(encoding="utf-8").splitlines()
+        records = [r for r in map(json.loads, lines) if "repeat" in r]
+        check(len(records) == 4 * len(variants), "missing timing rows " + s)
+        for key in ("batches_sha256", "initial_weights_sha256", "valid_targets", "gpu", "steps", "warmup"):
+            check(len({r[key] for r in records}) == 1, key)
+        index = {(r["variant"], r["repeat"]): r for r in records}
+        for v in variants:
+            times, speed, memory, cold, loss = [], [], [], [], []
+            for i in range(1, 5):
+                m, c = index[v, i], index["control", i]
+                check(m["size"] == s and m["device"] == "cuda" and m["dataset"] == "0.25.0", s)
+                times.append(m["ms_per_step"])
+                speed.append(c["elapsed_s"] / m["elapsed_s"] - 1)
+                memory.append(m["peak_allocated_bytes"] / c["peak_allocated_bytes"] - 1)
+                cold.append(m["cold_step_s"])
+                loss.append(abs(m["last_loss"] - c["last_loss"]))
+            rows.append([s.upper(), v, f"{median(times):.2f}", f"{median(speed):+.1%}",
+                         f"{min(speed):+.1%} … {max(speed):+.1%}", f"{median(memory):+.1%}",
+                         f"{cold[0]:.1f}", f"{max(loss):.5f}"])
+    return table(["Size", "Implementation", "ms/step", "Δ targets/s", "Range", "Δ peak bytes",
+                  "First step (s)", "Max abs. Δ loss"], rows)
+
+
+def render():
+    folder = ROOT / "results"
+    runs = screens(folder, "0.25.0", ARMS)
+    return "\n\n".join([
+        "# Paired results on 0.25.0 and 0.26.0",
+        "Generated by `python -m experiments.gated.analyze`. [Protocol and conclusions](README.md).",
+        "## Training prefixes on 0.25.0",
+        "All deltas use Value + Gated as reference. Higher exact accuracy and lower answer bits per "
+        "character are better. Wins count positive paired accuracy differences. EMA reuses the control.",
+        quality(runs, ARMS),
+        "## Replication on 0.26.0",
+        "Six languages, a new tokenizer and newly packed data. sat_lr combines SAT with 1.2× LR. "
+        "Only compare within this table.",
+        quality(screens(ROOT / "results026", "0.26.0", FOLLOWUP), FOLLOWUP),
+        "## Counterfactual refinement",
+        "Mean checks passed per run on the four-language benchmark with a 32-token cap. "
+        "The synthetic columns require all three replies, either exact or chosen among three candidates.",
+        logic(folder, runs),
+        "## Training speed",
+        "Medians of four paired repeats. Negative memory change saves allocated GPU memory. "
+        "The first cold step includes any compilation. Loss is the largest absolute final-step difference.",
+        timing(folder),
+    ]) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    path = ROOT / "results.md"
+    result = render()
+    if parser.parse_args().check:
+        check(path.read_text(encoding="utf-8") == result, "results.md is stale")
+    else:
+        path.write_text(result, encoding="utf-8", newline="\n")

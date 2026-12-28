@@ -1,4 +1,4 @@
-"""Short paired training prefixes on release 0.25.0. No production config is modified."""
+"""Short paired training prefixes on releases 0.25.0 and 0.26.0. No production config is modified."""
 
 import argparse
 import hashlib
@@ -18,6 +18,7 @@ from training.model import autocast, build, sizes
 REFERENCE = "gated"
 ARMS = (REFERENCE, "legacy", "sat", "dynamic", "no_value", "muon", "higher_lr")
 BPE = "52c65ec282ded8ca3cfe57979194bc56385b3e85c02e975b4b8be1d1abbf4ffe"
+BPE_026 = "07dc673950c59ad2fb457e589692bbd2635081e082dae8fe4c5a41dbde2c7091"
 STEPS = 600
 
 
@@ -59,9 +60,9 @@ def candidate(cfg, key, vocab, eos, seed, device):
     if key == "legacy":
         m = dict(m, arch="qwen3")
     net = build(dict(cfg, model=m), vocab, eos, seed)
-    if key in ("sat", "dynamic", "no_value"):
+    if key in ("sat", "dynamic", "no_value", "sat_lr"):
         from experiments.gated.architecture import transform
-        net = transform(net, key)
+        net = transform(net, "sat" if key == "sat_lr" else key)
     net = net.to(device).train()
     t = cfg["train"]
     if key == "muon":
@@ -69,7 +70,7 @@ def candidate(cfg, key, vocab, eos, seed, device):
     else:
         opt = train.optimizer_of(net, t)
     for group in opt.param_groups:
-        group["screen_lr"] = group["lr"] * (1.2 if key == "higher_lr" else 1.)
+        group["screen_lr"] = group["lr"] * (1.2 if key in ("higher_lr", "sat_lr") else 1.)
     return net, opt
 
 
@@ -121,10 +122,11 @@ def run(a):
     torch.backends.cuda.matmul.allow_tf32 = True
     steps, width = (4, 1) if a.cpu else (STEPS, 30)
     ds = common.dataset(cfg["data"]["languages"])
-    if ds["version"] != "0.25.0":
-        raise ValueError("requires dataset 0.25.0")
+    if ds["version"] != a.release:
+        raise ValueError(f"requires dataset {a.release}")
+    expected = BPE if a.release == "0.25.0" else BPE_026
     name = tokenizer.for_config(cfg, ds["version"])
-    if common.sha256(common.TOKENIZERS / name / "tokenizer.json") != BPE:
+    if common.sha256(common.TOKENIZERS / name / "tokenizer.json") != expected:
         raise ValueError("unexpected tokenizer")
     tok = tokenizer.load(name)
     eos = data.eos_id(tok)
@@ -135,7 +137,7 @@ def run(a):
             raise FileExistsError(path)
     a.out.mkdir(exist_ok=True, parents=True)
     stats = dict(complete=False, source=common.git()["commit"], size=a.size, seed=a.seed,
-                 cpu=a.cpu, steps=steps, data=ds, tokenizer=BPE, cfg=cfg,
+                 cpu=a.cpu, steps=steps, data=ds, tokenizer=expected, cfg=cfg,
                  environment=common.environment(), arms=a.arms, models={})
     print("packing", a.size, a.seed, a.arms, flush=True)
     tensor, valid, cats = inputs(cfg, tok, a.seed, steps, a.cpu)
@@ -203,6 +205,7 @@ if __name__ == "__main__":
     parser.add_argument("size", choices=("4xs", "s", "m", "l"))
     parser.add_argument("seed", type=int, choices=range(3))
     parser.add_argument("out", type=Path)
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=(*ARMS, "sat_lr"), default=list(ARMS))
+    parser.add_argument("--release", choices=("0.25.0", "0.26.0"), default="0.25.0")
     parser.add_argument("--cpu", action="store_true", help="four tiny updates to test the pipeline only")
     run(parser.parse_args())
