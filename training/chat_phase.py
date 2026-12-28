@@ -91,6 +91,11 @@ def main() -> None:
     if not weights.exists():
         raise SystemExit(f"no {weights}: the run's weights are not on this machine")
     cfg, t, m = src["config"], src["config"]["train"], src["config"]["model"]
+    arch, arch_version = common.decoder(src)
+    if arch_version != common.arch_version(arch):
+        raise SystemExit(f"{a.run} trained {arch} v{arch_version}, and this code has v{common.arch_version(arch)}: "
+                         f"its weights mean something else here; see {common.RUN_IDS}")
+    m.setdefault("arch_version", arch_version)
     if a.batch is not None:
         if a.batch < 1:
             ap.error("--batch must be positive")
@@ -209,7 +214,7 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": info["config"]["name"], "from": a.run, "arch": m["arch"],
-            "seed": src["seed"], "dataset": version, "tokenizer": tok_name,
+            "arch_version": m["arch_version"],            "seed": src["seed"], "dataset": version, "tokenizer": tok_name,
             "parameters": src["parameters"]["total"], "chat_steps": chat_steps, "tokens": tokens,
             "seconds": round(seconds), "train": results["train/mean"], "valid": results["valid/mean"],
             "probe": results["probe/mean"]})

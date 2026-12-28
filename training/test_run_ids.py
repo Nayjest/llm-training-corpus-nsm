@@ -19,25 +19,42 @@ CONFIG = common.HERE / "configs/qwen3-4xs.toml"
 FLAGS = ["--cpu", "--no-books", "--instruction-rate", "0"]
 
 
-def info(started: str = "2026-12-28T16:50:24", arch: str = "qwen3", status: str = "done", **config) -> dict:
-    """A run.json as training.train writes it, of `qwen3-4xs` with `arch`."""
+def info(started: str = "2026-12-28T16:50:24", arch: str = "qwen3", status: str = "done",
+         version: int | None = None, **config) -> dict:
+    """A run.json as training.train writes it, of `qwen3-4xs` with `arch`: of `version`, or
+    of before decoder versions."""
     cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     cfg["model"]["arch"] = arch
+    if version is not None:
+        cfg["model"]["arch_version"] = version
     cfg.update(config)
     return {"id": "x", "status": status, "started": started, "config": cfg,
             "config_file": "training/configs/qwen3-4xs.toml"}
 
 
 class Names(unittest.TestCase):
-    def test_a_tag_ends_the_name_and_nothing_else_changes(self):
-        cfg = {"name": "qwen3-l-c-e10", "books": {"enabled": False}, "chat": {"instruction_rate": 0.5}}
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5")           # as before
-        self.assertEqual(common.run_name({**cfg, "tag": "vg"}), "qwen3-l-c-e10-inplace0.5-vg")
-        self.assertEqual(common.run_name({**cfg, "tag": "vg"}, legacy_qwen3=True),
-                         "qwen3-l-c-e10-inplace0.5-legacy-qwen3-vg")
+    def test_the_name_ends_with_the_decoder_and_its_version_then_the_tag(self):
+        cfg = {"name": "qwen3-l-c-e10", "model": {"arch": "value_gated"}, "books": {"enabled": False},
+               "chat": {"instruction_rate": 0.5}}
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5-vg1")
+        self.assertEqual(common.run_name(cfg, legacy_qwen3=True), "qwen3-l-c-e10-inplace0.5-qwen3v1")
+        self.assertEqual(common.run_name({**cfg, "model": {"arch": "qwen3"}}), "qwen3-l-c-e10-inplace0.5-qwen3v1")
+        self.assertEqual(common.run_name({**cfg, "tag": "x"}), "qwen3-l-c-e10-inplace0.5-vg1-x")
+        # the names of before, which --resume still finds: F43 and F44 both had the first
+        self.assertEqual(common.run_name(cfg, versioned=False), "qwen3-l-c-e10-inplace0.5")
+        self.assertEqual(common.run_name(cfg, legacy_qwen3=True, versioned=False),
+                         "qwen3-l-c-e10-inplace0.5-legacy-qwen3")
+        with self.assertRaisesRegex(ValueError, "unknown model.arch"):
+            common.run_name({**cfg, "model": {"arch": "mamba"}})
         for bad in ("", "a_b", "-x", "a b", 3):
             with self.subTest(tag=bad), self.assertRaises(ValueError):
                 common.run_name({**cfg, "tag": bad})
+
+    def test_a_mark_reads_apart_from_its_version(self):
+        marks = [mark for mark, _ in common.DECODERS.values()]
+        self.assertEqual(len(set(marks)), len(marks))
+        for mark, version in common.DECODERS.values():
+            self.assertTrue(common.TAG.fullmatch(mark) and mark[-1].isalpha() and version >= 1, mark)
 
     def test_the_id_is_the_date_the_name_the_version_and_the_seed(self):
         self.assertEqual(common.run_id("qwen3-l-c-e10-instructions0.5", "0.25.0", 1, "2026-12-28"),
@@ -52,9 +69,14 @@ class Clash(unittest.TestCase):
         new = info("2026-12-28T18:34:10", "value_gated")
         found = common.other_run(old, new)
         self.assertEqual(len(found), 3)
-        self.assertIn("decoder qwen3, this one value_gated", found)
+        self.assertIn("decoder qwen3 v1, this one value_gated v1", found)
         self.assertIn("model.arch", found[2])
         self.assertTrue(common.other_run(old, info(chat={"instruction_rate": 0.0}))[0].startswith("config"))
+        # a run of before decoder versions has version 1 of its decoder
+        self.assertEqual(common.decoder(info()), ("qwen3", 1))
+        self.assertEqual(common.other_run(info(arch="value_gated"), info(arch="value_gated", version=1))[1:], [])
+        later = common.other_run(info(arch="value_gated", version=1), info(arch="value_gated", version=2))
+        self.assertIn("decoder value_gated v1, this one value_gated v2", later)
 
     def test_a_run_may_write_only_into_empty_folders_or_its_own(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,28 +103,33 @@ class Clash(unittest.TestCase):
             common.drop_rows(Path(tmp) / "none.jsonl", "a")                            # no index: nothing to do
 
 
+def resuming(path, **kw):
+    raise RuntimeError(f"resuming {Path(path).parent.name}")
+
+
 class Trainer(unittest.TestCase):
     """training.train up to the point where it would read the data: what it does with the folders."""
 
-    def main(self, tmp: str, *args: str) -> None:
+    def main(self, tmp: str, *args: str, config: Path = CONFIG) -> None:
         root, ckpt = Path(tmp) / "runs", Path(tmp) / "checkpoints"
-        with (patch("sys.argv", ["train", str(CONFIG), *FLAGS, *args]),
+        with (patch("sys.argv", ["train", str(config), *FLAGS, *args]),
               patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", ckpt),
               patch.object(common, "dataset", return_value={"version": "test"}),
               patch.object(train.tokenizer, "for_config", return_value="test"),
               patch.object(train.tokenizer, "load"),
               patch.object(train.data, "types", side_effect=RuntimeError("past the folders")),
-              patch.object(train.torch, "load", side_effect=RuntimeError("resuming"))):
+              patch.object(train.torch, "load", side_effect=resuming)):
             train.main()
 
-    def run_id(self, tag: str = "") -> str:
-        name = common.run_name({"name": "qwen3-4xs", "books": {"enabled": False}, "chat": {"instruction_rate": 0},
-                                **({"tag": tag} if tag else {})})           # as FLAGS make it
+    def run_id(self, tag: str = "", versioned: bool = True) -> str:
+        name = common.run_name({"name": "qwen3-4xs", "model": {"arch": "value_gated"}, "books": {"enabled": False},
+                                "chat": {"instruction_rate": 0}, **({"tag": tag} if tag else {})}, versioned=versioned)
+        # as FLAGS make it
         return common.run_id(name, "test", 0)
 
-    def test_a_run_of_another_decoder_under_the_same_name_is_refused(self):
-        """F44: Value + Gated Attention under the id of F43's Qwen3 runs, here and on a machine
-        (which always passes --resume: a finished run is not resumed)."""
+    def test_a_folder_of_the_id_with_another_run_is_refused(self):
+        """F44 before decoder versions: Value + Gated Attention under the id of F43's Qwen3 runs,
+        here and on a machine (which always passes --resume: a finished run is not resumed)."""
         for extra in ((), ("--resume",)):
             with self.subTest(flags=extra), tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp) / "runs" / self.run_id()
@@ -112,7 +139,7 @@ class Trainer(unittest.TestCase):
                 said = str(caught.exception)
                 self.assertIn("holds a run (started 2026-12-28T16:50:24, qwen3", said)
                 self.assertIn("--tag <word>", said)
-                self.assertIn("_qwen3-4xs-<word>_dtest_s0", said)
+                self.assertIn("_qwen3-4xs-vg1-<word>_dtest_s0", said)
                 self.assertEqual(json.loads((folder / "run.json").read_text(encoding="utf-8"))["started"],
                                  "2026-12-28T16:50:24")             # untouched
 
@@ -154,11 +181,61 @@ class Trainer(unittest.TestCase):
         """An unfinished run with its last.pt is resumed, with its own decoder, whatever the default."""
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "runs" / self.run_id()
-            common.write_json(folder / "run.json", info(status="running"))
+            common.write_json(folder / "run.json", info(arch="value_gated", status="running", version=1))
             (Path(tmp) / "checkpoints" / self.run_id()).mkdir(parents=True)
             (Path(tmp) / "checkpoints" / self.run_id() / "last.pt").touch()
             with self.assertRaisesRegex(RuntimeError, "resuming"):
                 self.main(tmp, "--resume")
+
+    def unfinished(self, tmp: str, run_id: str, **run) -> Path:
+        folder = Path(tmp) / "runs" / run_id
+        common.write_json(folder / "run.json", info(status="running", **run))
+        (Path(tmp) / "checkpoints" / run_id).mkdir(parents=True)
+        (Path(tmp) / "checkpoints" / run_id / "last.pt").touch()
+        return folder
+
+    def test_runs_of_two_decoders_get_ids_of_their_own(self):
+        """F43 and F44 again: the Qwen3 run is at home under the name of before decoder versions,
+        and the Value + Gated run of the same recipe, the same day, has an id of its own."""
+        with tempfile.TemporaryDirectory() as tmp:
+            common.write_json(Path(tmp) / "runs" / self.run_id(versioned=False) / "run.json", info())
+            with self.assertRaisesRegex(RuntimeError, "past the folders"):
+                self.main(tmp, "--resume")
+            self.assertTrue(self.run_id().endswith("_qwen3-4xs-vg1_dtest_s0"))
+            self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
+
+    def test_a_run_begun_before_decoder_versions_is_resumed_under_its_name(self):
+        for arch in ("value_gated", "qwen3"):                  # Qwen3: begun before the switch (#480)
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory() as tmp:
+                folder = self.unfinished(tmp, self.run_id(versioned=False), arch=arch)
+                cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+                with patch.object(train.tomllib, "loads", return_value=cfg), \
+                        self.assertRaisesRegex(RuntimeError, f"resuming {folder.name}$"):
+                    self.main(tmp, "--resume")
+                self.assertEqual((cfg["model"]["arch"], cfg["model"]["arch_version"]), (arch, 1))
+                self.assertEqual(cfg["name"], "qwen3-4xs")                        # its own name, kept
+                self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())   # no new folder
+
+    def test_a_resume_refuses_a_decoder_version_this_code_does_not_have(self):
+        """The day value_gated becomes v2, a run begun on v1 cannot go on: its last.pt means
+        something else to the new code."""
+        newer = {**common.DECODERS, "value_gated": ("vg", 2)}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(common.DECODERS, newer):
+            folder = self.unfinished(tmp, self.run_id(versioned=False), arch="value_gated")
+            with self.assertRaisesRegex(SystemExit, "trains value_gated v1, and this code has v2"):
+                self.main(tmp, "--resume")
+            self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())
+            self.assertTrue(self.run_id().endswith("-vg2_dtest_s0"))
+            self.assertTrue((folder / "run.json").exists())
+
+    def test_a_config_that_pins_another_version_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "pinned.toml"
+            config.write_text(CONFIG.read_text(encoding="utf-8").replace(
+                'arch = "value_gated"', 'arch = "value_gated"\narch_version = 2'), encoding="utf-8")
+            with patch("sys.stderr"), self.assertRaises(SystemExit):
+                self.main(tmp, config=config)
+            self.assertFalse((Path(tmp) / "runs").exists())
 
     def test_a_resumed_run_compares_its_config(self):
         """What train.main checks once the run's config is known: every key but the decoder's
@@ -169,6 +246,61 @@ class Trainer(unittest.TestCase):
         now["train"]["lr"] = 2e-3
         now["chat"] = {"instruction_rate": 0.5}
         self.assertEqual(common.config_changes(before, now), ["chat", "train.lr"])
+
+
+def fingerprint(arch: str) -> tuple[str, list[float]]:
+    """A tiny decoder of `arch` with fixed weights: its parameter names and shapes, and four
+    numbers of its logits on fixed tokens. Weights trained under one version must give the
+    same numbers under another code of that version."""
+    import hashlib
+
+    import torch
+    from transformers import Qwen3ForCausalLM
+    from training.model import config_of
+    from training.value_gated import from_qwen3
+    m = {"arch": arch, "hidden_size": 32, "layers": 2, "heads": 2, "kv_heads": 2, "head_dim": 16, "ffn": 64,
+         "context": 16, "rope_theta": 10000.0, "tie_embeddings": True}
+    torch.manual_seed(0)
+    model = Qwen3ForCausalLM(config_of({"model": m}, 61, 0))
+    if arch == "value_gated":
+        model = from_qwen3(model)
+    model.eval()
+    weights = torch.Generator().manual_seed(1)
+    with torch.no_grad():
+        for _, p in sorted(model.named_parameters()):
+            p.copy_(torch.randn(p.shape, generator=weights) * 0.5)
+        logits = model(torch.arange(12).reshape(1, 12) * 5 % 61).logits[0].double()
+    shapes = "\n".join(f"{n}:{tuple(p.shape)}" for n, p in sorted(model.state_dict().items()))
+    return (hashlib.sha256(shapes.encode()).hexdigest()[:12],
+            [float(x) for x in (logits.sum(), logits.abs().sum(), logits[-1, :4].sum(), logits[3, 7])])
+
+
+class DecoderVersions(unittest.TestCase):
+    """A decoder's version goes up when its code makes old weights mean something else."""
+
+    KNOWN = {("qwen3", 1): ("5fcec3d99332", [112.0384, 1051.9629, -0.5559, -0.6404]),
+             ("value_gated", 1): ("faa75bd6c457", [-65.4374, 1068.069, 2.7581, 0.2622])}
+
+    def test_a_decoders_outputs_change_only_with_its_version(self):
+        for arch, (_, version) in common.DECODERS.items():
+            with self.subTest(arch=arch):
+                shapes, numbers = fingerprint(arch)
+                why = (f"{arch} v{version}: the weights or the forward pass changed, so checkpoints of this version "
+                       f"would mean something else. Raise its version in common.DECODERS and add its fingerprint "
+                       f"to KNOWN ({shapes}, {[round(x, 4) for x in numbers]}). If old checkpoints still give "
+                       f"the same outputs and only the rounding moved, replace the numbers of this version "
+                       f"(training/README.md#decoder-versions)")
+                self.assertIn((arch, version), self.KNOWN, why)
+                known_shapes, known = self.KNOWN[(arch, version)]
+                self.assertEqual(shapes, known_shapes, why)
+                for got, want in zip(numbers, known):
+                    self.assertAlmostEqual(got, want, delta=1e-3 * max(1.0, abs(want)), msg=why)
+
+    def test_a_change_of_the_forward_pass_is_seen(self):
+        from training import value_gated
+        with patch.object(value_gated.ValueGatedLayer, "mix_values", lambda self, z, v, first_v: v):
+            _, numbers = fingerprint("value_gated")
+        self.assertGreater(abs(numbers[1] - self.KNOWN[("value_gated", 1)][1][1]), 1.0)
 
 
 if __name__ == "__main__":

@@ -18,8 +18,9 @@ python -m training.cloud up           # launch, and watch it until it ends
 `up` serves a [dashboard](#the-dashboard) at http://127.0.0.1:8790 while it watches.
 It first works out the run ids the launch will use and refuses it when
 another run has one of them, here, in another worktree, on `origin/main`
-or in a running launch. A run id names the recipe, not the decoder, so a
-recipe trained twice in a day needs `tag:` ([Run ids](../README.md#run-ids)).
+or in a running launch. A run id names the recipe and the decoder's
+version, not the rest of the config, so a recipe trained twice in a day
+with another config needs `tag:` ([Run ids](../README.md#run-ids)).
 From renting a machine to its first training step takes about 90 seconds
 on a host with a fast link, most of it the host pulling the image: see
 [A fast start](#a-fast-start-what-it-costs-measured).
@@ -42,7 +43,8 @@ The agent passes the rate to the trainer and both use the same name.
 New config runs train with [Value + Gated Attention](../README.md#value--gated-attention)
 at every size. To reproduce the previous architecture add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
-the separate `-legacy-qwen3` name. Resume a historical launch with its
+the separate `-qwen3v1` name. Every run's name ends with its decoder and
+version, `-vg1` or `-qwen3v1` ([Decoder versions](../README.md#decoder-versions)). Resume a historical launch with its
 original revision and YAML. New defaults change what data the model sees. Explicit `backend: packed` retains historical `-packed`
 names. Old Qwen3 runs without a saved backend resume in native layout.
 
@@ -306,7 +308,7 @@ all ended: take the logs, destroy
   `final/` and `best/` weights and its line of `runs/index.jsonl` come
   home. Before each copy, the saved state too, the launcher compares the
   machine's `run.json` with the one at home. If the folders at home hold
-  another run of the id (another start, decoder or config), the files go
+  another run of the id (another start, decoder, decoder version or config), the files go
   to `training/checkpoints/_cloud/<launch>/collided/` instead and the
   launch says so. Only the launch's own copies go to a new machine
   ([Run ids](../README.md#run-ids)). After that, `training.report`, `training.bench` and

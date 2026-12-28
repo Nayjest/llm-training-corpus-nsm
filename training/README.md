@@ -51,8 +51,9 @@ local dashboard and the results brought home where a local run puts
 them. See [cloud/](cloud/README.md); the keys go in `training/.env`
 ([.env.example](.env.example)).
 A run that was stopped goes on from its last saved step with `--resume`.
-A run id names the recipe, not the decoder: see [Run ids](#run-ids)
-before training a recipe that another run trained the same day.
+A run id names the recipe and the decoder's version, not the rest of the
+code: see [Run ids](#run-ids) before training a recipe that another run
+trained the same day.
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
@@ -109,8 +110,9 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Compatibility
 
-- `--legacy-qwen3` trains the previous packed Qwen3 and appends
-  `-legacy-qwen3` to the name. Use `legacy_qwen3: true` on a
+- `--legacy-qwen3` trains the previous packed Qwen3, whose runs end
+  with `-qwen3v1` ([Decoder versions](#decoder-versions); `-legacy-qwen3`
+  before them). Use `legacy_qwen3: true` on a
   [cloud run](cloud/README.md) for the same behavior.
 - Resume with the same command plus `--resume`. Runs from before the
   switch retain their architecture and optimizer layout automatically.
@@ -134,9 +136,12 @@ model = load_model("training/checkpoints/<run>/final").eval()
 A run lives in `training/runs/<id>/` and `training/checkpoints/<id>/`.
 The id is `<date>_<name>_d<datasets version>_s<seed>`, where the name is
 the config's `name` with the suffixes `common.run_name` adds (books,
-in-place instructions, `-packed`, `-legacy-qwen3`). The id names the
-recipe, not the code. A run of another decoder or config under the same
-name, on the same day, gets the same id.
+in-place instructions, `-packed`), then the decoder and its version
+([below](#decoder-versions)), as in
+`2026-12-29_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg1_d0.27.0_s0`. The id
+names the recipe and the decoder, not the rest of the code. A run of
+another config under the same name, on the same day, gets the same id.
+Before decoder versions, a run of another decoder got it too.
 
 That happened on 2026-12-28. After #480 made Value + Gated Attention the
 default, `qwen3-l-c-e10.toml` trained as `qwen3-l-c-e10-instructions0.5`,
@@ -159,18 +164,54 @@ Since then nothing writes into the folders of another run:
   `origin/main` (as of the last fetch) or in a launch still running. It
   says what holds each id and where.
 - Before anything comes home, the launcher compares the machine's
-  `run.json` with the one at home: the start, the decoder
-  (`config.model.arch`) and the config. A run that differs in any of
+  `run.json` with the one at home: the start, the decoder and its version
+  (`config.model.arch`, `config.model.arch_version`) and the config. A run that differs in any of
   them goes to `training/checkpoints/_cloud/<launch>/collided/` instead,
   and the launch says so. A new machine gets only the launch's own copies.
 
-A tag gives a run an id of its own: `--tag vg` for `training.train`, or
-`tag: vg` on the run's row in a [launch file](cloud/README.md#the-launch-file).
-It ends the name, as in
-`2026-12-28_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg_d0.26.0_s0`.
-Without a tag, names stay as they are. `training.train` checks only its
-own checkout: a run of the same recipe that another session trains
-that day, in its own worktree, is seen by `up`.
+A tag gives a run an id of its own, for a config that differs under the
+same name: `--tag x` for `training.train`, or `tag: x` on the run's row
+in a [launch file](cloud/README.md#the-launch-file). It ends the name,
+after the decoder, as in
+`2026-12-29_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg1-x_d0.27.0_s0`.
+`training.train` checks only its own checkout: a run of the same recipe
+that another session trains that day, in its own worktree, is seen by `up`.
+
+### Decoder versions
+
+Each decoder has a version in `DECODERS` of [`common.py`](common.py):
+`qwen3` v1 and `value_gated` v1. The version goes up whenever a change to
+the code makes old checkpoints mean something else: other weights, or
+another forward pass of the same weights. The layout (`model.backend`,
+packed or native) is apart from it, because both hold the same weights.
+
+| decoder | mark | name ends with | since |
+|---|---|---|---|
+| `qwen3` v1 | `qwen3v` | `-qwen3v1` | #242; `--legacy-qwen3` since #480 |
+| `value_gated` v1 | `vg` | `-vg1` | #480 |
+
+- A new run's name ends with the mark and the version, before any tag.
+  run.json keeps the version as `config.model.arch_version`, and
+  `runs/index.jsonl` as `arch_version`. A config may name
+  `arch_version` only if it is the version this code trains.
+- Runs from before decoder versions keep their ids. A run.json without a
+  version has version 1 of its decoder, the one of that name. `--resume`
+  finds an unfinished run under its old name too, and keeps that name.
+- A run resumes only on the version it began with. On a later version
+  `--resume` refuses it, and so does `training.chat_phase` for a run
+  whose weights it would continue. A run of the next version gets a new
+  name (`-vg2`), so it never meets the runs of the last one.
+- `python -m unittest training.test_run_ids` keeps the versions honest.
+  It builds a tiny model of each decoder, fills it with fixed weights and
+  compares its parameter shapes and outputs with those recorded for the
+  version. A change that moves them fails until the version goes up and
+  the new numbers are recorded. If only the rounding moved, the numbers
+  are replaced under the same version.
+
+When you change a decoder: raise its version in `DECODERS`, record the
+fingerprint the test prints, and say so in the PR. Runs of the old
+version stay valid, and only their code reads them (`git` in their
+run.json).
 
 ## Talking to a model
 
