@@ -39,6 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
 | #450, #453, #454 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#wordings-and-pretend-at-l) | do more wordings of a question and pretend records help the chat models read new wordings and keep to the text? | pretend records: grounding in geography 1.7 → 5.7 of 17, nothing beyond it; wordings: no gain on new ones (F36) |
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
@@ -614,6 +615,26 @@ are optimiser steps at batch 256.
   [current trainer](../training/README.md#value--gated-attention)
   adopts Gated across sizes on the strength of the pooled results,
   despite missing the original criterion at S and M.
+
+- **F42. Many forms of a fact, not more lead-ins, move the wordings
+  the model never saw.** L at three seeds on datasets 0.23.0 and 0.24.0
+  ([training/README](../training/README.md#each-fact-in-many-forms-at-l)).
+  0.24.0 says each fact and question in 4 to 10 forms of sentence
+  (another verb, another construction, both directions, a dialogue, a
+  choice of two, a follow-up) and puts a story's sentences together
+  from independent choices, for 0.5–0.8% more tokens:
+  - **New wordings rise for the first time.** A fact asked three ways
+    no record uses is answered 35.8% of the time instead of 31.9%; the
+    seeds go from 31.7–32.1% to 34.6–37.1%. Asked as the records ask
+    it, it stays at 44%, so the gap closes from 12 points to 8. Four to
+    seven lead-ins a question (F36) did not move it.
+  - **Most of it is on wordings the corpus still does not use.** In 12
+    of the 240 probe questions, the first or last two words became
+    common in train; they rise from 44% to 58%. The other 228 rise from
+    31.3% to 34.6%, about four fifths of the gain.
+  - **The bench rises with it.** 229.3 → 243.7 of 495 in the template
+    (seeds 226–231 → 240–249), `chat` 70.7 → 74.7 of 120, two
+    questions each in names, translation, time, plans and people.
 
 ## Rules for every experiment
 

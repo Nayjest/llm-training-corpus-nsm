@@ -637,6 +637,27 @@ Pass `--no-options` to remove choices and ask for both names. The
 normalizing case and punctuation. These checks use familiar names and
 do not enter the main benchmark.
 
+### Each fact in many forms at L
+
+Paths 1 and 2 of the plan against the wording gap (F33, F36): datasets 0.24.0 (#465, #466, #472) say each fact and each question about it in several forms of sentence, not in one with a lead-in, and put a story's sentences together from independent choices. A relation is said in 4 to 10 forms instead of 1 or 2: another verb, another construction, both directions, a fact told in a dialogue. A question asks any slot, a choice of two, a follow-up with the place left out, or an indirect request. The probe's own questions are in no split. [`cloud-size-l.yml`](cloud-size-l.yml) trained L at three seeds on 0.24.0, against the three on 0.23.0; 34 and 48 minutes a run on an RTX 3090, 115 on a slow one, $0.90. The bench is the one the 0.23.0 runs were asked, from before #470 added its longer conversations. It was asked in the template only, on the CPU in bf16, as the GPU was taken: asked again on the CPU, a 0.23.0 model passed the same questions as on the GPU, except one `chat` case (71 against 72). Means of three seeds:
+
+| datasets | bench, template | `chat` | `para_seen` | `para_new` | `grounding` |
+|---|---:|---:|---:|---:|---:|
+| 0.23.0 | 229.3 ± 2.9 | 70.7/120 | 44.2% | 31.9% | 28.8% |
+| 0.24.0 | 243.7 ± 4.7 | 74.7/120 | 44.2% | 35.8% | 31.3% |
+
+Each seed:
+
+| datasets | bench, template | `para_new` |
+|---|---|---|
+| 0.23.0 | 231, 226, 231 | 31.7%, 32.1%, 32.1% |
+| 0.24.0 | 249, 242, 240 | 37.1%, 35.8%, 34.6% |
+
+- **New wordings rise for the first time.** A fact asked three ways no record uses is answered 35.8% of the time instead of 31.9%, and every new seed beats every old one. Asked as the records ask it, it stays at 44%, so the gap closes from 12 points to 8. Four to seven lead-ins a question (F36) left it where it was.
+- **Most of the gain is on wordings the corpus still does not use.** For 12 of the 240 probe questions, the first two words or the last two became common in the questions of train (20 or more) where they had been rare: Spanish «Dime quién…», «¿Sabes…», Ukrainian «… де?». They rise from 44% to 58%. The other 228 rise from 31.3% to 34.6%, about four fifths of the gain.
+- **The bench rises across skills.** 14.4 questions more in the template: `chat` +4 of 120, and two each in names, translation, time, plans and people. `relation` loses 2 of 19 and `symbolic_numbers` 1.3 of 12, within a seed's spread.
+- **Cost.** The corpus grows 0.5–0.8% in tokens a language, and a run takes the same time.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
