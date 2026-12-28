@@ -4669,7 +4669,7 @@
         part: {trait: "{A:f.nom} część {X:sg.gen}", any: "część {X:sg.gen}"}
         time: "czas jakiegoś rodzaju"
       lines:
-        lives: {kind: "{G:pl.nom} tego rodzaju żyją w {X:sg.loc}", any: "tacy ludzie żyją w {X:sg.loc}"}
+        lives: {in_form: {kind: "{G:pl.nom} tego rodzaju żyją {X:in}", any: "tacy ludzie żyją {X:in}"}, kind: "{G:pl.nom} tego rodzaju żyją w {X:sg.loc}", any: "tacy ludzie żyją w {X:sg.loc}"}
         in: {place: {mass_arg: "w takich miejscach jest bardzo dużo {X:sg.gen}", any: "w takich miejscach jest bardzo dużo {X:pl.gen}"}, mass: "w {X:sg.loc} jest tego dużo", kind: "w {X:sg.loc} jest dużo takich {G:pl.gen}", someone: "w {X:sg.loc} jest dużo takich ludzi", any: "w {X:sg.loc} jest dużo takich rzeczy"}
         of: "w {it:@G.sg.loc} jest bardzo dużo {X:pl.gen}"
         from: {mass: {mass_arg: "ludzie {make:3pl} to z {X:sg.gen}", any: "ludzie {make:3pl} to z {X:pl.gen}"}, mass_genus: {mass_arg: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} {G:sg.acc} tego rodzaju z {X:pl.gen}"}, kind: {mass_arg: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:sg.gen}", any: "ludzie {make:3pl} {G:pl.acc} tego rodzaju z {X:pl.gen}"}, any: {mass_arg: "ludzie {make:3pl} takie rzeczy z {X:sg.gen}", any: "ludzie {make:3pl} takie rzeczy z {X:pl.gen}"}}
@@ -4717,7 +4717,9 @@
     is:
       trait: {say: "{W:sg.nom} to {A:@G.sg.nom} {G:sg.nom}.", ask: "Czy {W:sg.nom} to {G:sg.nom}, czy {O:sg.nom}?", ask_other: "Czy {W:sg.nom} to {O:sg.nom}, czy {G:sg.nom}?", answer: "{G:sg.nom}."}
       any: {say: "{W:sg.nom} to {G:sg.nom}.", ask: "Czy {W:sg.nom} to {G:sg.nom}, czy {O:sg.nom}?", ask_other: "Czy {W:sg.nom} to {O:sg.nom}, czy {G:sg.nom}?", answer: "{G:sg.nom}."}
-    lives: {say: "{W:pl.nom} żyją w {X:sg.loc}.", ask: "Gdzie żyją {W:pl.nom}?", answer: "W {X:sg.loc}."}
+    lives:
+      in_form: {say: "{W:pl.nom} żyją {X:in}.", ask: "Gdzie żyją {W:pl.nom}?", answer: "{X:in}."}
+      any: {say: "{W:pl.nom} żyją w {X:sg.loc}.", ask: "Gdzie żyją {W:pl.nom}?", answer: "W {X:sg.loc}."}
     in:
       place:
         animate: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}

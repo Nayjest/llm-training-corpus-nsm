@@ -483,6 +483,8 @@ def build(code: str, folder=None) -> list[str]:
             record["animate"] = True
         if found["forms"]:       # an empty map would swallow the records after it
             record["forms"] = found["forms"]
+            if r.get("in") and code != "en":     # where things of a kind are: «на фермах»
+                record["forms"]["in"] = r["in"]
         # `mass: false` in a source keeps a noun the books seldom write in
         # the plural countable: "a course", "an origin"
         if pos == "noun" and r.get("mass", mass(code, lemma, found["forms"], id_)):

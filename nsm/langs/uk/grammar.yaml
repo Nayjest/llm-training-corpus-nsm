@@ -4705,7 +4705,7 @@
         part: {trait: "{A:f.nom} частина {X:sg.gen}", any: "частина {X:sg.gen}"}
         time: "час одного виду"
       lines:
-        lives: {kind: "{G:pl.nom} цього виду живуть у {X:sg.loc}", any: "такі люди живуть у {X:sg.loc}"}
+        lives: {in_form: {kind: "{G:pl.nom} цього виду живуть {X:in}", any: "такі люди живуть {X:in}"}, kind: "{G:pl.nom} цього виду живуть у {X:sg.loc}", any: "такі люди живуть у {X:sg.loc}"}
         in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, mass: "у {X:sg.loc} цього є багато", kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
         of: "у {it:@G.sg.loc} є дуже багато {X:pl.gen}"
         from: {mass: {mass_arg: "люди {make:pres.3pl} це з {X:sg.gen}", any: "люди {make:pres.3pl} це з {X:pl.gen}"}, mass_genus: {mass_arg: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:pl.gen}"}, kind: {mass_arg: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:pl.gen}"}, any: {mass_arg: "люди {make:pres.3pl} такі речі з {X:sg.gen}", any: "люди {make:pres.3pl} такі речі з {X:pl.gen}"}}
@@ -4753,7 +4753,9 @@
     is:
       trait: {say: "{W:sg.nom} — це {A:@G.sg.nom} {G:sg.nom}.", ask: "{W:sg.nom} — це {G:sg.nom} чи {O:sg.nom}?", ask_other: "{W:sg.nom} — це {O:sg.nom} чи {G:sg.nom}?", answer: "{G:sg.nom}."}
       any: {say: "{W:sg.nom} — це {G:sg.nom}.", ask: "{W:sg.nom} — це {G:sg.nom} чи {O:sg.nom}?", ask_other: "{W:sg.nom} — це {O:sg.nom} чи {G:sg.nom}?", answer: "{G:sg.nom}."}
-    lives: {say: "{W:pl.nom} живуть у {X:sg.loc}.", ask: "Де живуть {W:pl.nom}?", answer: "У {X:sg.loc}."}
+    lives:
+      in_form: {say: "{W:pl.nom} живуть {X:in}.", ask: "Де живуть {W:pl.nom}?", answer: "{X:in}."}
+      any: {say: "{W:pl.nom} живуть у {X:sg.loc}.", ask: "Де живуть {W:pl.nom}?", answer: "У {X:sg.loc}."}
     in:
       place:
         animate: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Кого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}

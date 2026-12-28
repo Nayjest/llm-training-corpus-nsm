@@ -323,7 +323,8 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
             # цього виду», not «їжі», of a genus with no plural
             keys = ((("mass",) if own is not None and own.mass else ())
                     + (("mass_arg",) if other is not None and other.mass else ())
-                    + (("mass_genus",) if genus is not None and genus.mass else ()) + (head,))
+                    + (("mass_genus",) if genus is not None and genus.mass else ())
+                    + (("in_form",) if other is not None and "in" in dict(other.forms) else ()) + (head,))
             node = t["lines"][rel]
             while isinstance(node, dict):
                 node = pick(node, *keys)

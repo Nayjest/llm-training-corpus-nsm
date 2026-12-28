@@ -126,6 +126,8 @@ def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
         keys.append("animate")
     if table.get(arg) is not None and table[arg].mass:
         keys.append("mass_arg")
+    if table.get(arg) is not None and "in" in dict(table[arg].forms):
+        keys.append("in_form")             # «на фермах», as the word says where
     if sense.trait:
         trait = table.get(sense.trait)
         if trait is not None and trait.before:
