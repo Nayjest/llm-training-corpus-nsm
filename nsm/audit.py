@@ -1108,16 +1108,25 @@ def measuring(lang: Language) -> list[str]:
 
 def placing(lang: Language) -> list[str]:
     """Every template of core/geography.py is there, and every place has
-    each form a template asks of it; no two facts said alike."""
+    each form a template asks of it, in every form of every template;
+    no two facts said alike."""
     table = lang.geography
     templates = ("capital", "continent", "speaks", "direction", "river", "ask_continent",
-                 "ask_language", "in_continent", "farther", "ask_direction", "through",
-                 "through_answer", "into", "which_river")
+                 "ask_language", "ask_capital", "ask_capital_of", "capital_of_answer",
+                 "ask_country", "in_continent", "choice", "then", "farther", "ask_direction",
+                 "through", "through_answer", "into", "which_river", "tail", "frames", "line")
     gaps = [f"geography {key}: missing" for key in
             templates + ("places", "dirs", "cities", "countries", "continents", "languages",
                          "rivers", "seas") if key not in table]
     if gaps:
         return gaps
+    gaps += [f"geography {key}: no {kind}" for key in ("choice", "then")
+             for kind in geography.OF_CITY if kind not in table[key]]
+    if len(geography.forms(table["tail"])) != len(geography.forms(table["direction"])):
+        gaps.append("geography tail: not one for each form of direction")
+    # the facts of one city are drawn in the first JOINED forms, which join
+    gaps += [f"geography tail: form {k} must join" for k in range(geography.JOINED)
+             if not geography.form(table["tail"], k)]
     needed = {"cities": set(geography.COORDS), "countries": set(geography.CAPITAL),
               "continents": set(geography.CONTINENT.values()),
               "languages": set(geography.LANGUAGE.values()), "rivers": set(geography.RIVERS),
@@ -1125,22 +1134,38 @@ def placing(lang: Language) -> list[str]:
     gaps += [f"geography {t}: no «{k}»" for t, keys in needed.items()
              for k in sorted(keys - set(table[t]))]
     slots = {"city": "cities", "a": "cities", "b": "cities", "country": "countries",
-             "continent": "continents"}
-    cases = {"cities": {"nom"}, "countries": {"nom"}, "continents": {"in"}}
+             "continent": "continents", "river": "rivers"}
+    cases = {"cities": {"nom"}, "countries": {"nom"}, "continents": {"in"}, "rivers": set()}
+
+    def said(entry) -> list[str]:
+        """Every template string of an entry: its forms, a form's own
+        answer, the forms of each kind of a choice or a follow-up."""
+        if isinstance(entry, dict):
+            return [t for value in entry.values() for t in said(value)]
+        if isinstance(entry, list):
+            return [t for value in entry for t in said(value)]
+        return [entry]
+
     for key in templates:
-        for name, case in geography.SLOT.findall(table[key]):
-            if name in slots:
-                cases[slots[name]].add(case or "nom")
+        for template in said(table[key]):
+            for name, case in geography.SLOT.findall(template):
+                if name in slots and (case or slots[name] != "rivers"):
+                    cases[slots[name]].add(case or "nom")
+    # a choice offers two answers of the kind it asks
+    for kind, values in (("continent", "continents"), ("capital_of", "countries")):
+        for template in said(table["choice"].get(kind, [])):
+            cases[values] |= {case or "nom" for name, case in geography.SLOT.findall(template)
+                              if name in ("x", "y")}
     gaps += [f"geography {t} {k}: no {c} form" for t, wanted in cases.items()
              for k in sorted(needed[t] & set(table[t])) for c in sorted(wanted)
-             if c not in table[t][k]]
+             if c not in (table[t][k] if isinstance(table[t][k], dict) else {"nom": table[t][k]})]
     if gaps:
         return gaps
-    said: dict[str, set] = {}
+    said_of: dict[str, set] = {}
     for r in geography.made():
         for f in r.facts:
-            said.setdefault(geography.sentence(lang, f), set()).add(f)
-    return [f"geography: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
+            said_of.setdefault(geography.sentence(lang, f), set()).add(geography.means(f))
+    return [f"geography: «{s}» is said for two facts" for s, fs in said_of.items() if len(fs) > 1]
 
 
 def gridding(lang: Language) -> list[str]:
@@ -1330,8 +1355,8 @@ def abouting(lang: Language) -> list[str]:
              if len(unknown) != about.WHY_UNKNOWN else [])
     gaps += [f"about {key}: no {t}" for key in ("does", "not_does") for t in science.TRAITS
              if t not in g[key]]
-    gaps += [f"about country: does not say {{{slot}" for slot in ("country", "continent", "city", "language")
-             if "{" + slot not in g["country"]]
+    gaps += [f"about country: «{form}» does not say {{{slot}" for form in about.variant_list(g["country"])
+             for slot in ("country", "continent", "city", "language") if "{" + slot not in form]
     gaps += [f"geography countries {c}: no {g['country_case']} form" for c, forms in
              lang.geography.get("countries", {}).items() if g["country_case"] not in forms]
     return gaps
@@ -1393,23 +1418,38 @@ def relating(lang: Language) -> list[str]:
     gaps = [f"relation {key}: missing" for key in (*slots, "born", "kin") if key not in table]
     if gaps:
         return gaps
+    # a template may be a list of forms, a question's form with its own
+    # answer: each slot is in some form of it
+    def said(entry) -> str:
+        return " ".join(said(x) for x in entry) if isinstance(entry, list) else entry
+
     gaps += [f"relation {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
-             for slot in wanted.split() if slot not in table[key]]
+             for slot in wanted.split() if slot not in said(table[key])]
     gaps += [f"relation born: no {g}" for g in "mf" if g not in table["born"]]
     used: dict[str, set[str]] = {}
-    for key in slots:
-        for m in re.finditer(r"\{(\w+)\[(\w+)\]", table[key]):
+    for key in (*slots, "before_tail", "after_tail", "kin_tail"):
+        for m in re.finditer(r"\{(\w+)\[(\w+)\]", said(table.get(key, ""))):
             used.setdefault(m.group(1), set()).add(m.group(2))
+        # a person's facts share a form, so each form has its tail
+        if key.endswith("_tail") and key in table:
+            whole = table[key.removesuffix("_tail") if key != "kin_tail" else "kin_is"]
+            if len(relation.forms(table[key])) != len(relation.forms(whole)):
+                gaps.append(f"relation {key}: not one for each form")
+            gaps += [f"relation {key}: form {k} must join" for k in range(relation.JOINED)
+                     if not relation.form(table[key], k)]
+    gaps += [f"relation {word}: no {g}" for key in slots for word in ("older", "younger")
+             if "{" + word + "}" in said(table[key]) for g in "mf" if g not in table.get(word, {})]
     for what in relation.RELATIONS:
         for g in "mf":
             forms = table["kin"].get(what, {}).get(g)
             if not isinstance(forms, dict):
                 gaps.append(f"relation kin {what}: no {g}")
                 continue
-            for via, said in ([(v, forms.get(f"via_{v}")) for v in "mf"] if "via_m" in forms
-                              else [("", forms)]):
+            for via, known_forms in ([(v, forms.get(f"via_{v}")) for v in "mf"] if "via_m" in forms
+                                     else [("", forms)]):
                 gaps += [f"relation kin {what} {g}{' via ' + via if via else ''}: no {form}"
-                         for form in sorted(used.get("kin", ())) if form not in (said or {})]
+                         for form in sorted(used.get("kin", ()) | used.get("inv", ()))
+                         if form not in (known_forms or {})]
     gaps += name_forms(lang, "relation", used.get("a", set()) | used.get("b", set()))
     return gaps
 

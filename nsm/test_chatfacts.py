@@ -9,9 +9,17 @@ from __future__ import annotations
 
 import unittest
 from collections import Counter
+from dataclasses import replace
 
 from nsm.core import chatfacts, logic
 from nsm.core.realize import Language
+
+
+def unknown_answers(lang: Language, r: chatfacts.ChatRecord) -> set[str]:
+    """Every answer an `unknown` record may get: the grammar's wordings
+    for its system line, each with what is not known said again."""
+    return {chatfacts.unknown_answer(lang, replace(r, answer=a))
+            for a in range(len(chatfacts.answers_of(lang, r)))}
 
 
 class ChatFacts(unittest.TestCase):
@@ -47,7 +55,8 @@ class ChatFacts(unittest.TestCase):
                         elif r.closer:
                             self.assertIn(answers[-1], g[chatfacts.CLOSINGS[r.closer]])
                     elif kind == "unknown":
-                        self.assertEqual(answers, [lang.answers["unknown"]])
+                        self.assertEqual(len(answers), 1)
+                        self.assertIn(answers[0], unknown_answers(lang, r))
                     elif kind == "followup" and r.shape:
                         self.assertEqual(answers[0], chatfacts.yes_no(lang, chatfacts.said_of(r, r.asked, r.pred)))
                         if r.shape == "and":
@@ -63,9 +72,10 @@ class ChatFacts(unittest.TestCase):
                     elif r.form == "one_word":
                         self.assertEqual(len(answers[0].split()), 1, answers)
                     elif r.form == "full_sentence":
+                        # the fact, in the words the question asks it in
                         record = logic.Record(r.kind, False, r.people, (), r.facts)
-                        self.assertEqual(answers[0], lang.fill(
-                            logic.fact(lang, record, chatfacts.fact_of(r, r.asked, r.pred))))
+                        self.assertEqual(answers[0], lang.fill(logic.fact(
+                            lang, record, replace(chatfacts.fact_of(r, r.asked, r.pred), form=r.asks))))
                     else:
                         self.assertIn(answers[0], (lang.answers["yes"], lang.answers["no"]))
 
@@ -119,7 +129,24 @@ class ChatFacts(unittest.TestCase):
             lines = chatfacts.render(lang, r).split("\n")
             asked = [l for l in lines if not l.startswith(("> ", "< "))]
             self.assertLessEqual(len(asked), 1)          # a system line at most, no text
-            self.assertEqual(lines[-1], f"< {lang.answers['unknown']}")
+            self.assertIn(lines[-1][2:], unknown_answers(lang, r))
+
+    def test_unknown_answers_as_the_system_line_asks(self) -> None:
+        """«Відповідай коротко.» gets «Невідомо.»; «…відповідай, що
+        невідомо» an answer with «невідомо»; «…скажи, що не знаєш» one
+        that says so; and what is not known is said again as a clause
+        where the wording has one: «Невідомо, де живе Іван.»"""
+        lang = Language.load("uk")
+        for r in chatfacts.made("unknown"):
+            said = chatfacts.render(lang, r).split("\n")[-1][2:]
+            if r.system[0] == "brief":
+                self.assertEqual(said, lang.answers["unknown"])
+            elif r.system == ("unknown", 1):
+                self.assertTrue(said.startswith("Невідомо"), said)
+            elif r.system == ("unknown", 0):
+                self.assertTrue(said.startswith(("Не знаю", "Я не знаю")), said)
+            if r.asking == "where" and "," in said:
+                self.assertIn(chatfacts.name_of(lang, chatfacts._unknown_of(r)), said)
 
     def test_a_fact_said_again_of_another_says_too(self) -> None:
         lang = Language.load("uk")

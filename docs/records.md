@@ -392,8 +392,27 @@ capitals: the Dnipro, the Vistula, the Thames, the Seine, the Tiber, the
 Nile, the Danube, the Tagus, the Chao Phraya, the Han and the Potomac.
 Of the 962 pairs of countries on two continents 400 are drawn, and
 every two rivers make a record each way round: 606 records per
-language. Two countries of one language are named in one sentence (the
-grammar's `places`):
+language.
+
+No fact is tied to one sentence. Each kind of fact has three to five
+forms in the grammar, each its own construction, and a record draws one
+for each fact, two of a kind in two forms: «Варшава — столиця Польщі»,
+«Столицею Польщі є Варшава», «У Польщі столиця — Варшава»; «Польща лежить
+в Європі», «В Європі є країна Польща»; «Польською говорять у Польщі»;
+«Варшава лежить північніше за Київ», «На північ від Києва лежить
+Варшава»; «Варшава стоїть на Віслі, що впадає в Балтійське море». The
+facts of a country record come by kind, by country or shuffled. Most
+records list them; one in five tells the first as what is known or read
+(«Відомо, що…», «У довіднику написано, що…», «Тарас знає, що…»), and
+one in five gives them to two people, a line each («Оля: …»). The
+questions are in forms of their own too, and ask any slot of a fact: a
+country's capital, the country of a capital, a city's continent or
+language, outright («Ліма лежить на якому континенті?», «Скажи, якою
+мовою говорять у Лімі.»), as a choice of two («Ліма лежить в Азії чи в
+Південній Америці?») or as a follow-up of the city the question before
+asked of, the city left out («А якою мовою там говорять?»). Two
+countries of one language are named in one sentence (the grammar's
+`places`):
 
 ```text
 Сан-Хосе — столиця Коста-Рики. Сантьяго — столиця Чилі. Коста-Рика — країна в Північній Америці. Чилі — країна в Південній Америці. У Коста-Риці та в Чилі говорять іспанською.
@@ -444,6 +463,14 @@ year the event was. Two events of one year (1918, 1991) are never in
 one record. Of every three events of three different years, 160 are
 drawn, and three lives for each of the 50 names: 310 records per
 language.
+
+An event is said in two to four forms, a record's events each in
+another where the language has as many: «У 1989 році впав Берлінський
+мур», «1989 року впав Берлінський мур», «1989 рік — це рік, коли впав
+Берлінський мур», «Коли впав Берлінський мур, був 1989 рік»; "The
+Berlin Wall fell in 1989"; a birth «Оля народилася 1985 року» or «Рік
+народження Олі — 1985». The questions have forms of their own («Яка
+подія сталася раніше…?», «Що з цього сталося останнім?»).
 
 ```text
 У 1991 році Тім Бернерс-Лі запустив перший вебсайт. Слободан Лобко народився 1936 року. У 1876 році Александер Белл здійснив перший телефонний дзвінок. У 1989 році впав Берлінський мур.
@@ -680,7 +707,14 @@ language:
 
 The predicates are eight, said in the present: goes to a music school,
 plays on a football team, sings in a choir, has a dog, reads every day,
-speaks French, lives by the sea, gets up early. A statement about
+speaks French, lives by the sea, gets up early. Each is said in two to
+four forms (the grammar's `logic.forms`), drawn for each fact,
+statement and question apart, so a question often asks in other words
+than the fact it asks of: another verb («мешкає біля моря», «тримає
+собаку», "attends a music school"), another construction ("is an early
+riser", "can speak French", «madruga»), or a sentence of its own,
+possessive or with the place first («У Івана є собака», «Біля моря
+живе Оксана», «Chez Anne, il y a un chien»). A statement about
 everyone says there is someone it speaks of: «nobody who p q» answers
 «everyone who p q?» with no. «Some» is not asked where «all» is true,
 as a reader may take «some» to mean «not all». The answers are even:
@@ -730,8 +764,17 @@ ask what a chat adds. Half the `unknown` and `followup` records open with a syst
 line drawn from the grammar's `chat` wordings (answer from the text,
 answer briefly, say you do not know); half have none.
 
-**Unknown.** Where someone lives is asked, of a person in the text or
-of one not there at all; nothing says it, so the answer is «невідомо»:
+**Unknown.** A third ask where someone lives, of a person in the text
+(not one who lives by the sea) or of one not there at all, in five
+wordings («Де мешкає…?», «У якому місті живе…?», «Скажи, де живе…»); a
+third a yes-no of what is not said of a person; a third who does what
+is said of no one. Nothing says it, so it is not known, and the answer
+says so in one of the grammar's `unknown.answers`, as the system line
+asks: «Невідомо.» or «Невідомо, де живе Іван.» where it asks to say it
+is not known, «Не знаю.» or «Я не знаю, хто співає в хорі.» where it
+asks to say you do not know, «Невідомо.» alone where it asks to be
+brief, any of them with no such line («Про це нічого не сказано.»,
+«Тут не сказано, чи Оля співає в хорі.»):
 
 ```text
 Радан Ханенко має собаку. Лада не встає рано.
@@ -1296,6 +1339,17 @@ The facts about one person share a sentence, the person named once
 (`nsm/core/together.py`): those of one kind list the others, and two
 kinds are joined — «Йоганна народилася пізніше, ніж Валер'ян, але
 раніше, ніж Зінаїда й Мартіна», «Леонард — тато Гаріка й Якоба та брат Фотинії».
+
+A fact and a question come in several forms, each its own construction,
+drawn apart from what the record says and asks: «Оля старша за Петра»,
+«Оля народилася раніше за Петра»; «Ганна є мамою Олі», «Ганна
+доводиться Олі мамою», «Мама Олі — Ганна», and the other way round,
+«Оля — донька Ганни» (not for a brother or a sister, whose other way
+round is the same fact of the other one). A person's facts share one
+form, so the sentence that joins them stays whole: «Сергій молодший за
+Олега й Федора». The questions: «Хто старший: Оля чи Петро?», «Хто з них
+наймолодший?», «Хто народився першим?», «Хто Ганна для Івана?» —
+«Бабуся.»
 
 A brother and a sister have the same mother and the same father, as the
 cards say: a parent of one is a parent of the other, a parent's parent
