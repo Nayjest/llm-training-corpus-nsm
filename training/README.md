@@ -100,6 +100,10 @@ evaluation stay eager. The optimizer, state dict and exports always use the
 original model. `run.json` records `text_backend` for the first run and each
 resumption. Earlier runs with no recorded compiler retain eager execution.
 Floating point rounding may differ across backends.
+The [ten-epoch comparison](../experiments/confirm_sat/README.md) measured
+quality on this path. The earlier paired speed screen isolated the compiler
+effect. The measured 34.2% improvement is for steady training throughput.
+With its cold start included, a 600-step run took 29.3% longer.
 
 ### Compatibility
 
