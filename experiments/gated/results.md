@@ -157,5 +157,5 @@ Provider totals are a post-shutdown snapshot of the charges for these rental IDs
 | Logic and timing | 2026-12-28_200241 | 6 | $0.1774 | $0.262 |
 | S/M timing retry | 2026-12-28_200810 | 3 | $0.0443 | $0.063 |
 | Six languages | 2026-12-28_201102 | 9 | $0.4336 | $0.479 |
-| Compiled prefixes | 2026-12-28_201556 | 5 | $0.2046 | $0.261 |
-| Total |  | 33 | $1.2014 | $1.472 |
+| Compiled prefixes | 2026-12-28_201556 | 5 | $0.2046 | $0.266 |
+| Total |  | 33 | $1.2014 | $1.477 |
