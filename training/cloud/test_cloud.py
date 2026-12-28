@@ -63,9 +63,9 @@ class Runs(unittest.TestCase):
                                     {"config": "training/configs/qwen3-s-plain.toml", "seeds": [0, 1]},
                                     {"config": "training/configs/qwen3-2xs.toml", "seeds": [0], "smoke": True}])
         self.assertEqual([r["key"] for r in runs],
-                         ["qwen3-m-mixed-q0.5-inplace0.5_s0", "qwen3-s-plain-mixed-q0.5-inplace0.5_s0", "qwen3-s-plain-mixed-q0.5-inplace0.5_s1", "qwen3-2xs-mixed-q0.5-inplace0.5_s0_smoke"])
+                         ["qwen3-m-mixed-q0.5-inplace0.5-vg1_s0", "qwen3-s-plain-mixed-q0.5-inplace0.5-vg1_s0", "qwen3-s-plain-mixed-q0.5-inplace0.5-vg1_s1", "qwen3-2xs-mixed-q0.5-inplace0.5-vg1_s0_smoke"])
         queues = cloud_config.share(runs, 2)
-        self.assertEqual(queues[0][0]["key"], "qwen3-m-mixed-q0.5-inplace0.5_s0")      # the longest goes first, alone
+        self.assertEqual(queues[0][0]["key"], "qwen3-m-mixed-q0.5-inplace0.5-vg1_s0")      # the longest goes first, alone
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
@@ -114,7 +114,7 @@ class CommandRuns(unittest.TestCase):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]}, BOUNDARY,
                                     {"command": "python -c 'print(1)'", "name": "plain", "weight": 3,
                                      "languages": "en"}])
-        self.assertEqual([r["key"] for r in runs], ["qwen3-s-mixed-q0.5-inplace0.5_s0", "boundary-s0", "plain"])
+        self.assertEqual([r["key"] for r in runs], ["qwen3-s-mixed-q0.5-inplace0.5-vg1_s0", "boundary-s0", "plain"])
         boundary, plain = runs[1], runs[2]
         self.assertEqual(boundary["command"], BOUNDARY["command"])
         self.assertEqual(boundary["results"], "experiments/skill_unlock/results/boundary")
@@ -340,7 +340,7 @@ class RunIds(unittest.TestCase):
         self.assertEqual([r["arch"] for r in common.read_jsonl(side / "training/runs/index.jsonl")], ["value_gated"])
         said = "\n".join(self.said)
         self.assertIn("holds another run (started 2026-12-28T16:50:24, qwen3", said)
-        self.assertIn("decoder qwen3, this one value_gated", said)
+        self.assertIn("decoder qwen3 v1, this one value_gated v1", said)
         self.assertIn("a tag in the yml", said)
         self.assertIn("taken to", said)
 
@@ -415,7 +415,7 @@ class RunIds(unittest.TestCase):
         self.assertNotIn(s4, found)                 # a smoke run of a running launch, a launch that ended
         self.assertNotIn(runs[6]["key"], found)                     # the smoke run's id is s0's, in _smoke/
         self.assertNotIn(tagged, found)
-        self.assertIn(f"holds a run (started 2026-12-28T16:50:24, qwen3, training/configs/qwen3-l-c-e10.toml, "
+        self.assertIn(f"holds a run (started 2026-12-28T16:50:24, qwen3 v1, training/configs/qwen3-l-c-e10.toml, "
                       f"done): {other.as_posix()}", found)
         self.assertIn("launch l is training a run of this id: this checkout", found)
         self.assertIn("launch p is training a run of this id: this checkout", found)
@@ -429,7 +429,7 @@ class RunIds(unittest.TestCase):
     def test_a_tag_reaches_the_trainer(self):
         from training.cloud import agent
         run, = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "tag": "vg"}])
-        self.assertTrue(run["key"].endswith("-vg_s0") and run["name"].endswith("-vg"))
+        self.assertTrue(run["key"].endswith("-vg1-vg_s0") and run["name"].endswith("-vg1-vg"))
         argv, _ = agent.command_of(run, {"save_minutes": 10})
         self.assertEqual(argv[argv.index("--tag") + 1], "vg")
         with self.assertRaisesRegex(ValueError, "tag 'v_g'"):          # as another bad row

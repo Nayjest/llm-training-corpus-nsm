@@ -58,7 +58,7 @@ class Bundled(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     common.book_config({"books": {key: value}})
         cfg = {"name": "reader", "books": {"question_share": 0}}
-        self.assertEqual(common.run_name(cfg), "reader-mixed-inplace0.5")
+        self.assertEqual(common.run_name(cfg), "reader-mixed-inplace0.5-qwen3v1")
         self.assertFalse(common.book_config(cfg, disable=True)["enabled"])
         self.assertFalse(common.book_config({"books": {"enabled": False}})["enabled"])
         self.assertEqual(common.book_config(cfg)["question_share"], 0)
@@ -68,7 +68,7 @@ class Bundled(unittest.TestCase):
         books = common.book_config(cfg)
         self.assertEqual((books["question_share"], books["chat_questions"], books["question_chars"]),
                          (0, .5, 300))
-        self.assertEqual(common.run_name(cfg), "reader-mixed-chatq0.5-inplace0.5")
+        self.assertEqual(common.run_name(cfg), "reader-mixed-chatq0.5-inplace0.5-qwen3v1")
         for control in ("none", "levels"):
             cfg["books"]["schedule"] = control
             self.assertEqual(common.book_config(cfg)["chat_questions"], 0)
@@ -128,7 +128,7 @@ class Bundled(unittest.TestCase):
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed-q0.5-inplace0.5")
+        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed-q0.5-inplace0.5-vg1")
         runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml"}])
         with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
                 patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):

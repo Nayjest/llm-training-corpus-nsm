@@ -146,7 +146,7 @@ class Cases(unittest.TestCase):
                 self.assertEqual(sorted(cfg["data"]["languages"]), sorted(LANGS))
                 self.assertNotIn("refinement", cfg.get("chat", {}))
                 self.assertEqual(common.instruction_rate(cfg), 0.5)
-                self.assertTrue(common.run_name(cfg).endswith("-inplace0.5"))
+                self.assertTrue(common.run_name(cfg, versioned=False).endswith("-inplace0.5"))
                 cfg.setdefault("chat", {})["instruction_rate"] = 0
                 self.assertNotIn("-inplace", common.run_name(cfg))
         n = round(common.INSTRUCTION_ROWS * .5)
@@ -176,9 +176,9 @@ class Cases(unittest.TestCase):
     def test_identity_and_validation(self):
         cfg = {"name": "q", "chat": {"enabled": True}, "books": {"enabled": False}}
         cfg["chat"]["instruction_rate"] = 0
-        self.assertEqual(common.run_name(cfg), "q")
+        self.assertEqual(common.run_name(cfg), "q-qwen3v1")
         cfg["chat"]["instruction_rate"] = .5
-        self.assertEqual(common.run_name(cfg), "q-inplace0.5")
+        self.assertEqual(common.run_name(cfg), "q-inplace0.5-qwen3v1")
         for bad in (1.01, -.1, True, "0.5", float("nan")):
             cfg["chat"]["instruction_rate"] = bad
             with self.assertRaises(ValueError):

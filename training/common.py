@@ -81,8 +81,28 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
     return books
 
 
-def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
-    """The trainer and the cloud agent must agree on the output folder."""
+# Each decoder has a version. It goes up whenever a change to the code makes old checkpoints
+# mean something else: other weights, or another forward pass of the same weights. (The
+# layout, `model.backend`, is apart from it: packed and native hold the same weights.) A new
+# run's name ends with the decoder's mark and version, as in `-vg1`; run.json keeps the
+# version as `config.model.arch_version`, and runs/index.jsonl as `arch_version`. A run
+# without one has version 1, the decoder of its name before versions were kept: Qwen3 since
+# #242, Value + Gated Attention since #480. `training.test_run_ids` fails when a decoder's
+# outputs change and its version does not (training/README.md#decoder-versions).
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 1)}     # arch: (mark, version)
+
+
+def arch_version(arch: str) -> int:
+    """The version of a decoder that this code trains and loads."""
+    if arch not in DECODERS:
+        raise ValueError(f"unknown model.arch {arch!r}, expected one of {sorted(DECODERS)}")
+    return DECODERS[arch][1]
+
+
+def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -> str:
+    """The trainer and the cloud agent must agree on the output folder. The name ends with
+    the decoder and its version (`DECODERS`), then the tag. `versioned` False gives the name a
+    run had before decoder versions, which `--resume` still finds."""
     books = book_config(cfg)
     name = cfg["name"]
     if books["enabled"]:
@@ -97,7 +117,13 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
     model = cfg.get("model", {})
     if "backend" in model and backend(model) == "packed":
         name += "-packed"
-    name += "-legacy-qwen3" if legacy_qwen3 else ""
+    if versioned:
+        arch = "qwen3" if legacy_qwen3 else model.get("arch", "qwen3")
+        arch_version(arch)
+        mark, version = DECODERS[arch]
+        name += f"-{mark}{version}"
+    else:
+        name += "-legacy-qwen3" if legacy_qwen3 else ""
     if "tag" in cfg:
         tag = cfg["tag"]
         if not isinstance(tag, str) or not TAG.fullmatch(tag):
@@ -113,20 +139,27 @@ RUN_IDS = "training/README.md#run-ids"
 
 def run_id(name: str, version: str, seed: int, date: str | None = None) -> str:
     """The folder of a run in runs/ and checkpoints/: `<date>_<name>_d<version>_s<seed>`.
-    It names the recipe, not the code: another decoder or config of the same name trained
-    the same day gets the same id, so the folders are checked first (`clash`) and a `tag`
-    gives a run its own id (RUN_IDS)."""
+    It names the recipe and the decoder's version, not the rest of the code: another config
+    of the same name trained the same day gets the same id, so the folders are checked first
+    (`clash`) and a `tag` gives a run its own id (RUN_IDS)."""
     return f"{date or dt.date.today().isoformat()}_{name}_d{version}_s{seed}"
 
 
-def decoder(info: dict) -> str:
-    """The decoder of a run.json: runs from before `model.arch` were Qwen3."""
-    return ((info.get("config") or {}).get("model") or {}).get("arch", "qwen3")
+def decoder(info: dict) -> tuple[str, int]:
+    """The decoder of a run.json and its version: a run from before `model.arch` was Qwen3,
+    and one from before `model.arch_version` has version 1 (`DECODERS`)."""
+    model = (info.get("config") or {}).get("model") or {}
+    return model.get("arch", "qwen3"), model.get("arch_version", 1)
+
+
+def decoder_name(info: dict) -> str:
+    arch, version = decoder(info)
+    return f"{arch} v{version}"
 
 
 def about(info: dict) -> str:
     """A run.json in a few words, for messages: its start, decoder, config file and state."""
-    return (f"started {info.get('started', '?')}, {decoder(info)}, "
+    return (f"started {info.get('started', '?')}, {decoder_name(info)}, "
             f"{info.get('config_file', '?')}, {info.get('status', '?')}")
 
 
@@ -151,7 +184,7 @@ def other_run(have: dict, new: dict) -> list[str]:
     if have.get("started") != new.get("started"):
         out.append(f"started {have.get('started')}, this one {new.get('started')}")
     if decoder(have) != decoder(new):
-        out.append(f"decoder {decoder(have)}, this one {decoder(new)}")
+        out.append(f"decoder {decoder_name(have)}, this one {decoder_name(new)}")
     if changed := config_changes(have.get("config") or {}, new.get("config") or {}):
         out.append("config differs in " + ", ".join(changed[:6]) + (" ..." if len(changed) > 6 else ""))
     return out

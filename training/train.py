@@ -19,10 +19,12 @@ A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
 The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
-The id names the recipe, not the code: a run of another decoder or config
-under the same name, the same day, gets the same id. A new run refuses
-folders that hold anything (`common.clash`); `--tag <word>` ends the name
-with the word, for an id of its own (training/README.md#run-ids).
+The name ends with the decoder and its version (`common.DECODERS`), as in
+`-vg1`, which run.json keeps as `config.model.arch_version`. The id names
+the recipe and the decoder, not the rest of the code: a run of another
+config under the same name, the same day, gets the same id. A new run
+refuses folders that hold anything (`common.clash`); `--tag <word>` ends
+the name with the word, for an id of its own (training/README.md#run-ids).
 
 `--resume` continues the newest unfinished run of the same config,
 dataset version and seed from its last.pt, at the step it was saved
@@ -31,7 +33,8 @@ when there is none: a machine that may be taken away (training/cloud/)
 always passes it. The data order depends only on the seed and the
 epoch, so a resumed run reads the batches it would have read anyway.
 A resumed run keeps its decoder, and refuses a config that differs from
-the one it began with.
+the one it began with, or a decoder version this code no longer has. A
+run begun before decoder versions is found under its old name.
 
 What a config may add, for experiments on the mix of the data (none of
 it changes a run whose config leaves it out):
@@ -484,6 +487,12 @@ def main() -> None:
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
+    try:                                 # the code's decoder version, named by the run (common.DECODERS)
+        code_version = common.arch_version(m["arch"])
+    except ValueError as e:
+        ap.error(str(e))
+    if m.setdefault("arch_version", code_version) != code_version:
+        ap.error(f"the config asks for {m['arch']} v{m['arch_version']}; this code trains v{code_version}")
     if a.backend is not None:
         m["backend"] = a.backend
     scale = logit_scale(m)
@@ -508,6 +517,7 @@ def main() -> None:
     if a.tag is not None:
         cfg["tag"] = a.tag
     try:
+        unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
         cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
     except ValueError as e:
         ap.error(str(e))
@@ -528,17 +538,25 @@ def main() -> None:
     root, ckpt_root = (SMOKE if a.smoke else RUNS), CHECKPOINTS / ("_smoke" if a.smoke else "")
     state = None                     # what last.pt holds, when resuming
     if a.resume:
-        found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}")
+        # A run begun before decoder versions has the name without them, and keeps it.
+        found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}") or \
+            unfinished(root, ckpt_root, f"_{unversioned}_d{version}_s{a.seed}")
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
             saved = before["config"]["model"]
             # The same recipe name was used by Qwen3 before the switch.
             # Its optimizer slots must stay paired with the original decoder.
-            arch = saved.get("arch", "qwen3")
+            arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            m["arch"] = arch
+            if saved_version != common.arch_version(arch):
+                raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
+                                 f"v{common.arch_version(arch)}: its checkpoint means something else here. "
+                                 f"Resume it with the code it began with (git in its run.json); "
+                                 f"see {common.RUN_IDS}")
+            m["arch"], m["arch_version"] = arch, saved_version
+            cfg["name"] = before["config"].get("name", cfg["name"])
             previous = common.backend(saved, historical=arch == "qwen3")
             if m.setdefault("backend", previous) != previous:
                 raise SystemExit("model.backend changed since the checkpoint")
@@ -774,7 +792,8 @@ def main() -> None:
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
         saved = before["config"]["model"]
-        kept = {**before["config"], "model": {"arch": m["arch"], "backend": m["backend"], **saved}}
+        kept = {**before["config"], "model": {"arch": m["arch"], "backend": m["backend"],
+                                              "arch_version": m["arch_version"], **saved}}
         if changed := common.config_changes(kept, info["config"]):
             raise SystemExit(f"{run_id}: the config changed since the checkpoint ({', '.join(changed)}): "
                              f"resume with the code it began with (git in its run.json), or train a new run "
@@ -1077,7 +1096,8 @@ def main() -> None:
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
-            "id": run_id, "config": cfg["name"], "arch": m["arch"], "seed": a.seed, "dataset": version,
+            "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
+            "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],
             "valid": results["valid/mean"],

@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
-from training.common import backend
+from training.common import DECODERS, backend
 from training.value_gated import ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
 
 # Install the local implementation for both local and Hub inference. Include
@@ -27,9 +27,11 @@ def load_model(where, **kwargs):
 
 
 def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
-    """Native initialization shared by both architectures, as in the paired trials."""
+    """Native initialization shared by both architectures, as in the paired trials. A change
+    here or in value_gated.py that changes what trained weights compute needs a new version
+    in common.DECODERS (training/README.md#decoder-versions)."""
     m = cfg["model"]
-    if m["arch"] not in ("value_gated", "qwen3"):
+    if m["arch"] not in DECODERS:
         raise SystemExit(f"unknown architecture {m['arch']!r}")
     return Qwen3Config(
         vocab_size=vocab, hidden_size=m["hidden_size"], num_hidden_layers=m["layers"],

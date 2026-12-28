@@ -2,6 +2,9 @@
 
 Keep this module self-contained. Hugging Face exports may include it alongside
 the weights so readers can load the model independently of the trainer.
+
+A change that alters what trained weights compute needs a new version of
+`value_gated` in DECODERS of training/common.py: run names carry it.
 """
 
 from __future__ import annotations
