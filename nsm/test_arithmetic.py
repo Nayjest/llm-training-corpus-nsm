@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 import unittest
 from collections import Counter
+from unittest import mock
 
 from nsm.core import arithmetic
 from nsm.core.realize import Language
@@ -55,6 +56,9 @@ class Written(unittest.TestCase):
                  for t in arithmetic.templates(lang, s.op, s.past_ten)]
         self.assertEqual(said[:len(words)], words)
         self.assertEqual(len(said), len(words) + len(self.written) + len(arithmetic.mixed()))
+        with mock.patch.object(arithmetic, "written") as written:
+            self.assertEqual(arithmetic.records(lang, library, random.Random(0), 4), said[:4])
+            written.assert_not_called()
 
     def test_steps_come_first_and_add_up(self) -> None:
         lang = Language.load("uk")

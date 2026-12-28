@@ -56,6 +56,7 @@ from __future__ import annotations
 import itertools
 import random
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from nsm.core import names
@@ -264,15 +265,26 @@ def draw(lang: Language, kind: str, i: int) -> Record:
 _MADE: dict[int, tuple[Language, tuple[Record, ...]]] = {}
 
 
+def _draws(lang: Language) -> Iterator[Record]:
+    for kind in kinds(lang):
+        for i in range(RECORDS):
+            yield draw(lang, kind, i)
+
+
 def made(lang: Language | None = None) -> list[Record]:
     """Every record of the language (Ukrainian's stand for all where no
     language is given), RECORDS of each kind it has."""
     lang = lang or Language.load("uk")
     key = id(lang)
     if key not in _MADE:
-        _MADE[key] = (lang, tuple(draw(lang, kind, i)
-                                  for kind in kinds(lang) for i in range(RECORDS)))
+        _MADE[key] = (lang, tuple(_draws(lang)))
     return list(_MADE[key][1])
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    """Draw just the requested prefix without populating the full cache."""
+    for r in _draws(lang):
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:

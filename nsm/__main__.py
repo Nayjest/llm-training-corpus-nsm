@@ -355,7 +355,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     # one full pass over the sums, like the dictionary
     if "arithmetic" in types:
-        sums = arithmetic.records(marked, library, seeded(base, "arithmetic"))[:each or None]
+        sums = arithmetic.records(marked, library, seeded(base, "arithmetic"), each)
         items += [told_of(Item(type="arithmetic", layer=level_of(sum_ids(s)), text=text,
                                tags=frozenset({arithmetic.family(s)} - {""})),
                           seeded(base, "arithmetic", j, "names"))

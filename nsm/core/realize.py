@@ -18,6 +18,7 @@ subject of the previous sentence simply disappears in pro-drop languages.
 
 from __future__ import annotations
 
+import os
 import random
 import re
 import zlib
@@ -378,7 +379,8 @@ class Language:
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
-        return sorted(p.name for p in root.iterdir() if p.is_dir())
+        with os.scandir(root) as entries:
+            return sorted(entry.name for entry in entries if entry.is_dir())
 
     def first_wordings(self) -> Language:
         """The language whose main questions take their first wording only

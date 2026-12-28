@@ -13,6 +13,7 @@ import dataclasses
 import random
 import re
 import unittest
+from unittest import mock
 
 from nsm import audit, chat, validate
 from nsm.__main__ import one_pass
@@ -227,6 +228,16 @@ class Words(unittest.TestCase):
 
 class Stream(unittest.TestCase):
     """What a trainer draws: fresh records of one kind, on their split."""
+
+    def test_fact_limit_counts_distinct_problems_and_stops_once_exceeded(self):
+        kind = "add_100"
+        draws = [symbolic.Record(kind, expr=e) for e in ("1+2", "2+1", "3+4", "3+5")]
+        with mock.patch.object(symbolic, "FACT_LIMIT", 2):
+            with mock.patch.object(symbolic, "_built", side_effect=draws):
+                self.assertTrue(symbolic.is_fact.__wrapped__(kind, draws=3))
+            with mock.patch.object(symbolic, "_built", side_effect=draws) as built:
+                self.assertFalse(symbolic.is_fact.__wrapped__(kind, draws=5))
+                self.assertEqual(built.call_count, 4)
 
     def test_draws_keep_to_their_split(self):
         rng = random.Random(0)

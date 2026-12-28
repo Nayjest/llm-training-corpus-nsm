@@ -175,6 +175,7 @@ def worded(lang: Language) -> list[tuple[Translation, str]]:
     codes = Language.available()
     others = [c for c in codes if c != lang.code]
     spec, named = lang.translate, lang.translate["languages"]
+
     # Many draws use the same pair of dictionaries. Keep the sorted order
     # so the same random index still chooses the same card.
     @cache
