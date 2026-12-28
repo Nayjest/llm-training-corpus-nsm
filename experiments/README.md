@@ -40,6 +40,7 @@ approval before it runs.
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; text written by people not yet asked (F44) |
+| #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
@@ -700,6 +701,17 @@ are optimiser steps at batch 256.
   words, so what the vocabulary is for, text written by people (F37),
   is still to be asked.
 
+- **F45. Early exact answers can give the wrong ranking for chat.**
+  The [600-step screen](https://github.com/Nayjest/llm-training-corpus-nsm/pull/488)
+  favored selective first-layer values at 1.2× the AdamW learning rate.
+  [After ten epochs and chat](confirm_sat/README.md), that combination
+  gained 0.54 percentage points on exact validation answers but lost 21,
+  4.67 and 29.33 of 977 greedy checks at S, M and L respectively. The
+  biggest average losses were grounding and unseen question wordings.
+  All three sizes used the same six-language 0.26.0 release and three
+  matched seeds. The separate compiler comparison supports compiling
+  the decoder for long training runs.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -809,7 +821,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
-   is complete (F41). Next, evaluate the new Gated default against
+   is complete (F41). [The ten-epoch confirmation](confirm_sat/README.md)
+   is complete (F45). Next, check dynamic interpolation, per-head weights
+   and dynamic short convolutions at the original rate, including chat.
+   Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
