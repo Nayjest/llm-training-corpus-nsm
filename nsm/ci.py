@@ -2,6 +2,7 @@
 
     python -m nsm.ci                 # all of them
     python -m nsm.ci --shard 1/2     # the first of two halves, as a CI job runs it
+    python -m nsm.ci --since main    # focus on documentation and bench-only changes
 
 Every test module, found as `python -m unittest` finds it, each a
 process of its own but those that read the same records (`TOGETHER`),
@@ -34,11 +35,12 @@ from nsm.diff import part
 DRAW = "concepts --audit --draw"
 # the tests that read what the cards' step draws in docs/
 READERS = ("nsm.concepts.test_concepts", "nsm.test_docs")
-# the tests that read all the records of every type: one process, so they are built once (nsm/shared.py)
-TOGETHER = ("nsm.test_edges", "nsm.test_names", "nsm.test_translate")
+# Share the two prefix checks. The full translation suite runs independently.
+TOGETHER = ("nsm.test_edges", "nsm.test_names")
 # seconds of the longer steps on a GitHub runner; any other counts as SHORT
 SECONDS = {
-    f"unittest {' '.join(TOGETHER)}": 200, "unittest explorer.test_app": 53, DRAW: 44,
+    f"unittest {' '.join(TOGETHER)}": 110, "unittest nsm.test_translate": 100,
+    "unittest explorer.test_app": 53, DRAW: 30,
     "unittest nsm.test_levels": 41, "unittest nsm.test_language": 38,
     "unittest nsm.test_episode": 32, "unittest nsm.concepts.test_concepts": 26,
     "unittest nsm.test_people": 22, "unittest nsm.test_mind": 21, "unittest nsm.test_chat": 20,
@@ -63,12 +65,40 @@ def chosen() -> list[Step]:
     return sorted(found, key=lambda step: (step.name != DRAW, -seconds(step), step.name))
 
 
+def for_changes(paths: list[str]) -> list[Step]:
+    """Keep the full suite for generated files, code and any unfamiliar path."""
+    def focused(path: str) -> bool:
+        if path.startswith("bench/") or path in ("LICENSE", "LICENSE-DATA"):
+            return True
+        if path == "docs/concepts.md":
+            return False
+        return path.endswith(".md") and ("/" not in path or path.startswith("docs/"))
+
+    if paths and all(map(focused, paths)):
+        # Check examples and links, including links into bench/. Nothing rewrites the cards.
+        found = [Step("unittest nsm.test_docs", ["unittest", "nsm.test_docs"])]
+    else:
+        found = chosen()
+    if any(path.startswith("bench/") for path in paths):
+        found += [Step("bench cases", ["bench.run", "--check"]),
+                  Step("unittest bench.test_run", ["unittest", "bench.test_run"]),
+                  Step("pyflakes bench", ["pyflakes", "bench"])]
+    return found
+
+
+def changed(base: str) -> list[str]:
+    # A rename out of the generator must still count as a deletion there.
+    paths = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--"],
+                                    cwd=REPO)
+    return [os.fsdecode(p) for p in paths.split(b"\0") if p]
+
+
 def shard(found: list[Step], i: int, n: int) -> list[Step]:
     """The steps of shard `i` of `n`, counted from 1: the longest first,
     each to the shard with the least so far. The cards and the tests that
     read them go together."""
     together = [step for step in found if step.name == DRAW or DRAW in step.after]
-    units = [together] + [[step] for step in found if step not in together]
+    units = ([together] if together else []) + [[step] for step in found if step not in together]
     units.sort(key=lambda unit: -sum(map(seconds, unit)))
     shards: list[list[Step]] = [[] for _ in range(n)]
     for unit in units:
@@ -115,12 +145,17 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--since", metavar="COMMIT", help="select PR checks by the files changed against COMMIT")
     ap.add_argument("--shard", type=part, default=(1, 1), metavar="I/N",
                     help="only the steps of shard I of N, counted from 1")
     a = ap.parse_args()
 
     start = time.perf_counter()
-    found = shard(chosen(), *a.shard)
+    selected = for_changes(changed(a.since)) if a.since else chosen()
+    found = shard(selected, *a.shard)
+    if not found:
+        print("All selected checks are in other shards.")
+        return
     failed = run(found, os.cpu_count() or 1)
     took = time.perf_counter() - start
     if failed:

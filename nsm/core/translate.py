@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import random
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import cache
 
@@ -235,11 +235,10 @@ def made() -> list[Translation]:
     return [t for t, _ in told(_languages()[Language.available()[0]])]
 
 
-def told(lang: Language) -> list[tuple[Translation, str]]:
+def _tell(lang: Language) -> Iterator[tuple[Translation, str]]:
     """RECORDS scenes translated, in a fixed order."""
     others = [c for c in Language.available() if c != lang.code]
     spec = lang.translate
-    out = []
     for i in range(RECORDS):
         rng = random.Random(f"translate/{lang.code}/{i}")
         other = others[i % len(others)]
@@ -284,8 +283,11 @@ def told(lang: Language) -> list[tuple[Translation, str]]:
                         frozenset(world_ids(drawn)) | {"chat:translate"},
                         frozenset(shown_traits(drawn.props) | {f"scene:{drawn.pattern}"}),
                         f"translate:{i}")
-        out.append((t, text))
-    return out
+        yield t, text
+
+
+def told(lang: Language) -> list[tuple[Translation, str]]:
+    return list(_tell(lang))
 
 
 def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, str], str],
@@ -325,6 +327,11 @@ def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, s
     return "\n".join(lines)
 
 
-def records(lang: Language) -> list[tuple[Translation, str]]:
+def iter_records(lang: Language) -> Iterator[tuple[Translation, str]]:
     """This language's records: scenes translated, then words and sentences."""
-    return told(lang) + worded(lang)
+    yield from _tell(lang)
+    yield from worded(lang)
+
+
+def records(lang: Language) -> list[tuple[Translation, str]]:
+    return list(iter_records(lang))

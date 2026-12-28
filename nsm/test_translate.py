@@ -23,7 +23,7 @@ from functools import cache
 from unittest import mock
 
 from nsm import shared, validate
-from nsm.__main__ import build
+from nsm.__main__ import build, one_pass
 from nsm.core import conversation, names, talk, translate
 from nsm.core.realize import Language
 from nsm.core.story import Library, generate, seeded
@@ -63,6 +63,11 @@ def parts(code: str, t, text: str) -> list[tuple[str, str]]:
 
 
 class Records(unittest.TestCase):
+    def test_sample_is_the_start_of_the_release(self):
+        for code in LANGS:
+            lang = names.marked(Language.load(code))
+            self.assertEqual(one_pass("translate", lang, 40), records(code)[:40], code)
+
     def test_both_ways_with_every_other_language(self):
         for code in LANGS:
             ways = Counter((t.source, t.target) for t, _ in records(code) if t.shape in translate.SHAPES)

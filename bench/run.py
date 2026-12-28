@@ -19,7 +19,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import microcore as mc
 import yaml
 
 HERE = Path(__file__).resolve().parent
@@ -131,6 +130,7 @@ def passed(answer: str, expect: list[str], reject: list[str], question: str | No
 def marked(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> str:
     """The answer, what it says of `expect` first in green, of `reject` in red;
     only in the part that is graded."""
+    import microcore as mc
     start, end = graded(answer, question, expect + reject)
     found = [(m, color) for m, color in ((first(answer[start:end], expect), mc.ui.green),
                                          (first(answer[start:end], reject), mc.ui.red)) if m]
@@ -200,12 +200,14 @@ def ask(prompt: str) -> str:
     max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
     every API takes them.
     """
+    import microcore as mc
     return first_line(str(mc.llm(prompt)))
 
 
 def run(cases: list[dict], log: bool = False) -> list[dict]:
     """Ask every question; `log` has microcore print each request and the
     whole response, before the answer is cut to its first line."""
+    import microcore as mc
     # No embedding database: the bench stores nothing, and microcore would
     # otherwise import chromadb wherever it is installed.
     mc.configure(DOT_ENV_FILE=HERE / ".env", USE_LOGGING=log, EMBEDDING_DB_TYPE="")

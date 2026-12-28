@@ -2,13 +2,11 @@
 
     setUpModule, tearDownModule = shared.start, shared.stop
 
-A one-pass type has no way to make a few of its records: asked for four
-it makes them all. Several test modules read all of them, the same ones
-(`names.marked` of the same language), and building them is nearly all
-the time those tests take. Between `start` and `stop` a type's
-`records(lang)` is built the first time and given again after that, in
-every test module of the process that asks for it; `nsm.ci` runs those
-modules in one (`TOGETHER`).
+For one-pass types without a streaming producer, even a small sample
+builds the whole list. The edge and name tests ask for prefixes of
+the same records (`names.marked` of the same language). Between
+`start` and `stop`, `records(lang)` builds a type's list on its first
+call and reuses it across the test modules in `nsm.ci.TOGETHER`.
 
 Only for tests that read the records as the corpus has them. A test that
 changes how they are made (`mock.patch` of a module's insides) must not

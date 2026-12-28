@@ -9,6 +9,7 @@ and many close with thanks or goodbye. The full split is `nsm.validate`'s
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from nsm.concepts import IDS, level_of
 from nsm.core import conversation
@@ -32,6 +33,20 @@ class Conversations(unittest.TestCase):
         n = len(self.made)
         self.assertTrue(0.45 * n < sum(c.opening is not None for c in self.made) < 0.75 * n)
         self.assertTrue(0.35 * n < sum(c.closing is not None for c in self.made) < 0.65 * n)
+
+    def test_a_switch_draws_only_the_topics_after_it(self):
+        lang = Language.load("en")
+        chat = conversation.Conversation((("about", 0), ("clock", 3)), switch=1)
+        pools = {k: [(i, f"{k} {i}") for i in range(2)] for k in conversation.TOPICS}
+        with mock.patch.dict(conversation._DRAWN, clear=True), mock.patch.object(
+                conversation, "_topic", side_effect=lambda lang, kind: pools[kind]) as make:
+            self.assertEqual(conversation.switched(lang, chat), [("clock", 1, "clock 1", "clock 1")])
+            self.assertEqual(make.call_count, 1)
+            # A later full validation still gets every topic in the original order.
+            all_topics = conversation.drawn_in(conversation.other(lang, chat))
+            self.assertEqual(list(all_topics), list(conversation.TOPICS))
+            self.assertEqual(all_topics, pools)
+            self.assertEqual(make.call_count, len(pools))
 
     def test_a_conversation_tells_its_parts_and_says_them(self) -> None:
         lang = Language.load("uk")

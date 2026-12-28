@@ -11,13 +11,12 @@ child is no «пан»; the euphony chooses again next to a new name.
 
 from __future__ import annotations
 
-import importlib
 import random
 import re
 import unittest
 
 from nsm import shared
-from nsm.__main__ import build
+from nsm.__main__ import build, one_pass
 from nsm.core import forms, names
 from nsm.core.kinds import ONE_PASS
 from nsm.core.realize import Language
@@ -77,8 +76,7 @@ class Text(unittest.TestCase):
             marked = names.marked(lang)
             variants = lang.naming.get("variants", {})
             for kind in ONE_PASS:
-                module = importlib.import_module(f"nsm.core.{kind}")
-                for j, (_, text) in enumerate(module.records(marked)[:40]):
+                for j, (_, text) in enumerate(one_pass(kind, marked, 40)):
                     people = names.cast(marked, text, random.Random(j))
                     told = names.told(marked, text, people)
                     plain = names.plain(lang, text)
