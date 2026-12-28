@@ -359,8 +359,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--arch", choices=common.ARCHITECTURES, help="override model.arch for this run")
-    ap.add_argument("--backend", choices=common.BACKENDS, help="override model.backend for this run")
+    ap.add_argument("--backend", choices=common.BACKENDS, help="compatibility override for an existing run (new training uses packed)")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
@@ -376,8 +375,6 @@ def main() -> None:
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
-    if a.arch is not None:
-        m["arch"] = a.arch
     if a.backend is not None:
         m["backend"] = a.backend
     scale = logit_scale(m)
@@ -413,14 +410,15 @@ def main() -> None:
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
-            if common.architecture(before["config"]["model"]) != common.architecture(m):
-                raise SystemExit("model.arch changed since the checkpoint")
-            if common.backend(before["config"]["model"]) != common.backend(m):
+            previous = common.backend(before["config"]["model"], historical=True)
+            if m.setdefault("backend", previous) != previous:
                 raise SystemExit("model.backend changed since the checkpoint")
             if logit_scale(before["config"]["model"]) != scale:
                 raise SystemExit("model.logit_scale changed since the checkpoint")
             state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
             state.setdefault("next_batch", 0)    # a last.pt saved at the end of an epoch
+    # Record the effective layout even when no flag or TOML setting was given.
+    m["backend"] = common.backend(m)
     folder = root / run_id
     ckpt = ckpt_root / run_id
     if state is not None:

@@ -27,23 +27,11 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 [Watching, stopping, coming back](#watching-stopping-coming-back) ·
 [When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
-A config row can also override the TOML architecture with `arch: value`
-or `arch: parallel`. Both have distinct run names and checkpoint formats.
-Use them with the default backend, tied embeddings and scale 1. See
-[decoder selection](../README.md#decoder-selection).
-
-A config run may set `backend: packed` for any supported size. It uses
-the same config with a distinct `-packed` run name. For example, these
-two rows can share a launch for a matched pair.
-
-```yaml
-runs:
-  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [0], backend: native}
-  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [0], backend: packed}
-```
-
-See [Packed Qwen3 training](../README.md#packed-qwen3-training) for
-resume and export details.
+New config runs train with [packed Qwen3](../README.md#packed-qwen3-training)
+at every size. No additional key is needed. To resume an older launch,
+keep its YAML as written. Explicit `backend: packed` still uses the
+`-packed` run name. Historical runs without a saved backend resume in
+their native layout.
 
 ## Before the first launch
 

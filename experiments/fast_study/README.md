@@ -7,6 +7,14 @@ The control is the four-language C recipe for ten epochs with a 5% chat
 phase. All arms use ×1 readout gain. The native and packed paths use the
 [standard trainer's model builder](../../training/model.py).
 
+## Pipeline decision
+
+Use **Packed Qwen3** for new training at every size. It changes how the
+model is computed while preserving the original decoder and standard
+Transformers exports. Its speed benefit is the reason for adoption.
+Value, Parallel and the remaining alternatives are research code only.
+Early improvements did not reliably survive the full schedule.
+
 ## Protocol
 
 - **Full runs** compare native Qwen3 (`q`), its packed backend (`packed`)

@@ -31,26 +31,12 @@ CHAT_TEMPLATE = """{% for message in messages %}<|{{ message.role }}|>
 {% endif %}"""
 
 
-ARCHITECTURES = ("qwen3", "value", "parallel")
 BACKENDS = ("native", "packed")
 
 
-def architecture(model: dict) -> str:
-    """Select the decoder independently from Qwen3's projection layout."""
-    arch = model.get("arch", "qwen3")
-    if arch not in ARCHITECTURES:
-        raise ValueError(f"Unknown model.arch {arch!r}, expected one of {ARCHITECTURES}")
-    if arch != "qwen3":
-        if backend(model) != "native":
-            raise ValueError("model.backend=packed is only an option for Qwen3")
-        if model.get("logit_scale", 1.) != 1.:
-            raise ValueError(f"{arch} requires model.logit_scale=1")
-    return arch
-
-
-def backend(model: dict) -> str:
-    """A missing backend denotes the native layout, including for historical runs."""
-    name = model.get("backend", "native")
+def backend(model: dict, *, historical: bool = False) -> str:
+    """Pack new training. Old run metadata without a layout predates packing."""
+    name = model.get("backend", "native" if historical else "packed")
     if name not in BACKENDS:
         raise ValueError(f"Unknown model.backend {name!r}, expected one of {BACKENDS}")
     return name
@@ -60,11 +46,9 @@ def run_name(cfg: dict) -> str:
     """The trainer and the cloud agent must agree on the output folder."""
     books = cfg.get("books", {})
     name = cfg["name"] + ("-" + books.get("schedule", "ordered") if books.get("enabled") else "")
+    # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
-    arch = architecture(model)
-    if arch != "qwen3":
-        return arch + name[5:] if name.startswith("qwen3-") else f"{name}-{arch}"
-    return name + ("-packed" if backend(model) == "packed" else "")
+    return name + ("-packed" if "backend" in model and backend(model) == "packed" else "")
 
 
 def load_env() -> None:

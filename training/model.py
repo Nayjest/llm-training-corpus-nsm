@@ -1,4 +1,9 @@
-"""Build a decoder from a common initialization and load its own checkpoint format."""
+"""The model a config names: a Qwen3-style decoder from transformers, randomly initialised.
+
+Pre-norm RMSNorm, QK-norm, rotary positions, SwiGLU, no biases, tied
+input and output embeddings. New training packs the projections. Exports
+remain ordinary Transformers Qwen3 checkpoints.
+"""
 
 from __future__ import annotations
 
@@ -6,14 +11,15 @@ import math
 from pathlib import Path
 
 import torch
-from transformers import PreTrainedConfig, PreTrainedModel, Qwen3Config, Qwen3ForCausalLM
+from transformers import Qwen3Config, Qwen3ForCausalLM
 
-from training.common import architecture, backend
+from training.common import backend
 
 
 def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
     m = cfg["model"]
-    architecture(m)  # all decoders start with the same Qwen3 matrices
+    if m["arch"] != "qwen3":
+        raise SystemExit(f"unknown architecture {m['arch']!r}")
     return Qwen3Config(
         vocab_size=vocab, hidden_size=m["hidden_size"], num_hidden_layers=m["layers"],
         num_attention_heads=m["heads"], num_key_value_heads=m["kv_heads"], head_dim=m["head_dim"],
@@ -24,44 +30,15 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
         pad_token_id=eos, attn_implementation="sdpa")
 
 
-def build(cfg: dict, vocab: int, eos: int, seed: int) -> PreTrainedModel:
+def build(cfg: dict, vocab: int, eos: int, seed: int) -> Qwen3ForCausalLM:
     torch.manual_seed(seed)
     model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
     return prepare(model, cfg["model"])
 
 
-def load_export(path, **kwargs) -> PreTrainedModel:
-    """Read only known local implementations, including for a Hub subfolder."""
-    cfg, _ = PreTrainedConfig.get_config_dict(path, **kwargs)
-    kind = cfg.get("model_type")
-    if kind == "qwen3":
-        cls = Qwen3ForCausalLM
-    elif kind == "nsm_value":
-        from training.value import ValueForCausalLM
-        cls = ValueForCausalLM
-    elif kind == "nsm_parallel":
-        from training.parallel import ParallelForCausalLM
-        cls = ParallelForCausalLM
-    else:
-        raise ValueError(f"Unknown checkpoint type {kind!r}")
-    return cls.from_pretrained(path, **kwargs)
-
-
-def prepare(model: PreTrainedModel, m: dict, *, from_export: bool = False) -> PreTrainedModel:
+def prepare(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False) -> Qwen3ForCausalLM:
     """Set up a native initialization or exported checkpoint before creating AdamW."""
-    arch = architecture(m)
-    expected = f"nsm_{arch}" if from_export and arch != "qwen3" else "qwen3"
-    if model.config.model_type != expected:
-        raise ValueError(f"Expected {expected} weights for {arch}")
-    if arch != "qwen3":
-        if from_export:
-            return model
-        if arch == "value":
-            from training.value import from_native
-        else:
-            from training.parallel import from_native
-        return from_native(model)
-    layout = backend(m)
+    layout = backend(m, historical=from_export)
     scale_readout(model, m, from_export=from_export)
     if layout == "packed":
         from training.packed import pack
@@ -91,8 +68,8 @@ def scale_readout(model: Qwen3ForCausalLM, m: dict, *, from_export: bool = False
     model.training_logit_scale = scale
 
 
-def export(model: PreTrainedModel, path: Path) -> None:
-    """Keep each architecture in its own format. Fold any Qwen3 scale on export only."""
+def export(model: Qwen3ForCausalLM, path: Path) -> None:
+    """Fold the scale into a native Qwen3 checkpoint without changing the live model or last.pt."""
     from training.packed import PackedForCausalLM, unpack
     if isinstance(model, PackedForCausalLM):
         model = unpack(model)

@@ -23,12 +23,10 @@ MODEL_CARD = """# nsm-lm
 Small language models trained on the NSM corpus (llm-training-corpus-nsm),
 one folder per run: `<run>/final/` is the model after the last epoch,
 `<run>/best/` the epoch with the lowest valid loss, `<run>/run.json`
-everything about the run. Load any decoder from the training repository
-with `training.model.load_export(repo, subfolder="<run>/final")`.
-Qwen3 runs, including packed training, also work with AutoModelForCausalLM.
-The other architectures need the matching local model implementation.
+everything about the run. Each folder loads with
+`Qwen3ForCausalLM.from_pretrained(repo, subfolder="<run>/final")`.
 
-A Qwen3 run whose tokenizer carries a `chat_template` (its
+A run whose tokenizer carries a `chat_template` (its
 `generation_config.json` lists `<|end|>` and `<|endoftext|>` as stop
 ids) chats with plain transformers, no other code:
 
