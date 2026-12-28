@@ -832,6 +832,31 @@ run also asks the held-out works at that length (`questions_short`, in
 the corpus layout, and `questions_chat`, in the chat layout with each
 answer's `<|end|>` when the run trains chat).
 
+**In the chat phase it moves Belebele.** Three seeds of S on datasets
+0.23.0 with `chat_questions = 0.5` and no questions in the main phase
+(`question_share = 0`), about 19,550 question rows of the chat phase's
+39,100 (32,800 records) a run, against the pair above (`question_share`
+0 and 0.5, no chat questions):
+
+| | control | main phase | chat phase |
+|---|---:|---:|---:|
+| short questions, chat layout, of 206 | 0 / 2 / 0 | 12 / 10 / 17 | 46 / 40 / 43 |
+| short questions, corpus layout, of 206 | 1 / 2 / 0 | 25 / 24 / 26 | 16 / 27 / 8 |
+| Belebele, the most likely of four (a guess: 25%) | 26.6% / 26.5% / 26.5% | 26.4% / 26.5% / 25.8% | 27.5% / 29.0% / 27.7% |
+| SVAMP, of 1,000 | 23 / 21 / 14 | 31 / 22 / 19 | 40 / 21 / 33 |
+| NSM valid / probe, chat | 80.6% / 75.2% | 80.7% / 75.2% | 78.6% / 73.4% |
+| NSM valid / probe, corpus layout | 51.1% / 48.7% | 52.5% / 49.8% | 50.2% / 49.1% |
+| held-out perplexity | 65 / 64 / 63 | 71 / 71 / 71 | 118 / 107 / 130 |
+
+On the same Belebele items, the chat phase's model is right where its
+control is wrong 1,249 times and wrong where it is right 1,087 times
+(z = 3.4, all three seeds the same way). Making the records takes about
+two minutes on a laptop CPU; seed 2, on a machine as fast as its
+control's, took 25.9 minutes against 25.7. It costs the chat layout
+about 2 points of NSM, and the books' prose
+nearly doubles its perplexity: half of the phase is copying one word
+of an excerpt.
+
 ## The skill stream
 
 The foundations research ([experiments/README.md](../experiments/README.md))
