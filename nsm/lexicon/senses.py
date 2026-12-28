@@ -304,6 +304,11 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
         trait = word_of(code, sense.trait) if sense.trait else None
         if head == "kind" and trait:
             first = pick(t["head"]["trait"], "before" if trait.before else "after")
+        elif not trait and rels and isinstance(t["head"][head], dict) and rels[0][0] in t["head"][head]:
+            # a head that says its first relation with it: "someone who
+            # reads", not "someone. This someone reads"
+            (rel, roles["X"]), *rels = rels
+            first = t["head"][head][rel]
         else:
             node = t["head"][head]
             keys = (("before",) if trait and trait.before else ()) + (("trait",) if trait else ())
