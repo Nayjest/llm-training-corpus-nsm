@@ -488,12 +488,12 @@ def main() -> None:
         m["backend"] = a.backend
     scale = logit_scale(m)
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
-    book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
-    use_books = book_cfg.get("enabled", False)
     if a.book_schedule:
-        if not use_books:
-            ap.error("--book-schedule requires books.enabled")
-        book_cfg["schedule"] = a.book_schedule
+        cfg.setdefault("books", {})["schedule"] = a.book_schedule
+    book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
+    use_books = book_cfg["enabled"]
+    if a.book_schedule and not use_books:
+        ap.error("--book-schedule requires books.enabled")
     steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")

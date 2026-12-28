@@ -62,8 +62,10 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
     books = dict(enabled=True, schedule="mixed", share=0.05, fixed_rows=True,
                  manifest="quality/training.jsonl", held_manifest="quality/held.jsonl",
                  reading_index="quality/reading.jsonl", max_passes=2, max_work_share=0.05,
-                 min_tokens=64, question_share=0.5)
+                 min_tokens=64, question_chars=300, chat_questions=0.0)
     books.update(cfg.get("books", {}))
+    # A chat-only comparison must not inherit the main-phase treatment.
+    books.setdefault("question_share", 0.0 if books["chat_questions"] else 0.5)
     if type(disable) is not bool or type(books["enabled"]) is not bool:
         raise ValueError("no_books and books.enabled must be booleans")
     if disable or not books["enabled"]:
@@ -72,6 +74,10 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
         value = books.get(key, 0)
         if type(value) not in (int, float) or not 0 <= value <= 1:
             raise ValueError(f"books.{key} must be a number in [0, 1]")
+    if books["schedule"] in ("levels", "none"):
+        books["chat_questions"] = 0.0
+    if books["chat_questions"] and not (cfg.get("chat") or {}).get("enabled"):
+        raise ValueError("books.chat_questions requires an enabled chat phase")
     return books
 
 

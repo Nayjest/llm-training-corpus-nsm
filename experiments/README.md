@@ -561,6 +561,13 @@ are optimiser steps at batch 256.
   with questions. It does not show general reading transfer or predict
   the effect of the new default at other sizes.
 
+  In the [chat-only arm](../training/README.md#external-books) on the same
+  seeds, replacing half the chat rows raised Belebele choice accuracy
+  from 26.24% (main questions) to 28.06%. Both arms passed exactly 29
+  of 10,620 open replies. NSM chat validation dropped from 80.74% to
+  78.55% and book perplexity rose from 71.0 to 118.5. Keep the main
+  mix pending a smaller chat allocation tested against both controls.
+
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
   [0.23.0 text control](fast_study/results.md), S, M and L each ran

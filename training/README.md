@@ -931,8 +931,22 @@ control is wrong 1,249 times and wrong where it is right 1,087 times
 two minutes on a laptop CPU; seed 2, on a machine as fast as its
 control's, took 25.9 minutes against 25.7. It costs the chat layout
 about 2 points of NSM, and the books' prose
-nearly doubles its perplexity: half of the phase is copying one word
-of an excerpt.
+nearly doubles its perplexity. Each item recurs across seeds and
+languages, so the pooled z score is descriptive.
+
+Against the main-phase arm, chat-only questions improve option ranking
+by 1.82 percentage points. Both arms passed exactly 29 of 10,620 open
+Belebele replies. The improvement in the chat layout also comes with a
+drop from 25 to 17 of 206 on short passages in the corpus layout. These
+runs used the earlier Qwen3 decoder at S. They do not measure other sizes,
+Value + Gated Attention, or the combined treatment.
+
+The default keeps the main mix at every size to preserve NSM chat and
+support runs without a chat phase. For a chat-only comparison on a recipe
+with chat enabled, setting `[books] chat_questions = 0.5` selects
+300-character excerpts and defaults `question_share` to zero. A combined
+allocation requires both shares to be explicit. The none and levels
+controls use no book questions in training.
 
 ## The skill stream
 
