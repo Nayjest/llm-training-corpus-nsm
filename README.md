@@ -526,6 +526,12 @@ Decisions that hold:
 * **Closure is an exact form match**, without a lemmatizer. It applies
   only to Ukrainian for now, because only Ukrainian has a layered
   dictionary.
+* **A dialogue move is taught by showing it.** Corrections, a pronoun
+  that reaches back, a question about the chat itself: the chat models
+  learn the moves the records show, and next to nothing of those they
+  do not (F39, F43). Many forms of a fact move new wordings where more
+  lead-ins did not (F36, F42), and more chat lifts the whole bench. How
+  to add a move: [Extending](docs/extending.md#a-dialogue-move).
 
 Open questions:
 

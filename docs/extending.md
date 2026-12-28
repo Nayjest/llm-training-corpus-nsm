@@ -85,6 +85,35 @@ A record type is a module of its own. Its name is listed once, in `nsm/core/kind
 
 Then run the release and `python -m nsm.concepts --audit --draw`. The levels and the pictures in [Concepts](concepts.md) change with the new cards.
 
+## A dialogue move
+
+A chat model learns a move of a conversation when the corpus shows it,
+and hardly beyond: a correction, a pronoun that reaches two turns back,
+«which capital did you name first?». The measurements of the
+[dialogue proposal](proposals/dialogue.md) say so at L, three seeds an
+arm:
+
+| what the records showed | the probe of that move | a move they did not show |
+|---|---|---|
+| corrections of where a thing is («Ні, я про ключ.») | 1 → 6 of 12 | a story asked again after two topics: 2 → 1 of 12 |
+| which capital came first | 0 → 5 of 12 | «А друга?»: 5 → 5 of 24 |
+| a game's capital turned around | 1.7 → 5.7 of 17, on those facts | a cat named Tokyo, a metal key that floats: no change (F39) |
+| 4–7 lead-ins for a question | — | the probe's other wordings: no change (F36) |
+| each fact in many forms of sentence | new wordings 31.9% → 35.8% | (F42) |
+
+The rest of the bench rose with longer chats too, 9 of 495, from more
+chat to read (F43). So a move is added like this:
+
+1. Write its bench cases first, in `bench/cases/<lang>.yaml`, in words
+   train already has (`bench/run.py --check`). They are the chat so far
+   with the answers a model should give, then the move as the last turn.
+2. Show the move in records, as many kinds of it as the move has, each
+   answered from the world or the text, and read back by
+   `nsm.validate`. Moves that only reword an existing one are cheap:
+   «Ні, я про ключ.» is a wording of the bare follow-up «А ключ?».
+3. Train at L at three seeds against the release before, and read the
+   probe case by case: a move that no record shows will not move.
+
 ## A language
 
 A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`, and two lists of names it may have: `first_names.yaml` and `surnames.yaml`.
