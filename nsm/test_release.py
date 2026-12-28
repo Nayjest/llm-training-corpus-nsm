@@ -175,6 +175,11 @@ class Order(unittest.TestCase):
         self.assertIn('word: "2.5"', text)
         self.assertIn("word: cup", text)
         self.assertEqual(yamlio.loads(text), records)
+        inline = ('- {name: Ada, gender: f, rare: true, n: -2, ratio: 0.5}\n'
+                  '- {name: "a, b", forms: [a, {key: "x, y"}], rare: false}\n')
+        self.assertEqual(yamlio.loads(inline), [
+            {"name": "Ada", "gender": "f", "rare": True, "n": -2, "ratio": 0.5},
+            {"name": "a, b", "forms": ["a", {"key": "x, y"}], "rare": False}])
 
 
 if __name__ == "__main__":

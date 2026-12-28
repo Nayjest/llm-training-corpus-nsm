@@ -43,6 +43,7 @@ wording, never in a place's name (core/typos.py).
 from __future__ import annotations
 
 import random
+from collections.abc import Iterator
 from functools import cache
 from dataclasses import dataclass
 
@@ -298,5 +299,10 @@ def render(lang: Language, r: Record) -> str:
     return "\n".join(f"> {q}\n< {a}" for q, a in turns(lang, r))
 
 
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in made():
+        yield r, render(lang, r)
+
+
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    return list(iter_records(lang))

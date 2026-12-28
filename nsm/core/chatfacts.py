@@ -579,8 +579,12 @@ def made(kind: str) -> list[ChatRecord]:
     return found
 
 
+def told(lang: Language, r: ChatRecord) -> str:
+    return as_typed(lang, r, render(lang, r))
+
+
 def records(lang: Language, kind: str) -> list[tuple[ChatRecord, str]]:
-    return [(r, as_typed(lang, r, render(lang, r))) for r in made(kind)]
+    return [(r, told(lang, r)) for r in made(kind)]
 
 
 def as_typed(lang: Language, r: ChatRecord, text: str) -> str:

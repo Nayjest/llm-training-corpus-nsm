@@ -52,12 +52,14 @@ jobs:
         with:
           python-version: "3.10"
       - name: Compare a fixed sample with the base
+        # Three languages on each side. Start all six samples together so
+        # the last pair can use CPU time as the other processes finish.
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           SAME: ${{ contains(github.event.pull_request.labels.*.name, 'same output') }}
         run: |
           set +e
-          python -m nsm.diff "$BASE" --shard ${{ matrix.shard }}/2 --out diff > report.txt
+          python -m nsm.diff "$BASE" --shard ${{ matrix.shard }}/2 --workers 6 --out diff > report.txt
           status=$?
           set -e
           cat report.txt
