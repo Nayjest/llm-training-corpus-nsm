@@ -29,13 +29,25 @@ def avg(rows):
 
 
 @cache
+def archive():
+    # Keep both the grading rules and the data identity fixed as the live bench grows.
+    path = RESULTS / "release.json"
+    digest = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    require(digest == "2d304ba5e24c868dd581a2070c0f202aad3d3b194e1adba7f2d882c5b26d1cfd", path)
+    return common.read_json(path)
+
+
+@cache
 def dataset():
-    return common.dataset(recipe("s")["data"]["languages"])
+    released = archive()["data"]
+    if common.stats()["version"] == released["version"]:
+        require(common.dataset(recipe("s")["data"]["languages"]) == released, "local release")
+    return released
 
 
 @cache
 def cases():
-    questions = bench.items()
+    questions = archive()["cases"]
     require(len(questions) == 881, "total checks")
     require(sum(q["skill"] not in PROBES for q in questions) == 495, "core checks")
     require(common.read_json(ROOT / "prompts.json") == [data.chat_prompt(bench.chat_messages(i)) for i in questions],

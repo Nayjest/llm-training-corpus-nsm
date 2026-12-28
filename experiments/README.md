@@ -595,6 +595,23 @@ are optimiser steps at batch 256.
     Train on paired questions about the same facts next and test both
     questions together on other actions.
 
+- **F41. First-layer values still lose exact chat accuracy at M after
+  adding head gates, depth attention or a late multiplier.** Each of
+  the [three variants](fast_study/value_trials.md) ran at S, M and L
+  with three seeds on the 0.23.0 text control. At M each variant led
+  Packed by epoch five, trailed it by epoch nine and lost chat accuracy
+  on every seed at the end. Mean differences were −0.40, −1.67 and
+  −0.94 percentage points respectively, despite gains of 5.3, 12.7 and
+  1.3 passed checks out of 881. The gap opened before chat tuning.
+  Gated had the best mean over sizes, gaining 0.66 points and 9.8
+  checks at 5.7% lower throughput in the short timing windows. It
+  won both metrics on every L seed (+1.16 points and +30.0 checks
+  on average). At S the gates gained 1.22 points but lost six checks.
+  Halving the multiplier late left an effective coefficient of 0.726
+  at M, close to the original 0.766, because the learned scalars grew.
+  Keep Packed at all sizes. The [tables](fast_study/value_results.md)
+  separate exact answers, first-line checks and short timing comparisons.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -703,6 +720,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    Follow-up for the text control: compare [fixed readout scales](readout/README.md)
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
-   (F38). Next, test reducing the first-layer value contribution late
-   in training and measure accuracy before and after the chat phase.
-   Keep the same Packed control and parameter budget at all sizes.
+   (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
+   is complete (F41). Next, compare Packed, Gated and Gated with an
+   upper bound on the effective first-layer coefficient after epoch
+   five on 0.24.0. Include paired yes and no questions on the same
+   fact, along with exact chat and the full benchmark. Keep the same
+   recipe and parameter budget across candidates at each size.
