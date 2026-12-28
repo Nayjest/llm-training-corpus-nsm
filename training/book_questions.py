@@ -2,8 +2,11 @@
 
 A share of the book rows (`[books] question_share`) is read as an excerpt of
 its passage followed by questions in the corpus format, "> " a question
-and "< " its answer, in the chat or the corpus layout. The held-out
-books give the same questions as a test (`[books] question_tests`).
+and "< " its answer, in the chat or the corpus layout; and a share of the
+chat phase's rows (`[books] chat_questions`) as short excerpts
+(`question_chars`) and their questions in the chat layout, where the loss
+is on the answers alone. The held-out books give the same questions as
+a test (`[books] question_tests`).
 Each answer is computed from the excerpt, and `solve` computes it again
 from the record's text alone. The forms:
 
@@ -85,12 +88,29 @@ def whole(sentence: str) -> bool:
     return first.isupper()
 
 
-def excerpt_of(text: str, chars: int) -> str | None:
+def starts(flowed: str) -> list[int]:
+    """Where a sentence of the reflowed passage starts: each line's start,
+    and after a sentence end where the next word is capitalised."""
+    found = [0] + [m.end() for m in re.finditer(r"\n", flowed)]
+    for m in SENTENCE_END.finditer(flowed):
+        rest = flowed[m.end():]
+        gap = len(rest) - len(rest.lstrip(" "))
+        if rest[gap:gap + 1] not in ("", "\n") and rest[gap:].lstrip(OPENERS)[:1].isupper():
+            found.append(m.end() + gap)
+    return sorted(set(s for s in found if s < len(flowed)))
+
+
+def excerpt_of(text: str, chars: int, rng: random.Random | None = None) -> str | None:
     """The passage reflowed and cut after its last sentence that ends
-    within `chars`; None when no line could open a question's turn."""
+    within `chars`, from its start, or with `rng` from a sentence it draws
+    of those that leave at least half of `chars`; None when no line could
+    open a question's turn."""
     flowed = reflow(text)
     if any(line.startswith((">", "<")) for line in flowed.split("\n")):
         return None
+    if rng is not None:
+        room = min(chars, len(flowed)) // 2
+        flowed = flowed[rng.choice([s for s in starts(flowed) if len(flowed) - s >= room] or [0]):]
     if len(flowed) <= chars:
         return flowed
     cut = flowed[:chars]
@@ -232,12 +252,13 @@ def answer_line(form: str, value: str) -> str:
 
 
 def ask(text: str, code: str, rng: random.Random, other: str, chars: int,
-        forms=FORMS, n: int = 3) -> tuple[str, list[tuple[str, str, str]]] | None:
+        forms=FORMS, n: int = 3, anywhere: bool = False) -> tuple[str, list[tuple[str, str, str]]] | None:
     """An excerpt of `text` and up to `n` (form, question, answer), each
     form at most once and one gap at most. `other` is another passage of
-    the language: the source of words the excerpt does not use."""
+    the language: the source of words the excerpt does not use. With
+    `anywhere`, the excerpt starts at a sentence `rng` draws."""
     lang = wordings()[code]
-    excerpt = excerpt_of(text, chars)
+    excerpt = excerpt_of(text, chars, rng if anywhere else None)
     if not excerpt:
         return None
     sents = sentences(excerpt)

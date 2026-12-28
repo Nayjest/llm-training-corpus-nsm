@@ -39,6 +39,22 @@ class Forms(unittest.TestCase):
             self.assertEqual(bq.solve("en", excerpt, question), (form, answer))
             self.assertNotIn("\n", question + answer)
 
+    def test_an_excerpt_drawn_anywhere_starts_a_sentence_and_is_answered_again(self):
+        flowed = bq.reflow(EN)
+        firsts = set()
+        for seed in range(30):
+            excerpt = bq.excerpt_of(EN, 200, random.Random(seed))
+            self.assertIn(excerpt, flowed)
+            self.assertLessEqual(len(excerpt), 200)
+            self.assertTrue(bq.whole(excerpt), excerpt)
+            firsts.add(excerpt[:20])
+            made = bq.ask(EN, "en", random.Random(seed), OTHER, 200, anywhere=True)
+            if made:
+                text = bq.record(*made)
+                self.assertEqual(bq.solve_record("en", text), [a for _, _, a in made[1]])
+        self.assertGreater(len(firsts), 3)
+        self.assertEqual(bq.excerpt_of(EN, 200), bq.excerpt_of(EN, 200, None))
+
     def test_offered_words_and_numbers_do_not_occur_in_the_excerpt(self):
         for seed in range(30):
             rng = random.Random(seed)
@@ -149,6 +165,34 @@ class Rows(unittest.TestCase):
                               2, 512, 3, None, None)
         with self.assertRaisesRegex(ValueError, "share of the book rows"):
             plan(1.5)
+
+    def test_chat_phase_questions_are_answered_again_and_only_their_answers_trained(self):
+        from training import books
+        recs = books.question_records(self.chunks("uk") + self.chunks("en"), self.tok, 40, 300, "0")
+        self.assertEqual(len(recs), 40)
+        self.assertEqual({r.lang for r in recs}, {"en", "uk"})
+        self.assertGreater(len({r.text.split("\n> ")[0] for r in recs}), 20)    # six passages: drawn windows differ
+        for r in recs:
+            excerpt = r.text.split("\n> ")[0]
+            self.assertLessEqual(len(excerpt), 300)
+            answers = [line[2:] for line in r.text.split("\n") if line.startswith("< ")]
+            self.assertEqual(bq.solve_record(r.lang, r.text), answers)
+        self.assertEqual([r.text for r in recs],
+                         [r.text for r in books.question_records(self.chunks("uk") + self.chunks("en"), self.tok,
+                                                                 40, 300, "0")])
+        eos = data.eos_id(self.tok)
+        seqs, _, masks = data.packed(recs, 512, eos, 0, 0, self.tok, {"chat": 1.0}, answer_only=True)
+        trained = self.tok.decode([int(x) for row, m in zip(seqs, masks) for x, k in zip(row, m) if k and x >= 0],
+                                  skip_special_tokens=False)
+        self.assertNotIn("<|user|>", trained)
+        for r in recs[:10]:
+            for line in r.text.split("\n"):
+                if line.startswith("< "):
+                    self.assertIn(line[2:], trained)
+        held = books.question_tests(self.chunks("en"), self.tok, 512, 2, 300)
+        self.assertTrue(held)
+        for r in held:
+            self.assertLessEqual(len(r.text.split("\n> ")[0]), 300)
 
 
 if __name__ == "__main__":

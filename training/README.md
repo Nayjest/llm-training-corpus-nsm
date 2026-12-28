@@ -656,10 +656,13 @@ questions):
 | held-out perplexity | 71.3 / 70.7 / 71.2 | 65.3 / 64.2 / 63.4 |
 | NSM valid / probe, corpus layout | 52.5% / 49.8% | 51.1% / 48.7% |
 | NSM valid / probe, chat | 80.7% / 75.2% | 80.6% / 75.2% |
+| SVAMP, of 1,000 | 31 / 22 / 19 | 23 / 21 / 14 |
+| Belebele, the most likely of four, 4 languages (a guess: 25%) | 26.4% / 26.5% / 25.8% | 26.6% / 26.5% / 26.5% |
 
 The model learns to answer with one of the options, and its exact
 answers are about as many as a guess among them. Copying the word
-after three quoted words, the simplest lookup, it does not learn at S.
+after three quoted words, the simplest lookup, it does not learn at S,
+and the human tests stay where they were.
 
 ```
 > Якого слова бракує в реченні «Де ж я ___ свій віднайду?»: скарб, погоди, глядівсь чи великий?
@@ -667,6 +670,26 @@ after three quoted words, the simplest lookup, it does not learn at S.
 > Which word comes right after “danger; not forcibly” in the text?
 < prevented.
 ```
+
+**With the loss on the answers alone, S learns it.** Fine-tuning the
+first seed of that pair on question rows alone, the loss on the answer
+tokens only (16 rows a step, learning rate 3e-4, about 12 minutes on a
+laptop RTX A2000), the held-out questions went from 29 to 216 of 271 in
+1,500 steps: the next word from 2 to 57 of 60, the open gap from 1 to 43
+of 55. On excerpts of 300 characters it comes sooner: 93 of 206 after
+250 steps, against 60 of 271 on the long ones. In the paired runs an
+answer was about 9 of a row's 400 tokens, in about 10,800 rows.
+
+So the chat phase, whose loss is on the assistant turns alone, reads the
+questions too. `chat_questions` is the share of its rows that are book
+questions instead of the corpus's: each an excerpt of about
+`question_chars` (300) from a sentence drawn in a training passage and up
+to three questions, in the chat layout, about two to a row. Every book
+run also asks the held-out works at that length (`questions_short`, in
+the corpus layout, and `questions_chat`, in the chat layout with each
+answer's `<|end|>`). [qwen3-s-books-chat-questions](configs/qwen3-s-books-chat-questions.toml)
+reads half of the chat phase so, and no questions in the main phase; its
+control is qwen3-s-books of the pair above.
 
 ## The skill stream
 

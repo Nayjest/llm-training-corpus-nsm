@@ -76,12 +76,15 @@ class Books:
     questions: list[data.Record]
     meta: dict
     asked: list[data.Record] = field(default_factory=list)   # `question_tests`
+    asked_short: list[data.Record] = field(default_factory=list)   # the same at `question_chars`
 
 
-def question_tests(held: list[data.Chunk], tok, context: int, per_lang: int) -> list[data.Record]:
+def question_tests(held: list[data.Chunk], tok, context: int, per_lang: int,
+                   chars: int | None = None) -> list[data.Record]:
     """Held-out passages asked the questions of `book_questions`, one a
     record, each form of each of `per_lang` passages a language; the
-    other passage of a word question comes from another held-out work."""
+    other passage of a word question comes from another held-out work.
+    The excerpt is `chars` long, or 0.7 of the passage."""
     from training import book_questions
     recs = []
     for lang in sorted({c.lang for c in held} & set(book_questions.wordings())):
@@ -91,10 +94,10 @@ def question_tests(held: list[data.Chunk], tok, context: int, per_lang: int) -> 
             text = tok.decode(list(c.ids))
             other = tok.decode(list(rng.choice([x for x in mine if x.book != c.book] or mine).ids))
             for form in book_questions.FORMS:
-                chars = int(0.7 * len(text))
+                size = chars or int(0.7 * len(text))
                 for _ in range(6):
                     made = book_questions.ask(text, lang, random.Random(f"question-tests:{c.key}:{form}"),
-                                              other, chars, forms=(form,), n=1)
+                                              other, size, forms=(form,), n=1)
                     if made is None:
                         break
                     excerpt, [(_, q, a)] = made
@@ -105,7 +108,42 @@ def question_tests(held: list[data.Chunk], tok, context: int, per_lang: int) -> 
                         recs.append(data.Record(lang, "asked", len(recs), f"{prompt} {a}", ids, [], form,
                                                 [(len(prefix), len(ids) + 1, 0)]))
                         break
-                    chars = int(0.75 * chars)
+                    size = int(0.75 * size)
+    return recs
+
+
+def question_records(chunks: list[data.Chunk], tok, count: int, chars: int, seed: str) -> list[data.Record]:
+    """`count` records of the chat phase's book questions: an excerpt of
+    about `chars` from a sentence drawn in a training passage, and up to
+    three of its questions, in the corpus format. A record's passage, the
+    other passage of its word question and the questions are drawn by
+    `seed` and the record's number."""
+    from training import book_questions
+    by_lang: dict[str, list[data.Chunk]] = {}
+    for c in chunks:
+        if c.lang in book_questions.wordings():
+            by_lang.setdefault(c.lang, []).append(c)
+    pool = [c for lang in sorted(by_lang) for c in by_lang[lang]]
+    texts: dict[str, str] = {}
+
+    def text_of(c: data.Chunk) -> str:
+        if c.key not in texts:
+            texts[c.key] = tok.decode(list(c.ids))
+        return texts[c.key]
+
+    recs, made = [], 0
+    while pool and len(recs) < count and made < 3 * count:
+        rng = random.Random(f"chat-questions:{seed}:{made}")
+        made += 1
+        c = rng.choice(pool)
+        asked = book_questions.ask(text_of(c), c.lang, rng, text_of(rng.choice(by_lang[c.lang])), chars,
+                                   anywhere=True)
+        if asked is None:
+            continue
+        text = book_questions.record(*asked)
+        enc = tok.encode(text, add_special_tokens=False)
+        recs.append(data.answered(data.Record(c.lang, "questions", len(recs), text, enc.ids,
+                                              [s for s, _ in enc.offsets], "book_questions")))
     return recs
 
 
@@ -230,7 +268,11 @@ def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
         questions = reading(rows, held, tok, context)
     asked = question_tests(held, tok, context, int(cfg.get("question_tests", 10)))
     meta["question_tests"] = len(asked)
-    return Books(train, held, questions, meta, asked)
+    # the same at the chat phase's excerpt length, in every book run, so a control has them too
+    short = question_tests(held, tok, context, int(cfg.get("question_tests", 10)),
+                           int(cfg.get("question_chars", 300)))
+    meta["question_tests_short"] = len(short)
+    return Books(train, held, questions, meta, asked, short)
 
 
 def reading(rows: list[dict], held: list[data.Chunk], tok, context: int) -> list[data.Record]:

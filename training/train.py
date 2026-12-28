@@ -241,13 +241,18 @@ def hf_tokenizer(tok, chat: bool):
 
 def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target: int, t: dict,
                lr_at, metrics: Path, step0: int, epoch: float, tokens: int,
-               stream=None, share: float = 0.0, found: dict | None = None) -> tuple[int, int]:
+               stream=None, share: float = 0.0, found: dict | None = None,
+               questions: list | None = None, question_share: float = 0.0,
+               asked: dict | None = None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
     `lr_at(step)`. With a skill `stream`, `share` of those sequences are
     its fresh records, also in the chat layout, spread among the corpus's
-    (`SkillStream.chat_rows`); `found` gets their rows and records. A row
+    (`SkillStream.chat_rows`); `found` gets their rows and records. With
+    book `questions` (`books.question_records`), `question_share` of the
+    rows the phase reads, drawn among the corpus's, are theirs instead, in
+    the chat layout; `asked` gets their rows and records. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
     `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
@@ -281,8 +286,27 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             found.update({"rows": len(rows), "share": round(len(rows) / len(at), 5), "records": counts,
                           "token_share": round(float(held[at].sum() / held.sum()), 5)})
         seqs, masks = mixed, mixed_masks
+    n_questions = 0
+    if questions and question_share:
+        q_seqs, _, q_masks = data.packed(questions, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
+        rows = min(len(seqs), target * t["batch"])
+        skill_at = at[:rows] if n_skills else torch.zeros(rows, dtype=torch.bool)
+        free = [i for i in range(rows) if not skill_at[i]]
+        n_questions = min(len(q_seqs), len(free), round(rows * question_share))
+        places = torch.tensor(sorted(random.Random(f"chat-questions-at:{seed}").sample(free, n_questions)),
+                              dtype=torch.long)
+        seqs, masks = seqs.clone(), masks.clone()
+        seqs[places], masks[places] = q_seqs[:n_questions].to(seqs.dtype), q_masks[:n_questions].to(masks.dtype)
+        held = seqs[:rows] >= 0
+        fill = float(held.float().mean())
+        if asked is not None:
+            used = int((data.rows_of(questions, context, seed, 0, tok, {"chat": 1.0}) < n_questions).sum())
+            asked.update({"rows": n_questions, "share": round(n_questions / rows, 5), "records": used,
+                          "token_share": round(float(held[places].sum() / held.sum()), 5),
+                          "answer_tokens": int(masks[places].sum())})
     print(f"chat phase: up to {target:,} steps, loss on assistant turns only"
-          + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else ""), flush=True)
+          + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else "")
+          + (f", {n_questions:,} book question rows" if n_questions else ""), flush=True)
     steps = 0
     device = device_of(model)
     model.train()
@@ -314,6 +338,20 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             if steps % (t["log_every"] * 10) == 0:
                 print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
     return steps, tokens
+
+
+def chat_questions(corpus, tok, eos: int, context: int, rows: int, chars: int, seed: int) -> list:
+    """Enough book question records (`books.question_records`) to fill
+    `rows` rows of the chat layout, counted from a first sample."""
+    if rows <= 0:
+        return []
+    first = books.question_records(corpus.train, tok, 500, chars, str(seed))
+    if not first:
+        return []
+    per_row = len(first) / len(data.packed(first, context, eos, seed, 0, tok, {"chat": 1.0})[0])
+    need = math.ceil(rows * per_row * 1.05) + 50
+    print(f"book questions for the chat phase: {need:,} records for {rows:,} rows", flush=True)
+    return books.question_records(corpus.train, tok, need, chars, str(seed)) if need > len(first) else first
 
 
 def chat_evaluation(model, sets: dict, tok, eos: int, context: int) -> dict:
@@ -804,14 +842,18 @@ def main() -> None:
     chat_cfg = cfg.get("chat") or {}
     chat_steps = 0
     chat_skills: dict = {}
+    chat_asked: dict = {}
     if chat_cfg.get("enabled"):
         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
         # the skills come into the phase at the main phase's share of the rows (rule 17)
         chat_share = (stream.plan.mean if stream.plan is not None else stream.share) if stream else 0.0
+        asked_share = float(book_cfg.get("chat_questions", 0)) if corpus else 0.0
+        questions = chat_questions(corpus, tok, eos, m["context"], round(asked_share * target * t["batch"]),
+                                   int(book_cfg.get("question_chars", 300)), a.seed) if asked_share else []
         chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
-                                        stream, chat_share, chat_skills)
+                                        stream, chat_share, chat_skills, questions, asked_share, chat_asked)
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 
@@ -842,11 +884,15 @@ def main() -> None:
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
     if corpus:
-        summary["books"] = evaluate.books(model, corpus, eos)
+        summary["books"] = evaluate.books(model, corpus, eos, tok, m["context"])
         print(f"held-out book perplexity {summary['books']['held']['all']['perplexity']:.3f}", flush=True)
         if summary["books"]["questions"]:
             q = summary["books"]["questions"]["all"]
             print(f"held-out book questions {q['right']}/{q['questions']}", flush=True)
+        for key in ("questions_short", "questions_chat"):
+            if summary["books"].get(key):
+                q = summary["books"][key]["all"]
+                print(f"held-out book {key.replace('_', ' ')} {q['right']}/{q['questions']}", flush=True)
     if t.get("eval_numbers"):
         summary["numbers"] = evaluate.number_sums(sets, scored)
     if chat_results:
@@ -883,6 +929,8 @@ def main() -> None:
             info["dataset"]["skills"]["chat_phase"] = chat_skills
         if skills_chat:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
+    if chat_asked:
+        info["dataset"]["books"]["chat_questions"] = chat_asked
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
