@@ -61,6 +61,10 @@ def trial(root, key, size, seed, control, flags, replay, streams):
     d = common.read_json(folder / "metrics.json")
     detail = check_trial(d, key, replay)
     values = run["values"][key]
+    if key == "value_decay":
+        detail["base_mix"] = control["mix"]
+        detail["raw_mix"] = [mean(e["mix"]) for e in d["models"][key]["scores"]]
+        detail["scale"] = [e["mix_scale"] for e in d["models"][key]["scores"]]
     answers = score(common.read_json(folder / f"{key}.json"))[1]
     delta = {}
     for arm in CONTROLS:
@@ -107,6 +111,19 @@ def eligible(group):
     return True
 
 
+def coefficients(runs):
+    rows = []
+    for size in LARGE:
+        selected = [r for r in runs if r["arm"] == "value_decay" and r["size"] == size]
+        if selected:
+            for epoch in (5, 7, 9, 10):
+                values = [mean(r[k][epoch - 1] for r in selected) for k in ("base_mix", "raw_mix", "scale", "mix")]
+                rows.append([size.upper(), epoch, *[f"{v:.3f}" for v in values],
+                             f"{100 * (values[3] / values[0] - 1):+.1f}%"])
+    return table(["Size", "Epoch", "Original Value", "Learned in Decay", "Multiplier", "Effective mix",
+                  "Change vs Value"], rows)
+
+
 def report(runs):
     quality, paired, phases, skills, seeds = [], [], [], [], []
     for key in VALUE_TRIALS:
@@ -144,7 +161,8 @@ def report(runs):
     return "\n\n".join([
         "# Value follow-up on 0.23.0",
         f"**{decision}** The [protocol](value_trials.md) defines the variants and decision rule. "
-        f"The tables use {len(runs)} audited runs and [matched controls](results.md#final-quality).",
+        f"The tables use {len(runs)} completed runs and [matched controls](results.md#final-quality).",
+        "![Paired differences in exact chat accuracy and passed checks](value_changes.png)",
         "## Final quality and paired throughput",
         "Chat is exact held-out accuracy averaged over four languages. Core and All count passed checks. "
         "Rates compare text targets per second within each host over steps 21–100 only. ALL means the "
@@ -159,6 +177,12 @@ def report(runs):
         "layers at the end of training. Chat training and the last text epoch have separate measurements.",
         table(["Size · variant", "Epoch 1", "Epoch 5", "Epoch 9", "Epoch 10 before chat", "After chat",
                "Chat gain, pp", "Mean mix"], phases),
+        "## Did the multiplier reduce the first-layer contribution?",
+        "The effective coefficient multiplies the learned scalar by the scheduled multiplier. "
+        "Scalars are unconstrained. Each cell averages over later layers and seeds. "
+        "A coefficient describes interpolation between value vectors before attention. "
+        "It does not measure the fraction of information coming from a layer.",
+        coefficients(runs),
         "## Changes in passed checks from Packed",
         "Each column shows the mean difference on the indicated subset. The subsets overlap.",
         table(["Size · variant", *METRICS.values()], skills),

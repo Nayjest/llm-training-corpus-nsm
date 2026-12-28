@@ -62,6 +62,9 @@ from the four launches were released.
 | [Combinations](mix.yml) | Second screen | 0.118 |
 | [Follow-up](pair.yml) | Six full runs with timing prefixes | 0.615 |
 
+The [Value follow-up](value_trials.md) compares late decay, gated attention
+and attention across layer pairs under the same release and scoring rules.
+
 ## Protocol
 
 - **Full runs** compare native Qwen3 (`q`), its packed backend (`packed`)
@@ -164,16 +167,25 @@ of trained weights. It does not imply identical reduced-precision
 training or bitwise reproduction of the GPU answers. The benchmark
 audit rescores the original first lines and checks their end flags.
 
-Run these from the repository root with the 0.23.0 release and its
-matching bench. The first command checks the committed data, scores the
-replies and rebuilds the report. Plotting needs Matplotlib.
+Run these from the repository root. The first command checks the
+committed runs, scores the replies and rebuilds the report. Plotting
+needs Matplotlib. The [release archive](results/release.json) pins
+the split hashes and all 881 grading cases, including expected and
+rejected answers, to the experiment. It contains the output of
+`training.bench.items()` and `training.common.dataset(["en", "es",
+"pl", "uk"])` at the recorded commit. On a newer checkout the analysis
+can still verify the saved digests and score the same answers. With
+0.23.0 checked out it also verifies the local bytes of the data files.
 
 ```sh
 python -m experiments.fast_study.analyze
 python -m experiments.fast_study.plot
 ```
 
-With the study tokenizer available, `python -m experiments.fast_study.replay`
+For training or replay, use a checkout of the source recorded in the
+metrics (commit `6009f46c` for the Value follow-up) with its 0.23.0
+dataset, tokenizer and matching bench. The training runner rejects a
+different dataset. `python -m experiments.fast_study.replay`
 rebuilds the release streams on CPU. With the local exports available,
 `python -m experiments.fast_study.verify s m l` repeats the conversion
 checks. See the saved checks for [S](results/s0/export_check.json),
