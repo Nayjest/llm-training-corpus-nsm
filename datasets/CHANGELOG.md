@@ -13,6 +13,23 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.22.0 - 2026-12-28
+
+Levers L1 and L2 of docs/proposals/dialogue.md: questions worded more
+than one way, and records that hold a game's fact and the world's
+([#450](https://github.com/Nayjest/llm-training-corpus-nsm/pull/450)).
+
+- **Several wordings of the main questions.** Where, who, why, a yes or
+  no, how one feels, how many and what is there are each asked in four
+  to seven wordings in uk, en, es and pl («Де книжка?», «Де зараз
+  книжка?», «Цікаво, де книжка?», «Підкажи, де книжка.»). A question
+  keeps one wording, drawn by what it asks. None is a wording of the
+  bench's unseen `para_new` probe. Dictionary records keep the first
+  wording.
+- **Pretend.** A new type, 300 records a language in uk, en, es and pl:
+  a geography fact turned around in a game or a tale, asked of the text,
+  then «А насправді?» answered from the world.
+
 ## 0.21.0 - 2026-12-27
 
 Book vocabulary in English, Ukrainian, Spanish, Polish, German and French

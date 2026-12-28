@@ -219,10 +219,10 @@ and went out. Chara took the cucumber. When Rada came back, he thought
 that the cucumber was still at home and looked for it there, but he did
 not find it. He was surprised. He was sad. Chara told him where the
 cucumber was. Now Rada knew where it was.
-> Where is the cucumber?
+> Where is the cucumber at the moment?
 < Chara has it.
 ...
-> Is it true that the cucumber is at home?
+> Is it really true that the cucumber is at home?
 < No.
 ```
 
@@ -318,10 +318,10 @@ routine:
 У Фуміо була шапка. Уранці він прокинувся. Йому було холодно. Тож він
 одягнув шапку. Тепер йому було тепло. Тоді він поснідав.
 ...
-> Чому Фуміо одягнув шапку?
+> Підкажи, чому Фуміо одягнув шапку.
 < Бо Фуміо було холодно.
 ...
-> Чи правда, що Фуміо холодно?
+> Чи можна сказати, що Фуміо холодно?
 < Ні.
 ```
 
