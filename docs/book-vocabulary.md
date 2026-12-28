@@ -115,7 +115,7 @@ before it.
 manifest's works (never the held ones) by their share of a work's
 tokens. Every work weighs the same as any other of its category, and every
 category the same as any other: a work's category is its title's
-in [civilization_books.md](../civilization_books/civilization_books.md), or,
+in `civilization_books/civilization_books.md`, or,
 for a work the inventory does not list, what it is
 ([book_categories.tsv](../nsm/lexicon/sources/book_categories.tsv)). The
 ranking is English: its works fall in seven of the eight categories, while
