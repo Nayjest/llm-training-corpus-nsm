@@ -213,8 +213,11 @@ days, months and seasons there are. The seasons are those of the north
 of the Earth, where Ukraine, Poland and Spain lie: December, January
 and February are winter. A move of two to six days is also asked
 counted: tomorrow again and again from the day the step before gave,
-then the whole move, whose answer is the last day counted to. That is
-149 records per language, one pass:
+then the whole move, whose answer is the last day counted to. How many
+days, months or seasons there are is also asked again with a follow-up
+in each of three wordings, «Які це?», «Які саме?», «Назви їх.», and the
+answer names them all in order. That is 158 records per language, one
+pass:
 
 ```text
 > Сьогодні п'ятниця. Який день буде через два дні?
@@ -225,6 +228,11 @@ then the whole move, whose answer is the last day counted to. That is
 
 > Які місяці зимові?
 < Грудень, січень і лютий.
+
+> Скільки днів у тижні?
+< Сім.
+> Які це?
+< Понеділок, вівторок, середа, четвер, п'ятниця, субота й неділя.
 
 > Сьогодні п'ятниця. Який день буде завтра?
 < Субота.
@@ -240,7 +248,8 @@ The grammar's `calendar` section names the days, the months and the
 seasons in each case a question needs («після понеділка», «перед
 середою», «we wrześniu»), a season's adjective for its months
 («зимові», "winter months"), counts days with the numerals («через п'ять
-днів», «za pięć dni») and lists three months; `answers` puts an answer
+днів», «za pięć dni»), lists three months, and joins a whole list
+with `and` after one of the `which` follow-ups; `answers` puts an answer
 in another case than the nominative (Spanish «¿Qué día viene después
 del lunes? — El martes»). `nsm.audit` checks that each case form is
 closest to its own nominative, so a list out of order shows.
@@ -809,7 +818,11 @@ gives one plain, honest answer in several wordings and asks back
 почуттів. А ти?». Asked its name or whether it is a person — «Як твоє
 ім'я?», «Ти людина?» — it says it has no name, or is none, being a
 program (`name`, `no_name`; `human`, `not_human`), then what the corpus
-teaches and the invitation: «У мене немає імені: я програма.». The
+teaches and the invitation: «У мене немає імені: я програма.». Asked
+which languages it speaks — «Якими мовами ти говориш?» — it names every
+language of the corpus, as `tongues` names them after `speaks`, its own
+first, then the invitation: «Я говорю українською, англійською,
+іспанською, польською, німецькою й французькою.». The
 wordings leave out the bench's own («Як тебе звати?»), which asks it
 unseen.
 Three openings in ten are typed as people type them, lower case and

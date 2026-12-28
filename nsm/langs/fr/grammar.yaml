@@ -368,6 +368,9 @@
     season_after: "Quelle saison vient après {season:the} ?"
     season_before: "Quelle saison vient avant {season:the} ?"
     how_many: ["Combien de jours y a-t-il dans une semaine ?", "Combien de mois y a-t-il dans une année ?", "Combien de saisons y a-t-il dans une année ?"]
+    # `how_many` followed by which they are; `and` joins all of them
+    which: ["Tu peux les nommer ?", "Peux-tu les citer ?", "Cite-les."]
+    and: et
   # Explanation records (core/explain.py): `starts` begins a sentence
   # with a time or a state, `clauses` says a state or an effect, `asks`
   # says one in question order where the language needs it; `rule` is a
@@ -3696,6 +3699,13 @@
     human: ["Tu es une personne ?", "Tu es humain ?", "Je parle à une personne ?"]
     no_name: ["Je n'ai pas de nom : je suis un programme.", "Je suis un programme et je n'ai pas de nom.", "Je suis un programme, donc je n'ai pas de nom."]
     not_human: ["Non, je suis un programme.", "Non, je ne suis pas une personne, je suis un programme.", "Non, tu parles à un programme."]
+    # which languages it speaks, and the plain answer: every language of
+    # the corpus, as this one names them after `speaks`, its own first;
+    # `and` joins the last
+    languages: ["Quelles langues parles-tu ?", "Quelles langues connais-tu ?", "Tu parles quelles langues ?"]
+    speaks: ["Je parle {list}.", "Je sais parler {list}.", "Je peux parler {list}."]
+    tongues: {fr: français, en: anglais, uk: ukrainien, pl: polonais, es: espagnol, de: allemand}
+    and: et
     does:
       - Je réponds à des questions sur un texte, je compte, je dis l'heure et le jour, j'explique ce que veulent dire les mots, je connais les capitales des pays et je raconte des histoires.
       - Je peux répondre à des questions sur un texte, faire des calculs, dire l'heure ou le jour de la semaine, expliquer un mot, donner la capitale d'un pays ou raconter une histoire.

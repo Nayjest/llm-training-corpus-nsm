@@ -74,7 +74,8 @@ them. Each one appeared after a specific flaw in the output.
   calendar      a calendar record whose days, months and seasons, read back
                 from its words, are not the question's, or whose answer is
                 not what a week of seven days, a year of twelve months and
-                four seasons of three give.
+                four seasons of three give, or whose «Які це?» answer does
+                not name all of them in order.
   explain       an explanation whose sentences are not the general rules
                 of core/explain.py, or whose «чому», «чи правда» or «коли»
                 answer does not follow from the rules it says: «чому» by
@@ -1546,7 +1547,17 @@ def calendars(lang: Language) -> list[str]:
             if not ok:
                 found.append(f"calendar: «{text}»")
             continue
-        asked, said = text.split("\n")
+        lines = text.split("\n")
+        if q.then >= 0:
+            # «Які це?» names nothing, and the answer names every day,
+            # month or season once, in order from the first
+            kind = calendar.NAMED[q.a]
+            if len(lines) != 4 or _numbers(lines[2], phrases) \
+                    or _numbers(lines[3], phrases) != [(kind, i) for i in range(sizes[kind])]:
+                found.append(f"calendar: «{text}»")
+                continue
+            lines = lines[:2]
+        asked, said = lines
         question = _numbers(asked, phrases)
         answer = _numbers(said, phrases if q.op != "how_many" else numbers)
         own = ([] if q.op == "how_many" else [(q.asks, q.a)]

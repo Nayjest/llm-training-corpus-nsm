@@ -406,7 +406,10 @@ SEASON_CARDS = ("winter", "spring", "summer", "autumn")
 
 def calendar_seasons(q) -> set[str]:
     """The seasons a calendar record names, in its question or its answer."""
+    from nsm.core import calendar
     named = {q.a} if q.asks == "season" else set()
+    if q.then >= 0 and calendar.NAMED[q.a] == "season":   # «Які це?» names them all
+        named |= set(range(calendar.SEASONS))
     kind, which = q.answer
     if kind == "season":
         named.add(which)
@@ -570,9 +573,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"clock:{op}", "clock", clock_ids(q))
     for op in calendar.OPERATIONS:           # its operation, and the seasons it names
-        of_op = [q for q in calendar.questions() if q.op == op]
+        of_op = [q for q in calendar.questions() if q.op == op and q.then < 0]
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"calendar:{op}", "calendar", calendar_ids(q))
+    # «Скільки є пір року? — Чотири. — Які це?»: every one, outside the
+    # draw, so they do not move the samples after it
+    for q in calendar.questions():
+        if q.then >= 0:
+            count(f"calendar:{q.op}", "calendar", calendar_ids(q))
     made = explain.explanations()            # the rules it says, and what it asks
     for e in rng.sample(made, min(per, len(made))):
         count("explain", "explain", explain_ids(e))

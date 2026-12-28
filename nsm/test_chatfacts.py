@@ -100,6 +100,9 @@ class ChatFacts(unittest.TestCase):
                              any(d in reply for d in lang.hello["does"]))
             self.assertEqual(r.opener == "name", any(n in reply for n in lang.hello["no_name"]))
             self.assertEqual(r.opener == "human", any(n in reply for n in lang.hello["not_human"]))
+            # «Якими мовами ти говориш?» — every language of the corpus
+            self.assertEqual(r.opener == "languages",
+                             all(t in reply for t in lang.hello["tongues"].values()))
             if r.opener == "likes":           # «Ти любиш тепло?» — no likes, «А ти?»
                 self.assertTrue(any(n in reply for n in lang.hello["no_likes"]), reply)
             else:
