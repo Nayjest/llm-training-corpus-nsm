@@ -186,14 +186,14 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 38 (0.4%) |
-| 0.5 | 77 | 11 | 13 (0.1%) |
-| 1 | 147 | 118 | 315 (3.4%) |
-| 2 | 155 | 134 | 1186 (12.7%) |
-| 3 | 95 | 81 | 2097 (22.4%) |
-| 4 | 86 | 75 | 3181 (33.9%) |
-| 5 | 63 | 53 | 1213 (12.9%) |
-| 6 | 25 | 20 | 487 (5.2%) |
-| 7 | 31 | 27 | 843 (9.0%) |
+| 0.5 | 77 | 10 | 13 (0.1%) |
+| 1 | 1035 | 130 | 323 (3.4%) |
+| 2 | 536 | 141 | 1185 (12.6%) |
+| 3 | 368 | 88 | 2104 (22.4%) |
+| 4 | 313 | 82 | 3182 (33.8%) |
+| 5 | 314 | 65 | 1226 (13.0%) |
+| 6 | 169 | 25 | 487 (5.2%) |
+| 7 | 412 | 45 | 855 (9.1%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -223,7 +223,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** air (application), alternative (episode), attracted (couple), aunt (relation), building (people), capital_letter (spelling), change_mind (talk), check (steps), christmas (holidays), company (people), comparison (figure), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), customer (business), cyrillic (spelling), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), disobey (choice), dream (effort), easter (holidays), edge (about), estimate (estimate), feed (animals), flirt (couple), fraction (numbers), free (choice), function (program), gear (predict), girl (about), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), kindness (motives), list (program), loop (program), manage (people), meat (animals), metaphor (figure), midnight (holidays), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), owner (business), personification (figure), prefer (choice), pregnant (couple), push (predict), quarter (arithmetic), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), uncle (relation), vowel (words), wife (couple), win (game), yesterday (calendar).
+- **Said by one pack only:** accuse (vocabulary), accuser (vocabulary), air (application), aircraft (vocabulary), alternative (episode), attracted (couple), aunt (relation), baby (couple), balloon (about), bath (vocabulary), bear (vocabulary), bottle (vocabulary), boy (about), building (people), cent (about), central (vocabulary), change_mind (talk), chase (vocabulary), check (steps), christmas (holidays), coat (about), cog (vocabulary), company (people), comparison (figure), conscience (ethics), consonant (words), constitute (vocabulary), contemporary (vocabulary), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), customer (business), cyrillic (spelling), deed (vocabulary), degree (numbers), description (vocabulary), deserve (ethics), diacritic (spelling), diagonal (numbers), disobey (choice), dream (effort), easter (holidays), encourage (vocabulary), estimate (estimate), ether (about), excuse (vocabulary), explanation (vocabulary), family (about), farm (about), farmer (about), feather (vocabulary), feed (animals), flash (vocabulary), flask (vocabulary), flirt (couple), fox (vocabulary), fraction (numbers), free (choice), frog (vocabulary), function (program), gale (vocabulary), goat (vocabulary), granddaughter (relation), grandson (relation), grass (vocabulary), grasshopper (vocabulary), gravity (vocabulary), hard (figure), hide_and_seek (talk), hinge (about), hub (vocabulary), humble (vocabulary), husband (couple), hypotenuse (numbers), immerse (vocabulary), implement (about), independence (history), inform (vocabulary), insect (vocabulary), invent (history), jealous (couple), kindness (motives), kitchen (about), knife (about), knob (vocabulary), list (program), loop (program), major (vocabulary), manage (people), marble (about), meat (animals), medicine (history), metaphor (figure), meteor (about), midnight (holidays), monkey (vocabulary), mountain (figure), name_day (holidays), nerve (about), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), owner (business), personification (figure), politics (vocabulary), pollen (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), push (predict), quarter (arithmetic), refine (vocabulary), revolve (vocabulary), reward (motives), right_angle (shape), right_triangle (numbers), road (about), root (numbers), round_off (estimate), screen (vocabulary), second (estimate), sentence (words), shoe (holidays), significant (vocabulary), sine (numbers), sky (explain), song (effort), sorry (talk), south (geography), stake (about), steam (matter), step (grid), strong (vocabulary), stuff (about), sudden (vocabulary), tangent (numbers), terrible (vocabulary), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), translate (vocabulary), tropical (vocabulary), tumbler (vocabulary), tyranny (about), uncle (relation), vehicle (vocabulary), vowel (words), wet (vocabulary), wife (couple), win (game), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** frames.
 <!-- end:notes -->
 
@@ -233,48 +233,48 @@ their forms.
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
 | frames — frames of thought | 1 | 115 | 20 | 95 |  | 0.5–7 |
-| people — people and friends | 1 | 11 | 10 | 1 |  | 1–4 |
-| feelings — feelings | 1 | 14 | 11 |  | 3 | 1–2 |
-| knowledge — knowing and telling | 1 | 29 | 28 |  | 1 | 1–5 |
-| search — hiding and finding | 1 | 5 | 4 |  | 1 | 1 |
-| possession — giving and taking | 1 | 13 | 12 |  | 1 | 1–4 |
-| home — home and places | 1 | 25 | 23 |  | 2 | 1–7 |
-| things — things and toys | 1 | 11 | 11 |  |  | 1–4 |
-| food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
-| looks — colours | 1 | 9 | 9 |  |  | 1–4 |
-| quantity — counting | 1 | 5 | 5 |  |  | 1–3 |
-| time — time of day | 1 | 21 | 21 |  |  | 1–6 |
-| body — the body | 2 | 20 | 16 | 2 | 2 | 1–4 |
-| needs — needs of the body | 2 | 11 | 10 |  | 1 | 1–4 |
-| routine — the day's routine | 2 | 10 | 10 |  |  | 1–4 |
-| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1–2 |
-| nature — sky, ground, water, weather | 2 | 15 | 13 |  | 2 | 1–5 |
-| plants — plants | 2 | 7 | 4 | 2 | 1 | 1–4 |
-| animals — animals | 2 | 9 | 6 | 1 | 2 | 1–2 |
-| shape — shape and feel of things | 2 | 9 | 6 | 3 |  | 1–3 |
-| group — play and the group | 3 | 10 | 10 |  |  | 1–5 |
-| family — family | 3 | 15 | 14 | 1 |  | 2–5 |
-| work — work and professions | 3 | 25 | 25 |  |  | 1–7 |
-| rules — rules and duties | 3 | 8 | 8 |  |  | 1–5 |
-| calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 3–6 |
-| sky — the Earth and the sky | 4 | 5 | 4 |  | 1 | 1–6 |
-| life — the life cycle | 4 | 6 | 4 | 1 | 1 | 1–7 |
-| matter — water, ice, steam, materials | 4 | 12 | 11 |  | 1 | 2–5 |
-| money — money and buying | 4 | 10 | 8 | 2 |  | 3–7 |
-| organizations — organizations and business | 4 | 6 | 2 | 4 |  | 4–7 |
-| holidays — holidays | 4 | 13 | 12 | 1 |  | 1–7 |
-| language — language | 5 | 25 | 24 |  | 1 | 1–6 |
-| figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–3 |
-| mathematics — mathematics | 5 | 40 | 40 |  |  | 1–7 |
-| physics — physics | 5 | 14 | 12 |  | 2 | 1–7 |
-| science — science | 5 | 15 | 11 |  | 4 | 1–7 |
-| geography — geography | 5 | 21 | 15 | 3 | 3 | 1–7 |
-| history — history | 5 | 8 | 5 |  | 3 | 2–7 |
-| computers — computers and Python | 5 | 12 | 8 | 2 | 2 | 2–7 |
-| couple — love and partnership | 6 | 15 | 14 | 1 |  | 2–7 |
-| behaviour — behaviour and motives | 6 | 13 | 13 |  |  | 1–3 |
-| choice — freedom, obedience and choice | 6 | 10 | 10 |  |  | 1–4 |
-| ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 2–7 |
+| people — people and friends | 1 | 61 | 11 | 50 |  | 1–7 |
+| feelings — feelings | 1 | 95 | 13 | 80 | 2 | 1–5 |
+| knowledge — knowing and telling | 1 | 187 | 30 | 157 |  | 1–7 |
+| search — hiding and finding | 1 | 18 | 4 | 14 |  | 1–3 |
+| possession — giving and taking | 1 | 82 | 12 | 70 |  | 1–7 |
+| home — home and places | 1 | 112 | 28 | 84 |  | 1–7 |
+| things — things and toys | 1 | 126 | 16 | 110 |  | 1–7 |
+| food — food | 1 | 49 | 20 | 28 | 1 | 1–7 |
+| looks — colours | 1 | 36 | 9 | 27 |  | 1–6 |
+| quantity — counting | 1 | 98 | 6 | 92 |  | 1–7 |
+| time — time of day | 1 | 140 | 22 | 118 |  | 1–6 |
+| body — the body | 2 | 89 | 18 | 70 | 1 | 1–7 |
+| needs — needs of the body | 2 | 31 | 10 | 21 |  | 1–5 |
+| routine — the day's routine | 2 | 24 | 12 | 12 |  | 1–6 |
+| talk — greetings and everyday talk | 2 | 75 | 10 | 64 | 1 | 1–7 |
+| nature — sky, ground, water, weather | 2 | 54 | 15 | 39 |  | 1–7 |
+| plants — plants | 2 | 41 | 6 | 35 |  | 1–7 |
+| animals — animals | 2 | 65 | 12 | 53 |  | 1–7 |
+| shape — shape and feel of things | 2 | 261 | 11 | 250 |  | 1–7 |
+| group — play and the group | 3 | 41 | 11 | 30 |  | 1–7 |
+| family — family | 3 | 20 | 15 | 5 |  | 1–6 |
+| work — work and professions | 3 | 312 | 30 | 282 |  | 1–7 |
+| rules — rules and duties | 3 | 55 | 10 | 45 |  | 1–7 |
+| calendar — week, month, year, seasons | 4 | 12 | 8 | 3 | 1 | 3–6 |
+| sky — the Earth and the sky | 4 | 15 | 5 | 10 |  | 1–7 |
+| life — the life cycle | 4 | 29 | 4 | 24 | 1 | 1–7 |
+| matter — water, ice, steam, materials | 4 | 72 | 14 | 58 |  | 1–7 |
+| money — money and buying | 4 | 58 | 9 | 49 |  | 1–7 |
+| organizations — organizations and business | 4 | 40 | 3 | 37 |  | 2–7 |
+| holidays — holidays | 4 | 19 | 12 | 7 |  | 1–7 |
+| language — language | 5 | 91 | 26 | 64 | 1 | 1–7 |
+| figurative — figurative language | 5 | 10 | 5 | 5 |  | 1–5 |
+| mathematics — mathematics | 5 | 86 | 40 | 46 |  | 1–7 |
+| physics — physics | 5 | 133 | 18 | 115 |  | 1–7 |
+| science — science | 5 | 75 | 11 | 63 | 1 | 1–7 |
+| geography — geography | 5 | 107 | 17 | 90 |  | 1–7 |
+| history — history | 5 | 54 | 6 | 47 | 1 | 1–7 |
+| computers — computers and Python | 5 | 17 | 9 | 8 |  | 1–7 |
+| couple — love and partnership | 6 | 20 | 14 | 6 |  | 1–7 |
+| behaviour — behaviour and motives | 6 | 83 | 16 | 67 |  | 1–7 |
+| choice — freedom, obedience and choice | 6 | 73 | 11 | 62 |  | 1–5 |
+| ethics — morality and ethics | 6 | 43 | 7 | 36 |  | 1–7 |
 <!-- end:areas -->
 
 ## Foundation gaps
@@ -285,46 +285,76 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| flat | 1 | acute_angle, circle, coin, coordinate, corner, cosine, degree, diagonal, grid, hypotenuse, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
-| have | 0.5 | gene, get, hold, house, keep, method, need, problem, provide, scientific, simple, weight |
-| leg | 1 | chair, coordinate, foot, jacket, jump, low, run, shoe, sit, stand, step, sweater |
-| family | 5 | carol, christmas, house, husband, marry, surname, thanksgiving, wife |
-| round | 1 | apple, ball, circle, coin, earth, gear, moon, space |
-| computer | 5 | ascii, function, internet, list, loop, program, variable |
+| flat | 1 | acute_angle, bottle, cent, central, circle, coin, coordinate, corner, cosine, degree, diagonal, flask, grid, hub, hypotenuse, immerse, marble, number_line, obtuse_angle, picture, point, rectangle, revolve, right_angle, right_triangle, screen, shelf, sine, square, table, tangent, triangle, vehicle |
+| have | 0.5 | bottle, coat, farm, flask, gene, get, goat, hold, house, immerse, keep, knife, knob, marble, method, need, problem, provide, scientific, simple, stake, weight |
+| round | 1 | apple, ball, bottle, cent, circle, cog, coin, earth, ether, farmer, flask, gear, hub, immerse, knob, meteor, moon, revolve, space, vehicle |
+| leg | 1 | bath, chair, chase, coat, coordinate, foot, frog, grasshopper, insect, jacket, jump, low, monkey, run, shoe, sit, stand, step, sweater |
+| thin | 1 | autumn, diagonal, goat, knife, line, nerve, number_line, revolve, stake, thanksgiving |
+| computer | 5 | ascii, function, internet, list, loop, program, screen, variable |
+| even_if | 0.5 | describe, description, fact, god, matter, natural, society |
 | expect | 2 | early, outcome, probability, science, scientific, test, theory |
-| boy | 3 | brother, cousin, granddaughter, grandson, son, uncle |
-| even_if | 0.5 | describe, fact, god, matter, natural, society |
+| edge | 0.5 | bottle, flask, goat, immerse, knife, stake |
+| girl | 3 | aunt, cousin, daughter, granddaughter, grandson, sister |
 | organization | 5 | company, customer, hire, school, seller, shop |
+| stop | 0.5 | bear, control, let, outcome, politics, tyranny |
 | affect | 2 | diagram, gene, outcome, process, system |
+| again | 0.5 | common, experience, method, produce, revolve |
+| attend | 0.5 | important, interest, major, significant, study |
 | first | 0.5 | causal, experiment, lead, method, problem |
 | holiday | 3 | carol, christmas, easter, new_year, thanksgiving |
-| thin | 1 | autumn, diagonal, line, number_line, thanksgiving |
-| again | 0.5 | common, experience, method, produce |
 | become | 0.5 | cell, gene, outcome, process |
+| fly | 3 | aircraft, balloon, grasshopper, insect |
+| piece | 1 | meteor, pollen, powder, stake |
 | sign | 1 | diagram, gene, information, represent |
-| attend | 0.5 | important, interest, study |
+| surface | 0.5 | earth, farmer, level, marble |
+| around | 0.5 | hub, revolve, vehicle |
+| both | 0.5 | hold, knob, weight |
+| cut | 2 | goat, knife, stake |
 | evidence | 2 | science, scientific, theory |
 | goal | 0.5 | method, problem, try |
+| imagine | 2 | describe, description, exist |
+| liquid | 5 | bottle, flask, immerse |
 | only | 0.5 | case, exist, general |
 | perceive | 0.5 | science, scientific, theory |
-| stop | 0.5 | control, let, outcome |
-| both | 0.5 | hold, weight |
+| shape | 5 | bottle, flask, immerse |
+| sharp | 3 | goat, knife, stake |
+| centre | 2 | central, hub |
+| cow | 1 | goat, milk |
+| dry | 1 | pollen, powder |
 | east | 3 | north, south |
-| imagine | 2 | describe, exist |
+| govern | 7 | politics, tyranny |
 | impossible | 0.5 | condition, probability |
 | leaf | 2 | autumn, thanksgiving |
+| narrow | 1 | bottle, flask |
+| outside | 1 | farm, goat |
+| pair | 5 | grasshopper, insect |
 | sequence | 0.5 | outcome, process |
-| surface | 0.5 | earth, level |
+| top | 1 | bottle, flask |
 | west | 3 | north, south |
+| wheel | 7 | hub, vehicle |
 | accompany | 0.5 | follow |
 | amount | 0.5 | increase |
+| arm | 3 | coat |
 | between | 0.5 | lead |
+| brain | 2 | nerve |
+| build | 7 | marble |
+| burn | 5 | meteor |
+| catch | 2 | chase |
 | certain | 0.5 | probability |
-| cow | 1 | milk |
+| climb | 3 | monkey |
+| cultivate | 7 | farmer |
+| easily | 2 | marble |
+| easy | 2 | marble |
 | empty | 0.5 | matter |
-| grass | 2 | green |
+| fill | 1 | bath |
+| full | 0.5 | bath |
+| government | 6 | politics |
+| handle | 6 | knob |
+| heat | 2 | meteor |
+| horn | 6 | goat |
 | intend | 3 | try |
 | kind_of | 0.5 | type |
+| land | 6 | farmer |
 | most | 0.5 | general |
 | move_to | 0.5 | remain |
 | nose | 3 | face |
@@ -332,10 +362,17 @@ stand on them. They are the first candidates for new scenarios.
 | one_of | 0.5 | set |
 | open_question | 1 | try |
 | part_of | 0.5 | mind |
+| pond | 2 | frog |
+| pure | 1 | refine |
 | rule_if | 0.5 | principle |
+| sheep | 7 | goat |
 | simultaneous | 0.5 | simple |
-| stuff | 3 | matter |
+| smooth | 4 | marble |
+| stick | 4 | stake |
 | sweet | 2 | candy |
+| toward | 0.5 | gravity |
+| wear | 3 | coat |
+| wide | 1 | road |
 | young | 2 | age |
 <!-- end:gaps -->
 
