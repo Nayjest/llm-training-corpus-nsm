@@ -149,9 +149,13 @@ def text_decoder(model, steps):
     return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
 
 
-def text_loss(model, decoder, batch, batch_size, eos):
+def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
     """The variable-length head and loss stay outside the fixed decoder graph."""
     labels = batch.masked_fill(batch < 0, -100)
+    # The instruction window can end inside this batch. Keep the remaining
+    # rows intact and include prompt tokens in the decoder's context.
+    if instruction_mask is not None:
+        labels[:len(instruction_mask)].masked_fill_(~instruction_mask, -100)
     ids = batch.masked_fill(batch < 0, eos)
     with autocast(batch.device):
         forward = decoder if len(batch) == batch_size else model.model
@@ -270,7 +274,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                stream=None, share: float = 0.0, found: dict | None = None,
                questions: list | None = None, question_share: float = 0.0,
                asked: dict | None = None, *,
-               instruction_rate: float = 0.0, languages=(), instruction_stats=None) -> tuple[int, int]:
+               instruction_rate: float = 0.0, languages=(), instruction_stats=None,
+               instruction_rows: int | None = None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -342,14 +347,19 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             eligible[at[:total]] = False
         if n_questions:
             eligible[places] = False
-        indices = eligible.nonzero().flatten()
+        indices = eligible.nonzero().flatten()[:instruction_rows]
         extra_seqs, extra_masks = seqs[indices], masks[indices]
         stats = insert(extra_seqs, extra_masks, tok, eos, languages, seed, instruction_rate)
         seqs[indices], masks[indices] = extra_seqs, extra_masks
         if instruction_stats is not None:
             instruction_stats.update(stats)
         if total:
-            fill = float((seqs[:total] >= 0).float().mean())
+            held = seqs[:total] >= 0
+            fill = float(held.float().mean())
+            if n_skills and found is not None:
+                found["token_share"] = round(float(held[at[:total]].sum() / held.sum()), 5)
+            if n_questions and asked is not None:
+                asked["token_share"] = round(float(held[places].sum() / held.sum()), 5)
         print(f"chat instructions: {stats}", flush=True)
     print(f"chat phase: up to {target:,} steps, loss on assistant turns only"
           + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else "")
@@ -446,7 +456,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
-    ap.add_argument("--instruction-rate", type=float, help="override chat.instruction_rate")
+    ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-books", action="store_true", help="omit the external books and their evaluation")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
@@ -479,9 +489,14 @@ def main() -> None:
     steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
+    chat_cfg = cfg.setdefault("chat", {})
+    if "refinement" in chat_cfg:
+        ap.error("remove [chat.refinement] to use scheduled rows, or use training.chat_phase for a continuation")
     if a.instruction_rate is not None:
-        cfg.setdefault("chat", {})["instruction_rate"] = a.instruction_rate
-    instruction_rate = common.instruction_rate(cfg)
+        chat_cfg["instruction_rate"] = a.instruction_rate
+    instruction_rate = chat_cfg["instruction_rate"] = common.instruction_rate(cfg)
+    if instruction_rate:
+        chat_cfg["instruction_rows"] = common.INSTRUCTION_ROWS
     cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
     langs = d["languages"]
     dataset = common.dataset(langs)
@@ -784,6 +799,7 @@ def main() -> None:
               + (f"  skills {found['passed']}/{found['total']} at 90%" if stream else ""), flush=True)
         return results, scored
 
+    instruction_stats = (state or {}).get("instruction_stats", {})
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
     if state is None:
@@ -805,6 +821,7 @@ def main() -> None:
         torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step,
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
+                    "instruction_stats": instruction_stats,
                     "skills": stream.state() if stream else None,
                     "plateau": plateau.state() if plateau else None,
                     "seconds": time.perf_counter() - start, "paused": paused}, ckpt / "last.tmp")
@@ -833,9 +850,28 @@ def main() -> None:
     window = new_window(time.perf_counter())
     for epoch in range(done_epochs + 1, epochs + 1):
         seqs_cpu, fill = epoch_seqs(epoch - 1)
+        end = min(len(seqs_cpu), counts[epoch - 1] * t["batch"])
+        instruction_mask = None
+        # A plateau may end before the last planned epoch. Use the first
+        # one in that case. Resume rebuilds the same rows before skipping.
+        if instruction_rate and not chat_cfg.get("enabled") and epoch == (1 if plateau else epochs):
+            from training.instructions import main_window
+            keep, instruction_stats = main_window(
+                seqs_cpu, end, skill_at.get(epoch - 1), schedule, epoch - 1, tok, eos, langs,
+                a.seed + 7919, instruction_rate, bool((layouts or {}).get("chat")))
+            instruction_mask = keep.to(device)
+            added = instruction_stats["tokens"]
+            if stream and stream.lazy:
+                corpus_tokens[epoch - 1] += added
+                fill += added / max(1, int((~skill_at[epoch - 1]).sum()) * m["context"])
+            else:
+                if stream:
+                    original = round(fill * seqs_cpu.numel())
+                    skill_shares[epoch - 1] *= original / max(1, original + added)
+                fill += added / seqs_cpu.numel()
+            print(f"main instructions: {instruction_stats}", flush=True)
         seqs = seqs_cpu.long().to(device)
         del seqs_cpu
-        end = min(len(seqs), counts[epoch - 1] * t["batch"])      # short of len(seqs) when `steps` cuts it
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
             if step >= total_steps:            # resumed after the plateau's last step
@@ -845,9 +881,10 @@ def main() -> None:
                     seqs[places.to(device)] = rows.long().to(device)
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
+            keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, t)
-            loss, n = text_loss(model, decoder, batch, t["batch"], eos)
+            loss, n = text_loss(model, decoder, batch, t["batch"], eos, keep_rows_mask)
             loss.backward()
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
@@ -920,11 +957,9 @@ def main() -> None:
     # The chat phase (§7 of the proposal): a short tail of training on the
     # chat layout only, with the loss on assistant turns alone, so the
     # final model ends its turns reliably. best/ stays the main phase's.
-    chat_cfg = cfg.get("chat") or {}
     chat_steps = 0
     chat_skills: dict = {}
     chat_asked: dict = {}
-    instruction_stats: dict = {}
     if chat_cfg.get("enabled"):
         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
@@ -933,37 +968,17 @@ def main() -> None:
         asked_share = float(book_cfg.get("chat_questions", 0)) if corpus else 0.0
         questions = chat_questions(corpus, tok, eos, m["context"], round(asked_share * target * t["batch"]),
                                    int(book_cfg.get("question_chars", 300)), a.seed) if asked_share else []
-        budget = chat_cfg.get("refinement") if instruction_rate else None
         chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
                                         stream, chat_share, chat_skills, questions, asked_share, chat_asked,
-                                        instruction_rate=0.0 if budget else instruction_rate,
-                                        languages=langs, instruction_stats=instruction_stats)
-        if budget:
-            from training.chat_phase import lr_schedule, replay_sample
-
-            # Match a short standalone continuation with a fresh optimizer.
-            # Sample before the length filter, in the release's original order.
-            del opt
-            replay = []
-            for lang in langs:
-                rows = [r for r in (train_recs if a.smoke else train_all)
-                        if r.lang == lang and weights.get(r.type, 1)]
-                replay.extend(replay_sample(rows, a.seed, lang, min(len(rows), budget["replay_per_language"])))
-            replay = data.fitting(replay, m["context"])
-            extra = min(2, budget["steps"]) if a.smoke else budget["steps"]
-            opts = dict(t, batch=budget["batch"])
-            done, tokens = chat_phase(model, optimizer_of(model, opts), replay, tok, eos, m["context"],
-                                      a.seed + 7919, extra, opts, lr_schedule(budget["lr"], extra),
-                                      metrics, step + chat_steps, epochs, tokens, instruction_rate=instruction_rate,
-                                      languages=langs, instruction_stats=instruction_stats)
-            chat_steps += done
-            instruction_stats.update(steps=done, replay_records=len(replay))
-        if instruction_stats:
-            info["dataset"]["chat_instructions"] = instruction_stats
+                                        instruction_rate=instruction_rate, languages=langs,
+                                        instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS)
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 
+    if instruction_stats:
+        info["dataset"]["chat_instructions"] = dict(
+            instruction_stats, phase="chat" if chat_cfg.get("enabled") else "main")
     seconds = time.perf_counter() - start
     chat_trained = bool((layouts or {}).get("chat")) or chat_steps > 0
     export(model, ckpt / "final")

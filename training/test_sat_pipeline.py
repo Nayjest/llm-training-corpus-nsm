@@ -113,9 +113,13 @@ class TextDecoder(unittest.TestCase):
         original_keys = tuple(model.state_dict())
         decoder = torch.compile(model.model, backend="eager", dynamic=False, fullgraph=True)
         batch = IDS.masked_fill(MASK == 0, -1)
-        loss, count = train.text_loss(model, decoder, batch, 2, 0)
-        expected = control(IDS, labels=batch.masked_fill(batch < 0, -100), use_cache=False).loss
-        self.assertEqual(count.item(), int((batch[:, 1:] >= 0).sum()))
+        # Instruction only in row 0. Preserve row 1 and the prompt as context.
+        keep = torch.tensor([[False, False, False, True, True]])
+        labels = batch.masked_fill(batch < 0, -100)
+        labels[0, :3] = -100
+        loss, count = train.text_loss(model, decoder, batch, 2, 0, keep)
+        expected = control(IDS, labels=labels, use_cache=False).loss
+        self.assertEqual(count.item(), int((labels[:, 1:] >= 0).sum()))
         torch.testing.assert_close(loss, expected)
         loss.backward()
         expected.backward()

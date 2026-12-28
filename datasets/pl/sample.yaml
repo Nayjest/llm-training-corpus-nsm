@@ -5,16 +5,16 @@
     > dlaczego cytryna jest kwaśna
     < Nie wiem tego.
 - type: all_in_the_box
-  split: train
+  split: probe
   layer: 2
   text: |-
-    W torbie było sześć telefonów i wszystkie były czerwone. W koszyku były cztery telefony i wszystkie były niebieskie. Johannes Ponikowski wziął jeden telefon z koszyka.
-    > Ile telefonów jest w koszyku?
-    < Trzy telefony.
-    > Ile telefonów ma w tej chwili Johannes?
-    < Jeden telefon.
-    > Który telefon ma Johannes?
-    < Niebieski.
+    W koszyku było dziesięć kluczy i wszystkie były żółte. W pudełku było pięć kluczy i wszystkie były czarne. Asteria wzięła jeden klucz z pudełka.
+    > Ile kluczy jest w pudełku?
+    < Cztery klucze.
+    > Czy wiadomo, ile kluczy ma Asteria?
+    < Jeden klucz.
+    > Który klucz ma Asteria?
+    < Czarny.
 - type: application
   split: train
   layer: 1
@@ -997,15 +997,20 @@
   split: train
   layer: 3
   text: |-
-    Kornelia miała ołówek. Rano wyszła. Wcześniej włożyła ołówek do koszyka. Peter przeniósł ołówek na półkę. Wieczorem Kornelia wróciła i myślała, że ołówek wciąż jest w koszyku. Mimo że Kornelia szukała ołówka w koszyku, nie znalazła ołówka i się zdziwiła. Gdzie był ołówek? Kornelia bardzo się zasmuciła.
+    Kornelia miała ołówek.
+    1. Kornelia włożyła go do walizki.
+    2. Rano Kornelia wyszła.
+    3. Peter przeniósł ołówek na półkę.
+    4. Wieczorem Kornelia wróciła i myślała, że ołówek wciąż jest w walizce.
+    5. Mimo że Kornelia szukała go w walizce, nie znalazła go i się zdziwiła. Gdzie był ołówek? Kornelia bardzo się zasmuciła.
     > Kto wyszedł?
     < Kornelia.
-    > Czy to naprawdę prawda, że ołówek jest w koszyku?
-    < Nie.
-    > Jak się czuje Kornelia?
-    < Bardzo smutna.
+    > Czy ołówek jest na półce?
+    < Tak.
     > O jakiej porze dnia Kornelia wróciła?
     < Wieczorem.
+    > Kornelia wyszła. Co było potem?
+    < Peter przeniósł ołówek na półkę.
 - type: lend_for_a_day
   split: train
   layer: 3
@@ -1115,15 +1120,15 @@
   layer: 3
   text: |-
     Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy.
-    Michaił Ciebień, Allan i Arletta są w pokoju. Ciebień włożył piłkę do szuflady. Ciebień wyszedł z pokoju. Allan wyszedł z pokoju. Arletta przełożyła piłkę do koszyka. Ciebień wrócił do pokoju. Arletta powiedziała Ciebieniowi, że piłka jest w koszyku.
-    > Gdzie teraz jest piłka?
-    < W koszyku.
-    > Gdzie Allan będzie szukać piłki?
-    < W szufladzie.
-    > Czy Arletta wie, gdzie jest piłka?
+    Edda Ciebień, Joachima i Odil są w pokoju. Ciebień włożyła książkę do torby. Odil wyszedł z pokoju. Joachima wyszła z pokoju. Ciebień przełożyła książkę do szafy. Joachima wróciła do pokoju. Ciebień powiedziała Joachimie, że książka jest w szafie.
+    > Gdzie teraz jest książka?
+    < W szafie.
+    > Gdzie Odil będzie szukać książki?
+    < W torbie.
+    > Czy Joachima wie, gdzie jest książka?
     < Tak.
-    > Gdzie, zdaniem Allana, Ciebień będzie szukać piłki?
-    < W szufladzie.
+    > Gdzie, zdaniem Joachimy, Ciebień będzie szukać książki?
+    < W szafie.
 - type: morning
   split: train
   layer: 5
@@ -1148,29 +1153,36 @@
     > Oscar się obudził. Co było potem?
     < Oscar umył twarz.
 - type: moved_resolved
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Klucz
-    Edyta miała klucz i włożyła go do koszyka. Później gdzieś poszła. Leander Kita przeniósł klucz pod stół. Później Edyta wróciła i myślała, że klucz wciąż jest w koszyku. Szukała klucza w koszyku, ale nie znalazła. Gdzie był klucz? Edyta się zdziwiła i bardzo się zasmuciła. Pan Kita powiedział jej, gdzie jest klucz.
-    > Przypomnij mi, dlaczego Edyta się zdziwiła.
-    < Bo Edyta myślała, że klucz wciąż jest w koszyku.
-    > Przypomnij mi, kto włożył klucz do koszyka.
-    < Edyta.
-    > Czy klucz jest pod stołem?
-    < Tak.
-    > To prawda, że klucz jest w koszyku?
+    > Czy to prawda, że klucz jest w walizce? Przeczytaj opowiadanie i odpowiedz.
+    Edyta miała klucz i włożyła go do walizki. Później gdzieś poszła. Leander Kita przeniósł klucz pod stół. Później Edyta wróciła i myślała, że klucz wciąż jest w walizce. Szukała klucza w walizce, ale nie znalazła. Gdzie był klucz? Edyta się zdziwiła i bardzo się zasmuciła. Pan Kita powiedział jej, gdzie jest klucz.
     < Nie.
+    > Czemu Edyta nie znalazła klucza?
+    < Bo pan Kita przeniósł klucz pod stół.
+    > Kto włożył klucz do walizki?
+    < Edyta.
+    > Sprawdź, czy to prawda, że klucz jest pod stołem.
+    < Tak.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    – Artemiuszu, szukałam kubka w pudełku, ale nie znalazłam!
-    – Lilianno, przeniosłem go do torby.
-    > Czy wiadomo, kto szukał kubka w pudełku?
-    < Lilianna Oślizło.
-    > Kto przeniósł kubek do torby?
-    < Artemiusz Majer.
+    Sławomira Majer miała kubek.
+    1. Sławomira włożyła go do pudełka.
+    2. Sławomira gdzieś poszła.
+    3. Innocenty Oślizło przeniósł kubek do koszyka.
+    4. Sławomira wróciła i myślała, że kubek wciąż jest w pudełku.
+    5. Sławomira szukała kubka w pudełku, jednak nie znalazła i się zdziwiła. Bardzo się zasmuciła.
+    > Czy wiadomo, dlaczego Sławomira się zdziwiła?
+    < Bo Sławomira myślała, że kubek wciąż jest w pudełku.
+    > Kto właściwie włożył kubek do pudełka?
+    < Sławomira.
+    > Przypomnij mi, jak się czuje Sławomira.
+    < Bardzo smutna.
+    > Czy na początku Sławomira miała kubek?
+    < Tak.
 - type: name_cat
   split: train
   layer: 2
@@ -1270,18 +1282,16 @@
     > Co było dalej?
     < Wieczorem Abba oddał Wincencie pieniądze, które klienci zapłacili w ciągu dnia.
 - type: pack_away
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Unisław Nędza miał jajko. Pudełko było pod stołem. Unisław włożył jajko do pudełka. Później przeniósł pudełko pod krzesło.
+    Unisław Nędza miał jajko. Torba była pod stołem. Unisław włożył jajko do torby i przeniósł ją pod krzesło.
     > Czy wiadomo, gdzie jest jajko?
-    < W pudełku pod krzesłem.
-    > Nie, chodziło mi o pudełko.
-    < Pod krzesłem.
-    > Ciekawe, co jest pod krzesłem?
-    < Pudełko.
-    > Czy pudełko jest pod stołem?
-    < Nie.
+    < W torbie pod krzesłem.
+    > Co jest w torbie?
+    < Jajko.
+    > Czy to naprawdę prawda, że torba jest pod krzesłem?
+    < Tak.
 - type: peer_pressure
   split: train
   layer: 6
@@ -1574,16 +1584,17 @@
     < Nie.
 - type: room
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    > opowiedz mi jakąś historię
-    < Koszyk był na krześle. Pod łóżkiem był klucz. Kubek był w koszyku.
-    > ciekawe, gdzie jet kubek
-    < W koszyku na krześle.
-    > co jest pod łóżkiem
-    < Klucz.
-    > czy koszyk jest na krześle
-    < Tak.
+    Torba była pod łóżkiem. W torbie był klucz. Ołówek był pod stołem.
+    > Gdzie się teraz znajduje klucz?
+    < W torbie pod łóżkiem.
+    > A torba?
+    < Pod łóżkiem.
+    > Przypomnij mi, co jest pod łóżkiem.
+    < Torba.
+    > Czy to prawda, że ołówek jest pod łóżkiem?
+    < Nie.
 - type: science
   split: train
   layer: 2
@@ -1798,26 +1809,28 @@
   split: train
   layer: 4
   text: |-
-    Elek Szostok miał piłkę i śliwkę. Położył owoc na łóżku i włożył zabawkę do torby.
+    Elek Szostok miał piłkę i śliwkę. Położył owoc na łóżku i włożył zabawkę do koszyka.
     > Czy wiadomo, gdzie jest piłka?
-    < W torbie.
+    < W koszyku.
     > Czy piłka to jedzenie?
     < Nie.
     > Czy piłka to zabawka?
     < Tak.
-    > Co się znajduje w torbie?
+    > Przypomnij mi, co jest w koszyku.
     < Piłka.
 - type: sort_colors
-  split: train
+  split: valid
   layer: 2
   text: |-
-    Pan Sergiel miał dwa telefony: czerwony i niebieski. Włożył czerwony telefon do koszyka. Następnie położył niebieski telefon pod krzesłem.
-    > Ciekawe, gdzie jest czerwony telefon?
-    < W koszyku.
-    > Gdzie w tej chwili jest niebieski telefon?
-    < Pod krzesłem.
-    > Co jest teraz w koszyku?
-    < Czerwony telefon.
+    Bazyli miał dwie książki: czerwoną i czarną. Położył czerwoną książkę na pudełku. Następnie włożył czarną książkę do torby.
+    > przypomnij mi, gdzie jest czerwona książka
+    < Na pudełku.
+    > gdzie w tej chwili jest czarna książka
+    < W torbie.
+    > co jest w torbie
+    < Czarna książka.
+    > czy czarna książka jest w pudełku
+    < Nie.
 - type: spelling
   split: train
   layer: 3
@@ -1935,17 +1948,19 @@
     > Czy dobrze rozumiem, że pudełko jest na półce?
     < Tak.
 - type: tidy_up_told_back
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Książka
-    Książka leżała obok Hugona. Pod stołem był koszyk. Hugon wziął książkę i przeniósł koszyk pod krzesło. Przedtem włożył książkę do koszyka.
+    Hugon i książka
+    Książka leżała obok Hugona. Pod stołem było pudełko. Hugon wziął książkę i przeniósł pudełko na półkę. Przedtem włożył książkę do pudełka.
     > Ciekawe, gdzie jest książka?
-    < W koszyku pod krzesłem.
-    > Co jest w koszyku?
-    < Książka.
-    > Czy się zgodzisz, że koszyk jest pod krzesłem?
-    < Tak.
+    < W pudełku na półce.
+    > Gdzie w tej chwili jest pudełko?
+    < Na półce.
+    > Co się znajduje na półce?
+    < Pudełko.
+    > Czy pudełko jest na stole?
+    < Nie.
 - type: tired_evening
   split: train
   layer: 4
@@ -1999,15 +2014,15 @@
   split: train
   layer: 2
   text: |-
-    Na początku:
-    | Co | Gdzie |
-    |---|---|
-    | Duży telefon | W torbie |
-    | Mały telefon | Na pudełku |
-    > Gdzie jest mały telefon?
-    < Na pudełku.
-    > Czy to naprawdę prawda, że duży telefon jest w torbie?
-    < Tak.
+    Na pudełku była czarna torba. Niebieska torba była pod łóżkiem.
+    > Gdzie jest czarna torba? Odpowiedz po angielsku.
+    < On the box.
+    > Nie, chodziło mi o niebieską torbę.
+    < Under the bed.
+    > Ciekawe, co jest pod łóżkiem?
+    < The blue bag.
+    > Czy czarna torba jest na łóżku?
+    < No.
 - type: translate
   split: train
   layer: 2

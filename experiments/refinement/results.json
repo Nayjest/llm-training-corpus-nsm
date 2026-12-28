@@ -1,0 +1,3164 @@
+{
+ "bench_sha256": "f1c0a651be3e70559d1bd428b081be0555ae60f6a5dd632237f15c4701e7940d",
+ "runs": {
+  "2026-12-27_qwen3-m-c-e10_d0.18.0_s0": {
+   "weights": "e7e51ce3d00e162c333345de31dfa6fe9c2032d0f78502d39c47d65b86913bba",
+   "arms": {
+    "base": {
+     "ended": 925,
+     "passed": 360,
+     "languages": {
+      "en": 101,
+      "es": 80,
+      "pl": 79,
+      "uk": 100
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 0,
+      "chat": 70,
+      "clock": 0,
+      "count": 11,
+      "figure": 2,
+      "grounding": 17,
+      "holiday": 7,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 7,
+      "names": 5,
+      "para_new": 74,
+      "para_seen": 35,
+      "people": 1,
+      "plan": 9,
+      "predict": 1,
+      "program": 0,
+      "relation": 5,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 5,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 2,
+      "talk": 2,
+      "tell": 8,
+      "thread": 16,
+      "time": 8,
+      "translate": 11,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 117,
+       "total": 384,
+       "complete": 7,
+       "scenes": 96,
+       "unchanged": 4
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 1
+      },
+      "fact_word": {
+       "passed": 70,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 40
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 35
+      },
+      "bare_named_word": {
+       "passed": 8,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 17
+      },
+      "bare_fact_word": {
+       "passed": 14,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 45
+      }
+     }
+    },
+    "fresh": {
+     "ended": 925,
+     "passed": 353,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 83874,
+     "inserted": 1753,
+     "instructions": 384,
+     "languages": {
+      "en": 97,
+      "es": 81,
+      "pl": 76,
+      "uk": 99
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 68,
+      "clock": 1,
+      "count": 13,
+      "figure": 2,
+      "grounding": 15,
+      "holiday": 8,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 7,
+      "names": 4,
+      "para_new": 71,
+      "para_seen": 35,
+      "people": 1,
+      "plan": 10,
+      "predict": 1,
+      "program": 0,
+      "relation": 3,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 4,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 5,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 13,
+      "time": 7,
+      "translate": 12,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 299,
+       "total": 384,
+       "complete": 52,
+       "scenes": 96,
+       "unchanged": 2
+      },
+      "named_letter": {
+       "passed": 56,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 14
+      },
+      "fact_word": {
+       "passed": 85,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 48
+      },
+      "fact_letter": {
+       "passed": 72,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 39
+      },
+      "bare_named_word": {
+       "passed": 131,
+       "total": 192,
+       "complete": 47,
+       "scenes": 96,
+       "unchanged": 1
+      },
+      "bare_fact_word": {
+       "passed": 69,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 75
+      }
+     }
+    },
+    "low": {
+     "ended": 925,
+     "passed": 360,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0.5,
+     "supervised": 83874,
+     "inserted": 1753,
+     "instructions": 384,
+     "languages": {
+      "en": 97,
+      "es": 85,
+      "pl": 80,
+      "uk": 98
+     },
+     "skills": {
+      "belief": 3,
+      "calendar": 1,
+      "chat": 70,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 16,
+      "holiday": 7,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 7,
+      "names": 4,
+      "para_new": 74,
+      "para_seen": 36,
+      "people": 1,
+      "plan": 10,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 5,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 15,
+      "time": 8,
+      "translate": 10,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 267,
+       "total": 384,
+       "complete": 35,
+       "scenes": 96,
+       "unchanged": 2
+      },
+      "named_letter": {
+       "passed": 31,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "fact_word": {
+       "passed": 87,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 50
+      },
+      "fact_letter": {
+       "passed": 14,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 53
+      },
+      "bare_named_word": {
+       "passed": 50,
+       "total": 192,
+       "complete": 8,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "bare_fact_word": {
+       "passed": 59,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 66
+      }
+     }
+    },
+    "lowreplay": {
+     "ended": 925,
+     "passed": 360,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0,
+     "supervised": 82121,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 101,
+      "es": 81,
+      "pl": 79,
+      "uk": 99
+     },
+     "skills": {
+      "belief": 3,
+      "calendar": 1,
+      "chat": 70,
+      "clock": 0,
+      "count": 12,
+      "figure": 2,
+      "grounding": 18,
+      "holiday": 7,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 7,
+      "names": 4,
+      "para_new": 73,
+      "para_seen": 35,
+      "people": 1,
+      "plan": 9,
+      "predict": 1,
+      "program": 0,
+      "relation": 5,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 5,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 3,
+      "talk": 2,
+      "tell": 8,
+      "thread": 16,
+      "time": 8,
+      "translate": 11,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 126,
+       "total": 384,
+       "complete": 7,
+       "scenes": 96,
+       "unchanged": 3
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 1
+      },
+      "fact_word": {
+       "passed": 72,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 39
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 41
+      },
+      "bare_named_word": {
+       "passed": 9,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 18
+      },
+      "bare_fact_word": {
+       "passed": 17,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 46
+      }
+     }
+    },
+    "replay": {
+     "ended": 925,
+     "passed": 363,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 82121,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 101,
+      "es": 84,
+      "pl": 78,
+      "uk": 100
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 68,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 18,
+      "holiday": 8,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 7,
+      "names": 4,
+      "para_new": 77,
+      "para_seen": 35,
+      "people": 2,
+      "plan": 10,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 2,
+      "symbolic_calc": 5,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 14,
+      "time": 8,
+      "translate": 11,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 143,
+       "total": 384,
+       "complete": 11,
+       "scenes": 96,
+       "unchanged": 3
+      },
+      "named_letter": {
+       "passed": 1,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "fact_word": {
+       "passed": 80,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 37
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 37
+      },
+      "bare_named_word": {
+       "passed": 11,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 20
+      },
+      "bare_fact_word": {
+       "passed": 20,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 47
+      }
+     }
+    }
+   }
+  },
+  "2026-12-27_qwen3-m-c-e10_d0.18.0_s1": {
+   "weights": "a4f4b71bab5dcd4079135323fd699907cb5b089ebd1148865b65d4889b25b811",
+   "arms": {
+    "base": {
+     "ended": 923,
+     "passed": 369,
+     "languages": {
+      "en": 103,
+      "es": 89,
+      "pl": 80,
+      "uk": 97
+     },
+     "skills": {
+      "belief": 6,
+      "calendar": 1,
+      "chat": 65,
+      "clock": 0,
+      "count": 12,
+      "figure": 1,
+      "grounding": 13,
+      "holiday": 7,
+      "kinds": 7,
+      "logic": 5,
+      "measure": 7,
+      "names": 11,
+      "para_new": 74,
+      "para_seen": 34,
+      "people": 2,
+      "plan": 22,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 12,
+      "science": 4,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 3,
+      "symbolic_sequences": 3,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 10,
+      "translate": 12,
+      "why": 16,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 158,
+       "total": 384,
+       "complete": 10,
+       "scenes": 96,
+       "unchanged": 14
+      },
+      "named_letter": {
+       "passed": 2,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 8
+      },
+      "fact_word": {
+       "passed": 123,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 43
+      },
+      "fact_letter": {
+       "passed": 17,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 36
+      },
+      "bare_named_word": {
+       "passed": 43,
+       "total": 192,
+       "complete": 10,
+       "scenes": 96,
+       "unchanged": 25
+      },
+      "bare_fact_word": {
+       "passed": 71,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 75
+      }
+     }
+    },
+    "fresh": {
+     "ended": 922,
+     "passed": 366,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 80916,
+     "inserted": 1760,
+     "instructions": 384,
+     "languages": {
+      "en": 108,
+      "es": 86,
+      "pl": 75,
+      "uk": 97
+     },
+     "skills": {
+      "belief": 6,
+      "calendar": 1,
+      "chat": 60,
+      "clock": 0,
+      "count": 11,
+      "figure": 2,
+      "grounding": 13,
+      "holiday": 7,
+      "kinds": 7,
+      "logic": 5,
+      "measure": 6,
+      "names": 11,
+      "para_new": 71,
+      "para_seen": 36,
+      "people": 2,
+      "plan": 23,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 13,
+      "science": 4,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 9,
+      "time": 11,
+      "translate": 12,
+      "why": 15,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 302,
+       "total": 384,
+       "complete": 52,
+       "scenes": 96,
+       "unchanged": 6
+      },
+      "named_letter": {
+       "passed": 19,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 10
+      },
+      "fact_word": {
+       "passed": 159,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 53
+      },
+      "fact_letter": {
+       "passed": 60,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 58
+      },
+      "bare_named_word": {
+       "passed": 153,
+       "total": 192,
+       "complete": 66,
+       "scenes": 96,
+       "unchanged": 2
+      },
+      "bare_fact_word": {
+       "passed": 94,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 89
+      }
+     }
+    },
+    "replay": {
+     "ended": 920,
+     "passed": 370,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 79156,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 109,
+      "es": 88,
+      "pl": 80,
+      "uk": 93
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 64,
+      "clock": 0,
+      "count": 11,
+      "figure": 2,
+      "grounding": 12,
+      "holiday": 7,
+      "kinds": 7,
+      "logic": 5,
+      "measure": 6,
+      "names": 11,
+      "para_new": 77,
+      "para_seen": 35,
+      "people": 2,
+      "plan": 23,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 12,
+      "science": 4,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 11,
+      "translate": 12,
+      "why": 13,
+      "words": 5
+     },
+     "checks": {
+      "named_word": {
+       "passed": 140,
+       "total": 384,
+       "complete": 6,
+       "scenes": 96,
+       "unchanged": 10
+      },
+      "named_letter": {
+       "passed": 2,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 13
+      },
+      "fact_word": {
+       "passed": 124,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 45
+      },
+      "fact_letter": {
+       "passed": 6,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 32
+      },
+      "bare_named_word": {
+       "passed": 32,
+       "total": 192,
+       "complete": 5,
+       "scenes": 96,
+       "unchanged": 30
+      },
+      "bare_fact_word": {
+       "passed": 64,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 76
+      }
+     }
+    }
+   }
+  },
+  "2026-12-27_qwen3-m-c-e10_d0.18.0_s2": {
+   "weights": "c3c6aa64410661f6b4d9c62271bfe74b5b026fd59290dfb3d7f292d9ecc2d89c",
+   "arms": {
+    "base": {
+     "ended": 924,
+     "passed": 362,
+     "languages": {
+      "en": 111,
+      "es": 87,
+      "pl": 77,
+      "uk": 87
+     },
+     "skills": {
+      "belief": 7,
+      "calendar": 0,
+      "chat": 75,
+      "clock": 0,
+      "count": 18,
+      "figure": 1,
+      "grounding": 22,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 6,
+      "measure": 8,
+      "names": 9,
+      "para_new": 59,
+      "para_seen": 35,
+      "people": 1,
+      "plan": 14,
+      "predict": 3,
+      "program": 0,
+      "relation": 1,
+      "rules": 15,
+      "science": 4,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 1,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 9,
+      "time": 9,
+      "translate": 7,
+      "why": 13,
+      "words": 2
+     },
+     "checks": {
+      "named_word": {
+       "passed": 121,
+       "total": 384,
+       "complete": 12,
+       "scenes": 96,
+       "unchanged": 14
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 36
+      },
+      "fact_word": {
+       "passed": 119,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 44
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 48
+      },
+      "bare_named_word": {
+       "passed": 62,
+       "total": 192,
+       "complete": 15,
+       "scenes": 96,
+       "unchanged": 19
+      },
+      "bare_fact_word": {
+       "passed": 59,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 59
+      }
+     }
+    },
+    "fresh": {
+     "ended": 924,
+     "passed": 358,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 82367,
+     "inserted": 1749,
+     "instructions": 384,
+     "languages": {
+      "en": 114,
+      "es": 83,
+      "pl": 74,
+      "uk": 87
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 0,
+      "chat": 75,
+      "clock": 0,
+      "count": 19,
+      "figure": 1,
+      "grounding": 21,
+      "holiday": 7,
+      "kinds": 7,
+      "logic": 7,
+      "measure": 8,
+      "names": 8,
+      "para_new": 57,
+      "para_seen": 32,
+      "people": 2,
+      "plan": 16,
+      "predict": 2,
+      "program": 0,
+      "relation": 2,
+      "rules": 15,
+      "science": 4,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 1,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 8,
+      "time": 8,
+      "translate": 10,
+      "why": 13,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 301,
+       "total": 384,
+       "complete": 58,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "named_letter": {
+       "passed": 49,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 4
+      },
+      "fact_word": {
+       "passed": 117,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 59
+      },
+      "fact_letter": {
+       "passed": 72,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 47
+      },
+      "bare_named_word": {
+       "passed": 163,
+       "total": 192,
+       "complete": 71,
+       "scenes": 96,
+       "unchanged": 0
+      },
+      "bare_fact_word": {
+       "passed": 83,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 85
+      }
+     }
+    },
+    "replay": {
+     "ended": 924,
+     "passed": 361,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 80618,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 109,
+      "es": 87,
+      "pl": 76,
+      "uk": 89
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 1,
+      "chat": 74,
+      "clock": 0,
+      "count": 19,
+      "figure": 1,
+      "grounding": 20,
+      "holiday": 7,
+      "kinds": 9,
+      "logic": 6,
+      "measure": 9,
+      "names": 7,
+      "para_new": 58,
+      "para_seen": 35,
+      "people": 2,
+      "plan": 15,
+      "predict": 2,
+      "program": 0,
+      "relation": 1,
+      "rules": 15,
+      "science": 4,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 1,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 9,
+      "time": 8,
+      "translate": 8,
+      "why": 13,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 128,
+       "total": 384,
+       "complete": 11,
+       "scenes": 96,
+       "unchanged": 13
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 29
+      },
+      "fact_word": {
+       "passed": 109,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 44
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 40
+      },
+      "bare_named_word": {
+       "passed": 68,
+       "total": 192,
+       "complete": 18,
+       "scenes": 96,
+       "unchanged": 16
+      },
+      "bare_fact_word": {
+       "passed": 52,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 55
+      }
+     }
+    }
+   }
+  },
+  "2026-12-27_qwen3-s-c-e10_d0.18.0_s0": {
+   "weights": "1dbbbff6cf3932d6340c8ef45b83053e40ec57f065e03e57ceaee822143826b9",
+   "arms": {
+    "base": {
+     "ended": 925,
+     "passed": 348,
+     "languages": {
+      "en": 106,
+      "es": 80,
+      "pl": 71,
+      "uk": 91
+     },
+     "skills": {
+      "belief": 9,
+      "calendar": 0,
+      "chat": 63,
+      "clock": 0,
+      "count": 14,
+      "figure": 0,
+      "grounding": 17,
+      "holiday": 8,
+      "kinds": 5,
+      "logic": 4,
+      "measure": 8,
+      "names": 4,
+      "para_new": 73,
+      "para_seen": 34,
+      "people": 0,
+      "plan": 13,
+      "predict": 2,
+      "program": 0,
+      "relation": 3,
+      "rules": 11,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 3,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 6,
+      "thread": 13,
+      "time": 9,
+      "translate": 11,
+      "why": 14,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 199,
+       "total": 384,
+       "complete": 32,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 13
+      },
+      "fact_word": {
+       "passed": 166,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 71
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 31
+      },
+      "bare_named_word": {
+       "passed": 88,
+       "total": 192,
+       "complete": 26,
+       "scenes": 96,
+       "unchanged": 7
+      },
+      "bare_fact_word": {
+       "passed": 76,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 72
+      }
+     }
+    },
+    "fresh": {
+     "ended": 924,
+     "passed": 359,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 83874,
+     "inserted": 1753,
+     "instructions": 384,
+     "languages": {
+      "en": 105,
+      "es": 85,
+      "pl": 76,
+      "uk": 93
+     },
+     "skills": {
+      "belief": 11,
+      "calendar": 1,
+      "chat": 66,
+      "clock": 0,
+      "count": 14,
+      "figure": 2,
+      "grounding": 16,
+      "holiday": 8,
+      "kinds": 7,
+      "logic": 4,
+      "measure": 8,
+      "names": 4,
+      "para_new": 70,
+      "para_seen": 33,
+      "people": 1,
+      "plan": 14,
+      "predict": 2,
+      "program": 0,
+      "relation": 3,
+      "rules": 11,
+      "science": 2,
+      "sequence": 0,
+      "space": 7,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 13,
+      "time": 9,
+      "translate": 9,
+      "why": 15,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 317,
+       "total": 384,
+       "complete": 58,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "named_letter": {
+       "passed": 81,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 33
+      },
+      "fact_word": {
+       "passed": 177,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 74
+      },
+      "fact_letter": {
+       "passed": 60,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 70
+      },
+      "bare_named_word": {
+       "passed": 133,
+       "total": 192,
+       "complete": 61,
+       "scenes": 96,
+       "unchanged": 23
+      },
+      "bare_fact_word": {
+       "passed": 96,
+       "total": 192,
+       "complete": 5,
+       "scenes": 96,
+       "unchanged": 88
+      }
+     }
+    },
+    "low": {
+     "ended": 924,
+     "passed": 347,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0.5,
+     "supervised": 83874,
+     "inserted": 1753,
+     "instructions": 384,
+     "languages": {
+      "en": 100,
+      "es": 82,
+      "pl": 75,
+      "uk": 90
+     },
+     "skills": {
+      "belief": 9,
+      "calendar": 0,
+      "chat": 65,
+      "clock": 0,
+      "count": 14,
+      "figure": 0,
+      "grounding": 15,
+      "holiday": 8,
+      "kinds": 5,
+      "logic": 4,
+      "measure": 8,
+      "names": 4,
+      "para_new": 72,
+      "para_seen": 35,
+      "people": 0,
+      "plan": 12,
+      "predict": 2,
+      "program": 0,
+      "relation": 2,
+      "rules": 11,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 7,
+      "thread": 12,
+      "time": 9,
+      "translate": 11,
+      "why": 14,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 301,
+       "total": 384,
+       "complete": 53,
+       "scenes": 96,
+       "unchanged": 8
+      },
+      "named_letter": {
+       "passed": 57,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 35
+      },
+      "fact_word": {
+       "passed": 180,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 77
+      },
+      "fact_letter": {
+       "passed": 48,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 65
+      },
+      "bare_named_word": {
+       "passed": 127,
+       "total": 192,
+       "complete": 55,
+       "scenes": 96,
+       "unchanged": 23
+      },
+      "bare_fact_word": {
+       "passed": 95,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 89
+      }
+     }
+    },
+    "lowreplay": {
+     "ended": 925,
+     "passed": 355,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0,
+     "supervised": 82121,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 106,
+      "es": 84,
+      "pl": 72,
+      "uk": 93
+     },
+     "skills": {
+      "belief": 10,
+      "calendar": 0,
+      "chat": 65,
+      "clock": 0,
+      "count": 15,
+      "figure": 0,
+      "grounding": 17,
+      "holiday": 8,
+      "kinds": 6,
+      "logic": 4,
+      "measure": 7,
+      "names": 4,
+      "para_new": 72,
+      "para_seen": 35,
+      "people": 0,
+      "plan": 14,
+      "predict": 2,
+      "program": 0,
+      "relation": 2,
+      "rules": 12,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 3,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 7,
+      "thread": 14,
+      "time": 9,
+      "translate": 11,
+      "why": 14,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 199,
+       "total": 384,
+       "complete": 33,
+       "scenes": 96,
+       "unchanged": 6
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 20
+      },
+      "fact_word": {
+       "passed": 166,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 69
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 32
+      },
+      "bare_named_word": {
+       "passed": 83,
+       "total": 192,
+       "complete": 25,
+       "scenes": 96,
+       "unchanged": 4
+      },
+      "bare_fact_word": {
+       "passed": 75,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 69
+      }
+     }
+    },
+    "replay": {
+     "ended": 924,
+     "passed": 347,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 82121,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 106,
+      "es": 82,
+      "pl": 71,
+      "uk": 88
+     },
+     "skills": {
+      "belief": 10,
+      "calendar": 1,
+      "chat": 58,
+      "clock": 0,
+      "count": 14,
+      "figure": 1,
+      "grounding": 17,
+      "holiday": 8,
+      "kinds": 6,
+      "logic": 4,
+      "measure": 6,
+      "names": 4,
+      "para_new": 72,
+      "para_seen": 33,
+      "people": 0,
+      "plan": 16,
+      "predict": 2,
+      "program": 0,
+      "relation": 3,
+      "rules": 12,
+      "science": 2,
+      "sequence": 0,
+      "space": 4,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 13,
+      "time": 9,
+      "translate": 9,
+      "why": 14,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 187,
+       "total": 384,
+       "complete": 28,
+       "scenes": 96,
+       "unchanged": 8
+      },
+      "named_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 19
+      },
+      "fact_word": {
+       "passed": 158,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 67
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 32
+      },
+      "bare_named_word": {
+       "passed": 76,
+       "total": 192,
+       "complete": 23,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "bare_fact_word": {
+       "passed": 75,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 68
+      }
+     }
+    }
+   }
+  },
+  "2026-12-27_qwen3-s-c-e10_d0.18.0_s1": {
+   "weights": "66512450862d315709be06fbda3a6bb808af51cacb1f5dc14ec023d3873041f1",
+   "arms": {
+    "base": {
+     "ended": 924,
+     "passed": 340,
+     "languages": {
+      "en": 96,
+      "es": 84,
+      "pl": 72,
+      "uk": 88
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 2,
+      "chat": 69,
+      "clock": 0,
+      "count": 12,
+      "figure": 0,
+      "grounding": 14,
+      "holiday": 7,
+      "kinds": 7,
+      "logic": 7,
+      "measure": 4,
+      "names": 4,
+      "para_new": 67,
+      "para_seen": 31,
+      "people": 2,
+      "plan": 7,
+      "predict": 1,
+      "program": 0,
+      "relation": 6,
+      "rules": 12,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 3,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 7,
+      "thread": 16,
+      "time": 8,
+      "translate": 7,
+      "why": 17,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 81,
+       "total": 384,
+       "complete": 5,
+       "scenes": 96,
+       "unchanged": 26
+      },
+      "named_letter": {
+       "passed": 2,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 49
+      },
+      "fact_word": {
+       "passed": 87,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 50
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 40
+      },
+      "bare_named_word": {
+       "passed": 40,
+       "total": 192,
+       "complete": 7,
+       "scenes": 96,
+       "unchanged": 38
+      },
+      "bare_fact_word": {
+       "passed": 74,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 82
+      }
+     }
+    },
+    "fresh": {
+     "ended": 923,
+     "passed": 340,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 80916,
+     "inserted": 1760,
+     "instructions": 384,
+     "languages": {
+      "en": 98,
+      "es": 84,
+      "pl": 71,
+      "uk": 87
+     },
+     "skills": {
+      "belief": 2,
+      "calendar": 1,
+      "chat": 71,
+      "clock": 0,
+      "count": 12,
+      "figure": 0,
+      "grounding": 13,
+      "holiday": 7,
+      "kinds": 6,
+      "logic": 6,
+      "measure": 3,
+      "names": 4,
+      "para_new": 69,
+      "para_seen": 31,
+      "people": 2,
+      "plan": 12,
+      "predict": 1,
+      "program": 0,
+      "relation": 6,
+      "rules": 12,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 6,
+      "thread": 14,
+      "time": 9,
+      "translate": 7,
+      "why": 17,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 196,
+       "total": 384,
+       "complete": 14,
+       "scenes": 96,
+       "unchanged": 17
+      },
+      "named_letter": {
+       "passed": 70,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 42
+      },
+      "fact_word": {
+       "passed": 126,
+       "total": 384,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 51
+      },
+      "fact_letter": {
+       "passed": 62,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 54
+      },
+      "bare_named_word": {
+       "passed": 68,
+       "total": 192,
+       "complete": 18,
+       "scenes": 96,
+       "unchanged": 34
+      },
+      "bare_fact_word": {
+       "passed": 83,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 90
+      }
+     }
+    },
+    "replay": {
+     "ended": 924,
+     "passed": 337,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 79156,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 96,
+      "es": 83,
+      "pl": 69,
+      "uk": 89
+     },
+     "skills": {
+      "belief": 3,
+      "calendar": 1,
+      "chat": 69,
+      "clock": 0,
+      "count": 12,
+      "figure": 0,
+      "grounding": 13,
+      "holiday": 8,
+      "kinds": 5,
+      "logic": 6,
+      "measure": 3,
+      "names": 4,
+      "para_new": 68,
+      "para_seen": 31,
+      "people": 1,
+      "plan": 11,
+      "predict": 1,
+      "program": 0,
+      "relation": 7,
+      "rules": 12,
+      "science": 2,
+      "sequence": 0,
+      "space": 5,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 6,
+      "thread": 15,
+      "time": 8,
+      "translate": 7,
+      "why": 17,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 82,
+       "total": 384,
+       "complete": 6,
+       "scenes": 96,
+       "unchanged": 29
+      },
+      "named_letter": {
+       "passed": 1,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 54
+      },
+      "fact_word": {
+       "passed": 94,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 45
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 34
+      },
+      "bare_named_word": {
+       "passed": 32,
+       "total": 192,
+       "complete": 4,
+       "scenes": 96,
+       "unchanged": 37
+      },
+      "bare_fact_word": {
+       "passed": 62,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 69
+      }
+     }
+    }
+   }
+  },
+  "2026-12-27_qwen3-s-c-e10_d0.18.0_s2": {
+   "weights": "bd9ca027ba902b6d3dc95721d35ac7344ab17c00280b89ac742ba6c3bea46ab8",
+   "arms": {
+    "base": {
+     "ended": 924,
+     "passed": 354,
+     "languages": {
+      "en": 102,
+      "es": 73,
+      "pl": 83,
+      "uk": 96
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 0,
+      "chat": 67,
+      "clock": 0,
+      "count": 15,
+      "figure": 1,
+      "grounding": 23,
+      "holiday": 8,
+      "kinds": 7,
+      "logic": 7,
+      "measure": 8,
+      "names": 7,
+      "para_new": 68,
+      "para_seen": 29,
+      "people": 1,
+      "plan": 12,
+      "predict": 1,
+      "program": 0,
+      "relation": 1,
+      "rules": 12,
+      "science": 4,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 1,
+      "symbolic_sequences": 1,
+      "talk": 2,
+      "tell": 8,
+      "thread": 12,
+      "time": 9,
+      "translate": 12,
+      "why": 18,
+      "words": 1
+     },
+     "checks": {
+      "named_word": {
+       "passed": 109,
+       "total": 384,
+       "complete": 9,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "named_letter": {
+       "passed": 37,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 20
+      },
+      "fact_word": {
+       "passed": 106,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 53
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 56
+      },
+      "bare_named_word": {
+       "passed": 71,
+       "total": 192,
+       "complete": 22,
+       "scenes": 96,
+       "unchanged": 3
+      },
+      "bare_fact_word": {
+       "passed": 48,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 78
+      }
+     }
+    },
+    "fresh": {
+     "ended": 925,
+     "passed": 345,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 82367,
+     "inserted": 1749,
+     "instructions": 384,
+     "languages": {
+      "en": 101,
+      "es": 73,
+      "pl": 85,
+      "uk": 86
+     },
+     "skills": {
+      "belief": 6,
+      "calendar": 1,
+      "chat": 68,
+      "clock": 0,
+      "count": 14,
+      "figure": 1,
+      "grounding": 17,
+      "holiday": 8,
+      "kinds": 4,
+      "logic": 7,
+      "measure": 10,
+      "names": 4,
+      "para_new": 65,
+      "para_seen": 30,
+      "people": 0,
+      "plan": 10,
+      "predict": 1,
+      "program": 0,
+      "relation": 1,
+      "rules": 12,
+      "science": 4,
+      "sequence": 1,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 1,
+      "talk": 2,
+      "tell": 8,
+      "thread": 12,
+      "time": 9,
+      "translate": 13,
+      "why": 18,
+      "words": 2
+     },
+     "checks": {
+      "named_word": {
+       "passed": 235,
+       "total": 384,
+       "complete": 36,
+       "scenes": 96,
+       "unchanged": 10
+      },
+      "named_letter": {
+       "passed": 44,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 21
+      },
+      "fact_word": {
+       "passed": 144,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 72
+      },
+      "fact_letter": {
+       "passed": 46,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 74
+      },
+      "bare_named_word": {
+       "passed": 111,
+       "total": 192,
+       "complete": 32,
+       "scenes": 96,
+       "unchanged": 5
+      },
+      "bare_fact_word": {
+       "passed": 91,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 91
+      }
+     }
+    },
+    "replay": {
+     "ended": 924,
+     "passed": 337,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 80618,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 103,
+      "es": 71,
+      "pl": 80,
+      "uk": 83
+     },
+     "skills": {
+      "belief": 3,
+      "calendar": 2,
+      "chat": 66,
+      "clock": 0,
+      "count": 13,
+      "figure": 1,
+      "grounding": 17,
+      "holiday": 8,
+      "kinds": 5,
+      "logic": 7,
+      "measure": 7,
+      "names": 4,
+      "para_new": 67,
+      "para_seen": 31,
+      "people": 1,
+      "plan": 9,
+      "predict": 1,
+      "program": 0,
+      "relation": 1,
+      "rules": 12,
+      "science": 4,
+      "sequence": 1,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 1,
+      "talk": 2,
+      "tell": 8,
+      "thread": 11,
+      "time": 9,
+      "translate": 11,
+      "why": 18,
+      "words": 1
+     },
+     "checks": {
+      "named_word": {
+       "passed": 105,
+       "total": 384,
+       "complete": 8,
+       "scenes": 96,
+       "unchanged": 19
+      },
+      "named_letter": {
+       "passed": 38,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 24
+      },
+      "fact_word": {
+       "passed": 105,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 48
+      },
+      "fact_letter": {
+       "passed": 0,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 44
+      },
+      "bare_named_word": {
+       "passed": 62,
+       "total": 192,
+       "complete": 16,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "bare_fact_word": {
+       "passed": 52,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 83
+      }
+     }
+    }
+   }
+  },
+  "2026-12-28_qwen3-l-c-e10_d0.24.0_s0": {
+   "weights": "aceb0a36e9d02f2a9b695582593ca4556553cfd5cc06994f0c8ffd6c7f87b5dd",
+   "arms": {
+    "base": {
+     "ended": 925,
+     "passed": 404,
+     "languages": {
+      "en": 111,
+      "es": 101,
+      "pl": 95,
+      "uk": 97
+     },
+     "skills": {
+      "belief": 11,
+      "calendar": 1,
+      "chat": 75,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 21,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 5,
+      "measure": 8,
+      "names": 8,
+      "para_new": 89,
+      "para_seen": 35,
+      "people": 2,
+      "plan": 15,
+      "predict": 2,
+      "program": 0,
+      "relation": 5,
+      "rules": 14,
+      "science": 3,
+      "sequence": 0,
+      "space": 7,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 8,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 7,
+      "translate": 11,
+      "why": 13,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 151,
+       "total": 384,
+       "complete": 17,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "named_letter": {
+       "passed": 3,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 17
+      },
+      "fact_word": {
+       "passed": 157,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 52
+      },
+      "fact_letter": {
+       "passed": 10,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 28
+      },
+      "bare_named_word": {
+       "passed": 109,
+       "total": 192,
+       "complete": 35,
+       "scenes": 96,
+       "unchanged": 11
+      },
+      "bare_fact_word": {
+       "passed": 87,
+       "total": 192,
+       "complete": 4,
+       "scenes": 96,
+       "unchanged": 78
+      }
+     }
+    },
+    "fresh": {
+     "ended": 925,
+     "passed": 390,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 79917,
+     "inserted": 1764,
+     "instructions": 384,
+     "languages": {
+      "en": 108,
+      "es": 98,
+      "pl": 89,
+      "uk": 95
+     },
+     "skills": {
+      "belief": 10,
+      "calendar": 1,
+      "chat": 72,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 19,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 4,
+      "measure": 8,
+      "names": 8,
+      "para_new": 89,
+      "para_seen": 33,
+      "people": 2,
+      "plan": 14,
+      "predict": 0,
+      "program": 0,
+      "relation": 4,
+      "rules": 14,
+      "science": 3,
+      "sequence": 0,
+      "space": 8,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 8,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 8,
+      "translate": 7,
+      "why": 14,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 288,
+       "total": 384,
+       "complete": 45,
+       "scenes": 96,
+       "unchanged": 13
+      },
+      "named_letter": {
+       "passed": 75,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 20
+      },
+      "fact_word": {
+       "passed": 144,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 53
+      },
+      "fact_letter": {
+       "passed": 158,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 52
+      },
+      "bare_named_word": {
+       "passed": 151,
+       "total": 192,
+       "complete": 61,
+       "scenes": 96,
+       "unchanged": 4
+      },
+      "bare_fact_word": {
+       "passed": 97,
+       "total": 192,
+       "complete": 2,
+       "scenes": 96,
+       "unchanged": 91
+      }
+     }
+    },
+    "low": {
+     "ended": 925,
+     "passed": 395,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0.5,
+     "supervised": 79917,
+     "inserted": 1764,
+     "instructions": 384,
+     "languages": {
+      "en": 109,
+      "es": 101,
+      "pl": 89,
+      "uk": 96
+     },
+     "skills": {
+      "belief": 10,
+      "calendar": 1,
+      "chat": 73,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 21,
+      "holiday": 8,
+      "kinds": 8,
+      "logic": 5,
+      "measure": 8,
+      "names": 8,
+      "para_new": 88,
+      "para_seen": 33,
+      "people": 2,
+      "plan": 14,
+      "predict": 1,
+      "program": 0,
+      "relation": 4,
+      "rules": 14,
+      "science": 3,
+      "sequence": 0,
+      "space": 7,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 8,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 7,
+      "translate": 9,
+      "why": 14,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 240,
+       "total": 384,
+       "complete": 28,
+       "scenes": 96,
+       "unchanged": 19
+      },
+      "named_letter": {
+       "passed": 26,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 17
+      },
+      "fact_word": {
+       "passed": 173,
+       "total": 384,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 59
+      },
+      "fact_letter": {
+       "passed": 54,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 38
+      },
+      "bare_named_word": {
+       "passed": 143,
+       "total": 192,
+       "complete": 59,
+       "scenes": 96,
+       "unchanged": 7
+      },
+      "bare_fact_word": {
+       "passed": 89,
+       "total": 192,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 84
+      }
+     }
+    },
+    "lowreplay": {
+     "ended": 925,
+     "passed": 397,
+     "steps": 96,
+     "lr": 1.5e-05,
+     "rate": 0,
+     "supervised": 78153,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 108,
+      "es": 99,
+      "pl": 92,
+      "uk": 98
+     },
+     "skills": {
+      "belief": 11,
+      "calendar": 1,
+      "chat": 75,
+      "clock": 0,
+      "count": 13,
+      "figure": 2,
+      "grounding": 20,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 5,
+      "measure": 7,
+      "names": 8,
+      "para_new": 90,
+      "para_seen": 34,
+      "people": 2,
+      "plan": 15,
+      "predict": 0,
+      "program": 0,
+      "relation": 4,
+      "rules": 13,
+      "science": 3,
+      "sequence": 0,
+      "space": 7,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 8,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 10,
+      "time": 7,
+      "translate": 10,
+      "why": 13,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 156,
+       "total": 384,
+       "complete": 17,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "named_letter": {
+       "passed": 2,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 15
+      },
+      "fact_word": {
+       "passed": 161,
+       "total": 384,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 51
+      },
+      "fact_letter": {
+       "passed": 10,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 29
+      },
+      "bare_named_word": {
+       "passed": 111,
+       "total": 192,
+       "complete": 35,
+       "scenes": 96,
+       "unchanged": 9
+      },
+      "bare_fact_word": {
+       "passed": 86,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 79
+      }
+     }
+    },
+    "replay": {
+     "ended": 925,
+     "passed": 388,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 78153,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 109,
+      "es": 98,
+      "pl": 87,
+      "uk": 94
+     },
+     "skills": {
+      "belief": 11,
+      "calendar": 1,
+      "chat": 67,
+      "clock": 0,
+      "count": 14,
+      "figure": 2,
+      "grounding": 16,
+      "holiday": 8,
+      "kinds": 9,
+      "logic": 4,
+      "measure": 8,
+      "names": 8,
+      "para_new": 88,
+      "para_seen": 35,
+      "people": 3,
+      "plan": 14,
+      "predict": 0,
+      "program": 0,
+      "relation": 4,
+      "rules": 14,
+      "science": 3,
+      "sequence": 0,
+      "space": 7,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 7,
+      "symbolic_numbers": 2,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 9,
+      "time": 8,
+      "translate": 10,
+      "why": 14,
+      "words": 4
+     },
+     "checks": {
+      "named_word": {
+       "passed": 163,
+       "total": 384,
+       "complete": 15,
+       "scenes": 96,
+       "unchanged": 12
+      },
+      "named_letter": {
+       "passed": 6,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 15
+      },
+      "fact_word": {
+       "passed": 163,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 51
+      },
+      "fact_letter": {
+       "passed": 10,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 29
+      },
+      "bare_named_word": {
+       "passed": 113,
+       "total": 192,
+       "complete": 38,
+       "scenes": 96,
+       "unchanged": 8
+      },
+      "bare_fact_word": {
+       "passed": 86,
+       "total": 192,
+       "complete": 4,
+       "scenes": 96,
+       "unchanged": 76
+      }
+     }
+    }
+   }
+  },
+  "2026-12-28_qwen3-l-c-e10_d0.24.0_s1": {
+   "weights": "470b84555092967d6696b942f4fb05a9042a5dd281ea44b45436e104c4f6ccf6",
+   "arms": {
+    "base": {
+     "ended": 925,
+     "passed": 395,
+     "languages": {
+      "en": 116,
+      "es": 100,
+      "pl": 88,
+      "uk": 91
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 73,
+      "clock": 0,
+      "count": 15,
+      "figure": 1,
+      "grounding": 20,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 7,
+      "measure": 5,
+      "names": 6,
+      "para_new": 86,
+      "para_seen": 35,
+      "people": 4,
+      "plan": 9,
+      "predict": 3,
+      "program": 0,
+      "relation": 4,
+      "rules": 15,
+      "science": 2,
+      "sequence": 0,
+      "space": 8,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 0,
+      "symbolic_sequences": 4,
+      "talk": 1,
+      "tell": 8,
+      "thread": 12,
+      "time": 8,
+      "translate": 15,
+      "why": 19,
+      "words": 7
+     },
+     "checks": {
+      "named_word": {
+       "passed": 7,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 40
+      },
+      "named_letter": {
+       "passed": 131,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 60
+      },
+      "fact_word": {
+       "passed": 15,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 67
+      },
+      "fact_letter": {
+       "passed": 175,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 65
+      },
+      "bare_named_word": {
+       "passed": 33,
+       "total": 192,
+       "complete": 6,
+       "scenes": 96,
+       "unchanged": 51
+      },
+      "bare_fact_word": {
+       "passed": 44,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 81
+      }
+     }
+    },
+    "fresh": {
+     "ended": 925,
+     "passed": 385,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 78813,
+     "inserted": 1775,
+     "instructions": 384,
+     "languages": {
+      "en": 110,
+      "es": 91,
+      "pl": 89,
+      "uk": 95
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 72,
+      "clock": 0,
+      "count": 15,
+      "figure": 1,
+      "grounding": 21,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 7,
+      "measure": 5,
+      "names": 4,
+      "para_new": 84,
+      "para_seen": 32,
+      "people": 4,
+      "plan": 10,
+      "predict": 3,
+      "program": 0,
+      "relation": 5,
+      "rules": 14,
+      "science": 2,
+      "sequence": 0,
+      "space": 8,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 0,
+      "symbolic_sequences": 4,
+      "talk": 1,
+      "tell": 8,
+      "thread": 12,
+      "time": 8,
+      "translate": 12,
+      "why": 18,
+      "words": 7
+     },
+     "checks": {
+      "named_word": {
+       "passed": 299,
+       "total": 384,
+       "complete": 62,
+       "scenes": 96,
+       "unchanged": 6
+      },
+      "named_letter": {
+       "passed": 119,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 54
+      },
+      "fact_word": {
+       "passed": 99,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 62
+      },
+      "fact_letter": {
+       "passed": 186,
+       "total": 384,
+       "complete": 1,
+       "scenes": 96,
+       "unchanged": 83
+      },
+      "bare_named_word": {
+       "passed": 122,
+       "total": 192,
+       "complete": 51,
+       "scenes": 96,
+       "unchanged": 22
+      },
+      "bare_fact_word": {
+       "passed": 77,
+       "total": 192,
+       "complete": 3,
+       "scenes": 96,
+       "unchanged": 73
+      }
+     }
+    },
+    "replay": {
+     "ended": 925,
+     "passed": 391,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 77038,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 109,
+      "es": 100,
+      "pl": 89,
+      "uk": 93
+     },
+     "skills": {
+      "belief": 4,
+      "calendar": 1,
+      "chat": 73,
+      "clock": 0,
+      "count": 14,
+      "figure": 1,
+      "grounding": 20,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 7,
+      "measure": 5,
+      "names": 4,
+      "para_new": 87,
+      "para_seen": 34,
+      "people": 4,
+      "plan": 11,
+      "predict": 1,
+      "program": 0,
+      "relation": 6,
+      "rules": 16,
+      "science": 2,
+      "sequence": 0,
+      "space": 8,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 0,
+      "symbolic_sequences": 4,
+      "talk": 1,
+      "tell": 8,
+      "thread": 12,
+      "time": 8,
+      "translate": 12,
+      "why": 18,
+      "words": 7
+     },
+     "checks": {
+      "named_word": {
+       "passed": 7,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 34
+      },
+      "named_letter": {
+       "passed": 138,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 63
+      },
+      "fact_word": {
+       "passed": 15,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 62
+      },
+      "fact_letter": {
+       "passed": 185,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 83
+      },
+      "bare_named_word": {
+       "passed": 40,
+       "total": 192,
+       "complete": 6,
+       "scenes": 96,
+       "unchanged": 50
+      },
+      "bare_fact_word": {
+       "passed": 47,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 87
+      }
+     }
+    }
+   }
+  },
+  "2026-12-28_qwen3-l-c-e10_d0.24.0_s2": {
+   "weights": "b75461490952acdf9155f5b29c70597c7c174135c5c05d34aeee38ecfa2434ec",
+   "arms": {
+    "base": {
+     "ended": 923,
+     "passed": 394,
+     "languages": {
+      "en": 112,
+      "es": 102,
+      "pl": 78,
+      "uk": 102
+     },
+     "skills": {
+      "belief": 5,
+      "calendar": 1,
+      "chat": 76,
+      "clock": 0,
+      "count": 15,
+      "figure": 1,
+      "grounding": 20,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 6,
+      "measure": 4,
+      "names": 7,
+      "para_new": 84,
+      "para_seen": 36,
+      "people": 4,
+      "plan": 11,
+      "predict": 2,
+      "program": 0,
+      "relation": 3,
+      "rules": 15,
+      "science": 2,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 14,
+      "time": 12,
+      "translate": 11,
+      "why": 16,
+      "words": 2
+     },
+     "checks": {
+      "named_word": {
+       "passed": 21,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 52
+      },
+      "named_letter": {
+       "passed": 188,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 73
+      },
+      "fact_word": {
+       "passed": 5,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 62
+      },
+      "fact_letter": {
+       "passed": 191,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 65
+      },
+      "bare_named_word": {
+       "passed": 44,
+       "total": 192,
+       "complete": 7,
+       "scenes": 96,
+       "unchanged": 13
+      },
+      "bare_fact_word": {
+       "passed": 12,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 46
+      }
+     }
+    },
+    "fresh": {
+     "ended": 924,
+     "passed": 395,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0.5,
+     "supervised": 78804,
+     "inserted": 1763,
+     "instructions": 384,
+     "languages": {
+      "en": 106,
+      "es": 102,
+      "pl": 83,
+      "uk": 104
+     },
+     "skills": {
+      "belief": 6,
+      "calendar": 0,
+      "chat": 74,
+      "clock": 0,
+      "count": 16,
+      "figure": 1,
+      "grounding": 24,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 6,
+      "measure": 5,
+      "names": 7,
+      "para_new": 82,
+      "para_seen": 35,
+      "people": 3,
+      "plan": 9,
+      "predict": 0,
+      "program": 0,
+      "relation": 5,
+      "rules": 15,
+      "science": 2,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 8,
+      "thread": 15,
+      "time": 12,
+      "translate": 12,
+      "why": 16,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 337,
+       "total": 384,
+       "complete": 69,
+       "scenes": 96,
+       "unchanged": 2
+      },
+      "named_letter": {
+       "passed": 187,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 57
+      },
+      "fact_word": {
+       "passed": 116,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 67
+      },
+      "fact_letter": {
+       "passed": 184,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 79
+      },
+      "bare_named_word": {
+       "passed": 173,
+       "total": 192,
+       "complete": 80,
+       "scenes": 96,
+       "unchanged": 2
+      },
+      "bare_fact_word": {
+       "passed": 80,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 86
+      }
+     }
+    },
+    "replay": {
+     "ended": 925,
+     "passed": 397,
+     "steps": 96,
+     "lr": 6e-05,
+     "rate": 0,
+     "supervised": 77041,
+     "inserted": 0,
+     "instructions": 0,
+     "languages": {
+      "en": 109,
+      "es": 101,
+      "pl": 85,
+      "uk": 102
+     },
+     "skills": {
+      "belief": 6,
+      "calendar": 1,
+      "chat": 78,
+      "clock": 0,
+      "count": 14,
+      "figure": 1,
+      "grounding": 19,
+      "holiday": 7,
+      "kinds": 8,
+      "logic": 6,
+      "measure": 4,
+      "names": 8,
+      "para_new": 87,
+      "para_seen": 36,
+      "people": 3,
+      "plan": 9,
+      "predict": 0,
+      "program": 0,
+      "relation": 5,
+      "rules": 16,
+      "science": 2,
+      "sequence": 0,
+      "space": 6,
+      "symbolic_brackets": 4,
+      "symbolic_calc": 4,
+      "symbolic_numbers": 4,
+      "symbolic_sequences": 4,
+      "talk": 2,
+      "tell": 7,
+      "thread": 13,
+      "time": 12,
+      "translate": 12,
+      "why": 16,
+      "words": 3
+     },
+     "checks": {
+      "named_word": {
+       "passed": 17,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 56
+      },
+      "named_letter": {
+       "passed": 188,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 74
+      },
+      "fact_word": {
+       "passed": 8,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 66
+      },
+      "fact_letter": {
+       "passed": 187,
+       "total": 384,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 76
+      },
+      "bare_named_word": {
+       "passed": 55,
+       "total": 192,
+       "complete": 10,
+       "scenes": 96,
+       "unchanged": 8
+      },
+      "bare_fact_word": {
+       "passed": 13,
+       "total": 192,
+       "complete": 0,
+       "scenes": 96,
+       "unchanged": 39
+      }
+     }
+    }
+   }
+  }
+ }
+}

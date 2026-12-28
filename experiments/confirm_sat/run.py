@@ -28,6 +28,10 @@ def recipe(size, arm):
     cfg = read("l-c-e10" if size == "4xs" else size + "-c-e10")
     if size == "4xs":
         cfg["model"] = read("4xs")["model"]
+    if size in ("4xs", "l"):
+        # The study predates the scheduled instruction window in #475.
+        cfg["chat"].update(instruction_rate=.5, refinement=dict(
+            steps=96, batch=8, lr=6e-5, replay_per_language=2400))
     cfg["model"]["selective_values"] = arm == "sat"
     cfg["train"]["lr"] = .001 if arm == "base" else .0012
     return cfg
