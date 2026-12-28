@@ -235,6 +235,8 @@ class Draws(unittest.TestCase):
 def _masked(text: str, people: dict[int, names.Called], variants: dict[str, str]) -> str:
     """The text with each form of its people as «@», and a word next to
     one as «~»: the euphony may choose it again («Оля й», «Тарас устає»)."""
+    if not people:
+        return text  # No names to set aside. An empty regex would match between every character.
     found = sorted({form for p in people.values() for f in (p.first, p.later)
                     for form in f.values()}, key=len, reverse=True)
     found += [form[:1].upper() + form[1:] for form in found]

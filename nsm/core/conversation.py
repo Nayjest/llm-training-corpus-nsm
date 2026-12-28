@@ -49,6 +49,7 @@ from __future__ import annotations
 import random
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
+from functools import cache
 
 from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
@@ -86,14 +87,40 @@ class Conversation:
     asked: int = -1           # the wording that asks for it, then the reply's; -1: not asked
 
 
-def _topic(lang: Language, kind: str) -> list[tuple[object, str]]:
+@cache
+def _library() -> Library:
+    return Library.load()
+
+
+class _Sums:
+    """Keep the original arithmetic indexes, rendering only the sums a chat uses."""
+
+    def __init__(self, lang: Language):
+        self.lang = lang
+        self.examples = list(arithmetic.examples(lang, _library(), random.Random(0)))
+        self.rendered: dict[int, tuple[object, str]] = {}
+
+    def __len__(self) -> int:
+        return len(self.examples)
+
+    def __iter__(self) -> Iterator[tuple[object, str]]:
+        for i in range(len(self)):
+            yield self[i]
+
+    def __getitem__(self, index: int) -> tuple[object, str]:
+        if index not in self.rendered:
+            self.rendered[index] = arithmetic.told(self.lang, _library(), self.examples[index])
+        return self.rendered[index]
+
+
+def _topic(lang: Language, kind: str) -> list[tuple[object, str]] | _Sums:
     """Keep the entire pool for a topic: the draw indexes it modulo its length."""
     if kind in ("followup", "unknown"):
         # A system instruction cannot come in the middle of a chat.
         return [(r, t) for r, t in chatfacts.records(lang, kind)
                 if r.system[1] < 0 and (kind != "unknown" or r.facts)]
     if kind == "arithmetic":
-        return arithmetic.records(lang, Library.load(), random.Random(0))
+        return _Sums(lang)
     if kind == "meaning":
         # a card's own definition: a deeper one is said at a level of its own,
         # which the card alone does not tell (`concepts.conversation_ids`)
@@ -106,7 +133,8 @@ def _topic(lang: Language, kind: str) -> list[tuple[object, str]]:
 
 
 def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
-    return {kind: _topic(lang, kind) for kind in TOPICS}
+    """Materialize the full lists for callers that ask for all topics."""
+    return {kind: list(_topic(lang, kind)) for kind in TOPICS}
 
 
 def _draw(rng: random.Random) -> Conversation:
@@ -144,15 +172,27 @@ def _draw(rng: random.Random) -> Conversation:
                         recall=recall, recall_wording=wording, switch=switch, other=other, asked=asked)
 
 
+def _draws() -> Iterator[Conversation]:
+    for i in range(RECORDS):
+        yield _draw(random.Random(f"conversation:{i}"))
+
+
 def made() -> list[Conversation]:
-    return [_draw(random.Random(f"conversation:{i}")) for i in range(RECORDS)]
+    return list(_draws())
 
 
 def parts(lang: Language, c: Conversation, drawn: dict | None = None,
-          start: int = 0) -> list[tuple[str, object, str]]:
-    """Each topic's type, record and text, as its own type tells it."""
-    drawn = drawn or topics(lang)
-    return [(kind, *drawn[kind][at % len(drawn[kind])]) for kind, at in c.topics[start:]]
+          start: int = 0, stop: int | None = None) -> list[tuple[str, object, str]]:
+    """Build a topic's pool only when the requested turns first need it."""
+    if drawn is None:
+        drawn = {}
+    found = []
+    for kind, at in c.topics[start:stop]:
+        if kind not in drawn:
+            drawn[kind] = _topic(lang, kind)
+        pool = drawn[kind]
+        found.append((kind, *pool[at % len(pool)]))
+    return found
 
 
 def other(lang: Language, c: Conversation) -> Language:
@@ -198,18 +238,23 @@ def asking(lang: Language, c: Conversation) -> list[str]:
 
 
 def render(lang: Language, c: Conversation, drawn: dict | None = None) -> str:
+    return _record(lang, c, drawn)[1]
+
+
+def _record(lang: Language, c: Conversation, drawn: dict | None) -> tuple[Conversation, str]:
+    """Use the same selected turns for the text and the concepts it says."""
+    mine = parts(lang, c, drawn, stop=c.switch or None)
+    theirs = switched(lang, c)
+    said = tuple((kind, r) for kind, r, _ in mine) + tuple((kind, r) for kind, r, *_ in theirs)
+    told = [text for _, _, text in mine] + [text for *_, text in theirs]
     lines = chatfacts.hello_lines(lang, c.opening) if c.opening else []
-    told = [text for _, _, text in parts(lang, c, drawn)]
-    last = lang
-    if c.switch:
-        last = other(lang, c)
-        told = told[:c.switch] + [text for *_, text in switched(lang, c)]
+    last = other(lang, c) if c.switch else lang
     asked = "\n".join(told[:c.switch]).split("\n") if c.switch and c.asked >= 0 else []
     body = "\n".join(told).split("\n")
     shown = asked + asking(lang, c) + body[len(asked):] if asked else body
     lines += shown + (recalled(last, c.recall, c.recall_wording, body) if c.recall else [])
     lines += chatfacts.closing_lines(last, c.closing) if c.closing else []
-    return "\n".join(lines)
+    return replace(c, said=said), "\n".join(lines)
 
 
 def recalled(lang: Language, kind: str, wording: int, before: list[str]) -> list[str]:
@@ -249,11 +294,9 @@ def quoted(lang: Language, reply: str, q: str, last: str) -> str:
 def iter_records(lang: Language) -> Iterator[tuple[Conversation, str]]:
     """Each conversation with the records it told in this language, for
     what it says (`concepts.conversation_ids`), and its text."""
-    drawn = topics(lang)
-    for c in made():
-        said = (tuple((kind, r) for kind, r, _ in parts(lang, c, drawn))[:c.switch or None]
-                + tuple((kind, r) for kind, r, *_ in switched(lang, c)))
-        yield replace(c, said=said), render(lang, c, drawn)
+    drawn: dict = {}
+    for c in _draws():
+        yield _record(lang, c, drawn)
 
 
 def records(lang: Language) -> list[tuple[Conversation, str]]:

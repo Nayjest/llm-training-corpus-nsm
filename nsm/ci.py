@@ -41,18 +41,22 @@ TOGETHER = ("nsm.test_edges", "nsm.test_names")
 # New tests wait by default, even if they need no entry in SECONDS.
 EARLY = {"nsm.test_translate", "nsm.test_levels", "nsm.test_episode", "nsm.test_language",
          "nsm.test_conversation", "nsm.test_forms", "nsm.test_people", "nsm.test_mind",
-         "nsm.test_symbolic", "nsm.test_names"}
-# seconds of the longer steps on a GitHub runner; any other counts as SHORT
+         "nsm.test_symbolic", "nsm.test_names", "nsm.test_edges", "nsm.test_relation",
+         "nsm.test_propername", "nsm.test_estimate", "nsm.test_meaning", "nsm.test_logic"}
+# Approximate seconds with four workers, from the last three PRs (#456–458)
+# and the local speedup for prefix checks. Other steps count as SHORT.
 SECONDS = {
-    f"unittest {' '.join(TOGETHER)}": 89, "unittest nsm.test_translate": 82,
-    "unittest explorer.test_app": 53, DRAW: 30,
-    "unittest nsm.test_levels": 43, "unittest nsm.test_language": 30,
-    "unittest nsm.test_episode": 32, "unittest nsm.concepts.test_concepts": 26,
-    "unittest nsm.test_people": 22, "unittest nsm.test_mind": 21, "unittest nsm.test_chat": 20,
-    "unittest nsm.test_conversation": 20, "unittest nsm.test_forms": 19,
-    "unittest nsm.test_symbolic": 17, "audit": 13,
-    "unittest nsm.test_estimate": 13, "unittest nsm.test_relation": 13,
-    "unittest nsm.test_propername": 12, "unittest nsm.test_docs": 10,
+    f"unittest {' '.join(TOGETHER)}": 98, "unittest nsm.test_translate": 81,
+    "unittest explorer.test_app": 76, "unittest nsm.test_levels": 67,
+    "unittest nsm.test_people": 44, "unittest nsm.test_language": 37,
+    "unittest nsm.test_mind": 37, "unittest nsm.test_episode": 34,
+    "unittest nsm.test_conversation": 34, "unittest nsm.test_symbolic": 29,
+    "unittest nsm.test_chat": 25, "unittest nsm.test_relation": 25, DRAW: 22,
+    "unittest nsm.concepts.test_concepts": 21, "unittest nsm.test_meaning": 16,
+    "unittest nsm.test_forms": 15, "audit": 15, "unittest nsm.test_estimate": 14,
+    "unittest nsm.test_propername": 13, "unittest nsm.test_docs": 12,
+    "unittest nsm.test_game": 12, "unittest nsm.test_spelling": 9,
+    "unittest nsm.test_known": 9, "unittest nsm.test_typos": 8,
 }
 SHORT = 4
 
@@ -127,9 +131,8 @@ def one(step: Step) -> bool:
 
 
 def independent(step: Step) -> bool:
-    """The edge tests also read the published splits on a release PR."""
-    early = EARLY | {"nsm.test_edges"} if os.environ.get("NSM_RELEASE_PENDING") == "1" else EARLY
-    return step.args[:1] == ["unittest"] and len(step.args) > 1 and early.issuperset(step.args[1:])
+    """Only generator tests can start before the published splits arrive."""
+    return step.args[:1] == ["unittest"] and len(step.args) > 1 and EARLY.issuperset(step.args[1:])
 
 
 def fetch_datasets() -> None:

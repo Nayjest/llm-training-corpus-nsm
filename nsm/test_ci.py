@@ -7,7 +7,6 @@ cards is in the shard that draws them and starts after it.
 
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 import threading
@@ -120,12 +119,11 @@ class Run(unittest.TestCase):
                 ci.run(ci.for_changes(["README.md"]), 2, sparse=True)
             run.assert_not_called()
 
-    def test_edge_checks_wait_for_a_release(self):
+    def test_only_the_committed_edge_checks_wait_for_datasets(self):
         group = Step("prefixes", ["unittest", *ci.TOGETHER])
-        for flag, early in (("1", True), ("", False)):
-            with mock.patch.dict(os.environ, NSM_RELEASE_PENDING=flag):
-                self.assertEqual(ci.independent(group), early)
-                self.assertFalse(ci.independent(Step("mixed", [*group.args, "nsm.test_chat"])))
+        self.assertTrue(ci.independent(group))
+        self.assertFalse(ci.independent(Step("release", ["unittest", "nsm.test_release"])))
+        self.assertFalse(ci.independent(Step("mixed", [*group.args, "nsm.test_chat"])))
 
 
 if __name__ == "__main__":

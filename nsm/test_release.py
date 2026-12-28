@@ -6,20 +6,50 @@ name, never by the order of a set. And `probe` holds what the text
 shows, not what the scene had: a record that never says the held-out
 thing stays in train. Records come in level order, a level's
 definitions first, and `records.yaml` keeps a word a word for any YAML
-reader.
+reader. Read the committed splits and check their record boundaries
+once a release is available.
 """
 
 from __future__ import annotations
 
+import os
 import random
 import unittest
 from types import SimpleNamespace
 
 from nsm import coverage, release
-from nsm.core import names, yamlio
+from nsm.core import corpus, names, yamlio
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from nsm.core.story import Concept, Entity, Prop
+from nsm.test_edges import edged, named
+
+RELEASE_PENDING = os.environ.get("NSM_RELEASE_PENDING") == "1"
+PARTS = ("train", "valid", "probe")
+
+
+@unittest.skipIf(RELEASE_PENDING, "the release comes in a pull request of its own")
+class Committed(unittest.TestCase):
+
+    def test_records(self):
+        found = [f"{code} {item.type} {item.word}: {item.text!r}"
+                 for code in Language.available()
+                 for item in corpus.load(release.OUT / code / "records.yaml")
+                 if edged(item.text)]
+        if found:
+            self.fail(named(found))
+
+    def test_one_blank_line_between_records(self):
+        found = []
+        for code in Language.available():
+            for part in PARTS:
+                text = (release.OUT / code / f"{part}.txt").read_text(encoding="utf-8")
+                if not text.endswith("\n"):
+                    found.append(f"{code}/{part}.txt: no line break at the end")
+                found += [f"{code}/{part}.txt: {record!r}"
+                          for record in text[:-1].split("\n\n") if edged(record)]
+        if found:
+            self.fail(named(found))
 
 
 class TiesByName(unittest.TestCase):

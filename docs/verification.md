@@ -96,8 +96,9 @@ language and conversation tests check bilingual stories and chats.
 
 CI checks out the version files first. With `--fetch-datasets` it adds
 the language folders to the sparse checkout while the generator tests
-listed in `EARLY` run. The edge tests can also start early when a release
-is pending. All other checks wait for the data, including new modules.
+listed in `EARLY` run. The generated examples can be checked immediately.
+`nsm.test_release` checks the committed record boundaries after checkout
+on release PRs. All other checks wait for the data, including new modules.
 Local runs use the existing checkout.
 
 `nsm.diff` makes a fixed sample twice, in this checkout and in the other
@@ -225,11 +226,11 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | Module | What it tests | Tests |
 |---|---|---:|
 | `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
-| `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
-| `nsm.test_edges` | no record starts or ends with a space or a line break: four of every type built in every language, and the committed datasets | 3 |
+| `nsm.test_release` | stable release tables, held-out records, level order and record boundaries in the committed datasets | 17 |
+| `nsm.test_edges` | no leading or trailing whitespace in four generated records of every type in every language | 1 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text, including when names are replaced by markers and restored | 36 |
 | `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
-| `nsm.test_conversation` | topics, recall and requests to switch languages | 8 |
+| `nsm.test_conversation` | topic selection, sampling, recall and requests to switch languages | 9 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers, the Graph pages with what they explain | 14 |

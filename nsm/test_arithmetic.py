@@ -14,7 +14,7 @@ import unittest
 from collections import Counter
 from unittest import mock
 
-from nsm.core import arithmetic
+from nsm.core import arithmetic, conversation
 from nsm.core.realize import Language
 from nsm.core.story import Library
 
@@ -59,6 +59,13 @@ class Written(unittest.TestCase):
         with mock.patch.object(arithmetic, "written") as written:
             self.assertEqual(arithmetic.records(lang, library, random.Random(0), 4), said[:4])
             written.assert_not_called()
+        # A chat can index all three sections and repeat a draw after wrapping.
+        with mock.patch.object(arithmetic, "told", wraps=arithmetic.told) as told:
+            at = (0, len(words), len(said) - 1, len(said))
+            chat = conversation.Conversation(tuple(("arithmetic", i) for i in at))
+            parts = conversation.parts(lang, chat)
+            self.assertEqual([(r, t) for _, r, t in parts], [said[i % len(said)] for i in at])
+            self.assertEqual(told.call_count, 3)
 
     def test_steps_come_first_and_add_up(self) -> None:
         lang = Language.load("uk")

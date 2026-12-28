@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import random
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from nsm.core import together
@@ -253,19 +254,27 @@ def _draw(rng: random.Random, kind: str, given: dict[bool, Counter]) -> Record:
     return Record(kind, r.rule, r.people, premises, r.facts, tuple(asked))
 
 
-def made() -> list[Record]:
+def _draws() -> Iterator[Record]:
     """RECORDS of each kind, the answers of each kind, to questions of
     a person and of everyone apart, as even as its statements let them
     be."""
-    out = []
     for kind in KINDS:
         given = {True: Counter(), False: Counter()}
-        out += [_draw(random.Random(f"logic:{kind}:{i}"), kind, given) for i in range(RECORDS)]
-    return out
+        for i in range(RECORDS):
+            yield _draw(random.Random(f"logic:{kind}:{i}"), kind, given)
+
+
+def made() -> list[Record]:
+    return list(_draws())
+
+
+def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:
+    for r in _draws():
+        yield r, render(lang, r)
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    return list(iter_records(lang))
 
 
 # --- the text -------------------------------------------------------------

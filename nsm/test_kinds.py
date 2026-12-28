@@ -15,7 +15,7 @@ from unittest import mock
 
 from nsm import concepts, release, validate
 from nsm.__main__ import one_pass
-from nsm.core import kinds, propername, symbolic, translate
+from nsm.core import game, kinds, logic, propername, spelling, symbolic, translate
 from nsm.core.realize import Language
 
 
@@ -43,10 +43,12 @@ class Kinds(unittest.TestCase):
 
     def test_sample_stops_before_the_next_record(self):
         lang = Language.load("en")
-        with mock.patch.object(symbolic, "render", wraps=symbolic.render) as render:
-            sample = one_pass("symbolic", lang, 4)
-            self.assertEqual(render.call_count, 4)
-        self.assertEqual(len(sample), 4)
+        for module in (symbolic, logic, game, spelling):
+            kind = module.__name__.split(".")[-1]
+            with self.subTest(kind=kind), mock.patch.object(module, "render", wraps=module.render) as render:
+                sample = one_pass(kind, lang, 4)
+                self.assertEqual(render.call_count, 4)
+                self.assertEqual(len(sample), 4)
 
     def test_sample_crosses_from_scenes_to_words_in_order(self):
         lang = Language.load("en")
