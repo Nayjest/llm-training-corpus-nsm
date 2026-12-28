@@ -125,6 +125,9 @@ FULL_MODS = ("full", "cap", *COUNTED)
 SPOTS = ("at", "to", "from")
 
 
+_FIRST: dict[int, tuple] = {}     # a language's id → it, and it with its first wordings
+
+
 def capitalized(text: str) -> str:
     if text[:1] in MARKS and text:      # past the word-order marks (`_ordered`)
         at = next((i for i, c in enumerate(text) if c not in MARKS), len(text))
@@ -374,6 +377,17 @@ class Language:
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
+
+    def first_wordings(self) -> Language:
+        """The language whose main questions take their first wording only
+        (`_form`): for records that keep to a lexicon's layer, the
+        dictionary's, where a lead-in like «Можеш пояснити, …» would say a
+        word above it. One per language, so its memo serves every record."""
+        if id(self) not in _FIRST:
+            asked = {k: v[0] if isinstance(v, list) and not k.endswith("_bare") else v
+                     for k, v in self.questions.items()}
+            _FIRST[id(self)] = (self, replace(self, questions=asked, _memo={}))
+        return _FIRST[id(self)][1]
 
     def with_held_names(self) -> Language:
         """The language whose records' people are given the held-out
