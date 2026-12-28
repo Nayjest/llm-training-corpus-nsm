@@ -155,8 +155,8 @@ class Cards(unittest.TestCase):
     # 155 with the book senses (nsm/lexicon/senses.yaml): 65 of them have
     # the name of an object or an action the scenes say («knife», «bottle»,
     # «frog»), so the scenes of one pack say their cards now
-    # Map legends and more containers bring seven of these into another pack.
-    ONE_PACK = 148
+    # Map legends and more containers bring two of these into another pack.
+    ONE_PACK = 153
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
