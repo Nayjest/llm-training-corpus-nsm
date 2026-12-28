@@ -3144,13 +3144,13 @@
     # what keeps «es verdad que»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:no|nunca|nadie|nada|ningún|ninguna|ninguno|tampoco|cuando|y|e)\b"
   questions:
-    why: ¿Por qué {clause}?
-    where: ¿Dónde está {theme}?
-    who: ¿Quién {rest}?
-    yesno: ¿Es verdad que {clause}?
+    why: ["¿Por qué {clause}?", "¿Por qué motivo {clause}?", "¿Tienes idea de por qué {clause}?", "Me pregunto por qué {clause}.", "Recuérdame por qué {clause}."]
+    where: ["¿Dónde está {theme}?", "¿Dónde está {theme} en este momento?", "¿Dónde se encuentra {theme}?", "¿Tienes idea de dónde está {theme}?", "Me pregunto dónde está {theme}.", "Recuérdame dónde está {theme}."]
+    who: ["¿Quién {rest}?", "Por cierto, ¿quién {rest}?", "¿Tienes idea de quién {rest}?", "Me pregunto quién {rest}.", "Recuérdame quién {rest}."]
+    yesno: ["¿Es verdad que {clause}?", "¿Es cierto que {clause}?", "¿Es realmente cierto que {clause}?", "¿Se puede decir que {clause}?", "¿Dirías que {clause}?"]
     # half the yes-no questions ask the clause itself: «¿Ana le dio una pera a Tomás?»
     yesno_direct: "¿{clause}?"
-    feel: ¿Cómo se siente {who}?
+    feel: ["¿Cómo se siente {who}?", "¿Cómo se siente {who} en este momento?", "¿Cómo se encuentra {who}?", "¿Tienes idea de cómo se siente {who}?", "Me pregunto cómo se siente {who}."]
     why_feel: ¿Por qué {who} se siente {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3160,7 +3160,8 @@
     when_bare: ["¿Cuándo?", "¿Y cuándo fue?"]
     purpose_bare: ["¿Para qué?", "¿Y para qué?"]
     where_bare: "¿Y {theme}?"
-    how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
+    # «Cuántas» is capitalized in `agree`, so every wording begins with it
+    how_many: ["¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} en este momento?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} exactamente?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}, por cierto?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}? Recuérdamelo."]
     how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?
     more: ¿Quién tiene más {theme:pl:kind}, {holder:nom} o {other:nom}?
     which: ¿Qué {theme:nom:kind} tiene {holder:nom}?
@@ -3171,7 +3172,7 @@
     order: "¿Qué pasó primero: {first} o {second}?"
     next: "{clause}. ¿Qué pasó después?"
     first: ¿Quién tenía {theme:obj} al principio?
-    what: "¿Qué hay {place:at}?"
+    what: ["¿Qué hay {place:at}?", "¿Qué hay {place:at} en este momento?", "¿Tienes idea de qué hay {place:at}?", "Por cierto, ¿qué hay {place:at}?", "Recuérdame qué hay {place:at}."]
     greeted: ¿Quién saludó primero?
     # «¿Quién es la hermana de Juan? — María.»: a question of its own for a kinship
     who_be_sibling: "¿Quién es {A:the_sibling:agent} de {other:obj}?"
@@ -4238,3 +4239,22 @@
       scenes:
         - Publicamos los resultados y cada paso de la prueba para que otros pudieran repetirla.
         - Compartimos los recuentos originales y los cálculos para que cualquiera pudiera comprobar nuestra conclusión.
+  pretend:
+    # a fact of the world turned around in a game or a tale (core/pretend.py):
+    # `stories` — how the text opens and how a question names it
+    stories:
+      - {tell: "En un juego que inventaron los niños,", in: "en este juego"}
+      - {tell: "En un cuento que contó la abuela,", in: "en este cuento"}
+      - {tell: "Los niños jugaban y decidieron que", in: "en su juego"}
+    # the text goes through the euphony, «del Reino Unido»; a question does
+    # not, so it never says «de {country}»
+    said:
+      capital: ["{tell} la capital de {country} era {city}."]
+      continent: ["{tell} {city} estaba {continent:in}."]
+      language: ["{tell} {city:in} se hablaba {language}."]
+    ask:
+      capital: ["¿Qué capital tenía {country} {story}?", "{story}, ¿qué capital tenía {country}?"]
+      continent: ["¿En qué continente estaba {city} {story}?", "¿Dónde estaba {city} {story}?"]
+      language: ["¿Qué idioma se hablaba {city:in} {story}?", "¿Qué idioma hablaba la gente {city:in} {story}?"]
+    # the turn to the world, answered as the bare question is
+    real: ["¿Y en realidad?", "¿Y en la vida real?", "¿Y en el mundo real?"]

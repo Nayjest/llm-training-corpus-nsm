@@ -734,6 +734,12 @@ KNOWN_IDS = {"capital": {"geography:capital"}, "capital_of": {"geography:capital
              "elsewhere": {"geography:capital", "known:none"}, "now": {"known:now", "known:none"}}
 
 
+def pretend_ids(r) -> set[str]:
+    """What a fact turned around in a game says: the geography fact,
+    and that the text's world is not the real one."""
+    return KNOWN_IDS[r.rel] | {"chat:pretend"}
+
+
 def known_ids(r) -> set[str]:
     """What a question with no text says: the geography fact it asks —
     offered for a yes or no, or followed up with another — or that it is
@@ -1168,5 +1174,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
-       "conversation": conversation_ids, "translate": translate_ids,
+       "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids,
        "application": application_ids}

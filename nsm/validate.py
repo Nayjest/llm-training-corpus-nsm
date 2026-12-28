@@ -305,6 +305,7 @@ from nsm.core import about as about_records
 from nsm.core import typos
 from nsm.core import conversation as conversation_records
 from nsm.core import translate as translate_records
+from nsm.core import pretend as pretend_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -886,8 +887,10 @@ def _bare_follows(lang: Language, out: str) -> bool:
     follows and its answer, in whatever form the record is laid out:
     «Чому?» after «how does X feel», «А потім?» and «А коли?» after «what
     happened next» or «А потім?», «А книжка?» after a «where»."""
-    def pattern(template: str, slot: str) -> re.Pattern:
-        return re.compile("> " + re.escape(template).replace(re.escape(slot), ".+"))
+    def pattern(found: str | list[str], slot: str) -> re.Pattern:
+        """Any of a form's wordings (`Language._form`), its slot anything."""
+        return re.compile("(?:" + "|".join("> " + re.escape(t).replace(re.escape(slot), ".+")
+                                           for t in ([found] if isinstance(found, str) else found)) + ")")
 
     def listed(found) -> set[str]:
         return {f"> {v}" for v in ([found] if isinstance(found, str) else found)}
@@ -4987,6 +4990,47 @@ def worded_back(lang: Language, t, text: str, where: str) -> list[str]:
             else [f"{where}: «{lines[0]}» answered «{lines[1]}», not «{expect[2:]}»"])
 
 
+def pretends(lang: Language) -> list[str]:
+    """Read each record of a fact turned around (core/pretend.py) back
+    from its five lines. The question is found among every one the
+    grammar asks of every fact of every place, and names the fact and the
+    place; the text is the frame saying that fact of that place with one
+    value, which must not be the world's; the question about the text is
+    answered with that value, the turn to the world is one of the
+    grammar's, and it is answered with the world's value as `known`
+    answers it."""
+    P = pretend_records
+    if not lang.pretend:
+        return []
+    frames, asks = range(len(lang.pretend["stories"])), range(max(map(len, lang.pretend["ask"].values())))
+    asked: dict[str, tuple[str, str]] = {}
+    for rel in P.RELS:
+        for key in known_records.keys(rel):
+            for f in frames:
+                for n in asks:
+                    asked.setdefault(P.asked(lang, P.Pretend(rel, key, "", f, n, 0, "")), (rel, key))
+    found = []
+    for r, text in records_of(P, lang):
+        lines = text.split("\n")
+        where = f"pretend {r.draw}"
+        if len(lines) != 5 or (lines[1][2:] not in asked):
+            found.append(f"{where}: not a text, a question the grammar asks and two answers")
+            continue
+        rel, key = asked[lines[1][2:]]
+        values = [v for v in known_records.values(rel) for f in frames
+                  if P.stated(lang, P.Pretend(rel, key, v, f, 0, 0, "")) == lines[0]]
+        right = known_records.value(rel, key)
+        if len(set(values)) != 1 or values[0] == right:
+            found.append(f"{where}: the text says {sorted(set(values))} of {key}, not one value other than the world's")
+            continue
+        if lines[2] != f"< {P.answered(lang, rel, values[0])}":
+            found.append(f"{where}: the question about the text is answered otherwise: «{lines[2]}»")
+        if lines[3][2:] not in known_records.variant_list(lang.pretend["real"]) or \
+                lines[4] != f"< {known_records.said(lang, rel, key)}":
+            found.append(f"{where}: the turn to the world is not answered with the world's value: «{lines[4]}»")
+    return found
+
+
 def conversing(lang: Language) -> list[str]:
     """Split each conversation (core/conversation.py) back into its parts:
     a greeting and its reply, if any, among every one `hello` can say;
@@ -5087,6 +5131,7 @@ CHECKS = {
     "about": by_lang(abouts),
     "conversation": by_lang(conversing),
     "translate": by_lang(translations),
+    "pretend": by_lang(pretends),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),

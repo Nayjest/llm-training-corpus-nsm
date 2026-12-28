@@ -125,6 +125,9 @@ FULL_MODS = ("full", "cap", *COUNTED)
 SPOTS = ("at", "to", "from")
 
 
+_FIRST: dict[int, tuple] = {}     # a language's id → it, and it with its first wordings
+
+
 def capitalized(text: str) -> str:
     if text[:1] in MARKS and text:      # past the word-order marks (`_ordered`)
         at = next((i for i, c in enumerate(text) if c not in MARKS), len(text))
@@ -262,6 +265,7 @@ class Language:
     # records with two languages (core/translate.py): each language as this one names it,
     # the requests, and how its names are written in Latin letters
     translate: dict = field(default_factory=dict)
+    pretend: dict = field(default_factory=dict)      # a fact turned around in a game (core/pretend.py)
     # a conversation (core/conversation.py) says nothing of its own: its
     # parts are other types' records, its greeting and closer `hello`'s
     conversation: dict = field(default_factory=dict)
@@ -365,6 +369,7 @@ class Language:
                    hello=grammar.get("hello", {}), known=grammar.get("known", {}),
                    about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),
                    translate=grammar.get("translate", {}),
+                   pretend=grammar.get("pretend", {}),
                    plural_rules=grammar.get("plural", []),
                    stem_cut=grammar.get("stem_cut", 2),
                    v2=grammar.get("word_order") == "v2")
@@ -372,6 +377,17 @@ class Language:
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
+
+    def first_wordings(self) -> Language:
+        """The language whose main questions take their first wording only
+        (`_form`): for records that keep to a lexicon's layer, the
+        dictionary's, where a lead-in like «Можеш пояснити, …» would say a
+        word above it. One per language, so its memo serves every record."""
+        if id(self) not in _FIRST:
+            asked = {k: v[0] if isinstance(v, list) and not k.endswith("_bare") else v
+                     for k, v in self.questions.items()}
+            _FIRST[id(self)] = (self, replace(self, questions=asked, _memo={}))
+        return _FIRST[id(self)][1]
 
     def with_held_names(self) -> Language:
         """The language whose records' people are given the held-out
@@ -1752,10 +1768,21 @@ class Language:
     def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
         """A question around a clause: `{clause}` as the text said it,
         `{ask}` in question order."""
-        frame = self.questions[key]
+        frame = self._form(key, prop)
         if "{ask}" in frame:
-            return frame.format(ask=self._asked(prop, told))
-        return frame.format(clause=self._clause(prop, told))
+            return capitalized(frame.format(ask=self._asked(prop, told)))
+        return capitalized(frame.format(clause=self._clause(prop, told)))
+
+    def _form(self, key: str, about: Prop) -> str:
+        """A question's wording: the grammar's one, or of its variants
+        the one drawn by the question's key and what it asks about, so a
+        question is worded the same way every time it is asked, and the
+        records ask it in every wording the grammar has («Де книжка?»,
+        «Скажи, де книжка.», «А де зараз книжка?»)."""
+        found = self.questions[key]
+        if isinstance(found, str):
+            return found
+        return found[zlib.crc32(f"{key}:{about!r}".encode("utf-8")) % len(found)]
 
     def question(self, q: Question, told: dict[int, str] | None = None,
                  salt: str = "", fresh: dict[int, frozenset[str]] | None = None
@@ -1840,14 +1867,14 @@ class Language:
                           holder=self.noun(q.entity, self.answers["at_case"]),
                           cl=self.pronoun(theme, "cl")))
             asked = "where_bare" if q.bare else "where"     # «А книжка?» after «Де квітка?»
-            return (self.questions[asked].format(theme=self.noun(theme, "nom")),
+            return (capitalized(self._form(asked, q.about).format(theme=self.noun(theme, "nom"))),
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
             key = "how_many_at" if "place" in q.about.args else "how_many"
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
-            return (self._fill(self.questions[key], q.about, state=None, asked=True),
+            return (capitalized(self._fill(self._form(key, q.about), q.about, state=None, asked=True)),
                     capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
@@ -1899,7 +1926,7 @@ class Language:
                         self._told_as(q.other, told), q.other, state=None, asked=True,
                         fresh=self._first(fresh, q.other, q.about)))))
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
-            return (self._fill(self.questions["what"], q.about, state=None, asked=True),
+            return (capitalized(self._fill(self._form("what", q.about), q.about, state=None, asked=True)),
                     capitalized(self._fill(self.answers["what"], q.about, state=None, asked=True)) + ".")
         if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
             return (self._fill(self.questions["first"], q.about, state=None, asked=True),
@@ -1915,7 +1942,7 @@ class Language:
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)*\}", "",
                        self._told_as(q.about, told)), headless, state=None, asked=True)
-            return (self.questions["who"].format(rest=without_subject),
+            return (capitalized(self._form("who", q.about).format(rest=without_subject)),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
             return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
@@ -1926,7 +1953,8 @@ class Language:
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         who = q.about.arg("experiencer")
-        return (self.questions["feel"].format(who=self.noun(who, "nom")), self._feeling(q, told))
+        return (capitalized(self._form("feel", q.about).format(who=self.noun(who, "nom"))),
+                self._feeling(q, told))
 
     def _feeling(self, q: Question, told: dict[int, str] | None = None) -> str:
         """The feeling a story named, by the verb its wording said it

@@ -49,8 +49,10 @@ def definition_rule(lex: Lexicon, library: Library, lang: Language,
     scene = examples.scene_for(word, rng, consequences=True)
     if scene is None:
         return "", 0
+    # the questions in their first wording: a lead-in may say a word above
+    # the dictionary's layer
     return (f"Слово «{word.lemma}» означає {word.rule}. "
-            + lang.render(scene, rng=random.Random(rng.getrandbits(64))),
+            + lang.first_wordings().render(scene, rng=random.Random(rng.getrandbits(64))),
             level_of(world_ids(scene)))
 
 
