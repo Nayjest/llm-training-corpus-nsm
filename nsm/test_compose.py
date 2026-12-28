@@ -42,7 +42,7 @@ class Compose(unittest.TestCase):
         for code, lang in self.langs.items():
             with self.subTest(lang=code):
                 more = lang.compose["more"]
-                self.assertTrue({"join_so", "join_because", "link_but"} <= set(more), code)
+                self.assertTrue({"join_so", "link_but", "link_so"} <= set(more), code)
                 self.assertTrue({"since", "since_state"} & set(more), code)
                 self.assertTrue(lang.compose["reported"], code)
                 if code not in ("de", "fr"):
