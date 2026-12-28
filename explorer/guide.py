@@ -1,0 +1,80 @@
+"""Read-only views of the repository beyond the generated corpus."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+import yaml
+
+from explorer.reference import doc_url
+
+ROOT = Path(__file__).resolve().parents[1]
+FEATURED = ("pretend", "conversation", "translate", "symbolic", "application",
+            "words", "episode", "meaning", "calendar", "spelling")
+SECTIONS = {
+    "dictionary-records-ukrainian": ("newword", "define", "defrule", "compare", "name"),
+    "chat-kinds-unknown-follow-ups-forms-hello": ("unknown", "followup", "form", "hello"),
+    "questions-with-no-text": ("known",), "what-it-knows-of-a-thing": ("about",),
+    "translation": ("translate",), "definitions": ("meaning",), "explanations": ("explain",),
+    "proper-names": ("propername",), "predictions": ("predict",),
+}
+
+
+@cache
+def type_doc(kind: str) -> str:
+    if kind == "symbolic":
+        return doc_url("docs/symbolic.md")
+    for section, kinds in SECTIONS.items():
+        if kind in kinds:
+            break
+    else:
+        section = kind + "s" if kind in ("shape", "relation", "sequence", "mind", "episode",
+                                         "figure", "game", "program", "application", "talk",
+                                         "conversation") else kind
+    return doc_url("docs/records.md#" + section)
+
+
+@cache
+def case_languages() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "bench/cases").glob("*.yaml"))
+
+
+@cache
+def cases(lang: str) -> list[dict]:
+    # bench/run.py also uses safe_load. No inference backend or credentials needed.
+    if lang not in case_languages():
+        return []
+    return yaml.safe_load((ROOT / "bench/cases" / f"{lang}.yaml").read_text(encoding="utf-8"))
+
+
+def benchmarks(lang: str, skill: str, kind: str) -> dict:
+    rows = cases(lang)
+    return dict(available=case_languages(), counts=Counter(r["skill"] for r in rows),
+                rows=[r for r in rows if (not skill or r["skill"] == skill)
+                      and (not kind or kind in r["related"])])
+
+
+@cache
+def runs() -> list[dict]:
+    result = []
+    for path in sorted((ROOT / "training/runs").glob("*/run.json"), reverse=True):
+        if path.parent.name.startswith("_"):
+            continue
+        run = json.loads(path.read_text(encoding="utf-8"))
+        if run.get("status") != "done" or run.get("smoke") or not run.get("result"):
+            continue
+        result.append(dict(name=run["id"], model=run["config"]["name"], seed=run["seed"],
+                           version=run["dataset"]["version"], parameters=run["parameters"]["total"],
+                           steps=run["steps"], scores=run["result"], config=run["config"]))
+    return result
+
+
+def training(version: str, model: str) -> dict:
+    versions = sorted({r["version"] for r in runs()},
+                      key=lambda v: tuple(map(int, v.split("."))), reverse=True)
+    return dict(versions=versions, models=sorted({r["model"] for r in runs()}),
+                rows=[r for r in runs() if (not version or version == r["version"])
+                      and (not model or model == r["model"])])

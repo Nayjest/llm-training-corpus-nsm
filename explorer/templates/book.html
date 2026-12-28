@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_guide.html" import books_nav %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block body %}
+<main class="wrap">
+  {{ books_nav() }}
+  <div class="actions">
+    <a class="set {{ book.distribution }}" href="/books?group={{ book.distribution }}">{{ groups[book.distribution] }}</a>
+    <a href="/books?lang={{ book.language }}">{{ book.language|upper }}</a>
+    {% if book.publication_year %}<span>{{ book.publication_year }}</span>{% endif %}
+    {% if book.clean_path %}<span>{{ "{:,}".format(book.words) }} words</span>{% endif %}
+  </div>
+  <h1>{{ book.title }}</h1>
+  <p class="intro">{{ book.author or "Unknown author" }}{% if book.translator %} · Translated by {{ book.translator }}{% endif %}</p>
+  <p>Selection · {{ book.selection_reason }}</p>
+  <div class="actions">
+    {% if book.source_url %}<a href="{{ book.source_url }}">{{ book.source or "Source edition" }} ↗</a>{% endif %}
+    {% if book.license_url %}<a href="{{ book.license_url }}">{{ book.license }} ↗</a>{% else %}{{ book.license }}{% endif %}
+  </div>
+  {% if others %}
+  <h2>Other editions of this work</h2>
+  <ul>{% for r in others %}<li><a href="/books/{{ r.document_id|urlencode }}">{{ r.title }}</a>
+    · {{ r.language }} · {{ groups[r.distribution] }} · <small>{{ r.document_id }}</small></li>{% endfor %}</ul>
+  {% endif %}
+  {% if questions %}
+  <h2>Reading check</h2>
+  <p class="muted">Reserved for evaluation · <code>quality/reading.jsonl</code></p>
+  {% for item in questions %}
+  {% if loop.changed(item.passage) %}<blockquote class="passage" lang="{{ book.language }}">{{ item.passage }}</blockquote>{% endif %}
+  <details><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>
+  {% endfor %}
+  {% endif %}
+  {% if notice %}<p class="muted">{{ notice }}</p>{% else %}
+  <h2 id="excerpt">{{ "Audit window " ~ window if window else "Opening excerpt" }}</h2>
+  {% if offsets %}
+  <div class="tags">
+    <a href="?window=0#excerpt"{% if not window %} aria-current="true"{% endif %}>Opening</a>
+    {% for offset in offsets %}
+    <a href="?window={{ loop.index }}#excerpt" title="Character {{ offset }}"{% if window == loop.index %} aria-current="true"{% endif %}>Window {{ loop.index }}</a>
+    {% endfor %}
+  </div>
+  {% if window %}<p class="muted">950 characters from offset {{ offsets[window - 1] }} in <code>quality/sampling.tsv</code> · <a href="/read/civilization_books/SAMPLING.md">Audit method</a></p>{% endif %}
+  {% endif %}
+  <blockquote class="passage" lang="{{ book.language }}">{{ sample }}</blockquote>
+  <p class="muted">SHA-256 verified · <code>{{ book.clean_path }}</code></p>
+  {% endif %}
+  <h2>Edition and attribution</h2>
+  <p><code>{{ book.document_id }}</code> · <code>{{ book.work_id }}</code> · <code>{{ source }}</code></p>
+  {% for field, label in [('edition','Edition'), ('notes','Processing'), ('copyright_basis','Rights notes'), ('rights_detail','Attribution')] %}
+    {% if book[field] %}<p><b>{{ label }}</b> · {{ book[field] }}</p>{% endif %}
+  {% endfor %}
+</main>
+{% endblock %}

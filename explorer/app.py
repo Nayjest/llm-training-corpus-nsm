@@ -18,13 +18,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from explorer import graph_data
-from explorer.graph_pages import router as graph_router
-from nsm import audit, validate
+from explorer import books, graph_data, guide, reference
+from explorer.graph_pages import FALSE_BELIEF, example_url, router as graph_router
+from nsm import audit, chat, validate
 from nsm.concepts import loaded, usage
 from nsm.core import meaning, yamlio
 from nsm.core.plan import PACKS
@@ -36,13 +37,14 @@ ROOT = Path(__file__).resolve().parent
 DATASETS = ROOT.parent / "datasets"
 LANGS = Language.available()
 PER_PAGE = 50                     # dataset records per page
-TYPE_DOCS = {"symbolic": "symbolic.md"}   # record type -> its page in docs/ (served at /docs/<file>)
 MAX_SCENES = 50                   # scenes per playground request
 WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
                "action", "example", "source", "also")
 
 app = FastAPI(title="nsm explorer")
 templates = Jinja2Templates(ROOT / "templates")
+templates.env.globals.update(doc_url=reference.doc_url, type_doc=guide.type_doc)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.include_router(graph_router)          # the Graph tab: graph_pages.py
 
 
@@ -537,13 +539,90 @@ def card(word: Word) -> list[tuple[str, str]]:
 
 
 # ---- pages -----------------------------------------------------------------
+@app.get("/guide")
+def guide_page(request: Request, lang: str = "uk"):
+    known(lang)
+    data = stats()
+    types = data["languages"][lang]["types"]
+    return show(request, "guide.html", data=data, lang=lang, bench_langs=guide.case_languages(),
+                proof_url=example_url(FALSE_BELIEF),
+                featured=[k for k in guide.FEATURED if k in types],
+                documents=sorted(reference.documents()))
+
+
+@app.get("/read/{path:path}")
+def read_page(request: Request, path: str):
+    if path not in reference.documents():
+        raise HTTPException(404, "no such document")
+    content, headings = reference.render(path)
+    return show(request, "read.html", path=path, content=content, headings=headings)
+
+
+@app.get("/figure/{path:path}")
+def figure(path: str):
+    if path not in reference.figures():
+        raise HTTPException(404, "no such diagram")
+    return FileResponse(reference.figures()[path], headers={"Content-Security-Policy": "sandbox"})
+
+
+@app.get("/civilisation_books", include_in_schema=False)
+@app.get("/civilization_books", include_in_schema=False)
+@app.get("/books")
+def books_page(request: Request, lang: str = "", group: str = "", q: str = "", page: int = 1):
+    return show(request, "books.html", lang=lang, group=group, q=q,
+                **books.overview(q, lang, group, page))
+
+
+@app.get("/books/{document_id}")
+def book_page(request: Request, document_id: str, window: int = 0):
+    data = books.edition(document_id, window)
+    if data is None:
+        raise HTTPException(404, "no such edition or sample window")
+    return show(request, "book.html", **data)
+
+
+@app.get("/vocabulary")
+def vocabulary_page(request: Request, lang: str = "uk"):
+    """Link the vocabulary exercises to their selected senses and local headwords."""
+    from nsm.core import words
+
+    known(lang)
+    if hasattr(words, "headwords"):
+        from nsm.book_coverage import ranked
+        senses = ranked()
+        names = words.headwords(language(lang))
+        ranked_list = True
+    elif hasattr(words, "choices"):
+        # Earlier releases have the word-choice groups, before the ranked index.
+        senses = {key: key for group in words.choices() for key in group}
+        names = {e.id: e.word for e in meaning.entries(lang)}
+        ranked_list = False
+    else:
+        senses, names, ranked_list = {}, {}, False
+    rows = [(key, names.get(key, key), sense, loaded().levels.get(sense, 0))
+            for key, sense in senses.items()]
+    return show(request, "vocabulary.html", lang=lang, rows=rows, ranked=ranked_list)
+
+
+@app.get("/bench")
+def bench_page(request: Request, lang: str = "uk", skill: str = "", kind: str = ""):
+    known(lang)
+    return show(request, "bench.html", lang=lang, skill=skill, kind=kind,
+                types=stats()["languages"][lang]["types"], **guide.benchmarks(lang, skill, kind))
+
+
+@app.get("/training")
+def training_page(request: Request, version: str = "", model: str = ""):
+    return show(request, "training.html", version=version, model=model,
+                **guide.training(version, model))
+
+
 @app.get("/docs/{path:path}")
 def doc_page(path: str):
     """A documentation page from docs/ (the `docs:` field of a pack
     header, or a record type's page), read as markdown text."""
-    docs_root = (ROOT.parent / "docs").resolve()
-    target = (docs_root / path).resolve()
-    if not target.is_relative_to(docs_root) or target.suffix != ".md" or not target.is_file():
+    target = reference.documents().get("docs/" + path)
+    if target is None:
         raise HTTPException(status_code=404, detail="no such document")
     return PlainTextResponse(target.read_text(encoding="utf-8"),
                              media_type="text/markdown; charset=utf-8")
@@ -566,12 +645,16 @@ def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = ""
     pages = max(1, -(-len(found) // PER_PAGE))
     page = min(max(page, 1), pages)
     shown = found[(page - 1) * PER_PAGE:page * PER_PAGE]
+    systems = (chat.system_lines_for(lang),) if hasattr(chat, "system_lines_for") else ()
+    scenarios = library().scenarios
     return show(request, "datasets.html", lang=lang, kind=kind, split=split,
                 word=word, q=q, regex=regex, error=error, total=len(found),
                 page=page, pages=pages, info=stats()["languages"][lang],
                 words=sorted({r["word"] for r in records(lang) if "word" in r}),
-                type_docs=TYPE_DOCS,
-                rows=[(r, mark(r["text"], pattern)) for r in shown])
+                scenarios=scenarios, version=stats()["version"],
+                related=kind and any(kind in case["related"] for case in guide.cases(lang)),
+                rows=[(r, mark(r["text"], pattern), chat.messages_of(r["text"], *systems))
+                      for r in shown])
 
 
 @app.get("/generate")

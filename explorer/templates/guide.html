@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_guide.html" import doc, filter_list %}
+{% block title %}Repository guide{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="kicker">Repository guide · datasets {{ data.version }}</div>
+  <h1>Explore the NSM corpus</h1>
+  <div class="refs">
+    {{ doc("README.md", "Project overview") }} {{ doc("PRINCIPLES.md", "Principles") }}
+    {{ doc("datasets/CHANGELOG.md", "What changed") }} {{ doc("docs/extending.md", "How to extend it") }}
+    <a href="#documentation">All documentation ↓</a>
+  </div>
+  {% set info = data.languages[lang] %}
+  <div class="stats">
+    <div><b>{{ "{:,}".format(data.languages.values()|sum(attribute='records')) }}</b>released records</div>
+    <div><b>{{ data.languages|length }}</b>corpus languages</div>
+    <div><b>{{ data.packs|length }}</b>scenario packs</div>
+    <div><b>{{ info.types|length }}</b>types in {{ lang }}</div>
+  </div>
+  <div class="actions">
+    <b>Examples in</b>
+    <div class="tags">{% for code in data.languages %}<a href="/guide?lang={{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ code }}</a>{% endfor %}</div>
+  </div>
+  <div class="columns">
+    <section>
+      <h2>Trace a story from rules to text</h2>
+      <p>Someone puts an object away. Someone else moves it. Where will the first person look?</p>
+      <ol>
+        <li>Read the <a href="/packs#scenario-false_belief">false_belief scenario</a> and its actions.</li>
+        <li><a href="/generate?scenario=false_belief&amp;seed=7&amp;n=1">Generate the same scene in each language</a> and inspect the world state.</li>
+        <li>Compare <a href="/?lang={{ lang }}&amp;kind=false_belief">released records</a> with
+          <a href="/bench?lang={{ lang if lang in bench_langs else 'en' }}&amp;kind=false_belief">benchmark questions{% if lang not in bench_langs %} in English{% endif %}</a>.</li>
+      </ol>
+      <div class="refs">{{ doc("docs/architecture.md", "Architecture") }} {{ doc("docs/questions.md", "Answers from the world") }} <a href="{{ proof_url }}">Follow a false-belief proof</a></div>
+      <details>
+        <summary>Try it from the repository root</summary>
+        <p>Generate one story, then inspect the first three released records as chat messages.</p>
+        <pre>python -m nsm --lang {{ lang }} --types false_belief --n 1 --print
+python -m nsm.chat --lang {{ lang }} --limit 3</pre>
+        <p>To change the story, start with the {{ doc("docs/extending.md", "extension guide") }}.
+          Restart Explorer after editing the files and run <a href="/checks">Checks</a>.</p>
+      </details>
+      <h2>From books to word meanings</h2>
+      <p>Browse <a href="/books?lang={{ lang }}">editions in {{ lang }}</a> or <a href="/books?group=held">held-out works</a>.
+        The <a href="/vocabulary?lang={{ lang }}">vocabulary index</a> connects word choices to concept cards and exercises.</p>
+      <div class="refs">{{ doc("docs/book-vocabulary.md", "How words were selected") }} {{ doc("docs/concepts.md", "Concept levels") }} <a href="/concepts/surprised?lang={{ lang }}">A deeper definition</a></div>
+    </section>
+    <section>
+      <h2>Inspect the release</h2>
+      <div class="scroll">
+        <table class="data matrix">
+          <thead><tr><th>Lang</th><th>Train</th><th>Valid</th><th>Probe</th><th>Total</th></tr></thead>
+          <tbody>{% for code, row in data.languages.items() %}
+          <tr><th>{{ code|upper }}</th>
+            {% for split in ['train','valid','probe'] %}<td>{% if row[split] %}<a href="/?lang={{ code }}&amp;split={{ split }}">{{ "{:,}".format(row[split].records) }}</a>{% else %}—{% endif %}</td>{% endfor %}
+            <td><a href="/?lang={{ code }}"><b>{{ "{:,}".format(row.records) }}</b></a></td></tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      <p class="muted"><code>datasets/stats.json</code> · {{ doc("docs/datasets.md", "How the splits work") }}</p>
+      <div class="tags">{% for kind in featured %}<a href="/?lang={{ lang }}&amp;kind={{ kind }}">{{ kind }} · {{ info.types[kind] }}</a>{% endfor %}</div>
+      <h2>Check and evaluate</h2>
+      <p><a href="/checks">Run the corpus checks</a>, then try a <a href="/bench?lang={{ lang if lang in bench_langs else 'en' }}">benchmark case</a> ({{ bench_langs|join(", ") }}).
+        Compare <a href="/training">saved training runs</a> by dataset and model.</p>
+      <div class="refs">{{ doc("docs/verification.md", "Verification") }} {{ doc("training/README.md", "Training and chat") }} {{ doc("experiments/README.md", "Experiment findings") }}</div>
+    </section>
+  </div>
+  <h2 id="documentation">Documentation in this checkout</h2>
+  {{ filter_list("doc-search", ".paths li", "Find a document by path…") }}
+  <ul class="paths">{% for path in documents %}<li>{{ doc(path, path) }}</li>{% endfor %}</ul>
+</main>
+{% endblock %}

@@ -9,7 +9,7 @@
 {% for p in packs %}
 <h2 id="{{ p.name }}">{{ p.name }}</h2>
 {% if p.about %}<p class="muted">{{ p.about }}</p>{% endif %}
-{% if p.docs %}<p><a href="/docs/{{ p.docs }}">documentation</a></p>{% endif %}
+{% if p.docs %}<p><a href="/read/docs/{{ p.docs }}">documentation</a></p>{% endif %}
 <h4>Scenarios</h4>
 {% for r, source in p.scenarios %}
 <details id="scenario-{{ r.scenario }}">

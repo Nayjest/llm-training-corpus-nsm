@@ -12,7 +12,7 @@ Level comes from size — the prime words of the card and of everything it build
 <p><b>65 primes + {{ cards }} cards</b> · {{ said }} said by scenes · {{ explained }} explained only · {{ planned }} planned</p>
 <form><input id="filter" type="search" placeholder="filter by name, word or area" size="36" autocomplete="off"></form>
 
-<h2 class="lvl lv0">L0 · 65 NSM primes <span class="muted">(indefinable; bold = exponent in {{ lang }}, grey = canonical name; uk exponent in the title)</span></h2>
+<h2 class="lvl lv0" id="l0">L0 · 65 NSM primes <span class="muted">(indefinable; bold = exponent in {{ lang }}, grey = canonical name; uk exponent in the title)</span></h2>
 {% for group, primes in primes %}
 <p><b class="area">{{ group }}:</b>
   {% for p in primes %}

@@ -3,17 +3,134 @@
     python -m unittest explorer.test_app
 """
 
+import hashlib
+import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 from urllib.parse import quote, urlencode
 
 from fastapi.testclient import TestClient
 
-from explorer.app import app
+from explorer import books, guide, reference
+from explorer.app import app, library, stats
 from nsm import validate
 
 client = TestClient(app)
+
+
+class RepositoryGuide(unittest.TestCase):
+    def test_release_and_record_links(self):
+        data = stats()
+        page = client.get("/guide?lang=uk")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(data["version"], page.text)
+        for code, info in data["languages"].items():
+            self.assertIn(f'{info["records"]:,}', page.text)
+            self.assertIn(f'/?lang={code}&amp;split=train', page.text)
+        doc = client.get("/read/docs/records.md").text
+        kinds = {k for info in data["languages"].values() for k in info["types"]}
+        for kind in kinds - set(library().scenarios):
+            url = guide.type_doc(kind)
+            self.assertTrue(url, kind)
+            if "#" in url:
+                self.assertIn(f'id="{url.split("#")[1]}"', doc, kind)
+        chat = client.get("/?lang=uk&kind=episode").text
+        self.assertIn('href="/read/docs/records.md#episodes"', chat)
+        self.assertIn("Chat view", chat)
+        self.assertIn('<b>assistant</b>', chat)
+
+    def test_reader(self):
+        page = client.get("/read/docs/concepts.md").text
+        self.assertIn('href="/read/docs/architecture.md"', page)
+        self.assertIn('src="/figure/docs/img/levels.svg"', page)
+        self.assertIn('id="levels-are-computed"', page)
+        self.assertEqual(client.get("/figure/docs/img/levels.svg").status_code, 200)
+        self.assertIn("text/markdown", client.get("/docs/concepts.md").headers["content-type"])
+        for path in ("/read/bench/.env", "/read/.git/config", "/read/docs/%2e%2e/README.md",
+                     "/figure/docs/concepts.md", "/docs/%2e%2e/README.md"):
+            self.assertEqual(client.get(path).status_code, 404, path)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "unsafe.md"
+            path.write_text('<script>alert(0)</script>\n\n![remote](https://example.org/a.png)', "utf-8")
+            with mock.patch.object(reference, "documents", return_value={"unsafe.md": path}):
+                body = client.get("/read/unsafe.md").text
+                self.assertNotIn("<script>alert", body)
+                self.assertNotIn('src="https://example.org', body)
+
+    def test_collection_in_this_checkout(self):
+        source, rows = books.catalogue(books.ROOT)
+        if not source:
+            self.assertIn("No edition index", client.get("/books").text)
+            return
+        training = "quality/training.jsonl" if source.endswith(".tsv") else "revision/training.jsonl"
+        selected = books.jsonl(books.ROOT / training)
+        self.assertEqual({r["document_id"] for r in selected},
+                         {key for key, r in rows.items() if r["distribution"] == "default"})
+        page = client.get("/books?group=default&lang=uk")
+        uk = [r for r in selected if r["language"] == "uk"]
+        self.assertEqual(page.context["total"], len(uk))
+        self.assertEqual(page.context["words"], sum(r["words"] for r in uk))
+        url = "/books/" + uk[0]["document_id"]
+        self.assertIn("SHA-256 verified", client.get(url).text)
+        self.assertEqual(client.get(url + "?window=6").status_code, 404)
+        if source.endswith(".tsv") and (books.ROOT / "quality/sampling.tsv").is_file():
+            window = client.get(url + "?window=2").context
+            start = window["offsets"][1]
+            text = (books.ROOT / uk[0]["clean_path"]).read_text(encoding="utf-8")
+            self.assertEqual(window["sample"], text[start:start + 950])
+        if (books.ROOT / "quality/reading.jsonl").is_file():
+            first = books.jsonl(books.ROOT / "quality/reading.jsonl")[0]
+            key = first["chunk"].rsplit(":", 1)[0]
+            self.assertIn(first, client.get("/books/" + key).context["questions"])
+            link = reference.resolve_link("civilization_books/READING.md", rows[key]["clean_path"], False)
+            self.assertEqual(link, "/books/" + key)
+
+    def test_collector_index_and_preview_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "civilization_books"
+            (root / "revision").mkdir(parents=True)
+            data = "текст <script>demo</script>".encode()
+            (root / "a.txt").write_bytes(data)
+            (root.parent / "outside.txt").write_bytes(data)
+            row = dict(document_id="a", title="Приклад", language="uk", work_id="w",
+                       words=2, distribution="default", clean_path="a.txt",
+                       clean_sha256=hashlib.sha256(data).hexdigest(), source_url="javascript:alert(1)")
+            rows = [row, dict(row, document_id="b", distribution="catalog"),
+                    dict(row, document_id="c", clean_path="../outside.txt")]
+            (root / "revision/combined.jsonl").write_text("\n".join(map(json.dumps, rows)), "utf-8")
+            with mock.patch.object(books, "ROOT", root):
+                page = client.get("/civilisation_books", params={"q": "приКЛАд", "page": 99})
+                self.assertEqual(page.context["total"], 3)
+                self.assertEqual(page.context["works"], 1)
+                self.assertEqual(page.context["words"], 4)
+                self.assertEqual(page.context["page"], 1)
+                self.assertIn("No matching editions", client.get("/books?q=missing").text)
+                body = client.get("/books/a").text
+                self.assertIn("текст &lt;script&gt;", body)
+                self.assertNotIn("javascript:", body)
+                for key in ("b", "c"):
+                    self.assertNotIn("текст", client.get("/books/" + key).text)
+                (root / "a.txt").write_bytes(b"changed")
+                self.assertIn("Preview withheld", client.get("/books/a").text)
+                self.assertEqual(client.get("/books/missing").status_code, 404)
+
+    def test_exercises_and_measurements(self):
+        page = client.get("/vocabulary?lang=uk")
+        self.assertEqual(page.status_code, 200)
+        if "application" in stats()["languages"]["uk"]["types"]:
+            self.assertIn("/concepts/fact?lang=uk", page.text)
+        bench = client.get("/bench?lang=uk&skill=belief&kind=false_belief")
+        self.assertIn("look_where", bench.text)
+        self.assertIn("/?lang=uk&amp;kind=false_belief", bench.text)
+        self.assertTrue(all(c["skill"] == "belief" for c in bench.context["rows"]))
+        run = guide.runs()[0]
+        result = client.get("/training", params={"version": run["version"], "model": run["model"]})
+        self.assertIn(run["name"], result.text)
+        self.assertIn(f'{run["scores"]["valid"]["accuracy"]:.1%}', result.text)
+        self.assertTrue(all(r["version"] == run["version"] for r in result.context["rows"]))
 
 
 class Pages(unittest.TestCase):

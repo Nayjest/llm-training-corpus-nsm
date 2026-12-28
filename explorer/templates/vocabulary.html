@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_guide.html" import books_nav, doc, filter_list %}
+{% block title %}Book vocabulary{% endblock %}
+{% block body %}
+<main class="wrap">
+  {{ books_nav() }}
+  <h1>Book vocabulary</h1>
+  {% if not rows %}
+  <p>This checkout does not include book vocabulary exercises.</p>
+  {% else %}
+  <p class="intro">{% if ranked %}{{ rows|length }} ranked lemmas from the book vocabulary study.
+    {{ doc("docs/book-vocabulary.md", "How the ranking works") }}{% else %}{{ rows|length }} terms from <code>nsm/core/facts/word_choice.yaml</code>.{% endif %}
+    Open a sense to see its definition, or look for the local word in released exercises.
+    A text match can also be a distractor.</p>
+  <div class="refs"><a href="/?lang={{ lang }}&amp;kind=application">Application records</a>
+    {{ doc("docs/records.md#applications", "How applications work") }}</div>
+  <div class="actions">
+    <div class="tags">{% for code in langs %}<a href="/vocabulary?lang={{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ code }}</a>{% endfor %}</div>
+    {{ filter_list("word-search", "tbody tr", "Find a lemma, word or sense…") }}
+  </div>
+  <div class="scroll"><table class="data">
+    <thead><tr>{% if ranked %}<th>Rank</th>{% endif %}<th>Lemma</th><th>Word · {{ lang }}</th><th>Sense</th><th>Level</th><th>Search records</th></tr></thead>
+    <tbody>{% for key, word, sense, level in rows %}
+    <tr>{% if ranked %}<td>{{ loop.index }}</td>{% endif %}<td>{{ key }}</td><td>{{ word }}</td>
+      <td><a href="/concepts/{{ sense|urlencode }}?lang={{ lang }}">{{ sense }}</a></td><td>{{ level }}</td>
+      <td><a href="/?lang={{ lang }}&amp;kind=words&amp;q={{ word|urlencode }}">Word exercises</a> · <a href="/?lang={{ lang }}&amp;q={{ word|urlencode }}">All types</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</main>
+{% endblock %}

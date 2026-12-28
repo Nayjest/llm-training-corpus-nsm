@@ -101,6 +101,13 @@ def show(request: Request, name: str, data: dict, fmt: str = ""):
 
 # ---- Overview ------------------------------------------------------------------------
 
+FALSE_BELIEF = {
+    "text": "Sally entered the kitchen. Anne entered the kitchen. The marble is in the basket. "
+            "Sally exited the kitchen. Anne moved the marble to the box.",
+    "questions": "Where will Sally look for the marble?\nWhere is the marble really?\n"
+                 "Where does Anne think that Sally searches for the marble?",
+}
+
 EXAMPLES = [
     ("Arithmetic in words", "question", {"questions": "What is four hundred and twelve minus three hundred and eighty-nine?"}),
     ("A mirror image", "question", {"questions": "Reflect box horizontally."}),
@@ -109,11 +116,7 @@ EXAMPLES = [
      {"text": "Mary went to the kitchen. Mary picked up the milk. Mary went to the garden. Where is the milk?"}),
     ("Changing its mind (a default)", "story",
      {"text": "Tweety is a bird. Can Tweety fly? Tweety is a penguin. Can Tweety fly?", "with": "defaults.kg"}),
-    ("What others believe (Sally–Anne)", "story",
-     {"text": "Sally entered the kitchen. Anne entered the kitchen. The marble is in the basket. "
-              "Sally exited the kitchen. Anne moved the marble to the box.",
-      "questions": "Where will Sally look for the marble?\nWhere is the marble really?\n"
-                   "Where does Anne think that Sally searches for the marble?"}),
+    ("What others believe (Sally–Anne)", "story", FALSE_BELIEF),
     ("Rules told in English, with a proof", "theory",
      {"text": "The cat likes the bald eagle. The cat chases the mouse. "
               "If something likes the bald eagle then it is blue. If something is blue then it chases the tiger. "

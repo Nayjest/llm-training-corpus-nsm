@@ -185,9 +185,10 @@ the output reproducible. Without `--print` the corpus is written to
 
 ### Explorer: a web UI
 
-A small read-only web app for looking at the data while working on it.
-It is the only part with dependencies (FastAPI, uvicorn, Jinja2), and
-`nsm/` does not import it.
+Open **Guide** at `/guide` to trace a story from its rules to a released
+record and a benchmark question. **Datasets** remains at `/`. The app
+reads the files in this checkout and caches data in memory. Restart it
+after changing the data. Its dependencies stay separate from `nsm/`.
 
 ```bash
 pip install -r explorer/requirements.txt
@@ -197,19 +198,27 @@ python -m unittest explorer.test_app          # smoke test of every page
 
 | Page | What it shows |
 |---|---|
-| Datasets | `datasets/<lang>/records.yaml` filtered by type, split and word, with substring or regex search; counts from `stats.json` |
+| Guide | Release counts and splits, examples in the chosen language, and a searchable index of local documentation with links between pages |
+| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
+| Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
+| Bench | Filter the cases in `bench/cases/` by skill and language, reveal expected answers and find related records. |
+| Training | Compare validation and probe accuracy from completed `training/runs/*/run.json` files by configuration and dataset release. |
 | Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
 | Grammar | every predicate template, question and answer, one row per predicate, one column per language |
-| Concepts | every NSM prime and concept card by computed level and area, said / explained / planned, filterable, in the chosen language (`en`/`uk`/`es`/`pl`); hover a card for its explication, click it for its own page with the explanation, its molecules, and the packs and scenarios that say it |
+| Concepts | Browse primes and cards by level and area in any corpus language. Open a card for its definition, deeper explanations, frames, dependencies and examples. |
 | Checks | `nsm.audit`, `nsm.validate` and `closure --audit` on demand |
 | Dictionary | a Ukrainian word by any of its forms (with kind/layer badges and its concept page); the closure check of any text at a layer, offending words marked; all words listed by prime group and molecule layer |
 | Graph | [`graph/`](graph/README.md), the rule engine and the card graph, as a research bench: a story or question with the template that read each sentence, the proof of each answer as a tree and why a question has no answer; minds as contexts; situations with how a card's score is made and its near misses; every `.kg` file, rule and predicate linked to who makes and uses it; the cards as statements; a lab to compare knowledge sets, run the hand-written stories, find what never fires or does not connect. Every page's URL is the experiment; `?format=json` gives its data |
 
-It writes nothing. Data is read once and kept in memory, so restart it
-after editing packs, grammar, concepts or the dictionary. The Concepts page
-additionally samples scenes once (`nsm.concepts.usage`), so its first load
-takes a while.
+Books reads `civilization_books/quality/catalog.tsv` and uses the
+attribution and sampling tables where available. In a collector's checkout
+without that catalog it reads `revision/combined.jsonl`. Catalog-only
+entries have no preview. The app verifies the SHA-256 of a text before
+showing its opening or a sampled window.
+
+The Concepts page samples scenes once (`nsm.concepts.usage`).
+The server starts this work in the background.
 
 ## 3. Repository layout
 
