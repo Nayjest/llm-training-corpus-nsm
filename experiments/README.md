@@ -548,6 +548,18 @@ are optimiser steps at batch 256.
   by people: a model must first read such text before the skills can help
   it there.
 
+- **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
+  final chat and benchmark scores together only at L.** On the
+  [0.23.0 text control](fast_study/results.md), S, M and L each ran
+  for ten epochs and a 5% chat phase on three seeds. Packed processed
+  32.9% more text targets per second than native Qwen3. Their mean exact
+  chat accuracies were 75.70% and 75.87%, with 352.0 and 352.6 passes
+  out of 881. Keep Packed for training at all sizes. Mixing first-layer
+  values into later layers led Packed early at every size. At L it
+  gained 0.88 percentage points and 25.0 checks by the end. At S and
+  M it lost 0.45 and 1.62 points. Parallel lost chat accuracy in all
+  nine comparisons. The study used no additional skills stream.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -655,3 +667,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    30 and 40 epochs and $3.28 for the chat check.
    Follow-up for the text control: compare [fixed readout scales](readout/README.md)
    at 4XS across the full training schedule before trying them with skills.
+   The [S/M/L decoder comparison](fast_study/README.md) is complete
+   (F38). Next, test reducing the first-layer value contribution late
+   in training and measure accuracy before and after the chat phase.
+   Keep the same Packed control and parameter budget at all sizes.
