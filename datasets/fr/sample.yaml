@@ -5,16 +5,16 @@
     > pourquoi le citron est-il acide
     < Je ne peux pas le dire.
 - type: all_in_the_box
-  split: train
+  split: probe
   layer: 2
   text: |-
-    Dans un sac, il y avait six téléphones et tous étaient rouges. Dans un panier, il y avait quatre téléphones et tous étaient bleus. Milan Aimard prit un téléphone du panier.
-    > Combien de téléphones y a-t-il dans le panier ?
-    < Trois téléphones.
-    > Combien de téléphones a Milan ?
-    < Un téléphone.
-    > Qu'est-ce que Milan a comme téléphone ?
-    < Le bleu.
+    Dans un panier, il y avait dix clés et toutes étaient jaunes. Dans une boîte, il y avait cinq clés et toutes étaient noires. Laurie prit une clé de la boîte.
+    > Combien de clés y a-t-il dans la boîte ?
+    < Quatre clés.
+    > Combien de clés a Laurie ?
+    < Une clé.
+    > Qu'est-ce que Laurie a comme clé ?
+    < La noire.
 - type: application
   split: train
   layer: 1
@@ -1007,15 +1007,20 @@
   split: train
   layer: 3
   text: |-
-    Doriane avait un crayon. Le matin, elle partit. Avant cela, elle avait posé le crayon dans un panier. Hadrien posa le crayon sur l'étagère. Le soir, Doriane revint. Elle pensa que le crayon était toujours dans le panier. Elle chercha le crayon dans le panier. Mais elle ne trouva pas le crayon et fut très surprise. Elle devint triste.
+    Doriane avait un crayon.
+    1. Doriane le posa dans une valise.
+    2. Le matin, Doriane partit.
+    3. Hadrien posa le crayon sur l'étagère.
+    4. Le soir, Doriane revint. Elle pensa que le crayon était toujours dans la valise.
+    5. Doriane le chercha dans la valise, et pourtant elle ne le trouva pas. Où pouvait bien être le crayon ? Doriane fut surprise. Elle était triste.
     > Qui est parti ?
     < Doriane.
-    > Est-il vrai que le crayon est dans le panier ?
-    < Non.
-    > Comment se sent Doriane ?
-    < Triste.
+    > Est-ce que le crayon est sur l'étagère ?
+    < Oui.
     > À quel moment de la journée est-ce que Doriane est revenue ?
     < Le soir.
+    > Doriane est partie. Que s'est-il passé ensuite ?
+    < Hadrien a posé le crayon sur l'étagère.
 - type: lend_for_a_day
   split: train
   layer: 3
@@ -1125,15 +1130,15 @@
   layer: 3
   text: |-
     Qui est dans la pièce voit tout ce qui s'y passe ; qui en est sorti ne voit rien. Chacun croit ce qu'on lui dit et pense que celui qui le lui dit le croit aussi.
-    Balthazar Cartron, Gilles et Ruth étaient dans la pièce. Cartron mit le ballon dans le tiroir. Cartron sortit de la pièce. Gilles sortit de la pièce. Ruth sortit le ballon et le mit dans le panier. Cartron revint dans la pièce. Ruth dit à Cartron que le ballon était dans le panier.
-    > Où est le ballon maintenant ?
-    < Dans le panier.
-    > Où est-ce que Gilles va chercher le ballon ?
-    < Dans le tiroir.
-    > Est-ce que Ruth sait où est le ballon ?
+    Soledad Cartron, Violette et Florimond étaient dans la pièce. Cartron mit le livre dans le sac. Florimond sortit de la pièce. Violette sortit de la pièce. Cartron sortit le livre et le mit dans le placard. Violette revint dans la pièce. Cartron dit à Violette que le livre était dans le placard.
+    > Où est le livre maintenant ?
+    < Dans le placard.
+    > Où est-ce que Florimond va chercher le livre ?
+    < Dans le sac.
+    > Est-ce que Violette sait où est le livre ?
     < Oui.
-    > Où est-ce que Gilles pense que Cartron va chercher le ballon ?
-    < Dans le tiroir.
+    > Où est-ce que Violette pense que Cartron va chercher le livre ?
+    < Dans le placard.
 - type: morning
   split: train
   layer: 5
@@ -1158,29 +1163,36 @@
     > Odon s'est réveillé. Que s'est-il passé ensuite ?
     < Odon s'est lavé le visage.
 - type: moved_resolved
-  split: valid
+  split: train
   layer: 3
   text: |-
-    La clé
-    Fernande avait une clé et la posa dans un panier. Ensuite elle sortit. Charlélie Leveque posa la clé sous la table. Plus tard, Fernande revint et pensa que la clé était toujours dans le panier. Elle chercha la clé dans le panier. Pourtant, elle ne trouva pas la clé et fut surprise. Elle devint très triste. Monsieur Leveque lui dit où était la clé.
-    > Pourquoi est-ce que Fernande a été surprise ?
-    < Parce que Fernande a pensé que la clé était toujours dans le panier.
-    > Qui a posé la clé dans le panier ?
-    < Fernande.
-    > Est-ce que la clé est sous la table ?
-    < Oui.
-    > Est-il vrai que la clé est dans le panier ?
+    > Est-il vrai que la clé est dans la valise ? Lis l'histoire et réponds.
+    Fernande avait une clé et la posa dans une valise. Ensuite elle sortit. Charlélie Leveque posa la clé sous la table. Plus tard, Fernande revint et pensa que la clé était toujours dans la valise. Elle chercha la clé dans la valise. Pourtant, elle ne trouva pas la clé et fut surprise. Elle devint très triste. Monsieur Leveque lui dit où était la clé.
     < Non.
+    > Pourquoi est-ce que Fernande n'a pas trouvé la clé ?
+    < Parce que monsieur Leveque a posé la clé sous la table.
+    > Qui a posé la clé dans la valise ?
+    < Fernande.
+    > Est-il vrai que la clé est sous la table ?
+    < Oui.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    — Armel, j'ai cherché la tasse dans la boîte. Mais je n'ai pas trouvé la tasse !
-    — Livia, j'ai posé la tasse dans le sac.
-    > Qui a cherché la tasse dans la boîte ?
-    < Livia Rouaud.
-    > Qui a posé la tasse dans le sac ?
-    < Armel Giboulet.
+    Antonine Giboulet avait une tasse.
+    1. Antonine la posa dans une boîte.
+    2. Antonine sortit.
+    3. Narcisse Rouaud posa la tasse dans un panier.
+    4. Antonine revint et pensa que la tasse était toujours dans la boîte.
+    5. Antonine chercha la tasse dans la boîte. Pourtant, elle ne trouva pas la tasse et fut surprise. Où pouvait bien être la tasse ? Antonine devint très triste.
+    > Pourquoi est-ce qu'Antonine a été surprise ?
+    < Parce qu'Antonine a pensé que la tasse était toujours dans la boîte.
+    > Qui a posé la tasse dans la boîte ?
+    < Antonine.
+    > Comment se sent Antonine ?
+    < Très triste.
+    > Est-ce qu'Antonine avait la tasse au début ?
+    < Oui.
 - type: name_cat
   split: train
   layer: 2
@@ -1267,15 +1279,13 @@
   split: train
   layer: 3
   text: |-
-    Reynald Moise avait un œuf. Sous la table, il y avait une boîte. Reynald posa l'œuf dans la boîte. Ensuite il posa la boîte sous la chaise.
+    Reynald Moise avait un œuf. Sous la table, il y avait un sac. Reynald posa l'œuf dans le sac. Ensuite il posa le sac sous la chaise.
     > Où est l'œuf ?
-    < Dans la boîte sous la chaise.
-    > Non, je voulais dire la boîte.
-    < Sous la chaise.
-    > Qu'y a-t-il sous la chaise ?
-    < La boîte.
-    > Est-ce que la boîte est sous la table ?
-    < Non.
+    < Dans le sac sous la chaise.
+    > Qu'y a-t-il dans le sac ?
+    < L'œuf.
+    > Est-il vrai que le sac est sous la chaise ?
+    < Oui.
 - type: peer_pressure
   split: train
   layer: 6
@@ -1573,16 +1583,17 @@
     < Non.
 - type: room
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    > raconte-moi n'importe quelle histoire
-    < Sur la chaise, il y avait un panier. Sous le lit, il y avait une clé. Dans le panier, il y avait une tasse.
-    > où est la tasse
-    < Dans le panier sur la chaise.
-    > qu'y a-t-il sous le lit
-    < La clé.
-    > est-ce que le panier est sur la chaise
-    < Oui.
+    Sous le lit, il y avait un sac. Dans le sac, il y avait une clé. Sous la table, il y avait un crayon.
+    > Où est la clé ?
+    < Dans le sac sous le lit.
+    > Et le sac ?
+    < Sous le lit.
+    > Qu'y a-t-il sous le lit ?
+    < Le sac.
+    > Est-il vrai que le crayon est sous le lit ?
+    < Non.
 - type: science
   split: train
   layer: 2
@@ -1735,7 +1746,7 @@
     < Maxence.
     > combien de livres a Maxence
     < Un livre.
-    > combien de livres a Rony
+    > non, je voulais dire Rony
     < Un livre.
     > qui a le plus de livres, Maxence ou Rony
     < La même quantité.
@@ -1762,7 +1773,7 @@
     < Flandin.
     > combien de livres a Flandin
     < Un livre.
-    > combien de livres a Rosario
+    > et Rosario
     < Un livre.
     > qui a le plus de livres, Flandin ou Rosario
     < La même quantité.
@@ -1776,7 +1787,7 @@
     < Glenn.
     > Combien d'œufs a Glenn ?
     < Un œuf.
-    > Combien d'œufs a Priscille ?
+    > Et Priscille ?
     < Quatre œufs.
     > Qui a le plus d'œufs, Glenn ou Priscille ?
     < Priscille.
@@ -1797,26 +1808,28 @@
   split: train
   layer: 4
   text: |-
-    Constantin Pivet avait une balle et une prune. Il posa le fruit sur le lit. Ensuite il posa le jouet dans un sac.
+    Constantin Pivet avait une balle et une prune. Il posa le fruit sur le lit. Ensuite il posa le jouet dans un panier.
     > Où est la balle ?
-    < Dans le sac.
+    < Dans le panier.
     > Est-ce que la balle est une sorte de nourriture ?
     < Non.
     > Est-ce que la balle est une sorte de jouet ?
     < Oui.
-    > Qu'y a-t-il dans le sac ?
+    > Qu'y a-t-il dans le panier ?
     < La balle.
 - type: sort_colors
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Monsieur Pontal avait deux téléphones, l'un rouge et l'autre bleu. Il posa le téléphone rouge dans un panier. Puis il posa le téléphone bleu sous la chaise.
-    > Où est le téléphone rouge ?
-    < Dans le panier.
-    > Où est le téléphone bleu ?
-    < Sous la chaise.
-    > Qu'y a-t-il dans le panier ?
-    < Le téléphone rouge.
+    Maximin avait deux livres, l'un rouge et l'autre noir. Il posa le livre rouge sur une boîte. Puis il posa le livre noir dans un sac.
+    > où est le livre rouge
+    < Sur la boîte.
+    > où est le livre noir
+    < Dans le sac.
+    > qu'y a-t-il dans le sac
+    < Le livre noir.
+    > est-ce que le livre noir est dans la boîte
+    < Non.
 - type: spelling
   split: train
   layer: 3
@@ -1937,14 +1950,16 @@
   split: train
   layer: 3
   text: |-
-    Le livre
-    Près de Lorenzo, il y avait un livre. Sous la table, il y avait un panier. Lorenzo prit le livre et posa le panier sous la chaise. Avant cela, il avait posé le livre dans le panier.
+    Lorenzo et le livre
+    Près de Lorenzo, il y avait un livre. Sous la table, il y avait une boîte. Lorenzo prit le livre et posa la boîte sur l'étagère. Avant cela, il avait posé le livre dans la boîte.
     > Où est le livre ?
-    < Dans le panier sous la chaise.
-    > Qu'y a-t-il dans le panier ?
-    < Le livre.
-    > Est-il vrai que le panier est sous la chaise ?
-    < Oui.
+    < Dans la boîte sur l'étagère.
+    > Où est la boîte ?
+    < Sur l'étagère.
+    > Qu'y a-t-il sur l'étagère ?
+    < La boîte.
+    > Est-ce que la boîte est sur la table ?
+    < Non.
 - type: tired_evening
   split: train
   layer: 4
@@ -1998,14 +2013,12 @@
   split: train
   layer: 2
   text: |-
-    Au début :
-    | Quoi | Où |
-    |---|---|
-    | Grand téléphone | Dans le sac |
-    | Petit téléphone | Sur la boîte |
-    > Où est le petit téléphone ?
-    < Sur la boîte.
-    > Est-il vrai que le grand téléphone est dans le sac ?
+    Sous le lit, il y avait un petit livre. Sur une boîte, il y avait un grand livre.
+    > où est le petit livre
+    < Sous le lit.
+    > qu'y a-t-il sous le lit
+    < Le petit livre.
+    > est-ce que le grand livre est sur la boîte
     < Oui.
 - type: translate
   split: train
@@ -2039,7 +2052,7 @@
     < Mélinda.
     > Combien de téléphones a Mélinda ?
     < Quatre téléphones.
-    > Combien de téléphones a Angéline ?
+    > Et Angéline ?
     < Cinq téléphones.
     > Qui a le plus de téléphones, Mélinda ou Angéline ?
     < Angéline.

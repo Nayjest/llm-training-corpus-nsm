@@ -684,8 +684,15 @@ def history_ids(r) -> set[str]:
 def grid_ids(r) -> set[str]:
     """What a grid record says: its points as numbers or drawn, what the
     numbers mean if it says so, and what it asks."""
+    from nsm.core import grid
+    spatial = set()
+    if r.landmarks:
+        spatial = {"grid:map", *(f"grid:{q.kind}" for q in r.questions if q.kind in grid.SIDES)}
+        spatial.update(f"grid:{k}" if f"grid:{k}" in loaded().world else k for k in r.landmarks)
+    elif r.rule:
+        spatial.add("grid:rule")
     return ({"grid:picture" if r.picture else "grid:points"}
-            | ({"grid:rule"} if r.rule else set())
+            | spatial
             | {f"ask:{q.kind}" for q in r.questions})
 
 
@@ -868,7 +875,7 @@ def conversation_ids(c) -> set[str]:
     ids: set[str] = set()
     for kind, r in c.said:
         ids |= ({r.id} if kind == "meaning" else sum_ids(r) if kind == "arithmetic"
-                else IDS[kind](r))
+                else world_ids(r.scene) if kind == "story" else IDS[kind](r))
     return ids | (hello_ids(c.opening) if c.opening else set()) | (
         hello_ids(c.closing) if c.closing else set()) | ({"geography:capital"} if c.capital else set())
 
@@ -922,6 +929,7 @@ def mind_ids(r) -> set[str]:
     told = mind.telling(r)
     inside = {e.what for e in r.events if e.kind == "tell" and r.kind == "contents"}
     return ({f"mind:{r.kind}"} | {f"mind:{x}" for x in (r.thing, r.inside, *inside) if x}
+            | {e.what for e in r.events if e.what in {"backpack", "suitcase"}}
             | ({"mind:told" if told == "sincere" else "mind:lie"} if told else set())
             | {MIND_ASKS[q.kind] for q in r.questions})
 

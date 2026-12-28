@@ -725,6 +725,35 @@
   # Grid records (core/grid.py): three points on a grid, said as
   # numbers or drawn; `xy` writes a place, `steps` go by plural category.
   grid:
+    map:
+      orientation: "En el mapa, el norte está arriba y el este a la derecha."
+      coords: "¿Cuáles son las coordenadas de {p}?"
+      at: "¿Qué hay en el punto {xy}?"
+      compare: "¿Qué queda más al {dir}, {a} o {b}?"
+      directions:
+        right: "este"
+        left: "oeste"
+        above: "norte"
+        below: "sur"
+      places:
+        park: "el parque"
+        school: "la escuela"
+        bridge: "el puente"
+        garden: "el jardín"
+        lake: "el lago"
+        shop: "la tienda"
+        house: "la casa"
+        station: "la estación"
+        library: "la biblioteca"
+        museum: "el museo"
+        tower: "la torre"
+        fountain: "la fuente"
+        river: "el río"
+        mountain: "la montaña"
+        shoe_repair: "el taller de reparación de calzado"
+        internet_cafe: "el cibercafé"
+        market: "el mercado"
+        company_office: "la oficina de la empresa"
     xy: "({x}, {y})"
     point: "{p}{xy}"
     and: "y"
@@ -978,8 +1007,11 @@
       book: {nom: el libro, cl: lo}
       phone: {nom: el teléfono, cl: lo}
       wallet: {nom: la cartera, cl: la}
+      map: {nom: el mapa, cl: lo}
     places:
       drawer: {into: en el cajón, in: en el cajón}
+      backpack: {into: en la mochila, in: en la mochila}
+      suitcase: {into: en la maleta, in: en la maleta}
       basket: {into: en la cesta, in: en la cesta}
       bag: {into: en la bolsa, in: en la bolsa}
       box: {into: en la caja, in: en la caja}
@@ -3338,6 +3370,10 @@
     purpose_bare: ["¿Para qué?", "¿Y para qué?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["¿Y {theme}?", "No, te pregunté por {theme_obj}."]
+    # the other of two things of one kind, by its gender (lever L4)
+    where_other: {m: "¿Y el otro?", f: "¿Y la otra?"}
+    # how many the second person has, right after the first: bare, or the user correcting it
+    how_many_bare: ["¿Y {holder:nom}?", "No, te pregunté por {holder:nom}."]
     # «Cuántas» is capitalized in `agree`, so every wording begins with it
     how_many: ["¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} en este momento?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom} exactamente?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}, por cierto?", "¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}? Recuérdamelo."]
     how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?

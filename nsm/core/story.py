@@ -180,6 +180,8 @@ class Question:
                                   # where: the act that put a garment on its holder
     bare: bool = False            # why: asked bare, «Чому?», right after the
                                   # question it follows up: «Як почувається Оля?»
+    alike: bool = False           # where, asked bare: the other of two things of
+                                  # one kind, which it may call «друга»
 
 
 @dataclass(slots=True)
@@ -781,9 +783,11 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     for n, key in enumerate(placed[:2]):
         chain = tuple((rel, cast[place]) for rel, place in _chain(world, key))
         about = Prop("be_spot", {"theme": cast[key]}, tense="pres")
-        # the second «where» as a chat asks it: «Де квітка? — … — А книжка?»
-        asked.append(Question(Ask.WHERE, about, chain=chain,
-                              bare=n == 1 and _draw(scene, "where:bare").random() < FOLLOW_UP))
+        # the second «where» as a chat asks it: «Де квітка? — … — А книжка?»,
+        # and of the second of two things of one kind, also «А друга?»
+        bare = n == 1 and _draw(scene, "where:bare").random() < FOLLOW_UP
+        asked.append(Question(Ask.WHERE, about, chain=chain, bare=bare,
+                              alike=bare and cast[placed[0]].object == cast[key].object != ""))
 
     # "why" — the cause is either declared by the action or the previous
     # sentence; a contrast («але не знайшла») only with a declared cause
@@ -946,14 +950,20 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
 
     # "how many" — whose amount the story changed; when the text leaves the
     # result unsaid, the answer takes arithmetic: 5 − 2
-    for thing, holder in world.changed[:2]:
+    # of a second person of the same thing, as a chat asks it: «А в Остапа?»,
+    # or the user correcting whom they asked of: «Ні, я про Остапа.»
+    changed = world.changed[:2]
+    for n, (thing, holder) in enumerate(changed):
         count = world.count(thing, holder)
         about = (Prop("in_n", {"theme": cast[thing], "place": cast[holder]}, tense="pres",
                       count=count, rel="in")
                  if cast[holder].concept is Concept.CONTAINER else    # «у коробці»
                  Prop("have_n", {"holder": cast[holder], "theme": cast[thing]},
                       tense="pres", count=count))
-        asked.append(Question(Ask.HOW_MANY, about, entity=cast[holder]))
+        bare = (n == 1 and changed[0][0] == thing and changed[0][1] != holder
+                and all(cast[h].concept is Concept.PERSON for _, h in changed)
+                and _draw(scene, "how_many:bare").random() < FOLLOW_UP)
+        asked.append(Question(Ask.HOW_MANY, about, entity=cast[holder], bare=bare))
 
     # "who has more" — two holders of one thing, in the order the text
     # names them; equal amounts have an answer too
@@ -1241,6 +1251,9 @@ def follows(before: Question | None, q: Question) -> bool:
                 and before.about.arg("experiencer") == q.about.arg("experiencer"))
     if q.kind in (Ask.NEXT, Ask.WHEN):
         return before.kind is Ask.NEXT and before.other is q.about
+    if q.kind is Ask.HOW_MANY:
+        return (before.kind is Ask.HOW_MANY and before.entity is not q.entity
+                and before.about.arg("theme") is q.about.arg("theme"))
     return q.kind is Ask.WHERE and before.kind is Ask.WHERE
 
 

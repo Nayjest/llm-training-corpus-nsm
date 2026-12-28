@@ -44,7 +44,7 @@ class Conversations(unittest.TestCase):
         self.assertTrue(backs)
         for c in backs:
             kinds = [k for k, _ in c.topics]
-            text = next(i for i, k in enumerate(kinds) if k in ("followup", "unknown"))
+            text = next(i for i, k in enumerate(kinds) if k in ("followup", "unknown", "story"))
             self.assertGreaterEqual(len(kinds) - text - 1, 2, kinds)
             self.assertEqual(c.switch, 0)
         self.assertTrue(any(c.capital for c in self.made))
@@ -52,7 +52,7 @@ class Conversations(unittest.TestCase):
     def test_the_end_goes_back_to_the_text(self) -> None:
         lang = names.marked(Language.load("uk"))
         raw = Language.load("uk")
-        for c in [c for c in self.made if c.back >= 0][:20]:
+        for c in [c for c in self.made if c.back >= 0 and "story" not in dict(c.topics)][:20]:
             _, text = conversation._record(lang, c, None)
             r = next(r for kind, r, _ in conversation.parts(lang, c) if kind in ("followup", "unknown"))
             fact = r.facts[c.back % len(r.facts)]
@@ -60,6 +60,23 @@ class Conversations(unittest.TestCase):
             at = lines.index(names.plain(raw, conversation.back_lines(lang, r, c.back)[0]))
             self.assertTrue(lines[at].startswith("> А "), lines[at])
             self.assertEqual(lines[at + 1], "< " + ("Так." if fact.yes else "Ні."))
+
+    def test_a_story_is_asked_again_at_the_end(self) -> None:
+        lang = names.marked(Language.load("en"))
+        raw = Language.load("en")
+        backs = [c for c in self.made if c.back >= 0 and "story" in dict(c.topics)]
+        self.assertGreater(len(backs), 20)
+        for c in backs[:20]:
+            _, text = conversation._record(lang, c, None)
+            story = next(r for kind, r, _ in conversation.parts(lang, c) if kind == "story")
+            shown, (asked, answer) = conversation.story_back(lang, story, c.back)
+            lines = names.plain(raw, text).split("\n")
+            at = lines.index(names.plain(raw, asked))
+            # asked at the end, with the answer the story gives, and not with the story
+            self.assertTrue(lines[at].startswith("> And "), lines[at])
+            self.assertEqual(lines[at + 1], names.plain(raw, answer))
+            self.assertEqual(lines.count(names.plain(raw, asked)), 1)
+            self.assertIn(names.plain(raw, "\n".join(shown)), "\n".join(lines))
 
     def test_which_capital_came_first(self) -> None:
         lang = Language.load("en")
@@ -122,7 +139,9 @@ class Conversations(unittest.TestCase):
         lang = Language.load("uk")
         drawn = conversation.topics(lang)
         for c, text in conversation.records(lang)[:60]:
-            for kind, _, part in conversation.parts(lang, c, drawn)[:c.switch or None]:
+            for kind, r, part in conversation.parts(lang, c, drawn)[:c.switch or None]:
+                if kind == "story" and c.back >= 0:     # one question kept for the end
+                    part = "\n".join(conversation.story_back(lang, r, c.back)[0])
                 self.assertIn(part, text)
             for *_, told in conversation.switched(lang, c):
                 self.assertIn(told, text)

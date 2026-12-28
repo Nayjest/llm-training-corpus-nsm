@@ -904,6 +904,35 @@
   # numbers or drawn; `xy` writes a place («A(2|3)», as German schools
   # write it), `steps` go by plural category.
   grid:
+    map:
+      orientation: "Auf der Karte ist Norden oben und Osten rechts."
+      coords: "Welche Koordinaten hat {p}?"
+      at: "Was befindet sich am Punkt {xy}?"
+      compare: "Was liegt weiter {dir}, {a} oder {b}?"
+      directions:
+        right: "östlich"
+        left: "westlich"
+        above: "nördlich"
+        below: "südlich"
+      places:
+        park: "der Park"
+        school: "die Schule"
+        bridge: "die Brücke"
+        garden: "der Garten"
+        lake: "der See"
+        shop: "der Laden"
+        house: "das Haus"
+        station: "der Bahnhof"
+        library: "die Bibliothek"
+        museum: "das Museum"
+        tower: "der Turm"
+        fountain: "der Brunnen"
+        river: "der Fluss"
+        mountain: "der Berg"
+        shoe_repair: "die Schuhwerkstatt"
+        internet_cafe: "das Internetcafé"
+        market: "der Markt"
+        company_office: "das Firmenbüro"
     xy: "({x}|{y})"
     point: "{p}{xy}"
     and: und
@@ -1154,8 +1183,11 @@
       book: {nom: das Buch, acc: das Buch, gen: des Buchs, pron: es}
       phone: {nom: das Handy, acc: das Handy, gen: des Handys, pron: es}
       wallet: {nom: die Geldbörse, acc: die Geldbörse, gen: der Geldbörse, pron: sie}
+      map: {nom: die Karte, acc: die Karte, gen: der Karte, pron: sie}
     places:
       drawer: {into: in die Schublade, in: in der Schublade}
+      backpack: {into: in den Rucksack, in: im Rucksack}
+      suitcase: {into: in den Koffer, in: im Koffer}
       basket: {into: in den Korb, in: im Korb}
       bag: {into: in die Tasche, in: in der Tasche}
       box: {into: in die Kiste, in: in der Kiste}
@@ -3601,6 +3633,10 @@
     purpose_bare: ["Wozu?", "Und wozu?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["Und {theme}?", "Nein, ich meinte {theme_obj}."]
+    # the other of two things of one kind, by its gender (lever L4)
+    where_other: {m: "Und der andere?", f: "Und die andere?", n: "Und das andere?"}
+    # how many the second person has, right after the first: bare, or the user correcting it
+    how_many_bare: ["Und {holder:nom}?", "Nein, ich meinte {holder:obj}."]
     how_many: Wie viele {theme:pl:kind} hat {holder:nom}?
     how_many_at: Wie viele {theme:pl:kind} sind {place:at}?
     more: "Wer hat mehr {theme:pl:kind}: {holder:nom} oder {other:nom}?"

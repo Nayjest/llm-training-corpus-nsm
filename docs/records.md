@@ -513,14 +513,17 @@ kinds of record, 120 of each per language:
   top, each row with its number on the left and the numbers of the
   columns below; an empty place is a dot. It asks a point's
   coordinates, which point is at a place, and one comparison.
+  Half of the drawings are maps. A legend names the three places,
+  and the questions use compass directions. Each of the 18 places
+  appears on ten maps.
 
 A comparison is asked only of two points that differ that way, a
 distance only of two in one row or column, a move only if the point
 stays on the grid. Every answer is computed from the points:
 
 ```text
-Перше число точки — скільки кроків від нуля праворуч, друге — скільки кроків угору.
-На сітці позначено точки A, B і C:
+На карті північ угорі, схід праворуч.
+A — крамниця, B — школа, C — майстерня з ремонту взуття.
 5 . C . . . .
 4 . . . . A .
 3 . . . . . .
@@ -528,12 +531,12 @@ stays on the grid. Every answer is computed from the points:
 1 . . . . . .
 0 . . B . . .
   0 1 2 3 4 5
-> Які координати точки C?
+> Які координати має майстерня з ремонту взуття?
 < (1; 5).
-> Яка точка має координати (2; 0)?
-< B.
-> Яка точка лівіше: A чи C?
-< C.
+> Що розташоване в точці (2; 0)?
+< Школа.
+> Що розташоване далі на захід — крамниця чи майстерня з ремонту взуття?
+< Майстерня з ремонту взуття.
 ```
 
 The grammar's `grid` section gives the sentences and the questions:
@@ -1160,22 +1163,45 @@ of each kind in every language (`WORDINGS`):
 Longer chats keep a thread (lever L4). Three in ten have a topic more,
 up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
-name: «А чи щодня читає пан Татарчук?». And some chats whose `known` topic
+name: «А чи живе Реувен біля моря?». And some chats whose `known` topic
 names two capitals ask which came first or last, «Яку столицю ти назвав
-першою?» — «Ліму.»:
+першою?» — «Ліму.». A chat's text is a story of the scenarios four times
+in ten, its text and questions as a story record asks them, and where two
+topics or more come after it, most ask one of its questions again at the
+end, in the question's first wording, and not with the story:
 
 ```text
-Марта Богданюк мешкає біля моря. Пан Татарчук не читає кожного дня.
-> хто тримає собаку
-< Про це нічого не сказано.
-> на якому континенті лежить берлін
-< В Європі.
-> Дві людини раніше сварилися, вони відчували через це щось погане. Тепер вони кажуть одне одному добрі слова, можливо, один із них вибачається, а інший пробачає. Тепер вони не відчувають через це нічого поганого. Вони хочуть бути одне з одним, як раніше. Як це назвати одним словом?
-< Миритися.
-> А чи щодня читає пан Татарчук?
-< Ні.
-> Дякую.
-< Нема за що!
+Андрей П'ятецький мав вісім огірків. Дав Федорі три огірки. Потім дав Арні три огірки.
+> Цікаво, хто дав Федорі три огірки?
+< Андрей.
+> Підкажи, скільки огірків в Андрея.
+< Два огірки.
+> Скільки огірків тепер у Федори?
+< Три огірки.
+> Що означає «лаяти»?
+< Хтось сердито каже комусь іншому, що ця інша людина зробила щось погане.
+> Зараз пів на п'яту. Котра година буде через три години?
+< Пів на восьму.
+> А у кого більше огірків: в Андрея чи у Федори?
+< У Федори.
+> Гаразд.
+< Гаразд. Питай, якщо щось треба.
+```
+
+A chat's text of people's facts:
+
+```text
+Реувен Габрук живе недалеко від моря. Джой не читає щодня.
+> Де живе Джой?
+< Невідомо, де живе Джой.
+> Що тобі відомо про лід?
+< Щось тверде одного виду. Раніше це була вода, воно таке, бо було дуже холодно. Коли тепло, через якийсь час це вода, як раніше.
+> Зараз пів на дев'яту. Котра година буде через дві години?
+< Пів на одинадцяту.
+> А чи живе Реувен біля моря?
+< Так.
+> До зустрічі!
+< До зустрічі!
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
@@ -1570,15 +1596,15 @@ a telling:
 
 ```text
 Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
-Слава Сторчак, Ніколоз Івахів і Данко Даргомижський у кімнаті. Слава поклала книжку в коробку. Слава вийшла з кімнати. Івахів вийшов із кімнати. Данко переклав книжку в шафу.
+Димитрій Бобало, Шерон Клевець і Робін Грінчук у кімнаті. Пан Бобало поклав книжку у валізу. Робін вийшов із кімнати. Шерон переклала книжку в шафу. Пан Бобало переклав книжку в кошик. Пан Бобало переклав книжку у рюкзак. Робін повернувся в кімнату.
 > Де зараз книжка?
-< У шафі.
-> Де Слава шукатиме книжку?
-< У коробці.
-> Чи знає Данко, де книжка?
-< Так.
-> Де, на думку Данка, Івахів шукатиме книжку?
-< У коробці.
+< У рюкзаку.
+> Де Шерон шукатиме книжку?
+< У рюкзаку.
+> Чи знає Робін, де книжка?
+< Ні.
+> Де, на думку Шерон, пан Бобало шукатиме книжку?
+< У рюкзаку.
 
 …
 Слава, Мотоко Березовська й Францішек Дудчак у кімнаті. На столі стоїть коробка з-під печива. Мотоко вийшла з кімнати. Францішек вийшов із кімнати. Слава відкрив коробку, побачив, що в ній цвяхи, і знову закрив її. Мотоко повернулася в кімнату. Слава сказав Мотоко, що в коробці цвяхи.
@@ -2751,8 +2777,8 @@ first question without quotes inside.
 > Яке слово пишеться так: П-О-Л-И-Ц-Я?
 < Полиця.
 
-> Which word comes first in alphabetical order: “cup” or “plum”?
-< Cup.
+> Which word comes first in alphabetical order: “box” or “pot”?
+< Box.
 ```
 
 The alphabet comes from the grammar's `words` section: `alphabet` in

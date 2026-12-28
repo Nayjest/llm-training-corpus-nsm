@@ -738,11 +738,15 @@ def smoke_run(test: unittest.TestCase, name: str, text: str):
         env = {**os.environ, "PYTHONPATH": str(common.REPO), "PYTHONIOENCODING": "utf-8",
                "CUDA_VISIBLE_DEVICES": ""}
         done = subprocess.run([sys.executable, "-m", "training.train", str(config), "--smoke", "--force",
-                               "--cpu"], cwd=common.REPO, env=env, capture_output=True, text=True,
+                               "--cpu", "--no-books"], cwd=common.REPO, env=env, capture_output=True, text=True,
                               encoding="utf-8")
         test.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
     test.assertIn("skills: ", done.stdout)
-    return done, max(SMOKE.glob(f"*_{name}_*"), key=lambda p: p.stat().st_mtime)
+    folder = max(SMOKE.glob(f"*_{name}-inplace0.5_*"), key=lambda p: p.stat().st_mtime)
+    inserted = common.read_json(folder / "run.json")["dataset"]["chat_instructions"]
+    test.assertGreater(inserted["records"], 0)
+    test.assertEqual(inserted["phase"], "chat" if "[chat]" in text else "main")
+    return done, folder
 
 
 @unittest.skipUnless(os.environ.get("NSM_TRAIN_SMOKE"), "a whole run on the CPU: NSM_TRAIN_SMOKE=1")

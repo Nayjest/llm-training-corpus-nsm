@@ -796,6 +796,35 @@
   # Grid records (core/grid.py): three points on a grid, said as
   # numbers or drawn; `xy` writes a place, `steps` go by plural category.
   grid:
+    map:
+      orientation: "Na mapie północ jest u góry, a wschód po prawej."
+      coords: "Jakie współrzędne ma {p}?"
+      at: "Co znajduje się w punkcie {xy}?"
+      compare: "Co leży dalej na {dir} — {a} czy {b}?"
+      directions:
+        right: "wschód"
+        left: "zachód"
+        above: "północ"
+        below: "południe"
+      places:
+        park: "park"
+        school: "szkoła"
+        bridge: "most"
+        garden: "ogród"
+        lake: "jezioro"
+        shop: "sklep"
+        house: "dom"
+        station: "dworzec"
+        library: "biblioteka"
+        museum: "muzeum"
+        tower: "wieża"
+        fountain: "fontanna"
+        river: "rzeka"
+        mountain: "góra"
+        shoe_repair: "zakład szewski"
+        internet_cafe: "kawiarenka internetowa"
+        market: "targ"
+        company_office: "biuro firmy"
     xy: "({x}, {y})"
     point: "{p} = {xy}"
     and: i
@@ -1049,8 +1078,11 @@
       book: {nom: książka, acc: książkę, gen: książki}
       phone: {nom: telefon, acc: telefon, gen: telefonu}
       wallet: {nom: portfel, acc: portfel, gen: portfela}
+      map: {nom: mapa, acc: mapę, gen: mapy}
     places:
       drawer: {into: do szuflady, in: w szufladzie}
+      backpack: {into: do plecaka, in: w plecaku}
+      suitcase: {into: do walizki, in: w walizce}
       basket: {into: do koszyka, in: w koszyku}
       bag: {into: do torby, in: w torbie}
       box: {into: do pudełka, in: w pudełku}
@@ -3419,6 +3451,10 @@
     purpose_bare: ["Po co?", "A po co?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["A {theme}?", "Nie, chodziło mi o {theme_obj}."]
+    # the other of two things of one kind, by its gender (lever L4)
+    where_other: {m: "A drugi?", f: "A druga?", n: "A drugie?"}
+    # how many the second person has, right after the first: bare, or the user correcting it
+    how_many_bare: ["A {holder:nom}?", "Nie, chodziło mi o {holder:obj}."]
     how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}."]
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"

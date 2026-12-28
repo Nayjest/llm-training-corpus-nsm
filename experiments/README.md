@@ -39,6 +39,8 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; text written by people not yet asked (F44) |
+| #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #470, #478, #479, #483 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l) | do longer chats with corrections and turns that point back teach the chat models to keep a thread? | on the turns the records show: corrections 1 → 6 of 12, the first capital 0 → 5; the rest of the bench +9 of 495 (F43) |
 | #457, #458, #468 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#pretend-beyond-geography-at-l) | do pretend records beyond geography teach the chat models to keep to the text where the probe's facts are not in them? | no: names and the physical world stay within the seeds' spread; the geography gain was on the probe's own facts (F39) |
@@ -551,6 +553,14 @@ are optimiser steps at batch 256.
   by people: a model must first read such text before the skills can help
   it there.
 
+  [Questions about book passages](../training/README.md#external-books)
+  (#469, plan item 4) improved exact replies on the same held-out forms
+  at S on 0.23.0 from 6 to 84 of 813 over three seeds. Only 10 of 453
+  open questions passed, up from zero. Held-out perplexity rose from
+  64.3 to 71.1. The comparison measures replacing half the book rows
+  with questions. It does not show general reading transfer or predict
+  the effect of the new default at other sizes.
+
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
   [0.23.0 text control](fast_study/results.md), S, M and L each ran
@@ -604,6 +614,14 @@ are optimiser steps at batch 256.
     same seed. The results above were measured before this change and
     only at L. They say nothing about the same refinement at other sizes
     or with Value + Gated Attention.
+  - **Keep the existing training budget.** In [the paired check](refinement/results.md)
+    (#475), nine S, M and L checkpoints answered 3,326 of 8,325 chat
+    questions before a 96-step continuation. Matched replay and fresh
+    instructions both scored 3,291. Requested names improved from
+    964 to 2,574 of 3,456 with fresh instructions, yet paired questions
+    without choices went from 15 to just 18 of 864 scenes. The shared
+    default now inserts instructions within the scheduled steps. These
+    older four-language results do not measure that default.
   - **Before adding records to a release**, compare paired questions
     against matched replay and the current generator on a small model
     and L, with three seeds each. Use the same steps and data in each
@@ -670,18 +688,29 @@ are optimiser steps at batch 256.
     31% → 34% and the text over the world 28% → 35%, with only more
     chat to read: 800 more records a language.
 
-- **F44. A higher learning rate wins early at S, M and L.** In the
-  [paired Value + Gated study](gated/README.md), 20% more AdamW learning
-  rate improved exact validation answers after 600 updates in all nine
-  pairs on each release. The gain was 1.81 percentage points on 0.25.0
-  and 1.96 on six-language 0.26.0. At that higher rate, selective additive
-  Value reuse (SAT) added another 1.09 points on 0.26.0 at a 2% throughput
-  cost. Compiling the decoder improved warmed throughput 34–35% on
-  0.25.0. Contrastive refinement did not solve a single full held-out
-  trio. The [tables](gated/results.md) separate initialization cost,
-  paired prefix quality and the four-language benchmark. Final chat
-  quality still needs a full run. Across all five launches the provider
-  charged about $1.50, including retries.
+- **F44. The book vocabulary does not move the bench.** L with the
+  Value + Gated Attention recipe on datasets 0.25.0 (three seeds) and
+  0.26.0 (two)
+  ([training/README](../training/README.md#book-vocabulary-at-l)).
+  0.26.0 adds about 2,400 book senses a language, defined through
+  simpler words, and the corpus grows 6–7% in words. The bench is 244.0
+  before (243, 233, 256) and 236.0 after (233, 239); `para_new` 37.4%
+  and 36.5%; every new seed lies within the old seeds' spread. The
+  thread probe rises in both new seeds (45.5% and 47.7% against
+  29.5–36.4%), too few to call. The bench asks in the corpus's own
+  words, so what the vocabulary is for, text written by people (F37),
+  is still to be asked.
+
+- **F45. Early exact answers can give the wrong ranking for chat.**
+  The [600-step screen](https://github.com/Nayjest/llm-training-corpus-nsm/pull/488)
+  favored selective first-layer values at 1.2× the AdamW learning rate.
+  [After ten epochs and chat](confirm_sat/README.md), that combination
+  gained 0.54 percentage points on exact validation answers but lost 21,
+  4.67 and 29.33 of 977 greedy checks at S, M and L respectively. The
+  biggest average losses were grounding and unseen question wordings.
+  All three sizes used the same six-language 0.26.0 release and three
+  matched seeds. The separate compiler comparison supports compiling
+  the decoder for long training runs.
 
 ## Rules for every experiment
 
@@ -792,10 +821,11 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    at 4XS across the full training schedule before trying them with skills.
    The [S/M/L decoder comparison](fast_study/README.md) is complete
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
-   is complete (F41). The [short S/M/L screen](gated/README.md)
-   is complete (F44). Next, confirm the default, the higher AdamW rate
-   and SAT at the higher rate through the full training schedule.
-   Measure compilation separately, including setup and time to target.
-   Keep the comparison with `--legacy-qwen3` for the full skills recipe,
-   with paired yes and no questions on the same fact, exact chat and the
-   full benchmark. Keep the parameter ceiling fixed within each size.
+   is complete (F41). [The ten-epoch confirmation](confirm_sat/README.md)
+   is complete (F45). Next, check dynamic interpolation, per-head weights
+   and dynamic short convolutions at the original rate, including chat.
+   Retain the planned comparison of the Value + Gated default against
+   `--legacy-qwen3` on the current release with the full skills
+   recipe. Include paired yes and no questions on the same
+   fact, along with exact chat and the full benchmark. Keep the same
+   recipe and parameter budget across candidates at each size.

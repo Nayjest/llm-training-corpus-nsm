@@ -826,6 +826,35 @@
   # numbers or drawn; `xy` writes a place («(2 ; 3)»: the comma is the
   # decimal mark), `steps` go by plural category.
   grid:
+    map:
+      orientation: "Sur la carte, le nord est en haut et l’est à droite."
+      coords: "Quelles sont les coordonnées du lieu « {p} » ?"
+      at: "Que trouve-t-on au point {xy} ?"
+      compare: "Quel lieu est le plus {dir}, {a} ou {b} ?"
+      directions:
+        right: "à l’est"
+        left: "à l’ouest"
+        above: "au nord"
+        below: "au sud"
+      places:
+        park: "le parc"
+        school: "l’école"
+        bridge: "le pont"
+        garden: "le jardin"
+        lake: "le lac"
+        shop: "le magasin"
+        house: "la maison"
+        station: "la gare"
+        library: "la bibliothèque"
+        museum: "le musée"
+        tower: "la tour"
+        fountain: "la fontaine"
+        river: "la rivière"
+        mountain: "la montagne"
+        shoe_repair: "la cordonnerie"
+        internet_cafe: "le cybercafé"
+        market: "le marché"
+        company_office: "le bureau de l’entreprise"
     xy: "({x} ; {y})"
     point: "{p}{xy}"
     and: "et"
@@ -1084,8 +1113,11 @@
       book: {nom: le livre, cl: le}
       phone: {nom: le téléphone, cl: le}
       wallet: {nom: le portefeuille, cl: le}
+      map: {nom: la carte, cl: la}
     places:
       drawer: {into: dans le tiroir, in: dans le tiroir}
+      backpack: {into: dans le sac à dos, in: dans le sac à dos}
+      suitcase: {into: dans la valise, in: dans la valise}
       basket: {into: dans le panier, in: dans le panier}
       bag: {into: dans le sac, in: dans le sac}
       box: {into: dans la boîte, in: dans la boîte}
@@ -3492,6 +3524,10 @@
     purpose_bare: ["Pour quoi faire ?", "Et pour quoi faire ?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["Et {theme} ?", "Non, je voulais dire {theme_obj}."]
+    # the other of two things of one kind, by its gender (lever L4)
+    where_other: "Et l'autre ?"
+    # how many the second person has, right after the first: bare, or the user correcting it
+    how_many_bare: ["Et {holder:nom} ?", "Non, je voulais dire {holder:nom}."]
     how_many: Combien de {theme:pl:kind} a {holder:nom} ?
     how_many_at: Combien de {theme:pl:kind} y a-t-il {place:at} ?
     more: Qui a le plus de {theme:pl:kind}, {holder:nom} ou {other:nom} ?

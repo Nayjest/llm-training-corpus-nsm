@@ -58,6 +58,16 @@ def replay_sample(records, seed: int, lang: str, count: int):
     return random.Random(f"chat-replay:{seed}:{lang}").sample(records, count)
 
 
+def continuation_rate(cfg: dict, override: float | None = None) -> float:
+    """Only inherit an explicit, unbounded rate from a historical chat run."""
+    chat = cfg.get("chat") or {}
+    if override is not None:
+        return common.instruction_rate({"chat": {"instruction_rate": override}})
+    if "instruction_rate" not in chat or chat.get("refinement") or chat.get("instruction_rows"):
+        return 0.0
+    return common.instruction_rate(cfg)
+
+
 def main() -> None:
     from training import data, evaluate, samples, tokenizer
     from training.model import export, load_model, prepare
@@ -88,12 +98,7 @@ def main() -> None:
     if a.replay_per_language is not None and a.replay_per_language < 1:
         ap.error("--replay-per-language must be positive")
     langs = src["dataset"]["languages"]
-    # A finished model has already had its bounded refinement. Never extend
-    # that dose to a whole new chat phase merely by inheriting the rate.
-    if a.instruction_rate is not None:
-        rate = common.instruction_rate({"chat": {"enabled": True, "instruction_rate": a.instruction_rate}})
-    else:
-        rate = 0.0 if (cfg.get("chat") or {}).get("refinement") else common.instruction_rate(cfg)
+    rate = continuation_rate(cfg, a.instruction_rate)
     tag = f"-instructions{rate}" if rate else ""
     if a.batch:
         tag += f"-b{a.batch}"
@@ -115,8 +120,8 @@ def main() -> None:
     run_id = f"{dt.date.today().isoformat()}_{cfg['name']}-chat{tag}_d{version}_s{src['seed']}"
     folder = (SMOKE if a.smoke else RUNS) / run_id
     ckpt = CHECKPOINTS / ("_smoke" if a.smoke else "") / run_id
-    if (folder / "run.json").exists() and not a.force:
-        raise SystemExit(f"{folder} exists: pass --force to replace it")
+    if (taken := common.clash(folder, ckpt)) and not a.force:
+        raise SystemExit(f"{run_id}: {taken}: pass --force to replace it; see {common.RUN_IDS}")
     folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
     metrics = folder / "metrics.jsonl"

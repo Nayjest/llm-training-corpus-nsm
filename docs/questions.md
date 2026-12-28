@@ -45,7 +45,10 @@ event after that one, «А потім?» or «Що було далі?»; when of
 just told, «А коли? — Уранці», where the text says two parts of the
 day; after "where is the cucumber", where the second thing is, «А
 яблуко? — У сумці», or the user correcting what they asked of, «Ні, я
-про яблуко.» (lever L4). Each bare question has two wordings, «Чому?» and
+про яблуко.» (lever L4); of the second of two things of one kind, half
+of them «А друга?» — «У кошику»; after "how many" of one person, of the
+other one who has the same thing, «А в Остапа?» or «Ні, я про Остапа.».
+Each bare question has two wordings, «Чому?» and
 «А чому?» among them. The main questions have several too (lever L1 of
 the [dialogue proposal](proposals/dialogue.md)): «Де книжка?», «Де зараз
 книжка?», «Цікаво, де книжка?», «Підкажи, де книжка.»; each question takes
@@ -220,13 +223,13 @@ Spots nest, and "where" follows them outward, so the answer may name a
 place the text never put the thing in:
 
 ```text
-Біля Естер Суховій лежав телефон. Кошик був на столі. Естер узяла
-телефон та перенесла кошик на полицю. До того поклала телефон у кошик.
-> Де зараз телефон?
-< У кошику на полиці.
-...
+У пана Кулака була книжка. На ліжку був кошик. Пан Кулак поклав книжку в кошик. Тоді переніс кошик на стіл.
+> Цікаво, де книжка?
+< У кошику на столі.
 > Що в кошику?
-< Телефон.
+< Книжка.
+> Це правда, що кошик на столі?
+< Так.
 ```
 
 ## Properties
@@ -433,13 +436,12 @@ is a branch (`when` on a step), so the first box named is not always the
 answer:
 
 ```text
-У коробці було дві сливи, і всі вони були жовті. У сумці було сім слив,
-і всі вони були сині. Віка взяла одну сливу із сумки.
-...
-> Скільки слив у сумці?
-< Шість слив.
-...
-> Яка слива у Віки?
+У валізі було вісім слив, і всі вони були жовті. У кошику було вісім слив, і всі вони були сині. Кріс узяла одну сливу з кошика.
+> Скільки слив у кошику?
+< Сім слив.
+> Цікаво, скільки слив у Кріс?
+< Одна слива.
+> Яка слива в Кріс?
 < Синя.
 ```
 

@@ -53,6 +53,9 @@ from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized, listed
 
 SIZE = 6                  # the grid's numbers go from 0 to SIZE - 1
+LANDMARKS = ("park", "school", "bridge", "garden", "lake", "shop", "house", "station",
+             "library", "museum", "tower", "fountain", "river", "mountain",
+             "shoe_repair", "internet_cafe", "market", "company_office")
 NAMES = "ABC"             # the points of a record
 EMPTY = "."               # a place of the picture where no point is
 SIDES = {"right": (0, 1), "left": (0, -1), "above": (1, 1), "below": (1, -1)}
@@ -84,6 +87,7 @@ class Record:
     picture: bool         # drawn on the grid, or said as numbers
     rule: bool            # the text says what the numbers mean
     questions: tuple[Question, ...]
+    landmarks: tuple[str, ...] = ()      # legend in A, B, C order
 
 
 def answer(points, q: Question) -> str | int | tuple[int, int] | None:
@@ -167,6 +171,16 @@ def _numbers(i: int) -> Record:
     return Record(points, False, rng.random() < RULE, (first, second, _move(rng, points)))
 
 
+def _legend(i: int) -> tuple[str, ...]:
+    """Shuffle a fresh deck every six maps so each place occurs equally often."""
+    per_round = len(LANDMARKS) // len(NAMES)
+    turn, index = divmod(i, per_round)
+    deck = list(LANDMARKS)
+    random.Random(f"grid:landmarks:{turn}").shuffle(deck)
+    start = index * len(NAMES)
+    return tuple(deck[start:start + len(NAMES)])
+
+
 def _picture(i: int) -> Record:
     """Three points on a picture of the grid: one's coordinates, which
     one is at a place, and a comparison."""
@@ -175,7 +189,8 @@ def _picture(i: int) -> Record:
     one, other = rng.sample(points, 2)
     return Record(points, True, rng.random() < RULE,
                   (Question("coords", one.name), Question("at", x=other.x, y=other.y),
-                   _compare(rng, points)))
+                   _compare(rng, points)),
+                  _legend(i // 2) if i % 2 else ())
 
 
 def made() -> list[Record]:
@@ -231,12 +246,34 @@ def said(lang: Language, value) -> str:
     return f"{value}."
 
 
+def exchange(lang: Language, r: Record, q: Question) -> tuple[str, str | None]:
+    """Read the same question through a map legend when the drawing has one."""
+    value = answer(r.points, q)
+    if not r.landmarks:
+        return lang.fill(ask(lang, q)), None if value is None else said(lang, value)
+    words = lang.grid["map"]
+    labels = {p: words["places"][k] for p, k in zip(NAMES, r.landmarks, strict=True)}
+    if q.kind == "coords":
+        text = words["coords"].format(p=labels[q.a])
+    elif q.kind == "at":
+        text = words["at"].format(xy=xy(lang, q.x, q.y))
+    else:
+        text = words["compare"].format(a=labels[q.a], b=labels[q.b], dir=words["directions"][q.kind])
+    if isinstance(value, str):
+        value = capitalized(labels[value])
+    return lang.fill(text), None if value is None else said(lang, value)
+
+
 def opening(lang: Language, r: Record) -> list[str]:
     """The points as numbers in one sentence and, by the record's draw,
     what the numbers mean; or what the numbers mean, then the points
     named and drawn. The drawing is no sentence: no euphony touches it."""
     g = lang.grid
     if r.picture:
+        if r.landmarks:
+            words = g["map"]
+            legend = ", ".join(f"{p} — {words['places'][k]}" for p, k in zip(NAMES, r.landmarks, strict=True))
+            return [words["orientation"], legend + "."] + picture(r.points)
         names = listed([p.name for p in r.points], lang.grid["and"])
         said = ([g["rule"]] if r.rule else []) + [g["picture"].format(list=names)]
         return [lang.fill(line) for line in said] + picture(r.points)
@@ -248,6 +285,7 @@ def opening(lang: Language, r: Record) -> list[str]:
 def render(lang: Language, r: Record) -> str:
     lines = opening(lang, r)
     for q in r.questions:
-        lines.append(f"> {lang.fill(ask(lang, q))}")
-        lines.append(f"< {said(lang, answer(r.points, q))}")
+        question, expected = exchange(lang, r, q)
+        lines.append(f"> {question}")
+        lines.append(f"< {expected}")
     return "\n".join(lines)

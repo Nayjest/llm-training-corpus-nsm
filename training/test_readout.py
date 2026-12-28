@@ -83,7 +83,7 @@ class Readout(unittest.TestCase):
             old["model"].pop("logit_scale")
             common.write_json(run / "run.json", {"status": "running", "config": old})
             (run / "last.pt").touch()
-            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu"]),
+            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0"]),
                   patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", root),
                   patch.object(common, "dataset", return_value={"version": "test"}),
                   patch.object(train.tokenizer, "for_config", return_value="test"),

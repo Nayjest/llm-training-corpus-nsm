@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO, run_name
+from training.common import REPO, book_config, run_name
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -87,14 +87,22 @@ def expand(runs: list[dict]) -> list[dict]:
         width = m["layers"] * m["hidden_size"] * (4 * m["hidden_size"] + 3 * m["ffn"])
         if "backend" in row:
             toml["model"]["backend"] = row["backend"]
+        if "instruction_rate" in row:
+            toml.setdefault("chat", {})["instruction_rate"] = row["instruction_rate"]
         legacy = row.get("legacy_qwen3", False)
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
+        toml["books"] = book_config(toml, disable=row.get("no_books", False))
+        if "tag" in row:                   # an id of its own: training/README.md#run-ids
+            toml["tag"] = row["tag"]
         name = run_name(toml, legacy_qwen3=legacy)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
+                        **({"tag": row["tag"]} if "tag" in row else {}),
                         **({"backend": row["backend"]} if "backend" in row else {}),
+                        **({"no_books": True} if row.get("no_books") else {}),
+                        **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})

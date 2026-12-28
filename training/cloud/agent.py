@@ -177,10 +177,16 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         return ["bash", "-c", run["command"]], env
     command = [sys.executable, "-u", "-m", "training.train", run["config"], "--seed", str(run["seed"]),
                "--resume", "--save-minutes", str(queue["save_minutes"])]
+    if run.get("no_books"):
+        command.append("--no-books")
     if run.get("legacy_qwen3"):
         command.append("--legacy-qwen3")
+    if run.get("tag"):
+        command += ["--tag", run["tag"]]
     if run.get("backend"):
         command += ["--backend", run["backend"]]
+    if "instruction_rate" in run:
+        command += ["--instruction-rate", str(run["instruction_rate"])]
     if run.get("epochs"):
         command += ["--epochs", str(run["epochs"])]
     if run.get("smoke"):

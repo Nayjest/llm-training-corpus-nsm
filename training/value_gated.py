@@ -95,6 +95,9 @@ class ValueGatedLayer(nn.Module):
     def mix(self):
         return self.block.mix
 
+    def mix_values(self, z, v, first_v):
+        return torch.lerp(v, first_v, self.mix.to(v.dtype))
+
     def forward(self, x, phases, mask, cache, depth, first_v):
         b = self.block
         batch, length, width = x.shape
@@ -111,7 +114,7 @@ class ValueGatedLayer(nn.Module):
         if first_v is None:
             first_v = v
         else:
-            v = torch.lerp(v, first_v, b.mix.to(v.dtype))
+            v = self.mix_values(z, v, first_v)
         v = v.transpose(1, 2)
         if cache is not None:
             k, v = cache.update(k, v, depth)

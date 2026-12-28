@@ -51,6 +51,8 @@ local dashboard and the results brought home where a local run puts
 them. See [cloud/](cloud/README.md); the keys go in `training/.env`
 ([.env.example](.env.example)).
 A run that was stopped goes on from its last saved step with `--resume`.
+A run id names the recipe, not the decoder: see [Run ids](#run-ids)
+before training a recipe that another run trained the same day.
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
@@ -85,6 +87,26 @@ against packed Qwen3. It lost six checks at S and 0.40 points of chat
 accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
 text epochs plus chat. The longer skills recipe needs separate evaluation.
 
+### Long text runs
+
+For Linux CUDA training with native BF16 support and Triton available, the trainer compiles
+the fixed-size Value + Gated decoder with Inductor when at least 2,500 updates
+remain. The same rule applies from 4XS through L. The measured median warm-up
+break-even on the S/M/L screen ranged from 651 to 1,872 steps
+([#488](https://github.com/Nayjest/llm-training-corpus-nsm/pull/488)).
+The 2,500-step threshold allows for variation in compilation time. On CPU,
+on short runs and for the legacy decoder, training stays eager.
+
+The head, variable-length loss selection, short final batch, chat phase and
+evaluation stay eager. The optimizer, state dict and exports always use the
+original model. `run.json` records `text_backend` for the first run and each
+resumption. Earlier runs with no recorded compiler retain eager execution.
+Floating point rounding may differ across backends.
+The [ten-epoch comparison](../experiments/confirm_sat/README.md) measured
+quality on this path. The earlier paired speed screen isolated the compiler
+effect. The measured 34.2% improvement is for steady training throughput.
+With its cold start included, a 600-step run took 29.3% longer.
+
 ### Compatibility
 
 - `--legacy-qwen3` trains the previous packed Qwen3 and appends
@@ -106,6 +128,49 @@ from training.model import load_model
 
 model = load_model("training/checkpoints/<run>/final").eval()
 ```
+
+## Run ids
+
+A run lives in `training/runs/<id>/` and `training/checkpoints/<id>/`.
+The id is `<date>_<name>_d<datasets version>_s<seed>`, where the name is
+the config's `name` with the suffixes `common.run_name` adds (books,
+in-place instructions, `-packed`, `-legacy-qwen3`). The id names the
+recipe, not the code. A run of another decoder or config under the same
+name, on the same day, gets the same id.
+
+That happened on 2026-12-28. After #480 made Value + Gated Attention the
+default, `qwen3-l-c-e10.toml` trained as `qwen3-l-c-e10-instructions0.5`,
+the name F43's Qwen3 runs had earlier that day. So
+`2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s{0,1,2}` named two
+runs each. The launcher copied the new runs' `run.json`, `metrics.jsonl`
+and `samples/` into the folders of the old ones, next to the old
+`eval/`. The mixed runs were caught by hand and never committed
+([F44](#book-vocabulary-at-l)).
+
+Since then nothing writes into the folders of another run:
+
+- `training.train` starts a new run only in empty folders, and only when
+  `runs/index.jsonl` has no line of its id. `--force` deletes the old
+  run and its line first. `--resume` goes on only with the run that
+  `last.pt` belongs to, with its decoder, and refuses a config that
+  differs from the one the run began with.
+- `python -m training.cloud up` refuses a launch whose ids another run
+  has: in this checkout, in another worktree of the repository, on
+  `origin/main` (as of the last fetch) or in a launch still running. It
+  says what holds each id and where.
+- Before anything comes home, the launcher compares the machine's
+  `run.json` with the one at home: the start, the decoder
+  (`config.model.arch`) and the config. A run that differs in any of
+  them goes to `training/checkpoints/_cloud/<launch>/collided/` instead,
+  and the launch says so. A new machine gets only the launch's own copies.
+
+A tag gives a run an id of its own: `--tag vg` for `training.train`, or
+`tag: vg` on the run's row in a [launch file](cloud/README.md#the-launch-file).
+It ends the name, as in
+`2026-12-28_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg_d0.26.0_s0`.
+Without a tag, names stay as they are. `training.train` checks only its
+own checkout: a run of the same recipe that another session trains
+that day, in its own worktree, is seen by `up`.
 
 ## Talking to a model
 
@@ -581,29 +646,27 @@ The grounding questions passed, by kind, in each seed:
 - **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
 - **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
 
-### Fresh instructions in the chat phase
+### Fresh instructions within the planned steps
 
-The L recipe (`qwen3-l-c-e10`) keeps its normal chat phase, then runs
-a short refinement by default. It starts a fresh optimizer, draws up to
-2,400 training records per language and takes up to 96 steps of 8 rows
-with a 20-step warmup and cosine decay from a peak of 0.00006. At
-`instruction_rate = 0.5` this adds up to 384 instructions. A smoke run
-caps the refinement at two steps. The run name includes
-`-instructions0.5`. Pass `--instruction-rate 0` to skip the entire
-refinement and keep the original run name. Other recipes default to
-zero. Setting a positive rate without a `[chat.refinement]` table
-uses the existing chat steps.
+All model sizes, including the legacy decoder, draw fresh six-language
+instructions by default. The trainer fills spare space in at most 768
+eligible rows once per run. It tries half of those rows by default, up
+to 384 instructions. The run suffix is `-inplace0.5`. Pass
+`--instruction-rate 0` or set `[chat] instruction_rate = 0` to opt out.
 
-```sh
-python -m training.train training/configs/qwen3-l-c-e10.toml --seed 2
-python -m training.chat_phase <run> --steps 96 --batch 8 --lr 0.00006 --replay-per-language 2400 --instruction-rate 0.5
-```
+- With a chat phase, use its existing loss on assistant turns. The
+  selected rows exclude skills and book questions.
+- Without one, use the last planned main epoch (the first for a plateau
+  run that could stop early). Keep the original main loss and train only
+  the answer and close of the inserted record. Use the corpus layout
+  unless this recipe already trains the chat template. Skip skill rows,
+  book passages and rows past the step cap.
 
-The second command applies the same recipe to a finished local model.
-Use the same dataset version and tokenizer as the source run. For a
-matched replay control change only its rate to zero. A standalone chat
-phase on an already refined model needs an explicit positive rate to
-add instructions again.
+Both paths keep the optimizer, learning-rate schedule and number of
+steps. A standalone `training.chat_phase` continuation of this model
+requires an explicit positive rate to add instructions again. The old
+96-step L continuation and the matched replay comparison are described
+in [the retention study](../experiments/refinement/README.md).
 
 The rate limits the fraction of NSM rows that can receive an extra
 conversation, one per row. Rows with more free space go first. If a
@@ -611,10 +674,10 @@ complete conversation and separator cannot fit, that draw is skipped.
 Insertion preserves the original tokens, masks and symbolic skill rows
 within the selected phase. The extra supervised targets change the gradients. Check
 `dataset.chat_instructions` in the run metadata for the realized counts
-by task and language, tokens inserted and supervised answer tokens.
+by task and language, phase, tokens inserted and supervised answer tokens.
 
 The generator balances the configured languages and both answer
-positions in shuffled cycles. The four-language L recipe uses five
+positions in shuffled cycles. The earlier four-language L recipe used five
 tasks with 96 label targets out of 384. When all six supported
 languages are present, 48 of the name requests instead ask for the
 corresponding letter, for 144 label targets in total. This preserved
@@ -690,6 +753,20 @@ Each seed's `thread` and bench:
 - **The rest rises with it.** Every 0.25.0 seed beats every 0.24.0 seed in the template. That is 9 questions more of 495, `chat` +4 of 120, and new wordings 31% → 34%. The text over the world goes 28% → 35% too, with no grounding record added. The likeliest cause is more chat to read: `followup` grows from 1200 to 2000 records a language, and three in ten chats get a topic more.
 - **The baseline's recipe costs bench.** On the same 0.24.0, L without instruction rows passed 243.7 in the template (the section above), and with them 228.3.
 
+### Book vocabulary at L
+
+Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add about 2,400 senses of the training books a language, each defined through simpler words, and the `vocabulary` records. The share of the books' word tokens the train text has rises by 5.6–9.9 points, and the corpus by 6–7% in words. [`cloud-size-l.yml`](cloud-size-l.yml) trained `qwen3-l-c-e10` as it stood after #480 (Value + Gated Attention, the instruction rows and the short refinement; four languages, before #486) at three seeds on 0.25.0 and on 0.26.0, from the same training code and bench (`f2b77be4`). Runs took 43–53 minutes on an RTX 3090; both launches cost $1.35. One 0.26.0 machine trained its seed but could not send it home, so 0.26.0 has two seeds. The bench was asked in the template on the CPU, as for F42.
+
+| datasets | bench, template | `chat` | `para_seen` | `para_new` | `grounding` | `thread` |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.25.0, three seeds | 244.0 (243, 233, 256) | 75.7 | 45.4% | 37.4% | 31.8% | 33.3% |
+| 0.26.0, two seeds | 236.0 (233, 239) | 77.0 | 46.9% | 36.5% | 26.5% | 46.6% |
+
+- **The bench and the probes do not move.** Every 0.26.0 seed falls within the spread of the 0.25.0 seeds on the bench, `chat`, `para_seen` and `para_new`. The baseline's own seeds differ by 23 questions.
+- **The thread probe rises in both seeds.** Its 44 questions of #470 are passed 45.5% and 47.7% of the time on 0.26.0, against 29.5–36.4% on 0.25.0. Conversations now draw the book senses for their definitions, but two seeds are too few to call this an effect.
+- **What the vocabulary is for is not measured here.** The bench asks in the corpus's own words. Whether the book senses help on text written by people (F37) needs a check on it.
+- **The 0.25.0 runs are not committed.** Their ids are those of F43's runs, which trained the same recipe name with the Qwen3 decoder earlier the same day (`common.run_name` does not name the decoder). Their numbers are in the table above. Such a launch is now refused: see [Run ids](#run-ids).
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments
@@ -706,10 +783,18 @@ corpus learn faster: at this scale they do not.
 
 ## External books
 
-The [S](configs/qwen3-s-books.toml) and [M](configs/qwen3-m-books.toml)
-book configs use the six-language release tokenizer, a 5% book budget and
-matched row counts. Configs without enabled books continue to use their
-ordinary inputs. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
+Every size reads the same six-language book collection by default.
+The normal trainer and cloud launcher use `common.book_config`. It requests
+5% of the text budget, keeps the packed row count fixed and tries to
+turn half the selected passages into question rows. Skill rows retain
+their own allocation. A short passage with no unambiguous question stays
+prose. Run metadata gives the actual row and token counts for the plan.
+
+Pass `--no-books` (cloud `no_books: true`, or TOML `[books] enabled = false`)
+to skip both the collection and its evaluation. For a matched comparison,
+`--book-schedule none` retains evaluation but uses no book rows. Set
+`[books] question_share = 0` for the prose-only comparison.
+The book part of the run name is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
 The trainer verifies two manifests and the SHA-256 of every selected
@@ -717,7 +802,7 @@ file before reading a cached encoding. Training and evaluation must
 have disjoint book IDs across all configured editions and languages.
 The loader removes duplicate training passages and passages shared with
 the holdout. Only the two active manifests supply prose to the book
-configs. A local collection can override the root with NSM_BOOKS_ROOT.
+runs. A local collection can override the root with NSM_BOOKS_ROOT.
 Cloud packages use Git-tracked active files, questions and credits.
 
 Run these from the repository root with the training dependencies installed.
@@ -729,7 +814,9 @@ python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --boo
 python -m training.book_report qwen3-s-books --smoke --seed 0
 ```
 
-Use a fixed epoch count. With fixed_rows enabled, each sampled passage
+The mixed and none schedules also accept fixed steps and plateau stopping
+with fixed rows. They plan through the step cap. An early stop can leave
+part of that plan unread. With fixed_rows enabled, each sampled passage
 replaces a packed row. The mixed arm and its none control share the same
 layout draws, epoch sizes, optimizer step counts and chat budget for a seed.
 The sampler reduces all language quotas if even one language runs out
@@ -746,6 +833,81 @@ context. The validator checks passage provenance, unique questions and
 the answer boundary. Independent questions can use paraphrased answers.
 The evaluation scores held-out text per token and reading answers exactly,
 including their closing token.
+
+### Questions about the passages
+
+A model that reads the books learns to continue their prose, not to
+answer about it: in the paired runs on datasets 0.21.0 held-out
+perplexity fell from 11,000–16,000 to 46–65, while the reading check
+stayed at 0 of 24 in every run and Belebele and SVAMP at the level of a
+guess (F37). No record asked about
+a text the generator did not write.
+[`book_questions`](book_questions.py) asks such questions with answers
+computed from the passage, and solves each again from the record's text
+alone:
+
+- which word is missing in a quoted sentence, of four or open;
+- which of four words the text uses, the other three from another passage;
+- which of four numbers the text gives;
+- which word comes right after a quoted run of three words;
+- which of two quoted sentences comes first.
+
+`question_share` reads that share of the placed book rows as an excerpt
+of the passage and up to `questions_per_row` (3) of these questions, in
+the chat or the corpus layout by the config's shares of the two. The row
+keeps its place, so a run and its control read the same NSM rows for the
+same number of steps. Every book run also asks the held-out works the same
+questions, one a record, each form of `question_tests` (10) passages a
+language, and reports exact answers by form and language
+(`books.questions` in the summary), without the close: in training a
+question row's answer is followed by its next question or by the end.
+Each language gives two wordings per form in `nsm/langs/<code>/book_questions.yaml`.
+
+**The first pair teaches the form of an answer, not reading.** Three
+seeds each on datasets 0.23.0, about 10,800 question rows a run (31,800
+questions):
+
+| | questions | control |
+|---|---:|---:|
+| exact answers, of 271 | 28 / 24 / 32 | 1 / 3 / 2 |
+| the open forms (gap, next word, order), of 151 | 4 / 1 / 5 | 0 / 0 / 0 |
+| the next word after a quoted run, of 60 | 1 / 0 / 1 | 0 / 0 / 0 |
+| the most likely of four options, of 120 (a guess: 30) | 36 / 29 / 35 | 26 / 30 / 23 |
+| held-out perplexity | 71.3 / 70.7 / 71.2 | 65.3 / 64.2 / 63.4 |
+| NSM valid / probe, corpus layout | 52.5% / 49.8% | 51.1% / 48.7% |
+| NSM valid / probe, chat | 80.7% / 75.2% | 80.6% / 75.2% |
+| SVAMP, of 1,000 | 31 / 22 / 19 | 23 / 21 / 14 |
+| Belebele, the most likely of four, 4 languages (a guess: 25%) | 26.4% / 26.5% / 25.8% | 26.6% / 26.5% / 26.5% |
+
+The model learns to answer with one of the options, and its exact
+answers are about as many as a guess among them. Copying the word
+after three quoted words, the simplest lookup, it does not learn at S,
+and the human tests stay where they were.
+
+```
+> Якого слова бракує в реченні «Де ж я ___ свій віднайду?»: скарб, погоди, глядівсь чи великий?
+< скарб.
+> Which word comes right after “danger; not forcibly” in the text?
+< prevented.
+```
+
+**With the loss on the answers alone, S learns it.** Fine-tuning the
+first seed of that pair on question rows alone, the loss on the answer
+tokens only (16 rows a step, learning rate 3e-4, about 12 minutes on a
+laptop RTX A2000), the held-out questions went from 29 to 216 of 271 in
+1,500 steps: the next word from 2 to 57 of 60, the open gap from 1 to 43
+of 55. On excerpts of 300 characters it comes sooner: 93 of 206 after
+250 steps, against 60 of 271 on the long ones. In the paired runs an
+answer was about 9 of a row's 400 tokens, in about 10,800 rows.
+
+The chat phase can also read book questions with loss on assistant
+turns only. This separate allocation defaults to zero. `chat_questions` is the share of its rows that are book
+questions instead of the corpus's: each an excerpt of about
+`question_chars` (300) from a sentence drawn in a training passage and up
+to three questions, in the chat layout, about two to a row. Every book
+run also asks the held-out works at that length (`questions_short`, in
+the corpus layout, and `questions_chat`, in the chat layout with each
+answer's `<|end|>` when the run trains chat).
 
 ## The skill stream
 

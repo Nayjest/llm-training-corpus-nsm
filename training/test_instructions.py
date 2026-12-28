@@ -14,7 +14,7 @@ from nsm.core import choices
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from training import check_instructions, common, data, instructions, tokenizer
-from training.chat_phase import replay_sample
+from training.chat_phase import continuation_rate, replay_sample
 from training.model import build
 from training.train import chat_phase, optimizer_of
 
@@ -139,27 +139,30 @@ class Cases(unittest.TestCase):
                         self.assertIn(needle, " ".join(line for line in prompt.splitlines()
                                                       if not line.startswith(("A. ", "B. "))))
 
-    def test_l_default_and_opt_out(self):
-        path = common.HERE / "configs" / "qwen3-l-c-e10.toml"
-        cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-instructions0.5")
-        budget = cfg["chat"]["refinement"]
-        self.assertEqual(budget, dict(steps=96, batch=8, lr=6e-5, replay_per_language=2400))
-        n = round(budget["steps"] * budget["batch"] * common.instruction_rate(cfg))
+    def test_every_recipe_and_language_has_the_same_budget(self):
+        for path in (common.HERE / "configs").glob("*.toml"):
+            cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(path=path):
+                self.assertEqual(sorted(cfg["data"]["languages"]), sorted(LANGS))
+                self.assertNotIn("refinement", cfg.get("chat", {}))
+                self.assertEqual(common.instruction_rate(cfg), 0.5)
+                self.assertTrue(common.run_name(cfg).endswith("-inplace0.5"))
+                cfg.setdefault("chat", {})["instruction_rate"] = 0
+                self.assertNotIn("-inplace", common.run_name(cfg))
+        n = round(common.INSTRUCTION_ROWS * .5)
         self.assertEqual(n, 384)
-        self.assertEqual(sorted(cfg["data"]["languages"]), sorted(LANGS))     # every recipe: all six
         for langs, labels in ((("en", "es", "pl", "uk"), 96), (LANGS, 144)):
             examples = list(itertools.islice(instructions.cases(langs, 7921), n))
             self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
             self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)
             self.assertEqual(sum(x[1] == "find_letter" for x in examples), labels - 96)
-        for key in budget:
-            cfg["chat"]["refinement"] = dict(budget, **{key: 0})
-            with self.assertRaises(ValueError):
-                common.run_name(cfg)
-        cfg["chat"].update(refinement=budget, instruction_rate=0)
-        self.assertEqual(common.instruction_rate(cfg), 0)
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10")
+
+    def test_continuation_does_not_repeat_a_bounded_window(self):
+        for cfg in ({}, {"chat": {"instruction_rate": .5, "refinement": {"steps": 96}}},
+                    {"chat": {"instruction_rate": .5, "instruction_rows": 768}}):
+            self.assertEqual(continuation_rate(cfg), 0)
+            self.assertEqual(continuation_rate(cfg, .25), .25)
+        self.assertEqual(continuation_rate({"chat": {"instruction_rate": .1}}), .1)
 
     def test_replay_sample(self):
         rows = list(range(100))
@@ -171,16 +174,16 @@ class Cases(unittest.TestCase):
         self.assertEqual(rows, list(range(100)))
 
     def test_identity_and_validation(self):
-        cfg = {"name": "q", "chat": {"enabled": True}}
+        cfg = {"name": "q", "chat": {"enabled": True}, "books": {"enabled": False}}
+        cfg["chat"]["instruction_rate"] = 0
         self.assertEqual(common.run_name(cfg), "q")
         cfg["chat"]["instruction_rate"] = .5
-        self.assertEqual(common.run_name(cfg), "q-instructions0.5")
+        self.assertEqual(common.run_name(cfg), "q-inplace0.5")
         for bad in (1.01, -.1, True, "0.5", float("nan")):
             cfg["chat"]["instruction_rate"] = bad
             with self.assertRaises(ValueError):
                 common.run_name(cfg)
-        with self.assertRaises(ValueError):
-            common.instruction_rate({"chat": {"enabled": False, "instruction_rate": .1}})
+        self.assertEqual(common.instruction_rate({"chat": {"enabled": False, "instruction_rate": .1}}), .1)
 
 
 class Packing(unittest.TestCase):
@@ -210,6 +213,49 @@ class Packing(unittest.TestCase):
             self.assertTrue(text.endswith(common.END + "\n" + common.EOS))
             self.assertTrue(reply.endswith("." + common.END))
             self.assertEqual(text.split("<|assistant|>\n")[1], reply + "\n" + common.EOS)
+
+    def test_main_window_keeps_first_pass_offsets_skills_books_and_cutoff(self):
+        class Schedule:
+            places = [[0, 3]]
+
+            def count(self, epoch):
+                return 8
+
+        # Two leading rows, two skill slots and eight ordinary text slots.
+        skills = torch.tensor([i in (2, 5) for i in range(12)])
+        original = torch.full((12, 512), -1, dtype=torch.int32)
+        original[:, :80] = self.eos
+        original[5] = -1       # a lazy skill slot
+        for chat in (True, False):
+            def window():
+                seqs = original.clone()
+                keep, stats = instructions.main_window(
+                    seqs, 10, skills, Schedule(), 0, self.tok, self.eos, LANGS, 4, 1, chat)
+                return seqs, keep, stats
+
+            seqs, keep, stats = window()
+            again, again_keep, again_stats = window()
+            self.assertTrue(torch.equal(seqs, again) and torch.equal(keep, again_keep))
+            self.assertEqual(stats, again_stats)
+            self.assertEqual(stats["records"], 6)
+            self.assertTrue(torch.equal(seqs[original >= 0], original[original >= 0]))
+            for i in (2, 3, 5, 7, 10, 11):
+                self.assertTrue(torch.equal(seqs[i], original[i]))
+            self.assertTrue(keep[:, :80].all())
+            self.assertEqual(int(((seqs[:len(keep)] >= 0) & keep)[:, 80:].sum()), stats["answer_tokens"])
+            prompt = self.tok.decode(seqs[0, 80:][seqs[0, 80:] >= 0].tolist(), skip_special_tokens=False)
+            self.assertIn("<|assistant|>" if chat else "\n< ", prompt)
+            self.assertFalse(keep[0, 80])
+
+    def test_main_window_caps_the_number_of_attempts(self):
+        seqs = torch.full((900, 512), -1, dtype=torch.int32)
+        seqs[:, :20] = self.eos
+        keep, stats = instructions.main_window(
+            seqs, 900, None, None, 0, self.tok, self.eos, LANGS, 4, .5, False)
+        self.assertEqual(stats["records"], 384)
+        self.assertEqual(stats["by_language"], dict.fromkeys(LANGS, 64))
+        self.assertEqual(len(keep), 768)
+        self.assertTrue((seqs[768:, 20:] == -1).all())
 
     def test_one_update(self):
         cfg = {"model": dict(arch="qwen3", hidden_size=32, layers=1, heads=2, kv_heads=2,

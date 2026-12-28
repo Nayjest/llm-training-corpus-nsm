@@ -803,6 +803,35 @@
   # Grid records (core/grid.py): three points on a grid, said as
   # numbers or drawn; `xy` writes a place, `steps` go by plural category.
   grid:
+    map:
+      orientation: "На карті північ угорі, схід праворуч."
+      coords: "Які координати має {p}?"
+      at: "Що розташоване в точці {xy}?"
+      compare: "Що розташоване далі на {dir} — {a} чи {b}?"
+      directions:
+        right: "схід"
+        left: "захід"
+        above: "північ"
+        below: "південь"
+      places:
+        park: "парк"
+        school: "школа"
+        bridge: "міст"
+        garden: "сад"
+        lake: "озеро"
+        shop: "крамниця"
+        house: "будинок"
+        station: "вокзал"
+        library: "бібліотека"
+        museum: "музей"
+        tower: "вежа"
+        fountain: "фонтан"
+        river: "річка"
+        mountain: "гора"
+        shoe_repair: "майстерня з ремонту взуття"
+        internet_cafe: "інтернет-кафе"
+        market: "ринок"
+        company_office: "офіс компанії"
     xy: "({x}; {y})"
     point: "{p}{xy}"
     and: і
@@ -1057,8 +1086,11 @@
       book: {nom: книжка, acc: книжку}
       phone: {nom: телефон, acc: телефон}
       wallet: {nom: гаманець, acc: гаманець}
+      map: {nom: карта, acc: карту}
     places:
       drawer: {into: в шухляду, in: в шухляді}
+      backpack: {into: у рюкзак, in: у рюкзаку}
+      suitcase: {into: у валізу, in: у валізі}
       basket: {into: в кошик, in: в кошику}
       bag: {into: в сумку, in: в сумці}
       box: {into: в коробку, in: в коробці}
@@ -3452,6 +3484,10 @@
     purpose_bare: ["Навіщо?", "А навіщо?"]
     # «А книжка?», or the user correcting what they asked of: «Ні, я про книжку.»
     where_bare: ["А {theme}?", "Ні, я про {theme_obj}."]
+    # the other of two things of one kind, by its gender (lever L4)
+    where_other: {m: "А другий?", f: "А друга?", n: "А друге?"}
+    # how many the second person has, right after the first: bare, or the user correcting it
+    how_many_bare: ["А в {holder:genp}?", "Ні, я про {holder:objp}."]
     how_many: ["Скільки {theme:genpl:kind} в {holder:genp}?", "Скільки {theme:genpl:kind} тепер в {holder:genp}?", "Цікаво, скільки {theme:genpl:kind} в {holder:genp}?", "Можеш сказати, скільки {theme:genpl:kind} в {holder:genp}?", "Підкажи, скільки {theme:genpl:kind} в {holder:genp}."]
     how_many_at: Скільки {theme:genpl:kind} {place:at}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
