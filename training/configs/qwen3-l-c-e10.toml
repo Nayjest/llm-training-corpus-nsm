@@ -36,10 +36,3 @@ eval_every = 2             # epochs between evaluations; the last two epochs alw
 [chat]
 enabled = true            # then a chat phase: chat layout only, loss on assistant turns
 share = 0.05              # of the main phase's steps
-instruction_rate = 0.5    # only in the short refinement below; zero skips it entirely
-
-[chat.refinement]
-steps = 96
-batch = 8
-lr = 6e-5
-replay_per_language = 2400

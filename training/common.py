@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import platform
 import subprocess
@@ -43,24 +42,16 @@ def backend(model: dict, *, historical: bool = False) -> str:
     return name
 
 
+# One opportunity per run, shared by main-only and chat recipes.
+INSTRUCTION_ROWS = 768
+
+
 def instruction_rate(cfg: dict) -> float:
-    """Fraction of NSM chat rows to try filling with an extra instruction."""
+    """Share of the bounded NSM row window to try filling in place."""
     chat = cfg.get("chat") or {}
-    rate = chat.get("instruction_rate", 0)
+    rate = chat.get("instruction_rate", 0.5)
     if type(rate) not in (int, float) or not 0 <= rate <= 1:
         raise ValueError("chat.instruction_rate must be a number in [0, 1]")
-    if rate and not chat.get("enabled"):
-        raise ValueError("chat.instruction_rate requires chat.enabled")
-    if rate and "refinement" in chat:
-        budget = chat["refinement"]
-        if not isinstance(budget, dict):
-            raise ValueError("chat.refinement must be a table")
-        for key in ("steps", "batch", "replay_per_language"):
-            if type(budget.get(key)) is not int or budget[key] < 1:
-                raise ValueError(f"chat.refinement.{key} must be a positive integer")
-        lr = budget.get("lr")
-        if type(lr) not in (int, float) or not math.isfinite(lr) or lr <= 0:
-            raise ValueError("chat.refinement.lr must be positive and finite")
     return float(rate)
 
 
@@ -93,7 +84,7 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False) -> str:
         if books.get("chat_questions"):
             name += f"-chatq{books['chat_questions']}"
     if rate := instruction_rate(cfg):
-        name += f"-instructions{rate}"
+        name += f"-inplace{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
     if "backend" in model and backend(model) == "packed":

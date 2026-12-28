@@ -22,7 +22,11 @@ class BackendTests(unittest.TestCase):
                 books = common.book_config(cfg)
                 self.assertTrue(books["enabled"] and books["fixed_rows"])
                 self.assertEqual((books["share"], books["question_share"]), (.05, .5))
-                self.assertIn("-mixed-q0.5", default["name"])
+                self.assertIn("-mixed-q0.5-inplace0.5", default["name"])
+                bare, = config.expand([dict(row, no_books=True, instruction_rate=0)])
+                bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
+                self.assertEqual(bare["name"], cfg["name"])
+                self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
                 control, = config.expand([dict(row, no_books=True)])
                 self.assertNotEqual(control["name"], default["name"])
                 self.assertIn("--no-books", agent.command_of(control, {"save_minutes": 5})[0])
@@ -85,7 +89,7 @@ class BackendTests(unittest.TestCase):
                 common.write_json(run / "run.json", {"status": "running", "config": old})
                 (run / "last.pt").touch()
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-                with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books"]),
+                with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0"]),
                       patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", root),
                       patch.object(train.tomllib, "loads", return_value=cfg),
                       patch.object(common, "dataset", return_value={"version": "test"}),
@@ -108,7 +112,7 @@ class BackendTests(unittest.TestCase):
             old["model"].pop("backend", None)
             common.write_json(run / "run.json", {"status": "running", "config": old})
             (run / "last.pt").touch()
-            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--backend", "packed"]),
+            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0", "--backend", "packed"]),
                   patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", root),
                   patch.object(common, "dataset", return_value={"version": "test"}),
                   patch.object(train.tokenizer, "for_config", return_value="test"),

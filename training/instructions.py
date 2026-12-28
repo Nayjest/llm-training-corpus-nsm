@@ -1,4 +1,4 @@
-"""Fresh chat instructions in spare space after complete NSM conversations."""
+"""Fresh instructions in spare space after complete NSM records."""
 
 from collections import Counter
 from functools import cache
@@ -32,7 +32,7 @@ def cases(languages, seed, *, testing=False):
                          testing=testing, accept=_practice)
 
 
-def insert(seqs, masks, tok, eos, languages, seed, rate):
+def insert(seqs, masks, tok, eos, languages, seed, rate, *, chat=True):
     """Add at most one conversation per selected row. Never overwrite an existing token."""
     import torch
     from training import data
@@ -51,14 +51,18 @@ def insert(seqs, masks, tok, eos, languages, seed, rate):
         if start == 0 or start + 8 >= seqs.shape[1]:
             break
         lang, task, prompt, answer = next(stream)
-        text, ((lo, hi),) = data.chat_layout_text([dict(role="user", content=prompt),
-                                                  dict(role="assistant", content=answer)])
+        if chat:
+            text, ((lo, hi),) = data.chat_layout_text([dict(role="user", content=prompt),
+                                                      dict(role="assistant", content=answer)])
+        else:
+            text = choices.text_of(prompt, answer)
+            lo, hi = len(text) - len(answer), len(text)
         enc = tok.encode(text, add_special_tokens=False)
         ids = enc.ids + [eos]
         end = start + len(ids)
         if end > seqs.shape[1]:
             continue
-        supervision = [int(y > lo and x < hi) for x, y in enc.offsets] + [0]
+        supervision = [int(y > lo and x < hi) for x, y in enc.offsets] + [int(not chat)]
         seqs[i, start:end] = torch.tensor(ids, dtype=seqs.dtype)
         masks[i, start:end] = torch.tensor(supervision, dtype=masks.dtype)
         tokens += len(ids)
@@ -67,3 +71,29 @@ def insert(seqs, masks, tok, eos, languages, seed, rate):
         by_task[task] += 1
     return dict(records=sum(by_lang.values()), tokens=tokens, answer_tokens=answer_tokens,
                 by_language=dict(by_lang), by_task=dict(by_task))
+
+
+def main_window(seqs, end, skill_at, schedule, epoch, tok, eos, languages, seed, rate, chat):
+    """Fill the same bounded window in a run without a chat phase.
+
+    The skill mask is in mixed row order. Book positions count only text
+    rows and start after any first passes. Only the new prompts are excluded from the loss.
+    """
+    import torch
+    from training.common import INSTRUCTION_ROWS
+
+    eligible = torch.ones(len(seqs), dtype=torch.bool) if skill_at is None else ~skill_at
+    if schedule and schedule.places[epoch]:
+        text = eligible.nonzero().flatten()[-schedule.count(epoch):]
+        eligible[text[schedule.places[epoch]]] = False
+    indices = eligible[:end].nonzero().flatten()[:INSTRUCTION_ROWS]
+    rows = seqs[indices]
+    # The original main loss includes every non-padding target. The caller
+    # will still ignore padding. Only the inserted exchange needs a mask.
+    mask = torch.ones_like(rows, dtype=torch.bool)
+    stats = insert(rows, mask, tok, eos, languages, seed, rate, chat=chat)
+    seqs[indices] = rows
+    limit = int(indices[-1]) + 1 if len(indices) else 0
+    keep = torch.ones_like(seqs[:limit], dtype=torch.bool)
+    keep[indices] = mask
+    return keep, stats
