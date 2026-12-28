@@ -51,13 +51,13 @@ changing the pipeline.
 
 ### Cloud cost
 
-Vast.ai instance charges after shutdown, including disk and bandwidth,
+Vast.ai instance charges recorded after shutdown, including disk and bandwidth,
 totaled about **$5.02** against the $5.50 allocation. All 19 instances
 from the four launches were released.
 
 | Launch | Scope | Charge (USD) |
 | --- | --- | ---: |
-| [Primary](launch.yml) | 27 full runs, first screen and small-size timing | 3.393 |
+| [Primary](launch.yml) | 27 full runs, first screen and small-size timing | 3.401 |
 | [Parallel](parallel.yml) | Nine full runs with native timing prefixes | 0.889 |
 | [Combinations](mix.yml) | Second screen | 0.118 |
 | [Follow-up](pair.yml) | Six full runs with timing prefixes | 0.615 |
