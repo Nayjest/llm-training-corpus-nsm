@@ -14,8 +14,13 @@ record for its genus and one for each relation: the fact in a plain
 sentence of the grammar's `vocabulary` section, asked about, and answered
 in the form the question takes. So a word the definitions say once in its
 dictionary form is said here in the plural and in the cases its relations
-ask: «у морі», «із металу», «сокирою». An adjective that says a very great
-degree or the opposite of another is asked for by it.
+ask: «у морі», «із металу», «сокирою». A place is where people do what
+its `for` says, not a tool they do it with: «У сараї можна щось
+запасати», not «Сараєм» (`PLACES`, the variant `place_kind`); a word that
+says where one of it is in a way of its own gives it in its source record
+(`at`: «на кухні», «по мосту», "auf einem Markt"; the variant `at_form`).
+An adjective that says a very great degree or the opposite of another is
+asked for by it.
 
 And each sense is asked for its forms, in the order a grammar gives them:
 «Як відмінюється слово «сокира»?» — «Сокира, сокири, сокирі, …», a verb's
@@ -49,6 +54,10 @@ from nsm.lexicon import senses
 # what a record may be about: the genus, then the relations the grammar says
 FACTS = ("is", "lives", "in", "of", "from", "for", "does", "where", "has", "very", "not")
 SIBLINGS = senses.ROOT / "siblings.yaml"
+# kinds of place: a sense of one, or of a kind of one, is somewhere people do
+# what its `for` says, not a tool they do it with: «У сараї можна щось
+# запасати», not «Сараєм можна…» (the variant `place_kind`)
+PLACES = frozenset({"place", "building", "house", "room", "boat", "vehicle"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,13 +123,16 @@ def made() -> tuple[Record, ...]:
 
 
 def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
-    """The templates of a fact, by `obj` (the verb it names says its own
+    """The templates of a fact, by `at_form` (the sense's word says where one
+    of it is: «на кухні», «по мосту»), `obj` (the verb it names says its own
     object), `mass` (the sense is said with no plural), `animate` (what the
     relation names is someone), `mass_arg` (what it names is said with no
-    plural), `before` and `trait`, then the genus: a head (`place`,
-    `someone`, `part`), or `kind`."""
+    plural), `before` and `trait`, `place_kind` (the sense is a kind of
+    place), then the genus: a head (`place`, `someone`, `part`), or `kind`."""
     table = senses.words(code)
-    keys = list(senses.framed(code, arg))
+    own = table.get(sense.id)
+    keys = ["at_form"] if own is not None and "at" in dict(own.forms) else []
+    keys += senses.framed(code, arg)
     if table.get(sense.id) is not None and table[sense.id].mass:
         keys.append("mass")
     if table.get(arg) is not None and table[arg].animate:
@@ -134,6 +146,8 @@ def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
         if trait is not None and trait.before:
             keys.append("before")
         keys.append("trait")
+    if lineage(sense.id) & PLACES:
+        keys.append("place_kind")
     keys.append(sense.genus if sense.head else "kind")
     while isinstance(node, dict) and "say" not in node:
         node = senses.pick(node, *keys)

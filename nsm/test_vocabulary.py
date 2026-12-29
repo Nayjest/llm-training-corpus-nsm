@@ -90,5 +90,34 @@ class Frames(unittest.TestCase):
                     self.assertEqual(meaning.outside(code, w.obj), [], f"{code}: {w.id}: «{w.obj}»")
 
 
+class Places(unittest.TestCase):
+    """A place is where people do what its `for` says, not a tool they do it
+    with: «У сараї можна щось запасати», not «Сараєм»."""
+
+    def said(self, code: str, sense: str, fact: str) -> str:
+        r = next(r for r in vocabulary.made() if r.sense == sense and r.fact == fact)
+        return vocabulary.render(Language.load(code), r).split("\n")[0]
+
+    def test_a_kind_of_place_is_said_where_it_is(self):
+        self.assertEqual(self.said("uk", "shed", "for"), "У сараї можна щось запасати.")
+        self.assertEqual(self.said("pl", "shed", "for"), "W szopie można coś przechowywać.")
+        self.assertEqual(self.said("de", "shed", "for"), "In einem Schuppen kann man etwas aufbewahren.")
+        # a tool is still what people do it with
+        self.assertEqual(self.said("uk", "hammer", "for"), "Молотком можна по чомусь ударяти.")
+
+    def test_a_word_says_where_one_of_it_is(self):
+        self.assertEqual(self.said("uk", "kitchen", "for"), "На кухні можна готувати.")
+        self.assertEqual(self.said("uk", "bridge", "for"), "По мосту можна щось перетинати.")
+        self.assertEqual(self.said("uk", "factory", "where"), "На фабриці люди щось виробляють.")
+        self.assertEqual(self.said("pl", "market", "in"), "Na targu jest dużo sprzedawców.")
+        self.assertEqual(self.said("de", "ship", "for"), "Auf einem Schiff kann man etwas transportieren.")
+        self.assertEqual(self.said("fr", "seat", "where"), "Sur un siège, les gens sont assis.")
+
+    def test_a_things_locative_is_no_dative(self):
+        forms = dict(senses.words("uk")["shed"].forms)
+        self.assertEqual(forms["sg.loc"], "сараї")
+        self.assertEqual(dict(senses.words("uk")["island"].forms)["sg.loc"], "острові")
+
+
 if __name__ == "__main__":
     unittest.main()

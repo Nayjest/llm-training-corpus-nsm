@@ -115,16 +115,17 @@ def uk_key(pos: str, tag: str) -> str | None:
 def preferred(key: str, variants: list[str], paradigm: dict[str, list[str]], animate: bool) -> str:
     """The form a key is said by: VESUM's first, but «-ому» for «-ім»
     («великому», not «великім»), a thing's locative in «-у» or «-і», not
-    «-ові» («на шляху», not «на шляхові»), a reflexive verb's «-ся», not
+    the dative's «-ові» («на шляху», «у сараї», «на ринку», not «на
+    шляхові», «у сараєві», «на ринкові»), a reflexive verb's «-ся», not
     «-сь» («здавався»), and an animate noun's accusative plural like its
     genitive («бачу китів»)."""
     if key.endswith(".loc"):
         for v in variants:
             if v.endswith("ому"):
                 return v
-        if not animate and key == "sg.loc":       # «шляхові», but «дереві» is right
-            nom = (paradigm.get("sg.nom") or [""])[0]
-            plain = [v for v in variants if not (v.endswith("ові") and v[:-3] == nom)]
+        if not animate and key == "sg.loc":       # «сараєві», but «дереві», «острові» are right
+            dative = set(paradigm.get("sg.dat", []))
+            plain = [v for v in variants if not (v.endswith(("ові", "еві", "єві")) and v in dative)]
             if plain:
                 return plain[0]
     if animate and key == "pl.acc":
@@ -495,6 +496,8 @@ def build(code: str, folder=None) -> list[str]:
             record["forms"] = found["forms"]
             if r.get("in") and code != "en":     # where things of a kind are: «на фермах»
                 record["forms"]["in"] = r["in"]
+            if r.get("at"):                      # where one of it is: «на кухні», «по мосту»
+                record["forms"]["at"] = r["at"]
         # `mass: false` in a source keeps a noun the books seldom write in
         # the plural countable: "a course", "an origin"
         if pos == "noun" and r.get("mass", mass(code, lemma, found["forms"], id_)):
