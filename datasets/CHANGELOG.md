@@ -13,6 +13,23 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.33.0 - 2026-12-29
+
+Standalone questions about concepts and their connections
+([#521](https://github.com/Nayjest/llm-training-corpus-nsm/pull/521)).
+Each language gets 4,096 new records across the three splits. Together
+they add 23,694 training, 667 validation and 215 probe records.
+
+The release also pins the complete access inventory for
+[training rotation](https://github.com/Nayjest/llm-training-corpus-nsm/pull/525).
+Over ten epochs, the trainer rotates eligible questions within the
+original token budget and replays the basic operations. The rotation
+leaves validation and probe unchanged.
+
+Two Ukrainian `known` questions have different simulated typos. The
+Tiber question stays in training. The Baghdad question moves from
+validation to training. Both answers are unchanged.
+
 ## 0.32.0 - 2026-12-29
 
 The book senses say a place where it is, and read right in their slots
