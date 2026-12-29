@@ -16,6 +16,7 @@ The counts of the code were measured at step 26b (the `figure` records). The fig
 - [The parts](#the-parts)
 - [A story, from scenario to text](#a-story-from-scenario-to-text)
 - [The other record types](#the-other-record-types)
+- [Contrast families](#contrast-families)
 - [Languages](#languages)
 - [The release](#the-release)
 - [The checks](#the-checks)
@@ -134,9 +135,31 @@ Each record type keeps its facts in its own module, as Python tables: the dated 
 
 Every type, with examples, is in [Record types](records.md). What adding one involves today is in [Extending](extending.md#a-record-type).
 
+## Contrast families
+
+The [contrast generator](contrast.md) supplies optional fresh chat data.
+`nsm.core.contrast` groups world traces under one semantic key. The key
+owns the split for all branches, casts, languages and questions. A trace
+stores its initial facts, events, states and the answers to its questions.
+`Surface` chooses names, mention order, phrases and turn order separately.
+Every question opens a chat of its own. A multi-turn chat stays in one
+world. The reader solves from the visible story and current question.
+
+`nsm.contrast` exports chats, matched pairs and a coverage audit. The
+Explorer page at `/generate/contrast` uses the same streams and pair
+selection. `topics.py` resolves world ids through the concept hierarchy.
+Concepts, levels, keys and pair labels stay outside the chat messages.
+
+`training.contrast` reserves complete families inside the chat replay
+budget. It verifies the chat layout and shifted assistant labels. The
+text epochs retain their own access rotation. The published release and
+its coverage tables remain independent of this stream.
+
 ## Languages
 
-A language is the five files in `nsm/langs/<code>/`:
+The release uses these core resources in `nsm/langs/<code>/`. The
+optional contrast stream also reads `contrast.yaml` through
+`nsm.core.contrast.surface.words`.
 
 | File | What it holds |
 |---|---|

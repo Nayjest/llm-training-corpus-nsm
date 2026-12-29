@@ -10,6 +10,7 @@ The pieces covered here:
 - [An action](#an-action)
 - [A pack](#a-pack)
 - [A record type](#a-record-type)
+- [A contrast domain](#a-contrast-domain)
 - [A language](#a-language)
 - [A concept card](#a-concept-card)
 - [A book sense](#a-book-sense)
@@ -115,9 +116,42 @@ chat to read (F43). So a move is added like this:
 3. Train at L at three seeds against the release before, and read the
    probe case by case: a move that no record shows will not move.
 
+## A contrast domain
+
+Use the [contrast stream](contrast.md) for a family of fresh chats about
+related worlds. The following modules are in `nsm/core/contrast/`.
+
+1. Define the shared facts, the intervention and the expected invariants.
+   In `world.py` or a domain module, reuse a native solver and build a
+   `Family` of `Trace` objects. Each edge changes one factor. Keep the
+   question frame identical across it. Include a changed answer and a
+   preserved answer. Choose a key that groups all interventions, renamings,
+   translations and equivalent reversals. Reuse an existing holdout when
+   the underlying task already has one.
+2. Register the domain in `DOMAINS` and `draw` in `__init__.py`. For
+   question-only contrasts, add to `QUERY_AXES` or match the argument
+   changed in `Batch.pairs`. Draw surface choices separately from world
+   parameters. Check that a mention-order control keeps the facts intact.
+3. Use an existing language resource or add reversible templates to
+   `nsm/langs/<code>/contrast.yaml` in all six languages. Extend
+   `Surface.story`, `question` and `answer` where needed. Let `Surface.cases`
+   build each first turn and the shuffled follow-ups.
+4. In `read.py`, recognize a visible opening or rule and reconstruct the
+   answer independently. Reject malformed or ambiguous inputs. A newline
+   alone cannot identify a domain. In `topics.py`, map the narrative and
+   question to existing world ids, checking word senses against the cards.
+5. Update `inventory` and `structure` in `nsm/contrast.py`. Exercise the
+   paired controls, corrupt answers, change a visible fact, and check
+   split ownership and morphology in `nsm/test_contrast.py`. Inspect the
+   result under **Generate → Contrast families** in Explorer.
+6. Run `python -m unittest nsm.test_contrast training.test_contrast` in
+   the training environment. Repeat the [coverage, paired and budget
+   checks](contrast.md#training-and-evaluation). A new domain adds a
+   quota in every language and can exhaust the existing recipe.
+
 ## A language
 
-A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`, and two lists of names it may have: `first_names.yaml` and `surnames.yaml`.
+The five core files in `nsm/langs/<code>/` are `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`. The optional name lists are `first_names.yaml` and `surnames.yaml`. For [contrast families](#a-contrast-domain) also provide `contrast.yaml` and check the language list shared with `nsm.core.dialogue.words`.
 
 1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself, and so do the generator, the release, `nsm.diff`, `nsm.chat` and the tests.
 2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place (`names.gender`): a couple in `story.py`, and the people of every record type that draws them. `python -m nsm.audit` checks the order.

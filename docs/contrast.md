@@ -1,0 +1,254 @@
+# Contrast families
+
+A family starts with shared facts and several ways the story can go.
+For each edge we ask the same question about two worlds. For each
+world we also change the question. A return changes the giver's final
+balance, leaves the initial balance alone and conserves the total.
+A useful model should get both sides right in all three cases.
+
+This is an opt-in stream of fresh chats, like
+[dialogue](../experiments/dialogue/README.md). It uses the standard
+library for generation. The published release files, decoder and default
+training recipes stay unchanged.
+
+## Generate and inspect
+
+In Explorer, open **Generate → Contrast families**. Pick a language,
+domain, split and seed to inspect a family. Each comparison shows both
+first turns, the expected answers, the concept cards and the level.
+The same page also shows the multi-turn chats separately.
+
+Run from the repository root. Choose a new output directory each time.
+
+```bash
+python -m nsm.contrast --lang uk,en --domains transfer --each 3 --chats --out nsm/out/gifts
+python -m nsm.contrast --each 2048 --inventory --out nsm/out/families
+python -m nsm.contrast --split valid --each 32 --pairs --out nsm/out/family-valid
+python -m nsm.contrast --split probe --each 32 --pairs --out nsm/out/family-probe
+```
+
+The default seed is 7. The same seed gives matching semantic samples in
+de, en, es, fr, pl and uk. `--each` counts batches per language and domain.
+For the finite journal it stops at the last available scenario. Large
+quotas in a small split can exhaust a domain. A failed draw raises an
+error instead of counting a repeated family.
+
+Here are two independent first messages from the transfer stream at seed 7.
+Each pair of lines before the assistant's reply is one user turn.
+
+```console
+Спочатку в Ірини — 58 чашок, а в Марти — 9. Ірина дала Марті 8.
+> Скільки зрештою має Ірина?
+< 50.
+
+William had 58 cups and Samuel had 9. William gave Samuel 8.
+> How many does William end up with?
+< 50.
+```
+
+For the small fixed control in [the tests](../nsm/test_contrast.py),
+both people begin with three apples. The table shows final counts.
+Changing the person in the question keeps the story byte-identical.
+
+| Event | Юра | Оля |
+|---|---:|---:|
+| Юра дав Олі 2. | 1 | 5 |
+| Оля дала Юрі 2. | 5 | 1 |
+| Юра хотів дати Олі 2, але не дав. | 3 | 3 |
+| Юра дав Олі 2. Оля повернула Юрі 1. | 2 | 4 |
+| Юра лише уявив, як дає Олі 2. | 3 | 3 |
+
+## What changes
+
+| Domain | Intervention | State and independent check |
+|---|---|---|
+| transfer | Direction, intention, execution, return, reality | Native `World` actions and a separate hypothetical world. Replay uses signed net amounts and checks both balances. |
+| visit | Length of one stay, crossing another departure and two observation times | Sorted entry and exit events. Replay computes intervals from arrival times and durations. |
+| space | Direction or distance of a jump, with and without crossing | Native grid comparison. Replay adds signed displacements and sorts the positions. |
+| circuit | Exchange the two button connections while keeping both delays and presses fixed | A schedule of lamp events. Replay follows the printed connections, including a missing press. |
+| belief | Who missed the move, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
+| domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
+| logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
+| journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
+
+The journal keeps the opening and consequences of the pack story. Its
+questions test access to the narrative, including copying the first or
+last entry a person read. Only `branch_rendered` involves a native
+change to the story. `branch_answer_changed` records a changed reply on
+such an edge. A quoted answer can change with the wording of an entry.
+Do not count every timeline as a new transition in the underlying pack.
+
+## Ownership and replay
+
+[The core](../nsm/core/contrast/) exposes `families(domain, seed, split)`,
+`render(code, family, surface_seed)` and `stream(code, domain, seed, split)`.
+Use `journal.journals` for pack stories. A batch contains a family and
+its rendered cases. For a case, `batch.family.members[case.member]` is
+the trace with `facts`, `events`, `states` and an `answers` mapping keyed
+by the frames in `case.queries`. Native pack traces retain the scene and
+its page allocation. These objects can also feed a separate explanation
+renderer. Training here uses direct answers only.
+
+Keys group casts, nouns, wordings, turn subsets, translations and
+interventions. They also collapse role reversals for transfers, reflected
+domino rows, alternative durations at the same arrivals and continuations
+of the same pack root. The key determines a stable digest and one split.
+Transfers use the existing dialogue holdout. Elsewhere the first 16 bits
+reserve 3/16 of keys. The last bit divides those keys into valid and probe.
+The release's reserved names and scenes are filtered before use.
+
+A case has only one story. Every query is a complete first turn with
+that story, plus a shuffled multi-turn sample per world. Independent
+random streams choose the cast, mention order, phrases, question order
+and depth. JSONL metadata such as `key`, `member`, `queries`, `arguments`
+and `axis` stays out of the model input. The reader solves from the story
+and current question only. It shares the language resources with the
+writer, so a mistranslation common to both can still pass.
+
+The `concepts` and `layer` fields use the same world-id mapping and
+level calculation as the release. They describe the story and its
+actual question set. The audit counts each concept once per standalone
+prompt and records a histogram of levels. The figures belong to this
+sample only. Adding fresh draws to the published totals would double
+count some source narratives.
+
+`audit.json` reports distinct keys, stories, first prompts, depths, answer
+frequencies, changed and invariant edges, and first and last mention hits
+for two-person name answers. `reduced_keys` also removes absolute time
+or position offsets and collapses location identities in belief histories.
+Logic counts distinct predicate assignments to one graph shape. These
+counts measure data diversity. They cannot establish generalization or
+exclude every lexical shortcut. `--inventory` lists applicable pack ids,
+language gaps and every registered record kind. `related_only` marks a
+similar operation with no native adapter. Fixed and uncovered kinds stay
+visible when another record kind is added.
+
+## Sample audit on 0.33.0
+
+The seed 7 command above drew 2,048 train keys in each of seven domains.
+The six languages share these 14,336 keys. Counts below are per language.
+The final column includes a multi-turn chat for each story. Across the
+seven domains the sample touches 79 distinct concepts and primes per
+language. The audit lists the identifiers for each domain.
+
+| Domain | Reduced keys | Stories | Standalone questions | Chats |
+|---|---:|---:|---:|---:|
+| Transfer | 2,048 | 12,288 | 69,632 | 81,920 |
+| Visit | 2,048 | 4,096 | 36,864 | 40,960 |
+| Space | 2,045 | 8,192 | 49,152 | 57,344 |
+| Circuit | 2,041 | 4,096 | 40,960 | 45,056 |
+| Belief | 1,376 | 8,192 | 53,280 | 61,472 |
+| Domino | 2,048 | 4,096 | 20,480 | 24,576 |
+| Logic | 2,048 | 8,192 | 49,152 | 57,344 |
+| Total | | 49,152 | 319,520 | 368,672 |
+
+Across single questions in Ukrainian, each binary class occurred 2,048
+times for execution, 8,192 for presence, 6,160 for knowledge and 2,048
+for whether a domino fell. The three logic answers each occurred 16,384
+times. Of 57,344 two-person name answers, choosing the first person
+mentioned gave 28,718 hits and choosing the last gave 28,620. Numeric
+answers can still be skewed. Drawing both propagation distances before
+placing unrelated pieces reduced the frequency of two falling dominoes
+from 1,718 to 991 of 4,096 cases. Allowing an object to return to a
+previous location in longer histories increased distinct belief histories
+from 560 to 1,376 after removing location identities. The two alternative
+destinations remain unseen until the last move.
+
+The inventory covers all splits. Each of the 146 pack ids supplied a
+timeline in at least one language. The counts were 137 each in de, en,
+pl and uk and 136 each in es and fr. French `float_sink` failed the
+reserved-text filter. In each language 44 ids, including continuations,
+had a native branch with a changed reply. The rest of the usable ids
+are listed as `timeline_only`.
+
+Of the 41 other record kinds, four share a solver directly, eleven have
+a related operation, and fifteen are classified as lexical or fixed for
+this pass. The remaining eleven have no adapter yet. They are calendar,
+conversation, estimate, followup, form, program, shape, symbolic, talk,
+translate and unknown. Sharing a solver covers only the subtask in the
+domain table. For example, the mind adapter covers changes of location
+and leaves unexpected box contents out.
+
+## Training and evaluation
+
+Use the training environment with the six-language 0.33.0 chat tokenizer.
+The following commands run on CPU without a model.
+
+```bash
+python -m training.contrast --chats nsm/out/family-train.jsonl --out nsm/out/family-cost.json
+python -m training.audit_contrast --train nsm/out/family-train.jsonl --valid nsm/out/family-valid/pairs.jsonl --probe nsm/out/family-probe/pairs.jsonl --out nsm/out/ownership.json
+python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --out nsm/out/mixed
+python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --replay-control --out nsm/out/control
+```
+
+The [profile](../training/configs/qwen3-l-families.toml) keeps ten text
+epochs, access rotation, a 512-token context and 3,072 chat steps of 32
+rows. `[chat.contrast]` requests 64 families per domain and language plus
+32 journal batches per language. Training varies the domain seed across
+languages to draw more situations. All streams obey the same ownership
+rule. The CPU control keeps this profile's rotation and other settings
+while leaving the contrast rows in replay. To train a control separately,
+remove the contrast section and give the control a distinct run id.
+
+The capacity check packs the requested records into an empty window.
+The mixed audit also tokenizes the release, reconstructs the last rotated
+epoch and runs the trainer's actual `chat_batches` through the final
+shifted targets. Compare its contrast digest with the capacity check.
+The training entry point is `training.train` with that profile.
+
+On 0.33.0 at training seed 0, the mixed CPU run drew from 497,144 replay
+candidates. It delivered 72,788 contrast chats including 63,044 standalone
+questions. These occupied 19,912 of 98,304 rows and 9,843,512 tokens.
+One overlong French journal batch was replaced. The contrast rows carried
+501,794 supervised tokens out of 9,075,474 in the full chat phase. All
+six rotations stayed inside their token budgets across all ten epochs.
+The capacity check and mixed audit produced byte-identical contrast
+JSONL with SHA-256 `4b22d0d77a06fa1140409f566e3c87083e866b331eb30109b0380eeeadf7aff3`.
+
+| CPU audit, seed 0 | Chat steps | Supervised tokens | Chat preparation |
+|---|---:|---:|---:|
+| Replay control | 3,072 | 10,761,819 | 54.6 s |
+| With families | 3,072 | 9,075,474 | 89.0 s |
+
+The same rotated records and instruction counts were used in both runs.
+The optional mix spent 20.26% of rows on 5.53% of supervised tokens.
+Total supervision fell by 15.67%. Every standalone question repeats its
+story to make the answer independent of chat history. Reduce `each` to
+trade fewer complete families for more replay. The timings are single
+local observations of packing, export and label checks after loading
+the corpus. They exclude model execution and can vary with CPU load.
+
+Fresh families replace eligible replay rows after other reserved rows
+and before in-place instructions. A long chat rejects its whole batch.
+A family has at most one chat on any row, even across languages. Both
+the 14 million occupied-token cap including separators and the 50% row
+cap are hard limits. Exceeding either stops the run. Only assistant
+tokens including the end marker carry loss on these rows. The digest,
+per-cell counts, rejected batches and delivered targets go to
+`run.json` under `dataset.contrast`.
+
+The ownership audit verifies exported keys, prompts, stories, the
+standalone counterpart of each follow-up and exact first-user-turn
+overlap across splits with the release. Older release records have no
+family keys. Reusing an old scenario as reading material remains possible.
+Pair export samples up to one example per axis and change label per
+batch, including mention and wording controls where applicable. Each
+side starts a new chat. Use valid during development. For an existing
+local final checkpoint the separate CPU scorer is
+
+```bash
+python -m training.check_contrast RUN_ID nsm/out/family-probe/pairs.jsonl --out nsm/out/pair-results.json
+```
+
+Compare `both / pairs` separately on changed and unchanged answers,
+alongside `correct / (2 * pairs)` and the share of identical predictions.
+The scorer requires exact text and an end marker. It counts a pair as
+`over_budget` if either side lacks room for 80 generated tokens or its
+answer would exhaust that allowance. No question is truncated.
+
+At seed 7 with 32 batches per cell, the valid export contained 5,346
+changed and 6,600 unchanged pairs. Probe had 5,370 changed and 6,646
+unchanged pairs. All fit the 512-token check. The ownership audit
+found no cross-split collisions in exported keys, stories or first
+prompts, and none against the 530,311 release chats it checked by
+first user turn. These are measurements of the data pipeline only.
