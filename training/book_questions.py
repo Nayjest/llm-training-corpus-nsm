@@ -29,7 +29,7 @@ import random
 import re
 from functools import cache
 
-from nsm.core.passage import GAP, WORD_PATTERN, fills as _fills, quote as _quote, wordings
+from nsm.core.passage import GAP, LETTERS, WORD_PATTERN, fills as _fills, quote as _quote, wordings
 
 FORMS = ("gap_choice", "gap_open", "word_present", "number_present", "next_word", "order")
 WORD = re.compile(WORD_PATTERN)
@@ -40,7 +40,6 @@ OPENERS = '"“„«‘(¿¡'
 GAP_WORDS = (6, 30)      # words in a gapped sentence
 ORDER_WORDS = (4, 16)    # words in a sentence of an order question
 CONTEXT_WORDS = 3        # words quoted before the asked word
-LETTERS = 4              # letters of an asked or offered word
 ROUNDS = 40              # tries at drawing an absent number
 
 

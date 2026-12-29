@@ -105,6 +105,33 @@ class FreshChoices(unittest.TestCase):
             with self.assertRaises(ValueError):
                 choices.read_answer(lang, text + "\n" + passage.gap_questions("en", span)[0])
 
+    def test_gap_never_falls_back_to_a_short_word(self):
+        rng = random.Random(42)
+        for sentence, focus in (("Samuel plays for a football team and has a job at a library.", "has a job at a library"),
+                                ("Benjamin grows tomatoes in the garden and is in a choir.", "is in a choir"),
+                                ("Caroline se lève de bonne heure et a un chien.", "a un chien"),
+                                ("John speaks French and has a dog.", "has a dog"),
+                                ("Jan singt im Chor und steht früh auf.", "steht früh auf")):
+            for position in ("first", "middle", "last"):
+                span, word = grounded.gap(sentence, position, focus, False, rng)
+                self.assertGreaterEqual(len(word), passage.LETTERS)
+                self.assertEqual(span.replace(passage.GAP, word), sentence)
+        with self.assertRaisesRegex(ValueError, "no word long enough"):
+            grounded.gap("Jo has a dog.", "last", "has a dog", False, rng)
+
+    def test_missing_predicate_reuses_only_a_supporting_fact(self):
+        lang = Language.load("en")
+        for missing in ("dog", "tomatoes"):
+            table = {p: v for p, v in lang.logic["predicates"].items() if p != missing}
+            reduced = replace(lang, logic=dict(lang.logic, predicates=table))
+            self.assertEqual(audit.reasoning(reduced), [f"logic predicates: no {missing}"])
+            topics = grounded.topics(reduced, random.Random(42), 4)
+            self.assertEqual({p for t in topics for p in t}, set(grounded.PREDICATES) - {missing})
+            self.assertTrue(all(len(set(t)) == 4 for t in topics))
+            self.assertEqual(len({t[0] for t in topics}), 4)
+            for _, _, prompt, answer in draws([reduced], 64):
+                self.assertEqual(choices.read_answer(reduced, prompt), answer)
+
     def test_reject_ambiguous_unasked_and_wrong_answers(self):
         lang = Language.load("en")
         for text in ("John owns a dog. Mary has a dog.", "John speaks French. Mary lives by the sea.",

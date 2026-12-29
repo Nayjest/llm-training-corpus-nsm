@@ -171,6 +171,7 @@ class Cases(unittest.TestCase):
                     if task == "fact_extra":
                         predicates.update(f.pred for f in facts)
                     if task == "fact_gap":
+                        self.assertGreaterEqual(len(answer.removesuffix(".")), book_questions.LETTERS)
                         self.assertEqual(book_questions.solve(code, text, question), ("gap_open", answer))
                         span = question.partition(left)[2].rpartition(right)[0]
                         positions["first" if span.startswith("___") else
@@ -183,6 +184,27 @@ class Cases(unittest.TestCase):
                     self.assertEqual(len(set(PARAPHRASE) & group.keys()), 1)
                     paired, = set(PAIRED) & group.keys()
                     self.assertEqual(group[paired], group["fact_open" if paired == "fact_other" else "fact_changed"])
+
+    def test_four_language_window_balances_six_scenes_per_language(self):
+        codes = ("en", "es", "pl", "uk")
+        for seed in (7919, 7920, 7921):
+            rows = list(itertools.islice(instructions.cases(codes, seed), 384))
+            for code in codes:
+                left, right = passage.wordings()[code]["quote"]
+                gaps, sides = Counter(), Counter()
+                for c, task, prompt, answer in rows:
+                    if c != code or task not in RELATED:
+                        continue
+                    if task == "fact_gap":
+                        span = prompt.partition(left)[2].rpartition(right)[0]
+                        self.assertGreaterEqual(len(answer.removesuffix(".")), book_questions.LETTERS)
+                        gaps["first" if span.startswith("___") else
+                             "last" if span.endswith("___.") else "middle"] += 1
+                    else:
+                        sides[prompt.startswith(answer[:-1] + " ")] += 1
+                self.assertEqual(gaps["middle"], 3)
+                self.assertEqual(sorted([gaps["first"], gaps["last"]]), [1, 2])
+                self.assertEqual(sides, {True: 15, False: 15})
 
     def test_every_recipe_and_language_has_the_same_budget(self):
         for path in (common.HERE / "configs").glob("*.toml"):

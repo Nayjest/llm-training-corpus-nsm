@@ -22,6 +22,8 @@ PREDICATES = tuple(p for p in logic.PREDICATES if p not in ("read", "sleep")) + 
 
 def forms(lang: Language, pred: str) -> list[int]:
     """Keep the name in the nominative and the predicate joinable to another."""
+    if not lang.logic["predicates"].get(pred, {}).get("sg"):
+        return []
     return [i for i in range(logic.count(lang, pred))
             if not logic.own(lang, logic.Fact(0, pred, True, i))]
 
@@ -36,28 +38,49 @@ def distinct(lang: Language, pred: str) -> list[int]:
 
 
 def topics(lang: Language, rng: random.Random, count: int):
-    """Deal four different facts per scene without replacement. A fact
-    with only one wording can support a scene but cannot be rephrased.
-    """
+    """Keep facts distinct within a scene. Exhaust unused supporting
+    predicates before reusing one across scenes in a reduced grammar."""
     usable = [p for p in PREDICATES if forms(lang, p)]
     targets = [p for p in usable if len(distinct(lang, p)) >= 2]
-    if len(targets) < count or len(usable) < 4 * count:
-        raise ValueError(f"{lang.code}: need {4 * count} facts including {count} with distinct wordings")
+    if len(targets) < count or len(usable) < 4:
+        raise ValueError(f"{lang.code}: need four facts including {count} with distinct wordings")
     focus = rng.sample(targets, count)
-    rest = rng.sample([p for p in usable if p not in focus], 3 * count)
-    return [(pred, *rest[i:i + 3]) for pred, i in zip(focus, range(0, len(rest), 3))]
+    rest = [p for p in usable if p not in focus]
+    rng.shuffle(rest)
+    scenes = []
+    for pred in focus:
+        others, rest = rest[:3], rest[3:]
+        if len(others) < 3:
+            pool = [p for p in usable if p != pred and p not in others]
+            others.extend(rng.sample(pool, 3 - len(others)))
+        scenes.append((pred, *others))
+    return scenes
+
+
+def gap_forms(lang: Language, pred: str, position: str) -> list[int]:
+    """Prefer a wording that can supply a long enough word in this position."""
+    options = []
+    for i in distinct(lang, pred):
+        words = re.findall(passage.WORD_PATTERN, logic.words(lang, pred, i)["sg"])
+        if position == "last":
+            words = words[-1:]
+        if position == "first" or any(len(w) >= passage.LETTERS for w in words):
+            options.append(i)
+    return options
 
 
 def gap(sentence: str, position: str, focus: str, first: bool, rng: random.Random) -> tuple[str, str]:
-    """Mask the name or a word of the fact being asked about, never its neighbour."""
+    """Prefer the requested position, then a word of the focal fact or the name."""
     words = list(re.finditer(passage.WORD_PATTERN, sentence))
-    if position == "middle":
-        size = len(re.findall(passage.WORD_PATTERN, focus))
-        inside = words[1:1 + size] if first else words[-size:-1]
-        missing = rng.choice([w for w in inside if len(w.group()) >= 4] or inside)
-    else:
-        missing = words[0 if position == "first" else -1]
-    return sentence[:missing.start()] + passage.GAP + sentence[missing.end():], missing.group()
+    size = len(re.findall(passage.WORD_PATTERN, focus))
+    focal = words[1:1 + size] if first else words[-size:]
+    wanted = {"first": words[:1], "middle": focal if first else focal[:-1], "last": words[-1:]}
+    for pool in (wanted[position], focal, words[:1], words):
+        eligible = [w for w in pool if len(w.group()) >= passage.LETTERS]
+        if eligible:
+            missing = rng.choice(eligible)
+            return sentence[:missing.start()] + passage.GAP + sentence[missing.end():], missing.group()
+    raise ValueError("no word long enough for a gap")
 
 
 def family(lang: Language, people: tuple[int, int], side: int, rng: random.Random,
@@ -67,15 +90,24 @@ def family(lang: Language, people: tuple[int, int], side: int, rng: random.Rando
         return logic.Fact(who, pred, True, rng.choice(forms(lang, pred)))
 
     pred, left, right, extra = topic or topics(lang, rng, 1)[0]
-    original, alternate = rng.sample(distinct(lang, pred), 2)
+    position = position or rng.choice(("first", "middle", "last"))
+    variants = distinct(lang, pred)
+    if len(variants) < 2:
+        raise ValueError(f"{lang.code}: {pred} needs two distinct wordings")
+    original = rng.choice(gap_forms(lang, pred, position) or variants)
+    variants.remove(original)
+    alternate = rng.choice(variants)
     anchors = (fact(0, left), fact(1, right))
     target = logic.Fact(side, pred, True, original)
     other = anchors[1 - side]
     changed = replace(target, who=other.who)
     detail = fact(other.who, extra)
-    position = position or rng.choice(("first", "middle", "last"))
     focus_words = logic.words(lang, pred, original)["sg"]
-    first = position != "last" and (len(focus_words.split()) == 1 or rng.choice((True, False)))
+    # Put the focal clause first if only its last word is long enough
+    # for an interior gap (e.g. "has a job at a library").
+    interior = re.findall(passage.WORD_PATTERN, focus_words)[:-1]
+    need_first = position == "middle" and not any(len(w) >= passage.LETTERS for w in interior)
+    first = need_first or (position != "last" and rng.choice((True, False)))
 
     def scene(focus, added=()):
         facts = ((focus,) + anchors if first else anchors + (focus,)) + added

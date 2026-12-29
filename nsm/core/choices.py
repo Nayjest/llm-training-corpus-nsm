@@ -5,7 +5,7 @@ import hashlib
 import random
 
 from nsm.chat import corpus_of
-from nsm.core import grounded
+from nsm.core import grounded, passage
 from nsm.core.realize import Language
 
 
@@ -31,18 +31,26 @@ def _families(lang, seed, testing, accept, seen):
     while True:
         # Cross which text gets the second question with which part we
         # rephrase. Each variant targets both sides in a four-scene window.
-        omit = [(a, b) for a in ("fact_other", "fact_kept") for b in ("fact_reword", "fact_retold")]
-        positions = ["first", "middle", "middle", "last"]
-        rng.shuffle(positions)
+        paired = ["fact_other", "fact_kept"]
+        rng.shuffle(paired)
+        omit = [(a, b) for a in paired for b in ("fact_reword", "fact_retold")]
         sides = rng.choice(((0, 1, 1, 0), (1, 0, 0, 1)))
-        plans = list(zip(grounded.topics(lang, rng, 4), positions, sides, omit))
-        rng.shuffle(plans)
+        topics = grounded.topics(lang, rng, 4)
+        # A four-language window takes six scenes per language. Keep
+        # each half-cycle balanced by side and give it one interior gap.
+        endings = [i for i, t in enumerate(topics) if grounded.gap_forms(lang, t[0], "last")]
+        last = rng.choice(endings or range(4))
+        first = rng.choice([i for i in range(4) if i // 2 != last // 2])
+        positions = ["middle"] * 4
+        positions[first], positions[last] = "first", "last"
         pairs = set()
-        for topic, position, side, skip in plans:
+        for topic, position, side, skip in zip(topics, positions, sides, omit):
             for _ in range(1000):
                 a, b = rng.sample(range(len(lang.names)), 2)
                 pair = min(a, b), max(a, b)
                 if pair in pairs or held_out("name", a, b) != testing:
+                    continue
+                if position == "first" and len(lang.names[(a, b)[side]]["name"]) < passage.LETTERS:
                     continue
                 draws = grounded.family(lang, (a, b), side, rng, topic=topic, position=position)
                 group = [row for row in draws if row[0] not in skip]

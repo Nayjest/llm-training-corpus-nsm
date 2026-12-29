@@ -733,8 +733,11 @@ Of 384 attempts, 144 ask related questions without choices
 language, three former `fact_name` slots and three `find_name` slots hold
 six independent exchanges about the same two people. The other 240
 prompts keep their positions in the draw stream at the same seed.
-This keeps all label targets but leaves fewer explicit requests to
-copy a name. Check both formats when measuring the effect on models.
+The six-language window keeps all 144 label targets and includes 24
+explicit `find_name` lookups. Restoring 48 more lookups within this
+budget would displace two exchanges per scene or cut other tasks.
+F40 compared whole mixes and did not isolate the effect of this count.
+Check both formats when measuring the effect on models.
 As with any instruction, a row that lacks space can skip a member.
 
 With all six languages enabled, each language gets four different
@@ -746,7 +749,7 @@ in either the original or the changed text. All four combinations occur.
 
 | Task | What the reader must do |
 |---|---|
-| `fact_gap` | Use the book questions' `gap_open` wording to recover the name once, an interior word twice and the final word once per four groups. |
+| `fact_gap` | Use the book questions' `gap_open` wording and four-letter minimum. Recover the name once, an interior word twice and the final word once per four groups. |
 | `fact_open`, `fact_other` | Answer two different questions about the very same text, one per person. |
 | `fact_reword`, `fact_retold` | Give the same answer when the question or the relevant fact is rephrased. |
 | `fact_changed`, `fact_kept` | Read a version where one fact belongs to the other person. Answer the original question with the new name and identify the original person by a fact that stayed put. |
@@ -759,12 +762,20 @@ The [generator](../nsm/core/grounded.py) uses seven `logic` predicates
 and nine more with only positive singular forms for fresh questions.
 Reading and sleeping stay outside the stream for the diagnostic below.
 A predicate with only one usable wording can support a scene but cannot
-be the fact that is rephrased. The entire group shares the existing
+be the fact that is rephrased. If a predicate is missing, the audit
+reports it. The generator can reuse a supporting fact across scenes
+after exhausting the available predicates. Within a scene the four
+facts must still differ. The entire group shares the existing
 name-pair split and is redrawn together on a probe hit.
 `python -m nsm.validate --scenario form` solves samples of the fresh
 stream from the text alone. These draws are made during training
 and do not add records to a dataset release. Their effect on model
 accuracy remains unmeasured.
+
+The four-language mix gives six scenes per language in 384 draws.
+The 30 questions asking for names target each person 15 times.
+Three gaps fall inside a sentence. The remaining three split one
+and two between the first and last word, in either order.
 
 The remaining draws use numbers, names and actions, change the question
 and choice order, and vary whether the requested output is the

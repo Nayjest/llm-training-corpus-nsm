@@ -7,6 +7,7 @@ from nsm.core import yamlio
 from nsm.core.realize import LANGS, Language
 
 GAP = "___"
+LETTERS = 4              # minimum length of a word chosen for a gap
 WORD_PATTERN = r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*"
 
 

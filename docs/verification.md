@@ -241,7 +241,7 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | `nsm.test_release` | stable release tables, held-out records, level order and record boundaries in the committed datasets | 17 |
 | `nsm.test_edges` | no leading or trailing whitespace in four generated records of every type in every language | 1 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text, including when names are replaced by markers and restored | 36 |
-| `nsm.test_choices` | fresh prompts round-trip as chat, gaps require a complete sentence, paraphrases require distinct wordings, and changing one fact switches the answer | 7 |
+| `nsm.test_choices` | fresh prompts round-trip as chat, gaps use words of at least four letters, reduced grammars keep facts distinct, and changing one fact switches the answer | 9 |
 | `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
 | `nsm.test_conversation` | topic selection, sampling, recall, requests to switch languages, and the end that goes back to the text or asks which capital came first | 13 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
