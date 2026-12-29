@@ -13,6 +13,29 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.33.1 - 2026-12-29
+
+This tag pins the first [contrast family exports](../docs/contrast.md)
+([#530](https://github.com/Nayjest/llm-training-corpus-nsm/pull/530)).
+The six language folders, access rotation inventories and book manifests
+are unchanged from 0.33.0. The optional chats use part of the existing
+chat budget in `qwen3-l-families`. The default recipes stay the same.
+
+To reproduce the three JSONL files from this tag, run these commands
+from the repository root in the training environment on CPU.
+
+```bash
+python -m nsm.contrast --split valid --seed 7 --each 32 --pairs --out nsm/out/family-valid
+python -m nsm.contrast --split probe --seed 7 --each 32 --pairs --out nsm/out/family-probe
+python -m training.contrast --seed 0 --chats nsm/out/family-train.jsonl --out nsm/out/family-cost.json
+```
+
+| File under `nsm/out/` | Contents across six languages | SHA-256 |
+|---|---|---|
+| `family-train.jsonl` | 72,788 chats, including 63,044 standalone questions | `4b22d0d77a06fa1140409f566e3c87083e866b331eb30109b0380eeeadf7aff3` |
+| `family-valid/pairs.jsonl` | 11,946 pairs | `75ba5c905dffb4b41a8dcc2146a2e7de8e30036eec5d4bd3ec170f26bd3bbfed` |
+| `family-probe/pairs.jsonl` | 12,016 pairs | `76f758b614dd195eacdca56f32ed3ac722153f34487a4296aece1c71e34d4b45` |
+
 ## 0.33.0 - 2026-12-29
 
 Standalone questions about concepts and their connections
