@@ -140,14 +140,15 @@ def loaded(lang: str, held: bool = False) -> tuple:
 
 
 def closed(types: list[str], lang: str, n: int, seeds: Iterable[int],
-           held: bool = False, cap: int = 0) -> list[Item]:
+           held: bool = False, cap: int = 0, marks: bool = False) -> list[Item]:
     """Closed records of `build` for each seed in turn, the first of each
-    text only; with `cap`, at most `cap` of a type about one word. Runs
+    text only; with `cap`, at most `cap` of a type about one word; with
+    `marks`, with their marks (`Item.marks`), the texts the same. Runs
     in a worker process."""
     seen: dict[str, Item] = {}
     about: Counter[tuple[str, str]] = Counter()
     for seed in seeds:
-        for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang, held))):
+        for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang, held), marks=marks)):
             item.draw = f"{'+'.join(types)}:{seed}:{i}"
             if not item.closed or item.plain in seen:
                 continue

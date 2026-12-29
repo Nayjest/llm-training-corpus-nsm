@@ -25,3 +25,13 @@ def made() -> list[chatfacts.ChatRecord]:
 
 def records(lang: Language) -> list[tuple[chatfacts.ChatRecord, str]]:
     return chatfacts.records(lang, "unknown")
+
+
+def marks(lang: Language, r: chatfacts.ChatRecord, text: str) -> tuple:
+    """The answer that it is not known (corpus.Mark), where a reader who
+    answers from a fact of another person, or of nothing, names
+    something instead."""
+    from nsm.core.corpus import contrast
+    said = chatfacts.unknown_answer(lang, r)
+    answers = [line[2:] for line in text.split("\n") if line.startswith("< ")]
+    return tuple(contrast("unknown", n) for n, a in enumerate(answers) if a == said)
