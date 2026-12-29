@@ -16,7 +16,8 @@ from explorer import books
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB = "https://github.com/Nayjest/llm-training-corpus-nsm"
 PATTERNS = ("README.md", "PRINCIPLES.md", "THIRD-PARTY.md", "docs/*.md", "docs/proposals/*.md",
-            "datasets/*.md", "graph/*.md", "bench/README.md", "training/*.md", "training/*/README.md",
+            "datasets/*.md", "graph/*.md", "bench/README.md", "bench/books/*.md",
+            "training/*.md", "training/*/README.md",
             "training/paper/*.md", "training/paper/tables/*.md", "training/foundations/*.md",
             "training/skills_over_text/*.md",
             "experiments/*.md", "experiments/*/*.md", "experiments/*/results/summary.md",
