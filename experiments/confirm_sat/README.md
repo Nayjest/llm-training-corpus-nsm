@@ -154,9 +154,9 @@ LR schedules ran on separate GPUs, so the results cannot show a speedup.
 The audit matched packed inputs and assistant masks and replayed all
 11,724 answers. This screen predates the separate book cognition v2 test.
 
-[Results and reproduction](https://github.com/Nayjest/llm-training-corpus-nsm/blob/d28bf5444d104146a067d8211026e4b1abc4e42d/experiments/vg_schedule/RESULTS.md)
-and [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/d28bf5444d104146a067d8211026e4b1abc4e42d/experiments/vg_schedule/results/cost.json)
-cover this launch ($1.47 at the time of the report). Run `python -m experiments.vg_schedule.analyze --check`
+[Results and reproduction](https://github.com/Nayjest/llm-training-corpus-nsm/blob/7e3327d14f9512536c5e89f47663f4763ab8e047/experiments/vg_schedule/RESULTS.md)
+and [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/7e3327d14f9512536c5e89f47663f4763ab8e047/experiments/vg_schedule/results/cost.json)
+cover this launch ($1.48 after the last rental closed). Run `python -m experiments.vg_schedule.analyze --check`
 at the linked revision to verify the tables.
 
 ## Evidence
