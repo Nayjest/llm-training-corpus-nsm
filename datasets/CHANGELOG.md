@@ -13,6 +13,25 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.31.0 - 2026-12-29
+
+The book senses say the object each verb takes
+([#514](https://github.com/Nayjest/llm-training-corpus-nsm/pull/514)).
+
+- **A verb takes its object as its language says it.** Assistance is
+  «Це те, що відбувається, коли хтось комусь допомагає», no longer
+  «…коли хтось щось допомагає». A student is «Той, хто щось вивчає», a
+  user "Someone who uses something". «Un caballo sirve para llevar
+  algo», «Jemand nimmt plötzlich etwas», «kiedy ktoś się czymś cieszy».
+- **Qualities of people are said of someone**: "How brave someone is",
+  «Наскільки хтось сміливий». Tiring, frightening and curing are done to
+  someone else.
+- **Extension has a definition of its own** in every language. It was
+  the act of stretching.
+- **Ukrainian present slots say the present**: «карає», «вибирає»,
+  «народжується», no longer the future «покарає»; «віддає перевагу», no
+  longer «віддавати перевагу».
+
 ## 0.30.0 - 2026-12-29
 
 The book vocabulary of 0.26.0, reviewed
