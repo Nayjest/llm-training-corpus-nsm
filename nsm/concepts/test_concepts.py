@@ -156,7 +156,10 @@ class Cards(unittest.TestCase):
     # the name of an object or an action the scenes say («knife», «bottle»,
     # «frog»), so the scenes of one pack say their cards now
     # Map legends and more containers bring two of these into another pack.
-    ONE_PACK = 149
+    # 153 with places said where they are (#518): the senses left out and
+    # the new words shift the samples; 11 cards leave the set (hammer, pen,
+    # whip, weather) and 15 join it (beetle, mouse, cosine, republic)
+    ONE_PACK = 153
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
