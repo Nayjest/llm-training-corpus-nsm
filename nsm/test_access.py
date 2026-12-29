@@ -12,6 +12,7 @@ from nsm.core.access.audit import sample
 from nsm.core.access.plan import applicable
 from nsm.core.access.questions import queries
 from nsm.core.access.readback import Reader
+from nsm.core.access.selection import CAPS, LIMIT, family
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from nsm.lexicon import senses
@@ -54,7 +55,7 @@ class Access(TestCase):
                 ("Скільки рук зазвичай у людини?", "2.", "6."),
                 ("Скільки рук у людини?", "Дві.", "Шість."),
                 ("Скільки рук зазвичай у трьох людей?", "6.", "2."),
-                ("Після понеділка йде", "Вівторок.", "Неділя."),
+                ("Після понеділка йде…", "Вівторок.", "Неділя."),
                 ("Назви три кольори.", "Синій, зелений і чорний.", "Синій, синій і чорний."),
                 ("Перелічи кілька кольорів.", "Синій і чорний.", "Синій."),
                 ("Назви три водні тварини.", "Кит, щука і форель.", "Кит, щука і кіт."),
@@ -77,6 +78,71 @@ class Access(TestCase):
             if q.mode == "direction":
                 self.assertIn("geography:" + q.facts[0].relation, ids)
                 self.assertNotIn("card:capital", ids)
+
+    def test_numeric_bindings_are_independent(self):
+        with patch("nsm.core.access.readback.queries", return_value=()):
+            reader = Reader(self.db)
+        prompt = "> Скільки рук зазвичай у трьох людей?\n< "
+        self.assertTrue(reader.accepts(prompt + "6."))
+        self.assertFalse(reader.accepts(prompt + "2."))
+        self.assertFalse(reader.accepts(prompt.replace("трьох", "двох") + "6."))
+        self.assertTrue(reader.accepts("> Скільки рук у людини?\n< Дві."))
+        self.assertFalse(reader.accepts("> Скільки рук у людини?\n< Шість."))
+
+    def test_release_budget_and_prompt_uniqueness(self):
+        rows = list(access.iter_records(self.lang))
+        questions = {r.query.prompt: r.query for r, _ in rows}
+        self.assertEqual(len(rows), LIMIT)
+        self.assertEqual(len(questions), len(rows))
+        counts = Counter(family(q) for q in questions.values())
+        for key, cap in CAPS.items():
+            self.assertGreater(counts[key], 0, key)
+            self.assertLessEqual(counts[key], cap, key)
+        self.assertLessEqual(sum(q.domain == "geography" for q in questions.values()), CAPS["geography"])
+        for op in ("example", "apply"):
+            self.assertEqual(len({q.facts[0].subject for q in questions.values()
+                                  if q.op == op and q.facts[0].source == "primes"}), 65)
+        for prompt in ("Скільки рук у людини?", "Скільки рук зазвичай у трьох людей?",
+                       "Назви три водні тварини.", "Назви три імені.", "Назви всі дні тижня.",
+                       "Перелічи кілька кольорів.", "Три випадкові тварини."):
+            self.assertIn(prompt, questions.keys(), prompt)
+        truth = Counter()
+        held = set()
+        for r, text in rows:
+            q = r.query
+            if q.op in ("verify", "unknown"):
+                truth[text.split("\n< ")[1]] += 1
+            if "access:validation" in r.tags:
+                held.add(q.op)
+            self.assertNotIn("верхніх кінцівок", text)
+            self.assertNotIn("’", text)
+        yes, no, unknown = self.lang.access["special"]["truth"]
+        self.assertEqual(truth[yes], truth[no])
+        self.assertGreater(truth[unknown], 0)
+        self.assertTrue({"multiply", "compare", "list", "context", "complete", "verify"} <= held)
+
+    def test_typed_readings(self):
+        evidence = {}
+        for q in queries(self.db, 0):
+            f = q.facts[0]
+            if q.op in ("synonym", "synonym_back"):
+                self.assertEqual(f.source, "network")
+                self.assertNotIn(f.subject, ("return", "select", "start"))
+            if f.source == "mention":
+                self.assertEqual((q.op, q.mode), ("context", "mask"))
+            if f.relation == "is":
+                self.assertNotIn(f.value, ("head_part", "head_something", "piece"))
+                self.assertNotEqual(f.subject, "implement")
+            if q.op in ("function", "opposite", "whole") or q.mode == "filter":
+                evidence[f.subject, q.op] = access.solve(self.db, q)
+                if f.relation == "season":
+                    self.assertIn(access.solve(self.db, q), (
+                        "Грудень, січень і лютий.", "Березень, квітень і травень.",
+                        "Червень, липень і серпень.", "Вересень, жовтень і листопад."))
+        self.assertEqual(evidence["axe", "function"], "Колоти дрова.")
+        self.assertEqual(evidence["false", "opposite"], "Істинний.")
+        self.assertEqual(evidence["forward", "opposite"], "Назад.")
+        self.assertNotIn("head_something", self.db.paths["is", "train"])
 
     def test_evidence_and_routes(self):
         held = release.Held.of(self.lang)
@@ -130,11 +196,11 @@ class Access(TestCase):
                 self.assertEqual(chat.corpus_of(chat.messages_of(text)), text)
                 self.assertFalse(self.reader.accepts(text.split("\n< ")[0] + "\n< ???"))
             covered.update((f.key, q.op) for f in q.facts)
-        self.assertGreater(all_rows, 40000)
+        self.assertGreater(all_rows, LIMIT)
         n = len([1 for r, _, _ in geography.world() if r in geography.AXES])
         self.assertEqual(sorted(directions.values()), [n, n])
         for f in self.db.facts:
-            if f.key not in self.db.blocked and f.relation in ("meaning", "count", "example", "member"):
+            if f.key not in self.db.blocked:
                 for op in applicable(f, self.db):
                     self.assertIn((f.key, op), covered)
 
@@ -150,12 +216,15 @@ class Access(TestCase):
         for code in Language.available():
             lang = Language.load(code)
             db = access.inventory(lang)
+            prompts = {}
             held = release.Held.of(lang)
             unseen = {f.value for f in db.facts if f.source == "unseen"}
             self.assertTrue(unseen)
             for q in queries(db, 0):
                 self.assertFalse(any(f.value in unseen for f in q.facts))
                 tags = access.tags_of(q)
+                validation = "access:validation" in tags
+                self.assertEqual(prompts.setdefault(q.prompt, validation), validation, q.prompt)
                 if tags & release.PROBE:
                     item = Item(type="access", tags=tags, text=access.render(db, q))
                     self.assertEqual(release.split_of(item, held), "probe", item.text)
@@ -163,11 +232,20 @@ class Access(TestCase):
                     key = ("hidden", *sorted(f.subject for f in q.facts))
                 elif q.mode == "product":
                     key = ("product", *sorted((int(q.facts[0].value), q.args[0])))
+                elif q.facts[0].relation in geography.AXES:
+                    f = q.facts[0]
+                    key = ("places", *sorted((f.subject, f.value)))
+                elif q.mode == "mask":
+                    key = ("gap", q.facts[0].value)
+                elif q.mode == "list":
+                    key = ("list", *q.args)
+                elif q.facts[0].relation == "scene":
+                    key = ("scene", q.facts[0].subject.split(":")[-1])
                 else:
                     continue
                 routes[key].add("access:validation" in tags)
         self.assertTrue(all(len(parts) == 1 for parts in routes.values()))
-        for kind in ("hidden", "product"):
+        for kind in ("hidden", "product", "places", "gap", "list", "scene"):
             self.assertEqual({next(iter(v)) for k, v in routes.items() if k[0] == kind}, {False, True})
 
     def test_multiple_proofs_survive_sampling(self):

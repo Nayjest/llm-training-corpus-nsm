@@ -15,9 +15,9 @@ def frames(db, key, seed, **slots):
     return choices[i].format(**slots)
 
 
-def mask(db, f):
+def mask(db, f, parts):
     """Only mask a form actually present after contractions and euphony."""
-    for k in db.dependencies[f.value]:
+    for k in parts:
         for token in db.forms.get((f.value, k), ()):
             match = re.search(r"(?<!\w)" + re.escape(token) + r"(?!\w)", db.labels[f.value])
             if match:
@@ -61,6 +61,8 @@ def lookup(db, f, seed):
         yield Query(first, frames(db, forward, seed, x=x), (f,))
         yield Query(second, frames(db, backward, seed, x=y, a=left, b=right), (f,), "back", (other,))
         return
+    if f.source == "deeper":
+        forward = "detail"
     question = frames(db, forward, seed, x=x)
     if (r in ("science_does", "science_not_does") and a in science.MADE_OF
             and b.removeprefix("sci_") not in science.TRAITS):
@@ -73,7 +75,7 @@ def lookup(db, f, seed):
         for t in db.lang.access["ask"]["day_after"]:
             yield Query(first, t.format(x=day), (f,))
     if r == "meaning" and db.dependencies.get(b) and b.endswith(":0"):
-        if span := mask(db, f):
+        if span := mask(db, f, db.dependencies[b]):
             start, n = span
             text = y[:start] + "___" + y[start + n:]
             yield Query("complete", frames(db, "fill", seed, a=x, x=text), (f,), "mask", span)
@@ -188,12 +190,14 @@ def queries(db, seed):
             index = ("prime:good", "prime:bad").index(f.subject)
             yield Query("example", db.lang.access["ask"]["evaluate"][index], (f,))
         elif r == "usage":
-            form = db.forms[f.value, f.subject][0]
+            # A mention attests a surface form, not a particular sense.
+            span = mask(db, f, (f.subject,))
+            start, n = span
+            text = db.labels[f.value]
+            gap = text[:start] + "___" + text[start + n:]
             head = db.labels[f.value.split(":")[1]]
-            q = frames(db, "usage", seed, a=db.labels[f.subject], b=head)
-            yield Query("example", q, (f,))
-            q = frames(db, "context", seed, x=db.labels[f.value], a=form)
-            yield Query("context", q, (f,), "explain")
+            q = frames(db, "context", seed, x=gap, a=db.labels[f.subject], b=head)
+            yield Query("context", q, (f,), "mask", span)
         elif f.source == "pos":
             yield Query("part_of_speech", frames(db, "pos", seed, x=db.labels[f.subject]), (f,))
     yield from combined(db, valid, seed)

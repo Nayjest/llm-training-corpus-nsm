@@ -61,19 +61,19 @@
     when: ["cuándo", "¿[Cuándo] vuelves?"]
     now: ["ahora", "Lo hago [ahora]."]
     before: ["antes de", "Ven [antes de] comer."]
-    after: ["después de", "Ven [después de] comer."]
+    after: ["después de", "Lavamos los platos [después de] comer."]
     long_time: ["mucho tiempo", "Esperé [mucho tiempo]."]
     short_time: ["poco tiempo", "Esperamos [poco tiempo]."]
-    some_time: ["un rato", "Esperamos [un rato]."]
+    some_time: ["un rato", "Nos quedamos en silencio [un rato]."]
     moment: ["instante", "Cerré los ojos un [instante]."]
     where: ["dónde", "¿[Dónde] está mi llave?"]
     here: ["aquí", "La llave está [aquí]."]
     above: ["encima de", "La lámpara está [encima de] la mesa."]
     below: ["debajo de", "El gato está [debajo de] la mesa."]
-    far: ["lejos", "El mar está [lejos]."]
+    far: ["lejos", "El mar está tan [lejos] que no se ve desde aquí."]
     near: ["cerca", "El mar está [cerca]."]
     side: ["lado", "Pasamos al otro [lado]."]
-    inside: ["dentro", "La llave está [dentro]."]
+    inside: ["dentro", "Abrí la caja y encontré la llave [dentro]."]
     touch: ["tocar", "No debes [tocar] la sartén caliente."]
     not: ["no", "[No] estoy de acuerdo."]
     maybe: ["quizás", "[Quizás] llueva mañana."]
@@ -83,7 +83,9 @@
     very: ["muy", "Aquí hay [muy] poco ruido."]
     more: ["más", "Ahora tenemos [más] tiempo."]
     like: ["como", "Canta [como] un pájaro."]
+  antonyms: {light: claro, glad: feliz}
   labels:
+    split_wood: "partir leña"
     actual: "verdadero"
     allow: "permitir"
     aloud: "en voz alta"
@@ -357,7 +359,7 @@
     corners_rev: ["Nombra una figura con {x} vértices."]
     next: ["¿Qué sigue en el calendario? {x}, …"]
     previous: ["¿Qué viene justo antes de «{x}» en el calendario?"]
-    day_after: ["Después del {x} viene", "¿Qué día sigue al {x}?"]
+    day_after: ["Después del {x} viene…", "¿Qué día sigue al {x}?"]
     season: ["En el calendario de Ucrania, ¿a qué estación corresponde {x}?"]
     season_rev: ["Estación en Ucrania — {x}. Nombra un mes."]
     year_of: ["¿En qué año tuvo lugar este hecho — {x}?"]
@@ -392,8 +394,9 @@
     via_part: ["«{a}» forma parte de «{b}». ¿De qué conjunto mayor forman parte ambos?"]
     same_count: ["¿Qué suele tener una persona en mayor cantidad, {a} o {b}?"]
     hidden: ["Se eligió una de dos palabras, «{a}» o «{b}». ¿Pertenece a la categoría «{q}»?"]
-    usage: ["Muestra cómo usar «{a}» para explicar «{b}»."]
-    context: ["{x} ¿Qué significa aquí «{a}»?"]
+    purpose_rev: ["¿Qué objeto se usa {x}?"]
+    detail: ["Explica con más detalle qué significa «{x}»."]
+    context: ["Completa la definición de «{b}» con la forma adecuada de «{a}». {x}"]
     pos: ["¿A qué categoría gramatical puede pertenecer «{x}»?"]
     evaluate: ["Da un ejemplo de una buena acción.", "Da un ejemplo de una mala acción."]
   compare:

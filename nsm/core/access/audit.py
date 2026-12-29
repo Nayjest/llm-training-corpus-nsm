@@ -17,7 +17,7 @@ from .inventory import census, inventory
 from .plan import applicable, stable
 from .readback import Reader
 
-STAGES = ("generated", "unique", "train", "valid", "probe", "sample")
+STAGES = ("available", "generated", "unique", "train", "valid", "probe", "sample")
 DIMENSIONS = ("domain", "operation", "source")
 
 
@@ -79,11 +79,12 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def split(db, seed, folder, stages):
+def split(db, seed, folder, stages, full):
     reader = Reader(db, seed)
     held = release.Held.of(db.lang)
     stats = Counter()
     seen = {}
+    routes = {}
     train = []
     texts = defaultdict(list)
     rows = []
@@ -92,7 +93,7 @@ def split(db, seed, folder, stages):
     old = {part: set((release.OUT / db.lang.code / f"{part}.txt").read_text(
         encoding="utf-8").strip().split("\n\n")) for part in release.PARTS}
     with gzip.open(folder / "records.jsonl.gz", "wt", encoding="utf-8") as file:
-        for record, text in generate(db, seed):
+        for record, text in generate(db, seed, full=full, available=stages["available"]):
             q = record.query
             if not reader.accepts(text):
                 raise ValueError(f"unverified {q.key}: {text}")
@@ -106,6 +107,8 @@ def split(db, seed, folder, stages):
             stats["generated"] += 1
             item = Item(type="access", tags=record.tags, text=text)
             part = release.split_of(item, held)
+            if part != "probe" and routes.setdefault(q.prompt, part) != part:
+                raise ValueError(f"prompt in training and validation: {q.prompt}")
             if text in seen:
                 previous, proofs = seen[text]
                 if part != previous:
@@ -215,7 +218,12 @@ def report(db, folder, stages):
                 if op not in wanted:
                     row["inapplicable"] += 1
                 elif reason:
-                    row["reserved" if reason == "reserved passage" else "missing"] += 1
+                    if reason == "reserved passage":
+                        row["reserved"] += 1
+                    elif reason in ("generic gloss", "unverified variant"):
+                        row["excluded"] += 1
+                    else:
+                        row["missing"] += 1
                 else:
                     row["applicable"] += 1
                     for k in STAGES:
@@ -230,7 +238,7 @@ def report(db, folder, stages):
         totals["*", "*", "*"].update(values)
     with (folder / "coverage.csv").open("w", encoding="utf-8", newline="") as file:
         out = csv.writer(file)
-        columns = ("inapplicable", "missing", "reserved", "applicable", *STAGES)
+        columns = ("inapplicable", "missing", "reserved", "excluded", "applicable", *STAGES)
         out.writerow(("lang", *DIMENSIONS, *columns))
         for keys, row in sorted(totals.items()):
             out.writerow((db.lang.code, *keys, *(row[k] for k in columns)))
@@ -259,19 +267,21 @@ def combine(folder, results):
                         if op in f["sample"]:
                             continue
                         reason = f["blocked"] or next((label for stage, label in (
-                            ("train", "sample budget"), ("valid", "validation"), ("probe", "probe"))
+                            ("train", "sample budget"), ("valid", "validation"), ("probe", "probe"),
+                            ("available", "release selection"))
                             if op in f[stage]), "uncovered")
                         rows.writerow([code, f["domain"], op, f["key"], reason])
 
 
-def audit(lang, seed, folder, budget):
+def audit(lang, seed, folder, budget, full=False):
     folder.mkdir()
     db = inventory(lang)
     save(folder / "catalog.json", catalog(db))
     stages = defaultdict(set)
-    train, stats, truth = split(db, seed, folder, stages)
+    train, stats, truth = split(db, seed, folder, stages, full)
     draw = sample(train, budget, db, seed, stages, folder, truth)
-    result = dict(lang=lang.code, seed=seed, inventory=census(db), records=stats,
+    result = dict(lang=lang.code, seed=seed, profile="full" if full else "release",
+                  inventory=census(db), records=stats,
                   sample=draw, truth={k: [v[i] for i in range(3)] for k, v in truth.items()},
                   coverage=report(db, folder, stages), concepts=concepts(db, folder, stages))
     save(folder / "summary.json", result)

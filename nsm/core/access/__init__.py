@@ -1,20 +1,20 @@
-"""Standalone access to finite facts. The release takes a full coverage pass."""
+"""Standalone access to finite facts with a bounded release mix."""
 
 from collections import defaultdict, deque
 from dataclasses import dataclass
 from functools import cache
 import re
 
-from nsm.core import geography, meaning
+from nsm.core import geography, infer, meaning
 from .inventory import inventory, prime_keys
 from .plan import Query, stable
 from .questions import queries
+from .selection import select
 from .solve import solve
 
 
 def problems(lang):
     """Language resources required even for a small sample."""
-    from nsm.core import infer
     from .plan import FRAMES
     data = lang.access
     if not data:
@@ -131,9 +131,23 @@ def tags_of(q):
     if q.mode == "product":
         pair = tuple(sorted((int(q.facts[0].value), q.args[0])))
         held = stable("anatomy", pair) % 8 == 0
-    if q.mode == "possible":
+    elif q.mode == "possible":
         pair = tuple(sorted(t.subject for t in q.facts))
         held = stable("hidden", pair) % 10 == 0
+    else:
+        f = q.facts[0]
+        if f.relation in geography.AXES or f.relation in ("long", "heavy", "earlier_event"):
+            held = stable("comparison", sorted((f.subject, f.value))) % 10 == 0
+        elif q.mode == "larger":
+            held = stable("compare counts", sorted(t.subject for t in q.facts)) % 10 == 0
+        elif q.mode == "mask":
+            held = stable("gap", f.value) % 10 == 0
+        elif q.mode == "list" and q.args[1] >= 5:
+            held = stable("list", q.args) % 10 == 0
+        elif f.relation == "scene":
+            role = f.subject.split(":")[-1]
+            canonical = infer.domain("access")["scene_aliases"].get(role, role)
+            held = stable("scene", canonical) % 10 == 0
     tags.add("access:validation" if held else "access:practice")
     return frozenset(tags)
 
@@ -159,19 +173,21 @@ def render(db, q):
     return f"> {q.prompt}\n< {solve(db, q)}"
 
 
-def generate(db, seed=0):
-    for q in schedule(db, seed):
+def generate(db, seed=0, *, full=True, available=None):
+    candidates = list(schedule(db, seed))
+    if available is not None:
+        available.update((f.key, q.op) for q in candidates for f in q.facts)
+    selected = {} if full else select(db, candidates, seed)
+    for q in candidates:
+        if not full and q is not selected.get(q.prompt):
+            continue
         text = render(db, q)
         record = Record(q, ids_of(db, q, text), tags_of(q), f"access:{stable(q.key, q.prompt):016x}")
         yield record, text
 
 
 def iter_records(lang):
-    seen = set()
-    for r, text in generate(inventory(lang)):
-        if text not in seen:
-            seen.add(text)
-            yield r, text
+    yield from generate(inventory(lang), full=False)
 
 
 def records(lang):
@@ -182,4 +198,4 @@ def made():
     # The concept usage report samples direct world uses only. Like
     # other word records, one language represents the shared sources.
     db = inventory(meaning.Language.load(meaning.Language.available()[0]))
-    return [q for q in schedule(db) if scene_ids(q)]
+    return [r.query for r, _ in generate(db, full=False) if scene_ids(r.query)]

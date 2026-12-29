@@ -105,12 +105,13 @@ def supplement(db):
             db.add("access", area(a), r, a, b)
     for k, items in data["sets"].items():
         db.group(area(items[0]), k, items)
-    triples = {(f.relation, f.subject, f.value) for f in db.facts if f.relation in ("is", "part")}
+    triples = {(f.relation, f.subject, f.value) for f in db.facts
+               if f.relation in ("is", "part") and f.key not in db.blocked}
     for r, a, b in sorted(infer.closure(triples, infer.rules("access")) - triples):
         db.add("chain", area(b), r, a, b)
     for k in db.lang.access.get("groups", {}):
         if k not in db.groups:
-            members = {f.subject for f in db.facts if f.relation == "is" and f.value == k}
+            members = db.inverse["is", k].copy()
             members.difference_update(data["general_terms"].get(k, ()))
             db.group(area(k), k, sorted(members))
     for k, forms in db.lang.access.get("prime", {}).items():

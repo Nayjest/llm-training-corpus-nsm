@@ -25,15 +25,13 @@ def solve(db, query):
         return stop(value)
     if mode == "back":
         return stop(db.labels[f.subject])
-    if mode == "explain":
-        return db.labels["def:" + f.subject + ":0"]
     if mode == "sentence":
         return sentence(value)
     if mode == "blank":
-        return value.split("[")[1].split("]")[0] + "."
+        return stop(value.split("[")[1].split("]")[0])
     if mode == "mask":
         start, length = args
-        return value[start:start + length] + "."
+        return stop(value[start:start + length])
     if mode in ("list", "ordered", "filter"):
         names = [db.labels[t.subject] for t in facts]
         return stop(listed(names, spec["and"][0]))

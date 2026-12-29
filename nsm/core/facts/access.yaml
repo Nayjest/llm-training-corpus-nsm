@@ -30,6 +30,13 @@
     building: animal
     head_someone: plant
   counts: {hand: 2, leg: 2, eye: 2, ear: 2, arm: 2, foot: 2, mouth: 1, nose: 1, head: 1, heart: 1, tongue: 1, knee: 2, thumb: 2, finger: 10, toe: 10}
+  # A genus used to build a gloss need not be a useful category.
+  generic: [head_part, head_something, head_move, head_say, piece, stuff]
+  # Only these sense pairs have comparable standalone readings across locales.
+  synonyms: [merely, construct, attempt, frequently, evident, wholly, significant, largely]
+  # Standalone prompts for these scene roles coincide in several languages.
+  scene_aliases: {back: return, outcome: result, start: begin}
+  omit: [[is, implement, tool], [for, implement, make], [for, axe, cut]]
   classes:
     animal: [cat, dog, cow, bird, fish, insect, sheep, bee, mule, pet]
     bird: [pigeon, eagle, cock, goose]
@@ -87,7 +94,9 @@
     triangle: [corner]
     right_triangle: [hypotenuse]
   pairs:
-    for: [[eye, see], [ear, hear], [mouth, speak], [hand, touch], [leg, walk], [foot, walk], [nose, breathe], [tooth, bite], [pencil, write], [pencil, draw], [key, unlock], [umbrella, shelter_rain], [phone, telephone_call], [bed, sleep], [chair, sit], [cup, drink_action], [knife, cut], [scissors, cut], [book, read], [clock, tell_time], [soap, wash], [shoe, protect_foot], [hat, cover_head]]
+    # Split wood is a more informative use than the generic cut in the gloss.
+    # Add it as a separate fact to preserve the original source in the inventory.
+    for: [[axe, split_wood], [eye, see], [ear, hear], [mouth, speak], [hand, touch], [leg, walk], [foot, walk], [nose, breathe], [tooth, bite], [pencil, write], [pencil, draw], [key, unlock], [umbrella, shelter_rain], [phone, telephone_call], [bed, sleep], [chair, sit], [cup, drink_action], [knife, cut], [scissors, cut], [book, read], [clock, tell_time], [soap, wash], [shoe, protect_foot], [hat, cover_head]]
     lives: [[fish, water]]
     opposite: [[good, bad], [big, small], [much, little], [more, less], [above, below], [near, far], [before, after], [long_time, short_time], [want, unwant], [live, die], [day, night], [hot, cold], [warm, cold], [young, old], [high, low], [hard, soft], [fast, slow], [left, right], [north, south], [east, west], [empty, full], [first, last], [expensive, cheap], [glad, sad], [appear, vanish], [begin, finish_action], [give, take], [agree, disagree], [obey, disobey], [win, lose_game], [buy, sell], [same_as, different], [possible, impossible], [open, close_door], [honest, dishonest], [increase, decrease], [even, odd], [earlier, later], [inside, outside], [black, white], [float, sink], [freeze, melt], [heavy, light_weight], [slowly, quickly], [often, seldom], [wide, narrow], [upward, downward], [forward, backward]]
   # For a list of animals choose concrete kinds. The wider classes

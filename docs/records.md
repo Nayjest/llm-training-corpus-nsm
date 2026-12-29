@@ -3058,8 +3058,10 @@ the language's NSM or of one of its cards.
 
 `access` asks short questions about the concepts and facts available in each
 language. A count can lead to a comparison, a multiplication, a reverse
-question or a truth check. A definition can lead to recognition, an example
-of a word in context or a missing word. Lists accept different correct sets.
+question or a truth check. A definition can lead to recognition or
+restoring a missing form in context. Lists accept different correct sets.
+The release selects up to 4,096 prompts per language across all splits.
+The full inventory can be generated separately with `--full`.
 The [source inventory and coverage audit](access.md) track each operation
 through generation, deduplication, release splitting and sampling.
 

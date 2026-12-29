@@ -3,6 +3,7 @@
 from collections import defaultdict
 from random import Random
 
+from nsm.core import calendar
 from .plan import CALENDAR, Query
 
 
@@ -27,6 +28,9 @@ def lists(db, valid, seed):
             batch, remaining = remaining[:n], remaining[n:]
             if n == 1:
                 batch.append(next(x for x in pool.values() if x != batch[0]))
+            if r == "season":
+                order = calendar.months_of(int(parent.split(":")[1]))
+                batch.sort(key=lambda f: order.index(int(f.subject.split(":")[1])))
             prompt = db.lang.access["filter"][r].format(x=db.labels[parent], n=len(batch))
             yield Query("filtered_list", prompt, tuple(batch), "filter", (r, parent, len(batch)))
             # Keep each source's evidence in the audit even where an object
@@ -43,7 +47,10 @@ def lists(db, valid, seed):
         rng = Random(f"access:{key}:{seed}")
 
         def draw(prompt, size, items, prefix=""):
-            return Query("list", prompt, tuple(items[:size]), "list", (key, size, prefix))
+            chosen = items[:size]
+            if key in CALENDAR:
+                chosen.sort(key=lambda f: int(f.subject.split(":")[1]))
+            return Query("list", prompt, tuple(chosen), "list", (key, size, prefix))
 
         if key in CALENDAR:
             for t in spec[key]:

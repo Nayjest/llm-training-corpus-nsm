@@ -71,7 +71,7 @@
     when: ["wann", "[Wann] kommst du zurück?"]
     now: ["jetzt", "Ich mache es [jetzt]."]
     before: ["vor", "Komm [vor] dem Essen."]
-    after: ["nach", "Komm [nach] dem Essen."]
+    after: ["nach", "Wir räumten [nach] dem Essen den Tisch ab."]
     long_time: ["lange", "Ich wartete [lange]."]
     short_time: ["kurz", "Wir warteten nur [kurz]."]
     some_time: ["eine Weile", "Wir schwiegen [eine Weile]."]
@@ -83,7 +83,7 @@
     far: ["weit", "Das Meer ist [weit] weg."]
     near: ["nah", "Das Meer ist ganz [nah]."]
     side: ["Seite", "Wir gingen auf die andere [Seite]."]
-    inside: ["drinnen", "Der Schlüssel liegt [drinnen]."]
+    inside: ["drinnen", "Es regnete, also blieben wir [drinnen]."]
     touch: ["berühren", "Bitte nicht [berühren]."]
     not: ["nicht", "Ich stimme [nicht] zu."]
     maybe: ["vielleicht", "[Vielleicht] regnet es morgen."]
@@ -93,7 +93,9 @@
     very: ["sehr", "Hier ist es [sehr] ruhig."]
     more: ["mehr", "Jetzt haben wir [mehr] Zeit."]
     like: ["wie", "Sie singt [wie] ein Vogel."]
+  antonyms: {glad: glücklich}
   labels:
+    split_wood: "Holz spalten"
     accurately: "genau"
     allow: "erlauben"
     aloud: "laut"
@@ -373,7 +375,7 @@
     corners_rev: ["Nenne eine Figur mit {x} Ecken."]
     next: ["Was kommt im Kalender als Nächstes? {x}, …"]
     previous: ["Was kommt im Kalender direkt vor „{x}“?"]
-    day_after: ["Nach {x} kommt", "Welcher Tag folgt auf {x}?"]
+    day_after: ["Nach {x} kommt…", "Welcher Tag folgt auf {x}?"]
     season: ["Zu welcher Jahreszeit zählt der Monat {x} in der Ukraine nach der Einteilung in ganze Monate?"]
     season_rev: ["Jahreszeit in der Ukraine — {x}. Nenne einen passenden Monat."]
     year_of: ["In welchem Jahr fand dieses Ereignis statt — {x}?"]
@@ -408,8 +410,9 @@
     via_part: ["„{a}“ ist Teil von „{b}“. Nenne ein größeres Ganzes, zu dem beide gehören."]
     same_count: ["Wovon hat ein Mensch normalerweise mehr, {a} oder {b}?"]
     hidden: ["Eines der Wörter „{a}“ oder „{b}“ wurde gewählt. Gehört es zur Kategorie „{q}“?"]
-    usage: ["Zeige, wie man „{a}“ verwenden kann, um „{b}“ zu erklären."]
-    context: ["{x} Was bedeutet „{a}“ hier?"]
+    purpose_rev: ["Welcher Gegenstand ist {x} gedacht?"]
+    detail: ["Erkläre „{x}“ ausführlicher."]
+    context: ["Setze „{a}“ in der passenden Form in die Erklärung von „{b}“ ein. {x}"]
     pos: ["Zu welcher Wortart kann „{x}“ gehören?"]
     evaluate: ["Nenne ein Beispiel für eine gute Tat.", "Nenne ein Beispiel für eine schlechte Tat."]
   compare:

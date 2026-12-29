@@ -61,10 +61,10 @@
     when: ["quand", "[Quand] rentres-tu ?"]
     now: ["maintenant", "Je le fais [maintenant]."]
     before: ["avant", "Viens [avant] le repas."]
-    after: ["après", "Viens [après] le repas."]
+    after: ["après", "On a fait la vaisselle [après] le repas."]
     long_time: ["longtemps", "J'ai attendu [longtemps]."]
     short_time: ["peu de temps", "On a attendu [peu de temps]."]
-    some_time: ["un moment", "On a attendu [un moment]."]
+    some_time: ["un moment", "On est restés silencieux [un moment]."]
     moment: ["instant", "J'ai fermé les yeux un [instant]."]
     where: ["où", "[Où] est ma clé ?"]
     here: ["ici", "La clé est [ici]."]
@@ -73,7 +73,7 @@
     far: ["loin", "La mer est [loin]."]
     near: ["près", "La mer est tout [près]."]
     side: ["côté", "On est passé de l'autre [côté]."]
-    inside: ["dedans", "La clé est [dedans]."]
+    inside: ["dedans", "J'ai ouvert la boîte et trouvé la clé [dedans]."]
     touch: ["toucher", "Ne pas [toucher] la plaque chaude."]
     not: ["pas", "Je ne suis [pas] d'accord."]
     maybe: ["peut-être", "Il va [peut-être] pleuvoir demain."]
@@ -83,7 +83,9 @@
     very: ["très", "Il fait [très] calme ici."]
     more: ["plus", "On a [plus] de temps maintenant."]
     like: ["comme", "Elle chante [comme] un oiseau."]
+  antonyms: {light: clair, early: précoce, glad: heureux}
   labels:
+    split_wood: "fendre du bois"
     accurate: "précis"
     affix: "fixer"
     aloud: "à voix haute"
@@ -341,7 +343,7 @@
     corners_rev: ["Cite une figure ayant {x} sommets."]
     next: ["Quelle est la suite dans le calendrier ? {x}, …"]
     previous: ["Qu'est-ce qui précède « {x} » dans le calendrier ?"]
-    day_after: ["Après {x} vient", "Quel jour suit {x} ?"]
+    day_after: ["Après {x} vient…", "Quel jour suit {x} ?"]
     season: ["En Ukraine, à quelle saison météorologique correspond ce mois — {x} ?"]
     season_rev: ["Saison en Ukraine — {x}. Cite un mois correspondant."]
     year_of: ["En quelle année a eu lieu cet événement — {x} ?"]
@@ -376,8 +378,9 @@
     via_part: ["« {a} » fait partie de « {b} ». De quel ensemble plus vaste font-ils tous les deux partie ?"]
     same_count: ["Que possède-t-on généralement en plus grand nombre, les {a} ou les {b} ?"]
     hidden: ["On a choisi l'un des mots « {a} » ou « {b} ». Relève-t-il de la catégorie « {q} » ?"]
-    usage: ["Montre comment employer « {a} » pour expliquer « {b} »."]
-    context: ["{x} Que signifie « {a} » ici ?"]
+    purpose_rev: ["Quel objet peut servir {x} ?"]
+    detail: ["Explique plus en détail le sens de « {x} »."]
+    context: ["Complète la définition de « {b} » avec la forme qui convient de « {a} ». {x}"]
     pos: ["À quelle classe grammaticale peut appartenir « {x} » ?"]
     evaluate: ["Donne un exemple de bonne action.", "Donne un exemple de mauvaise action."]
   compare:

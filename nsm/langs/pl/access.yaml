@@ -63,7 +63,7 @@
     when: ["kiedy", "[Kiedy] wrócisz?"]
     now: ["teraz", "Robię to [teraz]."]
     before: ["przed", "Przyjdź [przed] obiadem."]
-    after: ["po", "Przyjdź [po] obiedzie."]
+    after: ["po", "Umyliśmy naczynia [po] obiedzie."]
     long_time: ["długo", "Czekałem [długo]."]
     short_time: ["krótko", "Czekaliśmy [krótko]."]
     some_time: ["przez jakiś czas", "[Przez jakiś czas] milczeliśmy."]
@@ -75,7 +75,7 @@
     far: ["daleko", "Do morza jest [daleko]."]
     near: ["blisko", "Morze jest [blisko]."]
     side: ["strona", "To druga [strona] ulicy."]
-    inside: ["wewnątrz", "Klucz jest [wewnątrz]."]
+    inside: ["wewnątrz", "Otworzyłem pudełko i znalazłem klucz [wewnątrz]."]
     touch: ["dotykać", "Nie wolno [dotykać] gorącej płyty."]
     not: ["nie", "[Nie] zgadzam się."]
     maybe: ["może", "[Może] jutro będzie padać."]
@@ -85,7 +85,9 @@
     very: ["bardzo", "Tu jest [bardzo] cicho."]
     more: ["więcej", "Mamy teraz [więcej] czasu."]
     like: ["jak", "Śpiewa [jak] ptak."]
+  antonyms: {light: jasny, early: wczesny, glad: szczęśliwy, lose_game: przegrać}
   labels:
+    split_wood: "rąbać drewno"
     aloud: "na głos"
     anticipate: "przewidywać"
     ascend: "unosić się"
@@ -289,7 +291,7 @@
     synonym: ["Podaj synonim słowa „{x}”.", "Jak inaczej powiedzieć „{x}”?"]
     is: ["Do jakiej kategorii należy „{x}”?", "Podaj szersze pojęcie dla „{x}”."]
     kind: ["Podaj przykład z kategorii „{x}”.", "Podaj przykład pojęcia „{x}”."]
-    part: ["Czego częścią jest „{x}”?", "W skład czego wchodzi „{x}”?"]
+    part: ["Co ma taką część jak „{x}”?", "Podaj przykład całości, której częścią jest „{x}”."]
     whole: ["Wymień jedną z części tego, co nazywamy „{x}”."]
     for: ["Do czego służy „{x}”?", "„{x}” — do czego to się przydaje?"]
     tool_of: ["Cel to „{x}”. Co może się przydać?"]
@@ -336,7 +338,7 @@
     corners_rev: ["Liczba kątów to {x}. Podaj figurę."]
     next: ["Co jest dalej w kalendarzu? {x}, …"]
     previous: ["Co w kalendarzu poprzedza „{x}”?"]
-    day_after: ["Po dniu o nazwie „{x}” jest", "Jaki dzień następuje po dniu o nazwie „{x}”?"]
+    day_after: ["Po dniu o nazwie „{x}” jest…", "Jaki dzień następuje po dniu o nazwie „{x}”?"]
     season: ["Jaka pora roku przypada w Ukrainie na miesiąc „{x}”?"]
     season_rev: ["Pora roku w Ukrainie to {x}. Podaj jeden miesiąc."]
     year_of: ["W którym roku miało miejsce to wydarzenie — {x}?"]
@@ -368,11 +370,12 @@
     cannot_rev: ["Podaj przykład czegoś, co nie ma cechy „{x}”."]
     fill: ["Uzupełnij lukę w objaśnieniu słowa „{a}”. {x}"]
     via_is: ["„{a}” należy do kategorii „{b}”. Podaj szerszą kategorię dla obu."]
-    via_part: ["„{a}” jest częścią „{b}”. Do jakiej większej całości należą oba elementy?"]
+    via_part: ["„{a}” jest częścią „{b}”. Podaj większą całość, która obejmuje oba elementy."]
     same_count: ["Czego człowiek ma zwykle więcej, {a} czy {b}?"]
     hidden: ["Wybrano jedno z dwóch słów, „{a}” lub „{b}”. Czy należy ono do kategorii „{q}”?"]
-    usage: ["Pokaż, jak użyć „{a}”, wyjaśniając „{b}”."]
-    context: ["{x} Co tutaj oznacza „{a}”?"]
+    purpose_rev: ["Jaki przedmiot nadaje się {x}?"]
+    detail: ["Wyjaśnij dokładniej, co znaczy „{x}”."]
+    context: ["Wstaw odpowiednią formę wyrazu „{a}” do objaśnienia słowa „{b}”. {x}"]
     pos: ["Jaką częścią mowy może być „{x}”?"]
     evaluate: ["Podaj przykład dobrego uczynku.", "Podaj przykład złego uczynku."]
   compare:

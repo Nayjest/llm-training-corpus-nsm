@@ -23,7 +23,7 @@ FRAMES = {
     "quality": ("quality", "quality_rev"), "lives": ("lives", "lives_rev"),
     "does": ("does", "does_rev"), "has": ("has", "has_rev"), "in": ("in", "in_rev"),
     "of": ("of", "of_rev"), "where": ("does", "tool_of"),
-    "purpose": ("for", "tool_of"), "step": ("step", "step_rev"), "tool": ("tool_of", "for"),
+    "purpose": ("for", "purpose_rev"), "step": ("step", "step_rev"), "tool": ("tool_of", "for"),
     "requires": ("requires", "requires_rev"), "when": ("when", "when_rev"),
     "job": ("job", "job_rev"), "capital": ("capital", "capital_rev"),
     "continent": ("continent", "continent_rev"), "flows": ("flows", "flows_rev"),
@@ -82,7 +82,7 @@ def applicable(f, db):
             return ("list", "part_of_speech")
         return ("list", "ordered") if f.value in CALENDAR else ("list",)
     if r == "usage":
-        return ("example", "context")
+        return ("context",)
     if r in ("size", "estimate"):
         return ("quantity",)
     if r == "evaluate":

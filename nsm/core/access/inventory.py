@@ -57,8 +57,17 @@ class Inventory:
         return key
 
     def add(self, source, domain, relation, subject, value, reason=""):
+        if relation in ("not", "opposite"):
+            # Use a reading specific to this contrast without changing a
+            # prime, e.g. the noun "truth", in unrelated questions.
+            words = self.lang.access.get("antonyms", {})
+            if value in words:
+                value = self.label("antonym:" + value, words[value])
         fact = Fact(source, domain, relation, subject, str(value))
         self.facts.append(fact)
+        if reason:
+            self.blocked[fact.key] = reason
+            return fact
         if relation in self.lang.access["filter"]:
             self.filters[relation, str(value)].add(subject)
         if relation in ("is", "part"):
@@ -66,8 +75,6 @@ class Inventory:
             self.inverse[relation, value].add(subject)
         if relation == "year_of":
             self.years.add(str(value))
-        if reason:
-            self.blocked[fact.key] = reason
         return fact
 
     def group(self, domain, key, members, source="sets"):
@@ -86,6 +93,7 @@ def objects():
 
 def definitions(db):
     lang = db.lang
+    data = infer.domain("access")
     c = meaning.concepts()
     entries = {(e.id, e.index): e for e in (*meaning.entries(lang.code), *meaning.deeper_entries(lang.code))}
     db.catalog["cards"] = list(c.cards)
@@ -127,13 +135,13 @@ def definitions(db):
                                 break
                 for j, word in enumerate(e.also):
                     key = db.label(f"alias:{k}:{j}", word)
-                    db.add("alias", card.area, "synonym", key, k)
+                    db.add("alias", card.area, "synonym", key, k, "unverified variant")
             db.add(source if not index else "deeper", card.area, "meaning", k, ident, reason)
             for part in dict.fromkeys(p for line in variant.explication for p in meaning.molecules(line)):
                 db.add("mention", card.area, "usage", part, ident, reason)
     for i, pair in enumerate(vocabulary.synonyms(lang.code)):
         db.add("same", "language", "synonym", db.label(f"same:{i}", pair.word),
-               db.label(f"target:{i}", pair.arg))
+               db.label(f"target:{i}", pair.arg), "unverified variant")
     for k, sense in senses.network().items():
         db.group("language", sense.pos, [k], "pos")
         if k not in c.cards:
@@ -151,7 +159,12 @@ def definitions(db):
             a = k
             if r == "in" and sense.genus != "place":
                 a, b = b, a
-            db.add("network", c.cards[k].area if k in c.cards else "language", r, a, b)
+            reason = ""
+            if r == "same" and k not in data["synonyms"]:
+                reason = "unverified variant"
+            if (r == "is" and b in data["generic"]) or [r, a, b] in data["omit"]:
+                reason = "generic gloss"
+            db.add("network", c.cards[k].area if k in c.cards else "language", r, a, b, reason)
 
 
 def lexical_limits(db):
@@ -240,6 +253,11 @@ def inventory(lang):
     resources(db)
     specialize(db)
     lexical_limits(db)
+    if apostrophe := lang.access.get("apostrophe"):
+        for key, text in db.labels.items():
+            db.labels[key] = text.replace("’", apostrophe)
+        for key, forms in db.forms.items():
+            db.forms[key] = [word.replace("’", apostrophe) for word in forms]
     return db
 
 

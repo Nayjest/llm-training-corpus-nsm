@@ -60,7 +60,7 @@
     when: ["when", "[When] will you be back?"]
     now: ["now", "I'm doing it [now]."]
     before: ["before", "Come [before] lunch."]
-    after: ["after", "Come [after] lunch."]
+    after: ["after", "We washed the dishes [after] lunch."]
     long_time: ["a long time", "I waited [a long time]."]
     short_time: ["a short time", "We waited only [a short time]."]
     some_time: ["for some time", "We sat in silence [for some time]."]
@@ -72,7 +72,7 @@
     far: ["far", "The sea is [far] away."]
     near: ["near", "The river is [near] our house."]
     side: ["side", "We crossed to the other [side]."]
-    inside: ["inside", "The key is [inside]."]
+    inside: ["inside", "I opened the box and found the key [inside]."]
     touch: ["touch", "Don't [touch] the hot pan."]
     not: ["not", "I do [not] agree."]
     maybe: ["maybe", "[Maybe] it will rain tomorrow."]
@@ -83,6 +83,7 @@
     more: ["more", "We have [more] time now."]
     like: ["like", "She sings [like] a bird."]
   labels:
+    split_wood: "to split wood"
     finish_action: "to finish"
     head_part: "part"
     head_move: "to move"
@@ -294,14 +295,14 @@
     corners_rev: ["Name a shape with {x} corners."]
     next: ["What comes next on the calendar? {x}, …", "What follows {x}?"]
     previous: ["What comes just before {x}?", "Fill in the calendar gap. …, {x}."]
-    day_after: ["The day after {x} is", "Which day follows {x}?"]
+    day_after: ["The day after {x} is…", "Which day follows {x}?"]
     season: ["In the Ukrainian calendar, which season is {x} in?"]
     season_rev: ["Give a month of this season in Ukraine — {x}."]
     year_of: ["In what year did this happen — {x}?", "Give the year of this event — {x}."]
     year_rev: ["Name an event from {x}."]
     capital: ["Which country has {x} as its capital?"]
     capital_rev: ["Name the capital city. Country — {x}."]
-    continent: ["Name the continent where {x} is located.", "{x} is on which continent?"]
+    continent: ["Where is {x}? Give the continent.", "Which continent is {x} in?"]
     continent_rev: ["Name a country or capital city {x}."]
     speaks: ["Name a language spoken in {x}."]
     speaks_rev: ["Where is {x} spoken? Give an example."]
@@ -329,8 +330,9 @@
     via_part: ["“{a}” is part of “{b}”. Name a larger whole that includes both."]
     same_count: ["Which does a person usually have more of, {a} or {b}?"]
     hidden: ["One of two words was picked, “{a}” or “{b}”. Does it belong to the category “{q}”?"]
-    usage: ["Show how “{a}” can be used to explain “{b}”."]
-    context: ["{x} What does “{a}” mean here?"]
+    purpose_rev: ["What might you use {x}?"]
+    detail: ["Explain “{x}” in more detail."]
+    context: ["Fill the gap in the definition of “{b}” with the right form of “{a}”. {x}"]
     pos: ["What part of speech can “{x}” be?", "Name a part of speech for “{x}”."]
     evaluate: ["Give an example of a good deed.", "Give an example of a bad deed."]
   compare:

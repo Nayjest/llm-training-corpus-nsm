@@ -64,8 +64,8 @@ def main():
     with TemporaryDirectory() as work, patch.object(common, "DATASETS", args.run), patch.object(
             data, "CHECKPOINTS", Path(work)):
         for summary in summaries:
-            if summary["seed"] != 0:
-                parser.error("the regular release uses seed zero for one-pass records")
+            if summary["seed"] != 0 or summary["profile"] != "release":
+                parser.error("the regular release uses the bounded seed-zero pass")
             result = check(summary["lang"], tok, args.context)
             print(json.dumps(result), flush=True)
 

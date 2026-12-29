@@ -34,8 +34,40 @@ class Reader:
             self.relations["~" + f.relation, f.value].add(f.subject)
         # German surnames with ss and ß can be different spellings.
         self.allowed = {k: {v.lower() for v in group} for k, group in self.members.items()}
+        self.count_prompts()
         for q in queries(db, seed):
+            if q.facts[0].relation == "count" and q.mode != "back":
+                continue
             self.prompts[q.prompt].add(self.binding(q))
+
+    def count_prompts(self):
+        """Bind inflected nouns and numerals independently of sampled queries."""
+        data = self.db.lang.access
+        ask = data["ask"]
+        spec = data["special"]
+        parts = data["parts"]
+        for key, forms in parts.items():
+            slots = dict(x=forms[0], g=forms[-1])
+
+            def bind(template, mode, args=(), **extra):
+                prompt = template.format(**slots, **extra)
+                self.prompts[prompt].add((mode, "count", (key,), args))
+
+            for frame in ask["count"]:
+                bind(frame, "number")
+            bind(data["short_count"], "cardinal")
+            for n, word in enumerate(spec["genitive"], 2):
+                for frame in ask["multiply"]:
+                    bind(frame, "product", (n,), n=word)
+            for n in self.relations["count", key] | {"1", "2"}:
+                for frame in ask["count_check"]:
+                    bind(frame, "equals", (n,), n=n)
+            case = int(spec["case_count"][0])
+            for other, right in parts.items():
+                if self.relations["count", key] != self.relations["count", other]:
+                    for frame in ask["same_count"]:
+                        prompt = frame.format(a=forms[case], b=right[case])
+                        self.prompts[prompt].add(("larger", "count", (key, other), ()))
 
     def binding(self, q):
         f = q.facts[0]
@@ -45,8 +77,6 @@ class Reader:
             return "lookup", "~" + f.relation, f.value, ()
         if q.mode in ("ordered", "list", "filter"):
             return q.mode, "", "", q.args
-        if q.mode == "explain":
-            return q.mode, f.subject, f.value, ()
         if q.mode == "mask":
             return q.mode, f.value, "", ()
         if q.mode in ("direction", "back"):
@@ -86,16 +116,15 @@ class Reader:
             words = self.members[args[0]]
             return answer == punctuate(", ".join(words[:-1]) + " " + spec["and"][0] + " " + words[-1])
         if mode == "mask":
-            return answer.endswith(".") and self.labels[r] in prompt.replace("___", answer[:-1])
-        if mode == "explain":
-            return answer == self.labels["def:" + r + ":0"]
+            return (answer == punctuate(answer) and answer.endswith(".")
+                    and self.labels[r].lower() in prompt.replace("___", answer[:-1]).lower())
         if mode == "lookup":
             return any(punctuate(self.labels[v]) == answer for v in self.relations[r, keys])
         key = keys[0]
         if mode in ("sentence", "contrast", "blank"):
             examples = [self.db.lang.access["prime"][k[6:]][1] for k in keys]
             if mode == "blank":
-                return answer == re.search(r"\[(.+?)\]", examples[0])[1] + "."
+                return answer == punctuate(re.search(r"\[(.+?)\]", examples[0])[1])
             return answer == " ".join(re.sub(r"[\[\]]", "", s) for s in examples)
         if mode == "via":
             mid, = args
