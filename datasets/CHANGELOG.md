@@ -13,6 +13,15 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.33.0 - 2026-12-29
+
+Standalone questions about concepts and their connections
+([#521](https://github.com/Nayjest/llm-training-corpus-nsm/pull/521)).
+Each language gets a bounded pass across the three splits. The release
+also pins the complete access inventory for training. Over ten epochs,
+the trainer rotates eligible questions within the original token budget
+and replays the basic operations. Validation and probe stay fixed.
+
 ## 0.32.0 - 2026-12-29
 
 The book senses say a place where it is, and read right in their slots
