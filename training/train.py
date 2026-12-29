@@ -649,7 +649,7 @@ def main() -> None:
     fit = data.fitting(train_all, m["context"])
     known = targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
     if known is not None:
-        print(f"targets: {known.prepare(fit)}", flush=True)
+        print(f"targets: {known.prepare(fit, pool.folder(version, k_pool))}", flush=True)
         data.CODES = known
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}

@@ -117,6 +117,36 @@ class TestCodes(unittest.TestCase):
                                    if s <= char < (rec.starts[k + 1] if k + 1 < len(rec.starts) else 10**9)))
             self.assertEqual(decisions, sorted(wanted), rec.text)
 
+    def test_codes_file(self):
+        """Codes written to a pool's folder read back the same; a run that asks
+        for decisions alone keeps only those."""
+        texts = [i.text for i in self.items]
+        with TemporaryDirectory() as d:
+            first = targets.Targets(CFG, self.tok, self.marks, {"uk": "test"})
+            a = data.encode(self.tok, "uk", "train", texts=texts)
+            first.prepare(a, Path(d))
+            self.assertTrue(first.codes_file(Path(d), "uk").exists())
+            again = targets.Targets(CFG, self.tok, self.marks, {"uk": "test"})
+            b = data.encode(self.tok, "uk", "train", texts=texts)
+            again.prepare(b, Path(d))
+            for x, y in zip(a, b):
+                for layout in targets.LAYOUTS:
+                    cx, cy = first.codes(x, layout), again.codes(y, layout)
+                    self.assertEqual(cx is None, cy is None)
+                    if cx is not None:
+                        self.assertEqual(cx[0].tolist(), cy[0].tolist())
+                        for p, q in zip(cx[1].tolist(), cy[1].tolist()):
+                            self.assertEqual(p == targets.DECISION, q == targets.DECISION)
+                            if p >= 2:
+                                self.assertEqual(first.dists[p - 2][0].tolist(), again.dists[q - 2][0].tolist())
+            alone = targets.Targets({"targets": {"decision_weight": 64}}, self.tok, self.marks, {"uk": "test"})
+            c = data.encode(self.tok, "uk", "train", texts=texts)
+            alone.prepare(c, Path(d))
+            kept = [int(v) for r in c for layout in targets.LAYOUTS
+                    if (got := alone.codes(r, layout)) is not None for v in got[1]]
+            self.assertTrue(kept)
+            self.assertEqual(set(kept), {targets.DECISION})
+
     def test_packed_ids_are_the_same(self):
         layouts = {"chat": 0.4, "corpus": 0.4, "plain": 0.2}
         eos = data.eos_id(self.tok)

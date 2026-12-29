@@ -52,6 +52,7 @@ from training.common import END, ROLE_TOKENS, targets_config, targets_suffix
 DECISION = 1                    # the code of a decision token; soft targets are 2 + their node
 LAYOUTS = ("corpus", "chat", "plain")
 SPAN = 16                       # the most tokens of a span with a soft target
+CODES_VERSION = 1               # of the codes files: raise it when `_codes` places targets otherwise
 system_lines_for = functools.cache(_system_lines)
 
 
@@ -169,13 +170,14 @@ class Targets:
     """The targets of a run: the marks of its languages, the tries of
     their alternatives, and each prepared record's codes by layout."""
 
-    def __init__(self, cfg: dict, tok, marks: dict[str, tuple[list, dict]]):
+    def __init__(self, cfg: dict, tok, marks: dict[str, tuple[list, dict]], shas: dict[str, str] | None = None):
         t = config(cfg)
         self.soft, self.weight = t.get("soft", False), t.get("decision_weight", 0.0)
         self.tok = tok
         self.id_bits = max(13, (tok.get_vocab_size() - 1).bit_length())
         self.most = (1 << (31 - self.id_bits)) - 1
         self.marks = marks
+        self.shas = shas or {}            # each language's marks file, by its sha256
         self.tries: dict[tuple[str, int, bool], dict] = {}
         self.node_of: dict[tuple, int] = {}
         self.dists: list[tuple[np.ndarray, np.ndarray]] = []
@@ -183,36 +185,97 @@ class Targets:
         self._device = None
 
     # the codes of a record --------------------------------------------------
-    def prepare(self, recs) -> dict:
-        """Each record's codes in each layout, kept in its cache; counts of
-        what was placed and what was left out."""
-        for layout in LAYOUTS:
-            todo = []
-            for rec in recs:
-                if ("codes", layout) in rec.cache:
-                    continue
-                found = self.marks.get(rec.lang, ([], {}))[1].get(key(rec.text))
-                if not found:
-                    continue
-                mapped = layout_lines(rec.text, layout, rec.lang)
-                if mapped is None:
-                    rec.cache[("codes", layout)] = ("corpus", None)
-                    continue
-                if mapped[0] != _read_as(rec, layout):
-                    self.stats[f"{layout} text differs"] += 1
-                    continue
-                todo.append((rec, found, *mapped))
-            for start in range(0, len(todo), 8192):
-                part = todo[start:start + 8192]
-                encoded = self.tok.encode_batch([t for _, _, t, _ in part], add_special_tokens=False)
-                for (rec, found, text, lines), enc in zip(part, encoded):
-                    rec.cache[("codes", layout)] = self._codes(rec, found, text, lines, enc)
+    def prepare(self, recs, cache: Path | None = None) -> dict:
+        """Each record's codes in each layout, kept in its cache: read from a
+        language's codes file in `cache` (a pool's folder) where it has them,
+        else worked out and written there. A file holds every code, of soft
+        targets and decisions both, and a run keeps those its config asks
+        for. Counts of what was placed and what was left out."""
+        langs: dict[str, list] = {}
         for rec in recs:
-            for layout in LAYOUTS:
-                got = rec.cache.get(("codes", layout))
-                if got is not None and isinstance(got[0], str):
-                    rec.cache[("codes", layout)] = rec.cache.get(("codes", "corpus"), (None, None))
+            langs.setdefault(rec.lang, []).append(rec)
+        for lang, these in langs.items():
+            path = self.codes_file(cache, lang) if cache else None
+            table = read_codes(path) if path and path.exists() else None
+            if table is not None and any(key(r.text) not in table["codes"] for r in these
+                                         if key(r.text) in self.marks[lang][1]):
+                table = None                       # records it was not worked out for
+            if table is None:
+                table = self._worked_out(these)
+                if path:
+                    write_codes(path, table)
+            self._apply(table, these)
         return dict(self.stats)
+
+    def codes_file(self, cache: Path, lang: str) -> Path:
+        """Where a language's codes are kept for this tokenizer and these marks."""
+        h = hashlib.sha256(self.tok.to_str().encode("utf-8"))
+        h.update(self.shas.get(lang, "").encode())
+        return cache / lang / f"codes-v{CODES_VERSION}-{h.hexdigest()[:16]}.npz"
+
+    def _worked_out(self, recs) -> dict:
+        """The codes of one language's records, with a registry of its own:
+        {"codes": key → layout → (positions, codes), "dists": [...], "stats": {...}}."""
+        node_of, dists, stats = self.node_of, self.dists, self.stats
+        self.node_of, self.dists, self.stats = {}, [], Counter()
+        try:
+            for layout in LAYOUTS:
+                todo = []
+                for rec in recs:
+                    found = self.marks.get(rec.lang, ([], {}))[1].get(key(rec.text))
+                    if not found:
+                        continue
+                    mapped = layout_lines(rec.text, layout, rec.lang)
+                    if mapped is None:
+                        rec.cache[("codes", layout)] = ("corpus", None)
+                        continue
+                    if mapped[0] != _read_as(rec, layout):
+                        self.stats[f"{layout} text differs"] += 1
+                        continue
+                    todo.append((rec, found, *mapped))
+                for start in range(0, len(todo), 8192):
+                    part = todo[start:start + 8192]
+                    encoded = self.tok.encode_batch([t for _, _, t, _ in part], add_special_tokens=False)
+                    for (rec, found, text, lines), enc in zip(part, encoded):
+                        rec.cache[("codes", layout)] = self._codes(rec, found, text, lines, enc)
+            table: dict = {}
+            for rec in recs:
+                k = key(rec.text)
+                if k not in self.marks.get(rec.lang, ([], {}))[1]:
+                    continue
+                by = {}
+                for layout in LAYOUTS:
+                    got = rec.cache.pop(("codes", layout), (None, None))
+                    by[layout] = got
+                for layout in LAYOUTS:
+                    if by[layout][0] is not None and isinstance(by[layout][0], str):
+                        by[layout] = by["corpus"]
+                table[k] = by
+            return {"codes": table, "dists": self.dists, "stats": dict(self.stats)}
+        finally:
+            self.node_of, self.dists, self.stats = node_of, dists, stats
+
+    def _apply(self, table: dict, recs) -> None:
+        """A language's codes onto its records: its distributions after those
+        of the languages before it, and only the targets the config asks for."""
+        offset = len(self.dists)
+        self.dists += table["dists"]
+        self.stats.update(table["stats"])
+        for rec in recs:
+            by = table["codes"].get(key(rec.text))
+            if by is None:
+                continue
+            for layout in LAYOUTS:
+                k, c = by[layout]
+                if k is None:
+                    continue
+                keep = ((c >= 2) & self.soft) | ((c == DECISION) & bool(self.weight))
+                if keep.any():
+                    c = np.where(c >= 2, c + offset, c)
+                    rec.cache[("codes", layout)] = (k[keep], c[keep])
+        if len(self.dists) + 2 > self.most:
+            raise SystemExit(f"{len(self.dists):,} soft-target distributions: more than the "
+                             f"{self.most:,} codes the ids have room for")
 
     def codes(self, rec, layout: str):
         """(positions, codes) of a record read in `layout`, or None."""
@@ -227,7 +290,7 @@ class Targets:
         pos: dict[int, int] = {}
         for role, family, line, at, said, table, answer, shortcut in found:
             if role == "free":
-                if not self.soft or line not in lines:
+                if line not in lines:
                     continue
                 start, cut = lines[line]
                 s = start + at - cut
@@ -235,7 +298,7 @@ class Targets:
                     self.stats["free unplaced"] += 1
                     continue
                 self._soft(pos, offsets, ends, ids, s, s + len(said), said, rec.lang, table)
-            elif self.weight and 0 <= answer < len(answers):
+            elif 0 <= answer < len(answers):
                 n = answers[answer]
                 if n not in lines:
                     continue                          # plain: no answers
@@ -284,11 +347,7 @@ class Targets:
                 return
             if len(node[0]) < 2:
                 continue                              # one way on: the hard target is the soft one
-            code = self._node(lang, table, space, tuple(own[:n]), node)
-            if code is None:
-                self.stats["free past codes"] += 1
-                return
-            pos[k] = code
+            pos[k] = self._node(lang, table, space, tuple(own[:n]), node)
         self.stats["free placed"] += 1
 
     def _trie(self, lang: str, table: int, space: bool) -> dict | None:
@@ -313,11 +372,9 @@ class Targets:
             self.tries[k] = {"own": own, "nodes": nodes}
         return self.tries[k]
 
-    def _node(self, lang: str, table: int, space: bool, prefix: tuple, node) -> int | None:
+    def _node(self, lang: str, table: int, space: bool, prefix: tuple, node) -> int:
         k = (lang, table, space, prefix)
         if k not in self.node_of:
-            if len(self.dists) + 2 > self.most:
-                return None
             self.node_of[k] = len(self.dists)
             self.dists.append((node[0], node[1]))
         return 2 + self.node_of[k]
@@ -373,15 +430,75 @@ class Targets:
                 "placed": dict(sorted(self.stats.items()))}
 
 
+def write_codes(path: Path, table: dict) -> None:
+    """A language's codes as one npz: the records' keys, each layout's
+    positions and codes by record, the distributions, the counts."""
+    keys = sorted(table["codes"])
+    arrays = {"keys": np.array(keys, dtype="<U16"),
+              "stats": np.array(json.dumps(table["stats"], sort_keys=True))}
+    for layout in LAYOUTS:
+        parts = [table["codes"][k][layout] for k in keys]
+        lens = [0 if p[0] is None else len(p[0]) for p in parts]
+        arrays[f"off_{layout}"] = np.concatenate([[0], np.cumsum(lens)]).astype(np.int64)
+        arrays[f"pos_{layout}"] = np.concatenate([p[0] for p in parts if p[0] is not None] or [np.zeros(0)]).astype(np.int32)
+        arrays[f"code_{layout}"] = np.concatenate([p[1] for p in parts if p[1] is not None] or [np.zeros(0)]).astype(np.int32)
+    lengths = [len(t) for t, _ in table["dists"]]
+    arrays["node_ptr"] = np.concatenate([[0], np.cumsum(lengths)]).astype(np.int64)
+    arrays["node_ids"] = np.concatenate([t for t, _ in table["dists"]] or [np.zeros(0)]).astype(np.int32)
+    arrays["node_probs"] = np.concatenate([p for _, p in table["dists"]] or [np.zeros(0)]).astype(np.float32)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez_compressed(tmp, **arrays)
+    tmp.replace(path)
+
+
+def read_codes(path: Path) -> dict | None:
+    """`write_codes` back, or None where the file cannot be read."""
+    try:
+        z = np.load(path)
+        keys = z["keys"].tolist()
+        codes: dict = {k: {} for k in keys}
+        for layout in LAYOUTS:
+            off, pos, code = z[f"off_{layout}"], z[f"pos_{layout}"], z[f"code_{layout}"]
+            for i, k in enumerate(keys):
+                a, b = int(off[i]), int(off[i + 1])
+                codes[k][layout] = (pos[a:b].astype(np.int64), code[a:b].astype(np.int64)) if b > a else (None, None)
+        ptr, ids, probs = z["node_ptr"], z["node_ids"], z["node_probs"]
+        dists = [(ids[ptr[i]:ptr[i + 1]].astype(np.int64), probs[ptr[i]:ptr[i + 1]]) for i in range(len(ptr) - 1)]
+        return {"codes": codes, "dists": dists, "stats": json.loads(str(z["stats"]))}
+    except Exception:
+        return None
+
+
+def ensure_codes(cfg: dict, version: str, k: int) -> None:
+    """A config's codes files in its pool, worked out here where missing,
+    so a machine that trains it reads them instead (`training.cloud`)."""
+    from training import data, pool, tokenizer
+    if not config(cfg):
+        return
+    tok = tokenizer.load(tokenizer.for_config(cfg, version))
+    folder = pool.folder(version, k)
+    langs = cfg["data"]["languages"]
+    t = load(cfg, tok, folder, langs)
+    for lang in langs:
+        if t.codes_file(folder, lang).exists():
+            continue
+        texts, kinds = pool.records(version, k, lang)
+        recs = data.fitting(data.encode(tok, lang, "train", kinds, texts), cfg["model"]["context"])
+        print(f"targets: the codes of {lang}", flush=True)
+        t.prepare(recs, folder)
+
+
 def load(cfg: dict, tok, folder: Path, langs: list[str]) -> Targets | None:
     """A run's targets from a pool's marks, or None where the config asks none."""
     if not config(cfg):
         return None
-    marks = {}
+    marks, shas = {}, {}
     for lang in langs:
         path = folder / lang / "marks.json.gz"
         if not path.exists():
             raise SystemExit(f"{path}: no marks; `[targets]` needs `[data] pool` and its marks "
                              f"(python -m training.pool K --marks)")
         marks[lang] = read(path)
-    return Targets(cfg, tok, marks)
+        shas[lang] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return Targets(cfg, tok, marks, shas)

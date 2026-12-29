@@ -1,0 +1,16 @@
+# A smoke launch before the pilot (README.md): the training tests on a machine
+# with the training stack, and each pilot arm's whole pipeline on a sliver.
+runs:
+  - name: gt-tests
+    command: mkdir -p experiments/generator_targets/results/smoke && python -m unittest training.test_targets training.test_mix training.test_instructions training.test_run_ids training.test_backend training.test_fresh training.test_value_gated > experiments/generator_targets/results/smoke/tests.txt 2>&1; tail -3 experiments/generator_targets/results/smoke/tests.txt
+    results: experiments/generator_targets/results/smoke
+    weight: 0.3
+  - {config: training/configs/qwen3-s-c-fast-x3-det.toml, seeds: [0], smoke: true}
+  - {config: training/configs/qwen3-s-c-fast-x3-det-dw64.toml, seeds: [0], smoke: true}
+  - {config: training/configs/qwen3-s-c-fast-x3-det-soft-dw64.toml, seeds: [0], smoke: true}
+machines: 1
+gpus: {RTX 3090: 1.0}
+max_price: 0.30
+budget: 0.6
+max_hours: 2
+linger_minutes: 20
