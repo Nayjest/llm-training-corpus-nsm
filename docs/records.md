@@ -3088,6 +3088,92 @@ The full inventory can be generated separately with `--full`.
 The [source inventory and coverage audit](access.md) track each operation
 through generation, deduplication, release splitting and sampling.
 
+## Transfer
+
+`transfer` (`nsm/core/transfer.py`) teaches what holds in one situation
+and not in another, and what carries over from one thing to another. It
+has four kinds, each with its own families, in every language.
+
+`context`: the same words or the same question in two situations, two
+answers, and why. A note says «завтра» or «позавчора». The day it names
+is found from the day the note was written, then from another day, and
+the record asks why the answers differ. Or two cities lie in the two
+halves of the Earth, which the text says, and the same month has two
+seasons:
+
+```text
+Мапуту лежить у південній половині Землі, а Париж — в північній. Пори року в цих половинах протилежні: коли в одній зима, в іншій літо, а коли в одній весна, в іншій осінь.
+> Яка пора року буває в Мапуту в січні?
+< Літо.
+> А в Парижі?
+< Зима.
+> Чому в тому самому місяці там різні пори року?
+< Бо Париж лежить у північній половині Землі, а Мапуту — в південній.
+```
+
+A month's season in the north is the calendar records' season, and the
+south's is two seasons on. Only cities beyond the tropics are told,
+where the year has the four seasons.
+
+`analogy`: two pairs of one relation of the world, a country and its
+capital or the other way round, a thing and the kind it is, or a thing
+and what it is made of. The record asks for the missing term, bare or
+among three options, and then for what links the pairs. The options are
+the right term, the first pair's own term (the answer a copy of the
+pattern gives) and another term of the same sort. For a capital that
+other term is a capital of the same continent:
+
+```text
+М'яч — іграшка, груша — ?
+> Яке слово пропущено: іграшка, фрукт чи тварина?
+< Фрукт.
+> Що пов'язує слова в кожній парі?
+< Друге — загальна назва для першого.
+```
+
+A kind that holds kinds (food holds fruit) is left out, so no second
+term fits.
+
+`transfer`: what is known of one thing carries over to another only
+through what decides it. The text says what decides, tells it of one
+thing, and names two more. One shares what decides; the other shares
+only a colour or a size:
+
+```text
+Плаває річ чи тоне, залежить від того, із чого вона зроблена. Ключ маленький і зроблений із металу. Він тоне. Коробка теж маленька. Чашка теж зроблена з металу.
+> Чи тоне коробка?
+< З цього не скажеш: розмір не вирішує, плаває річ чи тоне.
+> Чи тоне чашка?
+< Так: чашка теж із металу, як і ключ.
+```
+
+The thing told of is of its own material in the science records' world,
+and the one that shares only a colour or a size is one whose material
+the world leaves open (`may_be` in `nsm/core/facts/transfer.yaml`: a
+cup, a box, a bag). So «can't tell» holds in the world too. A living
+family says what being alive decides, and asks of a living thing and of
+one that is not alive. Over the kind yes, no and «can't tell» come
+about equally often.
+
+`general`: what a few cases say of the next one and of all. In a
+sample, someone takes some things out of a basket. All are of one
+colour, or one is of another colour. Are all in it so? Yes, if all were
+seen. No, if one is not. We can't be sure, if the rest are unseen. And
+what is the next one probably? In a rule, all or most of them are so,
+and one is taken from this basket (the colour, or «probably» for most)
+or from another one (not known). Each answer comes up in a third of the
+records.
+
+The language's `transfer.yaml` says the notes, the halves, the
+analogies and the names of the relations, what decides what a thing
+does, the containers and the answers. Things, materials, days, months,
+seasons, cities and countries are the words the other records use.
+`nsm.validate` finds each opening among every one the language can say
+and checks that it tells what the world holds. Then it answers each
+question again: the day moved by the note's word, the season by the
+half the text gives, the one option the world pairs with the third
+term, what the shared feature decides, and what the things seen say.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

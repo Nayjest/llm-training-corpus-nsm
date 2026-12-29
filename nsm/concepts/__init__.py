@@ -812,6 +812,46 @@ def pretend_ids(r) -> set[str]:
     return KNOWN_IDS[r.rel] | told
 
 
+def transfer_ids(r) -> set[str]:
+    """What a transfer record says. A note: its word, the days and that
+    the same words name another day; the halves of the Earth: the cities,
+    the month and the seasons; an analogy: its relation's ids and the
+    things or places it pairs; a transfer: the things, what decides what
+    they do, the material or being alive, and the feature that decides
+    nothing; a sample or a rule: the things, their colours, the basket
+    and how few cases say of all."""
+    from nsm.core import transfer as T
+    from nsm.core.science import MADE_OF
+    if isinstance(r, T.Day):
+        word = {"tomorrow": {"tomorrow"}, "day_after": {"tomorrow", "transfer:two_days"},
+                "yesterday": {"yesterday"}, "day_before": {"yesterday", "transfer:two_days"}}[r.word]
+        event = {"master": "transfer:repairman", "came": "transfer:repairman", "parcel": "transfer:parcel",
+                 "back": "come_back"}[r.event]
+        return {"transfer:note", "day", "door", "table", "ask:when", event, *word}
+    if isinstance(r, T.Season):
+        return {"transfer:halves", "season", "winter", "spring", "summer", "autumn", "month", "town",
+                "geography:capital", "ask:why"}
+    if isinstance(r, T.Analogy):
+        ids = {"transfer:analogy"} | ({"ask:which"} if r.options else set())
+        if r.rel in ("capital", "capital_of"):
+            return ids | {"geography:capital", "country", "town"}
+        things = {r.a, r.c, T.term(r.rel, r.a), T.term(r.rel, r.c), *r.options}
+        if r.rel == "kind":
+            return ids | {"kind_of", "general"} | things
+        return ids | {"science:made_of"} | {f"science:{m}" if m in MADE_OF.values() else m for m in things}
+    if isinstance(r, T.Transfer):
+        ids = {"transfer:depends", "ask:yesno", r.a, r.same, r.like, f"science:{r.does}"}
+        if r.family == "alive":
+            return ids | {r.b, "science:alive", "science:not_alive"}
+        asked = {f"science:{what}" for _, what in r.asked}
+        feature = {"color", r.value} if r.feature == "color" else {r.value}
+        return ids | asked | feature | {"science:made_of", f"science:{r.material}", "transfer:cannot"}
+    ids = {r.thing, r.box, r.color, "color", "ask:color"}
+    if isinstance(r, T.Sample):
+        return ids | {"generalize", "count", "ask:yesno", "transfer:rest"} | ({r.other} if r.other else set())
+    return ids | {"general", "transfer:cannot"} | ({"most"} if r.most else set())
+
+
 def known_ids(r) -> set[str]:
     """What a question with no text says: the geography fact it asks —
     offered for a yes or no, or followed up with another — or that it is
@@ -1252,5 +1292,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
-       "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids,
+       "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids, "transfer": transfer_ids,
        "application": application_ids, "vocabulary": vocabulary_ids, "access": lambda r: set(r.ids)}

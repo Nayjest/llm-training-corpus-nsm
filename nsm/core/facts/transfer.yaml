@@ -1,0 +1,45 @@
+# The world of the transfer records (core/transfer.py): what the science
+# and geography worlds leave unsaid and these records need. Things,
+# materials, what each material does, capitals and the cities'
+# coordinates come from science.yaml, geography.yaml and objects.yaml.
+- domain: transfer
+  # a word of a note said on one day, and the day it names: one on, two
+  # on, one back, two back
+  words:
+    tomorrow: 1
+    day_after: 2
+    yesterday: -1
+    day_before: -2
+  # what a note says will happen or has happened; a word that names a day
+  # ahead goes with what will happen, one that names a day back with what
+  # has happened
+  events:
+    back: ahead
+    master: ahead
+    parcel: back
+    came: back
+  # the seasons of the northern and the southern half of the Earth are
+  # opposite: a month's season in the south is two seasons on from its
+  # season in the north (calendar.season: winter 0, spring 1, summer 2,
+  # autumn 3)
+  south_shift: 2
+  # the latitude past which a city has the four seasons: nearer the
+  # equator the year has no winter and summer to speak of
+  seasons_beyond: 23.5
+  # what a thing may be made of, where the world fixes no material for it
+  # (science.yaml `made_of` fixes a pencil's, a key's, a jar's): a cup is
+  # of wood, metal or glass, a box of wood or metal, a bag of none of these
+  may_be:
+    cup: [wood, metal, glass]
+    box: [wood, metal]
+    bag: []
+  # what decides what a thing does: its material, whether a thing floats,
+  # sinks or breaks easily; being alive, whether it grows or needs water.
+  # A colour or a size decides none of them
+  decides:
+    floats: material
+    sinks: material
+    breaks: material
+    grow: alive
+    water: alive
+  features: [color, size]

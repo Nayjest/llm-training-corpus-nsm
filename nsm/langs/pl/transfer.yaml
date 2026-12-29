@@ -1,0 +1,122 @@
+# Transfer records (core/transfer.py): context, analogy, transfer, general.
+- language: pl
+  the: {m: "", f: "", n: ""}
+  it: {m: "", f: "", n: ""}
+  adjective: {sg: nom, pl: pl}
+  # context: a note and the day it names
+  on_day: [w poniedziałek, we wtorek, w środę, w czwartek, w piątek, w sobotę, w niedzielę]
+  note:
+    - "Na drzwiach wisi kartka od {gen}: „{quote}”. Napisano ją {on}."
+    - "Na stole leży kartka od {gen}: „{quote}”. Została napisana {on}."
+    - "W skrzynce na listy jest kartka od {gen}: „{quote}”. Zostawiono ją {on}."
+  words: {tomorrow: jutro, day_after: pojutrze, yesterday: wczoraj, day_before: przedwczoraj}
+  events:
+    back:
+      quote: "wrócę {word}"
+      ask: ["Kiedy {name} wróci?", "Którego dnia {name} wróci?"]
+    master:
+      quote: "fachowiec przyjdzie {word}"
+      ask: ["Kiedy przyjdzie fachowiec?", "Którego dnia przyjdzie fachowiec?"]
+    parcel:
+      quote: "paczkę przyniesiono {word}"
+      ask: ["Kiedy przyniesiono paczkę?", "Którego dnia przyniesiono paczkę?"]
+    came:
+      quote: "fachowiec był już {word}"
+      ask: ["Kiedy był fachowiec?", "Którego dnia był fachowiec?"]
+  other: ["A gdyby taką samą kartkę napisano {on}?", "A gdyby ktoś napisał taką samą kartkę {on}?"]
+  then: "Wtedy {on}."
+  why_day: ["Dlaczego odpowiedzi są różne, choć słowa są te same?", "Słowa są te same, więc dlaczego odpowiedzi się różnią?"]
+  because_day:
+    tomorrow: "Bo „jutro” to dzień po tym, w którym napisano kartkę."
+    day_after: "Bo „pojutrze” to drugi dzień po tym, w którym napisano kartkę."
+    yesterday: "Bo „wczoraj” to dzień przed tym, w którym napisano kartkę."
+    day_before: "Bo „przedwczoraj” to drugi dzień przed tym, w którym napisano kartkę."
+  # context: the halves of the Earth
+  in_month: "w {loc}"
+  halves:
+    north_first:
+      - "{a} leży w północnej połowie Ziemi, a {b} – w południowej."
+      - "{a} leży na półkuli północnej, a {b} – na półkuli południowej."
+    south_first:
+      - "{a} leży w południowej połowie Ziemi, a {b} – w północnej."
+      - "{a} leży na półkuli południowej, a {b} – na półkuli północnej."
+  opposite:
+    - "Pory roku w tych połowach są przeciwne: kiedy w jednej jest zima, w drugiej jest lato, a kiedy w jednej jest wiosna, w drugiej jest jesień."
+    - "W obu połowach Ziemi pory roku są odwrócone: kiedy w jednej jest lato, w drugiej jest zima, a kiedy w jednej jest jesień, w drugiej jest wiosna."
+  season_ask: ["Jaka pora roku jest {in_city} {in_month}?", "Jaka pora roku panuje {in_city} {in_month}?"]
+  season_other: "A {in_city}?"
+  why_season: ["Dlaczego {in_month} pory roku są tam różne?", "Dlaczego w tym samym miesiącu pory roku są tam różne?"]
+  because_season: "Bo {north} leży w północnej połowie Ziemi, a {south} – w południowej."
+  # analogy
+  analogy: ["{a} : {b} = {c} : ?", "{a} – {b}, {c} – ?"]
+  or: "{0}, {1} czy {2}"
+  missing: ["Jakiego słowa brakuje?", "Co powinno stać w miejscu znaku zapytania?"]
+  missing_of: ["Jakiego słowa brakuje: {options}?", "Co powinno stać w miejscu znaku zapytania: {options}?"]
+  linked: ["Co łączy słowa w każdej parze?", "Jak są powiązane słowa w każdej parze?"]
+  relations:
+    capital: "Drugie to stolica pierwszego."
+    capital_of: "Pierwsze to stolica drugiego."
+    kind: "Drugie to ogólniejsza nazwa pierwszego."
+    material: "Pierwsze jest zrobione z drugiego."
+  # transfer
+  made: "{thing} jest {made} {from}"
+  made_too: "{thing} też jest {made} {from}"
+  made_form: {m: zrobiony, f: zrobiona, n: zrobione}
+  feature_made: "{thing} jest {value} i {made} {from}"
+  it_does: "{it} {does}"
+  feature_too: "{thing} też jest {value}"
+  does:
+    floats: {is: pływa, not: nie pływa, ask: "Czy {thing} pływa?"}
+    sinks: {is: tonie, not: nie tonie, ask: "Czy {thing} tonie?"}
+    breaks: {is: łatwo się tłucze, not: nie tłucze się łatwo, ask: "Czy {thing} łatwo się tłucze?"}
+    grow: {is: rośnie, not: nie rośnie, ask: "Czy {thing} rośnie?"}
+    water: {is: potrzebuje wody, not: nie potrzebuje wody, ask: "Czy {thing} potrzebuje wody?"}
+  decides:
+    floats: "To, czy rzecz pływa, czy tonie, zależy od tego, z czego jest zrobiona"
+    sinks: "To, czy rzecz pływa, czy tonie, zależy od tego, z czego jest zrobiona"
+    breaks: "To, czy rzecz łatwo się tłucze, zależy od tego, z czego jest zrobiona"
+    grow: "To, czy coś rośnie, zależy od tego, czy jest żywe"
+    water: "To, czy coś potrzebuje wody, zależy od tego, czy jest żywe"
+  decides_what:
+    floats: "czy rzecz pływa, czy tonie"
+    sinks: "czy rzecz pływa, czy tonie"
+    breaks: "czy rzecz łatwo się tłucze"
+  features: {color: kolor, size: rozmiar}
+  cannot: "Z tego nie da się tego powiedzieć: {feature} nie decyduje o tym, {decides}."
+  same_answer:
+    yes: "Tak: {thing} też jest {from}, tak jak {other}."
+    no: "Nie: {thing} też jest {from}, tak jak {other}, więc {it} {does}."
+  alive: {m: żywy, f: żywa, n: żywe}
+  not_alive: {m: żywy, f: żywa, n: żywe}
+  alive_pair: "{a} jest {a_alive} i {a_does}, a {b} nie jest {b_alive} i {b_does}"
+  alive_too: {yes: "{thing} też jest {alive}", no: "{thing} też nie jest {alive}"}
+  alive_answer:
+    yes: "Tak: {thing} też jest {alive}, tak jak {other}."
+    no: "Nie: {thing} też nie jest {alive}, tak jak {other}."
+  # general
+  containers:
+    basket: {in: w koszyku, from: z tego koszyka, from_other: z innego koszyka, about: o tym koszyku}
+    box: {in: w pudełku, from: z tego pudełka, from_other: z innego pudełka, about: o tym pudełku}
+    bag: {in: w torbie, from: z tej torby, from_other: z innej torby, about: o tej torbie}
+  there_are: {few: "{in} są {count}", many: "{in} jest {count}", other: "{in} jest {count}"}
+  took: {m: "{name} wyjął {n} i wszystkie są {color}", f: "{name} wyjęła {n} i wszystkie są {color}"}
+  took_all: {m: "{name} wyjął wszystkie {n} i są one {color}", f: "{name} wyjęła wszystkie {n} i są one {color}"}
+  took_one_not: {m: "{name} wyjął {n}: {one} z nich jest {other}, a pozostałe są {color}", f: "{name} wyjęła {n}: {one} z nich jest {other}, a pozostałe są {color}"}
+  one_of: {m: jeden, f: jedna, n: jedno}
+  all_ask: "Czy wszystkie {things} {in} są {color}?"
+  all_yes: {m: "Tak: {name} sprawdził wszystkie.", f: "Tak: {name} sprawdziła wszystkie."}
+  all_unsure: "Nie wiadomo na pewno: reszty jeszcze nikt nie widział."
+  all_no: "Nie: {one} z nich jest {other}."
+  next_ask:
+    m: "Jakiego koloru będzie pewnie następny {thing}?"
+    f: "Jakiego koloru będzie pewnie następna {thing}?"
+    n: "Jakiego koloru będzie pewnie następne {thing}?"
+  next_same: "Pewnie {color}, ale nie wiadomo na pewno."
+  next_mixed: "Pewnie {color}, ale może też być {other}."
+  all: "Wszystkie {things} {in} są {color}"
+  most: "Większość {of_things} {in} jest {color_f}"
+  takes: "{name} bierze {thing} {from}"
+  one: "{thing}"
+  what_color: "Jakiego jest koloru?"
+  only_this: "Nie wiadomo: powiedziano to tylko {about}."
+  probably: "Pewnie {color}, ale nie na pewno."

@@ -289,6 +289,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import itertools
 import math
 import random
@@ -313,6 +314,7 @@ from nsm.core import typos
 from nsm.core import conversation as conversation_records
 from nsm.core import translate as translate_records
 from nsm.core import pretend as pretend_records
+from nsm.core import transfer as transfer_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -5564,6 +5566,304 @@ def conversing(lang: Language) -> list[str]:
     return found
 
 
+def transferred(lang: Language) -> list[str]:
+    """Read each transfer record (core/transfer.py) back from its text
+    and answer it again. Each opening is found among every one the
+    language can say, of any people, days, cities, things and colours,
+    and must tell what the world holds: a city in the half of the Earth
+    it lies in, a thing of its own material doing what that material
+    does, a living thing alive, a colour the thing comes in.
+
+    A note: the day it names is the day written moved by its word, which
+    is of the note's tense. Seasons: the north's are the calendar's and
+    the south's two on, by the half the text puts each city in. An
+    analogy: the missing term is the one the world pairs with the third,
+    the one option that fits. A transfer: a thing of the first one's
+    material does what it does, one sharing only a colour or a size
+    cannot be told; one alive as the living thing does what it does, one
+    not alive as the other does not. A sample: all are of the colour once
+    all were seen so, not once one is not, else not known; the next is
+    probably of the colour seen. A rule: of this basket, the colour, or
+    probably so for «most»; of another, not known."""
+    T = transfer_records
+    if not lang.transfer:
+        return []
+    t = lang.transfer
+    said = T.said
+    width = range(T.WIDTH)
+    people = range(roster.PEOPLE)
+    found: list[str] = []
+
+    # a note, what is asked of it, and the other day
+    notes = {T.note(lang, T.Day(i, e, w, a, 0, f, 0, "")): (i, e, w, a)
+             for i in people for e in T.EVENTS for w in T.WORDS for a in range(T.WEEK) for f in width}
+    asks: dict[str, set[tuple[str, int]]] = {}
+    for e in T.EVENTS:
+        for i in people:
+            for k in width:
+                ask = said(lang, known_records.variant(t["events"][e]["ask"], k).format(name=T.name(lang, i)))
+                asks.setdefault(ask, set()).add((e, i))
+    others = {said(lang, known_records.variant(t["other"], k).format(on=T.on_day(lang, b))): b
+              for b in range(T.WEEK) for k in width}
+    whys = {said(lang, known_records.variant(t["why_day"], k)) for k in width}
+
+    # the halves of the Earth: every city, told in either half
+    cities = sorted(geography.COORDS)
+    halves = {}
+    for a in cities:
+        for b in cities:
+            for south_first in (False, True):
+                for f in width:
+                    north, south = (b, a) if south_first else (a, b)
+                    r = T.Season(north, south, 0, south_first, False, f, 0, "")
+                    halves.setdefault(T.halves(lang, r), (north, south))
+    seasons = {said(lang, known_records.variant(t["season_ask"], k).format(
+        in_city=T.city(lang, c, "in"), in_month=T.month(lang, m))): (c, m)
+        for c in cities for m in range(calendar.YEAR) for k in width}
+    other_cities = {said(lang, t["season_other"].format(in_city=T.city(lang, c, "in"))): c for c in cities}
+    season_whys = {said(lang, known_records.variant(t["why_season"], k).format(in_month=T.month(lang, m)))
+                   for m in range(calendar.YEAR) for k in width}
+
+    # an analogy: every pair of every relation, and the words of its options
+    pairs = {T.pairs(lang, rel, a, c, s): (rel, a, c)
+             for rel in T.RELATIONS for a in T.firsts(rel) for c in T.firsts(rel) for s in width}
+    missing = {said(lang, known_records.variant(t["missing"], k)) for k in width}
+    words = {rel: {T.word(lang, T.SORTS[rel][1], o): o for o in T.seconds(rel)} for rel in T.RELATIONS}
+    linked = {said(lang, known_records.variant(t["linked"], k)) for k in width}
+
+    # a transfer: every sentence its opening may have
+    things = sorted({*science.MADE_OF, *T.MAY_BE, *science.ALIVE, *science.NOT_ALIVE})
+    whats = sorted(T.DECIDES)
+    decides = {said(lang, t["decides"][w]) + ".": w for w in whats}
+    values = [*sorted({c for k in things for c in T.COLORS.get(k, ())}), "big", "small"]
+    materials = sorted(set(science.MADE_OF.values()))
+    first_made = {}
+    for k in things:
+        for v in values:
+            for m in materials:
+                r = T.Transfer("material", "", k, "", "", v, "", "", m, (), "")
+                first_made[said(lang, t["feature_made"].format(
+                    thing=T.the(lang, k), value=T.adjective(lang, v, k), made=T.by_gender(t["made_form"], lang.objects[k]["gender"]),
+                    **{"from": lang.science["materials"][m]["from"]})) + "."] = (k, v, m)
+    it_does: dict[str, tuple[set[str], str]] = {}
+    for g in t["it"]:
+        for w in whats:
+            it_does.setdefault(said(lang, t["it_does"].format(it=t["it"][g], does=T.does(lang, w))) + ".",
+                               (set(), w))[0].add(g)
+    made_too = {said(lang, T.made_of(lang, k, m, too=True)) + ".": (k, m) for k in things for m in materials}
+    feature_too = {said(lang, t["feature_too"].format(thing=T.the(lang, k), value=T.adjective(lang, v, k))) + ".": (k, v)
+                   for k in things for v in values}
+    alive_pairs = {said(lang, t["alive_pair"].format(
+        a=T.the(lang, a), a_alive=T.alive(lang, a, True), a_does=T.does(lang, w),
+        b=T.the(lang, b), b_alive=T.alive(lang, b, False), b_does=T.does(lang, w, False))) + ".": (a, b, w)
+        for a in things for b in things for w in science.TRAITS}
+    alive_too = {said(lang, T.by_answer(t["alive_too"], yes).format(thing=T.the(lang, k), alive=T.alive(lang, k, yes)))
+                 + ".": (k, yes) for k in things for yes in (True, False)}
+    does_asked = {T.asked_of(lang, k, w): (k, w) for k in things for w in whats}
+
+    # a sample and a rule: their first sentences, and what is asked
+    sampled = T.SAMPLED
+    there = {said(lang, T.by_count(lang, t["there_are"], n).format(**T.slots(lang, k, b, count=T.counted(lang, k, n))))
+             + ".": (k, b, n) for k in sampled for b in T.CONTAINERS for n in range(2, 10)}
+    alls = {said(lang, t["all_ask"].format(**T.slots(lang, k, b, color=T.colored(lang, c, k, "pl")))): (k, b, c)
+            for k in sampled for b in T.CONTAINERS for c in T.COLORS[k]}
+    ruled = {}
+    for k in sampled:
+        for b in T.CONTAINERS:
+            for c in T.COLORS[k]:
+                for most in (False, True):
+                    ruled[T.rule_text(lang, T.Rule(k, b, 0, c, most, False, ""))] = (k, b, c, most)
+    takes = {T.rule_ask(lang, T.Rule(k, b, i, T.COLORS[k][0], False, other, "")): (k, b, i, other)
+             for k in sampled for b in T.CONTAINERS for i in people for other in (False, True)}
+
+    @functools.cache
+    def took(thing: str, g: str) -> dict[str, tuple[int, str, str, bool]]:
+        """What one of gender `g` (the first such name) took of a thing:
+        how many, of what colour, the one of another colour, all of them."""
+        who = 0 if g == "m" else 1
+        out = {}
+        for total in range(4, 10):
+            for seen in range(2, total + 1):
+                for c in T.COLORS[thing]:
+                    for o in ("", *T.COLORS[thing]):
+                        if o != c:
+                            r = T.Sample(thing, "basket", who, total, seen, c, o, "")
+                            out.setdefault(T.sample_text(lang, r).split(". ", 1)[1].removesuffix("."), (seen, c, o, seen == total and not o))
+        return out
+
+    def asked(qa: list[str], expected: list[str], at: str) -> None:
+        for line, want in zip(qa, expected):
+            if line != want:
+                found.append(f"transfer {at}: «{line}», what the text says gives «{want}»")
+
+    for r, text in records_of(T, lang):
+        lines = text.split("\n")
+        head, at = lines[0], r.draw
+        if "{" in text or "}" in text:
+            found.append(f"transfer {at}: a slot left unfilled: «{text}»")
+            continue
+        if head in notes:
+            i, e, w, a = notes[head]
+            if w not in T.moved(e) or len(lines) != 7:
+                found.append(f"transfer {at}: a note whose word does not fit what it says: «{head}»")
+                continue
+            shift = T.WORDS[w]
+            b = others.get(lines[3][2:])
+            if (e, i) not in asks.get(lines[1][2:], ()) or b is None or b == a or lines[5][2:] not in whys:
+                found.append(f"transfer {at}: a question the note does not raise: «{text}»")
+                continue
+            asked(lines[2::2], [f"< {said(lang, T.on_day(lang, a + shift))}.",
+                                f"< {said(lang, t['then'].format(on=T.on_day(lang, b + shift)))}",
+                                f"< {said(lang, t['because_day'][w])}"], at)
+        elif head in halves:
+            north, south = halves[head]
+            if not (geography.COORDS[north][0] > 0 > geography.COORDS[south][0]) or len(lines) != 7:
+                found.append(f"transfer {at}: a city told in a half of the Earth it does not lie in: «{head}»")
+                continue
+            first, m = seasons.get(lines[1][2:], (None, None))
+            second = other_cities.get(lines[3][2:])
+            if {first, second} != {north, south} or lines[5][2:] not in season_whys:
+                found.append(f"transfer {at}: a question of a city the text does not name: «{text}»")
+                continue
+
+            def season(c: str) -> str:
+                s = (calendar.season(m) + (T.SOUTH_SHIFT if c == south else 0)) % calendar.SEASONS
+                return f"< {said(lang, T.season_word(lang, s))}."
+            because = t["because_season"].format(north=T.city(lang, north), south=T.city(lang, south))
+            asked(lines[2::2], [season(first), season(second), f"< {said(lang, because)}"], at)
+        elif head in pairs:
+            rel, a, c = pairs[head]
+            if a == c or len(lines) != 5 or lines[3][2:] not in linked:
+                found.append(f"transfer {at}: not an analogy the language asks: «{text}»")
+                continue
+            right = T.term(rel, c)
+            q = lines[1][2:]
+            if q not in missing:
+                # the terms the question names, in its order, and the
+                # question said again of them
+                named, taken = [], q
+                for said_as, o in sorted(words[rel].items(), key=lambda w: -len(w[0])):
+                    if (where := taken.find(said_as)) >= 0:
+                        named.append((where, o))
+                        taken = taken[:where] + "\x00" * len(said_as) + taken[where + len(said_as):]
+                options = tuple(o for _, o in sorted(named))
+                again = {said(lang, known_records.variant(t["missing_of"], k).format(
+                    options=T.offered(lang, rel, options))) for k in width} if len(options) == 3 else set()
+                if q not in again or [o for o in options if T.fits(rel, c, o)] != [right]:
+                    found.append(f"transfer {at}: options not of one right term: «{q}»")
+                    continue
+            asked([lines[2], lines[4]], [f"< {said(lang, T.word(lang, T.SORTS[rel][1], right))}.",
+                                         f"< {said(lang, t['relations'][rel])}"], at)
+        elif head.split(". ", 1)[0] + "." in decides:
+            told = re.split(r"(?<=\.) ", head)
+            w = decides[told[0]]
+            qa = lines[1:]
+            if T.DECIDES[w] == "alive":
+                if len(told) != 4 or told[1] not in alive_pairs or not {told[2], told[3]} <= alive_too.keys():
+                    found.append(f"transfer {at}: not what the language says: «{head}»")
+                    continue
+                a, b, trait = alive_pairs[told[1]]
+                if trait != w or a not in science.ALIVE or b not in science.NOT_ALIVE:
+                    found.append(f"transfer {at}: a thing told alive or not otherwise than the world: «{head}»")
+                    continue
+                shown = {k: (yes, a if yes else b) for k, yes in (alive_too[s] for s in told[2:])}
+                if any((k in science.ALIVE) != yes for k, (yes, _) in shown.items()):
+                    found.append(f"transfer {at}: a thing told alive or not otherwise than the world: «{head}»")
+                    continue
+                for q, answer in zip(qa[::2], qa[1::2]):
+                    k, what = does_asked.get(q[2:], (None, None))
+                    if k not in shown or what != w:
+                        found.append(f"transfer {at}: «{q}» asks of what the text does not tell")
+                        continue
+                    yes, like = shown[k]
+                    want = t["alive_answer"]["yes" if yes else "no"].format(
+                        thing=T.the(lang, k), alive=T.alive(lang, k, yes), other=T.the(lang, like))
+                    asked([answer], [f"< {said(lang, want)}"], at)
+            else:
+                if len(told) != 5 or told[1] not in first_made or told[2] not in it_does:
+                    found.append(f"transfer {at}: not what the language says: «{head}»")
+                    continue
+                a, value, material = first_made[told[1]]
+                g, does = it_does[told[2]]
+                if science.MADE_OF.get(a) != material or does != science.BEHAVES[material] \
+                        or T.DECIDES[does] != "material" or lang.objects[a]["gender"] not in g \
+                        or w not in (does, science.OPPOSITE.get(does)):
+                    found.append(f"transfer {at}: a thing told otherwise than the world holds it: «{head}»")
+                    continue
+                same = {made_too[s][0]: made_too[s][1] for s in told[3:] if s in made_too}
+                like = {feature_too[s][0]: feature_too[s][1] for s in told[3:] if s in feature_too}
+                if len(same) != 1 or len(like) != 1 or set(same.values()) != {material} \
+                        or set(like.values()) != {value} or same.keys() & like.keys():
+                    found.append(f"transfer {at}: not one more thing of the material and one of the feature: «{head}»")
+                    continue
+                (k_same,), (k_like,) = same, like
+                if material not in T.MAY_BE.get(k_same, [science.MADE_OF.get(k_same)]) or k_like not in T.MAY_BE:
+                    found.append(f"transfer {at}: a thing whose material the world holds otherwise: «{head}»")
+                    continue
+                feature = "color" if value in T.COLORS.get(a, ()) else "size"
+                for q, answer in zip(qa[::2], qa[1::2]):
+                    k, what = does_asked.get(q[2:], (None, None))
+                    if k not in (k_same, k_like) or what not in (does, science.OPPOSITE.get(does)):
+                        found.append(f"transfer {at}: «{q}» asks of what the text does not tell")
+                        continue
+                    if k == k_like:
+                        want = t["cannot"].format(feature=t["features"][feature], decides=t["decides_what"][what])
+                    else:
+                        g = lang.objects[k]["gender"]
+                        want = t["same_answer"]["yes" if what == does else "no"].format(
+                            thing=T.the(lang, k), other=T.the(lang, a), it=t["it"][g],
+                            does=T.does(lang, does), **{"from": lang.science["materials"][material]["from"]})
+                    asked([answer], [f"< {said(lang, want)}"], at)
+        elif head.split(". ", 1)[0] + "." in there:
+            first, rest = head.split(". ", 1)
+            thing, box, total = there[first + "."]
+            i = next((i for i in people if rest.startswith(T.name(lang, i) + " ")), None)
+            g = roster.gender(i) if i is not None else ""
+            model = T.name(lang, 0 if g == "m" else 1)
+            seen = took(thing, g).get(model + rest[len(T.name(lang, i)):].removesuffix(".")) if i is not None else None
+            if seen is None:
+                found.append(f"transfer {at}: not what the language says: «{head}»")
+                continue
+            n, color, other, every = seen
+            if n > total or n < 2 or (every and other):
+                found.append(f"transfer {at}: more taken out than there are, or too few: «{head}»")
+                continue
+            if alls.get(lines[1][2:]) != (thing, box, color):
+                found.append(f"transfer {at}: «{lines[1]}» asks of what the text does not tell")
+                continue
+            of = T.slots(lang, thing, box, name=T.name(lang, i), other=T.colored(lang, other, thing) if other else "")
+            if other:
+                want = t["all_no"]
+            elif n == total:
+                want = T.by_gender(t["all_yes"], g)
+            else:
+                want = t["all_unsure"]
+            expected = [f"< {said(lang, want.format(**of))}"]
+            if n < total:
+                nxt = T.by_gender(t["next_ask"], lang.objects[thing]["gender"]).format(**of)
+                probably = t["next_mixed" if other else "next_same"].format(**of | {"color": T.colored(lang, color, thing)})
+                expected += [f"> {said(lang, nxt)}", f"< {said(lang, probably)}"]
+            if len(lines) != 2 + len(expected):
+                found.append(f"transfer {at}: not the questions the sample raises: «{text}»")
+                continue
+            asked(lines[2:], expected, at)
+        elif head in ruled:
+            thing, box, color, most = ruled[head]
+            q = takes.get(lines[1][2:]) if len(lines) == 3 else None
+            if q is None or q[:2] != (thing, box):
+                found.append(f"transfer {at}: a question of what the rule does not name: «{text}»")
+                continue
+            if q[3]:
+                want = t["only_this"].format(about=T.box(lang, box, "about"))
+            else:
+                c = T.colored(lang, color, thing)
+                want = t["probably"].format(color=c) if most else f"{c}."
+            asked([lines[2]], [f"< {said(lang, want)}"], at)
+        else:
+            found.append(f"transfer {at}: an opening the language does not say: «{head}»")
+    return found
+
+
 def by_lang(check):
     """A check that reads the language alone, as CHECKS calls it."""
     return lambda lang, library, seed: check(lang)
@@ -5611,6 +5911,7 @@ CHECKS = {
     "application": by_lang(applications),
     "vocabulary": by_lang(vocabularies),
     "access": by_lang(readback.check),
+    "transfer": by_lang(transferred),
     "meaning": by_lang(meanings),
     "talk": talks,
 }
