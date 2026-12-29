@@ -18,8 +18,9 @@ record valid or probe would hold stays out), and never with a text of the releas
 valid or probe. Same version, same `K`, same bytes, on any machine.
 
 Per language, in `training/pools/d<version>-x<K>/<lang>/`: `train.txt` (records
-separated by a blank line, as the release's) and `types.json` (each record's type, by
-text). When the curriculum needs levels, `layers.json` holds the layers
+separated by a blank line, as the release's) and `types.txt` (each record's type, one a
+line in the same order; pools drawn before kept them by text, in `types.json`, which a
+pool is changed to when it is next read). When the curriculum needs levels, `layers.json` holds the layers
 of the extra draws in order. `meta.json` holds the counts and the sha256
 of every file.
 """
@@ -39,6 +40,7 @@ from training import common, data
 POOLS = common.REPO / "training" / "pools"
 FIXED = frozenset({*release.ONE_PASS, *release.UK_EXTRA})   # the same texts with any seed
 NL = "\n"
+NO_TYPE = "-"                    # types.txt's line for a record with no type
 
 
 def folder(version: str, k: int) -> Path:
@@ -69,7 +71,7 @@ def build_lang(pool, lang: str, k: int, target: int, max_draws: int, seed: int, 
     out = folder(common.dataset([lang])["version"], k) / lang
     out.mkdir(parents=True, exist_ok=True)
     release.write_text(out / "train.txt", "\n\n".join(texts) + "\n")
-    release.write_text(out / "types.json", json.dumps(kinds, ensure_ascii=False) + "\n")
+    release.write_text(out / "types.txt", "\n".join(kinds[t.strip(NL)] or NO_TYPE for t in texts) + "\n")
     # The release's layers are in records.yaml. Only the extra draws need a sidecar.
     if levels:
         common.write_json(out / "layers.json", [item.layer for item in added])
@@ -139,13 +141,14 @@ def ensure(langs: list[str], k: int, *, levels: bool = False, marks: bool = Fals
             for lang in missing:
                 meta["languages"][lang] = build_lang(pool, lang, k, stats.get("target", 25_000),
                                                      200_000 * k, stats.get("seed", 0), levels)
-                files = ["train.txt", "types.json"]
+                files = ["train.txt", "types.txt"]
                 if levels:
                     files.append("layers.json")
                 for name in files:
                     meta["sha256"][f"{lang}/{name}"] = common.sha256(where / lang / name)
                 print(f"  {lang}: {meta['languages'][lang]}", flush=True)
         common.write_json(meta_path, meta)
+    compact(version, k, meta)
     if marks:
         ensure_marks(langs, k, meta)
     return meta
@@ -155,8 +158,34 @@ def records(version: str, k: int, lang: str) -> tuple[list[str], dict[str, str]]
     """A pool's train records, in the file's order, and their types by text."""
     where = folder(version, k) / lang
     text = (where / "train.txt").read_text(encoding="utf-8")
-    types = json.loads((where / "types.json").read_text(encoding="utf-8"))
-    return [r for r in text.rstrip(NL).split("\n\n") if r], types
+    texts = [r for r in text.rstrip(NL).split("\n\n") if r]
+    if (where / "types.txt").exists():
+        kinds = (where / "types.txt").read_text(encoding="utf-8").rstrip(NL).split(NL)
+        if len(kinds) != len(texts):
+            raise SystemExit(f"{where}: types.txt holds {len(kinds)} types for {len(texts)} records")
+        return texts, {t.strip(NL): "" if k == NO_TYPE else k for t, k in zip(texts, kinds)}
+    return texts, json.loads((where / "types.json").read_text(encoding="utf-8"))
+
+
+def compact(version: str, k: int, meta: dict) -> None:
+    """An older pool's `types.json` (each record's text and its type) as
+    `types.txt` (its type alone, in the order of train.txt): a twentieth of
+    the bytes a pool ships to the cloud."""
+    where = folder(version, k)
+    changed = False
+    for lang in meta["languages"]:
+        old = where / lang / "types.json"
+        if not old.exists():
+            continue
+        texts, kinds = records(version, k, lang)
+        release.write_text(where / lang / "types.txt",
+                           "\n".join(kinds.get(t.strip(NL)) or NO_TYPE for t in texts) + "\n")
+        meta["sha256"].pop(f"{lang}/types.json", None)
+        meta["sha256"][f"{lang}/types.txt"] = common.sha256(where / lang / "types.txt")
+        old.unlink()
+        changed = True
+    if changed:
+        common.write_json(where / "meta.json", meta)
 
 
 def main() -> None:

@@ -77,12 +77,15 @@ A module adds marks by an optional `marks(lang, record, text)` beside its `recor
 text. Positions that renaming moves are given by line and text, not by offset, and
 are found again in the told line.
 
-**The sidecar.** `python -m training.pool K` already draws every story and talk of a
-pool. It now also draws the one-pass records with their marks. It writes
-`marks.json.gz` next to `train.txt` in `training/pools/d<version>-x<K>/<lang>/`: the
-alternatives once each in a table, and each record's marks by its text. `pool = 1` is
-the release's train split itself, so a ten-epoch recipe reads marks the same way. A
-pool is drawn locally and shipped to the cloud with the code, as now.
+**The sidecar.** `python -m training.pool K --marks` draws every record of a pool
+again with its marks: the stories and talks as the pool draws them, and the one-pass
+records. It writes `marks.json.gz` next to `train.txt` in
+`training/pools/d<version>-x<K>/<lang>/`: the alternatives once each in a table, and
+each record's marks by its text. On datasets 0.28.0 at K = 4, about 103,000 of a
+language's 161,000 records carry marks. They take about 3 MB a language and 3 minutes
+to draw on 24 cores. `pool = 1` is the release's train split itself, so a ten-epoch
+recipe reads marks the same way. A pool is drawn locally and shipped to the cloud
+with the code, as now.
 
 **The trainer** (`training/targets.py`, `[targets]` in a config):
 
@@ -106,8 +109,15 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
 - The loss is FAGI's: the sum of weight × loss over the targets, divided by the
   number of targets. The soft loss is −Σ p log q at the marked positions.
   Without `[targets]`, the loss is `F.cross_entropy`, unchanged.
-- Packing places a code per position (0 plain, 1 decision, 2+ a trie node) the way it
-  places answer masks. Skill and book rows carry none.
+- Each position gets a code: 0 plain, 1 decision, 2 + n the n-th distribution. The
+  codes ride in the high bits of the packed ids, so the skill, book and instruction
+  rows that are mixed in keep them as they are. Skill and book rows carry none. The
+  trainer splits them off before the model reads the ids.
+- Working the codes out takes about two minutes a language. So they are written once
+  beside the marks, per tokenizer (`codes-v1-*.npz`, about 5 MB a language). The
+  files hold every code, and a run keeps those its config asks for. On 0.28.0 the six
+  languages need 47,000 distributions, and the ids have room for 262,000.
+  `training.cloud` makes the files at home and ships them.
 - A run with targets is named with `-soft` and `-dw64` after its other suffixes, so
   its id never meets T0's.
 - `--deterministic` (`[train] deterministic = true`) sets
