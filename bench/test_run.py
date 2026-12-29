@@ -249,9 +249,9 @@ class Cases(unittest.TestCase):
             "Milk and bread.": True, "Bread.": False, "Apples.": False},
         ("es.holiday", "¿Dónde está el gorro?"): {
             "Lo tiene Inés.": True, "Inés se alegró mucho.": False},
-        ("es.para_8_new", "El paraguas, ¿lo tiene Silvia o Javier?"): {
+        ("es.para_8_new", "¿Tiene el paraguas Silvia o Javier?"): {
             "Lo tiene Silvia.": True, "El paraguas no lo tiene Silvia.": False},
-        ("pl.para_7_new", "A książka? U kogo ona teraz jest?"): {
+        ("pl.para_7_new", "U kogo jest teraz książka?"): {
             "U Piotra.": True, "Piotr pożyczył Annie książkę na tydzień.": False},
         ("uk.shop_change", "Де книжка?"): {
             "Галина заплатила 4 гривні.": False, "У Галини.": True, "Галина.": True,
@@ -412,7 +412,7 @@ class Cases(unittest.TestCase):
                     both = question[min(good.start(), bad.start()):].rstrip("?")
                     self.assertFalse(run.passed(both, expect, reject, question), (name, both))
 
-        for counts, total in ((polarity, 454), (position, 58)):
+        for counts, total in ((polarity, 454), (position, 94)):
             self.assertEqual(sum(counts.values()), total)
             for lang in {lang for lang, _ in counts}:
                 self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))

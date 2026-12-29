@@ -1,6 +1,6 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v3.0.0** tests whether a small model can apply what it
+**Benchmark v4.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
 accepted form. There is no separate formatting score.
@@ -74,6 +74,15 @@ Version 3.0.0 keeps every check of 2.0.0 with the same grader and adds
 before (see [Skill, not recall](#skill-not-recall) and the
 [coverage proposal](../docs/proposals/bench-coverage.md)). Compare a
 2.0.0 score only with the 977 shared checks of a 3.0.0 run.
+
+Version 4.0.0 rewords 161 of the 240 questions of the `para_<n>_new`
+cases, because the corpus now asks story questions as requests, with the
+thing first, after «То …» or "So …", with a tag and as a statement then
+«Чому?». The new questions ask the same facts in forms no question list
+of the corpus has: «Не пригадуєш, …», «Як думаєш, …», "Do you remember
+…", "Any idea …", «¿Sabes …?», «Wiesz może, …», a choice of two, other
+tags. A `para_new` score of 3.0.0 does not compare with one of 4.0.0;
+the other 1546 checks are the same.
 
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.
@@ -242,8 +251,9 @@ cover English, Spanish, Polish and Ukrainian.
   The case `para_<n>`, skill `para_seen`, asks each fact once, worded as
   the records word such a question. The case `para_<n>_new`, skill
   `para_new`, has the same text and asks each fact three more ways that
-  no record uses: a request («Скажи, у кого тепер парасолька.»), another
-  word order, a colloquial word, a lead-in, a tag or a choice of two. The
+  no record uses: a question asked through another verb («Не пригадуєш,
+  у кого тепер парасолька?», "Any idea who …"), a hedge, another word
+  order, a lead-in, a tag or a choice of two. The
   two skills' scores differ only by the wording, and the gap between
   them is what lever L1 should close.
 - **Grounding.** Ten cases per language, skill `grounding`, where a
