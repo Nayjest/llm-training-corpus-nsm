@@ -8,3 +8,21 @@
 # The hat card's word is «bonnet»; its slots say «chapeau», of which a
 # cap is a kind: «La casquette est un chapeau mou».
 - {id: hat, lemma: chapeau, gender: m, n: "chapeau | chapeaux"}
+# Metal is a material: «On fait les haches en métal», not «à partir de
+# métaux», «avec des métaux».
+- {id: metal, mass: true}
+# A road is no «sentier», a footpath: «La route est une sorte de chemin
+# large».
+- {id: path, lemma: chemin, gender: m, n: "chemin | chemins"}
+# A verb a genus or `act` says with no object of its own takes the one
+# French needs: «Quelqu'un prend quelque chose tout à coup», «tient
+# quelque chose fermement», «pousse quelque chose tout à coup», «obéit à
+# quelque chose», «se souvient de quelque chose», «pose une question sur
+# quelque chose»; a gloss keeps the preposition, as «s'attendre à» does:
+# «Se rappeler : se souvenir de».
+- {id: take, v: "prendre quelque chose, prend quelque chose, prennent quelque chose"}
+- {id: hold, v: "tenir quelque chose, tient quelque chose, tiennent quelque chose"}
+- {id: push, v: "pousser quelque chose, pousse quelque chose, poussent quelque chose"}
+- {id: obey, v: "obéir à, obéit à, obéissent à"}
+# «moins» is no adjective: «après, c'est moindre», not «c'est moins».
+- {id: less, a: "moindre, moindre, moindres, moindres"}
