@@ -4822,7 +4822,7 @@
         part: {trait: "ein {A:m.ein.nom} Teil {der:@X.sg.gen} {X:sg.gen}", any: "ein Teil {der:@X.sg.gen} {X:sg.gen}"}
         time: "eine Zeit von einer Art"
       lines:
-        lives: {kind: "{G:pl.nom} dieser Art leben in {der:@X.sg.dat} {X:sg.dat}", any: "solche Menschen leben in {der:@X.sg.dat} {X:sg.dat}"}
+        lives: {in_form: {kind: "{G:pl.nom} dieser Art leben {X:in}", any: "solche Menschen leben {X:in}"}, kind: "{G:pl.nom} dieser Art leben in {der:@X.sg.dat} {X:sg.dat}", any: "solche Menschen leben in {der:@X.sg.dat} {X:sg.dat}"}
         in: {place: {mass_arg: "an solchen Orten gibt es sehr viel {X:sg.acc}", any: "an solchen Orten gibt es sehr viele {X:pl.acc}"}, mass: "in {der:@X.sg.dat} {X:sg.dat} gibt es viel davon", kind: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche {G:pl.acc}", someone: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Menschen", any: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Dinge"}
         of: "in {it:@G.sg.dat} gibt es sehr viele {X:pl.acc}"
         from: {mass: {mass_arg: "Menschen können es aus {X:sg.dat} {make:inf}", any: "Menschen können es aus {X:pl.dat} {make:inf}"}, mass_genus: {mass_arg: "Menschen können {G:sg.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:sg.acc} dieser Art aus {X:pl.dat} {make:inf}"}, kind: {mass_arg: "Menschen können {G:pl.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:pl.acc} dieser Art aus {X:pl.dat} {make:inf}"}, any: {mass_arg: "Menschen können solche Dinge aus {X:sg.dat} {make:inf}", any: "Menschen können solche Dinge aus {X:pl.dat} {make:inf}"}}
@@ -4873,7 +4873,9 @@
         any: {say: "{W:sg.nom} ist {ein:@G.sg.nom} {G:sg.nom}.", ask: "Ist {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
       trait: {say: "{der:@W.sg.nom} {W:sg.nom} ist {ein:@G.sg.nom} {A:@G.sg.ein.nom} {G:sg.nom}.", ask: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
       any: {say: "{der:@W.sg.nom} {W:sg.nom} ist {ein:@G.sg.nom} {G:sg.nom}.", ask: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
-    lives: {say: "{W:pl.nom} leben in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo leben {W:pl.nom}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
+    lives:
+      in_form: {say: "{W:pl.nom} leben {X:in}.", ask: "Wo leben {W:pl.nom}?", answer: "{X:in}."}
+      any: {say: "{W:pl.nom} leben in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo leben {W:pl.nom}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
     in:
       place:
         mass_arg: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viel {X:sg.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viel {X:sg.acc}."}
