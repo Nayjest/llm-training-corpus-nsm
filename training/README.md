@@ -93,7 +93,9 @@ text epochs plus chat. The longer skills recipe needs separate evaluation.
 New Value + Gated runs use GEGLU at every size. In `vg2` the feed-forward
 block computes `down(gelu(gate) * up)` with exact GELU. The layer widths,
 parameter count and attention gates match `vg1`. The [0.33.0 comparison](../experiments/confirm_sat/README.md#geglu-on-0330)
-uses final chat checkpoints at S, M and L.
+uses final chat checkpoints at S, M and L. In recipe files, `ffn` sets the
+width. Older comments beside it say SwiGLU. The decoder version selects
+the activation.
 
 The exported config records `ffn_activation`. An older export without
 that field uses SiLU, which keeps its original SwiGLU behavior. Load

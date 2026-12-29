@@ -44,9 +44,9 @@ Training throughput changed by −3.3%, −12.1% and +8.9% on different
 rentals. L used an RTX 3090 for vg1 and an RTX 3090 Ti for vg2.
 These runs establish no speed advantage.
 
-See the [full results](https://github.com/Nayjest/llm-training-corpus-nsm/blob/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033/RESULTS.md)
-and [scored answers and reproduction steps](https://github.com/Nayjest/llm-training-corpus-nsm/tree/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033).
-The [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033/results/cost.json)
+See the [full results](https://github.com/Nayjest/llm-training-corpus-nsm/blob/4bf6e502c1ada32ef09b3b46fab50290c414dc42/experiments/decoder033/RESULTS.md)
+and [scored answers and reproduction steps](https://github.com/Nayjest/llm-training-corpus-nsm/tree/4bf6e502c1ada32ef09b3b46fab50290c414dc42/experiments/decoder033).
+The [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/4bf6e502c1ada32ef09b3b46fab50290c414dc42/experiments/decoder033/results/cost.json)
 cover only the three new runs and their setup.
 
 ## Context and cache on 0.32.0
