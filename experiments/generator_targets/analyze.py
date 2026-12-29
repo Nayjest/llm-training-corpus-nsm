@@ -189,7 +189,9 @@ def report() -> str:
         db, _ = d(lambda r: r["bpc"])
         ratio = mean(b["seconds"] / a["seconds"] for a, b in pairs)
         holds = bench >= 5 and up >= 2 and dv >= -1 and dp >= -1 and ds >= -2 and len(pairs) == 3
-        decided[arm] = {"steps": holds, "ratio": ratio, "pairs": pairs}
+        # where time is no cost, equal time is equal steps: the same reading of valid and probe
+        same = mean(min(b["valid"] - a["valid"], b["probe"] - a["probe"]) * 100 for a, b in pairs)
+        decided[arm] = {"steps": holds, "ratio": ratio, "pairs": pairs, "same": same}
         cols += [f"{dv:+.2f}", f"{dp:+.2f}", f"{ds:+.1f} ({', '.join(f'{v:+d}' for v in sv)})",
                  f"{db:+.4f}", f"{ratio:.3f}", "holds" if holds else "fails"]
         out.append(f"| {NAMES[arm]} | " + " | ".join(cols) + " |")
@@ -215,7 +217,7 @@ def report() -> str:
                        f"{end[1]:.2%} / {end[2]:.2%} | {there[0]:.2%} / {there[1]:.2%} |")
         if arm in decided:
             r = decided[arm]["ratio"]
-            equal = True if r <= 1.02 else (bool(lows) and mean(lows) >= -0.5)
+            equal = decided[arm]["same"] >= -0.5 if r <= 1.02 else (bool(lows) and mean(lows) >= -0.5)
             decided[arm]["time"] = equal
     out += ["", "| arm | time × T0 | at equal steps | at equal time | proposed |", "|---|---:|---|---|---|"]
     for arm, v in decided.items():

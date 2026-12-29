@@ -163,6 +163,31 @@ The price at three seeds: about 4 hours on three RTX 3090s and 1.3 on a fourth, 
 $0.18–0.25 an hour, about $2.7. The budget is capped at $3. It is launched only once
 the owner says so.
 
+## What happened in the runs
+
+The plan held. Three things went wrong, and these were mended:
+
+- **A run killed from outside.** Seed 2's first machine (in the UAE) stopped its SD run
+  with SIGTERM right after the epoch-1 save. The signal came from outside the run, and
+  its cause was not found; that host is marked bad. The harness of then could not
+  resume, so its retries met the run's own folder and failed. Seed 2 trained again from
+  the start on another machine (`pilot-s2.yml`). `run.py` now passes `--resume
+  --save-minutes 10`, skips the arms it has records of, and only benches a run that
+  finished.
+- **No bench cases in the code sent.** `bench/run.py` and `bench/cases/` were not in
+  the code archive, so the first arm to finish could not be benched. That was the
+  repeat, and its run was lost with its machine. The archive holds them now
+  (`training/cloud/ship.py`, with a test). The three machines still training got them,
+  and the new `run.py`, over ssh before their first arm ended. The repeat trained again
+  (`pilot-repeat.yml`).
+- **Hosts that never started.** Seed 0's first two machines, both in California,
+  never ran in 8 minutes or had not taken the code in 23. Both hosts are marked bad.
+
+Every arm is timed by its run's own clock (run.json `seconds`), which goes on across
+resumptions and leaves out loading the data. The first records also kept the wall time
+of `training.train`, and the analysis reads neither that nor the harness's clock. The
+equal-time readings use the training rows' clock, as planned. No arm was resumed.
+
 ## Running it
 
 ```bash

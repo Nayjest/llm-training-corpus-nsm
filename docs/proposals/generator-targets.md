@@ -283,10 +283,20 @@ $0.21/h.
    - That λ gives a loss share of about 2–4% in the main phase and 5–9% in the chat
      phase, under FAGI's 6.6%. The dose is weaker, without the cost.
 
+The weight also moved a prior. «Unknown» answers are the largest family of decision
+marks: 12,134 of 22,860, with logic's. With ×1000 on their first token, D says «unknown»
+to answerable questions twice as often as T0 (3.0–3.5% against 1.5–1.7%). It does not
+answer the unanswerable ones less: 26–29% against 25–27%. So it learned to say the word
+more, not when to say it. A lower λ shrinks this as well, and every fix arm reports both
+rates.
+
 **Which first: 3.** It needs no code, keeps T0's time, reuses the pilot's T0, and asks
 the question the pilot left open: does the weight move the checks it aims at once it
-stops slowing the rest? The pilot's grounding scores rose even under the clipping (to
-be read paired, in RESULTS.md). If D(λ*) moves them without the general loss, it is
-the simple form to adopt. If it moves nothing, candidate 2 tests whether a larger
-gradient share helps, at +15% time. Launch: three machines, one a seed, D(λ*) and
-SD(λ*) each, about 2.3 h of wall time and $1.40 with the calibration; D alone, $0.75.
+stops slowing the rest? Under the clipping, paired by seed, belief rose (D +3.7, SD +5.3,
+three seeds of three for SD) and grounding did not (D −0.7, SD +0.3). The rest is in
+[the pilot's results](../../experiments/generator_targets/RESULTS.md). If D(λ*) moves
+them without the general loss, it is the simple form to adopt. If it moves nothing,
+candidate 2 tests whether a larger gradient share helps, at +15% time.
+
+Launch: three machines, one a seed, with D(λ*) and SD(λ*) on each. About 2.3 h of wall
+time and $1.40 with the calibration; D alone, $0.75.
