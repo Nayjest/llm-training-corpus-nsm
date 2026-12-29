@@ -128,8 +128,8 @@ card ("used", "greater"), spellings of another candidate ("colour",
 "favor"), function words ("upon", "thus"), names and abbreviations. A
 merge dropped 205 more: what named nothing defined, a circle, a record the
 same as another's, a relation that named a sense of the wrong part of
-speech. 2,571 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
-142 adverbs.
+speech. 2,572 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
+143 adverbs.
 
 ### The network
 
@@ -160,10 +160,10 @@ Each language's grammar says each shape in its own NSM (`senses` in
 `grammar.yaml`), with the slot's form: «{X:sg.loc}» is the locative,
 «{A:@G.sg.nom}» the trait agreeing with the genus. So a structured sense
 needs nothing of a language but its word and forms. Lines of NSM English
-are said in each language by hand. Of the 2,571, 1,844 are said in NSM lines
-and 727 by the network: 300 by a genus, the others by a shape. Their
+are said in each language by hand. Of the 2,572, 1,912 are said in NSM lines
+and 660 by the network: 268 by a genus, the others by a shape. Their
 cards stand on the hand-written cards and on one another, from level 1
-(902) to level 7 (381); a sense whose id was a draft card explicates it.
+(906) to level 7 (381); a sense whose id was a draft card explicates it.
 
 ### Each language's words
 
@@ -178,12 +178,14 @@ sense a language has no word of its own for is left out of that language
 and nowhere else. `python -m nsm.lexicon.forms --lang pl --check <part>`
 checks a source part, writing nothing: a word with no forms, a line that
 names other cards than the English one, a word outside the language's
-NSM, a word two cards share. Each language has a word of its own for most of
+NSM, a word two cards share. Every sense, its word, its definition and its
+forms were then read one by one in each language, as a native speaker reads
+them, and fixed or left out where they failed. Each language has a word of its own for most of
 the senses:
 
 | | en | uk | pl | es | fr | de |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| senses defined | 2,571 | 2,273 | 2,421 | 2,362 | 2,366 | 2,381 |
+| senses defined | 2,572 | 2,349 | 2,430 | 2,378 | 2,399 | 2,408 |
 
 A language leaves a sense out when its only word is a prime's exponent
 (Ukrainian «великий» for "great"), a card's word or a more frequent

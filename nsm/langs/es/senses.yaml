@@ -64,7 +64,7 @@
   forms:
     sg: imán
     pl: imanes
-  lines: ["un tipo de cosa de {metal}", "cuando cosas de {hierro:iron} están cerca de él, se mueven hacia él"]
+  lines: ["un tipo de cosa de {metal}", "cuando hay cosas de {hierro:iron} cerca de él, se mueven hacia él"]
   what: un imán
   about: los imanes
 - id: piece
@@ -90,25 +90,9 @@
   forms:
     sg: milla
     pl: millas
+  lines: ["una {unidad:unit} que la gente de algunos {países:country} {usa:instrument} cuando dice lo lejos que está un lugar de otro"]
   what: una milla
   about: las millas
-- id: unit
-  word: unidad
-  gender: f
-  forms:
-    sg: unidad
-    pl: unidades
-  lines: ["una {cantidad:amount} de un tipo; la gente la {usa:instrument} cuando {mide:measure} cuánto hay de algo"]
-  what: una unidad
-  about: las unidades
-- id: long
-  word: largo
-  forms:
-    m.sg: largo
-    f.sg: larga
-    m.pl: largos
-    f.pl: largas
-    base: largo
 - id: subject
   word: tema
   gender: m
@@ -134,7 +118,7 @@
     3sg: actúa
     3pl: actúan
     3sg.sub: actúa
-  lines: ["alguien hace algo de alguna manera en algún momento, otras personas pueden verlo"]
+  lines: ["alguien hace algo de alguna manera, y otras personas pueden verlo"]
 - id: pole
   word: poste
   gender: m
@@ -151,6 +135,14 @@
     pl: palos
   what: un palo
   about: los palos
+- id: long
+  word: largo
+  forms:
+    m.sg: largo
+    f.sg: larga
+    m.pl: largos
+    f.pl: largas
+    base: largo
 - id: purpose
   word: propósito
   gender: m
@@ -182,6 +174,7 @@
   forms:
     sg: metal
     pl: metales
+  mass: true
 - id: land
   word: tierra firme
   gender: f
@@ -263,23 +256,22 @@
     sg: hierro
     pl: hierros
   mass: true
-  what: un hierro
-  about: los hierros
+  what: el hierro
+  about: el hierro
 - id: common
   word: frecuente
   forms:
-    m.sg: frecuente
-    f.sg: frecuente
-    m.pl: frecuentes
-    f.pl: frecuentes
-    base: frecuente
+    m.sg: común
+    f.sg: común
+    m.pl: comunes
+    f.pl: comunes
+    base: común
 - id: course
   word: trayectoria
   gender: f
   forms:
     sg: trayectoria
     pl: trayectorias
-  mass: true
   lines: ["la manera en que algo se mueve durante algún tiempo: todos los lugares donde está, uno después de otro"]
   what: una trayectoria
   about: las trayectorias
@@ -334,8 +326,8 @@
     sg: calor
     pl: calores
   mass: true
-  what: un calor
-  about: los calores
+  what: el calor
+  about: el calor
 - id: hot
   word: caliente
   forms:
@@ -382,23 +374,9 @@
   forms:
     sg: tornillo
     pl: tornillos
+  lines: ["una cosa pequeña de {metal}, como un {clavo:nail}", "cuando la gente lo {gira:revolve}, se mueve hacia dentro de la {madera:wood} o de otra cosa y {sostiene:hold} dos cosas {juntas:together}"]
   what: un tornillo
   about: los tornillos
-- id: object
-  word: un objeto
-  gender: m
-  forms:
-    sg: objeto
-    pl: objetos
-- id: nail
-  word: clavo
-  gender: m
-  forms:
-    sg: clavo
-    pl: clavos
-  lines: ["una cosa pequeña y {delgada:thin} de {metal} con un {extremo:end} {afilado:sharp}; la gente lo {golpea:hit}, por eso se mueve dentro de la {madera:wood} y {sostiene:hold} dos cosas {juntas:together}"]
-  what: un clavo
-  about: los clavos
 - id: receive
   word: recibir
   forms:
@@ -437,7 +415,8 @@
     sg: papel
     pl: papeles
   mass: true
-  about: los papeles
+  what: el papel
+  about: el papel
 - id: stuff
   word: una sustancia
   gender: f
@@ -488,17 +467,18 @@
   forms:
     sg: pulgada
     pl: pulgadas
+  lines: ["una {unidad:unit} pequeña que la gente de algunos {países:country} {usa:instrument} cuando dice lo {largo:long} que es algo"]
   what: una pulgada
   about: las pulgadas
-- id: small
-  word: pequeño
-  prime: true
+- id: unit
+  word: unidad
+  gender: f
   forms:
-    m.sg: pequeño
-    f.sg: pequeña
-    m.pl: pequeños
-    f.pl: pequeñas
-    base: pequeño
+    sg: unidad
+    pl: unidades
+  lines: ["una {cantidad:amount} de un tipo; la gente la {usa:instrument} cuando {mide:measure} cuánto hay de algo"]
+  what: una unidad
+  about: las unidades
 - id: next
   word: siguiente
   forms:
@@ -599,7 +579,6 @@
   forms:
     sg: especie
     pl: especies
-  mass: true
   lines: ["un tipo de cosas que viven, como un tipo de {animal} o de {planta:plant}"]
   what: una especie
   about: las especies
@@ -609,6 +588,7 @@
   forms:
     sg: capítulo
     pl: capítulos
+  lines: ["una de las partes grandes de un {libro:book}; {a menudo:often} {tiene:have} su {número:number} o su {nombre:name}"]
   what: un capítulo
   about: los capítulos
 - id: various
@@ -626,24 +606,9 @@
   forms:
     sg: parte de arriba
     pl: partes de arriba
+  lines: [la parte de algo que está encima de todas sus otras partes]
   what: una parte de arriba
   about: las partes de arriba
-- id: high
-  word: alto
-  forms:
-    m.sg: alto
-    f.sg: alta
-    m.pl: altos
-    f.pl: altas
-    base: alto
-- id: something
-  word: cosa
-  prime: true
-  gender: f
-  forms:
-    sg: cosa
-    pl: cosas
-  mass: true
 - id: return
   word: regresar
   forms:
@@ -659,14 +624,14 @@
     3pl: vuelven
     3sg.sub: vuelve
 - id: boat
-  word: barca
+  word: embarcación
   gender: f
   forms:
-    sg: barca
-    pl: barcas
+    sg: embarcación
+    pl: embarcaciones
   lines: ["una cosa que la gente {fabrica:make}; {flota:float} en el {agua:water}, y la gente puede moverse sobre el {agua:water} en ella"]
-  what: una barca
-  about: las barcas
+  what: una embarcación
+  about: las embarcaciones
 - id: account
   word: relato
   gender: m
@@ -699,7 +664,7 @@
   forms:
     sg: brazo
     pl: brazos
-  lines: ["una de dos partes {largas:long} del cuerpo de alguien, encima de las {piernas:leg}; en ella hay una {mano:hand}"]
+  lines: ["una de las dos partes {largas:long} del cuerpo de alguien, encima de las {piernas:leg}; en ella hay una {mano:hand}"]
   what: un brazo
   about: los brazos
 - id: wish
@@ -734,7 +699,7 @@
     3sg: se extiende
     3pl: se extienden
     3sg.sub: se extiende
-  lines: ["algo {largo:long} es así: un {extremo:end} de esto está en un lugar, el otro {extremo:end} está en otro lugar lejos de él"]
+  lines: ["algo {largo:long} es así: uno de sus {extremos:end} está en un lugar, el otro {extremo:end} está en otro lugar lejos de él"]
 - id: log
   word: leño
   gender: m
@@ -750,7 +715,7 @@
   forms:
     sg: cilindro
     pl: cilindros
-  lines: ["algo {largo:long} y {redondo:round} de un tipo; sus dos {extremos:end} son {círculos:circle} {planos:flat}"]
+  lines: ["un tipo de cosa {larga:long} y {redonda:round}; sus dos {extremos:end} son {círculos:circle} {planos:flat}"]
   what: un cilindro
   about: los cilindros
 - id: material
@@ -768,7 +733,7 @@
   forms:
     sg: elemento
     pl: elementos
-  lines: ["{sustancia:stuff} de un tipo, como el {hierro:iron}, el {cobre:copper} o el {oxígeno:oxygen}", "ninguna parte de ella es {sustancia:stuff} de otro tipo"]
+  lines: ["un tipo de {sustancia:stuff}, como el {hierro:iron}, el {cobre:copper} o el {oxígeno:oxygen}", "ninguna parte de ella es {sustancia:stuff} de otro tipo"]
   what: un elemento
   about: los elementos
 - id: complete
@@ -796,8 +761,8 @@
     pl: contactos
   mass: true
   lines: [cuando dos cosas se tocan]
-  what: un contacto
-  about: los contactos
+  what: el contacto
+  about: el contacto
 - id: particular
   word: particular
   forms:
@@ -1000,7 +965,7 @@
   word: realmente
   forms:
     base: realmente
-  lines: ["es verdad; no es algo que la gente {solamente:only} dice o piensa"]
+  lines: ["es verdad; no es {solamente:only} algo que la gente dice o piensa"]
 - id: fit
   word: caber
   forms:
@@ -1173,6 +1138,14 @@
     3sg: levanta
     3pl: levantan
     3sg.sub: levanta
+- id: high
+  word: alto
+  forms:
+    m.sg: alto
+    f.sg: alta
+    m.pl: altos
+    f.pl: altas
+    base: alto
 - id: rate
   word: ritmo
   gender: m
@@ -1183,12 +1156,12 @@
   what: un ritmo
   about: los ritmos
 - id: burn
-  word: quemar
+  word: arder
   forms:
-    inf: quemar
-    3sg: quema
-    3pl: queman
-    3sg.sub: quema
+    inf: arder
+    3sg: arde
+    3pl: arden
+    3sg.sub: arde
   lines: ["algo está en un {fuego:fire}; {da:give} {calor:heat} y {luz:light}, y después de algún tiempo hay poco de esto"]
 - id: hit
   word: golpear
@@ -1206,7 +1179,7 @@
     m.pl: reales
     f.pl: reales
     base: real
-  lines: ["hay algo así; no es algo que alguien {solamente:only} piensa"]
+  lines: ["hay algo así; no es {solamente:only} algo que alguien piensa"]
 - id: attention
   word: atención
   gender: f
@@ -1215,17 +1188,18 @@
     pl: atenciones
   mass: true
   lines: ["cuando alguien piensa en una cosa durante algún tiempo y {solamente:only} la ve o la oye"]
-  what: una atención
-  about: las atenciones
+  what: la atención
+  about: la atención
 - id: art
   word: arte
   gender: m
   forms:
     sg: arte
     pl: artes
+  mass: true
   lines: ["cosas que la gente {hace:make} porque quiere que otras personas sientan algo cuando las ven o las oyen, como {dibujos:picture} y {canciones:song}"]
-  what: un arte
-  about: los artes
+  what: el arte
+  about: el arte
 - id: mode
   word: modalidad
   gender: f
@@ -1295,14 +1269,14 @@
     3sg: entra
     3pl: entran
     3sg.sub: entra
-  lines: ["alguien se mueve a un lugar; después de esto, esta persona está dentro de él"]
+  lines: ["alguien se mueve hacia dentro de un lugar; después de esto, esta persona está dentro de él"]
 - id: movement
   word: movimiento
   gender: m
   forms:
     sg: movimiento
     pl: movimientos
-  lines: [una vez cuando alguien o algo se mueve]
+  lines: [una vez en que alguien o algo se mueve]
   what: un movimiento
   about: los movimientos
 - id: tube
@@ -1368,14 +1342,13 @@
     m.pl: químicos
     f.pl: químicas
     base: químico
-  lines: ["sobre de qué {sustancias:stuff} son las cosas, y qué pasa cuando tipos de {sustancia:stuff} están unos con otros"]
+  lines: ["sobre qué {sustancias:stuff} hay en las cosas, y lo que pasa cuando una {sustancia:stuff} está con otra"]
 - id: middle
   word: medio
   gender: m
   forms:
     sg: medio
     pl: medios
-  mass: true
   lines: ["la parte de algo {entre:between} sus dos {extremos:end} o sus lados, lejos de ellos"]
   what: un medio
   about: los medios
@@ -1585,8 +1558,8 @@
     sg: cobre
     pl: cobres
   mass: true
-  what: un cobre
-  about: los cobres
+  what: el cobre
+  about: el cobre
 - id: red
   word: rojo
   forms:
@@ -1612,7 +1585,7 @@
     el.f.sg: el
     un.f.sg: un
   lines: [la parte de una persona que no es el cuerpo, mucha gente piensa que vive después de que muere el cuerpo]
-  what: una alma
+  what: un alma
   about: las almas
 - id: evil
   word: malvado
@@ -1631,7 +1604,7 @@
     m.pl: pobres
     f.pl: pobres
     base: pobre
-  lines: ["alguien así {tiene:have} muy poco {dinero:money} y no muchas cosas"]
+  lines: ["alguien así {tiene:have} muy poco {dinero:money} y pocas cosas"]
 - id: probably
   word: probablemente
   forms:
@@ -1643,7 +1616,6 @@
   forms:
     sg: frente
     pl: frentes
-  mass: true
   lines: ["el lado de algo que está {primero:first} cuando se mueve, o el lado de alguien donde está la {cara:face}"]
   what: un frente
   about: los frentes
@@ -1738,8 +1710,8 @@
     pl: veintes
   mass: true
   lines: ["un {número:number}: tantos como todos los {dedos de las manos:finger} y los {dedos de los pies:toe} de una persona"]
-  what: un veinte
-  about: los veintes
+  what: el veinte
+  about: el veinte
 - id: drop
   word: gota
   gender: f
@@ -1774,8 +1746,8 @@
     sg: latón
     pl: latones
   mass: true
-  what: un latón
-  about: los latones
+  what: el latón
+  about: el latón
 - id: sufficient
   word: suficiente
   forms:
@@ -1826,8 +1798,8 @@
   word: un sendero
   gender: m
   forms:
-    sg: sendero
-    pl: senderos
+    sg: camino
+    pl: caminos
 - id: wide
   word: ancho
   forms:
@@ -1837,13 +1809,6 @@
     f.pl: anchas
     base: ancho
   lines: [algo es así si sus dos lados están lejos uno de otro]
-- id: drive
-  word: conducir
-  forms:
-    inf: conducir
-    3sg: conduce
-    3pl: conducen
-    3sg.sub: conduce
 - id: nation
   word: nación
   gender: f
@@ -1867,7 +1832,6 @@
   forms:
     sg: aparato
     pl: aparatos
-  mass: true
   lines: ["algunas cosas que la gente {fabrica:make} y {usa:instrument} unas con otras para hacer algo, como en un {experimento:experiment}"]
   what: un aparato
   about: los aparatos
@@ -1886,8 +1850,8 @@
     sg: inteligencia
     pl: inteligencias
   mass: true
-  what: una inteligencia
-  about: las inteligencias
+  what: la inteligencia
+  about: la inteligencia
 - id: intelligent
   word: inteligente
   forms:
@@ -1964,17 +1928,9 @@
   forms:
     sg: fondo
     pl: fondos
-  mass: true
+  lines: [la parte de algo que está debajo de todas sus otras partes]
   what: un fondo
   about: los fondos
-- id: low
-  word: bajo
-  forms:
-    m.sg: bajo
-    f.sg: baja
-    m.pl: bajos
-    f.pl: bajas
-    base: bajo
 - id: talk
   word: conversar
   forms:
@@ -2023,15 +1979,9 @@
     sg: oxígeno
     pl: oxígenos
   mass: true
-  what: un oxígeno
-  about: los oxígenos
-- id: air
-  word: aire
-  gender: m
-  forms:
-    sg: aire
-    pl: aires
-  mass: true
+  lines: ["un tipo de {gas}; hay mucho en el {aire:air}", "la gente y los {animales:animal} lo {necesitan:need} para vivir"]
+  what: el oxígeno
+  about: el oxígeno
 - id: outside
   word: afuera
   forms:
@@ -2053,8 +2003,8 @@
     pl: negocios
   mass: true
   lines: ["lo que la gente hace para {obtener:get} {dinero:money}: {fabrica:make} cosas, {compra:buy} cosas y las {vende:sell}"]
-  what: un negocio
-  about: los negocios
+  what: el negocio
+  about: el negocio
 - id: justice
   word: justicia
   gender: f
@@ -2062,8 +2012,8 @@
     sg: justicia
     pl: justicias
   mass: true
-  what: una justicia
-  about: las justicias
+  what: la justicia
+  about: la justicia
 - id: fair
   word: justo
   forms:
@@ -2093,7 +2043,7 @@
     m.pl: seguros
     f.pl: seguras
     base: seguro
-  lines: [alguien sabe que algo es verdad y no piensa que puede ser que no sea verdad]
+  lines: [alguien sabe que algo es verdad y no piensa que pueda no ser verdad]
 - id: atom
   word: átomo
   gender: m
@@ -2138,9 +2088,9 @@
     3pl: avanzan
     3sg.sub: avanza
 - id: forward
-  word: adelante
+  word: hacia adelante
   forms:
-    base: adelante
+    base: hacia adelante
   lines: ["{hacia:toward} lo que está {delante:front} de alguien o de algo"]
 - id: development
   word: desarrollo
@@ -2167,8 +2117,8 @@
     pl: existencias
   mass: true
   lines: ["que hay algo así; que {existe:exist}"]
-  what: una existencia
-  about: las existencias
+  what: la existencia
+  about: la existencia
 - id: steel
   word: acero
   gender: m
@@ -2176,8 +2126,8 @@
     sg: acero
     pl: aceros
   mass: true
-  what: un acero
-  about: los aceros
+  what: el acero
+  about: el acero
 - id: construct
   word: edificar
   forms:
@@ -2298,30 +2248,16 @@
   forms:
     sg: tejado
     pl: tejados
+  lines: ["la parte de un {edificio:building} que está encima de todas sus otras partes; {cubre:cover} el {edificio:building} desde arriba"]
   what: un tejado
   about: los tejados
-- id: upper
-  word: superior
-  forms:
-    m.sg: superior
-    f.sg: superior
-    m.pl: superiores
-    f.pl: superiores
-    base: superior
-  lines: [una parte de algo es así si está encima de las otras partes]
-- id: building
-  word: edificio
-  gender: m
-  forms:
-    sg: edificio
-    pl: edificios
 - id: compound
   word: compuesto
   gender: m
   forms:
     sg: compuesto
     pl: compuestos
-  lines: ["{sustancia:stuff} de un tipo; dos o más {elementos:element} están {combinados:combine} en ella"]
+  lines: ["un tipo de {sustancia:stuff}; dos o más {elementos:element} están {combinados:combine} en ella"]
   what: un compuesto
   about: los compuestos
 - id: print
@@ -2339,9 +2275,9 @@
     sg: filosofía
     pl: filosofías
   mass: true
-  lines: ["un tipo de pensar: la gente piensa durante mucho tiempo sobre lo que es verdad, lo que es bueno y lo que la gente puede saber"]
-  what: una filosofía
-  about: las filosofías
+  lines: ["una manera de pensar: la gente piensa durante mucho tiempo sobre lo que es verdad, lo que es bueno y lo que la gente puede saber"]
+  what: la filosofía
+  about: la filosofía
 - id: vessel
   word: recipiente
   gender: m
@@ -2377,7 +2313,7 @@
   forms:
     sg: solución
     pl: soluciones
-  lines: ["lo que alguien puede hacer o decir cuando hay un {problema:problem}, para que después de esto no haya un {problema:problem}"]
+  lines: ["lo que alguien puede hacer o decir cuando hay un {problema:problem}, para que después de esto no haya {problema:problem}"]
   what: una solución
   about: las soluciones
 - id: deal
@@ -2425,7 +2361,7 @@
     3sg: llora
     3pl: lloran
     3sg.sub: llora
-  lines: ["alguien siente algo muy malo; por eso, {agua:water} se mueve fuera de los {ojos:eye} de esta persona"]
+  lines: ["alguien siente algo muy malo; por eso, se mueve {agua:water} hacia fuera de los {ojos:eye} de esta persona"]
 - id: communicate
   word: comunicarse
   forms:
@@ -2472,8 +2408,8 @@
     sg: importancia
     pl: importancias
   mass: true
-  what: una importancia
-  about: las importancias
+  what: la importancia
+  about: la importancia
 - id: important
   word: importante
   forms:
@@ -2519,6 +2455,15 @@
   forms:
     sg: hoja
     pl: hojas
+- id: upper
+  word: superior
+  forms:
+    m.sg: superior
+    f.sg: superior
+    m.pl: superiores
+    f.pl: superiores
+    base: superior
+  lines: [una parte de algo es así si está encima de las otras partes]
 - id: education
   word: educación
   gender: f
@@ -2527,8 +2472,8 @@
     pl: educaciones
   mass: true
   lines: ["lo que pasa cuando la gente le {enseña:teach} muchas cosas a alguien durante mucho tiempo, {a menudo:often} en una {escuela:school}"]
-  what: una educación
-  about: las educaciones
+  what: la educación
+  about: la educación
 - id: voice
   word: voz
   gender: f
@@ -2562,8 +2507,8 @@
     pl: labores
   mass: true
   lines: ["{trabajo:work} que alguien hace con el cuerpo durante mucho tiempo"]
-  what: una labor
-  about: las labores
+  what: la labor
+  about: la labor
 - id: exactly
   word: exactamente
   forms:
@@ -2637,7 +2582,6 @@
   forms:
     sg: serie
     pl: series
-  mass: true
   lines: ["muchas cosas de un tipo, una después de otra"]
   what: una serie
   about: las series
@@ -2647,7 +2591,7 @@
   forms:
     sg: discurso
     pl: discursos
-  lines: [muchas palabras que alguien les dice a muchas personas durante algún tiempo; esta persona pensaba antes en qué decir]
+  lines: [muchas palabras que alguien les dice a muchas personas durante algún tiempo; esta persona había pensado antes qué decir]
   what: un discurso
   about: los discursos
 - id: judge
@@ -2699,21 +2643,21 @@
     pl: cangrejos de río
   what: un cangrejo de río
   about: los cangrejos de río
+- id: small
+  word: pequeño
+  prime: true
+  forms:
+    m.sg: pequeño
+    f.sg: pequeña
+    m.pl: pequeños
+    f.pl: pequeñas
+    base: pequeño
 - id: river
   word: río
   gender: m
   forms:
     sg: río
     pl: ríos
-- id: claw
-  word: garra
-  gender: f
-  forms:
-    sg: garra
-    pl: garras
-  lines: ["una parte {dura:hard} y {afilada:sharp} al {final:end} de la {pata:foot} de un {animal:animal}"]
-  what: una garra
-  about: las garras
 - id: private
   word: privado
   forms:
@@ -2829,7 +2773,7 @@
   forms:
     sg: vista
     pl: vistas
-  lines: ["el {sentido:sense} que la gente {tiene:have} porque puede ver las cosas con sus {ojos:eye}"]
+  lines: ["el {sentido:sense} que la gente {tiene:have} porque puede ver las cosas con los {ojos:eye}"]
   what: una vista
   about: las vistas
 - id: solid
@@ -2860,23 +2804,16 @@
   forms:
     sg: atracción
     pl: atracciones
+  lines: ["lo que pasa cuando una cosa {atrae:attract} a otra cosa"]
   what: una atracción
   about: las atracciones
-- id: attract
-  word: atraer
-  forms:
-    inf: atraer
-    3sg: atrae
-    3pl: atraen
-    3sg.sub: atrae
-  lines: ["algo le hace algo a otra cosa, no toca esta otra cosa; por eso, la otra cosa se mueve {hacia:toward} él"]
 - id: instinct
   word: instinto
   gender: m
   forms:
     sg: instinto
     pl: instintos
-  lines: ["algo dentro de un {animal} o de una persona; por eso, hacen algunas cosas de una manera, no lo {aprendieron:learn}"]
+  lines: ["algo dentro de un {animal} o de una persona; por eso, hacen algunas cosas de una manera, y no lo {aprendieron:learn}"]
   what: un instinto
   about: los instintos
 - id: happiness
@@ -2887,16 +2824,16 @@
     pl: felicidades
   mass: true
   lines: ["lo que alguien siente cuando está {contento:glad} durante algún tiempo"]
-  what: una felicidad
-  about: las felicidades
+  what: la felicidad
+  about: la felicidad
 - id: pin
-  word: alfiler
+  word: pasador
   gender: m
   forms:
-    sg: alfiler
-    pl: alfileres
-  what: un alfiler
-  about: los alfileres
+    sg: pasador
+    pl: pasadores
+  what: un pasador
+  about: los pasadores
 - id: bank
   word: banco
   gender: m
@@ -2996,7 +2933,7 @@
     3sg: varía
     3pl: varían
     3sg.sub: varía
-  lines: ["algo no es lo mismo en tiempos {diferentes:different} o en lugares {diferentes:different}"]
+  lines: ["algo no es lo mismo en momentos {diferentes:different} o en lugares {diferentes:different}"]
 - id: section
   word: sección
   gender: f
@@ -3048,7 +2985,7 @@
     m.pl: satisfechos
     f.pl: satisfechas
     base: satisfecho
-  lines: ["alguien es así si no quiere más que lo que {tiene:have}, y por eso siente algo bueno"]
+  lines: ["alguien es así si no quiere más de lo que {tiene:have}, y por eso siente algo bueno"]
 - id: blood
   word: sangre
   gender: f
@@ -3057,8 +2994,8 @@
     pl: sangres
   mass: true
   lines: ["algo {rojo:red} como el {agua:water} dentro de los cuerpos de las personas y de los {animales:animal}; se mueve por el cuerpo todo el tiempo"]
-  what: una sangre
-  about: las sangres
+  what: la sangre
+  about: la sangre
 - id: ship
   word: barco
   gender: m
@@ -3074,8 +3011,8 @@
     sg: mercurio
     pl: mercurios
   mass: true
-  what: un mercurio
-  about: los mercurios
+  what: el mercurio
+  about: el mercurio
 - id: doctrine
   word: doctrina
   gender: f
@@ -3127,7 +3064,7 @@
     3sg: escapa
     3pl: escapan
     3sg.sub: escapa
-  lines: ["alguien se mueve fuera de un lugar donde le puede pasar algo malo, o donde otras personas lo {retienen:keep}"]
+  lines: ["alguien se mueve hacia fuera de un lugar donde le puede pasar algo malo, o donde otras personas lo {retienen:keep}"]
 - id: proportion
   word: proporción
   gender: f
@@ -3143,7 +3080,6 @@
   forms:
     sg: eje
     pl: ejes
-  mass: true
   lines: ["una {línea:line} dentro de algo; cuando esta cosa {gira:revolve}, todas sus partes se mueven {alrededor:around} de esta {línea:line}"]
   what: un eje
   about: los ejes
@@ -3193,7 +3129,7 @@
   forms:
     sg: ocasión
     pl: ocasiones
-  lines: ["un tiempo en que pasa algo {importante:important}, {a menudo:often} cuando muchas personas están en un lugar"]
+  lines: ["un momento en que pasa algo {importante:important}, {a menudo:often} cuando muchas personas están en un lugar"]
   what: una ocasión
   about: las ocasiones
 - id: distinguish
@@ -3228,8 +3164,8 @@
     sg: oro
     pl: oros
   mass: true
-  what: un oro
-  about: los oros
+  what: el oro
+  about: el oro
 - id: yellow
   word: amarillo
   forms:
@@ -3337,14 +3273,9 @@
   forms:
     sg: dedo
     pl: dedos
+  lines: ["una de las partes {largas:long} y {delgadas:thin} que están al {final:end} de la {mano:hand}"]
   what: un dedo
   about: los dedos
-- id: hand
-  word: mano
-  gender: f
-  forms:
-    sg: mano
-    pl: manos
 - id: spread
   word: propagarse
   forms:
@@ -3386,8 +3317,16 @@
     pl: hidrógenos
   mass: true
   lines: ["un {gas} de un tipo; no hay otro {gas} {menos:less} {pesado:heavy} que él; es una parte del {agua:water}"]
-  what: un hidrógeno
-  about: los hidrógenos
+  what: el hidrógeno
+  about: el hidrógeno
+- id: attract
+  word: atraer
+  forms:
+    inf: atraer
+    3sg: atrae
+    3pl: atraen
+    3sg.sub: atrae
+  lines: ["algo le hace algo a otra cosa y no la toca; por eso, la otra cosa se mueve {hacia:toward} él"]
 - id: success
   word: éxito
   gender: m
@@ -3395,15 +3334,15 @@
     sg: éxito
     pl: éxitos
   mass: true
-  what: un éxito
-  about: los éxitos
+  what: el éxito
+  about: el éxito
 - id: succeed
   word: lograr
   forms:
-    inf: lograr
-    3sg: logra
-    3pl: logran
-    3sg.sub: logra
+    inf: triunfar
+    3sg: triunfa
+    3pl: triunfan
+    3sg.sub: triunfa
 - id: finish
   word: terminar
   forms:
@@ -3503,6 +3442,12 @@
     pl: ventanas
   what: una ventana
   about: las ventanas
+- id: building
+  word: edificio
+  gender: m
+  forms:
+    sg: edificio
+    pl: edificios
 - id: glass
   word: vidrio
   gender: m
@@ -3612,15 +3557,9 @@
   forms:
     sg: mango
     pl: mangos
+  lines: ["una parte de una {herramienta:tool}, de una {puerta:door}, de una {taza:cup} o de otra cosa; la gente {sostiene:hold} la cosa por esta parte"]
   what: un mango
   about: los mangos
-- id: hold
-  word: sostener
-  forms:
-    inf: sostener
-    3sg: sostiene
-    3pl: sostienen
-    3sg.sub: sostiene
 - id: guide
   word: guiar
   forms:
@@ -3693,13 +3632,14 @@
   forms:
     sg: armadura
     pl: armaduras
+  lines: ["un {trozo:piece} de {hierro:iron} en una {máquina:machine}; cuando un {imán:magnet} que está cerca de él lo {atrae:attract}, se mueve hacia el {imán:magnet}"]
   what: una armadura
   about: las armaduras
 - id: apart
   word: aparte
   forms:
     base: aparte
-  lines: ["no cerca uno de otro, no {juntos:together}"]
+  lines: ["no cerca uno del otro, no {juntos:together}"]
 - id: conclusion
   word: conclusión
   gender: f
@@ -3743,8 +3683,8 @@
     pl: carbonos
   mass: true
   lines: ["un {elemento:element} de un tipo; hay mucho de él en el {carbón:coal}, y está en todas las cosas que viven"]
-  what: un carbono
-  about: los carbonos
+  what: el carbono
+  about: el carbono
 - id: constitute
   word: constituir
   forms:
@@ -3809,8 +3749,8 @@
     pl: treintas
   mass: true
   lines: ["un {número:number}, tantos como {veinte:twenty} y la {mitad:half} de {veinte:twenty}"]
-  what: un treinta
-  about: los treintas
+  what: el treinta
+  about: el treinta
 - id: cease
   word: cesar
   forms:
@@ -3832,7 +3772,7 @@
     3sg: reclama
     3pl: reclaman
     3sg.sub: reclama
-  lines: ["alguien le dice a otra persona: «me {debes:must} {dar:give} esto», o «{debes:must} hacer esto»"]
+  lines: ["alguien le dice a otra persona: «{debes:must} {darme:give} esto», o «{debes:must} hacer esto»"]
 - id: frequently
   word: frecuentemente
   forms:
@@ -3920,7 +3860,7 @@
     m.pl: dobles
     f.pl: dobles
     base: doble
-  lines: ["algo es así si es dos veces más que otra cosa, o si hay dos de esto {juntos:together}"]
+  lines: ["algo es así si es dos veces más que otra cosa, o si son dos cosas del mismo tipo {juntas:together}"]
 - id: powerful
   word: poderoso
   forms:
@@ -3958,7 +3898,7 @@
     3sg: invierte
     3pl: invierten
     3sg.sub: invierte
-  lines: ["alguien hace algo; por eso, algo se mueve o está de la otra manera, no de la manera como estaba antes"]
+  lines: ["alguien hace algo; por eso, algo se mueve o está de la otra manera, no como estaba antes"]
 - id: ray
   word: rayo
   gender: m
@@ -4037,8 +3977,8 @@
     sg: platino
     pl: platinos
   mass: true
-  what: un platino
-  about: los platinos
+  what: el platino
+  about: el platino
 - id: grey
   word: gris
   forms:
@@ -4087,8 +4027,8 @@
     pl: humanidades
   mass: true
   lines: ["todas las personas del {mundo:world}, como un {todo:whole}"]
-  what: una humanidad
-  about: las humanidades
+  what: la humanidad
+  about: la humanidad
 - id: description
   word: descripción
   gender: f
@@ -4124,7 +4064,6 @@
   forms:
     sg: sorpresa
     pl: sorpresas
-  mass: true
   lines: ["algo que pasa cuando alguien no lo {esperaba:expect}"]
   what: una sorpresa
   about: las sorpresas
@@ -4230,8 +4169,8 @@
     pl: maquinarias
   mass: true
   lines: ["{máquinas:machine} de muchos tipos, como un {todo:whole}"]
-  what: una maquinaria
-  about: las maquinarias
+  what: la maquinaria
+  about: la maquinaria
 - id: progress
   word: progreso
   gender: m
@@ -4240,8 +4179,8 @@
     pl: progresos
   mass: true
   lines: ["alguien o algo hace cosas; después de esto, está más cerca de una {meta:goal} que antes"]
-  what: un progreso
-  about: los progresos
+  what: el progreso
+  about: el progreso
 - id: forget
   word: olvidar
   forms:
@@ -4392,6 +4331,15 @@
   lines: ["un lugar donde la gente dice, como dice la {ley:law}, si alguien hizo algo malo, y qué le {debe:must} pasar a esta persona"]
   what: un tribunal
   about: los tribunales
+- id: nail
+  word: clavo
+  gender: m
+  forms:
+    sg: clavo
+    pl: clavos
+  lines: ["una cosa pequeña y {delgada:thin} de {metal} con un {extremo:end} {afilado:sharp}; la gente lo {golpea:hit}, por eso se mueve dentro de la {madera:wood} y {sostiene:hold} dos cosas {juntas:together}"]
+  what: un clavo
+  about: los clavos
 - id: lathe
   word: torno
   gender: m
@@ -4401,6 +4349,13 @@
   lines: ["una {máquina:machine}; un {trozo:piece} de {madera:wood} o de {metal} {gira:revolve} {rápido:fast} en ella", "cuando este {trozo:piece} {gira:revolve}, una {herramienta:tool} lo {corta:cut}"]
   what: un torno
   about: los tornos
+- id: hold
+  word: sostener
+  forms:
+    inf: sostener
+    3sg: sostiene
+    3pl: sostienen
+    3sg.sub: sostiene
 - id: illustrate
   word: ilustrar
   forms:
@@ -4500,16 +4455,9 @@
   forms:
     sg: caparazón
     pl: caparazones
+  lines: ["una parte {dura:hard} del cuerpo de algunos {animales:animal}; está {alrededor:around} de las otras partes del cuerpo y las {cubre:cover}"]
   what: un caparazón
   about: los caparazones
-- id: hard
-  word: duro
-  forms:
-    m.sg: duro
-    f.sg: dura
-    m.pl: duros
-    f.pl: duras
-    base: duro
 - id: presence
   word: presencia
   gender: f
@@ -4518,8 +4466,8 @@
     pl: presencias
   mass: true
   lines: [cuando alguien o algo está en un lugar en algún momento]
-  what: una presencia
-  about: las presencias
+  what: la presencia
+  about: la presencia
 - id: differ
   word: diferir
   forms:
@@ -4546,7 +4494,6 @@
   forms:
     sg: origen
     pl: orígenes
-  mass: true
   lines: ["el tiempo y el lugar donde algo {empezó:begin}"]
   what: un origen
   about: los orígenes
@@ -4564,7 +4511,7 @@
   forms:
     sg: revolución
     pl: revoluciones
-  lines: ["un tiempo en que mucha gente de un {país:country} hace cosas {junta:together} porque quiere otro {gobierno:government}; después de esto, hay otro {gobierno:government}"]
+  lines: ["un tiempo en que muchas personas de un {país:country} hacen cosas {juntas:together} porque quieren otro {gobierno:government}; después de esto, hay otro {gobierno:government}"]
   what: una revolución
   about: las revoluciones
 - id: finally
@@ -4595,8 +4542,8 @@
     sg: plata
     pl: platas
   mass: true
-  what: una plata
-  about: las platas
+  what: la plata
+  about: la plata
 - id: white
   word: blanco
   forms:
@@ -4612,7 +4559,7 @@
     3sg: llega
     3pl: llegan
     3sg.sub: llega
-  lines: [alguien se mueve a un lugar durante algún tiempo; ahora esta persona está allí]
+  lines: [alguien se movió a un lugar durante algún tiempo; ahora esta persona está allí]
 - id: pond
   word: estanque
   gender: m
@@ -4647,7 +4594,6 @@
   forms:
     sg: unión
     pl: uniones
-  mass: true
   lines: ["algunas personas, {grupos:group} o {países:country} están {juntos:together} como uno, porque quieren las mismas cosas"]
   what: una unión
   about: las uniones
@@ -4676,8 +4622,8 @@
     pl: atmósferas
   mass: true
   lines: ["todo el {aire:air} {alrededor:around} de la {Tierra:earth}"]
-  what: una atmósfera
-  about: las atmósferas
+  what: la atmósfera
+  about: la atmósfera
 - id: stage
   word: etapa
   gender: f
@@ -4816,7 +4762,6 @@
   forms:
     sg: huracán
     pl: huracanes
-  mass: true
   what: un huracán
   about: los huracanes
 - id: focus
@@ -4852,7 +4797,7 @@
   forms:
     sg: memoria
     pl: memorias
-  lines: ["una parte de la {mente:mind} de alguien", "por eso, esta persona puede {recordar:remember} cosas"]
+  lines: ["una parte de la {mente:mind} de alguien", "por ella, esta persona puede {recordar:remember} cosas"]
   what: una memoria
   about: las memorias
 - id: explanation
@@ -4948,7 +4893,7 @@
     m.pl: familiares
     f.pl: familiares
     base: familiar
-  lines: [alguien conoce bien algo porque antes pudo verlo u oírlo muchas veces]
+  lines: [algo es así si alguien lo conoce bien porque antes pudo verlo u oírlo muchas veces]
 - id: oil
   word: aceite
   gender: m
@@ -4964,7 +4909,6 @@
   forms:
     sg: instante
     pl: instantes
-  mass: true
   lines: ["un momento, tan poco tiempo que alguien no puede hacer nada en él"]
   what: un instante
   about: los instantes
@@ -5087,9 +5031,9 @@
     base: afilado
   lines: ["{tiene:have} un {borde:edge} muy {delgado:thin}, por eso puede {cortar:cut} cosas"]
 - id: quickly
-  word: rápidamente
+  word: velozmente
   forms:
-    base: rápidamente
+    base: velozmente
 - id: quick
   word: veloz
   forms:
@@ -5167,8 +5111,8 @@
     pl: moralidades
   mass: true
   lines: [lo que la gente piensa sobre lo que es bueno hacer y lo que es malo hacer]
-  what: una moralidad
-  about: las moralidades
+  what: la moralidad
+  about: la moralidad
 - id: settle
   word: asentarse
   forms:
@@ -5208,7 +5152,7 @@
   forms:
     sg: patrón
     pl: patrones
-  lines: ["algunas {líneas:line}, {formas:shape} o {colores:color} que están {repetidas:repeat} muchas veces de la misma manera"]
+  lines: ["algunas {líneas:line}, {formas:shape} o {colores:color} que se {repiten:repeat} muchas veces de la misma manera"]
   what: un patrón
   about: los patrones
 - id: possession
@@ -5286,7 +5230,7 @@
   forms:
     sg: nervio
     pl: nervios
-  lines: ["una parte {delgada:thin} y {larga:long} dentro del cuerpo", "por estas partes, el {cerebro:brain} sabe lo que siente el cuerpo y puede mover el cuerpo"]
+  lines: ["una parte {delgada:thin} y {larga:long} dentro del cuerpo", "por estas partes, el {cerebro:brain} sabe lo que siente el cuerpo y puede moverlo"]
   what: un nervio
   about: los nervios
 - id: bond
@@ -5329,13 +5273,6 @@
   forms:
     sg: vendedor
     pl: vendedores
-- id: buy
-  word: comprar
-  forms:
-    inf: comprar
-    3sg: compra
-    3pl: compran
-    3sg.sub: compra
 - id: strip
   word: tira
   gender: f
@@ -5383,8 +5320,8 @@
     sg: carbón
     pl: carbones
   mass: true
-  what: un carbón
-  about: los carbones
+  what: el carbón
+  about: el carbón
 - id: black
   word: negro
   forms:
@@ -5424,8 +5361,8 @@
     pl: cincuentas
   mass: true
   lines: ["el {número:number} que es la {mitad:half} de {cien:hundred}"]
-  what: un cincuenta
-  about: los cincuentas
+  what: el cincuenta
+  about: el cincuenta
 - id: jar
   word: tarro
   gender: m
@@ -5493,9 +5430,9 @@
     sg: tiempo atmosférico
     pl: tiempos atmosféricos
   mass: true
-  lines: ["cómo están el {aire:air} y el {cielo:sky} en un lugar en un momento", "puede hacer {calor:hot} o {frío:cold}, puede haber {lluvia:rain}, {viento:wind} o {nieve:snow}"]
-  what: un tiempo atmosférico
-  about: los tiempos atmosféricos
+  lines: ["cómo están el {aire:air} y el {cielo:sky} en un lugar en un momento", "puede hacer {calor:hot} o {frío:cold}, y puede haber {lluvia:rain}, {viento:wind} o {nieve:snow}"]
+  what: el tiempo atmosférico
+  about: el tiempo atmosférico
 - id: positive
   word: positivo
   forms:
@@ -5563,7 +5500,7 @@
   forms:
     sg: cerebro
     pl: cerebros
-  lines: ["la parte del cuerpo que está dentro de la {cabeza:head} de alguien", "por eso, esta persona puede pensar y sentir"]
+  lines: ["la parte del cuerpo que está dentro de la {cabeza:head} de alguien", "por él, esta persona puede pensar y sentir"]
   what: un cerebro
   about: los cerebros
 - id: cent
@@ -5623,8 +5560,8 @@
     sg: selección
     pl: selecciones
   mass: true
-  what: una selección
-  about: las selecciones
+  what: la selección
+  about: la selección
 - id: freely
   word: libremente
   forms:
@@ -5666,7 +5603,7 @@
   forms:
     sg: asunto
     pl: asuntos
-  lines: ["algo que pasa o que la gente hace, y de lo que la gente {conversa:talk} o en lo que piensa"]
+  lines: ["algo que pasa o que la gente hace, y de lo que {conversa:talk} o en lo que piensa"]
   what: un asunto
   about: los asuntos
 - id: sum
@@ -5703,8 +5640,8 @@
     sg: utilidad
     pl: utilidades
   mass: true
-  what: una utilidad
-  about: las utilidades
+  what: la utilidad
+  about: la utilidad
 - id: conception
   word: concepción
   gender: f
@@ -5738,8 +5675,8 @@
     pl: juventudes
   mass: true
   lines: ["el tiempo de la {vida:life} de alguien cuando esta persona es {joven:young}"]
-  what: una juventud
-  about: las juventudes
+  what: la juventud
+  about: la juventud
 - id: convert
   word: convertir
   forms:
@@ -5772,8 +5709,8 @@
     pl: sucesiones
   mass: true
   lines: ["muchas cosas o personas que {vienen:come} una después de otra"]
-  what: una sucesión
-  about: las sucesiones
+  what: la sucesión
+  about: la sucesión
 - id: operator
   word: operador
   gender: m
@@ -5815,8 +5752,8 @@
     sg: libertad
     pl: libertades
   mass: true
-  what: una libertad
-  about: las libertades
+  what: la libertad
+  about: la libertad
 - id: event
   word: acontecimiento
   gender: m
@@ -5930,8 +5867,8 @@
     pl: cereales
   mass: true
   lines: ["{plantas:plant} en los {campos:field}", "la gente {come:eat} sus {semillas:seed} o {hace:make} {pan:bread} con ellas"]
-  what: un cereal
-  about: los cereales
+  what: el cereal
+  about: el cereal
 - id: height
   word: altura
   gender: f
@@ -6147,9 +6084,9 @@
     sg: soldadura
     pl: soldaduras
   mass: true
-  lines: ["un {metal:metal} {blando:soft}", "la gente lo {derrite:melt} y lo {pone:put} {entre:between} dos partes de {metal:metal} para {unirlas:join}"]
-  what: una soldadura
-  about: las soldaduras
+  lines: ["un {metal:metal} {blando:soft}", "la gente lo {derrite:melt} y lo {pone:put} {entre:between} dos partes de {metal:metal} para {conectarlas:connect}"]
+  what: la soldadura
+  about: la soldadura
 - id: analysis
   word: análisis
   gender: m
@@ -6158,8 +6095,8 @@
     pl: análisis
   mass: true
   lines: ["alguien {examina:examine} todas las partes de algo para saber qué es y cómo {funciona:work}"]
-  what: un análisis
-  about: los análisis
+  what: el análisis
+  about: el análisis
 - id: suspend
   word: suspender
   forms:
@@ -6338,8 +6275,8 @@
     sg: crecimiento
     pl: crecimientos
   mass: true
-  what: un crecimiento
-  about: los crecimientos
+  what: el crecimiento
+  about: el crecimiento
 - id: grow
   word: crecer
   forms:
@@ -6387,7 +6324,7 @@
   forms:
     sg: conmoción
     pl: conmociones
-  lines: ["algo malo pasa {de repente:suddenly}, alguien no lo {esperaba:expect}", "por eso, esta persona se siente muy mal"]
+  lines: ["algo malo pasa {de repente:suddenly}, y alguien no lo {esperaba:expect}", "por eso, esta persona se siente muy mal"]
   what: una conmoción
   about: las conmociones
 - id: command
@@ -6411,7 +6348,7 @@
     3sg: sacude
     3pl: sacuden
     3sg.sub: sacude
-  lines: ["algo se mueve {rápidamente:quickly} hacia un lado y hacia el otro lado muchas veces"]
+  lines: ["algo se mueve {velozmente:quickly} hacia un lado y hacia el otro lado muchas veces"]
 - id: daily
   word: diario
   forms:
@@ -6429,8 +6366,8 @@
     pl: riquezas
   mass: true
   lines: ["mucho {dinero:money} y muchas cosas que alguien {tiene:have}"]
-  what: una riqueza
-  about: las riquezas
+  what: la riqueza
+  about: la riqueza
 - id: personal
   word: personal
   forms:
@@ -6505,8 +6442,8 @@
     sg: combustión
     pl: combustiones
   mass: true
-  what: una combustión
-  about: las combustiones
+  what: la combustión
+  about: la combustión
 - id: significant
   word: significativo
   forms:
@@ -6678,7 +6615,7 @@
     m.pl: erguidos
     f.pl: erguidas
     base: erguido
-  lines: ["{está de pie:stand} {recto:straight}, su {parte de arriba:top} está encima de su {parte de abajo:bottom}"]
+  lines: ["{está de pie:stand} {recto:straight}, y su {parte de arriba:top} está encima de su {parte de abajo:bottom}"]
 - id: fight
   word: luchar
   forms:
@@ -6686,7 +6623,7 @@
     3sg: lucha
     3pl: luchan
     3sg.sub: lucha
-  lines: ["alguien {golpea:hit} a otra persona e {intenta:try} {hacerle daño:harm} a esta otra persona, y esta otra persona hace lo mismo"]
+  lines: ["alguien {golpea:hit} a otra persona e {intenta:try} {hacerle daño:harm}, y esta otra persona hace lo mismo"]
 - id: essential
   word: esencial
   forms:
@@ -6704,8 +6641,8 @@
     pl: privacidades
   mass: true
   lines: [alguien puede hacer cosas y otras personas no pueden verlo ni oírlo, otras personas no saben de esto si esta persona no lo quiere]
-  what: una privacidad
-  about: las privacidades
+  what: la privacidad
+  about: la privacidad
 - id: sustain
   word: sustentar
   forms:
@@ -6722,8 +6659,8 @@
     pl: consciencias
   mass: true
   lines: ["alguien sabe lo que pasa {alrededor de:around} esta persona, y sabe lo que piensa y siente"]
-  what: una consciencia
-  about: las consciencias
+  what: la consciencia
+  about: la consciencia
 - id: noble
   word: noble
   forms:
@@ -6907,7 +6844,7 @@
   forms:
     sg: botella
     pl: botellas
-  lines: ["algo {hecho:make} de {vidrio:glass}, la gente {conserva:keep} {líquidos:liquid} dentro de él", "su {parte de arriba:top} es {estrecha:narrow}"]
+  lines: ["algo {hecho:make} de {vidrio:glass}; la gente {conserva:keep} {líquidos:liquid} dentro de él", "su {parte de arriba:top} es {estrecha:narrow}"]
   what: una botella
   about: las botellas
 - id: lens
@@ -6960,21 +6897,16 @@
   forms:
     sg: lengua
     pl: lenguas
+  lines: ["la parte {blanda:soft} dentro de la {boca:mouth} que puede moverse", "por ella, la gente puede sentir el {sabor:taste} de la {comida:food}, y se mueve cuando la gente {habla:speak}"]
   what: una lengua
   about: las lenguas
-- id: mouth
-  word: boca
-  gender: f
-  forms:
-    sg: boca
-    pl: bocas
 - id: village
   word: pueblo
   gender: m
   forms:
     sg: pueblo
     pl: pueblos
-  lines: ["un lugar donde vive gente, en él no hay muchas {casas:house}, es más pequeño que una {ciudad:town}"]
+  lines: ["un lugar donde vive gente y que es más pequeño que una {ciudad:town}; en él no hay muchas {casas:house}"]
   what: un pueblo
   about: los pueblos
 - id: linguistic
@@ -7076,13 +7008,13 @@
     pl: indagaciones
   what: una indagación
   about: las indagaciones
-- id: inquire
-  word: indagar
+- id: ask
+  word: preguntar
   forms:
-    inf: indagar
-    3sg: indaga
-    3pl: indagan
-    3sg.sub: indaga
+    inf: preguntar
+    3sg: pregunta
+    3pl: preguntan
+    3sg.sub: pregunta
 - id: ocean
   word: océano
   gender: m
@@ -7092,13 +7024,13 @@
   what: un océano
   about: los océanos
 - id: gun
-  word: pistola
+  word: arma de fuego
   gender: f
   forms:
-    sg: pistola
-    pl: pistolas
-  what: una pistola
-  about: las pistolas
+    sg: arma de fuego
+    pl: armas de fuego
+  what: una arma de fuego
+  about: las armas de fuego
 - id: weapon
   word: arma
   gender: f
@@ -7107,7 +7039,8 @@
     pl: armas
     el.f.sg: el
     un.f.sg: un
-  what: una arma
+  lines: ["algo que la gente {usa:instrument} cuando {lucha:fight}, para {hacerle daño:harm} a alguien o {matarlo:kill}"]
+  what: un arma
   about: las armas
 - id: shoot
   word: disparar
@@ -7116,7 +7049,7 @@
     3sg: dispara
     3pl: disparan
     3sg.sub: dispara
-  lines: ["alguien hace algo con un {arma:weapon}, por eso algo pequeño se mueve muy {rápido:fast} fuera de ella hacia alguien o algo"]
+  lines: ["alguien hace algo con un {arma:weapon}, y por eso algo pequeño se mueve muy {rápido:fast} fuera de ella hacia alguien o algo"]
 - id: sudden
   word: repentino
   forms:
@@ -7125,7 +7058,7 @@
     m.pl: repentinos
     f.pl: repentinas
     base: repentino
-  lines: ["pasa en un momento, la gente no pensaba que pasaría"]
+  lines: ["pasa en un momento, y la gente no pensaba que pasaría"]
 - id: cutter
   word: cortador
   gender: m
@@ -7162,14 +7095,14 @@
     base: en parte
   lines: ["de algunas maneras, no de todas las maneras"]
 - id: reflection
-  word: reflejo
-  gender: m
+  word: reflexión
+  gender: f
   forms:
-    sg: reflejo
-    pl: reflejos
+    sg: reflexión
+    pl: reflexiones
   lines: ["lo que pasa cuando la {luz:light} o el {sonido:sound} toca una {superficie:surface} y se mueve desde ella, no dentro de ella"]
-  what: un reflejo
-  about: los reflejos
+  what: una reflexión
+  about: las reflexiones
 - id: music
   word: música
   gender: f
@@ -7177,9 +7110,9 @@
     sg: música
     pl: músicas
   mass: true
-  lines: ["{sonidos:sound} que la gente {hace:make} uno después de otro de algunas maneras, la gente siente algo bueno cuando los oye"]
-  what: una música
-  about: las músicas
+  lines: ["{sonidos:sound} que la gente {hace:make} uno después de otro de algunas maneras; la gente siente algo bueno cuando los oye"]
+  what: la música
+  about: la música
 - id: association
   word: asociación
   gender: f
@@ -7221,7 +7154,7 @@
   forms:
     sg: campana
     pl: campanas
-  lines: ["una cosa {hueca:hollow} de {metal:metal}, cuando algo la {golpea:hit}, la gente puede oír un {sonido:sound} {fuerte:loud}"]
+  lines: ["una cosa {hueca:hollow} de {metal:metal}; cuando algo la {golpea:hit}, la gente puede oír un {sonido:sound} {fuerte:loud}"]
   what: una campana
   about: las campanas
 - id: motive
@@ -7230,7 +7163,7 @@
   forms:
     sg: motivo
     pl: motivos
-  lines: ["algo que alguien quiere o siente, por esto esta persona hace algo"]
+  lines: ["algo que alguien quiere o siente; por esto, esta persona hace algo"]
   what: un motivo
   about: los motivos
 - id: clean
@@ -7241,7 +7174,7 @@
     m.pl: limpios
     f.pl: limpias
     base: limpio
-  lines: ["no hay nada malo sobre él ni dentro de él, como después de que alguien lo {lava:wash}"]
+  lines: ["no hay nada malo sobre él ni dentro de él, como después de que alguien lo {lave:wash}"]
 - id: immense
   word: inmenso
   forms:
@@ -7284,8 +7217,8 @@
     pl: mayorías
   mass: true
   lines: ["más de la {mitad:half} de las personas o de las cosas de un {grupo:group}"]
-  what: una mayoría
-  about: las mayorías
+  what: la mayoría
+  about: la mayoría
 - id: sentiment
   word: sentimiento
   gender: m
@@ -7301,7 +7234,7 @@
   forms:
     sg: tambor
     pl: tambores
-  lines: ["una cosa {hueca:hollow} y {redonda:round}, la gente la {golpea:hit} con las {manos:hand} o con {palos:stick} para {hacer:make} {música:music}"]
+  lines: ["una cosa {hueca:hollow} y {redonda:round} que la gente {golpea:hit} con las {manos:hand} o con {palos:stick} para {hacer:make} {música:music}"]
   what: un tambor
   about: los tambores
 - id: salt
@@ -7310,9 +7243,10 @@
   forms:
     sg: sal
     pl: sales
-  lines: ["una {sustancia:stuff} {blanca:white} que está en el {agua:water} del {mar:sea}, la gente {pone:put} un poco de ella en la {comida:food}"]
-  what: una sal
-  about: las sales
+  mass: true
+  lines: ["una {sustancia:stuff} {blanca:white} que está en el {agua:water} del {mar:sea}; la gente {pone:put} un poco en la {comida:food}"]
+  what: la sal
+  about: la sal
 - id: author
   word: autor
   gender: m
@@ -7361,8 +7295,8 @@
     sg: corteza
     pl: cortezas
   mass: true
-  what: una corteza
-  about: las cortezas
+  what: la corteza
+  about: la corteza
 - id: valuable
   word: valioso
   forms:
@@ -7376,7 +7310,7 @@
   word: aparentemente
   forms:
     base: aparentemente
-  lines: ["la gente puede pensar que es así por lo que ve u oye, puede ser que no sea verdad"]
+  lines: [la gente puede pensar que es así por lo que ve u oye; puede ser que no sea verdad]
 - id: smile
   word: sonreír
   forms:
@@ -7384,7 +7318,7 @@
     3sg: sonríe
     3pl: sonríen
     3sg.sub: sonríe
-  lines: ["la {boca:mouth} de alguien se mueve de una manera, la gente puede ver que esta persona siente algo bueno"]
+  lines: ["la {boca:mouth} de alguien se mueve de una manera, y la gente puede ver que esta persona siente algo bueno"]
 - id: expand
   word: expandirse
   forms:
@@ -7415,8 +7349,8 @@
     pl: protoplasmas
   mass: true
   lines: ["la {sustancia:stuff} viva dentro de las {células:cell}"]
-  what: un protoplasma
-  about: los protoplasmas
+  what: el protoplasma
+  about: el protoplasma
 - id: fashion
   word: moda
   gender: f
@@ -7434,7 +7368,7 @@
     m.pl: delicados
     f.pl: delicadas
     base: delicado
-  lines: ["es {delgado:thin} o {blando:soft}, puede {romperse:break} si alguien lo toca"]
+  lines: ["es {delgado:thin} o {blando:soft}, por eso puede {romperse:break} si alguien lo toca"]
 - id: adapt
   word: adaptarse
   forms:
@@ -7497,9 +7431,9 @@
     sg: marfil
     pl: marfiles
   mass: true
-  lines: ["algo {duro:hard} y {blanco:white} de los {dientes:tooth} de algunos {animales:animal} grandes, la gente {hace:make} cosas con él"]
-  what: un marfil
-  about: los marfiles
+  lines: ["algo {duro:hard} y {blanco:white} de los {dientes:tooth} de algunos {animales:animal} grandes; la gente {hace:make} cosas con él"]
+  what: el marfil
+  about: el marfil
 - id: church
   word: iglesia
   gender: f
@@ -7546,8 +7480,8 @@
     sg: defensa
     pl: defensas
   mass: true
-  what: una defensa
-  about: las defensas
+  what: la defensa
+  about: la defensa
 - id: defend
   word: defender
   forms:
@@ -7609,8 +7543,8 @@
     sg: rapidez
     pl: rapideces
   mass: true
-  what: una rapidez
-  about: las rapideces
+  what: la rapidez
+  about: la rapidez
 - id: definite
   word: definido
   forms:
@@ -7653,7 +7587,7 @@
     3sg: parte
     3pl: parten
     3sg.sub: parte
-  lines: ["alguien {corta:cut} o {rompe:break} algo para que sean dos partes"]
+  lines: ["alguien {corta:cut} o {rompe:break} algo en dos partes"]
 - id: situation
   word: situación
   gender: f
@@ -7669,14 +7603,16 @@
   forms:
     sg: pegamento
     pl: pegamentos
-  what: un pegamento
-  about: los pegamentos
+  mass: true
+  what: el pegamento
+  about: el pegamento
 - id: mill
   word: molino
   gender: m
   forms:
     sg: molino
     pl: molinos
+  lines: ["un {edificio:building} donde unas {máquinas:machine} {aplastan:crush} el {grano:grain} en partes muy pequeñas"]
   what: un molino
   about: los molinos
 - id: bridge
@@ -7702,7 +7638,7 @@
   forms:
     sg: tesorería
     pl: tesorerías
-  lines: ["la parte de un {gobierno:government} que {conserva:keep} el {dinero:money} de un {país:country}"]
+  lines: ["la parte de un {gobierno:government} que {guarda:keep} el {dinero:money} de un {país:country}"]
   what: una tesorería
   about: las tesorerías
 - id: mix
@@ -7736,7 +7672,7 @@
   forms:
     sg: factor
     pl: factores
-  lines: ["una de algunas cosas que {causan:cause} algo"]
+  lines: ["una de las cosas que {causan:cause} algo"]
   what: un factor
   about: los factores
 - id: capacity
@@ -7763,7 +7699,6 @@
   forms:
     sg: petición
     pl: peticiones
-  mass: true
   what: una petición
   about: las peticiones
 - id: ask_for
@@ -7793,7 +7728,7 @@
   forms:
     sg: sacrificio
     pl: sacrificios
-  lines: ["alguien {da:give} algo bueno porque quiere más otra cosa"]
+  lines: ["alguien {da:give} algo bueno porque quiere otra cosa más que esto"]
   what: un sacrificio
   about: los sacrificios
 - id: foreign
@@ -7832,6 +7767,7 @@
   forms:
     sg: oveja
     pl: ovejas
+  lines: ["un tipo de {animal:animal} que la gente {tiene:keep} en las {granjas:farm}", "la gente {obtiene:get} {carne:meat} de él y {hace:make} {ropa:clothes} con su {lana:hair}"]
   what: una oveja
   about: las ovejas
 - id: lack
@@ -7871,7 +7807,7 @@
     m.pl: extraordinarios
     f.pl: extraordinarias
     base: extraordinario
-  lines: ["no es como otras cosas de su tipo, la gente no {espera:expect} algo así"]
+  lines: ["no es como otras cosas de su tipo; la gente no {espera:expect} algo así"]
 - id: health
   word: salud
   gender: f
@@ -7880,15 +7816,15 @@
     pl: saludes
   mass: true
   lines: ["cómo está el cuerpo de alguien, si está {enfermo:ill} o no"]
-  what: una salud
-  about: las saludes
+  what: la salud
+  about: la salud
 - id: screen
   word: pantalla
   gender: f
   forms:
     sg: pantalla
     pl: pantallas
-  lines: ["una parte {plana:flat} de un {ordenador:computer} o de un {teléfono:phone}, la gente puede ver en ella palabras e {imágenes:picture}"]
+  lines: ["una parte {plana:flat} de un {ordenador:computer} o de un {teléfono:phone} donde la gente puede ver palabras e {imágenes:picture}"]
   what: una pantalla
   about: las pantallas
 - id: propriety
@@ -7897,9 +7833,10 @@
   forms:
     sg: decoro
     pl: decoros
+  mass: true
   lines: [hacer las cosas de la manera que otras personas piensan que es buena]
-  what: un decoro
-  about: los decoros
+  what: el decoro
+  about: el decoro
 - id: pump
   word: bomba
   gender: f
@@ -7916,7 +7853,7 @@
     3sg: brilla
     3pl: brillan
     3sg.sub: brilla
-  lines: ["hay {luz:light} en algo, la gente puede verla desde lejos"]
+  lines: ["hay {luz:light} en algo, y la gente puede verla desde lejos"]
 - id: agent
   word: agente
   gender: m
@@ -7933,7 +7870,7 @@
     3sg: resbala
     3pl: resbalan
     3sg.sub: resbala
-  lines: ["el {pie:foot} de alguien se mueve sobre algo {liso:smooth}, esta persona no lo quiere, puede ser que {se caiga:fall}"]
+  lines: ["el {pie:foot} de alguien se mueve sobre algo {liso:smooth} cuando esta persona no lo quiere, y puede ser que {se caiga:fall}"]
 - id: delight
   word: deleite
   gender: m
@@ -7958,25 +7895,25 @@
     sg: orientación
     pl: orientaciones
   mass: true
-  what: una orientación
-  about: las orientaciones
+  what: la orientación
+  about: la orientación
 - id: sand
   word: arena
   gender: f
   forms:
     sg: arena
     pl: arenas
-  lines: ["muchísimas partes muy pequeñas y {duras:hard} de {piedra:stone}, hay mucha cerca del {mar:sea}"]
-  what: una arena
-  about: las arenas
+  mass: true
+  lines: ["muchísimas partes muy pequeñas y {duras:hard} de {piedra:stone}; hay muchas cerca del {mar:sea}"]
+  what: la arena
+  about: la arena
 - id: basis
   word: fundamento
   gender: m
   forms:
     sg: fundamento
     pl: fundamentos
-  mass: true
-  lines: ["algo sobre lo que se {construye:build} otra cosa, algo de lo que esta otra cosa {viene:come}"]
+  lines: ["algo sobre lo que se {construye:build} otra cosa, algo de lo que {viene:come} esta otra cosa"]
   what: un fundamento
   about: los fundamentos
 - id: empire
@@ -7985,9 +7922,16 @@
   forms:
     sg: imperio
     pl: imperios
-  lines: ["muchos {países:country}, un {rey:king} o un {país:country} los {gobierna:govern} a todos"]
+  lines: ["muchos {países:country} que {gobierna:govern} un {rey:king} o un {país:country}"]
   what: un imperio
   about: los imperios
+- id: buy
+  word: comprar
+  forms:
+    inf: comprar
+    3sg: compra
+    3pl: compran
+    3sg.sub: compra
 - id: convince
   word: convencer
   forms:
@@ -7995,7 +7939,7 @@
     3sg: convence
     3pl: convencen
     3sg.sub: convence
-  lines: ["alguien le dice cosas a otra persona, por eso esta otra persona {cree:believe} que algo es verdad"]
+  lines: ["alguien le dice cosas a otra persona, y por eso esta otra persona {cree:believe} que algo es verdad"]
 - id: rough
   word: áspero
   forms:
@@ -8044,7 +7988,7 @@
   forms:
     sg: secretario
     pl: secretarios
-  lines: ["alguien que como {trabajo:work} {escribe:write} cosas y {conserva:keep} {registros:record} para una persona o para una {organización:organization}"]
+  lines: ["alguien que como {trabajo:work} {escribe:write} cosas y {guarda:keep} {registros:record} para una persona o para una {organización:organization}"]
   what: un secretario
   about: los secretarios
 - id: guard
@@ -8061,9 +8005,10 @@
   forms:
     sg: estiércol
     pl: estiércoles
-  lines: ["lo que {sale:come} de los cuerpos de los {animales:animal}, la gente lo {pone:put} en la {tierra:ground} para que las {plantas:plant} {crezcan:grow} bien"]
-  what: un estiércol
-  about: los estiércoles
+  mass: true
+  lines: ["lo que {sale:come} de los cuerpos de los {animales:animal}; la gente lo {pone:put} en la {tierra:ground} para que las {plantas:plant} {crezcan:grow} bien"]
+  what: el estiércol
+  about: el estiércol
 - id: dust
   word: polvo
   gender: m
@@ -8071,9 +8016,9 @@
     sg: polvo
     pl: polvos
   mass: true
-  lines: ["muchísimas partes muy pequeñas y {secas:dry} de cosas, pueden moverse en el {aire:air}"]
-  what: un polvo
-  about: los polvos
+  lines: ["muchísimas partes muy pequeñas y {secas:dry} de cosas que pueden moverse en el {aire:air}"]
+  what: el polvo
+  about: el polvo
 - id: peace
   word: paz
   gender: f
@@ -8082,8 +8027,8 @@
     pl: paces
   mass: true
   lines: ["un tiempo en que no hay {guerra:war} y la gente no {lucha:fight}"]
-  what: una paz
-  about: las paces
+  what: la paz
+  about: la paz
 - id: gravity
   word: gravedad
   gender: f
@@ -8092,15 +8037,15 @@
     pl: gravedades
   mass: true
   lines: ["lo que {hace:cause} moverse a las cosas unas {hacia:toward} otras y {caer:fall} a la {tierra:ground}"]
-  what: una gravedad
-  about: las gravedades
+  what: la gravedad
+  about: la gravedad
 - id: violet
   word: violeta
   gender: f
   forms:
     sg: violeta
     pl: violetas
-  lines: ["una {planta:plant} pequeña de un tipo con {flores:flower} {azules:blue}"]
+  lines: ["un tipo de {planta:plant} pequeña con {flores:flower} {azules:blue}"]
   what: una violeta
   about: las violetas
 - id: originally
@@ -8123,7 +8068,7 @@
   forms:
     sg: insecto
     pl: insectos
-  lines: ["un {animal:animal} muy pequeño con {tres:number} {pares:pair} de {patas:leg}, muchos de ellos pueden {volar:fly}"]
+  lines: ["un {animal:animal} muy pequeño con {tres:number} {pares:pair} de {patas:leg}; muchos de ellos pueden {volar:fly}"]
   what: un insecto
   about: los insectos
 - id: lip
@@ -8143,7 +8088,7 @@
     m.pl: conscientes
     f.pl: conscientes
     base: consciente
-  lines: ["alguien no está {durmiendo:sleep}, esta persona puede ver, oír, sentir y pensar"]
+  lines: ["alguien no está {durmiendo:sleep}, y puede ver, oír, sentir y pensar"]
 - id: spiral
   word: espiral
   gender: f
@@ -8168,16 +8113,12 @@
   what: un mecanismo
   about: los mecanismos
 - id: surely
-  word: seguramente
+  word: ciertamente
   forms:
-    base: seguramente
+    base: ciertamente
 - id: certain
   word: sin duda
   forms:
-    m.sg: seguro
-    f.sg: segura
-    m.pl: seguros
-    f.pl: seguras
     base: sin duda
 - id: religious
   word: religioso
@@ -8256,14 +8197,14 @@
     m.pl: ocupados
     f.pl: ocupadas
     base: ocupado
-  lines: ["alguien está haciendo muchas cosas ahora, esta persona no {tiene:have} tiempo para otras cosas"]
+  lines: ["alguien está haciendo muchas cosas ahora, por eso no {tiene:have} tiempo para otras cosas"]
 - id: district
   word: distrito
   gender: m
   forms:
     sg: distrito
     pl: distritos
-  lines: ["una parte de un {país:country} o de una {ciudad:town}, la gente piensa en ella como un lugar"]
+  lines: ["una parte de un {país:country} o de una {ciudad:town}; la gente piensa en ella como un lugar"]
   what: un distrito
   about: los distritos
 - id: last
@@ -8290,7 +8231,7 @@
     3sg: se deshace
     3pl: se deshacen
     3sg.sub: se deshace
-  lines: ["alguien {tira:throw} algo o hace otra cosa para que esta persona no lo {tenga:have} después de esto"]
+  lines: ["alguien {tira:throw} algo o hace otra cosa para no {tenerlo:have} después de esto"]
 - id: forty
   word: cuarenta
   gender: m
@@ -8298,15 +8239,14 @@
     sg: cuarenta
   mass: true
   lines: ["el {número:number} que es {veinte:twenty} y {veinte:twenty}"]
-  what: un cuarenta
-  about: los cuarenta
+  what: el cuarenta
+  about: el cuarenta
 - id: mandrel
   word: mandril
   gender: m
   forms:
     sg: mandril
     pl: mandriles
-  mass: true
   what: un mandril
   about: los mandriles
 - id: employment
@@ -8315,9 +8255,10 @@
   forms:
     sg: empleo
     pl: empleos
+  mass: true
   lines: ["cuando alguien {trabaja:work} para otra persona, y esta otra persona le {paga:pay} por esto"]
-  what: un empleo
-  about: los empleos
+  what: el empleo
+  about: el empleo
 - id: unknown
   word: desconocido
   forms:
@@ -8360,7 +8301,7 @@
   forms:
     sg: objeción
     pl: objeciones
-  lines: ["algo que alguien dice porque no quiere que algo pase, o piensa que no es verdad"]
+  lines: ["algo que alguien dice porque no quiere que algo pase, o porque piensa que no es verdad"]
   what: una objeción
   about: las objeciones
 - id: conversation
@@ -8379,8 +8320,8 @@
     sg: sabiduría
     pl: sabidurías
   mass: true
-  what: una sabiduría
-  about: las sabidurías
+  what: la sabiduría
+  about: la sabiduría
 - id: weak
   word: débil
   forms:
@@ -8395,7 +8336,6 @@
   forms:
     sg: núcleo
     pl: núcleos
-  mass: true
   what: un núcleo
   about: los núcleos
 - id: cell
@@ -8426,8 +8366,8 @@
     pl: recaudaciones
   mass: true
   lines: ["el {dinero:money} que {obtiene:get} un {gobierno:government} o una {empresa:company}"]
-  what: una recaudación
-  about: las recaudaciones
+  what: la recaudación
+  about: la recaudación
 - id: quiet
   word: silencioso
   forms:
@@ -8451,7 +8391,7 @@
   forms:
     sg: nido
     pl: nidos
-  lines: ["un lugar que un {pájaro:bird} {hace:make} con cosas pequeñas, allí {conserva:keep} sus {huevos:egg}"]
+  lines: ["un lugar que un {pájaro:bird} {hace:make} con cosas pequeñas y donde {guarda:keep} sus {huevos:egg}"]
   what: un nido
   about: los nidos
 - id: deem
@@ -8470,8 +8410,8 @@
     pl: alas
     el.f.sg: el
     un.f.sg: un
-  lines: ["una parte del cuerpo de un {pájaro:bird} o de un {insecto:insect}, mueve estas partes cuando {vuela:fly}"]
-  what: una ala
+  lines: ["una parte del cuerpo de un {pájaro:bird} o de un {insecto:insect} que mueve cuando {vuela:fly}"]
+  what: un ala
   about: las alas
 - id: contrivance
   word: artilugio
@@ -8498,16 +8438,17 @@
     3sg: reserva
     3pl: reservan
     3sg.sub: reserva
-  lines: ["alguien {conserva:keep} algo para que la gente pueda {usarlo:instrument} después de algún tiempo"]
+  lines: ["alguien {guarda:keep} algo para que la gente pueda {usarlo:instrument} después de algún tiempo"]
 - id: correspondence
   word: correspondencia
   gender: f
   forms:
     sg: correspondencia
     pl: correspondencias
+  mass: true
   lines: ["lo que dos personas se {escriben:write} la una a la otra cuando están lejos la una de la otra"]
-  what: una correspondencia
-  about: las correspondencias
+  what: la correspondencia
+  about: la correspondencia
 - id: deflection
   word: desviación
   gender: f
@@ -8548,6 +8489,14 @@
   forms:
     sg: fruta
     pl: frutas
+- id: hard
+  word: duro
+  forms:
+    m.sg: duro
+    f.sg: dura
+    m.pl: duros
+    f.pl: duras
+    base: duro
 - id: savage
   word: feroz
   forms:
@@ -8556,7 +8505,7 @@
     m.pl: feroces
     f.pl: feroces
     base: feroz
-  lines: ["{salvaje:wild} y {peligroso:dangerous}, puede {atacar:attack} a la gente y {hacerle daño:harm}"]
+  lines: ["{salvaje:wild} y {peligroso:dangerous}; puede {atacar:attack} a la gente y {hacerle daño:harm}"]
 - id: universal
   word: universal
   forms:
@@ -8583,8 +8532,8 @@
     pl: industrias
   mass: true
   lines: ["todo el {trabajo:work} que la gente hace en las {fábricas:factory} para {fabricar:make} cosas"]
-  what: una industria
-  about: las industrias
+  what: la industria
+  about: la industria
 - id: excellent
   word: excelente
   forms:
@@ -8610,8 +8559,8 @@
     pl: silencios
   mass: true
   lines: ["un tiempo o un lugar donde no hay {sonido:sound}"]
-  what: un silencio
-  about: los silencios
+  what: el silencio
+  about: el silencio
 - id: prince
   word: príncipe
   gender: m
@@ -8679,8 +8628,8 @@
     sg: estaño
     pl: estaños
   mass: true
-  what: un estaño
-  about: los estaños
+  what: el estaño
+  about: el estaño
 - id: soft
   word: blando
   forms:
@@ -8695,7 +8644,7 @@
   forms:
     sg: fortuna
     pl: fortunas
-  lines: ["cosas buenas o malas que le pasan a alguien, no porque esta persona hizo algo"]
+  lines: ["cosas buenas o malas que le pasan a alguien, no porque esta persona hiciera algo"]
   what: una fortuna
   about: las fortunas
 - id: wagon
@@ -8704,7 +8653,7 @@
   forms:
     sg: carro
     pl: carros
-  lines: ["una cosa grande con {ruedas:wheel} de la que {tiran:pull} {caballos:horse}, la gente {lleva:carry} cosas en ella"]
+  lines: ["una cosa grande con {ruedas:wheel} de la que {tiran:pull} {caballos:horse} y en la que la gente {lleva:carry} cosas"]
   what: un carro
   about: los carros
 - id: aside
@@ -8719,9 +8668,9 @@
     sg: cera
     pl: ceras
   mass: true
-  lines: ["algo {blando:soft} de un tipo que {se derrite:melt} cuando hace {calor:warm}, las {abejas:bee} lo {hacen:make}"]
-  what: una cera
-  about: las ceras
+  lines: ["algo {blando:soft} de un tipo que {se derrite:melt} con el {calor:warm}; las {abejas:bee} lo {hacen:make}"]
+  what: la cera
+  about: la cera
 - id: exchange
   word: intercambiar
   forms:
@@ -8737,9 +8686,9 @@
     sg: fricción
     pl: fricciones
   mass: true
-  lines: ["lo que pasa cuando algo se {frota:rub} con otra cosa: esto no puede moverse bien, y {se pone:become} {caliente:warm}"]
-  what: una fricción
-  about: las fricciones
+  lines: ["lo que pasa cuando algo se {frota:rub} con otra cosa: esta cosa no puede moverse bien, y {se pone:become} {caliente:warm}"]
+  what: la fricción
+  about: la fricción
 - id: eastern
   word: oriental
   forms:
@@ -8763,7 +8712,7 @@
   forms:
     sg: excepción
     pl: excepciones
-  lines: ["algo que no es como otras cosas de su tipo, una {regla:rule} no es verdad para esto"]
+  lines: ["algo que no es como otras cosas de su tipo; una {regla:rule} no es verdad para esto"]
   what: una excepción
   about: las excepciones
 - id: chimney
@@ -8772,7 +8721,7 @@
   forms:
     sg: chimenea
     pl: chimeneas
-  lines: ["un {tubo:tube} {largo:long} encima de un {fuego:fire} en una {casa:house}, el {humo:smoke} se mueve por él hacia fuera de la {casa:house}"]
+  lines: ["un {tubo:tube} {largo:long} encima de un {fuego:fire} en una {casa:house}; el {humo:smoke} se mueve por él hacia fuera de la {casa:house}"]
   what: una chimenea
   about: las chimeneas
 - id: alter
@@ -8782,14 +8731,14 @@
     3sg: altera
     3pl: alteran
     3sg.sub: altera
-  lines: ["alguien le hace algo a algo, después de esto no es como era antes"]
+  lines: ["alguien le hace algo a algo, y después de esto no es como era antes"]
 - id: dish
   word: plato
   gender: m
   forms:
     sg: plato
     pl: platos
-  lines: ["una cosa de un tipo, la gente {pone:put} {comida:food} en ella o sobre ella cuando {come:eat}"]
+  lines: ["un tipo de cosa; la gente {pone:put} {comida:food} en ella o sobre ella cuando {come:eat}"]
   what: un plato
   about: los platos
 - id: release
@@ -8799,7 +8748,7 @@
     3sg: suelta
     3pl: sueltan
     3sg.sub: suelta
-  lines: ["alguien {deja:let} {ir:go} a alguien o a algo que esta persona {sostenía:hold} o {conservaba:keep} antes"]
+  lines: ["alguien {deja:let} {ir:go} a alguien o a algo que antes {sostenía:hold} o {guardaba:keep}"]
 - id: ridge
   word: cresta
   gender: f
@@ -8815,7 +8764,7 @@
   forms:
     sg: contrato
     pl: contratos
-  lines: ["un {acuerdo:agreement} que unas personas {escriben:write}, dice lo que {tienen que:must} hacer unas por otras"]
+  lines: ["un {acuerdo:agreement} que unas personas {escriben:write}; dice lo que {tienen que:must} hacer unas por otras"]
   what: un contrato
   about: los contratos
 - id: situate
@@ -8884,7 +8833,7 @@
     3sg: persigue
     3pl: persiguen
     3sg.sub: persigue
-  lines: ["alguien se mueve hacia donde está otra persona, porque quiere {atrapar:catch} a esta otra persona"]
+  lines: ["alguien se mueve hacia donde está otra persona porque quiere {atraparla:catch}"]
 - id: accustomed
   word: acostumbrado
   forms:
@@ -8902,7 +8851,7 @@
     m.pl: vitales
     f.pl: vitales
     base: vital
-  lines: ["muy {importante:important}: si no está allí, algo no puede vivir o {funcionar:work}"]
+  lines: ["muy {importante:important}: si no está allí, algo no puede vivir ni {funcionar:work}"]
 - id: nervous
   word: nervioso
   forms:
@@ -8920,8 +8869,8 @@
     pl: alfabetizaciones
   mass: true
   lines: ["cuando alguien puede {leer:read} y {escribir:write}"]
-  what: una alfabetización
-  about: las alfabetizaciones
+  what: la alfabetización
+  about: la alfabetización
 - id: march
   word: marchar
   forms:
@@ -8938,25 +8887,25 @@
     pl: barros
   mass: true
   lines: ["{tierra:ground} que está {mojada:wet} y {blanda:soft}"]
-  what: un barro
-  about: los barros
+  what: el barro
+  about: el barro
 - id: crank
   word: manivela
   gender: f
   forms:
     sg: manivela
     pl: manivelas
-  lines: ["una parte de una {máquina:machine} como un {brazo:arm} en un {eje:shaft}, cuando se mueve {alrededor:around}, el {eje:shaft} {gira:revolve}"]
+  lines: ["una parte de una {máquina:machine} como un {brazo:arm} en un {eje:shaft}; cuando se mueve {alrededor:around}, el {eje:shaft} {gira:revolve}"]
   what: una manivela
   about: las manivelas
 - id: apparent
-  word: aparente
+  word: manifiesto
   forms:
-    m.sg: aparente
-    f.sg: aparente
-    m.pl: aparentes
-    f.pl: aparentes
-    base: aparente
+    m.sg: manifiesto
+    f.sg: manifiesta
+    m.pl: manifiestos
+    f.pl: manifiestas
+    base: manifiesto
   lines: ["la gente puede verlo o saberlo {fácilmente:easily}"]
 - id: declare
   word: declarar
@@ -9020,7 +8969,6 @@
   forms:
     sg: parlamento
     pl: parlamentos
-  mass: true
   lines: ["un {grupo:group} de personas que {hacen:make} las {leyes:law} de un {país:country}"]
   what: un parlamento
   about: los parlamentos
@@ -9067,7 +9015,7 @@
   forms:
     sg: comodidad
     pl: comodidades
-  lines: [cuando el cuerpo de alguien se siente bien y nada se siente mal]
+  lines: [cuando el cuerpo de alguien se siente bien y no siente nada malo]
   what: una comodidad
   about: las comodidades
 - id: appeal
@@ -9085,7 +9033,7 @@
     3sg: se arriesga
     3pl: se arriesgan
     3sg.sub: se arriesga
-  lines: ["alguien hace algo, esta persona sabe que por esto puede pasar algo malo"]
+  lines: [alguien hace algo y sabe que por esto puede pasar algo malo]
 - id: legal
   word: legal
   forms:
@@ -9111,7 +9059,7 @@
     3sg: omite
     3pl: omiten
     3sg.sub: omite
-  lines: ["alguien no dice, no {escribe:write} o no hace algo, puede ser que esta persona no pensara en esto"]
+  lines: ["alguien no dice, no {escribe:write} o no hace algo; puede ser que no pensara en esto"]
 - id: devote
   word: dedicar
   forms:
@@ -9145,7 +9093,7 @@
     3sg: se inclina
     3pl: se inclinan
     3sg.sub: se inclina
-  lines: ["alguien {dobla:bend} su {cabeza:head} o su cuerpo durante poco tiempo, porque quiere que otras personas sepan que las {respeta:respect}"]
+  lines: ["alguien {dobla:bend} la {cabeza:head} o el cuerpo durante poco tiempo porque quiere que otras personas sepan que las {respeta:respect}"]
 - id: prevail
   word: prevalecer
   forms:
@@ -9194,7 +9142,7 @@
     pl: hachas
     el.f.sg: el
     un.f.sg: un
-  what: una hacha
+  what: un hacha
   about: las hachas
 - id: load
   word: carga
@@ -9418,6 +9366,7 @@
   forms:
     sg: cepillo
     pl: cepillos
+  lines: ["una {herramienta:tool} con muchísimas partes {delgadas:thin} en un {mango:handle}", "la gente la mueve sobre las cosas para {quitar:remove} el {polvo:dust}, y {pinta:paint} con otras como ella"]
   what: un cepillo
   about: los cepillos
 - id: absence
@@ -9428,8 +9377,8 @@
     pl: ausencias
   mass: true
   lines: ["alguien o algo no está en el lugar donde estaba antes o donde la gente {espera:expect} que esté"]
-  what: una ausencia
-  about: las ausencias
+  what: la ausencia
+  about: la ausencia
 - id: dissolve
   word: disolverse
   forms:
@@ -9665,8 +9614,8 @@
     pl: cales
   mass: true
   lines: ["un {polvo:powder} {blanco:white} que la gente {hace:make} cuando {quema:burn} un tipo de {piedra:stone}"]
-  what: una cal
-  about: las cales
+  what: la cal
+  about: la cal
 - id: equation
   word: ecuación
   gender: f
@@ -9723,7 +9672,7 @@
     m.pl: absolutos
     f.pl: absolutas
     base: absoluto
-  lines: ["{completo:complete}, no en parte, no {depende:depend} de otras cosas"]
+  lines: ["{completo:complete}, no en parte, que no {depende:depend} de otras cosas"]
 - id: continually
   word: continuamente
   forms:
@@ -9843,8 +9792,8 @@
     sg: facilidad
     pl: facilidades
   mass: true
-  what: una facilidad
-  about: las facilidades
+  what: la facilidad
+  about: la facilidad
 - id: trough
   word: abrevadero
   gender: m
@@ -9862,13 +9811,13 @@
     3pl: vencen
     3sg.sub: vence
   lines: ["alguien {tiene:have} un {problema:problem} o un {enemigo:enemy} y hace algo", "después de esto, el {problema:problem} o el {enemigo:enemy} no puede hacerle cosas malas a esta persona"]
-- id: ask
-  word: preguntar
+- id: inquire
+  word: indagar
   forms:
-    inf: preguntar
-    3sg: pregunta
-    3pl: preguntan
-    3sg.sub: pregunta
+    inf: indagar
+    3sg: indaga
+    3pl: indagan
+    3sg.sub: indaga
 - id: splash
   word: salpicar
   forms:
@@ -9891,8 +9840,8 @@
     sg: llegada
     pl: llegadas
   mass: true
-  what: una llegada
-  about: las llegadas
+  what: la llegada
+  about: la llegada
 - id: sensible
   word: sensato
   forms:
@@ -9955,8 +9904,8 @@
     pl: viabilidades
   mass: true
   lines: ["lo {posible:possible} que es para la gente hacer algo"]
-  what: una viabilidad
-  about: las viabilidades
+  what: la viabilidad
+  about: la viabilidad
 - id: firm
   word: firme
   forms:
@@ -10025,7 +9974,6 @@
   forms:
     sg: globo terráqueo
     pl: globos terráqueos
-  mass: true
   lines: ["un {modelo:model} {redondo:round} de la {Tierra:earth}"]
   what: un globo terráqueo
   about: los globos terráqueos
@@ -10089,8 +10037,8 @@
     pl: orgullos
   mass: true
   lines: ["lo que alguien siente cuando está {orgulloso:proud}"]
-  what: un orgullo
-  about: los orgullos
+  what: el orgullo
+  about: el orgullo
 - id: sphere
   word: esfera
   gender: f
@@ -10137,8 +10085,8 @@
     sg: anchura
     pl: anchuras
   mass: true
-  what: una anchura
-  about: las anchuras
+  what: la anchura
+  about: la anchura
 - id: inferior
   word: inferior
   forms:
@@ -10163,8 +10111,8 @@
     sg: precisión
     pl: precisiones
   mass: true
-  what: una precisión
-  about: las precisiones
+  what: la precisión
+  about: la precisión
 - id: accurate
   word: preciso
   forms:
@@ -10190,8 +10138,8 @@
     pl: mieles
   mass: true
   lines: ["un {líquido:liquid} {dulce:sweet} y {espeso:thick} que algunos {insectos:insect} {hacen:make} con las {flores:flower}"]
-  what: una miel
-  about: las mieles
+  what: la miel
+  about: la miel
 - id: successive
   word: sucesivo
   forms:
@@ -10209,8 +10157,8 @@
     pl: fes
   mass: true
   lines: ["alguien {cree:believe} mucho que algo es verdad, puede ser que sobre {Dios:god}, cuando no puede ver que es verdad"]
-  what: una fe
-  about: las fes
+  what: la fe
+  about: la fe
 - id: college
   word: academia
   gender: f
@@ -10270,8 +10218,8 @@
     sg: protección
     pl: protecciones
   mass: true
-  what: una protección
-  about: las protecciones
+  what: la protección
+  about: la protección
 - id: requisite
   word: requerido
   forms:
@@ -10292,8 +10240,8 @@
     pl: universos
   mass: true
   lines: ["todas las cosas que hay; la {Tierra:earth}, el {sol:sun}, las {estrellas:star} y todo el {espacio:space}"]
-  what: un universo
-  about: los universos
+  what: el universo
+  about: el universo
 - id: famous
   word: famoso
   forms:
@@ -10332,14 +10280,14 @@
     3sg: anima
     3pl: animan
     3sg.sub: anima
-  lines: ["alguien dice o hace algo, y por eso otra persona quiere más hacer algo"]
+  lines: ["alguien dice o hace algo, y por eso otra persona quiere hacer algo más que antes"]
 - id: mistake
   word: equivocación
   gender: f
   forms:
     sg: equivocación
     pl: equivocaciones
-  lines: ["algo {incorrecto:wrong} que alguien hace o piensa porque no sabe algo"]
+  lines: ["algo {incorrecto:wrong} que alguien hace o piensa; puede ser porque no sabe algo"]
   what: una equivocación
   about: las equivocaciones
 - id: assert
@@ -10406,7 +10354,6 @@
   forms:
     sg: caballero
     pl: caballeros
-  mass: true
   what: un caballero
   about: los caballeros
 - id: man
@@ -10528,8 +10475,8 @@
     sg: oscuridad
     pl: oscuridades
   mass: true
-  what: una oscuridad
-  about: las oscuridades
+  what: la oscuridad
+  about: la oscuridad
 - id: internal
   word: interno
   forms:
@@ -10576,7 +10523,7 @@
   forms:
     sg: alquiler
     pl: alquileres
-  lines: ["{dinero:money} que alguien le {paga:pay} al {dueño:owner} de una {casa:house} o de una {tierra:land} para que esta persona pueda vivir allí o {usarla:instrument}"]
+  lines: ["{dinero:money} que alguien le {paga:pay} al {dueño:owner} de una {casa:house} o de unas {tierras:land} para poder vivir allí o {usarlas:instrument}"]
   what: un alquiler
   about: los alquileres
 - id: secondary
@@ -10645,15 +10592,9 @@
   forms:
     sg: pepita
     pl: pepitas
-  mass: true
+  lines: ["una {semilla:seed} pequeña de una {fruta:fruit} como la {manzana:apple}"]
   what: una pepita
   about: las pepitas
-- id: seed
-  word: semilla
-  gender: f
-  forms:
-    sg: semilla
-    pl: semillas
 - id: cart
   word: carreta
   gender: f
@@ -10718,8 +10659,8 @@
     pl: economías
   mass: true
   lines: ["todas las cosas que la gente de un {país:country} {fabrica:make}, {compra:buy}, {vende:sell} y hace por {dinero:money}"]
-  what: una economía
-  about: las economías
+  what: la economía
+  about: la economía
 - id: fault
   word: defecto
   gender: m
@@ -10812,8 +10753,8 @@
     sg: relevancia
     pl: relevancias
   mass: true
-  what: una relevancia
-  about: las relevancias
+  what: la relevancia
+  about: la relevancia
 - id: cap
   word: gorra
   gender: f
@@ -10871,7 +10812,7 @@
     3sg: interrumpe
     3pl: interrumpen
     3sg.sub: interrumpe
-  lines: ["alguien dice o hace algo cuando otra persona dice o hace algo, y por eso esta otra persona {para:stop}"]
+  lines: ["alguien dice o hace algo cuando otra persona dice o hace algo, y por eso esta otra persona {deja de hacerlo:stop}"]
 - id: multitude
   word: multitud
   gender: f
@@ -10903,7 +10844,6 @@
   forms:
     sg: armazón
     pl: armazones
-  mass: true
   lines: ["muchas {barras:bar} o {piezas:piece} {unidas:join} {juntas:together}; {sostienen:hold} algo o le {dan:give} su {forma:shape}"]
   what: un armazón
   about: los armazones
@@ -10930,7 +10870,6 @@
   forms:
     sg: concejal
     pl: concejales
-  mass: true
   lines: ["una de algunas personas que {gobiernan:govern} {juntas:together} una {ciudad:town}"]
   what: un concejal
   about: los concejales
@@ -10951,7 +10890,7 @@
     m.pl: normales
     f.pl: normales
     base: normal
-  lines: ["como son {normalmente:normally} las cosas de este tipo"]
+  lines: ["{usual:usual}, como son las cosas de este tipo {la mayor parte:most} del tiempo"]
 - id: burst
   word: reventar
   forms:
@@ -10968,6 +10907,7 @@
     3sg.sub: se rompe
 - id: utmost
   word: sumo
+  before: true
   forms:
     m.sg: sumo
     f.sg: suma
@@ -11025,7 +10965,7 @@
     3sg: recomienda
     3pl: recomiendan
     3sg.sub: recomienda
-  lines: ["alguien le dice a otra persona que es bueno si esta otra persona hace algo o {elige:choose} algo"]
+  lines: ["alguien le dice a otra persona que es bueno que haga algo o {elija:choose} algo"]
 - id: wolf
   word: lobo
   gender: m
@@ -11081,12 +11021,12 @@
     base: más bien
   lines: ["más que un poco, no muy"]
 - id: miss
-  word: errar
+  word: fallar
   forms:
-    inf: errar
-    3sg: yerra
-    3pl: yerran
-    3sg.sub: yerra
+    inf: fallar
+    3sg: falla
+    3pl: fallan
+    3sg.sub: falla
   lines: ["alguien quiere {golpear:hit} o {atrapar:catch} algo y no lo toca"]
 - id: map
   word: mapa
@@ -11143,8 +11083,8 @@
     sg: grosor
     pl: grosores
   mass: true
-  what: un grosor
-  about: los grosores
+  what: el grosor
+  about: el grosor
 - id: pallet
   word: paleta
   gender: f
@@ -11161,8 +11101,8 @@
     sg: quince
   mass: true
   lines: ["el {número:number} que es {cinco:number} más que {diez:number}"]
-  what: un quince
-  about: los quince
+  what: el quince
+  about: el quince
 - id: civil
   word: civil
   forms:
@@ -11241,6 +11181,14 @@
   lines: [algo que hay en alguien, "por esto, otras personas sienten algo bueno cuando están con esta persona"]
   what: un encanto
   about: los encantos
+- id: fold
+  word: plegar
+  forms:
+    inf: plegar
+    3sg: pliega
+    3pl: pliegan
+    3sg.sub: pliega
+  lines: ["alguien mueve una parte de algo {plano:flat} y {delgado:thin}, para que esté sobre otra parte de la misma cosa"]
 - id: composition
   word: composición
   gender: f
@@ -11282,8 +11230,8 @@
     sg: introducción
     pl: introducciones
   mass: true
-  what: una introducción
-  about: las introducciones
+  what: la introducción
+  about: la introducción
 - id: desert
   word: desierto
   gender: m
@@ -11338,7 +11286,7 @@
     3sg: penetra
     3pl: penetran
     3sg.sub: penetra
-  lines: ["algo se mueve hacia dentro de otra cosa, muy dentro de ella, puede ser que hacia su otro lado", "no es {fácil:easy} moverse dentro de esta otra cosa"]
+  lines: ["algo se mueve hacia dentro de otra cosa, muy dentro de ella, y puede moverse hacia su otro lado", "no es {fácil:easy} moverse dentro de esta otra cosa"]
 - id: enjoyment
   word: disfrute
   gender: m
@@ -11425,6 +11373,7 @@
   forms:
     sg: tumba
     pl: tumbas
+  lines: ["un lugar en la {tierra:ground} donde la gente {entierra:bury} a alguien después de que muere"]
   what: una tumba
   about: las tumbas
 - id: tiny
@@ -11467,7 +11416,7 @@
   forms:
     sg: eclipse
     pl: eclipses
-  lines: ["durante poco tiempo, la gente no puede ver bien el {sol:sun} o la {luna:moon}", "porque la {luna:moon} está {entre:between} el {sol:sun} y la {Tierra:earth}, o la {Tierra:earth} está {entre:between} el {sol:sun} y la {luna:moon}"]
+  lines: ["durante poco tiempo, la gente no puede ver bien el {sol:sun} o la {luna:moon}", "esto pasa porque la {luna:moon} está {entre:between} el {sol:sun} y la {Tierra:earth}, o la {Tierra:earth} está {entre:between} el {sol:sun} y la {luna:moon}"]
   what: un eclipse
   about: los eclipses
 - id: pronounce
@@ -11484,22 +11433,19 @@
   forms:
     sg: visión
     pl: visiones
+  lines: ["el {sentido:sense} de ver; las personas y los {animales:animal} ven con los {ojos:eye}"]
   what: una visión
   about: las visiones
-- id: sense
-  word: un sentido
-  gender: m
-  forms:
-    sg: sentido
-    pl: sentidos
 - id: fabric
   word: tela
   gender: f
   forms:
     sg: tela
     pl: telas
-  what: una tela
-  about: las telas
+  mass: true
+  lines: ["un {material} {suave:soft} y {delgado:thin} con el que la gente {hace:make} {ropa:clothes}"]
+  what: la tela
+  about: la tela
 - id: resist
   word: resistir
   forms:
@@ -11507,7 +11453,7 @@
     3sg: resiste
     3pl: resisten
     3sg.sub: resiste
-  lines: ["alguien o algo {intenta:try} hacerle algo a alguien", esta persona hace cosas para que esto no pase]
+  lines: ["alguien o algo {intenta:try} hacerle algo a una persona", esta persona hace cosas para que esto no pase]
 - id: bare
   word: descubierto
   forms:
@@ -11544,14 +11490,14 @@
   what: una república
   about: las repúblicas
 - id: weed
-  word: maleza
+  word: mala hierba
   gender: f
   forms:
-    sg: maleza
-    pl: malezas
+    sg: mala hierba
+    pl: malas hierbas
   lines: ["una {planta:plant} que {crece:grow} en un {jardín:garden} o en un {campo:field} donde la gente no la quiere"]
-  what: una maleza
-  about: las malezas
+  what: una mala hierba
+  about: las malas hierbas
 - id: argue
   word: argumentar
   forms:
@@ -11599,7 +11545,7 @@
     3sg: impone
     3pl: imponen
     3sg.sub: impone
-  lines: ["alguien dice que otras personas {deben:must} {aceptar:accept} algo", "estas personas no lo quieren, no pueden hacer nada sobre esto"]
+  lines: ["alguien dice que otras personas {deben:must} {aceptar:accept} algo", estas personas no lo quieren y no pueden hacer nada]
 - id: accurately
   word: con precisión
   forms:
@@ -11610,7 +11556,6 @@
   forms:
     sg: hélice
     pl: hélices
-  mass: true
   what: una hélice
   about: las hélices
 - id: chemistry
@@ -11620,8 +11565,8 @@
     sg: química
   mass: true
   lines: ["una {ciencia:science} sobre la {sustancia:stuff} de las cosas y sobre lo que pasa cuando dos tipos de {sustancia:stuff} se {combinan:combine}"]
-  what: una química
-  about: las química
+  what: la química
+  about: la química
 - id: injustice
   word: injusticia
   gender: f
@@ -11630,8 +11575,8 @@
     pl: injusticias
   mass: true
   lines: ["algo malo que alguien le hace a otra persona, esta otra persona no lo {merecía:deserve}"]
-  what: una injusticia
-  about: las injusticias
+  what: la injusticia
+  about: la injusticia
 - id: adjustment
   word: ajuste
   gender: m
@@ -11655,7 +11600,7 @@
   forms:
     sg: intención
     pl: intenciones
-  lines: ["lo que alguien {tiene la intención de:intend} hacer"]
+  lines: ["lo que alguien {se propone:intend} hacer"]
   what: una intención
   about: las intenciones
 - id: specimen
@@ -11691,28 +11636,28 @@
   forms:
     sg: ignorancia
   mass: true
-  what: una ignorancia
-  about: las ignorancia
+  what: la ignorancia
+  about: la ignorancia
 - id: civilization
   word: civilización
   gender: f
   forms:
     sg: civilización
     pl: civilizaciones
-  lines: ["una {sociedad:society} grande donde la gente vive en {ciudades:town}, {tiene:have} {leyes:law} y puede {escribir:write}"]
+  lines: ["una {sociedad:society} grande donde la gente vive en {ciudades:town}, {tiene:have} {leyes:law} y sabe {escribir:write}"]
   what: una civilización
   about: las civilizaciones
 - id: similarly
-  word: asimismo
+  word: similarmente
   forms:
-    base: asimismo
+    base: similarmente
 - id: cave
   word: cueva
   gender: f
   forms:
     sg: cueva
     pl: cuevas
-  lines: ["un {agujero:hole} grande en el lado de una {colina:hill} o de una {montaña:mountain}, o debajo de la {tierra:ground}", "personas o {animales:animal} pueden estar dentro de ella"]
+  lines: ["un {agujero:hole} grande en el lado de una {colina:hill} o de una {montaña:mountain}, o debajo de la {tierra:ground}", "personas o {animales:animal} pueden estar dentro de él"]
   what: una cueva
   about: las cuevas
 - id: lunch
@@ -11723,16 +11668,16 @@
     pl: almuerzos
   mass: true
   lines: ["{comida:food} que la gente {come:eat} en {medio:middle} del {día:day}"]
-  what: un almuerzo
-  about: los almuerzos
+  what: el almuerzo
+  about: el almuerzo
 - id: sugar
   word: azúcar
   gender: m
   forms:
     sg: azúcar
   mass: true
-  what: un azúcar
-  about: los azúcar
+  what: el azúcar
+  about: el azúcar
 - id: sweet
   word: dulce
   forms:
@@ -11952,12 +11897,12 @@
   what: una disputa
   about: las disputas
 - id: accumulate
-  word: acumular
+  word: acumularse
   forms:
-    inf: acumular
-    3sg: acumula
-    3pl: acumulan
-    3sg.sub: acumula
+    inf: acumularse
+    3sg: se acumula
+    3pl: se acumulan
+    3sg.sub: se acumula
   lines: ["hay más y más de algo en un lugar, poco a poco"]
 - id: discipline
   word: disciplina
@@ -12000,6 +11945,12 @@
     pl: pulgares
   what: un pulgar
   about: los pulgares
+- id: hand
+  word: mano
+  gender: f
+  forms:
+    sg: mano
+    pl: manos
 - id: labourer
   word: obrero
   gender: m
@@ -12085,13 +12036,12 @@
   what: una punta
   about: las puntas
 - id: regulation
-  word: regulación
+  word: norma
   gender: f
   forms:
-    sg: regulación
-    pl: regulaciones
-  what: una regulación
-  about: las regulaciones
+    sg: norma
+    pl: normas
+  about: las normas
 - id: rule
   word: regla
   gender: f
@@ -12210,15 +12160,15 @@
     sg: igualdad
     pl: igualdades
   mass: true
-  what: una igualdad
-  about: las igualdades
+  what: la igualdad
+  about: la igualdad
 - id: museum
   word: museo
   gender: m
   forms:
     sg: museo
     pl: museos
-  lines: ["un {edificio:building} donde la gente {conserva:keep} cosas {viejas:old} o {raras:rare}", "otras personas {vienen:come} allí para ver estas cosas"]
+  lines: ["un {edificio:building} donde la gente {conserva:keep} cosas {viejas:old} o {raras:rare}", "otras personas {vienen:come} a ver estas cosas"]
   what: un museo
   about: los museos
 - id: crack
@@ -12320,8 +12270,8 @@
     sg: estima
   mass: true
   lines: [lo que alguien siente cuando piensa que otra persona es muy buena]
-  what: una estima
-  about: las estima
+  what: la estima
+  about: la estima
 - id: fifth
   word: quinto
   forms:
@@ -12368,7 +12318,7 @@
   forms:
     sg: resolución
     pl: resoluciones
-  lines: ["algo que alguien {decidió:decide} hacer y quiere mucho hacer"]
+  lines: ["algo que alguien {decidió:decide} hacer y que de verdad quiere hacer"]
   what: una resolución
   about: las resoluciones
 - id: distribution
@@ -12410,8 +12360,8 @@
   forms:
     sg: valentía
   mass: true
-  what: una valentía
-  about: las valentía
+  what: la valentía
+  about: la valentía
 - id: brave
   word: valiente
   forms:
@@ -12438,8 +12388,8 @@
     pl: tratos
   mass: true
   lines: ["personas de dos lugares o de dos {grupos:group} se {encuentran:meet}, {hablan:talk} y hacen cosas unas con otras durante mucho tiempo"]
-  what: un trato
-  about: los tratos
+  what: el trato
+  about: el trato
 - id: jaw
   word: mandíbula
   gender: f
@@ -12504,7 +12454,7 @@
   forms:
     sg: máxima
     pl: máximas
-  lines: ["una {oración:sentence} con no muchas palabras, dice lo que es bueno hacer"]
+  lines: ["una {oración:sentence} con pocas palabras que dice lo que es bueno hacer"]
   what: una máxima
   about: las máximas
 - id: certainty
@@ -12514,8 +12464,8 @@
     sg: certeza
     pl: certezas
   mass: true
-  what: una certeza
-  about: las certezas
+  what: la certeza
+  about: la certeza
 - id: inhabit
   word: habitar
   forms:
@@ -12530,7 +12480,6 @@
   forms:
     sg: aeronave
     pl: aeronaves
-  mass: true
   what: una aeronave
   about: las aeronaves
 - id: interfere
@@ -12613,7 +12562,7 @@
   forms:
     sg: transición
     pl: transiciones
-  lines: ["el tiempo cuando algo {cambia:change} de un {estado:state} a otro"]
+  lines: ["el tiempo en el que algo {cambia:change} de un {estado:state} a otro"]
   what: una transición
   about: las transiciones
 - id: independently
@@ -12700,22 +12649,22 @@
   lines: ["una manera de {gobernar:govern} un {país:country}: toda la gente puede {elegir:choose} quién lo {gobernará:govern}"]
   what: una democracia
   about: las democracias
-- id: socket
-  word: encaje
-  gender: m
+- id: railroad
+  word: vía férrea
+  gender: f
   forms:
-    sg: encaje
-    pl: encajes
-  lines: ["una parte {hueca:hollow} de algo, otra cosa {encaja:fit} dentro de ella"]
-  what: un encaje
-  about: los encajes
+    sg: vía férrea
+    pl: vías férreas
+  lines: ["{rieles:rail} {largos:long} de {metal} sobre la {tierra:ground}, los {trenes:train} se mueven sobre ellos de un lugar a otro"]
+  what: una vía férrea
+  about: las vías férreas
 - id: harmony
   word: armonía
   gender: f
   forms:
     sg: armonía
     pl: armonías
-  lines: ["el {estado:state} cuando algunas personas o cosas están {juntas:together} y todas están bien con las otras"]
+  lines: ["el {estado:state} en el que algunas personas o cosas están {juntas:together} y todas están bien con las otras"]
   what: una armonía
   about: las armonías
 - id: commercial
@@ -12752,8 +12701,8 @@
     sg: descomposición
     pl: descomposiciones
   mass: true
-  what: una descomposición
-  about: las descomposiciones
+  what: la descomposición
+  about: la descomposición
 - id: decompose
   word: descomponerse
   forms:
@@ -12778,7 +12727,7 @@
     3sg: se balancea
     3pl: se balancean
     3sg.sub: se balancea
-  lines: ["algo {cuelga:hang} y se mueve de un lado al otro lado y {de vuelta:back} muchas veces"]
+  lines: ["algo {cuelga:hang} y se mueve de un lado al otro y {de vuelta:back} muchas veces"]
 - id: density
   word: densidad
   gender: f
@@ -12804,7 +12753,7 @@
     m.pl: decimoctavos
     f.pl: decimoctavas
     base: decimoctavo
-  lines: ["el {último:last} de {dieciocho:eighteen} cosas que están una después de otra"]
+  lines: ["la {última:last} de {dieciocho:eighteen} cosas que están una después de otra"]
 - id: disease
   word: enfermedad
   gender: f
@@ -12839,12 +12788,14 @@
     pl: furgonetas
   what: una furgoneta
   about: las furgonetas
-- id: car
-  word: coche
+- id: vehicle
+  word: vehículo
   gender: m
   forms:
-    sg: coche
-    pl: coches
+    sg: vehículo
+    pl: vehículos
+  what: un vehículo
+  about: los vehículos
 - id: infinite
   word: infinito
   forms:
@@ -12873,30 +12824,19 @@
   what: un riesgo
   about: los riesgos
 - id: justly
-  word: justamente
+  word: con justicia
   forms:
-    base: justamente
+    base: con justicia
+  lines: ["de una manera {justa:fair}"]
 - id: pasture
   word: pastizal
   gender: m
   forms:
     sg: pastizal
     pl: pastizales
+  lines: ["un {campo:field} donde {crece:grow} {hierba:grass} y los {animales:animal} la {comen:eat}"]
   what: un pastizal
   about: los pastizales
-- id: field
-  word: campo
-  gender: m
-  forms:
-    sg: campo
-    pl: campos
-- id: feed
-  word: alimentar
-  forms:
-    inf: alimentar
-    3sg: alimenta
-    3pl: alimentan
-    3sg.sub: alimenta
 - id: punishment
   word: castigo
   gender: m
@@ -12986,8 +12926,8 @@
     pl: lástimas
   mass: true
   lines: [alguien siente algo malo porque a otra persona le pasa algo malo, "esta persona quiere {ayudar:help} a esta otra persona"]
-  what: una lástima
-  about: las lástimas
+  what: la lástima
+  about: la lástima
 - id: vice
   word: vicio
   gender: m
@@ -13033,8 +12973,8 @@
     sg: circulación
     pl: circulaciones
   mass: true
-  what: una circulación
-  about: las circulaciones
+  what: la circulación
+  about: la circulación
 - id: oxidation
   word: oxidación
   gender: f
@@ -13043,15 +12983,15 @@
     pl: oxidaciones
   mass: true
   lines: ["lo que pasa cuando algo se {combina:combine} con el {oxígeno:oxygen}"]
-  what: una oxidación
-  about: las oxidaciones
+  what: la oxidación
+  about: la oxidación
 - id: card
   word: tarjeta
   gender: f
   forms:
     sg: tarjeta
     pl: tarjetas
-  lines: ["un {trozo:piece} pequeño y {plano:flat} de {papel:paper} {grueso:thick}", "la gente {escribe:write} en ella o {juega:play} a {juegos:game} con ella"]
+  lines: ["un {trozo:piece} pequeño y {plano:flat} de {papel:paper} {grueso:thick}", "la gente {escribe:write} en él o {juega:play} con él a algunos {juegos:game}"]
   what: una tarjeta
   about: las tarjetas
 - id: nitrogen
@@ -13061,8 +13001,8 @@
     sg: nitrógeno
   mass: true
   lines: ["un {gas}, más de la {mitad:half} del {aire:air} es este {gas}"]
-  what: un nitrógeno
-  about: los nitrógeno
+  what: el nitrógeno
+  about: el nitrógeno
 - id: comprehend
   word: comprender
   forms:
@@ -13084,8 +13024,8 @@
     sg: gravitación
   mass: true
   lines: ["todas las cosas se {atraen:attract} unas a otras", "por eso, las cosas {caen:fall} a la {Tierra:earth}"]
-  what: una gravitación
-  about: las gravitación
+  what: la gravitación
+  about: la gravitación
 - id: abandon
   word: abandonar
   forms:
@@ -13193,14 +13133,6 @@
     f.pl: tecnológicas
     base: tecnológico
   lines: ["sobre la {tecnología:technology}"]
-- id: tumbler
-  word: vaso
-  gender: m
-  forms:
-    sg: vaso
-    pl: vasos
-  what: un vaso
-  about: los vasos
 - id: cup
   word: taza
   gender: f
@@ -13258,14 +13190,6 @@
     m.pl: artificiales
     f.pl: artificiales
     base: artificial
-- id: stud
-  word: tachón
-  gender: m
-  forms:
-    sg: tachón
-    pl: tachones
-  what: un tachón
-  about: los tachones
 - id: knob
   word: pomo
   gender: m
@@ -13290,7 +13214,7 @@
     3sg: transporta
     3pl: transportan
     3sg.sub: transporta
-  lines: [la gente mueve personas o cosas de un lugar a otro lugar lejos, "por {ejemplo:example}, en {coches:car}, en {trenes:train} o en {barcos:ship}"]
+  lines: [la gente mueve personas o cosas de un lugar a otro que está lejos, "por {ejemplo:example}, en {coches:car}, en {trenes:train} o en {barcos:ship}"]
 - id: assumption
   word: suposición
   gender: f
@@ -13300,14 +13224,6 @@
   lines: ["algo que alguien piensa que es verdad, esta persona no sabe si es verdad"]
   what: una suposición
   about: las suposiciones
-- id: vehicle
-  word: vehículo
-  gender: m
-  forms:
-    sg: vehículo
-    pl: vehículos
-  what: un vehículo
-  about: los vehículos
 - id: merchant
   word: comerciante
   gender: m
@@ -13316,6 +13232,13 @@
     pl: comerciantes
   what: un comerciante
   about: los comerciantes
+- id: sell
+  word: vender
+  forms:
+    inf: vender
+    3sg: vende
+    3pl: venden
+    3sg.sub: vende
 - id: hop
   word: brincar
   forms:
@@ -13339,6 +13262,7 @@
   forms:
     sg: tonelada
     pl: toneladas
+  lines: ["una {unidad:unit} grande que la gente {usa:instrument} cuando dice lo {pesado:heavy} que es algo"]
   what: una tonelada
   about: las toneladas
 - id: cork
@@ -13347,9 +13271,10 @@
   forms:
     sg: corcho
     pl: corchos
+  mass: true
   lines: ["una {sustancia:stuff} {blanda:soft} que la gente {obtiene:get} de la {corteza:bark} de un tipo de {árbol:tree}", "no es {pesada:heavy}, {flota:float} en el {agua:water}"]
-  what: un corcho
-  about: los corchos
+  what: el corcho
+  about: el corcho
 - id: taper
   word: estrecharse
   forms:
@@ -13357,7 +13282,7 @@
     3sg: se estrecha
     3pl: se estrechan
     3sg.sub: se estrecha
-  lines: ["algo {largo:long} es {grueso:thick} en un lado y {estrecho:narrow} en el otro lado", "{cambia:change} poco a poco"]
+  lines: ["algo {largo:long} es {grueso:thick} en un lado y {estrecho:narrow} en el otro", "{cambia:change} poco a poco"]
 - id: brief
   word: breve
   forms:
@@ -13366,7 +13291,7 @@
     m.pl: breves
     f.pl: breves
     base: breve
-  lines: ["pasa durante poco tiempo, o alguien lo dice con no muchas palabras"]
+  lines: ["pasa durante poco tiempo, o alguien lo dice con pocas palabras"]
 - id: resume
   word: reanudar
   forms:
@@ -13381,7 +13306,6 @@
   forms:
     sg: barrio
     pl: barrios
-  mass: true
   lines: ["los lugares cerca de la {casa:home} de alguien, y la gente que vive allí"]
   what: un barrio
   about: los barrios
@@ -13391,7 +13315,7 @@
   forms:
     sg: obstáculo
     pl: obstáculos
-  lines: ["algo en un lugar, por eso alguien no puede moverse o hacer algo {fácilmente:easily}"]
+  lines: ["algo que está en un lugar, por eso alguien no puede moverse o hacer algo {fácilmente:easily}"]
   what: un obstáculo
   about: los obstáculos
 - id: molecular
@@ -13420,8 +13344,8 @@
     pl: satisfacciones
   mass: true
   lines: [lo que alguien siente cuando algo pasó como esta persona quería]
-  what: una satisfacción
-  about: las satisfacciones
+  what: la satisfacción
+  about: la satisfacción
 - id: outline
   word: contorno
   gender: m
@@ -13476,16 +13400,16 @@
     sg: sesenta
   mass: true
   lines: ["el {número:number} que es {tres:number} veces {veinte:twenty}"]
-  what: un sesenta
-  about: los sesenta
+  what: el sesenta
+  about: el sesenta
 - id: obedience
   word: obediencia
   gender: f
   forms:
     sg: obediencia
   mass: true
-  what: una obediencia
-  about: las obediencia
+  what: la obediencia
+  about: la obediencia
 - id: obey
   word: obedecer
   forms:
@@ -13509,8 +13433,8 @@
     pl: accesos
   mass: true
   lines: ["una manera en que alguien puede {ir:go} dentro de un lugar u {obtener:get} algo"]
-  what: un acceso
-  about: los accesos
+  what: el acceso
+  about: el acceso
 - id: violent
   word: violento
   forms:
@@ -13559,8 +13483,8 @@
   forms:
     sg: carbón vegetal
   mass: true
-  what: un carbón vegetal
-  about: los carbón vegetal
+  what: el carbón vegetal
+  about: el carbón vegetal
 - id: clay
   word: arcilla
   gender: f
@@ -13568,8 +13492,8 @@
     sg: arcilla
   mass: true
   lines: ["un tipo de {tierra:soil}, es {blanda:soft} cuando está {mojada:wet} y {dura:hard} cuando está {seca:dry}"]
-  what: una arcilla
-  about: las arcilla
+  what: la arcilla
+  about: la arcilla
 - id: penalty
   word: sanción
   gender: f
@@ -13610,6 +13534,7 @@
     pl: aguas
     el.f.sg: el
     un.f.sg: un
+  mass: true
 - id: warning
   word: advertencia
   gender: f
@@ -13626,8 +13551,8 @@
     pl: consensos
   mass: true
   lines: ["todas las personas de un {grupo:group} piensan lo mismo sobre algo"]
-  what: un consenso
-  about: los consensos
+  what: el consenso
+  about: el consenso
 - id: text
   word: texto
   gender: m
@@ -13644,8 +13569,8 @@
     sg: agosto
   mass: true
   lines: ["el {octavo:eighth} {mes:month} del {año:year}"]
-  what: un agosto
-  about: los agosto
+  what: el agosto
+  about: el agosto
 - id: hotel
   word: hotel
   gender: m
@@ -13679,13 +13604,6 @@
     pl: ventas
   what: una venta
   about: las ventas
-- id: sell
-  word: vender
-  forms:
-    inf: vender
-    3sg: vende
-    3pl: venden
-    3sg.sub: vende
 - id: deed
   word: acto
   gender: m
@@ -13715,7 +13633,7 @@
   forms:
     sg: nimiedad
     pl: nimiedades
-  lines: ["algo no {importante:important}, la gente no piensa mucho en esto"]
+  lines: ["algo poco {importante:important}, la gente no piensa mucho en esto"]
   what: una nimiedad
   about: las nimiedades
 - id: earn
@@ -13733,8 +13651,8 @@
     sg: destrucción
     pl: destrucciones
   mass: true
-  what: una destrucción
-  about: las destrucciones
+  what: la destrucción
+  about: la destrucción
 - id: commission
   word: comisión
   gender: f
@@ -13750,9 +13668,10 @@
   forms:
     sg: desdicha
     pl: desdichas
+  mass: true
   lines: [lo que alguien siente cuando se siente muy mal durante mucho tiempo]
-  what: una desdicha
-  about: las desdichas
+  what: la desdicha
+  about: la desdicha
 - id: efficient
   word: eficiente
   forms:
@@ -13801,7 +13720,6 @@
   forms:
     sg: género
     pl: géneros
-  mass: true
   lines: ["un {grupo:group} de {especies:species} de {animales:animal} o de {plantas:plant}, todas son como las otras de muchas maneras"]
   what: un género
   about: los géneros
@@ -13812,8 +13730,8 @@
     sg: descendencia
   mass: true
   lines: ["los {hijos:child} de una persona, o las {crías:young} de un {animal}"]
-  what: una descendencia
-  about: las descendencia
+  what: la descendencia
+  about: la descendencia
 - id: induction
   word: inducción
   gender: f
@@ -13821,8 +13739,9 @@
     sg: inducción
     pl: inducciones
   mass: true
-  what: una inducción
-  about: las inducciones
+  lines: ["lo que pasa cuando un {trozo:piece} de {hierro:iron} está cerca de un {imán:magnet}: por eso, el {hierro:iron} es como un {imán:magnet} durante algún tiempo"]
+  what: la inducción
+  about: la inducción
 - id: aperture
   word: abertura
   gender: f
@@ -13840,9 +13759,9 @@
     3sg.sub: disminuye
   lines: ["hay una {cantidad:amount} de algo en un momento", "después de algún tiempo, hay {menos:less} de esto que antes"]
 - id: seriously
-  word: seriamente
+  word: gravemente
   forms:
-    base: seriamente
+    base: gravemente
 - id: tire
   word: cansar
   forms:
@@ -13883,8 +13802,8 @@
     sg: paja
   mass: true
   lines: ["{tallos:stalk} {secos:dry} de {plantas:plant} de {cereal:grain}"]
-  what: una paja
-  about: las paja
+  what: la paja
+  about: la paja
 - id: tap
   word: golpetear
   forms:
@@ -13921,16 +13840,9 @@
     sg: enfado
     pl: enfados
   mass: true
-  what: un enfado
-  about: los enfados
-- id: angry
-  word: enfadado
-  forms:
-    m.sg: enfadado
-    f.sg: enfadada
-    m.pl: enfadados
-    f.pl: enfadadas
-    base: enfadado
+  lines: ["lo que alguien siente cuando está {enfadado:angry}"]
+  what: el enfado
+  about: el enfado
 - id: cycle
   word: ciclo
   gender: m
@@ -13995,8 +13907,8 @@
     sg: adopción
     pl: adopciones
   mass: true
-  what: una adopción
-  about: las adopciones
+  what: la adopción
+  about: la adopción
 - id: tenant
   word: inquilino
   gender: m
@@ -14094,7 +14006,7 @@
     el.f.sg: el
     un.f.sg: un
   lines: ["alguien muy pequeño de los {cuentos:story} para {niños:child}, esta persona puede hacer cosas que la gente no puede hacer"]
-  what: una hada
+  what: un hada
   about: las hadas
 - id: sketch
   word: boceto
@@ -14161,8 +14073,8 @@
   forms:
     sg: superioridad
   mass: true
-  what: una superioridad
-  about: las superioridad
+  what: la superioridad
+  about: la superioridad
 - id: murmur
   word: murmurar
   forms:
@@ -14224,8 +14136,8 @@
     sg: reproducción
     pl: reproducciones
   mass: true
-  what: una reproducción
-  about: las reproducciones
+  what: la reproducción
+  about: la reproducción
 - id: reproduce
   word: reproducirse
   forms:
@@ -14240,6 +14152,7 @@
   forms:
     sg: peculiaridad
     pl: peculiaridades
+  lines: ["algo que es verdad sobre una cosa o sobre un tipo de cosa, y no sobre otras cosas"]
   what: una peculiaridad
   about: las peculiaridades
 - id: moderate
@@ -14277,6 +14190,14 @@
     f.pl: rentables
     base: rentable
   lines: ["cuando alguien hace algo así, {obtiene:get} más {dinero:money} que el que {pagó:pay} por esto"]
+- id: rotate
+  word: rotar
+  forms:
+    inf: rotar
+    3sg: rota
+    3pl: rotan
+    3sg.sub: rota
+  lines: ["algo se mueve {alrededor:around} de una {línea:line} que está dentro de él, y no se mueve a otro lugar"]
 - id: deceive
   word: engañar
   forms:
@@ -14356,8 +14277,8 @@
     sg: asistencia
     pl: asistencias
   mass: true
-  what: una asistencia
-  about: las asistencias
+  what: la asistencia
+  about: la asistencia
 - id: thrust
   word: dar un empujón
   forms:
@@ -14457,7 +14378,6 @@
   forms:
     sg: cocina
     pl: cocinas
-  mass: true
   what: una cocina
   about: las cocinas
 - id: cook_food
@@ -14493,14 +14413,13 @@
     m.pl: octavos
     f.pl: octavas
     base: octavo
-  lines: ["algo es así cuando hay {siete:number} otras cosas antes de esto, una después de otra"]
+  lines: ["algo es así cuando hay otras {siete:number} cosas antes de esto, una después de otra"]
 - id: torpedo
   word: torpedo
   gender: m
   forms:
     sg: torpedo
     pl: torpedos
-  mass: true
   lines: ["un {arma:weapon} {larga:long} que se mueve dentro del {agua:water} hacia un {barco:ship} y lo {destruye:destroy}"]
   what: un torpedo
   about: los torpedos
@@ -14510,14 +14429,9 @@
   forms:
     sg: mejilla
     pl: mejillas
+  lines: ["uno de los dos lados de la {cara:face} debajo de los {ojos:eye}"]
   what: una mejilla
   about: las mejillas
-- id: face
-  word: cara
-  gender: f
-  forms:
-    sg: cara
-    pl: caras
 - id: elementary
   word: elemental
   forms:
@@ -14549,8 +14463,8 @@
     pl: evoluciones
   mass: true
   lines: ["los {animales:animal} y las {plantas:plant} de un tipo {cambian:change} poco a poco durante mucho tiempo, después de esto son de otro tipo"]
-  what: una evolución
-  about: las evoluciones
+  what: la evolución
+  about: la evolución
 - id: classification
   word: clasificación
   gender: f
@@ -14573,9 +14487,10 @@
   forms:
     sg: angustia
     pl: angustias
+  mass: true
   lines: [lo que alguien siente cuando le pasa algo malo y no sabe qué hacer]
-  what: una angustia
-  about: las angustias
+  what: la angustia
+  about: la angustia
 - id: intellect
   word: intelecto
   gender: m
@@ -14664,7 +14579,7 @@
     3sg: detecta
     3pl: detectan
     3sg.sub: detecta
-  lines: ["alguien {descubre:find} que algo está en algún lugar, no era {fácil:easy} saberlo"]
+  lines: ["alguien {encuentra:find} algo en algún lugar, no era {fácil:easy} saber que estaba allí"]
 - id: countenance
   word: semblante
   gender: m
@@ -14680,8 +14595,8 @@
   forms:
     sg: sencillez
   mass: true
-  what: una sencillez
-  about: las sencillez
+  what: la sencillez
+  about: la sencillez
 - id: dig
   word: cavar
   forms:
@@ -14696,8 +14611,8 @@
   forms:
     sg: polen
   mass: true
-  what: un polen
-  about: los polen
+  what: el polen
+  about: el polen
 - id: flower
   word: flor
   gender: f
@@ -14710,7 +14625,6 @@
   forms:
     sg: horizonte
     pl: horizontes
-  mass: true
   lines: ["la {línea:line} lejos de alguien, donde el {cielo:sky} {parece:seem} tocar la {tierra:ground} o el {mar:sea}"]
   what: un horizonte
   about: los horizontes
@@ -14745,14 +14659,9 @@
   forms:
     sg: globo
     pl: globos
+  lines: ["una cosa {redonda:round} con lados {delgados:thin} y con {aire:air} o {gas} dentro", "algunas cosas así pueden {volar:fly} {alto:high} en el {cielo:sky}"]
   what: un globo
   about: los globos
-- id: bag
-  word: bolsa
-  gender: f
-  forms:
-    sg: bolsa
-    pl: bolsas
 - id: descent
   word: descenso
   gender: m
@@ -14760,8 +14669,8 @@
     sg: descenso
     pl: descensos
   mass: true
-  what: un descenso
-  about: los descensos
+  what: el descenso
+  about: el descenso
 - id: temporary
   word: temporal
   forms:
@@ -14808,8 +14717,8 @@
     sg: agricultura
   mass: true
   lines: ["el {trabajo:work} de las personas que {cultivan:grow} {plantas:plant} para {comida:food} y {crían:keep} {animales:animal}"]
-  what: una agricultura
-  about: las agricultura
+  what: la agricultura
+  about: la agricultura
 - id: fade
   word: desvanecerse
   forms:
@@ -14832,8 +14741,9 @@
   forms:
     sg: oposición
     pl: oposiciones
-  what: una oposición
-  about: las oposiciones
+  mass: true
+  what: la oposición
+  about: la oposición
 - id: excitement
   word: entusiasmo
   gender: m
@@ -14842,8 +14752,8 @@
     pl: entusiasmos
   mass: true
   lines: ["lo que alguien siente cuando quiere mucho que algo pase y por eso no puede estar {quieto:still}"]
-  what: un entusiasmo
-  about: los entusiasmos
+  what: el entusiasmo
+  about: el entusiasmo
 - id: plank
   word: tablón
   gender: m
@@ -14864,9 +14774,10 @@
   forms:
     sg: ceniza
     pl: cenizas
+  mass: true
   lines: ["el {polvo:powder} {gris:grey} que está allí después de que algo se {quema:burn}"]
-  what: una ceniza
-  about: las cenizas
+  what: la ceniza
+  about: la ceniza
 - id: dive
   word: zambullirse
   forms:
@@ -14899,7 +14810,6 @@
   forms:
     sg: trucha
     pl: truchas
-  mass: true
   what: una trucha
   about: las truchas
 - id: expectation
@@ -14913,10 +14823,10 @@
 - id: expect
   word: esperarse
   forms:
-    inf: esperarse
-    3sg: se espera
-    3pl: se esperan
-    3sg.sub: se espera
+    inf: esperar
+    3sg: espera
+    3pl: esperan
+    3sg.sub: espera
 - id: circumference
   word: circunferencia
   gender: f
@@ -14925,8 +14835,8 @@
     pl: circunferencias
   mass: true
   lines: ["la {longitud:length} de la {línea:line} {alrededor:around} de un {círculo:circle}"]
-  what: una circunferencia
-  about: las circunferencias
+  what: la circunferencia
+  about: la circunferencia
 - id: interpretation
   word: interpretación
   gender: f
@@ -14950,8 +14860,8 @@
     sg: yeso
   mass: true
   lines: ["una {sustancia:stuff} que la gente {pone:put} en las {paredes:wall} cuando está {blanda:soft}, después de algún tiempo está {dura:hard}"]
-  what: un yeso
-  about: los yeso
+  what: el yeso
+  about: el yeso
 - id: beetle
   word: escarabajo
   gender: m
@@ -14991,9 +14901,10 @@
   forms:
     sg: barniz
     pl: barnices
+  mass: true
   lines: ["un {líquido:liquid} que la gente {pone:put} sobre la {madera:wood}, cuando está {seco:dry}, la {madera:wood} está {dura:hard} y {brillante:bright}"]
-  what: un barniz
-  about: los barnices
+  what: el barniz
+  about: el barniz
 - id: confuse
   word: confundir
   forms:
@@ -15009,8 +14920,8 @@
     sg: desesperación
   mass: true
   lines: [lo que alguien siente cuando piensa que no puede pasar nada bueno]
-  what: una desesperación
-  about: las desesperación
+  what: la desesperación
+  about: la desesperación
 - id: disadvantage
   word: desventaja
   gender: f
@@ -15020,6 +14931,14 @@
   lines: ["algo malo para alguien, por eso, es más {difícil:difficult} para esta persona hacer algo"]
   what: una desventaja
   about: las desventajas
+- id: prime
+  word: de primer orden
+  forms:
+    m.sg: de primer orden
+    f.sg: de primer orden
+    m.pl: de primer orden
+    f.pl: de primer orden
+    base: de primer orden
 - id: inclination
   word: inclinación
   gender: f
@@ -15061,8 +14980,8 @@
     sg: humedad
   mass: true
   lines: ["un poco de {agua:water} en el {aire:air} o en algo"]
-  what: una humedad
-  about: las humedad
+  what: la humedad
+  about: la humedad
 - id: fond
   word: encariñado
   forms:
@@ -15128,8 +15047,8 @@
     sg: tratamiento
     pl: tratamientos
   mass: true
-  what: un tratamiento
-  about: los tratamientos
+  what: el tratamiento
+  about: el tratamiento
 - id: leisure
   word: ocio
   gender: m
@@ -15137,30 +15056,25 @@
     sg: ocio
   mass: true
   lines: ["tiempo cuando alguien no {trabaja:work} y puede hacer lo que quiere"]
-  what: un ocio
-  about: los ocio
+  what: el ocio
+  about: el ocio
 - id: feather
   word: pluma
   gender: f
   forms:
     sg: pluma
     pl: plumas
+  lines: ["una de las muchas partes {blandas:soft} que {cubren:cover} el cuerpo de un {pájaro:bird}"]
   what: una pluma
   about: las plumas
-- id: bird
-  word: pájaro
-  gender: m
-  forms:
-    sg: pájaro
-    pl: pájaros
 - id: phosphorus
   word: fósforo
   gender: m
   forms:
     sg: fósforo
   mass: true
-  what: un fósforo
-  about: los fósforo
+  what: el fósforo
+  about: el fósforo
 - id: brace
   word: refuerzo
   gender: m
@@ -15185,8 +15099,8 @@
     sg: reducción
     pl: reducciones
   mass: true
-  what: una reducción
-  about: las reducciones
+  what: la reducción
+  about: la reducción
 - id: management
   word: gestión
   gender: f
@@ -15194,8 +15108,8 @@
     sg: gestión
     pl: gestiones
   mass: true
-  what: una gestión
-  about: las gestiones
+  what: la gestión
+  about: la gestión
 - id: manage
   word: dirigir
   forms:
@@ -15244,8 +15158,8 @@
     sg: separación
     pl: separaciones
   mass: true
-  what: una separación
-  about: las separaciones
+  what: la separación
+  about: la separación
 - id: bestow
   word: otorgar
   forms:
@@ -15300,7 +15214,6 @@
   forms:
     sg: espinoso
     pl: espinosos
-  mass: true
   what: un espinoso
   about: los espinosos
 - id: pivot
@@ -15434,9 +15347,10 @@
   forms:
     sg: depresión
     pl: depresiones
+  mass: true
   lines: ["un {estado:state} en el que alguien se siente muy {triste:sad} durante mucho tiempo y no quiere hacer cosas"]
-  what: una depresión
-  about: las depresiones
+  what: la depresión
+  about: la depresión
 - id: eagle
   word: águila
   gender: f
@@ -15445,8 +15359,16 @@
     pl: águilas
     el.f.sg: el
     un.f.sg: un
-  what: una águila
+  what: un águila
   about: las águilas
+- id: bird
+  word: pájaro
+  gender: f
+  forms:
+    sg: ave
+    pl: aves
+    el.f.sg: el
+    un.f.sg: un
 - id: hesitate
   word: vacilar
   forms:
@@ -15478,9 +15400,10 @@
   forms:
     sg: horror
     pl: horrores
+  mass: true
   lines: ["lo que alguien siente cuando ve u oye algo muy malo, y {tiene mucho miedo:afraid}"]
-  what: un horror
-  about: los horrores
+  what: el horror
+  about: el horror
 - id: sample
   word: muestra
   gender: f
@@ -15514,7 +15437,6 @@
   forms:
     sg: yunque
     pl: yunques
-  mass: true
   lines: ["un {bloque:block} {pesado:heavy} de {hierro:iron}, la gente {pone:put} {metal} {caliente:hot} sobre él y lo {golpea:hit} con un {martillo:hammer}"]
   what: un yunque
   about: los yunques
@@ -15533,9 +15455,10 @@
   forms:
     sg: trueno
     pl: truenos
+  mass: true
   lines: ["el {sonido:sound} muy {fuerte:loud} que la gente oye desde el {cielo:sky} en una {tormenta:storm}"]
-  what: un trueno
-  about: los truenos
+  what: el trueno
+  about: el trueno
 - id: arrest
   word: arrestar
   forms:
@@ -15550,7 +15473,7 @@
   forms:
     sg: compromiso
     pl: compromisos
-  lines: ["cuando dos personas se {prometen:promise} la una a la otra que se {casarán:marry}"]
+  lines: ["cuando dos personas se {prometen:promise} que se {casarán:marry}"]
   what: un compromiso
   about: los compromisos
 - id: technical
@@ -15568,7 +15491,6 @@
   forms:
     sg: estómago
     pl: estómagos
-  mass: true
   lines: ["la parte dentro del cuerpo donde está la {comida:food} después de que alguien la {come:eat}"]
   what: un estómago
   about: los estómagos
@@ -15579,8 +15501,9 @@
     sg: techo de paja
     pl: techos de paja
   mass: true
-  what: un techo de paja
-  about: los techos de paja
+  lines: ["{paja:straw} o {juncos:reed} que la gente {pone:put} sobre un {tejado:roof} para {cubrirlo:cover}"]
+  what: el techo de paja
+  about: el techo de paja
 - id: intelligible
   word: inteligible
   forms:
@@ -15672,8 +15595,8 @@
     sg: clemencia
   mass: true
   lines: ["alguien puede {castigar:punish} a otra persona o {hacerle daño:harm} y no lo hace, porque {compadece:sorry} a esta otra persona"]
-  what: una clemencia
-  about: las clemencia
+  what: la clemencia
+  about: la clemencia
 - id: miserable
   word: desdichado
   forms:
@@ -15696,7 +15619,7 @@
   forms:
     sg: cajón
     pl: cajones
-  lines: ["una {caja:box} dentro de una {mesa:table} o de otro {mueble:furniture}, alguien puede {sacarla:pull} hacia fuera y {empujarla:push} hacia dentro"]
+  lines: ["una {caja:box} dentro de una {mesa:table} o de otro {mueble:furniture}, alguien puede {tirar de:pull} ella hacia fuera y {empujarla:push} hacia dentro"]
   what: un cajón
   about: los cajones
 - id: transparent
@@ -15741,8 +15664,8 @@
     sg: trigo
   mass: true
   lines: ["una {planta:plant} que la gente {cultiva:grow} en los {campos:field}", "la gente {hace:make} {pan:bread} con sus {semillas:seed}"]
-  what: un trigo
-  about: los trigo
+  what: el trigo
+  about: el trigo
 - id: irregular
   word: irregular
   forms:
@@ -15819,7 +15742,6 @@
   forms:
     sg: espectro
     pl: espectros
-  mass: true
   lines: ["los {colores:color} que hay en la {luz:light} {blanca:white}, como la gente los ve uno después de otro"]
   what: un espectro
   about: los espectros
@@ -15846,7 +15768,6 @@
   forms:
     sg: índice
     pl: índices
-  mass: true
   lines: ["una parte de un {libro:book} después de todas las otras partes", "dice palabras del {libro:book}, una después de otra, y en qué {páginas:page} la gente puede {encontrarlas:find}"]
   what: un índice
   about: los índices
@@ -15914,16 +15835,16 @@
     sg: fisiología
   mass: true
   lines: ["la {ciencia:science} sobre cómo {funcionan:work} las partes de los cuerpos que viven"]
-  what: una fisiología
-  about: las fisiología
+  what: la fisiología
+  about: la fisiología
 - id: poverty
   word: pobreza
   gender: f
   forms:
     sg: pobreza
   mass: true
-  what: una pobreza
-  about: las pobreza
+  what: la pobreza
+  about: la pobreza
 - id: factory
   word: fábrica
   gender: f
@@ -15938,9 +15859,10 @@
   forms:
     sg: duelo
     pl: duelos
+  mass: true
   lines: ["lo que alguien siente durante mucho tiempo después de que muera alguien a quien {ama:love}", esta persona siente algo muy malo]
-  what: un duelo
-  about: los duelos
+  what: el duelo
+  about: el duelo
 - id: encounter
   word: toparse con
   forms:
@@ -15974,8 +15896,8 @@
     sg: herencia
     pl: herencias
   mass: true
-  what: una herencia
-  about: las herencias
+  what: la herencia
+  about: la herencia
 - id: photograph
   word: fotografía
   gender: f
@@ -16011,8 +15933,8 @@
     pl: administraciones
   mass: true
   lines: ["lo que hace la gente cuando {dirige:manage} el {trabajo:work} de un {gobierno:government} o de una {organización:organization}"]
-  what: una administración
-  about: las administraciones
+  what: la administración
+  about: la administración
 - id: grammatical
   word: gramatical
   forms:
@@ -16031,9 +15953,9 @@
     3sg.sub: ejecuta
   lines: ["alguien hace algo como dijo otra persona, o como dice un {plan}"]
 - id: successfully
-  word: con éxito
+  word: exitosamente
   forms:
-    base: con éxito
+    base: exitosamente
 - id: triumph
   word: triunfo
   gender: m
@@ -16065,15 +15987,14 @@
     sg: mantenimiento
     pl: mantenimientos
   mass: true
-  what: un mantenimiento
-  about: los mantenimientos
+  what: el mantenimiento
+  about: el mantenimiento
 - id: hero
   word: héroe
   gender: m
   forms:
     sg: héroe
     pl: héroes
-  mass: true
   lines: ["alguien que hizo algo muy bueno que otras personas {tenían miedo:afraid} de hacer", mucha gente piensa cosas muy buenas sobre esta persona]
   what: un héroe
   about: los héroes
@@ -16083,15 +16004,14 @@
   forms:
     sg: caucho
   mass: true
-  what: un caucho
-  about: los caucho
+  what: el caucho
+  about: el caucho
 - id: phenomenon
   word: fenómeno
   gender: m
   forms:
     sg: fenómeno
     pl: fenómenos
-  mass: true
   lines: ["algo que pasa, la gente puede verlo o saber sobre esto"]
   what: un fenómeno
   about: los fenómenos
@@ -16143,8 +16063,8 @@
     sg: concordia
   mass: true
   lines: ["cuando las personas o las cosas son iguales en lo que piensan, quieren o hacen"]
-  what: una concordia
-  about: las concordia
+  what: la concordia
+  about: la concordia
 - id: sod
   word: tepe
   gender: m
@@ -16153,8 +16073,8 @@
     pl: tepes
   mass: true
   lines: ["la parte de la {tierra:ground} cerca de su {superficie:surface}, con {hierba:grass} que {crece:grow} en ella"]
-  what: un tepe
-  about: los tepes
+  what: el tepe
+  about: el tepe
 - id: mould
   word: molde
   gender: m
@@ -16172,8 +16092,8 @@
     pl: alivios
   mass: true
   lines: ["lo que alguien siente cuando algo malo {termina:stop}, o cuando algo malo que pensaba que pasaría no pasa"]
-  what: un alivio
-  about: los alivios
+  what: el alivio
+  about: el alivio
 - id: fulfil
   word: cumplir
   forms:
@@ -16270,7 +16190,6 @@
   forms:
     sg: resto
     pl: restos
-  mass: true
   lines: ["la parte de algo que {queda:remain} después de que alguien {cogió:take} otras partes"]
   what: un resto
   about: los restos
@@ -16306,6 +16225,15 @@
     3pl: comprimen
     3sg.sub: comprime
   lines: ["alguien {presiona:press} algo por todos los lados, y por eso es más pequeño que antes"]
+- id: defect
+  word: desperfecto
+  gender: m
+  forms:
+    sg: desperfecto
+    pl: desperfectos
+  lines: ["algo malo en una cosa, por eso esta cosa no es tan buena como puede ser"]
+  what: un desperfecto
+  about: los desperfectos
 - id: membrane
   word: membrana
   gender: f
@@ -16592,6 +16520,7 @@
   forms:
     sg: entrada
     pl: entradas
+  lines: ["una {puerta:door} o una {abertura:opening} por donde la gente {entra:enter} en un {edificio:building} o en una {habitación:room}"]
   what: una entrada
   about: las entradas
 - id: prey
@@ -16600,9 +16529,10 @@
   forms:
     sg: presa
     pl: presas
+  mass: true
   lines: ["un {animal:animal} que otro {animal:animal} {caza:hunt} y {come:eat}"]
-  what: una presa
-  about: las presas
+  what: la presa
+  about: la presa
 - id: strawberry
   word: fresa
   gender: f
@@ -16651,8 +16581,8 @@
     sg: abundancia
     pl: abundancias
   mass: true
-  what: una abundancia
-  about: las abundancias
+  what: la abundancia
+  about: la abundancia
 - id: horrible
   word: horrible
   forms:
@@ -16756,8 +16686,8 @@
     pl: duraciones
   mass: true
   lines: ["durante cuánto tiempo pasa algo, desde el momento en que {empieza:begin} al momento en que {deja de pasar:stop}"]
-  what: una duración
-  about: las duraciones
+  what: la duración
+  about: la duración
 - id: patient
   word: paciente
   forms:
@@ -16827,8 +16757,8 @@
     pl: cohesiones
   mass: true
   lines: ["cuando las partes pequeñas de algo {se pegan:stick} unas a otras"]
-  what: una cohesión
-  about: las cohesiones
+  what: la cohesión
+  about: la cohesión
 - id: threaten
   word: amenazar
   forms:
@@ -16838,9 +16768,9 @@
     3sg.sub: amenaza
   lines: [alguien le dice a otra persona que esta persona le hará algo malo a esta otra persona]
 - id: beautifully
-  word: bellamente
+  word: hermosamente
   forms:
-    base: bellamente
+    base: hermosamente
 - id: earnest
   word: serio
   forms:
@@ -16952,7 +16882,6 @@
   forms:
     sg: mínimo
     pl: mínimos
-  mass: true
   lines: ["lo poco que puede haber de algo, no puede haber {menos:less} que esto"]
   what: un mínimo
   about: los mínimos
@@ -16962,9 +16891,10 @@
   forms:
     sg: gloria
     pl: glorias
+  mass: true
   lines: ["muchísimas personas saben de las cosas muy buenas que hizo alguien, y {elogian:praise} a esta persona"]
-  what: una gloria
-  about: las glorias
+  what: la gloria
+  about: la gloria
 - id: ethics
   word: ética
   gender: f
@@ -16973,8 +16903,8 @@
     pl: éticas
   mass: true
   lines: [lo que la gente piensa sobre qué es bueno hacer y qué es malo hacer]
-  what: una ética
-  about: las éticas
+  what: la ética
+  about: la ética
 - id: park
   word: parque
   gender: m
@@ -17015,8 +16945,9 @@
   forms:
     sg: excelencia
     pl: excelencias
-  what: una excelencia
-  about: las excelencias
+  mass: true
+  what: la excelencia
+  about: la excelencia
 - id: run
   word: correr
   forms:
@@ -17100,8 +17031,8 @@
     sg: expansión
     pl: expansiones
   mass: true
-  what: una expansión
-  about: las expansiones
+  what: la expansión
+  about: la expansión
 - id: blast
   word: ráfaga
   gender: f
@@ -17142,8 +17073,9 @@
   forms:
     sg: mármol
     pl: mármoles
-  what: un mármol
-  about: los mármoles
+  mass: true
+  what: el mármol
+  about: el mármol
 - id: strive
   word: afanarse
   forms:
@@ -17244,8 +17176,8 @@
     pl: políticas
   mass: true
   lines: ["lo que hace la gente cuando quiere {gobernar:govern} un {país:country}, o decir lo que hace su {gobierno:government}"]
-  what: una política
-  about: las políticas
+  what: la política
+  about: la política
 - id: kindly
   word: amablemente
   forms:
@@ -17271,8 +17203,8 @@
     sg: ochenta
   mass: true
   lines: ["el {número:number} de cosas cuando hay {cuarenta:forty} cosas y otras {cuarenta:forty} cosas"]
-  what: un ochenta
-  about: los ochenta
+  what: el ochenta
+  about: el ochenta
 - id: tender
   word: tierno
   forms:
@@ -17364,7 +17296,7 @@
   forms:
     sg: esencia
     pl: esencias
-  lines: ["la parte {más:most} {importante:important} de lo que es algo", "si algo no lo {tiene:have}, no es este algo"]
+  lines: ["la parte {más:most} {importante:important} de lo que es algo", "si algo no la {tiene:have}, no es esta cosa"]
   what: una esencia
   about: las esencias
 - id: prayer
@@ -17435,16 +17367,17 @@
     pl: consejos
   mass: true
   lines: [lo que alguien le dice a otra persona sobre lo que es bueno hacer]
-  what: un consejo
-  about: los consejos
+  what: el consejo
+  about: el consejo
 - id: anticipation
   word: anticipación
   gender: f
   forms:
     sg: anticipación
     pl: anticipaciones
-  what: una anticipación
-  about: las anticipaciones
+  mass: true
+  what: la anticipación
+  about: la anticipación
 - id: different
   word: diferente
   forms:
@@ -17478,8 +17411,8 @@
     pl: lacas
   mass: true
   lines: ["un {barniz:varnish} de un tipo, la gente lo {hace:make} con una {sustancia:stuff} que {hacen:make} unos {insectos:insect} pequeños"]
-  what: una laca
-  about: las lacas
+  what: la laca
+  about: la laca
 - id: visual
   word: visual
   forms:
@@ -17503,9 +17436,9 @@
   forms:
     base: últimamente
 - id: somehow
-  word: de alguna manera
+  word: de algún modo
   forms:
-    base: de alguna manera
+    base: de algún modo
   lines: ["de alguna manera, alguien no sabe cómo"]
 - id: ordinarily
   word: ordinariamente
@@ -17559,23 +17492,17 @@
     sg: admiración
     pl: admiraciones
   mass: true
-  what: una admiración
-  about: las admiraciones
+  what: la admiración
+  about: la admiración
 - id: apology
   word: disculpa
   gender: f
   forms:
     sg: disculpa
     pl: disculpas
+  lines: ["lo que alguien dice cuando {se disculpa:apologize}"]
   what: una disculpa
   about: las disculpas
-- id: apologize
-  word: disculparse
-  forms:
-    inf: disculparse
-    3sg: se disculpa
-    3pl: se disculpan
-    3sg.sub: se disculpa
 - id: considerably
   word: considerablemente
   forms:
@@ -17597,8 +17524,8 @@
     sg: conservación
     pl: conservaciones
   mass: true
-  what: una conservación
-  about: las conservaciones
+  what: la conservación
+  about: la conservación
 - id: seventy
   word: setenta
   gender: m
@@ -17606,8 +17533,8 @@
     sg: setenta
   mass: true
   lines: ["el {número:number} que alguien {obtiene:get} cuando le {suma:add} {veinte:twenty} a {cincuenta:fifty}"]
-  what: un setenta
-  about: los setenta
+  what: el setenta
+  about: el setenta
 - id: gale
   word: vendaval
   gender: m
@@ -17646,7 +17573,6 @@
   forms:
     sg: máximo
     pl: máximos
-  mass: true
   lines: ["lo {más:most} que puede haber de algo"]
   what: un máximo
   about: los máximos
@@ -17667,8 +17593,8 @@
     pl: lógicas
   mass: true
   lines: ["una manera de pensar: si alguien sabe que algunas cosas son verdad, por esto puede saber que otras cosas son verdad"]
-  what: una lógica
-  about: las lógicas
+  what: la lógica
+  about: la lógica
 - id: marine
   word: marino
   forms:
@@ -17711,8 +17637,8 @@
     pl: vergüenzas
   mass: true
   lines: ["lo que siente alguien cuando está {avergonzado:ashamed}"]
-  what: una vergüenza
-  about: las vergüenzas
+  what: la vergüenza
+  about: la vergüenza
 - id: absent
   word: ausente
   forms:
@@ -17805,8 +17731,8 @@
     sg: sureste
   mass: true
   lines: ["el lado {entre:between} el {sur:south} y el {este:east}"]
-  what: un sureste
-  about: los sureste
+  what: el sureste
+  about: el sureste
 - id: patch
   word: parche
   gender: m
@@ -17831,9 +17757,10 @@
   forms:
     sg: compensación
     pl: compensaciones
+  mass: true
   lines: ["{dinero:money} u otra cosa que alguien {recibe:get} porque {perdió:lose} algo o porque le pasó algo malo"]
-  what: una compensación
-  about: las compensaciones
+  what: la compensación
+  about: la compensación
 - id: delay
   word: retraso
   gender: m
@@ -17859,8 +17786,8 @@
     pl: imaginerías
   mass: true
   lines: ["{imágenes:picture} que la gente ve en la {mente:mind} cuando {lee:read} u oye algunas palabras"]
-  what: una imaginería
-  about: las imaginerías
+  what: la imaginería
+  about: la imaginería
 - id: holy
   word: santo
   forms:
@@ -17878,8 +17805,8 @@
     pl: psicologías
   mass: true
   lines: ["la {ciencia:science} sobre la {mente:mind} y sobre las {razones:reason} por las que la gente hace lo que hace"]
-  what: una psicología
-  about: las psicologías
+  what: la psicología
+  about: la psicología
 - id: breast
   word: pecho
   gender: m
@@ -17895,9 +17822,10 @@
   forms:
     sg: daño
     pl: daños
+  mass: true
   lines: ["algo malo que le pasa a una cosa, después de esto la cosa no es tan buena como era antes"]
-  what: un daño
-  about: los daños
+  what: el daño
+  about: el daño
 - id: prior
   word: previo
   forms:
@@ -17974,7 +17902,7 @@
   forms:
     sg: explosión
     pl: explosiones
-  lines: ["algo {estalla:burst} en un momento con un {ruido:noise} muy {fuerte:loud}", "las cosas cerca de esto se mueven muy {rápido:fast}"]
+  lines: ["algo {estalla:burst} en un momento con un {ruido:noise} muy {fuerte:loud}", "las cosas que están cerca se mueven muy {rápido:fast}"]
   what: una explosión
   about: las explosiones
 - id: peasant
@@ -18016,12 +17944,7 @@
     3sg: cena
     3pl: cenan
     3sg.sub: cena
-- id: dinner
-  word: cena
-  gender: f
-  forms:
-    sg: cena
-    pl: cenas
+  lines: ["alguien {come:eat} la {cena:dinner}"]
 - id: messenger
   word: mensajero
   gender: m
@@ -18046,9 +17969,10 @@
   forms:
     sg: comportamiento
     pl: comportamientos
+  mass: true
   lines: ["la manera en que alguien hace las cosas, cómo es esta persona con otras personas"]
-  what: un comportamiento
-  about: los comportamientos
+  what: el comportamiento
+  about: el comportamiento
 - id: aristocratic
   word: aristocrático
   forms:
@@ -18064,9 +17988,10 @@
   forms:
     sg: alcohol
     pl: alcoholes
+  mass: true
   lines: ["un {líquido:liquid} como el {agua:water}, está en el {vino:wine}", "las personas que {beben:drink} mucho de esto no pueden pensar bien"]
-  what: un alcohol
-  about: los alcoholes
+  what: el alcohol
+  about: el alcohol
 - id: excuse
   word: excusa
   gender: f
@@ -18136,7 +18061,6 @@
   forms:
     sg: hipótesis
     pl: hipótesis
-  mass: true
   lines: ["una {idea:idea} sobre lo que {causa:cause} que algo pase", "la gente piensa que puede ser verdad y quiere {comprobarla:test}"]
   what: una hipótesis
   about: las hipótesis
@@ -18199,9 +18123,10 @@
   forms:
     sg: faena
     pl: faenas
+  mass: true
   lines: ["muchísimo {trabajo:work} que alguien hace durante mucho tiempo", "esta persona está muy {cansada:tired} después de esto"]
-  what: una faena
-  about: las faenas
+  what: la faena
+  about: la faena
 - id: extinct
   word: extinto
   forms:
@@ -18227,8 +18152,8 @@
     pl: cafés
   mass: true
   lines: ["un {líquido:liquid} {oscuro:dark} y {amargo:bitter} que la gente {bebe:drink} {caliente:hot}", "la gente lo {hace:make} con las {semillas:seed} de una {planta:plant}"]
-  what: un café
-  about: los cafés
+  what: el café
+  about: el café
 - id: explore
   word: explorar
   forms:
@@ -18260,7 +18185,6 @@
   forms:
     sg: operario
     pl: operarios
-  mass: true
   lines: ["un {hombre:man} que {trabaja:work} con las {manos:hand}, {a menudo:often} con {herramientas:tool}"]
   what: un operario
   about: los operarios
@@ -18303,8 +18227,9 @@
   forms:
     sg: insensatez
     pl: insensateces
-  what: una insensatez
-  about: las insensateces
+  mass: true
+  what: la insensatez
+  about: la insensatez
 - id: interaction
   word: interacción
   gender: f
@@ -18360,8 +18285,8 @@
     pl: competiciones
   mass: true
   lines: ["algunas personas quieren todas {ganar:win} lo mismo, {solamente:only} una de ellas puede {ganarlo:win}"]
-  what: una competición
-  about: las competiciones
+  what: la competición
+  about: la competición
 - id: convention
   word: convención
   gender: f
@@ -18430,8 +18355,8 @@
     pl: infancias
   mass: true
   lines: ["el tiempo de la {vida:life} de alguien cuando esta persona es un {niño:child}"]
-  what: una infancia
-  about: las infancias
+  what: la infancia
+  about: la infancia
 - id: anxiety
   word: ansiedad
   gender: f
@@ -18473,9 +18398,10 @@
   forms:
     sg: dignidad
     pl: dignidades
+  mass: true
   lines: ["cómo es alguien cuando otras personas lo {respetan:respect} por cómo hace las cosas"]
-  what: una dignidad
-  about: las dignidades
+  what: la dignidad
+  about: la dignidad
 - id: voluntary
   word: voluntario
   forms:
@@ -18527,8 +18453,8 @@
     sg: interferencia
     pl: interferencias
   mass: true
-  what: una interferencia
-  about: las interferencias
+  what: la interferencia
+  about: la interferencia
 - id: desk
   word: escritorio
   gender: m
@@ -18566,7 +18492,7 @@
   forms:
     sg: meridiano
     pl: meridianos
-  lines: ["una {línea:line} que la gente {imagina:imagine} sobre la {Tierra:earth}", "{va:go} desde el {polo:pole} {norte:north} al {polo:pole} {sur:south}"]
+  lines: ["una {línea:line} que la gente {imagina:imagine} sobre la {Tierra:earth}", "{va:go} del {polo:pole} {norte:north} al {polo:pole} {sur:south}"]
   what: un meridiano
   about: los meridianos
 - id: ancestor
@@ -18636,9 +18562,10 @@
   forms:
     sg: odio
     pl: odios
+  mass: true
   lines: ["lo que siente alguien cuando {odia:hate} a alguien o algo"]
-  what: un odio
-  about: los odios
+  what: el odio
+  about: el odio
 - id: reactant
   word: reactivo
   gender: m
@@ -18656,8 +18583,8 @@
     pl: biologías
   mass: true
   lines: ["la {ciencia:science} sobre las cosas que viven"]
-  what: una biología
-  about: las biologías
+  what: la biología
+  about: la biología
 - id: printer
   word: impresora
   gender: f
@@ -18916,8 +18843,8 @@
     pl: luces solares
   mass: true
   lines: ["la {luz:light} del {sol:sun}"]
-  what: una luz solar
-  about: las luces solares
+  what: la luz solar
+  about: la luz solar
 - id: warmth
   word: calidez
   gender: f
@@ -18925,8 +18852,8 @@
     sg: calidez
     pl: calideces
   mass: true
-  what: una calidez
-  about: las calideces
+  what: la calidez
+  about: la calidez
 - id: warm
   word: cálido
   forms:
@@ -18949,7 +18876,6 @@
   forms:
     sg: estímulo
     pl: estímulos
-  mass: true
   lines: ["algo que le pasa a algo vivo y {causa:cause} que haga algo"]
   what: un estímulo
   about: los estímulos
@@ -19009,8 +18935,8 @@
     sg: pólvora
     pl: pólvoras
   mass: true
-  what: una pólvora
-  about: las pólvoras
+  what: la pólvora
+  about: la pólvora
 - id: perpendicular
   word: perpendicular
   forms:
@@ -19044,15 +18970,14 @@
     sg: reconocimiento
     pl: reconocimientos
   mass: true
-  what: un reconocimiento
-  about: los reconocimientos
+  what: el reconocimiento
+  about: el reconocimiento
 - id: cam
   word: leva
   gender: f
   forms:
     sg: leva
     pl: levas
-  mass: true
   lines: ["una parte de una {rueda:wheel} o de un {eje:shaft} de una {máquina:machine}", "cuando {gira:revolve}, mueve otra parte hacia un lado y después hacia el otro lado"]
   what: una leva
   about: las levas
@@ -19086,17 +19011,18 @@
     pl: violencias
   mass: true
   lines: ["alguien {golpea:hit} a otra persona o hace otras cosas para {hacerle daño:hurt} al cuerpo de esta otra persona"]
-  what: una violencia
-  about: las violencias
+  what: la violencia
+  about: la violencia
 - id: terror
   word: terror
   gender: m
   forms:
     sg: terror
     pl: terrores
+  mass: true
   lines: ["lo que siente alguien cuando {tiene mucho miedo:afraid}"]
-  what: un terror
-  about: los terrores
+  what: el terror
+  about: el terror
 - id: disclose
   word: divulgar
   forms:
@@ -19147,8 +19073,8 @@
     pl: bienestares
   mass: true
   lines: ["lo que es bueno para alguien o para muchas personas, lo bien que viven"]
-  what: un bienestar
-  about: los bienestares
+  what: el bienestar
+  about: el bienestar
 - id: grasshopper
   word: saltamontes
   gender: m
@@ -19193,9 +19119,10 @@
   forms:
     sg: gracia
     pl: gracias
+  mass: true
   lines: ["la manera de alguien que se mueve {fácilmente:easily} y de una manera {hermosa:beautiful}"]
-  what: una gracia
-  about: las gracias
+  what: la gracia
+  about: la gracia
 - id: dawn
   word: amanecer
   gender: m
@@ -19204,8 +19131,8 @@
     pl: amaneceres
   mass: true
   lines: ["el momento de la {mañana:morning} en que {aparece:appear} el {sol:sun} y {se hace:become} la {luz:light}"]
-  what: un amanecer
-  about: los amaneceres
+  what: el amanecer
+  about: el amanecer
 - id: boast
   word: jactarse
   forms:
@@ -19222,8 +19149,8 @@
     pl: esclavitudes
   mass: true
   lines: ["algunas personas dicen que otras personas son de ellas, como cosas, y las {obligan:force} a {trabajar:work}", "estas otras personas no son {libres:free}"]
-  what: una esclavitud
-  about: las esclavitudes
+  what: la esclavitud
+  about: la esclavitud
 - id: ahead
   word: delante
   forms:
@@ -19268,7 +19195,6 @@
   forms:
     sg: inglete
     pl: ingletes
-  mass: true
   lines: ["una {unión:joint} donde dos {trozos:piece} de {madera:wood} se {juntan:meet} en un {ángulo:angle}"]
   what: un inglete
   about: los ingletes
@@ -19278,9 +19204,10 @@
   forms:
     sg: engreimiento
     pl: engreimientos
+  mass: true
   lines: ["alguien piensa cosas muy buenas de sí mismo, más de lo que es verdad"]
-  what: un engreimiento
-  about: los engreimientos
+  what: el engreimiento
+  about: el engreimiento
 - id: neutral
   word: neutral
   forms:
@@ -19289,7 +19216,7 @@
     m.pl: neutrales
     f.pl: neutrales
     base: neutral
-  lines: ["no está del lado de uno de dos {grupos:group} que {luchan:fight} o {no están de acuerdo:disagree}"]
+  lines: ["no está del lado de ninguno de los dos {grupos:group} que {luchan:fight} o {no están de acuerdo:disagree}"]
 - id: trip
   word: excursión
   gender: f
@@ -19404,8 +19331,8 @@
     sg: recepción
     pl: recepciones
   mass: true
-  what: una recepción
-  about: las recepciones
+  what: la recepción
+  about: la recepción
 - id: imaginary
   word: imaginario
   forms:
@@ -19423,8 +19350,8 @@
     pl: tés
   mass: true
   lines: ["un {líquido:liquid} que la gente {bebe:drink} {caliente:hot}", "la gente lo {hace:make} con {agua:water} {caliente:hot} y {hojas:leaf} {secas:dry} de una {planta:plant}"]
-  what: un té
-  about: los tés
+  what: el té
+  about: el té
 - id: agricultural
   word: agrícola
   forms:
@@ -19475,9 +19402,10 @@
   forms:
     sg: ficción
     pl: ficciones
+  mass: true
   lines: ["{historias:story} sobre personas y cosas que alguien {imaginó:imagine}, no pasaron"]
-  what: una ficción
-  about: las ficciones
+  what: la ficción
+  about: la ficción
 - id: rustle
   word: crujir
   forms:
@@ -19529,8 +19457,8 @@
     pl: alcances
   mass: true
   lines: ["todas las cosas sobre las que dice algo una cosa como un {libro:book} o una {ley:law}"]
-  what: un alcance
-  about: los alcances
+  what: el alcance
+  about: el alcance
 - id: ambition
   word: ambición
   gender: f
@@ -19559,8 +19487,8 @@
     un.f.sg: un
   mass: true
   lines: ["lo que siente alguien cuando {tiene hambre:hungry}"]
-  what: una hambre
-  about: las hambres
+  what: el hambre
+  about: el hambre
 - id: dowel
   word: tarugo
   gender: m
@@ -19593,8 +19521,8 @@
     sg: consumo
     pl: consumos
   mass: true
-  what: un consumo
-  about: los consumos
+  what: el consumo
+  about: el consumo
 - id: fertile
   word: fértil
   forms:
@@ -19618,8 +19546,9 @@
   forms:
     sg: escritura
     pl: escrituras
-  what: una escritura
-  about: las escrituras
+  mass: true
+  what: la escritura
+  about: la escritura
 - id: prison
   word: cárcel
   gender: f
@@ -19635,7 +19564,6 @@
   forms:
     sg: capitolio
     pl: capitolios
-  mass: true
   lines: ["un {edificio:building} donde las personas de una {legislatura:legislature} se {reúnen:meet} y {hacen:make} {leyes:law}"]
   what: un capitolio
   about: los capitolios
@@ -19705,8 +19633,8 @@
     sg: ingenio
     pl: ingenios
   mass: true
-  what: un ingenio
-  about: los ingenios
+  what: el ingenio
+  about: el ingenio
 - id: abroad
   word: en el extranjero
   forms:
@@ -19728,17 +19656,18 @@
     pl: envidias
   mass: true
   lines: ["algo malo que siente alguien cuando otra persona {tiene:have} algo bueno", esta persona quiere que esta cosa buena sea de ella]
-  what: una envidia
-  about: las envidias
+  what: la envidia
+  about: la envidia
 - id: geometry
   word: geometría
   gender: f
   forms:
     sg: geometría
     pl: geometrías
+  mass: true
   lines: ["la {ciencia:science} sobre las {líneas:line}, los {ángulos:angle}, las {superficies:surface} y las {formas:shape}"]
-  what: una geometría
-  about: las geometrías
+  what: la geometría
+  about: la geometría
 - id: locality
   word: localidad
   gender: f
@@ -19754,9 +19683,10 @@
   forms:
     sg: coral
     pl: corales
+  mass: true
   lines: ["algo {duro:hard} en el {mar:sea}", "lo {hacen:make} unos {animales:animal} muy pequeños"]
-  what: un coral
-  about: los corales
+  what: el coral
+  about: el coral
 - id: centrosome
   word: centrosoma
   gender: m
@@ -19795,7 +19725,6 @@
   forms:
     sg: guarida
     pl: guaridas
-  mass: true
   lines: ["un lugar donde vive un {animal:animal} {salvaje:wild}, como una {cueva:cave} pequeña"]
   what: una guarida
   about: las guaridas
@@ -19831,8 +19760,7 @@
   forms:
     sg: vídeo
     pl: vídeos
-  mass: true
-  lines: ["{imágenes:picture} que se mueven y {sonidos:sound}", "la gente puede verlo y oírlo en una {pantalla:screen}"]
+  lines: ["{imágenes:picture} que se mueven y {sonidos:sound}", "la gente los puede ver y oír en una {pantalla:screen}"]
   what: un vídeo
   about: los vídeos
 - id: sixteen
@@ -19842,8 +19770,8 @@
     sg: dieciséis
   mass: true
   lines: ["el {número:number} que es uno más que {quince:fifteen}"]
-  what: un dieciséis
-  about: los dieciséis
+  what: el dieciséis
+  about: el dieciséis
 - id: percent
   word: por ciento
   gender: m
@@ -19851,15 +19779,14 @@
     sg: por ciento
   mass: true
   lines: ["una de {cien:hundred} partes de algo"]
-  what: un por ciento
-  about: los por ciento
+  what: el por ciento
+  about: el por ciento
 - id: career
   word: carrera profesional
   gender: f
   forms:
     sg: carrera profesional
     pl: carreras profesionales
-  mass: true
   lines: ["el {trabajo:work} que alguien hace durante mucho tiempo de su {vida:life}"]
   what: una carrera profesional
   about: las carreras profesionales
@@ -19894,6 +19821,7 @@
   forms:
     sg: transmisor
     pl: transmisores
+  lines: ["un {dispositivo:device} que {envía:send} {señales:signal} a lugares lejos de él"]
   what: un transmisor
   about: los transmisores
 - id: lovely
@@ -19944,6 +19872,15 @@
   lines: [alguien siente algo bueno por alguien o por algo, esta persona no quiere estar lejos de ellos]
   what: un apego
   about: los apegos
+- id: claw
+  word: garra
+  gender: f
+  forms:
+    sg: garra
+    pl: garras
+  lines: ["una parte {dura:hard} y {afilada:sharp} al {final:end} de la {pata:foot} de un {animal:animal}"]
+  what: una garra
+  about: las garras
 - id: prosperity
   word: prosperidad
   gender: f
@@ -19952,15 +19889,15 @@
     pl: prosperidades
   mass: true
   lines: ["el {estado:state} de alguien que {tiene:have} mucho {dinero:money} y vive bien"]
-  what: una prosperidad
-  about: las prosperidades
+  what: la prosperidad
+  about: la prosperidad
 - id: incident
   word: incidente
   gender: m
   forms:
     sg: incidente
     pl: incidentes
-  lines: [algo que pasa en un momento y en un lugar, "puede ser algo malo o algo no {usual:usual}"]
+  lines: [algo que pasa en un momento y en un lugar, "puede ser algo malo o algo que no es {usual:usual}"]
   what: un incidente
   about: los incidentes
 - id: tyranny
@@ -19969,9 +19906,10 @@
   forms:
     sg: tiranía
     pl: tiranías
+  mass: true
   lines: ["una persona {gobierna:govern} un {país:country} de una manera muy mala", "la gente de allí no puede {detener:stop} a esta persona"]
-  what: una tiranía
-  about: las tiranías
+  what: la tiranía
+  about: la tiranía
 - id: concave
   word: cóncavo
   forms:
@@ -19996,8 +19934,8 @@
     sg: sosa
     pl: sosas
   mass: true
-  what: una sosa
-  about: las sosas
+  what: la sosa
+  about: la sosa
 - id: authorize
   word: autorizar
   forms:
@@ -20012,8 +19950,9 @@
   forms:
     sg: jabón
     pl: jabones
-  what: un jabón
-  about: los jabones
+  mass: true
+  what: el jabón
+  about: el jabón
 - id: arbor
   word: cenador
   gender: m
@@ -20031,8 +19970,8 @@
     pl: testimonios
   mass: true
   lines: ["lo que alguien dice en un {tribunal:court} sobre lo que vio o sabe"]
-  what: un testimonio
-  about: los testimonios
+  what: el testimonio
+  about: el testimonio
 - id: manager
   word: gerente
   gender: m
@@ -20064,9 +20003,10 @@
   forms:
     sg: vanidad
     pl: vanidades
+  mass: true
   lines: ["el {estado:state} de alguien que piensa muchísimo en lo bueno que es", esta persona quiere que otras personas piensen que es muy buena]
-  what: una vanidad
-  about: las vanidades
+  what: la vanidad
+  about: la vanidad
 - id: cancel
   word: cancelar
   forms:
@@ -20082,8 +20022,8 @@
     sg: disminución
     pl: disminuciones
   mass: true
-  what: una disminución
-  about: las disminuciones
+  what: la disminución
+  about: la disminución
 - id: verification
   word: verificación
   gender: f
@@ -20147,6 +20087,15 @@
     pl: clavijas
   what: una clavija
   about: las clavijas
+- id: supposition
+  word: conjetura
+  gender: f
+  forms:
+    sg: conjetura
+    pl: conjeturas
+  lines: [algo que alguien piensa que es verdad, esta persona no sabe si es verdad]
+  what: una conjetura
+  about: las conjeturas
 - id: transportation
   word: transporte
   gender: m
@@ -20154,8 +20103,8 @@
     sg: transporte
     pl: transportes
   mass: true
-  what: un transporte
-  about: los transportes
+  what: el transporte
+  about: el transporte
 - id: anchor
   word: ancla
   gender: f
@@ -20165,7 +20114,7 @@
     el.f.sg: el
     un.f.sg: un
   lines: ["una cosa {pesada:heavy} de {hierro:iron}, la gente la {tira:drop} desde un {barco:ship} al {agua:water}", "por eso, el {barco:ship} no puede moverse lejos"]
-  what: una ancla
+  what: un ancla
   about: las anclas
 - id: verse
   word: verso
@@ -20173,9 +20122,10 @@
   forms:
     sg: verso
     pl: versos
+  mass: true
   lines: ["{escritura:writing} en {líneas:line} como las palabras de una {canción:song}"]
-  what: un verso
-  about: los versos
+  what: el verso
+  about: el verso
 - id: temptation
   word: tentación
   gender: f
@@ -20201,13 +20151,6 @@
     pl: utensilios
   what: un utensilio
   about: los utensilios
-- id: work
-  word: trabajar
-  forms:
-    inf: trabajar
-    3sg: trabaja
-    3pl: trabajan
-    3sg.sub: trabaja
 - id: renew
   word: renovar
   forms:
@@ -20215,7 +20158,7 @@
     3sg: renueva
     3pl: renuevan
     3sg.sub: renueva
-  lines: ["alguien hace algo {otra vez:again}, o {hace:make} algo {nuevo:new} {otra vez:again}"]
+  lines: ["alguien hace algo {otra vez:again}, o {hace:make} que algo sea {nuevo:new} {otra vez:again}"]
 - id: presume
   word: presumir
   forms:
@@ -20229,9 +20172,10 @@
   forms:
     sg: razonamiento
     pl: razonamientos
+  mass: true
   lines: [pensar en cosas una después de otra para saber qué es verdad]
-  what: un razonamiento
-  about: los razonamientos
+  what: el razonamiento
+  about: el razonamiento
 - id: meanwhile
   word: mientras tanto
   forms:
@@ -20243,6 +20187,7 @@
   forms:
     sg: microscopio
     pl: microscopios
+  lines: ["un {dispositivo:device} con {lentes:lens}", "con él, la gente puede ver cosas tan pequeñas que no las puede ver de otra manera"]
   what: un microscopio
   about: los microscopios
 - id: occasional
@@ -20337,7 +20282,6 @@
   forms:
     sg: época
     pl: épocas
-  mass: true
   what: una época
   about: las épocas
 - id: translate
@@ -20421,6 +20365,10 @@
   lines: ["algo que no es {usual:usual}, que puede ser {peligroso:dangerous}, y que le pasa a alguien"]
   what: una aventura
   about: las aventuras
+- id: silently
+  word: calladamente
+  forms:
+    base: calladamente
 - id: lateral
   word: lateral
   forms:
@@ -20481,8 +20429,8 @@
     pl: ingresos
   mass: true
   lines: ["el {dinero:money} que alguien {recibe:get} por su {trabajo:work} o por otras cosas durante algún tiempo"]
-  what: un ingreso
-  about: los ingresos
+  what: el ingreso
+  about: el ingreso
 - id: latitude
   word: latitud
   gender: f
@@ -20561,8 +20509,8 @@
     pl: individualidades
   mass: true
   lines: [todas las cosas de una persona que no son como las de otras personas]
-  what: una individualidad
-  about: las individualidades
+  what: la individualidad
+  about: la individualidad
 - id: providence
   word: providencia
   gender: f
@@ -20571,8 +20519,8 @@
     pl: providencias
   mass: true
   lines: ["el {cuidado:care} de un {dios:god} por todas las personas y todas las cosas"]
-  what: una providencia
-  about: las providencias
+  what: la providencia
+  about: la providencia
 - id: constituent
   word: constituyente
   gender: m
@@ -20603,8 +20551,8 @@
     pl: ecuadores
   mass: true
   lines: ["una {línea:line} {imaginaria:imaginary} {alrededor:around} del {medio:middle} de la {Tierra:earth}", "está tan lejos del {norte:north} como del {sur:south}"]
-  what: un ecuador
-  about: los ecuadores
+  what: el ecuador
+  about: el ecuador
 - id: consult
   word: consultar
   forms:
@@ -20620,8 +20568,8 @@
     sg: eficiencia
     pl: eficiencias
   mass: true
-  what: una eficiencia
-  about: las eficiencias
+  what: la eficiencia
+  about: la eficiencia
 - id: satisfactorily
   word: satisfactoriamente
   forms:
@@ -20779,8 +20727,8 @@
     sg: partida
     pl: partidas
   mass: true
-  what: una partida
-  about: las partidas
+  what: la partida
+  about: la partida
 - id: imperfection
   word: imperfección
   gender: f
@@ -20820,7 +20768,6 @@
   forms:
     sg: eco
     pl: ecos
-  mass: true
   lines: ["un {sonido:sound} que alguien oye {otra vez:again} porque {volvió:come_back} desde un {muro:wall} o una {colina:hill}"]
   what: un eco
   about: los ecos
@@ -20831,8 +20778,8 @@
     sg: dieciocho
   mass: true
   lines: ["el {número:number} que es dos más que {dieciséis:sixteen}"]
-  what: un dieciocho
-  about: los dieciocho
+  what: el dieciocho
+  about: el dieciocho
 - id: pike
   word: lucio
   gender: m
@@ -20856,7 +20803,6 @@
   forms:
     sg: zócalo
     pl: zócalos
-  mass: true
   what: un zócalo
   about: los zócalos
 - id: fountain
@@ -20891,15 +20837,15 @@
     3sg.sub: interviene
   lines: ["alguien {se pone:come} {entre:between} dos personas o cosas para {detener:stop} o {cambiar:change} lo que pasa"]
 - id: furniture
-  word: mueble
+  word: mobiliario
   gender: m
   forms:
-    sg: mueble
-    pl: muebles
+    sg: mobiliario
+    pl: mobiliarios
   mass: true
   lines: ["cosas como {mesas:table}, {sillas:chair} y {camas:bed} de una {casa:home}"]
-  what: un mueble
-  about: los muebles
+  what: el mobiliario
+  about: el mobiliario
 - id: heavily
   word: pesadamente
   forms:
@@ -20927,8 +20873,8 @@
     sg: fama
     pl: famas
   mass: true
-  what: una fama
-  about: las famas
+  what: la fama
+  about: la fama
 - id: arbitrary
   word: arbitrario
   forms:
@@ -20953,8 +20899,8 @@
     sg: ejecución
     pl: ejecuciones
   mass: true
-  what: una ejecución
-  about: las ejecuciones
+  what: la ejecución
+  about: la ejecución
 - id: precious
   word: precioso
   forms:
@@ -21111,7 +21057,7 @@
     m.pl: esbeltos
     f.pl: esbeltas
     base: esbelto
-  lines: ["{delgado:thin} y {alto:tall}, y es bueno verlo"]
+  lines: ["{delgado:thin} de una manera que se ve bien"]
 - id: withdraw
   word: retirarse
   forms:
@@ -21197,9 +21143,10 @@
   forms:
     sg: uso
     pl: usos
+  mass: true
   lines: ["la manera en que la gente {usa:instrument} algo, o una palabra"]
-  what: un uso
-  about: los usos
+  what: el uso
+  about: el uso
 - id: invitation
   word: invitación
   gender: f
@@ -21229,7 +21176,7 @@
   forms:
     sg: tratado
     pl: tratados
-  lines: ["un {escrito:writing} {largo:long} sobre un {tema:subject}"]
+  lines: ["un {texto:text} {largo:long} sobre un {tema:subject}"]
   what: un tratado
   about: los tratados
 - id: nasty
@@ -21249,8 +21196,8 @@
     pl: paciencias
   mass: true
   lines: ["alguien puede {esperar:wait} durante mucho tiempo, o sentir algo malo durante mucho tiempo, y no estar {enfadado:angry}"]
-  what: una paciencia
-  about: las paciencias
+  what: la paciencia
+  about: la paciencia
 - id: revenge
   word: venganza
   gender: f
@@ -21259,8 +21206,8 @@
     pl: venganzas
   mass: true
   lines: [algo malo que alguien le hace a otra persona porque esta otra persona le hizo algo malo antes]
-  what: una venganza
-  about: las venganzas
+  what: la venganza
+  about: la venganza
 - id: disappoint
   word: decepcionar
   forms:
@@ -21392,8 +21339,9 @@
   forms:
     sg: diversidad
     pl: diversidades
-  what: una diversidad
-  about: las diversidades
+  mass: true
+  what: la diversidad
+  about: la diversidad
 - id: inspection
   word: inspección
   gender: f
@@ -21402,8 +21350,8 @@
     pl: inspecciones
   mass: true
   lines: ["alguien {mira:look} algo {con cuidado:carefully} para {revisar:check} si es bueno"]
-  what: una inspección
-  about: las inspecciones
+  what: la inspección
+  about: la inspección
 - id: abound
   word: abundar
   forms:
@@ -21420,8 +21368,8 @@
     pl: aprobaciones
   mass: true
   lines: [alguien dice o piensa que algo que hizo alguien es bueno]
-  what: una aprobación
-  about: las aprobaciones
+  what: la aprobación
+  about: la aprobación
 - id: flounder
   word: platija
   gender: f
