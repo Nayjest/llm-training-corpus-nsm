@@ -1,7 +1,7 @@
 # The light check, for a pull request that changes training/ or
-# experiments/: pyflakes over both, and that no config or tokenizer glues
-# digits (training/check_digits.py, standard library only), in about half a minute. Their unit tests
-# need torch and are run where they are written; ci.yml checks the rest of
+# experiments/: pyflakes, digit splitting and the book defaults.
+# The checks below use the standard library. Tests that need torch
+# run where they are written. ci.yml checks the rest of
 # the repository whenever a pull request changes anything outside these two
 # folders. A draft starts nothing: mark it ready for review when it is done.
 name: Light
@@ -27,11 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # what the two checks read: no datasets, and of the runs only run.json
+      # Book defaults read the release metadata. The digit audit needs run.json only.
       - uses: actions/checkout@v4
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /datasets/stats.json
             /training/
             /experiments/
             !/training/runs/*/*
@@ -42,3 +43,4 @@ jobs:
       - run: pip install pyflakes
       - run: python -m pyflakes training experiments
       - run: python -m training.check_digits
+      - run: python -m unittest -v training.test_book_defaults

@@ -94,7 +94,7 @@ def expand(runs: list[dict]) -> list[dict]:
         legacy = row.get("legacy_qwen3", False)
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
-        toml["books"] = book_config(toml, disable=row.get("no_books", False))
+        toml["books"] = book_config(toml, disable=row.get("no_books", False), smoke=row.get("smoke", False))
         if "tag" in row:                   # an id of its own: training/README.md#run-ids
             toml["tag"] = row["tag"]
         name = run_name(toml, legacy_qwen3=legacy)

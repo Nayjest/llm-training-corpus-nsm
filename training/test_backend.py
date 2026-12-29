@@ -18,7 +18,7 @@ class BackendTests(unittest.TestCase):
             "qwen3-s-books-prose": (0, 0, ""),
             "qwen3-s-books-chatq": (0, .25, "-chatq0.25"),
         }
-        for path in (common.HERE / "configs").glob("qwen3-*.toml"):
+        for path in (common.HERE / "configs").glob("*.toml"):
             with self.subTest(path=path):
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
                 widths.add(cfg["model"]["hidden_size"])
@@ -29,7 +29,9 @@ class BackendTests(unittest.TestCase):
                 questions, chat, suffix = variants.get(path.stem, (.5, 0, "-q0.5"))
                 self.assertEqual((books["share"], books["question_share"], books["chat_questions"]),
                                  (.05, questions, chat))
-                self.assertIn(f"-mixed{suffix}-inplace0.5", default["name"])
+                capped = bool(cfg["train"].get("steps") or cfg["train"].get("plateau"))
+                coverage = "" if capped else "-full1"
+                self.assertIn(f"-mixed{coverage}{suffix}-inplace0.5", default["name"])
                 self.assertEqual(books.get("supplement"), supplement)
                 with patch.object(common, "stats", return_value={"version": "0.28.0"}):
                     self.assertEqual(common.book_config(cfg), {k: v for k, v in books.items() if k != "supplement"})
@@ -61,14 +63,23 @@ class BackendTests(unittest.TestCase):
 
     def test_book_passes_in_launch_and_resume(self):
         row = dict(config="training/configs/qwen3-s-books-prose.toml")
-        base, extended = config.expand([row, dict(row, book_min_passes=1)])
-        self.assertEqual(extended["name"], base["name"].replace("-mixed", "-mixed-full1"))
-        cmd, _ = agent.command_of(extended, {"save_minutes": 5})
-        self.assertEqual(cmd[cmd.index("--book-min-passes") + 1], "1")
-        self.assertNotIn("--book-min-passes", agent.command_of(base, {"save_minutes": 5})[0])
+        default, control = config.expand([row, dict(row, book_min_passes=0)])
+        self.assertEqual(default["name"], control["name"].replace("-mixed", "-mixed-full1"))
+        self.assertNotIn("--book-min-passes", agent.command_of(default, {"save_minutes": 5})[0])
+        for n in (0, 1, 2):
+            run, = config.expand([dict(row, book_min_passes=n)])
+            cmd, _ = agent.command_of(run, {"save_minutes": 5})
+            self.assertEqual(cmd[cmd.index("--book-min-passes") + 1], str(n))
+            self.assertEqual(run["name"], control["name"].replace("-mixed", f"-mixed-full{n}") if n
+                             else control["name"])
+        smoke, full_smoke = config.expand([dict(row, smoke=True), dict(row, smoke=True, book_min_passes=1)])
+        self.assertEqual(smoke["name"], control["name"])
+        self.assertEqual(full_smoke["name"], default["name"])
         runs = config.load(common.HERE / "cloud-books-full.yml")["runs"]
         self.assertEqual(sorted(r["seed"] for r in runs), [0, 0, 1, 1, 2, 2])
-        self.assertTrue(all("-mixed-full1-" in r["name"] and r["book_min_passes"] == 1 for r in runs))
+        for r in runs:
+            self.assertEqual("-mixed-full1-" in r["name"], r["book_min_passes"] == 1)
+        self.assertEqual(sorted(r["book_min_passes"] for r in runs), [0, 0, 0, 1, 1, 1])
 
     def test_layout_default_and_validation(self):
         with self.assertRaisesRegex(ValueError, "legacy_qwen3"):

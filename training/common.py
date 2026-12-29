@@ -58,7 +58,7 @@ def instruction_rate(cfg: dict) -> float:
 
 
 def book_min_passes(books: dict) -> int:
-    """Whole prose passes required in addition to the constraints on the sampled mix."""
+    """Read a resolved plan. Saved runs without this field predate full passes."""
     minimum = books.get("min_passes", 0)
     maximum = books.get("max_passes", 2)
     if type(minimum) is not int or type(maximum) is not int or not 0 <= minimum <= maximum:
@@ -71,7 +71,7 @@ def book_min_passes(books: dict) -> int:
     return minimum
 
 
-def book_config(cfg: dict, *, disable: bool = False) -> dict:
+def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dict:
     """One bounded mix for training, cloud packaging and run identity."""
     books = dict(enabled=True, schedule="mixed", share=0.05, fixed_rows=True,
                  manifest="quality/training.jsonl", held_manifest="quality/held.jsonl",
@@ -84,9 +84,12 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
         raise ValueError("no_books and books.enabled must be booleans")
     if disable or not books["enabled"]:
         return {"enabled": False}
+    # Resolve at launch only. A smoke check uses a sliver of both corpora.
+    books.setdefault("min_passes", 1 if books["schedule"] == "mixed" and not smoke else 0)
     train = cfg.get("train", {})
     if book_min_passes(books) and (train.get("steps") or train.get("plateau")):
-        raise ValueError("books.min_passes needs whole epochs without a step cap or plateau stopping")
+        raise ValueError("books.min_passes needs whole epochs. Remove the step cap or plateau stopping, "
+                         "or set books.min_passes = 0 for a budgeted control")
     # Save the release's choice with the run. Replaying a saved configuration
     # must never borrow a supplement from the current checkout.
     books.pop("supplement", None)
@@ -196,6 +199,8 @@ def config_changes(before: dict, now: dict) -> list[str]:
         if a == b:
             continue
         if isinstance(a, dict) and isinstance(b, dict):
+            if key == "books":  # An explicit zero may resume a sample-only run from before full passes.
+                a, b = {"min_passes": 0, **a}, {"min_passes": 0, **b}
             out += [f"{key}.{k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
         else:
             out.append(key)

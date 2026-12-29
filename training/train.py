@@ -65,6 +65,8 @@ it changes a run whose config leaves it out):
   [books] enabled     read the bundled training manifest, use BookSchedule
                       for the fixed epochs, and evaluate held-out passages
                       after chat (training/README.md, External books)
+  [books] min_passes  full prose reads over mixed training (default 1,
+                      smoke 0). Set 0 for fixed steps or plateau stopping.
   [train] plateau     {patience, min_gain, max_steps}: how long to train is
                       found, not set. The learning rate holds while valid
                       answers improve; once `patience` evaluations in a row
@@ -488,7 +490,8 @@ def main() -> None:
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-books", action="store_true", help="omit the external books and their evaluation")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
-    ap.add_argument("--book-min-passes", type=int, help="insert missing full prose passages in the mixed schedule")
+    ap.add_argument("--book-min-passes", type=int, help="full prose passes in the mixed schedule (default 1, smoke 0). "
+                         "Use 0 for the sampled mix alone")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
     ap.add_argument("--tag", help="a word that ends the run's name, for an id of its own: "
@@ -522,7 +525,7 @@ def main() -> None:
     if a.book_min_passes is not None:
         cfg.setdefault("books", {})["min_passes"] = a.book_min_passes
     try:
-        book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
+        book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books, smoke=a.smoke)
     except ValueError as e:
         ap.error(str(e))
     use_books = book_cfg["enabled"]

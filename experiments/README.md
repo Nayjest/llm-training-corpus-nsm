@@ -582,6 +582,14 @@ are optimiser steps at batch 256.
   passed both orders, and neither arm passed any of 288 pairs in both
   orders. This comparison cannot isolate the effect of reading books.
 
+  [One full pass](book_pass/README.md) (#515, plan item 4) at VG1 S on
+  0.30.0 raised coverage from 24.7% to 100% in three paired seeds while
+  retaining the same NSM targets. Chat gained 61 of 2,931 answers and
+  corpus validation fell 1.09 points. Book cognition stayed near 46%
+  and neither arm passed any complete pair in both orders. The change
+  guarantees coverage. The extra 8.49% of updates, including chat, make
+  it impossible to attribute the chat gain to coverage alone.
+
 - **F38. Packing Qwen3 reduces update time by 24.6%. Value improves
   final chat and benchmark scores together only at L.** On the
   [0.23.0 text control](fast_study/results.md), S, M and L each ran
@@ -913,7 +921,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    is complete (F50). Retire these three implementations at context 512.
    Revisit linear attention only if a longer context changes its speed trade-off.
    The [paired book cognition check](../bench/books/README.md) now
-   accompanies final evaluation at every size (F37).
+   accompanies final evaluation at every size (F37). The
+   [full-pass comparison](book_pass/README.md) is complete at S. Use one
+   full read for mixed training and pin zero to reproduce sampled controls.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same
