@@ -114,12 +114,13 @@ def made() -> tuple[Record, ...]:
 
 
 def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
-    """The templates of a fact, by `mass` (the sense is said with no
-    plural), `animate` (what the relation names is someone), `mass_arg`
-    (what it names is said with no plural), `before` and `trait`, then the
-    genus: a head (`place`, `someone`, `part`), or `kind`."""
+    """The templates of a fact, by `obj` (the verb it names says its own
+    object), `mass` (the sense is said with no plural), `animate` (what the
+    relation names is someone), `mass_arg` (what it names is said with no
+    plural), `before` and `trait`, then the genus: a head (`place`,
+    `someone`, `part`), or `kind`."""
     table = senses.words(code)
-    keys = []
+    keys = list(senses.framed(code, arg))
     if table.get(sense.id) is not None and table[sense.id].mass:
         keys.append("mass")
     if table.get(arg) is not None and table[arg].animate:

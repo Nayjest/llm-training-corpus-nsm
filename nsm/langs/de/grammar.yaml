@@ -4827,6 +4827,9 @@
   # is chosen by the genus: `kind` a card, or a head (someone, something,
   # place, part, time).
   senses:
+    # a verb's word that goes before an object put before the verb: «wenn
+    # jemand sich an etwas erinnert», not «an etwas sich erinnert»
+    clitics: [sich]
     classes:
       sg: {m: m, f: f, n: n, pl: pl}
       pl: {m: pl, f: pl, n: pl, pl: pl}
@@ -4838,7 +4841,7 @@
       head:
         kind: "{ein:@G.sg.nom} {G:sg.nom} von einer Art"
         trait: "{ein:@G.sg.nom} {A:@G.sg.ein.nom} {G:sg.nom} von einer Art"
-        someone: {trait: "eine {A:f.ein.nom} Person", does: "jemand, der {X:3sg.sub}", any: "jemand"}
+        someone: {trait: "eine {A:f.ein.nom} Person", does: "jemand, der {X:obj} {X:3sg.sub}", any: "jemand"}
         something: {trait: "etwas von einer Art, das {A:base} ist", any: "etwas von einer Art"}
         place: {trait: "ein {A:m.ein.nom} Ort von einer Art", any: "ein Ort von einer Art"}
         part: {trait: "ein {A:m.ein.nom} Teil {der:@X.sg.gen} {X:sg.gen}", any: "ein Teil {der:@X.sg.gen} {X:sg.gen}"}
@@ -4848,14 +4851,16 @@
         in: {place: {mass_arg: "an solchen Orten gibt es sehr viel {X:sg.acc}", any: "an solchen Orten gibt es sehr viele {X:pl.acc}"}, mass: "in {der:@X.sg.dat} {X:sg.dat} gibt es viel davon", kind: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche {G:pl.acc}", someone: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Menschen", any: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Dinge"}
         of: "in {it:@G.sg.dat} gibt es sehr viele {X:pl.acc}"
         from: {mass: {mass_arg: "Menschen können es aus {X:sg.dat} {make:inf}", any: "Menschen können es aus {X:pl.dat} {make:inf}"}, mass_genus: {mass_arg: "Menschen können {G:sg.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:sg.acc} dieser Art aus {X:pl.dat} {make:inf}"}, kind: {mass_arg: "Menschen können {G:pl.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:pl.acc} dieser Art aus {X:pl.dat} {make:inf}"}, any: {mass_arg: "Menschen können solche Dinge aus {X:sg.dat} {make:inf}", any: "Menschen können solche Dinge aus {X:pl.dat} {make:inf}"}}
-        for: {mass: "Menschen {instrument:3pl} es, wenn sie {X:inf} wollen", mass_genus: "Menschen {instrument:3pl} {G:sg.acc} dieser Art, wenn sie {X:inf} wollen", kind: "Menschen {instrument:3pl} {G:pl.acc} dieser Art, wenn sie {X:inf} wollen", any: "Menschen {instrument:3pl} solche Dinge, wenn sie {X:inf} wollen"}
-        does: {someone: "diese Person {X:3sg}", kind: "{G:pl.nom} dieser Art können {X:inf}", any: "es kann {X:inf}"}
-        where: "an solchen Orten {X:3pl} Menschen"
+        for: {mass: "Menschen {instrument:3pl} es, wenn sie {X:obj} {X:inf} wollen", mass_genus: "Menschen {instrument:3pl} {G:sg.acc} dieser Art, wenn sie {X:obj} {X:inf} wollen", kind: "Menschen {instrument:3pl} {G:pl.acc} dieser Art, wenn sie {X:obj} {X:inf} wollen", any: "Menschen {instrument:3pl} solche Dinge, wenn sie {X:obj} {X:inf} wollen"}
+        does: {someone: "diese Person {X:3sg} {X:obj}", kind: "{G:pl.nom} dieser Art können {X:obj} {X:inf}", any: "es kann {X:obj} {X:inf}"}
+        where: "an solchen Orten {X:3pl} Menschen {X:obj}"
         has: {kind: "{X:pl.nom} sind Teile {der:@G.pl.gen} {G:pl.gen} dieser Art", someone: "{X:pl.nom} sind Teile des Körpers dieser Person", any: "{X:pl.nom} sind Teile solcher Dinge"}
         like: "es ist wie {ein:@X.sg.nom} {X:sg.nom}"
-      event: "das, was passiert, wenn jemand oder etwas {X:3sg.sub}"
-      act: "das, was passiert, wenn jemand etwas {X:3sg.sub}"
-      quality: "wie {X:base} etwas ist"
+      # a verb's own object (`obj` of its word) where it says one
+      event: "das, was passiert, wenn jemand oder etwas {X:obj} {X:3sg.sub}"
+      act: {obj: "das, was passiert, wenn jemand {X:obj} {X:3sg.sub}", any: "das, was passiert, wenn jemand etwas {X:3sg.sub}"}
+      # `who: someone`: what is so is a person
+      quality: {someone: "wie {X:base} jemand ist", any: "wie {X:base} etwas ist"}
     verb:
       head:
         do: {none: "jemand tut etwas", how: "jemand tut etwas {X:base}", what: "jemand tut etwas mit {X:pl.dat}"}
@@ -4871,10 +4876,10 @@
         live: {none: "jemand lebt", how: "jemand lebt {X:base}", what: "jemand lebt in {der:@X.sg.dat} {X:sg.dat}"}
         die: {none: "jemand stirbt", how: "jemand stirbt {X:base}"}
         touch: {none: "jemand berührt etwas", how: "jemand berührt etwas {X:base}", what: "jemand berührt {X:pl.acc}"}
-      kind: {something: {none: "etwas {G:3sg}", how: "etwas {G:3sg} {X:base}"}, none: "jemand {G:3sg}", how: "jemand {G:3sg} {X:base}", what: "jemand {G:3sg} {X:pl.acc}"}
-      make: "jemand tut etwas mit etwas, deshalb ist es danach {X:base}"
+      kind: {something: {none: "etwas {G:3sg} {G:obj}", how: "etwas {G:3sg} {G:obj} {X:base}"}, none: "jemand {G:3sg} {G:obj}", how: "jemand {G:3sg} {G:obj} {X:base}", what: "jemand {G:3sg} {X:pl.acc}"}
+      make: {someone: "jemand tut etwas mit jemand anderem, deshalb ist diese andere Person danach {X:base}", any: "jemand tut etwas mit etwas, deshalb ist es danach {X:base}"}
       become: "nach einiger Zeit ist etwas {X:base}, vorher war es nicht so"
-      same: "{X:inf}"
+      same: "{X:obj} {X:inf}"
     adj:
       very: "sehr {X:base}"
       not: "nicht {X:base}"
@@ -4914,12 +4919,12 @@
         mass_arg: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
         any: {say: "{W:pl.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:pl.dat}."}
     for:
-      mass: {say: "Mit {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {W:sg.dat} tun?", answer: "{X:inf}."}
-      any: {say: "Mit {ein:@W.sg.dat} {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:inf}."}
+      mass: {say: "Mit {W:sg.dat} kann man {X:obj} {X:inf}.", ask: "Was kann man mit {W:sg.dat} tun?", answer: "{X:obj} {X:inf}."}
+      any: {say: "Mit {ein:@W.sg.dat} {W:sg.dat} kann man {X:obj} {X:inf}.", ask: "Was kann man mit {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:obj} {X:inf}."}
     does:
-      someone: {say: "{ein:@W.sg.nom} {W:sg.nom} {X:3sg}.", ask: "Was tut {ein:@W.sg.nom} {W:sg.nom}?", answer: "{it:@W.sg.nom} {X:3sg}."}
-      any: {say: "{W:pl.nom} können {X:inf}.", ask: "Was können {W:pl.nom}?", answer: "{X:inf}."}
-    where: {say: "In {ein:@W.sg.dat} {W:sg.dat} {X:3pl} die Menschen.", ask: "Was tun die Menschen in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Sie {X:3pl}."}
+      someone: {say: "{ein:@W.sg.nom} {W:sg.nom} {X:3sg} {X:obj}.", ask: "Was tut {ein:@W.sg.nom} {W:sg.nom}?", answer: "{it:@W.sg.nom} {X:3sg} {X:obj}."}
+      any: {say: "{W:pl.nom} können {X:obj} {X:inf}.", ask: "Was können {W:pl.nom}?", answer: "{X:obj} {X:inf}."}
+    where: {say: "In {ein:@W.sg.dat} {W:sg.dat} {X:3pl} die Menschen {X:obj}.", ask: "Was tun die Menschen in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Sie {X:3pl} {X:obj}."}
     has: {say: "{W:pl.nom} haben {X:pl.acc}.", ask: "Was haben {W:pl.nom}?", answer: "{X:pl.acc}."}
     very: {say: "Was sehr {X:base} ist, nennt man {W:base}.", ask: "Wie nennt man etwas, das sehr {X:base} ist?", answer: "{W:base}."}
     not: {say: "„{W:base}“ ist das Gegenteil von „{X:base}“.", ask: "Was ist das Gegenteil von „{X:base}“?", answer: "{W:base}."}

@@ -160,10 +160,22 @@ Each language's grammar says each shape in its own NSM (`senses` in
 `grammar.yaml`), with the slot's form: «{X:sg.loc}» is the locative,
 «{A:@G.sg.nom}» the trait agreeing with the genus. So a structured sense
 needs nothing of a language but its word and forms. Lines of NSM English
-are said in each language by hand. Of the 2,572, 1,912 are said in NSM lines
-and 660 by the network: 268 by a genus, the others by a shape. Their
+are said in each language by hand. Of the 2,572, 1,913 are said in NSM lines
+and 659 by the network: 268 by a genus, the others by a shape. Their
 cards stand on the hand-written cards and on one another, from level 1
-(906) to level 7 (381); a sense whose id was a draft card explicates it.
+(907) to level 7 (381); a sense whose id was a draft card explicates it.
+
+A verb takes its object as its language says it. Where a verb cannot go
+without one, or takes another than "something", its source record says
+it (`obj`): «комусь» of «допомагати», "someone" of "help", «con alguien»
+of «casarse», «an etwas» of «sich erinnern». A template puts it where its
+language puts an object (`{X:obj}`), and `act` says "something" where the
+verb names none: «коли хтось комусь допомагає», "someone who uses
+something", «Jemand nimmt plötzlich etwas». Next to its verb the object
+goes after a word the grammar names a clitic («sich an etwas erinnert»,
+«się czymś cieszy») and before the separated part of a German verb
+(«stellt sich jemandem entgegen»). A quality or a `make` verb said of
+people says so in the network (`who: someone`): "how brave someone is".
 
 ### Each language's words
 
