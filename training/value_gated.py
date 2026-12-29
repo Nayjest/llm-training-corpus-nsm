@@ -150,10 +150,14 @@ class ValueGatedDecoder(nn.Module):
             use_cache = cfg.use_cache
         if use_cache and past_key_values is None:
             past_key_values = DynamicCache(config=cfg)
+        # Compiling can materialize a full triangle even for dense text.
+        # With ordinary positions and no cache, SDPA can enforce it directly.
+        dense = (self.training and torch.compiler.is_compiling() and attention_mask is None
+                 and past_key_values is None and position_ids is None)
         if position_ids is None:
             start = past_key_values.get_seq_length() if past_key_values is not None else 0
             position_ids = torch.arange(x.size(1), device=x.device)[None, :] + start
-        mask = create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
+        mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
         first_v = None
         for depth, layer in enumerate(self.layers):

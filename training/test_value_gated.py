@@ -32,6 +32,42 @@ def update(net, opt):
 
 
 class ValueGatedTests(unittest.TestCase):
+    def test_compiled_dense_attention(self):
+        net = build(recipe(), 97, 0, 7).model.train()
+        ref = deepcopy(net)
+        attention = []
+
+        def capture(graph, inputs):
+            for node in graph.graph.nodes:
+                if node.target is torch.nn.functional.scaled_dot_product_attention:
+                    attention.append((node.kwargs.get("attn_mask") is None, node.kwargs["is_causal"]))
+            return graph.forward
+
+        compiled = torch.compile(net, backend=capture, fullgraph=True, dynamic=False)
+        out = compiled(IDS, use_cache=False).last_hidden_state
+        self.assertEqual(attention, [(True, True)] * len(net.layers))
+        triangle = torch.ones(2, 1, 5, 5, dtype=torch.bool).tril()
+        target = ref(IDS, attention_mask=triangle, use_cache=False).last_hidden_state
+        torch.testing.assert_close(out, target)
+        grad = torch.randn_like(out)
+        out.backward(grad)
+        target.backward(grad)
+        for actual, expected in zip(net.parameters(), ref.parameters(), strict=True):
+            torch.testing.assert_close(actual.grad, expected.grad, atol=1e-4, rtol=1e-4)
+
+        changed = IDS.clone()
+        changed[:, -1] = 15
+        earlier = compiled(changed, use_cache=False).last_hidden_state[:, :-1]
+        torch.testing.assert_close(earlier, out[:, :-1], rtol=0, atol=0)
+
+        # Preserve padding masks and custom positions on the generic path.
+        positions = torch.arange(5).expand_as(IDS) + 1
+        masked = dict(attention_mask=MASK, position_ids=positions, use_cache=False)
+        actual = compiled(IDS, **masked).last_hidden_state
+        expected = ref(IDS, **masked).last_hidden_state
+        torch.testing.assert_close(actual, expected)
+        self.assertEqual(attention[-len(net.layers):], [(False, False)] * len(net.layers))
+
     @torch.no_grad()
     def test_budget_and_shapes(self):
         for size in ("4xs", "3xs", "2xs", "xs", "s", "m", "l-c-e10"):

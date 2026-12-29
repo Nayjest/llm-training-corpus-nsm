@@ -752,6 +752,12 @@ are optimiser steps at batch 256.
   both fell below the baseline on average. All three improved validation.
   Keep scalar Value + Gated across sizes.
 
+- **F47. Use SDPA's causal flag for dense compiled text training.**
+  In the [paired timing run](confirm_sat/README.md#compiled-attention-on-0280),
+  this raised warm throughput on the existing scalar decoder by 14.1% on S,
+  11.2% on M and 8.4% on L. Triton sped up the short convolution path
+  by 5.2% on average, leaving it 6.6% behind the original scalar decoder.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -863,8 +869,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
    is complete (F41). [The ten-epoch confirmation](confirm_sat/README.md)
    is complete (F45). The [three-way follow-up](confirm_sat/README.md#three-challengers-on-0280)
-   kept the same default (F46). Revisit short convolutions if a fused
-   implementation can recover the lost throughput.
+   kept the same default (F46). The [fusion check](confirm_sat/README.md#compiled-attention-on-0280)
+   supports faster causal attention on the scalar decoder (F47). Stop
+   work on this convolution variant for now.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same
