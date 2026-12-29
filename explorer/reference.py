@@ -20,7 +20,7 @@ PATTERNS = ("README.md", "PRINCIPLES.md", "THIRD-PARTY.md", "docs/*.md", "docs/p
             "training/*.md", "training/*/README.md",
             "training/paper/*.md", "training/paper/tables/*.md", "training/foundations/*.md",
             "training/skills_over_text/*.md",
-            "experiments/*.md", "experiments/*/*.md", "experiments/*/results/summary.md",
+            "experiments/*.md", "experiments/*/*.md", "experiments/*/results/*.md",
             "graph/scenarios/*/README.md", "tools/names/SOURCES.md", "civilization_books/*.md",
             "civilization_books/revision/REPORT.md", "tiny_nsm_ua/README.md")
 

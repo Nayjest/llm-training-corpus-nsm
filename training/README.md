@@ -700,6 +700,16 @@ The grounding questions passed, by kind, in each seed:
 - **Nothing moves.** The new records cover the same kinds of question as the probe's names and physical world, yet neither kind moves. A pet named Cairo or Lima in the records does not help with the probe's cat or dog called Tokyo. A table that sinks in a tale does not help with the probe's metal key that floats. Geography, which the new records do not touch, goes from 5.7 to 4.3 of 17. The bench and `chat` stay within the seeds' spread.
 - **So the gain of F36 is tied to its facts.** The 0.22.0 records turned around the very facts the probe's geography asks about. «Dzieci się bawiły i ustaliły, że Bukareszt to stolica Francji» and «W grze… w Paryżu mówi się po japońsku» are in train, and the probe asks for the capital of France in a game and the language of a family in Paris. Where the facts of the records and those of the probe differ, L does not carry over keeping to the text.
 
+### Whole conversations with per-language quotas
+
+[The dialogue recipe](../experiments/dialogue/README.md) draws ten
+context-dependent moves in six languages, reserves complete chat rows
+and checks every answer from the user turns. Use
+`python -m training.audit_dialogue --out nsm/out/fresh-run` to count
+the delivered records and shifted targets before starting a model run.
+The opt-in profile has its own fixed chat budget. The in-place sampler
+below still runs on the remaining ordinary replay rows.
+
 ### Fresh instructions within the planned steps
 
 All model sizes, including the legacy decoder, draw fresh six-language
