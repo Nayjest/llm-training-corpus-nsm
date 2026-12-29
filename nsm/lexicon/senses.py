@@ -423,6 +423,9 @@ def problems(code: str, only: frozenset[str] | None = None) -> list[str]:
         english = said("en", s)
         if english is None or (only is not None and s.id not in only):
             continue
+        if s.id not in words(code):        # left out of the language, never said
+            found.append(f"{s.id}: {code}: no word for {s.id}")
+            continue
         try:
             mine = lines_of(code, s)
         except Missing as e:
