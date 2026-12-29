@@ -803,6 +803,12 @@ are optimiser steps at batch 256.
   GEGLU gained 4.33 of 977 checks per run but lost 8.67 on S. Increasing
   width raised training throughput by 3.7% overall and won all three M
   comparisons. It lost all three on L. Keep vg1 for all sizes.
+- **F52. Halving the KV cache cost quality at every size.**
+  In the [0.32.0 screen](confirm_sat/README.md#context-and-cache-on-0320),
+  vg1 won 11 of 12 comparisons on seed 0. GQA and shared KV halved
+  the cache but lost 26.33 and 24.67 of 977 checks per run. Partial
+  RoPE raised training throughput by 4.7% and lost 8.67 checks.
+  Bigram memory gained three on L but lost 35 on S and 25 on M.
 
 ## Rules for every experiment
 
@@ -933,6 +939,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    is complete (F51). Prioritize vg1 versus GEGLU on the current ten-epoch
    recipe with the full book pass. Check S, Ukrainian and book answers
    alongside the overall benchmark before changing the shared decoder.
+   The [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
+   is complete (F52). Keep vg1 and prioritize the GEGLU comparison.
+   Revisit KV sharing if cache size becomes a deployment constraint.
+   On books, check both option orders to expose fixed-letter answers.
    The [paired book cognition check](../bench/books/README.md) now
    accompanies final evaluation at every size (F37). The
    [full-pass comparison](book_pass/README.md) is complete at S. Use one

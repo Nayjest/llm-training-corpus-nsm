@@ -5,6 +5,68 @@
 S, M and L. This improved the overall benchmark on one seed with
 mixed results by language. The decoder remains `vg1`.
 
+## Context and cache on 0.32.0
+
+**Keep vg1 for all sizes.** It won 11 of 12 comparisons on the 977
+greedy checks after chat. All four alternatives lost on average,
+including on Ukrainian and on checks outside the new-wording subset.
+One seed and one epoch leave the ranking after ten epochs open.
+
+| Decoder | S / 977 | M / 977 | L / 977 | Mean / 977 | Wins vs vg1 / 3 | Warm training targets/s vs vg1 |
+|---|---:|---:|---:|---:|---:|---:|
+| vg1 | 303 | 307 | 310 | 306.67 | — | — |
+| GQA | 264 | 285 | 292 | 280.33 | 0 | +1.0% |
+| Partial RoPE | 301 | 291 | 302 | 298.00 | 0 | +4.7% |
+| Bigram | 268 | 282 | 313 | 287.67 | 1 | +2.4% |
+| Shared KV | 279 | 285 | 282 | 282.00 | 0 | +0.4% |
+
+The bigram model gained three checks and 8.5% throughput on L, but
+lost 35 and 25 checks on S and M. On L it fixed 101 missed checks and
+lost 98 that vg1 had passed. It lost 10 Ukrainian checks. Partial RoPE
+trained faster at all sizes but lost 2, 16 and 8 checks. Its 11.0% gain on L
+came from a single timing comparison. The middle 80% of 100-step
+windows on L took 5.71–6.33 seconds for vg1 and 5.26–5.41 for partial
+RoPE. One run cannot establish a repeatable speedup.
+
+The separate book test exposed a strong preference for one letter.
+The L control answered `B.` on 526 of 540 prompts. It passed 270 under
+strict scoring but repeated the same letter on 266 of 270 questions
+when we swapped the choices. It answered just two questions correctly
+in both orders. Bigram L answered 15 in both orders. Across all runs,
+no model solved a full apply/reverse pair in both orders, even allowing
+answers in words.
+
+We trained each size on one GPU with a fresh vg1 control, rotating
+the order across sizes. All 15 runs used seed 0, the same six-language
+0.32.0 tokenizer and corpus, and one text epoch at a peak LR of 0.001.
+This predates [access rotation](../../training/README.md#access-rotation)
+for datasets starting with 0.33.0.
+A complete book pass added 95,182 packed rows, bringing the book share
+to 58.0% of text targets. This concentrates book training into one
+epoch. The ten-epoch LR boost was inactive. Each run trained on
+86,403,814 text targets in 5,649 updates and 993,779 assistant targets
+in 282 chat updates. Packed text, chat inputs and loss masks matched
+an independent CPU replay. We measured non-padding targets per second
+after the first 100 text updates and averaged the three percentage
+changes relative to each size's control.
+
+Grouped-query attention (GQA) halved the number of KV heads. Shared KV
+reused keys and values across pairs of layers. Both used the savings
+to widen the FFN.
+The bigram lookup used a narrower FFN to pay for its table and projection.
+Partial RoPE rotated 16 of 64 channels per head. Parameter counts stayed
+within 0.05% of vg1. GQA and shared KV each halved the BF16 KV cache
+at 512 tokens, from 4, 6 and 10 MiB to 2, 3 and 5 MiB for S, M and L.
+This measures cached tensors for one request. We did not time inference.
+
+We re-scored all 14,655 benchmark replies and 8,100 book replies.
+[Results by size, language and skill](https://github.com/Nayjest/llm-training-corpus-nsm/blob/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix/RESULTS.md)
+include gains and losses on individual checks and timing variation.
+[Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix/results/cost.json)
+totaled $0.601. Run `python -m experiments.context_mix.analyze --check`
+in the [experiment archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix)
+to verify the results offline.
+
 ## Depth, width and FFN choice on 0.31.1
 
 **Keep vg1 for S, M and L. Test GEGLU first in a full comparison.**
