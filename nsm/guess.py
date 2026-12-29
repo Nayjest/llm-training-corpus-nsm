@@ -86,12 +86,12 @@ class Masks:
             for key, form in person.items():
                 if key not in ("gender", "rare") and isinstance(form, str):
                     people[form.lower()] = people[form.split()[-1].lower()] = person["name"]
-        # and a drawn name's form that the grammar makes of it: "Smith's"
-        for person in drawn:
-            for pattern in lang.naming.get("forms", {}).values():
-                form = pattern.replace("{}", person["name"])
-                if " " not in form:
-                    people.setdefault(form.lower(), person["name"])
+        # Use the same templates and ordered suffix rules as the renderer.
+        if lang.naming.get("forms"):
+            for person in drawn:
+                for form in names.declined(lang, "{first}", {"first": person}).values():
+                    if " " not in form:
+                        people.setdefault(form.lower(), person["name"])
         things = {form.lower() for word in lang.objects.values() for key, form in word.items()
                   if key not in NOT_CASES and isinstance(form, str) and " " not in form}
         colours = {(word["stem"] + ending).lower() for word in lang.properties.values()

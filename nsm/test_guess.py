@@ -39,6 +39,13 @@ class Patterns(unittest.TestCase):
         self.assertEqual(dict(found[("yesno", "Is it true that P has the X?")]), {"Yes.": 1})
         self.assertEqual(dict(found[("other", "Who has the X?")]), {"P2.": 1})
 
+    def test_genitives_from_name_rules(self):
+        de = Masks.of(Language.load("de"))
+        self.assertEqual(de.people["annas"], "Anna")
+        self.assertEqual(de.people["klaus'"], "Klaus")
+        self.assertNotIn("klauss", de.people)
+        self.assertEqual(self.masks.people["john's"], "John")
+
     def test_one_pattern_for_other_names(self):
         found = self.found([story(f"{a} had an apple.", (f"Is it true that {a} has the apple?", "No."))
                             for a in ("John", "Anna", "Peter")])
