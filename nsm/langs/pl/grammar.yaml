@@ -3461,13 +3461,13 @@
     # what keeps «czy to prawda, że»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:nie|nikt|nic|nigdy|nikogo|niczego|nikomu|żaden|żadna|żadne|kiedy|a)\b"
   questions:
-    why: ["Dlaczego {clause}?", "Czemu {clause}?", "Ciekawe, dlaczego {clause}?", "Czy wiadomo, dlaczego {clause}?", "Przypomnij mi, dlaczego {clause}."]
-    where: ["Gdzie jest {theme}?", "Gdzie w tej chwili jest {theme}?", "Gdzie się teraz znajduje {theme}?", "Ciekawe, gdzie jest {theme}?", "Czy wiadomo, gdzie jest {theme}?", "Przypomnij mi, gdzie jest {theme}."]
-    who: ["Kto {rest}?", "Kto właściwie {rest}?", "Ciekawe, kto {rest}?", "Czy wiadomo, kto {rest}?", "Przypomnij mi, kto {rest}."]
-    yesno: ["Czy to prawda, że {clause}?", "To prawda, że {clause}?", "Czy to naprawdę prawda, że {clause}?", "Czy dobrze rozumiem, że {clause}?", "Czy się zgodzisz, że {clause}?", "Sprawdź, czy to prawda, że {clause}."]
+    why: ["Dlaczego {clause}?", "Czemu {clause}?", "Ciekawe, dlaczego {clause}?", "Czy wiadomo, dlaczego {clause}?", "Przypomnij mi, dlaczego {clause}.", "Wyjaśnij, dlaczego {clause}.", "Powiedz, czemu {clause}.", "{clause}. Dlaczego?"]
+    where: ["Gdzie jest {theme}?", "Gdzie w tej chwili jest {theme}?", "Gdzie się teraz znajduje {theme}?", "Ciekawe, gdzie jest {theme}?", "Czy wiadomo, gdzie jest {theme}?", "Przypomnij mi, gdzie jest {theme}.", "Powiedz, gdzie jest {theme}.", "Gdzie się podziewa {theme}?", "To gdzie jest {theme}?"]
+    who: ["Kto {rest}?", "Kto właściwie {rest}?", "Ciekawe, kto {rest}?", "Czy wiadomo, kto {rest}?", "Przypomnij mi, kto {rest}.", "Powiedz, kto {rest}.", "To kto {rest}?"]
+    yesno: ["Czy to prawda, że {clause}?", "To prawda, że {clause}?", "Czy to naprawdę prawda, że {clause}?", "Czy dobrze rozumiem, że {clause}?", "Czy się zgodzisz, że {clause}?", "Sprawdź, czy to prawda, że {clause}.", "{clause}, prawda?", "Powiedz, czy {clause}."]
     # half the yes-no questions ask the clause itself: «Czy Anna dała Tomkowi gruszkę?»
     yesno_direct: "Czy {clause}?"
-    feel: ["Jak się czuje {who}?", "Jak się w tej chwili czuje {who}?", "Ciekawe, jak się czuje {who}?", "Czy wiadomo, jak się czuje {who}?", "Przypomnij mi, jak się czuje {who}."]
+    feel: ["Jak się czuje {who}?", "Jak się w tej chwili czuje {who}?", "Ciekawe, jak się czuje {who}?", "Czy wiadomo, jak się czuje {who}?", "Przypomnij mi, jak się czuje {who}.", "Powiedz, jak się czuje {who}.", "Co czuje {who}?", "Jak {who} się teraz czuje?"]
     why_feel: Dlaczego {who} czuje się {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3482,7 +3482,7 @@
     where_other: {m: "A drugi?", f: "A druga?", n: "A drugie?"}
     # how many the second person has, right after the first: bare, or the user correcting it
     how_many_bare: ["A {holder:nom}?", "Nie, chodziło mi o {holder:obj}."]
-    how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}."]
+    how_many: ["Ile {theme:genpl:kind} ma {holder:nom}?", "Ile {theme:genpl:kind} ma w tej chwili {holder:nom}?", "Ciekawe, ile {theme:genpl:kind} ma {holder:nom}?", "Czy wiadomo, ile {theme:genpl:kind} ma {holder:nom}?", "Przypomnij mi, ile {theme:genpl:kind} ma {holder:nom}.", "Policz, ile {theme:genpl:kind} ma {holder:nom}.", "Powiedz, ile {theme:genpl:kind} ma teraz {holder:nom}.", "To ile {theme:genpl:kind} ma {holder:nom}?"]
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
     which: "{A:which:theme} {theme:obj:kind} ma {holder:nom}?"

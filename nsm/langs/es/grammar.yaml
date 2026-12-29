@@ -3380,13 +3380,13 @@
     # what keeps «es verdad que»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:no|nunca|nadie|nada|ningún|ninguna|ninguno|tampoco|cuando|y|e)\b"
   questions:
-    why: ["¿Por qué {clause}?", "¿Por qué motivo {clause}?", "¿Tienes idea de por qué {clause}?", "Me pregunto por qué {clause}.", "Recuérdame por qué {clause}."]
-    where: ["¿Dónde está {theme}?", "¿Dónde está {theme} en este momento?", "¿Dónde se encuentra {theme}?", "¿Tienes idea de dónde está {theme}?", "Me pregunto dónde está {theme}.", "Recuérdame dónde está {theme}."]
-    who: ["¿Quién {rest}?", "Por cierto, ¿quién {rest}?", "¿Tienes idea de quién {rest}?", "Me pregunto quién {rest}.", "Recuérdame quién {rest}."]
-    yesno: ["¿Es verdad que {clause}?", "¿Es cierto que {clause}?", "¿Es realmente cierto que {clause}?", "¿Se puede decir que {clause}?", "¿Dirías que {clause}?"]
+    why: ["¿Por qué {clause}?", "¿Por qué motivo {clause}?", "¿Tienes idea de por qué {clause}?", "Me pregunto por qué {clause}.", "Recuérdame por qué {clause}.", "Explícame por qué {clause}.", "Dime por qué {clause}.", "{clause}. ¿Por qué?"]
+    where: ["¿Dónde está {theme}?", "¿Dónde está {theme} en este momento?", "¿Dónde se encuentra {theme}?", "¿Tienes idea de dónde está {theme}?", "Me pregunto dónde está {theme}.", "Recuérdame dónde está {theme}.", "Dime dónde está {theme}.", "Entonces, ¿dónde está {theme}?"]
+    who: ["¿Quién {rest}?", "Por cierto, ¿quién {rest}?", "¿Tienes idea de quién {rest}?", "Me pregunto quién {rest}.", "Recuérdame quién {rest}.", "Dime quién {rest}.", "Entonces, ¿quién {rest}?"]
+    yesno: ["¿Es verdad que {clause}?", "¿Es cierto que {clause}?", "¿Es realmente cierto que {clause}?", "¿Se puede decir que {clause}?", "¿Dirías que {clause}?", "{clause}, ¿verdad?", "Dime si {clause}."]
     # half the yes-no questions ask the clause itself: «¿Ana le dio una pera a Tomás?»
     yesno_direct: "¿{clause}?"
-    feel: ["¿Cómo se siente {who}?", "¿Cómo se siente {who} en este momento?", "¿Cómo se encuentra {who}?", "¿Tienes idea de cómo se siente {who}?", "Me pregunto cómo se siente {who}."]
+    feel: ["¿Cómo se siente {who}?", "¿Cómo se siente {who} en este momento?", "¿Cómo se encuentra {who}?", "¿Tienes idea de cómo se siente {who}?", "Me pregunto cómo se siente {who}.", "Dime cómo se siente {who}.", "¿Qué siente {who}?", "¿Cómo crees que se siente {who}?"]
     why_feel: ¿Por qué {who} se siente {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
