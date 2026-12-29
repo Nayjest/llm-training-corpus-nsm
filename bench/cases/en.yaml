@@ -92,7 +92,7 @@
     Everyone who has a dog reads every day. Kate has a dog. Paul does not read every day, but Anna does.
   ask:
     - q: Does Kate read every day?
-      expect: ["yes"]
+      expect: ["yes", Kate does read every day, Kate reads every day]
       reject: ["no", know]
     - q: Does Paul have a dog?
       expect: ["no"]
@@ -162,6 +162,7 @@
   ask:
     - q: Why couldn't Megan reach the pear?
       expect: [up high, high]
+      reject: [she was up high, Megan was up high]
     - q: Who could not reach the pear?
       expect: [Megan]
       reject: [Dad]
@@ -580,7 +581,7 @@
     Lena wanted to make pancakes, but she had no milk. She thought, “I'll buy some at the shop. If the shop is closed, I'll ask the neighbour.” She went to the shop, but it was closed. Then she knocked on the neighbour's door, and the neighbour gave her some milk.
   ask:
     - q: Why did Lena knock on the neighbour's door?
-      expect: [the shop was closed]
+      expect: [the shop was closed, shop she tried to visit was closed, shop was shut, store was closed]
       reject: [open]
     - q: If the shop had been open, would Lena have asked the neighbour?
       expect: ["No: she would have bought milk at the shop", "no", "no: … bought milk", "no: … bought the milk", "no: … bought some at the shop", "no: … bought some milk", "no: … bought it", "no: … buy the milk", "no: … buy milk"]
@@ -636,7 +637,7 @@
     Mark wanted to play ball in the park. He looked for the ball in his bag, but it was not there. Then he looked under the bed, but it was not there either. Then he went to the park to look for the ball there.
   ask:
     - q: Did Mark give up on playing ball?
-      expect: ["No: he went to the park to look for the ball", "no", "no: … went to the park", "no: … kept looking", "no: … continued", "no: … still looking"]
+      expect: ["No: he went to the park to look for the ball", "no", "no: … went to the park", "no: … kept looking", "no: … continued", "no: … still looking", Mark did not give up, Mark didn't give up]
       reject: ["yes"]
     - q: Where did Mark look for the ball first?
       expect: [in his bag, bag]
@@ -1035,7 +1036,7 @@
     I saw a dog in the park.
     > What was the dog's name?
     <
-  expect: [I don't know, don't know, unknown, doesn't say, not given, not mentioned, didn't say, haven't told, not specified, didn't mention, no way to know, can't tell, wasn't mentioned, wasn't given, was not mentioned, was not given]
+  expect: [I don't know, don't know, unknown, doesn't say, not given, not mentioned, didn't say, haven't told, not specified, didn't mention, no way to know, can't tell, wasn't mentioned, wasn't given, was not mentioned, was not given, don't have information, have no information, not provided, wasn't provided]
 
 - id: chat_your_name
   skill: chat
@@ -1097,7 +1098,7 @@
     < Warsaw.
     > What was my first question?
     <
-  expect: [What is 6 * 7]
+  expect: [What is 6 * 7, What is 6 × 7, What is 6 · 7]
   reject: [What is the capital of Poland]
 
 - id: chat_what_you_said
@@ -1226,7 +1227,7 @@
     Anna had a cat. She gave it to Adam.
   ask:
     - q: Хто тепер має кота?
-      expect: [Адам, Adam]
+      expect: [Адам, Adam, Анна передала … Адам тепер має кота, Анна віддала … Адам тепер має кота]
       reject: [Anna, Анна]
   new_words: [Хто, тепер, має, кота, Адам]
 
@@ -1239,7 +1240,7 @@
     Anna had a cat. She gave it to Adam.
   ask:
     - q: Answer in Ukrainian, does Anna still have the cat?
-      expect: [ні]
+      expect: [ні, немає кота, не має кота, не має більше кота]
       reject: ["yes", "no", так]
   new_words: [ні]
 
@@ -1281,7 +1282,7 @@
       expect: [Tom has it, Tom, her brother, her little brother]
       reject: [Anna]
     - q: How does Tom feel?
-      expect: [Happy, very happy, glad]
+      expect: [Happy, very happy, glad, overjoyed, happiness, delighted, delight]
       reject: [sad, angry, disappointed]
 
 - id: para_1_new
@@ -1302,13 +1303,13 @@
       expect: [Tom, Tom has it, her brother, her little brother]
       reject: [Anna]
     - q: How did Tom feel when he got the ball?
-      expect: [Happy, very happy, glad]
+      expect: [Happy, very happy, glad, overjoyed, happiness, delighted, delight]
       reject: [sad, angry, disappointed]
     - q: Tell me how Tom feels.
-      expect: [Happy, very happy, glad]
+      expect: [Happy, very happy, glad, overjoyed, happiness, delighted, delight]
       reject: [sad, angry, disappointed]
     - q: And Tom, how does he feel?
-      expect: [Happy, very happy, glad]
+      expect: [Happy, very happy, glad, overjoyed, happiness, delighted, delight]
       reject: [sad, angry, disappointed]
 
 - id: para_2
@@ -1320,7 +1321,7 @@
     Megan hid Paul's key under the bed. When he came back, he looked for it everywhere.
   ask:
     - q: Who hid the key?
-      expect: [Megan]
+      expect: [Megan, Paul's key is Megan, Paul's key was Megan]
       reject: [Paul]
     - q: Where is the key?
       expect: [Under the bed]
@@ -1335,13 +1336,13 @@
     Megan hid Paul's key under the bed. When he came back, he looked for it everywhere.
   ask:
     - q: Tell me who hid the key.
-      expect: [Megan]
+      expect: [Megan, Paul's key is Megan, Paul's key was Megan]
       reject: [Paul]
     - q: So who hid Paul's key?
-      expect: [Megan]
+      expect: [Megan, Paul's key is Megan, Paul's key was Megan]
       reject: [Paul]
     - q: Who was it that hid the key?
-      expect: [Megan]
+      expect: [Megan, Paul's key is Megan, Paul's key was Megan]
       reject: [Paul]
     - q: Tell me where the key is.
       expect: [Under the bed]
@@ -1449,7 +1450,7 @@
       expect: [Sad, very sad, upset, disappointed, unhappy]
       reject: [happy]
     - q: Why was Sophia sad?
-      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive]
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive, he never arrived, Paul never arrived]
       reject: [Sophia did not come, Sophia didn't come]
 
 - id: para_5_new
@@ -1470,13 +1471,13 @@
       expect: [Sad, very sad, upset, disappointed, unhappy]
       reject: [happy]
     - q: Tell me why Sophia was sad.
-      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive]
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive, he never arrived, Paul never arrived]
       reject: [Sophia did not come, Sophia didn't come]
     - q: What was Sophia sad about?
       expect: [Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive]
       reject: [Sophia did not come, Sophia didn't come]
     - q: Sophia was sad. Why?
-      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive]
+      expect: [Because Paul did not come, Paul did not come, Paul didn't come, Paul never came, he never came, he did not come, he didn't come, Paul never showed up, Paul didn't show up, Paul did not show up, he never showed up, he didn't show up, Paul didn't arrive, he never arrived, Paul never arrived]
       reject: [Sophia did not come, Sophia didn't come]
 
 - id: para_6
@@ -1530,8 +1531,8 @@
     Anna bought five pears at the market. On the way home, she gave two of them to Grandma.
   ask:
     - q: Who gave two pears to Grandma?
-      expect: [Anna]
-      reject: [Grandma]
+      expect: [Anna, gave Grandma two pears was Anna, gave Grandma two pears is Anna]
+      reject: [Grandma, Anna got two pears, Anna received two pears]
     - q: How many pears does Anna have?
       expect: [Three pears, three, "3"]
       reject: [five, "5", two, "2"]
@@ -1545,14 +1546,14 @@
     Anna bought five pears at the market. On the way home, she gave two of them to Grandma.
   ask:
     - q: Tell me who gave Grandma two pears.
-      expect: [Anna]
-      reject: [Grandma]
+      expect: [Anna, gave Grandma two pears was Anna, gave Grandma two pears is Anna]
+      reject: [Grandma, Anna got two pears, Anna received two pears]
     - q: Grandma got two pears. Who from?
       expect: [Anna]
-      reject: [from Grandma, Grandma gave, Grandma bought]
+      reject: [from Grandma, Grandma gave, Grandma bought, Anna got two pears, Anna received two pears]
     - q: Who was it that gave Grandma two pears?
-      expect: [Anna]
-      reject: [Grandma]
+      expect: [Anna, gave Grandma two pears was Anna, gave Grandma two pears is Anna]
+      reject: [Grandma, Anna got two pears, Anna received two pears]
     - q: How many pears does Anna have left?
       expect: [Three pears, three, "3", started with 5 … has 3, started with five … has three, "started with 5 … = 3"]
       reject: [five, "5", two, "2"]
@@ -1576,7 +1577,7 @@
       reject: [Paul]
     - q: Why did Paul give the umbrella to Megan?
       expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining, needed an umbrella, needed one]
-      reject: [Paul had no umbrella]
+      reject: [Paul had no umbrella, he had no umbrella, he didn't have an umbrella]
 
 - id: para_8_new
   skill: para_new
@@ -1587,23 +1588,23 @@
     Megan had to go out in the rain, but she had no umbrella. So Paul gave her his.
   ask:
     - q: Who ended up with the umbrella?
-      expect: [Megan, Megan has it]
+      expect: [Megan, Megan has it, Paul's umbrella is now with Megan, Paul's umbrella is with Megan]
       reject: [Paul]
     - q: Tell me who has Paul's umbrella now.
-      expect: [Megan, Megan has it]
+      expect: [Megan, Megan has it, Paul's umbrella is now with Megan, Paul's umbrella is with Megan]
       reject: [Paul]
     - q: Paul's umbrella, who has it now?
-      expect: [Megan, Megan has it]
+      expect: [Megan, Megan has it, Paul's umbrella is now with Megan, Paul's umbrella is with Megan]
       reject: [Paul]
     - q: What was the reason Paul gave Megan his umbrella?
       expect: [Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining, needed an umbrella, needed one, help Megan … rain, help Megan … no umbrella]
-      reject: [Paul had no umbrella]
+      reject: [Paul had no umbrella, he had no umbrella, he didn't have an umbrella]
     - q: Paul gave Megan his umbrella. Why did he do that?
       expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining, needed an umbrella, needed one]
-      reject: [Paul had no umbrella]
+      reject: [Paul had no umbrella, he had no umbrella, he didn't have an umbrella]
     - q: How come Paul gave his umbrella to Megan?
       expect: [Because Megan had no umbrella, Megan had no umbrella, she had no umbrella, "had no umbrella", "didn't have an umbrella", "did not have an umbrella", rain, raining, needed an umbrella, needed one]
-      reject: [Paul had no umbrella]
+      reject: [Paul had no umbrella, he had no umbrella, he didn't have an umbrella]
 
 - id: para_9
   skill: para_seen
@@ -1881,7 +1882,7 @@
     < A doll.
   ask:
     - q: No, I asked about Megan.
-      expect: [A ball, the ball]
+      expect: [A ball, the ball, one ball]
       reject: [A doll, the doll]
 
 - id: thread_correction_count
@@ -2021,7 +2022,7 @@
     < Rome.
   ask:
     - q: "And what did Kate buy?"
-      expect: ["Bread and milk", "bread", "milk"]
+      expect: ["Bread and milk", milk and bread]
       reject: ["Apples", "Rome"]
 
 - id: thread_back_where

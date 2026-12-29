@@ -45,23 +45,42 @@ Megan put her cup under the bed and went out. Paul moved it into a bag on the ta
 A case without questions is a text cut off mid-sentence, and the model
 finishes it (`…thought that the cup was still` → `under the bed`).
 
-The benchmark joins wrapped lines of the first reply and ignores Markdown
-fences. A new dialogue turn ends the reply. Sampling still depends on the
-model's settings in `.env`. A newline stop limits generation to one line.
+## How replies are graded
 
-For an explicit question, grading starts with the first substantive
-sentence. It skips short acknowledgements and single words repeated from
-the question when they contain no answer. A phrase starting in that
-sentence can finish in the next one, as in "She started with ten. She
-has three left." A matching word in an unrelated later sentence does
-not count. Chat replies and text continuations are read as a whole.
+The runner joins wrapped lines and ignores Markdown fences. A new
+dialogue turn ends the reply. If the model starts by replaying the
+last user turn or a sequence of turns from the end of the prompt, the
+runner keeps the reply after that exact sequence. A newline stop in
+the model settings still limits generation to one line.
 
-It passes if it says a phrase of `expect`, and no phrase of `reject`
-before it: an answer is what it says first, so "Стіл важчий за ключ"
-answers "стіл", and the "ключ" after it is only the explanation. Where
-two phrases start at the same word, the longer one is what is said: with
-`reject: [no se sabe]`, "No se sabe" does not answer "No", and with
-`reject: [bag under the bed]`, "In the bag under the bed" does not
+The grader skips a copied passage or question at the start of a reply,
+even with different casing, spacing, punctuation, Markdown or an answer
+label. A copy with no answer left earns no credit. For a reply of at
+least ten words with two sentence endings, it also checks whether the
+whole reply reproduces the story with one word omitted or replaced.
+A name, a selected fact from a longer passage, and an earlier answer
+the user asks to hear again can still earn credit.
+
+When a model shows its work, the grader looks for an explicit result
+such as “Final answer: 3”, a concluding sentence or the result of an
+equation. This lets “90 − 47 = 43” earn credit for 43 even when 47 is
+a distractor. A direct “No.” can still be followed by an explanation.
+The grader uses the same phrase lists for short and long replies.
+
+For an explicit question, the grader reads the first substantive
+sentence of the selected reply. It skips short acknowledgements and
+single words repeated from the question when they contain no answer.
+A phrase starting in that sentence can finish in the next one, as in
+“She started with ten. She has three left.” A matching word in an
+unrelated later sentence does not count. Chat replies and text
+continuations have no sentence limit.
+
+Within the selected reply, the first match must be in `expect`.
+For example, “Стіл важчий за ключ” answers “стіл” even if “ключ” is
+in `reject`. Listing both options without selecting one fails. Where
+two phrases start at the same word, the longer one takes precedence.
+With `reject: [no se sabe]`, “No se sabe” does not answer “No”. With
+`reject: [bag under the bed]`, “In the bag under the bed” does not
 answer `bag`.
 
 An explanation after a correct answer is allowed. A case can specify

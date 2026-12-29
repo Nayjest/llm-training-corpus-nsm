@@ -55,7 +55,7 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
     b = runner()
     rows = []
     for n, (item, raw) in enumerate(zip(asked, answers)):
-        answer = b.answer_text(raw)
+        answer = b.answer_text(raw, prompt=item["prompt"])
         row = {"id": item["id"], "skill": item["skill"], "lang": item["lang"],
                "question": item["question"], "answer": answer,
                "passed": b.passed(answer, item["expect"], item["reject"], item["question"],

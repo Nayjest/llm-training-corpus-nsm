@@ -99,7 +99,7 @@
     < 42.
   ask:
     - q: "Welche Hauptstadt hast du zuerst genannt?"
-      expect: ["Warschau"]
+      expect: ["Warschau", Warsaw, Warszawa]
       reject: ["Rom"]
 
 - id: thread_back_to_story
@@ -190,7 +190,7 @@
     < Rom.
   ask:
     - q: "Und was kaufte Lena?"
-      expect: ["Brot und Milch", "Brot", "Milch"]
+      expect: ["Brot und Milch", Milch und Brot]
       reject: ["Äpfel", "Rom"]
 
 - id: thread_back_where

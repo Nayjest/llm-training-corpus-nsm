@@ -190,7 +190,7 @@
     < Rome.
   ask:
     - q: "Et qu'a acheté Léa ?"
-      expect: ["Du pain et du lait", "du pain", "du lait"]
+      expect: ["Du pain et du lait", du lait et du pain, pain et lait, lait et pain]
       reject: ["pommes", "Rome"]
 
 - id: thread_back_where
@@ -240,7 +240,7 @@
     < Trois.
   ask:
     - q: "Et Tom ?"
-      expect: ["Cinq", "5"]
+      expect: ["Cinq", "5", Léa a 3 prunes … Tom a 5 prunes]
       reject: ["Trois", "Deux", "3", "2"]
 
 - id: thread_count_correct

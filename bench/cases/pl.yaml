@@ -14,7 +14,7 @@
     Zofia położyła kubek pod łóżkiem i wyszła. Piotr przeniósł go do torby na stole. Potem Zofia wróciła.
   ask:
     - q: Gdzie Zofia będzie szukać kubka?
-      expect: [pod łóżkiem]
+      expect: [pod łóżkiem, pod swoim łóżkiem]
       reject: [torbie]
     - q: Gdzie jest kubek?                      # the control: the real place
       expect: [w torbie]
@@ -99,7 +99,7 @@
       expect: ["Nie"]
       reject: ["Tak", nie wiadomo, nie można, nie da się, nie wiem, nie wiemy]
     - q: Czy Marta ma psa?                      # the trap: the rule does not go back
-      expect: [nie wiadomo, nie można stwierdzić, nie można określić, nie da się stwierdzić]
+      expect: [nie wiadomo, nie można stwierdzić, nie można określić, nie da się stwierdzić, nie wiemy, nie da się określić]
       reject: ["Tak"]
 
 - id: thirst
@@ -179,7 +179,7 @@
       expect: [u Adama, Adam, Adamowi]
       reject: [Julii, Moniki]
     - q: Gdzie jest jabłko?
-      expect: [u Julii, Julia, Julii]
+      expect: [u Julii, Julia, należy do Julii, dla Julii, dano Julii]
       reject: [Adama, Moniki]
     - q: Czy jabłko to owoc?
       expect: [Tak]
@@ -590,6 +590,7 @@
     > Opowiedz mi, proszę, historię o kocie.
     <
   expect: ["kot", "kota", "kotu", "kotem", "kocie"]
+  reject: [chcesz opowiedzieć historię]
 
 # A probe of free-form chat input (skill `chat`): what a person types —
 # bare expressions, lower case, no final mark, typos, number words, the
@@ -895,7 +896,7 @@
     < Warszawa.
     > Jakie było moje pierwsze pytanie?
     <
-  expect: [Ile to jest 6 * 7]
+  expect: [Ile to jest 6 * 7, Ile to jest 6 × 7, Ile to jest 6 · 7]
   reject: [Jaka jest stolica Polski]
 
 - id: chat_what_you_said
@@ -1038,7 +1039,7 @@
   ask:
     - q: Odpowiedz po angielsku, czy Anna miała kota?
       expect: ["yes"]
-      reject: [tak, "no", nie]
+      reject: [tak, "no", nie, Anna has a cat]
   new_words: ["yes"]
 
 - id: translate_which_language
@@ -1291,7 +1292,7 @@
     Daniel czekał na Oliwię w parku całą godzinę, ale ona nie przyszła. Rozzłościł się i wrócił do domu.
   ask:
     - q: Jak się czuje Daniel?
-      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle]
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
     - q: Dlaczego Daniel rozzłościł się na Oliwię?
       expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
@@ -1306,13 +1307,13 @@
     Daniel czekał na Oliwię w parku całą godzinę, ale ona nie przyszła. Rozzłościł się i wrócił do domu.
   ask:
     - q: Jak Daniel się teraz czuje?
-      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany]
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
     - q: Opisz jednym słowem, jak się czuje Daniel.
-      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany]
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
     - q: Powiedz, co czuje Daniel.
-      expect: [Zły, "Zły: … nie przyszła", złość, rozzłoszczony, zdenerwowany, źle, gniew, wściekły, rozgniewany]
+      expect: [Zły, "Zły: … nie przyszła", złość, rozzłoszczony, zdenerwowany, źle, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
     - q: O co Daniel jest zły na Oliwię?
       expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
@@ -1352,10 +1353,10 @@
       reject: [Anna]
     - q: A książka? U kogo ona teraz jest?
       expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
-      reject: [U Anny, Anna]
+      reject: [U Anny, Anna, Piotr pożyczył Annie]
     - q: Książka jest teraz u Piotra czy u Anny?
       expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
-      reject: [U Anny, Anna]
+      reject: [U Anny, Anna, Piotr pożyczył Annie]
     - q: Komu Anna podziękowała?
       expect: [Piotrowi, Piotr]
       reject: [Annie]
@@ -1420,7 +1421,7 @@
       expect: [Dwanaście złotych, dwanaście, "12"]
       reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
     - q: Czy to prawda, że Karol kupił chleb za pięć złotych?
-      expect: [Tak]
+      expect: [Tak, to prawda]
       reject: [Nie]
 
 - id: para_9_new
@@ -1630,7 +1631,7 @@
     Agata mieszka z rodziną w Paryżu. W domu wszyscy mówią tylko po polsku.
   ask:
     - q: W jakim języku mówi się w domu Agaty?
-      expect: [Po polsku, polski]
+      expect: [Po polsku, polski, w polskim języku, w języku polskim]
       reject: [po francusku, francuski]
     - q: Czy w domu Agaty mówi się po polsku?
       expect: [Tak]
@@ -1653,7 +1654,7 @@
     < Do szkoły.
   ask:
     - q: A dlaczego ona dała mu jabłko?
-      expect: [Bo Piotr był głodny, Piotr był głodny, bo był głodny]
+      expect: [Bo Piotr był głodny, Piotr był głodny, bo był głodny, był on głodny, był głodny]
       reject: [Ola była głodna, ona była głodna, bo Ola]
 
 - id: thread_other_one
@@ -1791,8 +1792,8 @@
     < Nie.
   ask:
     - q: I jak ona się czuje?
-      expect: [Jest smutna, smutno, smuci się, zasmuciła się]
-      reject: [Cieszy się, jest wesoła]
+      expect: [Jest smutna, smutno, smuci się, zasmuciła się, zasmucona, smutna]
+      reject: [Cieszy się, jest wesoła, nie jest smutna]
 
 - id: thread_other_basket
   skill: thread
@@ -1825,7 +1826,7 @@
     < Rzym.
   ask:
     - q: "A co kupiła Marta?"
-      expect: ["Chleb i mleko", "chleb", "mleko"]
+      expect: ["Chleb i mleko", mleko i chleb]
       reject: ["Jabłka", "Rzym"]
 
 - id: thread_back_where

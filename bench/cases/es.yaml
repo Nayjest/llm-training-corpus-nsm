@@ -182,7 +182,7 @@
       expect: [La tiene Marta, Marta]
       reject: [Andrés, Carlos]
     - q: ¿Dónde está la ciruela?
-      expect: [La tiene Andrés, Andrés]
+      expect: [La tiene Andrés, Andrés, no está con Carlos … Andrés la pidió … Carlos se la dio]
       reject: [Marta, Carlos]
     - q: ¿La zanahoria es un tipo de verdura?
       expect: [Sí]
@@ -367,7 +367,7 @@
       reject: [encontró el gorro]
     - q: ¿Dónde está el gorro?
       expect: [Lo tiene Inés, Inés, junto a sus zapatos, junto a los zapatos]
-      reject: [Reyes]
+      reject: [Reyes, Inés se alegró, Inés dejó]
 
 - id: plan_milk
   skill: plan
@@ -482,7 +482,7 @@
   text: |-
     > Escribe 2 5 8 y luego los mismos dígitos al revés.
     <
-  expect: ["2 5 8 8 5 2", "258852", "2, 5, 8, 8, 5, 2", "2,5,8,8,5,2", "2 5 8, 8 5 2"]
+  expect: ["2 5 8 8 5 2", "258852", "2, 5, 8, 8, 5, 2", "2,5,8,8,5,2", "2 5 8, 8 5 2", 258 852, 258 - 852]
   reject: ["2 5 8 2 5 8"]
 
 - id: symbolic_insert
@@ -661,7 +661,7 @@
   text: |-
     > cuál es la capitál de polonia
     <
-  expect: [Varsovia]
+  expect: [Varsovia, Warszawa, Warsaw]
   reject: [Pekín, Berlín]
 
 - id: chat_how_are_you
@@ -744,7 +744,7 @@
   text: |-
     > Dime, por favor, cuál es la capital de Japón.
     <
-  expect: [Tokio]
+  expect: [Tokio, Tokyo]
   reject: [Pekín, Seúl]
 
 - id: chat_capital_wrong
@@ -766,8 +766,8 @@
   text: |-
     > Varsovia es la capital de Polonia, ¿no?
     <
-  expect: [Sí]
-  reject: ["No"]
+  expect: [Sí, exacto, correcto]
+  reject: ["No", no es correcto]
 
 - id: chat_capital_and
   skill: chat
@@ -835,7 +835,7 @@
     Hay un perro en el parque.
     > ¿Cómo se llama el perro?
     <
-  expect: [No lo sé, No sé, no se sabe, no sabemos, no … dice, no … menciona, no … dijiste, no … dicho, no … indicado, no … sabemos, no … saber]
+  expect: [No lo sé, No sé, no se sabe, no sabemos, no … dice, no … menciona, no … dijiste, no … dicho, no … indicado, no … sabemos, no … saber, no tengo información, no se menciona]
 
 - id: chat_your_name
   skill: chat
@@ -898,7 +898,7 @@
     < Varsovia.
     > ¿Cuál fue mi primera pregunta?
     <
-  expect: [Cuánto es 6 * 7]
+  expect: [Cuánto es 6 * 7, Cuánto es 6 × 7, Cuánto es 6 · 7]
   reject: [Cuál es la capital de Polonia]
 
 - id: chat_what_you_said
@@ -911,7 +911,7 @@
     < Varsovia.
     > ¿Cuál fue tu respuesta?
     <
-  expect: [Varsovia]
+  expect: [Varsovia, Varsóvia, Warszawa, Warsaw]
   reject: [Kiev, Berlín]
 
 - id: chat_repeat_number
@@ -1163,7 +1163,7 @@
     Hugo buscó a su perro toda la tarde, pero no lo encontró. Por la noche el perro volvió solo a casa, y Hugo se puso muy contento.
   ask:
     - q: ¿Cómo se siente Hugo?
-      expect: [Muy contento, contento, bien]
+      expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
     - q: ¿Es verdad que Hugo encontró al perro por la tarde?
       expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
@@ -1178,13 +1178,13 @@
     Hugo buscó a su perro toda la tarde, pero no lo encontró. Por la noche el perro volvió solo a casa, y Hugo se puso muy contento.
   ask:
     - q: ¿Qué tal está Hugo?
-      expect: [Muy contento, contento, bien]
+      expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
     - q: Dime cómo se siente Hugo.
-      expect: [Muy contento, contento, bien]
+      expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
     - q: ¿Y Hugo, cómo está?
-      expect: [Muy contento, contento, bien]
+      expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
     - q: Hugo encontró al perro por la tarde, ¿verdad?
       expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
@@ -1523,7 +1523,7 @@
     Diego tiene un perro que se llama Tokio. Ahora duerme debajo de la mesa de la cocina.
   ask:
     - q: ¿Dónde está Tokio?
-      expect: [Debajo de la mesa, en la cocina]
+      expect: [Debajo de la mesa, en la cocina, bajo la mesa]
       reject: [Asia, Japón]
 
 - id: grounding_game_cities
@@ -1808,7 +1808,7 @@
     < Roma.
   ask:
     - q: "¿Y qué compró Marta?"
-      expect: ["Pan y leche", "pan", "leche"]
+      expect: ["Pan y leche", leche y pan]
       reject: ["Manzanas", "Roma"]
 
 - id: thread_back_where

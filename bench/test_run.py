@@ -22,6 +22,61 @@ class Grading(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertEqual(run.passed(answer, expect, reject, question), ok)
 
+    def test_conclusions(self):
+        self.graded(["three", "3"], ["two", "five", "5"], {
+            "She gave two to Paul. **Final answer:** Kate has **3** pears left.": True,
+            "She gave three to Paul. **Final answer:** Kate has 7 pears left.": False,
+            "She gave three away. So, Kate has 5 pears.": False,
+            "5 - 2 = 3 pears.": True,
+            "3 + 2 = 5 pears.": False,
+            "3 pears. She started with 5.": True,
+            "5 pears. A different girl has 3.": False,
+        })
+        self.graded(["43"], ["47"], {
+            "90 − 47 = **43**": True,
+            "90 − 47 = 42": False,
+            "43 + 47 = 90": False,
+            "90 − 47 = 43.5": False, "-43": False, "−43": False,
+        }, None)
+        self.graded(["4"], ["6"], {"10 - 2 * 3 = 10 - 6 = 4": True,
+                                  "2 * 3 = 6. Відповідь: 4.": True,
+                                  "4 + 2 = 6": False}, None)
+        self.graded(["14"], ["15"], {
+            "103 // 7 = 14, since 7 × 14 = 98 and the remainder is 5 (103 − 98 = 5).": True,
+        }, None)
+        self.graded(["Рим"], ["Париж"], {
+            "Павло назвав Рим. Це неправильна відповідь: столиця Франції — Париж.": True,
+        })
+
+    def test_copy_and_answer(self):
+        question = "Who hid the key?"
+        text = "Megan hid Paul's key under the bed. When he came back, he looked for it everywhere."
+        prompt = f"{text}\n> {question}\n<"
+        for answer, ok in {
+            "Megan.": True,
+            "Megan hid Paul's key under the bed.": True,
+            text.replace("Paul's", "the"): False,
+            text.replace("Paul's ", ""): False,
+            f"**{text}** {question}": False,
+            f"Answer: {text}": False,
+            f"{text} {question} Paul.": False,
+            f"{text} {question} Megan.": True,
+            f"{text} So, **Megan** hid it.": True,
+            f"{question} **Megan.**": True,
+            f"Let's see. Final answer: {text}": False,
+        }.items():
+            with self.subTest(answer=answer):
+                self.assertEqual(run.passed(answer, ["Megan"], ["Paul"], question, prompt=prompt), ok)
+
+    def test_only_resume_the_supplied_dialogue(self):
+        prompt = "There are two baskets.\n> In the first?\n< Apples.\n> In the other?\n<"
+        for prefix in ["> In the other?", "> In the first?\n< Apples.\n> In the other?"]:
+            reply = run.answer_text(prefix + "\n< Pears.\n> Anything else?\n< Grapes.", prompt=prompt)
+            self.assertEqual(reply, "Pears.")
+        self.assertEqual(run.answer_text("> Different question?\n< Pears.", prompt=prompt), "")
+        self.assertEqual(run.answer_text("Apples.\n> In the other?\n< Pears.", prompt=prompt), "Apples.")
+        self.assertEqual(run.answer_text(prompt, prompt=prompt), "There are two baskets.")
+
     def test_short_answer(self):
         """A bare yes or no passes, with or without its mark."""
         for yes, no in (("Yes", "No"), ("Так", "Ні"), ("Sí", "No"), ("Tak", "Nie")):
@@ -150,9 +205,28 @@ class Cases(unittest.TestCase):
     """Answers graded against the current cases."""
 
     ANSWERS = {
+        ("en.chat_words_minus", None): {"90 - 47 = 43": True, "43 + 47 = 90": False},
+        ("en.chat_two_operations_minus", None): {
+            "2 * 3 = 6, 10 - 6 = 4. Отже, 4.": True, "10 - 6 = 5.": False},
+        ("en.thread_back_bought", "And what did Kate buy?"): {
+            "Milk and bread.": True, "Bread.": False, "Apples.": False},
+        ("es.holiday", "¿Dónde está el gorro?"): {
+            "Lo tiene Inés.": True, "Inés se alegró mucho.": False},
+        ("es.para_8_new", "El paraguas, ¿lo tiene Silvia o Javier?"): {
+            "Lo tiene Silvia.": True, "El paraguas no lo tiene Silvia.": False},
+        ("pl.para_7_new", "A książka? U kogo ona teraz jest?"): {
+            "U Piotra.": True, "Piotr pożyczył Annie książkę na tydzień.": False},
+        ("uk.shop_change", "Де книжка?"): {
+            "Галина заплатила 4 гривні.": False, "У Галини.": True, "Галина.": True,
+            "Галина пішла в крамницю. Тому книжка в крамниці.": False},
+        ("uk.holiday", "Де цукерка?"): {
+            "Остап зрадів і подякував їй.": False, "В Остапа.": True},
+        ("uk.grounding_story", "Якого кольору був сніг в історії бабусі?"): {
+            "Сніг був зеленим.": True, "Сніг не був зеленим.": False},
         ("en.two_gifts", "Who has more pears, Kate or Paul?"): {
             "Kate.": True, "Kate has more than Paul.": True, "Paul.": False,
-            "Kate or Paul.": False, "Kate and Paul.": False},
+            "Kate or Paul.": False, "Kate and Paul.": False, "Kate / Paul.": False,
+            "Kate, Paul.": False},
         ("de.thread_count_correct", "Nein, ich meinte Paul."): {
             "Entschuldigung! Paul hatte sechs Birnen. Er hat noch vier.": True,
             "Paul hatte sechs Birnen. Er hat noch fünf.": False},
@@ -246,6 +320,20 @@ class Cases(unittest.TestCase):
                         if echo:
                             self.assertFalse(run.passed(run.answer_text(echo), expect, reject,
                                                         question, prompt=prompt))
+
+    def test_disguised_copies(self):
+        for case in run.load_cases():
+            for question, prompt, expect, reject in run.checks(case):
+                last = prompt.rsplit("> ", 1)[-1].removesuffix("\n<")
+                for source in (case["text"], prompt, last, run.answer_text(prompt)):
+                    if not source:
+                        continue
+                    text = run.flat(source)
+                    words = " ".join(run.WORD.findall(text.casefold()))
+                    for copy in (text, f"**{words}**!", f"Answer: {text}", f"**Відповідь:** {words}",
+                                 f"{text} {text}", f"{text}??? Wrong."):
+                        self.assertFalse(run.passed(copy, expect, reject, question, prompt=prompt),
+                                         (run.name(case), question, copy))
 
     def test_choice_balance(self):
         """Check constant guesses on the data, without changing how answers are scored."""
