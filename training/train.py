@@ -20,7 +20,7 @@ The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
 The name ends with the decoder and its version (`common.DECODERS`), as in
-`-vg1`, which run.json keeps as `config.model.arch_version`. The id names
+`-vg2`, which run.json keeps as `config.model.arch_version`. The id names
 the recipe and the decoder, not the rest of the code: a run of another
 config under the same name, the same day, gets the same id. A new run
 refuses folders that hold anything (`common.clash`); `--tag <word>` ends
@@ -189,7 +189,7 @@ def lr_at(step: int, total: int, t: dict) -> float:
 
 
 def prepare_text_schedule(t: dict, arch: str, epochs: int, previous: dict | None) -> None:
-    """Keep the original schedule on older runs and outside the ten-epoch vg1 recipe."""
+    """Keep the original schedule on older runs and outside the ten-epoch Value + Gated recipe."""
     if (epochs != 10 or arch != "value_gated" or t.get("steps") or t.get("plateau")
             or (previous is not None and "early_lr_boost" not in previous)):
         t.pop("early_lr_boost", None)

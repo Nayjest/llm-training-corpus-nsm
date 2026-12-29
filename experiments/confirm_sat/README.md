@@ -3,7 +3,51 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. The decoder remains `vg1`.
+mixed results by language. New runs use `vg2` at all sizes.
+
+## GEGLU on 0.33.0
+
+**Use GEGLU for all sizes.** Replacing SiLU with exact GELU in the
+feed-forward gate raised the mean by 16 correct answers out of 977
+(+1.64 percentage points). The attention gates, value mixing and
+parameter counts stayed the same. The decision used the mean chat
+count with equal weight for S, M and L. The other tests are diagnostics.
+
+| Size | vg1 chat / 977 | GEGLU chat / 977 | Change | vg1 concepts / 882 | GEGLU concepts / 882 | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| S | 354 | 382 | +28 | 161 | 164 | +3 |
+| M | 395 | 406 | +11 | 186 | 198 | +12 |
+| L | 426 | 435 | +9 | 233 | 219 | -14 |
+| Mean | 391.67 | 407.67 | +16.00 | 193.33 | 193.67 | +0.33 |
+
+Across the three sizes, the net gain of 48 chat answers came mainly
+from `grounding` (+18), `thread` (+17) and `chat` (+15). Other skills
+together lost two. On concepts, the three sizes gained one answer
+in total. L lost 14, including eight in German and four in Polish.
+On the 233 Ukrainian chat questions, S gained 16, M lost one and L
+gained six. On the 240 new wordings the changes were +1, −6 and 0.
+On the book test, fewer questions passed in both option orders at
+every size (10 to 6, 9 to 8, 17 to 13 out of 270). Neither decoder
+solved a full apply/reverse pair in both orders.
+
+We used the existing final `vg1` checkpoints and trained one `vg2`
+per size on the same ten-epoch C recipe with the full book pass and
+chat, seed 0. All six runs had 29,784 text updates, 1,489 chat
+updates and 434,965,908 targets. The input file, tokenizer, rotation
+and book schedule hashes, normalized configs and logged steps, target
+counts and learning rates matched within each size. The controls did
+not save all packed token IDs. One seed cannot measure variation from
+initialization. Smaller sizes inherit the decision without a separate
+benchmark.
+
+Training throughput changed by −3.3%, −12.1% and +8.9% on different
+rentals. L used an RTX 3090 for vg1 and an RTX 3090 Ti for vg2.
+These runs establish no speed advantage.
+
+See the [full results](https://github.com/Nayjest/llm-training-corpus-nsm/blob/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033/RESULTS.md)
+and [scored answers and reproduction steps](https://github.com/Nayjest/llm-training-corpus-nsm/tree/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033).
+The [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/c2fc4da5ab5edce930a55a4295fa855c521ca5b5/experiments/decoder033/results/cost.json)
+cover only the three new runs and their setup.
 
 ## Context and cache on 0.32.0
 

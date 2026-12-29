@@ -72,7 +72,7 @@ python -m training.train training/configs/qwen3-s-c-e10.toml --resume
 python -m training.train training/configs/qwen3-s-c-e10.toml --legacy-qwen3
 ```
 
-[The decoder](value_gated.py) retains packed QKV and SwiGLU projections,
+[The decoder](value_gated.py) uses packed QKV and GEGLU projections,
 trainable Q/K gains, rotary positions and tied embeddings. In each layer
 after the first, a learned scalar initialized to 0.5 mixes local values
 with the first layer's values before attention. Each attention head's
@@ -88,6 +88,18 @@ against packed Qwen3. It lost six checks at S and 0.40 points of chat
 accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
 text epochs plus chat. The longer skills recipe needs separate evaluation.
 
+### Feed-forward activation
+
+New Value + Gated runs use GEGLU at every size. In `vg2` the feed-forward
+block computes `down(gelu(gate) * up)` with exact GELU. The layer widths,
+parameter count and attention gates match `vg1`. The [0.33.0 comparison](../experiments/confirm_sat/README.md#geglu-on-0330)
+uses final chat checkpoints at S, M and L.
+
+The exported config records `ffn_activation`. An older export without
+that field uses SiLU, which keeps its original SwiGLU behavior. Load
+`vg2` with the updated reader or the code in its export. The tensors
+alone have identical shapes and do not identify the activation.
+
 ### Ten-epoch learning rate
 
 The S, M and L `qwen3-*-c-e10` recipes use the same early boost for new
@@ -97,8 +109,8 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size. The change affects training only. The decoder stays
-`vg1`. Existing runs without the boost keep their schedule on resume, as do
+used one seed per size with `vg1`. The same schedule applies to `vg2`.
+Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
 ### Long text runs
@@ -193,7 +205,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
-`qwen3` v1 and `value_gated` v1. The version goes up whenever a change to
+`qwen3` v1 and `value_gated` v2. The version goes up whenever a change to
 the code makes old checkpoints mean something else: other weights, or
 another forward pass of the same weights. The layout (`model.backend`,
 packed or native) is apart from it, because both hold the same weights.
@@ -202,6 +214,7 @@ packed or native) is apart from it, because both hold the same weights.
 |---|---|---|---|
 | `qwen3` v1 | `qwen3v` | `-qwen3v1` | #242; `--legacy-qwen3` since #480 |
 | `value_gated` v1 | `vg` | `-vg1` | #480 |
+| `value_gated` v2 | `vg` | `-vg2` | [GEGLU](#feed-forward-activation) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -212,7 +225,7 @@ packed or native) is apart from it, because both hold the same weights.
   finds an unfinished run under its old name too, and keeps that name.
 - A run resumes only on the version it began with. On a later version
   `--resume` refuses it, and so does `training.chat_phase` for a run
-  whose weights it would continue. A run of the next version gets a new
+  whose weights it would continue. A run of the current version gets a new
   name (`-vg2`), so it never meets the runs of the last one.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
   It builds a tiny model of each decoder, fills it with fixed weights and
@@ -222,9 +235,8 @@ packed or native) is apart from it, because both hold the same weights.
   are replaced under the same version.
 
 When you change a decoder: raise its version in `DECODERS`, record the
-fingerprint the test prints, and say so in the PR. Runs of the old
-version stay valid, and only their code reads them (`git` in their
-run.json).
+fingerprint the test prints, and say so in the PR. Use the original revision (`git` in run.json) to
+resume an older version. The current loader can still read older exports.
 
 ## Talking to a model
 
