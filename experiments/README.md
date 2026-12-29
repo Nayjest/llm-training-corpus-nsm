@@ -601,7 +601,7 @@ are optimiser steps at batch 256.
     around, and not about another.
 
 - **F40. Giving a requested name and identifying an actor are separate
-  checks.** [The L chat refinement](../training/README.md#fresh-instructions-in-the-chat-phase)
+  checks.** [The L chat refinement](../training/README.md#fresh-instructions-within-the-planned-steps)
   (plan item 4, #471) used 384 fresh instructions in 96 additional
   steps. Against the same updates with ordinary replay alone, the
   selected mixes scored 404 vs 394, 387 vs 372 and 379 vs 379 on 925

@@ -1258,15 +1258,16 @@ def reasoning(lang: Language) -> list[str]:
         return gaps
     gaps += [f"logic {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
-    for p in logic.PREDICATES:
+    for p in logic.PREDICATES + grounded.EXTRA:
         forms = table["predicates"].get(p)
         if not isinstance(forms, dict):
             gaps.append(f"logic predicates: no {p}")
             continue
-        gaps += [f"logic {p}: no {form}" for form in logic.SAID if form not in forms]
-        gaps += [] if "{name}" in forms.get("ask", "") else [f"logic {p} ask: no {{name}}"]
-    for p in grounded.PREDICATES:
-        if not table["predicates"].get(p, {}).get("sg") or len(grounded.distinct(lang, p)) < 2:
+        required = ("sg",) if p in grounded.EXTRA else logic.SAID
+        gaps += [f"logic {p}: no {form}" for form in required if form not in forms]
+        if "ask" in required and "{name}" not in forms.get("ask", ""):
+            gaps.append(f"logic {p} ask: no {{name}}")
+        if p in grounded.PREDICATES and forms.get("sg") and len(grounded.distinct(lang, p)) < 2:
             gaps.append(f"logic {p}: need two joinable forms for fresh questions")
     return gaps
 
