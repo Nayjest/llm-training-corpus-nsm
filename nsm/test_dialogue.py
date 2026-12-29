@@ -4,9 +4,9 @@ import unittest
 
 from nsm.chat import messages_of
 from nsm.core.dialogue import CODES, OPS, held, safe, stream
+from nsm.core.dialogue.replay import answers, parse, requests
+from nsm.core.dialogue.split import family, transfer_key
 from nsm.core.dialogue.words import MOVES, normalize, words
-
-from nsm.core.dialogue.replay import answers
 
 
 class Probes(unittest.TestCase):
@@ -37,6 +37,16 @@ class Probes(unittest.TestCase):
                        "And him?"]
             self.assertEqual(answers("en", prompts), ["15.", expected])
 
+    def test_resolve_person_after_clarification(self):
+        story = "В Уляни було 8 яблук, а в Ганни — 5. Уляна віддала Ганні 2."
+        history = [story + "\nСкільки в них разом?", "А в неї?"]
+        for reply, count in (("Про Ганну.", "7."), ("Уляна.", "6.")):
+            self.assertEqual(answers("uk", history + [reply]), ["13.", "Ти про Уляну чи про Ганну?", count])
+        with self.assertRaises(ValueError):
+            answers("uk", [history[0], "Ганна."])
+        with self.assertRaises(ValueError):
+            answers("uk", history + ["Про Олю."])
+
     def test_change_the_column(self):
         intro = "Train 1: 5 stops in 49 minutes. Train 2: 8 stops in 75 minutes.\n"
         for q, expected in [("How many stops on the first train?", ["5.", "8."]),
@@ -45,8 +55,9 @@ class Probes(unittest.TestCase):
 
     def test_repair_keeps_original_time(self):
         prompts = ["John had 9 apples and Mary had 6. Mary gave John 2.\nWhat did John start with?",
-                   "That's not what I meant.", "No, I meant Mary."]
-        self.assertEqual(answers("en", prompts), ["9.", "What would you like to know?", "6."])
+                   "That's not what I meant."]
+        for reply in ("No, I meant Mary.", "Mary.", "For Mary."):
+            self.assertEqual(answers("en", prompts + [reply]), ["9.", "What would you like to know?", "6."])
 
     def test_sequence_and_translation(self):
         self.assertEqual(answers("uk", ["Крок однаковий: 12, 9, 6.\nЩо йде далі?",
@@ -57,6 +68,49 @@ class Probes(unittest.TestCase):
 
 
 class Draws(unittest.TestCase):
+    def test_numeric_holdouts(self):
+        self.assertEqual(transfer_key(28, 17, 15), ("transfer", 17, 28, 15))
+        self.assertEqual(transfer_key(17, 28, 15), transfer_key(28, 17, 15))
+        for step in range(1, 16):
+            for start in range(1, step+1):
+                terms = [start+i*step for i in range(7)]
+                scenes = [("series", *part) for part in (terms[:3], terms[1:6], terms[6:2:-1])]
+                self.assertEqual(len(set(map(family, scenes))), 1)
+                self.assertEqual(len(set(map(held, scenes))), 1)
+
+    def test_pronouns_and_openings(self):
+        for code in CODES:
+            vocab = words(code)
+            forms = set(vocab["other_m"] + vocab["other_f"])
+            depths = {"clarify": set(), "switch": set()}
+            for op in depths:
+                for case in islice(stream(code, op, 7), 96):
+                    if case.scene[0] != "transfer":
+                        continue
+                    _, x, y, _ = case.scene
+                    if case.frames[0] == "question":
+                        first = case.turns[0][0].splitlines()[0]
+                        self.assertTrue(any(noun in first for noun in vocab["goods"]), first)
+                    i = case.focus
+                    question, reply = case.turns[i]
+                    if question in forms and case.turns[i-1][1] == f"{x+y}.":
+                        self.assertEqual(reply[:-1].isdigit(), op == "switch")
+                        depths[op].add(i)
+            self.assertEqual(depths, {"clarify": {1, 2}, "switch": {1, 2}}, code)
+
+    def test_substitute_stays_in_split(self):
+        for testing in (False, True):
+            found = 0
+            for case in islice(stream("en", "what_if", 17, testing=testing), 100):
+                move, fields, _ = parse("en", requests("en", "stock"), case.turns[-1][0])
+                if move == "instead":
+                    _, x, y, z = case.scene
+                    n = int(fields["n"])
+                    self.assertNotEqual(n, z)
+                    self.assertEqual(held(transfer_key(x, y, n)), testing)
+                    found += 1
+            self.assertGreater(found, 0)
+
     def test_no_shared_construction(self):
         for code in CODES:
             resources = words(code)

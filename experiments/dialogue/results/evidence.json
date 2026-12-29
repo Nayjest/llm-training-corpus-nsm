@@ -1,8 +1,8 @@
 {
-  "train": "dc4f10a41eb9306a447a5a5340feea3477e69b8bb08c62f5ffa99af69fdc8be5",
-  "probe": "348d5904e95cb3791f7a34a6695640f221de080b42dd7b08ce07b39e52d3a7dc",
+  "train": "117456fe0f6646d52ec280042f112463bdfafde89583ee0eaca7725b5976354f",
+  "probe": "edc4e56d80dd613878c860ad502bdaccd3eb79101bf6375e6fc7f7fdef466e4a",
   "unique_prompts": 138240,
-  "unique_scenes": 91510,
+  "unique_scenes": 70157,
   "pairs": {
     "de/continue": 512,
     "de/switch": 512,
@@ -64,6 +64,54 @@
     "uk/clarify": 512,
     "uk/time": 512,
     "uk/recall": 512
+  },
+  "numeric_families": {
+    "train": {
+      "series": 97,
+      "transfer": 7820
+    },
+    "probe": {
+      "series": 23,
+      "transfer": 1773
+    }
+  },
+  "pronouns": {
+    "es": {
+      "asked": 827,
+      "later": 413,
+      "resolved_by_name": 616,
+      "answered": 713
+    },
+    "en": {
+      "answered": 762,
+      "asked": 813,
+      "later": 400,
+      "resolved_by_name": 624
+    },
+    "uk": {
+      "asked": 803,
+      "later": 365,
+      "resolved_by_name": 592,
+      "answered": 765
+    },
+    "fr": {
+      "asked": 867,
+      "later": 404,
+      "resolved_by_name": 660,
+      "answered": 769
+    },
+    "pl": {
+      "asked": 578,
+      "later": 302,
+      "resolved_by_name": 448,
+      "answered": 497
+    },
+    "de": {
+      "asked": 800,
+      "later": 406,
+      "resolved_by_name": 617,
+      "answered": 763
+    }
   },
   "release_lines": {
     "de": 113246,
@@ -226,36 +274,43 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        2,
-        20,
-        47,
-        11
+        8,
+        15,
+        6
       ],
-      "focus": 1,
+      "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "Au début, Élodie avait 47 billets, contre 20 pour Émilie. Émilie en a offert 11 à Élodie.\nQuel est le total à deux ?"
+          "content": "Au début, Émilie avait 15 crayons, contre 8 pour Claire. Puis Claire en a passé 6 à Émilie.\nCombien en tout ?"
         },
         {
           "role": "assistant",
-          "content": "67."
+          "content": "23."
         },
         {
           "role": "user",
-          "content": "Et pour elle ?"
+          "content": "Quel est le total pour Claire à présent ?"
         },
         {
           "role": "assistant",
-          "content": "Tu veux dire Élodie ou Émilie ?"
+          "content": "2."
         },
         {
           "role": "user",
-          "content": "Quel est le total pour Émilie à présent ?"
+          "content": "Non, pas ça."
         },
         {
           "role": "assistant",
-          "content": "9."
+          "content": "Que veux-tu savoir exactement ?"
+        },
+        {
+          "role": "user",
+          "content": "Je parle de Émilie."
+        },
+        {
+          "role": "assistant",
+          "content": "21."
         }
       ],
       "answer_language": "fr"
@@ -265,28 +320,27 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        6,
-        5,
-        10,
-        3
+        28,
+        47,
+        22
       ],
       "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "De las fichas, 10 eran de José y 5 de Marta. Marta le regaló 3 a José.\n¿Con cuántas se quedó José al final?"
+          "content": "Raquel tenía 28 monedas y Andrés tenía 47. Luego Andrés le pasó 22 a Raquel.\n¿Cuántas tienen en total?"
         },
         {
           "role": "assistant",
-          "content": "13."
+          "content": "75."
         },
         {
           "role": "user",
-          "content": "No exactamente. Quería decir Marta."
+          "content": "¿Cuántas monedas tiene Raquel ahora?"
         },
         {
           "role": "assistant",
-          "content": "2."
+          "content": "50."
         },
         {
           "role": "user",
@@ -294,7 +348,7 @@
         },
         {
           "role": "assistant",
-          "content": "8."
+          "content": "6."
         }
       ],
       "answer_language": "es"
@@ -339,20 +393,19 @@
       "operation": "time",
       "scene": [
         "transfer",
-        5,
-        5,
-        9,
-        3
+        7,
+        26,
+        4
       ],
       "focus": 4,
       "messages": [
         {
           "role": "user",
-          "content": "They counted their stickers. Lucy had 9, Benjamin had 5. Lucy gave 3 of them to Benjamin.\nHow many did Benjamin get from Lucy?"
+          "content": "They counted their stickers. Natalie had 26, Grace had 7. Natalie gave 4 of them to Grace.\nHow many did Grace get from Natalie?"
         },
         {
           "role": "assistant",
-          "content": "3."
+          "content": "4."
         },
         {
           "role": "user",
@@ -360,23 +413,23 @@
         },
         {
           "role": "assistant",
-          "content": "Benjamin."
+          "content": "Natalie."
         },
         {
           "role": "user",
-          "content": "How many stickers does Lucy have now?"
+          "content": "How many stickers does Natalie have now?"
         },
         {
           "role": "assistant",
-          "content": "6."
+          "content": "22."
         },
         {
           "role": "user",
-          "content": "How many stickers did Benjamin have before the exchange?"
+          "content": "How many stickers did Grace have before the exchange?"
         },
         {
           "role": "assistant",
-          "content": "5."
+          "content": "7."
         },
         {
           "role": "user",
@@ -384,7 +437,7 @@
         },
         {
           "role": "assistant",
-          "content": "8."
+          "content": "11."
         }
       ],
       "answer_language": "en"
@@ -483,52 +536,35 @@
       "operation": "time",
       "scene": [
         "transfer",
-        4,
         20,
-        49,
-        3
+        38,
+        10
       ],
-      "focus": 4,
+      "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "De las pegatinas, 20 eran de Andrés y 49 de Alicia. Andrés le dio 3 a Alicia.\n¿Quién las recibió?"
+          "content": "De las manzanas, 38 eran de Alicia y 20 de Luis. Alicia le regaló 10 a Luis.\n¿Con cuántas se quedó Luis al final?"
         },
         {
           "role": "assistant",
-          "content": "Alicia."
+          "content": "30."
         },
         {
           "role": "user",
-          "content": "¿Cuántas dio Andrés?"
+          "content": "¿Con cuántas empezó Alicia?"
         },
         {
           "role": "assistant",
-          "content": "3."
+          "content": "38."
         },
         {
           "role": "user",
-          "content": "¿Cuántas tiene ahora Alicia?"
+          "content": "¿Con cuántas se queda?"
         },
         {
           "role": "assistant",
-          "content": "52."
-        },
-        {
-          "role": "user",
-          "content": "¿Cuántas tenía Andrés al principio?"
-        },
-        {
-          "role": "assistant",
-          "content": "20."
-        },
-        {
-          "role": "user",
-          "content": "¿Cuántas al final?"
-        },
-        {
-          "role": "assistant",
-          "content": "17."
+          "content": "28."
         }
       ],
       "answer_language": "es"
@@ -538,28 +574,51 @@
       "operation": "correct",
       "scene": [
         "transfer",
-        4,
-        9,
-        11,
-        6
+        27,
+        37,
+        11
       ],
-      "focus": 1,
+      "focus": 4,
       "messages": [
         {
           "role": "user",
-          "content": "Au départ, Chloé avait 9 boutons et Olivier, 11. Ensuite, Chloé en a donné 6 à Olivier.\nCombien en avait Olivier au début ?"
+          "content": "Benoît avait 37 cartes postales et Éric en avait 27. Benoît en a reçu 11 de la part de Éric.\nQui a fait le don ?"
         },
         {
           "role": "assistant",
-          "content": "11."
+          "content": "Éric."
         },
         {
           "role": "user",
-          "content": "Pardon, Chloé."
+          "content": "Quel est le total à deux ?"
         },
         {
           "role": "assistant",
-          "content": "9."
+          "content": "64."
+        },
+        {
+          "role": "user",
+          "content": "Et pour Éric, combien au départ ?"
+        },
+        {
+          "role": "assistant",
+          "content": "27."
+        },
+        {
+          "role": "user",
+          "content": "Je ne parle pas de ça."
+        },
+        {
+          "role": "assistant",
+          "content": "Que veux-tu savoir exactement ?"
+        },
+        {
+          "role": "user",
+          "content": "Pardon, c’était Benoît."
+        },
+        {
+          "role": "assistant",
+          "content": "37."
         }
       ],
       "answer_language": "fr"
@@ -700,16 +759,15 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        4,
         5,
-        30,
+        10,
         4
       ],
       "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "Ось скільки в них було ґудзиків. В Уляни — 5, а в Миколи — 30. Потім Уляна дала Миколі 4.\nХто отримує 4?"
+          "content": "Ось скільки в них було ґудзиків. В Уляни — 10, а в Миколи — 5. Потім Уляна дала Миколі 4.\nХто отримав 4?"
         },
         {
           "role": "assistant",
@@ -721,7 +779,7 @@
         },
         {
           "role": "assistant",
-          "content": "34."
+          "content": "9."
         },
         {
           "role": "user",
@@ -729,7 +787,7 @@
         },
         {
           "role": "assistant",
-          "content": "33."
+          "content": "8."
         }
       ],
       "answer_language": "uk"
@@ -777,16 +835,15 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        3,
         10,
-        27,
+        17,
         9
       ],
       "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "Romain avait 10 pièces et Sophie en avait 27. Ensuite, Romain en a donné 9 à Sophie.\nQui a reçu les 9 ?"
+          "content": "Romain avait 17 pièces et Sophie en avait 10. Ensuite, Romain en a donné 9 à Sophie.\nQui a reçu les 9 ?"
         },
         {
           "role": "assistant",
@@ -798,15 +855,15 @@
         },
         {
           "role": "assistant",
-          "content": "36."
+          "content": "19."
         },
         {
           "role": "user",
-          "content": "Et si on inversait les rôles ?"
+          "content": "Et si Sophie en avait donné 9 à Romain ?"
         },
         {
           "role": "assistant",
-          "content": "18."
+          "content": "1."
         }
       ],
       "answer_language": "fr"
@@ -816,60 +873,43 @@
       "operation": "recall",
       "scene": [
         "transfer",
-        2,
-        16,
-        28,
-        12
+        11,
+        11,
+        4
       ],
-      "focus": 5,
+      "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Who got the 12?\nThey counted their tickets. Amelia had 28, William had 16. Then Amelia handed 12 over to William."
+          "content": "At first Megan had 11 pencils, while Linda had 11. Megan got 4 from Linda.\nWhat's the total?"
         },
         {
           "role": "assistant",
-          "content": "William."
+          "content": "22."
         },
         {
           "role": "user",
-          "content": "Who gave some away?"
+          "content": "How many did Linda give away?"
         },
         {
           "role": "assistant",
-          "content": "Amelia."
+          "content": "4."
         },
         {
           "role": "user",
-          "content": "How many changed hands?"
+          "content": "How many pencils did Megan have before the exchange?"
         },
         {
           "role": "assistant",
-          "content": "12."
+          "content": "11."
         },
         {
           "role": "user",
-          "content": "How many tickets does William have now?"
+          "content": "Go back to your second reply."
         },
         {
           "role": "assistant",
-          "content": "28."
-        },
-        {
-          "role": "user",
-          "content": "I meant to ask about Amelia."
-        },
-        {
-          "role": "assistant",
-          "content": "16."
-        },
-        {
-          "role": "user",
-          "content": "What was the very first thing you said?"
-        },
-        {
-          "role": "assistant",
-          "content": "William."
+          "content": "4."
         }
       ],
       "answer_language": "en"
@@ -879,44 +919,27 @@
       "operation": "switch",
       "scene": [
         "transfer",
-        7,
-        45,
-        47,
-        20
+        19,
+        25,
+        5
       ],
-      "focus": 3,
+      "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Claire had 47 postcards and Samuel had 45. Then Samuel handed 20 over to Claire.\nWhat's the total?"
+          "content": "Of the pencils, 19 belonged to Elizabeth and 25 to Laura. Elizabeth gave Laura 5.\nWhat did Elizabeth start with?"
         },
         {
           "role": "assistant",
-          "content": "92."
+          "content": "19."
         },
         {
           "role": "user",
-          "content": "Who got the 20?"
-        },
-        {
-          "role": "assistant",
-          "content": "Claire."
-        },
-        {
-          "role": "user",
-          "content": "How many postcards does Samuel have now?"
+          "content": "And how many for Laura?"
         },
         {
           "role": "assistant",
           "content": "25."
-        },
-        {
-          "role": "user",
-          "content": "And her?"
-        },
-        {
-          "role": "assistant",
-          "content": "67."
         }
       ],
       "answer_language": "en"
@@ -925,58 +948,60 @@
       "code": "uk",
       "operation": "recall",
       "scene": [
-        "words",
-        7,
-        9,
-        22,
-        23,
-        30,
-        35,
-        36,
-        38,
-        39
+        "transfer",
+        28,
+        40,
+        18
       ],
-      "focus": 4,
+      "focus": 5,
       "messages": [
         {
           "role": "user",
-          "content": "Слова записано в такій послідовності: міст, сонце, сумка, собака, хмара, абрикос, небо, місяць, годинник.\nЯкі два слова на початку?"
+          "content": "Спочатку в Соломії було 28 наліпок, у Федора — 40. Федір подарував Соломії 18.\nСкільки перейшло від Федора до Соломії?"
         },
         {
           "role": "assistant",
-          "content": "Міст, сонце."
+          "content": "18."
         },
         {
           "role": "user",
-          "content": "Назви наступні два слова."
+          "content": "Хто тепер має більше?"
         },
         {
           "role": "assistant",
-          "content": "Сумка, собака."
+          "content": "Соломія."
         },
         {
           "role": "user",
-          "content": "Що далі в списку?"
+          "content": "А вдвох скільки мають?"
         },
         {
           "role": "assistant",
-          "content": "Хмара."
+          "content": "68."
         },
         {
           "role": "user",
-          "content": "Яке слово далі?"
+          "content": "Скільки тепер у Соломії?"
         },
         {
           "role": "assistant",
-          "content": "Абрикос."
+          "content": "46."
         },
         {
           "role": "user",
-          "content": "Перша відповідь?"
+          "content": "Скільки було у Федора спочатку?"
         },
         {
           "role": "assistant",
-          "content": "Міст, сонце."
+          "content": "40."
+        },
+        {
+          "role": "user",
+          "content": "Повернись до другої відповіді."
+        },
+        {
+          "role": "assistant",
+          "content": "Соломія."
         }
       ],
       "answer_language": "uk"
@@ -986,40 +1011,23 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        5,
-        9,
-        28,
-        5
+        25,
+        35,
+        6
       ],
-      "focus": 3,
+      "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Al principio, María tenía 9 postales y José, 28. Luego José le pasó 5 a María.\n¿Quién recibió esas 5?"
+          "content": "De las monedas, 25 eran de Laura y 35 de Carlos. Luego Carlos le pasó 6 a Laura.\n¿Cuántas tenía Carlos al principio?"
         },
         {
           "role": "assistant",
-          "content": "María."
+          "content": "35."
         },
         {
           "role": "user",
-          "content": "¿Cuántas hay en conjunto?"
-        },
-        {
-          "role": "assistant",
-          "content": "37."
-        },
-        {
-          "role": "user",
-          "content": "¿Cuántas postales tenía María antes?"
-        },
-        {
-          "role": "assistant",
-          "content": "9."
-        },
-        {
-          "role": "user",
-          "content": "No, así no."
+          "content": "Otra pregunta distinta."
         },
         {
           "role": "assistant",
@@ -1027,11 +1035,11 @@
         },
         {
           "role": "user",
-          "content": "Al final, ¿cuántas tiene María?"
+          "content": "Me refiero a Laura."
         },
         {
           "role": "assistant",
-          "content": "14."
+          "content": "25."
         }
       ],
       "answer_language": "es"
@@ -1099,36 +1107,35 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        5,
-        29,
-        47,
-        10
+        10,
+        35,
+        9
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Steven had 47 stickers and Joseph had 29. After that, Joseph received 10 from Steven.\nWhat's the total?"
+          "content": "Of the coins, 10 belonged to Laura and 35 to Susan. Laura got 9 from Susan.\nHow many coins did Laura have before the exchange?"
         },
         {
           "role": "assistant",
-          "content": "76."
+          "content": "10."
         },
         {
           "role": "user",
-          "content": "And him?"
+          "content": "No, you've misunderstood."
         },
         {
           "role": "assistant",
-          "content": "Do you mean Steven or Joseph?"
+          "content": "What would you like to know?"
         },
         {
           "role": "user",
-          "content": "How many does Steven have now?"
+          "content": "So what's the count for Laura?"
         },
         {
           "role": "assistant",
-          "content": "37."
+          "content": "19."
         }
       ],
       "answer_language": "en"
@@ -1138,24 +1145,15 @@
       "operation": "correct",
       "scene": [
         "transfer",
-        5,
-        8,
-        10,
-        7
+        12,
+        50,
+        6
       ],
-      "focus": 3,
+      "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Wer hat jetzt mehr?\nDieter hatte zuerst 8 Aufkleber, Laura dagegen 10. Laura gab Dieter 7 davon."
-        },
-        {
-          "role": "assistant",
-          "content": "Dieter."
-        },
-        {
-          "role": "user",
-          "content": "Wie viele haben sie zusammen?"
+          "content": "Julia hatte 50 Knöpfe und Kerstin hatte 12. Kerstin bekam 6 von Julia.\nWie viele hat Kerstin jetzt?"
         },
         {
           "role": "assistant",
@@ -1163,19 +1161,11 @@
         },
         {
           "role": "user",
-          "content": "Wie viele hatte Dieter anfangs?"
+          "content": "Moment, ich frage nach Julia."
         },
         {
           "role": "assistant",
-          "content": "8."
-        },
-        {
-          "role": "user",
-          "content": "Ach nein. Wie viele bei Laura?"
-        },
-        {
-          "role": "assistant",
-          "content": "10."
+          "content": "44."
         }
       ],
       "answer_language": "de"
@@ -1185,20 +1175,19 @@
       "operation": "recall",
       "scene": [
         "transfer",
-        6,
-        13,
-        28,
-        12
+        45,
+        50,
+        15
       ],
       "focus": 6,
       "messages": [
         {
           "role": "user",
-          "content": "¿Quién recibió esas 12?\nAl principio, Antonio tenía 28 fichas y Elena, 13. Elena le regaló 12 a Antonio."
+          "content": "Al principio, Daniel tenía 45 fichas y Álvaro, 50. Álvaro le regaló 15 a Daniel.\n¿Quién recibió esas 15?"
         },
         {
           "role": "assistant",
-          "content": "Antonio."
+          "content": "Daniel."
         },
         {
           "role": "user",
@@ -1206,7 +1195,7 @@
         },
         {
           "role": "assistant",
-          "content": "41."
+          "content": "95."
         },
         {
           "role": "user",
@@ -1214,31 +1203,31 @@
         },
         {
           "role": "assistant",
-          "content": "Elena."
+          "content": "Álvaro."
         },
         {
           "role": "user",
-          "content": "¿Cuántas recibió Antonio de Elena?"
+          "content": "¿Cuántas recibió Daniel de Álvaro?"
         },
         {
           "role": "assistant",
-          "content": "12."
+          "content": "15."
         },
         {
           "role": "user",
-          "content": "¿Con cuántas se quedó Elena al final?"
+          "content": "¿Con cuántas se quedó Álvaro al final?"
         },
         {
           "role": "assistant",
-          "content": "1."
+          "content": "35."
         },
         {
           "role": "user",
-          "content": "¿Cuántas tiene ahora Antonio?"
+          "content": "¿Cuántas tiene ahora Daniel?"
         },
         {
           "role": "assistant",
-          "content": "40."
+          "content": "60."
         },
         {
           "role": "user",
@@ -1246,7 +1235,7 @@
         },
         {
           "role": "assistant",
-          "content": "Antonio."
+          "content": "Daniel."
         }
       ],
       "answer_language": "es"
@@ -1256,28 +1245,35 @@
       "operation": "time",
       "scene": [
         "transfer",
-        2,
-        30,
-        38,
-        11
+        37,
+        50,
+        7
       ],
-      "focus": 2,
+      "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Удвох вони порахували, скільки в кого квитків. У Лесі було 30, у Матвія — 38. Згодом Матвій передав Лесі 11.\nТо скільки в Лесі зараз?"
+          "content": "Спочатку в Матвія було 37 ґудзиків, в Ярини — 50. Ярина подарувала Матвієві 7.\nСкільки перейшло від Ярини до Матвія?"
         },
         {
           "role": "assistant",
-          "content": "41."
+          "content": "7."
         },
         {
           "role": "user",
-          "content": "Скільки тепер у Матвія?"
+          "content": "Хто отримав 7?"
         },
         {
           "role": "assistant",
-          "content": "27."
+          "content": "Матвій."
+        },
+        {
+          "role": "user",
+          "content": "А скільки зрештою стало в Ярини?"
+        },
+        {
+          "role": "assistant",
+          "content": "43."
         },
         {
           "role": "user",
@@ -1285,7 +1281,7 @@
         },
         {
           "role": "assistant",
-          "content": "38."
+          "content": "50."
         }
       ],
       "answer_language": "uk"
@@ -1295,36 +1291,43 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        2,
+        5,
         19,
-        46,
-        3
+        2
       ],
-      "focus": 2,
+      "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Kerstin hatte zuerst 19 Fahrkarten, Daniel dagegen 46. Daniel schenkte Kerstin 3 davon.\nWie viele hat Kerstin am Ende?"
+          "content": "Anfangs hatte Kerstin 5 Bleistifte, Daniel dagegen 19. Kerstin schenkte Daniel 2 davon.\nWie viele sind es insgesamt?"
         },
         {
           "role": "assistant",
-          "content": "22."
+          "content": "24."
         },
         {
           "role": "user",
-          "content": "Nein, es geht um Daniel."
+          "content": "Wie viele Bleistifte hat Kerstin nun?"
         },
         {
           "role": "assistant",
-          "content": "43."
+          "content": "3."
         },
         {
           "role": "user",
-          "content": "Was, wenn Daniel stattdessen 19 abgibt?"
+          "content": "Wie viele Bleistifte hat Daniel nun?"
         },
         {
           "role": "assistant",
-          "content": "27."
+          "content": "21."
+        },
+        {
+          "role": "user",
+          "content": "Was, wenn Daniel stattdessen Kerstin 2 gibt?"
+        },
+        {
+          "role": "assistant",
+          "content": "17."
         }
       ],
       "answer_language": "de"
@@ -1333,37 +1336,33 @@
       "code": "fr",
       "operation": "switch",
       "scene": [
-        "transfer",
-        6,
-        5,
-        10,
-        3
+        "trains",
+        [
+          168,
+          7
+        ],
+        [
+          178,
+          8
+        ]
       ],
-      "focus": 2,
+      "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Denis avait 10 crayons et Florence en avait 5. Ensuite, Denis en a donné 3 à Florence.\nQui a reçu les 3 ?"
+          "content": "Train 1 : 8 arrêts en 178 minutes. Train 2 : 7 arrêts en 168 minutes.\nCombien de minutes met le premier train ?"
         },
         {
           "role": "assistant",
-          "content": "Florence."
+          "content": "178."
         },
         {
           "role": "user",
-          "content": "Et pour Denis, combien au départ ?"
+          "content": "Pour le deuxième ?"
         },
         {
           "role": "assistant",
-          "content": "10."
-        },
-        {
-          "role": "user",
-          "content": "Combien pour elle ?"
-        },
-        {
-          "role": "assistant",
-          "content": "5."
+          "content": "168."
         }
       ],
       "answer_language": "fr"
@@ -1408,44 +1407,35 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        2,
-        12,
-        12,
-        10
+        10,
+        28,
+        4
       ],
-      "focus": 3,
+      "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "At first Paul had 12 tickets, while Charlotte had 12. Charlotte gave 10 of them to Paul.\nWho was on the receiving end?"
+          "content": "Alice had 10 apples and Paul had 28. Then Paul handed 4 over to Alice.\nHow many did Alice end up with?"
         },
         {
           "role": "assistant",
-          "content": "Paul."
+          "content": "14."
         },
         {
           "role": "user",
-          "content": "How many does Charlotte have now?"
+          "content": "How many does Paul have now?"
         },
         {
           "role": "assistant",
-          "content": "2."
+          "content": "24."
         },
         {
           "role": "user",
-          "content": "How many tickets does Paul have now?"
+          "content": "What if it was 3 instead?"
         },
         {
           "role": "assistant",
-          "content": "22."
-        },
-        {
-          "role": "user",
-          "content": "What if they swapped roles?"
-        },
-        {
-          "role": "assistant",
-          "content": "2."
+          "content": "25."
         }
       ],
       "answer_language": "en"
@@ -1488,24 +1478,23 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        3,
         5,
-        14,
+        36,
         4
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "А вдвох скільки мають?\nВ Оксани було 14 монет, а в Дарини — 5. Після цього Оксана віддала Дарині 4."
+          "content": "В Оксани було 5 монет, а в Дарини — 36. Після цього Оксана віддала Дарині 4.\nА вдвох скільки мають?"
         },
         {
           "role": "assistant",
-          "content": "19."
+          "content": "41."
         },
         {
           "role": "user",
-          "content": "А в неї?"
+          "content": "А вона?"
         },
         {
           "role": "assistant",
@@ -1513,11 +1502,11 @@
         },
         {
           "role": "user",
-          "content": "Скільки монет тепер в Оксани?"
+          "content": "А скільки зрештою стало в Оксани?"
         },
         {
           "role": "assistant",
-          "content": "10."
+          "content": "1."
         }
       ],
       "answer_language": "uk"
@@ -1535,7 +1524,7 @@
       "messages": [
         {
           "role": "user",
-          "content": "Podaj dwa kolejne.\nZachowaj ten sam krok: 290, 282, 274."
+          "content": "Zachowaj ten sam krok: 290, 282, 274.\nPodaj dwa kolejne."
         },
         {
           "role": "assistant",
@@ -1580,25 +1569,29 @@
       "code": "es",
       "operation": "switch",
       "scene": [
-        "transfer",
-        2,
-        19,
-        28,
-        14
+        "trains",
+        [
+          79,
+          5
+        ],
+        [
+          157,
+          6
+        ]
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Contaron las entradas. Patricia tenía 19 y Manuel tenía 28. Después Manuel recibió 14 de Patricia.\n¿Con cuántas se quedó Manuel al final?"
+          "content": "Tren 1: 5 paradas en 79 minutos. Tren 2: 6 paradas en 157 minutos.\n¿Cuántas paradas hace el segundo tren?"
         },
         {
           "role": "assistant",
-          "content": "42."
+          "content": "6."
         },
         {
           "role": "user",
-          "content": "¿Qué hay de ella?"
+          "content": "¿Qué hay del primero?"
         },
         {
           "role": "assistant",
@@ -1612,20 +1605,19 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        2,
-        29,
-        39,
-        13
+        15,
+        35,
+        2
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Sie zählten ihre Fahrkarten. Jan hatte 29, Lukas hatte 39. Lukas gab Jan 13 davon.\nWie hoch ist die Gesamtzahl?"
+          "content": "Anfangs hatte Jan 15 Aufkleber, Lukas dagegen 35. Danach bekam Jan 2 von Lukas.\nWie hoch ist die Gesamtzahl?"
         },
         {
           "role": "assistant",
-          "content": "68."
+          "content": "50."
         },
         {
           "role": "user",
@@ -1641,7 +1633,7 @@
         },
         {
           "role": "assistant",
-          "content": "26."
+          "content": "33."
         }
       ],
       "answer_language": "de"
@@ -1651,24 +1643,23 @@
       "operation": "clarify",
       "scene": [
         "transfer",
-        7,
-        10,
         12,
-        2
+        38,
+        11
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "Ile kto ma pocztówek? Agata ma 12, a Weronika ma 10. Następnie Agata oddała Weronice 2.\nIle mają razem?"
+          "content": "Początkowy podział monet: 12 dla Agaty, 38 dla Weroniki. Agata podarowała Weronice 11.\nIle mają razem?"
         },
         {
           "role": "assistant",
-          "content": "22."
+          "content": "50."
         },
         {
           "role": "user",
-          "content": "A u niej?"
+          "content": "A ona?"
         },
         {
           "role": "assistant",
@@ -1676,11 +1667,11 @@
         },
         {
           "role": "user",
-          "content": "Ile pocztówek ma teraz Agata?"
+          "content": "Chodzi mi o Agatę."
         },
         {
           "role": "assistant",
-          "content": "10."
+          "content": "1."
         }
       ],
       "answer_language": "pl"
@@ -1690,36 +1681,35 @@
       "operation": "time",
       "scene": [
         "transfer",
-        1,
-        5,
-        12,
-        3
+        27,
+        49,
+        17
       ],
       "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Przy podziale gruszek do Małgorzaty trafiło 5, a do Stanisława 12. Następnie Stanisław oddał Małgorzacie 3.\nJaka jest łączna liczba gruszek?"
+          "content": "Na początku do Stanisława należało 27 naklejek, a do Beaty 49. Potem Beata przekazała Stanisławowi 17.\nKto coś oddał?"
         },
         {
           "role": "assistant",
-          "content": "17."
+          "content": "Beata."
         },
         {
           "role": "user",
-          "content": "Ile ma teraz Małgorzata?"
+          "content": "Ile mają razem?"
         },
         {
           "role": "assistant",
-          "content": "8."
+          "content": "76."
         },
         {
           "role": "user",
-          "content": "Ile gruszek ma teraz Stanisław?"
+          "content": "Ile naklejek ma teraz Beata?"
         },
         {
           "role": "assistant",
-          "content": "9."
+          "content": "32."
         },
         {
           "role": "user",
@@ -1727,7 +1717,7 @@
         },
         {
           "role": "assistant",
-          "content": "12."
+          "content": "49."
         }
       ],
       "answer_language": "pl"
@@ -1791,51 +1781,36 @@
       "operation": "continue",
       "scene": [
         "series",
-        54,
-        58,
-        62
+        45,
+        56,
+        67,
+        78
       ],
-      "focus": 4,
+      "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "Es una progresión aritmética: 62, 58, 54.\nAvanza tres pasos."
+          "content": "Mantén el mismo salto: 78, 67, 56, 45.\n¿Qué dos vienen ahora?"
         },
         {
           "role": "assistant",
-          "content": "50, 46, 42."
+          "content": "34, 23."
         },
         {
           "role": "user",
-          "content": "Avanza dos pasos más."
+          "content": "Sigue otros dos pasos."
         },
         {
           "role": "assistant",
-          "content": "38, 34."
+          "content": "12, 1."
         },
         {
           "role": "user",
-          "content": "¿Y después?"
+          "content": "tres más, por favor"
         },
         {
           "role": "assistant",
-          "content": "30."
-        },
-        {
-          "role": "user",
-          "content": "Tres más."
-        },
-        {
-          "role": "assistant",
-          "content": "26, 22, 18."
-        },
-        {
-          "role": "user",
-          "content": "dos más, por favor"
-        },
-        {
-          "role": "assistant",
-          "content": "14, 10."
+          "content": "-10, -21, -32."
         }
       ],
       "answer_language": "es"
@@ -1845,36 +1820,19 @@
       "operation": "recall",
       "scene": [
         "transfer",
-        7,
-        7,
+        27,
         39,
-        6
+        9
       ],
-      "focus": 5,
+      "focus": 6,
       "messages": [
         {
           "role": "user",
-          "content": "Anfangs hatte Sebastian 7 Postkarten, Stefanie dagegen 39. Dann gab Sebastian 6 an Stefanie ab.\nWie viele gab Sebastian ab?"
+          "content": "Anfangs hatte Claudia 39 Fahrkarten, Peter dagegen 27. Peter gab Claudia 9 davon.\nWer bekam die 9?"
         },
         {
           "role": "assistant",
-          "content": "6."
-        },
-        {
-          "role": "user",
-          "content": "Wie hoch ist die Gesamtzahl?"
-        },
-        {
-          "role": "assistant",
-          "content": "46."
-        },
-        {
-          "role": "user",
-          "content": "Wer hat etwas abgegeben?"
-        },
-        {
-          "role": "assistant",
-          "content": "Sebastian."
+          "content": "Claudia."
         },
         {
           "role": "user",
@@ -1882,23 +1840,47 @@
         },
         {
           "role": "assistant",
-          "content": "Stefanie."
+          "content": "Claudia."
         },
         {
           "role": "user",
-          "content": "Auf wie viele kommt Sebastian jetzt?"
+          "content": "Wie viele gab Peter ab?"
         },
         {
           "role": "assistant",
-          "content": "1."
+          "content": "9."
         },
         {
           "role": "user",
-          "content": "Zurück zur zweiten Antwort."
+          "content": "Wie hoch ist die Gesamtzahl?"
         },
         {
           "role": "assistant",
-          "content": "46."
+          "content": "66."
+        },
+        {
+          "role": "user",
+          "content": "Wie viele hat Peter am Ende?"
+        },
+        {
+          "role": "assistant",
+          "content": "18."
+        },
+        {
+          "role": "user",
+          "content": "Wie viele hatte Claudia anfangs?"
+        },
+        {
+          "role": "assistant",
+          "content": "39."
+        },
+        {
+          "role": "user",
+          "content": "Was hast du zuerst gesagt?"
+        },
+        {
+          "role": "assistant",
+          "content": "Claudia."
         }
       ],
       "answer_language": "de"
@@ -2090,36 +2072,35 @@
       "operation": "switch",
       "scene": [
         "transfer",
-        3,
-        7,
-        8,
-        5
+        19,
+        49,
+        7
       ],
       "focus": 2,
       "messages": [
         {
           "role": "user",
-          "content": "Oto początkowa liczba monet: Jadwiga ma 8, a Wojciech 7. Potem Jadwiga przekazała Wojciechowi 5.\nIle zmieniło właściciela?"
-        },
-        {
-          "role": "assistant",
-          "content": "5."
-        },
-        {
-          "role": "user",
-          "content": "Z jaką liczbą zaczyna Jadwiga?"
-        },
-        {
-          "role": "assistant",
-          "content": "8."
-        },
-        {
-          "role": "user",
-          "content": "A ile w takim razie ma Wojciech?"
+          "content": "Przy podziale pocztówek do Zofii trafiło 49, a do Magdaleny 19. Następnie Zofia dała Magdalenie 7.\nIle zmieniło właściciela?"
         },
         {
           "role": "assistant",
           "content": "7."
+        },
+        {
+          "role": "user",
+          "content": "Jaka była początkowa liczba pocztówek u Zofii?"
+        },
+        {
+          "role": "assistant",
+          "content": "49."
+        },
+        {
+          "role": "user",
+          "content": "Policz też dla Magdaleny."
+        },
+        {
+          "role": "assistant",
+          "content": "19."
         }
       ],
       "answer_language": "pl"
@@ -2129,16 +2110,23 @@
       "operation": "what_if",
       "scene": [
         "transfer",
-        7,
-        17,
+        16,
         45,
-        6
+        7
       ],
-      "focus": 2,
+      "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Na początku do Agaty należało 45 pocztówek, a do Kamila 17. Agata dała Kamilowi 6.\nKto dostaje 6?"
+          "content": "Początkowy podział biletów: 16 dla Agaty, 45 dla Kamila. Następnie Kamil oddał Agacie 7.\nIle tego jest w sumie?"
+        },
+        {
+          "role": "assistant",
+          "content": "61."
+        },
+        {
+          "role": "user",
+          "content": "Kto ma teraz więcej?"
         },
         {
           "role": "assistant",
@@ -2146,19 +2134,19 @@
         },
         {
           "role": "user",
-          "content": "Ile ma teraz Agata?"
+          "content": "Ile biletów ma teraz Agata?"
         },
         {
           "role": "assistant",
-          "content": "39."
+          "content": "23."
         },
         {
           "role": "user",
-          "content": "A gdyby było odwrotnie?"
+          "content": "A gdyby nic nie zmieniło właściciela?"
         },
         {
           "role": "assistant",
-          "content": "51."
+          "content": "16."
         }
       ],
       "answer_language": "pl"
@@ -2203,20 +2191,19 @@
       "operation": "time",
       "scene": [
         "transfer",
-        3,
-        14,
-        37,
-        12
+        16,
+        35,
+        10
       ],
       "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Voici le nombre de pièces au départ. Claire en avait 37 et Philippe en avait 14. Puis Claire en a passé 12 à Philippe.\nQui en a reçu ?"
+          "content": "Voici le nombre de pièces au départ. Céline en avait 35 et Christophe en avait 16. Puis Céline en a passé 10 à Christophe.\nQui en a reçu ?"
         },
         {
           "role": "assistant",
-          "content": "Philippe."
+          "content": "Christophe."
         },
         {
           "role": "user",
@@ -2224,15 +2211,15 @@
         },
         {
           "role": "assistant",
-          "content": "12."
+          "content": "10."
         },
         {
           "role": "user",
-          "content": "Et pour Philippe, combien au départ ?"
+          "content": "Et pour Christophe, combien au départ ?"
         },
         {
           "role": "assistant",
-          "content": "14."
+          "content": "16."
         },
         {
           "role": "user",
@@ -2299,7 +2286,7 @@
       "messages": [
         {
           "role": "user",
-          "content": "Der erste Zug braucht 68 Minuten und hält 7 Mal. Der zweite braucht 167 Minuten und hält 11 Mal.\nWie viele Halte hat der zweite?"
+          "content": "Der erste Zug braucht 68 Minuten und hält 7-mal. Der zweite braucht 167 Minuten und hält 11-mal.\nWie viele Halte hat der zweite?"
         },
         {
           "role": "assistant",
@@ -2493,36 +2480,35 @@
       "operation": "time",
       "scene": [
         "transfer",
-        2,
-        35,
-        37,
-        33
+        9,
+        9,
+        5
       ],
       "focus": 3,
       "messages": [
         {
           "role": "user",
-          "content": "Wie viele haben sie zusammen?\nAndreas hatte zuerst 35 Fahrkarten, Renate dagegen 37. Andreas gab Renate 33 davon."
+          "content": "Renate hatte zuerst 9 Fahrkarten, Wolfgang dagegen 9. Renate gab Wolfgang 5 davon.\nWie viele haben sie zusammen?"
         },
         {
           "role": "assistant",
-          "content": "72."
+          "content": "18."
         },
         {
           "role": "user",
-          "content": "Auf wie viele kommt Renate jetzt?"
+          "content": "Auf wie viele kommt Wolfgang jetzt?"
         },
         {
           "role": "assistant",
-          "content": "70."
+          "content": "14."
         },
         {
           "role": "user",
-          "content": "Und er?"
+          "content": "Und sie?"
         },
         {
           "role": "assistant",
-          "content": "2."
+          "content": "4."
         },
         {
           "role": "user",
@@ -2530,7 +2516,7 @@
         },
         {
           "role": "assistant",
-          "content": "35."
+          "content": "9."
         }
       ],
       "answer_language": "de"
@@ -2561,7 +2547,7 @@
         },
         {
           "role": "user",
-          "content": "How often does the first one stop?"
+          "content": "How many times does the first train stop?"
         },
         {
           "role": "assistant",
@@ -2637,29 +2623,33 @@
       "code": "uk",
       "operation": "switch",
       "scene": [
-        "transfer",
-        1,
-        11,
-        13,
-        9
+        "trains",
+        [
+          137,
+          12
+        ],
+        [
+          178,
+          9
+        ]
       ],
       "focus": 1,
       "messages": [
         {
           "role": "user",
-          "content": "У Катерини було 13 груш, а у Василя — 11. Василь подарував Катерині 9.\nСкільки в них разом?"
+          "content": "Є два потяги. Перший у дорозі 178 хв, зупинок — 9. Другий їде 137 хв, зупинок — 12.\nСкільки зупинок у першого?"
         },
         {
           "role": "assistant",
-          "content": "24."
+          "content": "9."
         },
         {
           "role": "user",
-          "content": "У нього скільки?"
+          "content": "А що з другим?"
         },
         {
           "role": "assistant",
-          "content": "2."
+          "content": "12."
         }
       ],
       "answer_language": "uk"
@@ -2669,20 +2659,19 @@
       "operation": "correct",
       "scene": [
         "transfer",
-        5,
-        9,
-        12,
-        3
+        27,
+        47,
+        7
       ],
       "focus": 4,
       "messages": [
         {
           "role": "user",
-          "content": "De las postales, 12 eran de Diego y 9 de Paula. Luego Paula le pasó 3 a Diego.\n¿Quién tiene más ahora?"
+          "content": "De las postales, 47 eran de Inés y 27 de Andrea. Luego Andrea le pasó 7 a Inés.\n¿Quién tiene más ahora?"
         },
         {
           "role": "assistant",
-          "content": "Diego."
+          "content": "Inés."
         },
         {
           "role": "user",
@@ -2690,15 +2679,15 @@
         },
         {
           "role": "assistant",
-          "content": "Paula."
+          "content": "Andrea."
         },
         {
           "role": "user",
-          "content": "¿Con cuántas se quedó Paula al final?"
+          "content": "¿Con cuántas se quedó Andrea al final?"
         },
         {
           "role": "assistant",
-          "content": "6."
+          "content": "20."
         },
         {
           "role": "user",
@@ -2710,11 +2699,11 @@
         },
         {
           "role": "user",
-          "content": "No exactamente. Quería decir Diego."
+          "content": "No exactamente. Quería decir Inés."
         },
         {
           "role": "assistant",
-          "content": "15."
+          "content": "54."
         }
       ],
       "answer_language": "es"
@@ -2816,45 +2805,29 @@
         "operation": "continue",
         "scene": [
           "series",
-          232,
-          236,
-          240,
-          244,
-          248
+          259,
+          266,
+          273,
+          280,
+          287
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Geh drei Schritte weiter.\nBehalte die Schrittweite bei: 248, 244, 240, 236, 232."
+            "content": "Hier ist eine arithmetische Folge: 259, 266, 273, 280, 287.\nGeh drei Schritte weiter."
           },
           {
             "role": "assistant",
-            "content": "228, 224, 220."
+            "content": "294, 301, 308."
           },
           {
             "role": "user",
-            "content": "zwei weitere"
+            "content": "Mach an dieser Stelle noch drei Schritte."
           },
           {
             "role": "assistant",
-            "content": "216, 212."
-          },
-          {
-            "role": "user",
-            "content": "Bitte drei mehr."
-          },
-          {
-            "role": "assistant",
-            "content": "208, 204, 200."
-          },
-          {
-            "role": "user",
-            "content": "Mach an dieser Stelle noch zwei Schritte."
-          },
-          {
-            "role": "assistant",
-            "content": "196, 192."
+            "content": "315, 322, 329."
           }
         ],
         "answer_language": "de"
@@ -2864,45 +2837,29 @@
         "operation": "continue",
         "scene": [
           "series",
-          232,
-          236,
-          240,
-          244,
-          248
+          259,
+          266,
+          273,
+          280,
+          287
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Geh drei Schritte weiter.\nBehalte die Schrittweite bei: 232, 236, 240, 244, 248."
+            "content": "Hier ist eine arithmetische Folge: 287, 280, 273, 266, 259.\nGeh drei Schritte weiter."
           },
           {
             "role": "assistant",
-            "content": "252, 256, 260."
+            "content": "252, 245, 238."
           },
           {
             "role": "user",
-            "content": "zwei weitere"
+            "content": "Mach an dieser Stelle noch drei Schritte."
           },
           {
             "role": "assistant",
-            "content": "264, 268."
-          },
-          {
-            "role": "user",
-            "content": "Bitte drei mehr."
-          },
-          {
-            "role": "assistant",
-            "content": "272, 276, 280."
-          },
-          {
-            "role": "user",
-            "content": "Mach an dieser Stelle noch zwei Schritte."
-          },
-          {
-            "role": "assistant",
-            "content": "284, 288."
+            "content": "231, 224, 217."
           }
         ],
         "answer_language": "de"
@@ -2913,45 +2870,33 @@
         "code": "de",
         "operation": "switch",
         "scene": [
-          "transfer",
-          7,
-          7,
-          25,
-          3
+          "trains",
+          [
+            148,
+            13
+          ],
+          [
+            160,
+            8
+          ]
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Wer bekam die 3?\nJens hatte zuerst 7 Postkarten, Julia dagegen 25. Julia bekam 3 von Jens."
+            "content": "Zwei Züge stehen zur Wahl. Der erste braucht 148 Minuten mit 13 Halten, der zweite 160 Minuten mit 8 Halten.\nWie lange fährt der zweite in Minuten?"
           },
           {
             "role": "assistant",
-            "content": "Julia."
+            "content": "160."
           },
           {
             "role": "user",
-            "content": "Wie viele haben sie zusammen?"
+            "content": "Dasselbe für Zug Nummer eins?"
           },
           {
             "role": "assistant",
-            "content": "32."
-          },
-          {
-            "role": "user",
-            "content": "Wie viele hatte Jens anfangs?"
-          },
-          {
-            "role": "assistant",
-            "content": "7."
-          },
-          {
-            "role": "user",
-            "content": "Wie sieht es denn bei ihr aus?"
-          },
-          {
-            "role": "assistant",
-            "content": "25."
+            "content": "148."
           }
         ],
         "answer_language": "de"
@@ -2960,45 +2905,33 @@
         "code": "de",
         "operation": "switch",
         "scene": [
-          "transfer",
-          7,
-          7,
-          25,
-          3
+          "trains",
+          [
+            148,
+            13
+          ],
+          [
+            160,
+            8
+          ]
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Wer bekam die 3?\nJens hatte zuerst 25 Postkarten, Julia dagegen 7. Jens bekam 3 von Julia."
+            "content": "Zwei Züge stehen zur Wahl. Der erste braucht 160 Minuten mit 8 Halten, der zweite 148 Minuten mit 13 Halten.\nWie lange fährt der zweite in Minuten?"
           },
           {
             "role": "assistant",
-            "content": "Jens."
+            "content": "148."
           },
           {
             "role": "user",
-            "content": "Wie viele haben sie zusammen?"
+            "content": "Dasselbe für Zug Nummer eins?"
           },
           {
             "role": "assistant",
-            "content": "32."
-          },
-          {
-            "role": "user",
-            "content": "Wie viele hatte Jens anfangs?"
-          },
-          {
-            "role": "assistant",
-            "content": "25."
-          },
-          {
-            "role": "user",
-            "content": "Wie sieht es denn bei ihr aus?"
-          },
-          {
-            "role": "assistant",
-            "content": "7."
+            "content": "160."
           }
         ],
         "answer_language": "de"
@@ -3196,52 +3129,27 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          6,
-          13,
-          47,
-          11
+          7,
+          36,
+          3
         ],
-        "focus": 4,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Wer hat etwas abgegeben?\nKerstin hatte 13 Bleistifte und Bernd hatte 47. Danach bekam Bernd 11 von Kerstin."
+            "content": "Thomas hatte zuerst 7 Münzen, Claudia dagegen 36. Thomas gab Claudia 3 davon.\nMit wie vielen hat Thomas angefangen?"
           },
           {
             "role": "assistant",
-            "content": "Kerstin."
+            "content": "7."
           },
           {
             "role": "user",
-            "content": "Wer hat etwas dazu bekommen?"
+            "content": "Ich habe die Namen verwechselt. Die Frage gilt Claudia."
           },
           {
             "role": "assistant",
-            "content": "Bernd."
-          },
-          {
-            "role": "user",
-            "content": "Mit wie vielen hat Bernd angefangen?"
-          },
-          {
-            "role": "assistant",
-            "content": "47."
-          },
-          {
-            "role": "user",
-            "content": "Andere Frage."
-          },
-          {
-            "role": "assistant",
-            "content": "Was genau möchtest du wissen?"
-          },
-          {
-            "role": "user",
-            "content": "Ich habe die Namen verwechselt. Die Frage gilt Kerstin."
-          },
-          {
-            "role": "assistant",
-            "content": "13."
+            "content": "36."
           }
         ],
         "answer_language": "de"
@@ -3251,52 +3159,27 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          6,
-          13,
-          47,
-          11
+          7,
+          36,
+          3
         ],
-        "focus": 4,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Wer hat etwas abgegeben?\nKerstin hatte 47 Bleistifte und Bernd hatte 13. Danach bekam Kerstin 11 von Bernd."
+            "content": "Thomas hatte zuerst 36 Münzen, Claudia dagegen 7. Claudia gab Thomas 3 davon.\nMit wie vielen hat Thomas angefangen?"
           },
           {
             "role": "assistant",
-            "content": "Bernd."
+            "content": "36."
           },
           {
             "role": "user",
-            "content": "Wer hat etwas dazu bekommen?"
+            "content": "Ich habe die Namen verwechselt. Die Frage gilt Claudia."
           },
           {
             "role": "assistant",
-            "content": "Kerstin."
-          },
-          {
-            "role": "user",
-            "content": "Mit wie vielen hat Bernd angefangen?"
-          },
-          {
-            "role": "assistant",
-            "content": "13."
-          },
-          {
-            "role": "user",
-            "content": "Andere Frage."
-          },
-          {
-            "role": "assistant",
-            "content": "Was genau möchtest du wissen?"
-          },
-          {
-            "role": "user",
-            "content": "Ich habe die Namen verwechselt. Die Frage gilt Kerstin."
-          },
-          {
-            "role": "assistant",
-            "content": "47."
+            "content": "7."
           }
         ],
         "answer_language": "de"
@@ -3410,36 +3293,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          3,
-          5,
-          13,
-          3
+          9,
+          49,
+          5
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Wer hat jetzt mehr?\nSie zählten ihre Münzen. Daniel hatte 13, Stefanie hatte 5. Danach bekam Stefanie 3 von Daniel."
+            "content": "Sie zählten ihre Postkarten. Simone hatte 49, Markus hatte 9. Dann gab Markus 5 an Simone ab.\nWie viele sind es insgesamt?"
           },
           {
             "role": "assistant",
-            "content": "Daniel."
+            "content": "58."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Stefanie jetzt?"
+            "content": "Wie viele hat Markus am Ende?"
           },
           {
             "role": "assistant",
-            "content": "8."
+            "content": "4."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Daniel jetzt?"
+            "content": "Wie viele hat Simone jetzt?"
           },
           {
             "role": "assistant",
-            "content": "10."
+            "content": "54."
           },
           {
             "role": "user",
@@ -3447,7 +3329,7 @@
           },
           {
             "role": "assistant",
-            "content": "16."
+            "content": "44."
           }
         ],
         "answer_language": "de"
@@ -3457,36 +3339,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          3,
-          5,
-          13,
-          3
+          9,
+          49,
+          5
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Wer hat jetzt mehr?\nSie zählten ihre Münzen. Daniel hatte 5, Stefanie hatte 13. Danach bekam Daniel 3 von Stefanie."
+            "content": "Sie zählten ihre Postkarten. Simone hatte 9, Markus hatte 49. Dann gab Simone 5 an Markus ab.\nWie viele sind es insgesamt?"
           },
           {
             "role": "assistant",
-            "content": "Stefanie."
+            "content": "58."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Stefanie jetzt?"
+            "content": "Wie viele hat Markus am Ende?"
           },
           {
             "role": "assistant",
-            "content": "10."
+            "content": "54."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Daniel jetzt?"
+            "content": "Wie viele hat Simone jetzt?"
           },
           {
             "role": "assistant",
-            "content": "8."
+            "content": "4."
           },
           {
             "role": "user",
@@ -3494,7 +3375,7 @@
           },
           {
             "role": "assistant",
-            "content": "2."
+            "content": "14."
           }
         ],
         "answer_language": "de"
@@ -3506,36 +3387,43 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          3,
-          12,
-          36,
-          5
+          10,
+          19,
+          9
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Anfangs hatte Monika 12 Münzen, Simone dagegen 36. Danach bekam Simone 5 von Monika.\nWie hoch ist die Gesamtzahl?"
+            "content": "Anfangs hatte Alexander 10 Postkarten, Stefan dagegen 19. Stefan schenkte Alexander 9 davon.\nWie viele bekam Alexander von Stefan?"
           },
           {
             "role": "assistant",
-            "content": "48."
+            "content": "9."
           },
           {
             "role": "user",
-            "content": "Wie sieht es denn bei ihr aus?"
+            "content": "Wie viele sind es insgesamt?"
           },
           {
             "role": "assistant",
-            "content": "Meinst du Monika oder Simone?"
+            "content": "29."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Monika jetzt?"
+            "content": "Wie sieht es denn bei ihm aus?"
           },
           {
             "role": "assistant",
-            "content": "7."
+            "content": "Meinst du Alexander oder Stefan?"
+          },
+          {
+            "role": "user",
+            "content": "Wie viele Postkarten hat Alexander nun?"
+          },
+          {
+            "role": "assistant",
+            "content": "19."
           }
         ],
         "answer_language": "de"
@@ -3545,28 +3433,35 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          3,
-          12,
-          36,
-          5
+          10,
+          19,
+          9
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Anfangs hatte Monika 12 Münzen, Thomas dagegen 36. Danach bekam Monika 5 von Thomas.\nWie hoch ist die Gesamtzahl?"
+            "content": "Anfangs hatte Alexander 10 Postkarten, Kerstin dagegen 19. Kerstin schenkte Alexander 9 davon.\nWie viele bekam Alexander von Kerstin?"
           },
           {
             "role": "assistant",
-            "content": "48."
+            "content": "9."
           },
           {
             "role": "user",
-            "content": "Wie sieht es denn bei ihr aus?"
+            "content": "Wie viele sind es insgesamt?"
           },
           {
             "role": "assistant",
-            "content": "17."
+            "content": "29."
+          },
+          {
+            "role": "user",
+            "content": "Wie sieht es denn bei ihm aus?"
+          },
+          {
+            "role": "assistant",
+            "content": "19."
           }
         ],
         "answer_language": "de"
@@ -3578,36 +3473,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          0,
+          8,
           10,
-          11,
-          4
+          3
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Katrin hatte zuerst 10 Äpfel, Uwe dagegen 11. Katrin gab Uwe 4 davon.\nWie viele gab Katrin ab?"
+            "content": "Florian hatte 10 Fahrkarten und Katrin hatte 8. Dann gab Katrin 3 an Florian ab.\nWer hat 3 abgegeben?"
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "Katrin."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Uwe jetzt?"
+            "content": "Mit wie vielen hat Florian angefangen?"
           },
           {
             "role": "assistant",
-            "content": "15."
+            "content": "10."
           },
           {
             "role": "user",
-            "content": "Gehen wir einen Schritt zurück. Wie viele waren es da?"
+            "content": "Was kommt heraus, wenn wir hinterher zählen?"
           },
           {
             "role": "assistant",
-            "content": "11."
+            "content": "13."
           }
         ],
         "answer_language": "de"
@@ -3617,36 +3511,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          0,
+          8,
           10,
-          11,
-          4
+          3
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Katrin hatte zuerst 11 Äpfel, Uwe dagegen 10. Uwe gab Katrin 4 davon.\nWie viele gab Uwe ab?"
+            "content": "Florian hatte 8 Fahrkarten und Katrin hatte 10. Dann gab Florian 3 an Katrin ab.\nWer hat 3 abgegeben?"
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "Florian."
           },
           {
             "role": "user",
-            "content": "Auf wie viele kommt Uwe jetzt?"
+            "content": "Mit wie vielen hat Florian angefangen?"
           },
           {
             "role": "assistant",
-            "content": "6."
+            "content": "8."
           },
           {
             "role": "user",
-            "content": "Gehen wir einen Schritt zurück. Wie viele waren es da?"
+            "content": "Was kommt heraus, wenn wir hinterher zählen?"
           },
           {
             "role": "assistant",
-            "content": "10."
+            "content": "5."
           }
         ],
         "answer_language": "de"
@@ -3758,21 +3651,29 @@
         "operation": "continue",
         "scene": [
           "series",
-          74,
-          83,
-          92,
-          101,
-          110
+          211,
+          217,
+          223,
+          229,
+          235
         ],
-        "focus": 2,
+        "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "The gap stays the same: 74, 83, 92, 101, 110.\nWhat are the next two?"
+            "content": "The gap stays the same: 235, 229, 223, 217, 211.\nI need the next three."
           },
           {
             "role": "assistant",
-            "content": "119, 128."
+            "content": "205, 199, 193."
+          },
+          {
+            "role": "user",
+            "content": "Keep going for two more."
+          },
+          {
+            "role": "assistant",
+            "content": "187, 181."
           },
           {
             "role": "user",
@@ -3780,15 +3681,23 @@
           },
           {
             "role": "assistant",
-            "content": "137."
+            "content": "175."
           },
           {
             "role": "user",
-            "content": "Take it two steps further."
+            "content": "Keep going for two more."
           },
           {
             "role": "assistant",
-            "content": "146, 155."
+            "content": "169, 163."
+          },
+          {
+            "role": "user",
+            "content": "Which one comes right after that?"
+          },
+          {
+            "role": "assistant",
+            "content": "157."
           }
         ],
         "answer_language": "en"
@@ -3798,21 +3707,29 @@
         "operation": "continue",
         "scene": [
           "series",
-          74,
-          83,
-          92,
-          101,
-          110
+          211,
+          217,
+          223,
+          229,
+          235
         ],
-        "focus": 2,
+        "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "The gap stays the same: 110, 101, 92, 83, 74.\nWhat are the next two?"
+            "content": "The gap stays the same: 211, 217, 223, 229, 235.\nI need the next three."
           },
           {
             "role": "assistant",
-            "content": "65, 56."
+            "content": "241, 247, 253."
+          },
+          {
+            "role": "user",
+            "content": "Keep going for two more."
+          },
+          {
+            "role": "assistant",
+            "content": "259, 265."
           },
           {
             "role": "user",
@@ -3820,15 +3737,23 @@
           },
           {
             "role": "assistant",
-            "content": "47."
+            "content": "271."
           },
           {
             "role": "user",
-            "content": "Take it two steps further."
+            "content": "Keep going for two more."
           },
           {
             "role": "assistant",
-            "content": "38, 29."
+            "content": "277, 283."
+          },
+          {
+            "role": "user",
+            "content": "Which one comes right after that?"
+          },
+          {
+            "role": "assistant",
+            "content": "289."
           }
         ],
         "answer_language": "en"
@@ -3840,44 +3765,27 @@
         "operation": "switch",
         "scene": [
           "transfer",
-          5,
-          16,
-          35,
-          9
+          7,
+          27,
+          2
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Of the stickers, 16 belonged to Linda and 35 to George. Then Linda handed 9 over to George.\nWho has more now?"
+            "content": "Of the tickets, 7 belonged to Samuel and 27 to Jessica. Then Jessica handed 2 over to Samuel.\nWhat's the total?"
           },
           {
             "role": "assistant",
-            "content": "George."
+            "content": "34."
           },
           {
             "role": "user",
-            "content": "Who was on the receiving end?"
+            "content": "And in his case?"
           },
           {
             "role": "assistant",
-            "content": "George."
-          },
-          {
-            "role": "user",
-            "content": "How many did Linda end up with?"
-          },
-          {
-            "role": "assistant",
-            "content": "7."
-          },
-          {
-            "role": "user",
-            "content": "George's count this time?"
-          },
-          {
-            "role": "assistant",
-            "content": "44."
+            "content": "9."
           }
         ],
         "answer_language": "en"
@@ -3887,44 +3795,27 @@
         "operation": "switch",
         "scene": [
           "transfer",
-          5,
-          16,
-          35,
-          9
+          7,
+          27,
+          2
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Of the stickers, 35 belonged to Linda and 16 to George. Then George handed 9 over to Linda.\nWho has more now?"
+            "content": "Of the tickets, 27 belonged to Samuel and 7 to Jessica. Then Samuel handed 2 over to Jessica.\nWhat's the total?"
           },
           {
             "role": "assistant",
-            "content": "Linda."
+            "content": "34."
           },
           {
             "role": "user",
-            "content": "Who was on the receiving end?"
+            "content": "And in his case?"
           },
           {
             "role": "assistant",
-            "content": "Linda."
-          },
-          {
-            "role": "user",
-            "content": "How many did Linda end up with?"
-          },
-          {
-            "role": "assistant",
-            "content": "44."
-          },
-          {
-            "role": "user",
-            "content": "George's count this time?"
-          },
-          {
-            "role": "assistant",
-            "content": "7."
+            "content": "25."
           }
         ],
         "answer_language": "en"
@@ -4095,21 +3986,24 @@
         "code": "en",
         "operation": "correct",
         "scene": [
-          "trains",
-          [
-            127,
-            11
-          ],
-          [
-            155,
-            8
-          ]
+          "transfer",
+          20,
+          30,
+          9
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "How often does the first one stop?\nThe first train takes 127 minutes and makes 11 stops. The second takes 155 minutes and makes 8 stops."
+            "content": "Paul had 30 coins and Thomas had 20. After that, Paul received 9 from Thomas.\nHow many did Thomas give away?"
+          },
+          {
+            "role": "assistant",
+            "content": "9."
+          },
+          {
+            "role": "user",
+            "content": "How many does Thomas have now?"
           },
           {
             "role": "assistant",
@@ -4117,19 +4011,11 @@
           },
           {
             "role": "user",
-            "content": "How long does the first train take in minutes?"
+            "content": "I got the names mixed up. Try Paul instead."
           },
           {
             "role": "assistant",
-            "content": "127."
-          },
-          {
-            "role": "user",
-            "content": "Scratch that, I need the second option."
-          },
-          {
-            "role": "assistant",
-            "content": "155."
+            "content": "39."
           }
         ],
         "answer_language": "en"
@@ -4138,41 +4024,36 @@
         "code": "en",
         "operation": "correct",
         "scene": [
-          "trains",
-          [
-            127,
-            11
-          ],
-          [
-            155,
-            8
-          ]
+          "transfer",
+          20,
+          30,
+          9
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "How often does the first one stop?\nThe first train takes 155 minutes and makes 8 stops. The second takes 127 minutes and makes 11 stops."
+            "content": "Paul had 20 coins and Thomas had 30. After that, Thomas received 9 from Paul.\nHow many did Paul give away?"
           },
           {
             "role": "assistant",
-            "content": "8."
+            "content": "9."
           },
           {
             "role": "user",
-            "content": "How long does the first train take in minutes?"
+            "content": "How many does Thomas have now?"
           },
           {
             "role": "assistant",
-            "content": "155."
+            "content": "39."
           },
           {
             "role": "user",
-            "content": "Scratch that, I need the second option."
+            "content": "I got the names mixed up. Try Paul instead."
           },
           {
             "role": "assistant",
-            "content": "127."
+            "content": "11."
           }
         ],
         "answer_language": "en"
@@ -4290,44 +4171,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          5,
-          9,
-          17,
-          8
+          37,
+          39,
+          24
         ],
-        "focus": 3,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Andrew had 17 stickers and Chloe had 9. Andrew got 8 from Chloe.\nWho was the giver?"
+            "content": "Of the coins, 37 belonged to Sophia and 39 to David. Sophia gave 24 of them to David.\nWho was the giver?"
           },
           {
             "role": "assistant",
-            "content": "Chloe."
+            "content": "Sophia."
           },
           {
             "role": "user",
-            "content": "Who ended up with more stickers?"
+            "content": "So what's the count for David?"
           },
           {
             "role": "assistant",
-            "content": "Andrew."
+            "content": "63."
           },
           {
             "role": "user",
-            "content": "How many does Andrew have now?"
+            "content": "Suppose 28 changed hands instead. Same question."
           },
           {
             "role": "assistant",
-            "content": "25."
-          },
-          {
-            "role": "user",
-            "content": "Keep the amount but switch the giver and recipient."
-          },
-          {
-            "role": "assistant",
-            "content": "9."
+            "content": "67."
           }
         ],
         "answer_language": "en"
@@ -4337,44 +4209,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          5,
-          9,
-          17,
-          8
+          37,
+          39,
+          24
         ],
-        "focus": 3,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Andrew had 9 stickers and Chloe had 17. Chloe got 8 from Andrew.\nWho was the giver?"
+            "content": "Of the coins, 39 belonged to Sophia and 37 to David. David gave 24 of them to Sophia.\nWho was the giver?"
           },
           {
             "role": "assistant",
-            "content": "Andrew."
+            "content": "David."
           },
           {
             "role": "user",
-            "content": "Who ended up with more stickers?"
+            "content": "So what's the count for David?"
           },
           {
             "role": "assistant",
-            "content": "Chloe."
+            "content": "13."
           },
           {
             "role": "user",
-            "content": "How many does Andrew have now?"
+            "content": "Suppose 28 changed hands instead. Same question."
           },
           {
             "role": "assistant",
-            "content": "1."
-          },
-          {
-            "role": "user",
-            "content": "Keep the amount but switch the giver and recipient."
-          },
-          {
-            "role": "assistant",
-            "content": "17."
+            "content": "9."
           }
         ],
         "answer_language": "en"
@@ -4386,20 +4249,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          7,
-          9,
           10,
-          7
+          36,
+          8
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "How many do they have between them?\nWilliam had 9 postcards and George had 10. After that, William received 7 from George."
+            "content": "At first Paul had 10 coins, while Matthew had 36. Matthew got 8 from Paul.\nHow many did Matthew get from Paul?"
           },
           {
             "role": "assistant",
-            "content": "19."
+            "content": "8."
+          },
+          {
+            "role": "user",
+            "content": "How many do they have between them?"
+          },
+          {
+            "role": "assistant",
+            "content": "46."
           },
           {
             "role": "user",
@@ -4407,15 +4277,15 @@
           },
           {
             "role": "assistant",
-            "content": "Do you mean William or George?"
+            "content": "Do you mean Paul or Matthew?"
           },
           {
             "role": "user",
-            "content": "So what's the count for William?"
+            "content": "How many does Matthew have now?"
           },
           {
             "role": "assistant",
-            "content": "16."
+            "content": "44."
           }
         ],
         "answer_language": "en"
@@ -4425,20 +4295,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          7,
-          9,
           10,
-          7
+          36,
+          8
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "How many do they have between them?\nWilliam had 9 postcards and Mary had 10. After that, Mary received 7 from William."
+            "content": "At first Paul had 10 coins, while Susan had 36. Susan got 8 from Paul.\nHow many did Susan get from Paul?"
           },
           {
             "role": "assistant",
-            "content": "19."
+            "content": "8."
+          },
+          {
+            "role": "user",
+            "content": "How many do they have between them?"
+          },
+          {
+            "role": "assistant",
+            "content": "46."
           },
           {
             "role": "user",
@@ -4458,24 +4335,15 @@
         "operation": "time",
         "scene": [
           "transfer",
-          6,
-          7,
-          9,
-          5
+          10,
+          19,
+          9
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Matthew had 7 pencils and Julia had 9. Matthew gave 5 of them to Julia.\nWho was the giver?"
-          },
-          {
-            "role": "assistant",
-            "content": "Matthew."
-          },
-          {
-            "role": "user",
-            "content": "How many did Julia have at first?"
+            "content": "Kate had 10 coins and Brian had 19. Kate gave Brian 9.\nHow many did Kate give away?"
           },
           {
             "role": "assistant",
@@ -4483,11 +4351,27 @@
           },
           {
             "role": "user",
+            "content": "Who was on the receiving end?"
+          },
+          {
+            "role": "assistant",
+            "content": "Brian."
+          },
+          {
+            "role": "user",
+            "content": "How many did Brian have at first?"
+          },
+          {
+            "role": "assistant",
+            "content": "19."
+          },
+          {
+            "role": "user",
             "content": "Bring me up to date. How many now?"
           },
           {
             "role": "assistant",
-            "content": "14."
+            "content": "28."
           }
         ],
         "answer_language": "en"
@@ -4497,28 +4381,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          6,
-          7,
-          9,
-          5
+          10,
+          19,
+          9
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Matthew had 9 pencils and Julia had 7. Julia gave 5 of them to Matthew.\nWho was the giver?"
+            "content": "Kate had 19 coins and Brian had 10. Brian gave Kate 9.\nHow many did Brian give away?"
           },
           {
             "role": "assistant",
-            "content": "Julia."
+            "content": "9."
           },
           {
             "role": "user",
-            "content": "How many did Julia have at first?"
+            "content": "Who was on the receiving end?"
           },
           {
             "role": "assistant",
-            "content": "7."
+            "content": "Kate."
+          },
+          {
+            "role": "user",
+            "content": "How many did Brian have at first?"
+          },
+          {
+            "role": "assistant",
+            "content": "10."
           },
           {
             "role": "user",
@@ -4526,7 +4417,7 @@
           },
           {
             "role": "assistant",
-            "content": "2."
+            "content": "1."
           }
         ],
         "answer_language": "en"
@@ -4643,47 +4534,29 @@
         "code": "es",
         "operation": "continue",
         "scene": [
-          "words",
-          8,
-          20,
-          29,
-          31,
-          36,
-          37
+          "series",
+          63,
+          70,
+          77,
+          84
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Avanza un paso.\nLee en círculo: isla, camino, gato, luna, silla, estrella."
+            "content": "Mantén el mismo salto: 84, 77, 70, 63.\nAvanza dos pasos."
           },
           {
             "role": "assistant",
-            "content": "Isla."
+            "content": "56, 49."
           },
           {
             "role": "user",
-            "content": "¿Y luego?"
+            "content": "¿Qué viene justo a continuación?"
           },
           {
             "role": "assistant",
-            "content": "Camino."
-          },
-          {
-            "role": "user",
-            "content": "¿Y los dos siguientes?"
-          },
-          {
-            "role": "assistant",
-            "content": "Gato, luna."
-          },
-          {
-            "role": "user",
-            "content": "Dime qué viene en las tres posiciones siguientes."
-          },
-          {
-            "role": "assistant",
-            "content": "Silla, estrella, isla."
+            "content": "42."
           }
         ],
         "answer_language": "es"
@@ -4692,47 +4565,29 @@
         "code": "es",
         "operation": "continue",
         "scene": [
-          "words",
-          8,
-          20,
-          29,
-          31,
-          36,
-          37
+          "series",
+          63,
+          70,
+          77,
+          84
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Avanza un paso.\nLee en círculo: camino, gato, luna, silla, estrella, isla."
+            "content": "Mantén el mismo salto: 63, 70, 77, 84.\nAvanza dos pasos."
           },
           {
             "role": "assistant",
-            "content": "Camino."
+            "content": "91, 98."
           },
           {
             "role": "user",
-            "content": "¿Y luego?"
+            "content": "¿Qué viene justo a continuación?"
           },
           {
             "role": "assistant",
-            "content": "Gato."
-          },
-          {
-            "role": "user",
-            "content": "¿Y los dos siguientes?"
-          },
-          {
-            "role": "assistant",
-            "content": "Luna, silla."
-          },
-          {
-            "role": "user",
-            "content": "Dime qué viene en las tres posiciones siguientes."
-          },
-          {
-            "role": "assistant",
-            "content": "Estrella, isla, camino."
+            "content": "105."
           }
         ],
         "answer_language": "es"
@@ -5016,52 +4871,35 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          15,
-          36,
-          7
+          16,
+          25,
+          8
         ],
-        "focus": 4,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 36 eran de Luis y 15 de Natalia. Luis recibió 7 de Natalia."
+            "content": "Contaron las peras. Lucía tenía 25 y Nuria tenía 16. Después Lucía recibió 8 de Nuria.\n¿Quién las dio?"
           },
           {
             "role": "assistant",
-            "content": "Luis."
+            "content": "Nuria."
           },
           {
             "role": "user",
-            "content": "¿Cuál es el total?"
+            "content": "¿Cuántas peras tenía Lucía antes?"
           },
           {
             "role": "assistant",
-            "content": "51."
+            "content": "25."
           },
           {
             "role": "user",
-            "content": "¿Cuántas entradas tiene Luis ahora?"
+            "content": "Me equivoqué de nombre. Quería saberlo de Nuria."
           },
           {
             "role": "assistant",
-            "content": "43."
-          },
-          {
-            "role": "user",
-            "content": "No nos hemos entendido."
-          },
-          {
-            "role": "assistant",
-            "content": "¿Qué quieres saber exactamente?"
-          },
-          {
-            "role": "user",
-            "content": "Me equivoqué de nombre. Quería saberlo de Natalia."
-          },
-          {
-            "role": "assistant",
-            "content": "8."
+            "content": "16."
           }
         ],
         "answer_language": "es"
@@ -5071,52 +4909,35 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          15,
-          36,
-          7
+          16,
+          25,
+          8
         ],
-        "focus": 4,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 15 eran de Luis y 36 de Natalia. Natalia recibió 7 de Luis."
+            "content": "Contaron las peras. Lucía tenía 16 y Nuria tenía 25. Después Nuria recibió 8 de Lucía.\n¿Quién las dio?"
           },
           {
             "role": "assistant",
-            "content": "Natalia."
+            "content": "Lucía."
           },
           {
             "role": "user",
-            "content": "¿Cuál es el total?"
+            "content": "¿Cuántas peras tenía Lucía antes?"
           },
           {
             "role": "assistant",
-            "content": "51."
+            "content": "16."
           },
           {
             "role": "user",
-            "content": "¿Cuántas entradas tiene Luis ahora?"
+            "content": "Me equivoqué de nombre. Quería saberlo de Nuria."
           },
           {
             "role": "assistant",
-            "content": "8."
-          },
-          {
-            "role": "user",
-            "content": "No nos hemos entendido."
-          },
-          {
-            "role": "assistant",
-            "content": "¿Qué quieres saber exactamente?"
-          },
-          {
-            "role": "user",
-            "content": "Me equivoqué de nombre. Quería saberlo de Natalia."
-          },
-          {
-            "role": "assistant",
-            "content": "43."
+            "content": "25."
           }
         ],
         "answer_language": "es"
@@ -5236,36 +5057,19 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          2,
-          6,
-          7,
-          3
+          13,
+          50,
+          4
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Al principio, Irene tenía 7 entradas y Antonio, 6. Luego Antonio le pasó 3 a Irene.\n¿Cuántas recibió Irene de Antonio?"
+            "content": "Al principio, Irene tenía 50 canicas y Antonio, 13. Antonio recibió 4 de Irene.\n¿Con cuántas se quedó Antonio al final?"
           },
           {
             "role": "assistant",
-            "content": "3."
-          },
-          {
-            "role": "user",
-            "content": "¿Quién tiene más ahora?"
-          },
-          {
-            "role": "assistant",
-            "content": "Irene."
-          },
-          {
-            "role": "user",
-            "content": "¿Cuántas tiene ahora Antonio?"
-          },
-          {
-            "role": "assistant",
-            "content": "3."
+            "content": "17."
           },
           {
             "role": "user",
@@ -5283,36 +5087,19 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          2,
-          6,
-          7,
-          3
+          13,
+          50,
+          4
         ],
-        "focus": 3,
+        "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Al principio, Irene tenía 6 entradas y Antonio, 7. Luego Irene le pasó 3 a Antonio.\n¿Cuántas recibió Antonio de Irene?"
+            "content": "Al principio, Irene tenía 13 canicas y Antonio, 50. Irene recibió 4 de Antonio.\n¿Con cuántas se quedó Antonio al final?"
           },
           {
             "role": "assistant",
-            "content": "3."
-          },
-          {
-            "role": "user",
-            "content": "¿Quién tiene más ahora?"
-          },
-          {
-            "role": "assistant",
-            "content": "Antonio."
-          },
-          {
-            "role": "user",
-            "content": "¿Cuántas tiene ahora Antonio?"
-          },
-          {
-            "role": "assistant",
-            "content": "10."
+            "content": "46."
           },
           {
             "role": "user",
@@ -5320,7 +5107,7 @@
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "54."
           }
         ],
         "answer_language": "es"
@@ -5332,20 +5119,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          3,
-          6,
           9,
-          2
+          25,
+          4
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "De las monedas, 6 eran de Carlos y 9 de Gonzalo. Carlos recibió 2 de Gonzalo.\n¿Cuál es el total?"
+            "content": "Antonio tenía 9 postales y Martín tenía 25. Luego Antonio le pasó 4 a Martín.\n¿Cuántas dio Antonio?"
           },
           {
             "role": "assistant",
-            "content": "15."
+            "content": "4."
+          },
+          {
+            "role": "user",
+            "content": "¿Cuántas tienen en total?"
+          },
+          {
+            "role": "assistant",
+            "content": "34."
           },
           {
             "role": "user",
@@ -5353,15 +5147,15 @@
           },
           {
             "role": "assistant",
-            "content": "¿Te refieres a Carlos o a Gonzalo?"
+            "content": "¿Te refieres a Antonio o a Martín?"
           },
           {
             "role": "user",
-            "content": "¿Cuántas monedas tiene Carlos ahora?"
+            "content": "Al final, ¿cuántas tiene Antonio?"
           },
           {
             "role": "assistant",
-            "content": "8."
+            "content": "5."
           }
         ],
         "answer_language": "es"
@@ -5371,20 +5165,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          3,
-          6,
           9,
-          2
+          25,
+          4
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "De las monedas, 6 eran de Carlos y 9 de María. María recibió 2 de Carlos.\n¿Cuál es el total?"
+            "content": "Antonio tenía 9 postales y Patricia tenía 25. Luego Antonio le pasó 4 a Patricia.\n¿Cuántas dio Antonio?"
           },
           {
             "role": "assistant",
-            "content": "15."
+            "content": "4."
+          },
+          {
+            "role": "user",
+            "content": "¿Cuántas tienen en total?"
+          },
+          {
+            "role": "assistant",
+            "content": "34."
           },
           {
             "role": "user",
@@ -5392,7 +5193,7 @@
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "5."
           }
         ],
         "answer_language": "es"
@@ -5404,36 +5205,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          4,
-          9,
-          47,
-          3
+          27,
+          28,
+          26
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más pegatinas al final?\nAl principio, Pedro tenía 9 pegatinas y Ana, 47. Ana le regaló 3 a Pedro."
+            "content": "Al principio, Carlos tenía 27 monedas y Alejandro, 28. Alejandro le regaló 26 a Carlos.\n¿Quién las recibió?"
           },
           {
             "role": "assistant",
-            "content": "Ana."
+            "content": "Carlos."
           },
           {
             "role": "user",
-            "content": "¿Cuántas tiene ahora Ana?"
+            "content": "¿Cuántas monedas tiene Carlos ahora?"
           },
           {
             "role": "assistant",
-            "content": "44."
+            "content": "53."
           },
           {
             "role": "user",
-            "content": "¿Cuántas pegatinas tenía Pedro antes?"
+            "content": "¿Cuántas monedas tenía Alejandro antes?"
           },
           {
             "role": "assistant",
-            "content": "9."
+            "content": "28."
           },
           {
             "role": "user",
@@ -5441,7 +5241,7 @@
           },
           {
             "role": "assistant",
-            "content": "12."
+            "content": "2."
           }
         ],
         "answer_language": "es"
@@ -5451,36 +5251,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          4,
-          9,
-          47,
-          3
+          27,
+          28,
+          26
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más pegatinas al final?\nAl principio, Pedro tenía 47 pegatinas y Ana, 9. Pedro le regaló 3 a Ana."
+            "content": "Al principio, Carlos tenía 28 monedas y Alejandro, 27. Carlos le regaló 26 a Alejandro.\n¿Quién las recibió?"
           },
           {
             "role": "assistant",
-            "content": "Pedro."
+            "content": "Alejandro."
           },
           {
             "role": "user",
-            "content": "¿Cuántas tiene ahora Ana?"
+            "content": "¿Cuántas monedas tiene Carlos ahora?"
           },
           {
             "role": "assistant",
-            "content": "12."
+            "content": "2."
           },
           {
             "role": "user",
-            "content": "¿Cuántas pegatinas tenía Pedro antes?"
+            "content": "¿Cuántas monedas tenía Alejandro antes?"
           },
           {
             "role": "assistant",
-            "content": "47."
+            "content": "27."
           },
           {
             "role": "user",
@@ -5488,7 +5287,7 @@
           },
           {
             "role": "assistant",
-            "content": "44."
+            "content": "53."
           }
         ],
         "answer_language": "es"
@@ -5500,20 +5299,19 @@
         "operation": "recall",
         "scene": [
           "transfer",
-          2,
-          6,
-          7,
-          4
+          12,
+          12,
+          6
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 7 eran de Nuria y 6 de Manuel. Nuria le regaló 4 a Manuel."
+            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 12 eran de Álvaro y 12 de Luis. Álvaro le regaló 6 a Luis."
           },
           {
             "role": "assistant",
-            "content": "Manuel."
+            "content": "Luis."
           },
           {
             "role": "user",
@@ -5521,15 +5319,15 @@
           },
           {
             "role": "assistant",
-            "content": "13."
+            "content": "24."
           },
           {
             "role": "user",
-            "content": "¿Cuántas tenía Manuel al principio?"
+            "content": "¿Cuántas tenía Luis al principio?"
           },
           {
             "role": "assistant",
-            "content": "6."
+            "content": "12."
           },
           {
             "role": "user",
@@ -5537,7 +5335,7 @@
           },
           {
             "role": "assistant",
-            "content": "Manuel."
+            "content": "Luis."
           }
         ],
         "answer_language": "es"
@@ -5547,20 +5345,19 @@
         "operation": "recall",
         "scene": [
           "transfer",
-          2,
-          6,
-          7,
-          4
+          12,
+          12,
+          6
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 6 eran de Nuria y 7 de Manuel. Manuel le regaló 4 a Nuria."
+            "content": "¿Quién tiene más entradas al final?\nDe las entradas, 12 eran de Álvaro y 12 de Luis. Luis le regaló 6 a Álvaro."
           },
           {
             "role": "assistant",
-            "content": "Nuria."
+            "content": "Álvaro."
           },
           {
             "role": "user",
@@ -5568,15 +5365,15 @@
           },
           {
             "role": "assistant",
-            "content": "13."
+            "content": "24."
           },
           {
             "role": "user",
-            "content": "¿Cuántas tenía Manuel al principio?"
+            "content": "¿Cuántas tenía Luis al principio?"
           },
           {
             "role": "assistant",
-            "content": "7."
+            "content": "12."
           },
           {
             "role": "user",
@@ -5584,7 +5381,7 @@
           },
           {
             "role": "assistant",
-            "content": "Nuria."
+            "content": "Álvaro."
           }
         ],
         "answer_language": "es"
@@ -5596,53 +5393,52 @@
         "operation": "continue",
         "scene": [
           "series",
-          293,
-          297,
-          301,
-          305,
-          309
+          98,
+          102,
+          106,
+          110
         ],
         "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "L’écart reste le même : 293, 297, 301, 305, 309.\nDonne les trois termes suivants."
+            "content": "Garde le même écart : 98, 102, 106, 110.\nQuels sont les deux suivants ?"
           },
           {
             "role": "assistant",
-            "content": "313, 317, 321."
+            "content": "114, 118."
           },
           {
             "role": "user",
-            "content": "Encore trois pas."
+            "content": "Continue sur trois termes."
           },
           {
             "role": "assistant",
-            "content": "325, 329, 333."
+            "content": "122, 126, 130."
           },
           {
             "role": "user",
-            "content": "Encore un pas."
+            "content": "Encore deux pas."
           },
           {
             "role": "assistant",
-            "content": "337."
+            "content": "134, 138."
           },
           {
             "role": "user",
-            "content": "La suite ?"
+            "content": "Continue sur trois termes."
           },
           {
             "role": "assistant",
-            "content": "341."
+            "content": "142, 146, 150."
           },
           {
             "role": "user",
-            "content": "Qu’est-ce qui vient juste après ?"
+            "content": "Avance encore de trois places."
           },
           {
             "role": "assistant",
-            "content": "345."
+            "content": "154, 158, 162."
           }
         ],
         "answer_language": "fr"
@@ -5652,53 +5448,52 @@
         "operation": "continue",
         "scene": [
           "series",
-          293,
-          297,
-          301,
-          305,
-          309
+          98,
+          102,
+          106,
+          110
         ],
         "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "L’écart reste le même : 309, 305, 301, 297, 293.\nDonne les trois termes suivants."
+            "content": "Garde le même écart : 110, 106, 102, 98.\nQuels sont les deux suivants ?"
           },
           {
             "role": "assistant",
-            "content": "289, 285, 281."
+            "content": "94, 90."
           },
           {
             "role": "user",
-            "content": "Encore trois pas."
+            "content": "Continue sur trois termes."
           },
           {
             "role": "assistant",
-            "content": "277, 273, 269."
+            "content": "86, 82, 78."
           },
           {
             "role": "user",
-            "content": "Encore un pas."
+            "content": "Encore deux pas."
           },
           {
             "role": "assistant",
-            "content": "265."
+            "content": "74, 70."
           },
           {
             "role": "user",
-            "content": "La suite ?"
+            "content": "Continue sur trois termes."
           },
           {
             "role": "assistant",
-            "content": "261."
+            "content": "66, 62, 58."
           },
           {
             "role": "user",
-            "content": "Qu’est-ce qui vient juste après ?"
+            "content": "Avance encore de trois places."
           },
           {
             "role": "assistant",
-            "content": "257."
+            "content": "54, 50, 46."
           }
         ],
         "answer_language": "fr"
@@ -6004,28 +5799,27 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          14,
-          50,
-          10
+          25,
+          39,
+          13
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Philippe avait 14 billets et Isabelle en avait 50. Puis Philippe en a passé 10 à Isabelle.\nCombien en avait Isabelle au début ?"
+            "content": "Au début, Guillaume avait 25 billets, contre 39 pour Arnaud. Ensuite, Arnaud en a donné 13 à Guillaume.\nCombien en a Guillaume maintenant ?"
           },
           {
             "role": "assistant",
-            "content": "50."
+            "content": "38."
           },
           {
             "role": "user",
-            "content": "Erreur de prénom. C’est pour Philippe."
+            "content": "Erreur de prénom. C’est pour Arnaud."
           },
           {
             "role": "assistant",
-            "content": "14."
+            "content": "26."
           }
         ],
         "answer_language": "fr"
@@ -6035,28 +5829,27 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          14,
-          50,
-          10
+          25,
+          39,
+          13
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Philippe avait 50 billets et Isabelle en avait 14. Puis Isabelle en a passé 10 à Philippe.\nCombien en avait Isabelle au début ?"
+            "content": "Au début, Guillaume avait 39 billets, contre 25 pour Arnaud. Ensuite, Guillaume en a donné 13 à Arnaud.\nCombien en a Guillaume maintenant ?"
           },
           {
             "role": "assistant",
-            "content": "14."
+            "content": "26."
           },
           {
             "role": "user",
-            "content": "Erreur de prénom. C’est pour Philippe."
+            "content": "Erreur de prénom. C’est pour Arnaud."
           },
           {
             "role": "assistant",
-            "content": "50."
+            "content": "38."
           }
         ],
         "answer_language": "fr"
@@ -6172,20 +5965,19 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          7,
-          5,
-          7,
-          4
+          15,
+          46,
+          7
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Au départ, Agathe avait 5 cartes postales et Romain, 7. Ensuite, Romain en a donné 4 à Agathe.\nCombien en a Romain maintenant ?"
+            "content": "Voici le nombre de timbres au départ. Patrick en avait 15 et Anne en avait 46. Anne en a reçu 7 de la part de Patrick.\nQuel est le total pour Anne à présent ?"
           },
           {
             "role": "assistant",
-            "content": "3."
+            "content": "53."
           },
           {
             "role": "user",
@@ -6193,7 +5985,7 @@
           },
           {
             "role": "assistant",
-            "content": "11."
+            "content": "39."
           }
         ],
         "answer_language": "fr"
@@ -6203,20 +5995,19 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          7,
-          5,
-          7,
-          4
+          15,
+          46,
+          7
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Au départ, Agathe avait 7 cartes postales et Romain, 5. Ensuite, Agathe en a donné 4 à Romain.\nCombien en a Romain maintenant ?"
+            "content": "Voici le nombre de timbres au départ. Patrick en avait 46 et Anne en avait 15. Patrick en a reçu 7 de la part de Anne.\nQuel est le total pour Anne à présent ?"
           },
           {
             "role": "assistant",
-            "content": "9."
+            "content": "8."
           },
           {
             "role": "user",
@@ -6224,7 +6015,7 @@
           },
           {
             "role": "assistant",
-            "content": "1."
+            "content": "22."
           }
         ],
         "answer_language": "fr"
@@ -6236,36 +6027,35 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          7,
-          9,
-          9,
-          5
+          40,
+          48,
+          30
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Au départ, Thomas avait 9 cartes postales et Patrick, 9. Patrick en a donné 5 à Thomas.\nÇa fait combien au total ?"
+            "content": "Au début, Nathalie avait 48 billets, contre 40 pour Chloé. Puis Nathalie en a passé 30 à Chloé.\nQuel est le total à deux ?"
+          },
+          {
+            "role": "assistant",
+            "content": "88."
+          },
+          {
+            "role": "user",
+            "content": "Ça donne quoi dans son cas à elle ?"
+          },
+          {
+            "role": "assistant",
+            "content": "Tu veux dire Nathalie ou Chloé ?"
+          },
+          {
+            "role": "user",
+            "content": "Combien en a Nathalie maintenant ?"
           },
           {
             "role": "assistant",
             "content": "18."
-          },
-          {
-            "role": "user",
-            "content": "Ça donne quoi dans son cas à lui ?"
-          },
-          {
-            "role": "assistant",
-            "content": "Tu veux dire Thomas ou Patrick ?"
-          },
-          {
-            "role": "user",
-            "content": "Et pour Patrick, ça fait combien maintenant ?"
-          },
-          {
-            "role": "assistant",
-            "content": "4."
           }
         ],
         "answer_language": "fr"
@@ -6275,28 +6065,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          7,
-          9,
-          9,
-          5
+          40,
+          48,
+          30
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Au départ, Thomas avait 9 cartes postales et Marie, 9. Thomas en a donné 5 à Marie.\nÇa fait combien au total ?"
+            "content": "Au début, Nathalie avait 48 billets, contre 40 pour Guillaume. Puis Nathalie en a passé 30 à Guillaume.\nQuel est le total à deux ?"
+          },
+          {
+            "role": "assistant",
+            "content": "88."
+          },
+          {
+            "role": "user",
+            "content": "Ça donne quoi dans son cas à elle ?"
           },
           {
             "role": "assistant",
             "content": "18."
-          },
-          {
-            "role": "user",
-            "content": "Ça donne quoi dans son cas à lui ?"
-          },
-          {
-            "role": "assistant",
-            "content": "4."
           }
         ],
         "answer_language": "fr"
@@ -6308,36 +6097,43 @@
         "operation": "time",
         "scene": [
           "transfer",
-          7,
-          11,
+          39,
           50,
-          6
+          11
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Au début, Sandrine avait 11 cartes postales, contre 50 pour Antoine. Sandrine en a offert 6 à Antoine.\nAu final, combien en a Sandrine ?"
+            "content": "Au départ, Patrick avait 50 pommes et Christophe, 39. Patrick en a donné 11 à Christophe.\nCombien en a reçu Christophe ?"
           },
           {
             "role": "assistant",
-            "content": "5."
+            "content": "11."
           },
           {
             "role": "user",
-            "content": "Au final, combien en a Antoine ?"
-          },
-          {
-            "role": "assistant",
-            "content": "56."
-          },
-          {
-            "role": "user",
-            "content": "Revenons un peu en arrière. Combien à ce moment-là ?"
+            "content": "Combien en a Christophe maintenant ?"
           },
           {
             "role": "assistant",
             "content": "50."
+          },
+          {
+            "role": "user",
+            "content": "Quelle était la quantité de départ pour Patrick ?"
+          },
+          {
+            "role": "assistant",
+            "content": "50."
+          },
+          {
+            "role": "user",
+            "content": "Si on refait le compte à la fin, ça donne combien ?"
+          },
+          {
+            "role": "assistant",
+            "content": "39."
           }
         ],
         "answer_language": "fr"
@@ -6347,36 +6143,43 @@
         "operation": "time",
         "scene": [
           "transfer",
-          7,
-          11,
+          39,
           50,
-          6
+          11
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Au début, Sandrine avait 50 cartes postales, contre 11 pour Antoine. Antoine en a offert 6 à Sandrine.\nAu final, combien en a Sandrine ?"
-          },
-          {
-            "role": "assistant",
-            "content": "56."
-          },
-          {
-            "role": "user",
-            "content": "Au final, combien en a Antoine ?"
-          },
-          {
-            "role": "assistant",
-            "content": "5."
-          },
-          {
-            "role": "user",
-            "content": "Revenons un peu en arrière. Combien à ce moment-là ?"
+            "content": "Au départ, Patrick avait 39 pommes et Christophe, 50. Christophe en a donné 11 à Patrick.\nCombien en a reçu Patrick ?"
           },
           {
             "role": "assistant",
             "content": "11."
+          },
+          {
+            "role": "user",
+            "content": "Combien en a Christophe maintenant ?"
+          },
+          {
+            "role": "assistant",
+            "content": "39."
+          },
+          {
+            "role": "user",
+            "content": "Quelle était la quantité de départ pour Patrick ?"
+          },
+          {
+            "role": "assistant",
+            "content": "39."
+          },
+          {
+            "role": "user",
+            "content": "Si on refait le compte à la fin, ça donne combien ?"
+          },
+          {
+            "role": "assistant",
+            "content": "50."
           }
         ],
         "answer_language": "fr"
@@ -6387,61 +6190,55 @@
         "code": "fr",
         "operation": "recall",
         "scene": [
-          "transfer",
-          1,
-          19,
-          45,
-          11
+          "words",
+          7,
+          16,
+          18,
+          24,
+          26,
+          27
         ],
-        "focus": 5,
+        "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "Qui en a le plus à la fin ?\nPhilippe avait 19 poires et Chloé en avait 45. Philippe en a offert 11 à Chloé."
+            "content": "Par quoi commence la liste ?\nDans l’ordre : lac, clé, montagne, tasse, abricot, rivière."
           },
           {
             "role": "assistant",
-            "content": "Chloé."
+            "content": "Lac."
           },
           {
             "role": "user",
-            "content": "Qui en a donné ?"
+            "content": "Quels sont les trois suivants ?"
           },
           {
             "role": "assistant",
-            "content": "Philippe."
+            "content": "Clé, montagne, tasse."
           },
           {
             "role": "user",
-            "content": "Combien en a reçu Chloé ?"
+            "content": "Un mot de plus."
           },
           {
             "role": "assistant",
-            "content": "11."
+            "content": "Abricot."
           },
           {
             "role": "user",
-            "content": "Combien en a Chloé maintenant ?"
+            "content": "Le suivant sur la liste ?"
           },
           {
             "role": "assistant",
-            "content": "56."
+            "content": "Rivière."
           },
           {
             "role": "user",
-            "content": "Combien en a Philippe maintenant ?"
+            "content": "Rappelle-moi ce que tu as répondu quand on a commencé."
           },
           {
             "role": "assistant",
-            "content": "8."
-          },
-          {
-            "role": "user",
-            "content": "Rappelle-moi ce que tu as répondu la deuxième fois."
-          },
-          {
-            "role": "assistant",
-            "content": "Philippe."
+            "content": "Lac."
           }
         ],
         "answer_language": "fr"
@@ -6450,61 +6247,55 @@
         "code": "fr",
         "operation": "recall",
         "scene": [
-          "transfer",
-          1,
-          19,
-          45,
-          11
+          "words",
+          7,
+          16,
+          18,
+          24,
+          26,
+          27
         ],
-        "focus": 5,
+        "focus": 4,
         "messages": [
           {
             "role": "user",
-            "content": "Qui en a le plus à la fin ?\nPhilippe avait 45 poires et Chloé en avait 19. Chloé en a offert 11 à Philippe."
+            "content": "Par quoi commence la liste ?\nDans l’ordre : clé, montagne, tasse, abricot, rivière, lac."
           },
           {
             "role": "assistant",
-            "content": "Philippe."
+            "content": "Clé."
           },
           {
             "role": "user",
-            "content": "Qui en a donné ?"
+            "content": "Quels sont les trois suivants ?"
           },
           {
             "role": "assistant",
-            "content": "Chloé."
+            "content": "Montagne, tasse, abricot."
           },
           {
             "role": "user",
-            "content": "Combien en a reçu Philippe ?"
+            "content": "Un mot de plus."
           },
           {
             "role": "assistant",
-            "content": "11."
+            "content": "Rivière."
           },
           {
             "role": "user",
-            "content": "Combien en a Chloé maintenant ?"
+            "content": "Le suivant sur la liste ?"
           },
           {
             "role": "assistant",
-            "content": "8."
+            "content": "Lac."
           },
           {
             "role": "user",
-            "content": "Combien en a Philippe maintenant ?"
+            "content": "Rappelle-moi ce que tu as répondu quand on a commencé."
           },
           {
             "role": "assistant",
-            "content": "56."
-          },
-          {
-            "role": "user",
-            "content": "Rappelle-moi ce que tu as répondu la deuxième fois."
-          },
-          {
-            "role": "assistant",
-            "content": "Chloé."
+            "content": "Clé."
           }
         ],
         "answer_language": "fr"
@@ -6516,28 +6307,35 @@
         "operation": "continue",
         "scene": [
           "series",
-          29,
-          40,
-          51,
-          62
+          203,
+          210,
+          217
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Oto ciąg arytmetyczny: 29, 40, 51, 62.\nPodaj dwa kolejne."
+            "content": "Oto ciąg arytmetyczny: 217, 210, 203.\nZrób jeden krok dalej."
           },
           {
             "role": "assistant",
-            "content": "73, 84."
+            "content": "196."
           },
           {
             "role": "user",
-            "content": "Jeszcze dwa."
+            "content": "I co dalej?"
           },
           {
             "role": "assistant",
-            "content": "95, 106."
+            "content": "189."
+          },
+          {
+            "role": "user",
+            "content": "A potem?"
+          },
+          {
+            "role": "assistant",
+            "content": "182."
           },
           {
             "role": "user",
@@ -6545,7 +6343,7 @@
           },
           {
             "role": "assistant",
-            "content": "117, 128, 139."
+            "content": "175, 168, 161."
           }
         ],
         "answer_language": "pl"
@@ -6555,28 +6353,35 @@
         "operation": "continue",
         "scene": [
           "series",
-          29,
-          40,
-          51,
-          62
+          203,
+          210,
+          217
         ],
-        "focus": 2,
+        "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Oto ciąg arytmetyczny: 62, 51, 40, 29.\nPodaj dwa kolejne."
+            "content": "Oto ciąg arytmetyczny: 203, 210, 217.\nZrób jeden krok dalej."
           },
           {
             "role": "assistant",
-            "content": "18, 7."
+            "content": "224."
           },
           {
             "role": "user",
-            "content": "Jeszcze dwa."
+            "content": "I co dalej?"
           },
           {
             "role": "assistant",
-            "content": "-4, -15."
+            "content": "231."
+          },
+          {
+            "role": "user",
+            "content": "A potem?"
+          },
+          {
+            "role": "assistant",
+            "content": "238."
           },
           {
             "role": "user",
@@ -6584,7 +6389,7 @@
           },
           {
             "role": "assistant",
-            "content": "-26, -37, -48."
+            "content": "245, 252, 259."
           }
         ],
         "answer_language": "pl"
@@ -6595,29 +6400,41 @@
         "code": "pl",
         "operation": "switch",
         "scene": [
-          "transfer",
-          1,
-          37,
-          40,
-          22
+          "trains",
+          [
+            158,
+            8
+          ],
+          [
+            165,
+            5
+          ]
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Na początku do Alicji należało 37 gruszek, a do Kamila 40. Kamil podarował Alicji 22.\nIle ma Kamil na początku?"
+            "content": "Pociąg nr 1: 5 przystanków w 165 minut. Pociąg nr 2: 8 przystanków w 158 minut.\nIle przystanków ma pierwszy pociąg?"
           },
           {
             "role": "assistant",
-            "content": "40."
+            "content": "5."
           },
           {
             "role": "user",
-            "content": "Jak to wygląda w przypadku Alicji?"
+            "content": "Ile minut trwa podróż drugim?"
           },
           {
             "role": "assistant",
-            "content": "37."
+            "content": "158."
+          },
+          {
+            "role": "user",
+            "content": "To samo dla pociągu numer jeden?"
+          },
+          {
+            "role": "assistant",
+            "content": "165."
           }
         ],
         "answer_language": "pl"
@@ -6626,29 +6443,41 @@
         "code": "pl",
         "operation": "switch",
         "scene": [
-          "transfer",
-          1,
-          37,
-          40,
-          22
+          "trains",
+          [
+            158,
+            8
+          ],
+          [
+            165,
+            5
+          ]
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Na początku do Alicji należało 40 gruszek, a do Kamila 37. Alicja podarowała Kamilowi 22.\nIle ma Kamil na początku?"
+            "content": "Pociąg nr 1: 8 przystanków w 158 minut. Pociąg nr 2: 5 przystanków w 165 minut.\nIle przystanków ma pierwszy pociąg?"
           },
           {
             "role": "assistant",
-            "content": "37."
+            "content": "8."
           },
           {
             "role": "user",
-            "content": "Jak to wygląda w przypadku Alicji?"
+            "content": "Ile minut trwa podróż drugim?"
           },
           {
             "role": "assistant",
-            "content": "40."
+            "content": "165."
+          },
+          {
+            "role": "user",
+            "content": "To samo dla pociągu numer jeden?"
+          },
+          {
+            "role": "assistant",
+            "content": "158."
           }
         ],
         "answer_language": "pl"
@@ -6850,28 +6679,35 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          9,
-          15,
-          6
+          37,
+          39,
+          24
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Ile biletów należy do Daniela na samym początku?\nNa początku do Alicji należało 9 biletów, a do Daniela 15. Daniel dał Alicji 6."
+            "content": "Początkowy podział pocztówek: 37 dla Beaty, 39 dla Stanisława. Potem Beata przekazała Stanisławowi 24.\nIle pocztówek należało do Beaty na samym początku?"
           },
           {
             "role": "assistant",
-            "content": "15."
+            "content": "37."
           },
           {
             "role": "user",
-            "content": "Pomyłka w imieniu. Pytanie dotyczy Alicji."
+            "content": "Nie, nie tak."
           },
           {
             "role": "assistant",
-            "content": "9."
+            "content": "O co dokładnie pytasz?"
+          },
+          {
+            "role": "user",
+            "content": "Pomyłka w imieniu. Pytanie dotyczy Stanisława."
+          },
+          {
+            "role": "assistant",
+            "content": "39."
           }
         ],
         "answer_language": "pl"
@@ -6881,28 +6717,35 @@
         "operation": "correct",
         "scene": [
           "transfer",
-          2,
-          9,
-          15,
-          6
+          37,
+          39,
+          24
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Ile biletów należy do Daniela na samym początku?\nNa początku do Alicji należało 15 biletów, a do Daniela 9. Alicja dała Danielowi 6."
+            "content": "Początkowy podział pocztówek: 39 dla Beaty, 37 dla Stanisława. Potem Stanisław przekazał Beacie 24.\nIle pocztówek należało do Beaty na samym początku?"
           },
           {
             "role": "assistant",
-            "content": "9."
+            "content": "39."
           },
           {
             "role": "user",
-            "content": "Pomyłka w imieniu. Pytanie dotyczy Alicji."
+            "content": "Nie, nie tak."
           },
           {
             "role": "assistant",
-            "content": "15."
+            "content": "O co dokładnie pytasz?"
+          },
+          {
+            "role": "user",
+            "content": "Pomyłka w imieniu. Pytanie dotyczy Stanisława."
+          },
+          {
+            "role": "assistant",
+            "content": "37."
           }
         ],
         "answer_language": "pl"
@@ -7000,52 +6843,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          1,
-          8,
-          45,
-          7
+          9,
+          14,
+          8
         ],
-        "focus": 4,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Na początku do Natalii należało 45 gruszek, a do Daniela 8. Następnie Natalia dała Danielowi 7.\nKto ma teraz więcej?"
+            "content": "Na początku u Marcina było 14 guzików, a u Marii 9. Następnie Marcin dał Marii 8.\nIle ma teraz Maria?"
           },
           {
             "role": "assistant",
-            "content": "Natalia."
+            "content": "17."
           },
           {
             "role": "user",
-            "content": "Jaka jest łączna liczba gruszek?"
+            "content": "A u niego?"
           },
           {
             "role": "assistant",
-            "content": "53."
+            "content": "6."
           },
           {
             "role": "user",
-            "content": "Ile w końcu ma Natalia?"
+            "content": "Załóżmy, że z rąk do rąk przeszło 2. Co wtedy?"
           },
           {
             "role": "assistant",
-            "content": "38."
-          },
-          {
-            "role": "user",
-            "content": "A jak jest u Daniela?"
-          },
-          {
-            "role": "assistant",
-            "content": "15."
-          },
-          {
-            "role": "user",
-            "content": "Liczba ta sama, ale w drugą stronę. Ile wtedy?"
-          },
-          {
-            "role": "assistant",
-            "content": "1."
+            "content": "12."
           }
         ],
         "answer_language": "pl"
@@ -7055,52 +6881,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          1,
-          8,
-          45,
-          7
+          9,
+          14,
+          8
         ],
-        "focus": 4,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Na początku do Natalii należało 8 gruszek, a do Daniela 45. Następnie Daniel dał Natalii 7.\nKto ma teraz więcej?"
+            "content": "Na początku u Marcina było 9 guzików, a u Marii 14. Następnie Maria dała Marcinowi 8.\nIle ma teraz Maria?"
           },
           {
             "role": "assistant",
-            "content": "Daniel."
+            "content": "6."
           },
           {
             "role": "user",
-            "content": "Jaka jest łączna liczba gruszek?"
+            "content": "A u niego?"
           },
           {
             "role": "assistant",
-            "content": "53."
+            "content": "17."
           },
           {
             "role": "user",
-            "content": "Ile w końcu ma Natalia?"
+            "content": "Załóżmy, że z rąk do rąk przeszło 2. Co wtedy?"
           },
           {
             "role": "assistant",
-            "content": "15."
-          },
-          {
-            "role": "user",
-            "content": "A jak jest u Daniela?"
-          },
-          {
-            "role": "assistant",
-            "content": "38."
-          },
-          {
-            "role": "user",
-            "content": "Liczba ta sama, ale w drugą stronę. Ile wtedy?"
-          },
-          {
-            "role": "assistant",
-            "content": "52."
+            "content": "11."
           }
         ],
         "answer_language": "pl"
@@ -7112,20 +6921,19 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          0,
-          6,
-          6,
-          5
+          7,
+          48,
+          2
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Oto początkowa liczba jabłek: Kamil ma 6, a Marcin 6. Marcin dał Kamilowi 5.\nIle tego jest w sumie?"
+            "content": "Przy podziale naklejek do Adama trafiło 7, a do Filipa 48. Potem Filip przekazał Adamowi 2.\nIle tego jest w sumie?"
           },
           {
             "role": "assistant",
-            "content": "12."
+            "content": "55."
           },
           {
             "role": "user",
@@ -7133,15 +6941,15 @@
           },
           {
             "role": "assistant",
-            "content": "Chodzi ci o Kamila czy o Marcina?"
+            "content": "Chodzi ci o Adama czy o Filipa?"
           },
           {
             "role": "user",
-            "content": "Ile w końcu ma Kamil?"
+            "content": "O Filipa."
           },
           {
             "role": "assistant",
-            "content": "11."
+            "content": "46."
           }
         ],
         "answer_language": "pl"
@@ -7151,20 +6959,19 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          0,
-          6,
-          6,
-          5
+          7,
+          48,
+          2
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Oto początkowa liczba jabłek: Kamil ma 6, a Maria 6. Kamil dał Marii 5.\nIle tego jest w sumie?"
+            "content": "Przy podziale naklejek do Adama trafiło 7, a do Doroty 48. Potem Dorota przekazała Adamowi 2.\nIle tego jest w sumie?"
           },
           {
             "role": "assistant",
-            "content": "12."
+            "content": "55."
           },
           {
             "role": "user",
@@ -7172,7 +6979,7 @@
           },
           {
             "role": "assistant",
-            "content": "1."
+            "content": "9."
           }
         ],
         "answer_language": "pl"
@@ -7184,28 +6991,27 @@
         "operation": "time",
         "scene": [
           "transfer",
-          5,
-          46,
-          48,
-          44
+          12,
+          27,
+          7
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Ile kto ma naklejek? Małgorzata ma 48, a Mateusz ma 46. Małgorzata podarowała Mateuszowi 44.\nKto coś oddaje?"
+            "content": "Początkowy podział naklejek: 27 dla Łukasza, 12 dla Daniela. Następnie Daniel oddał Łukaszowi 7.\nIle zmieniło właściciela?"
           },
           {
             "role": "assistant",
-            "content": "Małgorzata."
+            "content": "7."
           },
           {
             "role": "user",
-            "content": "A ile ma obecnie Małgorzata?"
+            "content": "A ile ma obecnie Daniel?"
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "5."
           },
           {
             "role": "user",
@@ -7213,7 +7019,7 @@
           },
           {
             "role": "assistant",
-            "content": "48."
+            "content": "12."
           }
         ],
         "answer_language": "pl"
@@ -7223,28 +7029,27 @@
         "operation": "time",
         "scene": [
           "transfer",
-          5,
-          46,
-          48,
-          44
+          12,
+          27,
+          7
         ],
         "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Ile kto ma naklejek? Małgorzata ma 46, a Mateusz ma 48. Mateusz podarował Małgorzacie 44.\nKto coś oddaje?"
+            "content": "Początkowy podział naklejek: 12 dla Łukasza, 27 dla Daniela. Następnie Łukasz oddał Danielowi 7.\nIle zmieniło właściciela?"
           },
           {
             "role": "assistant",
-            "content": "Mateusz."
+            "content": "7."
           },
           {
             "role": "user",
-            "content": "A ile ma obecnie Małgorzata?"
+            "content": "A ile ma obecnie Daniel?"
           },
           {
             "role": "assistant",
-            "content": "90."
+            "content": "34."
           },
           {
             "role": "user",
@@ -7252,7 +7057,7 @@
           },
           {
             "role": "assistant",
-            "content": "46."
+            "content": "27."
           }
         ],
         "answer_language": "pl"
@@ -7263,40 +7068,36 @@
         "code": "pl",
         "operation": "recall",
         "scene": [
-          "words",
-          8,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15
+          "transfer",
+          16,
+          30,
+          2
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Słowa są w takiej kolejności: koza, lis, królik, wilk, krowa, koń, kot.\nKtóre trzy są pierwsze?"
+            "content": "Na początku u Moniki było 30 naklejek, a u Magdaleny 16. Magdalena podarowała Monice 2.\nIle zmieniło właściciela?"
           },
           {
             "role": "assistant",
-            "content": "Koza, lis, królik."
+            "content": "2."
           },
           {
             "role": "user",
-            "content": "Wymień następne dwa słowa."
+            "content": "Kto otrzymał 2?"
           },
           {
             "role": "assistant",
-            "content": "Wilk, krowa."
+            "content": "Monika."
           },
           {
             "role": "user",
-            "content": "Co dalej na liście?"
+            "content": "Ile w końcu ma Monika?"
           },
           {
             "role": "assistant",
-            "content": "Koń."
+            "content": "32."
           },
           {
             "role": "user",
@@ -7304,7 +7105,7 @@
           },
           {
             "role": "assistant",
-            "content": "Wilk, krowa."
+            "content": "Monika."
           }
         ],
         "answer_language": "pl"
@@ -7313,40 +7114,36 @@
         "code": "pl",
         "operation": "recall",
         "scene": [
-          "words",
-          8,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15
+          "transfer",
+          16,
+          30,
+          2
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Słowa są w takiej kolejności: lis, królik, wilk, krowa, koń, kot, koza.\nKtóre trzy są pierwsze?"
+            "content": "Na początku u Moniki było 16 naklejek, a u Magdaleny 30. Monika podarowała Magdalenie 2.\nIle zmieniło właściciela?"
           },
           {
             "role": "assistant",
-            "content": "Lis, królik, wilk."
+            "content": "2."
           },
           {
             "role": "user",
-            "content": "Wymień następne dwa słowa."
+            "content": "Kto otrzymał 2?"
           },
           {
             "role": "assistant",
-            "content": "Krowa, koń."
+            "content": "Magdalena."
           },
           {
             "role": "user",
-            "content": "Co dalej na liście?"
+            "content": "Ile w końcu ma Monika?"
           },
           {
             "role": "assistant",
-            "content": "Kot."
+            "content": "14."
           },
           {
             "role": "user",
@@ -7354,7 +7151,7 @@
           },
           {
             "role": "assistant",
-            "content": "Krowa, koń."
+            "content": "Magdalena."
           }
         ],
         "answer_language": "pl"
@@ -7715,33 +7512,36 @@
         "code": "uk",
         "operation": "correct",
         "scene": [
-          "trains",
-          [
-            70,
-            9
-          ],
-          [
-            166,
-            11
-          ]
+          "transfer",
+          36,
+          47,
+          2
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Перший потяг їде 70 хв і робить 9 зупинок, другий — 166 хв і 11 зупинок.\nСкільки хвилин у дорозі перший?"
+            "content": "Удвох вони порахували, скільки в кого листівок. У Максима було 36, у Злати — 47. Згодом Злата передала Максимові 2.\nСкільки листівок було в Максима на початку?"
           },
           {
             "role": "assistant",
-            "content": "70."
+            "content": "36."
           },
           {
             "role": "user",
-            "content": "Уточню, йдеться про потяг номер два."
+            "content": "Ні, не так."
           },
           {
             "role": "assistant",
-            "content": "166."
+            "content": "Що саме тебе цікавить?"
+          },
+          {
+            "role": "user",
+            "content": "Уточню своє запитання. Мова про Злату."
+          },
+          {
+            "role": "assistant",
+            "content": "47."
           }
         ],
         "answer_language": "uk"
@@ -7750,33 +7550,36 @@
         "code": "uk",
         "operation": "correct",
         "scene": [
-          "trains",
-          [
-            70,
-            9
-          ],
-          [
-            166,
-            11
-          ]
+          "transfer",
+          36,
+          47,
+          2
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Перший потяг їде 166 хв і робить 11 зупинок, другий — 70 хв і 9 зупинок.\nСкільки хвилин у дорозі перший?"
+            "content": "Удвох вони порахували, скільки в кого листівок. У Максима було 47, у Злати — 36. Згодом Максим передав Златі 2.\nСкільки листівок було в Максима на початку?"
           },
           {
             "role": "assistant",
-            "content": "166."
+            "content": "47."
           },
           {
             "role": "user",
-            "content": "Уточню, йдеться про потяг номер два."
+            "content": "Ні, не так."
           },
           {
             "role": "assistant",
-            "content": "70."
+            "content": "Що саме тебе цікавить?"
+          },
+          {
+            "role": "user",
+            "content": "Уточню своє запитання. Мова про Злату."
+          },
+          {
+            "role": "assistant",
+            "content": "36."
           }
         ],
         "answer_language": "uk"
@@ -7908,44 +7711,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          4,
-          7,
-          10,
-          4
+          39,
+          48,
+          21
         ],
-        "focus": 3,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "У Максима було 10 ґудзиків, а в Марти — 7. Потім Максим дав Марті 4.\nХто тепер має більше?"
+            "content": "Удвох вони порахували, скільки в кого олівців. У Петра було 48, в Анастасії — 39. Петро віддав Анастасії 21.\nХто віддав 21?"
           },
           {
             "role": "assistant",
-            "content": "Марта."
+            "content": "Петро."
           },
           {
             "role": "user",
-            "content": "Яку кількість було передано?"
+            "content": "Скільки олівців тепер у Петра?"
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "27."
           },
           {
             "role": "user",
-            "content": "То скільки в Марти зараз?"
+            "content": "Уявімо, що з рук у руки перейшло 24. Якою буде відповідь?"
           },
           {
             "role": "assistant",
-            "content": "11."
-          },
-          {
-            "role": "user",
-            "content": "Уявімо, що з рук у руки перейшло 6. Якою буде відповідь?"
-          },
-          {
-            "role": "assistant",
-            "content": "13."
+            "content": "24."
           }
         ],
         "answer_language": "uk"
@@ -7955,44 +7749,35 @@
         "operation": "what_if",
         "scene": [
           "transfer",
-          4,
-          7,
-          10,
-          4
+          39,
+          48,
+          21
         ],
-        "focus": 3,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "У Максима було 7 ґудзиків, а в Марти — 10. Потім Марта дала Максимові 4.\nХто тепер має більше?"
+            "content": "Удвох вони порахували, скільки в кого олівців. У Петра було 39, в Анастасії — 48. Анастасія віддала Петрові 21.\nХто віддав 21?"
           },
           {
             "role": "assistant",
-            "content": "Максим."
+            "content": "Анастасія."
           },
           {
             "role": "user",
-            "content": "Яку кількість було передано?"
+            "content": "Скільки олівців тепер у Петра?"
           },
           {
             "role": "assistant",
-            "content": "4."
+            "content": "60."
           },
           {
             "role": "user",
-            "content": "То скільки в Марти зараз?"
+            "content": "Уявімо, що з рук у руки перейшло 24. Якою буде відповідь?"
           },
           {
             "role": "assistant",
-            "content": "6."
-          },
-          {
-            "role": "user",
-            "content": "Уявімо, що з рук у руки перейшло 6. Якою буде відповідь?"
-          },
-          {
-            "role": "assistant",
-            "content": "4."
+            "content": "63."
           }
         ],
         "answer_language": "uk"
@@ -8004,36 +7789,35 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          5,
-          13,
-          27,
-          6
+          7,
+          8,
+          2
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Ось скільки в них було наліпок. В Оксани — 27, а в Тетяни — 13. Потім Тетяна дала Оксані 6.\nА вдвох скільки мають?"
+            "content": "Спочатку в Остапа було 8 олівців, у Петра — 7. Потім Петро дав Остапові 2.\nСкільки це загалом?"
           },
           {
             "role": "assistant",
-            "content": "40."
+            "content": "15."
           },
           {
             "role": "user",
-            "content": "Яка кількість у неї?"
+            "content": "Яка кількість у нього?"
           },
           {
             "role": "assistant",
-            "content": "Ти про Оксану чи про Тетяну?"
+            "content": "Ти про Остапа чи про Петра?"
           },
           {
             "role": "user",
-            "content": "Скільки наліпок тепер в Оксани?"
+            "content": "Про Остапа."
           },
           {
             "role": "assistant",
-            "content": "33."
+            "content": "10."
           }
         ],
         "answer_language": "uk"
@@ -8043,28 +7827,27 @@
         "operation": "clarify",
         "scene": [
           "transfer",
-          5,
-          13,
-          27,
-          6
+          7,
+          8,
+          2
         ],
         "focus": 1,
         "messages": [
           {
             "role": "user",
-            "content": "Ось скільки в них було наліпок. В Оксани — 27, а в Івана — 13. Потім Оксана дала Іванові 6.\nА вдвох скільки мають?"
+            "content": "Спочатку в Остапа було 8 олівців, у Соломії — 7. Потім Соломія дала Остапові 2.\nСкільки це загалом?"
           },
           {
             "role": "assistant",
-            "content": "40."
+            "content": "15."
           },
           {
             "role": "user",
-            "content": "Яка кількість у неї?"
+            "content": "Яка кількість у нього?"
           },
           {
             "role": "assistant",
-            "content": "21."
+            "content": "10."
           }
         ],
         "answer_language": "uk"
@@ -8076,28 +7859,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          2,
-          39,
-          46,
-          19
+          10,
+          30,
+          5
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Удвох вони порахували, скільки в кого квитків. У Тараса було 46, у Людмили — 39. Потім Людмила дала Тарасові 19.\nА на початку скільки було в Людмили?"
+            "content": "Спочатку в Ірини було 30 ґудзиків, у Христини — 10. Христина віддала Ірині 5.\nХто віддав 5?"
           },
           {
             "role": "assistant",
-            "content": "39."
+            "content": "Христина."
           },
           {
             "role": "user",
-            "content": "А що виходить, якщо порахувати вже після передачі?"
+            "content": "То скільки в Ірини зараз?"
           },
           {
             "role": "assistant",
-            "content": "20."
+            "content": "35."
+          },
+          {
+            "role": "user",
+            "content": "Повернімося на крок назад. Скільки тоді було?"
+          },
+          {
+            "role": "assistant",
+            "content": "30."
           }
         ],
         "answer_language": "uk"
@@ -8107,28 +7897,35 @@
         "operation": "time",
         "scene": [
           "transfer",
-          2,
-          39,
-          46,
-          19
+          10,
+          30,
+          5
         ],
-        "focus": 1,
+        "focus": 2,
         "messages": [
           {
             "role": "user",
-            "content": "Удвох вони порахували, скільки в кого квитків. У Тараса було 39, у Людмили — 46. Потім Тарас дав Людмилі 19.\nА на початку скільки було в Людмили?"
+            "content": "Спочатку в Ірини було 10 ґудзиків, у Христини — 30. Ірина віддала Христині 5.\nХто віддав 5?"
           },
           {
             "role": "assistant",
-            "content": "46."
+            "content": "Ірина."
           },
           {
             "role": "user",
-            "content": "А що виходить, якщо порахувати вже після передачі?"
+            "content": "То скільки в Ірини зараз?"
           },
           {
             "role": "assistant",
-            "content": "65."
+            "content": "5."
+          },
+          {
+            "role": "user",
+            "content": "Повернімося на крок назад. Скільки тоді було?"
+          },
+          {
+            "role": "assistant",
+            "content": "10."
           }
         ],
         "answer_language": "uk"
@@ -8140,20 +7937,19 @@
         "operation": "recall",
         "scene": [
           "transfer",
-          0,
-          39,
-          39,
-          5
+          6,
+          46,
+          2
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Спочатку в Лесі було 39 яблук, в Ігоря — 39. Згодом Ігор передав Лесі 5.\nХто віддає 5?"
+            "content": "Спочатку в Уляни було 6 яблук, у Назара — 46. Згодом Назар передав Уляні 2.\nХто віддав 2?"
           },
           {
             "role": "assistant",
-            "content": "Ігор."
+            "content": "Назар."
           },
           {
             "role": "user",
@@ -8161,15 +7957,15 @@
           },
           {
             "role": "assistant",
-            "content": "Леся."
+            "content": "Назар."
           },
           {
             "role": "user",
-            "content": "Скільки яблук було в Лесі до цього?"
+            "content": "Скільки яблук було в Уляни на початку?"
           },
           {
             "role": "assistant",
-            "content": "39."
+            "content": "6."
           },
           {
             "role": "user",
@@ -8177,7 +7973,7 @@
           },
           {
             "role": "assistant",
-            "content": "Ігор."
+            "content": "Назар."
           }
         ],
         "answer_language": "uk"
@@ -8187,20 +7983,19 @@
         "operation": "recall",
         "scene": [
           "transfer",
-          0,
-          39,
-          39,
-          5
+          6,
+          46,
+          2
         ],
         "focus": 3,
         "messages": [
           {
             "role": "user",
-            "content": "Спочатку в Лесі було 39 яблук, в Ігоря — 39. Згодом Леся передала Ігореві 5.\nХто віддає 5?"
+            "content": "Спочатку в Уляни було 46 яблук, у Назара — 6. Згодом Уляна передала Назарові 2.\nХто віддав 2?"
           },
           {
             "role": "assistant",
-            "content": "Леся."
+            "content": "Уляна."
           },
           {
             "role": "user",
@@ -8208,15 +8003,15 @@
           },
           {
             "role": "assistant",
-            "content": "Ігор."
+            "content": "Уляна."
           },
           {
             "role": "user",
-            "content": "Скільки яблук було в Лесі до цього?"
+            "content": "Скільки яблук було в Уляни на початку?"
           },
           {
             "role": "assistant",
-            "content": "39."
+            "content": "46."
           },
           {
             "role": "user",
@@ -8224,7 +8019,7 @@
           },
           {
             "role": "assistant",
-            "content": "Леся."
+            "content": "Уляна."
           }
         ],
         "answer_language": "uk"
@@ -8232,7 +8027,7 @@
     ]
   },
   "order": {
-    "sha256": "1d03152aa2818bf77e680f5b8f5570de71f3aecc56a2d13517ddbdcf5781fb45",
+    "sha256": "b82e98e2455664bbe2d1deccf61fbba53b0dda1ce3b69c8d8bebb2be0022888c",
     "scenes": {
       "de": 512,
       "en": 512,

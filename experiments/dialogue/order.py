@@ -7,6 +7,7 @@ import random
 
 from nsm.core.dialogue import CODES, Case, held, replay, safe
 from nsm.core.dialogue.scenes import COUNTS
+from nsm.core.dialogue.split import transfer_key
 from nsm.core.dialogue.words import name_slots, surface, words
 from nsm.core.realize import Language
 
@@ -21,14 +22,13 @@ def scenes(code, seed):
             if rng.randrange(3) == 0:
                 y = x
             z = rng.randint(2, min(x, y)-1)
-            item = rng.randrange(8)
-            key = ("transfer", item, min(x, y), max(x, y), z)
+            key = transfer_key(x, y, z)
             if key in seen or not held(key) or abs(x-y) == 2*z:
                 continue
             seen.add(key)
             a = rng.choice(names)
             b = rng.choice([n for n in names if n["gender"] != a["gender"]])
-            fixed = dict(goods=words(code)["goods"][item], x=x, y=y, z=z)
+            fixed = dict(goods=rng.choice(words(code)["goods"]), x=x, y=y, z=z)
             intro = surface(code, "stock", rng, **name_slots(a, b, 0, a), **fixed)
             who = surface(code, "richer", rng, **fixed)
             how_many = [surface(code, "now", rng, **name_slots(a, b, 0, p), **fixed) for p in (a, b)]

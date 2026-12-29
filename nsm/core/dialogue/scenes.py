@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 import random
 
 from nsm.core.realize import Language
+from .split import held, transfer_key
 from .words import CODES, labels, name_slots, surface, upper, words
 
 # All counts that modify a noun take the same form in the six resources.
@@ -30,7 +31,11 @@ class Thread:
         prompt = surface(self.code, key, self.rng, self.novel and focus, **values)
         if not self.turns:
             lines = [self.facts, prompt]
-            if self.rng.randrange(4) == 0:
+            # Keep elliptical questions after their antecedents. For holdings,
+            # only front questions which explicitly name the counted object.
+            standalone = (key.startswith(("duration", "stops", "first", "visit", "ends"))
+                          or key in ("now", "then", "richer", "total") and values["goods"] in prompt)
+            if self.rng.randrange(4) == 0 and standalone:
                 lines.reverse()
             prompt = "\n".join(lines)
         self.turns.append((prompt, answer))
@@ -42,26 +47,34 @@ class Thread:
 
 def transfer(t, mirror):
     rng, op = t.rng, t.op
-    ambiguous = op == "clarify" and rng.random() < .7
+    # About two thirds of switches are transfers. Match the frequencies
+    # of answerable and ambiguous pronouns following a total.
+    ambiguous = op == "clarify" and rng.random() < .36
+    pronoun = ambiguous or op == "switch" and rng.random() < .54
+    same = ambiguous or (not pronoun and op != "what_if" and rng.randrange(2))
     names = Language.load(t.code).names
     a = rng.choice(names)
-    b = rng.choice([n for n in names if (a["gender"] == n["gender"]) == ambiguous
+    b = rng.choice([n for n in names if (a["gender"] == n["gender"]) == same
                     and n["name"] != a["name"]])
-    if ambiguous and mirror:
-        # Keep the pronoun, remove just one competitor for it.
-        b = next(n for n in names if n["gender"] != a["gender"])
-    x, y = rng.choices(COUNTS if rng.random() < .65 else COUNTS[:9], k=2)
+    if ambiguous:
+        # Draw on both sides so that only the competitor changes.
+        alternate = rng.choice([n for n in names if n["gender"] != a["gender"]])
+        if mirror:
+            b = alternate
+    x, y = rng.choices(COUNTS, k=2)
     z = rng.randint(2, min(x, y) - 1)
     if abs(x - y) == 2 * z:
         return
-    giver = rng.randrange(2) ^ mirror
+    giver = rng.randrange(2)
     if mirror and not ambiguous:
+        giver = 1-giver
         x, y = y, x
     target = rng.randrange(2)
-    item = rng.randrange(len(words(t.code)["goods"]))
-    t.scene = ("transfer", item, min(x, y), max(x, y), z)
+    t.scene = transfer_key(x, y, z)
+    if held(t.scene) != t.novel:
+        return
     cast = a, b
-    goods = words(t.code)["goods"][item]
+    goods = rng.choice(words(t.code)["goods"])
 
     def slots(i):
         return dict(**name_slots(a, b, giver, cast[i]), goods=goods, z=z, x=x, y=y)
@@ -71,11 +84,13 @@ def transfer(t, mirror):
 
     gender = cast[giver]["gender"]
     t.facts = t.say("stock", **slots(target)) + " " + t.say("give_" + gender, **slots(target))
-    if ambiguous or op == "switch" and rng.randrange(5) == 0:
+    if pronoun:
+        if rng.randrange(2):
+            t.ask("moved", f"{z}.", **slots(target))
         t.ask("total", f"{x + y}.", **slots(target))
         if ambiguous and not mirror:
-            t.ask("other_" + gender, t.say("which", **slots(target)), True)
-            t.ask("now", count(target, z), **slots(target))
+            t.ask("other_" + a["gender"], t.say("which", **slots(target)), True)
+            t.ask("resolve" if rng.randrange(4) else "now", count(target, z), **slots(target))
         else:
             index = 0 if ambiguous else target
             t.ask("other_" + cast[index]["gender"], count(index, z), True)
@@ -94,25 +109,39 @@ def transfer(t, mirror):
         return
     key = "then" if before else "now"
     if previous and not before and rng.randrange(2):
-        key = rng.choice(["other", "other_" + cast[target]["gender"], "fix"])
+        key = rng.choice(["other", "fix"] if same else ["other", "other_" + cast[target]["gender"], "fix"])
     t.ask(key, count(target, amount), **slots(target))
     if op == "recall":
         t.recall()
     elif op == "clarify":
         t.ask("vague", t.say("clarify"), True)
-        t.ask("now" if before else "then", count(target, z-amount), **slots(target))
+        if rng.randrange(2) and (not before or x != y):
+            t.ask("resolve", count(1-target, amount), **slots(1-target))
+        else:
+            key = rng.choice(["after", "now"] if before else ["before", "then"])
+            t.ask(key, count(target, z-amount), **slots(target))
     elif op == "time":
         t.ask("after" if before else "before", count(target, z-amount), True)
     elif op == "what_if":
         change = rng.choice(["zero_" + gender, "instead", "flip"])
-        n = rng.choice([i for i in range(2, min(x, y)+1) if i != z])
+        n = None
+        if change == "instead":
+            # The substituted amount must not recreate a problem on the other side.
+            choices = [i for i in range(2, min(x, y)+1)
+                       if i != z and held(transfer_key(x, y, i)) == t.novel]
+            if choices:
+                n = rng.choice(choices)
+            else:
+                change = "flip"
         delta = n if change == "instead" else -z if change == "flip" else 0
         t.ask(change, count(target, delta), True, **slots(target), n=n)
     else:
         if op == "correct" and rng.randrange(3) == 0:
             t.ask("vague", t.say("clarify"))
         other = 1-target
-        key = "fix" if op == "correct" else rng.choice(["other", "other_" + cast[other]["gender"]])
+        key = "fix" if op == "correct" else "other"
+        if op == "switch" and not same and rng.randrange(2):
+            key = "other_" + cast[other]["gender"]
         t.ask(key, count(other, amount), True, **slots(other))
 
 

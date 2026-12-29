@@ -24,7 +24,7 @@ User turns begin with > and assistant replies with <.
 ### switch · 3
 
 ```text
-> Der erste Zug braucht 68 Minuten und hält 7 Mal. Der zweite braucht 167 Minuten und hält 11 Mal.
+> Der erste Zug braucht 68 Minuten und hält 7-mal. Der zweite braucht 167 Minuten und hält 11-mal.
   Wie viele Halte hat der zweite?
 < 11.
 > Wie viele Minuten braucht der erste Zug?
@@ -61,18 +61,14 @@ User turns begin with > and assistant replies with <.
 < Post.
 ```
 
-### correct · 4
+### correct · 2
 
 ```text
-> Wer hat jetzt mehr?
-  Dieter hatte zuerst 8 Aufkleber, Laura dagegen 10. Laura gab Dieter 7 davon.
-< Dieter.
-> Wie viele haben sie zusammen?
+> Julia hatte 50 Knöpfe und Kerstin hatte 12. Kerstin bekam 6 von Julia.
+  Wie viele hat Kerstin jetzt?
 < 18.
-> Wie viele hatte Dieter anfangs?
-< 8.
-> Ach nein. Wie viele bei Laura?
-< 10.
+> Moment, ich frage nach Julia.
+< 44.
 ```
 
 ### translate · 4
@@ -89,60 +85,64 @@ User turns begin with > and assistant replies with <.
 < Primera parada: hotel. Última parada: escuela.
 ```
 
-### what_if · 3
+### what_if · 4
 
 ```text
-> Kerstin hatte zuerst 19 Fahrkarten, Daniel dagegen 46. Daniel schenkte Kerstin 3 davon.
-  Wie viele hat Kerstin am Ende?
-< 22.
-> Nein, es geht um Daniel.
-< 43.
-> Was, wenn Daniel stattdessen 19 abgibt?
-< 27.
+> Anfangs hatte Kerstin 5 Bleistifte, Daniel dagegen 19. Kerstin schenkte Daniel 2 davon.
+  Wie viele sind es insgesamt?
+< 24.
+> Wie viele Bleistifte hat Kerstin nun?
+< 3.
+> Wie viele Bleistifte hat Daniel nun?
+< 21.
+> Was, wenn Daniel stattdessen Kerstin 2 gibt?
+< 17.
 ```
 
 ### clarify · 2
 
 ```text
-> Sie zählten ihre Fahrkarten. Jan hatte 29, Lukas hatte 39. Lukas gab Jan 13 davon.
+> Anfangs hatte Jan 15 Aufkleber, Lukas dagegen 35. Danach bekam Jan 2 von Lukas.
   Wie hoch ist die Gesamtzahl?
-< 68.
+< 50.
 > Wie viele bei ihm?
 < Meinst du Jan oder Lukas?
 > Wie viele hat Lukas jetzt?
-< 26.
+< 33.
 ```
 
 ### time · 4
 
 ```text
-> Wie viele haben sie zusammen?
-  Andreas hatte zuerst 35 Fahrkarten, Renate dagegen 37. Andreas gab Renate 33 davon.
-< 72.
-> Auf wie viele kommt Renate jetzt?
-< 70.
-> Und er?
-< 2.
+> Renate hatte zuerst 9 Fahrkarten, Wolfgang dagegen 9. Renate gab Wolfgang 5 davon.
+  Wie viele haben sie zusammen?
+< 18.
+> Auf wie viele kommt Wolfgang jetzt?
+< 14.
+> Und sie?
+< 4.
 > Wie viele waren es zuvor?
-< 35.
+< 9.
 ```
 
-### recall · 6
+### recall · 7
 
 ```text
-> Anfangs hatte Sebastian 7 Postkarten, Stefanie dagegen 39. Dann gab Sebastian 6 an Stefanie ab.
-  Wie viele gab Sebastian ab?
-< 6.
-> Wie hoch ist die Gesamtzahl?
-< 46.
-> Wer hat etwas abgegeben?
-< Sebastian.
+> Anfangs hatte Claudia 39 Fahrkarten, Peter dagegen 27. Peter gab Claudia 9 davon.
+  Wer bekam die 9?
+< Claudia.
 > Wer hat jetzt mehr?
-< Stefanie.
-> Auf wie viele kommt Sebastian jetzt?
-< 1.
-> Zurück zur zweiten Antwort.
-< 46.
+< Claudia.
+> Wie viele gab Peter ab?
+< 9.
+> Wie hoch ist die Gesamtzahl?
+< 66.
+> Wie viele hat Peter am Ende?
+< 18.
+> Wie viele hatte Claudia anfangs?
+< 39.
+> Was hast du zuerst gesagt?
+< Claudia.
 ```
 
 ## en
@@ -159,18 +159,14 @@ User turns begin with > and assistant replies with <.
 < 177, 164, 151.
 ```
 
-### switch · 4
+### switch · 2
 
 ```text
-> Claire had 47 postcards and Samuel had 45. Then Samuel handed 20 over to Claire.
-  What's the total?
-< 92.
-> Who got the 20?
-< Claire.
-> How many postcards does Samuel have now?
+> Of the pencils, 19 belonged to Elizabeth and 25 to Laura. Elizabeth gave Laura 5.
+  What did Elizabeth start with?
+< 19.
+> And how many for Laura?
 < 25.
-> And her?
-< 67.
 ```
 
 ### reverse · 4
@@ -207,7 +203,7 @@ User turns begin with > and assistant replies with <.
 > Train 1: 7 stops in 105 minutes. Train 2: 12 stops in 138 minutes.
   How many minutes does the second one take?
 < 138.
-> How often does the first one stop?
+> How many times does the first train stop?
 < 7.
 > No, the second one.
 < 12.
@@ -223,91 +219,81 @@ User turns begin with > and assistant replies with <.
 < Zitrone, Kuh, Löffel, Insel.
 ```
 
-### what_if · 4
+### what_if · 3
 
 ```text
-> At first Paul had 12 tickets, while Charlotte had 12. Charlotte gave 10 of them to Paul.
-  Who was on the receiving end?
-< Paul.
-> How many does Charlotte have now?
-< 2.
-> How many tickets does Paul have now?
-< 22.
-> What if they swapped roles?
-< 2.
+> Alice had 10 apples and Paul had 28. Then Paul handed 4 over to Alice.
+  How many did Alice end up with?
+< 14.
+> How many does Paul have now?
+< 24.
+> What if it was 3 instead?
+< 25.
 ```
 
 ### clarify · 2
 
 ```text
-> Steven had 47 stickers and Joseph had 29. After that, Joseph received 10 from Steven.
-  What's the total?
-< 76.
-> And him?
-< Do you mean Steven or Joseph?
-> How many does Steven have now?
-< 37.
+> Of the coins, 10 belonged to Laura and 35 to Susan. Laura got 9 from Susan.
+  How many coins did Laura have before the exchange?
+< 10.
+> No, you've misunderstood.
+< What would you like to know?
+> So what's the count for Laura?
+< 19.
 ```
 
 ### time · 5
 
 ```text
-> They counted their stickers. Lucy had 9, Benjamin had 5. Lucy gave 3 of them to Benjamin.
-  How many did Benjamin get from Lucy?
-< 3.
+> They counted their stickers. Natalie had 26, Grace had 7. Natalie gave 4 of them to Grace.
+  How many did Grace get from Natalie?
+< 4.
 > Who ended up with more stickers?
-< Benjamin.
-> How many stickers does Lucy have now?
-< 6.
-> How many stickers did Benjamin have before the exchange?
-< 5.
+< Natalie.
+> How many stickers does Natalie have now?
+< 22.
+> How many stickers did Grace have before the exchange?
+< 7.
 > And now?
-< 8.
+< 11.
 ```
 
-### recall · 6
+### recall · 4
 
 ```text
-> Who got the 12?
-  They counted their tickets. Amelia had 28, William had 16. Then Amelia handed 12 over to William.
-< William.
-> Who gave some away?
-< Amelia.
-> How many changed hands?
-< 12.
-> How many tickets does William have now?
-< 28.
-> I meant to ask about Amelia.
-< 16.
-> What was the very first thing you said?
-< William.
+> At first Megan had 11 pencils, while Linda had 11. Megan got 4 from Linda.
+  What's the total?
+< 22.
+> How many did Linda give away?
+< 4.
+> How many pencils did Megan have before the exchange?
+< 11.
+> Go back to your second reply.
+< 4.
 ```
 
 ## es
 
-### continue · 5
+### continue · 3
 
 ```text
-> Es una progresión aritmética: 62, 58, 54.
-  Avanza tres pasos.
-< 50, 46, 42.
-> Avanza dos pasos más.
-< 38, 34.
-> ¿Y después?
-< 30.
-> Tres más.
-< 26, 22, 18.
-> dos más, por favor
-< 14, 10.
+> Mantén el mismo salto: 78, 67, 56, 45.
+  ¿Qué dos vienen ahora?
+< 34, 23.
+> Sigue otros dos pasos.
+< 12, 1.
+> tres más, por favor
+< -10, -21, -32.
 ```
 
 ### switch · 2
 
 ```text
-> Contaron las entradas. Patricia tenía 19 y Manuel tenía 28. Después Manuel recibió 14 de Patricia.
-  ¿Con cuántas se quedó Manuel al final?
-< 42.
-> ¿Qué hay de ella?
+> Tren 1: 5 paradas en 79 minutos. Tren 2: 6 paradas en 157 minutos.
+  ¿Cuántas paradas hace el segundo tren?
+< 6.
+> ¿Qué hay del primero?
 < 5.
 ```
 
@@ -338,17 +324,17 @@ User turns begin with > and assistant replies with <.
 ### correct · 5
 
 ```text
-> De las postales, 12 eran de Diego y 9 de Paula. Luego Paula le pasó 3 a Diego.
+> De las postales, 47 eran de Inés y 27 de Andrea. Luego Andrea le pasó 7 a Inés.
   ¿Quién tiene más ahora?
-< Diego.
+< Inés.
 > ¿Quién las dio?
-< Paula.
-> ¿Con cuántas se quedó Paula al final?
-< 6.
+< Andrea.
+> ¿Con cuántas se quedó Andrea al final?
+< 20.
 > No me refería a eso.
 < ¿Qué quieres saber exactamente?
-> No exactamente. Quería decir Diego.
-< 15.
+> No exactamente. Quería decir Inés.
+< 54.
 ```
 
 ### translate · 2
@@ -364,65 +350,57 @@ User turns begin with > and assistant replies with <.
 ### what_if · 3
 
 ```text
-> De las fichas, 10 eran de José y 5 de Marta. Marta le regaló 3 a José.
-  ¿Con cuántas se quedó José al final?
-< 13.
-> No exactamente. Quería decir Marta.
-< 2.
+> Raquel tenía 28 monedas y Andrés tenía 47. Luego Andrés le pasó 22 a Raquel.
+  ¿Cuántas tienen en total?
+< 75.
+> ¿Cuántas monedas tiene Raquel ahora?
+< 50.
 > ¿Y si intercambiaran los papeles?
-< 8.
+< 6.
 ```
 
-### clarify · 4
+### clarify · 2
 
 ```text
-> Al principio, María tenía 9 postales y José, 28. Luego José le pasó 5 a María.
-  ¿Quién recibió esas 5?
-< María.
-> ¿Cuántas hay en conjunto?
-< 37.
-> ¿Cuántas postales tenía María antes?
-< 9.
-> No, así no.
+> De las monedas, 25 eran de Laura y 35 de Carlos. Luego Carlos le pasó 6 a Laura.
+  ¿Cuántas tenía Carlos al principio?
+< 35.
+> Otra pregunta distinta.
 < ¿Qué quieres saber exactamente?
-> Al final, ¿cuántas tiene María?
-< 14.
+> Me refiero a Laura.
+< 25.
 ```
 
-### time · 5
+### time · 3
 
 ```text
-> De las pegatinas, 20 eran de Andrés y 49 de Alicia. Andrés le dio 3 a Alicia.
-  ¿Quién las recibió?
-< Alicia.
-> ¿Cuántas dio Andrés?
-< 3.
-> ¿Cuántas tiene ahora Alicia?
-< 52.
-> ¿Cuántas tenía Andrés al principio?
-< 20.
-> ¿Cuántas al final?
-< 17.
+> De las manzanas, 38 eran de Alicia y 20 de Luis. Alicia le regaló 10 a Luis.
+  ¿Con cuántas se quedó Luis al final?
+< 30.
+> ¿Con cuántas empezó Alicia?
+< 38.
+> ¿Con cuántas se queda?
+< 28.
 ```
 
 ### recall · 7
 
 ```text
-> ¿Quién recibió esas 12?
-  Al principio, Antonio tenía 28 fichas y Elena, 13. Elena le regaló 12 a Antonio.
-< Antonio.
+> Al principio, Daniel tenía 45 fichas y Álvaro, 50. Álvaro le regaló 15 a Daniel.
+  ¿Quién recibió esas 15?
+< Daniel.
 > ¿Cuántas tienen en total?
-< 41.
+< 95.
 > ¿Quién las dio?
-< Elena.
-> ¿Cuántas recibió Antonio de Elena?
-< 12.
-> ¿Con cuántas se quedó Elena al final?
-< 1.
-> ¿Cuántas tiene ahora Antonio?
-< 40.
+< Álvaro.
+> ¿Cuántas recibió Daniel de Álvaro?
+< 15.
+> ¿Con cuántas se quedó Álvaro al final?
+< 35.
+> ¿Cuántas tiene ahora Daniel?
+< 60.
 > ¿Primera respuesta?
-< Antonio.
+< Daniel.
 ```
 
 ## fr
@@ -443,16 +421,14 @@ User turns begin with > and assistant replies with <.
 < Mercredi, jeudi, vendredi.
 ```
 
-### switch · 3
+### switch · 2
 
 ```text
-> Denis avait 10 crayons et Florence en avait 5. Ensuite, Denis en a donné 3 à Florence.
-  Qui a reçu les 3 ?
-< Florence.
-> Et pour Denis, combien au départ ?
-< 10.
-> Combien pour elle ?
-< 5.
+> Train 1 : 8 arrêts en 178 minutes. Train 2 : 7 arrêts en 168 minutes.
+  Combien de minutes met le premier train ?
+< 178.
+> Pour le deuxième ?
+< 168.
 ```
 
 ### reverse · 2
@@ -475,14 +451,20 @@ User turns begin with > and assistant replies with <.
 < Sac, chemin, vache.
 ```
 
-### correct · 2
+### correct · 5
 
 ```text
-> Au départ, Chloé avait 9 boutons et Olivier, 11. Ensuite, Chloé en a donné 6 à Olivier.
-  Combien en avait Olivier au début ?
-< 11.
-> Pardon, Chloé.
-< 9.
+> Benoît avait 37 cartes postales et Éric en avait 27. Benoît en a reçu 11 de la part de Éric.
+  Qui a fait le don ?
+< Éric.
+> Quel est le total à deux ?
+< 64.
+> Et pour Éric, combien au départ ?
+< 27.
+> Je ne parle pas de ça.
+< Que veux-tu savoir exactement ?
+> Pardon, c’était Benoît.
+< 37.
 ```
 
 ### translate · 3
@@ -500,37 +482,39 @@ User turns begin with > and assistant replies with <.
 ### what_if · 3
 
 ```text
-> Romain avait 10 pièces et Sophie en avait 27. Ensuite, Romain en a donné 9 à Sophie.
+> Romain avait 17 pièces et Sophie en avait 10. Ensuite, Romain en a donné 9 à Sophie.
   Qui a reçu les 9 ?
 < Sophie.
 > Et pour Sophie, ça fait combien maintenant ?
-< 36.
-> Et si on inversait les rôles ?
-< 18.
+< 19.
+> Et si Sophie en avait donné 9 à Romain ?
+< 1.
 ```
 
-### clarify · 2
+### clarify · 3
 
 ```text
-> Au début, Élodie avait 47 billets, contre 20 pour Émilie. Émilie en a offert 11 à Élodie.
-  Quel est le total à deux ?
-< 67.
-> Et pour elle ?
-< Tu veux dire Élodie ou Émilie ?
-> Quel est le total pour Émilie à présent ?
-< 9.
+> Au début, Émilie avait 15 crayons, contre 8 pour Claire. Puis Claire en a passé 6 à Émilie.
+  Combien en tout ?
+< 23.
+> Quel est le total pour Claire à présent ?
+< 2.
+> Non, pas ça.
+< Que veux-tu savoir exactement ?
+> Je parle de Émilie.
+< 21.
 ```
 
 ### time · 4
 
 ```text
-> Voici le nombre de pièces au départ. Claire en avait 37 et Philippe en avait 14. Puis Claire en a passé 12 à Philippe.
+> Voici le nombre de pièces au départ. Céline en avait 35 et Christophe en avait 16. Puis Céline en a passé 10 à Christophe.
   Qui en a reçu ?
-< Philippe.
+< Christophe.
 > Combien ont changé de mains ?
-< 12.
-> Et pour Philippe, combien au départ ?
-< 14.
+< 10.
+> Et pour Christophe, combien au départ ?
+< 16.
 > Et maintenant ?
 < 26.
 ```
@@ -556,8 +540,8 @@ User turns begin with > and assistant replies with <.
 ### continue · 5
 
 ```text
-> Podaj dwa kolejne.
-  Zachowaj ten sam krok: 290, 282, 274.
+> Zachowaj ten sam krok: 290, 282, 274.
+  Podaj dwa kolejne.
 < 266, 258.
 > A potem?
 < 250.
@@ -572,13 +556,13 @@ User turns begin with > and assistant replies with <.
 ### switch · 3
 
 ```text
-> Oto początkowa liczba monet: Jadwiga ma 8, a Wojciech 7. Potem Jadwiga przekazała Wojciechowi 5.
+> Przy podziale pocztówek do Zofii trafiło 49, a do Magdaleny 19. Następnie Zofia dała Magdalenie 7.
   Ile zmieniło właściciela?
-< 5.
-> Z jaką liczbą zaczyna Jadwiga?
-< 8.
-> A ile w takim razie ma Wojciech?
 < 7.
+> Jaka była początkowa liczba pocztówek u Zofii?
+< 49.
+> Policz też dla Magdaleny.
+< 19.
 ```
 
 ### reverse · 4
@@ -627,42 +611,44 @@ User turns begin with > and assistant replies with <.
 < Primera parada: oficina de correos. Última parada: fábrica.
 ```
 
-### what_if · 3
+### what_if · 4
 
 ```text
-> Na początku do Agaty należało 45 pocztówek, a do Kamila 17. Agata dała Kamilowi 6.
-  Kto dostaje 6?
+> Początkowy podział biletów: 16 dla Agaty, 45 dla Kamila. Następnie Kamil oddał Agacie 7.
+  Ile tego jest w sumie?
+< 61.
+> Kto ma teraz więcej?
 < Kamil.
-> Ile ma teraz Agata?
-< 39.
-> A gdyby było odwrotnie?
-< 51.
+> Ile biletów ma teraz Agata?
+< 23.
+> A gdyby nic nie zmieniło właściciela?
+< 16.
 ```
 
 ### clarify · 2
 
 ```text
-> Ile kto ma pocztówek? Agata ma 12, a Weronika ma 10. Następnie Agata oddała Weronice 2.
+> Początkowy podział monet: 12 dla Agaty, 38 dla Weroniki. Agata podarowała Weronice 11.
   Ile mają razem?
-< 22.
-> A u niej?
+< 50.
+> A ona?
 < Chodzi ci o Agatę czy o Weronikę?
-> Ile pocztówek ma teraz Agata?
-< 10.
+> Chodzi mi o Agatę.
+< 1.
 ```
 
 ### time · 4
 
 ```text
-> Przy podziale gruszek do Małgorzaty trafiło 5, a do Stanisława 12. Następnie Stanisław oddał Małgorzacie 3.
-  Jaka jest łączna liczba gruszek?
-< 17.
-> Ile ma teraz Małgorzata?
-< 8.
-> Ile gruszek ma teraz Stanisław?
-< 9.
+> Na początku do Stanisława należało 27 naklejek, a do Beaty 49. Potem Beata przekazała Stanisławowi 17.
+  Kto coś oddał?
+< Beata.
+> Ile mają razem?
+< 76.
+> Ile naklejek ma teraz Beata?
+< 32.
 > A wcześniej?
-< 12.
+< 49.
 ```
 
 ### recall · 5
@@ -698,11 +684,11 @@ User turns begin with > and assistant replies with <.
 ### switch · 2
 
 ```text
-> У Катерини було 13 груш, а у Василя — 11. Василь подарував Катерині 9.
-  Скільки в них разом?
-< 24.
-> У нього скільки?
-< 2.
+> Є два потяги. Перший у дорозі 178 хв, зупинок — 9. Другий їде 137 хв, зупинок — 12.
+  Скільки зупинок у першого?
+< 9.
+> А що з другим?
+< 12.
 ```
 
 ### reverse · 2
@@ -758,51 +744,55 @@ User turns begin with > and assistant replies with <.
 ### what_if · 3
 
 ```text
-> Ось скільки в них було ґудзиків. В Уляни — 5, а в Миколи — 30. Потім Уляна дала Миколі 4.
-  Хто отримує 4?
+> Ось скільки в них було ґудзиків. В Уляни — 10, а в Миколи — 5. Потім Уляна дала Миколі 4.
+  Хто отримав 4?
 < Микола.
 > То скільки в Миколи зараз?
-< 34.
+< 9.
 > А якщо не 4, а 3?
-< 33.
+< 8.
 ```
 
 ### clarify · 2
 
 ```text
-> А вдвох скільки мають?
-  В Оксани було 14 монет, а в Дарини — 5. Після цього Оксана віддала Дарині 4.
-< 19.
-> А в неї?
-< Ти про Оксану чи про Дарину?
-> Скільки монет тепер в Оксани?
-< 10.
-```
-
-### time · 3
-
-```text
-> Удвох вони порахували, скільки в кого квитків. У Лесі було 30, у Матвія — 38. Згодом Матвій передав Лесі 11.
-  То скільки в Лесі зараз?
+> В Оксани було 5 монет, а в Дарини — 36. Після цього Оксана віддала Дарині 4.
+  А вдвох скільки мають?
 < 41.
-> Скільки тепер у Матвія?
-< 27.
-> А якщо взяти початкову кількість?
-< 38.
+> А вона?
+< Ти про Оксану чи про Дарину?
+> А скільки зрештою стало в Оксани?
+< 1.
 ```
 
-### recall · 5
+### time · 4
 
 ```text
-> Слова записано в такій послідовності: міст, сонце, сумка, собака, хмара, абрикос, небо, місяць, годинник.
-  Які два слова на початку?
-< Міст, сонце.
-> Назви наступні два слова.
-< Сумка, собака.
-> Що далі в списку?
-< Хмара.
-> Яке слово далі?
-< Абрикос.
-> Перша відповідь?
-< Міст, сонце.
+> Спочатку в Матвія було 37 ґудзиків, в Ярини — 50. Ярина подарувала Матвієві 7.
+  Скільки перейшло від Ярини до Матвія?
+< 7.
+> Хто отримав 7?
+< Матвій.
+> А скільки зрештою стало в Ярини?
+< 43.
+> А якщо взяти початкову кількість?
+< 50.
+```
+
+### recall · 6
+
+```text
+> Спочатку в Соломії було 28 наліпок, у Федора — 40. Федір подарував Соломії 18.
+  Скільки перейшло від Федора до Соломії?
+< 18.
+> Хто тепер має більше?
+< Соломія.
+> А вдвох скільки мають?
+< 68.
+> Скільки тепер у Соломії?
+< 46.
+> Скільки було у Федора спочатку?
+< 40.
+> Повернись до другої відповіді.
+< Соломія.
 ```

@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 import re
 
-from nsm.core.dialogue import CODES, OPS, held
+from nsm.core.dialogue import CODES, OPS, held, replay
+from nsm.core.dialogue.split import family
 from nsm.core.dialogue.words import MOVES, normalize, words
 from training.common import DATASETS, sha256 as file_digest
 
@@ -30,10 +31,54 @@ def focus(row):
     return tuple(m["content"] for m in row["messages"][at:at+2])
 
 
-def check_order(path, training_keys):
+def numeric_keys(row):
+    """Check the numbers in the visible story, including hypothetical replacements."""
+    key = scene(row)
+    if key[0] == "series":
+        yield family(key)
+    if key[0] != "transfer":
+        return
+    story, = [line for line in row["messages"][0]["content"].splitlines() if len(re.findall(r"\d+", line)) == 3]
+    x, y, z = map(int, re.findall(r"\d+", story))
+    if key != ("transfer", *sorted((x, y)), z):
+        raise ValueError(f"transfer key disagrees with visible amounts: {row}")
+    yield key
+    if row["operation"] == "what_if":
+        code = row["code"]
+        move, slots, _ = replay.parse(code, replay.requests(code, "stock"), focus(row)[0])
+        if move == "instead":
+            yield (*key[:-1], int(slots["n"]))
+
+
+def pronouns(row, counts):
+    """Compare like for like: a pronoun directly after a question about the total."""
+    if row["scene"][0] != "transfer":
+        return
+    code = row["code"]
+    vocab = words(code)
+    messages = row["messages"]
+    for i in range(2, len(messages), 2):
+        text = messages[i]["content"]
+        if text not in vocab["other_m"] and text not in vocab["other_f"]:
+            continue
+        previous = messages[i-2]["content"].splitlines()
+        if not any(line in vocab["total"] for line in previous):
+            continue
+        if messages[i+1]["content"][:-1].isdigit():
+            counts["answered"] += 1
+        else:
+            counts["asked"] += 1
+            counts["later"] += i > 2
+            move, _, _ = replay.parse(code, replay.requests(code, "stock"), messages[i+2]["content"])
+            counts["resolved_by_name"] += move == "resolve"
+
+
+def check_order(path, training_keys, probe_numbers):
     groups = defaultdict(list)
     for pair in records(path):
         a, b = pair
+        for row in pair:
+            probe_numbers.update(numeric_keys(row))
         if (scene(a) != scene(b) or not held(scene(a)) or scene(a) in training_keys
                 or focus(a)[0] != focus(b)[0] or focus(a)[1] == focus(b)[1]):
             raise ValueError(f"invalid direction contrast {pair}")
@@ -53,6 +98,8 @@ def check_order(path, training_keys):
 
 def check(folder, probe, stats, order):
     seen, keys = set(), set()
+    train_numbers, probe_numbers = set(), set()
+    references = defaultdict(Counter)
     sizes, pairs = Counter(), Counter()
     samples, contrasts = {}, {}
     shapes = defaultdict(set)
@@ -84,6 +131,8 @@ def check(folder, probe, stats, order):
             raise ValueError(f"duplicate prompt or held scene: {row}")
         seen.add(signature)
         keys.add(scene(row))
+        train_numbers.update(numeric_keys(row))
+        pronouns(row, references[row["code"]])
     for a, b in records(probe):
         key = cell(a)
         if (key != cell(b) or scene(a) != scene(b) or scene(a) in keys or not held(scene(a))
@@ -94,7 +143,16 @@ def check(folder, probe, stats, order):
             raise ValueError(f"unreserved probe request: {a}")
         pairs[key] += 1
         contrasts.setdefault(key, [a, b])
+        for row in (a, b):
+            probe_numbers.update(numeric_keys(row))
+    order_check = check_order(order, keys, probe_numbers)
+    if train_numbers & probe_numbers:
+        raise ValueError("arithmetic family shared by training and probes")
     for code in CODES:
+        ref = references[code]
+        if not (0 < ref["resolved_by_name"] <= ref["asked"] and 0 < ref["later"] < ref["asked"]
+                and .4 <= ref["asked"] / (ref["asked"] + ref["answered"]) <= .6):
+            raise ValueError(f"missing or imbalanced pronoun contexts for {code}: {ref}")
         for op in OPS:
             key = f"{code}/{op}"
             entry = stats["cells"][key]
@@ -102,7 +160,10 @@ def check(folder, probe, stats, order):
                 raise ValueError(f"incomplete {key}")
     return dict(train=file_digest(folder / "train.jsonl"), probe=file_digest(probe),
                 unique_prompts=len(seen), unique_scenes=len(keys), pairs=dict(pairs),
-                release_lines=release, samples=samples, contrasts=contrasts, order=check_order(order, keys))
+                numeric_families={part: Counter(sorted(k[0] for k in group)) for part, group in
+                                  [("train", train_numbers), ("probe", probe_numbers)]},
+                pronouns=dict(references), release_lines=release, samples=samples, contrasts=contrasts,
+                order=order_check)
 
 
 def render(result, evidence):
@@ -137,6 +198,19 @@ def render(result, evidence):
         group = [cells[f"{code}/{op}"] for op in OPS]
         text.append(f"| {code} | {sum(row['records'] for row in group):,} | "
                     f"{sum(row['targets'] for row in group):,} | {sum(row['focal_targets'] for row in group):,} |")
+    text.extend(["", "## Pronouns immediately after a total\n",
+                 "| Language | Answer directly | Ask which person | Asked after turn 2 | Resolved by name alone |",
+                 "|---|---:|---:|---:|---:|"])
+    for code in CODES:
+        ref = evidence["pronouns"][code]
+        text.append(f"| {code} | {ref['answered']} | {ref['asked']} | {ref['later']} | {ref['resolved_by_name']} |")
+    numeric = evidence["numeric_families"]
+    text.extend(["", "## Numeric families shared across languages\n",
+                 "Training and both probes have no family in common. Transfer triples include the substituted "
+                 "amount in hypothetical requests. Series use the step and starting residue.\n",
+                 "| Family | Training | Probes combined |", "|---|---:|---:|"])
+    for key in ("transfer", "series"):
+        text.append(f"| {key} | {numeric['train'][key]} | {numeric['probe'][key]} |")
     text.append("")
     for field, heading in [
             ("records", "Complete dialogues"), ("targets", "All assistant targets including end markers"),

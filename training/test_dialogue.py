@@ -89,9 +89,11 @@ class Training(unittest.TestCase):
     def test_probe_scores_only_the_indexed_reply(self):
         pairs = [[case.record() for case in pair] for pair in
                  islice(dialogue.stream("en", "clarify", 3, testing=True, contrast=True), 2)]
-        requests = check_dialogue.inputs(pairs[0], self.tok)
-        for ids, _ in requests:
-            self.assertEqual(self.tok.decode(ids, skip_special_tokens=False).count(common.ROLE_TOKENS["user"]), 2)
+        for pair in pairs:
+            for row, (ids, expected) in zip(pair, check_dialogue.inputs(pair, self.tok), strict=True):
+                prompt = self.tok.decode(ids, skip_special_tokens=False)
+                self.assertEqual(prompt.count(common.ROLE_TOKENS["user"]), row["focus"]+1)
+                self.assertEqual(expected, row["messages"][2*row["focus"]+1]["content"])
         result = check_dialogue.score(pairs, self.tok, lambda batch: [(s, True) for _, s in batch])
         self.assertEqual(result["en/clarify"]["both"], 2)
         flat = check_dialogue.score(pairs, self.tok, lambda batch: [("?", True)] * len(batch))

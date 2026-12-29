@@ -1,0 +1,107 @@
+{
+  "dataset": "0.31.1",
+  "seed": 0,
+  "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.31.1-chat-digits",
+  "tokenizer_sha256": "c77e500ca086ed8986a72f3c63307dd777205a1089a93330f1c1bc99ccafd329",
+  "config": {
+    "name": "qwen3-l-dialogue",
+    "model": {
+      "arch": "value_gated",
+      "hidden_size": 512,
+      "layers": 10,
+      "heads": 8,
+      "kv_heads": 8,
+      "head_dim": 64,
+      "ffn": 1408,
+      "context": 512,
+      "rope_theta": 10000.0,
+      "tie_embeddings": true
+    },
+    "data": {
+      "languages": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "pl",
+        "uk"
+      ],
+      "vocab": 8192,
+      "layouts": {
+        "chat": 0.4,
+        "corpus": 0.4,
+        "plain": 0.2
+      }
+    },
+    "train": {
+      "epochs": 10,
+      "batch": 32,
+      "lr": 0.001,
+      "early_lr_boost": 0.2,
+      "min_lr": 0.0,
+      "warmup": 200,
+      "decay": 0.2,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1.0,
+      "log_every": 20,
+      "eval_every": 2
+    },
+    "chat": {
+      "enabled": true,
+      "instruction_rate": 0.5,
+      "dialogue": {
+        "steps": 3072,
+        "max_share": 0.5,
+        "each": 0
+      }
+    }
+  },
+  "replay_candidates": 478299,
+  "batches": 3072,
+  "rows": 98304,
+  "fill": 0.8552929759025574,
+  "targets": 10773340,
+  "batch_sha256": "c2357200594149fc7b60b3b98af7860dd68f9e87f023a10b8cbd9cf4fe272283",
+  "instructions": {
+    "records": 384,
+    "tokens": 20126,
+    "answer_tokens": 1717,
+    "by_language": {
+      "fr": 64,
+      "pl": 64,
+      "es": 64,
+      "en": 64,
+      "uk": 64,
+      "de": 64
+    },
+    "by_task": {
+      "find_name": 24,
+      "find_number": 48,
+      "repeat": 48,
+      "fact_letter": 48,
+      "find_letter": 48,
+      "fact_name": 24,
+      "fact_kept": 12,
+      "fact_extra": 24,
+      "fact_open": 24,
+      "fact_reword": 12,
+      "fact_other": 12,
+      "fact_changed": 24,
+      "fact_retold": 12,
+      "fact_gap": 24
+    }
+  },
+  "dialogue": {
+    "rows": 0,
+    "total_rows": 98304,
+    "share": 0.0,
+    "cells": {},
+    "targets": 0,
+    "records": 0,
+    "focal_targets": 0
+  }
+}

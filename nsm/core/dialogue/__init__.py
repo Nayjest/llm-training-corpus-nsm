@@ -2,7 +2,6 @@
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
-import hashlib
 import random
 
 from nsm import release
@@ -10,6 +9,7 @@ from nsm.chat import corpus_of
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from . import replay, scenes
+from .split import held
 from .words import CODES
 
 OPS = ("continue", "switch", "reverse", "more", "correct", "translate", "what_if",
@@ -38,11 +38,6 @@ class Case:
     def record(self):
         return dict(code=self.code, operation=self.op, scene=self.scene, focus=self.focus,
                     messages=self.messages, answer_language=self.dest or self.code)
-
-
-def held(scene):
-    # No seed, language, operation, direction, wording, names or focus in this split.
-    return hashlib.sha256(("dialogue-v1:" + repr(scene)).encode()).digest()[0] < 48
 
 
 @cache

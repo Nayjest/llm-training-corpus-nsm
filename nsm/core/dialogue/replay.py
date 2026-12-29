@@ -73,22 +73,30 @@ def accounts(code, f, questions):
                  richer=max(end, key=end.get))
     active = None
     state = end
+    pending = False
     for key, q in questions:
+        if key == "resolve" and not pending:
+            raise ValueError("A bare name needs a clarification question")
+        pending = False
         if key in facts:
             yield str(facts[key]) + "."
             continue
         if key == "vague":
+            pending = True
             yield words(code)["clarify"][0]
             continue
         if key.startswith("other_"):
             options = [p["name"] for p in pair if p["gender"] == key[-1]]
             if len(options) > 1:
                 a, b = pair
+                pending = True
                 yield words(code)["which"][0].format(a=a["name"], b=b["name"], ao=a["obj"], bo=b["obj"])
                 continue
             active, = options
-        elif key in ("now", "then", "other", "fix"):
+        elif key in ("now", "then", "other", "fix", "resolve"):
             active = actors(code, q, "p")["name"]
+            if active not in start:
+                raise ValueError("Unknown person in this scene")
         elif key in ("flip", "instead", "zero_m", "zero_f"):
             # Undo the original payment by booking the difference against the current balances.
             change = -2 * quantity if key == "flip" else int(q.get("n", 0)) - quantity
@@ -170,7 +178,7 @@ def strings(code, mode, f, questions):
 def requests(code, mode):
     if mode == "stock":
         prefixes = ("now", "then", "total", "moved", "richer", "donor", "recipient", "other",
-                    "fix", "vague", "before", "after", "zero", "instead", "flip")
+                    "fix", "vague", "resolve", "before", "after", "zero", "instead", "flip")
     elif mode == "trains":
         prefixes = ("train", "repair", "duration", "stops")
     elif mode == "route":
