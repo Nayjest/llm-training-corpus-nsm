@@ -88,6 +88,19 @@ against packed Qwen3. It lost six checks at S and 0.40 points of chat
 accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
 text epochs plus chat. The longer skills recipe needs separate evaluation.
 
+### Ten-epoch learning rate
+
+The S, M and L `qwen3-*-c-e10` recipes use the same early boost for new
+Value + Gated training. The 200-step warm-up reaches 0.0012. That rate
+holds through epoch one and falls linearly by update to 0.001 at the start
+of epoch six. The original final decay and the 0.0001 chat rate stay in place.
+Epoch boundaries follow the actual packed batch counts.
+
+The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
+used one seed per size. The change affects training only. The decoder stays
+`vg1`. Existing runs without the boost keep their schedule on resume, as do
+legacy Qwen3, shorter or longer schedules and step-limited runs.
+
 ### Long text runs
 
 For Linux CUDA training with native BF16 support and Triton available, the trainer compiles

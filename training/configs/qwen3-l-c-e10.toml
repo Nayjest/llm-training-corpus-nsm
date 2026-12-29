@@ -24,6 +24,7 @@ layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, dr
 epochs = 10
 batch = 32                # sequences of `context` tokens: 16,384 tokens a step
 lr = 1e-3
+early_lr_boost = 0.2
 min_lr = 0.0
 warmup = 200              # steps
 decay = 0.2               # the last fifth of the steps decays linearly to min_lr

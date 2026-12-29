@@ -1,11 +1,11 @@
 # Which changes to Value + Gated are worth keeping?
 
-**Use one recipe for all sizes.** Keep scalar interpolation and peak AdamW LR
-0.001. [PR #489](https://github.com/Nayjest/llm-training-corpus-nsm/pull/489)
-accelerates long text training. None of the tested changes established a
-better final benchmark score across S, M and L.
+**Keep scalar Value mixing.** The ten-epoch C recipe now
+[raises the learning rate early](#early-learning-rate-on-0280) for
+S, M and L. This improved the overall benchmark on one seed with
+mixed results by language. The decoder remains `vg1`.
 
-## Four directions
+## Earlier studies on 0.25.0 and 0.26.0
 
 | Direction | Result | Decision |
 |---|---|---|
@@ -113,6 +113,51 @@ per layer in the compiled graph. [Full results](https://github.com/Nayjest/llm-t
 and [charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/5920534512c0d38552d6457ab4fefb3d132b7622/experiments/qkv_fusion/results/cost.json)
 include only verified timings and the cost of both launches ($0.159). Run `python -m experiments.qkv_fusion.analyze --check`
 at [the archive revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/5920534512c0d38552d6457ab4fefb3d132b7622/experiments/qkv_fusion) to verify the tables.
+
+## Early learning rate on 0.28.0
+
+**Use the initial LR boost alone in ten-epoch C training.** This was the
+only change to improve all three sizes on seed 0. The evidence covers
+one initialization per size. It does not establish a repeatable gain,
+especially for Ukrainian, or a gain on the later 0.29.0 book mix.
+
+| Training schedule | S / 977 | M / 977 | L / 977 | Mean / 977 | Mean change | Validation | Probe |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original vg1 | 356 | 376 | 405 | 379.00 | — | 86.41% | 85.00% |
+| Early LR | **381** | **384** | **416** | **393.67** | **+14.67** | 86.83% | 85.76% |
+| Value cap | 350 | 367 | 415 | 377.33 | −1.67 | 86.49% | 84.96% |
+| Early LR + cap | 356 | 367 | 403 | 375.33 | −3.67 | 86.75% | 85.67% |
+
+Scores count greedy checks after chat. Validation and probe are mean exact
+answer accuracy. The three sizes carry equal weight. Early LR gained
+1.50 percentage points on the full benchmark. Most gains came on unseen
+wordings. Outside that category M lost ten checks.
+
+| Early LR minus original | S | M | L |
+|---|---:|---:|---:|
+| New wordings / 240 | +15 | +18 | +4 |
+| Other checks / 737 | +10 | −10 | +7 |
+| Ukrainian / 233 | +13 | −14 | −16 |
+
+Language and wording categories overlap. Look for replication across
+seeds before treating the aggregate result as general.
+
+All 12 runs used the same six-language data, book mix, BPE and vg1 weights
+at initialization within size. The early schedule warmed up to 0.0012,
+held it through epoch one and tapered to the usual 0.001 by epoch six. Chat used 0.0001
+throughout. The cap lowered the maximum first-layer Value coefficient
+to 0.5 by the end of epoch eight and held that bound through chat.
+
+Each LR pair shared its exact state up to epoch five. Every model saw
+26,724 text and 1,336 chat updates. This saved work during the comparison.
+LR schedules ran on separate GPUs, so the results cannot show a speedup.
+The audit matched packed inputs and assistant masks and replayed all
+11,724 answers. This screen predates the separate book cognition v2 test.
+
+[Results and reproduction](https://github.com/Nayjest/llm-training-corpus-nsm/blob/7e3327d14f9512536c5e89f47663f4763ab8e047/experiments/vg_schedule/RESULTS.md)
+and [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/7e3327d14f9512536c5e89f47663f4763ab8e047/experiments/vg_schedule/results/cost.json)
+cover this launch ($1.48 after the last rental closed). Run `python -m experiments.vg_schedule.analyze --check`
+at the linked revision to verify the tables.
 
 ## Evidence
 

@@ -186,6 +186,25 @@ def lr_at(step: int, total: int, t: dict) -> float:
     return t["min_lr"] + (t["lr"] - t["min_lr"]) * max(0.0, (total - step) / max(1, total - start))
 
 
+def prepare_text_schedule(t: dict, arch: str, epochs: int, previous: dict | None) -> None:
+    """Keep the original schedule on older runs and outside the ten-epoch vg1 recipe."""
+    if (epochs != 10 or arch != "value_gated" or t.get("steps") or t.get("plateau")
+            or (previous is not None and "early_lr_boost" not in previous)):
+        t.pop("early_lr_boost", None)
+
+
+def text_lr_at(step: int, total: int, t: dict, counts: list[int]) -> float:
+    """Scale the warm-up and first epoch, then taper to the original rate by epoch six."""
+    rate = lr_at(step, total, t)
+    if "early_lr_boost" not in t:
+        return rate
+    end = sum(counts[:5])
+    if step >= end:
+        return rate
+    fraction = min(1.0, (end - step) / (end - counts[0]))
+    return rate * (1.0 + t["early_lr_boost"] * fraction)
+
+
 def step_counts(rows_of, batch: int, epochs: int, steps: int | None = None) -> list[int]:
     """Steps of each epoch, from `rows_of(epoch)`, its sequences: `epochs`
     whole epochs, or, given `steps`, as many epochs as reach that many
@@ -745,6 +764,7 @@ def main() -> None:
     plateau = Plateau(t["plateau"], t["decay"], (state or {}).get("plateau")) if t.get("plateau") else None
     counts = step_counts(epoch_rows, t["batch"], epochs, steps)
     epochs = len(counts)
+    prepare_text_schedule(t, m["arch"], epochs, before["config"]["train"] if state is not None else None)
     total_steps = sum(counts)
     if plateau and plateau.stop_at:
         total_steps = plateau.stop_at
@@ -922,8 +942,9 @@ def main() -> None:
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
             keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
+            rate = text_lr_at(step, total_steps, t, counts)
             for group in opt.param_groups:
-                group["lr"] = lr_at(step, total_steps, t)
+                group["lr"] = rate
             loss, n = text_loss(model, decoder, batch, t["batch"], eos, keep_rows_mask)
             loss.backward()
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
