@@ -54,7 +54,7 @@ def draw(domain, rng):
         if x+a != y+b and abs(x-y) <= abs(a-b):
             return world.circuit(x, y, a, b, *rng.sample(range(10, 100), 2))
     if domain == "belief":
-        n = rng.choice((3, 4, 5))
+        n = rng.choice((4, 5, 6, 7))
         actors = [rng.randrange(3)]
         for _ in range(n-1):
             actors.append((actors[-1]+rng.randint(1, 2)) % 3)
@@ -73,7 +73,12 @@ def draw(domain, rng):
                 at = end+1
             else:
                 at += 1
-        return world.belief(rng.sample(mind.PLACES, n+2), actors, n, rng.randrange(2), absences)
+        # A person can move the object back to an earlier location. Reserve
+        # two unseen destinations for the final intervention.
+        *places, x, y = rng.sample(mind.PLACES, min(n+2, len(mind.PLACES)))
+        while len(places) < n:
+            places.append(rng.choice([p for p in places if p != places[-1]]))
+        return world.belief([*places, x, y], actors, n, rng.randrange(2), absences)
     return None
 
 

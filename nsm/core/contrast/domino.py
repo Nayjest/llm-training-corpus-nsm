@@ -11,15 +11,21 @@ def draw(rng):
     # More than the release's 14 cells. Strip padding and group reflected rows.
     size = rng.randint(15, 23)
     count = rng.randint(7, 10)
-    pivot = rng.randrange(1, size-1)
-    occupied = {0, pivot, size-1}
-    occupied.update(rng.sample([i for i in range(1, size-1) if i != pivot], count-3))
+    # Draw the two propagation distances before adding unrelated pieces.
+    # Filling the board uniformly overwhelmingly favours very short runs.
+    left, right = rng.choice([(l, r) for l in range(6) for r in range(6)
+                             if 1 <= l+r <= count-3])
+    # Either endpoint can fall. If it is outside the run, reserve a gap
+    # between it and the run so it cannot change the chosen distances.
+    last_start = size-left-right-1
+    pivot = left + rng.choice([0, *range(2, last_start-1), last_start])
+    run = range(pivot-left, pivot+right+1)
+    occupied = {0, size-1, *run}
+    free = [i for i in range(1, size-1) if i < run.start-1 or i > run.stop]
+    occupied.update(rng.sample(free, count-len(occupied)))
     cells = tuple(i in occupied for i in range(size))
     pushed = sum(cells[:pivot])
-    targets = [i for i in occupied if i != pivot and all(cells[min(i,pivot):max(i,pivot)+1])]
-    if not targets:
-        return None
-    target = sum(cells[:rng.choice(sorted(targets))])
+    target = sum(cells[:rng.choice([i for i in run if i != pivot])])
 
     def fall(forward):
         rec = predict.Record("dominoes", cells=cells, pushed=pushed, forward=forward)

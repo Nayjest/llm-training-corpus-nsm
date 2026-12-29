@@ -9,6 +9,7 @@ from nsm.chat import corpus_of
 from nsm.core import mind, predict, yamlio
 from nsm.core.dialogue.words import CODES
 from nsm.core.realize import LANGS, Language
+from . import topics
 from .world import Family, Frame
 
 
@@ -39,6 +40,7 @@ class Case:
     member: str
     story: str
     key: tuple
+    story_ids: frozenset[str]
     queries: tuple[Frame, ...]
     turns: tuple[tuple[str, str], ...]
 
@@ -52,8 +54,14 @@ class Case:
     def text(self):
         return corpus_of(self.messages)
 
+    @property
+    def topics(self):
+        return topics.classify(self.story_ids.union(topics.ASK[q.kind] for q in self.queries))
+
     def record(self):
+        concepts, layer = self.topics
         return dict(code=self.code, family=self.family, split=self.split, domain=self.domain,
+                    concepts=concepts, layer=layer,
                     key=self.key, member=self.member, queries=[q.kind for q in self.queries],
                     arguments=[q.args for q in self.queries], messages=self.messages)
 
@@ -108,8 +116,10 @@ class Surface:
                     lines.append(self.say(e.kind, p, q, z=n))
             return " ".join(lines)
         if first.kind == "visit":
-            return " ".join(self.say("visit", p, t=t, z=z)
-                            for p, t, z in (s.args for s in trace.facts[::1 if a == "A" else -1]))
+            visits = {who: (start, duration) for who, start, duration in (s.args for s in trace.facts)}
+            s, x = visits[a]
+            t, y = visits[b]
+            return self.say("visit", a, b, s=s, t=t, x=x, y=y)
         if first.kind == "wiring":
             lamps = dict(zip("AB", (first.args[:2], first.args[2:])))
             l, r = self.rng("rules").sample("AB", 2)
@@ -168,7 +178,8 @@ class Surface:
                 if q not in questions:
                     questions[q] = self.question(q)
                 turns.append((questions[q], self.answer(q, trace.answers[q])))
-            args = (self.code, family.id, family.split, family.key[0], member, story, family.key)
+            ids = frozenset(topics.story_ids(family.key[0], trace, self))
+            args = (self.code, family.id, family.split, family.key[0], member, story, family.key, ids)
             for q, turn in zip(ordered, turns):
                 yield Case(*args, (q,), (turn,))
             count = self.rng(("depth", member)).randint(2, len(ordered))

@@ -138,10 +138,11 @@ def clock(t):
     return "%02d:%02d" % divmod(t, 60)
 
 
-def visits(code, first, text):
-    _, second, _ = parse(code, ("visit",), text, True)
-    start = {e["a"]: minute(e["t"]) for e in (first, second)}
-    end = {e["a"]: start[e["a"]] + e["z"] for e in (first, second)}
+def visits(code, d, text):
+    if text or min(d["x"], d["y"]) <= 0:
+        raise ValueError("invalid visit")
+    start = {d["a"]: minute(d["s"]), d["b"]: minute(d["t"])}
+    end = {d["a"]: start[d["a"]] + d["x"], d["b"]: start[d["b"]] + d["y"]}
     if len(set(start.values())) != 2 or len(set(end.values())) != 2:
         raise ValueError("ambiguous visit")
     result = {("first_in",): min(start, key=start.get), ("first_out",): min(end, key=end.get),
@@ -267,20 +268,24 @@ def journal(code, story, question):
 
 
 @cache
-def rule_prefix(code):
+def rule_prefix(code, kind):
     lang = Language.load(code)
+    if kind == "domino":
+        return lang.fill(lang.predict["dominoes"]["rule"]) + "\n"
     return lang.fill(lang.logic["rule"]) + " "
 
 
 def solve(code, story, question):
     if story.startswith("1. "):
         return journal(code, story, question)
-    if story.startswith(rule_prefix(code)):
+    if story.startswith(rule_prefix(code, "logic")):
         from . import deduction
         return deduction.solve(code, story, question)
-    if "\n" in story:
+    if story.startswith(rule_prefix(code, "domino")):
         from . import domino
         return domino.solve(code, story, question)
+    if "\n" in story:
+        raise ValueError("unknown multiline story")
     lang = Language.load(code)
     table, obj = facts(code, story)
     keys = tuple(dict.fromkeys(k[0] for k in table))

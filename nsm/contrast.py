@@ -80,6 +80,7 @@ def selected(batch):
 def measure(batches, chats=None, pairs=None):
     families, structures, stories, prompts = set(), set(), set(), set()
     counts, axes, depths, cues = Counter(), Counter(), Counter(), Counter()
+    concepts, layers = Counter(), Counter()
     freq = defaultdict(Counter)
     for batch in batches:
         family = batch.family
@@ -99,6 +100,9 @@ def measure(batches, chats=None, pairs=None):
             if key in prompts:
                 raise ValueError(f"duplicate prompt {key}")
             prompts.add(key)
+            items, layer = c.topics
+            concepts.update(items)
+            layers[layer] += 1
             freq[c.queries[0].kind][answer] += 1
             if batch.surface and c.domain != "domino":
                 surface = batch.surface
@@ -119,7 +123,8 @@ def measure(batches, chats=None, pairs=None):
                 print(json.dumps(row, ensure_ascii=False), file=pairs)
                 counts["exported_pairs"] += 1
     return dict(counts, families=len(families), reduced_keys=len(structures), stories=len(stories),
-                first_prompts=len(prompts), depths=depths, axes=axes, answers=freq, cues=cues)
+                first_prompts=len(prompts), depths=depths, axes=axes, answers=freq, cues=cues,
+                concepts=concepts, layers=layers)
 
 
 def main():

@@ -287,6 +287,27 @@ class Pages(unittest.TestCase):
                          r"S=(read|write|count|draw|drive|cook),")
         self.get("/generate")
 
+    def test_contrast(self):
+        from nsm.core.contrast import DOMAINS
+        from nsm.core.contrast.read import validate
+        self.assertIn("/generate/contrast", self.get("/generate"))
+        for domain in (*DOMAINS, "journal"):
+            url = f"/generate/contrast?lang=uk&domain={domain}&seed=7&split=valid"
+            page = client.get(url)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("answer changes", page.text)
+            self.assertIn("same answer", page.text)
+            self.assertIn("/concepts/", page.text)
+            self.assertIn("Multi-turn chats", page.text)
+            for pair in page.context["pairs"]:
+                for side in ("left", "right"):
+                    row = pair[side]
+                    self.assertEqual(row["split"], "valid")
+                    self.assertEqual(row["family"], page.context["family"])
+                    validate("uk", row["messages"])
+        for bad in ("lang=unknown", "domain=other", "split=foreign"):
+            self.assertEqual(client.get("/generate/contrast?"+bad).status_code, 404)
+
     def test_rules(self):
         self.assertIn('id="scenario-hide_find"', self.get("/packs"))
         self.assertIn('id="be_at"', self.get("/grammar"))

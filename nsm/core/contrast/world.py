@@ -223,7 +223,9 @@ def circuit(x, y, delay, wait, lamp, second):
 
 def belief(places, actors, gap, report=False, absences=()):
     """One observer misses the last move(s). Only C acts while either observer may be away."""
-    if len(set(places)) != len(places) or not 1 <= gap < len(places)-1:
+    if (not 1 <= gap < len(places)-1 or len(set(places[-2:])) != 2
+            or set(places[:-2]).intersection(places[-2:])
+            or any(a == b for a, b in zip(places, places[1:]))):
         raise ValueError("ambiguous move")
     prefix = [mind.Event("put" if i == 0 else "move", p, what=places[i])
               for i, p in enumerate(actors)]

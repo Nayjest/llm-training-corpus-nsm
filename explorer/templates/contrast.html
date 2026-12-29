@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Contrast families{% endblock %}
+{% block body %}
+<main class="wrap">
+  <h1>Contrast families</h1>
+  <p>Compare two independent first questions. Each pair changes one fact, question or wording.
+    These examples come from the <a href="/read/docs/contrast.md">optional training stream</a>.</p>
+  <form>
+    <label>Language <select name="lang">{% for c in langs %}<option{% if c == lang %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Domain <select name="domain">{% for d in domains %}<option{% if d == domain %} selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+    <label>Split <select name="split">{% for s in splits %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Seed <input name="seed" value="{{ seed }}" type="number" style="width:7em"></label>
+    <button>Generate</button>
+    <a href="{{ request.url.include_query_params(seed=seed+1) }}">Next seed</a>
+  </form>
+  <div class="muted">Family <code>{{ family }}</code> · {{ conversations|length }} stories · {{ pairs|length }} sample pairs</div>
+  {% for pair in pairs %}
+  <section>
+    <h2>{{ pair.axis|capitalize }} · {{ "answer changes" if pair.changed else "same answer" }}</h2>
+    <div class="grid">
+    {% for row in [pair.left, pair.right] %}
+      <div>
+        <b>{{ row.member }} · {{ row.queries[0] }}</b>
+        <div class="text">{{ row.messages[0].content }}</div>
+        <b>{{ row.messages[1].content }}</b>
+        <details><summary>Concepts · level {{ row.layer }}</summary>
+          {% for item in row.concepts %}<a class="chip" href="/concepts/{{ item|urlencode }}?lang={{ lang }}">{{ item }}</a>{% endfor %}
+        </details>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <h2>Multi-turn chats</h2>
+  {% for chat in conversations %}
+  <details><summary>{{ chat.member }} · {{ chat.turns|length }} questions</summary>
+    {% for message in chat.messages %}<b>{{ message.role }}</b><div class="text">{{ message.content }}</div>{% endfor %}
+  </details>
+  {% endfor %}
+</main>
+{% endblock %}

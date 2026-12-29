@@ -6,7 +6,8 @@ import json
 import unittest
 
 from nsm.chat import messages_of, system_lines_for
-from nsm.contrast import measure, selected
+from nsm.concepts import loaded
+from nsm.contrast import measure, selected, structure
 from nsm.core.contrast import DOMAINS, SPLITS, families, journal, render, stream, world
 from nsm.core.contrast.read import solve, validate
 from nsm.core.contrast.surface import CODES, GOODS, Surface, noun
@@ -169,6 +170,56 @@ class Contrast(unittest.TestCase):
         for code in CODES:
             batch = next(stream(code, "logic", 55))
             self.assertEqual(sorted(measure([batch])["answers"]["deduce"].values()), [8, 8, 8])
+
+    def test_diversity(self):
+        histories = {structure(f) for f in islice(families("belief", 7), 2048)}
+        self.assertGreater(len(histories), 1200)
+        boards = list(islice(families("domino", 7), 2048))
+        fallen = Counter(t.answers[world.f("fallen")] for f in boards for t in f.members.values())
+        self.assertGreaterEqual(len(fallen), 6)
+        self.assertLess(max(fallen.values()), sum(fallen.values()) * .30)
+        last = {t.answers[world.f("last")] for f in boards for t in f.members.values()}
+        self.assertTrue({"A", "J"} <= last)
+
+    def test_concepts_from_story_and_question(self):
+        graph = loaded()
+        for d in DOMAINS:
+            batch = next(stream("en", d, 7))
+            for c in batch.cases:
+                row = c.record()
+                self.assertTrue(row["concepts"])
+                self.assertEqual(row["layer"], max(graph.levels.get(i, 0) for i in row["concepts"]))
+                self.assertTrue(all(graph.says(wid) is not None for wid in c.story_ids))
+                if d == "circuit":
+                    self.assertIn("lamp", row["concepts"])
+                    self.assertNotIn("button", row["concepts"])  # fastener
+                if d == "transfer" and c.member == "planned":
+                    self.assertIn("intention", row["concepts"])
+                self.assertEqual(messages_of(c.text), row["messages"])
+            audit = measure([batch])
+            self.assertEqual(sum(audit["layers"].values()), audit["first_prompts"])
+
+    def test_visible_dispatch(self):
+        with self.assertRaisesRegex(ValueError, "unknown multiline"):
+            solve("en", "Unexpected story.\nAnother line.", "Who came in first?")
+
+    def test_visit_and_press_wording(self):
+        visits = world.visit(595, 593, 600, 645, 631, 615)
+        press = world.circuit(530, 540, 27, 35, 83, 91)
+        room = dict(en="room", uk="кімнати", pl="pokoju", de="Zimmer", es="sala", fr="pièce")
+        for code in CODES:
+            for order in ("AB", "BA"):
+                view = Surface(code, 1, order=order, cast=(0, 1))
+                for c in view.cases(visits):
+                    self.assertEqual(c.story.count(room[code]), 1)
+                    self.assertEqual(c.story.index("09:55") < c.story.index("09:53"), order == "AB")
+                    validate(code, c.messages)
+                for c in view.cases(press):
+                    validate(code, c.messages)
+                    for word in {"en": ["button"], "es": ["botón"], "fr": ["bouton"]}.get(code, []):
+                        self.assertEqual(c.story.count(word), 4)
+                    for word in ("натискає", "naciska", "вмикає", "włącza"):
+                        self.assertNotIn(word, c.text.split(". ", 1)[-1])
 
     def test_forms_and_branches(self):
         for code in CODES:
