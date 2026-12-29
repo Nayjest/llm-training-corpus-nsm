@@ -168,6 +168,26 @@ class Rows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "share of the book rows"):
             plan(1.5)
 
+    def test_question_rows_cannot_replace_the_last_full_read(self):
+        from training import book_evidence, books
+        recs = [data.Record("uk", "train", i, str(i), [5] * 6, []) for i in range(400)]
+        chunks = self.chunks("uk")[:2]
+        cfg = dict(schedule="mixed", fixed_rows=True, share=0.5, question_share=1, min_passes=1, max_passes=2)
+        plan = data.BookSchedule(recs, chunks, cfg, 2, 512, 3, self.tok, None)
+        self.assertEqual(plan.meta["question_rows"], 2)
+        self.assertEqual(plan.meta["extra_prose_rows"], 0)
+        self.assertCountEqual([c.key for epoch in plan.chunks for c in epoch],
+                              [c.key + suffix for c in chunks for suffix in ("", "?")])
+        cfg["share"] = 0.1
+        plan = data.BookSchedule(recs, chunks, cfg, 2, 512, 3, self.tok, None)
+        self.assertEqual(plan.meta["extra_prose_rows"], 2)
+        self.assertEqual(plan.meta["question_rows"], 1)
+        corpus = books.Books(chunks, [], [], {})
+        info = dict(seed=3, config={"books": cfg}, dataset={"books": plan.meta})
+        counts = book_evidence.draw_counts(info, corpus, plan)
+        self.assertEqual(sorted(counts.values()), [1, 2])
+        self.assertCountEqual([c for epoch in plan.chunks for c in epoch if not c.key.endswith("?")], chunks)
+
     def test_chat_phase_questions_are_answered_again_and_only_their_answers_trained(self):
         from training import books
         recs = books.question_records(self.chunks("uk") + self.chunks("en"), self.tok, 40, 300, "0")

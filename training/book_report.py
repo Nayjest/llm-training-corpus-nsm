@@ -12,6 +12,12 @@ import statistics
 from training import common
 
 
+def arm(run: dict) -> str:
+    mode = run["dataset"]["books"]["schedule"]
+    minimum = common.book_min_passes(run["config"]["books"])
+    return f"{mode}-full{minimum}" if minimum else mode
+
+
 def comparison(runs: list[dict]) -> str:
     """Refuse comparisons across corpora, settings or questions."""
     base = runs[0]
@@ -21,7 +27,7 @@ def comparison(runs: list[dict]) -> str:
         books = dataset["books"]
         return (run["seed"], run["smoke"], run["tokenizer"]["tokenizer_sha256"],
                 {k: v for k, v in cfg.items() if k not in ("name", "books")},
-                {k: v for k, v in cfg["books"].items() if k != "schedule"},
+                {k: v for k, v in cfg["books"].items() if k not in ("schedule", "min_passes")},
                 {k: v for k, v in dataset.items() if k != "books"},
                 books["manifest_sha256"], books.get("held_manifest_sha256"), books["held_sha256"], books.get("questions_sha256"))
 
@@ -35,11 +41,12 @@ def comparison(runs: list[dict]) -> str:
     for run in runs:
         if run["status"] != "done" or settings(run) != settings(base):
             raise ValueError(f"{run['id']} is unfinished or differs from the control")
-        if base["config"]["books"].get("fixed_rows") and any(
-                run[k] != base[k] for k in ("steps", "chat_steps")):
+        minimum = common.book_min_passes(run["config"]["books"])
+        fixed = base["config"]["books"].get("fixed_rows") and not minimum
+        if fixed and any(run[k] != base[k] for k in ("steps", "chat_steps")):
             raise ValueError("fixed-row comparisons require matching main and chat steps")
         result = run["result"]
-        mode = run["dataset"]["books"]["schedule"]
+        mode = arm(run)
         reading = result["books"]["reading"]
         qa = f"{reading['all']['right']}/{reading['all']['questions']}" if reading else "n/a"
         cells = [mode, f"{run['steps'] + run['chat_steps']:,}"]
@@ -86,7 +93,7 @@ def main():
         runs = {}
         for path in sorted(root.glob(f"*_{args.name}-*_d{version}_s{seed}/run.json")):
             run = common.read_json(path)
-            runs[run["dataset"]["books"]["schedule"]] = run
+            runs[arm(run)] = run
         if "none" not in runs or len(runs) < 2:
             parser.error(f"need a none control and a book schedule for seed {seed}")
         base = runs.pop("none")

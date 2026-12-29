@@ -931,17 +931,19 @@ Neither passed a full pair in both orders. Both arms read book prose.
 ## External books
 
 Every size reads the same six-language book collection by default.
-The normal trainer and cloud launcher use `common.book_config`. It requests
-5% of the text budget, keeps the packed row count fixed and tries to
-turn half the selected passages into question rows. Skill rows retain
-their own allocation. A short passage with no unambiguous question stays
-prose. Run metadata gives the actual row and token counts for the plan.
+The local trainer and cloud launcher use `common.book_config`, even when
+a recipe omits the `[books]` section. The mixed schedule requests 5% of
+the text budget for a balanced sample and tries to turn half its passages
+into questions. A short passage with no unambiguous question stays prose.
+The trainer then [adds missing passages](#full-book-passes) so every
+eligible training passage appears in full at least once. This can raise
+the book share above 5%. See `run.json` for actual row and token counts.
 
 Pass `--no-books` (cloud `no_books: true`, or TOML `[books] enabled = false`)
 to skip both the collection and its evaluation. For a matched comparison,
 `--book-schedule none` retains evaluation but uses no book rows. Set
 `[books] question_share = 0` for the prose-only comparison.
-The book part of the run name is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
+The default book suffix is `-mixed-full1-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
 The default training index adds [constitutional texts](../civilization_books/CONSTITUTIONS.md)
@@ -969,14 +971,10 @@ python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --boo
 python -m training.book_report qwen3-s-books --smoke --seed 0
 ```
 
-The mixed and none schedules also accept fixed steps and plateau stopping
-with fixed rows. They plan through the step cap. An early stop can leave
-part of that plan unread. With fixed_rows enabled, each sampled passage
-replaces a packed row. The mixed arm and its none control share the same
-layout draws, epoch sizes, optimizer step counts and chat budget for a seed.
+With `fixed_rows = true`, each sampled passage replaces a packed row.
 The sampler reduces all language quotas if even one language runs out
-of eligible material. The share setting is a ceiling on the requested
-budget before packing. Actual shares appear in the run metadata.
+of eligible material. For a comparison with the same step count and chat
+budget as the `none` control, use `min_passes = 0` on the mixed arm.
 
 The bundled reading_index is a small extractive check. For independent
 questions use the optional --passages export of training.books. Set
@@ -988,6 +986,65 @@ context. The validator checks passage provenance, unique questions and
 the answer boundary. Independent questions can use paraphrased answers.
 The evaluation scores held-out text per token and reading answers exactly,
 including their closing token.
+
+### Full book passes
+
+The default for mixed training is `[books] min_passes = 1` at every size.
+The light CI job checks every recipe with `training.test_book_defaults`.
+For the previous sampled mix set `min_passes = 0`, pass `--book-min-passes 0`
+or set `book_min_passes: 0` on a cloud run. Zero keeps book training and its
+evaluation enabled. It also keeps the old run name for `--resume`. Replaying
+saved metadata without the field always uses the historical zero.
+
+```sh
+python -m training.train training/configs/qwen3-s-books-prose.toml
+python -m training.train training/configs/qwen3-s-books-prose.toml --book-min-passes 0
+```
+
+The trainer first builds the usual mix, including the same NSM rows,
+in the same order, as the same recipe and seed with this option off.
+With `fixed_rows = true` this keeps the original replacements. To retain
+every NSM row of a books-disabled run, use `fixed_rows = false` instead.
+Then the trainer inserts missing passages throughout the run. Each
+additional row contains the whole passage. The share, language quotas
+and work cap apply to the sampled mix. The extra rows follow the actual
+distribution of the eligible, deduplicated training passages. Held-out
+works stay excluded. A pass spans all epochs combined.
+
+An excerpt with questions counts toward `max_passes` but never toward
+`min_passes`. Conversions leave space for the required prose reads.
+With both limits equal, all main book rows are prose. Chat questions
+remain separate. The plan checks every passage before training and
+records `extra_prose_rows`, `full_passes`, total draws and actual token
+shares under `dataset.books` in `run.json`. These counts describe the
+plan. Only a completed run has consumed the full schedule.
+
+This costs extra optimizer steps. The chat phase scales with the new
+step count. Run names include `-full1` for one required pass. The
+[`cloud-books-full.yml`](cloud-books-full.yml) comparison on 0.30.0 kept
+the NSM targets identical within each seed. The full pass cost 8.49% more
+updates including chat. See the [paired S results](../experiments/book_pass/README.md).
+
+Full passes require whole epochs. A mixed recipe with a step cap or
+plateau stop must explicitly set `min_passes = 0` to preserve its budget.
+Such a run can finish partway through its plan. A smoke check defaults to
+zero so that it stays small. An explicit one reads the entire book pool
+even in smoke mode. The `none` and `levels` controls read no books.
+The experimental `ordered`, `staged` and `books_first` schedules use the
+sample only. A positive minimum requires `mixed`.
+
+For example, replaying the main schedules of both S recipes from
+[#497](https://github.com/Nayjest/llm-training-corpus-nsm/pull/497)
+on datasets 0.26.0 with one required pass gives the following plans.
+The two recipes differ in the chat phase. All 88,411 eligible passages
+are present in full for every seed. Counts depend on the release,
+tokenizer and context length.
+
+| Seed | NSM targets in either plan | Base steps | Extra prose rows | Steps with full coverage |
+|---|---:|---:|---:|---:|
+| 0 | 369,111,984 | 26,650 | 67,815 | 28,769 |
+| 1 | 369,051,723 | 26,646 | 67,814 | 28,765 |
+| 2 | 368,951,487 | 26,643 | 67,824 | 28,762 |
 
 ### Questions about the passages
 
@@ -1007,11 +1064,11 @@ alone:
 - which word comes right after a quoted run of three words;
 - which of two quoted sentences comes first.
 
-`question_share` reads that share of the placed book rows as an excerpt
+`question_share` reads that share of the sampled book rows as an excerpt
 of the passage and up to `questions_per_row` (3) of these questions, in
 the chat or the corpus layout by the config's shares of the two. The row
-keeps its place, so a run and its control read the same NSM rows for the
-same number of steps. Every book run also asks the held-out works the same
+keeps its place in the sample. Full passes can add prose rows to cover
+the shortened passages. Every book run also asks the held-out works the same
 questions, one a record, each form of `question_tests` (10) passages a
 language, and reports exact answers by form and language
 (`books.questions` in the summary), without the close: in training a
