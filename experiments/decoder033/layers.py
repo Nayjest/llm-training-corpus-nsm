@@ -57,6 +57,8 @@ class Layer(ValueGatedLayer):
 def adapt(net, arm):
     if arm not in ARMS:
         raise ValueError(arm)
+    if net.config.ffn_activation != "silu":
+        raise ValueError("use a vg1 model as the reference for this ablation")
     initial = model.sizes(net)
     layers = net.model.layers
     if arm in ("geglu", "rope50", "rope75", "combo"):
