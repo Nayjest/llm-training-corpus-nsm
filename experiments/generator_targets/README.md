@@ -14,6 +14,29 @@ The FAGI line found two cheap, strong gains on toy worlds:
 Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and trained by
 `[targets]` ([training/README](../../training/README.md#what-the-generator-knows)).
 
+## Result
+
+**Neither arm is proposed.** At λ = 1000, D lost 53.0 of the 977 checks and SD 52.7,
+every seed of three down. Exact valid answers fell 7.7–8.0 points and 11–12 skills fewer
+passed, at 1.00× and 1.06× T0's time. The tables are in [RESULTS.md](RESULTS.md).
+
+- **Why: the clip.** A decision token comes once in about nine rows. Weighted to carry
+  14% of the loss, it makes the gradient about four times the rest of the text's
+  (median norm 1.6 and 1.9 against T0's 0.36). The clip at 1.0 then shrinks every
+  other token's update, and facts at 3,000 steps fell from 10–16% to 3–5%.
+- **The «unknown» prior.** Over half the decision marks are «unknown» answers. Both
+  arms said «unknown» to answerable questions twice as often (3.1% against 1.6%), and
+  answered the unanswerable ones a little more often too.
+- **What it moved.** Belief rose (D +3.7, SD +5.3, three seeds of three for SD).
+  Grounding did not (−0.7, +0.3).
+- **Determinism.** T0 seed 0, trained on two machines, gave bit-identical final
+  weights, so the pilot's T0 runs serve any later arm on these seeds.
+- **The fix.** What should be matched is the decision term's share of the gradient,
+  not of the loss: [§6 of the proposal](../../docs/proposals/generator-targets.md#6-a-decision-weight-without-the-spikes-a-proposal-not-launched)
+  weighs three fixes, none launched.
+- **Spend: $2.70** ($1.92, $0.55 for seed 2 again, $0.23 for the repeat), and $0.26 of
+  smoke runs before.
+
 ## The plan, fixed before the runs
 
 - **Recipe:** `qwen3-s-c-fast-x3`: S, 8.9M parameters, the six languages of datasets
