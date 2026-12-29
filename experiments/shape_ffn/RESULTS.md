@@ -267,5 +267,5 @@ of an apply/reverse pair. Strict also requires a complete, correctly formatted r
 | 1 | 2675 | 38,073,442 | 134 | 474,143 | 384 | fa5badb62814071256bdfab04693432916db5380ec555729c682af79867b2588 |
 | 2 | 2674 | 38,059,716 | 134 | 466,929 | 384 | 15cf63a41c7accaaf95f16d4782a08acdfaa7c48c967f483ce368e5c2c1e6cef |
 
-Vast.ai charged USD 0.894 for [all rental attempts](results/cost.json).
+Vast.ai charged USD 0.898 for [all rental attempts](results/cost.json).
 Source revision 436e1a2c15704c3ca7fcbbd012ee6d11d865e27a.
