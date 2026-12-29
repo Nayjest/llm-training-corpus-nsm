@@ -22,7 +22,9 @@ few facts about named people, and what it asks follows from two or more
 of them together, never from one alone. The kinds:
 
 - `born`: four people, three facts of who was born before or after whom,
-  joining all four. Who of two not compared was born earlier, who of
+  joining all four, or in `APART` of the records two facts of two pairs
+  that nothing joins: «Оля народилася раніше, ніж Петро. Іван народився
+  раніше, ніж Ганна.» Who of two not compared was born earlier, who of
   them first or last, whether one was born before another: by going on
   from one to the next, or «невідомо» where nothing joins them that way.
   Half of the records first say so.
@@ -87,6 +89,9 @@ RULES = infer.rules("relation")
 RECORDS = 60              # records of each kind
 SHORT_RECORDS = 60        # records of each short kind
 RULE = 0.5                # how often a born record says its rule first
+# how often a born record tells two pairs nothing joins: no one of one
+# pair is compared with the other's, so every question across is open
+APART = 0.2
 RELATIONS = ("parent", "child", "sibling", "grandparent", "grandchild", "aunt", "niece",
              "cousin")
 SAID = ("parent", "sibling")      # what a kin record says; the rest follow
@@ -271,12 +276,16 @@ def _born(rng: random.Random, given: dict[str, Counter]) -> Record:
     was born earlier, A or B», then «was A born before B» would ask the
     same order again. The answers are drawn first, each the one given
     least so far; births are drawn until they give those answers of two
-    pairs, so the answers stay even."""
-    value = {name: _least(rng, values, given[name]) for name, values in
-             (("earlier", (True, False)), ("ends", (True, False)),
-              ("was_before", (True, False, None)))}
+    pairs, so the answers stay even. A record of two pairs apart
+    (`APART`) leaves every question across open; the draws after it
+    make up for its answers."""
+    apart = rng.random() < APART
+    value = ({"earlier": True, "ends": True, "was_before": None} if apart else
+             {name: _least(rng, values, given[name]) for name, values in
+              (("earlier", (True, False)), ("ends", (True, False)),
+               ("was_before", (True, False, None)))})
     while True:
-        r = _births(rng)
+        r = _births(rng, apart)
         told = {frozenset((f.a, f.b)) for f in r.facts}
         pairs = [p for p in itertools.permutations(range(4), 2) if frozenset(p) not in told]
         groups = {"earlier": [Question("earlier", a, b) for a, b in pairs],
@@ -300,10 +309,15 @@ def _born(rng: random.Random, given: dict[str, Counter]) -> Record:
     return Record("born", r.rule, r.people, r.facts, tuple(asked))
 
 
-def _births(rng: random.Random) -> Record:
+def _births(rng: random.Random, apart: bool = False) -> Record:
     """Four people born in a drawn order and three facts that join them
-    all, each said from either end; no questions yet."""
+    all, or (`apart`) two facts of two pairs apart, each said from
+    either end; no questions yet."""
     while True:
+        if apart:
+            first = rng.sample(range(4), 2)
+            edges = [tuple(first), tuple(x for x in range(4) if x not in first)]
+            break
         edges = rng.sample(list(itertools.combinations(range(4), 2)), 3)
         if len({x for e in edges for x in e}) == 4 and _joined(edges, 4):
             break

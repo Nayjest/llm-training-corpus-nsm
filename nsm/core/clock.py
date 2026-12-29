@@ -17,7 +17,12 @@ dial, and `between` counts one to eleven hours from a full hour. A
 the record asks it one hour at a time, each step from the time the
 step before gave, and then asks the whole move, so the answer is the
 last step counted to. The steps are the plain one-hour questions, so
-a counted record needs no template of its own.
+a counted record needs no template of its own. Past the dial, `later`
+and `earlier` move by twelve to `MOST` hours too: thirteen hours on
+from ten is eleven. A full hour moved by more than the dial is also
+asked around it: the whole dial first, which comes back to the same
+time, then the hours left, then the whole move, whose answer is the
+hours left's — three plain questions again.
 The grammar's `clock` section says it: `hours` names the hours 1–12 by
 case, `full` and `half` make a time of an hour — «пів на четверту» says
 the hour after it, "half past three" the hour itself — and `noun`
@@ -35,6 +40,7 @@ from nsm.core.realize import Language, capitalized
 
 DIAL = 12                 # hours on the dial
 LONGEST = 11              # the most hours a question moves by: every offset but the whole dial
+MOST = 2 * DIAL - 1       # `later` and `earlier` past the dial: twelve to twenty-three hours
 OPERATIONS = ("later", "earlier", "half_later", "between")
 SLOT = re.compile(r"\{(now|n|a|b):(\w+)\}")
 HOUR = re.compile(r"\{(hour|next)(?::(\w+))?\}")
@@ -58,6 +64,7 @@ class Question:
     n: int = 0            # hours: how many later or earlier
     b: Time | None = None  # `between`: the later time
     stepped: bool = False  # `later`/`earlier`: ask it one hour at a time, then whole
+    around: bool = False   # `later`/`earlier` past the dial: the dial, the rest, the whole
 
     @property
     def answer(self) -> Time | int:
@@ -73,8 +80,10 @@ class Question:
 def questions() -> list[Question]:
     """Every time, full and half, moved by one to eleven hours both
     ways; every time half an hour on; every full hour to the next one
-    to eleven hours later; and every time counted one hour at a time
-    then asked whole, two to eleven hours both ways."""
+    to eleven hours later; every time counted one hour at a time
+    then asked whole, two to eleven hours both ways; every time moved
+    twelve to `MOST` hours both ways, and every full hour moved past the
+    dial asked around it."""
     full = [Time(h) for h in range(1, DIAL + 1)]
     halves = [Time(h, True) for h in range(1, DIAL + 1)]
     moves = range(1, LONGEST + 1)
@@ -83,7 +92,11 @@ def questions() -> list[Question]:
             + [Question("half_later", t) for t in full + halves]
             + [Question("between", t, b=t.plus(2 * n)) for t in full for n in moves]
             + [Question(op, t, n, stepped=True) for op in ("later", "earlier")
-               for t in full + halves for n in range(2, LONGEST + 1)])
+               for t in full + halves for n in range(2, LONGEST + 1)]
+            + [Question(op, t, n) for op in ("later", "earlier")
+               for t in full + halves for n in range(DIAL, MOST + 1)]
+            + [Question(op, t, n, around=True) for op in ("later", "earlier")
+               for t in full for n in range(DIAL + 1, MOST + 1)])
 
 
 def records(lang: Language) -> list[tuple[Question, str]]:
@@ -94,7 +107,12 @@ def render(lang: Language, q: Question) -> str:
     """The question and its answer, as two marked lines. A stepped
     question asks one hour at a time from `a`, each step starting at
     the time the step before gave (`earlier` back an hour), and then
-    asks the whole move from `a`."""
+    asks the whole move from `a`. A question around the dial asks the
+    whole dial from `a`, then the hours left from `a`, then the whole
+    move."""
+    if q.around:
+        return "\n".join(render(lang, Question(q.op, q.a, n))
+                         for n in (DIAL, q.n - DIAL, q.n))
     if q.stepped:
         step = -1 if q.op == "earlier" else 1
         lines, at = [], q.a

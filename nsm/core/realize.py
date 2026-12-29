@@ -610,8 +610,13 @@ class Language:
 
     def numeral(self, count: int, gender: str, case: str) -> str:
         """The numeral alone, in the case and gender it agrees with:
-        «одну», «дві», "two"."""
-        numeral = self.numerals[str(count)]
+        «одну», «дві», "two". A count `numerals` does not list is said
+        in words (core/number_words.py), «тринадцять»; `numerals` lists
+        those past eleven whose form differs by gender: «двадцять одну»."""
+        numeral = self.numerals.get(str(count))
+        if numeral is None:
+            from nsm.core import number_words
+            return number_words.say(self, count, case)
         if isinstance(numeral, dict):                 # by case, if it has cases
             numeral = numeral.get(case) or numeral.get("nom") or numeral
         if isinstance(numeral, dict):                 # by gender
@@ -620,7 +625,18 @@ class Language:
 
     def count_form(self, count: int) -> str:
         """The noun form a number takes (grammar `counted`): «дві груші» —
-        `pl`, «п'ять груш» — `genpl`, one — "" (the slot's own case)."""
+        `pl`, «п'ять груш» — `genpl`, one — "" (the slot's own case). A
+        language whose numbers have plural categories (`arithmetic.words.
+        plural`) takes the form of its category's first number: `one` of
+        1, `few` of 2, `other` of the last — «двадцять одну годину»,
+        «двадцять дві години», «тринадцять годин»."""
+        if self.arithmetic.get("words", {}).get("plural"):
+            from nsm.core import number_words
+            category = number_words.plural(self, count)
+            starts = sorted(int(n) for n in self.counted)
+            start = {"one": 1, "few": 2}.get(category, starts[-1])
+            if str(start) in self.counted:
+                return self.counted[str(start)] or ""
         start = max((int(n) for n in self.counted if int(n) <= count), default=1)
         return self.counted.get(str(start)) or ""
 
