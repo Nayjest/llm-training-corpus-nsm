@@ -136,7 +136,7 @@ speech. 2,572 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
 A record says what a sense is, in one of a few shapes:
 
 ```yaml
-- {id: chapter, pos: noun, gloss: a main division of a book, is: part, of: book}
+- {id: page, pos: noun, gloss: one side of a sheet of paper in a book, area: things, is: part, of: book, from: paper}
 ```
 
 - a genus (`is`: a card, a sense, or a head: someone, something, place,
