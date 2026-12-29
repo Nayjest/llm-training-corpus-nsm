@@ -724,6 +724,15 @@ the delivered records and shifted targets before starting a model run.
 The opt-in profile has its own fixed chat budget. The in-place sampler
 below still runs on the remaining ordinary replay rows.
 
+### Contrast families
+
+[`qwen3-l-families.toml`](configs/qwen3-l-families.toml) uses the same
+decoder and fixed chat schedule. It reserves whole families of related
+worlds within replay. Every question also opens its own chat. The CPU
+audit uses the last epoch of access rotation and checks shifted labels.
+See [Contrast families](../docs/contrast.md) for generation, limits,
+held-out pairs and the paired exact-match check.
+
 ### Fresh instructions within the planned steps
 
 All model sizes, including the legacy decoder, draw fresh six-language
