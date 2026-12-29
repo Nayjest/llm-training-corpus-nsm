@@ -197,7 +197,7 @@ the senses:
 
 | | en | uk | pl | es | fr | de |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| senses defined | 2,572 | 2,349 | 2,430 | 2,378 | 2,399 | 2,408 |
+| senses defined | 2,572 | 2,347 | 2,428 | 2,377 | 2,398 | 2,408 |
 
 A language leaves a sense out when its only word is a prime's exponent
 (Ukrainian «великий» for "great"), a card's word or a more frequent
@@ -226,7 +226,14 @@ another form of the word. A genus question offers beside the genus another
 kind at its level ([siblings.yaml](../nsm/lexicon/siblings.yaml)): a
 whale is an animal or a plant, a ship a boat or a car; a sense whose genus
 has no kind beside it, "a piece", "a group", is not asked its genus.
-Every sense is also asked for its forms, which
+A place is said where people do what its `for` says, not as a tool they
+do it with: «У сараї можна щось запасати», «In einem Schuppen kann man
+etwas aufbewahren», not «Сараєм», «mit einem Schuppen»; a place is a sense
+whose genus is a place, a building, a house, a room, a boat or a vehicle,
+or a kind of one. A word that says where one of it is with a preposition
+of its own gives it in its source record (`at`): «на кухні», «по мосту»,
+«na targu», "auf einem Markt", «sur un marché». Every sense is also
+asked for its forms, which
 its definition says only some of: a Ukrainian noun's fourteen from VESUM,
 a Polish noun's twelve, a German noun's eight with its articles, a verb's
 persons, an adjective's genders. And each language has a short list of

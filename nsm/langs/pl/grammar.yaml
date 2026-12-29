@@ -4737,9 +4737,11 @@
   # Vocabulary records (core/vocabulary.py): a fact of the book senses in
   # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
   # trait, {X} what the relation names, {O} the other genus a question
-  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
-  # sense has no plural use), `animate` (what the relation names is
-  # someone), `before` and `trait`, then the genus (`kind`, or a head).
+  # offers; the forms as in `senses`. A variant is chosen by `at_form` (the
+  # sense's word says where one of it is), `mass` (the sense has no plural
+  # use), `animate` (what the relation names is someone), `before` and
+  # `trait`, `place_kind` (the sense is a kind of place: a building, a room,
+  # a vehicle), then the genus (`kind`, or a head).
   vocabulary:
     is:
       trait: {say: "{W:sg.nom} to {A:@G.sg.nom} {G:sg.nom}.", ask: "Czy {W:sg.nom} to {G:sg.nom}, czy {O:sg.nom}?", ask_other: "Czy {W:sg.nom} to {O:sg.nom}, czy {G:sg.nom}?", answer: "{G:sg.nom}."}
@@ -4749,6 +4751,10 @@
       any: {say: "{W:pl.nom} żyją w {X:sg.loc}.", ask: "Gdzie żyją {W:pl.nom}?", answer: "W {X:sg.loc}."}
     in:
       place:
+        at_form:
+          mass_arg: {say: "{W:at} jest dużo {X:sg.gen}.", ask: "Czego jest dużo {W:at}?", answer: "{X:sg.gen}."}
+          animate: {say: "{W:at} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo {W:at}?", answer: "{X:pl.gen}."}
+          any: {say: "{W:at} jest dużo {X:pl.gen}.", ask: "Czego jest dużo {W:at}?", answer: "{X:pl.gen}."}
         mass_arg: {say: "W {W:sg.loc} jest dużo {X:sg.gen}.", ask: "Czego jest dużo w {W:sg.loc}?", answer: "{X:sg.gen}."}
         animate: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Kogo jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
         any: {say: "W {W:sg.loc} jest dużo {X:pl.gen}.", ask: "Czego jest dużo w {W:sg.loc}?", answer: "{X:pl.gen}."}
@@ -4765,11 +4771,17 @@
       any:
         mass_arg: {say: "{W:pl.acc} robi się z {X:sg.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:sg.gen}."}
         any: {say: "{W:pl.acc} robi się z {X:pl.gen}.", ask: "Z czego robi się {W:pl.acc}?", answer: "Z {X:pl.gen}."}
-    for: {say: "{W:sg.ins} można {X:obj} {X:inf}.", ask: "Co można robić {W:sg.ins}?", answer: "{X:inf} {X:obj}."}
+    # a place, or a word that says where one of it is: «na statku», «przy biurku»
+    for:
+      at_form: {say: "{W:at} można {X:obj} {X:inf}.", ask: "Po co jest {W:sg.nom}?", answer: "Żeby {X:obj} {X:inf}."}
+      place_kind: {say: "W {W:sg.loc} można {X:obj} {X:inf}.", ask: "Po co jest {W:sg.nom}?", answer: "Żeby {X:obj} {X:inf}."}
+      any: {say: "{W:sg.ins} można {X:obj} {X:inf}.", ask: "Co można robić {W:sg.ins}?", answer: "{X:inf} {X:obj}."}
     does:
       someone: {say: "{W:sg.nom} {X:obj} {X:3sg}.", ask: "Co robi {W:sg.nom}?", answer: "{X:3sg} {X:obj}."}
       any: {say: "{W:pl.nom} potrafią {X:obj} {X:inf}.", ask: "Co potrafią {W:pl.nom}?", answer: "{X:inf} {X:obj}."}
-    where: {say: "W {W:sg.loc} ludzie {X:obj} {X:3pl}.", ask: "Co ludzie robią w {W:sg.loc}?", answer: "{X:3pl} {X:obj}."}
+    where:
+      at_form: {say: "{W:at} ludzie {X:obj} {X:3pl}.", ask: "Co ludzie robią {W:at}?", answer: "{X:3pl} {X:obj}."}
+      any: {say: "W {W:sg.loc} ludzie {X:obj} {X:3pl}.", ask: "Co ludzie robią w {W:sg.loc}?", answer: "{X:3pl} {X:obj}."}
     has: {say: "{W:pl.nom} mają {X:pl.acc}.", ask: "Co mają {W:pl.nom}?", answer: "{X:pl.acc}."}
     very: {say: "Coś bardzo {X:n.gen} można nazwać {W:n.ins}.", ask: "Jak można nazwać coś bardzo {X:n.gen}?", answer: "{W:n.ins}."}
     not: {say: "„{W:m.nom}” to przeciwieństwo słowa „{X:m.nom}”.", ask: "Jakie słowo jest przeciwieństwem słowa „{X:m.nom}”?", answer: "{W:m.nom}."}

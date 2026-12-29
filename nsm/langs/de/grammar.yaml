@@ -4890,9 +4890,11 @@
   # Vocabulary records (core/vocabulary.py): a fact of the book senses in
   # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
   # trait, {X} what the relation names, {O} the other genus a question
-  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
-  # sense has no plural use), `animate` (what the relation names is
-  # someone), `before` and `trait`, then the genus (`kind`, or a head).
+  # offers; the forms as in `senses`. A variant is chosen by `at_form` (the
+  # sense's word says where one of it is), `mass` (the sense has no plural
+  # use), `animate` (what the relation names is someone), `before` and
+  # `trait`, `place_kind` (the sense is a kind of place: a building, a room,
+  # a vehicle), then the genus (`kind`, or a head).
   vocabulary:
     is:
       mass:
@@ -4905,6 +4907,9 @@
       any: {say: "{W:pl.nom} leben in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo leben {W:pl.nom}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
     in:
       place:
+        at_form:
+          mass_arg: {say: "{W:at} gibt es viel {X:sg.acc}.", ask: "Was gibt es {W:at}?", answer: "Viel {X:sg.acc}."}
+          any: {say: "{W:at} gibt es viele {X:pl.acc}.", ask: "Was gibt es {W:at}?", answer: "Viele {X:pl.acc}."}
         mass_arg: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viel {X:sg.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viel {X:sg.acc}."}
         any: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viele {X:pl.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viele {X:pl.acc}."}
       any: {say: "Viele {W:pl.acc} gibt es in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo gibt es viele {W:pl.acc}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
@@ -4918,13 +4923,18 @@
       any:
         mass_arg: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
         any: {say: "{W:pl.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:pl.dat}."}
+    # a place, or a word that says where one of it is: «auf einem Schiff»
     for:
+      at_form: {say: "{W:at} kann man {X:obj} {X:inf}.", ask: "Was kann man {W:at} tun?", answer: "{X:obj} {X:inf}."}
       mass: {say: "Mit {W:sg.dat} kann man {X:obj} {X:inf}.", ask: "Was kann man mit {W:sg.dat} tun?", answer: "{X:obj} {X:inf}."}
+      place_kind: {say: "In {ein:@W.sg.dat} {W:sg.dat} kann man {X:obj} {X:inf}.", ask: "Was kann man in {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:obj} {X:inf}."}
       any: {say: "Mit {ein:@W.sg.dat} {W:sg.dat} kann man {X:obj} {X:inf}.", ask: "Was kann man mit {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:obj} {X:inf}."}
     does:
       someone: {say: "{ein:@W.sg.nom} {W:sg.nom} {X:3sg} {X:obj}.", ask: "Was tut {ein:@W.sg.nom} {W:sg.nom}?", answer: "{it:@W.sg.nom} {X:3sg} {X:obj}."}
       any: {say: "{W:pl.nom} können {X:obj} {X:inf}.", ask: "Was können {W:pl.nom}?", answer: "{X:obj} {X:inf}."}
-    where: {say: "In {ein:@W.sg.dat} {W:sg.dat} {X:3pl} die Menschen {X:obj}.", ask: "Was tun die Menschen in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Sie {X:3pl} {X:obj}."}
+    where:
+      at_form: {say: "{W:at} {X:3pl} die Menschen {X:obj}.", ask: "Was tun die Menschen {W:at}?", answer: "Sie {X:3pl} {X:obj}."}
+      any: {say: "In {ein:@W.sg.dat} {W:sg.dat} {X:3pl} die Menschen {X:obj}.", ask: "Was tun die Menschen in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Sie {X:3pl} {X:obj}."}
     has: {say: "{W:pl.nom} haben {X:pl.acc}.", ask: "Was haben {W:pl.nom}?", answer: "{X:pl.acc}."}
     very: {say: "Was sehr {X:base} ist, nennt man {W:base}.", ask: "Wie nennt man etwas, das sehr {X:base} ist?", answer: "{W:base}."}
     not: {say: "„{W:base}“ ist das Gegenteil von „{X:base}“.", ask: "Was ist das Gegenteil von „{X:base}“?", answer: "{W:base}."}

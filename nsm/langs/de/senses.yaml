@@ -962,6 +962,7 @@
     pl.acc: Papiere
     pl.dat: Papieren
     pl.gen: Papiere
+    at: auf Papier
   mass: true
   what: Papier
   about: Papier
@@ -2160,14 +2161,15 @@
     pl.acc: Tiere
     pl.dat: Tieren
     pl.gen: Tiere
-- id: carry
-  word: tragen
+- id: transport
+  word: transportieren
   obj: etwas
   forms:
-    inf: tragen
-    3sg: trägt
-    3pl: tragen
-    3sg.sub: trägt
+    inf: transportieren
+    3sg: transportiert
+    3pl: transportieren
+    3sg.sub: transportiert
+  lines: ["Leute bewegen Leute oder Dinge von einem Ort an einen anderen Ort, der weit weg ist", "zum {Beispiel:example} mit {Autos:car}, {Zügen:train} oder {Booten:boat}"]
 - id: doubt
   word: Zweifel
   gender: m
@@ -4700,6 +4702,7 @@
   lines: ["Leute können es {benutzen:instrument}, um etwas zu tun; es {hilft:help} Leuten"]
 - id: depend
   word: abhängen
+  obj: von etwas
   forms:
     inf: abhängen
     3sg: hängt ~ab
@@ -7104,6 +7107,7 @@
     pl.acc: Schiffe
     pl.dat: Schiffen
     pl.gen: Schiffe
+    at: auf einem Schiff
   what: ein Schiff
   about: Schiffe
 - id: mercury
@@ -8865,10 +8869,10 @@
 - id: stop
   word: aufhören
   forms:
-    inf: aufhören
-    3sg: hört ~auf
-    3pl: hören ~auf
-    3sg.sub: aufhört
+    inf: anhalten
+    3sg: hält ~an
+    3pl: halten ~an
+    3sg.sub: anhält
 - id: demand
   word: fordern
   forms:
@@ -9176,12 +9180,12 @@
     pl.ein.dat: mächtigen
     pl.ein.gen: mächtigen
 - id: revolve
-  word: kreisen
+  word: rotieren
   forms:
-    inf: kreisen
-    3sg: kreist
-    3pl: kreisen
-    3sg.sub: kreist
+    inf: rotieren
+    3sg: rotiert
+    3pl: rotieren
+    3sg.sub: rotiert
   lines: ["etwas bewegt sich {rund um:around} einen {Punkt:point} oder eine {Linie:line}, auf einem {Kreis:circle}, {wieder:again} und {wieder:again}"]
 - id: garden
   word: Garten
@@ -10498,20 +10502,20 @@
     pl.ein.gen: senkrechten
   lines: ["etwas {Langes:long} ist so, wenn ein {Ende:end} davon über dem anderen {Ende:end} ist und kein Teil davon auf einer Seite ist"]
 - id: shell
-  word: Schale
-  gender: f
+  word: Panzer
+  gender: m
   forms:
-    sg.nom: Schale
-    sg.acc: Schale
-    sg.dat: Schale
-    sg.gen: Schale
-    pl.nom: Schalen
-    pl.acc: Schalen
-    pl.dat: Schalen
-    pl.gen: Schalen
+    sg.nom: Panzer
+    sg.acc: Panzer
+    sg.dat: Panzer
+    sg.gen: Panzers
+    pl.nom: Panzer
+    pl.acc: Panzer
+    pl.dat: Panzern
+    pl.gen: Panzer
   lines: ["ein {harter:hard} Teil des Körpers einiger {Tiere:animal}; er ist {rund um:around} die anderen Teile des Körpers und {bedeckt:cover} sie"]
-  what: eine Schale
-  about: Schalen
+  what: ein Panzer
+  about: Panzer
 - id: presence
   word: Anwesenheit
   gender: f
@@ -12601,6 +12605,7 @@
     pl.acc: Märkte
     pl.dat: Märkten
     pl.gen: Märkte
+    at: auf einem Markt
   what: ein Markt
   about: Märkte
 - id: seller
@@ -13045,9 +13050,9 @@
   what: Gleichgewicht
   about: Gleichgewicht
 - id: closely
-  word: eng
+  word: aus der Nähe
   forms:
-    base: eng
+    base: aus der Nähe
   lines: [sehr nahe an etwas anderem]
 - id: enjoy
   word: genießen
@@ -14091,6 +14096,7 @@
   about: Lager
 - id: store
   word: aufbewahren
+  obj: etwas
   forms:
     inf: aufbewahren
     3sg: bewahrt ~auf
@@ -14104,6 +14110,14 @@
     3sg: befördert
     3pl: befördern
     3sg.sub: befördert
+- id: carry
+  word: tragen
+  obj: etwas
+  forms:
+    inf: tragen
+    3sg: trägt
+    3pl: tragen
+    3sg.sub: trägt
 - id: proof
   word: Nachweis
   gender: m
@@ -14821,6 +14835,7 @@
     pl.acc: Sitze
     pl.dat: Sitzen
     pl.gen: Sitze
+    at: auf einem Sitz
   what: ein Sitz
   about: Sitze
 - id: sit
@@ -18583,13 +18598,13 @@
     pl.ein.gen: bewussten
   lines: ["jemand weiß, dass etwas passiert oder dass etwas dort ist"]
 - id: insert
-  word: einfügen
+  word: hineinstecken
   obj: etwas
   forms:
-    inf: einfügen
-    3sg: fügt ~ein
-    3pl: fügen ~ein
-    3sg.sub: einfügt
+    inf: hineinstecken
+    3sg: steckt ~hinein
+    3pl: stecken ~hinein
+    3sg.sub: hineinsteckt
   lines: ["jemand {steckt:put} etwas in etwas anderes"]
 - id: sheep
   word: Schaf
@@ -32003,14 +32018,6 @@
     pl.ein.dat: korrupten
     pl.ein.gen: korrupten
   lines: ["jemand mit {Autorität:authority} tut schlechte Dinge für {Geld:money} oder für andere Dinge, die diese Person will"]
-- id: transport
-  word: transportieren
-  forms:
-    inf: transportieren
-    3sg: transportiert
-    3pl: transportieren
-    3sg.sub: transportiert
-  lines: ["Leute bewegen Leute oder Dinge von einem Ort an einen anderen Ort, der weit weg ist", "zum {Beispiel:example} mit {Autos:car}, {Zügen:train} oder {Schiffen:ship}"]
 - id: assumption
   word: Annahme
   gender: f
@@ -35171,14 +35178,14 @@
   word: Blume
   gender: f
   forms:
-    sg.nom: Blume
-    sg.acc: Blume
-    sg.dat: Blume
-    sg.gen: Blume
-    pl.nom: Blumen
-    pl.acc: Blumen
-    pl.dat: Blumen
-    pl.gen: Blumen
+    sg.nom: Blüte
+    sg.acc: Blüte
+    sg.dat: Blüte
+    sg.gen: Blüte
+    pl.nom: Blüten
+    pl.acc: Blüten
+    pl.dat: Blüten
+    pl.gen: Blüten
 - id: horizon
   word: Horizont
   gender: m
@@ -35395,12 +35402,11 @@
   about: Künstler
 - id: paint
   word: anmalen
-  obj: etwas
   forms:
-    inf: anmalen
-    3sg: malt ~an
-    3pl: malen ~an
-    3sg.sub: anmalt
+    inf: malen
+    3sg: malt
+    3pl: malen
+    3sg.sub: malt
 - id: agriculture
   word: Landwirtschaft
   gender: f
@@ -37689,14 +37695,14 @@
   word: Mauer
   gender: f
   forms:
-    sg.nom: Mauer
-    sg.acc: Mauer
-    sg.dat: Mauer
-    sg.gen: Mauer
-    pl.nom: Mauern
-    pl.acc: Mauern
-    pl.dat: Mauern
-    pl.gen: Mauern
+    sg.nom: Wand
+    sg.acc: Wand
+    sg.dat: Wand
+    sg.gen: Wand
+    pl.nom: Wände
+    pl.acc: Wände
+    pl.dat: Wänden
+    pl.gen: Wände
 - id: facilitate
   word: erleichtern
   forms:
@@ -37966,6 +37972,7 @@
     pl.acc: Becken
     pl.dat: Becken
     pl.gen: Becken
+    at: in einem Becken
   what: ein Becken
   about: Becken
 - id: wash
@@ -39619,6 +39626,7 @@
     pl.acc: Schlitze
     pl.dat: Schlitzen
     pl.gen: Schlitze
+    at: in einen Schlitz
   what: ein Schlitz
   about: Schlitze
 - id: contrive
@@ -44466,6 +44474,7 @@
     pl.acc: Schreibtische
     pl.dat: Schreibtischen
     pl.gen: Schreibtische
+    at: an einem Schreibtisch
   what: ein Schreibtisch
   about: Schreibtische
 - id: table
@@ -46240,6 +46249,58 @@
     pl.gen: Ausflüge
   what: ein Ausflug
   about: Ausflüge
+- id: short
+  word: kurz
+  forms:
+    base: kurz
+    m.none.nom: kurzer
+    m.none.acc: kurzen
+    m.none.dat: kurzem
+    m.none.gen: kurzen
+    f.none.nom: kurze
+    f.none.acc: kurze
+    f.none.dat: kurzer
+    f.none.gen: kurzer
+    n.none.nom: kurzes
+    n.none.acc: kurzes
+    n.none.dat: kurzem
+    n.none.gen: kurzen
+    pl.none.nom: kurze
+    pl.none.acc: kurze
+    pl.none.dat: kurzen
+    pl.none.gen: kurzer
+    m.der.nom: kurze
+    m.der.acc: kurzen
+    m.der.dat: kurzen
+    m.der.gen: kurzen
+    f.der.nom: kurze
+    f.der.acc: kurze
+    f.der.dat: kurzen
+    f.der.gen: kurzen
+    n.der.nom: kurze
+    n.der.acc: kurze
+    n.der.dat: kurzen
+    n.der.gen: kurzen
+    pl.der.nom: kurzen
+    pl.der.acc: kurzen
+    pl.der.dat: kurzen
+    pl.der.gen: kurzen
+    m.ein.nom: kurzer
+    m.ein.acc: kurzen
+    m.ein.dat: kurzen
+    m.ein.gen: kurzen
+    f.ein.nom: kurze
+    f.ein.acc: kurze
+    f.ein.dat: kurzen
+    f.ein.gen: kurzen
+    n.ein.nom: kurzes
+    n.ein.acc: kurzes
+    n.ein.dat: kurzen
+    n.ein.gen: kurzen
+    pl.ein.nom: kurzen
+    pl.ein.acc: kurzen
+    pl.ein.dat: kurzen
+    pl.ein.gen: kurzen
 - id: apprehension
   word: Befürchtung
   gender: f
@@ -51858,58 +51919,6 @@
   lines: ["das {Geld:money}, das jemand für {Arbeit:work} {bekommt:get}"]
   what: ein Lohn
   about: Löhne
-- id: short
-  word: kurz
-  forms:
-    base: kurz
-    m.none.nom: kurzer
-    m.none.acc: kurzen
-    m.none.dat: kurzem
-    m.none.gen: kurzen
-    f.none.nom: kurze
-    f.none.acc: kurze
-    f.none.dat: kurzer
-    f.none.gen: kurzer
-    n.none.nom: kurzes
-    n.none.acc: kurzes
-    n.none.dat: kurzem
-    n.none.gen: kurzen
-    pl.none.nom: kurze
-    pl.none.acc: kurze
-    pl.none.dat: kurzen
-    pl.none.gen: kurzer
-    m.der.nom: kurze
-    m.der.acc: kurzen
-    m.der.dat: kurzen
-    m.der.gen: kurzen
-    f.der.nom: kurze
-    f.der.acc: kurze
-    f.der.dat: kurzen
-    f.der.gen: kurzen
-    n.der.nom: kurze
-    n.der.acc: kurze
-    n.der.dat: kurzen
-    n.der.gen: kurzen
-    pl.der.nom: kurzen
-    pl.der.acc: kurzen
-    pl.der.dat: kurzen
-    pl.der.gen: kurzen
-    m.ein.nom: kurzer
-    m.ein.acc: kurzen
-    m.ein.dat: kurzen
-    m.ein.gen: kurzen
-    f.ein.nom: kurze
-    f.ein.acc: kurze
-    f.ein.dat: kurzen
-    f.ein.gen: kurzen
-    n.ein.nom: kurzes
-    n.ein.acc: kurzes
-    n.ein.dat: kurzen
-    n.ein.gen: kurzen
-    pl.ein.nom: kurzen
-    pl.ein.acc: kurzen
-    pl.ein.dat: kurzen
-    pl.ein.gen: kurzen
 - id: galosh
   word: Galosche
   gender: f
