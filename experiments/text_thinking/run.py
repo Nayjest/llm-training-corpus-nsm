@@ -34,7 +34,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-SCRATCH = Path.home() / "AppData/Local/Temp/claude/s/606786076517/scratchpad/text_thinking"
+import os
+SCRATCH = Path(os.environ.get("TEXT_THINKING_WORK", HERE / "work"))    # pools and fine-tuned weights
 LANGS = ("en", "es", "pl", "uk")
 NOVEL_LANGS = ("en", "uk")
 POOL_COUNT = 400            # records of each kind for training
@@ -107,18 +108,21 @@ def _replay() -> list[str]:
     return out
 
 
-def _rows(tok, eos: int, texts: list[str], rows: int, rng: random.Random) -> list[list[int]]:
-    """`rows` rows of CONTEXT + 1 tokens, records packed end to end in a
-    shuffled order, each after <|endoftext|>."""
+def _rows(tok, eos: int, texts: list[str], rows: int, rng: random.Random):
+    """`rows` rows of CONTEXT + 1 tokens (an int32 array), records packed
+    end to end in a shuffled order, each after <|endoftext|>."""
+    import numpy as np
     order = list(range(len(texts)))
     rng.shuffle(order)
-    stream, out, i = [], [], 0
-    while len(out) < rows:
+    out = np.empty((rows, CONTEXT + 1), dtype=np.int32)
+    stream, n, i = [], 0, 0
+    while n < rows:
         while len(stream) < CONTEXT + 1:
             stream += [eos] + tok.encode(texts[order[i % len(order)]], add_special_tokens=False)
             i += 1
-        out.append(stream[:CONTEXT + 1])
+        out[n] = stream[:CONTEXT + 1]
         stream = stream[CONTEXT + 1:]
+        n += 1
     return out
 
 
@@ -144,8 +148,13 @@ def train(args) -> None:
     recs = json.loads((SCRATCH / "train.json").read_text(encoding="utf-8"))
     family = [written(r, args.arm) for r in recs]
     half = BATCH // 2
+    import numpy as np
+    family_tokens = sum(len(tok.encode(t, add_special_tokens=False)) + 1 for t in family)
     fam_rows = _rows(tok, eos, family, args.steps * half, random.Random(f"family:{args.seed}"))
-    rep_rows = _rows(tok, eos, _replay(), args.steps * half, random.Random(f"replay:{args.seed}"))
+    replay = _replay()
+    rep_rows = _rows(tok, eos, replay, args.steps * half, random.Random(f"replay:{args.seed}"))
+    records = len(family)
+    del replay, family, recs
     decay = [p for n, p in model.named_parameters() if p.dim() >= 2]
     rest = [p for n, p in model.named_parameters() if p.dim() < 2]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1}, {"params": rest, "weight_decay": 0.0}],
@@ -159,8 +168,8 @@ def train(args) -> None:
     torch.manual_seed(args.seed)
     log, start = [], time.time()
     for step in range(args.steps):
-        rows = fam_rows[step * half:(step + 1) * half] + rep_rows[step * half:(step + 1) * half]
-        x = torch.tensor(rows, device="cuda")
+        rows = np.concatenate([fam_rows[step * half:(step + 1) * half], rep_rows[step * half:(step + 1) * half]])
+        x = torch.from_numpy(rows).long().cuda()
         for g in opt.param_groups:
             g["lr"] = lr_at(step)
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -174,7 +183,6 @@ def train(args) -> None:
         if step % 50 == 0 or step == args.steps - 1:
             log.append({"step": step, "loss": round(loss.item(), 4)})
     seconds = time.time() - start
-    family_tokens = sum(len(tok.encode(t, add_special_tokens=False)) + 1 for t in family)
     out = SCRATCH / "ckpt"
     out.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), out / f"{_name(args)}.pt")
@@ -182,7 +190,7 @@ def train(args) -> None:
     (RESULTS / f"train_{_name(args)}.json").write_text(json.dumps(
         {"arm": args.arm, "seed": args.seed, "base": args.base, "steps": args.steps,
          "seconds": round(seconds, 1), "family_pool_tokens": family_tokens,
-         "family_records": len(family), "log": log}, indent=1), encoding="utf-8")
+         "family_records": records, "log": log}, indent=1), encoding="utf-8")
     print(f"{_name(args)}: {seconds:.0f} s, loss {log[-1]['loss']}, pool {family_tokens} tokens")
 
 

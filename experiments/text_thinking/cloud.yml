@@ -1,0 +1,15 @@
+# The rest of step 2 on vast.ai: python -m training.cloud up experiments/text_thinking/cloud.yml
+# Seeds 0 and seed 1's direct arm ran locally. base/ holds the S weights of seeds 1 and 2 (not in git).
+runs:
+  - command: bash experiments/text_thinking/cloud.sh 1 think adaptive
+    name: text-thinking-s1
+    results: experiments/text_thinking/results
+    languages: [de, en, es, fr, pl, uk]
+  - command: bash experiments/text_thinking/cloud.sh 2 base direct think adaptive
+    name: text-thinking-s2
+    results: experiments/text_thinking/results
+    languages: [de, en, es, fr, pl, uk]
+    weight: 2
+machines: 2
+budget: 1.0
+max_hours: 2
