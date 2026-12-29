@@ -60,11 +60,11 @@ at 512 tokens, from 4, 6 and 10 MiB to 2, 3 and 5 MiB for S, M and L.
 This measures cached tensors for one request. We did not time inference.
 
 We re-scored all 14,655 benchmark replies and 8,100 book replies.
-[Results by size, language and skill](https://github.com/Nayjest/llm-training-corpus-nsm/blob/2f1c53c42f8385d3e766f7b592dbb2bb5d98d85d/experiments/context_mix/RESULTS.md)
+[Results by size, language and skill](https://github.com/Nayjest/llm-training-corpus-nsm/blob/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix/RESULTS.md)
 include gains and losses on individual checks and timing variation.
-[Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/2f1c53c42f8385d3e766f7b592dbb2bb5d98d85d/experiments/context_mix/results/cost.json)
-totaled $0.598. Run `python -m experiments.context_mix.analyze --check`
-in the [experiment archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/2f1c53c42f8385d3e766f7b592dbb2bb5d98d85d/experiments/context_mix)
+[Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix/results/cost.json)
+totaled $0.601. Run `python -m experiments.context_mix.analyze --check`
+in the [experiment archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/fffe018d1c883bbba8a3ed331264453b46942386/experiments/context_mix)
 to verify the results offline.
 
 ## Depth, width and FFN choice on 0.31.1
