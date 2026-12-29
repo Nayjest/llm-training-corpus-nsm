@@ -923,6 +923,51 @@ training.test_mix` tests them). [foundations/](foundations/README.md)
 uses them to ask whether the symbolic records make the rest of the
 corpus learn faster: at this scale they do not.
 
+### Access rotation
+
+Starting with datasets 0.33.0, `training.train` rotates the standalone
+knowledge questions in the main text phase by default. The release
+files still give one bounded pass (up to 4,096 records per language
+across the splits). Each language's `access_pool` in `stats.json` pins
+the complete inventory. The trainer rebuilds it from the generator,
+checks its SHA-256 and caches it in `training/checkpoints/_access/`.
+Cloud packaging sends that cache with the run. Older releases without
+a pin keep their original behaviour.
+
+* Each cycle spans ten epochs, independently in each language.
+  Include the fixed training questions and expand ordinary relations,
+  definitions, examples and their inverses. Keep the bounded selection
+  for compass comparisons, lists of names and parts of speech. Leave
+  out copy-only gaps and formal anatomy drills. Exclude every prompt
+  held by the inventory or the release, even with a different answer.
+* Spread distinct answers to a prompt over different epochs. Rotate
+  any overflow in later cycles. Every training definition and reverse
+  lookup of a definition must fit in each full cycle. Replay the least
+  repeated fixed questions with the remaining space. This gives
+  basic operations such as counts and calendar steps regular practice.
+* Charge the actual layout and closing separator against the fixed
+  pass in that epoch, before any explicit type weight. Plain text would
+  retain only the question, so those draws use the corpus format (chat
+  if it is the only question-answer format configured). A fixed-row
+  book mix replaces only rows without rotating questions. The chat
+  phase samples the last text epoch alongside its usual dialogue quota.
+* `run.json` records the first epoch's corpus counts and, under
+  `dataset.access_rotation`, each language's pool, distinct records,
+  planned counts, token budgets and hashes by epoch. Resume verifies
+  these inputs. A short run sees a prefix. A step cap or early stop
+  can leave part of the planned schedule unread. Smoke runs use a
+  fiftieth of both pools and skip the full coverage requirement.
+
+For a fixed control, set `access_rotation = false` in `[data]` (the run
+name gains `-fixed-access`). To leave the type out, set
+`weights = { access = 0 }`. As for other types, a positive weight
+multiplies reads and `first` adds separate passes of the fixed questions.
+
+Run `python -m experiments.access_mix.verify` to check a cycle with the
+L dialogue recipe's tokenizer and layouts. This reads the actual splits
+and checks the packed access tokens, both directions of rare concepts,
+the token budget and coverage by operation. The check needs no model.
+
 ## Book cognition v2
 
 Every model size gets a [separate block](../bench/books/README.md) at

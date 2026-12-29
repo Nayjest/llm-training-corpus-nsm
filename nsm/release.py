@@ -628,6 +628,12 @@ Per language, in `<lang>/`:
 (scenes drawn → unique stories) for each language, the version, and the
 sha256 of every file of the language folders (`sha256`), so a model
 trained on these files can say which bytes it read.
+
+The `access` records in the text files are the bounded pass. Each
+language's `access_pool` pins the seed, split sizes and SHA-256 of the
+complete inventory. [Training](../training/README.md#access-rotation)
+rebuilds it and rotates eligible questions over ten epochs. Reading
+`train.txt` alone gives the fixed pass.
 {books}
 ```python
 from pathlib import Path
@@ -699,6 +705,7 @@ def write_metadata(stats: dict) -> None:
 
 
 def main() -> None:
+    from nsm.core.access.pool import pin
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -727,10 +734,13 @@ def main() -> None:
             extra["uk"] = words + extra["uk"]
         names = {code: named(pool, code, a.seed) for code in langs}
         drawn = {code: chunks(pool, code, a.stories, a.max_draws, a.seed) for code in langs}
+        # Access is ONE_PASS and always uses seed zero, even when the stories change.
+        access = {code: pool.submit(pin, code, 0) for code in langs}
         for code in langs:
             stats["languages"][code] = release(code, a.stories, drawn[code],
                                                extra.get(code, []), names[code], a.seed)
             s = stats["languages"][code]
+            s["access_pool"] = access[code].result()
             print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
                   f"{total(s, 'chars'):,} chars", flush=True)
     write_metadata(stats)

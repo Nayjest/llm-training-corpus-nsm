@@ -145,7 +145,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import books, common, data, evaluate, pool, samples, tokenizer
+from training import access, access_pool, books, common, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
@@ -649,14 +649,15 @@ def main() -> None:
     ckpt.mkdir(parents=True, exist_ok=True)
 
     print(f"{run_id}: {m['arch']} ({m['backend']}), reading the datasets {version} with {tok_name}", flush=True)
+    pins = access_pool.pins(d)
     need_levels = use_books and book_cfg["schedule"] in ("ordered", "levels")
     levels = {lang: {} for lang in langs} if need_levels else {}
-    if need_levels:
+    if need_levels or pins:
         hashes = common.stats()["sha256"]
         for lang in langs:
             path = f"{lang}/records.yaml"
             if common.sha256(common.DATASETS / path) != hashes[path]:
-                raise SystemExit(f"{path}: record levels do not match datasets {version}")
+                raise SystemExit(f"{path}: record metadata do not match datasets {version}")
     types = {lang: data.types(lang, levels=levels.get(lang)) for lang in langs}
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
@@ -694,25 +695,40 @@ def main() -> None:
     unknown = (set(weights) | set(first)) - {r.type for r in fit}
     if unknown:
         raise SystemExit(f"data.weights or data.first names no record type of train: {sorted(unknown)}")
-    train_recs = data.mixed(fit, weights)
-    first_recs = data.first_passes(fit, first)
+    if need_levels:
+        for r in train_all:
+            r.level = levels[r.lang][r.text.strip("\n")]
+    rotations = {lang: access.Rotation(lang, pin, fit, tok, m["context"], a.seed, layouts, smoke=a.smoke)
+                 for lang, pin in pins.items()}
+    # The prefix and chat phases may replay access too. Neither may reintroduce
+    # a held prompt that the rotation removed from the bounded pass.
+    safe = [r for r in fit if r.type != "access" or r.lang not in rotations or r.text in rotations[r.lang].safe]
+    first_recs = data.first_passes(safe, first)
+    static = data.mixed([r for r in safe if r.type != "access" or r.lang not in rotations], weights)
+    if a.smoke:
+        static = static[::50]
+
+    def epoch_records(e):
+        if not rotations:
+            return static
+        fresh = [r for rotation in rotations.values() for r in rotation.epoch(e)]
+        return static + data.mixed(fresh, weights)
+
+    train_recs = epoch_records(0)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
-        trained = [r for r in fit if r.lang == lang and weights.get(r.type, 1)]
+        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)]
         sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
-        train_recs = train_recs[::50]
         first_recs = [p[::50] for p in first_recs]
         sets = {k: v[::20] for k, v in sets.items()}
     corpus = schedule = None
     if use_books:
         vocabulary = {lang: set() for lang in langs}
         for r in train_all:
-            if need_levels:
-                r.level = levels[r.lang][r.text.strip("\n")]
             vocabulary[r.lang].update(books.words(r.text))
         print("reading external books", flush=True)
         corpus = books.load(book_cfg, tok, m["context"], vocabulary)
@@ -723,14 +739,15 @@ def main() -> None:
                 ap.error("skills.records needs a fixed epoch count")
 
             def rows_before_books(e):
-                n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+                n = data.packed_count(epoch_records(e), m["context"], a.seed, e, tok, layouts)
                 if e == 0:
                     n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
                              for k, p in enumerate(first_recs))
                 return n + (stream.rows_for(n, e) if stream else 0)
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
-        schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts)
+        schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
+                                     epoch_records=epoch_records if rotations else None)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -748,7 +765,8 @@ def main() -> None:
     def text_rows(e: int) -> int:
         """Corpus sequences of epoch e (from 0): the first one's begin with the `first` passes."""
         if e not in text_counts:
-            n = schedule.count(e) if schedule else data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+            n = schedule.count(e) if schedule else data.packed_count(epoch_records(e), m["context"], a.seed,
+                                                                    e, tok, layouts)
             if e == 0:
                 n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
                          for k, p in enumerate(first_recs))
@@ -780,7 +798,7 @@ def main() -> None:
     def epoch_seqs(e: int):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
         pack = schedule.packed if schedule else data.packed
-        parts = [pack(train_recs, m["context"], eos, a.seed, e, tok, layouts)]
+        parts = [pack(epoch_records(e), m["context"], eos, a.seed, e, tok, layouts)]
         if e == 0 and first_recs:
             parts = [data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts)
                      for k, p in enumerate(first_recs)] + parts
@@ -823,6 +841,8 @@ def main() -> None:
         "seed": a.seed, "parameters": sizes(model),
         "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
+                    **({"access_rotation": {lang: r.report(epochs) for lang, r in rotations.items()}}
+                       if rotations else {}),
                     **({"books": {**corpus.meta, **schedule.meta}} if schedule else {}),
                     **({"weights": weights} if weights else {}),
                     **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
@@ -859,8 +879,11 @@ def main() -> None:
             raise SystemExit(f"{run_id}: the config changed since the checkpoint ({', '.join(changed)}): "
                              f"resume with the code it began with (git in its run.json), or train a new run "
                              f"with --tag; see {common.RUN_IDS}")
-        if schedule and (before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]):
-            raise SystemExit("book run inputs changed since the checkpoint")
+        if before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]:
+            if rotations or "access_rotation" in before["dataset"]:
+                raise SystemExit("access rotation inputs changed since the checkpoint")
+            if schedule:
+                raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
             "environment": info["environment"]}]}
@@ -949,6 +972,7 @@ def main() -> None:
                 "n": torch.zeros((), device=device, dtype=torch.long), "time": at}
 
     window = new_window(time.perf_counter())
+    epoch = done_epochs  # resuming between the last text epoch and the chat phase
     for epoch in range(done_epochs + 1, epochs + 1):
         seqs_cpu, fill = epoch_seqs(epoch - 1)
         end = min(len(seqs_cpu), counts[epoch - 1] * t["batch"])
@@ -1072,7 +1096,7 @@ def main() -> None:
         asked_share = float(book_cfg.get("chat_questions", 0)) if corpus else 0.0
         questions = chat_questions(corpus, tok, eos, m["context"], round(asked_share * target * t["batch"]),
                                    int(book_cfg.get("question_chars", 300)), a.seed) if asked_share else []
-        chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
+        chat_steps, tokens = chat_phase(model, opt, epoch_records(epoch - 1), tok, eos, m["context"], a.seed + 7919,
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
                                         stream, chat_share, chat_skills, questions, asked_share, chat_asked,
                                         instruction_rate=instruction_rate, languages=langs,

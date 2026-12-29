@@ -41,10 +41,11 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     and a run there reads exactly the tokenizer a run here would; so are the fresh
     pools a run reads (`[data] pool`), which take minutes to draw and are not in git."""
     import tomllib
-    from training import pool, tokenizer
+    from training import access_pool, pool, tokenizer
     version = common.stats()["version"]
     book_files = set()
     pools = set()
+    access = set()
     for run in runs:
         if run.get("command"):
             continue
@@ -73,10 +74,13 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
                         wanted.add(credit)
             book_files.update("civilization_books/" + path for path in wanted)
         d = cfg["data"]
+        for code, pin in access_pool.pins(d).items():
+            access.add(access_pool.ensure(code, pin).relative_to(REPO).as_posix())
         if d.get("pool"):
             pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
+    files.extend(sorted(access))
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
     if book_files:
         missing = book_files.difference(tracked("civilization_books", include_new=False))
