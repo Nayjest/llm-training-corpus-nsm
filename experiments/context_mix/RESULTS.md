@@ -271,5 +271,5 @@ A low same-letter count can also result from poorly formatted replies.
 |---:|---:|---:|---:|---:|---:|---|
 | 0 | 5649 | 86,403,814 | 282 | 993,779 | 384 | 238586672e550a3a757c5d8810504587537a4432d47c99b4696a194a74519829 |
 
-Vast.ai charged USD 0.598 for [all rental attempts](results/cost.json).
+Vast.ai charged USD 0.601 for [all rental attempts](results/cost.json).
 Source revision 6cea6e662065f558a484f6d96c442b0597270f93.
