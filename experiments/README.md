@@ -814,6 +814,11 @@ are optimiser steps at batch 256.
   S, M and L gained 28, 11 and 9 of 977 checks on seed 0. The mean
   rose from 391.67 to 407.67. Concept recall was nearly flat on
   average, with a loss of 14 on L. Use `vg2` at all sizes.
+- **F54. The four follow-ups to GEGLU lost on average.** In the
+  [0.33.0 comparison](confirm_sat/README.md#four-follow-ups-to-geglu-on-0330),
+  50% RoPE gained four chat checks on M but lost one on S and 19 on L.
+  Two-token prediction lost seven at each size. The separate 2.0.0
+  benchmark also favored `vg2`. Keep full RoPE and exact GEGLU.
 
 ## Rules for every experiment
 
@@ -944,8 +949,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    is complete (F51), as is the
    [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
    (F52). The [ten-epoch GEGLU comparison](confirm_sat/README.md#geglu-on-0330)
-   selected vg2 (F53). Track concept recall on L and paired book
-   answers alongside the overall chat score in future comparisons.
+   selected vg2 (F53). The [follow-ups](confirm_sat/README.md#four-follow-ups-to-geglu-on-0330)
+   retained it (F54). Measure the fused GEGLU kernel in the full training
+   loop before considering a change. Track counting, uncertainty and
+   paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.
    The [paired book cognition check](../bench/books/README.md) now

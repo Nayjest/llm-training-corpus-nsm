@@ -5,6 +5,59 @@
 S, M and L. This improved the overall benchmark on one seed with
 mixed results by language. New runs use `vg2` at all sizes.
 
+## Four follow-ups to GEGLU on 0.33.0
+
+**Keep `vg2` at every size.** All four candidates scored lower on
+average in both chat benchmarks. We reused the three existing final vg2 checkpoints
+and trained one model per size for each candidate.
+Each run used ten epochs and chat on 0.33.0, seed 0. Within each
+size, file and tokenizer hashes, access rotation, book schedule,
+parameter counts and logged steps, targets and learning rates matched.
+
+The individual scores, first mean and change use chat 1.0.0 on GPU.
+Each size had equal weight in the decision. After benchmark 2.0.0
+shipped we generated all 15 sets of chat answers again in FP32 on
+CPU. Of the 977 prompts, 805 matched between versions, counting duplicates.
+Compare models within each version. Concept recall is separate.
+
+| Variant | S / 977 | M / 977 | L / 977 | Mean / 977 | Change vs vg2 | 2.0.0 mean / 977 | Concepts mean / 882 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| vg2 | 382 | 406 | 435 | 407.67 | +0.00 | 407.00 | 193.67 |
+| Predict two tokens | 375 | 399 | 428 | 400.67 | -7.00 | 398.33 | 183.67 |
+| Repeat middle pair | 364 | 383 | 414 | 387.00 | -20.67 | 384.00 | 198.67 |
+| 50% RoPE | 381 | 410 | 416 | 402.33 | -5.33 | 403.33 | 191.33 |
+| 75% RoPE | 353 | 403 | 411 | 389.00 | -18.67 | 384.00 | 202.67 |
+
+The two RoPE variants rotated 32 or 48 of each head's 64 channels.
+75% RoPE gained nine concept answers on average but lost 18.67 on chat.
+For multi-token prediction, a rank-12 adapter predicted the token
+at position t+2 with 15% of the text loss weight. Reducing the last
+FFN by eight channels preserved the parameter budget. Each size
+lost seven chat checks. Repeating the middle two layers with shared
+weights and separate cache slots cost 42.8% more training time on M
+and lost 23 chat checks. Rentals differed, so timing includes host effects.
+
+**GEGLU speed.** On one RTX 3090 the compiled SwiGLU and GEGLU
+feed-forward blocks differed by at most 0.6% in median paired time.
+This does not explain the earlier 13.7% training time increase on M.
+A fused Triton implementation cut block time on S by 12.14% and
+showed no useful gain on M or L. These timings include forward and
+backward for a single FFN. End-to-end gains remain untested.
+
+**The 14 lost concepts on L after switching to vg2.** Category
+verification gained 26 hits while correct unknown replies lost 25.
+Counting body parts, retrieving properties and completing a word in
+context lost five, four and three hits respectively. For 37 count
+questions with answer 2, vg2 said 4 on 34 occasions. Per-token
+negative log likelihood of the correct replies fell slightly overall.
+The exact-match drop alone does not establish a general loss of knowledge.
+Across all 15 models, none solved a full book apply/reverse pair
+in both option orders. The book check remains a separate diagnostic.
+
+See [answers, per-skill results and charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/6d9369516f869ab4079968df9a7d782c55d4793d/experiments/next033/RESULTS.md),
+[the L diagnosis](https://github.com/Nayjest/llm-training-corpus-nsm/blob/6d9369516f869ab4079968df9a7d782c55d4793d/experiments/next033/CONCEPTS.md) and [the paired timing method](https://github.com/Nayjest/llm-training-corpus-nsm/blob/6d9369516f869ab4079968df9a7d782c55d4793d/experiments/next033/SPEED.md).
+The [reproduction steps](https://github.com/Nayjest/llm-training-corpus-nsm/blob/6d9369516f869ab4079968df9a7d782c55d4793d/experiments/next033/README.md) include an offline answer viewer.
+
 ## GEGLU on 0.33.0
 
 **Use GEGLU for all sizes.** Replacing SiLU with exact GELU in the
