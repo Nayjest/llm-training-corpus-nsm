@@ -1,0 +1,695 @@
+{
+ "arm": "relu2",
+ "seed": 1,
+ "data": {
+  "version": "0.31.1",
+  "sha256": {
+   "de/probe.txt": "fde848ef232dfa70397332107f459e9210b3db08daf0aa0664ed8794b18f1acd",
+   "de/train.txt": "ea8a6dca5297c593006b2f771b6188bfc86ce4959f15751f84a15681fc599573",
+   "de/valid.txt": "4a16f1f7ef67f4fcbac84fc1396ffcef53bbfe7fc1a48a56a242a6df1654c52b",
+   "en/probe.txt": "ae3a175261813dd36f01f9e054187d026eac750477a294dade74a19481135de6",
+   "en/train.txt": "60008058ad9e64e785753f5ce04550be1acb9ec6ef064413d4f90ed3a2d4d714",
+   "en/valid.txt": "a908e6e7479439b53a040b86adc7dac013cca5adcaec2ee56734135e5b3d2190",
+   "es/probe.txt": "ba884d390efea6d1e047b84d6cb6eebd6950b65bf862884695de2ea4ef1cfb0f",
+   "es/train.txt": "6068acf539fa728d7306356c5a1fc91c4dd9173afaf162e098c886806fee4dc9",
+   "es/valid.txt": "29cb775050752143fc8df83a9bf68a9ea78a51029f7944b2b96dd237a8dd163a",
+   "fr/probe.txt": "daa6682ca7830e421b2a56d075e2ecf50919de20d5bbc751f08b8196bd161537",
+   "fr/train.txt": "751d7d54600eadff2943036aa97414626e0b275fe210eb89ff684f6d4a879c43",
+   "fr/valid.txt": "9649f5834a3f33e7df5fd2f7e528f8a4de157b61f26a8e63521bd1f6dabcfc56",
+   "pl/probe.txt": "c6306d0c54d2c8ef6508302ceb0008bfd0d5aafce9963c80adb7c29e7ca4bf75",
+   "pl/train.txt": "b87cc6acc0fe3951ef6324fc20388f46cc697f09b0934fe5f60dc7546ab801ed",
+   "pl/valid.txt": "646e582586e9909134a209136f4f74246fb313ae8e8f57feab4b0c443e0d7a0b",
+   "uk/probe.txt": "6371b6777479a26189ead8cbb22f13bd558e82b84d08ff88a06d8bf6ec261ffd",
+   "uk/train.txt": "6e7ab455ac71d572747dfe90591262237157d093f494209b28ec67e815e1c011",
+   "uk/valid.txt": "632a1587739dff691cdfe50f4ab6fb80719e97a8739d7c2dcd5e1809718c15b4"
+  }
+ },
+ "bpe": "c77e500ca086ed8986a72f3c63307dd777205a1089a93330f1c1bc99ccafd329",
+ "cfg": {
+  "name": "qwen3-s-c-e10",
+  "model": {
+   "arch": "value_gated",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 1,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05,
+   "instruction_rate": 0.5
+  },
+  "books": {
+   "enabled": true,
+   "schedule": "mixed",
+   "share": 0.05,
+   "fixed_rows": true,
+   "manifest": "quality/training.jsonl",
+   "held_manifest": "quality/held.jsonl",
+   "reading_index": "quality/reading.jsonl",
+   "max_passes": 2,
+   "max_work_share": 0.05,
+   "min_tokens": 64,
+   "question_chars": 300,
+   "chat_questions": 0.0,
+   "question_share": 0.5,
+   "supplement": [
+    {
+     "manifest": "quality/constitutions.jsonl",
+     "sha256": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e"
+    },
+    {
+     "manifest": "quality/readings.jsonl",
+     "sha256": "22ead7d19376ace3f95fee54cec33f881f2699248b21536ce329e36dea1de42a"
+    }
+   ]
+  }
+ },
+ "parameters": {
+  "total": 8914183,
+  "embedding": 2097152,
+  "non_embedding": 6817031
+ },
+ "ceiling": 8918272,
+ "geometry": {
+  "width": 256,
+  "layers": 8,
+  "heads": 4,
+  "head_dim": 64,
+  "ffn": [
+   1152,
+   1152,
+   1152,
+   1152,
+   1152,
+   1152,
+   1152,
+   1128
+  ],
+  "activation": "relu2"
+ },
+ "baseline": 8914183,
+ "books": {
+  "manifest_sha256": "5c60639aace1d0e0dd6df04cd833be667328a9d8da90d40c2cc4cfbe8f764766",
+  "held_manifest_sha256": "041392a1e8c4a3ef4ac15d2cb1e8bdce4f6bfcfb0e5bad2fb0e3524e1679491e",
+  "languages": {
+   "en": {
+    "documents": 90,
+    "tokens": 13943073,
+    "words": 6403929,
+    "chunks": 27448,
+    "usable": 27433,
+    "held": 243,
+    "train_targets": 13843028,
+    "held_targets": 123636,
+    "train_documents": 88
+   },
+   "fr": {
+    "documents": 56,
+    "tokens": 8781752,
+    "words": 3763151,
+    "chunks": 17284,
+    "usable": 17280,
+    "held": 157,
+    "train_targets": 8719519,
+    "held_targets": 79403,
+    "train_documents": 54
+   },
+   "es": {
+    "documents": 79,
+    "tokens": 8610517,
+    "words": 3755991,
+    "chunks": 17172,
+    "usable": 17137,
+    "held": 520,
+    "train_targets": 8361620,
+    "held_targets": 264859,
+    "train_documents": 77
+   },
+   "pl": {
+    "documents": 44,
+    "tokens": 8817806,
+    "words": 3167131,
+    "chunks": 17358,
+    "usable": 17354,
+    "held": 181,
+    "train_targets": 8743086,
+    "held_targets": 91949,
+    "train_documents": 42
+   },
+   "de": {
+    "documents": 42,
+    "tokens": 5811667,
+    "words": 2452606,
+    "chunks": 11444,
+    "usable": 11439,
+    "held": 197,
+    "train_targets": 5723155,
+    "held_targets": 99861,
+    "train_documents": 40
+   },
+   "uk": {
+    "documents": 41,
+    "tokens": 3992691,
+    "words": 1370766,
+    "chunks": 7953,
+    "usable": 7940,
+    "held": 139,
+    "train_targets": 3929328,
+    "held_targets": 70788,
+    "train_documents": 39
+   }
+  },
+  "min_tokens": 64,
+  "manifests": {
+   "quality/training.jsonl": "f1b93dc67ba8ee2d96f6c17b70cf0648fe51d94344675bf97faf9d6e7711aa97",
+   "quality/constitutions.jsonl": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e",
+   "quality/readings.jsonl": "22ead7d19376ace3f95fee54cec33f881f2699248b21536ce329e36dea1de42a"
+  },
+  "removed_duplicates": 0,
+  "books": 287,
+  "held_books": 11,
+  "held_sha256": "fd3e07d3f267cdc6fc5811aa010532dcb66db4e1d1b92c3f8c2e2f68b12d4fd2",
+  "questions_sha256": "eb3e8a61e00e7aa1f1c4fdefa06bd022ee51b6ebac9371e8b6947f8156aeaa83",
+  "question_tests": 272,
+  "question_tests_short": 197
+ },
+ "schedule": {
+  "schedule": "mixed",
+  "nsm_targets": 36300707,
+  "book_targets": {
+   "uk": 298146,
+   "en": 293519,
+   "pl": 297325,
+   "fr": 292330,
+   "de": 292830,
+   "es": 298585
+  },
+  "share": 0.04656093347168349,
+  "draws": 3793,
+  "unique": 3793,
+  "question_rows": 1852,
+  "question_targets": 801593,
+  "question_forms": {
+   "gap_choice": 745,
+   "gap_open": 810,
+   "next_word": 1566,
+   "number_present": 201,
+   "order": 606,
+   "word_present": 1518
+  },
+  "question_layouts": {
+   "chat": 912,
+   "corpus": 940
+  },
+  "replaced_targets": 1688664
+ },
+ "steps": 2675,
+ "epochs": [
+  {
+   "packed": "fa5badb62814071256bdfab04693432916db5380ec555729c682af79867b2588",
+   "targets": 38073442,
+   "windows": [
+    {
+     "step": 100,
+     "loss": 7.365551407390639,
+     "tokens": 1425858,
+     "seconds": 10.25596344191581
+    },
+    {
+     "step": 200,
+     "loss": 4.870990765330907,
+     "tokens": 1420265,
+     "seconds": 3.489466840866953
+    },
+    {
+     "step": 300,
+     "loss": 3.6344387959912194,
+     "tokens": 1426590,
+     "seconds": 3.49170881183818
+    },
+    {
+     "step": 400,
+     "loss": 2.822597926936185,
+     "tokens": 1420917,
+     "seconds": 3.4883241369388998
+    },
+    {
+     "step": 500,
+     "loss": 2.2425150689726747,
+     "tokens": 1427523,
+     "seconds": 3.5017491676844656
+    },
+    {
+     "step": 600,
+     "loss": 1.8956132905889944,
+     "tokens": 1416733,
+     "seconds": 3.488261482678354
+    },
+    {
+     "step": 700,
+     "loss": 1.7168009392986503,
+     "tokens": 1425185,
+     "seconds": 3.4955451488494873
+    },
+    {
+     "step": 800,
+     "loss": 1.5694234536578262,
+     "tokens": 1428338,
+     "seconds": 3.495883201248944
+    },
+    {
+     "step": 900,
+     "loss": 1.4614939695075473,
+     "tokens": 1428519,
+     "seconds": 3.4987355950288475
+    },
+    {
+     "step": 1000,
+     "loss": 1.4185937468355367,
+     "tokens": 1424466,
+     "seconds": 3.500803799368441
+    },
+    {
+     "step": 1100,
+     "loss": 1.3497211765275665,
+     "tokens": 1422846,
+     "seconds": 3.4933988600969315
+    },
+    {
+     "step": 1200,
+     "loss": 1.3102640011619904,
+     "tokens": 1421830,
+     "seconds": 3.4962768922559917
+    },
+    {
+     "step": 1300,
+     "loss": 1.2616788869514342,
+     "tokens": 1423570,
+     "seconds": 3.4963133889250457
+    },
+    {
+     "step": 1400,
+     "loss": 1.2378094689353545,
+     "tokens": 1423036,
+     "seconds": 3.4959719348698854
+    },
+    {
+     "step": 1500,
+     "loss": 1.2057011865792908,
+     "tokens": 1421710,
+     "seconds": 3.498297587968409
+    },
+    {
+     "step": 1600,
+     "loss": 1.1765286872546525,
+     "tokens": 1415512,
+     "seconds": 3.499813759699464
+    },
+    {
+     "step": 1700,
+     "loss": 1.1534311919433515,
+     "tokens": 1419642,
+     "seconds": 3.5015939911827445
+    },
+    {
+     "step": 1800,
+     "loss": 1.1508724601986142,
+     "tokens": 1425995,
+     "seconds": 3.506686446722597
+    },
+    {
+     "step": 1900,
+     "loss": 1.126075464605336,
+     "tokens": 1424191,
+     "seconds": 3.503675103187561
+    },
+    {
+     "step": 2000,
+     "loss": 1.1128726573926029,
+     "tokens": 1422713,
+     "seconds": 3.5052110590040684
+    },
+    {
+     "step": 2100,
+     "loss": 1.0968789959824168,
+     "tokens": 1426165,
+     "seconds": 3.512733221054077
+    },
+    {
+     "step": 2200,
+     "loss": 1.0799258196748847,
+     "tokens": 1420817,
+     "seconds": 3.5032109930180013
+    },
+    {
+     "step": 2300,
+     "loss": 1.0442527816737304,
+     "tokens": 1423106,
+     "seconds": 3.5075714089907706
+    },
+    {
+     "step": 2400,
+     "loss": 1.0053309544262063,
+     "tokens": 1420780,
+     "seconds": 3.507332957815379
+    },
+    {
+     "step": 2500,
+     "loss": 0.9663656245453622,
+     "tokens": 1427630,
+     "seconds": 3.5071012787520885
+    },
+    {
+     "step": 2600,
+     "loss": 0.9322895186466608,
+     "tokens": 1423675,
+     "seconds": 3.5040449406951666
+    },
+    {
+     "step": 2675,
+     "loss": 0.9189532951273941,
+     "tokens": 1065830,
+     "seconds": 2.6454405980184674
+    }
+   ],
+   "steps": 2675,
+   "peak_allocated": 3606325760,
+   "valid/mean": {
+    "bpc": 0.3502091275427455,
+    "bpc_text": 0.37903222394759056,
+    "bpc_answers": 0.2533140419454031,
+    "accuracy": 0.5883989011147926,
+    "bpc_format": 0.005865611669975121
+   },
+   "probe/mean": {
+    "bpc": 0.3984196772890672,
+    "bpc_text": 0.4168979319621913,
+    "bpc_answers": 0.3431143941103116,
+    "accuracy": 0.6206936276992239,
+    "bpc_format": 0.005220863481202547
+   }
+  }
+ ],
+ "cpu": false,
+ "complete": true,
+ "compiled": true,
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.6
+ },
+ "source": "436e1a2c15704c3ca7fcbbd012ee6d11d865e27a",
+ "chat": {
+  "ids": "c859f67cb1151720d5b43fea8dde4684d572a8f8fa266fc5ace80a223ceccbae",
+  "masks": "d3e369baa46d47dce5f4dc24aa514471564dec67f3c90bb0e2814cb8c9be25e1",
+  "steps": 134,
+  "tokens": 474143,
+  "lr": 0.0001,
+  "instructions": {
+   "records": 384,
+   "tokens": 20423,
+   "answer_tokens": 1682,
+   "by_language": {
+    "pl": 64,
+    "uk": 64,
+    "fr": 64,
+    "es": 64,
+    "en": 64,
+    "de": 64
+   },
+   "by_task": {
+    "fact_reword": 12,
+    "fact_letter": 48,
+    "find_number": 48,
+    "find_letter": 48,
+    "repeat": 48,
+    "fact_name": 24,
+    "fact_changed": 24,
+    "fact_other": 12,
+    "fact_open": 24,
+    "fact_extra": 24,
+    "fact_gap": 24,
+    "fact_kept": 12,
+    "find_name": 24,
+    "fact_retold": 12
+   }
+  }
+ },
+ "final": {
+  "valid/mean": {
+   "bpc": 0.35346399144766066,
+   "bpc_text": 0.38536328982431384,
+   "bpc_answers": 0.2462513750717784,
+   "accuracy": 0.6010535214183569,
+   "bpc_format": 0.005121127506448522
+  },
+  "probe/mean": {
+   "bpc": 0.4022419681867561,
+   "bpc_text": 0.422656878881801,
+   "bpc_answers": 0.34122430105941376,
+   "accuracy": 0.6349619986549869,
+   "bpc_format": 0.004474711631997047
+  }
+ },
+ "bench_hash": "a1d9f41872deebdcbb6f42120ecdf464e9129bcbd7d5f1f66caddcf65dbd200f",
+ "bench": {
+  "all": {
+   "passed": 274,
+   "total": 977,
+   "rate": 0.2804503582395087
+  },
+  "by_lang": {
+   "de": {
+    "passed": 3,
+    "total": 16
+   },
+   "en": {
+    "passed": 73,
+    "total": 258
+   },
+   "es": {
+    "passed": 66,
+    "total": 225
+   },
+   "fr": {
+    "passed": 4,
+    "total": 16
+   },
+   "pl": {
+    "passed": 55,
+    "total": 229
+   },
+   "uk": {
+    "passed": 73,
+    "total": 233
+   }
+  },
+  "by_skill": {
+   "belief": {
+    "passed": 6,
+    "total": 28
+   },
+   "calendar": {
+    "passed": 0,
+    "total": 4
+   },
+   "chat": {
+    "passed": 24,
+    "total": 120
+   },
+   "clock": {
+    "passed": 0,
+    "total": 4
+   },
+   "count": {
+    "passed": 6,
+    "total": 30
+   },
+   "figure": {
+    "passed": 0,
+    "total": 4
+   },
+   "grounding": {
+    "passed": 23,
+    "total": 66
+   },
+   "holiday": {
+    "passed": 6,
+    "total": 10
+   },
+   "kinds": {
+    "passed": 3,
+    "total": 12
+   },
+   "logic": {
+    "passed": 4,
+    "total": 12
+   },
+   "measure": {
+    "passed": 4,
+    "total": 12
+   },
+   "names": {
+    "passed": 6,
+    "total": 12
+   },
+   "para_new": {
+    "passed": 71,
+    "total": 240
+   },
+   "para_seen": {
+    "passed": 30,
+    "total": 80
+   },
+   "people": {
+    "passed": 0,
+    "total": 12
+   },
+   "plan": {
+    "passed": 11,
+    "total": 44
+   },
+   "predict": {
+    "passed": 0,
+    "total": 3
+   },
+   "program": {
+    "passed": 0,
+    "total": 1
+   },
+   "relation": {
+    "passed": 1,
+    "total": 19
+   },
+   "rules": {
+    "passed": 11,
+    "total": 16
+   },
+   "science": {
+    "passed": 3,
+    "total": 4
+   },
+   "sequence": {
+    "passed": 0,
+    "total": 2
+   },
+   "space": {
+    "passed": 5,
+    "total": 8
+   },
+   "symbolic_brackets": {
+    "passed": 4,
+    "total": 4
+   },
+   "symbolic_calc": {
+    "passed": 0,
+    "total": 12
+   },
+   "symbolic_numbers": {
+    "passed": 1,
+    "total": 12
+   },
+   "symbolic_sequences": {
+    "passed": 3,
+    "total": 12
+   },
+   "talk": {
+    "passed": 2,
+    "total": 2
+   },
+   "tell": {
+    "passed": 1,
+    "total": 8
+   },
+   "thread": {
+    "passed": 23,
+    "total": 96
+   },
+   "time": {
+    "passed": 7,
+    "total": 19
+   },
+   "translate": {
+    "passed": 5,
+    "total": 40
+   },
+   "why": {
+    "passed": 11,
+    "total": 20
+   },
+   "words": {
+    "passed": 3,
+    "total": 9
+   }
+  },
+  "ended": 971
+ },
+ "book_cognition_v2": {
+  "prompts": 540,
+  "format_ok": 472,
+  "recognized": 508,
+  "text_right": 20,
+  "forms": {
+   "letter": 472,
+   "text": 36,
+   "other": 32
+  },
+  "questions": 270,
+  "pairs": 96,
+  "same_letter": 224,
+  "pair_orders": 192,
+  "switched_content": 5,
+  "content_ok": 257,
+  "both_content": 14,
+  "joint_content": 0,
+  "strict_ok": 237,
+  "both_strict": 5,
+  "joint_strict": 0
+ },
+ "wall_s": 129.1984529281035
+}

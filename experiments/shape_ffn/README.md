@@ -6,6 +6,20 @@ The screen covers sizes S, M and L and seeds 0, 1 and 2. Compare the
 greedy post-chat benchmark and training throughput across all three sizes.
 An advantage after one epoch can disappear on a full training schedule.
 
+## Decision
+
+**Keep vg1.** [The matched results](RESULTS.md) favor GEGLU on the main
+benchmark in seven of nine groups, including all M and L runs. It lost
+8.67 checks on S on average and did not improve training throughput.
+The wider model trained 3.7% faster overall but lost all three L comparisons.
+Squared ReLU improved warm throughput and mean checks, with weaker validation
+accuracy and losses at S and L. The deeper models trained 14.4% more slowly.
+All four alternatives lost ground on Ukrainian.
+
+GEGLU is the first candidate for a two-arm confirmation. Include S and the
+separate book diagnostic. This screen predates dataset 0.32.0 and the
+full-book-pass default. It does not measure either change.
+
 ## What changes
 
 | Arm | S layers × width | M layers × width | L layers × width | FFN |

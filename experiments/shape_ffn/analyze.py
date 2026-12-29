@@ -224,6 +224,25 @@ def report(runs, cost):
         drop = [mean(x for j, x in enumerate(per_seed) if j != k) for k in SEEDS]
         values = [*per_seed, mean(delta), min(drop), max(drop)]
         lines.append(f"| {LABELS[a]} | " + " | ".join(f"{x:+.2f}" for x in values) + " |")
+    lines.extend(["", "## Paired differences by size", "",
+                  "Changes in correct checks relative to vg1. Report the mean change across each",
+                  "size's three seeds and across all nine runs. Ukrainian overlaps the wording split.",
+                  "Both wins count cases with higher warm throughput and more checks passed.", "",
+                  "| Size | Arm | Mean | Median | Outside new wording | Ukrainian | Warm speed | Both wins / runs |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|"])
+    for s in (*SIZES, SIZES):
+        for a in ARMS[1:]:
+            ds = deltas(runs, s, a)
+            speed = ratios(runs, s, a, rate)
+            pairs = list(zip(sample(runs, s, a), sample(runs, s, "base"), strict=True))
+            new = mean(x["bench"]["by_skill"]["para_new"]["passed"] -
+                       y["bench"]["by_skill"]["para_new"]["passed"] for x, y in pairs)
+            uk = mean(x["bench"]["by_lang"]["uk"]["passed"] -
+                      y["bench"]["by_lang"]["uk"]["passed"] for x, y in pairs)
+            wins = sum(d > 0 and v > 0 for d, v in zip(ds, speed, strict=True))
+            label = "All" if s == SIZES else s.upper()
+            lines.append(f"| {label} | {LABELS[a]} | {mean(ds):+.2f} | {median(ds):+d} | "
+                         f"{mean(ds)-new:+.2f} | {uk:+.2f} | {mean(speed):+.1f}% | {wins}/{len(ds)} |")
     lines.extend(["", "## Repeating the control", "",
                   "These vg1 runs have identical packed text, chat IDs and loss masks to the",
                   "[earlier screen](https://github.com/Nayjest/llm-training-corpus-nsm/blob/f946d50703ed23eb1b981cdfd5d8ed30eb25ac8a/experiments/trio/RESULTS.md).",
