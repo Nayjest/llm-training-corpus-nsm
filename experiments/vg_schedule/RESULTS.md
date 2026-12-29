@@ -143,4 +143,4 @@ Each row compares two continuations from the exact same epoch-five state on one 
 
 All 12 models saw 26,724 text updates and 1,336 chat updates each. Sharing prefixes required 240,528 physical text updates plus 16,032 chat updates. The audit matched text batches, chat inputs and supervision masks and replayed all 11,724 saved answers. Dataset files, BPE, configuration and source revision are in each metrics file.
 
-Vast.ai charged $1.474 across 7 rentals, including startup failures. See [charges](results/cost.json).
+Vast.ai charged $1.476 across 7 rentals, including startup failures. See [charges](results/cost.json).
