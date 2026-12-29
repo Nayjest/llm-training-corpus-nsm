@@ -77,6 +77,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
+    files.extend(tracked("bench/run.py", "bench/cases/*.yaml"))    # the cases training.bench asks
     if book_files:
         missing = book_files.difference(tracked("civilization_books", include_new=False))
         if missing:
