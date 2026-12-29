@@ -32,27 +32,31 @@ def dump(path, obj):
         path.write_text(data, encoding="utf-8", newline="\n")
 
 
-def collect(repo, size, arm):
+def collect(repo, size, arm, *, results=RESULTS, source=None, study=None):
     """Keep predictions and recipe evidence only. Never copy weights or account metadata."""
-    tag = "full033" if arm == "vg1" else "geglu033"
-    path, = (repo/"training/runs").glob(f"*_qwen3-{size}-c-e10-*-{arm}-{tag}_d0.33.0_s0")
+    decoder = "vg2" if study else arm
+    tag = study+"x033" if study else ("full033" if arm == "vg1" else "geglu033")
+    path, = (repo/"training/runs").glob(f"*_qwen3-{size}-c-e10-*-{decoder}-{tag}_d0.33.0_s0")
     run = common.read_json(path/"run.json")
     out = path/"eval/d0.33.0"
     scores = (repo/"comparison/cuda"/path.name) if arm == "vg1" else out
     result = common.read_json(scores/"scores.json")
     model = repo/"training/checkpoints"/path.name/"final"
     control = arm == "vg1"
+    if study:
+        check(common.read_json(model/"config.json")["study_arm"] == arm == study, "study variant")
+        check(run["config"]["tag"] == tag, "study tag")
     check(common.read_json(model/"config.json").get("ffn_activation", "silu") ==
           ("silu" if control else "gelu"), "activation")
     check(common.sha256(model/"model.safetensors") == result["weights_sha256"], "checkpoint")
     check(result["run"] == run["id"] == path.name and run["status"] == "done", "status")
-    check(run["git"]["commit"] == SOURCES[arm] and not run["git"]["dirty"], "launch revision")
+    check(run["git"]["commit"] == (source or SOURCES[arm]) and not run["git"]["dirty"], "launch revision")
     check(result["tokenizer_sha256"] == run["tokenizer"]["tokenizer_sha256"] == TOKENIZER, "tokenizer")
     check((result["bench_sha256"], result["prompts_sha256"], result["access_sha256"]) ==
           (CHAT, PROMPTS, CONCEPTS), "benchmark")
     check(run["text_backend"] == "inductor" and run["dataset"]["version"] == "0.33.0", "recipe")
     check(run["seed"] == 0 and not run["smoke"], "seed")
-    check(run["config"]["model"]["arch_version"] == int(arm[-1]), "decoder")
+    check(run["config"]["model"]["arch_version"] == int(decoder[-1]), "decoder")
     check(run["steps"] == 29784 and run["chat_steps"] == 1489 and run["tokens"] == 434965908,
           "training budget")
     chat = common.read_jsonl(scores/"chat.jsonl")
@@ -86,7 +90,7 @@ def collect(repo, size, arm):
                    correct=result["chat"]["all"]["passed"], concepts=sum(x["passed"] for x in access),
                    book_scores=info["all"], chat_valid=run["result"]["chat"]["valid"]["accuracy"],
                    chat_probe=run["result"]["chat"]["probe"]["accuracy"])
-    folder = RESULTS/size/arm
+    folder = results/size/arm
     dump(folder/"answers.json", dict(chat=[[x["answer"], x["ended"]] for x in chat],
                                      concepts=[[x["answer"], x["ended"]] for x in access],
                                      books=[[x[k] for k in ("lang", "case_id", "gold", "reply", "ended")]
@@ -95,11 +99,11 @@ def collect(repo, size, arm):
     print(size, arm, checked["correct"], checked["concepts"], checked["gpu"], flush=True)
 
 
-def read(size, arm, items, access, cases):
-    folder = RESULTS/size/arm
+def read(size, arm, items, access, cases, *, results=RESULTS, source=None):
+    folder = results/size/arm
     r = common.read_json(folder/"run.json")
     a = common.read_json(folder/"answers.json")
-    check((r["size"], r["arm"], r["commit"]) == (size, arm, SOURCES[arm]), "identity")
+    check((r["size"], r["arm"], r["commit"]) == (size, arm, source or SOURCES[arm]), "identity")
     check(r["tokenizer"] == TOKENIZER and r["prompts"] == PROMPTS, "hashes")
     check(len(a["chat"]) == len(items) == 977 and len(a["concepts"]) == len(access) == 882, "items")
     answers, ended = zip(*a["chat"])

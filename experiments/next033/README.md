@@ -24,6 +24,10 @@ All arms are tagged experiments based on vg2. Research exports record
 `study_arm` and require this branch or their bundled implementation.
 Do not use the stock loader for these experimental weights.
 
+[Why L lost 14 answers on concepts](CONCEPTS.md) examines both actual
+completions and teacher-forced scores on the original final weights.
+The new comparison tracks those categories for L separately.
+
 See [the jobs](full.yml) and [the paired FFN measurements](SPEED.md).
 The speed check runs on the S MTP rental after evaluation, outside
 the training timer. Run the tests on CPU with
