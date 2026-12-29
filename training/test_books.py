@@ -205,7 +205,7 @@ class Bundled(unittest.TestCase):
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed-full1-q0.5-inplace0.5-vg1")
+        self.assertEqual(runs[0]["name"], "qwen3-s-books-mixed-full1-q0.5-inplace0.5-vg2")
         runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml"}])
         with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
                 patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):

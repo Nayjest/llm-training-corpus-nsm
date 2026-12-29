@@ -110,12 +110,12 @@ def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dic
 # Each decoder has a version. It goes up whenever a change to the code makes old checkpoints
 # mean something else: other weights, or another forward pass of the same weights. (The
 # layout, `model.backend`, is apart from it: packed and native hold the same weights.) A new
-# run's name ends with the decoder's mark and version, as in `-vg1`; run.json keeps the
+# run's name ends with the decoder's mark and version, as in `-vg2`; run.json keeps the
 # version as `config.model.arch_version`, and runs/index.jsonl as `arch_version`. A run
 # without one has version 1, the decoder of its name before versions were kept: Qwen3 since
 # #242, Value + Gated Attention since #480. `training.test_run_ids` fails when a decoder's
 # outputs change and its version does not (training/README.md#decoder-versions).
-DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 1)}     # arch: (mark, version)
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 2)}     # arch: (mark, version)
 
 
 def arch_version(arch: str) -> int:

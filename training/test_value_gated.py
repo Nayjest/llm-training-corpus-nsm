@@ -1,5 +1,6 @@
 """The default decoder must match the measured candidate and survive a real update and export."""
 
+import json
 import tempfile
 import tomllib
 import unittest
@@ -78,6 +79,8 @@ class ValueGatedTests(unittest.TestCase):
                 vocab = cfg["data"]["vocab"]
                 net = build(cfg, vocab, 0, 7)
                 self.assertIsInstance(net, ValueGatedForCausalLM)
+                self.assertEqual(net.config.ffn_activation, "gelu")
+                self.assertTrue(all(b.geglu for b in net.model.layers))
                 self.assertIs(net.lm_head.weight, net.model.embed_tokens.weight)
                 self.assertEqual(net.config.final_ffn_width % 8, 0)
                 self.assertIsNone(net.model.layers[0].mix)
@@ -108,6 +111,25 @@ class ValueGatedTests(unittest.TestCase):
         update(restored, other)
         torch.testing.assert_close(net.state_dict(), restored.state_dict(), rtol=0, atol=0)
         torch.testing.assert_close(opt.state_dict(), other.state_dict(), rtol=0, atol=0)
+
+    @torch.no_grad()
+    def test_missing_activation_is_the_original_swiglu(self):
+        cfg = recipe()
+        current = build(cfg, 97, 0, 11).eval()
+        cfg["model"]["arch_version"] = 1
+        old = build(cfg, 97, 0, 11).eval()
+        torch.testing.assert_close(current.state_dict(), old.state_dict(), rtol=0, atol=0)
+        expected = old(IDS, use_cache=False).logits
+        self.assertFalse(torch.equal(current(IDS, use_cache=False).logits, expected))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            export(old, path)
+            meta = common.read_json(path / "config.json")
+            meta.pop("ffn_activation", None)
+            (path / "config.json").write_text(json.dumps(meta), encoding="utf-8")
+            restored = load_model(path, local_files_only=True).eval()
+            self.assertEqual(restored.config.ffn_activation, "silu")
+            torch.testing.assert_close(restored(IDS, use_cache=False).logits, expected, rtol=0, atol=0)
 
     def test_cache_and_export(self):
         cfg = recipe()

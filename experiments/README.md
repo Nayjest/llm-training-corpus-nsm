@@ -809,6 +809,11 @@ are optimiser steps at batch 256.
   the cache but lost 26.33 and 24.67 of 977 checks per run. Partial
   RoPE raised training throughput by 4.7% and lost 8.67 checks.
   Bigram memory gained three on L but lost 35 on S and 25 on M.
+- **F53. GEGLU improved chat at every tested size.** In the
+  [ten-epoch comparison on 0.33.0](confirm_sat/README.md#geglu-on-0330),
+  S, M and L gained 28, 11 and 9 of 977 checks on seed 0. The mean
+  rose from 391.67 to 407.67. Concept recall was nearly flat on
+  average, with a loss of 14 on L. Use `vg2` at all sizes.
 
 ## Rules for every experiment
 
@@ -936,11 +941,11 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    is complete (F50). Retire these three implementations at context 512.
    Revisit linear attention only if a longer context changes its speed trade-off.
    The [depth, width and FFN comparison](confirm_sat/README.md#depth-width-and-ffn-choice-on-0311)
-   is complete (F51). Prioritize vg1 versus GEGLU on the current ten-epoch
-   recipe with the full book pass. Check S, Ukrainian and book answers
-   alongside the overall benchmark before changing the shared decoder.
-   The [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
-   is complete (F52). Keep vg1 and prioritize the GEGLU comparison.
+   is complete (F51), as is the
+   [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
+   (F52). The [ten-epoch GEGLU comparison](confirm_sat/README.md#geglu-on-0330)
+   selected vg2 (F53). Track concept recall on L and paired book
+   answers alongside the overall chat score in future comparisons.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.
    The [paired book cognition check](../bench/books/README.md) now

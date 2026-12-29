@@ -35,6 +35,8 @@ class ValueGatedConfig(PreTrainedConfig):
     rms_norm_eps: float = 1e-6
     initializer_range: float = .02
     attention_dropout: float = 0.
+    # Historical exports omit this field and use SwiGLU.
+    ffn_activation: str = "silu"
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -49,6 +51,8 @@ class ValueGatedConfig(PreTrainedConfig):
         return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d))
 
     def __post_init__(self, **kwargs):
+        if self.ffn_activation not in ("silu", "gelu"):
+            raise ValueError("Unknown gated FFN activation")
         if self.num_attention_heads != self.num_key_value_heads or self.num_attention_heads < 1:
             raise ValueError("ValueGated requires full multi-head attention")
         if self.head_dim < 2 or self.head_dim % 2 or self.hidden_size != self.num_attention_heads * self.head_dim:
@@ -92,6 +96,7 @@ class ValueGatedLayer(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
         self.block = _Block(cfg, index)
+        self.geglu = cfg.ffn_activation == "gelu"
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
 
     @property
@@ -129,7 +134,7 @@ class ValueGatedLayer(nn.Module):
         y = y * gate.transpose(1, 2).unsqueeze(-1)
         x = x + b.out(y.transpose(1, 2).reshape(batch, length, width))
         gate, up = b.gate_up(b.ffn_norm(x)).chunk(2, dim=-1)
-        return x + b.down(F.silu(gate) * up), first_v
+        return x + b.down((F.gelu(gate) if self.geglu else F.silu(gate)) * up), first_v
 
 
 class ValueGatedDecoder(nn.Module):
@@ -191,7 +196,7 @@ class ValueGatedForCausalLM(PreTrainedModel, GenerationMixin):
 
 
 @torch.no_grad()
-def from_qwen3(native: Qwen3ForCausalLM) -> ValueGatedForCausalLM:
+def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGatedForCausalLM:
     """Copy the matching native matrices before applying any training readout scale."""
     if type(native) is not Qwen3ForCausalLM:
         raise TypeError("Expected a native Qwen3ForCausalLM")
@@ -208,7 +213,7 @@ def from_qwen3(native: Qwen3ForCausalLM) -> ValueGatedForCausalLM:
         rope_theta=c.rope_parameters["rope_theta"], tie_word_embeddings=c.tie_word_embeddings,
         rms_norm_eps=c.rms_norm_eps, initializer_range=c.initializer_range, attention_dropout=c.attention_dropout,
         bos_token_id=c.bos_token_id, eos_token_id=c.eos_token_id, pad_token_id=c.pad_token_id,
-        use_cache=c.use_cache, attn_implementation="sdpa")
+        use_cache=c.use_cache, attn_implementation="sdpa", ffn_activation=ffn_activation)
     embedding = native.model.embed_tokens.weight
     model = ValueGatedForCausalLM(cfg).to(device=embedding.device, dtype=embedding.dtype)
     model.generation_config = deepcopy(native.generation_config)

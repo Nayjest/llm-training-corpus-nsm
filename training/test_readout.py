@@ -77,10 +77,14 @@ class Readout(unittest.TestCase):
         path = Path(__file__).parent / "configs" / "qwen3-4xs-scale4.toml"
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            run = root / "date_qwen3-4xs-scale4_dtest_s0"
-            run.mkdir()
             old = config("-scale4")
+            old["model"]["arch_version"] = common.arch_version(old["model"]["arch"])
             old["model"].pop("logit_scale")
+            old["books"] = {"enabled": False}
+            old.setdefault("chat", {})["instruction_rate"] = 0
+            old["name"] = common.run_name(old)
+            run = root / common.run_id(old["name"], "test", 0, date="date")
+            run.mkdir()
             common.write_json(run / "run.json", {"status": "running", "config": old})
             (run / "last.pt").touch()
             with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0"]),

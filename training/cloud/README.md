@@ -46,10 +46,10 @@ The same runs fill spare space with fresh instructions once, with up to
 The agent passes the rate to the trainer and both use the same name.
 
 New config runs train with [Value + Gated Attention](../README.md#value--gated-attention)
-at every size. To reproduce the previous architecture add `legacy_qwen3: true`
+at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version, `-vg1` or `-qwen3v1` ([Decoder versions](../README.md#decoder-versions)). Resume a historical launch with its
+version, `-vg2` or `-qwen3v1` ([Decoder versions](../README.md#decoder-versions)). Resume a historical launch with its
 original revision and YAML. New defaults change what data the model sees. Explicit `backend: packed` retains historical `-packed`
 names. Old Qwen3 runs without a saved backend resume in native layout.
 
