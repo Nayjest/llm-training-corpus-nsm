@@ -412,11 +412,45 @@ class Cases(unittest.TestCase):
                     both = question[min(good.start(), bad.start()):].rstrip("?")
                     self.assertFalse(run.passed(both, expect, reject, question), (name, both))
 
-        for counts, total in ((polarity, 153), (position, 30)):
+        for counts, total in ((polarity, 454), (position, 58)):
             self.assertEqual(sum(counts.values()), total)
             for lang in {lang for lang, _ in counts}:
                 self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))
             self.assertLessEqual(abs(sum(n if first else -n for (_, first), n in counts.items())), 1)
+
+
+class SkillNotRecall(unittest.TestCase):
+    """A case that says what it generalizes cannot be passed without its text."""
+    TRAIN = "> Who told Lily to come in to work?\n< The boss.\n" * 6 + "> Who died?\n< Grandpa.\n"
+
+    def problems(self, ask: list[dict]) -> list[str]:
+        case = dict(id="x", lang="en", skill="s", subskill="s.q", form="seen", generalizes="twist",
+                    novelty="n", text="t", ask=ask)
+        return run.skill_not_recall(case, run.usual_answers(self.TRAIN), run.flat(self.TRAIN))
+
+    def test_both_answers_to_yes_no(self):
+        self.assertTrue(self.problems([{"q": "Is it?", "expect": ["no"]}, {"q": "Was it?", "expect": ["no"]}]))
+        self.assertEqual(self.problems([{"q": "Is it?", "expect": ["no"]}, {"q": "Was it?", "expect": ["yes"]}]), [])
+
+    def test_the_usual_answer_of_a_form(self):
+        boss = {"q": "Who told Paul to come in to work?", "expect": ["The boss"]}
+        self.assertTrue(self.problems([boss]))
+        self.assertEqual(self.problems([dict(boss, expect=["His mother"], reject=["the boss"])]), [])
+
+    def test_recall_of_a_question_and_its_answer(self):
+        died = {"q": "Who died?", "expect": ["Grandpa"]}
+        self.assertTrue(self.problems([died]))
+        self.assertEqual(self.problems([dict(died, expect=["Grandma"], reject=["Grandpa"])]), [])
+
+    def test_another_of_the_form_that_the_usual_answer_fails(self):
+        self.assertEqual(self.problems([{"q": "Who told Paul to come in to work?", "expect": ["The boss"]},
+                                        {"q": "Who told Kate to come in to work?", "expect": ["Her father"],
+                                         "reject": ["the boss"]}]), [])
+
+    def test_fields(self):
+        case = dict(id="x", lang="en", skill="s", generalizes="memory", text="t", ask=[])
+        problems = run.skill_not_recall(case, {}, "")
+        self.assertEqual(len(problems), 4, problems)   # subskill, form, novelty, and the kind
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v2.0.0** tests whether a small model can apply what it
+**Benchmark v3.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
 accepted form. There is no separate formatting score.
@@ -8,21 +8,21 @@ accepted form. There is no separate formatting score.
 | Language file | Cases | Checks | Skills |
 |---|---:|---:|---:|
 | German (de) | 15 | 16 | 1 |
-| English (en) | 138 | 258 | 33 |
-| Spanish (es) | 124 | 225 | 28 |
+| English (en) | 205 | 457 | 62 |
+| Spanish (es) | 190 | 424 | 57 |
 | French (fr) | 15 | 16 | 1 |
-| Polish (pl) | 124 | 229 | 28 |
-| Ukrainian (uk) | 124 | 233 | 28 |
-| All files | 540 | 977 | 34 |
+| Polish (pl) | 191 | 431 | 57 |
+| Ukrainian (uk) | 194 | 442 | 57 |
+| All files | 810 | 1786 | 62 |
 
 A **case** holds one text or conversation. Each question about it is
 a separate **check**. A case without an `ask` list gives one check.
-There are 768 explicit questions, 205 replies to a final chat turn and
-four story continuations. The 34 skills are the union across files.
+There are 1,577 explicit questions, 205 replies to a final chat turn and
+four story continuations. The 62 skills are the union across files.
 German and French cover only `thread`, so their rates describe a
 narrower set of skills.
 
-The 977 checks contain **963 distinct prompts**. Four arithmetic prompts
+The 1,786 checks contain **1,772 distinct prompts**. Four arithmetic prompts
 each appear in four language files, adding 12 checks. Two bilingual
 prompts each appear in two files, adding two more. No prompt repeats
 within a file. The file determines the language breakdown even when a
@@ -68,6 +68,12 @@ graded. Equal denominators do not make results comparable. Rerun changed
 prompts. For unchanged ones, rescore the same complete replies under one
 version and report how many checks were shared. Keep generation settings
 and chat layout consistent.
+
+Version 3.0.0 keeps every check of 2.0.0 with the same grader and adds
+809 checks in 270 cases for the packs and record types no case reached
+before (see [Skill, not recall](#skill-not-recall) and the
+[coverage proposal](../docs/proposals/bench-coverage.md)). Compare a
+2.0.0 score only with the 977 shared checks of a 3.0.0 run.
 
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.
@@ -166,25 +172,25 @@ consistent and vary the correct position across stories and languages.
 
 | Language | Yes | No | First option | Second option |
 |---|---:|---:|---:|---:|
-| English | 21 | 22 | 2 | 3 |
-| Spanish | 17 | 18 | 3 | 3 |
-| Polish | 18 | 17 | 5 | 4 |
-| Ukrainian | 20 | 20 | 5 | 5 |
-| Total | 76 | 77 | 15 | 15 |
+| English | 57 | 58 | 5 | 6 |
+| Spanish | 54 | 55 | 7 | 7 |
+| Polish | 56 | 55 | 8 | 8 |
+| Ukrainian | 60 | 59 | 9 | 8 |
+| Total | 227 | 227 | 29 | 29 |
 
-These are counts of checks by prompt language. Yes/no includes 12
+These are counts of checks by prompt language. Yes/no includes
 questions with an explanation in the reference and four that ask for
 another language. A single position or polarity should win at most half
 the time, rounded up. The unit tests check this overall and per language.
 An echo of the question or both alternatives does not count as a choice.
 
 Balance removes the advantage of always choosing one side. Uniform
-guessing still averages 50% on these 183 checks if the model identifies
+guessing still averages 50% on these 512 checks if the model identifies
 the choices and expresses them in the requested language. With no
-other answers correct that contributes 91.5 of 977 points on average.
+other answers correct that contributes 256 of 1,786 points on average.
 This is a reference for interpreting the single score. There is no
 guessing penalty. The remaining questions can also have predictable
-answers, so 91.5 is not a chance estimate for the entire benchmark.
+answers, so 256 is not a chance estimate for the entire benchmark.
 
 For symbolic tasks the requested result is sufficient. The subtraction
 and integer division cases retain their historical IDs for comparisons.
@@ -271,6 +277,36 @@ earlier topic, asking about a second object or person and correcting
 the assistant. Historical results on subsets of 44 or 60 questions
 use earlier versions of this probe.
 
+## Skill, not recall
+
+A case can pass for three reasons other than the skill it names: train
+holds its question with the same answer, the answer train usually gives
+to that form of question happens to be right, or the model always says
+"yes". The cases that name a pack or record type no case reached before
+v3.0.0 (the last section of each file) say what they generalize and
+keep rules against all three, which `--check` enforces:
+
+- `generalizes` says what is new: `transfer` (a taught skill on names
+  and wording no record has), `twist` (the scenario's usual answer is
+  wrong here: a witness who keeps silent, Grandma rather than Grandpa,
+  an even ring of gears that does not jam), `beyond` (a range train never
+  shows: 46 pebbles where train has 5 to 40, a surname it never spells)
+  or `compose` (two packs in one story). `novelty` says how, `subskill`
+  names the record's question (`game.pebbles.can_win`), and `form` says
+  whether the questions are worded as train words them (`seen`) or not
+  (`new`).
+- Its yes/no questions take both answers, so a constant "yes" fails it.
+- A question that train's most usual answer to its form would pass
+  (half or more of at least five answers), or whose question and answer
+  train holds as they are, needs another question of the same form in
+  the case that this answer fails. "Who died?" → "Grandpa" is what
+  train says; the case makes Grandma die. "Do you know where Paul
+  lives?" → "We don't know" is paired with "Do you know where Kate
+  lives?" for a Kate the text places in Riga.
+
+The score is also summed by `generalizes`: a model that passes
+`transfer` but not `twist` follows the scenarios rather than the text.
+
 ## A case
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.
@@ -335,6 +371,10 @@ neighbour`, with `ask the neighbour for some` in `expect`.
 - every name in `related` is a scenario or record type of that
   language's datasets (`stats.json`), so a case does not point at
   something train no longer has.
+- a case with `generalizes` has `subskill`, `form` and `novelty`, both
+  answers among its yes/no questions, and no question that train's usual
+  answer passes without a question of the same form that it fails (see
+  [Skill, not recall](#skill-not-recall)).
 
 It checks against `datasets/`. A model trained on a corpus built
 another way (`python -m nsm --n …`) may have read other texts. After a

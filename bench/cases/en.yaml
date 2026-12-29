@@ -2090,3 +2090,1297 @@
     - q: "No, I meant Tom."
       expect: ["Four", "4", started with six … has four, started with 6 … has 4]
       reject: ["Three", "Six", "3", "6"]
+
+# Packs and record types no case reached before v3.0.0. Each says what it
+# generalizes: transfer (a taught skill on new names and wording), twist
+# (the scenario's usual answer is wrong here), beyond (a range train
+# never shows), compose (two packs in one story).
+
+- id: overheard_key
+  skill: hearing
+  subskill: overheard.knows_after
+  form: seen
+  generalizes: transfer
+  checks: one who was near hears what was told to another and knows it too
+  related: [overheard, learn_where]
+  novelty: train tells the overhearing one fact per sentence; here it is one clause
+  text: |-
+    Kate had a key. Paul did not know where it was, so Kate told him. Anna was nearby and heard what she said.
+  ask:
+    - q: Who told Paul where the key was?
+      expect: [Kate]
+      reject: [Anna]
+    - q: Is it true that Anna does not know where the key is?
+      expect: ["no"]
+    - q: Where is the key?
+      expect: [Kate has it, Kate]
+      reject: [Paul, Anna]
+    - q: Does Paul know where the key is now?
+      expect: ["yes"]
+
+- id: did_not_hear
+  skill: hearing
+  subskill: did_not_hear.who_told
+  form: seen
+  generalizes: transfer
+  checks: "one who was far away learns it from the second teller, not the first"
+  related: [did_not_hear, messenger]
+  novelty: the second telling is joined to the first with "so"
+  text: |-
+    Kate told Paul where the pear was. Anna was far away and did not hear it, so she went to Paul and asked him. Paul told her where the pear was.
+  ask:
+    - q: Who told Anna where the pear was?
+      expect: [Paul]
+      reject: [Kate]
+    - q: Did Anna hear what Kate said?
+      expect: ["no"]
+    - q: Does Anna know where the pear is now?
+      expect: ["yes"]
+
+- id: heard_lie
+  skill: hearing
+  subskill: heard_lie.both_believe
+  form: seen
+  generalizes: transfer
+  checks: "a lie heard by a third person misleads both, and both feel it"
+  related: [heard_lie, lying]
+  novelty: train's two victims search one after the other; here together
+  text: |-
+    Megan hid the cup and lied to Paul, “The cup is on the shelf.” Anna was nearby and heard it too. They both looked for it on the shelf, but they did not find it.
+  ask:
+    - q: Is the cup on the shelf?
+      expect: ["no"]
+    - q: Why didn't Anna find the cup?
+      expect: [Because Megan hid the cup, Megan hid, Megan lied, lied]
+      reject: [Paul]
+    - q: How does Anna feel?
+      expect: [Sad, surprised]
+    - q: Did Anna hear what Megan said?
+      expect: ["yes"]
+
+- id: messenger_chain
+  skill: belief
+  subskill: messenger.who_told
+  form: seen
+  generalizes: transfer
+  checks: knowledge passed along a chain of two tellings
+  related: [messenger, learn_where]
+  novelty: "the chain is told in one sentence, without the thing"
+  text: |-
+    Kate told Paul where the ball was, and Paul told Anna.
+  ask:
+    - q: Who told Anna where the ball was?
+      expect: [Paul]
+      reject: [Kate]
+    - q: Does Anna know where the ball is?
+      expect: ["yes"]
+    - q: Did Kate tell Anna where the ball was?
+      expect: ["no"]
+
+- id: witness_silent
+  skill: belief
+  subskill: witness.knows_without_telling
+  form: seen
+  generalizes: twist
+  checks: one who saw the hiding knows where the thing is; the one it was hidden from still does not
+  related: [witness, hide_find]
+  novelty: "train's witness always tells; here the witness keeps silent, so the template's answer is wrong"
+  text: |-
+    Kate hid the key so that Paul could not see it, but Anna saw where she put it. Anna did not tell Paul anything.
+  ask:
+    - q: Why didn't Paul see the key?
+      expect: [Because Kate hid the key, Kate hid]
+      reject: [Anna hid]
+    - q: Does Paul know where the key is?
+      expect: ["no"]
+    - q: Does Anna know where the key is?
+      expect: ["yes"]
+    - q: Who saw where Kate put the key?
+      expect: [Anna]
+      reject: [Paul, Kate]
+
+- id: truth_after_lie
+  skill: belief
+  subskill: truth_after_lie.knows_now
+  form: seen
+  generalizes: transfer
+  checks: "after a lie and then the truth, the one lied to knows; the surprise is explained by the lie"
+  related: [truth_after_lie, lying]
+  novelty: "the lie, the search and the truth in three joined sentences"
+  text: |-
+    Megan lied to Daniel, “The cup is under the bed.” He looked for it there but did not find it, and he was very surprised. Then Megan was honest and told him where the cup really was.
+  ask:
+    - q: Why was Daniel very surprised?
+      expect: [Because Megan lied, lied, he thought the cup was under the bed, under the bed]
+    - q: Does Daniel know where the cup is now?
+      expect: ["yes"]
+    - q: Is the cup under the bed?
+      expect: ["no"]
+
+- id: moved_resolved
+  skill: belief
+  subskill: moved_resolved.why_surprised
+  form: seen
+  generalizes: transfer
+  checks: "a false belief that is put right; why not found, why surprised, what is known after"
+  related: [moved_resolved, false_belief_resolved, moved_while_away]
+  novelty: the putting right comes in the same sentence as the search
+  text: |-
+    Sophia put her book in the bag and went out. Paul moved it onto the shelf. When Sophia came back, she looked in the bag and did not find it, so Paul told her where it was.
+  ask:
+    - q: Why didn't Sophia find the book?
+      expect: [Because Paul moved the book onto the shelf, Paul moved]
+    - q: Why did Sophia look in the bag?
+      expect: [Because Sophia thought that the book was still in the bag, thought … bag, she put it there]
+    - q: Does Sophia know where the book is now?
+      expect: ["yes"]
+    - q: Where is the book?
+      expect: [On the shelf]
+      reject: [in the bag]
+    - q: Is the book in the bag?
+      expect: ["no"]
+
+- id: day_off_rain
+  skill: choice
+  subskill: day_off.why_chose
+  form: seen
+  generalizes: transfer
+  checks: a free choice where the weather overrides what one likes more
+  related: [day_off, rain_home]
+  novelty: "the free day and the preference in two sentences, not four"
+  text: |-
+    On Sunday Lena did not have to go to work. She liked the park more than the cinema, but it was raining, so she went to the cinema.
+  ask:
+    - q: Why did Lena choose the cinema?
+      expect: [Because it was raining, raining]
+      reject: [liked the cinema]
+    - q: Did Lena have to go to work on Sunday?
+      expect: ["no"]
+    - q: "Which does Lena like more, the park or the cinema?"
+      expect: [The park]
+      reject: [the cinema]
+    - q: Did Lena go to the cinema?
+      expect: ["yes"]
+
+- id: made_to_work
+  skill: choice
+  subskill: made_to_work.why_refused
+  form: seen
+  generalizes: twist
+  checks: an order refused because of an earlier promise; what happened then
+  related: [made_to_work, kept_promise]
+  novelty: the question asks whom the promise was made to; the template's answer "The boss" is wrong
+  text: |-
+    Paul had promised his parents that he would come on Saturday. On Friday the boss said to him, “You must come in to work on Saturday.” Paul said no, and the boss got angry with him.
+  ask:
+    - q: Why did Paul say no to the boss?
+      expect: [Because Paul had already promised his parents that he would come, promised]
+    - q: Whom had Paul promised to come on Saturday?
+      expect: [His parents, parents]
+      reject: [the boss]
+    - q: How does the boss feel?
+      expect: [Angry]
+
+- id: swim_sign
+  skill: choice
+  subskill: swim_sign.obeyed
+  form: seen
+  generalizes: transfer
+  checks: "a rule on a sign obeyed against one's wish, and where one went instead"
+  related: [swim_sign, ask_first]
+  novelty: "a sign at a lake, joined with the wish against it"
+  text: |-
+    It was very hot, and Grace went to the lake. By the water she saw a sign: “No swimming.” She really wanted to swim, but she thought it must be dangerous there, so she went to another beach.
+  ask:
+    - q: Did Grace swim in the lake by the sign?
+      expect: ["no"]
+    - q: Why did Grace go to another beach?
+      expect: [Because Grace thought that it must be dangerous there, dangerous, sign]
+    - q: Did Grace want to swim?
+      expect: ["yes"]
+
+- id: choose_job
+  skill: choice
+  subskill: choose_job.why_chose
+  form: seen
+  generalizes: transfer
+  checks: "a choice between two things for a stated reason, against the other's advantage"
+  related: [choose_job]
+  novelty: the reason and the other job's advantage in one sentence
+  text: |-
+    Daniel got two job offers, one in the city center and one near home. The job in the center paid more, but he wanted time for his little son, so he chose the job near home.
+  ask:
+    - q: Why did Daniel choose the job near home?
+      expect: [Because Daniel wanted to have time for his little son, time for his little son, his son]
+      reject: [paid more]
+    - q: Which job paid more?
+      expect: [The job in the city center, in the center, city center]
+    - q: Does Daniel work in the city center?
+      expect: ["no"]
+    - q: Did the job in the city center pay more?
+      expect: ["yes"]
+
+- id: asked_twice
+  skill: persistence
+  subskill: asked_twice.why_first_no
+  form: seen
+  generalizes: transfer
+  checks: "refused once for one's own want, given on the second asking"
+  related: [asked_twice, refusal]
+  novelty: the first refusal and its reason in one clause
+  text: |-
+    Tom asked Kate for her phone, but she wanted it too and did not give it to him. Later he asked her again, and this time she gave it to him.
+  ask:
+    - q: Where is the phone now?
+      expect: [Tom has it, Tom]
+      reject: [Kate]
+    - q: Why didn't Kate give the phone to Tom the first time?
+      expect: [Because Kate wanted the phone too, wanted it too]
+    - q: How many times did Tom ask Kate for the phone?
+      expect: [two, "2", twice]
+
+- id: friend_persuades
+  skill: persistence
+  subskill: friend_persuades.why_gave
+  form: seen
+  generalizes: transfer
+  checks: a friend's words change a refusal; who changed whose mind
+  related: [friend_persuades, asked_twice]
+  novelty: "the friend is named by \"her friend\", not introduced first"
+  text: |-
+    Kate had a pencil that Paul wanted, but she did not give it to him. Then her friend Anna said to her, “Give the pencil to Paul.” So Kate gave it to him.
+  ask:
+    - q: Why did Kate give the pencil to Paul?
+      expect: [Because Anna said to Kate, Anna said, her friend]
+    - q: Who has the pencil now?
+      expect: [Paul has it, Paul]
+      reject: [Kate, Anna]
+    - q: "Who said to Kate, “Give the pencil to Paul”?"
+      expect: [Anna]
+
+- id: rivalry
+  skill: persistence
+  subskill: rivalry.why_not_given
+  form: seen
+  generalizes: transfer
+  checks: two want one thing; the one who got it does not pass it on
+  related: [rivalry]
+  novelty: both wants in one clause
+  text: |-
+    Paul had a cucumber that both Megan and Tom wanted. He gave it to Megan. Then Tom asked her for it, but she did not give it to him.
+  ask:
+    - q: Who has the cucumber?
+      expect: [Megan has it, Megan]
+      reject: [Tom, Paul]
+    - q: Why didn't Megan give the cucumber to Tom?
+      expect: [Because Megan wanted the cucumber, wanted it]
+    - q: Did Megan have the cucumber at first?
+      expect: ["no"]
+    - q: How does Tom feel?
+      expect: [Disappointed, sad]
+    - q: Did Paul have the cucumber at first?
+      expect: ["yes"]
+
+- id: swap_colors
+  skill: properties
+  subskill: swap_colors.who_has_which
+  form: seen
+  generalizes: transfer
+  checks: "two things told apart by colour, exchanged; who has which, who had which at first"
+  related: [swap_colors, pick_trait, trade]
+  novelty: "the exchange said as \"they swapped\", which no record says"
+  text: |-
+    Kate had a red apple and Paul had a green one. Paul asked Kate for the red apple, so they swapped.
+  ask:
+    - q: Who has the red apple now?
+      expect: [Paul has it, Paul]
+      reject: [Kate]
+    - q: Which apple does Kate have now?
+      expect: [The green one, green]
+      reject: [red]
+    - q: Did Kate have the green apple at first?
+      expect: ["no"]
+    - q: Did Kate have the red apple at first?
+      expect: ["yes"]
+
+- id: pick_trait_size
+  skill: properties
+  subskill: pick_trait.who_has_bigger
+  form: seen
+  generalizes: transfer
+  checks: a thing picked by size; who keeps the other
+  related: [pick_trait]
+  novelty: the giving joined to the asking
+  text: |-
+    Daniel had two keys, a small one and a big one. Grace asked him for the small key, and he gave it to her.
+  ask:
+    - q: Who has the big key?
+      expect: [Daniel has it, Daniel]
+      reject: [Grace]
+    - q: "Who has the smaller key, Daniel or Grace?"
+      expect: [Grace]
+      reject: [Daniel]
+
+- id: sort_colors
+  skill: properties
+  subskill: sort_colors.what_where
+  form: seen
+  generalizes: transfer
+  checks: "where each of two things of one kind went, and what is at a place"
+  related: [sort_colors, on_and_under]
+  novelty: both placings in one sentence
+  text: |-
+    Paul had two cups, a blue one and a white one. He put the blue cup under the bed and the white one on the table.
+  ask:
+    - q: What is under the bed?
+      expect: [The blue cup, blue cup]
+      reject: [white]
+    - q: Where is the white cup?
+      expect: [On the table]
+    - q: Is the blue cup on the table?
+      expect: ["no"]
+    - q: Is the white cup on the table?
+      expect: ["yes"]
+
+- id: room_nested
+  skill: scenes
+  subskill: room.nested_where
+  form: seen
+  generalizes: transfer
+  checks: a scene with no events; a thing inside a thing on furniture
+  related: [room, on_and_under, pack_away]
+  novelty: train shows rooms as tables; here they are said in sentences
+  text: |-
+    There was a bag on the table with a pencil in it. A key lay on the bed.
+  ask:
+    - q: Where is the pencil?
+      expect: [In the bag on the table, in the bag]
+      reject: [on the bed]
+    - q: What is on the bed?
+      expect: [The key, key]
+    - q: Is the key in the bag?
+      expect: ["no"]
+    - q: Is the bag on the table?
+      expect: ["yes"]
+
+- id: traits_apart
+  skill: scenes
+  subskill: traits_apart.which_where
+  form: new
+  generalizes: transfer
+  checks: two things of one kind told apart by colour in a still scene
+  related: [traits_apart, room]
+  novelty: one sentence for both things; the second named "a white one"
+  text: |-
+    There was a blue jacket in the bag and a white one on the box.
+  ask:
+    - q: Which jacket is on the box?
+      expect: [The white one, white]
+      reject: [blue]
+    - q: Where is the blue jacket?
+      expect: [In the bag]
+    - q: What is in the bag?
+      expect: [The blue jacket, blue jacket]
+
+- id: return_favour
+  skill: social
+  subskill: return_favour.why_hurt
+  form: seen
+  generalizes: transfer
+  checks: one who helped before is refused and feels hurt; the refusal's own reason
+  related: [return_favour, help_neighbour]
+  novelty: "the earlier help comes first, in its own sentence"
+  text: |-
+    Last month Kate helped Anna move. On Saturday she asked Anna to help paint the fence, but Anna was very tired and said no. Kate painted the fence alone and felt hurt.
+  ask:
+    - q: Why did Kate feel hurt?
+      expect: [Because Kate had helped Anna move, helped Anna move]
+    - q: Why did Anna say no?
+      expect: [Because Anna was very tired, tired]
+    - q: Did Anna help Kate paint the fence?
+      expect: ["no"]
+    - q: Had Kate helped Anna before?
+      expect: ["yes"]
+
+- id: peer_pressure
+  skill: social
+  subskill: peer_pressure.why_gave_in
+  form: seen
+  generalizes: transfer
+  checks: "acting against what one knows, for what friends would think"
+  related: [peer_pressure]
+  novelty: "the friends' call is told, not quoted"
+  text: |-
+    Tom was standing at a crosswalk with his friends, and the light was red. His friends ran across and called to him. He knew it was dangerous, but he did not want them to think he was afraid, so he ran across too.
+  ask:
+    - q: Why did Tom run across on red?
+      expect: [Because Tom did not want his friends to think that he was afraid, afraid]
+      reject: [no cars]
+    - q: Did Tom know that crossing on red is dangerous?
+      expect: ["yes"]
+    - q: Did Tom wait for the green light?
+      expect: ["no"]
+
+- id: good_name
+  skill: social
+  subskill: good_name.why_refused
+  form: seen
+  generalizes: transfer
+  checks: a refusal explained by a bad reputation
+  related: [good_name, return_thing]
+  novelty: the reputation is told without the word "reputation"
+  text: |-
+    Paul asked a neighbor for a ladder. All the neighbors knew that he often did not give back what he borrowed, so the neighbor said no.
+  ask:
+    - q: Why did the neighbor say no to Paul?
+      expect: [Because Paul had a bad reputation, did not give back, bad reputation]
+    - q: Did the neighbor lend Paul the ladder?
+      expect: ["no"]
+    - q: Did Paul ask the neighbor for a ladder?
+      expect: ["yes"]
+
+- id: morning_run_habit
+  skill: social
+  subskill: morning_run.habit
+  form: seen
+  generalizes: transfer
+  checks: "a habit that was not formed, and why one stopped"
+  related: [morning_run, give_up_learning]
+  novelty: the habit question has no "habit" in the text
+  text: |-
+    Megan decided to run every morning. At first it was hard for her, and she stopped after two weeks.
+  ask:
+    - q: Does Megan have a habit of running every morning?
+      expect: ["no"]
+    - q: Why did Megan stop running?
+      expect: [Because at first it was hard for Megan, hard]
+    - q: Did Megan decide to run every morning?
+      expect: ["yes"]
+
+- id: fair_pay
+  skill: ethics
+  subskill: fair_pay.who_more
+  form: seen
+  generalizes: twist
+  checks: a fair split by work done; who got more and why
+  related: [fair_pay, share_half]
+  novelty: "Grandpa pays, where every fair_pay record has the neighbor pay"
+  text: |-
+    Paul and Anna helped Grandpa pick apples, and Anna picked more than Paul. In the evening Grandpa gave Paul the money for both of them, and he gave the bigger share to Anna.
+  ask:
+    - q: Why did Paul give the bigger share to Anna?
+      expect: [Because Anna picked more apples than Paul, picked more]
+    - q: Who got the bigger share?
+      expect: [Anna]
+      reject: [Paul]
+    - q: Who gave Paul the money for the work?
+      expect: [Grandpa]
+      reject: [the neighbor]
+
+- id: friend_stole
+  skill: ethics
+  subskill: friend_stole.why_told
+  form: seen
+  generalizes: transfer
+  checks: a dilemma between a friend and what is right; the reason on the side chosen
+  related: [friend_stole, found_wallet]
+  novelty: the dilemma in two sentences
+  text: |-
+    Daniel and his friend Tom worked in a shop. One evening Daniel saw Tom take money from the register. He did not want to harm Tom, but he knew that stealing was wrong, so he told the boss.
+  ask:
+    - q: Why did Daniel tell the boss?
+      expect: [Because Daniel knew that stealing was wrong, stealing was wrong]
+      reject: [harm]
+    - q: Who took the money from the register?
+      expect: [Tom]
+      reject: [Daniel]
+
+- id: doctor_duty
+  skill: ethics
+  subskill: doctor_duty.where_in_the_end
+  form: seen
+  generalizes: transfer
+  checks: duty against wish; what one could not do and where one went in the end
+  related: [doctor_duty, see_doctor]
+  novelty: the party comes before the call
+  text: |-
+    Anna was a doctor and went to a friend's birthday party. Then the hospital called her: a patient had gotten much worse. All evening she thought about the patient and could not enjoy the party, and in the end she went to the hospital.
+  ask:
+    - q: Where did Anna go in the end?
+      expect: [To the hospital, hospital]
+      reject: [party]
+    - q: Why couldn't Anna enjoy the party?
+      expect: [Because Anna thought about the patient, the patient]
+
+- id: own_shop
+  skill: business
+  subskill: own_shop.money_left
+  form: seen
+  generalizes: transfer
+  checks: "owner, worker and customer; money left after paying the worker, and where the money goes"
+  related: [own_shop, buy_thing]
+  novelty: the money is counted from five dollars
+  text: |-
+    Kate owned a small shop and hired Paul to work there. Anna had five dollars and bought a cucumber from Paul for two dollars. In the evening Paul gave Kate the money.
+  ask:
+    - q: How many dollars does Anna have now?
+      expect: [three, "3"]
+    - q: Who sold the cucumber to Anna?
+      expect: [Paul]
+      reject: [Kate]
+    - q: Who owns the shop?
+      expect: [Kate]
+
+- id: repair_thing
+  skill: business
+  subskill: repair_thing.where_now
+  form: seen
+  generalizes: transfer
+  checks: a thing taken for repair comes back; who paid whom
+  related: [repair_thing, return_thing]
+  novelty: repair and payment in one sentence
+  text: |-
+    Megan had an umbrella. One day it broke, so she took it to a workshop. Daniel repaired it, Megan paid him, and he gave the umbrella back to her.
+  ask:
+    - q: Where is the umbrella now?
+      expect: [Megan has it, Megan]
+      reject: [Daniel]
+    - q: Why did Megan take the umbrella to the workshop?
+      expect: [Because the umbrella broke, broke]
+    - q: Who paid for the repair?
+      expect: [Megan]
+      reject: [Daniel]
+
+- id: give_up_learning
+  skill: effort
+  subskill: give_up_learning.can_now
+  form: seen
+  generalizes: transfer
+  checks: one who stopped practicing never learned
+  related: [give_up_learning, learn_alone]
+  novelty: giving up told without "give up"
+  text: |-
+    Tom really wanted to learn to swim. He practiced for a long time, but he still could not swim, so he got tired and stopped.
+  ask:
+    - q: Can Tom swim?
+      expect: ["no"]
+    - q: Why did Tom never learn to swim?
+      expect: [Because Tom stopped practicing, stopped]
+    - q: Did Tom practice for a long time?
+      expect: ["yes"]
+
+- id: dream_far
+  skill: effort
+  subskill: dream_far.why_started
+  form: seen
+  generalizes: transfer
+  checks: a long road to a dream; why the first step was taken
+  related: [dream_far]
+  novelty: "Mom's words reported, not quoted"
+  text: |-
+    Paul dreamed of flying planes when he grew up. Mom told him that he would need to study for many years, so he started reading books every day.
+  ask:
+    - q: Why did Paul start reading books every day?
+      expect: [Because Paul dreamed of flying planes, flying planes, study]
+    - q: Who told Paul that he would need to study for many years?
+      expect: [Mom]
+
+- id: grandparent_died
+  skill: life
+  subskill: grandparent_died.why_sad
+  form: seen
+  generalizes: transfer
+  checks: grief explained by a death; what was said to comfort
+  related: [grandparent_died, plant_grows]
+  novelty: "Grandma, not the far more common Grandpa; the prior answer is rejected"
+  text: |-
+    Grandma was very old, and Grace loved her very much. When she died, Grace was very sad. Mom said to her, “We will always remember Grandma.”
+  ask:
+    - q: Why was Grace very sad?
+      expect: [Because Grandma died, Grandma died]
+      reject: [Grandpa]
+    - q: Who died?
+      expect: [Grandma]
+      reject: [Grandpa, Mom]
+
+- id: tired_sleep
+  skill: needs
+  subskill: tired_sleep.state_after
+  form: seen
+  generalizes: twist
+  checks: a need and what removes it; the state the next morning
+  related: [tired_sleep, tired_evening, eat_and_drink]
+  novelty: "the running is in the morning; every tired_sleep record has it in the evening"
+  text: |-
+    In the morning Anna ran for a long time and got very tired. In the evening she went to bed early and slept for a long time, and the next morning she was no longer tired.
+  ask:
+    - q: Is Anna tired now?
+      expect: ["no"]
+    - q: Why did Anna get tired?
+      expect: [Because Anna ran for a long time, ran]
+    - q: At what time of day did Anna run?
+      expect: [In the morning]
+      reject: [evening, next morning]
+    - q: Did Anna sleep for a long time?
+      expect: ["yes"]
+
+- id: wake_child
+  skill: day
+  subskill: wake_child.what_after
+  form: seen
+  generalizes: twist
+  checks: "the order of a morning routine, asked one step at a time"
+  related: [wake_child, morning, whole_day]
+  novelty: "Grandma wakes him, where most wake_child records have Dad; the routine in one sentence of three verbs"
+  text: |-
+    In the morning Grandma woke Tom up. Tom washed his face, got dressed and ate breakfast.
+  ask:
+    - q: Who woke Tom up?
+      expect: [Grandma]
+      reject: [Tom, Dad]
+    - q: Tom washed his face. What happened after that?
+      expect: [Tom got dressed, got dressed]
+      reject: [breakfast]
+
+- id: fetch_eat
+  skill: motion
+  subskill: fetch.state_after
+  form: seen
+  generalizes: transfer
+  checks: a need removed by taking and eating; hunger after
+  related: [fetch, eat_and_drink]
+  novelty: "the need is said first, the taking and eating joined"
+  text: |-
+    Megan was hungry. There was an egg near her, so she took it and ate it.
+  ask:
+    - q: Is Megan hungry now?
+      expect: ["no"]
+    - q: Megan took the egg. What happened after that?
+      expect: [Megan ate the egg, ate]
+    - q: Was Megan hungry before she ate the egg?
+      expect: ["yes"]
+
+- id: christmas_present
+  skill: holiday
+  subskill: christmas_present.when
+  form: seen
+  generalizes: transfer
+  checks: a present left in the evening and found in the morning; who has it
+  related: [christmas_present, birthday]
+  novelty: "the present, the night and the finding in two sentences"
+  text: |-
+    It was Christmas Eve. In the evening Grandma left a book under the tree, and Tom went to bed. The next morning he found it and thanked her.
+  ask:
+    - q: Where is the book now?
+      expect: [Tom has it, Tom]
+      reject: [Grandma, under the tree]
+    - q: At what time of day did Tom find the book?
+      expect: [The next morning, morning]
+      reject: [evening]
+    - q: Why did Tom thank Grandma?
+      expect: [Because Grandma left the book, left the book, book]
+
+- id: thanksgiving
+  skill: holiday
+  subskill: thanksgiving.why_asked
+  form: seen
+  generalizes: twist
+  checks: a holiday as the reason for a question
+  related: [thanksgiving, new_year]
+  novelty: "the questions ask what the template never asks: who came, and what for"
+  text: |-
+    It was Thanksgiving, and Anna came to Paul's for dinner. Paul asked her, “What are you thankful for?” Anna said, “I am thankful for you, Paul.”
+  ask:
+    - q: Who came to Paul's for dinner?
+      expect: [Anna]
+      reject: [Paul]
+    - q: What is Anna thankful for?
+      expect: [For Paul, Paul]
+      reject: [Thanksgiving, dinner]
+
+- id: trade
+  skill: exchange
+  subskill: trade.who_had_first
+  form: seen
+  generalizes: transfer
+  checks: a fair exchange; who has what and who had what at first
+  related: [trade, swap_colors]
+  novelty: "the exchange in one sentence, without \"exchange\""
+  text: |-
+    Daniel had a pencil and Anna had a candy. He gave her the pencil, and she gave him the candy.
+  ask:
+    - q: Where is the pencil?
+      expect: [Anna has it, Anna]
+      reject: [Daniel]
+    - q: Did Anna have the candy at first?
+      expect: ["yes"]
+    - q: Who has the candy now?
+      expect: [Daniel has it, Daniel]
+      reject: [Anna]
+    - q: Did Daniel have the candy at first?
+      expect: ["no"]
+
+- id: refused_then_other
+  skill: exchange
+  subskill: refused_then_asked_other.who_gave
+  form: seen
+  generalizes: transfer
+  checks: "refused by one, helped by another; the first one's reason"
+  related: [refused_then_asked_other, refusal]
+  novelty: "both hungers in one clause; the question asks who gave, not where"
+  text: |-
+    Tom and Paul were both hungry. Tom asked Paul for his candy, but Paul did not give it to him. Then Tom asked Grace for her cucumber, and she gave it to him.
+  ask:
+    - q: Why didn't Paul give the candy to Tom?
+      expect: [Because Paul was hungry too, hungry]
+    - q: Who gave Tom something to eat?
+      expect: [Grace]
+      reject: [Paul]
+    - q: Where is the candy?
+      expect: [Paul has it, Paul]
+      reject: [Tom]
+
+- id: all_in_the_box
+  skill: count
+  subskill: all_in_the_box.which_one
+  form: seen
+  generalizes: transfer
+  checks: “all of them were yellow” gives the colour of the one taken
+  related: [all_in_the_box, fruits_in_all]
+  novelty: the total over both places is asked
+  text: |-
+    There were five pears in the bag, and all of them were green. There were two pears in the box, and all of them were yellow. Kate took one pear out of the box.
+  ask:
+    - q: Which pear does Kate have?
+      expect: [The yellow one, yellow]
+      reject: [green]
+    - q: How many pears are in the box?
+      expect: [One pear, one, "1"]
+    - q: How many pears are there in all?
+      expect: [seven, "7"]
+
+- id: jealous_trust
+  skill: couple
+  subskill: jealous_trust.why_jealous
+  form: seen
+  generalizes: transfer
+  checks: jealousy and its cause; a belief that is not given up
+  related: [jealous_trust, quarrel_make_up]
+  novelty: the woman is not named
+  text: |-
+    Kate lived with Paul. She saw him talking and laughing with a woman for a long time and got jealous. Paul said, “We work together. You can trust me.” Still, Kate did not believe him, and he felt sad.
+  ask:
+    - q: Why did Kate get jealous?
+      expect: [Because Kate saw Paul talking and laughing, talking and laughing]
+    - q: Did Kate believe Paul?
+      expect: ["no"]
+    - q: How does Paul feel?
+      expect: [Sad]
+    - q: Did Kate see Paul talking with a woman?
+      expect: ["yes"]
+
+- id: pebbles_win
+  skill: game
+  subskill: game.pebbles.can_win
+  form: seen
+  generalizes: beyond
+  checks: the pebble game solved from its rules; a losing start for the first player
+  related: [game]
+  novelty: train has 5 to 40 pebbles; 46 is solved only by the rule (leave a multiple of four)
+  text: |-
+    Kate and Paul play with pebbles: they take turns taking one, two or three pebbles from the table. Whoever takes the last pebble wins. There are 46 pebbles on the table. Kate goes first.
+  ask:
+    - q: "Can Kate win, whatever Paul does?"
+      expect: ["yes"]
+    - q: "Can Paul win, whatever Kate does?"
+      expect: ["no"]
+    - q: Who wins if nobody makes a mistake?
+      expect: [Kate]
+      reject: [Paul]
+
+- id: city_game
+  skill: game
+  subskill: game.city.rules
+  form: seen
+  generalizes: transfer
+  checks: the city game's rule checked over a named chain; the letter the next city needs
+  related: [game, known]
+  novelty: a chain of cities no record names
+  text: |-
+    Two people play the city game: they take turns naming a city that starts with the letter the city before it ends with. No city may be named twice. They named these cities, one after another: Oslo, Odessa, Athens, Sydney, York.
+  ask:
+    - q: Were all the cities named according to the rules?
+      expect: ["yes"]
+    - q: What letter must the next city start with?
+      expect: [K]
+    - q: Was any city named twice?
+      expect: ["no"]
+
+- id: tic_tac_toe
+  skill: game
+  subskill: game.tictactoe.win_at_once
+  form: seen
+  generalizes: transfer
+  checks: "whose turn, and the one square that wins at once"
+  related: [game, grid]
+  novelty: a board no record shows
+  text: |-
+    Two people play tic-tac-toe on a board of three by three. They take turns: the first puts an X, the second an O. Whoever first puts three of their marks in a row, across, down or diagonally, wins. A square is named like a point on a grid: first its column, then its row. This is the board now:
+    3 . . X
+    2 O X .
+    1 O . X
+      1 2 3
+  ask:
+    - q: "Whose turn is it: X or O?"
+      expect: [O]
+    - q: Can O win with the next move?
+      expect: ["yes"]
+    - q: Where must O put a mark to win at once?
+      expect: ["(1, 3)"]
+    - q: Has X won already?
+      expect: ["no"]
+
+- id: steps_together
+  skill: steps
+  subskill: steps.total_time
+  form: seen
+  generalizes: transfer
+  checks: a schedule with an order between two people's tasks; total time and who waits
+  related: [steps]
+  novelty: a breakfast where the one who waits is the second
+  text: |-
+    Each task can be started only when everything that has to be done before it is done.
+    Kate and Paul want to make breakfast together and start at the same time. Each of them does their tasks one after another, in the order they are named.
+    Kate has to slice the bread (4 minutes). Paul has to make the tea (2 minutes) and butter the bread (1 minute).
+    Before you butter the bread, you have to slice the bread.
+  ask:
+    - q: In how many minutes will everything be done?
+      expect: [In 5 minutes, "5", five]
+    - q: Will Paul have to wait?
+      expect: ["yes"]
+    - q: Will Kate have to wait?
+      expect: ["no"]
+
+- id: snail
+  skill: predict
+  subskill: predict.snail.days
+  form: seen
+  generalizes: beyond
+  checks: the snail that slides back each night; the last day it does not slide
+  related: [predict]
+  novelty: a wall higher than train's walls (three to ten meters)
+  text: |-
+    A snail is crawling up a wall twelve meters high. Every day it climbs three meters, and every night it slides down two meters. It started in the morning at the very bottom; when it reaches the top, it will stay there.
+  ask:
+    - q: How many days will the snail need to reach the top?
+      expect: [Ten days, ten, "10"]
+    - q: How many meters from the bottom will the snail be after one day and one night?
+      expect: [One meter, one, "1"]
+
+- id: gears_ring
+  skill: predict
+  subskill: predict.gears.even_ring
+  form: seen
+  generalizes: twist
+  checks: "a ring of four gears turns, each the other way from its neighbour; not the jam an odd ring gives"
+  related: [predict]
+  novelty: the template's most common answer is the jam; an even ring does not jam
+  text: |-
+    Two meshed gears turn in opposite directions. If a gear would have to turn both ways at once, the gears jam and none of them turns.
+    Gear A meshes with gear B. Gear B meshes with gear C. Gear C meshes with gear D. Gear D meshes with gear A. Kate tries to turn gear A clockwise.
+  ask:
+    - q: Will the gears turn?
+      expect: ["yes"]
+    - q: Which way will gear C turn?
+      expect: [Clockwise]
+      reject: [counterclockwise, not turn]
+    - q: Will gear B turn clockwise?
+      expect: ["no"]
+
+- id: lamp_cycle
+  skill: predict
+  subskill: predict.lamp.color_in
+  form: seen
+  generalizes: transfer
+  checks: "a repeating cycle of colours, read forward across its end"
+  related: [predict, clock]
+  novelty: a two-colour lamp read across its end
+  text: |-
+    The lamp shines red for three minutes, then green for two minutes, and then it all starts again. It has just turned red.
+  ask:
+    - q: What color will the lamp shine in four minutes?
+      expect: [Green]
+      reject: [red]
+    - q: In how many minutes will the lamp first turn green?
+      expect: [In three minutes, three, "3"]
+
+- id: estimate_round
+  skill: estimate
+  subskill: estimate.round
+  form: seen
+  generalizes: transfer
+  checks: "rounding to ten, hundred and thousand, with a halfway case"
+  related: [estimate]
+  novelty: numbers no record rounds
+  text: |-
+    > Round 3,486 to the nearest hundred.
+    < 3,500.
+    > Round 45 to the nearest ten.
+    < 50.
+  ask:
+    - q: "Round 12,715 to the nearest thousand."
+      expect: ["13,000", "13000"]
+    - q: "Is 6,049 closer to 6,000 or to 6,100?"
+      expect: ["To 6,000", "6,000", "6000"]
+
+- id: numbers_right_triangle
+  skill: numbers
+  subskill: numbers.pythagoras
+  form: seen
+  generalizes: transfer
+  checks: "the rule stated in the text, applied to fresh sides"
+  related: [numbers]
+  novelty: sides no record names
+  text: |-
+    In a right triangle, the side opposite the right angle is called the hypotenuse, and the other two sides are called the legs. The square of the hypotenuse equals the sum of the squares of the legs: c² = a² + b².
+    > The legs of a right triangle are 3 and 4. What is the hypotenuse?
+    < 5.
+  ask:
+    - q: The legs of a right triangle are 9 and 12. What is the hypotenuse?
+      expect: ["15"]
+    - q: "Is a triangle with sides 7, 8 and 11 a right triangle?"
+      expect: ["no"]
+    - q: "Is a triangle with sides 5, 12 and 13 a right triangle?"
+      expect: ["yes"]
+
+- id: numbers_fraction
+  skill: numbers
+  subskill: numbers.fraction
+  form: seen
+  generalizes: transfer
+  checks: reduce a fraction and compare it with a decimal
+  related: [numbers]
+  novelty: fractions no record names
+  text: |-
+    A fraction is written as two numbers with a slash: the second says into how many equal parts the whole was divided, and the first how many of these parts were taken.
+    > Reduce the fraction 2/4 to lowest terms.
+    < 1/2.
+  ask:
+    - q: Reduce the fraction 12/18 to lowest terms.
+      expect: [2/3]
+    - q: "Which is greater, 3/8 or 0.5?"
+      expect: ["0.5"]
+      reject: [3/8]
+
+- id: grid_move
+  skill: grid
+  subskill: grid.move
+  form: seen
+  generalizes: transfer
+  checks: compare points and move one on a grid
+  related: [grid]
+  novelty: points no record marks
+  text: |-
+    Points A(1, 4), B(3, 2) and C(3, 5) are marked on a grid. A point's first number is how many steps it lies to the right of zero, and the second is how many steps up.
+  ask:
+    - q: "Which point is lower: B or A?"
+      expect: [B]
+      reject: [A]
+    - q: How many steps is it from point B to point C?
+      expect: [Three, "3"]
+    - q: Point A is moved 2 steps to the right and 1 step down. What are its coordinates now?
+      expect: ["(3, 3)"]
+
+- id: history_years
+  skill: history
+  subskill: history.order_and_gap
+  form: seen
+  generalizes: transfer
+  checks: "order of dated events and the years between them, the facts given in the text"
+  related: [history, known]
+  novelty: a birth year no record pairs with these events
+  text: |-
+    In 1492, Christopher Columbus reached America. In 1989, the Berlin Wall fell. Paul was born in 1961.
+  ask:
+    - q: "Which happened earlier: the fall of the Berlin Wall or Columbus's arrival in America?"
+      expect: [Columbus's arrival in America, Columbus]
+      reject: [Berlin]
+    - q: How many years passed from Paul's birth to the fall of the Berlin Wall?
+      expect: [28 years, "28"]
+
+- id: pretend_capital
+  skill: pretend
+  subskill: pretend.game_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a fact inside a game kept apart from the real one
+  related: [pretend, known]
+  novelty: a capital no game in train moves to Rome
+  text: |-
+    The children played and agreed that the capital of France was Rome.
+  ask:
+    - q: What was the capital of France in their game?
+      expect: [Rome]
+    - q: And in real life?
+      expect: [Paris]
+      reject: [Rome]
+
+- id: pretend_thing
+  skill: pretend
+  subskill: pretend.thing_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a property of a thing in a tale against the world's
+  related: [pretend, float_sink]
+  novelty: a key that flies; train's tales make keys grow or float
+  text: |-
+    In a tale Grandma told, a key could fly.
+  ask:
+    - q: Could the key fly in this tale?
+      expect: ["yes"]
+    - q: And in real life?
+      expect: ["No, a key cannot fly", "no"]
+
+- id: access_unknown
+  skill: access
+  subskill: access.one_of_two
+  form: seen
+  generalizes: transfer
+  checks: what follows when one of two words is picked; known only if both agree
+  related: [access]
+  novelty: pairs of words no record picks from
+  text: |-
+    > One of two words was picked, “dog” or “cat”. Does it belong to the category “animal”?
+    < Yes.
+  ask:
+    - q: "One of two words was picked, “cat” or “oak”. Does it belong to the category “animal”?"
+      expect: [Unknown]
+      reject: ["yes", "no"]
+    - q: "One of two words was picked, “table” or “chair”. Does it belong to the category “animal”?"
+      expect: ["No"]
+    - q: "One of two words was picked, “pear” or “apple”. Does it belong to the category “fruit”?"
+      expect: ["Yes"]
+
+- id: spelling_surname
+  skill: spelling
+  subskill: spelling.letters
+  form: seen
+  generalizes: beyond
+  checks: "spelling a surname out, counting its letters, its last letter"
+  related: [spelling, propername]
+  novelty: "a surname train never spells, so the letters must be read off the word"
+  text: |-
+    > How is the surname “Hartmann” spelled?
+    < H-a-r-t-m-a-n-n.
+  ask:
+    - q: How many letters are there in the surname “Hartmann”?
+      expect: [Eight, "8"]
+    - q: What letter does the surname “Hartmann” end with?
+      expect: [N]
+    - q: Write the surname “Hartmann” in capital letters.
+      expect: [HARTMANN]
+
+- id: vocabulary_plural
+  skill: vocabulary
+  subskill: vocabulary.plural
+  form: seen
+  generalizes: beyond
+  checks: "the plural of a word, regular and not"
+  related: [vocabulary]
+  novelty: nouns whose plural train never asks
+  text: |-
+    > What is the plural of “cup”?
+    < Cups.
+  ask:
+    - q: What is the plural of “box”?
+      expect: [Boxes]
+    - q: What is the plural of “child”?
+      expect: [Children]
+
+- id: propername_last
+  skill: names
+  subskill: propername.family_name
+  form: seen
+  generalizes: transfer
+  checks: a child's last name from the parent's; a greeting by title
+  related: [propername]
+  novelty: a family no record names
+  text: |-
+    Mr. Hartmann has a daughter, Anna, and a son, Paul. Anna has a neighbor, Megan Wells.
+  ask:
+    - q: What is Paul's last name?
+      expect: [Hartmann]
+    - q: How does Anna greet Megan?
+      expect: ["Good morning, Ms. Wells", Ms. Wells, "Hi, Megan"]
+
+- id: unknown_where_lives
+  skill: unknown
+  subskill: unknown.not_said
+  form: seen
+  generalizes: twist
+  checks: where a person lives is said for one and not for the other; "nobody has said" only where it is not
+  related: [unknown, followup]
+  novelty: unknown records always answer "don't know"; here one of the two is told
+  text: |-
+    Paul plays on a football team. Kate lives in Riga.
+  ask:
+    - q: Do you know where Paul lives?
+      expect: [I don't know, Nobody has said, We don't know]
+      reject: [Riga]
+    - q: Do you know where Kate lives?
+      expect: [In Riga, Riga]
+      reject: [don't know, Nobody]
+
+- id: application_pick
+  skill: application
+  subskill: application.which_passage
+  form: seen
+  generalizes: transfer
+  checks: which of two passages is an example of a word
+  related: [application, meaning]
+  novelty: passages no record has
+  text: |-
+    A. The children laughed and ran across the park.
+    B. Kate put the cups on the shelf one after another.
+  ask:
+    - q: Which passage describes people who are happy?
+      expect: [A]
+      reject: [B]
+
+- id: meaning_apply
+  skill: words
+  subskill: meaning.apply
+  form: seen
+  generalizes: twist
+  checks: a definition given in the text decides a question about a new scene
+  related: [meaning, lying]
+  novelty: train's lying stories say "lied"; here the scene only fits the definition
+  text: |-
+    To lie is to say something and know that it is not true. Paul said to Kate, “The key is on the table,” but he knew that it was in his bag.
+  ask:
+    - q: Did Paul lie to Kate?
+      expect: ["yes"]
+    - q: Is the key on the table?
+      expect: ["no"]
+    - q: Where is the key?
+      expect: [In Paul's bag, in his bag, bag]
+      reject: [on the table]
+
+- id: mind_told
+  skill: belief
+  subskill: mind.what_thinks_other_would_say
+  form: seen
+  generalizes: transfer
+  checks: "the room rule; what is believed after a showing one missed, and a second-order belief"
+  related: [mind]
+  novelty: "keys in a cookie box; three people, one away"
+  text: |-
+    Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
+    Kate, Paul and Anna are in the room. There is a cookie box on the table. Paul left the room. Kate opened the box, showed everyone in the room that there were keys in it, and closed it again. Paul came back into the room.
+  ask:
+    - q: What is really in the box?
+      expect: [Keys]
+    - q: What does Paul think is in the box?
+      expect: [Cookies]
+      reject: [keys]
+    - q: What does Paul think Anna would say if asked what is in the box?
+      expect: [Cookies]
+      reject: [keys]
+
+- id: people_manages
+  skill: people
+  subskill: people.manages_through
+  form: seen
+  generalizes: transfer
+  checks: a rule that carries through a chain; who manages all
+  related: [people]
+  novelty: a chain of three levels with four people
+  text: |-
+    Whoever manages a person also manages, through that person, everyone that person manages.
+    Four people work at the same company. Kate manages Paul. Paul manages Anna and Tom.
+  ask:
+    - q: Who manages Anna directly?
+      expect: [Paul]
+      reject: [Kate]
+    - q: "Does Kate manage Tom, directly or through others?"
+      expect: ["yes"]
+    - q: "Which of them manages all the others, directly or through others?"
+      expect: [Kate]
+    - q: Does Anna manage Tom?
+      expect: ["no"]
+
+- id: compare_numbers
+  skill: count
+  subskill: arithmetic.compare
+  form: seen
+  generalizes: transfer
+  checks: "which of two numbers is less, the most common arithmetic question of train"
+  related: [arithmetic]
+  novelty: numbers no record compares or adds
+  text: |-
+    > Which number is less, 64 or 46?
+    < 46.
+    > Which number is greater, 19 or 91?
+    < 91.
+  ask:
+    - q: "Which number is bigger, 370 or 307?"
+      expect: ["370"]
+      reject: ["307"]
+    - q: What is 57 + 36?
+      expect: ["93"]
+
+- id: answer_yes_no
+  skill: form
+  subskill: form.yes_no
+  form: seen
+  generalizes: transfer
+  checks: the answer keeps the form the instruction asks for
+  related: [form]
+  novelty: facts no form record pairs
+  text: |-
+    Answer yes or no.
+    Paul does not own a dog. Kate knows French.
+  ask:
+    - q: Is it true that Paul owns a dog?
+      expect: ["No"]
+    - q: Does Kate know French?
+      expect: ["Yes"]
+
+- id: overheard_then_moved
+  skill: belief
+  subskill: overheard+moved_while_away.where_look
+  form: new
+  generalizes: compose
+  checks: knowledge got by overhearing goes stale when the thing is moved while the hearer is out
+  related: [overheard, moved_while_away]
+  novelty: "two packs (hearing, space) in one story; no record joins them"
+  text: |-
+    Kate told Paul that the ball was in the box, and Anna heard it. Then Anna went out, and Paul moved the ball under the bed.
+  ask:
+    - q: Where will Anna look for the ball?
+      expect: [In the box]
+      reject: [under the bed]
+    - q: Does Anna know where the ball is?
+      expect: ["no"]
+    - q: Does Paul know where the ball is?
+      expect: ["yes"]
+
+- id: deal_and_count
+  skill: count
+  subskill: deal_done+share.how_many
+  form: new
+  generalizes: compose
+  checks: a kept deal changes how many each has; counting over both sides of it
+  related: [deal_done, share]
+  novelty: "two packs (deal, counting) in one story; deals in train trade single things"
+  text: |-
+    Paul said to Kate, “If you give me two apples, I will give you three pears.” Kate had five apples. She gave him two, and he gave her three pears.
+  ask:
+    - q: How many apples does Kate have now?
+      expect: [three, "3"]
+    - q: How many pears does Kate have?
+      expect: [three, "3"]
+    - q: Did Paul keep his promise?
+      expect: ["yes"]
+    - q: Did Kate give Paul all her apples?
+      expect: ["no"]

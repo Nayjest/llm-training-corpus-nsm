@@ -1907,3 +1907,1362 @@
     - q: "Ні, я про Данила."
       expect: ["Чотири", "4"]
       reject: ["Три", "Шість", "3", "6"]
+
+# Packs and record types no case reached before v3.0.0. Each says what it
+# generalizes: transfer (a taught skill on new names and wording), twist
+# (the scenario's usual answer is wrong here), beyond (a range train
+# never shows), compose (two packs in one story).
+
+- id: overheard_key
+  skill: hearing
+  subskill: overheard.knows_after
+  form: seen
+  generalizes: transfer
+  checks: one who was near hears what was told to another and knows it too
+  related: [overheard, learn_where]
+  novelty: train tells the overhearing one fact per sentence; here it is one clause
+  text: |-
+    У Катерини був ключ. Павло не знав, де він, тож Катерина сказала йому. Ганна була близько й почула це.
+  ask:
+    - q: Хто сказав Павлові, де ключ?
+      expect: [Катерина]
+      reject: [Ганна]
+    - q: Чи правда, що Ганна не знає, де ключ?
+      expect: ["Ні"]
+    - q: Де ключ?
+      expect: [У Катерини, в Катерини, Катерина]
+      reject: [Павла, Ганни]
+    - q: Чи знає Павло, де ключ?
+      expect: ["Так"]
+
+- id: did_not_hear
+  skill: hearing
+  subskill: did_not_hear.who_told
+  form: seen
+  generalizes: transfer
+  checks: "one who was far away learns it from the second teller, not the first"
+  related: [did_not_hear, messenger]
+  novelty: the second telling is joined to the first with «тож»
+  text: |-
+    Катерина сказала Павлові, де груша. Ганна була далеко й не чула цього, тож пішла до Павла й запитала його. Павло сказав їй, де груша.
+  ask:
+    - q: Хто сказав Ганні, де груша?
+      expect: [Павло]
+      reject: [Катерина]
+    - q: Чи чула Ганна, що сказала Катерина?
+      expect: ["Ні"]
+    - q: Чи знає Ганна, де груша?
+      expect: ["Так"]
+
+- id: heard_lie
+  skill: hearing
+  subskill: heard_lie.both_believe
+  form: seen
+  generalizes: transfer
+  checks: "a lie heard by a third person misleads both, and both feel it"
+  related: [heard_lie, lying]
+  novelty: train's two victims search one after the other; here together
+  text: |-
+    Оля сховала чашку й збрехала Павлові: «Чашка на полиці». Ганна була близько й теж це почула. Павло й Ганна шукали її на полиці, та ніхто з них її не знайшов.
+  ask:
+    - q: Чи чашка на полиці?
+      expect: ["Ні"]
+    - q: Чому Ганна не знайшла чашки?
+      expect: [Бо Оля сховала чашку, Оля сховала, Оля збрехала, збрехала]
+      reject: [Павло]
+    - q: Як почувається Ганна?
+      expect: [Сумує, засмутилася, засмучена, здивувалася, здивована]
+    - q: Чи чула Ганна, що сказала Оля?
+      expect: ["Так"]
+
+- id: messenger_chain
+  skill: belief
+  subskill: messenger.who_told
+  form: seen
+  generalizes: transfer
+  checks: knowledge passed along a chain of two tellings
+  related: [messenger, learn_where]
+  novelty: "the chain is told in one sentence, without the thing"
+  text: |-
+    Катерина сказала Павлові, де м'яч, а Павло — Ганні.
+  ask:
+    - q: Хто сказав Ганні, де м'яч?
+      expect: [Павло]
+      reject: [Катерина]
+    - q: Чи знає Ганна, де м'яч?
+      expect: ["Так"]
+    - q: Чи сказала Катерина Ганні, де м'яч?
+      expect: ["Ні"]
+
+- id: witness_silent
+  skill: belief
+  subskill: witness.knows_without_telling
+  form: seen
+  generalizes: twist
+  checks: one who saw the hiding knows where the thing is; the one it was hidden from still does not
+  related: [witness, hide_find]
+  novelty: "train's witness always tells; here the witness keeps silent, so the template's answer is wrong"
+  text: |-
+    Катерина сховала ключ, щоб Павло його не бачив, але Ганна бачила, куди вона його поклала. Ганна нічого не сказала Павлові.
+  ask:
+    - q: Чому Павло не бачив ключа?
+      expect: [Бо Катерина сховала ключ, Катерина сховала]
+      reject: [Ганна сховала]
+    - q: Чи знає Павло, де ключ?
+      expect: ["Ні"]
+    - q: Чи знає Ганна, де ключ?
+      expect: ["Так"]
+    - q: Хто бачив, куди Катерина поклала ключ?
+      expect: [Ганна]
+      reject: [Павло, Катерина]
+
+- id: truth_after_lie
+  skill: belief
+  subskill: truth_after_lie.knows_now
+  form: seen
+  generalizes: transfer
+  checks: "after a lie and then the truth, the one lied to knows; the surprise is explained by the lie"
+  related: [truth_after_lie, lying]
+  novelty: "the lie, the search and the truth in three joined sentences"
+  text: |-
+    Оля збрехала Данилові: «Чашка під ліжком». Він шукав її там, але не знайшов і дуже здивувався. Тоді Оля була чесною й сказала йому, де насправді чашка.
+  ask:
+    - q: Чому Данило дуже здивувався?
+      expect: ["Бо Оля збрехала Данилові: «Чашка під ліжком»", Оля збрехала, збрехала, думав, під ліжком]
+    - q: Чи знає Данило, де чашка?
+      expect: ["Так"]
+    - q: Чи чашка під ліжком?
+      expect: ["Ні"]
+
+- id: moved_resolved
+  skill: belief
+  subskill: moved_resolved.why_surprised
+  form: seen
+  generalizes: transfer
+  checks: "a false belief that is put right; why not found, why surprised, what is known after"
+  related: [moved_resolved, false_belief_resolved, moved_while_away]
+  novelty: the putting right comes in the same sentence as the search
+  text: |-
+    Софія поклала книжку в сумку й пішла. Павло переніс її на полицю. Коли Софія повернулася, вона шукала книжку в сумці й не знайшла, тож Павло сказав їй, де книжка.
+  ask:
+    - q: Чому Софія не знайшла книжки?
+      expect: [Бо Павло переніс книжку на полицю, Павло переніс]
+    - q: Чому Софія шукала книжку в сумці?
+      expect: ["Бо Софія думала, що книжка досі в сумці", досі в сумці, поклала її в сумку]
+    - q: Чи знає Софія, де книжка?
+      expect: ["Так"]
+    - q: Де книжка?
+      expect: [На полиці]
+      reject: [у сумці, в сумці]
+    - q: Чи книжка в сумці?
+      expect: ["Ні"]
+
+- id: day_off_rain
+  skill: choice
+  subskill: day_off.why_chose
+  form: seen
+  generalizes: transfer
+  checks: a free choice where the weather overrides what one likes more
+  related: [day_off, rain_home]
+  novelty: "the free day and the preference in two sentences, not four"
+  text: |-
+    У неділю Олені не треба було йти на роботу. Парк вона любила більше, ніж кіно, але надворі був дощ, тож вона вибрала кіно.
+  ask:
+    - q: Чому Олена вибрала кіно?
+      expect: [Бо надворі був дощ, дощ]
+      reject: [любила кіно]
+    - q: Чи треба було Олені в неділю йти на роботу?
+      expect: ["Ні"]
+    - q: "Що Олена любить більше: парк чи кіно?"
+      expect: [Парк]
+      reject: [кіно]
+    - q: Чи вибрала Олена кіно?
+      expect: ["Так"]
+
+- id: made_to_work
+  skill: choice
+  subskill: made_to_work.why_refused
+  form: seen
+  generalizes: twist
+  checks: an order refused because of an earlier promise; what happened then
+  related: [made_to_work, kept_promise]
+  novelty: the question asks whom the promise was made to; the template's answer «Начальник» is wrong
+  text: |-
+    Павло пообіцяв батькам, що приїде в суботу. У п'ятницю начальник сказав йому: «Завтра ви мусите працювати». Павло відмовився, і начальник розсердився на нього.
+  ask:
+    - q: Чому Павло відмовився?
+      expect: ["Бо Павло пообіцяв батькам, що приїде в суботу", пообіцяв]
+    - q: Кому Павло пообіцяв приїхати в суботу?
+      expect: [Батькам]
+      reject: [начальник]
+    - q: Як почувається начальник?
+      expect: [Сердиться, розсердився, сердитий]
+
+- id: swim_sign
+  skill: choice
+  subskill: swim_sign.obeyed
+  form: seen
+  generalizes: transfer
+  checks: "a rule on a sign obeyed against one's wish, and where one went instead"
+  related: [swim_sign, ask_first]
+  novelty: "a sign at a lake, joined with the wish against it"
+  text: |-
+    Був спекотний день, і Христина прийшла на озеро. Біля води вона побачила табличку: «Купатися заборонено». Їй дуже хотілося скупатися, але вона подумала, що там небезпечно, тож пішла на інший пляж.
+  ask:
+    - q: Чи плавала Христина в озері?
+      expect: ["Ні"]
+    - q: Чому Христина пішла на інший пляж?
+      expect: ["Бо Христина подумала, що там небезпечно", небезпечно, табличку]
+    - q: Чи хотілося Христині скупатися?
+      expect: ["Так"]
+
+- id: choose_job
+  skill: choice
+  subskill: choose_job.why_chose
+  form: seen
+  generalizes: transfer
+  checks: "a choice between two things for a stated reason, against the other's advantage"
+  related: [choose_job]
+  novelty: the reason and the other job's advantage in one sentence
+  text: |-
+    Данилові запропонували дві роботи: одну в центрі міста, а іншу біля дому. У центрі платили більше, але він хотів мати час для маленького сина, тож вибрав роботу біля дому.
+  ask:
+    - q: Чому Данило вибрав роботу біля дому?
+      expect: [Бо Данило хотів мати час для маленького сина, для маленького сина, сина]
+      reject: [платили більше]
+    - q: На якій роботі платили більше?
+      expect: [На роботі в центрі, у центрі, в центрі]
+      reject: [біля дому]
+    - q: Чи працює Данило в центрі?
+      expect: ["Ні"]
+    - q: Чи платили в центрі більше?
+      expect: ["Так"]
+
+- id: asked_twice
+  skill: persistence
+  subskill: asked_twice.why_first_no
+  form: seen
+  generalizes: transfer
+  checks: "refused once for one's own want, given on the second asking"
+  related: [asked_twice, refusal]
+  novelty: the first refusal and its reason in one clause
+  text: |-
+    Тарас попросив у Катерини телефон, але вона теж хотіла його й не дала. Згодом він знову попросив, і цього разу вона дала йому телефон.
+  ask:
+    - q: Де телефон?
+      expect: [У Тараса, в Тараса, Тарас]
+      reject: [Катерини]
+    - q: Чому першого разу Катерина не дала Тарасові телефону?
+      expect: [Бо Катерина теж хотіла телефон, теж хотіла]
+    - q: Скільки разів Тарас попросив у Катерини телефон?
+      expect: [Двічі, два, "2"]
+
+- id: friend_persuades
+  skill: persistence
+  subskill: friend_persuades.why_gave
+  form: seen
+  generalizes: transfer
+  checks: a friend's words change a refusal; who changed whose mind
+  related: [friend_persuades, asked_twice]
+  novelty: "the friend is named by «її подруга», not introduced first"
+  text: |-
+    У Катерини був олівець, який хотів Павло, але вона не дала його йому. Тоді її подруга Ганна сказала їй: «Дай Павлові олівець». Тож Катерина дала йому олівець.
+  ask:
+    - q: Чому Катерина дала Павлові олівець?
+      expect: ["Бо Ганна сказала Катерині: «Дай Павлові олівець»", Ганна сказала, подруга]
+    - q: Де олівець?
+      expect: [У Павла, в Павла, Павло]
+      reject: [Катерини, Ганни]
+    - q: "Хто сказав Катерині: «Дай Павлові олівець»?"
+      expect: [Ганна]
+
+- id: rivalry
+  skill: persistence
+  subskill: rivalry.why_not_given
+  form: seen
+  generalizes: transfer
+  checks: two want one thing; the one who got it does not pass it on
+  related: [rivalry]
+  novelty: both wants in one clause
+  text: |-
+    У Павла був огірок, який хотіли і Оля, і Тарас. Він дав його Олі. Тоді Тарас попросив у неї огірок, але вона не дала йому.
+  ask:
+    - q: Де огірок?
+      expect: [В Олі, у Олі, Оля]
+      reject: [Тараса, Павла]
+    - q: Чому Оля не дала Тарасові огірка?
+      expect: [Бо Оля хотіла огірок, хотіла]
+    - q: Чи спочатку в Олі був огірок?
+      expect: ["Ні"]
+    - q: Як почувається Тарас?
+      expect: [Сумує, засмутився, розчарувався, сумний]
+    - q: Чи спочатку в Павла був огірок?
+      expect: ["Так"]
+
+- id: swap_colors
+  skill: properties
+  subskill: swap_colors.who_has_which
+  form: seen
+  generalizes: transfer
+  checks: "two things told apart by colour, exchanged; who has which, who had which at first"
+  related: [swap_colors, pick_trait, trade]
+  novelty: "the exchange said as «помінялися», which no record says"
+  text: |-
+    У Катерини було червоне яблуко, а в Павла — зелене. Павло попросив у Катерини червоне яблуко, і вони помінялися.
+  ask:
+    - q: Де червоне яблуко?
+      expect: [У Павла, в Павла, Павло]
+      reject: [Катерини]
+    - q: Яке яблуко в Катерини?
+      expect: [Зелене]
+      reject: [червоне]
+    - q: Чи спочатку в Катерини було зелене яблуко?
+      expect: ["Ні"]
+    - q: Чи спочатку в Катерини було червоне яблуко?
+      expect: ["Так"]
+
+- id: pick_trait_size
+  skill: properties
+  subskill: pick_trait.who_has_bigger
+  form: seen
+  generalizes: transfer
+  checks: a thing picked by size; who keeps the other
+  related: [pick_trait]
+  novelty: the giving joined to the asking
+  text: |-
+    Данило мав два ключі: маленький і великий. Христина попросила в нього маленький ключ, і він дав їй його.
+  ask:
+    - q: Де великий ключ?
+      expect: [У Данила, в Данила, Данило]
+      reject: [Христини]
+    - q: "У кого менший ключ: у Данила чи в Христини?"
+      expect: [У Христини, в Христини, Христина]
+      reject: [Данила]
+
+- id: sort_colors
+  skill: properties
+  subskill: sort_colors.what_where
+  form: seen
+  generalizes: transfer
+  checks: "where each of two things of one kind went, and what is at a place"
+  related: [sort_colors, on_and_under]
+  novelty: both placings in one sentence
+  text: |-
+    Павло мав дві чашки: синю й білу. Синю він поклав під ліжко, а білу — на стіл.
+  ask:
+    - q: Що під ліжком?
+      expect: [Синя чашка, синя]
+      reject: [біла]
+    - q: Де біла чашка?
+      expect: [На столі]
+    - q: Чи синя чашка на столі?
+      expect: ["Ні"]
+    - q: Чи біла чашка на столі?
+      expect: ["Так"]
+
+- id: room_nested
+  skill: scenes
+  subskill: room.nested_where
+  form: seen
+  generalizes: transfer
+  checks: a scene with no events; a thing inside a thing on furniture
+  related: [room, on_and_under, pack_away]
+  novelty: train shows rooms as tables; here they are said in sentences
+  text: |-
+    На столі була сумка, а в ній олівець. На ліжку лежав ключ.
+  ask:
+    - q: Де олівець?
+      expect: [У сумці на столі, в сумці на столі, у сумці, в сумці]
+      reject: [на ліжку]
+    - q: Що на ліжку?
+      expect: [Ключ]
+    - q: Чи ключ у сумці?
+      expect: ["Ні"]
+    - q: Чи сумка на столі?
+      expect: ["Так"]
+
+- id: traits_apart
+  skill: scenes
+  subskill: traits_apart.which_where
+  form: new
+  generalizes: transfer
+  checks: two things of one kind told apart by colour in a still scene
+  related: [traits_apart, room]
+  novelty: one sentence for both things; the second named «біла»
+  text: |-
+    У сумці була синя куртка, а на коробці — біла.
+  ask:
+    - q: Яка куртка на коробці?
+      expect: [Біла]
+      reject: [синя]
+    - q: Де синя куртка?
+      expect: [У сумці, в сумці]
+    - q: Що в сумці?
+      expect: [Синя куртка, синя]
+
+- id: return_favour
+  skill: social
+  subskill: return_favour.why_hurt
+  form: seen
+  generalizes: transfer
+  checks: one who helped before is refused and feels hurt; the refusal's own reason
+  related: [return_favour, help_neighbour]
+  novelty: "the earlier help comes first, in its own sentence"
+  text: |-
+    Минулого місяця Катерина допомогла Ганні переїхати. У суботу вона попросила Ганну допомогти пофарбувати паркан, але та дуже втомилася й відмовилася. Катерина фарбувала паркан сама й образилася.
+  ask:
+    - q: Чому Катерина образилася?
+      expect: [Бо Катерина допомогла Ганні переїхати, допомогла Ганні]
+    - q: Чому Ганна відмовилася?
+      expect: [Бо Ганна дуже втомилася, втомилася]
+    - q: Чи допомогла Ганна Катерині пофарбувати паркан?
+      expect: ["Ні"]
+    - q: Чи допомагала Катерина Ганні раніше?
+      expect: ["Так"]
+
+- id: peer_pressure
+  skill: social
+  subskill: peer_pressure.why_gave_in
+  form: seen
+  generalizes: transfer
+  checks: "acting against what one knows, for what friends would think"
+  related: [peer_pressure]
+  novelty: "the friends' call is told, not quoted"
+  text: |-
+    Тарас стояв на переході з друзями, і світлофор світив червоним. Друзі перебігли дорогу й гукнули йому. Він знав, що це небезпечно, але не хотів, щоб друзі подумали, що він боїться, тож теж перебіг на червоне.
+  ask:
+    - q: Чому Тарас перебіг дорогу на червоне?
+      expect: ["Бо Тарас не хотів, щоб друзі подумали, що він боїться", боїться]
+      reject: [машин]
+    - q: Чи знав Тарас, що переходити дорогу на червоне небезпечно?
+      expect: ["Так"]
+    - q: Чи дочекався Тарас зеленого світла?
+      expect: ["Ні"]
+
+- id: good_name
+  skill: social
+  subskill: good_name.why_refused
+  form: seen
+  generalizes: transfer
+  checks: a refusal explained by a bad reputation
+  related: [good_name, return_thing]
+  novelty: the reputation is told without the word «репутація»
+  text: |-
+    Павло попросив у сусіда драбину. Усі сусіди знали, що він часто не повертає позиченого, тож сусід відмовив йому.
+  ask:
+    - q: Чому сусід відмовив Павлові?
+      expect: ["Бо всі сусіди знали, що Павло часто не повертає позиченого", не повертає, погану репутацію]
+    - q: Чи позичив сусід Павлові драбину?
+      expect: ["Ні"]
+    - q: Чи попросив Павло в сусіда драбину?
+      expect: ["Так"]
+
+- id: morning_run_habit
+  skill: social
+  subskill: morning_run.habit
+  form: seen
+  generalizes: transfer
+  checks: "a habit that was not formed, and why one stopped"
+  related: [morning_run, give_up_learning]
+  novelty: the habit question has no «звичка» in the text
+  text: |-
+    Оля вирішила щоранку бігати. Спершу їй було важко, і через два тижні вона перестала.
+  ask:
+    - q: Чи має Оля звичку бігати щоранку?
+      expect: ["Ні"]
+    - q: Чому Оля перестала бігати?
+      expect: [Бо спершу Олі було важко, важко]
+    - q: Чи вирішила Оля щоранку бігати?
+      expect: ["Так"]
+
+- id: fair_pay
+  skill: ethics
+  subskill: fair_pay.who_more
+  form: seen
+  generalizes: twist
+  checks: a fair split by work done; who got more and why
+  related: [fair_pay, share_half]
+  novelty: "Grandpa pays, where every fair_pay record has the neighbour pay"
+  text: |-
+    Павло разом із Ганною допомагав дідусеві збирати яблука, і Ганна зібрала більше, ніж він. Увечері дідусь дав Павлові гроші для них обох, і більшу частину він віддав Ганні.
+  ask:
+    - q: Чому Павло віддав Ганні більшу частину?
+      expect: [Бо Ганна зібрала більше яблук, ніж Павло, зібрала більше]
+    - q: Хто отримав більшу частину?
+      expect: [Ганна]
+      reject: [Павло]
+    - q: Хто дав Павлові гроші за роботу?
+      expect: [Дідусь]
+      reject: [сусід]
+
+- id: friend_stole
+  skill: ethics
+  subskill: friend_stole.why_told
+  form: seen
+  generalizes: transfer
+  checks: a dilemma between a friend and what is right; the reason on the side chosen
+  related: [friend_stole, found_wallet]
+  novelty: the dilemma in two sentences
+  text: |-
+    Данило працював у магазині разом зі своїм другом Остапом. Одного вечора він побачив, як Остап узяв гроші з каси. Данило не хотів шкодити другові, але знав, що красти — погано, тож розповів усе начальникові.
+  ask:
+    - q: Чому Данило розповів усе начальникові?
+      expect: ["Бо Данило знав, що красти — погано", красти]
+      reject: [шкодити]
+    - q: Хто взяв гроші з каси?
+      expect: [Остап]
+      reject: [Данило]
+
+- id: doctor_duty
+  skill: ethics
+  subskill: doctor_duty.where_in_the_end
+  form: seen
+  generalizes: transfer
+  checks: duty against wish; what one could not do and where one went in the end
+  related: [doctor_duty, see_doctor]
+  novelty: the party comes before the call
+  text: |-
+    Ганна працювала лікаркою й пішла до Катерини на день народження. Тоді їй подзвонили з лікарні: одному хворому стало дуже погано. Весь вечір вона думала про хворого й не могла радіти, і зрештою поїхала до лікарні.
+  ask:
+    - q: Куди зрештою поїхала Ганна?
+      expect: [До лікарні, лікарн]
+      reject: [свят, день народження]
+    - q: Чому Ганна не могла радіти?
+      expect: [Бо Ганна думала про хворого, хворого]
+
+- id: own_shop
+  skill: business
+  subskill: own_shop.money_left
+  form: seen
+  generalizes: transfer
+  checks: "owner, worker and customer; money left after paying the worker, and where the money goes"
+  related: [own_shop, buy_thing]
+  novelty: the money is counted from five hryvnias
+  text: |-
+    Катерина була власницею крамниці й узяла Павла на роботу. Ганна мала п'ять гривень і купила в Павла огірок за дві гривні. Увечері Павло віддав Катерині гроші.
+  ask:
+    - q: Скільки гривень у Ганни?
+      expect: [Три гривні, три, "3"]
+    - q: Хто продав Ганні огірок?
+      expect: [Павло]
+      reject: [Катерина]
+    - q: Хто власниця крамниці?
+      expect: [Катерина]
+
+- id: repair_thing
+  skill: business
+  subskill: repair_thing.where_now
+  form: seen
+  generalizes: transfer
+  checks: a thing taken for repair comes back; who paid whom
+  related: [repair_thing, return_thing]
+  novelty: repair and payment in one sentence
+  text: |-
+    Данило працював у майстерні «Майстер». В Олі була парасолька. Одного дня вона зламалася, тож Оля віднесла її в «Майстер». Данило полагодив парасольку, Оля заплатила йому, і він віддав їй парасольку.
+  ask:
+    - q: Де парасолька?
+      expect: [В Олі, у Олі, Оля]
+      reject: [Данила]
+    - q: Чому Оля віднесла парасольку в «Майстер»?
+      expect: [Бо одного дня парасолька зламалася, зламалася]
+    - q: Хто заплатив за ремонт?
+      expect: [Оля]
+      reject: [Данило]
+
+- id: give_up_learning
+  skill: effort
+  subskill: give_up_learning.can_now
+  form: seen
+  generalizes: transfer
+  checks: one who stopped practicing never learned
+  related: [give_up_learning, learn_alone]
+  novelty: giving up told without «здатися»
+  text: |-
+    Тарас дуже хотів навчитися плавати. Він довго вправлявся, але все ще не вмів плавати, тож утомився й перестав.
+  ask:
+    - q: Чи вміє Тарас плавати?
+      expect: ["Ні"]
+    - q: Чому Тарас так і не навчився плавати?
+      expect: [Бо Тарас перестав вправлятися, перестав]
+    - q: Чи довго вправлявся Тарас?
+      expect: ["Так"]
+
+- id: dream_far
+  skill: effort
+  subskill: dream_far.why_started
+  form: seen
+  generalizes: transfer
+  checks: a long road to a dream; why the first step was taken
+  related: [dream_far]
+  novelty: "Mom's words reported, not quoted"
+  text: |-
+    Павло мріяв керувати літаком, коли виросте. Мама сказала йому, що треба буде багато років учитися, тож він почав щодня читати книжки.
+  ask:
+    - q: Чому Павло почав щодня читати книжки?
+      expect: [Бо Павло мріяв керувати літаком, коли виросте, керувати літаком, учитися]
+    - q: Хто сказав Павлові, що треба буде багато років учитися?
+      expect: [Мама]
+
+- id: grandparent_died
+  skill: life
+  subskill: grandparent_died.why_sad
+  form: seen
+  generalizes: transfer
+  checks: grief explained by a death; what was said to comfort
+  related: [grandparent_died, plant_grows]
+  novelty: "Grandma, not the far more common Grandpa; the prior answer is rejected"
+  text: |-
+    Бабуся була дуже стара, і Христина дуже любила її. Коли бабуся померла, Христина дуже сумувала. Мама сказала їй: «Ми завжди пам'ятатимемо бабусю».
+  ask:
+    - q: Чому Христина сумувала?
+      expect: [Бо бабуся померла, бабуся померла]
+      reject: [дідусь]
+    - q: Хто помер?
+      expect: [Бабуся]
+      reject: [дідусь, мама]
+
+- id: tired_sleep
+  skill: needs
+  subskill: tired_sleep.state_after
+  form: seen
+  generalizes: twist
+  checks: a need and what removes it; the state the next morning
+  related: [tired_sleep, tired_evening, eat_and_drink]
+  novelty: "the running is in the morning; every tired_sleep record has it in the evening"
+  text: |-
+    Вранці Ганна довго бігала й дуже втомилася. Увечері вона рано лягла спати й довго спала, а наступного ранку вже не була втомлена.
+  ask:
+    - q: Чи втомлена Ганна?
+      expect: ["Ні"]
+    - q: Чому Ганна втомилася?
+      expect: [Бо Ганна довго бігала, бігала]
+    - q: О якій порі дня Ганна бігала?
+      expect: [Вранці, уранці, зранку]
+      reject: [увечері, ввечері, наступного ранку]
+    - q: Чи довго спала Ганна?
+      expect: ["Так"]
+
+- id: wake_child
+  skill: day
+  subskill: wake_child.what_after
+  form: seen
+  generalizes: transfer
+  checks: "the order of a morning routine, asked one step at a time"
+  related: [wake_child, morning, whole_day]
+  novelty: the routine in one sentence of three verbs
+  text: |-
+    Уранці бабуся розбудила Тараса. Тарас умився, одягнувся й поснідав.
+  ask:
+    - q: Хто розбудив Тараса?
+      expect: [Бабуся]
+      reject: [Тато, Тарас]
+    - q: Тарас умився. Що було потім?
+      expect: [Тарас одягнувся, одягнувся]
+      reject: [поснідав]
+
+- id: fetch_eat
+  skill: motion
+  subskill: fetch.state_after
+  form: seen
+  generalizes: transfer
+  checks: a need removed by taking and eating; hunger after
+  related: [fetch, eat_and_drink]
+  novelty: "the need is said first, the taking and eating joined"
+  text: |-
+    Оля була голодна. Біля неї лежало яйце, тож вона взяла його й з'їла.
+  ask:
+    - q: Чи голодна Оля?
+      expect: ["Ні"]
+    - q: Оля взяла яйце. Що було потім?
+      expect: [Оля з'їла яйце, з'їла]
+    - q: Чи була Оля голодна, перш ніж з'їла яйце?
+      expect: ["Так"]
+
+- id: easter_egg
+  skill: holiday
+  subskill: easter_egg.who_has
+  form: seen
+  generalizes: transfer
+  checks: eggs painted by one and given on by another; who painted, how many each has
+  related: [easter_egg, birthday]
+  novelty: "two eggs and a second giving; every easter_egg record has one egg, painted and given by the same person"
+  text: |-
+    Був Великдень. Бабуся розписала два яйця й подарувала їх Олі. Одне яйце Оля віддала Тарасові, а друге залишила собі.
+  ask:
+    - q: Хто розписав яйця?
+      expect: [Бабуся]
+      reject: [Оля]
+    - q: Скільки яєць в Олі?
+      expect: [Одне яйце, одне, "1"]
+      reject: [два]
+    - q: Чи правда, що в Тараса немає яйця?
+      expect: ["Ні"]
+    - q: Чи подарувала бабуся Олі яйця?
+      expect: ["Так"]
+
+- id: new_year_midnight
+  skill: holiday
+  subskill: new_year.who_said
+  form: seen
+  generalizes: twist
+  checks: one who wanted to see the New Year in falls asleep before midnight; who said «З Новим роком!» to whom
+  related: [new_year, tired_evening]
+  novelty: "every new_year record stays up till midnight and hears it from a parent; here he sleeps, and the template's «Тато» is wrong"
+  text: |-
+    Був останній вечір року. Тарас дуже хотів зустріти Новий рік, але так утомився, що ліг спати ще до півночі. Опівночі Ганна сказала Олі: «З Новим роком!»
+  ask:
+    - q: Чи спав Тарас опівночі?
+      expect: ["Так"]
+    - q: "Чи сказала Ганна Тарасові: «З Новим роком!»?"
+      expect: ["Ні"]
+    - q: Чому Тарас ліг спати до півночі?
+      expect: [Бо Тарас дуже втомився, втомився]
+      reject: [хотів зустріти]
+    - q: "Хто сказав Олі: «З Новим роком!»?"
+      expect: [Ганна]
+      reject: [Тато, Тарас]
+    - q: Чи хотів Тарас зустріти Новий рік?
+      expect: ["Так"]
+
+- id: trade
+  skill: exchange
+  subskill: trade.who_had_first
+  form: seen
+  generalizes: transfer
+  checks: a fair exchange; who has what and who had what at first
+  related: [trade, swap_colors]
+  novelty: "the exchange in one sentence, without «обмін»"
+  text: |-
+    Данило мав олівець, а Ганна — цукерку. Він дав їй олівець, а вона йому — цукерку.
+  ask:
+    - q: Де олівець?
+      expect: [У Ганни, в Ганни, Ганна]
+      reject: [Данила]
+    - q: Чи спочатку в Ганни була цукерка?
+      expect: ["Так"]
+    - q: Де цукерка?
+      expect: [У Данила, в Данила, Данило]
+      reject: [Ганни]
+    - q: Чи спочатку в Данила була цукерка?
+      expect: ["Ні"]
+
+- id: refused_then_other
+  skill: exchange
+  subskill: refused_then_asked_other.who_gave
+  form: seen
+  generalizes: transfer
+  checks: "refused by one, helped by another; the first one's reason"
+  related: [refused_then_asked_other, refusal]
+  novelty: "both hungers in one clause; the question asks who gave, not where"
+  text: |-
+    Тарас був голодний, і Павло теж. Тарас попросив у Павла цукерку, але той не дав йому. Тоді Тарас попросив у Христини огірок, і вона дала йому.
+  ask:
+    - q: Чому Павло не дав Тарасові цукерки?
+      expect: [Бо Павло теж був голодний, голодний]
+    - q: Хто дав Тарасові огірок?
+      expect: [Христина]
+      reject: [Павло]
+    - q: Де цукерка?
+      expect: [У Павла, в Павла, Павло]
+      reject: [Тараса]
+
+- id: all_in_the_box
+  skill: count
+  subskill: all_in_the_box.which_one
+  form: seen
+  generalizes: transfer
+  checks: «і всі вони були жовті» gives the colour of the one taken
+  related: [all_in_the_box, fruits_in_all]
+  novelty: the total over both places is asked
+  text: |-
+    У сумці було п'ять груш, і всі вони були зелені. У коробці було дві груші, і всі вони були жовті. Катерина взяла одну грушу з коробки.
+  ask:
+    - q: Яка груша в Катерини?
+      expect: [Жовта]
+      reject: [зелена]
+    - q: Скільки груш у коробці?
+      expect: [Одна груша, одна, "1"]
+    - q: Скільки всього груш?
+      expect: [Сім груш, сім, "7"]
+
+- id: jealous_trust
+  skill: couple
+  subskill: jealous_trust.why_jealous
+  form: seen
+  generalizes: transfer
+  checks: jealousy and its cause; a belief that is not given up
+  related: [jealous_trust, quarrel_make_up]
+  novelty: the woman is not named
+  text: |-
+    Катерина жила разом із Павлом. Одного разу вона побачила, як він довго розмовляв з якоюсь жінкою й сміявся, і заревнувала. Павло сказав: «Ми разом працюємо. Ти можеш мені довіряти». Проте Катерина не повірила йому, і він засмутився.
+  ask:
+    - q: Чому Катерина заревнувала?
+      expect: ["Бо Катерина побачила, як Павло довго розмовляв з жінкою й сміявся", розмовляв, сміявся]
+    - q: Чи повірила Катерина Павлові?
+      expect: ["Ні"]
+    - q: Як почувається Павло?
+      expect: [Сумує, засмутився, сумний]
+    - q: Чи бачила Катерина, як Павло розмовляв з жінкою?
+      expect: ["Так"]
+
+- id: pebbles_win
+  skill: game
+  subskill: game.pebbles.can_win
+  form: seen
+  generalizes: beyond
+  checks: the pebble game solved from its rules; a losing start for the first player
+  related: [game]
+  novelty: train has 5 to 40 pebbles; 46 is solved only by the rule (leave a multiple of four)
+  text: |-
+    Катерина й Павло грають у камінці: по черзі беруть зі столу один, два або три камінці. Виграє той, хто візьме останній камінець. На столі лежать 46 камінців. Починає Катерина.
+  ask:
+    - q: Чи може Катерина виграти, хай що робитиме Павло?
+      expect: ["Так"]
+    - q: Чи може Павло виграти, хай що робитиме Катерина?
+      expect: ["Ні"]
+    - q: Хто виграє, якщо ніхто не помилиться?
+      expect: [Катерина]
+      reject: [Павло]
+
+- id: city_game
+  skill: game
+  subskill: game.city.rules
+  form: seen
+  generalizes: transfer
+  checks: the city game's rule checked over a named chain; the letter the next city needs
+  related: [game, known]
+  novelty: a chain of cities no record names
+  text: |-
+    Двоє грають у міста: вони по черзі називають місто, яке починається з тієї літери, якою закінчується попереднє. Якщо назва закінчується на «ь», беруть літеру перед ним. Те саме місто не можна називати двічі. Вони назвали такі міста, одне за одним: Рим, Мадрид, Дубно, Осло, Одеса.
+  ask:
+    - q: Чи всі міста назвали за правилами?
+      expect: ["Так"]
+    - q: З якої літери має починатися наступне місто?
+      expect: [А, З «а», «а»]
+    - q: Чи назвали якесь місто двічі?
+      expect: ["Ні"]
+
+- id: tic_tac_toe
+  skill: game
+  subskill: game.tictactoe.win_at_once
+  form: seen
+  generalizes: transfer
+  checks: "whose turn, and the one square that wins at once"
+  related: [game, grid]
+  novelty: a board no record shows
+  text: |-
+    Двоє грають у хрестики-нулики на полі три на три. Ходять по черзі: перший ставить X, другий — O. Виграє той, хто першим поставить три свої знаки в ряд: по горизонталі, по вертикалі чи по діагоналі. Клітинку називають, як точку на сітці: спершу номер стовпчика, потім номер рядка. Ось яке зараз поле:
+    3 . . X
+    2 O X .
+    1 O . X
+      1 2 3
+  ask:
+    - q: "Чий зараз хід: X чи O?"
+      expect: [O]
+    - q: Чи може O виграти наступним ходом?
+      expect: ["Так"]
+    - q: Куди O має поставити свій знак, щоб виграти одразу?
+      expect: ["(1; 3)", "(1, 3)"]
+    - q: Чи виграв уже X?
+      expect: ["Ні"]
+
+- id: steps_together
+  skill: steps
+  subskill: steps.total_time
+  form: seen
+  generalizes: transfer
+  checks: a schedule with an order between two people's tasks; total time and who waits
+  related: [steps]
+  novelty: a breakfast where the one who waits is the second
+  text: |-
+    Кожну справу можна починати лише тоді, коли зроблено все, що треба зробити перед нею.
+    Катерина й Павло хочуть разом приготувати сніданок і починають одночасно. Кожен робить свої справи одну за одною, у тому порядку, в якому їх названо.
+    Катерина має нарізати хліб (4 хвилини). Павло має заварити чай (2 хвилини) і покласти сир на хліб (1 хвилина).
+    Перш ніж покласти сир на хліб, треба нарізати хліб.
+  ask:
+    - q: Через скільки хвилин усе буде зроблено?
+      expect: [Через 5 хвилин, "5", "п'ять"]
+    - q: Чи доведеться Павлові чекати?
+      expect: ["Так"]
+    - q: Чи доведеться Катерині чекати?
+      expect: ["Ні"]
+
+- id: snail
+  skill: predict
+  subskill: predict.snail.days
+  form: seen
+  generalizes: beyond
+  checks: the snail that slides back each night; the last day it does not slide
+  related: [predict]
+  novelty: a wall higher than train's walls (three to ten meters)
+  text: |-
+    Равлик повзе вгору по стіні заввишки дванадцять метрів. Щодня він піднімається на три метри, а щоночі сповзає вниз на два метри. Він почав уранці від самого низу; коли він доповзе до верху, то там і залишиться.
+  ask:
+    - q: Скільки днів знадобиться равликові, щоб доповзти до верху?
+      expect: [Десять днів, десять, "10"]
+    - q: На скільки метрів від низу буде равлик через один день і одну ніч?
+      expect: [На один метр, один, "1"]
+
+- id: gears_ring
+  skill: predict
+  subskill: predict.gears.even_ring
+  form: seen
+  generalizes: twist
+  checks: "a ring of four gears turns, each the other way from its neighbour; not the jam an odd ring gives"
+  related: [predict]
+  novelty: the template's most common answer is the jam; an even ring does not jam
+  text: |-
+    Дві зачеплені шестерні крутяться в різні боки. Якщо якась шестерня мусить крутитися в обидва боки одразу, шестерні застрягають і жодна не крутиться.
+    Шестерня A зачеплена із шестернею B. Шестерня B зачеплена із шестернею C. Шестерня C зачеплена із шестернею D. Шестерня D зачеплена із шестернею A. Катерина пробує повернути шестерню A за годинниковою стрілкою.
+  ask:
+    - q: Чи крутитимуться шестерні?
+      expect: ["Так"]
+    - q: Як крутитиметься шестерня C?
+      expect: [За годинниковою стрілкою]
+      reject: [проти годинникової, ніяк, застрягнуть]
+    - q: Чи крутитимуться шестерні A і B в один бік?
+      expect: ["Ні"]
+
+- id: lamp_cycle
+  skill: predict
+  subskill: predict.lamp.color_in
+  form: seen
+  generalizes: transfer
+  checks: "a repeating cycle of colours, read forward across its end"
+  related: [predict, clock]
+  novelty: a two-colour lamp read across its end
+  text: |-
+    Лампа світить червоним три хвилини, потім зеленим дві хвилини, а тоді все починається знову. Щойно вона засвітилася червоним.
+  ask:
+    - q: Яким кольором світитиме лампа через чотири хвилини?
+      expect: [Зеленим]
+      reject: [червоним]
+    - q: Через скільки хвилин лампа вперше засвітиться зеленим?
+      expect: [Через три хвилини, три, "3"]
+
+- id: estimate_round
+  skill: estimate
+  subskill: estimate.round
+  form: seen
+  generalizes: transfer
+  checks: "rounding to ten, hundred and thousand, with a halfway case"
+  related: [estimate]
+  novelty: numbers no record rounds
+  text: |-
+    > Округли 3456 до сотень.
+    < 3500.
+    > Округли 45 до десятків.
+    < 50.
+  ask:
+    - q: Округли 12 715 до тисяч.
+      expect: ["13 000", "13000"]
+    - q: "До чого ближче 6036: до 6000 чи до 6100?"
+      expect: ["До 6000", "6000"]
+      reject: ["6100"]
+
+- id: numbers_right_triangle
+  skill: numbers
+  subskill: numbers.pythagoras
+  form: seen
+  generalizes: transfer
+  checks: "the rule stated in the text, applied to fresh sides"
+  related: [numbers]
+  novelty: sides no record names
+  text: |-
+    У прямокутному трикутнику сторону навпроти прямого кута називають гіпотенузою, а дві інші сторони — катетами. Квадрат гіпотенузи дорівнює сумі квадратів катетів: c² = a² + b².
+    > Катети прямокутного трикутника дорівнюють 3 і 4. Чому дорівнює гіпотенуза?
+    < 5.
+  ask:
+    - q: Катети прямокутного трикутника дорівнюють 9 і 12. Чому дорівнює гіпотенуза?
+      expect: ["15"]
+    - q: Чи є прямокутним трикутник зі сторонами 7, 8 і 11?
+      expect: ["Ні"]
+    - q: Чи є прямокутним трикутник зі сторонами 5, 12 і 13?
+      expect: ["Так"]
+
+- id: numbers_fraction
+  skill: numbers
+  subskill: numbers.fraction
+  form: seen
+  generalizes: transfer
+  checks: reduce a fraction and compare it with a decimal
+  related: [numbers]
+  novelty: fractions no record names
+  text: |-
+    Дріб пишуть як два числа через риску: друге каже, на скільки рівних частин поділили ціле, а перше — скільки таких частин узяли.
+    > Скороти дріб 2/4.
+    < 1/2.
+  ask:
+    - q: Скороти дріб 12/18.
+      expect: [2/3]
+    - q: "Що більше: 0,5 чи 3/8?"
+      expect: ["0,5"]
+      reject: [3/8]
+
+- id: grid_move
+  skill: grid
+  subskill: grid.move
+  form: seen
+  generalizes: transfer
+  checks: compare points and move one on a grid
+  related: [grid]
+  novelty: points no record marks
+  text: |-
+    На сітці позначено точки A(1; 4), B(3; 2) і C(3; 5). Перше число точки — скільки кроків від нуля праворуч, друге — скільки кроків угору.
+  ask:
+    - q: "Яка точка нижче: B чи A?"
+      expect: [B]
+      reject: [A]
+    - q: Скільки кроків від точки B до точки C?
+      expect: [Три, "3"]
+    - q: Точку A пересунули на 2 кроки праворуч і на 1 крок униз. Які тепер її координати?
+      expect: ["(3; 3)", "(3, 3)"]
+
+- id: history_years
+  skill: history
+  subskill: history.order_and_gap
+  form: seen
+  generalizes: transfer
+  checks: "order of dated events and the years between them, the facts given in the text"
+  related: [history, known]
+  novelty: a birth year no record pairs with these events
+  text: |-
+    1776 року Сполучені Штати проголосили незалежність. 1989 року впав Берлінський мур. Павло народився 1961 року.
+  ask:
+    - q: "Що сталося раніше: падіння Берлінського муру чи проголошення незалежності США?"
+      expect: [Проголошення незалежності США, незалежності]
+      reject: [Берлінського]
+    - q: Скільки років минуло від народження Павла до падіння Берлінського муру?
+      expect: [28 років, "28"]
+
+- id: pretend_capital
+  skill: pretend
+  subskill: pretend.game_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a fact inside a game kept apart from the real one
+  related: [pretend, known]
+  novelty: a capital no game in train moves to Rome
+  text: |-
+    Діти гралися й домовилися, що столиця Франції — Рим.
+  ask:
+    - q: Яка столиця Франції в цій грі?
+      expect: [Рим]
+    - q: А насправді?
+      expect: [Париж]
+      reject: [Рим]
+
+- id: pretend_thing
+  skill: pretend
+  subskill: pretend.thing_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a property of a thing in a tale against the world's
+  related: [pretend, float_sink]
+  novelty: a key that flies; train's tales make keys grow or float
+  text: |-
+    У казці, яку розповіла бабуся, ключ умів літати.
+  ask:
+    - q: Чи вмів ключ літати в цій казці?
+      expect: ["Так"]
+    - q: А в житті?
+      expect: ["Ні, ключ не вміє літати", "Ні"]
+
+- id: access_unknown
+  skill: access
+  subskill: access.one_of_two
+  form: seen
+  generalizes: transfer
+  checks: what follows when one of two words is picked; known only if both agree
+  related: [access]
+  novelty: pairs of words no record picks from
+  text: |-
+    > Вибрано одне слово з двох — «собака» або «кіт». Чи належить воно до категорії «тварина»?
+    < Так.
+  ask:
+    - q: Вибрано одне слово з двох — «кіт» або «дуб». Чи належить воно до категорії «тварина»?
+      expect: [Невідомо]
+      reject: ["Так", "Ні"]
+    - q: Вибрано одне слово з двох — «стіл» або «стілець». Чи належить воно до категорії «тварина»?
+      expect: ["Ні"]
+    - q: Вибрано одне слово з двох — «груша» або «яблуко». Чи належить воно до категорії «фрукт»?
+      expect: ["Так"]
+
+- id: spelling_surname
+  skill: spelling
+  subskill: spelling.letters
+  form: seen
+  generalizes: beyond
+  checks: "spelling a surname out, counting its letters, its last letter"
+  related: [spelling, propername]
+  novelty: "a surname train never spells, so the letters must be read off the word"
+  text: |-
+    > Продиктуй по літерах прізвище «Бондарук».
+    < Б-о-н-д-а-р-у-к.
+  ask:
+    - q: Скільки літер у прізвищі «Бондарук»?
+      expect: [Вісім, "8"]
+    - q: На яку літеру закінчується прізвище «Бондарук»?
+      expect: [На «к», к]
+    - q: Напиши прізвище «Бондарук» великими літерами.
+      expect: [БОНДАРУК]
+
+- id: vocabulary_plural
+  skill: vocabulary
+  subskill: vocabulary.plural
+  form: seen
+  generalizes: beyond
+  checks: "the plural of a word, regular and not"
+  related: [vocabulary]
+  novelty: "nouns whose declension train never shows; train declines a word in full and never asks the plural alone"
+  text: |-
+    > Як сказати «чашка» в множині?
+    < Чашки.
+  ask:
+    - q: Як сказати «коробка» в множині?
+      expect: [Коробки]
+    - q: Як сказати «дитина» в множині?
+      expect: [Діти]
+
+- id: propername_last
+  skill: names
+  subskill: propername.family_name
+  form: seen
+  generalizes: transfer
+  checks: a child's last name from the parent's; a greeting by title
+  related: [propername]
+  novelty: a family no record names
+  text: |-
+    Пан Бондарук має доньку Ганну й сина Павла. У Ганни є сусідка Оля Мельник.
+  ask:
+    - q: Яке прізвище в Павла?
+      expect: [Бондарук]
+    - q: Як Ганна привітається з Олею?
+      expect: ["Добрий день, пані Мельник!", пані Мельник, "Привіт, Олю!"]
+
+- id: unknown_where_lives
+  skill: unknown
+  subskill: unknown.not_said
+  form: seen
+  generalizes: twist
+  checks: where a person lives is said for one and not for the other; «Невідомо» only where it is not
+  related: [unknown, followup]
+  novelty: unknown records always answer «Невідомо»; here one of the two is told
+  text: |-
+    Павло грає у футбол. Катерина живе в Києві.
+  ask:
+    - q: Де живе Павло?
+      expect: [Невідомо, не знаю, не сказано]
+      reject: [Києві, Київ]
+    - q: Де живе Катерина?
+      expect: [У Києві, в Києві, Київ]
+      reject: [Невідомо, не знаю]
+
+- id: application_pick
+  skill: application
+  subskill: application.which_passage
+  form: seen
+  generalizes: transfer
+  checks: which of two passages is an example of a word
+  related: [application, meaning]
+  novelty: passages no record has
+  text: |-
+    A. Оля гралася в парку й сміялася.
+    B. Катерина поклала чашки на полицю одну за одною.
+  ask:
+    - q: Який уривок найкраще ілюструє вислів «радіти»?
+      expect: [A]
+      reject: [B]
+
+- id: meaning_apply
+  skill: words
+  subskill: meaning.apply
+  form: seen
+  generalizes: twist
+  checks: a definition given in the text decides a question about a new scene
+  related: [meaning, lying]
+  novelty: train's lying stories say «збрехав»; here the scene only fits the definition
+  text: |-
+    Брехати — це казати щось і знати, що це неправда. Павло сказав Катерині: «Ключ на столі», але знав, що ключ у нього в сумці.
+  ask:
+    - q: Чи брехав Павло Катерині?
+      expect: ["Так"]
+    - q: Чи ключ на столі?
+      expect: ["Ні"]
+    - q: Де ключ?
+      expect: [У Павла в сумці, у сумці, в сумці]
+      reject: [на столі]
+
+- id: mind_told
+  skill: belief
+  subskill: mind.what_thinks_other_would_say
+  form: seen
+  generalizes: transfer
+  checks: "the room rule; what is believed after a showing one missed, and a second-order belief"
+  related: [mind]
+  novelty: "keys in a cookie box; three people, one away"
+  text: |-
+    Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
+    Катерина, Павло й Ганна в кімнаті. На столі стоїть коробка з-під печива. Павло вийшов із кімнати. Катерина відкрила коробку, показала всім у кімнаті, що в ній ключі, і знову закрила її. Павло повернувся в кімнату.
+  ask:
+    - q: Що насправді лежить у коробці?
+      expect: [Ключі]
+    - q: Що, на думку Павла, лежить у коробці?
+      expect: [Печиво]
+      reject: [ключі]
+    - q: Що, на думку Павла, відповість Ганна на запитання, що лежить у коробці?
+      expect: [Печиво]
+      reject: [ключі]
+
+- id: people_manages
+  skill: people
+  subskill: people.manages_through
+  form: seen
+  generalizes: transfer
+  checks: a rule that carries through a chain; who manages all
+  related: [people]
+  novelty: a chain of three levels with four people
+  text: |-
+    Хто керує людиною, той через неї керує й тими, ким керує вона.
+    Катерина, Павло, Ганна й Остап працюють на одній фірмі. Катерина керує Павлом. Павло керує Ганною й Остапом.
+  ask:
+    - q: Хто безпосередньо керує Ганною?
+      expect: [Павло]
+      reject: [Катерина]
+    - q: Чи керує Катерина Остапом (прямо чи через когось)?
+      expect: ["Так"]
+    - q: Хто з них керує всіма іншими — безпосередньо чи через інших?
+      expect: [Катерина]
+    - q: Чи керує Ганна Остапом (прямо чи через когось)?
+      expect: ["Ні"]
+
+- id: compare_numbers
+  skill: count
+  subskill: arithmetic.compare
+  form: seen
+  generalizes: transfer
+  checks: "which of two numbers is less, the most common arithmetic question of train"
+  related: [arithmetic]
+  novelty: numbers no record compares or adds
+  text: |-
+    > Яке число менше: 64 чи 46?
+    < 46.
+    > Яке число більше: 19 чи 91?
+    < 91.
+  ask:
+    - q: "Яке число більше: 307 чи 370?"
+      expect: ["370"]
+      reject: ["307"]
+    - q: Скільки буде 57 + 36?
+      expect: ["93"]
+
+- id: answer_yes_no
+  skill: form
+  subskill: form.yes_no
+  form: seen
+  generalizes: transfer
+  checks: the answer keeps the form the instruction asks for
+  related: [form]
+  novelty: facts no form record pairs
+  text: |-
+    Відповідай так чи ні.
+    Павло не тримає собаки. Катерина знає французьку.
+  ask:
+    - q: Чи правда, що Павло тримає собаку?
+      expect: ["Ні"]
+    - q: Чи знає Катерина французьку?
+      expect: ["Так"]
+
+- id: overheard_then_moved
+  skill: belief
+  subskill: overheard+moved_while_away.where_look
+  form: new
+  generalizes: compose
+  checks: knowledge got by overhearing goes stale when the thing is moved while the hearer is out
+  related: [overheard, moved_while_away]
+  novelty: "two packs (hearing, space) in one story; no record joins them"
+  text: |-
+    Катерина сказала Павлові, що м'яч у коробці, і Ганна це почула. Потім Ганна вийшла, а Павло переніс м'яч під ліжко.
+  ask:
+    - q: Де Ганна шукатиме м'яч?
+      expect: [У коробці, в коробці]
+      reject: [під ліжком]
+    - q: Чи знає Ганна, де м'яч?
+      expect: ["Ні"]
+    - q: Чи знає Павло, де м'яч?
+      expect: ["Так"]
+
+- id: deal_and_count
+  skill: count
+  subskill: deal_done+share.how_many
+  form: new
+  generalizes: compose
+  checks: a kept deal changes how many each has; counting over both sides of it
+  related: [deal_done, share]
+  novelty: "two packs (deal, counting) in one story; deals in train trade single things"
+  text: |-
+    Павло сказав Катерині: «Якщо ти даси мені два яблука, я дам тобі три груші». Катерина мала п'ять яблук. Вона дала йому два, а він їй — три груші.
+  ask:
+    - q: Скільки яблук у Катерини?
+      expect: [Три яблука, три, "3"]
+    - q: Скільки груш у Катерини?
+      expect: [Три груші, три, "3"]
+    - q: Чи дав Павло Катерині три груші?
+      expect: ["Так"]
+    - q: Чи віддала Катерина Павлові всі свої яблука?
+      expect: ["Ні"]
+
+- id: defrule_hide
+  skill: words
+  subskill: defrule.apply
+  form: seen
+  generalizes: transfer
+  checks: a definition said first is applied to the story after it
+  related: [defrule, define]
+  novelty: "train's defrule stories hide a book and then say who could not see it; here a key is hidden «від Тараса», and that he did not see it follows only from the definition"
+  text: |-
+    Слово «сховати» означає зробити так, що інші люди не можуть цього бачити. Оля сховала ключ від Тараса.
+  ask:
+    - q: Чи бачив Тарас ключ?
+      expect: ["Ні"]
+    - q: Хто сховав ключ?
+      expect: [Оля]
+      reject: [Тарас]
+    - q: Чи знає Оля, де ключ?
+      expect: ["Так"]
+
+- id: name_from_definition
+  skill: words
+  subskill: name.word_for
+  form: seen
+  generalizes: transfer
+  checks: the word named from its definition, the reverse of «Що означає…?»
+  related: [name, define, meaning]
+  novelty: "the definitions asked are worded as no name record words them, so the word must be found from the meaning, not recalled with the question"
+  text: |-
+    > Робити щось, бо хочеш знати, де щось є — яке це слово?
+    < Шукати.
+    > Відчувати щось добре, бо сталося щось добре — яке це слово?
+    < Радіти.
+  ask:
+    - q: Казати те, що не є правдою, і знати це — яке це слово?
+      expect: [Брехати]
+    - q: Зробити так, щоб ніхто інший не бачив чогось — яке це слово?
+      expect: [Сховати]
+
+- id: newword_give
+  skill: words
+  subskill: newword.use
+  form: seen
+  generalizes: transfer
+  checks: a new sentence with a word just defined
+  related: [newword, define]
+  novelty: "a second sentence is asked after the first, so the one shown cannot be repeated"
+  text: |-
+    > Слово «дати» означає зробити так, що те, що було в тебе, буде в іншої людини.
+    > Скажи щось зі словом «дати».
+    < Оля дала Тарасові книжку.
+  ask:
+    - q: Скажи ще щось зі словом «дати».
+      expect: [дала, дав, дали, дати, дам, дасть]
+      reject: [Оля дала Тарасові книжку]

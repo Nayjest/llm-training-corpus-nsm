@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
@@ -319,7 +319,8 @@ def check(cases: list[dict]) -> list[str]:
     question of a `*_new` skill that the datasets hold, or say a word
     or a character train never shows, unless `new_words` names the word
     or a word with that character;
-    or name in `related` a scenario or record type the datasets do not have.
+    or name in `related` a scenario or record type the datasets do not have;
+    or, if it says what it `generalizes`, be passed without reading its text.
     Of `expect` only the first phrase is held to train: it is the corpus's
     own answer, and the others are other ways to say it (another form of
     a word, a chat model's words)."""
@@ -328,11 +329,15 @@ def check(cases: list[dict]) -> list[str]:
     stats = json.loads((DATASETS / "stats.json").read_text("utf-8"))["languages"]
     for lang in sorted({c["lang"] for c in cases}):
         kinds = set(stats.get(lang, {}).get("types", {}))
+        raw = (DATASETS / lang / "train.txt").read_text("utf-8")
+        usual = usual_answers(raw) if any("generalizes" in c for c in cases if c["lang"] == lang) else {}
         splits = {s: flat((DATASETS / lang / f"{s}.txt").read_text("utf-8"))
                   for s in ("train", "valid", "probe")}
         words = {w.lower() for w in WORD.findall(splits["train"])}
         chars = set(splits["train"])
         for case in (c for c in cases if c["lang"] == lang):
+            if "generalizes" in case:
+                problems += skill_not_recall(case, usual, splits["train"])
             problems += [f"{name(case)}: related {r!r} is no scenario or record type of {lang}"
                          for r in case.get("related", []) if r not in kinds]
             problems += [f"{name(case)}: the text is in {s}.txt"
@@ -399,6 +404,58 @@ def ask(prompt: str) -> str:
     return answer_text(str(mc.llm(prompt)), prompt=prompt)
 
 
+YES, NO = {"yes", "sí", "tak", "так"}, {"no", "nie", "ні"}
+GENERALIZES = ("transfer", "twist", "beyond", "compose")
+
+
+def form(question: str) -> str:
+    """A question with its names and numbers left out: «Where is N's 9th cup?»."""
+    return " ".join("N" if n and w[:1].isupper() else "9" if any(c.isdigit() for c in w) else w.casefold()
+                    for n, w in enumerate(question.split()))
+
+
+def usual_answers(train: str) -> dict[str, Counter]:
+    """What train answers each form of question, from its `> …` and `< …` turns."""
+    answers: dict[str, Counter] = {}
+    lines = train.splitlines()
+    for asked, said in zip(lines, lines[1:]):
+        if asked.startswith("> ") and said.startswith("< "):
+            answers.setdefault(form(asked[2:]), Counter())[said[2:].strip()] += 1
+    return answers
+
+
+def skill_not_recall(case: dict, usual: dict[str, Counter], train: str) -> list[str]:
+    """A case that says what it generalizes must be passed by reading its text,
+    not by what train usually answers: its yes/no questions take both
+    answers, and a question that the usual answer to its form would pass,
+    or whose question and answer train holds as they are, has another of
+    the same form in the case that the usual answer fails."""
+    problems = [f"{name(case)}: {key} is missing" for key in ("subskill", "form", "novelty")
+                if not case.get(key)]
+    if case["generalizes"] not in GENERALIZES:
+        problems.append(f"{name(case)}: generalizes is one of {', '.join(GENERALIZES)}")
+    if case.get("form") not in (None, "seen", "new"):
+        problems.append(f"{name(case)}: form is seen or new")
+    asked = [(q, expect, reject) for q, _, expect, reject in checks(case) if q]
+    polar = {bool({e.casefold() for e in expect} & YES) for _, expect, _ in asked
+             if {e.casefold() for e in expect} & (YES | NO)}
+    if len(polar) == 1:
+        problems.append(f"{name(case)}: its yes/no questions all want «{'yes' if True in polar else 'no'}»")
+    for q, expect, reject in asked:
+        if {e.casefold() for e in expect} & (YES | NO) or form(q) not in usual:
+            continue
+        top, k = usual[form(q)].most_common(1)[0]
+        n = sum(usual[form(q)].values())
+        recalled = flat(f"> {q}\n< {expect[0]}") in train
+        if passed(top, expect, reject, q) and (recalled or n >= 5 and 2 * k >= n) and not any(
+                form(other) == form(q) and not passed(top, e, r, other)
+                for other, e, r in asked if other != q):
+            why = "train holds it with this answer" if recalled else f"{k} of {n} train answers"
+            problems.append(f"{name(case)}: «{q}» passes with «{top}» ({why}); "
+                            "ask another of its form that this answer fails, or change it")
+    return problems
+
+
 def run(cases: list[dict], log: bool = False) -> list[dict]:
     """Ask every question; `log` has microcore print each request and the
     whole response, before the answer is limited to one turn."""
@@ -414,6 +471,7 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
             ok = passed(answer, expect, reject, question, prompt=prompt)
             results.append(dict(bench_version=VERSION, text=case["text"].strip(),
                                 id=name(case), skill=case["skill"], lang=case["lang"],
+                                **({"generalizes": case["generalizes"]} if "generalizes" in case else {}),
                                 question=question, answer=answer, passed=ok))
             wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
             shown = marked(answer, expect, reject, question, prompt=prompt)
@@ -424,10 +482,14 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
 
 
 def summary(results: list[dict]) -> None:
-    for key in ("skill", "lang"):
+    """The score by skill, by language and, for the cases that say what
+    they generalize, by that: transfer, twist, beyond, compose."""
+    for key in ("skill", "lang", "generalizes"):
+        total = Counter(r[key] for r in results if key in r)
+        if not total:
+            continue
         print(f"\nby {key}:")
-        total = Counter(r[key] for r in results)
-        good = Counter(r[key] for r in results if r["passed"])
+        good = Counter(r[key] for r in results if r["passed"] and key in r)
         for value in sorted(total):
             print(f"  {value:<10} {good[value]}/{total[value]}")
     good = sum(r["passed"] for r in results)
