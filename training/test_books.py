@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import csv
+import hashlib
 import json
 import math
 import os
@@ -22,6 +23,37 @@ from training.cloud import config as cloud_config, ship
 
 
 class Bundled(unittest.TestCase):
+    def test_reading_selections(self):
+        root = common.REPO / "civilization_books"
+        rows = common.read_jsonl(root / "quality/readings.jsonl")
+        previous = {str(r["book_id"]) for index in ("training", "constitutions", "held")
+                    for r in common.read_jsonl(root / f"quality/{index}.jsonl")}
+        self.assertTrue(previous.isdisjoint(r["book_id"] for r in rows))
+        for lang in ("es", "uk"):
+            subset = [r for r in rows if r["language"] == lang]
+            self.assertEqual(len({r["book_id"] for r in subset}), 5)
+            self.assertEqual({r["sampling_group"] for r in subset}, {r["book_id"] for r in subset})
+        with (root / "quality/readings.tsv").open(encoding="utf-8", newline="") as f:
+            locators = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual({p["document_id"] for p in locators}, {r["document_id"] for r in rows})
+        for row in rows:
+            doc = row["document_id"]
+            path = books.inside(root, row["clean_path"])
+            self.assertEqual(common.sha256(path), row["clean_sha256"], doc)
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(row["words"], len(books.words(text)))
+            self.assertEqual(sum(1 for _ in books.sections(text, row)), len(row["section_ends"]))
+            paragraphs = text.rstrip("\n").split("\n\n")
+            entries = [p for p in locators if p["document_id"] == doc]
+            self.assertEqual(len(entries), len(paragraphs))
+            for i, (entry, paragraph) in enumerate(zip(entries, paragraphs), 1):
+                self.assertEqual(int(entry["paragraph"]), i)
+                self.assertEqual(hashlib.sha256(paragraph.encode()).hexdigest(), entry["paragraph_sha256"])
+            self.assertTrue(row["selected_for_training"])
+            self.assertEqual(row["training_eligibility"], "eligible")
+            for notice in row["notices"]:
+                self.assertTrue(books.inside(root, notice).is_file())
+
     def test_constitution_index_is_pinned_by_release(self):
         root = common.REPO / "civilization_books"
         base = "quality/training.jsonl"
@@ -150,8 +182,8 @@ class Bundled(unittest.TestCase):
         self.assertEqual(len(catalog), len({r["document_id"] for r in catalog}))
         index = {r["document_id"]: r for r in catalog}
         included = []
-        for name in ("training", "constitutions", "study", "historical", "extended", "held"):
-            tier = "default" if name in ("training", "constitutions") else name
+        for name in ("training", "constitutions", "readings", "study", "historical", "extended", "held"):
+            tier = "default" if name in ("training", "constitutions", "readings") else name
             for row in common.read_jsonl(quality / f"{name}.jsonl"):
                 doc = row["document_id"]
                 included.append(doc)
@@ -182,12 +214,31 @@ class Bundled(unittest.TestCase):
             ship.package(set(), Path(tmp) / "books.tar.gz", runs)
             tracked.assert_any_call("civilization_books", include_new=False)
             sent = {c.kwargs["arcname"] for c in mock_tar.return_value.__enter__.return_value.add.call_args_list}
-            for tier in ("training", "constitutions", "held", "historical", "extended", "study"):
-                rows = common.read_jsonl(common.REPO / f"civilization_books/quality/{tier}.jsonl")
+            root = common.REPO / "civilization_books"
+            active = common.training_manifests(root, common.book_config({}))
+            for tier in ("training", "constitutions", "readings", "held", "historical", "extended", "study"):
+                rows = common.read_jsonl(root / f"quality/{tier}.jsonl")
                 for row in rows:
-                    expected = tier in ("training", "held") or (tier == "constitutions"
-                                                               and "book_supplement" in common.stats())
+                    expected = tier == "held" or f"quality/{tier}.jsonl" in active
                     self.assertEqual("civilization_books/" + row["clean_path"] in sent, expected)
+
+    def test_readings_and_credits_ship_together(self):
+        root = common.REPO / "civilization_books"
+        names = ["quality/constitutions.jsonl", "quality/readings.jsonl"]
+        pins = [dict(manifest=name, sha256=common.sha256(root / name)) for name in names]
+        stats = {"version": "0.31.0", "book_supplement": pins}
+        with patch.object(common, "stats", return_value=stats), patch.object(tokenizer, "for_config"), \
+                patch.object(ship.tarfile, "open") as tar, patch.object(common, "git", return_value={}):
+            self.assertEqual(common.training_manifests(root, common.book_config({})),
+                             ["quality/training.jsonl", *names])
+            ship.package(set(), Path("unused"), [{"config": "training/configs/qwen3-s-books.toml"}])
+            sent = {c.kwargs["arcname"] for c in tar.return_value.__enter__.return_value.add.call_args_list}
+            for row in common.read_jsonl(root / names[-1]):
+                for name in [row["clean_path"], *row["notices"]]:
+                    self.assertIn("civilization_books/" + name, sent)
+            pins[-1]["sha256"] = "stale"
+            with self.assertRaisesRegex(ValueError, "book supplement"):
+                common.training_manifests(root, common.book_config({}))
 
 
 class External(unittest.TestCase):
@@ -240,6 +291,25 @@ class External(unittest.TestCase):
         for span, ids in spans:
             self.assertLessEqual(len(ids), 48)
             self.assertEqual(self.tok.decode(ids), span)
+
+    def test_section_boundaries_change_cache_and_never_join_excerpts(self):
+        row = self.rows[0]
+        path = self.root / row["clean_path"]
+        parts = ["The first section is about a small book.", "The second section describes a garden."]
+        path.write_bytes(("\n\n".join(parts) + "\n").encode())
+        row["clean_sha256"] = common.sha256(path)
+
+        def loaded():
+            return [self.tok.decode(list(c.ids)) for c in self.load().train if c.lang == "a"]
+
+        self.assertEqual(len(loaded()), 1)
+        row["section_ends"] = [1, 2]
+        self.assertEqual(loaded(), [p + "\n" for p in parts])
+        self.assertEqual(len(loaded()), 2)
+        for invalid in ([1], [1, 1, 2], [3], []):
+            row["section_ends"] = invalid
+            with self.assertRaisesRegex(ValueError, "section"):
+                loaded()
 
     def test_occurrences_language_split_and_cache(self):
         self.assertEqual(books.words("One, one CAFÉ cafe\u0301 don't."), ["one", "one", "café", "café", "don't"])

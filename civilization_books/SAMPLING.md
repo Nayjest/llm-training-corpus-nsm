@@ -1,5 +1,13 @@
 # Sampling and text integrity
 
+## Spanish and Ukrainian selections for dataset 0.31.0
+
+In [readings index](quality/readings.jsonl) order, the [sampling table](quality/sampling.tsv)
+adds five 950-character windows per file, using one Python
+`random.Random(3012)` instance and `randint(0, characters - 950)`.
+Offsets count Unicode characters from zero in the cleaned LF file.
+See the [overlap checks](READINGS.md#text-and-attribution).
+
 ## Constitutional texts in dataset 0.29.0
 
 The [sampling table](quality/sampling.tsv) adds five 950-character

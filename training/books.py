@@ -147,10 +147,30 @@ def question_records(chunks: list[data.Chunk], tok, count: int, chars: int, seed
     return recs
 
 
+def sections(text: str, row: dict):
+    """Split selections at inclusive, one-based paragraph ends before chunking."""
+    if "section_ends" not in row:
+        yield text
+        return
+    paragraphs = text.removesuffix("\n").split("\n\n")
+    start = 0
+    for end in row["section_ends"]:
+        if type(end) is not int or not start < end <= len(paragraphs):
+            raise ValueError(f"{row['document_id']}: invalid section end {end}")
+        yield "\n\n".join(paragraphs[start:end]) + "\n"
+        start = end
+    if start != len(paragraphs):
+        raise ValueError(f"{row['document_id']}: incomplete section coverage")
+
+
 def document(row, raw, tok, known, context, minimum, cache: Path):
     """Keep compact ids and counts, never pickled objects. A shared document
     still takes its book and language from the current manifest."""
     lang, doc, book = row["language"], row["document_id"], str(row["book_id"])
+    if "section_ends" in row:
+        # Identical text with different excerpt boundaries has different token spans.
+        key = json.dumps([cache.stem, row["section_ends"]]).encode()
+        cache = cache.with_stem(hashlib.sha256(key).hexdigest())
     if cache.exists():
         with np.load(cache) as z:
             ids = z["ids"]
@@ -162,7 +182,8 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
         raise ValueError(f"{doc}: a template token in book text")
     stats = dict(tokens=0, words=0, chunks=0)
     packed, spans, found = array("I"), [], []
-    for i, (span, ids) in enumerate(chunks(tok, text, context - 2)):
+    passages = (chunk for part in sections(text, row) for chunk in chunks(tok, part, context - 2))
+    for i, (span, ids) in enumerate(passages):
         forms = words(span)
         stats["chunks"] += 1
         stats["tokens"] += len(ids)

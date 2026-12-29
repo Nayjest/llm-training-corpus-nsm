@@ -2,7 +2,8 @@
 
 The [base collection](quality/training.jsonl) supplies training text.
 Starting with dataset 0.29.0, releases also select a versioned
-[constitutional supplement](CONSTITUTIONS.md). The
+[constitutional supplement](CONSTITUTIONS.md). From 0.31.0 they add
+[Spanish and Ukrainian readings](READINGS.md). The
 [evaluation files](quality/held.jsonl) and [reading questions](quality/reading.jsonl)
 are reserved for scoring. See the [revision notes](REVISIONS.md) and
 [sampling record](SAMPLING.md) for quality checks.
@@ -12,6 +13,26 @@ edition, translators, links, license information and processing notes for
 these document IDs. The source notices in [partners/pl/notices](partners/pl/notices/)
 are keyed by document ID. These notices and the OpenStax preface are
 attribution material only.
+
+## Spanish and Ukrainian readings
+
+Keep the [edition credits](quality/attribution.tsv), source URLs, licenses
+and notices with these selections. The [paragraph table](quality/readings.tsv)
+and [selection notes](READINGS.md) document omissions and transformations.
+
+- OpenStax, Rice University. The credits for the pinned Spanish editions
+  include the contributors and free access links for [statistics](notices/es-stat.txt),
+  [precalculus](notices/es-precalc.txt) and physics
+  [I](notices/es-phys1.txt), [II](notices/es-phys2.txt) and [III](notices/es-phys3.txt).
+  The selected revisions carry [CC BY 4.0](notices/CC-BY-4.0.txt).
+- CREAF, Open Book Publishers, the Ukrainian digital history project,
+  Oleksii Molchanovskyi, the authors of *Педагогіка вищої школи* and the
+  Ukrainian citation guide supply the other CC BY 4.0 selections.
+  The [lesson credits](notices/digital-history.tsv) list individual
+  authors, translators, original lessons and DOIs.
+- The Spanish Python tutorial uses the [PSF terms and copyright notices](notices/python.txt).
+
+## Base editions
 
 - *Chemistry 2e* by Paul Flowers, Klaus Theopold, Richard Langley,
   William R. Robinson and [other contributors](logs/chemistry-notice.txt).

@@ -1,5 +1,9 @@
 # Coverage review
 
+The [Spanish and Ukrainian readings](READINGS.md) for dataset 0.31.0
+add ten works in twelve files. The collection with both supplements
+contains 340 training files.
+
 The [constitutional supplement](CONSTITUTIONS.md) in dataset 0.29.0
 brings the training collection to 328 files and 20,588,993 words.
 It adds three study editions and 27 reference links. The original

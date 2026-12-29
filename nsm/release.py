@@ -586,7 +586,13 @@ def type_table(stats: dict) -> str:
 
 def dataset_readme(stats: dict) -> str:
     books = ""
-    if "book_supplement" in stats:
+    if isinstance(stats.get("book_supplement"), list):
+        books = """
+The book mix includes [constitutional texts](../civilization_books/CONSTITUTIONS.md)
+and [Spanish and Ukrainian readings](../civilization_books/READINGS.md).
+`book_supplement` lists the extra indexes in order with their SHA-256 digests.
+"""
+    elif "book_supplement" in stats:
         books = """
 The book mix also uses the [constitutional texts](../civilization_books/CONSTITUTIONS.md).
 `book_supplement` pins the extra training index by path and SHA-256.
@@ -664,13 +670,28 @@ def update_page(stats: dict) -> None:
     write_text(PAGE, text)
 
 
+def book_supplement(number: str) -> dict | list[dict] | None:
+    """Keep earlier releases and their saved manifest digests reproducible."""
+    release = version.parts(number)
+    if release < (0, 29, 0):
+        return None
+
+    def pin(name: str) -> dict:
+        manifest = f"quality/{name}.jsonl"
+        content = (REPO / "civilization_books" / manifest).read_bytes()
+        return {"manifest": manifest, "sha256": hashlib.sha256(content).hexdigest()}
+
+    constitutions = pin("constitutions")
+    if release < (0, 31, 0):
+        return constitutions
+    return [constitutions, pin("readings")]
+
+
 def write_metadata(stats: dict) -> None:
     """Pin all inputs selected by this release, including optional book text."""
     stats["sha256"] = version.checksums(stats["languages"], OUT)
-    if version.parts(stats["version"]) >= (0, 29, 0):
-        manifest = "quality/constitutions.jsonl"
-        content = (REPO / "civilization_books" / manifest).read_bytes()
-        stats["book_supplement"] = {"manifest": manifest, "sha256": hashlib.sha256(content).hexdigest()}
+    if supplement := book_supplement(stats["version"]):
+        stats["book_supplement"] = supplement
     write_text(OUT / "stats.json", json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
     write_text(OUT / "README.md", dataset_readme(stats))
     update_page(stats)

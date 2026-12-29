@@ -28,6 +28,17 @@ RELEASE_PENDING = os.environ.get("NSM_RELEASE_PENDING") == "1"
 PARTS = ("train", "valid", "probe")
 
 
+class BookSupplements(unittest.TestCase):
+    def test_release_pins(self):
+        self.assertIsNone(release.book_supplement("0.28.0"))
+        first = release.book_supplement("0.29.0")
+        self.assertEqual(first["manifest"], "quality/constitutions.jsonl")
+        self.assertEqual(release.book_supplement("0.30.0"), first)
+        old, new = release.book_supplement("0.31.0")
+        self.assertEqual(old, first)
+        self.assertEqual(new["manifest"], "quality/readings.jsonl")
+
+
 @unittest.skipIf(RELEASE_PENDING, "the release comes in a pull request of its own")
 class Committed(unittest.TestCase):
 

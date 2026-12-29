@@ -65,6 +65,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
                 wanted.add(name)
                 for row in common.read_jsonl(root / name):
                     wanted.add(row["clean_path"])
+                    wanted.update(row.get("notices", []))
                     credit = f"partners/pl/notices/{row['document_id']}.txt"
                     if (root / credit).is_file():
                         wanted.add(credit)
