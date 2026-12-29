@@ -231,7 +231,12 @@ What it changes:
 It is the owner's call on the answer format. It is also worth the pilot first: if the
 weight alone teaches a family, the written step adds length for nothing.
 
-## 6. A decision weight without the spikes (a proposal, not launched)
+## 6. A decision weight without the spikes
+
+**Run as candidate 3, λ = 96; neither arm is proposed.** The clip went from 55% of the
+steps to 4%, but the other answers still lost about 1.6 points and the 977 did not rise
+([the pilot's README](../../experiments/generator_targets/README.md#what-the-fix-arm-found)).
+What follows is the proposal as it was written before that run.
 
 The pilot's weighted arms reach the clip at 55% of their steps, T0 at almost none:
 

@@ -40,7 +40,7 @@ approval before it runs.
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; on text written by people, Belebele +0.8 points at the edge of chance and SVAMP 36.7 → 27.5 (F44) |
-| #511, #512, #523 | [generator targets](generator_targets/README.md) | do the generator's own knowledge as targets, a ×1000 weight on the token that decides a contrast answer and soft targets on names, teach the S chat model more? | no: −53 of 977, every seed down; the rare weighted tokens push over half the steps past the clip, slowing the rest of the text (F50) |
+| #511, #512, #523 | [generator targets](generator_targets/README.md) | do the generator's own knowledge as targets, a ×1000 weight on the token that decides a contrast answer and soft targets on names, teach the S chat model more? | no: −53 of 977, every seed down; the rare weighted tokens push over half the steps past the clip, slowing the rest of the text; at ×96 the clip is gone and still nothing gains (F50) |
 | #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #487, #494, #496, #501 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l-second-round) | do the moves the first round of L4 did not teach come with a few hundred records that show them? | no: 7 of 60 before, 6 of 40 after; the thread probe +7.7 of 96 on moves already shown (F46) |
@@ -791,6 +791,11 @@ are optimiser steps at batch 256.
     to answerable questions twice as often.
   - **What moved.** Belief rose (+3.7, +5.3); grounding did not.
   - **The lesson.** Size such a weight by its share of the gradient, not of the loss.
+  - **A weight sized so does not pay either.** At ×96 the clip was reached at 4% of the
+    steps, and «unknown» came back to T0's rate. The targeted answers gained a little,
+    but the other valid answers lost 1.6–1.8 points and the 977 did not rise (−6, −15).
+    Soft name targets lowered the text's loss at every seed (−0.014 bpc) and moved no
+    check.
   - **Determinism.** T0 trained twice on two machines gave bit-identical weights.
 
 ## Rules for every experiment

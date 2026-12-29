@@ -32,8 +32,8 @@ passed, at 1.00× and 1.06× T0's time. The tables are in [RESULTS.md](RESULTS.m
 - **Determinism.** T0 seed 0, trained on two machines, gave bit-identical final
   weights, so the pilot's T0 runs serve any later arm on these seeds.
 - **The fix.** What should be matched is the decision term's share of the gradient,
-  not of the loss: [§6 of the proposal](../../docs/proposals/generator-targets.md#6-a-decision-weight-without-the-spikes-a-proposal-not-launched)
-  weighs three fixes, none launched.
+  not of the loss: [§6 of the proposal](../../docs/proposals/generator-targets.md#6-a-decision-weight-without-the-spikes)
+  weighs three fixes. The owner chose the third, run below as the fix arm.
 - **Spend: $2.70** ($1.92, $0.55 for seed 2 again, $0.23 for the repeat), and $0.26 of
   smoke runs before.
 
@@ -91,6 +91,41 @@ gives the share of steps clipped, which was 55% at λ = 1000 and is near 0% in T
     these checks at S.
 - **Price.** About 2.2 h on three RTX 3090s at about $0.21 an hour, $1.40, capped at
   $2.00 (`pilot-l96.yml`).
+
+### What the fix arm found
+
+**Neither is proposed.** At λ = 96 the clip is gone, and the cost to the rest of the
+text is smaller but still there. The tables are in [RESULTS.md](RESULTS.md).
+
+| against T0 | Δ 977 checks | seeds up | Δ valid | Δ probe | Δ skills | Δ grounding | Δ belief | Δ text bpc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| D96 | −6.0 (+15, −13, −20) | 1/3 | −1.56 | −1.34 | −1.3 | +2.7 | +2.7 | −0.0005 |
+| SD96 | −15.3 (+7, 0, −53) | 1/3 | −1.64 | −1.31 | −1.0 | +2.3 | +3.7 | −0.0137 |
+
+- **The gradient held to the prediction.**
+  - Median 0.43 and 0.41 against T0's 0.36; 90th percentile 0.81 and 0.77, near the
+    0.89–0.91 predicted.
+  - Steps clipped fell from 55% to 4.2% and 3.6%.
+  - The decision tokens carried 1.8% of the loss.
+- **The «unknown» prior is gone.** «Unknown» to answerable questions is back at T0's
+  rate (1.6–2.1%).
+- **The targeted answers gained, a little.** Over three seeds, valid's «unknown»
+  answers were right 27 (D96) and 52 (SD96) times more, and pretend's 25. The other
+  answers, about 49,700 a seed, lost 1.55 and 1.78 points, most in follow-ups,
+  arithmetic and conversation. Facts at 3,000 steps still came at about half T0's
+  rate (6–9% against 10–16%) and nearly caught up by the end.
+  - So the weight still slows the rest without the clip. One guess: its gradient
+    still varies twice as much as T0's, which raises Adam's second moments. Not
+    tested.
+- **Soft targets lowered the text's loss at every seed** (−0.012, −0.024, −0.005 bpc):
+  FAGI's soft-target result, in the main model. No check rose with it, and it costs
+  1.06× the time.
+- **Spend:** $1.57.
+
+So a weight on the deciding token does not pay at S on this corpus, at either dose.
+§6's candidate 2, the decision term clipped apart, would remove only the clip, which
+λ = 96 already removed, so it is not worth a run. What is left is soft targets alone,
+for the text's loss: a question of its own, not run.
 
 ## The plan, fixed before the runs
 
