@@ -75,6 +75,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
+    files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
     if book_files:
         missing = book_files.difference(tracked("civilization_books", include_new=False))
         if missing:

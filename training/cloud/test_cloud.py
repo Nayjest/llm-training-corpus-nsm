@@ -793,6 +793,8 @@ class Machine(unittest.TestCase):
                 git = json.load(tar.extractfile("git.json"))
         self.assertIn("training/train.py", names)
         self.assertIn("training/cloud/agent.py", names)
+        for stem in ("en", "es", "de", "fr", "pl", "uk", "sources", "landmarks", "instructions"):
+            self.assertIn(f"bench/books/{stem}.tsv", names)
         self.assertIn("nsm/chat.py", names)
         self.assertIn("datasets/stats.json", names)
         self.assertIn("datasets/en/train.txt", names)

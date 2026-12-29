@@ -6,6 +6,10 @@ train shows and in the corpus's own record format, with questions about
 it. The model is asked to continue the text, not to chat; its answer is
 checked for the phrases a right answer says.
 
+Local models also get [book cognition v2](books/README.md) in final
+evaluation and `training.bench`. Its per-case sources, replies and scores
+stay separate from the cases and totals described here.
+
 ```bash
 pip install -r bench/requirements.txt
 cp bench/.env.example bench/.env          # where the model is served

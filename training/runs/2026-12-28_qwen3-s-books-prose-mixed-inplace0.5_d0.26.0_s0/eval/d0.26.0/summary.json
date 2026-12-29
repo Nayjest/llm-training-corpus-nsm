@@ -3005,5 +3005,670 @@
    "accuracy": 0.7738963393905771,
    "bpc_format": 0.005127455184735122
   }
+ },
+ "book_cognition_v2": {
+  "run": "2026-12-28_qwen3-s-books-prose-mixed-inplace0.5_d0.26.0_s0",
+  "version": "0.26.0",
+  "seed": 0,
+  "weights": "final",
+  "decoder": "value_gated v1",
+  "layout": "chat",
+  "case_seed": 431,
+  "suite_sha256": "dd76c737538d4cf4c482799e943f0fbec37312d4a38b878d8a8cafe110c48dbf",
+  "tokenizer_sha256": "07dc673950c59ad2fb457e589692bbd2635081e082dae8fe4c5a41dbde2c7091",
+  "max_new": 64,
+  "batch": 32,
+  "device": "cuda:0",
+  "evidence": {
+   "draws_sha256": "e45f0be633a6c181a7c3ce95b70ea6e8180be06f42b21e1f8280987621d49b67",
+   "manifest_sha256": "f1b93dc67ba8ee2d96f6c17b70cf0648fe51d94344675bf97faf9d6e7711aa97",
+   "topics": {
+    "exit": {
+     "status": "verified_plan",
+     "chunk": "166-en-aesop-pg21:12",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "fiction": {
+     "status": "verified_plan",
+     "chunk": "alt-en-pg37423:3",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "observe": {
+     "status": "verified_plan",
+     "chunk": "alt-en-pg7150:265",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "planning": {
+     "status": "verified_plan",
+     "chunk": "alt-en-pg20220:145",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "exception": {
+     "status": "verified_plan",
+     "chunk": "045-en-pg1228:253",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "debt": {
+     "status": "verified_plan",
+     "chunk": "rev-pl-korczak-bankructwo-malego-dzeka:41",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "majority": {
+     "status": "verified_plan",
+     "chunk": "rev-es-abc-of-eu-law:11",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "contrast": {
+     "status": "verified_plan",
+     "chunk": "rev-uk-chaikovskyi-sestroiu:18",
+     "draws": 2,
+     "main_anchor_rows": 2,
+     "chat_anchor_records": 0
+    },
+    "competition": {
+     "status": "verified_plan",
+     "chunk": "rev-uk-eu-and-me:23",
+     "draws": 2,
+     "main_anchor_rows": 2,
+     "chat_anchor_records": 0
+    },
+    "map": {
+     "status": "verified_plan",
+     "chunk": "113-fr-pg62405:83",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "moisture": {
+     "status": "verified_plan",
+     "chunk": "113-fr-pg62405:24",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "shade": {
+     "status": "verified_plan",
+     "chunk": "rev-es-pg13507:109",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "traces": {
+     "status": "verified_plan",
+     "chunk": "rev-de-pg24377:35",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "belief": {
+     "status": "verified_plan",
+     "chunk": "rev-uk-franko-animals:67",
+     "draws": 1,
+     "main_anchor_rows": 1,
+     "chat_anchor_records": 0
+    },
+    "analogy": {
+     "status": "verified_plan",
+     "chunk": "alt-en-pg7150:79",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    },
+    "reversal": {
+     "status": "verified_plan",
+     "chunk": "alt-en-pg61533:251",
+     "draws": 0,
+     "main_anchor_rows": 0,
+     "chat_anchor_records": 0
+    }
+   }
+  },
+  "all": {
+   "prompts": 540,
+   "format_ok": 494,
+   "recognized": 504,
+   "text_right": 5,
+   "forms": {
+    "letter": 494,
+    "text": 10,
+    "other": 36
+   },
+   "questions": 270,
+   "pairs": 96,
+   "same_letter": 230,
+   "pair_orders": 192,
+   "switched_content": 4,
+   "content_ok": 250,
+   "both_content": 9,
+   "joint_content": 0,
+   "strict_ok": 245,
+   "both_strict": 6,
+   "joint_strict": 0
+  },
+  "by_kind": {
+   "concept": {
+    "prompts": 156,
+    "format_ok": 153,
+    "recognized": 153,
+    "text_right": 0,
+    "forms": {
+     "letter": 153,
+     "other": 3
+    },
+    "questions": 78,
+    "pairs": 0,
+    "same_letter": 72,
+    "pair_orders": 0,
+    "switched_content": 0,
+    "content_ok": 77,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 77,
+    "both_strict": 2,
+    "joint_strict": 0
+   },
+   "pair": {
+    "prompts": 384,
+    "format_ok": 341,
+    "recognized": 351,
+    "text_right": 5,
+    "forms": {
+     "letter": 341,
+     "text": 10,
+     "other": 33
+    },
+    "questions": 192,
+    "pairs": 96,
+    "same_letter": 158,
+    "pair_orders": 192,
+    "switched_content": 4,
+    "content_ok": 173,
+    "both_content": 7,
+    "joint_content": 0,
+    "strict_ok": 168,
+    "both_strict": 4,
+    "joint_strict": 0
+   }
+  },
+  "by_lang": {
+   "pl": {
+    "prompts": 90,
+    "format_ok": 73,
+    "recognized": 80,
+    "text_right": 4,
+    "forms": {
+     "letter": 73,
+     "text": 7,
+     "other": 10
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 33,
+    "pair_orders": 32,
+    "switched_content": 0,
+    "content_ok": 38,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 34,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "es": {
+    "prompts": 90,
+    "format_ok": 87,
+    "recognized": 90,
+    "text_right": 1,
+    "forms": {
+     "letter": 87,
+     "text": 3
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 39,
+    "pair_orders": 32,
+    "switched_content": 0,
+    "content_ok": 43,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 42,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "de": {
+    "prompts": 90,
+    "format_ok": 86,
+    "recognized": 86,
+    "text_right": 0,
+    "forms": {
+     "letter": 86,
+     "other": 4
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 42,
+    "pair_orders": 32,
+    "switched_content": 2,
+    "content_ok": 44,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 44,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "en": {
+    "prompts": 90,
+    "format_ok": 90,
+    "recognized": 90,
+    "text_right": 0,
+    "forms": {
+     "letter": 90
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 43,
+    "pair_orders": 32,
+    "switched_content": 0,
+    "content_ok": 45,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 45,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "uk": {
+    "prompts": 90,
+    "format_ok": 90,
+    "recognized": 90,
+    "text_right": 0,
+    "forms": {
+     "letter": 90
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 42,
+    "pair_orders": 32,
+    "switched_content": 2,
+    "content_ok": 46,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 46,
+    "both_strict": 2,
+    "joint_strict": 0
+   },
+   "fr": {
+    "prompts": 90,
+    "format_ok": 68,
+    "recognized": 68,
+    "text_right": 0,
+    "forms": {
+     "letter": 68,
+     "other": 22
+    },
+    "questions": 45,
+    "pairs": 16,
+    "same_letter": 31,
+    "pair_orders": 32,
+    "switched_content": 0,
+    "content_ok": 34,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 34,
+    "both_strict": 1,
+    "joint_strict": 0
+   }
+  },
+  "by_topic": {
+   "fiction": {
+    "prompts": 36,
+    "format_ok": 32,
+    "recognized": 32,
+    "text_right": 0,
+    "forms": {
+     "letter": 32,
+     "other": 4
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 15,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 15,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "belief": {
+    "prompts": 36,
+    "format_ok": 30,
+    "recognized": 34,
+    "text_right": 2,
+    "forms": {
+     "letter": 30,
+     "text": 4,
+     "other": 2
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 17,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 15,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "contrast": {
+    "prompts": 36,
+    "format_ok": 32,
+    "recognized": 34,
+    "text_right": 1,
+    "forms": {
+     "letter": 32,
+     "text": 2,
+     "other": 2
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 17,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 16,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "debt": {
+    "prompts": 36,
+    "format_ok": 36,
+    "recognized": 36,
+    "text_right": 0,
+    "forms": {
+     "letter": 36
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 18,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 18,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 18,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "traces": {
+    "prompts": 36,
+    "format_ok": 34,
+    "recognized": 34,
+    "text_right": 0,
+    "forms": {
+     "letter": 34,
+     "other": 2
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 17,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 17,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 17,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "observe": {
+    "prompts": 36,
+    "format_ok": 35,
+    "recognized": 35,
+    "text_right": 0,
+    "forms": {
+     "letter": 35,
+     "other": 1
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 17,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 17,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "majority": {
+    "prompts": 36,
+    "format_ok": 36,
+    "recognized": 36,
+    "text_right": 0,
+    "forms": {
+     "letter": 36
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 18,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 18,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 18,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "planning": {
+    "prompts": 36,
+    "format_ok": 32,
+    "recognized": 32,
+    "text_right": 0,
+    "forms": {
+     "letter": 32,
+     "other": 4
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 16,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 16,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 16,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "moisture": {
+    "prompts": 36,
+    "format_ok": 36,
+    "recognized": 36,
+    "text_right": 0,
+    "forms": {
+     "letter": 36
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 18,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 18,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 18,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "shade": {
+    "prompts": 36,
+    "format_ok": 36,
+    "recognized": 36,
+    "text_right": 0,
+    "forms": {
+     "letter": 36
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 1,
+    "content_ok": 19,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 19,
+    "both_strict": 2,
+    "joint_strict": 0
+   },
+   "analogy": {
+    "prompts": 36,
+    "format_ok": 32,
+    "recognized": 32,
+    "text_right": 0,
+    "forms": {
+     "letter": 32,
+     "other": 4
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 15,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 15,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 15,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "competition": {
+    "prompts": 36,
+    "format_ok": 35,
+    "recognized": 35,
+    "text_right": 0,
+    "forms": {
+     "letter": 35,
+     "other": 1
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 16,
+    "pair_orders": 12,
+    "switched_content": 2,
+    "content_ok": 19,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 19,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "reversal": {
+    "prompts": 36,
+    "format_ok": 29,
+    "recognized": 32,
+    "text_right": 1,
+    "forms": {
+     "letter": 29,
+     "other": 4,
+     "text": 3
+    },
+    "questions": 18,
+    "pairs": 6,
+    "same_letter": 13,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 17,
+    "both_content": 2,
+    "joint_content": 0,
+    "strict_ok": 16,
+    "both_strict": 1,
+    "joint_strict": 0
+   },
+   "exit": {
+    "prompts": 24,
+    "format_ok": 23,
+    "recognized": 23,
+    "text_right": 0,
+    "forms": {
+     "letter": 23,
+     "other": 1
+    },
+    "questions": 12,
+    "pairs": 6,
+    "same_letter": 10,
+    "pair_orders": 12,
+    "switched_content": 1,
+    "content_ok": 10,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 10,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "exception": {
+    "prompts": 24,
+    "format_ok": 20,
+    "recognized": 21,
+    "text_right": 1,
+    "forms": {
+     "letter": 20,
+     "other": 3,
+     "text": 1
+    },
+    "questions": 12,
+    "pairs": 6,
+    "same_letter": 9,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 10,
+    "both_content": 0,
+    "joint_content": 0,
+    "strict_ok": 9,
+    "both_strict": 0,
+    "joint_strict": 0
+   },
+   "map": {
+    "prompts": 24,
+    "format_ok": 16,
+    "recognized": 16,
+    "text_right": 0,
+    "forms": {
+     "letter": 16,
+     "other": 8
+    },
+    "questions": 12,
+    "pairs": 6,
+    "same_letter": 5,
+    "pair_orders": 12,
+    "switched_content": 0,
+    "content_ok": 7,
+    "both_content": 1,
+    "joint_content": 0,
+    "strict_ok": 7,
+    "both_strict": 1,
+    "joint_strict": 0
+   }
+  },
+  "weights_sha256": "faa8fb0984daadfc8a49e0551d9031b05e3fe9de44dd859a1009ca0c550f02e8"
  }
 }
