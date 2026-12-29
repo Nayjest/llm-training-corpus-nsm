@@ -88,6 +88,32 @@ all sizes before changing the default.
 ($1.019). Run `python -m experiments.arch028.analyze --check` at
 [the archive revision](https://github.com/Nayjest/llm-training-corpus-nsm/blob/3c36f1da0be1d03fcfd0627721fdeb77548c12c6/experiments/arch028/README.md) to reproduce the tables.
 
+## Compiled attention on 0.28.0
+
+**Keep the scalar decoder and use SDPA's built-in causal flag.** This won
+all 24 paired timing windows. The Triton convolution improved on four
+PyTorch shifts but lost all 24 comparisons with the original scalar decoder.
+
+| Size | Scalar targets/s | Shifts targets/s | Triton targets/s | Triton vs shifts | Triton vs scalar | Native causal targets/s | Native causal vs scalar |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| S | 251,242 | 220,625 | 232,966 | +5.6% | -7.3% | 286,658 | +14.1% |
+| M | 264,984 | 236,158 | 248,699 | +5.3% | -6.1% | 294,608 | +11.2% |
+| L | 112,964 | 101,037 | 105,712 | +4.6% | -6.4% | 122,498 | +8.4% |
+| Mean change | | | | +5.2% | -6.6% | | +11.2% |
+
+Each size used one RTX 3090 and the same seed-zero text batches from the
+screen. All four variants compiled. After 100 warm-up updates, each ran
+eight windows of 48 updates in balanced order, including backward and
+AdamW. Compare rates within each size. These repeated timings measure
+training speed only. They do not establish chat quality or inference speed.
+
+The first launch selected the old filter when compilation constructed a
+causal mask. We discarded those timings. The repeat verified a Triton call
+per layer in the compiled graph. [Full results](https://github.com/Nayjest/llm-training-corpus-nsm/blob/5920534512c0d38552d6457ab4fefb3d132b7622/experiments/qkv_fusion/RESULTS.md)
+and [charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/5920534512c0d38552d6457ab4fefb3d132b7622/experiments/qkv_fusion/results/cost.json)
+include only verified timings and the cost of both launches ($0.159). Run `python -m experiments.qkv_fusion.analyze --check`
+at [the archive revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/5920534512c0d38552d6457ab4fefb3d132b7622/experiments/qkv_fusion) to verify the tables.
+
 ## Evidence
 
 - [Short studies and costs](https://github.com/Nayjest/llm-training-corpus-nsm/blob/271f1ee4d78244c491fb5e800401c0b0abffe38a/experiments/gated/results.md) cost $1.477 across five launches.

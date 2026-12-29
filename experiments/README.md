@@ -746,13 +746,6 @@ are optimiser steps at batch 256.
   matched seeds. The separate compiler comparison supports compiling
   the decoder for long training runs.
 
-- **F46. Short QKV convolutions cost speed and lose ground on L.**
-  In the [0.28.0 screen](confirm_sat/README.md#three-challengers-on-0280),
-  convolutions gained 14 and 1 of 977 checks at S and M but lost 8 at L.
-  Warm training throughput fell 9.6%. Per-head and token-dependent mixing
-  both fell below the baseline on average. All three improved validation.
-  Keep scalar Value + Gated across sizes.
-
 - **F46. A move of a conversation that a few hundred records show is
   not learned.** L at three seeds on 0.26.0 and two on 0.26.0 with
   the second round of lever L4 (#494), Value + Gated, six languages
@@ -762,6 +755,19 @@ are optimiser steps at batch 256.
   records, where the first round's corrections, which were learned
   (F43), were in about 800. The thread probe rises 25.3 → 33.0 of 96,
   on moves the first round already showed.
+
+- **F47. Short QKV convolutions cost speed and lose ground on L.**
+  In the [0.28.0 screen](confirm_sat/README.md#three-challengers-on-0280),
+  convolutions gained 14 and 1 of 977 checks at S and M but lost 8 at L.
+  Warm training throughput fell 9.6%. Per-head and token-dependent mixing
+  both fell below the baseline on average. All three improved validation.
+  Keep scalar Value + Gated across sizes.
+
+- **F48. Use SDPA's causal flag for dense compiled text training.**
+  In the [paired timing run](confirm_sat/README.md#compiled-attention-on-0280),
+  this raised warm throughput on the existing scalar decoder by 14.1% on S,
+  11.2% on M and 8.4% on L. Triton sped up the short convolution path
+  by 5.2% on average, leaving it 6.6% behind the original scalar decoder.
 
 ## Rules for every experiment
 
@@ -874,8 +880,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    (F38). The [late mixing, gating and depth study](fast_study/value_trials.md)
    is complete (F41). [The ten-epoch confirmation](confirm_sat/README.md)
    is complete (F45). The [three-way follow-up](confirm_sat/README.md#three-challengers-on-0280)
-   kept the same default (F46). Revisit short convolutions if a fused
-   implementation can recover the lost throughput.
+   kept the same default (F47). The [fusion check](confirm_sat/README.md#compiled-attention-on-0280)
+   supports faster causal attention on the scalar decoder (F48). Stop
+   work on this convolution variant for now.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
    recipe. Include paired yes and no questions on the same
