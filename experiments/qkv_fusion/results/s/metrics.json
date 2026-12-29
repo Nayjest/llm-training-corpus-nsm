@@ -1,0 +1,468 @@
+{
+ "complete": true,
+ "size": "s",
+ "cpu": false,
+ "source": "52c58e4025f77f3ec2e911a3ba3bee58b18cef4d",
+ "input_sha": "b157de7110181168ad6cee1dfbe5facaeefb443c6dab00effef63e76bc134269",
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.91.07",
+  "gpu_memory_gb": 23.8
+ },
+ "arms": {
+  "base": {
+   "parameters": 8914183,
+   "windows": [
+    {
+     "first": 0,
+     "steps": 100,
+     "seconds": 32.459021424059756,
+     "loss": 7.385887917544173,
+     "targets": 1426242,
+     "extra_memory": 3203412992
+    },
+    {
+     "first": 100,
+     "steps": 48,
+     "seconds": 2.6761699320049956,
+     "loss": 5.346523522017798,
+     "targets": 682991,
+     "extra_memory": 3150667264
+    },
+    {
+     "first": 148,
+     "steps": 48,
+     "seconds": 2.7060626160819083,
+     "loss": 4.483363411120543,
+     "targets": 679490,
+     "extra_memory": 3141833216
+    },
+    {
+     "first": 196,
+     "steps": 48,
+     "seconds": 2.7075628460152075,
+     "loss": 3.879797333870576,
+     "targets": 679616,
+     "extra_memory": 3120416256
+    },
+    {
+     "first": 244,
+     "steps": 48,
+     "seconds": 2.7157860690495,
+     "loss": 3.4029943471165343,
+     "targets": 686215,
+     "extra_memory": 3128089088
+    },
+    {
+     "first": 292,
+     "steps": 48,
+     "seconds": 2.7352480340050533,
+     "loss": 2.9880195618236347,
+     "targets": 684760,
+     "extra_memory": 3106061824
+    },
+    {
+     "first": 340,
+     "steps": 48,
+     "seconds": 2.7297626599902287,
+     "loss": 2.6201833632233464,
+     "targets": 685511,
+     "extra_memory": 3176825344
+    },
+    {
+     "first": 388,
+     "steps": 48,
+     "seconds": 2.7373045660788193,
+     "loss": 2.3274722620517143,
+     "targets": 683442,
+     "extra_memory": 3106164224
+    },
+    {
+     "first": 436,
+     "steps": 48,
+     "seconds": 2.7462045260472223,
+     "loss": 2.096471246025641,
+     "targets": 683529,
+     "extra_memory": 3120293376
+    }
+   ],
+   "compiled": true
+  },
+  "shifts": {
+   "parameters": 8914183,
+   "windows": [
+    {
+     "first": 0,
+     "steps": 100,
+     "seconds": 38.78827520494815,
+     "loss": 7.414092127616631,
+     "targets": 1426242,
+     "extra_memory": 3599762432
+    },
+    {
+     "first": 100,
+     "steps": 48,
+     "seconds": 3.0512600590009242,
+     "loss": 5.37297904188615,
+     "targets": 682991,
+     "extra_memory": 3564740096
+    },
+    {
+     "first": 148,
+     "steps": 48,
+     "seconds": 3.081147162942216,
+     "loss": 4.465437219162177,
+     "targets": 679490,
+     "extra_memory": 3555906048
+    },
+    {
+     "first": 196,
+     "steps": 48,
+     "seconds": 3.078172239009291,
+     "loss": 3.8331927697902453,
+     "targets": 679616,
+     "extra_memory": 3534489088
+    },
+    {
+     "first": 244,
+     "steps": 48,
+     "seconds": 3.1043112869374454,
+     "loss": 3.2238658643983684,
+     "targets": 686215,
+     "extra_memory": 3542161920
+    },
+    {
+     "first": 292,
+     "steps": 48,
+     "seconds": 3.1115711730672047,
+     "loss": 2.6791862045488135,
+     "targets": 684760,
+     "extra_memory": 3520134656
+    },
+    {
+     "first": 340,
+     "steps": 48,
+     "seconds": 3.1093539299909025,
+     "loss": 2.338808192469402,
+     "targets": 685511,
+     "extra_memory": 3590898176
+    },
+    {
+     "first": 388,
+     "steps": 48,
+     "seconds": 3.1172268650261685,
+     "loss": 2.104156152136691,
+     "targets": 683442,
+     "extra_memory": 3520237056
+    },
+    {
+     "first": 436,
+     "steps": 48,
+     "seconds": 3.1200109280180186,
+     "loss": 1.9256792535800404,
+     "targets": 683529,
+     "extra_memory": 3534366208
+    }
+   ],
+   "compiled": true
+  },
+  "triton": {
+   "parameters": 8914183,
+   "windows": [
+    {
+     "first": 0,
+     "steps": 100,
+     "seconds": 32.3491880990332,
+     "loss": 7.414415958916418,
+     "targets": 1426242,
+     "extra_memory": 3395781632
+    },
+    {
+     "first": 100,
+     "steps": 48,
+     "seconds": 2.8960288260132074,
+     "loss": 5.372481359958132,
+     "targets": 682991,
+     "extra_memory": 3361431040
+    },
+    {
+     "first": 148,
+     "steps": 48,
+     "seconds": 2.9149667560122907,
+     "loss": 4.464963084918166,
+     "targets": 679490,
+     "extra_memory": 3352596992
+    },
+    {
+     "first": 196,
+     "steps": 48,
+     "seconds": 2.924236666993238,
+     "loss": 3.8324924633952335,
+     "targets": 679616,
+     "extra_memory": 3331180032
+    },
+    {
+     "first": 244,
+     "steps": 48,
+     "seconds": 2.933905591024086,
+     "loss": 3.216548635222653,
+     "targets": 686215,
+     "extra_memory": 3338852864
+    },
+    {
+     "first": 292,
+     "steps": 48,
+     "seconds": 2.9362123360624537,
+     "loss": 2.6741104295508062,
+     "targets": 684760,
+     "extra_memory": 3316825600
+    },
+    {
+     "first": 340,
+     "steps": 48,
+     "seconds": 2.952081758994609,
+     "loss": 2.3356738121187344,
+     "targets": 685511,
+     "extra_memory": 3388113408
+    },
+    {
+     "first": 388,
+     "steps": 48,
+     "seconds": 2.946679527987726,
+     "loss": 2.1056253618466414,
+     "targets": 683442,
+     "extra_memory": 3316928000
+    },
+    {
+     "first": 436,
+     "steps": 48,
+     "seconds": 2.9566691339714453,
+     "loss": 1.9272129165393743,
+     "targets": 683529,
+     "extra_memory": 3331057152
+    }
+   ],
+   "projection_errors": [
+    0.0035207034088671207,
+    0.004067063331604004,
+    0.003383392235264182,
+    0.0025552823208272457
+   ],
+   "compiled": true,
+   "compiled_filter_calls": 8,
+   "filter_ops": [
+    "qkv_study.filter.default"
+   ]
+  },
+  "causal": {
+   "parameters": 8914183,
+   "windows": [
+    {
+     "first": 0,
+     "steps": 100,
+     "seconds": 26.779651182936504,
+     "loss": 7.385850016847882,
+     "targets": 1426242,
+     "extra_memory": 3168031744
+    },
+    {
+     "first": 100,
+     "steps": 48,
+     "seconds": 2.364153853035532,
+     "loss": 5.347636962900377,
+     "targets": 682991,
+     "extra_memory": 3133898240
+    },
+    {
+     "first": 148,
+     "steps": 48,
+     "seconds": 2.377310145064257,
+     "loss": 4.483309324110953,
+     "targets": 679490,
+     "extra_memory": 3125064192
+    },
+    {
+     "first": 196,
+     "steps": 48,
+     "seconds": 2.3739721649326384,
+     "loss": 3.8785971396944117,
+     "targets": 679616,
+     "extra_memory": 3103647232
+    },
+    {
+     "first": 244,
+     "steps": 48,
+     "seconds": 2.375844175927341,
+     "loss": 3.401640570008508,
+     "targets": 686215,
+     "extra_memory": 3111320064
+    },
+    {
+     "first": 292,
+     "steps": 48,
+     "seconds": 2.390972450026311,
+     "loss": 2.9870076756871073,
+     "targets": 684760,
+     "extra_memory": 3089292800
+    },
+    {
+     "first": 340,
+     "steps": 48,
+     "seconds": 2.3947502970695496,
+     "loss": 2.6184231612801883,
+     "targets": 685511,
+     "extra_memory": 3160056320
+    },
+    {
+     "first": 388,
+     "steps": 48,
+     "seconds": 2.3888783790171146,
+     "loss": 2.3273756904384872,
+     "targets": 683442,
+     "extra_memory": 3089395200
+    },
+    {
+     "first": 436,
+     "steps": 48,
+     "seconds": 2.400562623050064,
+     "loss": 2.0956339236546864,
+     "targets": 683529,
+     "extra_memory": 3103524352
+    }
+   ],
+   "compiled": true
+  }
+ },
+ "order": [
+  [
+   "base",
+   "shifts",
+   "causal",
+   "triton"
+  ],
+  [
+   "shifts",
+   "triton",
+   "base",
+   "causal"
+  ],
+  [
+   "triton",
+   "causal",
+   "shifts",
+   "base"
+  ],
+  [
+   "causal",
+   "base",
+   "triton",
+   "shifts"
+  ],
+  [
+   "triton",
+   "causal",
+   "shifts",
+   "base"
+  ],
+  [
+   "base",
+   "shifts",
+   "causal",
+   "triton"
+  ],
+  [
+   "causal",
+   "base",
+   "triton",
+   "shifts"
+  ],
+  [
+   "shifts",
+   "triton",
+   "base",
+   "causal"
+  ]
+ ],
+ "triton": "3.7.1",
+ "checks": [
+  {
+   "length": 1,
+   "dtype": "torch.float32",
+   "relative_l2": [
+    0.0,
+    5.874086284052282e-08,
+    0.0
+   ]
+  },
+  {
+   "length": 1,
+   "dtype": "torch.bfloat16",
+   "relative_l2": [
+    0.0016701222630217671,
+    0.001672563492320478,
+    0.0015677729388698936
+   ]
+  },
+  {
+   "length": 3,
+   "dtype": "torch.float32",
+   "relative_l2": [
+    0.0,
+    6.69380924023244e-08,
+    4.936731912152936e-08
+   ]
+  },
+  {
+   "length": 3,
+   "dtype": "torch.bfloat16",
+   "relative_l2": [
+    0.0016749418573454022,
+    0.0016148992581292987,
+    0.0016630504978820682
+   ]
+  },
+  {
+   "length": 33,
+   "dtype": "torch.float32",
+   "relative_l2": [
+    0.0,
+    7.520955591644451e-08,
+    1.0218519008731164e-07
+   ]
+  },
+  {
+   "length": 33,
+   "dtype": "torch.bfloat16",
+   "relative_l2": [
+    0.0016584540717303753,
+    0.0016666252631694078,
+    0.0016305233584716916
+   ]
+  },
+  {
+   "length": 512,
+   "dtype": "torch.float32",
+   "relative_l2": [
+    0.0,
+    7.644183597221854e-08,
+    1.2809363170163124e-07
+   ]
+  },
+  {
+   "length": 512,
+   "dtype": "torch.bfloat16",
+   "relative_l2": [
+    0.0016590412706136703,
+    0.0016589225269854069,
+    0.001670823316089809
+   ]
+  }
+ ]
+}
