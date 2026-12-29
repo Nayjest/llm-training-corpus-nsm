@@ -13,6 +13,13 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.29.0 - 2026-12-29
+
+The default book mix gains [constitutions and constitutional acts](../civilization_books/CONSTITUTIONS.md)
+in all six languages. The release pins the extra training manifest in
+`stats.json`. Earlier releases retain their original selection. Generated
+records, evaluation texts, reading questions and sampling limits are unchanged.
+
 ## 0.28.0 - 2026-12-28
 
 The second round of lever L4: the moves of a conversation the first
