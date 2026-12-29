@@ -3033,9 +3033,11 @@ Copper is a red metal.
 < A metal.
 ```
 
-The other genus a question offers belongs to another sense of the same
-area. It is neither the sense's own genus nor one above or below it, so
-the statement alone tells the answer. An adjective that says a very great
+The other option a genus question offers is another kind at the
+genus's own level ([siblings.yaml](../nsm/lexicon/siblings.yaml)): a
+whale is an animal or a plant, a ship a boat or a carriage. It is
+neither the sense's own genus nor one above or below it, so the
+statement alone tells the answer. An adjective that says a very great
 degree or the opposite of another is asked for by it. A language's own
 word that means what a word it defines means is said to mean it, from
 `same.yaml` of the language:
