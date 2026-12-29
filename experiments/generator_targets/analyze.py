@@ -120,7 +120,8 @@ def one(seed_dir: Path, arm: str, tag: str = "") -> dict | None:
 def curve(rows: list[dict]) -> list[tuple[float, float, float]]:
     """(seconds, valid accuracy, probe accuracy) at each check of the main phase,
     the time read from the training row at or before its step."""
-    times = sorted((r["step"], r["seconds"]) for r in rows if r.get("kind") == "train")
+    times = sorted((r["step"], r["seconds"]) for r in rows    # the chat phase's rows have no clock
+                   if r.get("kind") == "train" and "seconds" in r)
     out = []
     for r in rows:
         if r.get("kind") != "eval" or not r.get("step"):
