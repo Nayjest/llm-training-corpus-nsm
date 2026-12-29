@@ -162,6 +162,8 @@ class Cards(unittest.TestCase):
     # 154 with the reasoning records widened: twice the people records say
     # «young» and the business scenes «hire» in only their own packs, and
     # «examine» joins a second
+    # 154 with the transfer records: generalize, kind_of and most are said
+    # there first, and tomorrow and yesterday leave the set (their notes)
     ONE_PACK = 154
     ISLANDS = set()
 

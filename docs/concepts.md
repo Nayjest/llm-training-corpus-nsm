@@ -191,15 +191,15 @@ couple's cards on circle 6. What no scene says yet is listed under
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 39 (0.4%) |
-| 0.5 | 77 | 12 | 13 (0.1%) |
-| 1 | 1038 | 130 | 320 (3.3%) |
-| 2 | 528 | 144 | 1211 (12.5%) |
-| 3 | 367 | 87 | 2200 (22.7%) |
-| 4 | 314 | 80 | 3332 (34.4%) |
-| 5 | 319 | 64 | 1225 (12.6%) |
-| 6 | 162 | 29 | 503 (5.2%) |
-| 7 | 418 | 46 | 850 (8.8%) |
+| 0 | 65 primes | | 42 (0.4%) |
+| 0.5 | 77 | 14 | 13 (0.1%) |
+| 1 | 1038 | 130 | 326 (3.4%) |
+| 2 | 528 | 143 | 1183 (12.5%) |
+| 3 | 367 | 87 | 2127 (22.4%) |
+| 4 | 314 | 80 | 3198 (33.7%) |
+| 5 | 319 | 64 | 1236 (13.0%) |
+| 6 | 162 | 30 | 514 (5.4%) |
+| 7 | 418 | 46 | 854 (9.0%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -229,7 +229,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** adaptation (vocabulary), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), baby (couple), bar (about), beat (vocabulary), beetle (about), brilliant (vocabulary), butterfly (about), camp (vocabulary), capital_letter (spelling), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), class (vocabulary), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), explore (vocabulary), farm (vocabulary), feed (animals), flirt (couple), forest (vocabulary), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), hire (business), husband (couple), independence (history), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kindness (motives), knee (access), lens (about), list (program), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), mouse (about), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), opposite (vocabulary), owner (business), park (vocabulary), personification (figure), pollen (vocabulary), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), step (grid), stock (about), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), today (calendar), toe (access), tomorrow (calendar), tortoise (vocabulary), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), window (about), yesterday (calendar), young (people).
+- **Said by one pack only:** adaptation (vocabulary), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), baby (couple), bar (about), beat (vocabulary), beetle (about), brilliant (vocabulary), butterfly (about), camp (vocabulary), capital_letter (spelling), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), class (vocabulary), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), examine (work), explore (vocabulary), farm (vocabulary), feed (animals), flirt (couple), forest (vocabulary), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), generalize (transfer), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), husband (couple), independence (history), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kind_of (transfer), kindness (motives), knee (access), lens (about), list (program), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), most (transfer), mouse (about), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), opposite (vocabulary), owner (business), park (vocabulary), personification (figure), pollen (vocabulary), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), step (grid), stock (about), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), today (calendar), toe (access), tortoise (vocabulary), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), window (about).
 - **Areas held from below by fewer than two areas:** frames.
 <!-- end:notes -->
 
@@ -238,7 +238,7 @@ their forms.
 <!-- begin:areas -->
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
-| frames — frames of thought | 1 | 115 | 21 | 94 |  | 0.5–7 |
+| frames — frames of thought | 1 | 115 | 24 | 91 |  | 0.5–7 |
 | people — people and friends | 1 | 61 | 11 | 50 |  | 1–7 |
 | feelings — feelings | 1 | 95 | 13 | 80 | 2 | 1–5 |
 | knowledge — knowing and telling | 1 | 192 | 31 | 161 |  | 1–7 |
@@ -264,7 +264,7 @@ their forms.
 | rules — rules and duties | 3 | 55 | 8 | 47 |  | 1–7 |
 | calendar — week, month, year, seasons | 4 | 11 | 8 | 2 | 1 | 3–6 |
 | sky — the Earth and the sky | 4 | 15 | 4 | 11 |  | 1–7 |
-| life — the life cycle | 4 | 29 | 6 | 22 | 1 | 1–7 |
+| life — the life cycle | 4 | 29 | 5 | 23 | 1 | 1–7 |
 | matter — water, ice, steam, materials | 4 | 71 | 13 | 58 |  | 1–7 |
 | money — money and buying | 4 | 58 | 10 | 48 |  | 1–7 |
 | organizations — organizations and business | 4 | 40 | 4 | 36 |  | 2–7 |
@@ -301,12 +301,12 @@ stand on them. They are the first candidates for new scenarios.
 | computer | 5 | ascii, function, internet, list, loop, program, variable |
 | even_if | 0.5 | atom, describe, fact, god, matter, natural, society |
 | expect | 2 | early, outcome, probability, science, scientific, test, theory |
+| again | 0.5 | chisel, common, experience, generalize, method, produce |
 | become | 0.5 | cell, gene, join, outcome, process, shrink |
 | boy | 3 | brother, cousin, granddaughter, grandson, son, uncle |
 | girl | 3 | aunt, cousin, daughter, granddaughter, grandson, sister |
 | goal | 0.5 | defeat, enemy, method, problem, shoot, try |
 | affect | 2 | diagram, gene, outcome, process, system |
-| again | 0.5 | chisel, common, experience, method, produce |
 | first | 0.5 | causal, experiment, lead, method, problem |
 | holiday | 3 | carol, christmas, easter, new_year, thanksgiving |
 | piece | 1 | bar, lens, log, pollen, powder |
@@ -327,6 +327,7 @@ stand on them. They are the first candidates for new scenarios.
 | empty | 0.5 | atom, cave, matter |
 | evidence | 2 | science, scientific, theory |
 | fight | 7 | defeat, enemy, shoot |
+| often | 1 | chisel, common, generalize |
 | only | 0.5 | case, exist, general |
 | perceive | 0.5 | science, scientific, theory |
 | between | 0.5 | knee, lead |
@@ -340,16 +341,15 @@ stand on them. They are the first candidates for new scenarios.
 | impossible | 0.5 | condition, probability |
 | insect | 6 | beetle, butterfly |
 | leaf | 2 | autumn, thanksgiving |
-| most | 0.5 | general, republic |
 | move_to | 0.5 | camp, remain |
 | nose | 3 | face, mirror |
-| often | 1 | chisel, common |
 | pair | 5 | beetle, butterfly |
 | sequence | 0.5 | outcome, process |
 | shape | 5 | alcohol, mill |
 | shell | 4 | beetle, tortoise |
 | straight | 3 | diameter, knee |
 | stuff | 3 | atom, matter |
+| young | 2 | age, rear |
 | accompany | 0.5 | follow |
 | adapt | 5 | adaptation |
 | amount | 0.5 | increase |
@@ -375,11 +375,11 @@ stand on them. They are the first candidates for new scenarios.
 | interpret | 2 | interpretation |
 | iron | 6 | chisel |
 | kill | 1 | shoot |
-| kind_of | 0.5 | type |
 | king | 7 | republic |
 | liquid | 5 | alcohol |
 | lose | 2 | mill |
 | middle | 1 | knee |
+| normally | 3 | generalize |
 | one_of | 0.5 | set |
 | part_of | 0.5 | mind |
 | press | 2 | mill |
