@@ -5,6 +5,7 @@ import hashlib
 import random
 
 from nsm.chat import corpus_of
+from nsm.core import grounded, passage
 from nsm.core.realize import Language
 
 
@@ -24,8 +25,52 @@ def text_of(prompt: str, answer: str) -> str:
     return corpus_of([dict(role="user", content=prompt), dict(role="assistant", content=answer)])
 
 
+def _families(lang, seed, testing, accept, seen):
+    """Retry the whole family when any member repeats a prompt or shows a probe word."""
+    rng = random.Random(f"grounded:{lang.code}:{seed}")
+    while True:
+        # Cross which text gets the second question with which part we
+        # rephrase. Each variant targets both sides in a four-scene window.
+        paired = ["fact_other", "fact_kept"]
+        rng.shuffle(paired)
+        omit = [(a, b) for a in paired for b in ("fact_reword", "fact_retold")]
+        sides = rng.choice(((0, 1, 1, 0), (1, 0, 0, 1)))
+        topics = grounded.topics(lang, rng, 4)
+        # A four-language window takes six scenes per language. Keep
+        # each half-cycle balanced by side and give it one interior gap.
+        endings = [i for i, t in enumerate(topics) if grounded.gap_forms(lang, t[0], "last")]
+        last = rng.choice(endings or range(4))
+        first = rng.choice([i for i in range(4) if i // 2 != last // 2])
+        positions = ["middle"] * 4
+        positions[first], positions[last] = "first", "last"
+        pairs = set()
+        for topic, position, side, skip in zip(topics, positions, sides, omit):
+            for _ in range(1000):
+                a, b = rng.sample(range(len(lang.names)), 2)
+                pair = min(a, b), max(a, b)
+                if pair in pairs or held_out("name", a, b) != testing:
+                    continue
+                if position == "first" and len(lang.names[(a, b)[side]]["name"]) < passage.LETTERS:
+                    continue
+                draws = grounded.family(lang, (a, b), side, rng, topic=topic, position=position)
+                group = [row for row in draws if row[0] not in skip]
+                if any(p in seen or (not testing and not accept(lang.code, text_of(p, ans)))
+                       for _, p, ans in group):
+                    continue
+                pairs.add(pair)
+                seen.update(p for _, p, _ in group)
+                rng.shuffle(group)
+                yield from group
+                break
+            else:
+                raise ValueError(f"exhausted unique {lang.code} fact families")
+
+
 def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[str, str], bool]):
-    """Retry a rejected draw in its original language, task and answer position."""
+    """Six of sixteen slots per language draw from a shuffled family.
+    Keep drawing the original stream independently so all other slots
+    retain the exact prompts and positions of the same seed.
+    """
     rng = random.Random(f"chat-instructions-v2:{seed}")
     if not languages:
         raise ValueError("at least one language is required")
@@ -37,11 +82,17 @@ def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[s
     # F40). The book run needed more label examples to retain name-to-letter accuracy.
     lookup = "find_letter" if len(names) == 6 else "find_name"
     tasks = ["repeat", "fact_letter", "find_number", lookup] + ["find_name"] * 2 + ["fact_name"] * 2
-    order = [(lang, task, side) for lang in sorted(names) for task in tasks for side in (0, 1)]
+    order = [(lang, slot, side) for lang in sorted(names) for slot in range(len(tasks)) for side in (0, 1)]
     seen = set()
+    groups = {lang.code: _families(lang, seed, testing, accept, seen) for lang in languages}
+    cycle = 0
     while True:
         rng.shuffle(order)
-        for lang, task, side in order:
+        # Of the last four tasks take three find_name and three fact_name
+        # draws. Alternate sides so the remaining choices stay balanced.
+        cycle = 1 - cycle
+        for lang, slot, side in order:
+            task = tasks[slot]
             f = forms[lang]
             numeric = task in ("find_number", "repeat")
             kind = "number" if numeric else "name"
@@ -75,7 +126,10 @@ def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[s
                 if prompt in seen or (not testing and not accept(lang, text_of(prompt, answer))):
                     continue
                 seen.add(prompt)
-                yield lang, task, prompt, answer
+                if slot in (5, 7) or (slot in (4, 6) and side == cycle):
+                    yield lang, *next(groups[lang])
+                else:
+                    yield lang, task, prompt, answer
                 break
             else:
                 raise ValueError(f"exhausted unique {lang}/{task} instructions")
@@ -89,6 +143,11 @@ def read_answer(lang: Language, prompt: str) -> str:
     if len(lines) < 2:
         raise ValueError("missing question or instruction")
     request = lines.pop()
+    if lines[0].endswith(".") and not any(s.startswith(("A. ", "B. ")) for s in lines):
+        if len(lines) == 2 and request in table["name"]:
+            request = lines.pop()
+        text, = lines
+        return grounded.read_answer(lang, text, request)
     options = {}
     if any(line.startswith(("A. ", "B. ")) for line in lines):
         at = next(i for i, line in enumerate(lines) if line.startswith(("A. ", "B. ")))

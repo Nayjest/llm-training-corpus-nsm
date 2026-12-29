@@ -723,24 +723,75 @@ requires an explicit positive rate to add instructions again. The old
 in [the retention study](../experiments/refinement/README.md).
 
 The rate limits the fraction of NSM rows that can receive an extra
-conversation, one per row. Rows with more free space go first. If a
-complete conversation and separator cannot fit, that draw is skipped.
+conversation, one per row. The rows with most free space are selected
+first. Within those rows, the tightest space gets its draw if it fits
+or a shorter one, leaving room for longer questions. A conversation
+that cannot fit with its separator is skipped.
 Insertion preserves the original tokens, masks and symbolic skill rows
 within the selected phase. The extra supervised targets change the gradients. Check
 `dataset.chat_instructions` in the run metadata for the realized counts
 by task and language, phase, tokens inserted and supervised answer tokens.
 
 The generator balances the configured languages and both answer
-positions in shuffled cycles. The earlier four-language L recipe used five
-tasks with 96 label targets out of 384. When all six supported
+positions in shuffled cycles. The earlier four-language L recipe used
+96 label targets out of 384. When all six supported
 languages are present, 48 of the name requests instead ask for the
 corresponding letter, for 144 label targets in total. This preserved
 both formats on the six-language book checkpoint. Smaller language
 sets use the four-language mix. This choice is based on the tested
 checkpoints and does not isolate a language effect.
 
-The generator draws numbers, names and actions, changes the question
-and choice order, and varies whether the requested output is the
+Of 384 attempts, 144 ask related questions without choices
+([F40](../experiments/README.md#key-findings)). In every 16 draws per
+language, three former `fact_name` slots and three `find_name` slots hold
+six independent exchanges about the same two people. The other 240
+prompts keep their positions in the draw stream at the same seed.
+The six-language window keeps all 144 label targets and includes 24
+explicit `find_name` lookups. Restoring 48 more lookups within this
+budget would displace two exchanges per scene or cut other tasks.
+F40 compared whole mixes and did not isolate the effect of this count.
+Check both formats when measuring the effect on models.
+As with any instruction, a row that lacks space can skip a member.
+
+With all six languages enabled, each language gets four different
+name pairs and 16 distinct predicates per window. Every group asks
+for a missing word and an unprompted name, changes one fact and adds
+a distraction in a separate version. One more exchange rephrases
+either the question or the fact. The last asks about the other person
+in either the original or the changed text. All four combinations occur.
+
+| Task | What the reader must do |
+|---|---|
+| `fact_gap` | Use the book questions' `gap_open` wording and four-letter minimum. Recover the name once, an interior word twice and the final word once per four groups. |
+| `fact_open`, `fact_other` | Answer two different questions about the very same text, one per person. |
+| `fact_reword`, `fact_retold` | Give the same answer when the question or the relevant fact is rephrased. |
+| `fact_changed`, `fact_kept` | Read a version where one fact belongs to the other person. Answer the original question with the new name and identify the original person by a fact that stayed put. |
+| `fact_extra` | Answer the original question with an unrelated fact added about the other person. |
+
+Both names remain in both versions. Each person keeps a fact, and
+the grammar joins two facts about one person into a single sentence.
+Each exchange starts with its own text. The six draws are shuffled.
+The [generator](../nsm/core/grounded.py) uses seven `logic` predicates
+and nine more with only positive singular forms for fresh questions.
+Reading and sleeping stay outside the stream for the diagnostic below.
+A predicate with only one usable wording can support a scene but cannot
+be the fact that is rephrased. If a predicate is missing, the audit
+reports it. The generator can reuse a supporting fact across scenes
+after exhausting the available predicates. Within a scene the four
+facts must still differ. The entire group shares the existing
+name-pair split and is redrawn together on a probe hit.
+`python -m nsm.validate --scenario form` solves samples of the fresh
+stream from the text alone. These draws are made during training
+and do not add records to a dataset release. Their effect on model
+accuracy remains unmeasured.
+
+The four-language mix gives six scenes per language in 384 draws.
+The 30 questions asking for names target each person 15 times.
+Three gaps fall inside a sentence. The remaining three split one
+and two between the first and last word, in either order.
+
+The remaining draws use numbers, names and actions, change the question
+and choice order, and vary whether the requested output is the
 content or its label. Each prompt occurs
 at most once in a phase. A canonical pair hash holds out both orders
 and both targets together. Fresh training draws also pass the release's

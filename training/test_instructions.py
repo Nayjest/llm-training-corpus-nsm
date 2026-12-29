@@ -6,20 +6,25 @@ from pathlib import Path
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 import torch
 
 from nsm import release
-from nsm.core import choices
+from nsm.core import choices, grounded, passage
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
-from training import check_instructions, common, data, instructions, tokenizer
+from training import book_questions, check_instructions, common, data, instructions, tokenizer
 from training.chat_phase import continuation_rate, replay_sample
 from training.model import build
 from training.train import chat_phase, optimizer_of
 
 
 LANGS = ("de", "en", "es", "fr", "pl", "uk")
+ALWAYS = ("fact_gap", "fact_open", "fact_changed", "fact_extra")
+PAIRED = ("fact_other", "fact_kept")
+PARAPHRASE = ("fact_reword", "fact_retold")
+RELATED = ALWAYS + PAIRED + PARAPHRASE
 
 
 class Cases(unittest.TestCase):
@@ -34,7 +39,8 @@ class Cases(unittest.TestCase):
         self.assertEqual(Counter(lang for lang, *_ in rows), dict.fromkeys(LANGS, 1024))
         tasks = Counter(task for _, task, _, _ in rows)
         self.assertEqual(tasks, dict(repeat=768, fact_letter=768, find_number=768,
-                                     find_name=1536, find_letter=768, fact_name=1536))
+                                     find_name=384, find_letter=768, fact_name=384,
+                                     **dict.fromkeys(ALWAYS, 384), **dict.fromkeys(PAIRED + PARAPHRASE, 192)))
         labels = Counter((lang, answer) for lang, _, _, answer in rows if answer in ("A.", "B."))
         self.assertEqual(labels, {(lang, label): 192 for lang in LANGS for label in ("A.", "B.")})
         for lang, task, prompt, answer in rows:
@@ -58,15 +64,18 @@ class Cases(unittest.TestCase):
                     self.assertFalse(held[code].shows(Item("instruction", text=text)), text)
 
     def test_answer_from_text(self):
-        forms = {code: Language.load(code).choices for code in LANGS}
+        langs = {code: Language.load(code) for code in LANGS}
         for lang, task, prompt, answer in itertools.islice(instructions.cases(LANGS, 19), 1920):
+            if task in RELATED:
+                self.assertEqual(choices.read_answer(langs[lang], prompt), answer)
+                continue
             if task == "repeat":
                 continue
             lines = prompt.splitlines()
             suffix = lines.pop()
             options = {line[0]: line[3:] for line in lines if line.startswith(("A. ", "B. "))}
             body, = [line for line in lines if not line.startswith(("A. ", "B. "))]
-            f = forms[lang]
+            f = langs[lang].choices
             if task.startswith("fact"):
                 # Recover the action from the question, then the actor from the two facts.
                 action, = [i for i, question in enumerate(f["ask"]) if body.endswith(question)]
@@ -112,6 +121,10 @@ class Cases(unittest.TestCase):
             forms = Language.load(code).choices
             self.assertTrue({first, second}.isdisjoint(t.replace("{x}", "{name}") for t in forms["fact"]))
             self.assertTrue({ask_first, ask_second}.isdisjoint(forms["ask"]))
+            lang = Language.load(code)
+            questions = {grounded.question(lang, p, k) for p in grounded.PREDICATES
+                         for k in grounded.forms(lang, p)}
+            self.assertTrue({ask_first, ask_second}.isdisjoint(questions))
 
     def test_without_options(self):
         rows = check_instructions.questions(LANGS, options=False)
@@ -139,6 +152,60 @@ class Cases(unittest.TestCase):
                         self.assertIn(needle, " ".join(line for line in prompt.splitlines()
                                                       if not line.startswith(("A. ", "B. "))))
 
+    def test_whole_families_use_the_name_pair_split(self):
+        langs = {code: Language.load(code) for code in LANGS}
+        for testing in (False, True):
+            examples = instructions.cases(LANGS, 7919, testing=testing)
+            rows = list(itertools.islice(examples, 64 * len(LANGS)))
+            for code, lang in langs.items():
+                pairs, positions, predicates = {}, Counter(), Counter()
+                left, right = passage.wordings()[code]["quote"]
+                for c, task, prompt, answer in rows:
+                    if c != code or task not in RELATED:
+                        continue
+                    text, question = prompt.split("\n", 1)
+                    facts = grounded.read_facts(lang, text)
+                    a, b = dict.fromkeys(f.who for f in facts)
+                    self.assertEqual(instructions.held_out("name", a, b), testing)
+                    pairs.setdefault(tuple(sorted((a, b))), {})[task] = text
+                    if task == "fact_extra":
+                        predicates.update(f.pred for f in facts)
+                    if task == "fact_gap":
+                        self.assertGreaterEqual(len(answer.removesuffix(".")), book_questions.LETTERS)
+                        self.assertEqual(book_questions.solve(code, text, question), ("gap_open", answer))
+                        span = question.partition(left)[2].rpartition(right)[0]
+                        positions["first" if span.startswith("___") else
+                                  "last" if span.endswith("___.") else "middle"] += 1
+                self.assertEqual(positions, {"first": 1, "middle": 2, "last": 1})
+                self.assertEqual(predicates, dict.fromkeys(grounded.PREDICATES, 1))
+                self.assertEqual(len(pairs), 4)
+                for group in pairs.values():
+                    self.assertTrue(set(ALWAYS) <= group.keys())
+                    self.assertEqual(len(set(PARAPHRASE) & group.keys()), 1)
+                    paired, = set(PAIRED) & group.keys()
+                    self.assertEqual(group[paired], group["fact_open" if paired == "fact_other" else "fact_changed"])
+
+    def test_four_language_window_balances_six_scenes_per_language(self):
+        codes = ("en", "es", "pl", "uk")
+        for seed in (7919, 7920, 7921):
+            rows = list(itertools.islice(instructions.cases(codes, seed), 384))
+            for code in codes:
+                left, right = passage.wordings()[code]["quote"]
+                gaps, sides = Counter(), Counter()
+                for c, task, prompt, answer in rows:
+                    if c != code or task not in RELATED:
+                        continue
+                    if task == "fact_gap":
+                        span = prompt.partition(left)[2].rpartition(right)[0]
+                        self.assertGreaterEqual(len(answer.removesuffix(".")), book_questions.LETTERS)
+                        gaps["first" if span.startswith("___") else
+                             "last" if span.endswith("___.") else "middle"] += 1
+                    else:
+                        sides[prompt.startswith(answer[:-1] + " ")] += 1
+                self.assertEqual(gaps["middle"], 3)
+                self.assertEqual(sorted([gaps["first"], gaps["last"]]), [1, 2])
+                self.assertEqual(sides, {True: 15, False: 15})
+
     def test_every_recipe_and_language_has_the_same_budget(self):
         for path in (common.HERE / "configs").glob("*.toml"):
             cfg = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -156,6 +223,7 @@ class Cases(unittest.TestCase):
             self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
             self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)
             self.assertEqual(sum(x[1] == "find_letter" for x in examples), labels - 96)
+            self.assertEqual(sum(x[1] in RELATED for x in examples), 144)
 
     def test_continuation_does_not_repeat_a_bounded_window(self):
         for cfg in ({}, {"chat": {"instruction_rate": .5, "refinement": {"steps": 96}}},
@@ -214,6 +282,33 @@ class Packing(unittest.TestCase):
             self.assertTrue(reply.endswith("." + common.END))
             self.assertEqual(text.split("<|assistant|>\n")[1], reply + "\n" + common.EOS)
 
+    def test_long_question_uses_room_that_a_shorter_one_can_spare(self):
+        rows = list(itertools.islice(instructions.cases(["en"], 7919), 32))
+        short = next(r for r in rows if r[1] == "repeat")
+        long = next(r for r in rows if r[1] == "fact_gap")
+        for chat in (True, False):
+            def encoded(row):
+                _, _, prompt, answer = row
+                text = choices.text_of(prompt, answer)
+                if chat:
+                    text, _ = data.chat_layout_text([dict(role="user", content=prompt),
+                                                     dict(role="assistant", content=answer)])
+                return self.tok.encode(text, add_special_tokens=False).ids + [self.eos]
+
+            expected = [encoded(long), encoded(short)]
+            self.assertGreater(len(expected[0]), len(expected[1]))
+            seqs = torch.full((2, 128), self.eos, dtype=torch.int32)
+            for i, ids in enumerate(expected):
+                seqs[i, -len(ids):] = -1
+            with patch.object(instructions, "cases", return_value=iter((short, long))):
+                masks = torch.zeros_like(seqs)
+                stats = instructions.insert(seqs, masks, self.tok, self.eos, ["en"], 0, 1, chat=chat)
+            self.assertEqual(stats["records"], 2)
+            for i, ids in enumerate(expected):
+                self.assertEqual(seqs[i, -len(ids):].tolist(), ids)
+                reply = self.tok.decode(seqs[i, masks[i].bool()].tolist(), skip_special_tokens=False)
+                self.assertEqual(reply.strip(), (long, short)[i][-1] + (common.END if chat else common.EOS))
+
     def test_main_window_keeps_first_pass_offsets_skills_books_and_cutoff(self):
         class Schedule:
             places = [[0, 3]]
@@ -254,6 +349,8 @@ class Packing(unittest.TestCase):
             seqs, 900, None, None, 0, self.tok, self.eos, LANGS, 4, .5, False)
         self.assertEqual(stats["records"], 384)
         self.assertEqual(stats["by_language"], dict.fromkeys(LANGS, 64))
+        self.assertEqual({k: stats["by_task"][k] for k in RELATED},
+                         {**dict.fromkeys(ALWAYS, 24), **dict.fromkeys(PAIRED + PARAPHRASE, 12)})
         self.assertEqual(len(keep), 768)
         self.assertTrue((seqs[768:, 20:] == -1).all())
 

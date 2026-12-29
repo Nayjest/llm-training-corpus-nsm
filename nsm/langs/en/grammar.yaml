@@ -821,6 +821,16 @@
     joined: {and: "{a} and {b}", but: "{a} but {b}"}
     everyone: "Is it true that {s}?"
     predicates:
+      # Fresh questions use only the positive singular of these predicates.
+      bike: {sg: cycles to work}
+      stamps: {sg: collects stamps}
+      chess: {sg: plays chess on Sundays}
+      tomatoes: {sg: grows tomatoes in the garden}
+      bread: {sg: bakes bread at home}
+      library: {sg: works at a library}
+      pottery: {sg: makes clay pots}
+      swim: {sg: swims every day}
+      birds: {sg: photographs birds}
       school: {sg: goes to a music school, pl: go to a music school, neg: does not go to a music school, negpl: do not go to a music school, does: does, does_not: does not, doesnt: doesn't, ask: "Does {name} go to a music school?"}
       team: {sg: plays on a football team, pl: play on a football team, neg: does not play on a football team, negpl: do not play on a football team, does: does, does_not: does not, doesnt: doesn't, ask: "Does {name} play on a football team?"}
       choir: {sg: sings in a choir, pl: sing in a choir, neg: does not sing in a choir, negpl: do not sing in a choir, does: does, does_not: does not, doesnt: doesn't, ask: "Does {name} sing in a choir?"}
@@ -836,6 +846,15 @@
     # the predicate's words elsewhere. `does`, `does_not`, `doesnt` stand
     # for the predicate in a contrast («…, but Mary does»)
     forms:
+      bike: [{sg: rides a bike to work}, {sg: goes to work by bicycle}, {sg: commutes by bike}]
+      stamps: [{sg: has a stamp collection}, {sg: collects postage stamps}]
+      chess: [{sg: plays chess every Sunday}, {sg: plays a game of chess every Sunday}]
+      tomatoes: [{sg: raises tomatoes in the garden}, {sg: cultivates tomatoes in the garden}]
+      bread: [{sg: makes homemade bread}, {sg: makes bread at home}]
+      library: [{sg: has a job at a library}, {sg: works in a library}]
+      pottery: [{sg: makes pots out of clay}, {sg: shapes clay into pots}, {sg: crafts pots from clay}]
+      swim: [{sg: goes swimming daily}, {sg: goes for a swim every day}, {sg: swims daily}]
+      birds: [{sg: takes pictures of birds}, {sg: takes photos of birds}, {sg: takes photographs of birds}]
       school:
         - {sg: attends a music school, pl: attend a music school, neg: does not attend a music school, negpl: do not attend a music school, does: does, does_not: does not, doesnt: doesn't, ask: "Does {name} attend a music school?"}
         - {sg: studies at a music school, pl: study at a music school, neg: does not study at a music school, negpl: do not study at a music school, does: does, does_not: does not, doesnt: doesn't, ask: "Does {name} study at a music school?"}

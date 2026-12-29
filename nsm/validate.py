@@ -302,7 +302,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import application, figure, propername, spelling, symbolic
-from nsm.core import chatfacts, together
+from nsm.core import chatfacts, choices, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
 from nsm.core import hello as hello_records
@@ -4644,6 +4644,24 @@ def typed_back(lang: Language, where: str, told: str, key: str) -> list[str]:
     return found
 
 
+def instructions(lang: Language, seed: int) -> list[str]:
+    """Read fresh training questions alongside the released form records.
+    Exercise both sides of the pair split before training filters out probes.
+    """
+    errors = []
+    for testing in (False, True):
+        stream = choices.cases([lang], seed, testing=testing, accept=lambda *_: True)
+        for _, task, prompt, answer in itertools.islice(stream, 64):
+            try:
+                wanted = choices.read_answer(lang, prompt)
+            except ValueError as exc:
+                errors.append(f"{task}: {exc}: «{prompt}»")
+            else:
+                if answer != wanted:
+                    errors.append(f"{task}: «{prompt}» gives «{wanted}», got «{answer}»")
+    return errors
+
+
 def chatted(lang: Language, kind: str) -> list[str]:
     """Read a chat record (core/chatfacts.py) back: its facts among every
     fact the grammar can say, its instruction or system wording among
@@ -5516,7 +5534,7 @@ CHECKS = {
     "logic": by_lang(reasoned),
     "unknown": by_lang(lambda lang: chatted(lang, "unknown")),
     "followup": by_lang(lambda lang: chatted(lang, "followup")),
-    "form": by_lang(lambda lang: chatted(lang, "form")),
+    "form": lambda lang, library, seed: chatted(lang, "form") + instructions(lang, seed),
     "hello": by_lang(lambda lang: chatted(lang, "hello")),
     "known": by_lang(knowing),
     "about": by_lang(abouts),

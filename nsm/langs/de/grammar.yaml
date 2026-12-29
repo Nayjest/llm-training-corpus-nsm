@@ -1026,6 +1026,16 @@
     joined: {and: "{a} und {b}", but: "{a}, aber {b}"}
     everyone: "Stimmt es: {s}?"
     predicates:
+      # Fresh questions use only the positive singular of these predicates.
+      bike: {sg: fährt mit dem Fahrrad zur Arbeit}
+      stamps: {sg: sammelt Briefmarken}
+      chess: {sg: spielt sonntags Schach}
+      tomatoes: {sg: baut im Garten Tomaten an}
+      bread: {sg: backt zu Hause Brot}
+      library: {sg: arbeitet in einer Bibliothek}
+      pottery: {sg: macht Töpfe aus Ton}
+      swim: {sg: schwimmt jeden Tag}
+      birds: {sg: fotografiert Vögel}
       school: {sg: besucht eine Musikschule, pl: besuchen eine Musikschule, neg: besucht keine Musikschule, negpl: besuchen keine Musikschule, rel: eine Musikschule besucht, relpl: eine Musikschule besuchen, ask: "Besucht {name} eine Musikschule?"}
       team: {sg: spielt in einer Fußballmannschaft, pl: spielen in einer Fußballmannschaft, neg: spielt in keiner Fußballmannschaft, negpl: spielen in keiner Fußballmannschaft, rel: in einer Fußballmannschaft spielt, relpl: in einer Fußballmannschaft spielen, ask: "Spielt {name} in einer Fußballmannschaft?"}
       choir: {sg: singt in einem Chor, pl: singen in einem Chor, neg: singt in keinem Chor, negpl: singen in keinem Chor, rel: in einem Chor singt, relpl: in einem Chor singen, ask: "Singt {name} in einem Chor?"}
@@ -1039,6 +1049,15 @@
     # words; one with only `is` (and `is_not`, `ask`) says a person's fact
     # in a sentence of its own and keeps the predicate's words elsewhere
     forms:
+      bike: [{sg: fährt mit dem Rad zur Arbeit}, {sg: radelt zur Arbeit}, {sg: fährt zur Arbeit mit dem Fahrrad}]
+      stamps: [{sg: hat eine Briefmarkensammlung}, {sg: besitzt eine Sammlung von Briefmarken}]
+      chess: [{sg: spielt jeden Sonntag Schach}, {sg: spielt jeden Sonntag eine Partie Schach}]
+      tomatoes: [{sg: zieht Tomaten im Garten}, {sg: baut Tomaten im Garten an}]
+      bread: [{sg: backt daheim Brot}, {sg: stellt zu Hause eigenes Brot her}]
+      library: [{sg: hat eine Stelle in einer Bibliothek}, {sg: ist in einer Bibliothek beschäftigt}]
+      pottery: [{sg: formt Töpfe aus Ton}, {sg: stellt Tontöpfe her}, {sg: fertigt Töpfe aus Ton}]
+      swim: [{sg: geht täglich schwimmen}, {sg: schwimmt täglich}, {sg: geht jeden Tag schwimmen}]
+      birds: [{sg: macht Fotos von Vögeln}, {sg: schießt Fotos von Vögeln}]
       school:
         - {sg: geht auf eine Musikschule, pl: gehen auf eine Musikschule, neg: geht auf keine Musikschule, negpl: gehen auf keine Musikschule, rel: auf eine Musikschule geht, relpl: auf eine Musikschule gehen, ask: "Geht {name} auf eine Musikschule?"}
         - {sg: lernt an einer Musikschule, pl: lernen an einer Musikschule, neg: lernt an keiner Musikschule, negpl: lernen an keiner Musikschule, rel: an einer Musikschule lernt, relpl: an einer Musikschule lernen, ask: "Lernt {name} an einer Musikschule?"}

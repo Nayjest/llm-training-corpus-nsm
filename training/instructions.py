@@ -44,8 +44,7 @@ def insert(seqs, masks, tok, eos, languages, seed, rate, *, chat=True):
     # Use the largest holes first. Break ties at random, independently of the prompt.
     rows.sort(key=positions.__getitem__)
     stream = cases(languages, seed)
-    by_lang, by_task = Counter(), Counter()
-    answer_tokens = tokens = 0
+    draws = []
     for i in rows[:round(len(rows) * rate)]:
         start = positions[i]
         if start == 0 or start + 8 >= seqs.shape[1]:
@@ -59,10 +58,22 @@ def insert(seqs, masks, tok, eos, languages, seed, rate, *, chat=True):
             lo, hi = len(text) - len(answer), len(text)
         enc = tok.encode(text, add_special_tokens=False)
         ids = enc.ids + [eos]
-        end = start + len(ids)
-        if end > seqs.shape[1]:
-            continue
         supervision = [int(y > lo and x < hi) for x, y in enc.offsets] + [int(not chat)]
+        draws.append((lang, task, ids, supervision))
+
+    # Match the tightest selected row first. Keep its original draw when
+    # possible. A shorter one can take its place, leaving a larger hole
+    # for a long question that would otherwise drop out of its family.
+    by_lang, by_task = Counter(), Counter()
+    answer_tokens = tokens = 0
+    for i in reversed(rows[:len(draws)]):
+        start = positions[i]
+        room = seqs.shape[1] - start
+        at = next((k for k in reversed(range(len(draws))) if len(draws[k][2]) <= room), None)
+        if at is None:
+            continue
+        lang, task, ids, supervision = draws.pop(at)
+        end = start + len(ids)
         seqs[i, start:end] = torch.tensor(ids, dtype=seqs.dtype)
         masks[i, start:end] = torch.tensor(supervision, dtype=masks.dtype)
         tokens += len(ids)
