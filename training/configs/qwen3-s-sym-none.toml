@@ -35,3 +35,6 @@ log_every = 20
 eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
 eval_steps = 250           # and every 250 steps: the curves the arms are compared on
 eval_types = true          # each evaluation also sums bits and answers per record type
+
+[books]
+min_passes = 0  # Preserve the stopping rule of this budgeted experiment.

@@ -13,6 +13,32 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.32.0 - 2026-12-29
+
+The book senses say a place where it is, and read right in their slots
+([#518](https://github.com/Nayjest/llm-training-corpus-nsm/pull/518)).
+
+- **A place is where people do something, not a tool.** «У сараї можна
+  щось запасати», «W szopie można coś przechowywać», «In einem Schuppen
+  kann man etwas aufbewahren», no longer «Сараєм», «Szopą», «Mit einem
+  Schuppen». A word says where one of it is as its language does: «На
+  кухні можна готувати», «По мосту можна щось перетинати», «На фабриці
+  люди щось виробляють», «Na targu jest dużo sprzedawców», «Auf einem
+  Markt…», «Sur un siège, les gens sont assis».
+- **Ukrainian locatives of things are no datives**: «у сараї», «на
+  ринку», «у будинку», no longer «у сараєві», «на ринкові».
+- **Words that read wrong in a slot are replaced.** Ships, vans and
+  horses transport, a shed stores: «На кораблі можна щось перевозити»,
+  "People use a shed to store something". «Гальмом можна щось
+  зупиняти», «Mit einer Bremse kann man anhalten», «Un frein sert à
+  s'arrêter». «Художник малює фарбами», «Ein Künstler malt». A nut is
+  «твердий плід», «un fruto duro»; a beetle has «pancerze», «Panzer»,
+  «carapaces»; a trip is "a short journey". Rely is "to depend on
+  something", «залежати від чогось».
+- **Senses no word says right are left out**: Ukrainian and Polish
+  resolve and gaze, Spanish and French whisper. Senses said: en 2,572,
+  uk 2,347, pl 2,428, es 2,377, fr 2,398, de 2,408.
+
 ## 0.31.1 - 2026-12-29
 
 The default book mix gains [Spanish and Ukrainian readings](../civilization_books/READINGS.md)

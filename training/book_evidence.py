@@ -5,7 +5,7 @@ import json
 from collections import Counter, defaultdict
 from functools import lru_cache
 
-from training import books, data
+from training import books, common, data
 
 
 @lru_cache(maxsize=1)
@@ -28,8 +28,14 @@ def draw_counts(info, corpus, schedule=None):
     total = recorded["nsm_targets"] + recorded.get("replaced_targets", 0)
     share = float(cfg.get("share", 0.3))
     budget = 0 if recorded["schedule"] in ("none", "levels") else int(total * share / (1 if fixed else 1 - share))
-    drawn = data.book_draws(corpus.train, budget, info["seed"], cfg.get("max_passes", 2),
-                            cfg.get("max_work_share", 1.0))
+    drawn = data.sampled_books(corpus.train, cfg, budget, info["seed"])
+    if minimum := common.book_min_passes(cfg):
+        epochs = schedule.chunks if schedule is not None else ()
+        questions = Counter(c.key[:-1] for epoch in epochs for c in epoch if c.key.endswith("?"))
+        extra = data.missing_prose(corpus.train, drawn, questions, minimum, info["seed"])
+        if len(extra) != recorded["extra_prose_rows"]:
+            raise ValueError("additional prose count differs from training")
+        drawn.extend(extra)
     counts = Counter(c.key for c in drawn)
     if schedule is not None:
         # Question rows retain their source key with a '?' suffix but can be shorter.

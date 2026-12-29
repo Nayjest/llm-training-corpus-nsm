@@ -50,7 +50,9 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             continue
         cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
-        books = common.book_config(cfg, disable=run.get("no_books", False))
+        if "book_min_passes" in run:
+            cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]
+        books = common.book_config(cfg, disable=run.get("no_books", False), smoke=run.get("smoke", False))
         if books.get("enabled"):
             # Ship the exact selected manifests and credits. Historical and
             # study texts remain in the checkout, outside the cloud archive.

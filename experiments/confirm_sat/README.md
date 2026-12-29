@@ -5,6 +5,47 @@
 S, M and L. This improved the overall benchmark on one seed with
 mixed results by language. The decoder remains `vg1`.
 
+## Decoder screen on 0.31.1
+
+**Keep vg1 for S, M and L.** None of the three variants won a majority
+of the nine matched comparisons. All three reduced training throughput.
+
+| Decoder | S / 977 | M / 977 | L / 977 | Mean / 977 | Wins vs vg1 / 9 | Warm training targets/s vs vg1 |
+|---|---:|---:|---:|---:|---:|---:|
+| vg1 | 273.00 | 290.33 | 312.00 | 291.78 | — | — |
+| Differential | 272.67 | 291.33 | 312.00 | 292.00 | 3 | -18.2% |
+| Hybrid linear | 256.33 | 280.67 | 307.00 | 281.33 | 3 | -4.3% |
+| Two residual streams | 271.00 | 292.00 | 306.33 | 289.78 | 3 | -21.0% |
+
+Each size averages seeds 0–2 on the 977 greedy checks after chat.
+Each group ran all four models on one GPU in rotated order. The text
+epoch used the production one-epoch schedule (peak LR 0.001), followed
+by 134 chat updates. The ten-epoch boost was inactive. Throughput counts
+non-padding text targets after the first 100 updates. A full schedule
+could change the quality ranking.
+
+Differential attention subtracts a second attention output. Hybrid linear
+attention alternates decayed kernel attention and softmax. Two residual
+streams mix two hidden states around attention and the FFN. Extra weights
+come from narrowing the FFN. All models stay within 0.05% of vg1's count.
+
+Differential gained two checks in total across nine runs. It gained 17
+on S with seed 0, lost 18 on seed 1 and tied on seed 2. Across all sizes
+it improved counting (9.11 vs 7.89 out of 30) but slipped on new wording
+(76.11 vs 80.22 out of 240) and Ukrainian (72.44 vs 73.67 out of 233).
+Two streams led on validation accuracy yet lost two greedy checks per run.
+None of the challengers solved a complete book pair in both answer orders
+under strict scoring. The control did so once across nine runs.
+
+The CPU replay matched the packed text for all three seeds. Chat inputs
+and loss masks matched within each seed. We re-scored all 35,172 benchmark
+replies and 19,440 separate book replies. [Full results](https://github.com/Nayjest/llm-training-corpus-nsm/blob/f946d50703ed23eb1b981cdfd5d8ed30eb25ac8a/experiments/trio/RESULTS.md)
+include every seed, language, skill and the book diagnostic. [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/f946d50703ed23eb1b981cdfd5d8ed30eb25ac8a/experiments/trio/results/cost.json)
+totaled $0.922, including two failed starts. Run
+`python -m experiments.trio.analyze --check` at the
+[archive revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/f946d50703ed23eb1b981cdfd5d8ed30eb25ac8a/experiments/trio)
+to verify the scores and pairings.
+
 ## Earlier studies on 0.25.0 and 0.26.0
 
 | Direction | Result | Decision |

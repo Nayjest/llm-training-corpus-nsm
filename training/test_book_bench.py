@@ -180,7 +180,7 @@ class BookBenchTest(unittest.TestCase):
 
             self.assertEqual(audit(), dict(status="verified_plan", chunk="test:0", draws=1,
                                            main_anchor_rows=1, chat_anchor_records=0))
-            draw.assert_called_once_with([c], 3, 2, 2, 1.0)
+            draw.assert_called_once_with([c], 3, 2, 2, 1.0, allow_empty=False)
             tok.decode.return_value = "elsewhere"
             self.assertEqual(audit(), dict(status="unresolved", matches=0))
             tok.decode.side_effect = lambda ids: "found here" if ids == [1, 2] else "truncated"

@@ -4714,6 +4714,7 @@
       pl: {m: pl, f: pl, n: pl, pl: pl}
     tables:
       it: {m.nom: він, f.nom: вона, n.nom: воно, pl.nom: вони, m.loc: ньому, f.loc: ній, n.loc: ньому, pl.loc: них}
+      needed: {m.nom: потрібен, f.nom: потрібна, n.nom: потрібне, pl.nom: потрібні}
     noun:
       head:
         kind: "{G:sg.nom} одного виду"
@@ -4767,9 +4768,11 @@
   # Vocabulary records (core/vocabulary.py): a fact of the book senses in
   # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
   # trait, {X} what the relation names, {O} the other genus a question
-  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
-  # sense has no plural use), `animate` (what the relation names is asked
-  # of with «хто»), `trait`, then the genus (`kind`, or a head).
+  # offers; the forms as in `senses`. A variant is chosen by `at_form` (the
+  # sense's word says where one of it is), `mass` (the sense has no plural
+  # use), `animate` (what the relation names is asked of with «хто»),
+  # `trait`, `place_kind` (the sense is a kind of place: a building, a room,
+  # a vehicle), then the genus (`kind`, or a head).
   vocabulary:
     is:
       trait: {say: "{W:sg.nom} — це {A:@G.sg.nom} {G:sg.nom}.", ask: "{W:sg.nom} — це {G:sg.nom} чи {O:sg.nom}?", ask_other: "{W:sg.nom} — це {O:sg.nom} чи {G:sg.nom}?", answer: "{G:sg.nom}."}
@@ -4779,6 +4782,10 @@
       any: {say: "{W:pl.nom} живуть у {X:sg.loc}.", ask: "Де живуть {W:pl.nom}?", answer: "У {X:sg.loc}."}
     in:
       place:
+        at_form:
+          mass_arg: {say: "{W:at} багато {X:sg.gen}.", ask: "Чого багато {W:at}?", answer: "{X:sg.gen}."}
+          animate: {say: "{W:at} багато {X:pl.gen}.", ask: "Кого багато {W:at}?", answer: "{X:pl.gen}."}
+          any: {say: "{W:at} багато {X:pl.gen}.", ask: "Чого багато {W:at}?", answer: "{X:pl.gen}."}
         mass_arg: {say: "У {W:sg.loc} багато {X:sg.gen}.", ask: "Чого багато в {W:sg.loc}?", answer: "{X:sg.gen}."}
         animate: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Кого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
         any: {say: "У {W:sg.loc} багато {X:pl.gen}.", ask: "Чого багато в {W:sg.loc}?", answer: "{X:pl.gen}."}
@@ -4795,11 +4802,17 @@
       any:
         mass_arg: {say: "{W:pl.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:sg.gen}."}
         any: {say: "{W:pl.acc} роблять з {X:pl.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:pl.gen}."}
-    for: {say: "{W:sg.ins} можна {X:obj} {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf} {X:obj}."}
+    # a place, or a word that says where one of it is: «на кухні», «по мосту»
+    for:
+      at_form: {say: "{W:at} можна {X:obj} {X:inf}.", ask: "Для чого {needed:@W.sg.nom} {W:sg.nom}?", answer: "Щоб {X:obj} {X:inf}."}
+      place_kind: {say: "У {W:sg.loc} можна {X:obj} {X:inf}.", ask: "Для чого {needed:@W.sg.nom} {W:sg.nom}?", answer: "Щоб {X:obj} {X:inf}."}
+      any: {say: "{W:sg.ins} можна {X:obj} {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf} {X:obj}."}
     does:
       someone: {say: "{W:sg.nom} {X:obj} {X:pres.3sg}.", ask: "Що робить {W:sg.nom}?", answer: "{X:pres.3sg} {X:obj}."}
       any: {say: "{W:pl.nom} можуть {X:obj} {X:inf}.", ask: "Що можуть робити {W:pl.nom}?", answer: "{X:inf} {X:obj}."}
-    where: {say: "У {W:sg.loc} люди {X:obj} {X:pres.3pl}.", ask: "Що люди роблять у {W:sg.loc}?", answer: "{X:pres.3pl} {X:obj}."}
+    where:
+      at_form: {say: "{W:at} люди {X:obj} {X:pres.3pl}.", ask: "Що люди роблять {W:at}?", answer: "{X:pres.3pl} {X:obj}."}
+      any: {say: "У {W:sg.loc} люди {X:obj} {X:pres.3pl}.", ask: "Що люди роблять у {W:sg.loc}?", answer: "{X:pres.3pl} {X:obj}."}
     has: {say: "У {W:pl.gen} є {X:pl.nom}.", ask: "Що є в {W:pl.gen}?", answer: "{X:pl.nom}."}
     very: {say: "Щось дуже {X:n.nom} можна назвати {W:n.ins}.", ask: "Як можна назвати щось дуже {X:n.nom}?", answer: "{W:n.ins}."}
     not: {say: "«{W:m.nom}» — протилежне за значенням до «{X:m.nom}».", ask: "Яке слово протилежне за значенням до «{X:m.nom}»?", answer: "{W:m.nom}."}

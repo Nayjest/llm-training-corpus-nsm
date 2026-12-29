@@ -35,6 +35,11 @@ Contents: [Before the first launch](#before-the-first-launch) ·
 Every config run includes the selected books and passage questions by
 default. Set `no_books: true` on a run to omit them. The agent passes
 `--no-books` and the package skips the books if no run needs them.
+Mixed training defaults to one full read of every eligible passage
+across the run. Budget for extra steps, including the longer chat phase.
+For the old sampled mix use `book_min_passes: 0` on the run. The agent
+passes `--book-min-passes 0`. Smoke checks default to zero. See the
+[paired comparison](../cloud-books-full.yml) and [coverage rules](../README.md#full-book-passes).
 
 The same runs fill spare space with fresh instructions once, with up to
 384 attempts by default. Set `instruction_rate: 0` on a run to opt out.

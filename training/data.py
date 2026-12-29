@@ -15,7 +15,8 @@ The same NSM rows, layouts and weights are available for replay. A book
 chunk always has its own row, with neither a chat wrapper nor a neighbour;
 with `[books] question_share`, a share of those rows instead holds an excerpt
 of the chunk and questions it answers (`book_questions`), in the chat or
-the corpus layout.
+the corpus layout. With `min_passes`, the mixed schedule inserts any
+missing full reads without displacing more NSM rows.
 
 A config's `[skills]` adds the skill stream (`SkillStream`, at the end
 of this file): records of the symbolic skills, drawn fresh by their
@@ -53,6 +54,8 @@ import re
 import threading
 import zlib
 from array import array
+from bisect import bisect_right
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -61,7 +64,7 @@ import torch
 from tokenizers import Tokenizer
 
 from nsm.chat import messages_of, system_lines_for
-from training.common import CHECKPOINTS, END, EOS, ROLE_TOKENS, SPECIALS, dataset_file, records
+from training.common import CHECKPOINTS, END, EOS, ROLE_TOKENS, SPECIALS, book_min_passes, dataset_file, records
 
 NL = chr(10)
 
@@ -515,7 +518,7 @@ BOOK_SCHEDULES = ("ordered", "staged", "mixed", "books_first", "none", "levels")
 
 
 def book_draws(chunks: list[Chunk], budget: int, seed: int,
-               max_passes: int = 2, max_work_share: float = 1.0) -> list[Chunk]:
+               max_passes: int = 2, max_work_share: float = 1.0, *, allow_empty: bool = False) -> list[Chunk]:
     """Share a feasible budget across languages, capping all editions of a work together."""
     if type(max_passes) is not int or max_passes < 1 or not 0 < max_work_share <= 1:
         raise ValueError("invalid book repetition or work limit")
@@ -538,6 +541,9 @@ def book_draws(chunks: list[Chunk], budget: int, seed: int,
         max_work_share *= 0.98
     for lang, amounts in supply.items():
         if len(amounts) * max_work_share < 1 - 1e-10:
+            if allow_empty:
+                # No balanced mix is possible. Full passes can still supply all the prose.
+                return []
             raise ValueError(f"{lang}: too few works for max_work_share")
         lo, hi = 0, quota
         while lo < hi:
@@ -565,6 +571,22 @@ def book_draws(chunks: list[Chunk], budget: int, seed: int,
                 break
     random.Random(f"books:{seed}").shuffle(drawn)
     return drawn
+
+
+def sampled_books(chunks: list[Chunk], cfg: dict, budget: int, seed: int) -> list[Chunk]:
+    """Same base sample for training, cost audits and evidence replay."""
+    return book_draws(chunks, budget, seed, cfg.get("max_passes", 2), cfg.get("max_work_share", 1.0),
+                      allow_empty=bool(book_min_passes(cfg)))
+
+
+def missing_prose(chunks: list[Chunk], drawn: list[Chunk], questions: Counter,
+                  minimum: int, seed: int) -> list[Chunk]:
+    """Top up the sampled mix. A question replaces its source with an excerpt."""
+    full = Counter(c.key for c in drawn)
+    full.subtract(questions)
+    extra = [c for c in chunks for _ in range(minimum - full[c.key])]
+    random.Random(f"book-coverage:{seed}").shuffle(extra)
+    return extra
 
 
 def question_row(tok, text: str, other: str, lang: str, rng: random.Random, context: int,
@@ -606,6 +628,8 @@ class BookSchedule:
         if mode not in BOOK_SCHEDULES or not 0 <= share <= 0.5:
             raise ValueError(f"unknown book schedule or invalid share: {mode}, {share}")
         self.prefix = (1.0 if epochs > 1 else 0.1) if mode in ("ordered", "levels") else 0.0
+        minimum = book_min_passes(cfg)
+        maximum = cfg.get("max_passes", 2)
         self.fixed = cfg.get("fixed_rows", False)
         self.rows, row_targets = [], []
         targets = 0
@@ -620,7 +644,7 @@ class BookSchedule:
                 row_targets.append(np.bincount(indices, weights=sizes[order]).astype(np.int64))
 
         budget = 0 if mode in ("none", "levels") else int(targets * share / (1 if self.fixed else 1 - share))
-        drawn = book_draws(chunks, budget, seed, cfg.get("max_passes", 2), cfg.get("max_work_share", 1.0))
+        drawn = sampled_books(chunks, cfg, budget, seed)
         if mode == "ordered":
             highest = max(r.level for r in recs)
             # A rising bound in five-point bands keeps repeated draws of a
@@ -629,7 +653,7 @@ class BookSchedule:
         amounts = {}
         for c in drawn:
             amounts[c.lang] = amounts.get(c.lang, 0) + c.size
-        if budget and (not drawn or set(amounts) != {c.lang for c in chunks}):
+        if budget and not minimum and (not drawn or set(amounts) != {c.lang for c in chunks}):
             raise ValueError("book share too small to draw a chunk per language")
         total = sum(amounts.values())
         self.meta = {"schedule": mode, "nsm_targets": targets, "book_targets": amounts,
@@ -662,9 +686,9 @@ class BookSchedule:
         asked = float(cfg.get("question_share", 0))
         if not 0 <= asked <= 1:
             raise ValueError("question_share is a share of the book rows, from 0 to 1")
-        if asked and drawn:
+        if asked and drawn and minimum < maximum:
             self.meta.update(self.ask(asked, chunks, seed, context, tok, layouts,
-                                      int(cfg.get("questions_per_row", 3))))
+                                      int(cfg.get("questions_per_row", 3)), maximum - minimum))
             # A question row can be shorter than its source. Report what
             # was packed while keeping the original draw and its position.
             amounts = dict.fromkeys(amounts, 0)
@@ -673,14 +697,49 @@ class BookSchedule:
                     amounts[c.lang] += c.size
             total = sum(amounts.values())
             self.meta.update(book_targets=amounts, share=total / (targets + total))
+        # Keep the original replacement mask even when extra prose shifts the book rows.
+        self.replaced = self.places if self.fixed else [[] for _ in self.rows]
         if self.fixed:
-            # Replace complete rows. Control and mixed have identical batch
-            # counts, learning-rate schedules and chat budgets for every seed.
+            # The sampled mix replaces complete rows. Any full-pass additions come after this accounting.
             removed = sum(int(t[p].sum()) for t, p in zip(row_targets, self.places))
             targets -= removed
             self.meta.update(replaced_targets=removed, nsm_targets=targets, share=total / (targets + total))
+        if minimum:
+            questions = Counter(c.key[:-1] for epoch in self.chunks for c in epoch if c.key.endswith("?"))
+            extra = missing_prose(chunks, drawn, questions, minimum, seed)
+            if extra:
+                self.insert_prose(extra)
+            full = Counter(c.key for epoch in self.chunks for c in epoch if not c.key.endswith("?"))
+            if not chunks or len(full) != len(chunks) or any(
+                    full[c.key] < minimum or full[c.key] + questions[c.key] > maximum for c in chunks):
+                raise ValueError("incomplete book coverage or too many reads of a passage")
+            for c in extra:
+                amounts[c.lang] = amounts.get(c.lang, 0) + c.size
+            total = sum(amounts.values())
+            self.meta.update(draws=len(drawn) + len(extra), unique=len(full), share=total / (targets + total),
+                             extra_prose_rows=len(extra), full_passes=min(full.values()))
 
-    def ask(self, share: float, pool: list[Chunk], seed: int, context: int, tok, layouts, n: int) -> dict:
+    def insert_prose(self, extra: list[Chunk]) -> None:
+        """Insert complete passages evenly across the existing stream, preserving every base row."""
+        sizes = [self.count(e) for e in range(len(self.rows))]
+        total = sum(sizes)
+        before = [(2 * i + 1) * total // (2 * len(extra)) for i in range(len(extra))]
+        original = self.places
+        self.places = []
+        start = first = 0
+        for e, size in enumerate(sizes):
+            end = bisect_right(before, start + size - 1)
+            slots = [p - start for p in before[first:end]]
+            existing = [(p + bisect_right(slots, p), c) for p, c in zip(original[e], self.chunks[e], strict=True)]
+            added = [(p + j, extra[first + j]) for j, p in enumerate(slots)]
+            merged = sorted(existing + added, key=lambda pair: pair[0])
+            self.places.append([p for p, _ in merged])
+            self.chunks[e] = [c for _, c in merged]
+            start += size
+            first = end
+
+    def ask(self, share: float, pool: list[Chunk], seed: int, context: int, tok, layouts, n: int,
+            question_limit: int) -> dict:
         """Read a share of the placed passages as an excerpt and questions
         that it answers (`book_questions`), in the chat or the corpus
         layout by the config's shares of the two. The row keeps its place,
@@ -696,8 +755,11 @@ class BookSchedule:
         rows = targets = 0
         forms: dict[str, int] = {}
         read: dict[str, int] = {}
+        converted = Counter()
         for e, epoch in enumerate(self.chunks):
             for j, c in enumerate(epoch):
+                if converted[c.key] >= question_limit:
+                    continue
                 rng = random.Random(f"questions:{seed}:{e}:{j}:{c.key}")
                 if rng.random() >= share:
                     continue
@@ -714,6 +776,7 @@ class BookSchedule:
                     continue
                 ids, asked = made
                 epoch[j] = dataclasses.replace(c, ids=ids, key=f"{c.key}?")
+                converted[c.key] += 1
                 rows += 1
                 targets += len(ids) + 1
                 read[layout] = read.get(layout, 0) + 1
@@ -723,7 +786,7 @@ class BookSchedule:
                 "question_forms": dict(sorted(forms.items())), "question_layouts": dict(sorted(read.items()))}
 
     def count(self, epoch: int) -> int:
-        return self.rows[epoch] + (0 if self.fixed else len(self.chunks[epoch]))
+        return self.rows[epoch] - len(self.replaced[epoch]) + len(self.chunks[epoch])
 
     def packed(self, recs, context, eos, seed, epoch, tok, layouts):
         seqs, fill = packed(recs, context, eos, seed, epoch, tok, layouts,
@@ -733,8 +796,13 @@ class BookSchedule:
         out = np.full((self.count(epoch), context), -1, dtype=np.int32)
         nsm = np.ones(len(out), dtype=bool)
         nsm[self.places[epoch]] = False
-        out[nsm] = seqs.numpy()[nsm] if self.fixed else seqs.numpy()
-        for i, c in zip(self.places[epoch], self.chunks[epoch]):
+        if self.fixed:
+            keep = np.ones(len(seqs), dtype=bool)
+            keep[self.replaced[epoch]] = False
+            out[nsm] = seqs.numpy()[keep]
+        else:
+            out[nsm] = seqs.numpy()
+        for i, c in zip(self.places[epoch], self.chunks[epoch], strict=True):
             out[i, 0] = out[i, c.size] = eos
             out[i, 1:c.size] = c.ids
         return torch.from_numpy(out), float((out >= 0).mean())

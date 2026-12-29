@@ -829,6 +829,7 @@
     sg.acc: papier
     sg.ins: papierem
     sg.loc: papierze
+    at: na papierze
   mass: true
   what: papier
   about: papierze
@@ -1734,12 +1735,12 @@
   what: wpływ
   about: wpływach
 - id: lose
-  word: gubić
+  word: tracić
   forms:
-    inf: gubić
-    3sg: gubi
-    3pl: gubią
-    3sg.sub: gubi
+    inf: tracić
+    3sg: traci
+    3pl: tracą
+    3sg.sub: traci
   lines: ["ktoś {miał:have} coś wcześniej; teraz ta osoba tego nie {ma:have} i nie wie, gdzie to jest"]
 - id: class
   word: klasa
@@ -1789,6 +1790,7 @@
   about: obsłudze
 - id: operate
   word: obsługiwać
+  obj: coś
   forms:
     inf: obsługiwać
     3sg: obsługuje
@@ -1904,14 +1906,15 @@
     pl.acc: zwierzęta
     pl.ins: zwierzętami
     pl.loc: zwierzętach
-- id: carry
-  word: przenieść
+- id: transport
+  word: przewozić
   obj: coś
   forms:
-    inf: przenosić
-    3sg: przenosi
-    3pl: przenoszą
-    3sg.sub: przenosi
+    inf: przewozić
+    3sg: przewozi
+    3pl: przewożą
+    3sg.sub: przewozi
+  lines: ["ludzie robią tak, że inni ludzie albo rzeczy ruszają się z jednego miejsca w inne, które jest daleko", "na {przykład:example} {samochodami:car}, {pociągami:train} albo {łodziami:boat}"]
 - id: doubt
   word: wątpliwość
   gender: f
@@ -3997,6 +4000,7 @@
   lines: ["ludzie mogą tego {używać:instrument}, żeby coś zrobić; to {pomaga:help} ludziom"]
 - id: depend
   word: zależeć
+  obj: od czegoś
   forms:
     inf: zależeć
     3sg: zależy
@@ -6103,6 +6107,7 @@
     pl.acc: statki
     pl.ins: statkami
     pl.loc: statkach
+    at: na statku
   what: statek
   about: statkach
 - id: mercury
@@ -6772,10 +6777,10 @@
 - id: succeed
   word: udać się
   forms:
-    inf: udawać się
-    3sg: udaje się
-    3pl: udają się
-    3sg.sub: udaje się
+    inf: odnosić sukces
+    3sg: odnosi sukces
+    3pl: odnoszą sukces
+    3sg.sub: odnosi sukces
 - id: assume
   word: przypuszczać
   forms:
@@ -7715,10 +7720,10 @@
 - id: stop
   word: przestać
   forms:
-    inf: przestawać
-    3sg: przestaje
-    3pl: przestają
-    3sg.sub: przestaje
+    inf: zatrzymywać się
+    3sg: zatrzymuje się
+    3pl: zatrzymują się
+    3sg.sub: zatrzymuje się
 - id: demand
   word: żądać
   forms:
@@ -9177,24 +9182,24 @@
     base: pionowy
   lines: ["coś {długiego:long} jest takie, jeśli jeden jego {koniec:end} jest nad drugim {końcem:end} i żadna jego część nie jest z boku"]
 - id: shell
-  word: skorupa
-  gender: f
+  word: pancerz
+  gender: m3
   forms:
-    sg.nom: skorupa
-    sg.gen: skorupy
-    sg.dat: skorupie
-    sg.acc: skorupę
-    sg.ins: skorupą
-    sg.loc: skorupie
-    pl.nom: skorupy
-    pl.gen: skorup
-    pl.dat: skorupom
-    pl.acc: skorupy
-    pl.ins: skorupami
-    pl.loc: skorupach
+    sg.nom: pancerz
+    sg.gen: pancerza
+    sg.dat: pancerzowi
+    sg.acc: pancerz
+    sg.ins: pancerzem
+    sg.loc: pancerzu
+    pl.nom: pancerze
+    pl.gen: pancerzy
+    pl.dat: pancerzom
+    pl.acc: pancerze
+    pl.ins: pancerzami
+    pl.loc: pancerzach
   lines: ["{twarda:hard} część ciała niektórych {zwierząt:animal}; jest {wokół:around} innych części ciała i je {przykrywa:cover}"]
-  what: skorupa
-  about: skorupach
+  what: pancerz
+  about: pancerzach
 - id: presence
   word: obecność
   gender: f
@@ -9593,6 +9598,7 @@
   lines: ["coś jest takie, jeśli ludzie mogą to zobaczyć albo wiedzieć w jednej chwili; nie {muszą:need} o tym myśleć"]
 - id: decide
   word: decydować
+  obj: o czymś
   forms:
     inf: decydować
     3sg: decyduje
@@ -10917,6 +10923,7 @@
     pl.acc: targi
     pl.ins: targami
     pl.loc: targach
+    at: na targu
   what: targ
   about: targach
 - id: seller
@@ -12342,6 +12349,7 @@
   about: obozach
 - id: store
   word: przechowywać
+  obj: coś
   forms:
     inf: przechowywać
     3sg: przechowuje
@@ -12355,6 +12363,14 @@
     3sg: transportuje
     3pl: transportują
     3sg.sub: transportuje
+- id: carry
+  word: przenieść
+  obj: coś
+  forms:
+    inf: przenosić
+    3sg: przenosi
+    3pl: przenoszą
+    3sg.sub: przenosi
 - id: orbit
   word: orbita
   gender: f
@@ -12968,6 +12984,7 @@
     pl.acc: siedzenia
     pl.ins: siedzeniami
     pl.loc: siedzeniach
+    at: na siedzeniu
   what: siedzenie
   about: siedzeniach
 - id: sit
@@ -14461,13 +14478,6 @@
   lines: ["coś, co coś robi, i dlatego dzieje się coś innego"]
   what: pośrednictwo
   about: pośrednictwach
-- id: resolve
-  word: postanawiać
-  forms:
-    inf: postanawiać
-    3sg: postanawia
-    3pl: postanawiają
-    3sg.sub: postanawia
 - id: firmly
   word: mocno
   forms:
@@ -14656,6 +14666,7 @@
     pl.acc: strzelby
     pl.ins: strzelbami
     pl.loc: strzelbach
+    at: ze strzelby
   what: strzelba
   about: strzelbach
 - id: weapon
@@ -15997,6 +16008,7 @@
   about: prośbach
 - id: ask_for
   word: prosić
+  obj: o coś
   forms:
     inf: prosić
     3sg: prosi
@@ -23295,6 +23307,7 @@
   about: śledztwach
 - id: investigate
   word: dociekać
+  obj: czegoś
   forms:
     inf: dociekać
     3sg: docieka
@@ -23534,6 +23547,7 @@
     pl.acc: pustynie
     pl.ins: pustyniami
     pl.loc: pustyniach
+    at: na pustyni
   what: pustynia
   about: pustyniach
 - id: ruin
@@ -27715,13 +27729,6 @@
     pl.ins: dogłębnymi
     pl.loc: dogłębnych
     base: dogłębny
-- id: gaze
-  word: wpatrywać się
-  forms:
-    inf: wpatrywać się
-    3sg: wpatruje się
-    3pl: wpatrują się
-    3sg.sub: wpatruje się
 - id: steadily
   word: równomiernie
   forms:
@@ -27867,14 +27874,6 @@
     pl.loc: skorumpowanych
     base: skorumpowany
   lines: ["ktoś z {władzą:authority} robi złe rzeczy za {pieniądze:money} albo za inne rzeczy, których chce"]
-- id: transport
-  word: przewozić
-  forms:
-    inf: przewozić
-    3sg: przewozi
-    3pl: przewożą
-    3sg.sub: przewozi
-  lines: ["ludzie robią tak, że inni ludzie albo rzeczy ruszają się z jednego miejsca w inne, które jest daleko", "na {przykład:example} {samochodami:car}, {pociągami:train} albo {statkami:ship}"]
 - id: assumption
   word: założenie
   gender: "n"
@@ -32568,6 +32567,7 @@
     pl.acc: cegły
     pl.ins: cegłami
     pl.loc: cegłach
+    at: z cegieł
   what: cegła
   about: cegłach
 - id: stable
@@ -33163,6 +33163,7 @@
     pl.acc: miednice
     pl.ins: miednicami
     pl.loc: miednicach
+    at: w miednicy
   what: miednica
   about: miednicach
 - id: wash
@@ -34379,6 +34380,7 @@
     pl.acc: szczeliny
     pl.ins: szczelinami
     pl.loc: szczelinach
+    at: w szczelinę
   what: szczelina
   about: szczelinach
 - id: prefix
@@ -35637,6 +35639,7 @@
     pl.acc: marmury
     pl.ins: marmurami
     pl.loc: marmurach
+    at: z marmuru
   mass: true
   what: marmur
   about: marmurach
@@ -38566,6 +38569,7 @@
     pl.acc: biurka
     pl.ins: biurkami
     pl.loc: biurkach
+    at: przy biurku
   what: biurko
   about: biurkach
 - id: table
@@ -38864,6 +38868,7 @@
     pl.acc: drukarki
     pl.ins: drukarkami
     pl.loc: drukarkach
+    at: na drukarce
   what: drukarka
   about: drukarkach
 - id: lover
@@ -40108,6 +40113,34 @@
     pl.loc: wycieczkach
   what: wycieczka
   about: wycieczkach
+- id: short
+  word: krótki
+  forms:
+    m.nom: krótki
+    f.nom: krótka
+    n.nom: krótkie
+    pl.nom: krótkie
+    m.gen: krótkiego
+    f.gen: krótkiej
+    n.gen: krótkiego
+    m.dat: krótkiemu
+    f.dat: krótkiej
+    n.dat: krótkiemu
+    m.acc: krótki
+    f.acc: krótką
+    n.acc: krótkie
+    m.ins: krótkim
+    f.ins: krótką
+    n.ins: krótkim
+    m.loc: krótkim
+    f.loc: krótkiej
+    n.loc: krótkim
+    pl.gen: krótkich
+    pl.dat: krótkim
+    pl.acc: krótkie
+    pl.ins: krótkimi
+    pl.loc: krótkich
+    base: krótki
 - id: apprehension
   word: obawa
   gender: f
@@ -44826,34 +44859,6 @@
   lines: ["{pieniądze:money}, które ktoś {dostaje:get} za {pracę:work}"]
   what: płaca
   about: płacach
-- id: short
-  word: krótki
-  forms:
-    m.nom: krótki
-    f.nom: krótka
-    n.nom: krótkie
-    pl.nom: krótkie
-    m.gen: krótkiego
-    f.gen: krótkiej
-    n.gen: krótkiego
-    m.dat: krótkiemu
-    f.dat: krótkiej
-    n.dat: krótkiemu
-    m.acc: krótki
-    f.acc: krótką
-    n.acc: krótkie
-    m.ins: krótkim
-    f.ins: krótką
-    n.ins: krótkim
-    m.loc: krótkim
-    f.loc: krótkiej
-    n.loc: krótkim
-    pl.gen: krótkich
-    pl.dat: krótkim
-    pl.acc: krótkie
-    pl.ins: krótkimi
-    pl.loc: krótkich
-    base: krótki
 - id: galosh
   word: kalosz
   gender: m3

@@ -4768,9 +4768,10 @@
   # Vocabulary records (core/vocabulary.py): a fact of the book senses in
   # a plain sentence, asked about. {W} is the sense, {G} its genus, {A} its
   # trait, {X} what the relation names, {O} the other genus a question
-  # offers; the forms as in `senses`. A variant is chosen by `mass` (the
-  # sense has no plural use), `animate` (what the relation names is
-  # someone), `before` and `trait`, then the genus (`kind`, or a head).
+  # offers; the forms as in `senses`. A variant is chosen by `at_form` (the
+  # sense's word says where one of it is), `mass` (the sense has no plural
+  # use), `animate` (what the relation names is someone), `before` and
+  # `trait`, then the genus (`kind`, or a head).
   vocabulary:
     is:
       before: {say: "{le:@W.sg} {W:sg} est {un:@G.sg} {A:@G.sg} {G:sg}.", ask: "Est-ce que {le:@W.sg} {W:sg} est {un:@G.sg} {G:sg} ou {un:@O.sg} {O:sg} ?", ask_other: "Est-ce que {le:@W.sg} {W:sg} est {un:@O.sg} {O:sg} ou {un:@G.sg} {G:sg} ?", answer: "{un:@G.sg} {G:sg}."}
@@ -4779,6 +4780,9 @@
     lives: {say: "{le:@W.pl} {W:pl} vivent dans {le:@X.sg} {X:sg}.", ask: "Où vivent {le:@W.pl} {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
     in:
       place:
+        at_form:
+          mass_arg: {say: "{W:at}, il y a beaucoup de {X:sg}.", ask: "Qu'y a-t-il {W:at} ?", answer: "Beaucoup de {X:sg}."}
+          any: {say: "{W:at}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il {W:at} ?", answer: "Beaucoup de {X:pl}."}
         mass_arg: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:sg}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:sg}."}
         any: {say: "Dans {un:@W.sg} {W:sg}, il y a beaucoup de {X:pl}.", ask: "Qu'y a-t-il dans {un:@W.sg} {W:sg} ?", answer: "Beaucoup de {X:pl}."}
       any: {say: "Il y a beaucoup de {W:pl} dans {le:@X.sg} {X:sg}.", ask: "Où y a-t-il beaucoup de {W:pl} ?", answer: "Dans {le:@X.sg} {X:sg}."}
@@ -4798,7 +4802,9 @@
     does:
       someone: {say: "{un:@W.sg} {W:sg} {X:3sg} {X:obj}.", ask: "Que fait {un:@W.sg} {W:sg} ?", answer: "{il:@W.sg} {X:3sg} {X:obj}."}
       any: {say: "{le:@W.pl} {W:pl} peuvent {X:inf} {X:obj}.", ask: "Que peuvent faire {le:@W.pl} {W:pl} ?", answer: "{X:inf} {X:obj}."}
-    where: {say: "Dans {un:@W.sg} {W:sg}, les gens {X:3pl} {X:obj}.", ask: "Que font les gens dans {un:@W.sg} {W:sg} ?", answer: "Ils {X:3pl} {X:obj}."}
+    where:
+      at_form: {say: "{W:at}, les gens {X:3pl} {X:obj}.", ask: "Que font les gens {W:at} ?", answer: "Ils {X:3pl} {X:obj}."}
+      any: {say: "Dans {un:@W.sg} {W:sg}, les gens {X:3pl} {X:obj}.", ask: "Que font les gens dans {un:@W.sg} {W:sg} ?", answer: "Ils {X:3pl} {X:obj}."}
     has: {say: "{le:@W.pl} {W:pl} ont des {X:pl}.", ask: "Qu'ont {le:@W.pl} {W:pl} ?", answer: "Des {X:pl}."}
     very: {say: "Quelque chose de très {X:m.sg} est {W:m.sg}.", ask: "Comment appelle-t-on quelque chose de très {X:m.sg} ?", answer: "{W:m.sg}."}
     not: {say: "« {W:m.sg} » est le contraire de « {X:m.sg} ».", ask: "Quel mot est le contraire de « {X:m.sg} » ?", answer: "{W:m.sg}."}

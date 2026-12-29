@@ -982,14 +982,15 @@
   forms:
     sg: animal
     pl: animaux
-- id: carry
-  word: porter
+- id: transport
+  word: transporter
   obj: quelque chose
   forms:
-    inf: porter
-    3sg: porte
-    3pl: portent
-    3sg.sub: porte
+    inf: transporter
+    3sg: transporte
+    3pl: transportent
+    3sg.sub: transporte
+  lines: [des gens font bouger des gens ou des choses d'un endroit vers un endroit loin de là, "par {exemple:example}, dans des {voitures:car}, des {trains:train} ou des {bateaux:boat}"]
 - id: doubt
   word: doute
   gender: m
@@ -2060,6 +2061,7 @@
   lines: ["les gens peuvent l'{utiliser:instrument} pour faire quelque chose ; cela {aide:help} les gens"]
 - id: depend
   word: dépendre
+  obj: de quelque chose
   forms:
     inf: dépendre
     3sg: dépend
@@ -3878,10 +3880,10 @@
 - id: stop
   word: arrêter
   forms:
-    inf: arrêter
-    3sg: arrête
-    3pl: arrêtent
-    3sg.sub: arrête
+    inf: s'arrêter
+    3sg: s'arrête
+    3pl: s'arrêtent
+    3sg.sub: s'arrête
 - id: demand
   word: réclamer
   forms:
@@ -4587,14 +4589,14 @@
     base: vertical
   lines: ["quelque chose de {long:long} est comme ça si un {bout:end} est au-dessus de l'autre {bout:end}, et si aucune partie n'est d'un côté"]
 - id: shell
-  word: coquille
+  word: carapace
   gender: f
   forms:
-    sg: coquille
-    pl: coquilles
+    sg: carapace
+    pl: carapaces
   lines: ["une partie {dure:hard} du corps de certains {animaux:animal} ; elle est {autour:around} des autres parties du corps et les {couvre:cover}"]
-  what: une coquille
-  about: les coquilles
+  what: une carapace
+  about: les carapaces
 - id: presence
   word: présence
   gender: f
@@ -5416,6 +5418,7 @@
   forms:
     sg: marché
     pl: marchés
+    at: sur un marché
   what: un marché
   about: les marchés
 - id: seller
@@ -5549,6 +5552,7 @@
   about: les agriculteurs
 - id: cultivate
   word: cultiver
+  obj: quelque chose
   forms:
     inf: cultiver
     3sg: cultive
@@ -6066,6 +6070,7 @@
   about: les camps
 - id: store
   word: stocker
+  obj: quelque chose
   forms:
     inf: stocker
     3sg: stocke
@@ -6079,6 +6084,14 @@
     3sg: achemine
     3pl: acheminent
     3sg.sub: achemine
+- id: carry
+  word: porter
+  obj: quelque chose
+  forms:
+    inf: porter
+    3sg: porte
+    3pl: portent
+    3sg.sub: porte
 - id: orbit
   word: orbite
   gender: f
@@ -6386,6 +6399,7 @@
   forms:
     sg: siège
     pl: sièges
+    at: sur un siège
   what: un siège
   about: les sièges
 - id: sit
@@ -13431,14 +13445,6 @@
     f.pl: corrompues
     base: corrompu
   lines: ["quelqu'un avec de l'{autorité:authority} fait de mauvaises choses pour de l'{argent:money} ou pour d'autres choses que cette personne veut"]
-- id: transport
-  word: transporter
-  forms:
-    inf: transporter
-    3sg: transporte
-    3pl: transportent
-    3sg.sub: transporte
-  lines: [des gens font bouger des gens ou des choses d'un endroit vers un endroit loin de là, "par {exemple:example}, dans des {voitures:car}, des {trains:train} ou des {navires:ship}"]
 - id: assumption
   word: supposition
   gender: f
@@ -14664,13 +14670,6 @@
     m.pl: élémentaires
     f.pl: élémentaires
     base: élémentaire
-- id: whisper
-  word: chuchoter
-  forms:
-    inf: chuchoter
-    3sg: chuchote
-    3pl: chuchotent
-    3sg.sub: chuchote
 - id: calculation
   word: calcul
   gender: m
@@ -19436,6 +19435,14 @@
     pl: excursions
   what: une excursion
   about: les excursions
+- id: short
+  word: court
+  forms:
+    m.sg: court
+    f.sg: courte
+    m.pl: courts
+    f.pl: courtes
+    base: court
 - id: apprehension
   word: appréhension
   gender: f
@@ -21642,14 +21649,6 @@
   lines: ["l'{argent:money} que quelqu'un {reçoit:get} pour son {travail:work}"]
   what: un salaire
   about: les salaires
-- id: short
-  word: court
-  forms:
-    m.sg: court
-    f.sg: courte
-    m.pl: courts
-    f.pl: courtes
-    base: court
 - id: galosh
   word: couvre-chaussure
   gender: m

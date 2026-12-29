@@ -339,8 +339,10 @@ def audit_draws(cfg: dict, corpus: Books, path: Path, targets: int, seed: int = 
         writer.writerow(["lang", "request", "targets", "chunks", "groups", "books", "unique",
                          "max_repeat", "highest_share"])
         for request in (0.05, 0.1, 0.3):
-            draws = data.book_draws(corpus.train, round(targets * request), seed,
-                                    opts["max_passes"], opts["max_work_share"])
+            draws = data.sampled_books(corpus.train, opts, round(targets * request), seed)
+            if minimum := common.book_min_passes(opts):
+                # This audit covers the prose sampler before any question substitutions.
+                draws.extend(data.missing_prose(corpus.train, draws, Counter(), minimum, seed))
             for lang in cfg["data"]["languages"]:
                 selected = [c for c in draws if c.lang == lang]
                 amounts = Counter()
