@@ -31,6 +31,11 @@ The book senses say the object each verb takes
 - **Ukrainian present slots say the present**: «карає», «вибирає»,
   «народжується», no longer the future «покарає»; «віддає перевагу», no
   longer «віддавати перевагу».
+- **The default book mix gains [Spanish and Ukrainian readings](../civilization_books/READINGS.md)**
+  ([#513](https://github.com/Nayjest/llm-training-corpus-nsm/pull/513)).
+  The release pins both extra training manifests in `stats.json`, the
+  constitutions' and the readings'. Earlier releases retain their
+  original selection.
 
 ## 0.30.0 - 2026-12-29
 
