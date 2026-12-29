@@ -155,3 +155,35 @@ to tabulate the stored results without model weights.
 The local GPU was an RTX A2000 Laptop 8 GB. No paid instances were launched.
 Weights were never exported. SHA-256 of the starting model file is
 `331065c09662275e3875739e640c2258d543a4d433a857773dd37e8ce12b67dc`.
+
+## Release check on 0.33.0
+
+`python -m experiments.access_mix.verify` uses the real training indices,
+the tokenizer of 0.33.0 and the L dialogue recipe's mixed layouts. It
+packs the access portion by itself so the check can verify every token
+sequence. [Results by operation](results/release-033.json) cover one
+ten-epoch cycle at seed 0. Each language contributes its own facts.
+
+| Language | Distinct texts | Fact and operation pairs | Rare concepts both ways | Tokens used | Budget |
+|---|---:|---:|---:|---:|---:|
+| de | 17,973 | 17,840 | 2,412 | 1,180,465 | 1,180,511 |
+| en | 18,421 | 18,183 | 2,549 | 1,104,070 | 1,104,123 |
+| es | 18,027 | 17,847 | 2,373 | 1,164,910 | 1,164,955 |
+| fr | 17,787 | 17,769 | 2,393 | 1,224,210 | 1,224,247 |
+| pl | 18,973 | 18,957 | 2,417 | 1,180,329 | 1,180,378 |
+| uk | 19,127 | 18,889 | 2,354 | 1,275,202 | 1,275,244 |
+| All | 110,308 | 109,485 | 14,498 | 7,129,186 | 7,129,458 |
+
+The fixed pass covers 25,606 pairs and 747 rare concepts both ways.
+Rotation covers 31 operations in each language, including all 18,796
+training definitions and all 18,796 inverse questions. Four additional
+calendar questions were excluded compared with the pilot. The released
+held sets already ask about days in a week (de), seasons (en and pl)
+and months in a year (es). No rotating prompt occurs in either held set.
+Geography accounts for 13,061 of 188,438 exposures (6.9%).
+
+A separate Ukrainian 4XS smoke run used the 0.23.0 chat tokenizer and
+the Ukrainian subset of the book reading questions. It completed ten
+text steps with 62 rotating records and 13 book draws, then eight chat
+steps with 20 quota-controlled dialogues. It tested the pipeline only.
+These checks do not measure changes in model accuracy.
