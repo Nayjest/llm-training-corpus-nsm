@@ -13,6 +13,26 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.30.0 - 2026-12-29
+
+The book vocabulary of 0.26.0, reviewed
+([#504](https://github.com/Nayjest/llm-training-corpus-nsm/pull/504), [#508](https://github.com/Nayjest/llm-training-corpus-nsm/pull/508)).
+
+- **Every sense read one by one in every language.** Its word was
+  checked against its sense, its definition for truth and native
+  phrasing, and its forms. 172 English senses changed, and between 225
+  and 559 source records in each other language. More senses are said in
+  every language: en 2,572, uk 2,349, pl 2,430, es 2,378, fr 2,399, de
+  2,408.
+- **Adverbs that are no adverbs of manner** have definitions of their
+  own. «Рідко» is «Не часто, тільки дуже мало разів», no longer
+  «Рідкісним способом».
+- **Genus questions offer a kind at the genus's own level**: «Кит — це
+  рослина чи тварина?», not «тварина чи кіт».
+- **Plainer definitions and facts in every language.** A maker is «той,
+  хто виготовляє». Pigs live «на фермах», sugar is made «з рослин»,
+  trickling is something that flows slowly.
+
 ## 0.29.0 - 2026-12-29
 
 The default book mix gains [constitutions and constitutional acts](../civilization_books/CONSTITUTIONS.md)
