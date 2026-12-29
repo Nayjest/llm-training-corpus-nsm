@@ -360,9 +360,9 @@ def split_of(item: Item, held: Held) -> str:
         return "probe"
     # A passage is either withheld in every position and every language,
     # or practice, including its inverse (choose a word given the passage).
-    if "book:validation" in item.tags:
+    if "book:validation" in item.tags or "access:validation" in item.tags:
         return "valid"
-    if "book:practice" in item.tags:
+    if "book:practice" in item.tags or "access:practice" in item.tags:
         return "train"
     if item.type == "meaning":
         return "train"
@@ -503,6 +503,7 @@ def size_table(stats: dict) -> str:
     row("symbolic records", lambda s: num(s["types"].get("symbolic", 0)))
     row("application records", lambda s: num(s["types"].get("application", 0)))
     row("vocabulary records", lambda s: num(s["types"].get("vocabulary", 0)))
+    row("access records", lambda s: num(s["types"].get("access", 0)))
     row("definition records", lambda s: num(s["types"].get("meaning", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("translation records", lambda s: num(s["types"].get("translate", 0)))
@@ -618,7 +619,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, using the final direct question for counted clock and calendar records. |
+| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Access holds out selected factor and hidden-object pairs across wordings and languages. Other access records and definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, using the final direct question for counted clock and calendar records. |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |

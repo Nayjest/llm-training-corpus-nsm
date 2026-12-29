@@ -120,6 +120,7 @@ Record types:
            (`core/words.py`), every language
   application Choose or quote one of two to four passages that fits a concept.
   vocabulary  A book word in a sentence of its definition's facts, asked about.
+  access      Standalone questions about concepts, examples and connected facts.
   spelling `> Продиктуй по літерах прізвище «Федорчук».`  `< Ф-е-д-о-р-ч-у-к.`
            — a word as it is written: letter by letter and back, its
            letters by place and count, case, which Ukrainian and Latin

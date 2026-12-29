@@ -302,6 +302,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import application, figure, propername, spelling, symbolic
+from nsm.core.access import readback
 from nsm.core import chatfacts, choices, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
@@ -5558,6 +5559,7 @@ CHECKS = {
     "symbolic": by_lang(symbolics),
     "application": by_lang(applications),
     "vocabulary": by_lang(vocabularies),
+    "access": by_lang(readback.check),
     "meaning": by_lang(meanings),
     "talk": talks,
 }

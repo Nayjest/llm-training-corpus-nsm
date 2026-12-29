@@ -156,7 +156,8 @@ class Cards(unittest.TestCase):
     # the name of an object or an action the scenes say («knife», «bottle»,
     # «frog»), so the scenes of one pack say their cards now
     # Map legends and more containers bring two of these into another pack.
-    ONE_PACK = 149
+    # Access uses east and west outside grid, and adds arm in counts.
+    ONE_PACK = 148
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

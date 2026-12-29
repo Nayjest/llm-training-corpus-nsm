@@ -563,7 +563,7 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, chain, clock, explain, game, pebbles, talk
+    from nsm.core import access, arithmetic, calendar, chain, clock, explain, game, pebbles, talk
     from nsm.core.kinds import ONE_PASS
     from nsm.core import words as word_records
     from nsm.core.realize import Language
@@ -636,6 +636,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         rng = random.Random(f"concepts:{kind}")
         told = (game.made() + chain.made(Language.load("uk")) + pebbles.made() if kind == "game"
                 else importlib.import_module(f"nsm.core.{kind}").made())
+        if kind == "access":
+            for q in rng.sample(told, min(per, len(told))):
+                count(f"{kind}:{q.op}", kind, access.scene_ids(q))
+            continue
         if kind == "symbolic":                 # every kind, as many records each: a sample of
             by_kind: dict[str, list] = defaultdict(list)    # all of them missed kinds as kinds grew
             for r in told:
@@ -1249,4 +1253,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
        "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids,
-       "application": application_ids, "vocabulary": vocabulary_ids}
+       "application": application_ids, "vocabulary": vocabulary_ids, "access": lambda r: set(r.ids)}

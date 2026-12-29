@@ -41,6 +41,7 @@ from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, es
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import application, names, propername, spelling, symbolic
+from nsm.core import access
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -2090,7 +2091,7 @@ def check(code: str) -> list[str]:
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
                        + wordings(lang) + spellings(lang) + symbolics(lang) + applications(lang)
-                       + defining(lang)
+                       + defining(lang) + access.problems(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

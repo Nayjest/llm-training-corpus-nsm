@@ -1,0 +1,113 @@
+# Explicit readings of the cards. "is" is a kind, never a shared topic.
+# Regular counts describe the usual anatomy, not every individual.
+- domain: access
+  rules:
+    transitive: [is, part]
+    inverse: {opposite: opposite}
+  # Disjoint in the indicated literal readings, not a closed world.
+  disjoint:
+    animal: plant
+    bird: fish
+    fish: bird
+    insect: fish
+    plant: animal
+    fruit: bird
+    vegetable: insect
+    metal: animal
+    color: body_part
+    body_part: color
+    vehicle: plant
+    clothes: animal
+    season: tool
+    tool: season
+    holiday: insect
+    language: metal
+    shape: bird
+    organization: vegetable
+    meal: vehicle
+    furniture: insect
+    tree: bird
+    building: animal
+    head_someone: plant
+  counts: {hand: 2, leg: 2, eye: 2, ear: 2, arm: 2, foot: 2, mouth: 1, nose: 1, head: 1, heart: 1, tongue: 1, knee: 2, thumb: 2, finger: 10, toe: 10}
+  classes:
+    animal: [cat, dog, cow, bird, fish, insect, sheep, bee, mule, pet]
+    bird: [pigeon, eagle, cock, goose]
+    insect: [bee]
+    fruit: [apple, pear, plum]
+    food: [meat, bread, soup, sandwich, egg, candy, honey, sugar, fruit, vegetable]
+    vegetable: [cucumber, carrot]
+    drink_kind: [water, milk, juice, tea, coffee, wine]
+    meal: [breakfast, lunch, dinner]
+    color: [red, blue, green, yellow, white, black, brown, grey]
+    plant: [tree, grass, flower, wheat]
+    tree: [oak]
+    flower: [violet, sunflower]
+    clothes: [hat, jacket, sweater, shoe]
+    furniture: [bed, chair, table, shelf, bench]
+    building: [house, tower, hotel]
+    vehicle: [car, train, bus, airplane, boat, bicycle, wagon, carriage]
+    aircraft: [airplane]
+    tool: [saw, shovel, scissors, screwdriver]
+    season: [winter, spring, summer, autumn]
+    shape: [triangle, rectangle, square, circle]
+    rectangle: [square]
+    letter: [vowel, consonant]
+    organization: [school, company]
+    game: [hide_and_seek]
+    holiday: [christmas, easter, new_year]
+    language: [english, french]
+    head_someone: [doctor, teacher, cook, seller, driver, worker, boss, child, man, woman, friend, neighbour]
+    man: [father, husband, grandfather, uncle]
+    woman: [mother, wife, grandmother, aunt]
+    child: [baby, girl, boy]
+    body_part: [arm, hand, leg, foot, mouth, nose, head, tooth, tongue, eye, ear, finger, thumb, heart, face, knee, toe, lip, cheek, jaw, brain, stomach]
+    day_part: [morning, evening, afternoon, night]
+  parts:
+    body: [arm, hand, leg, head, heart, stomach, blood]
+    hand: [finger, thumb]
+    foot: [toe]
+    leg: [knee, foot]
+    head: [eye, ear, face, nose, mouth, brain]
+    mouth: [tooth, tongue, lip]
+    face: [cheek, eye, nose, mouth]
+    tree: [root_plant, leaf]
+    plant: [stem]
+    bird: [wing, feather]
+    book: [chapter]
+    house: [wall, roof, door, window]
+    car: [wheel]
+    word: [letter]
+    sentence: [word]
+    year: [month, season]
+    week: [day]
+    day: [hour]
+    hour: [minute]
+    minute: [second]
+    triangle: [corner]
+    right_triangle: [hypotenuse]
+  pairs:
+    for: [[eye, see], [ear, hear], [mouth, speak], [hand, touch], [leg, walk], [foot, walk], [nose, breathe], [tooth, bite], [pencil, write], [pencil, draw], [key, unlock], [umbrella, shelter_rain], [phone, telephone_call], [bed, sleep], [chair, sit], [cup, drink_action], [knife, cut], [scissors, cut], [book, read], [clock, tell_time], [soap, wash], [shoe, protect_foot], [hat, cover_head]]
+    lives: [[fish, water]]
+    opposite: [[good, bad], [big, small], [much, little], [more, less], [above, below], [near, far], [before, after], [long_time, short_time], [want, unwant], [live, die], [day, night], [hot, cold], [warm, cold], [young, old], [high, low], [hard, soft], [fast, slow], [left, right], [north, south], [east, west], [empty, full], [first, last], [expensive, cheap], [glad, sad], [appear, vanish], [begin, finish_action], [give, take], [agree, disagree], [obey, disobey], [win, lose_game], [buy, sell], [same_as, different], [possible, impossible], [open, close_door], [honest, dishonest], [increase, decrease], [even, odd], [earlier, later], [inside, outside], [black, white], [float, sink], [freeze, melt], [heavy, light_weight], [slowly, quickly], [often, seldom], [wide, narrow], [upward, downward], [forward, backward]]
+  # For a list of animals choose concrete kinds. The wider classes
+  # remain available for membership, taxonomy and reverse lookup.
+  general_terms:
+    animal: [beast, pet, bird, fish, insect, kitten]
+  sets:
+    aquatic: [whale, crayfish, minnow, trout, stickleback, pike, flounder]
+    family: [mother, father, brother, sister, son, daughter, grandmother, grandfather, grandson, granddaughter, aunt, uncle, cousin]
+    professions: [doctor, teacher, seller, driver, cook, farmer, artist, engineer, writer, secretary]
+    shapes: [triangle, square, rectangle, circle]
+    directions: [north, south, east, west]
+    languages: [ukrainian, english, spanish, polish_language, german, french]
+    feelings: [glad, sad, afraid, angry, surprised, relieved, disappointed, proud, ashamed]
+    units: [second, minute, hour, day, week, month, year, century]
+    metals: [iron, copper, gold, silver, tin, platinum, mercury]
+    tools: [hammer, knife, drill, axe, chisel, file]
+    materials: [wood, glass, metal, stone, paper, clay, rubber]
+    weather: [rain, snow, wind, storm, thunder]
+    school: [book, pencil, pen, paper]
+    furniture: [table, bed, chair, shelf, bench]
+    celestial: [sun, moon, earth, star]
+    actions: [eat, sleep, walk, read, write, draw, jump, run, speak]
