@@ -275,6 +275,75 @@ def lines(lang: Language, r: Pretend) -> list[str]:
     return [stated(lang, r), f"> {asked(lang, r)}", f"< {text_answer}", f"> {turned(lang, r)}", f"< {real_answer}"]
 
 
+def marks(lang: Language, r: Pretend, text: str) -> tuple:
+    """What the record knows that its text does not say
+    (corpus.Mark). The value a game gives a place is a free draw, any
+    other the world holds for that fact, as likely each: the text told
+    with each of them says where it stands and how each is written. So
+    is where the text puts a named pet. Where the text and the world
+    differ, each answer is what the other source gets wrong: the
+    question about the text, which the world answers otherwise, and the
+    turn to the world, which the text answers otherwise."""
+    from dataclasses import replace
+
+    from nsm.core.corpus import contrast
+    fam = family(r)
+    out = []
+    if fam == "geography":
+        right = known.value(r.rel, r.key)
+        tellings = [stated(lang, r, v) for v in known.values(r.rel) if v != right]
+        out += _drawn(lang, text, tellings, "pretend:value")
+        out.append(contrast("pretend:text", 0, answered(lang, r.rel, right)))
+        out.append(contrast("pretend:world", 1, answered(lang, r.rel, r.fake)))
+    elif fam == NAMED:
+        out += _drawn(lang, text, [stated(lang, replace(r, place=i)) for i in range(12)], "pretend:place")
+        out.append(contrast("pretend:text", 0, known.said(lang, "continent", r.key)))
+        out.append(contrast("pretend:world", 1, place(lang, r)))
+    else:
+        told = science_answer(lang, r)
+        world = lang.pretend["science"]["answer"]["yes" if world_holds(r.key, r.asked) else "no"]
+        if told != world:
+            out.append(contrast("pretend:text", 0, world))
+            out.append(contrast("pretend:world", 1, told))
+    return tuple(out)
+
+
+def _drawn(lang: Language, text: str, tellings: list[str], fam: str) -> list:
+    """The free mark of the part of the first line that the tellings
+    differ in, widened to whole words, with each telling's words there
+    as an alternative, as likely each; none where the record's own
+    telling is not among them."""
+    from nsm.core.corpus import free
+    own = text.split("\n")[0]
+    if own not in tellings or len(set(tellings)) < 2:
+        return []
+    head = len(_common(tellings))
+    tail = len(_common([t[::-1] for t in tellings]))
+    head = min(head, *(len(t) - tail for t in tellings))
+    while head and (own[head - 1].isalnum() or own[head - 1] in "'’-"):
+        head -= 1
+    tail = min(tail, *(len(t) - head for t in tellings))
+    while tail and (own[-tail].isalnum() or own[-tail] in "'’-"):
+        tail -= 1
+    weights: dict[str, float] = {}
+    for t in tellings:
+        said = t[head:len(t) - tail]
+        weights[said] = weights.get(said, 0.0) + 1.0 / len(tellings)
+    said = own[head:len(own) - tail]
+    if not said.strip():
+        return []
+    return [free(fam, 0, head, said, tuple(sorted(weights.items())))]
+
+
+def _common(texts: list[str]) -> str:
+    """The longest start all the texts share."""
+    first, last = min(texts), max(texts)
+    n = 0
+    while n < min(len(first), len(last)) and first[n] == last[n]:
+        n += 1
+    return first[:n]
+
+
 def records(lang: Language) -> list[tuple[Pretend, str]]:
     """Each record and its text; none where the grammar has no `pretend`.
     A family the grammar does not say is left out."""

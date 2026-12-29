@@ -112,6 +112,10 @@ class Called:
 
     first: dict[str, str]
     later: dict[str, str]
+    # what was drawn for them, for `told`'s marks: (part, its forms) of
+    # the first name and of each surname, and the gender drawn by
+    parts: tuple[tuple[str, dict], ...] = ()
+    gender: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -218,7 +222,8 @@ def cast(lang: Language, text: str, rng: random.Random, context: str = "") -> di
         if "{title}" in style["first"] + style["later"]:
             parts["title"] = rng.choice(lang.naming["titles"][g])
         out[slot] = Called(declined(lang, style["first"], parts),
-                           declined(lang, style["later"], parts))
+                           declined(lang, style["later"], parts),
+                           tuple((p, f) for p, f in parts.items() if p != "title"), g)
     return out
 
 
@@ -342,10 +347,12 @@ def _children() -> frozenset[str]:
 
 # --- the text ----------------------------------------------------------------
 
-def rename(lang: Language, text: str, rng: random.Random, context: str = "") -> str:
+def rename(lang: Language, text: str, rng: random.Random, context: str = "",
+           marks: list | None = None) -> str:
     """A marked text told of real people: drawn by `cast`, each named in
-    full the first time and as its style says after."""
-    return told(lang, text, cast(lang, text, rng, context))
+    full the first time and as its style says after; `marks` gets the
+    marks of the names drawn (`told`)."""
+    return told(lang, text, cast(lang, text, rng, context), marks)
 
 
 def plain(lang: Language, text: str) -> str:
@@ -358,7 +365,7 @@ def _own(entry: dict) -> dict[str, str]:
     return {case: entry.get(case) or entry["name"] for case in CASES}
 
 
-def told(lang: Language, text: str, people: dict[int, Called]) -> str:
+def told(lang: Language, text: str, people: dict[int, Called], marks: list | None = None) -> str:
     """Each marker as its person's form in its case: in full the first
     time (but not to address them), as later after. A form that starts
     with a small letter is written with a capital where a sentence
@@ -366,12 +373,17 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
     for the names now there: first a word it changed next to a marker
     («й» for «і») is put back, so it chooses again («Оля і Ярослав»).
     A line it has not been through, it does not touch. A quote of an
-    earlier line is that line as it was told (`_quotes_out`)."""
+    earlier line is that line as it was told (`_quotes_out`).
+
+    With `marks`, each person's first name and surname where the text
+    names them the first time are added to it as free draws (`_marked`):
+    what follows names them again, so only the first time is drawn."""
     if not MARKER.search(text):
         return text
     said: set[int] = set()
     variants = lang.naming.get("variants", {})
     near = _near(variants) if variants else ()
+    order: list[tuple[str, int, str, bool]] = []    # this line's forms: form, slot, case, first
 
     def written(m: re.Match) -> str:
         slot, case = _slot(m), CASES[ord(m.group(3)) - 0x2C40]
@@ -381,6 +393,7 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
         form = (people[slot].first if first else people[slot].later)[case]
         if form[:1].islower() and STARTS.search(m.string, 0, m.start()):
             form = form[:1].upper() + form[1:]
+        order.append((form, slot, case, first))
         return form
 
     lines: list[str] = []
@@ -392,14 +405,112 @@ def told(lang: Language, text: str, people: dict[int, Called]) -> str:
             line, quotes = _quotes_out(line, turns)
             if euphonic:
                 line = _undone(lang, line, near, variants)
+            order.clear()
             line = MARKER.sub(written, line)
             if euphonic:
                 line = lang._euphonic(line)
+            firsts = _firsts(line, order) if marks is not None else []
+            if quotes:
+                firsts = [(_unquoted(line, at, quotes), slot, case, form) for at, slot, case, form in firsts]
             for n, quote in enumerate(quotes):
                 line = line.replace(chr(QUOTE + n), quote)
+            if marks is not None:
+                marks += _marked(lang, people, len(lines), line, firsts)
             turns.append((marked, line))
         lines.append(line)
     return "\n".join(lines)
+
+
+def _firsts(line: str, order: list[tuple[str, int, str, bool]]) -> list[tuple[int, int, str, str]]:
+    """Where each first mention stands in the line as the euphony left
+    it: (offset, slot, case, form), the forms found one after another.
+    The euphony changes the words next to a name, not the name, so each
+    form is found after the one before it; one it did change is left out."""
+    found, at = [], 0
+    for form, slot, case, first in order:
+        i = line.find(form, at)
+        if i < 0:
+            continue
+        if first:
+            found.append((i, slot, case, form))
+        at = i + len(form)
+    return found
+
+
+def _unquoted(line: str, at: int, quotes: list[str]) -> int:
+    """An offset in a line with its quotes' places, in the line with the
+    quotes' words put in."""
+    return at + sum(len(q) - 1 for n, q in enumerate(quotes) if 0 <= line.find(chr(QUOTE + n)) < at)
+
+
+def _marked(lang: Language, people: dict[int, Called], line_no: int, line: str,
+            firsts: list[tuple[int, int, str, str]]) -> list:
+    """The free marks of the first mentions in a told line: each first
+    name and surname whose own form in the case stands once, as a word,
+    in the person's form there."""
+    from nsm.core.corpus import free
+    out = []
+    for at, slot, case, form in firsts:
+        person = people[slot]
+        if line[at:at + len(form)] != form:
+            continue
+        for part, forms in person.parts:
+            own = _form(lang, forms, case)
+            hits = [m.start() for m in re.finditer(rf"(?<![\w'’-]){re.escape(own)}(?![\w'’-])", form)]
+            if len(hits) == 1:
+                kind = "first" if part == "first" else "surname"
+                out.append(free(f"name:{kind}", line_no, at + hits[0], own,
+                                alternatives(lang, kind, person.gender, case)))
+    return out
+
+
+def _form(lang: Language, forms: dict, case: str) -> str:
+    """A name's form in a case, as `declined` takes it."""
+    like = lang.naming.get("like", {})
+    return forms.get(case) or forms.get(like.get(case, case)) or forms["name"]
+
+
+def alternatives(lang: Language, kind: str, gender: str, case: str) -> tuple[tuple[str, float], ...]:
+    """What `cast` could have drawn for a first name (`kind` "first") or a
+    surname of a gender, in a case: each form with its chance, the names
+    of one form summed. A first name is a `rare` one at the grammar's
+    rate, each list by its ring; the rule against two people sharing a
+    form is left out. One tuple per language, kind, gender and case."""
+    train, held = pools(lang)
+    pool = held if lang.held else train
+    key = (id(pool), kind, gender, case)
+    if key not in _ALTS:
+        if kind == "first":
+            rate = float(lang.naming.get("rare", 0)) if pool.rare[gender] else 0.0
+            lists = [(pool.first[gender], 1 - rate, None), (pool.rare[gender], rate, None)]
+        else:
+            lists = [(pool.families, 1.0, gender)]
+        weights: dict[str, float] = {}
+        for choices, share, g in lists:
+            if not choices or not share:
+                continue
+            for entry, p in zip(choices, _shares(choices)):
+                own = _form(lang, entry[g] if g else entry, case)
+                weights[own] = weights.get(own, 0.0) + share * p
+        _ALTS[key] = (pool, tuple(sorted(weights.items())))
+    return _ALTS[key][1]
+
+
+_ALTS: dict[tuple, tuple] = {}       # the pool kept, so the id is its own
+
+
+def _shares(choices: list[dict]) -> list[float]:
+    """Each name's chance on its ring (`_on_ring`): the arcs that end at
+    its points; the first point's owner also takes the arc past the last."""
+    points, owners = _ring(choices)
+    share = [0.0] * len(choices)
+    full = float(1 << 64)
+    prev = 0
+    for p, o in zip(points, owners):
+        share[o] += (p - prev) / full
+        prev = p
+    share[owners[0]] += (full - prev) / full
+    return share
 
 
 TURN = re.compile(r"^[<>] ")            # a chat turn's mark, before what is said

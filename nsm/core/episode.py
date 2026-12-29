@@ -548,6 +548,15 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
     return lang.fill(text)
 
 
+def marks(lang: Language, r: Record, text: str) -> tuple:
+    """The counterfactuals (corpus.Mark): had a way gone otherwise, the
+    answer is not what happened, so a reader who answers from what the
+    story told gets each of them wrong at its first word."""
+    from nsm.core.corpus import contrast
+    return tuple(contrast("episode:counterfactual", n)
+                 for n, q in enumerate(r.questions) if q.kind in ("would", "would_done"))
+
+
 def render(lang: Language, r: Record) -> str:
     out = [story(lang, r)]
     for q in r.questions:

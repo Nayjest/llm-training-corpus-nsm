@@ -415,6 +415,24 @@ def records(lang: Language) -> list[tuple[Record, str]]:
     return [(r, render(lang, r)) for r in made()]
 
 
+def marks(lang: Language, r: Record, text: str) -> tuple:
+    """The answers that reality gets wrong (corpus.Mark): where one will
+    look, or what one thinks another believes, where the belief is not
+    where the thing is (or what the box holds); and «no» to whether one
+    knows. A reader who follows the thing and not the minds answers
+    each of these otherwise."""
+    from nsm.core.corpus import contrast
+    actual, belief, nested = minds(r)
+    out = []
+    for n, q in enumerate(r.questions):
+        value = answer(r, q)
+        if q.kind in ("look", "thinks") and value != actual:
+            out.append(contrast("mind:belief", n, said(lang, r, actual)))
+        elif q.kind == "knows" and value is False:
+            out.append(contrast("mind:knows", n, said(lang, r, True)))
+    return tuple(out)
+
+
 # --- the text ---------------------------------------------------------------
 
 def _said(lang: Language, what: str) -> dict:

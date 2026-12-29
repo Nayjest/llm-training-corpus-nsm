@@ -404,6 +404,13 @@ def opening(lang: Language, r: Record) -> list[str]:
     return ([lang.fill(lang.logic["rule"])] if r.rule else []) + [lang.fill(" ".join(told))]
 
 
+def marks(lang: Language, r: Record, text: str) -> tuple:
+    """The answers «unknown» (corpus.Mark): what is said decides neither,
+    where a reader who takes a rule backwards answers yes or no."""
+    from nsm.core.corpus import contrast
+    return tuple(contrast("logic:unknown", n) for n, q in enumerate(r.questions) if answer(r, q) is None)
+
+
 def render(lang: Language, r: Record) -> str:
     out = opening(lang, r)
     for q in r.questions:

@@ -258,6 +258,35 @@ EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # how many examples `newword` asks for
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
+def placed(lang: Language, before: str, after: str, people: dict, known) -> list:
+    """A module's marks of a marked text, in the text told of its people:
+    a free span found again in its line, as the same occurrence of its
+    words; a shortcut told of the same people, as later mentions. A mark
+    that no longer matches is left out."""
+    from dataclasses import replace
+    told_lines, marked_lines = after.split("\n"), before.split("\n")
+    answers = sum(line.startswith("< ") for line in told_lines)
+    later = {slot: naming.Called(c.later, c.later) for slot, c in people.items()}
+    out = []
+    for m in known:
+        if m.role == "free":
+            if not 0 <= m.line < len(marked_lines) or marked_lines[m.line][m.at:m.at + len(m.text)] != m.text:
+                continue
+            nth, line = marked_lines[m.line][:m.at].count(m.text), told_lines[m.line]
+            at = -1
+            for _ in range(nth + 1):
+                at = line.find(m.text, at + 1)
+                if at < 0:
+                    break
+            if at >= 0:
+                out.append(replace(m, at=at))
+        elif 0 <= m.answer < answers:
+            if not set(naming.slots(m.shortcut)) <= set(later):
+                continue
+            out.append(replace(m, shortcut=naming.told(lang, m.shortcut, later)))
+    return out
+
+
 def one_pass(kind: str, lang: Language, each: int) -> list[tuple[object, str]]:
     """Keep the original order, stopping expensive producers at the requested prefix."""
     module = importlib.import_module(f"nsm.core.{kind}")
@@ -268,10 +297,14 @@ def one_pass(kind: str, lang: Language, each: int) -> list[tuple[object, str]]:
 
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
           seed: int | None, each: int = 0, packs: list[str] | None = None,
-          loaded: tuple[Language, Library, Lexicon | None] | None = None) -> list[Item]:
+          loaded: tuple[Language, Library, Lexicon | None] | None = None,
+          marks: bool = False) -> list[Item]:
     """`each` texts of EVERY type; otherwise `n` scenes in total.
     `loaded` — the language, library and lexicon, for a caller that
-    builds many times (`nsm.release`); loaded here otherwise."""
+    builds many times (`nsm.release`); loaded here otherwise. `marks` —
+    each record also gets what the generator knows of its text
+    (`Item.marks`): the names drawn, and the marks of a module's own
+    `marks(lang, record, text)`; the texts are the same either way."""
     base = random.getrandbits(32) if seed is None else seed
     lang, library, lex = loaded or (Language.load(lang_code), Library.load(packs), None)
     # every text is written with a marker where a name goes, then told
@@ -279,10 +312,22 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     marked = naming.marked(lang)
     items: list[Item] = []
 
-    def told_of(item: Item, rng: random.Random, context: str = "") -> Item:
+    def told_of(item: Item, rng: random.Random, context: str = "", known=()) -> Item:
         item.plain = naming.plain(lang, item.text)
-        item.text = naming.rename(marked, item.text, rng, context)
+        if not marks:
+            item.text = naming.rename(marked, item.text, rng, context)
+            return item
+        people = naming.cast(marked, item.text, rng, context)
+        found: list = []
+        text = naming.told(marked, item.text, people, found)
+        item.marks = (*found, *placed(marked, item.text, text, people, known))
+        item.text = text
         return item
+
+    def known_of(module, r, text: str) -> tuple:
+        """A module's own marks of a record, where it says any."""
+        found = getattr(module, "marks", None) if marks else None
+        return tuple(found(marked, r, text)) if found else ()
 
     # `--n` is how many texts come out in total, not per type
     scene_types = [t for t in types if t in library.scenarios]
@@ -367,9 +412,11 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     # before it change; the others are placed by their number
     for kind in ONE_PASS:
         if kind in types:
+            module = importlib.import_module(f"nsm.core.{kind}")
             items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text,
                                    draw=getattr(r, "draw", ""), tags=getattr(r, "tags", frozenset())),
-                              seeded(base, kind, j, "names"), naming.KIN.get(kind, ""))
+                              seeded(base, kind, j, "names"), naming.KIN.get(kind, ""),
+                              known_of(module, r, text))
                       for j, (r, text) in enumerate(one_pass(kind, marked, each))]
     if "words" in types:                     # one pass, with seeds of its own
         # placed in a release by its question, not by its number in the
