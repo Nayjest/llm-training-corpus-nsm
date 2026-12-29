@@ -1,8 +1,53 @@
 # Proposal: what the generator knows, as training targets
 
-Status: **proposed** (2026-12-29). The code is default-off, so no run changes until the
-owner switches it on. A pilot on the main model decides whether it becomes the
-default.
+Status: **postponed** (2026-12-29). The owner put the integration into the main pipeline
+aside. #511 (the generator's marks), #512 (the trainer) and #523 (the results) stay
+unmerged drafts. The code is default-off.
+
+## Hand-over
+
+**What was tried.**
+- The generator marks what it draws freely: names at their first mention, pretend's
+  turned values. It also marks the token where a contrast answer parts from its
+  shortcut.
+- The trainer can take soft targets at the free draws (`[targets] soft`) and weight
+  the deciding token (`decision_weight`), in deterministic runs.
+- Two one-pass tests ran on S (qwen3-s-c-fast-x3, datasets 0.30.0), three paired seeds
+  each, against the same T0. They cost $4.27, with $0.26 of smoke runs.
+
+**The verdicts.** None is proposed.
+
+| arm | Δ 977 checks | Δ valid | Δ text bpc | steps clipped |
+|---|---|---:|---:|---:|
+| D, ×1000 | −53.0 | −7.7 | +0.033 | 55% |
+| SD, ×1000 + soft | −52.7 | −8.0 | +0.017 | 55% |
+| D96, ×96 | −6.0 | −1.6 | −0.0005 | 4% |
+| SD96, ×96 + soft | −15.3 | −1.6 | −0.014 | 4% |
+
+**What was learned.**
+- A weight on rare tokens must be sized by its share of the gradient, not of the loss.
+  At ×1000 they carried 14% of the loss and most of the gradient, and the clip slowed
+  the rest of the text.
+- At ×96 the clip and the «unknown» prior are gone. The targeted answers gain a
+  little, and the other answers still lose about 1.6 points.
+- Soft name targets lower the text's loss at every seed and move no check.
+- T0 is bit-identical across machines, so these T0 runs can serve later arms, as long
+  as the code and datasets are 0.30.0's.
+- The cloud fixes are in #512: the bench cases sent with the code, and a harness that
+  resumes.
+
+**The open options**, none run:
+- **Soft targets alone**, for the text's loss: about $0.70 for three seeds, at 1.06×
+  time.
+- **The data-level candidates of §5:** probe pairs as records, and the class written
+  before the answer. They carried FAGI's largest gains.
+- **The weight at a larger size.** Its cost here came from rare tokens and the clip,
+  and a larger model may weigh it differently.
+
+**Before picking it up again:**
+- The branches are on 0.30.0, and main has moved on, to 0.31.1 at last look.
+- #523's finding is numbered F50: check that number against main's findings at merge.
+- After a rebase, train T0 again rather than reuse the pilot's runs.
 
 The FAGI research line compared 25 ways to train small GPTs on toy worlds with what
 their generator knows. It moves to its own repository; its paper reports the numbers
