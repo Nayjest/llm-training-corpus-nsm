@@ -143,6 +143,15 @@ class Contrast(unittest.TestCase):
             mentions.add(multi.story.index("John") < multi.story.index("Mary"))
         self.assertEqual((len(depths), len(wordings), len(orders), len(mentions)), (4, 3, 5, 2))
 
+    def test_perspective_controls(self):
+        for d, axis in (("space", "time"), ("belief", "perspective")):
+            batch = next(stream("en", d, 7))
+            pairs = [p for p in batch.pairs() if p.axis == axis]
+            self.assertEqual({p.changed for p in pairs}, {False, True})
+            for p in pairs:
+                self.assertEqual(p.left.story, p.right.story)
+                self.assertNotEqual(p.left.queries, p.right.queries)
+
     def test_balance(self):
         counts = Counter()
         for d in DOMAINS:

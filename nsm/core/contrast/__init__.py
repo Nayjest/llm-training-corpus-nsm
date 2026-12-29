@@ -107,6 +107,15 @@ class Pair:
         return dict(axis=self.axis, changed=self.changed, left=self.left.record(), right=self.right.record())
 
 
+QUERY_AXES = {
+    ("now", "initial"): "time", ("was_left", "left"): "time", ("was_right", "right"): "time",
+    ("first_out", "last_out"): "time", ("begin", "finish"): "time",
+    ("now", "imagined"): "hypothesis", ("effect", "without"): "hypothesis",
+    ("left", "right"): "side", ("was_left", "was_right"): "side",
+    ("fallen", "standing"): "state",
+}
+
+
 @dataclass(frozen=True)
 class Batch:
     family: Family
@@ -131,11 +140,12 @@ class Batch:
                             (q.kind, diff[0]), "subject")
                         yield Pair(axis, case, singles[m, other])
                 if q.args == other.args:
-                    axis = {("now", "initial"): "time", ("now", "imagined"): "hypothesis",
-                            ("left", "right"): "side", ("first_out", "last_out"): "time"}.get(
-                                (q.kind, other.kind))
+                    axis = QUERY_AXES.get((q.kind, other.kind))
                     if axis:
                         yield Pair(axis, case, singles[m, other])
+                if (q.kind == "where" and other.kind == "look" or
+                        q.kind == "look" and other.kind == "thinks" and q.args == other.args[1:]):
+                    yield Pair("perspective", case, singles[m, other])
 
     def controls(self):
         """One matched paraphrase and one mention-only reversal per eligible family."""

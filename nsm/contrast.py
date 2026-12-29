@@ -41,6 +41,7 @@ def inventory(code, seed):
     fixed = ("meaning vocabulary application known access spelling propername figure explain "
              "history geography science words hello about").split()
     groups["shared_solver"] = native
+    groups["timeline_only"] = sorted(set(groups["timeline"]).difference(groups["branch_rendered"]))
     groups["related_only"] = related
     groups["lexical_or_fixed"] = fixed
     groups["other_uncovered"] = sorted(set(kinds.RECORDS).difference(native, related, fixed))
