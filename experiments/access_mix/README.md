@@ -187,3 +187,11 @@ the Ukrainian subset of the book reading questions. It completed ten
 text steps with 62 rotating records and 13 book draws, then eight chat
 steps with 20 quota-controlled dialogues. It tested the pipeline only.
 These checks do not measure changes in model accuracy.
+
+Replaying the eight chat steps from the text phase's `last.pt` in a
+temporary copy reproduced the dataset metadata, including the rotation
+hash and dialogue counts. Validation was 4.5151 bits per character in
+both runs. The 37 final parameter tensors differed by at most 0.00001733
+in absolute value. Reproducible selection does not imply bitwise
+reproducible training. The packing test in `training.test_access` checks
+exact token equality when seeking directly to a later epoch.
