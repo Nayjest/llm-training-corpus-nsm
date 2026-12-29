@@ -1,11 +1,11 @@
 # Which changes to Value + Gated are worth keeping?
 
-**Use one recipe for all sizes.** Keep scalar interpolation and peak AdamW LR
-0.001. [PR #489](https://github.com/Nayjest/llm-training-corpus-nsm/pull/489)
-accelerates long text training. None of the tested changes established a
-better final benchmark score across S, M and L.
+**Keep scalar Value mixing.** The ten-epoch C recipe now
+[raises the learning rate early](#early-learning-rate-on-0280) for
+S, M and L. This improved the overall benchmark on one seed with
+mixed results by language. The decoder remains `vg1`.
 
-## Four directions
+## Earlier studies on 0.25.0 and 0.26.0
 
 | Direction | Result | Decision |
 |---|---|---|

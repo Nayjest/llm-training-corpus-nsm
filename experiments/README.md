@@ -777,6 +777,14 @@ are optimiser steps at batch 256.
   11.2% on M and 8.4% on L. Triton sped up the short convolution path
   by 5.2% on average, leaving it 6.6% behind the original scalar decoder.
 
+- **F49. A higher initial learning rate helped all three sizes on one seed.**
+  On [0.28.0](confirm_sat/README.md#early-learning-rate-on-0280), tapering
+  the initial 20% boost back to the original rate by epoch six gained
+  25, 8 and 11 of 977 checks on S, M and L after chat. New wordings
+  accounted for 37 of the 44 net gains. Ukrainian checks improved by
+  13 on S but fell by 14 and 16 on M and L. The ten-epoch C recipe
+  uses the early boost with ordinary scalar Value mixing.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -891,6 +899,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    kept the same default (F47). The [fusion check](confirm_sat/README.md#compiled-attention-on-0280)
    supports faster causal attention on the scalar decoder (F48). Stop
    work on this convolution variant for now.
+   The [early LR screen](confirm_sat/README.md#early-learning-rate-on-0280)
+   is complete (F49). Prioritize replicating the early boost against the
+   original schedule on additional seeds. Check Ukrainian separately,
+   along with results outside the new-wording category.
    The [paired book cognition check](../bench/books/README.md) now
    accompanies final evaluation at every size (F37).
    Retain the planned comparison of the Value + Gated default against

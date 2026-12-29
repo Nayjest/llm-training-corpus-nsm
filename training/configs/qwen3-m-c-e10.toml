@@ -1,6 +1,4 @@
-# Value + Gated Attention decoder, size M, variant C of docs/proposals/chat.md §8 as the runs on
-# datasets 0.17.0 had it (2026-12-21): 10 epochs, no skills recipe. Kept so a later
-# release is trained the same way (docs/proposals/translation.md §7).
+# Value + Gated Attention, size M, ten-epoch variant C of docs/proposals/chat.md §8.
 name = "qwen3-m-c-e10"
 
 [model]
@@ -24,6 +22,7 @@ layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, dr
 epochs = 10
 batch = 32                # sequences of `context` tokens: 16,384 tokens a step
 lr = 1e-3
+early_lr_boost = 0.2
 min_lr = 0.0
 warmup = 200              # steps
 decay = 0.2               # the last fifth of the steps decays linearly to min_lr
