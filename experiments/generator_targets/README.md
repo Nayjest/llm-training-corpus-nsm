@@ -17,7 +17,7 @@ Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and traine
 ## The plan, fixed before the runs
 
 - **Recipe:** `qwen3-s-c-fast-x3`: S, 8.9M parameters, the six languages of datasets
-  0.28.0, the fresh pool ×4 read three times, the 79 skills under the strict gate, the
+  0.30.0, the fresh pool ×4 read three times, the 79 skills under the strict gate, the
   books and the chat phase. Every arm runs with deterministic kernels.
 - **Arms**, seeds 0, 1 and 2 paired (same initial weights, same batches):
 

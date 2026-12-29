@@ -130,7 +130,7 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
 
 - **Recipe:** `qwen3-s-c-fast-x3`, the knee of the time curve and the candidate default
   (S, 8.9M, about an hour on an RTX 3090). It has the skills under the strict gate,
-  the chat phase and the six languages of datasets 0.28.0, with `--deterministic`.
+  the chat phase and the six languages of datasets 0.30.0, with `--deterministic`.
 - **Arms**, with seeds 0, 1 and 2 paired (same initial weights, same batches):
   - T0: the recipe as it is.
   - D: the decision weight alone.
