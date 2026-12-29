@@ -944,11 +944,14 @@ to skip both the collection and its evaluation. For a matched comparison,
 The book part of the run name is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
-With the default training index, dataset 0.29.0 also selects the
-[constitutional texts](../civilization_books/CONSTITUTIONS.md).
-`book_supplement` in `datasets/stats.json` pins the extra index and its
-SHA-256. A custom index selects its own files. Earlier releases with no
-pin keep their original selection. Run metadata saves this choice for replay.
+The default training index adds [constitutional texts](../civilization_books/CONSTITUTIONS.md)
+from dataset 0.29.0 and [Spanish and Ukrainian readings](../civilization_books/READINGS.md)
+from 0.31.0. The optional `book_supplement` in `datasets/stats.json`
+pins one index by path and SHA-256 in 0.29 and 0.30, then an ordered
+list of such pins. A custom index selects its own files. Run metadata
+saves this choice for replay. In a selection with `section_ends`, the
+loader chunks each section independently and uses the same book quota
+for all its sections.
 
 The trainer verifies the active manifests and the SHA-256 of every selected
 file before reading a cached encoding. Training and evaluation must

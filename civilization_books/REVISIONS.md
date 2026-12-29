@@ -2,6 +2,12 @@
 
 [Scope and totals](COVERAGE.md) · [Edition catalog](quality/catalog.tsv) · [Source notices](NOTICE.md) · [Sampling](SAMPLING.md)
 
+## Spanish and Ukrainian selections for dataset 0.31.0
+
+The [readings](READINGS.md) add ten independent work groups. Each
+selection retains the boundaries between its source sections. The two
+extra indexes are pinned separately in the release metadata.
+
 ## Constitutional texts in dataset 0.29.0
 
 The [supplement](CONSTITUTIONS.md) adds 76 training files to the 252

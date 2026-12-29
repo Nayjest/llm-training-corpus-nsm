@@ -67,8 +67,11 @@ class RepositoryGuide(unittest.TestCase):
             return
         training = "quality/training.jsonl" if source.endswith(".tsv") else "revision/training.jsonl"
         selected = books.jsonl(books.ROOT / training)
-        if source.endswith(".tsv") and (books.ROOT / "quality/constitutions.jsonl").is_file():
-            selected += books.jsonl(books.ROOT / "quality/constitutions.jsonl")
+        if source.endswith(".tsv"):
+            for name in ("constitutions", "readings"):
+                path = books.ROOT / f"quality/{name}.jsonl"
+                if path.is_file():
+                    selected += books.jsonl(path)
         self.assertEqual({r["document_id"] for r in selected},
                          {key for key, r in rows.items() if r["distribution"] == "default"})
         page = client.get("/books?group=default&lang=uk")

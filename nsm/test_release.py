@@ -12,10 +12,14 @@ once a release is available.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import random
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from nsm import coverage, release
 from nsm.core import corpus, names, yamlio
@@ -26,6 +30,22 @@ from nsm.test_edges import edged, named
 
 RELEASE_PENDING = os.environ.get("NSM_RELEASE_PENDING") == "1"
 PARTS = ("train", "valid", "probe")
+
+
+class BookSupplements(unittest.TestCase):
+    def test_release_pins(self):
+        # CI checks out the generator without the book collection.
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release, "REPO", Path(tmp)):
+            quality = Path(tmp) / "civilization_books" / "quality"
+            quality.mkdir(parents=True)
+            self.assertIsNone(release.book_supplement("0.28.0"))
+            (quality / "constitutions.jsonl").write_bytes(b"first\n")
+            first = dict(manifest="quality/constitutions.jsonl", sha256=hashlib.sha256(b"first\n").hexdigest())
+            self.assertEqual(release.book_supplement("0.29.0"), first)
+            self.assertEqual(release.book_supplement("0.30.0"), first)
+            (quality / "readings.jsonl").write_bytes(b"next\n")
+            second = dict(manifest="quality/readings.jsonl", sha256=hashlib.sha256(b"next\n").hexdigest())
+            self.assertEqual(release.book_supplement("0.31.0"), [first, second])
 
 
 @unittest.skipIf(RELEASE_PENDING, "the release comes in a pull request of its own")

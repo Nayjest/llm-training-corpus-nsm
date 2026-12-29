@@ -257,15 +257,17 @@ def stats() -> dict:
 
 def training_manifests(root: Path, books: dict) -> list[str]:
     """Local and cloud runs use only the supplements pinned by their release."""
-    manifest = books.get("manifest", "quality/training.jsonl")
-    supplement = books.get("supplement")
-    if not supplement:
-        return [manifest]
-    name = supplement["manifest"]
-    path = (root / name).resolve()
-    if not path.is_relative_to(root.resolve()) or sha256(path) != supplement["sha256"]:
-        raise ValueError(f"{name}: book supplement differs from datasets/stats.json")
-    return [manifest, name]
+    names = [books.get("manifest", "quality/training.jsonl")]
+    pins = books.get("supplement") or []
+    if isinstance(pins, dict):  # Releases 0.29 and 0.30 saved one pin.
+        pins = [pins]
+    for pin in pins:
+        name = pin["manifest"]
+        path = (root / name).resolve()
+        if not path.is_relative_to(root.resolve()) or sha256(path) != pin["sha256"]:
+            raise ValueError(f"{name}: book supplement differs from datasets/stats.json")
+        names.append(name)
+    return names
 
 
 def dataset(langs: Iterable[str], splits: Iterable[str] = SPLITS) -> dict:
