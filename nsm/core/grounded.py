@@ -14,8 +14,10 @@ from dataclasses import replace
 from nsm.core import logic, passage, together
 from nsm.core.realize import Language
 
-# Reading and sleeping stay outside the fresh stream (F40).
-PREDICATES = tuple(p for p in logic.PREDICATES if p not in ("read", "sleep"))
+# Reading and sleeping stay outside the fresh stream (F40). The extra
+# predicates have only positive singular forms, for these questions alone.
+EXTRA = ("bike", "stamps", "chess", "tomatoes", "bread", "library", "pottery", "swim", "birds")
+PREDICATES = tuple(p for p in logic.PREDICATES if p not in ("read", "sleep")) + EXTRA
 
 
 def forms(lang: Language, pred: str) -> list[int]:
@@ -28,23 +30,52 @@ def question(lang: Language, pred: str, form: int) -> str:
     return lang.fill(lang.form["who"].format(p=logic.words(lang, pred, form)["sg"]))
 
 
-def family(lang: Language, people: tuple[int, int], side: int, rng: random.Random):
+def distinct(lang: Language, pred: str) -> list[int]:
+    """Keep one joinable form per distinct question as the reader sees it."""
+    return list({question(lang, pred, i): i for i in forms(lang, pred)}.values())
+
+
+def topics(lang: Language, rng: random.Random, count: int):
+    """Deal four different facts per scene without replacement. A fact
+    with only one wording can support a scene but cannot be rephrased.
+    """
+    usable = [p for p in PREDICATES if forms(lang, p)]
+    targets = [p for p in usable if len(distinct(lang, p)) >= 2]
+    if len(targets) < count or len(usable) < 4 * count:
+        raise ValueError(f"{lang.code}: need {4 * count} facts including {count} with distinct wordings")
+    focus = rng.sample(targets, count)
+    rest = rng.sample([p for p in usable if p not in focus], 3 * count)
+    return [(pred, *rest[i:i + 3]) for pred, i in zip(focus, range(0, len(rest), 3))]
+
+
+def gap(sentence: str, position: str, focus: str, first: bool, rng: random.Random) -> tuple[str, str]:
+    """Mask the name or a word of the fact being asked about, never its neighbour."""
+    words = list(re.finditer(passage.WORD_PATTERN, sentence))
+    if position == "middle":
+        size = len(re.findall(passage.WORD_PATTERN, focus))
+        inside = words[1:1 + size] if first else words[-size:-1]
+        missing = rng.choice([w for w in inside if len(w.group()) >= 4] or inside)
+    else:
+        missing = words[0 if position == "first" else -1]
+    return sentence[:missing.start()] + passage.GAP + sentence[missing.end():], missing.group()
+
+
+def family(lang: Language, people: tuple[int, int], side: int, rng: random.Random,
+           *, topic=None, position=None):
     """Ask about both people. Rephrase a question and, separately, a fact."""
     def fact(who, pred):
         return logic.Fact(who, pred, True, rng.choice(forms(lang, pred)))
 
-    def alternate(f):
-        asked = question(lang, f.pred, f.form)
-        options = [i for i in forms(lang, f.pred) if question(lang, f.pred, i) != asked]
-        return replace(f, form=rng.choice(options))
-
-    left, right, pred, extra = rng.sample(PREDICATES, 4)
+    pred, left, right, extra = topic or topics(lang, rng, 1)[0]
+    original, alternate = rng.sample(distinct(lang, pred), 2)
     anchors = (fact(0, left), fact(1, right))
-    target = fact(side, pred)
+    target = logic.Fact(side, pred, True, original)
     other = anchors[1 - side]
     changed = replace(target, who=other.who)
     detail = fact(other.who, extra)
-    first = rng.choice((True, False))
+    position = position or rng.choice(("first", "middle", "last"))
+    focus_words = logic.words(lang, pred, original)["sg"]
+    first = position != "last" and (len(focus_words.split()) == 1 or rng.choice((True, False)))
 
     def scene(focus, added=()):
         facts = ((focus,) + anchors if first else anchors + (focus,)) + added
@@ -57,26 +88,24 @@ def family(lang: Language, people: tuple[int, int], side: int, rng: random.Rando
 
     def exchange(task, record, asked, wording):
         who, = (f.who for f in record.facts if f.pred == asked and f.yes)
-        name = logic.name(lang, people[who])
+        answer = logic.name(lang, people[who])
         sentences = [lang.fill(s) for s in logic.facts_said(lang, record, record.facts)]
         if task == "fact_gap":
-            span = sentences[who].replace(name, passage.GAP, 1)
+            span, answer = gap(sentences[who], position, focus_words, first, rng)
             wording = rng.choice(passage.gap_questions(lang.code, span))
         elif suffix:
             wording += "\n" + suffix
-        return task, " ".join(sentences) + "\n" + wording, name + "."
+        return task, " ".join(sentences) + "\n" + wording, answer + "."
 
-    gap = exchange("fact_gap", base, pred, "")
-    reword, retell = alternate(target), alternate(other)
-    retold = replace(base, facts=tuple(retell if f == other else f for f in base.facts))
+    retold = scene(replace(target, form=alternate))
     ask_other = question(lang, other.pred, other.form)
     kept = anchors[side]
     return [
-        gap,
+        exchange("fact_gap", base, pred, ""),
         exchange("fact_open", base, pred, ask),
         exchange("fact_other", base, other.pred, ask_other),
-        exchange("fact_reword", base, pred, question(lang, pred, reword.form)),
-        exchange("fact_retold", retold, other.pred, ask_other),
+        exchange("fact_reword", base, pred, question(lang, pred, alternate)),
+        exchange("fact_retold", retold, pred, ask),
         exchange("fact_changed", moved, pred, ask),
         exchange("fact_kept", moved, kept.pred, question(lang, kept.pred, kept.form)),
         exchange("fact_extra", scene(target, (detail,)), pred, ask),
@@ -117,13 +146,15 @@ def read_answer(lang: Language, text: str, asked: str) -> str:
     """Answer independently of the draw, the task label and its other exchanges."""
     facts = read_facts(lang, text)
     if passage.GAP in asked:
-        matches = []
-        for sentence in re.split(r"(?<=\.) ", text):
-            _, tail = sentence.split(" ", 1)
-            if asked in passage.gap_questions(lang.code, passage.GAP + " " + tail):
-                matches.extend(passage.fills(text, "", " " + tail))
-        name, = matches
-        return name + "."
+        left, right = passage.wordings()[lang.code]["quote"]
+        span = asked.partition(left)[2].rpartition(right)[0]
+        if asked not in passage.gap_questions(lang.code, span):
+            raise ValueError("unknown gap question")
+        before, after = span.split(passage.GAP)
+        word, = passage.fills(text, before, after)
+        if before + word + after not in re.split(r"(?<=\.) ", text):
+            raise ValueError("expected one complete sentence")
+        return word + "."
     pred, = (p for p in PREDICATES if any(question(lang, p, k) == asked for k in forms(lang, p)))
     actor, = (f.who for f in facts if f.pred == pred)
     return logic.name(lang, actor) + "."

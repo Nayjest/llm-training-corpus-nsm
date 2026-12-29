@@ -7,8 +7,8 @@ import random
 import unittest
 from unittest.mock import patch
 
-from nsm import chat, validate
-from nsm.core import choices, grounded
+from nsm import audit, chat, validate
+from nsm.core import choices, grounded, passage
 from nsm.core.realize import Language
 
 
@@ -22,8 +22,8 @@ class FreshChoices(unittest.TestCase):
         rows = draws(list(langs.values()), 64 * len(langs))
         self.assertEqual(len({prompt for _, _, prompt, _ in rows}), len(rows))
         # Six languages swap one name lookup for a letter lookup; other mixes keep it.
-        expected = Counter(fact_name=4, find_name=12, fact_letter=8, find_number=8, repeat=8,
-                           fact_open=2, fact_other=2, fact_gap=2, fact_changed=2, fact_extra=2,
+        expected = Counter(fact_name=4, find_name=4, fact_letter=8, find_number=8, repeat=8,
+                           fact_open=4, fact_other=2, fact_gap=4, fact_changed=4, fact_extra=4,
                            fact_kept=2, fact_reword=2, fact_retold=2)
         expected["find_letter" if len(langs) == 6 else "find_name"] += 8
         for code, lang in langs.items():
@@ -58,13 +58,13 @@ class FreshChoices(unittest.TestCase):
                     self.assertEqual(text[task], text["fact_open"])
                 self.assertNotEqual(question["fact_open"].splitlines()[0], question["fact_reword"].splitlines()[0])
                 self.assertEqual(answer["fact_open"], answer["fact_reword"])
-                self.assertEqual(question["fact_other"], question["fact_retold"])
-                self.assertEqual(answer["fact_other"], answer["fact_retold"])
-                self.assertNotEqual(text["fact_other"], text["fact_retold"])
+                self.assertEqual(question["fact_open"], question["fact_retold"])
+                self.assertEqual(answer["fact_open"], answer["fact_retold"])
+                self.assertNotEqual(text["fact_open"], text["fact_retold"])
                 self.assertEqual(text["fact_kept"], text["fact_changed"])
                 self.assertNotEqual(answer["fact_open"], answer["fact_other"])
                 self.assertEqual(answer["fact_changed"], answer["fact_other"])
-                for task in ("fact_kept", "fact_extra", "fact_gap"):
+                for task in ("fact_kept", "fact_extra"):
                     self.assertEqual(answer[task], answer["fact_open"])
                 for task in ("fact_changed", "fact_extra"):
                     self.assertEqual(question[task], question["fact_open"])
@@ -78,6 +78,32 @@ class FreshChoices(unittest.TestCase):
                                  {(f.who, f.pred) for f in grounded.read_facts(lang, text["fact_retold"])})
                 self.assertTrue(base < extra)
                 self.assertEqual(len(extra - base), 1)
+
+    def test_one_wording_can_support_but_never_supply_a_paraphrase(self):
+        lang = Language.load("en")
+        for alts in ([], [lang.logic["predicates"]["dog"]]):
+            table = dict(lang.logic, forms=dict(lang.logic["forms"], dog=alts))
+            limited = replace(lang, logic=table)
+            self.assertTrue(any("logic dog" in error for error in audit.reasoning(limited)))
+            for seed in range(8):
+                topics = grounded.topics(limited, random.Random(seed), 4)
+                self.assertNotIn("dog", [t[0] for t in topics])
+                self.assertIn("dog", [p for t in topics for p in t[1:]])
+            for _, _, prompt, answer in draws([limited], 64):
+                self.assertEqual(choices.read_answer(limited, prompt), answer)
+        with self.assertRaisesRegex(ValueError, "distinct wordings"):
+            draws([replace(lang, logic=dict(lang.logic, forms={}))], 64)
+
+    def test_gap_requires_one_complete_sentence_and_one_word(self):
+        lang = Language.load("en")
+        text = "John owns a dog. Mary speaks French."
+        for span in ("John ___ a dog.", "Mary speaks ___.", "___ owns a dog."):
+            question = passage.gap_questions("en", span)[0]
+            word = choices.read_answer(lang, text + "\n" + question).removesuffix(".")
+            self.assertIn(span.replace(passage.GAP, word), text)
+        for span in ("John ___ a ___.", "John ___", "Mary owns a ___.", "John owns a dog. Mary speaks ___."):
+            with self.assertRaises(ValueError):
+                choices.read_answer(lang, text + "\n" + passage.gap_questions("en", span)[0])
 
     def test_reject_ambiguous_unasked_and_wrong_answers(self):
         lang = Language.load("en")

@@ -916,6 +916,16 @@
     joined: {and: "{a} i {b}", but: "{a}, ale {b}"}
     everyone: "Czy to prawda, że {s}?"
     predicates:
+      # Fresh questions use only the positive singular of these predicates.
+      bike: {sg: jeździ do pracy rowerem}
+      stamps: {sg: zbiera znaczki}
+      chess: {sg: gra w szachy w niedziele}
+      tomatoes: {sg: uprawia pomidory w ogrodzie}
+      bread: {sg: piecze chleb w domu}
+      library: {sg: pracuje w bibliotece}
+      pottery: {sg: lepi garnki z gliny}
+      swim: {sg: pływa codziennie}
+      birds: {sg: fotografuje ptaki}
       school: {sg: chodzi do szkoły muzycznej, pl: chodzą do szkoły muzycznej, neg: nie chodzi do szkoły muzycznej, negpl: nie chodzą do szkoły muzycznej, ask: "Czy {name} chodzi do szkoły muzycznej?"}
       team: {sg: gra w drużynie piłkarskiej, pl: grają w drużynie piłkarskiej, neg: nie gra w drużynie piłkarskiej, negpl: nie grają w drużynie piłkarskiej, ask: "Czy {name} gra w drużynie piłkarskiej?"}
       choir: {sg: śpiewa w chórze, pl: śpiewają w chórze, neg: nie śpiewa w chórze, negpl: nie śpiewają w chórze, ask: "Czy {name} śpiewa w chórze?"}
@@ -930,6 +940,15 @@
     # in a sentence of its own — {gen} is the name's genitive — and keeps
     # the predicate's words elsewhere
     forms:
+      bike: [{sg: dojeżdża rowerem do pracy}, {sg: jeździ rowerem do pracy}, {sg: dojeżdża do pracy na rowerze}]
+      stamps: [{sg: kolekcjonuje znaczki pocztowe}, {sg: ma kolekcję znaczków}, {sg: zbiera znaczki pocztowe}]
+      chess: [{sg: co niedzielę gra w szachy}, {sg: gra w szachy w każdą niedzielę}]
+      tomatoes: [{sg: hoduje pomidory w ogrodzie}, {sg: uprawia w ogrodzie pomidory}]
+      bread: [{sg: wypieka domowy chleb}, {sg: piecze w domu chleb}]
+      library: [{sg: ma pracę w bibliotece}]
+      pottery: [{sg: robi gliniane garnki}, {sg: wyrabia garnki z gliny}, {sg: lepi gliniane garnki}]
+      swim: [{sg: codziennie chodzi pływać}, {sg: każdego dnia pływa}, {sg: codziennie pływa}]
+      birds: [{sg: robi zdjęcia ptakom}, {sg: robi zdjęcia ptaków}, {sg: robi fotografie ptaków}]
       school:
         - {sg: uczy się w szkole muzycznej, pl: uczą się w szkole muzycznej, neg: nie uczy się w szkole muzycznej, negpl: nie uczą się w szkole muzycznej, ask: "Czy {name} uczy się w szkole muzycznej?"}
         - {sg: uczęszcza do szkoły muzycznej, pl: uczęszczają do szkoły muzycznej, neg: nie uczęszcza do szkoły muzycznej, negpl: nie uczęszczają do szkoły muzycznej, ask: "Czy {name} uczęszcza do szkoły muzycznej?"}

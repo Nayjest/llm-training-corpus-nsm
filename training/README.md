@@ -728,30 +728,39 @@ both formats on the six-language book checkpoint. Smaller language
 sets use the four-language mix. This choice is based on the tested
 checkpoints and does not isolate a language effect.
 
-One quarter of the draws now ask related questions without choices
-([F40](../experiments/README.md#key-findings)). In each 32 draws per
-language, six former `fact_name` slots and two `find_name` slots hold
-eight separate exchanges about the same two people. A full window
-of 384 attempts gives two such groups per language with all six
-languages enabled. The other 288 prompts keep their positions in
-the draw stream at the same seed. The label counts above stay the same too.
+Of 384 attempts, 144 ask related questions without choices
+([F40](../experiments/README.md#key-findings)). In every 16 draws per
+language, three former `fact_name` slots and three `find_name` slots hold
+six independent exchanges about the same two people. The other 240
+prompts keep their positions in the draw stream at the same seed.
+This keeps all label targets but leaves fewer explicit requests to
+copy a name. Check both formats when measuring the effect on models.
 As with any instruction, a row that lacks space can skip a member.
+
+With all six languages enabled, each language gets four different
+name pairs and 16 distinct predicates per window. Every group asks
+for a missing word and an unprompted name, changes one fact and adds
+a distraction in a separate version. One more exchange rephrases
+either the question or the fact. The last asks about the other person
+in either the original or the changed text. All four combinations occur.
 
 | Task | What the reader must do |
 |---|---|
-| `fact_gap` | Recover a name from a sentence with one word missing, using the book questions' `gap_open` wording. |
+| `fact_gap` | Use the book questions' `gap_open` wording to recover the name once, an interior word twice and the final word once per four groups. |
 | `fact_open`, `fact_other` | Answer two different questions about the very same text, one per person. |
-| `fact_reword`, `fact_retold` | Answer the first question in different wording and the second after a fact in the passage is rephrased. |
+| `fact_reword`, `fact_retold` | Give the same answer when the question or the relevant fact is rephrased. |
 | `fact_changed`, `fact_kept` | Read a version where one fact belongs to the other person. Answer the original question with the new name and identify the original person by a fact that stayed put. |
 | `fact_extra` | Answer the original question with an unrelated fact added about the other person. |
 
 Both names remain in both versions. Each person keeps a fact, and
 the grammar joins two facts about one person into a single sentence.
-Each exchange starts with its own text. The order of the eight draws
-is shuffled. The [generator](../nsm/core/grounded.py) uses the
-`logic` predicates and their alternative forms, leaving reading and
-sleeping for the diagnostic below. The entire group shares the
-existing name-pair split and is redrawn together on a probe hit.
+Each exchange starts with its own text. The six draws are shuffled.
+The [generator](../nsm/core/grounded.py) uses seven `logic` predicates
+and nine more with only positive singular forms for fresh questions.
+Reading and sleeping stay outside the stream for the diagnostic below.
+A predicate with only one usable wording can support a scene but cannot
+be the fact that is rephrased. The entire group shares the existing
+name-pair split and is redrawn together on a probe hit.
 `python -m nsm.validate --scenario form` solves samples of the fresh
 stream from the text alone. These draws are made during training
 and do not add records to a dataset release. Their effect on model

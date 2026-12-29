@@ -947,6 +947,16 @@
     joined: {and: "{a} et {b}", but: "{a}, mais {b}"}
     everyone: "Est-il vrai que {s} ?"
     predicates:
+      # Fresh questions use only the positive singular of these predicates.
+      bike: {sg: va au travail à vélo}
+      stamps: {sg: collectionne les timbres}
+      chess: {sg: joue aux échecs le dimanche}
+      tomatoes: {sg: cultive des tomates au potager}
+      bread: {sg: fait du pain à la maison}
+      library: {sg: travaille dans une bibliothèque}
+      pottery: {sg: fabrique des pots en argile}
+      swim: {sg: nage tous les jours}
+      birds: {sg: photographie les oiseaux}
       school: {sg: étudie dans une école de musique, pl: étudient dans une école de musique, neg: n'étudie pas dans une école de musique, negpl: n'étudient pas dans une école de musique, ask: "Est-ce que {name} étudie dans une école de musique ?"}
       team: {sg: joue dans une équipe de football, pl: jouent dans une équipe de football, neg: ne joue pas dans une équipe de football, negpl: ne jouent pas dans une équipe de football, ask: "Est-ce que {name} joue dans une équipe de football ?"}
       choir: {sg: chante dans une chorale, pl: chantent dans une chorale, neg: ne chante pas dans une chorale, negpl: ne chantent pas dans une chorale, ask: "Est-ce que {name} chante dans une chorale ?"}
@@ -960,6 +970,15 @@
     # words; one with only `is` (and `is_not`, `ask`) says a person's fact
     # in a sentence of its own and keeps the predicate's words elsewhere
     forms:
+      bike: [{sg: se rend au travail à bicyclette}, {sg: va travailler à vélo}, {sg: se rend au travail à vélo}]
+      stamps: [{sg: a une collection de timbres}, {sg: fait collection de timbres}]
+      chess: [{sg: joue aux échecs tous les dimanches}, {sg: joue aux échecs chaque dimanche}]
+      tomatoes: [{sg: fait pousser des tomates dans son potager}, {sg: cultive des tomates dans son potager}]
+      bread: [{sg: prépare du pain maison}, {sg: fait son pain à la maison}]
+      library: [{sg: a un emploi dans une bibliothèque}, {sg: occupe un poste dans une bibliothèque}]
+      pottery: [{sg: façonne des pots en terre}, {sg: fait des pots en argile}, {sg: façonne des pots en argile}]
+      swim: [{sg: va nager chaque jour}, {sg: nage quotidiennement}, {sg: nage chaque jour}]
+      birds: [{sg: prend des photos d’oiseaux}, {sg: fait des photos d’oiseaux}, {sg: prend des oiseaux en photo}]
       school:
         - {sg: va dans une école de musique, pl: vont dans une école de musique, neg: ne va pas dans une école de musique, negpl: ne vont pas dans une école de musique, ask: "Est-ce que {name} va dans une école de musique ?"}
         - {sg: fréquente une école de musique, pl: fréquentent une école de musique, neg: ne fréquente pas d'école de musique, negpl: ne fréquentent pas d'école de musique, ask: "Est-ce que {name} fréquente une école de musique ?"}

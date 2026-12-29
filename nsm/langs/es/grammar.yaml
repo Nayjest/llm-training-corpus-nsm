@@ -845,6 +845,16 @@
     joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     everyone: "¿Es verdad que {s}?"
     predicates:
+      # Fresh questions use only the positive singular of these predicates.
+      bike: {sg: va al trabajo en bicicleta}
+      stamps: {sg: colecciona sellos}
+      chess: {sg: juega al ajedrez los domingos}
+      tomatoes: {sg: cultiva tomates en el huerto}
+      bread: {sg: hace pan en casa}
+      library: {sg: trabaja en una biblioteca}
+      pottery: {sg: hace vasijas de barro}
+      swim: {sg: nada todos los días}
+      birds: {sg: fotografía aves}
       school: {sg: estudia en una escuela de música, pl: estudian en una escuela de música, neg: no estudia en una escuela de música, negpl: no estudian en una escuela de música, ask: "¿Estudia {name} en una escuela de música?"}
       team: {sg: juega en un equipo de fútbol, pl: juegan en un equipo de fútbol, neg: no juega en un equipo de fútbol, negpl: no juegan en un equipo de fútbol, ask: "¿Juega {name} en un equipo de fútbol?"}
       choir: {sg: canta en un coro, pl: cantan en un coro, neg: no canta en un coro, negpl: no cantan en un coro, ask: "¿Canta {name} en un coro?"}
@@ -858,6 +868,15 @@
     # words; one with only `is` (and `is_not`, `ask`) says a person's fact
     # in a sentence of its own and keeps the predicate's words elsewhere
     forms:
+      bike: [{sg: va a trabajar en bici}, {sg: se desplaza al trabajo en bicicleta}, {sg: va en bicicleta al trabajo}]
+      stamps: [{sg: tiene una colección de sellos}, {sg: colecciona sellos de correos}]
+      chess: [{sg: juega al ajedrez cada domingo}, {sg: juega al ajedrez todos los domingos}]
+      tomatoes: [{sg: cultiva tomates en su huerto}]
+      bread: [{sg: prepara pan casero}, {sg: hornea pan en casa}]
+      library: [{sg: tiene un empleo en una biblioteca}, {sg: tiene un puesto de trabajo en una biblioteca}]
+      pottery: [{sg: fabrica vasijas de arcilla}, {sg: moldea vasijas de barro}, {sg: hace vasijas de arcilla}]
+      swim: [{sg: va a nadar a diario}, {sg: nada cada día}, {sg: nada a diario}]
+      birds: [{sg: saca fotos de aves}, {sg: toma fotografías de aves}, {sg: hace fotos de aves}]
       school:
         - {sg: va a una escuela de música, pl: van a una escuela de música, neg: no va a una escuela de música, negpl: no van a una escuela de música, ask: "¿Va {name} a una escuela de música?"}
         - {sg: asiste a una escuela de música, pl: asisten a una escuela de música, neg: no asiste a una escuela de música, negpl: no asisten a una escuela de música, ask: "¿Asiste {name} a una escuela de música?"}

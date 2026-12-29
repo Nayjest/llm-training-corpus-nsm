@@ -28,27 +28,38 @@ def text_of(prompt: str, answer: str) -> str:
 def _families(lang, seed, testing, accept, seen):
     """Retry the whole family when any member repeats a prompt or shows a probe word."""
     rng = random.Random(f"grounded:{lang.code}:{seed}")
-    side = rng.randrange(2)
     while True:
-        for _ in range(1000):
-            a, b = rng.sample(range(len(lang.names)), 2)
-            if held_out("name", a, b) != testing:
-                continue
-            group = grounded.family(lang, (a, b), side, rng)
-            if any(p in seen or (not testing and not accept(lang.code, text_of(p, ans)))
-                   for _, p, ans in group):
-                continue
-            seen.update(p for _, p, _ in group)
-            rng.shuffle(group)
-            yield from group
-            side = 1 - side
-            break
-        else:
-            raise ValueError(f"exhausted unique {lang.code} fact families")
+        # Cross which text gets the second question with which part we
+        # rephrase. Each variant targets both sides in a four-scene window.
+        omit = [(a, b) for a in ("fact_other", "fact_kept") for b in ("fact_reword", "fact_retold")]
+        positions = ["first", "middle", "middle", "last"]
+        rng.shuffle(positions)
+        sides = rng.choice(((0, 1, 1, 0), (1, 0, 0, 1)))
+        plans = list(zip(grounded.topics(lang, rng, 4), positions, sides, omit))
+        rng.shuffle(plans)
+        pairs = set()
+        for topic, position, side, skip in plans:
+            for _ in range(1000):
+                a, b = rng.sample(range(len(lang.names)), 2)
+                pair = min(a, b), max(a, b)
+                if pair in pairs or held_out("name", a, b) != testing:
+                    continue
+                draws = grounded.family(lang, (a, b), side, rng, topic=topic, position=position)
+                group = [row for row in draws if row[0] not in skip]
+                if any(p in seen or (not testing and not accept(lang.code, text_of(p, ans)))
+                       for _, p, ans in group):
+                    continue
+                pairs.add(pair)
+                seen.update(p for _, p, _ in group)
+                rng.shuffle(group)
+                yield from group
+                break
+            else:
+                raise ValueError(f"exhausted unique {lang.code} fact families")
 
 
 def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[str, str], bool]):
-    """Four of sixteen slots per language draw from a shuffled family.
+    """Six of sixteen slots per language draw from a shuffled family.
     Keep drawing the original stream independently so all other slots
     retain the exact prompts and positions of the same seed.
     """
@@ -69,7 +80,7 @@ def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[s
     cycle = 0
     while True:
         rng.shuffle(order)
-        # Of the last four tasks take one find_name and three fact_name
+        # Of the last four tasks take three find_name and three fact_name
         # draws. Alternate sides so the remaining choices stay balanced.
         cycle = 1 - cycle
         for lang, slot, side in order:
@@ -107,7 +118,7 @@ def cases(languages: list[Language], seed, *, testing: bool, accept: Callable[[s
                 if prompt in seen or (not testing and not accept(lang, text_of(prompt, answer))):
                     continue
                 seen.add(prompt)
-                if slot == 7 or (slot in (5, 6) and side == cycle):
+                if slot in (5, 7) or (slot in (4, 6) and side == cycle):
                     yield lang, *next(groups[lang])
                 else:
                     yield lang, task, prompt, answer

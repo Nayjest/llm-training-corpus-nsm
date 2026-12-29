@@ -11,18 +11,20 @@ from unittest.mock import patch
 import torch
 
 from nsm import release
-from nsm.core import choices, grounded
+from nsm.core import choices, grounded, passage
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
-from training import check_instructions, common, data, instructions, tokenizer
+from training import book_questions, check_instructions, common, data, instructions, tokenizer
 from training.chat_phase import continuation_rate, replay_sample
 from training.model import build
 from training.train import chat_phase, optimizer_of
 
 
 LANGS = ("de", "en", "es", "fr", "pl", "uk")
-RELATED = ("fact_gap", "fact_open", "fact_other", "fact_reword", "fact_retold",
-           "fact_changed", "fact_kept", "fact_extra")
+ALWAYS = ("fact_gap", "fact_open", "fact_changed", "fact_extra")
+PAIRED = ("fact_other", "fact_kept")
+PARAPHRASE = ("fact_reword", "fact_retold")
+RELATED = ALWAYS + PAIRED + PARAPHRASE
 
 
 class Cases(unittest.TestCase):
@@ -37,8 +39,8 @@ class Cases(unittest.TestCase):
         self.assertEqual(Counter(lang for lang, *_ in rows), dict.fromkeys(LANGS, 1024))
         tasks = Counter(task for _, task, _, _ in rows)
         self.assertEqual(tasks, dict(repeat=768, fact_letter=768, find_number=768,
-                                     find_name=1152, find_letter=768, fact_name=384,
-                                     **dict.fromkeys(RELATED, 192)))
+                                     find_name=384, find_letter=768, fact_name=384,
+                                     **dict.fromkeys(ALWAYS, 384), **dict.fromkeys(PAIRED + PARAPHRASE, 192)))
         labels = Counter((lang, answer) for lang, _, _, answer in rows if answer in ("A.", "B."))
         self.assertEqual(labels, {(lang, label): 192 for lang in LANGS for label in ("A.", "B.")})
         for lang, task, prompt, answer in rows:
@@ -154,18 +156,33 @@ class Cases(unittest.TestCase):
         langs = {code: Language.load(code) for code in LANGS}
         for testing in (False, True):
             examples = instructions.cases(LANGS, 7919, testing=testing)
-            for _ in range(2):
-                pairs = {code: {} for code in LANGS}
-                for code, task, prompt, answer in itertools.islice(examples, 32 * len(LANGS)):
-                    if task not in RELATED:
+            rows = list(itertools.islice(examples, 64 * len(LANGS)))
+            for code, lang in langs.items():
+                pairs, positions, predicates = {}, Counter(), Counter()
+                left, right = passage.wordings()[code]["quote"]
+                for c, task, prompt, answer in rows:
+                    if c != code or task not in RELATED:
                         continue
-                    facts = grounded.read_facts(langs[code], prompt.splitlines()[0])
+                    text, question = prompt.split("\n", 1)
+                    facts = grounded.read_facts(lang, text)
                     a, b = dict.fromkeys(f.who for f in facts)
                     self.assertEqual(instructions.held_out("name", a, b), testing)
-                    pairs[code][task] = (a, b)
+                    pairs.setdefault(tuple(sorted((a, b))), {})[task] = text
+                    if task == "fact_extra":
+                        predicates.update(f.pred for f in facts)
+                    if task == "fact_gap":
+                        self.assertEqual(book_questions.solve(code, text, question), ("gap_open", answer))
+                        span = question.partition(left)[2].rpartition(right)[0]
+                        positions["first" if span.startswith("___") else
+                                  "last" if span.endswith("___.") else "middle"] += 1
+                self.assertEqual(positions, {"first": 1, "middle": 2, "last": 1})
+                self.assertEqual(predicates, dict.fromkeys(grounded.PREDICATES, 1))
+                self.assertEqual(len(pairs), 4)
                 for group in pairs.values():
-                    self.assertEqual(set(group), set(RELATED))
-                    self.assertEqual(len(set(group.values())), 1)
+                    self.assertTrue(set(ALWAYS) <= group.keys())
+                    self.assertEqual(len(set(PARAPHRASE) & group.keys()), 1)
+                    paired, = set(PAIRED) & group.keys()
+                    self.assertEqual(group[paired], group["fact_open" if paired == "fact_other" else "fact_changed"])
 
     def test_every_recipe_and_language_has_the_same_budget(self):
         for path in (common.HERE / "configs").glob("*.toml"):
@@ -184,7 +201,7 @@ class Cases(unittest.TestCase):
             self.assertEqual(Counter(x[0] for x in examples), dict.fromkeys(langs, n // len(langs)))
             self.assertEqual(sum(x[-1] in ("A.", "B.") for x in examples), labels)
             self.assertEqual(sum(x[1] == "find_letter" for x in examples), labels - 96)
-            self.assertEqual(sum(x[1] in RELATED for x in examples), 96)
+            self.assertEqual(sum(x[1] in RELATED for x in examples), 144)
 
     def test_continuation_does_not_repeat_a_bounded_window(self):
         for cfg in ({}, {"chat": {"instruction_rate": .5, "refinement": {"steps": 96}}},
@@ -310,7 +327,8 @@ class Packing(unittest.TestCase):
             seqs, 900, None, None, 0, self.tok, self.eos, LANGS, 4, .5, False)
         self.assertEqual(stats["records"], 384)
         self.assertEqual(stats["by_language"], dict.fromkeys(LANGS, 64))
-        self.assertEqual({k: stats["by_task"][k] for k in RELATED}, dict.fromkeys(RELATED, 12))
+        self.assertEqual({k: stats["by_task"][k] for k in RELATED},
+                         {**dict.fromkeys(ALWAYS, 24), **dict.fromkeys(PAIRED + PARAPHRASE, 12)})
         self.assertEqual(len(keep), 768)
         self.assertTrue((seqs[768:, 20:] == -1).all())
 
