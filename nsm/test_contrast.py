@@ -108,6 +108,9 @@ class Contrast(unittest.TestCase):
                 for p in batch.controls():
                     self.assertFalse(p.changed)
                     self.assertNotEqual(p.left.messages, p.right.messages)
+                    if d == "logic" and p.axis == "mention":
+                        head, a, b = p.left.story.rsplit(". ", 2)
+                        self.assertEqual(p.right.story, f"{head}. {b} {a}.")
 
     def test_ownership(self):
         for d in DOMAINS:

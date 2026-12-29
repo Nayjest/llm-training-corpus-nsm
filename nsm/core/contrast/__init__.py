@@ -170,8 +170,14 @@ class Batch:
                 continue
             break
         if first.domain != "domino":
-            alt = Surface(code, surface.seed, cast=surface.cast, order=surface.order[::-1])
-            right = replace(first, story=alt.story(self.family.members[first.member]))
+            trace = self.family.members[first.member]
+            if first.domain == "logic":
+                from . import deduction
+                story = deduction.story(surface, trace, reverse=True)
+            else:
+                alt = Surface(code, surface.seed, cast=surface.cast, order=surface.order[::-1])
+                story = alt.story(trace)
+            right = replace(first, story=story)
             validate(code, right.messages)
             yield Pair("mention", first, right)
 

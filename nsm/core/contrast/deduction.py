@@ -48,13 +48,17 @@ def draw(rng):
                    ("ny", "yy", "rule"), ("yn", "yy", "rule")))
 
 
-def story(view, trace):
+def story(view, trace, *, reverse=False):
     lang = view.lang
     rng = view.rng("premises")
     rules = [replace(s, wording=rng.randrange(logic.WORDINGS)) for s in trace.facts[0].args[0]]
     rng.shuffle(rules)
     facts = tuple(replace(trace.events["AB".index(p)].args[0], form=rng.randrange(logic.WORDINGS))
                   for p in view.pair)
+    if reverse:
+        # Move the fully worded facts. Redrawing the forms in the opposite
+        # order can change a verb as well as which person is named first.
+        facts = facts[::-1]
     rec = logic.Record("chain", True, tuple(view.cast[:2]), tuple(rules), facts)
     # Keep the rule with the story. A rule on a line by itself becomes
     # a system message in the release chat renderer.
