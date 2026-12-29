@@ -1,0 +1,158 @@
+"""The generator's marks as training targets (training/targets.py):
+
+    python -m unittest training.test_targets
+"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import torch
+import torch.nn.functional as F
+
+from nsm import release
+from training import common, data, targets, tokenizer
+
+TOKENIZER = "bpe8k-de-en-es-fr-pl-uk-d0.26.0-chat-digits"
+CFG = {"targets": {"soft": True, "decision_weight": 64.0}}
+
+
+class TestConfig(unittest.TestCase):
+    def test_names(self):
+        base = {"name": "x", "model": {"arch": "value_gated"}, "data": {}, "books": {"enabled": False},
+                "chat": {"instruction_rate": 0}}
+        self.assertEqual(common.run_name(base), "x-vg1")
+        self.assertEqual(common.run_name({**base, **CFG}), "x-soft-dw64-vg1")
+        self.assertEqual(common.run_name({**base, "targets": {"decision_weight": 64}}), "x-dw64-vg1")
+        self.assertEqual(common.targets_config({}), {})
+        with self.assertRaises(ValueError):
+            common.targets_config({"targets": {"weight": 2}})
+
+
+class TestLayouts(unittest.TestCase):
+    def test_lines_as_variants_read_them(self):
+        """Each layout's text is the one `data.variant` encodes, and each line
+        of the record stands in it where the map says."""
+        for lang in ("uk", "en", "pl"):
+            for text in common.records(lang, "train")[::400][:120]:
+                rec = data.Record(lang, "train", 0, text, [], [])
+                for layout in targets.LAYOUTS:
+                    mapped = targets.layout_lines(text, layout, lang)
+                    if mapped is None:
+                        continue
+                    told, lines = mapped
+                    with self.subTest(lang=lang, layout=layout, text=text[:60]):
+                        self.assertEqual(told, targets._read_as(rec, layout))
+                        for i, line in enumerate(text.split("\n")):
+                            if i in lines:
+                                at, cut = lines[i]
+                                self.assertEqual(told[at:at + len(line) - cut], line[cut:])
+
+
+class TestCodes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tok = tokenizer.load(TOKENIZER)
+        items = []
+        for types in (["pretend"], ["mind"], ["stories"], ["episode"], ["logic"]):
+            items += release.closed(types, "uk", 30, [0], marks=True)[:30]
+        cls.items = items
+        cls.tmp = TemporaryDirectory()
+        path = Path(cls.tmp.name) / "uk" / "marks.json.gz"
+        cls.counts = targets.write(path, items)
+        cls.marks = {"uk": targets.read(path)}
+        cls.recs = data.encode(cls.tok, "uk", "train", texts=[i.text for i in items])
+        cls.t = targets.Targets(CFG, cls.tok, cls.marks)
+        cls.stats = cls.t.prepare(cls.recs)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+        data.CODES = None
+
+    def test_everything_placed(self):
+        self.assertGreater(self.stats["free placed"], 100)
+        self.assertFalse({k for k in self.stats if "unplaced" in k or "unaligned" in k or "untokenized" in k
+                          or "off trie" in k or "differs" in k}, self.stats)
+        for family in ("pretend:text", "pretend:world", "mind:belief", "episode:counterfactual", "logic:unknown"):
+            self.assertIn(f"decision {family}", self.stats)
+
+    def test_a_soft_target_holds_its_own_token(self):
+        for rec in self.recs:
+            for layout in targets.LAYOUTS:
+                got = self.t.codes(rec, layout)
+                if got is None:
+                    continue
+                ids, _ = data.variant(rec, self.tok, layout)
+                for k, c in zip(*got):
+                    if c >= 2:
+                        tokens, probs = self.t.dists[c - 2]
+                        self.assertIn(ids[k], tokens.tolist())
+                        self.assertAlmostEqual(float(probs.sum()), 1.0, places=5)
+                        self.assertGreater(len(tokens), 1)
+
+    def test_a_decision_token_is_where_the_answer_parts(self):
+        """Corpus layout: the decision token covers the first character where
+        the answer line and its shortcut differ."""
+        for item, rec in zip(self.items, self.recs):
+            got = self.t.codes(rec, "corpus")
+            if got is None:
+                continue
+            decisions = sorted(int(k) for k, c in zip(*got) if c == targets.DECISION)
+            wanted = []
+            lines = rec.text.split("\n")
+            starts = [sum(len(l) + 1 for l in lines[:i]) for i in range(len(lines))]
+            answers = [i for i, l in enumerate(lines) if l.startswith("< ")]
+            for m in item.marks:
+                if m.role != "answer":
+                    continue
+                content = lines[answers[m.answer]][2:]
+                c = 0
+                while c < min(len(content), len(m.shortcut)) and content[c] == m.shortcut[c]:
+                    c += 1
+                char = starts[answers[m.answer]] + 2 + min(c, len(content) - 1)
+                wanted.append(next(k for k, s in enumerate(rec.starts)
+                                   if s <= char < (rec.starts[k + 1] if k + 1 < len(rec.starts) else 10**9)))
+            self.assertEqual(decisions, sorted(wanted), rec.text)
+
+    def test_packed_ids_are_the_same(self):
+        layouts = {"chat": 0.4, "corpus": 0.4, "plain": 0.2}
+        eos = data.eos_id(self.tok)
+        plain, _ = data.packed(self.recs, 512, eos, 0, 0, self.tok, layouts)
+        data.CODES = self.t
+        try:
+            coded, _ = data.packed(self.recs, 512, eos, 0, 0, self.tok, layouts)
+        finally:
+            data.CODES = None
+        ids, codes = self.t.split(coded.long())
+        self.assertTrue(torch.equal(ids, plain.long()))
+        self.assertGreater(int((codes == targets.DECISION).sum()), 10)
+        self.assertGreater(int((codes >= 2).sum()), 100)
+        self.assertTrue(bool((codes[plain < 0] == 0).all()))
+
+
+class TestLoss(unittest.TestCase):
+    def test_no_codes_is_cross_entropy(self):
+        t = targets.Targets(CFG, tokenizer.load(TOKENIZER), {})
+        logits, labels = torch.randn(50, 30), torch.randint(0, 30, (50,))
+        codes = torch.zeros(50, dtype=torch.long)
+        self.assertTrue(torch.allclose(t.loss(logits, labels, codes), F.cross_entropy(logits, labels)))
+
+    def test_decision_and_soft(self):
+        t = targets.Targets(CFG, tokenizer.load(TOKENIZER), {})
+        t.dists = [(torch.tensor([3, 5]).numpy(), torch.tensor([0.25, 0.75]).numpy())]
+        logits = torch.randn(4, 30, requires_grad=True)
+        labels = torch.tensor([1, 2, 3, 4])
+        codes = torch.tensor([0, targets.DECISION, 2, 0])
+        lp = logits.log_softmax(-1)
+        want = (-lp[0, 1] - 64 * lp[1, 2] - (0.25 * lp[2, 3] + 0.75 * lp[2, 5]) - lp[3, 4]) / 4
+        got = t.loss(logits, labels, codes)
+        self.assertTrue(torch.allclose(got, want))
+        got.backward()
+        self.assertTrue(torch.isfinite(logits.grad).all())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -119,6 +119,7 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
             name += f"-chatq{books['chat_questions']}"
     if rate := instruction_rate(cfg):
         name += f"-inplace{rate}"
+    name += targets_suffix(cfg)
     # Preserve the ordinary run names and the explicit -packed names from #461.
     model = cfg.get("model", {})
     if "backend" in model and backend(model) == "packed":
@@ -136,6 +137,27 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
             raise ValueError(f"tag {tag!r}: letters, digits, '.' and '-', beginning with a letter or digit")
         name += f"-{tag}"
     return name
+
+
+def targets_config(cfg: dict) -> dict:
+    """A config's `[targets]` (training/targets.py), checked; empty where it asks for none."""
+    t = dict(cfg.get("targets") or {})
+    unknown = set(t) - {"soft", "decision_weight"}
+    if unknown:
+        raise ValueError(f"[targets] knows soft and decision_weight, not {sorted(unknown)}")
+    soft, weight = bool(t.get("soft", False)), float(t.get("decision_weight", 0) or 0)
+    if weight < 0:
+        raise ValueError("[targets] decision_weight must not be negative")
+    return {"soft": soft, "decision_weight": weight} if soft or weight else {}
+
+
+def targets_suffix(cfg: dict) -> str:
+    """What a run's name says of its targets: `-soft`, `-dw64`."""
+    t = targets_config(cfg)
+    out = "-soft" if t.get("soft") else ""
+    if t.get("decision_weight"):
+        out += f"-dw{t['decision_weight']:g}"
+    return out
 
 
 # A tag ends a run's name: `_` would split the id, which names its parts with it.

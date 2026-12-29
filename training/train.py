@@ -133,6 +133,7 @@ import datetime as dt
 import importlib.util
 import json
 import math
+import os
 import random
 import shutil
 import sys
@@ -143,7 +144,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import books, common, data, evaluate, pool, samples, tokenizer
+from training import books, common, data, evaluate, pool, samples, targets, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
@@ -160,7 +161,12 @@ def text_decoder(model, steps):
 
 
 def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
-    """The variable-length head and loss stay outside the fixed decoder graph."""
+    """The variable-length head and loss stay outside the fixed decoder graph.
+    With a run's targets (`data.CODES`), the ids carry their target codes,
+    split off here, and the loss is the targets' (training/targets.py)."""
+    known = data.CODES
+    if known is not None:
+        batch, codes = known.split(batch)
     labels = batch.masked_fill(batch < 0, -100)
     # The instruction window can end inside this batch. Keep the remaining
     # rows intact and include prompt tokens in the decoder's context.
@@ -173,7 +179,19 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
         targets = labels[:, 1:]
         keep = targets != -100
         logits = model.lm_head(hidden[:, :-1][keep]).float()
+        if known is not None:
+            return known.loss(logits, targets[keep], codes[:, 1:][keep]), keep.sum()
         return F.cross_entropy(logits, targets[keep]), keep.sum()
+
+
+def deterministic() -> None:
+    """The kernels that give the same result in every run: cuBLAS with a
+    fixed workspace (set before CUDA starts) and PyTorch's deterministic
+    algorithms, which raise where an op has none. The FAGI line made runs
+    bit-identical across hosts so, at 1.12× the step time
+    (docs/proposals/generator-targets.md)."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -381,6 +399,9 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         if steps >= target:
             break
         batch = seqs[b:b + t["batch"]].long().to(device, non_blocking=True)
+        known = data.CODES
+        if known is not None:
+            batch, codes = known.split(batch)
         labels = batch.masked_fill(batch < 0, -100)
         labels = labels.masked_fill(masks[b:b + t["batch"]].to(device, non_blocking=True) == 0, -100)
         ids = batch.masked_fill(batch < 0, eos)
@@ -391,7 +412,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             targets = labels[:, 1:]
             keep = targets != -100
             logits = model.lm_head(hidden[:, :-1][keep]).float()
-            loss = F.cross_entropy(logits, targets[keep])
+            loss = (known.loss(logits, targets[keep], codes[:, 1:][keep]) if known is not None
+                    else F.cross_entropy(logits, targets[keep]))
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
         opt.step()
@@ -479,12 +501,18 @@ def main() -> None:
     ap.add_argument("--save-minutes", type=float, default=0.0,
                     help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
     ap.add_argument("--cpu", action="store_true", help="train on the CPU even where there is a GPU")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="deterministic kernels: the same run gives the same weights on any machine "
+                         "of the same GPU (also [train] deterministic = true)")
     a = ap.parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
-    cuda = device.type == "cuda"
-
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.deterministic:
+        t["deterministic"] = True
+    if t.get("deterministic"):
+        deterministic()
+    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
+    cuda = device.type == "cuda"
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
@@ -600,8 +628,11 @@ def main() -> None:
     types = {lang: data.types(lang, levels=levels.get(lang)) for lang in langs}
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
+    wants_targets = bool(targets.config(cfg))
+    if wants_targets and not k_pool:
+        raise SystemExit("[targets] reads the marks drawn with a pool: give [data] pool (1 is the release)")
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool, levels=need_levels)
+        pool_meta = pool.ensure(langs, k_pool, levels=need_levels, marks=wants_targets)
         train_all = []
         for lang in langs:
             texts, kinds = pool.records(version, k_pool, lang)
@@ -616,6 +647,10 @@ def main() -> None:
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
     fit = data.fitting(train_all, m["context"])
+    known = targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
+    if known is not None:
+        print(f"targets: {known.prepare(fit)}", flush=True)
+        data.CODES = known
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
@@ -770,6 +805,7 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
+                    **({"targets": known.meta()} if known is not None else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,

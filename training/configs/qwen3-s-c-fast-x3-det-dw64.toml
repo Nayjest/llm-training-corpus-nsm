@@ -1,0 +1,59 @@
+# The pilot's arm D (docs/proposals/generator-targets.md): qwen3-s-c-fast-x3-det with the
+# decision token of each contrast answer (pretend, mind, episode, logic, unknown) at 64 times
+# the weight of the rest.
+name = "qwen3-s-c-fast-x3-det"
+
+[model]
+arch = "value_gated"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4              # full multi-head attention
+head_dim = 64
+ffn = 768                 # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE learnt from the six: tokenizers/bpe8k-de-en-es-fr-pl-uk-d<version>-chat-digits
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }  # each record's layout; a skill row chat or corpus, half each
+pool = 4                  # training/pools/d<version>-xK: K times the stories and talks, each new
+weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release
+
+[train]
+epochs = 3                # three passes over the pool; skill rows come on top
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 1
+eval_steps = 1000         # a check every 1,000 steps (qwen3-s-c: 250): its text curve and the gate
+eval_types = true         # each evaluation also sums bits and answers per record type: natural text apart
+eval_numbers = true       # and by the numbers natural records hold: in digits, in words, none
+deterministic = true      # the same weights on any RTX 3090: the arms differ only in their targets
+
+[skills]
+records = 42000           # per skill over the run, drawn fresh: three times qwen3-s-c-fast's
+profile = "even"          # the same share of the rows all through
+gate = 0.97               # a skill is mastered at 97% of its held-out records right
+gate_checks = 2           # in two checks in a row (1,000 steps apart), and stays so
+kept = 0.2                # the mastered share a fifth of the skill rows, the rest the others
+notation = "both"         # the kinds in words too, each pair sharing a skill's records
+schedule = "gated"        # the strict gate
+limits = true             # no mul_large, binary_enc, div_mod (and div_mod_words): beyond one pass
+generators = "symbolic"   # nsm.core.symbolic, in the [data] languages
+eval_records = 128        # held-out records per skill at each check (qwen3-s-c: 512)
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns, skill rows in it
+share = 0.05              # of the main phase's steps
+
+[targets]
+decision_weight = 64.0    # the token where a contrast answer parts from its shortcut

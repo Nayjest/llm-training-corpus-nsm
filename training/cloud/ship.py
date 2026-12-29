@@ -71,7 +71,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             book_files.update("civilization_books/" + path for path in wanted)
         d = cfg["data"]
         if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
+            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"),
+                        marks=bool(common.targets_config(cfg)))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
