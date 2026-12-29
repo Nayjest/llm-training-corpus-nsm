@@ -191,15 +191,15 @@ couple's cards on circle 6. What no scene says yet is listed under
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 39 (0.4%) |
-| 0.5 | 77 | 13 | 13 (0.1%) |
-| 1 | 1038 | 131 | 320 (3.3%) |
-| 2 | 528 | 145 | 1214 (12.5%) |
-| 3 | 367 | 91 | 2203 (22.6%) |
-| 4 | 314 | 85 | 3335 (34.3%) |
-| 5 | 319 | 71 | 1227 (12.6%) |
-| 6 | 162 | 35 | 513 (5.3%) |
-| 7 | 418 | 59 | 869 (8.9%) |
+| 0 | 65 primes | | 42 (0.4%) |
+| 0.5 | 77 | 15 | 13 (0.1%) |
+| 1 | 1038 | 130 | 326 (3.4%) |
+| 2 | 528 | 143 | 1192 (12.6%) |
+| 3 | 367 | 87 | 2118 (22.3%) |
+| 4 | 314 | 80 | 3192 (33.6%) |
+| 5 | 319 | 64 | 1234 (13.0%) |
+| 6 | 162 | 29 | 522 (5.5%) |
+| 7 | 418 | 46 | 854 (9.0%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -229,7 +229,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** adaptation (vocabulary), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), axe (transfer), baby (couple), beat (vocabulary), board (transfer), bolt (transfer), brilliant (vocabulary), butterfly (about), button (transfer), cabin (transfer), camp (vocabulary), capital_letter (spelling), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), chromosome (transfer), clamp (transfer), class (vocabulary), coal (transfer), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), copper (transfer), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), explore (vocabulary), farm (vocabulary), feed (animals), file (transfer), flirt (couple), forest (vocabulary), fork (transfer), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), generalize (transfer), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), hire (business), husband (couple), independence (history), insect (transfer), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kind_of (transfer), kindness (motives), knee (access), knife (transfer), lens (about), lever (transfer), lion (transfer), list (program), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), marble (transfer), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), monkey (transfer), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), opposite (vocabulary), owner (business), paper (transfer), park (vocabulary), peg (transfer), personification (figure), phial (transfer), pig (transfer), pike (transfer), pipe (transfer), platinum (transfer), pole (transfer), pollen (vocabulary), pond (transfer), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), rod (transfer), roller (transfer), root (numbers), round_off (estimate), rubber (transfer), second (estimate), sentence (words), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sill (transfer), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), steel (transfer), step (grid), stickleback (transfer), stock (about), sunflower (transfer), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), tin (transfer), today (calendar), toe (access), tortoise (vocabulary), trout (transfer), tube (transfer), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), young (people).
+- **Said by one pack only:** adaptation (vocabulary), again (instruct), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), baby (couple), bar (about), beat (vocabulary), beetle (about), brilliant (vocabulary), butterfly (about), camp (vocabulary), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), class (vocabulary), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), examine (work), explore (vocabulary), farm (vocabulary), feed (animals), first (instruct), flirt (couple), forest (vocabulary), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), husband (couple), independence (history), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kindness (motives), knee (access), lens (about), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), mouse (about), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), only (instruct), opposite (vocabulary), owner (business), park (vocabulary), personification (figure), pollen (vocabulary), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), step (grid), stock (about), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), today (calendar), toe (access), tomorrow (calendar), tortoise (vocabulary), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), window (about), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** frames.
 <!-- end:notes -->
 
@@ -238,43 +238,43 @@ their forms.
 <!-- begin:areas -->
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
-| frames — frames of thought | 1 | 115 | 23 | 92 |  | 0.5–7 |
+| frames — frames of thought | 1 | 115 | 24 | 91 |  | 0.5–7 |
 | people — people and friends | 1 | 61 | 11 | 50 |  | 1–7 |
 | feelings — feelings | 1 | 95 | 13 | 80 | 2 | 1–5 |
 | knowledge — knowing and telling | 1 | 192 | 31 | 161 |  | 1–7 |
 | search — hiding and finding | 1 | 18 | 4 | 14 |  | 1–3 |
 | possession — giving and taking | 1 | 82 | 13 | 69 |  | 1–7 |
-| home — home and places | 1 | 111 | 32 | 79 |  | 1–7 |
-| things — things and toys | 1 | 132 | 16 | 116 |  | 1–7 |
-| food — food | 1 | 49 | 21 | 27 | 1 | 1–7 |
+| home — home and places | 1 | 111 | 29 | 82 |  | 1–7 |
+| things — things and toys | 1 | 132 | 14 | 118 |  | 1–7 |
+| food — food | 1 | 49 | 20 | 28 | 1 | 1–7 |
 | looks — colours | 1 | 36 | 10 | 26 |  | 1–6 |
-| quantity — counting | 1 | 100 | 9 | 91 |  | 1–7 |
+| quantity — counting | 1 | 100 | 6 | 94 |  | 1–7 |
 | time — time of day | 1 | 149 | 22 | 127 |  | 1–6 |
 | body — the body | 2 | 89 | 19 | 69 | 1 | 1–7 |
 | needs — needs of the body | 2 | 32 | 11 | 21 |  | 1–5 |
-| routine — the day's routine | 2 | 23 | 11 | 12 |  | 1–6 |
+| routine — the day's routine | 2 | 23 | 10 | 13 |  | 1–6 |
 | talk — greetings and everyday talk | 2 | 75 | 11 | 63 | 1 | 1–7 |
 | nature — sky, ground, water, weather | 2 | 54 | 15 | 39 |  | 1–7 |
-| plants — plants | 2 | 41 | 7 | 34 |  | 1–7 |
-| animals — animals | 2 | 66 | 20 | 46 |  | 1–7 |
-| shape — shape and feel of things | 2 | 247 | 10 | 237 |  | 1–7 |
+| plants — plants | 2 | 41 | 6 | 35 |  | 1–7 |
+| animals — animals | 2 | 66 | 13 | 53 |  | 1–7 |
+| shape — shape and feel of things | 2 | 247 | 9 | 238 |  | 1–7 |
 | group — play and the group | 3 | 41 | 11 | 30 |  | 1–7 |
 | family — family | 3 | 20 | 15 | 5 |  | 1–6 |
-| work — work and professions | 3 | 306 | 37 | 269 |  | 1–7 |
+| work — work and professions | 3 | 306 | 31 | 275 |  | 1–7 |
 | rules — rules and duties | 3 | 55 | 8 | 47 |  | 1–7 |
 | calendar — week, month, year, seasons | 4 | 11 | 8 | 2 | 1 | 3–6 |
 | sky — the Earth and the sky | 4 | 15 | 4 | 11 |  | 1–7 |
-| life — the life cycle | 4 | 29 | 6 | 22 | 1 | 1–7 |
-| matter — water, ice, steam, materials | 4 | 71 | 21 | 50 |  | 1–7 |
+| life — the life cycle | 4 | 29 | 5 | 23 | 1 | 1–7 |
+| matter — water, ice, steam, materials | 4 | 71 | 13 | 58 |  | 1–7 |
 | money — money and buying | 4 | 58 | 10 | 48 |  | 1–7 |
 | organizations — organizations and business | 4 | 40 | 4 | 36 |  | 2–7 |
 | holidays — holidays | 4 | 19 | 12 | 7 |  | 1–7 |
 | language — language | 5 | 91 | 24 | 66 | 1 | 1–7 |
 | figurative — figurative language | 5 | 10 | 5 | 5 |  | 1–5 |
 | mathematics — mathematics | 5 | 85 | 41 | 44 |  | 1–7 |
-| physics — physics | 5 | 134 | 16 | 118 |  | 1–7 |
-| science — science | 5 | 75 | 13 | 61 | 1 | 1–7 |
-| geography — geography | 5 | 107 | 24 | 83 |  | 1–7 |
+| physics — physics | 5 | 134 | 15 | 119 |  | 1–7 |
+| science — science | 5 | 75 | 12 | 62 | 1 | 1–7 |
+| geography — geography | 5 | 107 | 23 | 84 |  | 1–7 |
 | history — history | 5 | 54 | 7 | 46 | 1 | 1–7 |
 | computers — computers and Python | 5 | 17 | 8 | 9 |  | 1–7 |
 | couple — love and partnership | 6 | 20 | 14 | 6 |  | 1–7 |
@@ -291,125 +291,106 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| have | 0.5 | alcohol, atom, cabin, chromosome, clamp, cock, develop, farm, file, garden, gene, get, hold, house, keep, knife, lever, lock, male, marble, method, mill, mouse, need, needle, park, phial, pig, poor, problem, provide, scientific, shack, sheep, simple, stock, support, weight |
-| flat | 1 | acute_angle, alcohol, board, circle, coin, coordinate, corner, cosine, degree, diagonal, diameter, grid, hypotenuse, map, marble, mill, mirror, number_line, obtuse_angle, phial, picture, pipe, point, rectangle, right_angle, right_triangle, roller, shelf, sine, square, table, tangent, triangle, tube |
-| thin | 1 | autumn, axe, bolt, chisel, cutter, diagonal, diameter, file, knee, knife, line, log, needle, number_line, peg, pole, rod, roller, thanksgiving, thumb |
-| leg | 1 | beetle, butterfly, chair, coordinate, foot, foundation, insect, jacket, jump, knee, low, monkey, run, shoe, sit, stand, step, sweater, toe |
-| family | 5 | ancestor, cabin, carol, christmas, garden, house, husband, marble, marry, mouse, park, shack, surname, thanksgiving, wife |
-| round | 1 | alcohol, apple, ball, circle, coin, diameter, earth, gear, mill, moon, phial, pipe, roller, space, tube |
-| again | 0.5 | chisel, common, experience, file, generalize, method, produce, roller, steel |
-| piece | 1 | bar, board, lens, lever, log, pole, pollen, powder, rod |
+| have | 0.5 | alcohol, atom, cock, develop, farm, garden, gene, get, hold, house, keep, lock, male, method, mill, mouse, need, needle, park, poor, problem, provide, scientific, shack, sheep, simple, stock, support, weight |
+| flat | 1 | acute_angle, alcohol, circle, coin, coordinate, corner, cosine, degree, diagonal, diameter, grid, hypotenuse, map, mill, mirror, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
+| leg | 1 | beetle, butterfly, chair, coordinate, foot, foundation, jacket, jump, knee, low, run, shoe, sit, stand, step, sweater, toe |
+| family | 5 | ancestor, carol, christmas, garden, house, husband, marry, mouse, park, shack, surname, thanksgiving, wife |
+| thin | 1 | autumn, chisel, cutter, diagonal, diameter, knee, line, log, needle, number_line, thanksgiving, thumb |
+| round | 1 | alcohol, apple, ball, circle, coin, diameter, earth, gear, mill, moon, space |
 | organization | 5 | company, customer, hire, insure, official, school, seller, shop |
-| become | 0.5 | cell, chromosome, gene, join, outcome, process, shrink |
 | computer | 5 | ascii, function, internet, list, loop, program, variable |
-| cut | 2 | axe, chisel, cutter, file, knife, log, needle |
 | even_if | 0.5 | atom, describe, fact, god, matter, natural, society |
 | expect | 2 | early, outcome, probability, science, scientific, test, theory |
-| affect | 2 | chromosome, diagram, gene, outcome, process, system |
+| become | 0.5 | cell, gene, join, outcome, process, shrink |
 | boy | 3 | brother, cousin, granddaughter, grandson, son, uncle |
-| edge | 0.5 | alcohol, file, knife, mill, needle, phial |
 | girl | 3 | aunt, cousin, daughter, granddaughter, grandson, sister |
 | goal | 0.5 | defeat, enemy, method, problem, shoot, try |
-| surface | 0.5 | deep, earth, file, level, marble, shallow |
-| both | 0.5 | clamp, hold, lever, support, weight |
-| empty | 0.5 | atom, cave, matter, pipe, tube |
-| first | 0.5 | causal, experiment, lead, method, problem |
+| affect | 2 | diagram, gene, outcome, process, system |
 | holiday | 3 | carol, christmas, easter, new_year, thanksgiving |
-| often | 1 | chisel, common, file, generalize, steel |
-| outside | 1 | camp, cock, farm, pig, sheep |
-| sign | 1 | chromosome, diagram, gene, information, represent |
+| piece | 1 | bar, lens, log, pollen, powder |
 | stop | 0.5 | control, let, official, outcome, republic |
 | strength | 4 | beat, defeat, enemy, shoot, violent |
 | strong | 4 | beat, defeat, enemy, shoot, violent |
-| around | 0.5 | beetle, cave, roller, tortoise |
 | attend | 0.5 | important, interest, listen, study |
+| cut | 2 | chisel, cutter, log, needle |
 | hit | 4 | beat, defeat, enemy, shoot |
 | intend | 3 | defeat, enemy, shoot, try |
 | open_question | 1 | defeat, enemy, shoot, try |
-| stuff | 3 | atom, matter, paper, rubber |
-| between | 0.5 | knee, lead, platinum |
-| cylinder | 3 | pipe, roller, tube |
+| outside | 1 | camp, cock, farm, sheep |
+| sign | 1 | diagram, gene, information, represent |
+| surface | 0.5 | deep, earth, level, shallow |
+| around | 0.5 | beetle, cave, tortoise |
+| both | 0.5 | hold, support, weight |
+| edge | 0.5 | alcohol, mill, needle |
+| empty | 0.5 | atom, cave, matter |
 | evidence | 2 | science, scientific, theory |
-| fasten | 1 | bolt, button, peg |
 | fight | 7 | defeat, enemy, shoot |
-| fly | 3 | beetle, butterfly, insect |
-| iron | 6 | chisel, file, steel |
-| only | 0.5 | case, exist, general |
-| pair | 5 | beetle, butterfly, insect |
 | perceive | 0.5 | science, scientific, theory |
-| shape | 5 | alcohol, mill, phial |
-| sharp | 3 | file, knife, needle |
+| between | 0.5 | knee, lead |
 | bottom | 1 | deep, shallow |
 | cover | 2 | beetle, tortoise |
 | dry | 1 | pollen, powder |
 | female | 6 | cock, male |
+| fly | 3 | beetle, butterfly |
 | grass | 2 | green, mill |
-| hollow | 1 | pipe, tube |
 | imagine | 2 | describe, exist |
 | impossible | 0.5 | condition, probability |
+| insect | 6 | beetle, butterfly |
 | leaf | 2 | autumn, thanksgiving |
-| liquid | 5 | alcohol, phial |
 | most | 0.5 | general, republic |
 | move_to | 0.5 | camp, remain |
 | nose | 3 | face, mirror |
-| pin | 7 | bolt, peg |
+| often | 1 | chisel, common |
+| pair | 5 | beetle, butterfly |
 | sequence | 0.5 | outcome, process |
+| shape | 5 | alcohol, mill |
 | shell | 4 | beetle, tortoise |
 | straight | 3 | diameter, knee |
-| top | 1 | phial, sunflower |
+| stuff | 3 | atom, matter |
+| young | 2 | age, rear |
 | accompany | 0.5 | follow |
 | adapt | 5 | adaptation |
 | amount | 0.5 | increase |
 | back | 1 | mouse |
 | beautiful | 1 | butterfly |
 | bend | 4 | knee |
-| bottle | 7 | phial |
 | bright | 2 | brilliant |
-| build | 7 | marble |
 | centre | 2 | diameter |
 | certain | 0.5 | probability |
-| climb | 3 | monkey |
 | cow | 1 | milk |
 | crush | 7 | mill |
 | direction | 1 | lens |
-| easily | 2 | marble |
-| easy | 2 | marble |
 | enclosure | 0.5 | camp |
 | enjoy | 1 | enjoyment |
 | fast | 0.5 | shoot |
 | finger | 3 | thumb |
 | govern | 7 | republic |
 | grain | 5 | mill |
-| grey | 5 | platinum |
 | healthy | 1 | cure |
 | hill | 2 | cave |
 | hole | 1 | cave |
 | instinct | 2 | instinctive |
 | interpret | 2 | interpretation |
+| iron | 6 | chisel |
 | kill | 1 | shoot |
+| kind_of | 0.5 | type |
 | king | 7 | republic |
-| lift | 4 | lever |
+| liquid | 5 | alcohol |
 | lose | 2 | mill |
 | middle | 1 | knee |
-| narrow | 1 | phial |
-| normally | 3 | generalize |
 | one_of | 0.5 | set |
 | part_of | 0.5 | mind |
 | press | 2 | mill |
 | protect | 1 | rear |
-| remove | 2 | file |
-| revolve | 5 | roller |
 | rule_if | 0.5 | principle |
-| scrape | 5 | file |
+| sharp | 3 | needle |
 | simultaneous | 0.5 | simple |
-| smooth | 4 | marble |
 | stay | 1 | camp |
-| stick | 4 | pole |
+| steel | 6 | chisel |
 | still | 0.5 | stationary |
 | sure | 1 | uncertain |
 | sweet | 2 | candy |
 | tail | 4 | mouse |
-| tall | 1 | sunflower |
 | thick | 1 | log |
 | weapon | 7 | shoot |
 | wet | 1 | mud |

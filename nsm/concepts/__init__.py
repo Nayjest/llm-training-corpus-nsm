@@ -502,6 +502,45 @@ def symbolic_ids(r) -> set[str]:
     return {f"symbolic:{r.kind}"}
 
 
+INSTRUCT_OPS = {"sort": "instruct:sort", "sort_down": "instruct:sort_numbers", "reverse": "instruct:reverse",
+                "remove_at": "instruct:remove", "remove_last": "instruct:remove", "remove": "instruct:remove",
+                "add_start": "instruct:add", "add_end": "instruct:add", "after": "instruct:add",
+                "before": "instruct:add", "replace": "instruct:replace", "keep": "instruct:filter",
+                "drop": "instruct:filter", "undo": "instruct:undo", "count": "instruct:count",
+                "start": "instruct:recall", "first": "first", "last": "last", "has": "ask:yesno"}
+INSTRUCT_TEXT = {"rename": "instruct:rename", "delete": "instruct:sentence", "swap": "instruct:sentence",
+                 "keep": "instruct:sentence", "add_start": "instruct:add", "add_end": "instruct:add",
+                 "upper": "instruct:capitals", "number": "instruct:numbered", "sentences": "instruct:count",
+                 "words": "instruct:count"}
+INSTRUCT_FORMS = {"if": "instruct:if", "steps": "instruct:steps", "count_only": "instruct:only",
+                  "first_only": "instruct:only", "last_only": "instruct:only", "yes_no": "ask:yesno"}
+INSTRUCT_MODES = {"upper": "instruct:capitals", "numbered": "instruct:numbered", "count": "instruct:count",
+                  "one_word": "instruct:one_word", "semicolon": "instruct:rule"}
+
+
+def instruct_ids(r) -> set[str]:
+    """What an instruction record says: a list or a text edited, each
+    edit and question it asks, a condition, steps in a row, only part of
+    an answer, a rule kept and dropped, the even or odd numbers or the
+    letter a filter keeps by."""
+    if r.kind == "text":
+        return {"instruct:text", "instruct:sentence"} | {INSTRUCT_TEXT[op] for op in r.done} | set(r.things)
+    ids = {"instruct:list"} | ({"number"} if r.what == "numbers" else set()) | set(r.things)
+    if r.kind == "keep":
+        ids |= {"instruct:rule", INSTRUCT_MODES[r.mode]}
+    for t in r.turns:
+        ids |= {INSTRUCT_FORMS[t.form]} if t.form in INSTRUCT_FORMS else set()
+        if t.mode is not None and t.form in ("rule", "ask"):
+            ids |= {"instruct:cancel"} | ({INSTRUCT_MODES[t.mode]} if t.mode else set())
+        for s in t.steps:
+            ids.add(INSTRUCT_OPS[s.op])
+            if s.op in ("keep", "drop"):
+                ids.add({"letter": "letter", "even": "even", "odd": "odd"}.get(s.a[0], "less"))
+            if s.op == "sort" and r.what == "numbers":
+                ids.add("instruct:sort_numbers")
+    return ids
+
+
 def word_ids(q, quoted: bool = True) -> set[str]:
     """A word record says its operation and the object or verb it asks
     about. A fit question names every option explicitly. With `quoted`,
@@ -1299,4 +1338,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
        "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids, "transfer": transfer_ids,
-       "application": application_ids, "vocabulary": vocabulary_ids, "access": lambda r: set(r.ids)}
+       "application": application_ids, "vocabulary": vocabulary_ids, "access": lambda r: set(r.ids),
+        "instruct": instruct_ids}

@@ -1400,6 +1400,87 @@ no such records, and one without a family has none of that family.
 `nsm.validate` finds the family, the fact and the place or thing by the
 question, what the text tells by the frame, and both answers again.
 
+## Instructions
+
+`instruct` (`nsm/core/instruct.py`) is instruction following in a chat:
+a list or a short text, then turns that each change it as the user
+asks, every answer the whole result, every turn on the result of the
+one before. Four kinds, about two hundred records each:
+
+- `list`: a list of things (one word in every language) or of numbers,
+  then three to five turns: sort it (by the language's own alphabet, or
+  by size either way), reverse it, remove the n-th, the last or a named
+  item, add one at the start, the end, before or after another, replace
+  one, keep or drop the words that start with a letter or the even,
+  odd, greater or smaller numbers; or undo the last change, ask how
+  many there are now, or what the list was at the start:
+
+```text
+Ось список: 22, 37, 24, 93, 91.
+> Прибери число 24.
+< 22, 37, 93, 91.
+> Заміни число 37 на 40.
+< 22, 40, 93, 91.
+> Поверни, як було перед цим.
+< 22, 37, 93, 91.
+```
+
+- `text`: two to four sentences of a story the corpus tells, its
+  people called by their first names, then edits answered with the
+  whole text on one line: a name replaced by another of the same
+  gender in every form the text says it in, a sentence deleted, two
+  swapped, only the first ones kept, a sentence added at the start or
+  the end, a word written in capitals, the sentences numbered; or how
+  many sentences or words there are now:
+
+```text
+Агафія мала вісім телефонів. Дала Орисі один телефон.
+> Заміни ім'я «Орися» на «Кася».
+< Агафія мала вісім телефонів. Дала Касі один телефон.
+> Пронумеруй речення.
+< 1. Агафія мала вісім телефонів. 2. Дала Касі один телефон.
+```
+
+- `branch`: turns of more than one step — a condition with both its
+  branches, as often true as false (an item in the list or not, more
+  than so many items, the first number greater than the last); two or
+  three edits in a row; an edit, then only the number of items, only
+  the first or the last; a yes-no to be answered yes or no:
+
+```text
+Ось числа: 20, 67, 6, 71.
+> Якщо перше число більше за останнє, викресли останній пункт; якщо ні, заміни число 71 на 29.
+< 20, 67, 6, 29.
+> Викресли число 67. Напиши лише останній пункт.
+< 29.
+```
+
+- `keep`: a rule about the answers given once, before the list —
+  capitals, numbered items, semicolons, the count at the end, one word
+  — kept by every answer after it, until a turn drops it or puts
+  another in its place. Under one word an edit is answered «Готово.»,
+  and a question about the list with the bare item; once the rule is
+  dropped, in a sentence:
+
+```text
+Відповідай лише одним словом.
+Візьми ці числа: 9, 23, 83, 57, 89.
+> Видали останній пункт.
+< Готово.
+> Що тепер стоїть останнім?
+< 57.
+> Більше так не треба. Чи є в списку число 63?
+< Ні, немає.
+```
+
+A list's edits are drawn on the list as the language has it, so after a
+sort by its alphabet the third item is that language's third; what an
+edit of a text picks (a sentence, a word, a person) is found in the
+told text. The grammar's `instruct` section says every turn; `nsm.audit`
+holds each language's wordings to the slots of the English ones, and
+`nsm.validate` reads the list or text and every turn back and works
+each answer out again.
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

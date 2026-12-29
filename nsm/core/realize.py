@@ -280,6 +280,7 @@ class Language:
     # the requests, and how its names are written in Latin letters
     translate: dict = field(default_factory=dict)
     pretend: dict = field(default_factory=dict)      # a fact turned around in a game (core/pretend.py)
+    instruct: dict = field(default_factory=dict)     # a list or a text edited as asked (core/instruct.py)
     # a conversation (core/conversation.py) says nothing of its own: its
     # parts are other types' records, its greeting and closer `hello`'s
     conversation: dict = field(default_factory=dict)
@@ -389,6 +390,7 @@ class Language:
                    about=grammar.get("about", {}), conversation=grammar.get("conversation", {}),
                    translate=grammar.get("translate", {}),
                    pretend=grammar.get("pretend", {}),
+                   instruct=grammar.get("instruct", {}),
                    plural_rules=grammar.get("plural", []),
                    stem_cut=grammar.get("stem_cut", 2),
                    v2=grammar.get("word_order") == "v2")
