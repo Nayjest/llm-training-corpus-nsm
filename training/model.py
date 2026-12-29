@@ -47,7 +47,10 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     torch.manual_seed(seed)
     model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
     if cfg["model"]["arch"] == "value_gated":
-        model = from_qwen3(model)
+        version = cfg["model"].get("arch_version", DECODERS["value_gated"][1])
+        if version not in (1, 2):
+            raise ValueError(f"Unknown Value + Gated version {version}")
+        model = from_qwen3(model, ffn_activation="gelu" if version == 2 else "silu")
     return prepare(model, cfg["model"])
 
 

@@ -80,6 +80,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
+    if any(run.get("tag") == "geglu033" for run in runs):
+        files += tracked("experiments/decoder033", "bench/run.py", "bench/cases")
     files.extend(sorted(access))
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
     if book_files:
