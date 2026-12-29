@@ -147,7 +147,7 @@ def mean(xs):
 
 
 def report() -> str:
-    seeds = sorted(p for p in RESULTS.glob("s*") if p.is_dir())
+    seeds = sorted(p for p in RESULTS.glob("s[0-9]*") if p.is_dir())     # not smoke/
     got = {(s.name, arm): one(s, arm) for s in seeds for arm in ARMS}
     out = ["# The pilot's results", "",
            "Written by `python -m experiments.generator_targets.analyze --write` from `results/`.", ""]
