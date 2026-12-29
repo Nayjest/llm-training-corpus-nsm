@@ -14,6 +14,23 @@ The only change in the forward pass is replacing SiLU in the SwiGLU
 gate with exact GELU. The export records the activation explicitly.
 Older configs without the field keep SiLU.
 
+## Outcome
+
+[GEGLU won on all three sizes](RESULTS.md), lifting the mean by 16 of
+977 chat checks. On concepts, S and M gained 3 and 12 checks and L
+lost 14. Use vg2 for all sizes. The comparisons use one training seed.
+
+Across S/M/L the net gain of 48 came mainly from `grounding` (+18),
+`thread` (+17) and `chat` (+15). The remaining skills together lost two.
+Of the 14 fewer concept answers on L, eight were in German and four in
+Polish. Thirteen came from the validation split. See the separate
+[breakdown](RESULTS.md#concept-recall).
+
+All comparisons use the final checkpoints. The S download stalled.
+We recovered its final export, run folder and index via a backup and
+verified the model SHA-256 against the evaluation. The optional best
+snapshot for S was unavailable. All rentals were released.
+
 ## Reproduce the checks
 
 Use the repository root and its training environment. The test command
@@ -22,7 +39,8 @@ needs PyTorch. The scoring commands can run without a GPU.
 ```sh
 python -m experiments.decoder033.test_layers -v
 python -m experiments.decoder033.footprint
-python -m experiments.decoder033.audit --partial
+python -m experiments.decoder033.report --check
+python -m experiments.decoder033.explore training/checkpoints/geglu033.html
 ```
 
 [Launch code](https://github.com/Nayjest/llm-training-corpus-nsm/tree/a0964e6512fbe7ac082bfd3643e6173305dbcd21)

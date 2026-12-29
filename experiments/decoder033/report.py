@@ -28,7 +28,7 @@ def report(runs, bill):
           round(bill["charged_usd"]*100000), "billing totals")
     check(sorted(x["size"] for x in bill["rentals"] if x["completed"]) == list("lms"), "leases")
     lines = ["# GEGLU on 0.33.0", "",
-             f"**Decision: {picked}.** Each size has equal weight. The choice uses the higher",
+             f"**Use {picked}.** Each size has equal weight. The choice uses the higher",
              "mean count on the general chat benchmark, keeping vg1 in a tie. Concepts,",
              "books and throughput are separate diagnostics. All runs used seed 0.", "",
              table(runs), "",
@@ -56,6 +56,16 @@ def report(runs, bill):
             counts = [runs[s,a]["chat"][key][name]["passed"] for s in SIZES for a in WEIGHTS]
             lines.append(f"| {name} | {row['total']} | " + " | ".join(map(str,counts)) +
                          f" | {mean(counts[1::2])-mean(counts[::2]):+.2f} |")
+    concepts = common.read_json(HERE / "access.json")
+    lines.extend(["", "## Concept recall", "",
+                  "The two split rows and the language rows each partition the same 882 prompts.", "",
+                  "| Subset | Checks | vg1 S | GEGLU S | vg1 M | GEGLU M | vg1 L | GEGLU L |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"])
+    for field in ("split", "lang"):
+        for name in sorted({q[field] for q in concepts}):
+            ids = {i for i, q in enumerate(concepts) if q[field] == name}
+            counts = [len(ids & runs[s, a]["concept_hits"]) for s in SIZES for a in WEIGHTS]
+            lines.append(f"| {name} | {len(ids)} | " + " | ".join(map(str, counts)) + " |")
     lines.extend(["","## Book cognition v2", "",
                   "These are the trainer's final live scores for both arms. A separate reload",
                   "and evaluation can produce slightly different completions. Both orders",
@@ -87,7 +97,7 @@ def report(runs, bill):
                   "all packed token IDs, so the comparison cannot prove byte-level input identity.", "",
                   "The [evidence](results) includes the scored outputs and summaries for each model.",
                   "The checks re-score 5,862 chat answers, 5,292 concept answers and 3,240 book answers.", "",
-                  f"The [rental bill](results/cost.json) for the three new runs was USD {bill['charged_usd']:.3f}.",
+                  f"[Rental charges](results/cost.json) totaled USD {bill['charged_usd']:.3f} at {bill['checked_utc']}.",
                   "The control models were already trained.", ""])
     return "\n".join(lines)
 
