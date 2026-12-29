@@ -47,7 +47,8 @@ def runner():
 def items(lang: str | None = None) -> list[dict]:
     b = runner()
     return [{"id": b.name(case), "skill": case["skill"], "lang": case["lang"], "question": question,
-             "text": case["text"].strip(), "prompt": prompt, "expect": expect, "reject": reject}
+             "text": case["text"].strip(), "prompt": prompt, "expect": expect, "reject": reject,
+             **({"generalizes": case["generalizes"]} if "generalizes" in case else {})}
             for case in b.load_cases(lang) for question, prompt, expect, reject in b.checks(case)]
 
 
@@ -58,6 +59,7 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
         answer = b.answer_text(raw, prompt=item["prompt"])
         row = {"bench_version": b.VERSION, "text": item["text"],
                "id": item["id"], "skill": item["skill"], "lang": item["lang"],
+               **({"generalizes": item["generalizes"]} if "generalizes" in item else {}),
                "question": item["question"], "answer": answer,
                "passed": b.passed(answer, item["expect"], item["reject"], item["question"],
                                   prompt=item["prompt"])}
@@ -81,8 +83,8 @@ def ask_all(answer) -> list[dict]:
 
 def totals(rows: list[dict]) -> dict:
     def part(key: str) -> dict:
-        total = Counter(r[key] for r in rows)
-        good = Counter(r[key] for r in rows if r["passed"])
+        total = Counter(r[key] for r in rows if key in r)
+        good = Counter(r[key] for r in rows if r["passed"] and key in r)
         return {v: {"passed": good[v], "total": n} for v, n in sorted(total.items())}
     good = sum(r["passed"] for r in rows)
     versions = {r.get("bench_version") for r in rows}
@@ -91,7 +93,8 @@ def totals(rows: list[dict]) -> dict:
     version = versions.pop() if versions else None
     return {**({"bench_version": version} if version else {}),
             "all": {"passed": good, "total": len(rows), "rate": good / len(rows) if rows else None},
-            "by_lang": part("lang"), "by_skill": part("skill")}
+            "by_lang": part("lang"), "by_skill": part("skill"),
+            **({"by_generalizes": part("generalizes")} if any("generalizes" in r for r in rows) else {})}
 
 
 def write(path: Path, rows: list[dict]) -> None:

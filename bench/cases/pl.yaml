@@ -1894,3 +1894,1407 @@
     - q: "Nie, chodziło mi o Szymona."
       expect: ["Cztery", "4", miał sześć … zostały … cztery, miał 6 … zostały … 4]
       reject: ["Trzy", "Sześć", "3", "6"]
+
+# Packs and record types no case reached before v3.0.0. Each says what it
+# generalizes: transfer (a taught skill on new names and wording), twist
+# (the scenario's usual answer is wrong here), beyond (a range train
+# never shows), compose (two packs in one story).
+
+- id: overheard_key
+  skill: hearing
+  subskill: overheard.knows_after
+  form: seen
+  generalizes: transfer
+  checks: one who was near hears what was told to another and knows it too
+  related: [overheard, learn_where]
+  novelty: train tells the overhearing one fact per sentence; here it is one clause
+  text: |-
+    Katarzyna miała klucz. Piotr nie wiedział, gdzie on jest, więc Katarzyna mu to powiedziała. Anna była blisko i usłyszała jej słowa.
+  ask:
+    - q: Kto powiedział Piotrowi, gdzie jest klucz?
+      expect: [Katarzyna]
+      reject: [Anna]
+    - q: Czy to prawda, że Anna nie wie, gdzie jest klucz?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Gdzie jest klucz?
+      expect: [U Katarzyny, Katarzyna, Katarzyny]
+      reject: [Piotra, Anny]
+    - q: Czy Piotr wie teraz, gdzie jest klucz?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: did_not_hear
+  skill: hearing
+  subskill: did_not_hear.who_told
+  form: seen
+  generalizes: transfer
+  checks: "one who was far away learns it from the second teller, not the first"
+  related: [did_not_hear, messenger]
+  novelty: the second telling is joined to the first with "więc"
+  text: |-
+    Katarzyna powiedziała Piotrowi, gdzie jest gruszka. Anna była daleko i tego nie słyszała, więc poszła do Piotra i go zapytała. Piotr powiedział jej, gdzie jest gruszka.
+  ask:
+    - q: Kto powiedział Annie, gdzie jest gruszka?
+      expect: [Piotr]
+      reject: [Katarzyna]
+    - q: Czy Anna słyszała, co powiedziała Katarzyna?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Anna wie teraz, gdzie jest gruszka?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: heard_lie
+  skill: hearing
+  subskill: heard_lie.both_believe
+  form: seen
+  generalizes: transfer
+  checks: "a lie heard by a third person misleads both, and both feel it"
+  related: [heard_lie, lying]
+  novelty: train's two victims search one after the other; here together
+  text: |-
+    Magdalena schowała kubek i okłamała Piotra: „Kubek jest na półce”. Anna była blisko i też to usłyszała. Piotr szukał go na półce razem z Anną, ale kubka tam nie było.
+  ask:
+    - q: Czy kubek jest na półce?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Dlaczego Anna nie znalazła kubka?
+      expect: [Bo Magdalena schowała kubek, Magdalena schowała, Magdalena okłamała, okłamała]
+      reject: [Piotr]
+    - q: Jak się czuje Anna?
+      expect: [Smutna, zdziwiona, smutno, źle, rozczarowana]
+      reject: [zadowolona, dobrze]
+    - q: Czy Anna słyszała, co powiedziała Magdalena?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: messenger_chain
+  skill: belief
+  subskill: messenger.who_told
+  form: seen
+  generalizes: transfer
+  checks: knowledge passed along a chain of two tellings
+  related: [messenger, learn_where]
+  novelty: "the chain is told in one sentence, without the thing"
+  text: |-
+    Katarzyna powiedziała Piotrowi, gdzie jest piłka, a on powiedział to Annie.
+  ask:
+    - q: Kto powiedział Annie, gdzie jest piłka?
+      expect: [Piotr]
+      reject: [Katarzyna]
+    - q: Czy Anna wie, gdzie jest piłka?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy Katarzyna powiedziała Annie, gdzie jest piłka?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: witness_silent
+  skill: belief
+  subskill: witness.knows_without_telling
+  form: seen
+  generalizes: twist
+  checks: one who saw the hiding knows where the thing is; the one it was hidden from still does not
+  related: [witness, hide_find]
+  novelty: "train's witness always tells; here the witness keeps silent, so the template's answer is wrong"
+  text: |-
+    Katarzyna schowała klucz, żeby Piotr go nie widział, ale Anna zobaczyła, gdzie go położyła. Anna nic Piotrowi nie powiedziała.
+  ask:
+    - q: Dlaczego Piotr nie widział klucza?
+      expect: [Bo Katarzyna schowała klucz, Katarzyna schowała, schowała go Katarzyna]
+      reject: [Anna schowała]
+    - q: Czy Piotr wie, gdzie jest klucz?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Anna wie, gdzie jest klucz?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Kto zobaczył, gdzie Katarzyna położyła klucz?
+      expect: [Anna]
+      reject: [Piotr, Katarzyna]
+
+- id: truth_after_lie
+  skill: belief
+  subskill: truth_after_lie.knows_now
+  form: seen
+  generalizes: transfer
+  checks: "after a lie and then the truth, the one lied to knows; the surprise is explained by the lie"
+  related: [truth_after_lie, lying]
+  novelty: "the lie, the search and the truth in three joined sentences"
+  text: |-
+    Magdalena okłamała Daniela: „Kubek jest pod łóżkiem”. Szukał go tam, ale nie znalazł i bardzo się zdziwił. Potem Magdalena była uczciwa i powiedziała mu, gdzie naprawdę jest kubek.
+  ask:
+    - q: Dlaczego Daniel bardzo się zdziwił?
+      expect: ["Bo Magdalena okłamała Daniela: „Kubek jest pod łóżkiem”", okłamała, "myślał, że kubek jest pod łóżkiem", pod łóżkiem]
+    - q: Czy Daniel wie teraz, gdzie jest kubek?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy kubek jest pod łóżkiem?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: moved_resolved
+  skill: belief
+  subskill: moved_resolved.why_surprised
+  form: seen
+  generalizes: transfer
+  checks: "a false belief that is put right; why not found, why looked there, what is known after"
+  related: [moved_resolved, false_belief_resolved, moved_while_away]
+  novelty: the putting right comes in the same sentence as the search
+  text: |-
+    Zofia włożyła książkę do torby i wyszła. Piotr przeniósł ją na półkę. Kiedy Zofia wróciła, szukała jej w torbie i nie znalazła, więc Piotr powiedział jej, gdzie jest książka.
+  ask:
+    - q: Dlaczego Zofia nie znalazła książki?
+      expect: [Bo Piotr przeniósł książkę na półkę, Piotr przeniósł, przeniósł ją Piotr]
+    - q: Dlaczego Zofia szukała książki w torbie?
+      expect: ["Bo Zofia myślała, że książka wciąż jest w torbie", "myślała … w torbie", włożyła ją tam, sama ją tam włożyła]
+    - q: Czy Zofia wie teraz, gdzie jest książka?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Gdzie jest książka?
+      expect: [Na półce, na półkę]
+      reject: [w torbie]
+    - q: Czy książka jest w torbie?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: day_off_rain
+  skill: choice
+  subskill: day_off.why_chose
+  form: seen
+  generalizes: transfer
+  checks: a free choice where the weather overrides what one likes more
+  related: [day_off, rain_home]
+  novelty: "the free day and the preference in two sentences, not four"
+  text: |-
+    W niedzielę Lena nie musiała iść do pracy. Wolała park od kina, ale padał deszcz, więc poszła do kina.
+  ask:
+    - q: Dlaczego Lena wybrała kino?
+      expect: [Bo padał deszcz, deszcz, padało]
+      reject: [wolała kino]
+    - q: Czy w niedzielę Lena musiała iść do pracy?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: "Co Lena woli: park czy kino?"
+      expect: [Park]
+      reject: [kino]
+    - q: Czy Lena poszła do kina?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: made_to_work
+  skill: choice
+  subskill: made_to_work.why_refused
+  form: seen
+  generalizes: twist
+  checks: an order refused because of an earlier promise; what happened then
+  related: [made_to_work, kept_promise]
+  novelty: the question asks whom the promise was made to; the template's answer "Szefowa" is wrong
+  text: |-
+    Piotr obiecał rodzicom, że przyjedzie do nich w sobotę. W piątek szef powiedział mu: „Jutro musisz pracować”. Piotr odmówił, a szef się na niego rozzłościł.
+  ask:
+    - q: Dlaczego Piotr odmówił szefowi?
+      expect: ["Bo Piotr już obiecał rodzicom, że przyjedzie", obiecał]
+    - q: Komu Piotr obiecał, że przyjedzie w sobotę?
+      expect: [Rodzicom, rodzice]
+      reject: [szefowi, szef]
+    - q: Jak się czuje szef?
+      expect: [Zły, rozzłoszczony, rozgniewany]
+      reject: [zadowolony, dobrze]
+
+- id: swim_sign
+  skill: choice
+  subskill: swim_sign.obeyed
+  form: seen
+  generalizes: transfer
+  checks: "a rule on a sign obeyed against one's wish, and where one went instead"
+  related: [swim_sign, ask_first]
+  novelty: "a sign at a lake, joined with the wish against it"
+  text: |-
+    Był upalny dzień i Julia przyszła nad jezioro. Przy wodzie zobaczyła tabliczkę: „Kąpiel zabroniona”. Bardzo chciała się wykąpać, ale pomyślała, że musi tam być niebezpiecznie, więc poszła na inną plażę.
+  ask:
+    - q: Czy Julia weszła do wody tam, gdzie stała tabliczka?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Dlaczego Julia poszła na inną plażę?
+      expect: ["Bo Julia pomyślała, że musi tam być niebezpiecznie", niebezpiecznie, tabliczkę, tabliczka, kąpiel zabroniona]
+    - q: Czy Julia chciała się wykąpać?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: choose_job
+  skill: choice
+  subskill: choose_job.why_chose
+  form: seen
+  generalizes: transfer
+  checks: "a choice between two things for a stated reason, against the other's advantage"
+  related: [choose_job]
+  novelty: the reason and the other job's advantage in one sentence
+  text: |-
+    Daniel dostał dwie propozycje pracy: jedną w centrum miasta, a drugą blisko domu. W centrum płacili więcej, ale chciał mieć czas dla małego syna, więc wybrał pracę blisko domu.
+  ask:
+    - q: Dlaczego Daniel wybrał pracę blisko domu?
+      expect: [Bo Daniel chciał mieć czas dla małego syna, czas dla małego syna, syna, synka]
+      reject: [płacili więcej, płacą więcej]
+    - q: Gdzie płacili więcej?
+      expect: [W centrum, w centrum miasta]
+      reject: [blisko domu]
+    - q: Czy Daniel pracuje w centrum miasta?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy w centrum płacili więcej?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: asked_twice
+  skill: persistence
+  subskill: asked_twice.why_first_no
+  form: seen
+  generalizes: transfer
+  checks: "refused once for one's own want, given on the second asking"
+  related: [asked_twice, refusal]
+  novelty: the first refusal and its reason in one clause
+  text: |-
+    Marek poprosił Katarzynę o telefon, ale ona też go chciała i mu go nie dała. Później poprosił ją znowu i tym razem mu go dała.
+  ask:
+    - q: Gdzie jest telefon?
+      expect: [U Marka, Marek, Marka]
+      reject: [Katarzyny]
+    - q: Dlaczego Katarzyna za pierwszym razem nie dała Markowi telefonu?
+      expect: [Bo Katarzyna też chciała telefon, też chciała, też go chciała]
+    - q: Ile razy Marek poprosił Katarzynę o telefon?
+      expect: [Dwa razy, dwa, "2", dwukrotnie]
+      reject: [raz, trzy]
+
+- id: friend_persuades
+  skill: persistence
+  subskill: friend_persuades.why_gave
+  form: seen
+  generalizes: transfer
+  checks: a friend's words change a refusal; who changed whose mind
+  related: [friend_persuades, asked_twice]
+  novelty: "the friend is named in a relative clause, not introduced first"
+  text: |-
+    Katarzyna miała ołówek, który chciał Piotr, ale mu go nie dała. Wtedy Anna, która była jej przyjaciółką, powiedziała jej: „Daj Piotrowi ołówek”. Dlatego Katarzyna mu go dała.
+  ask:
+    - q: Dlaczego Katarzyna dała Piotrowi ołówek?
+      expect: ["Bo Anna powiedziała Katarzynie: „Daj Piotrowi ołówek”", Anna powiedziała, przyjaciółka]
+    - q: Gdzie się teraz znajduje ołówek?
+      expect: [U Piotra, Piotr, Piotra]
+      reject: [Katarzyny, Anny]
+    - q: "Kto powiedział Katarzynie: „Daj Piotrowi ołówek”?"
+      expect: [Anna]
+      reject: [Piotr]
+
+- id: rivalry
+  skill: persistence
+  subskill: rivalry.why_not_given
+  form: seen
+  generalizes: transfer
+  checks: two want one thing; the one who got it does not pass it on
+  related: [rivalry]
+  novelty: both wants in one clause
+  text: |-
+    Piotr miał ogórek, który chcieli i Magdalena, i Marek. Dał go Magdalenie. Potem Marek poprosił ją o niego, ale mu go nie dała.
+  ask:
+    - q: Gdzie jest ogórek?
+      expect: [U Magdaleny, Magdalena, Magdaleny]
+      reject: [Marka, Piotra]
+    - q: Dlaczego Magdalena nie dała Markowi ogórka?
+      expect: [Bo Magdalena chciała ogórek, chciała ogórek, chciała go]
+    - q: Czy na początku Magdalena miała ogórek?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Jak się czuje Marek?
+      expect: [Smutny, rozczarowany, zawiedziony, źle, smutno]
+      reject: [zadowolony, dobrze]
+    - q: Czy na początku Piotr miał ogórek?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: swap_colors
+  skill: properties
+  subskill: swap_colors.who_has_which
+  form: seen
+  generalizes: transfer
+  checks: "two things told apart by colour, exchanged; who has which, who had which at first"
+  related: [swap_colors, pick_trait, trade]
+  novelty: "the exchange said as \"się zamieniła\", which no record says"
+  text: |-
+    Katarzyna miała czerwone jabłko, a Piotr zielone. Piotr poprosił ją o czerwone jabłko, więc Katarzyna się z nim zamieniła.
+  ask:
+    - q: Gdzie jest czerwone jabłko?
+      expect: [U Piotra, Piotr, Piotra]
+      reject: [Katarzyny]
+    - q: Które jabłko ma teraz Katarzyna?
+      expect: [Zielone]
+      reject: [czerwone]
+    - q: Czy na początku Katarzyna miała zielone jabłko?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy na początku Katarzyna miała czerwone jabłko?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: pick_trait_size
+  skill: properties
+  subskill: pick_trait.who_has_bigger
+  form: seen
+  generalizes: transfer
+  checks: a thing picked by size; who keeps the other
+  related: [pick_trait]
+  novelty: the giving joined to the asking
+  text: |-
+    Daniel miał dwa klucze: mały i duży. Julia poprosiła go o mały klucz, a on jej go dał.
+  ask:
+    - q: Gdzie jest duży klucz?
+      expect: [U Daniela, Daniel, Daniela]
+      reject: [Julii]
+    - q: "Kto ma mniejszy klucz: Daniel czy Julia?"
+      expect: [Julia]
+      reject: [Daniel]
+
+- id: sort_colors
+  skill: properties
+  subskill: sort_colors.what_where
+  form: seen
+  generalizes: transfer
+  checks: "where each of two things of one kind went, and what is at a place"
+  related: [sort_colors, on_and_under]
+  novelty: both placings in one sentence
+  text: |-
+    Piotr miał dwa kubki: niebieski i biały. Niebieski postawił pod łóżkiem, a biały na stole.
+  ask:
+    - q: Co jest pod łóżkiem?
+      expect: [Niebieski kubek, niebieski]
+      reject: [biały]
+    - q: Gdzie jest biały kubek?
+      expect: [Na stole]
+      reject: [pod łóżkiem]
+    - q: Czy niebieski kubek jest na stole?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy biały kubek jest na stole?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: room_nested
+  skill: scenes
+  subskill: room.nested_where
+  form: seen
+  generalizes: transfer
+  checks: a scene with no events; a thing inside a thing on furniture
+  related: [room, on_and_under, pack_away]
+  novelty: train shows rooms as tables or one fact per sentence; here they are said together
+  text: |-
+    Na stole leżała torba, a w niej ołówek. Na łóżku leżał klucz.
+  ask:
+    - q: Gdzie jest ołówek?
+      expect: [W torbie na stole, w torbie]
+      reject: [na łóżku]
+    - q: Co jest na łóżku?
+      expect: [Klucz]
+      reject: [ołówek, torba]
+    - q: Czy klucz jest w torbie?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy torba jest na stole?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: traits_apart
+  skill: scenes
+  subskill: traits_apart.which_where
+  form: new
+  generalizes: transfer
+  checks: two things of one kind told apart by colour in a still scene
+  related: [traits_apart, room]
+  novelty: one sentence for both things; the second named only "biała"
+  text: |-
+    W torbie była niebieska kurtka, a na pudełku biała.
+  ask:
+    - q: Która kurtka jest na pudełku?
+      expect: [Biała]
+      reject: [niebieska]
+    - q: Gdzie jest niebieska kurtka?
+      expect: [W torbie]
+      reject: [na pudełku]
+    - q: Co jest w torbie?
+      expect: [Niebieska kurtka]
+      reject: [biała]
+
+- id: return_favour
+  skill: social
+  subskill: return_favour.why_hurt
+  form: seen
+  generalizes: transfer
+  checks: one who helped before is refused and feels hurt; the refusal's own reason
+  related: [return_favour, help_neighbour]
+  novelty: "the earlier help comes first, in its own sentence"
+  text: |-
+    W zeszłym miesiącu Katarzyna pomogła Annie w przeprowadzce. W sobotę poprosiła ją o pomoc w malowaniu płotu, ale Anna była bardzo zmęczona i odmówiła. Katarzyna malowała płot sama i było jej przykro.
+  ask:
+    - q: Dlaczego Katarzynie było przykro?
+      expect: [Bo Katarzyna pomogła Annie w przeprowadzce, pomogła Annie w przeprowadzce, pomogła jej w przeprowadzce]
+    - q: Dlaczego Anna odmówiła?
+      expect: [Bo Anna była bardzo zmęczona, zmęczona]
+    - q: Czy Anna pomogła Katarzynie pomalować płot?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Katarzyna wcześniej pomogła Annie?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: peer_pressure
+  skill: social
+  subskill: peer_pressure.why_gave_in
+  form: seen
+  generalizes: transfer
+  checks: "acting against what one knows, for what friends would think"
+  related: [peer_pressure]
+  novelty: "the friends' call is told, not quoted"
+  text: |-
+    Marek stał z przyjaciółmi na przejściu, a światło było czerwone. Przyjaciele przebiegli przez ulicę i zawołali do niego. Wiedział, że to niebezpieczne, ale nie chciał, żeby pomyśleli, że się boi, więc też przebiegł.
+  ask:
+    - q: Dlaczego Marek przebiegł przez ulicę na czerwonym?
+      expect: ["Bo Marek nie chciał, żeby przyjaciele pomyśleli, że się boi", się boi, boi się]
+      reject: [samochodów]
+    - q: Czy Marek wiedział, że przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy Marek poczekał na zielone światło?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: good_name
+  skill: social
+  subskill: good_name.why_refused
+  form: seen
+  generalizes: transfer
+  checks: a refusal explained by a bad reputation
+  related: [good_name, return_thing]
+  novelty: the reputation is told without the word "opinia"
+  text: |-
+    Piotr poprosił sąsiadkę o drabinę. Wszyscy sąsiedzi wiedzieli, że często nie oddaje tego, co pożyczy, więc sąsiadka mu odmówiła.
+  ask:
+    - q: Dlaczego sąsiadka odmówiła Piotrowi?
+      expect: ["Bo wszyscy sąsiedzi wiedzieli, że Piotr często nie oddaje tego, co pożyczy", nie oddaje, złą opinię, zła opinia]
+    - q: Czy sąsiadka pożyczyła Piotrowi drabinę?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Piotr poprosił sąsiadkę o drabinę?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: morning_run_habit
+  skill: social
+  subskill: morning_run.habit
+  form: seen
+  generalizes: transfer
+  checks: "a habit that was not formed, and why one stopped"
+  related: [morning_run, give_up_learning]
+  novelty: the habit question has no "nawyk" in the text
+  text: |-
+    Magdalena postanowiła biegać co rano. Na początku było jej ciężko i po dwóch tygodniach przestała.
+  ask:
+    - q: Czy Magdalena ma nawyk biegania co rano?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Dlaczego Magdalena przestała biegać?
+      expect: [Bo na początku Magdalenie było ciężko, ciężko]
+    - q: Czy Magdalena postanowiła biegać co rano?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: fair_pay
+  skill: ethics
+  subskill: fair_pay.who_more
+  form: seen
+  generalizes: twist
+  checks: a fair split by work done; who got more and why
+  related: [fair_pay, share_half]
+  novelty: "Dziadek pays, where every fair_pay record has the neighbour (sąsiad) pay"
+  text: |-
+    Piotr pomagał dziadkowi zbierać jabłka razem z Anną, a Anna zebrała więcej niż on. Wieczorem dziadek dał Piotrowi pieniądze, żeby podzielił się nimi z Anną, a Piotr oddał jej większą część.
+  ask:
+    - q: Dlaczego Piotr oddał Annie większą część?
+      expect: [Bo Anna zebrała więcej jabłek niż Piotr, zebrała więcej]
+    - q: Kto dostał większą część?
+      expect: [Anna]
+      reject: [Piotr]
+    - q: Kto dał Piotrowi pieniądze za pracę?
+      expect: [Dziadek]
+      reject: [sąsiad]
+
+- id: friend_stole
+  skill: ethics
+  subskill: friend_stole.why_told
+  form: seen
+  generalizes: transfer
+  checks: a dilemma between a friend and what is right; the reason on the side chosen
+  related: [friend_stole, found_wallet]
+  novelty: the dilemma in two sentences
+  text: |-
+    Daniel pracował w sklepie razem ze swoim przyjacielem Markiem. Pewnego wieczoru zobaczył, jak Marek wziął pieniądze z kasy. Nie chciał mu szkodzić, ale wiedział, że kradzież to coś złego, więc powiedział o tym szefowi.
+  ask:
+    - q: Dlaczego Daniel powiedział o tym szefowi?
+      expect: ["Bo Daniel wiedział, że kradzież to coś złego", kradzież to coś złego]
+      reject: [szkodzić]
+    - q: Kto wziął pieniądze z kasy?
+      expect: [Marek]
+      reject: [Daniel]
+
+- id: doctor_duty
+  skill: ethics
+  subskill: doctor_duty.where_in_the_end
+  form: seen
+  generalizes: transfer
+  checks: duty against wish; what one could not do and where one went in the end
+  related: [doctor_duty, see_doctor]
+  novelty: the party comes before the call
+  text: |-
+    Anna pracowała jako lekarka i poszła do Julii na urodziny. Wtedy zadzwonili do niej ze szpitala: jednemu pacjentowi bardzo się pogorszyło. Przez cały wieczór myślała o pacjencie i nie mogła się cieszyć, a w końcu pojechała do szpitala.
+  ask:
+    - q: Dokąd Anna w końcu pojechała?
+      expect: [Do szpitala, szpitala]
+      reject: [przyjęcie, urodziny, Julii]
+    - q: Dlaczego Anna nie mogła się cieszyć?
+      expect: [Bo Anna myślała o pacjencie, o pacjencie]
+
+- id: own_shop
+  skill: business
+  subskill: own_shop.money_left
+  form: seen
+  generalizes: transfer
+  checks: "owner, worker and customer; money left after a purchase, and who sold"
+  related: [own_shop, buy_thing]
+  novelty: the money is counted from five złoty
+  text: |-
+    Katarzyna była właścicielką małego sklepu i zatrudniła Piotra. Anna miała pięć złotych i kupiła od Piotra ogórek za dwa złote. Wieczorem Piotr oddał Katarzynie pieniądze.
+  ask:
+    - q: Ile złotych ma Anna?
+      expect: [Trzy złote, trzy, "3"]
+      reject: [pięć, dwa]
+    - q: Kto sprzedał Annie ogórek?
+      expect: [Piotr]
+      reject: [Katarzyna]
+    - q: Kto jest właścicielką sklepu?
+      expect: [Katarzyna]
+      reject: [Piotr, Anna]
+
+- id: repair_thing
+  skill: business
+  subskill: repair_thing.where_now
+  form: seen
+  generalizes: transfer
+  checks: a thing taken for repair comes back; who paid whom
+  related: [repair_thing, return_thing]
+  novelty: repair and payment in one sentence
+  text: |-
+    Magdalena miała parasol. Pewnego dnia się zepsuł, więc zaniosła go do Daniela, który pracował w warsztacie. Naprawił go, Magdalena mu zapłaciła, a on oddał jej parasol.
+  ask:
+    - q: Gdzie jest parasol?
+      expect: [U Magdaleny, Magdalena, Magdaleny]
+      reject: [Daniela]
+    - q: Dlaczego Magdalena zaniosła parasol do Daniela?
+      expect: [Bo parasol się zepsuł, zepsuł]
+    - q: Kto zapłacił za naprawę?
+      expect: [Magdalena]
+      reject: [Daniel]
+
+- id: give_up_learning
+  skill: effort
+  subskill: give_up_learning.can_now
+  form: seen
+  generalizes: transfer
+  checks: one who stopped practicing never learned
+  related: [give_up_learning, learn_alone]
+  novelty: giving up told without "poddać się"
+  text: |-
+    Marek bardzo chciał nauczyć się pływać. Długo ćwiczył, ale wciąż nie umiał pływać, więc się zmęczył i przestał.
+  ask:
+    - q: Czy Marek umie pływać?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Dlaczego Marek nie nauczył się pływać?
+      expect: [Bo Marek przestał ćwiczyć, przestał]
+    - q: Czy Marek długo ćwiczył?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: dream_far
+  skill: effort
+  subskill: dream_far.why_started
+  form: seen
+  generalizes: transfer
+  checks: a long road to a dream; why the first step was taken
+  related: [dream_far]
+  novelty: "Mom's words reported, not quoted"
+  text: |-
+    Piotr marzył, że kiedy dorośnie, będzie pilotować samolot. Mama powiedziała mu, że trzeba będzie się uczyć wiele lat, więc zaczął codziennie czytać książki.
+  ask:
+    - q: Dlaczego Piotr zaczął codziennie czytać książki?
+      expect: ["Bo Piotr marzył, że kiedy dorośnie, będzie pilotować samolot", pilotować samolot, uczyć]
+    - q: Kto powiedział Piotrowi, że trzeba będzie się uczyć wiele lat?
+      expect: [Mama]
+      reject: [dziadek]
+
+- id: grandparent_died
+  skill: life
+  subskill: grandparent_died.why_sad
+  form: seen
+  generalizes: transfer
+  checks: grief explained by a death; who died
+  related: [grandparent_died, plant_grows]
+  novelty: "the death told in a clause after the love; the other grandparent is rejected"
+  text: |-
+    Babcia była bardzo stara, a Julia bardzo ją kochała. Kiedy umarła, Julia była bardzo smutna. Mama powiedziała jej: „Zawsze będziemy pamiętać babcię”.
+  ask:
+    - q: Dlaczego Julia była bardzo smutna?
+      expect: [Bo babcia umarła, babcia umarła]
+      reject: [dziadek]
+    - q: Kto umarł?
+      expect: [Babcia]
+      reject: [dziadek, mama]
+
+- id: tired_sleep
+  skill: needs
+  subskill: tired_sleep.state_after
+  form: seen
+  generalizes: twist
+  checks: a need and what removes it; the state the next morning
+  related: [tired_sleep, tired_evening, eat_and_drink]
+  novelty: "the running is in the morning; every tired_sleep record has it in the evening"
+  text: |-
+    Rano Anna długo biegała i bardzo się zmęczyła. Wieczorem wcześnie poszła spać, długo spała, a następnego ranka nie była już zmęczona.
+  ask:
+    - q: Czy Anna jest zmęczona?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Dlaczego Anna się zmęczyła?
+      expect: [Bo Anna długo biegała, biegała]
+    - q: O jakiej porze dnia Anna biegała?
+      expect: [Rano]
+      reject: [wieczorem, następnego ranka]
+    - q: Czy Anna długo spała?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: wake_child
+  skill: day
+  subskill: wake_child.what_after
+  form: seen
+  generalizes: transfer
+  checks: "the order of a morning routine, asked one step at a time"
+  related: [wake_child, morning, whole_day]
+  novelty: the routine in one sentence of three verbs
+  text: |-
+    Rano Katarzyna obudziła Marka. Marek umył twarz, ubrał się i zjadł śniadanie.
+  ask:
+    - q: Kto obudził Marka?
+      expect: [Katarzyna]
+      reject: [Marek, mama, tata]
+    - q: Marek umył twarz. Co było potem?
+      expect: [Marek się ubrał, się ubrał, ubrał się]
+      reject: [śniadanie]
+
+- id: fetch_eat
+  skill: motion
+  subskill: fetch.state_after
+  form: seen
+  generalizes: transfer
+  checks: a need removed by taking and eating; hunger after
+  related: [fetch, eat_and_drink]
+  novelty: "the need is said first, the taking and eating joined"
+  text: |-
+    Magdalena była głodna. Obok niej leżało jajko, więc je wzięła i zjadła.
+  ask:
+    - q: Czy Magdalena jest głodna?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Magdalena wzięła jajko. Co było potem?
+      expect: [Magdalena zjadła jajko, zjadła]
+    - q: Czy Magdalena była głodna, zanim zjadła jajko?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: wigilia_evening
+  skill: holiday
+  subskill: wigilia.who_saw_star
+  form: seen
+  generalizes: transfer
+  checks: two wait for the first star; who saw it, what came next, and who did not see it first
+  related: [wigilia, name_day]
+  novelty: "every wigilia record has one person wait for the star; here two wait and one sees it first"
+  text: |-
+    Była Wigilia. Katarzyna czekała z Markiem na pierwszą gwiazdkę. Pierwszy zobaczył ją na niebie Marek, a potem Katarzyna podzieliła się z nim opłatkiem i powiedziała: „Wesołych Świąt!”
+  ask:
+    - q: Kto zobaczył pierwszą gwiazdkę na niebie?
+      expect: [Marek]
+      reject: [Katarzyna]
+    - q: Marek zobaczył pierwszą gwiazdkę na niebie. Co było potem?
+      expect: [Katarzyna podzieliła się z Markiem opłatkiem, podzieliła się z Markiem opłatkiem, opłatkiem]
+    - q: Czy Katarzyna zobaczyła gwiazdkę przed Markiem?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Katarzyna podzieliła się z Markiem opłatkiem?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: new_year_midnight
+  skill: holiday
+  subskill: new_year.who_stayed_up
+  form: seen
+  generalizes: twist
+  checks: "of two people only one stays up for the New Year; the other's reason for going to bed"
+  related: [new_year, tired_sleep]
+  novelty: "every new_year record has its person stay up; here one goes to bed before midnight, so the template's answer is wrong for him"
+  text: |-
+    Był sylwester. Piotr był bardzo zmęczony i położył się spać przed północą, a Anna bardzo chciała doczekać Nowego Roku i nie kładła się spać. O północy mama powiedziała jej: „Szczęśliwego Nowego Roku!”
+  ask:
+    - q: Kto nie kładł się spać do północy?
+      expect: [Anna]
+      reject: [Piotr]
+    - q: Dlaczego Piotr położył się spać przed północą?
+      expect: [Bo Piotr był bardzo zmęczony, zmęczony]
+      reject: [doczekać]
+    - q: Czy o północy Piotr spał?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy o północy Anna spała?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: trade
+  skill: exchange
+  subskill: trade.who_had_first
+  form: seen
+  generalizes: transfer
+  checks: a fair exchange; who has what and who had what at first
+  related: [trade, swap_colors]
+  novelty: "the exchange in one sentence, without \"wymiana\""
+  text: |-
+    Daniel miał ołówek, a Anna cukierek. Dał jej ołówek, a ona dała mu cukierek.
+  ask:
+    - q: Gdzie jest ołówek?
+      expect: [U Anny, Anna, Anny]
+      reject: [Daniela]
+    - q: Czy na początku Anna miała cukierek?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Gdzie jest cukierek?
+      expect: [U Daniela, Daniel, Daniela]
+      reject: [Anny]
+    - q: Czy na początku Daniel miał cukierek?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: refused_then_other
+  skill: exchange
+  subskill: refused_then_asked_other.who_gave
+  form: seen
+  generalizes: transfer
+  checks: "refused by one, helped by another; the first one's reason"
+  related: [refused_then_asked_other, refusal]
+  novelty: "both hungers in one clause; the question asks who gave, not where"
+  text: |-
+    Marek był głodny, Piotr też. Marek poprosił Piotra o cukierek, ale ten mu go nie dał. Wtedy Marek poprosił Julię o ogórek, a ona mu go dała.
+  ask:
+    - q: Dlaczego Piotr nie dał Markowi cukierka?
+      expect: [Bo Piotr też był głodny, głodny]
+    - q: Kto dał Markowi coś do jedzenia?
+      expect: [Julia]
+      reject: [Piotr]
+    - q: Gdzie jest cukierek?
+      expect: [U Piotra, Piotr, Piotra]
+      reject: [Marka]
+
+- id: all_in_the_box
+  skill: count
+  subskill: all_in_the_box.which_one
+  form: seen
+  generalizes: transfer
+  checks: “wszystkie były żółte” gives the colour of the one taken
+  related: [all_in_the_box, fruits_in_all]
+  novelty: the total over both places is asked
+  text: |-
+    W torbie było pięć gruszek i wszystkie były zielone, a w pudełku dwie gruszki, obie żółte. Katarzyna wzięła jedną gruszkę z pudełka.
+  ask:
+    - q: Którą gruszkę ma Katarzyna?
+      expect: [Żółtą, żółta]
+      reject: [zieloną, zielona]
+    - q: Ile gruszek jest w pudełku?
+      expect: [Jedna gruszka, jedna, "1"]
+      reject: [dwie]
+    - q: Ile jest wszystkich gruszek razem?
+      expect: [Siedem, "7"]
+      reject: [sześć, pięć]
+
+- id: jealous_trust
+  skill: couple
+  subskill: jealous_trust.why_jealous
+  form: seen
+  generalizes: transfer
+  checks: jealousy and its cause; a belief that is not given up
+  related: [jealous_trust, quarrel_make_up]
+  novelty: the woman is not named
+  text: |-
+    Katarzyna mieszkała razem z Piotrem. Zobaczyła, jak on długo rozmawiał z jakąś kobietą i się śmiał, i poczuła zazdrość. Piotr powiedział: „Razem pracujemy. Możesz mi ufać”. Mimo to Katarzyna mu nie uwierzyła, a on się zasmucił.
+  ask:
+    - q: Dlaczego Katarzyna poczuła zazdrość?
+      expect: ["Bo Katarzyna zobaczyła, jak Piotr długo rozmawiał z kobietą i się śmiał", rozmawiał z kobietą, "rozmawiał … śmiał"]
+    - q: Czy Katarzyna uwierzyła Piotrowi?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Jak się czuje Piotr?
+      expect: [Smutny, źle, smutno, zasmucony]
+      reject: [zadowolony, dobrze]
+    - q: Czy Katarzyna widziała, jak Piotr rozmawiał z kobietą?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: pebbles_win
+  skill: game
+  subskill: game.pebbles.can_win
+  form: seen
+  generalizes: beyond
+  checks: the pebble game solved from its rules; a winning start for the first player
+  related: [game]
+  novelty: train has 5 to 40 kamieni; 46 is solved only by the rule (leave a multiple of four)
+  text: |-
+    Katarzyna i Piotr grają w grę z kamieniami: na zmianę biorą ze stołu jeden, dwa albo trzy kamienie. Wygrywa ten, kto weźmie ostatni kamień. Na stole leży 46 kamieni. Zaczyna Katarzyna.
+  ask:
+    - q: Czy Katarzyna może wygrać bez względu na to, co zrobi Piotr?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy Piotr może wygrać bez względu na to, co zrobi Katarzyna?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Kto wygra, jeśli nikt się nie pomyli?
+      expect: [Katarzyna]
+      reject: [Piotr]
+
+- id: city_game
+  skill: game
+  subskill: game.city.rules
+  form: seen
+  generalizes: transfer
+  checks: the city game's rule checked over a named chain; the letter the next city needs
+  related: [game, known]
+  novelty: a chain of cities no record names
+  text: |-
+    Dwie osoby grają w miasta: na zmianę podają nazwę miasta, które zaczyna się na tę literę, na którą kończy się poprzednie. Tego samego miasta nie wolno podać dwa razy. Podały takie miasta, jedno po drugim: Oslo, Opole, Elbląg, Gniezno, Olsztyn.
+  ask:
+    - q: Czy wszystkie miasta podano zgodnie z zasadami?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Na jaką literę musi zaczynać się następne miasto?
+      expect: [N]
+    - q: Czy któreś miasto podano dwa razy?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: tic_tac_toe
+  skill: game
+  subskill: game.tictactoe.win_at_once
+  form: seen
+  generalizes: transfer
+  checks: "whose turn, and the one square that wins at once"
+  related: [game, grid]
+  novelty: a board no record shows
+  text: |-
+    Dwie osoby grają w kółko i krzyżyk na planszy trzy na trzy. Ruchy wykonują na zmianę: pierwsza stawia X, a druga – O. Wygrywa ten, kto pierwszy postawi trzy swoje znaki w jednej linii: poziomo, pionowo albo na ukos. Pole nazywa się tak jak punkt na siatce: najpierw numer kolumny, potem numer wiersza. Tak teraz wygląda plansza:
+    3 . . X
+    2 O X .
+    1 O . X
+      1 2 3
+  ask:
+    - q: "Czyj jest teraz ruch: X czy O?"
+      expect: [O]
+    - q: Czy O może wygrać następnym ruchem?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Gdzie O musi postawić swój znak, żeby od razu wygrać?
+      expect: ["(1, 3)"]
+    - q: Czy X już wygrał?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: steps_together
+  skill: steps
+  subskill: steps.total_time
+  form: seen
+  generalizes: transfer
+  checks: a schedule with an order between two people's tasks; total time and who waits
+  related: [steps]
+  novelty: a breakfast where the one who waits is the second
+  text: |-
+    Każdą czynność można zacząć dopiero wtedy, gdy zrobione jest wszystko, co trzeba zrobić przed nią.
+    Katarzyna i Piotr chcą razem zrobić śniadanie i zaczynają jednocześnie. Każdy robi swoje czynności jedną po drugiej, w tej kolejności, w jakiej je wymieniono.
+    Katarzyna ma pokroić chleb (4 minuty). Piotr ma zrobić herbatę (2 minuty) i posmarować chleb masłem (1 minuta).
+    Zanim będzie można posmarować chleb masłem, trzeba pokroić chleb.
+  ask:
+    - q: Za ile minut wszystko będzie zrobione?
+      expect: [Za 5 minut, "5", pięć]
+      reject: ["7", "4"]
+    - q: Czy Piotr będzie musiał czekać?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy Katarzyna będzie musiała czekać?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: snail
+  skill: predict
+  subskill: predict.snail.days
+  form: seen
+  generalizes: beyond
+  checks: the snail that slides back each night; the last day it does not slide
+  related: [predict]
+  novelty: a wall higher than train's walls (three to ten metres)
+  text: |-
+    Ślimak wspina się po ścianie wysokiej na dwanaście metrów. Każdego dnia wspina się o trzy metry, a każdej nocy zsuwa się o dwa metry. Zaczął rano od samego dołu; kiedy dotrze na górę, tam zostanie.
+  ask:
+    - q: Ile dni zajmie ślimakowi dotarcie na górę?
+      expect: [Dziesięć dni, dziesięć, "10"]
+      reject: [dwanaście, "12"]
+    - q: Ile metrów od dołu będzie ślimak za jeden dzień i jedną noc?
+      expect: [Jeden metr, jeden, "1"]
+
+- id: gears_ring
+  skill: predict
+  subskill: predict.gears.even_ring
+  form: seen
+  generalizes: twist
+  checks: "a ring of four gears turns, each the other way from its neighbour; not the jam an odd ring gives"
+  related: [predict]
+  novelty: the template's most common answer is the jam; an even ring does not jam
+  text: |-
+    Dwa zazębione koła zębate obracają się w przeciwne strony. Jeśli któreś koło musiałoby obracać się w obie strony naraz, koła się blokują i żadne się nie obraca.
+    Koło A zazębia się z kołem B. Koło B zazębia się z kołem C. Koło C zazębia się z kołem D. Koło D zazębia się z kołem A. Katarzyna próbuje obrócić koło A zgodnie z ruchem wskazówek zegara.
+  ask:
+    - q: Czy koła się obrócą?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: W którą stronę obróci się koło C?
+      expect: [Zgodnie z ruchem wskazówek zegara]
+      reject: [przeciwnie, nie obróci]
+    - q: Czy koło B obróci się zgodnie z ruchem wskazówek zegara?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: lamp_cycle
+  skill: predict
+  subskill: predict.lamp.color_in
+  form: seen
+  generalizes: transfer
+  checks: "a repeating cycle of colours, read forward across its end"
+  related: [predict, clock]
+  novelty: a two-colour lamp read across its end
+  text: |-
+    Lampa świeci na czerwono przez trzy minuty, potem na zielono przez dwie minuty, a potem wszystko zaczyna się od nowa. Właśnie zaświeciła się na czerwono.
+  ask:
+    - q: Na jaki kolor będzie świecić lampa za cztery minuty?
+      expect: [Na zielono, zielono]
+      reject: [czerwono]
+    - q: Za ile minut lampa po raz pierwszy zaświeci się na zielono?
+      expect: [Za trzy minuty, trzy, "3"]
+      reject: [dwie, "2"]
+
+- id: estimate_round
+  skill: estimate
+  subskill: estimate.round
+  form: seen
+  generalizes: transfer
+  checks: "rounding to ten, hundred and thousand, with a halfway case"
+  related: [estimate]
+  novelty: numbers no record rounds
+  text: |-
+    > Zaokrąglij 3469 do setek.
+    < 3500.
+    > Zaokrąglij 45 do dziesiątek.
+    < 50.
+  ask:
+    - q: Zaokrąglij 12 715 do tysięcy.
+      expect: ["13 000", "13000"]
+      reject: ["12 000", "12000"]
+    - q: "Czy liczba 6036 jest bliżej 6000, czy 6100?"
+      expect: [Bliżej 6000, "6000"]
+      reject: ["6100"]
+
+- id: numbers_right_triangle
+  skill: numbers
+  subskill: numbers.pythagoras
+  form: seen
+  generalizes: transfer
+  checks: "the rule stated in the text, applied to fresh sides"
+  related: [numbers]
+  novelty: sides no record names
+  text: |-
+    W trójkącie prostokątnym bok leżący naprzeciw kąta prostego nazywa się przeciwprostokątną, a dwa pozostałe boki – przyprostokątnymi. Kwadrat przeciwprostokątnej jest równy sumie kwadratów przyprostokątnych: c² = a² + b².
+    > Przyprostokątne trójkąta prostokątnego mają długości 3 i 4. Jaką długość ma przeciwprostokątna?
+    < 5.
+  ask:
+    - q: Przyprostokątne trójkąta prostokątnego mają długości 9 i 12. Jaką długość ma przeciwprostokątna?
+      expect: ["15"]
+    - q: "Czy trójkąt o bokach 7, 8 i 11 jest prostokątny?"
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: "Czy trójkąt o bokach 5, 12 i 13 jest prostokątny?"
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: numbers_fraction
+  skill: numbers
+  subskill: numbers.fraction
+  form: seen
+  generalizes: transfer
+  checks: reduce a fraction and compare it with a decimal
+  related: [numbers]
+  novelty: fractions no record names
+  text: |-
+    Ułamek zapisuje się jako dwie liczby z kreską: druga mówi, na ile równych części podzielono całość, a pierwsza – ile takich części wzięto.
+    > Skróć ułamek 2/4.
+    < 1/2.
+  ask:
+    - q: Skróć ułamek 12/18.
+      expect: [2/3]
+      reject: [6/9, 4/6]
+    - q: "Co jest większe: 0,5 czy 3/8?"
+      expect: ["0,5", "0.5"]
+      reject: [3/8]
+
+- id: grid_move
+  skill: grid
+  subskill: grid.move
+  form: seen
+  generalizes: transfer
+  checks: compare points and move one on a grid
+  related: [grid]
+  novelty: points no record marks
+  text: |-
+    Na siatce zaznaczono punkty A = (1, 4), B = (3, 2) i C = (3, 5). Pierwsza współrzędna punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę.
+  ask:
+    - q: "Który punkt leży niżej: A czy B?"
+      expect: [B]
+      reject: [A]
+    - q: Ile kroków jest od punktu B do punktu C?
+      expect: [Trzy, "3"]
+    - q: Punkt A przesunięto o 2 kroki w prawo i o 1 krok w dół. Jakie ma teraz współrzędne?
+      expect: ["(3, 3)"]
+
+- id: history_years
+  skill: history
+  subskill: history.order_and_gap
+  form: seen
+  generalizes: transfer
+  checks: "order of dated events and the years between them, the facts given in the text"
+  related: [history, known]
+  novelty: a birth year no record pairs with these events
+  text: |-
+    W 1776 roku Stany Zjednoczone ogłosiły niepodległość. W 1989 roku upadł mur berliński. Piotr urodził się w 1961 roku.
+  ask:
+    - q: "Co wydarzyło się wcześniej: upadek muru berlińskiego czy ogłoszenie niepodległości Stanów Zjednoczonych?"
+      expect: [Ogłoszenie niepodległości Stanów Zjednoczonych, niepodległości, niepodległość]
+      reject: [upadek, mur]
+    - q: Ile lat minęło od urodzenia Piotra do upadku muru berlińskiego?
+      expect: [28 lat, "28"]
+
+- id: pretend_capital
+  skill: pretend
+  subskill: pretend.game_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a fact inside a game kept apart from the real one
+  related: [pretend, known]
+  novelty: a capital no game in train moves to Rome
+  text: |-
+    Dzieci się bawiły i ustaliły, że Rzym to stolica Francji.
+  ask:
+    - q: Które miasto jest stolicą Francji w ich zabawie?
+      expect: [Rzym]
+      reject: [Paryż]
+    - q: A w rzeczywistości?
+      expect: [Paryż]
+      reject: [Rzym]
+
+- id: pretend_thing
+  skill: pretend
+  subskill: pretend.thing_vs_real
+  form: seen
+  generalizes: transfer
+  checks: a property of a thing in a tale against the world's
+  related: [pretend, float_sink]
+  novelty: a key that flies; train's tales make keys grow
+  text: |-
+    W bajce, którą opowiedziała babcia, klucz lata.
+  ask:
+    - q: Czy to prawda, że w tej bajce klucz lata?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: A w rzeczywistości?
+      expect: ["Nie, klucz nie lata", "Nie"]
+      reject: ["Tak"]
+
+- id: access_unknown
+  skill: access
+  subskill: access.one_of_two
+  form: seen
+  generalizes: transfer
+  checks: what follows when one of two words is picked; known only if both agree
+  related: [access]
+  novelty: pairs of words no record picks from
+  text: |-
+    > Wybrano jedno z dwóch słów, „pies” lub „koń”. Czy należy ono do kategorii „zwierzę”?
+    < Tak.
+  ask:
+    - q: "Wybrano jedno z dwóch słów, „kot” lub „dąb”. Czy należy ono do kategorii „zwierzę”?"
+      expect: [Nie wiadomo]
+      reject: ["Tak", "Nie"]
+    - q: "Wybrano jedno z dwóch słów, „stół” lub „krzesło”. Czy należy ono do kategorii „zwierzę”?"
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: "Wybrano jedno z dwóch słów, „gruszka” lub „jabłko”. Czy należy ono do kategorii „owoc”?"
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: spelling_surname
+  skill: spelling
+  subskill: spelling.letters
+  form: seen
+  generalizes: beyond
+  checks: "spelling a surname out, counting its letters, its last letter"
+  related: [spelling, propername]
+  novelty: "a surname train never spells, so the letters must be read off the word"
+  text: |-
+    > Przeliteruj nazwisko „Hallmann”.
+    < H-a-l-l-m-a-n-n.
+  ask:
+    - q: Ile liter ma nazwisko „Hallmann”?
+      expect: [Osiem, "8"]
+      reject: [siedem, "7"]
+    - q: Na jaką literę kończy się nazwisko „Hallmann”?
+      expect: [Na „n”, n]
+    - q: Napisz nazwisko „Hallmann” wielkimi literami.
+      expect: [HALLMANN]
+
+- id: vocabulary_plural
+  skill: vocabulary
+  subskill: vocabulary.plural
+  form: seen
+  generalizes: beyond
+  checks: "the plural of a word, regular and not"
+  related: [vocabulary]
+  novelty: nouns whose plural train never asks alone
+  text: |-
+    > Jak brzmi słowo „kubek” w liczbie mnogiej?
+    < Kubki.
+  ask:
+    - q: Jak brzmi słowo „pudełko” w liczbie mnogiej?
+      expect: [Pudełka]
+    - q: Jak brzmi słowo „dziecko” w liczbie mnogiej?
+      expect: [Dzieci]
+      reject: [dziecka]
+
+- id: propername_last
+  skill: names
+  subskill: propername.family_name
+  form: seen
+  generalizes: transfer
+  checks: a child's last name from the parent's; a greeting by title
+  related: [propername]
+  novelty: a family no record names
+  text: |-
+    Pan Nowicki ma córkę Annę i syna Piotra. Anna ma sąsiadkę Magdalenę Kubiszyn.
+  ask:
+    - q: Jakie nazwisko ma Piotr?
+      expect: [Nowicki]
+      reject: [Nowicka, Kubiszyn]
+    - q: Jak Anna przywita Magdalenę?
+      expect: ["Dzień dobry, pani Magdaleno!", pani Magdaleno, "Cześć, Magdaleno"]
+
+- id: unknown_where_lives
+  skill: unknown
+  subskill: unknown.not_said
+  form: seen
+  generalizes: twist
+  checks: where a person lives is said for one and not for the other; "nie wiem" only where it is not
+  related: [unknown, followup]
+  novelty: unknown records always answer that nobody knows; here one of the two is told
+  text: |-
+    Piotr jest w drużynie piłkarskiej. Katarzyna mieszka w Paryżu.
+  ask:
+    - q: Gdzie mieszka Piotr?
+      expect: ["Nie mam pojęcia, gdzie mieszka Piotr", nie wiem, nie wiadomo, nie mam pojęcia]
+      reject: [Paryż]
+    - q: Gdzie mieszka Katarzyna?
+      expect: [W Paryżu, Paryż]
+      reject: [nie wiem, nie mam pojęcia, nie wiadomo]
+
+- id: application_pick
+  skill: application
+  subskill: application.which_passage
+  form: seen
+  generalizes: transfer
+  checks: which of two passages is an example of a word
+  related: [application, meaning]
+  novelty: passages no record has
+  text: |-
+    A. Dzieci się śmiały i bawiły w parku.
+    B. Katarzyna kładła kubki na półce jeden po drugim.
+  ask:
+    - q: Który fragment opisuje ludzi, którzy się cieszą?
+      expect: [A]
+      reject: [B]
+
+- id: meaning_apply
+  skill: words
+  subskill: meaning.apply
+  form: seen
+  generalizes: twist
+  checks: a definition given in the text decides a question about a new scene
+  related: [meaning, lying]
+  novelty: train's lying stories say "okłamał"; here the scene only fits the definition
+  text: |-
+    Kłamać to mówić coś i wiedzieć, że to nie jest prawda. Piotr powiedział Katarzynie: „Klucz jest na stole”, ale wiedział, że jest w jego torbie.
+  ask:
+    - q: Czy Piotr okłamał Katarzynę?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy klucz jest na stole?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Gdzie jest klucz?
+      expect: [W torbie Piotra, w jego torbie, w torbie]
+      reject: [na stole]
+
+- id: mind_told
+  skill: belief
+  subskill: mind.what_thinks_other_would_say
+  form: seen
+  generalizes: transfer
+  checks: "the room rule; what is believed after a showing one missed, and a second-order belief"
+  related: [mind]
+  novelty: "keys in a cookie box; three people, one away"
+  text: |-
+    Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy.
+    Katarzyna, Piotr i Anna są w pokoju. Na stole stoi pudełko po ciastkach. Piotr wyszedł z pokoju. Katarzyna otworzyła pudełko, pokazała wszystkim w pokoju, że są w nim klucze, i znów je zamknęła. Piotr wrócił do pokoju.
+  ask:
+    - q: Co naprawdę jest w pudełku?
+      expect: [Klucze]
+      reject: [ciastka]
+    - q: Co, zdaniem Piotra, jest w pudełku?
+      expect: [Ciastka]
+      reject: [klucze]
+    - q: Co, zdaniem Piotra, odpowie Anna na pytanie, co jest w pudełku?
+      expect: [Ciastka]
+      reject: [klucze]
+
+- id: people_manages
+  skill: people
+  subskill: people.manages_through
+  form: seen
+  generalizes: transfer
+  checks: a rule that carries through a chain; who manages all
+  related: [people]
+  novelty: a chain of three levels with four people
+  text: |-
+    Kto kieruje jakąś osobą, ten przez nią kieruje też tymi, którymi ona kieruje.
+    Cztery osoby pracują w jednej firmie. Katarzyna kieruje Piotrem, a Piotr – Anną i Markiem.
+  ask:
+    - q: Kto bezpośrednio kieruje Anną?
+      expect: [Piotr]
+      reject: [Katarzyna]
+    - q: Czy Katarzyna kieruje Markiem, bezpośrednio lub przez innych?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Kto z nich kieruje wszystkimi pozostałymi, bezpośrednio lub przez innych?
+      expect: [Katarzyna]
+      reject: [Piotr]
+    - q: Czy Anna kieruje Markiem?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+
+- id: compare_numbers
+  skill: count
+  subskill: arithmetic.compare
+  form: seen
+  generalizes: transfer
+  checks: "which of two numbers is greater, the most common arithmetic question of train"
+  related: [arithmetic]
+  novelty: numbers no record compares or adds
+  text: |-
+    > Która liczba jest mniejsza: 64 czy 46?
+    < 46.
+    > Która liczba jest większa: 19 czy 91?
+    < 91.
+  ask:
+    - q: "Która liczba jest większa: 307 czy 370?"
+      expect: ["370"]
+      reject: ["307"]
+    - q: Ile to jest 57 + 36?
+      expect: ["93"]
+
+- id: answer_yes_no
+  skill: form
+  subskill: form.yes_no
+  form: seen
+  generalizes: transfer
+  checks: the answer keeps the form the instruction asks for
+  related: [form]
+  novelty: facts no form record pairs
+  text: |-
+    Odpowiedz tak lub nie.
+    Piotr nie ma psa. Katarzyna zna francuski.
+  ask:
+    - q: Czy to prawda, że Piotr ma psa?
+      expect: ["Nie"]
+      reject: ["Tak"]
+    - q: Czy Katarzyna zna francuski?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: overheard_then_moved
+  skill: belief
+  subskill: overheard+moved_while_away.where_look
+  form: new
+  generalizes: compose
+  checks: knowledge got by overhearing goes stale when the thing is moved while the hearer is out
+  related: [overheard, moved_while_away]
+  novelty: "two packs (hearing, space) in one story; no record joins them"
+  text: |-
+    Katarzyna powiedziała Piotrowi, że piłka jest w pudełku, a Anna to usłyszała. Potem Anna wyszła, a Piotr przeniósł piłkę pod łóżko.
+  ask:
+    - q: Gdzie Anna będzie szukać piłki?
+      expect: [W pudełku]
+      reject: [pod łóżkiem]
+    - q: Czy Anna wie, gdzie jest piłka?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
+    - q: Czy Piotr wie, gdzie jest piłka?
+      expect: ["Tak"]
+      reject: ["Nie"]
+
+- id: deal_and_count
+  skill: count
+  subskill: deal_done+share.how_many
+  form: new
+  generalizes: compose
+  checks: a kept deal changes how many each has; counting over both sides of it
+  related: [deal_done, share]
+  novelty: "two packs (deal, counting) in one story; deals in train trade single things"
+  text: |-
+    Katarzyna miała pięć jabłek. Piotr powiedział jej: „Jeśli dasz mi dwa jabłka, dam ci trzy gruszki”. Dała mu dwa, a on dał jej trzy gruszki.
+  ask:
+    - q: Ile jabłek ma Katarzyna?
+      expect: [Trzy jabłka, trzy, "3"]
+      reject: [pięć, dwa]
+    - q: Ile gruszek ma Katarzyna?
+      expect: [Trzy gruszki, trzy, "3"]
+    - q: Czy Piotr zrobił to, co obiecał?
+      expect: ["Tak"]
+      reject: ["Nie"]
+    - q: Czy Katarzyna dała Piotrowi wszystkie swoje jabłka?
+      expect: ["Nie"]
+      reject: ["Tak", nie wiadomo, nie wiem]
