@@ -386,6 +386,10 @@ def layout_of(rec: Record, seed: int, epoch: int, layouts: dict[str, float]) -> 
     for name in LAYOUTS:
         at -= layouts.get(name, 0.0)
         if at < 0:
+            # Plain keeps only the question of an access record. A single
+            # exposure must teach its answer too. Charge the actual layout.
+            if name == "plain" and rec.split == "access":
+                return "chat" if layouts.get("chat") and not layouts.get("corpus") else "corpus"
             return name
     return "corpus"
 
@@ -622,7 +626,7 @@ class BookSchedule:
     """
 
     def __init__(self, recs: list[Record], chunks: list[Chunk], cfg: dict, epochs: int,
-                 context: int, seed: int, tok, layouts):
+                 context: int, seed: int, tok, layouts, *, epoch_records=None):
         mode = cfg.get("schedule", "ordered")
         share = float(cfg.get("share", 0.3))
         if mode not in BOOK_SCHEDULES or not 0 <= share <= 0.5:
@@ -632,9 +636,11 @@ class BookSchedule:
         maximum = cfg.get("max_passes", 2)
         self.fixed = cfg.get("fixed_rows", False)
         self.rows, row_targets = [], []
+        replaceable = []
         targets = 0
         for e in range(epochs):
-            _, sizes, order = _epoch_view(recs, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
+            current = epoch_records(e) if epoch_records else recs
+            _, sizes, order = _epoch_view(current, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
             if not order:
                 raise ValueError("books require fitting NSM records for replay")
             targets += int(sizes[order].sum())
@@ -642,6 +648,12 @@ class BookSchedule:
             self.rows.append(count)
             if self.fixed:
                 row_targets.append(np.bincount(indices, weights=sizes[order]).astype(np.int64))
+                if epoch_records:
+                    keep = np.ones(count, dtype=bool)
+                    for j, i in enumerate(order):
+                        if current[i].split == "access":
+                            keep[indices[j]] = False
+                    replaceable.append(keep)
 
         budget = 0 if mode in ("none", "levels") else int(targets * share / (1 if self.fixed else 1 - share))
         drawn = sampled_books(chunks, cfg, budget, seed)
@@ -670,14 +682,21 @@ class BookSchedule:
         self.chunks = [[] for _ in self.rows]
         # Spread passages over the available NSM rows, keeping even a small
         # replay share present throughout the middle of the curriculum.
-        if self.fixed and len(drawn) > n - warm - tail:
+        slots = None
+        available = n - warm - tail
+        if replaceable:
+            slots = np.flatnonzero(np.concatenate(replaceable)[warm:n - tail]) + warm
+            available = len(slots)
+        if self.fixed and len(drawn) > available:
             raise ValueError("not enough replaceable NSM rows for this book schedule")
         e, base = 0, 0
         for i, c in enumerate(drawn):
             if mode == "books_first":
                 before = i if self.fixed else 0
             else:
-                before = warm + (2 * i + 1) * (n - warm - tail) // (2 * len(drawn))
+                before = warm + (2 * i + 1) * available // (2 * len(drawn))
+            if slots is not None:
+                before = int(slots[before - warm])
             while before >= base + self.rows[e]:
                 base += self.rows[e]
                 e += 1

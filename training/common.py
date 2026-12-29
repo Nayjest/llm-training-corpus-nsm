@@ -131,6 +131,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
     run had before decoder versions, which `--resume` still finds."""
     books = book_config(cfg)
     name = cfg["name"]
+    if cfg.get("data", {}).get("access_rotation") is False:
+        name += "-fixed-access"
     if books["enabled"]:
         name += "-" + books["schedule"]
         if minimum := book_min_passes(books):
