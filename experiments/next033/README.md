@@ -35,3 +35,15 @@ the training timer. Run the tests on CPU with
 ```sh
 python -m unittest experiments.next033.test_run experiments.next033.test_speed
 ```
+
+## Inspect the results
+
+The [control](../decoder033/results) stays fixed. The following commands
+rescore the model outputs and render an offline side-by-side comparison
+with filters for size, language, operation and wins or losses. The partial
+view leaves a candidate's mean blank until all three sizes are present.
+
+```sh
+python -m experiments.next033.report --partial
+python -m experiments.next033.explore training/checkpoints/next033.html
+```
