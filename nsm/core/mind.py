@@ -22,7 +22,7 @@ room look: search for the thing (a last event, «Тарас повернувся
 кімнату й почав шукати м'яч») or open the box they have not opened yet;
 and ask whether that one was surprised, or why. The kinds:
 
-- `moved`: two or three people, a thing, five places; the thing put
+- `moved`: two or three people, a thing, eight places; the thing put
   away while all are there, then three to five events.
 - `contents`: two or three people and a box from under one thing that
   holds another («коробка з-під олівців» with buttons in it); someone
@@ -77,9 +77,9 @@ from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("moved", "contents")
-RECORDS = 60              # records of each kind
-THINGS = ("ball", "book", "phone", "wallet", "map")  # no key: a false belief about one is held out (release.HELD_SCENES)
-PLACES = ("drawer", "basket", "bag", "box", "cupboard", "backpack", "suitcase")
+RECORDS = 240             # records of each kind
+THINGS = ("ball", "book", "phone", "wallet", "map", "cup", "umbrella", "hat")  # no key: a false belief about one is held out (release.HELD_SCENES)
+PLACES = ("drawer", "basket", "bag", "box", "cupboard", "backpack", "suitcase", "chest")
 LABELS = ("pencils", "candies", "matches", "cookies")
 INSIDE = ("buttons", "stones", "coins", "shells", "nails")
 EVENTS = ("put", "leave", "back", "move", "tell", "open", "search")
@@ -368,7 +368,10 @@ def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str,
                            for v in (True, False)}, given["look"])
         if look is None:
             continue
-        knows = _pick(rng, {v: [p for p in range(n) if p != look[1] and (belief[p] == actual) == v]
+        # «knows» of anyone, the one asked «look» too: «Де Тарас шукатиме
+        # м'яч? — У шухляді. Чи знає Тарас, де м'яч? — Ні.», the belief and
+        # the world side by side of one person
+        knows = _pick(rng, {v: [p for p in range(n) if (belief[p] == actual) == v]
                             for v in (True, False)}, given["knows"])
         thinks = _pick(rng, {v: [xy for xy, said in nested.items() if (said == belief[xy[1]]) == v]
                              for v in (True, False)}, given["thinks"])

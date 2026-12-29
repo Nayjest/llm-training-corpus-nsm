@@ -105,7 +105,7 @@ from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("detour", "irony")
-RECORDS = 72              # records of each kind: each errand twelve times
+RECORDS = 144             # records of each kind: each errand twenty-four times
 WAYS = 3                  # the ways of a full plan; a short one has SHORT
 SHORT = 2
 # an errand: its ways in the order the plan tries them; a short plan

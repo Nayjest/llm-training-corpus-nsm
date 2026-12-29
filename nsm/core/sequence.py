@@ -54,7 +54,9 @@ from dataclasses import dataclass
 from nsm.core.realize import Language
 
 KINDS = ("numbers", "breaks", "letters", "pattern")
-RECORDS = 60              # records of each kind
+# records of each kind: an alphabet gives letters by a step about 80 ways
+# (English, 26 letters), so they stay at 60
+RECORDS = {"numbers": 240, "breaks": 240, "letters": 60, "pattern": 120}
 FAMILIES = ("add", "sub", "double", "triple", "growing", "squares", "sum2", "alternate")
 SHOWN = {"numbers": 5, "breaks": 6, "letters": 5}
 BELOW = 1000              # every number a record says
@@ -313,14 +315,14 @@ def _pattern(rng: random.Random, given: dict[str, Counter], seen: set) -> Record
 
 
 def _draws(size: int) -> Iterator[Record]:
-    """RECORDS of each kind, no two alike, the families, steps and groups
+    """`RECORDS` of each kind, no two alike, the families, steps and groups
     drawn in turn, and the places changed or asked spread evenly. Letters
     are places in an alphabet of `size` letters: each language's own, so
     the letters near its end are drawn too."""
     for kind in KINDS:
         given = {name: Counter() for name in ("family", "third", "place", "step", "unit")}
         seen: set[tuple] = set()
-        for i in range(RECORDS):
+        for i in range(RECORDS[kind]):
             rng = random.Random(f"sequence:{kind}:{i}")
             r = (_letters(rng, given, seen, size) if kind == "letters"
                  else {"numbers": _numbers, "breaks": _breaks,

@@ -86,8 +86,8 @@ from nsm.core.realize import Language, capitalized, listed
 
 KINDS = ("born", "kin")
 RULES = infer.rules("relation")
-RECORDS = 60              # records of each kind
-SHORT_RECORDS = 60        # records of each short kind
+RECORDS = 150             # records of each kind
+SHORT_RECORDS = 120       # records of each short kind
 RULE = 0.5                # how often a born record says its rule first
 # how often a born record tells two pairs nothing joins: no one of one
 # pair is compared with the other's, so every question across is open

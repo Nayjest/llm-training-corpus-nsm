@@ -1136,6 +1136,9 @@
       phone: {nom: le téléphone, cl: le}
       wallet: {nom: le portefeuille, cl: le}
       map: {nom: la carte, cl: la}
+      cup: {nom: la tasse, cl: la}
+      umbrella: {nom: le parapluie, cl: le}
+      hat: {nom: le bonnet, cl: le}
     places:
       drawer: {into: dans le tiroir, in: dans le tiroir}
       backpack: {into: dans le sac à dos, in: dans le sac à dos}
@@ -1144,6 +1147,7 @@
       bag: {into: dans le sac, in: dans le sac}
       box: {into: dans la boîte, in: dans la boîte}
       cupboard: {into: dans le placard, in: dans le placard}
+      chest: {into: dans le coffre, in: dans le coffre}
     labels:
       pencils: {nom: des crayons, of: de crayons}
       candies: {nom: des bonbons, of: de bonbons}
@@ -3529,13 +3533,13 @@
     # what keeps «est-il vrai que»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:ne|n'|pas|plus|jamais|personne|rien|aucun|aucune|quand|et)\b"
   questions:
-    why: Pourquoi est-ce que {clause} ?
-    where: Où est {theme} ?
-    who: Qui {rest} ?
-    yesno: Est-il vrai que {clause} ?
+    why: ["Pourquoi est-ce que {clause} ?", "Pour quelle raison est-ce que {clause} ?", "Tu sais pourquoi {clause} ?", "Tu peux me dire pourquoi {clause} ?", "Rappelle-moi pourquoi {clause}."]
+    where: ["Où est {theme} ?", "Où est {theme} maintenant ?", "Où se trouve {theme} ?", "Tu sais où est {theme} ?", "Tu peux me dire où est {theme} ?"]
+    who: ["Qui {rest} ?", "Tu sais qui {rest} ?", "Tu peux me dire qui {rest} ?", "Rappelle-moi qui {rest}."]
+    yesno: ["Est-il vrai que {clause} ?", "Est-ce vrai que {clause} ?", "Peut-on dire que {clause} ?", "Dirais-tu que {clause} ?"]
     # half the yes-no questions ask the clause itself: «Est-ce qu'Anne donna une poire à Thomas ?»
     yesno_direct: "Est-ce que {clause} ?"
-    feel: Comment se sent {who} ?
+    feel: ["Comment se sent {who} ?", "Comment se sent {who} maintenant ?", "Tu sais comment se sent {who} ?", "Dis-moi comment se sent {who}."]
     why_feel: Pourquoi est-ce que {who} se sent {how} ?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3550,7 +3554,7 @@
     where_other: "Et l'autre ?"
     # how many the second person has, right after the first: bare, or the user correcting it
     how_many_bare: ["Et {holder:nom} ?", "Non, je voulais dire {holder:nom}."]
-    how_many: Combien de {theme:pl:kind} a {holder:nom} ?
+    how_many: ["Combien de {theme:pl:kind} a {holder:nom} ?", "Combien de {theme:pl:kind} a {holder:nom} maintenant ?", "Tu sais combien de {theme:pl:kind} a {holder:nom} ?", "Tu peux compter combien de {theme:pl:kind} a {holder:nom} ?"]
     how_many_at: Combien de {theme:pl:kind} y a-t-il {place:at} ?
     more: Qui a le plus de {theme:pl:kind}, {holder:nom} ou {other:nom} ?
     which: Qu'est-ce que {holder:nom} a comme {theme:nom:kind} ?
@@ -3561,7 +3565,7 @@
     order: "Qu'est-ce qui s'est passé d'abord : {first} ou {second} ?"
     next: "{clause}. Que s'est-il passé ensuite ?"
     first: Qui avait {theme:obj} au début ?
-    what: "Qu'y a-t-il {place:at} ?"
+    what: ["Qu'y a-t-il {place:at} ?", "Qu'est-ce qu'il y a {place:at} maintenant ?", "Tu sais ce qu'il y a {place:at} ?"]
     greeted: Qui a salué l'autre en premier ?
     # «Qui est la sœur de Jean ? — Marie.»: a question of its own for a kinship
     who_be_sibling: "Qui est {A:the_sibling:agent} de {other:obj} ?"

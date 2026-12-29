@@ -151,3 +151,86 @@
   opening:
     - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
     - {pred: have_n, args: {holder: B, theme: X}, count: [X, B]}
+
+# two or three changes, by one person or by several: the count asked
+# is that of every step together, the result of each step unsaid as
+# often as any obvious one (realize.OMIT_RATE)
+# 9 − 3 − 2: gave some away, then ate some of the rest
+- scenario: give_then_eat
+  needs: [give_n, eat_n]
+  people: [A, B]
+  things: {X: [food, countable]}
+  numbers: {N: [3, 10], M: [1, N-2], E: [1, N-M-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+    - {action: eat_n, agent: A, patient: X, amount: E, link: then}
+
+# 9 − 2 − 3: ate some, then gave some of the rest away
+- scenario: eat_then_give
+  needs: [eat_n, give_n]
+  people: [A, B]
+  things: {X: [food, countable]}
+  numbers: {N: [3, 10], E: [1, N-2], M: [1, N-E-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: eat_n, agent: A, patient: X, amount: E}
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M, link: then}
+
+# 4 + 3 − 5: found more, then gave some away
+- scenario: found_then_give
+  needs: [find_more_n, give_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [1, 8], M: [1, 9-N], K: [1, N+M-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: find_more_n, agent: A, patient: X, amount: M}
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: K, link: then}
+
+# one gave to another, who passed some on: 6 − 4 on one side, 2 + 4 − 3 on the next
+- scenario: pass_on
+  needs: [give_more_n, give_n]
+  people: [A, B, C]
+  things: {X: countable}
+  numbers: {K: [2, 9], M: [1, K-1], N: [1, 9-M], L: [1, N+M-1]}
+  start: [[count, X, A, N], [count, X, B, K]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: B, theme: X}, count: [X, B]}
+  steps:
+    - {action: give_more_n, agent: B, recipient: A, patient: X, amount: M}
+    - {action: give_n, agent: A, recipient: C, patient: X, amount: L, link: then}
+
+# a gift, and some of it given back: 7 − 4 + 1 and 4 − 1
+- scenario: give_back_some
+  needs: [give_n, give_more_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [3, 10], M: [2, N-1], K: [1, M-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+    - {action: give_more_n, agent: B, recipient: A, patient: X, amount: K, link: then}
+
+# three changes: two gifts and some eaten, 10 − 2 − 3 − 1
+- scenario: two_gifts_then_eat
+  needs: [give_n, eat_n]
+  people: [A, B, C]
+  things: {X: [food, countable]}
+  numbers: {N: [4, 10], M: [1, N-3], K: [1, N-M-2], E: [1, N-M-K-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+    - {action: give_n, agent: A, recipient: C, patient: X, amount: K, link: then}
+    - {action: eat_n, agent: A, patient: X, amount: E, link: then}
