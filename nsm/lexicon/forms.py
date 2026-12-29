@@ -113,16 +113,27 @@ def uk_key(pos: str, tag: str) -> str | None:
 
 def preferred(key: str, variants: list[str], paradigm: dict[str, list[str]], animate: bool) -> str:
     """The form a key is said by: VESUM's first, but «-ому» for «-ім»
-    («великому», not «великім»), and an animate noun's accusative plural
-    like its genitive («бачу китів»)."""
+    («великому», not «великім»), a thing's locative in «-у» or «-і», not
+    «-ові» («на шляху», not «на шляхові»), a reflexive verb's «-ся», not
+    «-сь» («здавався»), and an animate noun's accusative plural like its
+    genitive («бачу китів»)."""
     if key.endswith(".loc"):
         for v in variants:
             if v.endswith("ому"):
                 return v
+        if not animate and key == "sg.loc":       # «шляхові», but «дереві» is right
+            nom = (paradigm.get("sg.nom") or [""])[0]
+            plain = [v for v in variants if not (v.endswith("ові") and v[:-3] == nom)]
+            if plain:
+                return plain[0]
     if animate and key == "pl.acc":
         gen = paradigm.get("pl.gen", [])
         for v in variants:
             if v in gen:
+                return v
+    if variants[0].endswith("сь"):
+        for v in variants:
+            if v.endswith("ся"):
                 return v
     return variants[0]
 
@@ -188,6 +199,10 @@ def english(lemma: str, pos: str, record: dict) -> dict[str, str]:
             pl = record["plural"]
         elif lemma in IRREGULAR_PLURAL:
             pl = IRREGULAR_PLURAL[lemma]
+        elif lemma.endswith("man") and lemma not in ("human", "german", "roman"):
+            pl = lemma[:-3] + "men"                 # "gentlemen", "workmen"
+        elif lemma.endswith("is") and len(lemma) > 4:
+            pl = lemma[:-2] + "es"                  # "axes", "bases", "analyses"
         elif lemma.endswith("y") and lemma[-2:-1] not in "aeiou":
             pl = lemma[:-1] + "ies"
         elif lemma.endswith(("s", "sh", "ch", "x", "z")):
@@ -242,20 +257,25 @@ DE_ENDINGS = {
 }
 
 
-def german_adjective(base: str) -> dict[str, str]:
-    """A German adjective's endings after no article, «der» and «ein»."""
-    stem = base
-    if base == "hoch":
-        stem = "hoh"
-    elif base.endswith("el"):
-        stem = base[:-2] + "l"
-    elif base.endswith(("auer", "euer")):
-        stem = base[:-2] + "r"
+def german_adjective(base: str, stem: str = "", fixed: bool = False) -> dict[str, str]:
+    """A German adjective's endings after no article, «der» and «ein»: on
+    the stem a source gives («nächst» of «nächster»), «bös» of «böse»;
+    none on a word that takes none («genug»)."""
+    if not stem:
+        stem = base
+        if base == "hoch":
+            stem = "hoh"
+        elif base.endswith("el"):
+            stem = base[:-2] + "l"
+        elif base.endswith(("auer", "euer")):
+            stem = base[:-2] + "r"
+        elif base.endswith("e"):
+            stem = base[:-1]
     forms = {"base": base}
     for decl, table in DE_ENDINGS.items():
         for klass, ends in table.items():
             for case, end in zip(("nom", "acc", "dat", "gen"), ends):
-                forms[f"{klass}.{decl}.{case}"] = stem + end
+                forms[f"{klass}.{decl}.{case}"] = base if fixed else stem + end
     return forms
 
 
@@ -284,7 +304,7 @@ def from_source(code: str, pos: str, r: dict) -> dict | None:
         if code == "pl":
             return {"forms": polish_adjective(lemma)}
         if code == "de":
-            return {"forms": german_adjective(lemma)}
+            return {"forms": german_adjective(lemma, r.get("stem", ""), bool(r.get("indeclinable")))}
         values = split(r.get("a", ""))
         if len(values) != 4:
             return None
@@ -302,6 +322,7 @@ def from_source(code: str, pos: str, r: dict) -> dict | None:
 
 
 ARTICLES = {"es": {"m": "los", "f": "las"}, "fr": {"m": "les", "f": "les"}}
+DEFINITE = {"es": {"m": "el", "f": "la"}, "fr": {"m": "le", "f": "la"}}
 INDEFINITE = {"es": {"m": "un", "f": "una"}, "fr": {"m": "un", "f": "une"},
               "de": {"m": "ein", "f": "eine", "n": "ein"}}
 
@@ -310,16 +331,30 @@ def what_about(code: str, lemma: str, found: dict) -> dict:
     """How the meaning records ask of a noun: «Що таке {what}?», «Розкажи
     про {about}», as the language's hand-written cards give them."""
     forms, gender = found["forms"], found.get("gender", "")
-    if code == "en":
+    if code == "en":       # "What is heat?", not "What is a heat?"
+        if found.get("mass"):
+            return {"what": lemma, "about": lemma}
         return {"what": article(lemma), "about": forms["pl"]}
     if code == "uk":
         return {"what": lemma, "about": forms.get("pl.acc", lemma)}
     if code == "pl":
         return {"what": lemma, "about": forms.get("pl.loc") or forms.get("sg.loc", lemma)}
-    if code == "de":
+    mass = found.get("mass")
+    if code == "de":       # «Was ist Eisen?»
+        if mass:
+            return {"what": lemma, "about": lemma}
         return {"what": f"{INDEFINITE['de'].get(gender, 'ein')} {lemma}",
                 "about": forms.get("pl.nom", lemma)}
-    return {"what": f"{INDEFINITE[code].get(gender, 'un')} {lemma}",
+    # «¿Qué es el hierro?», «un alma»; «Qu'est-ce que l'acier ?»
+    stressed = code == "es" and gender == "f" and stressed_a(lemma)
+    if mass:
+        if code == "fr":
+            the = "l'" if lemma[:1].lower() in "aeiouhéèêàâîôûœ" else DEFINITE["fr"].get(gender, "le") + " "
+        else:
+            the = ("el" if stressed else DEFINITE[code].get(gender, "el")) + " "
+        return {"what": the + lemma, "about": the + lemma}
+    a = "un" if stressed else INDEFINITE[code].get(gender, "un")
+    return {"what": f"{a} {lemma}",
             "about": f"{ARTICLES[code].get(gender, 'los')} {forms.get('pl', lemma)}"}
 
 
@@ -347,7 +382,7 @@ def mass(code: str, lemma: str, forms: dict[str, str], id_: str = "") -> bool:
 
 
 # "a unit", "a European", "a one-way", "an hour": a vowel letter, a consonant sound
-CONSONANT_SOUND = ("uni", "use", "usu", "uti", "ura", "uro", "eu", "one")
+CONSONANT_SOUND = ("uni", "use", "usa", "usu", "uti", "ura", "uro", "eu", "one")
 VOWEL_SOUND = ("hour", "honest", "honor", "honour", "heir")
 
 
@@ -449,8 +484,11 @@ def build(code: str, folder=None) -> list[str]:
             record["animate"] = True
         if found["forms"]:       # an empty map would swallow the records after it
             record["forms"] = found["forms"]
-        if pos == "noun" and (
-                r.get("mass") or mass(code, lemma, found["forms"], id_)):
+            if r.get("in") and code != "en":     # where things of a kind are: «на фермах»
+                record["forms"]["in"] = r["in"]
+        # `mass: false` in a source keeps a noun the books seldom write in
+        # the plural countable: "a course", "an origin"
+        if pos == "noun" and r.get("mass", mass(code, lemma, found["forms"], id_)):
             record["mass"] = True
         if code == "en" and "noun" in parts and found["forms"]:
             # a noun with its article, and as said of things of its kind or
@@ -458,8 +496,11 @@ def build(code: str, folder=None) -> list[str]:
             sg = found["forms"]["sg"]
             plain = record.get("mass") or id_ in PRIMES
             matter = (senses[id_].area if sense else areas.get(id_)) == "matter"
-            record["forms"]["a.sg"] = sg if plain else article(sg)
+            record["forms"]["a.sg"] = sg if plain or sg.startswith("the ") else article(sg)
             record["forms"]["bare"] = sg if plain or matter else found["forms"]["pl"]
+            # where things of a kind are: "in rivers", "in water", or as a
+            # source says it: "in the sea", "on farms"
+            record["forms"]["in"] = r.get("in") or f"in {record['forms']['bare']}"
         if code == "es" and "noun" in parts and found.get("gender") == "f" and stressed_a(lemma):
             record["forms"].update({"el.f.sg": "el", "un.f.sg": "un"})
         if code == "en" and "adj" in parts and found["forms"]:
@@ -470,7 +511,7 @@ def build(code: str, folder=None) -> list[str]:
                 continue
             record["lines"] = list(r["lines"])
         if sense and pos == "noun":
-            record.update(what_about(code, lemma, found))
+            record.update(what_about(code, lemma, {**found, "mass": record.get("mass")}))
             if record.get("what", "").lower() in asked:      # «un papel» is the card role's
                 del record["what"]
         if sense and pos == "verb" and code == "en":

@@ -76,6 +76,7 @@ class Sense:
     relations: tuple[tuple[str, str], ...] = ()   # (key, sense) in the order of RELATIONS
     shape: tuple[str, str] = ("", "")             # a shape of SHAPES and what it names
     nsm: tuple[str, ...] = ()                     # NSM English lines, braces kept
+    by: str = ""                                  # a verb: `something` where things do it
 
     @property
     def head(self) -> bool:
@@ -119,7 +120,8 @@ def network() -> dict[str, Sense]:
         rels = tuple((k, str(r[k])) for k in RELATIONS[pos] if k in r)
         shape = next(((k, str(r[k])) for k in SHAPES[pos] if k in r), ("", ""))
         found[r["id"]] = Sense(r["id"], pos, r.get("area", ""), str(r.get("is", "")),
-                               str(r.get("trait", "")), rels, shape, tuple(r.get("nsm") or ()))
+                               str(r.get("trait", "")), rels, shape, tuple(r.get("nsm") or ()),
+                               str(r.get("by", "")))
     return found
 
 
@@ -304,16 +306,29 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
         trait = word_of(code, sense.trait) if sense.trait else None
         if head == "kind" and trait:
             first = pick(t["head"]["trait"], "before" if trait.before else "after")
+        elif not trait and rels and isinstance(t["head"][head], dict) and rels[0][0] in t["head"][head]:
+            # a head that says its first relation with it: "someone who
+            # reads", not "someone. This someone reads"
+            (rel, roles["X"]), *rels = rels
+            first = t["head"][head][rel]
         else:
             node = t["head"][head]
             keys = (("before",) if trait and trait.before else ()) + (("trait",) if trait else ())
             first = pick(node, *keys)
         out = [fill(code, first, roles)]
+        own = words(code).get(sense.id)
+        genus = words(code).get(sense.genus) if head == "kind" else None
         for rel, arg in rels:
             other = words(code).get(arg)
-            keys = (("mass_arg",) if other is not None and other.mass else ()) + (head,)
+            # "people make it from wood", not "things of this kind", of
+            # paper; «піску», not «пісків»: a mass noun's singular; «їжу
+            # цього виду», not «їжі», of a genus with no plural
+            keys = ((("mass",) if own is not None and own.mass else ())
+                    + (("mass_arg",) if other is not None and other.mass else ())
+                    + (("mass_genus",) if genus is not None and genus.mass else ())
+                    + (("in_form",) if other is not None and "in" in dict(other.forms) else ()) + (head,))
             node = t["lines"][rel]
-            while isinstance(node, dict):          # «піску», not «пісків»: a mass noun's singular
+            while isinstance(node, dict):
                 node = pick(node, *keys)
             out.append(fill(code, node, {**roles, "X": arg}))
         return tuple(out)
@@ -321,6 +336,8 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
         rels = dict(sense.relations)
         how = "how" if "how" in rels else "what" if "what" in rels else "none"
         group = t["head"][sense.genus] if sense.head else t["kind"]
+        if sense.by and sense.by in group:         # «щось повільно тече», not «хтось»
+            group = group[sense.by]
         return (fill(code, pick(group, how), {**roles, "X": rels.get(how, "")}),)
     raise Missing(f"{sense.id}: a {sense.pos} with no shape")
 
@@ -405,6 +422,9 @@ def problems(code: str, only: frozenset[str] | None = None) -> list[str]:
     for s in network().values():
         english = said("en", s)
         if english is None or (only is not None and s.id not in only):
+            continue
+        if s.id not in words(code):        # left out of the language, never said
+            found.append(f"{s.id}: {code}: no word for {s.id}")
             continue
         try:
             mine = lines_of(code, s)

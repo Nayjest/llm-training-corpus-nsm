@@ -1,5 +1,5 @@
 - {id: proportion, lemma: proporcja, gender: f, n: "proporcja, proporcji, proporcji, proporcję, proporcją, proporcji | proporcje, proporcji, proporcjom, proporcje, proporcjami, proporcjach", lines: ["jak duża jest część czegoś, kiedy ludzie {porównują:compare} ją z {całością:whole}"]}
-- {id: axis, lemma: oś, gender: f, n: "oś, osi, osi, oś, osią, osi | osie, osi, osiom, osie, osiami, osiach", lines: ["{linia:line} w środku czegoś; kiedy ta rzecz się {obraca:revolve}, wszystkie jej części ruszają się {wokół:around} tej {linii:line}"]}
+- {id: axis, lemma: oś, gender: f, n: "oś, osi, osi, oś, osią, osi | osie, osi, osiom, osie, osiami, osiach", mass: false, lines: ["{linia:line} w środku czegoś; kiedy ta rzecz się {obraca:revolve}, wszystkie jej części ruszają się {wokół:around} tej {linii:line}"]}
 - {id: ago, drop: "Polish says temu, an exponent of the prime BEFORE"}
 - {id: fail, lemma: ponosić porażkę, v: "ponosić porażkę, ponosi porażkę, ponoszą porażkę", lines: ["ktoś {próbuje:try} coś zrobić i to nie dzieje się tak, jak ta osoba chciała"]}
 - {id: philosopher, lemma: filozof, gender: m1, n: "filozof, filozofa, filozofowi, filozofa, filozofem, filozofie | filozofowie, filozofów, filozofom, filozofów, filozofami, filozofach", lines: ["ktoś, kto myśli i {pisze:write} o {filozofii:philosophy}"]}
@@ -14,7 +14,7 @@
 - {id: constant, lemma: niezmienny, lines: ["coś jest takie, jeśli jest takie samo przez cały czas, nie takie w jednym czasie, a inne w innym czasie"]}
 - {id: hardly, lemma: ledwo, lines: ["{tylko:only} bardzo mało, bardzo blisko niczego"]}
 - {id: distant, lemma: odległy, lines: ["coś jest takie, jeśli jest daleko od kogoś albo od jakiegoś miejsca"]}
-- {id: equally, lemma: równo}
+- {id: equally, lemma: jednakowo, lines: ["tyle samo, co inne, w ten sam sposób"]}
 - {id: acre, lemma: akr, gender: m3, n: "akr, akra, akrowi, akr, akrem, akrze | akry, akrów, akrom, akry, akrami, akrach", lines: ["{jednostka:unit}, której ludzie {używają:instrument}, kiedy {mierzą:measure}, jak duże jest {pole:field} albo inna {ziemia:land}"]}
 - {id: tend, lemma: skłaniać się, v: "skłaniać się, skłania się, skłaniają się", lines: ["ktoś albo coś robi coś w jakiś jeden sposób {częściej:often} niż w jakiś inny sposób"]}
 - {id: superior, lemma: nadrzędny, lines: ["ktoś albo coś jest takie, jeśli jest nad innymi: bardziej {ważne:important} albo dobre na więcej sposobów niż inne"]}
@@ -22,7 +22,7 @@
 - {id: consequence, lemma: konsekwencja, gender: f, n: "konsekwencja, konsekwencji, konsekwencji, konsekwencję, konsekwencją, konsekwencji | konsekwencje, konsekwencji, konsekwencjom, konsekwencje, konsekwencjami, konsekwencjach", lines: ["coś, co się dzieje, bo ktoś wcześniej coś zrobił, {często:often} coś złego"]}
 - {id: race, lemma: wyścig, gender: m3, n: "wyścig, wyścigu, wyścigowi, wyścig, wyścigiem, wyścigu | wyścigi, wyścigów, wyścigom, wyścigi, wyścigami, wyścigach", lines: ["jacyś ludzie w tym samym czasie {biegną:run} albo ruszają się do jednego miejsca; wszyscy chcą być tam przed innymi"]}
 - {id: remark, lemma: komentarz, gender: m3, n: "komentarz, komentarza, komentarzowi, komentarz, komentarzem, komentarzu | komentarze, komentarzy, komentarzom, komentarze, komentarzami, komentarzach", lines: ["kilka słów, które ktoś mówi o czymś"]}
-- {id: finger, lemma: palec, gender: m3, n: "palec, palca, palcowi, palec, palcem, palcu | palce, palców, palcom, palce, palcami, palcach"}
+- {id: finger, lemma: palec, gender: m3, n: "palec, palca, palcowi, palec, palcem, palcu | palce, palców, palcom, palce, palcami, palcach", lines: ["jedna z {długich:long}, {cienkich:thin} części na {końcu:end} {dłoni:hand}"]}
 - {id: spread, lemma: rozprzestrzeniać się, v: "rozprzestrzeniać się, rozprzestrzenia się, rozprzestrzeniają się", lines: ["coś było w jednym miejscu; po jakimś czasie jest w wielu miejscach {wokół:around} niego"]}
 - {id: note, lemma: notatka, gender: f, n: "notatka, notatki, notatce, notatkę, notatką, notatce | notatki, notatek, notatkom, notatki, notatkami, notatkach", lines: ["kilka słów, które ktoś {pisze:write}, bo chce coś {pamiętać:remember} albo chce, żeby ktoś inny to wiedział"]}
 - {id: flow, lemma: płynąć, v: "płynąć, płynie, płyną", lines: ["coś takiego jak {woda:water} albo {powietrze:air} przez jakiś czas rusza się z jednego miejsca do innego miejsca i nie {przestaje:stop}"]}
@@ -30,27 +30,27 @@
 - {id: relate, lemma: opowiadać, v: "opowiadać, opowiada, opowiadają", lines: ["ktoś {mówi:tell} komuś innemu o rzeczach, które się stały"]}
 - {id: operate, lemma: obsługiwać, v: "obsługiwać, obsługuje, obsługują", lines: ["ktoś robi coś z {maszyną:machine}, żeby robiła to, czego ta osoba chce"]}
 - {id: hydrogen, lemma: wodór, gender: m3, n: "wodór, wodoru, wodorowi, wodór, wodorem, wodorze | ", lines: ["{gaz:gas} jakiegoś rodzaju; żaden inny {gaz:gas} nie jest {mniej:less} {ciężki:heavy} niż on; jest częścią {wody:water}"]}
-- {id: attract, lemma: przyciągać, v: "przyciągać, przyciąga, przyciągają", lines: ["coś robi coś innej rzeczy, nie dotyka tej innej rzeczy; dlatego ta inna rzecz rusza się {w stronę:toward} tego"]}
-- {id: success, lemma: sukces, gender: m3, n: "sukces, sukcesu, sukcesowi, sukces, sukcesem, sukcesie | sukcesy, sukcesów, sukcesom, sukcesy, sukcesami, sukcesach"}
+- {id: attract, lemma: przyciągać, v: "przyciągać, przyciąga, przyciągają", lines: ["coś robi coś innej rzeczy i nie dotyka tej innej rzeczy; dlatego ta inna rzecz rusza się {w jego stronę:toward}"]}
+- {id: success, lemma: sukces, gender: m3, n: "sukces, sukcesu, sukcesowi, sukces, sukcesem, sukcesie | sukcesy, sukcesów, sukcesom, sukcesy, sukcesami, sukcesach", mass: false}
 - {id: assume, lemma: przypuszczać, v: "przypuszczać, przypuszcza, przypuszczają", lines: ["ktoś myśli, że coś jest prawdą; ta osoba nie wie, czy to jest prawda", "ta osoba myśli o innych rzeczach, {jakby:as_if} to była prawda"]}
 - {id: finish, lemma: kończyć, v: "kończyć, kończy, kończą", lines: ["ktoś przez jakiś czas coś robił; teraz ta osoba robi {ostatnią:last} część tego i potem nie ma nic więcej do robienia"]}
-- {id: source, lemma: źródło, gender: n, n: "źródło, źródła, źródłu, źródło, źródłem, źródle | źródła, źródeł, źródłom, źródła, źródłami, źródłach", lines: ["to, z czego coś jest: jakieś miejsce albo jakaś rzecz"]}
+- {id: source, lemma: źródło, gender: n, n: "źródło, źródła, źródłu, źródło, źródłem, źródle | źródła, źródeł, źródłom, źródła, źródłami, źródłach", lines: ["miejsce albo rzecz, z których coś jest"]}
 - {id: repeat, lemma: powtarzać, v: "powtarzać, powtarza, powtarzają", lines: ["ktoś {znowu:again} mówi albo robi coś tak samo jak wcześniej"]}
 - {id: save, lemma: ratować, v: "ratować, ratuje, ratują", lines: ["komuś może się stać coś złego; ktoś inny coś robi i dlatego to się nie stanie"]}
 - {id: bit, lemma: kawałeczek, gender: m3, n: "kawałeczek, kawałeczka, kawałeczkowi, kawałeczek, kawałeczkiem, kawałeczku | kawałeczki, kawałeczków, kawałeczkom, kawałeczki, kawałeczkami, kawałeczkach"}
 - {id: somewhat, lemma: nieco, lines: ["trochę, nie bardzo dużo"]}
-- {id: acquire, lemma: nabywać, v: "nabywać, nabywa, nabywają", lines: ["ktoś po jakimś czasie {dostaje:get} coś, bo coś dla tego zrobił"]}
+- {id: acquire, lemma: nabywać, v: "nabywać, nabywa, nabywają", lines: ["ktoś po jakimś czasie {dostaje:get} coś, bo zrobił coś, żeby tak się stało"]}
 - {id: stream, lemma: strumień, gender: m3, n: "strumień, strumienia, strumieniowi, strumień, strumieniem, strumieniu | strumienie, strumieni, strumieniom, strumienie, strumieniami, strumieniach"}
 - {id: rapid, lemma: błyskawiczny}
-- {id: chance, lemma: traf, gender: m3, n: "traf, trafu, trafowi, traf, trafem, trafie | trafy, trafów, trafom, trafy, trafami, trafach", lines: ["coś się dzieje, a nikt nie robił nic, bo chciał, żeby to się stało", "wcześniej ludzie nie mogli wiedzieć, że to się stanie"]}
-- {id: wear, lemma: nosić, v: "nosić, nosi, noszą", lines: ["ktoś {ma:have} na swoim ciele {ubranie:clothes} albo inne rzeczy"]}
+- {id: chance, lemma: traf, gender: m3, n: "traf, trafu, trafowi, traf, trafem, trafie | trafy, trafów, trafom, trafy, trafami, trafach", lines: ["coś się dzieje, a nikt nie zrobił nic po to, żeby to się stało", "wcześniej ludzie nie mogli wiedzieć, że to się stanie"]}
+- {id: wear, lemma: nosić, v: "nosić, nosi, noszą", lines: ["ktoś {ma:have} na sobie {ubranie:clothes} albo inne rzeczy"]}
 - {id: easy, lemma: łatwy, lines: ["coś jest takie, jeśli ktoś może to zrobić i ta osoba nie {musi:need} dużo robić, żeby to zrobić"]}
 - {id: mention, lemma: wspominać, v: "wspominać, wspomina, wspominają", lines: ["ktoś mówi kilka słów o czymś; ta osoba nie mówi o tym dużo"]}
-- {id: wild, lemma: dziki, lines: ["{zwierzę:animal} albo {roślina:plant} jest takie, jeśli żyje w {przyrodzie:nature} i ludzie go nie {trzymają:keep}"]}
+- {id: wild, lemma: dziki, lines: ["{zwierzęta:animal} albo {rośliny:plant} są takie, jeśli żyją w {przyrodzie:nature} i ludzie ich nie {trzymają:keep}"]}
 - {id: window, lemma: okno, gender: n, n: "okno, okna, oknu, okno, oknem, oknie | okna, okien, oknom, okna, oknami, oknach"}
 - {id: gain, lemma: zyskiwać, v: "zyskiwać, zyskuje, zyskują", lines: ["ktoś {dostaje:get} więcej czegoś, niż wcześniej {miał:have}"]}
 - {id: speed, lemma: prędkość, gender: f, n: "prędkość, prędkości, prędkości, prędkość, prędkością, prędkości | prędkości, prędkości, prędkościom, prędkości, prędkościami, prędkościach"}
-- {id: reduce, lemma: redukować, v: "redukować, redukuje, redukują", lines: ["ktoś coś robi z czymś; potem jest tego {mniej:less} albo jest mniejsze niż wcześniej"]}
+- {id: reduce, lemma: redukować, v: "redukować, redukuje, redukują", lines: ["ktoś coś robi z czymś; potem jest tego {mniej:less} albo to jest mniejsze niż wcześniej"]}
 - {id: trouble, lemma: kłopot, gender: m3, n: "kłopot, kłopotu, kłopotowi, kłopot, kłopotem, kłopocie | kłopoty, kłopotów, kłopotom, kłopoty, kłopotami, kłopotach", lines: ["coś złego, co się komuś dzieje; dlatego ta osoba nie może robić tego, co chce, albo czuje coś złego"]}
 - {id: passage, lemma: fragment, gender: m3, n: "fragment, fragmentu, fragmentowi, fragment, fragmentem, fragmencie | fragmenty, fragmentów, fragmentom, fragmenty, fragmentami, fragmentach", lines: ["część {książki:book} albo czegoś, co ktoś {napisał:write}: kilka {zdań:sentence}, jedno po drugim"]}
 - {id: coast, lemma: wybrzeże, gender: n, n: "wybrzeże, wybrzeża, wybrzeżu, wybrzeże, wybrzeżem, wybrzeżu | wybrzeża, wybrzeży, wybrzeżom, wybrzeża, wybrzeżami, wybrzeżach", lines: ["ta część {lądu:land}, która jest blisko {morza:sea}"]}
@@ -60,7 +60,7 @@
 - {id: rich, lemma: bogaty, lines: ["ktoś jest taki, jeśli {ma:have} bardzo dużo {pieniędzy:money} albo wiele rzeczy"]}
 - {id: tropical, lemma: tropikalny, lines: ["coś jest takie, jeśli jest w tych miejscach {świata:world}, gdzie przez cały {rok:year} jest bardzo {gorąco:hot}"]}
 - {id: trade, lemma: handel, gender: m3, n: "handel, handlu, handlowi, handel, handlem, handlu | ", lines: ["ludzie {sprzedają:sell} rzeczy innym ludziom i {kupują:buy} od nich rzeczy"]}
-- {id: handle, lemma: rączka, gender: f, n: "rączka, rączki, rączce, rączkę, rączką, rączce | rączki, rączek, rączkom, rączki, rączkami, rączkach"}
+- {id: handle, lemma: rączka, gender: f, n: "rączka, rączki, rączce, rączkę, rączką, rączce | rączki, rączek, rączkom, rączki, rączkami, rączkach", lines: ["część {narzędzia:tool}, {drzwi:door}, {kubka:cup} albo innej rzeczy; ludzie {trzymają:hold} tę rzecz za tę część"]}
 - {id: guide, lemma: oprowadzać, v: "oprowadzać, oprowadza, oprowadzają", lines: ["ktoś {pokazuje:show} komuś innemu, gdzie {iść:go} albo co robić, i {idzie:go} z tą osobą"]}
 - {id: strength, lemma: siła, gender: f, n: "siła, siły, sile, siłę, siłą, sile | siły, sił, siłom, siły, siłami, siłach"}
 - {id: bright, lemma: jasny, lines: ["coś jest takie, jeśli jest bardzo dużo {światła:light} od tego albo na tym"]}

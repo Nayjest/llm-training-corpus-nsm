@@ -4,14 +4,14 @@
 - {id: back, lemma: "de vuelta", lines: ["al lugar donde alguien o algo estaba antes"]}
 - {id: figure, lemma: figura, gender: f, n: "figura | figuras"}
 - {id: large, drop: "«grande» is the prime big"}
-- {id: magnet, lemma: imán, gender: m, n: "imán | imanes", lines: ["un tipo de cosa de {metal}", "cuando cosas de {hierro:iron} están cerca de él, se mueven hacia él"]}
+- {id: magnet, lemma: imán, gender: m, n: "imán | imanes", lines: ["un tipo de cosa de {metal}", "cuando hay cosas de {hierro:iron} cerca de él, se mueven hacia él"]}
 - {id: piece, lemma: trozo, gender: m, n: "trozo | trozos", lines: ["una parte de algo que ahora no está con las otras partes"]}
 - {id: cut, lemma: cortar, v: "cortar, corta, cortan", lines: ["alguien le hace algo a algo con una cosa {delgada:thin} y {dura:hard}", "por eso, ahora una parte de eso no está con las otras partes"]}
-- {id: mile, lemma: milla, gender: f, n: "milla | millas"}
+- {id: mile, lemma: milla, gender: f, n: "milla | millas", lines: ["una {unidad:unit} que la gente de algunos {países:country} {usa:instrument} cuando dice lo lejos que está un lugar de otro"]}
 - {id: subject, lemma: tema, gender: m, n: "tema | temas", lines: ["algo en lo que alguien piensa, sobre lo que dice algo o sobre lo que {escribe:write}"]}
 - {id: manner, lemma: modo, gender: m, n: "modo | modos", lines: ["la manera en que alguien hace algo"]}
 - {id: result, drop: "«resultado» is the word of the card outcome, «efecto» of effect"}
-- {id: act, lemma: actuar, v: "actuar, actúa, actúan", lines: ["alguien hace algo de alguna manera en algún momento, otras personas pueden verlo"]}
+- {id: act, lemma: actuar, v: "actuar, actúa, actúan", lines: ["alguien hace algo de alguna manera, y otras personas pueden verlo"]}
 - {id: pole, lemma: poste, gender: m, n: "poste | postes"}
 - {id: purpose, lemma: propósito, gender: m, n: "propósito | propósitos", lines: ["lo que alguien quiere que pase cuando esta persona hace algo"]}
 - {id: plate, lemma: placa, gender: f, n: "placa | placas"}
@@ -24,7 +24,7 @@
 - {id: rise, lemma: subir, v: "subir, sube, suben"}
 - {id: human, lemma: humano, a: "humano, humana, humanos, humanas", lines: ["de personas o como las personas, no de {animales:animal}"]}
 - {id: iron, lemma: hierro, gender: m, n: "hierro | hierros"}
-- {id: course, lemma: trayectoria, gender: f, n: "trayectoria | trayectorias", lines: ["la manera en que algo se mueve durante algún tiempo: todos los lugares donde está, uno después de otro"]}
+- {id: course, lemma: trayectoria, gender: f, mass: false, n: "trayectoria | trayectorias", lines: ["la manera en que algo se mueve durante algún tiempo: todos los lugares donde está, uno después de otro"]}
 - {id: necessary, lemma: necesario, a: "necesario, necesaria, necesarios, necesarias", lines: ["alguien lo {necesita:need}; si no está, algo no puede pasar"]}
 - {id: needle, lemma: aguja, gender: f, n: "aguja | agujas", lines: ["una cosa pequeña de {metal}, muy {delgada:thin}; un {extremo:end} de ella es muy {afilado:sharp}"]}
 - {id: close, lemma: cerrar, v: "cerrar, cierra, cierran", lines: ["alguien mueve una {puerta:door} o algo como eso", "después de esto, nada puede moverse hacia dentro de un lugar ni hacia fuera de él"]}
@@ -35,7 +35,7 @@
 - {id: relation, lemma: relación, gender: f, n: "relación | relaciones", lines: ["lo que una cosa o persona es para otra; cómo están dos cosas una con otra"]}
 - {id: several, lemma: varios, a: "varios, varias, varios, varias", lines: ["más de dos, no muchos"]}
 - {id: character, lemma: carácter, gender: m, n: "carácter | caracteres", lines: ["cómo es alguien: cómo piensa esta persona, cómo siente y cómo hace las cosas"]}
-- {id: screw, lemma: tornillo, gender: m, n: "tornillo | tornillos"}
+- {id: screw, lemma: tornillo, gender: m, n: "tornillo | tornillos", lines: ["una cosa pequeña de {metal}, como un {clavo:nail}", "cuando la gente lo {gira:revolve}, se mueve hacia dentro de la {madera:wood} o de otra cosa y {sostiene:hold} dos cosas {juntas:together}"]}
 - {id: receive, lemma: recibir, v: "recibir, recibe, reciben"}
 - {id: single, lemma: único, a: "único, única, únicos, únicas", lines: ["uno, no dos ni más"]}
 - {id: build, lemma: construir, v: "construir, construye, construyen", lines: ["alguien {hace:make} algo grande con muchas partes, como una {casa:house} o un {muro:wall}"]}
@@ -43,7 +43,7 @@
 - {id: regard, drop: "«considerar» is the word of the card consider"}
 - {id: opinion, drop: "«opinión» is the word of the card view"}
 - {id: lever, lemma: palanca, gender: f, n: "palanca | palancas"}
-- {id: inch, lemma: pulgada, gender: f, n: "pulgada | pulgadas"}
+- {id: inch, lemma: pulgada, gender: f, n: "pulgada | pulgadas", lines: ["una {unidad:unit} pequeña que la gente de algunos {países:country} {usa:instrument} cuando dice lo {largo:long} que es algo"]}
 - {id: unit, lemma: unidad, gender: f, n: "unidad | unidades", lines: ["una {cantidad:amount} de un tipo; la gente la {usa:instrument} cuando {mide:measure} cuánto hay de algo"]}
 - {id: next, lemma: siguiente, a: "siguiente, siguiente, siguientes, siguientes", lines: ["el que está después de este, antes de todos los otros"]}
 - {id: social, lemma: social, a: "social, social, sociales, sociales", lines: ["sobre cómo vive la gente con otras personas en una {sociedad:society}"]}
@@ -57,26 +57,26 @@
 - {id: allow, drop: "«permitir» is the word of the card enable, «dejar» of leave"}
 - {id: mark, lemma: marca, gender: f, n: "marca | marcas", lines: ["algo pequeño en una {superficie:surface} que la gente puede ver; antes no estaba allí"]}
 - {id: magnetic, lemma: magnético, a: "magnético, magnética, magnéticos, magnéticas", lines: ["como un {imán:magnet}: las cosas de {hierro:iron} se mueven hacia él cuando están cerca de él"]}
-- {id: species, lemma: especie, gender: f, n: "especie | especies", lines: ["un tipo de cosas que viven, como un tipo de {animal} o de {planta:plant}"]}
+- {id: species, lemma: especie, gender: f, mass: false, n: "especie | especies", lines: ["un tipo de cosas que viven, como un tipo de {animal} o de {planta:plant}"]}
 - {id: station, drop: "«estación» is the word of the card season"}
-- {id: chapter, lemma: capítulo, gender: m, n: "capítulo | capítulos"}
+- {id: chapter, lemma: capítulo, gender: m, n: "capítulo | capítulos", lines: ["una de las partes grandes de un {libro:book}; {a menudo:often} {tiene:have} su {número:number} o su {nombre:name}"]}
 - {id: various, lemma: diverso, a: "diverso, diversa, diversos, diversas", lines: ["de muchos tipos {diferentes:different}"]}
-- {id: top, lemma: "parte de arriba", gender: f, n: "parte de arriba | partes de arriba"}
+- {id: top, lemma: "parte de arriba", gender: f, n: "parte de arriba | partes de arriba", lines: ["la parte de algo que está encima de todas sus otras partes"]}
 - {id: return, lemma: regresar, v: "regresar, regresa, regresan"}
-- {id: boat, lemma: barca, gender: f, n: "barca | barcas", lines: ["una cosa que la gente {fabrica:make}; {flota:float} en el {agua:water}, y la gente puede moverse sobre el {agua:water} en ella"]}
+- {id: boat, lemma: embarcación, gender: f, n: "embarcación | embarcaciones", lines: ["una cosa que la gente {fabrica:make}; {flota:float} en el {agua:water}, y la gente puede moverse sobre el {agua:water} en ella"]}
 - {id: account, lemma: relato, gender: m, n: "relato | relatos", lines: ["palabras que alguien dice o {escribe:write} sobre algo que pasó, una cosa después de otra"]}
 - {id: watch, drop: "Spanish says «mirar» (the card look), «ver» (the prime see) or «observar» (observe)"}
 - {id: forecast, lemma: pronóstico, gender: m, n: "pronóstico | pronósticos", lines: ["lo que alguien dice que pasará después de algún tiempo, como el {tiempo:weather} que hará"]}
 - {id: send, lemma: enviar, v: "enviar, envía, envían", lines: ["alguien quiere que algo esté en otro lugar, o con alguien que está lejos de esta persona", "esta persona hace algo; por eso, esta cosa se mueve hacia allí"]}
-- {id: arm, lemma: brazo, gender: m, n: "brazo | brazos", lines: ["una de dos partes {largas:long} del cuerpo de alguien, encima de las {piernas:leg}; en ella hay una {mano:hand}"]}
+- {id: arm, lemma: brazo, gender: m, n: "brazo | brazos", lines: ["una de las dos partes {largas:long} del cuerpo de alguien, encima de las {piernas:leg}; en ella hay una {mano:hand}"]}
 - {id: wish, lemma: desear, v: "desear, desea, desean", lines: ["alguien quiere que pase algo; puede ser que no pueda pasar"]}
 - {id: similar, lemma: similar, a: "similar, similar, similares, similares", lines: ["como otra cosa de algunas maneras, no igual a ella"]}
 - {id: cross, lemma: cruzar, v: "cruzar, cruza, cruzan", lines: ["alguien se mueve de un lado de algo, como una {carretera:road} o un {río:river}, al otro lado"]}
-- {id: extend, lemma: extenderse, v: "extenderse, se extiende, se extienden", lines: ["algo {largo:long} es así: un {extremo:end} de esto está en un lugar, el otro {extremo:end} está en otro lugar lejos de él"]}
+- {id: extend, lemma: extenderse, v: "extenderse, se extiende, se extienden", lines: ["algo {largo:long} es así: uno de sus {extremos:end} está en un lugar, el otro {extremo:end} está en otro lugar lejos de él"]}
 - {id: log, lemma: leño, gender: m, n: "leño | leños", lines: ["un {trozo:piece} grande y {grueso:thick} de un {árbol:tree}; alguien lo {cortó:cut} del {árbol:tree}"]}
-- {id: cylinder, lemma: cilindro, gender: m, n: "cilindro | cilindros", lines: ["algo {largo:long} y {redondo:round} de un tipo; sus dos {extremos:end} son {círculos:circle} {planos:flat}"]}
+- {id: cylinder, lemma: cilindro, gender: m, n: "cilindro | cilindros", lines: ["un tipo de cosa {larga:long} y {redonda:round}; sus dos {extremos:end} son {círculos:circle} {planos:flat}"]}
 - {id: material, lemma: material, gender: m, n: "material | materiales", lines: ["algo con lo que la gente {fabrica:make} cosas, como {madera:wood}, {metal} o {piedra:stone}"]}
-- {id: element, lemma: elemento, gender: m, n: "elemento | elementos", lines: ["{sustancia:stuff} de un tipo, como el {hierro:iron}, el {cobre:copper} o el {oxígeno:oxygen}", "ninguna parte de ella es {sustancia:stuff} de otro tipo"]}
+- {id: element, lemma: elemento, gender: m, n: "elemento | elementos", lines: ["un tipo de {sustancia:stuff}, como el {hierro:iron}, el {cobre:copper} o el {oxígeno:oxygen}", "ninguna parte de ella es {sustancia:stuff} de otro tipo"]}
 - {id: complete, lemma: completo, a: "completo, completa, completos, completas", lines: ["todas sus partes están allí, o no hay nada más que hacer"]}
 - {id: cover, lemma: cubrir, v: "cubrir, cubre, cubren", lines: ["alguien {pone:put} algo encima de otra cosa", "después de esto, la gente no puede ver esta otra cosa ni tocarla"]}
 - {id: contact, lemma: contacto, gender: m, n: "contacto | contactos", lines: ["cuando dos cosas se tocan"]}
@@ -101,7 +101,7 @@
 - {id: doubt, lemma: duda, gender: f, n: "duda | dudas", lines: ["alguien piensa que puede ser que algo no sea verdad; esta persona no lo sabe"]}
 - {id: easily, lemma: fácilmente}
 - {id: heart, lemma: corazón, gender: m, n: "corazón | corazones", lines: ["una parte dentro del cuerpo de alguien; mueve la {sangre:blood} a todas las otras partes del cuerpo"]}
-- {id: really, lemma: realmente, lines: ["es verdad; no es algo que la gente {solamente:only} dice o piensa"]}
+- {id: really, lemma: realmente, lines: ["es verdad; no es {solamente:only} algo que la gente dice o piensa"]}
 - {id: fit, lemma: caber, v: "caber, cabe, caben", lines: ["algo puede estar en un lugar o sobre algo porque no es más grande ni más pequeño que este lugar"]}
 - {id: ordinary, lemma: común, a: "común, común, comunes, comunes", lines: ["como {la mayoría:most} de las otras cosas del mismo tipo, no {diferente:different}"]}
 - {id: instance, drop: "Spanish says «caso» (the card case) or «ejemplo» (example)"}
@@ -124,11 +124,11 @@
 - {id: member, lemma: miembro, gender: m, n: "miembro | miembros", lines: ["alguien que es una de las personas de un {grupo:group}, de una {organización:organization} o de una {familia:family}"]}
 - {id: raise, lemma: levantar, v: "levantar, levanta, levantan"}
 - {id: rate, lemma: ritmo, gender: m, n: "ritmo | ritmos", lines: ["cuánto pasa o se mueve algo en una {unidad:unit} de tiempo"]}
-- {id: burn, lemma: quemar, v: "quemar, quema, queman", lines: ["algo está en un {fuego:fire}; {da:give} {calor:heat} y {luz:light}, y después de algún tiempo hay poco de esto"]}
+- {id: burn, lemma: arder, v: "arder, arde, arden", lines: ["algo está en un {fuego:fire}; {da:give} {calor:heat} y {luz:light}, y después de algún tiempo hay poco de esto"]}
 - {id: strike, drop: "«pegar» is the word of beat, «golpear» of hit"}
-- {id: real, lemma: real, a: "real, real, reales, reales", lines: ["hay algo así; no es algo que alguien {solamente:only} piensa"]}
+- {id: real, lemma: real, a: "real, real, reales, reales", lines: ["hay algo así; no es {solamente:only} algo que alguien piensa"]}
 - {id: attention, lemma: atención, gender: f, n: "atención | atenciones", lines: ["cuando alguien piensa en una cosa durante algún tiempo y {solamente:only} la ve o la oye"]}
-- {id: art, lemma: arte, gender: m, n: "arte | artes", lines: ["cosas que la gente {hace:make} porque quiere que otras personas sientan algo cuando las ven o las oyen, como {dibujos:picture} y {canciones:song}"]}
+- {id: art, lemma: arte, gender: m, mass: true, n: "arte | artes", lines: ["cosas que la gente {hace:make} porque quiere que otras personas sientan algo cuando las ven o las oyen, como {dibujos:picture} y {canciones:song}"]}
 - {id: mode, lemma: modalidad, gender: f, n: "modalidad | modalidades", lines: ["una de las maneras como algo puede ser o puede pasar"]}
 - {id: hole, lemma: agujero, gender: m, n: "agujero | agujeros", lines: ["un lugar {vacío:empty} en algo o en la {tierra:ground}"]}
 - {id: portion, lemma: porción, gender: f, n: "porción | porciones", lines: ["un poco de algo, no todo"]}
@@ -137,14 +137,14 @@
 - {id: mass, lemma: masa, gender: f, n: "masa | masas", lines: ["mucho de algo en un lugar, como una cosa"]}
 - {id: establish, lemma: establecer, v: "establecer, establece, establecen", lines: ["alguien {hace:make} algo como una {organización:organization} o una {regla:rule}", "después de esto, está allí durante mucho tiempo"]}
 - {id: occur, lemma: ocurrir, v: "ocurrir, ocurre, ocurren"}
-- {id: enter, lemma: entrar, v: "entrar, entra, entran", lines: ["alguien se mueve a un lugar; después de esto, esta persona está dentro de él"]}
-- {id: movement, lemma: movimiento, gender: m, n: "movimiento | movimientos", lines: ["una vez cuando alguien o algo se mueve"]}
+- {id: enter, lemma: entrar, v: "entrar, entra, entran", lines: ["alguien se mueve hacia dentro de un lugar; después de esto, esta persona está dentro de él"]}
+- {id: movement, lemma: movimiento, gender: m, n: "movimiento | movimientos", lines: ["una vez en que alguien o algo se mueve"]}
 - {id: tube, lemma: tubo, gender: m, n: "tubo | tubos"}
 - {id: employ, lemma: emplear, v: "emplear, emplea, emplean", lines: ["alguien le {da:give} {trabajo:work} a otra persona y le {paga:pay} por eso"]}
 - {id: possess, lemma: poseer, v: "poseer, posee, poseen"}
 - {id: determine, lemma: determinar, v: "determinar, determina, determinan", lines: ["alguien piensa y hace cosas durante algún tiempo; después de esto, esta persona sabe lo que es verdad sobre algo"]}
 - {id: include, lemma: incluir, v: "incluir, incluye, incluyen", lines: ["algo {tiene:have} otra cosa como una de sus partes"]}
-- {id: chemical, lemma: químico, a: "químico, química, químicos, químicas", lines: ["sobre de qué {sustancias:stuff} son las cosas, y qué pasa cuando tipos de {sustancia:stuff} están unos con otros"]}
+- {id: chemical, lemma: químico, a: "químico, química, químicos, químicas", lines: ["sobre qué {sustancias:stuff} hay en las cosas, y lo que pasa cuando una {sustancia:stuff} está con otra"]}
 - {id: middle, lemma: medio, gender: m, n: "medio | medios", lines: ["la parte de algo {entre:between} sus dos {extremos:end} o sus lados, lejos de ellos"]}
 - {id: prevent, lemma: impedir, v: "impedir, impide, impiden", lines: ["alguien hace algo; por eso, algo no pasa"]}
 - {id: fill, lemma: llenar, v: "llenar, llena, llenan"}

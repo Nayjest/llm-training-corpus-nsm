@@ -29,23 +29,24 @@
     # a preposition and the article after it as one word: «im Korb»,
     # «ins Zimmer», «am Fenster», «zum Laden», «zur Nachbarin», «vom
     # Tisch», «beim Nachbarn»; never in a relative clause, which follows
-    # a comma: «das Haus, in dem er wohnt»
-    - ["(?<!, )\b([Ii])n dem\b", "\1m"]
-    - ["(?<!, )\b([Ii])n das\b", "\1ns"]
-    - ["(?<!, )\b([Aa])n dem\b", "\1m"]
-    - ["(?<!, )\b([Aa])n das\b", "\1ns"]
-    - ["(?<!, )\b([Zz])u dem\b", "\1um"]
-    - ["(?<!, )\b([Zz])u der\b", "\1ur"]
-    - ["(?<!, )\b([Vv])on dem\b", "\1om"]
-    - ["(?<!, )\b([Bb])ei dem\b", "\1eim"]
+    # a comma: «das Haus, in dem er wohnt», nor a pronoun before one: «von
+    # dem, was er sagt»
+    - ["(?<!, )\b([Ii])n dem\b(?!,)", "\1m"]
+    - ["(?<!, )\b([Ii])n das\b(?!,)", "\1ns"]
+    - ["(?<!, )\b([Aa])n dem\b(?!,)", "\1m"]
+    - ["(?<!, )\b([Aa])n das\b(?!,)", "\1ns"]
+    - ["(?<!, )\b([Zz])u dem\b(?!,)", "\1um"]
+    - ["(?<!, )\b([Zz])u der\b(?!,)", "\1ur"]
+    - ["(?<!, )\b([Vv])on dem\b(?!,)", "\1om"]
+    - ["(?<!, )\b([Bb])ei dem\b(?!,)", "\1eim"]
     # two verbs in the Perfekt share one auxiliary: «Sie hat ihm das Geld
     # gegeben und sich entschuldigt», «…, weil sie gelächelt und gesagt
     # hat: „Ja“», not «hat … und hat», «gelächelt hat und gesagt hat»
     - ["\b(hat|ist|haben|sind)\b([^,.!?:;„“]*) (und|oder) \1 ", "\1\2 \3 "]
     - ["\b(hat|ist|haben|sind) und ([^,.!?:;„“]+? )\1(?=[,.!?:;“]|$)", "und \2\1"]
     # a clause with «kein…» says no «nicht» too: «Er fand keinen Ball»,
-    # not «Er fand keinen Ball nicht»
-    - ["\b(kein(?:e[nmrs]?)?\b[^,.;:!?»“]*?) nicht\b", "\1"]
+    # not «Er fand keinen Ball nicht»; up to «und», «oder», «aber» only
+    - ["\b(kein(?:e[nmrs]?)?\b(?:(?! und | oder | aber )[^,.;:!?»“])*?) nicht\b", "\1"]
     # after a fronted «wenn» clause the verb comes before «ich»: «Wenn
     # der Laden zu ist, leihe ich mir welche bei der Nachbarin»
     - ["([Ww]enn [^,.!?„“]+, )ich (\w+)", "\1\2 ich"]
@@ -3911,8 +3912,7 @@
   followup:
     who: ["Wer {p}?", "Wer von ihnen {p}?", "Und wer {p}?"]
     and: ["Und {name}?", "Und was ist mit {dat}?"]
-    else: ["Wer noch?", "Und wer noch?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["Wer noch?", "Und wer noch?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Nein, ich meinte {name}.", "Nein, ich habe nach {dat} gefragt.", "Entschuldigung, ich wollte nach {dat} fragen.", "Ach, ich meinte {name}."]
     again: ["Sonst noch jemand?", "Noch jemand?"]
     nobody_else: Sonst niemand.
@@ -4819,17 +4819,17 @@
       head:
         kind: "{ein:@G.sg.nom} {G:sg.nom} von einer Art"
         trait: "{ein:@G.sg.nom} {A:@G.sg.ein.nom} {G:sg.nom} von einer Art"
-        someone: {trait: "eine {A:f.ein.nom} Person", any: "jemand"}
+        someone: {trait: "eine {A:f.ein.nom} Person", does: "jemand, der {X:3sg.sub}", any: "jemand"}
         something: {trait: "etwas von einer Art, das {A:base} ist", any: "etwas von einer Art"}
         place: {trait: "ein {A:m.ein.nom} Ort von einer Art", any: "ein Ort von einer Art"}
         part: {trait: "ein {A:m.ein.nom} Teil {der:@X.sg.gen} {X:sg.gen}", any: "ein Teil {der:@X.sg.gen} {X:sg.gen}"}
         time: "eine Zeit von einer Art"
       lines:
-        lives: {kind: "{G:pl.nom} dieser Art leben in {der:@X.sg.dat} {X:sg.dat}", any: "solche Menschen leben in {der:@X.sg.dat} {X:sg.dat}"}
-        in: {place: {mass_arg: "an solchen Orten gibt es sehr viel {X:sg.acc}", any: "an solchen Orten gibt es sehr viele {X:pl.acc}"}, kind: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche {G:pl.acc}", someone: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Menschen", any: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Dinge"}
+        lives: {in_form: {kind: "{G:pl.nom} dieser Art leben {X:in}", any: "solche Menschen leben {X:in}"}, kind: "{G:pl.nom} dieser Art leben in {der:@X.sg.dat} {X:sg.dat}", any: "solche Menschen leben in {der:@X.sg.dat} {X:sg.dat}"}
+        in: {place: {mass_arg: "an solchen Orten gibt es sehr viel {X:sg.acc}", any: "an solchen Orten gibt es sehr viele {X:pl.acc}"}, mass: "in {der:@X.sg.dat} {X:sg.dat} gibt es viel davon", kind: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche {G:pl.acc}", someone: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Menschen", any: "in {der:@X.sg.dat} {X:sg.dat} gibt es viele solche Dinge"}
         of: "in {it:@G.sg.dat} gibt es sehr viele {X:pl.acc}"
-        from: "Menschen {make:3pl} solche Dinge aus {X:sg.dat}"
-        for: "Menschen {instrument:3pl} solche Dinge, wenn sie {X:inf} wollen"
+        from: {mass: {mass_arg: "Menschen können es aus {X:sg.dat} {make:inf}", any: "Menschen können es aus {X:pl.dat} {make:inf}"}, mass_genus: {mass_arg: "Menschen können {G:sg.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:sg.acc} dieser Art aus {X:pl.dat} {make:inf}"}, kind: {mass_arg: "Menschen können {G:pl.acc} dieser Art aus {X:sg.dat} {make:inf}", any: "Menschen können {G:pl.acc} dieser Art aus {X:pl.dat} {make:inf}"}, any: {mass_arg: "Menschen können solche Dinge aus {X:sg.dat} {make:inf}", any: "Menschen können solche Dinge aus {X:pl.dat} {make:inf}"}}
+        for: {mass: "Menschen {instrument:3pl} es, wenn sie {X:inf} wollen", mass_genus: "Menschen {instrument:3pl} {G:sg.acc} dieser Art, wenn sie {X:inf} wollen", kind: "Menschen {instrument:3pl} {G:pl.acc} dieser Art, wenn sie {X:inf} wollen", any: "Menschen {instrument:3pl} solche Dinge, wenn sie {X:inf} wollen"}
         does: {someone: "diese Person {X:3sg}", kind: "{G:pl.nom} dieser Art können {X:inf}", any: "es kann {X:inf}"}
         where: "an solchen Orten {X:3pl} Menschen"
         has: {kind: "{X:pl.nom} sind Teile {der:@G.pl.gen} {G:pl.gen} dieser Art", someone: "{X:pl.nom} sind Teile des Körpers dieser Person", any: "{X:pl.nom} sind Teile solcher Dinge"}
@@ -4840,7 +4840,7 @@
     verb:
       head:
         do: {none: "jemand tut etwas", how: "jemand tut etwas {X:base}", what: "jemand tut etwas mit {X:pl.dat}"}
-        move: {none: "jemand bewegt sich", how: "jemand bewegt sich {X:base}", what: "jemand bewegt {X:pl.acc}"}
+        move: {none: "jemand oder etwas bewegt sich", how: "jemand oder etwas bewegt sich {X:base}", what: "jemand bewegt {X:pl.acc}"}
         say: {none: "jemand sagt etwas", how: "jemand sagt etwas {X:base}", what: "jemand sagt {X:pl.dat} etwas"}
         see: {none: "jemand sieht etwas", how: "jemand sieht etwas {X:base}", what: "jemand sieht {X:pl.acc}"}
         hear: {none: "jemand hört etwas", how: "jemand hört etwas {X:base}", what: "jemand hört {X:pl.acc}"}
@@ -4852,7 +4852,7 @@
         live: {none: "jemand lebt", how: "jemand lebt {X:base}", what: "jemand lebt in {der:@X.sg.dat} {X:sg.dat}"}
         die: {none: "jemand stirbt", how: "jemand stirbt {X:base}"}
         touch: {none: "jemand berührt etwas", how: "jemand berührt etwas {X:base}", what: "jemand berührt {X:pl.acc}"}
-      kind: {none: "jemand {G:3sg}", how: "jemand {G:3sg} {X:base}", what: "jemand {G:3sg} {X:pl.acc}"}
+      kind: {something: {none: "etwas {G:3sg}", how: "etwas {G:3sg} {X:base}"}, none: "jemand {G:3sg}", how: "jemand {G:3sg} {X:base}", what: "jemand {G:3sg} {X:pl.acc}"}
       make: "jemand tut etwas mit etwas, deshalb ist es danach {X:base}"
       become: "nach einiger Zeit ist etwas {X:base}, vorher war es nicht so"
       same: "{X:inf}"
@@ -4876,16 +4876,24 @@
         any: {say: "{W:sg.nom} ist {ein:@G.sg.nom} {G:sg.nom}.", ask: "Ist {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
       trait: {say: "{der:@W.sg.nom} {W:sg.nom} ist {ein:@G.sg.nom} {A:@G.sg.ein.nom} {G:sg.nom}.", ask: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
       any: {say: "{der:@W.sg.nom} {W:sg.nom} ist {ein:@G.sg.nom} {G:sg.nom}.", ask: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@G.sg.nom} {G:sg.nom} oder {ein:@O.sg.nom} {O:sg.nom}?", ask_other: "Ist {der:@W.sg.nom} {W:sg.nom} {ein:@O.sg.nom} {O:sg.nom} oder {ein:@G.sg.nom} {G:sg.nom}?", answer: "{ein:@G.sg.nom} {G:sg.nom}."}
-    lives: {say: "{W:pl.nom} leben in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo leben {W:pl.nom}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
+    lives:
+      in_form: {say: "{W:pl.nom} leben {X:in}.", ask: "Wo leben {W:pl.nom}?", answer: "{X:in}."}
+      any: {say: "{W:pl.nom} leben in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo leben {W:pl.nom}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
     in:
-      place: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viele {X:pl.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viele {X:pl.acc}."}
+      place:
+        mass_arg: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viel {X:sg.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viel {X:sg.acc}."}
+        any: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viele {X:pl.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viele {X:pl.acc}."}
       any: {say: "Viele {W:pl.acc} gibt es in {der:@X.sg.dat} {X:sg.dat}.", ask: "Wo gibt es viele {W:pl.acc}?", answer: "In {der:@X.sg.dat} {X:sg.dat}."}
     of:
       part: {say: "{der:@W.sg.nom} {W:sg.nom} ist ein Teil {der:@X.sg.gen} {X:sg.gen}.", ask: "Wovon ist {der:@W.sg.nom} {W:sg.nom} ein Teil?", answer: "Von {der:@X.sg.dat} {X:sg.dat}."}
       any: {say: "In {ein:@W.sg.dat} {W:sg.dat} gibt es viele {X:pl.acc}.", ask: "Was gibt es in {ein:@W.sg.dat} {W:sg.dat}?", answer: "Viele {X:pl.acc}."}
     from:
-      mass: {say: "{W:sg.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:sg.dat}."}
-      any: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
+      mass:
+        mass_arg: {say: "{W:sg.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:sg.dat}."}
+        any: {say: "{W:sg.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:sg.acc}?", answer: "Aus {X:pl.dat}."}
+      any:
+        mass_arg: {say: "{W:pl.acc} macht man aus {X:sg.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:sg.dat}."}
+        any: {say: "{W:pl.acc} macht man aus {X:pl.dat}.", ask: "Woraus macht man {W:pl.acc}?", answer: "Aus {X:pl.dat}."}
     for:
       mass: {say: "Mit {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {W:sg.dat} tun?", answer: "{X:inf}."}
       any: {say: "Mit {ein:@W.sg.dat} {W:sg.dat} kann man {X:inf}.", ask: "Was kann man mit {ein:@W.sg.dat} {W:sg.dat} tun?", answer: "{X:inf}."}

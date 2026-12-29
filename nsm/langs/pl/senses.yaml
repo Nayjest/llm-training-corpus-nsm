@@ -60,7 +60,7 @@
     3sg: wydaje się
     3pl: wydają się
     3sg.sub: wydaje się
-  lines: ["kiedy ludzie coś widzą albo słyszą o tym, myślą, że to jest takie", może to nie jest takie]
+  lines: ["kiedy ludzie coś widzą albo słyszą o tym, myślą, że to jest takie", może takie nie jest]
 - id: back
   word: z powrotem
   forms:
@@ -207,55 +207,9 @@
     pl.acc: mile
     pl.ins: milami
     pl.loc: milach
+  lines: ["{jednostka:unit}, której ludzie w niektórych {krajach:country} {używają:instrument}, kiedy mówią, jak daleko jedno miejsce jest od drugiego"]
   what: mila
   about: milach
-- id: unit
-  word: jednostka miary
-  gender: f
-  forms:
-    sg.nom: jednostka miary
-    sg.gen: jednostki miary
-    sg.dat: jednostce miary
-    sg.acc: jednostkę miary
-    sg.ins: jednostką miary
-    sg.loc: jednostce miary
-    pl.nom: jednostki miary
-    pl.gen: jednostek miary
-    pl.dat: jednostkom miary
-    pl.acc: jednostki miary
-    pl.ins: jednostkami miary
-    pl.loc: jednostkach miary
-  lines: ["{ilość:amount} jakiegoś rodzaju; ludzie {używają:instrument} jej, kiedy {mierzą:measure}, ile czegoś jest"]
-  what: jednostka miary
-  about: jednostkach miary
-- id: long
-  word: długi
-  forms:
-    m.nom: długi
-    f.nom: długa
-    n.nom: długie
-    pl.nom: długie
-    m.gen: długiego
-    f.gen: długiej
-    n.gen: długiego
-    m.dat: długiemu
-    f.dat: długiej
-    n.dat: długiemu
-    m.acc: długi
-    f.acc: długą
-    n.acc: długie
-    m.ins: długim
-    f.ins: długą
-    n.ins: długim
-    m.loc: długim
-    f.loc: długiej
-    n.loc: długim
-    pl.gen: długich
-    pl.dat: długim
-    pl.acc: długie
-    pl.ins: długimi
-    pl.loc: długich
-    base: długi
 - id: subject
   word: temat
   gender: m3
@@ -301,25 +255,25 @@
     3sg: postępuje
     3pl: postępują
     3sg.sub: postępuje
-  lines: ["ktoś w jakiś sposób coś robi w jakimś czasie, inni ludzie mogą to widzieć"]
+  lines: [ktoś w jakiś sposób coś robi i inni ludzie mogą to widzieć]
 - id: pole
-  word: słup
-  gender: m3
+  word: tyczka
+  gender: f
   forms:
-    sg.nom: słup
-    sg.gen: słupa
-    sg.dat: słupowi
-    sg.acc: słup
-    sg.ins: słupem
-    sg.loc: słupie
-    pl.nom: słupy
-    pl.gen: słupów
-    pl.dat: słupom
-    pl.acc: słupy
-    pl.ins: słupami
-    pl.loc: słupach
-  what: słup
-  about: słupach
+    sg.nom: tyczka
+    sg.gen: tyczki
+    sg.dat: tyczce
+    sg.acc: tyczkę
+    sg.ins: tyczką
+    sg.loc: tyczce
+    pl.nom: tyczki
+    pl.gen: tyczek
+    pl.dat: tyczkom
+    pl.acc: tyczki
+    pl.ins: tyczkami
+    pl.loc: tyczkach
+  what: tyczka
+  about: tyczkach
 - id: stick
   word: kij
   gender: m3
@@ -338,6 +292,34 @@
     pl.loc: kijach
   what: kij
   about: kijach
+- id: long
+  word: długi
+  forms:
+    m.nom: długi
+    f.nom: długa
+    n.nom: długie
+    pl.nom: długie
+    m.gen: długiego
+    f.gen: długiej
+    n.gen: długiego
+    m.dat: długiemu
+    f.dat: długiej
+    n.dat: długiemu
+    m.acc: długi
+    f.acc: długą
+    n.acc: długie
+    m.ins: długim
+    f.ins: długą
+    n.ins: długim
+    m.loc: długim
+    f.loc: długiej
+    n.loc: długim
+    pl.gen: długich
+    pl.dat: długim
+    pl.acc: długie
+    pl.ins: długimi
+    pl.loc: długich
+    base: długi
 - id: plate
   word: blacha
   gender: f
@@ -400,6 +382,7 @@
     pl.acc: metale
     pl.ins: metalami
     pl.loc: metalach
+  mass: true
 - id: land
   word: ląd
   gender: m3
@@ -525,7 +508,7 @@
     pl.ins: ludzkimi
     pl.loc: ludzkich
     base: ludzki
-  lines: ["ludzi albo taki jak ludzie, nie {zwierząt:animal}"]
+  lines: ["taki jak u ludzi albo taki jak ludzie, nie taki jak u {zwierząt:animal}"]
 - id: iron
   word: żelazo
   gender: "n"
@@ -583,7 +566,6 @@
     pl.acc: tory
     pl.ins: torami
     pl.loc: torach
-  mass: true
   lines: ["sposób, w jaki coś się rusza przez jakiś czas: wszystkie miejsca, gdzie to jest, jedno po drugim"]
   what: tor
   about: torach
@@ -642,7 +624,7 @@
     3sg: zamyka
     3pl: zamykają
     3sg.sub: zamyka
-  lines: ["ktoś rusza {drzwi:door} albo coś takiego", potem nic nie może się ruszyć do środka ani na zewnątrz]
+  lines: ["ktoś rusza {drzwiami:door} albo czymś takim", potem nic nie może się ruszyć do środka ani na zewnątrz]
 - id: direction
   word: kierunek
   gender: m3
@@ -781,43 +763,9 @@
     pl.acc: śruby
     pl.ins: śrubami
     pl.loc: śrubach
+  lines: ["mała rzecz z {metalu:metal}, taka jak {gwóźdź:nail}", "kiedy ludzie ją {obracają:revolve}, rusza się do środka {drewna:wood} albo czegoś innego i {trzyma:hold} dwie rzeczy {razem:together}"]
   what: śruba
   about: śrubach
-- id: object
-  word: przedmiot
-  gender: m3
-  forms:
-    sg.nom: przedmiot
-    sg.gen: przedmiotu
-    sg.dat: przedmiotowi
-    sg.acc: przedmiot
-    sg.ins: przedmiotem
-    sg.loc: przedmiocie
-    pl.nom: przedmioty
-    pl.gen: przedmiotów
-    pl.dat: przedmiotom
-    pl.acc: przedmioty
-    pl.ins: przedmiotami
-    pl.loc: przedmiotach
-- id: nail
-  word: gwóźdź
-  gender: m3
-  forms:
-    sg.nom: gwóźdź
-    sg.gen: gwoździa
-    sg.dat: gwoździowi
-    sg.acc: gwóźdź
-    sg.ins: gwoździem
-    sg.loc: gwoździu
-    pl.nom: gwoździe
-    pl.gen: gwoździ
-    pl.dat: gwoździom
-    pl.acc: gwoździe
-    pl.ins: gwoździami
-    pl.loc: gwoździach
-  lines: ["mała, {cienka:thin} rzecz z {metalu:metal} z {ostrym:sharp} {końcem:end}; ludzie ją {uderzają:hit}, żeby ruszyła się w {drewno:wood} i {trzymała:hold} dwie rzeczy {razem:together}"]
-  what: gwóźdź
-  about: gwoździach
 - id: receive
   word: otrzymywać
   forms:
@@ -1009,37 +957,28 @@
     pl.acc: cale
     pl.ins: calami
     pl.loc: calach
+  lines: ["mała {jednostka:unit}, której ludzie w niektórych {krajach:country} {używają:instrument}, kiedy mówią, jak {długie:long} coś jest"]
   what: cal
   about: calach
-- id: small
-  word: mały
-  prime: true
+- id: unit
+  word: jednostka miary
+  gender: f
   forms:
-    m.nom: mały
-    f.nom: mała
-    n.nom: małe
-    pl.nom: małe
-    m.gen: małego
-    f.gen: małej
-    n.gen: małego
-    m.dat: małemu
-    f.dat: małej
-    n.dat: małemu
-    m.acc: mały
-    f.acc: małą
-    n.acc: małe
-    m.ins: małym
-    f.ins: małą
-    n.ins: małym
-    m.loc: małym
-    f.loc: małej
-    n.loc: małym
-    pl.gen: małych
-    pl.dat: małym
-    pl.acc: małe
-    pl.ins: małymi
-    pl.loc: małych
-    base: mały
+    sg.nom: jednostka miary
+    sg.gen: jednostki miary
+    sg.dat: jednostce miary
+    sg.acc: jednostkę miary
+    sg.ins: jednostką miary
+    sg.loc: jednostce miary
+    pl.nom: jednostki miary
+    pl.gen: jednostek miary
+    pl.dat: jednostkom miary
+    pl.acc: jednostki miary
+    pl.ins: jednostkami miary
+    pl.loc: jednostkach miary
+  lines: ["{ilość:amount} jakiegoś rodzaju; ludzie {używają:instrument} jej, kiedy {mierzą:measure}, ile czegoś jest"]
+  what: jednostka miary
+  about: jednostkach miary
 - id: next
   word: następny
   forms:
@@ -1277,7 +1216,6 @@
     pl.acc: gatunki
     pl.ins: gatunkami
     pl.loc: gatunkach
-  mass: true
   lines: ["jeden rodzaj rzeczy, które żyją, jak jeden rodzaj {zwierząt:animal} albo {roślin:plant}"]
   what: gatunek
   about: gatunkach
@@ -1316,6 +1254,7 @@
     pl.acc: rozdziały
     pl.ins: rozdziałami
     pl.loc: rozdziałach
+  lines: ["jedna z dużych części {książki:book}; {często:often} {ma:have} swój {numer:number} albo {tytuł:name}"]
   what: rozdział
   about: rozdziałach
 - id: various
@@ -1363,48 +1302,9 @@
     pl.acc: wierzchy
     pl.ins: wierzchami
     pl.loc: wierzchach
+  lines: ["ta część czegoś, która jest nad wszystkimi innymi jego częściami"]
   what: wierzch
   about: wierzchach
-- id: high
-  word: wysoko
-  forms:
-    m.nom: wysoki
-    f.nom: wysoka
-    n.nom: wysokie
-    pl.nom: wysokie
-    m.gen: wysokiego
-    f.gen: wysokiej
-    n.gen: wysokiego
-    m.dat: wysokiemu
-    f.dat: wysokiej
-    n.dat: wysokiemu
-    m.acc: wysoki
-    f.acc: wysoką
-    n.acc: wysokie
-    m.ins: wysokim
-    f.ins: wysoką
-    n.ins: wysokim
-    m.loc: wysokim
-    f.loc: wysokiej
-    n.loc: wysokim
-    pl.gen: wysokich
-    pl.dat: wysokim
-    pl.acc: wysokie
-    pl.ins: wysokimi
-    pl.loc: wysokich
-    base: wysoki
-- id: something
-  word: coś
-  prime: true
-  gender: "n"
-  forms:
-    sg.nom: coś
-    sg.gen: czegoś
-    sg.dat: czemuś
-    sg.acc: coś
-    sg.ins: czymś
-    sg.loc: czymś
-  mass: true
 - id: return
   word: powracać
   forms:
@@ -1518,7 +1418,7 @@
     3sg: pragnie
     3pl: pragną
     3sg.sub: pragnie
-  lines: ["ktoś chce, żeby coś się stało; może to nie może się stać"]
+  lines: ["ktoś chce, żeby coś się stało; to może się nie stać"]
 - id: similar
   word: podobny
   forms:
@@ -1668,7 +1568,7 @@
     pl.ins: kompletnymi
     pl.loc: kompletnych
     base: kompletny
-  lines: [są tam wszystkie jego części albo ktoś zrobił to całe]
+  lines: [są tam wszystkie jego części albo ktoś zrobił to wszystko]
 - id: cover
   word: przykrywać
   forms:
@@ -1754,7 +1654,7 @@
     pl.ins: równymi
     pl.loc: równych
     base: równy
-  lines: ["tak duży jak coś innego, albo tyle samo czegoś, albo tyle samo rzeczy"]
+  lines: ["tak duży jak coś innego albo jest tego tyle samo, co tego innego"]
 - id: arrangement
   word: ułożenie
   gender: "n"
@@ -2073,7 +1973,7 @@
     pl.acc: serca
     pl.ins: sercami
     pl.loc: sercach
-  lines: ["część w środku czyjegoś ciała; rusza {krew:blood} do wszystkich innych części ciała"]
+  lines: ["część w środku czyjegoś ciała; dzięki niej {krew:blood} rusza się do wszystkich innych części ciała"]
   what: serce
   about: sercach
 - id: really
@@ -2267,7 +2167,7 @@
     3sg: rzuca
     3pl: rzucają
     3sg.sub: rzuca
-  lines: ["ktoś bardzo {szybko:fast} rusza coś {ręką:hand}", "potem to nie jest w {ręce:hand}; rusza się w {powietrzu:air}"]
+  lines: ["ktoś {ręką:hand} bardzo {szybko:fast} rusza czymś", "potem tego nie ma w {ręce:hand}; to rusza się w {powietrzu:air}"]
 - id: pleasure
   word: przyjemność
   gender: f
@@ -2379,7 +2279,7 @@
     pl.ins: właściwymi
     pl.loc: właściwych
     base: właściwy
-  lines: ["dobry dla czegoś; taki, jaki {musi:must} być"]
+  lines: ["dobry do czegoś; taki, jaki {musi:must} być"]
 - id: member
   word: członek
   gender: m1
@@ -2407,6 +2307,34 @@
     3sg: podnosi
     3pl: podnoszą
     3sg.sub: podnosi
+- id: high
+  word: wysoko
+  forms:
+    m.nom: wysoki
+    f.nom: wysoka
+    n.nom: wysokie
+    pl.nom: wysokie
+    m.gen: wysokiego
+    f.gen: wysokiej
+    n.gen: wysokiego
+    m.dat: wysokiemu
+    f.dat: wysokiej
+    n.dat: wysokiemu
+    m.acc: wysoki
+    f.acc: wysoką
+    n.acc: wysokie
+    m.ins: wysokim
+    f.ins: wysoką
+    n.ins: wysokim
+    m.loc: wysokim
+    f.loc: wysokiej
+    n.loc: wysokim
+    pl.gen: wysokich
+    pl.dat: wysokim
+    pl.acc: wysokie
+    pl.ins: wysokimi
+    pl.loc: wysokich
+    base: wysoki
 - id: rate
   word: tempo
   gender: "n"
@@ -2488,7 +2416,7 @@
     pl.ins: uwagami
     pl.loc: uwagach
   mass: true
-  lines: ["kiedy ktoś przez jakiś czas myśli o jednej rzeczy i widzi albo słyszy {tylko:only} ją"]
+  lines: ["kiedy ktoś przez jakiś czas myśli o jednej rzeczy i widzi albo słyszy {tylko:only} tę rzecz"]
   what: uwaga
   about: uwagach
 - id: art
@@ -2775,7 +2703,7 @@
     pl.ins: chemicznymi
     pl.loc: chemicznych
     base: chemiczny
-  lines: ["o tym, z jakiej {substancji:stuff} są rzeczy i co się dzieje, kiedy rodzaje {substancji:stuff} są ze sobą"]
+  lines: ["o tym, jakie {substancje:stuff} są w rzeczach, i co się dzieje, kiedy jedna {substancja:stuff} jest razem z inną"]
 - id: middle
   word: środek
   gender: m3
@@ -2792,7 +2720,6 @@
     pl.acc: środki
     pl.ins: środkami
     pl.loc: środkach
-  mass: true
   lines: ["część czegoś, która jest {między:between} jego {końcami:end}, daleko od nich i od jego stron"]
   what: środek
   about: środkach
@@ -2929,7 +2856,7 @@
     pl.ins: silnymi
     pl.loc: silnych
     base: silny
-  lines: ["ktoś taki może ruszać {ciężkie:heavy} rzeczy; coś takiego nie może się {rozbić:break} w krótkim czasie"]
+  lines: ["ktoś taki może ruszyć z miejsca {ciężkie:heavy} rzeczy; coś takiego nie może się {rozbić:break} w krótkim czasie"]
 - id: board
   word: deska
   gender: f
@@ -2964,7 +2891,7 @@
     pl.acc: kąty
     pl.ins: kątami
     pl.loc: kątach
-  lines: ["{róg:corner} {między:between} dwiema {liniami:line}, które {wychodzą:go} z jednego {punktu:point}", "ludzie mówią, jaki jest duży, w {stopniach:degree}"]
+  lines: ["{róg:corner} {między:between} dwiema {liniami:line}, które {wychodzą:go} z jednego {punktu:point}", "ludzie mówią w {stopniach:degree}, jak jest duży"]
   what: kąt
   about: kątach
 - id: fix
@@ -3156,7 +3083,7 @@
     3sg: oddziela
     3pl: oddzielają
     3sg.sub: oddziela
-  lines: ["ktoś coś robi z dwiema rzeczami, które są ze sobą", potem nie są ze sobą]
+  lines: ["ktoś coś robi z dwiema rzeczami, które są razem", potem nie są razem]
 - id: base
   word: podstawa
   gender: f
@@ -3331,7 +3258,6 @@
     pl.acc: przody
     pl.ins: przodami
     pl.loc: przodach
-  mass: true
   lines: ["strona czegoś, która jest {pierwsza:first}, kiedy to się rusza, albo strona kogoś, gdzie jest {twarz:face}"]
   what: przód
   about: przodach
@@ -3448,7 +3374,7 @@
     pl.ins: moralnymi
     pl.loc: moralnych
     base: moralny
-  lines: ["o tym, co jest dobrze robić, a co jest źle robić"]
+  lines: ["o tym, co dobrze jest robić, a co źle"]
 - id: rod
   word: drążek
   gender: m3
@@ -3734,13 +3660,6 @@
     pl.loc: szerokich
     base: szeroki
   lines: ["coś jest takie, jeśli jego dwie strony są daleko od siebie"]
-- id: drive
-  word: prowadzić
-  forms:
-    inf: prowadzić
-    3sg: prowadzi
-    3pl: prowadzą
-    3sg.sub: prowadzi
 - id: nation
   word: naród
   gender: m3
@@ -3999,37 +3918,9 @@
     pl.acc: spody
     pl.ins: spodami
     pl.loc: spodach
-  mass: true
+  lines: ["ta część czegoś, która jest pod wszystkimi innymi jego częściami"]
   what: spód
   about: spodach
-- id: low
-  word: niski
-  forms:
-    m.nom: niski
-    f.nom: niska
-    n.nom: niskie
-    pl.nom: niskie
-    m.gen: niskiego
-    f.gen: niskiej
-    n.gen: niskiego
-    m.dat: niskiemu
-    f.dat: niskiej
-    n.dat: niskiemu
-    m.acc: niski
-    f.acc: niską
-    n.acc: niskie
-    m.ins: niskim
-    f.ins: niską
-    n.ins: niskim
-    m.loc: niskim
-    f.loc: niskiej
-    n.loc: niskim
-    pl.gen: niskich
-    pl.dat: niskim
-    pl.acc: niskie
-    pl.ins: niskimi
-    pl.loc: niskich
-    base: niski
 - id: talk
   word: rozmawiać
   forms:
@@ -4053,7 +3944,7 @@
     3sg: relacjonuje
     3pl: relacjonują
     3sg.sub: relacjonuje
-  lines: ["ktoś {mówi:tell} innym ludziom o czymś, co ta osoba zobaczyła, mogła usłyszeć albo {znalazła:find}"]
+  lines: ["ktoś {mówi:tell} innym ludziom o czymś, co ta osoba widzi, słyszy albo {znajduje:find}"]
 - id: merely
   word: jedynie
   forms:
@@ -4115,7 +4006,7 @@
     pl.acc: sygnały
     pl.ins: sygnałami
     pl.loc: sygnałach
-  lines: ["coś takiego jak {światło:light} albo {dźwięk:sound}, co ktoś robi, bo chce, żeby ludzie daleko od tej osoby coś wiedzieli"]
+  lines: ["coś takiego jak {światło:light} albo {dźwięk:sound}; ktoś chce, żeby ludzie daleko od tej osoby mogli to zobaczyć albo usłyszeć i coś wiedzieć"]
   what: sygnał
   about: sygnałach
 - id: oxygen
@@ -4129,19 +4020,9 @@
     sg.ins: tlenem
     sg.loc: tlenie
   mass: true
+  lines: ["{gaz:gas} jakiegoś rodzaju; w {powietrzu:air} jest go dużo", "ludzie i {zwierzęta:animal} {potrzebują:need} go, żeby żyć"]
   what: tlen
   about: tlenie
-- id: air
-  word: powietrze
-  gender: "n"
-  forms:
-    sg.nom: powietrze
-    sg.gen: powietrza
-    sg.dat: powietrzu
-    sg.acc: powietrze
-    sg.ins: powietrzem
-    sg.loc: powietrzu
-  mass: true
 - id: outside
   word: na zewnątrz
   forms:
@@ -4232,7 +4113,7 @@
     pl.acc: standardy
     pl.ins: standardami
     pl.loc: standardach
-  lines: ["coś, o czym ludzie {zgadzają się:agree}, że tak {muszą:must} być rzeczy jednego rodzaju; ludzie {porównują:compare} z tym inne rzeczy"]
+  lines: ["coś, co do czego ludzie {zgadzają się:agree}, że takie {muszą:must} być rzeczy jednego rodzaju; ludzie {porównują:compare} z tym inne rzeczy"]
   what: standard
   about: standardach
 - id: directly
@@ -4288,9 +4169,9 @@
   what: atom
   about: atomach
 - id: simply
-  word: po prostu
+  word: prosto
   forms:
-    base: po prostu
+    base: prosto
 - id: simple
   word: prosty
   forms:
@@ -4553,24 +4434,24 @@
     3sg.sub: ostrzega
   lines: ["ktoś {mówi:tell} komuś innemu, że tej innej osobie może się stać coś złego", "ta osoba nie chce, żeby to się stało"]
 - id: joint
-  word: złącze
-  gender: "n"
+  word: przegub
+  gender: m3
   forms:
-    sg.nom: złącze
-    sg.gen: złącza
-    sg.dat: złączu
-    sg.acc: złącze
-    sg.ins: złączem
-    sg.loc: złączu
-    pl.nom: złącza
-    pl.gen: złączy
-    pl.dat: złączom
-    pl.acc: złącza
-    pl.ins: złączami
-    pl.loc: złączach
+    sg.nom: przegub
+    sg.gen: przegubu
+    sg.dat: przegubowi
+    sg.acc: przegub
+    sg.ins: przegubem
+    sg.loc: przegubie
+    pl.nom: przeguby
+    pl.gen: przegubów
+    pl.dat: przegubom
+    pl.acc: przeguby
+    pl.ins: przegubami
+    pl.loc: przegubach
   lines: ["miejsce, gdzie dwie części czegoś są {połączone:connect}; mogą się tam ruszać"]
-  what: złącze
-  about: złączach
+  what: przegub
+  about: przegubach
 - id: seek
   word: poszukiwać
   forms:
@@ -4667,53 +4548,9 @@
     pl.acc: dachy
     pl.ins: dachami
     pl.loc: dachach
+  lines: ["ta część {budynku:building}, która jest nad wszystkimi innymi jego częściami; na górze {przykrywa:cover} cały {budynek:building}"]
   what: dach
   about: dachach
-- id: upper
-  word: górny
-  forms:
-    m.nom: górny
-    f.nom: górna
-    n.nom: górne
-    pl.nom: górne
-    m.gen: górnego
-    f.gen: górnej
-    n.gen: górnego
-    m.dat: górnemu
-    f.dat: górnej
-    n.dat: górnemu
-    m.acc: górny
-    f.acc: górną
-    n.acc: górne
-    m.ins: górnym
-    f.ins: górną
-    n.ins: górnym
-    m.loc: górnym
-    f.loc: górnej
-    n.loc: górnym
-    pl.gen: górnych
-    pl.dat: górnym
-    pl.acc: górne
-    pl.ins: górnymi
-    pl.loc: górnych
-    base: górny
-  lines: ["część czegoś jest taka, jeśli jest nad innymi częściami"]
-- id: building
-  word: budynek
-  gender: m3
-  forms:
-    sg.nom: budynek
-    sg.gen: budynku
-    sg.dat: budynkowi
-    sg.acc: budynek
-    sg.ins: budynkiem
-    sg.loc: budynku
-    pl.nom: budynki
-    pl.gen: budynków
-    pl.dat: budynkom
-    pl.acc: budynki
-    pl.ins: budynkami
-    pl.loc: budynkach
 - id: compound
   word: związek chemiczny
   gender: m3
@@ -4957,7 +4794,7 @@
     pl.ins: suchymi
     pl.loc: suchych
     base: suchy
-  lines: ["coś jest takie, jeśli nie ma {wody:water} w tym ani na tym"]
+  lines: ["coś jest takie, jeśli nie ma w nim ani na nim {wody:water}"]
 - id: page
   word: kartka
   gender: f
@@ -5086,6 +4923,7 @@
     pl.acc: drzewa
     pl.ins: drzewami
     pl.loc: drzewach
+    in: na drzewach
 - id: leaf
   word: liść
   gender: m3
@@ -5102,6 +4940,35 @@
     pl.acc: liście
     pl.ins: liśćmi
     pl.loc: liściach
+- id: upper
+  word: górny
+  forms:
+    m.nom: górny
+    f.nom: górna
+    n.nom: górne
+    pl.nom: górne
+    m.gen: górnego
+    f.gen: górnej
+    n.gen: górnego
+    m.dat: górnemu
+    f.dat: górnej
+    n.dat: górnemu
+    m.acc: górny
+    f.acc: górną
+    n.acc: górne
+    m.ins: górnym
+    f.ins: górną
+    n.ins: górnym
+    m.loc: górnym
+    f.loc: górnej
+    n.loc: górnym
+    pl.gen: górnych
+    pl.dat: górnym
+    pl.acc: górne
+    pl.ins: górnymi
+    pl.loc: górnych
+    base: górny
+  lines: ["część czegoś jest taka, jeśli jest nad innymi częściami"]
 - id: education
   word: edukacja
   gender: f
@@ -5189,35 +5056,7 @@
   word: dokładnie
   forms:
     base: dokładnie
-- id: exact
-  word: dokładny
-  forms:
-    m.nom: dokładny
-    f.nom: dokładna
-    n.nom: dokładne
-    pl.nom: dokładne
-    m.gen: dokładnego
-    f.gen: dokładnej
-    n.gen: dokładnego
-    m.dat: dokładnemu
-    f.dat: dokładnej
-    n.dat: dokładnemu
-    m.acc: dokładny
-    f.acc: dokładną
-    n.acc: dokładne
-    m.ins: dokładnym
-    f.ins: dokładną
-    n.ins: dokładnym
-    m.loc: dokładnym
-    f.loc: dokładnej
-    n.loc: dokładnym
-    pl.gen: dokładnych
-    pl.dat: dokładnym
-    pl.acc: dokładne
-    pl.ins: dokładnymi
-    pl.loc: dokładnych
-    base: dokładny
-  lines: ["jest prawdą we wszystkich małych częściach, nie więcej i nie {mniej:less}"]
+  lines: ["tak jest, ani trochę {inaczej:different}"]
 - id: record
   word: zapisywać
   forms:
@@ -5380,7 +5219,6 @@
     pl.acc: serie
     pl.ins: seriami
     pl.loc: seriach
-  mass: true
   lines: ["wiele rzeczy jednego rodzaju, jedna po drugiej"]
   what: seria
   about: seriach
@@ -5504,6 +5342,35 @@
     pl.loc: rakach
   what: rak
   about: rakach
+- id: small
+  word: mały
+  prime: true
+  forms:
+    m.nom: mały
+    f.nom: mała
+    n.nom: małe
+    pl.nom: małe
+    m.gen: małego
+    f.gen: małej
+    n.gen: małego
+    m.dat: małemu
+    f.dat: małej
+    n.dat: małemu
+    m.acc: mały
+    f.acc: małą
+    n.acc: małe
+    m.ins: małym
+    f.ins: małą
+    n.ins: małym
+    m.loc: małym
+    f.loc: małej
+    n.loc: małym
+    pl.gen: małych
+    pl.dat: małym
+    pl.acc: małe
+    pl.ins: małymi
+    pl.loc: małych
+    base: mały
 - id: river
   word: rzeka
   gender: f
@@ -5520,25 +5387,7 @@
     pl.acc: rzeki
     pl.ins: rzekami
     pl.loc: rzekach
-- id: claw
-  word: pazur
-  gender: m3
-  forms:
-    sg.nom: pazur
-    sg.gen: pazura
-    sg.dat: pazurowi
-    sg.acc: pazur
-    sg.ins: pazurem
-    sg.loc: pazurze
-    pl.nom: pazury
-    pl.gen: pazurów
-    pl.dat: pazurom
-    pl.acc: pazury
-    pl.ins: pazurami
-    pl.loc: pazurach
-  lines: ["{ostra:sharp} {twarda:hard} część na {końcu:end} {łapy:foot} {zwierzęcia:animal}"]
-  what: pazur
-  about: pazurach
+    in: w rzekach
 - id: private
   word: prywatny
   forms:
@@ -5875,16 +5724,9 @@
     sg.ins: przyciąganiem
     sg.loc: przyciąganiu
   mass: true
+  lines: ["to, co się dzieje, kiedy jedna rzecz {przyciąga:attract} drugą"]
   what: przyciąganie
   about: przyciąganiu
-- id: attract
-  word: przyciągać
-  forms:
-    inf: przyciągać
-    3sg: przyciąga
-    3pl: przyciągają
-    3sg.sub: przyciąga
-  lines: ["coś robi coś innej rzeczy, nie dotyka tej innej rzeczy; dlatego ta inna rzecz rusza się {w stronę:toward} tego"]
 - id: instinct
   word: instynkt
   gender: m3
@@ -5901,7 +5743,7 @@
     pl.acc: instynkty
     pl.ins: instynktami
     pl.loc: instynktach
-  lines: ["coś w środku {zwierzęcia:animal} albo osoby; dlatego robią niektóre rzeczy w taki sam sposób, a nie {nauczyli się:learn} tego"]
+  lines: ["coś w środku {zwierzęcia:animal} albo osoby; dlatego robią niektóre rzeczy w jeden sposób i nie {nauczyli się:learn} tego"]
   what: instynkt
   about: instynktach
 - id: happiness
@@ -5919,23 +5761,23 @@
   what: szczęście
   about: szczęściu
 - id: pin
-  word: szpilka
-  gender: f
+  word: bolec
+  gender: m3
   forms:
-    sg.nom: szpilka
-    sg.gen: szpilki
-    sg.dat: szpilce
-    sg.acc: szpilkę
-    sg.ins: szpilką
-    sg.loc: szpilce
-    pl.nom: szpilki
-    pl.gen: szpilek
-    pl.dat: szpilkom
-    pl.acc: szpilki
-    pl.ins: szpilkami
-    pl.loc: szpilkach
-  what: szpilka
-  about: szpilkach
+    sg.nom: bolec
+    sg.gen: bolca
+    sg.dat: bolcowi
+    sg.acc: bolec
+    sg.ins: bolcem
+    sg.loc: bolcu
+    pl.nom: bolce
+    pl.gen: bolców
+    pl.dat: bolcom
+    pl.acc: bolce
+    pl.ins: bolcami
+    pl.loc: bolcach
+  what: bolec
+  about: bolcach
 - id: bank
   word: bank
   gender: m3
@@ -6225,7 +6067,7 @@
     sg.ins: krwią
     sg.loc: krwi
   mass: true
-  lines: ["coś {czerwonego:red}, jak {woda:water}, w ciałach ludzi i {zwierząt:animal}; cały czas rusza się w ciele"]
+  lines: ["coś {czerwonego:red} i takiego jak {woda:water}, co jest w ciałach ludzi i {zwierząt:animal}; cały czas rusza się w ciele"]
   what: krew
   about: krwi
 - id: ship
@@ -6397,7 +6239,6 @@
     pl.acc: osie
     pl.ins: osiami
     pl.loc: osiach
-  mass: true
   lines: ["{linia:line} w środku czegoś; kiedy ta rzecz się {obraca:revolve}, wszystkie jej części ruszają się {wokół:around} tej {linii:line}"]
   what: oś
   about: osiach
@@ -6684,9 +6525,10 @@
     base: odległy
   lines: ["coś jest takie, jeśli jest daleko od kogoś albo od jakiegoś miejsca"]
 - id: equally
-  word: równo
+  word: jednakowo
   forms:
-    base: równo
+    base: jednakowo
+  lines: ["tyle samo, co inne, w ten sam sposób"]
 - id: acre
   word: akr
   gender: m3
@@ -6824,24 +6666,9 @@
     pl.acc: palce
     pl.ins: palcami
     pl.loc: palcach
+  lines: ["jedna z {długich:long}, {cienkich:thin} części na {końcu:end} {dłoni:hand}"]
   what: palec
   about: palcach
-- id: hand
-  word: ręka
-  gender: f
-  forms:
-    sg.nom: ręka
-    sg.gen: ręki
-    sg.dat: ręce
-    sg.acc: rękę
-    sg.ins: ręką
-    sg.loc: ręce
-    pl.nom: ręce
-    pl.gen: rąk
-    pl.dat: rękom
-    pl.acc: ręce
-    pl.ins: rękami
-    pl.loc: rękach
 - id: spread
   word: rozprzestrzeniać się
   forms:
@@ -6899,6 +6726,14 @@
   lines: ["{gaz:gas} jakiegoś rodzaju; żaden inny {gaz:gas} nie jest {mniej:less} {ciężki:heavy} niż on; jest częścią {wody:water}"]
   what: wodór
   about: wodorze
+- id: attract
+  word: przyciągać
+  forms:
+    inf: przyciągać
+    3sg: przyciąga
+    3pl: przyciągają
+    3sg.sub: przyciąga
+  lines: ["coś robi coś innej rzeczy i nie dotyka tej innej rzeczy; dlatego ta inna rzecz rusza się {w jego stronę:toward}"]
 - id: success
   word: sukces
   gender: m3
@@ -6915,7 +6750,6 @@
     pl.acc: sukcesy
     pl.ins: sukcesami
     pl.loc: sukcesach
-  mass: true
   what: sukces
   about: sukcesach
 - id: succeed
@@ -6957,7 +6791,7 @@
     pl.acc: źródła
     pl.ins: źródłami
     pl.loc: źródłach
-  lines: ["to, z czego coś jest: jakieś miejsce albo jakaś rzecz"]
+  lines: ["miejsce albo rzecz, z których coś jest"]
   what: źródło
   about: źródłach
 - id: repeat
@@ -7006,7 +6840,7 @@
     3sg: nabywa
     3pl: nabywają
     3sg.sub: nabywa
-  lines: ["ktoś po jakimś czasie {dostaje:get} coś, bo coś dla tego zrobił"]
+  lines: ["ktoś po jakimś czasie {dostaje:get} coś, bo zrobił coś, żeby tak się stało"]
 - id: stream
   word: strumień
   gender: m3
@@ -7097,7 +6931,7 @@
     pl.acc: trafy
     pl.ins: trafami
     pl.loc: trafach
-  lines: ["coś się dzieje, a nikt nie robił nic, bo chciał, żeby to się stało", "wcześniej ludzie nie mogli wiedzieć, że to się stanie"]
+  lines: ["coś się dzieje, a nikt nie zrobił nic po to, żeby to się stało", "wcześniej ludzie nie mogli wiedzieć, że to się stanie"]
   what: traf
   about: trafach
 - id: wear
@@ -7107,7 +6941,7 @@
     3sg: nosi
     3pl: noszą
     3sg.sub: nosi
-  lines: ["ktoś {ma:have} na swoim ciele {ubranie:clothes} albo inne rzeczy"]
+  lines: ["ktoś {ma:have} na sobie {ubranie:clothes} albo inne rzeczy"]
 - id: mention
   word: wspominać
   forms:
@@ -7144,7 +6978,7 @@
     pl.ins: dzikimi
     pl.loc: dzikich
     base: dziki
-  lines: ["{zwierzę:animal} albo {roślina:plant} jest takie, jeśli żyje w {przyrodzie:nature} i ludzie go nie {trzymają:keep}"]
+  lines: ["{zwierzęta:animal} albo {rośliny:plant} są takie, jeśli żyją w {przyrodzie:nature} i ludzie ich nie {trzymają:keep}"]
 - id: window
   word: okno
   gender: "n"
@@ -7163,6 +6997,22 @@
     pl.loc: oknach
   what: okno
   about: oknach
+- id: building
+  word: budynek
+  gender: m3
+  forms:
+    sg.nom: budynek
+    sg.gen: budynku
+    sg.dat: budynkowi
+    sg.acc: budynek
+    sg.ins: budynkiem
+    sg.loc: budynku
+    pl.nom: budynki
+    pl.gen: budynków
+    pl.dat: budynkom
+    pl.acc: budynki
+    pl.ins: budynkami
+    pl.loc: budynkach
 - id: glass
   word: szkło
   gender: "n"
@@ -7213,7 +7063,7 @@
     3sg: redukuje
     3pl: redukują
     3sg.sub: redukuje
-  lines: ["ktoś coś robi z czymś; potem jest tego {mniej:less} albo jest mniejsze niż wcześniej"]
+  lines: ["ktoś coś robi z czymś; potem jest tego {mniej:less} albo to jest mniejsze niż wcześniej"]
 - id: trouble
   word: kłopot
   gender: m3
@@ -7435,15 +7285,9 @@
     pl.acc: rączki
     pl.ins: rączkami
     pl.loc: rączkach
+  lines: ["część {narzędzia:tool}, {drzwi:door}, {kubka:cup} albo innej rzeczy; ludzie {trzymają:hold} tę rzecz za tę część"]
   what: rączka
   about: rączkach
-- id: hold
-  word: trzymać
-  forms:
-    inf: trzymać
-    3sg: trzyma
-    3pl: trzymają
-    3sg.sub: trzyma
 - id: guide
   word: oprowadzać
   forms:
@@ -7596,6 +7440,7 @@
     pl.acc: zwory
     pl.ins: zworami
     pl.loc: zworach
+  lines: ["{kawałek:piece} {żelaza:iron} w {maszynie:machine}; kiedy {przyciąga:attract} go {magnes:magnet}, który jest blisko niego, rusza się do {magnesu:magnet}"]
   what: zwora
   about: zworach
 - id: apart
@@ -7720,7 +7565,7 @@
     pl.ins: naczelnymi
     pl.loc: naczelnych
     base: naczelny
-  lines: ["coś jest takie, jeśli jest bardziej {ważne:important} niż wszystkie inne rzeczy tego rodzaju"]
+  lines: ["coś jest takie, jeśli jest {ważniejsze:important} niż wszystkie inne rzeczy tego rodzaju"]
 - id: constitute
   word: stanowić
   forms:
@@ -8089,6 +7934,7 @@
   word: w pełni
   forms:
     base: w pełni
+  lines: ["tak bardzo, jak może być"]
 - id: revolve
   word: obracać się
   forms:
@@ -8163,24 +8009,24 @@
   what: smak
   about: smakach
 - id: grain
-  word: zboże
+  word: ziarno
   gender: "n"
   forms:
-    sg.nom: zboże
-    sg.gen: zboża
-    sg.dat: zbożu
-    sg.acc: zboże
-    sg.ins: zbożem
-    sg.loc: zbożu
-    pl.nom: zboża
-    pl.gen: zbóż
-    pl.dat: zbożom
-    pl.acc: zboża
-    pl.ins: zbożami
-    pl.loc: zbożach
+    sg.nom: ziarno
+    sg.gen: ziarna
+    sg.dat: ziarnu
+    sg.acc: ziarno
+    sg.ins: ziarnem
+    sg.loc: ziarnie
+    pl.nom: ziarna
+    pl.gen: ziaren
+    pl.dat: ziarnom
+    pl.acc: ziarna
+    pl.ins: ziarnami
+    pl.loc: ziarnach
   lines: ["małe, {twarde:hard} {nasiona:seed} niektórych {roślin:plant} takich jak {trawa:grass}; ludzie {robią:make} z nich {chleb:bread}"]
-  what: zboże
-  about: zbożach
+  what: ziarno
+  about: ziarnach
 - id: detail
   word: szczegół
   gender: m3
@@ -8509,7 +8355,6 @@
     pl.acc: niespodzianki
     pl.ins: niespodziankami
     pl.loc: niespodziankach
-  mass: true
   lines: ["coś, co się dzieje, kiedy ktoś się tego nie {spodziewał:expect}"]
   what: niespodzianka
   about: niespodziankach
@@ -9003,6 +8848,25 @@
   lines: ["miejsce, gdzie ludzie mówią, tak jak mówi {prawo:law}, czy ktoś zrobił coś złego i co {musi:must} się stać z tą osobą"]
   what: sąd
   about: sądach
+- id: nail
+  word: gwóźdź
+  gender: m3
+  forms:
+    sg.nom: gwóźdź
+    sg.gen: gwoździa
+    sg.dat: gwoździowi
+    sg.acc: gwóźdź
+    sg.ins: gwoździem
+    sg.loc: gwoździu
+    pl.nom: gwoździe
+    pl.gen: gwoździ
+    pl.dat: gwoździom
+    pl.acc: gwoździe
+    pl.ins: gwoździami
+    pl.loc: gwoździach
+  lines: ["mała, {cienka:thin} rzecz z {metalu:metal} z {ostrym:sharp} {końcem:end}; ludzie w nią {uderzają:hit}, żeby ruszyła się w {drewno:wood} i {trzymała:hold} dwie rzeczy {razem:together}"]
+  what: gwóźdź
+  about: gwoździach
 - id: chuck
   word: uchwyt
   gender: m3
@@ -9040,6 +8904,13 @@
   lines: ["{maszyna:machine}; {kawałek:piece} {drewna:wood} albo {metalu:metal} {szybko:fast} się w niej {obraca:revolve}", "kiedy ten {kawałek:piece} się {obraca:revolve}, {narzędzie:tool} go {tnie:cut}"]
   what: tokarka
   about: tokarkach
+- id: hold
+  word: trzymać
+  forms:
+    inf: trzymać
+    3sg: trzyma
+    3pl: trzymają
+    3sg.sub: trzyma
 - id: illustrate
   word: ilustrować
   forms:
@@ -9074,7 +8945,7 @@
     3sg: czerpie
     3pl: czerpią
     3sg.sub: czerpie
-  lines: ["ktoś {dostaje:get} coś od czegoś innego albo coś jest z czegoś innego"]
+  lines: ["ktoś {dostaje:get} coś z czegoś innego albo coś jest z czegoś innego"]
 - id: wrong
   word: błędny
   forms:
@@ -9299,36 +9170,9 @@
     pl.acc: skorupy
     pl.ins: skorupami
     pl.loc: skorupach
+  lines: ["{twarda:hard} część ciała niektórych {zwierząt:animal}; jest {wokół:around} innych części ciała i je {przykrywa:cover}"]
   what: skorupa
   about: skorupach
-- id: hard
-  word: twardy
-  forms:
-    m.nom: twardy
-    f.nom: twarda
-    n.nom: twarde
-    pl.nom: twarde
-    m.gen: twardego
-    f.gen: twardej
-    n.gen: twardego
-    m.dat: twardemu
-    f.dat: twardej
-    n.dat: twardemu
-    m.acc: twardy
-    f.acc: twardą
-    n.acc: twarde
-    m.ins: twardym
-    f.ins: twardą
-    n.ins: twardym
-    m.loc: twardym
-    f.loc: twardej
-    n.loc: twardym
-    pl.gen: twardych
-    pl.dat: twardym
-    pl.acc: twarde
-    pl.ins: twardymi
-    pl.loc: twardych
-    base: twardy
 - id: presence
   word: obecność
   gender: f
@@ -9374,7 +9218,7 @@
     sg.ins: pochodzeniem
     sg.loc: pochodzeniu
   mass: true
-  lines: ["czas i miejsce, gdzie coś się {zaczęło:begin}"]
+  lines: ["czas i miejsce, w których coś się {zaczęło:begin}"]
   what: pochodzenie
   about: pochodzeniu
 - id: register
@@ -9473,7 +9317,7 @@
     3sg: przybywa
     3pl: przybywają
     3sg.sub: przybywa
-  lines: [ktoś przez jakiś czas rusza się do jakiegoś miejsca; teraz ta osoba tam jest]
+  lines: [ktoś przez jakiś czas rusza się do jakiegoś miejsca; potem ta osoba tam jest]
 - id: pond
   word: staw
   gender: m3
@@ -9490,6 +9334,7 @@
     pl.acc: stawy
     pl.ins: stawami
     pl.loc: stawach
+    in: w stawach
   what: staw
   about: stawach
 - id: lake
@@ -9592,7 +9437,6 @@
     pl.acc: unie
     pl.ins: uniami
     pl.loc: uniach
-  mass: true
   lines: ["jacyś ludzie, {grupy:group} albo {kraje:country} są {razem:together} jako jedno, bo chcą tych samych rzeczy"]
   what: unia
   about: uniach
@@ -9904,6 +9748,7 @@
     pl.acc: gospodarstwa
     pl.ins: gospodarstwami
     pl.loc: gospodarstwach
+    in: w gospodarstwach
   lines: ["miejsce {poza:outside} {miastem:town}, gdzie ludzie {trzymają:keep} {zwierzęta:animal}", "{rosną:grow} tam {rośliny:plant}, które ludzie {jedzą:eat}"]
   what: gospodarstwo
   about: gospodarstwach
@@ -9923,7 +9768,6 @@
     pl.acc: huragany
     pl.ins: huraganami
     pl.loc: huraganach
-  mass: true
   what: huragan
   about: huraganach
 - id: focus
@@ -9942,7 +9786,7 @@
     pl.acc: ogniska
     pl.ins: ogniskami
     pl.loc: ogniskach
-  lines: ["{punkt:point}, gdzie {promienie:ray} {światła:light} się {spotykają:meet} po tym, jak ruszą się do {soczewki:lens} i z niej"]
+  lines: ["{punkt:point}, gdzie {promienie:ray} {światła:light} się {spotykają:meet} po tym, jak ruszą się do środka {soczewki:lens} i potem z niej"]
   what: ognisko
   about: ogniskach
 - id: official
@@ -10243,7 +10087,7 @@
     pl.ins: znajomymi
     pl.loc: znajomych
     base: znajomy
-  lines: ["ktoś dobrze coś zna, bo wcześniej wiele razy to widział albo mógł to usłyszeć"]
+  lines: ["coś jest takie, jeśli ktoś dobrze to zna, bo wcześniej wiele razy mógł to widzieć albo słyszeć"]
 - id: oil
   word: olej
   gender: m3
@@ -10279,7 +10123,6 @@
     pl.acc: momenty
     pl.ins: momentami
     pl.loc: momentach
-  mass: true
   lines: ["chwila, tak mało czasu, że ktoś nie może nic zrobić w tym czasie"]
   what: moment
   about: momentach
@@ -10602,6 +10445,7 @@
   word: ciągle
   forms:
     base: ciągle
+  lines: ["cały czas, nie {tylko:only} czasami"]
 - id: design
   word: projekt
   gender: m3
@@ -10740,7 +10584,7 @@
     sg.ins: moralnością
     sg.loc: moralności
   mass: true
-  lines: ["to, co ludzie myślą o tym, co jest dobrze robić, a co jest źle robić"]
+  lines: ["to, co ludzie myślą o tym, co dobrze jest robić, a co źle"]
   what: moralność
   about: moralności
 - id: settle
@@ -10848,6 +10692,7 @@
   word: dostatecznie
   forms:
     base: dostatecznie
+  lines: ["tyle, ile jest {konieczne:necessary}"]
 - id: fresh
   word: świeży
   forms:
@@ -10899,6 +10744,7 @@
   word: powszechnie
   forms:
     base: powszechnie
+  lines: ["{często:often} albo przez wielu ludzi"]
 - id: custom
   word: zwyczaj
   gender: m3
@@ -11068,13 +10914,6 @@
     pl.acc: sprzedawców
     pl.ins: sprzedawcami
     pl.loc: sprzedawcach
-- id: buy
-  word: kupić
-  forms:
-    inf: kupować
-    3sg: kupuje
-    3pl: kupują
-    3sg.sub: kupuje
 - id: strip
   word: pasek
   gender: m3
@@ -11175,7 +11014,7 @@
     pl.ins: głównymi
     pl.loc: głównych
     base: główny
-  lines: ["większy albo bardziej {ważny:important} niż wszystkie inne rzeczy tego rodzaju"]
+  lines: ["większy albo {ważniejszy:important} niż wszystkie inne rzeczy tego rodzaju"]
 - id: coal
   word: węgiel kamienny
   gender: m3
@@ -11290,7 +11129,7 @@
     pl.acc: słoiki
     pl.ins: słoikami
     pl.loc: słoikach
-  lines: ["coś {zrobione:make} ze {szkła:glass} albo z {gliny:clay}; ludzie {trzymają:keep} w środku {jedzenie:food} albo inne rzeczy", "jego {wierzch:top} jest {szeroki:wide}"]
+  lines: ["coś {zrobionego:make} ze {szkła:glass} albo z {gliny:clay}, w czym ludzie {trzymają:keep} {jedzenie:food} albo inne rzeczy", "jego {wierzch:top} jest {szeroki:wide}"]
   what: słoik
   about: słoikach
 - id: scarcely
@@ -11579,6 +11418,35 @@
   lines: ["{moneta:coin}", "{sto:hundred} takich {monet:coin} to jeden {dolar:currency}"]
   what: cent
   about: centach
+- id: exact
+  word: dokładny
+  forms:
+    m.nom: dokładny
+    f.nom: dokładna
+    n.nom: dokładne
+    pl.nom: dokładne
+    m.gen: dokładnego
+    f.gen: dokładnej
+    n.gen: dokładnego
+    m.dat: dokładnemu
+    f.dat: dokładnej
+    n.dat: dokładnemu
+    m.acc: dokładny
+    f.acc: dokładną
+    n.acc: dokładne
+    m.ins: dokładnym
+    f.ins: dokładną
+    n.ins: dokładnym
+    m.loc: dokładnym
+    f.loc: dokładnej
+    n.loc: dokładnym
+    pl.gen: dokładnych
+    pl.dat: dokładnym
+    pl.acc: dokładne
+    pl.ins: dokładnymi
+    pl.loc: dokładnych
+    base: dokładny
+  lines: ["jest prawdą we wszystkich małych częściach, nie więcej i nie {mniej:less}"]
 - id: recognize
   word: rozpoznawać
   forms:
@@ -11645,10 +11513,6 @@
   mass: true
   what: wybór
   about: wyborach
-- id: freely
-  word: swobodnie
-  forms:
-    base: swobodnie
 - id: free
   word: wolny
   forms:
@@ -12278,7 +12142,7 @@
     pl.acc: rowki
     pl.ins: rowkami
     pl.loc: rowkach
-  lines: ["{długie:long} {wąskie:narrow} {wydrążone:hollow} miejsce na {powierzchni:surface}"]
+  lines: ["{długie:long}, {wąskie:narrow}, {wydrążone:hollow} miejsce na {powierzchni:surface}"]
   what: rowek
   about: rowkach
 - id: foundation
@@ -12297,7 +12161,7 @@
     pl.acc: fundamenty
     pl.ins: fundamentami
     pl.loc: fundamentach
-  lines: ["część {budynku:building} pod {ziemią:ground}", "{budynek:building} {stoi:stand} na tej części"]
+  lines: ["część {budynku:building} pod {ziemią:ground}", "{budynek:building} na niej {stoi:stand}"]
   what: fundament
   about: fundamentach
 - id: adjust
@@ -12308,6 +12172,26 @@
     3pl: dostosowują
     3sg.sub: dostosowuje
   lines: ["ktoś trochę rusza czymś albo częścią tego, tak, żeby to dobrze {działało:work}"]
+- id: corn
+  word: zboże
+  gender: "n"
+  forms:
+    sg.nom: zboże
+    sg.gen: zboża
+    sg.dat: zbożu
+    sg.acc: zboże
+    sg.ins: zbożem
+    sg.loc: zbożu
+    pl.nom: zboża
+    pl.gen: zbóż
+    pl.dat: zbożom
+    pl.acc: zboża
+    pl.ins: zbożami
+    pl.loc: zbożach
+  mass: true
+  lines: ["{rośliny:plant} na {polach:field}", "ludzie {jedzą:eat} ich {nasiona:seed} albo {robią:make} z nich {chleb:bread}"]
+  what: zboże
+  about: zbożach
 - id: soil
   word: gleba
   gender: f
@@ -12370,7 +12254,7 @@
     pl.acc: tarcze
     pl.ins: tarczami
     pl.loc: tarczach
-  lines: ["{okrągła:round} {przednia strona:face} {zegara:clock} albo {maszyny:machine}", "są na niej {liczby:number}, a {wskazówka:needle} na niej {pokazuje:show} jedną z nich"]
+  lines: ["{okrągła:round} {przednia strona:face} {zegara:clock} albo {maszyny:machine}", "są na niej {liczby:number}, a {wskazówka:needle} {pokazuje:show} jedną z nich"]
   what: tarcza
   about: tarczach
 - id: citizen
@@ -12754,6 +12638,7 @@
   word: kompletnie
   forms:
     base: kompletnie
+  lines: ["we wszystkim, nie {tylko:only} w części"]
 - id: solder
   word: lut
   gender: m3
@@ -12771,7 +12656,7 @@
     pl.ins: lutami
     pl.loc: lutach
   mass: true
-  lines: ["{miękki:soft} {metal}", "ludzie go {topią:melt} i {kładą:put} {między:between} dwie {metalowe:metal} części, żeby je {połączyć:join}"]
+  lines: ["{miękki:soft} {metal}", "ludzie go {topią:melt} i {kładą:put} {między:between} dwie {metalowe:metal} części, żeby je {połączyć:connect}"]
   what: lut
   about: lutach
 - id: regulate
@@ -12802,13 +12687,6 @@
   lines: ["ktoś {bada:examine} wszystkie części czegoś, żeby wiedzieć, co to jest i jak to {działa:work}"]
   what: analiza
   about: analizach
-- id: suspend
-  word: zawieszać
-  forms:
-    inf: zawieszać
-    3sg: zawiesza
-    3pl: zawieszają
-    3sg.sub: zawiesza
 - id: representative
   word: przedstawiciel
   gender: m1
@@ -12890,7 +12768,7 @@
     pl.acc: opaski
     pl.ins: opaskami
     pl.loc: opaskach
-  lines: ["{wąski:narrow} {płaski:flat} {pasek:strip}, który {idzie:go} {wokół:around} czegoś"]
+  lines: ["{wąski:narrow}, {płaski:flat} {pasek:strip}, który {idzie:go} {wokół:around} czegoś"]
   what: opaska
   about: opaskach
 - id: stay
@@ -13223,7 +13101,7 @@
     pl.acc: szoki
     pl.ins: szokami
     pl.loc: szokach
-  lines: ["{nagle:suddenly} dzieje się coś złego, ktoś się tego nie {spodziewał:expect}", dlatego ta osoba czuje się bardzo źle]
+  lines: ["{nagle:suddenly} dzieje się coś złego, czego ktoś się nie {spodziewał:expect}", dlatego ta osoba czuje się bardzo źle]
   what: szok
   about: szokach
 - id: command
@@ -13776,35 +13654,7 @@
   word: absolutnie
   forms:
     base: absolutnie
-- id: absolute
-  word: absolutny
-  forms:
-    m.nom: absolutny
-    f.nom: absolutna
-    n.nom: absolutne
-    pl.nom: absolutne
-    m.gen: absolutnego
-    f.gen: absolutnej
-    n.gen: absolutnego
-    m.dat: absolutnemu
-    f.dat: absolutnej
-    n.dat: absolutnemu
-    m.acc: absolutny
-    f.acc: absolutną
-    n.acc: absolutne
-    m.ins: absolutnym
-    f.ins: absolutną
-    n.ins: absolutnym
-    m.loc: absolutnym
-    f.loc: absolutnej
-    n.loc: absolutnym
-    pl.gen: absolutnych
-    pl.dat: absolutnym
-    pl.acc: absolutne
-    pl.ins: absolutnymi
-    pl.loc: absolutnych
-    base: absolutny
-  lines: ["{zupełny:complete}, nie w części, nie {zależny:depend} od innych rzeczy"]
+  lines: ["{kompletnie:completely}, i nie ma co do tego {wątpliwości:doubt}"]
 - id: convenient
   word: dogodny
   forms:
@@ -14073,10 +13923,12 @@
   word: poprzednio
   forms:
     base: poprzednio
+  lines: [w jakimś czasie przed tym]
 - id: necessarily
   word: koniecznie
   forms:
     base: koniecznie
+  lines: ["tak jest, nie może być w inny sposób"]
 - id: compel
   word: przymuszać
   forms:
@@ -14114,6 +13966,7 @@
   word: nieznacznie
   forms:
     base: nieznacznie
+  lines: ["{tylko:only} trochę"]
 - id: characteristic
   word: cecha charakterystyczna
   gender: f
@@ -14286,6 +14139,7 @@
     pl.acc: lasy
     pl.ins: lasami
     pl.loc: lasach
+    in: w lasach
   what: las
   about: lasach
 - id: production
@@ -14329,7 +14183,7 @@
     pl.acc: butelki
     pl.ins: butelkami
     pl.loc: butelkach
-  lines: ["coś {zrobionego:make} ze {szkła:glass}, ludzie {trzymają:keep} w jego środku {płyny:liquid}", "jego {góra:top} jest {wąska:narrow}"]
+  lines: ["coś {zrobionego:make} ze {szkła:glass}, w czym ludzie {trzymają:keep} {płyny:liquid}", "jego {góra:top} jest {wąska:narrow}"]
   what: butelka
   about: butelkach
 - id: lens
@@ -14474,16 +14328,6 @@
     pl.ins: przypuszczalnymi
     pl.loc: przypuszczalnych
     base: przypuszczalny
-- id: mouth
-  word: usta
-  gender: pl
-  forms:
-    pl.nom: usta
-    pl.gen: ust
-    pl.dat: ustom
-    pl.acc: usta
-    pl.ins: ustami
-    pl.loc: ustach
 - id: village
   word: wieś
   gender: f
@@ -14500,7 +14344,7 @@
     pl.acc: wsie
     pl.ins: wsiami
     pl.loc: wsiach
-  lines: ["miejsce, gdzie mieszkają ludzie, nie ma w nim wielu {domów:house}, jest mniejsze niż {miasto:town}"]
+  lines: ["miejsce, gdzie mieszkają ludzie, mniejsze niż {miasto:town}; nie ma w nim wielu {domów:house}"]
   what: wieś
   about: wsiach
 - id: linguistic
@@ -14585,7 +14429,7 @@
     pl.acc: pośrednictwa
     pl.ins: pośrednictwami
     pl.loc: pośrednictwach
-  lines: ["coś, co coś robi, dlatego dzieje się coś innego"]
+  lines: ["coś, co coś robi, i dlatego dzieje się coś innego"]
   what: pośrednictwo
   about: pośrednictwach
 - id: resolve
@@ -14622,6 +14466,7 @@
   word: niezmiernie
   forms:
     base: niezmiernie
+  lines: ["bardzo, bardzo"]
 - id: principal
   word: zasadniczy
   forms:
@@ -14740,13 +14585,13 @@
     pl.loc: zapytaniach
   what: zapytanie
   about: zapytaniach
-- id: inquire
-  word: dopytywać
+- id: ask
+  word: zapytać
   forms:
-    inf: dopytywać
-    3sg: dopytuje
-    3pl: dopytują
-    3sg.sub: dopytuje
+    inf: pytać
+    3sg: pyta
+    3pl: pytają
+    3sg.sub: pyta
 - id: ocean
   word: ocean
   gender: m3
@@ -14799,6 +14644,7 @@
     pl.acc: bronie
     pl.ins: broniami
     pl.loc: broniach
+  lines: ["coś, czego ludzie {używają:instrument}, kiedy {walczą:fight}, żeby kogoś {skrzywdzić:harm} albo {zabić:kill}"]
   what: broń
   about: broniach
 - id: shoot
@@ -14837,7 +14683,7 @@
     pl.ins: nagłymi
     pl.loc: nagłych
     base: nagły
-  lines: ["dzieje się w jednej chwili, ludzie nie myśleli, że to się stanie"]
+  lines: ["dzieje się w jednej chwili i ludzie nie myśleli, że to się stanie"]
 - id: cutter
   word: frez
   gender: m3
@@ -15169,7 +15015,7 @@
     pl.acc: rzeczywistości
     pl.ins: rzeczywistościami
     pl.loc: rzeczywistościach
-  lines: ["wszystkie rzeczy takie, jakie są, a nie takie, jakie ludzie myślą albo chcą, żeby były"]
+  lines: ["wszystkie rzeczy takie, jakie są, a nie takie, jakie ludzie myślą, że są, albo chcą, żeby były"]
   what: rzeczywistość
   about: rzeczywistościach
 - id: majority
@@ -15240,6 +15086,7 @@
     pl.acc: sole
     pl.ins: solami
     pl.loc: solach
+  mass: true
   lines: ["{biała:white} {substancja:stuff}, która jest w {morskiej:sea} {wodzie:water}; ludzie {wsypują:put} trochę jej do {jedzenia:food}"]
   what: sól
   about: solach
@@ -15353,7 +15200,7 @@
     pl.ins: cennymi
     pl.loc: cennych
     base: cenny
-  lines: ["ludzie {daliby:give} za to dużo {pieniędzy:money} albo jest bardzo {użyteczne:useful}"]
+  lines: ["ludzie {daliby:give} za to dużo {pieniędzy:money} albo to jest bardzo {użyteczne:useful}"]
 - id: apparently
   word: najwyraźniej
   forms:
@@ -15461,7 +15308,7 @@
     pl.ins: delikatnymi
     pl.loc: delikatnych
     base: delikatny
-  lines: ["jest {cienkie:thin} albo {miękkie:soft}, może się {złamać:break}, jeśli ktoś tego dotknie"]
+  lines: ["jest {cienkie:thin} albo {miękkie:soft}, dlatego może się {złamać:break}, jeśli ktoś tego dotknie"]
 - id: adapt
   word: przystosowywać się
   forms:
@@ -15661,6 +15508,7 @@
     pl.acc: domy mieszkalne
     pl.ins: domami mieszkalnymi
     pl.loc: domach mieszkalnych
+    in: w domach
 - id: defence
   word: obrona
   gender: f
@@ -15904,7 +15752,7 @@
     3sg: rozłupuje
     3pl: rozłupują
     3sg.sub: rozłupuje
-  lines: ["ktoś {tnie:cut} albo {łamie:break} coś tak, że to są dwie części"]
+  lines: ["ktoś {tnie:cut} albo {łamie:break} coś tak, że są z tego dwie części"]
 - id: situation
   word: sytuacja
   gender: f
@@ -15940,6 +15788,7 @@
     pl.acc: kleje
     pl.ins: klejami
     pl.loc: klejach
+  mass: true
   what: klej
   about: klejach
 - id: mill
@@ -15958,6 +15807,7 @@
     pl.acc: młyny
     pl.ins: młynami
     pl.loc: młynach
+  lines: ["{budynek:building}, w którym {maszyny:machine} {kruszą:crush} {ziarno:grain} na bardzo małe części"]
   what: młyn
   about: młynach
 - id: bridge
@@ -15999,24 +15849,19 @@
   what: niewolnik
   about: niewolnikach
 - id: treasury
-  word: skarbiec
+  word: skarb państwa
   gender: m3
   forms:
-    sg.nom: skarbiec
-    sg.gen: skarbca
-    sg.dat: skarbcowi
-    sg.acc: skarbiec
-    sg.ins: skarbcem
-    sg.loc: skarbcu
-    pl.nom: skarbce
-    pl.gen: skarbców
-    pl.dat: skarbcom
-    pl.acc: skarbce
-    pl.ins: skarbcami
-    pl.loc: skarbcach
+    sg.nom: skarb państwa
+    sg.gen: skarbu państwa
+    sg.dat: skarbowi państwa
+    sg.acc: skarb państwa
+    sg.ins: skarbem państwa
+    sg.loc: skarbie państwa
+  mass: true
   lines: ["ta część {rządu:government}, która {trzyma:keep} {pieniądze:money} {kraju:country}"]
-  what: skarbiec
-  about: skarbcach
+  what: skarb państwa
+  about: skarbie państwa
 - id: mix
   word: mieszać
   forms:
@@ -16096,7 +15941,7 @@
     pl.acc: plony
     pl.ins: plonami
     pl.loc: plonach
-  lines: ["{rośliny:plant}, które ludzie {hodują:grow} na {polu:field}, żeby {dostać:get} z nich {jedzenie:food}"]
+  lines: ["{rośliny:plant}, które ludzie {uprawiają:grow} na {polu:field}, żeby {dostać:get} z nich {jedzenie:food}"]
   what: plon
   about: plonach
 - id: request
@@ -16115,7 +15960,6 @@
     pl.acc: prośby
     pl.ins: prośbami
     pl.loc: prośbach
-  mass: true
   what: prośba
   about: prośbach
 - id: ask_for
@@ -16244,6 +16088,7 @@
     pl.acc: owce
     pl.ins: owcami
     pl.loc: owcach
+  lines: ["{zwierzę:animal} jakiegoś rodzaju, które ludzie {hodują:keep} w {gospodarstwach:farm}", "ludzie {dostają:get} z niego {mięso:meat}, a z tego, co {rośnie:grow} na jego ciele, {wytwarzają:make} {ubrania:clothes}"]
   what: owca
   about: owcach
 - id: lack
@@ -16387,7 +16232,7 @@
     pl.acc: pompy
     pl.ins: pompami
     pl.loc: pompach
-  lines: ["{maszyna:machine}, która rusza {wodę:water}, {powietrze:air} albo {gaz:gas} z jednego miejsca w drugie"]
+  lines: ["{maszyna:machine}, która porusza {wodą:water}, {powietrzem:air} albo {gazem:gas} z jednego miejsca w drugie"]
   what: pompa
   about: pompach
 - id: shine
@@ -16397,7 +16242,7 @@
     3sg: świeci
     3pl: świecą
     3sg.sub: świeci
-  lines: ["od czegoś jest {światło:light}, ludzie mogą je widzieć, kiedy są daleko"]
+  lines: ["od czegoś jest {światło:light} i ludzie mogą je widzieć, kiedy są daleko"]
 - id: agent
   word: agent
   gender: m1
@@ -16425,7 +16270,7 @@
     3sg: poślizgnie się
     3pl: poślizgną się
     3sg.sub: poślizgnie się
-  lines: ["{stopa:foot} kogoś rusza się po czymś {gładkim:smooth}, ta osoba tego nie chce, może ta osoba {upada:fall}"]
+  lines: ["komuś {stopa:foot} rusza się po czymś {gładkim:smooth}, kiedy ta osoba tego nie chce, i ta osoba może {upaść:fall}"]
 - id: delight
   word: zachwyt
   gender: m3
@@ -16482,7 +16327,8 @@
     pl.acc: piaski
     pl.ins: piaskami
     pl.loc: piaskach
-  lines: ["bardzo wiele bardzo małych {twardych:hard} części {kamienia:stone}; dużo tego jest blisko {morza:sea}"]
+  mass: true
+  lines: ["bardzo wiele bardzo małych {twardych:hard} części {kamienia:stone}; dużo ich jest blisko {morza:sea}"]
   what: piasek
   about: piaskach
 - id: basis
@@ -16501,7 +16347,6 @@
     pl.acc: podłoża
     pl.ins: podłożami
     pl.loc: podłożach
-  mass: true
   lines: ["to, na czym coś innego jest {zbudowane:build}, to, z czego {pochodzi:come}"]
   what: podłoże
   about: podłożach
@@ -16524,6 +16369,13 @@
   lines: ["wiele {krajów:country}; jeden {król:king} albo jeden {kraj:country} {rządzi:govern} nimi wszystkimi"]
   what: imperium
   about: imperiach
+- id: buy
+  word: kupić
+  forms:
+    inf: kupować
+    3sg: kupuje
+    3pl: kupują
+    3sg.sub: kupuje
 - id: convince
   word: przekonywać
   forms:
@@ -16644,7 +16496,7 @@
     pl.ins: regularnymi
     pl.loc: regularnych
     base: regularny
-  lines: ["dzieje się {często:often}, i po jednym razie {następny:next} raz jest po takim samym czasie"]
+  lines: ["dzieje się {często:often}, a {następny:next} raz dzieje się po takim samym czasie jak wcześniej"]
 - id: secretary
   word: sekretarz
   gender: m1
@@ -16700,6 +16552,7 @@
     pl.acc: oborniki
     pl.ins: obornikami
     pl.loc: obornikach
+  mass: true
   lines: ["to, co {wychodzi:come} z ciał {zwierząt:animal}; ludzie {kładą:put} to na {ziemię:ground}, żeby {rośliny:plant} dobrze {rosły:grow}"]
   what: obornik
   about: obornikach
@@ -16760,7 +16613,7 @@
   word: początkowo
   forms:
     base: początkowo
-  lines: ["na {początku:first}, zanim stały się inne rzeczy"]
+  lines: ["na {początku:first}, zanim stało się coś innego"]
 - id: definition
   word: definicja
   gender: f
@@ -16847,7 +16700,7 @@
     pl.ins: przytomnymi
     pl.loc: przytomnych
     base: przytomny
-  lines: ["ktoś nie {śpi:sleep}, ta osoba może widzieć, słyszeć, czuć i myśleć"]
+  lines: ["ktoś nie {śpi:sleep} i może widzieć, słyszeć, czuć i myśleć"]
 - id: spiral
   word: spirala
   gender: f
@@ -16864,7 +16717,7 @@
     pl.acc: spirale
     pl.ins: spiralami
     pl.loc: spiralach
-  lines: ["{krzywa:curve}, która wiele razy rusza się {wokół:around} jednego {punktu:point}; po jednym razie {wokół:around} jest bardziej daleko od {punktu:point} niż wcześniej"]
+  lines: ["{krzywa:curve}, która wiele razy rusza się {wokół:around} jednego {punktu:point}; po jednym razie {wokół:around} niego nie jest tak blisko tego {punktu:point} jak wcześniej"]
   what: spirala
   about: spiralach
 - id: recently
@@ -17086,7 +16939,7 @@
     pl.ins: zajętymi
     pl.loc: zajętych
     base: zajęty
-  lines: ["ktoś teraz robi wiele rzeczy, ta osoba nie {ma:have} czasu na inne rzeczy"]
+  lines: ["ktoś teraz robi wiele rzeczy, dlatego nie {ma:have} czasu na inne rzeczy"]
 - id: district
   word: okręg
   gender: m3
@@ -17219,7 +17072,6 @@
     pl.acc: trzpienie
     pl.ins: trzpieniami
     pl.loc: trzpieniach
-  mass: true
   what: trzpień
   about: trzpieniach
 - id: employment
@@ -17413,7 +17265,6 @@
     pl.acc: jądra
     pl.ins: jądrami
     pl.loc: jądrach
-  mass: true
   what: jądro
   about: jądrach
 - id: cell
@@ -17604,7 +17455,7 @@
     pl.acc: skrzydła
     pl.ins: skrzydłami
     pl.loc: skrzydłach
-  lines: ["część ciała {ptaka:bird} albo {owada:insect}; rusza tymi częściami, kiedy {leci:fly}"]
+  lines: ["część ciała {ptaka:bird} albo {owada:insect}, którą rusza, kiedy {leci:fly}"]
   what: skrzydło
   about: skrzydłach
 - id: contrivance
@@ -17669,6 +17520,7 @@
     pl.acc: korespondencje
     pl.ins: korespondencjami
     pl.loc: korespondencjach
+  mass: true
   lines: ["to, co dwie osoby {piszą:write} do siebie, kiedy są daleko od siebie"]
   what: korespondencja
   about: korespondencjach
@@ -17760,6 +17612,34 @@
     pl.acc: owoce
     pl.ins: owocami
     pl.loc: owocach
+- id: hard
+  word: twardy
+  forms:
+    m.nom: twardy
+    f.nom: twarda
+    n.nom: twarde
+    pl.nom: twarde
+    m.gen: twardego
+    f.gen: twardej
+    n.gen: twardego
+    m.dat: twardemu
+    f.dat: twardej
+    n.dat: twardemu
+    m.acc: twardy
+    f.acc: twardą
+    n.acc: twarde
+    m.ins: twardym
+    f.ins: twardą
+    n.ins: twardym
+    m.loc: twardym
+    f.loc: twardej
+    n.loc: twardym
+    pl.gen: twardych
+    pl.dat: twardym
+    pl.acc: twarde
+    pl.ins: twardymi
+    pl.loc: twardych
+    base: twardy
 - id: savage
   word: drapieżny
   forms:
@@ -17969,20 +17849,20 @@
   about: salach
 - id: room
   word: pokój
-  gender: m3
+  gender: "n"
   forms:
-    sg.nom: pokój
-    sg.gen: pokoju
-    sg.dat: pokojowi
-    sg.acc: pokój
-    sg.ins: pokojem
-    sg.loc: pokoju
-    pl.nom: pokoje
-    pl.gen: pokoi
-    pl.dat: pokojom
-    pl.acc: pokoje
-    pl.ins: pokojami
-    pl.loc: pokojach
+    sg.nom: pomieszczenie
+    sg.gen: pomieszczenia
+    sg.dat: pomieszczeniu
+    sg.acc: pomieszczenie
+    sg.ins: pomieszczeniem
+    sg.loc: pomieszczeniu
+    pl.nom: pomieszczenia
+    pl.gen: pomieszczeń
+    pl.dat: pomieszczeniom
+    pl.acc: pomieszczenia
+    pl.ins: pomieszczeniami
+    pl.loc: pomieszczeniach
 - id: lion
   word: lew
   gender: m2
@@ -18250,7 +18130,7 @@
     pl.ins: niezagrożonymi
     pl.loc: niezagrożonych
     base: niezagrożony
-  lines: ["nie ma tu {niebezpieczeństwa:danger}, nic złego nie może się tu komuś stać"]
+  lines: ["nie ma tu {niebezpieczeństwa:danger}, dlatego nic złego nie może się tu stać żadnej osobie"]
 - id: unable
   word: niezdolny
   forms:
@@ -18351,7 +18231,7 @@
     3sg: wypuszcza
     3pl: wypuszczają
     3sg.sub: wypuszcza
-  lines: ["ktoś {pozwala:let} komuś albo czemuś {odejść:go}, a wcześniej to {trzymał:hold} albo {zatrzymał:keep}"]
+  lines: ["ktoś {pozwala:let} komuś albo czemuś {odejść:go} po tym, jak go {trzymał:hold} albo {przetrzymywał:keep}"]
 - id: ridge
   word: grzbiet
   gender: m3
@@ -18387,7 +18267,7 @@
     pl.acc: umowy
     pl.ins: umowami
     pl.loc: umowach
-  lines: ["{porozumienie:agreement}, które ludzie {piszą:write}; mówi, co {muszą:must} robić dla siebie"]
+  lines: ["{porozumienie:agreement}, które ludzie {spisują:write}; mówi, co {muszą:must} robić jedni dla drugich"]
   what: umowa
   about: umowach
 - id: situate
@@ -18562,6 +18442,7 @@
     pl.acc: przesyłki
     pl.ins: przesyłkami
     pl.loc: przesyłkach
+  mass: true
   lines: ["rzeczy, które ludzie {wysyłają:send} do ludzi w innych miejscach, jak {napisane:write} słowa albo małe {pudełka:box}"]
   what: przesyłka
   about: przesyłkach
@@ -18972,7 +18853,7 @@
     sg.ins: komfortem
     sg.loc: komforcie
   mass: true
-  lines: [kiedy czyjeś ciało czuje się dobrze i nic nie czuje się źle]
+  lines: [kiedy czyjeś ciało czuje się dobrze i ta osoba nie czuje nic złego]
   what: komfort
   about: komforcie
 - id: appeal
@@ -19019,7 +18900,7 @@
     pl.ins: prawnymi
     pl.loc: prawnych
     base: prawny
-  lines: ["o {prawie:law} albo {prawo:law} mówi, że ludzie mogą to robić"]
+  lines: ["o {prawie:law}, albo {prawo:law} mówi, że ludzie mogą to robić"]
 - id: wet
   word: mokry
   forms:
@@ -19252,7 +19133,7 @@
     3sg: uwalnia
     3pl: uwalniają
     3sg.sub: uwalnia
-  lines: ["ktoś coś robi, żeby potem coś złego nie było z tą osobą"]
+  lines: ["ktoś coś robi, żeby potem nie było z tą osobą czegoś złego"]
 - id: tail
   word: ogon
   gender: m3
@@ -19649,6 +19530,7 @@
     pl.acc: szczotki
     pl.ins: szczotkami
     pl.loc: szczotkach
+  lines: ["{narzędzie:tool} z {rączką:handle}, na której jest bardzo dużo {cienkich:thin} części", "ludzie nim {malują:paint} albo poruszają nim po rzeczach, żeby {usunąć:remove} {kurz:dust}"]
   what: szczotka
   about: szczotkach
 - id: absence
@@ -19791,7 +19673,6 @@
     pl.acc: wnętrza
     pl.ins: wnętrzami
     pl.loc: wnętrzach
-  mass: true
   lines: ["ta część czegoś, która jest w jego środku"]
   what: wnętrze
   about: wnętrzach
@@ -19812,7 +19693,7 @@
     pl.acc: geniuszy
     pl.ins: geniuszami
     pl.loc: geniuszach
-  lines: ["ktoś, kto może myśleć o {nowych:new} rzeczach", "ta osoba może robić rzeczy bardzo dobrze, bardziej niż mogą to inni ludzie"]
+  lines: ["ktoś, kto może myśleć o {nowych:new} rzeczach", ta osoba może robić rzeczy bardzo dobrze; inni ludzie nie mogą ich robić tak dobrze]
   what: geniusz
   about: geniuszach
 - id: affection
@@ -19857,6 +19738,7 @@
   word: szeroko
   forms:
     base: szeroko
+  lines: [w wielu miejscach albo przez wielu ludzi]
 - id: intermediate
   word: pośredni
   forms:
@@ -20141,7 +20023,7 @@
     3sg: skrobie
     3pl: skrobią
     3sg.sub: skrobie
-  lines: ["ktoś rusza czymś {ostrym:sharp} albo {twardym:hard} po {powierzchni:surface}, żeby coś z niej {usunąć:remove}"]
+  lines: ["ktoś porusza czymś {ostrym:sharp} albo {twardym:hard} po {powierzchni:surface}, żeby coś z niej {usunąć:remove}"]
 - id: disposition
   word: usposobienie
   gender: "n"
@@ -20311,6 +20193,35 @@
   forms:
     base: rzadko
   lines: ["nie {często:often}"]
+- id: absolute
+  word: absolutny
+  forms:
+    m.nom: absolutny
+    f.nom: absolutna
+    n.nom: absolutne
+    pl.nom: absolutne
+    m.gen: absolutnego
+    f.gen: absolutnej
+    n.gen: absolutnego
+    m.dat: absolutnemu
+    f.dat: absolutnej
+    n.dat: absolutnemu
+    m.acc: absolutny
+    f.acc: absolutną
+    n.acc: absolutne
+    m.ins: absolutnym
+    f.ins: absolutną
+    n.ins: absolutnym
+    m.loc: absolutnym
+    f.loc: absolutnej
+    n.loc: absolutnym
+    pl.gen: absolutnych
+    pl.dat: absolutnym
+    pl.acc: absolutne
+    pl.ins: absolutnymi
+    pl.loc: absolutnych
+    base: absolutny
+  lines: ["{zupełny:complete}, nie w części, taki, który nie {zależy:depend} od innych rzeczy"]
 - id: continually
   word: nieustannie
   forms:
@@ -20564,13 +20475,13 @@
     3pl: pokonują
     3sg.sub: pokonuje
   lines: ["ktoś {ma:have} {problem} albo {wroga:enemy} i coś robi", "potem ten {problem} albo ten {wróg:enemy} nie może robić tej osobie złych rzeczy"]
-- id: ask
-  word: zapytać
+- id: inquire
+  word: dopytywać
   forms:
-    inf: pytać
-    3sg: pyta
-    3pl: pytają
-    3sg.sub: pyta
+    inf: dopytywać
+    3sg: dopytuje
+    3pl: dopytują
+    3sg.sub: dopytuje
 - id: splash
   word: pryskać
   forms:
@@ -20932,7 +20843,6 @@
     pl.acc: globusy
     pl.ins: globusami
     pl.loc: globusach
-  mass: true
   lines: ["{okrągły:round} {model} {Ziemi:earth}"]
   what: globus
   about: globusach
@@ -21175,33 +21085,33 @@
   what: dokładność
   about: dokładności
 - id: accurate
-  word: precyzyjny
+  word: trafny
   forms:
-    m.nom: precyzyjny
-    f.nom: precyzyjna
-    n.nom: precyzyjne
-    pl.nom: precyzyjne
-    m.gen: precyzyjnego
-    f.gen: precyzyjnej
-    n.gen: precyzyjnego
-    m.dat: precyzyjnemu
-    f.dat: precyzyjnej
-    n.dat: precyzyjnemu
-    m.acc: precyzyjny
-    f.acc: precyzyjną
-    n.acc: precyzyjne
-    m.ins: precyzyjnym
-    f.ins: precyzyjną
-    n.ins: precyzyjnym
-    m.loc: precyzyjnym
-    f.loc: precyzyjnej
-    n.loc: precyzyjnym
-    pl.gen: precyzyjnych
-    pl.dat: precyzyjnym
-    pl.acc: precyzyjne
-    pl.ins: precyzyjnymi
-    pl.loc: precyzyjnych
-    base: precyzyjny
+    m.nom: trafny
+    f.nom: trafna
+    n.nom: trafne
+    pl.nom: trafne
+    m.gen: trafnego
+    f.gen: trafnej
+    n.gen: trafnego
+    m.dat: trafnemu
+    f.dat: trafnej
+    n.dat: trafnemu
+    m.acc: trafny
+    f.acc: trafną
+    n.acc: trafne
+    m.ins: trafnym
+    f.ins: trafną
+    n.ins: trafnym
+    m.loc: trafnym
+    f.loc: trafnej
+    n.loc: trafnym
+    pl.gen: trafnych
+    pl.dat: trafnym
+    pl.acc: trafne
+    pl.ins: trafnymi
+    pl.loc: trafnych
+    base: trafny
 - id: cavity
   word: jama
   gender: f
@@ -21539,6 +21449,7 @@
   word: zasadniczo
   forms:
     base: zasadniczo
+  lines: ["w {ważnych:important} częściach, nie we wszystkich częściach"]
 - id: useless
   word: bezużyteczny
   forms:
@@ -21610,7 +21521,7 @@
     pl.acc: pomyłki
     pl.ins: pomyłkami
     pl.loc: pomyłkach
-  lines: ["coś {niewłaściwego:wrong}, co ktoś robi albo myśli, bo czegoś nie wie"]
+  lines: ["coś {niewłaściwego:wrong}, co ktoś robi albo myśli, może dlatego, że czegoś nie wie"]
   what: pomyłka
   about: pomyłkach
 - id: assert
@@ -21759,7 +21670,6 @@
     pl.acc: dżentelmenów
     pl.ins: dżentelmenami
     pl.loc: dżentelmenach
-  mass: true
   what: dżentelmen
   about: dżentelmenach
 - id: man
@@ -21913,7 +21823,7 @@
     pl.ins: głośnymi
     pl.loc: głośnych
     base: głośny
-  lines: ["{dźwięk:sound} jest taki, kiedy ludzie mogą go słyszeć, kiedy są daleko"]
+  lines: ["{dźwięk:sound} jest taki, kiedy ludzie, którzy są daleko, mogą go słyszeć"]
 - id: tack
   word: pinezka
   gender: f
@@ -22065,6 +21975,7 @@
   word: ewidentnie
   forms:
     base: ewidentnie
+  lines: ["ludzie mogą widzieć, że tak jest"]
 - id: rent
   word: czynsz
   gender: m3
@@ -22258,25 +22169,9 @@
     pl.acc: pestki
     pl.ins: pestkami
     pl.loc: pestkach
-  mass: true
+  lines: ["małe {nasiono:seed} {owocu:fruit} takiego jak {jabłko:apple}"]
   what: pestka
   about: pestkach
-- id: seed
-  word: nasiono
-  gender: "n"
-  forms:
-    sg.nom: nasiono
-    sg.gen: nasiona
-    sg.dat: nasionu
-    sg.acc: nasiono
-    sg.ins: nasionem
-    sg.loc: nasionie
-    pl.nom: nasiona
-    pl.gen: nasion
-    pl.dat: nasionom
-    pl.acc: nasiona
-    pl.ins: nasionami
-    pl.loc: nasionach
 - id: cart
   word: furmanka
   gender: f
@@ -22464,7 +22359,7 @@
     pl.ins: zadowalającymi
     pl.loc: zadowalających
     base: zadowalający
-  lines: ["{dość:enough} dobry do tego, czego ktoś chce"]
+  lines: ["{wystarczająco:enough} dobry do tego, czego ktoś chce"]
 - id: symbol
   word: symbol
   gender: m3
@@ -22528,7 +22423,7 @@
     3sg: wychowuje
     3pl: wychowują
     3sg.sub: wychowuje
-  lines: ["ktoś {karmi:feed} {dzieci:child} albo {młode:young} {zwierzęta:animal} i je {chroni:protect} przez cały czas, kiedy są {młode:young}"]
+  lines: ["ktoś {karmi:feed} {dzieci:child} albo {młode:young} {zwierzęta:animal} i {chroni:protect} je przez cały czas, kiedy są {młode:young}"]
 - id: ignorant
   word: niedouczony
   forms:
@@ -22669,7 +22564,7 @@
     3sg: przekazuje
     3pl: przekazują
     3sg.sub: przekazuje
-  lines: ["ktoś rusza coś z jednego miejsca w inne miejsce albo {daje:give} to od jednej osoby innej osobie"]
+  lines: ["ktoś rusza czymś z jednego miejsca w inne miejsce albo {daje:give} to od jednej osoby innej osobie"]
 - id: invisible
   word: niewidoczny
   forms:
@@ -22800,7 +22695,6 @@
     pl.acc: szkielety
     pl.ins: szkieletami
     pl.loc: szkieletach
-  mass: true
   lines: ["wiele {prętów:bar} albo {kawałków:piece} {połączonych:join} {razem:together}; {trzymają:hold} coś albo {dają:give} temu {kształt:shape}"]
   what: szkielet
   about: szkieletach
@@ -22848,7 +22742,6 @@
     pl.acc: radnych
     pl.ins: radnymi
     pl.loc: radnych
-  mass: true
   lines: ["jeden z kilku ludzi, którzy {rządzą:govern} {razem:together} {miastem:town}"]
   what: radny
   about: radnych
@@ -22899,7 +22792,7 @@
     pl.ins: normalnymi
     pl.loc: normalnych
     base: normalny
-  lines: ["taki, jakie {zwykle:normally} są rzeczy tego rodzaju"]
+  lines: ["{zwykły:usual}, taki, jakie {najczęściej:most} są rzeczy tego rodzaju"]
 - id: safety
   word: bezpieczeństwo
   gender: "n"
@@ -23952,6 +23845,7 @@
     pl.acc: groby
     pl.ins: grobami
     pl.loc: grobach
+  lines: ["miejsce w {ziemi:ground}, gdzie ludzie {chowają:bury} kogoś, kto nie żyje"]
   what: grób
   about: grobach
 - id: tiny
@@ -24064,7 +23958,7 @@
     pl.acc: zaćmienia
     pl.ins: zaćmieniami
     pl.loc: zaćmieniach
-  lines: ["przez krótki czas ludzie nie mogą dobrze widzieć {słońca:sun} albo {księżyca:moon}", "bo {księżyc:moon} jest {między:between} {słońcem:sun} a {Ziemią:earth}, albo {Ziemia:earth} jest {między:between} {słońcem:sun} a {księżycem:moon}"]
+  lines: ["przez krótki czas ludzie nie mogą dobrze widzieć {słońca:sun} albo {księżyca:moon}", "dzieje się tak, bo {księżyc:moon} jest {między:between} {słońcem:sun} a {Ziemią:earth} albo {Ziemia:earth} jest {między:between} {słońcem:sun} a {księżycem:moon}"]
   what: zaćmienie
   about: zaćmieniach
 - id: pronounce
@@ -24091,24 +23985,9 @@
     pl.acc: widzenia
     pl.ins: widzeniami
     pl.loc: widzeniach
+  lines: ["{zmysł:sense}, którym się widzi; ludzie i {zwierzęta:animal} widzą {oczami:eye}"]
   what: widzenie
   about: widzeniach
-- id: sense
-  word: zmysł
-  gender: m3
-  forms:
-    sg.nom: zmysł
-    sg.gen: zmysłu
-    sg.dat: zmysłowi
-    sg.acc: zmysł
-    sg.ins: zmysłem
-    sg.loc: zmyśle
-    pl.nom: zmysły
-    pl.gen: zmysłów
-    pl.dat: zmysłom
-    pl.acc: zmysły
-    pl.ins: zmysłami
-    pl.loc: zmysłach
 - id: heap
   word: sterta
   gender: f
@@ -24144,6 +24023,8 @@
     pl.acc: tkaniny
     pl.ins: tkaninami
     pl.loc: tkaninach
+  mass: true
+  lines: ["{miękki:soft} i {cienki:thin} {materiał:material}, z którego ludzie {wytwarzają:make} {ubrania:clothes}"]
   what: tkanina
   about: tkaninach
 - id: resist
@@ -24275,7 +24156,7 @@
     3sg: argumentuje
     3pl: argumentują
     3sg.sub: argumentuje
-  lines: ["ktoś mówi innym ludziom {argumenty:argument}, bo chce, żeby w coś {uwierzyli:believe}"]
+  lines: ["ktoś mówi innym ludziom rzeczy, które są {argumentami:argument} za czymś, bo chce, żeby w to {uwierzyli:believe}"]
 - id: predict
   word: przewidywać
   forms:
@@ -24366,7 +24247,6 @@
     pl.acc: helisy
     pl.ins: helisami
     pl.loc: helisach
-  mass: true
   what: helisa
   about: helisach
 - id: chemistry
@@ -24571,34 +24451,6 @@
   word: podobnie
   forms:
     base: podobnie
-- id: simultaneous
-  word: jednoczesny
-  forms:
-    m.nom: jednoczesny
-    f.nom: jednoczesna
-    n.nom: jednoczesne
-    pl.nom: jednoczesne
-    m.gen: jednoczesnego
-    f.gen: jednoczesnej
-    n.gen: jednoczesnego
-    m.dat: jednoczesnemu
-    f.dat: jednoczesnej
-    n.dat: jednoczesnemu
-    m.acc: jednoczesny
-    f.acc: jednoczesną
-    n.acc: jednoczesne
-    m.ins: jednoczesnym
-    f.ins: jednoczesną
-    n.ins: jednoczesnym
-    m.loc: jednoczesnym
-    f.loc: jednoczesnej
-    n.loc: jednoczesnym
-    pl.gen: jednoczesnych
-    pl.dat: jednoczesnym
-    pl.acc: jednoczesne
-    pl.ins: jednoczesnymi
-    pl.loc: jednoczesnych
-    base: jednoczesny
 - id: cave
   word: jaskinia
   gender: f
@@ -24654,6 +24506,7 @@
     pl.acc: cukry
     pl.ins: cukrami
     pl.loc: cukrach
+  mass: true
   what: cukier
   about: cukrach
 - id: sweet
@@ -24909,13 +24762,14 @@
     pl.acc: sojuszników
     pl.ins: sojusznikami
     pl.loc: sojusznikach
-  lines: ["osoba albo {kraj:country}, które {pomagają:help} komuś innemu na {wojnie:war} albo w czymś, co chce zrobić"]
+  lines: ["osoba albo {kraj:country}, który {pomaga:help} komuś innemu na {wojnie:war} albo w czymś, co chce zrobić"]
   what: sojusznik
   about: sojusznikach
 - id: permanently
   word: trwale
   forms:
     base: trwale
+  lines: ["przez cały czas od tej chwili, nie {tylko:only} przez jakiś czas"]
 - id: elsewhere
   word: gdzie indziej
   forms:
@@ -25068,7 +24922,7 @@
     pl.acc: zawody
     pl.ins: zawodami
     pl.loc: zawodach
-  lines: ["rodzaj {pracy:work}, którą ktoś robi przez długi czas", "przedtem ta osoba długo się {uczyła:learn}, żeby być do tego {zdolna:able}"]
+  lines: ["rodzaj {pracy:work}, którą ktoś robi przez długi czas", "przedtem ta osoba długo się {uczyła:learn}, żeby być do tego {zdolną:able}"]
   what: zawód
   about: zawodach
 - id: rare
@@ -25324,6 +25178,22 @@
     pl.loc: kciukach
   what: kciuk
   about: kciukach
+- id: hand
+  word: ręka
+  gender: f
+  forms:
+    sg.nom: ręka
+    sg.gen: ręki
+    sg.dat: ręce
+    sg.acc: rękę
+    sg.ins: ręką
+    sg.loc: ręce
+    pl.nom: ręce
+    pl.gen: rąk
+    pl.dat: rękom
+    pl.acc: ręce
+    pl.ins: rękami
+    pl.loc: rękach
 - id: labourer
   word: robotnik
   gender: m1
@@ -25894,7 +25764,7 @@
     pl.ins: radykalnymi
     pl.loc: radykalnych
     base: radykalny
-  lines: ["bardzo duży, o {najbardziej:most} {ważnych:important} częściach czegoś"]
+  lines: ["bardzo duży, o częściach czegoś, które są {najbardziej:most} {ważne:important}"]
 - id: display
   word: prezentować
   forms:
@@ -26354,7 +26224,6 @@
     pl.acc: statki powietrzne
     pl.ins: statkami powietrznymi
     pl.loc: statkach powietrznych
-  mass: true
   what: statek powietrzny
   about: statkach powietrznych
 - id: interfere
@@ -26469,6 +26338,7 @@
     pl.acc: budulce
     pl.ins: budulcami
     pl.loc: budulcach
+  lines: ["{drewno:wood}, z którego ludzie coś {budują:build}"]
   what: budulec
   about: budulcach
 - id: vein
@@ -27061,22 +26931,24 @@
     pl.loc: furgonetkach
   what: furgonetka
   about: furgonetkach
-- id: car
-  word: samochód
+- id: vehicle
+  word: pojazd
   gender: m3
   forms:
-    sg.nom: samochód
-    sg.gen: samochodu
-    sg.dat: samochodowi
-    sg.acc: samochód
-    sg.ins: samochodem
-    sg.loc: samochodzie
-    pl.nom: samochody
-    pl.gen: samochodów
-    pl.dat: samochodom
-    pl.acc: samochody
-    pl.ins: samochodami
-    pl.loc: samochodach
+    sg.nom: pojazd
+    sg.gen: pojazdu
+    sg.dat: pojazdowi
+    sg.acc: pojazd
+    sg.ins: pojazdem
+    sg.loc: pojeździe
+    pl.nom: pojazdy
+    pl.gen: pojazdów
+    pl.dat: pojazdom
+    pl.acc: pojazdy
+    pl.ins: pojazdami
+    pl.loc: pojazdach
+  what: pojazd
+  about: pojazdach
 - id: infinite
   word: nieskończony
   forms:
@@ -27129,6 +27001,7 @@
   word: sprawiedliwie
   forms:
     base: sprawiedliwie
+  lines: ["w {sprawiedliwy:fair} sposób"]
 - id: pasture
   word: pastwisko
   gender: "n"
@@ -27145,31 +27018,9 @@
     pl.acc: pastwiska
     pl.ins: pastwiskami
     pl.loc: pastwiskach
+  lines: ["{pole:field}, gdzie {rośnie:grow} {trawa:grass}, a {zwierzęta:animal} ją {jedzą:eat}"]
   what: pastwisko
   about: pastwiskach
-- id: field
-  word: pole
-  gender: "n"
-  forms:
-    sg.nom: pole
-    sg.gen: pola
-    sg.dat: polu
-    sg.acc: pole
-    sg.ins: polem
-    sg.loc: polu
-    pl.nom: pola
-    pl.gen: pól
-    pl.dat: polom
-    pl.acc: pola
-    pl.ins: polami
-    pl.loc: polach
-- id: feed
-  word: karmić
-  forms:
-    inf: karmić
-    3sg: karmi
-    3pl: karmią
-    3sg.sub: karmi
 - id: punishment
   word: kara
   gender: f
@@ -27979,7 +27830,7 @@
     3sg: przewozi
     3pl: przewożą
     3sg.sub: przewozi
-  lines: ["ludzie ruszają ludzi albo rzeczy z jednego miejsca do innego, które jest daleko", "na {przykład:example} {samochodami:car}, {pociągami:train} albo {statkami:ship}"]
+  lines: ["ludzie robią tak, że inni ludzie albo rzeczy ruszają się z jednego miejsca w inne, które jest daleko", "na {przykład:example} {samochodami:car}, {pociągami:train} albo {statkami:ship}"]
 - id: assumption
   word: założenie
   gender: "n"
@@ -27999,24 +27850,6 @@
   lines: ["coś, o czym ktoś myśli, że jest prawdą, ta osoba nie wie, czy to prawda"]
   what: założenie
   about: założeniach
-- id: vehicle
-  word: pojazd
-  gender: m3
-  forms:
-    sg.nom: pojazd
-    sg.gen: pojazdu
-    sg.dat: pojazdowi
-    sg.acc: pojazd
-    sg.ins: pojazdem
-    sg.loc: pojeździe
-    pl.nom: pojazdy
-    pl.gen: pojazdów
-    pl.dat: pojazdom
-    pl.acc: pojazdy
-    pl.ins: pojazdami
-    pl.loc: pojazdach
-  what: pojazd
-  about: pojazdach
 - id: merchant
   word: kupiec
   gender: m1
@@ -28036,6 +27869,13 @@
     pl.loc: kupcach
   what: kupiec
   about: kupcach
+- id: sell
+  word: sprzedać
+  forms:
+    inf: sprzedawać
+    3sg: sprzedaje
+    3pl: sprzedają
+    3sg.sub: sprzedaje
 - id: hop
   word: podskakiwać
   forms:
@@ -28043,7 +27883,7 @@
     3sg: podskakuje
     3pl: podskakują
     3sg.sub: podskakuje
-  lines: ["ktoś {skacze:jump} na jednej {nodze:foot}, albo {zwierzę:animal} rusza się, robiąc małe {skoki:jump}"]
+  lines: ["ktoś {skacze:jump} na jednej {nodze:foot} albo {zwierzę:animal} porusza się, robiąc małe {skoki:jump}"]
 - id: suitable
   word: odpowiedni
   forms:
@@ -28089,6 +27929,7 @@
     pl.acc: tony
     pl.ins: tonami
     pl.loc: tonach
+  lines: ["duża {jednostka:unit}, której ludzie {używają:instrument}, kiedy mówią, jak {ciężkie:heavy} coś jest"]
   what: tona
   about: tonach
 - id: cork
@@ -28107,6 +27948,7 @@
     pl.acc: korki
     pl.ins: korkami
     pl.loc: korkach
+  mass: true
   lines: ["{miękka:soft} {substancja:stuff}, którą ludzie {dostają:get} z {kory:bark} {drzewa:tree} jakiegoś rodzaju", "nie jest {ciężka:heavy}, {pływa:float} po {wodzie:water}"]
   what: korek
   about: korkach
@@ -28171,7 +28013,6 @@
     pl.acc: okolice
     pl.ins: okolicami
     pl.loc: okolicach
-  mass: true
   lines: ["miejsca blisko czyjegoś {domu:home} i ludzie, którzy tam mieszkają"]
   what: okolica
   about: okolicach
@@ -28715,6 +28556,7 @@
     pl.acc: wody
     pl.ins: wodami
     pl.loc: wodach
+  mass: true
 - id: warning
   word: ostrzeżenie
   gender: "n"
@@ -28844,13 +28686,6 @@
     pl.loc: sprzedażach
   what: sprzedaż
   about: sprzedażach
-- id: sell
-  word: sprzedać
-  forms:
-    inf: sprzedawać
-    3sg: sprzedaje
-    3pl: sprzedają
-    3sg.sub: sprzedaje
 - id: deed
   word: uczynek
   gender: m3
@@ -28966,6 +28801,7 @@
     pl.acc: cierpienia
     pl.ins: cierpieniami
     pl.loc: cierpieniach
+  mass: true
   lines: ["to, co ktoś czuje, kiedy długo czuje się bardzo źle"]
   what: cierpienie
   about: cierpieniach
@@ -29074,6 +28910,7 @@
     pl.ins: indukcjami
     pl.loc: indukcjach
   mass: true
+  lines: ["to, co się dzieje, kiedy {kawałek:piece} {żelaza:iron} jest blisko {magnesu:magnet}: dlatego to {żelazo:iron} przez jakiś czas jest jak {magnes:magnet}"]
   what: indukcja
   about: indukcjach
 - id: aperture
@@ -29261,36 +29098,9 @@
     sg.ins: gniewem
     sg.loc: gniewie
   mass: true
+  lines: ["to, co ktoś czuje, kiedy jest {rozgniewany:angry}"]
   what: gniew
   about: gniewie
-- id: angry
-  word: rozgniewany
-  forms:
-    m.nom: rozgniewany
-    f.nom: rozgniewana
-    n.nom: rozgniewane
-    pl.nom: rozgniewane
-    m.gen: rozgniewanego
-    f.gen: rozgniewanej
-    n.gen: rozgniewanego
-    m.dat: rozgniewanemu
-    f.dat: rozgniewanej
-    n.dat: rozgniewanemu
-    m.acc: rozgniewany
-    f.acc: rozgniewaną
-    n.acc: rozgniewane
-    m.ins: rozgniewanym
-    f.ins: rozgniewaną
-    n.ins: rozgniewanym
-    m.loc: rozgniewanym
-    f.loc: rozgniewanej
-    n.loc: rozgniewanym
-    pl.gen: rozgniewanych
-    pl.dat: rozgniewanym
-    pl.acc: rozgniewane
-    pl.ins: rozgniewanymi
-    pl.loc: rozgniewanych
-    base: rozgniewany
 - id: cycle
   word: cykl
   gender: m3
@@ -29389,6 +29199,7 @@
     pl.acc: naprężenia
     pl.ins: naprężeniami
     pl.loc: naprężeniach
+  mass: true
   lines: ["to, co się dzieje w środku czegoś {twardego:hard}, kiedy coś {naciska na to:press} albo to {ciągnie:pull} z dużą {siłą:strength}"]
   what: naprężenie
   about: naprężeniach
@@ -29459,7 +29270,7 @@
     pl.ins: wątpliwymi
     pl.loc: wątpliwych
     base: wątpliwy
-  lines: ["ktoś nie wie, czy coś jest prawdą, ta osoba myśli, że może to nie jest prawda"]
+  lines: ["ktoś nie wie, czy to jest prawda, ta osoba myśli, że może to nie jest prawda"]
 - id: mission
   word: misja
   gender: f
@@ -29760,7 +29571,7 @@
     3sg: mamrocze
     3pl: mamroczą
     3sg.sub: mamrocze
-  lines: ["ktoś mówi coś {niskim:low} {głosem:voice}, inni ludzie nie mogą dobrze usłyszeć słów"]
+  lines: ["ktoś mówi coś {cichym:low} {głosem:voice}, inni ludzie nie mogą dobrze usłyszeć tych słów"]
 - id: favorable
   word: korzystny
   forms:
@@ -29884,6 +29695,7 @@
     pl.acc: osobliwości
     pl.ins: osobliwościami
     pl.loc: osobliwościach
+  lines: ["coś, co jest prawdą o jednej rzeczy albo o jednym rodzaju rzeczy, a nie o innych rzeczach"]
   what: osobliwość
   about: osobliwościach
 - id: moderate
@@ -30094,25 +29906,25 @@
   what: kompas
   about: kompasach
 - id: wretch
-  word: nieszczęśnik
+  word: nędznik
   gender: m1
   animate: true
   forms:
-    sg.nom: nieszczęśnik
-    sg.gen: nieszczęśnika
-    sg.dat: nieszczęśnikowi
-    sg.acc: nieszczęśnika
-    sg.ins: nieszczęśnikiem
-    sg.loc: nieszczęśniku
-    pl.nom: nieszczęśnicy
-    pl.gen: nieszczęśników
-    pl.dat: nieszczęśnikom
-    pl.acc: nieszczęśników
-    pl.ins: nieszczęśnikami
-    pl.loc: nieszczęśnikach
+    sg.nom: nędznik
+    sg.gen: nędznika
+    sg.dat: nędznikowi
+    sg.acc: nędznika
+    sg.ins: nędznikiem
+    sg.loc: nędzniku
+    pl.nom: nędznicy
+    pl.gen: nędzników
+    pl.dat: nędznikom
+    pl.acc: nędzników
+    pl.ins: nędznikami
+    pl.loc: nędznikach
   lines: ["ktoś bardzo {biedny:poor} i {nieszczęśliwy:unhappy} albo ktoś bardzo zły"]
-  what: nieszczęśnik
-  about: nieszczęśnikach
+  what: nędznik
+  about: nędznikach
 - id: stove
   word: kuchenka
   gender: f
@@ -30222,7 +30034,7 @@
     3sg: podziwia
     3pl: podziwiają
     3sg.sub: podziwia
-  lines: ["ktoś myśli o kimś albo o czymś, że jest bardzo dobry, i czuje przez to coś dobrego"]
+  lines: [ktoś myśli o kimś albo o czymś bardzo dobrze i czuje przez to coś dobrego]
 - id: holder
   word: oprawka
   gender: f
@@ -30300,7 +30112,6 @@
     pl.acc: kuchnie
     pl.ins: kuchniami
     pl.loc: kuchniach
-  mass: true
   what: kuchnia
   about: kuchniach
 - id: cook_food
@@ -30374,7 +30185,6 @@
     pl.acc: torpedy
     pl.ins: torpedami
     pl.loc: torpedach
-  mass: true
   lines: ["{długa:long} {broń:weapon}, która rusza się pod {wodą:water} do {statku:ship} i go {niszczy:destroy}"]
   what: torpeda
   about: torpedach
@@ -30394,24 +30204,9 @@
     pl.acc: policzki
     pl.ins: policzkami
     pl.loc: policzkach
+  lines: ["jedna z dwóch stron {twarzy:face} pod {oczami:eye}"]
   what: policzek
   about: policzkach
-- id: face
-  word: twarz
-  gender: f
-  forms:
-    sg.nom: twarz
-    sg.gen: twarzy
-    sg.dat: twarzy
-    sg.acc: twarz
-    sg.ins: twarzą
-    sg.loc: twarzy
-    pl.nom: twarze
-    pl.gen: twarzy
-    pl.dat: twarzom
-    pl.acc: twarze
-    pl.ins: twarzami
-    pl.loc: twarzach
 - id: elementary
   word: elementarny
   forms:
@@ -30501,7 +30296,7 @@
     pl.ins: ewolucjami
     pl.loc: ewolucjach
   mass: true
-  lines: ["{zwierzęta:animal} i {rośliny:plant} jakiegoś rodzaju {zmieniają się:change} przez długi czas, raz trochę, potem jeszcze trochę, i po tym są innego rodzaju"]
+  lines: ["{zwierzęta:animal} i {rośliny:plant} jakiegoś rodzaju {zmieniają się:change} przez długi czas, raz trochę, potem jeszcze trochę, i po tym czasie są innego rodzaju"]
   what: ewolucja
   about: ewolucjach
 - id: classification
@@ -30546,6 +30341,7 @@
     pl.acc: udręki
     pl.ins: udrękami
     pl.loc: udrękach
+  mass: true
   lines: ["to, co ktoś czuje, kiedy tej osobie dzieje się coś złego i ta osoba nie wie, co robić"]
   what: udręka
   about: udrękach
@@ -30788,7 +30584,7 @@
     pl.acc: oblicza
     pl.ins: obliczami
     pl.loc: obliczach
-  lines: ["{twarz:face} kogoś, ludzie mogą na niej widzieć, co ta osoba czuje"]
+  lines: ["{twarz:face} jakiejś osoby, ludzie mogą na niej zobaczyć, co ta osoba czuje"]
   what: oblicze
   about: obliczach
 - id: simplicity
@@ -30848,7 +30644,7 @@
     pl.ins: proszkami
     pl.loc: proszkach
   mass: true
-  lines: ["bardzo małe {suche:dry} {kawałki:piece} czegoś, bardzo dużo ich w jednym miejscu"]
+  lines: ["bardzo małe {suche:dry} {kawałki:piece} czegoś, jest ich bardzo dużo w jednym miejscu"]
   what: proszek
   about: proszkach
 - id: flower
@@ -30883,7 +30679,6 @@
     pl.acc: horyzonty
     pl.ins: horyzontami
     pl.loc: horyzontach
-  mass: true
   lines: ["{linia:line} daleko od kogoś, gdzie {niebo:sky} {wydaje się:seem} dotykać {ziemi:ground} albo {morza:sea}"]
   what: horyzont
   about: horyzontach
@@ -30892,23 +30687,23 @@
   forms:
     base: specjalnie
 - id: performance
-  word: występ
-  gender: m3
+  word: wykonanie
+  gender: "n"
   forms:
-    sg.nom: występ
-    sg.gen: występu
-    sg.dat: występowi
-    sg.acc: występ
-    sg.ins: występem
-    sg.loc: występie
-    pl.nom: występy
-    pl.gen: występów
-    pl.dat: występom
-    pl.acc: występy
-    pl.ins: występami
-    pl.loc: występach
-  what: występ
-  about: występach
+    sg.nom: wykonanie
+    sg.gen: wykonania
+    sg.dat: wykonaniu
+    sg.acc: wykonanie
+    sg.ins: wykonaniem
+    sg.loc: wykonaniu
+    pl.nom: wykonania
+    pl.gen: wykonań
+    pl.dat: wykonaniom
+    pl.acc: wykonania
+    pl.ins: wykonaniami
+    pl.loc: wykonaniach
+  what: wykonanie
+  about: wykonaniach
 - id: pale
   word: blady
   forms:
@@ -30972,24 +30767,9 @@
     pl.acc: balony
     pl.ins: balonami
     pl.loc: balonach
+  lines: ["{okrągła:round} rzecz, której boki są {cienkie:thin}, a w środku jest {powietrze:air} albo {gaz:gas}", "niektóre takie rzeczy mogą {latać:fly} {wysoko:high} na {niebie:sky}"]
   what: balon
   about: balonach
-- id: bag
-  word: torba
-  gender: f
-  forms:
-    sg.nom: torba
-    sg.gen: torby
-    sg.dat: torbie
-    sg.acc: torbę
-    sg.ins: torbą
-    sg.loc: torbie
-    pl.nom: torby
-    pl.gen: toreb
-    pl.dat: torbom
-    pl.acc: torby
-    pl.ins: torbami
-    pl.loc: torbach
 - id: descent
   word: zejście
   gender: "n"
@@ -31135,6 +30915,7 @@
     pl.acc: opozycje
     pl.ins: opozycjami
     pl.loc: opozycjach
+  mass: true
   what: opozycja
   about: opozycjach
 - id: excitement
@@ -31155,35 +30936,7 @@
   word: wyłącznie
   forms:
     base: wyłącznie
-- id: exclusive
-  word: wyłączny
-  forms:
-    m.nom: wyłączny
-    f.nom: wyłączna
-    n.nom: wyłączne
-    pl.nom: wyłączne
-    m.gen: wyłącznego
-    f.gen: wyłącznej
-    n.gen: wyłącznego
-    m.dat: wyłącznemu
-    f.dat: wyłącznej
-    n.dat: wyłącznemu
-    m.acc: wyłączny
-    f.acc: wyłączną
-    n.acc: wyłączne
-    m.ins: wyłącznym
-    f.ins: wyłączną
-    n.ins: wyłącznym
-    m.loc: wyłącznym
-    f.loc: wyłącznej
-    n.loc: wyłącznym
-    pl.gen: wyłącznych
-    pl.dat: wyłącznym
-    pl.acc: wyłączne
-    pl.ins: wyłącznymi
-    pl.loc: wyłącznych
-    base: wyłączny
-  lines: ["{tylko:only} dla jednej osoby albo dla kilku ludzi, nie dla innych"]
+  lines: ["{tylko:only} to, nic innego"]
 - id: ash
   word: popiół
   gender: m3
@@ -31200,6 +30953,7 @@
     pl.acc: popioły
     pl.ins: popiołami
     pl.loc: popiołach
+  mass: true
   lines: ["{szary:grey} {proszek:powder}, który jest tam po tym, jak coś się {spali:burn}"]
   what: popiół
   about: popiołach
@@ -31210,7 +30964,7 @@
     3sg: nurkuje
     3pl: nurkują
     3sg.sub: nurkuje
-  lines: ["ktoś {skacze:jump} do {wody:water}, {głowa:head} jest w niej {pierwsza:first}"]
+  lines: ["ktoś {skacze:jump} do {wody:water} tak, że jego {głowa:head} jest w niej {pierwsza:first}"]
 - id: staff
   word: personel
   gender: m3
@@ -31271,7 +31025,6 @@
     pl.acc: pstrągi
     pl.ins: pstrągami
     pl.loc: pstrągach
-  mass: true
   what: pstrąg
   about: pstrągach
 - id: expectation
@@ -31361,6 +31114,7 @@
     pl.acc: tynki
     pl.ins: tynkami
     pl.loc: tynkach
+  mass: true
   lines: ["{substancja:stuff}, którą ludzie {kładą:put} na {ściany:wall}, kiedy jest {miękka:soft}, po jakimś czasie jest {twarda:hard}"]
   what: tynk
   about: tynkach
@@ -31454,6 +31208,7 @@
     pl.acc: lakiery
     pl.ins: lakierami
     pl.loc: lakierach
+  mass: true
   lines: ["{płyn:liquid}, który ludzie {kładą:put} na {drewno:wood}; kiedy jest {suchy:dry}, to {drewno:wood} jest {twarde:hard} i {błyszczące:bright}"]
   what: lakier
   about: lakierach
@@ -31775,25 +31530,9 @@
     pl.acc: pióra
     pl.ins: piórami
     pl.loc: piórach
+  lines: ["jedna z wielu {miękkich:soft} części, które {pokrywają:cover} ciało {ptaka:bird}"]
   what: pióro
   about: piórach
-- id: bird
-  word: ptak
-  gender: m2
-  animate: true
-  forms:
-    sg.nom: ptak
-    sg.gen: ptaka
-    sg.dat: ptakowi
-    sg.acc: ptaka
-    sg.ins: ptakiem
-    sg.loc: ptaku
-    pl.nom: ptaki
-    pl.gen: ptaków
-    pl.dat: ptakom
-    pl.acc: ptaki
-    pl.ins: ptakami
-    pl.loc: ptakach
 - id: phosphorus
   word: fosfor
   gender: m3
@@ -31944,7 +31683,7 @@
     pl.acc: powodzie
     pl.ins: powodziami
     pl.loc: powodziach
-  lines: ["bardzo dużo {wody:water} {przykrywa:cover} {ziemię:land}, gdzie wcześniej nie było {wody:water}"]
+  lines: ["bardzo dużo {wody:water} {pokrywa:cover} {ziemię:land}, gdzie wcześniej nie było {wody:water}"]
   what: powódź
   about: powodziach
 - id: separation
@@ -32042,7 +31781,7 @@
     pl.acc: monarchów
     pl.ins: monarchami
     pl.loc: monarchach
-  lines: ["{król:king} albo {królowa:queen}, {najbardziej:most} {ważna:important} osoba w {kraju:country}"]
+  lines: ["{król:king} albo {królowa:queen}, osoba {najbardziej:most} {ważna:important} w {kraju:country}"]
   what: monarcha
   about: monarchach
 - id: stickleback
@@ -32062,7 +31801,6 @@
     pl.acc: cierniki
     pl.ins: ciernikami
     pl.loc: ciernikach
-  mass: true
   what: ciernik
   about: ciernikach
 - id: pivot
@@ -32319,6 +32057,7 @@
     pl.acc: depresje
     pl.ins: depresjami
     pl.loc: depresjach
+  mass: true
   lines: ["{stan:state}, kiedy ktoś czuje się bardzo {smutny:sad} przez długi czas i nie chce nic robić"]
   what: depresja
   about: depresjach
@@ -32341,6 +32080,23 @@
     pl.loc: orłach
   what: orzeł
   about: orłach
+- id: bird
+  word: ptak
+  gender: m2
+  animate: true
+  forms:
+    sg.nom: ptak
+    sg.gen: ptaka
+    sg.dat: ptakowi
+    sg.acc: ptaka
+    sg.ins: ptakiem
+    sg.loc: ptaku
+    pl.nom: ptaki
+    pl.gen: ptaków
+    pl.dat: ptakom
+    pl.acc: ptaki
+    pl.ins: ptakami
+    pl.loc: ptakach
 - id: hesitate
   word: wahać się
   forms:
@@ -32464,7 +32220,7 @@
     pl.acc: temperamenty
     pl.ins: temperamentami
     pl.loc: temperamentach
-  lines: ["jak ktoś się {często:often} czuje", "to jest złe, jeśli ta osoba może się {rozgniewać:angry}, kiedy dzieje się coś bardzo małego"]
+  lines: ["to, jak ktoś się {często:often} czuje", "to jest złe, jeśli ta osoba może się {rozgniewać:angry}, kiedy dzieje się coś bardzo małego"]
   what: temperament
   about: temperamentach
 - id: owe
@@ -32491,7 +32247,6 @@
     pl.acc: kowadła
     pl.ins: kowadłami
     pl.loc: kowadłach
-  mass: true
   lines: ["{ciężki:heavy} {blok:block} {żelaza:iron}, ludzie {kładą:put} na nim {gorący:hot} {metal:metal} i {uderzają:hit} w niego {młotkiem:hammer}"]
   what: kowadło
   about: kowadłach
@@ -32540,6 +32295,7 @@
     pl.acc: grzmoty
     pl.ins: grzmotami
     pl.loc: grzmotach
+  mass: true
   lines: ["bardzo {głośny:loud} {dźwięk:sound}, który ludzie słyszą z {nieba:sky} w czasie {burzy:storm}"]
   what: grzmot
   about: grzmotach
@@ -32609,7 +32365,6 @@
     pl.acc: żołądki
     pl.ins: żołądkami
     pl.loc: żołądkach
-  mass: true
   lines: ["część w środku ciała, gdzie jest {jedzenie:food} po tym, jak ktoś je {zje:eat}"]
   what: żołądek
   about: żołądkach
@@ -32630,6 +32385,7 @@
     pl.ins: strzechami
     pl.loc: strzechach
   mass: true
+  lines: ["{słoma:straw} albo {trzcina:reed}, którą ludzie {kładą:put} na {dach:roof}, żeby go {pokryć:cover}"]
   what: strzecha
   about: strzechach
 - id: intelligible
@@ -32818,7 +32574,7 @@
     pl.acc: wymiary
     pl.ins: wymiarami
     pl.loc: wymiarach
-  lines: ["jeden ze sposobów, w jaki ludzie mogą {mierzyć:measure}, jak duże jest coś, jak {długość:length}, {szerokość:width} albo {wysokość:height}"]
+  lines: ["jeden ze sposobów, w jaki ludzie mogą {mierzyć:measure}, jak duże coś jest, jak {długość:length}, {szerokość:width} albo {wysokość:height}"]
   what: wymiar
   about: wymiarach
 - id: agreement
@@ -32999,7 +32755,7 @@
     pl.acc: odłamki
     pl.ins: odłamkami
     pl.loc: odłamkach
-  lines: ["mała część czegoś, wcześniej była częścią tej rzeczy, zanim ta rzecz się {rozbiła:break}"]
+  lines: ["mała część czegoś, była częścią tej rzeczy, zanim ta rzecz się {rozbiła:break}"]
   what: odłamek
   about: odłamkach
 - id: contemplate
@@ -33026,6 +32782,7 @@
     pl.acc: pszenice
     pl.ins: pszenicami
     pl.loc: pszenicach
+  mass: true
   lines: ["{roślina:plant}, którą ludzie {uprawiają:grow} na {polach:field}", "ludzie {wytwarzają:make} {chleb:bread} z jej {nasion:seed}"]
   what: pszenica
   about: pszenicach
@@ -33180,7 +32937,7 @@
     3sg: wyznacza
     3pl: wyznaczają
     3sg.sub: wyznacza
-  lines: ["ktoś mówi, jakiej {nazwy:name} albo jakiego {znaku:sign} ludzie {użyją:instrument} na coś"]
+  lines: ["ktoś mówi, jakiej {nazwy:name} albo jakiego {znaku:sign} ludzie {użyją:instrument} dla czegoś"]
 - id: spectrum
   word: widmo
   gender: "n"
@@ -33197,7 +32954,6 @@
     pl.acc: widma
     pl.ins: widmami
     pl.loc: widmach
-  mass: true
   lines: ["{kolory:color}, które są w {białym:white} {świetle:light}, tak jak ludzie widzą je jeden po drugim"]
   what: widmo
   about: widmach
@@ -33254,8 +33010,7 @@
     pl.acc: indeksy
     pl.ins: indeksami
     pl.loc: indeksach
-  mass: true
-  lines: ["część {książki:book} po wszystkich innych częściach", "są w niej słowa z {książki:book}, jedno po drugim, i na jakich {stronach:page} ludzie mogą je {znaleźć:find}"]
+  lines: ["część {książki:book} po wszystkich innych częściach", "są w niej słowa z {książki:book}, jedno po drugim, i to, na jakich {stronach:page} ludzie mogą je {znaleźć:find}"]
   what: indeks
   about: indeksach
 - id: humble
@@ -33344,23 +33099,23 @@
     base: spokojny
   lines: ["ktoś jest taki, kiedy się nie {boi:afraid} ani nie jest {zły:angry}", "{morze:sea} albo {powietrze:air} jest takie, kiedy mało się rusza"]
 - id: basin
-  word: miska
+  word: miednica
   gender: f
   forms:
-    sg.nom: miska
-    sg.gen: miski
-    sg.dat: misce
-    sg.acc: miskę
-    sg.ins: miską
-    sg.loc: misce
-    pl.nom: miski
-    pl.gen: misek
-    pl.dat: miskom
-    pl.acc: miski
-    pl.ins: miskami
-    pl.loc: miskach
-  what: miska
-  about: miskach
+    sg.nom: miednica
+    sg.gen: miednicy
+    sg.dat: miednicy
+    sg.acc: miednicę
+    sg.ins: miednicą
+    sg.loc: miednicy
+    pl.nom: miednice
+    pl.gen: miednic
+    pl.dat: miednicom
+    pl.acc: miednice
+    pl.ins: miednicami
+    pl.loc: miednicach
+  what: miednica
+  about: miednicach
 - id: wash
   word: myć
   forms:
@@ -33408,7 +33163,7 @@
     sg.ins: fizjologią
     sg.loc: fizjologii
   mass: true
-  lines: ["{nauka:science} o tym, jak {działają:work} części ciał, które żyją"]
+  lines: ["{nauka:science} o tym, jak {działają:work} części żywego ciała"]
   what: fizjologia
   about: fizjologii
 - id: poverty
@@ -33458,6 +33213,7 @@
     pl.acc: żale
     pl.ins: żalami
     pl.loc: żalach
+  mass: true
   lines: ["to, co ktoś długo czuje po tym, jak umiera ktoś, kogo ta osoba {kocha:love}", ta osoba czuje coś bardzo złego]
   what: żal
   about: żalach
@@ -33477,7 +33233,7 @@
     pl.acc: krokwie
     pl.ins: krokwiami
     pl.loc: krokwiach
-  lines: ["jedna z {długich:long} {belek:beam} z {drewna:wood} pod {dachem:roof}, one {podtrzymują:support} {dach:roof}"]
+  lines: ["jedna z {długich:long} {belek:beam} z {drewna:wood} pod {dachem:roof}, które {podtrzymują:support} {dach:roof}"]
   what: krokiew
   about: krokwiach
 - id: encounter
@@ -33613,7 +33369,7 @@
     pl.acc: zalety
     pl.ins: zaletami
     pl.loc: zaletach
-  lines: ["coś dobrego w kimś albo w czymś, przez to ludzie mogą {chwalić:praise} tę osobę albo tę rzecz"]
+  lines: ["coś dobrego w kimś albo w czymś, dzięki temu ludzie mogą {chwalić:praise} tę osobę albo tę rzecz"]
   what: zaleta
   about: zaletach
 - id: administration
@@ -33771,7 +33527,6 @@
     pl.acc: bohaterów
     pl.ins: bohaterami
     pl.loc: bohaterach
-  mass: true
   lines: ["ktoś, kto zrobił coś bardzo dobrego, czego inni ludzie {bali się:afraid} zrobić", wielu ludzi myśli bardzo dobrze o tej osobie]
   what: bohater
   about: bohaterach
@@ -33810,7 +33565,6 @@
     pl.acc: zjawiska
     pl.ins: zjawiskami
     pl.loc: zjawiskach
-  mass: true
   lines: ["coś, co się dzieje, ludzie mogą to widzieć albo o tym wiedzieć"]
   what: zjawisko
   about: zjawiskach
@@ -33987,7 +33741,7 @@
     sg.ins: odpowiedzialnością
     sg.loc: odpowiedzialności
   mass: true
-  lines: ["ktoś {musi:must} coś zrobić, i jeśli to się nie stanie, ludzie mogą {obwiniać:blame} tę osobę"]
+  lines: ["ktoś {musi:must} coś zrobić i jeśli to się nie stanie, ludzie mogą {obwiniać:blame} tę osobę"]
   what: odpowiedzialność
   about: odpowiedzialności
 - id: grammar
@@ -34048,7 +33802,7 @@
     3sg: przekształca
     3pl: przekształcają
     3sg.sub: przekształca
-  lines: ["ktoś albo coś coś z czymś robi i potem to nie jest takie, jakie było wcześniej, jest jak inna rzecz"]
+  lines: ["ktoś albo coś robi coś z czymś i potem to nie jest takie, jakie było wcześniej, a jest jak inna rzecz"]
 - id: painful
   word: bolesny
   forms:
@@ -34082,6 +33836,7 @@
   word: nieskończenie
   forms:
     base: nieskończenie
+  lines: ["tak bardzo, że nie ma {granicy:limit}"]
 - id: remainder
   word: reszta
   gender: f
@@ -34098,8 +33853,7 @@
     pl.acc: reszty
     pl.ins: resztami
     pl.loc: resztach
-  mass: true
-  lines: ["część czegoś, która {zostaje:remain}, po tym, jak ktoś {wziął:take} inne części"]
+  lines: ["część czegoś, która {zostaje:remain} po tym, jak ktoś {wziął:take} inne części"]
   what: reszta
   about: resztach
 - id: knock
@@ -34179,7 +33933,7 @@
     3sg: miażdży
     3pl: miażdżą
     3sg.sub: miażdży
-  lines: ["ktoś bardzo {naciska na:press} coś i przez to to się {łamie:break} albo {traci:lose} swój {kształt:shape}"]
+  lines: ["ktoś bardzo {naciska na:press} coś i przez to ta rzecz się {łamie:break} albo {traci:lose} swój {kształt:shape}"]
 - id: complain
   word: narzekać
   forms:
@@ -34593,7 +34347,7 @@
     pl.acc: przedrostki
     pl.ins: przedrostkami
     pl.loc: przedrostkach
-  lines: ["kilka {liter:letter}, które ludzie {piszą:write} przed innymi {literami:letter} słowa, żeby {wytworzyć:make} inne słowo"]
+  lines: ["kilka {liter:letter}, które ludzie {piszą:write} przed innymi {literami:letter} słowa, żeby {utworzyć:make} inne słowo"]
   what: przedrostek
   about: przedrostkach
 - id: critical
@@ -34755,6 +34509,7 @@
     pl.acc: wejścia
     pl.ins: wejściami
     pl.loc: wejściach
+  lines: ["{drzwi:door} albo {otwór:opening}, przez które ludzie {wchodzą:enter} do {budynku:building} albo do {pokoju:room}"]
   what: wejście
   about: wejściach
 - id: prey
@@ -34773,6 +34528,7 @@
     pl.acc: zdobycze
     pl.ins: zdobyczami
     pl.loc: zdobyczach
+  mass: true
   lines: ["{zwierzę:animal}, na które inne {zwierzę:animal} {poluje:hunt} i które {zjada:eat}"]
   what: zdobycz
   about: zdobyczach
@@ -35497,7 +35253,6 @@
     pl.acc: minima
     pl.ins: minimami
     pl.loc: minimach
-  mass: true
   lines: ["jak mało czegoś może być; nie może być {mniej:less} niż tyle"]
   what: minimum
   about: minimach
@@ -35515,26 +35270,6 @@
   lines: ["bardzo wielu ludzi wie o bardzo dobrych rzeczach, które ktoś zrobił, i {chwali:praise} tę osobę"]
   what: chwała
   about: chwale
-- id: ethics
-  word: etyka
-  gender: f
-  forms:
-    sg.nom: etyka
-    sg.gen: etyki
-    sg.dat: etyce
-    sg.acc: etykę
-    sg.ins: etyką
-    sg.loc: etyce
-    pl.nom: etyki
-    pl.gen: etyk
-    pl.dat: etykom
-    pl.acc: etyki
-    pl.ins: etykami
-    pl.loc: etykach
-  mass: true
-  lines: ["to, co ludzie myślą o tym, co dobrze jest robić, a co źle"]
-  what: etyka
-  about: etykach
 - id: park
   word: park
   gender: m3
@@ -35739,6 +35474,7 @@
   word: regularnie
   forms:
     base: regularnie
+  lines: ["wiele razy, jeden po drugim, i czas {między:between} nimi jest ten sam"]
 - id: flourish
   word: rozkwitać
   forms:
@@ -35851,6 +35587,7 @@
     pl.acc: marmury
     pl.ins: marmurami
     pl.loc: marmurach
+  mass: true
   what: marmur
   about: marmurach
 - id: strive
@@ -35894,7 +35631,7 @@
     3sg: opieka
     3pl: opiekają
     3sg.sub: opieka
-  lines: ["ktoś {przyrządza:cook_food} {mięso:meat} albo inne {jedzenie:food} nad {ogniem:fire} albo w bardzo {gorącym:hot} miejscu, i nie ma tam {wody:water}"]
+  lines: ["ktoś {przyrządza:cook_food} {mięso:meat} albo inne {jedzenie:food} nad {ogniem:fire} albo w bardzo {gorącym:hot} miejscu i nie ma tam {wody:water}"]
 - id: bias
   word: stronniczość
   gender: f
@@ -36280,7 +36017,7 @@
     sg.ins: sednem
     sg.loc: sednie
   mass: true
-  lines: ["{najbardziej:most} {ważna:important} część tego, czym coś jest", "jeśli coś tego nie {ma:have}, to nie jest ta rzecz"]
+  lines: ["ta część tego, czym coś jest, która jest {najbardziej:most} {ważna:important}", "jeśli coś tego nie {ma:have}, to nie jest ta rzecz"]
   what: sedno
   about: sednie
 - id: prayer
@@ -36607,10 +36344,12 @@
   word: zwyczajnie
   forms:
     base: zwyczajnie
+  lines: ["{zwykle:normally}, kiedy nic nie jest {inne:different}"]
 - id: instantaneously
   word: momentalnie
   forms:
     base: momentalnie
+  lines: [w jednej chwili]
 - id: magazine
   word: czasopismo
   gender: "n"
@@ -36704,19 +36443,14 @@
     pl.acc: przeprosiny
     pl.ins: przeprosinami
     pl.loc: przeprosinach
+  lines: ["to, co ktoś mówi, kiedy kogoś {przeprasza:apologize}"]
   what: przeprosiny
   about: przeprosinach
-- id: apologize
-  word: przeprosić
-  forms:
-    inf: przepraszać
-    3sg: przeprasza
-    3pl: przepraszają
-    3sg.sub: przeprasza
 - id: considerably
   word: znacznie
   forms:
     base: znacznie
+  lines: ["dużo, więcej niż trochę"]
 - id: cubic
   word: sześcienny
   forms:
@@ -36832,6 +36566,25 @@
   lines: ["mały {kawałek:piece} {kamienia:stone}, który {spada:fall} z {kosmosu:space}", "{pali się:burn} w {powietrzu:air}; ludzie mogą przez krótki czas widzieć jego {światło:light} na {niebie:sky}"]
   what: meteor
   about: meteorach
+- id: projection
+  word: występ
+  gender: m3
+  forms:
+    sg.nom: występ
+    sg.gen: występu
+    sg.dat: występowi
+    sg.acc: występ
+    sg.ins: występem
+    sg.loc: występie
+    pl.nom: występy
+    pl.gen: występów
+    pl.dat: występom
+    pl.acc: występy
+    pl.ins: występami
+    pl.loc: występach
+  lines: ["część czegoś, która {wystaje:stick} z jego {powierzchni:surface}"]
+  what: występ
+  about: występach
 - id: maximum
   word: maksimum
   gender: "n"
@@ -36848,7 +36601,6 @@
     pl.acc: maksima
     pl.ins: maksimami
     pl.loc: maksimach
-  mass: true
   lines: ["{najwięcej:most}, ile czegoś może być"]
   what: maksimum
   about: maksimach
@@ -37040,33 +36792,33 @@
     base: nieobecny
   lines: ["nie ma kogoś albo czegoś w jakimś miejscu, kiedy ludzie {spodziewają się:expect}, że tam będzie"]
 - id: intimate
-  word: intymny
+  word: zażyły
   forms:
-    m.nom: intymny
-    f.nom: intymna
-    n.nom: intymne
-    pl.nom: intymne
-    m.gen: intymnego
-    f.gen: intymnej
-    n.gen: intymnego
-    m.dat: intymnemu
-    f.dat: intymnej
-    n.dat: intymnemu
-    m.acc: intymny
-    f.acc: intymną
-    n.acc: intymne
-    m.ins: intymnym
-    f.ins: intymną
-    n.ins: intymnym
-    m.loc: intymnym
-    f.loc: intymnej
-    n.loc: intymnym
-    pl.gen: intymnych
-    pl.dat: intymnym
-    pl.acc: intymne
-    pl.ins: intymnymi
-    pl.loc: intymnych
-    base: intymny
+    m.nom: zażyły
+    f.nom: zażyła
+    n.nom: zażyłe
+    pl.nom: zażyłe
+    m.gen: zażyłego
+    f.gen: zażyłej
+    n.gen: zażyłego
+    m.dat: zażyłemu
+    f.dat: zażyłej
+    n.dat: zażyłemu
+    m.acc: zażyły
+    f.acc: zażyłą
+    n.acc: zażyłe
+    m.ins: zażyłym
+    f.ins: zażyłą
+    n.ins: zażyłym
+    m.loc: zażyłym
+    f.loc: zażyłej
+    n.loc: zażyłym
+    pl.gen: zażyłych
+    pl.dat: zażyłym
+    pl.acc: zażyłe
+    pl.ins: zażyłymi
+    pl.loc: zażyłych
+    base: zażyły
   lines: ["ktoś bardzo dobrze zna kogoś i czuje, że jest bardzo blisko tej osoby"]
 - id: forge
   word: kuć
@@ -37265,6 +37017,7 @@
     pl.acc: odszkodowania
     pl.ins: odszkodowaniami
     pl.loc: odszkodowaniach
+  mass: true
   lines: ["{pieniądze:money} albo coś innego, co ktoś {dostaje:get}, bo coś {stracił:lose} albo bo stało mu się coś złego"]
   what: odszkodowanie
   about: odszkodowaniach
@@ -37397,6 +37150,7 @@
     pl.acc: uszkodzenia
     pl.ins: uszkodzeniami
     pl.loc: uszkodzeniach
+  mass: true
   lines: ["coś złego, co dzieje się z jakąś rzeczą; potem ta rzecz nie jest tak dobra, jak była przedtem"]
   what: uszkodzenie
   about: uszkodzeniach
@@ -37620,22 +37374,6 @@
     pl.loc: bibliotekach
   what: biblioteka
   about: bibliotekach
-- id: dinner
-  word: kolacja
-  gender: f
-  forms:
-    sg.nom: kolacja
-    sg.gen: kolacji
-    sg.dat: kolacji
-    sg.acc: kolację
-    sg.ins: kolacją
-    sg.loc: kolacji
-    pl.nom: kolacje
-    pl.gen: kolacji
-    pl.dat: kolacjom
-    pl.acc: kolacje
-    pl.ins: kolacjami
-    pl.loc: kolacjach
 - id: weep
   word: szlochać
   forms:
@@ -37679,7 +37417,8 @@
     pl.acc: zachowania
     pl.ins: zachowaniami
     pl.loc: zachowaniach
-  lines: ["sposób, w jaki ktoś robi rzeczy, jaka ta osoba jest z innymi ludźmi"]
+  mass: true
+  lines: ["sposób, w jaki ktoś robi rzeczy, i to, jaka ta osoba jest z innymi ludźmi"]
   what: zachowanie
   about: zachowaniach
 - id: aristocratic
@@ -37727,6 +37466,7 @@
     pl.acc: alkohole
     pl.ins: alkoholami
     pl.loc: alkoholach
+  mass: true
   lines: ["{płyn:liquid} jak {woda:water}, jest w {winie:wine}", "ludzie, którzy dużo go {piją:drink}, nie mogą dobrze myśleć"]
   what: alkohol
   about: alkoholach
@@ -37896,7 +37636,6 @@
     pl.acc: hipotezy
     pl.ins: hipotezami
     pl.loc: hipotezach
-  mass: true
   lines: ["{pomysł:idea} na to, co {powoduje:cause}, że coś się dzieje", "ludzie myślą, że może to jest prawda, i chcą to {sprawdzić:test}"]
   what: hipoteza
   about: hipotezach
@@ -38006,6 +37745,7 @@
     pl.acc: trudy
     pl.ins: trudami
     pl.loc: trudach
+  mass: true
   lines: ["bardzo dużo {pracy:work}, którą ktoś robi przez długi czas", "potem ta osoba jest bardzo {zmęczona:tired}"]
   what: trud
   about: trudach
@@ -38167,7 +37907,6 @@
     pl.acc: fachowców
     pl.ins: fachowcami
     pl.loc: fachowcach
-  mass: true
   lines: ["{mężczyzna:man}, który {pracuje:work} {rękami:hand}, {często:often} {narzędziami:tool}"]
   what: fachowiec
   about: fachowcach
@@ -38276,7 +38015,7 @@
     pl.ins: popołudniami
     pl.loc: popołudniach
   mass: true
-  lines: ["część {dnia:day} po {połowie:middle} {dnia:day} i przed {wieczorem:evening}"]
+  lines: ["część {dnia:day} od {środka:middle} {dnia:day} do {wieczora:evening}"]
   what: popołudnie
   about: popołudniach
 - id: folly
@@ -38295,6 +38034,7 @@
     pl.acc: głupoty
     pl.ins: głupotami
     pl.loc: głupotach
+  mass: true
   what: głupota
   about: głupotach
 - id: interaction
@@ -38386,24 +38126,24 @@
     pl.ins: stopami
     pl.loc: stopach
 - id: lump
-  word: bryła
+  word: grudka
   gender: f
   forms:
-    sg.nom: bryła
-    sg.gen: bryły
-    sg.dat: bryle
-    sg.acc: bryłę
-    sg.ins: bryłą
-    sg.loc: bryle
-    pl.nom: bryły
-    pl.gen: brył
-    pl.dat: bryłom
-    pl.acc: bryły
-    pl.ins: bryłami
-    pl.loc: bryłach
+    sg.nom: grudka
+    sg.gen: grudki
+    sg.dat: grudce
+    sg.acc: grudkę
+    sg.ins: grudką
+    sg.loc: grudce
+    pl.nom: grudki
+    pl.gen: grudek
+    pl.dat: grudkom
+    pl.acc: grudki
+    pl.ins: grudkami
+    pl.loc: grudkach
   lines: ["mały {kawałek:piece} czegoś; nie jest {płaski:flat} i jego {kształt:shape} nie jest {regularny:regular}"]
-  what: bryła
-  about: bryłach
+  what: grudka
+  about: grudkach
 - id: competition
   word: rywalizacja
   gender: f
@@ -38421,7 +38161,7 @@
     pl.ins: rywalizacjami
     pl.loc: rywalizacjach
   mass: true
-  lines: ["jacyś ludzie, wszyscy chcą {wygrać:win} tę samą rzecz, a {tylko:only} jeden z nich może ją {wygrać:win}"]
+  lines: ["kilku ludzi chce {wygrać:win} to samo, a {tylko:only} jeden z nich może to {wygrać:win}"]
   what: rywalizacja
   about: rywalizacjach
 - id: convention
@@ -38603,7 +38343,7 @@
     pl.ins: stromymi
     pl.loc: stromych
     base: stromy
-  lines: ["{wzgórze:hill} albo {droga:road} jest taka, kiedy jedna część jest o wiele {wyżej:high} niż inna część blisko niej"]
+  lines: ["{wzgórze:hill} albo {droga:road} jest taka, kiedy jedna jej część jest o wiele {wyżej:high} niż inna część blisko niej"]
 - id: response
   word: odpowiedź
   gender: f
@@ -38639,6 +38379,7 @@
     pl.acc: godności
     pl.ins: godnościami
     pl.loc: godnościach
+  mass: true
   lines: ["to, jaki ktoś jest, kiedy inni ludzie {szanują:respect} tę osobę z powodu tego, jak ona robi rzeczy"]
   what: godność
   about: godnościach
@@ -38678,7 +38419,7 @@
     3sg: przepisuje
     3pl: przepisują
     3sg.sub: przepisuje
-  lines: ["{lekarz:doctor} mówi, jakiego {lekarstwa:medicine} ktoś {potrzebuje:need} i ile go"]
+  lines: ["{lekarz:doctor} mówi, jakiego {lekarstwa:medicine} i ile ktoś {potrzebuje:need}"]
 - id: monster
   word: potwór
   gender: m2
@@ -39103,6 +38844,7 @@
   word: corocznie
   forms:
     base: corocznie
+  lines: ["jeden raz w {roku:year}, {rok:year} po {roku:year}"]
 - id: simplify
   word: upraszczać
   forms:
@@ -39288,17 +39030,18 @@
     base: przypadkowy
   lines: ["to stało się {przypadkiem:chance}; nikt nie chciał, żeby to się stało"]
 - id: indulge
-  word: dogadzać
+  word: dogadzać sobie
   forms:
-    inf: dogadzać
-    3sg: dogadza
-    3pl: dogadzają
-    3sg.sub: dogadza
+    inf: dogadzać sobie
+    3sg: dogadza sobie
+    3pl: dogadzają sobie
+    3sg.sub: dogadza sobie
   lines: ["ktoś robi coś, co {lubi:enjoy}, więcej, niż jest dla tej osoby dobre"]
 - id: briefly
   word: krótko
   forms:
     base: krótko
+  lines: [przez krótki czas albo w kilku słowach]
 - id: perspective
   word: punkt widzenia
   gender: m3
@@ -39534,7 +39277,7 @@
     3sg: nienawidzi
     3pl: nienawidzą
     3sg.sub: nienawidzi
-  lines: ["ktoś czuje się bardzo źle, kiedy myśli o kimś albo o czymś", "ta osoba chce, żeby temu działy się złe rzeczy"]
+  lines: ["ktoś czuje się bardzo źle, kiedy myśli o kimś albo o czymś", "ta osoba chce, żeby działy mu się złe rzeczy"]
 - id: prominent
   word: czołowy
   forms:
@@ -39658,7 +39401,6 @@
     pl.acc: bodźce
     pl.ins: bodźcami
     pl.loc: bodźcach
-  mass: true
   lines: ["coś, co dzieje się z czymś, co żyje, i {sprawia:cause}, że ono coś robi"]
   what: bodziec
   about: bodźcach
@@ -39706,6 +39448,35 @@
   lines: ["ktoś, którego {praca:work} to znać {prawo:law} i {pomagać:help} ludziom w {sądzie:court}"]
   what: prawnik
   about: prawnikach
+- id: exclusive
+  word: wyłączny
+  forms:
+    m.nom: wyłączny
+    f.nom: wyłączna
+    n.nom: wyłączne
+    pl.nom: wyłączne
+    m.gen: wyłącznego
+    f.gen: wyłącznej
+    n.gen: wyłącznego
+    m.dat: wyłącznemu
+    f.dat: wyłącznej
+    n.dat: wyłącznemu
+    m.acc: wyłączny
+    f.acc: wyłączną
+    n.acc: wyłączne
+    m.ins: wyłącznym
+    f.ins: wyłączną
+    n.ins: wyłącznym
+    m.loc: wyłącznym
+    f.loc: wyłącznej
+    n.loc: wyłącznym
+    pl.gen: wyłącznych
+    pl.dat: wyłącznym
+    pl.acc: wyłączne
+    pl.ins: wyłącznymi
+    pl.loc: wyłącznych
+    base: wyłączny
+  lines: ["{tylko:only} dla jednej osoby albo dla kilku ludzi, nie dla innych"]
 - id: safely
   word: bezpiecznie
   forms:
@@ -39814,7 +39585,6 @@
     pl.acc: krzywki
     pl.ins: krzywkami
     pl.loc: krzywkach
-  mass: true
   lines: ["część na {kole:wheel} albo na {wale:shaft} {maszyny:machine}", "kiedy się {obraca:revolve}, porusza inną częścią w jedną stronę, a potem w drugą stronę"]
   what: krzywka
   about: krzywkach
@@ -40056,6 +39826,7 @@
   word: uniwersalnie
   forms:
     base: uniwersalnie
+  lines: [przez wszystkich ludzi albo we wszystkich miejscach]
 - id: amusement
   word: rozrywka
   gender: f
@@ -40219,7 +39990,6 @@
     pl.acc: uciosy
     pl.ins: uciosami
     pl.loc: uciosach
-  mass: true
   lines: ["{połączenie:joint}, w którym dwa {kawałki:piece} {drewna:wood} {stykają się:meet} pod {kątem:angle}"]
   what: ucios
   about: uciosach
@@ -40507,6 +40277,7 @@
   word: oczywiście
   forms:
     base: oczywiście
+  lines: ["bardzo {łatwo:easy} zobaczyć albo wiedzieć, że tak jest"]
 - id: reception
   word: przyjęcie
   gender: "n"
@@ -40554,7 +40325,7 @@
     pl.ins: wyimaginowanymi
     pl.loc: wyimaginowanych
     base: wyimaginowany
-  lines: ["ludzie {wyobrażają sobie:imagine} to; to nie jest {prawdziwe:real}"]
+  lines: ["ludzie to sobie {wyobrażają:imagine}; to nie jest {prawdziwe:real}"]
 - id: tea
   word: herbata
   gender: f
@@ -40666,6 +40437,7 @@
     pl.acc: fikcje
     pl.ins: fikcjami
     pl.loc: fikcjach
+  mass: true
   lines: ["{opowieści:story} o ludziach i rzeczach, które ktoś {wymyślił:imagine}; to się nie stało"]
   what: fikcja
   about: fikcjach
@@ -41177,7 +40949,7 @@
     sg.ins: zazdrością
     sg.loc: zazdrości
   mass: true
-  lines: ["coś złego, co ktoś czuje, kiedy ktoś inny {ma:have} coś dobrego", "ta osoba chce, żeby ta dobra rzecz była jej"]
+  lines: ["coś złego, co ktoś czuje, kiedy ktoś inny {ma:have} coś dobrego", "ta osoba chce, żeby ta dobra rzecz była jej, a nie tej innej osoby"]
   what: zazdrość
   about: zazdrości
 - id: geometry
@@ -41248,6 +41020,7 @@
     pl.acc: korale
     pl.ins: koralami
     pl.loc: koralach
+  mass: true
   lines: ["coś {twardego:hard} w {morzu:sea}", "{wytwarzają:make} to bardzo małe {zwierzęta:animal}"]
   what: koral
   about: koralach
@@ -41339,7 +41112,6 @@
     pl.acc: legowiska
     pl.ins: legowiskami
     pl.loc: legowiskach
-  mass: true
   lines: ["miejsce, gdzie żyje {dzikie:wild} {zwierzę:animal}, takie jak mała {jaskinia:cave}"]
   what: legowisko
   about: legowiskach
@@ -41415,7 +41187,6 @@
     pl.acc: wideo
     pl.ins: wideo
     pl.loc: wideo
-  mass: true
   lines: ["{obrazy:picture}, które się ruszają, i {dźwięki:sound}", "ludzie mogą je widzieć i słyszeć na {ekranie:screen}"]
   what: wideo
   about: wideo
@@ -41469,7 +41240,6 @@
     pl.acc: kariery
     pl.ins: karierami
     pl.loc: karierach
-  mass: true
   lines: ["{praca:work}, którą ktoś robi przez długi czas w swoim {życiu:life}"]
   what: kariera
   about: karierach
@@ -41544,6 +41314,7 @@
     pl.acc: nadajniki
     pl.ins: nadajnikami
     pl.loc: nadajnikach
+  lines: ["{urządzenie:device}, które {wysyła:send} {sygnały:signal} do miejsc daleko od niego"]
   what: nadajnik
   about: nadajnikach
 - id: lovely
@@ -41659,6 +41430,25 @@
   lines: [ktoś czuje coś dobrego do kogoś albo do czegoś, ta osoba nie chce być od nich daleko]
   what: przywiązanie
   about: przywiązaniu
+- id: claw
+  word: pazur
+  gender: m3
+  forms:
+    sg.nom: pazur
+    sg.gen: pazura
+    sg.dat: pazurowi
+    sg.acc: pazur
+    sg.ins: pazurem
+    sg.loc: pazurze
+    pl.nom: pazury
+    pl.gen: pazurów
+    pl.dat: pazurom
+    pl.acc: pazury
+    pl.ins: pazurami
+    pl.loc: pazurach
+  lines: ["{ostra:sharp} {twarda:hard} część na {końcu:end} {łapy:foot} {zwierzęcia:animal}"]
+  what: pazur
+  about: pazurach
 - id: prosperity
   word: dobrobyt
   gender: m3
@@ -41689,7 +41479,7 @@
     pl.acc: incydenty
     pl.ins: incydentami
     pl.loc: incydentach
-  lines: ["coś, co dzieje się w jednym czasie w jednym miejscu", "może to jest coś złego albo coś, co nie jest {zwykłe:usual}"]
+  lines: ["coś, co dzieje się raz, w jednym miejscu", "może to jest coś złego albo coś, co nie jest {zwykłe:usual}"]
   what: incydent
   about: incydentach
 - id: tyranny
@@ -41708,6 +41498,7 @@
     pl.acc: tyranie
     pl.ins: tyraniami
     pl.loc: tyraniach
+  mass: true
   lines: ["jedna osoba {rządzi:govern} {krajem:country} w bardzo zły sposób", "ludzie tam nie mogą tej osoby {powstrzymać:stop}"]
   what: tyrania
   about: tyraniach
@@ -41805,6 +41596,7 @@
     pl.acc: mydła
     pl.ins: mydłami
     pl.loc: mydłach
+  mass: true
   what: mydło
   about: mydłach
 - id: arbor
@@ -42150,6 +41942,7 @@
     pl.acc: wiersze
     pl.ins: wierszami
     pl.loc: wierszach
+  mass: true
   lines: ["{tekst:writing} w {wersach:line}, jak słowa {piosenki:song}"]
   what: wiersz
   about: wierszach
@@ -42198,13 +41991,6 @@
     pl.loc: przyborach
   what: przybór
   about: przyborach
-- id: work
-  word: pracować
-  forms:
-    inf: pracować
-    3sg: pracuje
-    3pl: pracują
-    3sg.sub: pracuje
 - id: renew
   word: odnawiać
   forms:
@@ -42229,6 +42015,7 @@
     pl.acc: rozumowania
     pl.ins: rozumowaniami
     pl.loc: rozumowaniach
+  mass: true
   lines: ["kiedy ktoś myśli o rzeczach jedna po drugiej, żeby wiedzieć, co jest prawdą"]
   what: rozumowanie
   about: rozumowaniach
@@ -42253,6 +42040,7 @@
     pl.acc: mikroskopy
     pl.ins: mikroskopami
     pl.loc: mikroskopach
+  lines: ["{urządzenie:device} z {soczewkami:lens}", "ludzie mogą przez nie widzieć rzeczy tak małe, że w inny sposób nie mogą ich zobaczyć"]
   what: mikroskop
   about: mikroskopach
 - id: occasional
@@ -42320,7 +42108,7 @@
     pl.acc: trawniki
     pl.ins: trawnikami
     pl.loc: trawnikach
-  lines: ["{pole:field} z {trawą:grass} blisko {domu:house} albo w {ogrodzie:garden}", "ludzie tam {często:often} {koszą:cut} {trawę:grass}"]
+  lines: ["miejsce blisko {domu:house} albo w {ogrodzie:garden}, gdzie jest {trawa:grass}, jak małe {pole:field}", "ludzie tam {często:often} {koszą:cut} {trawę:grass}"]
   what: trawnik
   about: trawnikach
 - id: physiological
@@ -42458,7 +42246,6 @@
     pl.acc: epoki
     pl.ins: epokami
     pl.loc: epokach
-  mass: true
   what: epoka
   about: epokach
 - id: translate
@@ -42497,7 +42284,7 @@
     pl.ins: owalnymi
     pl.loc: owalnych
     base: owalny
-  lines: ["{okrągły:round} jak {jajko:egg}, bardziej {długi:long} niż {szeroki:wide}"]
+  lines: ["{okrągły:round} jak {jajko:egg}, {dłuższy:long} niż {szeroki:wide}"]
 - id: cling
   word: czepiać się
   forms:
@@ -42615,7 +42402,7 @@
     sg.ins: dziedzicznością
     sg.loc: dziedziczności
   mass: true
-  lines: ["to, jak {dzieci:child} {dostają:get} od {rodziców:parents} takie rzeczy jak ich ciała"]
+  lines: ["to, jak {dzieci:child} {dostają:get} coś od {rodziców:parents}, tak że ich ciała są w jakiś sposób takie jak ciała ich {rodziców:parents}"]
   what: dziedziczność
   about: dziedziczności
 - id: adventure
@@ -43351,7 +43138,7 @@
     pl.acc: ozdoby
     pl.ins: ozdobami
     pl.loc: ozdobach
-  lines: ["rzecz, którą ludzie {kładą:put} na czymś, bo chcą, żeby to było bardziej {piękne:beautiful}"]
+  lines: ["rzecz, którą ludzie {kładą:put} na czymś, bo chcą, żeby to było {piękniejsze:beautiful}"]
   what: ozdoba
   about: ozdobach
 - id: prisoner
@@ -43460,7 +43247,7 @@
     pl.ins: wybitnymi
     pl.loc: wybitnych
     base: wybitny
-  lines: ["{sławny:famous} i {szanowany:respect} z powodu tego, co ta osoba zrobiła"]
+  lines: ["ktoś taki jest {sławny:famous} i {szanowany:respect} z powodu tego, co zrobił"]
 - id: departure
   word: wyjazd
   gender: m3
@@ -43587,7 +43374,6 @@
     pl.acc: echa
     pl.ins: echami
     pl.loc: echach
-  mass: true
   lines: ["{dźwięk:sound}, który ktoś słyszy {znowu:again}, bo {wrócił:come_back} od {ściany:wall} albo {wzgórza:hill}"]
   what: echo
   about: echach
@@ -43659,7 +43445,6 @@
     pl.acc: lamperie
     pl.ins: lamperiami
     pl.loc: lamperiach
-  mass: true
   what: lamperia
   about: lamperiach
 - id: fountain
@@ -43716,6 +43501,7 @@
     pl.acc: miasta
     pl.ins: miastami
     pl.loc: miastach
+    in: w miastach
 - id: intervene
   word: interweniować
   forms:
@@ -43825,7 +43611,7 @@
     pl.ins: arbitralnymi
     pl.loc: arbitralnych
     base: arbitralny
-  lines: ["taki, który ktoś zrobił, bo tego chciał, a nie z jakiegoś {powodu:reason} albo przez jakąś {zasadę:rule}"]
+  lines: ["taki, który ktoś zrobił, bo tego chciał, a nie dlatego, że był jakiś {powód:reason} albo jakaś {zasada:rule}"]
 - id: conversion
   word: zamiana
   gender: f
@@ -44242,7 +44028,7 @@
     pl.ins: smukłymi
     pl.loc: smukłych
     base: smukły
-  lines: ["{cienki:thin} i {wysoki:tall}; dobrze jest coś takiego widzieć"]
+  lines: ["{cienki:thin} w taki sposób, że dobrze jest to widzieć"]
 - id: withdraw
   word: wycofywać
   forms:
@@ -44250,7 +44036,7 @@
     3sg: wycofuje
     3pl: wycofują
     3sg.sub: wycofuje
-  lines: ["ktoś {odchodzi:go} {do tyłu:back} z jakiegoś miejsca albo {bierze:take} coś {z powrotem:back}"]
+  lines: ["ktoś {idzie:go} {z powrotem:back} z jakiegoś miejsca albo {bierze:take} coś {z powrotem:back}"]
 - id: spur
   word: ostroga
   gender: f
@@ -44267,7 +44053,7 @@
     pl.acc: ostrogi
     pl.ins: ostrogami
     pl.loc: ostrogach
-  lines: ["mała {ostra:sharp} {metalowa:metal} rzecz z {tyłu:back} {buta:boot}", "osoba na {koniu:horse} dotyka nią {konia:horse}, a on potem rusza {szybciej:fast}"]
+  lines: ["mała {ostra:sharp} {metalowa:metal} rzecz z {tyłu:back} {buta:boot}", "osoba na {koniu:horse} dotyka nią {konia:horse}, tak że ten porusza się {szybciej:fast}"]
   what: ostroga
   about: ostrogach
 - id: exposure
@@ -44419,6 +44205,7 @@
     pl.acc: użycia
     pl.ins: użyciami
     pl.loc: użyciach
+  mass: true
   lines: ["sposób, w jaki ludzie {używają:instrument} czegoś albo jakiegoś słowa"]
   what: użycie
   about: użyciach
@@ -44481,7 +44268,7 @@
     pl.acc: traktaty
     pl.ins: traktatami
     pl.loc: traktatach
-  lines: ["{długi:long} {tekst:writing} na jeden {temat:subject}"]
+  lines: ["{długi:long} {tekst:text} na jeden {temat:subject}"]
   what: traktat
   about: traktatach
 - id: nasty
@@ -44512,7 +44299,7 @@
     pl.ins: paskudnymi
     pl.loc: paskudnych
     base: paskudny
-  lines: ["bardzo zły i nie jest {przyjemny:pleasant}"]
+  lines: ["taki, który jest bardzo zły i nie jest {przyjemny:pleasant}"]
 - id: rouse
   word: budzić
   forms:
@@ -44520,6 +44307,7 @@
     3sg: budzi
     3pl: budzą
     3sg.sub: budzi
+  lines: ["ktoś robi coś komuś, kto {śpi:sleep}; przez to ta osoba {budzi się:wake_up}"]
 - id: patience
   word: cierpliwość
   gender: f
@@ -44531,7 +44319,7 @@
     sg.ins: cierpliwością
     sg.loc: cierpliwości
   mass: true
-  lines: ["ktoś może długo {czekać:wait} albo długo czuć coś złego i nie być {rozgniewanym:angry}"]
+  lines: ["ktoś może długo {czekać:wait} albo długo czuć coś złego i nie {złościć się:angry}"]
   what: cierpliwość
   about: cierpliwości
 - id: revenge
@@ -45052,7 +44840,7 @@
     3sg: zanurza
     3pl: zanurzają
     3sg.sub: zanurza
-  lines: ["ktoś {wkłada:put} coś do {płynu:liquid} tak, że całe to jest w środku {płynu:liquid}"]
+  lines: ["ktoś {wkłada:put} coś do {płynu:liquid} tak, że cała ta rzecz jest w środku {płynu:liquid}"]
 - id: scatter
   word: rozrzucać
   forms:

@@ -4541,17 +4541,17 @@
       head:
         kind: "a {G:sg} of one kind"
         trait: "a {A:base} {G:sg} of one kind"
-        someone: {trait: "someone {A:base}", any: "someone"}
+        someone: {trait: "someone {A:base}", does: "someone who {X:3sg}", any: "someone"}
         something: {trait: "something {A:base} of one kind", any: "something of one kind"}
         place: {trait: "a {A:base} place of one kind", any: "a place of one kind"}
         part: {trait: "a {A:base} part of {X:a.sg}", any: "a part of {X:a.sg}"}
         time: "a time of one kind"
       lines:
-        lives: {kind: "{G:pl} of this kind live in the {X:sg}", any: "people like this live in the {X:sg}"}
-        in: {place: {mass_arg: "there is very much {X:sg} in places of this kind", any: "there are very many {X:pl} in places of this kind"}, kind: "there are many {G:pl} like this in the {X:sg}", someone: "there are many people like this in the {X:sg}", any: "there are many things like this in the {X:sg}"}
+        lives: {kind: "{G:pl} of this kind live {X:in}", any: "people like this live {X:in}"}
+        in: {place: {mass_arg: "there is very much {X:sg} in places of this kind", any: "there are very many {X:pl} in places of this kind"}, mass: "there is much of it {X:in}", kind: "there are many {G:pl} like this {X:in}", someone: "there are many people like this {X:in}", any: "there are many things like this {X:in}"}
         of: "there are very many {X:pl} in {it:@G.sg.obj}"
-        from: "people {make:inf} things of this kind from {X:sg}"
-        for: "people {instrument:inf} things of this kind when they want to {X:inf}"
+        from: {mass: "people {make:inf} it from {X:bare}", mass_genus: "people {make:inf} {G:sg} of this kind from {X:bare}", kind: "people {make:inf} {G:pl} of this kind from {X:bare}", any: "people {make:inf} things of this kind from {X:bare}"}
+        for: {mass: "people {instrument:inf} it when they want to {X:inf} something", mass_genus: "people {instrument:inf} {G:sg} of this kind when they want to {X:inf} something", kind: "people {instrument:inf} {G:pl} of this kind when they want to {X:inf} something", any: "people {instrument:inf} things of this kind when they want to {X:inf} something"}
         does: {someone: "this someone {X:3sg}", kind: "{G:pl} of this kind can {X:inf}", any: "it can {X:inf}"}
         where: "people {X:inf} in places like this"
         has: {kind: "{X:pl} are parts of {G:pl} of this kind", someone: "{X:pl} are parts of this someone's body", any: "{X:pl} are parts of things like this"}
@@ -4562,7 +4562,7 @@
     verb:
       head:
         do: {none: "someone does something", how: "someone does something {X:base}", what: "someone does something to {X:pl}"}
-        move: {none: "someone moves", how: "someone moves {X:base}", what: "someone moves {X:pl}"}
+        move: {none: "someone or something moves", how: "someone or something moves {X:base}", what: "someone moves {X:pl}"}
         say: {none: "someone says something", how: "someone says something {X:base}", what: "someone says something to {X:pl}"}
         see: {none: "someone sees something", how: "someone sees something {X:base}", what: "someone sees {X:pl}"}
         hear: {none: "someone hears something", how: "someone hears something {X:base}", what: "someone hears {X:pl}"}
@@ -4574,7 +4574,7 @@
         live: {none: "someone lives", how: "someone lives {X:base}", what: "someone lives in the {X:sg}"}
         die: {none: "someone dies", how: "someone dies {X:base}"}
         touch: {none: "someone touches something", how: "someone touches something {X:base}", what: "someone touches {X:pl}"}
-      kind: {none: "someone {G:3sg}", how: "someone {G:3sg} {X:base}", what: "someone {G:3sg} {X:pl}"}
+      kind: {something: {none: "something {G:3sg}", how: "something {G:3sg} {X:base}"}, none: "someone {G:3sg}", how: "someone {G:3sg} {X:base}", what: "someone {G:3sg} {X:pl}"}
       make: "someone does something to something, because of this it is {X:base} after this"
       become: "something is {X:base} after some time, it was not like this before"
       same: "to {X:inf}"
@@ -4598,23 +4598,26 @@
         any: {say: "{W:a.sg} is {G:a.sg}.", ask: "Is {W:a.sg} {G:a.sg} or {O:a.sg}?", ask_other: "Is {W:a.sg} {O:a.sg} or {G:a.sg}?", answer: "{G:a.sg}."}
       trait: {say: "{W:a.sg} is {A:a.base} {G:sg}.", ask: "Is {W:a.sg} {G:a.sg} or {O:a.sg}?", ask_other: "Is {W:a.sg} {O:a.sg} or {G:a.sg}?", answer: "{G:a.sg}."}
       any: {say: "{W:a.sg} is {G:a.sg}.", ask: "Is {W:a.sg} {G:a.sg} or {O:a.sg}?", ask_other: "Is {W:a.sg} {O:a.sg} or {G:a.sg}?", answer: "{G:a.sg}."}
-    lives: {say: "{W:pl} live in the {X:sg}.", ask: "Where do {W:pl} live?", answer: "In the {X:sg}."}
+    lives: {say: "{W:pl} live {X:in}.", ask: "Where do {W:pl} live?", answer: "{X:in}."}
     in:
-      place: {say: "There are many {X:pl} in a {W:sg}.", ask: "What are there many of in a {W:sg}?", answer: "{X:pl}."}
-      any: {say: "There are many {W:pl} in the {X:sg}.", ask: "Where are there many {W:pl}?", answer: "In the {X:sg}."}
+      mass: {say: "There is much {W:sg} {X:in}.", ask: "Where is there much {W:sg}?", answer: "{X:in}."}
+      place:
+        mass_arg: {say: "There is much {X:sg} in {W:a.sg}.", ask: "What is there much of in {W:a.sg}?", answer: "{X:sg}."}
+        any: {say: "There are many {X:pl} in {W:a.sg}.", ask: "What are there many of in {W:a.sg}?", answer: "{X:pl}."}
+      any: {say: "There are many {W:pl} {X:in}.", ask: "Where are there many {W:pl}?", answer: "{X:in}."}
     of:
       part: {say: "{W:a.sg} is a part of {X:a.sg}.", ask: "What is {W:a.sg} a part of?", answer: "{X:a.sg}."}
-      any: {say: "There are many {X:pl} in a {W:sg}.", ask: "What are there many of in a {W:sg}?", answer: "{X:pl}."}
+      any: {say: "There are many {X:pl} in {W:a.sg}.", ask: "What are there many of in {W:a.sg}?", answer: "{X:pl}."}
     from:
       mass: {say: "People make {W:sg} from {X:bare}.", ask: "What do people make {W:sg} from?", answer: "From {X:bare}."}
       any: {say: "People make {W:pl} from {X:bare}.", ask: "What do people make {W:pl} from?", answer: "From {X:bare}."}
     for:
-      mass: {say: "People use {W:sg} to {X:inf}.", ask: "What do people use {W:sg} for?", answer: "To {X:inf}."}
-      any: {say: "People use a {W:sg} to {X:inf}.", ask: "What do people use a {W:sg} for?", answer: "To {X:inf}."}
+      mass: {say: "People use {W:sg} to {X:inf} something.", ask: "What do people use {W:sg} for?", answer: "To {X:inf} something."}
+      any: {say: "People use {W:a.sg} to {X:inf} something.", ask: "What do people use {W:a.sg} for?", answer: "To {X:inf} something."}
     does:
-      someone: {say: "A {W:sg} {X:3sg}.", ask: "What does a {W:sg} do?", answer: "{X:3sg}."}
+      someone: {say: "{W:a.sg} {X:3sg}.", ask: "What does {W:a.sg} do?", answer: "{X:3sg}."}
       any: {say: "{W:pl} can {X:inf}.", ask: "What can {W:pl} do?", answer: "{X:inf}."}
-    where: {say: "People {X:inf} in a {W:sg}.", ask: "What do people do in a {W:sg}?", answer: "They {X:inf}."}
+    where: {say: "People {X:inf} in {W:a.sg}.", ask: "What do people do in {W:a.sg}?", answer: "They {X:inf}."}
     has: {say: "{W:pl} have {X:pl}.", ask: "What do {W:pl} have?", answer: "{X:pl}."}
     very: {say: "Something very {X:base} is {W:base}.", ask: "What is a word for something very {X:base}?", answer: "{W:base}."}
     not: {say: "“{W:base}” is the opposite of “{X:base}”.", ask: "What is the opposite of “{X:base}”?", answer: "{W:base}."}

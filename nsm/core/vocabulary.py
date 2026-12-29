@@ -26,9 +26,12 @@ older or plainer form or a function word the definitions do not use, is
 said to mean it (`same.yaml` of the language): «Слово «знов» означає те
 саме, що «знову».»
 
-The other genus a question offers is a genus of another sense of the
-same part of speech, neither the sense's own nor one above or below it, so
-the statement alone tells the answer. Every word is the language's own
+The other option a genus question offers is a kind at the genus's own
+level (`nsm/lexicon/siblings.yaml`: a whale is an animal, not a plant; a
+ship a boat, not a train), neither the sense's genus nor one above or below
+it, so it is plausible and the statement alone tells the answer; the first
+of them, in an order of the sense's own, that the language has a word for.
+A sense whose genus has no kind beside it is not asked. Every word is the language's own
 (`nsm/langs/<code>/senses.yaml`); a fact the language lacks a word or a
 form for is not told in it.
 """
@@ -36,7 +39,7 @@ form for is not told in it.
 from __future__ import annotations
 
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.core import yamlio
@@ -45,6 +48,7 @@ from nsm.lexicon import senses
 
 # what a record may be about: the genus, then the relations the grammar says
 FACTS = ("is", "lives", "in", "of", "from", "for", "does", "where", "has", "very", "not")
+SIBLINGS = senses.ROOT / "siblings.yaml"
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +59,7 @@ class Record:
     other: str = ""       # `is`: the genus offered beside the true one
     first: bool = True    # `is`: the true genus is the first option
     word: str = ""        # `same`: the language's word, and `arg` the one it means
+    others: tuple[str, ...] = ()   # `is`: the kinds `other` may be, in the order to try
 
     @property
     def ids(self) -> frozenset[str]:
@@ -72,36 +77,32 @@ def lineage(sense: str) -> set[str]:
 
 
 @cache
-def area(sense: str) -> str:
-    """The area of a sense's card or of a hand-written card."""
-    from nsm import concepts
-    card = concepts.loaded().cards.get(sense)
-    return card.area if card else ""
+def siblings() -> dict[str, tuple[str, ...]]:
+    """Each kind of `siblings.yaml` and the kinds at its level beside it."""
+    found: dict[str, tuple[str, ...]] = {}
+    for row in yamlio.loads(SIBLINGS.read_text(encoding="utf-8")):
+        for kind in row:
+            found[str(kind)] = tuple(str(k) for k in row if k != kind)
+    return found
 
 
 @cache
 def made() -> tuple[Record, ...]:
     """Every fact of the network, in its order: the genus first."""
     net = senses.network()
-    genera: dict[str, list[str]] = {}
-    for s in net.values():
-        if s.genus and not s.head and not s.nsm:
-            genera.setdefault(s.pos, [])
-            if s.genus not in genera[s.pos]:
-                genera[s.pos].append(s.genus)
     found = []
     for s in net.values():
         if s.nsm:
             continue
         if s.genus and not s.head and s.pos == "noun":
             mine = lineage(s.id)
-            others = [g for g in genera["noun"] if g not in mine and s.genus not in lineage(g)]
-            # a genus of the same area, where there is one: "a bird or a fish"
-            near = [g for g in others if area(g) == area(s.genus)]
-            others = near or others
+            others = [k for k in siblings().get(s.genus, ())
+                      if k not in mine and s.genus not in lineage(k)]
             if others:
                 n = zlib.crc32(s.id.encode())
-                found.append(Record(s.id, "is", s.genus, others[n % len(others)], n % 2 == 0))
+                k = n % len(others)
+                found.append(Record(s.id, "is", s.genus, others[k], n % 2 == 0,
+                                    others=tuple(others[k:] + others[:k])))
         for rel, arg in s.relations:
             if rel in FACTS:
                 found.append(Record(s.id, rel, arg))
@@ -125,6 +126,8 @@ def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
         keys.append("animate")
     if table.get(arg) is not None and table[arg].mass:
         keys.append("mass_arg")
+    if table.get(arg) is not None and "in" in dict(table[arg].forms):
+        keys.append("in_form")             # «на фермах», as the word says where
     if sense.trait:
         trait = table.get(sense.trait)
         if trait is not None and trait.before:
@@ -136,9 +139,25 @@ def variant(node, sense: senses.Sense, code: str, arg: str) -> dict:
     return node
 
 
+def told(lang: Language, r: Record) -> tuple[Record, str]:
+    """The record as the language tells it: a genus question with the first
+    kind beside the genus the language has a word for."""
+    if not r.others:
+        return r, render(lang, r)
+    for other in r.others:
+        one = replace(r, other=other, others=())
+        try:
+            return one, render(lang, one)
+        except senses.Missing:
+            continue
+    raise senses.Missing(f"{lang.code}: no kind beside {r.arg} to offer for {r.sense}")
+
+
 def render(lang: Language, r: Record) -> str:
     """The fact said, asked and answered; raises `senses.Missing` where the
     language lacks a word or a form."""
+    if r.others:
+        return told(lang, r)[1]
     s = senses.network()[r.sense]
     roles = {"W": r.sense, "G": s.genus, "A": s.trait, "X": r.arg, "O": r.other}
 
@@ -214,7 +233,7 @@ def records(lang: Language) -> list[tuple[Record, str]]:
         if r.fact == "forms" and senses.network()[r.sense].pos not in lang.vocabulary["forms"]:
             continue
         try:
-            found.append((r, render(lang, r)))
+            found.append(told(lang, r))
         except senses.Missing:
             continue
     return found

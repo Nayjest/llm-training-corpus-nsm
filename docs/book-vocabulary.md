@@ -128,15 +128,15 @@ card ("used", "greater"), spellings of another candidate ("colour",
 "favor"), function words ("upon", "thus"), names and abbreviations. A
 merge dropped 205 more: what named nothing defined, a circle, a record the
 same as another's, a relation that named a sense of the wrong part of
-speech. 2,571 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
-142 adverbs.
+speech. 2,572 senses are left: 1,360 nouns, 586 verbs, 483 adjectives and
+143 adverbs.
 
 ### The network
 
 A record says what a sense is, in one of a few shapes:
 
 ```yaml
-- {id: chapter, pos: noun, gloss: a main division of a book, is: part, of: book}
+- {id: page, pos: noun, gloss: one side of a sheet of paper in a book, area: things, is: part, of: book, from: paper}
 ```
 
 - a genus (`is`: a card, a sense, or a head: someone, something, place,
@@ -160,10 +160,10 @@ Each language's grammar says each shape in its own NSM (`senses` in
 `grammar.yaml`), with the slot's form: «{X:sg.loc}» is the locative,
 «{A:@G.sg.nom}» the trait agreeing with the genus. So a structured sense
 needs nothing of a language but its word and forms. Lines of NSM English
-are said in each language by hand. Of the 2,571, 1,844 are said in NSM lines
-and 727 by the network: 300 by a genus, the others by a shape. Their
+are said in each language by hand. Of the 2,572, 1,912 are said in NSM lines
+and 660 by the network: 268 by a genus, the others by a shape. Their
 cards stand on the hand-written cards and on one another, from level 1
-(902) to level 7 (381); a sense whose id was a draft card explicates it.
+(906) to level 7 (381); a sense whose id was a draft card explicates it.
 
 ### Each language's words
 
@@ -178,12 +178,14 @@ sense a language has no word of its own for is left out of that language
 and nowhere else. `python -m nsm.lexicon.forms --lang pl --check <part>`
 checks a source part, writing nothing: a word with no forms, a line that
 names other cards than the English one, a word outside the language's
-NSM, a word two cards share. Each language has a word of its own for most of
+NSM, a word two cards share. Every sense, its word, its definition and its
+forms were then read one by one in each language, as a native speaker reads
+them, and fixed or left out where they failed. Each language has a word of its own for most of
 the senses:
 
 | | en | uk | pl | es | fr | de |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| senses defined | 2,571 | 2,273 | 2,421 | 2,362 | 2,366 | 2,381 |
+| senses defined | 2,572 | 2,349 | 2,430 | 2,378 | 2,399 | 2,408 |
 
 A language leaves a sense out when its only word is a prime's exponent
 (Ukrainian «великий» for "great"), a card's word or a more frequent
@@ -192,8 +194,13 @@ sense's (two senses never share a word), or when it has no distinct word
 it left out. An adverb said as the way of an adjective ("quickly": in a
 {quick} way) is said only where the two words share a stem: «повільно» is
 «повільним способом», but «раніше» is no «попереднім способом» and goes
-unsaid in Ukrainian; and a vocabulary record does not ask what someone
-does where the answer is the word's own stem ("An operator operates").
+unsaid in Ukrainian. Only an adverb of manner is the way of an adjective:
+one of frequency, degree, time or stance has lines of its own ("rarely":
+not often, only very few times; "considerably": much, more than a little),
+since «рідко» is no «рідкісним способом». A person known by what they do
+is said in one line ("a reader": someone who reads), and a vocabulary
+record does not ask what someone does where the answer is the word's own
+stem ("An operator operates").
 
 ### Records
 
@@ -203,7 +210,11 @@ The meaning records ask it in each frame of `define`, and as a thing or a
 person, and name it back; translation and conversation records draw it.
 A structured sense also gets [vocabulary records](records.md#vocabulary):
 its genus and each relation as a fact in a plain sentence, asked about in
-another form of the word. Every sense is also asked for its forms, which
+another form of the word. A genus question offers beside the genus another
+kind at its level ([siblings.yaml](../nsm/lexicon/siblings.yaml)): a
+whale is an animal or a plant, a ship a boat or a car; a sense whose genus
+has no kind beside it, "a piece", "a group", is not asked its genus.
+Every sense is also asked for its forms, which
 its definition says only some of: a Ukrainian noun's fourteen from VESUM,
 a Polish noun's twelve, a German noun's eight with its articles, a verb's
 persons, an adjective's genders. And each language has a short list of
