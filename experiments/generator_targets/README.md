@@ -71,6 +71,12 @@ gives the share of steps clipped, which was 55% at λ = 1000 and is near 0% in T
     datasets` touches only the code archive's file list;
   - the image, the packages and the GPU are the same.
 - **The decision rule** is the pilot's, unchanged. Each arm is read against T0.
+- **Time.** Amended once the runs had begun, before any result came in. T0 trains on
+  machines the fix arms do not, and a machine's speed varies by up to 3× (one GPU was
+  power-capped at 160 W). So a fix arm's clock is not set against T0's. λ changes no
+  computation, so each costs what its pilot arm cost against T0 on the same machine
+  (D 0.998×, SD 1.059×). It is read at equal time at the step that time buys: T0's last
+  check's step divided by that ratio.
 - **Also read:**
   - the gradient norms and the share of steps clipped, by window;
   - belief, grounding and logic;
