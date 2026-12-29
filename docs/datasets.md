@@ -5,6 +5,10 @@
 What `python -m nsm.release` writes, how big it is, what it covers, and
 how far the generator can go.
 
+The optional [contrast stream](contrast.md#sample-audit-on-0330) has
+separate coverage figures. Its audit counts concept and level occurrences
+in standalone prompts. Fresh training draws do not enter the release totals.
+
 ## Files
 
 Generated datasets are committed in [`datasets/`](../datasets/), one folder

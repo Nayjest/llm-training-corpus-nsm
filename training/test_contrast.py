@@ -12,7 +12,7 @@ import torch
 
 from nsm.contrast import selected
 from nsm.core.contrast import stream
-from training import access_pool, audit_contrast, check_contrast, common, contrast, data, tokenizer
+from training import access_pool, audit_contrast, audit_dialogue, check_contrast, common, contrast, data, tokenizer
 from training.train import chat_batches
 
 
@@ -62,6 +62,25 @@ class Training(unittest.TestCase):
                         self.assertNotIn(family, seen)
                         seen.add(family)
         self.assertFalse(by_text)
+
+    def test_matched_replay(self):
+        cfg = deepcopy(self.cfg)
+        cfg["chat"]["dialogue"]["steps"] = 1
+        rows = torch.zeros((32, 511), dtype=torch.int32)
+        with patch.object(audit_dialogue, "corpus", return_value=[]) as corpus, \
+                patch.object(contrast, "rotation") as rotation, \
+                patch.object(audit_dialogue, "chat_batches", return_value=[(rows, rows, 0.)]) as batches:
+            for control in (False, True):
+                with TemporaryDirectory() as folder:
+                    report = audit_dialogue.measure(cfg, 7, Path(folder), replay_control=control)
+                self.assertIs(report["replay_control"], control)
+                self.assertIs(corpus.call_args.kwargs["rotation"], rotation.return_value)
+                self.assertEqual(rotation.call_args.args[1], 7)
+                self.assertEqual(batches.call_args.kwargs["contrast_config"], None if control else self.recipe)
+            self.assertEqual(rotation.call_count, 2)
+        del cfg["chat"]["contrast"]
+        with self.assertRaisesRegex(ValueError, "needs a chat.contrast"):
+            audit_dialogue.measure(cfg, 7, Path("."), replay_control=True)
 
     def test_limits_and_corruption(self):
         def mixed(context=512, **change):

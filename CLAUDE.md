@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A synthetic corpus in English, Spanish, Polish and Ukrainian, generated
+A synthetic corpus in English, French, German, Polish, Spanish and Ukrainian, generated
 without any LLM. Read [README](README.md), [PRINCIPLES](PRINCIPLES.md)
 and [Extending](docs/extending.md) before changing generation.
 

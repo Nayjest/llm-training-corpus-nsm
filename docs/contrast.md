@@ -13,6 +13,11 @@ training recipes stay unchanged.
 
 ## Generate and inspect
 
+In Explorer, open **Generate → Contrast families**. Pick a language,
+domain, split and seed to inspect a family. Each comparison shows both
+first turns, the expected answers, the concept cards and the level.
+The same page also shows the multi-turn chats separately.
+
 Run from the repository root. Choose a new output directory each time.
 
 ```bash
@@ -100,6 +105,13 @@ and `axis` stays out of the model input. The reader solves from the story
 and current question only. It shares the language resources with the
 writer, so a mistranslation common to both can still pass.
 
+The `concepts` and `layer` fields use the same world-id mapping and
+level calculation as the release. They describe the story and its
+actual question set. The audit counts each concept once per standalone
+prompt and records a histogram of levels. The figures belong to this
+sample only. Adding fresh draws to the published totals would double
+count some source narratives.
+
 `audit.json` reports distinct keys, stories, first prompts, depths, answer
 frequencies, changed and invariant edges, and first and last mention hits
 for two-person name answers. `reduced_keys` also removes absolute time
@@ -115,7 +127,9 @@ visible when another record kind is added.
 
 The seed 7 command above drew 2,048 train keys in each of seven domains.
 The six languages share these 14,336 keys. Counts below are per language.
-The final column includes a multi-turn chat for each story.
+The final column includes a multi-turn chat for each story. Across the
+seven domains the sample touches 79 distinct concepts and primes per
+language. The audit lists the identifiers for each domain.
 
 | Domain | Reduced keys | Stories | Standalone questions | Chats |
 |---|---:|---:|---:|---:|
@@ -123,18 +137,22 @@ The final column includes a multi-turn chat for each story.
 | Visit | 2,048 | 4,096 | 36,864 | 40,960 |
 | Space | 2,045 | 8,192 | 49,152 | 57,344 |
 | Circuit | 2,041 | 4,096 | 40,960 | 45,056 |
-| Belief | 560 | 8,192 | 53,148 | 61,340 |
+| Belief | 1,376 | 8,192 | 53,280 | 61,472 |
 | Domino | 2,048 | 4,096 | 20,480 | 24,576 |
 | Logic | 2,048 | 8,192 | 49,152 | 57,344 |
-| Total | | 49,152 | 319,388 | 368,540 |
+| Total | | 49,152 | 319,520 | 368,672 |
 
 Across single questions in Ukrainian, each binary class occurred 2,048
-times for execution, 8,192 for presence, 6,094 for knowledge and 2,048
+times for execution, 8,192 for presence, 6,160 for knowledge and 2,048
 for whether a domino fell. The three logic answers each occurred 16,384
 times. Of 57,344 two-person name answers, choosing the first person
 mentioned gave 28,718 hits and choosing the last gave 28,620. Numeric
-answers can still be skewed. For example, two dominoes fell in 1,718 of
-4,096 cases. Inspect the distribution per question before pooling scores.
+answers can still be skewed. Drawing both propagation distances before
+placing unrelated pieces reduced the frequency of two falling dominoes
+from 1,718 to 991 of 4,096 cases. Allowing an object to return to a
+previous location in longer histories increased distinct belief histories
+from 560 to 1,376 after removing location identities. The two alternative
+destinations remain unseen until the last move.
 
 The inventory covers all splits. Each of the 146 pack ids supplied a
 timeline in at least one language. The counts were 137 each in de, en,
@@ -160,6 +178,7 @@ The following commands run on CPU without a model.
 python -m training.contrast --chats nsm/out/family-train.jsonl --out nsm/out/family-cost.json
 python -m training.audit_contrast --train nsm/out/family-train.jsonl --valid nsm/out/family-valid/pairs.jsonl --probe nsm/out/family-probe/pairs.jsonl --out nsm/out/ownership.json
 python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --out nsm/out/mixed
+python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --replay-control --out nsm/out/control
 ```
 
 The [profile](../training/configs/qwen3-l-families.toml) keeps ten text
@@ -167,8 +186,9 @@ epochs, access rotation, a 512-token context and 3,072 chat steps of 32
 rows. `[chat.contrast]` requests 64 families per domain and language plus
 32 journal batches per language. Training varies the domain seed across
 languages to draw more situations. All streams obey the same ownership
-rule. For a matched replay control remove this section and give that
-control a distinct run id.
+rule. The CPU control keeps this profile's rotation and other settings
+while leaving the contrast rows in replay. To train a control separately,
+remove the contrast section and give the control a distinct run id.
 
 The capacity check packs the requested records into an empty window.
 The mixed audit also tokenizes the release, reconstructs the last rotated
@@ -177,13 +197,26 @@ shifted targets. Compare its contrast digest with the capacity check.
 The training entry point is `training.train` with that profile.
 
 On 0.33.0 at training seed 0, the mixed CPU run drew from 497,144 replay
-candidates. It delivered 72,764 contrast chats including 63,020 standalone
-questions. These occupied 19,374 of 98,304 rows and 9,587,154 tokens.
+candidates. It delivered 72,788 contrast chats including 63,044 standalone
+questions. These occupied 19,912 of 98,304 rows and 9,843,512 tokens.
 One overlong French journal batch was replaced. The contrast rows carried
-502,829 supervised tokens out of 9,134,621 in the full chat phase. All
+501,794 supervised tokens out of 9,075,474 in the full chat phase. All
 six rotations stayed inside their token budgets across all ten epochs.
 The capacity check and mixed audit produced byte-identical contrast
-JSONL with SHA-256 `f4943abeb1ef478d74d061649ea37357620ae1181c8d906c539344fe45d150bf`.
+JSONL with SHA-256 `4b22d0d77a06fa1140409f566e3c87083e866b331eb30109b0380eeeadf7aff3`.
+
+| CPU audit, seed 0 | Chat steps | Supervised tokens | Chat preparation |
+|---|---:|---:|---:|
+| Replay control | 3,072 | 10,761,819 | 54.6 s |
+| With families | 3,072 | 9,075,474 | 89.0 s |
+
+The same rotated records and instruction counts were used in both runs.
+The optional mix spent 20.26% of rows on 5.53% of supervised tokens.
+Total supervision fell by 15.67%. Every standalone question repeats its
+story to make the answer independent of chat history. Reduce `each` to
+trade fewer complete families for more replay. The timings are single
+local observations of packing, export and label checks after loading
+the corpus. They exclude model execution and can vary with CPU load.
 
 Fresh families replace eligible replay rows after other reserved rows
 and before in-place instructions. A long chat rejects its whole batch.
@@ -214,7 +247,7 @@ The scorer requires exact text and an end marker. It counts a pair as
 answer would exhaust that allowance. No question is truncated.
 
 At seed 7 with 32 batches per cell, the valid export contained 5,346
-changed and 6,576 unchanged pairs. Probe had 5,370 changed and 6,604
+changed and 6,600 unchanged pairs. Probe had 5,370 changed and 6,646
 unchanged pairs. All fit the 512-token check. The ownership audit
 found no cross-split collisions in exported keys, stories or first
 prompts, and none against the 530,311 release chats it checked by

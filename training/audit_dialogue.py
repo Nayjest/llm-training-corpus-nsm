@@ -4,6 +4,7 @@ from array import array
 import hashlib
 import json
 from pathlib import Path
+from time import perf_counter
 import tomllib
 
 from training import common, contrast, data, dialogue, tokenizer
@@ -29,7 +30,7 @@ def corpus(tok, languages, context, *, rotation=None):
     return recs + fresh
 
 
-def measure(cfg, seed, folder):
+def measure(cfg, seed, folder, *, replay_control=False):
     d = cfg["data"]
     if (cfg.get("skills") or cfg.get("books", {}).get("enabled") or
             d.get("weights") or d.get("pool") or d.get("first")):
@@ -38,6 +39,8 @@ def measure(cfg, seed, folder):
     context = cfg["model"]["context"]
     recipe = dialogue.options(cfg["chat"], languages)
     families = contrast.options(cfg["chat"], languages)
+    if replay_control and families is None:
+        raise ValueError("--replay-control needs a chat.contrast profile")
     contrast_stats = {}
     version = common.dataset(languages)["version"]
     name = tokenizer.for_config(cfg, version)
@@ -48,23 +51,30 @@ def measure(cfg, seed, folder):
     extra, result = {}, {}
     total = batches = rows = 0
     digest = hashlib.sha256()
+    # Both arms have the same rotated candidates and ordinary instructions.
+    # Time only the chat path, excluding tokenization of the shared corpus.
+    start = perf_counter()
     with (folder / "train.jsonl").open("x", encoding="utf-8", newline="\n") as out:
         for ids, targets, fill in chat_batches(
                 recs, tok, eos, context, seed+7919, recipe["steps"], cfg["train"]["batch"],
                 languages=languages, instruction_stats=extra, instruction_rows=common.INSTRUCTION_ROWS,
                 instruction_rate=common.instruction_rate(cfg), dialogue_config=recipe,
-                dialogue_stats=result, save=out, contrast_config=families, contrast_stats=contrast_stats):
+                dialogue_stats=result, save=out, contrast_config=None if replay_control else families,
+                contrast_stats=contrast_stats):
             digest.update(ids.numpy().tobytes())
             digest.update(targets.numpy().tobytes())
             total += int(targets.ne(-100).sum())
             batches += 1
             rows += len(ids)
+    seconds = perf_counter() - start
     if batches != recipe["steps"]:
         raise ValueError(f"short phase: {batches}")
     return dict(dataset=version, seed=seed, tokenizer=name, tokenizer_sha256=common.sha256(
                 common.TOKENIZERS / name / "tokenizer.json"), config=cfg, replay_candidates=len(recs),
                 batches=batches, rows=rows, fill=fill, targets=total, batch_sha256=digest.hexdigest(),
-                instructions=extra, dialogue=result, **({"contrast": contrast_stats} if families else {}))
+                instructions=extra, dialogue=result,
+                **(dict(contrast=contrast_stats, replay_control=replay_control, chat_seconds=seconds)
+                   if families else {}))
 
 
 def main():
@@ -72,14 +82,18 @@ def main():
     parser.add_argument("--config", type=Path, default=Path("training/configs/qwen3-l-dialogue.toml"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--replay-control", action="store_true",
+                        help="keep the contrast profile's rotation and steps but leave its rows in replay")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
-    result = measure(tomllib.loads(args.config.read_text("utf-8")), args.seed, args.out)
+    result = measure(tomllib.loads(args.config.read_text("utf-8")), args.seed, args.out,
+                     replay_control=args.replay_control)
     with (args.out / "audit.json").open("x", encoding="utf-8", newline="\n") as out:
         print(json.dumps(result, indent=2, ensure_ascii=False), file=out)
     print(result["batches"], "batches", result["targets"], "targets")
     print({k: v for k, v in result["dialogue"].items() if k != "cells"})
     if "contrast" in result:
+        print("chat data path", round(result["chat_seconds"], 2), "seconds")
         print({k: v for k, v in result["contrast"].items() if k not in ("cells", "access_rotation")})
 
 
