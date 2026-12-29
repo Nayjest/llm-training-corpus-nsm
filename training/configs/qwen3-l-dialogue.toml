@@ -1,0 +1,43 @@
+# Same L text phase. Explicit fixed chat budget for matched quota comparisons.
+name = "qwen3-l-dialogue"
+
+[model]
+arch = "value_gated"
+hidden_size = 512
+layers = 10
+heads = 8
+kv_heads = 8              # full multi-head attention
+head_dim = 64
+ffn = 1408                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 10
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true
+instruction_rate = 0.5
+
+[chat.dialogue]
+steps = 3072
+max_share = 0.50
+each = 2304
+# Optional overrides per language, e.g. quotas = { what_if = 3072 }

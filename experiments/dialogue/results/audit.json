@@ -1,0 +1,1543 @@
+{
+  "dataset": "0.31.1",
+  "seed": 0,
+  "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.31.1-chat-digits",
+  "tokenizer_sha256": "c77e500ca086ed8986a72f3c63307dd777205a1089a93330f1c1bc99ccafd329",
+  "config": {
+    "name": "qwen3-l-dialogue",
+    "model": {
+      "arch": "value_gated",
+      "hidden_size": 512,
+      "layers": 10,
+      "heads": 8,
+      "kv_heads": 8,
+      "head_dim": 64,
+      "ffn": 1408,
+      "context": 512,
+      "rope_theta": 10000.0,
+      "tie_embeddings": true
+    },
+    "data": {
+      "languages": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "pl",
+        "uk"
+      ],
+      "vocab": 8192,
+      "layouts": {
+        "chat": 0.4,
+        "corpus": 0.4,
+        "plain": 0.2
+      }
+    },
+    "train": {
+      "epochs": 10,
+      "batch": 32,
+      "lr": 0.001,
+      "early_lr_boost": 0.2,
+      "min_lr": 0.0,
+      "warmup": 200,
+      "decay": 0.2,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1.0,
+      "log_every": 20,
+      "eval_every": 2
+    },
+    "chat": {
+      "enabled": true,
+      "instruction_rate": 0.5,
+      "dialogue": {
+        "steps": 3072,
+        "max_share": 0.5,
+        "each": 2304
+      }
+    }
+  },
+  "replay_candidates": 478299,
+  "batches": 3072,
+  "rows": 98304,
+  "fill": 0.8645405769348145,
+  "targets": 10221086,
+  "batch_sha256": "21dddcff2eac4e95b4e1f65dfddd9556f7a1e00a4263856afdf33ab749703cbb",
+  "instructions": {
+    "records": 384,
+    "tokens": 20126,
+    "answer_tokens": 1717,
+    "by_language": {
+      "fr": 64,
+      "pl": 64,
+      "es": 64,
+      "en": 64,
+      "uk": 64,
+      "de": 64
+    },
+    "by_task": {
+      "find_name": 24,
+      "find_number": 48,
+      "repeat": 48,
+      "fact_letter": 48,
+      "find_letter": 48,
+      "fact_name": 24,
+      "fact_kept": 12,
+      "fact_open": 24,
+      "fact_reword": 12,
+      "fact_extra": 24,
+      "fact_other": 12,
+      "fact_changed": 24,
+      "fact_gap": 24,
+      "fact_retold": 12
+    }
+  },
+  "dialogue": {
+    "rows": 35695,
+    "total_rows": 98304,
+    "share": 0.3631083170572917,
+    "cells": {
+      "de/clarify": {
+        "records": 2304,
+        "targets": 46068,
+        "focal_targets": 25439,
+        "scenes": 2304,
+        "frames": 1875,
+        "moves": 15,
+        "replies": 880,
+        "short": 1410,
+        "turns": {
+          "3": 1838,
+          "5": 236,
+          "4": 230
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 720,
+          "duplicate": 350
+        }
+      },
+      "de/continue": {
+        "records": 2304,
+        "targets": 71880,
+        "focal_targets": 20669,
+        "scenes": 2227,
+        "frames": 2197,
+        "moves": 15,
+        "replies": 1786,
+        "short": 1526,
+        "turns": {
+          "5": 583,
+          "3": 578,
+          "4": 578,
+          "2": 565
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 608,
+          "release_probe": 327,
+          "duplicate": 103
+        }
+      },
+      "de/correct": {
+        "records": 2304,
+        "targets": 30836,
+        "focal_targets": 8781,
+        "scenes": 2304,
+        "frames": 1840,
+        "moves": 17,
+        "replies": 140,
+        "short": 801,
+        "turns": {
+          "4": 471,
+          "3": 897,
+          "2": 770,
+          "5": 166
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 674,
+          "duplicate": 128
+        }
+      },
+      "de/more": {
+        "records": 2304,
+        "targets": 56569,
+        "focal_targets": 17948,
+        "scenes": 2304,
+        "frames": 2044,
+        "moves": 23,
+        "replies": 1152,
+        "short": 1095,
+        "turns": {
+          "4": 739,
+          "2": 800,
+          "3": 765
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 623,
+          "duplicate": 696
+        }
+      },
+      "de/recall": {
+        "records": 2304,
+        "targets": 65504,
+        "focal_targets": 14002,
+        "scenes": 2304,
+        "frames": 2304,
+        "moves": 17,
+        "replies": 830,
+        "short": 771,
+        "turns": {
+          "6": 461,
+          "5": 914,
+          "7": 197,
+          "4": 732
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 673,
+          "duplicate": 609
+        }
+      },
+      "de/reverse": {
+        "records": 2304,
+        "targets": 95303,
+        "focal_targets": 35286,
+        "scenes": 2304,
+        "frames": 1890,
+        "moves": 16,
+        "replies": 1412,
+        "short": 998,
+        "turns": {
+          "4": 657,
+          "2": 665,
+          "3": 640,
+          "5": 342
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 634,
+          "duplicate": 710
+        }
+      },
+      "de/switch": {
+        "records": 2304,
+        "targets": 24333,
+        "focal_targets": 8767,
+        "scenes": 2304,
+        "frames": 1779,
+        "moves": 23,
+        "replies": 138,
+        "short": 1061,
+        "turns": {
+          "3": 829,
+          "2": 1106,
+          "4": 369
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 700,
+          "duplicate": 150
+        }
+      },
+      "de/time": {
+        "records": 2304,
+        "targets": 31976,
+        "focal_targets": 8588,
+        "scenes": 2304,
+        "frames": 2229,
+        "moves": 10,
+        "replies": 82,
+        "short": 912,
+        "turns": {
+          "4": 810,
+          "2": 360,
+          "3": 735,
+          "5": 399
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 758,
+          "duplicate": 369
+        }
+      },
+      "de/translate": {
+        "records": 2304,
+        "targets": 103352,
+        "focal_targets": 31472,
+        "scenes": 2304,
+        "frames": 2231,
+        "moves": 16,
+        "replies": 1628,
+        "short": 748,
+        "turns": {
+          "4": 685,
+          "2": 411,
+          "5": 501,
+          "3": 671,
+          "6": 36
+        },
+        "languages": {
+          "es": 472,
+          "en": 469,
+          "fr": 463,
+          "pl": 454,
+          "uk": 446
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 578,
+          "duplicate": 741,
+          "release_probe": 10
+        }
+      },
+      "de/what_if": {
+        "records": 2304,
+        "targets": 31477,
+        "focal_targets": 8542,
+        "scenes": 2304,
+        "frames": 2239,
+        "moves": 15,
+        "replies": 85,
+        "short": 252,
+        "turns": {
+          "3": 734,
+          "4": 793,
+          "2": 398,
+          "5": 379
+        },
+        "languages": {
+          "de": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 748,
+          "duplicate": 327
+        }
+      },
+      "en/clarify": {
+        "records": 2304,
+        "targets": 42604,
+        "focal_targets": 22033,
+        "scenes": 2304,
+        "frames": 1880,
+        "moves": 15,
+        "replies": 866,
+        "short": 1392,
+        "turns": {
+          "3": 1835,
+          "5": 239,
+          "4": 230
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 707,
+          "release_probe": 93,
+          "duplicate": 375
+        }
+      },
+      "en/continue": {
+        "records": 2304,
+        "targets": 71333,
+        "focal_targets": 20598,
+        "scenes": 2234,
+        "frames": 2188,
+        "moves": 15,
+        "replies": 1817,
+        "short": 1383,
+        "turns": {
+          "3": 587,
+          "5": 572,
+          "2": 564,
+          "4": 581
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 667,
+          "release_probe": 526,
+          "duplicate": 145
+        }
+      },
+      "en/correct": {
+        "records": 2304,
+        "targets": 30208,
+        "focal_targets": 8797,
+        "scenes": 2304,
+        "frames": 1849,
+        "moves": 17,
+        "replies": 138,
+        "short": 709,
+        "turns": {
+          "3": 956,
+          "2": 713,
+          "4": 464,
+          "5": 171
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 700,
+          "release_probe": 58,
+          "duplicate": 162
+        }
+      },
+      "en/more": {
+        "records": 2304,
+        "targets": 54931,
+        "focal_targets": 17332,
+        "scenes": 2304,
+        "frames": 2022,
+        "moves": 21,
+        "replies": 1128,
+        "short": 1085,
+        "turns": {
+          "4": 800,
+          "2": 756,
+          "3": 748
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 687,
+          "release_probe": 514,
+          "duplicate": 712
+        }
+      },
+      "en/recall": {
+        "records": 2304,
+        "targets": 62605,
+        "focal_targets": 13277,
+        "scenes": 2304,
+        "frames": 2303,
+        "moves": 17,
+        "replies": 748,
+        "short": 1165,
+        "turns": {
+          "6": 482,
+          "5": 919,
+          "4": 680,
+          "7": 223
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 783,
+          "release_probe": 440,
+          "duplicate": 707
+        }
+      },
+      "en/reverse": {
+        "records": 2304,
+        "targets": 84747,
+        "focal_targets": 30850,
+        "scenes": 2304,
+        "frames": 1824,
+        "moves": 16,
+        "replies": 1275,
+        "short": 1058,
+        "turns": {
+          "4": 646,
+          "3": 686,
+          "5": 314,
+          "2": 658
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 705,
+          "release_probe": 522,
+          "duplicate": 731
+        }
+      },
+      "en/switch": {
+        "records": 2304,
+        "targets": 24363,
+        "focal_targets": 8818,
+        "scenes": 2304,
+        "frames": 1750,
+        "moves": 23,
+        "replies": 138,
+        "short": 1151,
+        "turns": {
+          "4": 397,
+          "2": 1122,
+          "3": 785
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 665,
+          "release_probe": 71,
+          "duplicate": 150
+        }
+      },
+      "en/time": {
+        "records": 2304,
+        "targets": 31273,
+        "focal_targets": 8565,
+        "scenes": 2304,
+        "frames": 2232,
+        "moves": 10,
+        "replies": 82,
+        "short": 1154,
+        "turns": {
+          "5": 354,
+          "4": 778,
+          "3": 789,
+          "2": 383
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "release_probe": 85,
+          "wrong_split_or_degenerate": 785,
+          "duplicate": 355
+        }
+      },
+      "en/translate": {
+        "records": 2304,
+        "targets": 97373,
+        "focal_targets": 34351,
+        "scenes": 2304,
+        "frames": 2180,
+        "moves": 16,
+        "replies": 1579,
+        "short": 875,
+        "turns": {
+          "2": 443,
+          "5": 495,
+          "4": 681,
+          "3": 658,
+          "6": 27
+        },
+        "languages": {
+          "de": 486,
+          "fr": 448,
+          "uk": 450,
+          "es": 486,
+          "pl": 434
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 702,
+          "duplicate": 689,
+          "release_probe": 453
+        }
+      },
+      "en/what_if": {
+        "records": 2304,
+        "targets": 31228,
+        "focal_targets": 8510,
+        "scenes": 2304,
+        "frames": 2253,
+        "moves": 15,
+        "replies": 87,
+        "short": 268,
+        "turns": {
+          "4": 781,
+          "2": 401,
+          "3": 749,
+          "5": 373
+        },
+        "languages": {
+          "en": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 808,
+          "release_probe": 86,
+          "duplicate": 387
+        }
+      },
+      "es/clarify": {
+        "records": 2304,
+        "targets": 50618,
+        "focal_targets": 29938,
+        "scenes": 2304,
+        "frames": 1850,
+        "moves": 15,
+        "replies": 878,
+        "short": 1453,
+        "turns": {
+          "5": 243,
+          "3": 1824,
+          "4": 237
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 749,
+          "release_probe": 102,
+          "duplicate": 376
+        }
+      },
+      "es/continue": {
+        "records": 2304,
+        "targets": 70932,
+        "focal_targets": 20618,
+        "scenes": 2242,
+        "frames": 2187,
+        "moves": 15,
+        "replies": 1811,
+        "short": 1079,
+        "turns": {
+          "5": 577,
+          "3": 585,
+          "2": 580,
+          "4": 562
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 644,
+          "release_probe": 394,
+          "duplicate": 135
+        }
+      },
+      "es/correct": {
+        "records": 2304,
+        "targets": 29692,
+        "focal_targets": 8831,
+        "scenes": 2304,
+        "frames": 1834,
+        "moves": 17,
+        "replies": 137,
+        "short": 938,
+        "turns": {
+          "5": 156,
+          "2": 760,
+          "4": 468,
+          "3": 920
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 704,
+          "release_probe": 79,
+          "duplicate": 137
+        }
+      },
+      "es/more": {
+        "records": 2304,
+        "targets": 59278,
+        "focal_targets": 18480,
+        "scenes": 2304,
+        "frames": 2074,
+        "moves": 22,
+        "replies": 1152,
+        "short": 1320,
+        "turns": {
+          "2": 731,
+          "3": 787,
+          "4": 786
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 570,
+          "duplicate": 731
+        }
+      },
+      "es/recall": {
+        "records": 2304,
+        "targets": 65258,
+        "focal_targets": 13950,
+        "scenes": 2304,
+        "frames": 2304,
+        "moves": 17,
+        "replies": 804,
+        "short": 812,
+        "turns": {
+          "7": 212,
+          "6": 431,
+          "5": 928,
+          "4": 733
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 692,
+          "release_probe": 48,
+          "duplicate": 679
+        }
+      },
+      "es/reverse": {
+        "records": 2304,
+        "targets": 93890,
+        "focal_targets": 34547,
+        "scenes": 2304,
+        "frames": 1864,
+        "moves": 16,
+        "replies": 1400,
+        "short": 860,
+        "turns": {
+          "4": 670,
+          "3": 626,
+          "2": 707,
+          "5": 301
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 614,
+          "duplicate": 682
+        }
+      },
+      "es/switch": {
+        "records": 2304,
+        "targets": 24474,
+        "focal_targets": 8825,
+        "scenes": 2304,
+        "frames": 1771,
+        "moves": 23,
+        "replies": 139,
+        "short": 966,
+        "turns": {
+          "2": 1112,
+          "3": 805,
+          "4": 387
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 701,
+          "release_probe": 63,
+          "duplicate": 163
+        }
+      },
+      "es/time": {
+        "records": 2304,
+        "targets": 31071,
+        "focal_targets": 8592,
+        "scenes": 2304,
+        "frames": 2231,
+        "moves": 10,
+        "replies": 79,
+        "short": 1662,
+        "turns": {
+          "5": 372,
+          "3": 831,
+          "4": 712,
+          "2": 389
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 799,
+          "release_probe": 79,
+          "duplicate": 349
+        }
+      },
+      "es/translate": {
+        "records": 2304,
+        "targets": 104422,
+        "focal_targets": 32125,
+        "scenes": 2304,
+        "frames": 2224,
+        "moves": 16,
+        "replies": 1604,
+        "short": 709,
+        "turns": {
+          "2": 414,
+          "5": 526,
+          "4": 699,
+          "3": 641,
+          "6": 24
+        },
+        "languages": {
+          "en": 470,
+          "uk": 473,
+          "pl": 454,
+          "de": 458,
+          "fr": 449
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 630,
+          "duplicate": 736,
+          "release_probe": 10
+        }
+      },
+      "es/what_if": {
+        "records": 2304,
+        "targets": 30779,
+        "focal_targets": 8536,
+        "scenes": 2304,
+        "frames": 2252,
+        "moves": 15,
+        "replies": 82,
+        "short": 273,
+        "turns": {
+          "3": 774,
+          "2": 414,
+          "4": 761,
+          "5": 355
+        },
+        "languages": {
+          "es": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 699,
+          "release_probe": 122,
+          "duplicate": 399
+        }
+      },
+      "fr/clarify": {
+        "records": 2304,
+        "targets": 48449,
+        "focal_targets": 27652,
+        "scenes": 2304,
+        "frames": 1858,
+        "moves": 15,
+        "replies": 826,
+        "short": 1897,
+        "turns": {
+          "3": 1825,
+          "5": 232,
+          "4": 247
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 814,
+          "release_probe": 280,
+          "duplicate": 414
+        }
+      },
+      "fr/continue": {
+        "records": 2304,
+        "targets": 72267,
+        "focal_targets": 21012,
+        "scenes": 2232,
+        "frames": 2162,
+        "moves": 15,
+        "replies": 1824,
+        "short": 1674,
+        "turns": {
+          "5": 556,
+          "4": 589,
+          "3": 590,
+          "2": 569
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 684,
+          "release_probe": 858,
+          "duplicate": 185
+        }
+      },
+      "fr/correct": {
+        "records": 2304,
+        "targets": 30902,
+        "focal_targets": 8790,
+        "scenes": 2304,
+        "frames": 1817,
+        "moves": 17,
+        "replies": 137,
+        "short": 817,
+        "turns": {
+          "2": 789,
+          "3": 902,
+          "4": 487,
+          "5": 126
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "release_probe": 170,
+          "wrong_split_or_degenerate": 714,
+          "duplicate": 148
+        }
+      },
+      "fr/more": {
+        "records": 2304,
+        "targets": 56283,
+        "focal_targets": 17121,
+        "scenes": 2304,
+        "frames": 2066,
+        "moves": 22,
+        "replies": 1074,
+        "short": 968,
+        "turns": {
+          "2": 737,
+          "4": 772,
+          "3": 795
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 665,
+          "duplicate": 700
+        }
+      },
+      "fr/recall": {
+        "records": 2304,
+        "targets": 66368,
+        "focal_targets": 14332,
+        "scenes": 2304,
+        "frames": 2302,
+        "moves": 17,
+        "replies": 819,
+        "short": 835,
+        "turns": {
+          "5": 923,
+          "4": 749,
+          "6": 437,
+          "7": 195
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 730,
+          "release_probe": 164,
+          "duplicate": 654
+        }
+      },
+      "fr/reverse": {
+        "records": 2304,
+        "targets": 95685,
+        "focal_targets": 35459,
+        "scenes": 2304,
+        "frames": 1837,
+        "moves": 15,
+        "replies": 1386,
+        "short": 839,
+        "turns": {
+          "2": 661,
+          "5": 341,
+          "3": 662,
+          "4": 640
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 619,
+          "duplicate": 708
+        }
+      },
+      "fr/switch": {
+        "records": 2304,
+        "targets": 24767,
+        "focal_targets": 8810,
+        "scenes": 2304,
+        "frames": 1749,
+        "moves": 23,
+        "replies": 140,
+        "short": 1629,
+        "turns": {
+          "3": 789,
+          "2": 1107,
+          "4": 408
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 695,
+          "release_probe": 157,
+          "duplicate": 137
+        }
+      },
+      "fr/time": {
+        "records": 2304,
+        "targets": 32345,
+        "focal_targets": 8593,
+        "scenes": 2304,
+        "frames": 2235,
+        "moves": 10,
+        "replies": 78,
+        "short": 1374,
+        "turns": {
+          "4": 807,
+          "5": 399,
+          "2": 352,
+          "3": 746
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 772,
+          "release_probe": 288,
+          "duplicate": 413
+        }
+      },
+      "fr/translate": {
+        "records": 2304,
+        "targets": 101577,
+        "focal_targets": 31348,
+        "scenes": 2304,
+        "frames": 2208,
+        "moves": 16,
+        "replies": 1627,
+        "short": 709,
+        "turns": {
+          "3": 692,
+          "5": 496,
+          "2": 436,
+          "4": 648,
+          "6": 32
+        },
+        "languages": {
+          "de": 459,
+          "uk": 444,
+          "en": 452,
+          "pl": 491,
+          "es": 458
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 631,
+          "duplicate": 776,
+          "release_probe": 12
+        }
+      },
+      "fr/what_if": {
+        "records": 2304,
+        "targets": 31926,
+        "focal_targets": 8528,
+        "scenes": 2304,
+        "frames": 2251,
+        "moves": 15,
+        "replies": 87,
+        "short": 256,
+        "turns": {
+          "3": 748,
+          "4": 787,
+          "2": 379,
+          "5": 390
+        },
+        "languages": {
+          "fr": 2304
+        },
+        "rejected": {
+          "release_probe": 292,
+          "wrong_split_or_degenerate": 832,
+          "duplicate": 376
+        }
+      },
+      "pl/clarify": {
+        "records": 2304,
+        "targets": 51406,
+        "focal_targets": 30873,
+        "scenes": 2304,
+        "frames": 1867,
+        "moves": 15,
+        "replies": 807,
+        "short": 1912,
+        "turns": {
+          "3": 1863,
+          "5": 211,
+          "4": 230
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 852,
+          "release_probe": 429,
+          "duplicate": 441
+        }
+      },
+      "pl/continue": {
+        "records": 2304,
+        "targets": 75073,
+        "focal_targets": 21451,
+        "scenes": 2230,
+        "frames": 2202,
+        "moves": 15,
+        "replies": 1814,
+        "short": 1820,
+        "turns": {
+          "5": 624,
+          "2": 557,
+          "4": 585,
+          "3": 538
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 632,
+          "release_probe": 347,
+          "duplicate": 134
+        }
+      },
+      "pl/correct": {
+        "records": 2304,
+        "targets": 30167,
+        "focal_targets": 8923,
+        "scenes": 2304,
+        "frames": 1756,
+        "moves": 17,
+        "replies": 140,
+        "short": 1233,
+        "turns": {
+          "2": 793,
+          "5": 148,
+          "3": 911,
+          "4": 452
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 768,
+          "release_probe": 262,
+          "duplicate": 141
+        }
+      },
+      "pl/more": {
+        "records": 2304,
+        "targets": 60441,
+        "focal_targets": 18693,
+        "scenes": 2304,
+        "frames": 2079,
+        "moves": 22,
+        "replies": 1111,
+        "short": 1297,
+        "turns": {
+          "3": 768,
+          "4": 752,
+          "2": 784
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 615,
+          "duplicate": 747
+        }
+      },
+      "pl/recall": {
+        "records": 2304,
+        "targets": 70470,
+        "focal_targets": 15280,
+        "scenes": 2304,
+        "frames": 2303,
+        "moves": 17,
+        "replies": 846,
+        "short": 1477,
+        "turns": {
+          "5": 960,
+          "4": 761,
+          "7": 191,
+          "6": 392
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 733,
+          "release_probe": 226,
+          "duplicate": 718
+        }
+      },
+      "pl/reverse": {
+        "records": 2304,
+        "targets": 97842,
+        "focal_targets": 35759,
+        "scenes": 2304,
+        "frames": 1880,
+        "moves": 16,
+        "replies": 1404,
+        "short": 1222,
+        "turns": {
+          "4": 671,
+          "2": 648,
+          "3": 673,
+          "5": 312
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 652,
+          "duplicate": 720
+        }
+      },
+      "pl/switch": {
+        "records": 2304,
+        "targets": 24780,
+        "focal_targets": 8834,
+        "scenes": 2304,
+        "frames": 1776,
+        "moves": 23,
+        "replies": 139,
+        "short": 1511,
+        "turns": {
+          "3": 823,
+          "2": 1095,
+          "4": 386
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 744,
+          "release_probe": 216,
+          "duplicate": 144
+        }
+      },
+      "pl/time": {
+        "records": 2304,
+        "targets": 31780,
+        "focal_targets": 8576,
+        "scenes": 2304,
+        "frames": 2268,
+        "moves": 10,
+        "replies": 83,
+        "short": 1874,
+        "turns": {
+          "4": 711,
+          "2": 394,
+          "3": 798,
+          "5": 401
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 846,
+          "release_probe": 410,
+          "duplicate": 443
+        }
+      },
+      "pl/translate": {
+        "records": 2304,
+        "targets": 105062,
+        "focal_targets": 31794,
+        "scenes": 2304,
+        "frames": 2192,
+        "moves": 16,
+        "replies": 1617,
+        "short": 872,
+        "turns": {
+          "2": 467,
+          "4": 671,
+          "3": 620,
+          "5": 509,
+          "6": 37
+        },
+        "languages": {
+          "es": 439,
+          "de": 495,
+          "en": 455,
+          "uk": 458,
+          "fr": 457
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 667,
+          "duplicate": 750,
+          "release_probe": 18
+        }
+      },
+      "pl/what_if": {
+        "records": 2304,
+        "targets": 31721,
+        "focal_targets": 8524,
+        "scenes": 2304,
+        "frames": 2264,
+        "moves": 15,
+        "replies": 86,
+        "short": 234,
+        "turns": {
+          "3": 729,
+          "2": 404,
+          "4": 789,
+          "5": 382
+        },
+        "languages": {
+          "pl": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 791,
+          "release_probe": 421,
+          "duplicate": 433
+        }
+      },
+      "uk/clarify": {
+        "records": 2304,
+        "targets": 48929,
+        "focal_targets": 28208,
+        "scenes": 2304,
+        "frames": 1870,
+        "moves": 15,
+        "replies": 872,
+        "short": 1977,
+        "turns": {
+          "3": 1841,
+          "4": 231,
+          "5": 232
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 728,
+          "release_probe": 96,
+          "duplicate": 396
+        }
+      },
+      "uk/continue": {
+        "records": 2304,
+        "targets": 72307,
+        "focal_targets": 20896,
+        "scenes": 2236,
+        "frames": 2193,
+        "moves": 15,
+        "replies": 1740,
+        "short": 1546,
+        "turns": {
+          "3": 576,
+          "2": 595,
+          "5": 560,
+          "4": 573
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 548,
+          "duplicate": 108
+        }
+      },
+      "uk/correct": {
+        "records": 2304,
+        "targets": 30896,
+        "focal_targets": 8836,
+        "scenes": 2304,
+        "frames": 1836,
+        "moves": 17,
+        "replies": 138,
+        "short": 1237,
+        "turns": {
+          "2": 745,
+          "3": 935,
+          "4": 459,
+          "5": 165
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 749,
+          "release_probe": 70,
+          "duplicate": 152
+        }
+      },
+      "uk/more": {
+        "records": 2304,
+        "targets": 61520,
+        "focal_targets": 18958,
+        "scenes": 2304,
+        "frames": 2080,
+        "moves": 23,
+        "replies": 1103,
+        "short": 1584,
+        "turns": {
+          "4": 788,
+          "2": 751,
+          "3": 765
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 643,
+          "duplicate": 775
+        }
+      },
+      "uk/recall": {
+        "records": 2304,
+        "targets": 70050,
+        "focal_targets": 15262,
+        "scenes": 2304,
+        "frames": 2303,
+        "moves": 17,
+        "replies": 816,
+        "short": 1496,
+        "turns": {
+          "5": 955,
+          "4": 725,
+          "6": 405,
+          "7": 219
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 683,
+          "duplicate": 628,
+          "release_probe": 49
+        }
+      },
+      "uk/reverse": {
+        "records": 2304,
+        "targets": 97221,
+        "focal_targets": 35232,
+        "scenes": 2304,
+        "frames": 1878,
+        "moves": 16,
+        "replies": 1382,
+        "short": 1215,
+        "turns": {
+          "2": 660,
+          "5": 333,
+          "4": 670,
+          "3": 641
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 598,
+          "duplicate": 727
+        }
+      },
+      "uk/switch": {
+        "records": 2304,
+        "targets": 24627,
+        "focal_targets": 8803,
+        "scenes": 2304,
+        "frames": 1818,
+        "moves": 23,
+        "replies": 140,
+        "short": 1770,
+        "turns": {
+          "2": 1135,
+          "4": 375,
+          "3": 794
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 699,
+          "duplicate": 137,
+          "release_probe": 52
+        }
+      },
+      "uk/time": {
+        "records": 2304,
+        "targets": 31937,
+        "focal_targets": 8583,
+        "scenes": 2304,
+        "frames": 2259,
+        "moves": 10,
+        "replies": 79,
+        "short": 1620,
+        "turns": {
+          "3": 750,
+          "2": 404,
+          "5": 395,
+          "4": 755
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 682,
+          "release_probe": 99,
+          "duplicate": 333
+        }
+      },
+      "uk/translate": {
+        "records": 2304,
+        "targets": 104992,
+        "focal_targets": 32069,
+        "scenes": 2304,
+        "frames": 2206,
+        "moves": 16,
+        "replies": 1636,
+        "short": 1280,
+        "turns": {
+          "5": 493,
+          "4": 676,
+          "2": 451,
+          "3": 650,
+          "6": 34
+        },
+        "languages": {
+          "en": 421,
+          "pl": 467,
+          "fr": 494,
+          "es": 463,
+          "de": 459
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 589,
+          "release_probe": 13,
+          "duplicate": 757
+        }
+      },
+      "uk/what_if": {
+        "records": 2304,
+        "targets": 32099,
+        "focal_targets": 8569,
+        "scenes": 2304,
+        "frames": 2271,
+        "moves": 15,
+        "replies": 88,
+        "short": 378,
+        "turns": {
+          "3": 714,
+          "4": 794,
+          "2": 405,
+          "5": 391
+        },
+        "languages": {
+          "uk": 2304
+        },
+        "rejected": {
+          "wrong_split_or_degenerate": 785,
+          "release_probe": 86,
+          "duplicate": 358
+        }
+      }
+    },
+    "targets": 3362266,
+    "records": 138240,
+    "focal_targets": 1092835
+  }
+}

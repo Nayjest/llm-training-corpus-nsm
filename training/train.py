@@ -304,7 +304,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                questions: list | None = None, question_share: float = 0.0,
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
-               instruction_rows: int | None = None) -> tuple[int, int]:
+               instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -318,23 +318,63 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     in the padding. `instruction_stats` reports what actually fit. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
     `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
+    steps = 0
+    device = device_of(model)
+    model.train()
+    batches = chat_batches(recs, tok, eos, context, seed, target, t["batch"], stream, share, found,
+                           questions, question_share, asked, instruction_rate, languages, instruction_stats,
+                           instruction_rows, dialogue_config, dialogue_stats)
+    for ids, targets, fill in batches:
+        ids = ids.to(device, non_blocking=True)
+        targets = targets.to(device, non_blocking=True)
+        for group in opt.param_groups:
+            group["lr"] = lr_at(steps)
+        with autocast(device):
+            hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+            keep = targets != -100
+            logits = model.lm_head(hidden[:, :-1][keep]).float()
+            loss = F.cross_entropy(logits, targets[keep])
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
+        opt.step()
+        opt.zero_grad(set_to_none=True)
+        steps += 1
+        tokens += int(keep.sum())
+        if steps % t["log_every"] == 0 or steps == target:
+            append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
+                                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+                                   "loss": float(loss.detach()), "fill": round(fill, 4)})
+            if steps % (t["log_every"] * 10) == 0:
+                print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
+    return steps, tokens
+
+
+def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None, share=0., found=None,
+                 questions=None, question_share=0., asked=None, instruction_rate=0., languages=(),
+                 instruction_stats=None, instruction_rows=None, dialogue_config=None, dialogue_stats=None,
+                 save=None):
+    """The actual model inputs and shifted targets, also used by the CPU audit."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
     # down to about a fifth more than the phase can read before they are laid out in the template
-    want = 1.2 * target * t["batch"] * context
-    if sum(r.size + 16 for r in recs) > want:
-        sample, have = [], 0
-        for r in random.Random(f"chat-sample:{seed}").sample(recs, len(recs)):
-            if have >= want:
-                break
-            sample.append(r)
-            have += r.size + 16
-        recs = sample
-    seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
-    total = min(target * t["batch"], len(seqs))
+    if dialogue_config:
+        from training import dialogue
+        seqs, fill, masks = dialogue.replay(recs, tok, eos, context, seed, target * batch_size)
+    else:
+        want = 1.2 * target * batch_size * context
+        if sum(r.size + 16 for r in recs) > want:
+            sample, have = [], 0
+            for r in random.Random(f"chat-sample:{seed}").sample(recs, len(recs)):
+                if have >= want:
+                    break
+                sample.append(r)
+                have += r.size + 16
+            recs = sample
+        seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
+    total = min(target * batch_size, len(seqs))
     n_skills = 0
     if stream is not None and 0 < share < 1:
         # the phase reads at most one pass over the corpus's rows: the skill rows are `share` of what it reads
-        total = min(target * t["batch"], math.floor(len(seqs) / (1 - share)))
+        total = min(target * batch_size, math.floor(len(seqs) / (1 - share)))
         n_skills = round(total * share)
     if n_skills:
         rows, row_masks, counts = stream.chat_rows(n_skills)
@@ -353,7 +393,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     n_questions = 0
     if questions and question_share:
         q_seqs, _, q_masks = data.packed(questions, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
-        rows = min(len(seqs), target * t["batch"])
+        rows = min(len(seqs), target * batch_size)
         skill_at = at[:rows] if n_skills else torch.zeros(rows, dtype=torch.bool)
         free = [i for i in range(rows) if not skill_at[i]]
         n_questions = min(len(q_seqs), len(free), round(rows * question_share))
@@ -368,7 +408,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             asked.update({"rows": n_questions, "share": round(n_questions / rows, 5), "records": used,
                           "token_share": round(float(held[places].sum() / held.sum()), 5),
                           "answer_tokens": int(masks[places].sum())})
-    if instruction_rate:
+    if instruction_rate or dialogue_config:
         from training.instructions import insert
         # Select only the rows that survive both mixes, in corpus order.
         eligible = torch.ones(total, dtype=torch.bool)
@@ -376,54 +416,43 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             eligible[at[:total]] = False
         if n_questions:
             eligible[places] = False
+    if dialogue_config:
+        if dialogue_stats is None:
+            dialogue_stats = {}
+        cells, ledger = dialogue.insert(seqs[:total], masks[:total], eligible.nonzero().flatten().tolist(),
+                                        tok, eos, seed, languages, dialogue_config, save)
+        eligible[list(ledger)] = False
+        dialogue_stats.update(rows=len(ledger), total_rows=total, share=len(ledger)/total)
+    if instruction_rate:
         indices = eligible.nonzero().flatten()[:instruction_rows]
         extra_seqs, extra_masks = seqs[indices], masks[indices]
         stats = insert(extra_seqs, extra_masks, tok, eos, languages, seed, instruction_rate)
         seqs[indices], masks[indices] = extra_seqs, extra_masks
         if instruction_stats is not None:
             instruction_stats.update(stats)
-        if total:
-            held = seqs[:total] >= 0
-            fill = float(held.float().mean())
-            if n_skills and found is not None:
-                found["token_share"] = round(float(held[at[:total]].sum() / held.sum()), 5)
-            if n_questions and asked is not None:
-                asked["token_share"] = round(float(held[places].sum() / held.sum()), 5)
         print(f"chat instructions: {stats}", flush=True)
+    if total and (instruction_rate or dialogue_config):
+        held = seqs[:total] >= 0
+        fill = float(held.float().mean())
+        if n_skills and found is not None:
+            found["token_share"] = round(float(held[at[:total]].sum() / held.sum()), 5)
+        if n_questions and asked is not None:
+            asked["token_share"] = round(float(held[places].sum() / held.sum()), 5)
     print(f"chat phase: up to {target:,} steps, loss on assistant turns only"
           + (f", {n_skills:,} skill rows ({share:.3f} of the rows)" if n_skills else "")
           + (f", {n_questions:,} book question rows" if n_questions else ""), flush=True)
-    steps = 0
-    device = device_of(model)
-    model.train()
-    for b in range(0, len(seqs), t["batch"]):
-        if steps >= target:
-            break
-        batch = seqs[b:b + t["batch"]].long().to(device, non_blocking=True)
+    for b in range(0, min(len(seqs), total), batch_size):
+        batch = seqs[b:b + batch_size].long()
         labels = batch.masked_fill(batch < 0, -100)
-        labels = labels.masked_fill(masks[b:b + t["batch"]].to(device, non_blocking=True) == 0, -100)
-        ids = batch.masked_fill(batch < 0, eos)
-        for group in opt.param_groups:
-            group["lr"] = lr_at(steps)
-        with autocast(device):
-            hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
-            targets = labels[:, 1:]
-            keep = targets != -100
-            logits = model.lm_head(hidden[:, :-1][keep]).float()
-            loss = F.cross_entropy(logits, targets[keep])
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
-        opt.step()
-        opt.zero_grad(set_to_none=True)
-        steps += 1
-        tokens += int(keep.sum())
-        if steps % t["log_every"] == 0 or steps == target:
-            append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
-                                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
-                                   "loss": float(loss.detach()), "fill": round(fill, 4)})
-            if steps % (t["log_every"] * 10) == 0:
-                print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
-    return steps, tokens
+        labels.masked_fill_(masks[b:b + batch_size] == 0, -100)
+        targets = labels[:, 1:]
+        if dialogue_config:
+            dialogue.count_batch(ledger, b, targets)
+        yield batch.masked_fill(batch < 0, eos), targets, fill
+    if dialogue_config:
+        dialogue.report(cells, ledger, dialogue_stats)
+        print(f"dialogue: {dialogue_stats['records']:,} records, {dialogue_stats['targets']:,} targets "
+              f"on {dialogue_stats['rows']:,}/{total:,} rows", flush=True)
 
 
 def chat_questions(corpus, tok, eos: int, context: int, rows: int, chars: int, seed: int) -> list:
@@ -531,6 +560,9 @@ def main() -> None:
     if a.instruction_rate is not None:
         chat_cfg["instruction_rate"] = a.instruction_rate
     instruction_rate = chat_cfg["instruction_rate"] = common.instruction_rate(cfg)
+    from training.dialogue import options
+    dialogue_config = options(chat_cfg, d["languages"], a.smoke)
+    dialogue_stats = {}
     if instruction_rate:
         chat_cfg["instruction_rows"] = common.INSTRUCTION_ROWS
     if a.tag is not None:
@@ -1023,6 +1055,8 @@ def main() -> None:
     chat_asked: dict = {}
     if chat_cfg.get("enabled"):
         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
+        if dialogue_config:
+            target = dialogue_config["steps"]
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
         # the skills come into the phase at the main phase's share of the rows (rule 17)
         chat_share = (stream.plan.mean if stream.plan is not None else stream.share) if stream else 0.0
@@ -1033,7 +1067,10 @@ def main() -> None:
                                         target, t, lambda _: chat_lr, metrics, step, epochs, tokens,
                                         stream, chat_share, chat_skills, questions, asked_share, chat_asked,
                                         instruction_rate=instruction_rate, languages=langs,
-                                        instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS)
+                                        instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
+                                        dialogue_config=dialogue_config, dialogue_stats=dialogue_stats)
+        if dialogue_config:
+            info["dataset"]["dialogue"] = dialogue_stats
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 

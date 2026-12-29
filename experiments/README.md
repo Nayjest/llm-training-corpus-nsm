@@ -863,6 +863,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    until N skills pass their gates. About $2–4.
 4. **Surface layer.** The same skills in four languages and the pilot's
    headers, after the canonical layer, with replay. Its price per skill.
+   [Dialogue data audit](dialogue/README.md) measures the supply of
+   contextual instructions after packing in six languages, with
+   separate counts for all replies and the indexed reply. Learning
+   and retention against matched replay remain open.
 5. **Thinking across shapes.** E4 (#345) found the conditions: no
    position embedding, digit places, many shapes. Open: more lines than
    trained, both numbers longer, other families. Multi-step skills in
