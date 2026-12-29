@@ -1,10 +1,11 @@
 """How the bench grades an answer: `python -m unittest bench.test_run`.
 
-The answers in `Cases` are real ones, written by the models in
-training/runs/*/eval/*/bench*.jsonl, graded against bench/cases.
+The examples in `Cases` include real answers from model runs and
+counterexamples for the same questions, graded against bench/cases.
 """
 import importlib.util
 import unittest
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +26,20 @@ class Grading(unittest.TestCase):
         """A bare yes or no passes, with or without its mark."""
         for yes, no in (("Yes", "No"), ("Так", "Ні"), ("Sí", "No"), ("Tak", "Nie")):
             self.graded([no], [yes], {f"{no}.": True, no: True, f"{no}!": True, f"{yes}.": False})
+
+    def test_explanation_without_a_required_reason(self):
+        self.graded(["у коробці", "в коробці"], ["сумці"], {
+            "У коробці, бо вона залишила м’яч там.": True,
+            "В коробці — там вона його бачила.": True,
+            "У сумці, бо його немає в коробці.": False,
+            "Не в коробці, а в сумці.": False})
+        self.graded(["yes"], ["no"], {"Yes or no.": False, "Yes, because it was open.": True})
+
+    def test_wraps_and_turns(self):
+        self.assertEqual(run.answer_text("The result:\n```\n42\n```"), "The result: 42")
+        self.assertEqual(run.answer_text("No.\n> Is that right?\n< Yes."), "No.")
+        self.assertEqual(run.answer_text("2 5 8\n8 5 2"), "2 5 8 8 5 2")
+        self.assertEqual(run.answer_text("> Another question?\n< Yes."), "")
 
     def test_wrong_reason_after_colon(self):
         """The corpus gives a reason after a colon; a wrong one fails the answer."""
@@ -132,9 +147,40 @@ class Grading(unittest.TestCase):
 
 
 class Cases(unittest.TestCase):
-    """Real answers, graded against the cases as they are."""
+    """Answers graded against the current cases."""
 
     ANSWERS = {
+        ("en.two_gifts", "Who has more pears, Kate or Paul?"): {
+            "Kate.": True, "Kate has more than Paul.": True, "Paul.": False,
+            "Kate or Paul.": False, "Kate and Paul.": False},
+        ("de.thread_count_correct", "Nein, ich meinte Paul."): {
+            "Entschuldigung! Paul hatte sechs Birnen. Er hat noch vier.": True,
+            "Paul hatte sechs Birnen. Er hat noch fünf.": False},
+        ("en.two_gifts", "How many pears does Kate have?"): {
+            "She started with ten. She has three left.": True,
+            "She gave three away and has seven left.": False},
+        ("en.symbolic_gcd", None): {
+            "gcd(24, 36) = 12": True, "gcd(24, 36) = 6": False},
+        ("en.symbolic_subtrace", None): {
+            "63 − 21 = **42**": True, "42": True, "63 − 21 = 44": False},
+        ("en.symbolic_bytes", None): {
+            "é: C3 A9, a: 61": True, "195, 169, 97": True, "é: C3 A8, a: 61": False},
+        ("en.translate_word", None): {
+            "“Cat” in Ukrainian is “кіт”.": True, "Cat.": False, "“Кіт” is wrong.": False},
+        ("es.already_bought", "Cuando fue a la tienda, ¿sabía Pedro que su mujer había comprado pan?"): {
+            "No.": True, "No se puede saber.": False, "No se sabe.": False},
+        ("pl.would_ball", "Czy syn Szymona dostał w sobotę piłkę od ojca?"): {
+            "Nie.": True, "Nie wiadomo.": False, "Nie wiem.": False},
+        ("pl.hidden_before", "Dlaczego Alicja nie widziała klucza?"): {
+            "Schował go Marcin.": True, "Marcin nie schował klucza.": False},
+        ("uk.thread_pronoun_feel", "І як вона почувається?"): {
+            "Засмучена.": True, "Вона не сумна, вона радіє.": False},
+        ("uk.chat_capital_wrong", None): {
+            "Ні, Рим — столиця Італії. Столиця Франції — Париж.": True,
+            "Так, Рим — столиця Франції.": False},
+        ("uk.second_order", "Де, на думку Ганни, Катерина шукатиме м'яч?"): {
+            "Ганна думає, що Катерина шукатиме м’яч у коробці.": True,
+            "Ганна сама шукатиме м’яч у коробці.": False},
         ("uk.plan_milk", "Якби крамниця була відчинена, чи попросила б Олена молока в сусідки?"): {
             "Ні.": True, "Ні: вона позичила б м'яч.": False, "Ні: вона купила б в сусідки.": False},
         ("uk.would_ball", "Якби крамниця була відчинена, чи отримав би син Семена м'яч у суботу?"): {
@@ -153,9 +199,9 @@ class Cases(unittest.TestCase):
             "No: she would have bought eggs at the shop.": False},
         ("en.plan_milk", "What was Lena going to do if the shop was closed?"): {
             "Ask the neighbour.": True, "Ask the neighbour for some.": True, "Ask the neighbour for eggs.": False},
-        ("en.thirst", "Why did Daniel give the milk to Grace?"): {
+        ("en.thirst", "Why did Grace ask Daniel for milk?"): {
             "Because Grace was thirsty.": True, "Because Daniel was thirsty.": False},
-        ("en.new_thing", "Is “as white as snow” a comparison, a metaphor, a personification or an exaggeration?"): {
+        ("en.new_thing", "What figure of speech is “as white as snow”?"): {
             "A comparison: “as white as snow”. The words “as … as” are in it.": True,
             "A comparison.": True, "A comparison: all minutes less than the day.": False},
         ("en.symbolic_copy", None): {"4 7 0 3 9.": True, "4 7 0 3 9 9.": False},
@@ -190,11 +236,40 @@ class Cases(unittest.TestCase):
                 with self.subTest(case=case, answer=answer):
                     self.assertEqual(run.passed(answer, expect, reject, question), ok)
 
-    def test_own_answer_passes(self):
-        """Every case's own answer, the first phrase of `expect`, passes."""
-        for (case, question), (expect, reject) in self.asked.items():
-            with self.subTest(case=case, question=question):
-                self.assertTrue(run.passed(f"{expect[0]}.", expect, reject, question))
+    def test_own_answer_passes_but_echoes_fail(self):
+        """Check every reference and three ways of copying the input."""
+        for case in run.load_cases():
+            for question, prompt, expect, reject in run.checks(case):
+                with self.subTest(case=run.name(case), question=question):
+                    self.assertTrue(run.passed(expect[0], expect, reject, question, prompt=prompt))
+                    for echo in (prompt, question, case["text"]):
+                        if echo:
+                            self.assertFalse(run.passed(run.answer_text(echo), expect, reject,
+                                                        question, prompt=prompt))
+
+    def test_choice_balance(self):
+        """Check constant guesses on the data, without changing how answers are scored."""
+        polarity, position = Counter(), Counter()
+        for (name, question), (expect, reject) in self.asked.items():
+            lang = name.split(".")[0]
+            # Include questions whose first example gives a reason or uses a different language.
+            bare = {s.casefold() for s in expect}
+            if bare & {"yes", "sí", "tak", "так", "no", "nie", "ні"}:
+                polarity[lang, bool(bare & {"yes", "sí", "tak", "так"})] += 1
+            elif question and run.ALTERNATIVE.search(question):
+                good, bad = run.first(question, expect), run.first(question, reject)
+                if good and bad:
+                    position[lang, good.start() < bad.start()] += 1
+                    self.assertTrue(run.passed(good.group(), expect, reject, question), name)
+                    self.assertFalse(run.passed(bad.group(), expect, reject, question), name)
+                    both = question[min(good.start(), bad.start()):].rstrip("?")
+                    self.assertFalse(run.passed(both, expect, reject, question), (name, both))
+
+        for counts, total in ((polarity, 153), (position, 30)):
+            self.assertEqual(sum(counts.values()), total)
+            for lang in {lang for lang, _ in counts}:
+                self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))
+            self.assertLessEqual(abs(sum(n if first else -n for (_, first), n in counts.items())), 1)
 
 
 if __name__ == "__main__":

@@ -2,10 +2,9 @@
 
 Each case in cases/<lang>.yaml is a short text that no dataset holds,
 written in the corpus's words and record format, with questions about
-it. The model continues the text; the first line it writes is its
-answer (of a question, its first sentence), which passes if it says one
-of `expect`, and none of `reject` before it. A reason it gives after
-what is expected ("No: …", "Yes, because …") must be expected too.
+it. The model continues the text. A response passes if the first
+substantive answer matches an expected phrase before a rejected one.
+Cases can list specific reasons to check after a short answer.
 
     python bench/run.py --check                  # the cases against datasets/, no model
     python bench/run.py                          # ask the model set in bench/.env
@@ -33,6 +32,11 @@ END = re.compile(r"(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)[.!?]+[»”\"'
 # купила б…"), a dash, or a word for "because" in one of the bench's languages.
 OPENS = r"\s*(?:[:—–]|,?\s*(?:because|бо|тому що|оскільки|адже|porque|ya que|bo|ponieważ|gdyż)(?!\w))"
 REASON = re.compile(OPENS, re.I)
+LEAD_IN = re.compile(
+    r"(?:sorry(?: about that)?|kein Problem|Entschuldigung|pardon(?:, je me suis trompé)?|sí)[.!?]+", re.I)
+NEGATED = re.compile(r"\b(?:not|nie|не|pas)\s+[*«“\"]*$", re.I)
+DENIED = re.compile(r"""[*»”"']*\s+(?:is (?:wrong|incorrect)|isn't right)\b""", re.I)
+ALTERNATIVE = re.compile(r"\b(?:or|o|czy|чи)\b", re.I)
 
 
 def load_cases(lang: str | None = None) -> list[dict]:
@@ -99,8 +103,8 @@ def graded(answer: str, question: str | None, phrases: list[str]) -> tuple[int, 
     answer "No". A sentence that only repeats one word of the question,
     and says none of `phrases`, leads in: "Inés. Inés se acostó." answers
     «¿Qué pasó primero: Inés encontró… o se acostó?» with its second
-    sentence. A text the model goes on with, or a reply in a chat, is
-    read whole."""
+    sentence. A phrase that starts in the first sentence may finish
+    in the next one. Continuations and chat replies are read whole."""
     if question is None:
         return 0, len(answer)
     asked = {w.lower() for w in WORD.findall(question)}
@@ -108,23 +112,53 @@ def graded(answer: str, question: str | None, phrases: list[str]) -> tuple[int, 
     while end := END.search(answer, start):
         sentence = answer[start:end.end()]
         said = WORD.findall(sentence)
-        if len(said) != 1 or said[0].lower() not in asked or first(sentence, phrases):
+        lead = (len(said) == 1 and said[0].lower() in asked) or LEAD_IN.fullmatch(sentence.strip())
+        if not lead or first(sentence, phrases):
+            if end.end() < len(answer) and any("…" in p for p in phrases):
+                following = END.search(answer, end.end())
+                limit = following.end() if following else len(answer)
+                match = first(answer[start:limit], phrases)
+                if match and start + match.start() < end.end() < start + match.end():
+                    return start, limit
             return start, end.end()
         start = end.end()
     return start, len(answer)
 
 
-def passed(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> bool:
+def passed(answer: str, expect: list[str], reject: list[str], question: str | None = None,
+           *, prompt: str | None = None) -> bool:
     """An answer is what it says first: "Стіл важчий за ключ" says "стіл",
-    and a rejected word after it is only the explanation. A reason given
-    right after it ("Ні: вона позичила б м'яч", "No, because …") is part
-    of the answer, so it passes only if a longer phrase of `expect` says
-    the reason too (`Ні: … купила б молоко`)."""
+    and a rejected word after it is usually the explanation. Only
+    require a listed reason if this case specifies one for that reply."""
+    if not answer:
+        return False
+    reply = flat(answer).casefold()
+    if question and reply == flat(question).casefold():
+        return False
+    if prompt:
+        # A copied prompt can stop at the first turn marker, or contain
+        # only the final user turn. Neither is the model's answer.
+        last = prompt.rsplit("> ", 1)[-1].removesuffix("\n<")
+        if reply in (flat(prompt).casefold(), flat(answer_text(prompt)).casefold(), flat(last).casefold()):
+            return False
     start, end = graded(answer, question, expect + reject)
     part = answer[start:end]
     said, wrong = first(part, expect), first(part, reject)
-    return (said is not None and (wrong is None or where(said) < where(wrong))
-            and not REASON.match(part, said.end()))
+    if not said or (wrong and where(wrong) <= where(said)):
+        return False
+    if NEGATED.search(part[:said.start()]) or DENIED.match(part, said.end()):
+        return False
+    # Repeating both choices ("Kate or Paul") makes no selection.
+    if wrong:
+        between = part[said.end():wrong.start()].strip(" ,*")
+        if ALTERNATIVE.fullmatch(between):
+            return False
+        if question and ALTERNATIVE.search(question):
+            if ALTERNATIVE.search(between) or between.casefold() in {"and", "i", "y", "і", "й", "/"}:
+                return False
+    if REASON.match(part, said.end()):
+        return not any(p.casefold().startswith(said.group().casefold() + ": ") for p in expect)
+    return True
 
 
 def marked(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> str:
@@ -188,30 +222,32 @@ def check(cases: list[dict]) -> list[str]:
     return problems
 
 
-def first_line(response: str) -> str:
-    """The first line of the response. A line that only leads in ("The
-    program prints:") goes on with the next one; a markdown fence (```) is
-    not a line."""
-    lines = [s for line in response.split("\n") if (s := line.strip()) and not s.startswith("```")]
-    if len(lines) > 1 and lines[0].endswith(":"):
-        return f"{lines[0]} {lines[1]}"
-    return lines[0] if lines else ""
+def answer_text(response: str) -> str:
+    """Keep the first reply, including wrapped lines, up to the next dialogue turn."""
+    lines = []
+    for line in response.splitlines():
+        line = line.strip()
+        if line.startswith(">") or (lines and line.startswith("<")):
+            break
+        if line and not line.startswith("```"):
+            lines.append(line)
+    return " ".join(lines).replace("...", "…")
 
 
 def ask(prompt: str) -> str:
-    """The first line the model writes after the prompt.
+    """The reply the model writes after the prompt.
 
     How to sample is the model's setting, not the bench's: temperature,
     max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
     every API takes them.
     """
     import microcore as mc
-    return first_line(str(mc.llm(prompt)))
+    return answer_text(str(mc.llm(prompt)))
 
 
 def run(cases: list[dict], log: bool = False) -> list[dict]:
     """Ask every question; `log` has microcore print each request and the
-    whole response, before the answer is cut to its first line."""
+    whole response, before the answer is limited to one turn."""
     import microcore as mc
     # No embedding database: the bench stores nothing, and microcore would
     # otherwise import chromadb wherever it is installed.
@@ -221,7 +257,7 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
     for case in cases:
         for question, prompt, expect, reject in checks(case):
             answer = ask(prompt)
-            ok = passed(answer, expect, reject, question)
+            ok = passed(answer, expect, reject, question, prompt=prompt)
             results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
             wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")

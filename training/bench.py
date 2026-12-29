@@ -4,7 +4,7 @@
     python -m training.bench <run> --weights best
     python -m training.bench <run> --chat       # in the chat template, turns ended by <|end|>
 
-The prompt, the first line kept as the answer and the scoring are
+The prompt, the first reply kept as the answer and the scoring are
 bench/run.py's own functions; only the transport differs: the model is
 asked here, greedily, up to the end of the line (bench/run.py's
 `LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), instead of through an
@@ -55,10 +55,11 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
     b = runner()
     rows = []
     for n, (item, raw) in enumerate(zip(asked, answers)):
-        answer = b.first_line(raw)
+        answer = b.answer_text(raw)
         row = {"id": item["id"], "skill": item["skill"], "lang": item["lang"],
                "question": item["question"], "answer": answer,
-               "passed": b.passed(answer, item["expect"], item["reject"], item["question"])}
+               "passed": b.passed(answer, item["expect"], item["reject"], item["question"],
+                                  prompt=item["prompt"])}
         if ended is not None:
             row["ended"] = ended[n]
         rows.append(row)

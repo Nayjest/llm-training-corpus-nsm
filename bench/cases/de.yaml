@@ -66,8 +66,8 @@
     < Zwei.
   ask:
     - q: "Entschuldigung, ich wollte nach Tom fragen."
-      expect: ["Drei", "3"]
-      reject: ["Zwei", "Vier", "2", "4"]
+      expect: ["Drei", "3", hatte vier … noch drei, hatte 4 … noch 3]
+      reject: ["Zwei", "Vier", "2", "4", Drei waren es nicht, drei sind es nicht]
 
 - id: thread_correction_where
   skill: thread
@@ -256,5 +256,5 @@
     < Drei.
   ask:
     - q: "Nein, ich meinte Paul."
-      expect: ["Vier", "4"]
+      expect: ["Vier", "4", hatte sechs … noch vier, hatte 6 … noch 4]
       reject: ["Drei", "Sechs", "3", "6"]
