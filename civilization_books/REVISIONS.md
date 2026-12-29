@@ -2,7 +2,13 @@
 
 [Scope and totals](COVERAGE.md) · [Edition catalog](quality/catalog.tsv) · [Source notices](NOTICE.md) · [Sampling](SAMPLING.md)
 
-## Additions and active language budgets
+## Constitutional texts in dataset 0.29.0
+
+The [supplement](CONSTITUTIONS.md) adds 76 training files to the 252
+base files. It leaves the base index, held files and questions unchanged.
+The measurements below describe the earlier collection on its own.
+
+## Base collection and language budgets
 
 An addition is one edition, chapter selection or volume. The 151 additions contribute 10,097,933 words and 141 additional work identifiers. Four new editions are held out. The remaining 147 are available to the sampler. The last three columns use the active training collection, including retained earlier editions. The token counts include the closing token per chunk.
 

@@ -59,8 +59,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
                       "logs/chemistry-notice.txt"}
             if books.get("reading_index"):
                 wanted.add(books["reading_index"])
-            for key, default in (("manifest", "quality/training.jsonl"), ("held_manifest", "quality/held.jsonl")):
-                name = books.get(key, default)
+            for name in [*common.training_manifests(root, books), books["held_manifest"]]:
                 if not (root / name).resolve().is_relative_to(root.resolve()):
                     raise ValueError(f"book manifest outside collection: {name}")
                 wanted.add(name)

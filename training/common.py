@@ -70,6 +70,12 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
         raise ValueError("no_books and books.enabled must be booleans")
     if disable or not books["enabled"]:
         return {"enabled": False}
+    # Save the release's choice with the run. Replaying a saved configuration
+    # must never borrow a supplement from the current checkout.
+    books.pop("supplement", None)
+    if books["manifest"] == "quality/training.jsonl":
+        if supplement := stats().get("book_supplement"):
+            books["supplement"] = supplement
     for key in ("question_share", "chat_questions"):
         value = books.get(key, 0)
         if type(value) not in (int, float) or not 0 <= value <= 1:
@@ -247,6 +253,19 @@ def load_env() -> None:
 
 def stats() -> dict:
     return json.loads((DATASETS / "stats.json").read_text(encoding="utf-8"))
+
+
+def training_manifests(root: Path, books: dict) -> list[str]:
+    """Local and cloud runs use only the supplements pinned by their release."""
+    manifest = books.get("manifest", "quality/training.jsonl")
+    supplement = books.get("supplement")
+    if not supplement:
+        return [manifest]
+    name = supplement["manifest"]
+    path = (root / name).resolve()
+    if not path.is_relative_to(root.resolve()) or sha256(path) != supplement["sha256"]:
+        raise ValueError(f"{name}: book supplement differs from datasets/stats.json")
+    return [manifest, name]
 
 
 def dataset(langs: Iterable[str], splits: Iterable[str] = SPLITS) -> dict:

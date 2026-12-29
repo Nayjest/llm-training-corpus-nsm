@@ -22,6 +22,51 @@ from training.cloud import config as cloud_config, ship
 
 
 class Bundled(unittest.TestCase):
+    def test_constitution_index_is_pinned_by_release(self):
+        root = common.REPO / "civilization_books"
+        base = "quality/training.jsonl"
+        extra = "quality/constitutions.jsonl"
+        pin = dict(manifest=extra, sha256=common.sha256(root / extra))
+        released = common.stats()
+        if released["version"] == "0.29.0":
+            self.assertEqual(released.get("book_supplement"), pin)
+        with patch.object(common, "stats", return_value={"version": "0.28.0"}):
+            old = common.book_config({})
+            self.assertEqual(common.training_manifests(root, old), [base])
+        with patch.object(common, "stats", return_value={"version": "0.29.0", "book_supplement": pin}):
+            self.assertEqual(common.training_manifests(root, old), [base])
+            self.assertEqual(common.training_manifests(root, common.book_config({})), [base, extra])
+            explicit = common.book_config({"books": {"manifest": "mine.jsonl"}})
+            self.assertEqual(common.training_manifests(root, explicit), ["mine.jsonl"])
+            self.assertNotIn("supplement", common.book_config({}, disable=True))
+            with self.assertRaisesRegex(ValueError, "book supplement"):
+                common.training_manifests(root, {"supplement": dict(pin, sha256="stale")})
+
+    def test_constitution_texts_and_work_groups(self):
+        root = common.REPO / "civilization_books"
+        rows = common.read_jsonl(root / "quality/constitutions.jsonl")
+        previous = common.read_jsonl(root / "quality/training.jsonl") + common.read_jsonl(root / "quality/held.jsonl")
+        self.assertTrue({str(r["book_id"]) for r in previous}.isdisjoint(str(r["book_id"]) for r in rows))
+        self.assertEqual({r["language"] for r in rows}, {"de", "en", "es", "fr", "pl", "uk"})
+        self.assertEqual({r["sampling_group"] for r in rows}, {"constitutions"})
+        self.assertEqual({r["country"] for r in rows if r["role"] == "original"}, {r["country"] for r in rows})
+        originals = {r["book_id"] for r in rows if r["role"] == "original"}
+        self.assertEqual(len({r["clean_sha256"] for r in rows}), len(rows))
+        for r in rows:
+            self.assertIn(r["book_id"], originals)
+            self.assertTrue(r["selected_for_training"])
+            self.assertEqual(r["training_eligibility"], "eligible")
+            path = books.inside(root, r["clean_path"])
+            self.assertEqual(common.sha256(path), r["clean_sha256"])
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(len(text), r["characters"])
+            self.assertEqual(len(text.split()), r["words"])
+            self.assertNotIn("\ufffd", text)
+            self.assertEqual(r["source_files"][0]["url"], r["source_url"])
+            for source in r["source_files"]:
+                self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(r["source_url"].startswith("https://"))
+
     def test_release_contains_every_measured_document(self):
         measured = common.read_json(common.PAPER / "book-costs.json")
         for size in ("s", "m"):
@@ -105,8 +150,8 @@ class Bundled(unittest.TestCase):
         self.assertEqual(len(catalog), len({r["document_id"] for r in catalog}))
         index = {r["document_id"]: r for r in catalog}
         included = []
-        for tier in ("default", "study", "historical", "extended", "held"):
-            name = "training" if tier == "default" else tier
+        for name in ("training", "constitutions", "study", "historical", "extended", "held"):
+            tier = "default" if name in ("training", "constitutions") else name
             for row in common.read_jsonl(quality / f"{name}.jsonl"):
                 doc = row["document_id"]
                 included.append(doc)
@@ -137,10 +182,12 @@ class Bundled(unittest.TestCase):
             ship.package(set(), Path(tmp) / "books.tar.gz", runs)
             tracked.assert_any_call("civilization_books", include_new=False)
             sent = {c.kwargs["arcname"] for c in mock_tar.return_value.__enter__.return_value.add.call_args_list}
-            for tier in ("training", "held", "historical", "extended", "study"):
+            for tier in ("training", "constitutions", "held", "historical", "extended", "study"):
                 rows = common.read_jsonl(common.REPO / f"civilization_books/quality/{tier}.jsonl")
                 for row in rows:
-                    self.assertEqual("civilization_books/" + row["clean_path"] in sent, tier in ("training", "held"))
+                    expected = tier in ("training", "held") or (tier == "constitutions"
+                                                               and "book_supplement" in common.stats())
+                    self.assertEqual("civilization_books/" + row["clean_path"] in sent, expected)
 
 
 class External(unittest.TestCase):

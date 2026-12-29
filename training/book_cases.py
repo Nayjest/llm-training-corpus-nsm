@@ -157,7 +157,10 @@ def check(sources, items, datasets=common.DATASETS):
 
     for lang in list(questions):
         scan(lang, datasets / lang / "train.txt")
-    for row in common.read_jsonl(root / "quality/training.jsonl"):
+    stats = datasets / "stats.json"
+    supplement = common.read_json(stats).get("book_supplement") if stats.exists() else None
+    names = common.training_manifests(root, {"supplement": supplement})
+    for row in (r for name in names for r in common.read_jsonl(root / name)):
         if not row["selected_for_training"] or row["training_eligibility"] != "eligible":
             raise ValueError(f"ineligible source {row['document_id']}")
         path = books.inside(root, row["clean_path"])

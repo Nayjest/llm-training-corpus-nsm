@@ -1,5 +1,12 @@
 # Coverage review
 
+The [constitutional supplement](CONSTITUTIONS.md) in dataset 0.29.0
+brings the training collection to 328 files and 20,588,993 words.
+It adds three study editions and 27 reference links. The original
+coverage review and its counts are preserved below.
+
+## Base collection
+
 This review started with 374 documents representing 255 works, including editions held for research. The [evidence table](quality/evidence.tsv) records two passages per topic. Character offsets start at zero in the UTF-8 decoded text. They are pointers for inspection. Mentions do not measure competence or imply comprehensive coverage.
 
 The initial review added 12 books or chapter selections and one historical forecasting case, totalling 534,489 words. The subsequent [revision](REVISIONS.md) added 151 texts and separated the collection into five manifests. This table counts each work once within a row. A work can have both archival and active editions. The numbers in the totals count it only once.

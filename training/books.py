@@ -184,20 +184,25 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
 def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
     """Keep entire works across languages and editions on one side of the split."""
     root = Path(os.environ.get("NSM_BOOKS_ROOT", common.REPO / "civilization_books")).resolve()
-    manifest = inside(root, cfg.get("manifest", "quality/training.jsonl"))
+    manifests = [inside(root, name) for name in common.training_manifests(root, cfg)]
     test = inside(root, cfg.get("held_manifest", "quality/held.jsonl"))
     minimum = int(cfg.get("min_tokens", 64))
     if "holdout" in cfg or not 1 <= minimum <= context - 2:
         raise ValueError("use a separate held_manifest and min_tokens that fits the context")
-    meta = {"manifest_sha256": common.sha256(manifest), "held_manifest_sha256": common.sha256(test),
+    digest = hashlib.sha256()
+    for path in manifests:
+        digest.update(path.read_bytes())
+    meta = {"manifest_sha256": digest.hexdigest(), "held_manifest_sha256": common.sha256(test),
             "languages": {}, "min_tokens": minimum}
+    if len(manifests) > 1:
+        meta["manifests"] = {p.relative_to(root).as_posix(): common.sha256(p) for p in manifests}
     base = hashlib.sha256(f"v1:{context}:{minimum}:{tok.to_str()}".encode())
     keys = {}
     for lang, known in nsm.items():
         h = base.copy()
         h.update("\n".join(sorted(known)).encode())
         keys[lang] = h.hexdigest()
-    rows = common.read_jsonl(manifest)
+    rows = [row for path in manifests for row in common.read_jsonl(path)]
     held_rows = common.read_jsonl(test)
     held_books = {str(r["book_id"]) for r in held_rows}
     if held_books.intersection(str(r["book_id"]) for r in rows):

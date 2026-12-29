@@ -1,9 +1,11 @@
 # Civilization books
 
-Only [training files](quality/training.jsonl) supply training text. The
+The [base collection](quality/training.jsonl) supplies training text.
+Starting with dataset 0.29.0, releases also select a versioned
+[constitutional supplement](CONSTITUTIONS.md). The
 [evaluation files](quality/held.jsonl) and [reading questions](quality/reading.jsonl)
-are reserved for scoring. See the [revision notes](REVISIONS.md) for all
-five manifests and the [sampling record](SAMPLING.md) for quality checks.
+are reserved for scoring. See the [revision notes](REVISIONS.md) and
+[sampling record](SAMPLING.md) for quality checks.
 
 The [attribution table](quality/attribution.tsv) keeps the source credits,
 edition, translators, links, license information and processing notes for
@@ -35,8 +37,8 @@ and evaluation procedure.
 
 See the [original targets](civilization_books.md), [coverage review](COVERAGE.md),
 [reading guide](READING.md), [sampling results](SAMPLING.md) and
-[edition catalog](quality/catalog.tsv). Only the training manifest supplies
-optimizer targets. Other texts under study/ have their
+[edition catalog](quality/catalog.tsv). Only the training manifests selected
+by the release supply optimizer targets. Other texts under study/ have their
 own [study index](quality/study.jsonl) and are excluded by default.
 Catalog-only entries have an empty clean path. There is no bulk inclusion
 of downloads, unreviewed archive uploads or local caches.

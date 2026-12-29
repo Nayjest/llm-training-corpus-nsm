@@ -880,12 +880,17 @@ to skip both the collection and its evaluation. For a matched comparison,
 The book part of the run name is `-mixed-q0.5`. See the [pilot protocol](paper/books.md), [credits](../civilization_books/NOTICE.md)
 and [selection](../civilization_books/REVISIONS.md).
 
-The trainer verifies two manifests and the SHA-256 of every selected
+With the default training index, dataset 0.29.0 also selects the
+[constitutional texts](../civilization_books/CONSTITUTIONS.md).
+`book_supplement` in `datasets/stats.json` pins the extra index and its
+SHA-256. A custom index selects its own files. Earlier releases with no
+pin keep their original selection. Run metadata saves this choice for replay.
+
+The trainer verifies the active manifests and the SHA-256 of every selected
 file before reading a cached encoding. Training and evaluation must
 have disjoint book IDs across all configured editions and languages.
 The loader removes duplicate training passages and passages shared with
-the holdout. Only the two active manifests supply prose to the book
-runs. A local collection can override the root with NSM_BOOKS_ROOT.
+the holdout. A local collection can override the root with NSM_BOOKS_ROOT.
 Cloud packages use Git-tracked active files, questions and credits.
 
 Run these from the repository root with the training dependencies installed.
