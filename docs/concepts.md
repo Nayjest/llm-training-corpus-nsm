@@ -168,6 +168,12 @@ The same sample gives:
 - the **area × area coupling**: how many scenarios say concepts of both
   areas.
 
+For [access](access.md), the scene sample counts direct uses of world
+facts. Quoting a word in a list or reusing its dictionary entry gives
+no additional scene. The release layer also covers the terms in these
+questions and answers. The separate access audit counts every such
+exercise before and after the training draw.
+
 ## The circles
 
 ![Concepts by level and area](img/levels.svg)
@@ -185,15 +191,15 @@ couple's cards on circle 6. What no scene says yet is listed under
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 41 (0.4%) |
+| 0 | 65 primes | | 42 (0.4%) |
 | 0.5 | 77 | 12 | 13 (0.1%) |
-| 1 | 1038 | 130 | 320 (3.4%) |
-| 2 | 528 | 142 | 1173 (12.5%) |
-| 3 | 367 | 86 | 2114 (22.5%) |
-| 4 | 314 | 80 | 3186 (33.8%) |
-| 5 | 319 | 63 | 1228 (13.0%) |
-| 6 | 162 | 29 | 485 (5.2%) |
-| 7 | 418 | 46 | 853 (9.1%) |
+| 1 | 1038 | 130 | 326 (3.4%) |
+| 2 | 528 | 143 | 1179 (12.5%) |
+| 3 | 367 | 87 | 2118 (22.4%) |
+| 4 | 314 | 80 | 3192 (33.8%) |
+| 5 | 319 | 64 | 1234 (13.1%) |
+| 6 | 162 | 29 | 495 (5.2%) |
+| 7 | 418 | 46 | 854 (9.0%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -223,7 +229,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** adaptation (vocabulary), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), baby (couple), bar (about), beat (vocabulary), beetle (about), brilliant (vocabulary), butterfly (about), camp (vocabulary), capital_letter (spelling), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), class (vocabulary), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), examine (work), explore (vocabulary), farm (vocabulary), feed (animals), flirt (couple), forest (vocabulary), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), husband (couple), independence (history), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kindness (motives), lens (about), list (program), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), medicine (history), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), mouse (about), mouth (work), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), opposite (vocabulary), owner (business), park (vocabulary), personification (figure), pollen (vocabulary), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), step (grid), stock (about), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tortoise (vocabulary), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), west (grid), wife (couple), win (game), window (about), yesterday (calendar).
+- **Said by one pack only:** adaptation (vocabulary), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), baby (couple), bar (about), beat (vocabulary), beetle (about), brilliant (vocabulary), butterfly (about), camp (vocabulary), capital_letter (spelling), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), class (vocabulary), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), examine (work), explore (vocabulary), farm (vocabulary), feed (animals), flirt (couple), forest (vocabulary), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), husband (couple), independence (history), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kindness (motives), knee (access), lens (about), list (program), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), mouse (about), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), opposite (vocabulary), owner (business), park (vocabulary), personification (figure), pollen (vocabulary), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), step (grid), stock (about), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), today (calendar), toe (access), tomorrow (calendar), tortoise (vocabulary), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), window (about), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** frames.
 <!-- end:notes -->
 
@@ -244,7 +250,7 @@ their forms.
 | looks — colours | 1 | 36 | 10 | 26 |  | 1–6 |
 | quantity — counting | 1 | 100 | 6 | 94 |  | 1–7 |
 | time — time of day | 1 | 149 | 22 | 127 |  | 1–6 |
-| body — the body | 2 | 89 | 16 | 72 | 1 | 1–7 |
+| body — the body | 2 | 89 | 19 | 69 | 1 | 1–7 |
 | needs — needs of the body | 2 | 32 | 11 | 21 |  | 1–5 |
 | routine — the day's routine | 2 | 23 | 10 | 13 |  | 1–6 |
 | talk — greetings and everyday talk | 2 | 75 | 11 | 63 | 1 | 1–7 |
@@ -287,10 +293,10 @@ stand on them. They are the first candidates for new scenarios.
 |---|---|---|
 | have | 0.5 | alcohol, atom, cock, develop, farm, garden, gene, get, hold, house, keep, lock, male, method, mill, mouse, need, needle, park, poor, problem, provide, scientific, shack, sheep, simple, stock, support, weight |
 | flat | 1 | acute_angle, alcohol, circle, coin, coordinate, corner, cosine, degree, diagonal, diameter, grid, hypotenuse, map, mill, mirror, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
-| leg | 1 | beetle, butterfly, chair, coordinate, foot, foundation, jacket, jump, low, run, shoe, sit, stand, step, sweater |
+| leg | 1 | beetle, butterfly, chair, coordinate, foot, foundation, jacket, jump, knee, low, run, shoe, sit, stand, step, sweater, toe |
 | family | 5 | ancestor, carol, christmas, garden, house, husband, marry, mouse, park, shack, surname, thanksgiving, wife |
+| thin | 1 | autumn, chisel, cutter, diagonal, diameter, knee, line, log, needle, number_line, thanksgiving, thumb |
 | round | 1 | alcohol, apple, ball, circle, coin, diameter, earth, gear, mill, moon, space |
-| thin | 1 | autumn, chisel, cutter, diagonal, diameter, line, log, needle, number_line, thanksgiving |
 | organization | 5 | company, customer, hire, insure, official, school, seller, shop |
 | computer | 5 | ascii, function, internet, list, loop, program, variable |
 | even_if | 0.5 | atom, describe, fact, god, matter, natural, society |
@@ -323,6 +329,7 @@ stand on them. They are the first candidates for new scenarios.
 | fight | 7 | defeat, enemy, shoot |
 | only | 0.5 | case, exist, general |
 | perceive | 0.5 | science, scientific, theory |
+| between | 0.5 | knee, lead |
 | bottom | 1 | deep, shallow |
 | cover | 2 | beetle, tortoise |
 | dry | 1 | pollen, powder |
@@ -341,6 +348,7 @@ stand on them. They are the first candidates for new scenarios.
 | sequence | 0.5 | outcome, process |
 | shape | 5 | alcohol, mill |
 | shell | 4 | beetle, tortoise |
+| straight | 3 | diameter, knee |
 | stuff | 3 | atom, matter |
 | young | 2 | age, rear |
 | accompany | 0.5 | follow |
@@ -348,7 +356,7 @@ stand on them. They are the first candidates for new scenarios.
 | amount | 0.5 | increase |
 | back | 1 | mouse |
 | beautiful | 1 | butterfly |
-| between | 0.5 | lead |
+| bend | 4 | knee |
 | bright | 2 | brilliant |
 | centre | 2 | diameter |
 | certain | 0.5 | probability |
@@ -358,6 +366,7 @@ stand on them. They are the first candidates for new scenarios.
 | enclosure | 0.5 | camp |
 | enjoy | 1 | enjoyment |
 | fast | 0.5 | shoot |
+| finger | 3 | thumb |
 | govern | 7 | republic |
 | grain | 5 | mill |
 | healthy | 1 | cure |
@@ -371,6 +380,7 @@ stand on them. They are the first candidates for new scenarios.
 | king | 7 | republic |
 | liquid | 5 | alcohol |
 | lose | 2 | mill |
+| middle | 1 | knee |
 | one_of | 0.5 | set |
 | part_of | 0.5 | mind |
 | press | 2 | mill |
@@ -381,7 +391,6 @@ stand on them. They are the first candidates for new scenarios.
 | stay | 1 | camp |
 | steel | 6 | chisel |
 | still | 0.5 | stationary |
-| straight | 3 | diameter |
 | sure | 1 | uncertain |
 | sweet | 2 | candy |
 | tail | 4 | mouse |

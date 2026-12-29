@@ -3054,6 +3054,17 @@ be the one that fact gives, and a genus question must offer the answer
 and an option the sense does not have. A synonym must mean a word of
 the language's NSM or of one of its cards.
 
+## Access
+
+`access` asks short questions about the concepts and facts available in each
+language. A count can lead to a comparison, a multiplication, a reverse
+question or a truth check. A definition can lead to recognition or
+restoring a missing form in context. Lists accept different correct sets.
+The release selects up to 4,096 prompts per language across all splits.
+The full inventory can be generated separately with `--full`.
+The [source inventory and coverage audit](access.md) track each operation
+through generation, deduplication, release splitting and sampling.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
