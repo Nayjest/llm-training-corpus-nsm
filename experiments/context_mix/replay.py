@@ -1,8 +1,9 @@
-"""Rebuild all three packed text streams from release files on CPU, without training."""
+"""Independently replay the seed 0 training inputs and targets on CPU."""
 import gc
 import hashlib
 import json
 import math
+from pathlib import Path
 
 from training import books, common, data, tokenizer, train
 from .inputs import recipe, BPE, digest
@@ -26,11 +27,17 @@ def replay():
         rows.extend(data.fitting(recs, ctx))
         del recs
     corpus = books.load(cfg["books"], tok, ctx, vocab)
-    print("books", hashlib.sha256(json.dumps(corpus.meta, sort_keys=True).encode()).hexdigest(), flush=True)
-    for seed in range(3):
+    fingerprint = hashlib.sha256(json.dumps(corpus.meta, sort_keys=True).encode()).hexdigest()
+    result = {"books": fingerprint, "seeds": {}}
+    print("books", fingerprint, flush=True)
+    for seed in (0,):
         schedule = data.BookSchedule(rows, corpus.train, cfg["books"], 1, ctx, seed, tok, d["layouts"])
         ids, _ = schedule.packed(rows, ctx, data.eos_id(tok), seed, 0, tok, d["layouts"])
-        print(seed, math.ceil(len(ids)/cfg["train"]["batch"]), int((ids[:, 1:] >= 0).sum()), digest(ids), flush=True)
+        text = [math.ceil(len(ids)/cfg["train"]["batch"]), int((ids[:, 1:] >= 0).sum()), digest(ids)]
+        print(seed, *text, flush=True)
+        extra_rows = schedule.meta["extra_prose_rows"]
+        if schedule.meta["full_passes"] < 1:
+            raise ValueError("missing full pass")
         print("schedule",schedule.meta["full_passes"], schedule.meta["extra_prose_rows"], flush=True)
         batch = cfg["train"]["batch"]
         target = round(math.ceil(len(ids)/batch)*cfg["chat"]["share"])
@@ -45,7 +52,13 @@ def replay():
             y.update(labels.contiguous().numpy())
             tokens += int((labels != -100).sum())
         print("chat", seed, target, tokens, x.hexdigest(), y.hexdigest(), flush=True)
+        result["seeds"][str(seed)] = dict(text=text, extra_prose_rows=extra_rows,
+                                        chat=[target, tokens, x.hexdigest(), y.hexdigest()])
         gc.collect()
+    output = Path(__file__).with_name("replay.json")
+    if output.exists() and json.loads(output.read_bytes()) != result:
+        raise ValueError("saved inputs differ from the CPU replay")
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,8 @@ SEEDS = (0,)
 CASES = "a1d9f41872deebdcbb6f42120ecdf464e9129bcbd7d5f1f66caddcf65dbd200f"
 BOOK_CASES = "dd76c737538d4cf4c482799e943f0fbec37312d4a38b878d8a8cafe110c48dbf"
 DATA = "ad2255641c85580bf5993b6412e8d7e16b340ffed1edb050713b5baefc3647b6"
-BPE = "undefined"
+BPE = "3c9ffccf76da530e5c03d68cdbcb3fa55d938a37ff4b2dfeda66a667ebb189ad"
+SOURCE = "6cea6e662065f558a484f6d96c442b0597270f93"
 CONFIGS = {
     "s": "50dfae55ff39ee583c321e218ae5b2aea18ae8cd84203b9da00f7ba3d1866b8c",
     "m": "2d87bad9a6fd7887ce02bb218e4b5e6b46d5d701f47b7b3d4f8581abd59ee89e",
@@ -39,7 +40,7 @@ def require(ok, label):
 
 def read(folder, size, seed, arm, items, cases):
     r = json.loads((folder / "metrics.json").read_bytes())
-    require(r["complete"] and not r["cpu"] and r["compiled"] and len(r["source"]) == 40, "source")
+    require(r["complete"] and not r["cpu"] and r["compiled"] and r["source"] == SOURCE, "source")
     require((r["arm"], r["seed"]) == (arm, seed) and digest(r["cfg"]) == CONFIGS[size], "cell")
     require(digest(r["data"]) == DATA and digest(r["books"]) == REFERENCE["books"] and r["bpe"] == BPE, "inputs")
     require(r["bench_hash"] == CASES == digest(items), "benchmark")
@@ -79,6 +80,7 @@ def read(folder, size, seed, arm, items, cases):
     rows = bench.score(items, a["answers"], a["ended"])
     require(dict(bench.totals(rows), ended=sum(a["ended"])) == r["bench"], "greedy scores")
     r["passed_ended"] = sum(row["passed"] and row["ended"] for row in rows)
+    r["successes"] = {i for i, row in enumerate(rows) if row["passed"]}
     replies = json.loads((folder / "book_replies.json").read_bytes())
     suite = {(i.lang, i.case_id, g): i for i in cases for g in "AB"}
     require(len(replies) == len(suite) == 540, "book prompt count")
@@ -105,10 +107,7 @@ def audit(root):
                 r = runs[size, seed, arm] = read(folder, size, seed, arm, items, cases)
                 base = runs[size, seed, "base"]
                 require(base["environment"] == r["environment"], "different device or runtime")
-                require(r["geometry"] == runs[size, 0, arm]["geometry"], "geometry changed between seeds")
-                require(r["source"] == runs["s", 0, "base"]["source"], "different source")
                 require(pairing(r) == pairing(runs["s", seed, "base"]), f"inputs differ at {folder}")
-                require(r["parameters"] == runs[size, 0, arm]["parameters"], "shape drift")
     cost = json.loads((root / "cost.json").read_bytes())
     jobs = [x for x in cost["rentals"] if x["completed"]]
     require(sorted(x["tasks"] for x in jobs) == sorted([[s+str(k)] for s in SIZES for k in SEEDS]), "leases")
@@ -151,7 +150,7 @@ def summary(runs):
     for arm in ARMS:
         group = sample(runs, SIZES, arm)
         delta = deltas(runs, SIZES, arm)
-        counts = " | ".join(f"{mean(map(passed, sample(runs, size, arm))):.2f}" for size in SIZES)
+        counts = " | ".join(str(passed(runs[size, 0, arm])) for size in SIZES)
         score = f"{sum(x>0 for x in delta)}–{delta.count(0)}–{sum(x<0 for x in delta)}"
         speed = f"{mean(ratios(runs, SIZES, arm, rate)):+.1f}%"
         wall = f"{mean(ratios(runs, SIZES, arm, lambda r: r['wall_s'])):+.1f}%"
@@ -166,7 +165,8 @@ def compact(runs):
     lines = ["| Decoder | S / 977 | M / 977 | L / 977 | Mean / 977 | Wins vs vg1 / 3 | Warm training targets/s vs vg1 |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for arm in ARMS:
-        counts = " | ".join(f"{mean(map(passed, sample(runs, size, arm))):.2f}" for size in (*SIZES, SIZES))
+        counts = " | ".join(str(passed(runs[size, 0, arm])) for size in SIZES)
+        counts += f" | {mean(map(passed, sample(runs, SIZES, arm))):.2f}"
         wins = str(sum(v > 0 for v in deltas(runs, SIZES, arm))) if arm != "base" else "—"
         speed = f"{mean(ratios(runs, SIZES, arm, rate)):+.1f}%" if arm != "base" else "—"
         lines.append(f"| {LABELS[arm]} | {counts} | {wins} | {speed} |")
@@ -203,6 +203,18 @@ def report(runs, cost):
             label = "All" if s == SIZES else s.upper()
             lines.append(f"| {label} | {LABELS[a]} | {mean(ds):+.2f} | {median(ds):+d} | "
                          f"{mean(ds)-new:+.2f} | {uk:+.2f} | {mean(speed):+.1f}% | {wins}/{len(ds)} |")
+    lines.extend(["", "## Changes on the same questions", "",
+                  "Gains are checks passed only by the candidate, losses only by vg1.",
+                  "Net is gains minus losses. Recurring questions and a single seed limit",
+                  "what the differences tell us about generalization.", "",
+                  "| Size | Candidate | Gains | Losses | Net | Both pass | Both fail |",
+                  "|---|---|---:|---:|---:|---:|---:|"])
+    for s in SIZES:
+        base = runs[s, 0, "base"]["successes"]
+        for a in ARMS[1:]:
+            success = runs[s, 0, a]["successes"]
+            lines.append(f"| {s.upper()} | {LABELS[a]} | {len(success-base)} | {len(base-success)} | "
+                         f"{len(success)-len(base):+d} | {len(success & base)} | {977-len(success | base)} |")
     lines.extend(["", "## Architecture and KV cache", "",
                   "BF16 KV tensors for one 512-token sequence. The bigram variant also stores one token ID.",
                   "These figures exclude model weights, activations and allocator overhead.", "",
@@ -272,6 +284,14 @@ def report(runs, cost):
         require(all((b["questions"], b["pairs"]) == (270, 96) for b in book), "book counts")
         keys = ["format_ok", "content_ok", "strict_ok", "both_content", "both_strict", "joint_content", "joint_strict"]
         lines.append(f"| {LABELS[a]} | " + " | ".join(f"{mean(b[k] for b in book):.2f}" for k in keys) + " |")
+    lines.extend(["", "### Strict book scores by size", "",
+                  "| Size | Decoder | Strict / 540 | Both orders / 270 | Joint / 96 |",
+                  "|---|---|---:|---:|---:|"])
+    for s in SIZES:
+        for a in ARMS:
+            b = runs[s, 0, a]["book_cognition_v2"]
+            lines.append(f"| {s.upper()} | {LABELS[a]} | {b['strict_ok']} | {b['both_strict']} | "
+                         f"{b['joint_strict']} |")
     lines.extend(["", "## Input audit", "",
                   "| Seed | Text steps | Text targets | Chat steps | Chat targets | Instruction records | Packed SHA-256 |",
                   "|---:|---:|---:|---:|---:|---:|---|"])
