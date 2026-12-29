@@ -4719,7 +4719,7 @@
       head:
         kind: "une sorte de {G:sg}"
         trait: {before: "une sorte de {A:@G.sg} {G:sg}", after: "une sorte de {G:sg} {A:@G.sg}"}
-        someone: {trait: "quelqu'un de {A:m.sg}", does: "quelqu'un qui {X:3sg}", any: "quelqu'un"}
+        someone: {trait: "quelqu'un de {A:m.sg}", does: "quelqu'un qui {X:3sg} {X:obj}", any: "quelqu'un"}
         something: {before: "une sorte de {A:f.sg} chose", trait: "une sorte de chose {A:f.sg}", any: "une sorte de chose"}
         place: {before: "une sorte de {A:m.sg} endroit", trait: "une sorte d'endroit {A:m.sg}", any: "une sorte d'endroit"}
         part: {before: "une {A:f.sg} partie de {le:@X.sg} {X:sg}", trait: "une partie {A:f.sg} de {le:@X.sg} {X:sg}", any: "une partie de {le:@X.sg} {X:sg}"}
@@ -4729,14 +4729,16 @@
         in: {place: {mass_arg: "il y a beaucoup de {X:sg} dans les endroits de cette sorte", any: "il y a beaucoup de {X:pl} dans les endroits de cette sorte"}, mass: "il y en a beaucoup dans {le:@X.sg} {X:sg}", kind: "il y a beaucoup de {G:pl} comme ça dans {le:@X.sg} {X:sg}", someone: "il y a beaucoup de gens comme ça dans {le:@X.sg} {X:sg}", any: "il y a beaucoup de choses comme ça dans {le:@X.sg} {X:sg}"}
         of: "il y a beaucoup de {X:pl} dedans"
         from: {mass: {mass_arg: "les gens {make:3pl} cela en {X:sg}", any: "les gens {make:3pl} cela avec des {X:pl}"}, mass_genus: {mass_arg: "les gens {make:3pl} cette sorte de {G:sg} en {X:sg}", any: "les gens {make:3pl} cette sorte de {G:sg} avec des {X:pl}"}, kind: {mass_arg: "les gens {make:3pl} des {G:pl} de cette sorte en {X:sg}", any: "les gens {make:3pl} des {G:pl} de cette sorte avec des {X:pl}"}, any: {mass_arg: "les gens {make:3pl} des choses de cette sorte en {X:sg}", any: "les gens {make:3pl} des choses de cette sorte avec des {X:pl}"}}
-        for: {mass: "les gens {instrument:3pl} cela quand ils veulent {X:inf}", mass_genus: "les gens {instrument:3pl} cette sorte de {G:sg} quand ils veulent {X:inf}", kind: "les gens {instrument:3pl} des {G:pl} de cette sorte quand ils veulent {X:inf}", any: "les gens {instrument:3pl} des choses de cette sorte quand ils veulent {X:inf}"}
-        does: {someone: "cette personne {X:3sg}", kind: "{le:@G.pl} {G:pl} de cette sorte peuvent {X:inf}", any: "ça peut {X:inf}"}
-        where: "les gens {X:3pl} dans les endroits de cette sorte"
+        for: {mass: "les gens {instrument:3pl} cela quand ils veulent {X:inf} {X:obj}", mass_genus: "les gens {instrument:3pl} cette sorte de {G:sg} quand ils veulent {X:inf} {X:obj}", kind: "les gens {instrument:3pl} des {G:pl} de cette sorte quand ils veulent {X:inf} {X:obj}", any: "les gens {instrument:3pl} des choses de cette sorte quand ils veulent {X:inf} {X:obj}"}
+        does: {someone: "cette personne {X:3sg} {X:obj}", kind: "{le:@G.pl} {G:pl} de cette sorte peuvent {X:inf} {X:obj}", any: "ça peut {X:inf} {X:obj}"}
+        where: "les gens {X:3pl} {X:obj} dans les endroits de cette sorte"
         has: {kind: "{le:@X.pl} {X:pl} sont des parties des {G:pl} de cette sorte", someone: "{le:@X.pl} {X:pl} sont des parties du corps de cette personne", any: "{le:@X.pl} {X:pl} sont des parties des choses comme ça"}
         like: "c'est comme {un:@X.sg} {X:sg}"
-      event: "ce qui arrive quand quelqu'un ou quelque chose {X:3sg}"
-      act: "ce qui arrive quand quelqu'un {X:3sg} quelque chose"
-      quality: "à quel point quelque chose est {X:m.sg}"
+      # a verb's own object (`obj` of its word) where it says one
+      event: "ce qui arrive quand quelqu'un ou quelque chose {X:3sg} {X:obj}"
+      act: {obj: "ce qui arrive quand quelqu'un {X:3sg} {X:obj}", any: "ce qui arrive quand quelqu'un {X:3sg} quelque chose"}
+      # `who: someone`: what is so is a person
+      quality: {someone: "à quel point quelqu'un est {X:m.sg}", any: "à quel point quelque chose est {X:m.sg}"}
     verb:
       head:
         do: {none: "quelqu'un fait quelque chose", how: "quelqu'un fait quelque chose {X:base}", what: "quelqu'un fait quelque chose avec des {X:pl}"}
@@ -4752,10 +4754,10 @@
         live: {none: "quelqu'un vit", how: "quelqu'un vit {X:base}", what: "quelqu'un vit dans {le:@X.sg} {X:sg}"}
         die: {none: "quelqu'un meurt", how: "quelqu'un meurt {X:base}"}
         touch: {none: "quelqu'un touche quelque chose", how: "quelqu'un touche quelque chose {X:base}", what: "quelqu'un touche des {X:pl}"}
-      kind: {something: {none: "quelque chose {G:3sg}", how: "quelque chose {G:3sg} {X:base}"}, none: "quelqu'un {G:3sg}", how: "quelqu'un {G:3sg} {X:base}", what: "quelqu'un {G:3sg} des {X:pl}"}
-      make: "quelqu'un fait quelque chose à quelque chose, à cause de ça, après, c'est {X:m.sg}"
+      kind: {something: {none: "quelque chose {G:3sg} {G:obj}", how: "quelque chose {G:3sg} {G:obj} {X:base}"}, none: "quelqu'un {G:3sg} {G:obj}", how: "quelqu'un {G:3sg} {G:obj} {X:base}", what: "quelqu'un {G:3sg} des {X:pl}"}
+      make: {someone: "quelqu'un fait quelque chose à quelqu'un d'autre, à cause de ça, après, cette personne est {X:f.sg}", any: "quelqu'un fait quelque chose à quelque chose, à cause de ça, après, c'est {X:m.sg}"}
       become: "après un certain temps, quelque chose est {X:m.sg}, avant, ce n'était pas comme ça"
-      same: "{X:inf}"
+      same: "{X:inf} {X:obj}"
     adj:
       very: "très {X:m.sg}"
       not: "pas {X:m.sg}"
@@ -4791,12 +4793,12 @@
         mass_arg: {say: "On fait {le:@W.pl} {W:pl} en {X:sg}.", ask: "En quoi fait-on {le:@W.pl} {W:pl} ?", answer: "En {X:sg}."}
         any: {say: "On fait {le:@W.pl} {W:pl} à partir de {X:pl}.", ask: "À partir de quoi fait-on {le:@W.pl} {W:pl} ?", answer: "À partir de {X:pl}."}
     for:
-      mass: {say: "{le:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {le:@W.sg} {W:sg} ?", answer: "À {X:inf}."}
-      any: {say: "{un:@W.sg} {W:sg} sert à {X:inf}.", ask: "À quoi sert {un:@W.sg} {W:sg} ?", answer: "À {X:inf}."}
+      mass: {say: "{le:@W.sg} {W:sg} sert à {X:inf} {X:obj}.", ask: "À quoi sert {le:@W.sg} {W:sg} ?", answer: "À {X:inf} {X:obj}."}
+      any: {say: "{un:@W.sg} {W:sg} sert à {X:inf} {X:obj}.", ask: "À quoi sert {un:@W.sg} {W:sg} ?", answer: "À {X:inf} {X:obj}."}
     does:
-      someone: {say: "{un:@W.sg} {W:sg} {X:3sg}.", ask: "Que fait {un:@W.sg} {W:sg} ?", answer: "{il:@W.sg} {X:3sg}."}
-      any: {say: "{le:@W.pl} {W:pl} peuvent {X:inf}.", ask: "Que peuvent faire {le:@W.pl} {W:pl} ?", answer: "{X:inf}."}
-    where: {say: "Dans {un:@W.sg} {W:sg}, les gens {X:3pl}.", ask: "Que font les gens dans {un:@W.sg} {W:sg} ?", answer: "Ils {X:3pl}."}
+      someone: {say: "{un:@W.sg} {W:sg} {X:3sg} {X:obj}.", ask: "Que fait {un:@W.sg} {W:sg} ?", answer: "{il:@W.sg} {X:3sg} {X:obj}."}
+      any: {say: "{le:@W.pl} {W:pl} peuvent {X:inf} {X:obj}.", ask: "Que peuvent faire {le:@W.pl} {W:pl} ?", answer: "{X:inf} {X:obj}."}
+    where: {say: "Dans {un:@W.sg} {W:sg}, les gens {X:3pl} {X:obj}.", ask: "Que font les gens dans {un:@W.sg} {W:sg} ?", answer: "Ils {X:3pl} {X:obj}."}
     has: {say: "{le:@W.pl} {W:pl} ont des {X:pl}.", ask: "Qu'ont {le:@W.pl} {W:pl} ?", answer: "Des {X:pl}."}
     very: {say: "Quelque chose de très {X:m.sg} est {W:m.sg}.", ask: "Comment appelle-t-on quelque chose de très {X:m.sg} ?", answer: "{W:m.sg}."}
     not: {say: "« {W:m.sg} » est le contraire de « {X:m.sg} ».", ask: "Quel mot est le contraire de « {X:m.sg} » ?", answer: "{W:m.sg}."}

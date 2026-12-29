@@ -50,5 +50,45 @@ class Someone(unittest.TestCase):
         self.assertEqual(senses.lines_of("uk", s), ("той, хто {читає:read}",))
 
 
+class Frames(unittest.TestCase):
+    """A verb says the object it takes: «коли хтось комусь допомагає»."""
+
+    def lines(self, code: str, sense: str) -> tuple[str, ...]:
+        return senses.lines_of(code, senses.network()[sense])
+
+    def test_a_verb_says_its_own_object(self):
+        self.assertEqual(self.lines("en", "assistance"),
+                         ("it is what happens when someone {helps:help} someone",))
+        self.assertEqual(self.lines("uk", "assistance"),
+                         ("це те, що відбувається, коли хтось комусь {допомагає:help}",))
+        self.assertEqual(self.lines("uk", "student"), ("той, хто щось {вивчає:study}",))
+        # a verb that says none: «something» where `act` needs one
+        self.assertEqual(self.lines("en", "invention"),
+                         ("it is what happens when someone {invents:invent} something",))
+
+    def test_a_clitic_goes_before_an_object_before_the_verb(self):
+        self.assertEqual(self.lines("de", "recollection"),
+                         ("das, was passiert, wenn jemand sich an etwas {erinnert:remember}",))
+        self.assertEqual(self.lines("pl", "enjoyment"),
+                         ("to, co się dzieje, kiedy ktoś się czymś {cieszy:enjoy}",))
+
+    def test_a_separated_part_goes_after_the_object(self):
+        self.assertEqual(senses.fill("de", "{X:3sg} {X:obj}", {"X": "oppose"}),
+                         "{stellt sich jemandem entgegen:oppose}")
+        self.assertEqual(senses.fill("de", "{X:3sg} {X:obj}", {"X": "oppose"}, plain=True),
+                         "stellt sich jemandem entgegen")
+
+    def test_a_quality_of_people_is_said_of_someone(self):
+        self.assertEqual(self.lines("en", "courage"), ("how {brave} someone is",))
+        self.assertEqual(self.lines("uk", "courage"), ("наскільки хтось {сміливий:brave}",))
+
+    def test_every_object_is_the_languages_nsm(self):
+        from nsm.core import meaning
+        for code in ("uk", "pl", "es", "fr", "de"):
+            for w in senses.words(code).values():
+                if w.obj:
+                    self.assertEqual(meaning.outside(code, w.obj), [], f"{code}: {w.id}: «{w.obj}»")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -25,6 +25,16 @@ first takes the agreement class of the role's word in the number `n`
 Spanish), then the rest of the key: `{A:@G.sg.nom}` is «велика» with
 «тварина». A sense that is a prime («великий», "people") is said in no
 braces, as the language's NSM says it.
+
+A verb says its object frame where it cannot go without an object or
+takes another than «something»: its word's `obj` («комусь» of «допомагати»,
+"someone" of "help"), which `{X:obj}` says in no braces, or nothing where
+the verb says none. A template that names a default object says it in its
+`any` variant beside an `obj` one, picked when the verb says its own, as
+`in_form` is when a noun says where. Next to its verb, the object goes
+after a word the grammar's `clitics` names («sich an etwas erinnert»,
+«się czymś cieszy») and before the tail after «~» of a German verb
+(«stellt etwas her»).
 """
 
 from __future__ import annotations
@@ -77,6 +87,7 @@ class Sense:
     shape: tuple[str, str] = ("", "")             # a shape of SHAPES and what it names
     nsm: tuple[str, ...] = ()                     # NSM English lines, braces kept
     by: str = ""                                  # a verb: `something` where things do it
+    who: str = ""                                 # `quality`, `make`: `someone` where what is so is a person
 
     @property
     def head(self) -> bool:
@@ -121,7 +132,7 @@ def network() -> dict[str, Sense]:
         shape = next(((k, str(r[k])) for k in SHAPES[pos] if k in r), ("", ""))
         found[r["id"]] = Sense(r["id"], pos, r.get("area", ""), str(r.get("is", "")),
                                str(r.get("trait", "")), rels, shape, tuple(r.get("nsm") or ()),
-                               str(r.get("by", "")))
+                               str(r.get("by", "")), str(r.get("who", "")))
     return found
 
 
@@ -138,6 +149,7 @@ class Word:
     lines: tuple[str, ...] = ()   # a sense of NSM lines: the language's lines
     animate: bool = False         # a noun asked of with «хто», «кого»
     mass: bool = False            # a noun said with no plural: "copper", "information"
+    obj: str | None = None        # a verb's object frame: «комусь», "someone"; "" for none
 
     def form(self, key: str) -> str:
         forms = dict(self.forms)
@@ -165,7 +177,8 @@ def words(code: str) -> dict[str, Word]:
                               tuple((r.get("forms") or {}).items()),
                               r.get("what", ""), r.get("about", ""), bool(r.get("prime")),
                               bool(r.get("before")), tuple(r.get("lines") or ()),
-                              bool(r.get("animate")), bool(r.get("mass")))
+                              bool(r.get("animate")), bool(r.get("mass")),
+                              None if r.get("obj") is None else str(r["obj"]))
     return found
 
 
@@ -220,14 +233,69 @@ def word_of(code: str, sense: str) -> Word:
     return table[sense]
 
 
+# one slot, or a verb's object slot right before or after one of the
+# verb's forms, which the object takes its place in
+FILLED = re.compile(r"\{(?P<ob>\w+):obj\} \{(?P=ob):(?P<fb>[^{}]*)\}"
+                    r"|\{(?P<va>\w+):(?P<fa>[^{}]*)\} \{(?P=va):obj\}"
+                    r"|\{(?P<role>\w+)(?::(?P<spec>[^{}]*))?\}")
+
+
 def fill(code: str, template: str, roles: dict[str, str], plain: bool = False) -> str:
     """A template's slots filled: a sense or card in braces, in its form for
     the slot, or with no braces where `plain`; a table's word by the
-    agreement it asks."""
+    agreement it asks; a verb's object (`{X:obj}`) in no braces, or nothing."""
     tables = templates(code).get("tables", {})
+    clitics = set(templates(code).get("clitics", ()))
 
-    def slot(m: re.Match) -> str:
-        role, spec = m.group(1), m.group(2) or ""
+    def named(role: str) -> str:
+        sense = roles.get(role) if role in ROLES else role
+        if not sense:
+            raise Missing(f"{code}: no {role} for «{template}»")
+        return sense
+
+    def said(sense: str, form: str) -> str:
+        if word_of(code, sense).prime or plain:
+            return form
+        return "{" + (form if form == sense else f"{form}:{sense}") + "}"
+
+    def verb(role: str, spec: str) -> tuple[str, str, str]:
+        """The verb's id, its form for the slot and its object."""
+        sense = named(role)
+        word = word_of(code, sense)
+        key = key_of(code, spec, roles)
+        try:
+            form = word.form(key) if key else word.word
+        except KeyError as e:
+            raise Missing(str(e)) from None
+        return sense, form, word.obj or ""
+
+    def before(role: str, spec: str) -> str:
+        """The object, then the verb: a clitic of its form goes first
+        («sich an etwas erinnert», «się czymś cieszy»)."""
+        sense, form, obj = verb(role, spec)
+        if not obj:
+            return said(sense, form)
+        words = form.split()
+        if len(words) > 1 and words[0] in clitics:
+            return f"{words[0]} {obj} " + said(sense, " ".join(words[1:]))
+        if len(words) > 1 and words[-1] in clitics:
+            return f"{words[-1]} {obj} " + said(sense, " ".join(words[:-1]))
+        return f"{obj} " + said(sense, form)
+
+    def after(role: str, spec: str) -> str:
+        """The verb, then the object: before the tail after «~» of its form
+        («stellt etwas her»)."""
+        sense, form, obj = verb(role, spec)
+        if not obj:
+            return said(sense, form)
+        if "~" in form:
+            finite, _, tail = form.partition("~")
+            return said(sense, f"{finite.strip()} {obj} {tail.strip()}")
+        return said(sense, form) + f" {obj}"
+
+    def slot(role: str, spec: str) -> str:
+        if spec == "obj":
+            return word_of(code, named(role)).obj or ""
         key = key_of(code, spec, roles)
         if role in tables:
             if key not in tables[role]:
@@ -238,18 +306,19 @@ def fill(code: str, template: str, roles: dict[str, str], plain: bool = False) -
                 if f"{role}.{key}" in own:
                     return own[f"{role}.{key}"]
             return tables[role][key]
-        sense = roles.get(role) if role in ROLES else role
-        if not sense:
-            raise Missing(f"{code}: no {role} for «{template}»")
-        word = word_of(code, sense)
-        try:
-            form = word.form(key) if key else word.word
-        except KeyError as e:
-            raise Missing(str(e)) from None
-        if word.prime or plain:
-            return form
-        return "{" + (form if form == sense else f"{form}:{sense}") + "}"
-    return SLOT.sub(slot, template)
+        sense, form, _ = verb(role, spec)
+        return said(sense, form)
+
+    def one(m: re.Match) -> str:
+        if m.group("ob"):
+            return before(m.group("ob"), m.group("fb"))
+        if m.group("va"):
+            return after(m.group("va"), m.group("fa"))
+        return slot(m.group("role"), m.group("spec") or "")
+    text = FILLED.sub(one, template)
+    if ":obj}" in template:      # a verb that says no object leaves no gap
+        text = re.sub(r" +([,.])", r"\1", " ".join(text.split()))
+    return text
 
 
 def same_stem(a: str, b: str) -> bool:
@@ -276,6 +345,19 @@ def pick(node, *keys: str):
     raise Missing(f"no variant {keys} in {sorted(node)}")
 
 
+def picked(node, *keys: str) -> str:
+    """The template of a tree of variants, `keys` chosen at every level."""
+    while isinstance(node, dict):
+        node = pick(node, *keys)
+    return node
+
+
+def framed(code: str, verb: str) -> tuple[str, ...]:
+    """`obj` where the verb says its own object, for the variant that says it."""
+    word = words(code).get(verb)
+    return ("obj",) if word is not None and word.obj is not None else ()
+
+
 def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
     """The sense's definition in the language, braces kept."""
     if sense.nsm:
@@ -294,7 +376,9 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
     if shape == "like" and not same_stem(word_of(code, sense.id).word, word_of(code, arg).word):
         raise Missing(f"{code}: «{word_of(code, sense.id).word}» is no way of «{word_of(code, arg).word}»")
     if shape:
-        return (fill(code, t[shape], {**roles, "X": arg}),)
+        # "…when someone helps someone"; "how brave someone is"
+        keys = framed(code, arg) + ((sense.who,) if sense.who else ())
+        return (fill(code, picked(t[shape], *keys), {**roles, "X": arg}),)
     if sense.pos == "noun":
         rels = list(sense.relations)
         head = sense.genus if sense.head else "kind"
@@ -310,7 +394,7 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
             # a head that says its first relation with it: "someone who
             # reads", not "someone. This someone reads"
             (rel, roles["X"]), *rels = rels
-            first = t["head"][head][rel]
+            first = picked(t["head"][head][rel], *framed(code, roles["X"]))
         else:
             node = t["head"][head]
             keys = (("before",) if trait and trait.before else ()) + (("trait",) if trait else ())
@@ -323,14 +407,12 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
             # "people make it from wood", not "things of this kind", of
             # paper; «піску», not «пісків»: a mass noun's singular; «їжу
             # цього виду», not «їжі», of a genus with no plural
-            keys = ((("mass",) if own is not None and own.mass else ())
+            keys = (framed(code, arg)
+                    + (("mass",) if own is not None and own.mass else ())
                     + (("mass_arg",) if other is not None and other.mass else ())
                     + (("mass_genus",) if genus is not None and genus.mass else ())
                     + (("in_form",) if other is not None and "in" in dict(other.forms) else ()) + (head,))
-            node = t["lines"][rel]
-            while isinstance(node, dict):
-                node = pick(node, *keys)
-            out.append(fill(code, node, {**roles, "X": arg}))
+            out.append(fill(code, picked(t["lines"][rel], *keys), {**roles, "X": arg}))
         return tuple(out)
     if sense.pos == "verb":
         rels = dict(sense.relations)
@@ -338,7 +420,9 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
         group = t["head"][sense.genus] if sense.head else t["kind"]
         if sense.by and sense.by in group:         # «щось повільно тече», not «хтось»
             group = group[sense.by]
-        return (fill(code, pick(group, how), {**roles, "X": rels.get(how, "")}),)
+        # «хтось раптом бере щось»: the genus's own object
+        keys = framed(code, sense.genus) if not sense.head else ()
+        return (fill(code, picked(pick(group, how), *keys), {**roles, "X": rels.get(how, "")}),)
     raise Missing(f"{sense.id}: a {sense.pos} with no shape")
 
 

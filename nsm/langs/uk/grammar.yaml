@@ -4718,7 +4718,7 @@
       head:
         kind: "{G:sg.nom} одного виду"
         trait: "{A:@G.sg.nom} {G:sg.nom} одного виду"
-        someone: {trait: "хтось {A:m.nom}", does: "той, хто {X:pres.3sg}", any: "хтось"}
+        someone: {trait: "хтось {A:m.nom}", does: "той, хто {X:obj} {X:pres.3sg}", any: "хтось"}
         something: {trait: "щось {A:n.nom} одного виду", any: "щось одного виду"}
         place: {trait: "{A:n.nom} місце одного виду", any: "місце одного виду"}
         part: {trait: "{A:f.nom} частина {X:sg.gen}", any: "частина {X:sg.gen}"}
@@ -4728,14 +4728,16 @@
         in: {place: {mass_arg: "у таких місцях є дуже багато {X:sg.gen}", any: "у таких місцях є дуже багато {X:pl.gen}"}, mass: "у {X:sg.loc} цього є багато", kind: "у {X:sg.loc} є багато таких {G:pl.gen}", someone: "у {X:sg.loc} є багато таких людей", any: "у {X:sg.loc} є багато таких речей"}
         of: "у {it:@G.sg.loc} є дуже багато {X:pl.gen}"
         from: {mass: {mass_arg: "люди {make:pres.3pl} це з {X:sg.gen}", any: "люди {make:pres.3pl} це з {X:pl.gen}"}, mass_genus: {mass_arg: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:sg.acc} цього виду з {X:pl.gen}"}, kind: {mass_arg: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:sg.gen}", any: "люди {make:pres.3pl} {G:pl.acc} цього виду з {X:pl.gen}"}, any: {mass_arg: "люди {make:pres.3pl} такі речі з {X:sg.gen}", any: "люди {make:pres.3pl} такі речі з {X:pl.gen}"}}
-        for: {mass: "люди {instrument:pres.3pl} це, коли хочуть {X:inf}", mass_genus: "люди {instrument:pres.3pl} {G:sg.acc} цього виду, коли хочуть {X:inf}", kind: "люди {instrument:pres.3pl} {G:pl.acc} цього виду, коли хочуть {X:inf}", any: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:inf}"}
-        does: {someone: "ця людина {X:pres.3sg}", kind: "{G:pl.nom} цього виду можуть {X:inf}", any: "воно може {X:inf}"}
-        where: "у таких місцях люди {X:pres.3pl}"
+        for: {mass: "люди {instrument:pres.3pl} це, коли хочуть {X:obj} {X:inf}", mass_genus: "люди {instrument:pres.3pl} {G:sg.acc} цього виду, коли хочуть {X:obj} {X:inf}", kind: "люди {instrument:pres.3pl} {G:pl.acc} цього виду, коли хочуть {X:obj} {X:inf}", any: "люди {instrument:pres.3pl} такі речі, коли хочуть {X:obj} {X:inf}"}
+        does: {someone: "ця людина {X:obj} {X:pres.3sg}", kind: "{G:pl.nom} цього виду можуть {X:obj} {X:inf}", any: "воно може {X:obj} {X:inf}"}
+        where: "у таких місцях люди {X:obj} {X:pres.3pl}"
         has: {kind: "{X:pl.nom} — частини {G:pl.gen} цього виду", someone: "{X:pl.nom} — частини тіла цієї людини", any: "{X:pl.nom} — частини таких речей"}
         like: {kind: "{it:@G.sg.nom} як {X:sg.nom}", any: "воно як {X:sg.nom}"}
-      event: "це те, що відбувається, коли хтось або щось {X:pres.3sg}"
-      act: "це те, що відбувається, коли хтось щось {X:pres.3sg}"
-      quality: "наскільки щось {X:n.nom}"
+      # a verb's own object (`obj` of its word) where it says one
+      event: "це те, що відбувається, коли хтось або щось {X:obj} {X:pres.3sg}"
+      act: {obj: "це те, що відбувається, коли хтось {X:obj} {X:pres.3sg}", any: "це те, що відбувається, коли хтось щось {X:pres.3sg}"}
+      # `who: someone`: what is so is a person
+      quality: {someone: "наскільки хтось {X:m.nom}", any: "наскільки щось {X:n.nom}"}
     verb:
       head:
         do: {none: "хтось щось робить", how: "хтось щось робить {X:base}", what: "хтось щось робить із {X:pl.ins}"}
@@ -4751,10 +4753,10 @@
         live: {none: "хтось живе", how: "хтось {X:base} живе", what: "хтось живе в {X:sg.loc}"}
         die: {none: "хтось вмирає", how: "хтось {X:base} вмирає"}
         touch: {none: "хтось торкається чогось", how: "хтось {X:base} торкається чогось", what: "хтось торкається {X:pl.gen}"}
-      kind: {something: {none: "щось {G:pres.3sg}", how: "щось {X:base} {G:pres.3sg}"}, none: "хтось {G:pres.3sg}", how: "хтось {X:base} {G:pres.3sg}", what: "хтось {G:pres.3sg} {X:pl.acc}"}
-      make: "хтось щось робить із чимось, і через це згодом воно {X:n.nom}"
+      kind: {something: {none: "щось {G:obj} {G:pres.3sg}", how: "щось {X:base} {G:obj} {G:pres.3sg}"}, none: "хтось {G:obj} {G:pres.3sg}", how: "хтось {X:base} {G:obj} {G:pres.3sg}", what: "хтось {G:pres.3sg} {X:pl.acc}"}
+      make: {someone: "хтось щось робить комусь іншому, і через це згодом ця інша людина {X:f.nom}", any: "хтось щось робить із чимось, і через це згодом воно {X:n.nom}"}
       become: "через якийсь час щось {X:n.nom}, а раніше воно не було таким"
-      same: "{X:inf}"
+      same: "{X:inf} {X:obj}"
     adj:
       very: "дуже {X:m.nom}"
       not: "не {X:m.nom}"
@@ -4793,11 +4795,11 @@
       any:
         mass_arg: {say: "{W:pl.acc} роблять з {X:sg.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:sg.gen}."}
         any: {say: "{W:pl.acc} роблять з {X:pl.gen}.", ask: "З чого роблять {W:pl.acc}?", answer: "З {X:pl.gen}."}
-    for: {say: "{W:sg.ins} можна {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf}."}
+    for: {say: "{W:sg.ins} можна {X:obj} {X:inf}.", ask: "Що можна робити {W:sg.ins}?", answer: "{X:inf} {X:obj}."}
     does:
-      someone: {say: "{W:sg.nom} {X:pres.3sg}.", ask: "Що робить {W:sg.nom}?", answer: "{X:pres.3sg}."}
-      any: {say: "{W:pl.nom} можуть {X:inf}.", ask: "Що можуть робити {W:pl.nom}?", answer: "{X:inf}."}
-    where: {say: "У {W:sg.loc} люди {X:pres.3pl}.", ask: "Що люди роблять у {W:sg.loc}?", answer: "{X:pres.3pl}."}
+      someone: {say: "{W:sg.nom} {X:obj} {X:pres.3sg}.", ask: "Що робить {W:sg.nom}?", answer: "{X:pres.3sg} {X:obj}."}
+      any: {say: "{W:pl.nom} можуть {X:obj} {X:inf}.", ask: "Що можуть робити {W:pl.nom}?", answer: "{X:inf} {X:obj}."}
+    where: {say: "У {W:sg.loc} люди {X:obj} {X:pres.3pl}.", ask: "Що люди роблять у {W:sg.loc}?", answer: "{X:pres.3pl} {X:obj}."}
     has: {say: "У {W:pl.gen} є {X:pl.nom}.", ask: "Що є в {W:pl.gen}?", answer: "{X:pl.nom}."}
     very: {say: "Щось дуже {X:n.nom} можна назвати {W:n.ins}.", ask: "Як можна назвати щось дуже {X:n.nom}?", answer: "{W:n.ins}."}
     not: {say: "«{W:m.nom}» — протилежне за значенням до «{X:m.nom}».", ask: "Яке слово протилежне за значенням до «{X:m.nom}»?", answer: "{W:m.nom}."}

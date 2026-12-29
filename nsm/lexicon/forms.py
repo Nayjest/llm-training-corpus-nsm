@@ -7,7 +7,8 @@ A one-off step, like `build.py`. For every sense of the network
 (`senses.yaml`), and every card or prime a sense or a template names, a
 language's word and its forms come from
 
-- `sources/senses/<code>.yaml`: the sense's lemma, and the forms the
+- `sources/senses/<code>.yaml`: the sense's lemma, a verb's object frame
+  (`obj`: «комусь», "someone"; `senses.py` says what it is), and the forms the
   dictionaries do not give: a Polish noun's twelve, a German noun's eight,
   a Spanish or French noun's two, an adjective's four in Spanish and
   French, a verb's present; and the lines of a sense said in NSM lines;
@@ -440,8 +441,10 @@ def build(code: str, folder=None) -> list[str]:
     table = {}
     if code == "uk":
         animate = {i for i, s in senses.items() if s.genus in ("animal", "someone", "fish", "bird")}
-        table = ukrainian({(lemma, p): i in animate for i, (lemma, pos) in wanted.items()
-                           for p in pos if " " not in lemma})
+        # a verb of a few words takes its first word's forms: «віддає перевагу»
+        table = ukrainian({(lemma.split()[0] if p == "verb" else lemma, p): i in animate
+                           for i, (lemma, pos) in wanted.items()
+                           for p in pos if " " not in lemma or p == "verb"})
     records = []
     areas = hand_areas()
     asked = {r.get(k, "").lower() for r in yamlio.loads((LANGS / code / "definitions.yaml").read_text(
@@ -459,6 +462,10 @@ def build(code: str, folder=None) -> list[str]:
                 one = {"forms": english(lemma, p, r)}
             elif code == "uk":
                 one = table.get((lemma, p))
+                head, _, rest = lemma.partition(" ")
+                if one is None and p == "verb" and rest and (head, p) in table:
+                    one = {**table[head, p], "forms": {k: f"{v} {rest}"
+                                                       for k, v in table[head, p]["forms"].items()}}
                 if one is None and p == "adv":
                     one = {"forms": {"base": lemma}}
             else:
@@ -482,6 +489,8 @@ def build(code: str, folder=None) -> list[str]:
             record["before"] = True
         if found.get("animate") or found.get("gender") in ("m1", "m2"):
             record["animate"] = True
+        if "obj" in r and "verb" in parts:      # the verb's object frame: «комусь»
+            record["obj"] = str(r["obj"] or "")
         if found["forms"]:       # an empty map would swallow the records after it
             record["forms"] = found["forms"]
             if r.get("in") and code != "en":     # where things of a kind are: «на фермах»

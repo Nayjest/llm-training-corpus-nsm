@@ -31,6 +31,9 @@
 #   by     a verb: `something` where things, not people, do it ("trickle")
 #   make, become, same    a verb: doing something so that it is as an
 #          adjective says, becoming so, the same as a simpler verb
+#   who    `quality`, `make`: `someone` where what is so is a person ("how
+#          brave someone is"). The object a verb takes is no part of the
+#          network but of each language's word (`obj`, nsm/lexicon/senses.py)
 #   very, not, same       an adjective: a very great degree of another,
 #          its opposite, the same as another
 #   like, same            an adverb: the way of an adjective (an adverb of manner
@@ -246,7 +249,7 @@
 - {id: attach, pos: verb, gloss: to fasten one thing to another, area: work, nsm: ["someone does something to one thing; after this, it is on another thing and does not move from it"]}
 - {id: apparatus, pos: noun, gloss: a set of equipment for a scientific or technical purpose, area: science, nsm: ["some things people {make} and {use:instrument} with one another to do something, like in an {experiment}"]}
 - {id: fine, pos: adj, gloss: very thin or made of very small parts, very: thin}
-- {id: intelligence, pos: noun, gloss: the ability to learn and understand, quality: intelligent}
+- {id: intelligence, pos: noun, gloss: the ability to learn and understand, quality: intelligent, who: someone}
 - {id: circumstance, pos: noun, gloss: a fact or condition connected with an event, area: frames, nsm: ["something that is true at the time when something happens, and is part of how it happens"]}
 - {id: quantity, pos: noun, gloss: an amount or number of something, area: quantity, nsm: ["how much there is of something, or how many things there are"]}
 - {id: stick, pos: noun, gloss: a thin piece of wood, is: piece, trait: thin, from: wood}
@@ -699,7 +702,7 @@
 - {id: reference, pos: noun, gloss: a mention of something or a note of where to find it, area: language, nsm: ["some words about another thing, or words that say where people can {find} more about it"]}
 - {id: opportunity, pos: noun, gloss: a time when it is possible to do something, area: choice, nsm: [a time when someone can do something this someone wants to do]}
 - {id: associate, pos: verb, gloss: to connect two things in the mind, area: knowledge, nsm: ["someone thinks about two things {together}", "when this someone thinks about one of them, this someone thinks about the other"]}
-- {id: freedom, pos: noun, gloss: the state of being free, quality: free}
+- {id: freedom, pos: noun, gloss: the state of being free, quality: free, who: someone}
 - {id: event, pos: noun, gloss: something important that happens, area: time, nsm: ["something {important} that happens at one time in one place"]}
 - {id: slight, pos: adj, gloss: small in degree, same: small}
 - {id: crowd, pos: noun, gloss: a large number of people together, is: group, of: people}
@@ -869,7 +872,7 @@
 - {id: clean, pos: adj, gloss: free from dirt, nsm: ["nothing bad is on it or inside it, like after someone {washed:wash} it"]}
 - {id: immense, pos: adj, gloss: extremely large, very: large}
 - {id: relative, pos: adj, gloss: considered in comparison with something else, nsm: ["it is like this when people {compare} it with something else"]}
-- {id: ability, pos: noun, gloss: the power or skill to do something, quality: able}
+- {id: ability, pos: noun, gloss: the power or skill to do something, quality: able, who: someone}
 - {id: reality, pos: noun, gloss: the way things actually are, area: knowledge, nsm: ["all things as they are, not as people think or want them to be"]}
 - {id: majority, pos: noun, gloss: the greater number or part, area: quantity, nsm: ["more than {half} of the people or things in a {group}"]}
 - {id: sentiment, pos: noun, gloss: a feeling or opinion, area: feelings, nsm: [what someone feels and thinks about something]}
@@ -998,7 +1001,7 @@
 - {id: spindle, pos: noun, gloss: a turning rod in a machine, area: work, is: rod, trait: thin, does: revolve}
 - {id: objection, pos: noun, gloss: a statement of disagreement, area: talk, nsm: ["something someone says because this someone does not want something to happen, or thinks it is not true"]}
 - {id: conversation, pos: noun, gloss: a talk between two or more people, area: talk, nsm: [a time when two or more people say things to one another]}
-- {id: wisdom, pos: noun, gloss: the quality of being wise, quality: wise}
+- {id: wisdom, pos: noun, gloss: the quality of being wise, quality: wise, who: someone}
 - {id: velocity, pos: noun, gloss: speed in a given direction, area: physics, nsm: ["how {fast} something moves, and to where it moves"]}
 - {id: weak, pos: adj, gloss: lacking strength, not: strong}
 - {id: nucleus, pos: noun, gloss: the central part of a cell, area: science, is: part, trait: central, of: cell}
@@ -1285,7 +1288,7 @@
 - {id: satisfactory, pos: adj, gloss: good enough, nsm: ["good {enough} for what someone wants"]}
 - {id: symbol, pos: noun, gloss: a sign that stands for something else, area: language, nsm: ["a {sign} or a thing that {represents:represent} something else"]}
 - {id: ruler, pos: noun, gloss: a person who rules a country, area: people, is: someone, does: govern}
-- {id: extension, pos: noun, gloss: the act of extending something, act: extend}
+- {id: extension, pos: noun, gloss: the act of extending something, area: shape, nsm: ["it is what happens when someone does something to something, because of this it is bigger or {longer:long} than before"]}
 - {id: rear, pos: verb, gloss: to bring up and care for children or young animals, area: family, nsm: ["someone {feeds:feed} {children:child} or {young} {animals:animal} and {protects:protect} them for all the time when they are {young}"]}
 - {id: ignorant, pos: adj, gloss: lacking knowledge, nsm: [someone like this does not know many things that other people know]}
 - {id: lean, pos: verb, gloss: to bend or rest against something, nsm: ["someone's body is {bent:bend} to one side, and a part of it is on something that {holds:hold} it"]}
@@ -1399,7 +1402,7 @@
 - {id: channel, pos: noun, gloss: a long narrow passage along which water flows, area: geography, nsm: ["something {long} and {narrow}, {water} or something else moves in it from one place to another"]}
 - {id: shingle, pos: noun, gloss: a thin flat piece of wood used to cover roofs, area: home, nsm: ["a small {thin} {piece} of {wood}", "people {put} many of them on a {roof} so that {rain} does not {come} inside"]}
 - {id: voyage, pos: noun, gloss: a long journey by sea, area: geography, nsm: ["a {long} {journey} on the {sea} in a {ship}"]}
-- {id: ignorance, pos: noun, gloss: lack of knowledge, quality: ignorant}
+- {id: ignorance, pos: noun, gloss: lack of knowledge, quality: ignorant, who: someone}
 - {id: civilization, pos: noun, gloss: an advanced human society with towns and laws, area: history, nsm: ["a big {society} where people live in {towns:town}, {have} {laws:law} and can {write}"]}
 - {id: similarly, pos: adv, gloss: in a similar way, like: similar}
 - {id: simultaneously, pos: adv, gloss: at the same time, area: time, nsm: ["at the same time, not one after another"]}
@@ -1488,7 +1491,7 @@
 - {id: northward, pos: adv, gloss: toward the north, area: geography, nsm: ["{toward} the {north}"]}
 - {id: pack, pos: verb, gloss: to put things into a bag or box, area: home, nsm: ["someone {puts:put} many things into a {bag} or a {box} so that someone can {carry} them {together}"]}
 - {id: appendage, pos: noun, gloss: a part such as a limb that grows out from the body, area: body, nsm: ["a part that {grows:grow} out from the body of an {animal} or a {plant}, for {example} a {leg} or a {tail}"]}
-- {id: courage, pos: noun, gloss: the quality of being brave, quality: brave}
+- {id: courage, pos: noun, gloss: the quality of being brave, quality: brave, who: someone}
 - {id: consistent, pos: adj, gloss: in agreement and not contradicting, area: knowledge, nsm: [it can be true at the same time as something else, "it does not say anything {different} from it"]}
 - {id: intercourse, pos: noun, gloss: dealings and communication between people, area: group, nsm: ["people of two places or two {groups:group} {meet}, {talk} and do things with one another for a long time"]}
 - {id: jaw, pos: noun, gloss: the bone of the mouth that holds the teeth, is: part, of: head, has: tooth}
@@ -1498,7 +1501,7 @@
 - {id: formal, pos: adj, gloss: following rules and customs, area: rules, nsm: ["done in the way that {rules:rule} or {customs:custom} say, as people do things at {important} times"]}
 - {id: ether, pos: noun, gloss: a substance once thought to fill all space, area: physics, nsm: ["{stuff} that people, a long time before now, {believed:believe} was in all places in {space}", "they thought that {light} moves in it"]}
 - {id: maxim, pos: noun, gloss: a short saying about how to behave, area: language, nsm: ["a {sentence} with few words, it says what is good to do"]}
-- {id: certainty, pos: noun, gloss: the state of being certain, quality: sure}
+- {id: certainty, pos: noun, gloss: the state of being certain, quality: sure, who: someone}
 - {id: inhabit, pos: verb, gloss: to live in a place, area: life, nsm: ["people or {animals:animal} live in a place for a long time"]}
 - {id: aircraft, pos: noun, gloss: a machine that flies, is: machine, does: fly}
 - {id: interfere, pos: verb, gloss: to get involved in what others are doing without being wanted, area: behaviour, nsm: [someone does things in something that other people do, these people do not want this someone to do it]}
@@ -1660,7 +1663,7 @@
 - {id: aperture, pos: noun, gloss: an opening or hole, is: hole}
 - {id: decrease, pos: verb, gloss: to become less, area: quantity, nsm: ["there is an {amount} of something at one time", "after some time, there is {less} of it than before"]}
 - {id: seriously, pos: adv, gloss: in a serious way, like: serious}
-- {id: tire, pos: verb, gloss: to make or become tired, make: tired}
+- {id: tire, pos: verb, gloss: to make or become tired, make: tired, who: someone}
 - {id: estate, pos: noun, gloss: a large area of land owned by one person, area: possession, nsm: ["a big part of {land}, it is someone's, {often} there is a big {house} on it"]}
 - {id: queen, pos: noun, gloss: a female ruler or the wife of a king, area: history, nsm: ["the {wife} of a {king}, or a {woman} who {governs:govern} a {country} like a {king}"]}
 - {id: straw, pos: noun, gloss: dried stalks of grain, area: plants, nsm: ["{dry} {stalks:stalk} of {grain} {plants:plant}"]}
@@ -1905,7 +1908,7 @@
 - {id: fatal, pos: adj, gloss: causing death, nsm: ["because of something like this, someone dies"]}
 - {id: flock, pos: noun, gloss: a group of sheep or birds, area: animals, is: group, of: sheep}
 - {id: physiology, pos: noun, gloss: the science of how living bodies work, area: science, nsm: ["the {science} about how the parts of living bodies {work}"]}
-- {id: poverty, pos: noun, gloss: the state of being poor, area: money, quality: poor}
+- {id: poverty, pos: noun, gloss: the state of being poor, area: money, quality: poor, who: someone}
 - {id: factory, pos: noun, gloss: a building where goods are made by machines, area: work, is: place, in: machine, where: produce}
 - {id: grief, pos: noun, gloss: deep sorrow after a loss, area: feelings, nsm: ["what someone feels for a long time after someone this someone {loves:love} died", this someone feels something very bad]}
 - {id: rafter, pos: noun, gloss: a sloping beam that holds up a roof, area: home, nsm: ["one of the {long} {beams:beam} of {wood} below a {roof}, they {support} the {roof}"]}
@@ -1966,7 +1969,7 @@
 - {id: conquer, pos: verb, gloss: to take control of a country by force, area: history, nsm: ["the people of one {country} {fight} the people of another place and {win}", "after this, they say what the people of this place {must} do"]}
 - {id: instantaneous, pos: adj, gloss: happening at once, nsm: ["something like this happens in one moment, very {fast}"]}
 - {id: flatten, pos: verb, gloss: to make flat, make: flat}
-- {id: frighten, pos: verb, gloss: to make afraid, make: afraid}
+- {id: frighten, pos: verb, gloss: to make afraid, make: afraid, who: someone}
 - {id: solar, pos: adj, gloss: relating to the sun, area: sky, nsm: ["about the {sun}, or from the {sun}"]}
 - {id: anterior, pos: adj, gloss: at or near the front, area: body, nsm: ["at the {front} of something, or near the {front}"]}
 - {id: turbine, pos: noun, gloss: a machine driven by a wheel turned by water or steam or air, area: physics, nsm: ["a {machine} with a {wheel}, the {wheel} {revolves:revolve} because {water}, {steam} or {air} {pushes:push} it"]}
@@ -2200,7 +2203,7 @@
 - {id: injurious, pos: adj, gloss: causing harm, nsm: ["it can {harm} someone or something"]}
 - {id: afternoon, pos: noun, gloss: the part of the day between noon and evening, area: time, nsm: ["the part of a {day} after the {middle} of the {day} and before the {evening}"]}
 - {id: mostly, pos: adv, gloss: mainly; in most cases, nsm: ["it is like this in {most} {cases:case}, or {most} of it is like this"]}
-- {id: folly, pos: noun, gloss: lack of good sense; foolishness, quality: foolish}
+- {id: folly, pos: noun, gloss: lack of good sense; foolishness, quality: foolish, who: someone}
 - {id: interaction, pos: noun, gloss: the action of things or people on one another, event: interact}
 - {id: awful, pos: adj, gloss: very bad, very: bad}
 - {id: toe, pos: noun, gloss: one of the five parts at the end of the foot, area: body, is: part, of: foot}
@@ -2374,7 +2377,7 @@
 - {id: rifle, pos: noun, gloss: a gun with a long barrel, is: gun, trait: long}
 - {id: gap, pos: noun, gloss: an empty space between two things, area: shape, nsm: ["a place {between} two parts of something where there is nothing"]}
 - {id: extra, pos: adj, gloss: more than is usual or needed, nsm: ["more than people {need} or {expect}"]}
-- {id: ingenuity, pos: noun, gloss: the quality of being clever at inventing things, quality: ingenious}
+- {id: ingenuity, pos: noun, gloss: the quality of being clever at inventing things, quality: ingenious, who: someone}
 - {id: abroad, pos: adv, gloss: in or to a foreign country, nsm: ["in another {country} or to another {country}"]}
 - {id: repetition, pos: noun, gloss: the act of doing or saying something again, act: repeat}
 - {id: envy, pos: noun, gloss: a bad feeling about what someone else has, area: feelings, nsm: ["a bad feeling someone feels when someone else {has:have} something good", this someone wants this good thing to be this someone's]}
@@ -2530,7 +2533,7 @@
 - {id: heavily, pos: adv, gloss: in a heavy way, like: heavy}
 - {id: accumulation, pos: noun, gloss: the act of gathering more and more, event: accumulate}
 - {id: swarm, pos: noun, gloss: a large group of insects moving together, is: group, of: insect}
-- {id: fame, pos: noun, gloss: the state of being famous, quality: famous}
+- {id: fame, pos: noun, gloss: the state of being famous, quality: famous, who: someone}
 - {id: arbitrary, pos: adj, gloss: based on choice and not on reason or rule, nsm: ["done because someone wanted it, not because of a {reason} or a {rule}"]}
 - {id: conversion, pos: noun, gloss: the act of changing something into another form, act: convert}
 - {id: execution, pos: noun, gloss: the act of carrying something out, act: execute}
@@ -2578,7 +2581,7 @@
 - {id: disappoint, pos: verb, gloss: to fail to meet someone's hopes, nsm: ["someone or something does not do what someone else wanted, so this other someone is {disappointed}"]}
 - {id: scientist, pos: noun, gloss: a person who works in science, area: science, nsm: ["someone whose {work} is {science}"]}
 - {id: marvellous, pos: adj, gloss: wonderful, same: wonderful}
-- {id: cure, pos: verb, gloss: to make a sick person healthy again, make: healthy}
+- {id: cure, pos: verb, gloss: to make a sick person healthy again, make: healthy, who: someone}
 - {id: spontaneous, pos: adj, gloss: happening from an inner cause without outside help, nsm: ["happening because of something inside, not because someone or something else {caused:cause} it"]}
 - {id: accent, pos: noun, gloss: the way people of a place pronounce words, area: language, nsm: ["the way people of one place {pronounce} words"]}
 - {id: mule, pos: noun, gloss: the young of a donkey and a horse, area: animals, nsm: ["an {animal}, its {father} is an {ass} and its {mother} is a {horse}"]}
