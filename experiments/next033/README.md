@@ -1,5 +1,10 @@
 # Next decoder comparison on 0.33.0
 
+**Keep vg2.** It led on mean chat score in both benchmark versions.
+[Full result tables](RESULTS.md) cover the four candidates, the controls,
+paired speed measurements and the bill. The data release is 0.33.0
+throughout, including the second evaluation.
+
 This branch holds the experiment only. Use the existing [GEGLU controls](../decoder033/RESULTS.md)
 from 0.33.0. Train one new model on each of S, M and L per candidate,
 seed 0, ten text epochs followed by chat. Use the same parameter counts,
@@ -44,7 +49,7 @@ with filters for size, language, operation and wins or losses. The partial
 view leaves a candidate's mean blank until all three sizes are present.
 
 ```sh
-python -m experiments.next033.report --partial
+python -m experiments.next033.report --check
 python -m experiments.next033.explore training/checkpoints/next033.html
 ```
 
@@ -68,3 +73,15 @@ in the named worktree.
 python -m experiments.next033.fresh
 python -m experiments.next033.fresh --controls VG2_ROOT
 ```
+
+## Collection
+
+The [training revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/ddc7d3d65348ef2e154eed569971084f5289270a)
+contains the launch file, loss function, trainer integration and export code.
+The controller stalled while copying the L 50% RoPE run. We copied its
+archive through another machine from this same launch and verified the
+archive hash, final weight hash and run identity before releasing it.
+All eight rentals were released. No candidate was trained twice.
+
+With the original checkpoints, run `python -m experiments.next033.report --collect .`
+from this worktree to verify their hashes and rebuild the summaries.
