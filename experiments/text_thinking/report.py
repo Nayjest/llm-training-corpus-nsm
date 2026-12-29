@@ -69,7 +69,7 @@ def step2() -> str:
             e, b, t = _load(f"eval_{arm}_s{s}.json"), _load(f"bench_{arm}_s{s}.json"), _load(f"train_{arm}_s{s}.json")
             if e:
                 rows[arm, s] = (e, b, t)
-    head = ["| arm | novel, 2+ steps (P) | novel, 1 step | seen, 2+ steps | seen, 1 step | thinks, novel 2+ / 1 | bench of 977 | train s | family tokens |",
+    head = ["| arm | novel, 2+ steps (P) | novel, 1 step | seen, 2+ steps | seen, 1 step | thinks, novel 2+ / 1 | bench of 977 | train s (mixed GPUs) | family tokens |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for arm in ARMS:
         got = [rows[arm, s] for s in SEEDS if (arm, s) in rows]
