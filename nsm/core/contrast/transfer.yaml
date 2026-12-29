@@ -1,0 +1,19 @@
+# One switch per edge. A hypothetical gift uses the same transition in a
+# separate world. An unfulfilled intention leaves the real balances intact.
+- id: given
+  factors: {direction: false, execution: true, intention: false, reality: true, return: false}
+- id: reverse
+  factors: {direction: true, execution: true, intention: false, reality: true, return: false}
+  parent: given
+- id: planned
+  factors: {direction: false, execution: false, intention: true, reality: true, return: false}
+  parent: done
+- id: done
+  factors: {direction: false, execution: true, intention: true, reality: true, return: false}
+  parent: given
+- id: returned
+  factors: {direction: false, execution: true, intention: false, reality: true, return: true}
+  parent: given
+- id: imagined
+  factors: {direction: false, execution: true, intention: false, reality: false, return: false}
+  parent: given
