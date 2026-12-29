@@ -17,7 +17,8 @@
       <input type="hidden" name="mode" value="{{ mode }}">
       <div class="columns run-pair">
         {% for field, selected in [("a",a),("b",b)] %}
-          <label><b>Run {{ field|upper }}</b> · <a href="/training#{{ selected }}">{{ runs[selected].model }}</a> · {{ runs[selected].version }} · seed {{ runs[selected].seed }}
+          <label><b>Run {{ field|upper }}</b> · <a href="/training#{{ selected }}">{{ runs[selected].model }}</a> · dataset {{ runs[selected].version }} · seed {{ runs[selected].seed }}
+            {% if not examples %} · Benchmark {{ 'v' ~ versions[loop.index0] if versions[loop.index0] else 'unversioned' }}{% endif %}
             <select name="{{ field }}" aria-label="Run {{ field|upper }}">
               {% for run in choices %}<option{% if selected == run %} selected{% endif %}>{{ run }}</option>{% endfor %}
             </select>
@@ -34,15 +35,17 @@
       <select name="outcome" aria-label="Outcome">
         <option value="">All pairs</option>
         <option value="different"{% if outcome == "different" %} selected{% endif %}>Different text</option>
-        {% if not examples %}<option value="flip"{% if outcome == "flip" %} selected{% endif %}>Pass / fail changed</option>{% endif %}
+        {% if comparable %}<option value="flip"{% if outcome == "flip" %} selected{% endif %}>Pass / fail changed</option>{% endif %}
       </select>
       <button>Compare</button><a href="/answers?mode={{ mode }}&amp;a={{ a|urlencode }}&amp;b={{ b|urlencode }}&amp;lang={{ lang }}">Clear filters</a>
     </form>
     {% if a == b %}<p class="bad">Both sides show the same run. Choose another run to see changes.</p>{% endif %}
+    {% if not examples and not comparable %}<p class="bad">Different benchmark versions. Only the answer texts are compared.</p>
+    {% elif comparable and not versions[0] %}<p class="muted">These archived scores predate version labels. Their grading rules may differ from each other and from the current benchmark.</p>{% endif %}
     <div class="stats">
       <div><b>{{ total }} / {{ shared }}</b>selected / paired in {{ lang }}</div>
       <div><b>{{ different }}</b>different texts</div>
-      {% if not examples %}{% for n in passed %}<div><b>{{ n }} / {{ total }}</b>passed by {{ 'A' if loop.first else 'B' }}</div>{% endfor %}{% endif %}
+      {% if comparable %}{% for n in passed %}<div><b>{{ n }} / {{ total }}</b>passed by {{ 'A' if loop.first else 'B' }}</div>{% endfor %}{% endif %}
     </div>
     <p class="muted">{% if examples %}Matching final samples by language, type and exact prompt. These continuations have no benchmark scores.
     {% else %}Matching by language, task ID and exact question. Scores come from each run’s evaluation.
@@ -64,7 +67,7 @@
           <div class="columns">
             {% for side in [row.x, row.y] %}
             <div class="turn{% if loop.last %} assistant{% endif %}">
-              <b>Run {{ 'A' if loop.first else 'B' }} · {% if examples %}{{ 'Ended' if side.ended else 'Unfinished' }}{% else %}<span class="{{ 'ok' if side.passed else 'bad' }}">{{ 'Pass' if side.passed else 'Fail' }}</span>{% endif %}</b>
+              <b>Run {{ 'A' if loop.first else 'B' }} · {% if examples %}{{ 'Ended' if side.ended else 'Unfinished' }}{% elif comparable %}<span class="{{ 'ok' if side.passed else 'bad' }}">{{ 'Pass' if side.passed else 'Fail' }}</span>{% endif %}</b>
               <span lang="{{ lang }}">{{ side.answer or '(empty)' }}</span>
             </div>
             {% endfor %}

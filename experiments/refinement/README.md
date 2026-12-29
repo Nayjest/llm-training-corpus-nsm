@@ -56,6 +56,8 @@ not establish transfer or a 90% learning threshold. No rented GPUs were used.
 
 ## Reproduce
 
+Generation and collection both use the [frozen first-line grader](../../training/bench_v1.py) with the original 925 checks.
+
 Use the original final weights and their run directories with the
 dataset tags and commit `3c51513e` available locally. The runner reads
 the original 925 checks from that commit and checks their digest. Run one checkpoint at a time. From

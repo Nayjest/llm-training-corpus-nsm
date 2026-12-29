@@ -38,6 +38,9 @@ def recipe(size):
     # This study predates the Value + Gated default. Keep its controls and
     # archived recipe fixed when loading current model shapes.
     cfg["model"]["arch"] = "qwen3"
+    # The archived 0.23.0 runs used four languages and no early LR boost.
+    cfg["data"]["languages"] = ["en", "es", "pl", "uk"]
+    cfg["train"].pop("early_lr_boost", None)
     cfg["name"] = f"fast-{size}"
     return cfg
 

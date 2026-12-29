@@ -10,7 +10,7 @@ import math
 from statistics import mean
 
 from experiments.fast_study.run import BPE, CANDIDATES, CONTROLS, MIX_SCREEN, ROOT, SIZES, recipe
-from training import bench, common, data
+from training import bench, bench_v1, common, data
 
 RESULTS = ROOT / "results"
 LARGE = SIZES[-3:]
@@ -59,7 +59,7 @@ def score(raw):
     answers, ended = raw["answers"], raw["ended"]
     require(len(answers) == len(ended) == len(cases()), "greedy answers")
     require(all(isinstance(a, str) for a in answers) and all(type(b) is bool for b in ended), "answer types")
-    rows = bench.score(cases(), answers, ended)
+    rows = bench_v1.score(cases(), answers, ended)
     passes = [bool(row["passed"]) for row in rows]
     by_skill = Counter(row["skill"] for row in rows if row["passed"])
     counts = dict(all=sum(passes), bench=sum(v for k, v in by_skill.items() if k not in PROBES),

@@ -12,7 +12,8 @@ from unittest.mock import patch
 
 import torch
 
-from training import bench, common, data, evaluate, tokenizer, train
+from experiments.confirm_sat.analyze import frozen_items
+from training import bench, bench_v1, common, data, evaluate, tokenizer, train
 from training.chat_phase import lr_schedule, replay_sample
 from training.model import build, sizes
 
@@ -121,9 +122,7 @@ def run(a):
     tok = tokenizer.load(name)
     eos = data.eos_id(tok)
     ctx = m["context"]
-    items = bench.items()
-    if len(items) != 977:
-        raise ValueError("benchmark changed, use the study revision")
+    items = frozen_items()
     a.out.mkdir(exist_ok=True, parents=True)
     path = a.out / "metrics.json"
     if path.exists() and common.read_json(path)["complete"]:
@@ -214,7 +213,7 @@ def run(a):
     if not a.cpu:
         prompts = [data.chat_prompt(bench.chat_messages(i)) for i in items]
         answers, ended = bench.generate_chat(net, tok, eos, tok.token_to_id(common.END), prompts, batch=64)
-        scores = bench.score(items, answers, ended)
+        scores = bench_v1.score(items, answers, ended)
         report["bench"] = dict(bench.totals(scores), ended=sum(ended))
         common.write_json(a.out / "answers.json", dict(answers=answers, ended=ended))
     report.update(complete=True, wall_s=now()-started)

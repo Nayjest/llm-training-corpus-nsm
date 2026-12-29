@@ -191,6 +191,34 @@ class InteractiveGuide(unittest.TestCase):
             self.assertNotIn("<script>alert", page.text)
         self.assertEqual(set(library().scenarios), original)
 
+    def test_benchmark_inventory(self):
+        page = client.get("/bench?lang=en&skill=chat")
+        self.assertEqual(page.context["inventory"], dict(version="2.0.0", cases=540,
+                                                         checks=977, unique=963, skills=34))
+        self.assertIn("Benchmark v2.0.0", page.text)
+        self.assertIn("30 cases · 30 checks", page.text)
+        self.assertIn("Reply to the last turn", page.text)
+        self.assertIn("15 cases · 16 checks", client.get("/bench?lang=fr").text)
+        self.assertIn("Continue the text", client.get("/bench?lang=uk").text)
+
+    def test_different_benchmark_versions(self):
+        files = {"bench": {"one": None, "two": None}}
+        runs = [dict(name=name, commit=name) for name in files["bench"]]
+        key = ("uk", "uk.look_where", "Де?")
+        old = {key: dict(answer="one", passed=False, skill="belief")}
+        new = {key: dict(answer="two", passed=True, skill="belief", text="same", bench_version="2.0.0")}
+        with (mock.patch.object(answers, "archives", return_value=files),
+              mock.patch.object(guide, "runs", return_value=runs),
+              mock.patch.object(answers, "outputs", side_effect=[old, new]),
+              mock.patch.object(answers, "prompts", return_value={"uk.look_where": "same"})):
+            page = client.get("/answers?outcome=flip")
+            self.assertIn("Different benchmark versions", page.text)
+            self.assertIn("Benchmark unversioned", page.text)
+            self.assertIn("Benchmark v2.0.0", page.text)
+            self.assertNotIn("Pass / fail changed", page.text)
+            self.assertTrue(page.context["rows"][0]["verified"])
+            self.assertFalse(page.context["rows"][0]["flip"])
+
     def test_answer_pairs(self):
         files = {"bench": {"one": None, "two": None}}
         runs = [dict(name=name, commit=name) for name in files["bench"]]

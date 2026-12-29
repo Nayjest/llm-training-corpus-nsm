@@ -210,6 +210,9 @@ to verify the scores and pairings.
 
 ## Full comparison on 0.26.0
 
+The confirmation uses the frozen [977 checks](cases.json) and
+[first-line grader](../../training/bench_v1.py) of benchmark v1.0.0.
+
 Each size averages seeds 0–2. All 27 runs used the same six languages,
 tokenizer, ten text epochs and 5% chat tail. L also had 96 instruction
 updates. Inputs and assistant masks matched within each triple. Every arm

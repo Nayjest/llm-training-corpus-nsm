@@ -75,7 +75,17 @@ def compare(mode: str, a: str, b: str, lang: str, case: str, skill: str,
     examples = mode == "samples"
     if outcome not in ("", "different", "flip") or (examples and outcome == "flip"):
         raise ValueError("Unknown answer filter")
-    texts = [{} if examples else prompts(runs[r]["commit"], lang) for r in (a, b)]
+    versions = []
+    for outputs_for_run in (left, right):
+        labels = {row.get("bench_version") for row in outputs_for_run.values()}
+        if len(labels) > 1:
+            raise ValueError("Mixed benchmark versions in one output file")
+        versions.append(next(iter(labels), None))
+    comparable = not examples and versions[0] == versions[1]
+    if not comparable and outcome == "flip":
+        outcome = ""
+    texts = [{} if examples or version else prompts(runs[r]["commit"], lang)
+             for r, version in zip((a, b), versions)]
     current = {f"{lang}.{c['id']}": c for c in guide.cases(lang)}
     skipped = unmatched = 0
     rows = []
@@ -84,7 +94,7 @@ def compare(mode: str, a: str, b: str, lang: str, case: str, skill: str,
         if code != lang or key not in right:
             continue
         y = right[key]
-        old, new = (t.get(name) for t in texts)
+        old, new = (row.get("text", t.get(name)) for row, t in zip((x, y), texts))
         if old is not None and new is not None and old != new:
             skipped += 1
             continue
@@ -94,15 +104,16 @@ def compare(mode: str, a: str, b: str, lang: str, case: str, skill: str,
             unmatched += 1
         rows.append(dict(name=name, question=question, x=x, y=y, skill=x["skill"],
                          prompt=old or new or task.get("text"), verified=verified,
-                         current=task.get("id"), different=x["answer"] != y["answer"],
-                         flip=x.get("passed") != y.get("passed")))
+                         current=task.get("id") if comparable and versions[0] == guide.benchmark.VERSION else None,
+                         different=x["answer"] != y["answer"],
+                         flip=comparable and x.get("passed") != y.get("passed")))
     skills = sorted({r["skill"] for r in rows})
     tasks = sorted({r["name"] for r in rows})
     selected = [r for r in rows if (not case or r["name"] == case)
                 and (not skill or r["skill"] == skill) and (not outcome or r.get(outcome))]
     pages = max(1, -(-len(selected) // 15))
     page = min(max(1, page), pages)
-    return dict(files=files, modes=MODES, mode=mode, a=a, b=b, runs=runs, choices=choices,
+    return dict(versions=versions, comparable=comparable, files=files, modes=MODES, mode=mode, a=a, b=b, runs=runs, choices=choices,
                 lang=lang, languages=languages, case=case, tasks=tasks, skill=skill, skills=skills,
                 outcome=outcome, examples=examples, skipped=skipped, unverified=unmatched,
                 shared=len(rows), total=len(selected), pages=pages, page=page,

@@ -3,9 +3,17 @@
 {% block title %}Bench{% endblock %}
 {% block body %}
 <main class="wrap">
-  <div class="kicker">Model evaluation</div>
+  <div class="kicker">Model evaluation · Benchmark v{{ inventory.version }}</div>
   <h1>Benchmark cases</h1>
-  <p class="intro">Try the prompt before opening the expected phrases. These cases are written separately from the released records.</p>
+  <p class="intro">Each check earns one point for a correct reply. Try the prompt before revealing the scoring phrases. A copied prompt alone earns no credit.</p>
+  <div class="stats">
+    <div><b>{{ inventory.cases }}</b>cases</div>
+    <div><b>{{ inventory.checks }}</b>checks</div>
+    <div><b>{{ inventory.unique }}</b>distinct prompts</div>
+    <div><b>{{ inventory.skills }}</b>skills</div>
+    <div><b>{{ available|length }}</b>languages</div>
+  </div>
+  <p class="muted">One case can ask several questions. Identical prompts in different language files count separately. German and French cover longer conversations only.</p>
   <div class="refs">{{ doc("bench/README.md", "Scoring rules") }} <a href="/training">Training results</a>
     <a href="/answers?lang={{ lang }}">Compare model answers</a>
     {% if lang in available %}<code>bench/cases/{{ lang }}.yaml</code>{% endif %}</div>
@@ -17,7 +25,7 @@
     {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">Related to {{ kind }}{% endif %}
     <button>Filter</button><a href="/bench?lang={{ lang }}">Reset</a>
   </form>
-  <p><b>{{ rows|length }} cases</b> · {{ lang }}</p>
+  <p><b>{{ rows|length }} cases · {{ checks }} checks</b> · {{ lang }}</p>
   {% for case in rows %}
   <section class="record" id="{{ case.id }}">
     <div class="actions"><a href="#{{ case.id }}"><b>{{ case.id }}</b></a>
@@ -29,9 +37,9 @@
     <div class="text" lang="{{ lang }}">{{ case.text }}</div>
     {% for item in case.ask or [case] %}
     <details>
-      <summary>{{ item.q or "Continue the text" }} · Show scoring phrases</summary>
-      <div class="ok">Expect · {{ item.expect|join(" / ") }}</div>
-      {% if item.reject %}<div class="bad">Reject · {{ item.reject|join(" / ") }}</div>{% endif %}
+      <summary>{{ item.q or ("Reply to the last turn" if case.text.rstrip().endswith("\n<") else "Continue the text") }} · Show scoring phrases</summary>
+      <div class="ok">Accepted phrases · {{ item.expect|join(" / ") }}</div>
+      {% if item.reject %}<div class="bad">Rejected if matched first · {{ item.reject|join(" / ") }}</div>{% endif %}
     </details>
     {% endfor %}
     <p class="muted">What’s new · {{ case.novelty }}</p>

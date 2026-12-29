@@ -2,10 +2,9 @@
 
 Each case in cases/<lang>.yaml is a short text that no dataset holds,
 written in the corpus's words and record format, with questions about
-it. The model continues the text; the first line it writes is its
-answer (of a question, its first sentence), which passes if it says one
-of `expect`, and none of `reject` before it. A reason it gives after
-what is expected ("No: …", "Yes, because …") must be expected too.
+it. The model continues the text. A response passes if the first
+substantive answer matches an expected phrase before a rejected one.
+Cases can list specific reasons to check after a short answer.
 
     python bench/run.py --check                  # the cases against datasets/, no model
     python bench/run.py                          # ask the model set in bench/.env
@@ -17,10 +16,12 @@ import json
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
+VERSION = "2.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
@@ -33,6 +34,23 @@ END = re.compile(r"(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)[.!?]+[»”\"'
 # купила б…"), a dash, or a word for "because" in one of the bench's languages.
 OPENS = r"\s*(?:[:—–]|,?\s*(?:because|бо|тому що|оскільки|адже|porque|ya que|bo|ponieważ|gdyż)(?!\w))"
 REASON = re.compile(OPENS, re.I)
+LEAD_IN = re.compile(
+    r"(?:sorry(?: about that)?|kein Problem|Entschuldigung|pardon(?:, je me suis trompé)?|"
+    r"sí|¡claro|¡ah|¡exacto)[.!?]+", re.I)
+NEGATED = re.compile(r"\b(?:not|nie|не(?: був| була| було| були| є)?|pas|no)\s+[*«“\"]*$", re.I)
+DENIED = re.compile(r"""[*»”"']*\s+(?:is (?:wrong|incorrect)|isn't right)\b""", re.I)
+ALTERNATIVE = re.compile(r"\b(?:or|o|czy|чи|oder|ou)\b", re.I)
+
+# Explicit answers are stronger evidence than mentions in a derivation.
+LABEL = re.compile(
+    r"\b(?:final answer|(?:the )?answer|(?:la )?respuesta(?: final)?|réponse(?: finale)?|antwort|"
+    r"odpowiedź(?: na pytanie)?|відповідь|ответ|conclusion|conclusión|висновок)"
+    r"[* ]*(?::|(?:is|es)\b:?)[* ]*", re.I)
+THEREFORE = re.compile(
+    r"(?:^|[.!?]\s+|\*\*|\d\s+)[* ]*(?:so,|therefore,?|thus,?|por lo tanto,?|así que|"
+    r"zatem|ostatecznie|отже,?|таким чином,?|таким образом,?)\s+", re.I)
+QUANTITY = re.compile(r"\b(?:has|have|tiene|ma|має|hat)\s+[* ]*", re.I)
+EQUALS = re.compile(r"(?<![=<>!])=\s*[*$ ]*(?=\d)")
 
 
 def load_cases(lang: str | None = None) -> list[dict]:
@@ -58,6 +76,7 @@ def checks(case: dict) -> list[tuple[str | None, str, list, list]]:
             for a in case["ask"]]
 
 
+@lru_cache(maxsize=4096)
 def pattern(phrase: str) -> re.Pattern:
     """The phrase as whole words, in any case: "no" is not said by "know".
     Any apostrophe stands for another (п'ять, п’ять, пʼять), and any run of
@@ -75,7 +94,7 @@ def pattern(phrase: str) -> re.Pattern:
     def words(part: str) -> str:
         return r"[\s*]+".join(map(word, part.split()))
     phrase = phrase.strip()
-    before = r"(?<!\d\s)(?<!\d[.,:/])" if phrase[:1].isdigit() else ""
+    before = r"(?<![-−])(?<!\d\s)(?<!\d[.,:/])" if phrase[:1].isdigit() else ""
     after = r"(?!\s\d)(?![.,:/]\d)" if phrase[-1:].isdigit() else ""
     return re.compile(rf"(?<!\w){before}{r'\W(?:.*?\W)?'.join(map(words, phrase.split('…')))}(?!\w){after}",
                       re.I)
@@ -93,45 +112,194 @@ def first(answer: str, phrases: list[str]) -> re.Match | None:
     return min(found, key=where, default=None)
 
 
-def graded(answer: str, question: str | None, phrases: list[str]) -> tuple[int, int]:
-    """Where the graded part of the answer starts and ends. An answer to a
-    question is its first sentence: "Martín. … «No se pueden…»" does not
+def copy_tokens(text: str) -> list[re.Match]:
+    """Ignore dialogue markers, quotes and Markdown when comparing a copy."""
+    return list(WORD.finditer(text.replace("’", "'").replace("ʼ", "'")))
+
+
+def after_echo(answer: str, question: str | None, prompt: str | None) -> int:
+    """Remove whole passages and questions, never just a matching fact or option."""
+    sources = [question] if question else []
+    if prompt:
+        history, _, last = prompt.rpartition("> ")
+        sources.extend((prompt, history, answer_text(prompt), last))
+    tokens = copy_tokens(answer)
+    words = [m.group().casefold() for m in tokens]
+    copies = [[m.group().casefold() for m in copy_tokens(s)] for s in sources if s]
+    # A long story replayed with one word omitted or substituted still
+    # supplies no answer. Only compare a full reply, never a short extract.
+    if len(words) >= 10 and prompt and len(END.findall(answer)) >= 2:
+        story = [m.group().casefold() for m in copy_tokens(answer_text(prompt))]
+        if len(story) in (len(words), len(words) + 1):
+            mismatch = next((i for i, w in enumerate(words) if w != story[i]), len(words))
+            resume = mismatch + 1 if len(words) == len(story) else mismatch
+            if words[resume:] == story[mismatch + 1:]:
+                return len(answer)
+    # A model may replay both the passage and the question, or prefix
+    # either with "Answer:". Keep offsets in the original for highlighting.
+    start = n = 0
+    while n < len(words):
+        label = LABEL.match(answer, tokens[n].start())
+        if label:
+            start = label.end()
+            while n < len(words) and tokens[n].start() < start:
+                n += 1
+            continue
+        length = max((len(c) for c in copies if words[n:n+len(c)] == c), default=0)
+        if not length:
+            break
+        n += length
+        if n == len(words):
+            return len(answer)
+        # Keep a mathematical expression intact, e.g. "1+1=2".
+        gap = answer[tokens[n-1].end():tokens[n].start()]
+        if words[n - 1].isdigit() and any(sign in gap for sign in "=+-/×"):
+            break
+        start = tokens[n].start()
+    return start
+
+
+def conclusion(answer: str, start: int, phrases: list[str]) -> int:
+    """Locate a stated result without preferring either side of the check."""
+    end = END.search(answer, start)
+    opening = answer[start:end.end() if end else None]
+    initial = first(opening, phrases)
+    # A direct reply like "No, …" precedes its explanation.
+    if initial and not WORD.search(opening[:initial.start()]) and re.match(
+            r"[* ]*(?:[,.:!?—]|es\b|$)", opening[initial.end():]):
+        return start
+
+    # Do not let a later check of a stated quantity replace it. The value
+    # might be wrong and absent from both phrase lists ("Kate has 8 pears").
+    # An operand ("Kate has 10 - 7") still needs its calculation.
+    if any(p.isdecimal() for p in phrases):
+        possession = QUANTITY.search(opening)
+        at = possession.end() if possession else 0
+        value = re.match(r"[* ]*\d+\b", opening[at:])
+        stop = at + value.end() if value else None
+        if possession and initial and initial.start() == at:
+            stop = initial.end()
+        # A list of premises or another explicit quantity can introduce
+        # a derivation ("Daniel has 5. He gives 2. So he has 5 - 2 = 3.").
+        if (stop and ":" not in opening[:at] and not (end and QUANTITY.search(answer, end.end()))
+                and not re.match(r"\s*(?:[-−+×÷/=]|\*\s*\d)", opening[stop:])):
+            return start
+
+    labels = list(LABEL.finditer(answer, start))
+    if labels and (not initial or re.search(r"[*#.,!?]\s*$", answer[:labels[-1].start()])):
+        start = labels[-1].end()
+    else:
+        leads = list(THEREFORE.finditer(answer, start))
+        if leads:
+            last = leads[-1].end()
+            tail = answer[last:].rstrip("* .!?")
+            # A connective in the middle of an explanation is not a conclusion.
+            if (tail and tail[-1] not in "-+:" and not END.search(tail)
+                    and (not initial or first(tail, phrases) or re.search(r"\d", tail))):
+                start = last
+
+    return calculation_result(answer, start, phrases, initial)
+
+
+def calculation_result(answer: str, start: int, phrases: list[str], initial: re.Match | None) -> int:
+    """Skip operands in a calculation ending in a single result.
+    Keep lists and full traces intact. The same phrase matcher still scores the result.
+    """
+    if "=" not in answer or not any(p.isdecimal() for p in phrases):
+        return start
+    if any(re.search(r"\d \d", p) for p in phrases):
+        return start
+    equations = list(EQUALS.finditer(answer, start))
+    if not equations:
+        return start
+    result = equations[-1].end()
+    # A calculation checking a quotient can end in its remainder.
+    if initial:
+        if start == 0 and re.search(r"=\s*[* ]*$", initial.string[:initial.start()]):
+            return start
+        if re.search(r"\b(?:remainder|residuo|reszta|остача)\b", answer[start:result], re.I):
+            return start
+
+    tail = answer[result:]
+    # A final clause may report a different person's total.
+    later = re.search(r"(?:[.!?]\s+[* ]*|,\s*więc\s+)(?=[^\d.?!]*\d+[^\d.?!]*[.!?]?[* ]*$)", tail)
+    if later:
+        return result + later.end()
+    # Allow the result to be repeated, as in "5 - 2 = 3. She has 3 left."
+    if re.fullmatch(r"(\d+)(?:[^\d=]+\b\1\b)?[^\d=]*", tail):
+        return result
+    return start
+
+
+def graded(answer: str, question: str | None, phrases: list[str],
+           *, prompt: str | None = None) -> tuple[int, int]:
+    """Locate the answer after any echo or marked derivation.
+    For questions, read the first substantive sentence of that reply. "Martín. … «No se pueden…»" does not
     answer "No". A sentence that only repeats one word of the question,
     and says none of `phrases`, leads in: "Inés. Inés se acostó." answers
     «¿Qué pasó primero: Inés encontró… o se acostó?» with its second
-    sentence. A text the model goes on with, or a reply in a chat, is
-    read whole."""
+    sentence. A phrase that starts in the first sentence may finish
+    in the next one. Chat replies and continuations have no sentence limit."""
+    start = after_echo(answer, question, prompt)
+    result = conclusion(answer, start, phrases)
+    if result > start:
+        start = result + after_echo(answer[result:], question, prompt)
     if question is None:
-        return 0, len(answer)
+        return start, len(answer)
     asked = {w.lower() for w in WORD.findall(question)}
-    start = 0
     while end := END.search(answer, start):
         sentence = answer[start:end.end()]
         said = WORD.findall(sentence)
-        if len(said) != 1 or said[0].lower() not in asked or first(sentence, phrases):
+        lead = (len(said) == 1 and said[0].lower() in asked) or LEAD_IN.fullmatch(sentence.strip())
+        if not lead or first(sentence, phrases):
+            if end.end() < len(answer) and any("…" in p for p in phrases):
+                following = END.search(answer, end.end())
+                limit = following.end() if following else len(answer)
+                match = first(answer[start:limit], phrases)
+                if match and start + match.start() < end.end() < start + match.end():
+                    return start, limit
             return start, end.end()
         start = end.end()
     return start, len(answer)
 
 
-def passed(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> bool:
-    """An answer is what it says first: "Стіл важчий за ключ" says "стіл",
-    and a rejected word after it is only the explanation. A reason given
-    right after it ("Ні: вона позичила б м'яч", "No, because …") is part
-    of the answer, so it passes only if a longer phrase of `expect` says
-    the reason too (`Ні: … купила б молоко`)."""
-    start, end = graded(answer, question, expect + reject)
+def passed(answer: str, expect: list[str], reject: list[str], question: str | None = None,
+           *, prompt: str | None = None) -> bool:
+    """Within the selected reply, use the first matching phrase. "Стіл важчий за ключ" says "стіл",
+    and a rejected word after it is usually the explanation. Only
+    require a listed reason if this case specifies one for that reply."""
+    if not answer:
+        return False
+    start, end = graded(answer, question, expect + reject, prompt=prompt)
     part = answer[start:end]
     said, wrong = first(part, expect), first(part, reject)
-    return (said is not None and (wrong is None or where(said) < where(wrong))
-            and not REASON.match(part, said.end()))
+    if not said or (wrong and where(wrong) <= where(said)):
+        return False
+    if NEGATED.search(part[:said.start()]) or DENIED.match(part, said.end()):
+        return False
+    # Repeating both choices ("Kate or Paul") makes no selection.
+    if wrong and wrong.start() >= said.end():
+        between = part[said.end():wrong.start()].strip(" ,*")
+        if ALTERNATIVE.fullmatch(between) or between in {"/", "|"}:
+            return False
+        # A connector in one language may be a preposition in another
+        # ("o" in Polish). Look for the choice word used in this question.
+        choices = set(ALTERNATIVE.findall((question or "").casefold()))
+        if choices:
+            if choices.intersection(ALTERNATIVE.findall(between.casefold())) or between.casefold() in {
+                    "", "and", "i", "y", "і", "й", "und", "et"}:
+                return False
+    if REASON.match(part, said.end()):
+        return not any(p.casefold().startswith(said.group().casefold() + ": ") for p in expect)
+    return True
 
 
-def marked(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> str:
+def marked(answer: str, expect: list[str], reject: list[str], question: str | None = None,
+           *, prompt: str | None = None) -> str:
     """The answer, what it says of `expect` first in green, of `reject` in red;
     only in the part that is graded."""
     import microcore as mc
-    start, end = graded(answer, question, expect + reject)
+    start, end = graded(answer, question, expect + reject, prompt=prompt)
     found = [(m, color) for m, color in ((first(answer[start:end], expect), mc.ui.green),
                                          (first(answer[start:end], reject), mc.ui.red)) if m]
     out, at = "", 0
@@ -188,30 +356,52 @@ def check(cases: list[dict]) -> list[str]:
     return problems
 
 
-def first_line(response: str) -> str:
-    """The first line of the response. A line that only leads in ("The
-    program prints:") goes on with the next one; a markdown fence (```) is
-    not a line."""
-    lines = [s for line in response.split("\n") if (s := line.strip()) and not s.startswith("```")]
-    if len(lines) > 1 and lines[0].endswith(":"):
-        return f"{lines[0]} {lines[1]}"
-    return lines[0] if lines else ""
+def answer_text(response: str, *, prompt: str | None = None) -> str:
+    """Keep the first reply, including wrapped lines, up to the next dialogue turn."""
+    # Some models replay the last user turn(s) before writing "< answer".
+    # Only skip a prefix that really is the end of the supplied dialogue.
+    if prompt and response.lstrip().startswith(">"):
+        for reply in re.finditer(r"(?m)^\s*<", response):
+            if flat(prompt).endswith(flat(response[:reply.end()])):
+                response = response[reply.end():]
+                break
+    lines = []
+    for line in response.splitlines():
+        line = line.strip()
+        if not line or line.startswith("```"):
+            continue
+        if lines and line.startswith((">", "<")):
+            break
+        if line.startswith(">"):
+            # A leading Markdown quote is a reply, unless it starts a
+            # different dialogue. Never give credit for its assistant turn.
+            if re.search(r"(?m)^\s*<", response):
+                break
+            line = line.lstrip("> ").strip()
+        if (len(lines) == 1 and re.fullmatch(r"\**\d+\**", lines[0])
+                and re.match(r"\d", line) and re.search(r"[^\d\s.]", line)):
+            # Keep a standalone answer separate from a numeric explanation.
+            # A wrapped sequence of digits still counts as a single list.
+            lines[0] += "."
+        if line:
+            lines.append(line)
+    return " ".join(lines).replace("...", "…")
 
 
 def ask(prompt: str) -> str:
-    """The first line the model writes after the prompt.
+    """The reply the model writes after the prompt.
 
     How to sample is the model's setting, not the bench's: temperature,
     max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
     every API takes them.
     """
     import microcore as mc
-    return first_line(str(mc.llm(prompt)))
+    return answer_text(str(mc.llm(prompt)), prompt=prompt)
 
 
 def run(cases: list[dict], log: bool = False) -> list[dict]:
     """Ask every question; `log` has microcore print each request and the
-    whole response, before the answer is cut to its first line."""
+    whole response, before the answer is limited to one turn."""
     import microcore as mc
     # No embedding database: the bench stores nothing, and microcore would
     # otherwise import chromadb wherever it is installed.
@@ -221,12 +411,14 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
     for case in cases:
         for question, prompt, expect, reject in checks(case):
             answer = ask(prompt)
-            ok = passed(answer, expect, reject, question)
-            results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
+            ok = passed(answer, expect, reject, question, prompt=prompt)
+            results.append(dict(bench_version=VERSION, text=case["text"].strip(),
+                                id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
             wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
+            shown = marked(answer, expect, reject, question, prompt=prompt)
             print(f"{len(results):>{len(str(total))}}/{total}  {mc.ui.green('pass') if ok else mc.ui.red('FAIL')}  "
-                  f"{name(case)}  {question or '(continues the text)'}  → {marked(answer, expect, reject, question)}{wanted}",
+                  f"{name(case)}  {question or '(continues the text)'}  → {shown}{wanted}",
                   flush=True)
     return results
 
@@ -246,6 +438,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("--lang", help="only the cases of this language (en, uk, ...)")
     parser.add_argument("--check", action="store_true",
                         help="check the cases against datasets/ instead of asking a model")
@@ -254,6 +447,7 @@ def main() -> None:
                         help="print every request and the whole response (microcore's logging)")
     args = parser.parse_args()
 
+    print(f"Benchmark v{VERSION}")
     cases = load_cases(args.lang)
     if args.check:
         problems = check(cases)

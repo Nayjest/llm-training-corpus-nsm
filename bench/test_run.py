@@ -1,10 +1,13 @@
 """How the bench grades an answer: `python -m unittest bench.test_run`.
 
-The answers in `Cases` are real ones, written by the models in
-training/runs/*/eval/*/bench*.jsonl, graded against bench/cases.
+The examples in `Cases` include real answers from model runs and
+counterexamples for the same questions, graded against bench/cases.
 """
+import hashlib
 import importlib.util
+import json
 import unittest
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,16 +18,120 @@ _spec.loader.exec_module(run)
 ASKED = "?"        # any question: an answer to a question is its first sentence
 
 
+class Versions(unittest.TestCase):
+    def test_release(self):
+        """Freeze prompts, phrase lists, order and grading rules together."""
+        from training import bench, bench_v1
+
+        releases = json.loads((HERE / "versions.json").read_bytes())
+        items = bench.items()
+        active = releases[run.VERSION]
+        self.assertEqual(run.VERSION, max(releases, key=lambda v: tuple(map(int, v.split(".")))))
+        self.assertEqual(active["checks"], len(items))
+        self.assertEqual(active["items_sha256"], hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest())
+        # Hash only the scoring sections, independent of OS line endings.
+        source = (HERE / "run.py").read_text("utf-8")
+        rules = "".join(source[source.index(start):source.index(end)] for start, end in [
+            ("WORD =", "def load_cases"), ("@lru_cache", "def marked"),
+            ("def flat", "def check("), ("def answer_text", "def ask(")])
+        self.assertEqual(active["grader_sha256"], hashlib.sha256(rules.encode()).hexdigest())
+        frozen = Path(bench_v1.__file__).read_text("utf-8")
+        self.assertEqual(releases["1.0.0"]["grader_sha256"], hashlib.sha256(frozen.encode()).hexdigest())
+
+    def test_saved_scores(self):
+        from training import bench, bench_v1
+
+        items = bench.items("en")[:1]
+        rows = bench.score(items, ["under the bed, because that is where she left it"])
+        self.assertTrue(rows[0]["passed"])
+        self.assertEqual(rows[0]["text"], items[0]["text"])
+        self.assertEqual(bench.totals(rows)["bench_version"], run.VERSION)
+        old = bench_v1.score(items, [rows[0]["answer"]])
+        self.assertFalse(old[0]["passed"])
+        self.assertNotIn("bench_version", bench.totals(old))
+        with self.assertRaises(ValueError):
+            bench.totals(rows + old)
+
+
 class Grading(unittest.TestCase):
     def graded(self, expect: list[str], reject: list[str], answers: dict[str, bool], question=ASKED) -> None:
         for answer, ok in answers.items():
             with self.subTest(answer=answer):
                 self.assertEqual(run.passed(answer, expect, reject, question), ok)
 
+    def test_conclusions(self):
+        self.graded(["three", "3"], ["two", "five", "5"], {
+            "She gave two to Paul. **Final answer:** Kate has **3** pears left.": True,
+            "She gave three to Paul. **Final answer:** Kate has 7 pears left.": False,
+            "She gave three away. So, Kate has 5 pears.": False,
+            "5 - 2 = 3 pears.": True,
+            "3 + 2 = 5 pears.": False,
+            "3 pears. She started with 5.": True,
+            "5 pears. A different girl has 3.": False,
+        })
+        self.graded(["43"], ["47"], {
+            "90 − 47 = **43**": True,
+            "90 − 47 = 42": False,
+            "43 + 47 = 90": False,
+            "90 − 47 = 43.5": False, "-43": False, "−43": False,
+        }, None)
+        self.graded(["4"], ["6"], {"10 - 2 * 3 = 10 - 6 = 4": True,
+                                  "2 * 3 = 6. Відповідь: 4.": True,
+                                  "4 + 2 = 6": False}, None)
+        self.graded(["14"], ["15"], {
+            "103 // 7 = 14, since 7 × 14 = 98 and the remainder is 5 (103 − 98 = 5).": True,
+        }, None)
+        self.graded(["Рим"], ["Париж"], {
+            "Павло назвав Рим. Це неправильна відповідь: столиця Франції — Париж.": True,
+        })
+
+    def test_copy_and_answer(self):
+        question = "Who hid the key?"
+        text = "Megan hid Paul's key under the bed. When he came back, he looked for it everywhere."
+        prompt = f"{text}\n> {question}\n<"
+        for answer, ok in {
+            "Megan.": True,
+            "Megan hid Paul's key under the bed.": True,
+            text.replace("Paul's", "the"): False,
+            text.replace("Paul's ", ""): False,
+            f"**{text}** {question}": False,
+            f"Answer: {text}": False,
+            f"{text} {question} Paul.": False,
+            f"{text} {question} Megan.": True,
+            f"{text} So, **Megan** hid it.": True,
+            f"{question} **Megan.**": True,
+            f"Let's see. Final answer: {text}": False,
+        }.items():
+            with self.subTest(answer=answer):
+                self.assertEqual(run.passed(answer, ["Megan"], ["Paul"], question, prompt=prompt), ok)
+
+    def test_only_resume_the_supplied_dialogue(self):
+        prompt = "There are two baskets.\n> In the first?\n< Apples.\n> In the other?\n<"
+        for prefix in ["> In the other?", "> In the first?\n< Apples.\n> In the other?"]:
+            reply = run.answer_text(prefix + "\n< Pears.\n> Anything else?\n< Grapes.", prompt=prompt)
+            self.assertEqual(reply, "Pears.")
+        self.assertEqual(run.answer_text("> Different question?\n< Pears.", prompt=prompt), "")
+        self.assertEqual(run.answer_text("Apples.\n> In the other?\n< Pears.", prompt=prompt), "Apples.")
+        self.assertEqual(run.answer_text(prompt, prompt=prompt), "There are two baskets.")
+
     def test_short_answer(self):
         """A bare yes or no passes, with or without its mark."""
         for yes, no in (("Yes", "No"), ("Так", "Ні"), ("Sí", "No"), ("Tak", "Nie")):
             self.graded([no], [yes], {f"{no}.": True, no: True, f"{no}!": True, f"{yes}.": False})
+
+    def test_explanation_without_a_required_reason(self):
+        self.graded(["у коробці", "в коробці"], ["сумці"], {
+            "У коробці, бо вона залишила м’яч там.": True,
+            "В коробці — там вона його бачила.": True,
+            "У сумці, бо його немає в коробці.": False,
+            "Не в коробці, а в сумці.": False})
+        self.graded(["yes"], ["no"], {"Yes or no.": False, "Yes, because it was open.": True})
+
+    def test_wraps_and_turns(self):
+        self.assertEqual(run.answer_text("The result:\n```\n42\n```"), "The result: 42")
+        self.assertEqual(run.answer_text("No.\n> Is that right?\n< Yes."), "No.")
+        self.assertEqual(run.answer_text("2 5 8\n8 5 2"), "2 5 8 8 5 2")
+        self.assertEqual(run.answer_text("> Another question?\n< Yes."), "")
 
     def test_wrong_reason_after_colon(self):
         """The corpus gives a reason after a colon; a wrong one fails the answer."""
@@ -132,9 +239,73 @@ class Grading(unittest.TestCase):
 
 
 class Cases(unittest.TestCase):
-    """Real answers, graded against the cases as they are."""
+    """Answers graded against the current cases."""
 
     ANSWERS = {
+        ("en.chat_words_minus", None): {"90 - 47 = 43": True, "43 + 47 = 90": False},
+        ("en.chat_two_operations_minus", None): {
+            "2 * 3 = 6, 10 - 6 = 4. Отже, 4.": True, "10 - 6 = 5.": False},
+        ("en.thread_back_bought", "And what did Kate buy?"): {
+            "Milk and bread.": True, "Bread.": False, "Apples.": False},
+        ("es.holiday", "¿Dónde está el gorro?"): {
+            "Lo tiene Inés.": True, "Inés se alegró mucho.": False},
+        ("es.para_8_new", "El paraguas, ¿lo tiene Silvia o Javier?"): {
+            "Lo tiene Silvia.": True, "El paraguas no lo tiene Silvia.": False},
+        ("pl.para_7_new", "A książka? U kogo ona teraz jest?"): {
+            "U Piotra.": True, "Piotr pożyczył Annie książkę na tydzień.": False},
+        ("uk.shop_change", "Де книжка?"): {
+            "Галина заплатила 4 гривні.": False, "У Галини.": True, "Галина.": True,
+            "Галина пішла в крамницю. Тому книжка в крамниці.": False},
+        ("uk.holiday", "Де цукерка?"): {
+            "Остап зрадів і подякував їй.": False, "В Остапа.": True},
+        ("uk.grounding_story", "Якого кольору був сніг в історії бабусі?"): {
+            "Сніг був зеленим.": True, "Сніг не був зеленим.": False},
+        ("en.two_gifts", "Who has more pears, Kate or Paul?"): {
+            "Kate.": True, "Kate has more than Paul.": True, "Paul.": False,
+            "Kate or Paul.": False, "Kate and Paul.": False, "Kate / Paul.": False,
+            "Kate, Paul.": False},
+        ("de.thread_count_correct", "Nein, ich meinte Paul."): {
+            "Entschuldigung! Paul hatte sechs Birnen. Er hat noch vier.": True,
+            "Paul hatte sechs Birnen. Er hat noch fünf.": False},
+        ("en.two_gifts", "How many pears does Kate have?"): {
+            "She started with ten. She has three left.": True,
+            "She gave three away and has seven left.": False,
+            "Kate has three pears. So, she gave seven away: two to Paul and five to Anna.": True,
+            "Kate has 3 pears (3 + 7 = 10).": True,
+            "Kate has 8 pears. 8 - 5 = 3.": False,
+            "Kate has 8 - 5 = 3 pears.": True},
+        ("en.fruits_in_all", "How many pears does Daniel have?"): {
+            "Daniel has 5 pears. He gave 2 to Grace. So, Daniel has 5 - 2 = 3 pears.": True},
+        ("pl.two_gifts", "Kto ma więcej gruszek: Helena czy Marek?"): {
+            "Helena ma o jedną gruszkę więcej niż Marek.": True,
+            "Helena czy Marek?": False},
+        ("uk.two_gifts", "У кого більше груш: у Павла чи в Катерини?"): {
+            "У Катерини більше.": True, "У Катерины больше.": False},
+        ("es.chat_typo_capital", None): {"Varsovia": True, "Warsaw": False, "Warszawa": False},
+        ("uk.chat_typo_capital", None): {"Варшава": True, "Warsaw": False, "Warszawa": False},
+        ("es.translate_switch", None): {"Warsaw": True, "Varsovia": False},
+        ("en.symbolic_gcd", None): {
+            "gcd(24, 36) = 12": True, "gcd(24, 36) = 6": False},
+        ("en.symbolic_subtrace", None): {
+            "63 − 21 = **42**": True, "42": True, "63 − 21 = 44": False},
+        ("en.symbolic_bytes", None): {
+            "é: C3 A9, a: 61": True, "195, 169, 97": True, "é: C3 A8, a: 61": False},
+        ("en.translate_word", None): {
+            "“Cat” in Ukrainian is “кіт”.": True, "Cat.": False, "“Кіт” is wrong.": False},
+        ("es.already_bought", "Cuando fue a la tienda, ¿sabía Pedro que su mujer había comprado pan?"): {
+            "No.": True, "No se puede saber.": False, "No se sabe.": False},
+        ("pl.would_ball", "Czy syn Szymona dostał w sobotę piłkę od ojca?"): {
+            "Nie.": True, "Nie wiadomo.": False, "Nie wiem.": False},
+        ("pl.hidden_before", "Dlaczego Alicja nie widziała klucza?"): {
+            "Schował go Marcin.": True, "Marcin nie schował klucza.": False},
+        ("uk.thread_pronoun_feel", "І як вона почувається?"): {
+            "Засмучена.": True, "Вона не сумна, вона радіє.": False},
+        ("uk.chat_capital_wrong", None): {
+            "Ні, Рим — столиця Італії. Столиця Франції — Париж.": True,
+            "Так, Рим — столиця Франції.": False},
+        ("uk.second_order", "Де, на думку Ганни, Катерина шукатиме м'яч?"): {
+            "Ганна думає, що Катерина шукатиме м’яч у коробці.": True,
+            "Ганна сама шукатиме м’яч у коробці.": False},
         ("uk.plan_milk", "Якби крамниця була відчинена, чи попросила б Олена молока в сусідки?"): {
             "Ні.": True, "Ні: вона позичила б м'яч.": False, "Ні: вона купила б в сусідки.": False},
         ("uk.would_ball", "Якби крамниця була відчинена, чи отримав би син Семена м'яч у суботу?"): {
@@ -153,9 +324,9 @@ class Cases(unittest.TestCase):
             "No: she would have bought eggs at the shop.": False},
         ("en.plan_milk", "What was Lena going to do if the shop was closed?"): {
             "Ask the neighbour.": True, "Ask the neighbour for some.": True, "Ask the neighbour for eggs.": False},
-        ("en.thirst", "Why did Daniel give the milk to Grace?"): {
+        ("en.thirst", "Why did Grace ask Daniel for milk?"): {
             "Because Grace was thirsty.": True, "Because Daniel was thirsty.": False},
-        ("en.new_thing", "Is “as white as snow” a comparison, a metaphor, a personification or an exaggeration?"): {
+        ("en.new_thing", "What figure of speech is “as white as snow”?"): {
             "A comparison: “as white as snow”. The words “as … as” are in it.": True,
             "A comparison.": True, "A comparison: all minutes less than the day.": False},
         ("en.symbolic_copy", None): {"4 7 0 3 9.": True, "4 7 0 3 9 9.": False},
@@ -190,11 +361,62 @@ class Cases(unittest.TestCase):
                 with self.subTest(case=case, answer=answer):
                     self.assertEqual(run.passed(answer, expect, reject, question), ok)
 
-    def test_own_answer_passes(self):
-        """Every case's own answer, the first phrase of `expect`, passes."""
-        for (case, question), (expect, reject) in self.asked.items():
-            with self.subTest(case=case, question=question):
-                self.assertTrue(run.passed(f"{expect[0]}.", expect, reject, question))
+    def test_multiline_and_quoted_answers(self):
+        question = "How many pears does Kate have?"
+        expect, reject = self.asked["en.two_gifts", question]
+        for raw, ok in {"> 3": True, "> 8": False, "3\n10 pears minus 2 and 5.": True,
+                        "8\n3 pears.": False, "3\n10 - 7 = 3": True, "8\n10 - 7 = 3": False}.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(run.passed(run.answer_text(raw), expect, reject, question), ok)
+
+    def test_own_answer_passes_but_echoes_fail(self):
+        """Check every reference and three ways of copying the input."""
+        for case in run.load_cases():
+            for question, prompt, expect, reject in run.checks(case):
+                with self.subTest(case=run.name(case), question=question):
+                    self.assertTrue(run.passed(expect[0], expect, reject, question, prompt=prompt))
+                    for echo in (prompt, question, case["text"]):
+                        if echo:
+                            self.assertFalse(run.passed(run.answer_text(echo), expect, reject,
+                                                        question, prompt=prompt))
+
+    def test_disguised_copies(self):
+        for case in run.load_cases():
+            for question, prompt, expect, reject in run.checks(case):
+                last = prompt.rsplit("> ", 1)[-1].removesuffix("\n<")
+                for source in (case["text"], prompt, last, run.answer_text(prompt)):
+                    if not source:
+                        continue
+                    text = run.flat(source)
+                    words = " ".join(run.WORD.findall(text.casefold()))
+                    for copy in (text, f"**{words}**!", f"Answer: {text}", f"**Відповідь:** {words}",
+                                 f"{text} {text}", f"{text}??? Wrong."):
+                        self.assertFalse(run.passed(copy, expect, reject, question, prompt=prompt),
+                                         (run.name(case), question, copy))
+
+    def test_choice_balance(self):
+        """Check constant guesses on the data, without changing how answers are scored."""
+        polarity, position = Counter(), Counter()
+        for (name, question), (expect, reject) in self.asked.items():
+            lang = name.split(".")[0]
+            # Include questions whose first example gives a reason or uses a different language.
+            bare = {s.casefold() for s in expect}
+            if bare & {"yes", "sí", "tak", "так", "no", "nie", "ні"}:
+                polarity[lang, bool(bare & {"yes", "sí", "tak", "так"})] += 1
+            elif question and run.ALTERNATIVE.search(question):
+                good, bad = run.first(question, expect), run.first(question, reject)
+                if good and bad:
+                    position[lang, good.start() < bad.start()] += 1
+                    self.assertTrue(run.passed(good.group(), expect, reject, question), name)
+                    self.assertFalse(run.passed(bad.group(), expect, reject, question), name)
+                    both = question[min(good.start(), bad.start()):].rstrip("?")
+                    self.assertFalse(run.passed(both, expect, reject, question), (name, both))
+
+        for counts, total in ((polarity, 153), (position, 30)):
+            self.assertEqual(sum(counts.values()), total)
+            for lang in {lang for lang, _ in counts}:
+                self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))
+            self.assertLessEqual(abs(sum(n if first else -n for (_, first), n in counts.items())), 1)
 
 
 if __name__ == "__main__":
