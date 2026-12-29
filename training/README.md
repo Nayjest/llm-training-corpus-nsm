@@ -794,6 +794,21 @@ Each seed's `thread` and bench:
 - **The rest rises with it.** Every 0.25.0 seed beats every 0.24.0 seed in the template. That is 9 questions more of 495, `chat` +4 of 120, and new wordings 31% → 34%. The text over the world goes 28% → 35% too, with no grounding record added. The likeliest cause is more chat to read: `followup` grows from 1200 to 2000 records a language, and three in ten chats get a topic more.
 - **The baseline's recipe costs bench.** On the same 0.24.0, L without instruction rows passed 243.7 in the template (the section above), and with them 228.3.
 
+### Longer conversations at L, second round
+
+The moves the first round did not teach (F43): a story asked again after two other topics, «А друга?» of the second of two things of one kind, and how many the other person has, asked bare or as a correction («А в Остапа?», «Ні, я про Данила.»). The records came in #494, released in 0.28.0. The bench cases came first, in #487: five more `thread` cases a language, and the fifteen in German and French.
+
+To measure the records apart from what main changed since, the test arm is a local build of 0.26.0 with #494 (`0.26.1`, not a release). Both arms are L with main's recipe of that day, on six languages and the Value + Gated Attention decoder. There are three seeds on 0.26.0 (`-l4base`) and two on the build (`-l4b`); the third seed's machine was too slow and was stopped. That cost about $2.5.
+
+| arm | bench, template (495) | `chat` (120) | `para_new` | `grounding` | `thread` (96) | the five new moves (20) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.26.0 | 230.0 (234, 227, 229) | 72.0 | 36% | 33% | 25.3 (30, 29, 17) | 2.3 (1, 3, 3) |
+| 0.26.1 | 232.0 (235, 229) | 71.0 | 33% | 38% | 33.0 (32, 34) | 3.0 (5, 1) |
+
+- **The new moves do not move.** In uk, en, es and pl, all seeds together, the five moves pass 7 of 60 before and 6 of 40 after. Asked bare («А в Остапа?»), how many the other person has is 0 before and 0 after. The likeliest cause is how rare the moves are. Of the 83,222 Ukrainian train records, 172 ask how many of the other person, 47 say «А друга?», and 68 chats ask a story again at the end. The first round's corrections were in about 800 records a language.
+- **The thread probe rises, but not on them.** It goes from 25.3 to 33.0 of 96, with two seeds against three and a baseline spread of 17–30. The gain is in moves the first round already showed: a correction of how many (1 of 12 → 4 of 8), «А друга?» of a book (5 of 12 → 7 of 8), and the German and French cases (8.3 → 12.5 of 32).
+- **The rest holds.** The bench is level, 230.0 and 232.0.
+
 ### Book vocabulary at L
 
 Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add about 2,400 senses of the training books a language, each defined through simpler words, and the `vocabulary` records. The share of the books' word tokens the train text has rises by 5.6–9.9 points, and the corpus by 6–7% in words. [`cloud-size-l.yml`](cloud-size-l.yml) trained `qwen3-l-c-e10` as it stood after #480 (Value + Gated Attention, the instruction rows and the short refinement; four languages, before #486) at three seeds on 0.25.0 and on 0.26.0, from the same training code and bench (`f2b77be4`). Runs took 43–53 minutes on an RTX 3090; both launches cost $1.35. One 0.26.0 machine trained its seed but could not send it home, so 0.26.0 has two seeds. The bench was asked in the template on the CPU, as for F42.
@@ -1338,4 +1353,9 @@ training.report` draws them all again.
 | [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s0/) | 36.3M | 0.25.0 | 49 | 0.292 | 67.5% | 64.1% | 243/495 |
 | [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s1/) | 36.3M | 0.25.0 | 50 | 0.292 | 67.9% | 64.6% | 236/495 |
 | [2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5_d0.25.0_s2/) | 36.3M | 0.25.0 | 43 | 0.291 | 68.4% | 63.4% | 233/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s0/) | 36.3M | 0.26.0 | 71 | 0.300 | 54.9% | 53.0% | 234/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s1](runs/2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s1/) | 36.3M | 0.26.0 | 203 | 0.305 | 55.1% | 52.9% | 227/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5-l4base_d0.26.0_s2/) | 36.3M | 0.26.0 | 109 | 0.295 | 58.3% | 55.8% | 229/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5-l4b_d0.26.1_s0](runs/2026-12-28_qwen3-l-c-e10-instructions0.5-l4b_d0.26.1_s0/) | 36.3M | 0.26.1 | 75 | 0.300 | 55.7% | 53.2% | 235/495 |
+| [2026-12-28_qwen3-l-c-e10-instructions0.5-l4b_d0.26.1_s2](runs/2026-12-28_qwen3-l-c-e10-instructions0.5-l4b_d0.26.1_s2/) | 36.3M | 0.26.1 | 76 | 0.294 | 57.3% | 53.7% | 229/495 |
 <!-- runs:end -->
