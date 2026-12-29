@@ -237,6 +237,19 @@ def _list(found: str | list[str]) -> list[str]:
     return [found] if isinstance(found, str) else list(found)
 
 
+# what the steps give, said with no word of any language: «⇒ 42.» It is one
+# of the closers of every language (`closers`), so a sum asked in digits
+# alone, whose language nothing tells, is closed alike in all of them
+NEUTRAL = "⇒ {n}."
+
+
+def closers(lang: Language) -> list[str]:
+    """What a sum's steps close with: the language's `digits.so`
+    («Отже, {n}.», «Відповідь: {n}.»), then `NEUTRAL`."""
+    so = lang.arithmetic["digits"]["so"]
+    return [*([so] if isinstance(so, str) else so), NEUTRAL]
+
+
 def _variant(found: str | list[str], n: int) -> str:
     return found if isinstance(found, str) else found[n % len(found)]
 
@@ -262,7 +275,7 @@ def render_written(lang: Language, w: Written) -> str:
     answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
               if s.op == "parity" else str(s.result))
     if chain(s, w.way):
-        so = lang.fill(_variant(g["so"], w.ask).format(n=HOLE)).replace(HOLE, answer)
+        so = lang.fill(_variant(closers(lang), w.ask).format(n=HOLE)).replace(HOLE, answer)
         return f"> {question}\n< {said_steps(lang, w)}. {so}"
     return f"> {question}\n< {capitalized(answer)}."
 
@@ -380,7 +393,7 @@ def render_mixed(lang: Language, m: Mixed) -> str:
     then the number they give («Отже, 6.»)."""
     expr, gap = mixed_expression(lang, m)
     steps = ", ".join(f"{x} {sign} {y} = {z}" for x, sign, y, z in mixed_steps(lang, m))
-    so = lang.fill(_variant(lang.arithmetic["digits"]["so"], m.ask).format(n=HOLE)).replace(HOLE, str(m.result))
+    so = lang.fill(_variant(closers(lang), m.ask).format(n=HOLE)).replace(HOLE, str(m.result))
     return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {steps}. {so}"
 
 
@@ -469,7 +482,7 @@ def said_in_words(lang: Language, s: Sum) -> str:
     g = lang.arithmetic["steps"]
     steps = ", ".join(g["step"].format(x=number(lang, x), op=g[op], y=number(lang, y), z=number(lang, z))
                       for x, op, y, z in chain(s, word_way(s)))
-    so = _variant(lang.arithmetic["digits"]["so"], s.a + s.b)
+    so = _variant(closers(lang), s.a + s.b)
     return f"{capitalized(lang.fill(steps))}. {lang.fill(so.format(n=HOLE)).replace(HOLE, number(lang, s.result))}"
 
 

@@ -1333,8 +1333,7 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
                          .replace(re.escape("{y}"), "(.+?)").replace(re.escape("{z}"), "(.+)")
                          .replace(re.escape("{op}"), "(" + "|".join(re.escape(g.get(o, o)) for o in ("add", "sub")) + ")"))
     by_word = {g.get("add"): "add", g.get("sub"): "sub"}
-    so_said = lang.arithmetic["digits"]["so"]
-    so_said = [so_said] if isinstance(so_said, str) else list(so_said)
+    so_said = arithmetic.closers(lang)
 
     def worked(said: str, expected: int) -> bool:
         """Steps in words, each worked out again, the last giving what `so` says."""
@@ -1434,7 +1433,7 @@ def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
             found.append(f"arithmetic in digits: an answer the numbers do not give: «{text}»")
         elif answer != f"{capitalized(expected)}.":
             says = {lang.fill(v.format(n=arithmetic.HOLE)).replace(arithmetic.HOLE, expected)
-                    for v in variants(g["so"])}
+                    for v in arithmetic.closers(lang)}
             worked, _, so = answer.partition(". ")
             steps = worked.split(", ")
             done = [step_at.fullmatch(step) for step in steps]
@@ -1478,7 +1477,7 @@ def mixed_sums(lang: Language) -> list[str]:
                          == int(d.group(4)) for d in done)
                  and ops[done[0].group(2)] in first and int(done[1].group(4)) == value
                  and so in {lang.fill(v.format(n=arithmetic.HOLE)).replace(arithmetic.HOLE, str(value))
-                            for v in ([g["so"]] if isinstance(g["so"], str) else g["so"])})
+                            for v in arithmetic.closers(lang)})
         if (asked[2:] not in {arithmetic.said_frame(lang, f, expr, gap) for f in arithmetic.asks(lang)}
                 or python.count("*") != 1 or not (python.count("+") + python.count("-")) == 1
                 or not right):

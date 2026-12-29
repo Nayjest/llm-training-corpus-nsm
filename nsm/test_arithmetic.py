@@ -73,8 +73,9 @@ class Written(unittest.TestCase):
         for w in self.written:
             steps = arithmetic.chain(w.sum, w.way)
             answer = arithmetic.render_written(lang, w).split("\n")[1]
-            self.assertEqual(bool(steps), w.sum.op in ("add", "sub") and "Отже" in answer
-                             or any(v in answer for v in ("Відповідь", "Виходить")), answer)
+            closed = any(answer.endswith(" " + c.format(n=w.sum.result))
+                         for c in arithmetic.closers(lang))
+            self.assertEqual(bool(steps), w.sum.op in ("add", "sub") and closed, answer)
             for x, op, y, z in steps:
                 self.assertEqual(x + y if op == "add" else x - y, z)
             if steps:
