@@ -1,5 +1,11 @@
 # Four ways to change contextual information in vg1
 
+**Retain vg1 for S, M and L.** It won 11 of the 12 matched comparisons
+on the [977-check benchmark](RESULTS.md). Partial RoPE trained 4.7%
+faster on average but lost at each size. Bigram memory gained three
+checks on L and lost 35 on S and 25 on M. The two ways of halving the
+KV cache lost at all sizes. One seed gives a screening result.
+
 The [launch revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/6cea6e662065f558a484f6d96c442b0597270f93)
 pins 0.32.0, the production mixed book schedule with one required complete
 pass, and the six-language C recipe. The control is the production vg1
@@ -71,6 +77,10 @@ after the first 100 steps. Treat a single seed as screening evidence.
 ## Reproduction
 
 Run these commands from the archive root with the training dependencies.
+The score audit reads the archived answers directly. For the input
+replay, use the same local dataset, books and split-digit chat tokenizer
+as the six-language C recipe. The checksums are in [replay.json](replay.json)
+and the [run configuration](results/0/s/base/metrics.json).
 
 ```sh
 python -m experiments.context_mix.test_layers -v

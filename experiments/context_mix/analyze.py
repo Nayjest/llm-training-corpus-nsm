@@ -87,6 +87,8 @@ def read(folder, size, seed, arm, items, cases):
     rows = [book_bench.response(suite.pop((lang, idx, gold)), gold, reply, ended)
             for lang, idx, gold, reply, ended in replies]
     require(not suite and book_bench.totals(rows) == r["book_cognition_v2"], "book scores")
+    r["letters"] = [sum(x["format_ok"] and x["choice"] == c for x in rows) for c in "AB"]
+    require(sum(r["letters"]) == r["book_cognition_v2"]["format_ok"], "book format")
     return r
 
 
@@ -242,7 +244,19 @@ def report(runs, cost):
                   "non-padding targets. Wall time includes compilation, packing, validation, chat",
                   "and generation. It excludes shared setup. Compilation caches can persist between",
                   "arms. Peak memory is the maximum allocated by PyTorch during text training.", "",
-                  "## All paired comparisons", "",
+                  "### Timing variation", "",
+                  "Seconds for a window of 100 text updates, excluding the first window and the",
+                  "short final window. Percentiles use the observed value at floor(p × count).",
+                  "These windows come from the same run. Device load can vary between runs.", "",
+                  "| Size | Decoder | Full windows | P10 seconds | P50 seconds | P90 seconds |",
+                  "|---|---|---:|---:|---:|---:|"])
+    for s in SIZES:
+        for a in ARMS:
+            windows = runs[s, 0, a]["epochs"][0]["windows"][1:-1]
+            times = sorted(w["seconds"] for w in windows)
+            qs = " | ".join(f"{times[int(p*len(times))]:.3f}" for p in (.1, .5, .9))
+            lines.append(f"| {s.upper()} | {LABELS[a]} | {len(times)} | {qs} |")
+    lines.extend(["", "## All paired comparisons", "",
                   "| Size | Seed | Order | Decoder | Passed / 977 | Change | Valid before chat | Valid after chat | Probe after chat | Warm targets/s | Warm vs base | Wall seconds |",
                   "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"])
     for s in SIZES:
@@ -284,14 +298,19 @@ def report(runs, cost):
         require(all((b["questions"], b["pairs"]) == (270, 96) for b in book), "book counts")
         keys = ["format_ok", "content_ok", "strict_ok", "both_content", "both_strict", "joint_content", "joint_strict"]
         lines.append(f"| {LABELS[a]} | " + " | ".join(f"{mean(b[k] for b in book):.2f}" for k in keys) + " |")
-    lines.extend(["", "### Strict book scores by size", "",
-                  "| Size | Decoder | Strict / 540 | Both orders / 270 | Joint / 96 |",
-                  "|---|---|---:|---:|---:|"])
+    lines.extend(["", "### Book scores and choice of letter by size", "",
+                  "Same letter counts questions where both orders produced the same valid",
+                  "letter even though the correct letter changed. A model always answering A",
+                  "can pass 270 of 540 prompts while failing every two-order check.",
+                  "A low same-letter count can also result from poorly formatted replies.", "",
+                  "| Size | Decoder | Valid A / 540 | Valid B / 540 | Strict / 540 | Same letter / 270 | Both orders, strict / 270 | Joint, content / 96 | Joint, strict / 96 |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|"])
     for s in SIZES:
         for a in ARMS:
             b = runs[s, 0, a]["book_cognition_v2"]
-            lines.append(f"| {s.upper()} | {LABELS[a]} | {b['strict_ok']} | {b['both_strict']} | "
-                         f"{b['joint_strict']} |")
+            first, second = runs[s, 0, a]["letters"]
+            lines.append(f"| {s.upper()} | {LABELS[a]} | {first} | {second} | {b['strict_ok']} | "
+                         f"{b['same_letter']} | {b['both_strict']} | {b['joint_content']} | {b['joint_strict']} |")
     lines.extend(["", "## Input audit", "",
                   "| Seed | Text steps | Text targets | Chat steps | Chat targets | Instruction records | Packed SHA-256 |",
                   "|---:|---:|---:|---:|---:|---:|---|"])
