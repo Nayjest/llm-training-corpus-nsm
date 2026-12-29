@@ -21,6 +21,7 @@ needs PyTorch. The scoring commands can run without a GPU.
 
 ```sh
 python -m experiments.decoder033.test_layers -v
+python -m experiments.decoder033.footprint
 python -m experiments.decoder033.audit --partial
 ```
 
@@ -37,6 +38,20 @@ model. They were tested for parameter count, causal masking, gradient
 flow, left padding, graph capture and cached versus uncached generation.
 These tests establish implementation behavior only. None of these
 additional arms was included in the three paid GEGLU runs.
+
+The [CPU footprint check](footprint.json) used two 512-token rows
+packed from the 0.33.0 release with the production tokenizer. Each
+variant at each size ran the text loss and backward pass, with no
+optimizer updates. The extra prediction head saw 971 auxiliary targets
+alongside 1,009 ordinary targets. The cache columns count the underlying
+BF16 key and value storage after a 511-token prefill and one cached
+token, with one sequence. They do not measure total memory or latency.
+
+| Size | Parameters in each arm | Standard KV cache | Repeated middle pair |
+|---|---:|---:|---:|
+| S | 8,914,183 | 4 MiB | 5 MiB |
+| M | 17,299,847 | 6 MiB | 7.5 MiB |
+| L | 36,310,793 | 10 MiB | 12 MiB |
 
 - **Partial RoPE at 50% and 75%** rotates 32 or 48 of the 64 head
   channels. Both retain frequencies across the original range.
