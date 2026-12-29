@@ -585,6 +585,14 @@ def type_table(stats: dict) -> str:
 
 
 def dataset_readme(stats: dict) -> str:
+    books = ""
+    if "book_supplement" in stats:
+        books = """
+The book mix also uses the [constitutional texts](../civilization_books/CONSTITUTIONS.md).
+`book_supplement` pins the extra training index by path and SHA-256.
+The six generated language folders and the held-out books are independent
+of this addition.
+"""
     return f"""# Datasets
 
 Version **{stats['version']}**. What each version changed is in
@@ -613,7 +621,7 @@ Per language, in `<lang>/`:
 (scenes drawn → unique stories) for each language, the version, and the
 sha256 of every file of the language folders (`sha256`), so a model
 trained on these files can say which bytes it read.
-
+{books}
 ```python
 from pathlib import Path
 records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\\n\\n")
@@ -656,6 +664,18 @@ def update_page(stats: dict) -> None:
     write_text(PAGE, text)
 
 
+def write_metadata(stats: dict) -> None:
+    """Pin all inputs selected by this release, including optional book text."""
+    stats["sha256"] = version.checksums(stats["languages"], OUT)
+    if version.parts(stats["version"]) >= (0, 29, 0):
+        manifest = "quality/constitutions.jsonl"
+        content = (REPO / "civilization_books" / manifest).read_bytes()
+        stats["book_supplement"] = {"manifest": manifest, "sha256": hashlib.sha256(content).hexdigest()}
+    write_text(OUT / "stats.json", json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
+    write_text(OUT / "README.md", dataset_readme(stats))
+    update_page(stats)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -691,10 +711,7 @@ def main() -> None:
             s = stats["languages"][code]
             print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
                   f"{total(s, 'chars'):,} chars", flush=True)
-    stats["sha256"] = version.checksums(stats["languages"], OUT)
-    write_text(stats_path, json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
-    write_text(OUT / "README.md", dataset_readme(stats))
-    update_page(stats)
+    write_metadata(stats)
     print(f"→ {OUT}")
 
 

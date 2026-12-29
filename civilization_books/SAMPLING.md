@@ -1,6 +1,15 @@
 # Sampling and text integrity
 
-## Current revision
+## Constitutional texts in dataset 0.29.0
+
+The [sampling table](quality/sampling.tsv) adds five 950-character
+windows per text for the 76 training and three study editions in the
+[supplement](CONSTITUTIONS.md). In document ID order, each start is
+drawn with replacement using Python `random.Random(2900)` and
+`randint(0, characters - 950)`. These offsets support review. The
+checks and manual readings reported below cover the base collection.
+
+## Base collection
 
 The [sampling table](quality/sampling.tsv) covers all 454 texts across
 the five manifests. The SHA-256 digest is over the bytes of each LF file.
