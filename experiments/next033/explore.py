@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from training import bench, common
 from .concept_delta import operations
+from . import fresh
 from .report import ARMS, BASE, HERE, RESULTS, SIZES, audit, decision, previous
 
 
@@ -27,6 +28,21 @@ def payload():
             group[a] = {key: [[row[0], k in r[hits]] for k, row in enumerate(raw[key])]
                         for key, hits in (("chat", "passed"), ("concepts", "concept_hits"))}
             group[a].update(seconds=r['train_seconds'], gpu=r['gpu'])
+    data["fresh"] = []
+    mod, updated, control = fresh.suite()
+    for item in updated:
+        data["fresh"].append([item["lang"],item["skill"],item["prompt"]])
+    for (s, a) in runs:
+        file = fresh.V2/s/(a+".json")
+        if not file.exists():
+            continue
+        r = common.read_json(file)
+        if r["weight_hash"] != runs[s,a]["weights_sha256"] or r["suite"] != control:
+            raise ValueError(f"{s}/{a} benchmark 2.0.0 mismatch")
+        scored = mod.score(updated, r["answers"], r["ended"])
+        if mod.totals(scored) != r["scores"] or len(scored) != len(updated):
+            raise ValueError(f"{s}/{a} benchmark 2.0.0 score mismatch")
+        data["models"][s][a]["fresh"] = [[text,x["passed"]] for text,x in zip(r["answers"],scored,strict=True)]
     return data
 
 

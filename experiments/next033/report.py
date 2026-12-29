@@ -104,7 +104,7 @@ def report(runs):
              "prompts with equal weight for S, M and L. The reference wins a tie.",
              "Each cell uses one final checkpoint after ten epochs and chat, seed 0.",
              "The concept test, book tests and timing are separate diagnostics.",
-             "", "## General chat", "", table(runs,"correct",977), "",
+             "", "## General chat on benchmark 1.0.0", "", table(runs,"correct",977), "",
              "## Concept recall", "", table(runs,"concepts",882), "",
              "## Answers that changed", "",
              "Gains and losses count individual questions relative to vg2. New wording",
@@ -165,10 +165,13 @@ def report(runs):
         lines.append(f"| {s.upper()} | {NAMES[a]} | {r['parameters']:,} | {r['gpu']} | {t} | {delta:+.1f}% | {r['targets_per_second']:,} |")
     if (RESULTS/"speed.json").exists():
         timing=common.read_json(RESULTS/"speed.json")
-        lines+=["","## Paired feed-forward timings","",f"One {timing['gpu']} for all variants. Negative times indicate a reduction",
+        lines+=["","## Paired feed-forward timings","",f"One {timing['gpu']} for all variants. Negative percentages indicate a reduction",
                 "relative to compiled exact GEGLU. Each timing includes forward and backward",
                 "for one FFN block. Attention, optimizer steps and the rest of the model are excluded.",
                 "",speed_table(timing),"","See [method](SPEED.md) and [rounds](results/speed.json)."]
+    if all((HERE/"benchmark2"/s/(a+".json")).is_file() for a in (BASE,*ARMS) for s in SIZES):
+        from .fresh import section
+        lines += ["", *section()]
     lines += ["", "## Audit", "",
               "Within each size, input file, rotation, book schedule, tokenizer and training trace",
               "hashes matched the control. The trace covers step, target count, learning rate",

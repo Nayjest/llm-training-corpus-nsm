@@ -1,0 +1,131 @@
+{
+ "arm": "rope75",
+ "size": "s",
+ "run": "2026-12-29_qwen3-s-c-e10-mixed-full1-q0.5-inplace0.5-vg2-rope75x033_d0.33.0_s0",
+ "release": "0.33.0",
+ "commit": "ddc7d3d65348ef2e154eed569971084f5289270a",
+ "seed": 0,
+ "steps": 29784,
+ "chat_steps": 1489,
+ "targets": 434965908,
+ "activation": "gelu",
+ "parameters": 8914183,
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "torch": "2.13.0+cu130",
+ "transformers": "5.14.1",
+ "train_seconds": 1560,
+ "targets_per_second": 278812,
+ "config": {
+  "model": {
+   "arch": "value_gated",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true,
+   "backend": "packed"
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   }
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "early_lr_boost": 0.2,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05,
+   "instruction_rate": 0.5,
+   "instruction_rows": 768
+  },
+  "books": {
+   "enabled": true,
+   "schedule": "mixed",
+   "share": 0.05,
+   "fixed_rows": true,
+   "manifest": "quality/training.jsonl",
+   "held_manifest": "quality/held.jsonl",
+   "reading_index": "quality/reading.jsonl",
+   "max_passes": 2,
+   "max_work_share": 0.05,
+   "min_tokens": 64,
+   "question_chars": 300,
+   "chat_questions": 0.0,
+   "question_share": 0.5,
+   "min_passes": 1,
+   "supplement": [
+    {
+     "manifest": "quality/constitutions.jsonl",
+     "sha256": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e"
+    },
+    {
+     "manifest": "quality/readings.jsonl",
+     "sha256": "22ead7d19376ace3f95fee54cec33f881f2699248b21536ce329e36dea1de42a"
+    }
+   ]
+  }
+ },
+ "dataset_hash": "ffd76944c3f00758344d6ec6cbabc2045d8f61a6efbfa16d2551aa4d22a19670",
+ "input_files": "5f48f02755eff16cce589e644a00eb940cc6d3ca1a9c76be352720546e6050af",
+ "rotation": "d950e7251ce1ce29b39db0a73f1753f916e2c47768bad4c273642d5eb263e7a0",
+ "books": "efa2fe36c5960f9532cc4df485f3119531d9b8dfbcd46a432b048fbe789393db",
+ "training_log": "684714889602d4150fdad9ba51a8109ed3ae408207999eee406e595fb6a525e1",
+ "weights_sha256": "76702b25d2f81408a70ca07a8573b2d98c033eeed0772a34b6f16ee91d7b96d6",
+ "tokenizer": "d0d1a98212597dca2dc5ad52a78b24bd0bbfc538721c1537b79e3509409cc896",
+ "prompts": "f7ae723219c5e0c0f9e90cbb16e8c7427435757fb06ba72fe4a9c3522a3b70a9",
+ "correct": 353,
+ "concepts": 162,
+ "book_scores": {
+  "prompts": 540,
+  "format_ok": 536,
+  "recognized": 536,
+  "text_right": 0,
+  "forms": {
+   "letter": 536,
+   "other": 4
+  },
+  "questions": 270,
+  "pairs": 96,
+  "same_letter": 249,
+  "pair_orders": 192,
+  "switched_content": 3,
+  "content_ok": 267,
+  "both_content": 8,
+  "joint_content": 0,
+  "strict_ok": 267,
+  "both_strict": 8,
+  "joint_strict": 0
+ },
+ "chat_valid": 0.7572739822195821,
+ "chat_probe": 0.7002099098668505
+}

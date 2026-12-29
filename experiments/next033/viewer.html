@@ -21,14 +21,16 @@ article .grid{margin:12px 0 0;gap:10px}.answer{padding:13px 15px;border-radius:8
 <small>0.33.0 · 10 епох · seed 0 · фінальні моделі після чату</small>
 <h1>Чотири варіанти архітектури на базі vg2</h1>
 <p id="decision"></p>
-<div class="grid"><section><h2>Загальний чат-тест · 977 питань</h2><table id="general"></table></section>
+<div class="grid"><section><h2>Чат 1.0.0 · 977 питань · GPU</h2><table id="general"></table></section>
 <section><h2>Нові питання про поняття · 882 питання</h2><table id="concept"></table></section></div>
-<section style="margin-bottom:20px"><h2>Тривалість навчання · хвилини та секунди</h2><table id="timing"></table>
-<small>Окремі орендовані GPU могли відрізнятися за швидкістю. Враховано текст і чат без пауз на оцінювання та збереження.</small></section>
+<div class="grid"><section><h2>Чат 2.0.0 · 977 питань · CPU</h2><table id="newbench"></table>
+<small>Оновлено деякі запити й правила оцінювання. Цей тест є додатковим. Усі відповіді для нього згенеровано заново.</small></section>
+<section><h2>Тривалість навчання · хв і с</h2><table id="timing"></table>
+<small>Окремі орендовані GPU могли відрізнятися за швидкістю. Враховано текст і чат без пауз на оцінювання та збереження.</small></section></div>
 <section><h2>Порівняння відповідей</h2>
 <div class="controls">
 <label>Варіант<select id="arm"></select></label>
-<label>Тест<select id="task"><option value="chat">Чат</option><option value="concepts">Поняття</option></select></label>
+<label>Тест<select id="task"><option value="chat">Чат 1.0.0</option><option value="fresh">Чат 2.0.0</option><option value="concepts">Поняття</option></select></label>
 <label>Розмір<select id="size"><option value="s">S</option><option value="m">M</option><option value="l">L</option></select></label>
 <label>Результат<select id="outcome"><option value="diff">Різні оцінки</option><option value="win">Лише кандидат</option><option value="lost">Лише vg2</option><option value="both">Обидві пройшли</option><option value="neither">Обидві не пройшли</option><option value="all">Усі відповіді</option></select></label>
 <label>Мова<select id="lang"></select></label><label>Група<select id="skill"></select></label>
@@ -64,7 +66,7 @@ function summary(target,kind){
   let sum=0;
   if(arm!=='vg2')line.onclick=()=>{el('arm').value=arm;update()};
   for(let size of sizes){
-   let m=D.models[size][arm];if(!m){add(line,'td','—');sum=NaN;continue;}
+   let m=D.models[size][arm];if(!m||(!timing&&!m[kind])){add(line,'td','—');sum=NaN;continue;}
    if(timing){add(line,'td',Math.floor(m.seconds/60)+':'+String(m.seconds%60).padStart(2,'0')).title=m.gpu;continue;}
    let n=m[kind].filter(x=>x[1]).length;sum+=n;add(line,'td',n);
   }
@@ -75,8 +77,8 @@ function summary(target,kind){
   add(line,'td',Number.isFinite(d)&&arm!=='vg2'?(d>0?'+':'')+fmt(d):'—',d>0?'good':d<0?'bad':'');
  }
 }
-el('decision').textContent=(D.winner?'Найвище середнє у загальному чаті — '+D.winner.split(', ').map(a=>names[a]).join(', ')+'. ':'Порівняння ще триває. ')+'Зміна показана відносно vg2. Виберіть варіант у таблиці для порівняння відповідей.';
-function update(){summary('general','chat'); summary('concept','concepts');summary('timing','time');page=0;render();}
+el('decision').textContent=(D.winner?'Найвище середнє у чаті 1.0.0 — '+D.winner.split(', ').map(a=>names[a]).join(', ')+'. ':'Порівняння ще триває. ')+'Зміна показана відносно vg2. Виберіть варіант у таблиці для порівняння відповідей.';
+function update(){summary('general','chat');summary('newbench','fresh'); summary('concept','concepts');summary('timing','time');page=0;render();}
 let page=0,limit=15;
 function options(id,index){
  const node=el(id),prev=node.value;node.replaceChildren();add(node,'option','Усі').value='';
@@ -86,6 +88,8 @@ function options(id,index){
 function render(){
  let [t,s,w,l,c,q]=['task','size','outcome','lang','skill','search'].map(id=>el(id).value);
  let name=el("arm").value,first=D.models[s].vg2,second=D.models[s][name];let list=el('items');list.replaceChildren();
+ if(!first[t]){el('counts').textContent='Очікуємо результат vg2';el('prev').disabled=true;el('next').disabled=true;return}
+ if(!second?.[t])second=null;
  let rows=[];let gains=0,losses=0;
  for(let [i,[lang,category,prompt,gold]] of D[t].entries()){
   const a=first[t][i],b=second?.[t][i];

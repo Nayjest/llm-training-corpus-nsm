@@ -5,7 +5,7 @@ from 0.33.0. Train one new model on each of S, M and L per candidate,
 seed 0, ten text epochs followed by chat. Use the same parameter counts,
 book coverage, text targets and learning rate schedule. Look at final
 checkpoints only. Pick the highest mean of the three chat counts on
-977 questions if it exceeds the vg2 mean, retaining the control on a tie.
+977 questions in benchmark 1.0.0 if it exceeds the vg2 mean, retaining the control on a tie.
 Keep concepts (882), book cognition, per-skill differences and elapsed
 training time separate. No per-size switches or additional seeds.
 
@@ -46,4 +46,25 @@ view leaves a candidate's mean blank until all three sizes are present.
 ```sh
 python -m experiments.next033.report --partial
 python -m experiments.next033.explore training/checkpoints/next033.html
+```
+
+## Check on benchmark 2.0.0
+
+Benchmark 2.0.0 was released after the jobs began. The [pinned release](https://github.com/Nayjest/llm-training-corpus-nsm/tree/3b18ff04c6b1a0c9b820a8f496057fd6a462a9b4/bench)
+contains 977 checks with changes to both prompts and grading.
+We regenerated every answer from the final weights in FP32 on CPU,
+including all three controls. We used the same tokenizer and chat
+template, greedy decoding, batch size 32, at most 200 new tokens,
+and the same first-line stop as the local chat benchmark. This
+additional comparison keeps both versions separate. It cannot
+isolate the effect of grading changes from precision and prompt changes.
+
+With the release commit available in local Git, run the first command
+to re-score saved replies. The second regenerates missing replies with
+candidate checkpoints in this worktree and the separate vg2 controls
+in the named worktree.
+
+```sh
+python -m experiments.next033.fresh
+python -m experiments.next033.fresh --controls VG2_ROOT
 ```
