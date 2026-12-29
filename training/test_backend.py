@@ -13,6 +13,11 @@ from training.cloud import agent, config
 class BackendTests(unittest.TestCase):
     def test_existing_recipes_and_cloud_commands(self):
         widths = set()
+        supplement = common.stats().get("book_supplement")
+        variants = {
+            "qwen3-s-books-prose": (0, 0, ""),
+            "qwen3-s-books-chatq": (0, .25, "-chatq0.25"),
+        }
         for path in (common.HERE / "configs").glob("qwen3-*.toml"):
             with self.subTest(path=path):
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -21,8 +26,14 @@ class BackendTests(unittest.TestCase):
                 default, = config.expand([row])
                 books = common.book_config(cfg)
                 self.assertTrue(books["enabled"] and books["fixed_rows"])
-                self.assertEqual((books["share"], books["question_share"]), (.05, .5))
-                self.assertIn("-mixed-q0.5-inplace0.5", default["name"])
+                questions, chat, suffix = variants.get(path.stem, (.5, 0, "-q0.5"))
+                self.assertEqual((books["share"], books["question_share"], books["chat_questions"]),
+                                 (.05, questions, chat))
+                self.assertIn(f"-mixed{suffix}-inplace0.5", default["name"])
+                self.assertEqual(books.get("supplement"), supplement)
+                with patch.object(common, "stats", return_value={"version": "0.28.0"}):
+                    self.assertEqual(common.book_config(cfg), {k: v for k, v in books.items() if k != "supplement"})
+                    self.assertEqual(common.run_name(cfg), default["name"])
                 bare, = config.expand([dict(row, no_books=True, instruction_rate=0)])
                 bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
                 self.assertEqual(bare["name"], cfg["name"] + "-vg1")         # the decoder and its version
