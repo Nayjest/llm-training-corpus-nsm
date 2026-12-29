@@ -230,3 +230,63 @@ What it changes:
 
 It is the owner's call on the answer format. It is also worth the pilot first: if the
 weight alone teaches a family, the written step adds length for nothing.
+
+## 6. A decision weight without the spikes (a proposal, not launched)
+
+The pilot's weighted arms clip almost every step:
+
+| arm | median gradient norm | 90th percentile | decision share of the loss |
+|---|---:|---:|---:|
+| T0 | 0.36 | 0.41 | – |
+| D, λ = 1000 | 1.6 | 7.4 | 12.6–17.6% |
+| SD, λ = 1000 | 1.9 | 7.3 | 10.5–16.2% |
+
+The clip is 1.0. A decision token comes once in about nine rows, so a batch holds
+about three, and ×1000 on them makes a gradient about four times the rest of the text's
+(√(1.6² − 0.36²) ≈ 1.56 against 0.36). Clipping then shrinks the text's update to a
+fraction, and the spikes also raise Adam's second moments, so the text learns slower
+even between them. In FAGI the same share came from a decision token in every contrast
+record, where many tokens average out.
+
+So what should be matched is the decision term's share of the **gradient**, not of the
+loss: at 13% of the loss it is about 80% of the gradient here.
+
+The pilot's T0 runs serve every fix arm: they are deterministic (the repeat's final
+weights are bit-identical to seed 0's), so a fix arm trains only itself at seeds 0–2.
+That holds while a fix leaves T0's code path as it is, which a short T0 smoke checks by
+its weights' hash (about $0.02). An arm-seed takes about 1 h on an RTX 3090 at about
+$0.21/h.
+
+| candidate | removes the spikes? | code | time × T0 | price, 3 seeds of D (and SD) |
+|---|---|---|---:|---:|
+| 1. λ per batch, a fixed share | no | ~20 lines | 1.0 | $0.65 ($1.30) |
+| 2. the decision term clipped apart | yes | ~80 lines and tests | ~1.15 | $0.75 ($1.50) |
+| 3. a lower λ, set by the gradient | mostly | none (configs) | 1.0 | $0.70 ($1.35) with calibration |
+
+1. **A fixed share per batch.** The loss is (1 − s)·(text mean) + s·(decision mean),
+   s = 0.13. It removes the change from batch to batch (a batch holds 0–8 decision
+   tokens), not the size: the decision gradient stays about four times the text's, so
+   it should clip as λ = 1000 does. Not worth a run.
+2. **The decision term clipped apart.** The rows holding a decision token (about 3 of
+   32) go through the model a second time for the decision loss alone. That gradient
+   is clipped to r times the text gradient's norm and added. It costs one small extra
+   forward and backward, about +15% time, rather than a second full backward (+60%).
+   r sets the gradient share exactly, say r = 0.3. FAGI found its gradient-level
+   methods dominated by the data-level ones, which is a prior against this; it is
+   the exact control if candidate 3 still spikes.
+3. **A lower λ, set by the gradient.** The decision part of the norm grows with λ: about
+   1.56 at 1000, so about 0.36 (T0's whole norm) at λ ≈ 230. Its 90th percentile, about
+   7.3 at 1000, stays under the clip below λ ≈ 135.
+   - Calibration: one machine, 3,000 steps at λ = 128, 192 and 256 (about 15 min,
+     $0.06). Take the largest λ whose 90th percentile stays at or under the clip over
+     steps 1,000–3,000.
+   - That λ gives a loss share of about 2–4% in the main phase and 5–9% in the chat
+     phase, under FAGI's 6.6%. The dose is weaker, without the cost.
+
+**Which first: 3.** It needs no code, keeps T0's time, reuses the pilot's T0, and asks
+the question the pilot left open: does the weight move the checks it aims at once it
+stops slowing the rest? The pilot's grounding scores rose even under the clipping (to
+be read paired, in RESULTS.md). If D(λ*) moves them without the general loss, it is
+the simple form to adopt. If it moves nothing, candidate 2 tests whether a larger
+gradient share helps, at +15% time. Launch: three machines, one a seed, D(λ*) and
+SD(λ*) each, about 2.3 h of wall time and $1.40 with the calibration; D alone, $0.75.
