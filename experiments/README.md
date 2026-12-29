@@ -784,6 +784,12 @@ are optimiser steps at batch 256.
   accounted for 37 of the 44 net gains. Ukrainian checks improved by
   13 on S but fell by 14 and 16 on M and L. The ten-epoch C recipe
   uses the early boost with ordinary scalar Value mixing.
+- **F50. Three decoder changes cost throughput without a reliable gain.**
+  In the [one-epoch screen on 0.31.1](confirm_sat/README.md#decoder-screen-on-0311),
+  differential attention, alternating linear attention and two residual
+  streams each won three of nine pairings with vg1. After warm-up,
+  training throughput fell by 18.2%, 4.3% and 21.0%, respectively.
+  Keep a single vg1 decoder for S, M and L.
 
 ## Rules for every experiment
 
@@ -903,6 +909,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    is complete (F49). Prioritize replicating the early boost against the
    original schedule on additional seeds. Check Ukrainian separately,
    along with results outside the new-wording category.
+   The [0.31.1 decoder screen](confirm_sat/README.md#decoder-screen-on-0311)
+   is complete (F50). Retire these three implementations at context 512.
+   Revisit linear attention only if a longer context changes its speed trade-off.
    The [paired book cognition check](../bench/books/README.md) now
    accompanies final evaluation at every size (F37).
    Retain the planned comparison of the Value + Gated default against
