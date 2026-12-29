@@ -1,7 +1,11 @@
 # Does a strong start help vg1 after chat?
 
-**Decision pending.** This is an experiment against the common S, M and L
-recipe on release 0.28.0 at [#503](https://github.com/Nayjest/llm-training-corpus-nsm/pull/503).
+**Advance early LR alone to review.** It gained 25, 8 and 11 checks at S, M
+and L with seed 0. Ukrainian scores moved by +13, −14 and −16 respectively.
+The cap lost ground on average with either learning rate. See the
+[replayed results](RESULTS.md) and [provider charges](results/cost.json).
+This comparison used the common S, M and L recipe on release 0.28.0 at
+[#503](https://github.com/Nayjest/llm-training-corpus-nsm/pull/503).
 The training schedules leave the model, number of weights, checkpoint layout
 and forward pass unchanged. No new decoder version or production options.
 
@@ -74,6 +78,10 @@ only. Re-scoring the nine archived 0.28.0 baseline outputs reproduced
 their totals and skill breakdowns across 8,793 answers.
 
 ## Reproduction
+
+Run `python -m experiments.vg_schedule.analyze --check` at this revision to
+audit the archived metrics, replay all saved answers and verify the tables.
+The later book cognition v2 evaluation is outside this benchmark.
 
 From the repository root, run `python -m unittest experiments.vg_schedule.test_schedule`.
 A CPU smoke test uses 10 one-update epochs on shortened batches and one chat
