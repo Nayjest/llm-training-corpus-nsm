@@ -20,13 +20,14 @@ from nsm.check import REPO, Step, modules
 class Changes(unittest.TestCase):
     def test_docs_alone_keep_examples_and_links(self):
         steps = ci.for_changes(["LICENSE", "LICENSE-DATA", "README.md", "docs/records.md"])
-        self.assertEqual([s.args for s in steps], [["unittest", "nsm.test_docs"]])
-        self.assertFalse(steps[0].after)
+        self.assertCountEqual([s.args for s in steps],
+                              [["unittest", "nsm.test_docs"], ["unittest", "explorer.test_coverage"]])
+        self.assertFalse(any(s.after for s in steps))
 
     def test_bench_gets_its_own_checks(self):
         steps = ci.for_changes(["bench/README.md", "bench/cases/uk.yaml"])
         self.assertCountEqual([s.args for s in steps], [
-            ["unittest", "nsm.test_docs"], ["bench.run", "--check"],
+            ["unittest", "nsm.test_docs"], ["unittest", "explorer.test_coverage"], ["bench.run", "--check"],
             ["unittest", "bench.test_run"], ["pyflakes", "bench"]])
         self.assertCountEqual([s.name for i in (1, 2) for s in ci.shard(steps, i, 2)],
                               [s.name for s in steps])

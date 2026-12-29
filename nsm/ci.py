@@ -34,7 +34,7 @@ from nsm.diff import part
 
 DRAW = "concepts --audit --draw"
 # the tests that read what the cards' step draws in docs/
-READERS = ("nsm.concepts.test_concepts", "nsm.test_docs")
+READERS = ("nsm.concepts.test_concepts", "nsm.test_docs", "explorer.test_coverage")
 # Share the two prefix checks. The full translation suite runs independently.
 TOGETHER = ("nsm.test_edges", "nsm.test_names")
 # Only these generator tests may start before the language folders arrive.
@@ -86,7 +86,8 @@ def for_changes(paths: list[str]) -> list[Step]:
 
     if paths and all(map(focused, paths)):
         # Check examples and links, including links into bench/. Nothing rewrites the cards.
-        found = [Step("unittest nsm.test_docs", ["unittest", "nsm.test_docs"])]
+        found = [Step(f"unittest {name}", ["unittest", name])
+                 for name in ("nsm.test_docs", "explorer.test_coverage")]
     else:
         found = chosen()
     if any(path.startswith("bench/") for path in paths):

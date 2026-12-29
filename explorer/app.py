@@ -604,6 +604,7 @@ def guide_page(request: Request, lang: str = "uk"):
     data = stats()
     types = data["languages"][lang]["types"]
     return show(request, "guide.html", data=data, lang=lang, bench_langs=guide.case_languages(),
+                record_types=guide.record_types(data["languages"], library().scenarios),
                 proof_url=example_url(FALSE_BELIEF),
                 featured=[k for k in guide.FEATURED if k in types],
                 documents=sorted(reference.documents()))

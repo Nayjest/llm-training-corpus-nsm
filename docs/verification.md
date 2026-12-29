@@ -7,6 +7,7 @@ What is checked by a machine, and the rule each check enforces.
 - [Commands](#commands)
 - [The gate: `nsm.check`](#the-gate-nsmcheck)
 - [CI](#ci)
+- [Explorer coverage](#explorer-coverage)
 - [The forms: `nsm.audit`](#the-forms-nsmaudit)
 - [The rules of `nsm.validate`](#the-rules-of-nsmvalidate)
 - [The tests](#the-tests)
@@ -67,17 +68,20 @@ committing.
 
 ## CI
 
-Four workflows in `.github/workflows/` run on GitHub:
+The workflows in `.github/workflows/` run on GitHub.
 
 | Workflow | When | What | Time |
 |---|---|---|---|
+| `explorer.yml` | Markdown under `training/`, `experiments/`, `civilization_books/` or `docs/proposals/`, or the workflow itself | [Explorer coverage](#explorer-coverage) with a sparse checkout | short check |
+| `light.yml` | changes under `training/` or `experiments/` | pyflakes and the tokenizer digit check | about half a minute |
 | `ci.yml` | a pull request that changes more than `training/`, `experiments/`, `civilization_books/` and `docs/proposals/` | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it. Two jobs share the steps. | about 3–4 min |
 | `output.yml` | changes under `nsm/` except `test_*.py`, `nsm/ci.py` and `nsm/shared.py` | `python -m nsm.diff` against the base, on Python 3.10. Each of two jobs compares half the languages. | about 2–3 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 | `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |
 
 A PR confined to Markdown in the root or `docs/` (except generated
-`docs/concepts.md`), the licenses and `bench/` runs the docs tests.
+`docs/concepts.md`), the licenses and `bench/` runs the docs tests and
+the Explorer coverage tests.
 When `bench/` changes, CI also checks its cases against the datasets,
 runs the grading tests and checks its Python files with pyflakes. These
 checks need PyYAML and run without a model.
@@ -116,6 +120,29 @@ record has draws of its own, so the report names only the kinds a change
 touched. A sample is not the release: a form none of its
 records uses can change unseen, so `python -m nsm.release` and
 `git diff datasets/` remain the whole test.
+
+## Explorer coverage
+
+Run `python -m unittest explorer.test_coverage` with the
+[Explorer dependencies](../explorer/requirements.txt) installed. It renders
+pages through FastAPI without starting a server. It needs the release
+metadata but no record files, training runs or book texts.
+
+- New record types from `nsm.core.kinds.RECORDS` and the CLI's `UK_ONLY`
+  appear in the Guide before a dataset release. Give each a heading
+  in [Record types](records.md) or map its section in
+  [guide.py](../explorer/guide.py). Released counts link to examples in each language.
+- The Guide must index tracked Markdown outside hidden directories, except
+  agent instructions (`CLAUDE.md` and `AGENTS.md`). For a new location,
+  add a narrow public pattern to [reference.py](../explorer/reference.py).
+  Check links to renamed sections in the rendered reader.
+- Public GET pages without path parameters need a link from Guide or the
+  Graph navigation. Packs must provide an anchor for every scenario and
+  action, and Bench must expose every case in each available language.
+
+The normal and documentation-only CI selections include these tests.
+The Explorer workflow also covers Markdown changes in the directories
+excluded from the normal CI trigger.
 
 ## The forms: `nsm.audit`
 
@@ -237,7 +264,8 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | `nsm.test_conversation` | topic selection, sampling, recall, requests to switch languages, and the end that goes back to the text or asks which capital came first | 13 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
-| `explorer.test_app` | every page of the explorer answers, the Graph pages with what they explain | 14 |
+| `explorer.test_app` | pages, interactive tools and handling of missing data | 27 |
+| `explorer.test_coverage` | [Guide coverage](#explorer-coverage) and section links | 6 |
 | `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_episode`, `test_predict`, `test_meaning`, `test_steps`, `test_estimate`, `test_people`, `test_propername`, `test_figure`, `test_game`, `test_words`, `test_spelling`, `test_symbolic`, `test_number_words`, `test_translate`, `test_pretend` | one record type each: its answers found again by other means, and each checker of `nsm.validate` made to fire | 4–23 each |
 | `nsm.test_packs` | the packs are read strictly: nothing `plan.problems` finds, and each thing it looks for found in a pack written to break it | 9 |
 | `nsm.test_choice`, `test_couple`, `test_effort`, `test_ethics`, `test_motives`, `test_naming`, `test_social`, `test_tasks` | one pack each | 3–8 each |

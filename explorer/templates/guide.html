@@ -58,7 +58,7 @@ python -m nsm.chat --lang {{ lang }} --limit 3</pre>
           {% endfor %}</tbody>
         </table>
       </div>
-      <p class="muted"><code>datasets/stats.json</code> · {{ doc("docs/datasets.md", "How the splits work") }} · <a href="/releases?lang={{ lang }}">Compare releases</a></p>
+      <p class="muted"><code>datasets/stats.json</code> · {{ doc("docs/datasets.md", "How the splits work") }} · <a href="/releases?lang={{ lang }}">Compare releases</a> · <a href="#record-types">All types ↓</a></p>
       <div class="tags">{% for kind in featured %}<a href="/?lang={{ lang }}&amp;kind={{ kind }}">{{ kind }} · {{ info.types[kind] }}</a>{% endfor %}</div>
       <h2>Check and evaluate</h2>
       <p><a href="/checks">Run the corpus checks</a>, then try a <a href="/bench?lang={{ lang if lang in bench_langs else 'en' }}">benchmark case</a> ({{ bench_langs|join(", ") }}).
@@ -66,6 +66,20 @@ python -m nsm.chat --lang {{ lang }} --limit 3</pre>
       <div class="refs">{{ doc("docs/verification.md", "Verification") }} {{ doc("training/README.md", "Training and chat") }} {{ doc("experiments/README.md", "Experiment findings") }}</div>
     </section>
   </div>
+  <details class="note" id="record-types">
+    <summary>Record types by language · {{ record_types|length }} non-story types</summary>
+    <p>Open a type for its documentation or a count for released examples. A dash means this release has no examples in that language. Find stories in <a href="/packs">scenario packs</a>.</p>
+    <div class="scroll"><table class="data matrix">
+      <thead><tr><th>Type</th>{% for code in data.languages %}<th>{{ code|upper }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for kind in record_types %}
+        <tr id="type-{{ kind }}"><th><a href="{{ type_doc(kind) }}">{{ kind }}</a></th>
+          {% for code, row in data.languages.items() %}
+            <td>{% if row.types.get(kind) %}<a href="/?lang={{ code }}&amp;kind={{ kind|urlencode }}">{{ "{:,}".format(row.types[kind]) }}</a>{% else %}—{% endif %}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </details>
   <h2 id="documentation">Documentation in this checkout</h2>
   {{ filter_list("doc-search", ".paths li", "Find a document by path…") }}
   <ul class="paths">{% for path in documents %}<li>{{ doc(path, path) }}</li>{% endfor %}</ul>
