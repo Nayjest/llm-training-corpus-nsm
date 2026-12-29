@@ -121,8 +121,9 @@ def preferred(key: str, variants: list[str], paradigm: dict[str, list[str]], ani
         for v in variants:
             if v.endswith("ому"):
                 return v
-        if not animate and key == "sg.loc":
-            plain = [v for v in variants if not v.endswith(("ові", "еві", "єві"))]
+        if not animate and key == "sg.loc":       # «шляхові», but «дереві» is right
+            nom = (paradigm.get("sg.nom") or [""])[0]
+            plain = [v for v in variants if not (v.endswith("ові") and v[:-3] == nom)]
             if plain:
                 return plain[0]
     if animate and key == "pl.acc":
