@@ -13,6 +13,14 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.31.1 - 2026-12-29
+
+The default book mix gains [Spanish and Ukrainian readings](../civilization_books/READINGS.md)
+([#513](https://github.com/Nayjest/llm-training-corpus-nsm/pull/513)).
+The release pins both extra training manifests in `stats.json`, the
+constitutions' and the readings'. 0.31.0 was built before #513 and pins
+only the constitutions. Generated records are unchanged.
+
 ## 0.31.0 - 2026-12-29
 
 The book senses say the object each verb takes
