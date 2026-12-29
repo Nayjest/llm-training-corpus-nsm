@@ -174,11 +174,11 @@ audit rescores the original first lines and checks their end flags.
 Run these from the repository root. The first command checks the
 committed runs, scores the replies and rebuilds the report. Plotting
 needs Matplotlib. The [release archive](results/release.json) pins
-the split hashes and all 881 grading cases, including expected and
+the split hashes and all 881 checks, including expected and
 rejected answers, to the experiment. It contains the output of
 `training.bench.items()` and `training.common.dataset(["en", "es",
 "pl", "uk"])` at the recorded commit. On a newer checkout the analysis
-can still verify the saved digests and score the same answers. With
+uses the [frozen first-line grader](../../training/bench_v1.py) to score the same answers. With
 0.23.0 checked out it also verifies the local bytes of the data files.
 
 ```sh

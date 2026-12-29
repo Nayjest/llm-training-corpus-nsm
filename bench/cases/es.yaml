@@ -661,7 +661,7 @@
   text: |-
     > cuál es la capitál de polonia
     <
-  expect: [Varsovia, Warszawa, Warsaw]
+  expect: [Varsovia]
   reject: [Pekín, Berlín]
 
 - id: chat_how_are_you
@@ -744,7 +744,7 @@
   text: |-
     > Dime, por favor, cuál es la capital de Japón.
     <
-  expect: [Tokio, Tokyo]
+  expect: [Tokio]
   reject: [Pekín, Seúl]
 
 - id: chat_capital_wrong
@@ -911,7 +911,7 @@
     < Varsovia.
     > ¿Cuál fue tu respuesta?
     <
-  expect: [Varsovia, Varsóvia, Warszawa, Warsaw]
+  expect: [Varsovia]
   reject: [Kiev, Berlín]
 
 - id: chat_repeat_number

@@ -56,7 +56,8 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
     rows = []
     for n, (item, raw) in enumerate(zip(asked, answers)):
         answer = b.answer_text(raw, prompt=item["prompt"])
-        row = {"id": item["id"], "skill": item["skill"], "lang": item["lang"],
+        row = {"bench_version": b.VERSION, "text": item["text"],
+               "id": item["id"], "skill": item["skill"], "lang": item["lang"],
                "question": item["question"], "answer": answer,
                "passed": b.passed(answer, item["expect"], item["reject"], item["question"],
                                   prompt=item["prompt"])}
@@ -84,7 +85,12 @@ def totals(rows: list[dict]) -> dict:
         good = Counter(r[key] for r in rows if r["passed"])
         return {v: {"passed": good[v], "total": n} for v, n in sorted(total.items())}
     good = sum(r["passed"] for r in rows)
-    return {"all": {"passed": good, "total": len(rows), "rate": good / len(rows) if rows else None},
+    versions = {r.get("bench_version") for r in rows}
+    if len(versions) > 1:
+        raise ValueError("Cannot combine different benchmark versions")
+    version = versions.pop() if versions else None
+    return {**({"bench_version": version} if version else {}),
+            "all": {"passed": good, "total": len(rows), "rate": good / len(rows) if rows else None},
             "by_lang": part("lang"), "by_skill": part("skill")}
 
 
@@ -160,6 +166,7 @@ def main() -> None:
     tok = tokenizer.load(info["tokenizer"]["name"])
     eos = data.eos_id(tok)
     model = load_model(CHECKPOINTS / a.run / a.weights).cuda()
+    print(f"Benchmark v{runner().VERSION}")
     asked = items()
     out = RUNS / a.run / "eval" / f"d{version}"
     suffix = "" if a.weights == "final" else f"_{a.weights}"

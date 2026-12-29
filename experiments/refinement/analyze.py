@@ -9,7 +9,7 @@ import re
 import subprocess
 from statistics import mean
 
-from training import bench, common
+from training import bench, bench_v1, common
 
 ROOT = Path(__file__).parent
 ARMS = ("base", "replay", "fresh")
@@ -48,7 +48,7 @@ def collect(directory):
         key, arm = result["source"], result["arm"]
         rows = common.read_jsonl(path.with_suffix(".jsonl"))
         require(len(rows) == len(items) == 925, path)
-        rescored = bench.score(items, [r["answer"] for r in rows], [r["ended"] for r in rows])
+        rescored = bench_v1.score(items, [r["answer"] for r in rows], [r["ended"] for r in rows])
         require(rescored == rows and bench.totals(rows) == result["bench"], path)
         run = runs.setdefault(key, dict(weights=result["weights"], arms={}))
         require(run["weights"] == result["weights"] and arm not in run["arms"], path)

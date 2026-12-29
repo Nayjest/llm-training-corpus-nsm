@@ -1466,6 +1466,12 @@ bench answers graded again when the bench's rules change (#378). Figures
 and tables are drawn from the committed files, so `python -m
 training.report` draws them all again.
 
+New [benchmark](../bench/README.md) rows and their summary totals record
+`bench_version` independently of the dataset folder. The historical table
+below includes unversioned results. A rerun of an existing evaluation
+replaces its JSONL and summary entry, so retain the original files if
+both measurements are needed.
+
 ## Runs
 
 <!-- runs:start -->

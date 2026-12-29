@@ -7,8 +7,7 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 
-import yaml
-
+from bench import run as benchmark
 from explorer.reference import doc_url
 from nsm.__main__ import UK_ONLY
 from nsm.core import kinds
@@ -52,17 +51,22 @@ def case_languages() -> list[str]:
 
 @cache
 def cases(lang: str) -> list[dict]:
-    # bench/run.py also uses safe_load. No inference backend or credentials needed.
-    if lang not in case_languages():
-        return []
-    return yaml.safe_load((ROOT / "bench/cases" / f"{lang}.yaml").read_text(encoding="utf-8"))
+    return benchmark.load_cases(lang) if lang in case_languages() else []
+
+
+@cache
+def inventory() -> dict:
+    rows = [case for code in case_languages() for case in cases(code)]
+    prompts = [prompt for case in rows for _, prompt, _, _ in benchmark.checks(case)]
+    return dict(version=benchmark.VERSION, cases=len(rows), checks=len(prompts),
+                unique=len(set(prompts)), skills=len({r["skill"] for r in rows}))
 
 
 def benchmarks(lang: str, skill: str, kind: str) -> dict:
-    rows = cases(lang)
-    return dict(available=case_languages(), counts=Counter(r["skill"] for r in rows),
-                rows=[r for r in rows if (not skill or r["skill"] == skill)
-                      and (not kind or kind in r["related"])])
+    related = [r for r in cases(lang) if not kind or kind in r["related"]]
+    rows = [r for r in related if not skill or r["skill"] == skill]
+    return dict(available=case_languages(), counts=Counter(r["skill"] for r in related),
+                inventory=inventory(), rows=rows, checks=sum(len(benchmark.checks(r)) for r in rows))
 
 
 @cache

@@ -205,10 +205,10 @@ python -m unittest explorer.test_coverage     # check the guide against the repo
 | Release changes | Compare two snapshots or the working copy at `/releases`. Inspect record changes by language and type, concept cards and release notes. Uses the locally available Git history of `datasets/stats.json` on HEAD and origin/main. |
 | Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
 | Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
-| Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. |
+| Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. Different benchmark versions can be compared by answer text only. |
 | Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
 | Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
-| Bench | Filter the cases in `bench/cases/` by skill and language, reveal expected answers and find related records. |
+| Bench | Browse the current benchmark version, case and check counts, filter by language and skill, reveal scoring phrases and find related records. |
 | Training | Compare validation and probe accuracy from completed `training/runs/*/run.json` files by configuration and dataset release. |
 | Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
@@ -354,7 +354,7 @@ llm-training-corpus-nsm/
 │   ├── app.py               pages; data is read on first use and cached
 │   ├── templates/           one Jinja page per section
 │   └── test_app.py          smoke test of every page
-├── bench/                   benchmark of a trained model: new texts, answers checked by keyword (needs ai-microcore)
+├── bench/                   versioned benchmark cases, scoring rules and API runner
 │   ├── run.py               asks the model and scores it; --check holds the cases to the words of train
 │   └── cases/<lang>.yaml    the cases: text, questions, expected words, what each checks and why it is new
 ├── graph/                   the concept cards as a graph, and a rule engine whose abilities are .kg data (standard library only)
@@ -595,11 +595,11 @@ Measure bits per character separately on: the answers of `name`
 held-out names in the probe's stories, and the rest of the text. The argument is a gap that grows as the data
 shrinks: 1/10 and 1/100 of the corpus.
 
-Besides the loss, [`bench/`](bench/README.md) asks a trained model about
-texts that no dataset holds, written only in the words of train, and
-checks each answer for a keyword: does a false belief, a count, a thing
-in a moved box or a rule about everyone carry over to a text the model
-has never read.
+[Benchmark v2.0.0](bench/README.md) asks 977 independent checks across
+540 cases in six languages. Each reply earns one point if the selected
+answer matches the case’s accepted phrases under its scoring rules.
+A copied prompt alone earns no credit. Use the same benchmark version
+when comparing models.
 
 ## 10. References
 

@@ -3,7 +3,9 @@
 The examples in `Cases` include real answers from model runs and
 counterexamples for the same questions, graded against bench/cases.
 """
+import hashlib
 import importlib.util
+import json
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -14,6 +16,41 @@ run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(run)
 
 ASKED = "?"        # any question: an answer to a question is its first sentence
+
+
+class Versions(unittest.TestCase):
+    def test_release(self):
+        """Freeze prompts, phrase lists, order and grading rules together."""
+        from training import bench, bench_v1
+
+        releases = json.loads((HERE / "versions.json").read_bytes())
+        items = bench.items()
+        active = releases[run.VERSION]
+        self.assertEqual(run.VERSION, max(releases, key=lambda v: tuple(map(int, v.split(".")))))
+        self.assertEqual(active["checks"], len(items))
+        self.assertEqual(active["items_sha256"], hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest())
+        # Hash only the scoring sections, independent of OS line endings.
+        source = (HERE / "run.py").read_text("utf-8")
+        rules = "".join(source[source.index(start):source.index(end)] for start, end in [
+            ("WORD =", "def load_cases"), ("@lru_cache", "def marked"),
+            ("def flat", "def check("), ("def answer_text", "def ask(")])
+        self.assertEqual(active["grader_sha256"], hashlib.sha256(rules.encode()).hexdigest())
+        frozen = Path(bench_v1.__file__).read_text("utf-8")
+        self.assertEqual(releases["1.0.0"]["grader_sha256"], hashlib.sha256(frozen.encode()).hexdigest())
+
+    def test_saved_scores(self):
+        from training import bench, bench_v1
+
+        items = bench.items("en")[:1]
+        rows = bench.score(items, ["under the bed, because that is where she left it"])
+        self.assertTrue(rows[0]["passed"])
+        self.assertEqual(rows[0]["text"], items[0]["text"])
+        self.assertEqual(bench.totals(rows)["bench_version"], run.VERSION)
+        old = bench_v1.score(items, [rows[0]["answer"]])
+        self.assertFalse(old[0]["passed"])
+        self.assertNotIn("bench_version", bench.totals(old))
+        with self.assertRaises(ValueError):
+            bench.totals(rows + old)
 
 
 class Grading(unittest.TestCase):
@@ -232,7 +269,21 @@ class Cases(unittest.TestCase):
             "Paul hatte sechs Birnen. Er hat noch fünf.": False},
         ("en.two_gifts", "How many pears does Kate have?"): {
             "She started with ten. She has three left.": True,
-            "She gave three away and has seven left.": False},
+            "She gave three away and has seven left.": False,
+            "Kate has three pears. So, she gave seven away: two to Paul and five to Anna.": True,
+            "Kate has 3 pears (3 + 7 = 10).": True,
+            "Kate has 8 pears. 8 - 5 = 3.": False,
+            "Kate has 8 - 5 = 3 pears.": True},
+        ("en.fruits_in_all", "How many pears does Daniel have?"): {
+            "Daniel has 5 pears. He gave 2 to Grace. So, Daniel has 5 - 2 = 3 pears.": True},
+        ("pl.two_gifts", "Kto ma więcej gruszek: Helena czy Marek?"): {
+            "Helena ma o jedną gruszkę więcej niż Marek.": True,
+            "Helena czy Marek?": False},
+        ("uk.two_gifts", "У кого більше груш: у Павла чи в Катерини?"): {
+            "У Катерини більше.": True, "У Катерины больше.": False},
+        ("es.chat_typo_capital", None): {"Varsovia": True, "Warsaw": False, "Warszawa": False},
+        ("uk.chat_typo_capital", None): {"Варшава": True, "Warsaw": False, "Warszawa": False},
+        ("es.translate_switch", None): {"Warsaw": True, "Varsovia": False},
         ("en.symbolic_gcd", None): {
             "gcd(24, 36) = 12": True, "gcd(24, 36) = 6": False},
         ("en.symbolic_subtrace", None): {
@@ -309,6 +360,14 @@ class Cases(unittest.TestCase):
             for answer, ok in answers.items():
                 with self.subTest(case=case, answer=answer):
                     self.assertEqual(run.passed(answer, expect, reject, question), ok)
+
+    def test_multiline_and_quoted_answers(self):
+        question = "How many pears does Kate have?"
+        expect, reject = self.asked["en.two_gifts", question]
+        for raw, ok in {"> 3": True, "> 8": False, "3\n10 pears minus 2 and 5.": True,
+                        "8\n3 pears.": False, "3\n10 - 7 = 3": True, "8\n10 - 7 = 3": False}.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(run.passed(run.answer_text(raw), expect, reject, question), ok)
 
     def test_own_answer_passes_but_echoes_fail(self):
         """Check every reference and three ways of copying the input."""

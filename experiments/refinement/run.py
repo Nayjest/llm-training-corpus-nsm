@@ -11,7 +11,7 @@ import torch
 from tokenizers import Tokenizer
 
 from experiments.refinement.analyze import original_items
-from training import bench, check_instructions, common, data, train
+from training import bench, bench_v1, check_instructions, common, data, train
 from training.chat_phase import lr_schedule, replay_sample
 from training.model import load_model, prepare
 from training.packed import PackedForCausalLM, unpack
@@ -36,7 +36,7 @@ def measure(model, tok, langs, dest):
     prompts = [data.chat_prompt(bench.chat_messages(i)) for i in items]
     texts, ends = bench.generate_chat(model, tok, data.eos_id(tok), tok.token_to_id(common.END),
                                       prompts, batch=96)
-    rows = bench.score(items, texts, ends)
+    rows = bench_v1.score(items, texts, ends)
     bench.write(dest.with_suffix(".jsonl"), rows)
     checks = {}
     for options in (True, False):

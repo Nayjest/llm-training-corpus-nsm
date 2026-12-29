@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 
+VERSION = "2.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
@@ -48,6 +49,7 @@ LABEL = re.compile(
 THEREFORE = re.compile(
     r"(?:^|[.!?]\s+|\*\*|\d\s+)[* ]*(?:so,|therefore,?|thus,?|por lo tanto,?|así que|"
     r"zatem|ostatecznie|отже,?|таким чином,?|таким образом,?)\s+", re.I)
+QUANTITY = re.compile(r"\b(?:has|have|tiene|ma|має|hat)\s+[* ]*", re.I)
 EQUALS = re.compile(r"(?<![=<>!])=\s*[*$ ]*(?=\d)")
 
 
@@ -167,6 +169,22 @@ def conclusion(answer: str, start: int, phrases: list[str]) -> int:
             r"[* ]*(?:[,.:!?—]|es\b|$)", opening[initial.end():]):
         return start
 
+    # Do not let a later check of a stated quantity replace it. The value
+    # might be wrong and absent from both phrase lists ("Kate has 8 pears").
+    # An operand ("Kate has 10 - 7") still needs its calculation.
+    if any(p.isdecimal() for p in phrases):
+        possession = QUANTITY.search(opening)
+        at = possession.end() if possession else 0
+        value = re.match(r"[* ]*\d+\b", opening[at:])
+        stop = at + value.end() if value else None
+        if possession and initial and initial.start() == at:
+            stop = initial.end()
+        # A list of premises or another explicit quantity can introduce
+        # a derivation ("Daniel has 5. He gives 2. So he has 5 - 2 = 3.").
+        if (stop and ":" not in opening[:at] and not (end and QUANTITY.search(answer, end.end()))
+                and not re.match(r"\s*(?:[-−+×÷/=]|\*\s*\d)", opening[stop:])):
+            return start
+
     labels = list(LABEL.finditer(answer, start))
     if labels and (not initial or re.search(r"[*#.,!?]\s*$", answer[:labels[-1].start()])):
         start = labels[-1].end()
@@ -264,8 +282,12 @@ def passed(answer: str, expect: list[str], reject: list[str], question: str | No
         between = part[said.end():wrong.start()].strip(" ,*")
         if ALTERNATIVE.fullmatch(between) or between in {"/", "|"}:
             return False
-        if question and ALTERNATIVE.search(question):
-            if ALTERNATIVE.search(between) or between.casefold() in {"", "and", "i", "y", "і", "й", "und", "et"}:
+        # A connector in one language may be a preposition in another
+        # ("o" in Polish). Look for the choice word used in this question.
+        choices = set(ALTERNATIVE.findall((question or "").casefold()))
+        if choices:
+            if choices.intersection(ALTERNATIVE.findall(between.casefold())) or between.casefold() in {
+                    "", "and", "i", "y", "і", "й", "und", "et"}:
                 return False
     if REASON.match(part, said.end()):
         return not any(p.casefold().startswith(said.group().casefold() + ": ") for p in expect)
@@ -346,9 +368,22 @@ def answer_text(response: str, *, prompt: str | None = None) -> str:
     lines = []
     for line in response.splitlines():
         line = line.strip()
-        if line.startswith(">") or (lines and line.startswith("<")):
+        if not line or line.startswith("```"):
+            continue
+        if lines and line.startswith((">", "<")):
             break
-        if line and not line.startswith("```"):
+        if line.startswith(">"):
+            # A leading Markdown quote is a reply, unless it starts a
+            # different dialogue. Never give credit for its assistant turn.
+            if re.search(r"(?m)^\s*<", response):
+                break
+            line = line.lstrip("> ").strip()
+        if (len(lines) == 1 and re.fullmatch(r"\**\d+\**", lines[0])
+                and re.match(r"\d", line) and re.search(r"[^\d\s.]", line)):
+            # Keep a standalone answer separate from a numeric explanation.
+            # A wrapped sequence of digits still counts as a single list.
+            lines[0] += "."
+        if line:
             lines.append(line)
     return " ".join(lines).replace("...", "…")
 
@@ -377,7 +412,8 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
         for question, prompt, expect, reject in checks(case):
             answer = ask(prompt)
             ok = passed(answer, expect, reject, question, prompt=prompt)
-            results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
+            results.append(dict(bench_version=VERSION, text=case["text"].strip(),
+                                id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
             wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
             shown = marked(answer, expect, reject, question, prompt=prompt)
@@ -402,6 +438,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("--lang", help="only the cases of this language (en, uk, ...)")
     parser.add_argument("--check", action="store_true",
                         help="check the cases against datasets/ instead of asking a model")
@@ -410,6 +447,7 @@ def main() -> None:
                         help="print every request and the whole response (microcore's logging)")
     args = parser.parse_args()
 
+    print(f"Benchmark v{VERSION}")
     cases = load_cases(args.lang)
     if args.check:
         problems = check(cases)

@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 from statistics import mean, median
 
-from training import bench
+from training import bench, bench_v1
 
 HERE = Path(__file__).parent
 ARMS = ("base", "rate", "sat")
@@ -110,14 +110,19 @@ def read_run(folder, key, items):
     verify_chat(d, [json.loads(r) for r in (folder / "chat.jsonl").read_bytes().splitlines()])
     raw = json.loads((folder / "answers.json").read_bytes())
     require(len(raw["answers"]) == len(raw["ended"]) == len(items), "answer count")
-    scores = bench.score(items, raw["answers"], raw["ended"])
+    scores = bench_v1.score(items, raw["answers"], raw["ended"])
     require(dict(bench.totals(scores), ended=sum(raw["ended"])) == d["bench"], "benchmark totals")
     return d
 
 
-def audit():
+def frozen_items():
     items = json.loads((HERE / "cases.json").read_bytes())
     require(len(items) == 977 and digest(items) == CASES, "frozen checks")
+    return items
+
+
+def audit():
+    items = frozen_items()
     runs = {}
     for size, seed, arm in itertools.product(SIZES, SEEDS, ARMS):
         key = size, seed, arm
