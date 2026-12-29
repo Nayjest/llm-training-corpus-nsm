@@ -4,6 +4,14 @@ This branch holds a one-epoch research screen on dataset 0.31.1.
 [Results](RESULTS.md) cover S, M and L and all three seeds. The product
 decoder is still `vg1`. The branch name and arm IDs do not assign a version.
 
+**Keep vg1 at context 512.** Each candidate won three of nine post-chat
+comparisons and trained more slowly in all nine. Differential attention
+gained two checks in total over nine runs, with 18.2% lower throughput.
+The sign of its mean gain changes when seed 0 is omitted. Two residual
+streams led on validation accuracy but lost two greedy checks per run.
+Hybrid linear attention lost 10.44 checks per run. None showed a reliable
+reason to move the shared recipe to a different decoder.
+
 ## What changes
 
 All three trials retain tied embeddings, the packed projections, value
@@ -26,7 +34,7 @@ to this model and budget. A negative result applies to that adaptation.
   Only dense fixed-length training uses the chunked path. Padding and
   cached inference use the equivalent explicit weights and a regular KV
   cache. This does not test constant-memory decoding.
-* **Two residual streams** gives attention and FFN separate learned read
+* **Two residual streams** give attention and FFN separate learned read
   and write coefficients at each token. Each residual transition mixes
   identity and swap as in the permutation approach of
   [mHC-lite](https://arxiv.org/abs/2601.05732). Both streams start with

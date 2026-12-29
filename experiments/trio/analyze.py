@@ -247,8 +247,8 @@ def report(runs, cost):
         lines.append(f"| {LABELS[a]} | {uk:.2f} | {new:.2f} | {mean(map(passed, group))-new:.2f} | "
                      f"{mean(r['passed_ended'] for r in group):.2f} |")
     lines.extend(["", "## Book cognition v2", "",
-                  "Mean counts per run on a separate diagnostic. Both orders tests the same question",
-                  "with the two answer positions exchanged. Joint requires both orders on both variants",
+                  "Mean counts per run on a separate diagnostic. The two-order columns require a correct",
+                  "answer with both option orders. Joint requires both orders on both variants",
                   "of an apply/reverse pair. Strict also requires a complete, correctly formatted reply.", "",
                   "| Decoder | Format / 540 | Content / 540 | Strict / 540 | Both orders, content / 270 | Both orders, strict / 270 | Joint, content / 96 | Joint, strict / 96 |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|"])
