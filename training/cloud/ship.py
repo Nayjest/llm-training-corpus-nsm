@@ -45,10 +45,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     version = common.stats()["version"]
     book_files = set()
     pools = set()
-    for run in runs:
-        if run.get("command"):
-            continue
-        cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
+    for run, path in [(r, c) for r in runs for c in (r.get("configs", []) if r.get("command") else [r["config"]])]:
+        cfg = tomllib.loads((REPO / path).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
         books = common.book_config(cfg, disable=run.get("no_books", False))
         if books.get("enabled"):
@@ -71,10 +69,15 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             book_files.update("civilization_books/" + path for path in wanted)
         d = cfg["data"]
         if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
+            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"),
+                        marks=bool(common.targets_config(cfg)))
+            if common.targets_config(cfg):
+                from training import targets
+                targets.ensure_codes(cfg, version, int(d["pool"]))     # worked out here, read there
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
+    files.extend(tracked("bench/run.py", "bench/cases/*.yaml"))    # the cases training.bench asks
     if book_files:
         missing = book_files.difference(tracked("civilization_books", include_new=False))
         if missing:

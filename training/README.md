@@ -864,6 +864,62 @@ prose and 25% chat-question arms passed 770 and 774 of 1,620 prompts
 on content. They passed 23 and 13 of 810 questions in both orders.
 Neither passed a full pair in both orders. Both arms read book prose.
 
+## What the generator knows
+
+The generator knows things about a record that its text does not say
+([proposal](../docs/proposals/generator-targets.md)):
+
+- which spans it drew there, and from what (a person's name the first
+  time the text says it, a value a game turns around);
+- which answers a known shortcut gets wrong (the world where the text
+  says otherwise, reality where a belief differs, what happened where a
+  counterfactual asks).
+
+`[targets]` trains on that:
+
+```toml
+[targets]
+soft = true               # the generator's distribution where it draws a name or a value
+decision_weight = 1000.0  # the decision token of a contrast answer counts 1,000 times
+```
+
+- **The marks come with the pool.** `python -m training.pool K --marks`
+  draws every record of a pool again with its marks (`nsm.core.corpus.Mark`).
+  It writes `marks.json.gz` next to each language's `train.txt`, the records
+  by their text. `pool = 1` is the release's train split itself. A run with
+  `[targets]` draws them where they are missing, and `training.cloud` ships
+  them with the pool.
+- **Soft targets.** The k-th token of a free span is trained on the
+  alternatives' distribution of the next token, given the span's own first
+  k − 1 tokens. A token where the alternatives do not branch keeps its hard
+  target.
+- **The decision token** of a contrast answer is the one where the answer
+  first differs from its shortcut's answer: ` сумці` in «У сумці.» against
+  «У шухляді.», or the first token where no shortcut is said («Ні»,
+  «Невідомо»). Its loss counts `decision_weight` times, in the main phase
+  and in the chat phase. λ is set by the share of the loss the decision
+  tokens carry: here one comes in about nine rows, so 1,000 gives them
+  about 13% of the main phase's loss and 26% of the chat phase's
+  ([the pilot](../experiments/generator_targets/README.md)). Each train row
+  logs that share (`decision_share`), and `run.json` keeps it by phase.
+- **The loss** is the sum of weight × loss over the targets, divided by
+  their number, the FAGI line's loss. At a soft position the loss is
+  −Σ p log q. The train loss the run logs is this loss.
+- **Where the codes go.** `training/targets.py` works out each record's
+  codes in the corpus, chat and plain layouts. They ride in the high bits
+  of the packed ids, so skill, book and instruction rows mix with them as
+  they are. The trainer splits them off before the model reads the ids.
+  Without `[targets]` nothing changes.
+- **Run ids.** A config with `[targets]` has a name of its own
+  (`qwen3-s-c-fast-x3-det-soft-dw1000`), which `training.test_targets` checks.
+  `run.json` keeps how many targets were placed, under `dataset.targets`.
+
+`--deterministic` (or `[train] deterministic = true`) fixes cuBLAS's
+workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) before CUDA starts and turns
+on PyTorch's deterministic algorithms. In the FAGI line that made two runs
+of a seed bit-identical across hosts, where without it they differed by
+about 7 points. It does not change a run's id.
+
 ## External books
 
 Every size reads the same six-language book collection by default.

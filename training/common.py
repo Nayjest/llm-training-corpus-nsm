@@ -138,6 +138,18 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
     return name
 
 
+def targets_config(cfg: dict) -> dict:
+    """A config's `[targets]` (training/targets.py), checked; empty where it asks for none."""
+    t = dict(cfg.get("targets") or {})
+    unknown = set(t) - {"soft", "decision_weight"}
+    if unknown:
+        raise ValueError(f"[targets] knows soft and decision_weight, not {sorted(unknown)}")
+    soft, weight = bool(t.get("soft", False)), float(t.get("decision_weight", 0) or 0)
+    if weight < 0:
+        raise ValueError("[targets] decision_weight must not be negative")
+    return {"soft": soft, "decision_weight": weight} if soft or weight else {}
+
+
 # A tag ends a run's name: `_` would split the id, which names its parts with it.
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*")
 RUN_IDS = "training/README.md#run-ids"

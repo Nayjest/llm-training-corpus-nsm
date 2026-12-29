@@ -795,6 +795,8 @@ class Machine(unittest.TestCase):
         self.assertIn("training/cloud/agent.py", names)
         for stem in ("en", "es", "de", "fr", "pl", "uk", "sources", "landmarks", "instructions"):
             self.assertIn(f"bench/books/{stem}.tsv", names)
+        self.assertIn("bench/run.py", names)                  # training.bench reads its cases with it
+        self.assertIn("bench/cases/uk.yaml", names)
         self.assertIn("nsm/chat.py", names)
         self.assertIn("datasets/stats.json", names)
         self.assertIn("datasets/en/train.txt", names)

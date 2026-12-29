@@ -36,13 +36,14 @@ def load(path: Path = DEFAULT) -> dict:
     return cfg
 
 
-COMMAND_KEYS = {"command", "name", "results", "weight", "languages"}
+COMMAND_KEYS = {"command", "name", "results", "weight", "languages", "configs"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def command_run(row: dict) -> dict:
     """A run that is a command of its own, run in the code's folder: its `name` is its key,
-    its `results` folder comes home, and its `weight` (1 by default) shares runs out."""
+    its `results` folder comes home, and its `weight` (1 by default) shares runs out. The
+    `configs` it trains, if any, get their tokenizers and pools made at home and sent."""
     unknown = set(row) - COMMAND_KEYS
     if unknown:
         raise SystemExit(f"command run {row.get('name')!r}: unknown keys {sorted(unknown)}")
@@ -61,8 +62,12 @@ def command_run(row: dict) -> dict:
     if weight <= 0:
         raise SystemExit(f"command run {name!r}: weight must be above 0")
     langs = row.get("languages") or []
+    configs = row.get("configs") or []
+    if isinstance(configs, str) or not all(isinstance(c, str) and c.endswith(".toml") for c in configs):
+        raise SystemExit(f"command run {name!r}: configs must be a list of .toml paths")
     return {"key": name, "name": name, "command": command.strip(), "results": results,
-            "languages": sorted([langs] if isinstance(langs, str) else langs), "weight": weight}
+            "languages": sorted([langs] if isinstance(langs, str) else langs), "weight": weight,
+            **({"configs": list(configs)} if configs else {})}
 
 
 def expand(runs: list[dict]) -> list[dict]:
