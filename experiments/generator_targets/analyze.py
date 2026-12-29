@@ -103,7 +103,9 @@ def one(seed_dir: Path, arm: str, tag: str = "") -> dict | None:
         "valid": res["chat"]["valid"]["accuracy"], "probe": res["chat"]["probe"]["accuracy"],
         "skills_passed": res["skills_chat"]["passed"],
         "bpc": res["valid"]["bpc_text"], "bpc_chat": res["chat"]["valid"]["bpc"],
-        "seconds": m["train_seconds"], "main_seconds": info["train_seconds"],
+        # the run's own clock: it goes on across resumptions, and the harness's first
+        # machines kept the wall time of training.train instead (run.py)
+        "seconds": info["seconds"], "main_seconds": info["train_seconds"],
         "tokens_per_second": info.get("tokens_per_second"), "steps": info["steps"],
         "gpu": m["environment"].get("gpu"),
         "targets": info["dataset"].get("targets", {}),
