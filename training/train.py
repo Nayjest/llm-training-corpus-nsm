@@ -306,7 +306,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                questions: list | None = None, question_share: float = 0.0,
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
-               instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None) -> tuple[int, int]:
+               instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
+               contrast_config=None, contrast_stats=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -325,7 +326,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     model.train()
     batches = chat_batches(recs, tok, eos, context, seed, target, t["batch"], stream, share, found,
                            questions, question_share, asked, instruction_rate, languages, instruction_stats,
-                           instruction_rows, dialogue_config, dialogue_stats)
+                           instruction_rows, dialogue_config, dialogue_stats,
+                           contrast_config=contrast_config, contrast_stats=contrast_stats)
     for ids, targets, fill in batches:
         ids = ids.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
@@ -354,7 +356,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
 def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None, share=0., found=None,
                  questions=None, question_share=0., asked=None, instruction_rate=0., languages=(),
                  instruction_stats=None, instruction_rows=None, dialogue_config=None, dialogue_stats=None,
-                 save=None):
+                 save=None, contrast_config=None, contrast_stats=None):
     """The actual model inputs and shifted targets, also used by the CPU audit."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
     # down to about a fifth more than the phase can read before they are laid out in the template
@@ -410,7 +412,7 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
             asked.update({"rows": n_questions, "share": round(n_questions / rows, 5), "records": used,
                           "token_share": round(float(held[places].sum() / held.sum()), 5),
                           "answer_tokens": int(masks[places].sum())})
-    if instruction_rate or dialogue_config:
+    if instruction_rate or dialogue_config or contrast_config:
         from training.instructions import insert
         # Select only the rows that survive both mixes, in corpus order.
         eligible = torch.ones(total, dtype=torch.bool)
@@ -425,6 +427,13 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
                                         tok, eos, seed, languages, dialogue_config, save)
         eligible[list(ledger)] = False
         dialogue_stats.update(rows=len(ledger), total_rows=total, share=len(ledger)/total)
+    if contrast_config:
+        from training import contrast
+        if contrast_stats is None:
+            contrast_stats = {}
+        reserved = contrast.insert(seqs[:total], masks[:total], eligible.nonzero().flatten().tolist(),
+                                   tok, eos, seed, languages, contrast_config, contrast_stats, save)
+        eligible[list(reserved)] = False
     if instruction_rate:
         indices = eligible.nonzero().flatten()[:instruction_rows]
         extra_seqs, extra_masks = seqs[indices], masks[indices]
@@ -433,7 +442,7 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
         if instruction_stats is not None:
             instruction_stats.update(stats)
         print(f"chat instructions: {stats}", flush=True)
-    if total and (instruction_rate or dialogue_config):
+    if total and (instruction_rate or dialogue_config or contrast_config):
         held = seqs[:total] >= 0
         fill = float(held.float().mean())
         if n_skills and found is not None:
@@ -450,7 +459,11 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
         targets = labels[:, 1:]
         if dialogue_config:
             dialogue.count_batch(ledger, b, targets)
+        if contrast_config:
+            contrast.count(reserved, b, targets, contrast_stats)
         yield batch.masked_fill(batch < 0, eos), targets, fill
+    if contrast_config and reserved:
+        raise ValueError("unread contrast rows")
     if dialogue_config:
         dialogue.report(cells, ledger, dialogue_stats)
         print(f"dialogue: {dialogue_stats['records']:,} records, {dialogue_stats['targets']:,} targets "
@@ -572,6 +585,9 @@ def main() -> None:
     from training.dialogue import options
     dialogue_config = options(chat_cfg, d["languages"], a.smoke)
     dialogue_stats = {}
+    from training import contrast
+    contrast_config = contrast.options(chat_cfg, d["languages"], a.smoke)
+    contrast_stats = {}
     if instruction_rate:
         chat_cfg["instruction_rows"] = common.INSTRUCTION_ROWS
     if a.tag is not None:
@@ -1101,7 +1117,10 @@ def main() -> None:
                                         stream, chat_share, chat_skills, questions, asked_share, chat_asked,
                                         instruction_rate=instruction_rate, languages=langs,
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
-                                        dialogue_config=dialogue_config, dialogue_stats=dialogue_stats)
+                                        dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
+                                        contrast_config=contrast_config, contrast_stats=contrast_stats)
+        if contrast_config:
+            info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
             info["dataset"]["dialogue"] = dialogue_stats
         if chat_steps:                     # the final weights are the phase's: re-evaluate below

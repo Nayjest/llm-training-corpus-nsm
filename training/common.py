@@ -133,6 +133,9 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
     name = cfg["name"]
     if cfg.get("data", {}).get("access_rotation") is False:
         name += "-fixed-access"
+    if "contrast" in cfg.get("chat", {}):
+        quota = cfg["chat"]["contrast"]
+        name += f"-contrast{quota['each']}j{quota['journal']}"
     if books["enabled"]:
         name += "-" + books["schedule"]
         if minimum := book_min_passes(books):
