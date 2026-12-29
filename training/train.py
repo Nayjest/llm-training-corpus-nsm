@@ -488,6 +488,7 @@ def main() -> None:
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-books", action="store_true", help="omit the external books and their evaluation")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
+    ap.add_argument("--book-min-passes", type=int, help="insert missing full prose passages in the mixed schedule")
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
     ap.add_argument("--tag", help="a word that ends the run's name, for an id of its own: "
@@ -518,7 +519,12 @@ def main() -> None:
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
     if a.book_schedule:
         cfg.setdefault("books", {})["schedule"] = a.book_schedule
-    book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
+    if a.book_min_passes is not None:
+        cfg.setdefault("books", {})["min_passes"] = a.book_min_passes
+    try:
+        book_cfg = cfg["books"] = common.book_config(cfg, disable=a.no_books)
+    except ValueError as e:
+        ap.error(str(e))
     use_books = book_cfg["enabled"]
     if a.book_schedule and not use_books:
         ap.error("--book-schedule requires books.enabled")

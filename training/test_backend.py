@@ -59,6 +59,17 @@ class BackendTests(unittest.TestCase):
                 self.assertIn("--resume", cmd)
         self.assertTrue({64, 96, 128, 192, 256, 384, 512} <= widths)
 
+    def test_book_passes_in_launch_and_resume(self):
+        row = dict(config="training/configs/qwen3-s-books-prose.toml")
+        base, extended = config.expand([row, dict(row, book_min_passes=1)])
+        self.assertEqual(extended["name"], base["name"].replace("-mixed", "-mixed-full1"))
+        cmd, _ = agent.command_of(extended, {"save_minutes": 5})
+        self.assertEqual(cmd[cmd.index("--book-min-passes") + 1], "1")
+        self.assertNotIn("--book-min-passes", agent.command_of(base, {"save_minutes": 5})[0])
+        runs = config.load(common.HERE / "cloud-books-full.yml")["runs"]
+        self.assertEqual(sorted(r["seed"] for r in runs), [0, 0, 1, 1, 2, 2])
+        self.assertTrue(all("-mixed-full1-" in r["name"] and r["book_min_passes"] == 1 for r in runs))
+
     def test_layout_default_and_validation(self):
         with self.assertRaisesRegex(ValueError, "legacy_qwen3"):
             config.expand([{"config": "training/configs/qwen3-s.toml", "legacy_qwen3": "false"}])

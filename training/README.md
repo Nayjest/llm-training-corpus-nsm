@@ -989,6 +989,54 @@ the answer boundary. Independent questions can use paraphrased answers.
 The evaluation scores held-out text per token and reading answers exactly,
 including their closing token.
 
+### Full book passes
+
+Use `[books] min_passes = 1` with `schedule = "mixed"` or pass the override
+on the command line. The [six-run comparison](cloud-books-full.yml) uses
+the cloud equivalent, `book_min_passes: 1`, for both prose and chat questions.
+
+```sh
+python -m training.train training/configs/qwen3-s-books-prose.toml --book-min-passes 1
+```
+
+The trainer first builds the usual mix, including the same NSM rows,
+in the same order, as the same recipe and seed with this option off.
+With `fixed_rows = true` this keeps the original replacements. To retain
+every NSM row of a books-disabled run, use `fixed_rows = false` instead.
+Then the trainer inserts missing passages throughout the run. Each
+additional row contains the whole passage. The share, language quotas
+and work cap apply to the sampled mix. The extra rows follow the actual
+distribution of the eligible, deduplicated training passages. Held-out
+works stay excluded. A pass spans all epochs combined.
+
+An excerpt with questions counts toward `max_passes` but never toward
+`min_passes`. Conversions leave space for the required prose reads.
+With both limits equal, all main book rows are prose. Chat questions
+remain separate. The plan checks every passage before training and
+records `extra_prose_rows`, `full_passes`, total draws and actual token
+shares under `dataset.books` in `run.json`. These counts describe the
+plan. Only a completed run has consumed the full schedule.
+
+This costs extra optimizer steps. The chat phase scales with the new
+step count. Run names include `-full1` for one required pass. The default
+of zero keeps old recipes and run names unchanged. The `none` and `levels`
+controls still read no books. A step cap or plateau stop could truncate
+the pass, so use whole epochs. Even a smoke run with this option reads
+the full book pool.
+
+For example, replaying the main schedules of both S recipes from
+[#497](https://github.com/Nayjest/llm-training-corpus-nsm/pull/497)
+on datasets 0.26.0 with one required pass gives the following plans.
+The two recipes differ in the chat phase. All 88,411 eligible passages
+are present in full for every seed. Counts depend on the release,
+tokenizer and context length.
+
+| Seed | NSM targets in either plan | Base steps | Extra prose rows | Steps with full coverage |
+|---|---:|---:|---:|---:|
+| 0 | 369,111,984 | 26,650 | 67,815 | 28,769 |
+| 1 | 369,051,723 | 26,646 | 67,814 | 28,765 |
+| 2 | 368,951,487 | 26,643 | 67,824 | 28,762 |
+
 ### Questions about the passages
 
 A model that reads the books learns to continue their prose, not to

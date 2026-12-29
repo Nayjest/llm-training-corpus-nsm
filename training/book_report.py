@@ -35,8 +35,8 @@ def comparison(runs: list[dict]) -> str:
     for run in runs:
         if run["status"] != "done" or settings(run) != settings(base):
             raise ValueError(f"{run['id']} is unfinished or differs from the control")
-        if base["config"]["books"].get("fixed_rows") and any(
-                run[k] != base[k] for k in ("steps", "chat_steps")):
+        fixed = base["config"]["books"].get("fixed_rows") and not common.book_min_passes(run["config"]["books"])
+        if fixed and any(run[k] != base[k] for k in ("steps", "chat_steps")):
             raise ValueError("fixed-row comparisons require matching main and chat steps")
         result = run["result"]
         mode = run["dataset"]["books"]["schedule"]

@@ -89,6 +89,8 @@ def expand(runs: list[dict]) -> list[dict]:
             toml["model"]["backend"] = row["backend"]
         if "instruction_rate" in row:
             toml.setdefault("chat", {})["instruction_rate"] = row["instruction_rate"]
+        if "book_min_passes" in row:
+            toml.setdefault("books", {})["min_passes"] = row["book_min_passes"]
         legacy = row.get("legacy_qwen3", False)
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
@@ -103,6 +105,7 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"backend": row["backend"]} if "backend" in row else {}),
                         **({"no_books": True} if row.get("no_books") else {}),
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
+                        **({"book_min_passes": row["book_min_passes"]} if "book_min_passes" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})

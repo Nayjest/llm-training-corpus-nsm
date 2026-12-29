@@ -18,7 +18,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import torch
 
-from training import book_report, books, common, data, evaluate, tokenizer
+from training import book_evidence, book_report, books, common, data, evaluate, tokenizer
 from training.cloud import config as cloud_config, ship
 
 
@@ -152,6 +152,19 @@ class Bundled(unittest.TestCase):
             self.assertNotIn("-chatq", common.run_name(cfg))
         with self.assertRaisesRegex(ValueError, "enabled chat phase"):
             common.book_config({"books": {"chat_questions": .5}})
+
+    def test_explicit_passes_have_their_own_run_name(self):
+        cfg = {"name": "reader", "books": {"min_passes": 1}}
+        self.assertIn("-mixed-full1-q0.5-", common.run_name(cfg))
+        for value in (True, -1, 3, 1.5, "1"):
+            with self.assertRaisesRegex(ValueError, "min_passes"):
+                common.book_config({"books": {"min_passes": value}})
+        with self.assertRaisesRegex(ValueError, "mixed"):
+            common.book_config({"books": {"min_passes": 1, "schedule": "staged"}})
+        for train in ({"steps": 10}, {"plateau": {"max_steps": 10}}):
+            with self.assertRaisesRegex(ValueError, "whole epochs"):
+                common.book_config(dict(cfg, train=train))
+        self.assertNotIn("-full", common.run_name({"name": "reader", "books": {"min_passes": 0}}))
 
     def test_bundled_draws_and_questions(self):
         quality = common.REPO / "civilization_books" / "quality"
@@ -443,6 +456,58 @@ class Schedule(unittest.TestCase):
         selected = data.book_draws(chunks, 280, 0, 1, 0.1)
         self.assertLessEqual(sum(c.size for c in selected if c.sampling_group == "cycle"), 28)
         self.assertEqual(len({c.key for c in selected}), len(selected))
+
+    def test_full_pass_preserves_every_existing_nsm_row(self):
+        for fixed in (True, False):
+            cfg = dict(schedule="mixed", fixed_rows=fixed, share=0.1)
+            for seed in (0, 1, 2):
+                def plan(minimum):
+                    return data.BookSchedule(self.recs, self.chunks, dict(cfg, min_passes=minimum),
+                                             3, 8, seed, None, None)
+
+                base, full = plan(0), plan(1)
+                self.assertEqual(full.meta["nsm_targets"], base.meta["nsm_targets"])
+                self.assertEqual(full.meta.get("replaced_targets"), base.meta.get("replaced_targets"))
+                self.assertEqual(full.meta["full_passes"], 1)
+                self.assertEqual(full.meta["unique"], len(self.chunks))
+                self.assertEqual(full.meta["extra_prose_rows"], len(self.chunks) - base.meta["unique"])
+                self.assertEqual(full.meta["draws"], base.meta["draws"] + full.meta["extra_prose_rows"])
+                replay = plan(1)
+                for e in reversed(range(3)):
+                    args = self.recs, 8, 0, seed, e, None, None
+                    a, b = base.packed(*args)[0], full.packed(*args)[0]
+                    self.assertTrue(torch.equal(a[a[:, 1] <= 100], b[b[:, 1] <= 100]))
+                    self.assertTrue(torch.equal(b, replay.packed(*args)[0]))
+                    self.assertEqual(len(b), full.count(e))
+                    self.assertEqual(len(b), len(a) + len(full.places[e]) - len(base.places[e]))
+                    for p, c in zip(full.places[e], full.chunks[e], strict=True):
+                        self.assertEqual(b[p].tolist(), [0, *c.ids, 0])
+                info = dict(seed=seed, config={"books": dict(cfg, min_passes=1)}, dataset={"books": full.meta})
+                corpus = books.Books(self.chunks, [], [], {})
+                counts = book_evidence.draw_counts(info, corpus)
+                self.assertEqual(counts, book_evidence.draw_counts(info, corpus, full))
+                self.assertEqual(set(counts), {c.key for c in self.chunks})
+                self.assertLessEqual(max(counts.values()), 2)
+                full.meta["extra_prose_rows"] += 1
+                with self.assertRaisesRegex(ValueError, "additional prose"):
+                    book_evidence.draw_counts(info, corpus)
+
+    def test_passes_can_outnumber_nsm_rows_and_do_not_apply_to_controls(self):
+        for mode in ("mixed", "none", "levels"):
+            cfg = dict(schedule=mode, share=0, min_passes=2, fixed_rows=True)
+            plan = data.BookSchedule(self.recs[:2], self.chunks, cfg, 1, 8, 7, None, None)
+            expected = self.chunks * 2 if mode == "mixed" else []
+            self.assertCountEqual([c.key for c in plan.chunks[0]], [c.key for c in expected])
+            rows, _ = plan.packed(self.recs[:2], 8, 0, 7, 0, None, None)
+            self.assertEqual(len(rows), len(expected) + 2)
+            self.assertEqual(int((rows[:, 1] <= 100).sum()), 2)
+
+    def test_scarce_language_does_not_block_required_passes(self):
+        cfg = dict(schedule="mixed", share=.05, fixed_rows=True, min_passes=1, max_work_share=.05)
+        plan = data.BookSchedule(self.recs, self.chunks, cfg, 1, 8, 7, None, None)
+        self.assertEqual(plan.meta["extra_prose_rows"], len(self.chunks))
+        self.assertEqual(plan.meta["replaced_targets"], 0)
+        self.assertCountEqual([c.key for c in plan.chunks[0]], [c.key for c in self.chunks])
 
     def test_perplexity_weights_tokens_and_excludes_close(self):
         held = [data.Chunk("a", "1", "k", array("I", [2] * n), 0.1, "h") for n in (1, 3)]

@@ -187,6 +187,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         command += ["--backend", run["backend"]]
     if "instruction_rate" in run:
         command += ["--instruction-rate", str(run["instruction_rate"])]
+    if "book_min_passes" in run:
+        command += ["--book-min-passes", str(run["book_min_passes"])]
     if run.get("epochs"):
         command += ["--epochs", str(run["epochs"])]
     if run.get("smoke"):

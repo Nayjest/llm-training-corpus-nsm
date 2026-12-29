@@ -57,6 +57,20 @@ def instruction_rate(cfg: dict) -> float:
     return float(rate)
 
 
+def book_min_passes(books: dict) -> int:
+    """Whole prose passes required in addition to the constraints on the sampled mix."""
+    minimum = books.get("min_passes", 0)
+    maximum = books.get("max_passes", 2)
+    if type(minimum) is not int or type(maximum) is not int or not 0 <= minimum <= maximum:
+        raise ValueError("books.min_passes must be an integer from 0 to books.max_passes")
+    schedule = books.get("schedule", "ordered")
+    if schedule in ("none", "levels"):
+        return 0
+    if minimum and schedule != "mixed":
+        raise ValueError("books.min_passes requires the mixed book schedule")
+    return minimum
+
+
 def book_config(cfg: dict, *, disable: bool = False) -> dict:
     """One bounded mix for training, cloud packaging and run identity."""
     books = dict(enabled=True, schedule="mixed", share=0.05, fixed_rows=True,
@@ -70,6 +84,9 @@ def book_config(cfg: dict, *, disable: bool = False) -> dict:
         raise ValueError("no_books and books.enabled must be booleans")
     if disable or not books["enabled"]:
         return {"enabled": False}
+    train = cfg.get("train", {})
+    if book_min_passes(books) and (train.get("steps") or train.get("plateau")):
+        raise ValueError("books.min_passes needs whole epochs without a step cap or plateau stopping")
     # Save the release's choice with the run. Replaying a saved configuration
     # must never borrow a supplement from the current checkout.
     books.pop("supplement", None)
@@ -113,6 +130,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
     name = cfg["name"]
     if books["enabled"]:
         name += "-" + books["schedule"]
+        if minimum := book_min_passes(books):
+            name += f"-full{minimum}"
         if books["question_share"] and books["schedule"] not in ("levels", "none"):
             name += f"-q{books['question_share']}"
         if books.get("chat_questions"):
