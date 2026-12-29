@@ -76,6 +76,7 @@ class Sense:
     relations: tuple[tuple[str, str], ...] = ()   # (key, sense) in the order of RELATIONS
     shape: tuple[str, str] = ("", "")             # a shape of SHAPES and what it names
     nsm: tuple[str, ...] = ()                     # NSM English lines, braces kept
+    by: str = ""                                  # a verb: `something` where things do it
 
     @property
     def head(self) -> bool:
@@ -119,7 +120,8 @@ def network() -> dict[str, Sense]:
         rels = tuple((k, str(r[k])) for k in RELATIONS[pos] if k in r)
         shape = next(((k, str(r[k])) for k in SHAPES[pos] if k in r), ("", ""))
         found[r["id"]] = Sense(r["id"], pos, r.get("area", ""), str(r.get("is", "")),
-                               str(r.get("trait", "")), rels, shape, tuple(r.get("nsm") or ()))
+                               str(r.get("trait", "")), rels, shape, tuple(r.get("nsm") or ()),
+                               str(r.get("by", "")))
     return found
 
 
@@ -334,6 +336,8 @@ def lines_of(code: str, sense: Sense) -> tuple[str, ...]:
         rels = dict(sense.relations)
         how = "how" if "how" in rels else "what" if "what" in rels else "none"
         group = t["head"][sense.genus] if sense.head else t["kind"]
+        if sense.by and sense.by in group:         # «щось повільно тече», not «хтось»
+            group = group[sense.by]
         return (fill(code, pick(group, how), {**roles, "X": rels.get(how, "")}),)
     raise Missing(f"{sense.id}: a {sense.pos} with no shape")
 
