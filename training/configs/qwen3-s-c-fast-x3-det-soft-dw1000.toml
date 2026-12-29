@@ -1,7 +1,7 @@
-# The pilot's arm D (docs/proposals/generator-targets.md): qwen3-s-c-fast-x3-det with the
-# decision token of each contrast answer (pretend, mind, episode, logic, unknown) at 64 times
-# the weight of the rest.
-name = "qwen3-s-c-fast-x3-det-dw64"             # a config with [targets] has a name of its own
+# The pilot's arm SD (docs/proposals/generator-targets.md): arm D and soft targets at the
+# generator's free draws: each person's names where the text first names them, and the
+# values pretend turns around.
+name = "qwen3-s-c-fast-x3-det-soft-dw1000"             # a config with [targets] has a name of its own
 
 [model]
 arch = "value_gated"
@@ -56,4 +56,7 @@ enabled = true            # then a chat phase: chat layout only, loss on assista
 share = 0.05              # of the main phase's steps
 
 [targets]
-decision_weight = 64.0    # the token where a contrast answer parts from its shortcut
+soft = true               # the generator's distribution where it draws a name or a value
+decision_weight = 1000.0  # the token where a contrast answer parts from its shortcut: about
+                          # 13% of the main phase's loss and 26% of the chat phase's, inside
+                          # the FAGI line's 10-30% (experiments/generator_targets/README.md)

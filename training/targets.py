@@ -182,6 +182,11 @@ class Targets:
         self.dists: list[tuple[np.ndarray, np.ndarray]] = []
         self.stats: Counter = Counter()
         self._device = None
+        # the loss mass the decision tokens carry (Σ w on them, Σ w), on the GPU:
+        # since the last `share`, and over each phase of the run
+        self.phase = "main"
+        self.window = None
+        self.mass: dict[str, list[float]] = {}
 
     # the codes of a record --------------------------------------------------
     def prepare(self, recs, cache: Path | None = None) -> dict:
@@ -408,7 +413,11 @@ class Targets:
         weighted, the soft positions trained on their distributions."""
         nll = F.cross_entropy(logits, labels, reduction="none")
         if self.weight:
-            nll = torch.where(codes == DECISION, nll * self.weight, nll)
+            decided = codes == DECISION
+            nll = torch.where(decided, nll * self.weight, nll)
+            d = decided.sum().to(torch.float64) * self.weight
+            here = torch.stack([d, d + (~decided).sum().to(torch.float64)])
+            self.window = here if self.window is None else self.window + here
         if self.soft and self.dists:
             sel = (codes >= 2).nonzero().squeeze(1)
             if sel.numel():
@@ -424,9 +433,25 @@ class Targets:
                 nll = nll.index_copy(0, sel, soft)
         return nll.sum() / max(1, nll.numel())
 
+    def share(self) -> float | None:
+        """The share of the loss mass the decision tokens carried since the
+        last call (Σ w on them ÷ Σ w), read back from the GPU; and added to
+        the phase's sums."""
+        if self.window is None:
+            return None
+        d, total = self.window.tolist()
+        self.window = None
+        sums = self.mass.setdefault(self.phase, [0.0, 0.0])
+        sums[0] += d
+        sums[1] += total
+        return d / total if total else 0.0
+
     def meta(self) -> dict:
-        return {"soft": self.soft, "decision_weight": self.weight, "nodes": len(self.dists),
-                "placed": dict(sorted(self.stats.items()))}
+        out = {"soft": self.soft, "decision_weight": self.weight, "nodes": len(self.dists),
+               "placed": dict(sorted(self.stats.items()))}
+        if self.mass:
+            out["decision_share"] = {k: round(d / t, 5) if t else 0.0 for k, (d, t) in self.mass.items()}
+        return out
 
 
 def write_codes(path: Path, table: dict) -> None:

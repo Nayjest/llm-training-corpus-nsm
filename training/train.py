@@ -395,6 +395,9 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     steps = 0
     device = device_of(model)
     model.train()
+    if data.CODES is not None:                 # what the main phase carried so far is its own
+        data.CODES.share()
+        data.CODES.phase = "chat"
     for b in range(0, len(seqs), t["batch"]):
         if steps >= target:
             break
@@ -421,9 +424,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         steps += 1
         tokens += int(keep.sum())
         if steps % t["log_every"] == 0 or steps == target:
-            append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
-                                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
-                                   "loss": float(loss.detach()), "fill": round(fill, 4)})
+            row = {"kind": "train", "phase": "chat", "step": step0 + steps,
+                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+                   "loss": float(loss.detach()), "fill": round(fill, 4)}
+            if known is not None and (share := known.share()) is not None:
+                row["decision_share"] = round(share, 5)
+            append_jsonl(metrics, row)
             if steps % (t["log_every"] * 10) == 0:
                 print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
     return steps, tokens
@@ -978,6 +984,8 @@ def main() -> None:
                        "tokens_per_second": round(n_window / (now - window["time"])),
                        "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0, 2),
                        "seconds": round(now - start, 1), "fill": round(fill, 4)}
+                if data.CODES is not None and (share := data.CODES.share()) is not None:
+                    row["decision_share"] = round(share, 5)     # Σ w on decision tokens ÷ Σ w
                 append_jsonl(metrics, row)
                 if step % (t["log_every"] * 10) == 0:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
@@ -1110,6 +1118,8 @@ def main() -> None:
     write_json(out / "summary.json", summary)
     if plateau:                            # the steps it took, not the most it could
         info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
+    if run_targets is not None:
+        info["dataset"]["targets"] = run_targets.meta()       # with the loss share the decisions carried
     info.update({"status": "done",
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
                  "seconds": round(seconds), "tokens": tokens,

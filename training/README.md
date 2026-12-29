@@ -880,7 +880,7 @@ The generator knows things about a record that its text does not say
 ```toml
 [targets]
 soft = true               # the generator's distribution where it draws a name or a value
-decision_weight = 64.0    # the decision token of a contrast answer counts 64 times
+decision_weight = 1000.0  # the decision token of a contrast answer counts 1,000 times
 ```
 
 - **The marks come with the pool.** `python -m training.pool K --marks`
@@ -897,7 +897,11 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
   first differs from its shortcut's answer: ` сумці` in «У сумці.» against
   «У шухляді.», or the first token where no shortcut is said («Ні»,
   «Невідомо»). Its loss counts `decision_weight` times, in the main phase
-  and in the chat phase.
+  and in the chat phase. λ is set by the share of the loss the decision
+  tokens carry: here one comes in about nine rows, so 1,000 gives them
+  about 13% of the main phase's loss and 26% of the chat phase's
+  ([the pilot](../experiments/generator_targets/README.md)). Each train row
+  logs that share (`decision_share`), and `run.json` keeps it by phase.
 - **The loss** is the sum of weight × loss over the targets, divided by
   their number, the FAGI line's loss. At a soft position the loss is
   −Σ p log q. The train loss the run logs is this loss.
@@ -907,7 +911,7 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
   they are. The trainer splits them off before the model reads the ids.
   Without `[targets]` nothing changes.
 - **Run ids.** A config with `[targets]` has a name of its own
-  (`qwen3-s-c-fast-x3-det-soft-dw64`), which `training.test_targets` checks.
+  (`qwen3-s-c-fast-x3-det-soft-dw1000`), which `training.test_targets` checks.
   `run.json` keeps how many targets were placed, under `dataset.targets`.
 
 `--deterministic` (or `[train] deterministic = true`) fixes cuBLAS's

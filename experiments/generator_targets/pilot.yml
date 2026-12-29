@@ -3,7 +3,7 @@
 runs:
   - name: gt-s0
     command: python -u -m experiments.generator_targets.run 0 t0 d sd experiments/generator_targets/results/s0
-    configs: &arms [training/configs/qwen3-s-c-fast-x3-det.toml, training/configs/qwen3-s-c-fast-x3-det-dw64.toml, training/configs/qwen3-s-c-fast-x3-det-soft-dw64.toml]
+    configs: &arms [training/configs/qwen3-s-c-fast-x3-det.toml, training/configs/qwen3-s-c-fast-x3-det-dw1000.toml, training/configs/qwen3-s-c-fast-x3-det-soft-dw1000.toml]
     results: experiments/generator_targets/results/s0
     languages: &langs [de, en, es, fr, pl, uk]
     weight: 3

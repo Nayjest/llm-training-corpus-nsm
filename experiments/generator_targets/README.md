@@ -8,8 +8,8 @@ The FAGI line found two cheap, strong gains on toy worlds:
 
 - **Soft targets at the generator's free draws.** Train on its distribution of what
   could have been drawn there, not on the drawn token.
-- **A decision weight.** Weight ×64 the token where a contrast answer parts from what
-  a shortcut would answer.
+- **A decision weight.** Weight the token where a contrast answer parts from what a
+  shortcut would answer.
 
 Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and trained by
 `[targets]` ([training/README](../../training/README.md#what-the-generator-knows)).
@@ -24,8 +24,8 @@ Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and traine
   | arm | config | what changes |
   |---|---|---|
   | T0 | `qwen3-s-c-fast-x3-det` | nothing |
-  | D | `qwen3-s-c-fast-x3-det-dw64` | the decision token of a contrast answer ×64 |
-  | SD | `qwen3-s-c-fast-x3-det-soft-dw64` | D, and soft targets at the free draws |
+  | D | `qwen3-s-c-fast-x3-det-dw1000` | the decision token of a contrast answer ×1,000 |
+  | SD | `qwen3-s-c-fast-x3-det-soft-dw1000` | D, and soft targets at the free draws |
 
 - **Contrast answers:**
   - pretend, both ways: the text against the world (en, es, pl, uk);
@@ -37,39 +37,131 @@ Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and traine
   About 2,000 answers a language, each read 12 times a run.
 - **Free draws:** each person's first name and surname where the text first names
   them, about 250,000 spans a language, and the values and places pretend draws.
-- **Machines:** one RTX 3090 a seed, the three arms in turn, in rotating order:
 
-  | seed | order |
-  |---|---|
-  | 0 | T0, D, SD |
-  | 1 | D, SD, T0 |
-  | 2 | SD, T0, D |
+### The decision weight is set by the share of the loss it carries
 
-  So the time cost is measured on one GPU. A fourth machine trains T0 seed 0 again
-  (tag `repeat`): the same final weights there are the determinism check.
-- **Measured, final model, in the chat template:**
-  - the 977 greedy checks of `bench` (`training.bench --chat`), in total and by skill;
-  - exact valid and probe answers;
-  - skills passing, of 104 kinds;
-  - text bits a character;
-  - train wall time.
+In FAGI the decision weight lifted the decision tokens to about 10–30% of the
+gradient, against about 6.6% for weighting whole records. Here a contrast answer's
+decision token comes once in about nine rows. So ×64, FAGI's value, would give the
+decision tokens only about 1% of the loss.
 
-  Named in advance as the checks the targets aim at: grounding (66), belief (28),
-  logic (12) and `para_new` (240).
-- **Decision rule.** An arm is proposed as the default if all of these hold:
-  - it passes at least 5 more of the 977 checks on the mean of the three seeds, and
-    gains in at least two seeds;
-  - it loses no more than 1 point of exact valid or probe answers;
-  - it loses no more than 2 skills;
-  - its wall time is at most 1.05× T0's.
+The share Σ w on decision tokens ÷ Σ w, measured on the packed rows of the 0.30.0 pool:
 
-  If both arms qualify, the cheaper one is proposed, unless SD passes 5 more checks
-  than D. Otherwise `[targets]` stays default-off, and the per-skill numbers say why.
-- **Equal time.** If an arm costs more than 2% more time than T0, its checks are also
-  compared at T0's wall time, through the valid and probe answers of the checks every
-  1,000 steps.
-- **Price:** about 3.8 hours on three RTX 3090s and 1.3 on a fourth, at $0.18–0.25 an
-  hour: about $2.7, with the budget capped at $3.
+- every batch of 32 rows, the epoch's first order;
+- the main phase with 30% skill rows, which carry no codes;
+- the chat phase on answers alone.
+
+| λ | main phase: mean (median, p90) | chat phase: mean (median, p90) |
+|---:|---|---|
+| 64 | 1.0% (0.9%, 2.1%) | 2.6% (2.1%, 6.3%) |
+| 128 | 2.0% (1.7%, 4.2%) | 4.9% (4.1%, 11.8%) |
+| 256 | 3.9% (3.4%, 8.0%) | 8.8% (7.8%, 21.1%) |
+| 512 | 7.4% (6.6%, 14.9%) | 15.1% (14.5%, 34.9%) |
+| **1000** (from the two rows above) | **≈ 13.5%** | **≈ 26%** |
+
+**λ = 1000** puts both phases inside FAGI's 10–30%. FAGI's own token-weight study
+tried 1001.
+
+Every train row of a run logs the share of its window (`decision_share` in
+`metrics.jsonl`), and `run.json` keeps the run's share by phase
+(`dataset.targets.decision_share`). A realised main-phase share outside 8–30% is
+reported, not corrected.
+
+### What is measured
+
+All on the final model, in the chat template, unless said otherwise:
+
+- **The 977 greedy checks** of `bench` (`training.bench --chat`), in total and by
+  skill. Grounding (66), belief (28), logic (12) and `para_new` (240) are named in
+  advance as the checks the targets aim at.
+- **Exact valid and probe answers.**
+- **Skills passing**, of 104 kinds.
+- **Held-out text bits a character, and the train − valid gap** (what was learnt by
+  heart). These are the soft targets' reliable effects in the FAGI line.
+- **Unknown, both ways:**
+  - the rate of «unknown» answers to answerable questions;
+  - the rate of confident answers to unanswerable ones.
+
+  Both come from the valid and probe answers, greedy at each token. Weighting
+  «unknown» can teach a model to say it where it should answer.
+- **Facts at several steps.** The valid answers of the fact-holding types (`known`,
+  `about`, `geography`, `pretend`) at the 1,000-step checks, not only at the end.
+  In FAGI the soft targets' gain on facts was faster extraction that T0 caught up
+  with (39.8 points at 3,000 steps, 6.5 at 20,000).
+- **Train wall time** and steps a second, on one GPU a seed.
+
+### The decision rule
+
+An arm is proposed as the default if:
+
+- **at equal steps** it passes at least 5 more of the 977 checks on the mean of the
+  three seeds, gains in at least two seeds, loses no more than 1 point of exact valid
+  or probe answers, and no more than 2 skills;
+- **and at equal wall time it does not lose:**
+  - where an arm's wall time is within 1.02× T0's, equal time is equal steps;
+  - otherwise the arm is read at T0's wall time, at the matching step of its
+    1,000-step checks;
+  - there, its valid and probe answers (corpus layout) must be no more than 0.5 points
+    below T0's at the end, on the mean of the seeds.
+
+  Read at an earlier step, the arm has not finished its learning-rate decay, so this
+  reading is against it.
+
+There is no time cap. The time cost of each arm is stated beside its gains. If both
+arms qualify, the cheaper one in time is proposed, unless SD passes 5 more checks
+than D. Otherwise `[targets]` stays default-off, and the per-skill numbers say why.
+
+### Expectations
+
+The FAGI review sets three:
+
+- the transfer gain should be nearer W2's (+14 for the decision weight) than W1's,
+  whose verbs carried a spelling cue;
+- a final-step facts gain from soft targets is not expected;
+- the decision weight's margin over a tuned group DRO was marginal, while its gain
+  over plain training stood.
+
+### Seeds: what three can tell
+
+From the existing 977-check runs of S, M and L (`experiments/confirm_sat`, three
+seeds each):
+
+- **the total:** a seed's sd is 9.5 (S), 21.7 (M) and 14.6 (L). The paired
+  difference between two arms of one seed has an sd of 11–33, median 15;
+- **the targeted checks** vary less: grounding 29, 29, 27 of 66 at S, exact valid
+  answers by 0.1–0.7 points.
+
+With a paired sd of 15, the mean of n seeds has a standard error of 15/√n:
+
+| seeds | 2 SE on the 977 | price for T0, D and SD |
+|---:|---:|---:|
+| 3 | ±17 | ≈ $2.7 |
+| 9 | ±10 | ≈ $7.5 |
+| 16 | ±7.5 | ≈ $13 |
+| 36 | ±5 | ≈ $30 |
+
+So the rule's +5 of 977 is inside the noise of three seeds: by chance alone, an arm
+with no effect would pass that line about one time in four. Three seeds can show a
+gain of about 17 or more on the total, and smaller ones on grounding, belief or exact
+answers. The owner decides how many seeds to buy. The plan below is three, the
+cheapest that pairs every arm.
+
+## Machines
+
+One RTX 3090 a seed trains the three arms in turn, in rotating order:
+
+| seed | order |
+|---|---|
+| 0 | T0, D, SD |
+| 1 | D, SD, T0 |
+| 2 | SD, T0, D |
+
+So the time cost is measured on one GPU. A fourth machine trains T0 seed 0 again
+(tag `repeat`): the same final weights there are the determinism check.
+
+The price at three seeds: about 4 hours on three RTX 3090s and 1.3 on a fourth, at
+$0.18–0.25 an hour, about $2.7. The budget is capped at $3. It is launched only once
+the owner says so.
 
 ## Running it
 
@@ -77,7 +169,9 @@ Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and traine
 python -m training.pool 4 --lang de,en,es,fr,pl,uk --marks   # the pool and its marks, here
 python -m training.cloud up experiments/generator_targets/smoke.yml   # tests and a sliver of each arm
 python -m training.cloud up experiments/generator_targets/pilot.yml
+python -m experiments.generator_targets.analyze --write
 ```
 
-`run.py` trains a seed's arms in turn and benches each; `training.cloud` makes the
-target codes at home and ships them with the pool.
+- `run.py` trains a seed's arms in turn and benches each.
+- `training.cloud` makes the target codes at home and ships them with the pool.
+- A launch file must list its `pip` packages: the launcher installs none by default.

@@ -1,0 +1,24 @@
+.................................chat instructions: {'records': 1, 'tokens': 40, 'answer_tokens': 5, 'by_language': {'en': 1}, 'by_task': {'find_name': 1}}
+chat phase: up to 1 steps, loss on assistant turns only
+................2026-12-29_qwen3-4xs-vg1-vg_dtest_s0: value_gated (packed), reading the datasets test with test
+usage: train [-h] [--seed SEED] [--legacy-qwen3] [--backend {native,packed}]
+             [--instruction-rate INSTRUCTION_RATE] [--no-books]
+             [--book-schedule {ordered,staged,mixed,books_first,none,levels}]
+             [--epochs EPOCHS] [--smoke] [--tag TAG] [--force] [--resume]
+             [--save-minutes SAVE_MINUTES] [--cpu] [--deterministic]
+             config
+train: error: tag 'v_g': letters, digits, '.' and '-', beginning with a letter or digit
+.2026-12-29_qwen3-4xs-vg1_dtest_s0: --force replaces what is there: /tmp/tmpicq8q4a4/runs/2026-12-29_qwen3-4xs-vg1_dtest_s0 holds a run (started 2026-12-28T16:50:24, qwen3 v1, training/configs/qwen3-4xs.toml, done)
+2026-12-29_qwen3-4xs-vg1_dtest_s0: value_gated (packed), reading the datasets test with test
+..2026-12-29_qwen3-4xs-vg1_dtest_s0: value_gated (packed), reading the datasets test with test
+..................Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 416.39it/s]
+Loading weights:   0%|          | 0/37 [00:00<?, ?it/s]Loading weights: 100%|██████████| 37/37 [00:00<00:00, 6138.33it/s]
+..Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 603.93it/s]
+Loading weights:   0%|          | 0/46 [00:00<?, ?it/s]Loading weights: 100%|██████████| 46/46 [00:00<00:00, 9079.43it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 751.94it/s]
+Loading weights:   0%|          | 0/46 [00:00<?, ?it/s]Loading weights: 100%|██████████| 46/46 [00:00<00:00, 8921.58it/s]
+..
+----------------------------------------------------------------------
+Ran 74 tests in 22.985s
+
+OK

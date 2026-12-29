@@ -188,6 +188,10 @@ class TestLoss(unittest.TestCase):
         self.assertTrue(torch.allclose(got, want))
         got.backward()
         self.assertTrue(torch.isfinite(logits.grad).all())
+        # the decision token carries 64 of the 67 units of loss weight here
+        self.assertAlmostEqual(t.share(), 64 / 67)
+        self.assertIsNone(t.share())
+        self.assertEqual(t.meta()["decision_share"], {"main": round(64 / 67, 5)})
 
 
 if __name__ == "__main__":

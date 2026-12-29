@@ -22,8 +22,8 @@ from training import common
 
 ARMS = {
     "t0": "training/configs/qwen3-s-c-fast-x3-det.toml",
-    "d": "training/configs/qwen3-s-c-fast-x3-det-dw64.toml",
-    "sd": "training/configs/qwen3-s-c-fast-x3-det-soft-dw64.toml",
+    "d": "training/configs/qwen3-s-c-fast-x3-det-dw1000.toml",
+    "sd": "training/configs/qwen3-s-c-fast-x3-det-soft-dw1000.toml",
 }
 
 
