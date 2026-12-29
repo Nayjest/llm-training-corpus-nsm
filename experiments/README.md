@@ -40,6 +40,7 @@ approval before it runs.
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
 | #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; on text written by people, Belebele +0.8 points at the edge of chance and SVAMP 36.7 → 27.5 (F44) |
+| #509 | [text_thinking](text_thinking/README.md) | does model S answer text questions of two steps or more better when it writes the intermediate facts in a thinking block first? | no: 28.0% (always) and 30.0% (past one step) against 29.5% without, on new wordings at 800 steps; its steps are right 12–18% of the time (F49) |
 | #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
 | #487, #494, #496, #501 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#longer-conversations-at-l-second-round) | do the moves the first round of L4 did not teach come with a few hundred records that show them? | no: 7 of 60 before, 6 of 40 after; the thread probe +7.7 of 96 on moves already shown (F46) |
@@ -776,6 +777,18 @@ are optimiser steps at batch 256.
   this raised warm throughput on the existing scalar decoder by 14.1% on S,
   11.2% on M and 8.4% on L. Triton sped up the short convolution path
   by 5.2% on average, leaving it 6.6% behind the original scalar decoder.
+
+- **F49. Thinking does not help model S on text chains.** On fresh
+  questions of two steps or more (fact chains, bosses and places, years
+  added, where one will look), worded as no record words them, S is
+  right 29.5% after 800 more steps without thinking, 28.0% when every
+  answer first writes its facts and 30.0% when only answers past one
+  step do ([text_thinking](text_thinking/README.md), three seeds). The
+  format works: with the right steps the answer is right 74–84% of the
+  time. But S writes the right steps 12–18% of the time, so choosing
+  the facts stays the hard step, written or not. Always thinking also
+  costs 8 bench checks of 977 and 21 points on one-step questions in a
+  new wording.
 
 ## Rules for every experiment
 
