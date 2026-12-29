@@ -5,6 +5,53 @@
 S, M and L. This improved the overall benchmark on one seed with
 mixed results by language. The decoder remains `vg1`.
 
+## Depth, width and FFN choice on 0.31.1
+
+**Keep vg1 for S, M and L. Test GEGLU first in a full comparison.**
+GEGLU won on every M and L seed. It lost 8.67 checks on S on average
+and 3.11 out of 233 Ukrainian checks across all sizes. Its training
+throughput was essentially flat.
+
+| Decoder | S / 977 | M / 977 | L / 977 | Mean / 977 | Wins vs vg1 / 9 | Warm training targets/s vs vg1 |
+|---|---:|---:|---:|---:|---:|---:|
+| vg1 | 283.33 | 277.33 | 310.33 | 290.33 | — | — |
+| Deeper | 259.00 | 286.67 | 300.33 | 282.00 | 4 | -14.4% |
+| Wider | 280.00 | 304.33 | 296.00 | 293.44 | 5 | +3.7% |
+| GEGLU | 274.67 | 285.00 | 324.33 | 294.67 | 7 | -0.4% |
+| Squared ReLU | 282.00 | 294.00 | 301.67 | 292.56 | 6 | +1.7% |
+
+Each size averages seeds 0–2 on 977 greedy checks after chat. All five
+arms in a group ran on the same GPU in rotated order. Throughput counts
+non-padding text targets after the first 100 steps. Each model stayed
+within 0.05% of vg1's parameter count. The shape trials changed width
+by one 64-channel head and adjusted depth and FFN width to fit. GEGLU
+changed only the gate activation. Squared ReLU replaced the gated FFN
+with two matrices and 1.5 times the intermediate width.
+
+The wider model gained 27 checks on M but lost 14.33 on L. All four
+alternatives won every M comparison. The fresh M control scored 13 checks
+below its previous mean on this release. Across all sizes, repeating vg1
+changed the score by 10.78 checks per run in absolute terms on average.
+The repeated controls illustrate run-to-run variation.
+
+Squared ReLU gained 2.22 checks per run but reduced validation accuracy by
+1.38 percentage points. On the separate book test, GEGLU and squared ReLU
+averaged 223.11 and 211.67 strict answers out of 540 versus 252.22 for vg1.
+No model solved a whole apply/reverse pair in both orders under strict scoring.
+
+All 45 runs used one text epoch at a peak LR of 0.001 and 134 chat updates.
+Packed text, chat IDs and loss masks matched for each seed, including
+the earlier 0.31.1 screen. This study predates the 0.32.0 data and
+[full book pass](../../training/README.md#full-book-passes).
+It used the sampled book mix and no ten-epoch LR boost.
+
+We re-scored all 43,965 benchmark replies and 24,300 separate book replies.
+[Results by seed, language and skill](https://github.com/Nayjest/llm-training-corpus-nsm/blob/ee97d9fa31a49adbc3bfe5e49f513e69566a3bc4/experiments/shape_ffn/RESULTS.md)
+include the repeated controls and the book diagnostic. [Vast.ai charges](https://github.com/Nayjest/llm-training-corpus-nsm/blob/ee97d9fa31a49adbc3bfe5e49f513e69566a3bc4/experiments/shape_ffn/results/cost.json)
+totaled $0.915. Run `python -m experiments.shape_ffn.analyze --check`
+at the [archive revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/ee97d9fa31a49adbc3bfe5e49f513e69566a3bc4/experiments/shape_ffn)
+to verify the scores, pairings and parameter counts.
+
 ## Decoder screen on 0.31.1
 
 **Keep vg1 for S, M and L.** None of the three variants won a majority

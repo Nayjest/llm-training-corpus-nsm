@@ -798,6 +798,11 @@ are optimiser steps at batch 256.
   streams each won three of nine pairings with vg1. After warm-up,
   training throughput fell by 18.2%, 4.3% and 21.0%, respectively.
   Keep a single vg1 decoder for S, M and L.
+- **F51. GEGLU won seven of nine comparisons, with a loss on S.**
+  In the [0.31.1 shape and FFN screen](confirm_sat/README.md#depth-width-and-ffn-choice-on-0311),
+  GEGLU gained 4.33 of 977 checks per run but lost 8.67 on S. Increasing
+  width raised training throughput by 3.7% overall and won all three M
+  comparisons. It lost all three on L. Keep vg1 for all sizes.
 
 ## Rules for every experiment
 
@@ -920,6 +925,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    The [0.31.1 decoder screen](confirm_sat/README.md#decoder-screen-on-0311)
    is complete (F50). Retire these three implementations at context 512.
    Revisit linear attention only if a longer context changes its speed trade-off.
+   The [depth, width and FFN comparison](confirm_sat/README.md#depth-width-and-ffn-choice-on-0311)
+   is complete (F51). Prioritize vg1 versus GEGLU on the current ten-epoch
+   recipe with the full book pass. Check S, Ukrainian and book answers
+   alongside the overall benchmark before changing the shared decoder.
    The [paired book cognition check](../bench/books/README.md) now
    accompanies final evaluation at every size (F37). The
    [full-pass comparison](book_pass/README.md) is complete at S. Use one
