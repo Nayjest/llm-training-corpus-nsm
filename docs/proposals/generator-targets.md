@@ -118,8 +118,8 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
   files hold every code, and a run keeps those its config asks for. On 0.28.0 the six
   languages need 47,000 distributions, and the ids have room for 262,000.
   `training.cloud` makes the files at home and ships them.
-- A run with targets is named with `-soft` and `-dw64` after its other suffixes, so
-  its id never meets T0's.
+- A config with targets has a name of its own (`…-soft-dw64`), so its runs' ids never
+  meet T0's; a test holds every config to it.
 - `--deterministic` (`[train] deterministic = true`) sets
   `CUBLAS_WORKSPACE_CONFIG=:4096:8` before CUDA starts and turns on deterministic
   algorithms. It does not change the run's id, and `run.json` records it.

@@ -20,15 +20,21 @@ CFG = {"targets": {"soft": True, "decision_weight": 64.0}}
 
 
 class TestConfig(unittest.TestCase):
-    def test_names(self):
-        base = {"name": "x", "model": {"arch": "value_gated"}, "data": {}, "books": {"enabled": False},
-                "chat": {"instruction_rate": 0}}
-        self.assertEqual(common.run_name(base), "x-vg1")
-        self.assertEqual(common.run_name({**base, **CFG}), "x-soft-dw64-vg1")
-        self.assertEqual(common.run_name({**base, "targets": {"decision_weight": 64}}), "x-dw64-vg1")
+    def test_config(self):
         self.assertEqual(common.targets_config({}), {})
+        self.assertEqual(common.targets_config(CFG), {"soft": True, "decision_weight": 64.0})
         with self.assertRaises(ValueError):
             common.targets_config({"targets": {"weight": 2}})
+
+    def test_a_config_with_targets_has_a_name_of_its_own(self):
+        """A run's id names its recipe, so a config that trains targets is named apart
+        from the one it adds them to (training/README.md#run-ids)."""
+        import tomllib
+        names = {}
+        for path in (common.HERE / "configs").glob("*.toml"):
+            cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+            names.setdefault(cfg["name"], set()).add(bool(common.targets_config(cfg)))
+        self.assertFalse({n for n, kinds in names.items() if len(kinds) > 1})
 
 
 class TestLayouts(unittest.TestCase):

@@ -906,9 +906,9 @@ decision_weight = 64.0    # the decision token of a contrast answer counts 64 ti
   of the packed ids, so skill, book and instruction rows mix with them as
   they are. The trainer splits them off before the model reads the ids.
   Without `[targets]` nothing changes.
-- **Run ids.** A run's name ends in `-soft` and `-dw64` before its
-  decoder, and `run.json` keeps how many targets were placed, under
-  `dataset.targets`.
+- **Run ids.** A config with `[targets]` has a name of its own
+  (`qwen3-s-c-fast-x3-det-soft-dw64`), which `training.test_targets` checks.
+  `run.json` keeps how many targets were placed, under `dataset.targets`.
 
 `--deterministic` (or `[train] deterministic = true`) fixes cuBLAS's
 workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) before CUDA starts and turns

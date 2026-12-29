@@ -647,10 +647,10 @@ def main() -> None:
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
     fit = data.fitting(train_all, m["context"])
-    known = targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
-    if known is not None:
-        print(f"targets: {known.prepare(fit, pool.folder(version, k_pool))}", flush=True)
-        data.CODES = known
+    run_targets = targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
+    if run_targets is not None:
+        print(f"targets: {run_targets.prepare(fit, pool.folder(version, k_pool))}", flush=True)
+        data.CODES = run_targets
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
@@ -805,7 +805,7 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
-                    **({"targets": known.meta()} if known is not None else {}),
+                    **({"targets": run_targets.meta()} if run_targets is not None else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,

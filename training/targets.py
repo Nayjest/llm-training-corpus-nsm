@@ -47,7 +47,7 @@ import torch.nn.functional as F
 
 from nsm.chat import _turns
 from nsm.chat import system_lines_for as _system_lines
-from training.common import END, ROLE_TOKENS, targets_config, targets_suffix
+from training.common import END, ROLE_TOKENS, targets_config
 
 DECISION = 1                    # the code of a decision token; soft targets are 2 + their node
 LAYOUTS = ("corpus", "chat", "plain")
@@ -101,7 +101,6 @@ def read(path: Path) -> tuple[list, dict]:
 
 
 config = targets_config
-suffix = targets_suffix
 
 
 # --- where a record's lines stand in each layout ------------------------------
