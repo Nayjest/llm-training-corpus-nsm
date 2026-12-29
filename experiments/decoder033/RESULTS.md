@@ -133,5 +133,5 @@ all packed token IDs, so the comparison cannot prove byte-level input identity.
 The [evidence](results) includes the scored outputs and summaries for each model.
 The checks re-score 5,862 chat answers, 5,292 concept answers and 3,240 book answers.
 
-[Rental charges](results/cost.json) totaled USD 0.786 at 2026-12-29T18:15:48+00:00.
+[Rental charges](results/cost.json) totaled USD 0.796 at 2026-12-29T18:19:20+00:00.
 The control models were already trained.
