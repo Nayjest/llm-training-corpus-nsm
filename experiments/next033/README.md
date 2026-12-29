@@ -1,0 +1,33 @@
+# Next decoder comparison on 0.33.0
+
+This branch holds the experiment only. Use the existing [GEGLU controls](../decoder033/RESULTS.md)
+from 0.33.0. Train one new model on each of S, M and L per candidate,
+seed 0, ten text epochs followed by chat. Use the same parameter counts,
+book coverage, text targets and learning rate schedule. Look at final
+checkpoints only. Pick the highest mean of the three chat counts on
+977 questions if it exceeds the vg2 mean, retaining the control on a tie.
+Keep concepts (882), book cognition, per-skill differences and elapsed
+training time separate. No per-size switches or additional seeds.
+
+- `rope50` and `rope75` keep GEGLU and apply rotary embeddings to 32 or 48
+  of the 64 head channels. Frequencies cover the original range.
+- `mtp` spends eight channels of the last gated FFN on a two-matrix
+  rank-12 residual adapter attached to the tied vocabulary head. Text
+  loss weights the usual next token at 0.85 and the token after that at
+  0.15. Both targets must be supervised and within the same record.
+  Chat and generation use the standard single token.
+- `repeat` executes the central pair of blocks twice. Both executions
+  share weights and use separate KV cache slots. There are two extra
+  block evaluations per token.
+
+All arms are tagged experiments based on vg2. Research exports record
+`study_arm` and require this branch or their bundled implementation.
+Do not use the stock loader for these experimental weights.
+
+See [the jobs](full.yml) and [the paired FFN measurements](SPEED.md).
+The speed check runs on the S MTP rental after evaluation, outside
+the training timer. Run the tests on CPU with
+
+```sh
+python -m unittest experiments.next033.test_run experiments.next033.test_speed
+```

@@ -50,7 +50,9 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
         version = cfg["model"].get("arch_version", DECODERS["value_gated"][1])
         if version not in (1, 2):
             raise ValueError(f"Unknown Value + Gated version {version}")
-        model = from_qwen3(model, ffn_activation="gelu" if version == 2 else "silu")
+        tag = cfg.get("tag", "")
+        arm = tag.removesuffix("x033") if tag.endswith("x033") else "base"
+        model = from_qwen3(model, ffn_activation="gelu" if version == 2 else "silu", study_arm=arm)
     return prepare(model, cfg["model"])
 
 

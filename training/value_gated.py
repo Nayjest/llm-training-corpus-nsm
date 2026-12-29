@@ -37,6 +37,19 @@ class ValueGatedConfig(PreTrainedConfig):
     attention_dropout: float = 0.
     # Historical exports omit this field and use SwiGLU.
     ffn_activation: str = "silu"
+    study_arm: str = "base"
+
+    @property
+    def physical_layers(self):
+        return self.num_hidden_layers - (2 if self.study_arm == "repeat" else 0)
+
+    @property
+    def execution(self):
+        indices = tuple(range(self.physical_layers))
+        if self.study_arm == "repeat":
+            k = len(indices)//2 + 1
+            return indices[:k] + indices[k-2:k] + indices[k:]
+        return indices
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -46,18 +59,22 @@ class ValueGatedConfig(PreTrainedConfig):
     @property
     def final_ffn_width(self):
         """Largest multiple of eight that pays for all gates and mixing scalars."""
-        d, n = self.hidden_size, self.num_hidden_layers
+        d, n = self.hidden_size, self.physical_layers
         extra = n * self.num_attention_heads * d + n - 1
-        return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d))
+        return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d)) - (8 if self.study_arm == "mtp" else 0)
 
     def __post_init__(self, **kwargs):
+        if self.study_arm not in ("base", "rope50", "rope75", "mtp", "repeat"):
+            raise ValueError(self.study_arm)
+        if self.study_arm != "base" and (self.ffn_activation != "gelu" or self.head_dim % 8):
+            raise ValueError("the 0.33.0 study is relative to vg2 with 8-aligned heads")
         if self.ffn_activation not in ("silu", "gelu"):
             raise ValueError("Unknown gated FFN activation")
         if self.num_attention_heads != self.num_key_value_heads or self.num_attention_heads < 1:
             raise ValueError("ValueGated requires full multi-head attention")
         if self.head_dim < 2 or self.head_dim % 2 or self.hidden_size != self.num_attention_heads * self.head_dim:
             raise ValueError("Expected an even head_dim and hidden_size = heads * head_dim")
-        if self.num_hidden_layers < 2 or not self.tie_word_embeddings:
+        if self.physical_layers < 2 or not self.tie_word_embeddings:
             raise ValueError("ValueGated requires at least two blocks and tied input and output")
         if self.final_ffn_width <= 0:
             raise ValueError("The final FFN cannot pay for the head gates and value mixing")
@@ -77,7 +94,7 @@ class _Block(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
         d = cfg.hidden_size
-        f = cfg.final_ffn_width if index == cfg.num_hidden_layers - 1 else cfg.intermediate_size
+        f = cfg.final_ffn_width if index == cfg.physical_layers - 1 else cfg.intermediate_size
         self.heads, self.dim = cfg.num_attention_heads, cfg.head_dim
         self.dropout = cfg.attention_dropout
         self.attn_norm = nn.RMSNorm(d, eps=cfg.rms_norm_eps)
@@ -97,6 +114,8 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        dim = cfg.head_dim
+        self.rotary = {"rope50": dim // 2, "rope75": dim * 3 // 4}.get(cfg.study_arm, dim)
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
 
     @property
@@ -115,8 +134,20 @@ class ValueGatedLayer(nn.Module):
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))
         qk = (qk * b.qk_gain.view(2, 1, b.dim)).flatten(2, 3)
         cos, sin = phases
-        left, right = qk.chunk(2, dim=-1)
-        qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
+        if self.rotary == b.dim:
+            left, right = qk.chunk(2, dim=-1)
+            qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
+        else:
+            # Even coverage of the original frequency range. Skip every second
+            # or fourth pair and leave the rest of the channels unrotated.
+            if self.rotary * 2 == b.dim:
+                cos, sin = cos[..., ::2], sin[..., ::2]
+            else:
+                cos = cos.unflatten(-1, (-1, 4))[..., :3].flatten(-2)
+                sin = sin.unflatten(-1, (-1, 4))[..., :3].flatten(-2)
+            half = self.rotary // 2
+            left, right, tail = qk.split((half, half, b.dim-self.rotary), dim=-1)
+            qk = torch.cat((left * cos - right * sin, right * cos + left * sin, tail), dim=-1)
         q, k = qk.to(v.dtype).transpose(1, 2).chunk(2, dim=1)
         # Each cache slot already holds this layer's mixed values for past tokens.
         if first_v is None:
@@ -142,7 +173,8 @@ class ValueGatedDecoder(nn.Module):
         super().__init__()
         self.config = cfg
         self.embed_tokens = nn.Embedding(cfg.vocab_size, cfg.hidden_size, cfg.pad_token_id)
-        self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.num_hidden_layers))
+        self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.physical_layers))
+        self.execution = cfg.execution
         self.norm = nn.RMSNorm(cfg.hidden_size, eps=cfg.rms_norm_eps)
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
@@ -165,7 +197,8 @@ class ValueGatedDecoder(nn.Module):
         mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
         first_v = None
-        for depth, layer in enumerate(self.layers):
+        for depth, index in enumerate(self.execution):
+            layer = self.layers[index]
             x, first_v = layer(x, phases, mask, past_key_values, depth, first_v)
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
@@ -182,6 +215,9 @@ class ValueGatedForCausalLM(PreTrainedModel, GenerationMixin):
         super().__init__(config)
         self.model = ValueGatedDecoder(config)
         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+        if config.study_arm == "mtp":
+            d = config.hidden_size
+            self.future = nn.Sequential(nn.Linear(d, 12, bias=False), nn.SiLU(), nn.Linear(12, d, bias=False))
         self.post_init()
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
@@ -196,7 +232,7 @@ class ValueGatedForCausalLM(PreTrainedModel, GenerationMixin):
 
 
 @torch.no_grad()
-def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGatedForCausalLM:
+def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu", study_arm="base") -> ValueGatedForCausalLM:
     """Copy the matching native matrices before applying any training readout scale."""
     if type(native) is not Qwen3ForCausalLM:
         raise TypeError("Expected a native Qwen3ForCausalLM")
@@ -207,7 +243,8 @@ def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGated
             or any(t != "full_attention" for t in c.layer_types)):
         raise ValueError("Expected full default RoPE, bias-free projections and SiLU")
     cfg = ValueGatedConfig(
-        vocab_size=c.vocab_size, hidden_size=c.hidden_size, num_hidden_layers=c.num_hidden_layers,
+        vocab_size=c.vocab_size, hidden_size=c.hidden_size, num_hidden_layers=c.num_hidden_layers + (2 if study_arm == "repeat" else 0),
+        study_arm=study_arm,
         num_attention_heads=c.num_attention_heads, num_key_value_heads=c.num_key_value_heads, head_dim=c.head_dim,
         intermediate_size=c.intermediate_size, max_position_embeddings=c.max_position_embeddings,
         rope_theta=c.rope_parameters["rope_theta"], tie_word_embeddings=c.tie_word_embeddings,
@@ -216,6 +253,9 @@ def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGated
         use_cache=c.use_cache, attn_implementation="sdpa", ffn_activation=ffn_activation)
     embedding = native.model.embed_tokens.weight
     model = ValueGatedForCausalLM(cfg).to(device=embedding.device, dtype=embedding.dtype)
+    if study_arm == "mtp":
+        model.future[0].weight.normal_(std=cfg.initializer_range)
+        model.future[2].weight.zero_()
     model.generation_config = deepcopy(native.generation_config)
     model.model.embed_tokens.weight.copy_(embedding)
     model.model.norm.weight.copy_(native.model.norm.weight)
