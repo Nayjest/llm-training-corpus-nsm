@@ -22,8 +22,8 @@ passed, at 1.00× and 1.06× T0's time. The tables are in [RESULTS.md](RESULTS.m
 
 - **Why: the clip.** A decision token comes once in about nine rows. Weighted to carry
   14% of the loss, it makes the gradient about four times the rest of the text's
-  (median norm 1.6 and 1.9 against T0's 0.36). The clip at 1.0 then shrinks every
-  other token's update, and facts at 3,000 steps fell from 10–16% to 3–5%.
+  (median norm 1.6 and 1.9 against T0's 0.36). The clip at 1.0, reached at 55% of the
+  steps, then shrinks every other token's update, and facts at 3,000 steps fell from 10–16% to 3–5%.
 - **The «unknown» prior.** Over half the decision marks are «unknown» answers. Both
   arms said «unknown» to answerable questions twice as often (3.1% against 1.6%), and
   answered the unanswerable ones a little more often too.
@@ -36,6 +36,55 @@ passed, at 1.00× and 1.06× T0's time. The tables are in [RESULTS.md](RESULTS.m
   weighs three fixes, none launched.
 - **Spend: $2.70** ($1.92, $0.55 for seed 2 again, $0.23 for the repeat), and $0.26 of
   smoke runs before.
+
+## The fix arm: λ set by the gradient
+
+Fixed before its runs; the owner chose it from §6 of the proposal.
+
+**λ = 96**, the largest of 48, 64, 80, 96, 112, 128, 160, 192 and 256 that keeps the
+gradient's 90th percentile under the clip, as predicted from the pilot. At a given state
+of the model the decision term's gradient scales with λ, and the pilot measured it
+over whole runs at 1000. So the 90th percentile at λ is predicted, in each window of
+steps (1–3k, 3–10k, 10–20k, 20–35k, 35–44k) and each seed, as
+√(T0² + (λ/1000)²·(D² − T0²)), and the worst one is kept:
+
+| λ | 64 | 80 | 96 | 112 | 128 | 192 | 256 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D, worst 90th percentile | 0.69 | 0.79 | 0.91 | 1.04 | 1.17 | 1.70 | 2.24 |
+| SD, worst 90th percentile | 0.66 | 0.77 | 0.89 | 1.01 | 1.13 | 1.64 | 2.16 |
+
+At 96 the decision tokens carry about 1.5% of the main phase's loss, under FAGI's
+6.6%. The weight is weaker, but it no longer slows the rest of the text.
+
+There is no calibration launch, which §6 had planned. The pilot's 90th percentile grows
+over the run, from about 5.5 at steps 1–3k to 8.6 at 20–35k, so 3,000 steps would choose
+too large a λ. A lower weight learns the decision tokens slower, which may keep their
+gradient larger for longer than predicted. The runs log the gradient, and the report
+gives the share of steps clipped, which was 55% at λ = 1000 and is near 0% in T0.
+
+- **Arms.** D96 and SD96 (`training/configs/qwen3-s-c-fast-x3-det-dw96.toml`,
+  `-soft-dw96.toml`), seeds 0–2, one RTX 3090 a seed. The order rotates: D96 then SD96
+  at seeds 0 and 2, SD96 then D96 at seed 1.
+- **Control.** The pilot's T0 at the same seeds, not trained again:
+  - it is deterministic across machines, as its repeat showed;
+  - nothing that trains has changed since the pilot: `git diff c69be118 -- nsm training
+    datasets` touches only the code archive's file list;
+  - the image, the packages and the GPU are the same.
+- **The decision rule** is the pilot's, unchanged. Each arm is read against T0.
+- **Also read:**
+  - the gradient norms and the share of steps clipped, by window;
+  - belief, grounding and logic;
+  - «unknown» both ways;
+  - facts over the run.
+- **Expected:**
+  - valid and probe within about a point of T0, and the 977 within the seeds' noise
+    (±17);
+  - the «unknown» rates near T0's;
+  - belief, the one check the pilot moved, up by a few if the weight teaches it.
+  - Nothing moving means the weight, at a dose that does not spike, does not teach
+    these checks at S.
+- **Price.** About 2.2 h on three RTX 3090s at about $0.21 an hour, $1.40, capped at
+  $2.00 (`pilot-l96.yml`).
 
 ## The plan, fixed before the runs
 

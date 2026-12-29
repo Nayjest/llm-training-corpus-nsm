@@ -15,8 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-ARMS = ("t0", "d", "sd")
-NAMES = {"t0": "T0", "d": "D", "sd": "SD"}
+ARMS = ("t0", "d", "sd", "d96", "sd96")             # the fix arms against the pilot's T0
+NAMES = {"t0": "T0", "d": "D", "sd": "SD", "d96": "D96", "sd96": "SD96"}
 NAMED = ("grounding", "belief", "logic", "para_new")
 FACTS = ("known", "about", "geography", "pretend")   # the types that hold facts of the worlds
 AT = (3000, 6000, 10000)                             # the checks the facts are read at, and the end

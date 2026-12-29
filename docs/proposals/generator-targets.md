@@ -233,7 +233,7 @@ weight alone teaches a family, the written step adds length for nothing.
 
 ## 6. A decision weight without the spikes (a proposal, not launched)
 
-The pilot's weighted arms clip almost every step:
+The pilot's weighted arms reach the clip at 55% of their steps, T0 at almost none:
 
 | arm | median gradient norm | 90th percentile | decision share of the loss |
 |---|---:|---:|---:|

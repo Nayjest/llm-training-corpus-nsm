@@ -31,6 +31,8 @@ ARMS = {
     "t0": "training/configs/qwen3-s-c-fast-x3-det.toml",
     "d": "training/configs/qwen3-s-c-fast-x3-det-dw1000.toml",
     "sd": "training/configs/qwen3-s-c-fast-x3-det-soft-dw1000.toml",
+    "d96": "training/configs/qwen3-s-c-fast-x3-det-dw96.toml",       # the fix arm (README.md)
+    "sd96": "training/configs/qwen3-s-c-fast-x3-det-soft-dw96.toml",
 }
 
 
