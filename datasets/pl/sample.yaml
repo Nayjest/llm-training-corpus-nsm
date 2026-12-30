@@ -1226,15 +1226,13 @@
   split: train
   layer: 3
   text: |-
-    Dobroniega położyła kubek i ołówek pod stołem. Później gdzieś poszła. Gerard przeniósł ołówek do plecaka. Dobroniega myślała, że ołówek wciąż jest pod stołem, i wróciła.
-    > Streść tekst jednym zdaniem.
-    < Gerard przeniósł ołówek do plecaka, a Dobroniega wróciła.
+    > Czy ołówek jest pod stołem? Przeczytaj tekst i odpowiedz na pytanie.
+    Dobroniega położyła kubek i ołówek pod stołem. Niedługo potem gdzieś poszła. Gerard przeniósł ołówek do plecaka. Dobroniega myślała, że ołówek wciąż jest pod stołem.
+    < Nie.
     > Gdzie w tej chwili jest kubek?
     < Pod stołem.
     > To kto położył kubek i ołówek pod stołem?
     < Dobroniega.
-    > Ołówek jest pod stołem, prawda?
-    < Nie.
     > Co jest pod stołem?
     < Kubek.
 - type: moved_resolved
@@ -2086,16 +2084,18 @@
     > o jakiej proze dnia Gustawa się obudziła
     < Następnego ranka.
 - type: took_one_of_two
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Ksenia Sarnowska zostawiła książkę i kubek w domu. Gdzieś poszła i myślała, że kubek wciąż jest w domu. Dobrogost wziął książkę i wyszedł.
+    Ksenia Sarnowska zostawiła książkę i kubek w domu. Wkrótce gdzieś poszła. Myślała, że kubek wciąż jest w domu. Dobrogost wziął książkę i wyszedł.
     > Gdzie jest książka?
     < U Dobrogosta.
     > Przypomnij mi, kto zostawił książkę i kubek w domu.
     < Pani Sarnowska.
-    > Sprawdź, czy to prawda, że kubek jest w domu.
+    > Czy kubek jest w domu?
     < Tak.
+    > Pani Sarnowska gdzieś poszła. Co było potem?
+    < Dobrogost wziął książkę.
 - type: toys_in_all
   split: train
   layer: 3

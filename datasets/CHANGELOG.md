@@ -23,14 +23,21 @@ item to another spot. The owner can be thinking of either item. The
 question about its original location survives the question limit.
 
 The expanded pool changes the seeded draw of stories. Retellings also
-distinguish a repeated article from a repeated noun.
+distinguish articles and location adverbs from repeated nouns.
 
 Framed yes-no questions draw their wording from both the scene and
 the proposition. Identical claims can use different frames across
-stories. Rewording a record can change its hash-based split.
+stories and talks. Rewording a record can change its hash-based split.
 In `fetch` and `wash_rule` the story can end before the meal, and in
 `eat_and_drink` someone who has just a drink remains hungry
 ([#553](https://github.com/Nayjest/llm-training-corpus-nsm/pull/553)).
+
+Ukrainian descriptions of moving an object into a backpack or chest
+now choose the preposition from the preceding sound
+([#550](https://github.com/Nayjest/llm-training-corpus-nsm/pull/550)).
+The new return-order pairs and grouped visit descriptions
+([#551](https://github.com/Nayjest/llm-training-corpus-nsm/pull/551))
+are generated during training and are separate from these file counts.
 
 ## 0.34.0 - 2026-12-30
 
