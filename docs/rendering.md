@@ -305,7 +305,7 @@ plain.
 3. Кнут увечері сказав їй: «Поверни мені книжку».
 4. Катря віддала йому книжку. Він радів.
 ...
-> Можеш пояснити, чому Катря віддала Кнутові книжку?
+> Цікаво, чому Катря віддала Кнутові книжку?
 < Бо Кнут сказав Катрі: «Поверни мені книжку».
 ...
 > О якій порі дня Кнут сказав Катрі: «Поверни мені книжку»?
@@ -327,17 +327,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Gus | Nine plums |
-| Huey | Two plums |
-Huey gave Gus one more plum. Now Gus had ten plums.
-> Who gave Gus one more plum?
-< Huey.
-> Do you know how many plums Huey has?
-< One plum.
-> Do you know how many plums Gus has?
-< Ten plums.
-> Who has more plums, Gus or Huey?
-< Gus.
+| Malcolm | Nine books |
+| Wei Albarran | Five books |
+Malcolm gave her two more books. Now she had seven books.
+> Can you say who gave Wei two more books?
+< Malcolm.
+> So how many books does Malcolm have now?
+< Seven books.
+> So how many books does Wei have now?
+< Seven books.
+> Who has more books, Malcolm or Wei?
+< They have the same number.
 ```
 
 A summary (`forms.summary`) keeps the text as it is and asks for a
@@ -363,10 +363,14 @@ thing twice, or take more than 24 words, is not made.
 Квітка лежала біля Аїди Аузяк. Орися Тихович хотіла її. Аїда взяла її й сховала. Тож Тихович не бачила її й не знала, де квітка. Довго шукала її й нарешті знайшла. Зітхнула з полегшенням.
 > Перекажи коротко, що сталося.
 < Аїда взяла квітку й сховала, а Тихович довго шукала її й нарешті знайшла.
-> Підкажи, чому Тихович не бачила квітки.
+> Чому Тихович не бачила квітки?
 < Бо Аїда сховала квітку.
-> Підкажи, хто взяв квітку.
+> Цікаво, хто взяв квітку?
 < Аїда.
+> Як почувається Тихович зараз?
+< Їй полегшало.
+> Чому Тихович почувається добре?
+< Бо Тихович знайшла квітку.
 ```
 
 A dialogue (`forms.dialogue`) is the story as its two people say it,
@@ -387,17 +391,17 @@ tell.
 — Рогволоде, я довго шукав морквину!
 — Адаме, я сховав її.
 — А я нарешті знайшов її!
-> Хто саме сховав морквину?
+> Можеш сказати, хто сховав морквину?
 < Рогволод Супруненко.
-> Хто саме довго шукав морквину?
+> То хто довго шукав морквину?
 < Адам.
-> Хто саме знайшов морквину?
+> Хто знайшов морквину?
 < Адам.
 
 “Judson Keyes, I looked for the key for a long time!”
 “Leo, I hid it.”
 “And I finally found it!”
-> Can you say who looked for the key for a long time?
+> Who was it that looked for the key for a long time?
 < Leo.
 > Do you know who hid the key?
 < Judson.
@@ -416,8 +420,14 @@ questions follow as the user asks them:
 ```text
 > Розкажи мені історію про книжку.
 < У пана Горотака була книжка. Він був добрий. Віринея була далеко та хотіла книжку. Пішла до пана Горотака. Сказала йому: «Дай мені, будь ласка, книжку». Тож пан Горотак дав їй книжку. Вона раділа.
-> Підкажи, де книжка.
+> То де тепер книжка?
 < У Віринеї.
+> Пан Горотак дав Віринеї книжку. Чому?
+< Бо пан Горотак був добрий.
+> Хто ж пішов до пана Горотака?
+< Віринея.
+> Чи правда, що спочатку у Віринеї була книжка?
+< Ні.
 ```
 
 Only plain stories are retold or told on request, each by the scene's

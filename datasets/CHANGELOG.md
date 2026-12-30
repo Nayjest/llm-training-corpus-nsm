@@ -13,6 +13,41 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.34.0 - 2026-12-30
+
+Generators past their old limits, two new record types and more
+wordings, from the weak spots of the L 0.33.0 model
+([#535](https://github.com/Nayjest/llm-training-corpus-nsm/pull/535),
+[#537](https://github.com/Nayjest/llm-training-corpus-nsm/pull/537),
+[#538](https://github.com/Nayjest/llm-training-corpus-nsm/pull/538),
+[#539](https://github.com/Nayjest/llm-training-corpus-nsm/pull/539)):
+
+- `clock` moves up to twenty-three hours and `calendar` up to three
+  weeks, a move past the dial or whole weeks also asked around them;
+  a worked record goes to `valid` with any of its pairs.
+- Counting stories in two or three steps, by one person or several,
+  a gift given back said so; two opening lines told alike come in
+  either order.
+- `relation` tells two pairs nothing joins in a fifth of its born
+  records; `mind` moves eight things among eight places and asks
+  «knows» of the one who will look; gcd draws its divisor first.
+- mind, logic, sequence, predict, relation, episode and people have two
+  to four times their records.
+- New `transfer` records: the same words in two situations, analogies,
+  what carries over through a feature that matters and what does not,
+  how far a generalization from examples goes.
+- New `instruct` records: lists and texts edited turn by turn,
+  conditions, several steps in one turn, rules kept across turns,
+  impossible instructions refused.
+- Sums typed in digits close in six closers of their language or in
+  «⇒ n.», drawn apart from the wording; conversations are twice as many,
+  their stories of twenty scenarios, and carry the tags of the story
+  they tell.
+- Story questions in more wordings: requests, the thing first, lead-ins,
+  tags, a statement then «why»; German and French ask each in three to
+  five. The bench's `para_new` asks other wordings since v4.0.0
+  ([#536](https://github.com/Nayjest/llm-training-corpus-nsm/pull/536)).
+
 ## 0.33.1 - 2026-12-29
 
 This tag pins the first [contrast family exports](../docs/contrast.md)

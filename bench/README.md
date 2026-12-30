@@ -1,6 +1,6 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v4.0.0** tests whether a small model can apply what it
+**Benchmark v5.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
 accepted form. There is no separate formatting score.
@@ -93,6 +93,19 @@ corpus's arithmetic closers in every language («⇒ 4.», «Виходить 4.
 number of the derivation, and four older choices (whose turn in
 tic-tac-toe in three languages, which hundred 6,049 is closer to) reject
 the other option, so repeating both options no longer passes.
+
+Version 5.0.0 keeps the grader of 4.0.0 and changes 15 cases that the
+0.34.0 corpus reached. Its clock now asks "in N hours" up to 23 hours
+and its calendar "in N days" up to 21 days, so `clock_later` asks 25
+hours and `calendar_later` 30 days (the same answers, still a step train
+never takes). `grandparent_died` asks «Why was Grace sad?» without
+"very", a form train lacks, since train now answers half of «Why was N
+very sad?» with Grandma. `uk.easter_egg` gives Оля two eggs and
+`uk.all_in_the_box` takes a pear from the green ones, so train's most
+usual answers («Одне яйце.», «Жовта.») fail. `en.family` and
+`en.grounding_language` name Henry and Tony, whose possessives train
+has. A score of 4.0.0 compares with one of 5.0.0 only on the shared
+checks.
 
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.

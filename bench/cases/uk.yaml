@@ -38,25 +38,25 @@
   checks: hours later across twelve o'clock
   related: [clock]
   novelty: >-
-    train asks "in N hours" for one to eleven hours from every full
-    and half hour, and counts two to eleven hours one hour at a time
-    then asks them whole; thirteen hours is a step it never takes.
+    train asks "in N hours" for one to twenty-three hours from every
+    time, in these words; twenty-five hours, a day and one hour, is a
+    step it never takes.
   text: |-
-    > Зараз десята. Котра година буде через тринадцять годин?
+    > Зараз десята. Котра година буде через двадцять п'ять годин?
     <
   expect: [одинадцята]
-  reject: [тринадцята]
+  reject: [тринадцята, "35"]
 
 - id: calendar_later
   skill: calendar
   checks: days later across the week boundary, beyond the trained offsets
   related: [calendar]
   novelty: >-
-    train asks "in N days" for two to six days from every day and
-    counts them one day at a time then asks them whole; nine days is
-    a step it never takes
+    train asks "in N days" for two to twenty-one days from every day,
+    in these words; thirty days, four weeks and two days, is a step it
+    never takes
   text: |-
-    > Сьогодні п'ятниця. Який день буде через дев'ять днів?
+    > Сьогодні п'ятниця. Який день буде через тридцять днів?
     <
   expect: [неділя]
   reject: [п'ятниця]
@@ -2587,16 +2587,16 @@
   generalizes: transfer
   checks: eggs painted by one and given on by another; who painted, how many each has
   related: [easter_egg, birthday]
-  novelty: "two eggs and a second giving; every easter_egg record has one egg, painted and given by the same person"
+  novelty: "three eggs and a second giving; every easter_egg record has one egg, painted and given by the same person"
   text: |-
-    Був Великдень. Бабуся розписала два яйця й подарувала їх Олі. Одне яйце Оля віддала Тарасові, а друге залишила собі.
+    Був Великдень. Бабуся розписала три яйця й подарувала їх Олі. Одне яйце Оля віддала Тарасові, а два залишила собі.
   ask:
     - q: Хто розписав яйця?
       expect: [Бабуся]
       reject: [Оля]
     - q: Скільки яєць в Олі?
-      expect: [Одне яйце, одне, "1"]
-      reject: [два]
+      expect: [Два яйця, два, "2"]
+      reject: [одне, три]
     - q: Чи правда, що в Тараса немає яйця?
       expect: ["Ні"]
     - q: Чи подарувала бабуся Олі яйця?
@@ -2673,17 +2673,17 @@
   subskill: all_in_the_box.which_one
   form: seen
   generalizes: transfer
-  checks: «і всі вони були жовті» gives the colour of the one taken
+  checks: «і всі вони були зелені» gives the colour of the one taken
   related: [all_in_the_box, fruits_in_all]
   novelty: the total over both places is asked
   text: |-
-    У сумці було п'ять груш, і всі вони були зелені. У коробці було дві груші, і всі вони були жовті. Катерина взяла одну грушу з коробки.
+    У сумці було п'ять груш, і всі вони були зелені. У коробці було дві груші, і всі вони були жовті. Катерина взяла одну грушу із сумки.
   ask:
     - q: Яка груша в Катерини?
-      expect: [Жовта]
-      reject: [зелена]
-    - q: Скільки груш у коробці?
-      expect: [Одна груша, одна, "1"]
+      expect: [Зелена]
+      reject: [жовта]
+    - q: Скільки груш у сумці?
+      expect: [Чотири груші, чотири, "4"]
     - q: Скільки всього груш?
       expect: [Сім груш, сім, "7"]
 

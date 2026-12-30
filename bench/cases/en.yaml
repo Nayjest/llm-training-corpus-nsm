@@ -410,12 +410,12 @@
   related: [relation, siblings_share]
   novelty: a new combination of people
   text: |-
-    Anna is Amelia's mother. Paul is Amelia's brother. Amelia is Anne's mother.
+    Anna is Amelia's mother. Paul is Amelia's brother. Amelia is Henry's mother.
   ask:
-    - q: How is Anna related to Anne?
+    - q: How is Anna related to Henry?
       expect: [grandmother]
       reject: ["Anna's grandmother"]
-    - q: How is Paul related to Anne?
+    - q: How is Paul related to Henry?
       expect: [uncle]
       reject: [father, brother]
 
@@ -502,25 +502,25 @@
   checks: hours later across twelve o'clock
   related: [clock]
   novelty: >-
-    train asks "in N hours" for one to eleven hours from every full
-    and half hour, and counts two to eleven hours one hour at a time
-    then asks them whole; thirteen hours is a step it never takes.
+    train asks "in N hours" for one to twenty-three hours from every
+    time, in these words; twenty-five hours, a day and one hour, is a
+    step it never takes.
   text: |-
-    > It is ten o'clock now. What time will it be in thirteen hours?
+    > It is ten o'clock now. What time will it be in twenty-five hours?
     <
   expect: [eleven o'clock, "11 o'clock", "11:00", "11", eleven, "23:00"]
-  reject: [thirteen o'clock, "11 now", "11 o'clock now", "11:00 now", "11 hours"]
+  reject: [twenty-five o'clock, "35", "11 now", "11 o'clock now", "11:00 now", "11 hours"]
 
 - id: calendar_later
   skill: calendar
   checks: days later across the week boundary, beyond the trained offsets
   related: [calendar]
   novelty: >-
-    train asks "in N days" for two to six days from every day and
-    counts them one day at a time then asks them whole; nine days is
-    a step it never takes
+    train asks "in N days" for two to twenty-one days from every day,
+    in these words; thirty days, four weeks and two days, is a step it
+    never takes
   text: |-
-    > Today is Friday. What day will it be in nine days?
+    > Today is Friday. What day will it be in thirty days?
     <
   expect: [sunday]
   reject: [friday]
@@ -1740,12 +1740,12 @@
   related: [geography]
   novelty: the geography records say people speak Spanish in Spain and live in Poland when they speak Polish
   text: |-
-    Eric's family lives in Spain, but at home they always speak Polish.
+    Tony's family lives in Spain, but at home they always speak Polish.
   ask:
-    - q: What language does Eric's family speak at home?
+    - q: What language does Tony's family speak at home?
       expect: [Polish]
       reject: [Spanish]
-    - q: Where does Eric's family live?
+    - q: Where does Tony's family live?
       expect: [In Spain, Spain]
       reject: [Poland, We don't know, don't know]
 
@@ -2696,7 +2696,7 @@
   text: |-
     Grandma was very old, and Grace loved her very much. When she died, Grace was very sad. Mom said to her, “We will always remember Grandma.”
   ask:
-    - q: Why was Grace very sad?
+    - q: Why was Grace sad?
       expect: [Because Grandma died, Grandma died]
       reject: [Grandpa]
     - q: Who died?
