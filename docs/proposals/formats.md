@@ -1,11 +1,9 @@
 # Proposal: structured data formats
 
-Status: **mostly decided** (2026-12-30). The owner took twelve of the
-fifteen decisions, some with changes, and this text now gives them as
-decided. Three wait for the owner: whether CSV headers are in English or
-in the record's language (D5), how words are sorted (D6), and what probe
-holds out (D10). No generation code has changed. [§13](#13-decisions)
-lists every decision and where it stands.
+Status: **accepted** (2026-12-30). The owner took all fifteen decisions,
+some with changes, and this text gives them as decided. No generation
+code has changed yet. [§13](#13-decisions) lists the decisions, and
+[§14](#14-order-of-work) the order of work.
 
 The corpus tells almost everything as prose. A model trained on it has
 seen one kind of Markdown table and numbered lists, and nothing else: no
@@ -180,7 +178,8 @@ The names of columns depend on the kind of format (D5):
   labels in the record's language («Ім'я», «Вік», «Місто»).
 - **CSV and TSV** see both in real life. An export from a program has
   English headers, and a spreadsheet saved as CSV has headers in its
-  language. The proposal is half and half; this is still open (D5).
+  language. So both come, half and half, in reading, transforming and
+  repairing records (D5).
 
 A conversion keeps every name as it is, and never turns «Ім'я» into
 `name`. So conversion records name their columns with the English
@@ -1375,9 +1374,8 @@ The checks come in two kinds:
 
 ## 13. Decisions
 
-The owner's answers of 2026-12-30 are in the third column. Where an
-answer changed the proposal, the text above already says the new
-version.
+The owner took every decision on 2026-12-30. Where an answer changed
+the proposal, the text above already says the new version.
 
 | | Question | State | Decided or proposed |
 |---|---|---|---|
@@ -1385,12 +1383,12 @@ version.
 | D2 | An answer of several lines | decided | a fenced block that opens on the `< ` line and runs to its closing fence; in the chat template the block is the assistant's message itself (§2.4). A major datasets step |
 | D3 | Formats | decided | the twelve of §2.3, with their styles, at once; `text` as a source |
 | D4 | Values across formats | decided | values verbatim; yes-no as `true`/`false` in JSON, YAML, CSV and TSV, and as the language's words elsewhere |
-| D5 | Names of columns | decided, but for CSV | JSON and YAML keys always English identifiers; tables and the other human formats in the record's language. Conversions keep every name as it is and use English names in every format, tables included. Open: CSV and TSV headers in English or in the language. Proposed: half and half in reading, transforming and repairing records |
-| D6 | Sorting words | open | by the language's alphabet (`words.alphabet`), not by code points. With English keys (D5) this concerns only rows sorted by a word |
+| D5 | Names of columns | decided | JSON and YAML keys always English identifiers; tables and the other human formats in the record's language. Conversions keep every name as it is and use English names in every format, tables included. CSV and TSV headers half in English and half in the language in reading, transforming and repairing records |
+| D6 | Sorting words | decided | by the language's alphabet (`words.alphabet`), not by code points. With English keys (D5) this concerns only rows sorted by a word |
 | D7 | Size | decided | a 640-character cap; 1–6 rows and 2–5 columns in train; a tokenizer test that nothing is dropped |
 | D8 | Where a mistake is | decided | every natural way of §3.4, fourteen of them, each where it fits; many wordings for every request and answer |
 | D9 | How many | decided | 3,000 records a language in the release; training draws the type fresh every epoch and never repeats a record (§8) |
-| D10 | Hold-outs | open | §7: sizes, two schemas, twelve pairs in a cycle, six cells, the release's names. §7 now says in plain words what probe is for |
+| D10 | Hold-outs | decided | §7: sizes, two schemas, twelve pairs in a cycle, six cells, the release's names. §7 now says in plain words what probe is for |
 | D11 | Languages | decided | all six, the bench too |
 | D12 | Bench | decided | v5.0.0: five skills for the five families and a prose control, 45 cases and 79 checks a language in six languages; the v4.0.0 table cases in German and French; English-key twins of the JSON and YAML cases (§9.1) |
 | D13 | Runs | decided | release the datasets, the owner trains, then evaluation and the work on mistakes; while the records are built, `training.extend` sweeps on top of a trained model (§9.3); the rule of §9.4 fixed now |
