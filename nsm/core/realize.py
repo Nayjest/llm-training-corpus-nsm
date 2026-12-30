@@ -1093,7 +1093,9 @@ class Language:
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
-                and not self._coordinated(previous)
+                # The two needs already form a pair. Looking for any "and"
+                # in the next clause would also split idioms like «так і не».
+                and prop.pred != "want_eat_drink" and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)
                 and not (prop.link in KEPT and not self.prodrop
@@ -1120,8 +1122,6 @@ class Language:
         mode = self._subject_mode(template, subject_role, same_subject, key, link=prop.link)
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=key != "join_because")
-        if key == "join_and" and self._coordinated(trial):
-            return ""
         pronouns = self._memo.get("pronouns")
         if pronouns is None:
             pronouns = self._memo["pronouns"] = frozenset(
