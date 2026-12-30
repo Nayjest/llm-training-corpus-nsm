@@ -65,6 +65,7 @@ stand alone.
 from __future__ import annotations
 
 import random
+import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import islice
@@ -241,6 +242,7 @@ def _list(found: str | list[str]) -> list[str]:
 # of the closers of every language (`closers`), so a sum asked in digits
 # alone, whose language nothing tells, is closed alike in all of them
 NEUTRAL = "⇒ {n}."
+NEUTRAL_SHARE = 3         # a question of no letters closes in NEUTRAL one time in this many
 
 
 def closers(lang: Language) -> list[str]:
@@ -248,6 +250,19 @@ def closers(lang: Language) -> list[str]:
     («Отже, {n}.», «Відповідь: {n}.»), then `NEUTRAL`."""
     so = lang.arithmetic["digits"]["so"]
     return [*([so] if isinstance(so, str) else so), NEUTRAL]
+
+
+def closer(lang: Language, question: str) -> str:
+    """The closer of one sum, drawn by the question itself, apart from
+    the wording it is asked in, so no wording keeps one closer. A
+    question with no letter at all, «8+4*9», names no language: it
+    closes in `NEUTRAL` one time in `NEUTRAL_SHARE`, else as one that has
+    words does, in the language's own."""
+    so = closers(lang)[:-1]
+    key = zlib.crc32(question.encode("utf-8"))
+    if not any(c.isalpha() for c in question) and key % NEUTRAL_SHARE == 0:
+        return NEUTRAL
+    return so[key // NEUTRAL_SHARE % len(so)]
 
 
 def _variant(found: str | list[str], n: int) -> str:
@@ -275,7 +290,7 @@ def render_written(lang: Language, w: Written) -> str:
     answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
               if s.op == "parity" else str(s.result))
     if chain(s, w.way):
-        so = lang.fill(_variant(closers(lang), w.ask).format(n=HOLE)).replace(HOLE, answer)
+        so = lang.fill(closer(lang, question).format(n=HOLE)).replace(HOLE, answer)
         return f"> {question}\n< {said_steps(lang, w)}. {so}"
     return f"> {question}\n< {capitalized(answer)}."
 
@@ -393,8 +408,9 @@ def render_mixed(lang: Language, m: Mixed) -> str:
     then the number they give («Отже, 6.»)."""
     expr, gap = mixed_expression(lang, m)
     steps = ", ".join(f"{x} {sign} {y} = {z}" for x, sign, y, z in mixed_steps(lang, m))
-    so = lang.fill(_variant(closers(lang), m.ask).format(n=HOLE)).replace(HOLE, str(m.result))
-    return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {steps}. {so}"
+    question = said_frame(lang, _variant(asks(lang), m.ask), expr, gap)
+    so = lang.fill(closer(lang, question).format(n=HOLE)).replace(HOLE, str(m.result))
+    return f"> {question}\n< {steps}. {so}"
 
 
 Example = tuple[Sum, str] | Written | Mixed
@@ -482,7 +498,7 @@ def said_in_words(lang: Language, s: Sum) -> str:
     g = lang.arithmetic["steps"]
     steps = ", ".join(g["step"].format(x=number(lang, x), op=g[op], y=number(lang, y), z=number(lang, z))
                       for x, op, y, z in chain(s, word_way(s)))
-    so = _variant(closers(lang), s.a + s.b)
+    so = _variant(closers(lang)[:-1], s.a + s.b)     # a sum said in words says its language
     return f"{capitalized(lang.fill(steps))}. {lang.fill(so.format(n=HOLE)).replace(HOLE, number(lang, s.result))}"
 
 

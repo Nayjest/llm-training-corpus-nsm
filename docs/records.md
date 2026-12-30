@@ -105,9 +105,11 @@ are each language's own, spaced or not (`digits.signs`): «·», «*» and
 
 A sum or difference with a number past nine is answered with its short
 steps first, and then what they give: one of six closers of the
-language (`digits.so`), or «⇒ 93.», a closer of no language that every
-language shares, so a sum typed in digits alone, whose language nothing
-tells, is closed alike in all of them. Two numbers of two
+language (`digits.so`), drawn by the question apart from its wording.
+A sum typed in digits alone, whose language nothing tells, closes one
+time in three in «⇒ 93.», a closer of no language that every language
+shares, so its likeliest closer is the same in all of them; a sum said
+in words closes in its language's words. Two numbers of two
 digits go by columns, units and tens apart and then together, or the
 tens of the second number on and then its units; one digit added past
 a ten or taken below it goes through the ten. A sum that would take one
