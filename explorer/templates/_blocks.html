@@ -1,0 +1,3 @@
+{# A message as prose and blocks (explorer/blocks.py): each block in a <pre>
+   styled as record text, the prose as it is. Both are escaped. #}
+{% macro shown(text) %}{% for part in text|blocks %}{% if part.block %}<pre class="text">{{ part.text }}</pre>{% else %}{{ part.text }}{% endif %}{% endfor %}{% endmacro %}
