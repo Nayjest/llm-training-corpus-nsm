@@ -1527,6 +1527,26 @@ below includes unversioned results. A rerun of an existing evaluation
 replaces its JSONL and summary entry, so retain the original files if
 both measurements are needed.
 
+## Deterministic runs
+
+`[train] deterministic = true`, or `--deterministic`, turns on deterministic
+kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
+PyTorch's deterministic algorithms, which raise where an op has none. A run of one
+config and seed then gives bit-identical weights on any machine with the same
+GPU, image and packages. The flag is kept in run.json's config.
+
+- **What it buys.** Arms can be paired on the same seeds with no machine noise
+  between them. A control trained once can serve later arms on those seeds, as
+  long as nothing that trains has changed: the code, the datasets, the tokenizer
+  and the pool.
+- **What it showed.** In the generator-targets pilot, T0 at seed 0 was trained on
+  two machines (in Estonia and in Bulgaria) and gave the same final weights,
+  `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
+  arm at seed 0 matched as well.
+- **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
+- **The config.** `qwen3-s-c-fast-x3-det` is `qwen3-s-c-fast-x3` with the flag. Its
+  name is its own, so its runs never share an id with the plain recipe's.
+
 ## Runs
 
 <!-- runs:start -->
