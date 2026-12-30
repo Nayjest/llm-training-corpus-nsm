@@ -33,12 +33,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from nsm.chat import reply_of
 from nsm.core.chatfacts import reply_table
 from nsm.core.forms import requested
 from nsm.core.kinds import RECORDS as NOT_A_STORY
 from nsm.release import UK_EXTRA
-from training.data import (THRESHOLD, WORD, Record, answered, categories, char_counts, lines_of, number_words,
-                           variant, variant_categories)
+from training.data import (THRESHOLD, WORD, Record, answer_blocks, answered, categories, char_counts, lines_of,
+                           number_words, variant, variant_categories)
 from training.model import autocast, device_of
 
 LN2 = math.log(2)
@@ -377,9 +378,9 @@ def number_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,
             row[3] += answer_chars
             row[4] += len(rec.answers)
             row[5] += sum(right)
-            lines = lines_of(rec.text)
+            spans = {number: (start, end) for start, end, number in answer_blocks(rec.text)}
             for (first, last, number), good in zip(rec.answers, right):
-                start, end, _ = lines[number]
+                start, end = spans[number]
                 line = rec.text[start:end]
                 if says_number(line[2:], lang):
                     nums = found.setdefault(f"{split}/number answers", [0.0, 0.0, 0, 0, 0, 0])
@@ -392,19 +393,21 @@ def number_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,
 
 def answer_rows(tok, sets: dict[tuple[str, str], list[Record]], scored_all: dict, eos: int) -> list[dict]:
     """One row per answer: where it is, its type, right or not, its bits, the
-    true line and the line made of the model's most likely tokens."""
+    true answer and the one made of the model's most likely tokens: a line,
+    or a fenced block through its closing fence (`nsm.chat.reply_of`)."""
     rows = []
     for key, recs in sets.items():
         for rec, (loss, ok, guess) in zip(recs, scored_all[key]):
-            lines = rec.text.split("\n")
+            spans = {number: (start, end) for start, end, number in answer_blocks(rec.text)}
             for k, (first, last, number) in enumerate(rec.answers):
-                predicted = tok.decode([int(t) for t in guess[first:last] if t != eos],
-                                       skip_special_tokens=True).split("\n")[0].strip()
+                predicted = reply_of(tok.decode([int(t) for t in guess[first:last] if t != eos],
+                                                skip_special_tokens=True)).strip()
                 rows.append({"lang": rec.lang, "split": rec.split, "record": rec.index, "line": number,
                              "type": rec.type, "right": bool(ok[first:last].all()),
                              "told": k == 0 and told(rec),
                              "bits": round(float(loss[first:last].sum() / LN2), 3),
-                             "gold": lines[number][2:], "predicted": predicted})
+                             "gold": rec.text[spans[number][0] + 2:spans[number][1]],
+                             "predicted": predicted})
     return rows
 
 

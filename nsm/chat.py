@@ -16,6 +16,19 @@ with the `> ` taken off the lines that had one. A text before its first
 question, a question before its text, and two instructions in a row
 (`newword`) are all one user turn, as they are one run in the record.
 
+An answer of several lines is a fenced block that opens on its `< ` line
+and runs through the next line that is exactly ```` ``` ````:
+
+    > Write this table as CSV.
+    < ```csv
+    name,age
+    Kate,34
+    ```
+
+The block is one assistant turn, fence and all, with the `< ` taken off
+(`answer_end`). No line inside it starts with `> ` or `< `, and a reply
+of one line that opens a fence is read the same way (`reply_of`).
+
 `corpus_of` renders messages back to a record's text, for the models that
 read only `>`/`<`: a system turn becomes plain lines at the top, the
 first user turn keeps its lines plain except its last, which takes the
@@ -27,7 +40,8 @@ its question), and the messages are the same either way — so this
 renderer puts it on the last line. What is guaranteed, and tested, is
 that the contents survive unchanged: splitting the rendered text gives
 the same messages back, and every assistant turn is exactly a `< ` line
-of the record it came from. `datasets/` itself is not changed by this
+of the record it came from, or a block from its `< ` line through its
+closing fence. `datasets/` itself is not changed by this
 module: publishing `chat.jsonl` is a release of its own.
 """
 
@@ -46,6 +60,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATASETS = ROOT / "datasets"
 LANGS = tuple(sorted(p.name for p in (ROOT / "nsm" / "langs").iterdir() if p.is_dir()))
 ROLES = ("system", "user", "assistant")
+FENCE = "```"
 
 Message = dict[str, str]
 
@@ -68,9 +83,58 @@ def messages_of(text: str, system_lines: Collection[str] = ()) -> list[Message] 
     return messages
 
 
+def opens_block(line: str) -> bool:
+    """A line that opens a fenced block: three backticks and a language tag
+    or nothing (```` ```csv ````, ```` ``` ````), no backtick after them."""
+    return line.startswith(FENCE) and "`" not in line[len(FENCE):]
+
+
+def answer_end(lines: list[str], n: int) -> int:
+    """The line after the answer that `lines[n]`, a `< ` line, opens: the
+    next one, or, for a line that opens a fenced block, the one after its
+    closing fence."""
+    if not opens_block(lines[n][2:]):
+        return n + 1
+    for k in range(n + 1, len(lines)):
+        if lines[k] == FENCE:
+            return k + 1
+        if lines[k].startswith(("> ", "< ")):
+            raise ValueError(f"a line inside an answer's block starts with '> ' or '< ': {lines[k]!r}")
+    raise ValueError(f"an answer's block is not closed: {lines[n]!r}")
+
+
+def answer_spans(lines: list[str]) -> list[tuple[int, int]]:
+    """(first line, line after the last) of each answer of a record's lines:
+    a `< ` line, or a fenced block from its `< ` line through its closing
+    fence (`answer_end`)."""
+    spans, n = [], 0
+    while n < len(lines):
+        if lines[n].startswith("< "):
+            end = answer_end(lines, n)
+            spans.append((n, end))
+            n = end
+        else:
+            n += 1
+    return spans
+
+
+def reply_of(text: str) -> str:
+    """A model's continuation cut where its answer ends: at its first line
+    break, or, for a first line that opens a fenced block (the space after
+    a `<` aside), after the line that closes it; all of it where no line
+    closes it."""
+    lines = text.split("\n")
+    if not opens_block(lines[0].lstrip(" ")):
+        return lines[0]
+    for k in range(1, len(lines)):
+        if lines[k] == FENCE:
+            return "\n".join(lines[:k + 1])
+    return text
+
+
 def _turns(lines: list[str]) -> list[Message]:
-    """Lines of the corpus format as turns: each `< ` line an assistant
-    turn, each maximal run of the other lines a user turn."""
+    """Lines of the corpus format as turns: each answer (`answer_spans`) an
+    assistant turn, each maximal run of the other lines a user turn."""
     messages: list[Message] = []
     run: list[str] = []
 
@@ -79,14 +143,19 @@ def _turns(lines: list[str]) -> list[Message]:
             messages.append({"role": "user", "content": "\n".join(run)})
             run.clear()
 
-    for line in lines:
+    n = 0
+    while n < len(lines):
+        line = lines[n]
         if line.startswith("< "):
             flush()
             if not messages or messages[-1]["role"] != "user":
                 raise ValueError(f"an answer with no question before it: {line!r}")
-            messages.append({"role": "assistant", "content": line[2:]})
+            end = answer_end(lines, n)
+            messages.append({"role": "assistant", "content": "\n".join([line[2:], *lines[n + 1:end]])})
+            n = end
         else:
             run.append(line[2:] if line.startswith("> ") else line)
+            n += 1
     flush()
     return messages
 
@@ -129,6 +198,18 @@ def _render(messages: list[Message]) -> list[str]:
                 raise ValueError(f"a line of content starts with '> ' or '< ': {line!r}")
         return content
 
+    def block(content: list[str]) -> list[str]:
+        # An answer's lines after its first: none, or the rest of a fenced
+        # block that the first opens, through its closing fence.
+        if not opens_block(content[0]):
+            if len(content) > 1:
+                raise ValueError("an answer of several lines is a fenced block: "
+                                 f"its first line opens a fence, not {content[0]!r}")
+            return []
+        if len(content) < 2 or content[-1] != FENCE or FENCE in content[1:-1]:
+            raise ValueError(f"an answer's block ends with its one closing fence: {content!r}")
+        return plain(content[1:])
+
     seen_user = False
     for message in messages:
         content = message["content"].split("\n")
@@ -141,7 +222,7 @@ def _render(messages: list[Message]) -> list[str]:
                 lines += [*plain(content[:-1]), f"> {content[-1]}"]
                 seen_user = True
         else:
-            lines += [f"< {content[0]}", *plain(content[1:])]
+            lines += [f"< {content[0]}", *block(content)]
     return lines
 
 
