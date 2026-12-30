@@ -193,9 +193,9 @@ class InteractiveGuide(unittest.TestCase):
 
     def test_benchmark_inventory(self):
         page = client.get("/bench?lang=en&skill=chat")
-        self.assertEqual(page.context["inventory"], dict(version="5.0.0", cases=810,
-                                                         checks=1786, unique=1772, skills=62))
-        self.assertIn("Benchmark v5.0.0", page.text)
+        self.assertEqual(page.context["inventory"], dict(version="6.0.0", cases=874,
+                                                         checks=2098, unique=2084, skills=66))
+        self.assertIn("Benchmark v6.0.0", page.text)
         self.assertIn("30 cases · 30 checks", page.text)
         self.assertIn("Reply to the last turn", page.text)
         self.assertIn("15 cases · 16 checks", client.get("/bench?lang=fr").text)
