@@ -14,6 +14,46 @@ The decoder and language files stay unchanged. This training default
 postdates the `datasets-v0.33.1` tag. The tag pins the original generator
 and reference exports.
 
+## Inspect object swaps
+
+`python -m nsm.branches` audits question selection and checks for a
+particular shortcut in paired stories. It runs two separate checks.
+
+* **Retention.** How often does the ordinary question cap keep the
+  home question in both branches of `false_belief`? The original
+  positive and negative stories can be told apart by the presence of
+  “took”. Only the selection counts are reported for this check.
+* **Object swaps.** Can the answer change while the words and their
+  counts stay identical? Two derived plots use the pack actions from
+  `put_and_take` and `moved_while_away`. In one, two people take one
+  object each. In the other, one person moves two objects to different
+  places. The other version swaps the objects in the final two actions.
+  Both plots stop before any search or explanation.
+
+Each set crosses two objects with two holders or two destinations,
+giving four questions per story. Every question flips across the swap.
+Each story gives two yes and two no answers. A guess based only on the
+story, only on the question or on the unordered words of both scores
+exactly 50% over a complete set. Matching the last two action clauses
+can still solve the task. These checks establish a property of the
+generator and give no evidence of model reasoning or transfer.
+
+The simulator supplies the answers. The spatial validator independently
+replays the propositions. The audit rejects the whole set if word counts
+differ after splitting on whitespace, a question changes, a member is
+reserved or duplicated, or one prompt exceeds `--max-chars` including
+its answer. These filters can change which wordings survive.
+
+```sh
+python -m nsm.branches --lang uk,en --each 128 --sets 16 --out scratch/swaps
+```
+
+`--each` bounds attempts per scenario and language. Omit `--sets` to
+inspect the full budget. A quota shortfall or zero yield exits with an
+error. A fresh output directory receives an aggregate `audit.json` and
+Markdown answer keys for manual inspection. The audit assigns no data
+split and emits no training or benchmark records.
+
 ## Generate and inspect
 
 In Explorer, open **Generate → Contrast families**. Pick a language,
