@@ -2,7 +2,7 @@
 
 Status: **proposed** (2026-12-30), waiting for the owner's approval. No
 generation code has changed. Every design choice is listed in
-[§11](#11-decisions).
+[§13](#13-decisions).
 
 The corpus tells almost everything as prose. A model trained on it has
 seen one kind of Markdown table and numbered lists, and nothing else: no
@@ -69,7 +69,7 @@ their own, built around tasks on data.
 One type keeps a single size row in the release table, a single checker
 in `CHECKS` and a single `concepts.IDS` entry. Families and kinds are
 tags of a record, as symbolic kinds are. They give the counts and the
-hold-outs, and `training.structured` reports accuracy by them (§9).
+hold-outs, and `training.structured` reports accuracy by them (§9.2).
 
 Code layout. PRINCIPLES 7 keeps a module under about 250 lines, so the
 type is a package:
@@ -201,7 +201,7 @@ By the changelog's rule this is a change of how a record is laid out,
 so the datasets release that brings it is a major step. The translation
 proposal left "an answer of several lines" to a proposal of its own
 ([D4](translation.md#8-decisions)) and named the other way, consecutive
-`< ` lines read as one turn. D2 in §11 compares the two.
+`< ` lines read as one turn. D2 in §13 compares the two.
 
 The corpus format sets four rules on every format, and the validator
 holds each record to them:
@@ -1054,7 +1054,7 @@ minutes a run at L with the current tokenizer and 4 with the retrained
 one. The chat phase computes loss on assistant turns only. A block
 answer is 40–120 tokens against a few for most answers, so these records
 take a larger share of that phase's loss than of the tokens. The
-decision rule of §9 watches the other types for this.
+decision rule of §9.3 watches the other types for this.
 
 The share is a choice (D9). 3,000 records a language is the most
 diverse setting the token budget allows without growing the epoch by
@@ -1063,42 +1063,73 @@ one release, instead of a first release with a few formats.
 
 ## 9. Measuring
 
-**Bench v5.0.0**, building on v4.0.0 of `eval/forms-accuracy`. Its
-`table`, `json`, `yaml` and `table_prose` cases stay as they are: they
-are the transfer test for the story table, and JSON and YAML now have
-records behind them. New cases per language (en, es, pl, uk), worded
-apart from the records (`bench/run.py --check` holds them to the words
-of train, not to its requests):
+### 9.1 The bench: v5.0.0
 
-| skill | cases | what they check |
-|---|---:|---|
-| `data_read` | 8 | lookup, count, filter and sum in CSV, TSV, `kv`, fixed text, an HTML list, headings and nested JSON; each with a `_prose` twin, as `table_prose` |
-| `data_transform` | 6 | sort rows, sort keys, align, add a column, rename a key, select fields |
-| `data_convert` | 8 | four held pairs (`beyond`); four shapes the records never write: alignment colons in the input, a CSV value quoted because it holds a comma, JSON nested two deep, YAML with a comment |
-| `data_repair` | 6 | three broken inputs and three valid ones, so a yes-sayer gets half |
+Bench v5.0.0 builds on v4.0.0 of `eval/forms-accuracy`. Its `table`,
+`json`, `yaml` and `table_prose` cases stay as they are. They are the
+transfer test for the story table, and the JSON and YAML cases now have
+records behind them. Each of the owner's five task families gets skills
+of its own, with the same cases in en, es, pl and uk. The cases are
+worded apart from the records: `bench/run.py --check` holds them to the
+words of train, not to its requests. Per language:
 
-The grader gets one rule, `block`. It parses the reply's fenced block,
-or the whole reply if there is none, in the target format with the
-validator's readers. It passes when the data equal the expected data
-(keys and rows in order where the task orders them). For `align` it
-compares the exact text. The rule is new grading, so the grader's sha
-changes and the bench takes a major version. Its README section says,
-as `## Tables` does now, which skills differ only by layout.
+| family | skill | cases | checks | what the cases ask | generalizes |
+|---|---|---:|---:|---|---|
+| reading | `data_read` | 10 | 30 | lookup, count, filter, sum and the most or the least, three questions a case, in CSV, TSV, `kv`, fixed text, an HTML list, bullets, headings, JSON nested two deep, one YAML mapping, and a Markdown table with alignment colons | `transfer` 6, `beyond` 4 (shapes no record writes) |
+| reading, the control | `data_read_prose` | 5 | 15 | five of the `data_read` cases told as sentences, with the same questions | as their twins |
+| sorting and aligning | `data_order` | 6 | 6 | sort rows by a number and by a word (a case where the alphabet and code points differ), sort JSON keys and YAML keys, align a Markdown table, align fixed text | `transfer` 4, `beyond` 2 (7 rows) |
+| transforming | `data_transform` | 6 | 6 | add a column by a rule and from a sentence, drop a column, rename a key, select fields, filter rows into CSV | `transfer` 4, `beyond` 2 (two operations chained) |
+| converting | `data_convert` | 10 | 10 | four held pairs of §7; three train pairs on new rows; three shapes the records never write: a CSV value quoted because it holds a comma, JSON two deep into YAML, a table with alignment colons into CSV | `beyond` 7, `transfer` 3 |
+| repairing | `data_repair` | 8 | 12 | four broken inputs (a JSON comma, a YAML indent, a short CSV row, an unclosed HTML tag), each asked whether it is valid and then for the fix; four valid ones asked whether they are valid | `transfer` 6, `beyond` 2 (the HTML tag, a TSV row) |
+| **all** | | **45** | **79** | | |
 
-**Valid and probe by kind.** `training.structured`, a sibling of
-`training.forms`, reports accuracy by family, kind, source and target
-format, and held-out group. It takes these from the validator's reader
-(the record's text names them), so `records.yaml` needs no new field.
-For a block answer it reports token accuracy and the share of blocks
-right to the last token.
+Over the four languages that is 180 cases and 316 checks: 874 → 1,054
+cases and 2,098 → 2,414 checks. The yes-no questions stay balanced:
+each language's `data_repair` has four valid inputs and four broken
+ones. The yes-no questions of `data_read` split half and half, as the
+unit tests require of every file.
 
-**Runs and the decision rule**, fixed before the runs. qwen3-l-c-e10,
-three seeds, on the release with `structured` against the same release
-with the type left out of training. The records stay if all three hold
-on the mean of the seeds:
+The version is **5.0.0**, a major step, because grading changes in two
+ways:
+
+- **The `block` rule.** An `ask` item may carry `block:` in place of
+  `expect:`. It holds the expected text, its format, and whether order
+  counts (`rows`, `keys`) or the text must match exactly (`align`). The
+  grader parses the reply's first fenced block, or the whole reply if it
+  has none, with `nsm.structured_read`, the validator's readers. It
+  passes when the data are equal in the order the item asks for, and for
+  `exact` when the text is equal. A reply in another format fails.
+- **Where a reply ends.** Both runners cut a reply at its first line
+  break now: `training.bench` takes `.split("\n")[0]` of up to `MAX_NEW
+  = 200` tokens, and `bench/run.py` stops at `"\n"` by
+  `LLM_DEFAULT_ARGS`. For a `block` item the reply runs to its closing
+  fence, or to 400 new tokens.
+
+So a v5.0.0 score compares with a v4.0.0 score only on the 2,098 shared
+checks, which the runners report apart, as they did for 3.0.0.
+`versions.json` gets the new entry. `bench/README.md` gets a section
+`## Formats` next to `## Tables`, saying which skills differ only by
+layout (`data_read` and `data_read_prose`) and which held pairs
+`data_convert` asks.
+
+### 9.2 Valid and probe by kind
+
+`training.structured`, a sibling of `training.forms`, reports accuracy
+by family, kind, source and target format, and held-out group. It takes
+these from the validator's reader (the record's text names them), so
+`records.yaml` needs no new field. For a block answer it reports token
+accuracy and the share of blocks right to the last token.
+
+### 9.3 Runs and the decision rule
+
+The rule is fixed before the runs. qwen3-l-c-e10 runs on three seeds, on
+the release with `structured` and on the same release with the type left
+out of training. The records stay if all of these hold on the mean of
+the seeds:
 
 1. bench `json` and `yaml` (v4.0.0) close at least half of their gap to
-   `table_prose`;
+   `table_prose`, and the `data_*` skills of v5.0.0 pass at least twice
+   as many checks as the arm without the records;
 2. on probe, held pairs and cells score at least half of what the same
    kinds score on valid (blocks right to the last token);
 3. the shared bench checks and the valid accuracy of every other record
@@ -1110,7 +1141,85 @@ further change. That is six L runs, about 90 minutes each at today's
 size of about 42M tokens an epoch (5,200 s at 80,800 tokens a second),
 the arm with the records about 6 minutes longer.
 
-## 10. What this does not do
+## 10. Documentation
+
+Each PR of §14 documents what it adds in the same PR. The type touches
+these files:
+
+| file | what it gets | checked by |
+|---|---|---|
+| `README.md` | a quick-start line (`python -m nsm --lang uk --types structured --print 4`), a row of the record-types table, the new files in the layout tree, the counts of types and checks; this proposal's row in Documentation moves from "proposed" to "accepted" or "built" | `nsm.test_docs` (commands name modules, links resolve) |
+| `docs/records.md` | a section "Structured data": one released record per family in Ukrainian and English, the formats and kinds | `nsm.test_docs`: every `text` block is a record of the datasets |
+| `docs/datasets.md` | the type's row in the size table and a fifth group in "Valid and probe" | the release rewrites the size table; the probe line of the files table is the f-string in `release.py`, which changes with it |
+| `docs/verification.md` | the checker, the readers, the four rules of the corpus format, the three `nsm.guess` rules, `nsm.test_structured` | review |
+| `docs/extending.md` | "A schema" (a record in `schemas.yaml` and its words in `structured.yaml`) and "A format" (a writer, a reader, the shapes it holds, a defect) | review |
+| `docs/languages.md`, `docs/extending.md#a-language` | `structured.yaml` among a language's files | `nsm.audit` lists what a language lacks |
+| `docs/architecture.md` | the answer block among the record's parts, the type in the list of record types | review |
+| `docs/concepts.md`, `docs/img/*.svg` | the new cards' levels and areas | `python -m nsm.concepts --audit --draw`, `nsm.concepts.test_concepts` |
+| `nsm/chat.py`, `training/data.py` docstrings | the answer block rule | `nsm.test_chat` |
+| `bench/README.md`, `bench/versions.json` | §9.1: counts, `## Formats`, the `block` rule under scoring, the 5.0.0 note | `bench/test_run.py` (counts, balance, the registry) |
+| `training/README.md` | `training.structured`, and the results of §9.3 with their finding number | review |
+| `datasets/CHANGELOG.md`, `datasets/README.md` | the release (§14, step 7) | `nsm.version --since <base>` |
+| `explorer/guide.py`, `/guide` | the anchor `type-structured`, `type_doc` to `docs/records.md#structured-data`, the released examples per language | `explorer.test_coverage.test_record_types` |
+
+One test needs a change before any such example can be written.
+`nsm.test_docs` finds blocks with `` ^```(\w*)\n(.*?)^``` `` and ends a
+block at the first line that starts with three backticks, so a
+`records.md` example whose answer is a fenced block would be cut at the
+answer. Its pattern changes to match a closing fence of the opening
+fence's length (``^(`{3,})(\w*)\n(.*?)^\1$``), and such examples are
+written in four-backtick fences, as this proposal's are. The explorer's
+reader (markdown-it) already renders them right: on this proposal at
+`/read/docs/proposals/formats.md`, all 35 blocks come out as `<pre>`
+with their inner fences intact.
+
+## 11. The explorer
+
+Measured on today's explorer (this branch, `python -m explorer`, read in
+the app's browser): a table story found by `/?lang=uk&q=|---|` shows its
+text in `.text`, which is monospace with `white-space: pre-wrap`. A line
+longer than the column wraps, so a wide aligned table would lose its
+columns. Its chat view shows each message in `.turn`, in a proportional
+font (`system-ui`), so an aligned table or fixed text misaligns there
+even when no line wraps. `/answers` shows prompts in `.prompt` and
+replies in `#pairs .turn > span`, both proportional. `/generate` draws
+story scenes only. Templates are autoescaped and none marks record text
+safe, so an HTML record shows as text, which is right.
+
+| page | change |
+|---|---|
+| Datasets `/` | a structured record's text in `.text.data`: monospace, `white-space: pre`, `overflow-x: auto`, `tab-size: 8`, so a wide line scrolls instead of wrapping, and a TSV keeps its tabs |
+| Datasets, the chat view | a Jinja filter `blocks` splits a message into prose and blocks (a fenced block, or a run of lines a reader of §5 takes for a format); each block goes in a `<pre>` with the `.data` style, and prose stays as it is |
+| Bench `/bench` | the case text in `.text.data`; a `block` item's expected text in a `<pre>`, with its format and what order counts, under "Show scoring phrases" |
+| Answers `/answers` | the same `blocks` filter for the prompt and both replies; a block reply shows pass or fail by the `block` rule, as phrase replies do now |
+| Generate | `/generate/structured`, next to `/generate/contrast`: family, kind, source and target format, seed and languages. It shows the drawn rows as an HTML table (the world, as `/generate` shows the propositions), each language's record side by side in `.text.data`, and the validator's verdict |
+| Guide | the type's row, its anchor and its examples per language (§10) |
+| Training `/training` | the families of `training.structured`, if the runs' files carry them |
+
+The checks come in two kinds:
+
+- **Tests**, in `explorer/test_app.py`. `/?lang=uk&kind=structured`
+  answers 200, holds a `.text.data` block per record, shows an HTML
+  record escaped (`&lt;table&gt;`), and each record's text, unescaped,
+  equals its `records.yaml` text byte for byte. `/bench?lang=<code>`
+  holds an anchor for every `data_*` case (`test_coverage.test_bench_cases`
+  already checks anchors). `/answers` with a fixture pair whose replies
+  are blocks shows both in `<pre>`. `/generate/structured` answers 200
+  for each family and language.
+- **A look in a browser**, the app's built-in one, at the desktop width
+  and at 375 px. The explorer PR does it once, and the release PR does it
+  again on released records. The pages are
+  `/?lang=uk&kind=structured` and `/?lang=en&kind=structured`, their chat
+  views, `/bench?lang=uk&skill=data_convert` and `skill=data_order`,
+  `/answers` on a pair of the two arms' runs, and `/generate/structured`.
+  On each, a script in the page checks three things. Every record and
+  block element has a monospace `font-family` and `white-space: pre`.
+  No element scrolls without an `overflow-x` that allows it
+  (`scrollWidth` against `clientWidth`). No `<table>` comes from a
+  record's text. A screenshot of one record per format goes into the
+  PR.
+
+## 12. What this does not do
 
 - It does not change the story table form (`forms.table`). The runs show
   it costs nothing, so it stays, and the bench measures it as before.
@@ -1122,7 +1231,7 @@ the arm with the records about 6 minutes longer.
 - It does not raise the context. A longer context would allow bigger
   tables, and that is a training change of its own.
 
-## 11. Decisions
+## 13. Decisions
 
 | | Question | Proposed |
 |---|---|---|
@@ -1137,24 +1246,33 @@ the arm with the records about 6 minutes longer.
 | D9 | How many | 3,000 records a language: read 1,000, transform 800, convert 800, repair 400; about 7% of the tokens, 4.5% after the tokenizer is retrained |
 | D10 | Hold-outs | §7: sizes, two schemas, twelve pairs in a cycle, six cells, the release's names |
 | D11 | Languages | all six of the release; the bench in en, es, pl and uk |
-| D12 | Measuring | bench v5.0.0 with the `block` rule; `training.structured`; the runs and the rule of §9 fixed before they start |
+| D12 | Bench | v5.0.0: five skills for the five families and a prose control, 45 cases and 79 checks a language; the `block` rule; replies to the closing fence (§9.1) |
+| D13 | Runs | `training.structured`; the runs and the rule of §9.3 fixed before they start |
+| D14 | Documentation | every file of §10 in the PR that adds what it documents; the `nsm.test_docs` fence pattern first |
+| D15 | Explorer | §11: monospace and unwrapped data in every page that shows records or replies, `/generate/structured`, tests and a look in the browser at two widths |
 
-## 12. Order of work
+## 14. Order of work
 
-One PR each, code before data, the datasets release after:
+One PR each, code before data, the datasets release after. Each PR
+updates the docs of §10 that its change touches.
 
-1. Bench v5.0.0: the `data_*` cases and the `block` rule. It builds on
+1. Bench v5.0.0: the `data_*` cases, the `block` rule, replies to the
+   closing fence in both runners, `bench/README.md`. It builds on
    `eval/forms-accuracy` once that is merged.
 2. The fenced answer block in `nsm.chat`, `training/data.py`,
-   `training/evaluate.py` and `bench/run.py`, with tests. No record has
-   a fence yet, so `nsm.diff` stays "the output is the same".
+   `training/evaluate.py` and `bench/run.py`, with tests, and the fence
+   pattern of `nsm.test_docs`. No record has a fence yet, so `nsm.diff`
+   stays "the output is the same".
 3. `schemas.yaml`, `structured.yaml` in six languages, the concept cards,
    and the world and writers of `nsm/core/structured/`.
 4. The kinds, one family a PR: read, then transform, convert and repair,
-   each with its part of `nsm/structured_read.py`, its checker and its
-   tests.
-5. The hold-outs in `release.py`, the token test in `training/`, and
+   each with its part of `nsm/structured_read.py`, its checker, its
+   tests, and its examples in `docs/records.md`.
+5. The explorer (§11): `.data`, the `blocks` filter, `/generate/structured`,
+   the guide's row, the tests, and the look in the browser.
+6. The hold-outs in `release.py`, the token test in `training/`, and
    `training.structured`.
-6. The datasets release, a major step by the changelog's rule, and a
-   tokenizer trained on it.
-7. The runs of §9.
+7. The datasets release, a major step by the changelog's rule, and a
+   tokenizer trained on it; the browser look of §11 again, on released
+   records.
+8. The runs of §9.3, and their results in `training/README.md`.
