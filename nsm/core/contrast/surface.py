@@ -8,7 +8,7 @@ import random
 from nsm.chat import corpus_of
 from nsm.core import mind, predict, yamlio
 from nsm.core.dialogue.words import CODES
-from nsm.core.realize import LANGS, Language
+from nsm.core.realize import LANGS, Language, listed
 from . import topics
 from .world import Family, Frame
 
@@ -131,16 +131,35 @@ class Surface:
         x, y, z = (self.person(p)["name"] for p in self.order)
         lines = [g["rule"], g["together"].format(list=f"{x}, {y} {g['and']} {z}")]
         rec = mind.Record("moved", tuple(self.cast), self.thing, ())
-        previous = None
-        for e in trace.events:
-            person, place, to = e.args
-            sentence = mind.event(self.lang, rec, mind.Event(e.kind, "ABC".index(person), to, place))
-            if person == previous:
-                tail = sentence.removeprefix(self.person(person)["name"] + " ")
-                lines[-1] = " ".join((lines[-1].removesuffix("."), g["and"], tail))
-            else:
-                lines.append(sentence)
-            previous = person
+        events = trace.events
+
+        def joint_exit(i):
+            return i+1 < len(events) and events[i].kind == events[i+1].kind == "leave"
+
+        i = 0
+        while i < len(events):
+            person = events[i].args[0]
+            # Departures change only presence. With no intervening evidence
+            # we can name both people together, even after a solo action.
+            if joint_exit(i):
+                other = events[i+1].args[0]
+                key = "leave_pair"
+                if key not in words(self.code):
+                    key += "_f" if all(self.person(p)["gender"] == "f" for p in (person, other)) else "_m"
+                lines.append(self.say(key, person, other))
+                i += 2
+                continue
+            name = self.person(person)["name"]
+            actions = []
+            while i < len(events) and events[i].args[0] == person and not joint_exit(i):
+                e = events[i]
+                _, place, to = e.args
+                sentence = mind.event(self.lang, rec, mind.Event(e.kind, "ABC".index(person), to, place))
+                tail = sentence.removeprefix(name + " ").removesuffix(".")
+                # Some languages express a move as "took it out and put it in".
+                actions.extend(tail.split(f" {g['and']} ") if e.kind == "move" else [tail])
+                i += 1
+            lines.append(f"{name} {listed(actions, g['and'])}.")
         return self.lang.fill(" ".join(lines))
 
     def question(self, q):

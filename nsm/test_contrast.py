@@ -12,6 +12,7 @@ from nsm.core.contrast import DOMAINS, SPLITS, families, journal, render, stream
 from nsm.core.contrast.read import solve, validate
 from nsm.core.contrast.surface import CODES, GOODS, Surface, noun
 from nsm.core.dialogue.split import held
+from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
 
 
@@ -174,7 +175,49 @@ class Contrast(unittest.TestCase):
         with self.assertRaises(ValueError):
             world.belief(places, [0, 1], 2, report=True, return_order=True)
 
-    def test_standard_belief_stream_includes_all_three_interventions(self):
+    def test_joint_exit_keeps_the_same_evidence(self):
+        family = world.belief(["bag", "box", "basket", "drawer"], [0, 1], 2, return_order=True)
+        view = Surface("en", 1, cast=(0, 1, 2))
+        for case in view.cases(family):
+            joint = "John and Mary left the room."
+            self.assertIn(joint, case.story)
+            for exits in ("John left the room. Mary left the room.",
+                          "Mary left the room. John left the room."):
+                for question, answer in case.turns:
+                    self.assertEqual(solve("en", case.story.replace(joint, exits), question), answer)
+        with self.assertRaises(ValueError):
+            solve("en", case.story.replace(joint, "Mary and Mary left the room."), case.turns[0][0])
+        for cast, verb, wrong in [((1, 3, 0), "wyszły", "wyszli"), ((1, 0, 3), "wyszli", "wyszły")]:
+            case = next(Surface("pl", 1, cast=cast).cases(family))
+            self.assertIn(verb, case.story)
+            validate("pl", case.messages)
+            with self.assertRaises(ValueError):
+                solve("pl", case.story.replace(verb, wrong), case.turns[0][0])
+
+    def test_return_move_and_exit_share_one_subject(self):
+        family = world.belief(["bag", "box", "basket", "drawer"], [1, 0], 2,
+                              absences=[(0, 0, 0)])
+        for code in CODES:
+            case = next(Surface(code, 1, cast=(0, 1, 2)).cases(family))
+            g = Language.load(code).mind
+            start = spelling(code, g["back"]["m"].partition(" ")[2].removesuffix("."))
+            actions = spelling(code, case.story).split(start + ", ", 1)[1].split(".")[0]
+            self.assertEqual(actions.split().count(g["and"]), 1)
+            validate(code, case.messages)
+
+    def test_move_preposition_follows_the_object(self):
+        family = world.belief(["backpack", "chest", "suitcase", "drawer"], [0, 1], 2,
+                              return_order=True)
+        view = Surface("uk", 1)
+        for thing, prep in [("hat", "в"), ("ball", "у")]:
+            view.thing = thing
+            case = next(view.cases(family))
+            for place in ("рюкзак", "скриню"):
+                self.assertIn(f" {prep} {place}.", case.story)
+            self.assertIn(" у валізу.", case.story)
+            validate("uk", case.messages)
+
+    def test_standard_belief_stream_includes_all_four_interventions(self):
         axes = {axis for family in islice(families("belief", 1), 64)
                 for _, _, axis in family.edges}
         self.assertEqual(axes, {"report", "destination", "witness", "return_order"})

@@ -138,6 +138,12 @@ domino rows, alternative durations at the same arrivals and continuations
 of the same pack root. The key determines a stable digest and one split.
 Transfers use the existing dialogue holdout. Elsewhere the first 16 bits
 reserve 3/16 of keys. The last bit divides those keys into valid and probe.
+
+The return-order intervention replaces roughly a quarter of the belief
+families in each split, including valid and probe. The same key still
+belongs to the same split, but the prompts and questions can change.
+For comparable belief scores, rescore both checkpoints on the same
+saved prompts or generate both evaluations from the same revision.
 The release's reserved names and scenes are filtered before use.
 
 A case has only one story. Every query is a complete first turn with
