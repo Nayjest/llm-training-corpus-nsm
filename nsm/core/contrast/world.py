@@ -221,8 +221,8 @@ def circuit(x, y, delay, wait, lamp, second):
                   (("direct", "cross", "wiring"),))
 
 
-def belief(places, actors, gap, report=False, absences=()):
-    """One observer misses the last move(s). Only C acts while either observer may be away."""
+def belief(places, actors, gap, report=False, absences=(), *, return_order=False):
+    """One observer misses the last move. Only C acts during the final absence."""
     if (not 1 <= gap < len(places)-1 or len(set(places[-2:])) != 2
             or set(places[:-2]).intersection(places[-2:])
             or any(a == b for a, b in zip(places, places[1:]))):
@@ -231,6 +231,8 @@ def belief(places, actors, gap, report=False, absences=()):
               for i, p in enumerate(actors)]
     if len(prefix) != len(places)-2 or any(e.who != 2 for e in prefix[gap:]):
         raise ValueError("an absent person cannot move an object")
+    if return_order and (report or gap < 2 or gap != len(prefix)):
+        raise ValueError("staggered returns need two prior locations and no report or extra moves")
 
     history = []
     for i, event in enumerate(prefix[:gap]):
@@ -243,8 +245,14 @@ def belief(places, actors, gap, report=False, absences=()):
                 history.append(mind.Event("back", who))
 
     def away(person, last, told=None):
-        events = (*history, mind.Event("leave", person), *prefix[gap:],
-                  mind.Event("move", 2, what=last), mind.Event("back", person))
+        if return_order:
+            # C puts it back one step while both are out. This detour is
+            # derived from the same history, so it shares its split.
+            absent = (mind.Event("leave", 0), mind.Event("leave", 1),
+                      mind.Event("move", 2, what=places[gap-2]), mind.Event("back", 1-person))
+        else:
+            absent = (mind.Event("leave", person), *prefix[gap:])
+        events = (*history, *absent, mind.Event("move", 2, what=last), mind.Event("back", person))
         if told:
             events += (mind.Event("leave", 2), mind.Event("tell", 1-person, person, told))
         rec = mind.Record("moved", (0, 1, 2), "", events)
@@ -273,8 +281,9 @@ def belief(places, actors, gap, report=False, absences=()):
                             for a, i in zip("xy", (-1, -2)) for b, j in zip("xy", (-1, -2))},
                       (("xx", "xy", "report"), ("yx", "yy", "report"),
                        ("xx", "yx", "destination"), ("xy", "yy", "destination")))
+    axis = "return_order" if return_order else "witness"
     return Family(key,
                   {"away": away(0, places[-2]), "other": away(1, places[-2]),
                    "moved": away(0, places[-1]), "changed": away(1, places[-1])},
-                  (("away", "other", "witness"), ("moved", "changed", "witness"),
+                  (("away", "other", axis), ("moved", "changed", axis),
                    ("away", "moved", "destination"), ("other", "changed", "destination")))

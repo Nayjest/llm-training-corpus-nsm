@@ -78,7 +78,11 @@ def draw(domain, rng):
         *places, x, y = rng.sample(mind.PLACES, min(n+2, len(mind.PLACES)))
         while len(places) < n:
             places.append(rng.choice([p for p in places if p != places[-1]]))
-        return world.belief([*places, x, y], actors, n, rng.randrange(2), absences)
+        # Keep the report half. In half the remaining histories both
+        # witnesses go out and C moves the object while neither can see.
+        mode = rng.randrange(4)
+        return world.belief([*places, x, y], actors, n, report=mode >= 2,
+                            absences=absences, return_order=mode == 1)
     return None
 
 

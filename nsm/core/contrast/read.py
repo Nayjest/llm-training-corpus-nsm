@@ -8,7 +8,7 @@ from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
 from .surface import GOODS, noun, people, words
 
-OPEN = ("stock", "row", "visit", "wiring")
+OPEN = ("stock", "row", "visit", "arrivals", "wiring")
 ACTIONS = ("give", "fulfilled", "plan", "imagine", "refund", "west", "east", "press")
 ROOM = ("together", "put", "move", "leave", "back", "tell")
 CASES = dict(a="name", b="name", c="name", ag="gen", bg="gen", ad="dat", bd="dat")
@@ -72,7 +72,7 @@ def parse(code, keys, text, whole=False):
         for k, v in match.groupdict().items():
             if k in CASES:
                 who = names(code, CASES[k]).get(v)
-                if not who or k.startswith("a") and gender and gender != who["gender"]:
+                if not who:
                     break
                 slots[k[0]] = who["name"]
             elif k in ("loc", "into"):
@@ -82,6 +82,11 @@ def parse(code, keys, text, whole=False):
             else:
                 slots[k] = int(v) if v.isdigit() else v
         else:
+            if gender:
+                subjects = ("a", "b") if key == "leave_pair" else ("a",)
+                feminine = all(names(code, "name")[slots[s]]["gender"] == "f" for s in subjects)
+                if feminine != (gender == "f"):
+                    continue
             if thing:
                 slots["thing"] = thing
             return key, slots, text[match.end():].lstrip()
@@ -139,6 +144,12 @@ def clock(t):
 
 
 def visits(code, d, text):
+    if "x" not in d:
+        _, spans, text = parse(code, ("stays",), text, True)
+        durations = {spans["a"]: spans["x"], spans["b"]: spans["y"]}
+        if len(durations) != 2 or durations.keys() != {d["a"], d["b"]}:
+            raise ValueError("durations must cover the two visitors")
+        d = dict(d, x=durations[d["a"]], y=durations[d["b"]])
     if text or min(d["x"], d["y"]) <= 0:
         raise ValueError("invalid visit")
     start = {d["a"]: minute(d["s"]), d["b"]: minute(d["t"])}
@@ -184,13 +195,16 @@ def unjoin(code, text):
             raise ValueError(sentence)
         gender = names(code, "name")[name]["gender"]
         back, leave = (spelling(code, g[k][gender].partition(" ")[2]) for k in ("back", "leave"))
-        start = back.removesuffix(".") + conjunction
-        if verb.startswith(start):
-            yield name + " " + back
-            verb = verb[len(start):]
+        for separator in (conjunction, ", "):
+            start = back.removesuffix(".") + separator
+            if verb.startswith(start):
+                yield name + " " + back
+                verb = verb[len(start):]
+                break
         end = conjunction + leave
         if verb.endswith(end):
-            yield name + " " + verb[:-len(end)] + "."
+            # A two-verb move before the exit lost its own conjunction.
+            yield name + " " + verb[:-len(end)].replace(", ", conjunction, 1) + "."
             verb = leave
         yield name + " " + verb
 
@@ -205,8 +219,14 @@ def room(code, text):
     evidence = []
     obj = actual = None
     while text:
-        k, d, text = parse(code, ROOM[1:], text)
+        k, d, text = parse(code, ("leave_pair", *ROOM[1:]), text)
         a = d["a"]
+        if k == "leave_pair":
+            leaving = {a, d["b"]}
+            if len(leaving) != 2 or not leaving <= inside:
+                raise ValueError(d)
+            inside -= leaving
+            continue
         if a not in actors.values() or (a in inside) == (k == "back"):
             raise ValueError(d)
         if k in ("leave", "back"):
@@ -241,7 +261,7 @@ def facts(code, story):
     key, d, rest = parse(code, OPEN, spelling(code, story))
     if key == "stock":
         return accounts(lang, code, d, rest), None
-    return {"visit": visits, "wiring": circuit, "row": line}[key](code, d, rest), None
+    return {"visit": visits, "arrivals": visits, "wiring": circuit, "row": line}[key](code, d, rest), None
 
 
 def journal(code, story, question):

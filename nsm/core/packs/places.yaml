@@ -133,7 +133,7 @@
     - {on: [remembered, Y], off: [remembered, X]}
   steps:
     - {action: leave_two, agent: A, patient: X, second: Y, place: P}
-    - {action: leave, agent: A, place: P}
+    - {action: leave, agent: A, place: P, link: soon}
     - {action: recall, agent: A, patient: X, place: P, when: [remembered, X]}
     - {action: recall, agent: A, patient: Y, place: P, when: [remembered, Y]}
     - {action: take_from_place, agent: B, patient: X, place: P, other: A, when: [chosen, X]}

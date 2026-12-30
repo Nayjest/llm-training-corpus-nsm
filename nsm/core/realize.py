@@ -73,7 +73,7 @@ QUOTED = re.compile(r"[«“„][^»”]*[»”]")    # direct speech in a templ
 QUOTES = "«“„"
 PUNCT = ".,:!?«»“”„"
 # what a word entry says besides its case forms: «the» of `first` is no noun
-NOT_CASES = {"object", "gender", "first", "there", "bare"}
+NOT_CASES = {"object", "gender", "first", "first_not", "there", "bare"}
 # a pronoun has a form of its own after a preposition («на неї», «do
 # niego»); a noun takes its plain case there: «на коробку»
 AFTER_PREPOSITION = {"objp": "obj", "genp": "gen", "insp": "ins"}
@@ -794,8 +794,10 @@ class Language:
         text = _Text([], [] if starts is None else starts)
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
-        props = [p for p in props
-                 if not (p.obvious and state.draw("omit", p.pred, id(p)).random() < OMIT_RATE)]
+        omit_after = self.compose.get("omit_after", {})
+        props = [p for i, p in enumerate(props)
+                 if not (p.obvious and (state.draw("omit", p.pred, id(p)).random() < OMIT_RATE
+                                        or i and omit_after.get(props[i-1].pred) == p.pred))]
         i = 0
         while i < len(props):
             prop = props[i]
@@ -1091,7 +1093,9 @@ class Language:
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
-                and not self._coordinated(previous)
+                # The two needs already form a pair. Looking for any "and"
+                # in the next clause would also split idioms like «так і не».
+                and prop.pred != "want_eat_drink" and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)
                 and not (prop.link in KEPT and not self.prodrop
@@ -1104,7 +1108,11 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        if (prop.link != "but" and not (state.brief or state.must_join)
+        # Keep short, closely related actions together where a standalone
+        # second clause would bring back the same name.
+        pair = key == "join_and" and (state.last_pred, prop.pred) in {
+            ("take", "leave"), ("eat_up", "drink")}
+        if (prop.link != "but" and not (state.brief or state.must_join or pair)
                 and state.rng.random() >= compose.style(state).join):
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
@@ -1136,9 +1144,14 @@ class Language:
         language's `join_and`."""
         if not sentence or "join_and" not in self.templates:
             return False
-        joins = self.templates["join_and"]
-        words = {w for t in ([joins] if isinstance(joins, str) else joins)
-                 for w in re.findall(r"\w+", t.replace("{s}", ""))}
+        words = self._memo.get("conjunctions")
+        if words is None:
+            joins = self.templates["join_and"]
+            words = {w for t in ([joins] if isinstance(joins, str) else joins)
+                     for w in re.findall(r"\w+", t.replace("{s}", ""))}
+            # A verb form may already include the euphonic variant («й»).
+            variants = self.naming.get("variants", {})
+            self._memo["conjunctions"] = words = words | {w for w, v in variants.items() if v in words}
         return any(w in words for w in re.findall(r"\w+", SLOT.sub(" ", sentence)))
 
     @staticmethod
