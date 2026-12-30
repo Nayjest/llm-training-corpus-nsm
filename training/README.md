@@ -1038,6 +1038,44 @@ prose and 25% chat-question arms passed 770 and 774 of 1,620 prompts
 on content. They passed 23 and 13 of 810 questions in both orders.
 Neither passed a full pair in both orders. Both arms read book prose.
 
+## The composition probe
+
+Every run also scores a split of its own, `comp`, built when the run starts from
+`nsm.core.pretend.composition` (`training/composition.py`). It tells a rule from a
+lookup: whether the model answers from the text or from pairs it has learnt.
+
+**What it holds.** Pretend's geography facts, told with values no training record
+pairs with their place: «У казці, яку розповіла бабуся, столиця Анголи — Дакар.»
+- Each capital, continent and language gets `COMP_PER = 3` false values. None is one
+  of the two that `pretend.made` gives it.
+- Every value stands in training, as another place's fact or as the world's. Only
+  the pair is new.
+- That gives 450 records each in English, Spanish, Polish and Ukrainian. The German
+  and French grammars have no pretend, so those languages have none.
+
+**Why the pairs are unseen.** Only pretend states a false geography fact, and
+`pretend.made` lists every pair it states. Every other family states the world's
+facts. So a probe pair, false by construction, is in no training text; that
+follows from the generator, without searching any text.
+
+**How it is read.**
+- **At every check**, `comp` is scored with valid and probe: `comp/mean` in
+  metrics.jsonl, the share of both answers right.
+- **At the end**, each record's first answer, the text's value, is set against its
+  lookups: the world's value (Луанда) and the false values training tells of that
+  place (Багдад, Будапешт). `summary.json`'s `composition` gives three shares, in
+  the corpus layout and, after a chat phase, in the chat layout:
+  - `rule`: the text's answer is likelier than every lookup;
+  - `world`: the world's value is the likeliest;
+  - `seen`: a pair training told is the likeliest.
+
+A model that applies "in the story, answer from the text" scores high on `rule`. One
+that answers from the world scores on `world`, and one that learnt the training
+pairs on `seen`.
+
+**Its cost.** 1,800 records more at each check, and about 5,000 scored once at the
+end: a few seconds on an RTX 3090.
+
 ## External books
 
 Every size reads the same six-language book collection by default.

@@ -148,7 +148,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import access, access_pool, books, common, data, evaluate, pool, samples, tokenizer
+from training import access, access_pool, books, common, composition, data, evaluate, pool, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
@@ -765,6 +765,8 @@ def main() -> None:
     train_recs = epoch_records(0)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
+    # pairs no training record states, told by the generator itself (training/README.md#the-composition-probe)
+    sets.update(composition.sets(tok, langs, m["context"]))
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
@@ -1237,6 +1239,7 @@ def main() -> None:
     if skills_chat:
         summary["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean", "by_lang")} | {
             "accuracy": {k: v["accuracy"] for k, v in skills_chat["kinds"].items()}}
+    summary["composition"] = composition.report(model, sets, tok, eos, m["context"], chat_trained)
     write_json(out / "summary.json", summary)
     if plateau:                            # the steps it took, not the most it could
         info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
@@ -1264,6 +1267,9 @@ def main() -> None:
         if skills_chat:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
+    if summary["composition"]:
+        info["result"]["composition"] = {layout: found["mean"] for layout, found in summary["composition"].items()
+                                         if "mean" in found}
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
