@@ -277,6 +277,14 @@ class Library:
                     objects[kind].append(obj)
         return library
 
+    def chain(self, name: str) -> list[Scenario]:
+        """A scenario with all its predecessors, in the order they happen."""
+        parts = [self.scenarios[name]]
+        while parts[-1].after:
+            parts.append(self.scenarios[parts[-1].after])
+        parts.reverse()
+        return parts
+
     def ancestors(self, obj: str) -> list[str]:
         """What a thing is a kind of, nearest first: pear → fruit → food."""
         chain: list[str] = []
@@ -471,13 +479,23 @@ def pick(key: str, names: list[str]) -> str:
                                                        digest_size=8).digest())
 
 
-def scene_of(library: Library, rng: random.Random, names: list[str]) -> Scene:
-    """A scene of one of `names` for a record drawn from `rng`: one draw of
-    `rng` picks the scenario and seeds the scene, so a scenario more or
-    less among `names` changes only the records that pick it."""
+def _draw_chain(library: Library, rng: random.Random, names: list[str]
+                ) -> tuple[list[Scenario], random.Random]:
+    """One token picks a scenario and seeds its private random stream."""
     token = rng.getrandbits(64)
     name = pick(str(token), names)
-    return generate(library, seeded(token, name), name)
+    return library.chain(name), seeded(token, name)
+
+
+def scene_of(library: Library, rng: random.Random, names: list[str]) -> Scene:
+    """Draw a story with its usual questions."""
+    return run(library, *_draw_chain(library, rng, names))
+
+
+def narrative_of(library: Library, rng: random.Random, names: list[str]) -> Scene:
+    """Draw the same story for a caller that writes its own questions."""
+    scene, _, _ = simulate(library, *_draw_chain(library, rng, names))
+    return scene
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -486,11 +504,19 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     `after` gives composition: the end of one scenario becomes the start
     of another, so existing parts make longer stories with no new words.
     """
-    scenario = library.scenarios[only or rng.choice(list(library.scenarios))]
-    chain = [scenario]
-    while chain[0].after:
-        chain.insert(0, library.scenarios[chain[0].after])
-    return run(library, chain, rng)
+    return run(library, library.chain(only or rng.choice(list(library.scenarios))), rng)
+
+
+def simulate(library: Library, chain: list[Scenario], rng: random.Random,
+             objects: frozenset[str] | None = None) -> tuple[Scene, World, dict[str, Entity]]:
+    """Play the whole narrative. Keep the final world and cast for question writers."""
+    cast = _cast_entities(chain, library, rng, objects)
+    relations = _relations(chain, cast, library, rng)
+    world = World()
+    scene = Scene(chain[-1].id)
+    for part in chain:
+        _play(part, library, world, cast, scene, rng, relations)
+    return scene, world, cast
 
 
 def run(library: Library, chain: list[Scenario], rng: random.Random,
@@ -506,19 +532,26 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     («…, яку так довго шукала» is not a word of the lexicon), so the
     scene keeps no `since`.
     """
-    cast = _cast_entities(chain, library, rng, objects)
-    relations = _relations(chain, cast, library, rng)
-    world = World()
-    scene = Scene(chain[-1].id)
-    for part in chain:
-        _play(part, library, world, cast, scene, rng, relations)
+    scene, world, cast = simulate(library, chain, rng, objects)
     scene.said = repr(scene.props)
+    candidates = question_candidates(library, chain[-1], scene, world, cast, rng, unknown)
+    scene.questions = select_questions(scene, candidates)
+    scene.said = ""                     # a caller may change the props (`examples`)
+    if not details:
+        scene.since = {}
+    return scene
+
+
+def question_candidates(library: Library, scenario: Scenario, scene: Scene, world: World,
+                        cast: dict[str, Entity], rng: random.Random,
+                        unknown: bool = True) -> list[Question]:
+    """Write the questions a simulation supports, before selecting a short list."""
     spatial = _spatial(scene, world, cast, library)
     # «Хто залишив гроші собі?» beside «Чи залишила Оля гроші собі?» asks
     # the same step twice: the branch's question stays
-    branch = _branch(chain[-1], library, scene, cast)
+    branch = _branch(scenario, library, scene, cast)
     asked = [q for q in _questions(scene, world, cast)
-             if not (branch and q.kind is Ask.WHO and q.about.action == chain[-1].asks)] + branch
+             if not (branch and q.kind is Ask.WHO and q.about.action == scenario.asks)] + branch
     # a true «чи правда, що слива під столом» says all a one-step «де
     # слива» or a «що під столом? — слива» would, and «чи правда, що
     # слива в Олі» all «де слива? — В Олі»: keep the yes-no
@@ -530,12 +563,8 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
                       + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     # a story with nothing else to ask, a routine of one person told with
     # one time word («Увечері Оля повечеряла…»), asks what happened next
-    scene.questions = _fewer(scene, found or _next(
-        scene, [p for p in scene.props if p.action], None, every=True))
-    scene.said = ""                     # a caller may change the props (`examples`)
-    if not details:
-        scene.since = {}
-    return scene
+    return found or _next(
+        scene, [p for p in scene.props if p.action], None, every=True)
 
 
 def _branch(scenario: Scenario, library: Library, scene: Scene,
@@ -1286,7 +1315,7 @@ def _followed(questions: list[Question]) -> list[Question]:
             for before, q in zip([None, *questions], questions)]
 
 
-def _fewer(scene: Scene, questions: list[Question]) -> list[Question]:
+def select_questions(scene: Scene, questions: list[Question]) -> list[Question]:
     """At most `ASKED` questions, in their order: kinds first — one
     question of each, which one drawn — then the rest drawn. A draw of
     the scene's own, so the scenes after it stay the same. A bare
@@ -1294,7 +1323,7 @@ def _fewer(scene: Scene, questions: list[Question]) -> list[Question]:
     follows, and goes with it."""
     follow = {i - 1: q for i, q in enumerate(questions) if q.bare}
     if follow:
-        kept = _fewer(scene, [q for q in questions if not q.bare])
+        kept = select_questions(scene, [q for q in questions if not q.bare])
         return [x for q in kept for x in ([q, follow[questions.index(q)]]
                                           if questions.index(q) in follow else [q])]
     if len(questions) <= ASKED:
