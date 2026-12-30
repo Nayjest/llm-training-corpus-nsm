@@ -31,7 +31,7 @@
   roles: {agent: person, patient: thing, place: home, other: person}
   requires: [[at_place, patient, place], [in, agent, place], [away, other]]
   del: [[at_place, patient, place]]
-  add: [[at, patient, agent], [knows_where, agent, patient]]
+  add: [[at, patient, agent], [knows_where, agent, patient], [near, agent]]
   say: take
 
 - action: come_back
@@ -114,7 +114,6 @@
   needs: [tell_where]
   people: [A, B]
   things: {X: thing_or_food}
-  start: [[near, B]]
   opening: []
   steps:
     - {action: tell_where, agent: B, addressee: A, theme: X}

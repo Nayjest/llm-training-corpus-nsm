@@ -75,13 +75,13 @@
   people: [A, B]
   things: {X: thing_or_food, P1: container_or_furniture, P2: container_or_furniture, H: home}
   relations: {R1: P1, R2: P2}
-  start: [[at, X, A], [in, A, H], [in, B, H]]
+  start: [[at, X, A], [in, A, H], [in, B, H], [near, B]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
     - {action: put_spot, agent: A, patient: X, rel: R1, place: P1}
     - {action: leave, agent: A, place: H, link: then}
-    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
+    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2, when: [near, B]}
     - {action: come_back, agent: A, place: H}
     - {action: think_spot, agent: A, patient: X, rel: R1, place: P1}
     - {action: look_spot, agent: A, patient: X, rel: R1, place: P1}
@@ -91,7 +91,6 @@
   needs: [tell_where]
   people: [A, B]
   things: {X: thing_or_food}
-  start: [[near, B]]
   opening: []
   steps:
     - {action: tell_where, agent: B, addressee: A, theme: X}
