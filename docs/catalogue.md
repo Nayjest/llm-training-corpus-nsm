@@ -52,6 +52,12 @@ written is in [Scenarios and packs](scenarios.md).
 | `share_then_eat` | counting | gave some, the other ate part of them: two steps |
 | `two_gifts` | counting | gave to two people in turn: N − M − K |
 | `compare` | counting | two amounts: who has more, or the same |
+| `give_then_eat` | counting | gave some away, then ate some of the rest: N − M − E |
+| `eat_then_give` | counting | ate some, then gave some of the rest away: N − E − M |
+| `found_then_give` | counting | found more, then gave some away: N + M − K |
+| `pass_on` | counting | got more from one, passed some on to a third: N + M − L and K − M |
+| `give_back_some` | counting | gave some, got part of it back: N − M + K and M − K |
+| `two_gifts_then_eat` | counting | gave to two people in turn, then ate one or more: three steps |
 | `pack_away` | space | put it in a box, moved the box: where the thing is now — nested |
 | `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
 | `moved_resolved` | space | the same, then they are told where it is |

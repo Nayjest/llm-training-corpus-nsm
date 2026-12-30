@@ -355,9 +355,11 @@ class Pages(unittest.TestCase):
         eat = self.get("/concepts/eat?lang=en")                 # prime words in the explanation are links too
         self.assertIn('href="/concepts/SOMEONE?lang=en"', eat)
         self.assertIn(">someone</a>", eat)
-        young = self.get("/concepts/young?lang=en")             # not said, but said concepts stand on it
-        self.assertIn("Foundation gap", young)
-        self.assertIn("Cards standing on this one", young)
+        # not said, but said concepts stand on it («young» is said by the
+        # people records since they grew)
+        become = self.get("/concepts/become?lang=en")
+        self.assertIn("Foundation gap", become)
+        self.assertIn("Cards standing on this one", become)
         someone = self.get("/concepts/SOMEONE?lang=uk")         # cards explicated through a prime
         self.assertIn("Cards explicated through this prime", someone)
         self.assertIn("/concepts/food?lang=uk", someone)

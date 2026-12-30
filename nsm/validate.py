@@ -1523,7 +1523,7 @@ def clocks(lang: Language) -> list[str]:
     said_in = {"nom", "obj"} | {case for op in clock.OPERATIONS if isinstance(lang.clock.get(op), str)
                                 for name, case in clock.SLOT.findall(lang.clock[op]) if name == "n"}
     for case in sorted(said_in):
-        for n in range(1, clock.LONGEST + 1):
+        for n in range(1, clock.MOST + 1):
             add(tokens(clock.duration(lang, n, case)), ("d", 2 * n))
     add(tokens(lang.clock["half_hour"]), ("d", 1))
 
@@ -1534,7 +1534,42 @@ def clocks(lang: Language) -> list[str]:
 
     dial = 2 * clock.DIAL
     found = []
+
+    def plain(op: str, asked: str, said: str) -> bool:
+        """A question and its answer: the time the hours give, or the
+        hours between, read back from the words."""
+        read = _numbers(asked, phrases)
+        if len(read) != 2:
+            return False
+        for a in read[0]:
+            for n in read[1]:
+                if a[0] != "t":
+                    continue
+                if n[0] == "d" and op != "between":
+                    sign = -1 if op == "earlier" else 1
+                    if fits(asked, [a, n]) and fits(said, [("t", (a[1] + sign * n[1]) % dial)]):
+                        return True
+                elif n[0] == "t" and op == "between":
+                    if fits(asked, [a, n]) and fits(said, [("d", (n[1] - a[1]) % dial)]):
+                        return True
+        return False
+
     for q, text in records_of(clock, lang):
+        if q.around:
+            # The whole dial, the hours left and the whole move, each
+            # from the same time and read back on its own; the whole
+            # dial comes back to that time, and the whole move's answer
+            # is the hours left's.
+            lines = text.split("\n")
+            ok = (len(lines) == 6 and "{" not in text
+                  and all(plain(q.op, lines[i], lines[i + 1]) for i in (0, 2, 4))
+                  and fits(lines[0], [mark(q.a), ("d", dial)]) and fits(lines[1], [mark(q.a)])
+                  and fits(lines[2], [mark(q.a), ("d", 2 * (q.n - clock.DIAL))])
+                  and fits(lines[4], [mark(q.a), ("d", 2 * q.n)])
+                  and _numbers(lines[3], phrases) == _numbers(lines[5], phrases))
+            if not ok:
+                found.append(f"clock: «{text}»")
+            continue
         if q.stepped:
             # One hour at a time from the question's time, each step
             # starting where the step before ended, then the whole move
@@ -1578,11 +1613,28 @@ def calendars(lang: Language) -> list[str]:
                for kind, size in sizes.items() for case in lang.calendar[kind + "s"]
                for i in range(size)}
     phrases |= {tokens(calendar.days(lang, n, case)): ("n", n)
-                for case in ("nom", "obj") for n in range(2, calendar.LONGEST + 1)}
+                for case in ("nom", "obj") for n in range(2, calendar.MOST + 1)}
     numbers = {tokens(arithmetic.number(lang, n)): ("number", n) for n in calendar.COUNTED}
     steps = {"after": 1, "before": -1, "tomorrow": 1, "yesterday": -1}
     found = []
+    week = calendar.WEEK
     for q, text in records_of(calendar, lang):
+        if q.around:
+            # The whole weeks, which come back to the same day, the days
+            # left (tomorrow, if one) and the whole move, whose answer is
+            # the days left's: each pair read back on its own.
+            lines = text.split("\n")
+            read = [_numbers(line, phrases) for line in lines]
+            rest = q.n % week
+            weeks = [("day", q.a), ("n", q.n - rest)]
+            left = [("day", q.a)] + ([("n", rest)] if rest > 1 else [])
+            day = [("day", (q.a + rest) % week)]
+            ok = (len(lines) == 6 and "{" not in text and read[0] == weeks
+                  and read[1] == [("day", q.a)] and read[2] == left and read[3] == day
+                  and read[4] == [("day", q.a), ("n", q.n)] and read[5] == day)
+            if not ok:
+                found.append(f"calendar: «{text}»")
+            continue
         if q.stepped:
             # Tomorrow one day at a time from the question's day, each
             # step starting where the step before ended, then the whole

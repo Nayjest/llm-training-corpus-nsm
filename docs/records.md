@@ -166,14 +166,17 @@ true, the product or the brackets first, the last giving the answer.
 ## Clock
 
 `clock` (`nsm/core/clock.py`) reads a twelve-hour dial in full hours
-and halves: what time it will be or was one to eleven hours later or
-earlier from any full or half hour, what it will be in half an hour,
-and how many hours — one to eleven — lie between two full hours.
-Eleven and three hours is two; the hour after twelve is one. A move
-of two to eleven hours is also asked counted: one hour at a time,
-each step starting at the time the step before gave, and then the
-whole move, whose answer is the last hour counted to. That is 1,164
-records per language, one pass:
+and halves: what time it will be or was one to twenty-three hours
+later or earlier from any full or half hour, what it will be in half
+an hour, and how many hours — one to eleven — lie between two full
+hours. Eleven and three hours is two; the hour after twelve is one;
+thirteen hours on from ten is eleven. A move of two to eleven hours is
+also asked counted: one hour at a time, each step starting at the time
+the step before gave, and then the whole move, whose answer is the last
+hour counted to. A move of a full hour past the dial is also asked
+around it: twelve hours, which come back to the same time, then the
+hours left, then the whole move. That is 2,004 records per language,
+one pass:
 
 ```text
 > Зараз одинадцята. Котра година буде через три години?
@@ -207,16 +210,19 @@ numeral («через годину», "in an hour").
 
 `calendar` (`nsm/core/calendar.py`) asks about the week and the year:
 the day after or before a day, tomorrow and yesterday, the day two to
-six days on; the month after or before a month, the season of a month,
+twenty-one days on; the month after or before a month, the season of a month,
 the months of a season, the season after or before one; and how many
 days, months and seasons there are. The seasons are those of the north
 of the Earth, where Ukraine, Poland and Spain lie: December, January
 and February are winter. A move of two to six days is also asked
 counted: tomorrow again and again from the day the step before gave,
-then the whole move, whose answer is the last day counted to. How many
+then the whole move, whose answer is the last day counted to. A move
+past whole weeks is also asked around them: the weeks, which come back
+to the same day, then the days left, then the whole move («через
+дев'ять днів» is two days after «через сім днів»). How many
 days, months or seasons there are is also asked again with a follow-up
 in each of three wordings, «Які це?», «Які саме?», «Назви їх.», and the
-answer names them all in order. That is 158 records per language, one
+answer names them all in order. That is 347 records per language, one
 pass:
 
 ```text
@@ -696,7 +702,7 @@ asks three questions of what follows: of a person («Чи має Миросла�
 собаку?») or of everyone («Чи правда, що кожен, хто…?»). The answer is
 yes, no, or that it is not known («Невідомо.», "We don't know.", «No se
 sabe.», «Nie wiadomo.») where what is said decides neither; half of the
-records first say so. There are four kinds, 60 records of each per
+records first say so. There are four kinds, 240 records of each per
 language:
 
 - **Everyone.** Everyone who p q; three people, a fact each: p gives q,
@@ -1391,11 +1397,15 @@ question, what the text tells by the frame, and both answers again.
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people
 and asks what two or more of them tell together, never what one fact
-says. There are two kinds, 60 records of each per language, and each
-kind also short — three people and two facts, every question decided:
+says. There are two kinds, 150 records of each per language, and each
+kind also short (120 of each) — three people and two facts, every
+question decided:
 
 - **Born.** Four people, three facts of who was born before or after
-  whom («Оля народилася раніше, ніж Петро.»), joining all four. Then who
+  whom («Оля народилася раніше, ніж Петро.»), joining all four; or, in
+  a fifth of the records, two facts of two pairs that nothing joins
+  («Іван народився раніше, ніж Ганна.»), so every question across them
+  is «Невідомо.». Then who
   of two that no fact compares was born earlier, who of them was born
   first or last, and whether one was born before another, of another
   two, so that no order is asked twice: by going on from one to the
@@ -1482,7 +1492,9 @@ granddaughter, uncle, aunt and cousin are explicated.
 
 `sequence` (`nsm/core/sequence.py`) shows a few cases of one rule and
 asks for the rule and what it gives next: induction, from cases to a
-rule. There are four kinds, 60 records of each per language:
+rule. There are four kinds: 240 records of numbers and of breaks per
+language, 120 of patterns and 60 of letters, as many as an alphabet
+gives by a step:
 
 - **Numbers.** Five numbers by one rule. Then what comes next, the
   number at the seventh or eighth place or before the first, and the
@@ -1549,14 +1561,17 @@ knows what: the box task and past it. Every record first says the rule
 that makes the answers exact: whoever is in the room sees everything
 that happens there, whoever has left sees nothing, everyone believes
 what they are told and thinks the one who tells them believes it too.
-There are two kinds, 60 records of each per language:
+There are two kinds, 240 records of each per language:
 
 - **Moved.** Two or three people; one puts a thing (a ball, a book, a
-  phone, a wallet) in a drawer, a basket, a bag, a box or a cupboard.
+  phone, a wallet, a map, a cup, an umbrella or a hat) in a drawer, a
+  basket, a bag, a box, a cupboard, a backpack, a suitcase or a chest.
   Then three to five events: someone leaves, comes back, moves the
   thing elsewhere, or tells another where it is. Then where the thing
   is, where someone will look for it, whether someone knows where it
-  is, and where one thinks another will look.
+  is (now and then the one who will look, so the belief and the world
+  are asked side by side of one person), and where one thinks another
+  will look.
 - **Contents.** Two or three people and a box from under candies,
   pencils, matches or cookies that holds something else: buttons,
   stones, coins, shells, nails. Someone opens it, alone or before
@@ -1651,7 +1666,7 @@ the goal is given up. There are six errands (eggs for a pie, a way to
 the lake, a novel for the book club, a way into a locked flat, a drill
 for a new shelf, a way to the station for a morning train), each with
 three ways; every third round of the errands the plan keeps only the
-first two. There are two kinds, 72 records of each per language:
+first two. There are two kinds, 144 records of each per language:
 
 - **Detour.** One way fails, or more, or all. Told in the order it
   happened, or the outcome first and then how it came to be; the plan
@@ -1738,7 +1753,7 @@ On Sunday Nicolas was taking the eight o'clock train to see his parents. The sta
 …
 ```
 
-(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' … — Did Alexis give up when there was no taxi free? — Yes: he had no other way left. — If a taxi had been free, would Alexis have caught the morning train? — Yes: he would have taken a taxi."*)
+(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' … — Did Alexis give up when there was no taxi free? — Yes: there was nothing else he could do. — If a taxi had been free, would Alexis have caught the morning train? — Yes: he would have taken a taxi."*)
 
 The grammar's `episode` section gives the plan's frames (`thought`,
 `said`, `if`, `and_if`), the joins of the tries (`first`, `then`,
@@ -1766,8 +1781,9 @@ tells so, and answers again from the plan and the tries alone.
 `predict` (`nsm/core/predict.py`) sets up a scene and the rule it runs
 by, then asks what it comes to. Every answer is found by running the
 scene step by step, the way it would go, and a test finds each one
-again another way, without running. There are four kinds, 60 records
-of each per language:
+again another way, without running. There are four kinds: 240 records
+of dominoes per language, 120 of gears and of lamps, and 60 of snails,
+as many walls as a snail climbs within ten in two days or more:
 
 - **Dominoes.** Six to nine dominoes stand in a row of ten to fourteen
   cells, drawn as letters with a dot for an empty cell; a falling
@@ -2088,7 +2104,7 @@ thousand, which the records now say.
 ## People
 
 `people` (`nsm/core/people.py`) says who a few adults are and asks
-what follows from it. There are seven kinds, 60 records of each per
+what follows from it. There are seven kinds, 180 records of each per
 language:
 
 - **Person.** Three people, each with their work and age, in one line

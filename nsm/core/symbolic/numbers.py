@@ -54,6 +54,17 @@ def _bits(r: Record) -> str:
     return " ; ".join(lines + [f"={acc}"])
 
 
+def _gcd_pair(rng: random.Random, i: int) -> dict:
+    """Two numbers to 200 with a divisor drawn first, then a multiple of
+    it each: two numbers drawn alone have no divisor but 1 in about
+    six pairs of ten, so «1» would be the safe answer."""
+    while True:
+        g = rng.randint(1, 30)
+        a, b = (g * rng.randint(1, 200 // g) for _ in range(2))
+        if a != b and min(a, b) > 1:
+            return {"expr": f"gcd({a},{b})"}
+
+
 def _partition(rng: random.Random, i: int) -> dict:
     while True:
         k = rng.choice((2, 3))
@@ -139,8 +150,7 @@ KINDS = [
     _kind("partition", "L2", "bare", _partition, _parted,
           lambda q: (lambda s, k: {"seq": s, "k": k} if s and k else None)(numbers_in(q), number("k", q)),
           show=lambda r: spaced(r.seq, ", "), needs=("div_mod",)),
-    _kind("gcd_small", "L3", "compute",
-          lambda rng, i: {"expr": f"gcd({rng.randint(2, 200)},{rng.randint(2, 200)})"},
+    _kind("gcd_small", "L3", "compute", _gcd_pair,
           lambda r: str(math.gcd(*map(int, r.expr[4:-1].split(",")))),
           lambda q: (lambda m: {"expr": m.group(0)} if m else None)(re.search(r"gcd\(\d+,\d+\)", q)),
           needs=("div_mod", "primes_list")),

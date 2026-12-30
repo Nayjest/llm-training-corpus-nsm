@@ -215,7 +215,10 @@ class Language:
     subject_pronouns: bool = True    # «Він зрадів» in uk; Spanish «él» is emphatic
     combines: dict[str, str] = field(default_factory=dict)  # molecule metadata
     euphony: list[tuple[str, str]] = field(default_factory=list)
-    numerals: dict = field(default_factory=dict)       # "1".."11" → by case, gender
+    numerals: dict = field(default_factory=dict)       # "1".."11" (and some past) → by case, gender
+    # a unit said alike in every gender inside a larger number: Polish
+    # «dwadzieścia jeden godzin», not «jedną»
+    compound_units: dict = field(default_factory=dict)
     counted: dict[str, str] = field(default_factory=dict)   # from n on: noun form
     agree: dict[str, dict] = field(default_factory=dict)    # words by gender: «Cuántas»
     spots: dict[str, dict] = field(default_factory=dict)    # frame → rel → «під {ins}»
@@ -348,6 +351,7 @@ class Language:
                    when_pronoun=grammar.get("when_pronoun", True),
                    subject_pronouns=grammar.get("subject_pronouns", True),
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
+                   compound_units=grammar.get("compound_units", {}),
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
                    arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
@@ -610,8 +614,24 @@ class Language:
 
     def numeral(self, count: int, gender: str, case: str) -> str:
         """The numeral alone, in the case and gender it agrees with:
-        «одну», «дві», "two"."""
-        numeral = self.numerals[str(count)]
+        «одну», «дві», "two". A count `numerals` does not list is said
+        in words (core/number_words.py), «тринадцять», its last unit, where
+        the words end in one, in the gender and case it agrees with:
+        «тридцять одну», «trzydzieści dwie», «treinta y una», «trente et
+        une» — unless `compound_units` says it alike in every gender
+        («dwadzieścia jeden»). `numerals` lists the rest whose form differs:
+        «veintiún», a ten and a unit in one word."""
+        numeral = self.numerals.get(str(count))
+        if numeral is None:
+            from nsm.core import number_words
+            said = number_words.say(self, count, case)
+            unit = count % 10
+            if count > 20 and unit and str(unit) in self.numerals:
+                own = self.compound_units.get(str(unit)) or self.numeral(unit, gender, case)
+                for plain in {self.numeral(unit, "m", case), number_words.say(self, unit, case)}:
+                    if said.endswith(" " + plain):
+                        return said[: -len(plain)] + own
+            return said
         if isinstance(numeral, dict):                 # by case, if it has cases
             numeral = numeral.get(case) or numeral.get("nom") or numeral
         if isinstance(numeral, dict):                 # by gender
@@ -620,8 +640,14 @@ class Language:
 
     def count_form(self, count: int) -> str:
         """The noun form a number takes (grammar `counted`): «дві груші» —
-        `pl`, «п'ять груш» — `genpl`, one — "" (the slot's own case)."""
-        start = max((int(n) for n in self.counted if int(n) <= count), default=1)
+        `pl`, «п'ять груш» — `genpl`, one — "" (the slot's own case): the
+        form of the first number of the count's plural category
+        (`plural`), `one` of 1, `few` of 2, any other of the last —
+        «двадцять одну годину», «двадцять дві години», «тринадцять годин»."""
+        starts = sorted(int(n) for n in self.counted) or [1]
+        start = {"one": 1, "few": 2}.get(self.plural(count), starts[-1])
+        if str(start) not in self.counted:
+            start = max((n for n in starts if n <= count), default=1)
         return self.counted.get(str(start)) or ""
 
     def adjective(self, value: str, gender: str, case: str, article: str = "") -> str:

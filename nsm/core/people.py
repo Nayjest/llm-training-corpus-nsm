@@ -159,7 +159,7 @@ from nsm.core.numbers import whole
 from nsm.core.realize import Language, capitalized, listed
 
 KINDS = ("person", "speak", "place", "group", "boss", "couple", "character")
-RECORDS = 60              # records of each kind
+RECORDS = 180             # records of each kind
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
 LANGUAGES = ("uk", "pl", "es", "en", "de", "fr")
 AGES = (22, 64)

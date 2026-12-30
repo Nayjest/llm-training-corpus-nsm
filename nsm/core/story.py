@@ -598,6 +598,16 @@ def _play(scenario: Scenario, library: Library, world: World,
     linked = next((i for i, line in enumerate(scenario.opening) if line.get("link")),
                   len(scenario.opening))
     head = scenario.opening[:linked]
+    # two people told alike open it in either order: «В Олі було три
+    # груші, а в Петра — п'ять» or Петро first, so who comes first in the
+    # text says nothing of who gives, has more or acts (`nsm.guess`). Only
+    # two lines of one predicate alike, neither said on a condition, whose
+    # common participant, if any, is in the same role in both («мала три
+    # груші» and «мав п'ять груш»): «у коробці був м'яч» needs the box's
+    # line first
+    if (not scenario.goal and len(head) > 1 and _parallel(head[0], head[1])
+            and rng.random() < 0.5):
+        head = [head[1], head[0], *head[2:]]
     intro = head[:1] + [l for l in head[1:]
                         if l["pred"] in ("be_at", "be_free", "be_high", "have_pet")
                         or not l.get("args")]
@@ -693,6 +703,18 @@ def _play(scenario: Scenario, library: Library, world: World,
         scene.props += block + held
         held = []
     scene.props += held
+
+
+def _parallel(one: dict, two: dict) -> bool:
+    """Two opening lines told alike of different people: one predicate,
+    no condition, a participant they share in the same role, and some
+    role whose participant differs."""
+    if one["pred"] != two["pred"] or "when" in one or "when" in two:
+        return False
+    a, b = one.get("args", {}), two.get("args", {})
+    roles = {value: role for role, value in a.items()}
+    return (any(a.get(role) != value for role, value in b.items())
+            and all(roles[value] == role for role, value in b.items() if value in roles))
 
 
 def _note(scene: Scene, world: World, now: int) -> None:

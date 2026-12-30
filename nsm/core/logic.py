@@ -67,7 +67,7 @@ from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized
 
 KINDS = ("all", "none", "chain", "some")
-RECORDS = 60              # records of each kind
+RECORDS = 240             # records of each kind
 RULE = 0.5                # how often a record says its rule first
 ENDS = 0.7                # how often a question of everyone joins the ends
 PREDICATES = ("school", "team", "choir", "dog", "read", "french", "town", "early")

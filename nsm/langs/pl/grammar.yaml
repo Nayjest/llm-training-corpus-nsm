@@ -199,6 +199,9 @@
     9: dziewięć
     10: dziesięć
     11: jedenaście
+  # past eleven a number is said in words, its last unit agreeing; one
+  # inside a larger number stays «jeden» in every gender
+  compound_units: {1: jeden}
   counted: {1: "", 2: pl, 5: genpl}
   agree:
     owner_ins: {m: właścicielem, f: właścicielką}
@@ -1098,6 +1101,9 @@
       phone: {nom: telefon, acc: telefon, gen: telefonu}
       wallet: {nom: portfel, acc: portfel, gen: portfela}
       map: {nom: mapa, acc: mapę, gen: mapy}
+      cup: {nom: kubek, acc: kubek, gen: kubka}
+      umbrella: {nom: parasol, acc: parasol, gen: parasola}
+      hat: {nom: czapka, acc: czapkę, gen: czapki}
     places:
       drawer: {into: do szuflady, in: w szufladzie}
       backpack: {into: do plecaka, in: w plecaku}
@@ -1106,6 +1112,7 @@
       bag: {into: do torby, in: w torbie}
       box: {into: do pudełka, in: w pudełku}
       cupboard: {into: do szafy, in: w szafie}
+      chest: {into: do skrzyni, in: w skrzyni}
     labels:
       pencils: {nom: ołówki, loc: ołówkach}
       candies: {nom: cukierki, loc: cukierkach}
@@ -3405,6 +3412,7 @@
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_half: "{agent:nom} {V:give:agent} {recipient:dat} połowę swoich {patient:genpl:kind}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
+    give_back_n: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj:num}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"

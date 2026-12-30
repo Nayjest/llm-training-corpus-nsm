@@ -126,14 +126,15 @@ class Records(unittest.TestCase):
 
     def test_kinds_and_balance(self):
         made = predict.made()
-        self.assertEqual(Counter(r.kind for r in made), {k: predict.RECORDS for k in predict.KINDS})
-        half = predict.RECORDS // 2
+        self.assertEqual(Counter(r.kind for r in made), predict.RECORDS)
         answers = Counter((r.kind, q.kind, predict.answer(r, q)) for r in made for q in r.questions
                           if q.kind in ("falls", "turns", "same", "within", "shines", "way"))
         for kind, question in (("dominoes", "falls"), ("gears", "turns"), ("climb", "within"),
                                ("cycle", "shines")):
+            half = predict.RECORDS[kind] // 2
             self.assertEqual((answers[kind, question, True], answers[kind, question, False]),
                              (half, half), (kind, question))
+        half = predict.RECORDS["gears"] // 2
         self.assertEqual((answers["gears", "same", True], answers["gears", "same", False]),
                          (half // 2, half // 2))
         self.assertEqual([answers["gears", "way", w] for w in (True, False, None)],
@@ -202,7 +203,7 @@ class Validator(unittest.TestCase):
             a, b = r.meshes[0]
             return text.replace(predict.mesh(lang, a, b), predict.mesh(lang, 7, 8), 1)
         found = self.mutated("uk", apart)
-        self.assertEqual(len(found), predict.RECORDS)
+        self.assertEqual(len(found), predict.RECORDS["gears"])
         self.assertTrue(all("not one machine" in f for f in found), found[:3])
 
     def test_a_question_of_the_moment_a_lamp_changes_is_found(self):
@@ -213,7 +214,7 @@ class Validator(unittest.TestCase):
             change = next(t for t in range(1, predict.MOST + 1) if predict.shining(r, t) is None)
             return text.replace(predict.ask(lang, r, q), predict.ask(lang, r, replace(q, a=change)))
         found = self.mutated("es", changing)
-        self.assertEqual(len(found), predict.RECORDS)
+        self.assertEqual(len(found), predict.RECORDS["cycle"])
         self.assertTrue(all("the moment the lamp changes" in f for f in found), found[:3])
 
     def test_the_audit_wants_every_form(self):

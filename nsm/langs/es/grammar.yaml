@@ -160,6 +160,9 @@
     9: nueve
     10: diez
     11: once
+    # past eleven a number is said in words, its last unit agreeing;
+    # here those whose ten and unit are one word and change by gender
+    21: {m: veintiún, f: veintiuna}
   counted: {1: "", 2: pl}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
@@ -1027,6 +1030,9 @@
       phone: {nom: el teléfono, cl: lo}
       wallet: {nom: la cartera, cl: la}
       map: {nom: el mapa, cl: lo}
+      cup: {nom: la taza, cl: la}
+      umbrella: {nom: el paraguas, cl: lo}
+      hat: {nom: el gorro, cl: lo}
     places:
       drawer: {into: en el cajón, in: en el cajón}
       backpack: {into: en la mochila, in: en la mochila}
@@ -1035,6 +1041,7 @@
       bag: {into: en la bolsa, in: en la bolsa}
       box: {into: en la caja, in: en la caja}
       cupboard: {into: en el armario, in: en el armario}
+      chest: {into: en el baúl, in: en el baúl}
     labels:
       pencils: {nom: lápices}
       candies: {nom: caramelos}
@@ -1067,7 +1074,7 @@
     no: "No: {would}."
     plan_if: "¿Qué pensaba hacer {a[nom]} si {cond}?"
     gave_up: "¿Se rindió {a[nom]} al ver que {cond}?"
-    gave_up_yes: "Sí: ya no le quedaba nada que probar."
+    gave_up_yes: "Sí: ya no le quedaba otra opción."
     gave_up_no: "No: entonces {go}."
     yes_would: "Sí: {would}."
     no_plan: "No: no tenía otro plan."
@@ -3321,6 +3328,7 @@
     give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
     give_half: "{agent:nom} {recipient:cli} {V:give:agent} la mitad de sus {patient:pl:kind} {recipient:dat}"
     give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
+    give_back_n: "{agent:nom} {recipient:cli} {V:give_back:agent} {patient:obj:num} {recipient:dat}"
     eat_n: "{agent:nom} se {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"

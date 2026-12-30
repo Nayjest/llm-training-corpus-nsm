@@ -159,7 +159,10 @@ class Cards(unittest.TestCase):
     # 153 with places said where they are (#518): the senses left out and
     # the new words shift the samples; 11 cards leave the set (hammer, pen,
     # whip, weather) and 15 join it (beetle, mouse, cosine, republic)
-    ONE_PACK = 153
+    # 154 with the reasoning records widened: twice the people records say
+    # «young» and the business scenes «hire» in only their own packs, and
+    # «examine» joins a second
+    ONE_PACK = 154
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

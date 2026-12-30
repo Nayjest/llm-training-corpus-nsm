@@ -22,8 +22,14 @@ two to six days is also asked counted: the record asks tomorrow again
 and again from the day the step before gave, and then asks the whole
 move, so the answer is the last day counted to. The steps are the
 plain `tomorrow` questions, so a counted record needs no template of
-its own. A `how_many` is also asked again with a follow-up, «Які це?»,
-in each of the grammar's `which` wordings, and the answer names them
+its own. A `days_later` also moves a week to `MOST` days on: nine days
+from Friday is Sunday; one past a whole number of weeks is also asked
+around them: the whole weeks first, which come back to the same day,
+then the days left (one of them is tomorrow), then the whole move,
+whose answer is the days left's — plain questions again.
+
+A `how_many` is also asked again with a follow-up, «Які це?», in each
+of the grammar's `which` wordings, and the answer names them
 all in order: the days from Monday, the months from January, the
 seasons from winter.
 
@@ -45,7 +51,8 @@ from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized, listed
 
 WEEK, YEAR, SEASONS = 7, 12, 4
-LONGEST = 6               # the most days a question moves by
+LONGEST = 6               # the most days a question moves by within a week
+MOST = 3 * WEEK           # `days_later` past a week: seven to twenty-one days
 OPERATIONS = ("day_after", "day_before", "tomorrow", "yesterday", "days_later",
               "month_after", "month_before", "season_of", "season_months",
               "season_after", "season_before", "how_many")
@@ -77,6 +84,7 @@ class Question:
     #                       season (0 is winter), or what `how_many` counts
     n: int = 0            # `days_later`: how many days on
     stepped: bool = False  # `days_later`: ask it one day at a time, then whole
+    around: bool = False   # `days_later` past a week: the weeks, the rest, the whole
     then: int = -1         # `how_many`: the `which` wording asked after; -1: none
 
     @property
@@ -104,16 +112,20 @@ class Question:
 
 def questions() -> list[Question]:
     """Every day a day on and back, tomorrow and yesterday, two to six
-    days on and the same counted one day at a time; every month a month
-    on and back, and its season; every season its months, a season on
-    and back; and how many days, months and seasons there are, also
-    followed by «Які це?» in each wording."""
+    days on and the same counted one day at a time, a week to `MOST`
+    days on, and those past whole weeks asked around them; every month
+    a month on and back, and its season; every season its months, a
+    season on and back; and how many days, months and seasons there
+    are, also followed by «Які це?» in each wording."""
     days, months, seasons = range(WEEK), range(YEAR), range(SEASONS)
     return ([Question(op, d) for op in ("day_after", "day_before", "tomorrow", "yesterday")
              for d in days]
             + [Question("days_later", d, n) for d in days for n in range(2, LONGEST + 1)]
             + [Question("days_later", d, n, stepped=True) for d in days
                for n in range(2, LONGEST + 1)]
+            + [Question("days_later", d, n) for d in days for n in range(WEEK, MOST + 1)]
+            + [Question("days_later", d, n, around=True) for d in days
+               for n in range(WEEK + 1, MOST + 1) if n % WEEK]
             + [Question(op, m) for op in ("month_after", "month_before", "season_of")
                for m in months]
             + [Question(op, s) for op in ("season_months", "season_after", "season_before")
@@ -150,7 +162,14 @@ def render(lang: Language, q: Question) -> str:
     with `then` asks which they are next and names them all. A stepped
     `days_later` asks tomorrow one day at a time from `a`, each step
     starting at the day the step before gave, and then asks the whole
-    move from `a`."""
+    move from `a`. One around the weeks asks the whole weeks from `a`,
+    then the days left (tomorrow, if one), then the whole move."""
+    if q.around:
+        rest = q.n % WEEK
+        left = Question("tomorrow", q.a) if rest == 1 else Question("days_later", q.a, rest)
+        return "\n".join(render(lang, one) for one in
+                         (Question("days_later", q.a, q.n - rest), left,
+                          Question("days_later", q.a, q.n)))
     if q.stepped:
         lines, at = [], q.a
         for _ in range(q.n):

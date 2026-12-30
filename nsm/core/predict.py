@@ -55,7 +55,9 @@ from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language, capitalized
 
 KINDS = ("dominoes", "gears", "climb", "cycle")
-RECORDS = 60              # records of each kind
+# records of each kind: a snail climbs about 60 walls within ten in two
+# days or more, so `climb` stays at 60
+RECORDS = {"dominoes": 240, "gears": 120, "climb": 60, "cycle": 120}
 LETTERS = "ABCDEFGHIJ"
 COLORS = ("red", "green", "blue", "yellow")
 MOST = 10                 # the largest number a record says
@@ -267,14 +269,14 @@ def _gears(rng: random.Random, i: int, given: Counter, seen: set) -> Record:
 def walls() -> tuple[tuple[int, int, int], ...]:
     """The walls a snail climbs, (height, up, down): every one within ten
     that takes three days or more, then of those it climbs in two days as
-    many as RECORDS wants, in a drawn order."""
+    many as `RECORDS` wants, in a drawn order."""
     every = [(h, up, down) for up in range(2, 7) for down in range(1, up)
              for h in range(up + 1, MOST + 1)]
     days = {w: len(climbed(Record("climb", height=w[0], up=w[1], down=w[2]))) for w in every}
     rng = random.Random("predict:walls")
     long = [w for w in every if 3 <= days[w] <= MOST]
     short = [w for w in every if days[w] == 2]
-    out = long + rng.sample(short, RECORDS - len(long))
+    out = long + rng.sample(short, RECORDS["climb"] - len(long))
     rng.shuffle(out)
     return tuple(out)
 
@@ -314,14 +316,14 @@ def _fields(r: Record) -> dict:
 
 @functools.cache
 def made() -> tuple[Record, ...]:
-    """RECORDS of each kind, no scene twice; the answers a question can
+    """`RECORDS` of each kind, no scene twice; the answers a question can
     take come in turn."""
     draw = {"dominoes": _dominoes, "gears": _gears, "climb": _climb, "cycle": _cycle}
     out = []
     for kind in KINDS:
         given, seen = Counter(), set()
         out += [draw[kind](random.Random(f"predict:{kind}:{i}"), i, given, seen)
-                for i in range(RECORDS)]
+                for i in range(RECORDS[kind])]
     return tuple(out)
 
 

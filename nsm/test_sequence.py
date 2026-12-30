@@ -111,7 +111,7 @@ class Made(unittest.TestCase):
 
     def test_what_is_made(self):
         made = sequence.made()
-        self.assertEqual(len(made), len(sequence.KINDS) * sequence.RECORDS)
+        self.assertEqual(len(made), sum(sequence.RECORDS.values()))
         for kind in sequence.KINDS:
             shown = [r.shown for r in made if r.kind == kind]
             self.assertEqual(len(set(shown)), len(shown), kind)
@@ -131,18 +131,23 @@ class Made(unittest.TestCase):
         family = Counter(sequence.found(r)[0][0] for r in made if r.kind == "breaks")
         self.assertLessEqual(max(family.values()) - min(family.values()), 1, family)
         place = Counter(sequence.found(r)[1] for r in made if r.kind == "breaks")
-        self.assertEqual(set(place.values()), {sequence.RECORDS // 6}, place)
+        self.assertEqual(set(place.values()), {sequence.RECORDS["breaks"] // 6}, place)
         family = Counter(sequence.found(r)[0] for r in made if r.kind == "numbers")
-        # tripling gives only two lists of five below 1,000 that a record can ask more of
-        self.assertEqual(family.pop("triple"), 2)
-        self.assertLessEqual(max(family.values()) - min(family.values()), 1, family)
+        # a family with few lists of five below 1,000 gives them all (tripling
+        # two, squares twelve); the rest come in turn
+        pools = {f: len(sequence._pool(f)) for f in family}
+        whole = {f for f in family if family[f] == pools[f]}
+        self.assertEqual(family["triple"], 2)
+        rest = [family[f] for f in family if f not in whole]
+        self.assertLessEqual(max(rest) - min(rest), 1, family)
+        self.assertTrue(all(family[f] <= min(rest) for f in whole), family)
         third = Counter(r.questions[1].kind for r in made if r.kind == "numbers")
         self.assertLessEqual(abs(third["at"] - third["before"]), 2, third)
         step = Counter(sequence.found(r) for r in made if r.kind == "letters")
         self.assertEqual(set(step), {1, 2, 3, -1, -2, -3})
         self.assertLessEqual(max(step.values()) - min(step.values()), 3, step)
         unit = Counter(len(sequence.found(r)) for r in made if r.kind == "pattern")
-        self.assertEqual(set(unit.values()), {sequence.RECORDS // 3}, unit)
+        self.assertEqual(set(unit.values()), {sequence.RECORDS["pattern"] // 3}, unit)
 
     def test_every_alphabet_is_drawn_to_its_end(self):
         for code in LANGS:
@@ -233,7 +238,7 @@ class Validator(unittest.TestCase):
                 lang, replace(r, shown=(r.shown[0], r.shown[1] + 1, *r.shown[2:]))), 1)
         # a number one more: no rule the records know gives the list
         found = self.mutated("pl", changed)
-        self.assertEqual(len(found), sequence.RECORDS)
+        self.assertEqual(len(found), sequence.RECORDS["numbers"])
         self.assertTrue(all("no one rule" in f for f in found), found[:3])
 
     def test_a_broken_number_mended_is_found(self):
@@ -244,7 +249,7 @@ class Validator(unittest.TestCase):
             return text.replace(sequence.listed(lang, r), sequence.listed(
                 lang, replace(r, shown=sequence.terms(rule, len(r.shown)))), 1)
         found = self.mutated("es", mended)
-        self.assertEqual(len(found), sequence.RECORDS)
+        self.assertEqual(len(found), sequence.RECORDS["breaks"])
         self.assertTrue(all("no one rule" in f for f in found), found[:3])
 
     def test_a_question_of_another_kind_is_found(self):
@@ -254,7 +259,7 @@ class Validator(unittest.TestCase):
             return text.replace(sequence.ask(lang, r, r.questions[0]),
                                 sequence.ask(lang, replace(r, kind="numbers"), r.questions[0]))
         found = self.mutated("uk", other)
-        self.assertEqual(len(found), sequence.RECORDS)
+        self.assertEqual(len(found), sequence.RECORDS["letters"])
         self.assertTrue(all("is no question" in f for f in found), found[:3])
 
     def test_the_audit_wants_every_form(self):

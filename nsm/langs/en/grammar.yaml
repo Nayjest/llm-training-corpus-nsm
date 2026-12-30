@@ -998,6 +998,9 @@
       phone: {nom: the phone}
       wallet: {nom: the wallet}
       map: {nom: the map}
+      cup: {nom: the cup}
+      umbrella: {nom: the umbrella}
+      hat: {nom: the hat}
     places:
       drawer: {into: into the drawer, in: in the drawer}
       backpack: {into: into the backpack, in: in the backpack}
@@ -1006,6 +1009,7 @@
       bag: {into: into the bag, in: in the bag}
       box: {into: into the box, in: in the box}
       cupboard: {into: into the cupboard, in: in the cupboard}
+      chest: {into: into the chest, in: in the chest}
     labels:
       pencils: {nom: pencils, box: pencil box}
       candies: {nom: candies, box: candy box}
@@ -1044,7 +1048,7 @@
     no: "No: {would}."
     plan_if: "What was {a[nom]} going to do if {cond}?"
     gave_up: "Did {a[nom]} give up when {cond}?"
-    gave_up_yes: "Yes: {pron} had nothing else to try."
+    gave_up_yes: "Yes: there was nothing else {pron} could do."
     gave_up_no: "No: then {pron} {go}."
     yes_would: "Yes: {would}."
     no_plan: "No: {pron} had nothing else planned."
@@ -3259,6 +3263,7 @@
     give_n: "{agent:nom} {V:give:agent} {patient:obj:num} to {recipient:obj}"
     give_half: "{agent:nom} {V:give:agent} half of {A:own:agent} {patient:pl:kind} to {recipient:obj}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj:more}"
+    give_back_n: "{agent:nom} {V:give:agent} {patient:obj:num} back to {recipient:obj}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"
