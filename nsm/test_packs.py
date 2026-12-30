@@ -16,6 +16,7 @@ import dataclasses
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from nsm.core import plan
 from nsm.core.plan import PackError, problems, read_packs
@@ -73,6 +74,67 @@ class Packs(unittest.TestCase):
 
     def test_the_packs_are_sound(self):
         self.assertEqual(problems(), [])
+
+    def test_a_sequel_needs_its_whole_chain(self):
+        def scenarios(*packs):
+            return [s["scenario"] for s in read_packs(list(packs))[1]]
+
+        self.assertNotIn("moved_resolved", scenarios("space", "belief"))
+        self.assertIn("moved_resolved", scenarios("space", "belief", "places"))
+
+    def test_a_missing_action_names_its_pack_and_the_path_to_it(self):
+        reasons = {}
+        read_packs(["space", "belief"], unavailable=reasons)
+        self.assertEqual(reasons["moved_resolved"],
+                         "moved_resolved -> moved_while_away -> leave (places), come_back (places)")
+
+    def test_only_the_cli_exits_on_a_bad_selection(self):
+        from nsm.__main__ import build, main
+
+        for kind, packs in (("moved_resolved", ["space", "belief"]),
+                            ("christmas_carols", None), ("define", None),
+                            ("unknown_kind", None), ("stories", ["unknown_pack"])):
+            with self.subTest(kind=kind):
+                with self.assertRaises(ValueError) as caught:
+                    build([kind], "en", 1, 99, 0, packs=packs)
+                argv = ["nsm", "--lang", "en", "--types", kind, "--print"]
+                if packs:
+                    argv += ["--packs", ",".join(packs)]
+                with patch("sys.argv", argv), self.assertRaises(SystemExit) as exit_:
+                    main()
+                self.assertEqual(exit_.exception.code, str(caught.exception))
+
+    def test_a_sequel_can_only_narrow_the_earlier_languages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.yaml").write_text(
+                "- scenario: first\n  people: [A]\n  langs: [uk, en]\n"
+                "- scenario: second\n  people: [A]\n  after: first\n"
+                "- scenario: third\n  people: [A]\n  after: second\n  langs: [uk, pl]\n"
+                "- scenario: last\n  people: [A]\n  after: third\n  langs: [pl]\n",
+                encoding="utf-8")
+            _, scenarios, _ = read_packs(root=root)
+        self.assertEqual([(s["scenario"], s["langs"]) for s in scenarios],
+                         [("first", ["uk", "en"]), ("second", ["uk", "en"]), ("third", ["uk"])])
+
+    def test_a_missing_pack_drops_even_a_sequels_sequel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.yaml").write_text(GOOD.format(pack="a"), encoding="utf-8")
+            (root / "b.yaml").write_text(
+                "- scenario: last\n  people: [A]\n  after: next\n"
+                "- scenario: next\n  people: [A]\n  after: hand_over\n"
+                "- scenario: alone\n  people: [A]\n", encoding="utf-8")
+            self.assertEqual([s["scenario"] for s in read_packs(["b"], root)[1]], ["alone"])
+            self.assertEqual([s["scenario"] for s in read_packs(["b", "a"], root)[1]],
+                             ["last", "next", "alone", "hand_over"])
+
+    def test_cycles_name_the_path_before_any_story_runs(self):
+        found = self.found(a="- scenario: first\n  people: [A]\n  after: second\n"
+                             "- scenario: second\n  people: [A]\n  after: first\n")
+        self.assertEqual(found, ["packs/a.yaml:1: `after` cycle: first -> second -> first"])
+        self.assertEqual(self.found(a="- scenario: solo\n  people: [A]\n  after: solo\n"),
+                         ["packs/a.yaml:1: `after` cycle: solo -> solo"])
 
     def test_a_sound_pack_reads(self):
         self.assertEqual(self.found(a=GOOD.format(pack="a")), [])
