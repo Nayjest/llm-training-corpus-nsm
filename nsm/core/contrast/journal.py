@@ -15,10 +15,7 @@ from .world import Family, Trace, f, library
 
 
 def chain(name):
-    result = [library().scenarios[name]]
-    while result[0].after:
-        result.insert(0, library().scenarios[result[0].after])
-    return result
+    return library().chain(name)
 
 
 def group(name):

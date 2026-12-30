@@ -277,6 +277,14 @@ class Library:
                     objects[kind].append(obj)
         return library
 
+    def chain(self, name: str) -> list[Scenario]:
+        """A scenario with all its predecessors, in the order they happen."""
+        parts = [self.scenarios[name]]
+        while parts[-1].after:
+            parts.append(self.scenarios[parts[-1].after])
+        parts.reverse()
+        return parts
+
     def ancestors(self, obj: str) -> list[str]:
         """What a thing is a kind of, nearest first: pear → fruit → food."""
         chain: list[str] = []
@@ -471,13 +479,19 @@ def pick(key: str, names: list[str]) -> str:
                                                        digest_size=8).digest())
 
 
-def scene_of(library: Library, rng: random.Random, names: list[str]) -> Scene:
+def scene_of(library: Library, rng: random.Random, names: list[str], *,
+             questions: bool = True) -> Scene:
     """A scene of one of `names` for a record drawn from `rng`: one draw of
     `rng` picks the scenario and seeds the scene, so a scenario more or
-    less among `names` changes only the records that pick it."""
+    less among `names` changes only the records that pick it. A talk
+    brings its own questions, so it only needs the narrative."""
     token = rng.getrandbits(64)
     name = pick(str(token), names)
-    return generate(library, seeded(token, name), name)
+    chain = library.chain(name)
+    draws = seeded(token, name)
+    if not questions:
+        return simulate(library, chain, draws)[0]
+    return run(library, chain, draws)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -486,11 +500,19 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     `after` gives composition: the end of one scenario becomes the start
     of another, so existing parts make longer stories with no new words.
     """
-    scenario = library.scenarios[only or rng.choice(list(library.scenarios))]
-    chain = [scenario]
-    while chain[0].after:
-        chain.insert(0, library.scenarios[chain[0].after])
-    return run(library, chain, rng)
+    return run(library, library.chain(only or rng.choice(list(library.scenarios))), rng)
+
+
+def simulate(library: Library, chain: list[Scenario], rng: random.Random,
+             objects: frozenset[str] | None = None) -> tuple[Scene, World, dict[str, Entity]]:
+    """Play the whole narrative. Keep the final world and cast for question writers."""
+    cast = _cast_entities(chain, library, rng, objects)
+    relations = _relations(chain, cast, library, rng)
+    world = World()
+    scene = Scene(chain[-1].id)
+    for part in chain:
+        _play(part, library, world, cast, scene, rng, relations)
+    return scene, world, cast
 
 
 def run(library: Library, chain: list[Scenario], rng: random.Random,
@@ -506,12 +528,7 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     («…, яку так довго шукала» is not a word of the lexicon), so the
     scene keeps no `since`.
     """
-    cast = _cast_entities(chain, library, rng, objects)
-    relations = _relations(chain, cast, library, rng)
-    world = World()
-    scene = Scene(chain[-1].id)
-    for part in chain:
-        _play(part, library, world, cast, scene, rng, relations)
+    scene, world, cast = simulate(library, chain, rng, objects)
     scene.said = repr(scene.props)
     spatial = _spatial(scene, world, cast, library)
     # «Хто залишив гроші собі?» beside «Чи залишила Оля гроші собі?» asks
