@@ -381,13 +381,15 @@ def laws(root: Path = PACKS) -> Laws:
     return Laws(body, said, frozenset(gone), polarity, frozenset(own_cause), frozenset(traits))
 
 
-def read_packs(names: list[str] | None = None,
-               root: Path = PACKS) -> tuple[dict[str, Action], list[dict], list[str]]:
+def read_packs(names: list[str] | None = None, root: Path = PACKS, *,
+               unavailable: dict[str, str] | None = None
+               ) -> tuple[dict[str, Action], list[dict], list[str]]:
     """Read packs: actions, scenarios, names of the loaded packs.
 
     A pack is a file `packs/<name>.yaml` with a list of records: `action`
     or `scenario`. To disable a pack, do not name it; scenarios whose
     actions or earlier parts are missing drop out (see `needs` and `after`).
+    A caller can collect the reason for each omission in `unavailable`.
 
     A pack name that is no file, or anything `problems` finds in any
     pack, is a `PackError`: a misspelt key would otherwise be read as
@@ -411,11 +413,27 @@ def read_packs(names: list[str] | None = None,
             elif "scenario" in record:
                 scenarios[record["scenario"]] = {**record, "pack": name}
     # Resolve dependencies in graph order, then draw in the original pack order.
-    ready = set()
+    providers = {r["action"]: pack for pack, rows in catalog.packs.items()
+                 for r in rows if "action" in r}
+    blocked = {r["scenario"]: f"{r['scenario']} (pack {pack})"
+               for pack, rows in catalog.packs.items() if pack not in chosen
+               for r in rows if "scenario" in r}
     for name in catalog.order:
-        s = scenarios.get(name)
-        if not s or (s.get("after") and s["after"] not in ready):
+        if name in blocked:
             continue
-        if all(need in actions for need in s.get("needs", ())):
-            ready.add(name)
-    return actions, [s for name, s in scenarios.items() if name in ready], chosen
+        s = scenarios[name]
+        parent = s.get("after")
+        missing = [f"{a} ({providers[a]})" for a in s.get("needs", ()) if a not in actions]
+        if parent in blocked:
+            blocked[name] = f"{name} -> {blocked[parent]}"
+        elif missing:
+            blocked[name] = f"{name} -> {', '.join(missing)}"
+        elif parent and (langs := scenarios[parent].get("langs")):
+            # An empty list means all languages, so an empty intersection
+            # has to exclude the scenario altogether.
+            s["langs"] = [code for code in langs if not s.get("langs") or code in s["langs"]]
+            if not s["langs"]:
+                blocked[name] = f"{name} -> {parent} (no shared language)"
+    if unavailable is not None:
+        unavailable.update(blocked)
+    return actions, [s for name, s in scenarios.items() if name not in blocked], chosen

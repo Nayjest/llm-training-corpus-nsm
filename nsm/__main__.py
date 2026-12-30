@@ -288,6 +288,11 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         return item
 
     # `--n` is how many texts come out in total, not per type
+    for kind in types:
+        if kind in library.unavailable:
+            raise SystemExit(f"unavailable scenario: {library.unavailable[kind]}")
+        if kind in library.scenarios and not lang.supports(library.scenarios[kind], library.actions):
+            raise SystemExit(f"unavailable scenario for {lang_code}: {kind}")
     scene_types = [t for t in types if t in library.scenarios]
     if "stories" in types:
         scene_types = [name for name, s in library.scenarios.items()
@@ -403,9 +408,6 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
     if unknown:
-        if packs:
-            raise SystemExit(f"unknown or unavailable types: {', '.join(sorted(unknown))}. "
-                             "Include the packs for all earlier scenarios and their actions.")
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
 

@@ -253,10 +253,12 @@ class Library:
     kinds: dict[str, str] = field(default_factory=dict)   # object → its first class
     colors: dict[str, list[str]] = field(default_factory=dict)   # object → colours it has
     parent: dict[str, str] = field(default_factory=dict)  # object → what it is a kind of
+    unavailable: dict[str, str] = field(default_factory=dict)  # scenario → dependency path
 
     @classmethod
     def load(cls, packs: list[str] | None = None) -> Library:
-        actions, records, chosen = read_packs(packs)
+        unavailable = {}
+        actions, records, chosen = read_packs(packs, unavailable=unavailable)
         objects: dict[str, list[str]] = {}
         records_of_objects = yamlio.loads(OBJECTS.read_text(encoding="utf-8"))
         for record in records_of_objects:
@@ -269,7 +271,7 @@ class Library:
         objects["colored"] = [o for o, c in colors.items() if len(c) > 1]
         parent = {r["object"]: r["kind"] for r in records_of_objects if r.get("kind")}
         library = cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
-                      objects, generic, kinds, colors, parent)
+                      objects, generic, kinds, colors, parent, unavailable)
         # a pear is of class `fruit` too, so a scenario can ask for a fruit
         for obj in parent:
             for kind in library.ancestors(obj):

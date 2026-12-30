@@ -81,6 +81,25 @@ class Packs(unittest.TestCase):
         self.assertNotIn("moved_resolved", scenarios("space", "belief"))
         self.assertIn("moved_resolved", scenarios("space", "belief", "places"))
 
+    def test_a_missing_action_names_its_pack_and_the_path_to_it(self):
+        reasons = {}
+        read_packs(["space", "belief"], unavailable=reasons)
+        self.assertEqual(reasons["moved_resolved"],
+                         "moved_resolved -> moved_while_away -> leave (places), come_back (places)")
+
+    def test_a_sequel_can_only_narrow_the_earlier_languages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.yaml").write_text(
+                "- scenario: first\n  people: [A]\n  langs: [uk, en]\n"
+                "- scenario: second\n  people: [A]\n  after: first\n"
+                "- scenario: third\n  people: [A]\n  after: second\n  langs: [uk, pl]\n"
+                "- scenario: last\n  people: [A]\n  after: third\n  langs: [pl]\n",
+                encoding="utf-8")
+            _, scenarios, _ = read_packs(root=root)
+        self.assertEqual([(s["scenario"], s["langs"]) for s in scenarios],
+                         [("first", ["uk", "en"]), ("second", ["uk", "en"]), ("third", ["uk"])])
+
     def test_a_missing_pack_drops_even_a_sequels_sequel(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
