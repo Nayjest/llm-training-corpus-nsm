@@ -148,7 +148,11 @@ what was done, not of who did it: «Чи працює Сергій біля до
 хоче Марічка пити?» (`ask` in the grammar). The half is drawn from what the
 question is about and from the scene, never from the answer, and is the
 same in every language. A world fact such as «a ball is a kind of toy»
-is asked both ways across scenes. A clause that says no keeps the frame,
+is asked both ways across scenes. For a framed question, a separate
+draw from the scene and the proposition chooses the wording. The same
+claim can appear with several frames in different stories. Changing
+only the answer leaves the question untouched. This draw does not
+advance the story generator. A clause that says no keeps the frame,
 because "Can't Julia read? — Yes." answers either way. So does a clause
 of two clauses, as in «Чи правда, що, коли холодно, вода стає льодом?»
 (`ask.keep_frame`). English asks with its auxiliary or with «do»: "Can

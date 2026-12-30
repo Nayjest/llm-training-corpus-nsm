@@ -1921,25 +1921,31 @@ class Language:
             return opened(frame.format(ask=asked)) if asked else ""
         return opened(frame.format(clause=clause))
 
-    def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
+    def _framed(self, key: str, prop: Prop, told: dict[int, str] | None, salt: str = "") -> str:
+        return self._frame(self._form(key, prop, salt), prop, told)
+
+    def _frame(self, frame: str, prop: Prop, told: dict[int, str] | None) -> str:
         """A question around a clause: `{clause}` as the text said it,
         `{ask}` in question order."""
-        frame = self._form(key, prop)
         if "{ask}" in frame:
             return capitalized(frame.format(ask=self._asked(prop, told)))
         # a clause that ends in a quoted «?» or «!» takes no stop after it:
         # «Бабуся спитала: «За що ти вдячний?» Чому?»
         return QUOTED_STOP.sub(r"\1", capitalized(frame.format(clause=self._clause(prop, told))))
 
-    def _form(self, key: str, about: Prop) -> str:
+    def _form(self, key: str, about: Prop, salt: str = "") -> str:
         """A question's wording: the grammar's one, or of its variants
         the one drawn by the question's key and what it asks about, so a
-        question is worded the same way every time it is asked, and the
+        question is worded the same way within a scene, and the
         records ask it in every wording the grammar has («Де книжка?»,
         «Скажи, де книжка.», «А де зараз книжка?»)."""
         found = self.questions[key]
         if isinstance(found, str):
             return found
+        if salt:
+            # The same proposition can recur in hundreds of stories. Its
+            # truth must not become associated with a particular frame.
+            return random.Random(f"frame:{key}:{about!r}:{salt}").choice(found)
         return found[zlib.crc32(f"{key}:{about!r}".encode("utf-8")) % len(found)]
 
     def question(self, q: Question, told: dict[int, str] | None = None,
@@ -1989,8 +1995,11 @@ class Language:
     def yesno_forms(self, prop: Prop) -> set[str]:
         """Every way a yes-no question about `prop` is asked: framed, and
         direct where the language asks it so («Чи взимку тепло?»)."""
-        return {self._euphonic(text) for text in (self._framed("yesno", prop, None),
-                                                  self._direct(prop, None, always=True)) if text}
+        frames = self.questions["yesno"]
+        variants = [frames] if isinstance(frames, str) else frames
+        texts = [self._frame(frame, prop, None) for frame in variants]
+        texts.append(self._direct(prop, None, always=True))
+        return {self._euphonic(text) for text in texts if text}
 
     def _question(self, q: Question, told: dict[int, str] | None = None,
                   salt: str = "", fresh: dict[int, frozenset[str]] | None = None
@@ -2120,7 +2129,7 @@ class Language:
             return (capitalized(self._form("who", q.about).format(rest=without_subject)),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
-            return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
+            return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told, salt),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.NAME:                  # «Як звати кота? — Вусик.»
             return (capitalized(self._fill(self.questions["name"], q.about, state=None, asked=True)),

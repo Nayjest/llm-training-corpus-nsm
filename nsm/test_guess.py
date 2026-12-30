@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 import unittest
 from collections import Counter
+from dataclasses import replace
 
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
@@ -62,6 +63,22 @@ class Patterns(unittest.TestCase):
         records = ([story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * half
                    + [story("Mary had a ball.", ("Is it true that Mary has the ball?", "No."))] * half)
         self.assertEqual(fixed(self.found(records)), [])
+
+    def test_yesno_wording_varies_by_scene_and_never_by_answer(self):
+        library = Library.load()
+        scene = generate(library, random.Random(66), "took_one_of_two")
+        q = next(q for q in scene.questions if q.priority)
+        for code in Language.available():
+            lang = Language.load(code)
+            forms = set()
+            for i in range(256):
+                wording, answer = lang.question(q, salt=str(i))
+                other, opposite = lang.question(replace(q, yes=not q.yes), salt=str(i))
+                self.assertEqual(wording, other)
+                self.assertNotEqual(answer, opposite)
+                forms.add(wording)
+            self.assertEqual(forms, lang.yesno_forms(q.about))
+            self.assertGreater(len(forms), 2)
 
     def test_a_pack_by_the_guesser_of_all(self):
         # the guesser answers «P1» to both: right in one pack, wrong in the other
