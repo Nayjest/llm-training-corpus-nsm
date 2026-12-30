@@ -265,6 +265,7 @@ class Language:
     vocabulary: dict = field(default_factory=dict)   # the book senses in a sentence (core/vocabulary.py)
     access: dict = field(default_factory=dict)       # independent questions about concepts and facts
     transfer: dict = field(default_factory=dict)     # context, analogy, transfer (core/transfer.py)
+    structured: dict = field(default_factory=dict)   # tables and files of data (core/structured)
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
@@ -380,6 +381,7 @@ class Language:
                    vocabulary=grammar.get("vocabulary", {}),
                    access=_one(folder / "access.yaml") if (folder / "access.yaml").exists() else {},
                    transfer=_one(folder / "transfer.yaml") if (folder / "transfer.yaml").exists() else {},
+                   structured=_one(folder / "structured.yaml") if (folder / "structured.yaml").exists() else {},
                    games=grammar.get("games", {}),
                    skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}),
                    org_names=grammar.get("org_names", {}),

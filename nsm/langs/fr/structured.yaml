@@ -1,0 +1,116 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: fr
+  columns:
+    name: Prénom
+    age: Âge
+    city: Ville
+    work: Métier
+    pet: Animal
+    children: Enfants
+    animal: Animal
+    owner: Propriétaire
+    item: Article
+    price: Prix
+    count: Quantité
+    shop: Magasin
+    thing: Objet
+    colour: Couleur
+    where: Où
+    day: Jour
+    hour: Heure
+    task: Tâche
+    who: Qui
+    player: Joueur
+    games: Parties
+    points: Points
+    won: Gagné
+    mother: Mère
+    father: Père
+    born: Naissance
+    members: Membres
+    since: Depuis
+    singers: Choristes
+    from: Départ
+    to: Arrivée
+    hours: Heures
+    by: Moyen
+    plant: Plante
+    height: Hauteur
+    watered: Arrosée
+    room: Pièce
+    lamps: Lampes
+    chairs: Chaises
+    window: Fenêtre
+    shelf: Étagère
+    books: Livres
+    cups: Tasses
+    empty: Vide
+  lower: true
+  values:
+    yes: oui
+    no: non
+    work:
+      doctor: {m: médecin, f: médecin}
+      teacher: {m: enseignant, f: enseignante}
+      driver: {m: chauffeur, f: chauffeuse}
+      cook: {m: cuisinier, f: cuisinière}
+      builder: {m: maçon, f: maçonne}
+      seller: {m: vendeur, f: vendeuse}
+    animal: {cat: chat, dog: chien, fish: poisson, bird: perroquet}
+    colour:
+      red: rouge
+      green: {m: vert, f: verte}
+      blue: {m: bleu, f: bleue}
+      yellow: jaune
+      white: {m: blanc, f: blanche}
+      black: {m: noir, f: noire}
+    where:
+      on_table: sur la table
+      under_table: sous la table
+      on_shelf: sur l'étagère
+      on_chair: sur la chaise
+      under_chair: sous la chaise
+      on_bed: sur le lit
+      under_bed: sous le lit
+      in_box: dans la boîte
+      in_bag: dans le sac
+      in_basket: dans le panier
+    by: {train: train, bus: bus, car: voiture, plane: avion}
+    plant: {rose: rose, tulip: tulipe, cactus: cactus, fern: fougère, mint: menthe, palm: palmier, ivy: lierre}
+    room: {kitchen: cuisine, bedroom: chambre, bathroom: salle de bains, hall: entrée, study: bureau, nursery: chambre d'enfant}
+    choir: [Les Alouettes, Clair Ruisseau, Voix du Matin, Les Rossignols, Chant Libre, Étoile du Nord, Belle Rive, Arc-en-ciel]
+  schemas:
+    people: {file: [personnes, equipe], title: [Personnes, L'équipe]}
+    pets: {file: [animaux], title: [Animaux, Nos animaux], columns: {name: Nom}}
+    shopping: {file: [courses, panier], title: [Liste de courses, Courses]}
+    things: {file: [objets], title: [Objets, Où sont les objets]}
+    week: {file: [planning, semaine], title: [Planning de la semaine, Cette semaine]}
+    scores: {file: [scores, joueurs], title: [Scores, Joueurs]}
+    family: {file: [famille], title: [Famille, Parents]}
+    choir: {file: [chorales], title: [Chorales], columns: {name: Nom, city: Ville}}
+    trips: {file: [trajets], title: [Trajets, Voyages]}
+    plants: {file: [plantes], title: [Plantes, Plantes d'intérieur]}
+    rooms: {file: [pieces, appartement], title: [Pièces]}
+    shelves: {file: [etageres], title: [Étagères, La bibliothèque]}
+  leads:
+    any: ["Données :", "Voici les données :", "{title} :", "Fichier {file}.{ext} :", "Dans le fichier {file}.{ext} :"]
+    table: ["Voici un tableau :", "Tableau :"]
+    list: ["Voici une liste :", "Liste :"]
+  named: ["{title} ({columns}) :", "{title}, chaque ligne avec {columns} :"]
+  formats:
+    md_table: [un tableau Markdown, un tableau en Markdown]
+    md_list: [une liste à puces Markdown, une liste à puces en Markdown]
+    md_numbered: [une liste numérotée, une liste numérotée Markdown]
+    md_headings: [du Markdown avec des titres, des titres Markdown]
+    csv: [CSV, un fichier CSV]
+    tsv: [TSV, des valeurs séparées par des tabulations]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [des lignes « clé : valeur », des paires « clé : valeur »]
+    fixed: [un tableau aux colonnes alignées, du texte aux colonnes alignées]
+    html_table: [un tableau HTML]
+    html_list: [une liste HTML]

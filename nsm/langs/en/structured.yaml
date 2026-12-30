@@ -1,0 +1,104 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: en
+  columns:
+    name: Name
+    age: Age
+    city: City
+    work: Job
+    pet: Pet
+    children: Children
+    animal: Animal
+    owner: Owner
+    item: Item
+    price: Price
+    count: Count
+    shop: Shop
+    thing: Thing
+    colour: Colour
+    where: Where
+    day: Day
+    hour: Hour
+    task: Task
+    who: Who
+    player: Player
+    games: Games
+    points: Points
+    won: Won
+    mother: Mother
+    father: Father
+    born: Born
+    members: Members
+    since: Since
+    singers: Singers
+    from: From
+    to: To
+    hours: Hours
+    by: By
+    plant: Plant
+    height: Height
+    watered: Watered
+    room: Room
+    lamps: Lamps
+    chairs: Chairs
+    window: Window
+    shelf: Shelf
+    books: Books
+    cups: Cups
+    empty: Empty
+  lower: true
+  values:
+    yes: "yes"
+    no: "no"
+    work: {doctor: doctor, teacher: teacher, driver: driver, cook: cook, builder: builder, seller: shop assistant}
+    animal: {cat: cat, dog: dog, fish: fish, bird: parrot}
+    colour: {red: red, green: green, blue: blue, yellow: yellow, white: white, black: black}
+    where:
+      on_table: on the table
+      under_table: under the table
+      on_shelf: on the shelf
+      on_chair: on the chair
+      under_chair: under the chair
+      on_bed: on the bed
+      under_bed: under the bed
+      in_box: in the box
+      in_bag: in the bag
+      in_basket: in the basket
+    by: {train: train, bus: bus, car: car, plane: plane}
+    plant: {rose: rose, tulip: tulip, cactus: cactus, fern: fern, mint: mint, palm: palm, ivy: ivy}
+    room: {kitchen: kitchen, bedroom: bedroom, bathroom: bathroom, hall: hall, study: study, nursery: nursery}
+    choir: [Blue River, Morning Star, Silver Bell, Green Valley, Sunrise, North Wind, Golden Leaf, Clear Spring]
+  schemas:
+    people: {file: [people, staff], title: [People, Staff]}
+    pets: {file: [pets, animals], title: [Pets, Our pets]}
+    shopping: {file: [shopping, basket], title: [Shopping list, Shopping]}
+    things: {file: [things], title: [Things, Where things are]}
+    week: {file: [schedule, week], title: [Schedule for the week, This week]}
+    scores: {file: [scores, players], title: [Scores, Players]}
+    family: {file: [family], title: [Family, Parents]}
+    choir: {file: [choirs], title: [Choirs]}
+    trips: {file: [trips], title: [Trips]}
+    plants: {file: [plants], title: [Plants, House plants]}
+    rooms: {file: [rooms, flat], title: [Rooms]}
+    shelves: {file: [shelves], title: [Shelves, The bookcase]}
+  leads:
+    any: ["Data:", "Here is the data:", "{title}:", "File {file}.{ext}:", "In the file {file}.{ext}:"]
+    table: ["Here is a table:", "Table:"]
+    list: ["Here is a list:", "List:"]
+  named: ["{title} ({columns}):", "{title}, each line with {columns}:"]
+  formats:
+    md_table: [a Markdown table, a table in Markdown]
+    md_list: [a Markdown bullet list, a bulleted list in Markdown]
+    md_numbered: [a numbered list, a numbered Markdown list]
+    md_headings: [Markdown with headings, Markdown headings]
+    csv: [CSV, a CSV file]
+    tsv: [TSV, tab-separated values]
+    json: [JSON]
+    yaml: [YAML]
+    kv: ["key: value lines", "\"key: value\" pairs"]
+    fixed: [a table with aligned columns, plain text with aligned columns]
+    html_table: [an HTML table]
+    html_list: [an HTML list]

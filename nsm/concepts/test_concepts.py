@@ -170,7 +170,10 @@ class Cards(unittest.TestCase):
     # 186 with both on main: the people records' «young» and «hire» too
     # A full translation per source scenario makes its second use visible
     # even when a flat sample of forty translations misses the whole plot.
-    ONE_PACK = 173
+    # 171 with the cards of the structured records (data_table, row,
+    # table_column, data_field, data_file): their definitions say two
+    # cards that one pack alone said before
+    ONE_PACK = 171
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

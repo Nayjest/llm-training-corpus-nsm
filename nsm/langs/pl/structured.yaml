@@ -1,0 +1,116 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: pl
+  columns:
+    name: Imię
+    age: Wiek
+    city: Miasto
+    work: Zawód
+    pet: Zwierzę
+    children: Dzieci
+    animal: Zwierzę
+    owner: Właściciel
+    item: Produkt
+    price: Cena
+    count: Ilość
+    shop: Sklep
+    thing: Rzecz
+    colour: Kolor
+    where: Gdzie
+    day: Dzień
+    hour: Godzina
+    task: Zajęcie
+    who: Kto
+    player: Gracz
+    games: Gry
+    points: Punkty
+    won: Wygrana
+    mother: Matka
+    father: Ojciec
+    born: Rok urodzenia
+    members: Członkowie
+    since: Od roku
+    singers: Śpiewacy
+    from: Skąd
+    to: Dokąd
+    hours: Godziny
+    by: Czym
+    plant: Roślina
+    height: Wysokość
+    watered: Podlana
+    room: Pokój
+    lamps: Lampy
+    chairs: Krzesła
+    window: Okno
+    shelf: Półka
+    books: Książki
+    cups: Kubki
+    empty: Pusta
+  lower: true
+  values:
+    yes: tak
+    no: nie
+    work:
+      doctor: {m: lekarz, f: lekarka}
+      teacher: {m: nauczyciel, f: nauczycielka}
+      driver: {m: kierowca, f: kierowczyni}
+      cook: {m: kucharz, f: kucharka}
+      builder: {m: murarz, f: murarka}
+      seller: {m: sprzedawca, f: sprzedawczyni}
+    animal: {cat: kot, dog: pies, fish: rybka, bird: papuga}
+    colour:
+      red: {m: czerwony, f: czerwona, n: czerwone}
+      green: {m: zielony, f: zielona, n: zielone}
+      blue: {m: niebieski, f: niebieska, n: niebieskie}
+      yellow: {m: żółty, f: żółta, n: żółte}
+      white: {m: biały, f: biała, n: białe}
+      black: {m: czarny, f: czarna, n: czarne}
+    where:
+      on_table: na stole
+      under_table: pod stołem
+      on_shelf: na półce
+      on_chair: na krześle
+      under_chair: pod krzesłem
+      on_bed: na łóżku
+      under_bed: pod łóżkiem
+      in_box: w pudełku
+      in_bag: w torbie
+      in_basket: w koszyku
+    by: {train: pociąg, bus: autobus, car: samochód, plane: samolot}
+    plant: {rose: róża, tulip: tulipan, cactus: kaktus, fern: paproć, mint: mięta, palm: palma, ivy: bluszcz}
+    room: {kitchen: kuchnia, bedroom: sypialnia, bathroom: łazienka, hall: przedpokój, study: gabinet, nursery: pokój dziecięcy}
+    choir: [„Jutrzenka”, „Skowronek”, „Echo”, „Harmonia”, „Słowik”, „Kalina”, „Wiosna”, „Zorza”]
+  schemas:
+    people: {file: [osoby, pracownicy], title: [Osoby, Pracownicy]}
+    pets: {file: [zwierzeta], title: [Zwierzęta, Nasze zwierzęta]}
+    shopping: {file: [zakupy, koszyk], title: [Lista zakupów, Zakupy]}
+    things: {file: [rzeczy], title: [Rzeczy, Gdzie co leży]}
+    week: {file: [plan, tydzien], title: [Plan tygodnia, W tym tygodniu]}
+    scores: {file: [wyniki, gracze], title: [Wyniki, Gracze]}
+    family: {file: [rodzina], title: [Rodzina, Rodzice]}
+    choir: {file: [chory], title: [Chóry], columns: {name: Nazwa}}
+    trips: {file: [podroze], title: [Podróże, Przejazdy]}
+    plants: {file: [rosliny], title: [Rośliny, Rośliny doniczkowe]}
+    rooms: {file: [pokoje, mieszkanie], title: [Pokoje]}
+    shelves: {file: [polki], title: [Półki, Regał]}
+  leads:
+    any: ["Dane:", "Oto dane:", "{title}:", "Plik {file}.{ext}:", "W pliku {file}.{ext}:"]
+    table: ["Oto tabela:", "Tabela:"]
+    list: ["Oto lista:", "Lista:"]
+  named: ["{title} ({columns}):", "{title}, w każdym wierszu {columns}:"]
+  formats:
+    md_table: [tabelę Markdown, tabelę w Markdownie]
+    md_list: [listę punktowaną Markdown, listę punktowaną w Markdownie]
+    md_numbered: [listę numerowaną, numerowaną listę Markdown]
+    md_headings: [Markdown z nagłówkami, nagłówki Markdown]
+    csv: [CSV, plik CSV]
+    tsv: [TSV, wartości rozdzielone tabulatorami]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [wiersze „klucz: wartość”, pary „klucz: wartość”]
+    fixed: [tabelę z wyrównanymi kolumnami, tekst z wyrównanymi kolumnami]
+    html_table: [tabelę HTML]
+    html_list: [listę HTML]

@@ -1,0 +1,249 @@
+"""python -m unittest nsm.test_structured
+
+The structured records' worlds and writers (nsm/core/structured): every
+language names what the schemas need, a drawn table keeps its keys
+apart and its values in range, and each format's text, read back with
+the standard library alone, gives the rows it was written from, with
+no empty line, no space at a line's end and no line that starts like
+a turn.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import random
+import re
+import unittest
+from html.parser import HTMLParser
+
+from nsm.core import structured, yamlio
+from nsm.core.realize import Language
+from nsm.core.structured import world, write
+
+CODES = ("uk", "en", "de", "fr", "es", "pl")
+DRAWS = 10
+
+
+def tables(seed: int = 0):
+    """Tables of every schema, in every size train has."""
+    rng = random.Random(seed)
+    for i in range(DRAWS):
+        for schema in world.SCHEMAS.values():
+            rows = min(rng.randint(*world.ROWS), schema.most_rows)
+            yield world.draw(rng, schema.id, rows, rng.randint(*world.COLUMNS), i % 7 == 0)
+
+
+def written(lang: Language):
+    """(table told, format, style, names, text) for each drawn table in
+    each format that holds its shape and each style."""
+    for t in tables():
+        told = world.told(lang, t)
+        if told is None:
+            continue
+        for f in world.FORMATS.values():
+            if t.shape not in f.holds:
+                continue
+            names = list(told.keys) if f.data else list(told.headers)
+            for style in f.styles:
+                yield told, f.id, style, names, write.write(f.id, style, told, names, "Title")
+
+
+def expected(told, fmt: str) -> list[list]:
+    """The rows as a format holds them: JSON and YAML their values, CSV
+    and TSV their text with a yes-no as `true`, the rest as people
+    write them («так», «Оля, Тарас»)."""
+    if fmt in ("json", "yaml"):
+        return [[c.data for c in row] for row in told.rows]
+    if fmt in ("csv", "tsv"):
+        return [[str(c.data).lower() if isinstance(c.data, bool) else str(c.data) for c in row]
+                for row in told.rows]
+    return [[told.human(c) for c in row] for row in told.rows]
+
+
+class Cells(HTMLParser):
+    """The text of each cell or item, and whether every tag closed."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[list[str]] = []
+        self.open: list[str] = []
+
+    def handle_starttag(self, tag, attrs) -> None:
+        self.open.append(tag)
+        if tag in ("tr", "li"):
+            self.rows.append([] if tag == "tr" else [""])
+        elif tag in ("td", "th"):
+            self.rows[-1].append("")
+
+    def handle_endtag(self, tag) -> None:
+        if not self.open or self.open.pop() != tag:
+            raise ValueError(f"crossed tag {tag}")
+
+    def handle_data(self, data) -> None:
+        if self.rows and self.open and self.open[-1] in ("td", "th", "li"):
+            self.rows[-1][-1] += data
+
+
+class Languages(unittest.TestCase):
+    def test_every_language_names_what_the_schemas_need(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                self.assertEqual(structured.problems(Language.load(code)), [])
+
+    def test_the_held_combinations_are_of_known_parts(self):
+        kinds = {"sum", "filter", "sort_rows", "rename", "short_row", "count"}
+        self.assertLessEqual(set(world.HELD["schemas"]), set(world.SCHEMAS))
+        pairs = world.HELD["pairs"]
+        self.assertEqual(sorted(a for a, _ in pairs), sorted(world.FORMATS))
+        self.assertEqual(sorted(b for _, b in pairs), sorted(world.FORMATS))
+        self.assertFalse({(b, a) for a, b in pairs} & {tuple(p) for p in pairs})
+        order = list(world.FORMATS)
+        for a, b in pairs:
+            self.assertEqual(order.index(b), (order.index(a) + 5) % len(order))
+        for task, fmt in world.HELD["cells"]:
+            self.assertIn(task, kinds)
+            self.assertIn(fmt, world.FORMATS)
+
+
+class Worlds(unittest.TestCase):
+    def test_a_table_is_drawn_the_same_from_the_same_seed(self):
+        self.assertEqual(list(tables(3)), list(tables(3)))
+
+    def test_keys_apart_and_values_in_range(self):
+        for t in tables():
+            s = world.SCHEMAS[t.schema]
+            self.assertEqual(t.columns[0], s.key)
+            keys = [r[0] for r in t.rows]
+            self.assertEqual(len(set(keys)), len(keys), t)
+            for i, cid in enumerate(t.columns):
+                col = s.column(cid)
+                for r in t.rows:
+                    if col.kind == "number":
+                        self.assertTrue(col.lo <= r[i] <= col.hi, (t, cid))
+                    if col.of:
+                        self.assertIn(r[i], col.of)
+
+    def test_an_empty_shelf_holds_nothing(self):
+        for t in tables():
+            if t.schema == "shelves" and "empty" in t.columns:
+                e = t.columns.index("empty")
+                for r in t.rows:
+                    counts = [r[t.columns.index(c)] for c in ("books", "cups") if c in t.columns]
+                    if counts:
+                        self.assertEqual(r[e], all(n == 0 for n in counts), t)
+
+    def test_no_two_people_share_a_form(self):
+        for code in CODES:
+            lang = Language.load(code)
+            for t in tables():
+                told = world.told(lang, t)
+                if told is None:
+                    continue
+                people = {c.data for row in told.rows for c, k in zip(row, t.kinds) if k == "person"}
+                firsts = [c.forms for row in told.rows for c, k in zip(row, t.kinds) if k == "person"]
+                forms = {}
+                for f in firsts:
+                    for v in f.values():
+                        forms.setdefault(v.lower(), set()).add(f["nom"])
+                self.assertTrue(all(len(n) == 1 for n in forms.values()), (code, people))
+
+    def test_a_colour_agrees_with_its_thing(self):
+        lang = Language.load("uk")
+        for t in tables():
+            if t.schema == "things" and "colour" in t.columns:
+                told = world.told(lang, t)
+                c = t.columns.index("colour")
+                for raw, row in zip(t.rows, told.rows):
+                    g = lang.objects[raw[0]]["gender"]
+                    self.assertEqual(row[c].data, lang.structured["values"]["colour"][raw[c]][g])
+
+
+class Writers(unittest.TestCase):
+    def test_the_corpus_format_rules(self):
+        for code in CODES:
+            for told, fmt, style, names, text in written(Language.load(code)):
+                for line in text.split("\n"):
+                    with self.subTest(code=code, fmt=fmt, style=style, line=line):
+                        self.assertTrue(line.strip(), text)
+                        self.assertEqual(line, line.rstrip(), text)
+                        self.assertFalse(line.startswith(("> ", "< ")), text)
+
+    def test_each_format_reads_back_to_its_rows(self):
+        for code in ("uk", "en", "de"):
+            for told, fmt, style, names, text in written(Language.load(code)):
+                with self.subTest(code=code, fmt=fmt, style=style):
+                    self.assertEqual(self.read(fmt, style, text, names), expected(told, fmt))
+
+    def read(self, fmt: str, style: str, text: str, names: list[str]) -> list[list]:
+        """The rows of a text, by the standard library and yamlio alone."""
+        if fmt == "json":
+            value = json.loads(text)
+            objs = value if isinstance(value, list) else [value]
+            self.assertTrue(all(list(o) == names for o in objs))
+            return [list(o.values()) for o in objs]
+        if fmt == "yaml":
+            body = text if text.startswith("- ") else "- " + text.replace("\n", "\n  ")
+            objs = yamlio.loads(body)
+            self.assertTrue(all(list(o) == names for o in objs))
+            return [list(o.values()) for o in objs]
+        if fmt in ("csv", "tsv"):
+            sep = "\t" if fmt == "tsv" else ";" if style == "semicolon" else ","
+            rows = list(csv.reader(io.StringIO(text), delimiter=sep))
+            self.assertEqual(rows[0], names)
+            return rows[1:]
+        if fmt in ("html_table", "html_list"):
+            p = Cells()
+            p.feed(text)
+            p.close()
+            self.assertEqual(p.open, [])
+            if fmt == "html_table":
+                self.assertEqual(p.rows[0], names)
+                return p.rows[1:]
+            return [self.line(r[0], len(names)) for r in p.rows]
+        lines = text.split("\n")
+        if fmt == "md_table":
+            self.assertTrue(re.fullmatch(r"\|(?: ?:?-+:? ?\|)+", lines[1].replace(" ", "")))
+            rows = [[c.strip() for c in line.strip("|").split("|")] for line in lines]
+            self.assertEqual(rows[0], names)
+            return rows[2:]
+        if fmt == "fixed":
+            rows = [re.split(r" {2,}", line.strip()) for line in lines]
+            self.assertEqual(rows[0], names)
+            return rows[1:]
+        if fmt == "kv":
+            out = []
+            for block in text.split("\n---\n"):
+                pairs = [line.split(": ", 1) for line in block.split("\n")]
+                self.assertEqual([k for k, _ in pairs], names)
+                out.append([v for _, v in pairs])
+            return out
+        if fmt == "md_numbered":
+            return [self.line(re.sub(r"^\d+[.)] ", "", line), len(names)) for line in lines]
+        if fmt == "md_list" and not style.endswith("nested"):
+            return [self.line(line[2:], len(names)) for line in lines]
+        out = []                       # headings, or a list nested two spaces in
+        for line in lines:
+            if line.startswith("# "):
+                continue
+            if line.startswith("## ") or fmt == "md_list" and line[:2] in ("- ", "* "):
+                out.append([line.split(" ", 1)[1]])
+            else:
+                label, value = line.strip()[2:].split(": ", 1)
+                self.assertEqual(label, names[len(out[-1])])
+                out[-1].append(value)
+        return out
+
+    @staticmethod
+    def line(text: str, n: int) -> list[str]:
+        return text.split(" — ") if n == 2 else text.split(", ", n - 1) if n > 1 else [text]
+
+    def test_a_record_fits_the_cap_in_its_cheap_formats(self):
+        lang = Language.load("uk")
+        longest = max(len(text) for _, fmt, _, _, text in written(lang) if fmt in ("md_table", "csv"))
+        self.assertLess(longest, world.CAP)
+
+
+if __name__ == "__main__":
+    unittest.main()
