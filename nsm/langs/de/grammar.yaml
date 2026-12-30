@@ -3580,6 +3580,7 @@
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_half: "{agent:nom} {V:give:agent} {recipient:dat} die Hälfte der {patient:pl:kind}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
+    give_back_n: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj:num}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"
@@ -3640,7 +3641,7 @@
     # that says no, or two clauses in one
     keep_frame: "^(?!.*\ue012)|\b(?:nicht|kein|keine|keinen|keinem|keiner|nie|niemals|niemand|nichts|als|wenn|dass|ob|wo|was|wie|weil|und|aber|oder)\b"
   questions:
-    why: ["Warum ⇄{clause}?", "Aus welchem Grund ⇄{clause}?", "Weißt du, warum ⇥{clause}?", "Kannst du mir sagen, warum ⇥{clause}?", "Erinnere mich: Warum ⇄{clause}?"]
+    why: ["Warum ⇄{clause}?", "Aus welchem Grund ⇄{clause}?", "Weißt du, warum ⇥{clause}?", "Kannst du mir sagen, warum ⇥{clause}?", "Sag noch mal, warum ⇥{clause}?"]
     where: ["Wo ist {theme}?", "Wo ist {theme} jetzt?", "Wo befindet sich {theme} gerade?", "Weißt du, wo {theme} ist?", "Kannst du mir sagen, wo {theme} ist?"]
     who: ["Wer {rest}?", "Wer genau {rest}?", "Sag mal, wer {rest}?"]
     yesno: ["Stimmt es, dass ⇥{clause}?", "Ist es wahr, dass ⇥{clause}?", "Kann man sagen, dass ⇥{clause}?", "Würdest du sagen, dass ⇥{clause}?"]

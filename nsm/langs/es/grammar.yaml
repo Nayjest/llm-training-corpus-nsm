@@ -160,8 +160,8 @@
     9: nueve
     10: diez
     11: once
-    # past eleven only the numbers a gender changes; the rest are said
-    # in words (`arithmetic.words`)
+    # past eleven a number is said in words, its last unit agreeing;
+    # here those whose ten and unit are one word and change by gender
     21: {m: veintiún, f: veintiuna}
   counted: {1: "", 2: pl}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
@@ -3328,6 +3328,7 @@
     give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
     give_half: "{agent:nom} {recipient:cli} {V:give:agent} la mitad de sus {patient:pl:kind} {recipient:dat}"
     give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
+    give_back_n: "{agent:nom} {recipient:cli} {V:give_back:agent} {patient:obj:num} {recipient:dat}"
     eat_n: "{agent:nom} se {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"

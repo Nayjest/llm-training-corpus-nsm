@@ -26,8 +26,10 @@ its own. A `days_later` also moves a week to `MOST` days on: nine days
 from Friday is Sunday; one past a whole number of weeks is also asked
 around them: the whole weeks first, which come back to the same day,
 then the days left (one of them is tomorrow), then the whole move,
-whose answer is the days left's — plain questions again. A `how_many` is also asked again with a follow-up, «Які це?»,
-in each of the grammar's `which` wordings, and the answer names them
+whose answer is the days left's — plain questions again.
+
+A `how_many` is also asked again with a follow-up, «Які це?», in each
+of the grammar's `which` wordings, and the answer names them
 all in order: the days from Monday, the months from January, the
 seasons from winter.
 

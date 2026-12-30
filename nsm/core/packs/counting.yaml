@@ -41,6 +41,16 @@
   entails:
     - {pred: have_n, link: now, obvious: true, count: [patient, recipient], args: {holder: recipient, theme: patient}}
 
+# some of what one was given, given back to the one who gave it: «повернув
+# їй дві чашки», not «дав їй ще дві»
+- action: give_back_n
+  roles: {agent: person, recipient: person, patient: countable}
+  requires: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_back_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, recipient], args: {holder: recipient, theme: patient}}
+
 - action: eat_n
   roles: {agent: person, patient: food}
   move: {what: patient, from: agent}
@@ -210,7 +220,7 @@
 
 # a gift, and some of it given back: 7 − 4 + 1 and 4 − 1
 - scenario: give_back_some
-  needs: [give_n, give_more_n]
+  needs: [give_n, give_back_n]
   people: [A, B]
   things: {X: countable}
   numbers: {N: [3, 10], M: [2, N-1], K: [1, M-1]}
@@ -219,7 +229,7 @@
     - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
   steps:
     - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
-    - {action: give_more_n, agent: B, recipient: A, patient: X, amount: K, link: then}
+    - {action: give_back_n, agent: B, recipient: A, patient: X, amount: K, link: then}
 
 # three changes: two gifts and some eaten, 10 − 2 − 3 − 1
 - scenario: two_gifts_then_eat

@@ -1753,7 +1753,7 @@ On Sunday Nicolas was taking the eight o'clock train to see his parents. The sta
 …
 ```
 
-(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' … — Did Alexis give up when there was no taxi free? — Yes: he had no other way left. — If a taxi had been free, would Alexis have caught the morning train? — Yes: he would have taken a taxi."*)
+(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' … — Did Alexis give up when there was no taxi free? — Yes: there was nothing else he could do. — If a taxi had been free, would Alexis have caught the morning train? — Yes: he would have taken a taxi."*)
 
 The grammar's `episode` section gives the plan's frames (`thought`,
 `said`, `if`, `and_if`), the joins of the tries (`first`, `then`,

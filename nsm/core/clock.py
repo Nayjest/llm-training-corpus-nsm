@@ -11,8 +11,8 @@ A twelve-hour dial, full hours and halves: eleven and three hours is
 two, the hour after twelve is one. A question is language-neutral: an
 operation, a time and, for `later` and `earlier`, a number of hours.
 `later` and `earlier` move every time on the dial — full hours and
-halves alike — by one to eleven hours, every offset but the whole
-dial, and `between` counts one to eleven hours from a full hour. A
+halves alike — by one to `MOST` hours, and `between` counts one to
+eleven hours from a full hour. A
 `later` or `earlier` of two to eleven hours is also asked counted:
 the record asks it one hour at a time, each step from the time the
 step before gave, and then asks the whole move, so the answer is the
@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from nsm.core.realize import Language, capitalized
 
 DIAL = 12                 # hours on the dial
-LONGEST = 11              # the most hours a question moves by: every offset but the whole dial
+LONGEST = 11              # the most hours `between` counts and a counted move takes
 MOST = 2 * DIAL - 1       # `later` and `earlier` past the dial: twelve to twenty-three hours
 OPERATIONS = ("later", "earlier", "half_later", "between")
 SLOT = re.compile(r"\{(now|n|a|b):(\w+)\}")
