@@ -397,7 +397,9 @@ coverage, and how far the generator can go are in
 
 The format is chat-like: `> ` starts a request or question, `< ` an
 answer. One marker per turn is enough for a character-level model and
-does not grow the alphabet.
+does not grow the alphabet. An answer of several lines is a fenced
+block that opens on its `< ` line and runs to its closing fence
+([`nsm/chat.py`](nsm/chat.py)).
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|

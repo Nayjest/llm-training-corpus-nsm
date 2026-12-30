@@ -7,8 +7,9 @@
 The prompt, the first reply kept as the answer and the scoring are
 bench/run.py's own functions; only the transport differs: the model is
 asked here, greedily, up to the end of the line (bench/run.py's
-`LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), instead of through an
-OpenAI-compatible server. Written to
+`LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), or, for a reply
+that opens a fenced block, to its closing fence within 400 new tokens
+(`nsm.chat.reply_of`), instead of through an OpenAI-compatible server. Written to
 `runs/<run>/eval/d<version>/bench.jsonl`, and its totals to summary.json.
 With `--chat` the cases are sent as messages in the chat template —
 the turns the case writes, split as training splits a record
@@ -33,6 +34,7 @@ from pathlib import Path
 from training.common import CHECKPOINTS, REPO, RUNS, read_json, write_json
 
 MAX_NEW = 200
+BLOCK_NEW = 400          # new tokens for a reply that opens a fenced block
 
 
 @cache
@@ -103,56 +105,69 @@ def write(path: Path, rows: list[dict]) -> None:
                     newline="\n")
 
 
-def generate(model, tok, eos: int, prompts: list[str], batch: int = 32) -> list[str]:
-    """Greedy continuations, each cut at its first line break."""
+def _greedy(model, encoded: list[list[int]], max_new: int, stops: list[int], pad: int,
+            batch: int) -> list[tuple[list[int], int | None]]:
+    """Greedy continuations of token prompts: each one's new tokens up to
+    the first of `stops`, and that stop, or None where `max_new` ran out."""
     import torch
-    newline = "\n"
     out = []
     model.eval()
-    for start in range(0, len(prompts), batch):
-        encoded = [[eos] + tok.encode(p, add_special_tokens=False).ids for p in prompts[start:start + batch]]
-        width = max(map(len, encoded))
-        ids = torch.full((len(encoded), width), eos, dtype=torch.long)
+    for start in range(0, len(encoded), batch):
+        part = encoded[start:start + batch]
+        width = max(map(len, part))
+        ids = torch.full((len(part), width), pad, dtype=torch.long)
         mask = torch.zeros_like(ids)
-        for row, seq in enumerate(encoded):
-            ids[row, width - len(seq):] = torch.tensor(seq)
-            mask[row, width - len(seq):] = 1
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=MAX_NEW,
-                                  do_sample=False, eos_token_id=eos, pad_token_id=eos)
-        for row in made[:, width:].cpu().tolist():
-            if eos in row:
-                row = row[:row.index(eos)]
-            out.append(tok.decode(row, skip_special_tokens=True).split(newline)[0])   # the stop at a line break
-    return out
-
-
-def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int = 32,
-                  max_new: int = MAX_NEW) -> tuple[list[str], list[bool]]:
-    """Greedy chat replies, each cut at `<|end|>`; the second list says
-    whether the reply's turn ended with it (the measure of §8)."""
-    import torch
-    out, ended = [], []
-    model.eval()
-    for start in range(0, len(prompts), batch):
-        encoded = []
-        for p in prompts[start:start + batch]:
-            ids = tok.encode(p, add_special_tokens=False)
-            encoded.append([eos] + (ids if isinstance(ids, list) else ids.ids))
-        width = max(map(len, encoded))
-        ids = torch.full((len(encoded), width), eos, dtype=torch.long)
-        mask = torch.zeros_like(ids)
-        for row, seq in enumerate(encoded):
+        for row, seq in enumerate(part):
             ids[row, width - len(seq):] = torch.tensor(seq)
             mask[row, width - len(seq):] = 1
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
             made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=max_new,
-                                  do_sample=False, eos_token_id=[eos, end], pad_token_id=eos)
+                                  do_sample=False, eos_token_id=stops if len(stops) > 1 else stops[0],
+                                  pad_token_id=pad)
         for row in made[:, width:].cpu().tolist():
-            stop = next((k for k, t in enumerate(row) if t in (eos, end)), len(row))
-            out.append(tok.decode(row[:stop], skip_special_tokens=True).split("\n")[0])
-            ended.append(stop < len(row) and row[stop] == end)
-    return out, ended
+            stop = next((k for k, t in enumerate(row) if t in stops), None)
+            out.append((row, None) if stop is None else (row[:stop], row[stop]))
+    return out
+
+
+def _replies(model, tok, encoded: list[list[int]], max_new: int, stops: list[int], pad: int,
+             batch: int) -> list[tuple[str, int | None]]:
+    """Greedy replies cut where their answer ends (`nsm.chat.reply_of`): a
+    line, or a fenced block through its closing fence. A reply that opens a
+    block and ran out of `max_new` tokens before closing it is asked again
+    with BLOCK_NEW; it is the same reply as far as it went, greedy."""
+    from nsm.chat import opens_block, reply_of
+    made = [(tok.decode(row, skip_special_tokens=True), stop)
+            for row, stop in _greedy(model, encoded, max_new, stops, pad, batch)]
+    longer = [k for k, (text, stop) in enumerate(made)       # a block still open where the tokens ran out
+              if stop is None and opens_block(text.split("\n")[0].lstrip(" ")) and reply_of(text) == text]
+    if longer and max_new < BLOCK_NEW:
+        again = _greedy(model, [encoded[k] for k in longer], BLOCK_NEW, stops, pad, batch)
+        for k, (row, stop) in zip(longer, again):
+            made[k] = (tok.decode(row, skip_special_tokens=True), stop)
+    return [(reply_of(text), stop) for text, stop in made]
+
+
+def generate(model, tok, eos: int, prompts: list[str], batch: int = 32) -> list[str]:
+    """Greedy continuations, each cut at its first line break (the stop at a
+    line break), or, for a reply that opens a fenced block, after its
+    closing fence, within BLOCK_NEW new tokens."""
+    encoded = [[eos] + tok.encode(p, add_special_tokens=False).ids for p in prompts]
+    return [text for text, _ in _replies(model, tok, encoded, MAX_NEW, [eos], eos, batch)]
+
+
+def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int = 32,
+                  max_new: int = MAX_NEW) -> tuple[list[str], list[bool]]:
+    """Greedy chat replies, each cut at `<|end|>` and at its first line
+    break, or, for a reply that opens a fenced block, after its closing
+    fence, within BLOCK_NEW new tokens; the second list says whether the
+    reply's turn ended with `<|end|>` (the measure of §8)."""
+    encoded = []
+    for p in prompts:
+        ids = tok.encode(p, add_special_tokens=False)
+        encoded.append([eos] + (ids if isinstance(ids, list) else ids.ids))
+    replies = _replies(model, tok, encoded, max_new, [eos, end], eos, batch)
+    return [text for text, _ in replies], [stop == end for _, stop in replies]
 
 
 def main() -> None:
