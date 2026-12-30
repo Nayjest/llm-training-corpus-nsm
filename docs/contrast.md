@@ -6,10 +6,13 @@ world we also change the question. A return changes the giver's final
 balance, leaves the initial balance alone and conserves the total.
 A useful model should get both sides right in all three cases.
 
-This is an opt-in stream of fresh chats, like
-[dialogue](../experiments/dialogue/README.md). It uses the standard
-library for generation. The published release files, decoder and default
-training recipes stay unchanged.
+The [standard trainer](../training/README.md#contrast-families) generates
+the chats as it packs the release. They use spare space in ordinary
+training rows. Both text-only recipes and recipes with a final chat
+phase get families by default. Generation uses the standard library.
+The decoder and language files stay unchanged. This training default
+postdates the `datasets-v0.33.1` tag. The tag pins the original generator
+and reference exports.
 
 ## Generate and inspect
 
@@ -171,7 +174,37 @@ and leaves unexpected box contents out.
 
 ## Training and evaluation
 
-Use the training environment with the six-language 0.33.0 chat tokenizer.
+Run `python -m training.train training/configs/qwen3-s.toml` or the usual
+chat recipe. The standard path draws from the same seed and quotas as
+the reference export below. It assigns a separate row to each new chat
+and carries over batches that need more space. The actual order and
+number delivered depend on the spare space after packing. Inspect
+`dataset.contrast` in the run metadata. A control uses `--no-contrast`.
+
+The CPU packing check on datasets 0.33.1 at seed 0 covered all main
+epochs, access rotation, book placement and the planned skill positions
+where applicable. Both recipes delivered all 2,880 batches. Matching
+the SHA-256 of each JSONL line with multiplicity recovered the same
+72,788 chats as the reference export, including 63,044 standalone
+questions. The order differed because a batch can wait for space.
+
+| Standard recipe | Main steps | Chat steps | Chats in main | Chats in the tail |
+|---|---:|---:|---:|---:|
+| `qwen3-s` | 123,983 | 0 | 72,788 | 0 |
+| `qwen3-s-c-e10` | 29,784 | 1,489 | 69,226 | 3,562 |
+
+Both used 9,823,600 previously empty positions and added 501,794
+assistant targets. The chat tail kept its original 5,226,146 targets
+and gained 22,391 of those new targets. The main rows retained their
+original tokens. The check used the planned locations of skill rows
+without running the adaptive skill optimizer. It measures data delivery
+only. Other seeds and shorter schedules can give different counts.
+
+### Fixed replay experiment
+
+The separate fixed-budget profile and its CPU audit measure the cost
+of replacing replay rows. Standard training leaves replay in place.
+Use the training environment with the release's six-language chat tokenizer.
 The following commands run on CPU without a model.
 
 ```bash
@@ -188,7 +221,7 @@ rows. `[chat.contrast]` requests 64 families per domain and language plus
 languages to draw more situations. All streams obey the same ownership
 rule. The CPU control keeps this profile's rotation and other settings
 while leaving the contrast rows in replay. To train a control separately,
-remove the contrast section and give the control a distinct run id.
+pass `--no-contrast` to the fixed-budget recipe.
 
 The capacity check packs the requested records into an empty window.
 The mixed audit also tokenizes the release, reconstructs the last rotated
@@ -218,7 +251,7 @@ trade fewer complete families for more replay. The timings are single
 local observations of packing, export and label checks after loading
 the corpus. They exclude model execution and can vary with CPU load.
 
-Fresh families replace eligible replay rows after other reserved rows
+In this experiment, families replace eligible replay rows after other reserved rows
 and before in-place instructions. A long chat rejects its whole batch.
 A family has at most one chat on any row, even across languages. Both
 the 14 million occupied-token cap including separators and the 50% row
@@ -226,6 +259,8 @@ cap are hard limits. Exceeding either stops the run. Only assistant
 tokens including the end marker carry loss on these rows. The digest,
 per-cell counts, rejected batches and delivered targets go to
 `run.json` under `dataset.contrast`.
+
+### Held-out pairs
 
 The ownership audit verifies exported keys, prompts, stories, the
 standalone counterpart of each follow-up and exact first-user-turn
