@@ -16,6 +16,7 @@ import dataclasses
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from nsm.core import plan
 from nsm.core.plan import PackError, problems, read_packs
@@ -86,6 +87,22 @@ class Packs(unittest.TestCase):
         read_packs(["space", "belief"], unavailable=reasons)
         self.assertEqual(reasons["moved_resolved"],
                          "moved_resolved -> moved_while_away -> leave (places), come_back (places)")
+
+    def test_only_the_cli_exits_on_a_bad_selection(self):
+        from nsm.__main__ import build, main
+
+        for kind, packs in (("moved_resolved", ["space", "belief"]),
+                            ("christmas_carols", None), ("define", None),
+                            ("unknown_kind", None), ("stories", ["unknown_pack"])):
+            with self.subTest(kind=kind):
+                with self.assertRaises(ValueError) as caught:
+                    build([kind], "en", 1, 99, 0, packs=packs)
+                argv = ["nsm", "--lang", "en", "--types", kind, "--print"]
+                if packs:
+                    argv += ["--packs", ",".join(packs)]
+                with patch("sys.argv", argv), self.assertRaises(SystemExit) as exit_:
+                    main()
+                self.assertEqual(exit_.exception.code, str(caught.exception))
 
     def test_a_sequel_can_only_narrow_the_earlier_languages(self):
         with tempfile.TemporaryDirectory() as tmp:
