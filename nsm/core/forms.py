@@ -46,8 +46,8 @@ from dataclasses import replace
 from itertools import groupby
 
 from nsm.core import talk
-from nsm.core.realize import (MARKS, WINDOW, Language, Mention, _repeats, _speech, _State, capitalized,
-                              steps, stopped)
+from nsm.core.realize import (MARKS, NOT_CASES, WINDOW, Language, Mention, _repeats, _speech, _State,
+                              capitalized, steps, stopped)
 from nsm.core.story import (ASKED, BEFORE, Ask, Concept, Entity, Prop, Question, Scene, _draw,
                             stepping)
 
@@ -426,7 +426,8 @@ def twice(lang: Language, props: list[Prop], text: str) -> list[str]:
     things = {e for p in props for e in p.args.values() if e.concept is not Concept.PERSON}
     return sorted(lang.noun(e, "nom", bare=True) for e in things
                   if sum(words[w] for w in {form.lower() for key, form in lang.word(e).items()
-                                            if isinstance(form, str) and key != "gender"
+                                            if isinstance(form, str)
+                                            and key not in NOT_CASES
                                             and " " not in form}) > 1)
 
 

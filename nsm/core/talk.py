@@ -475,7 +475,10 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     lines = (_cause(lang, talk, rng, told, fresh) if talk.layout == "cause"
              else _LAYOUTS[talk.layout](lang, talk, rng))
     text = lang._euphonic("\n".join(lines))
-    pairs = [lang.question(q, told, fresh=fresh) for q in talk.questions]
+    # As in a story, the events seed the wording. Neither the answer
+    # nor the questions drawn for this talk enter the seed.
+    salt = repr(talk.turns or talk.story)
+    pairs = [lang.question(q, told, salt=salt, fresh=fresh) for q in talk.questions]
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
 

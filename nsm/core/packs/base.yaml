@@ -161,6 +161,7 @@
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_near, args: {experiencer: B}, when: [near, B]}
   steps:
     - {action: hide, agent: A, patient: X, other: B}
     - {action: move_near, agent: B, other: A}

@@ -22,12 +22,13 @@
   people: [A, B]
   things: {X: food}
   start: [[free, X], [near, B], [hungry, B]]
+  vary: [{on: [eat_now, B]}]
   opening:
     - {pred: be_free, args: {theme: X, near: B}, fact: free}
     - {pred: want_eat, args: {agent: B}, fact: hungry}
   steps:
     - {action: take, agent: B, patient: X}
-    - {action: eat, agent: B, patient: X}
+    - {action: eat, agent: B, patient: X, when: [eat_now, B]}
 
 - scenario: take_and_hide
   people: [A, B]
