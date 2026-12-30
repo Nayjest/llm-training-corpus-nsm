@@ -17,7 +17,6 @@
 
 # lent in the morning, asked back in the evening: who had it at first
 - scenario: lend_for_a_day
-  needs: [ask_for, give, ask_back, give_back_asked]
   people: [A, B]
   things: {X: thing}
   start: [[at, X, A], [wants, B, X], [wants, A, X], [good, A], [good, B], [near, A], [near, B]]
@@ -31,7 +30,6 @@
 
 # the search is told first, the hiding after it: what happened first
 - scenario: hidden_before
-  needs: [hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -45,7 +43,6 @@
 # the false belief over a day: put away before she left in the morning,
 # moved while she was out, looked for in the evening
 - scenario: left_in_the_morning
-  needs: [put_spot, leave, move_spot, come_back, think_spot, look_spot]
   people: [A, B]
   things: {X: thing_or_food, P1: container_or_furniture, P2: container_or_furniture, H: home}
   relations: {R1: P1, R2: P2}

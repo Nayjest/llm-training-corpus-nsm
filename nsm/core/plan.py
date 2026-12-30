@@ -182,6 +182,15 @@ STATE = ("state", "holds", "gone", "also_holds", "also_gone")
 PRED = ("pred", "feeling", "own_cause", "trait")
 
 
+def scenario_needs(record: dict) -> list[str]:
+    """Keep an explicit action list, otherwise use first occurrence in the steps."""
+    if "needs" in record or record.get("goal"):
+        return record.get("needs") or []
+    # Leave malformed steps to the validator, which can give a source location.
+    return list(dict.fromkeys(step["action"] for step in record.get("steps") or ()
+                              if isinstance(step, dict) and "action" in step))
+
+
 @dataclass
 class _Catalog:
     packs: dict[str, list[dict]]
@@ -284,7 +293,9 @@ def _catalog(root: Path) -> _Catalog:
             keys(at, f"an opening line of {name}", line, LINE)
         for branch in s.get("vary") or ():
             keys(at, f"a `vary` branch of {name}", branch, BRANCH, first=False)
-        needs = s.get("needs") or []
+        needs = scenario_needs(s)
+        if s.get("goal") and not needs:
+            found.append(f"{at}: goal scenario {name} has no actions in `needs`")
         for need in needs:
             if need not in actions:
                 found.append(f"{at}: scenario {name} needs {need}, which no pack has")
@@ -411,7 +422,8 @@ def read_packs(names: list[str] | None = None, root: Path = PACKS, *,
             if "action" in record:
                 actions[record["action"]] = Action.of(record)
             elif "scenario" in record:
-                scenarios[record["scenario"]] = {**record, "pack": name}
+                scenarios[record["scenario"]] = {**record, "pack": name,
+                                                  "needs": scenario_needs(record)}
     # Resolve dependencies in graph order, then draw in the original pack order.
     providers = {r["action"]: pack for pack, rows in catalog.packs.items()
                  for r in rows if "action" in r}
@@ -423,7 +435,7 @@ def read_packs(names: list[str] | None = None, root: Path = PACKS, *,
             continue
         s = scenarios[name]
         parent = s.get("after")
-        missing = [f"{a} ({providers[a]})" for a in s.get("needs", ()) if a not in actions]
+        missing = [f"{a} ({providers[a]})" for a in s["needs"] if a not in actions]
         if parent in blocked:
             blocked[name] = f"{name} -> {blocked[parent]}"
         elif missing:

@@ -115,7 +115,6 @@
 # took her ball without asking; the teacher said one may not; he gave it
 # back, asked for it, and she gave it to him
 - scenario: ask_first
-  needs: [grab, tell_rule_ask, give_back, ask_nicely, give]
   people: [A, B, T]
   cast: {T: [teacher]}
   things: {X: thing}
@@ -133,7 +132,6 @@
 # hungry; mother said hands are washed before eating; he washed them and
 # ate the pear
 - scenario: wash_rule
-  needs: [tell_rule_wash, wash_by_rule, eat_clean]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: [food, countable]}
@@ -148,7 +146,6 @@
 
 # a ball and a doll; told to tidy up, she put both into the box
 - scenario: tidy_rule
-  needs: [tell_rule_tidy, tidy_away]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: toy, Y: toy, C: container}
@@ -162,7 +159,6 @@
 
 # may I have the plum? yes, after dinner: he had dinner, then got it
 - scenario: may_after_dinner
-  needs: [ask_may, allow_after_dinner, dine, give_allowed]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: [food, countable]}

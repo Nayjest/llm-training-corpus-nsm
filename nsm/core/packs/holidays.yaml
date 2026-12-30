@@ -268,7 +268,6 @@
 # visit and gave her a cup, she thanked her. Two people come, so neither
 # is «мама»: whose mother would it be?
 - scenario: birthday
-  needs: [give_gift, come_visit, thank]
   people: [A, P, B]
   things: {X: gift, Y: gift}
   start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]
@@ -285,7 +284,6 @@
 # stayed up; at midnight Mom said «З Новим роком!», he said it back and
 # then went to bed
 - scenario: new_year
-  needs: [stay_up, greet_new_year, greet_back, go_to_sleep]
   people: [A, P]
   adult: {P: [mother, father, grandmother, grandfather]}
   start: [[wants_new_year, A]]
@@ -302,7 +300,6 @@
 # him a sweet, he thanked her
 - scenario: christmas_carols
   langs: [uk]
-  needs: [go_carol, sing_carol, treat, thank]
   people: [A, G]
   adult: {G: [grandmother, grandfather]}
   things: {X: sweet}
@@ -319,7 +316,6 @@
 # it to grandma, who thanked her
 - scenario: easter_egg
   langs: [uk]
-  needs: [paint_egg, give_gift, thank]
   people: [A, G]
   adult: {G: [grandmother, grandfather]}
   things: {X: egg}
@@ -338,7 +334,6 @@
 # it is no cause
 - scenario: wigilia
   langs: [pl]
-  needs: [see_star, share_wafer, wish_merry, wish_back]
   people: [A, P]
   adult: {P: [mother, father, grandmother, grandfather]}
   start: [[waits_star, A]]
@@ -354,7 +349,6 @@
 # pl: imieniny — gifts on a name day, as on a birthday
 - scenario: name_day
   langs: [pl]
-  needs: [give_gift, come_visit, thank]
   people: [A, P, B]
   things: {X: gift, Y: gift}
   start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]
@@ -372,7 +366,6 @@
 - scenario: reyes
   children: true
   langs: [es]
-  needs: [leave_shoes, go_to_bed_eve, find_by_shoes]
   people: [A]
   things: {X: gift}
   opening:
@@ -386,7 +379,6 @@
 # the next morning he found it, was glad and thanked her
 - scenario: christmas_present
   langs: [en]
-  needs: [put_present, go_to_bed_eve, find_present, thank]
   people: [A, P]
   adult: {P: [mother, father, grandmother, grandfather]}
   things: {X: gift}
@@ -403,7 +395,6 @@
 # thankful for, he said «for you», and she was glad
 - scenario: thanksgiving
   langs: [en]
-  needs: [come_dinner, ask_thankful, say_thankful]
   people: [A, G]
   adult: {G: [grandmother, grandfather]}
   start: [[far, A]]
@@ -419,7 +410,6 @@
 # tree: the Christkind had brought it
 - scenario: heiligabend
   langs: [de]
-  needs: [decorate_tree, hear_bell, find_christkind_gift]
   people: [A, P]
   adult: {P: [mother, father, grandmother, grandfather]}
   things: {X: gift}
@@ -435,7 +425,6 @@
 - scenario: nikolaus
   children: true
   langs: [de]
-  needs: [leave_shoes, go_to_bed_eve, find_in_boots]
   people: [A]
   things: {X: sweet}
   opening:
@@ -449,7 +438,6 @@
 # the fève in her slice, became the queen, so put on the paper crown
 - scenario: epiphanie
   langs: [fr]
-  needs: [share_galette, find_feve, wear_crown]
   people: [A, P]
   adult: {P: [mother, father, grandmother, grandfather]}
   opening:
@@ -465,7 +453,6 @@
 - scenario: reveillon
   children: true
   langs: [fr]
-  needs: [dine_family, leave_shoes, go_to_bed_eve, find_noel_gift]
   people: [A]
   things: {X: gift}
   opening:

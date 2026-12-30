@@ -61,7 +61,6 @@
 # came with five hryvnias, wanted an apple; asked the price, paid three,
 # the seller sold it, and the child thanked the seller
 - scenario: buy_thing
-  needs: [ask_price, say_price, pay, sell, thank]
   people: [A, S]
   cast: {S: [seller]}
   things: {X: [thing_or_food, countable], M: money}

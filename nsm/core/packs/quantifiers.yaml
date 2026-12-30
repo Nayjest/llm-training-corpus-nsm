@@ -25,7 +25,6 @@
 
 # all in one box are red, all in the other green: which one did she take
 - scenario: all_in_the_box
-  needs: [take_from]
   people: [A]
   things: {X1: [thing_or_food, countable, colored], X2: X1, C1: container, C2: container}
   traits: {X1: color, X2: color}
@@ -42,7 +41,6 @@
 
 # pears and apples are fruit: gave some of one, how many fruits are left
 - scenario: fruits_in_all
-  needs: [give_n]
   people: [A, B]
   things: {X: [fruit, countable], Y: [fruit, countable]}
   numbers: {N: [2, 6], M: [1, 10-N], K: [1, N-1]}
@@ -55,7 +53,6 @@
 
 # cucumbers and carrots are vegetables: ate some
 - scenario: vegetables_in_all
-  needs: [eat_n]
   people: [A]
   things: {X: [vegetable, countable], Y: [vegetable, countable]}
   numbers: {N: [2, 6], M: [1, 10-N], K: [1, N-1]}
@@ -68,7 +65,6 @@
 
 # balls and dolls are toys: found some more
 - scenario: toys_in_all
-  needs: [find_more_n]
   people: [A]
   things: {X: [toy, countable], Y: [toy, countable]}
   numbers: {N: [1, 4], M: [1, 4], K: [1, 10-N-M]}

@@ -25,7 +25,7 @@ from enum import Enum
 from pathlib import Path
 
 from nsm.core import goals, yamlio
-from nsm.core.plan import Action, World, laws, read_packs
+from nsm.core.plan import Action, World, laws, read_packs, scenario_needs
 
 ROOT = Path(__file__).resolve().parent
 OBJECTS = ROOT / "objects.yaml"
@@ -235,7 +235,7 @@ class Scenario:
                    r.get("things") or {}, r.get("start", []),
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
-                   r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
+                   r.get("traits") or {}, scenario_needs(r), r.get("goal") or [],
                    r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {},
                    r.get("langs") or [], r.get("genders") or {}, r.get("asks", ""),
                    bool(r.get("children")))

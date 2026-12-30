@@ -1,12 +1,12 @@
 # Pack "base": world actions and the scenarios built from them.
 #
 # A record is either an action (`action`) or a scenario (`scenario`). A
-# scenario declares `needs`: without those actions it does not run, so
+# scenario needs the actions in its steps. Without those it does not run, so
 # packs are switched on and off independently
 # (`python -m nsm --packs base,belief`).
 #
 # Action:    roles requires forbids add del say entails because
-# Scenario:  needs people things start opening steps
+# Scenario:  people things start opening steps
 # Entailment: pred args link tense obvious — `obvious: true` marks what
 #   the action's meaning already says («дав» → «тепер було в нього»);
 #   a text may leave it unsaid, the world and the questions keep it.
@@ -154,7 +154,6 @@
     - {pred: feel_good, args: {experiencer: addressee}}
 
 - scenario: hide_find
-  needs: [hide, move_near, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -169,7 +168,6 @@
     - {action: find_lost, agent: B, patient: X, link: finally}
 
 - scenario: give_eat
-  needs: [move_near, ask_for, give, eat]
   people: [A, B]
   adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: food}
@@ -187,7 +185,6 @@
     - {action: eat, agent: B, patient: X}
 
 - scenario: refusal
-  needs: [move_near, ask_for, refuse]
   people: [A, B]
   things: {X: food}
   start: [[at, X, A], [wants, B, X], [hungry, B], [hungry, A], [not_good, A], [near, B]]
@@ -204,7 +201,6 @@
     - {action: refuse, agent: A, recipient: B, patient: X, because: want_eat_too}
 
 - scenario: fear
-  needs: [reassure]
   people: [A, B]
   things: {}
   start: [[alone, A], [afraid, A], [friend, B, A]]
@@ -217,7 +213,6 @@
     - {action: reassure, agent: B, addressee: A}
 
 - scenario: come_and_ask
-  needs: [move_near, ask_for, give]
   people: [A, B]
   adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: thing_or_food}

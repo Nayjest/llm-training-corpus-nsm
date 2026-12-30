@@ -68,7 +68,6 @@
 
 # was very old, died; the child was sad; a parent: we will always remember
 - scenario: grandparent_died
-  needs: [die, grieve, comfort_remember]
   people: [A, G, P]
   cast: {G: [grandmother, grandfather], P: [mother, father]}
   things: {}
@@ -84,7 +83,6 @@
 # had a seed, planted it, watered it; so a flower grew out of it, of
 # some colour: «Тож із насінини виросла червона квітка»
 - scenario: plant_grows
-  needs: [plant_seed, water_seed, sprout]
   people: [A]
   things: {S: seed, F: flower}
   traits: {F: color}
