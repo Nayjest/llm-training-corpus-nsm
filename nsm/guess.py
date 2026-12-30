@@ -9,6 +9,13 @@ person in the answer becomes the order in which the text first names
 them: P1, P2… A guesser that knows only the pattern gives its most
 common answer; the share it gets right is the question-only baseline.
 
+An answer masks only what its question names: «Why did the cat meow? —
+Because the X was hungry» pools with the dog's bark, while «Which cup
+does Anna have? — The red one» keeps its colour, so a guesser right on
+«The C one» every time is right only as often as the commonest colour.
+A thing, colour or number the scenario always gives the answer stays
+guessed: «Де м'яч? — Під ліжком» in every record.
+
 A pattern is fixed when it has `LEAST` records or more and one answer in
 `SHARE` of them. Fails on a fixed pattern of a kind the generator draws
 the answer for, so that each lands near half and half:
@@ -66,8 +73,8 @@ class Masks:
     """What a pattern hides, as the language spells it."""
 
     people: dict[str, str]          # a form, lower case → the person's name
-    things: frozenset[str]
-    colours: frozenset[str]
+    things: dict[str, str]          # a form, lower case → its word
+    colours: dict[str, str]
     yesno: frozenset[str]           # the answers of a yes-no question: «Так.», «Ні.»
     first: tuple[re.Pattern, ...]   # «who had it at first», «who said hello first»
     frames: tuple[str, ...] = ()    # what follows a question asked before the text
@@ -92,9 +99,11 @@ class Masks:
                 for form in names.declined(lang, "{first}", {"first": person}).values():
                     if " " not in form:
                         people.setdefault(form.lower(), person["name"])
-        things = {form.lower() for word in lang.objects.values() for key, form in word.items()
+        things = {form.lower(): name for name, word in lang.objects.items()
+                  for key, form in word.items()
                   if key not in NOT_CASES and isinstance(form, str) and " " not in form}
-        colours = {(word["stem"] + ending).lower() for word in lang.properties.values()
+        colours = {(word["stem"] + ending).lower(): name
+                   for name, word in lang.properties.items()
                    for table in lang.declension.get(word["type"], {}).values()
                    for ending in table.values()}
         titles = {form.lower().rstrip(".") for group in lang.naming.get("titles", {}).values()
@@ -102,7 +111,7 @@ class Masks:
         # a question typed as people type it (core/typos.py) is the same question
         firsts = [lang.questions[k] for k in ("first", "greeted")]
         frames = forms.listed(lang.forms.get("asked_first", ()))
-        return cls(people, frozenset(things), frozenset(colours),
+        return cls(people, things, colours,
                    frozenset((lang.answers["yes"], lang.answers["no"])),
                    tuple(_matching(t) for t in [*firsts, *map(casual, firsts)]),
                    tuple([*frames, *map(casual, frames)]), frozenset(titles))
@@ -129,7 +138,12 @@ class Masks:
                 last = low
         return out
 
-    def mask(self, line: str, order: dict[str, int]) -> str:
+    def mask(self, line: str, order: dict[str, int], seen: str | None = None) -> str:
+        """The line masked; with `seen`, a question's text, only the
+        things, colours and numbers it names."""
+        known = None if seen is None else {
+            word for t in TOKEN.findall(seen) for word in
+            (t, self.things.get(t.lower()), self.colours.get(t.lower())) if word}
         out = []
         for piece, who in self.runs(line):
             if piece == "P":
@@ -137,7 +151,10 @@ class Masks:
                 out.append(f"P{n}" if n else "P")
                 continue
             token, low = piece, piece.lower()
-            if low in self.things:
+            if known is not None and (self.things.get(low) or self.colours.get(low)
+                                      or token) not in known:
+                out.append(token)
+            elif low in self.things:
                 out.append("X")
             elif low in self.colours:
                 out.append("C")
@@ -205,7 +222,7 @@ def _asked(records: list[dict], masks: Masks, kinds: set[str]):
             question = next((question[:-len(f)].rstrip() for f in masks.frames
                              if question.endswith(" " + f)), question)
             kind = masks.kind(question, len(order), answer)
-            said = masks.mask(answer, order)
+            said = masks.mask(answer, order, question)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said
             yield record, (kind, talk + masks.mask(question, {})), said

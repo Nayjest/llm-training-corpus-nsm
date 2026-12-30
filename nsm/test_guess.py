@@ -133,3 +133,22 @@ class Spatial(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Unnamed(unittest.TestCase):
+    """An answer masks only the things and colours its question names."""
+
+    def test_a_colour_the_question_does_not_name_is_kept(self):
+        masks = Masks.of(Language.load("en"))
+        records = [story(f"Anna had a {c} cup.", ("Which cup does Anna have?", f"The {c} one."))
+                   for c in ("red", "blue", "green")]
+        found = patterns(records, masks, {"story"})
+        self.assertEqual(len(found[("other", "Which X does P have?")]), 3)
+
+    def test_a_thing_the_question_names_is_masked(self):
+        masks = Masks.of(Language.load("en"))
+        records = [story(f"Anna had a {t}.", (f"Why did the {t} fall?", f"Because the {t} was heavy."))
+                   for t in ("cup", "ball")]
+        found = patterns(records, masks, {"story"})
+        self.assertEqual(dict(found[("other", "Why did the X fall?")]),
+                         {"Because the X was heavy.": 2})

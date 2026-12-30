@@ -35,6 +35,30 @@
   say: bark
   because: pet_want_walk
 
+# the same sounds for another need: a cat that wants to go out meows
+# too, a hungry dog barks too — «Чому кіт нявкав?» is answered by the
+# text, not by the sound
+- action: meow_out
+  roles: {animal: cat}
+  requires: [[wants_out, animal]]
+  say: meow
+  because: pet_want_out
+
+- action: bark_hungry
+  roles: {animal: dog}
+  requires: [[pet_hungry, animal]]
+  say: bark
+  because: pet_want_eat
+
+# «Оля випустила кота надвір»
+- action: let_out
+  roles: {agent: person, animal: cat}
+  requires: [[wants_out, animal], [owns, agent, animal], [home, agent]]
+  del: [[wants_out, animal]]
+  say: let_out
+  entails:
+    - {pred: pet_glad, args: {animal: animal}}
+
 # a grown-up tells the child to feed the pet: «Нагодуй кота»
 - action: tell_feed
   roles: {agent: person, addressee: person, animal: animal}
@@ -148,3 +172,36 @@
     - {action: dress_for_dog, agent: A, patient: X}
     - {action: walk_dog, agent: A, animal: D}
     - {action: walk_dog_warm, agent: A, animal: D}
+
+# wants out, meows, the child lets it out — or the child is far away
+# and nobody does (the hungry cat of `feed_cat` meows for its food)
+- scenario: let_cat_out
+  needs: [meow_out, let_out]
+  people: [A]
+  things: {C: cat}
+  start: [[owns, A, C], [wants_out, C], [home, A]]
+  vary: [{on: [far, A], off: [home, A]}]
+  opening:
+    - {pred: be_far, args: {experiencer: A}, when: [far, A]}
+    - {pred: have_pet, args: {holder: A, animal: C}}
+    - {pred: pet_want_out, args: {animal: C}, fact: wants_out}
+  steps:
+    - {action: meow_out, animal: C, link: so}
+    - {action: let_out, agent: A, animal: C}
+
+# hungry, barks, the child gives it meat — or is far away; the dog of
+# `walk_dog` barks to go out
+- scenario: hungry_dog_barks
+  needs: [bark_hungry, feed, pet_eat]
+  people: [A]
+  things: {D: dog, F: meat}
+  start: [[owns, A, D], [pet_hungry, D], [home, A]]
+  vary: [{on: [far, A], off: [home, A]}]
+  opening:
+    - {pred: be_far, args: {experiencer: A}, when: [far, A]}
+    - {pred: have_pet, args: {holder: A, animal: D}}
+    - {pred: pet_want_eat, args: {animal: D}, fact: pet_hungry}
+  steps:
+    - {action: bark_hungry, animal: D, link: so}
+    - {action: feed, agent: A, animal: D, patient: F, when: [home, A]}
+    - {action: pet_eat, animal: D, patient: F}
