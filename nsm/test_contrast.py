@@ -156,6 +156,29 @@ class Contrast(unittest.TestCase):
                 self.assertEqual(p.left.story, p.right.story)
                 self.assertNotEqual(p.left.queries, p.right.queries)
 
+    def test_return_order_changes_access_to_the_last_move(self):
+        places = ["bag", "box", "basket", "drawer"]
+        family = world.belief(places, [0, 1], 2, return_order=True)
+        self.assertEqual(family.key, world.belief(places, [0, 1], 2).key)
+        for code in CODES:
+            batch = render(code, family)
+            pairs = [p for p in batch.pairs() if p.axis == "return_order"]
+            self.assertEqual(len(pairs), 14)
+            for pair in pairs:
+                self.assertEqual(Counter(pair.left.story.split()), Counter(pair.right.story.split()))
+                question, = pair.left.queries
+                self.assertEqual(pair.changed, question.kind != "where")
+                if question.kind == "knows":
+                    who, = question.args
+                    self.assertEqual(family.members[pair.left.member].answers[question], who == "B")
+        with self.assertRaises(ValueError):
+            world.belief(places, [0, 1], 2, report=True, return_order=True)
+
+    def test_standard_belief_stream_includes_all_three_interventions(self):
+        axes = {axis for family in islice(families("belief", 1), 64)
+                for _, _, axis in family.edges}
+        self.assertEqual(axes, {"report", "destination", "witness", "return_order"})
+
     def test_balance(self):
         counts = Counter()
         for d in DOMAINS:

@@ -109,7 +109,7 @@ Changing the person in the question keeps the story byte-identical.
 | visit | Length of one stay, crossing another departure and two observation times | Sorted entry and exit events. Replay computes intervals from arrival times and durations. |
 | space | Direction or distance of a jump, with and without crossing | Native grid comparison. Replay adds signed displacements and sorts the positions. |
 | circuit | Exchange the two button connections while keeping both delays and presses fixed | A schedule of lamp events. Replay follows the printed connections, including a missing press. |
-| belief | Who missed the move, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
+| belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
