@@ -173,6 +173,7 @@ python -m nsm --lang uk --types symbolic --print 4
 python -m nsm --lang uk --types application --print 4
 python -m nsm --lang uk --types vocabulary --print 4
 python -m nsm --lang uk --types access --each 8 --print
+python -m nsm --lang uk --types transfer --each 6 --print
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -437,6 +438,7 @@ does not grow the alphabet.
 | `talk` | en, es, pl, uk, de, fr | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts, or a scene's feeling told briefly with its cause («Данило розчарувався, бо Ганна не дала йому куртки.»); then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | [`application`](docs/records.md#applications) | en, es, pl, uk, de, fr | Choose or quote a passage that illustrates a concept from the [book vocabulary](docs/book-vocabulary.md). | the role of each passage |
 | [`vocabulary`](docs/records.md#vocabulary) | en, es, pl, uk, de, fr | `Сокири роблять з металу.` / `> З чого роблять сокири?` / `< З металу.` — a fact of a [book sense](docs/book-vocabulary.md#the-book-senses) in a plain sentence, asked about in another form of the word; a word the language says for another | the book senses' network |
+| [`transfer`](docs/records.md#transfer) | en, es, pl, uk, de, fr | the same note read on two days (`«Повернуся завтра» … написано в понеділок` → `< У вівторок.`), the seasons of the two halves of the Earth, `Округ : країна = кора : ?` among three options (capitals, kinds, materials, parts, where an animal lives), a property carried over only through what decides it (`< З цього не скажеш: розмір не вирішує, плаває річ чи тоне.`), and what a few things from a basket say of the next and of all | the world's days, seasons, capitals, kinds and materials, and what the text says decides; `nsm.validate` answers again from the text |
 | [`access`](docs/records.md#access) | en, es, pl, uk, de, fr | `> Скільки рук зазвичай у трьох людей?` / `< 6.` and stand-alone questions, examples, lists and checks | [the inventory and coverage audit](docs/access.md) |
 | `meaning` | en, es, pl, uk, de, fr | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` in each of three wordings, `> Що таке хліб?` and `> Хто такий лікар?` for a thing or a person, and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |

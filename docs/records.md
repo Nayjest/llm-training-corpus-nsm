@@ -3088,6 +3088,109 @@ The full inventory can be generated separately with `--full`.
 The [source inventory and coverage audit](access.md) track each operation
 through generation, deduplication, release splitting and sampling.
 
+## Transfer
+
+`transfer` (`nsm/core/transfer.py`) teaches what holds in one situation
+and not in another, and what carries over from one thing to another. It
+has four kinds, each with its own families, in every language.
+
+`context`: the same words or the same question in two situations, two
+answers, and why. A note says «завтра» or «позавчора». The day it names
+is found from the day the note was written, then from another day, and
+the record asks why the answers differ. Or two cities lie in the two
+halves of the Earth, which the text says, and the same month has two
+seasons:
+
+```text
+Мапуту — у південній половині Землі, а Прага — у північній. У двох половинах Землі пори року навпаки: коли в одній літо, в іншій зима, а коли в одній осінь, в іншій весна.
+> Яка пора року буває в Мапуту в липні?
+< Зима.
+> А в Празі?
+< Літо.
+> Чому в тому самому місяці там різні пори року?
+< Бо Прага лежить у північній половині Землі, а Мапуту — у південній.
+```
+
+A month's season in the north is the calendar records' season, and the
+south's is two seasons on. Only cities beyond 25° of latitude are
+told, where the year has the four seasons.
+
+`analogy`: two pairs of one relation of the world: a country and its
+capital or the other way round, a thing and the kind it is, a thing and
+what it is made of, a part and its whole, an animal and where it lives.
+Besides capitals and the objects of the world, the pairs come from the
+book senses (`nsm/lexicon/senses.yaml`: `is`, `from`, `of`, `lives`),
+wherever every language has the word. The record asks for the missing term, bare or
+among three options, and then for what links the pairs. The options are
+the right term, the first pair's own term (the answer a copy of the
+pattern gives) and another term of the same sort. For a capital that
+other term is a capital of the same continent:
+
+```text
+Округ : країна = кора : ?
+> Яке слово пропущено: країна, дерево чи гора?
+< Дерево.
+> Що пов'язує слова в кожній парі?
+< Перше — частина другого.
+```
+
+No option stands above the right one: a minnow is a fish and so an
+animal, a chisel is of steel and so of metal (`kinds_above` in
+`nsm/core/facts/transfer.yaml`, and the senses' genus and material).
+Where the first pair's own term fits the third too, the term is asked
+among options only.
+
+`transfer`: what is known of one thing carries over to another only
+through what decides it. The text says what decides, tells it of one
+thing, and names three more. One shares what decides. One shares only a
+colour or a size. One shares the colour or the size but is of another
+material, and does what that material does:
+
+```text
+Плаває річ чи тоне, залежить від того, із чого вона зроблена. Олівець маленький і зроблений із дерева. Він плаває. Кілочок теж зроблений із дерева. Болт маленький і зроблений із металу. Важіль теж маленький.
+> Чи тоне болт?
+< Так: болт із металу, а метал тоне.
+> Чи тоне важіль?
+< З цього не скажеш: розмір не вирішує, плаває річ чи тоне.
+> Чи плаває кілочок?
+< Так: кілочок теж із дерева, як і олівець.
+```
+
+The thing told of is of its own material in the science records' world
+or in the book senses. The one that shares only a colour or a size is
+one whose material the world leaves open (`may_be` in
+`nsm/core/facts/transfer.yaml`), and only where those materials answer
+the question both ways: a pole may be of wood or metal, so whether it
+floats is not known, but a box of wood or metal breaks of neither. So
+«can't tell» holds in the world too. Whether a thing floats or sinks is
+asked only of a solid thing: a hollow cup floats by its shape, whatever
+it is made of, and is asked only whether it breaks. A living
+family says what being alive decides, and asks of a living thing and of
+one that is not alive, the animals and plants of the book senses among
+them. Over the kind yes and no come about equally often, «can't tell»
+in nearly a third of the answers.
+
+`general`: what a few cases say of the next one and of all. In a
+sample, someone takes some things out of a basket. All are of one
+colour, or one is of another colour. Are all in it so? Yes, if all were
+seen. No, if one is not. We can't be sure, if the rest are unseen. A
+thing is taken from what holds such things (`holds`): apples from a
+basket, pencils from a box. And
+what is the next one probably? In a rule, all or most of them are so,
+and one is taken from this basket (the colour, or «probably» for most)
+or from another one (not known). Each answer comes up in a third of the
+records.
+
+The language's `transfer.yaml` says the notes, the halves, the
+analogies and the names of the relations, what decides what a thing
+does, the containers and the answers. Things, materials, days, months,
+seasons, cities and countries are the words the other records use.
+`nsm.validate` finds each opening among every one the language can say
+and checks that it tells what the world holds. Then it answers each
+question again: the day moved by the note's word, the season by the
+half the text gives, the one option the world pairs with the third
+term, what the shared feature decides, and what the things seen say.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

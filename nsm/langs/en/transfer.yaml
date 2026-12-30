@@ -1,0 +1,128 @@
+# Transfer records (core/transfer.py): context, analogy, transfer, general.
+- language: en
+  the: {n: the}
+  it: {n: it}
+  adjective: {sg: nom, pl: nom}
+  # context: a note and the day it names
+  on_day: [on Monday, on Tuesday, on Wednesday, on Thursday, on Friday, on Saturday, on Sunday]
+  note:
+    - "There is a note from {name} on the door: “{quote}.” It was written {on}."
+    - "A note from {name} lies on the table: “{quote}.” It was written {on}."
+    - "There is a note from {name} in the mailbox: “{quote}.” {name} left it {on}."
+  words: {tomorrow: tomorrow, day_after: the day after tomorrow, yesterday: yesterday, day_before: the day before yesterday}
+  events:
+    back:
+      quote: "I'll be back {word}"
+      ask: ["When will {name} be back?", "On what day will {name} be back?"]
+    master:
+      quote: "the repairman will come {word}"
+      ask: ["When will the repairman come?", "On what day will the repairman come?"]
+    parcel:
+      quote: "the parcel came {word}"
+      ask: ["When did the parcel come?", "On what day did the parcel come?"]
+    came:
+      quote: "the repairman was already here {word}"
+      ask: ["When was the repairman here?", "On what day was the repairman here?"]
+  other: ["And if the same note had been written {on}?", "What if the same note had been written {on}?"]
+  then: "Then {on}."
+  why_day: ["Why are the answers different when the words are the same?", "The words are the same, so why are the answers different?"]
+  because_day:
+    tomorrow: "Because “tomorrow” is the day after the note was written."
+    day_after: "Because “the day after tomorrow” is two days after the note was written."
+    yesterday: "Because “yesterday” is the day before the note was written."
+    day_before: "Because “the day before yesterday” is two days before the note was written."
+  # context: the halves of the Earth
+  in_month: "in {nom}"
+  halves:
+    north_first:
+      - "{a} is in the northern half of the Earth, and {b} is in the southern half."
+      - "{a} lies in the northern half of the Earth, and {b} in the southern half."
+    south_first:
+      - "{a} is in the southern half of the Earth, and {b} is in the northern half."
+      - "{a} lies in the southern half of the Earth, and {b} in the northern half."
+  opposite:
+    - "The seasons in the two halves are opposite: when it is winter in one, it is summer in the other, and when it is spring in one, it is autumn in the other."
+    - "In the two halves of the Earth the seasons are the other way round: when it is summer in one, it is winter in the other, and when it is autumn in one, it is spring in the other."
+  season_ask: ["What season is it {in_city} {in_month}?", "Which season is it {in_city} {in_month}?"]
+  season_other: "And {in_city}?"
+  why_season: ["Why are the seasons there different {in_month}?", "Why are the seasons there different in the same month?"]
+  because_season: "Because {north} is in the northern half of the Earth and {south} is in the southern half."
+  # analogy
+  analogy: ["{a} : {b} = {c} : ?", "{a} – {b}, {c} – ?"]
+  bare: ["the "]
+  or: "{0}, {1} or {2}"
+  missing: ["What word is missing?", "What should stand in place of the question mark?"]
+  missing_of: ["What word is missing: {options}?", "What should stand in place of the question mark: {options}?"]
+  linked: ["What links the words in each pair?", "How are the words in each pair related?"]
+  relations:
+    capital: "The second is the capital of the first."
+    capital_of: "The first is the capital of the second."
+    kind: "The second is a more general name for the first."
+    material: "The first is made of the second."
+    part: "The first is a part of the second."
+    lives: "The second is where the first lives."
+  # transfer
+  made: "{thing} is made of {from}"
+  made_too: "{thing} is made of {from} too"
+  made_form: ""
+  feature_made: "{thing} is {value} and made of {from}"
+  it_does: "{it} {does}"
+  feature_too: "{thing} is {value} too"
+  does:
+    floats: {is: floats, not: does not float, ask: "Does {thing} float?"}
+    sinks: {is: sinks, not: does not sink, ask: "Does {thing} sink?"}
+    breaks: {is: breaks easily, not: does not break easily, ask: "Does {thing} break easily?"}
+    grow: {is: grows, not: does not grow, ask: "Does {thing} grow?"}
+    water: {is: needs water, not: does not need water, ask: "Does {thing} need water?"}
+  decides:
+    floats: "Whether a thing floats or sinks depends on what it is made of"
+    sinks: "Whether a thing floats or sinks depends on what it is made of"
+    breaks: "Whether a thing breaks easily depends on what it is made of"
+    grow: "Whether something grows depends on whether it is alive"
+    water: "Whether something needs water depends on whether it is alive"
+  decides_what:
+    floats: "whether a thing floats or sinks"
+    sinks: "whether a thing floats or sinks"
+    breaks: "whether a thing breaks easily"
+  features: {color: color, size: size}
+  cannot: "We can't tell from this: {feature} does not decide {decides}."
+  same_answer:
+    yes: "Yes: {thing} is made of {from} too, like {other}."
+    no: "No: {thing} is made of {from}, like {other}, {so}."
+  alive: {n: alive}
+  not_alive: {n: not alive}
+  alive_pair: "{a} is {a_alive} and {a_does}, and {b} is {b_alive} and {b_does}"
+  alive_too: {yes: "{thing} is alive too", no: "{thing} is not alive either"}
+  alive_answer:
+    yes: "Yes: {thing} is alive too, like {other}."
+    no: "No: {thing} is not alive, like {other}."
+  # general
+  containers:
+    basket: {in: in the basket, from: from this basket, from_other: from another basket, about: about this basket}
+    box: {in: in the box, from: from this box, from_other: from another box, about: about this box}
+    bag: {in: in the bag, from: from this bag, from_other: from another bag, about: about this bag}
+  there_are: "There are {count} {in}"
+  took: "{name} took out {n}, and they are all {color}"
+  took_all: "{name} took out all {n}, and they are all {color}"
+  took_one_not: "{name} took out {n}: {one} of them is {other}, and the rest are {color}"
+  one_of: one
+  all_ask: "Are all the {things} {in} {color}?"
+  all_yes: "Yes: {name} checked them all."
+  all_unsure: "We can't be sure: no one has seen the rest yet."
+  all_no: "No: {one} of them is {other}."
+  next_ask: "What color will the next {thing} probably be?"
+  next_same: "Probably {color}, but we can't be sure."
+  next_mixed: "Probably {color}, but it may be {other} too."
+  all: "All the {things} {in} are {color}"
+  most: "Most of the {things} {in} are {color}"
+  takes: "{name} takes {thing} {from}"
+  one: "a {thing}"
+  what_color: "What color is it?"
+  only_this: "We don't know: that was said only {about}."
+  probably: "Probably {color}, but not for sure."
+  so: "so {it} {does}"
+  material_does: "{material} {does}"
+  other_answer:
+    yes: "Yes: {thing} is made of {from}, and {own}."
+    no: "No: {thing} is made of {from}, and {own}."
+  took_all_one_not: "{name} took out all {n}: {one} of them is {other}, and the rest are {color}"

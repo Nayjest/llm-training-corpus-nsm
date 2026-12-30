@@ -162,7 +162,13 @@ class Cards(unittest.TestCase):
     # 154 with the reasoning records widened: twice the people records say
     # «young» and the business scenes «hire» in only their own packs, and
     # «examine» joins a second
-    ONE_PACK = 154
+    # 154 with the transfer records: generalize, kind_of and most are said
+    # there first, and tomorrow and yesterday leave the set (their notes)
+    # 185 with their pools from the book senses: 36 cards no scene said
+    # before (axe, steel, trout, sill) are said by the analogies and the
+    # transfers alone; bar, beetle, mouse, window and most leave the set
+    # 186 with both on main: the people records' «young» and «hire» too
+    ONE_PACK = 186
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

@@ -1,0 +1,130 @@
+# Transfer records (core/transfer.py): context, analogy, transfer, general.
+- language: de
+  the: {m: der, f: die, n: das}
+  it: {m: er, f: sie, n: es}
+  adjective: {sg: pred, pl: pred}
+  # context: a note and the day it names
+  on_day: [am Montag, am Dienstag, am Mittwoch, am Donnerstag, am Freitag, am Samstag, am Sonntag]
+  note:
+    - "An der Tür hängt ein Zettel von {name}: „{quote}.“ Er wurde {on} geschrieben."
+    - "Auf dem Tisch liegt ein Zettel von {name}: „{quote}.“ Geschrieben wurde er {on}."
+    - "Im Briefkasten liegt ein Zettel von {name}: „{quote}.“ {name} hat ihn {on} eingeworfen."
+  words: {tomorrow: morgen, day_after: übermorgen, yesterday: gestern, day_before: vorgestern}
+  events:
+    back:
+      quote: "ich bin {word} wieder da"
+      ask: ["Wann ist {name} wieder da?", "An welchem Tag ist {name} wieder da?"]
+    master:
+      quote: "der Handwerker kommt {word}"
+      ask: ["Wann kommt der Handwerker?", "An welchem Tag kommt der Handwerker?"]
+    parcel:
+      quote: "das Paket ist {word} gekommen"
+      ask: ["Wann ist das Paket gekommen?", "An welchem Tag ist das Paket gekommen?"]
+    came:
+      quote: "der Handwerker war {word} schon da"
+      ask: ["Wann war der Handwerker da?", "An welchem Tag war der Handwerker da?"]
+  other: ["Und wenn derselbe Zettel {on} geschrieben worden wäre?", "Und wenn jemand denselben Zettel {on} geschrieben hätte?"]
+  then: "Dann {on}."
+  why_day: ["Warum sind die Antworten verschieden, obwohl die Worte gleich sind?", "Die Worte sind gleich – warum sind die Antworten verschieden?"]
+  because_day:
+    tomorrow: "Weil „morgen“ der Tag nach dem Tag ist, an dem der Zettel geschrieben wurde."
+    day_after: "Weil „übermorgen“ zwei Tage nach dem Tag ist, an dem der Zettel geschrieben wurde."
+    yesterday: "Weil „gestern“ der Tag vor dem Tag ist, an dem der Zettel geschrieben wurde."
+    day_before: "Weil „vorgestern“ zwei Tage vor dem Tag ist, an dem der Zettel geschrieben wurde."
+  # context: the halves of the Earth
+  in_month: "im {nom}"
+  halves:
+    north_first:
+      - "{a} liegt in der nördlichen Hälfte der Erde, {b} in der südlichen."
+      - "{a} liegt auf der Nordhalbkugel der Erde, {b} auf der Südhalbkugel."
+    south_first:
+      - "{a} liegt in der südlichen Hälfte der Erde, {b} in der nördlichen."
+      - "{a} liegt auf der Südhalbkugel der Erde, {b} auf der Nordhalbkugel."
+  opposite:
+    - "In den beiden Hälften sind die Jahreszeiten entgegengesetzt: Ist in der einen Winter, ist in der anderen Sommer, und ist in der einen Frühling, ist in der anderen Herbst."
+    - "Auf den beiden Hälften der Erde sind die Jahreszeiten vertauscht: Ist auf der einen Sommer, ist auf der anderen Winter, und ist auf der einen Herbst, ist auf der anderen Frühling."
+  season_ask: ["Welche Jahreszeit ist {in_city} {in_month}?", "Welche Jahreszeit herrscht {in_city} {in_month}?"]
+  season_other: "Und {in_city}?"
+  why_season: ["Warum sind die Jahreszeiten dort {in_month} verschieden?", "Warum sind die Jahreszeiten dort im selben Monat verschieden?"]
+  because_season: "Weil {north} in der nördlichen Hälfte der Erde liegt und {south} in der südlichen."
+  # analogy
+  analogy: ["{a} : {b} = {c} : ?", "{a} – {b}, {c} – ?"]
+  or: "{0}, {1} oder {2}"
+  missing: ["Welches Wort fehlt?", "Was gehört an die Stelle des Fragezeichens?"]
+  missing_of: ["Welches Wort fehlt: {options}?", "Was gehört an die Stelle des Fragezeichens: {options}?"]
+  linked: ["Was verbindet die Wörter in jedem Paar?", "Wie hängen die Wörter in jedem Paar zusammen?"]
+  relations:
+    capital: "Das zweite ist die Hauptstadt des ersten."
+    capital_of: "Das erste ist die Hauptstadt des zweiten."
+    kind: "Das zweite ist ein Oberbegriff für das erste."
+    material: "Das erste ist aus dem zweiten gemacht."
+    part: "Das erste ist ein Teil des zweiten."
+    lives: "Das zweite ist der Ort, an dem das erste lebt."
+  # transfer
+  made: "{thing} ist {from}"
+  made_too: "{thing} ist auch {from}"
+  made_form: ""
+  feature_made: "{thing} ist {value} und {from}"
+  it_does: "{it} {does}"
+  feature_too: "{thing} ist auch {value}"
+  does:
+    floats: {is: schwimmt, not: schwimmt nicht, ask: "Schwimmt {thing}?", so: "also schwimmt {it}"}
+    sinks: {is: geht unter, not: geht nicht unter, ask: "Geht {thing} unter?", so: "also geht {it} unter"}
+    breaks: {is: zerbricht leicht, not: zerbricht nicht leicht, ask: "Zerbricht {thing} leicht?", so: "also zerbricht {it} leicht"}
+    grow: {is: wächst, not: wächst nicht, ask: "Wächst {thing}?"}
+    water: {is: braucht Wasser, not: braucht kein Wasser, ask: "Braucht {thing} Wasser?"}
+  decides:
+    floats: "Ob ein Ding schwimmt oder untergeht, hängt davon ab, woraus es ist"
+    sinks: "Ob ein Ding schwimmt oder untergeht, hängt davon ab, woraus es ist"
+    breaks: "Ob ein Ding leicht zerbricht, hängt davon ab, woraus es ist"
+    grow: "Ob etwas wächst, hängt davon ab, ob es lebendig ist"
+    water: "Ob etwas Wasser braucht, hängt davon ab, ob es lebendig ist"
+  decides_what:
+    floats: "ob ein Ding schwimmt oder untergeht"
+    sinks: "ob ein Ding schwimmt oder untergeht"
+    breaks: "ob ein Ding leicht zerbricht"
+  features: {color: Farbe, size: Größe}
+  cannot: "Das lässt sich daraus nicht sagen, denn die {feature} entscheidet nicht, {decides}."
+  same_answer:
+    yes: "Ja, {thing} ist auch {from}, wie {other}."
+    no: "Nein, {thing} ist auch {from}, wie {other}, {so}."
+  alive: {m: lebendig, f: lebendig, n: lebendig}
+  not_alive: {m: nicht lebendig, f: nicht lebendig, n: nicht lebendig}
+  alive_pair: "{a} ist {a_alive} und {a_does}, {b} ist {b_alive} und {b_does}"
+  alive_too: "{thing} ist auch {alive}"
+  alive_answer:
+    yes: "Ja, {thing} ist auch {alive}, wie {other}."
+    no: "Nein, {thing} ist auch {alive}, wie {other}."
+  # general
+  containers:
+    basket: {in: im Korb, from: aus diesem Korb, from_other: aus einem anderen Korb, about: über diesen Korb}
+    box: {in: in der Schachtel, from: aus dieser Schachtel, from_other: aus einer anderen Schachtel, about: über diese Schachtel}
+    bag: {in: in der Tasche, from: aus dieser Tasche, from_other: aus einer anderen Tasche, about: über diese Tasche}
+  there_are: "{in} sind {count}"
+  took: "{name} hat {n} herausgenommen, und alle sind {color}"
+  took_all: "{name} hat alle {n} herausgenommen, und alle sind {color}"
+  took_one_not: "{name} hat {n} herausgenommen: {one} davon ist {other}, die übrigen sind {color}"
+  one_of: {m: einer, f: eine, n: eins}
+  all_ask: "Sind alle {things} {in} {color}?"
+  all_yes: "Ja, {name} hat alle angesehen."
+  all_unsure: "Sicher wissen wir das nicht: Den Rest hat noch niemand gesehen."
+  all_no: "Nein, {one} davon ist {other}."
+  next_ask:
+    m: "Welche Farbe hat wohl der nächste {thing}?"
+    f: "Welche Farbe hat wohl die nächste {thing}?"
+    n: "Welche Farbe hat wohl das nächste {thing}?"
+  next_same: "Wahrscheinlich {color}, aber sicher ist das nicht."
+  next_mixed: "Wahrscheinlich {color}, vielleicht aber auch {other}."
+  all: "Alle {things} {in} sind {color}"
+  most: "Die meisten {things} {in} sind {color}"
+  takes: "{name} nimmt {thing} {from}"
+  one: {m: "einen {thing}", f: "eine {thing}", n: "ein {thing}"}
+  what_color: {m: "Welche Farbe hat er?", f: "Welche Farbe hat sie?", n: "Welche Farbe hat es?"}
+  only_this: "Das wissen wir nicht: Das wurde nur {about} gesagt."
+  probably: "Wahrscheinlich {color}, aber nicht sicher."
+  so: "also {does} {it}"
+  material_does: "{material} {does}"
+  other_answer:
+    yes: "Ja, {thing} ist {from}, und {own}."
+    no: "Nein, {thing} ist {from}, und {own}."
+  took_all_one_not: "{name} hat alle {n} herausgenommen: {one} davon ist {other}, die übrigen sind {color}"

@@ -1,0 +1,91 @@
+# The world of the transfer records (core/transfer.py): what the science
+# and geography worlds leave unsaid and these records need. Things,
+# materials, what each material does, capitals and the cities'
+# coordinates come from science.yaml, geography.yaml and objects.yaml.
+- domain: transfer
+  # a word of a note said on one day, and the day it names: one on, two
+  # on, one back, two back
+  words:
+    tomorrow: 1
+    day_after: 2
+    yesterday: -1
+    day_before: -2
+  # what a note says will happen or has happened; a word that names a day
+  # ahead goes with what will happen, one that names a day back with what
+  # has happened
+  events:
+    back: ahead
+    master: ahead
+    parcel: back
+    came: back
+  # the seasons of the northern and the southern half of the Earth are
+  # opposite: a month's season in the south is two seasons on from its
+  # season in the north (calendar.season: winter 0, spring 1, summer 2,
+  # autumn 3)
+  south_shift: 2
+  # the latitude past which a city has the four seasons: nearer the
+  # equator (Dhaka, Havana) the year has no winter and summer to speak of
+  seasons_beyond: 25
+  # solid things of one material beyond science.yaml's, as the book
+  # senses say (nsm/lexicon/senses.yaml `from`): a board, a stick, a peg
+  # of wood, a bar and a bolt of metal, a window, a phial, a flask of glass
+  made_of:
+    board: wood
+    stick: wood
+    peg: wood
+    bar: metal
+    bolt: metal
+    window: glass
+    phial: glass
+    flask: glass
+  # what a thing may be made of, where the world fixes no material for it:
+  # a cup of wood, metal or glass, a pole of wood or metal
+  may_be:
+    cup: [wood, metal, glass]
+    box: [wood, metal]
+    tube: [metal, glass]
+    pipe: [metal, glass]
+    button: [wood, metal, glass]
+    pole: [wood, metal]
+    lever: [wood, metal]
+    roller: [wood, metal]
+    rod: [wood, metal]
+  # a hollow thing floats or sinks by its shape as much as by its material
+  # (a metal cup floats upright): it is asked only whether it breaks
+  hollow: [cup, box, tube, pipe, jar, bottle, phial, flask]
+  # what does not break easily: every material but glass
+  breaks_only: [glass]
+  # what decides what a thing does: its material, whether a thing floats,
+  # sinks or breaks easily; being alive, whether it grows or needs water.
+  # A colour or a size decides none of them
+  decides:
+    floats: material
+    sinks: material
+    breaks: material
+    grow: alive
+    water: alive
+  features: [color, size]
+  # the kinds a living thing of the book senses is of: a whale is an
+  # animal, a sunflower a plant
+  alive_kinds: [animal, fish, bird, insect, plant]
+  # the kinds things not alive are told of besides science.yaml's: tools
+  not_alive_kinds: [tool]
+  # a kind above a kind, where the senses do not say it: a fish is an
+  # animal, a cabin a house and so a building
+  kinds_above:
+    fish: animal
+    bird: animal
+    insect: animal
+    house: building
+    fruit: food
+    vegetable: food
+  # analogies: the kinds a thing is paired with, the materials, and the
+  # relations the book senses give (a part and its whole, an animal and
+  # where it lives); a kind holding another is no answer
+  analogy_kinds: [animal, fish, bird, insect, tool, metal, stone, building, house, plant, fruit, vegetable, toy]
+  analogy_materials: [wood, metal, glass, iron, copper, steel, clay, rubber]
+  # what a basket, a box or a bag holds in a sample
+  holds:
+    basket: [apple, pear, plum, flower, ball, candy]
+    box: [pencil, key, candy, phone, cup, book, ball]
+    bag: [book, apple, pear, candy, umbrella, key, phone, pencil]
