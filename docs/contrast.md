@@ -106,7 +106,7 @@ Changing the person in the question keeps the story byte-identical.
 | Domain | Intervention | State and independent check |
 |---|---|---|
 | transfer | Direction, intention, execution, return, reality | Native `World` actions and a separate hypothetical world. Replay uses signed net amounts and checks both balances. |
-| visit | Length of one stay, crossing another departure and two observation times | Sorted entry and exit events. Replay computes intervals from arrival times and durations. |
+| visit | Length of one stay, crossing another departure and two observation times | Sorted entry and exit events. Replay links each duration to its visitor by name, then computes the intervals. |
 | space | Direction or distance of a jump, with and without crossing | Native grid comparison. Replay adds signed displacements and sorts the positions. |
 | circuit | Exchange the two button connections while keeping both delays and presses fixed | A schedule of lamp events. Replay follows the printed connections, including a missing press. |
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |

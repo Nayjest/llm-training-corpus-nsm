@@ -119,6 +119,14 @@ class Surface:
             visits = {who: (start, duration) for who, start, duration in (s.args for s in trace.facts)}
             s, x = visits[a]
             t, y = visits[b]
+            # Give the two arrival times together in half the families.
+            # The duration sentence has its own mention order, fixed
+            # across the short and long versions of the same visit.
+            if self.rng("group arrivals").randrange(2):
+                first_line = self.say("arrivals", a, b, s=s, t=t)
+                if self.rng("duration order").randrange(2):
+                    a, b, x, y = b, a, y, x
+                return first_line + " " + self.say("stays", a, b, x=x, y=y)
             return self.say("visit", a, b, s=s, t=t, x=x, y=y)
         if first.kind == "wiring":
             lamps = dict(zip("AB", (first.args[:2], first.args[2:])))
