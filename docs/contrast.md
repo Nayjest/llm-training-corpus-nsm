@@ -11,6 +11,34 @@ This is an opt-in stream of fresh chats, like
 library for generation. The published release files, decoder and default
 training recipes stay unchanged.
 
+## Can the same story question survive both branches?
+
+Run `python -m nsm.branches --each 128` to measure the ordinary question
+cap against targeted selection. The pilot takes the existing
+`false_belief` story, toggles whether B is far away and asks whether X
+is still at home. The two stories use the same cast and question wording.
+Answers come from each final world. The spatial validator independently
+replays the narrated actions. This checks propositions. A reader still
+needs to inspect the rendered prose, which includes the search outcome.
+
+For an inspection sample, use a fresh directory.
+
+```sh
+python -m nsm.branches --lang uk,en --each 128 --pairs 32 --out scratch/branches
+```
+
+`--each` limits attempts per language. `--pairs` stops once the requested
+number passes and exits with a shortfall if the budget runs out.
+`--max-chars` bounds one story with its question and answer, in characters.
+If either member is reserved, repeated or too long, the pair drops out.
+The report counts the first reason for each loss. Each JSON line contains
+two members in a seeded order. The language files may keep different
+draws. Match them by scenario, seed and index.
+
+All draws inherit the journal root's split, including its continuations
+and translations. They provide many examples of one family. Keep these
+diagnostic files outside training and evaluation datasets.
+
 ## Generate and inspect
 
 In Explorer, open **Generate → Contrast families**. Pick a language,
