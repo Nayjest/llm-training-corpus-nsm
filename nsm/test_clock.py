@@ -76,6 +76,22 @@ class Clock(unittest.TestCase):
         with unittest.mock.patch.object(clock, "render", wrong):
             self.assertTrue(validate.clocks(lang))
 
+    def test_validator_finds_a_wrong_rest_past_the_dial(self):
+        # the hours left asked as the whole move again: each pair still
+        # adds up, but the record no longer goes round the dial
+        lang = Language.load("en")
+        render = clock.render
+
+        def whole_twice(lang, q):
+            text = render(lang, q)
+            if not q.around:
+                return text
+            lines = text.split("\n")
+            return "\n".join(lines[:2] + lines[4:] + lines[4:])
+
+        with unittest.mock.patch.object(clock, "render", whole_twice):
+            self.assertTrue(validate.clocks(lang))
+
     def test_validator_reads_every_record_back(self):
         for code in LANGS:
             self.assertEqual(validate.clocks(Language.load(code)), [], code)

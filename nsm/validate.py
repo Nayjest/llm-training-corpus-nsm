@@ -1564,6 +1564,7 @@ def clocks(lang: Language) -> list[str]:
             ok = (len(lines) == 6 and "{" not in text
                   and all(plain(q.op, lines[i], lines[i + 1]) for i in (0, 2, 4))
                   and fits(lines[0], [mark(q.a), ("d", dial)]) and fits(lines[1], [mark(q.a)])
+                  and fits(lines[2], [mark(q.a), ("d", 2 * (q.n - clock.DIAL))])
                   and fits(lines[4], [mark(q.a), ("d", 2 * q.n)])
                   and _numbers(lines[3], phrases) == _numbers(lines[5], phrases))
             if not ok:

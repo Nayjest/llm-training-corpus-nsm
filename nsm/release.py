@@ -368,7 +368,13 @@ def split_of(item: Item, held: Held) -> str:
         return "train"
     text = item.plain or item.text
     if item.type in ("clock", "calendar"):
-        text = "\n".join(text.split("\n")[-2:])
+        # a worked record is its plain questions one after another: it is
+        # held out with any of them, so no held-out question and answer
+        # stands whole inside a training record
+        lines = text.split("\n")
+        pairs = ["\n".join(lines[i:i + 2]) for i in range(0, len(lines) - 1, 2)]
+        held = any(zlib.crc32(p.encode("utf-8")) % VALID_EVERY == 0 for p in pairs)
+        return "valid" if held else "train"
     return "valid" if zlib.crc32(text.encode("utf-8")) % VALID_EVERY == 0 else "train"
 
 
@@ -619,7 +625,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Access groups selected products, hidden pairs, comparisons, lists, gaps and situations across wordings. Other access records and definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, using the final direct question for counted clock and calendar records. |
+| `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Access groups selected products, hidden pairs, comparisons, lists, gaps and situations across wordings. Other access records and definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, a worked clock or calendar record held out with any of its question-and-answer pairs. |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
