@@ -59,6 +59,24 @@ class Grading(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertEqual(run.passed(answer, expect, reject, question), ok)
 
+    def test_closers(self):
+        """The corpus closes a derivation with «⇒ n.» or a closer of its language."""
+        closers = ["⇒ {}.", "Отже, {}.", "Відповідь: {}.", "Виходить {}.", "Тож маємо {}.", "У результаті {}.",
+                   "Результат: {}.", "So the answer is {}.", "So it's {}.", "The answer is {}.", "That gives {}.",
+                   "So we get {}.", "So the result is {}.", "Czyli {}.", "Wynik: {}.", "Odpowiedź: {}.",
+                   "Wychodzi {}.", "Daje to {}.", "Otrzymujemy {}.", "Así que da {}.", "La respuesta es {}.",
+                   "Entonces, {}.", "Resultado: {}.", "Sale {}.", "Por lo tanto, {}.", "Also {}.",
+                   "Das Ergebnis ist {}.", "Die Antwort ist {}.", "Das ergibt {}.", "Es kommt {} heraus.",
+                   "Somit {}.", "Ça fait donc {}.", "La réponse est {}.", "Donc, {}.", "Ça donne {}.",
+                   "Le résultat est {}.", "On obtient {}."]
+        for closer in closers:
+            self.graded(["4", "four"], ["24", "6"], {
+                "2 * 3 = 6, 10 - 6 = 4. " + closer.format(4): True,
+                "2 * 3 = 6, 10 - 6 = 4. " + closer.format(6): False,
+                "2 * 3 = 6, 10 - 6 = 4. " + closer.format(24): False,
+                "10 - 2 = 8, 8 * 3 = 24. " + closer.format(24): False,
+            }, None)
+
     def test_conclusions(self):
         self.graded(["three", "3"], ["two", "five", "5"], {
             "She gave two to Paul. **Final answer:** Kate has **3** pears left.": True,
@@ -249,9 +267,9 @@ class Cases(unittest.TestCase):
             "Milk and bread.": True, "Bread.": False, "Apples.": False},
         ("es.holiday", "¿Dónde está el gorro?"): {
             "Lo tiene Inés.": True, "Inés se alegró mucho.": False},
-        ("es.para_8_new", "El paraguas, ¿lo tiene Silvia o Javier?"): {
+        ("es.para_8_new", "¿Con quién está el paraguas hoy?"): {
             "Lo tiene Silvia.": True, "El paraguas no lo tiene Silvia.": False},
-        ("pl.para_7_new", "A książka? U kogo ona teraz jest?"): {
+        ("pl.para_7_new", "U kogo jest teraz książka?"): {
             "U Piotra.": True, "Piotr pożyczył Annie książkę na tydzień.": False},
         ("uk.shop_change", "Де книжка?"): {
             "Галина заплатила 4 гривні.": False, "У Галини.": True, "Галина.": True,
@@ -405,6 +423,9 @@ class Cases(unittest.TestCase):
                 polarity[lang, bool(bare & {"yes", "sí", "tak", "так"})] += 1
             elif question and run.ALTERNATIVE.search(question):
                 good, bad = run.first(question, expect), run.first(question, reject)
+                # A choice that names the answer names a rejected option too,
+                # or repeating both options would pass.
+                self.assertFalse(good and not bad, (name, question))
                 if good and bad:
                     position[lang, good.start() < bad.start()] += 1
                     self.assertTrue(run.passed(good.group(), expect, reject, question), name)
@@ -412,7 +433,7 @@ class Cases(unittest.TestCase):
                     both = question[min(good.start(), bad.start()):].rstrip("?")
                     self.assertFalse(run.passed(both, expect, reject, question), (name, both))
 
-        for counts, total in ((polarity, 454), (position, 58)):
+        for counts, total in ((polarity, 454), (position, 64)):
             self.assertEqual(sum(counts.values()), total)
             for lang in {lang for lang, _ in counts}:
                 self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))

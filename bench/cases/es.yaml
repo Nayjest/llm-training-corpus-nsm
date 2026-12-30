@@ -1089,26 +1089,26 @@
   skill: para_new
   checks: the facts of para_1, each asked three ways no record words it
   related: [two_gifts, share, give_then_hide, followup]
-  novelty: «¿Quién tiene ahora …?», a request, the thing put first, the object moved forward, a fact said before the question, a lead-in «Oye»
+  novelty: «¿En manos de quién …?», «¿A quién le llegó …?», «¿Con quién se quedó …?», a fact said before the question, «¿Gracias a quién …?», a choice of two people
   text: |-
     Elena tenía un libro y se lo dio a Tomás. Él lo leyó en dos días y luego se lo dio a Inés.
   ask:
-    - q: ¿Quién tiene ahora el libro?
+    - q: ¿En manos de quién está ahora el libro?
       expect: [Inés, Lo tiene Inés]
       reject: [Elena, Tomás]
-    - q: Dime quién tiene el libro ahora.
+    - q: ¿A quién le llegó al final el libro?
       expect: [Inés, Lo tiene Inés]
       reject: [Elena, Tomás]
-    - q: Y el libro, ¿quién lo tiene?
+    - q: ¿Con quién se quedó el libro?
       expect: [Inés, Lo tiene Inés]
       reject: [Elena, Tomás]
-    - q: ¿Quién le dio a Inés el libro?
-      expect: [Tomás]
-      reject: [Elena, Inés]
     - q: Inés tiene el libro. ¿Quién se lo dio?
       expect: [Tomás]
       reject: [Elena, Inés]
-    - q: Oye, ¿quién le dio el libro a Inés?
+    - q: ¿Gracias a quién tiene Inés el libro?
+      expect: [Tomás]
+      reject: [Elena, Inés]
+    - q: ¿A Inés le dio el libro Tomás o Elena?
       expect: [Tomás]
       reject: [Elena, Inés]
 
@@ -1131,23 +1131,23 @@
   skill: para_new
   checks: the facts of para_2, each asked three ways no record words it
   related: [put_and_take, moved_while_away, box_moved, followup]
-  novelty: «¿Sabes dónde …?», the thing put first, «Quiero saber …», another verb («metió»), a request, a lead-in sentence before «¿Quién fue?»
+  novelty: «¿En qué lugar …?», «Quiero saber …», «¿Dónde acabó …?», «¿Cuál de los dos …?», a fact said before «¿Quién la había puesto …?», a lead-in sentence before «¿Quién fue?»
   text: |-
     Por la mañana Isabel puso la llave en la cesta. Más tarde Carlos la sacó y la dejó debajo de la silla.
   ask:
-    - q: ¿Sabes dónde está la llave?
-      expect: [Debajo de la silla]
-      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
-    - q: La llave, ¿dónde está ahora?
+    - q: ¿En qué lugar está ahora la llave?
       expect: [Debajo de la silla]
       reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
     - q: Quiero saber dónde está la llave.
       expect: [Debajo de la silla]
       reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
-    - q: ¿Quién metió la llave en la cesta?
+    - q: ¿Dónde acabó la llave?
+      expect: [Debajo de la silla]
+      reject: [en la cesta, Lo tiene Carlos, La tiene Carlos, Lo tiene Isabel, La tiene Isabel]
+    - q: ¿Cuál de los dos puso la llave en la cesta?
       expect: [Isabel]
       reject: [Carlos]
-    - q: Dime quién puso la llave en la cesta.
+    - q: La llave terminó en la cesta por la mañana. ¿Quién la había puesto allí?
       expect: [Isabel]
       reject: [Carlos]
     - q: Por la mañana alguien puso la llave en la cesta. ¿Quién fue?
@@ -1173,28 +1173,28 @@
   skill: para_new
   checks: the facts of para_3, each asked three ways no record words it
   related: [hide_find, walk_dog, talk, followup]
-  novelty: «¿Qué tal está …?», a request, «¿Y …, cómo está?», a tag «¿verdad?», «¿Sabes si …?», a tag «¿no?»
+  novelty: «¿Qué tal está …?», «¿Cómo se quedó … cuando …?», «¿Qué cara puso …?», «¿Sí o no?», «A lo mejor … ¿Fue así?», «Al parecer, … ¿Es correcto?»
   text: |-
     Hugo buscó a su perro toda la tarde, pero no lo encontró. Por la noche el perro volvió solo a casa, y Hugo se puso muy contento.
   ask:
     - q: ¿Qué tal está Hugo?
       expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
-    - q: Dime cómo se siente Hugo.
+    - q: ¿Cómo se quedó Hugo cuando volvió el perro?
       expect: [Muy contento, contento, bien, feliz, alegre]
       reject: [triste, mal, decepcionado, preocupado]
-    - q: ¿Y Hugo, cómo está?
-      expect: [Muy contento, contento, bien, feliz, alegre]
+    - q: ¿Qué cara puso Hugo al ver al perro?
+      expect: [Muy contento, contento, bien, feliz, alegre, alegría, felicidad]
       reject: [triste, mal, decepcionado, preocupado]
-    - q: Hugo encontró al perro por la tarde, ¿verdad?
+    - q: Hugo encontró al perro por la tarde. ¿Sí o no?
       expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
-    - q: ¿Sabes si Hugo encontró al perro por la tarde?
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
+    - q: A lo mejor Hugo encontró al perro por la tarde. ¿Fue así?
       expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
-    - q: Por la tarde Hugo encontró al perro, ¿no?
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
+    - q: Al parecer, Hugo encontró al perro por la tarde. ¿Es correcto?
       expect: ["No", "No: … volvió solo", "No: … no lo encontró", "No: … por la noche"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
 
 - id: para_4
   skill: para_seen
@@ -1215,26 +1215,26 @@
   skill: para_new
   checks: the facts of para_4, each asked three ways no record words it
   related: [two_gifts, give_eat, eat_some, followup]
-  novelty: «¿Con cuántas … se quedó …?», a request, a lead-in «A ver», the subject after the verb, the fact said before «¿Por qué?», «Explica por qué …»
+  novelty: «¿Con cuántas … se quedó …?», «De las …, ¿cuántas le quedan …?», a sum asked as «¿cuánto da eso?», «¿Qué motivo tuvo … para …?», «¿A qué se debe que …?», «¿Qué le pasaba a … para que …?»
   text: |-
     Paula compró seis manzanas. Como Andrés tenía hambre, le dio dos, y luego ella se comió una.
   ask:
     - q: ¿Con cuántas manzanas se quedó Paula?
       expect: [Tres manzanas, tres, "3"]
       reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
-    - q: Dime cuántas manzanas tiene Paula ahora.
+    - q: De las seis manzanas, ¿cuántas le quedan a Paula?
       expect: [Tres manzanas, tres, "3"]
       reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
-    - q: A ver, ¿cuántas manzanas tiene ahora Paula?
+    - q: "Seis manzanas menos dos y menos una: ¿cuánto da eso?"
       expect: [Tres manzanas, tres, "3"]
       reject: [seis, cinco, cuatro, dos, una manzana, "6", "5", "4", "2"]
-    - q: ¿Por qué le dio Paula dos manzanas a Andrés?
+    - q: ¿Qué motivo tuvo Paula para darle dos manzanas a Andrés?
       expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
       reject: [Paula tenía hambre, ella tenía hambre]
-    - q: Paula le dio dos manzanas a Andrés. ¿Por qué?
+    - q: ¿A qué se debe que Paula le diera dos manzanas a Andrés?
       expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
       reject: [Paula tenía hambre, ella tenía hambre]
-    - q: Explica por qué Paula le dio dos manzanas a Andrés.
+    - q: ¿Qué le pasaba a Andrés para que Paula le diera dos manzanas?
       expect: [Porque Andrés tenía hambre, Andrés tenía hambre, él tenía hambre]
       reject: [Paula tenía hambre, ella tenía hambre]
 
@@ -1257,26 +1257,26 @@
   skill: para_new
   checks: the facts of para_5, each asked three ways no record words it
   related: [winter_hat, put_on_warm, walk_dog, followup]
-  novelty: the subject after the verb, the fact said before «¿Por qué lo hizo?», «Quiero saber por qué …», the fact asked from the other side («no salió»), a request, the place put first
+  novelty: a choice of two causes, «Quiero saber por qué …», «¿Qué llevó a … a …?», «¿Cuál de los dos …?», a clause with «Mientras …» first, «¿A quién le tocó …?»
   text: |-
     Fuera hacía frío, así que Natalia se puso el gorro y salió con el perro. Leo se quedó en casa.
   ask:
-    - q: ¿Por qué se puso Natalia el gorro?
+    - q: ¿Natalia se puso el gorro porque hacía frío o porque estaba lloviendo?
       expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
-      reject: [Leo]
-    - q: Natalia se puso el gorro. ¿Por qué lo hizo?
-      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
-      reject: [Leo]
+      reject: [Leo, lloviendo, llovía, lluvia]
     - q: Quiero saber por qué Natalia se puso el gorro.
       expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
       reject: [Leo]
-    - q: ¿Quién no salió de casa?
+    - q: ¿Qué llevó a Natalia a ponerse el gorro?
+      expect: [Porque fuera hacía frío, fuera hacía frío, hacía frío, tenía frío]
+      reject: [Leo]
+    - q: ¿Cuál de los dos se quedó en casa?
       expect: [Leo]
       reject: [Natalia, el perro]
-    - q: Dime quién se quedó en casa.
+    - q: Mientras Natalia estaba paseando al perro, ¿quién estaba en casa?
       expect: [Leo]
       reject: [Natalia, el perro]
-    - q: Y en casa, ¿quién se quedó?
+    - q: ¿A quién le tocó quedarse en casa?
       expect: [Leo]
       reject: [Natalia, el perro]
 
@@ -1299,26 +1299,26 @@
   skill: para_new
   checks: the facts of para_6, each asked three ways no record words it
   related: [pack_away, box_moved, cook_soup, followup]
-  novelty: «¿Sabes dónde quedó …?», the thing put first, a request, the fact asked from the other side («¿Qué metió …?»), the place put first, a lead-in «A ver» with «dentro de»
+  novelty: «¿En qué lugar dejó …?», «¿Dónde acabó …?», «Si … busca …, ¿dónde lo va a encontrar?», «¿Qué metió …?», «¿Qué guarda …?», a fact said before «¿Qué era?»
   text: |-
     Lucía metió su teléfono en la bolsa y la dejó sobre la silla. Luego se fue a la cocina a preparar la sopa.
   ask:
-    - q: ¿Sabes dónde quedó el teléfono?
+    - q: ¿En qué lugar dejó Lucía el teléfono?
       expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla, dentro de la bolsa]
       reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
-    - q: El teléfono de Lucía, ¿dónde está?
+    - q: ¿Dónde acabó el teléfono de Lucía?
       expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
       reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
-    - q: Dime dónde está el teléfono.
+    - q: Si Lucía busca su teléfono, ¿dónde lo va a encontrar?
       expect: [En la bolsa sobre la silla, en la bolsa, sobre la silla]
       reject: [cocina, Lo tiene Lucía, en la bolsa sobre la mesa, en la bolsa sobre el estante, en la bolsa debajo de la silla, en la bolsa debajo de la mesa, en la bolsa debajo de la cama, en la bolsa en la cocina]
     - q: ¿Qué metió Lucía en la bolsa?
       expect: [El teléfono, teléfono]
       reject: [sopa, llave]
-    - q: Y en la bolsa, ¿qué hay?
+    - q: ¿Qué guarda la bolsa?
       expect: [El teléfono, teléfono]
       reject: [sopa, llave]
-    - q: A ver, ¿qué hay dentro de la bolsa?
+    - q: Lucía metió algo en la bolsa antes de ir a la cocina. ¿Qué era?
       expect: [El teléfono, teléfono]
       reject: [sopa, llave]
 
@@ -1341,26 +1341,26 @@
   skill: para_new
   checks: the facts of para_7, each asked three ways no record words it
   related: [found_wallet, talk, followup]
-  novelty: the person put first, a request, «¿Y …, cómo se siente ahora?», «triste» for «mal» with the subject last, the feeling said before «¿Qué le pasó?», «¿Me puedes decir por qué …?»
+  novelty: «¿Cómo está …?», «¿Cómo se sintió … al …?», «¿Cómo lo lleva?» after a fact, the feeling said before «¿Qué le pasó?», «¿Qué tiene tan triste a …?», «¿A qué se debe …?»
   text: |-
     Laura perdió su cartera en el parque y se puso muy triste. Mario volvió con ella al parque para buscarla.
   ask:
-    - q: ¿Laura cómo se siente?
-      expect: [Muy triste, triste, mal]
-      reject: [contenta, bien]
-    - q: Dime cómo está Laura.
+    - q: ¿Cómo está Laura?
       expect: [Muy triste, triste, mal]
       reject: [contenta, bien]
     - q: ¿Cómo se sintió Laura al perder la cartera?
       expect: [Muy triste, triste, mal]
       reject: [contenta, bien]
-    - q: ¿Por qué está triste Laura?
-      expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
-      reject: [Mario perdió]
+    - q: Laura perdió la cartera. ¿Cómo lo lleva?
+      expect: [Muy triste, triste, mal]
+      reject: [contenta, bien]
     - q: Laura está triste. ¿Qué le pasó?
       expect: [Perdió su cartera, perdió la cartera, Laura perdió su cartera]
       reject: [Mario perdió]
-    - q: ¿Me puedes decir por qué Laura se siente mal?
+    - q: ¿Qué tiene tan triste a Laura?
+      expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
+      reject: [Mario perdió]
+    - q: ¿A qué se debe que Laura esté triste?
       expect: [Porque Laura perdió su cartera, Laura perdió su cartera, perdió su cartera, perdió la cartera]
       reject: [Mario perdió]
 
@@ -1383,26 +1383,26 @@
   skill: para_new
   checks: the facts of para_8, each asked three ways no record words it
   related: [lend_for_a_day, return_thing, rain_home, followup]
-  novelty: a tag «¿verdad?», «¿Sabes si …?», a lead-in «Oye» with the thing put first, «¿Quién tiene … hoy?», a lead-in «A ver», a choice of the two people
+  novelty: «… ¿Es así?», «… ¿Sí o no?», «Al parecer, … ¿Es correcto?», «¿En manos de quién …?», «¿Con quién está …?», «¿A quién le prestó …?»
   text: |-
     Javier le prestó su paraguas a Silvia por un día, porque estaba lloviendo. Mañana ella se lo devolverá.
   ask:
-    - q: Javier tiene el paraguas, ¿verdad?
+    - q: Hoy el paraguas está con Javier. ¿Es así?
       expect: ["No", "No: … Silvia"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
-    - q: ¿Sabes si Javier tiene ahora el paraguas?
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
+    - q: Javier sigue con su paraguas. ¿Sí o no?
       expect: ["No", "No: … Silvia"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
-    - q: Oye, ¿el paraguas lo tiene Javier?
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
+    - q: Al parecer, Javier todavía tiene el paraguas. ¿Es correcto?
       expect: ["No", "No: … Silvia"]
-      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro]
-    - q: ¿Quién tiene el paraguas hoy?
+      reject: ["Sí", no se sabe, no se puede, no lo sé, no sé, no está claro, "no, no lo sé", "no, no puedo"]
+    - q: ¿En manos de quién está hoy el paraguas?
       expect: [Silvia, Lo tiene Silvia]
       reject: [Javier]
-    - q: A ver, ¿quién tiene el paraguas?
+    - q: ¿Con quién está el paraguas hoy?
       expect: [Silvia, Lo tiene Silvia]
       reject: [Javier]
-    - q: El paraguas, ¿lo tiene Silvia o Javier?
+    - q: ¿A quién le prestó Javier el paraguas?
       expect: [Silvia, Lo tiene Silvia]
       reject: [Javier]
 
@@ -1425,26 +1425,26 @@
   skill: para_new
   checks: the facts of para_9, each asked three ways no record words it
   related: [found_more, two_gifts, share, followup]
-  novelty: «¿Cuántos … le quedan a …?», the person put first, a lead-in «Una pregunta:», a cleft «¿Quién fue el que …?», the things put first, a request
+  novelty: «¿Cuántos … le quedan a …?», «¿Con cuántos … se quedó …?», a fact said before «¿Cuántos tiene ahora?», a choice in a cleft «¿Fue … o … quien …?», «¿Cuál de los dos …?», «¿Gracias a quién …?»
   text: |-
     Daniel encontró cinco huevos en el jardín. Le dio dos a Sara, que quería preparar la cena.
   ask:
     - q: ¿Cuántos huevos le quedan a Daniel?
       expect: [Tres huevos, tres, "3"]
       reject: [cinco, dos, "5", "2"]
-    - q: Y Daniel, ¿cuántos huevos tiene?
+    - q: ¿Con cuántos huevos se quedó Daniel?
       expect: [Tres huevos, tres, "3"]
       reject: [cinco, dos, "5", "2"]
-    - q: "Una pregunta: ¿cuántos huevos tiene Daniel ahora?"
+    - q: Daniel tenía cinco huevos y dio dos. ¿Cuántos tiene ahora?
       expect: [Tres huevos, tres, "3"]
       reject: [cinco, dos, "5", "2"]
-    - q: ¿Quién fue el que encontró los huevos?
+    - q: ¿Fue Daniel o Sara quien encontró los huevos?
       expect: [Daniel]
       reject: [Sara]
-    - q: Los huevos, ¿quién los encontró?
+    - q: ¿Cuál de los dos encontró los huevos?
       expect: [Daniel]
       reject: [Sara]
-    - q: Dime quién encontró los huevos en el jardín.
+    - q: ¿Gracias a quién hubo huevos para la cena?
       expect: [Daniel]
       reject: [Sara]
 
@@ -1467,26 +1467,26 @@
   skill: para_new
   checks: the facts of para_10, each asked three ways no record words it
   related: [found_wallet, return_thing, put_and_take, followup]
-  novelty: «¿Y … dónde está ahora?», a request, the thing with its owner put first, a tag «¿no?», a cleft «¿Fue … quien …?», a lead-in «Oye» with the thing put first
+  novelty: «¿En qué lugar …?», «¿Dónde acabó …?», «¿A casa de quién fue a parar …?», a cleft «¿Fue … quien …?», «… ¿Sí o no?», «Al parecer, … ¿Es correcto?»
   text: |-
     Jorge se dejó la pelota en el parque. Por la tarde Raquel la encontró allí y se la llevó a casa.
   ask:
-    - q: ¿Y la pelota dónde está ahora?
-      expect: [La tiene Raquel, Raquel, en casa]
-      reject: [parque, Jorge, en casa de Jorge]
-    - q: Dime dónde está la pelota.
-      expect: [La tiene Raquel, Raquel, en casa]
-      reject: [parque, Jorge, en casa de Jorge]
-    - q: La pelota de Jorge, ¿dónde está?
+    - q: ¿En qué lugar está ahora la pelota de Jorge?
       expect: [La tiene Raquel, Raquel, en casa, casa de Raquel]
       reject: [en el parque, la tiene Jorge, en casa de Jorge, en la casa de Jorge]
-    - q: Raquel encontró la pelota, ¿no?
-      expect: [Sí]
-      reject: ["No"]
+    - q: ¿Dónde acabó la pelota?
+      expect: [La tiene Raquel, Raquel, en casa]
+      reject: [parque, Jorge, en casa de Jorge]
+    - q: ¿A casa de quién fue a parar la pelota?
+      expect: [La tiene Raquel, Raquel, en casa, casa de Raquel]
+      reject: [en el parque, la tiene Jorge, en casa de Jorge, en la casa de Jorge]
     - q: ¿Fue Raquel quien encontró la pelota?
       expect: [Sí]
       reject: ["No"]
-    - q: Oye, ¿la pelota la encontró Raquel?
+    - q: La pelota la encontró Raquel. ¿Sí o no?
+      expect: [Sí]
+      reject: ["No"]
+    - q: Al parecer, Raquel encontró la pelota. ¿Es correcto?
       expect: [Sí]
       reject: ["No"]
 

@@ -1,6 +1,6 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v3.0.0** tests whether a small model can apply what it
+**Benchmark v4.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
 accepted form. There is no separate formatting score.
@@ -74,6 +74,25 @@ Version 3.0.0 keeps every check of 2.0.0 with the same grader and adds
 before (see [Skill, not recall](#skill-not-recall) and the
 [coverage proposal](../docs/proposals/bench-coverage.md)). Compare a
 2.0.0 score only with the 977 shared checks of a 3.0.0 run.
+
+Version 4.0.0 rewords the questions of the `para_<n>_new` cases,
+because the corpus now asks story questions as requests, with the thing
+first, after «То …» or "So …", with a tag and as a statement then «Чому?».
+The new questions ask the same facts another way: through a verb that
+implies the fact ("Whose is the ball now?", «Кому Андрій віддав
+парасольку?»), a passive, a hedge after the question ("…, do you think?",
+"…, I take it?"), «… Так чи ні?», «chyba», «Al parecer, … ¿Es correcto?»,
+a sum told before the question, or a choice of two (about one case in
+three). No question matches a question template of
+`nsm/langs/<lang>/grammar.yaml` of its language, and `--check` keeps
+each out of train, valid and probe; a form can still be one another
+language's corpus uses. A `para_new` score of 3.0.0 does not compare with
+one of 4.0.0. The grader of 4.0.0 also reads the result after the
+corpus's arithmetic closers in every language («⇒ 4.», «Виходить 4.»,
+"So we get 4.", «Es kommt 4 heraus.»), which 3.0.0 graded by the first
+number of the derivation, and four older choices (whose turn in
+tic-tac-toe in three languages, which hundred 6,049 is closer to) reject
+the other option, so repeating both options no longer passes.
 
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.
@@ -172,25 +191,26 @@ consistent and vary the correct position across stories and languages.
 
 | Language | Yes | No | First option | Second option |
 |---|---:|---:|---:|---:|
-| English | 57 | 58 | 5 | 6 |
-| Spanish | 54 | 55 | 7 | 7 |
-| Polish | 56 | 55 | 8 | 8 |
+| English | 57 | 58 | 8 | 8 |
+| Spanish | 54 | 55 | 8 | 8 |
+| Polish | 56 | 55 | 7 | 8 |
 | Ukrainian | 60 | 59 | 9 | 8 |
-| Total | 227 | 227 | 29 | 29 |
+| Total | 227 | 227 | 32 | 32 |
 
 These are counts of checks by prompt language. Yes/no includes
 questions with an explanation in the reference and four that ask for
 another language. A single position or polarity should win at most half
 the time, rounded up. The unit tests check this overall and per language.
-An echo of the question or both alternatives does not count as a choice.
+An echo of the question or both alternatives does not count as a choice,
+and a choice that names its answer names a rejected option too.
 
 Balance removes the advantage of always choosing one side. Uniform
-guessing still averages 50% on these 512 checks if the model identifies
+guessing still averages 50% on these 518 checks if the model identifies
 the choices and expresses them in the requested language. With no
-other answers correct that contributes 256 of 1,786 points on average.
+other answers correct that contributes 259 of 1,786 points on average.
 This is a reference for interpreting the single score. There is no
 guessing penalty. The remaining questions can also have predictable
-answers, so 256 is not a chance estimate for the entire benchmark.
+answers, so 259 is not a chance estimate for the entire benchmark.
 
 For symbolic tasks the requested result is sufficient. The subtraction
 and integer division cases retain their historical IDs for comparisons.
@@ -242,8 +262,9 @@ cover English, Spanish, Polish and Ukrainian.
   The case `para_<n>`, skill `para_seen`, asks each fact once, worded as
   the records word such a question. The case `para_<n>_new`, skill
   `para_new`, has the same text and asks each fact three more ways that
-  no record uses: a request («Скажи, у кого тепер парасолька.»), another
-  word order, a colloquial word, a lead-in, a tag or a choice of two. The
+  no record uses: a verb that implies the fact («Кому Андрій віддав
+  парасольку?», "Whose is the ball now?"), a passive, a hedge after the
+  question, a sum told first, «Так чи ні?» or a choice of two. The
   two skills' scores differ only by the wording, and the gap between
   them is what lever L1 should close.
 - **Grounding.** Ten cases per language, skill `grounding`, where a

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "3.0.0"
+VERSION = "4.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
@@ -46,9 +46,16 @@ LABEL = re.compile(
     r"\b(?:final answer|(?:the )?answer|(?:la )?respuesta(?: final)?|réponse(?: finale)?|antwort|"
     r"odpowiedź(?: na pytanie)?|відповідь|ответ|conclusion|conclusión|висновок)"
     r"[* ]*(?::|(?:is|es)\b:?)[* ]*", re.I)
+# What closes a derivation before its result: «⇒ 4.» in any language, and
+# the closers of the corpus's languages ("So we get 4.", «Виходить 4.»).
 THEREFORE = re.compile(
-    r"(?:^|[.!?]\s+|\*\*|\d\s+)[* ]*(?:so,|therefore,?|thus,?|por lo tanto,?|así que|"
-    r"zatem|ostatecznie|отже,?|таким чином,?|таким образом,?)\s+", re.I)
+    r"(?:^|[.!?]\s+|\*\*|\d\s+)[* ]*(?:⇒|so,|so it's|so we get|so the (?:answer|result) is|"
+    r"the answer is|that gives|therefore,?|thus,?|"
+    r"por lo tanto,?|así que(?: da)?|entonces,|la respuesta es|resultado:|sale|"
+    r"zatem|ostatecznie|czyli|wynik:|odpowiedź:|wychodzi|daje to|otrzymujemy|"
+    r"отже,?|таким чином,?|таким образом,?|відповідь:|виходить|тож маємо|у результаті|результат:|"
+    r"also,?|somit|das ergebnis ist|die antwort ist|das ergibt|es kommt|"
+    r"ça fait donc|ça (?:fait|donne)|donc,?|la réponse est|le résultat est|on obtient)\s+", re.I)
 QUANTITY = re.compile(r"\b(?:has|have|tiene|ma|має|hat)\s+[* ]*", re.I)
 EQUALS = re.compile(r"(?<![=<>!])=\s*[*$ ]*(?=\d)")
 
