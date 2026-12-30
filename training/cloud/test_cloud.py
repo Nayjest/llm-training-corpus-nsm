@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 from training.cloud import config as cloud_config
+from training.common import REPO
 from training.cloud.control import onstart
 from training.cloud.ship import Ssh, endpoints, package
 
@@ -810,3 +811,28 @@ class Machine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRegistered(unittest.TestCase):
+    """A launch file's `prereg:` (experiments/prereg.py): `up` rents only while it checks."""
+
+    def test_a_launch_without_a_plan_may_rent(self):
+        from training.cloud.__main__ import registered
+        self.assertEqual(registered({"prereg": ""}), (True, ""))
+
+    def test_a_sealed_plan_lets_it_rent_and_a_changed_one_does_not(self):
+        from experiments import prereg
+        from training.cloud.__main__ import registered
+        with tempfile.TemporaryDirectory(dir=REPO / "experiments") as tmp:
+            path = Path(tmp) / "PREREG.md"
+            path.write_text("# A plan\n", encoding="utf-8")
+            rel = path.relative_to(REPO).as_posix()
+            self.assertFalse(registered({"prereg": rel})[0])
+            prereg.seal(path)
+            self.assertTrue(registered({"prereg": rel})[0])
+            path.write_text(path.read_text(encoding="utf-8") + "more\n", encoding="utf-8")
+            self.assertFalse(registered({"prereg": rel})[0])
+
+    def test_a_missing_plan_stops_it(self):
+        from training.cloud.__main__ import registered
+        self.assertFalse(registered({"prereg": "experiments/no-such/PREREG.md"})[0])
