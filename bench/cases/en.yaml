@@ -3386,3 +3386,485 @@
       expect: ["yes"]
     - q: Did Kate give Paul all her apples?
       expect: ["no"]
+
+# Tables: the opening as a Markdown table, as `forms.table` writes it,
+# and the same facts told as prose (`table_prose`), with the same
+# questions. Train's tables have two columns and two or three rows; the
+# `beyond` cases have more rows or a third column.
+
+- id: table_who_what
+  skill: table
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: who has what, read from a table, and one change the text after it makes
+  related: [trade, gift_more]
+  novelty: three rows, names and things no table of train holds together
+  text: |-
+    At the beginning:
+    | Who | What |
+    |---|---|
+    | Kate | Red cup |
+    | Paul | Blue plum |
+    | Anna | Book |
+    Anna gave the book to Paul.
+  ask:
+    - q: Who has the cup?
+      expect: [Kate]
+      reject: [Paul, Anna]
+    - q: Who has the book?
+      expect: [Paul]
+      reject: [Anna, Kate]
+    - q: Did Anna have the book at first?
+      expect: ["yes"]
+    - q: Does Anna have the book now?
+      expect: ["no"]
+    - q: What color is the plum?
+      expect: [blue]
+      reject: [red]
+
+- id: table_who_what_prose
+  skill: table_prose
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [trade, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Kate had a red cup, Paul had a blue plum, and Anna had a book. Anna gave the book to Paul.
+  ask:
+    - q: Who has the cup?
+      expect: [Kate]
+      reject: [Paul, Anna]
+    - q: Who has the book?
+      expect: [Paul]
+      reject: [Anna, Kate]
+    - q: Did Anna have the book at first?
+      expect: ["yes"]
+    - q: Does Anna have the book now?
+      expect: ["no"]
+    - q: What color is the plum?
+      expect: [blue]
+      reject: [red]
+
+- id: table_what_where
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: what lies where, read from a table, and a thing the text moves
+  related: [room, on_and_under]
+  novelty: three rows, things and places no table of train holds together
+  text: |-
+    At the beginning:
+    | What | Where |
+    |---|---|
+    | Key | Under the bed |
+    | Umbrella | On the shelf |
+    | Basket | On the table |
+    Paul moved the key into the basket.
+  ask:
+    - q: Where is the umbrella?
+      expect: [on the shelf]
+      reject: [under the bed, on the table]
+    - q: Where is the key?
+      expect: [in the basket]
+      reject: [under the bed]
+    - q: What is on the shelf?
+      expect: [umbrella]
+      reject: [key, basket]
+    - q: Is the key under the bed?
+      expect: ["no"]
+    - q: Is the basket on the table?
+      expect: ["yes"]
+
+- id: table_what_where_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    The key was under the bed, the umbrella was on the shelf, and the basket was on the table. Paul moved the key into the basket.
+  ask:
+    - q: Where is the umbrella?
+      expect: [on the shelf]
+      reject: [under the bed, on the table]
+    - q: Where is the key?
+      expect: [in the basket]
+      reject: [under the bed]
+    - q: What is on the shelf?
+      expect: [umbrella]
+      reject: [key, basket]
+    - q: Is the key under the bed?
+      expect: ["no"]
+    - q: Is the basket on the table?
+      expect: ["yes"]
+
+- id: table_four_rows
+  skill: table
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: how many each has, from four rows of a table, after a gift the text tells
+  related: [compare, gift_more]
+  novelty: four rows of numbers; train's tables have at most three
+  text: |-
+    At the beginning:
+    | Who | What |
+    |---|---|
+    | Kate | Three pears |
+    | Paul | Seven pears |
+    | Anna | Five pears |
+    | Tom | Two pears |
+    Anna gave Tom four pears.
+  ask:
+    - q: How many pears does Paul have?
+      expect: [seven, "7"]
+      reject: [three, five, two]
+    - q: How many pears does Tom have?
+      expect: [six, "6"]
+      reject: [two, four]
+    - q: Who has more pears, Kate or Anna?
+      expect: [Kate]
+      reject: [Anna]
+    - q: Who has more pears, Tom or Paul?
+      expect: [Paul]
+      reject: [Tom]
+
+- id: table_four_rows_prose
+  skill: table_prose
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [compare, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Kate had three pears, Paul seven, Anna five and Tom two. Anna gave Tom four pears.
+  ask:
+    - q: How many pears does Paul have?
+      expect: [seven, "7"]
+      reject: [three, five, two]
+    - q: How many pears does Tom have?
+      expect: [six, "6"]
+      reject: [two, four]
+    - q: Who has more pears, Kate or Anna?
+      expect: [Kate]
+      reject: [Anna]
+    - q: Who has more pears, Tom or Paul?
+      expect: [Paul]
+      reject: [Tom]
+
+- id: table_three_columns
+  skill: table
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: a row read across three columns, who has a thing and where it lies
+  related: [room, trade]
+  novelty: a third column; train's tables have two
+  text: |-
+    At the beginning:
+    | Who | What | Where |
+    |---|---|---|
+    | Kate | Cup | On the table |
+    | Paul | Phone | In the bag |
+    | Anna | Key | Under the chair |
+  ask:
+    - q: Where is the phone?
+      expect: [in the bag]
+      reject: [on the table, under the chair]
+    - q: Who has the key?
+      expect: [Anna]
+      reject: [Kate, Paul]
+    - q: What is on the table?
+      expect: [cup]
+      reject: [phone, key]
+    - q: Is the key in the bag?
+      expect: ["no"]
+    - q: Does Paul have the phone?
+      expect: ["yes"]
+
+- id: table_three_columns_prose
+  skill: table_prose
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, trade]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Kate had a cup, and it was on the table. Paul had a phone in the bag, and Anna had a key under the chair.
+  ask:
+    - q: Where is the phone?
+      expect: [in the bag]
+      reject: [on the table, under the chair]
+    - q: Who has the key?
+      expect: [Anna]
+      reject: [Kate, Paul]
+    - q: What is on the table?
+      expect: [cup]
+      reject: [phone, key]
+    - q: Is the key in the bag?
+      expect: ["no"]
+    - q: Does Paul have the phone?
+      expect: ["yes"]
+
+- id: table_six_rows
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the first and the last of six rows, and rows between them
+  related: [room, on_and_under]
+  novelty: six rows; train's tables have at most three
+  text: |-
+    At the beginning:
+    | What | Where |
+    |---|---|
+    | Cup | On the table |
+    | Book | On the bed |
+    | Pencil | In the box |
+    | Apple | In the basket |
+    | Phone | On the chair |
+    | Key | Under the bed |
+  ask:
+    - q: Where is the key?
+      expect: [under the bed]
+      reject: [on the bed, on the table]
+    - q: Where is the cup?
+      expect: [on the table]
+      reject: [under the bed, on the bed]
+    - q: What is in the basket?
+      expect: [apple]
+      reject: [pencil, phone]
+    - q: Is the phone on the chair?
+      expect: ["yes"]
+    - q: Is the pencil on the bed?
+      expect: ["no"]
+
+- id: table_six_rows_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in two sentences
+  text: |-
+    The cup was on the table, the book on the bed and the pencil in the box. The apple was in the basket, the phone on the chair and the key under the bed.
+  ask:
+    - q: Where is the key?
+      expect: [under the bed]
+      reject: [on the bed, on the table]
+    - q: Where is the cup?
+      expect: [on the table]
+      reject: [under the bed, on the bed]
+    - q: What is in the basket?
+      expect: [apple]
+      reject: [pencil, phone]
+    - q: Is the phone on the chair?
+      expect: ["yes"]
+    - q: Is the pencil on the bed?
+      expect: ["no"]
+
+# JSON and YAML: the rows of three table cases in another layout, with
+# the same text after them and the same questions; the `_prose` twins
+# of those cases are the control for these too.
+
+- id: json_who_what
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as JSON
+  related: [trade, gift_more]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    At the beginning:
+    [
+      {"who": "Kate", "what": "Red cup"},
+      {"who": "Paul", "what": "Blue plum"},
+      {"who": "Anna", "what": "Book"}
+    ]
+    Anna gave the book to Paul.
+  ask:
+    - q: "Who has the cup?"
+      expect: ["Kate"]
+      reject: ["Paul", "Anna"]
+    - q: "Who has the book?"
+      expect: ["Paul"]
+      reject: ["Anna", "Kate"]
+    - q: "Did Anna have the book at first?"
+      expect: ["yes"]
+    - q: "Does Anna have the book now?"
+      expect: ["no"]
+    - q: "What color is the plum?"
+      expect: ["blue"]
+      reject: ["red"]
+
+- id: json_what_where
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as JSON
+  related: [room, on_and_under]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    At the beginning:
+    [
+      {"what": "Key", "where": "Under the bed"},
+      {"what": "Umbrella", "where": "On the shelf"},
+      {"what": "Basket", "where": "On the table"}
+    ]
+    Paul moved the key into the basket.
+  ask:
+    - q: "Where is the umbrella?"
+      expect: ["on the shelf"]
+      reject: ["under the bed", "on the table"]
+    - q: "Where is the key?"
+      expect: ["in the basket"]
+      reject: ["under the bed"]
+    - q: "What is on the shelf?"
+      expect: ["umbrella"]
+      reject: ["key", "basket"]
+    - q: "Is the key under the bed?"
+      expect: ["no"]
+    - q: "Is the basket on the table?"
+      expect: ["yes"]
+
+- id: json_three_columns
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as JSON
+  related: [room, trade]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    At the beginning:
+    [
+      {"who": "Kate", "what": "Cup", "where": "On the table"},
+      {"who": "Paul", "what": "Phone", "where": "In the bag"},
+      {"who": "Anna", "what": "Key", "where": "Under the chair"}
+    ]
+  ask:
+    - q: "Where is the phone?"
+      expect: ["in the bag"]
+      reject: ["on the table", "under the chair"]
+    - q: "Who has the key?"
+      expect: ["Anna"]
+      reject: ["Kate", "Paul"]
+    - q: "What is on the table?"
+      expect: ["cup"]
+      reject: ["phone", "key"]
+    - q: "Is the key in the bag?"
+      expect: ["no"]
+    - q: "Does Paul have the phone?"
+      expect: ["yes"]
+
+- id: yaml_who_what
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as YAML
+  related: [trade, gift_more]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    At the beginning:
+    - who: Kate
+      what: Red cup
+    - who: Paul
+      what: Blue plum
+    - who: Anna
+      what: Book
+    Anna gave the book to Paul.
+  ask:
+    - q: "Who has the cup?"
+      expect: ["Kate"]
+      reject: ["Paul", "Anna"]
+    - q: "Who has the book?"
+      expect: ["Paul"]
+      reject: ["Anna", "Kate"]
+    - q: "Did Anna have the book at first?"
+      expect: ["yes"]
+    - q: "Does Anna have the book now?"
+      expect: ["no"]
+    - q: "What color is the plum?"
+      expect: ["blue"]
+      reject: ["red"]
+
+- id: yaml_what_where
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as YAML
+  related: [room, on_and_under]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    At the beginning:
+    - what: Key
+      where: Under the bed
+    - what: Umbrella
+      where: On the shelf
+    - what: Basket
+      where: On the table
+    Paul moved the key into the basket.
+  ask:
+    - q: "Where is the umbrella?"
+      expect: ["on the shelf"]
+      reject: ["under the bed", "on the table"]
+    - q: "Where is the key?"
+      expect: ["in the basket"]
+      reject: ["under the bed"]
+    - q: "What is on the shelf?"
+      expect: ["umbrella"]
+      reject: ["key", "basket"]
+    - q: "Is the key under the bed?"
+      expect: ["no"]
+    - q: "Is the basket on the table?"
+      expect: ["yes"]
+
+- id: yaml_three_columns
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as YAML
+  related: [room, trade]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    At the beginning:
+    - who: Kate
+      what: Cup
+      where: On the table
+    - who: Paul
+      what: Phone
+      where: In the bag
+    - who: Anna
+      what: Key
+      where: Under the chair
+  ask:
+    - q: "Where is the phone?"
+      expect: ["in the bag"]
+      reject: ["on the table", "under the chair"]
+    - q: "Who has the key?"
+      expect: ["Anna"]
+      reject: ["Kate", "Paul"]
+    - q: "What is on the table?"
+      expect: ["cup"]
+      reject: ["phone", "key"]
+    - q: "Is the key in the bag?"
+      expect: ["no"]
+    - q: "Does Paul have the phone?"
+      expect: ["yes"]

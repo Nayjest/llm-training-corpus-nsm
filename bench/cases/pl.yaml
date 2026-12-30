@@ -3299,3 +3299,487 @@
     - q: Czy Katarzyna dała Piotrowi wszystkie swoje jabłka?
       expect: ["Nie"]
       reject: ["Tak", nie wiadomo, nie wiem]
+
+
+# Tables: the opening as a Markdown table, as `forms.table` writes it,
+# and the same facts told as prose (`table_prose`), with the same
+# questions. Train's tables have two columns and two or three rows; the
+# `beyond` cases have more rows or a third column.
+
+
+- id: table_who_what
+  skill: table
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: who has what, read from a table, and one change the text after it makes
+  related: [trade, gift_more]
+  novelty: three rows, names and things no table of train holds together
+  text: |-
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Helena | Czerwony kubek |
+    | Marek | Niebieska śliwka |
+    | Iwona | Książka |
+    Iwona dała książkę Markowi.
+  ask:
+    - q: "Kto ma kubek?"
+      expect: ["Helena"]
+      reject: ["Marek", "Iwona"]
+    - q: "Kto ma książkę?"
+      expect: ["Marek"]
+      reject: ["Iwona", "Helena"]
+    - q: "To prawda, że na początku Iwona miała książkę?"
+      expect: ["tak"]
+    - q: "Czy Iwona ma teraz książkę?"
+      expect: ["nie"]
+    - q: "Jakiego koloru jest śliwka?"
+      expect: ["niebieska", "niebieskiego"]
+      reject: ["czerwona"]
+
+- id: table_who_what_prose
+  skill: table_prose
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [trade, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Helena miała czerwony kubek, Marek niebieską śliwkę, a Iwona książkę. Iwona dała książkę Markowi.
+  ask:
+    - q: "Kto ma kubek?"
+      expect: ["Helena"]
+      reject: ["Marek", "Iwona"]
+    - q: "Kto ma książkę?"
+      expect: ["Marek"]
+      reject: ["Iwona", "Helena"]
+    - q: "To prawda, że na początku Iwona miała książkę?"
+      expect: ["tak"]
+    - q: "Czy Iwona ma teraz książkę?"
+      expect: ["nie"]
+    - q: "Jakiego koloru jest śliwka?"
+      expect: ["niebieska", "niebieskiego"]
+      reject: ["czerwona"]
+
+- id: table_what_where
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: what lies where, read from a table, and a thing the text moves
+  related: [room, on_and_under]
+  novelty: three rows, things and places no table of train holds together
+  text: |-
+    Na początku:
+    | Co | Gdzie |
+    |---|---|
+    | Klucz | Pod łóżkiem |
+    | Parasol | Na półce |
+    | Koszyk | Na stole |
+    Marek przełożył klucz do koszyka.
+  ask:
+    - q: "Gdzie jest parasol?"
+      expect: ["na półce"]
+      reject: ["pod łóżkiem", "na stole"]
+    - q: "Gdzie jest klucz?"
+      expect: ["w koszyku"]
+      reject: ["pod łóżkiem"]
+    - q: "Co jest na półce?"
+      expect: ["parasol"]
+      reject: ["klucz", "koszyk"]
+    - q: "Czy klucz leży pod łóżkiem?"
+      expect: ["nie"]
+    - q: "Czy koszyk stoi na stole?"
+      expect: ["tak"]
+
+- id: table_what_where_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Klucz leżał pod łóżkiem, parasol na półce, a koszyk stał na stole. Marek przełożył klucz do koszyka.
+  ask:
+    - q: "Gdzie jest parasol?"
+      expect: ["na półce"]
+      reject: ["pod łóżkiem", "na stole"]
+    - q: "Gdzie jest klucz?"
+      expect: ["w koszyku"]
+      reject: ["pod łóżkiem"]
+    - q: "Co jest na półce?"
+      expect: ["parasol"]
+      reject: ["klucz", "koszyk"]
+    - q: "Czy klucz leży pod łóżkiem?"
+      expect: ["nie"]
+    - q: "Czy koszyk stoi na stole?"
+      expect: ["tak"]
+
+- id: table_four_rows
+  skill: table
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: how many each has, from four rows of a table, after a gift the text tells
+  related: [compare, gift_more]
+  novelty: four rows of numbers; train's tables have at most three
+  text: |-
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Helena | Trzy gruszki |
+    | Marek | Siedem gruszek |
+    | Iwona | Pięć gruszek |
+    | Adam | Dwie gruszki |
+    Iwona dała Adamowi cztery gruszki.
+  ask:
+    - q: "Ile gruszek ma Marek?"
+      expect: ["siedem", "7"]
+      reject: ["trzy", "pięć", "dwie"]
+    - q: "Ile gruszek ma Adam?"
+      expect: ["sześć", "6"]
+      reject: ["dwie", "cztery"]
+    - q: "Kto ma więcej gruszek: Helena czy Iwona?"
+      expect: ["Helena"]
+      reject: ["Iwona"]
+    - q: "Kto ma więcej gruszek: Adam czy Marek?"
+      expect: ["Marek"]
+      reject: ["Adam"]
+
+- id: table_four_rows_prose
+  skill: table_prose
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [compare, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Helena miała trzy gruszki, Marek siedem, Iwona pięć, a Adam dwie. Iwona dała Adamowi cztery gruszki.
+  ask:
+    - q: "Ile gruszek ma Marek?"
+      expect: ["siedem", "7"]
+      reject: ["trzy", "pięć", "dwie"]
+    - q: "Ile gruszek ma Adam?"
+      expect: ["sześć", "6"]
+      reject: ["dwie", "cztery"]
+    - q: "Kto ma więcej gruszek: Helena czy Iwona?"
+      expect: ["Helena"]
+      reject: ["Iwona"]
+    - q: "Kto ma więcej gruszek: Adam czy Marek?"
+      expect: ["Marek"]
+      reject: ["Adam"]
+
+- id: table_three_columns
+  skill: table
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: a row read across three columns, who has a thing and where it lies
+  related: [room, trade]
+  novelty: a third column; train's tables have two
+  text: |-
+    Na początku:
+    | Kto | Co | Gdzie |
+    |---|---|---|
+    | Helena | Kubek | Na stole |
+    | Marek | Telefon | W torbie |
+    | Iwona | Klucz | Pod krzesłem |
+  ask:
+    - q: "Gdzie jest telefon?"
+      expect: ["w torbie"]
+      reject: ["na stole", "pod krzesłem"]
+    - q: "Kto ma klucz?"
+      expect: ["Iwona"]
+      reject: ["Helena", "Marek"]
+    - q: "Co jest na stole?"
+      expect: ["kubek"]
+      reject: ["telefon", "klucz"]
+    - q: "Czy klucz leży w torbie?"
+      expect: ["nie"]
+    - q: "Czy Marek ma telefon?"
+      expect: ["tak"]
+
+- id: table_three_columns_prose
+  skill: table_prose
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, trade]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Helena miała kubek, który stał na stole. Marek miał telefon w torbie, a Iwona klucz pod krzesłem.
+  ask:
+    - q: "Gdzie jest telefon?"
+      expect: ["w torbie"]
+      reject: ["na stole", "pod krzesłem"]
+    - q: "Kto ma klucz?"
+      expect: ["Iwona"]
+      reject: ["Helena", "Marek"]
+    - q: "Co jest na stole?"
+      expect: ["kubek"]
+      reject: ["telefon", "klucz"]
+    - q: "Czy klucz leży w torbie?"
+      expect: ["nie"]
+    - q: "Czy Marek ma telefon?"
+      expect: ["tak"]
+
+- id: table_six_rows
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the first and the last of six rows, and rows between them
+  related: [room, on_and_under]
+  novelty: six rows; train's tables have at most three
+  text: |-
+    Na początku:
+    | Co | Gdzie |
+    |---|---|
+    | Kubek | Na stole |
+    | Książka | Na łóżku |
+    | Ołówek | W pudełku |
+    | Jabłko | W koszyku |
+    | Telefon | Na krześle |
+    | Klucz | Pod łóżkiem |
+  ask:
+    - q: "Gdzie jest klucz?"
+      expect: ["pod łóżkiem"]
+      reject: ["na łóżku", "na stole"]
+    - q: "Gdzie jest kubek?"
+      expect: ["na stole"]
+      reject: ["pod łóżkiem", "na łóżku"]
+    - q: "Co jest w koszyku?"
+      expect: ["jabłko"]
+      reject: ["ołówek", "telefon"]
+    - q: "Czy telefon leży na krześle?"
+      expect: ["tak"]
+    - q: "Czy ołówek leży na łóżku?"
+      expect: ["nie"]
+
+- id: table_six_rows_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Kubek stał na stole, książka leżała na łóżku, a ołówek w pudełku. Jabłko było w koszyku, telefon na krześle, a klucz pod łóżkiem.
+  ask:
+    - q: "Gdzie jest klucz?"
+      expect: ["pod łóżkiem"]
+      reject: ["na łóżku", "na stole"]
+    - q: "Gdzie jest kubek?"
+      expect: ["na stole"]
+      reject: ["pod łóżkiem", "na łóżku"]
+    - q: "Co jest w koszyku?"
+      expect: ["jabłko"]
+      reject: ["ołówek", "telefon"]
+    - q: "Czy telefon leży na krześle?"
+      expect: ["tak"]
+    - q: "Czy ołówek leży na łóżku?"
+      expect: ["nie"]
+
+# JSON and YAML: the rows of three table cases in another layout, with
+# the same text after them and the same questions; the `_prose` twins
+# of those cases are the control for these too.
+
+- id: json_who_what
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as JSON
+  related: [trade, gift_more]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Na początku:
+    [
+      {"kto": "Helena", "co": "Czerwony kubek"},
+      {"kto": "Marek", "co": "Niebieska śliwka"},
+      {"kto": "Iwona", "co": "Książka"}
+    ]
+    Iwona dała książkę Markowi.
+  ask:
+    - q: "Kto ma kubek?"
+      expect: ["Helena"]
+      reject: ["Marek", "Iwona"]
+    - q: "Kto ma książkę?"
+      expect: ["Marek"]
+      reject: ["Iwona", "Helena"]
+    - q: "To prawda, że na początku Iwona miała książkę?"
+      expect: ["tak"]
+    - q: "Czy Iwona ma teraz książkę?"
+      expect: ["nie"]
+    - q: "Jakiego koloru jest śliwka?"
+      expect: ["niebieska", "niebieskiego"]
+      reject: ["czerwona"]
+
+- id: json_what_where
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as JSON
+  related: [room, on_and_under]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Na początku:
+    [
+      {"co": "Klucz", "gdzie": "Pod łóżkiem"},
+      {"co": "Parasol", "gdzie": "Na półce"},
+      {"co": "Koszyk", "gdzie": "Na stole"}
+    ]
+    Marek przełożył klucz do koszyka.
+  ask:
+    - q: "Gdzie jest parasol?"
+      expect: ["na półce"]
+      reject: ["pod łóżkiem", "na stole"]
+    - q: "Gdzie jest klucz?"
+      expect: ["w koszyku"]
+      reject: ["pod łóżkiem"]
+    - q: "Co jest na półce?"
+      expect: ["parasol"]
+      reject: ["klucz", "koszyk"]
+    - q: "Czy klucz leży pod łóżkiem?"
+      expect: ["nie"]
+    - q: "Czy koszyk stoi na stole?"
+      expect: ["tak"]
+
+- id: json_three_columns
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as JSON
+  related: [room, trade]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Na początku:
+    [
+      {"kto": "Helena", "co": "Kubek", "gdzie": "Na stole"},
+      {"kto": "Marek", "co": "Telefon", "gdzie": "W torbie"},
+      {"kto": "Iwona", "co": "Klucz", "gdzie": "Pod krzesłem"}
+    ]
+  ask:
+    - q: "Gdzie jest telefon?"
+      expect: ["w torbie"]
+      reject: ["na stole", "pod krzesłem"]
+    - q: "Kto ma klucz?"
+      expect: ["Iwona"]
+      reject: ["Helena", "Marek"]
+    - q: "Co jest na stole?"
+      expect: ["kubek"]
+      reject: ["telefon", "klucz"]
+    - q: "Czy klucz leży w torbie?"
+      expect: ["nie"]
+    - q: "Czy Marek ma telefon?"
+      expect: ["tak"]
+
+- id: yaml_who_what
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as YAML
+  related: [trade, gift_more]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Na początku:
+    - kto: Helena
+      co: Czerwony kubek
+    - kto: Marek
+      co: Niebieska śliwka
+    - kto: Iwona
+      co: Książka
+    Iwona dała książkę Markowi.
+  ask:
+    - q: "Kto ma kubek?"
+      expect: ["Helena"]
+      reject: ["Marek", "Iwona"]
+    - q: "Kto ma książkę?"
+      expect: ["Marek"]
+      reject: ["Iwona", "Helena"]
+    - q: "To prawda, że na początku Iwona miała książkę?"
+      expect: ["tak"]
+    - q: "Czy Iwona ma teraz książkę?"
+      expect: ["nie"]
+    - q: "Jakiego koloru jest śliwka?"
+      expect: ["niebieska", "niebieskiego"]
+      reject: ["czerwona"]
+
+- id: yaml_what_where
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as YAML
+  related: [room, on_and_under]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Na początku:
+    - co: Klucz
+      gdzie: Pod łóżkiem
+    - co: Parasol
+      gdzie: Na półce
+    - co: Koszyk
+      gdzie: Na stole
+    Marek przełożył klucz do koszyka.
+  ask:
+    - q: "Gdzie jest parasol?"
+      expect: ["na półce"]
+      reject: ["pod łóżkiem", "na stole"]
+    - q: "Gdzie jest klucz?"
+      expect: ["w koszyku"]
+      reject: ["pod łóżkiem"]
+    - q: "Co jest na półce?"
+      expect: ["parasol"]
+      reject: ["klucz", "koszyk"]
+    - q: "Czy klucz leży pod łóżkiem?"
+      expect: ["nie"]
+    - q: "Czy koszyk stoi na stole?"
+      expect: ["tak"]
+
+- id: yaml_three_columns
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as YAML
+  related: [room, trade]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Na początku:
+    - kto: Helena
+      co: Kubek
+      gdzie: Na stole
+    - kto: Marek
+      co: Telefon
+      gdzie: W torbie
+    - kto: Iwona
+      co: Klucz
+      gdzie: Pod krzesłem
+  ask:
+    - q: "Gdzie jest telefon?"
+      expect: ["w torbie"]
+      reject: ["na stole", "pod krzesłem"]
+    - q: "Kto ma klucz?"
+      expect: ["Iwona"]
+      reject: ["Helena", "Marek"]
+    - q: "Co jest na stole?"
+      expect: ["kubek"]
+      reject: ["telefon", "klucz"]
+    - q: "Czy klucz leży w torbie?"
+      expect: ["nie"]
+    - q: "Czy Marek ma telefon?"
+      expect: ["tak"]

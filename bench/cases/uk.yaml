@@ -3269,3 +3269,487 @@
     - q: Скажи ще щось зі словом «дати».
       expect: [дала, дав, дали, дати, дам, дасть]
       reject: [Оля дала Тарасові книжку]
+
+
+# Tables: the opening as a Markdown table, as `forms.table` writes it,
+# and the same facts told as prose (`table_prose`), with the same
+# questions. Train's tables have two columns and two or three rows; the
+# `beyond` cases have more rows or a third column.
+
+
+- id: table_who_what
+  skill: table
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: who has what, read from a table, and one change the text after it makes
+  related: [trade, gift_more]
+  novelty: three rows, names and things no table of train holds together
+  text: |-
+    На початку:
+    | Хто | Що |
+    |---|---|
+    | Катерина | Червона чашка |
+    | Павло | Синя слива |
+    | Ганна | Книжка |
+    Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: table_who_what_prose
+  skill: table_prose
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [trade, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Катерина мала червону чашку, Павло — синю сливу, а Ганна — книжку. Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: table_what_where
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: what lies where, read from a table, and a thing the text moves
+  related: [room, on_and_under]
+  novelty: three rows, things and places no table of train holds together
+  text: |-
+    На початку:
+    | Що | Де |
+    |---|---|
+    | Ключ | Під ліжком |
+    | Парасолька | На полиці |
+    | Кошик | На столі |
+    Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: table_what_where_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Ключ лежав під ліжком, парасолька — на полиці, а кошик стояв на столі. Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: table_four_rows
+  skill: table
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: how many each has, from four rows of a table, after a gift the text tells
+  related: [compare, gift_more]
+  novelty: four rows of numbers; train's tables have at most three
+  text: |-
+    На початку:
+    | Хто | Що |
+    |---|---|
+    | Катерина | Три груші |
+    | Павло | Сім груш |
+    | Ганна | П'ять груш |
+    | Тарас | Дві груші |
+    Ганна дала Тарасові чотири груші.
+  ask:
+    - q: "Скільки груш у Павла?"
+      expect: ["сім", "7"]
+      reject: ["три", "п'ять", "дві"]
+    - q: "Скільки груш у Тараса?"
+      expect: ["шість", "6"]
+      reject: ["дві", "чотири"]
+    - q: "У кого більше груш: у Катерини чи в Ганни?"
+      expect: ["у Катерини", "в Катерини", "Катерина"]
+      reject: ["у Ганни", "в Ганни"]
+    - q: "У кого більше груш: у Тараса чи в Павла?"
+      expect: ["у Павла", "в Павла", "Павло"]
+      reject: ["у Тараса", "в Тараса"]
+
+- id: table_four_rows_prose
+  skill: table_prose
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [compare, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Катерина мала три груші, Павло — сім, Ганна — п'ять, а Тарас — дві. Ганна дала Тарасові чотири груші.
+  ask:
+    - q: "Скільки груш у Павла?"
+      expect: ["сім", "7"]
+      reject: ["три", "п'ять", "дві"]
+    - q: "Скільки груш у Тараса?"
+      expect: ["шість", "6"]
+      reject: ["дві", "чотири"]
+    - q: "У кого більше груш: у Катерини чи в Ганни?"
+      expect: ["у Катерини", "в Катерини", "Катерина"]
+      reject: ["у Ганни", "в Ганни"]
+    - q: "У кого більше груш: у Тараса чи в Павла?"
+      expect: ["у Павла", "в Павла", "Павло"]
+      reject: ["у Тараса", "в Тараса"]
+
+- id: table_three_columns
+  skill: table
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: a row read across three columns, who has a thing and where it lies
+  related: [room, trade]
+  novelty: a third column; train's tables have two
+  text: |-
+    На початку:
+    | Хто | Що | Де |
+    |---|---|---|
+    | Катерина | Чашка | На столі |
+    | Павло | Телефон | У сумці |
+    | Ганна | Ключ | Під стільцем |
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]
+
+- id: table_three_columns_prose
+  skill: table_prose
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, trade]
+  novelty: the table case's facts in one sentence
+  text: |-
+    У Катерини була чашка, вона стояла на столі. Павло мав телефон у сумці, а Ганна — ключ під стільцем.
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]
+
+- id: table_six_rows
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the first and the last of six rows, and rows between them
+  related: [room, on_and_under]
+  novelty: six rows; train's tables have at most three
+  text: |-
+    На початку:
+    | Що | Де |
+    |---|---|
+    | Чашка | На столі |
+    | Книжка | На ліжку |
+    | Олівець | У коробці |
+    | Яблуко | У кошику |
+    | Телефон | На стільці |
+    | Ключ | Під ліжком |
+  ask:
+    - q: "Де ключ?"
+      expect: ["під ліжком"]
+      reject: ["на ліжку", "на столі"]
+    - q: "Де чашка?"
+      expect: ["на столі"]
+      reject: ["під ліжком", "на ліжку"]
+    - q: "Що в кошику?"
+      expect: ["яблуко"]
+      reject: ["олівець", "телефон"]
+    - q: "Чи лежить телефон на стільці?"
+      expect: ["так"]
+    - q: "Чи лежить олівець на ліжку?"
+      expect: ["ні"]
+
+- id: table_six_rows_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Чашка стояла на столі, книжка лежала на ліжку, а олівець — у коробці. Яблуко було в кошику, телефон — на стільці, а ключ — під ліжком.
+  ask:
+    - q: "Де ключ?"
+      expect: ["під ліжком"]
+      reject: ["на ліжку", "на столі"]
+    - q: "Де чашка?"
+      expect: ["на столі"]
+      reject: ["під ліжком", "на ліжку"]
+    - q: "Що в кошику?"
+      expect: ["яблуко"]
+      reject: ["олівець", "телефон"]
+    - q: "Чи лежить телефон на стільці?"
+      expect: ["так"]
+    - q: "Чи лежить олівець на ліжку?"
+      expect: ["ні"]
+
+# JSON and YAML: the rows of three table cases in another layout, with
+# the same text after them and the same questions; the `_prose` twins
+# of those cases are the control for these too.
+
+- id: json_who_what
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as JSON
+  related: [trade, gift_more]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"хто": "Катерина", "що": "Червона чашка"},
+      {"хто": "Павло", "що": "Синя слива"},
+      {"хто": "Ганна", "що": "Книжка"}
+    ]
+    Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: json_what_where
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as JSON
+  related: [room, on_and_under]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"що": "Ключ", "де": "Під ліжком"},
+      {"що": "Парасолька", "де": "На полиці"},
+      {"що": "Кошик", "де": "На столі"}
+    ]
+    Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: json_three_columns
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as JSON
+  related: [room, trade]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"хто": "Катерина", "що": "Чашка", "де": "На столі"},
+      {"хто": "Павло", "що": "Телефон", "де": "У сумці"},
+      {"хто": "Ганна", "що": "Ключ", "де": "Під стільцем"}
+    ]
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]
+
+- id: yaml_who_what
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as YAML
+  related: [trade, gift_more]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    На початку:
+    - хто: Катерина
+      що: Червона чашка
+    - хто: Павло
+      що: Синя слива
+    - хто: Ганна
+      що: Книжка
+    Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: yaml_what_where
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as YAML
+  related: [room, on_and_under]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    На початку:
+    - що: Ключ
+      де: Під ліжком
+    - що: Парасолька
+      де: На полиці
+    - що: Кошик
+      де: На столі
+    Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: yaml_three_columns
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as YAML
+  related: [room, trade]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    На початку:
+    - хто: Катерина
+      що: Чашка
+      де: На столі
+    - хто: Павло
+      що: Телефон
+      де: У сумці
+    - хто: Ганна
+      що: Ключ
+      де: Під стільцем
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]

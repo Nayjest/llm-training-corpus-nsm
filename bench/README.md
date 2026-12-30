@@ -1,6 +1,6 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v5.0.0** tests whether a small model can apply what it
+**Benchmark v6.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
 accepted form. There is no separate formatting score.
@@ -8,21 +8,21 @@ accepted form. There is no separate formatting score.
 | Language file | Cases | Checks | Skills |
 |---|---:|---:|---:|
 | German (de) | 15 | 16 | 1 |
-| English (en) | 205 | 457 | 62 |
-| Spanish (es) | 190 | 424 | 57 |
+| English (en) | 221 | 535 | 66 |
+| Spanish (es) | 206 | 502 | 61 |
 | French (fr) | 15 | 16 | 1 |
-| Polish (pl) | 191 | 431 | 57 |
-| Ukrainian (uk) | 194 | 442 | 57 |
-| All files | 810 | 1786 | 62 |
+| Polish (pl) | 207 | 509 | 61 |
+| Ukrainian (uk) | 210 | 520 | 61 |
+| All files | 874 | 2098 | 66 |
 
 A **case** holds one text or conversation. Each question about it is
 a separate **check**. A case without an `ask` list gives one check.
-There are 1,577 explicit questions, 205 replies to a final chat turn and
-four story continuations. The 62 skills are the union across files.
+There are 1,889 explicit questions, 205 replies to a final chat turn and
+four story continuations. The 66 skills are the union across files.
 German and French cover only `thread`, so their rates describe a
 narrower set of skills.
 
-The 1,786 checks contain **1,772 distinct prompts**. Four arithmetic prompts
+The 2,098 checks contain **2,084 distinct prompts**. Four arithmetic prompts
 each appear in four language files, adding 12 checks. Two bilingual
 prompts each appear in two files, adding two more. No prompt repeats
 within a file. The file determines the language breakdown even when a
@@ -106,6 +106,10 @@ usual answers («Одне яйце.», «Жовта.») fail. `en.family` and
 `en.grounding_language` name Henry and Tony, whose possessives train
 has. A score of 4.0.0 compares with one of 5.0.0 only on the shared
 checks.
+
+Version 6.0.0 keeps every check of 5.0.0 with the same grader and adds
+312 checks in 64 cases on tables, JSON and YAML (see [Tables](#tables)).
+Compare a 5.0.0 score only with the 1,786 shared checks of a 6.0.0 run.
 
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.
@@ -204,11 +208,11 @@ consistent and vary the correct position across stories and languages.
 
 | Language | Yes | No | First option | Second option |
 |---|---:|---:|---:|---:|
-| English | 57 | 58 | 8 | 8 |
-| Spanish | 54 | 55 | 8 | 8 |
-| Polish | 56 | 55 | 7 | 8 |
-| Ukrainian | 60 | 59 | 9 | 8 |
-| Total | 227 | 227 | 32 | 32 |
+| English | 71 | 72 | 10 | 10 |
+| Spanish | 68 | 69 | 10 | 10 |
+| Polish | 70 | 69 | 9 | 10 |
+| Ukrainian | 74 | 73 | 11 | 10 |
+| Total | 283 | 283 | 40 | 40 |
 
 These are counts of checks by prompt language. Yes/no includes
 questions with an explanation in the reference and four that ask for
@@ -218,12 +222,12 @@ An echo of the question or both alternatives does not count as a choice,
 and a choice that names its answer names a rejected option too.
 
 Balance removes the advantage of always choosing one side. Uniform
-guessing still averages 50% on these 518 checks if the model identifies
+guessing still averages 50% on these 646 checks if the model identifies
 the choices and expresses them in the requested language. With no
-other answers correct that contributes 259 of 1,786 points on average.
+other answers correct that contributes 323 of 2,098 points on average.
 This is a reference for interpreting the single score. There is no
 guessing penalty. The remaining questions can also have predictable
-answers, so 259 is not a chance estimate for the entire benchmark.
+answers, so 323 is not a chance estimate for the entire benchmark.
 
 For symbolic tasks the requested result is sufficient. The subtraction
 and integer division cases retain their historical IDs for comparisons.
@@ -311,14 +315,42 @@ earlier topic, asking about a second object or person and correcting
 the assistant. Historical results on subsets of 44 or 60 questions
 use earlier versions of this probe.
 
+## Tables
+
+English, Spanish, Polish and Ukrainian each have five cases of skill
+`table` and 24 checks, and three each of `json` and `yaml`, 15 checks
+each. A table case opens with a Markdown table, as
+`nsm.core.forms.table` writes one, and has a twin of skill
+`table_prose`, id ending in `_prose`, that tells the same facts as
+prose and asks the same questions. The two skills differ only in the
+layout, so the gap between their scores is what the table costs.
+
+Train's tables have two columns («Хто | Що» or «Що | Де») and two or
+three rows. `table_who_what` and `table_what_where` keep that shape
+with three rows of new names and things, then a sentence that changes
+one of them (`transfer`). `table_four_rows` and `table_six_rows` have
+more rows than train shows, and `table_three_columns` has a third
+column, «Хто | Що | Де» (`beyond`).
+
+Skills `json` and `yaml` lay the rows of `table_who_what`,
+`table_what_where` and `table_three_columns` out as a JSON list of
+objects and a YAML list of mappings, keys being the table's header
+words in the file's language («хто», «що», «де»), with the same text
+after them and the same questions. Train shows neither format, nor the
+characters `{` and `}`, which the JSON cases name in `new_words`. The
+`_prose` twins are their control too. `python -m training.forms` gives
+the same comparison on valid and probe, by the form each story record
+is laid out in.
+
 ## Skill, not recall
 
 A case can pass for three reasons other than the skill it names: train
 holds its question with the same answer, the answer train usually gives
 to that form of question happens to be right, or the model always says
 "yes". The cases that name a pack or record type no case reached before
-v3.0.0 (the last section of each file) say what they generalize and
-keep rules against all three, which `--check` enforces:
+v3.0.0 (the section of each file before the tables) and the table
+cases say what they generalize and keep rules against all three, which
+`--check` enforces:
 
 - `generalizes` says what is new: `transfer` (a taught skill on names
   and wording no record has), `twist` (the scenario's usual answer is

@@ -3273,3 +3273,487 @@
     - q: ¿Le dio Marta a Pedro todas sus manzanas?
       expect: ["No"]
       reject: ["Sí"]
+
+
+# Tables: the opening as a Markdown table, as `forms.table` writes it,
+# and the same facts told as prose (`table_prose`), with the same
+# questions. Train's tables have two columns and two or three rows; the
+# `beyond` cases have more rows or a third column.
+
+
+- id: table_who_what
+  skill: table
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: who has what, read from a table, and one change the text after it makes
+  related: [trade, gift_more]
+  novelty: three rows, names and things no table of train holds together
+  text: |-
+    Al principio:
+    | Quién | Qué |
+    |---|---|
+    | Elena | Taza roja |
+    | Javier | Ciruela azul |
+    | Paula | Libro |
+    Paula le dio el libro a Javier.
+  ask:
+    - q: "¿Quién tiene la taza?"
+      expect: ["Elena"]
+      reject: ["Javier", "Paula"]
+    - q: "¿Quién tiene el libro?"
+      expect: ["Javier"]
+      reject: ["Paula", "Elena"]
+    - q: "¿Es cierto que Paula tenía el libro al principio?"
+      expect: ["sí"]
+    - q: "¿Tiene Paula el libro ahora?"
+      expect: ["no"]
+    - q: "¿De qué color es la ciruela?"
+      expect: ["azul"]
+      reject: ["roja"]
+
+- id: table_who_what_prose
+  skill: table_prose
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [trade, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Elena tenía una taza roja, Javier una ciruela azul y Paula un libro. Paula le dio el libro a Javier.
+  ask:
+    - q: "¿Quién tiene la taza?"
+      expect: ["Elena"]
+      reject: ["Javier", "Paula"]
+    - q: "¿Quién tiene el libro?"
+      expect: ["Javier"]
+      reject: ["Paula", "Elena"]
+    - q: "¿Es cierto que Paula tenía el libro al principio?"
+      expect: ["sí"]
+    - q: "¿Tiene Paula el libro ahora?"
+      expect: ["no"]
+    - q: "¿De qué color es la ciruela?"
+      expect: ["azul"]
+      reject: ["roja"]
+
+- id: table_what_where
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: what lies where, read from a table, and a thing the text moves
+  related: [room, on_and_under]
+  novelty: three rows, things and places no table of train holds together
+  text: |-
+    Al principio:
+    | Qué | Dónde |
+    |---|---|
+    | Llave | Debajo de la cama |
+    | Paraguas | Sobre el estante |
+    | Cesta | Sobre la mesa |
+    Javier metió la llave en la cesta.
+  ask:
+    - q: "¿Dónde está el paraguas?"
+      expect: ["sobre el estante"]
+      reject: ["debajo de la cama", "sobre la mesa"]
+    - q: "¿Dónde está la llave?"
+      expect: ["en la cesta"]
+      reject: ["debajo de la cama"]
+    - q: "¿Qué hay sobre el estante?"
+      expect: ["paraguas"]
+      reject: ["llave", "cesta"]
+    - q: "¿Está la llave debajo de la cama?"
+      expect: ["no"]
+    - q: "¿Está la cesta sobre la mesa?"
+      expect: ["sí"]
+
+- id: table_what_where_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    La llave estaba debajo de la cama, el paraguas sobre el estante y la cesta sobre la mesa. Javier metió la llave en la cesta.
+  ask:
+    - q: "¿Dónde está el paraguas?"
+      expect: ["sobre el estante"]
+      reject: ["debajo de la cama", "sobre la mesa"]
+    - q: "¿Dónde está la llave?"
+      expect: ["en la cesta"]
+      reject: ["debajo de la cama"]
+    - q: "¿Qué hay sobre el estante?"
+      expect: ["paraguas"]
+      reject: ["llave", "cesta"]
+    - q: "¿Está la llave debajo de la cama?"
+      expect: ["no"]
+    - q: "¿Está la cesta sobre la mesa?"
+      expect: ["sí"]
+
+- id: table_four_rows
+  skill: table
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: how many each has, from four rows of a table, after a gift the text tells
+  related: [compare, gift_more]
+  novelty: four rows of numbers; train's tables have at most three
+  text: |-
+    Al principio:
+    | Quién | Qué |
+    |---|---|
+    | Elena | Tres peras |
+    | Javier | Siete peras |
+    | Paula | Cinco peras |
+    | Tomás | Dos peras |
+    Paula le dio cuatro peras a Tomás.
+  ask:
+    - q: "¿Cuántas peras tiene Javier?"
+      expect: ["siete", "7"]
+      reject: ["tres", "cinco", "dos"]
+    - q: "¿Cuántas peras tiene Tomás?"
+      expect: ["seis", "6"]
+      reject: ["dos", "cuatro"]
+    - q: "¿Quién tiene más peras, Elena o Paula?"
+      expect: ["Elena"]
+      reject: ["Paula"]
+    - q: "¿Quién tiene más peras, Tomás o Javier?"
+      expect: ["Javier"]
+      reject: ["Tomás"]
+
+- id: table_four_rows_prose
+  skill: table_prose
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [compare, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Elena tenía tres peras, Javier siete, Paula cinco y Tomás dos. Paula le dio cuatro peras a Tomás.
+  ask:
+    - q: "¿Cuántas peras tiene Javier?"
+      expect: ["siete", "7"]
+      reject: ["tres", "cinco", "dos"]
+    - q: "¿Cuántas peras tiene Tomás?"
+      expect: ["seis", "6"]
+      reject: ["dos", "cuatro"]
+    - q: "¿Quién tiene más peras, Elena o Paula?"
+      expect: ["Elena"]
+      reject: ["Paula"]
+    - q: "¿Quién tiene más peras, Tomás o Javier?"
+      expect: ["Javier"]
+      reject: ["Tomás"]
+
+- id: table_three_columns
+  skill: table
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: a row read across three columns, who has a thing and where it lies
+  related: [room, trade]
+  novelty: a third column; train's tables have two
+  text: |-
+    Al principio:
+    | Quién | Qué | Dónde |
+    |---|---|---|
+    | Elena | Taza | Sobre la mesa |
+    | Javier | Teléfono | En la bolsa |
+    | Paula | Llave | Debajo de la silla |
+  ask:
+    - q: "¿Dónde está el teléfono?"
+      expect: ["en la bolsa"]
+      reject: ["sobre la mesa", "debajo de la silla"]
+    - q: "¿Quién tiene la llave?"
+      expect: ["Paula"]
+      reject: ["Elena", "Javier"]
+    - q: "¿Qué hay sobre la mesa?"
+      expect: ["taza"]
+      reject: ["teléfono", "llave"]
+    - q: "¿Está la llave en la bolsa?"
+      expect: ["no"]
+    - q: "¿Tiene Javier el teléfono?"
+      expect: ["sí"]
+
+- id: table_three_columns_prose
+  skill: table_prose
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, trade]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Elena tenía una taza, que estaba sobre la mesa. Javier tenía un teléfono en la bolsa, y Paula, una llave debajo de la silla.
+  ask:
+    - q: "¿Dónde está el teléfono?"
+      expect: ["en la bolsa"]
+      reject: ["sobre la mesa", "debajo de la silla"]
+    - q: "¿Quién tiene la llave?"
+      expect: ["Paula"]
+      reject: ["Elena", "Javier"]
+    - q: "¿Qué hay sobre la mesa?"
+      expect: ["taza"]
+      reject: ["teléfono", "llave"]
+    - q: "¿Está la llave en la bolsa?"
+      expect: ["no"]
+    - q: "¿Tiene Javier el teléfono?"
+      expect: ["sí"]
+
+- id: table_six_rows
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the first and the last of six rows, and rows between them
+  related: [room, on_and_under]
+  novelty: six rows; train's tables have at most three
+  text: |-
+    Al principio:
+    | Qué | Dónde |
+    |---|---|
+    | Taza | Sobre la mesa |
+    | Libro | Sobre la cama |
+    | Lápiz | En la caja |
+    | Manzana | En la cesta |
+    | Teléfono | Sobre la silla |
+    | Llave | Debajo de la cama |
+  ask:
+    - q: "¿Dónde está la llave?"
+      expect: ["debajo de la cama"]
+      reject: ["sobre la cama", "sobre la mesa"]
+    - q: "¿Dónde está la taza?"
+      expect: ["sobre la mesa"]
+      reject: ["debajo de la cama", "sobre la cama"]
+    - q: "¿Qué hay en la cesta?"
+      expect: ["manzana"]
+      reject: ["lápiz", "teléfono"]
+    - q: "¿Está el teléfono sobre la silla?"
+      expect: ["sí"]
+    - q: "¿Está el lápiz sobre la cama?"
+      expect: ["no"]
+
+- id: table_six_rows_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    La taza estaba sobre la mesa, el libro sobre la cama y el lápiz en la caja. La manzana estaba en la cesta, el teléfono sobre la silla y la llave debajo de la cama.
+  ask:
+    - q: "¿Dónde está la llave?"
+      expect: ["debajo de la cama"]
+      reject: ["sobre la cama", "sobre la mesa"]
+    - q: "¿Dónde está la taza?"
+      expect: ["sobre la mesa"]
+      reject: ["debajo de la cama", "sobre la cama"]
+    - q: "¿Qué hay en la cesta?"
+      expect: ["manzana"]
+      reject: ["lápiz", "teléfono"]
+    - q: "¿Está el teléfono sobre la silla?"
+      expect: ["sí"]
+    - q: "¿Está el lápiz sobre la cama?"
+      expect: ["no"]
+
+# JSON and YAML: the rows of three table cases in another layout, with
+# the same text after them and the same questions; the `_prose` twins
+# of those cases are the control for these too.
+
+- id: json_who_what
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as JSON
+  related: [trade, gift_more]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Al principio:
+    [
+      {"quién": "Elena", "qué": "Taza roja"},
+      {"quién": "Javier", "qué": "Ciruela azul"},
+      {"quién": "Paula", "qué": "Libro"}
+    ]
+    Paula le dio el libro a Javier.
+  ask:
+    - q: "¿Quién tiene la taza?"
+      expect: ["Elena"]
+      reject: ["Javier", "Paula"]
+    - q: "¿Quién tiene el libro?"
+      expect: ["Javier"]
+      reject: ["Paula", "Elena"]
+    - q: "¿Es cierto que Paula tenía el libro al principio?"
+      expect: ["sí"]
+    - q: "¿Tiene Paula el libro ahora?"
+      expect: ["no"]
+    - q: "¿De qué color es la ciruela?"
+      expect: ["azul"]
+      reject: ["roja"]
+
+- id: json_what_where
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as JSON
+  related: [room, on_and_under]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Al principio:
+    [
+      {"qué": "Llave", "dónde": "Debajo de la cama"},
+      {"qué": "Paraguas", "dónde": "Sobre el estante"},
+      {"qué": "Cesta", "dónde": "Sobre la mesa"}
+    ]
+    Javier metió la llave en la cesta.
+  ask:
+    - q: "¿Dónde está el paraguas?"
+      expect: ["sobre el estante"]
+      reject: ["debajo de la cama", "sobre la mesa"]
+    - q: "¿Dónde está la llave?"
+      expect: ["en la cesta"]
+      reject: ["debajo de la cama"]
+    - q: "¿Qué hay sobre el estante?"
+      expect: ["paraguas"]
+      reject: ["llave", "cesta"]
+    - q: "¿Está la llave debajo de la cama?"
+      expect: ["no"]
+    - q: "¿Está la cesta sobre la mesa?"
+      expect: ["sí"]
+
+- id: json_three_columns
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as JSON
+  related: [room, trade]
+  novelty: the table case's rows as a JSON list of objects; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Al principio:
+    [
+      {"quién": "Elena", "qué": "Taza", "dónde": "Sobre la mesa"},
+      {"quién": "Javier", "qué": "Teléfono", "dónde": "En la bolsa"},
+      {"quién": "Paula", "qué": "Llave", "dónde": "Debajo de la silla"}
+    ]
+  ask:
+    - q: "¿Dónde está el teléfono?"
+      expect: ["en la bolsa"]
+      reject: ["sobre la mesa", "debajo de la silla"]
+    - q: "¿Quién tiene la llave?"
+      expect: ["Paula"]
+      reject: ["Elena", "Javier"]
+    - q: "¿Qué hay sobre la mesa?"
+      expect: ["taza"]
+      reject: ["teléfono", "llave"]
+    - q: "¿Está la llave en la bolsa?"
+      expect: ["no"]
+    - q: "¿Tiene Javier el teléfono?"
+      expect: ["sí"]
+
+- id: yaml_who_what
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as YAML
+  related: [trade, gift_more]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Al principio:
+    - quién: Elena
+      qué: Taza roja
+    - quién: Javier
+      qué: Ciruela azul
+    - quién: Paula
+      qué: Libro
+    Paula le dio el libro a Javier.
+  ask:
+    - q: "¿Quién tiene la taza?"
+      expect: ["Elena"]
+      reject: ["Javier", "Paula"]
+    - q: "¿Quién tiene el libro?"
+      expect: ["Javier"]
+      reject: ["Paula", "Elena"]
+    - q: "¿Es cierto que Paula tenía el libro al principio?"
+      expect: ["sí"]
+    - q: "¿Tiene Paula el libro ahora?"
+      expect: ["no"]
+    - q: "¿De qué color es la ciruela?"
+      expect: ["azul"]
+      reject: ["roja"]
+
+- id: yaml_what_where
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as YAML
+  related: [room, on_and_under]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Al principio:
+    - qué: Llave
+      dónde: Debajo de la cama
+    - qué: Paraguas
+      dónde: Sobre el estante
+    - qué: Cesta
+      dónde: Sobre la mesa
+    Javier metió la llave en la cesta.
+  ask:
+    - q: "¿Dónde está el paraguas?"
+      expect: ["sobre el estante"]
+      reject: ["debajo de la cama", "sobre la mesa"]
+    - q: "¿Dónde está la llave?"
+      expect: ["en la cesta"]
+      reject: ["debajo de la cama"]
+    - q: "¿Qué hay sobre el estante?"
+      expect: ["paraguas"]
+      reject: ["llave", "cesta"]
+    - q: "¿Está la llave debajo de la cama?"
+      expect: ["no"]
+    - q: "¿Está la cesta sobre la mesa?"
+      expect: ["sí"]
+
+- id: yaml_three_columns
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as YAML
+  related: [room, trade]
+  novelty: the table case's rows as a YAML list of mappings; train shows no YAML
+  text: |-
+    Al principio:
+    - quién: Elena
+      qué: Taza
+      dónde: Sobre la mesa
+    - quién: Javier
+      qué: Teléfono
+      dónde: En la bolsa
+    - quién: Paula
+      qué: Llave
+      dónde: Debajo de la silla
+  ask:
+    - q: "¿Dónde está el teléfono?"
+      expect: ["en la bolsa"]
+      reject: ["sobre la mesa", "debajo de la silla"]
+    - q: "¿Quién tiene la llave?"
+      expect: ["Paula"]
+      reject: ["Elena", "Javier"]
+    - q: "¿Qué hay sobre la mesa?"
+      expect: ["taza"]
+      reject: ["teléfono", "llave"]
+    - q: "¿Está la llave en la bolsa?"
+      expect: ["no"]
+    - q: "¿Tiene Javier el teléfono?"
+      expect: ["sí"]
