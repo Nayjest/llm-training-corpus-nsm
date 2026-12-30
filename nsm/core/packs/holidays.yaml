@@ -268,7 +268,6 @@
 # visit and gave her a cup, she thanked her. Two people come, so neither
 # is «мама»: whose mother would it be?
 - scenario: birthday
-  needs: [give_gift, come_visit, thank]
   people: [A, P, B]
   things: {X: gift, Y: gift}
   start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]
@@ -350,7 +349,6 @@
 # pl: imieniny — gifts on a name day, as on a birthday
 - scenario: name_day
   langs: [pl]
-  needs: [give_gift, come_visit, thank]
   people: [A, P, B]
   things: {X: gift, Y: gift}
   start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]

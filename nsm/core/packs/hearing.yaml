@@ -83,7 +83,6 @@
     - {action: look_wrong_too, agent: C, patient: X, rel: R, place: P}
 
 - scenario: did_not_hear
-  needs: [tell_where, not_hear, ask_where, move_near]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, B], [far, C]]

@@ -171,6 +171,7 @@ class Packs(unittest.TestCase):
             action, scenario = source.split("- scenario:")
             (root / "a.yaml").write_text(action, encoding="utf-8")
             (root / "b.yaml").write_text("- scenario:" + scenario, encoding="utf-8")
+            self.assertNotIn("needs", plan._catalog(root).packs["b"][0])
             self.assertEqual(read_packs(["b"], root)[1], [])
             record, = read_packs(root=root)[1]
             self.assertEqual(record["needs"], ["give"])
@@ -178,6 +179,13 @@ class Packs(unittest.TestCase):
         del record["needs"]
         record["steps"] = [{"action": name} for name in ("give", "take", "give")]
         self.assertEqual(Scenario.of(record).needs, ["give", "take"])
+
+    def test_scripted_packs_have_one_source_for_required_actions(self):
+        for rows in plan._catalog(plan.PACKS).packs.values():
+            for record in rows:
+                if "scenario" in record and not record.get("goal") and "needs" in record:
+                    used = {step["action"] for step in record.get("steps", ())}
+                    self.assertTrue(set(record["needs"]) - used, record["scenario"])
 
     def test_an_explicit_empty_list_and_a_goal_without_actions_fail(self):
         found = self.found(a=GOOD.format(pack="a").replace("needs: [give]", "needs: []"))

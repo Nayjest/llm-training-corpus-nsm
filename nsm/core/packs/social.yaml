@@ -363,7 +363,6 @@
 # asked for a ladder; what all the neighbours know, said just before the
 # answer it is the reason for: lent the ladder, or refused it
 - scenario: good_name
-  needs: [known_reliable, known_unreliable, ask_ladder, lend_ladder, return_ladder, refuse_ladder, see_distrust]
   people: [A, N]
   cast: {N: [neighbour]}
   start: [[gives_back, A]]

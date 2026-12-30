@@ -154,7 +154,6 @@
 # cold, asks the other one for a hat: given it for the cold, she is
 # warm; refused by one who is cold too, she is still cold
 - scenario: ask_warm
-  needs: [ask_for, give, refuse, put_on]
   people: [A, B]
   things: {X: clothes}
   start: [[at, X, B], [cold, A], [wants, A, X], [good, B], [near, A]]

@@ -395,7 +395,6 @@
 
 # the pay for picking apples: shared fairly at once, or after «that's not fair!»
 - scenario: fair_pay
-  needs: [picked_more, pay_both, take_more, say_unfair, give_more, give_fair, say_deserve]
   people: [A, B, C]
   cast: {C: [neighbour]}
   start: [[picking, A], [greedy, A]]

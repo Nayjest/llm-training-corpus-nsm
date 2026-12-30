@@ -89,8 +89,9 @@ means the same in any scene that says it.
 Each pack is a file `nsm/core/packs/<name>.yaml`: a header record
 (`pack`, `about`), then states, feelings, actions and scenarios. The loader
 collects the actions in `steps` once each, in order of first use. A `goal`
-declares the planner's choices in `needs`. A scripted story may also give
-an explicit list to control the order or require additional actions.
+declares the planner's choices in `needs`. Omit `needs` in scripted
+stories. The loader still checks explicit lists in older packs and
+accepts additional required actions when the list also covers every step.
 If an action is unavailable, the story and its sequels drop out.
 The loader rejects a step left out of an explicit list, an unknown key,
 a duplicate id or a misspelt role

@@ -90,7 +90,6 @@
 # belief, now true — «Чи правда, що груша вдома?» is «так» as often as
 # «ні», and only the sentence «Оксана взяла грушу» tells them apart
 - scenario: false_belief
-  needs: [put, leave, take_from_place, come_back, recall, look_where_left, find_where_left]
   people: [A, B]
   things: {X: thing_or_food, P: home}
   start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]

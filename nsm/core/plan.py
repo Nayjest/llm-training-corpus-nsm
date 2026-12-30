@@ -296,8 +296,6 @@ def _catalog(root: Path) -> _Catalog:
         needs = scenario_needs(s)
         if s.get("goal") and not needs:
             found.append(f"{at}: goal scenario {name} has no actions in `needs`")
-        if needs and "needs" not in s:
-            s["needs"] = needs
         for need in needs:
             if need not in actions:
                 found.append(f"{at}: scenario {name} needs {need}, which no pack has")
@@ -424,7 +422,8 @@ def read_packs(names: list[str] | None = None, root: Path = PACKS, *,
             if "action" in record:
                 actions[record["action"]] = Action.of(record)
             elif "scenario" in record:
-                scenarios[record["scenario"]] = {**record, "pack": name}
+                scenarios[record["scenario"]] = {**record, "pack": name,
+                                                  "needs": scenario_needs(record)}
     # Resolve dependencies in graph order, then draw in the original pack order.
     providers = {r["action"]: pack for pack, rows in catalog.packs.items()
                  for r in rows if "action" in r}
@@ -436,7 +435,7 @@ def read_packs(names: list[str] | None = None, root: Path = PACKS, *,
             continue
         s = scenarios[name]
         parent = s.get("after")
-        missing = [f"{a} ({providers[a]})" for a in s.get("needs", ()) if a not in actions]
+        missing = [f"{a} ({providers[a]})" for a in s["needs"] if a not in actions]
         if parent in blocked:
             blocked[name] = f"{name} -> {blocked[parent]}"
         elif missing:
