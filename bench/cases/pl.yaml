@@ -1092,26 +1092,26 @@
   skill: para_new
   checks: the facts of para_1, each asked three ways no record uses
   related: [rain_home, give_then_hide]
-  novelty: «U kogo» for «Kto ma», a lead-in «Wiesz może», a choice of two people or two causes, «Z jakiego powodu», «Jak myślisz»
+  novelty: «U kogo», «Komu … dała», a fact then «Z kim?», «Po co», a choice of two causes, «Co sprawiło, że …»
   text: |-
     Rano padał deszcz, a Igor nie miał parasola, więc Marta dała mu swój. Igor poszedł z nim do pracy.
   ask:
     - q: U kogo jest teraz parasol?
       expect: [U Igora, Igor, "U Igora: … Marta", "Igor: … Marta", z Igorem, "U Igora: … pracy", "Igor: … pracy"]
       reject: [U Marty, Marta]
-    - q: Wiesz może, kto ma teraz parasol?
+    - q: Komu Marta dała swój parasol?
+      expect: [Igor, "Igor: … Marta", Igorowi]
+      reject: [Marta]
+    - q: Parasol Marty poszedł z kimś do pracy. Z kim?
       expect: [Igor, "Igor: … Marta"]
       reject: [Marta]
-    - q: Parasol jest teraz u Marty czy u Igora?
-      expect: [U Igora, Igor, "U Igora: … Marta", "Igor: … Marta", z Igorem, "U Igora: … pracy", "Igor: … pracy"]
-      reject: [U Marty, Marta]
-    - q: Z jakiego powodu Marta dała Igorowi parasol?
+    - q: Po co Marta dała Igorowi parasol?
       expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
       reject: [Marta nie miała, poprosił, była dobra]
-    - q: Marta dała Igorowi parasol, bo padał deszcz czy bo było zimno?
-      expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
-      reject: [Marta nie miała, poprosił, była dobra]
-    - q: Jak myślisz, dlaczego Marta dała Igorowi parasol?
+    - q: Marta dała Igorowi parasol z powodu zimna czy deszczu?
+      expect: [Bo padał deszcz, padał deszcz, nie miał parasola, deszczu]
+      reject: [Marta nie miała, poprosił, była dobra, zimna, zimno]
+    - q: Co sprawiło, że Marta dała Igorowi swój parasol?
       expect: [Bo padał deszcz, padał deszcz, nie miał parasola]
       reject: [Marta nie miała, poprosił, była dobra]
 
@@ -1134,26 +1134,26 @@
   skill: para_new
   checks: the facts of para_2, each asked three ways no record uses
   related: [hide_find, tidy_up, talk]
-  novelty: «Gdzie teraz leży», a lead-in «Wiesz może», «Na czym», «W jakim nastroju», a choice, «Jak myślisz»
+  novelty: «Gdzie teraz leży», «Na czym», «Gdzie … położył», «Jak się poczuła …, kiedy …», «Co zrobiła …, kiedy …», «Jaka była …, kiedy …»
   text: |-
     Zofia zgubiła klucz i długo go szukała. W końcu Piotr znalazł go pod stołem i położył na półce, a Zofia bardzo się ucieszyła.
   ask:
     - q: Gdzie teraz leży klucz?
       expect: [Na półce, "Na półce: … Piotr"]
       reject: [pod stołem, u Piotra, u Zofii]
-    - q: Wiesz może, gdzie jest teraz klucz?
-      expect: [Na półce, "Na półce: … Piotr"]
-      reject: [pod stołem, u Piotra, u Zofii]
     - q: Na czym leży klucz?
       expect: [Na półce, "Na półce: … Piotr"]
       reject: [pod stołem, na stole]
-    - q: W jakim nastroju jest teraz Zofia?
+    - q: Gdzie Piotr położył klucz?
+      expect: [Na półce, "Na półce: … Piotr"]
+      reject: [pod stołem, na stole]
+    - q: Jak się poczuła Zofia, kiedy Piotr znalazł klucz?
       expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, radość, dobrze]
       reject: [smutna, zła, rozczarowana, źle]
-    - q: Zofia jest smutna czy zadowolona?
-      expect: [Zadowolona, "Zadowolona: … klucz"]
-      reject: [smutna]
-    - q: Jak myślisz, jak teraz czuje się Zofia?
+    - q: Co zrobiła Zofia, kiedy Piotr znalazł klucz?
+      expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, radość, dobrze]
+      reject: [smutna, zła, rozczarowana, źle]
+    - q: Jaka była Zofia, kiedy klucz się znalazł?
       expect: [Bardzo zadowolona, zadowolona, "Bardzo zadowolona: … klucz", "zadowolona: … klucz", ucieszyła się, cieszy się, szczęśliwa, dobrze]
       reject: [smutna, zła, rozczarowana, źle]
 
@@ -1176,28 +1176,28 @@
   skill: para_new
   checks: the facts of para_3, each asked three ways no record uses
   related: [put_and_take, left_in_the_morning]
-  novelty: a lead-in «Wiesz może», a choice of two people, a lead-in sentence, a tag «tak?», «Jak myślisz» with no «czy», «Wiesz może, czy»
+  novelty: «Przez kogo», a lead-in sentence, «Czyj … został», «chyba», «Tak czy nie?», the place put first with no «czy»
   text: |-
     Rano Basia wyszła do pracy i zostawiła telefon w domu. Wieczorem Jacek znalazł go pod krzesłem.
   ask:
-    - q: Wiesz może, kto zostawił w domu telefon?
-      expect: [Basia]
-      reject: [Jacek]
-    - q: Telefon zostawiła w domu Basia czy Jacek?
-      expect: [Basia]
+    - q: Przez kogo telefon został w domu?
+      expect: [Basia, Basię]
       reject: [Jacek]
     - q: Telefon został w domu. Kto go tam zostawił?
       expect: [Basia]
       reject: [Jacek]
-    - q: Basia wzięła telefon do pracy, tak?
+    - q: Czyj telefon został w domu?
+      expect: [Basia, Basi]
+      reject: [Jacek]
+    - q: Basia chyba wzięła telefon do pracy?
       expect: ["Nie", "Nie: … zostawiła"]
-      reject: ["Tak", nie wiadomo, prawda, nie można, nie da się, nie wiem, nie wiemy]
-    - q: Jak myślisz, miała Basia w pracy telefon?
+      reject: ["Tak", nie wiadomo, prawda, nie można, nie da się, nie wiem, nie wiemy, "nie, nie wiem"]
+    - q: Basia wzięła telefon do pracy. Tak czy nie?
       expect: ["Nie", "Nie: … zostawiła"]
-      reject: ["Tak", nie wiadomo, nie można, nie da się, nie wiem, nie wiemy]
-    - q: Wiesz może, czy Basia wzięła telefon do pracy?
+      reject: ["Tak", nie wiadomo, nie można, nie da się, nie wiem, nie wiemy, "nie, nie wiem"]
+    - q: Do pracy Basia poszła z telefonem?
       expect: ["Nie", "Nie: … zostawiła"]
-      reject: ["Tak", nie wiadomo, nie można, nie da się, nie wiem, nie wiemy]
+      reject: ["Tak", nie wiadomo, nie można, nie da się, nie wiem, nie wiemy, "nie, nie wiem"]
 
 - id: para_4
   skill: para_seen
@@ -1218,26 +1218,26 @@
   skill: para_new
   checks: the facts of para_4, each asked three ways no record uses
   related: [share_then_eat, eat_some, two_gifts]
-  novelty: «Ile … zostało», a choice of two counts, «Jak myślisz», «dostał», a lead-in «Wiesz może»
+  novelty: «Ile … zostało», a sum asked as «Ile jej zostało?» after a fact, a choice of two counts, «dostał», «dostał od», «Ile … oddała»
   text: |-
     Helena miała dziesięć śliwek. Trzy dała Markowi, a dwie zjadła sama.
   ask:
     - q: Ile śliwek zostało Helenie?
       expect: [Pięć śliwek, pięć, "5"]
       reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
-    - q: Helena ma teraz siedem śliwek czy pięć?
+    - q: Helena miała dziesięć śliwek, trzy oddała, dwie zjadła. Ile jej zostało?
       expect: [Pięć śliwek, pięć, "5"]
       reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
-    - q: Jak myślisz, ile śliwek Helenie zostało?
+    - q: Helena ma teraz pięć śliwek czy siedem?
       expect: [Pięć śliwek, pięć, "5"]
       reject: [trzy, dwie, siedem, osiem, dziesięć, "3", "7", "8"]
     - q: Ile śliwek dostał Marek?
       expect: [Trzy śliwki, trzy, "3"]
       reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
-    - q: Marek dostał trzy śliwki czy dwie?
+    - q: Ile śliwek Marek dostał od Heleny?
       expect: [Trzy śliwki, trzy, "3"]
       reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
-    - q: Wiesz może, ile śliwek dostał Marek?
+    - q: Ile śliwek Helena oddała Markowi?
       expect: [Trzy śliwki, trzy, "3"]
       reject: [pięć, dwie, siedem, dziesięć, "5", "7"]
 
@@ -1260,7 +1260,7 @@
   skill: para_new
   checks: the facts of para_5, each asked three ways no record uses
   related: [take_and_hide, hide_find, pack_away]
-  novelty: «W którym miejscu», «Gdzie … schowała», a choice, «Z jakiego powodu», «Jak myślisz, po co», «Wiesz może, czemu»
+  novelty: «W którym miejscu», «Gdzie … schowała», «Gdzie … mógłby znaleźć», «W jakim celu», «Po co», «Co sprawiło, że …»
   text: |-
     Weronika upiekła ciasto na wieczór. Schowała je w szafie, żeby Tomek nie zjadł go wcześniej.
   ask:
@@ -1270,16 +1270,16 @@
     - q: Gdzie Weronika schowała ciasto?
       expect: [W szafie]
       reject: [u Tomka, Tomek]
-    - q: Ciasto jest w szafie czy u Tomka?
+    - q: Gdzie Tomek mógłby znaleźć ciasto?
       expect: [W szafie]
-      reject: [u Tomka]
-    - q: Z jakiego powodu Weronika schowała ciasto?
+      reject: [u Tomka, Tomek]
+    - q: W jakim celu Weronika schowała ciasto?
       expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek]
       reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
-    - q: Jak myślisz, po co Weronika schowała ciasto?
+    - q: Po co Weronika schowała ciasto?
       expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek, żeby … nie wcześniej, obawiała się … Tomek … zje, żeby … nie zjadł, bała się … Tomek … zje, żeby … zostało … wieczorem]
       reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
-    - q: Wiesz może, czemu Weronika schowała ciasto w szafie?
+    - q: Co sprawiło, że Weronika schowała ciasto w szafie?
       expect: [Żeby Tomek nie zjadł go wcześniej, Tomek nie zjadł, Tomek go nie zjadł, nie zjadł go, nie chciała … Tomek, żeby … nie wcześniej, obawiała się … Tomek … zje, żeby … nie zjadł, bała się … Tomek … zje, żeby … zostało … wieczorem]
       reject: [Tomek zjadł, Tomek go zjadł, Tomek je zjadł]
 
@@ -1302,28 +1302,28 @@
   skill: para_new
   checks: the facts of para_6, each asked three ways no record uses
   related: [quarrel_make_up, talk]
-  novelty: «W jakim nastroju», «Opisz jednym słowem», a choice of two feelings, «O co … zły», «Z jakiego powodu», «Co takiego zrobiła»
+  novelty: «Opisz jednym słowem», «Jak się poczuł …, kiedy …», «Jaki był …, kiedy …», «O co … zły», «Co takiego zrobiła», «Czym … rozzłościła …»
   text: |-
     Daniel czekał na Oliwię w parku całą godzinę, ale ona nie przyszła. Rozzłościł się i wrócił do domu.
   ask:
-    - q: W jakim nastroju jest teraz Daniel?
-      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
-      reject: [zadowolony, dobrze]
     - q: Opisz jednym słowem, jak się czuje Daniel.
       expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
-    - q: Daniel jest zadowolony czy zły?
+    - q: Jak się poczuł Daniel, kiedy Oliwia nie przyszła?
+      expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
+      reject: [zadowolony, dobrze]
+    - q: Jaki był Daniel, kiedy wrócił do domu?
       expect: [Zły, "Zły: … nie przyszła", rozzłoszczony, zdenerwowany, źle, złość, gniew, wściekły, rozgniewany, złości, zły na Oliwię]
       reject: [zadowolony, dobrze]
     - q: O co Daniel jest zły na Oliwię?
       expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła]
       reject: [Daniel nie przyszedł]
-    - q: Z jakiego powodu Daniel się rozzłościł?
-      expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła, nie pojawiła się, się nie pojawiła, nie przyszła na spotkanie]
-      reject: [Daniel nie przyszedł]
     - q: Co takiego zrobiła Oliwia, że Daniel się rozzłościł?
       expect: [Nie przyszła, Oliwia nie przyszła, nie pojawiła się, się nie pojawiła, nie przyszła na spotkanie]
       reject: [Daniel nie przyszedł, przyszła]
+    - q: Czym Oliwia rozzłościła Daniela?
+      expect: [Bo Oliwia nie przyszła, Oliwia nie przyszła, nie przyszła, nie pojawiła się, się nie pojawiła, nie przyszła na spotkanie]
+      reject: [Daniel nie przyszedł]
 
 - id: para_7
   skill: para_seen
@@ -1344,27 +1344,27 @@
   skill: para_new
   checks: the facts of para_7, each asked three ways no record uses
   related: [lend_for_a_day, return_thing, birthday]
-  novelty: a lead-in «Wiesz może», «U kogo» for «Kto ma», a choice, the verb before the name, «Jak myślisz, komu», a lead-in sentence
+  novelty: «U kogo», «Komu … oddała», «Do kogo wróciła», «Komu … podziękowała», a lead-in sentence, «Do kogo … powiedziała «dziękuję»»
   text: |-
     Piotr pożyczył Annie książkę na tydzień. Po tygodniu Anna oddała mu ją i podziękowała.
   ask:
-    - q: Wiesz może, kto ma teraz książkę?
-      expect: [Piotr, "Piotr: … oddała"]
-      reject: [Anna]
     - q: U kogo jest teraz książka?
       expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
       reject: [U Anny, Anna, Piotr pożyczył Annie]
-    - q: Książka jest teraz u Piotra czy u Anny?
-      expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała"]
+    - q: Komu Anna oddała książkę?
+      expect: [Piotr, "Piotr: … oddała", Piotrowi]
+      reject: [Anna]
+    - q: Do kogo wróciła książka?
+      expect: [U Piotra, Piotr, "U Piotra: … oddała", "Piotr: … oddała", Do Piotra, Piotra]
       reject: [U Anny, Anna, Piotr pożyczył Annie]
     - q: Komu Anna podziękowała?
       expect: [Piotrowi, Piotr]
       reject: [Annie]
-    - q: Jak myślisz, komu podziękowała Anna?
-      expect: [Piotrowi, Piotr]
-      reject: [Annie]
     - q: Anna komuś podziękowała. Komu?
       expect: [Piotrowi, Piotr]
+      reject: [Annie]
+    - q: Do kogo Anna powiedziała «dziękuję»?
+      expect: [Piotrowi, Piotr, Do Piotra, Piotra]
       reject: [Annie]
 
 - id: para_8
@@ -1386,27 +1386,27 @@
   skill: para_new
   checks: the facts of para_8, each asked three ways no record uses
   related: [hide_find, take_and_hide, talk]
-  novelty: a lead-in «Wiesz może», «Przez kogo», a lead-in sentence, «W jakim nastroju», a choice, «Jak się poczuła …, kiedy …»
+  novelty: «Przez kogo», a lead-in sentence, «Czyj to był pomysł», a choice of two feelings, «Jak się poczuła …, kiedy …», «Jaka była …, kiedy …»
   text: |-
     Filip schował Oli lalkę pod łóżkiem. Ola długo jej szukała, ale nie znalazła i bardzo się zasmuciła.
   ask:
-    - q: Wiesz może, kto schował lalkę pod łóżkiem?
-      expect: [Filip]
-      reject: [Ola]
     - q: Przez kogo Ola nie mogła znaleźć lalki?
       expect: [Filip, Przez Filipa, Filipa]
       reject: [przez Olę, Ola schowała, Oli]
     - q: Lalka Oli była pod łóżkiem. Kto ją tam schował?
       expect: [Filip]
       reject: [Ola]
-    - q: W jakim nastroju jest teraz Ola?
-      expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, źle]
-      reject: [zadowolona, dobrze]
+    - q: Czyj to był pomysł, żeby schować lalkę?
+      expect: [Filip, Przez Filipa, Filipa, Filipa]
+      reject: [przez Olę, Ola schowała, Oli]
     - q: Ola jest teraz smutna czy zadowolona?
       expect: [Smutna, "Smutna: … lalki"]
       reject: [zadowolona]
     - q: Jak się poczuła Ola, kiedy nie znalazła lalki?
       expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, smutek, źle]
+      reject: [zadowolona, dobrze]
+    - q: Jaka była Ola, kiedy nie mogła znaleźć lalki?
+      expect: [Bardzo smutna, smutna, "Bardzo smutna: … lalki", "smutna: … lalki", zasmucona, źle]
       reject: [zadowolona, dobrze]
 
 - id: para_9
@@ -1428,26 +1428,26 @@
   skill: para_new
   checks: the facts of para_9, each asked three ways no record uses
   related: [buy_thing, arithmetic]
-  novelty: «pieniędzy zostało», a lead-in «Wiesz może», a choice of two sums, a tag «tak?», «Jak myślisz» with no «czy», a tag «nie?»
+  novelty: «pieniędzy zostało», «Z dwudziestu złotych ile …», «Ile … przyniósł ze sklepu», «chyba», «Tak czy nie?», the price put first with no «czy»
   text: |-
     Karol miał dwadzieścia złotych. W sklepie kupił chleb za pięć złotych i mleko za trzy.
   ask:
     - q: Ile pieniędzy zostało Karolowi?
       expect: [Dwanaście złotych, dwanaście, "12"]
       reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
-    - q: Wiesz może, ile złotych zostało Karolowi?
+    - q: Z dwudziestu złotych ile Karol jeszcze ma?
       expect: [Dwanaście złotych, dwanaście, "12"]
       reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
-    - q: Karolowi zostało osiem złotych czy dwanaście?
+    - q: Ile złotych Karol przyniósł ze sklepu?
       expect: [Dwanaście złotych, dwanaście, "12"]
       reject: [osiem, piętnaście, siedemnaście, dwadzieścia, "8", "15", "17", "20"]
-    - q: Karol kupił chleb za pięć złotych, tak?
+    - q: Karol chyba zapłacił za chleb pięć złotych?
       expect: [Tak]
       reject: [Nie]
-    - q: Jak myślisz, Karol zapłacił za chleb pięć złotych?
+    - q: Chleb był za pięć złotych. Tak czy nie?
       expect: [Tak]
       reject: [Nie]
-    - q: Chleb był za pięć złotych, nie?
+    - q: Za chleb Karol dał pięć złotych?
       expect: [Tak]
       reject: [Nie]
 
@@ -1470,19 +1470,19 @@
   skill: para_new
   checks: the facts of para_10, each asked three ways no record uses
   related: [put_and_take, pack_away, give_eat]
-  novelty: «Komu … dała», a choice of two people, «U kogo», «Do czego … włożyła», «W czym», «Gdzie teraz szukać»
+  novelty: «Komu … dała», «U kogo», «Z kim … podzieliła się», «Do czego … włożyła», «W czym», «Gdzie teraz szukać»
   text: |-
     Natalia miała gruszkę i jabłko. Gruszkę dała Janowi, a jabłko włożyła do koszyka.
   ask:
     - q: Komu Natalia dała gruszkę?
       expect: [Janowi, Jan]
       reject: [Natalii]
-    - q: Gruszkę dostał Jan czy Natalia?
-      expect: [Jan, "Jan: … dała"]
-      reject: [Natalia]
     - q: U kogo jest teraz gruszka?
       expect: [Jan, U Jana, "Jan: … dała"]
       reject: [Natalia]
+    - q: Z kim Natalia się podzieliła?
+      expect: [Janowi, Jan, Z Janem, Janem]
+      reject: [Natalii]
     - q: Do czego Natalia włożyła jabłko?
       expect: [Do koszyka, w koszyku]
       reject: [U Jana, do torby, do pudełka]
@@ -2812,6 +2812,7 @@
   ask:
     - q: "Czyj jest teraz ruch: X czy O?"
       expect: [O]
+      reject: [X]
     - q: Czy O może wygrać następnym ruchem?
       expect: ["Tak"]
       reject: ["Nie"]
