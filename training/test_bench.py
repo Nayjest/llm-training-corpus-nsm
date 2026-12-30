@@ -37,7 +37,14 @@ class ChatTurns(unittest.TestCase):
             messages = bench.chat_messages(item)
             self.assertEqual(messages[-1], {"role": "user", "content": item["question"]})
             self.assertEqual(messages[-2]["role"], "assistant")
-            self.assertEqual(prompt_of(messages), item["prompt"])
+            expected = item["prompt"]
+            first, second, *_ = expected.splitlines()
+            if first.startswith("> ") and second.startswith("> "):
+                # Two adjacent user lines open one message. The corpus
+                # renderer marks only the last line of the opening turn.
+                self.assertEqual(messages[0], {"role": "user", "content": first[2:]+"\n"+second[2:]})
+                expected = expected[2:]
+            self.assertEqual(prompt_of(messages), expected)
 
     def test_a_chat_case_is_asked_in_its_turns(self) -> None:
         item = self.items["en.chat_what_did_i_ask|None"]
