@@ -182,6 +182,7 @@ class Question:
                                   # question it follows up: «Як почувається Оля?»
     alike: bool = False           # where, asked bare: the other of two things of
                                   # one kind, which it may call «друга»
+    priority: bool = field(default=False, repr=False)  # keep through the question cap
 
 
 @dataclass(slots=True)
@@ -949,6 +950,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         theme, place = prop.arg("patient"), prop.arg("place")
         real_yes = True
         if prop.pred == "think_where":
+            belief = ("believes", prop.arg("agent").key, theme.key, place.key)
             about = Prop("thing_in_place", {"theme": theme, "place": place}, tense="pres")
             true = ("at_place", theme.key, place.key) in world.facts
             holder = next((f[2] for f in world.facts if f[0] == "at" and f[1] == theme.key
@@ -960,6 +962,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                          tense="pres")
                     if holder and not true else None)
         else:
+            belief = ("believes_spot", prop.arg("agent").key, theme.key, prop.rel, place.key)
             about = Prop("thing_at_spot", {"theme": theme, "place": place}, tense="pres",
                          rel=prop.rel)
             true = ("spot", theme.key, prop.rel, place.key) in world.facts
@@ -967,7 +970,9 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             real = (Prop("thing_at_spot", {"theme": theme, "place": cast[spot[3]]},
                          tense="pres", rel=spot[2])
                     if spot and not true else None)
-        pair = [Question(Ask.YESNO, about, yes=true)]
+        # A search consumes the belief. If the owner still holds it, keep
+        # the question about that exact place whichever answer is true.
+        pair = [Question(Ask.YESNO, about, yes=true, priority=world.holds(belief))]
         if real:
             pair.append(Question(Ask.YESNO, real, yes=real_yes))
             if _draw(scene, "belief").random() < 0.5:
@@ -1334,8 +1339,10 @@ def select_questions(scene: Scene, questions: list[Question]) -> list[Question]:
     kinds: dict[Ask, list[int]] = {}
     for i, q in enumerate(questions):
         kinds.setdefault(q.kind, []).append(i)
-    one = [rng.choice(group) for group in kinds.values()]
+    one = [rng.choice([i for i in group if questions[i].priority] or group)
+           for group in kinds.values()]
     rng.shuffle(one)
+    one.sort(key=lambda i: not questions[i].priority)
     rest = [i for i in range(len(questions)) if i not in one]
     rng.shuffle(rest)
     keep = set((one + rest)[:ASKED])

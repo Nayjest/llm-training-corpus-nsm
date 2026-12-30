@@ -3539,6 +3539,7 @@
     detail_wanted_play: "mit {patient:reldat} {agent:nom} {V:want:agent} so gern spielen"
     be_free: ["neben {near:dat} {V:lie_there:theme} {theme:nom}", "{theme:nom} {V:lie_there:theme} neben {near:dat}"]
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
+    leave_two: "{agent:nom} {V:put:agent} {patient:obj:full} und {second:obj:full} {place:loc:full}"
     leave: ["{agent:nom} {V:go_out:agent}", "{agent:nom} {V:move:agent} irgendwohin"]
     come_back: "{agent:nom} {V:come_back:agent}"
     look_in: "{agent:nom} {V:look_for:agent} {patient:obj} {place:loc:full}"
@@ -3549,7 +3550,9 @@
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: ["{place:at} {V:be:theme} {theme:nom:full}", "{theme:nom} {V:be:theme} {place:at}"]
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:to}"
+    put_two_spot: "{agent:nom} {V:place:agent} {patient:obj:full} und {second:obj:full} {place:to}"
     put_spot_in: "{agent:nom} {V:put_in:agent} {patient:obj} {place:to}"
+    put_two_spot_in: "{agent:nom} {V:put_in:agent} {patient:obj:full} und {second:obj:full} {place:to}"
     move_spot: "{agent:nom} {V:move_over:agent} {patient:obj} {place:to}"
     think_spot: "{agent:nom} {V:think:agent}, dass {patient:nom:full} noch {place:at} war"
     look_spot: "{agent:nom} {V:look_for:agent} {patient:obj} {place:at}"
