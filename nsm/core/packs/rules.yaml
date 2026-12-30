@@ -129,20 +129,20 @@
     - {action: ask_nicely, agent: A, addressee: B, patient: X, link: then}
     - {action: give, agent: B, recipient: A, patient: X}
 
-# hungry; mother said hands are washed before eating; he washed them and
-# ate the pear
+# Washing hands prepares for a meal. It does not resolve hunger.
 - scenario: wash_rule
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: [food, countable]}
   start: [[at, X, A], [hungry, A]]
+  vary: [{on: [eat_now, A]}]
   opening:
     - {pred: want_eat, args: {agent: A}, fact: hungry}
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
     - {action: tell_rule_wash, agent: P, addressee: A}
     - {action: wash_by_rule, agent: A, link: so}
-    - {action: eat_clean, agent: A, patient: X, link: then}
+    - {action: eat_clean, agent: A, patient: X, link: then, when: [eat_now, A]}
 
 # a ball and a doll; told to tidy up, she put both into the box
 - scenario: tidy_rule

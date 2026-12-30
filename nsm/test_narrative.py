@@ -4,12 +4,26 @@ import unittest
 from unittest.mock import patch
 
 from nsm.core import story, talk
+from nsm.core.realize import Language
 
 
 class Narrative(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library = story.Library.load()
+
+    def test_short_meals_and_taking_food(self):
+        def told(code, name, seed):
+            scene = story.generate(self.library, random.Random(seed), name)
+            return Language.load(code).render(scene, with_questions=False, rng=random.Random(seed))
+
+        self.assertNotIn("Тепер у неї", told("uk", "fetch", 6))
+        self.assertIn("Now she had it.", told("en", "fetch", 6))
+        self.assertIn("голодна й хотіла пити.", told("uk", "eat_and_drink", 2))
+        self.assertIn("hungry and thirsty.", told("en", "eat_and_drink", 2))
+        self.assertNotIn("and was hungry and thirsty", told("en", "eat_and_drink", 2))
+        self.assertIn("Comió la zanahoria y bebió", told("es", "eat_and_drink", 3))
+        self.assertIn("Zjadła marchewkę i wypiła", told("pl", "eat_and_drink", 3))
 
     def test_same_narrative_and_next_draw_for_every_scenario(self):
         for name in self.library.scenarios:

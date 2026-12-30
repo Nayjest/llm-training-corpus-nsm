@@ -1,8 +1,10 @@
 """What later steps can rely on, even when the story asks no question about it."""
 from dataclasses import replace
+import random
 import unittest
 from unittest.mock import patch
 
+from nsm import validate
 from nsm.core import story
 from nsm.core.contrast import journal
 from nsm.core.plan import World
@@ -34,6 +36,53 @@ class Knowledge(unittest.TestCase):
                 for i in range(10):
                     with self.subTest(scenario=name, draw=i):
                         story.generate(self.library, story.seeded(0, name, i), name)
+
+    def test_a_move_changes_only_the_belief_about_that_item(self):
+        for name, action, pred in [("took_one_of_two", "take_from_place", "think_where"),
+                                   ("moved_one_of_two", "move_spot", "think_spot")]:
+            combinations = set()
+            for seed in range(128):
+                scene = story.generate(self.library, random.Random(seed), name)
+                move, = [p for p in scene.props if p.action == action]
+                thought, = [p for p in scene.props if p.pred == pred]
+                if action == "take_from_place":
+                    self.assertEqual(scene.props[-1].action, "leave")
+                    self.assertEqual(scene.props[-1].arg("agent"), move.arg("agent"))
+                item = thought.arg("patient")
+                combinations.add((move.arg("patient").key, item.key))
+                question, = [q for q in scene.questions if q.kind is story.Ask.YESNO
+                             and q.about.args.get("theme") == item
+                             and q.about.args.get("place") == thought.arg("place")
+                             and q.about.rel == thought.rel]
+                self.assertEqual(question.yes, move.arg("patient") != item)
+                self.assertEqual(validate.spaces(scene, self.actions), [])
+            self.assertEqual(combinations, {(x, y) for x in "XY" for y in "XY"})
+
+    def test_meal_preparation_does_not_satisfy_hunger(self):
+        for name, person, before, meal in (("fetch", "B", "take", "eat"),
+                                           ("wash_rule", "A", "wash_by_rule", "eat_clean")):
+            outcomes = set()
+            for seed in range(32):
+                scene, world, _ = story.simulate(self.library, self.library.chain(name),
+                                                  random.Random(seed))
+                actions = [p.action for p in scene.props if p.action]
+                self.assertIn(before, actions)
+                self.assertEqual(world.holds(("hungry", person)), meal not in actions)
+                self.assertEqual(world.holds(("at", "X", person)), meal not in actions)
+                outcomes.add(meal in actions)
+            self.assertEqual(outcomes, {True, False})
+
+    def test_eating_and_drinking_resolve_separate_needs(self):
+        outcomes = set()
+        for seed in range(48):
+            scene, world, _ = story.simulate(self.library, self.library.chain("eat_and_drink"),
+                                              random.Random(seed))
+            actions = {p.action for p in scene.props}
+            hungry, thirsty = world.holds(("hungry", "A")), world.holds(("thirsty", "A"))
+            self.assertEqual(hungry, "eat_full" not in actions)
+            self.assertEqual(thirsty, "drink" not in actions)
+            outcomes.add((hungry, thirsty))
+        self.assertEqual(outcomes, {(True, False), (False, True), (False, False)})
 
     def test_a_sequel_cannot_bring_an_absent_mover_back(self):
         parent, sequel = journal.chain("moved_resolved")
