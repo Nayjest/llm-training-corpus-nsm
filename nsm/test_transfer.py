@@ -15,7 +15,9 @@ from collections import Counter
 from dataclasses import replace
 from unittest import mock
 
-from nsm import validate
+from nsm import release, validate
+from nsm.__main__ import build
+from nsm.core.corpus import Item
 from nsm.core import calendar, geography, science, transfer
 from nsm.core.realize import Language
 
@@ -145,6 +147,41 @@ class Records(unittest.TestCase):
         self.assertEqual(len(seasons), 4)
 
 
+def shown(r) -> set[str]:
+    """The thing and colour pairs a record's text shows, from its fields."""
+    if isinstance(r, transfer.Sample):
+        return {f"{r.thing}:{r.color}", *([f"{r.thing}:{r.other}"] if r.other else [])}
+    if isinstance(r, transfer.Rule):
+        return {f"{r.thing}:{r.color}"}
+    if isinstance(r, transfer.Transfer) and r.feature == "color":
+        return {f"{k}:{r.value}" for k in (r.a, r.like, r.other)}
+    return set()
+
+
+class Split(unittest.TestCase):
+    def test_held_colours_go_to_probe(self):
+        lang = Language.load("en")
+        items = release.unique(build(["transfer"], "en", 0, 99, 0))
+        held = release.Held.of(lang)
+        by_draw = {r.draw: r for r in transfer.made()}
+        families = Counter()
+        for item in items:
+            r = by_draw[item.draw]
+            self.assertLessEqual(shown(r), set(item.tags), item.draw)
+            if shown(r) & release.PROBE:
+                families[transfer.family(r)] += 1
+                self.assertEqual(release.split_of(item, held), "probe", item.draw)
+        self.assertEqual(set(families), {"sample", "rule"} | ({"material"} if families["material"] else set()))
+
+    def test_the_exception_alone_holds_a_sample_out(self):
+        lang = Language.load("en")
+        r = replace(next(r for r in transfer.made() if isinstance(r, transfer.Sample) and r.other),
+                    thing="book", color="red", other="green")
+        self.assertIn("book:green", r.tags)
+        item = Item(type="transfer", layer=0, text=transfer.render(lang, r), tags=r.tags, draw=r.draw)
+        self.assertEqual(release.split_of(item, release.Held.of(lang)), "probe")
+
+
 class Check(unittest.TestCase):
     def test_reads_every_record_back(self):
         for code in LANGS:
@@ -163,6 +200,15 @@ class Check(unittest.TestCase):
             with mock.patch.object(transfer, "records", lambda lang: wrong):
                 found = validate.transferred(lang)
             self.assertEqual(len({f.split(": ")[0] for f in found}), len(made), code)
+
+    def test_finds_an_unanswered_question(self):
+        for code in ("uk", "en"):
+            lang = Language.load(code)
+            made = [(r, text) for r, text in transfer.records(lang)][:14]
+            cut = [(r, "\n".join(text.split("\n")[:-1])) for r, text in made]
+            with mock.patch.object(transfer, "records", lambda lang: cut):
+                found = validate.transferred(lang)
+            self.assertEqual(len({f.split(": ")[0] for f in found}), len(cut), (code, found))
 
     def test_finds_a_false_world(self):
         en = Language.load("en")

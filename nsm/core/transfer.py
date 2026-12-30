@@ -257,6 +257,14 @@ class Transfer:
     other: str = ""       # material: a thing of another material that shares the feature
     other_material: str = ""
 
+    @property
+    def tags(self) -> frozenset[str]:
+        """The thing and colour pairs the text shows (`release.PROBE` holds
+        some out of train), as a story's `shown_traits`."""
+        if self.feature != "color":
+            return frozenset()
+        return frozenset(f"{k}:{self.value}" for k in (self.a, self.like, self.other) if k)
+
 
 @dataclass(frozen=True, slots=True)
 class Sample:
@@ -269,6 +277,12 @@ class Sample:
     other: str            # the colour of the one that is not; "" — none
     draw: str
 
+    @property
+    def tags(self) -> frozenset[str]:
+        """The thing and colour pairs the text shows: the one that is not
+        of the colour too."""
+        return frozenset(f"{self.thing}:{c}" for c in (self.color, self.other) if c)
+
 
 @dataclass(frozen=True, slots=True)
 class Rule:
@@ -279,6 +293,10 @@ class Rule:
     most: bool            # «most of them», not «all»
     elsewhere: bool       # the one asked of is taken from another basket
     draw: str
+
+    @property
+    def tags(self) -> frozenset[str]:
+        return frozenset({f"{self.thing}:{self.color}"})
 
 
 Record = Day | Season | Analogy | Transfer | Sample | Rule

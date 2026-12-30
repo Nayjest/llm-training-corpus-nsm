@@ -5706,6 +5706,11 @@ def transferred(lang: Language) -> list[str]:
         if "{" in text or "}" in text:
             found.append(f"transfer {at}: a slot left unfilled: «{text}»")
             continue
+        turns = lines[1:]
+        if not turns or len(turns) % 2 or not all(q.startswith("> ") and x.startswith("< ")
+                                                  for q, x in zip(turns[::2], turns[1::2])):
+            found.append(f"transfer {at}: a question with no answer, or turns out of order: «{text}»")
+            continue
         if head in notes:
             i, e, w, a = notes[head]
             if w not in T.moved(e) or len(lines) != 7:
@@ -5762,6 +5767,11 @@ def transferred(lang: Language) -> list[str]:
             told = re.split(r"(?<=\.) ", head)
             w = decides[told[0]]
             qa = lines[1:]
+            # every question answered: two of an alive record, three of a material one
+            if len(qa) != (4 if T.DECIDES[w] == "alive" else 6) \
+                    or not all(q.startswith("> ") and x.startswith("< ") for q, x in zip(qa[::2], qa[1::2])):
+                found.append(f"transfer {at}: not each question answered once: «{text}»")
+                continue
             if T.DECIDES[w] == "alive":
                 if len(told) != 4 or told[1] not in alive_pairs or not {told[2], told[3]} <= alive_too.keys():
                     found.append(f"transfer {at}: not what the language says: «{head}»")
