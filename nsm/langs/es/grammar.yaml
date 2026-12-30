@@ -4713,3 +4713,109 @@
         any: {ask: "¿Cuál es el plural de «{W:sg}»?", answer: "{el:@W.pl} {W:pl}."}
       verb: {ask: "¿Cómo se conjuga «{W:inf}»?", answer: "Él {W:3sg}, ellos {W:3pl}."}
       adj: {ask: "¿Cuáles son las formas de «{W:m.sg}»?", answer: "{W:m.sg}, {W:f.sg}, {W:m.pl}, {W:f.pl}."}
+  instruct:
+    # instruction records (core/instruct.py): a list or a short text edited
+    # turn by turn as the user asks, each answer the whole result. An edit
+    # is a clause with a small first letter and no stop, made a sentence
+    # where it stands alone; `item` — an item as each slot names it
+    list:
+      open:
+        words: ["Aquí tienes una lista: {list}.", "Mi lista: {list}.", "Tengo esta lista: {list}.", "Toma esta lista: {list}."]
+        numbers: ["Aquí tienes unos números: {list}.", "Mi lista de números: {list}.", "Aquí tienes una lista: {list}.", "Toma estos números: {list}."]
+      item:
+        words: {nom: "«{w}»", obj: "«{w}»", new: "«{w}»", after: "después de «{w}»", before: "antes de «{w}»", bare: "«{w}»", after_to: "después de «{w}»", before_to: "antes de «{w}»", absent: "«{w}»"}
+        numbers: {nom: "el {w}", obj: "el {w}", new: "el {w}", after: "después del {w}", before: "antes del {w}", bare: "{w}", after_to: "después del {w}", before_to: "antes del {w}", absent: "el {w}"}
+      nth: [primer, segundo, tercer, cuarto, quinto, sexto, séptimo, octavo]
+      ops:
+        sort:
+          words: ["ordena la lista alfabéticamente", "pon las palabras en orden alfabético", "ordena las palabras de la A a la Z"]
+          numbers: ["ordena los números de menor a mayor", "pon los números en orden ascendente", "ordena la lista de menor a mayor"]
+        sort_down:
+          numbers: ["ordena los números de mayor a menor", "pon los números en orden descendente", "ordena la lista de mayor a menor"]
+        reverse: ["invierte la lista", "escribe la lista en orden inverso", "pon la lista al revés"]
+        remove_at: ["quita el {nth} elemento", "borra el {nth} elemento", "tacha el {nth} elemento"]
+        remove_last: ["quita el último elemento", "borra el último elemento", "tacha el último elemento"]
+        remove: ["quita {obj}", "borra {obj} de la lista", "tacha {obj}"]
+        add_start: ["añade {obj} al principio", "pon {obj} al principio de la lista", "añade {obj} en primer lugar"]
+        add_end: ["añade {obj} al final", "pon {obj} al final de la lista", "añade {obj} en último lugar"]
+        after: ["inserta {obj} {after}", "pon {obj} justo {after_to}", "añade {obj} {after}"]
+        before: ["inserta {obj} {before}", "pon {obj} justo {before_to}", "añade {obj} {before}"]
+        replace: ["cambia {obj} por {new}", "sustituye {obj} por {new}", "reemplaza {obj} por {new}"]
+        keep:
+          letter: ["deja solo las palabras que empiezan por «{letter}»", "quédate solo con las palabras que empiezan por «{letter}»"]
+          even: ["deja solo los números pares", "quédate solo con los números pares"]
+          odd: ["deja solo los números impares", "quédate solo con los números impares"]
+          above: ["deja solo los números mayores que {n}", "quédate solo con los números mayores que {n}"]
+          below: ["deja solo los números menores que {n}", "quédate solo con los números menores que {n}"]
+        drop:
+          letter: ["quita todas las palabras que empiezan por «{letter}»", "tacha cada palabra que empiece por «{letter}»"]
+          even: ["quita todos los números pares", "tacha cada número par"]
+          odd: ["quita todos los números impares", "tacha cada número impar"]
+          above: ["quita todos los números mayores que {n}", "tacha cada número mayor que {n}"]
+          below: ["quita todos los números menores que {n}", "tacha cada número menor que {n}"]
+      undo: ["Deshaz el último cambio.", "Vuelve a como estaba antes.", "Anula el último cambio."]
+      count: ["¿Cuántos hay ahora?", "¿Cuántos elementos tiene la lista ahora?", "¿Cuántos elementos hay en la lista ahora?"]
+      start: ["¿Cómo era la lista al principio?", "¿Cuál era la lista al principio?", "Recuérdame cómo era la lista al principio."]
+      refuse:
+        absent: "En la lista no está {absent}."
+        past: "No hay ningún elemento en ese lugar: la lista solo tiene {n}."
+        nothing: "No hay nada que deshacer: la lista no ha cambiado."
+    # several steps in one turn: a condition and both its branches, edits
+    # in a row, an edit and only part of the result, a yes or no
+    branch:
+      if:
+        has: ["si en la lista está {nom}, {a}; si no, {b}", "si {nom} está en la lista, {a}; de lo contrario, {b}"]
+        more:
+          3: ["si la lista tiene más de tres elementos, {a}; si no, {b}", "si hay más de tres elementos, {a}; de lo contrario, {b}"]
+          4: ["si la lista tiene más de cuatro elementos, {a}; si no, {b}", "si hay más de cuatro elementos, {a}; de lo contrario, {b}"]
+          5: ["si la lista tiene más de cinco elementos, {a}; si no, {b}", "si hay más de cinco elementos, {a}; de lo contrario, {b}"]
+          6: ["si la lista tiene más de seis elementos, {a}; si no, {b}", "si hay más de seis elementos, {a}; de lo contrario, {b}"]
+        first_more: ["si el primer número es mayor que el último, {a}; si no, {b}", "si el primer número es más grande que el último, {a}; de lo contrario, {b}"]
+      steps:
+        two: ["primero {a} y luego {b}", "{a} y después {b}", "haz dos cosas: {a}, luego {b}"]
+        three: ["haz tres cosas: primero {a}, luego {b} y por último {c}", "{a}, después {b} y al final {c}", "primero {a}, luego {b} y después {c}"]
+      count_only: ["{op}. Responde solo con el número de elementos de la lista.", "{op}. Responde solo con un número: ¿cuántos elementos hay ahora?"]
+      first_only: ["{op}. Escribe solo el primer elemento.", "{op} y dime solo el primer elemento."]
+      last_only: ["{op}. Escribe solo el último elemento.", "{op} y dime solo el último elemento."]
+      yes_no: ["¿Está ahora {nom} en la lista? Responde sí o no.", "¿Está {nom} en la lista? Solo sí o no."]
+      yes_no_still: ["¿Sigue {nom} en la lista? Solo sí o no.", "¿Todavía está {nom} en la lista? Responde sí o no."]
+    # a rule given once, kept until a turn drops it or puts another in its place
+    keep:
+      set:
+        upper: ["A partir de ahora, escribe la lista en mayúsculas.", "Escribe todos los elementos en mayúsculas."]
+        numbered: ["A partir de ahora, numera los elementos de la lista.", "Numera los elementos en cada respuesta."]
+        semicolon: ["A partir de ahora, separa los elementos con punto y coma.", "Pon punto y coma entre los elementos."]
+        count: ["Termina siempre la respuesta con el número de elementos.", "A partir de ahora, acaba cada respuesta diciendo cuántos elementos hay."]
+        one_word: ["A partir de ahora, responde con una sola palabra.", "Responde solo con una palabra."]
+      cancel: ["Olvida esa regla.", "Esa regla ya no vale.", "Ya no hace falta que lo hagas."]
+      semicolon: "; "
+      total: "Total: {n}."
+      done: ["Hecho.", "Listo."]
+      ask:
+        first: ["¿Cuál es ahora el primer elemento?", "¿Qué va primero ahora?"]
+        last: ["¿Cuál es ahora el último elemento?", "¿Qué va al final ahora?"]
+        has: ["¿Está {nom} en la lista?", "¿Aparece {nom} en la lista?"]
+        has_still: ["¿Sigue {nom} en la lista?", "¿Todavía está {nom} en la lista?"]
+      first: "El primer elemento es {bare}."
+      last: "El último elemento es {bare}."
+      has: {yes: "Sí, está.", no: "No, no está."}
+    # a text edited: `nth` — a sentence's place, as `delete` and `swap`
+    # say it; `keep` — by how many sentences are kept, one to three
+    text:
+      open: ["{text}", "Aquí tienes un texto: {text}", "Texto: {text}"]
+      nth: [primera, segunda, tercera, cuarta, quinta]
+      rename: ["Cambia el nombre «{a}» por «{b}».", "Sustituye en todo el texto el nombre «{a}» por «{b}»."]
+      delete: ["Borra la {nth} frase.", "Quita la {nth} frase."]
+      swap: ["Intercambia la {a} y la {b} frase.", "Cambia de sitio la {a} y la {b} frase."]
+      keep:
+        - ["Deja solo la primera frase.", "Quédate solo con la primera frase."]
+        - ["Deja solo las dos primeras frases.", "Quédate solo con las dos primeras frases."]
+        - ["Deja solo las tres primeras frases.", "Quédate solo con las tres primeras frases."]
+      add_start: ["Añade esta frase al principio: {s}", "Empieza el texto con esta frase: {s}"]
+      add_end: ["Añade esta frase al final: {s}", "Termina el texto con esta frase: {s}"]
+      upper: ["Escribe la palabra «{w}» en mayúsculas.", "Pon la palabra «{w}» en mayúsculas."]
+      number: ["Numera las frases.", "Pon un número delante de cada frase."]
+      sentences: ["¿Cuántas frases tiene ahora el texto?", "¿Cuántas frases hay ahora?"]
+      sentences_start: ["¿Cuántas frases tiene el texto?", "¿Cuántas frases hay en el texto?"]
+      words: ["¿Cuántas palabras tiene ahora el texto?", "¿Cuántas palabras hay ahora en el texto?"]
+      words_start: ["¿Cuántas palabras tiene el texto?", "¿Cuántas palabras hay en el texto?"]

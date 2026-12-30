@@ -759,6 +759,34 @@ ASCII_SLOTS = {"ascii": {"what", "word"}, "ascii_no": {"nth", "letter"}}
 PLACES = 10               # places a spelling record can ask about, at least
 
 
+def instructing(lang: Language) -> list[str]:
+    """The `instruct` section (core/instruct.py) has every wording the
+    English one has, each with the slots it fills: a key missing, or a
+    wording that leaves out or adds a slot, is a turn the language cannot
+    ask or the validator cannot read."""
+    if not lang.instruct:
+        return ["instruct: missing"]
+    model = Language.load("en").instruct
+
+    def walk(mine, theirs, at: str) -> list[str]:
+        if isinstance(theirs, dict):
+            if not isinstance(mine, dict):
+                return [f"instruct {at}: not a section"]
+            return [g for k in theirs for g in (walk(mine[k], theirs[k], f"{at}.{k}") if k in mine
+                                               else [f"instruct {at}.{k}: missing"])]
+        if at.endswith(".nth"):
+            return [] if len(mine) >= len(theirs) else [f"instruct {at}: fewer places than English"]
+        mine_list = mine if isinstance(mine, list) else [mine]
+        their_list = theirs if isinstance(theirs, list) else [theirs]
+        if at.endswith("text.keep"):
+            return ([] if len(mine_list) == len(their_list) else [f"instruct {at}: not one list per count"])
+        want = {frozenset(re.findall(r"\{(\w+)\}", str(t))) for t in their_list}
+        return [f"instruct {at}: «{t}» fills other slots than English"
+                for t in mine_list if frozenset(re.findall(r"\{(\w+)\}", str(t))) not in want]
+
+    return walk(lang.instruct, model, "")
+
+
 def applications(lang: Language) -> list[str]:
     """Every role can be asked about and read back unambiguously."""
     roles = [role for family in application.families() for role in family["roles"]]
@@ -2091,6 +2119,7 @@ def check(code: str) -> list[str]:
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
                        + wordings(lang) + spellings(lang) + symbolics(lang) + applications(lang)
+                       + instructing(lang)
                        + defining(lang) + access.problems(lang) + transfer.problems(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

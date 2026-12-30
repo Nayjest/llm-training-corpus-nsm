@@ -1282,6 +1282,31 @@
 - {id: symbolic:precedence_expr_words, says: [add, hundred, multiply, number, SAY, subtract, WORDS, write]}
 - {id: symbolic:gcd_small_words, says: [divide, hundred, number, SAY, WORDS, write]}
 - {id: symbolic:factorial_val_words, says: [hundred, multiply, number, SAY, thousand, WORDS, write]}
+# instruction records (core/instruct.py): a list or a text edited turn
+# by turn as asked, each answer the whole result; what each turn asks
+- {id: instruct:list, says: [list, write, SAY, DO]}
+- {id: instruct:text, says: [sentence, WORDS, write]}
+- {id: instruct:sort, says: [letter, BEFORE, AFTER]}
+- {id: instruct:sort_numbers, says: [number, less, BEFORE, AFTER]}
+- {id: instruct:reverse, says: [BEFORE, AFTER, OTHER]}
+- {id: instruct:remove, says: [take, NOT, BE (SOMEWHERE)]}
+- {id: instruct:add, says: [add, put, BEFORE, AFTER]}
+- {id: instruct:replace, says: [put, OTHER]}
+- {id: instruct:filter, says: [keep, only]}
+- {id: instruct:undo, says: [again, BEFORE]}
+- {id: instruct:count, says: [count, number, MUCH]}
+- {id: instruct:recall, says: [first, BEFORE]}
+- {id: instruct:if, says: [IF, NOT, OTHER]}
+- {id: instruct:steps, says: [first, AFTER]}
+- {id: instruct:only, says: [only, answer]}
+- {id: instruct:rule, says: [rule, answer, ALL]}
+- {id: instruct:capitals, says: [capital_letter, write]}
+- {id: instruct:numbered, says: [number, write]}
+- {id: instruct:one_word, says: [answer, ONE, WORDS]}
+- {id: instruct:cancel, says: [rule, NOT]}
+- {id: instruct:rename, says: [name, OTHER]}
+- {id: instruct:sentence, says: [sentence, BEFORE, AFTER]}
+- {id: instruct:refuse, says: [NOT, CAN, DO]}
 # a story told with its question first: «Read the text and answer the question»
 - {id: form:asked_first, says: [read, question]}
 # a story retold in one sentence: «Перекажи коротко, що сталося»

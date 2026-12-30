@@ -20,7 +20,7 @@ SECTIONS = {
     "chat-kinds-unknown-follow-ups-forms-hello": ("unknown", "followup", "form", "hello"),
     "questions-with-no-text": ("known",), "what-it-knows-of-a-thing": ("about",),
     "translation": ("translate",), "definitions": ("meaning",), "explanations": ("explain",),
-    "proper-names": ("propername",), "predictions": ("predict",),
+    "proper-names": ("propername",), "predictions": ("predict",), "instructions": ("instruct",),
 }
 
 
