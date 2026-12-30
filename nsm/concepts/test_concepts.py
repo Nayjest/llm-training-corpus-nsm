@@ -164,7 +164,10 @@ class Cards(unittest.TestCase):
     # «examine» joins a second
     # 154 with the transfer records: generalize, kind_of and most are said
     # there first, and tomorrow and yesterday leave the set (their notes)
-    ONE_PACK = 154
+    # 185 with their pools from the book senses: 36 cards no scene said
+    # before (axe, steel, trout, sill) are said by the analogies and the
+    # transfers alone; bar, beetle, mouse, window and most leave the set
+    ONE_PACK = 185
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
