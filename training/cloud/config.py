@@ -18,6 +18,7 @@ DEFAULTS = {
     "exclude_countries": ["CN"], "boot_minutes": 8, "price_slack": 0.15,
     "save_minutes": 10, "pull_minutes": 10, "outbid_minutes": 15, "linger_minutes": 60,
     "ssh_key": "~/.ssh/id_ed25519", "dashboard_port": 8790,
+    "prereg": "",           # a sealed pre-registration (experiments/prereg.py): `up` rents only while it checks
 }
 
 
