@@ -75,6 +75,7 @@ NAMED = "named"                               # the rel of a pet named as a capi
 # float or live in a story
 HELD_NAMES = ("tokyo", "sofia", "kingston", "santiago")
 HELD_FACTS = (("key", "alive"), ("key", "floats"))
+COMP_PER = 3          # the composition probe: false values a fact of a place, none of them `made`'s
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +157,53 @@ def made() -> list[Pretend]:
                                f"pretend:named:{key}:{n}", pet=rng.choice(PETS),
                                does=rng.randrange(12), place=rng.randrange(12)))
     return out
+
+
+def seen() -> dict[tuple[str, str], frozenset[str]]:
+    """The false values `made` gives each geography fact of a place: the only
+    (place, value) pairs that any record states against the world."""
+    out: dict[tuple[str, str], set[str]] = {}
+    for r in made():
+        if family(r) == "geography":
+            out.setdefault((r.rel, r.key), set()).add(r.fake)
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def composition() -> list[Pretend]:
+    """The composition probe's records, the same in every language: each
+    geography fact of a place told with up to `COMP_PER` false values that no
+    record of `made` gives it, in frames and wordings drawn as `made` draws
+    them. Every value stands in training, as another place's fact or as the
+    world's; only its pair with this place is new, so a model that answers
+    from the text applies the rule, and one that answers from pairs it learnt
+    gives the world's value or the false one training told (training/README.md
+    #the-composition-probe)."""
+    told = seen()
+    out = []
+    for rel in RELS:
+        values = known.values(rel)
+        for key in known.keys(rel):
+            right = known.value(rel, key)
+            unseen = sorted({v for v in values if v != right} - told[(rel, key)])
+            rng = random.Random(f"pretend/composition/{rel}/{key}")
+            for n, fake in enumerate(rng.sample(unseen, min(COMP_PER, len(unseen)))):
+                out.append(Pretend(rel, key, fake, rng.randrange(12), rng.randrange(12), rng.randrange(12),
+                                   f"pretend:composition:{rel}:{key}:{n}"))
+    return out
+
+
+def composition_records(lang: Language) -> list[tuple[str, list[str]]]:
+    """Each probe record's text, and the answers a lookup gives its first
+    question instead of the text's: the world's value first, then the false
+    values training tells of that place. None where the grammar has no
+    `pretend`."""
+    if not lang.pretend:
+        return []
+    told = seen()
+    return [("\n".join(lines(lang, r)),
+             [answered(lang, r.rel, known.value(r.rel, r.key)),
+              *(answered(lang, r.rel, v) for v in sorted(told[(r.rel, r.key)]))])
+            for r in composition()]
 
 
 def thing(lang: Language, key: str, where: str) -> dict[str, str]:
