@@ -168,13 +168,22 @@ class Cards(unittest.TestCase):
     # before (axe, steel, trout, sill) are said by the analogies and the
     # transfers alone; bar, beetle, mouse, window and most leave the set
     # 186 with both on main: the people records' «young» and «hire» too
-    ONE_PACK = 186
+    # A full translation per source scenario makes its second use visible
+    # even when a flat sample of forty translations misses the whole plot.
+    ONE_PACK = 173
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
         n = len(audit(self.concepts, self.use).one_pack)
         self.assertLessEqual(n, self.ONE_PACK, "a card said by one pack: say it in a second")
         self.assertEqual(n, self.ONE_PACK, f"fewer cards said by one pack: ONE_PACK = {n}")
+
+    def test_translations_cover_rare_actions(self) -> None:
+        # Only reach_by_chair says this. A flat sample missed it after
+        # two unrelated stories were added to the pool.
+        self.assertLessEqual({"tasks", "translate"}, self.use.packs["jump"])
+        self.assertIn("jump", self.use.by_scenario["translate:reach_by_chair"])
+        self.assertNotIn("jump", self.use.by_scenario["translate:took_one_of_two"])
 
     def test_islands_only_shrink(self) -> None:
         held = audit(self.concepts, self.use).held
