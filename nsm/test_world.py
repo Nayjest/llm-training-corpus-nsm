@@ -45,6 +45,9 @@ class Knowledge(unittest.TestCase):
                 scene = story.generate(self.library, random.Random(seed), name)
                 move, = [p for p in scene.props if p.action == action]
                 thought, = [p for p in scene.props if p.pred == pred]
+                if action == "take_from_place":
+                    self.assertEqual(scene.props[-1].action, "leave")
+                    self.assertEqual(scene.props[-1].arg("agent"), move.arg("agent"))
                 item = thought.arg("patient")
                 combinations.add((move.arg("patient").key, item.key))
                 question, = [q for q in scene.questions if q.kind is story.Ask.YESNO

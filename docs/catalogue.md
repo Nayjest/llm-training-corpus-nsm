@@ -26,7 +26,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `put_and_take` | places | put it at home and left — another took it |
 | `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad; (half the time) the other is far away, nothing is taken, found where it was left, glad |
 | `false_belief_resolved` | places | the same; where it was taken, they are then told the truth |
-| `took_one_of_two` | places | left two things at home → someone took one → is the one the owner has in mind still there? |
+| `took_one_of_two` | places | left two things at home → thought of either one → someone took one and went out → is the remembered item still home? |
 | `asked_twice` | persistence | refused, wanting it too → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
 | `rivalry` | persistence | two want the same; the second is too late, refused by the one who wanted it |

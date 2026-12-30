@@ -134,7 +134,9 @@
   steps:
     - {action: leave_two, agent: A, patient: X, second: Y, place: P}
     - {action: leave, agent: A, place: P}
-    - {action: take_from_place, agent: B, patient: X, place: P, other: A, when: [chosen, X]}
-    - {action: take_from_place, agent: B, patient: Y, place: P, other: A, when: [chosen, Y]}
     - {action: recall, agent: A, patient: X, place: P, when: [remembered, X]}
     - {action: recall, agent: A, patient: Y, place: P, when: [remembered, Y]}
+    - {action: take_from_place, agent: B, patient: X, place: P, other: A, when: [chosen, X]}
+    - {action: take_from_place, agent: B, patient: Y, place: P, other: A, when: [chosen, Y]}
+    # Taking it in the house alone would leave "at home" ambiguous.
+    - {action: leave, agent: B, place: P}
