@@ -31,7 +31,7 @@
   roles: {agent: person, patient: thing, place: home, other: person}
   requires: [[at_place, patient, place], [in, agent, place], [away, other]]
   del: [[at_place, patient, place]]
-  add: [[at, patient, agent], [knows_where, agent, patient]]
+  add: [[at, patient, agent], [knows_where, agent, patient], [near, agent]]
   say: take
 
 - action: come_back
@@ -94,8 +94,8 @@
   needs: [put, leave, take_from_place, come_back, recall, look_where_left, find_where_left]
   people: [A, B]
   things: {X: thing_or_food, P: home}
-  start: [[at, X, A], [in, A, P], [in, B, P], [near, B], [wants, B, X]]
-  vary: [{on: [far, B], off: [[in, B, P], [near, B]]}]
+  start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
+  vary: [{on: [far, B], off: [in, B, P]}]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}

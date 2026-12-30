@@ -36,7 +36,8 @@ class Knowledge(unittest.TestCase):
 
     def test_only_the_person_who_took_it_can_explain(self):
         taken, stayed = journal.scenes("false_belief_resolved", 0)
-        self.assertIn(("near", "B"), taken.since)
+        take = next(p for p in taken.props if p.action == "take_from_place")
+        self.assertEqual(taken.since[("near", "B")], take.moment)
         self.assertIn(("far", "B"), stayed.since)
         self.assertNotIn(("near", "B"), stayed.since)
         self.assertIn("tell_where", [p.action for p in taken.props])
