@@ -309,25 +309,25 @@
   checks: hours later across twelve o'clock
   related: [clock]
   novelty: >-
-    train asks "in N hours" for one to eleven hours from every full
-    and half hour, and counts two to eleven hours one hour at a time
-    then asks them whole; thirteen hours is a step it never takes.
+    train asks "in N hours" for one to twenty-three hours from every
+    time, in these words; twenty-five hours, a day and one hour, is a
+    step it never takes.
   text: |-
-    > El reloj marca las diez. ¿Qué hora será dentro de trece horas?
+    > El reloj marca las diez. ¿Qué hora será dentro de veinticinco horas?
     <
   expect: [las once, "11:00", las 11, "11", once, "23:00"]
-  reject: [las trece]
+  reject: [las veinticinco, "35"]
 
 - id: calendar_later
   skill: calendar
   checks: days later across the week boundary, beyond the trained offsets
   related: [calendar]
   novelty: >-
-    train asks "in N days" for two to six days from every day and
-    counts them one day at a time then asks them whole; nine days is
-    a step it never takes
+    train asks "in N days" for two to twenty-one days from every day,
+    in these words; thirty days, four weeks and two days, is a step it
+    never takes
   text: |-
-    > Hoy es viernes. ¿Qué día será dentro de nueve días?
+    > Hoy es viernes. ¿Qué día será dentro de treinta días?
     <
   expect: [domingo]
   reject: [viernes]
@@ -2535,7 +2535,7 @@
   text: |-
     La abuela era muy mayor, y Lucía la quería mucho. Cuando murió, Lucía estaba muy triste. Mamá le dijo: «Siempre nos acordaremos de la abuela».
   ask:
-    - q: ¿Por qué Lucía estaba muy triste?
+    - q: ¿Por qué Lucía estaba triste?
       expect: [Porque la abuela murió, la abuela murió]
       reject: [abuelo]
     - q: ¿Quién murió?
