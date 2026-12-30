@@ -256,6 +256,23 @@ class Retold(unittest.TestCase):
         self.assertEqual(forms.pairs(out)[1:], forms.pairs(text))
         self.assertEqual(validate.summary_layout(uk, scene, text), [])
 
+    def test_departures_do_not_repeat_the_name(self):
+        for name in ("took_one_of_two", "moved_one_of_two"):
+            for i in range(32):
+                scene = self.scene(name, i)
+                for code in ("es", "pl"):
+                    story = self.langs[code].render(scene, with_questions=False, rng=random.Random(i))
+                    starts = [s.split()[0] for s in story.split(". ")]
+                    self.assertFalse(any(a == b for a, b in zip(starts, starts[1:])), story)
+
+    def test_location_adverbs_are_not_mentions_of_the_house(self):
+        scene = self.scene("took_one_of_two")
+        for code, text in [("uk", "Ключ там, і квітка там."),
+                           ("en", "The key is there and the flower is there."),
+                           ("es", "La llave está allí y la flor está allí."),
+                           ("de", "Der Schlüssel ist dort und die Blume ist dort.")]:
+            self.assertEqual(forms.twice(self.langs[code], scene.props, text), [])
+
     def test_articles_are_not_mentions_of_the_furniture(self):
         scenes = (self.scene("moved_one_of_two", i) for i in range(100))
         scene = next(s for s in scenes if any(e.object == "bed" for p in s.props

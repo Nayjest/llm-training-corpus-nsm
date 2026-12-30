@@ -46,6 +46,12 @@
   say: think_spot
   state: true
 
+- action: recall_while_away
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[away, agent], [believes_spot, agent, patient, rel, place]]
+  say: think_spot
+  state: true
+
 - action: look_spot
   roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
   requires: [[believes_spot, agent, patient, rel, place], [near, agent]]
@@ -91,7 +97,7 @@
     - {action: think_spot, agent: A, patient: X, rel: R1, place: P1}
     - {action: look_spot, agent: A, patient: X, rel: R1, place: P1}
 
-# Only one of the owner's two beliefs becomes outdated.
+# Only one belief becomes outdated. Ask while the owner is still away.
 - scenario: moved_one_of_two
   people: [A, B]
   things: {X: thing, Y: thing, P1: container_or_furniture, P2: container_or_furniture, H: home}
@@ -102,12 +108,11 @@
     - {on: [remembered, Y], off: [remembered, X]}
   steps:
     - {action: put_two_spot, agent: A, patient: X, second: Y, rel: R1, place: P1}
-    - {action: leave, agent: A, place: H, link: then}
+    - {action: leave, agent: A, place: H, link: soon}
     - {action: move_spot, agent: B, patient: X, rel: R2, place: P2, when: [chosen, X]}
     - {action: move_spot, agent: B, patient: Y, rel: R2, place: P2, when: [chosen, Y]}
-    - {action: think_spot, agent: A, patient: X, rel: R1, place: P1, when: [remembered, X]}
-    - {action: think_spot, agent: A, patient: Y, rel: R1, place: P1, when: [remembered, Y]}
-    - {action: come_back, agent: A, place: H}
+    - {action: recall_while_away, agent: A, patient: X, rel: R1, place: P1, when: [remembered, X]}
+    - {action: recall_while_away, agent: A, patient: Y, rel: R1, place: P1, when: [remembered, Y]}
 
 - scenario: moved_resolved
   after: moved_while_away
