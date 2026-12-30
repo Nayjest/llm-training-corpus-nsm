@@ -1,62 +1,74 @@
-"""Matched location questions on both outcomes of a native story switch."""
+"""A story alone, a question alone and their unordered words must all be balanced."""
+from collections import Counter
 from dataclasses import replace
+from tempfile import TemporaryDirectory
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from nsm import branches
-from nsm.core import story
-from nsm.core.contrast import journal
-from nsm.core.contrast.surface import CODES
-from nsm.core.contrast.world import Family
 from nsm.core.realize import Language
 
 
+def pair(name, i):
+    return [branches.draw(name, order, f"0/{name}/{i}") for order in ("XY", "YX")]
+
+
 class Branches(unittest.TestCase):
-    def test_selection_reproduces_the_ordinary_cap(self):
-        for i in range(8):
-            full = branches.draw(0, i)
-            ordinary = journal.scenes("false_belief", f"0/false_belief/{i}")
-            for scene, regular in zip(full, ordinary, strict=True):
-                self.assertEqual(scene.props, regular.props)
-                self.assertEqual(story._fewer(scene, scene.questions), regular.questions)
-            selected, reason = branches.select(full)
-            self.assertIsNotNone(selected, reason)
-            self.assertEqual([s.questions[0].yes for s in selected], [False, True])
+    def test_a_swap_changes_only_the_patients(self):
+        for name in branches.SCENARIOS:
+            left, right = pair(name, 0)
+            branches.check([left, right])
+            self.assertEqual(left.props[:-2], right.props[:-2])
+            for a, b in zip(left.props[-2:], right.props[-2:]):
+                self.assertNotEqual(a.arg("patient"), b.arg("patient"))
+                self.assertEqual(replace(a, args=dict(a.args, patient=b.arg("patient"))), b)
 
-    def test_wrong_object_ambiguous_question_and_inverted_truth(self):
-        a, b = branches.draw(0, 0)
-        q = branches.target(a)
-        args = dict(q.about.args, theme=replace(q.about.arg("theme"), key="Y"))
-        unrelated = replace(q, about=replace(q.about, args=args))
-        self.assertIsNone(branches.target(replace(a, questions=[unrelated])))
-        self.assertIsNone(branches.target(replace(a, questions=[q, q])))
-        self.assertEqual(branches.target(replace(a, questions=[unrelated, q])), q)
-        flipped = [replace(s, questions=[replace(branches.target(s), yes=not branches.target(s).yes)])
-                   for s in (a, b)]
-        self.assertEqual(branches.select(flipped), (None, "failed_replay"))
+    def test_replay_rejects_corruption_even_if_all_labels_still_flip(self):
+        for name in branches.SCENARIOS:
+            scenes = pair(name, 0)
+            for scene in scenes:
+                scene.questions = [replace(q, yes=not q.yes) for q in scene.questions]
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                branches.check(scenes)
 
-    def test_one_question_and_opposite_answers_in_every_language(self):
-        selected, _ = branches.select(branches.draw(0, 0))
-        for code in CODES:
-            with self.subTest(code=code):
-                members, reason = branches.render(Language.load(code), selected, "0/0")
-                self.assertEqual(reason, "")
-                a, b = members
-                self.assertEqual(a["question"], b["question"])
-                self.assertNotEqual(a["answer"], b["answer"])
-                self.assertNotEqual(a["story"], b["story"])
+    def test_no_keyword_or_question_alone_can_separate_the_answers(self):
+        for name in branches.SCENARIOS:
+            for code in Language.available():
+                with self.subTest(name=name, code=code):
+                    lang = Language.load(code)
+                    for i in range(10):
+                        scenes = pair(name, i)
+                        rendered, reason = branches.render(lang, scenes, f"0/{name}/{i}")
+                        if not reason:
+                            break
+                    self.assertTrue(rendered, reason)
+                    (a, left), (b, right) = rendered
+                    self.assertNotEqual(a, b)
+                    self.assertEqual(Counter(a.split()), Counter(b.split()))
+                    self.assertEqual(len(dict(left)), 4)
+                    self.assertEqual([q for q, _ in left], [q for q, _ in right])
+                    for x, y in zip(left, right):
+                        self.assertNotEqual(x[1], y[1])
+                    for scene in scenes:
+                        self.assertEqual(Counter(q.yes for q in scene.questions), {True: 2, False: 2})
 
-    def test_export_is_whole_deterministic_and_keeps_journal_ownership(self):
+    def test_one_long_prompt_excludes_the_whole_set(self):
+        name = "put_and_take"
         lang = Language.load("en")
-        report, rows = branches.audit(lang, 0, 8, quota=2)
-        self.assertEqual(len(rows), 2)
-        self.assertEqual(report["drawn"], len(rows) + sum(report["rejected"].values()))
-        self.assertEqual(rows, branches.audit(lang, 0, 8, quota=2)[1])
-        for row in rows:
-            self.assertEqual(Family.from_record(row).key, journal.group("false_belief"))
-            self.assertEqual(sorted(m["yes"] for m in row["members"]), [False, True])
-        # Only the shorter side would fit. Never emit a singleton.
-        limit = min(len(f"{m['story']}\n> {m['question']}\n< {m['answer']}")
-                    for m in rows[0]["members"])
-        report, rows = branches.audit(lang, 0, 1, max_chars=limit)
-        self.assertEqual(rows, [])
+        sides, _ = branches.render(lang, pair(name, 0), f"0/{name}/0")
+        sizes = [len(f"{s}\n> {q}\n< {a}") for s, turns in sides for q, a in turns]
+        self.assertLess(min(sizes), max(sizes))
+        report, cards = branches.audit(lang, name, 0, 1, max_chars=max(sizes) - 1)
+        self.assertEqual(cards, [])
         self.assertEqual(report["rejected"], {"too_long": 1})
+
+    def test_inspection_files_only_and_quota_is_bounded(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "inspection"
+            argv = ["branches", "--lang", "en", "--each", "1", "--sets", "2", "--out", str(out)]
+            with patch("sys.argv", argv), patch("builtins.print"), self.assertRaisesRegex(
+                    SystemExit, "shortfall"):
+                branches.main()
+            self.assertEqual({p.name for p in out.iterdir()}, {"audit.json", "en.md"})
+            self.assertNotIn('"split"', (out / "audit.json").read_text("utf8"))

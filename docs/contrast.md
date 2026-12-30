@@ -11,33 +11,45 @@ This is an opt-in stream of fresh chats, like
 library for generation. The published release files, decoder and default
 training recipes stay unchanged.
 
-## Can the same story question survive both branches?
+## Inspect object swaps
 
-Run `python -m nsm.branches --each 128` to measure the ordinary question
-cap against targeted selection. The pilot takes the existing
-`false_belief` story, toggles whether B is far away and asks whether X
-is still at home. The two stories use the same cast and question wording.
-Answers come from each final world. The spatial validator independently
-replays the narrated actions. This checks propositions. A reader still
-needs to inspect the rendered prose, which includes the search outcome.
+`python -m nsm.branches` audits question selection and checks for a
+particular shortcut in paired stories. It runs two separate checks.
 
-For an inspection sample, use a fresh directory.
+* **Retention.** How often does the ordinary question cap keep the
+  home question in both branches of `false_belief`? The original
+  positive and negative stories can be told apart by the presence of
+  “took”. Only the selection counts are reported for this check.
+* **Object swaps.** Can the answer change while the words and their
+  counts stay identical? Two derived plots use the pack actions from
+  `put_and_take` and `moved_while_away`. In one, two people take one
+  object each. In the other, one person moves two objects to different
+  places. The other version swaps the objects in the final two actions.
+  Both plots stop before any search or explanation.
+
+Each set crosses two objects with two holders or two destinations,
+giving four questions per story. Every question flips across the swap.
+Each story gives two yes and two no answers. A guess based only on the
+story, only on the question or on the unordered words of both scores
+exactly 50% over a complete set. Matching the last two action clauses
+can still solve the task. These checks establish a property of the
+generator and give no evidence of model reasoning or transfer.
+
+The simulator supplies the answers. The spatial validator independently
+replays the propositions. The audit rejects the whole set if word counts
+differ after splitting on whitespace, a question changes, a member is
+reserved or duplicated, or one prompt exceeds `--max-chars` including
+its answer. These filters can change which wordings survive.
 
 ```sh
-python -m nsm.branches --lang uk,en --each 128 --pairs 32 --out scratch/branches
+python -m nsm.branches --lang uk,en --each 128 --sets 16 --out scratch/swaps
 ```
 
-`--each` limits attempts per language. `--pairs` stops once the requested
-number passes and exits with a shortfall if the budget runs out.
-`--max-chars` bounds one story with its question and answer, in characters.
-If either member is reserved, repeated or too long, the pair drops out.
-The report counts the first reason for each loss. Each JSON line contains
-two members in a seeded order. The language files may keep different
-draws. Match them by scenario, seed and index.
-
-All draws inherit the journal root's split, including its continuations
-and translations. They provide many examples of one family. Keep these
-diagnostic files outside training and evaluation datasets.
+`--each` bounds attempts per scenario and language. Omit `--sets` to
+inspect the full budget. A quota shortfall or zero yield exits with an
+error. A fresh output directory receives an aggregate `audit.json` and
+Markdown answer keys for manual inspection. The audit assigns no data
+split and emits no training or benchmark records.
 
 ## Generate and inspect
 
