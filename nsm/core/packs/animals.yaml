@@ -173,7 +173,6 @@
 # wants out, meows, the child lets it out — or the child is far away
 # and nobody does (the hungry cat of `feed_cat` meows for its food)
 - scenario: let_cat_out
-  needs: [meow_out, let_out]
   people: [A]
   things: {C: cat}
   start: [[owns, A, C], [wants_out, C], [home, A]]
@@ -189,7 +188,6 @@
 # hungry, barks, the child gives it meat — or is far away; the dog of
 # `walk_dog` barks to go out
 - scenario: hungry_dog_barks
-  needs: [bark_hungry, feed, pet_eat]
   people: [A]
   things: {D: dog, F: meat}
   start: [[owns, A, D], [pet_hungry, D], [home, A]]
