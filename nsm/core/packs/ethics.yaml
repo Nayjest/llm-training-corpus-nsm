@@ -359,7 +359,6 @@
 
 # a found wallet: given back for honesty, or kept until the conscience speaks
 - scenario: found_wallet
-  needs: [think_steal, return_wallet, thank_honest, keep_money, see_owner, bad_conscience, return_late]
   people: [A, B]
   start: [[found_wallet, A], [honest, A]]
   vary: [{off: [honest, A]}]
@@ -377,7 +376,6 @@
 
 # a doctor called in on a party night: the duty first, or the wish and then the duty
 - scenario: doctor_duty
-  needs: [hospital_call, want_party, think_duty, go_hospital, help_night, go_party, no_joy, leave_party]
   people: [A, B]
   start: [[party_invite, A], [dutiful, A]]
   vary: [{off: [dutiful, A]}]
@@ -416,7 +414,6 @@
 
 # a friend took money from the till: a word with her first, or the boss told
 - scenario: friend_stole
-  needs: [see_take, boss_missing, not_know, law_first, pal_after, friend_side, stealing_bad, talk_first, return_money, tell_boss, get_fired]
   people: [A, B, C]
   cast: {C: [boss]}
   start: [[shop_job, A], [works_shop, B], [manages, C], [loyal, A]]

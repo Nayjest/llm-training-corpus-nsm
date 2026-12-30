@@ -96,7 +96,6 @@
 # carried a glass (a jar), dropped it, it fell on the floor, so it broke;
 # a grown-up: glass breaks easily
 - scenario: glass_breaks
-  needs: [carry_glass, drop, break_glass, rule_glass]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {G: fragile}

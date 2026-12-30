@@ -19,7 +19,6 @@
     - {pred: be_at, link: after, obvious: true, args: {theme: patient, holder: agent}}
 
 - scenario: fetch
-  needs: [take, eat]
   people: [A, B]
   things: {X: food}
   start: [[free, X], [near, B], [hungry, B]]
@@ -31,7 +30,6 @@
     - {action: eat, agent: B, patient: X}
 
 - scenario: take_and_hide
-  needs: [take, hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[free, X], [near, A], [near, B], [wants, B, X]]

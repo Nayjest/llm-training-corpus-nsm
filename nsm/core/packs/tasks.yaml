@@ -100,7 +100,6 @@
 # is high, and was sad; then brought a chair (a box), stood on it, now
 # could reach it, took it and was glad
 - scenario: reach_by_chair
-  needs: [jump_for, cannot_take, bring_climb, stand_on, reach_up, take_reached]
   people: [A]
   things: {X: reach, C: climb}
   start: [[free, X], [high, X], [wants, A, X], [near, A]]
@@ -120,7 +119,6 @@
 # then went for the walk. Or did not go back and walked on without it,
 # cold still: «Чи Андрію холодно?» is «так» as often as «ні»
 - scenario: cold_walk
-  needs: [go_out_without, come_home_cold, walk_cold, put_on, walk_warm]
   people: [A]
   things: {X: clothes}
   start: [[frost], [wants_walk, A], [at, X, A], [goes_back, A]]

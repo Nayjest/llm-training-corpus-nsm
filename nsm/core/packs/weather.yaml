@@ -73,7 +73,6 @@
 # winter, cold outside, wants a walk: a parent says to dress warmly, so
 # the child puts on a hat (a jacket, a sweater)
 - scenario: winter_hat
-  needs: [advise_warm, dress_for_walk, go_walk]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: clothes}
@@ -91,7 +90,6 @@
 # summer, hot outside: played a long time, got thirsty, said he could
 # drink a river, and was given water
 - scenario: summer_drink
-  needs: [play_in_heat, exaggerate_thirst, give, drink]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: drink}
@@ -109,7 +107,6 @@
 
 # rain, wants a walk: one may not go out in the rain, so plays at home
 - scenario: rain_home
-  needs: [forbid_walk, play_home]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {T: toy}

@@ -325,7 +325,6 @@
 
 # helped before, asked, tired; helps back, or stays at home
 - scenario: return_favour
-  needs: [ask_paint, want_rest, remember_help, help_paint, thank_paint, reply_favour, stay_home, paint_alone, feel_hurt]
   people: [A, B]
   start: [[helped_before, B, A], [grateful, A]]
   vary: [{off: [grateful, A]}]
@@ -345,7 +344,6 @@
 
 # friends call him across on red; he runs, or waits for the green
 - scenario: peer_pressure
-  needs: [friends_call, know_danger, fear_seem_afraid, run_red, near_miss, regret_red, wait_green, cross_green]
   people: [A]
   start: [[at_crossing, A], [steady, A]]
   vary: [{off: [steady, A]}]
@@ -382,7 +380,6 @@
 
 # hard at first; a month of it makes a habit and a pride, a week does not
 - scenario: morning_run
-  needs: [hard_at_first, run_month, become_habit, run_unthinking, run_ten, be_proud, quit_run, no_habit]
   people: [A]
   start: [[started_run, A], [keeps_on, A]]
   vary: [{off: [keeps_on, A]}]

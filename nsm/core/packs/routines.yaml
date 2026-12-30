@@ -16,7 +16,6 @@
 
 # took the apple, put it in the basket, moved the basket onto the shelf
 - scenario: tidy_up
-  needs: [take, put_spot, move_spot]
   people: [A]
   things: {X: thing_or_food, C: container, P1: furniture, P2: furniture}
   relations: {R1: P1, R2: P2}
@@ -31,7 +30,6 @@
 
 # the same, the putting told after the moving: «Перед тим поклала …»
 - scenario: tidy_up_told_back
-  needs: [take, put_spot, move_spot]
   people: [A]
   things: {X: thing_or_food, C: container, P1: furniture, P2: furniture}
   relations: {R1: P1, R2: P2}
@@ -46,7 +44,6 @@
 
 # one thing into the basket in the morning, another in the evening
 - scenario: two_into_one
-  needs: [take, put_spot]
   people: [A]
   things: {X: thing_or_food, Y: thing_or_food, C: container_or_furniture}
   relations: {R1: C}

@@ -64,7 +64,6 @@
 
 # went to grandma's; she gave him a pear, he thanked her
 - scenario: visit_grandparent
-  needs: [move_near, treat, thank]
   people: [A, G]
   cast: {G: [grandmother, grandfather]}
   things: {X: food}
@@ -79,7 +78,6 @@
 # grandma came: she knocked on his door, he opened it; she sat down
 # on a chair and gave him a pear, he thanked her
 - scenario: guest
-  needs: [knock, open_door, sit_on, treat, thank]
   people: [A, G]
   cast: {G: [grandmother, grandfather]}
   things: {X: food, S: seat}
@@ -95,7 +93,6 @@
 
 # grandpa wanted the cup she had: she gave it to him, he thanked her
 - scenario: give_grandparent
-  needs: [treat, thank]
   people: [A, G]
   cast: {G: [grandmother, grandfather, mother, father]}
   things: {X: thing_or_food}
@@ -109,7 +106,6 @@
 
 # a brother and a sister: Mom gave him four pears, he gave his sister half
 - scenario: siblings_share
-  needs: [give_half]
   people: [A, B, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: [food, countable]}
@@ -123,7 +119,6 @@
 
 # Mom woke her in the morning; she washed, got dressed, had breakfast
 - scenario: wake_child
-  needs: [wake_other, wash_face, dress, have_breakfast]
   people: [A, P]
   cast: {P: [mother, father]}
   things: {}

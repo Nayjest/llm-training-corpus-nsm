@@ -93,7 +93,6 @@
 
 # thirsty, asks the other one for a drink — give_eat with a drink
 - scenario: give_drink
-  needs: [move_near, ask_for, give, drink]
   people: [A, B]
   adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: drink}
@@ -112,7 +111,6 @@
 # hungry and thirsty at once: ate the pear and drank the milk; or, with
 # nothing to drink, ate the pear and is thirsty still
 - scenario: eat_and_drink
-  needs: [eat_full, drink]
   people: [A]
   things: {X: [food, countable], Y: drink}
   start: [[at, X, A], [at, Y, A], [hungry, A], [thirsty, A]]
@@ -128,7 +126,6 @@
 # thirsty, asks the other one for a drink, who is not kind and does not
 # give it: still thirsty — `refusal` with a drink
 - scenario: refusal_drink
-  needs: [move_near, ask_for, refuse]
   people: [A, B]
   things: {X: drink}
   start: [[at, X, A], [wants, B, X], [thirsty, B], [thirsty, A], [not_good, A], [near, B]]
@@ -145,7 +142,6 @@
 
 # cold, so put on the jacket she had: «Тепер їй було тепло»
 - scenario: put_on_warm
-  needs: [put_on]
   people: [A]
   things: {X: clothes}
   start: [[at, X, A], [cold, A]]
@@ -176,7 +172,6 @@
 # ran all evening, got tired, went to bed, slept; rested the next morning
 # (tired still, with the night untold: `tired_evening` of pack «day»)
 - scenario: tired_sleep
-  needs: [run, go_to_bed, sleep, wake_rested]
   people: [A]
   things: {}
   start: []

@@ -28,7 +28,6 @@ A scenario is an initial world state and a sequence of actions:
 
 ```yaml
 - scenario: hide_find
-  needs: [hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -88,11 +87,13 @@ means the same in any scene that says it.
 ## Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml`: a header record
-(`pack`, `about`), then states, feelings, actions and scenarios. A scenario declares
-`needs`; if no loaded pack provides one of those actions, the scenario
-silently drops out. Every action a step takes must be in `needs`: the
-loader refuses a pack where one is not, as it refuses a key it does not
-read, a duplicate id or a role misspelt
+(`pack`, `about`), then states, feelings, actions and scenarios. The loader
+collects the actions in `steps` once each, in order of first use. A `goal`
+declares the planner's choices in `needs`. A scripted story may also give
+an explicit list to control the order or require additional actions.
+If an action is unavailable, the story and its sequels drop out.
+The loader rejects a step left out of an explicit list, an unknown key,
+a duplicate id or a misspelt role
 ([what it refuses](extending.md#what-fails-silently)). Eight packs bring no actions of their own and tell their
 scenarios with the actions of others.
 

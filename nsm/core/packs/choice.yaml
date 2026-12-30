@@ -337,7 +337,6 @@
 
 # free on Saturday; the cinema for the rain, or the park for the liking
 - scenario: day_off
-  needs: [could_go, like_park, see_rain, choose_cinema, watch_comedy, choose_park, walk_park]
   people: [A]
   start: [[free_day, A], [rain_day, A]]
   vary: [{off: [rain_day, A]}]
@@ -355,7 +354,6 @@
 
 # the boss orders Saturday work; made to by the fear, or a no for a promise
 - scenario: made_to_work
-  needs: [order_work, not_want_work, fear_fired, go_work, call_parents, promised_parents, refuse_work, boss_angry, visit_parents]
   people: [A, B]
   cast: {B: [boss]}
   start: [[plans_visit, A], [fears_boss, A]]
@@ -376,7 +374,6 @@
 
 # «no swimming»: obeyed for the danger, or not for the wish, and learnt
 - scenario: swim_sign
-  needs: [see_sign, want_swim, think_danger, obey_sign, swim_beach, swim_anyway, current_carry, swim_back, understand_sign]
   people: [A]
   start: [[at_lake, A], [careful, A]]
   vary: [{off: [careful, A]}]
@@ -396,7 +393,6 @@
 
 # two jobs; near home for a daughter, or in the centre for the money
 - scenario: choose_job
-  needs: [know_pay, want_near, choose_near, walk_work, want_save, choose_centre, bus_work]
   people: [A]
   start: [[two_offers, A], [has_daughter, A]]
   vary: [{off: [has_daughter, A]}]
