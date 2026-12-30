@@ -183,7 +183,8 @@ class Cards(unittest.TestCase):
         # two unrelated stories were added to the pool.
         self.assertLessEqual({"tasks", "translate"}, self.use.packs["jump"])
         self.assertIn("jump", self.use.by_scenario["translate:reach_by_chair"])
-        self.assertNotIn("jump", self.use.by_scenario["translate:took_one_of_two"])
+        self.assertIn("translate:put_and_take", self.use.by_scenario)
+        self.assertNotIn("jump", self.use.by_scenario["translate:put_and_take"])
 
     def test_islands_only_shrink(self) -> None:
         held = audit(self.concepts, self.use).held

@@ -73,7 +73,7 @@ QUOTED = re.compile(r"[«“„][^»”]*[»”]")    # direct speech in a templ
 QUOTES = "«“„"
 PUNCT = ".,:!?«»“”„"
 # what a word entry says besides its case forms: «the» of `first` is no noun
-NOT_CASES = {"object", "gender", "first", "there", "bare"}
+NOT_CASES = {"object", "gender", "first", "first_not", "there", "bare"}
 # a pronoun has a form of its own after a preposition («на неї», «do
 # niego»); a noun takes its plain case there: «на коробку»
 AFTER_PREPOSITION = {"objp": "obj", "genp": "gen", "insp": "ins"}
@@ -1104,7 +1104,10 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        if (prop.link != "but" and not (state.brief or state.must_join)
+        # Keep taking something and walking out in one short clause pair.
+        # A separate one-word exit would otherwise repeat the taker's name.
+        carry_out = (key == "join_and" and state.last_pred == "take" and prop.pred == "leave")
+        if (prop.link != "but" and not (state.brief or state.must_join or carry_out)
                 and state.rng.random() >= compose.style(state).join):
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):

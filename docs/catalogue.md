@@ -61,7 +61,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `two_gifts_then_eat` | counting | gave to two people in turn, then ate one or more: three steps |
 | `pack_away` | space | put it in a box, moved the box: where the thing is now — nested |
 | `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
-| `moved_one_of_two` | space | put two things together → someone moved one → the owner thinks of either one before coming back |
+| `moved_one_of_two` | space | put two things together → someone moved one → the absent owner still thinks of either one in the original spot |
 | `moved_resolved` | space | the same, then they are told where it is |
 | `box_moved` | space | the thing is still in the box, but the box is not where they left it |
 | `pick_trait` | properties | had two of a kind, gave the one of the asked colour or size, half each: who has which, who has the bigger one |
