@@ -44,6 +44,7 @@
 - action: hide
   roles: {agent: person, patient: thing, other: person}
   requires: [[at, patient, agent]]
+  del: [[knows_where, other, patient], [not_knows, agent, patient]]
   add: [[hidden, patient], [not_knows, other, patient], [knows_where, agent, patient]]
   say: hide
   entails:
@@ -59,7 +60,7 @@
 - action: find
   roles: {agent: person, patient: thing}
   requires: [[searching, agent, patient], [near, agent]]
-  del: [[hidden, patient], [searching, agent, patient]]
+  del: [[hidden, patient], [searching, agent, patient], [not_knows, agent, patient]]
   add: [[knows_where, agent, patient]]
   say: find
   entails:
@@ -71,7 +72,7 @@
 - action: find_lost
   roles: {agent: person, patient: thing}
   requires: [[searching, agent, patient], [near, agent]]
-  del: [[hidden, patient], [searching, agent, patient]]
+  del: [[hidden, patient], [searching, agent, patient], [not_knows, agent, patient]]
   add: [[knows_where, agent, patient]]
   say: find
   entails:
