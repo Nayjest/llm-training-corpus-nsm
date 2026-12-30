@@ -150,7 +150,8 @@ question is about and from the scene, never from the answer, and is the
 same in every language. A world fact such as «a ball is a kind of toy»
 is asked both ways across scenes. For a framed question, a separate
 draw from the scene and the proposition chooses the wording. The same
-claim can appear with several frames in different stories. Changing
+claim can appear with several frames in different stories. Talks use
+the turns or, for a short account, its story as the scene. Changing
 only the answer leaves the question untouched. This draw does not
 advance the story generator. A clause that says no keeps the frame,
 because "Can't Julia read? — Yes." answers either way. So does a clause

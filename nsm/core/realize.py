@@ -794,8 +794,10 @@ class Language:
         text = _Text([], [] if starts is None else starts)
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
-        props = [p for p in props
-                 if not (p.obvious and state.draw("omit", p.pred, id(p)).random() < OMIT_RATE)]
+        omit_after = self.compose.get("omit_after", {})
+        props = [p for i, p in enumerate(props)
+                 if not (p.obvious and (state.draw("omit", p.pred, id(p)).random() < OMIT_RATE
+                                        or i and omit_after.get(props[i-1].pred) == p.pred))]
         i = 0
         while i < len(props):
             prop = props[i]
@@ -1104,10 +1106,11 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        # Keep taking something and walking out in one short clause pair.
-        # A separate one-word exit would otherwise repeat the taker's name.
-        carry_out = (key == "join_and" and state.last_pred == "take" and prop.pred == "leave")
-        if (prop.link != "but" and not (state.brief or state.must_join or carry_out)
+        # Keep short, closely related actions together where a standalone
+        # second clause would bring back the same name.
+        pair = key == "join_and" and (state.last_pred, prop.pred) in {
+            ("take", "leave"), ("eat_up", "drink")}
+        if (prop.link != "but" and not (state.brief or state.must_join or pair)
                 and state.rng.random() >= compose.style(state).join):
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
@@ -1117,6 +1120,8 @@ class Language:
         mode = self._subject_mode(template, subject_role, same_subject, key, link=prop.link)
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=key != "join_because")
+        if key == "join_and" and self._coordinated(trial):
+            return ""
         pronouns = self._memo.get("pronouns")
         if pronouns is None:
             pronouns = self._memo["pronouns"] = frozenset(
@@ -1139,9 +1144,14 @@ class Language:
         language's `join_and`."""
         if not sentence or "join_and" not in self.templates:
             return False
-        joins = self.templates["join_and"]
-        words = {w for t in ([joins] if isinstance(joins, str) else joins)
-                 for w in re.findall(r"\w+", t.replace("{s}", ""))}
+        words = self._memo.get("conjunctions")
+        if words is None:
+            joins = self.templates["join_and"]
+            words = {w for t in ([joins] if isinstance(joins, str) else joins)
+                     for w in re.findall(r"\w+", t.replace("{s}", ""))}
+            # A verb form may already include the euphonic variant («й»).
+            variants = self.naming.get("variants", {})
+            self._memo["conjunctions"] = words = words | {w for w, v in variants.items() if v in words}
         return any(w in words for w in re.findall(r"\w+", SLOT.sub(" ", sentence)))
 
     @staticmethod
