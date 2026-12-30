@@ -13,7 +13,7 @@ Four kinds, each with its families:
       > А якби таку саму записку написали в четвер?
       < Тоді в п'ятницю.
       > Чому відповіді різні, хоча слова ті самі?
-      < Бо «завтра» — це наступний день після того, коли записку написали.
+      < Бо «завтра» — це наступний день після того, як записку написали.
 
   and the season of one month depends on the half of the Earth a city is
   in (`season`): the text says which half each city is in and that the
@@ -73,13 +73,16 @@ from functools import cache
 
 from nsm.core import calendar, geography, infer, known, science, yamlio
 from nsm.core.names import PEOPLE, gender, person
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import LANGS, Language, capitalized
+from nsm.lexicon import senses
 
 WORLD = infer.domain("transfer")
 WORDS: dict[str, int] = WORLD["words"]           # a word of a note → the days it moves by
 EVENTS: dict[str, str] = WORLD["events"]         # what a note says → ahead or back
 SOUTH_SHIFT = WORLD["south_shift"]
 MAY_BE: dict[str, list[str]] = WORLD["may_be"]
+HOLLOW = frozenset(WORLD["hollow"])
+BREAKS_ONLY = frozenset(WORLD["breaks_only"])
 DECIDES: dict[str, str] = WORLD["decides"]
 FEATURES = tuple(WORLD["features"])
 WEEK = calendar.WEEK
@@ -91,29 +94,114 @@ CAPITAL = geography.WORLD["capital"]             # country → its capital
 
 OBJECTS = yamlio.loads((infer.FOLDER.parent / "objects.yaml").read_text(encoding="utf-8"))
 PARENT = {o["object"]: o["kind"] for o in OBJECTS if o.get("kind") and o["kind"] != o["object"]}
-# a thing and the kind it is, where the thing is no kind itself and the
-# kind holds no kinds: food holds fruit, so an egg's «food» and an
-# apple's «fruit» would not be one relation
-BROAD = {PARENT[k] for k in set(PARENT.values()) if k in PARENT}
-KIND_OF = {o: k for o, k in PARENT.items() if o not in PARENT.values() and k not in BROAD}
-KINDS = tuple(sorted(set(KIND_OF.values())))
-
-
-def above(kind: str) -> set[str]:
-    """A kind and every kind above it: a fruit, and food."""
-    return {kind} | (above(PARENT[kind]) if kind in PARENT else set())
-
-
 COLORS = {o["object"]: tuple(o.get("colors", ())) for o in OBJECTS}
-# what a sample is taken of: a thing one counts, in two colours or more
+NETWORK = senses.network()
+HEADS = set(senses.HEADS["noun"])
+# the languages with transfer records: a book sense is told only where
+# each of them has its word, so every language tells the same records
+CODES = tuple(sorted(p.parent.name for p in LANGS.glob("*/transfer.yaml")))
+
+
+def worded(key: str) -> bool:
+    """Whether every language names the thing: as an object of the world
+    or by the word of a book sense."""
+    return key in COLORS or all(key in senses.words(code) for code in CODES)
+
+
+def genus(key: str) -> str:
+    """The kind a thing is: objects.yaml's, the book sense's, or the one
+    the transfer facts put above a kind."""
+    sense = NETWORK.get(key)
+    found = PARENT.get(key) or (sense.genus if sense and sense.genus not in HEADS else "")
+    return found or WORLD["kinds_above"].get(key, "")
+
+
+def kinds(key: str) -> list[str]:
+    """Every kind a thing is, nearest first: a minnow is a fish, and an
+    animal."""
+    found = []
+    while (key := genus(key)) and key not in found:
+        found.append(key)
+    return found
+
+
+def above(key: str) -> set[str]:
+    """Every kind and material a term stands under: a minnow is a fish
+    and an animal; steel is a metal, and made from iron."""
+    found, todo = set(), [key]
+    while todo:
+        k = todo.pop()
+        sense = NETWORK.get(k)
+        for u in [*kinds(k), *(arg for rel, arg in (sense.relations if sense else ()) if rel == "from")]:
+            if u not in found:
+                found.add(u)
+                todo.append(u)
+    return found
+
+
+# solid things of one material, and their material
+MADE_OF = {**science.MADE_OF, **WORLD["made_of"]}
+SOLID = {k: m for k, m in MADE_OF.items() if k not in HOLLOW and worded(k)}
+GLASS = sorted(k for k, m in MADE_OF.items() if m == "glass" and worded(k))
+OPEN = {k: tuple(m) for k, m in MAY_BE.items() if worded(k)}   # a thing whose material the world leaves open
+
+
+def _alive_pool() -> tuple[tuple[str, ...], tuple[str, ...]]:
+    living = set(science.ALIVE)
+    lifeless = set(science.NOT_ALIVE) | set(SOLID) | set(OPEN)
+    for key, sense in NETWORK.items():
+        if sense.pos != "noun" or not worded(key):
+            continue
+        of = set(kinds(key))
+        if of & set(WORLD["alive_kinds"]):
+            living.add(key)
+        elif of & set(WORLD["not_alive_kinds"]):
+            lifeless.add(key)
+    return tuple(sorted(living)), tuple(sorted(lifeless - living))
+
+
+ALIVE, NOT_ALIVE = _alive_pool()
+
+
+def _pairs() -> dict[str, dict[str, str]]:
+    """The first term of each pair of each relation, and its second: a
+    country and its capital, a thing and its kind or material, a part and
+    its whole, an animal and where it lives."""
+    kinds, materials = WORLD["analogy_kinds"], WORLD["analogy_materials"]
+    found: dict[str, dict[str, str]] = {"capital": dict(CAPITAL),
+                                        "capital_of": {city: c for c, city in CAPITAL.items()},
+                                        "kind": {}, "material": {}, "part": {}, "lives": {}}
+    for key in sorted({*PARENT, *NETWORK}):
+        if not worded(key) or key in kinds or key in materials:
+            continue
+        sense = NETWORK.get(key)
+        g = genus(key)
+        if g in kinds and worded(g):
+            found["kind"][key] = g
+        material = MADE_OF.get(key) or next((a for r, a in (sense.relations if sense else ()) if r == "from"), "")
+        if material in materials and worded(material):
+            found["material"][key] = material
+        for rel, arg in (sense.relations if sense and sense.pos == "noun" else ()):
+            if rel == "of" and sense.genus == "part" and worded(arg):
+                found["part"][key] = arg
+            if rel == "lives" and worded(arg):
+                found["lives"][key] = arg
+    return found
+
+
+PAIRS = _pairs()
+# what a sample is taken of: a thing one counts, in two colours or more,
+# and the containers that hold it
+HOLDS: dict[str, list[str]] = WORLD["holds"]
 SAMPLED = tuple(sorted(o["object"] for o in OBJECTS if "countable" in o["classes"]
-                       and len(o.get("colors", ())) >= 2 and not o.get("generic")))
-CONTAINERS = ("basket", "box", "bag")
+                       and len(o.get("colors", ())) >= 2 and not o.get("generic")
+                       and any(o["object"] in held for held in HOLDS.values())))
+CONTAINERS = tuple(HOLDS)
 
 KIND_NAMES = ("context", "analogy", "transfer", "general")
-COUNTS = {"day": 90, "season": 90, "analogy": 200, "material": 120, "alive": 60, "sample": 120, "rule": 90}
-RELATIONS = ("capital", "capital_of", "kind", "material")
-SHARES = {"capital": 0.3, "capital_of": 0.2, "kind": 0.3, "material": 0.2}
+COUNTS = {"day": 90, "season": 90, "analogy": 210, "material": 140, "alive": 40, "sample": 120, "rule": 90}
+RELATIONS = ("capital", "capital_of", "kind", "material", "part", "lives")
+SHARES = {"capital": 0.15, "capital_of": 0.1, "kind": 0.25, "material": 0.2, "part": 0.15, "lives": 0.15}
 OPTIONS = 0.6             # how often the missing term is asked among options
 WIDTH = 4                 # wordings a template list may have, the most any language gives
 
@@ -166,6 +254,8 @@ class Transfer:
     material: str         # material: what the first thing and `same` are made of
     asked: tuple[tuple[str, str], ...]    # (thing, what is asked of it), in order
     draw: str
+    other: str = ""       # material: a thing of another material that shares the feature
+    other_material: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,55 +311,56 @@ def season_in(city: str, month: int) -> int:
 
 def term(rel: str, key: str) -> str:
     """The second term of a pair of the relation."""
-    if rel == "capital":
-        return CAPITAL[key]
-    if rel == "capital_of":
-        return next(country for country, city in CAPITAL.items() if city == key)
-    if rel == "kind":
-        return KIND_OF[key]
-    return science.MADE_OF[key]
+    return PAIRS[rel][key]
 
 
 def firsts(rel: str) -> list[str]:
     """Every first term of a pair of the relation."""
-    if rel == "capital":
-        return sorted(CAPITAL)
-    if rel == "capital_of":
-        return sorted(CAPITAL.values())
-    return sorted(KIND_OF if rel == "kind" else science.MADE_OF)
+    return sorted(PAIRS[rel])
 
 
 def seconds(rel: str) -> list[str]:
     """Every term the relation may give: what the options are drawn from."""
-    if rel == "capital":
-        return sorted(CAPITAL.values())
-    if rel == "capital_of":
-        return sorted(CAPITAL)
-    return list(KINDS) if rel == "kind" else sorted(set(science.MADE_OF.values()))
+    return sorted(set(PAIRS[rel].values()))
 
 
 def fits(rel: str, c: str, option: str) -> bool:
-    """Whether an option is right for `c`: its own term, or for a kind any
-    kind above it (an apple is a fruit and food)."""
-    if rel == "kind":
-        return option in above(KIND_OF[c])
-    return option == term(rel, c)
+    """Whether an option is right for `c`: its own term, or a kind or a
+    material above it (a minnow is a fish and an animal; a chisel is of
+    steel, and so of metal)."""
+    right = term(rel, c)
+    return option == right or option in above(right) or right in above(option)
 
 
 def behaves(material: str) -> str:
     return science.BEHAVES[material]
 
 
+def does_of(material: str, what: str) -> bool:
+    """Whether a thing of the material does what is asked: floats, sinks
+    or breaks easily."""
+    if what == "breaks":
+        return material in BREAKS_ONLY
+    return what == behaves(material) if behaves(material) in (what, science.OPPOSITE.get(what)) else False
+
+
+def open_answers(key: str, what: str) -> set[bool]:
+    """What the materials a thing may be of answer of it: both, where
+    nothing in the text can tell."""
+    return {does_of(m, what) for m in OPEN.get(key, ())}
+
+
 def told(r: Transfer, thing: str, what: str) -> bool | None:
-    """Whether the text makes `thing` do `what`: through the feature that
-    decides it, the same as the thing told of; None where the thing shares
-    only what decides nothing."""
+    """Whether the text makes `thing` do `what`: through what decides it,
+    as the thing told of does, or by its own material; None where the
+    thing shares only what decides nothing."""
     if r.family == "alive":
         return thing == r.same           # alive as the one that grows; else not alive as the other
-    if thing != r.same:
-        return None
-    does = r.does
-    return what == does if what in (does, science.OPPOSITE.get(does)) else None
+    if thing == r.same:
+        return does_of(r.material, what)
+    if thing == r.other:
+        return does_of(r.other_material, what)
+    return None
 
 
 def sample_all(r: Sample) -> bool | None:
@@ -303,7 +394,9 @@ def _analogy(i: int) -> Analogy:
     rel = rng.choices(rels, weights)[0]
     a, c = rng.sample(firsts(rel), 2)
     options: tuple[str, ...] = ()
-    if rng.random() < OPTIONS:
+    # bare only where the first pair's term is no answer too: «кит : тварина
+    # = окунь : ?» takes options, a fish being an animal
+    if rng.random() < OPTIONS or fits(rel, c, term(rel, a)) and term(rel, a) != term(rel, c):
         right, copied = term(rel, c), term(rel, a)
         wrong = [o for o in seconds(rel) if not fits(rel, c, o)]
         picked = [copied] if copied in wrong else []
@@ -326,25 +419,42 @@ def _asked(rng: random.Random, what: str) -> str:
     return rng.choice([what, science.OPPOSITE[what]]) if what in science.OPPOSITE else what
 
 
+def _feature(rng: random.Random, things: list[str]) -> tuple[str, str]:
+    """A colour all the things come in, or else a size."""
+    shared = set(COLORS.get(things[0], ())).intersection(*(COLORS.get(t, ()) for t in things[1:]))
+    if shared and rng.random() < 0.7:
+        return "color", rng.choice(sorted(shared))
+    return "size", rng.choice(("big", "small"))
+
+
 def _material(i: int) -> Transfer:
-    """A thing of a material with a colour or a size, one more of its
-    material, one more of its colour or size whose material the world
-    leaves open; the first asked yes or no, the other «can't tell»."""
+    """A thing of a material that floats or sinks, or of glass: one more
+    of its material, one that shares only a colour or a size and whose
+    material the world leaves open with both answers, and one of another
+    material that shares it too. A hollow thing is asked only whether it
+    breaks."""
     rng = random.Random(f"transfer:material:{i}")
-    a = rng.choice(sorted(science.MADE_OF))
-    material = science.MADE_OF[a]
-    colors = COLORS.get(a, ())
-    feature = "color" if colors and rng.random() < 0.6 else "size"
-    value = rng.choice(colors) if feature == "color" else rng.choice(("big", "small"))
-    same = rng.choice([t for t in sorted(MAY_BE) if material in MAY_BE[t]]
-                      + [t for t, m in science.MADE_OF.items() if m == material and t != a])
-    like = rng.choice([t for t in sorted(MAY_BE) if t != same
-                       and (feature == "size" or value in COLORS.get(t, ()))])
-    what = behaves(material)
-    asked = [(same, _asked(rng, what)), (like, _asked(rng, what))]
+    glass = i % 3 == 2
+    what = "breaks" if glass else rng.choice(sorted(science.OPPOSITE))
+    pool = GLASS if glass else sorted(k for k, m in SOLID.items() if m != "glass")
+    a = rng.choice(pool)
+    material = MADE_OF[a]
+    solid = (lambda k: True) if glass else (lambda k: k not in HOLLOW)
+    same = rng.choice([k for k, m in MADE_OF.items() if m == material and k != a and worded(k) and solid(k)]
+                      + [k for k, ms in OPEN.items() if material in ms and solid(k)])
+    asked_like = what if glass else _asked(rng, what)
+    like = rng.choice([k for k in OPEN if k != same and solid(k) and open_answers(k, asked_like) == {True, False}])
+    others = [(k, m) for k, m in MADE_OF.items() if m != material and m != "glass" and worded(k) and solid(k)
+              and k not in (same, like)]
+    others += [(k, m) for k, ms in OPEN.items() if k not in (same, like) and solid(k) for m in ms
+               if m != material and m != "glass"]
+    other, other_material = rng.choice(sorted(others))
+    feature, value = _feature(rng, [a, like, other])
+    asked = [(same, what if glass else _asked(rng, what)), (like, asked_like),
+             (other, what if glass else _asked(rng, what))]
     rng.shuffle(asked)
-    return Transfer("material", what, a, "", feature, value, same, like, material, tuple(asked),
-                    f"transfer:material:{i}")
+    return Transfer("material", behaves(material), a, "", feature, value, same, like, material, tuple(asked),
+                    f"transfer:material:{i}", other, other_material)
 
 
 def _alive(i: int) -> Transfer:
@@ -352,8 +462,8 @@ def _alive(i: int) -> Transfer:
     does not, and one more of each."""
     rng = random.Random(f"transfer:alive:{i}")
     what = rng.choice(science.TRAITS)
-    a, same = rng.sample(science.ALIVE, 2)
-    b, like = rng.sample(science.NOT_ALIVE, 2)
+    a, same = rng.sample(ALIVE, 2)
+    b, like = rng.sample(NOT_ALIVE, 2)
     asked = [(same, what), (like, what)]
     rng.shuffle(asked)
     return Transfer("alive", what, a, b, "", "", same, like, "", tuple(asked), f"transfer:alive:{i}")
@@ -367,7 +477,7 @@ def _sample(i: int) -> Sample:
     case = i % 3
     seen = total if case == 0 else rng.randint(3, total - 1) if case == 1 else rng.randint(3, total)
     color, other = rng.sample(COLORS[thing], 2)
-    return Sample(thing, rng.choice(CONTAINERS), rng.randrange(PEOPLE), total, seen, color,
+    return Sample(thing, rng.choice([b for b in CONTAINERS if thing in HOLDS[b]]), rng.randrange(PEOPLE), total, seen, color,
                   other if case == 2 else "", f"transfer:sample:{i}")
 
 
@@ -377,7 +487,8 @@ def _rule(i: int) -> Rule:
     rng = random.Random(f"transfer:rule:{i}")
     thing = rng.choice(SAMPLED)
     case = i % 3
-    return Rule(thing, rng.choice(CONTAINERS), rng.randrange(PEOPLE), rng.choice(COLORS[thing]),
+    return Rule(thing, rng.choice([b for b in CONTAINERS if thing in HOLDS[b]]), rng.randrange(PEOPLE),
+                rng.choice(COLORS[thing]),
                 case == 1 or (case == 2 and rng.random() < 0.5), case == 2, f"transfer:rule:{i}")
 
 
@@ -416,15 +527,32 @@ def said(lang: Language, text: str) -> str:
     return capitalized(re.sub(" {2,}", " ", lang.fill(capitalized(text.strip()))).strip())
 
 
+def noun(lang: Language, key: str) -> dict[str, str]:
+    """A thing's word: the object's, else the book sense's, in the forms
+    these records take (`nom`, `obj`, `pl`) and its gender, m, f or n."""
+    if key in lang.objects:
+        return lang.objects[key]
+    w = senses.word_of(lang.code, key)
+    forms = dict(w.forms)
+    nom = forms.get("sg.nom") or forms.get("sg") or w.word
+    g = w.gender[:1] if w.gender[:1] in ("m", "f", "n") else "n"
+    return {"nom": nom, "obj": forms.get("sg.acc") or nom, "pl": forms.get("pl.nom") or forms.get("pl") or nom,
+            "gender": g}
+
+
+def gender_of(lang: Language, key: str) -> str:
+    return noun(lang, key)["gender"]
+
+
 def the(lang: Language, key: str, case: str = "nom") -> str:
     """A thing as the text names it: «чашка», "the cup", «la tasse»."""
-    word = lang.objects[key]
+    word = noun(lang, key)
     article = lang.transfer["the"].get(word["gender"], "")
     return f"{article} {word.get(case) or word['nom']}".strip()
 
 
 def it(lang: Language, key: str) -> str:
-    return lang.transfer["it"][lang.objects[key]["gender"]]
+    return lang.transfer["it"][gender_of(lang, key)]
 
 
 def by_gender(found, g: str) -> str:
@@ -440,7 +568,7 @@ def by_answer(found, yes: bool) -> str:
 def adjective(lang: Language, value: str, key: str, number: str = "sg") -> str:
     """A colour or a size said of a thing: «червона», "red", „rot”."""
     case = lang.transfer["adjective"][number]
-    return lang.adjective(value, lang.objects[key]["gender"], case)
+    return lang.adjective(value, gender_of(lang, key), case)
 
 
 def name(lang: Language, i: int, case: str = "nom") -> str:
@@ -519,10 +647,10 @@ def word(lang: Language, rel: str, key: str) -> str:
         found = lang.geography["countries"][key]["nom"]
     elif rel == "city":
         found = lang.geography["cities"][key]["nom"]
-    elif rel == "thing":
-        found = lang.objects[key]["nom"]
-    else:
+    elif rel == "material" and key in lang.science["materials"]:
         found = lang.science["materials"][key]["name"]
+    else:
+        found = noun(lang, key)["nom"]
     for article in t.get("bare", ()):
         if found.startswith(article) and found != article:
             return found[len(article):]
@@ -531,7 +659,7 @@ def word(lang: Language, rel: str, key: str) -> str:
 
 # what each term of a pair of a relation is
 SORTS = {"capital": ("country", "city"), "capital_of": ("city", "country"), "kind": ("thing", "thing"),
-         "material": ("thing", "material")}
+         "material": ("thing", "material"), "part": ("thing", "thing"), "lives": ("thing", "thing")}
 
 
 def pairs(lang: Language, rel: str, a: str, c: str, shape: int) -> str:
@@ -563,7 +691,7 @@ def analogy_lines(lang: Language, r: Analogy) -> list[str]:
 
 def made_of(lang: Language, key: str, material: str, too: bool = False) -> str:
     t = lang.transfer
-    g = lang.objects[key]["gender"]
+    g = gender_of(lang, key)
     return t["made_too" if too else "made"].format(thing=the(lang, key), made=by_gender(t["made_form"], g),
                                                    **{"from": lang.science["materials"][material]["from"]})
 
@@ -573,7 +701,7 @@ def does(lang: Language, what: str, yes: bool = True) -> str:
 
 
 def alive(lang: Language, key: str, yes: bool) -> str:
-    return by_gender(lang.transfer["alive" if yes else "not_alive"], lang.objects[key]["gender"])
+    return by_gender(lang.transfer["alive" if yes else "not_alive"], gender_of(lang, key))
 
 
 def opening(lang: Language, r: Transfer) -> str:
@@ -587,17 +715,38 @@ def opening(lang: Language, r: Transfer) -> str:
         lines += [by_answer(t["alive_too"], True).format(thing=the(lang, r.same), alive=alive(lang, r.same, True)),
                   by_answer(t["alive_too"], False).format(thing=the(lang, r.like), alive=alive(lang, r.like, False))]
     else:
-        g = lang.objects[r.a]["gender"]
-        lines.append(t["feature_made"].format(thing=the(lang, r.a), value=adjective(lang, r.value, r.a),
-                                              made=by_gender(t["made_form"], g),
-                                              **{"from": lang.science["materials"][r.material]["from"]}))
+        lines.append(feature_made(lang, r.a, r.value, r.material))
         lines.append(t["it_does"].format(it=it(lang, r.a), does=does(lang, r.does)))
         others = [made_of(lang, r.same, r.material, too=True),
-                  t["feature_too"].format(thing=the(lang, r.like), value=adjective(lang, r.value, r.like))]
-        if random.Random(r.draw).random() < 0.5:
-            others.reverse()
+                  t["feature_too"].format(thing=the(lang, r.like), value=adjective(lang, r.value, r.like)),
+                  feature_made(lang, r.other, r.value, r.other_material)]
+        random.Random(r.draw).shuffle(others)
         lines += others
     return " ".join(said(lang, s) + "." for s in lines)
+
+
+def feature_made(lang: Language, key: str, value: str, material: str) -> str:
+    """«Олівець червоний і зроблений з дерева»."""
+    t = lang.transfer
+    return t["feature_made"].format(thing=the(lang, key), value=adjective(lang, value, key),
+                                    made=by_gender(t["made_form"], gender_of(lang, key)),
+                                    **{"from": lang.science["materials"][material]["from"]})
+
+
+def so(lang: Language, key: str, what: str) -> str:
+    """«тож вона плаває», „also schwimmt sie”: what follows of a thing."""
+    t = lang.transfer
+    template = t["does"][what].get("so") or t["so"]
+    return template.format(it=it(lang, key), does=does(lang, what))
+
+
+def own(lang: Language, material: str, what: str) -> str:
+    """What a material does, as an answer gives it: «метал тоне», «дерево
+    не б'ється легко»."""
+    said_as = lang.science["materials"][material]["name"]
+    if what == "breaks":
+        return lang.transfer["material_does"].format(material=said_as, does=does(lang, "breaks", material in BREAKS_ONLY))
+    return lang.transfer["material_does"].format(material=said_as, does=does(lang, behaves(material)))
 
 
 def asked_of(lang: Language, key: str, what: str) -> str:
@@ -613,9 +762,12 @@ def transfer_answer(lang: Language, r: Transfer, key: str, what: str) -> str:
         shown = r.a if key == r.same else r.b
         return said(lang, t["alive_answer"]["yes" if yes else "no"].format(
             thing=the(lang, key), alive=alive(lang, key, key == r.same), other=the(lang, shown)))
-    g = lang.objects[key]["gender"]
-    slots = {"thing": the(lang, key), "other": the(lang, r.a), "it": t["it"][g],
-             "from": lang.science["materials"][r.material]["from"], "does": does(lang, r.does)}
+    if key == r.other:
+        return said(lang, t["other_answer"]["yes" if yes else "no"].format(
+            thing=the(lang, key), own=own(lang, r.other_material, what),
+            **{"from": lang.science["materials"][r.other_material]["from"]}))
+    slots = {"thing": the(lang, key), "other": the(lang, r.a), "so": so(lang, key, r.does),
+             "from": lang.science["materials"][r.material]["from"]}
     return said(lang, t["same_answer"]["yes" if yes else "no"].format(**slots))
 
 
@@ -670,7 +822,8 @@ def sample_text(lang: Language, r: Sample) -> str:
     said_of = slots(lang, r.thing, r.box, name=name(lang, r.who), n=numeral(lang, r.thing, r.seen),
                     color=colored(lang, r.color, r.thing, "pl"),
                     other=colored(lang, r.other, r.thing) if r.other else "")
-    which = "took_one_not" if r.other else "took_all" if r.seen == r.total else "took"
+    every = r.seen == r.total
+    which = ("took_all_one_not" if every else "took_one_not") if r.other else "took_all" if every else "took"
     took = by_gender(t[which], gender(r.who)).format(**said_of)
     return f"{said(lang, there)}. {said(lang, took)}."
 
@@ -746,9 +899,10 @@ NEEDS = {"the": "genders", "it": "genders", "adjective": ("sg", "pl"), "on_day":
          "linked": None, "relations": RELATIONS, "made": None, "made_too": None, "made_form": None,
          "feature_made": None, "it_does": None, "feature_too": None, "does": tuple(DECIDES),
          "decides": tuple(DECIDES), "decides_what": tuple(w for w, d in DECIDES.items() if d == "material"),
-         "features": FEATURES, "cannot": None, "same_answer": ("yes", "no"), "alive": None, "not_alive": None,
+         "features": FEATURES, "cannot": None, "same_answer": ("yes", "no"), "other_answer": ("yes", "no"),
+         "so": None, "material_does": None, "alive": None, "not_alive": None,
          "alive_pair": None, "alive_too": None, "alive_answer": ("yes", "no"), "containers": CONTAINERS,
-         "there_are": None, "took": None, "took_all": None, "took_one_not": None, "one_of": None,
+         "there_are": None, "took": None, "took_all": None, "took_one_not": None, "took_all_one_not": None, "one_of": None,
          "all_ask": None, "all_yes": None, "all_unsure": None, "all_no": None, "next_ask": None,
          "next_same": None, "next_mixed": None, "all": None, "most": None, "takes": None, "one": None,
          "what_color": None, "only_this": None, "probably": None}
@@ -761,8 +915,8 @@ def problems(lang: Language) -> list[str]:
     t = lang.transfer
     if not t:
         return []
-    named = {*SAMPLED, *science.MADE_OF, *MAY_BE, *science.ALIVE, *science.NOT_ALIVE, *KIND_OF, *KINDS}
-    genders = {lang.objects[k]["gender"] for k in named}
+    named = {*SAMPLED, *SOLID, *GLASS, *OPEN, *ALIVE, *NOT_ALIVE}
+    genders = {gender_of(lang, k) for k in named}
     found = []
     for key, parts in NEEDS.items():
         if key not in t:

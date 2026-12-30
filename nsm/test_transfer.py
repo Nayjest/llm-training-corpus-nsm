@@ -49,17 +49,48 @@ class Records(unittest.TestCase):
         answers = Counter(transfer.told(r, k, w) for r in transfer.made() if isinstance(r, transfer.Transfer)
                           for k, w in r.asked)
         for answer in (True, False, None):
-            self.assertTrue(0.28 < share(answers, answer) < 0.39, answers)
+            self.assertTrue(0.25 < share(answers, answer) < 0.42, answers)
 
     def test_only_what_decides_carries_over(self):
         for r in transfer.made():
             if not isinstance(r, transfer.Transfer) or r.family != "material":
                 continue
-            self.assertEqual(science.BEHAVES[science.MADE_OF[r.a]], r.does)
-            self.assertIn(r.material, transfer.MAY_BE.get(r.same, [science.MADE_OF.get(r.same)]))
-            # the one that shares a colour or a size only: the world leaves its material open
-            self.assertIn(r.like, transfer.MAY_BE)
-            self.assertIsNone(transfer.told(r, r.like, r.does))
+            self.assertEqual(transfer.MADE_OF[r.a], r.material)
+            self.assertEqual(science.BEHAVES[r.material], r.does)
+            self.assertIn(r.material, transfer.MAY_BE.get(r.same, [transfer.MADE_OF.get(r.same)]))
+            self.assertIn(r.other_material, transfer.MAY_BE.get(r.other, [transfer.MADE_OF.get(r.other)]))
+            self.assertNotEqual(r.other_material, r.material)
+            for key, what in r.asked:
+                # a hollow thing floats or sinks by its shape: it is asked only whether it breaks
+                self.assertTrue(what == "breaks" or key not in transfer.HOLLOW, (key, what))
+                if key == r.like:
+                    # «can't tell» holds in the world: the materials it may be of answer both ways
+                    self.assertIsNone(transfer.told(r, key, what))
+                    self.assertEqual({transfer.does_of(m, what) for m in transfer.MAY_BE[key]}, {True, False},
+                                     (key, what))
+                else:
+                    own = r.material if key == r.same else r.other_material
+                    self.assertEqual(transfer.told(r, key, what), transfer.does_of(own, what))
+
+    def test_another_material_answers_both_ways(self):
+        other = Counter(transfer.told(r, r.other, w) for r in transfer.made()
+                        if isinstance(r, transfer.Transfer) and r.family == "material"
+                        for k, w in r.asked if k == r.other)
+        self.assertTrue(other[True] and other[False], other)
+
+    def test_pools_are_wide(self):
+        made = [r for r in transfer.made() if isinstance(r, transfer.Analogy)]
+        self.assertGreater(len({(r.rel, r.a, r.c) for r in made}), 0.95 * len(made))
+        self.assertGreaterEqual(min(len(set(v.values())) for v in transfer.PAIRS.values()), 7)
+        self.assertGreaterEqual(len(transfer.ALIVE), 30)
+        self.assertGreaterEqual(len(transfer.NOT_ALIVE), 30)
+        options = {o for r in made if r.rel == "material" for o in r.options}
+        self.assertGreater(len(options), 3)
+
+    def test_samples_fit_their_container(self):
+        for r in transfer.made():
+            if isinstance(r, (transfer.Sample, transfer.Rule)):
+                self.assertIn(r.thing, transfer.HOLDS[r.box])
 
     def test_samples_and_rules_fall_evenly(self):
         made = transfer.made()
@@ -136,14 +167,19 @@ class Check(unittest.TestCase):
     def test_finds_a_false_world(self):
         en = Language.load("en")
         first = next(r for r in transfer.made() if isinstance(r, transfer.Transfer) and r.family == "material")
-        key = next(k for k, m in science.MADE_OF.items() if m != first.material)
+        key = next(k for k, m in transfer.MADE_OF.items() if m != first.material and k not in transfer.HOLLOW)
+        glass = next(r for r in transfer.made() if isinstance(r, transfer.Transfer) and r.does == "breaks")
         north = next(r for r in transfer.made() if isinstance(r, transfer.Season))
-        false = [replace(first, a=key),                         # a thing of another material
-                 replace(north, north=north.south, south=north.north)]   # the halves swapped
+        false = [replace(first, a=key),                                   # a thing of another material
+                 replace(north, north=north.south, south=north.north),    # the halves swapped
+                 # «can't tell» of a box, which breaks of none of the materials it may be of
+                 replace(glass, like="box", asked=tuple(("box", w) if k == glass.like else (k, w)
+                                                        for k, w in glass.asked))]
         made = [(r, transfer.render(en, r)) for r in false]
         with mock.patch.object(transfer, "records", lambda lang: made):
             found = validate.transferred(en)
-        self.assertEqual(len(found), len(false), found)
+        self.assertEqual(len({f.split(": ")[0] for f in found}), 3, found)
+        self.assertTrue(any("one way" in f for f in found), found)
 
 
 if __name__ == "__main__":

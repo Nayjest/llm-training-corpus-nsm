@@ -29,10 +29,10 @@
   then: "Alors {on}."
   why_day: ["Pourquoi les réponses sont-elles différentes alors que les mots sont les mêmes ?", "Les mots sont les mêmes : pourquoi les réponses changent-elles ?"]
   because_day:
-    tomorrow: "Parce que « demain », c'est le jour qui suit celui où le mot a été écrit."
-    day_after: "Parce que « après-demain », c'est deux jours après celui où le mot a été écrit."
-    yesterday: "Parce que « hier », c'est le jour qui précède celui où le mot a été écrit."
-    day_before: "Parce que « avant-hier », c'est deux jours avant celui où le mot a été écrit."
+    tomorrow: "Car « demain », c'est le jour qui suit celui où le mot a été écrit."
+    day_after: "Car « après-demain », c'est deux jours après celui où le mot a été écrit."
+    yesterday: "Car « hier », c'est le jour qui précède celui où le mot a été écrit."
+    day_before: "Car « avant-hier », c'est deux jours avant celui où le mot a été écrit."
   # context: the halves of the Earth
   in_month: "en {nom}"
   season_form: the
@@ -62,6 +62,8 @@
     capital_of: "Le premier est la capitale du second."
     kind: "Le second est un nom plus général pour le premier."
     material: "Le premier est fait du second."
+    part: "Le premier est une partie du second."
+    lives: "Le second est l'endroit où vit le premier."
   # transfer
   made: "{thing} est {from}"
   made_too: "{thing} est aussi {from}"
@@ -79,8 +81,8 @@
     floats: "Ce qui décide si une chose flotte ou coule, c'est ce dont elle est faite"
     sinks: "Ce qui décide si une chose flotte ou coule, c'est ce dont elle est faite"
     breaks: "Ce qui décide si une chose se casse facilement, c'est ce dont elle est faite"
-    grow: "Ce qui décide si une chose grandit, c'est si elle est vivante"
-    water: "Ce qui décide si une chose a besoin d'eau, c'est si elle est vivante"
+    grow: "Ce qui décide si quelque chose grandit, c'est le fait d'être vivant"
+    water: "Ce qui décide si quelque chose a besoin d'eau, c'est le fait d'être vivant"
   decides_what:
     floats: "si une chose flotte ou coule"
     sinks: "si une chose flotte ou coule"
@@ -89,7 +91,7 @@
   cannot: "On ne peut pas le dire : {feature} ne décide pas {decides}."
   same_answer:
     yes: "Oui : {thing} est aussi {from}, comme {other}."
-    no: "Non : {thing} est aussi {from}, comme {other}, donc {it} {does}."
+    no: "Non : {thing} est aussi {from}, comme {other}, {so}."
   alive: {m: vivant, f: vivante}
   not_alive: {m: vivant, f: vivante}
   alive_pair: "{a} est {a_alive} et {a_does}, alors que {b} n'est pas {b_alive} et {b_does}"
@@ -123,3 +125,9 @@
   what_color: {m: "De quelle couleur est-il ?", f: "De quelle couleur est-elle ?"}
   only_this: "On ne sait pas : cela n'a été dit que {about}."
   probably: "Sans doute {color}, mais ce n'est pas sûr."
+  so: "donc {it} {does}"
+  material_does: "{material} {does}"
+  other_answer:
+    yes: "Oui : {thing} est {from}, et {own}."
+    no: "Non : {thing} est {from}, et {own}."
+  took_all_one_not: "{name} a sorti les {n} : {one} est {other}, les autres sont {color}"

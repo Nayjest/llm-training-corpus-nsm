@@ -27,10 +27,10 @@
   then: "Wtedy {on}."
   why_day: ["Dlaczego odpowiedzi są różne, choć słowa są te same?", "Słowa są te same, więc dlaczego odpowiedzi się różnią?"]
   because_day:
-    tomorrow: "Bo „jutro” to dzień po tym, w którym napisano kartkę."
-    day_after: "Bo „pojutrze” to drugi dzień po tym, w którym napisano kartkę."
-    yesterday: "Bo „wczoraj” to dzień przed tym, w którym napisano kartkę."
-    day_before: "Bo „przedwczoraj” to drugi dzień przed tym, w którym napisano kartkę."
+    tomorrow: "Bo „jutro” to dzień po dniu, w którym napisano kartkę."
+    day_after: "Bo „pojutrze” to drugi dzień po dniu, w którym napisano kartkę."
+    yesterday: "Bo „wczoraj” to dzień przed dniem, w którym napisano kartkę."
+    day_before: "Bo „przedwczoraj” to drugi dzień przed dniem, w którym napisano kartkę."
   # context: the halves of the Earth
   in_month: "w {loc}"
   halves:
@@ -58,6 +58,8 @@
     capital_of: "Pierwsze to stolica drugiego."
     kind: "Drugie to ogólniejsza nazwa pierwszego."
     material: "Pierwsze jest zrobione z drugiego."
+    part: "Pierwsze to część drugiego."
+    lives: "Drugie to miejsce, gdzie żyje pierwsze."
   # transfer
   made: "{thing} jest {made} {from}"
   made_too: "{thing} też jest {made} {from}"
@@ -82,10 +84,10 @@
     sinks: "czy rzecz pływa, czy tonie"
     breaks: "czy rzecz łatwo się tłucze"
   features: {color: kolor, size: rozmiar}
-  cannot: "Z tego nie da się tego powiedzieć: {feature} nie decyduje o tym, {decides}."
+  cannot: "Tego nie da się stwierdzić: {feature} nie decyduje o tym, {decides}."
   same_answer:
     yes: "Tak: {thing} też jest {from}, tak jak {other}."
-    no: "Nie: {thing} też jest {from}, tak jak {other}, więc {it} {does}."
+    no: "Nie: {thing} też jest {from}, tak jak {other}, {so}."
   alive: {m: żywy, f: żywa, n: żywe}
   not_alive: {m: żywy, f: żywa, n: żywe}
   alive_pair: "{a} jest {a_alive} i {a_does}, a {b} nie jest {b_alive} i {b_does}"
@@ -100,7 +102,7 @@
     bag: {in: w torbie, from: z tej torby, from_other: z innej torby, about: o tej torbie}
   there_are: {few: "{in} są {count}", many: "{in} jest {count}", other: "{in} jest {count}"}
   took: {m: "{name} wyjął {n} i wszystkie są {color}", f: "{name} wyjęła {n} i wszystkie są {color}"}
-  took_all: {m: "{name} wyjął wszystkie {n} i są one {color}", f: "{name} wyjęła wszystkie {n} i są one {color}"}
+  took_all: {m: "{name} wyjął wszystkie {n} i wszystkie są {color}", f: "{name} wyjęła wszystkie {n} i wszystkie są {color}"}
   took_one_not: {m: "{name} wyjął {n}: {one} z nich jest {other}, a pozostałe są {color}", f: "{name} wyjęła {n}: {one} z nich jest {other}, a pozostałe są {color}"}
   one_of: {m: jeden, f: jedna, n: jedno}
   all_ask: "Czy wszystkie {things} {in} są {color}?"
@@ -120,3 +122,9 @@
   what_color: "Jakiego jest koloru?"
   only_this: "Nie wiadomo: powiedziano to tylko {about}."
   probably: "Pewnie {color}, ale nie na pewno."
+  so: "więc {it} {does}"
+  material_does: "{material} {does}"
+  other_answer:
+    yes: "Tak: {thing} jest {from}, a {own}."
+    no: "Nie: {thing} jest {from}, a {own}."
+  took_all_one_not: {m: "{name} wyjął wszystkie {n}: {one} z nich jest {other}, a pozostałe są {color}", f: "{name} wyjęła wszystkie {n}: {one} z nich jest {other}, a pozostałe są {color}"}

@@ -58,6 +58,8 @@
     capital_of: "Das erste ist die Hauptstadt des zweiten."
     kind: "Das zweite ist ein Oberbegriff für das erste."
     material: "Das erste ist aus dem zweiten gemacht."
+    part: "Das erste ist ein Teil des zweiten."
+    lives: "Das zweite ist der Ort, an dem das erste lebt."
   # transfer
   made: "{thing} ist {from}"
   made_too: "{thing} ist auch {from}"
@@ -66,9 +68,9 @@
   it_does: "{it} {does}"
   feature_too: "{thing} ist auch {value}"
   does:
-    floats: {is: schwimmt, not: schwimmt nicht, ask: "Schwimmt {thing}?"}
-    sinks: {is: geht unter, not: geht nicht unter, ask: "Geht {thing} unter?"}
-    breaks: {is: zerbricht leicht, not: zerbricht nicht leicht, ask: "Zerbricht {thing} leicht?"}
+    floats: {is: schwimmt, not: schwimmt nicht, ask: "Schwimmt {thing}?", so: "also schwimmt {it}"}
+    sinks: {is: geht unter, not: geht nicht unter, ask: "Geht {thing} unter?", so: "also geht {it} unter"}
+    breaks: {is: zerbricht leicht, not: zerbricht nicht leicht, ask: "Zerbricht {thing} leicht?", so: "also zerbricht {it} leicht"}
     grow: {is: wächst, not: wächst nicht, ask: "Wächst {thing}?"}
     water: {is: braucht Wasser, not: braucht kein Wasser, ask: "Braucht {thing} Wasser?"}
   decides:
@@ -82,17 +84,17 @@
     sinks: "ob ein Ding schwimmt oder untergeht"
     breaks: "ob ein Ding leicht zerbricht"
   features: {color: Farbe, size: Größe}
-  cannot: "Das lässt sich daraus nicht sagen: Die {feature} entscheidet nicht, {decides}."
+  cannot: "Das lässt sich daraus nicht sagen, denn die {feature} entscheidet nicht, {decides}."
   same_answer:
-    yes: "Ja: {thing} ist auch {from}, wie {other}."
-    no: "Nein: {thing} ist auch {from}, wie {other}, {it} {does} also."
+    yes: "Ja, {thing} ist auch {from}, wie {other}."
+    no: "Nein, {thing} ist auch {from}, wie {other}, {so}."
   alive: {m: lebendig, f: lebendig, n: lebendig}
   not_alive: {m: nicht lebendig, f: nicht lebendig, n: nicht lebendig}
   alive_pair: "{a} ist {a_alive} und {a_does}, {b} ist {b_alive} und {b_does}"
   alive_too: "{thing} ist auch {alive}"
   alive_answer:
-    yes: "Ja: {thing} ist auch {alive}, wie {other}."
-    no: "Nein: {thing} ist auch {alive}, wie {other}."
+    yes: "Ja, {thing} ist auch {alive}, wie {other}."
+    no: "Nein, {thing} ist auch {alive}, wie {other}."
   # general
   containers:
     basket: {in: im Korb, from: aus diesem Korb, from_other: aus einem anderen Korb, about: über diesen Korb}
@@ -104,9 +106,9 @@
   took_one_not: "{name} hat {n} herausgenommen: {one} davon ist {other}, die übrigen sind {color}"
   one_of: {m: einer, f: eine, n: eins}
   all_ask: "Sind alle {things} {in} {color}?"
-  all_yes: "Ja: {name} hat alle angesehen."
+  all_yes: "Ja, {name} hat alle angesehen."
   all_unsure: "Sicher wissen wir das nicht: Den Rest hat noch niemand gesehen."
-  all_no: "Nein: {one} davon ist {other}."
+  all_no: "Nein, {one} davon ist {other}."
   next_ask:
     m: "Welche Farbe hat wohl der nächste {thing}?"
     f: "Welche Farbe hat wohl die nächste {thing}?"
@@ -120,3 +122,9 @@
   what_color: {m: "Welche Farbe hat er?", f: "Welche Farbe hat sie?", n: "Welche Farbe hat es?"}
   only_this: "Das wissen wir nicht: Das wurde nur {about} gesagt."
   probably: "Wahrscheinlich {color}, aber nicht sicher."
+  so: "also {does} {it}"
+  material_does: "{material} {does}"
+  other_answer:
+    yes: "Ja, {thing} ist {from}, und {own}."
+    no: "Nein, {thing} ist {from}, und {own}."
+  took_all_one_not: "{name} hat alle {n} herausgenommen: {one} davon ist {other}, die übrigen sind {color}"

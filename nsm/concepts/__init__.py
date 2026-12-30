@@ -827,10 +827,11 @@ def transfer_ids(r) -> set[str]:
                 "yesterday": {"yesterday"}, "day_before": {"yesterday", "transfer:two_days"}}[r.word]
         event = {"master": "transfer:repairman", "came": "transfer:repairman", "parcel": "transfer:parcel",
                  "back": "come_back"}[r.event]
-        return {"transfer:note", "day", "door", "table", "ask:when", event, *word}
+        # where the note is, as the frame tells it: on the door, on the table, in the mailbox
+        where = ({"door"}, {"table"}, {"box", "letter"})[r.frame % 3]
+        return {"transfer:note", "day", "ask:when", event, *word, *where}
     if isinstance(r, T.Season):
-        return {"transfer:halves", "season", "winter", "spring", "summer", "autumn", "month", "town",
-                "geography:capital", "ask:why"}
+        return {"transfer:halves", "season", "winter", "spring", "summer", "autumn", "month", "town", "ask:why"}
     if isinstance(r, T.Analogy):
         ids = {"transfer:analogy"} | ({"ask:which"} if r.options else set())
         if r.rel in ("capital", "capital_of"):
@@ -838,6 +839,10 @@ def transfer_ids(r) -> set[str]:
         things = {r.a, r.c, T.term(r.rel, r.a), T.term(r.rel, r.c), *r.options}
         if r.rel == "kind":
             return ids | {"kind_of", "general"} | things
+        if r.rel == "part":
+            return ids | {"transfer:part"} | things
+        if r.rel == "lives":
+            return ids | {"transfer:lives"} | things
         return ids | {"science:made_of"} | {f"science:{m}" if m in MADE_OF.values() else m for m in things}
     if isinstance(r, T.Transfer):
         ids = {"transfer:depends", "ask:yesno", r.a, r.same, r.like, f"science:{r.does}"}
@@ -845,7 +850,8 @@ def transfer_ids(r) -> set[str]:
             return ids | {r.b, "science:alive", "science:not_alive"}
         asked = {f"science:{what}" for _, what in r.asked}
         feature = {"color", r.value} if r.feature == "color" else {r.value}
-        return ids | asked | feature | {"science:made_of", f"science:{r.material}", "transfer:cannot"}
+        return ids | asked | feature | {r.other, "science:made_of", f"science:{r.material}",
+                                        f"science:{r.other_material}", "transfer:cannot"}
     ids = {r.thing, r.box, r.color, "color", "ask:color"}
     if isinstance(r, T.Sample):
         return ids | {"generalize", "count", "ask:yesno", "transfer:rest"} | ({r.other} if r.other else set())

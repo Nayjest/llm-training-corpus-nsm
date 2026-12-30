@@ -5632,19 +5632,14 @@ def transferred(lang: Language) -> list[str]:
     linked = {said(lang, known_records.variant(t["linked"], k)) for k in width}
 
     # a transfer: every sentence its opening may have
-    things = sorted({*science.MADE_OF, *T.MAY_BE, *science.ALIVE, *science.NOT_ALIVE})
+    things = sorted({*T.MADE_OF, *T.OPEN, *T.ALIVE, *T.NOT_ALIVE} & {k for k in {*T.MADE_OF, *T.OPEN, *T.ALIVE,
+                                                                               *T.NOT_ALIVE} if T.worded(k)})
     whats = sorted(T.DECIDES)
     decides = {said(lang, t["decides"][w]) + ".": w for w in whats}
     values = [*sorted({c for k in things for c in T.COLORS.get(k, ())}), "big", "small"]
     materials = sorted(set(science.MADE_OF.values()))
-    first_made = {}
-    for k in things:
-        for v in values:
-            for m in materials:
-                r = T.Transfer("material", "", k, "", "", v, "", "", m, (), "")
-                first_made[said(lang, t["feature_made"].format(
-                    thing=T.the(lang, k), value=T.adjective(lang, v, k), made=T.by_gender(t["made_form"], lang.objects[k]["gender"]),
-                    **{"from": lang.science["materials"][m]["from"]})) + "."] = (k, v, m)
+    made_with = {said(lang, T.feature_made(lang, k, v, m)) + ".": (k, v, m)
+                 for k in things for v in values for m in materials}
     it_does: dict[str, tuple[set[str], str]] = {}
     for g in t["it"]:
         for w in whats:
@@ -5660,6 +5655,15 @@ def transferred(lang: Language) -> list[str]:
     alive_too = {said(lang, T.by_answer(t["alive_too"], yes).format(thing=T.the(lang, k), alive=T.alive(lang, k, yes)))
                  + ".": (k, yes) for k in things for yes in (True, False)}
     does_asked = {T.asked_of(lang, k, w): (k, w) for k in things for w in whats}
+
+    def does(material: str, what: str) -> bool:
+        """What a thing of the material does: glass alone breaks easily;
+        what floats does not sink."""
+        return material == "glass" if what == "breaks" else science.BEHAVES[material] == what
+
+    def may_be(key: str) -> set[str]:
+        """The materials the world lets a thing be of."""
+        return set(T.MAY_BE.get(key, ())) | ({T.MADE_OF[key]} if key in T.MADE_OF else set())
 
     # a sample and a rule: their first sentences, and what is asked
     sampled = T.SAMPLED
@@ -5763,11 +5767,11 @@ def transferred(lang: Language) -> list[str]:
                     found.append(f"transfer {at}: not what the language says: «{head}»")
                     continue
                 a, b, trait = alive_pairs[told[1]]
-                if trait != w or a not in science.ALIVE or b not in science.NOT_ALIVE:
+                if trait != w or a not in T.ALIVE or b not in T.NOT_ALIVE:
                     found.append(f"transfer {at}: a thing told alive or not otherwise than the world: «{head}»")
                     continue
                 shown = {k: (yes, a if yes else b) for k, yes in (alive_too[s] for s in told[2:])}
-                if any((k in science.ALIVE) != yes for k, (yes, _) in shown.items()):
+                if any((k in T.ALIVE) != yes for k, (yes, _) in shown.items()):
                     found.append(f"transfer {at}: a thing told alive or not otherwise than the world: «{head}»")
                     continue
                 for q, answer in zip(qa[::2], qa[1::2]):
@@ -5780,43 +5784,58 @@ def transferred(lang: Language) -> list[str]:
                         thing=T.the(lang, k), alive=T.alive(lang, k, yes), other=T.the(lang, like))
                     asked([answer], [f"< {said(lang, want)}"], at)
             else:
-                if len(told) != 5 or told[1] not in first_made or told[2] not in it_does:
+                if len(told) != 6 or told[1] not in made_with or told[2] not in it_does:
                     found.append(f"transfer {at}: not what the language says: «{head}»")
                     continue
-                a, value, material = first_made[told[1]]
-                g, does = it_does[told[2]]
-                if science.MADE_OF.get(a) != material or does != science.BEHAVES[material] \
-                        or T.DECIDES[does] != "material" or lang.objects[a]["gender"] not in g \
-                        or w not in (does, science.OPPOSITE.get(does)):
+                a, value, material = made_with[told[1]]
+                g, shown = it_does[told[2]]
+                if T.MADE_OF.get(a) != material or not does(material, shown) or T.gender_of(lang, a) not in g \
+                        or T.DECIDES[w] != "material" or does(material, w) != (shown == w) \
+                        or shown != science.BEHAVES[material]:
                     found.append(f"transfer {at}: a thing told otherwise than the world holds it: «{head}»")
                     continue
-                same = {made_too[s][0]: made_too[s][1] for s in told[3:] if s in made_too}
-                like = {feature_too[s][0]: feature_too[s][1] for s in told[3:] if s in feature_too}
-                if len(same) != 1 or len(like) != 1 or set(same.values()) != {material} \
-                        or set(like.values()) != {value} or same.keys() & like.keys():
-                    found.append(f"transfer {at}: not one more thing of the material and one of the feature: «{head}»")
+                same = {made_too[x][0]: made_too[x][1] for x in told[3:] if x in made_too}
+                like = {feature_too[x][0]: feature_too[x][1] for x in told[3:] if x in feature_too}
+                other = {made_with[x][0]: made_with[x][1:] for x in told[3:] if x in made_with}
+                if len(same) != 1 or len(like) != 1 or len(other) != 1 or set(same.values()) != {material} \
+                        or set(like.values()) != {value} or {v for v, _ in other.values()} != {value} \
+                        or material in {m for _, m in other.values()} or len(same.keys() | like.keys() | other.keys()) != 3:
+                    found.append(f"transfer {at}: not one thing of the material, one of the feature only and one "
+                                 f"of another material: «{head}»")
                     continue
-                (k_same,), (k_like,) = same, like
-                if material not in T.MAY_BE.get(k_same, [science.MADE_OF.get(k_same)]) or k_like not in T.MAY_BE:
+                (k_same,), (k_like,), ((k_other, (_, m_other)),) = same, like, other.items()
+                if material not in may_be(k_same) or m_other not in may_be(k_other) or k_like not in T.MAY_BE:
                     found.append(f"transfer {at}: a thing whose material the world holds otherwise: «{head}»")
                     continue
                 feature = "color" if value in T.COLORS.get(a, ()) else "size"
                 for q, answer in zip(qa[::2], qa[1::2]):
                     k, what = does_asked.get(q[2:], (None, None))
-                    if k not in (k_same, k_like) or what not in (does, science.OPPOSITE.get(does)):
+                    if k not in (k_same, k_like, k_other) or T.DECIDES.get(what) != "material" \
+                            or (what != "breaks" and (k in T.HOLLOW or a in T.HOLLOW)) \
+                            or (shown == "breaks") != (what == "breaks"):
                         found.append(f"transfer {at}: «{q}» asks of what the text does not tell")
                         continue
                     if k == k_like:
+                        # «can't tell» only where the materials it may be of answer both ways
+                        if {does(m, what) for m in may_be(k)} != {True, False}:
+                            found.append(f"transfer {at}: «{q}»: what {k} may be made of answers it one way")
+                            continue
                         want = t["cannot"].format(feature=t["features"][feature], decides=t["decides_what"][what])
+                    elif k == k_same:
+                        want = t["same_answer"]["yes" if does(material, what) else "no"].format(
+                            thing=T.the(lang, k), other=T.the(lang, a), so=T.so(lang, k, shown),
+                            **{"from": lang.science["materials"][material]["from"]})
                     else:
-                        g = lang.objects[k]["gender"]
-                        want = t["same_answer"]["yes" if what == does else "no"].format(
-                            thing=T.the(lang, k), other=T.the(lang, a), it=t["it"][g],
-                            does=T.does(lang, does), **{"from": lang.science["materials"][material]["from"]})
+                        want = t["other_answer"]["yes" if does(m_other, what) else "no"].format(
+                            thing=T.the(lang, k), own=T.own(lang, m_other, what),
+                            **{"from": lang.science["materials"][m_other]["from"]})
                     asked([answer], [f"< {said(lang, want)}"], at)
         elif head.split(". ", 1)[0] + "." in there:
             first, rest = head.split(". ", 1)
             thing, box, total = there[first + "."]
+            if thing not in T.HOLDS[box]:
+                found.append(f"transfer {at}: {thing} in a {box}, which holds no such thing: «{head}»")
+                continue
             i = next((i for i in people if rest.startswith(T.name(lang, i) + " ")), None)
             g = roster.gender(i) if i is not None else ""
             model = T.name(lang, 0 if g == "m" else 1)
@@ -5840,7 +5859,7 @@ def transferred(lang: Language) -> list[str]:
                 want = t["all_unsure"]
             expected = [f"< {said(lang, want.format(**of))}"]
             if n < total:
-                nxt = T.by_gender(t["next_ask"], lang.objects[thing]["gender"]).format(**of)
+                nxt = T.by_gender(t["next_ask"], T.gender_of(lang, thing)).format(**of)
                 probably = t["next_mixed" if other else "next_same"].format(**of | {"color": T.colored(lang, color, thing)})
                 expected += [f"> {said(lang, nxt)}", f"< {said(lang, probably)}"]
             if len(lines) != 2 + len(expected):
@@ -5849,6 +5868,9 @@ def transferred(lang: Language) -> list[str]:
             asked(lines[2:], expected, at)
         elif head in ruled:
             thing, box, color, most = ruled[head]
+            if thing not in T.HOLDS[box]:
+                found.append(f"transfer {at}: {thing} in a {box}, which holds no such thing: «{head}»")
+                continue
             q = takes.get(lines[1][2:]) if len(lines) == 3 else None
             if q is None or q[:2] != (thing, box):
                 found.append(f"transfer {at}: a question of what the rule does not name: «{text}»")
