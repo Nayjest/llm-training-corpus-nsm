@@ -70,7 +70,7 @@ from functools import cache
 
 from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
-from nsm.core.story import Library, Scene, generate, seeded
+from nsm.core.story import Library, Scene, generate, seeded, shown_traits
 
 TEXTS = ("followup", "unknown", "geography", "story")  # a text and its questions
 ASKED = ("arithmetic", "meaning", "calendar", "clock", "known")   # no text
@@ -171,6 +171,15 @@ class Conversation:
     back: int = -1            # which fact of the text is asked again at the end; -1: none
     capital: str = ""         # one of CAPITALS: which capital it asks it named; "": none
     capital_wording: int = 0
+
+    @property
+    def tags(self) -> frozenset[str]:
+        """What the release holds out by (`release.Held.shows`), of each
+        story the chat tells: its scenario and the traits its things
+        show, as a story record is tagged, so a held-out scene or trait
+        stays out of training inside a chat too."""
+        return frozenset(tag for kind, said in self.said if isinstance(said, Story)
+                         for tag in shown_traits(said.scene.props) | {f"scene:{said.scenario}"})
 
 
 @cache
