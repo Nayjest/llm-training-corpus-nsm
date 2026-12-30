@@ -1,8 +1,11 @@
 # Proposal: structured data formats
 
-Status: **proposed** (2026-12-30), waiting for the owner's approval. No
-generation code has changed. Every design choice is listed in
-[§13](#13-decisions).
+Status: **mostly decided** (2026-12-30). The owner took twelve of the
+fifteen decisions, some with changes, and this text now gives them as
+decided. Three wait for the owner: whether CSV headers are in English or
+in the record's language (D5), how words are sorted (D6), and what probe
+holds out (D10). No generation code has changed. [§13](#13-decisions)
+lists every decision and where it stands.
 
 The corpus tells almost everything as prose. A model trained on it has
 seen one kind of Markdown table and numbered lists, and nothing else: no
@@ -56,8 +59,10 @@ their own, built around tasks on data.
 
 ### 2.1 One type, four families
 
-`structured` is one record type, registered once in `ONE_PASS` of
-`nsm/core/kinds.py`, like `symbolic`. It has four families of kinds:
+`structured` is one record type. It is registered once in `ONE_PASS`
+of `nsm/core/kinds.py` for the release's fixed sample, and training
+draws it fresh every epoch, as it does the symbolic skills (§8). It has
+four families of kinds:
 
 | family | kinds | an answer is |
 |---|---|---|
@@ -70,6 +75,15 @@ One type keeps a single size row in the release table, a single checker
 in `CHECKS` and a single `concepts.IDS` entry. Families and kinds are
 tags of a record, as symbolic kinds are. They give the counts and the
 hold-outs, and `training.structured` reports accuracy by them (§9.2).
+
+The tags go into `records.yaml` as a new field, `tags`. Examples:
+`structured:convert`, `kind:sort_keys`, `from:csv`, `to:json`,
+`held:pair`. The explorer filters by them, and `training.structured`
+reads them instead of parsing the text. The field is open to every type.
+`access` and the books already carry tags inside the release
+(`Item.tags`), and `records.yaml` drops them today. The field is new to
+the file's format, so it comes in the major release that D2 brings
+anyway (D1).
 
 Code layout. PRINCIPLES 7 keeps a module under about 250 lines, so the
 type is a package:
@@ -116,7 +130,7 @@ already says, so a format record brings no new facts and few new words
 
 A column has a value kind: a name, a word of a class, a whole number in
 a range, a yes-no, or a short phrase. It also has an English identifier
-(`first_name`, `age`, `city`), and the schema gives the column a role
+(`name`, `age`, `city`), and the schema gives the column a role
 (`key` for the column that names a row). `schemas.yaml` holds all of
 this, so a new schema is a YAML record. Drawn people take names from the
 same names lists as every other record, the held-out ones included
@@ -155,14 +169,28 @@ Some formats cannot hold some shapes: a list value (`singers: [Оля,
 Each format declares the shapes it holds in `schemas.yaml`. A conversion
 is drawn only between two formats that both hold the record's shape.
 
-Values are written verbatim in every format, names of columns too. A
-header «Ім'я» stays «Ім'я» as a JSON key, and a lower-case `ім'я` stays
-lower-case in a table. Changing a name is a `transform` of its own
-(rename). The one exception is a yes-no. JSON, YAML, CSV and TSV write
-`true`/`false`, and the human formats (Markdown, `kv`, `fixed`, HTML)
-write the language's yes and no («так», «ні»), so a conversion between
-the two kinds changes these cells. The record states this rule nowhere;
-a model has to learn it from the examples, as people do.
+Values are written verbatim in every format («Оля», «Львів», «34»).
+The names of columns depend on the kind of format (D5):
+
+- **JSON and YAML** always use the English identifiers of
+  `schemas.yaml` as keys (`name`, `age`, `city`), one plain word where
+  one will do, in every language. No record has a key in Cyrillic or in
+  any other script.
+- **Markdown, HTML, `fixed`, lists, headings and `kv`** use headers and
+  labels in the record's language («Ім'я», «Вік», «Місто»).
+- **CSV and TSV** see both in real life. An export from a program has
+  English headers, and a spreadsheet saved as CSV has headers in its
+  language. The proposal is half and half; this is still open (D5).
+
+A conversion keeps every name as it is, and never turns «Ім'я» into
+`name`. So conversion records name their columns with the English
+identifiers in every format, tables included. Tables with headers in the
+record's language come in reading, transforming and repairing records,
+never in a conversion. A yes-no follows the formats: JSON, YAML, CSV and
+TSV write `true`/`false`, and the human formats write the language's yes
+and no («так», «ні»). The record never states this rule; a model learns
+it from the examples, as people do. A change of a name is a `transform`
+of its own (rename).
 
 ### 2.4 A record
 
@@ -186,7 +214,7 @@ answer of several lines is a fenced block that opens on the answer line:
 ````text
 > Запиши цю таблицю як CSV.
 < ```csv
-Ім'я,Вік,Місто
+name,age,city
 Оля,34,Львів
 ```
 ````
@@ -202,6 +230,14 @@ so the datasets release that brings it is a major step. The translation
 proposal left "an answer of several lines" to a proposal of its own
 ([D4](translation.md#8-decisions)) and named the other way, consecutive
 `< ` lines read as one turn. D2 in §13 compares the two.
+
+In the chat template the block is the assistant's message itself, fence
+and all, with no `<`. The records are stored in the `>`/`<` format like
+every other. Training reads them in the layouts its config draws (chat
+0.4, corpus 0.4 and plain 0.2 in qwen3-l-c-e10), then in the chat
+template alone in the chat phase, and the bench asks in the template.
+The plain layout keeps only the input, which makes it a document of
+data, and that is worth reading too.
 
 The corpus format sets four rules on every format, and the validator
 holds each record to them:
@@ -229,7 +265,7 @@ English; §3.3 has one more.
 
 | kind | asks | answer from the rows |
 |---|---|---|
-| `lookup` | a cell by its row and column: «Скільки років Марті?», «Яке значення поля «вік» у Зірки?» | the cell |
+| `lookup` | a cell by its row and column: «Скільки років Марті?», «Яке значення поля «age» у Зірки?» | the cell |
 | `count` | rows in all, or those that hold a value: «Скільки людей живе у Львові?» | the count, and who where they are few |
 | `filter` | the rows that meet a condition on one column: «дорожчі за 40», «сині», «щеплені» | their keys in table order |
 | `sum` | a column's total, or a price times a count | the number, with its steps as `estimate` gives them |
@@ -239,7 +275,7 @@ English; §3.3 has one more.
 The questions reuse the question templates of the types that already ask
 of these facts (`people`, `estimate`, the stories), with the cases they
 need («Марті», «у Львові»). Questions about a cell by its field name
-(«Яке значення поля «вік»…») come from `structured.yaml`. Values in the
+(«Яке значення поля «age»…») come from `structured.yaml`. Values in the
 answers are written as the data writes them (digits). Counts are said as
 the other records say them.
 
@@ -310,16 +346,16 @@ cheese,120,1
 ````text
 ```json
 [
-  {"кличка": "Мурко", "тварина": "кіт", "вік": 3, "щеплений": true},
-  {"кличка": "Бровко", "тварина": "собака", "вік": 7, "щеплений": false},
-  {"кличка": "Зірка", "тварина": "кіт", "вік": 1, "щеплений": true}
+  {"name": "Мурко", "animal": "кіт", "age": 3, "vaccinated": true},
+  {"name": "Бровко", "animal": "собака", "age": 7, "vaccinated": false},
+  {"name": "Зірка", "animal": "кіт", "age": 1, "vaccinated": true}
 ]
 ```
 > Чи щеплений Бровко?
 < Ні.
 > Скільки котів у списку?
 < Два: Мурко й Зірка.
-> Яке значення поля «вік» у Зірки?
+> Яке значення поля «age» у Зірки?
 < 1.
 ````
 
@@ -384,11 +420,12 @@ cheese,120,1
 
 Requests may chain two operations («Додай…, а … прибери»), never more.
 Sorting words uses the alphabet in each language's `grammar.yaml`
-(`words.alphabet`), not code points. In Ukrainian the two differ: by the
-alphabet «вік, ім'я, місто», by code points «вік, місто, ім'я», since
-`і` (U+0456) comes after `я`. Spanish `ñ` and Polish `ł` differ the same
-way. Keys written as English identifiers sort the same either way. D6
-covers this.
+(`words.alphabet`), not code points. In Ukrainian the two differ for
+small letters: by the alphabet «груша, інжир, яблука», by code points
+«груша, яблука, інжир», since `і` (U+0456) comes after `я` (U+044F).
+Spanish `ñ` and Polish `ł` differ the same way. Keys are English
+identifiers (D5), which sort the same either way, so this matters only
+for rows sorted by a word. D6 covers this.
 
 ````text
 | Ім'я | Вік |
@@ -424,9 +461,9 @@ covers this.
 
 ````text
 > Упорядкуй ключі за абеткою.
-{"місто": "Львів", "вік": 34, "ім'я": "Оля", "робота": "лікарка"}
+{"city": "Львів", "age": 34, "name": "Оля", "work": "лікарка"}
 < ```json
-{"вік": 34, "ім'я": "Оля", "місто": "Львів", "робота": "лікарка"}
+{"age": 34, "city": "Львів", "name": "Оля", "work": "лікарка"}
 ```
 ````
 
@@ -499,8 +536,8 @@ cheese,120,120
 ````
 
 `select` and `rename` look the same in YAML: «Залиш тільки поля
-«кличка» й «власник», а «власник» назви «господар».» turns four fields
-of each pet into `кличка` and `господар`.
+«name» й «owner», а «owner» назви «keeper».» turns four fields of each
+pet into `name` and `keeper`.
 
 ### 3.3 Converting
 
@@ -514,14 +551,14 @@ where the source has none (a list into a table). Without one, the target
 takes its default style (`schemas.yaml`).
 
 ````text
-| Ім'я | Вік | Місто |
+| name | age | city |
 |---|---|---|
 | Оля | 34 | Львів |
 | Тарас | 41 | Київ |
 | Марта | 27 | Біла Церква |
 > Запиши цю таблицю як CSV.
 < ```csv
-Ім'я,Вік,Місто
+name,age,city
 Оля,34,Львів
 Тарас,41,Київ
 Марта,27,Біла Церква
@@ -529,14 +566,14 @@ takes its default style (`schemas.yaml`).
 ````
 
 ````text
-| Name | Age | City |
+| name | age | city |
 |---|---|---|
 | Kate | 34 | Paris |
 | Paul | 41 | Madrid |
 | Anna | 27 | New York |
 > Write this table as CSV.
 < ```csv
-Name,Age,City
+name,age,city
 Kate,34,Paris
 Paul,41,Madrid
 Anna,27,New York
@@ -544,14 +581,14 @@ Anna,27,New York
 ````
 
 ````text
-кличка;тварина;вік
+name;animal;age
 Мурко;кіт;3
 Бровко;собака;7
 > Перетвори цей CSV на JSON: список об'єктів, числа без лапок.
 < ```json
 [
-  {"кличка": "Мурко", "тварина": "кіт", "вік": 3},
-  {"кличка": "Бровко", "тварина": "собака", "вік": 7}
+  {"name": "Мурко", "animal": "кіт", "age": 3},
+  {"name": "Бровко", "animal": "собака", "age": 7}
 ]
 ```
 ````
@@ -572,18 +609,18 @@ Rex;dog;7
 ````text
 ```json
 {
-  "назва": "Хор «Струмок»",
-  "місто": "Полтава",
-  "учасників": 24,
-  "співаки": ["Оля", "Тарас"]
+  "name": "Хор «Струмок»",
+  "city": "Полтава",
+  "members": 24,
+  "singers": ["Оля", "Тарас"]
 }
 ```
 > Те саме в YAML.
 < ```yaml
-назва: Хор «Струмок»
-місто: Полтава
-учасників: 24
-співаки: [Оля, Тарас]
+name: Хор «Струмок»
+city: Полтава
+members: 24
+singers: [Оля, Тарас]
 ```
 ````
 
@@ -610,9 +647,9 @@ singers: [Kate, Paul]
 - хліб — 2
 - молоко — 1
 - яблука — 6
-> Зроби з цього таблицю Markdown зі стовпцями «Товар» і «Скільки».
+> Зроби з цього таблицю Markdown зі стовпцями «item» і «count».
 < ```
-| Товар | Скільки |
+| item | count |
 |---|---|
 | хліб | 2 |
 | молоко | 1 |
@@ -625,9 +662,9 @@ Shopping list:
 - bread — 2
 - milk — 1
 - apples — 6
-> Make this a Markdown table with the columns "Item" and "How many".
+> Make this a Markdown table with the columns "item" and "count".
 < ```
-| Item | How many |
+| item | count |
 |---|---|
 | bread | 2 |
 | milk | 1 |
@@ -638,16 +675,16 @@ Shopping list:
 `kv` into `fixed` gives the plainest form of a table:
 
 ````text
-Ім'я: Оля
-Вік: 34
-Робота: лікарка
+name: Оля
+age: 34
+work: лікарка
 ---
-Ім'я: Тарас
-Вік: 41
-Робота: водій
+name: Тарас
+age: 41
+work: водій
 > Покажи ці записи таблицею з вирівняними стовпцями, без рисок.
 < ```
-Ім'я   Вік  Робота
+name   age  work
 Оля    34   лікарка
 Тарас  41   водій
 ```
@@ -673,27 +710,54 @@ can happen:
 | an unclosed or crossed tag | `html_table`, `html_list` | `html.parser` with a stack of open tags |
 
 The questions are: whether it is valid («Чи правильний цей JSON?» `<
-Так.` or `< Ні: …`); what is wrong («Що не так?», «Знайди помилку»); and
-the fix («Виправ його.»). A missing value may be filled from a sentence
-of the text, as in the CSV below. The answer says where the mistake is
-by the text next to it («після "вік": 34», «у рядку Тараса»), not by a
-line number. Counting lines is a skill of its own, and the validator can
-match the quoted text exactly. D8 covers this.
+Так.` or `< Ні: …`), what is wrong («Що не так?», «Знайди помилку»), and
+the fix («Виправ його.»). They are worded as widely as people word them:
+«Чому це не читається?», «Перевір цей YAML.», «Python пише
+`JSONDecodeError: Expecting ',' delimiter`. Що не так?». A missing value
+may be filled from a sentence of the text, as in the CSV below.
+
+The answer says where the mistake is in every way a person would (D8).
+Each way is drawn only where it is natural, and the validator checks
+each against the text:
+
+| # | where it is | uk | en | used for | checked by |
+|---|---|---|---|---|---|
+| 1 | the text before it | «після "age": 34 бракує коми» | "a comma is missing after "age": 34" | any | the quoted text ends where the reader's error is |
+| 2 | between two things | «між 34 і "city" бракує коми» | "between 34 and "city"" | JSON, CSV | both quoted parts flank the error |
+| 3 | a line number | «у рядку 4» | "on line 4" | any | the line the error is on |
+| 4 | line and column, as a parser says | «рядок 4, позиція 3» | "line 4, column 3" | JSON, YAML | `JSONDecodeError.lineno`, `.colno`; the indent check's place |
+| 5 | the row it is in | «у записі Тараса», «у рядку Тараса» | "in Paul's record" | rows | the row whose key it names |
+| 6 | the row's place | «у другому об'єкті», «у третьому рядку таблиці» | "in the second object" | rows, lists | counted |
+| 7 | the field or column | «у полі «age»», «у стовпці «Місто»» | "in the field "age"" | JSON, YAML, tables, CSV | the key or column it names |
+| 8 | the line quoted | «Ось рядок із помилкою: `   age: 41`» | "This line is wrong: …" | any | a line of the input, the wrong one |
+| 9 | a caret under the line | the line quoted, and under it `^` at the place, then «тут бракує коми» | the same | one line | the caret's column |
+| 10 | the right fragment | «Має бути `"age": 34,`» | "It should be `"age": 34,`" | any | the fragment is in the fix and not in the input |
+| 11 | a diff | the wrong line with `-`, the right one with `+` | the same | any | `difflib` of input and fix |
+| 12 | the edges | «наприкінці», «в останньому рядку», «перед закривною дужкою» | "at the end", "before the closing bracket" | a missing bracket, the last row | the error's position |
+| 13 | no place, where only one can be meant | «Бракує закривної дужки.» | "A closing bracket is missing." | mistakes that occur once | only one such place exists |
+| 14 | the tool's message, explained | «`Expecting ',' delimiter: line 4 column 3` означає, що після 34 бракує коми.» | "… means a comma is missing after 34." | JSON | the message is what `json.loads` raises |
+
+An answer may join a place, a cause and the fix in any order, and may
+use two ways at once («у рядку 4, після "age": 34»). The same holds for
+every kind of §3. Each request and each answer frame has many wordings
+in `structured.yaml`, typed ones among them, because a model learns the
+wordings it is shown and few beyond them. Many forms of a fact moved
+new wordings where more lead-ins did not (F42, F36).
 
 ````text
 {
-  "ім'я": "Оля",
-  "вік": 34
-  "місто": "Львів"
+  "name": "Оля",
+  "age": 34
+  "city": "Львів"
 }
 > Чи правильний цей JSON?
-< Ні: після "вік": 34 бракує коми.
+< Ні: після "age": 34 бракує коми.
 > Виправ його.
 < ```json
 {
-  "ім'я": "Оля",
-  "вік": 34,
-  "місто": "Львів"
+  "name": "Оля",
+  "age": 34,
+  "city": "Львів"
 }
 ```
 ````
@@ -717,18 +781,18 @@ match the quoted text exactly. D8 covers this.
 ````
 
 ````text
-- ім'я: Оля
-  вік: 34
-- ім'я: Тарас
-   вік: 41
+- name: Оля
+  age: 34
+- name: Тарас
+   age: 41
 > Знайди помилку в цьому YAML.
-< У рядку «вік: 41» три пробіли відступу, а в інших — два.
+< У рядку «age: 41» три пробіли відступу, а в інших — два.
 > Виправ її.
 < ```yaml
-- ім'я: Оля
-  вік: 34
-- ім'я: Тарас
-  вік: 41
+- name: Оля
+  age: 34
+- name: Тарас
+  age: 41
 ```
 ````
 
@@ -783,7 +847,7 @@ Anna,27,Warsaw
 ````
 
 ````text
-{"товар": "хліб", "ціна": 28, "де": "у крамниці}
+{"item": "хліб", "price": 28, "where": "у крамниці}
 > Що не так із цим JSON?
 < Рядок "у крамниці не має закривних лапок.
 ````
@@ -805,11 +869,11 @@ value of its file:
 
 ```yaml
 # nsm/langs/uk/structured.yaml (a sketch)
-columns:                         # a schema's column: its header, its key, the noun a question says
-  name:   {header: Ім'я, key: ім'я, field: ім'я}
-  age:    {header: Вік, key: вік, field: вік}
-  city:   {header: Місто, key: місто, field: місто}
-  price:  {header: Ціна, key: ціна, field: ціна, unit: гривень}
+columns:                         # a schema's column (its key is the English id of schemas.yaml): header, noun
+  name:   {header: Ім'я, noun: ім'я}
+  age:    {header: Вік, noun: вік}
+  city:   {header: Місто, noun: місто}
+  price:  {header: Ціна, noun: ціна, unit: гривень}
 schemas:                         # a schema's own words: a file name, a list's title
   shopping: {file: [покупки, кошик], title: [Список покупок, Покупки]}
 formats:                         # how a request names a format
@@ -831,10 +895,10 @@ answers:                         # frames of the one-line answers the validator 
   short_row: "Ні: у рядку {row:gen} {n} значення, а стовпців {m}."
 ```
 
-The English file has the same keys: `header: Name`, `key: name`,
-`unit: dollars`, «Sort the rows by {field}, {order}.». Spanish, Polish,
-German and French follow, since the release tells every type in six
-languages. The bench covers en, es, pl and uk.
+The English file has the same keys: `header: Name`, `unit: dollars`,
+«Sort the rows by {field}, {order}.». Spanish, Polish, German and French
+follow, since the release tells every type in six languages, and so does
+the bench (D11).
 
 What else the type takes from data that already exists:
 
@@ -850,12 +914,11 @@ What else the type takes from data that already exists:
   keeps its `"`. In uk, a value may hold «», as in «Хор «Струмок»», and
   JSON leaves those quotes as they are.
 
-Keys in English. Real JSON is mostly written with English keys whatever
-the language around it. In about 30% of records in every language, keys
-and headers are the English identifiers from `schemas.yaml` (`name`,
-`age`, `city`) and the requests stay in the file's language. In English
-the two sets of keys mostly coincide. The share is a value in
-`schemas.yaml`, not a branch (D5).
+Keys. In every language, JSON and YAML keys are the English
+identifiers of `schemas.yaml`, never words of a language file (§2.3,
+D5). The headers of the human formats come from each language's
+`columns`. Whether a CSV has English headers or the language's is a
+share in `schemas.yaml`, not a branch.
 
 New concept cards. `list` and `value` exist. `table` and `key` exist
 only as the furniture and the thing that opens a lock, so the senses of
@@ -902,16 +965,19 @@ Then, by family:
   style: `json.dumps(…, ensure_ascii=False, indent=2)` for pretty JSON,
   one `json.dumps` per line for a list of objects; for a table, every
   `|` of a column at the same place and every cell padded to the longest
-  (`align`); for CSV, `csv.writer` with the record's separator. So a
-  model can learn both what to write and how.
+  (`align`); for CSV, `csv.writer` with the record's separator. A
+  conversion keeps every name as it is. So a model can learn both what to
+  write and how.
 - **repair**: a "valid" input must parse. A broken one must fail in its
   reader with the mistake its answer names (the error message of
   `json.loads`, the bad cell count, the open tag, the bad indent). The
   fixed block must parse and differ from the input by that one change
   and nothing else (`difflib.SequenceMatcher`: one insertion, deletion or
-  replacement at the mistake). The text the answer quotes («після "вік":
-  34») must be the text just before the mistake. A value filled in must
-  be the one a sentence of the text gives.
+  replacement at the mistake). Whichever way the answer says where the
+  mistake is (§3.4), it must point at the mistake: the quoted text right
+  before it, the line and column the reader reports, the row, the field,
+  the caret's column, the diff. A value filled in must be the one a
+  sentence of the text gives.
 - **rules of the corpus format** (§2.4): no empty line, no line starting
   with `> ` or `< `, no space at a line's end, the length cap.
 
@@ -932,14 +998,15 @@ tokens in English and 83 in Ukrainian. The table stories average 126.
 
 The cost of the formats, with the current tokenizer
 (`bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits`), tokens for the same
-rows (people: name, age, city, work, language) in each format:
+rows (people: name, age, city, work, language) in each format. JSON and
+YAML have English keys as D5 sets, with Ukrainian values in the uk rows:
 
 | rows × columns | md | md aligned | csv | fixed | yaml | kv | bullets | headings | JSON a line each | JSON pretty | JSON one line | HTML |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| uk 3 × 3 | 57 | 67 | 43 | 44 | 64 | 76 | 58 | 67 | 125 | 143 | 120 | 177 |
-| uk 4 × 3 | 69 | 84 | 54 | 54 | 84 | 101 | 76 | 88 | 166 | 190 | 160 | 220 |
-| uk 6 × 5 | 145 | 183 | 132 | 126 | 209 | 242 | 209 | 227 | 406 | 454 | 398 | 472 |
-| uk 9 × 5 | 212 | 269 | 194 | 187 | 321 | 372 | 321 | 348 | 612 | 684 | 601 | 678 |
+| uk 3 × 3 | 57 | 67 | 43 | 44 | 58 | 76 | 58 | 67 | 116 | 134 | 111 | 177 |
+| uk 4 × 3 | 69 | 84 | 54 | 54 | 76 | 101 | 76 | 88 | 154 | 178 | 148 | 220 |
+| uk 6 × 5 | 145 | 183 | 132 | 126 | 179 | 242 | 209 | 227 | 394 | 442 | 386 | 472 |
+| uk 9 × 5 | 212 | 269 | 194 | 187 | 276 | 372 | 321 | 348 | 594 | 666 | 583 | 678 |
 | en 3 × 3 | 48 | 59 | 38 | 37 | 53 | 62 | 53 | 59 | 114 | 132 | 109 | 172 |
 | en 6 × 5 | 120 | 156 | 121 | 100 | 157 | 202 | 169 | 205 | 385 | 433 | 377 | 460 |
 | en 9 × 5 | 171 | 216 | 178 | 145 | 238 | 307 | 256 | 310 | 580 | 652 | 569 | 661 |
@@ -955,9 +1022,9 @@ written by the same writers as the table above). The rows are 6 × 5:
 
 | | md | csv | yaml | JSON a line each | JSON pretty | HTML | prose, characters a token |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| uk, current tokenizer | 145 | 132 | 209 | 406 | 454 | 472 | 2.870 |
-| uk, retrained on train | 141 | 131 | 201 | 357 | 399 | 470 | 2.964 |
-| uk, retrained with 5% formats | 100 | 77 | 149 | 207 | 255 | 267 | 2.952 |
+| uk, current tokenizer | 145 | 132 | 179 | 394 | 442 | 472 | 2.870 |
+| uk, retrained on train | 141 | 131 | 177 | 345 | 387 | 470 | 2.964 |
+| uk, retrained with 5% formats | 100 | 77 | 137 | 195 | 243 | 267 | 2.952 |
 | en, retrained on train | 121 | 122 | 157 | 338 | 380 | 462 | |
 | en, retrained with 5% formats | 98 | 75 | 137 | 195 | 243 | 265 | |
 
@@ -973,19 +1040,19 @@ The hand-made records of §3, with the current tokenizer:
 | record | uk | en | record | uk | en |
 |---|---:|---:|---|---:|---:|
 | read: Markdown | 169 | 149 | sort rows | 112 | 94 |
-| read: CSV | 133 | 126 | sort keys | 130 | 120 |
-| read: JSON | 225 | 205 | align | 153 | 145 |
+| read: CSV | 133 | 126 | sort keys | 126 | 120 |
+| read: JSON | 213 | 205 | align | 153 | 145 |
 | read: HTML | 221 | 220 | add a column | 131 | 120 |
-| convert: table → CSV | 136 | 114 | repair: a comma | 140 | 129 |
-| convert: CSV → JSON | 164 | 138 | repair: indentation | 129 | 115 |
-| convert: JSON → YAML | 157 | 134 | repair: a short row | 160 | 153 |
-| convert: list → table | 97 | 97 | repair: a quote | 71 | 69 |
+| convert: table → CSV | 127 | 112 | repair: a comma | 134 | 129 |
+| convert: CSV → JSON | 152 | 138 | repair: indentation | 121 | 115 |
+| convert: JSON → YAML | 145 | 134 | repair: a short row | 160 | 153 |
+| convert: list → table | 95 | 95 | repair: a quote | 72 | 69 |
 
 The records are short: about 90 to 230 tokens, one to three times a mean
 record. A conversion holds its data twice, so its size is set by the
 dearer of the two formats. The generator cannot count tokens (no
 dependency outside the standard library), so it caps a record by
-characters. The densest record measured is 1.35 characters a token (sort
+characters. The densest record measured is 1.34 characters a token (sort
 keys, uk). A cap of **640 characters** therefore keeps every record under
 480 tokens with the current tokenizer, and the retrained one only cuts
 that. The shapes follow from the cap:
@@ -1001,6 +1068,17 @@ tokens of every `structured` record with the release's tokenizer and
 fails if one is over 511, so no record is dropped without notice.
 
 ## 7. Splits: what valid and probe hold out
+
+What probe is for. Every record goes to one of three parts. The model
+learns from `train`. `valid` holds records like train's that the model
+has not seen, and it tells whether the model learnt what it was shown.
+`probe` holds records with combinations train never has, and it tells
+whether the model can use what it learnt on something new. Say the
+model has seen a table turned into CSV, CSV into JSON, JSON into YAML
+and a hundred other pairs, but never CSV into `kv` lines. It knows both
+formats; only the pair is new. If it converts CSV into `kv` right on
+probe, it has learnt to read and write each format, not the pairs. High
+on valid and low on probe means it memorises.
 
 `valid` is the usual `crc32(text) % 20` sample of the same distribution.
 `probe` takes every record whose text shows something held out. The
@@ -1054,12 +1132,27 @@ minutes a run at L with the current tokenizer and 4 with the retrained
 one. The chat phase computes loss on assistant turns only. A block
 answer is 40–120 tokens against a few for most answers, so these records
 take a larger share of that phase's loss than of the tokens. The
-decision rule of §9.3 watches the other types for this.
+decision rule of §9.4 watches the other types for this.
 
 The share is a choice (D9). 3,000 records a language is the most
 diverse setting the token budget allows without growing the epoch by
 more than a tenth. It gives every kind, format and pair its records in
 one release, instead of a first release with a few formats.
+
+These 3,000 are the release's records: a fixed sample for whoever reads
+the datasets. Training does not read the same ones again and again. It
+draws the type fresh every epoch from the run's seed, as it draws the
+symbolic skills (`data.SkillStream`, F1), so a longer run reads more new
+records and repeats none. That is new for a one-pass type. Today
+`training/pool.py` draws only stories and talks anew, and the one-pass
+types give the same texts with any seed. So the package gets
+`iter_records(lang, seed)` and a stream that draws from it, with the
+share each epoch's rows take set in the config. A held-out record is
+held out by a hash of its key (its schema, pair, cell and size), so the
+stream never draws one into training. The grid of schemas, values,
+formats, styles and kinds gives millions of distinct records, more than
+any run reads. The amount stops being a property of the release and
+becomes a matter of the training budget, set by the loop of §9.3.
 
 ## 9. Measuring
 
@@ -1069,9 +1162,10 @@ Bench v5.0.0 builds on v4.0.0 of `eval/forms-accuracy`. Its `table`,
 `json`, `yaml` and `table_prose` cases stay as they are. They are the
 transfer test for the story table, and the JSON and YAML cases now have
 records behind them. Each of the owner's five task families gets skills
-of its own, with the same cases in en, es, pl and uk. The cases are
-worded apart from the records: `bench/run.py --check` holds them to the
-words of train, not to its requests. Per language:
+of its own, with the same cases in all six languages of the release
+(D11). The cases are worded apart from the records: `bench/run.py
+--check` holds them to the words of train, not to its requests. Per
+language:
 
 | family | skill | cases | checks | what the cases ask | generalizes |
 |---|---|---:|---:|---|---|
@@ -1083,11 +1177,21 @@ words of train, not to its requests. Per language:
 | repairing | `data_repair` | 8 | 12 | four broken inputs (a JSON comma, a YAML indent, a short CSV row, an unclosed HTML tag), each asked whether it is valid and then for the fix; four valid ones asked whether they are valid | `transfer` 6, `beyond` 2 (the HTML tag, a TSV row) |
 | **all** | | **45** | **79** | | |
 
-Over the four languages that is 180 cases and 316 checks: 874 → 1,054
-cases and 2,098 → 2,414 checks. The yes-no questions stay balanced:
-each language's `data_repair` has four valid inputs and four broken
-ones. The yes-no questions of `data_read` split half and half, as the
-unit tests require of every file.
+Over six languages that is 270 cases and 474 checks. Two more groups
+come with them:
+
+- German and French get the 16 cases and 78 checks of v4.0.0's tables,
+  JSON and YAML that the other four languages have. Today their files
+  hold only the 15 `thread` cases.
+- Spanish, Polish and Ukrainian get twins of their six JSON and YAML
+  cases with English keys (28 checks a language). v4.0.0 wrote those
+  keys in the language («хто», «що», «де»), and D5 means no record ever
+  does. The originals stay as `beyond` cases.
+
+In all, 874 → 1,194 cases and 2,098 → 2,812 checks. The yes-no
+questions stay balanced: each language's `data_repair` has four valid
+inputs and four broken ones, and the yes-no questions of `data_read`
+split half and half, as the unit tests require of every file.
 
 The version is **5.0.0**, a major step, because grading changes in two
 ways:
@@ -1115,31 +1219,54 @@ layout (`data_read` and `data_read_prose`) and which held pairs
 ### 9.2 Valid and probe by kind
 
 `training.structured`, a sibling of `training.forms`, reports accuracy
-by family, kind, source and target format, and held-out group. It takes
-these from the validator's reader (the record's text names them), so
-`records.yaml` needs no new field. For a block answer it reports token
-accuracy and the share of blocks right to the last token.
+by family, kind, source and target format, and held-out group. It reads
+them from the record's `tags` (§2.1). For a block answer it reports
+token accuracy and the share of blocks right to the last token.
 
-### 9.3 Runs and the decision rule
+### 9.3 While the records are built: training on top of a trained model
 
-The rule is fixed before the runs. qwen3-l-c-e10 runs on three seeds, on
-the release with `structured` and on the same release with the type left
-out of training. The records stay if all of these hold on the mean of
-the seeds:
+Training a model from scratch after every change to the records is slow.
+While the records are built, a new tool, `training.extend <run>`, trains
+an existing model further on the new records alone, as
+`training.chat_phase` already trains a finished run further (both use
+the one loop, `train.chat_phase`). It takes:
+
+- a trained L model with its own tokenizer. That tokenizer has no merges
+  for `{`, `}` and `":`, so a record costs more tokens, which does not
+  matter for a learning curve;
+- the new records, drawn fresh by the stream of §8, with about half the
+  rows from the run's own train so that the rest is not forgotten;
+- a sweep of 250, 500, 1,000, 2,000 and 4,000 records a language.
+
+Each point of the sweep is scored on the `data_*` cases of the bench, on
+the type's probe, and on how much the old valid drops. A point takes
+minutes, not hours. The sweep finds the smallest amount that teaches
+each kind, and the records that teach nothing, and it can be run again
+after each change. It cannot say how the records do inside a training
+from scratch, where they come mixed from the first step. So the last
+word belongs to the full run, and the full run's share follows from the
+sweep.
+
+### 9.4 The full run
+
+The datasets are released, the owner trains the model, and evaluation
+and the work on its mistakes start from that model (D13). The rule for
+reading that run is fixed now, before there are results to choose it
+by. It compares the run with the model of the release before, trained
+with the same config:
 
 1. bench `json` and `yaml` (v4.0.0) close at least half of their gap to
-   `table_prose`, and the `data_*` skills of v5.0.0 pass at least twice
-   as many checks as the arm without the records;
+   `table_prose`, and the `data_*` skills pass at least twice as many
+   checks as the previous model;
 2. on probe, held pairs and cells score at least half of what the same
    kinds score on valid (blocks right to the last token);
 3. the shared bench checks and the valid accuracy of every other record
-   type move by no more than −1 pp.
+   type move by no more than −1 pp. The release may change other types
+   too, so a drop is read type by type before it is blamed on this one.
 
-If (3) fails, the next release halves the share and the runs repeat
-once. If (1) or (2) fails, the probe is read case by case before any
-further change. That is six L runs, about 90 minutes each at today's
-size of about 42M tokens an epoch (5,200 s at 80,800 tokens a second),
-the arm with the records about 6 minutes longer.
+If (3) fails, the share goes down to what the sweep of §9.3 found
+enough. If (1) or (2) fails, the probe is read case by case. The new
+records add about 6 minutes to an L run (§8).
 
 ## 10. Documentation
 
@@ -1149,8 +1276,8 @@ these files:
 | file | what it gets | checked by |
 |---|---|---|
 | `README.md` | a quick-start line (`python -m nsm --lang uk --types structured --print 4`), a row of the record-types table, the new files in the layout tree, the counts of types and checks; this proposal's row in Documentation moves from "proposed" to "accepted" or "built" | `nsm.test_docs` (commands name modules, links resolve) |
-| `docs/records.md` | a section "Structured data": one released record per family in Ukrainian and English, the formats and kinds | `nsm.test_docs`: every `text` block is a record of the datasets |
-| `docs/datasets.md` | the type's row in the size table and a fifth group in "Valid and probe" | the release rewrites the size table; the probe line of the files table is the f-string in `release.py`, which changes with it |
+| `docs/records.md` | a section "Structured": one released record per family in Ukrainian and English, the formats and kinds. `guide.type_doc` links the type to `docs/records.md#structured` by itself | `nsm.test_docs`: every `text` block is a record of the datasets |
+| `docs/datasets.md` | the type's row in the size table, a fifth group in "Valid and probe", and the `tags` field of `records.yaml` | the release rewrites the size table; the probe line of the files table is the f-string in `release.py`, which changes with it |
 | `docs/verification.md` | the checker, the readers, the four rules of the corpus format, the three `nsm.guess` rules, `nsm.test_structured` | review |
 | `docs/extending.md` | "A schema" (a record in `schemas.yaml` and its words in `structured.yaml`) and "A format" (a writer, a reader, the shapes it holds, a defect) | review |
 | `docs/languages.md`, `docs/extending.md#a-language` | `structured.yaml` among a language's files | `nsm.audit` lists what a language lacks |
@@ -1158,12 +1285,12 @@ these files:
 | `docs/concepts.md`, `docs/img/*.svg` | the new cards' levels and areas | `python -m nsm.concepts --audit --draw`, `nsm.concepts.test_concepts` |
 | `nsm/chat.py`, `training/data.py` docstrings | the answer block rule | `nsm.test_chat` |
 | `bench/README.md`, `bench/versions.json` | §9.1: counts, `## Formats`, the `block` rule under scoring, the 5.0.0 note | `bench/test_run.py` (counts, balance, the registry) |
-| `training/README.md` | `training.structured`, and the results of §9.3 with their finding number | review |
+| `training/README.md` | `training.structured`, `training.extend` and the stream, the sweeps of §9.3 and the run of §9.4 with their finding numbers | review |
 | `datasets/CHANGELOG.md`, `datasets/README.md` | the release (§14, step 7) | `nsm.version --since <base>` |
-| `explorer/guide.py`, `/guide` | the anchor `type-structured`, `type_doc` to `docs/records.md#structured-data`, the released examples per language | `explorer.test_coverage.test_record_types` |
+| `/guide` | nothing by hand: its row, the anchor `type-structured`, the link and the released examples come from `kinds.RECORDS` and `stats.json` | `explorer.test_coverage.test_record_types` |
 
 One test needs a change before any such example can be written.
-`nsm.test_docs` finds blocks with `` ^```(\w*)\n(.*?)^``` `` and ends a
+`nsm.test_docs` finds blocks with ``^```(\w*)\n(.*?)^``` `` and ends a
 block at the first line that starts with three backticks, so a
 `records.md` example whose answer is a fenced block would be cut at the
 answer. Its pattern changes to match a closing fence of the opening
@@ -1175,43 +1302,58 @@ with their inner fences intact.
 
 ## 11. The explorer
 
-Measured on today's explorer (this branch, `python -m explorer`, read in
-the app's browser): a table story found by `/?lang=uk&q=|---|` shows its
-text in `.text`, which is monospace with `white-space: pre-wrap`. A line
-longer than the column wraps, so a wide aligned table would lose its
-columns. Its chat view shows each message in `.turn`, in a proportional
-font (`system-ui`), so an aligned table or fixed text misaligns there
-even when no line wraps. `/answers` shows prompts in `.prompt` and
-replies in `#pairs .turn > span`, both proportional. `/generate` draws
-story scenes only. Templates are autoescaped and none marks record text
-safe, so an HTML record shows as text, which is right.
+The explorer reads what the repository has, so most of the type shows up
+by itself, with no code for it:
 
-| page | change |
+- **Datasets** lists every type of `stats.json` in its type filter, with
+  its records and their chat view.
+- **Guide** takes its table of record types from `kinds.RECORDS`, and
+  `type_doc` links each type to its section of `docs/records.md` by the
+  type's name. That section only has to be called "Structured".
+- **Bench** reads every case of `bench/cases/*.yaml`, with its skill and
+  phrases.
+- **Concepts** shows the new cards with the others.
+
+Two things it does not do for any type, and both are fixed for all types
+at once, not for this one:
+
+- **How text is shown.** Measured on today's explorer (this branch,
+  `python -m explorer`, read in the app's browser): a table story found
+  by `/?lang=uk&q=|---|` shows its text in `.text`, which is monospace
+  with `white-space: pre-wrap`, so a line longer than the column wraps
+  and an aligned table loses its columns. Its chat view shows each
+  message in `.turn`, in a proportional font (`system-ui`), so an
+  aligned table misaligns there even when no line wraps. `/answers`
+  shows prompts in `.prompt` and replies in `#pairs .turn > span`, both
+  proportional. Templates are autoescaped and none marks record text
+  safe, so an HTML record shows as text, which is right.
+- **Drawing a record that is not a story.** `/generate` draws story
+  scenes only, and `/generate/contrast` contrast families.
+
+| page | change, for every type |
 |---|---|
-| Datasets `/` | a structured record's text in `.text.data`: monospace, `white-space: pre`, `overflow-x: auto`, `tab-size: 8`, so a wide line scrolls instead of wrapping, and a TSV keeps its tabs |
-| Datasets, the chat view | a Jinja filter `blocks` splits a message into prose and blocks (a fenced block, or a run of lines a reader of §5 takes for a format); each block goes in a `<pre>` with the `.data` style, and prose stays as it is |
-| Bench `/bench` | the case text in `.text.data`; a `block` item's expected text in a `<pre>`, with its format and what order counts, under "Show scoring phrases" |
+| Datasets `/` | record text with `white-space: pre`, `overflow-x: auto` and `tab-size: 8`, so a wide line scrolls instead of wrapping; that helps the `game` boards and `shape` drawings too. A filter by `tags` next to the type filter |
+| Datasets, the chat view | a Jinja filter `blocks` splits a message into prose and blocks (a fenced block, or lines indented or drawn as a table); each block goes in a `<pre>` styled as record text, and prose stays as it is |
+| Bench `/bench` | the case text as record text; a `block` item's expected text in a `<pre>`, with its format and what order counts, under "Show scoring phrases" |
 | Answers `/answers` | the same `blocks` filter for the prompt and both replies; a block reply shows pass or fail by the `block` rule, as phrase replies do now |
-| Generate | `/generate/structured`, next to `/generate/contrast`: family, kind, source and target format, seed and languages. It shows the drawn rows as an HTML table (the world, as `/generate` shows the propositions), each language's record side by side in `.text.data`, and the validator's verdict |
-| Guide | the type's row, its anchor and its examples per language (§10) |
-| Training `/training` | the families of `training.structured`, if the runs' files carry them |
+| Generate | `/generate/records`, one page for every type of `kinds.RECORDS`: type, seed and languages, and each language's record side by side, drawn by the type's `iter_records(lang, seed)`, with the validator's verdict. A type may also give what it drew from: for `structured` that is the rows, shown as a table, as `/generate` shows a scene's propositions. No page per type |
 
 The checks come in two kinds:
 
-- **Tests**, in `explorer/test_app.py`. `/?lang=uk&kind=structured`
-  answers 200, holds a `.text.data` block per record, shows an HTML
-  record escaped (`&lt;table&gt;`), and each record's text, unescaped,
-  equals its `records.yaml` text byte for byte. `/bench?lang=<code>`
-  holds an anchor for every `data_*` case (`test_coverage.test_bench_cases`
+- **Tests**, in `explorer/test_app.py`. For every type of
+  `kinds.RECORDS`, `/?lang=uk&kind=<type>` answers 200 and shows each
+  record's text, unescaped, equal to its `records.yaml` text byte for
+  byte. An HTML record shows escaped (`&lt;table&gt;`). `/bench?lang=<code>`
+  holds an anchor for every case (`test_coverage.test_bench_cases`
   already checks anchors). `/answers` with a fixture pair whose replies
-  are blocks shows both in `<pre>`. `/generate/structured` answers 200
-  for each family and language.
+  are blocks shows both in `<pre>`. `/generate/records` answers 200 for
+  every type and language.
 - **A look in a browser**, the app's built-in one, at the desktop width
   and at 375 px. The explorer PR does it once, and the release PR does it
   again on released records. The pages are
   `/?lang=uk&kind=structured` and `/?lang=en&kind=structured`, their chat
   views, `/bench?lang=uk&skill=data_convert` and `skill=data_order`,
-  `/answers` on a pair of the two arms' runs, and `/generate/structured`.
+  `/answers` on a pair of runs, and `/generate/records?type=structured`.
   On each, a script in the page checks three things. Every record and
   block element has a monospace `font-family` and `white-space: pre`.
   No element scrolls without an `overflow-x` that allows it
@@ -1233,31 +1375,36 @@ The checks come in two kinds:
 
 ## 13. Decisions
 
-| | Question | Proposed |
-|---|---|---|
-| D1 | Record types | one, `structured`, with four families as tags (§2.1) |
-| D2 | An answer of several lines | a fenced block that opens on the `< ` line and runs to its closing fence. The other way is consecutive `< ` lines read as one turn ([translation D4](translation.md#8-decisions)). It puts `< ` in front of every line of JSON, so the corpus layout shows the format with a marker inside its indentation. The fence is also what a chat model writes. A major datasets step either way |
-| D3 | Formats | the twelve of §2.3, with their styles, at once; `text` as a source |
-| D4 | Values across formats | written verbatim, names of columns too; yes-no as `true`/`false` in JSON, YAML, CSV and TSV, and as the language's words elsewhere |
-| D5 | Keys in English | in 30% of records in every language; requests stay in the file's language |
-| D6 | Sorting words | by the language's alphabet (`words.alphabet`), not by code points; English identifiers sort the same either way |
-| D7 | Size | a 640-character cap; 1–6 rows and 2–5 columns in train; a tokenizer test that nothing is dropped |
-| D8 | Where a mistake is | by the text next to it, not by a line number |
-| D9 | How many | 3,000 records a language: read 1,000, transform 800, convert 800, repair 400; about 7% of the tokens, 4.5% after the tokenizer is retrained |
-| D10 | Hold-outs | §7: sizes, two schemas, twelve pairs in a cycle, six cells, the release's names |
-| D11 | Languages | all six of the release; the bench in en, es, pl and uk |
-| D12 | Bench | v5.0.0: five skills for the five families and a prose control, 45 cases and 79 checks a language; the `block` rule; replies to the closing fence (§9.1) |
-| D13 | Runs | `training.structured`; the runs and the rule of §9.3 fixed before they start |
-| D14 | Documentation | every file of §10 in the PR that adds what it documents; the `nsm.test_docs` fence pattern first |
-| D15 | Explorer | §11: monospace and unwrapped data in every page that shows records or replies, `/generate/structured`, tests and a look in the browser at two widths |
+The owner's answers of 2026-12-30 are in the third column. Where an
+answer changed the proposal, the text above already says the new
+version.
+
+| | Question | State | Decided or proposed |
+|---|---|---|---|
+| D1 | Record types | decided | one, `structured`, with four families. Its tags (family, kind, formats, held group) go into a new `tags` field of `records.yaml`, open to every type (§2.1) |
+| D2 | An answer of several lines | decided | a fenced block that opens on the `< ` line and runs to its closing fence; in the chat template the block is the assistant's message itself (§2.4). A major datasets step |
+| D3 | Formats | decided | the twelve of §2.3, with their styles, at once; `text` as a source |
+| D4 | Values across formats | decided | values verbatim; yes-no as `true`/`false` in JSON, YAML, CSV and TSV, and as the language's words elsewhere |
+| D5 | Names of columns | decided, but for CSV | JSON and YAML keys always English identifiers; tables and the other human formats in the record's language. Conversions keep every name as it is and use English names in every format, tables included. Open: CSV and TSV headers in English or in the language. Proposed: half and half in reading, transforming and repairing records |
+| D6 | Sorting words | open | by the language's alphabet (`words.alphabet`), not by code points. With English keys (D5) this concerns only rows sorted by a word |
+| D7 | Size | decided | a 640-character cap; 1–6 rows and 2–5 columns in train; a tokenizer test that nothing is dropped |
+| D8 | Where a mistake is | decided | every natural way of §3.4, fourteen of them, each where it fits; many wordings for every request and answer |
+| D9 | How many | decided | 3,000 records a language in the release; training draws the type fresh every epoch and never repeats a record (§8) |
+| D10 | Hold-outs | open | §7: sizes, two schemas, twelve pairs in a cycle, six cells, the release's names. §7 now says in plain words what probe is for |
+| D11 | Languages | decided | all six, the bench too |
+| D12 | Bench | decided | v5.0.0: five skills for the five families and a prose control, 45 cases and 79 checks a language in six languages; the v4.0.0 table cases in German and French; English-key twins of the JSON and YAML cases (§9.1) |
+| D13 | Runs | decided | release the datasets, the owner trains, then evaluation and the work on mistakes; while the records are built, `training.extend` sweeps on top of a trained model (§9.3); the rule of §9.4 fixed now |
+| D14 | Documentation | decided | every file of §10 in the PR that adds what it documents; the `nsm.test_docs` fence pattern first |
+| D15 | Explorer | decided | what it picks up by itself, and two fixes for every type: data shown monospace and unwrapped, and `/generate/records` for any type (§11) |
 
 ## 14. Order of work
 
 One PR each, code before data, the datasets release after. Each PR
 updates the docs of §10 that its change touches.
 
-1. Bench v5.0.0: the `data_*` cases, the `block` rule, replies to the
-   closing fence in both runners, `bench/README.md`. It builds on
+1. Bench v5.0.0: the `data_*` cases in six languages, the German and
+   French table cases, the English-key twins, the `block` rule, replies
+   to the closing fence in both runners, `bench/README.md`. It builds on
    `eval/forms-accuracy` once that is merged.
 2. The fenced answer block in `nsm.chat`, `training/data.py`,
    `training/evaluate.py` and `bench/run.py`, with tests, and the fence
@@ -1268,11 +1415,15 @@ updates the docs of §10 that its change touches.
 4. The kinds, one family a PR: read, then transform, convert and repair,
    each with its part of `nsm/structured_read.py`, its checker, its
    tests, and its examples in `docs/records.md`.
-5. The explorer (§11): `.data`, the `blocks` filter, `/generate/structured`,
-   the guide's row, the tests, and the look in the browser.
-6. The hold-outs in `release.py`, the token test in `training/`, and
-   `training.structured`.
-7. The datasets release, a major step by the changelog's rule, and a
+5. The stream of fresh records and `training.extend`; the sweeps of §9.3,
+   repeated as the kinds of step 4 come in.
+6. The explorer for every type (§11): record text unwrapped, the `blocks`
+   filter, the `tags` filter, `/generate/records`, the tests, and the
+   look in the browser.
+7. The `tags` field and the hold-outs in `release.py`, the token test in
+   `training/`, and `training.structured`.
+8. The datasets release, a major step by the changelog's rule, and a
    tokenizer trained on it; the browser look of §11 again, on released
    records.
-8. The runs of §9.3, and their results in `training/README.md`.
+9. The owner trains the model; then its evaluation by the rule of §9.4
+   and the work on its mistakes.
