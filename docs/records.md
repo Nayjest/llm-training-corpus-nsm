@@ -3441,11 +3441,11 @@ time — and a yes-no of the cause. No one meets, so no one is greeted:
 > Правда, що Арні не дав Хосе води?
 < Так.
 
-Ulysses ate some food, and so he felt very happy.
-> Tell me how Ulysses feels.
+Erwin Cooksey ate some bread, so he felt happy.
+> How does Erwin feel now?
 < Happy.
 > Why?
-< Because Ulysses ate some food.
+< Because Erwin ate some bread.
 ```
 
 (*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said

@@ -13,6 +13,25 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.35.0 - 2026-12-30
+
+Two new stories in all six languages
+([#552](https://github.com/Nayjest/llm-training-corpus-nsm/pull/552)).
+In `took_one_of_two` someone takes one of the items the owner left at
+home and goes out with it. In `moved_one_of_two` someone moves one
+item to another spot. The owner can be thinking of either item. The
+question about its original location survives the question limit.
+
+The expanded pool changes the seeded draw of stories. Retellings also
+distinguish a repeated article from a repeated noun.
+
+Framed yes-no questions draw their wording from both the scene and
+the proposition. Identical claims can use different frames across
+stories. Rewording a record can change its hash-based split.
+In `fetch` and `wash_rule` the story can end before the meal, and in
+`eat_and_drink` someone who has just a drink remains hungry
+([#553](https://github.com/Nayjest/llm-training-corpus-nsm/pull/553)).
+
 ## 0.34.0 - 2026-12-30
 
 Generators past their old limits, two new record types and more

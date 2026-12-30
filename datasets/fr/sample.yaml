@@ -49,7 +49,7 @@
     < Yacine.
     > Yacine a demandé le fruit à Noélie. Que s'est-il passé ensuite ?
     < Noélie a donné le fruit à Yacine.
-    > Dirais-tu que la pomme est une sorte de nourriture ?
+    > Est-il vrai que la pomme est une sorte de nourriture ?
     < Oui.
 - type: ask_first
   split: train
@@ -88,7 +88,7 @@
     < Parce que Hermione avait froid aussi.
     > Rappelle-moi qui a demandé la veste à Hermione.
     < Francette.
-    > Est-il vrai que Francette n'a plus froid ?
+    > Dirais-tu que Francette n'a plus froid ?
     < Non.
     > Tu sais comment se sent Francette ?
     < Triste.
@@ -121,7 +121,7 @@
     > Lenny a offert la poupée à Marianna. Que s'est-il passé ensuite ?
     < Marianna a remercié Lenny.
 - type: box_moved
-  split: valid
+  split: train
   layer: 3
   text: |-
     There was a box on the shelf. Elise had some bread. She put the bread in the box and went away. Benedict moved the box onto the table. As soon as Elise came back, she thought that the box was still on the shelf. Though Elise looked for the box on the shelf, she did not find the box and was very surprised. She felt very sad.
@@ -129,7 +129,7 @@
     < Dans la boîte sur la table.
     > Tu sais qui a posé le pain dans la boîte ?
     < Elise.
-    > Est-il vrai que la boîte est sur la table ?
+    > Dirais-tu que la boîte est sur la table ?
     < Oui.
     > Dis-moi comment se sent Elise.
     < Très triste.
@@ -144,7 +144,7 @@
     < Parce que Mariama a eu peur que maman se fâche contre elle.
     > rappelle-moi qui a cassé la bouteille sans le fire exprès
     < Mariama.
-    > est-il vrai que maman ne sait pas la vérité
+    > peut-on dire que maman ne sait pas la vérité
     < Non.
     > comment se sent Mariama maintenant
     < Contente.
@@ -187,7 +187,7 @@
     Thérèse Albertin cherchait du travail et on lui proposa deux postes : l'un dans le centre-ville, l'autre près de chez elle. Elle savait que dans le centre, on payait mieux, mais elle voulait être plus près de sa fille, encore toute petite. Alors elle choisit le poste près de chez elle. Maintenant, elle allait au travail à pied et chaque jour, allait chercher sa fille à la crèche.
     > pour quelle raison est-ce que madame Albertin a choisi le poste près de chez elle
     < Parce que madame Albertin voulait être plus près de sa fille, encore toute petite.
-    > dirais-tu que madame Albertin ne travaille pas près de chez elle
+    > est-il vrai que madame Albertin ne travaille pas près de chez elle
     < Non.
 - type: clock
   split: train
@@ -204,10 +204,10 @@
     < U Fatimy.
     > Przypomnij mi, dlaczego Fatima założyła czapkę.
     < Bo Fatimie było zimno.
-    > Czy dobrze rozumiem, że Fatimie jest ciepło?
+    > To prawda, że Fatimie jest ciepło?
     < Tak.
 - type: cold_walk
-  split: train
+  split: valid
   layer: 5
   text: |-
     > où est le bonnet ? lis l'histoire et réponds
@@ -215,7 +215,7 @@
     < C'est Henry qui l'a.
     > tu peux me dire pourquoi Henry avait froid
     < Parce que Henry est sorti sans le bonnet.
-    > peut-on dire que Henry n'a plus froid
+    > est-ce vrai que Henry n'a plus froid
     < Oui.
 - type: come_and_ask
   split: train
@@ -229,7 +229,7 @@
     < Philomène.
     > Tu sais comment se sent Philomène ?
     < Contente.
-    > Dirais-tu que Philomène avait le livre au début ?
+    > Est-il vrai que Philomène avait le livre au début ?
     < Non.
 - type: compare
   split: train
@@ -271,7 +271,7 @@
     4. Guy y vit une comédie très drôle.
     > Tu sais pourquoi Guy a choisi le cinéma ?
     < Parce que Guy a vu qu'il pleuvait à verse.
-    > Est-ce vrai que Guy a choisi le cinéma ?
+    > Est-il vrai que Guy a choisi le cinéma ?
     < Oui.
     > Guy a choisi le cinéma. Que s'est-il passé ensuite ?
     < Guy y a vu une comédie très drôle.
@@ -287,7 +287,7 @@
     < Spohn.
     > Comment se sent Erwan maintenant ?
     < Très en colère.
-    > Est-il vrai que Spohn avait le téléphone au début ?
+    > Dirais-tu que Spohn avait le téléphone au début ?
     < Non.
 - type: deal_done
   split: train
@@ -305,7 +305,7 @@
     < Très content.
     > Pourquoi est-ce que Hassan se sent bien ?
     < Parce que Faustine a donné la nourriture à Hassan.
-    > Est-ce vrai que Hassan avait le livre au début ?
+    > Est-il vrai que Hassan avait le livre au début ?
     < Oui.
 - type: deal_refused
   split: train
@@ -358,7 +358,7 @@
   layer: 3
   text: |-
     Eléonore avait un bonbon. Elle avait faim et soif. Elle mangea le bonbon. Maintenant, elle n'avait plus faim.
-    > Est-il vrai qu'Eléonore n'a plus soif ?
+    > Dirais-tu qu'Eléonore n'a plus soif ?
     < Non.
 - type: eat_some
   split: train
@@ -368,18 +368,18 @@
     > Tu peux compter combien d'œufs a Lebailly ?
     < Trois œufs.
 - type: eat_then_give
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Justin Grimal avait trois bonbons. Il mangea un bonbon. Maintenant, il avait deux bonbons. Puis il donna un bonbon à monsieur Béthune.
-    > Qui a mangé un bonbon ?
-    < Grimal.
-    > Combien de bonbons a Grimal ?
-    < Un bonbon.
-    > Et monsieur Béthune ?
-    < Un bonbon.
-    > Qui a le plus de bonbons, Grimal ou monsieur Béthune ?
-    < La même quantité.
+    Léon avait huit bonbons. Il mangea deux bonbons. Ensuite il donna cinq bonbons à Astrid.
+    > Хто ж з'їв дві цукерки?
+    < Леон.
+    > Підкажи, скільки цукерок у Леона.
+    < Одна цукерка.
+    > Скільки цукерок в Астрід?
+    < П'ять цукерок.
+    > У кого більше цукерок: у Леона чи в Астрід?
+    < В Астрід.
 - type: epiphanie
   split: train
   layer: 7
@@ -445,7 +445,7 @@
     < Parce qu'Aline avait cueilli plus de pommes que Zacharie.
     > Qui a donné à Zacharie l'argent du travail ?
     < La voisine.
-    > Est-ce vrai que Zacharie a cédé à la cupidité et a pris la plus grosse part ?
+    > Peut-on dire que Zacharie a cédé à la cupidité et a pris la plus grosse part ?
     < Non.
 - type: false_belief
   split: train
@@ -501,23 +501,21 @@
     > est-ce que le chat a faim
     < Non.
 - type: feed_dog
-  split: valid
+  split: train
   layer: 2
   text: |-
     Iris była daleko. Miała psa. Pies był głodny.
-    > Est-il vrai que le chien a faim ?
+    > Dirais-tu que le chien a faim ?
     < Oui.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    Près de Gaston, il y avait de la nourriture. Il avait faim et prit la nourriture. Maintenant, il l'avait et la mangea. Il était content.
+    Près de Gaston, il y avait de la nourriture. Il avait faim et prit la nourriture. Maintenant, il l'avait.
+    > Can you say where the food is?
+    < Gaston has it.
     > Would you say that Gaston is not hungry?
-    < Yes.
-    > How do you think Gaston feels?
-    < Happy.
-    > Why does Gaston feel happy?
-    < Because Gaston ate the food.
+    < No.
 - type: figure
   split: train
   layer: 3
@@ -666,7 +664,7 @@
     < C'est monsieur Sebban qui l'a.
     > Tu sais comment se sent monsieur Sebban ?
     < Content.
-    > Est-il vrai que Bianca avait le livre au début ?
+    > Peut-on dire que Bianca avait le livre au début ?
     < Oui.
 - type: gift_more
   split: train
@@ -713,7 +711,7 @@
     < Contente.
     > Pourquoi ?
     < Parce que Loan a donné le verre d'eau à Amélia.
-    > Est-ce vrai qu'Amélia avait le verre d'eau au début ?
+    > Peut-on dire qu'Amélia avait le verre d'eau au début ?
     < Non.
 - type: give_eat
   split: train
@@ -781,7 +779,7 @@
     < Laurent Bosq ne savait pas jouer de la guitare. Il voulait apprendre à jouer de la guitare et s'entraîna longtemps. Pourtant, il ne savait pas encore jouer de la guitare. Quand Laurent se fatigua, il voulut abandonner et arrêta de s'entraîner. C'est pour cela qu'il n'apprit jamais à jouer de la guitare.
     > Rappelle-moi pourquoi Laurent n'a jamais appris à jouer de la guitare.
     < Parce que Laurent a arrêté de s'entraîner.
-    > Est-il vrai que Laurent ne sait pas jouer de la guitare ?
+    > Peut-on dire que Laurent ne sait pas jouer de la guitare ?
     < Oui.
 - type: glass_breaks
   split: train
@@ -850,7 +848,7 @@
     < Parce que Magali a caché la nourriture.
     > Tu peux me dire qui a caché la nourriture ?
     < Magali.
-    > Est-ce vrai qu'Élie ne sait pas où est la nourriture ?
+    > Peut-on dire qu'Élie ne sait pas où est la nourriture ?
     < Oui.
     > Tu sais comment se sent Léopoldine ?
     < Triste.
@@ -942,7 +940,7 @@
   split: train
   layer: 3
   text: |-
-    > dirais-tu que Brice Carignan a soif ? lis le texte et réponds à la question
+    > est-ce vrai que Brice Carignan a soif ? lis le texte et réponds à la question
     Brice avait un bonbon et un verre d'eau. Le matin, il se réveilla. Il avait faim, donc il mangea le bonbon. Ensuite il but le verre d'eau.
     < Non.
     > tu peux me dire pourqoi Brice a mangé le bonbon
@@ -974,19 +972,16 @@
   split: train
   layer: 4
   text: |-
-    Michaël Dumoutier vivait avec Sandra Parisé.
-    1. Michaël la vit parler et rire longtemps avec Amine. Michaël devint jaloux.
-    2. Michaël demanda à Parisé : « À qui est-ce que tu parlais ? »
-    3. Parisé dit : « C'est Amine, on travaille ensemble. Tu peux me faire confiance ». C'est pourquoi Michaël la crut.
-    4. Michaël cessa d'être jaloux et poussa un soupir de soulagement.
-    > tu sais pourquoi Michaël a cru Parisé
-    < Parce que Parisé a dit : « C'est Amine, on travaille ensemble. Tu peux me faire confiance ».
-    > tu peuux me dire qui a vu Parisé parler et rire longtemps avec Amine
-    < Michaël.
-    > est-ce que Michaël est jaloux
+    > Raconte-moi n'importe quelle histoire.
+    < Serge Paoli vivait avec Sigrid. Un jour, il la vit parler et rire longtemps avec Frantz Vergès. Serge devint jaloux et demanda à Sigrid : « À qui est-ce que tu parlais ? » Elle dit : « C'est Frantz, on travaille ensemble. Tu peux me faire confiance ». C'est pourquoi Serge la crut et cessa d'être jaloux. Il se réjouit.
+    > Tu sais pourquoi Serge a cru Sigrid ?
+    < Parce que Sigrid a dit : « C'est Frantz, on travaille ensemble. Tu peux me faire confiance ».
+    > Tu sais pourquoi Serge est devenu jaloux ?
+    < Parce que Serge a vu Sigrid parler et rire longtemps avec Frantz.
+    > Tu sais qui a vu Sigrid parler et rire longtemps avec Frantz ?
+    < Serge.
+    > Est-il vrai que Serge est jaloux ?
     < Non.
-    > comment se sent Michaël
-    < Soulagé.
 - type: kept_promise
   split: train
   layer: 3
@@ -1034,7 +1029,7 @@
     < Parce que Najib a dit à Magalie : « N'abandonne pas ! Tu vas y arriver ».
     > Rappelle-moi qui s'est entraîné longtemps.
     < Magalie.
-    > Est-ce vrai que Magalie ne sait pas parler français ?
+    > Dirais-tu que Magalie ne sait pas parler français ?
     < Non.
 - type: learn_at_home
   split: train
@@ -1057,7 +1052,7 @@
     < Parce qu'Ève ne savait pas écrire.
     > rappelle-moi qui apprenait à Ève à écrire
     < L'instituteur.
-    > est-ce vrai qu'Ève ne sait pas écrire
+    > dirais-tu qu'Ève ne sait pas écrire
     < Oui.
     > l'instituteur apprenait à Ève à écrire. que s'est-il passé ensuite
     < Ève a remercié l'instituteur.
@@ -1133,7 +1128,7 @@
     < Bo Olivia już obiecała rodzicom, że przyjedzie.
     > Qui a dit à Olivia qu'il fallait venir travailler samedi ?
     < Szef.
-    > Est-il vrai que samedi, Olivia est allée travailler ?
+    > Dirais-tu que samedi, Olivia est allée travailler ?
     < Nie.
 - type: may_after_dinner
   split: train
@@ -1163,7 +1158,7 @@
     < Gilberton.
     > Tu sais comment se sent Fantine ?
     < Contente.
-    > Peut-on dire que Gilberton a embrassé Fantine ?
+    > Dirais-tu que Gilberton a embrassé Fantine ?
     < Oui.
 - type: meaning
   split: train
@@ -1233,8 +1228,23 @@
     Le matin, Léon se réveilla et se lava le visage. Il mangea un œuf au petit-déjeuner. Avant cela, il s'était habillé.
     > Léon s'est réveillé. Que s'est-il passé ensuite ?
     < Léon s'est lavé le visage.
-- type: moved_resolved
+- type: moved_one_of_two
   split: train
+  layer: 3
+  text: |-
+    Madeleine posa une tasse et un crayon sous la table. Ensuite elle sortit. Philibert posa le crayon dans un sac à dos. Madeleine pensa que le crayon était toujours sous la table et revint.
+    > Résume l'histoire en une phrase.
+    < Philibert posa le crayon dans le sac à dos, et Madeleine revint.
+    > Où est la tasse maintenant ?
+    < Sous la table.
+    > Qui a posé la tasse et le crayon sous la table ?
+    < Madeleine.
+    > Dirais-tu que le crayon est sous la table ?
+    < Non.
+    > Tu sais ce qu'il y a sous la table ?
+    < La tasse.
+- type: moved_resolved
+  split: valid
   layer: 3
   text: |-
     > Peut-on dire que la clé est dans la valise ? Lis l'histoire et réponds.
@@ -1244,7 +1254,7 @@
     < Parce que monsieur Leveque a posé la clé sous la table.
     > Rappelle-moi qui a posé la clé dans la valise.
     < Fernande.
-    > Dirais-tu que la clé est sous la table ?
+    > Est-ce vrai que la clé est sous la table ?
     < Oui.
 - type: moved_while_away
   split: train
@@ -1265,13 +1275,13 @@
     > Est-ce qu'Antonine avait la tasse au début ?
     < Oui.
 - type: name_cat
-  split: valid
+  split: train
   layer: 2
   text: |-
     Marion Archambaud avait un chat. Il n'avait pas encore de nom. Marion donna le nom de Pompon au chat. Elle appela le chat : « Pompon ! » C'est pour cela que le chat accourut vers elle. Elle se réjouit.
     > rappelle-moi pourquoi le chat est accouru vers Marion
     < Parce que Marion a appelé le chat : « Pompon ! »
-    > est-ce vari que le chat s'appelle pompon
+    > est-il vari que le chat s'appelle pompon
     < Oui.
     > dis-moi comment se sent Marion
     < Contente.
@@ -1319,7 +1329,7 @@
     > Tu sais ce qu'il y a sur la chaise ?
     < La tasse.
 - type: overheard
-  split: valid
+  split: train
   layer: 1
   text: |-
     Alexandrine Wilmot et Louna
@@ -1328,7 +1338,7 @@
     < C'est Wilmot qui l'a.
     > Tu sais qui a dit à Louna où était le livre ?
     < Wilmot.
-    > Est-il vrai qu'Alexandra sait où est le livre ?
+    > Peut-on dire qu'Alexandra sait où est le livre ?
     < Oui.
 - type: own_shop
   split: train
@@ -1354,7 +1364,7 @@
     < Dans le sac sous la chaise.
     > Qu'y a-t-il dans le sac ?
     < L'œuf.
-    > Peut-on dire que le sac est sous la chaise ?
+    > Est-il vrai que le sac est sous la chaise ?
     < Oui.
 - type: pass_on
   split: train
@@ -1400,17 +1410,18 @@
     < Aïcha.
     > Aïcha a dit à Raphael : « donne-moi le grand livre, s'il te plaît ». que s'est-il ppassé ensuite
     < Raphael a donné le grand livre à Aïcha.
-    > est-il vrai que Raphael avait le grand livre au début
+    > peut-on dire que Raphael avait le grand livre au début
     < Oui.
 - type: plant_grows
   split: train
   layer: 4
   text: |-
-    Léonce avait une graine et la planta dans la terre. Il l'arrosa, si bien que de la graine poussa une fleur rouge. Léonce était content.
-    > rappelle-moi pourquoi de la graine a poussé la fleur
-    < Parce que Léonce a arrosé la graine.
-    > de quelle couleur est la fleur
-    < Rouge.
+    Eda Palluel et la graine
+    Eda avait une graine et la planta dans la terre. Elle l'arrosa, alors de la graine poussa une fleur bleue. Eda se réjouit beaucoup.
+    > Pour quelle raison est-ce que de la graine a poussé la fleur ?
+    < Parce qu'Eda a arrosé la graine.
+    > De quelle couleur est la fleur ?
+    < Bleue.
 - type: predict
   split: train
   layer: 2
@@ -1477,7 +1488,7 @@
     < C'est Gustave qui l'a.
     > Tu sais pourquoi Gustave a mis la veste ?
     < Parce que Gustave avait froid.
-    > Est-il vrai que Gustave n'a plus froid ?
+    > Est-ce vrai que Gustave n'a plus froid ?
     < Oui.
 - type: quarrel_make_up
   split: train
@@ -1525,7 +1536,7 @@
     < C'est Gloria qui l'a.
     > Pour quelle raison est-ce que Gloria n'a pas donné la nourriture à Wilhelm ?
     < Parce que Gloria avait faim aussi.
-    > Peut-on dire que Wilhelm n'a plus faim ?
+    > Est-il vrai que Wilhelm n'a plus faim ?
     < Non.
     > Tu sais comment se sent Wilhelm ?
     < Déçu.
@@ -1562,7 +1573,7 @@
     < Parce que Lydia avait faim aussi.
     > Rappelle-moi qui s'est approché de Lydia.
     < Sylvie.
-    > Est-il vrai que Sylvie n'a plus faim ?
+    > Peut-on dire que Sylvie n'a plus faim ?
     < Non.
 - type: relation
   split: train
@@ -1603,7 +1614,7 @@
     < Parce que Sylvia était très fatiguée après une longue semaine et voulait se reposer.
     > Qui a demandé à Sylvia de l'aide pour peindre la clôture ?
     < Mathys.
-    > Est-ce vrai que Sylvia est allé aidere Mathys à peindre la clôture ?
+    > Dirais-tu que Sylvia est allé aidere Mathys à peindre la clôture ?
     < Non.
     > Samedi, Mathys a demandé à Sylvia de l'aide pour peindre la clôture. Que s'est-il passé ensuite ?
     < Sylvia a dit non et est restée à la maison.
@@ -1659,7 +1670,7 @@
     < Audric.
     > Pourquoi est-ce qu'Erwann se sent mal ?
     < Parce qu'Audric n'a pas donné le livre à Erwann.
-    > Est-ce vrai qu'Audric avait le livre au début ?
+    > Dirais-tu qu'Audric avait le livre au début ?
     < Non.
 - type: room
   split: train
@@ -1672,7 +1683,7 @@
     < Sous le lit.
     > Tu sais ce qu'il y a sous le lit ?
     < Le sac.
-    > Est-il vrai que le crayon est sous le lit ?
+    > Dirais-tu que le crayon est sous le lit ?
     < Non.
 - type: science
   split: train
@@ -1692,7 +1703,7 @@
     < Parce que Milan tomba malade.
     > Rappelle-moi qui a emmené Milan chez la médecin.
     < Papa.
-    > Dirais-tu que Milan n'est plus malade ?
+    > Peut-on dire que Milan n'est plus malade ?
     < Oui.
 - type: sequence
   split: train
@@ -1839,7 +1850,7 @@
     < C'est Aminata qui l'a.
     > Tu sais qui a demandé le légume à Cosette ?
     < Sayer.
-    > Est-il vrai que Cosette avait la prune au début ?
+    > Dirais-tu que Cosette avait la prune au début ?
     < Oui.
     > Est-ce que le concombre est une sorte de fruit ?
     < Non.
@@ -1943,7 +1954,7 @@
     < Parce que Corinne a joué dehors un bon moment.
     > Qui a joué dehors un bon moment ?
     < Corinne.
-    > Est-ce vrai que Corinne n'a plus soif ?
+    > Peut-on dire que Corinne n'a plus soif ?
     < Oui.
 - type: swap_colors
   split: probe
@@ -1961,7 +1972,7 @@
     < Très content.
     > qu'est-ce que monsieur Spindler a comme tasse
     < La jaune.
-    > dirais-tu que Lozano avait la tasse jaune au débt
+    > est-ce vri que Lozano avait la tasse jaune au début
     < Oui.
 - type: swim_sign
   split: train
@@ -1974,7 +1985,7 @@
     4. Philipot regagna la rive à grand-peine et eut peur. Alors, elle comprit la raison du panneau.
     > rappelle-moi pourquoi Philipot n'a pas obéi au panneau et est entrée danss l'eau
     < Parce que Philipot mourait d'envie de se baigner.
-    > peut-on dire que Philipot est partie vers une autre plage où la baignade était autorisée
+    > est-ce vrai que Philipot est partie vers une autre plage où la baignade était autorisée
     < Non.
 - type: symbolic
   split: train
@@ -2027,7 +2038,7 @@
     Près de Sabine Ratto, il y avait de la nourriture. Sous la chaise, il y avait une boîte. Sabine prit la nourriture. Ensuite elle posa la nourriture dans la boîte. Ensuite elle posa la boîte sur l'étagère.
     > Où se trouve la nourriture ?
     < Dans la boîte sur l'étagère.
-    > Est-ce vrai que la boîte est sur l'étagère ?
+    > Peut-on dire que la boîte est sur l'étagère ?
     < Oui.
 - type: tidy_up_told_back
   split: train
@@ -2050,21 +2061,32 @@
     Wieczorem Leon zjadł jabłko na kolację i długo biegał, i dlatego się zmęczył.
     > Tu peux me dire pourquoi Léon s'est fatigué ?
     < Parce que Léon a couru un bon moment.
-    > Dirais-tu que Léon n'est plus fatigué ?
+    > Est-il vrai que Léon n'est plus fatigué ?
     < Non.
 - type: tired_sleep
-  split: train
+  split: valid
   layer: 2
   text: |-
     Le soir, Madeleine Sartori courut un bon moment. Alors elle se fatigua. Ensuite elle se coucha. Elle dormit longtemps. Le lendemain matin, elle se réveilla. Maintenant, elle n'était plus fatiguée.
     > pour quelle raison est-ce que Madeleine s'est fatiguée
     < Parce que Madeleine a couru un bon moment.
-    > dirais-tu que Madeleine n'est plus fatiguée
+    > est-ce vrai que Madeleine n'est plus fatiguée
     < Oui.
     > à quel moment de la journée est-ce que Madeleine a couru un bon moment
     < Le soir.
     > à quel moment de la juornée est-ce que Madeleine s'est réveillée
     < Le lendemain matin.
+- type: took_one_of_two
+  split: train
+  layer: 3
+  text: |-
+    Alya Gendreau laissa un livre et une tasse à la maison. Elle sortit et pensa que la tasse était toujours à la maison. Camille prit le livre et partit.
+    > Tu sais où est le livre ?
+    < C'est Camille qui l'a.
+    > Tu sais qui a laissé le livre et la tasse à la maison ?
+    < Madame Gendreau.
+    > Peut-on dire que la tasse est à la maison ?
+    < Oui.
 - type: toys_in_all
   split: train
   layer: 3
@@ -2085,7 +2107,7 @@
     < Parce que Sofiane était gentil.
     > Tu sais qui a demandé le livre à Sofiane ?
     < Alexia.
-    > Est-ce vrai qu'Alexia avait le livre au début ?
+    > Peut-on dire qu'Alexia avait le livre au début ?
     < Non.
 - type: traits_apart
   split: train
@@ -2122,15 +2144,16 @@
   split: train
   layer: 3
   text: |-
-    Adélina avait du pain. Marek était tout près et avait très envie d'avoir le pain. Il ne le vit pas, car Adélina le cacha. Marek ne savait pas où était le pain. Adélina lui mentit : « Le pain est sur l'étagère ». Marek le chercha sur l'étagère, et pourtant il ne le trouva pas. Il fut surpris et était triste. Cette fois, Adélina fut honnête et lui dit où était vraiment le pain. Maintenant, Marek savait où était le pain et accusa Adélina d'avoir menti.
-    > Tu sais pourquoi Marek a été surpris ? Réponds en ukrainien, s'il te plaît.
-    < Бо Аделіна збрехала Марекові, що хліб на полиці.
-    > Tu peux me dire qui a caché le pain ?
-    < Аделіна.
-    > Est-ce vrai que Marek ne sait pas où est le pain ?
-    < Ні.
-    > Est-ce que le pain est sur l'étagère ?
-    < Ні.
+    Théodule Jouffroy et l'œuf
+    Gustave Nault avait un œuf. Théodule était tout près et avait très envie d'avoir l'œuf. Gustave le cacha, si bien que Théodule ne le vit pas et ne savait pas où était l'œuf. Gustave mentit à Théodule : « L'œuf est sur l'étagère ». Théodule le chercha sur l'étagère, mais il ne le trouva pas et fut surpris. Il devint très triste. Cette fois, Gustave fut honnête et lui dit où était vraiment l'œuf. Théodule accusa Gustave d'avoir menti.
+    > Pour quelle raison est-ce que Théodule n'a pas vu l'œuf ?
+    < Parce que Gustave a caché l'œuf.
+    > Tu peux me dire pourquoi Théodule a été surpris ?
+    < Parce que Gustave a menti à Théodule : « L'œuf est sur l'étagère ».
+    > Tu peux me dire qui a caché l'œuf ?
+    < Gustave.
+    > Est-ce que l'œuf est sur l'étagère ?
+    < Non.
 - type: two_gifts
   split: train
   layer: 2
@@ -2149,30 +2172,30 @@
   split: train
   layer: 3
   text: |-
-    Fanny avait quatre bonbons. Elle donna un bonbon à Tylia. Ensuite Fanny donna un bonbon à Soizic. Ensuite Fanny mangea un bonbon.
-    > Tu sais qui a donné un bonbon à Tylia ?
-    < Fanny.
-    > Tu sais combien de bonbons a Fanny ?
+    Paulin avait dix bonbons. Il donna cinq bonbons à Gabin. Ensuite Paulin donna trois bonbons à Jeffrey. Maintenant, Paulin avait deux bonbons. Ensuite il mangea un bonbon. Maintenant, il avait un bonbon.
+    > Tu sais qui a donné cinq bonbons à Gabin ?
+    < Paulin.
+    > Tu sais combien de bonbons a Paulin ?
     < Un bonbon.
-    > Et Tylia ?
-    < Un bonbon.
-    > Qui a le plus de bonbons, Fanny ou Tylia ?
-    < La même quantité.
+    > Non, je voulais dire Gabin.
+    < Cinq bonbons.
+    > Qui a le plus de bonbons, Paulin ou Gabin ?
+    < Gabin.
 - type: two_into_one
   split: train
   layer: 2
   text: |-
-    > À quel moment de la journée est-ce qu'Ulrich Vitale a pris la clé ? Lis l'histoire et réponds.
-    Près de Vitale, il y avait une clé. Près de lui, il y avait un téléphone. Le matin, il prit la clé et la posa sous le lit. Le soir, il prit le téléphone. Il posa le téléphone sous le lit.
+    Près de madame Augustin, il y avait une tasse. Près de madame Augustin, il y avait un téléphone. Le matin, madame Augustin le prit et le posa sous le lit. Le soir, elle prit la tasse. Elle la posa sous le lit.
+    > Tu peux me dire où est la tasse ?
+    < Sous le lit.
+    > Et le téléphone ?
+    < Sous le lit.
+    > À quel moment de la journée est-ce que madame Augustin a pris le téléphone ?
     < Le matin.
-    > Tu sais où est la clé ?
-    < Sous le lit.
-    > Non, je voulais dire le téléphone.
-    < Sous le lit.
-    > À quel moment de la journée est-ce que Vitale a pris le téléphone ?
+    > À quel moment de la journée est-ce que madame Augustin a pris la tasse ?
     < Le soir.
-    > Qu'est-ce qui s'est passé d'abord : Vitale a posé le téléphone sous le lit ou a posé la clé sous le lit ?
-    < Vitale a posé la clé sous le lit.
+    > Qu'est-ce qui s'est passé d'abord : madame Augustin a posé le téléphone sous le lit ou a posé la tasse sous le lit ?
+    < Madame Augustin a posé le téléphone sous le lit.
 - type: unknown
   split: train
   layer: 0
@@ -2238,7 +2261,7 @@
     1. Odilon dit : « J'ai tellement faim que je pourrais manger un bœuf ! » C'était une exagération : en fait, il avait juste très faim.
     2. Odilon se lava les mains.
     3. Odilon mangea l'œuf.
-    > Dirais-tu qu'Odilon n'a plus faim ?
+    > Est-il vrai qu'Odilon n'a plus faim ?
     < Oui.
 - type: wash_rule
   split: train
@@ -2249,7 +2272,7 @@
     < Papa.
     > tu sais pourquoi Youri s'est lavé les mains
     < Parce que papa a dit à Youri : « Avant de manger, il faut se laver les mains ».
-    > est-ce vrai que Youri a faim
+    > est-il vrai que Youri a faim
     < Non.
 - type: whole_day
   split: train
@@ -2280,7 +2303,7 @@
     < Parce que Nabila a caché le livre.
     > Qui a caché le livre ?
     < Nabila.
-    > Est-il vrai que madame Guillen ne sait pas où est le livre ?
+    > Dirais-tu que madame Guillen ne sait pas où est le livre ?
     < Non.
 - type: words
   split: train

@@ -37,7 +37,7 @@
     > Which is greater, 41 or 7?
     < 41.
 - type: ask_by_kind
-  split: valid
+  split: train
   layer: 4
   text: |-
     Jeanie Hilson had an apple and a doll.
@@ -49,7 +49,7 @@
     < Reuben.
     > Reuben asked Jeanie for the fruit. What happened after that?
     < Jeanie gave the fruit to Reuben.
-    > Is it really true that an apple is a kind of food?
+    > Is it true that an apple is a kind of food?
     < Yes.
 - type: ask_first
   split: train
@@ -87,7 +87,7 @@
     < Because Mamie was cold too.
     > Do you know who said to Mamie, “Please give me the jacket”?
     < Lasonya.
-    > So Lasonya is warm?
+    > Would you say that Lasonya is warm?
     < No.
     > How is Lasonya feeling?
     < Disappointed.
@@ -128,14 +128,14 @@
     < In the box on the table.
     > Who was it that put the bread in the box?
     < Ema.
-    > Is it really true that the box is on the table?
+    > Is it the case that the box is on the table?
     < Yes.
     > How do you think Ema feels?
     < Sad.
     > And why?
     < Because Ema did not find the box.
 - type: broken_glass
-  split: train
+  split: valid
   layer: 3
   text: |-
     Cythia Pfeiffer broke a bottle by accident. Mom asked, “Who broke the bottle?” Cythia was afraid that Mom would be angry with her. Because of this, Cythia lied and said that the bottle had fallen by itself. Mom believed her. Then Cythia felt ashamed, and so she owned up and told Mom that she had broken the bottle. Mom praised her for telling the truth. Cythia sighed with relief. She was no longer ashamed.
@@ -143,7 +143,7 @@
     < Because Cythia was afraid that Mom would be angry with her.
     > who was it tat broke the bottle by accident
     < Cythia.
-    > would you say that mom does not know the truth
+    > mom does not know the truth, right
     < No.
     > how does Cythia feel
     < Relieved.
@@ -186,7 +186,7 @@
     Ricki Blanton was looking for a job and got two offers: one in the city center, the other near home. She knew that the job in the center paid more, but she wanted to be closer to her little daughter. That is why she chose the job near home. Now she walked to work and picked up her daughter from kindergarten every day.
     > how come Mrs. Blanton chose the job near home
     < Because Mrs. Blanton wanted to be closer to her little daughter.
-    > is it the case that Mrs. Blanton does not work near home
+    > is it true that Mrs. Blanton does not work near home
     < No.
 - type: christmas_present
   split: train
@@ -287,7 +287,7 @@
     4. Enoch watched a very funny comedy there.
     > Tell me why Enoch chose the cinema.
     < Because Enoch saw that it was pouring outside.
-    > Enoch chose the cinema, right?
+    > Is it true that Enoch chose the cinema?
     < Yes.
     > Enoch chose the cinema. What happened after that?
     < Enoch watched a very funny comedy there.
@@ -303,7 +303,7 @@
     < Spohn.
     > How does Cyril feel now?
     < Very angry.
-    > Spohn had the phone at first, right?
+    > Is it the case that Spohn had the phone at first?
     < No.
 - type: deal_done
   split: train
@@ -348,13 +348,13 @@
     > Adria told Timothy where the book was. What happened after that?
     < Karlyn did not hear what Adria said.
 - type: doctor_duty
-  split: train
+  split: valid
   layer: 6
   text: |-
     Serena Burgett worked as a doctor. She planned to go to Jacinta Gargano's birthday party that evening, but the hospital called Serena: a patient had gotten much worse. Serena really wanted to go to the party. Because of this, she went to celebrate anyway, but all evening, she thought about the patient and could not enjoy the party. In the end, she left the party and went to the hospital.
     > how come Serena went to celebrate anyway
     < Because Serena really wanted to go to the party.
-    > is it really true that Serena went to celebrate anyway
+    > would you say that Serena went to celebrate anyway
     < Yes.
 - type: dream_far
   split: train
@@ -374,7 +374,7 @@
   layer: 3
   text: |-
     Latasha had a candy. She was hungry and thirsty. She ate the candy. Now she was not hungry.
-    > Is it the case that Latasha is not thirsty?
+    > Would you say that Latasha is not thirsty?
     < No.
 - type: eat_some
   split: train
@@ -387,15 +387,15 @@
   split: train
   layer: 3
   text: |-
-    Craig Rademacher had three candies. He ate one candy. Now he had two candies. Then he gave one candy to Mr. Sewell.
-    > So who ate one candy?
-    < Rademacher.
-    > Can you count how many candies Rademacher has?
-    < One candy.
-    > And Mr. Sewell?
-    < One candy.
-    > Who has more candies, Rademacher or Mr. Sewell?
-    < They have the same number.
+    Tobias had eight candies. He ate two candies. Next, he gave five candies to Amina.
+    > Хто ж з'їв дві цукерки?
+    < Тобіас.
+    > Підкажи, скільки цукерок у Тобіаса.
+    < Одна цукерка.
+    > Скільки цукерок в Аміни?
+    < П'ять цукерок.
+    > У кого більше цукерок: у Тобіаса чи в Аміни?
+    < В Аміни.
 - type: episode
   split: train
   layer: 4
@@ -452,7 +452,7 @@
     < Because Vicki picked more apples than Jonathon.
     > Who gave Jonathon the money for the work?
     < The neighbor.
-    > So Jonathon got greedy and took the bigger share?
+    > Am I right that Jonathon got greedy and took the bigger share?
     < No.
 - type: false_belief
   split: train
@@ -476,7 +476,7 @@
     < Because Dexter thought that the bread was still at home.
     > Do you know who left the bread at home?
     < Dexter.
-    > Is it the case that Jerald has the bread?
+    > Is it true that Jerald has the bread?
     < Yes.
     > Is the bread at home?
     < No.
@@ -512,19 +512,17 @@
   layer: 2
   text: |-
     Sonia była daleko. Miała psa. Pies był głodny.
-    > Am I right that the dog is hungry?
+    > Is it the case that the dog is hungry?
     < Yes.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    There was some food near Jacob. He was hungry and took the food. Now he had it and ate it. He felt happy.
-    > Jacob ya no tiene hambre, ¿verdad?
-    < Sí.
-    > Dime cómo se siente Jacob.
-    < Contento.
-    > ¿Por qué Jacob se siente bien?
-    < Porque Jacob comió la comida.
+    There was some food near Jacob. He was hungry and took the food. Now he had it.
+    > Me pregunto dónde está la comida.
+    < La tiene Jacob.
+    > ¿Se puede decir que Jacob ya no tiene hambre?
+    < No.
 - type: figure
   split: train
   layer: 3
@@ -617,7 +615,7 @@
     < Because Elida was her friend, and Miranda did not want to harm her.
     > Who said that some money was missing from the register?
     < The boss.
-    > Am I right that Elida no longer works at the shop?
+    > Is it really true that Elida no longer works at the shop?
     < No.
     > Miranda first said to Elida, “Put the money back, or I will tell everything.” What happened after that?
     < Elida put the money back in the register, apologized and kept working at the shop.
@@ -673,7 +671,7 @@
     < Mr. Yen has it.
     > How is Mr. Yen feeling?
     < Happy.
-    > Sheryl had the book at first, right?
+    > Am I right that Sheryl had the book at first?
     < Yes.
 - type: gift_more
   split: train
@@ -720,7 +718,7 @@
     < Happy.
     > Why?
     < Because Clay gave the water to Bee.
-    > Is it true that Bee had the water at first?
+    > So Bee had the water at first?
     < No.
 - type: give_eat
   split: train
@@ -788,7 +786,7 @@
     < Jarrett Oswalt could not play the guitar. He wanted to learn to play the guitar. He practiced for a long time, yet he still could not play the guitar. After Jarrett got tired, he wanted to give up and stopped practicing, and so he never learned to play the guitar.
     > Do you know why Jarrett never learned to play the guitar?
     < Because Jarrett stopped practicing.
-    > Is it really true that Jarrett cannot play the guitar?
+    > Am I right that Jarrett cannot play the guitar?
     < Yes.
 - type: glass_breaks
   split: train
@@ -981,19 +979,16 @@
   split: train
   layer: 4
   text: |-
-    Jeffery Margolis lived with Peg Cordoba.
-    1. Jeffery saw her talking and laughing with Eugenio for a long time. Jeffery got jealous.
-    2. Jeffery asked Cordoba, “Who were you talking to?”
-    3. Cordoba said, “That was Eugenio. We work together. You can trust me.” So Jeffery believed her.
-    4. Jeffery stopped being jealous and sighed with relief.
-    > for what reason did Jeffery believe Cordoba
-    < Because Cordoba said, “That was Eugenio. We work together. You can trust me.”
-    > who saw Cordoba talking and laughing with Eugenio for a long timee
-    < Jeffery.
-    > is Jeffery jealous
+    > Tell me any story.
+    < Quinton Shain lived with Ruthann. One day he saw her talking and laughing with Eddie Newsome for a long time. Quinton got jealous and asked Ruthann, “Who were you talking to?” She said, “That was Eddie. We work together. You can trust me.” So Quinton believed her and stopped being jealous. He felt relieved.
+    > How come Quinton believed Ruthann?
+    < Because Ruthann said, “That was Eddie. We work together. You can trust me.”
+    > Do you know why Quinton got jealous?
+    < Because Quinton saw Ruthann talking and laughing with Eddie for a long time.
+    > Tell me who saw Ruthann talking and laughing with Eddie for a long time.
+    < Quinton.
+    > Is it true that Quinton is jealous?
     < No.
-    > do you know how Jeffery feels
-    < Relieved.
 - type: kept_promise
   split: train
   layer: 3
@@ -1031,7 +1026,7 @@
     > What time is it now?
     < I don't know that.
 - type: learn_alone
-  split: train
+  split: valid
   layer: 2
   text: |-
     > How does Amal feel? Read the text and answer the question.
@@ -1041,7 +1036,7 @@
     < Because Forrest said to Amal, “Don't give up! You can do it.”
     > Do you know who practiced for a long time?
     < Amal.
-    > Is it true that Amal cannot speak French?
+    > Amal cannot speak French, right?
     < No.
 - type: learn_at_home
   split: train
@@ -1064,7 +1059,7 @@
     < Because Charlesetta could not write.
     > who was it that was teaching Charlesetta to write
     < The teacher.
-    > is it really true that Charlesetta cannot write
+    > is it the case that Charlesetta cannot write
     < Yes.
     > the teacher was teaching Charlesetta to write. what happened after that
     < Charlesetta thanked the teacher.
@@ -1140,7 +1135,7 @@
     < Bo Marietta już obiecała rodzicom, że przyjedzie.
     > Who told Marietta to come in to work on Saturday?
     < Szef.
-    > Is it the case that Marietta went in to work on Saturday?
+    > So Marietta went in to work on Saturday?
     < Nie.
 - type: may_after_dinner
   split: train
@@ -1170,7 +1165,7 @@
     < Wicker.
     > How is Keri feeling?
     < Happy.
-    > So Wicker kissed Keri?
+    > Would you say that Wicker kissed Keri?
     < Yes.
 - type: meaning
   split: train
@@ -1240,11 +1235,24 @@
     In the morning Weldon woke up and washed his face. He ate an egg for breakfast. Earlier he had gotten dressed.
     > Weldon woke up. What happened after that?
     < Weldon washed his face.
+- type: moved_one_of_two
+  split: train
+  layer: 3
+  text: |-
+    Natividad put a cup and a pencil under the table. She then went out. Gerard moved the pencil into a backpack. Natividad thought that the pencil was still under the table and came back.
+    > Where is the cup now?
+    < Under the table.
+    > Who put the cup and the pencil under the table?
+    < Natividad.
+    > Would you say that the pencil is under the table?
+    < No.
+    > What can be found under the table?
+    < The cup.
 - type: moved_resolved
   split: train
   layer: 3
   text: |-
-    > Would you say that the key is in the suitcase? Read the story and answer.
+    > Am I right that the key is in the suitcase? Read the story and answer.
     Veronique had a key and put it in a suitcase. Next, she went out. Anton Pimentel moved the key under the table. As soon as Veronique came back, she thought that the key was still in the suitcase. She looked for the key in the suitcase. But she did not find the key and was very surprised. She was sad. Mr. Pimentel told her where the key was.
     < No.
     > Tell me why Veronique did not find the key.
@@ -1278,7 +1286,7 @@
     Dionne Dam had a cat. It did not have a name yet. Dionne named it Fluffy. She called, “Fluffy!” So the cat came running to her. She was happy.
     > do you know why the cat came running to Dionne
     < Because Dionne called, “Fluffy!”
-    > am i right that the cat is clled fluffy
+    > so the cat is claled fluffy
     < Yes.
     > how do you think Dionne feels
     < Happy.
@@ -1335,7 +1343,7 @@
     < Vivian has it.
     > Tell me who told Marian where the book was.
     < Vivian.
-    > Is it the case that Kaycee knows where the book is?
+    > Kaycee knows where the book is, right?
     < Yes.
 - type: own_shop
   split: train
@@ -1361,7 +1369,7 @@
     < In the bag under the chair.
     > What is in the bag?
     < The egg.
-    > Am I right that the bag is under the chair?
+    > The bag is under the chair, right?
     < Yes.
 - type: pass_on
   split: train
@@ -1407,17 +1415,18 @@
     < Thora.
     > Thora said to Raphael, “please give me the big book.” what happenned after that
     < Raphael gave the big book to Thora.
-    > so Raphael had the big book at first
+    > am i right that Raphael had the big book at first
     < Yes.
 - type: plant_grows
   split: train
   layer: 4
   text: |-
-    Vincenzo had a seed and planted it in the ground. Because Vincenzo watered it, a red flower grew out of the seed. Vincenzo felt happy.
-    > why did the flower grow out of the seed
-    < Because Vincenzo watered the seed.
-    > what color is the flower
-    < Red.
+    Cathie Talkington and the seed
+    Cathie had a seed and planted it in the ground. She watered it, and so a blue flower grew out of the seed. Cathie felt happy.
+    > For what reason did the flower grow out of the seed?
+    < Because Cathie watered the seed.
+    > What color is the flower?
+    < Blue.
 - type: predict
   split: train
   layer: 2
@@ -1493,7 +1502,7 @@
     < Elbert is wearing it.
     > How come Elbert put the jacket on?
     < Because Elbert was cold.
-    > So Elbert is warm?
+    > Is it really true that Elbert is warm?
     < Yes.
 - type: quarrel_make_up
   split: train
@@ -1533,7 +1542,7 @@
     > for what reason couldn't Lakia reach the book
     < Because the book was up high.
 - type: refusal
-  split: valid
+  split: train
   layer: 2
   text: |-
     Herbert był daleko. Selma miała jedzenie. Herbert był głodny. Selma też była głodna. Herbert poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Selma nie dała mu jedzenia. Herbert się rozczarował.
@@ -1541,7 +1550,7 @@
     < Selma has it.
     > Why didn't Selma give the food to Herbert?
     < Because Selma was hungry too.
-    > So Herbert is not hungry?
+    > Herbert is not hungry, right?
     < No.
     > Tell me how Herbert feels.
     < Disappointed.
@@ -1556,7 +1565,7 @@
     < Dawna has it.
     > Dawna did not give the water to Antonio. Why?
     < Because Dawna was thirsty too.
-    > Is it the case that Antonio is not thirsty?
+    > Am I right that Antonio is not thirsty?
     < No.
     > How does Antonio feel?
     < Disappointed.
@@ -1578,7 +1587,7 @@
     < Because Mikki was hungry too.
     > Who was it that went to Mikki?
     < Vivan.
-    > Is it true that Vivan is not hungry?
+    > Am I right that Vivan is not hungry?
     < No.
 - type: relation
   split: train
@@ -1619,7 +1628,7 @@
     < Because Samara was very tired after a long week and wanted to rest.
     > Who asked Samara to help paint the fence?
     < Elden.
-    > Is it true that Samara went to help Elden paint the fence?
+    > Would you say that Samara went to help Elden paint the fence?
     < No.
     > On Saturday, Elden asked Samara to help paint the fence. What happened after that?
     < Samara said no and stayed at home.
@@ -1663,7 +1672,7 @@
     < Solomon.
     > Why does Abdul feel disappointed?
     < Because Solomon did not give the book to Abdul.
-    > Would you say that Solomon had the book at first?
+    > So Solomon had the book at first?
     < No.
 - type: room
   split: train
@@ -1843,7 +1852,7 @@
     < Chante has it.
     > Do you know who asked Tabatha for the vegetable?
     < Lazzaro.
-    > Is it really true that Tabatha had the plum at first?
+    > Tabatha had the plum at first, right?
     < Yes.
     > Is a cucumber a kind of fruit?
     < No.
@@ -1947,7 +1956,7 @@
     < Because Evelia played outside for a long time.
     > Who played outside for a long time?
     < Evelia.
-    > So Evelia is not thirsty?
+    > Evelia is not thirsty, right?
     < Yes.
 - type: swap_colors
   split: probe
@@ -1965,7 +1974,7 @@
     < Happy.
     > which cup does Jarvis have
     < The yellow one.
-    > is it tre that Ms. Hou had the yellow cup at first
+    > is it really tre that Ms. Hou had the yellow cup at first
     < Yes.
 - type: swim_sign
   split: train
@@ -1978,7 +1987,7 @@
     4. Ms. Woodley barely made it back to the shore and was very scared. Now she understood the reason for the sign.
     > tell me why Ms. Woodley disobeyed the sign and got innto the water
     < Because Ms. Woodley really wanted to swim.
-    > Ms. Woodley went to another beach where swimming was allowed, right
+    > is it really true that Ms. Woodley went to another beach where swimming was allowed
     < No.
 - type: symbolic
   split: train
@@ -2042,7 +2051,7 @@
     There was some food near Eura Mayne. There was a box under the chair. Eura took the food. She then put the food in the box. She then moved the box onto the shelf.
     > Where is the food now?
     < In the box on the shelf.
-    > So the box is on the shelf?
+    > Am I right that the box is on the shelf?
     < Yes.
 - type: tidy_up_told_back
   split: train
@@ -2074,12 +2083,23 @@
     In the evening Pearlie Rooney ran for a long time. That is why she got tired. She then went to bed. She slept for a long time. The next morning she woke up and was no longer tired.
     > do you know why Pearlie got tired
     < Because Pearlie ran for a long time.
-    > is it the case that Pearlie is not tired
+    > is it really true that Pearlie is not tired
     < Yes.
     > at what time of day did Pearlie run for a long time
     < In the evening.
     > at what timee of day did Pearlie wake up
     < The next morning.
+- type: took_one_of_two
+  split: train
+  layer: 3
+  text: |-
+    Cordia Minter left a book and a cup at home. She went out and thought that the cup was still at home. Andreas took the book and went away.
+    > Where is the book?
+    < Andreas has it.
+    > Tell me who left the book and the cup at home.
+    < Ms. Minter.
+    > Am I right that the cup is at home?
+    < Yes.
 - type: toys_in_all
   split: train
   layer: 3
@@ -2134,15 +2154,16 @@
   split: train
   layer: 3
   text: |-
-    Adelaida had some bread. Arnold was nearby and really wanted the bread. He did not see it, because Adelaida hid it. Arnold did not know where it was. Adelaida lied to him, “The bread is on the shelf.” He looked for the bread on the shelf. But he did not find the bread and was surprised. He felt sad. This time Adelaida was honest and told him where the bread really was. Now Arnold knew where it was and blamed Adelaida for the lie.
-    > Why was Arnold surprised? Please answer in Ukrainian.
-    < Бо Аделаїда збрехала Арнольдові, що хліб на полиці.
-    > So who hid the bread?
-    < Аделаїда.
-    > Is it true that Arnold does not know where the bread is?
-    < Ні.
-    > Is the bread on the shelf?
-    < Ні.
+    Virgil Bloomquist and the egg
+    Ryan Nault had an egg. Virgil was nearby and really wanted the egg. He did not see it, because Ryan hid it. Virgil did not know where it was. Ryan lied to him, “The egg is on the shelf.” Though Virgil looked for the egg on the shelf, he did not find the egg and was surprised. He felt sad. This time Ryan was honest and told him where the egg really was. Virgil blamed Ryan for the lie.
+    > Tell me why Virgil did not see the egg.
+    < Because Ryan hid the egg.
+    > Why was Virgil surprised?
+    < Because Ryan lied to Virgil, “The egg is on the shelf.”
+    > Who hid the egg?
+    < Ryan.
+    > Is the egg on the shelf?
+    < No.
 - type: two_gifts
   split: train
   layer: 2
@@ -2158,33 +2179,33 @@
     > Who has more phones, Sade or Shanta?
     < Shanta.
 - type: two_gifts_then_eat
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Bebe had four candies. She gave one candy to Bethann. Next, Bebe gave one candy to Iraida. Next, Bebe ate one candy.
-    > Who was it that gave one candy to Bethann?
-    < Bebe.
-    > How many candies does Bebe have now?
+    Antwan had ten candies. He gave five candies to Chet. Antwan then gave three candies to Jeffrey. Now Antwan had two candies. Then he ate one candy. Now he had one candy.
+    > Who was it that gave five candies to Chet?
+    < Antwan.
+    > Can you count how many candies Antwan has?
     < One candy.
-    > And Bethann?
-    < One candy.
-    > Who has more candies, Bebe or Bethann?
-    < They have the same number.
+    > No, I meant Chet.
+    < Five candies.
+    > Who has more candies, Antwan or Chet?
+    < Chet.
 - type: two_into_one
   split: train
   layer: 2
   text: |-
-    > At what time of day did Brooks Krohn take the key? Read the story and answer.
-    There was a key near Krohn. There was a phone near him. In the morning he took the key. He put the key under the bed. In the evening he took the phone. He put the phone under the bed.
+    There was a cup near Ms. Augustin. There was a phone near her. In the morning she took the phone. She put the phone under the bed. In the evening she took the cup. She put the cup under the bed.
+    > Tell me where the cup is.
+    < Under the bed.
+    > And the phone?
+    < Under the bed.
+    > At what time of day did Ms. Augustin take the phone?
     < In the morning.
-    > Can you say where the key is?
-    < Under the bed.
-    > No, I meant the phone.
-    < Under the bed.
-    > At what time of day did Krohn take the phone?
+    > At what time of day did Ms. Augustin take the cup?
     < In the evening.
-    > What did Krohn do first: put the phone under the bed or put the key under the bed?
-    < Krohn put the key under the bed.
+    > What did Ms. Augustin do first: put the phone under the bed or put the cup under the bed?
+    < Ms. Augustin put the phone under the bed.
 - type: unknown
   split: train
   layer: 0
@@ -2250,7 +2271,7 @@
     1. Brady said, “I'm so hungry I could eat a horse!” It was an exaggeration: he was just very hungry.
     2. Brady washed his hands.
     3. Brady ate the egg.
-    > So Brady is not hungry?
+    > Is it true that Brady is not hungry?
     < Yes.
 - type: wash_rule
   split: train
@@ -2261,7 +2282,7 @@
     < Dad.
     > how come Erick washed his hands
     < Because Dad said to Erick, “You must wash your hands before you eat.”
-    > am i right that Erick is hungry
+    > so Erick is hungry
     < No.
 - type: whole_day
   split: train
@@ -2284,7 +2305,7 @@
     > Who told Charlie to dress warmly?
     < Babcia.
 - type: witness
-  split: train
+  split: valid
   layer: 1
   text: |-
     > How come Mrs. Guillen did not see the book? Read the story and answer.
@@ -2292,7 +2313,7 @@
     < Because Dave hid the book.
     > Can you say who hid the book?
     < Dave.
-    > Is it the case that Mrs. Guillen does not know where the book is?
+    > Mrs. Guillen does not know where the book is, right?
     < No.
 - type: words
   split: train

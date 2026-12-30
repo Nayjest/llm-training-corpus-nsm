@@ -184,7 +184,7 @@ the answer: she went out without the jacket, so was cold.
 гуляла далі без куртки.
 > Чому Мілені було холодно?
 < Бо Мілена вийшла надвір без куртки.
-> Чи правда, що Мілені тепло?
+> Правда, що Мілені тепло?
 < Ні.
 ```
 
@@ -224,7 +224,7 @@ the cucumber was. Rada now knew where it was.
 > Do you know where the cucumber is?
 < Chara has it.
 ...
-> Am I right that the cucumber is at home?
+> Would you say that the cucumber is at home?
 < No.
 ```
 
@@ -322,7 +322,7 @@ routine:
 ...
 > Цікаво, чому Фуміо одягнув шапку?
 < Бо Фуміо було холодно.
-> Це правда, що Фуміо холодно?
+> Правда, що Фуміо холодно?
 < Ні.
 ```
 
