@@ -175,7 +175,7 @@
       half: ["What is half of {a}?", "How much is half of {a}?"]
       quarter: ["What is a quarter of {a}?", "How much is a quarter of {a}?"]
       parity: ["Is {a} an even or an odd number?", "Is {a} even or odd?"]
-      so: ["So the answer is {n}.", "So it's {n}.", "The answer is {n}."]
+      so: ["So the answer is {n}.", "So it's {n}.", "The answer is {n}.", "That gives {n}.", "So we get {n}.", "So the result is {n}."]
       # as people type it: lower case, no final mark, never capitalized;
       # a wording of `ask` too, after its own
       typed: ["{expr}{gap}=?", "what is {expr}", "whats {expr}", "how much is {expr}"]
@@ -3322,13 +3322,13 @@
     # Yes.» answers either way), or two clauses in one
     keep_frame: "\b(?:not|no|cannot|never|nobody|nothing|no one|when|and)\b|n't\b"
   questions:
-    why: ["Why {ask}?", "For what reason {ask}?", "Do you know why {clause}?"]
-    where: ["Where is {theme}?", "Where is {theme} now?", "Where is {theme} at the moment?", "Do you know where {theme} is?", "Can you say where {theme} is?"]
-    who: ["Who {rest}?", "Do you know who {rest}?", "Can you say who {rest}?"]
-    yesno: ["Is it true that {clause}?", "Is it really true that {clause}?", "Am I right that {clause}?", "Would you say that {clause}?", "Is it the case that {clause}?"]
+    why: ["Why {ask}?", "For what reason {ask}?", "Do you know why {clause}?", "Tell me why {clause}.", "How come {clause}?", "{clause}. Why?"]
+    where: ["Where is {theme}?", "Where is {theme} now?", "Where is {theme} at the moment?", "Do you know where {theme} is?", "Can you say where {theme} is?", "Tell me where {theme} is.", "So where is {theme} now?", "{theme}, where is it now?"]
+    who: ["Who {rest}?", "Do you know who {rest}?", "Can you say who {rest}?", "Tell me who {rest}.", "So who {rest}?", "Who was it that {rest}?"]
+    yesno: ["Is it true that {clause}?", "Is it really true that {clause}?", "Am I right that {clause}?", "Would you say that {clause}?", "Is it the case that {clause}?", "{clause}, right?", "So {clause}?"]
     # half the yes-no questions ask the clause itself: «Did Anna give Tom a pear?»
     yesno_direct: "{ask}?"
-    feel: ["How does {who} feel?", "How is {who} feeling?", "How does {who} feel now?", "Do you know how {who} feels?"]
+    feel: ["How does {who} feel?", "How is {who} feeling?", "How does {who} feel now?", "Do you know how {who} feels?", "Tell me how {who} feels.", "How do you think {who} feels?", "How is {who} now?"]
     why_feel: Why does {who} feel {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3343,7 +3343,7 @@
     where_other: "And the other one?"
     # how many the second person has, right after the first: bare, or the user correcting it
     how_many_bare: ["And {holder:nom}?", "No, I meant {holder:nom}."]
-    how_many: ["How many {theme:pl:kind} does {holder:nom} have?", "How many {theme:pl:kind} does {holder:nom} have now?", "Do you know how many {theme:pl:kind} {holder:nom} has?", "Can you count how many {theme:pl:kind} {holder:nom} has?"]
+    how_many: ["How many {theme:pl:kind} does {holder:nom} have?", "How many {theme:pl:kind} does {holder:nom} have now?", "Do you know how many {theme:pl:kind} {holder:nom} has?", "Can you count how many {theme:pl:kind} {holder:nom} has?", "Tell me how many {theme:pl:kind} {holder:nom} has now.", "So how many {theme:pl:kind} does {holder:nom} have now?", "{holder:nom} has how many {theme:pl:kind} now?"]
     how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
     which: Which {theme:nom:kind} does {holder:nom} have?

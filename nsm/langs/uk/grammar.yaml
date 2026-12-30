@@ -255,7 +255,7 @@
       half: ["Половина числа {a} — це скільки?", "Скільки буде половина від {a}?"]
       quarter: ["Чверть числа {a} — це скільки?", "Скільки буде чверть від {a}?"]
       parity: ["{a} — парне чи непарне число?", "Число {a} парне чи непарне?"]
-      so: ["Отже, {n}.", "Відповідь: {n}.", "Виходить {n}."]
+      so: ["Отже, {n}.", "Відповідь: {n}.", "Виходить {n}.", "Тож маємо {n}.", "У результаті {n}.", "Результат: {n}."]
       # as people type it: lower case, no final mark, never capitalized;
       # a wording of `ask` too, after its own
       typed: ["{expr}{gap}=?", "скільки буде {expr}", "скільки {expr}", "порахуй {expr}"]
@@ -3492,13 +3492,13 @@
     # теж перебігла дорогу?», not «Чи теж перебігла Оля дорогу?»
     keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а|теж|також|одно)\b"
   questions:
-    why: ["Чому {clause}?", "З якої причини {clause}?", "Цікаво, чому {clause}?", "Можеш пояснити, чому {clause}?", "Підкажи, чому {clause}."]
-    where: ["Де {theme}?", "Де зараз {theme}?", "Де тепер {theme}?", "Цікаво, де {theme}?", "Можеш сказати, де {theme}?", "Підкажи, де {theme}."]
-    who: ["Хто {rest}?", "Хто саме {rest}?", "Цікаво, хто {rest}?", "Можеш сказати, хто {rest}?", "Підкажи, хто {rest}."]
-    yesno: ["Чи правда, що {clause}?", "Це правда, що {clause}?", "Правда, що {clause}?", "Чи можна сказати, що {clause}?", "Можна сказати, що {clause}?", "Підкажи, чи правда, що {clause}."]
+    why: ["Чому {clause}?", "З якої причини {clause}?", "Цікаво, чому {clause}?", "Можеш пояснити, чому {clause}?", "Підкажи, чому {clause}.", "Поясни, чому {clause}.", "{clause}. Чому?"]
+    where: ["Де {theme}?", "Де зараз {theme}?", "Де тепер {theme}?", "Цікаво, де {theme}?", "Можеш сказати, де {theme}?", "Підкажи, де {theme}.", "Скажи, де {theme}.", "{theme} зараз де?", "То де тепер {theme}?"]
+    who: ["Хто {rest}?", "Хто саме {rest}?", "Цікаво, хто {rest}?", "Можеш сказати, хто {rest}?", "Підкажи, хто {rest}.", "Скажи, хто {rest}.", "То хто {rest}?", "Хто ж {rest}?"]
+    yesno: ["Чи правда, що {clause}?", "Це правда, що {clause}?", "Правда, що {clause}?", "Чи можна сказати, що {clause}?", "Можна сказати, що {clause}?", "Підкажи, чи правда, що {clause}.", "{clause}, так?"]
     # half the yes-no questions ask the clause itself: «Чи Оля дала Тарасові грушу?»
     yesno_direct: "Чи {ask}?"
-    feel: ["Як почувається {who}?", "Як почувається {who} зараз?", "Цікаво, як почувається {who}?", "Підкажи, як почувається {who}."]
+    feel: ["Як почувається {who}?", "Як почувається {who} зараз?", "Цікаво, як почувається {who}?", "Підкажи, як почувається {who}.", "Скажи, як почувається {who}.", "Як {who} почувається?"]
     why_feel: Чому {who} почувається {how}?
     # follow-ups a chat asks bare, right after the question they follow:
     # why after «feel», what next after «what happened next», when of the
@@ -3513,7 +3513,7 @@
     where_other: {m: "А другий?", f: "А друга?", n: "А друге?"}
     # how many the second person has, right after the first: bare, or the user correcting it
     how_many_bare: ["А в {holder:genp}?", "Ні, я про {holder:objp}."]
-    how_many: ["Скільки {theme:genpl:kind} в {holder:genp}?", "Скільки {theme:genpl:kind} тепер в {holder:genp}?", "Цікаво, скільки {theme:genpl:kind} в {holder:genp}?", "Можеш сказати, скільки {theme:genpl:kind} в {holder:genp}?", "Підкажи, скільки {theme:genpl:kind} в {holder:genp}."]
+    how_many: ["Скільки {theme:genpl:kind} в {holder:genp}?", "Скільки {theme:genpl:kind} тепер в {holder:genp}?", "Цікаво, скільки {theme:genpl:kind} в {holder:genp}?", "Можеш сказати, скільки {theme:genpl:kind} в {holder:genp}?", "Підкажи, скільки {theme:genpl:kind} в {holder:genp}.", "Порахуй, скільки {theme:genpl:kind} в {holder:genp}.", "Скажи, скільки {theme:genpl:kind} тепер в {holder:genp}.", "В {holder:genp} скільки {theme:genpl:kind}?"]
     how_many_at: Скільки {theme:genpl:kind} {place:at}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
     which: "{A:which:theme} {theme:nom:kind} в {holder:genp}?"

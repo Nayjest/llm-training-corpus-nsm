@@ -1923,7 +1923,9 @@ class Language:
         frame = self._form(key, prop)
         if "{ask}" in frame:
             return capitalized(frame.format(ask=self._asked(prop, told)))
-        return capitalized(frame.format(clause=self._clause(prop, told)))
+        # a clause that ends in a quoted «?» or «!» takes no stop after it:
+        # «Бабуся спитала: «За що ти вдячний?» Чому?»
+        return QUOTED_STOP.sub(r"\1", capitalized(frame.format(clause=self._clause(prop, told))))
 
     def _form(self, key: str, about: Prop) -> str:
         """A question's wording: the grammar's one, or of its variants

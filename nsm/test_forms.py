@@ -302,7 +302,7 @@ class Retold(unittest.TestCase):
                                                 "— Михайле, я сховав його.",
                                                 "— А я нарешті знайшов його!"])
         # the question in whichever wording the grammar draws for it
-        self.assertRegex(out, r"> [^\n]*[Хх]то сховав яблуко[?.]\n< Віктор\.")
+        self.assertRegex(out, r"> [^\n]*[Хх]то (?:ж )?сховав яблуко[?.]\n< Віктор\.")
         self.assertEqual(validate.dialogue_layout(uk, self.scene("hide_find"),
                                                   uk.render(self.scene("hide_find"))), [])
 

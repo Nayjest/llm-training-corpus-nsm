@@ -104,7 +104,12 @@ are each language's own, spaced or not (`digits.signs`): «·», «*» and
 «×», «*», «x», «÷» and «/» in English.
 
 A sum or difference with a number past nine is answered with its short
-steps first, and then what they give (`digits.so`). Two numbers of two
+steps first, and then what they give: one of six closers of the
+language (`digits.so`), drawn by the question apart from its wording.
+A sum typed in digits alone, whose language nothing tells, closes one
+time in three in «⇒ 93.», a closer of no language that every language
+shares, so its likeliest closer is the same in all of them; a sum said
+in words closes in its language's words. Two numbers of two
 digits go by columns, units and tens apart and then together, or the
 tens of the second number on and then its units; one digit added past
 a ten or taken below it goes through the ten. A sum that would take one
@@ -1107,7 +1112,7 @@ half the time in its place, one of `about`: what the corpus knows of a
 thing, a country or the world. Two topics in a row are never of one
 type, so a reader learns to follow the newest turn. Most open with a
 greeting and its reply and half close with thanks, «добре» or goodbye,
-`hello`'s own lines, so a greeting never derails a chat. 1,200 drawn
+`hello`'s own lines, so a greeting never derails a chat. 2,400 drawn
 per language:
 
 ```text
@@ -1170,9 +1175,11 @@ Longer chats keep a thread (lever L4). Three in ten have a topic more,
 up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
 name: «А чи живе Реувен біля моря?». And some chats whose `known` topic
-names two capitals ask which came first or last, «Яку столицю ти назвав
-першою?» — «Ліму.». A chat's text is a story of the scenarios four times
-in ten, its text and questions as a story record asks them, and where two
+names two capitals (three in ten of them) ask which came first or last,
+«Яку столицю ти назвав першою?» — «Ліму.». A chat's text is a story of
+the scenarios four times in ten — of twenty scenarios: things and
+places, giving and asking, counts that change in two or three steps, a
+thing lent, moved or taken while someone is away — its text and questions as a story record asks them, and where two
 topics or more come after it, most ask one of its questions again at the
 end, in the question's first wording, and not with the story:
 

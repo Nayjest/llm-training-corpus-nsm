@@ -210,5 +210,18 @@ class Switched(unittest.TestCase):
         self.assertEqual(len([f for f in found if "no request to switch" in f]), len(made))
 
 
+class Held(unittest.TestCase):
+    def test_a_held_scene_told_in_a_chat_is_held(self) -> None:
+        # a chat's story carries its scenario and traits, as a story record
+        # does, so the release keeps the false belief about a key out of train
+        from nsm import release
+        from nsm.__main__ import build
+        lang = Language.load("en")
+        held = release.Held.of(lang)
+        told = [i for i in build(["conversation"], "en", 0, 99, 0) if "scene:false_belief" in i.tags]
+        self.assertTrue(told)
+        self.assertTrue(any(held.shows(i) for i in told))
+
+
 if __name__ == "__main__":
     unittest.main()

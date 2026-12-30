@@ -70,12 +70,12 @@ from functools import cache
 
 from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
-from nsm.core.story import Library, Scene, generate, seeded
+from nsm.core.story import Library, Scene, generate, seeded, shown_traits
 
 TEXTS = ("followup", "unknown", "geography", "story")  # a text and its questions
 ASKED = ("arithmetic", "meaning", "calendar", "clock", "known")   # no text
 TOPICS = TEXTS + ASKED + ("about",)
-RECORDS = 1200            # drawn per language; repeats are one in a release
+RECORDS = 2400            # drawn per language; repeats are one in a release
 OPENED = 0.6              # how often a chat opens with a greeting
 CLOSED = 0.5              # how often it closes with thanks, «добре» or goodbye
 WITH_TEXT = 0.7           # how often one topic is a text
@@ -92,12 +92,17 @@ ASK_SWITCH = 0.5          # of those, how often the user asks for it first
 LONGER = 0.3              # how often a chat has one topic more
 BACK = 0.5                # how often a text with two topics after it is asked of again at the end
 BACK_STORY = 0.8          # how often a story with two topics after it is
-CAPITAL = 0.15            # how often a chat with a `known` topic makes it two capitals and asks which first or last
+CAPITAL = 0.3             # how often a chat with a `known` topic makes it two capitals and asks which first or last
 CAPITALS = ("first", "last")
 STORY = 0.4               # how often a chat's text is a story of the scenarios
-# the scenarios a chat's story comes from: things and places, giving, asking
+# the scenarios a chat's story comes from: things and places, giving, asking,
+# counting in steps, a thing moved or lent
 STORIES = ("on_and_under", "traits_apart", "share", "share_half", "two_gifts", "gift_more",
-           "give_eat", "come_and_ask", "refusal", "hide_find")
+           "give_eat", "come_and_ask", "refusal", "hide_find",
+           # counts that change two or three times, by one person or several
+           "give_then_eat", "eat_then_give", "give_back_some", "pass_on", "two_gifts_then_eat",
+           # a thing that changes hands or place while someone is away
+           "return_thing", "lend_for_a_day", "put_and_take", "false_belief", "moved_while_away")
 STORY_SCENES = 40         # scenes of each
 
 
@@ -166,6 +171,15 @@ class Conversation:
     back: int = -1            # which fact of the text is asked again at the end; -1: none
     capital: str = ""         # one of CAPITALS: which capital it asks it named; "": none
     capital_wording: int = 0
+
+    @property
+    def tags(self) -> frozenset[str]:
+        """What the release holds out by (`release.Held.shows`), of each
+        story the chat tells: its scenario and the traits its things
+        show, as a story record is tagged, so a held-out scene or trait
+        stays out of training inside a chat too."""
+        return frozenset(tag for kind, said in self.said if isinstance(said, Story)
+                         for tag in shown_traits(said.scene.props) | {f"scene:{said.scenario}"})
 
 
 @cache
