@@ -794,8 +794,10 @@ class Language:
         text = _Text([], [] if starts is None else starts)
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
-        props = [p for p in props
-                 if not (p.obvious and state.draw("omit", p.pred, id(p)).random() < OMIT_RATE)]
+        omit_after = self.compose.get("omit_after", {})
+        props = [p for i, p in enumerate(props)
+                 if not (p.obvious and (state.draw("omit", p.pred, id(p)).random() < OMIT_RATE
+                                        or i and omit_after.get(props[i-1].pred) == p.pred))]
         i = 0
         while i < len(props):
             prop = props[i]
@@ -1091,7 +1093,9 @@ class Language:
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
-                and not self._coordinated(previous)
+                # The two needs already form a pair. Looking for any "and"
+                # in the next clause would also split idioms like «так і не».
+                and prop.pred != "want_eat_drink" and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)
                 and not (prop.link in KEPT and not self.prodrop
@@ -1104,10 +1108,11 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        # Keep taking something and walking out in one short clause pair.
-        # A separate one-word exit would otherwise repeat the taker's name.
-        carry_out = (key == "join_and" and state.last_pred == "take" and prop.pred == "leave")
-        if (prop.link != "but" and not (state.brief or state.must_join or carry_out)
+        # Keep short, closely related actions together where a standalone
+        # second clause would bring back the same name.
+        pair = key == "join_and" and (state.last_pred, prop.pred) in {
+            ("take", "leave"), ("eat_up", "drink")}
+        if (prop.link != "but" and not (state.brief or state.must_join or pair)
                 and state.rng.random() >= compose.style(state).join):
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
@@ -1139,9 +1144,14 @@ class Language:
         language's `join_and`."""
         if not sentence or "join_and" not in self.templates:
             return False
-        joins = self.templates["join_and"]
-        words = {w for t in ([joins] if isinstance(joins, str) else joins)
-                 for w in re.findall(r"\w+", t.replace("{s}", ""))}
+        words = self._memo.get("conjunctions")
+        if words is None:
+            joins = self.templates["join_and"]
+            words = {w for t in ([joins] if isinstance(joins, str) else joins)
+                     for w in re.findall(r"\w+", t.replace("{s}", ""))}
+            # A verb form may already include the euphonic variant («й»).
+            variants = self.naming.get("variants", {})
+            self._memo["conjunctions"] = words = words | {w for w, v in variants.items() if v in words}
         return any(w in words for w in re.findall(r"\w+", SLOT.sub(" ", sentence)))
 
     @staticmethod
@@ -1924,25 +1934,31 @@ class Language:
             return opened(frame.format(ask=asked)) if asked else ""
         return opened(frame.format(clause=clause))
 
-    def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
+    def _framed(self, key: str, prop: Prop, told: dict[int, str] | None, salt: str = "") -> str:
+        return self._frame(self._form(key, prop, salt), prop, told)
+
+    def _frame(self, frame: str, prop: Prop, told: dict[int, str] | None) -> str:
         """A question around a clause: `{clause}` as the text said it,
         `{ask}` in question order."""
-        frame = self._form(key, prop)
         if "{ask}" in frame:
             return capitalized(frame.format(ask=self._asked(prop, told)))
         # a clause that ends in a quoted «?» or «!» takes no stop after it:
         # «Бабуся спитала: «За що ти вдячний?» Чому?»
         return QUOTED_STOP.sub(r"\1", capitalized(frame.format(clause=self._clause(prop, told))))
 
-    def _form(self, key: str, about: Prop) -> str:
+    def _form(self, key: str, about: Prop, salt: str = "") -> str:
         """A question's wording: the grammar's one, or of its variants
         the one drawn by the question's key and what it asks about, so a
-        question is worded the same way every time it is asked, and the
+        question is worded the same way within a scene, and the
         records ask it in every wording the grammar has («Де книжка?»,
         «Скажи, де книжка.», «А де зараз книжка?»)."""
         found = self.questions[key]
         if isinstance(found, str):
             return found
+        if salt:
+            # The same proposition can recur in hundreds of stories. Its
+            # truth must not become associated with a particular frame.
+            return random.Random(f"frame:{key}:{about!r}:{salt}").choice(found)
         return found[zlib.crc32(f"{key}:{about!r}".encode("utf-8")) % len(found)]
 
     def question(self, q: Question, told: dict[int, str] | None = None,
@@ -1992,8 +2008,11 @@ class Language:
     def yesno_forms(self, prop: Prop) -> set[str]:
         """Every way a yes-no question about `prop` is asked: framed, and
         direct where the language asks it so («Чи взимку тепло?»)."""
-        return {self._euphonic(text) for text in (self._framed("yesno", prop, None),
-                                                  self._direct(prop, None, always=True)) if text}
+        frames = self.questions["yesno"]
+        variants = [frames] if isinstance(frames, str) else frames
+        texts = [self._frame(frame, prop, None) for frame in variants]
+        texts.append(self._direct(prop, None, always=True))
+        return {self._euphonic(text) for text in texts if text}
 
     def _question(self, q: Question, told: dict[int, str] | None = None,
                   salt: str = "", fresh: dict[int, frozenset[str]] | None = None
@@ -2123,7 +2142,7 @@ class Language:
             return (capitalized(self._form("who", q.about).format(rest=without_subject)),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
-            return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
+            return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told, salt),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.NAME:                  # «Як звати кота? — Вусик.»
             return (capitalized(self._fill(self.questions["name"], q.about, state=None, asked=True)),

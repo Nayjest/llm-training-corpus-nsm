@@ -21,7 +21,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `truth_after_lie` | belief | the same, then told the truth → now knows where it is |
 | `witness` | belief | a third was nearby when it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
-| `fetch` | motion | food lies near, hungry → took → ate → glad |
+| `fetch` | motion | hungry → picked up food → still holding it, or ate it and felt glad |
 | `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found, relieved or glad |
 | `put_and_take` | places | put it at home and left — another took it |
 | `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad; (half the time) the other is far away, nothing is taken, found where it was left, glad |
@@ -79,7 +79,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `toys_in_all` | quantifiers | balls and dolls, found more: how many toys in all |
 | `give_drink` | needs | thirsty → (came near) → asked for a drink → given → drank: is it true that she is thirsty |
 | `refusal_drink` | needs | thirsty → (came near) → asked for a drink → refused by one thirsty too («теж хотів пити») → disappointed: why — the owner's own thirst |
-| `eat_and_drink` | needs | hungry and thirsty at once → ate the pear → drank the milk; (half the time) nothing to drink — still thirsty |
+| `eat_and_drink` | needs | hungry and thirsty → ate, drank, or did both → which need remains? |
 | `put_on_warm` | needs | cold → put on the jacket she had → warm |
 | `ask_warm` | needs | cold → asked for a hat → given for the cold, put it on, warm; or refused by one cold too, still cold |
 | `tired_sleep` | needs | ran all evening → tired → went to bed → slept → woke up rested the next morning |
@@ -102,7 +102,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
 | `ride_to_grandparent` | work | grandma had a pear, the child was far away → the driver drove him to grandma's → thanked the driver → grandma gave him the pear |
 | `ask_first` | rules | took her toy without asking → she was angry → the teacher said one may not → so he gave it back → asked for it → she gave it to him: why did he give it back, is it true that one may take others' things |
-| `wash_rule` | rules | hungry → mother said hands are washed before eating → so he washed them → ate: who told him, is it true that one must |
+| `wash_rule` | rules | hungry → told to wash hands before eating → washed them → the story ends just before or just after eating |
 | `tidy_rule` | rules | had a ball and a doll → father said to put the toys away → so she put both into a box: why, is it true that one must |
 | `may_after_dinner` | rules | «Можна мені сливу?» → «Можна, але спочатку повечеряй» → so he had dinner → then got it: why did he have dinner, who asked for it |
 | `winter_hat` | weather | winter, cold outside → had a hat and wanted a walk → «Надворі холодно, одягнися тепло» → so she put the hat on and went for a walk: why, who told her to dress warmly, is it true that it is warm in winter |

@@ -58,6 +58,32 @@ class Knowledge(unittest.TestCase):
                 self.assertEqual(validate.spaces(scene, self.actions), [])
             self.assertEqual(combinations, {(x, y) for x in "XY" for y in "XY"})
 
+    def test_meal_preparation_does_not_satisfy_hunger(self):
+        for name, person, before, meal in (("fetch", "B", "take", "eat"),
+                                           ("wash_rule", "A", "wash_by_rule", "eat_clean")):
+            outcomes = set()
+            for seed in range(32):
+                scene, world, _ = story.simulate(self.library, self.library.chain(name),
+                                                  random.Random(seed))
+                actions = [p.action for p in scene.props if p.action]
+                self.assertIn(before, actions)
+                self.assertEqual(world.holds(("hungry", person)), meal not in actions)
+                self.assertEqual(world.holds(("at", "X", person)), meal not in actions)
+                outcomes.add(meal in actions)
+            self.assertEqual(outcomes, {True, False})
+
+    def test_eating_and_drinking_resolve_separate_needs(self):
+        outcomes = set()
+        for seed in range(48):
+            scene, world, _ = story.simulate(self.library, self.library.chain("eat_and_drink"),
+                                              random.Random(seed))
+            actions = {p.action for p in scene.props}
+            hungry, thirsty = world.holds(("hungry", "A")), world.holds(("thirsty", "A"))
+            self.assertEqual(hungry, "eat_full" not in actions)
+            self.assertEqual(thirsty, "drink" not in actions)
+            outcomes.add((hungry, thirsty))
+        self.assertEqual(outcomes, {(True, False), (False, True), (False, False)})
+
     def test_a_sequel_cannot_bring_an_absent_mover_back(self):
         parent, sequel = journal.chain("moved_resolved")
         scene = story.run(self.library, [parent, sequel], story.seeded(0))

@@ -2386,6 +2386,8 @@
   # subject («Оля потім повернулася»). `reported` — what someone said,
   # told without quoting: more variants of the predicate's own.
   compose:
+    # The full subject noun in be_at would repeat the thing just taken.
+    omit_after: {take: be_at}
     more:
       link_after: ["невдовзі {s}"]
       link_so: ["через це {s}"]
