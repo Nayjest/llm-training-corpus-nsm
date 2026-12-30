@@ -12,8 +12,10 @@ import torch
 
 from nsm.contrast import selected
 from nsm.core.contrast import stream
+from training.chat import trained_layout
+from training import instructions
 from training import access_pool, audit_contrast, audit_dialogue, check_contrast, common, contrast, data, tokenizer
-from training.train import chat_batches
+from training.train import chat_batches, chat_target
 
 
 class Training(unittest.TestCase):
@@ -34,6 +36,127 @@ class Training(unittest.TestCase):
         for bad in [dict(each=-1), dict(tokens=0), dict(max_share=2), dict(typo=True)]:
             with self.assertRaises(ValueError):
                 contrast.options(dict(enabled=True, contrast={**self.recipe, **bad}), ["en"])
+
+    def test_standard_and_control_identity(self):
+        for recipe in ("qwen3-s", "qwen3-s-c-e10", "qwen3-m-c-e10", "qwen3-l-c-e10"):
+            cfg = tomllib.loads((common.HERE/"configs"/f"{recipe}.toml").read_text("utf8"))
+            self.assertTrue(common.standard_contrast(cfg))
+            default = common.run_name(cfg)
+            old = deepcopy(cfg)
+            common.disable_contrast(cfg)
+            self.assertFalse(common.standard_contrast(cfg))
+            self.assertEqual(default, common.run_name(cfg).replace(recipe, recipe+"-families"))
+            self.assertEqual(common.config_changes(old, cfg), [])
+            cfg["data"]["contrast"] = True
+            self.assertEqual(common.config_changes(old, cfg), ["data.contrast"])
+        self.assertFalse(common.standard_contrast(self.cfg))
+        with self.assertRaises(ValueError):
+            common.standard_contrast({"data": {"contrast": "off"}})
+
+    def test_padding_is_atomic_preserves_the_base_and_resumes(self):
+        def plan(history=()):
+            return contrast.Padding(self.tok, 512, ["en", "uk"], 7919, [1, 1], smoke=True, completed=history)
+
+        pad = plan()
+        # A family cannot use its first row if the rest cannot be placed.
+        tiny = torch.full((2, 512), -1, dtype=torch.int32)
+        tiny[:, 0] = self.eos
+        self.assertEqual(pad.fill(tiny, torch.ones_like(tiny), torch.ones(2, dtype=torch.bool),
+                                  self.eos, "epoch-1"), 0)
+        self.assertTrue((tiny[:, 1:] == -1).all())
+        self.assertTrue(pad.history[0]["pending"])
+        resumed = plan(deepcopy(pad.history))
+        base = torch.full((600, 512), -1, dtype=torch.int32)
+        base[:, :3] = torch.tensor([self.eos, 12, self.eos])
+        skills = torch.zeros(len(base), dtype=torch.bool)
+        skills[::4] = True
+
+        class Schedule:
+            places = [[0, 5]]
+
+            def count(self, epoch):
+                return 440
+
+        eligible = instructions.corpus_rows(base, skills, Schedule(), 0)
+        self.assertFalse(eligible[skills].any())
+        self.assertFalse(eligible[(~skills).nonzero().flatten()[[10, 15]]].any())
+        eligible[500:] = False
+
+        def padded(plan):
+            rows, keep = base.clone(), torch.ones_like(base, dtype=torch.bool)
+            keep[:, 1] = False
+            saved = io.StringIO()
+            tokens = plan.fill(rows, keep, eligible, self.eos, "epoch-2", saved)
+            self.assertTrue(torch.equal(rows[~eligible], base[~eligible]))
+            self.assertTrue(torch.equal(rows[:, :3], base[:, :3]))
+            self.assertFalse(keep[:, 1].any())
+            self.assertTrue(keep[:, 2].all())
+            self.assertEqual(int((rows[:, 3:] >= 0).sum()), tokens)
+            report = plan.report()
+            self.assertEqual(report["delivered_batches"], report["planned_batches"])
+            self.assertEqual(report["targets"], int((keep[:, 3:] & (rows[:, 3:] >= 0)).sum()))
+            chats = [json.loads(line) for line in saved.getvalue().splitlines()]
+            self.assertEqual(len(chats), report["records"])
+            self.assertEqual({c["split"] for c in chats}, {"train"})
+            expected = {data.chat_layout_text(c["messages"])[0] for c in chats}
+            for row in rows[rows[:, 3] >= 0, 3:]:
+                ids = row[row >= 0].tolist()
+                self.assertEqual(ids[-1], self.eos)
+                expected.remove(self.tok.decode(ids[:-1], skip_special_tokens=False))
+            self.assertFalse(expected)
+            return rows, keep
+        for a, b in zip(padded(pad), padded(resumed), strict=True):
+            self.assertTrue(torch.equal(a, b))
+        self.assertEqual(pad.report(), resumed.report())
+        run = dict(dataset=dict(contrast=pad.report()), best_epoch=1)
+        self.assertEqual(trained_layout(run), "chat")
+        self.assertEqual(trained_layout(run, "best"), "corpus")
+        self.assertEqual(trained_layout(dict(run, best_epoch=2), "best"), "chat")
+        self.assertEqual(trained_layout({"dataset": {}}), "corpus")
+
+    def test_short_tail_and_partial_epochs_share_a_single_quota(self):
+        counts = [2977, 2978, 2979, 2979, 2980, 2978, 2980, 2978, 2975, 2980]
+        tail = chat_target({"share": .05}, sum(counts))
+        self.assertEqual(tail, 1489)
+        pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, counts+[tail])
+        self.assertEqual(pad.stops[-1], 2880)
+        self.assertEqual(pad.stops[-1]-pad.stops[-2], 138)
+        short = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2])
+        self.assertEqual(short.stops, [1350, 2700, 2880])
+        with self.assertRaisesRegex(ValueError, "plan changed"):
+            contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2000)])
+
+    def test_standard_chat_keeps_original_shifted_targets(self):
+        pad = contrast.Padding(self.tok, 512, ["uk", "en"], 7919, [1], smoke=True)
+        seqs = torch.full((400, 512), -1, dtype=torch.int32)
+        seqs[:, :3] = torch.tensor([self.eos, 12, self.eos])
+        masks = torch.zeros_like(seqs)
+        masks[:, 1] = 1
+        with patch.object(data, "packed", return_value=(seqs, 0., masks)):
+            batches = list(chat_batches([], self.tok, self.eos, 512, 7919, 10, 32, padding=pad))
+        labels = torch.cat([y for _, y, _ in batches])
+        self.assertEqual(len(batches), 10)
+        self.assertTrue((labels[:, 0] == 12).all())
+        self.assertTrue((seqs[320:, 3:] == -1).all())
+        self.assertGreater(pad.report()["records"], 0)
+        self.assertEqual(int((labels[:, 1:] >= 0).sum()), pad.report()["targets"])
+        for decoded in self.tok.decode_batch([row[row >= 0].tolist() for row in labels[:, 1:]
+                                               if (row >= 0).any()], skip_special_tokens=False):
+            self.assertIn(common.END, decoded)
+            self.assertNotIn(common.ROLE_TOKENS["user"], decoded)
+            self.assertNotIn(common.ROLE_TOKENS["assistant"], decoded)
+
+    def test_padding_token_cap_and_missing_separator(self):
+        pad = contrast.Padding(self.tok, 512, ["en"], 7919, [1], smoke=True)
+        pad.recipe["tokens"] = 1
+        seqs = torch.full((400, 512), -1)
+        seqs[:, 0] = self.eos
+        eligible = torch.ones(len(seqs), dtype=torch.bool)
+        self.assertEqual(pad.fill(seqs, torch.ones_like(seqs), eligible, self.eos, "chat"), 0)
+        self.assertEqual(pad.report()["records"], 0)
+        seqs[1, 0] = self.eos + 1
+        with self.assertRaisesRegex(ValueError, "separator"):
+            contrast.Holes(seqs, eligible, self.eos, 7)
 
     def test_full_chat_path(self):
         recs = data.encode(self.tok, "en", "train", texts=["> Test?\n< Yes."]*10500)

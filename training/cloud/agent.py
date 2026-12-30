@@ -179,6 +179,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
                "--resume", "--save-minutes", str(queue["save_minutes"])]
     if run.get("no_books"):
         command.append("--no-books")
+    if run.get("no_contrast"):
+        command.append("--no-contrast")
     if run.get("legacy_qwen3"):
         command.append("--legacy-qwen3")
     if run.get("tag"):

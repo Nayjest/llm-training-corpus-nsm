@@ -1,4 +1,5 @@
-"""Reserve whole contrast families inside the existing chat replay budget."""
+"""Fit complete families into standard training or a fixed chat replay experiment."""
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from contextlib import nullcontext
 import hashlib
@@ -69,21 +70,26 @@ def encode(batch, tok):
     return recs
 
 
-def fresh(tok, context, languages, recipe, seed, stats):
-    """Shuffle cells, never truncate a family. Each language draws its own fresh sample."""
-    rng = random.Random(f"contrast-mix:{seed}")
-    streams = {}
-    quotas = {}
+def quotas_for(languages, recipe):
     for i, code in enumerate(sorted(languages)):
         for j, d in enumerate((*DOMAINS, "journal")):
             if recipe.get("smoke") and j % len(languages) != i:
                 continue
             n = recipe["journal" if d == "journal" else "each"]
             if n:
-                cell = code+"/"+d
-                streams[cell] = (journal.journals(code, seed) if d == "journal"
-                                 else stream(code, d, f"{seed}:{code}"))
-                quotas[cell] = n
+                yield code, d, n
+
+
+def fresh(tok, context, languages, recipe, seed, stats):
+    """Shuffle cells, never truncate a family. Each language draws its own fresh sample."""
+    rng = random.Random(f"contrast-mix:{seed}")
+    streams = {}
+    quotas = {}
+    for code, d, n in quotas_for(languages, recipe):
+        cell = code+"/"+d
+        streams[cell] = (journal.journals(code, seed) if d == "journal"
+                         else stream(code, d, f"{seed}:{code}"))
+        quotas[cell] = n
     order = list(streams)
     for i in range(max(quotas.values(), default=0)):
         rng.shuffle(order)
@@ -104,6 +110,148 @@ def fresh(tok, context, languages, recipe, seed, stats):
                 stats[key]["over_context"] += 1
             if stats[key]["families"] <= i:
                 raise ValueError(f"cannot fill {key} at context {context}")
+
+
+class Holes:
+    """One chat per eligible row. Reserve an entire batch before writing any token."""
+
+    def __init__(self, seqs, eligible, eos, seed):
+        self.width = seqs.shape[1]
+        self.bins = defaultdict(list)
+        used = (seqs >= 0).sum(dim=1, dtype=torch.int32)
+        rows = (eligible & (used > 0) & (used < self.width)).nonzero().flatten()
+        if not (seqs[rows, used[rows]-1] == eos).all():
+            raise ValueError("missing separator before contrast chat")
+        for row, start in zip(rows.tolist(), used[rows].tolist(), strict=True):
+            self.bins[self.width-start].append(row)
+        self.rooms = sorted(self.bins)
+        rng = random.Random(seed)
+        for rows in self.bins.values():
+            rng.shuffle(rows)
+
+    def reserve(self, recs):
+        slots = {}
+        for i in sorted(range(len(recs)), key=lambda i: -recs[i].size):
+            size = recs[i].size
+            # Round up where possible so a tight fit does not reveal the exact answer length.
+            pos = bisect_left(self.rooms, (size+15)//16*16)
+            if pos == len(self.rooms):
+                pos = bisect_left(self.rooms, size)
+            if pos == len(self.rooms):
+                for room, row in reversed(slots.values()):
+                    if not self.bins[room]:
+                        self.rooms.insert(bisect_left(self.rooms, room), room)
+                    self.bins[room].append(row)
+                return None
+            room = self.rooms[pos]
+            slots[i] = room, self.bins[room].pop()
+            if not self.bins[room]:
+                self.rooms.pop(pos)
+        return [(slots[i][1], self.width-slots[i][0]) for i in range(len(recs))]
+
+
+class Padding:
+    """Spread a single seeded draw over main epochs and the optional chat tail.
+
+    The checkpoint needs only completed window reports. Replaying the draw
+    restores pending batches and regenerates an interrupted window exactly.
+    """
+
+    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=()):
+        if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
+            raise ValueError("contrast needs distinct supported languages")
+        if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
+            raise ValueError("contrast training needs a chat tokenizer")
+        self.recipe = dict(each=64, journal=32, tokens=14_000_000)
+        if smoke:
+            self.recipe.update(each=1, journal=0, smoke=True)
+        self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))
+        # A short chat tail and a partial last epoch have less padding.
+        # Use cumulative integer quotas so rounding never discards a batch.
+        total_steps = sum(steps)
+        if not total_steps or any(n <= 0 for n in steps):
+            raise ValueError("contrast needs a positive length for each window")
+        self.stops = []
+        elapsed = 0
+        for n in steps:
+            elapsed += n
+            self.stops.append(elapsed*self.total//total_steps)
+        self.seed = seed
+        self.history = list(completed)
+        self.draws = fresh(tok, context, languages, self.recipe, seed, defaultdict(Counter))
+        self.pending = {}
+        self.drawn = 0
+        if self.history:
+            last = self.history[-1]
+            if len(self.history) > len(steps) or last["drawn"] > self.stops[len(self.history)-1]:
+                raise ValueError("contrast plan changed since the checkpoint")
+            pending = set(last["pending"])
+            for i in range(last["drawn"]):
+                item = next(self.draws)
+                if i in pending:
+                    self.pending[i] = item
+            self.drawn = last["drawn"]
+
+    def fill(self, seqs, masks, eligible, eos, phase, save=None):
+        index = len(self.history)
+        if index >= len(self.stops):
+            raise ValueError("unexpected contrast window")
+        holes = Holes(seqs, eligible, eos, f"contrast-padding:{self.seed}:{index}")
+        cells = defaultdict(Counter)
+        used = sum(w["tokens"] for w in self.history)
+        budget = self.recipe["tokens"] - used
+        digest = hashlib.sha256()
+        stop = self.stops[index]
+        # A family that did not fit has first claim on the next window.
+        for i in [*self.pending, *range(self.drawn, stop)]:
+            if not holes.rooms:
+                break
+            if i == self.drawn:
+                self.pending[i] = next(self.draws)
+                self.drawn += 1
+            batch, recs = self.pending[i]
+            cost = sum(r.size for r in recs)
+            if cost > budget:
+                continue
+            slots = holes.reserve(recs)
+            if slots is None:
+                continue
+            del self.pending[i]
+            budget -= cost
+            first = batch.cases[0]
+            cell = cells[first.code+"/"+first.domain]
+            cell.update(families=1, tokens=cost, chats=len(recs))
+            for (row, start), r, c in zip(slots, recs, batch.cases, strict=True):
+                end = start+r.size
+                seqs[row, start:end-1] = torch.as_tensor(r.ids, dtype=seqs.dtype)
+                seqs[row, end-1] = eos
+                masks[row, start:end] = 0
+                for a, b, _ in r.answers:
+                    masks[row, start+a:start+b] = 1
+                    cell["targets"] += b-a
+                cell["singles"] += len(r.answers) == 1
+                digest.update(f"{row}:{start}:{c.family}\0{c.text}\0".encode())
+                if save:
+                    print(json.dumps(c.record(), ensure_ascii=False), file=save)
+        totals = sum(cells.values(), Counter())
+        report = dict(phase=phase, drawn=self.drawn, pending=list(self.pending),
+                      cells=dict(cells), sha256=digest.hexdigest(), tokens=totals["tokens"],
+                      records=totals["chats"], targets=totals["targets"])
+        self.history.append(report)
+        print(f"contrast in {phase}: {report['records']:,} chats, {report['targets']:,} targets, "
+              f"{len(self.pending)} batches pending", flush=True)
+        return report["tokens"]
+
+    def report(self):
+        cells = defaultdict(Counter)
+        for window in self.history:
+            for key, counts in window["cells"].items():
+                cells[key].update(counts)
+        totals = sum(cells.values(), Counter())
+        return dict(mode="padding", seed=self.seed, recipe=self.recipe, windows=self.history,
+                    cells=dict(cells), records=totals["chats"], targets=totals["targets"],
+                    occupied_tokens=totals["tokens"], token_cap=self.recipe["tokens"],
+                    planned_batches=self.total, delivered_batches=totals["families"])
 
 
 def insert(seqs, masks, free, tok, eos, seed, languages, recipe, stats, save=None):
