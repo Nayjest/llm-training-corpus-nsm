@@ -26,6 +26,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `put_and_take` | places | put it at home and left — another took it |
 | `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad; (half the time) the other is far away, nothing is taken, found where it was left, glad |
 | `false_belief_resolved` | places | the same; where it was taken, they are then told the truth |
+| `took_one_of_two` | places | left two things at home → someone took one → is the one the owner has in mind still there? |
 | `asked_twice` | persistence | refused, wanting it too → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
 | `rivalry` | persistence | two want the same; the second is too late, refused by the one who wanted it |
@@ -60,6 +61,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `two_gifts_then_eat` | counting | gave to two people in turn, then ate one or more: three steps |
 | `pack_away` | space | put it in a box, moved the box: where the thing is now — nested |
 | `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
+| `moved_one_of_two` | space | put two things together → someone moved one → the owner thinks of either one before coming back |
 | `moved_resolved` | space | the same, then they are told where it is |
 | `box_moved` | space | the thing is still in the box, but the box is not where they left it |
 | `pick_trait` | properties | had two of a kind, gave the one of the asked colour or size, half each: who has which, who has the bigger one |

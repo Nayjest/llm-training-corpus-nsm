@@ -256,6 +256,16 @@ class Retold(unittest.TestCase):
         self.assertEqual(forms.pairs(out)[1:], forms.pairs(text))
         self.assertEqual(validate.summary_layout(uk, scene, text), [])
 
+    def test_articles_are_not_mentions_of_the_furniture(self):
+        scenes = (self.scene("moved_one_of_two", i) for i in range(100))
+        scene = next(s for s in scenes if any(e.object == "bed" for p in s.props
+                                              for e in p.args.values()))
+        for code, text, repeated, noun in [
+                ("en", "The key is in the bag.", "The bed is by the bed.", "bed"),
+                ("es", "La llave está en la caja.", "La cama junto a la cama.", "cama")]:
+            self.assertEqual(forms.twice(self.langs[code], scene.props, text), [])
+            self.assertEqual(forms.twice(self.langs[code], scene.props, repeated), [noun])
+
     def test_a_summary_in_every_language(self):
         for code, lang in self.langs.items():
             retold = forms.summary(lang, self.scene("hide_find"))

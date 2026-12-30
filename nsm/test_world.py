@@ -1,8 +1,10 @@
 """What later steps can rely on, even when the story asks no question about it."""
 from dataclasses import replace
+import random
 import unittest
 from unittest.mock import patch
 
+from nsm import validate
 from nsm.core import story
 from nsm.core.contrast import journal
 from nsm.core.plan import World
@@ -34,6 +36,24 @@ class Knowledge(unittest.TestCase):
                 for i in range(10):
                     with self.subTest(scenario=name, draw=i):
                         story.generate(self.library, story.seeded(0, name, i), name)
+
+    def test_a_move_changes_only_the_belief_about_that_item(self):
+        for name, action, pred in [("took_one_of_two", "take_from_place", "think_where"),
+                                   ("moved_one_of_two", "move_spot", "think_spot")]:
+            combinations = set()
+            for seed in range(128):
+                scene = story.generate(self.library, random.Random(seed), name)
+                move, = [p for p in scene.props if p.action == action]
+                thought, = [p for p in scene.props if p.pred == pred]
+                item = thought.arg("patient")
+                combinations.add((move.arg("patient").key, item.key))
+                question, = [q for q in scene.questions if q.kind is story.Ask.YESNO
+                             and q.about.args.get("theme") == item
+                             and q.about.args.get("place") == thought.arg("place")
+                             and q.about.rel == thought.rel]
+                self.assertEqual(question.yes, move.arg("patient") != item)
+                self.assertEqual(validate.spaces(scene, self.actions), [])
+            self.assertEqual(combinations, {(x, y) for x in "XY" for y in "XY"})
 
     def test_a_sequel_cannot_bring_an_absent_mover_back(self):
         parent, sequel = journal.chain("moved_resolved")
