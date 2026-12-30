@@ -25,7 +25,6 @@
   say: speak_for
 
 - scenario: asked_twice
-  needs: [ask_for, refuse, think_again, give]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [wants, A, X], [not_good, A], [near, B]]
@@ -42,7 +41,6 @@
     - {action: give, agent: A, recipient: B, patient: X}
 
 - scenario: friend_persuades
-  needs: [ask_for, refuse, speak_for, give]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [wants, A, X], [not_good, A], [near, B], [near, C], [friend, C, A]]
@@ -58,7 +56,6 @@
     - {action: give, agent: A, recipient: B, patient: X}
 
 - scenario: rivalry
-  needs: [ask_for, give, refuse]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [wants, C, X], [good, A], [not_good, B], [near, B], [near, C]]

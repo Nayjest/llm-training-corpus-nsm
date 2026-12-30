@@ -96,7 +96,6 @@
 # carried a glass (a jar), dropped it, it fell on the floor, so it broke;
 # a grown-up: glass breaks easily
 - scenario: glass_breaks
-  needs: [carry_glass, drop, break_glass, rule_glass]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {G: fragile}
@@ -112,7 +111,6 @@
 # sank; picked up a stick, it was light, threw it in, but it floated; a
 # grown-up: a stone sinks, wood floats
 - scenario: float_sink
-  needs: [pick_heavy, pick_light, throw_in, sink, float, rule_float]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {S: sinks, W: floats}

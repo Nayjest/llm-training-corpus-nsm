@@ -124,7 +124,6 @@
 # language); practised alone, not yet; tired, so wanted to give up; went
 # on, for the wish or for a friend's words, and learnt
 - scenario: learn_alone
-  needs: [practise, tire, want_quit, cheer, keep_on, keep_on_cheered, learn_finally]
   people: [A, P]
   things: {S: adult_skill}
   start: [[unable, A, S], [wants_learn, A, S], [on_own, A]]
@@ -144,7 +143,6 @@
 # the same, given up: tired, she wanted to give up and gave up, so she
 # never learnt
 - scenario: give_up_learning
-  needs: [practise, tire, want_quit, give_up]
   people: [A]
   things: {S: adult_skill}
   start: [[unable, A, S], [wants_learn, A, S]]
@@ -159,7 +157,6 @@
 
 # a dream far away, a grown-up's word on how far, and a start now
 - scenario: dream_far
-  needs: [ask_need, tell_study, start_study]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {S: calling}

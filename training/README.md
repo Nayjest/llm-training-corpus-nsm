@@ -23,6 +23,7 @@ python -m training.chat <run>                      # talk to a trained model, in
 python -m training.chat_phase <run>                # a chat phase on top of a finished run: it chats
 python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
+python -m training.forms qwen3-l-c-e10 d0.24.0     # answers right by the form a story is laid out in
 ```
 
 For a small matched comparison, run `training.train` with
@@ -36,6 +37,11 @@ Every recipe trains on every language of the release, six since datasets
 0.19.0 (`[data] languages`); `training.test_languages` fails on a recipe
 that lists fewer. Runs before #486 were mostly trained on four (en,
 es, pl, uk) and compare with six-language runs only roughly.
+
+Standard training includes [contrast families](#contrast-families)
+automatically, including the main `qwen3-s` command above and the
+S, M and L ten-epoch chat recipes. The trainer generates these chats
+during packing. The release's `train.txt` alone gives the fixed corpus.
 
 `qwen3-s` is the main model: the corpus's text for 30 epochs with the
 79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
@@ -162,7 +168,7 @@ model = load_model("training/checkpoints/<run>/final").eval()
 
 A run lives in `training/runs/<id>/` and `training/checkpoints/<id>/`.
 The id is `<date>_<name>_d<datasets version>_s<seed>`, where the name is
-the config's `name` with the suffixes `common.run_name` adds (books,
+the config's `name` with the suffixes `common.run_name` adds (families, books,
 in-place instructions, `-packed`), then the decoder and its version
 ([below](#decoder-versions)), as in
 `2026-12-29_qwen3-l-c-e10-mixed-q0.5-inplace0.5-vg1_d0.27.0_s0`. The id
@@ -726,12 +732,38 @@ below still runs on the remaining ordinary replay rows.
 
 ### Contrast families
 
-[`qwen3-l-families.toml`](configs/qwen3-l-families.toml) uses the same
-decoder and fixed chat schedule. It reserves whole families of related
-worlds within replay. Every question also opens its own chat. The CPU
-audit uses the last epoch of access rotation and checks shifted labels.
-See [Contrast families](../docs/contrast.md) for generation, limits,
-held-out pairs and the paired exact-match check.
+The standard trainer draws 64 batches per domain and language plus
+32 journal batches per language across the run. Each question opens a
+standalone chat with its full story. The same world also has a multi-turn
+chat. The stream uses the training split only. The six languages share
+split ownership with the [held-out pairs](../docs/contrast.md).
+
+The trainer spreads the draw across the main epochs and the chat phase
+in proportion to their step counts. The bundled plateau recipe can stop
+inside a main epoch, so it uses the chat phase alone. Each new chat
+starts after a record separator in unused space. Each row takes at
+most one new chat. Skills, book rows and rows past the step cap are
+excluded. Existing tokens, labels, access
+rotation and step counts stay intact. Only assistant answers and their
+turn endings add loss. Packing and the extra supervised tokens cost time.
+
+A batch that cannot fit in full waits for the next window. A run can
+add up to 14 million tokens. Check `dataset.contrast` in `run.json`
+for planned and delivered batches, actual chats, targets, occupied
+tokens, per-language and domain counts and each window's digest.
+Short runs can leave some batches out. Smoke runs request seven
+domain batches in total. The chat template is available on exported
+weights that read these chats, even on a recipe without a chat phase.
+
+Ordinary runs have `-families` in their name. For a control or to resume
+a checkpoint from before this default, pass `--no-contrast`, set
+`[data] contrast = false` in a regular recipe or use `no_contrast: true`
+in the cloud queue. The two fixed dialogue experiments keep their own
+mix. [`qwen3-l-dialogue.toml`](configs/qwen3-l-dialogue.toml) measures
+dialogue alone. [`qwen3-l-families.toml`](configs/qwen3-l-families.toml)
+reserves entire replay rows for contrast with a fixed 3,072-step chat
+phase. Its [CPU comparison](../docs/contrast.md#fixed-replay-experiment)
+measures that experiment separately.
 
 ### Fresh instructions within the planned steps
 

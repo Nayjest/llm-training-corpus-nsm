@@ -186,6 +186,7 @@ from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
 from nsm.core import arithmetic, forms, meaning, talk, translate, typos
 from nsm.core import names as naming
 from nsm.core.kinds import ONE_PASS, RECORDS
+from nsm.core.plan import PackError
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, pick, seeded, shown_traits
 from nsm.core.corpus import Item, dump
@@ -269,6 +270,10 @@ def one_pass(kind: str, lang: Language, each: int) -> list[tuple[object, str]]:
     return module.records(lang)[:each or None]
 
 
+class SelectionError(ValueError):
+    """The requested record types cannot be generated with this selection."""
+
+
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
           seed: int | None, each: int = 0, packs: list[str] | None = None,
           loaded: tuple[Language, Library, Lexicon | None] | None = None) -> list[Item]:
@@ -286,6 +291,18 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         item.plain = naming.plain(lang, item.text)
         item.text = naming.rename(marked, item.text, rng, context)
         return item
+
+    for kind in types:
+        if kind in library.unavailable:
+            raise SelectionError(f"unavailable scenario: {library.unavailable[kind]}")
+        if kind in library.scenarios and not lang.supports(library.scenarios[kind], library.actions):
+            raise SelectionError(f"unavailable scenario for {lang_code}: {kind}")
+    uk_types = [t for t in types if t in UK_ONLY]
+    if uk_types and lang_code != "uk":
+        raise SelectionError(f"types {', '.join(uk_types)} exist only for uk so far")
+    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
+    if unknown:
+        raise SelectionError(f"unknown types: {', '.join(sorted(unknown))}")
 
     # `--n` is how many texts come out in total, not per type
     scene_types = [t for t in types if t in library.scenarios]
@@ -316,9 +333,6 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                     tags=tags)
         items.append(told_of(item, seeded(base, kind, i, "names"), naming.context(scene)))
 
-    uk_types = [t for t in types if t in UK_ONLY]
-    if uk_types and lang_code != "uk":
-        raise SystemExit(f"types {', '.join(uk_types)} exist only for uk so far")
     if uk_types:
         lex = Lexicon.load() if lex is None else lex
         maker = Examples(marked, library)
@@ -401,9 +415,6 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                         tags=shown_traits(said.props) | {f"scene:{said.pattern}"})
             items.append(told_of(item, seeded(base, "talk", i, "names"), "child"))
 
-    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
-    if unknown:
-        raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
 
 
@@ -432,8 +443,11 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ",".join(("stories", *RECORDS, *(("defrule", "define", "name", "newword") if a.lang == "uk" else ())))
-    items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
-                  a.seed, a.each, a.packs.split(",") if a.packs else None)
+    try:
+        items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
+                      a.seed, a.each, a.packs.split(",") if a.packs else None)
+    except (SelectionError, PackError) as error:
+        raise SystemExit(str(error)) from None
     items.sort(key=lambda i: (i.layer, i.type, i.word))
 
     if a.show is not None:

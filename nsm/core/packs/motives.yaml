@@ -296,7 +296,6 @@
 
 # asked for, or carried unasked; the reward taken, or refused
 - scenario: help_neighbour
-  needs: [ask_carry, promise_reward, see_struggle, carry_reward, carry_kind, thank_help, pay_reward, offer_thanks, refuse_reward, keep_reward]
   people: [A, N]
   cast: {N: [neighbour]}
   things: {Y: homemade}
@@ -318,7 +317,6 @@
 
 # broke it, afraid, lied, believed, ashamed; owned up, or kept silent
 - scenario: broken_glass
-  needs: [break_by_accident, fear_blame, ask_who_broke, lie_blame, believe_lie, get_ashamed, own_up, praise_truth, keep_secret]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: fragile}
@@ -337,7 +335,6 @@
 
 # promised, tempted; kept the promise, or went and let her down
 - scenario: kept_promise
-  needs: [invite_out, want_go, refuse_invite, help_move, say_reliable, go_football, wait_in_vain, think_unreliable]
   people: [A, B, F]
   start: [[promised_help, A, B], [keeps_word, A], [free, A]]
   vary: [{off: [keeps_word, A]}]

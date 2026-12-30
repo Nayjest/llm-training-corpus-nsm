@@ -67,7 +67,6 @@
     - {pred: feel_bad, args: {experiencer: agent}}
 
 - scenario: learn_where
-  needs: [move_near, tell_where]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[knows_where, A, X], [not_knows, B, X], [at, X, A], [near, A]]
@@ -81,7 +80,6 @@
     - {action: tell_where, agent: A, addressee: B, theme: X}
 
 - scenario: lying
-  needs: [hide, lie_where, look_wrong]
   people: [A, B]
   things: {X: thing_or_food, P: furniture}
   relations: {R: P}
@@ -96,7 +94,6 @@
     - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
 
 - scenario: truth_after_lie
-  needs: [hide, lie_where, look_wrong, tell_truth_where]
   people: [A, B]
   things: {X: thing_or_food, P: furniture}
   relations: {R: P}
@@ -112,7 +109,6 @@
     - {action: tell_truth_where, agent: A, addressee: B, theme: X}
 
 - scenario: witness
-  needs: [hide, tell_where]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, C], [knows_where, C, X]]
@@ -125,7 +121,6 @@
     - {action: tell_where, agent: C, addressee: B, theme: X}
 
 - scenario: messenger
-  needs: [tell_where]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, C]]

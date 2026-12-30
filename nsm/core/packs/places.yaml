@@ -31,7 +31,7 @@
   roles: {agent: person, patient: thing, place: home, other: person}
   requires: [[at_place, patient, place], [in, agent, place], [away, other]]
   del: [[at_place, patient, place]]
-  add: [[at, patient, agent], [knows_where, agent, patient]]
+  add: [[at, patient, agent], [knows_where, agent, patient], [near, agent]]
   say: take
 
 - action: come_back
@@ -75,7 +75,6 @@
     - {pred: feel_good, args: {experiencer: agent}}
 
 - scenario: put_and_take
-  needs: [put, leave, take_from_place]
   people: [A, B]
   things: {X: thing_or_food, P: home}
   start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
@@ -91,7 +90,6 @@
 # belief, now true — «Чи правда, що груша вдома?» is «так» as often as
 # «ні», and only the sentence «Оксана взяла грушу» tells them apart
 - scenario: false_belief
-  needs: [put, leave, take_from_place, come_back, recall, look_where_left, find_where_left]
   people: [A, B]
   things: {X: thing_or_food, P: home}
   start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
@@ -111,10 +109,8 @@
 
 - scenario: false_belief_resolved
   after: false_belief
-  needs: [tell_where]
   people: [A, B]
   things: {X: thing_or_food}
-  start: [[near, B]]
   opening: []
   steps:
     - {action: tell_where, agent: B, addressee: A, theme: X}

@@ -84,6 +84,17 @@ def insert(seqs, masks, tok, eos, languages, seed, rate, *, chat=True):
                 by_language=dict(by_lang), by_task=dict(by_task))
 
 
+def corpus_rows(seqs, skill_at, schedule, epoch):
+    """Keep the original NSM rows, excluding skills and scheduled book passages."""
+    import torch
+
+    eligible = torch.ones(len(seqs), dtype=torch.bool) if skill_at is None else ~skill_at
+    if schedule and schedule.places[epoch]:
+        text = eligible.nonzero().flatten()[-schedule.count(epoch):]
+        eligible[text[schedule.places[epoch]]] = False
+    return eligible
+
+
 def main_window(seqs, end, skill_at, schedule, epoch, tok, eos, languages, seed, rate, chat):
     """Fill the same bounded window in a run without a chat phase.
 
@@ -93,10 +104,7 @@ def main_window(seqs, end, skill_at, schedule, epoch, tok, eos, languages, seed,
     import torch
     from training.common import INSTRUCTION_ROWS
 
-    eligible = torch.ones(len(seqs), dtype=torch.bool) if skill_at is None else ~skill_at
-    if schedule and schedule.places[epoch]:
-        text = eligible.nonzero().flatten()[-schedule.count(epoch):]
-        eligible[text[schedule.places[epoch]]] = False
+    eligible = corpus_rows(seqs, skill_at, schedule, epoch)
     indices = eligible[:end].nonzero().flatten()[:INSTRUCTION_ROWS]
     rows = seqs[indices]
     # The original main loss includes every non-padding target. The caller

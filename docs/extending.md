@@ -31,7 +31,7 @@ A scenario made only of actions that already exist is one YAML record.
    - optionally `vary`, `after`, `numbers`, `relations`, `traits` and `langs`.
 
    Every key is explained in [Scenarios and packs](scenarios.md).
-2. **List every action its steps use in `needs`.** A scenario whose `needs` name an action that is not loaded drops out without a word, which is how `--packs` switches packs off. The loader refuses a step whose action `needs` leaves out (below).
+2. **Write the actions in `steps` once.** The loader infers `needs` in order of first use. A `goal` needs an explicit list of actions the planner may use. A hand-written list on a scripted story still has to cover every step. With `--packs`, stories drop out if their actions or earlier parts are missing.
 3. **Look at it in every language:**
 
    ```bash

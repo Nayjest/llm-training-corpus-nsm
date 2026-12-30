@@ -114,7 +114,6 @@
 # she owns a shop and hires him; a customer wants something, so comes in
 # with money and buys it from him; in the evening he gives her the money
 - scenario: own_shop
-  needs: [hire, wish_buy, come_to, buy_from, hand_over]
   people: [O, W, C]
   things: {N: shop_name, X: [thing_or_food, countable], M: money}
   numbers: {K: [2, 10], P: [1, K-1]}
@@ -131,7 +130,6 @@
 # she works at a workshop; his phone breaks, so he takes it there; she
 # repairs it, he pays her for the repair, and she gives it back
 - scenario: repair_thing
-  needs: [break_down, take_to_repair, repair, pay_repair, return_repaired]
   people: [R, A]
   things: {N: workshop_name, T: repairable}
   start: [[works_at, R, N], [at, T, A], [works, T]]

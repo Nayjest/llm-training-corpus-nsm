@@ -57,7 +57,6 @@
     - {pred: feel_angry, args: {experiencer: recipient, other: agent}, because: not_give}
 
 - scenario: deal_done
-  needs: [propose, accept, give]
   people: [A, B]
   things: {X: thing, Y: food}
   start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [good, A], [good, B], [near, A], [near, B]]
@@ -72,7 +71,6 @@
     - {action: give, agent: A, recipient: B, patient: Y, link: then}
 
 - scenario: deal_refused
-  needs: [propose, decline]
   people: [A, B]
   things: {X: thing, Y: food}
   start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [not_good, B], [near, A], [near, B]]
@@ -85,7 +83,6 @@
     - {action: decline, agent: B, other: A, patient: X, offer: Y}
 
 - scenario: deal_broken
-  needs: [propose, accept, give, break_promise]
   people: [A, B]
   things: {X: thing, Y: food}
   start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [not_good, A], [good, B], [near, A], [near, B]]

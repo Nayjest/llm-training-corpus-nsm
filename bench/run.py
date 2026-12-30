@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "5.0.0"
+VERSION = "6.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")

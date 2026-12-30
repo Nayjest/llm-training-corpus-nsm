@@ -62,6 +62,8 @@ it changes a run whose config leaves it out):
                       seed (`pool.FIXED`) read K times an epoch, so every
                       type comes as often as in a run on the release and a
                       story K times less often; `weights` still overrides
+  [data] contrast     include complete contrast chats in spare space on
+                      standard runs (default true, --no-contrast disables)
   [books] enabled     read the bundled training manifest, use BookSchedule
                       for the fixed epochs, and evaluate held-out passages
                       after chat (training/README.md, External books)
@@ -207,6 +209,11 @@ def text_lr_at(step: int, total: int, t: dict, counts: list[int]) -> float:
     return rate * (1.0 + t["early_lr_boost"] * fraction)
 
 
+def chat_target(chat, total_steps):
+    """Keep the original tail length when sharing the family draw across phases."""
+    return max(1, round(float(chat.get("share", 0.05)) * total_steps))
+
+
 def step_counts(rows_of, batch: int, epochs: int, steps: int | None = None) -> list[int]:
     """Steps of each epoch, from `rows_of(epoch)`, its sequences: `epochs`
     whole epochs, or, given `steps`, as many epochs as reach that many
@@ -307,7 +314,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
                instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
-               contrast_config=None, contrast_stats=None) -> tuple[int, int]:
+               contrast_config=None, contrast_stats=None, padding=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -327,7 +334,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     batches = chat_batches(recs, tok, eos, context, seed, target, t["batch"], stream, share, found,
                            questions, question_share, asked, instruction_rate, languages, instruction_stats,
                            instruction_rows, dialogue_config, dialogue_stats,
-                           contrast_config=contrast_config, contrast_stats=contrast_stats)
+                           contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
     for ids, targets, fill in batches:
         ids = ids.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
@@ -356,7 +363,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
 def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None, share=0., found=None,
                  questions=None, question_share=0., asked=None, instruction_rate=0., languages=(),
                  instruction_stats=None, instruction_rows=None, dialogue_config=None, dialogue_stats=None,
-                 save=None, contrast_config=None, contrast_stats=None):
+                 save=None, contrast_config=None, contrast_stats=None, padding=None):
     """The actual model inputs and shifted targets, also used by the CPU audit."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
     # down to about a fifth more than the phase can read before they are laid out in the template
@@ -412,7 +419,7 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
             asked.update({"rows": n_questions, "share": round(n_questions / rows, 5), "records": used,
                           "token_share": round(float(held[places].sum() / held.sum()), 5),
                           "answer_tokens": int(masks[places].sum())})
-    if instruction_rate or dialogue_config or contrast_config:
+    if instruction_rate or dialogue_config or contrast_config or padding:
         from training.instructions import insert
         # Select only the rows that survive both mixes, in corpus order.
         eligible = torch.ones(total, dtype=torch.bool)
@@ -442,7 +449,9 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
         if instruction_stats is not None:
             instruction_stats.update(stats)
         print(f"chat instructions: {stats}", flush=True)
-    if total and (instruction_rate or dialogue_config or contrast_config):
+    if padding:
+        padding.fill(seqs[:total], masks[:total], eligible, eos, "chat", save)
+    if total and (instruction_rate or dialogue_config or contrast_config or padding):
         held = seqs[:total] >= 0
         fill = float(held.float().mean())
         if n_skills and found is not None:
@@ -530,6 +539,7 @@ def main() -> None:
     ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
+    ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
     ap.add_argument("--no-books", action="store_true", help="omit the external books and their evaluation")
     ap.add_argument("--book-schedule", choices=data.BOOK_SCHEDULES, help="override an enabled [books] schedule")
     ap.add_argument("--book-min-passes", type=int, help="full prose passes in the mixed schedule (default 1, smoke 0). "
@@ -577,6 +587,11 @@ def main() -> None:
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
     chat_cfg = cfg.setdefault("chat", {})
+    if a.no_contrast:
+        common.disable_contrast(cfg)
+    use_padding = common.standard_contrast(cfg)
+    if use_padding:
+        d["contrast"] = True
     if "refinement" in chat_cfg:
         ap.error("remove [chat.refinement] to use scheduled rows, or use training.chat_phase for a continuation")
     if a.instruction_rate is not None:
@@ -940,6 +955,14 @@ def main() -> None:
         return results, scored
 
     instruction_stats = (state or {}).get("instruction_stats", {})
+    # A plateau can stop inside a main epoch. Use the chat phase if present.
+    padding = None
+    if use_padding:
+        windows = [] if plateau else list(counts)
+        if chat_cfg.get("enabled"):
+            windows.append(chat_target(chat_cfg, total_steps))
+        padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
+                                   completed=(state or {}).get("contrast_windows", []))
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
     if state is None:
@@ -962,6 +985,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "contrast_windows": padding.history[:epoch_done] if padding else [],
                     "skills": stream.state() if stream else None,
                     "plateau": plateau.state() if plateau else None,
                     "seconds": time.perf_counter() - start, "paused": paused}, ckpt / "last.tmp")
@@ -992,7 +1016,8 @@ def main() -> None:
     for epoch in range(done_epochs + 1, epochs + 1):
         seqs_cpu, fill = epoch_seqs(epoch - 1)
         end = min(len(seqs_cpu), counts[epoch - 1] * t["batch"])
-        instruction_mask = None
+        keep = None
+        added = 0
         # A plateau may end before the last planned epoch. Use the first
         # one in that case. Resume rebuilds the same rows before skipping.
         if instruction_rate and not chat_cfg.get("enabled") and epoch == (1 if plateau else epochs):
@@ -1000,8 +1025,20 @@ def main() -> None:
             keep, instruction_stats = main_window(
                 seqs_cpu, end, skill_at.get(epoch - 1), schedule, epoch - 1, tok, eos, langs,
                 a.seed + 7919, instruction_rate, bool((layouts or {}).get("chat")))
-            instruction_mask = keep.to(device)
             added = instruction_stats["tokens"]
+            print(f"main instructions: {instruction_stats}", flush=True)
+        if padding and (not plateau or (epoch == 1 and not chat_cfg.get("enabled"))):
+            from training.instructions import corpus_rows
+            # A custom plateau without chat can only guarantee its first evaluation interval.
+            upto = min(end, eval_steps*t["batch"]) if plateau else end
+            eligible = corpus_rows(seqs_cpu, skill_at.get(epoch - 1), schedule, epoch - 1)[:upto]
+            mask = torch.ones_like(seqs_cpu[:end], dtype=torch.bool)
+            if keep is not None:
+                mask[:len(keep)] = keep
+            added += padding.fill(seqs_cpu[:upto], mask, eligible, eos, f"epoch-{epoch}")
+            keep = mask
+        instruction_mask = keep.to(device) if keep is not None else None
+        if added:
             if stream and stream.lazy:
                 corpus_tokens[epoch - 1] += added
                 fill += added / max(1, int((~skill_at[epoch - 1]).sum()) * m["context"])
@@ -1010,7 +1047,6 @@ def main() -> None:
                     original = round(fill * seqs_cpu.numel())
                     skill_shares[epoch - 1] *= original / max(1, original + added)
                 fill += added / seqs_cpu.numel()
-            print(f"main instructions: {instruction_stats}", flush=True)
         seqs = seqs_cpu.long().to(device)
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
@@ -1085,7 +1121,8 @@ def main() -> None:
         if results is not None and results["valid/mean"]["bpc"] < best:
             best, best_epoch = results["valid/mean"]["bpc"], epoch
             export(model, ckpt / "best")
-            hf_tokenizer(tok, chat=bool((layouts or {}).get("chat"))).save_pretrained(ckpt / "best")
+            has_chat = (layouts or {}).get("chat") or (padding and padding.report()["records"])
+            hf_tokenizer(tok, chat=bool(has_chat)).save_pretrained(ckpt / "best")
         save(epoch, 0, tokens + int(window["n"]))
         saved = time.perf_counter()
         paused += time.perf_counter() - pause
@@ -1103,7 +1140,7 @@ def main() -> None:
     chat_skills: dict = {}
     chat_asked: dict = {}
     if chat_cfg.get("enabled"):
-        target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
+        target = chat_target(chat_cfg, total_steps)
         if dialogue_config:
             target = dialogue_config["steps"]
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
@@ -1118,7 +1155,7 @@ def main() -> None:
                                         instruction_rate=instruction_rate, languages=langs,
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
-                                        contrast_config=contrast_config, contrast_stats=contrast_stats)
+                                        contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1126,11 +1163,13 @@ def main() -> None:
         if chat_steps:                     # the final weights are the phase's: re-evaluate below
             final_scored = final_made = None
 
+    if padding:
+        info["dataset"]["contrast"] = padding.report()
     if instruction_stats:
         info["dataset"]["chat_instructions"] = dict(
             instruction_stats, phase="chat" if chat_cfg.get("enabled") else "main")
     seconds = time.perf_counter() - start
-    chat_trained = bool((layouts or {}).get("chat")) or chat_steps > 0
+    chat_trained = bool((layouts or {}).get("chat") or info["dataset"].get("contrast", {}).get("records") or chat_steps)
     export(model, ckpt / "final")
     hf_tokenizer(tok, chat=chat_trained).save_pretrained(ckpt / "final")
     if final_scored is None:

@@ -33,7 +33,6 @@
   state: true
 
 - scenario: high_thing
-  needs: [cannot_take, ask_help, can_take, take, give]
   people: [A, B]
   adult: {B: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: thing_or_food}
@@ -50,7 +49,6 @@
     - {action: give, agent: B, recipient: A, patient: X}
 
 - scenario: high_thing_alone
-  needs: [cannot_take]
   people: [A]
   things: {X: thing_or_food}
   start: [[free, X], [high, X], [wants, A, X], [near, A]]

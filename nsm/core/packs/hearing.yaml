@@ -54,7 +54,6 @@
     - {pred: feel_bad, args: {experiencer: agent}}
 
 - scenario: overheard
-  needs: [tell_where, hear_said]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, B], [near, C]]
@@ -67,7 +66,6 @@
     - {action: hear_said, agent: C, other: A, addressee: B, theme: X}
 
 - scenario: heard_lie
-  needs: [hide, lie_where, hear_lie, look_wrong, look_wrong_too]
   people: [A, B, C]
   things: {X: thing_or_food, P: furniture}
   relations: {R: P}
@@ -85,7 +83,6 @@
     - {action: look_wrong_too, agent: C, patient: X, rel: R, place: P}
 
 - scenario: did_not_hear
-  needs: [tell_where, not_hear, ask_where, move_near]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, B], [far, C]]

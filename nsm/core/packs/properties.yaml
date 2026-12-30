@@ -21,7 +21,6 @@
 # the one asked for, by its colour or its size: who has which, who has
 # the bigger one
 - scenario: pick_trait
-  needs: [ask_for, give]
   people: [A, B]
   things: {X1: [thing_or_food, countable, colored], X2: X1}
   traits: {X1: color_or_size, X2: color_or_size}
@@ -34,7 +33,6 @@
 
 # each wants the other's colour: who has which one now
 - scenario: swap_colors
-  needs: [ask_for, give]
   people: [A, B]
   things: {X1: [thing_or_food, colored], X2: X1}
   traits: {X1: color, X2: color}
@@ -50,7 +48,6 @@
 
 # two of a kind in two places: where is the red one
 - scenario: sort_colors
-  needs: [put_spot]
   people: [A]
   things: {X1: [thing_or_food, countable, colored], X2: X1, P1: container_or_furniture, P2: container_or_furniture}
   traits: {X1: color, X2: color}

@@ -174,7 +174,6 @@ or to nowhere (eaten):
     - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
 
 - scenario: share
-  needs: [give_n]
   people: [A, B]
   things: {X: countable}
   numbers: {N: [2, 10], M: [1, N-1]}       # M < N: nobody is left with none
@@ -244,7 +243,6 @@ one scenario tells what two told, one by colour and one by size:
 
 ```yaml
 - scenario: pick_trait
-  needs: [ask_for, give]
   people: [A, B]
   things: {X1: [thing_or_food, countable, colored], X2: X1}
   traits: {X1: color_or_size, X2: color_or_size}

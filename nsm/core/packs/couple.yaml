@@ -305,7 +305,6 @@
 # likes the other and asks; a «yes» if the other likes them too, a «no»
 # otherwise, and then no more asking
 - scenario: ask_out
-  needs: [ask_date, date_yes, go_date, date_no, not_insist, know_no]
   people: [A, B]
   genders: {B: A}
   start: [[attracted, A, B]]
@@ -323,7 +322,6 @@
 
 # on a date, one wants to kiss the other and asks first
 - scenario: may_kiss
-  needs: [ask_kiss, kiss_yes, kiss, kiss_no, not_kiss, know_no]
   people: [A, B]
   genders: {B: A}
   start: [[on_date, A, B], [wants_kiss, A, B]]
@@ -343,7 +341,6 @@
 # home late without a call: she is angry, they quarrel; he says sorry,
 # she forgives, they make up — or she does not forgive yet, still angry
 - scenario: quarrel_make_up
-  needs: [come_late, quarrel, say_sorry, forgive_late, not_forgive, make_up, hug]
   people: [A, B]
   genders: {B: A}
   start: [[together, A, B], [forgiving, B]]
@@ -363,7 +360,6 @@
 # truth, believes it and is calm again — or does not believe it and is
 # jealous still
 - scenario: jealous_trust
-  needs: [see_talk, ask_who, tell_colleague, trust_again, not_believe, stop_jealous]
   people: [A, B, C]
   genders: {B: A, C: B}
   start: [[together, A, B], [trusting, A]]
@@ -381,7 +377,6 @@
 # two in love marry; she becomes pregnant and gives birth: now they are
 # a father and a mother — or the story ends while she is pregnant
 - scenario: family_formed
-  needs: [marry, get_pregnant, give_birth]
   people: [M, W]
   genders: {M: m, W: f}
   start: [[in_love, M, W], [woman, W], [gives_birth, W]]

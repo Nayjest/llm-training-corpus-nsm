@@ -117,7 +117,6 @@
 # a pill; he took it and soon got well — or the story ends with the
 # pill, and he is ill still: a pill is not yet health
 - scenario: see_doctor
-  needs: [take_to, examine, give_medicine, take_medicine, get_well]
   people: [A, P, D]
   cast: {P: [mother, father, grandmother, grandfather], D: [doctor]}
   things: {X: medicine}
@@ -135,7 +134,6 @@
 # could not read; the teacher taught her, or is teaching her still, and
 # she thanked the teacher
 - scenario: learn_skill
-  needs: [teach, teach_long, thank]
   people: [A, T]
   cast: {T: [teacher]}
   things: {S: lesson}
@@ -151,7 +149,6 @@
 # could not drive; dad taught him, or is teaching him still, and he
 # thanked dad: a grown-up's skill, learnt from the family and not at school
 - scenario: learn_at_home
-  needs: [teach, teach_long, thank]
   people: [A, T]
   cast: {T: [mother, father, grandmother, grandfather]}
   things: {S: practice}
@@ -167,7 +164,6 @@
 # hungry; the cook made soup and gave it to him; he ate it and thanked
 # the cook
 - scenario: cook_soup
-  needs: [cook_meal, treat, eat_full, thank]
   people: [A, C]
   cast: {C: [cook]}
   things: {X: dish}
@@ -183,7 +179,6 @@
 # grandma had a pear, the child was far away: the driver drove him to
 # her, he thanked the driver, and grandma gave him the pear
 - scenario: ride_to_grandparent
-  needs: [drive_to, thank, treat]
   people: [A, G, R]
   cast: {G: [grandmother, grandfather], R: [driver]}
   things: {X: food}

@@ -433,7 +433,7 @@ class Cases(unittest.TestCase):
                     both = question[min(good.start(), bad.start()):].rstrip("?")
                     self.assertFalse(run.passed(both, expect, reject, question), (name, both))
 
-        for counts, total in ((polarity, 454), (position, 64)):
+        for counts, total in ((polarity, 566), (position, 80)):
             self.assertEqual(sum(counts.values()), total)
             for lang in {lang for lang, _ in counts}:
                 self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))
