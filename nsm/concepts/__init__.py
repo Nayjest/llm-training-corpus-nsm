@@ -508,6 +508,7 @@ INSTRUCT_OPS = {"sort": "instruct:sort", "sort_down": "instruct:sort_numbers", "
                 "before": "instruct:add", "replace": "instruct:replace", "keep": "instruct:filter",
                 "drop": "instruct:filter", "undo": "instruct:undo", "count": "instruct:count",
                 "start": "instruct:recall", "first": "first", "last": "last", "has": "ask:yesno"}
+# a rule given again after it was dropped says the rule; one dropped, `instruct:cancel`
 INSTRUCT_TEXT = {"rename": "instruct:rename", "delete": "instruct:sentence", "swap": "instruct:sentence",
                  "keep": "instruct:sentence", "add_start": "instruct:add", "add_end": "instruct:add",
                  "upper": "instruct:capitals", "number": "instruct:numbered", "sentences": "instruct:count",
@@ -522,7 +523,8 @@ def instruct_ids(r) -> set[str]:
     """What an instruction record says: a list or a text edited, each
     edit and question it asks, a condition, steps in a row, only part of
     an answer, a rule kept and dropped, the even or odd numbers or the
-    letter a filter keeps by."""
+    letter a filter keeps by; that an edit cannot be done, where one is
+    refused (`things` holds `instruct:refuse` then)."""
     if r.kind == "text":
         return {"instruct:text", "instruct:sentence"} | {INSTRUCT_TEXT[op] for op in r.done} | set(r.things)
     ids = {"instruct:list"} | ({"number"} if r.what == "numbers" else set()) | set(r.things)
@@ -530,8 +532,8 @@ def instruct_ids(r) -> set[str]:
         ids |= {"instruct:rule", INSTRUCT_MODES[r.mode]}
     for t in r.turns:
         ids |= {INSTRUCT_FORMS[t.form]} if t.form in INSTRUCT_FORMS else set()
-        if t.mode is not None and t.form in ("rule", "ask"):
-            ids |= {"instruct:cancel"} | ({INSTRUCT_MODES[t.mode]} if t.mode else set())
+        if t.mode is not None:
+            ids |= {"instruct:rule"} | ({INSTRUCT_MODES[t.mode]} if t.mode else {"instruct:cancel"})
         for s in t.steps:
             ids.add(INSTRUCT_OPS[s.op])
             if s.op in ("keep", "drop"):

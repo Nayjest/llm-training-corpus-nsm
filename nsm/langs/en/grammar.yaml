@@ -4668,8 +4668,8 @@
         words: ["Here is a list: {list}.", "My list: {list}.", "I have this list: {list}.", "Take this list: {list}."]
         numbers: ["Here are some numbers: {list}.", "My list of numbers: {list}.", "Here is a list: {list}.", "Take these numbers: {list}."]
       item:
-        words: {nom: "“{w}”", obj: "“{w}”", new: "“{w}”", after: "after “{w}”", before: "before “{w}”", bare: "“{w}”"}
-        numbers: {nom: "{w}", obj: "{w}", new: "{w}", after: "after {w}", before: "before {w}", bare: "{w}"}
+        words: {nom: "“{w}”", obj: "“{w}”", new: "“{w}”", after: "after “{w}”", before: "before “{w}”", bare: "“{w}”", after_to: "after “{w}”", before_to: "before “{w}”", absent: "“{w}”"}
+        numbers: {nom: "{w}", obj: "{w}", new: "{w}", after: "after {w}", before: "before {w}", bare: "{w}", after_to: "after {w}", before_to: "before {w}", absent: "{w}"}
       nth: [first, second, third, fourth, fifth, sixth, seventh, eighth]
       ops:
         sort:
@@ -4683,8 +4683,8 @@
         remove: ["remove {obj}", "delete {obj} from the list", "cross {obj} off the list"]
         add_start: ["add {obj} at the beginning", "put {obj} at the start of the list", "add {obj} to the front"]
         add_end: ["add {obj} at the end", "add {obj} to the end of the list", "append {obj}"]
-        after: ["insert {obj} {after}", "put {obj} right {after}", "add {obj} {after}"]
-        before: ["insert {obj} {before}", "put {obj} right {before}", "add {obj} {before}"]
+        after: ["insert {obj} {after}", "put {obj} right {after_to}", "add {obj} {after}"]
+        before: ["insert {obj} {before}", "put {obj} right {before_to}", "add {obj} {before}"]
         replace: ["replace {obj} with {new}", "change {obj} to {new}", "put {new} in place of {obj}"]
         keep:
           letter: ["keep only the words that start with “{letter}”", "keep just the words beginning with “{letter}”"]
@@ -4701,6 +4701,10 @@
       undo: ["Undo the last change.", "Go back to how it was before that.", "Cancel the last change."]
       count: ["How many are there now?", "How many items are in the list now?", "How many items does the list have now?"]
       start: ["What was the list at the start?", "What did the list look like at the beginning?", "Remind me what the list was at first."]
+      refuse:
+        absent: "There is no {absent} in the list."
+        past: "There is no such item: the list has only {n}."
+        nothing: "There is nothing to undo: the list has not changed."
     # several steps in one turn: a condition and both its branches, edits
     # in a row, an edit and only part of the result, a yes or no
     branch:
@@ -4718,7 +4722,8 @@
       count_only: ["{op}. Answer with only the number of items in the list.", "{op}. Answer with just a number: how many items are there now?"]
       first_only: ["{op}. Write only the first item.", "{op}, and give me just the first item."]
       last_only: ["{op}. Write only the last item.", "{op}, and give me just the last item."]
-      yes_no: ["Is {nom} in the list now? Answer yes or no.", "Is {nom} still in the list? Just yes or no."]
+      yes_no: ["Is {nom} in the list now? Answer yes or no.", "Is {nom} on the list? Just yes or no."]
+      yes_no_still: ["Is {nom} still in the list? Just yes or no.", "Is {nom} still on the list? Answer yes or no."]
     # a rule given once, kept until a turn drops it or puts another in its place
     keep:
       set:
@@ -4734,7 +4739,8 @@
       ask:
         first: ["Which item is first now?", "What is the first item now?"]
         last: ["Which item is last now?", "What is the last item now?"]
-        has: ["Is {nom} in the list?", "Is {nom} still in the list?"]
+        has: ["Is {nom} in the list?", "Is {nom} on the list?"]
+        has_still: ["Is {nom} still in the list?", "Is {nom} still on the list?"]
       first: "The first item is {bare}."
       last: "The last item is {bare}."
       has: {yes: "Yes, it's in the list.", no: "No, it's not in the list."}
@@ -4755,4 +4761,6 @@
       upper: ["Write the word “{w}” in capital letters.", "Put the word “{w}” in capital letters."]
       number: ["Number the sentences.", "Put a number before each sentence."]
       sentences: ["How many sentences are in the text now?", "How many sentences are there now?"]
+      sentences_start: ["How many sentences are in the text?", "How many sentences does the text have?"]
       words: ["How many words are in the text now?", "How many words does the text have now?"]
+      words_start: ["How many words are in the text?", "How many words does the text have?"]

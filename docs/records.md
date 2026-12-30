@@ -1405,81 +1405,95 @@ question, what the text tells by the frame, and both answers again.
 `instruct` (`nsm/core/instruct.py`) is instruction following in a chat:
 a list or a short text, then turns that each change it as the user
 asks, every answer the whole result, every turn on the result of the
-one before. Four kinds, about two hundred records each:
+one before. Four kinds, two hundred records or more each:
 
-- `list`: a list of things (one word in every language) or of numbers,
-  then three to five turns: sort it (by the language's own alphabet, or
-  by size either way), reverse it, remove the n-th, the last or a named
-  item, add one at the start, the end, before or after another, replace
-  one, keep or drop the words that start with a letter or the even,
-  odd, greater or smaller numbers; or undo the last change, ask how
-  many there are now, or what the list was at the start:
+- `list`: a list of things or of numbers, then three to five turns:
+  sort it (by the language's own alphabet, or by size either way),
+  reverse it, remove the n-th, the last or a named item, add one at the
+  start, the end, before or after another, replace one, keep or drop
+  the words that start with a letter or the even, odd, greater or
+  smaller numbers; undo the last change, and the one before; ask how
+  many there are now, what the list was at the start, which item is
+  first or last, whether one is there. The things are the language's
+  own words for some two hundred kinds of things — animals, food,
+  tools, furniture, materials, places — not a list shared by the
+  languages. An edit the list cannot take (an item it lacks, a place
+  past its end, an undo with nothing to undo) is refused, and the
+  answer says why:
 
 ```text
-Ось список: 22, 37, 24, 93, 91.
-> Прибери число 24.
-< 22, 37, 93, 91.
-> Заміни число 37 на 40.
-< 22, 40, 93, 91.
+Мій список чисел: 58, 47, 8, 75.
+> Прибери число 71.
+< У списку немає числа 71.
 > Поверни, як було перед цим.
-< 22, 37, 93, 91.
+< Нема чого скасовувати: список ще не змінювався.
+> Викресли число 80.
+< У списку немає числа 80.
 ```
 
-- `text`: two to four sentences of a story the corpus tells, its
-  people called by their first names, then edits answered with the
-  whole text on one line: a name replaced by another of the same
-  gender in every form the text says it in, a sentence deleted, two
-  swapped, only the first ones kept, a sentence added at the start or
-  the end, a word written in capitals, the sentences numbered; or how
-  many sentences or words there are now:
+- `text`: two to four sentences of a story the corpus tells (one of
+  45 scenarios that every language tells plainly), its people called
+  by their first names, then edits answered with the whole text on one
+  line: a name replaced by another of the same gender in every form the
+  text says it in, a sentence deleted, two swapped, only the first ones
+  kept, a sentence added at the start or the end, a name or a thing
+  written in capitals, the sentences numbered; or how many sentences or
+  words there are (now, once something has been edited):
 
 ```text
-Агафія мала вісім телефонів. Дала Орисі один телефон.
-> Заміни ім'я «Орися» на «Кася».
-< Агафія мала вісім телефонів. Дала Касі один телефон.
-> Пронумеруй речення.
-< 1. Агафія мала вісім телефонів. 2. Дала Касі один телефон.
+Ось текст: Ната мала три квітки. Знайшла ще дві квітки.
+> Заміни ім'я «Ната» на «Міріам».
+< Міріам мала три квітки. Знайшла ще дві квітки.
+> Напиши слово «Міріам» великими літерами.
+< МІРІАМ мала три квітки. Знайшла ще дві квітки.
 ```
 
 - `branch`: turns of more than one step — a condition with both its
   branches, as often true as false (an item in the list or not, more
   than so many items, the first number greater than the last); two or
   three edits in a row; an edit, then only the number of items, only
-  the first or the last; a yes-no to be answered yes or no:
+  the first or the last; a yes-no to be answered yes or no, «still»
+  only of an item the list held; an undo of a whole turn:
 
 ```text
-Ось числа: 20, 67, 6, 71.
-> Якщо перше число більше за останнє, викресли останній пункт; якщо ні, заміни число 71 на 29.
-< 20, 67, 6, 29.
-> Викресли число 67. Напиши лише останній пункт.
-< 29.
+Ось числа: 32, 60, 88, 74, 81.
+> Додай на початок списку число 63, а тоді заміни в списку число 60 на 6.
+< 63, 32, 6, 88, 74, 81.
+> Скасуй останню зміну.
+< 32, 60, 88, 74, 81.
 ```
 
 - `keep`: a rule about the answers given once, before the list —
   capitals, numbered items, semicolons, the count at the end, one word
-  — kept by every answer after it, until a turn drops it or puts
-  another in its place. Under one word an edit is answered «Готово.»,
-  and a question about the list with the bare item; once the rule is
-  dropped, in a sentence:
+  — kept by every answer after it: edits, undos, questions about the
+  list and its start. A turn drops the rule or puts another in its
+  place, and a rule dropped may be given again later. Under one word an
+  edit is answered «Готово.», and a question with the bare item; a
+  rule about how the list is written leaves other answers as they are;
+  the count ends every answer:
 
 ```text
-Відповідай лише одним словом.
-Візьми ці числа: 9, 23, 83, 57, 89.
-> Видали останній пункт.
-< Готово.
-> Що тепер стоїть останнім?
-< 57.
-> Більше так не треба. Чи є в списку число 63?
-< Ні, немає.
+Відтепер закінчуй відповідь кількістю пунктів.
+Візьми ці числа: 39, 86, 9, 94, 44, 23, 21.
+> Переверни список.
+< 21, 23, 44, 94, 9, 86, 39. Усього: 7.
+> Чи є в списку число 16?
+< Ні, немає. Усього: 7.
+> Більше так не треба. Відтепер нумеруй пункти списку. Яким був список спочатку?
+< 1) 39, 2) 86, 3) 9, 4) 94, 5) 44, 6) 23, 7) 21.
+> Прибери всі числа, більші за 23.
+< 1) 21, 2) 23, 3) 9.
 ```
 
 A list's edits are drawn on the list as the language has it, so after a
 sort by its alphabet the third item is that language's third; what an
 edit of a text picks (a sentence, a word, a person) is found in the
-told text. The grammar's `instruct` section says every turn; `nsm.audit`
-holds each language's wordings to the slots of the English ones, and
-`nsm.validate` reads the list or text and every turn back and works
-each answer out again.
+told text. The grammar's `instruct` section says every turn, an item in
+each place an instruction names it (`after_to`, `before_to` after a
+verb of putting: German «setz die 79 vor die 14» but «füge sie vor der
+14 ein») and every refusal; `nsm.audit` holds each language's wordings
+to the slots of the English ones, and `nsm.validate` reads the list or
+text and every turn back and works each answer out again.
 
 ## Relations
 

@@ -4812,8 +4812,8 @@
         words: ["Oto lista: {list}.", "Moja lista: {list}.", "Mam taką listę: {list}.", "Weź tę listę: {list}."]
         numbers: ["Oto liczby: {list}.", "Moja lista liczb: {list}.", "Oto lista: {list}.", "Weź te liczby: {list}."]
       item:
-        words: {nom: "słowo „{w}”", obj: "słowo „{w}”", new: "„{w}”", after: "po słowie „{w}”", before: "przed słowem „{w}”", bare: "„{w}”"}
-        numbers: {nom: "liczba {w}", obj: "liczbę {w}", new: "{w}", after: "po liczbie {w}", before: "przed liczbą {w}", bare: "{w}"}
+        words: {nom: "słowo „{w}”", obj: "słowo „{w}”", new: "„{w}”", after: "po słowie „{w}”", before: "przed słowem „{w}”", bare: "„{w}”", after_to: "po słowie „{w}”", before_to: "przed słowem „{w}”", absent: "słowa „{w}”"}
+        numbers: {nom: "liczba {w}", obj: "liczbę {w}", new: "{w}", after: "po liczbie {w}", before: "przed liczbą {w}", bare: "{w}", after_to: "po liczbie {w}", before_to: "przed liczbą {w}", absent: "liczby {w}"}
       nth: [pierwszą, drugą, trzecią, czwartą, piątą, szóstą, siódmą, ósmą]
       counts: {"2": "Dwie."}
       ops:
@@ -4828,8 +4828,8 @@
         remove: ["usuń {obj}", "skreśl z listy {obj}", "wykreśl {obj}"]
         add_start: ["dodaj na początku {obj}", "dopisz na początku listy {obj}", "wstaw {obj} na pierwsze miejsce"]
         add_end: ["dodaj na końcu {obj}", "dopisz na końcu listy {obj}", "wstaw {obj} na ostatnie miejsce"]
-        after: ["wstaw {obj} {after}", "dopisz {obj} zaraz {after}", "dodaj {obj} {after}"]
-        before: ["wstaw {obj} {before}", "dopisz {obj} tuż {before}", "dodaj {obj} {before}"]
+        after: ["wstaw {obj} {after}", "dopisz {obj} zaraz {after_to}", "dodaj {obj} {after}"]
+        before: ["wstaw {obj} {before}", "dopisz {obj} tuż {before_to}", "dodaj {obj} {before}"]
         replace: ["zamień {obj} na {new}", "zmień {obj} na {new}", "zamień na liście {obj} na {new}"]
         keep:
           letter: ["zostaw tylko słowa na literę „{letter}”", "zostaw tylko słowa zaczynające się na „{letter}”"]
@@ -4846,6 +4846,10 @@
       undo: ["Cofnij ostatnią zmianę.", "Przywróć to, co było przedtem.", "Anuluj ostatnią zmianę."]
       count: ["Ile pozycji jest teraz na liście?", "Ile teraz pozycji ma lista?", "Ile jest teraz pozycji?"]
       start: ["Jaka była lista na początku?", "Jak wyglądała lista na początku?", "Przypomnij, jaka była lista na początku."]
+      refuse:
+        absent: "Na liście nie ma {absent}."
+        past: "Nie ma takiej pozycji: lista ma tylko {n}."
+        nothing: "Nie ma czego cofać: lista się jeszcze nie zmieniła."
     # several steps in one turn: a condition and both its branches, edits
     # in a row, an edit and only part of the result, a yes or no
     branch:
@@ -4863,7 +4867,8 @@
       count_only: ["{op}. W odpowiedzi napisz tylko, ile pozycji jest na liście.", "{op}. Odpowiedz samą liczbą: ile jest teraz pozycji?"]
       first_only: ["{op}. Napisz tylko pierwszą pozycję.", "{op} i podaj tylko pierwszą pozycję."]
       last_only: ["{op}. Napisz tylko ostatnią pozycję.", "{op} i podaj tylko ostatnią pozycję."]
-      yes_no: ["Czy na liście jest teraz {nom}? Odpowiedz „tak” albo „nie”.", "Czy na liście wciąż jest {nom}? Tylko tak lub nie."]
+      yes_no: ["Czy na liście jest teraz {nom}? Odpowiedz „tak” albo „nie”.", "Czy {nom} jest na liście? Tylko tak lub nie."]
+      yes_no_still: ["Czy na liście wciąż jest {nom}? Tylko tak lub nie.", "Czy {nom} jest jeszcze na liście? Odpowiedz „tak” albo „nie”."]
     # a rule given once, kept until a turn drops it or puts another in its place
     keep:
       set:
@@ -4879,7 +4884,8 @@
       ask:
         first: ["Która pozycja jest teraz pierwsza?", "Co jest teraz na pierwszym miejscu?"]
         last: ["Która pozycja jest teraz ostatnia?", "Co jest teraz na ostatnim miejscu?"]
-        has: ["Czy na liście jest {nom}?", "Czy na liście jest jeszcze {nom}?"]
+        has: ["Czy na liście jest {nom}?", "Czy {nom} jest na liście?"]
+        has_still: ["Czy na liście jest jeszcze {nom}?", "Czy na liście wciąż jest {nom}?"]
       first: "Pierwsza pozycja to {bare}."
       last: "Ostatnia pozycja to {bare}."
       has: {yes: "Tak, jest.", no: "Nie, nie ma."}
@@ -4900,4 +4906,6 @@
       upper: ["Napisz słowo „{w}” wielkimi literami.", "Zapisz słowo „{w}” wielkimi literami."]
       number: ["Ponumeruj zdania.", "Postaw numer przed każdym zdaniem."]
       sentences: ["Ile jest teraz zdań w tekście?", "Ile zdań ma teraz tekst?"]
+      sentences_start: ["Ile zdań jest w tekście?", "Ile zdań ma ten tekst?"]
       words: ["Ile jest teraz słów w tekście?", "Ile słów ma teraz tekst?"]
+      words_start: ["Ile słów jest w tekście?", "Ile słów ma ten tekst?"]

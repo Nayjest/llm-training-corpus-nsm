@@ -4723,8 +4723,8 @@
         words: ["Aquí tienes una lista: {list}.", "Mi lista: {list}.", "Tengo esta lista: {list}.", "Toma esta lista: {list}."]
         numbers: ["Aquí tienes unos números: {list}.", "Mi lista de números: {list}.", "Aquí tienes una lista: {list}.", "Toma estos números: {list}."]
       item:
-        words: {nom: "«{w}»", obj: "«{w}»", new: "«{w}»", after: "después de «{w}»", before: "antes de «{w}»", bare: "«{w}»"}
-        numbers: {nom: "el {w}", obj: "el {w}", new: "el {w}", after: "después del {w}", before: "antes del {w}", bare: "{w}"}
+        words: {nom: "«{w}»", obj: "«{w}»", new: "«{w}»", after: "después de «{w}»", before: "antes de «{w}»", bare: "«{w}»", after_to: "después de «{w}»", before_to: "antes de «{w}»", absent: "«{w}»"}
+        numbers: {nom: "el {w}", obj: "el {w}", new: "el {w}", after: "después del {w}", before: "antes del {w}", bare: "{w}", after_to: "después del {w}", before_to: "antes del {w}", absent: "el {w}"}
       nth: [primer, segundo, tercer, cuarto, quinto, sexto, séptimo, octavo]
       ops:
         sort:
@@ -4738,8 +4738,8 @@
         remove: ["quita {obj}", "borra {obj} de la lista", "tacha {obj}"]
         add_start: ["añade {obj} al principio", "pon {obj} al principio de la lista", "añade {obj} en primer lugar"]
         add_end: ["añade {obj} al final", "pon {obj} al final de la lista", "añade {obj} en último lugar"]
-        after: ["inserta {obj} {after}", "pon {obj} justo {after}", "añade {obj} {after}"]
-        before: ["inserta {obj} {before}", "pon {obj} justo {before}", "añade {obj} {before}"]
+        after: ["inserta {obj} {after}", "pon {obj} justo {after_to}", "añade {obj} {after}"]
+        before: ["inserta {obj} {before}", "pon {obj} justo {before_to}", "añade {obj} {before}"]
         replace: ["cambia {obj} por {new}", "sustituye {obj} por {new}", "reemplaza {obj} por {new}"]
         keep:
           letter: ["deja solo las palabras que empiezan por «{letter}»", "quédate solo con las palabras que empiezan por «{letter}»"]
@@ -4755,7 +4755,11 @@
           below: ["quita todos los números menores que {n}", "tacha cada número menor que {n}"]
       undo: ["Deshaz el último cambio.", "Vuelve a como estaba antes.", "Anula el último cambio."]
       count: ["¿Cuántos hay ahora?", "¿Cuántos elementos tiene la lista ahora?", "¿Cuántos elementos hay en la lista ahora?"]
-      start: ["¿Cómo era la lista al principio?", "¿Qué lista había al principio?", "Recuérdame cómo era la lista al principio."]
+      start: ["¿Cómo era la lista al principio?", "¿Cuál era la lista al principio?", "Recuérdame cómo era la lista al principio."]
+      refuse:
+        absent: "En la lista no está {absent}."
+        past: "No hay ningún elemento en ese lugar: la lista solo tiene {n}."
+        nothing: "No hay nada que deshacer: la lista no ha cambiado."
     # several steps in one turn: a condition and both its branches, edits
     # in a row, an edit and only part of the result, a yes or no
     branch:
@@ -4773,7 +4777,8 @@
       count_only: ["{op}. Responde solo con el número de elementos de la lista.", "{op}. Responde solo con un número: ¿cuántos elementos hay ahora?"]
       first_only: ["{op}. Escribe solo el primer elemento.", "{op} y dime solo el primer elemento."]
       last_only: ["{op}. Escribe solo el último elemento.", "{op} y dime solo el último elemento."]
-      yes_no: ["¿Está ahora {nom} en la lista? Responde sí o no.", "¿Sigue {nom} en la lista? Solo sí o no."]
+      yes_no: ["¿Está ahora {nom} en la lista? Responde sí o no.", "¿Está {nom} en la lista? Solo sí o no."]
+      yes_no_still: ["¿Sigue {nom} en la lista? Solo sí o no.", "¿Todavía está {nom} en la lista? Responde sí o no."]
     # a rule given once, kept until a turn drops it or puts another in its place
     keep:
       set:
@@ -4789,7 +4794,8 @@
       ask:
         first: ["¿Cuál es ahora el primer elemento?", "¿Qué va primero ahora?"]
         last: ["¿Cuál es ahora el último elemento?", "¿Qué va al final ahora?"]
-        has: ["¿Está {nom} en la lista?", "¿Sigue {nom} en la lista?"]
+        has: ["¿Está {nom} en la lista?", "¿Aparece {nom} en la lista?"]
+        has_still: ["¿Sigue {nom} en la lista?", "¿Todavía está {nom} en la lista?"]
       first: "El primer elemento es {bare}."
       last: "El último elemento es {bare}."
       has: {yes: "Sí, está.", no: "No, no está."}
@@ -4810,4 +4816,6 @@
       upper: ["Escribe la palabra «{w}» en mayúsculas.", "Pon la palabra «{w}» en mayúsculas."]
       number: ["Numera las frases.", "Pon un número delante de cada frase."]
       sentences: ["¿Cuántas frases tiene ahora el texto?", "¿Cuántas frases hay ahora?"]
+      sentences_start: ["¿Cuántas frases tiene el texto?", "¿Cuántas frases hay en el texto?"]
       words: ["¿Cuántas palabras tiene ahora el texto?", "¿Cuántas palabras hay ahora en el texto?"]
+      words_start: ["¿Cuántas palabras tiene el texto?", "¿Cuántas palabras hay en el texto?"]

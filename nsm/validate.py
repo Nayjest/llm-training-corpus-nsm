@@ -5451,7 +5451,8 @@ def pretends(lang: Language) -> list[str]:
 _INS_SLOT = re.compile(r"\{(\w+)\}")
 _INS_SENTENCE = re.compile(r"(?<=[.!?]) (?=[A-ZÀ-ÖØ-ÞĀ-ſА-ЯЄІЇҐ])")
 _INS_ITEM = {"words": r"[^\s,;«»„“”\"]+", "numbers": r"\d+"}
-_INS_GROUPS = {"nom": "m", "obj": "o", "new": "n", "after": "a", "before": "b", "bare": "x"}
+_INS_GROUPS = {"nom": "m", "obj": "o", "new": "n", "after": "a", "before": "b", "after_to": "a",
+               "before_to": "b", "absent": "z", "bare": "x"}
 
 
 def _ins_low(text: str) -> str:
@@ -5570,8 +5571,7 @@ class _InstructReader:
             return ", ".join(f"{n}) {x}" for n, x in enumerate(items, 1)) + "."
         if mode == "semicolon":
             return capitalized(k["semicolon"].join(items)) + "."
-        plain = capitalized(", ".join(items)) + "."
-        return f"{plain} {k['total'].format(n=len(items))}" if mode == "count" else plain
+        return capitalized(", ".join(items)) + "."
 
     def count(self, n: int, items: bool = False) -> str:
         said = self.g["list"].get("counts", {}).get(str(n)) if items else None
@@ -5588,9 +5588,27 @@ class _InstructReader:
                             return what, items
         return None
 
+    def ruled(self, ask: str, mode: str) -> tuple[str, str | None] | str:
+        """What a turn asks past a rule it drops, sets or puts in place of
+        another, and the rule after it (None: as it was); a problem as a string."""
+        k = self.g["keep"]
+        rest, change = ask, None
+        for c in k["cancel"]:
+            if ask.startswith(c + " "):
+                if not mode:
+                    return f"«{ask}» drops a rule no one gave"
+                rest, change = ask[len(c) + 1:], ""
+                break
+        for m, wordings in k["set"].items():
+            s = next((s for s in wordings if rest.startswith(s + " ")), None)
+            if s:
+                if change is None and mode:
+                    return f"«{ask}» gives a rule over another without dropping it"
+                return rest[len(s) + 1:], m
+        return rest, change
+
     def read_list(self, text: str) -> list[str]:
         lines = text.split("\n")
-        found: list[str] = []
         k = self.g["keep"]
         modes = {s: m for m, ws in k["set"].items() for s in ws}
         mode = ""
@@ -5601,67 +5619,84 @@ class _InstructReader:
             return [f"not a list the grammar opens with: «{lines[0]}»"]
         what, items = opened
         history = [items]
+        seen = set(items)
         turns = lines[1:]
         if len(turns) % 2 or not all(a.startswith("> ") and b.startswith("< ")
                                      for a, b in zip(turns[::2], turns[1::2])):
             return ["the turns are not a question and an answer each"]
         for ask, answer in zip(turns[::2], turns[1::2]):
             ask, answer = ask[2:], answer[2:]
-            current = history[-1]
-            rest, change = ask, None
-            for c in k["cancel"]:
-                if ask.startswith(c + " "):
-                    rest, change = ask[len(c) + 1:], ""
-                    for s, m in modes.items():
-                        if rest.startswith(s + " "):
-                            rest, change = rest[len(s) + 1:], m
-                    break
-            expect = self.turn(what, rest, current, history, mode, change)
+            ruled = self.ruled(ask, mode)
+            if isinstance(ruled, str):
+                return [ruled]
+            rest, change = ruled
+            then = mode if change is None else change
+            expect = self.turn(what, rest, history, then, seen, change is None)
+            if isinstance(expect, str):
+                return [f"«{ask}»: {expect}"]
             if expect is None:
-                found.append(f"a turn no wording of the grammar asks: «{ask}»")
-                return found
-            want, done = expect
-            if change is not None:
-                mode = change
+                return [f"a turn no wording of the grammar asks: «{ask}»"]
+            want, action, plain = expect
+            if action == "undo":
+                history.pop()
+            elif action is not None:
+                history.append(action)
+            if plain and then == "count":                # every answer ends with the count
+                want = [f"{w} {k['total'].format(n=len(history[-1]))}" for w in want]
+            mode = then
+            seen |= set(history[-1])
             if answer not in want:
-                found.append(f"«{ask}» answered «{answer}», not «{want[0]}»")
-                return found
-            if done is not None:
-                if done == "undo":
-                    history.pop()
-                else:
-                    history.append(done)
-        return found
+                return [f"«{ask}» answered «{answer}», not «{want[0]}»"]
+        return []
 
-    def turn(self, what: str, ask: str, items: list[str], history: list, mode: str,
-             change: str | None) -> tuple[list[str], object] | None:
-        """The answers a turn may take, and the list after it ("undo": the one before)."""
+    def refused(self, what: str, items: list[str], step: tuple) -> str | None:
+        """Why the list cannot take an edit, as the grammar says it; None if it can."""
+        op, a, _ = step
+        R = self.g["list"]["refuse"]
+        if op in ("remove", "replace") and a not in items:
+            return R["absent"].format(absent=self.g["list"]["item"][what]["absent"].format(w=a))
+        if op == "remove_at" and a >= len(items):
+            return R["past"].format(n=len(items))
+        return None
+
+    def turn(self, what: str, ask: str, history: list, then: str, seen: set, bare: bool):
+        """The answers a turn may take, what it does to the lists so far
+        ("undo", a new list or None), and whether a rule shapes it; a
+        problem as a string; None for a turn no wording asks."""
         L, B, k = self.g["list"], self.g["branch"], self.g["keep"]
-        then = mode if change is None else change
+        items = history[-1]
+        short = then == "one_word"
         if ask in L["undo"]:
-            return ([self.said(history[-2], then)], "undo") if len(history) > 1 else None
+            if len(history) < 2:
+                return [L["refuse"]["nothing"]], None, True
+            return (k["done"] if short else [self.said(history[-2], then)]), "undo", True
         if ask in L["count"]:
-            return [self.count(len(items), True)], None
+            return [self.count(len(items), True)], None, True
         if ask in L["start"]:
-            return [self.said(history[0], then)], None
+            return [self.said(history[0], then)], None, True
         if ask.endswith(".") and (step := self.clause(what, ask[:-1])):
+            no = self.refused(what, items, step)
+            if no:
+                return [no], None, True
             done = self.edit(what, items, step)
             if done is None or done == items:
                 return None
-            return (k["done"] if then == "one_word" else [self.said(done, then)]), done
+            return (k["done"] if short else [self.said(done, then)]), done, True
         for kind, wordings in k["ask"].items():
             for w in wordings:
                 m = _ins_regex(w, {"nom": self.items[what]["nom"]}).fullmatch(ask)
-                if m:
-                    short = then == "one_word"
-                    if kind == "has":
-                        yes = m["m"] in items
-                        return [self.lang.answers["yes" if yes else "no"] if short
-                                else k["has"]["yes" if yes else "no"]], None
-                    item = items[0] if kind == "first" else items[-1]
-                    bare = self.g["list"]["item"][what]["bare"].format(w=item)
-                    return [capitalized(item) + "." if short else k[kind].format(bare=bare)], None
-        if change is not None:
+                if not m:
+                    continue
+                if kind == "has_still" and m["m"] not in seen:
+                    return f"asks if {m['m']} is still in a list that never held it"
+                if kind in ("has", "has_still"):
+                    yes = m["m"] in items
+                    return [self.lang.answers["yes" if yes else "no"] if short
+                            else k["has"]["yes" if yes else "no"]], None, True
+                item = items[0] if kind == "first" else items[-1]
+                bare = self.g["list"]["item"][what]["bare"].format(w=item)
+                return [capitalized(item) + "." if short else k[kind].format(bare=bare)], None, True
+        if not bare:
             return None
         low = _ins_low(ask)
         conds = [("has", None, w) for w in B["if"]["has"]] + [("first_more", None, w) for w in B["if"]["first_more"]]
@@ -5680,7 +5715,7 @@ class _InstructReader:
             else:
                 yes = what == "numbers" and int(items[0]) > int(items[-1])
             done = self.edit(what, items, a if yes else b)
-            return ([self.said(done, "")], done) if done else None
+            return ([self.said(done, "")], done, False) if done else None
         for key in ("two", "three"):
             for w in B["steps"][key]:
                 m = _ins_regex(_ins_low(w) + ".", {}).fullmatch(low)
@@ -5691,7 +5726,7 @@ class _InstructReader:
                     step = self.clause(what, m[part])
                     done = self.edit(what, done, step) if step and done else None
                 if done:
-                    return [self.said(done, "")], done
+                    return [self.said(done, "")], done, False
         for form in ("count_only", "first_only", "last_only"):
             for w in B[form]:
                 m = _ins_regex(_ins_low(w), {"op": r"(?P<op>.+?)"}).fullmatch(low)
@@ -5699,12 +5734,15 @@ class _InstructReader:
                 done = step and self.edit(what, items, step)
                 if done:
                     if form == "count_only":
-                        return [f"{len(done)}."], done
-                    return [capitalized(done[0] if form == "first_only" else done[-1]) + "."], done
-        for w in B["yes_no"]:
-            m = _ins_regex(w, {"nom": self.items[what]["nom"]}).fullmatch(ask)
-            if m:
-                return [self.lang.answers["yes" if m["m"] in items else "no"]], None
+                        return [f"{len(done)}."], done, False
+                    return [capitalized(done[0] if form == "first_only" else done[-1]) + "."], done, False
+        for key in ("yes_no", "yes_no_still"):
+            for w in B[key]:
+                m = _ins_regex(w, {"nom": self.items[what]["nom"]}).fullmatch(ask)
+                if m:
+                    if key == "yes_no_still" and m["m"] not in seen:
+                        return f"asks if {m['m']} is still in a list that never held it"
+                    return [self.lang.answers["yes" if m["m"] in items else "no"]], None, False
         return None
 
     # -- a text's edits
@@ -5720,6 +5758,7 @@ class _InstructReader:
         if not opened or len(lines) % 2 == 0:
             return [f"not a text the grammar opens with: «{lines[0]}»"]
         current = _INS_SENTENCE.split(opened)
+        self.edited = False
         for ask, answer in zip(lines[1::2], lines[2::2]):
             if not (ask.startswith("> ") and answer.startswith("< ")):
                 return ["the turns are not a question and an answer each"]
@@ -5731,6 +5770,7 @@ class _InstructReader:
             if not expect(answer):
                 return [f"«{ask}» answered «{answer}»"]
             current = after(answer)
+            self.edited |= not any(ask in T[k] for k in ("sentences", "words", "sentences_start", "words_start"))
         return []
 
     def text_turn(self, ask: str, current: list[str]):
@@ -5772,18 +5812,20 @@ class _InstructReader:
         for w in T["upper"]:
             m = _ins_regex(w, {"w": r"(?P<w>\w+)"}).fullmatch(ask)
             if m:
-                pattern = rf"(?<!\w){re.escape(m['w'])}(?!\w)"
+                either = "|".join(map(re.escape, dict.fromkeys((m["w"], capitalized(m["w"])))))
+                pattern = rf"(?<!\w)(?:{either})(?!\w)"
                 if not re.search(pattern, joined):
                     return None
                 return exact([re.sub(pattern, m["w"].upper(), s) for s in current])
         if ask in T["number"]:
             numbered = " ".join(f"{n}. {s}" for n, s in enumerate(current, 1))
             return (lambda answer: answer == numbered), same
-        if ask in T["sentences"]:
-            return (lambda answer: answer == self.count(len(current))), same
-        if ask in T["words"]:
-            n = sum(any(c.isalnum() for c in t) for t in joined.split())
-            return (lambda answer: answer == self.count(n)), same
+        # a count before any edit asks of the text as it is, after one of
+        # the text «now»
+        counts = {"sentences": len(current), "words": sum(any(c.isalnum() for c in t) for t in joined.split())}
+        for key, n in counts.items():
+            if ask in T[key if self.edited else key + "_start"]:
+                return (lambda answer: answer == self.count(n)), same
         return None
 
     def renamed(self, a: str, b: str, joined: str):
