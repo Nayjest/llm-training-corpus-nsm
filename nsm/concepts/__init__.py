@@ -681,6 +681,17 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
             for q in rng.sample(told, min(per, len(told))):
                 count(f"{kind}:{q.op}", kind, access.scene_ids(q))
             continue
+        if kind == "translate":
+            # A flat sample can lose an entire plot when the catalogue
+            # grows. Count one full translation of each plot. A quoted
+            # fragment ("say") need not contain the whole scene.
+            seen = set()
+            for r in told:
+                if r.shape != "say" and r.scenario not in seen:
+                    # Keep plots separate in the area matrix as well.
+                    count(f"translate:{r.scenario}", kind, translate_ids(r))
+                    seen.add(r.scenario)
+            continue
         if kind == "symbolic":                 # every kind, as many records each: a sample of
             by_kind: dict[str, list] = defaultdict(list)    # all of them missed kinds as kinds grew
             for r in told:

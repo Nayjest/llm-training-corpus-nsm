@@ -149,6 +149,13 @@ accounts for, so a new predicate cannot slip in unclassified. A talk
 counts as one more scenario, «talk», of a pack «talk»: what it says is
 the talk, not the scene its feeling comes from.
 
+For translations the audit takes the first full translation of each
+source scenario represented in the pool. Each plot gets its own row
+when counting which areas occur together. A request to translate a single
+quoted fragment cannot establish coverage of the whole story. A card
+counted in both its source pack and `translate` has two uses in the
+corpus, which may still come from a single underlying plot.
+
 An id says a card only if its text does. A card that only templates
 say must be said in English by one of them (`SaidWords` in
 `nsm/concepts/test_concepts.py`): `like_park` counted prefer while it
@@ -193,13 +200,13 @@ couple's cards on circle 6. What no scene says yet is listed under
 |---|---|---|---|
 | 0 | 65 primes | | 39 (0.4%) |
 | 0.5 | 77 | 16 | 13 (0.1%) |
-| 1 | 1038 | 131 | 320 (3.3%) |
-| 2 | 528 | 145 | 1232 (12.6%) |
-| 3 | 367 | 91 | 2203 (22.5%) |
-| 4 | 314 | 85 | 3335 (34.1%) |
-| 5 | 319 | 71 | 1227 (12.6%) |
-| 6 | 162 | 35 | 535 (5.5%) |
-| 7 | 418 | 59 | 869 (8.9%) |
+| 1 | 1038 | 131 | 320 (3.2%) |
+| 2 | 528 | 145 | 1251 (12.7%) |
+| 3 | 367 | 91 | 2221 (22.5%) |
+| 4 | 314 | 85 | 3381 (34.2%) |
+| 5 | 319 | 71 | 1239 (12.6%) |
+| 6 | 162 | 35 | 538 (5.4%) |
+| 7 | 418 | 59 | 870 (8.8%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -229,7 +236,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** adaptation (vocabulary), again (instruct), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), attracted (couple), aunt (relation), axe (transfer), baby (couple), beat (vocabulary), board (transfer), bolt (transfer), brilliant (vocabulary), butterfly (about), button (transfer), cabin (transfer), camp (vocabulary), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), chromosome (transfer), clamp (transfer), class (vocabulary), coal (transfer), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), copper (transfer), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), deserve (ethics), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), disobey (choice), dream (effort), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), explore (vocabulary), farm (vocabulary), feed (animals), file (transfer), first (instruct), flirt (couple), forest (vocabulary), fork (transfer), foundation (vocabulary), fraction (numbers), free (choice), function (program), garden (vocabulary), gear (predict), generalize (transfer), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), hire (business), husband (couple), independence (history), insect (transfer), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), jealous (couple), join (vocabulary), kind_of (transfer), kindness (motives), knee (access), knife (transfer), lens (about), lever (transfer), lion (transfer), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), marble (transfer), metaphor (figure), midnight (holidays), mill (vocabulary), mirror (vocabulary), monkey (transfer), mud (vocabulary), name_day (holidays), needle (vocabulary), new_year (holidays), number_line (numbers), obtuse_angle (shape), official (vocabulary), only (instruct), opposite (vocabulary), owner (business), paper (transfer), park (vocabulary), peg (transfer), personification (figure), phial (transfer), pig (transfer), pike (transfer), pipe (transfer), platinum (transfer), pole (transfer), pollen (vocabulary), pond (transfer), poor (vocabulary), powder (vocabulary), prefer (choice), pregnant (couple), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), reward (motives), right_angle (shape), right_triangle (numbers), rod (transfer), roller (transfer), root (numbers), round_off (estimate), rubber (transfer), second (estimate), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sill (transfer), sine (numbers), sky (explain), slow (vocabulary), soft (figure), song (effort), sorry (talk), stationary (vocabulary), steam (matter), steel (transfer), step (grid), stickleback (transfer), stock (about), sunflower (transfer), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), tin (transfer), today (calendar), toe (access), tortoise (vocabulary), trout (transfer), tube (transfer), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), wife (couple), win (game), young (people).
+- **Said by one pack only:** adaptation (vocabulary), again (instruct), air (application), alcohol (about), alternative (episode), ancestor (vocabulary), anger (vocabulary), atom (about), aunt (relation), axe (transfer), baby (couple), beat (vocabulary), board (transfer), bolt (transfer), brilliant (vocabulary), butterfly (about), button (transfer), cabin (transfer), camp (vocabulary), carol (holidays), cave (about), change_mind (talk), check (steps), christmas (holidays), chromosome (transfer), clamp (transfer), class (vocabulary), coal (transfer), cock (vocabulary), comparison (figure), confine (vocabulary), conscience (ethics), consonant (words), coordinate (grid), copper (transfer), cosine (numbers), counterfactual (episode), cousin (relation), cure (vocabulary), customer (business), cutter (about), cyrillic (spelling), deep (vocabulary), defeat (vocabulary), degree (numbers), develop (vocabulary), diacritic (spelling), diagonal (numbers), diameter (about), duty (ethics), east (grid), easter (holidays), enemy (about), enjoyment (vocabulary), estimate (estimate), explore (vocabulary), farm (vocabulary), feed (animals), file (transfer), first (instruct), forest (vocabulary), fork (transfer), foundation (vocabulary), fraction (numbers), function (program), garden (vocabulary), gear (predict), generalize (transfer), granddaughter (relation), grandson (relation), hard (figure), hide_and_seek (talk), hire (business), independence (history), insect (transfer), instinctive (vocabulary), insure (vocabulary), interpretation (vocabulary), invent (history), join (vocabulary), kind_of (transfer), kindness (motives), knee (access), knife (transfer), lens (about), lever (transfer), lion (transfer), listen (vocabulary), lock (about), lofty (vocabulary), log (vocabulary), loop (program), male (vocabulary), manage (people), marble (transfer), metaphor (figure), mill (vocabulary), mirror (vocabulary), monkey (transfer), mud (vocabulary), name_day (holidays), needle (vocabulary), number_line (numbers), obtuse_angle (shape), official (vocabulary), only (instruct), opposite (vocabulary), own_up (motives), owner (business), paper (transfer), park (vocabulary), peg (transfer), personification (figure), phial (transfer), pig (transfer), pike (transfer), pipe (transfer), platinum (transfer), pole (transfer), pollen (vocabulary), pond (transfer), poor (vocabulary), powder (vocabulary), praise (motives), privacy (about), product (about), public (vocabulary), push (predict), quarter (arithmetic), rear (vocabulary), republic (about), right_angle (shape), right_triangle (numbers), rod (transfer), roller (transfer), root (numbers), round_off (estimate), rubber (transfer), second (estimate), shack (vocabulary), shallow (vocabulary), sheep (about), shoot (vocabulary), shrink (vocabulary), sill (transfer), sine (numbers), sky (explain), slow (vocabulary), soft (figure), sorry (talk), stationary (vocabulary), steel (transfer), step (grid), stickleback (transfer), stock (about), sunflower (transfer), support (vocabulary), tangent (numbers), thanksgiving (holidays), three_kings (holidays), thumb (access), tin (transfer), today (calendar), toe (access), tortoise (vocabulary), trout (transfer), tube (transfer), uncertain (vocabulary), uncle (relation), violent (vocabulary), vowel (words), win (game), young (people).
 - **Areas held from below by fewer than two areas:** frames.
 <!-- end:notes -->
 
