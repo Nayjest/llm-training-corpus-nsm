@@ -48,6 +48,24 @@ def backend(model: dict, *, historical: bool = False) -> str:
 INSTRUCTION_ROWS = 768
 
 
+def standard_contrast(cfg: dict) -> bool:
+    """Regular recipes use padding. Fixed dialogue experiments own their row mix."""
+    data = cfg.get("data", {})
+    chat = cfg.get("chat", {})
+    enabled = data.get("contrast", True)
+    if type(enabled) is not bool:
+        raise ValueError("data.contrast must be a boolean")
+    if not enabled and "contrast" in chat:
+        raise ValueError("data.contrast = false conflicts with chat.contrast")
+    return enabled and bool(data.get("languages")) and "dialogue" not in chat and "contrast" not in chat
+
+
+def disable_contrast(cfg: dict) -> None:
+    """Use the pre-family run identity and configuration for a replay control."""
+    cfg.get("chat", {}).pop("contrast", None)
+    cfg["data"]["contrast"] = False
+
+
 def instruction_rate(cfg: dict) -> float:
     """Share of the bounded NSM row window to try filling in place."""
     chat = cfg.get("chat") or {}
@@ -133,7 +151,9 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
     name = cfg["name"]
     if cfg.get("data", {}).get("access_rotation") is False:
         name += "-fixed-access"
-    if "contrast" in cfg.get("chat", {}):
+    if standard_contrast(cfg):
+        name += "-families"
+    elif "contrast" in cfg.get("chat", {}):
         quota = cfg["chat"]["contrast"]
         name += f"-contrast{quota['each']}j{quota['journal']}"
     if books["enabled"]:
@@ -206,6 +226,8 @@ def config_changes(before: dict, now: dict) -> list[str]:
         if isinstance(a, dict) and isinstance(b, dict):
             if key == "books":  # An explicit zero may resume a sample-only run from before full passes.
                 a, b = {"min_passes": 0, **a}, {"min_passes": 0, **b}
+            if key == "data":  # A saved run without this flag predates padding with contrast families.
+                a, b = {"contrast": False, **a}, {"contrast": False, **b}
             out += [f"{key}.{k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
         else:
             out.append(key)

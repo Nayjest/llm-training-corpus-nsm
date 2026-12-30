@@ -100,12 +100,16 @@ def trim(messages: Messages, size_of: Callable[[Messages], int],
 
 def trained_layout(info: dict, weights: str = "final") -> str:
     """The layout a run's weights answer in, from its `run.json`: `chat`
-    where they read records in the chat template (a share of `layouts`,
-    or, for `final` alone, a chat phase: `best` is the main phase's),
-    else `corpus`, which every other run read alone."""
-    layouts = (info.get("dataset") or {}).get("layouts") or {}
+    where they read chat layouts, contrast chats in main training or,
+    for `final` alone, a chat phase. Historical text runs use `corpus`."""
+    dataset = info.get("dataset") or {}
+    layouts = dataset.get("layouts") or {}
+    windows = (dataset.get("contrast") or {}).get("windows", [])
+    if weights == "best":
+        windows = windows[:info.get("best_epoch", 0)]
+    families = any(w["records"] and w["phase"] != "chat" for w in windows)
     phase = weights == "final" and info.get("chat_steps", 0) > 0
-    return "chat" if layouts.get("chat", 0) > 0 or phase else "corpus"
+    return "chat" if layouts.get("chat", 0) > 0 or families or phase else "corpus"
 
 
 def run_info(run: str, hub: bool = False) -> dict | None:

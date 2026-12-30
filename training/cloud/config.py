@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO, book_config, run_name
+from training.common import REPO, book_config, disable_contrast, run_name
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -89,6 +89,10 @@ def expand(runs: list[dict]) -> list[dict]:
             toml["model"]["backend"] = row["backend"]
         if "instruction_rate" in row:
             toml.setdefault("chat", {})["instruction_rate"] = row["instruction_rate"]
+        if type(row.get("no_contrast", False)) is not bool:
+            raise ValueError("no_contrast must be a boolean")
+        if row.get("no_contrast"):
+            disable_contrast(toml)
         if "book_min_passes" in row:
             toml.setdefault("books", {})["min_passes"] = row["book_min_passes"]
         legacy = row.get("legacy_qwen3", False)
@@ -104,6 +108,7 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"tag": row["tag"]} if "tag" in row else {}),
                         **({"backend": row["backend"]} if "backend" in row else {}),
                         **({"no_books": True} if row.get("no_books") else {}),
+                        **({"no_contrast": True} if row.get("no_contrast") else {}),
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
                         **({"book_min_passes": row["book_min_passes"]} if "book_min_passes" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),

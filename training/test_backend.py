@@ -36,10 +36,16 @@ class BackendTests(unittest.TestCase):
                 with patch.object(common, "stats", return_value={"version": "0.28.0"}):
                     self.assertEqual(common.book_config(cfg), {k: v for k, v in books.items() if k != "supplement"})
                     self.assertEqual(common.run_name(cfg), default["name"])
-                bare, = config.expand([dict(row, no_books=True, instruction_rate=0)])
+                bare, = config.expand([dict(row, no_books=True, instruction_rate=0, no_contrast=True)])
                 bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
                 self.assertEqual(bare["name"], cfg["name"] + "-vg2")         # the decoder and its version
                 self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
+                self.assertIn("--no-contrast", bare_cmd)
+                self.assertNotIn("--no-contrast", agent.command_of(default, {"save_minutes": 5})[0])
+                ordinary = path.stem not in ("qwen3-l-families", "qwen3-l-dialogue")
+                self.assertEqual(common.standard_contrast(cfg), ordinary)
+                if ordinary:
+                    self.assertIn("-families-", default["name"])
                 control, = config.expand([dict(row, no_books=True)])
                 self.assertNotEqual(control["name"], default["name"])
                 self.assertIn("--no-books", agent.command_of(control, {"save_minutes": 5})[0])
@@ -123,7 +129,8 @@ class BackendTests(unittest.TestCase):
                 common.write_json(run / "run.json", {"status": "running", "config": old})
                 (run / "last.pt").touch()
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-                with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0"]),
+                with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--no-contrast",
+                                         "--instruction-rate", "0"]),
                       patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", root),
                       patch.object(train.tomllib, "loads", return_value=cfg),
                       patch.object(common, "dataset", return_value={"version": "test"}),
@@ -146,7 +153,8 @@ class BackendTests(unittest.TestCase):
             old["model"].pop("backend", None)
             common.write_json(run / "run.json", {"status": "running", "config": old})
             (run / "last.pt").touch()
-            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--instruction-rate", "0", "--backend", "packed"]),
+            with (patch("sys.argv", ["train", str(path), "--resume", "--cpu", "--no-books", "--no-contrast",
+                                     "--instruction-rate", "0", "--backend", "packed"]),
                   patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", root),
                   patch.object(common, "dataset", return_value={"version": "test"}),
                   patch.object(train.tokenizer, "for_config", return_value="test"),

@@ -16,7 +16,7 @@ from unittest.mock import patch
 from training import common, train
 
 CONFIG = common.HERE / "configs/qwen3-4xs.toml"
-FLAGS = ["--cpu", "--no-books", "--instruction-rate", "0"]
+FLAGS = ["--cpu", "--no-books", "--instruction-rate", "0", "--no-contrast"]
 
 
 def info(started: str = "2026-12-28T16:50:24", arch: str = "qwen3", status: str = "done",
