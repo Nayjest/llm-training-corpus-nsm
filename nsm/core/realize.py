@@ -1951,15 +1951,19 @@ class Language:
         the one drawn by the question's key and what it asks about, so a
         question is worded the same way within a scene, and the
         records ask it in every wording the grammar has («Де книжка?»,
-        «Скажи, де книжка.», «А де зараз книжка?»)."""
+        «Скажи, де книжка.», «А де зараз книжка?»). Drawn by what the
+        question says, not by the step that made it: «Чому кіт нявкав?»
+        of a hungry cat and of one that wants out is one question, so its
+        wording cannot tell the reader which story it is (`nsm.guess`)."""
         found = self.questions[key]
         if isinstance(found, str):
             return found
+        said = "|".join([key, *_about(about), str(about.count), about.rel])
         if salt:
             # The same proposition can recur in hundreds of stories. Its
             # truth must not become associated with a particular frame.
-            return random.Random(f"frame:{key}:{about!r}:{salt}").choice(found)
-        return found[zlib.crc32(f"{key}:{about!r}".encode("utf-8")) % len(found)]
+            return random.Random(f"frame:{said}:{salt}").choice(found)
+        return found[zlib.crc32(said.encode("utf-8")) % len(found)]
 
     def question(self, q: Question, told: dict[int, str] | None = None,
                  salt: str = "", fresh: dict[int, frozenset[str]] | None = None
@@ -1986,7 +1990,7 @@ class Language:
         found = self.questions[f"{what}_bare"]
         if isinstance(found, str):
             return found
-        return found[zlib.crc32(repr(q.about).encode("utf-8")) % len(found)]
+        return found[zlib.crc32("|".join(_about(q.about)).encode("utf-8")) % len(found)]
 
     def _other_one(self, q: Question) -> bool:
         """Whether «А друга?» asks this follow-up, else its usual wording

@@ -3135,6 +3135,8 @@
     pet_want_walk: "{animal:nom} {V:pet_want_walk:animal}"
     meow: "{animal:nom} {V:meow:animal}"
     bark: "{animal:nom} {V:bark:animal}"
+    pet_want_out: "{animal:nom} {V:pet_want_out:animal}"
+    let_out: "{agent:nom} {V:let_out:agent} {animal:obj:full} out"
     tell_feed: "{agent:nom} {V:say:agent} to {addressee:obj}, “Feed {animal:obj:full}”"
     feed: "{agent:nom} {V:give:agent} {patient:obj} to {animal:obj}"
     pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj}"
@@ -3324,7 +3326,7 @@
     # Yes.» answers either way), or two clauses in one
     keep_frame: "\b(?:not|no|cannot|never|nobody|nothing|no one|when|and)\b|n't\b"
   questions:
-    why: ["Why {ask}?", "For what reason {ask}?", "Do you know why {clause}?", "Tell me why {clause}.", "How come {clause}?", "{clause}. Why?"]
+    why: ["Why {ask}?", "For what reason {ask}?", "Do you know why {clause}?", "Tell me why {clause}.", "Can you say why {clause}?", "{clause}. Why?"]
     where: ["Where is {theme}?", "Where is {theme} now?", "Where is {theme} at the moment?", "Do you know where {theme} is?", "Can you say where {theme} is?", "Tell me where {theme} is.", "So where is {theme} now?", "{theme}, where is it now?"]
     who: ["Who {rest}?", "Do you know who {rest}?", "Can you say who {rest}?", "Tell me who {rest}.", "So who {rest}?", "Who was it that {rest}?"]
     yesno: ["Is it true that {clause}?", "Is it really true that {clause}?", "Am I right that {clause}?", "Would you say that {clause}?", "Is it the case that {clause}?", "{clause}, right?", "So {clause}?"]
