@@ -74,6 +74,32 @@ class Packs(unittest.TestCase):
     def test_the_packs_are_sound(self):
         self.assertEqual(problems(), [])
 
+    def test_a_sequel_needs_its_whole_chain(self):
+        def scenarios(*packs):
+            return [s["scenario"] for s in read_packs(list(packs))[1]]
+
+        self.assertNotIn("moved_resolved", scenarios("space", "belief"))
+        self.assertIn("moved_resolved", scenarios("space", "belief", "places"))
+
+    def test_a_missing_pack_drops_even_a_sequels_sequel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.yaml").write_text(GOOD.format(pack="a"), encoding="utf-8")
+            (root / "b.yaml").write_text(
+                "- scenario: last\n  people: [A]\n  after: next\n"
+                "- scenario: next\n  people: [A]\n  after: hand_over\n"
+                "- scenario: alone\n  people: [A]\n", encoding="utf-8")
+            self.assertEqual([s["scenario"] for s in read_packs(["b"], root)[1]], ["alone"])
+            self.assertEqual([s["scenario"] for s in read_packs(["b", "a"], root)[1]],
+                             ["last", "next", "alone", "hand_over"])
+
+    def test_cycles_name_the_path_before_any_story_runs(self):
+        found = self.found(a="- scenario: first\n  people: [A]\n  after: second\n"
+                             "- scenario: second\n  people: [A]\n  after: first\n")
+        self.assertEqual(found, ["packs/a.yaml:1: `after` cycle: first -> second -> first"])
+        self.assertEqual(self.found(a="- scenario: solo\n  people: [A]\n  after: solo\n"),
+                         ["packs/a.yaml:1: `after` cycle: solo -> solo"])
+
     def test_a_sound_pack_reads(self):
         self.assertEqual(self.found(a=GOOD.format(pack="a")), [])
         with tempfile.TemporaryDirectory() as tmp:

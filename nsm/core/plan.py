@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import functools
 from dataclasses import dataclass, field
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 from nsm.core import yamlio
@@ -181,6 +182,13 @@ STATE = ("state", "holds", "gone", "also_holds", "also_gone")
 PRED = ("pred", "feeling", "own_cause", "trait")
 
 
+@dataclass
+class _Catalog:
+    packs: dict[str, list[dict]]
+    order: list[str]                 # parents before sequels, only for checking availability
+    problems: list[str]
+
+
 def problems(root: Path = PACKS) -> list[str]:
     """What is wrong in the packs, as `packs/<file>.yaml:<line>: what`:
     a record of no known kind, a key the loader does not read, a
@@ -189,13 +197,20 @@ def problems(root: Path = PACKS) -> list[str]:
     not have (or not given one it has), a `needs` or an `after` that
     names nothing, a header that is not the file's name, a `state` or a
     `pred` declared twice, a state without its two lines, a feeling
-    neither good nor bad."""
+    neither good nor bad, a cycle of sequels."""
+    return _catalog(root).problems
+
+
+def _catalog(root: Path) -> _Catalog:
+    """Validate the very records the loader will use, including disabled packs."""
     found: list[str] = []
+    packs = {}
     records: list[tuple[str, int, dict]] = []      # (pack, line, record)
     for path in sorted(root.glob("*.yaml")):
         text = path.read_text(encoding="utf-8")
         starts = [i + 1 for i, line in enumerate(text.splitlines()) if line.startswith("- ")]
         listed = yamlio.loads(text)
+        packs[path.stem] = listed
         if len(starts) != len(listed):
             found.append(f"{path.name}: {len(listed)} records, but {len(starts)} lines start one")
             starts = [0] * len(listed)
@@ -262,6 +277,7 @@ def problems(root: Path = PACKS) -> list[str]:
         else:
             found.append(f"{at}: a record that is no action, scenario, state, pred or header")
 
+    order = TopologicalSorter()
     for name, entry in scenarios.items():
         at, s = entry["at"], entry["record"]
         for line in s.get("opening") or ():
@@ -272,8 +288,12 @@ def problems(root: Path = PACKS) -> list[str]:
         for need in needs:
             if need not in actions:
                 found.append(f"{at}: scenario {name} needs {need}, which no pack has")
-        if s.get("after") and s["after"] not in scenarios:
-            found.append(f"{at}: scenario {name} comes after {s['after']}, which no pack has")
+        order.add(name)
+        if parent := s.get("after"):
+            if parent not in scenarios:
+                found.append(f"{at}: scenario {name} comes after {parent}, which no pack has")
+            else:
+                order.add(name, parent)
         for step in s.get("steps") or ():
             if not isinstance(step, dict) or "action" not in step:
                 found.append(f"{at}: a step of {name} names no action")
@@ -294,7 +314,13 @@ def problems(root: Path = PACKS) -> list[str]:
             if missing:
                 found.append(f"{at}: a step of {name} leaves {action}'s "
                              f"{', '.join(f'`{r}`' for r in missing)} unbound")
-    return found
+    try:
+        parents_first = list(order.static_order())
+    except CycleError as error:
+        cycle = error.args[1]
+        found.append(f"{scenarios[cycle[0]]['at']}: `after` cycle: {' -> '.join(cycle)}")
+        parents_first = []
+    return _Catalog(packs, parents_first, found)
 
 
 @dataclass(frozen=True)
@@ -361,28 +387,35 @@ def read_packs(names: list[str] | None = None,
 
     A pack is a file `packs/<name>.yaml` with a list of records: `action`
     or `scenario`. To disable a pack, do not name it; scenarios whose
-    actions are missing drop out by themselves (see `needs`).
+    actions or earlier parts are missing drop out (see `needs` and `after`).
 
     A pack name that is no file, or anything `problems` finds in any
     pack, is a `PackError`: a misspelt key would otherwise be read as
     nothing, and a step would quietly not happen.
     """
-    available = sorted(p.stem for p in root.glob("*.yaml"))
+    catalog = _catalog(root)
+    available = list(catalog.packs)
     unknown = [n for n in names or () if n not in available]
     if unknown:
         raise PackError(f"no such pack: {', '.join(unknown)}; there are {', '.join(available)}")
-    found = problems(root)
+    found = catalog.problems
     if found:
         raise PackError(f"{len(found)} problems in the packs:\n" + "\n".join(found))
-    chosen = [n for n in (names or available) if n in available]
+    chosen = list(names or available)
     actions: dict[str, Action] = {}
-    scenarios: list[dict] = []
+    scenarios: dict[str, dict] = {}
     for name in chosen:
-        for record in yamlio.loads((root / f"{name}.yaml").read_text(encoding="utf-8")):
+        for record in catalog.packs[name]:
             if "action" in record:
                 actions[record["action"]] = Action.of(record)
             elif "scenario" in record:
-                scenarios.append({**record, "pack": name})
-    ready = [s for s in scenarios
-             if all(need in actions for need in s.get("needs", ()))]
-    return actions, ready, chosen
+                scenarios[record["scenario"]] = {**record, "pack": name}
+    # Resolve dependencies in graph order, then draw in the original pack order.
+    ready = set()
+    for name in catalog.order:
+        s = scenarios.get(name)
+        if not s or (s.get("after") and s["after"] not in ready):
+            continue
+        if all(need in actions for need in s.get("needs", ())):
+            ready.add(name)
+    return actions, [s for name, s in scenarios.items() if name in ready], chosen

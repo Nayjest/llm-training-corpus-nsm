@@ -403,6 +403,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
     if unknown:
+        if packs:
+            raise SystemExit(f"unknown or unavailable types: {', '.join(sorted(unknown))}. "
+                             "Include the packs for all earlier scenarios and their actions.")
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
 
