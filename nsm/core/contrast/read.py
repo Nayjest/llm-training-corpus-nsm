@@ -8,7 +8,7 @@ from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
 from .surface import GOODS, noun, people, words
 
-OPEN = ("stock", "row", "visit", "wiring")
+OPEN = ("stock", "row", "visit", "arrivals", "wiring")
 ACTIONS = ("give", "fulfilled", "plan", "imagine", "refund", "west", "east", "press")
 ROOM = ("together", "put", "move", "leave", "back", "tell")
 CASES = dict(a="name", b="name", c="name", ag="gen", bg="gen", ad="dat", bd="dat")
@@ -139,6 +139,12 @@ def clock(t):
 
 
 def visits(code, d, text):
+    if "x" not in d:
+        _, spans, text = parse(code, ("stays",), text, True)
+        durations = {spans["a"]: spans["x"], spans["b"]: spans["y"]}
+        if len(durations) != 2 or durations.keys() != {d["a"], d["b"]}:
+            raise ValueError("durations must cover the two visitors")
+        d = dict(d, x=durations[d["a"]], y=durations[d["b"]])
     if text or min(d["x"], d["y"]) <= 0:
         raise ValueError("invalid visit")
     start = {d["a"]: minute(d["s"]), d["b"]: minute(d["t"])}
@@ -241,7 +247,7 @@ def facts(code, story):
     key, d, rest = parse(code, OPEN, spelling(code, story))
     if key == "stock":
         return accounts(lang, code, d, rest), None
-    return {"visit": visits, "wiring": circuit, "row": line}[key](code, d, rest), None
+    return {"visit": visits, "arrivals": visits, "wiring": circuit, "row": line}[key](code, d, rest), None
 
 
 def journal(code, story, question):

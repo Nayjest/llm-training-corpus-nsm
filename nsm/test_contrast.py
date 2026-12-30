@@ -203,6 +203,33 @@ class Contrast(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown multiline"):
             solve("en", "Unexpected story.\nAnother line.", "Who came in first?")
 
+    def test_durations_follow_names_in_either_order(self):
+        arrival = "John came into the room at 09:55 and Mary at 09:53. "
+        for stays in ("John stayed for 5 minutes and Mary for 38.",
+                      "Mary stayed for 38 minutes and John for 5."):
+            self.assertEqual(solve("en", arrival+stays, "Who left first?"), "John.")
+        self.assertEqual(solve("en", arrival+"Mary stayed for 5 minutes and John for 38.",
+                               "Who left first?"), "Mary.")
+        for bad in ("Mary stayed for 5 minutes and Mary for 38.",
+                    "John stayed for 5 minutes and Helen for 38.",
+                    "John stayed for 5 minutes and Mary for 7.", ""):
+            with self.assertRaises(ValueError):
+                solve("en", arrival+bad, "Who left first?")
+
+    def test_visit_layout_is_shared_by_the_duration_pair(self):
+        visits = world.visit(595, 593, 600, 645, 631, 615)
+        for code in CODES:
+            orders = set()
+            for seed in range(16):
+                view = Surface(code, seed, order="AB", cast=(0, 1))
+                short, long = (view.story(t) for t in visits.members.values())
+                if short.index("09:53") < short.index(" 5"):
+                    orders.add(short.index(" 5") < short.index(" 38"))
+                    self.assertEqual(short.replace(" 5", " 50"), long)
+                    for c in view.cases(visits):
+                        validate(code, c.messages)
+            self.assertEqual(orders, {False, True})
+
     def test_visit_and_press_wording(self):
         visits = world.visit(595, 593, 600, 645, 631, 615)
         press = world.circuit(530, 540, 27, 35, 83, 91)
