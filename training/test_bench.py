@@ -2,11 +2,14 @@
 
 The chat bench asks each case as the turns it writes, split as training
 splits a record. The first question shares a turn with its text.
-Follow-up questions keep the previous user and assistant turns."""
+Follow-up questions keep the previous user and assistant turns. A reply
+is cut at its first line break, or after the closing fence of a block it
+opens, asked again with more tokens where the block ran out of them."""
 
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from nsm.chat import prompt_of
 from training import bench
@@ -55,6 +58,48 @@ class ChatTurns(unittest.TestCase):
         item = self.items["uk.chat_who_has|None"]
         self.assertEqual(bench.chat_messages(item),
                          [{"role": "user", "content": "Оля має собаку, а Петро ні.\nу кого є собака"}])
+
+
+class Replies(unittest.TestCase):
+    """`bench._replies` on a fake greedy decoder: token k is character k."""
+    class Tok:
+        @staticmethod
+        def decode(row, skip_special_tokens=True):
+            return "".join(map(chr, row))
+
+    def replies(self, said: list[str], budget: int = bench.MAX_NEW, stops=(0,)) -> tuple[list, list]:
+        asked = []
+
+        def greedy(model, encoded, max_new, stops, pad, batch):
+            asked.append(max_new)
+            out = []
+            for k in encoded:
+                row = [ord(c) for c in said[k[0]]]
+                stop = next((n for n, t in enumerate(row) if t in stops), None)
+                out.append((row[:max_new], None) if stop is None or stop >= max_new else (row[:stop], row[stop]))
+            return out
+
+        with mock.patch.object(bench, "_greedy", greedy):
+            return bench._replies(None, self.Tok, [[k] for k in range(len(said))], budget, list(stops), 0, 8), asked
+
+    def test_a_line_is_cut_at_its_break(self) -> None:
+        found, asked = self.replies([" Tom.\n> Why?\n< Because."])
+        self.assertEqual(found, [(" Tom.", None)])
+        self.assertEqual(asked, [bench.MAX_NEW])
+
+    def test_a_block_runs_to_its_closing_fence(self) -> None:
+        found, asked = self.replies([" ```csv\nname,age\nKate,34\n```\n> Why?" + chr(0)])
+        self.assertEqual(found, [(" ```csv\nname,age\nKate,34\n```", 0)])
+        self.assertEqual(asked, [bench.MAX_NEW])
+
+    def test_an_open_block_is_asked_again_with_more_tokens(self) -> None:
+        rows = "\n".join(f"{n},{n * n}" for n in range(40))
+        found, asked = self.replies([" Tom.", " ```csv\n" + rows + "\n```\n> Why?"])
+        self.assertEqual(asked, [bench.MAX_NEW, bench.BLOCK_NEW])
+        self.assertEqual(found[1][0], " ```csv\n" + rows + "\n```")
+        long = " ```csv\n" + "\n".join(f"{n},{n * n}" for n in range(200))
+        found, _ = self.replies([long])
+        self.assertEqual(found, [(long[:bench.BLOCK_NEW], None)])            # no fence within 400 tokens
 
 
 if __name__ == "__main__":

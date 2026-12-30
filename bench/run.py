@@ -405,10 +405,38 @@ def ask(prompt: str) -> str:
 
     How to sample is the model's setting, not the bench's: temperature,
     max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
-    every API takes them.
+    every API takes them. A reply that opens a fenced block, which the
+    stop at "\\n" ends at the fence, is asked again with no stop and
+    BLOCK_TOKENS new tokens, and runs to its closing fence (`reply_of`).
     """
     import microcore as mc
-    return answer_text(str(mc.llm(prompt)), prompt=prompt)
+    reply = str(mc.llm(prompt))
+    if opens_block(reply.split("\n")[0].strip()) and reply_of(reply) == reply:      # a block not closed
+        reply = reply_of(str(mc.llm(prompt, max_tokens=BLOCK_TOKENS, stop=None)))
+    return answer_text(reply, prompt=prompt)
+
+
+FENCE = "```"
+BLOCK_TOKENS = 400       # new tokens for a reply that opens a fenced block
+
+
+def opens_block(line: str) -> bool:
+    """A line that opens a fenced block: three backticks and a language tag
+    or nothing, as `nsm.chat.opens_block` reads a record's answer."""
+    return line.startswith(FENCE) and "`" not in line[len(FENCE):]
+
+
+def reply_of(text: str) -> str:
+    """A reply cut where its answer ends, as `nsm.chat.reply_of` cuts one:
+    at its first line break, or, for a first line that opens a fenced
+    block, after the line that closes it; all of it where none does."""
+    lines = text.split("\n")
+    if not opens_block(lines[0].strip()):
+        return lines[0]
+    for k in range(1, len(lines)):
+        if lines[k].strip() == FENCE:
+            return "\n".join(lines[:k + 1])
+    return text
 
 
 YES, NO = {"yes", "sí", "tak", "так"}, {"no", "nie", "ні"}
