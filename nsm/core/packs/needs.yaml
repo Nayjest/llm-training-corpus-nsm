@@ -108,16 +108,19 @@
     - {action: give, agent: A, recipient: B, patient: X, because: want_drink}
     - {action: drink, agent: B, patient: X}
 
-# hungry and thirsty at once: ate the pear and drank the milk; or, with
-# nothing to drink, ate the pear and is thirsty still
+# Hungry and thirsty at once. Only the needs actually met go away.
 - scenario: eat_and_drink
   people: [A]
   things: {X: [food, countable], Y: drink}
-  start: [[at, X, A], [at, Y, A], [hungry, A], [thirsty, A]]
-  vary: [{on: [no_drink], off: [at, Y, A]}]
+  start: [[hungry, A], [thirsty, A]]
+  one_of:
+    - [[at, X, A], [at, Y, A], [both]]
+    - [[at, X, A], [only, X]]
+    - [[at, Y, A], [only, Y]]
   opening:
-    - {pred: have_two, args: {holder: A, theme: X, second: Y}, when: [at, Y, A]}
-    - {pred: be_at, args: {theme: X, holder: A}, when: [no_drink]}
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}, when: [both]}
+    - {pred: be_at, args: {theme: X, holder: A}, when: [only, X]}
+    - {pred: be_at, args: {theme: Y, holder: A}, when: [only, Y]}
     - {pred: want_eat_drink, args: {agent: A}}
   steps:
     - {action: eat_full, agent: A, patient: X}
