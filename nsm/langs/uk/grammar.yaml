@@ -1112,13 +1112,13 @@
       hat: {nom: шапка, acc: шапку}
     places:
       drawer: {into: в шухляду, in: в шухляді}
-      backpack: {into: у рюкзак, in: у рюкзаку}
+      backpack: {into: в рюкзак, in: у рюкзаку}
       suitcase: {into: у валізу, in: у валізі}
       basket: {into: в кошик, in: в кошику}
       bag: {into: в сумку, in: в сумці}
       box: {into: в коробку, in: в коробці}
       cupboard: {into: в шафу, in: в шафі}
-      chest: {into: у скриню, in: у скрині}
+      chest: {into: в скриню, in: у скрині}
     labels:
       pencils: {nom: олівці, gen: олівців}
       candies: {nom: цукерки, gen: цукерок}
@@ -2386,6 +2386,8 @@
   # subject («Оля потім повернулася»). `reported` — what someone said,
   # told without quoting: more variants of the predicate's own.
   compose:
+    # The full subject noun in be_at would repeat the thing just taken.
+    omit_after: {take: be_at}
     more:
       link_after: ["невдовзі {s}"]
       link_so: ["через це {s}"]
@@ -3397,6 +3399,7 @@
     detail_wanted_play: "з {patient:relins} {agent:nom} так {V:want:agent} погратися"
     be_free: ["біля {near:genp} {V:lie_there:theme} {theme:nom}", "{theme:nom} {V:lie_there:theme} біля {near:genp}"]
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
+    leave_two: "{agent:nom} {V:put:agent} {patient:obj:full} і {second:obj:full} {place:loc:full}"
     leave: ["{agent:nom} {V:move:agent}", "{agent:nom} кудись {V:move:agent}"]
     come_back: "{agent:nom} {V:come_back:agent}"
     look_in: "{agent:nom} {V:search:agent} {patient:obj} {place:loc:full}"
@@ -3407,6 +3410,7 @@
     thing_in_place: "{theme:nom:full} {V:located:theme} {place:loc:full}"
     be_spot: ["{theme:nom} {V:be:theme} {place:at}", "{place:at} {V:be:theme} {theme:nom:full}"]
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:to}"
+    put_two_spot: "{agent:nom} {V:place:agent} {patient:obj:full} і {second:obj:full} {place:to}"
     move_spot: "{agent:nom} {V:move_over:agent} {patient:obj} {place:to}"
     think_spot: "{agent:nom} {V:think:agent}, що {patient:nom:full} досі {place:at}"
     look_spot: "{agent:nom} {V:search:agent} {patient:obj} {place:at}"
