@@ -167,7 +167,8 @@ class Cards(unittest.TestCase):
     # 185 with their pools from the book senses: 36 cards no scene said
     # before (axe, steel, trout, sill) are said by the analogies and the
     # transfers alone; bar, beetle, mouse, window and most leave the set
-    ONE_PACK = 185
+    # 186 with both on main: the people records' «young» and «hire» too
+    ONE_PACK = 186
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
