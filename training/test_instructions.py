@@ -207,7 +207,7 @@ class Cases(unittest.TestCase):
                 self.assertEqual(sides, {True: 15, False: 15})
 
     def test_every_recipe_and_language_has_the_same_budget(self):
-        for path in (common.HERE / "configs").glob("*.toml"):
+        for path in common.config_files():
             cfg = tomllib.loads(path.read_text(encoding="utf-8"))
             with self.subTest(path=path):
                 self.assertEqual(sorted(cfg["data"]["languages"]), sorted(LANGS))

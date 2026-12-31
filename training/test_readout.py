@@ -14,8 +14,7 @@ from training.train import optimizer_of
 
 
 def config(suffix=""):
-    path = Path(__file__).parent / "configs" / f"qwen3-4xs{suffix}.toml"
-    return tomllib.loads(path.read_text(encoding="utf-8"))
+    return tomllib.loads(common.config_path(f"4xs{suffix}").read_text(encoding="utf-8"))
 
 
 class Readout(unittest.TestCase):
@@ -74,7 +73,7 @@ class Readout(unittest.TestCase):
         torch.testing.assert_close(resumed(ids).logits, expected)
 
     def test_resume_rejects_a_different_scale_before_loading_weights(self):
-        path = Path(__file__).parent / "configs" / "qwen3-4xs-scale4.toml"
+        path = Path(__file__).parent / "configs" / "experiments" / "readout" / "4xs-scale4.toml"
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             old = config("-scale4")

@@ -3,9 +3,9 @@
 # and about an hour for S, and M on the 20-minute data. One machine each.
 # python -m training.cloud up training/cloud-chat-fast.yml
 runs:
-  - {config: training/configs/qwen3-s-c-fast.toml, seeds: [0]}
-  - {config: training/configs/qwen3-s-c-fast-x3.toml, seeds: [0], weight: 3.0}
-  - {config: training/configs/qwen3-m-c-fast.toml, seeds: [0], weight: 1.4}
+  - {config: training/configs/s-c-fast.toml, seeds: [0]}
+  - {config: training/configs/s-c-fast-x3.toml, seeds: [0], weight: 3.0}
+  - {config: training/configs/archive/m-c-fast.toml, seeds: [0], weight: 1.4}
 machines: 3
 budget: 1.0
 max_hours: 2

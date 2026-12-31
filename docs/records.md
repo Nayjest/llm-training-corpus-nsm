@@ -1117,15 +1117,15 @@ per language:
 
 ```text
 > Добрий день! Що ти вмієш?
-< Добрий день! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Що тебе цікавить?
-> Що таке жолобок?
-< Довге вузьке заглиблене місце в поверхні.
-> Зараз пів на четверту. Котра година була годину тому?
-< Пів на третю.
-> Яка пора року в грудні?
-< Зима.
-> Бувай!
-< Бувай!
+< Добрий день! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Про що хочеш запитати?
+> Зараз пів на десяту. Котра година була вісімнадцять годин тому?
+< Пів на четверту.
+> скільки 8 · (9 + 5)
+< 9 + 5 = 14, 8 · 14 = 112. Отже, 112.
+> назви столицю японії
+< Токіо.
+> До зустрічі!
+< До зустрічі!
 ```
 
 Half end, before the closer, with a question about the chat itself
@@ -1141,15 +1141,15 @@ The wordings are the grammar's `conversation` section, the same number
 of each kind in every language (`WORDINGS`):
 
 ```text
-> Який місяць іде перед вереснем?
-< Серпень.
-> Що означає «важко»?
-< Важким способом.
+> На якому континенті лежить Софія?
+< В Європі.
+> Що означає слово «усміхатися»?
+< Чийсь рот рухається одним способом, і люди можуть бачити, що ця людина відчуває щось добре.
 > А що я спитав перед цим?
-< Перед цим ти спитав: «Який місяць іде перед вереснем?»
+< Перед цим ти спитав: «На якому континенті лежить Софія?»
 
-> чому квітка росте
-< Бо квітка жива, а все живе росте.
+> Що можеш розповісти про випадковості?
+< Щось стається, і ніхто не зробив нічого, бо хотів, щоб це сталося. Люди не могли знати раніше, що це станеться.
 > Сьогодні понеділок. Який день буде завтра?
 < Вівторок.
 > Скільки запитань я поставив?
@@ -1161,10 +1161,10 @@ of each kind in every language (`WORDINGS`):
 < In Europe.
 > Today is Tuesday. What day will it be in seventeen days?
 < Friday.
-> What is meant by “descent”?
-< It is what happens when someone or something descends.
+> Someone moves a door or something like it. After this, nothing can move into a place or out of it. Name the word that means this.
+< To close.
 > What did you say?
-< I said: “It is what happens when someone or something descends.”
+< I said: “To close.”
 > Bye!
 < Bye!
 ```
@@ -1172,7 +1172,7 @@ of each kind in every language (`WORDINGS`):
 Longer chats keep a thread (lever L4). Three in ten have a topic more,
 up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
-name: «А чи живе Реувен біля моря?». And some chats whose `known` topic
+name: «А чи тримає пан Яцинич собаку?». And some chats whose `known` topic
 names two capitals (three in ten of them) ask which came first or last,
 «Яку столицю ти назвав першою?» — «Ліму.». A chat's text is a story of
 the scenarios four times in ten — of twenty scenarios: things and
@@ -1182,37 +1182,41 @@ topics or more come after it, most ask one of its questions again at the
 end, in the question's first wording, and not with the story:
 
 ```text
-Андрей П'ятецький мав вісім огірків. Дав Федорі три огірки. Потім дав Арні три огірки.
-> То хто дав Федорі три огірки?
-< Андрей.
-> Цікаво, скільки огірків в Андрея?
-< Два огірки.
-> Скільки огірків тепер у Федори?
-< Три огірки.
-> Розкажи, що таке дрібниця.
-< Щось не важливе, про що люди мало думають.
-> Скільки годин від одинадцятої до дев'ятої?
-< Десять годин.
-> А у кого більше огірків: в Андрея чи у Федори?
-< У Федори.
-> Гаразд.
-< Гаразд. Питай, якщо щось треба.
+Феодора Оссолінська мала шість чашок. Дала Мордехаєві Запотоцькому п'ять чашок. Мордехай потім віддав їй дві чашки.
+> Хто ж дав Мордехаєві п'ять чашок?
+< Феодора.
+> Скільки чашок у Феодори?
+< Три чашки.
+> У кого більше чашок: у Феодори чи в Мордехая?
+< Порівну.
+> Скільки буде 96 + 38?
+< 6 + 8 = 14, 90 + 30 = 120, 120 + 14 = 134. У результаті 134.
+> Що можеш розповісти про сумки?
+< Річ одного виду. Люди кладуть речі всередину неї. Коли хтось рухається з нею, речі всередині неї рухаються із цією людиною.
+> А скільки чашок у Мордехая?
+< Три чашки.
+> Дякую!
+< Будь ласка!
 ```
 
 A chat's text of people's facts:
 
 ```text
-Реувен Габрук живе недалеко від моря. Джой не читає щодня.
-> Де живе Джой?
-< Невідомо, де живе Джой.
-> що тобі відомо про стріли
-< Тонкий довгий шматок дерева, гострий з одного боку. Люди стріляють нею у тварин або в людей.
-> Зараз пів на шосту. Котра година буде через вісімнадцять годин?
-< Пів на дванадцяту.
-> А чи живе Реувен біля моря?
-< Так.
-> До зустрічі!
-< До зустрічі!
+Каленик не встає рано. Роберто Яцинич не має собаки.
+> Чи живе Каленик біля моря?
+< Невідомо.
+> Яка пора року в серпні?
+< Літо.
+> Що тобі відомо про ворогів?
+< Хтось, хто хоче робити погані речі комусь іншому. Можливо, вони б'ються на війні.
+> Зараз пів на п'яту. Котра година була дві години тому?
+< Пів на третю.
+> А чи тримає пан Яцинич собаку?
+< Ні.
+> А що я щойно спитав?
+< Ти щойно спитав: «А чи тримає пан Яцинич собаку?»
+> До побачення!
+< До побачення!
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
@@ -1275,9 +1279,9 @@ text, on a line of its own, or after it:
 ```
 
 ```text
-Antonio had four candies. He ate three candies. Now he had one candy.
+A flower was up high. Fidel wanted it, but he could not reach it. He was sad.
 > Translate that into Polish.
-< Antonio miał cztery cukierki. Zjadł trzy cukierki. Teraz miał jeden cukierek.
+< Kwiat był wysoko. Fidel go chciał, ale nie mógł dosięgnąć. Zasmucił się.
 ```
 
 Half the translated texts are then asked one of the scene's questions
@@ -1286,8 +1290,8 @@ text was in, as above. A third shape asks of one question or answer of
 the scene in quotes, which is translated and not answered:
 
 ```text
-> Переклади «Because the key was up high.» українською.
-< Бо ключ був високо.
+> Переклади «Because Monika could not reach the key.» українською.
+< Бо Моніка не могла дістати ключа.
 ```
 
 Each language names the others in its grammar's `translate:
@@ -1312,8 +1316,8 @@ is never translated nor asked in two languages, and the card's word is
 not asked across languages.
 
 ```text
-> Explain the Spanish word “enlace”.
-< Link. Something that connects two things.
+> Explain the Spanish word “tubería”.
+< Pipe. A long tube of one kind.
 ```
 
 ```text
@@ -3359,7 +3363,7 @@ A sum shows its steps:
 < Вусик, 15.
 > Що за тварина Димок?
 < Пес.
-> Правда, що в рядку «Димок» в стовпці «Вік» стоїть «3»?
+> Правда, що в рядку «Димок» у стовпці «Вік» стоїть «3»?
 < Так.
 > Яка сума чисел у стовпці «Вік»?
 < 31: 12 + 1 + 3 + 15 = 31.

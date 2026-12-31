@@ -9,7 +9,7 @@ from training.cloud import config
 
 class BookDefaults(unittest.TestCase):
     def test_every_recipe_covers_its_training_passages(self):
-        paths = sorted((common.HERE / "configs").glob("*.toml"))
+        paths = common.config_files()
         self.assertTrue(paths)
         for path in paths:
             with self.subTest(config=path.name):

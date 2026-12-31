@@ -15,10 +15,10 @@ class BackendTests(unittest.TestCase):
         widths = set()
         supplement = common.stats().get("book_supplement")
         variants = {
-            "qwen3-s-books-prose": (0, 0, ""),
-            "qwen3-s-books-chatq": (0, .25, "-chatq0.25"),
+            "s-books-prose": (0, 0, ""),
+            "s-books-chatq": (0, .25, "-chatq0.25"),
         }
-        for path in (common.HERE / "configs").glob("*.toml"):
+        for path in common.config_files():
             with self.subTest(path=path):
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
                 widths.add(cfg["model"]["hidden_size"])
@@ -42,7 +42,7 @@ class BackendTests(unittest.TestCase):
                 self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
                 self.assertIn("--no-contrast", bare_cmd)
                 self.assertNotIn("--no-contrast", agent.command_of(default, {"save_minutes": 5})[0])
-                ordinary = path.stem not in ("qwen3-l-families", "qwen3-l-dialogue")
+                ordinary = path.stem not in ("l-families", "l-dialogue")
                 self.assertEqual(common.standard_contrast(cfg), ordinary)
                 if ordinary:
                     self.assertIn("-families-", default["name"])
@@ -79,7 +79,7 @@ class BackendTests(unittest.TestCase):
         self.assertTrue({64, 96, 128, 192, 256, 384, 512} <= widths)
 
     def test_book_passes_in_launch_and_resume(self):
-        row = dict(config="training/configs/qwen3-s-books-prose.toml")
+        row = dict(config="training/configs/experiments/book_pass/s-books-prose.toml")
         default, control = config.expand([row, dict(row, book_min_passes=0)])
         self.assertEqual(default["name"], control["name"].replace("-mixed", "-mixed-full1"))
         self.assertNotIn("--book-min-passes", agent.command_of(default, {"save_minutes": 5})[0])
@@ -100,18 +100,18 @@ class BackendTests(unittest.TestCase):
 
     def test_layout_default_and_validation(self):
         with self.assertRaisesRegex(ValueError, "legacy_qwen3"):
-            config.expand([{"config": "training/configs/qwen3-s.toml", "legacy_qwen3": "false"}])
+            config.expand([{"config": "training/configs/s.toml", "legacy_qwen3": "false"}])
         self.assertEqual(common.backend({}), "packed")
         self.assertEqual(common.backend({}, historical=True), "native")
         for value in (None, False, "Packed", "fast"):
             with self.assertRaisesRegex(ValueError, "backend"):
-                config.expand([{"config": "training/configs/qwen3-s.toml", "backend": value}])
+                config.expand([{"config": "training/configs/s.toml", "backend": value}])
 
     def test_new_build_and_historical_chat(self):
         from training.model import build, prepare
         from training.packed import PackedForCausalLM, unpack
         from training.value_gated import ValueGatedForCausalLM
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         cfg = tomllib.loads(path.read_text(encoding="utf-8"))
         self.assertIsInstance(build(cfg, 97, 0, 7), ValueGatedForCausalLM)
         cfg["model"]["arch"] = "qwen3"
@@ -123,11 +123,11 @@ class BackendTests(unittest.TestCase):
         self.assertIsInstance(prepare(native, m, from_export=True), PackedForCausalLM)
 
     def test_resume_inherits_the_saved_layout(self):
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         for arch, layout in ((None, None), ("qwen3", "native"), ("qwen3", "packed"), ("value_gated", "packed")):
             with self.subTest(arch=arch, layout=layout), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                run = root / "date_qwen3-4xs_dtest_s0"
+                run = root / "date_4xs_dtest_s0"
                 run.mkdir()
                 old = tomllib.loads(path.read_text(encoding="utf-8"))
                 if arch is None:
@@ -154,10 +154,10 @@ class BackendTests(unittest.TestCase):
                 self.assertEqual(cfg["model"]["arch"], arch or "qwen3")
 
     def test_resume_rejects_wrong_layout_before_loading(self):
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            run = root / "date_qwen3-4xs-packed_dtest_s0"
+            run = root / "date_4xs-packed_dtest_s0"
             run.mkdir()
             old = tomllib.loads(path.read_text(encoding="utf-8"))
             old["model"]["arch"] = "qwen3"

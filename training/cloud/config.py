@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO, book_config, disable_contrast, run_name
+from training.common import REPO, book_config, config_path, disable_contrast, run_name, shown
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -78,7 +78,7 @@ def expand(runs: list[dict]) -> list[dict]:
                 raise SystemExit(f"run {row.get('name')!r}: a config or a command, not both")
             out.append(command_run(row))
             continue
-        config = REPO / row["config"]
+        config = config_path(REPO / row["config"])          # an old name too (renamed.tsv)
         if not config.exists():
             raise SystemExit(f"no config {row['config']}")
         toml = tomllib.loads(config.read_text(encoding="utf-8"))
@@ -110,7 +110,7 @@ def expand(runs: list[dict]) -> list[dict]:
         name = run_name(toml, legacy_qwen3=legacy, legacy_vg2=vg2, legacy_vg21=vg21)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
-            out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
+            out.append({"key": key, "config": shown(config), "name": name,
                         **({"tag": row["tag"]} if "tag" in row else {}),
                         **({"backend": row["backend"]} if "backend" in row else {}),
                         **({"no_books": True} if row.get("no_books") else {}),

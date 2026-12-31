@@ -13,6 +13,62 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.36.0 - 2026-12-31
+
+`records.yaml` gains a `tags` field. Every record
+whose item has tags lists them, sorted, in every type. Tags say what a
+record shows, for example a structured record's family, format and
+schema, so a report can count results by them. Nothing else of the
+layout changes.
+
+A new record type, `structured`, teaches data formats
+([proposal](https://github.com/Nayjest/llm-training-corpus-nsm/blob/main/docs/proposals/formats.md),
+[#560](https://github.com/Nayjest/llm-training-corpus-nsm/pull/560),
+[#572](https://github.com/Nayjest/llm-training-corpus-nsm/pull/572),
+[#574](https://github.com/Nayjest/llm-training-corpus-nsm/pull/574)–[#578](https://github.com/Nayjest/llm-training-corpus-nsm/pull/578),
+[#580](https://github.com/Nayjest/llm-training-corpus-nsm/pull/580),
+[#581](https://github.com/Nayjest/llm-training-corpus-nsm/pull/581)).
+Its formats are Markdown tables, lists and headings, CSV, TSV, JSON,
+YAML, `key: value` lines, aligned text, and HTML tables and lists.
+People described in sentences serve as a source too. A record has one
+of four tasks:
+
+- read: look up a cell, filter, count, sort or answer yes or no;
+- transform: select, filter, sort or add a column, in the same format;
+- convert: write the same rows in another format, names kept as they
+  are;
+- repair: say whether the data is valid, where a mistake is, and give
+  the fixed text.
+
+JSON and YAML keys are English in every language, while tables use the
+record's language. Answers that are data come in a fenced block. The
+`probe.txt` file gains the structured records that show a hold-out of
+`nsm/core/structured/schemas.yaml`, tagged `structured:held`.
+
+A check of the data gets a statement as its answer, and the wordings
+of repair records agree with their nouns in every language
+([#589](https://github.com/Nayjest/llm-training-corpus-nsm/pull/589)).
+
+The stories gain more causes, and either partner can now be named
+first in a couple's opening line
+([#573](https://github.com/Nayjest/llm-training-corpus-nsm/pull/573)).
+An opening may now be left out, and a new line, "X lived next door
+to Y", names either person first. Because of that, the opening no
+longer gives away who invites, asks or helps
+([#588](https://github.com/Nayjest/llm-training-corpus-nsm/pull/588)).
+A parent who tells a child what to do, and the neighbour with the
+ladder, are no longer always named second: a story may open with "Grandma
+was at home with Rod" or "The neighbor had a ladder"
+([#593](https://github.com/Nayjest/llm-training-corpus-nsm/pull/593)).
+A time of day everyone knows is marked as common sense, while the
+time of an arbitrary detail is drawn from the part of the day that
+fits ([#587](https://github.com/Nayjest/llm-training-corpus-nsm/pull/587)).
+Two questions in a row no longer start with the same opening phrase,
+and a count question no longer reveals its answer through the
+wording chosen for it
+([#584](https://github.com/Nayjest/llm-training-corpus-nsm/pull/584)).
+The question alone now answers fewer story records.
+
 ## 0.35.0 - 2026-12-31
 
 Two new stories about pairs of objects in all six languages

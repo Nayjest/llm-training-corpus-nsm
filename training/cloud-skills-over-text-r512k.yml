@@ -3,7 +3,7 @@
 # still passing as the records grow from 32k to 128k. About 15 GPU-hours.
 #   python -m training.cloud up training/cloud-skills-over-text-r512k.yml
 runs:
-  - {config: training/configs/qwen3-s-r512k.toml, seeds: [0, 1, 2], weight: 11.73}
+  - {config: training/configs/archive/skills-over-text/s-r512k.toml, seeds: [0, 1, 2], weight: 11.73}
 machines: 3
 budget: 5.0
 max_hours: 7

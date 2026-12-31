@@ -1,11 +1,11 @@
 # A smaller chat allocation for the book questions (training/README.md, External books):
-# qwen3-s-books-chatq reads a quarter of the chat phase's rows as short excerpts and the
-# questions they answer; qwen3-s-books-prose, the books as prose alone, is its control.
+# `s-books-chatq` reads a quarter of the chat phase's rows as short excerpts and the
+# questions they answer; `s-books-prose`, the books as prose alone, is its control.
 # Three seeds each, one run a machine.
 # python -m training.cloud up training/cloud-books-chatq.yml
 runs:
-  - {config: training/configs/qwen3-s-books-prose.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-books-chatq.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/experiments/book_pass/s-books-prose.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/s-books-chatq.toml, seeds: [0, 1, 2]}
 machines: 6
 gpus:
   RTX 3090: 1.0

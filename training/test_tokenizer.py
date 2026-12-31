@@ -206,7 +206,7 @@ class Configs(unittest.TestCase):
         self.assertEqual(check_digits.config_problems(), [])
         self.assertEqual(check_digits.tokenizer_problems(), [])
         names = {}
-        for path in sorted((common.HERE / "configs").glob("*.toml")):
+        for path in common.config_files():
             d = tomllib.loads(path.read_text(encoding="utf-8"))["data"]
             name = tokenizer.name_of(d["vocab"], VERSION, d.get("names", True), d.get("digits"), d["languages"])
             self.assertTrue(name.endswith(("-digits", "-digits-retrained")), (path.name, name))
@@ -311,11 +311,11 @@ class Building(unittest.TestCase):
 
     def test_the_digits_config_is_the_skills_config_with_digits(self):
         root = common.HERE / "configs"
-        a = tomllib.loads((root / "qwen3-s-skills.toml").read_text(encoding="utf-8"))
-        b = tomllib.loads((root / "qwen3-s-skills-digits.toml").read_text(encoding="utf-8"))
+        a = tomllib.loads((root / "archive" / "foundations" / "s-skills.toml").read_text(encoding="utf-8"))
+        b = tomllib.loads((root / "archive" / "foundations" / "s-skills-digits.toml").read_text(encoding="utf-8"))
         self.assertEqual(tokenizer.for_data(b["data"], VERSION), SIX)
         self.assertIs(b["data"].pop("digits"), True)
-        self.assertEqual(b.pop("name"), "qwen3-s-skills-digits")
+        self.assertEqual(b.pop("name"), "s-skills-digits")
         a.pop("name")
         self.assertEqual(a, b)
 

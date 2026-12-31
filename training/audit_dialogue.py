@@ -79,14 +79,14 @@ def measure(cfg, seed, folder, *, replay_control=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("training/configs/qwen3-l-dialogue.toml"))
+    parser.add_argument("--config", type=Path, default=Path("training/configs/experiments/dialogue/l-dialogue.toml"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--replay-control", action="store_true",
                         help="keep the contrast profile's rotation and steps but leave its rows in replay")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
-    result = measure(tomllib.loads(args.config.read_text("utf-8")), args.seed, args.out,
+    result = measure(tomllib.loads(common.config_path(args.config).read_text("utf-8")), args.seed, args.out,
                      replay_control=args.replay_control)
     with (args.out / "audit.json").open("x", encoding="utf-8", newline="\n") as out:
         print(json.dumps(result, indent=2, ensure_ascii=False), file=out)
