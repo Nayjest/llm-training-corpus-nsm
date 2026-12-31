@@ -126,6 +126,20 @@ class Patterns(unittest.TestCase):
             changed += wording != lang.question(q)[0]
         self.assertGreater(changed, 0)
 
+    def test_quantity_cannot_choose_the_question_or_a_correction(self):
+        library = Library.load()
+        scene = generate(library, random.Random(5), "share")
+        questions = [q for q in scene.questions if q.kind is Ask.HOW_MANY]
+        self.assertEqual([q.bare for q in questions], [False, True])
+        for code in Language.available():
+            lang = Language.load(code)
+            for q in questions:
+                # Same holder and thing. Only the answer changes.
+                pairs = [lang.question(replace(q, about=replace(q.about, count=n)))
+                         for n in range(1, 7)]
+                self.assertEqual(len({text for text, _ in pairs}), 1, (code, pairs))
+                self.assertEqual(len({answer for _, answer in pairs}), 6, (code, pairs))
+
     def test_a_pack_by_the_guesser_of_all(self):
         # the guesser answers «P1» to both: right in one pack, wrong in the other
         one = [story("Mary had a ball.", ("Who had the ball?", "Mary."), type="a")] * 3

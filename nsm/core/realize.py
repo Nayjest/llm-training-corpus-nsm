@@ -2074,10 +2074,13 @@ class Language:
             key = "how_many_at" if "place" in q.about.args else "how_many"
             # of the second person, right after the first: «А в Остапа?», «Ні, я про Остапа.»
             key = "how_many_bare" if q.bare and "how_many_bare" in self.questions else key
+            # The quantity is the answer. It must not choose the wording,
+            # even between "And Peter?" and "No, I meant Peter."
+            template = self._form(key, replace(q.about, count=0))
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
-            return (capitalized(self._fill(self._form(key, q.about), q.about, state=None, asked=True)),
+            return (capitalized(self._fill(template, q.about, state=None, asked=True)),
                     capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
