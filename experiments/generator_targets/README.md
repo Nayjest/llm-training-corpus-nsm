@@ -14,6 +14,119 @@ The FAGI line found two cheap, strong gains on toy worlds:
 Here they are built on the generator's marks (`nsm.core.corpus.Mark`) and trained by
 `[targets]` ([training/README](../../training/README.md#what-the-generator-knows)).
 
+## Result
+
+**Neither arm is proposed.** At λ = 1000, D lost 53.0 of the 977 checks and SD 52.7,
+every seed of three down. Exact valid answers fell 7.7–8.0 points and 11–12 skills fewer
+passed, at 1.00× and 1.06× T0's time. The tables are in [RESULTS.md](RESULTS.md).
+
+- **Why: the clip.** A decision token comes once in about nine rows. Weighted to carry
+  14% of the loss, it makes the gradient about four times the rest of the text's
+  (median norm 1.6 and 1.9 against T0's 0.36). The clip at 1.0, reached at 55% of the
+  steps, then shrinks every other token's update, and facts at 3,000 steps fell from 10–16% to 3–5%.
+- **The «unknown» prior.** Over half the decision marks are «unknown» answers. Both
+  arms said «unknown» to answerable questions twice as often (3.1% against 1.6%), and
+  answered the unanswerable ones a little more often too.
+- **What it moved.** Belief rose (D +3.7, SD +5.3, three seeds of three for SD).
+  Grounding did not (−0.7, +0.3).
+- **Determinism.** T0 seed 0, trained on two machines, gave bit-identical final
+  weights, so the pilot's T0 runs serve any later arm on these seeds.
+- **The fix.** What should be matched is the decision term's share of the gradient,
+  not of the loss: [§6 of the proposal](../../docs/proposals/generator-targets.md#6-a-decision-weight-without-the-spikes)
+  weighs three fixes. The owner chose the third, run below as the fix arm.
+- **Spend: $2.70** ($1.92, $0.55 for seed 2 again, $0.23 for the repeat), and $0.26 of
+  smoke runs before.
+
+## The fix arm: λ set by the gradient
+
+Fixed before its runs; the owner chose it from §6 of the proposal.
+
+**λ = 96**, the largest of 48, 64, 80, 96, 112, 128, 160, 192 and 256 that keeps the
+gradient's 90th percentile under the clip, as predicted from the pilot. At a given state
+of the model the decision term's gradient scales with λ, and the pilot measured it
+over whole runs at 1000. So the 90th percentile at λ is predicted, in each window of
+steps (1–3k, 3–10k, 10–20k, 20–35k, 35–44k) and each seed, as
+√(T0² + (λ/1000)²·(D² − T0²)), and the worst one is kept:
+
+| λ | 64 | 80 | 96 | 112 | 128 | 192 | 256 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D, worst 90th percentile | 0.69 | 0.79 | 0.91 | 1.04 | 1.17 | 1.70 | 2.24 |
+| SD, worst 90th percentile | 0.66 | 0.77 | 0.89 | 1.01 | 1.13 | 1.64 | 2.16 |
+
+At 96 the decision tokens carry about 1.5% of the main phase's loss, under FAGI's
+6.6%. The weight is weaker, but it no longer slows the rest of the text.
+
+There is no calibration launch, which §6 had planned. The pilot's 90th percentile grows
+over the run, from about 5.5 at steps 1–3k to 8.6 at 20–35k, so 3,000 steps would choose
+too large a λ. A lower weight learns the decision tokens slower, which may keep their
+gradient larger for longer than predicted. The runs log the gradient, and the report
+gives the share of steps clipped, which was 55% at λ = 1000 and is near 0% in T0.
+
+- **Arms.** D96 and SD96 (`training/configs/qwen3-s-c-fast-x3-det-dw96.toml`,
+  `-soft-dw96.toml`), seeds 0–2, one RTX 3090 a seed. The order rotates: D96 then SD96
+  at seeds 0 and 2, SD96 then D96 at seed 1.
+- **Control.** The pilot's T0 at the same seeds, not trained again:
+  - it is deterministic across machines, as its repeat showed;
+  - nothing that trains has changed since the pilot: `git diff c69be118 -- nsm training
+    datasets` touches only the code archive's file list;
+  - the image, the packages and the GPU are the same.
+- **The decision rule** is the pilot's, unchanged. Each arm is read against T0.
+- **Time.** Amended once the runs had begun, before any result came in. T0 trains on
+  machines the fix arms do not, and a machine's speed varies by up to 3× (one GPU was
+  power-capped at 160 W). So a fix arm's clock is not set against T0's. λ changes no
+  computation, so each costs what its pilot arm cost against T0 on the same machine
+  (D 0.998×, SD 1.059×). It is read at equal time at the step that time buys: T0's last
+  check's step divided by that ratio.
+- **Also read:**
+  - the gradient norms and the share of steps clipped, by window;
+  - belief, grounding and logic;
+  - «unknown» both ways;
+  - facts over the run.
+- **Expected:**
+  - valid and probe within about a point of T0, and the 977 within the seeds' noise
+    (±17);
+  - the «unknown» rates near T0's;
+  - belief, the one check the pilot moved, up by a few if the weight teaches it.
+  - Nothing moving means the weight, at a dose that does not spike, does not teach
+    these checks at S.
+- **Price.** About 2.2 h on three RTX 3090s at about $0.21 an hour, $1.40, capped at
+  $2.00 (`pilot-l96.yml`).
+
+### What the fix arm found
+
+**Neither is proposed.** At λ = 96 the clip is gone, and the cost to the rest of the
+text is smaller but still there. The tables are in [RESULTS.md](RESULTS.md).
+
+| against T0 | Δ 977 checks | seeds up | Δ valid | Δ probe | Δ skills | Δ grounding | Δ belief | Δ text bpc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| D96 | −6.0 (+15, −13, −20) | 1/3 | −1.56 | −1.34 | −1.3 | +2.7 | +2.7 | −0.0005 |
+| SD96 | −15.3 (+7, 0, −53) | 1/3 | −1.64 | −1.31 | −1.0 | +2.3 | +3.7 | −0.0137 |
+
+- **The gradient held to the prediction.**
+  - Median 0.43 and 0.41 against T0's 0.36; 90th percentile 0.81 and 0.77, near the
+    0.89–0.91 predicted.
+  - Steps clipped fell from 55% to 4.2% and 3.6%.
+  - The decision tokens carried 1.8% of the loss.
+- **The «unknown» prior is gone.** «Unknown» to answerable questions is back at T0's
+  rate (1.6–2.1%).
+- **The targeted answers gained, a little.** Over three seeds, valid's «unknown»
+  answers were right 27 (D96) and 52 (SD96) times more, and pretend's 25. The other
+  answers, about 49,700 a seed, lost 1.55 and 1.78 points, most in follow-ups,
+  arithmetic and conversation. Facts at 3,000 steps still came at about half T0's
+  rate (6–9% against 10–16%) and nearly caught up by the end.
+  - So the weight still slows the rest without the clip. One guess: its gradient
+    still varies twice as much as T0's, which raises Adam's second moments. Not
+    tested.
+- **Soft targets lowered the text's loss at every seed** (−0.012, −0.024, −0.005 bpc):
+  FAGI's soft-target result, in the main model. No check rose with it, and it costs
+  1.06× the time.
+- **Spend:** $1.57.
+
+So a weight on the deciding token does not pay at S on this corpus, at either dose.
+§6's candidate 2, the decision term clipped apart, would remove only the clip, which
+λ = 96 already removed, so it is not worth a run. What is left is soft targets alone,
+for the text's loss: a question of its own, not run.
+
 ## The plan, fixed before the runs
 
 - **Recipe:** `qwen3-s-c-fast-x3`: S, 8.9M parameters, the six languages of datasets

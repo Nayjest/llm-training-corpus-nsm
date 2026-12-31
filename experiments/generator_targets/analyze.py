@@ -15,8 +15,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-ARMS = ("t0", "d", "sd")
-NAMES = {"t0": "T0", "d": "D", "sd": "SD"}
+ARMS = ("t0", "d", "sd", "d96", "sd96")             # the fix arms against the pilot's T0
+NAMES = {"t0": "T0", "d": "D", "sd": "SD", "d96": "D96", "sd96": "SD96"}
+# A fix arm trains on machines T0 did not, so its clock is not set against T0's. λ changes no
+# computation, so it costs what its pilot arm cost against T0 on the same machine, and is read
+# at equal time at the step T0's time buys it (README.md, the fix arm).
+TIMED_BY = {"d96": "d", "sd96": "sd"}
 NAMED = ("grounding", "belief", "logic", "para_new")
 FACTS = ("known", "about", "geography", "pretend")   # the types that hold facts of the worlds
 AT = (3000, 6000, 10000)                             # the checks the facts are read at, and the end
@@ -110,6 +114,8 @@ def one(seed_dir: Path, arm: str, tag: str = "") -> dict | None:
         "gpu": m["environment"].get("gpu"),
         "targets": info["dataset"].get("targets", {}),
         "curve": curve(rows),
+        "by_step": [(r["step"], r["valid/mean"]["accuracy"], r["probe/mean"]["accuracy"])
+                    for r in rows if r.get("kind") == "eval" and r.get("step")],
         "gap": res["valid"]["bpc_text"] - res["train"]["bpc_text"],
         "unknown": unknown_rates(run / "eval" / f"d{version}" / "answers.jsonl.gz"),
         "facts": {**{s: facts_at(rows, s) for s in AT}, "end": facts_at(rows, None)},
@@ -187,7 +193,8 @@ def report() -> str:
         dp, _ = d(lambda r: r["probe"] * 100)
         ds, sv = d(lambda r: r["skills_passed"])
         db, _ = d(lambda r: r["bpc"])
-        ratio = mean(b["seconds"] / a["seconds"] for a, b in pairs)
+        ratio = (decided[TIMED_BY[arm]]["ratio"] if arm in TIMED_BY
+                 else mean(b["seconds"] / a["seconds"] for a, b in pairs))
         holds = bench >= 5 and up >= 2 and dv >= -1 and dp >= -1 and ds >= -2 and len(pairs) == 3
         # where time is no cost, equal time is equal steps: the same reading of valid and probe
         same = mean(min(b["valid"] - a["valid"], b["probe"] - a["probe"]) * 100 for a, b in pairs)
@@ -211,7 +218,11 @@ def report() -> str:
             if not (a and b and a["curve"] and b["curve"]):
                 continue
             end = a["curve"][-1]
-            there = at_time(b["curve"], end[0]) or b["curve"][-1][1:]
+            if arm in TIMED_BY and arm in decided:     # the step T0's time buys it
+                step = a["by_step"][-1][0] / decided[arm]["ratio"]
+                there = at_time(b["by_step"], step) or b["by_step"][-1][1:]
+            else:
+                there = at_time(b["curve"], end[0]) or b["curve"][-1][1:]
             lows.append(min(there[0] - end[1], there[1] - end[2]) * 100)
             out.append(f"| {NAMES[arm]} | {s.name[1:]} | {a['main_seconds'] / 60:.1f} | {b['main_seconds'] / 60:.1f} | "
                        f"{end[1]:.2%} / {end[2]:.2%} | {there[0]:.2%} / {there[1]:.2%} |")

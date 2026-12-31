@@ -1,0 +1,1354 @@
+{
+ "id": "2026-12-29_qwen3-s-c-fast-x3-det-dw1000-mixed-q0.5-inplace0.5-vg1_d0.30.0_s2",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-s-c-fast-x3-det-dw1000-mixed-q0.5-inplace0.5-vg1",
+  "model": {
+   "arch": "value_gated",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true,
+   "arch_version": 1,
+   "backend": "packed"
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   },
+   "pool": 4,
+   "weights": {
+    "symbolic": 0
+   }
+  },
+  "train": {
+   "epochs": 3,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 1,
+   "eval_steps": 1000,
+   "eval_types": true,
+   "eval_numbers": true,
+   "deterministic": true
+  },
+  "skills": {
+   "records": 42000,
+   "profile": "even",
+   "gate": 0.97,
+   "gate_checks": 2,
+   "kept": 0.2,
+   "notation": "both",
+   "schedule": "gated",
+   "limits": true,
+   "generators": "symbolic",
+   "eval_records": 128
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05,
+   "instruction_rate": 0.5,
+   "instruction_rows": 768
+  },
+  "targets": {
+   "decision_weight": 1000.0
+  },
+  "books": {
+   "enabled": true,
+   "schedule": "mixed",
+   "share": 0.05,
+   "fixed_rows": true,
+   "manifest": "quality/training.jsonl",
+   "held_manifest": "quality/held.jsonl",
+   "reading_index": "quality/reading.jsonl",
+   "max_passes": 2,
+   "max_work_share": 0.05,
+   "min_tokens": 64,
+   "question_chars": 300,
+   "chat_questions": 0.0,
+   "question_share": 0.5,
+   "supplement": {
+    "manifest": "quality/constitutions.jsonl",
+    "sha256": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e"
+   }
+  }
+ },
+ "config_file": "training/configs/qwen3-s-c-fast-x3-det-dw1000.toml",
+ "seed": 2,
+ "parameters": {
+  "total": 8914183,
+  "embedding": 2097152,
+  "non_embedding": 6817031
+ },
+ "dataset": {
+  "version": "0.30.0",
+  "sha256": {
+   "de/probe.txt": "da61b350dff59adb9d1e7601375ad3c564533a3eac541a14778aedcd98c5264b",
+   "de/train.txt": "0c489ee0056c514d58f3fe9939dec9c173f50db95c2f3fcb58083a81f6ae4f6d",
+   "de/valid.txt": "f8d38d4f46edb13f177c049870b0257eb0653e5bc638f8437a5e47f31db10cbd",
+   "en/probe.txt": "28a6322aaeb41baedd4fa16fb8be1cadb183eac0205cc400d9bc99040e8ca908",
+   "en/train.txt": "98038d8d5ddca03520a296b89619c880dd4a5278d1cea7406290c7abafefb078",
+   "en/valid.txt": "b15e851e8b6a16bd3833122a9a6b3b3a84d1a4a776ed368a985c8b5eeef26c49",
+   "es/probe.txt": "5fa9801b58881da648ae0b3bb84d5cab27cbfd3f26f5f60ecca088280d792389",
+   "es/train.txt": "e84f13d12c78e8c073d983b4db00f136e6ab6fe93ded183ff8db06db6bb861f1",
+   "es/valid.txt": "fdec6400c7e225d2b87cb79818ceb59d073b37f0d18f0b679bfd2379df5d2861",
+   "fr/probe.txt": "26594a7502c509b2a7484ce678997dbfce4500c948f841b3589d2d4cefd5621a",
+   "fr/train.txt": "4760783458eade76e473a5a0c5f18b38a0811535afd99597be20f4200d76cb41",
+   "fr/valid.txt": "5f3c3a29e32a733ee2b997f9607028abf245d5b97ff0ef569e97719382cd9a1e",
+   "pl/probe.txt": "75110d171806f6b234446563db3ee4df2d3f14688c3aee8a8072258050a4757c",
+   "pl/train.txt": "5a872094ef5f2cf7b5ac435a8820453f3acdca382eab570002d3083764178f95",
+   "pl/valid.txt": "1e9e5f8dbd14d6f72294b8ca5f3efff9bc28c78f183bf0e6b7efcdc68c743e30",
+   "uk/probe.txt": "56921bda75e32eddd4d7324b019e7e574a37fb20f630dca9734f3763775ac8f0",
+   "uk/train.txt": "c314d6d14e730d3e3eddc997c13a12452d6bbab581c145408b74c698a1a88f80",
+   "uk/valid.txt": "fc07c66b1ea815154d9a9c6fcc8c9fa60f1369c94249ad7af91c2ea367e22d7e"
+  },
+  "languages": [
+   "de",
+   "en",
+   "es",
+   "fr",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 1824205,
+  "train_tokens": 156372405,
+  "books": {
+   "manifest_sha256": "4c9ea916ff376efb2a55fe66151329cfadc41b4d9f2b2b8f8d8408323773aff4",
+   "held_manifest_sha256": "041392a1e8c4a3ef4ac15d2cb1e8bdce4f6bfcfb0e5bad2fb0e3524e1679491e",
+   "languages": {
+    "en": {
+     "documents": 90,
+     "tokens": 13946003,
+     "words": 6403929,
+     "chunks": 27453,
+     "usable": 27437,
+     "held": 243,
+     "train_targets": 13845949,
+     "held_targets": 123660,
+     "train_documents": 88
+    },
+    "fr": {
+     "documents": 56,
+     "tokens": 8776996,
+     "words": 3763151,
+     "chunks": 17275,
+     "usable": 17271,
+     "held": 157,
+     "train_targets": 8714749,
+     "held_targets": 79396,
+     "train_documents": 54
+    },
+    "es": {
+     "documents": 72,
+     "tokens": 8470576,
+     "words": 3694100,
+     "chunks": 16687,
+     "usable": 16674,
+     "held": 520,
+     "train_targets": 8221930,
+     "held_targets": 264860,
+     "train_documents": 70
+    },
+    "pl": {
+     "documents": 44,
+     "tokens": 8818769,
+     "words": 3167131,
+     "chunks": 17359,
+     "usable": 17355,
+     "held": 182,
+     "train_targets": 8743992,
+     "held_targets": 92011,
+     "train_documents": 42
+    },
+    "de": {
+     "documents": 42,
+     "tokens": 5811839,
+     "words": 2452606,
+     "chunks": 11445,
+     "usable": 11438,
+     "held": 197,
+     "train_targets": 5723192,
+     "held_targets": 99861,
+     "train_documents": 40
+    },
+    "uk": {
+     "documents": 36,
+     "tokens": 3937902,
+     "words": 1355190,
+     "chunks": 7760,
+     "usable": 7756,
+     "held": 139,
+     "train_targets": 3874737,
+     "held_targets": 70788,
+     "train_documents": 34
+    }
+   },
+   "min_tokens": 64,
+   "manifests": {
+    "quality/training.jsonl": "f1b93dc67ba8ee2d96f6c17b70cf0648fe51d94344675bf97faf9d6e7711aa97",
+    "quality/constitutions.jsonl": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e"
+   },
+   "removed_duplicates": 0,
+   "books": 277,
+   "held_books": 11,
+   "held_sha256": "4ea9582171259fb6318ae6b66290440fddf97ea5012157232b60335ccf8d0087",
+   "questions_sha256": "eb3e8a61e00e7aa1f1c4fdefa06bd022ee51b6ebac9371e8b6947f8156aeaa83",
+   "question_tests": 269,
+   "question_tests_short": 195,
+   "schedule": "mixed",
+   "nsm_targets": 433135682,
+   "book_targets": {
+    "es": 1967828,
+    "en": 1952789,
+    "pl": 1984363,
+    "fr": 1963377,
+    "de": 1963281,
+    "uk": 1990674
+   },
+   "share": 0.026569501299936193,
+   "draws": 24997,
+   "unique": 23851,
+   "question_rows": 12492,
+   "question_targets": 5463485,
+   "question_forms": {
+    "gap_choice": 5009,
+    "gap_open": 5517,
+    "next_word": 10332,
+    "number_present": 1344,
+    "order": 4429,
+    "word_present": 10109
+   },
+   "question_layouts": {
+    "chat": 6335,
+    "corpus": 6157
+   },
+   "replaced_targets": 11049037
+  },
+  "weights": {
+   "program": 4,
+   "relation": 4,
+   "history": 4,
+   "grid": 4,
+   "numbers": 4,
+   "logic": 4,
+   "symbolic": 0,
+   "define": 4,
+   "sequence": 4,
+   "words": 4,
+   "vocabulary": 4,
+   "known": 4,
+   "translate": 4,
+   "mind": 4,
+   "episode": 4,
+   "game": 4,
+   "application": 4,
+   "explain": 4,
+   "spelling": 4,
+   "propername": 4,
+   "figure": 4,
+   "pretend": 4,
+   "calendar": 4,
+   "clock": 4,
+   "estimate": 4,
+   "unknown": 4,
+   "people": 4,
+   "meaning": 4,
+   "newword": 4,
+   "geography": 4,
+   "followup": 4,
+   "conversation": 4,
+   "form": 4,
+   "measure": 4,
+   "defrule": 4,
+   "hello": 4,
+   "predict": 4,
+   "name": 4,
+   "science": 4,
+   "arithmetic": 4,
+   "about": 4,
+   "steps": 4
+  },
+  "pool": {
+   "k": 4,
+   "sha256": {
+    "de/train.txt": "c6a8f361bcd4db7378b6e7c74d18a13696679314d08e656b1e206e470cedb48a",
+    "de/types.txt": "cdc013352a0ba4783663300899010dbcefee09f79adcea7a6d1831c491ecf069",
+    "en/train.txt": "7016390c0793ae0e4a0d0a218c24d7aad87ff757761d6a0888d1c85f30b9d130",
+    "en/types.txt": "50bc88427c0cd0b48326df4d7292364da0f0d160341a196c92aaad3671c888e1",
+    "es/train.txt": "aeef4fa52a5504495195f12c19aeb54a1bcdc15609855712e308c58fd1887d23",
+    "es/types.txt": "4e33f68914d7df7f25bf0ae10a8feb7aec5a22d3bf9b180872b135d87e847621",
+    "fr/train.txt": "b562a64ed61373d85eda426d14a7f7b48960e379db8d3f5c3e0dfdd23f22e36b",
+    "fr/types.txt": "d5c10f7cf4b280b23707d9dbdd8f7f4694cb87be52b4372898e3d85b83ae9173",
+    "pl/train.txt": "d816c4819e012454b7cb1ff156aefe2d05079bf1d51a15fda26c4b603847885a",
+    "pl/types.txt": "e1ed44f66d6d4496da808d3f5cdde87f093e2c8bdc1ec342b4459efccf64f050",
+    "uk/train.txt": "5954ffa36b3a7fdeecdc0aea75b76538e341721ff9a57840b584497ca84c8acf",
+    "uk/types.txt": "015f4d18e60d0bd9710886407dd94d346a26502cccf1189d5c49101f6d7146b1",
+    "de/marks.json.gz": "204ac1c996c4296eb870af2d1fa8b8b15464e82e7038c7b4b370041efd08d5cf",
+    "en/marks.json.gz": "3fe8b24171430528e2844c8c5774d7712dc22c1fbc5ed2f9fdac947176e7adf0",
+    "es/marks.json.gz": "f5aca127e242a602f1ad39620b196287009cb1db44daf4eea26e12085f939053",
+    "fr/marks.json.gz": "fc0c5a91dd7b539aa1063daa4c21a825dd70db01f673615cd144b026c30c3cf6",
+    "pl/marks.json.gz": "b9f4c235d028d062a331c48b359582a4ddfef26a8060dd35a4716050566c8014",
+    "uk/marks.json.gz": "83140b4ac3138fe087ae1def60deecaeee745206a5d5183b358a89e650b6d881"
+   },
+   "languages": {
+    "de": {
+     "release_train": 79161,
+     "stories": 70791,
+     "talks": 11411,
+     "records": 161363
+    },
+    "en": {
+     "release_train": 78471,
+     "stories": 70776,
+     "talks": 11362,
+     "records": 160609
+    },
+    "es": {
+     "release_train": 79129,
+     "stories": 70814,
+     "talks": 11407,
+     "records": 161350
+    },
+    "fr": {
+     "release_train": 78674,
+     "stories": 70435,
+     "talks": 11358,
+     "records": 160467
+    },
+    "pl": {
+     "release_train": 79757,
+     "stories": 70766,
+     "talks": 11394,
+     "records": 161917
+    },
+    "uk": {
+     "release_train": 83503,
+     "stories": 70933,
+     "talks": 11406,
+     "records": 165842
+    }
+   }
+  },
+  "dropped": {
+   "records": 394,
+   "tokens": 2401154
+  },
+  "targets": {
+   "soft": false,
+   "decision_weight": 1000.0,
+   "nodes": 47167,
+   "placed": {
+    "decision episode:counterfactual": 1448,
+    "decision logic:unknown": 3078,
+    "decision mind:belief": 1810,
+    "decision mind:knows": 688,
+    "decision pretend:text": 3390,
+    "decision pretend:world": 3390,
+    "decision unknown": 9056,
+    "free placed": 4417697,
+    "free unaligned": 3
+   },
+   "decision_share": {
+    "main": 0.1445,
+    "chat": 0.39924
+   }
+  },
+  "eval_records": {
+   "valid/de": 3471,
+   "valid/en": 3333,
+   "valid/es": 3449,
+   "valid/fr": 3441,
+   "valid/pl": 3504,
+   "valid/uk": 3729,
+   "probe/de": 933,
+   "probe/en": 1127,
+   "probe/es": 1214,
+   "probe/fr": 1225,
+   "probe/pl": 1071,
+   "probe/uk": 885,
+   "train/de": 3502,
+   "train/en": 3337,
+   "train/es": 3502,
+   "train/fr": 3482,
+   "train/pl": 3515,
+   "train/uk": 3770
+  },
+  "skills": {
+   "records": 42000,
+   "profile": "even",
+   "gate": 0.97,
+   "gate_checks": 2,
+   "kept": 0.2,
+   "notation": "both",
+   "schedule": "gated",
+   "limits": true,
+   "generators": "symbolic",
+   "eval_records": {
+    "copy_spaced": 128,
+    "copy_comma": 128,
+    "copy_digits": 128,
+    "copy_letters": 128,
+    "copy_packed": 128,
+    "copy_dash": 128,
+    "copy_arrow": 128,
+    "copy_arrow_tight": 128,
+    "copy_arrow_long": 128,
+    "copy_bytes": 128,
+    "mirror_digits": 128,
+    "reverse_seq": 128,
+    "count_up": 128,
+    "continue_count": 128,
+    "duplicate_each": 128,
+    "nth_symbol": 128,
+    "nth_indexed": 128,
+    "find_symbol": 128,
+    "count_symbol": 128,
+    "insert_at": 128,
+    "insert_at_indexed": 128,
+    "delete_at": 128,
+    "replace_at": 128,
+    "swap_at": 128,
+    "cyclic_next": 128,
+    "insert_between_all": 128,
+    "insert_after_target": 128,
+    "insert_after_marked": 128,
+    "delete_all_target": 128,
+    "sort_seq": 128,
+    "ring_direct": 128,
+    "ring_multiturn": 128,
+    "add_ones": 128,
+    "add_ones_long": 128,
+    "add_small": 128,
+    "add_100": 128,
+    "sub_small": 128,
+    "mixed_addsub": 128,
+    "compare_vals": 128,
+    "mul_table": 128,
+    "mul_as_add": 128,
+    "div_floor": 128,
+    "div_steps": 128,
+    "mul_tens": 128,
+    "powers_small": 128,
+    "powers_trace": 128,
+    "digit_sum": 128,
+    "digit_prod": 128,
+    "mul_large_scratch": 128,
+    "add_column": 128,
+    "sub_column": 128,
+    "precedence_expr": 128,
+    "progressions_next": 128,
+    "progressions_nth": 128,
+    "factorial_val": 128,
+    "collatz_steps": 128,
+    "bytes_of_char": 128,
+    "binary_dec": 128,
+    "binary_trace": 128,
+    "hex_enc": 128,
+    "oct_enc": 128,
+    "hex_dec": 128,
+    "powers_two": 128,
+    "primes_list": 128,
+    "is_prime": 128,
+    "partition": 128,
+    "gcd_small": 128,
+    "bits_bytes": 128,
+    "shift_byte": 128,
+    "paren_balance": 128,
+    "paren_depth": 128,
+    "paren_eval": 128,
+    "paren_expr_balance": 128,
+    "paren_complete": 128,
+    "paren_fix_position": 128,
+    "paren_expr": 128,
+    "count_words": 128,
+    "continue_count_words": 128,
+    "add_small_words": 128,
+    "add_100_words": 128,
+    "sub_small_words": 128,
+    "compare_words": 128,
+    "mul_table_words": 128,
+    "add_ones_words": 128,
+    "mixed_addsub_words": 128,
+    "div_rem_words": 128,
+    "mul_tens_words": 128,
+    "digit_sum_words": 128,
+    "is_prime_words": 128,
+    "powers_small_words": 128,
+    "powers_two_words": 128,
+    "powers_trace_words": 128,
+    "digit_prod_words": 128,
+    "primes_list_words": 128,
+    "add_column_words": 128,
+    "sub_column_words": 128,
+    "progressions_words": 128,
+    "precedence_expr_words": 128,
+    "gcd_small_words": 128,
+    "factorial_val_words": 128
+   },
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "kinds": [
+    "copy_spaced",
+    "copy_comma",
+    "copy_digits",
+    "copy_letters",
+    "copy_packed",
+    "copy_dash",
+    "copy_arrow",
+    "copy_arrow_tight",
+    "copy_arrow_long",
+    "copy_bytes",
+    "mirror_digits",
+    "reverse_seq",
+    "count_up",
+    "continue_count",
+    "duplicate_each",
+    "nth_symbol",
+    "nth_indexed",
+    "find_symbol",
+    "count_symbol",
+    "insert_at",
+    "insert_at_indexed",
+    "delete_at",
+    "replace_at",
+    "swap_at",
+    "cyclic_next",
+    "insert_between_all",
+    "insert_after_target",
+    "insert_after_marked",
+    "delete_all_target",
+    "sort_seq",
+    "ring_direct",
+    "ring_multiturn",
+    "add_ones",
+    "add_ones_long",
+    "add_small",
+    "add_100",
+    "sub_small",
+    "mixed_addsub",
+    "compare_vals",
+    "mul_table",
+    "mul_as_add",
+    "div_floor",
+    "div_steps",
+    "mul_tens",
+    "powers_small",
+    "powers_trace",
+    "digit_sum",
+    "digit_prod",
+    "mul_large_scratch",
+    "add_column",
+    "sub_column",
+    "precedence_expr",
+    "progressions_next",
+    "progressions_nth",
+    "factorial_val",
+    "collatz_steps",
+    "bytes_of_char",
+    "binary_dec",
+    "binary_trace",
+    "hex_enc",
+    "oct_enc",
+    "hex_dec",
+    "powers_two",
+    "primes_list",
+    "is_prime",
+    "partition",
+    "gcd_small",
+    "bits_bytes",
+    "shift_byte",
+    "paren_balance",
+    "paren_depth",
+    "paren_eval",
+    "paren_expr_balance",
+    "paren_complete",
+    "paren_fix_position",
+    "paren_expr",
+    "count_words",
+    "continue_count_words",
+    "add_small_words",
+    "add_100_words",
+    "sub_small_words",
+    "compare_words",
+    "mul_table_words",
+    "add_ones_words",
+    "mixed_addsub_words",
+    "div_rem_words",
+    "mul_tens_words",
+    "digit_sum_words",
+    "is_prime_words",
+    "powers_small_words",
+    "powers_two_words",
+    "powers_trace_words",
+    "digit_prod_words",
+    "primes_list_words",
+    "add_column_words",
+    "sub_column_words",
+    "progressions_words",
+    "precedence_expr_words",
+    "gcd_small_words",
+    "factorial_val_words"
+   ],
+   "facts": [
+    "add_ones",
+    "add_ones_long",
+    "add_ones_words",
+    "add_small",
+    "add_small_words",
+    "bytes_of_char",
+    "continue_count",
+    "continue_count_words",
+    "count_up",
+    "count_words",
+    "factorial_val",
+    "factorial_val_words",
+    "mul_as_add",
+    "mul_table",
+    "mul_table_words",
+    "powers_small",
+    "powers_small_words",
+    "powers_trace",
+    "powers_trace_words",
+    "powers_two",
+    "powers_two_words",
+    "primes_list",
+    "primes_list_words"
+   ],
+   "scramble": false,
+   "left_out": {
+    "div_mod": "div_steps",
+    "mul_large": "mul_large_scratch",
+    "binary_enc": "binary_trace",
+    "div_mod_words": "div_steps"
+   },
+   "records_per_row": 7.915,
+   "rows": 403261,
+   "share": 0.28663,
+   "text_rows": 1003628,
+   "token_share": 0.29936,
+   "trained": {
+    "rows": 403261,
+    "records": {
+     "copy_spaced": 36374,
+     "copy_comma": 74875,
+     "copy_digits": 77440,
+     "copy_letters": 36201,
+     "copy_packed": 36225,
+     "copy_dash": 101513,
+     "copy_arrow": 102351,
+     "copy_arrow_tight": 95162,
+     "copy_arrow_long": 86645,
+     "copy_bytes": 35945,
+     "mirror_digits": 35786,
+     "reverse_seq": 36871,
+     "count_up": 24634,
+     "continue_count": 33002,
+     "duplicate_each": 36186,
+     "nth_symbol": 36386,
+     "nth_indexed": 36271,
+     "find_symbol": 36117,
+     "count_symbol": 36364,
+     "insert_at": 36426,
+     "insert_at_indexed": 36076,
+     "delete_at": 36436,
+     "replace_at": 36587,
+     "swap_at": 36193,
+     "cyclic_next": 38624,
+     "insert_between_all": 36094,
+     "insert_after_target": 36051,
+     "insert_after_marked": 36187,
+     "delete_all_target": 36260,
+     "sort_seq": 36413,
+     "ring_direct": 36138,
+     "ring_multiturn": 36155,
+     "add_ones": 18129,
+     "add_ones_long": 35902,
+     "add_small": 18378,
+     "add_100": 18024,
+     "sub_small": 18038,
+     "mixed_addsub": 18142,
+     "compare_vals": 18322,
+     "mul_table": 18925,
+     "mul_as_add": 35991,
+     "div_floor": 17903,
+     "div_steps": 36351,
+     "mul_tens": 17988,
+     "powers_small": 18485,
+     "powers_trace": 18181,
+     "digit_sum": 18323,
+     "digit_prod": 18150,
+     "mul_large_scratch": 36295,
+     "add_column": 18261,
+     "sub_column": 18950,
+     "precedence_expr": 18308,
+     "progressions_next": 18254,
+     "progressions_nth": 35882,
+     "factorial_val": 18565,
+     "collatz_steps": 35668,
+     "bytes_of_char": 36603,
+     "binary_dec": 35820,
+     "binary_trace": 45560,
+     "hex_enc": 36309,
+     "oct_enc": 36552,
+     "hex_dec": 35971,
+     "powers_two": 29029,
+     "primes_list": 18466,
+     "is_prime": 18227,
+     "partition": 35864,
+     "gcd_small": 18395,
+     "bits_bytes": 36555,
+     "shift_byte": 35860,
+     "paren_balance": 36077,
+     "paren_depth": 36324,
+     "paren_eval": 36371,
+     "paren_expr_balance": 36448,
+     "paren_complete": 36543,
+     "paren_fix_position": 35946,
+     "paren_expr": 36530,
+     "count_words": 18163,
+     "continue_count_words": 18162,
+     "add_small_words": 18307,
+     "add_100_words": 18051,
+     "sub_small_words": 18190,
+     "compare_words": 18172,
+     "mul_table_words": 18026,
+     "add_ones_words": 18204,
+     "mixed_addsub_words": 18183,
+     "div_rem_words": 18069,
+     "mul_tens_words": 18236,
+     "digit_sum_words": 18170,
+     "is_prime_words": 18012,
+     "powers_small_words": 18258,
+     "powers_two_words": 18183,
+     "powers_trace_words": 17931,
+     "digit_prod_words": 18128,
+     "primes_list_words": 18197,
+     "add_column_words": 18078,
+     "sub_column_words": 18169,
+     "progressions_words": 17971,
+     "precedence_expr_words": 18102,
+     "gcd_small_words": 17803,
+     "factorial_val_words": 18206
+    }
+   },
+   "chat_phase": {
+    "rows": 20161,
+    "share": 0.28664,
+    "records": {
+     "add_100": 1222,
+     "add_100_words": 1214,
+     "add_column": 609,
+     "add_column_words": 1331,
+     "add_ones": 625,
+     "add_ones_long": 1292,
+     "add_ones_words": 1211,
+     "add_small": 1180,
+     "add_small_words": 1214,
+     "binary_dec": 2443,
+     "binary_trace": 1272,
+     "bits_bytes": 2449,
+     "bytes_of_char": 1215,
+     "collatz_steps": 1216,
+     "compare_vals": 1270,
+     "compare_words": 1133,
+     "continue_count": 606,
+     "continue_count_words": 1196,
+     "copy_arrow": 1223,
+     "copy_arrow_long": 1232,
+     "copy_arrow_tight": 1255,
+     "copy_bytes": 2434,
+     "copy_comma": 1315,
+     "copy_dash": 1236,
+     "copy_digits": 1188,
+     "copy_letters": 1258,
+     "copy_packed": 1224,
+     "copy_spaced": 2406,
+     "count_symbol": 2428,
+     "count_up": 620,
+     "count_words": 625,
+     "cyclic_next": 1208,
+     "delete_all_target": 2427,
+     "delete_at": 2548,
+     "digit_prod": 1234,
+     "digit_prod_words": 1226,
+     "digit_sum": 1216,
+     "digit_sum_words": 1219,
+     "div_floor": 1220,
+     "div_rem_words": 1184,
+     "div_steps": 2466,
+     "duplicate_each": 1210,
+     "factorial_val": 612,
+     "factorial_val_words": 1258,
+     "find_symbol": 2420,
+     "gcd_small": 1230,
+     "gcd_small_words": 1249,
+     "hex_dec": 2538,
+     "hex_enc": 2438,
+     "insert_after_marked": 2534,
+     "insert_after_target": 2392,
+     "insert_at": 1253,
+     "insert_at_indexed": 2512,
+     "insert_between_all": 1267,
+     "is_prime": 1276,
+     "is_prime_words": 1188,
+     "mirror_digits": 1254,
+     "mixed_addsub": 1230,
+     "mixed_addsub_words": 1267,
+     "mul_as_add": 1289,
+     "mul_large_scratch": 2496,
+     "mul_table": 640,
+     "mul_table_words": 1247,
+     "mul_tens": 1238,
+     "mul_tens_words": 1152,
+     "nth_indexed": 2426,
+     "nth_symbol": 2471,
+     "oct_enc": 2526,
+     "paren_balance": 1296,
+     "paren_complete": 1237,
+     "paren_depth": 2494,
+     "paren_eval": 2452,
+     "paren_expr": 2414,
+     "paren_expr_balance": 1231,
+     "paren_fix_position": 2303,
+     "partition": 2498,
+     "powers_small": 639,
+     "powers_small_words": 1255,
+     "powers_trace": 643,
+     "powers_trace_words": 1198,
+     "powers_two": 582,
+     "powers_two_words": 1213,
+     "precedence_expr": 1199,
+     "precedence_expr_words": 1233,
+     "primes_list": 1221,
+     "primes_list_words": 1255,
+     "progressions_next": 1217,
+     "progressions_nth": 2531,
+     "progressions_words": 1200,
+     "replace_at": 2442,
+     "reverse_seq": 1297,
+     "ring_direct": 2417,
+     "ring_multiturn": 2430,
+     "shift_byte": 2427,
+     "sort_seq": 2510,
+     "sub_column": 607,
+     "sub_column_words": 1199,
+     "sub_small": 1206,
+     "sub_small_words": 1193,
+     "swap_at": 2475
+    },
+    "token_share": 0.30267
+   }
+  },
+  "chat_instructions": {
+   "records": 384,
+   "tokens": 17123,
+   "answer_tokens": 1681,
+   "by_language": {
+    "es": 64,
+    "fr": 64,
+    "en": 64,
+    "de": 64,
+    "uk": 64,
+    "pl": 64
+   },
+   "by_task": {
+    "fact_name": 96,
+    "find_name": 96,
+    "find_number": 48,
+    "fact_letter": 48,
+    "repeat": 48,
+    "find_letter": 48
+   },
+   "phase": "chat"
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-de-en-es-fr-pl-uk-d0.30.0-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.30.0-chat",
+   "tokenizer_sha256": "c7ec0281de2c49ce793cec47863110fb570e66c49db45084c5c4112b12ed05a8",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk",
+   "de",
+   "fr"
+  ],
+  "dataset": {
+   "version": "0.30.0",
+   "sha256": {
+    "de/train.txt": "0c489ee0056c514d58f3fe9939dec9c173f50db95c2f3fcb58083a81f6ae4f6d",
+    "en/train.txt": "98038d8d5ddca03520a296b89619c880dd4a5278d1cea7406290c7abafefb078",
+    "es/train.txt": "e84f13d12c78e8c073d983b4db00f136e6ab6fe93ded183ff8db06db6bb861f1",
+    "fr/train.txt": "4760783458eade76e473a5a0c5f18b38a0811535afd99597be20f4200d76cb41",
+    "pl/train.txt": "5a872094ef5f2cf7b5ac435a8820453f3acdca382eab570002d3083764178f95",
+    "uk/train.txt": "c314d6d14e730d3e3eddc997c13a12452d6bbab581c145408b74c698a1a88f80"
+   }
+  },
+  "tokenizer_sha256": "36963848796f9f1daee5515d80315cf3febb279d48406fa561411eb4ee5df000"
+ },
+ "steps": 43967,
+ "text_backend": "inductor",
+ "git": {
+  "commit": "55af313d5c99ec65ad39d49aea017d01ec914955",
+  "branch": "claude/fagi-integrate-22b901",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.159.03",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-29T10:10:00",
+ "chat_steps": 2198,
+ "ended": "2026-12-29T10:56:03",
+ "seconds": 2712,
+ "tokens": 643699177,
+ "train_seconds": 2117,
+ "tokens_per_second": 304119,
+ "best_epoch": 3,
+ "result": {
+  "train": {
+   "bpc": 0.3290756505100106,
+   "bpc_text": 0.31488831719031896,
+   "bpc_answers": 0.3793210135760987,
+   "accuracy": 0.46156325155693273
+  },
+  "valid": {
+   "bpc": 0.4077948104455456,
+   "bpc_text": 0.4052834444048397,
+   "bpc_answers": 0.4164478669826237,
+   "accuracy": 0.3822420387535696
+  },
+  "probe": {
+   "bpc": 0.44885613707873623,
+   "bpc_text": 0.4247368452386288,
+   "bpc_answers": 0.5194447121295012,
+   "accuracy": 0.3805065119253182
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.366702581877173,
+    "bpc_text": 0.43594015219859644,
+    "bpc_answers": 0.13451097408976334,
+    "accuracy": 0.7197339685316279,
+    "bpc_format": 0.004568877437538362
+   },
+   "probe": {
+    "bpc": 0.40948965463395015,
+    "bpc_text": 0.4584972966790044,
+    "bpc_answers": 0.2643714956878496,
+    "accuracy": 0.6894188601559903,
+    "bpc_format": 0.0041481801342399365
+   }
+  },
+  "books": {
+   "held": {
+    "all": {
+     "tokens": 729138,
+     "perplexity": 98.36632508288992
+    },
+    "es": {
+     "tokens": 264340,
+     "perplexity": 94.87101374353429
+    },
+    "en": {
+     "tokens": 123417,
+     "perplexity": 92.11537434467303
+    },
+    "fr": {
+     "tokens": 79239,
+     "perplexity": 66.45352221457169
+    },
+    "pl": {
+     "tokens": 91829,
+     "perplexity": 117.49039864642211
+    },
+    "de": {
+     "tokens": 99664,
+     "perplexity": 136.59649116643632
+    },
+    "uk": {
+     "tokens": 70649,
+     "perplexity": 97.95939516563816
+    }
+   },
+   "reading": {
+    "all": {
+     "right": 0,
+     "questions": 24,
+     "accuracy": 0.0
+    },
+    "book/50": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/es": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-es-pg68154": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/120": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "lang/en": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-en-pg97": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-fr-pg71820": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg29376": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/de": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg59161": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/131": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-pl-prawo-dziecka-szacunku": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/ua-lit-449681": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/uk": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/uk-knowledge-rusova-pryroda-1922": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    }
+   },
+   "questions": {
+    "all": {
+     "right": 32,
+     "questions": 269,
+     "accuracy": 0.11895910780669144
+    },
+    "form/gap_choice": {
+     "right": 13,
+     "questions": 54,
+     "accuracy": 0.24074074074074073
+    },
+    "form/gap_open": {
+     "right": 0,
+     "questions": 54,
+     "accuracy": 0.0
+    },
+    "form/next_word": {
+     "right": 2,
+     "questions": 60,
+     "accuracy": 0.03333333333333333
+    },
+    "form/number_present": {
+     "right": 1,
+     "questions": 3,
+     "accuracy": 0.3333333333333333
+    },
+    "form/order": {
+     "right": 4,
+     "questions": 38,
+     "accuracy": 0.10526315789473684
+    },
+    "form/word_present": {
+     "right": 12,
+     "questions": 60,
+     "accuracy": 0.2
+    },
+    "lang/de": {
+     "right": 8,
+     "questions": 50,
+     "accuracy": 0.16
+    },
+    "lang/en": {
+     "right": 5,
+     "questions": 44,
+     "accuracy": 0.11363636363636363
+    },
+    "lang/es": {
+     "right": 7,
+     "questions": 44,
+     "accuracy": 0.1590909090909091
+    },
+    "lang/fr": {
+     "right": 3,
+     "questions": 42,
+     "accuracy": 0.07142857142857142
+    },
+    "lang/pl": {
+     "right": 3,
+     "questions": 43,
+     "accuracy": 0.06976744186046512
+    },
+    "lang/uk": {
+     "right": 6,
+     "questions": 46,
+     "accuracy": 0.13043478260869565
+    }
+   },
+   "questions_short": {
+    "all": {
+     "right": 20,
+     "questions": 195,
+     "accuracy": 0.10256410256410256
+    },
+    "form/gap_choice": {
+     "right": 5,
+     "questions": 33,
+     "accuracy": 0.15151515151515152
+    },
+    "form/gap_open": {
+     "right": 0,
+     "questions": 33,
+     "accuracy": 0.0
+    },
+    "form/next_word": {
+     "right": 1,
+     "questions": 59,
+     "accuracy": 0.01694915254237288
+    },
+    "form/order": {
+     "right": 2,
+     "questions": 10,
+     "accuracy": 0.2
+    },
+    "form/word_present": {
+     "right": 12,
+     "questions": 60,
+     "accuracy": 0.2
+    },
+    "lang/de": {
+     "right": 5,
+     "questions": 35,
+     "accuracy": 0.14285714285714285
+    },
+    "lang/en": {
+     "right": 3,
+     "questions": 27,
+     "accuracy": 0.1111111111111111
+    },
+    "lang/es": {
+     "right": 4,
+     "questions": 34,
+     "accuracy": 0.11764705882352941
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 26,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 4,
+     "questions": 34,
+     "accuracy": 0.11764705882352941
+    },
+    "lang/uk": {
+     "right": 4,
+     "questions": 39,
+     "accuracy": 0.10256410256410256
+    }
+   },
+   "questions_chat": {
+    "all": {
+     "right": 11,
+     "questions": 195,
+     "accuracy": 0.05641025641025641
+    },
+    "form/gap_choice": {
+     "right": 4,
+     "questions": 33,
+     "accuracy": 0.12121212121212122
+    },
+    "form/gap_open": {
+     "right": 1,
+     "questions": 33,
+     "accuracy": 0.030303030303030304
+    },
+    "form/next_word": {
+     "right": 0,
+     "questions": 59,
+     "accuracy": 0.0
+    },
+    "form/order": {
+     "right": 4,
+     "questions": 10,
+     "accuracy": 0.4
+    },
+    "form/word_present": {
+     "right": 2,
+     "questions": 60,
+     "accuracy": 0.03333333333333333
+    },
+    "lang/de": {
+     "right": 4,
+     "questions": 35,
+     "accuracy": 0.11428571428571428
+    },
+    "lang/en": {
+     "right": 2,
+     "questions": 27,
+     "accuracy": 0.07407407407407407
+    },
+    "lang/es": {
+     "right": 3,
+     "questions": 34,
+     "accuracy": 0.08823529411764706
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 26,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 1,
+     "questions": 34,
+     "accuracy": 0.029411764705882353
+    },
+    "lang/uk": {
+     "right": 1,
+     "questions": 39,
+     "accuracy": 0.02564102564102564
+    }
+   }
+  },
+  "skills": {
+   "threshold": 0.9,
+   "passed": 0,
+   "total": 100,
+   "mean": 0.0
+  },
+  "skills_chat": {
+   "threshold": 0.9,
+   "passed": 51,
+   "total": 100,
+   "mean": 0.722421875
+  },
+  "book_cognition_v2": {
+   "prompts": 540,
+   "format_ok": 518,
+   "recognized": 522,
+   "text_right": 2,
+   "forms": {
+    "letter": 518,
+    "other": 18,
+    "text": 4
+   },
+   "questions": 270,
+   "pairs": 96,
+   "same_letter": 240,
+   "pair_orders": 192,
+   "switched_content": 7,
+   "content_ok": 261,
+   "both_content": 10,
+   "joint_content": 0,
+   "strict_ok": 259,
+   "both_strict": 9,
+   "joint_strict": 0
+  }
+ }
+}
