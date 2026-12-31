@@ -84,6 +84,15 @@ class Knowledge(unittest.TestCase):
             outcomes.add((hungry, thirsty))
         self.assertEqual(outcomes, {(True, False), (False, True), (False, False)})
 
+    def test_a_meal_keeps_its_only_question(self):
+        # A single action has no "what happened next" to fall back on.
+        with patch.object(story, "SETTLED", 0):
+            for seed in range(48):
+                scene = story.generate(self.library, random.Random(seed), "eat_and_drink")
+                self.assertTrue(scene.questions, seed)
+                if sum(bool(p.action) for p in scene.props) == 1:
+                    self.assertEqual(scene.questions[0].kind, story.Ask.YESNO, seed)
+
     def test_a_sequel_cannot_bring_an_absent_mover_back(self):
         parent, sequel = journal.chain("moved_resolved")
         scene = story.run(self.library, [parent, sequel], story.seeded(0))
