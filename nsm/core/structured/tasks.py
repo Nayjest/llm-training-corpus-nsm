@@ -118,7 +118,7 @@ def draw(rng: random.Random, t: Table, kinds: list[str]) -> tuple[Ask, ...]:
         found = [a for a in options(t, kind) if (a.column, a.row) not in cells or a.row < 0]
         if kind == "yesno" and found:
             want = rng.random() < 0.5
-            found = [a for a in found if truth(t, a) == want] or found
+            found = [a for a in found if truth(t, a) == want]       # none: no yes-no here
         if not found:
             continue
         a = rng.choice(found)

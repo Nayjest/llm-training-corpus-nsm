@@ -320,9 +320,11 @@ def _draw(i: int) -> Repair | None:
     style = rng.choice(FORMATS[fmt].styles)
     if fmt == "md_list":
         style = rng.choice(("dash_nested", "star_nested"))
-    plan = "valid" if valid else rng.choice(("no", "wrong", "block", "python", "bare"))
+    # broken data is asked whether it is valid in every plan but a parser's
+    # message, so «is it valid?» is yes about as often as no (nsm.guess)
+    plan = "valid" if valid else rng.choice(("no", "bare", "block", "python"))
     if plan == "python" and fmt != "json":
-        plan = "wrong"
+        plan = "bare"
     way = "" if valid else rng.choice([w for w, fits in WAYS.items() if mistake in fits])
     if plan == "block":
         way = rng.choice([w for w in BLOCK_WAYS if mistake in WAYS[w]] or [way])
@@ -339,12 +341,20 @@ def _draw(i: int) -> Repair | None:
 
 
 def made() -> list[Repair]:
-    out, i = [], 0
+    """Valid and broken records, as many of each; a broken one that tells
+    in every language, so the release holds them half and half."""
+    from nsm.core.realize import Language
+    langs = [Language.load(c) for c in ("uk", "en")]
+    out, i, counts = [], 0, {True: 0, False: 0}
     while len(out) < RECORDS:
         r = _draw(i)
-        if r is not None:
-            out.append(r)
         i += 1
+        if r is None or counts[not r.mistake] >= RECORDS // 2:
+            continue
+        if r.mistake and not all(render(lang, r) for lang in langs):
+            continue
+        counts[not r.mistake] += 1
+        out.append(r)
     return out
 
 
@@ -479,7 +489,8 @@ def render(lang, r: Repair) -> str | None:
                 return None
             turns += ["> " + R.say(lang, pick(rep["python"]).replace("{message}", s.message)), "< " + answer]
         elif r.plan == "block":
-            turns += ["> " + R.say(lang, pick(rep["wrong"]))]
+            turns += ["> " + R.say(lang, pick(rep["valid"]).replace("{this}", this)), "< " + rep["no_bare"],
+                      "> " + R.say(lang, pick(rep["wrong"]))]
             turns += caret_block(lang, s) if r.way == "caret" else diff_block(s)
         else:
             turns += ["> " + R.say(lang, pick(rep["wrong"])), "< " + answer]

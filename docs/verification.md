@@ -275,7 +275,7 @@ Each also runs alone, as in `python -m unittest nsm.test_people`.
 | `nsm.test_choices` | fresh prompts round-trip as chat, gaps use words of at least four letters, reduced grammars keep facts distinct, and changing one fact switches the answer | 9 |
 | `nsm.test_language` | the script used by each speaker and the answers in bilingual stories and talks | 5 |
 | `nsm.test_conversation` | topic selection, sampling, recall, requests to switch languages, and the end that goes back to the text or asks which capital came first | 13 |
-| `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
+| `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer; the three structured rules hold on the records and fail where they are broken | 20 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | pages, interactive tools and handling of missing data | 27 |
 | `explorer.test_coverage` | [Guide coverage](#explorer-coverage) and section links | 6 |
@@ -333,3 +333,10 @@ its own line for the few packs that were above 90% already. It reads the train r
 `datasets/<lang>/records.yaml`. It runs after the release in `nsm.check`; what it
 measures and how the scenarios keep it is in
 [questions.md](questions.md#guessing-without-the-text).
+
+The structured records are read back by their checker and held to three
+rules of their own, each over 50 answers or more: a yes-no — of a cell,
+or whether data is valid — is yes in 40% to 60% of them; the rows a
+filter finds hold the table's first row no more than 10 points more
+often than chance would put it there; one value is no more than half of
+a column's looked-up cells.
