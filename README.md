@@ -216,11 +216,11 @@ python -m unittest explorer.test_coverage     # check the guide against the repo
 | Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
 | Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
 | Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. Different benchmark versions can be compared by answer text only. |
-| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
+| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word, tag (when records carry `tags`) or text. Record text keeps its lines: a wide line scrolls instead of wrapping. Expand a record to see the messages returned by `nsm.chat`, with tables, boards and code in a monospace block. |
 | Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
-| Bench | Browse the current benchmark version, case and check counts, filter by language and skill, reveal scoring phrases and find related records. |
+| Bench | Browse the current benchmark version, case and check counts, filter by language and skill, reveal scoring phrases (or the expected block of a `block` item) and find related records. |
 | Training | Compare validation and probe accuracy from completed `training/runs/*/run.json` files by configuration and dataset release. |
-| Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
+| Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions. `/generate/records` draws any other record type of `kinds.RECORDS` in each language side by side, with `nsm.validate`'s verdict on request |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
 | Grammar | every predicate template, question and answer, one row per predicate, one column per language |
 | Concepts | Browse primes and cards by level and area in any corpus language. Open a card for its definition, deeper explanations, frames, dependencies and examples. |
