@@ -50,7 +50,8 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
             deterministic.return_value = False
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
-            self.assertEqual(train.training_geglu(net, 3, "inductor", None), "triton")
+            for version in (3, "3.1", 4):
+                self.assertEqual(train.training_geglu(net, version, "inductor", None), "triton")
             self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
             self.assertEqual(tuple(net.state_dict()), keys)
             self.assertEqual(train.training_geglu(net, "2.1", "eager", {"geglu_backend": "triton"}), "triton")
@@ -65,7 +66,7 @@ class TextDecoder(unittest.TestCase):
             self.skipTest("requires Linux, native BF16 and Triton")
         ref = deepcopy(model)
         decoder = train.text_decoder(model, 2500)
-        self.assertEqual(train.training_geglu(model, 3, "inductor", None), "triton")
+        self.assertEqual(train.training_geglu(model, 4, "inductor", None), "triton")
         ids = torch.randint(0, 97, (4, 64), device="cuda")
         for actual, expected in ((decoder, train.text_decoder(ref, 2500)), (model.model, ref.model)):
             for net, block in ((model, actual), (ref, expected)):

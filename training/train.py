@@ -194,7 +194,8 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if common.network(version) not in ("2.1", 3) or not use or not supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
+    if (common.network(version) not in ("2.1", 3, 4) or not use or not supports_inductor(model)
+            or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
     for layer in model.model.layers:
@@ -635,6 +636,8 @@ def main() -> None:
                         help="retain the original vg2.1 training arithmetic and id")
     legacy.add_argument("--legacy-vg3", dest="legacy_vg3", action="store_true",
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
+    legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
+                        help="retain the vg3.1 decoder, whole-word tokenizer and run id")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
@@ -676,7 +679,7 @@ def main() -> None:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
         code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21,
-                                           legacy_vg3=a.legacy_vg3)
+                                           legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
     except ValueError as e:
         ap.error(str(e))
     if m.setdefault("arch_version", code_version) != code_version:
@@ -727,7 +730,7 @@ def main() -> None:
         config = cfg["name"]
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
         cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, legacy_vg2=a.legacy_vg2,
-                                      legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3)
+                                      legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
     except ValueError as e:
         ap.error(str(e))
     langs = d["languages"]
@@ -761,10 +764,10 @@ def main() -> None:
             arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            if (a.legacy_vg2 or a.legacy_vg21 or a.legacy_vg3) and arch != "value_gated":
+            if (a.legacy_vg2 or a.legacy_vg21 or a.legacy_vg3 or a.legacy_vg31) and arch != "value_gated":
                 raise SystemExit("legacy Value + Gated flag conflicts with the checkpoint architecture")
             expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21,
-                                           legacy_vg3=a.legacy_vg3)
+                                           legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
             if saved_version != expected:
                 raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
                                  f"v{expected}: the version differs. "
@@ -1048,10 +1051,12 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) == 3:
+    if common.network(m["arch_version"]) in (3, 4):
         c = model.config
         info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
+        if c.delta_rank:
+            info["decoder_shape"].update(delta_layer=c.num_hidden_layers // 2, delta_rank=c.delta_rank)
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
@@ -1315,7 +1320,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) == 3)
+                                        ema=common.network(m["arch_version"]) in (3, 4))
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
