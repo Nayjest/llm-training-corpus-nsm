@@ -47,6 +47,7 @@ class Training(unittest.TestCase):
 
     def test_padding_domains_follow_the_checkpoint_even_before_the_first_window(self):
         for state, expected in [(None, 4902), ({"contrast_windows": []}, 2880),
+                                ({"contrast_domains": ()}, 2880), ({"contrast_domains": None}, 2880),
                                 ({"contrast_domains": contrast.BASE_DOMAINS}, 3264),
                                 ({"contrast_domains": contrast.DOMAINS}, 4902)]:
             pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [1],

@@ -20,7 +20,7 @@ DOMAINS = (*BASE_DOMAINS, *panels.TRAIN)
 
 def padding_domains(state):
     """Even a checkpoint saved within the first window must redraw the original stream."""
-    return DOMAINS if state is None else tuple(state.get("contrast_domains", LEGACY_DOMAINS))
+    return DOMAINS if state is None else tuple(state.get("contrast_domains") or LEGACY_DOMAINS)
 
 
 def rotation(cfg, seed, tok, stats):
