@@ -51,6 +51,11 @@ For a count question, including a short correction, the wording is
 drawn with the quantity hidden. The original quantity still determines
 the answer and its inflection.
 
+When translating a quoted question (`translate`, shape `say`), use
+the first full wording on both sides. Otherwise one language can add
+“Remind me” to a direct question in the other. A translation of a
+whole story keeps the usual choice of follow-up wording.
+
 ### Verb-second order
 
 German puts the finite verb second in a main clause, first in a yes-no

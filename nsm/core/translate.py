@@ -55,7 +55,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.concepts import world_ids
@@ -118,6 +118,10 @@ def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
     with its questions, of the same people."""
     langs = _languages()
     a, b = langs[t.source], langs[t.target]
+    if t.shape == "say":
+        # A quoted question is itself the text to translate. Drawn
+        # independently, only one side might add “Remind me ...”.
+        a, b = a.first_wordings(), b.first_wordings()
     told = drawn or scene(t)
     said_a = a.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
     said_b = b.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
@@ -275,6 +279,11 @@ def _tell(lang: Language) -> Iterator[tuple[Translation, str]]:
                     if len(x.split()) >= SHORTEST and _quotable(x) and _quotable(y)]
             if not said:
                 shape = "ask"
+                # The fallback translates the story. Its follow-up gets
+                # the ordinary wording, as when reading an ask record back.
+                said_src, said_dst = tellings(replace(t, shape=shape), drawn)
+                text_src, text_dst = body(said_src), body(said_dst)
+                asked_src, asked_dst = pairs(said_src), pairs(said_dst)
             else:
                 s, s_dst = said[rng.randrange(len(said))]
                 text = f"> {_said(rng.choice(spec['say']).format(s=s, **slots), s)}\n< {s_dst}"
