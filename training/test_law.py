@@ -59,6 +59,25 @@ class Law(unittest.TestCase):
         self.assertAlmostEqual(cs[0]["y"], 0.71)
         self.assertEqual(cs[0]["n"], 3)
 
+    def test_the_bench_comes_from_run_json_or_the_eval_file_with_its_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            asked = {"dataset": {"version": "0.1.0"},
+                     "result": {"bench_chat": {"passed": 3, "total": 4, "version": "6.0.0"}}}
+            self.assertEqual(law._bench(folder, asked), (0.75, "6.0.0"))
+            later = {"dataset": {"version": "0.1.0"}, "result": {}}
+            self.assertEqual(law._bench(folder, later), (None, None))
+            (folder / "eval" / "d0.1.0").mkdir(parents=True)
+            rows = [{"bench_version": "7.0.0", "passed": p} for p in (True, False, False, False)]
+            (folder / "eval" / "d0.1.0" / "bench_chat.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+            self.assertEqual(law._bench(folder, later), (0.25, "7.0.0"))
+
+    def test_bench_versions_are_recipes_of_their_own(self):
+        pts = [{"recipe": "r", "N": n, "D": 4.8e8, "bench": 0.4, "bench_version": v, "release": "x", "id": f"r{n}{v}"}
+               for n in (6.8e6, 14.2e6) for v in ("6.0.0", "7.0.0")]
+        self.assertEqual({c["recipe"] for c in law.cells(pts, "bench")}, {"r/bench 6.0.0", "r/bench 7.0.0"})
+
     def test_one_recipe_alone_determines_nothing(self):
         with self.assertRaisesRegex(ValueError, "no recipe has two"):
             law.fit([{"recipe": "r", "N": 1e7, "D": 3e8, "y": 0.7, "n": 1}], "logit")
