@@ -1,7 +1,7 @@
 """Warm training throughput of several configs and batch sizes, measured one after another
 on the same GPU, so that their times compare (docs/proposals/scaling.md, §4.3):
 
-    python -m training.timing training/configs/qwen3-s-c-e10.toml training/configs/qwen3-l-c-e10.toml \\
+    python -m training.timing training/configs/s-c-e10.toml training/configs/l-c-e10.toml \\
         --batches 32,64,128 --steps 300 --out training/timing/results
 
 For each config and batch it builds the model, compiles its decoder as a long text run

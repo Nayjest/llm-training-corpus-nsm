@@ -12,8 +12,9 @@ python -m experiments.scaling.analyze      # the tables of results.md, from trai
 ```
 
 - Runs: the 21 folders `training/runs/2026-12-31_qwen3-{s,m,l}-c-scale*`
-  and `2026-12-31_qwen3-s-c-e10-…_s0`. Their configs are the
-  `training/configs/qwen3-*-c-scale*.toml`; the launches are
+  and `2026-12-31_qwen3-s-c-e10-…_s0`, named before the configs lost
+  the `qwen3-` prefix. Their configs are now
+  `training/configs/experiments/scaling/*-c-scale*.toml`; the launches are
   `training/cloud-scaling.yml` and `training/cloud-scaling-pool.yml`.
 - Timing: [`training/timing/results/timing.json`](../../training/timing/results/timing.json).
   This is the paired timing on one RTX 3090, 8 of its 9 cells; the ninth

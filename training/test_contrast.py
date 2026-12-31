@@ -186,12 +186,13 @@ class Training(unittest.TestCase):
 
     def test_a_periodic_run_scales_its_chats_but_not_past_the_journals(self):
         steps = [30] * 40 + [60]
-        self.assertEqual(contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps).stops[-1],
-                         6 * (len(contrast.DOMAINS) * 64 + 32))
+        base = contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps)
         long = contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=4.0)
         self.assertEqual({k: long.recipe[k] for k in ("each", "journal", "tokens", "scale")},
                          {"each": 256, "journal": contrast.JOURNALS, "tokens": 56_000_000, "scale": 4.0})
-        self.assertEqual(long.stops[-1], 6 * (len(contrast.DOMAINS) * 256 + contrast.JOURNALS))
+        # the drawn domains and the journals scale; the panels' fixed families do not
+        drawn = [d for d in contrast.DOMAINS if d not in contrast.panels.TRAIN]
+        self.assertEqual(long.stops[-1] - base.stops[-1], 6 * (len(drawn) * (256 - 64) + contrast.JOURNALS - 32))
         with self.assertRaisesRegex(ValueError, "below one"):
             contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=0.5)
 

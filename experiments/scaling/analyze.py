@@ -22,7 +22,7 @@ from training.scaling import eval_rows, score
 
 OUT = Path(__file__).with_name("results.md")
 TIMING = HERE / "timing" / "results" / "timing.json"
-ARM = re.compile(r"_qwen3-(?P<size>[sml])-c-(?P<name>scale(?:-wd3|-pool4)?|e10)-.*?vg2(?:-(?P<tag>e10|e20|e40|p40))?"
+ARM = re.compile(r"_(?:qwen3-)?(?P<size>[sml])-c-(?P<name>scale(?:-wd3|-pool4)?|e10)-.*?vg2(?:-(?P<tag>e10|e20|e40|p40))?"
                  r"_d(?P<version>[\d.]+)_s(?P<seed>\d+)$")
 G = 0.015              # R1's least gain a doubling must bring, a share of the checks
 FLOOR = 0.010          # σ is never below this share of the checks
@@ -78,7 +78,7 @@ def speeds() -> dict:
     if not TIMING.exists():
         return {}
     rows = json.loads(TIMING.read_text(encoding="utf-8"))["rows"]
-    return {re.search(r"qwen3-([sml])-", r["config"])[1]: r["steps_per_second"]
+    return {re.search(r"(?:qwen3-|/)([sml])-c-", r["config"])[1]: r["steps_per_second"]
             for r in rows if r.get("batch") == 32 and "steps_per_second" in r}
 
 

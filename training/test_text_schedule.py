@@ -50,7 +50,7 @@ class PeriodicSchedule(unittest.TestCase):
     """`[train] periodic`: a run of any length reads its first epochs as the ten-epoch run."""
 
     def recipe(self):
-        return tomllib.loads((common.HERE / "configs/qwen3-s-c-e10.toml").read_text(encoding="utf-8"))
+        return tomllib.loads((common.HERE / "configs/s-c-e10.toml").read_text(encoding="utf-8"))
 
     def test_ten_epochs_on_the_release_plan_as_before(self):
         counts = [310, 285, 290, 271, 311, 300, 290, 304, 278, 310]

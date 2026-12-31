@@ -340,12 +340,12 @@ The code adds only what a fair comparison needs:
 
 | arm | config | epochs | seeds | decides |
 |---|---|---:|---:|---|
-| S | `qwen3-s-c-scale` | 10, 20, 40 | 3, 3, 2 | R1 at S; the seeds' spread |
-| M | `qwen3-m-c-scale` | 10, 20 | 2, 2 | R1 at M; R2 |
-| L | `qwen3-l-c-scale` | 10, 20 | 2, 2 | R1 at L; R2 |
-| S, fresh stories | `qwen3-s-c-scale-pool4` | 10 pool epochs ≈ 40 | 2 | R3 |
-| S, weight decay 0.3 | `qwen3-s-c-scale-wd3` | 40 | 2 | R4 |
-| the recipe itself | `qwen3-s-c-e10` | 10 | 1 | its data hashes equal S at 10, seed 0 |
+| S | [`s-c-scale`](../../training/configs/experiments/scaling/s-c-scale.toml) | 10, 20, 40 | 3, 3, 2 | R1 at S; the seeds' spread |
+| M | [`m-c-scale`](../../training/configs/experiments/scaling/m-c-scale.toml) | 10, 20 | 2, 2 | R1 at M; R2 |
+| L | [`l-c-scale`](../../training/configs/experiments/scaling/l-c-scale.toml) | 10, 20 | 2, 2 | R1 at L; R2 |
+| S, fresh stories | [`s-c-scale-pool4`](../../training/configs/experiments/scaling/s-c-scale-pool4.toml) | 10 pool epochs ≈ 40 | 2 | R3 |
+| S, weight decay 0.3 | [`s-c-scale-wd3`](../../training/configs/experiments/scaling/s-c-scale-wd3.toml) | 40 | 2 | R4 |
+| the recipe itself | [`s-c-e10`](../../training/configs/s-c-e10.toml) | 10 | 1 | its data hashes equal S at 10, seed 0 |
 | timing | `training.timing` | S, M, L × batch 32, 64, 128 | one machine | minutes for R2; whether a larger batch is worth a test |
 
 [`training/cloud-scaling.yml`](../../training/cloud-scaling.yml) holds
