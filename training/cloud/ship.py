@@ -56,7 +56,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             model["arch"] = "qwen3"
         model.setdefault("arch_version", common.arch_version(
             model.get("arch", "qwen3"), legacy_vg2=run.get("legacy_vg2", False),
-            legacy_vg21=run.get("legacy_vg21", False), legacy_vg3=run.get("legacy_vg3", False)))
+            legacy_vg21=run.get("legacy_vg21", False), legacy_vg3=run.get("legacy_vg3", False),
+            legacy_vg31=run.get("legacy_vg31", False)))
         tokenizer.for_config(cfg, version)
         if "book_min_passes" in run:
             cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]

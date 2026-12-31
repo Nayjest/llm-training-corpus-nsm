@@ -275,7 +275,7 @@ def main() -> None:
     arch, arch_version = common.decoder(src)
     # a vg3 run reads its own tokenizer, so vg3.1's whole words change nothing for it
     if (arch_version != common.arch_version(arch)
-            and (arch, arch_version) not in {("value_gated", "2.1"), ("value_gated", 3)}):
+            and (arch, common.network(arch_version)) not in {("value_gated", "2.1"), ("value_gated", 3)}):
         raise SystemExit(f"{a.run} trained {arch} v{arch_version}, and this code has v{common.arch_version(arch)}: "
                          f"its weights mean something else here; see {common.RUN_IDS}")
     m.setdefault("arch_version", arch_version)
@@ -361,7 +361,7 @@ def main() -> None:
     start = time.perf_counter()
     trained, tokens = chat_phase(model, opt, train_recs, tok, eos, context, a.seed + 7919, steps, t,
                                  lr_schedule(a.lr, steps), metrics, 0, 0, 0, languages=langs,
-                                 ema=common.network(arch_version) == 3)
+                                 ema=common.network(arch_version) in (3, 4))
     seconds = time.perf_counter() - start
     export(model, ckpt / "final")
     hf_tokenizer(tok, chat=True).save_pretrained(ckpt / "final")

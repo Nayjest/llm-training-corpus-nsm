@@ -49,7 +49,10 @@ New config runs train with [Value + Gated Attention](../README.md#value--gated-a
 at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version. New runs use `-vg3.1`. Set `legacy_vg3: true` on a config row to pass
+version. New runs use [`-vg4`](../README.md#vg4). To continue a vg3.1 run, set
+`legacy_vg31: true` on its config row. The agent passes `--legacy-vg3.1` and
+keeps the whole-word tokenizer and the `-vg3.1` name.
+Set `legacy_vg3: true` on a config row to pass
 `--legacy-vg3` and keep vg3's tokenizer and `-vg3` name: the packer then makes and ships
 that tokenizer ([vg3.1](../README.md#vg31-decisive-words-kept-whole)). A run of vg3 goes on
 only with it. Set `legacy_vg21: true` on a config row
