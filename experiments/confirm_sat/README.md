@@ -14,6 +14,11 @@ Both variants used the same six-language C recipe inputs from dataset
 and contrast families. The sampled batches span all ten text epochs.
 The initial weights, masks, targets, clipping and AdamW settings match.
 
+All six access inventory hashes matched the dataset pins. Generating
+them on a clean checkout of 8c32ef0c produces 35,110 German training
+rows instead of the release's 35,084. The [reproduction instructions](https://github.com/Nayjest/llm-training-corpus-nsm/blob/88f7e59d2f1320bc7fe1c82390237574341ceb4d/experiments/fused_steps/README.md#reproduction)
+use the generator from the release commit for these inventories.
+
 | Size | Text time change | Chat time change | Faster rounds / 20 | Estimated training step time change | Estimated seconds saved |
 |---|---:|---:|---:|---:|---:|
 | S | −1.21% | −4.94% | 19 | −1.46% | 21.7 |
@@ -33,8 +38,8 @@ not measure final benchmark quality. The research runs used the original
 vg2 label. The [production revision](../../training/README.md#fused-geglu-in-vg21)
 separates them from future runs and records the backend for comparisons.
 
-[Paired timings and gradients](https://github.com/Nayjest/llm-training-corpus-nsm/blob/cea916c57eeed9fd0865912cab87d716d7be296e/experiments/fused_steps/RESULTS.md)
-and [method and code](https://github.com/Nayjest/llm-training-corpus-nsm/blob/cea916c57eeed9fd0865912cab87d716d7be296e/experiments/fused_steps/README.md).
+[Paired timings and gradients](https://github.com/Nayjest/llm-training-corpus-nsm/blob/88f7e59d2f1320bc7fe1c82390237574341ceb4d/experiments/fused_steps/RESULTS.md)
+and [method and code](https://github.com/Nayjest/llm-training-corpus-nsm/blob/88f7e59d2f1320bc7fe1c82390237574341ceb4d/experiments/fused_steps/README.md).
 
 ## Four follow-ups to GEGLU on 0.33.0
 
