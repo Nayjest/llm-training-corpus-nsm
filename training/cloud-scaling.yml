@@ -35,3 +35,5 @@ max_price: 0.40
 budget: 12.0                # the estimate is $7-9; the launch stops at this
 max_hours: 4                # the longest run, L at 20 epochs, is about 2.3 hours
 linger_minutes: 60             # collected by short watches beside other sessions' launches
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime   # as training/cloud.yml: a launch file's own keys only
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
