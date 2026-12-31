@@ -406,5 +406,53 @@ class Transforms(unittest.TestCase):
                          ["груша", "інжир", "яблука"])
 
 
+
+class Converts(unittest.TestCase):
+    """The `convert` records: each read back by `nsm.structured_change`;
+    a wrong answer caught; the held pairs only in probe."""
+
+    def records(self, code: str, n: int = 120):
+        from nsm.core.structured import convert
+        lang = Language.load(code)
+        out = []
+        for r in convert.made():
+            text = convert.render(lang, r)
+            if text:
+                out.append((r, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_change
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_change.problems(lang, text), [])
+
+    def test_a_wrong_answer_is_caught(self):
+        from nsm import structured_change
+        lang, found = self.records("en", 60)
+        caught = 0
+        for r, text in found:
+            lines = text.split("\n")
+            block = max(i for i, line in enumerate(lines) if line.startswith("< "))
+            body = lines[block + 1:-1]
+            if len(body) > 2 and body[-1] != body[-2]:
+                wrong = "\n".join(lines[:block + 1] + body[:-2] + [body[-1], body[-2], "```"])
+                self.assertTrue(structured_change.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 10)
+
+    def test_pairs_and_hold_outs(self):
+        from nsm.core.structured import convert
+        made = convert.made()
+        for r in made:
+            self.assertNotEqual(r.source, r.target)
+            self.assertEqual((r.source, r.target) in convert.PAIRS, r.held == "pair")
+        self.assertGreater(len({(r.source, r.target) for r in made}), 100)
+
+
 if __name__ == "__main__":
     unittest.main()

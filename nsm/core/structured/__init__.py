@@ -65,6 +65,10 @@ def problems(lang) -> list[str]:
     read = w.get("read", {})
     found += [f"structured: read lacks {k}" for k in READ if not read.get(k)]
     found += [f"structured: transform lacks {k}" for k in TRANSFORM if not w.get("transform", {}).get(k)]
+    convert = w.get("convert", {})
+    found += [f"structured: convert lacks {k}" for k in ("plain", "with_style", "with_columns", "this", "styles")
+              if not convert.get(k)]
+    found += [f"structured: convert this lacks {f}" for f in FORMATS if f not in convert.get("this", {})]
     if "total" not in w["columns"]:
         found.append("structured: column total missing")
     found += [f"structured: read counts lack {k}" for k in COUNTS
@@ -77,11 +81,11 @@ def iter_records(lang):
     """Each record and its text, family by family in a fixed order; a
     text said twice once only. None where the language has no
     structured.yaml."""
-    from nsm.core.structured import read, transform
+    from nsm.core.structured import convert, read, transform
     if not lang.structured:
         return
     seen = set()
-    for family in (read, transform):
+    for family in (read, transform, convert):
         for r in family.made():
             text = family.render(lang, r)
             if text and text not in seen:
@@ -92,8 +96,8 @@ def iter_records(lang):
 def made() -> tuple:
     """Every record, the same in every language, as the concept count
     reads them."""
-    from nsm.core.structured import read, transform
-    return (*read.made(), *transform.made())
+    from nsm.core.structured import convert, read, transform
+    return (*read.made(), *transform.made(), *convert.made())
 
 
 def records(lang) -> list:

@@ -177,7 +177,8 @@ class Cards(unittest.TestCase):
     # columns and values say (birth, empty, hall, kitchen, lamp, pet,
     # task) are said by the structured records alone
     # 185 with the transform records: height, member and plane too
-    ONE_PACK = 185
+    # 182 with the convert records, whose tables other packs' words share
+    ONE_PACK = 182
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

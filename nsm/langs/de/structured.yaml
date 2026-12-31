@@ -284,3 +284,17 @@
         equal: ["Behalte nur die Einträge, in denen im Feld „{column}“ „{value}“ steht.", "Entferne alle Einträge außer denen mit „{value}“ in „{column}“."]
         more: ["Behalte nur die Einträge, in denen die Zahl in „{column}“ größer als {n} ist.", "Entferne die Einträge, in denen „{column}“ {n} oder weniger ist."]
         less: ["Behalte nur die Einträge, in denen die Zahl in „{column}“ kleiner als {n} ist.", "Entferne die Einträge, in denen „{column}“ {n} oder mehr ist."]
+  # The requests of the `convert` records (the slots of uk/structured.yaml).
+  convert:
+    plain: ["Schreib das als {format}.", "Wandle {source} in {format} um.", "Mach daraus {format}.", "Schreib diese Daten als {format} neu."]
+    with_style: ["Schreib das als {format}: {style}.", "Wandle {source} in {format} um: {style}."]
+    with_columns: ["Mach daraus {format} mit den Namen {columns}.", "Schreib das als {format}; die Feldnamen: {columns}."]
+    this: {md_table: diese Tabelle, md_list: diese Liste, md_numbered: diese Liste, md_headings: diesen Text, csv: dieses CSV, tsv: dieses TSV, json: dieses JSON, yaml: dieses YAML, kv: diese Einträge, fixed: diese Tabelle, html_table: diese Tabelle, html_list: diese Liste}
+    styles:
+      json: {pretty: mit zwei Leerzeichen eingerückt, one_line: alles in einer Zeile}
+      csv: {semicolon: ein Semikolon als Trennzeichen}
+      md_list: {star: Sternchen statt Bindestrichen}
+      md_numbered: {paren: Nummern mit Klammer}
+      html_list: {ol: eine nummerierte Liste}
+      md_table: {aligned: "die Spalten ausgerichtet, Zahlen rechtsbündig"}
+      fixed: {right: Zahlen rechtsbündig}

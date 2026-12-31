@@ -287,3 +287,17 @@
         equal: ["Deja solo los registros con «{value}» en el campo «{column}».", "Quita todos los registros salvo los que tienen «{value}» en «{column}»."]
         more: ["Deja solo los registros en los que el número de «{column}» es mayor que {n}.", "Quita los registros en los que «{column}» es {n} o menos."]
         less: ["Deja solo los registros en los que el número de «{column}» es menor que {n}.", "Quita los registros en los que «{column}» es {n} o más."]
+  # The requests of the `convert` records (the slots of uk/structured.yaml).
+  convert:
+    plain: ["Escribe esto como {format}.", "Convierte {source} en {format}.", "Haz con esto {format}.", "Reescribe estos datos como {format}."]
+    with_style: ["Escribe esto como {format}: {style}.", "Convierte {source} en {format}: {style}."]
+    with_columns: ["Haz con esto {format} con los nombres {columns}.", "Reescribe esto como {format}; los nombres de los campos: {columns}."]
+    this: {md_table: esta tabla, md_list: esta lista, md_numbered: esta lista, md_headings: este texto, csv: este CSV, tsv: este TSV, json: este JSON, yaml: este YAML, kv: estos registros, fixed: esta tabla, html_table: esta tabla, html_list: esta lista}
+    styles:
+      json: {pretty: con una sangría de dos espacios, one_line: todo en una línea}
+      csv: {semicolon: punto y coma como separador}
+      md_list: {star: asteriscos en lugar de guiones}
+      md_numbered: {paren: números con paréntesis}
+      html_list: {ol: una lista numerada}
+      md_table: {aligned: "las columnas alineadas, los números a la derecha"}
+      fixed: {right: los números a la derecha}

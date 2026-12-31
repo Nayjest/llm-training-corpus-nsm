@@ -286,3 +286,17 @@
         equal: ["Zostaw tylko rekordy, w których w polu „{column}” jest „{value}”.", "Usuń wszystkie rekordy oprócz tych z „{value}” w „{column}”."]
         more: ["Zostaw tylko rekordy, w których liczba w „{column}” jest większa niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub mniej."]
         less: ["Zostaw tylko rekordy, w których liczba w „{column}” jest mniejsza niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub więcej."]
+  # The requests of the `convert` records (the slots of uk/structured.yaml).
+  convert:
+    plain: ["Zapisz to jako {format}.", "Przekształć {source} w {format}.", "Zrób z tego {format}.", "Przepisz te dane jako {format}."]
+    with_style: ["Zapisz to jako {format}: {style}.", "Przekształć {source} w {format}: {style}."]
+    with_columns: ["Zrób z tego {format} z nazwami {columns}.", "Przepisz to jako {format}; nazwy pól: {columns}."]
+    this: {md_table: tę tabelę, md_list: tę listę, md_numbered: tę listę, md_headings: ten tekst, csv: ten CSV, tsv: ten TSV, json: ten JSON, yaml: ten YAML, kv: te rekordy, fixed: tę tabelę, html_table: tę tabelę, html_list: tę listę}
+    styles:
+      json: {pretty: z wcięciem na dwie spacje, one_line: wszystko w jednym wierszu}
+      csv: {semicolon: średnik jako separator}
+      md_list: {star: gwiazdki zamiast myślników}
+      md_numbered: {paren: numery z nawiasem}
+      html_list: {ol: listę numerowaną}
+      md_table: {aligned: "kolumny wyrównane, liczby do prawej"}
+      fixed: {right: liczby do prawej}
