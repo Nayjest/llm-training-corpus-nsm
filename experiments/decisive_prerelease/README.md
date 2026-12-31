@@ -2,24 +2,26 @@
 
 A check, not a study. It trains the release recipe once at each size, seed 0, with every
 training change of the decisive-words pilot (#570) on together. It sets each run against
-the release's own run at the same size and seed. It says whether the changes move the main models enough to see on one
-seed, and in which direction, before they go into a release.
+the release's own run at the same size and seed. It says whether the changes move the
+main models enough to see on one seed, and in which direction, before they go into a
+release.
 
 ## What is trained
 
-**The control** is the release that is being trained now, not a run of this launch:
-- `qwen3-{s,m,l}-c-e10` at seed 0, datasets 0.35.0, decoder `vg2.1`;
-- ten text epochs with the early learning-rate boost, the full book pass, rotated access,
-  instructions, contrast families, then the chat phase.
+**The control** is the release itself, not a run of this launch:
+- launch `2026-12-31_110852`, tag `full035`;
+- `training/configs/qwen3-{s,m,l}-c-e10.toml` at seed 0, with no training overrides;
+- datasets 0.35.0, decoder vg2.1, the tokenizer `bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits`;
+- from `f68406de` (#569), which comes before #567 made dependency families train by default.
 
-**The arms**, `qwen3-{s,m,l}-c-e10-decisive`, are those configs with three keys more and nothing
-else changed:
+**The arms**, `qwen3-{s,m,l}-c-e10-decisive`, are those configs with three keys more and
+nothing else changed:
 
 | key | what it does |
 |---|---|
-| `[data] whole = true` | **TOK**: the decisive words the marks point at kept whole, at the same 8,192 tokens |
-| `[data] pretend_per = 8` | **MORE**: pretend's one-word contrasts, 8 false values a fact instead of 2 |
-| `[targets] decision_weight = <λ>` | **DW**: the decision token of each contrast answer weighted λ times, for the whole run |
+| `[data] whole = true` | **TOK**: the 521 decisive words the marks point at kept whole, at the same 8,192 tokens. The release's tokenizer splits 386 of them; this one splits none. |
+| `[data] pretend_per = 8` | **MORE**: pretend's one-word contrasts, 8 false values a fact instead of 2: 620 records more in each of the four languages with pretend's grammar |
+| `[targets] decision_weight = 48` | **DW**: the decision token of each contrast answer weighted 48 times, for the whole run |
 
 - **λ = 48, by the gradient-share rule.** D96 (λ 96 on 0.30.0's four-fold pool) kept the
   clip to 4% of steps, with the decision tokens at 1.8% of the loss. λ is scaled so they
@@ -37,51 +39,68 @@ else changed:
   the release's own train split, as the release does. It reads the marks from the
   one-fold pool `d0.35.0-x1`, which holds that split first; `pool = 1` itself would add
   about 1% more stories. MORE's extra records are the only records added.
-- **Nothing else changes.** Marks, deterministic kernels, the composition probe and
-  pre-registration change no model. Determinism stays off, as in the release.
-- **Base commit:** main at `eb6d014c` (#567, 11:18 on 31 December), with the code of
-  #511 (marks), #558 (determinism), #559 (probe), #561 (pre-registration) and #570 (the
-  pilot) merged in. #567 makes dependency families train by default, so the release must have the same
-  generation and training code. **Before the launch:** take the release's `git.commit`
-  from its `run.json` and check that `git diff <it> eb6d014c -- nsm training datasets`
-  is empty. Otherwise build this branch again on that commit.
+- **The same code otherwise.** The branch is the release's commit `f68406de`, with the
+  code of the following merged in:
+  - #511 (marks);
+  - #558 (determinism);
+  - #559 (the probe);
+  - #561 (pre-registration);
+  - #570 (the pilot).
+
+  With the three keys off, they change no model; the probe only adds an evaluation set.
+  Determinism stays off, as in the release.
+- **The same launch.** [`launch.yml`](launch.yml) is the release's own
+  `training/cloud-full035.yml`, with the arms' configs and the tag `pre035`. Only two
+  settings differ:
+  - its budget is $1.50, against the release's $1.00 (below);
+  - its dashboard port is 8837, since the release's watcher serves 8836.
 
 ## The reading rule
 
-Written before the launch. Every difference is **this run − the release's run**, at the
-same size and seed 0.
+Written before the launch. [`compare.py`](compare.py) applies it. Every difference is
+**this run − the release's run**, at the same size and seed 0.
 
-**Per size:**
-- the bench 7.0.0 total (2,818 checks), in the chat template;
-- the bench by skill (72 skills);
-- valid and probe, exact answers, chat layout.
+**Before any number,** `compare.py` checks that the two runs' configs differ only in
+`whole`, `pretend_per`, `[targets]`, the name and the tag.
+
+**What is compared, per size:**
+- **The bench total.** Bench 6.0.0's 2,098 checks in the chat template, greedy
+  (`python -m training.bench <run> --chat` on each of the six runs, at this branch or at
+  `f68406de`: the same bench).
+- **The bench by skill.**
+- **The final valid and probe accuracy** (`result` in `run.json`).
+
+**What is reported, not compared:** the composition probe, which the release's code does
+not run.
 
 **The noise bound.** Two seeds of one recipe differ by about √2·sd. A difference inside
-±2·√2·sd is counted as **no detectable change**; one outside it, as a change in that
+±2·√2·sd counts as **no detectable change**; one outside it, as a change in that
 direction.
-- The sds are the three-seed spreads of the release recipe at 0.26.0
+- The sds are the recipe's three-seed spreads at each size
   (`experiments/confirm_sat/results/*-base`).
-- The bench sds there were on 977 checks. On bench 7.0.0's 2,818 they are scaled by
-  √(2818 / 977) = 1.70, as sampling noise grows.
+- The bench's sd was measured on 977 checks. It is scaled to 2,098 by √(2098 / 977) =
+  1.47, as sampling noise grows.
+- The equal-weight mean of the three sizes gets the bound of a mean of three.
 
-| size | bench sd (977 checks) | scaled to 2,818 | bound on the bench total | valid sd | bound on valid | probe sd | bound on probe |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| S | 9.5 | 16.1 | ±46 | 0.08 | ±0.23 | 0.12 | ±0.35 |
-| M | 21.7 | 36.9 | ±104 | 0.74 | ±2.09 | 1.05 | ±2.96 |
-| L | 14.6 | 24.8 | ±70 | 0.50 | ±1.42 | 0.24 | ±0.68 |
+| | bench sd (977 → 2,098) | bound on the bench total | bound on valid | bound on probe |
+|---|---:|---:|---:|---:|
+| S | 9.5 → 14.0 | ±40 | ±0.23 pp | ±0.35 pp |
+| M | 21.7 → 31.7 | ±90 | ±2.09 pp | ±2.96 pp |
+| L | 14.6 → 21.5 | ±61 | ±1.42 pp | ±0.68 pp |
+| mean of the three | 13.6 | ±38 | | |
 
-**A skill** is reported with its difference, and is flagged only when both are true:
-- it moves by more than 2·√(2·p·(1 − p)·n), the binomial bound for a skill of n checks
-  at the release's share p;
+**A skill** is reported with its difference at each size. It is flagged only when both
+are true:
+- it moves by more than 2·√(2·p·(1 − p)·n) at every size, the binomial bound for a skill
+  of n checks at the release's share p;
 - it moves the same way at all three sizes.
 
-**Agreement across sizes:**
-- whether the total's sign, and valid's and probe's, is the same at S, M and L;
-- a change that shows at one size only is reported as that, not as a finding.
+**Across sizes:** whether the sign of the total is the same at S, M and L. A change that
+shows at one size only is reported as that, not as a finding.
 
 **What it can say:**
 - "no detectable change" at every size;
-- "a change at S/M/L, the same way at all three";
+- "a change at S, M and L, the same way at all three";
 - "mixed".
 
 One seed cannot say more. A change outside the bound at all three sizes is worth a
@@ -92,22 +111,29 @@ seeded study before the changes go into a release.
 The owner launches it. The smoke goes first.
 
 ```bash
-python -m training.cloud up experiments/decisive_prerelease/smoke.yml     # one machine, three smoke runs, cap $0.60
-python -m training.cloud up experiments/decisive_prerelease/launch.yml    # three machines, one a size, cap $3
+python -m training.cloud up experiments/decisive_prerelease/smoke.yml     # one machine, three smoke runs, cap $0.40
+python -m training.cloud up experiments/decisive_prerelease/launch.yml    # three machines, one a size, cap $1.50
+python -m training.bench <run id> --chat                                  # each of the six runs, when home
+python -m experiments.decisive_prerelease.compare <the release's training/runs> training/runs
 ```
 
+Launch from a checkout with `training/pools/d0.35.0-x1` and its marks and codes drawn.
+Otherwise the packer draws them at home first, in about 25 minutes.
+
 **The smoke must show, for each size:**
-- the run reads the `-whole` tokenizer, the release's train split (no pool in `run.json`) and the marks of `d0.35.0-x1`;
-- `targets:` prints placed decision tokens, the extra pretend records among them;
-- the train rows log `decision_share`;
-- the chat phase runs and logs it too;
-- `summary.json` has `composition` and `bench_chat`;
-- `record.json` and the final weights come home.
+- the run reads `bpe8k-de-en-es-fr-pl-uk-whole-d0.35.0-chat-digits`;
+- it trains on the release's train split (no `pool` in `run.json`) and reads the marks
+  of `d0.35.0-x1`;
+- `targets:` prints placed decision tokens, `pretend:text` and `pretend:world` among
+  them, none left out;
+- the train rows of both phases log `decision_share`;
+- `summary.json` has `composition`;
+- the run and its final weights come home.
 
 **The launch:**
 - 3 runs: S, M and L, seed 0, one GPU each (an RTX 3090, 3090 Ti or 4090).
-- About 1, 1.4 and 2 hours: training, the chat phase and the bench.
-- About $1.5; capped at $3, `max_hours` 4.
-
-`run.py` trains one size, resuming a lost run, benches it in the chat template, and
-brings home the run folder and its final weights for later benches.
+- The release study timed the text and chat phases of this recipe at 23, 36 and 62
+  minutes on RTX 3090s. With preparation, evaluation, boot and pulls a machine needs
+  about 1, 1.2 and 1.7 hours.
+- That is about $1.1 at `max_price` 0.31. The decision weight's loss adds a little, so
+  the cap is $1.50; `max_hours` 3 caps each machine.
