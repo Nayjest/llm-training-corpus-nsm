@@ -1,9 +1,9 @@
-# Scaling study, round 1 (docs/proposals/scaling.md §5): qwen3-s-c-e10 with three times the weight decay.
+# Scaling study, round 1 (docs/proposals/scaling.md §5): s-c-e10 with three times the weight decay.
 # `periodic` plans every ten epochs of the release as the ten-epoch run plans them (the
 # early boost, the contrast chats, the chat phase's length), so at 10 epochs this is
-# qwen3-s-c-e10 itself and longer runs share its first epochs. The launch file sets
+# s-c-e10 itself and longer runs share its first epochs. The launch file sets
 # the epochs and a tag (cloud-scaling.yml).
-name = "qwen3-s-c-scale-wd3"
+name = "s-c-scale-wd3"
 
 [model]
 arch = "value_gated"

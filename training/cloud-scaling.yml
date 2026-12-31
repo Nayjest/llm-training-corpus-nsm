@@ -6,21 +6,21 @@
 #
 # Every config run asks the bench on its machine (`bench: true`) before it is done, so
 # its results come home whole. The `-scale` configs are the ten-epoch recipes with
-# `periodic`: at 10 epochs they are those recipes; `qwen3-s-c-e10` seed 0 checks that.
+# `periodic`: at 10 epochs they are those recipes; `s-c-e10` seed 0 checks that.
 runs:
-  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [0], bench: true}
-  - {config: training/configs/qwen3-s-c-scale.toml, seeds: [0, 1, 2], epochs: 10, tag: e10, bench: true}
-  - {config: training/configs/qwen3-s-c-scale.toml, seeds: [0, 1, 2], epochs: 20, tag: e20, bench: true}
-  - {config: training/configs/qwen3-s-c-scale.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
-  - {config: training/configs/qwen3-m-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
-  - {config: training/configs/qwen3-m-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
-  - {config: training/configs/qwen3-l-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
-  - {config: training/configs/qwen3-l-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
-  - {config: training/configs/qwen3-s-c-scale-wd3.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
+  - {config: training/configs/s-c-e10.toml, seeds: [0], bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1, 2], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1, 2], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
+  - {config: training/configs/experiments/scaling/m-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/m-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/l-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/l-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale-wd3.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
   # the fresh pool's two runs are cloud-scaling-pool.yml: its 0.8 GB goes only to their machines
   - command: >-
-      python -m training.timing training/configs/qwen3-s-c-e10.toml training/configs/qwen3-m-c-e10.toml
-      training/configs/qwen3-l-c-e10.toml --batches 32,64,128 --warm 100 --steps 300
+      python -m training.timing training/configs/s-c-e10.toml training/configs/m-c-e10.toml
+      training/configs/l-c-e10.toml --batches 32,64,128 --warm 100 --steps 300
       --out training/timing/results
     name: timing
     results: training/timing/results

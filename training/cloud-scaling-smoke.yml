@@ -4,10 +4,10 @@
 # `periodic` with the bench asked on the machine, the fresh pool's access rotation, and
 # the timing command. About 15 minutes and $0.10.
 runs:
-  - {config: training/configs/qwen3-s-c-scale.toml, smoke: true, tag: smoke, bench: true}
-  - {config: training/configs/qwen3-s-c-scale-pool4.toml, smoke: true, tag: smoke, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, smoke: true, tag: smoke, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale-pool4.toml, smoke: true, tag: smoke, bench: true}
   - command: >-
-      python -m training.timing training/configs/qwen3-s-c-e10.toml training/configs/qwen3-l-c-e10.toml
+      python -m training.timing training/configs/s-c-e10.toml training/configs/l-c-e10.toml
       --batches 32,128 --warm 20 --steps 20 --out training/timing/smoke
     name: timing-smoke
     results: training/timing/smoke

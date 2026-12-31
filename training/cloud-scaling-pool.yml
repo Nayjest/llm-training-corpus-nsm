@@ -3,7 +3,7 @@
 #   python -m training.cloud up training/cloud-scaling-pool.yml --detach --no-dashboard
 runs:
   # 10 epochs of the pool: 40 of the release in characters (a pool epoch holds 4.01 of them)
-  - {config: training/configs/qwen3-s-c-scale-pool4.toml, seeds: [0, 1], epochs: 10, tag: p40, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale-pool4.toml, seeds: [0, 1], epochs: 10, tag: p40, bench: true}
 
 machines: 2
 gpus:
