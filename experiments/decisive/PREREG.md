@@ -1,3 +1,4 @@
+sha256 of every line after this one: 63a8648aca4a8293b89b29e16f74de1e17894eb54fe52d612191d2c058d44304 · written 2026-12-31 04:06+01:00, before any run of this launch
 # The decisive-words pilot: whole carriers and more one-word contrasts
 
 Fixed before any run of this launch. It runs only once the owner has approved it,
@@ -106,10 +107,28 @@ two keys:
 
 ## Code
 
-The base is commit `<base>` of `claude/decisive-pilot`. It stacks #511 (the marks),
+The base is commit `c08e0a0e0e40` of `claude/decisive-pilot`. It stacks #511 (the marks),
 #558 (deterministic runs), #559 (the composition probe) and #561 (this
 pre-registration's tool). The sha256 prefixes:
-- `<files and hashes>`
+- `nsm/core/pretend.py` 6001eed1ad97
+- `nsm/core/corpus.py` 0745f5df2d4e
+- `nsm/core/names.py` ff13831037ab
+- `training/train.py` fd3d0111d606
+- `training/tokenizer.py` f480fb293b77
+- `training/composition.py` bd812db5ae28
+- `training/data.py` c7a42d87e1bc
+- `training/cloud/ship.py` 98956919611a
+- `training/cloud/config.py` e9b3b7660d12
+- `training/cloud/__main__.py` 72c33766caeb
+- `training/configs/qwen3-s-c-fast-x3-det.toml` 6cbf5c2ff089
+- `training/configs/qwen3-s-c-fast-x3-det-whole.toml` f9885cd5a85b
+- `training/configs/qwen3-s-c-fast-x3-det-more8.toml` 6dae7337dae7
+- `experiments/prereg.py` c87780e9b344
+- `experiments/decisive/run.py` c4da97db4729
+- `experiments/decisive/analyze.py` f88a64c98edb
+- `experiments/decisive/launch.yml` 3b558c3454ae
+- tokenizer `bpe8k-de-en-es-fr-pl-uk-d0.34.0-chat-digits`: tokenizer.json dbf85adc0fc9
+- tokenizer `bpe8k-de-en-es-fr-pl-uk-whole-d0.34.0-chat-digits`: tokenizer.json c7f7534f5cd6
 
 ## Before the runs
 
