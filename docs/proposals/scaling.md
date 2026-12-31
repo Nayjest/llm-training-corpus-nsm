@@ -287,6 +287,27 @@ and be checked against the release.
     within 2 points of 44.5% (its size steps miss by 1.7 blind).
   - **Price.** About $0.90 (two machines for about two hours and ten
     minutes), plus an XL config.
+- **Above XL: 2XL and 3XL**, the owner's request of 2026-12-31. Both
+  train at 10 epochs, one seed each, with the bench, on the latest
+  decoder (`vg3.1`, whose tokenizer keeps the decisive words whole) and
+  datasets 0.36.0.
+  - **Runs.** They use [`2xl-c-e10`](../../training/configs/experiments/scaling/2xl-c-e10.toml)
+    and [`3xl-c-e10`](../../training/configs/experiments/scaling/3xl-c-e10.toml).
+    S of the same recipe, trained beside them, gives the law its level
+    for `vg3.1`.
+  - **Memory.** 3XL ran out of memory at batch 32 on an RTX 3090, so it
+    trains with `micro_batch = 16`: the same step, in two passes
+    ([training/README.md](../../training/README.md#micro-batches)).
+  - **The calibration run.** S scored 68.13 valid and 54.26 probe at the
+    end of its main phase, 506M tokens. That is 0.7 and 0.85 points
+    below `vg3`'s S on 0.36.0.
+  - **Prediction, written from that S run before 2XL and 3XL came
+    home.** 2XL (97.5M without the embedding) reaches 82.1 valid and
+    64.4 probe. 3XL (203.4M) reaches 84.9 valid and 67.1 probe. Both
+    read 506M tokens, 5.2 and 2.5 tokens a parameter, fewer than any run
+    in the evidence.
+  - **Rule.** As for XL: within 1.5 points of valid, the law holds to
+    203M.
 - **The learning rate per size.** It is 1e-3 at every size. Porian et
   al. (2024) warn that an untuned rate bends a size curve. If XL falls
   below the prediction, its rate is the first suspect.
