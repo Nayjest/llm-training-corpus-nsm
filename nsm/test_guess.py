@@ -17,7 +17,8 @@ from dataclasses import replace
 from nsm.core import forms, talk
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
-from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, bench, fixed, packs, patterns
+from nsm.guess import (CEILING, DRAWN, FIXED, FIXED_HELD, HELD, LEAST, Masks, bench, fixed,
+                       packs, patterns, stuck_shares)
 
 
 def story(text: str, *pairs: tuple[str, str], type: str = "story") -> dict:
@@ -40,6 +41,19 @@ class Bench(unittest.TestCase):
         lines = bench("en", records, [case])
         self.assertIn("passes 1 of 2 bench checks", lines[0])
         self.assertIn("1 have a pattern train asks", lines[0])
+
+
+class Capped(unittest.TestCase):
+
+    def test_a_pack_share_of_answers_fixed_by_its_scenarios(self):
+        masks = Masks.of(Language.load("en"))
+        records = [story("John had a ball. Mary took it.", ("Who took the ball?", "Mary."),
+                         ("Where is the ball?", "Mary has it."), type="a")]
+        found = patterns(records, masks, {"a"})
+        stuck = {key for key in found if "took" in key[1]}
+        self.assertEqual(stuck_shares(records, masks, {"a": "x"}, stuck), {"x": 0.5})
+        # a held line only ever keeps a pack above the cap
+        self.assertTrue(all(line > FIXED for line in FIXED_HELD.values()))
 
 
 class Patterns(unittest.TestCase):

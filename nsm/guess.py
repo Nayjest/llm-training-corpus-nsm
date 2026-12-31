@@ -42,6 +42,11 @@ table's first row no more than `FIRST_OVER` more often than chance would
 put it there; a cell looked up in a column is not one value in more than
 `SAME_CELL` of that column's lookups.
 
+A pack holds no more than `FIXED` of its answers in patterns the
+scenario fixes, or its own line in `FIXED_HELD` for the packs above it
+when the cap came: past it, a pack teaches its scenarios' usual answers
+more than reading.
+
 A pack is measured as a whole: the share of its answers the guesser of
 the whole corpus gets right, a talk being a pack of its own. Fails on a
 pack above `CEILING`, or above its own line in `HELD` for the packs
@@ -92,6 +97,10 @@ CEILING = 0.9       # a pack's question-only baseline, at most
 HELD = {"matter": 1.0, "life": 1.0, "physics": 1.0, "motion": 0.99, "work": 0.91,
         "holidays": 0.91}
 KNOWN_SCENES = 40   # scenes told of a scenario to find its `known` patterns
+FIXED = 0.2         # a pack's answers in patterns its scenarios fix, at most
+# measured on 0.35.0, en the highest: `matter` asks why ice froze, melted,
+# broke with one cause each; lower its line as the causes of #573 come in
+FIXED_HELD = {"matter": 0.31}
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
 YES = (0.4, 0.6)    # the share of yes among the structured records' yes-no answers
 FIRST_OVER = 0.1    # a filter's rows: the first row in them no more often than chance and this
@@ -244,6 +253,20 @@ def patterns(records: list[dict], masks: Masks, kinds: set[str],
     return found
 
 
+def stuck_shares(records: list[dict], masks: Masks, pack_of: dict[str, str],
+                 stuck: set[tuple], knowledge: frozenset[str] = frozenset()) -> dict[str, float]:
+    """A pack → the share of its answers in a pattern of `stuck`; a
+    `known` answer is not counted."""
+    out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for record, key, _ in _asked(records, masks, set(pack_of), knowledge):
+        if key[0] == "known":
+            continue
+        row = out[pack_of.get(record["type"], "talk")]
+        row[0] += 1
+        row[1] += key in stuck
+    return {pack: k / n for pack, (n, k) in out.items()}
+
+
 def packs(records: list[dict], masks: Masks, pack_of: dict[str, str],
           found: dict[tuple, Counter],
           knowledge: frozenset[str] = frozenset()) -> dict[str, tuple[int, int]]:
@@ -328,6 +351,16 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
     for pack in over:
         lines.append(f"{code}: pack {pack} at {shares[pack]:.1%}, above its ceiling "
                      f"{HELD.get(pack, CEILING):.0%}")
+    held = stuck_shares(records, masks, {name: s.pack for name, s in library.scenarios.items()},
+                        {key for key, _ in stuck if key[0] not in DRAWN}, knowledge)
+    most = sorted(held, key=lambda pack: -held[pack])
+    lines.append("  fixed by the scenario, the most: " + ", ".join(
+        f"{pack} {held[pack]:.0%}" for pack in most[:6]))
+    above = [pack for pack in most if held[pack] > FIXED_HELD.get(pack, FIXED)]
+    for pack in above:
+        lines.append(f"{code}: pack {pack} has {held[pack]:.1%} of its answers fixed by its "
+                     f"scenarios, above {FIXED_HELD.get(pack, FIXED):.0%}")
+    over += above
     for (kind, pattern), answers in (stuck if show_all else failing):
         n = sum(answers.values())
         top, k = answers.most_common(1)[0]
@@ -469,7 +502,8 @@ def main() -> None:
     if failed:
         raise SystemExit(f"{failed} question patterns with a drawn answer are fixed "
                          f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), packs above "
-                         f"their ceiling, or structured rules broken")
+                         f"their ceiling or their cap of fixed answers, or structured "
+                         f"rules broken")
 
 
 if __name__ == "__main__":
