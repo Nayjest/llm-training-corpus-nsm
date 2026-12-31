@@ -836,3 +836,21 @@ class TestRegistered(unittest.TestCase):
     def test_a_missing_plan_stops_it(self):
         from training.cloud.__main__ import registered
         self.assertFalse(registered({"prereg": "experiments/no-such/PREREG.md"})[0])
+
+
+class TestCommandConfigs(unittest.TestCase):
+    """A command run may name the configs it trains (`configs:`), so the launcher makes
+    their tokenizers and pools at home."""
+
+    def test_they_are_kept(self):
+        run = cloud_config.command_run({"name": "x", "command": "python -m y",
+                                        "configs": ["training/configs/qwen3-s-c-fast-x3-det.toml"]})
+        self.assertEqual(run["configs"], ["training/configs/qwen3-s-c-fast-x3-det.toml"])
+
+    def test_a_run_without_them_has_none(self):
+        self.assertNotIn("configs", cloud_config.command_run({"name": "x", "command": "python -m y"}))
+
+    def test_they_must_be_a_list_of_configs(self):
+        for bad in ("training/configs/a.toml", ["training/configs/a.yml"], [3]):
+            with self.assertRaises(SystemExit):
+                cloud_config.command_run({"name": "x", "command": "python -m y", "configs": bad})

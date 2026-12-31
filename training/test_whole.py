@@ -26,10 +26,12 @@ class TestWhole(unittest.TestCase):
 
     def test_split_words_are_those_of_more_than_one_token(self):
         tok = tokenizer.load("bpe8k-d0.23.0-chat-digits")
-        words = ["і", "Буенос-Айрес"]
-        split = tokenizer.split_words(tok, words)
-        self.assertIn("Буенос-Айрес", split)
-        self.assertNotIn("і", split)
+        self.assertEqual(tokenizer.split_words(tok, ["і"]), [])
+        # a hyphen always parts a word: it is whole when each part is one token
+        parts = [text for text, _ in tok.pre_tokenizer.pre_tokenize_str(" Буенос-Айрес")]
+        self.assertEqual(len(parts), 3)
+        self.assertEqual(tokenizer.pieces_split(tok, "Буенос-Айрес") > 0,
+                         any(len(tok.model.tokenize(p)) > 1 for p in parts))
 
 
 if __name__ == "__main__":

@@ -34,9 +34,9 @@ def count(tok, langs=LANGS) -> dict:
         words: dict[str, dict[str, int]] = collections.defaultdict(dict)
 
         def seen(kind: str, word: str) -> None:
-            n = words[kind].setdefault(word, len(tok.encode(" " + word, add_special_tokens=False).ids))
+            n = words[kind].setdefault(word, tokenizer.pieces_split(tok, word))
             counts[kind]["occurrences"] += 1
-            counts[kind]["split"] += n > 1
+            counts[kind]["split"] += n > 0
 
         for item in items:
             answers = [line[2:] for line in item.text.split("\n") if line.startswith("< ")]
@@ -49,8 +49,8 @@ def count(tok, langs=LANGS) -> dict:
                     if w:
                         seen("decisions", w)
         found[lang] = {kind: {"occurrences": c["occurrences"], "split_occurrences": c["split"],
-                              "words": len(words[kind]), "split_words": sum(v > 1 for v in words[kind].values()),
-                              "split_examples": sorted((w for w, v in words[kind].items() if v > 1),
+                              "words": len(words[kind]), "split_words": sum(v > 0 for v in words[kind].values()),
+                              "split_examples": sorted((w for w, v in words[kind].items() if v > 0),
                                                        key=lambda w: -words[kind][w])[:8]}
                        for kind, c in counts.items()}
     return found

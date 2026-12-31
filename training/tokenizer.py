@@ -148,9 +148,19 @@ def decisive_words(langs=LANGS) -> list[str]:
     return sorted(found)
 
 
+def pieces_split(tok: Tokenizer, word: str) -> int:
+    """How many of a word's pieces, as it stands after a space, a tokenizer gives more than
+    one token. A piece is what the pre-tokenizer keeps together: it always parts a word at a
+    hyphen or an apostrophe (Буенос-Айрес, в'єтнамською), and no merge crosses that, so a
+    word is whole when each of its pieces is one token."""
+    text = " " + word
+    return sum(len(tok.encode(text[a:b], add_special_tokens=False).ids) > 1
+               for _, (a, b) in tok.pre_tokenizer.pre_tokenize_str(text))
+
+
 def split_words(tok: Tokenizer, words: list[str]) -> list[str]:
-    """The words a tokenizer gives more than one token, as each stands after a space."""
-    return [w for w in words if len(tok.encode(" " + w, add_special_tokens=False).ids) > 1]
+    """The words a tokenizer splits inside a piece (`pieces_split`)."""
+    return [w for w in words if pieces_split(tok, w)]
 
 
 def save(tok: Tokenizer, name: str, note: dict) -> str:

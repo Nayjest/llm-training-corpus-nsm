@@ -46,10 +46,9 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     book_files = set()
     pools = set()
     access = set()
-    for run in runs:
-        if run.get("command"):
-            continue
-        cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
+    # a config run's config, and the configs a command run names that it trains
+    for run, path in [(r, c) for r in runs for c in (r.get("configs", []) if r.get("command") else [r["config"]])]:
+        cfg = tomllib.loads((REPO / path).read_text(encoding="utf-8"))
         tokenizer.for_config(cfg, version)
         if "book_min_passes" in run:
             cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]
