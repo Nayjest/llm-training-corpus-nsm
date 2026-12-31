@@ -3287,6 +3287,117 @@ question again: the day moved by the note's word, the season by the
 half the text gives, the one option the world pairs with the third
 term, what the shared feature decides, and what the things seen say.
 
+## Structured
+
+`structured` (`nsm/core/structured/`) teaches data written in twelve
+formats: a Markdown table, bullets, a numbered list and headings, CSV,
+TSV, JSON, YAML, `key: value` lines, aligned plain text, an HTML table
+and an HTML list ([the proposal](proposals/formats.md)). A record draws
+a small world, rows of facts the corpus already says (names, cities,
+things, colours, days, prices), writes it in a format and one of its
+styles, and asks of it. Every answer is computed from the rows, and
+`nsm.validate` parses the text with readers of its own
+(`nsm/structured_read.py`) and answers again.
+
+The schemas, their columns and the formats are data in
+`nsm/core/structured/schemas.yaml`; each language's words are its
+`structured.yaml`. JSON and YAML keys are always the English
+identifiers (`name`, `age`), half of CSV and TSV too, and the human
+formats name the columns in the record's language. A yes-no is `true`
+or `false` in JSON, YAML, CSV and TSV and «так» or «ні» elsewhere.
+
+The `read` family asks two to four questions of one table: a cell, a
+count, the rows that meet a condition, a sum, the most or the least, a
+yes-no about a cell. A question is one people ask of that column
+(«Де олівець?», «Хто наймолодший?») or one that names the column as
+the data does («У скількох рядках у стовпці «where» записано «на
+ліжку»?»). The data may come after a lead or without one, bare or in a
+fence, and the first question before it or after:
+
+```text
+Дані:
+thing;colour;where;owner
+чашка;чорна;на ліжку;Констанція
+олівець;зелений;на ліжку;Радим
+ключ;зелений;на ліжку;Констанція
+> Де олівець?
+< На ліжку.
+> Що лежить на ліжку?
+< Чашка, олівець і ключ.
+> У скількох рядках у стовпці «where» записано «на ліжку»?
+< Три: чашка, олівець і ключ.
+```
+
+```text
+Data:
+thing;colour;where;owner
+cup;black;on the bed;Miesha
+pencil;green;on the bed;Eldon
+key;green;on the bed;Miesha
+> Where is the pencil?
+< On the bed.
+> What is on the bed?
+< Cup, pencil and key.
+> How many rows have “on the bed” in the “where” column?
+< Three: cup, pencil and key.
+```
+
+A sum shows its steps:
+
+```text
+| Кличка | Тварина | Вік |
+|:---|:---|---:|
+| Жучок | кіт | 12 |
+| Рябко | кіт | 1 |
+| Димок | пес | 3 |
+| Вусик | кіт | 15 |
+> Яка тварина найстарша?
+< Вусик, 15.
+> Що за тварина Димок?
+< Пес.
+> Правда, що в рядку «Димок» в стовпці «Вік» стоїть «3»?
+< Так.
+> Яка сума чисел у стовпці «Вік»?
+< 31: 12 + 1 + 3 + 15 = 31.
+```
+
+```text
+Here is the data:
+## Hwa
+- Age: 58
+- Job: teacher
+- Pet: parrot
+## Dorathy
+- Age: 72
+- Job: shop assistant
+- Pet: parrot
+## Florentino
+- Age: 70
+- Job: shop assistant
+- Pet: cat
+## Dalton
+- Age: 76
+- Job: shop assistant
+- Pet: parrot
+> How old is Dorathy?
+< 72.
+> Who is the youngest?
+< Hwa, 58.
+> Which rows have a number less than 76 in the “Age” column?
+< Hwa, Dorathy and Florentino.
+> Does it say “parrot” in the “Pet” column for “Dorathy”?
+< Yes.
+```
+
+A yes-no is yes about half the time, a filter's rows are not the first
+row more often than chance, and no column's looked-up cell is one value
+in most records (`nsm.test_structured`). One record in ten shows what
+probe holds out: the schemas `plants` and `trips`, seven to nine rows
+and six columns, a task in a format train never shows it in (a sum in
+an HTML table, a filter in YAML, a count under headings), or the
+held-out names; train shows none of these. The families that answer
+with a block of data (`transform`, `convert`, `repair`) come next.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

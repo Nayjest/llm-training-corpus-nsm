@@ -121,3 +121,143 @@
     fixed: [таблицю з вирівняними стовпцями, текст із вирівняними стовпцями]
     html_table: [таблицю HTML, HTML-таблицю]
     html_list: [список HTML, HTML-список]
+  # The questions of the `read` records and the frames of their answers.
+  # A wording is [question, answer]; a third item keeps it to a row whose
+  # key is a man's (m) or a woman's (f) name. Slots: {column} the column
+  # as the data names it, {row} the row's key, {row:gen} and the like its
+  # form in a case, {value} the cell as written, {value:in} its form,
+  # {n} a number of the question, {n:rows} a count in words, {rows} the
+  # keys of the rows found, {total} and {steps} a sum. A count names the
+  # rows it found when they are three or fewer.
+  read:
+    in_column: {table: "в стовпці «{column}»", field: "в полі «{column}»"}
+    in_row: {table: "в рядку «{row}»", field: "в записі «{row}»"}
+    and: " і "
+    answers: {yes: Так., no: Ні.}
+    counts:
+      rows: [Жодного, Один, Два, Три, Чотири, П'ять, Шість, Сім, Вісім, Дев'ять]
+      people: [Ніхто, Одна людина, Двоє, Троє, Четверо, П'ятеро, Шестеро, Семеро, Восьмеро, Дев'ятеро]
+      things: [Жодної, Одна, Дві, Три, Чотири, П'ять, Шість, Сім, Вісім, Дев'ять]
+    lookup: [["Що записано {in_column} {in_row}?", "{value}."], ["Яке значення {in_column} {in_row}?", "{value}."], ["Що стоїть {in_column} {in_row}?", "{value}."]]
+    count_all: [["Скільки рядків даних тут?", "{n:rows}."], ["Скільки тут записів?", "{n:rows}."], ["Скільки всього рядків?", "{n:rows}."]]
+    count: [["В скількох рядках {in_column} записано «{value}»?", "{n:rows}: {rows}."], ["Скільки разів {in_column} трапляється «{value}»?", "{n:rows}: {rows}."]]
+    equal: [["В яких рядках {in_column} записано «{value}»?", "{rows}."], ["Де {in_column} стоїть «{value}»?", "{rows}."]]
+    more: [["В яких рядках {in_column} число більше за {n}?", "{rows}."], ["Де {in_column} більше ніж {n}?", "{rows}."]]
+    less: [["В яких рядках {in_column} число менше за {n}?", "{rows}."], ["Де {in_column} менше ніж {n}?", "{rows}."]]
+    sum: [["Яка сума чисел {in_column}?", "{total}: {steps}."], ["Скільки буде, якщо додати всі числа {in_column}?", "{total}: {steps}."]]
+    most: [["В якому рядку найбільше число {in_column}?", "{row}: {value}."], ["Де {in_column} найбільше значення?", "{row}: {value}."]]
+    least: [["В якому рядку найменше число {in_column}?", "{row}: {value}."], ["Де {in_column} найменше значення?", "{row}: {value}."]]
+    yesno: [["Чи записано {in_column} {in_row} «{value}»?", ""], ["Правда, що {in_row} {in_column} стоїть «{value}»?", ""]]
+    times: [["Скільки буде ціна, помножена на кількість, {in_row}?", "{total}: {steps}."]]
+    # the questions people ask of a schema's column
+    ask:
+      people:
+        age:
+          lookup: [["Скільки років {row:dat}?", "{value}."], ["Який вік в {row:gen}?", "{value}."]]
+          most: [["Хто найстарший?", "{row}, {value}."]]
+          least: [["Хто наймолодший?", "{row}, {value}."]]
+          sum: [["Скільки їм років разом?", "{total}: {steps}."]]
+          more: [["Хто з них старший за {n}?", "{rows}."]]
+          less: [["Хто з них молодший за {n}?", "{rows}."]]
+        city:
+          lookup: [["У якому місті живе {row}?", "{value:in}."]]
+          count: [["Скільки людей живе {value:in}?", "{n:people}: {rows}."]]
+          equal: [["Хто живе {value:in}?", "{rows}."]]
+          yesno: [["Чи живе {row} {value:in}?", ""]]
+        work:
+          lookup: [["Яка професія в {row:gen}?", "{value}."]]
+        pet:
+          lookup: [["Яка тварина в {row:gen}?", "{value}."]]
+        children:
+          lookup: [["Скільки дітей в {row:gen}?", "{value}."]]
+          sum: [["Скільки в них дітей разом?", "{total}: {steps}."]]
+      pets:
+        animal:
+          lookup: [["Що за тварина {row}?", "{value}."]]
+        age:
+          lookup: [["Скільки років тварині {row}?", "{value}."]]
+          most: [["Яка тварина найстарша?", "{row}, {value}."]]
+          least: [["Яка тварина наймолодша?", "{row}, {value}."]]
+        owner:
+          lookup: [["Хто власник тварини {row}?", "{value}."]]
+          equal: [["Які тварини в {value:gen}?", "{rows}."]]
+      shopping:
+        price:
+          lookup: [["Скільки коштує {row}?", "{value}."]]
+          more: [["Які товари дорожчі за {n}?", "{rows}."]]
+          less: [["Які товари дешевші за {n}?", "{rows}."]]
+          most: [["Що найдорожче?", "{row}, {value}."]]
+          least: [["Що найдешевше?", "{row}, {value}."]]
+        shop:
+          lookup: [["У якому магазині купити {row:obj}?", "У {value:loc}."]]
+        count:
+          times: [["Скільки коштують усі {row:pl}?", "{total}: {steps}."]]
+      things:
+        colour:
+          lookup: [["Якого кольору {row}?", "{value}."]]
+        where:
+          lookup: [["Де {row}?", "{value}."]]
+          equal: [["Що лежить {value}?", "{rows}."]]
+        owner:
+          lookup: [["Кому належить {row}?", "{value:dat}."]]
+          equal: [["Які речі в {value:gen}?", "{rows}."]]
+          count: [["Скільки речей в {value:gen}?", "{n:things}: {rows}."]]
+      scores:
+        points:
+          lookup: [["Скільки балів в {row:gen}?", "{value}."]]
+          most: [["Хто набрав найбільше балів?", "{row}, {value}."]]
+          least: [["Хто набрав найменше балів?", "{row}, {value}."]]
+          sum: [["Скільки балів в всіх разом?", "{total}: {steps}."]]
+          more: [["Хто набрав більше балів, ніж {n}?", "{rows}."]]
+        games:
+          lookup: [["Скільки ігор зіграв {row}?", "{value}.", m], ["Скільки ігор зіграла {row}?", "{value}.", f]]
+        won:
+          yes: [["Чи переміг {row}?", "", m], ["Чи перемогла {row}?", "", f]]
+      family:
+        mother:
+          lookup: [["Як звуть матір {row:gen}?", "{value}."]]
+        father:
+          lookup: [["Як звуть батька {row:gen}?", "{value}."]]
+        born:
+          lookup: [["У якому році народився {row}?", "{value}.", m], ["У якому році народилася {row}?", "{value}.", f]]
+          least: [["Хто народився найраніше?", "{row}, {value}."]]
+          most: [["Хто народився найпізніше?", "{row}, {value}."]]
+      choir:
+        city:
+          lookup: [["У якому місті співає хор {row}?", "{value:in}."]]
+        members:
+          lookup: [["Скільки учасників в хорі {row}?", "{value}."]]
+          most: [["Який хор найбільший?", "{row}, {value}."]]
+          sum: [["Скільки учасників в всіх хорах разом?", "{total}: {steps}."]]
+        since:
+          lookup: [["З якого року існує хор {row}?", "З {value} року."]]
+      trips:
+        to:
+          lookup: [["Куди поїздка з {row:gen}?", "До {value:gen}."]]
+        hours:
+          lookup: [["Скільки годин триває поїздка з {row:gen}?", "{value}."]]
+      plants:
+        height:
+          lookup: [["Яка висота рослини {row}?", "{value}."]]
+          most: [["Яка рослина найвища?", "{row}, {value}."]]
+          least: [["Яка рослина найнижча?", "{row}, {value}."]]
+        where:
+          lookup: [["Де стоїть {row}?", "{value}."]]
+      rooms:
+        lamps:
+          lookup: [["Скільки ламп в кімнаті «{row}»?", "{value}."]]
+          most: [["У якій кімнаті найбільше ламп?", "{row}, {value}."]]
+          sum: [["Скільки ламп в всіх кімнатах разом?", "{total}: {steps}."]]
+        chairs:
+          lookup: [["Скільки стільців в кімнаті «{row}»?", "{value}."]]
+          sum: [["Скільки всього стільців?", "{total}: {steps}."]]
+      shelves:
+        books:
+          lookup: [["Скільки книжок на полиці {row}?", "{value}."]]
+          most: [["На якій полиці найбільше книжок?", "На полиці {row}: {value}."]]
+          sum: [["Скільки всього книжок?", "{total}: {steps}."]]
+        cups:
+          lookup: [["Скільки чашок на полиці {row}?", "{value}."]]
+          sum: [["Скільки всього чашок?", "{total}: {steps}."]]
+        empty:
+          yes: [["Чи порожня полиця {row}?", ""]]

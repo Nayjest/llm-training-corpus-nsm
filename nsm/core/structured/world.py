@@ -28,6 +28,7 @@ PROBE_COLUMNS: int = DATA["probe_columns"]
 HELD = DATA["held"]
 NAMES = 10_000            # a person is a number below this, read modulo the language's list
 DAYS = 7
+WORDS = 8                 # the names a column of words has (a choir's) in every language
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +43,7 @@ class Column:
     zero: tuple[str, ...] = ()    # a yes-no that is yes when these columns are 0
     words: str = ""               # the part of `values` its words are in, if not its own
     adds: bool = True             # a number people add up: not a year or an hour
+    says: str = ""                # the card its name says, where the identifier is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +77,7 @@ class Format:
 def _column(c: dict) -> Column:
     return Column(c["column"], c["kind"], tuple(c.get("of", ())), c.get("from", 0), c.get("to", 0),
                   c.get("agrees", ""), c.get("gender", ""), tuple(c.get("zero", ())), c.get("words", ""),
-                  c.get("sum", True))
+                  c.get("sum", True), c.get("says", ""))
 
 
 SCHEMAS: dict[str, Schema] = {
@@ -204,7 +206,7 @@ def _keys(rng: random.Random, col: Column, rows: int) -> list:
     if col.kind == "person":
         return [(rng.choice("mf"), n) for n in rng.sample(range(NAMES), rows)]
     if col.kind == "word" and not col.of:
-        return rng.sample(range(NAMES), rows)
+        return rng.sample(range(WORDS), rows)
     return rng.sample(list(_ids(col)), rows)
 
 

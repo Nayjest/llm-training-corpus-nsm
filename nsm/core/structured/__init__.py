@@ -15,10 +15,13 @@ the formats.
 
 from __future__ import annotations
 
-from nsm.core.structured.world import FORMATS, SCHEMAS
+from nsm.core.structured.world import FORMATS, SCHEMAS, WORDS
 
 # the parts of a language's structured.yaml, and what each must name
 LEADS = ("any", "table", "list")
+READ = ("in_column", "in_row", "and", "answers", "counts", "lookup", "count_all", "count", "equal",
+        "more", "less", "sum", "most", "least", "yesno", "times")
+COUNTS = ("rows", "people", "things")       # a count in words, 0 to 9
 
 
 def problems(lang) -> list[str]:
@@ -51,10 +54,40 @@ def problems(lang) -> list[str]:
                 words = values.get(c.words or (c.id if c.kind == "word" else c.kind))
                 if words is None:
                     found.append(f"structured: values for {s.id}.{c.id} missing")
+                elif not c.of and len(words) < WORDS:
+                    found.append(f"structured: values for {s.id}.{c.id}: fewer than {WORDS}")
                 elif c.of:
                     found += [f"structured: values {s.id}.{c.id} lack «{v}»" for v in c.of
                               if v not in words]
     found += [f"structured: leads lack {k}" for k in LEADS if k not in w["leads"]]
+    read = w.get("read", {})
+    found += [f"structured: read lacks {k}" for k in READ if not read.get(k)]
+    found += [f"structured: read counts lack {k}" for k in COUNTS
+              if len(read.get("counts", {}).get(k, ())) < 10]
     found += [f"structured: formats lack {f}" for f in FORMATS if not w["formats"].get(f)]
     return found
 
+
+def iter_records(lang):
+    """Each record and its text, in a fixed order; a text said twice
+    once only. None where the language has no structured.yaml."""
+    from nsm.core.structured import read
+    if not lang.structured:
+        return
+    seen = set()
+    for r in read.made():
+        text = read.render(lang, r)
+        if text and text not in seen:
+            seen.add(text)
+            yield r, text
+
+
+def made() -> tuple:
+    """Every record, the same in every language, as the concept count
+    reads them."""
+    from nsm.core.structured import read
+    return tuple(read.made())
+
+
+def records(lang) -> list:
+    return list(iter_records(lang))

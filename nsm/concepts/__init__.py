@@ -910,6 +910,29 @@ def transfer_ids(r) -> set[str]:
     return ids | {"general", "transfer:cannot"} | ({"most"} if r.most else set())
 
 
+def structured_ids(r) -> set[str]:
+    """What a structured record says: a table of data, its rows and
+    columns; a field, in JSON and YAML; a file, where a lead may name
+    one; and what each question asks (core/structured)."""
+    from nsm.core.structured.world import SCHEMAS
+    ids = {"data_table", "row", "table_column", "data", "list"}
+    # the cards its columns' names and its values say: «Магазин», «яблуко»,
+    # «на столі»; a value that is no card («kyiv») is a name, not a word
+    schema = SCHEMAS[r.table.schema]
+    said = {s for cid in r.table.columns for s in (cid, schema.column(cid).says)}
+    said |= {part for row in r.table.rows for v in row
+             if isinstance(v, str) and not v.startswith(("org_", "name_"))     # a shop's or a pet's name
+             for part in (v, v.rsplit("_", 1)[-1])}
+    ids |= said & set(loaded().levels)
+    if r.fmt in ("json", "yaml"):
+        ids.add("data_field")
+    if r.lead >= 0:
+        ids.add("data_file")
+    asked = {"count": {"count", "ask:how_many"}, "sum": {"add", "number"}, "extreme": {"most"},
+             "filter": {"ask:which"}, "yesno": {"ask:yesno"}, "lookup": {"ask:which"}}
+    return ids.union(*(asked[a.kind] for a in r.asks))
+
+
 def known_ids(r) -> set[str]:
     """What a question with no text says: the geography fact it asks —
     offered for a yes or no, or followed up with another — or that it is
@@ -1352,4 +1375,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids, "about": about_ids,
        "conversation": conversation_ids, "translate": translate_ids, "pretend": pretend_ids, "transfer": transfer_ids,
        "application": application_ids, "vocabulary": vocabulary_ids, "access": lambda r: set(r.ids),
-        "instruct": instruct_ids}
+        "instruct": instruct_ids, "structured": structured_ids}

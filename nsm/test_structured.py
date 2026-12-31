@@ -6,6 +6,13 @@ apart and its values in range, and each format's text, read back with
 the standard library alone, gives the rows it was written from, with
 no empty line, no space at a line's end and no line that starts like
 a turn.
+
+The `read` records: each is read back by `nsm.structured_check` from its
+text alone and every answer found again; an answer broken on purpose is
+caught; and a reader who sees only the questions gains nothing (§5): a
+yes-no is yes about half the time, a filter's rows are not the first row
+more often than chance, a looked-up cell is not one value in most
+records of its column.
 """
 
 from __future__ import annotations
@@ -18,9 +25,12 @@ import re
 import unittest
 from html.parser import HTMLParser
 
+from itertools import islice
+
+from nsm import structured_check
 from nsm.core import structured, yamlio
 from nsm.core.realize import Language
-from nsm.core.structured import world, write
+from nsm.core.structured import read, world, write
 
 CODES = ("uk", "en", "de", "fr", "es", "pl")
 DRAWS = 10
@@ -243,6 +253,97 @@ class Writers(unittest.TestCase):
         lang = Language.load("uk")
         longest = max(len(text) for _, fmt, _, _, text in written(lang) if fmt in ("md_table", "csv"))
         self.assertLess(longest, world.CAP)
+
+
+SAMPLE = 150            # read records a language the checker reads in these tests
+
+
+def sample(code: str) -> list[tuple]:
+    return list(islice(structured.iter_records(Language.load(code)), SAMPLE))
+
+
+class Reads(unittest.TestCase):
+    def test_every_record_reads_back(self):
+        for code in CODES:
+            lang = Language.load(code)
+            for _, text in sample(code):
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_check.problems(lang, text), [])
+
+    def test_a_broken_answer_is_caught(self):
+        lang = Language.load("uk")
+        broken = 0
+        for _, text in sample("uk")[:60]:
+            lines = text.split("\n")
+            last = max(i for i, line in enumerate(lines) if line.startswith("< "))
+            for wrong in ("< Ні.", "< Так.", "< 7.", "< Три.", "< Тарас, 41."):
+                if lines[last] != wrong:
+                    lines[last] = wrong
+                    break
+            self.assertTrue(structured_check.problems(lang, "\n".join(lines)), text)
+            broken += 1
+        self.assertEqual(broken, 60)
+
+    def test_a_swapped_row_is_caught(self):
+        lang = Language.load("en")
+        for r, text in sample("en")[:80]:
+            if r.fmt != "csv" or len(r.table.rows) < 3 or r.fence or r.before:
+                continue
+            lines = text.split("\n")
+            start = 1 if not lines[0].count(",") else 0
+            first, second = start + 1, start + 2
+            lines[first], lines[second] = lines[second], lines[first]
+            changed = "\n".join(lines)
+            if structured_check.problems(lang, changed):
+                return
+        self.fail("no swapped row was caught")
+
+    def test_the_cap_and_the_tags(self):
+        for r, text in sample("uk"):
+            self.assertLessEqual(len(text), world.CAP)
+            self.assertIn("structured:read", r.tags)
+            self.assertEqual("structured:held" in r.tags, bool(r.held))
+
+    def test_train_shows_no_held_combination(self):
+        for r in read.made():
+            if r.held:
+                continue
+            self.assertFalse(world.SCHEMAS[r.table.schema].held)
+            self.assertLessEqual(len(r.table.rows), world.ROWS[1])
+            self.assertFalse(r.table.held_names)
+            self.assertFalse(any((a.kind, r.fmt) in read.CELLS for a in r.asks))
+
+    def test_every_kind_and_format_comes(self):
+        made = read.made()
+        self.assertEqual({a.kind for r in made for a in r.asks}, set(read.tasks.READ))
+        self.assertEqual({r.fmt for r in made}, set(world.FORMATS))
+        self.assertEqual({r.held for r in made} - {""}, set(read.GROUPS))
+
+
+class Guess(unittest.TestCase):
+    """What a reader could answer from the question alone."""
+
+    def test_yes_and_no_come_about_as_often(self):
+        answers = [read.tasks.truth(r.table, a) for r in read.made() for a in r.asks if a.kind == "yesno"]
+        self.assertGreater(len(answers), 200)
+        self.assertLess(abs(sum(answers) / len(answers) - 0.5), 0.1)
+
+    def test_a_filter_does_not_find_the_first_row_most_often(self):
+        firsts = [read.tasks.found(r.table, a)[:1] == [0] for r in read.made() for a in r.asks
+                  if a.kind == "filter"]
+        self.assertLess(sum(firsts) / len(firsts), 0.6)
+
+    def test_a_lookup_is_not_one_value_in_most_records(self):
+        by_column: dict[tuple, list] = {}
+        for r in read.made():
+            for a in r.asks:
+                if a.kind == "lookup":
+                    by_column.setdefault((r.table.schema, r.table.columns[a.column]), []).append(
+                        r.table.rows[a.row][a.column])
+        for key, values in by_column.items():
+            if len(values) >= 50:           # as nsm.guess counts a pattern (LEAST)
+                top = max(values.count(v) for v in values)
+                self.assertLess(top / len(values), 0.5, key)
 
 
 if __name__ == "__main__":
