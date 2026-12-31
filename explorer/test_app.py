@@ -294,10 +294,10 @@ class Pages(unittest.TestCase):
         self.get("/generate")
 
     def test_contrast(self):
-        from nsm.core.contrast import DOMAINS, panels
+        from nsm.core.contrast import DOMAINS, binding, panels
         from nsm.core.contrast.read import validate
         self.assertIn("/generate/contrast", self.get("/generate"))
-        for domain in (*DOMAINS, "journal", *panels.PLANS):
+        for domain in (*DOMAINS, "journal", *panels.PLANS, *binding.TASKS):
             split = "probe" if domain == panels.HELD else "valid"
             url = f"/generate/contrast?lang=uk&domain={domain}&seed=7&split={split}"
             page = client.get(url)
