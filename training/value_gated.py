@@ -144,6 +144,8 @@ class ValueGatedLayer(nn.Module):
         gate = 2 * F.linear(z, self.gate).sigmoid()
         y = y * gate.transpose(1, 2).unsqueeze(-1)
         x = x + b.out(y.transpose(1, 2).reshape(batch, length, width))
+        if b.gate_up is None:
+            return x, first_v
         packed = b.gate_up(b.ffn_norm(x))
         # One Triton grid row per token. Keep inference and nonstandard layouts on PyTorch.
         if (self.training_geglu is not None and self.training and torch.is_grad_enabled()
