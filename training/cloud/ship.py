@@ -75,13 +75,14 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         d = cfg["data"]
         for code, pin in access_pool.pins(d).items():
             access.add(access_pool.ensure(code, pin).relative_to(REPO).as_posix())
-        if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"),
+        from training import targets
+        k = targets.marks_pool(cfg) or int(d.get("pool") or 0)
+        if k:
+            pool.ensure(d["languages"], k, levels=bool(d.get("pool")) and books.get("schedule") in ("ordered", "levels"),
                         marks=bool(common.targets_config(cfg)))
             if common.targets_config(cfg):
-                from training import targets
-                targets.ensure_codes(cfg, version, int(d["pool"]))     # worked out here, read there
-            pools.add(int(d["pool"]))
+                targets.ensure_codes(cfg, version, k)     # worked out here, read there
+            pools.add(k)
     files = tracked("nsm", "training")
     files.extend(sorted(access))
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs

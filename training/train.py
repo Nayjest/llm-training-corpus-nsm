@@ -753,8 +753,10 @@ def main() -> None:
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
     wants_targets = bool(generator_targets.config(cfg))
-    if wants_targets and not k_pool:
-        raise SystemExit("[targets] reads the marks drawn with a pool: give [data] pool (1 is the release)")
+    k_marks = generator_targets.marks_pool(cfg)
+    marks_meta = None
+    if wants_targets and not k_pool:     # the release's own train, the marks of the one-fold pool
+        marks_meta = pool.ensure(langs, k_marks, marks=True)
     if k_pool:
         pool_meta = pool.ensure(langs, k_pool, levels=need_levels, marks=wants_targets)
         train_all = []
@@ -779,9 +781,9 @@ def main() -> None:
             texts = pretend.more_records(Language.load(lang), pretend_per)
             train_all += data.encode(tok, lang, "train", {t.strip("\n"): "pretend" for t in texts}, texts)
     fit = data.fitting(train_all, m["context"])
-    run_targets = generator_targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
+    run_targets = generator_targets.load(cfg, tok, pool.folder(version, k_marks), langs) if wants_targets else None
     if run_targets is not None:
-        print(f"targets: {run_targets.prepare(fit, pool.folder(version, k_pool))}", flush=True)
+        print(f"targets: {run_targets.prepare(fit, pool.folder(version, k_marks))}", flush=True)
         data.CODES = run_targets
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
@@ -957,6 +959,9 @@ def main() -> None:
                     **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
                                  "languages": {lang: pool_meta["languages"][lang] for lang in langs}}}
                        if pool_meta else {}),
+                    **({"marks": {"pool": k_marks, "sha256": {name: sha for name, sha in marks_meta["sha256"].items()
+                                                              if name.endswith("/marks.json.gz")}}}
+                       if marks_meta else {}),
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
