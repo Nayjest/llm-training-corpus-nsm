@@ -5,6 +5,16 @@ Commit c750e409 is the experiment as launched from 164ab57c. The harness is spec
 the six languages of the C-e10 S, M and L configs, seed 0. The archive has its own
 input collection hook in training/train.py and a cloud packaging hook in training/cloud/ship.py.
 
+## Outcome
+
+Use mild + EMA (vg3). The main comparison gained 22, 7 and 37 correct replies
+on S, M and L over vg2.1, a mean of 910 versus 888 out of 2,098.
+[Summary](summary.json) contains the ten candidates, diagnostics and timing
+breakdowns. Offline validation found one input group and 30 complete sets
+of responses. Regrading the shared questions at 95c8ea44 produced the same
+score for all 30 sets. The nine instance charges, including one host replaced
+at boot, added to $2.227 after shutdown.
+
 ## Decision rule
 
 Compare correct greedy answers on 2,098 bench 6.0.0 checks, weighting S, M and L

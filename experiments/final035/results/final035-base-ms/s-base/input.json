@@ -1,0 +1,4242 @@
+{
+  "configs": {
+    "s": {
+      "name": "qwen3-s-c-e10",
+      "model": {
+        "arch": "value_gated",
+        "hidden_size": 256,
+        "layers": 8,
+        "heads": 4,
+        "kv_heads": 4,
+        "head_dim": 64,
+        "ffn": 768,
+        "context": 512,
+        "rope_theta": 10000.0,
+        "tie_embeddings": true
+      },
+      "data": {
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "pl",
+          "uk"
+        ],
+        "vocab": 8192,
+        "layouts": {
+          "chat": 0.4,
+          "corpus": 0.4,
+          "plain": 0.2
+        }
+      },
+      "train": {
+        "epochs": 10,
+        "batch": 32,
+        "lr": 0.001,
+        "early_lr_boost": 0.2,
+        "min_lr": 0.0,
+        "warmup": 200,
+        "decay": 0.2,
+        "weight_decay": 0.1,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "clip": 1.0,
+        "log_every": 20,
+        "eval_every": 2
+      },
+      "chat": {
+        "enabled": true,
+        "share": 0.05
+      }
+    },
+    "m": {
+      "name": "qwen3-m-c-e10",
+      "model": {
+        "arch": "value_gated",
+        "hidden_size": 384,
+        "layers": 8,
+        "heads": 6,
+        "kv_heads": 6,
+        "head_dim": 64,
+        "ffn": 1024,
+        "context": 512,
+        "rope_theta": 10000.0,
+        "tie_embeddings": true
+      },
+      "data": {
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "pl",
+          "uk"
+        ],
+        "vocab": 8192,
+        "layouts": {
+          "chat": 0.4,
+          "corpus": 0.4,
+          "plain": 0.2
+        }
+      },
+      "train": {
+        "epochs": 10,
+        "batch": 32,
+        "lr": 0.001,
+        "early_lr_boost": 0.2,
+        "min_lr": 0.0,
+        "warmup": 200,
+        "decay": 0.2,
+        "weight_decay": 0.1,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "clip": 1.0,
+        "log_every": 20,
+        "eval_every": 2
+      },
+      "chat": {
+        "enabled": true,
+        "share": 0.05
+      }
+    },
+    "l": {
+      "name": "qwen3-l-c-e10",
+      "model": {
+        "arch": "value_gated",
+        "hidden_size": 512,
+        "layers": 10,
+        "heads": 8,
+        "kv_heads": 8,
+        "head_dim": 64,
+        "ffn": 1408,
+        "context": 512,
+        "rope_theta": 10000.0,
+        "tie_embeddings": true
+      },
+      "data": {
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "pl",
+          "uk"
+        ],
+        "vocab": 8192,
+        "layouts": {
+          "chat": 0.4,
+          "corpus": 0.4,
+          "plain": 0.2
+        }
+      },
+      "train": {
+        "epochs": 10,
+        "batch": 32,
+        "lr": 0.001,
+        "early_lr_boost": 0.2,
+        "min_lr": 0.0,
+        "warmup": 200,
+        "decay": 0.2,
+        "weight_decay": 0.1,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "clip": 1.0,
+        "log_every": 20,
+        "eval_every": 2
+      },
+      "chat": {
+        "enabled": true,
+        "share": 0.05
+      }
+    }
+  },
+  "seed": 0,
+  "dataset": "0.35.0",
+  "counts": [
+    3340,
+    3342,
+    3340,
+    3338,
+    3340,
+    3345,
+    3344,
+    3341,
+    3337,
+    3344
+  ],
+  "eos": 0,
+  "vocab": 8192,
+  "tokenizer": {
+    "name": "bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits",
+    "kind": "byte-level BPE",
+    "vocab_size": 8192,
+    "special": [
+      "<|endoftext|>",
+      "<|system|>",
+      "<|user|>",
+      "<|assistant|>",
+      "<|end|>"
+    ],
+    "chat_template": true,
+    "digits": "split",
+    "made_from": {
+      "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat",
+      "tokenizer_sha256": "2447bc7d35119a3146d07189664f53437371ff9bb154ce022cfbdcff110a63a5",
+      "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+    },
+    "trained_on": "train",
+    "languages": [
+      "en",
+      "es",
+      "pl",
+      "uk",
+      "de",
+      "fr"
+    ],
+    "dataset": {
+      "version": "0.35.0",
+      "sha256": {
+        "de/train.txt": "233fa5b203bc95938c37960cc1757172bd3c29a46591a42f7b8bf6ae8098bf14",
+        "en/train.txt": "d9c2624f373b6adcb6dc43987ce70c4e219a45886dc23b20cd67c555a0678562",
+        "es/train.txt": "0ea4ce98e25285302c474d6d2396ff62d708cb91447c5b7c2d041d87712b44bd",
+        "fr/train.txt": "551e76e808b2d1015243a5b42aac6642b20aef9c0f1a5ce52aa50109722fd1c5",
+        "pl/train.txt": "d2fbe2118fdce894c54965fc6323fbeea5839f6f96cbf1df9dfc1bdfd249843c",
+        "uk/train.txt": "da4482912fbdb46fd1e2981c160d81fbcdc0833dfc59f97414f7ec195f312cb4"
+      }
+    },
+    "tokenizer_sha256": "5f452f2c869041ca7e90db179f4946234e8f161c248e0e9b1986772fd90b6e64"
+  },
+  "chat_steps": 1671,
+  "contrast": {
+    "mode": "padding",
+    "seed": 7919,
+    "recipe": {
+      "each": 64,
+      "journal": 32,
+      "tokens": 14000000
+    },
+    "windows": [
+      {
+        "phase": "epoch-1",
+        "drawn": 274,
+        "pending": [],
+        "cells": {
+          "de/domino": {
+            "families": 6,
+            "tokens": 9916,
+            "chats": 72,
+            "targets": 305,
+            "singles": 60
+          },
+          "en/visit": {
+            "families": 5,
+            "tokens": 8367,
+            "chats": 100,
+            "targets": 771,
+            "singles": 90
+          },
+          "en/circuit": {
+            "families": 6,
+            "tokens": 14993,
+            "chats": 132,
+            "targets": 976,
+            "singles": 120
+          },
+          "en/journal": {
+            "families": 6,
+            "tokens": 12824,
+            "chats": 98,
+            "targets": 1277,
+            "singles": 84
+          },
+          "es/space": {
+            "families": 5,
+            "tokens": 16420,
+            "chats": 140,
+            "targets": 988,
+            "singles": 120
+          },
+          "pl/logic": {
+            "families": 6,
+            "tokens": 26365,
+            "chats": 168,
+            "targets": 792,
+            "singles": 144
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 9546,
+            "chats": 120,
+            "targets": 799,
+            "singles": 108
+          },
+          "uk/space": {
+            "families": 6,
+            "tokens": 18965,
+            "chats": 168,
+            "targets": 1283,
+            "singles": 144
+          },
+          "uk/transfer": {
+            "families": 6,
+            "tokens": 16635,
+            "chats": 240,
+            "targets": 1407,
+            "singles": 204
+          },
+          "fr/space": {
+            "families": 5,
+            "tokens": 15327,
+            "chats": 140,
+            "targets": 968,
+            "singles": 120
+          },
+          "en/transfer": {
+            "families": 6,
+            "tokens": 15520,
+            "chats": 240,
+            "targets": 1342,
+            "singles": 204
+          },
+          "fr/belief": {
+            "families": 6,
+            "tokens": 46472,
+            "chats": 176,
+            "targets": 1636,
+            "singles": 152
+          },
+          "en/belief": {
+            "families": 6,
+            "tokens": 35343,
+            "chats": 176,
+            "targets": 1380,
+            "singles": 152
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18810,
+            "chats": 168,
+            "targets": 1161,
+            "singles": 144
+          },
+          "fr/logic": {
+            "families": 6,
+            "tokens": 33298,
+            "chats": 168,
+            "targets": 1240,
+            "singles": 144
+          },
+          "uk/belief": {
+            "families": 5,
+            "tokens": 34432,
+            "chats": 148,
+            "targets": 967,
+            "singles": 128
+          },
+          "de/belief": {
+            "families": 5,
+            "tokens": 34697,
+            "chats": 152,
+            "targets": 1088,
+            "singles": 132
+          },
+          "en/logic": {
+            "families": 5,
+            "tokens": 20889,
+            "chats": 140,
+            "targets": 924,
+            "singles": 120
+          },
+          "uk/domino": {
+            "families": 5,
+            "tokens": 8553,
+            "chats": 60,
+            "targets": 266,
+            "singles": 50
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 10242,
+            "chats": 120,
+            "targets": 957,
+            "singles": 108
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 16190,
+            "chats": 168,
+            "targets": 1221,
+            "singles": 144
+          },
+          "pl/domino": {
+            "families": 6,
+            "tokens": 10256,
+            "chats": 72,
+            "targets": 306,
+            "singles": 60
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 15285,
+            "chats": 132,
+            "targets": 869,
+            "singles": 120
+          },
+          "en/domino": {
+            "families": 6,
+            "tokens": 8491,
+            "chats": 72,
+            "targets": 309,
+            "singles": 60
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 15879,
+            "chats": 240,
+            "targets": 1312,
+            "singles": 204
+          },
+          "de/journal": {
+            "families": 5,
+            "tokens": 10440,
+            "chats": 84,
+            "targets": 1147,
+            "singles": 72
+          },
+          "fr/transfer": {
+            "families": 6,
+            "tokens": 17400,
+            "chats": 240,
+            "targets": 1341,
+            "singles": 204
+          },
+          "pl/circuit": {
+            "families": 6,
+            "tokens": 16755,
+            "chats": 132,
+            "targets": 912,
+            "singles": 120
+          },
+          "es/domino": {
+            "families": 5,
+            "tokens": 7737,
+            "chats": 60,
+            "targets": 253,
+            "singles": 50
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 40728,
+            "chats": 180,
+            "targets": 1185,
+            "singles": 156
+          },
+          "es/transfer": {
+            "families": 6,
+            "tokens": 16462,
+            "chats": 240,
+            "targets": 1277,
+            "singles": 204
+          },
+          "fr/journal": {
+            "families": 5,
+            "tokens": 12407,
+            "chats": 84,
+            "targets": 1309,
+            "singles": 72
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 16921,
+            "chats": 240,
+            "targets": 1362,
+            "singles": 204
+          },
+          "es/circuit": {
+            "families": 6,
+            "tokens": 17322,
+            "chats": 132,
+            "targets": 985,
+            "singles": 120
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9525,
+            "chats": 120,
+            "targets": 811,
+            "singles": 108
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 9128,
+            "chats": 120,
+            "targets": 823,
+            "singles": 108
+          },
+          "fr/domino": {
+            "families": 5,
+            "tokens": 7801,
+            "chats": 60,
+            "targets": 279,
+            "singles": 50
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 16032,
+            "chats": 168,
+            "targets": 1225,
+            "singles": 144
+          },
+          "es/logic": {
+            "families": 6,
+            "tokens": 28851,
+            "chats": 168,
+            "targets": 885,
+            "singles": 144
+          },
+          "uk/journal": {
+            "families": 6,
+            "tokens": 15165,
+            "chats": 98,
+            "targets": 1423,
+            "singles": 84
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 18818,
+            "chats": 132,
+            "targets": 1003,
+            "singles": 120
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27542,
+            "chats": 168,
+            "targets": 966,
+            "singles": 144
+          },
+          "de/visit": {
+            "families": 5,
+            "tokens": 7769,
+            "chats": 100,
+            "targets": 662,
+            "singles": 90
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 18080,
+            "chats": 132,
+            "targets": 959,
+            "singles": 120
+          },
+          "es/journal": {
+            "families": 5,
+            "tokens": 12137,
+            "chats": 84,
+            "targets": 1287,
+            "singles": 72
+          },
+          "uk/logic": {
+            "families": 6,
+            "tokens": 28125,
+            "chats": 168,
+            "targets": 865,
+            "singles": 144
+          },
+          "es/belief": {
+            "families": 6,
+            "tokens": 37126,
+            "chats": 172,
+            "targets": 1200,
+            "singles": 148
+          },
+          "pl/journal": {
+            "families": 5,
+            "tokens": 11107,
+            "chats": 84,
+            "targets": 1129,
+            "singles": 72
+          }
+        },
+        "sha256": "10fa69c89a213172010131556dd44fc3e4599dcebc710c941e07c86bc1b7520f",
+        "tokens": 877093,
+        "records": 6776,
+        "targets": 47832
+      },
+      {
+        "phase": "epoch-2",
+        "drawn": 548,
+        "pending": [
+          329
+        ],
+        "cells": {
+          "uk/domino": {
+            "families": 7,
+            "tokens": 11863,
+            "chats": 84,
+            "targets": 394,
+            "singles": 70
+          },
+          "uk/belief": {
+            "families": 7,
+            "tokens": 50975,
+            "chats": 224,
+            "targets": 1428,
+            "singles": 196
+          },
+          "en/logic": {
+            "families": 6,
+            "tokens": 24815,
+            "chats": 168,
+            "targets": 1106,
+            "singles": 144
+          },
+          "es/space": {
+            "families": 7,
+            "tokens": 21886,
+            "chats": 196,
+            "targets": 1352,
+            "singles": 168
+          },
+          "de/journal": {
+            "families": 6,
+            "tokens": 17151,
+            "chats": 112,
+            "targets": 1558,
+            "singles": 96
+          },
+          "fr/journal": {
+            "families": 7,
+            "tokens": 22385,
+            "chats": 126,
+            "targets": 2042,
+            "singles": 108
+          },
+          "de/visit": {
+            "families": 7,
+            "tokens": 10895,
+            "chats": 140,
+            "targets": 922,
+            "singles": 126
+          },
+          "fr/space": {
+            "families": 7,
+            "tokens": 20773,
+            "chats": 196,
+            "targets": 1423,
+            "singles": 168
+          },
+          "pl/journal": {
+            "families": 6,
+            "tokens": 18798,
+            "chats": 112,
+            "targets": 1696,
+            "singles": 96
+          },
+          "es/domino": {
+            "families": 6,
+            "tokens": 9247,
+            "chats": 72,
+            "targets": 290,
+            "singles": 60
+          },
+          "fr/domino": {
+            "families": 7,
+            "tokens": 10960,
+            "chats": 84,
+            "targets": 380,
+            "singles": 70
+          },
+          "de/belief": {
+            "families": 6,
+            "tokens": 42737,
+            "chats": 176,
+            "targets": 1409,
+            "singles": 152
+          },
+          "es/journal": {
+            "families": 6,
+            "tokens": 17575,
+            "chats": 112,
+            "targets": 1631,
+            "singles": 96
+          },
+          "en/visit": {
+            "families": 7,
+            "tokens": 10926,
+            "chats": 140,
+            "targets": 1019,
+            "singles": 126
+          },
+          "fr/belief": {
+            "families": 5,
+            "tokens": 35479,
+            "chats": 156,
+            "targets": 1322,
+            "singles": 136
+          },
+          "pl/transfer": {
+            "families": 5,
+            "tokens": 13867,
+            "chats": 200,
+            "targets": 1146,
+            "singles": 170
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 41418,
+            "chats": 192,
+            "targets": 1250,
+            "singles": 168
+          },
+          "es/logic": {
+            "families": 6,
+            "tokens": 28833,
+            "chats": 168,
+            "targets": 901,
+            "singles": 144
+          },
+          "uk/space": {
+            "families": 5,
+            "tokens": 15727,
+            "chats": 140,
+            "targets": 1023,
+            "singles": 120
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 8970,
+            "chats": 120,
+            "targets": 736,
+            "singles": 108
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 15634,
+            "chats": 168,
+            "targets": 1094,
+            "singles": 144
+          },
+          "fr/visit": {
+            "families": 5,
+            "tokens": 8731,
+            "chats": 100,
+            "targets": 808,
+            "singles": 90
+          },
+          "pl/circuit": {
+            "families": 5,
+            "tokens": 13007,
+            "chats": 110,
+            "targets": 742,
+            "singles": 100
+          },
+          "es/belief": {
+            "families": 5,
+            "tokens": 38045,
+            "chats": 156,
+            "targets": 1175,
+            "singles": 136
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 16322,
+            "chats": 168,
+            "targets": 1237,
+            "singles": 144
+          },
+          "fr/circuit": {
+            "families": 5,
+            "tokens": 14806,
+            "chats": 110,
+            "targets": 856,
+            "singles": 100
+          },
+          "pl/domino": {
+            "families": 6,
+            "tokens": 10192,
+            "chats": 72,
+            "targets": 296,
+            "singles": 60
+          },
+          "de/transfer": {
+            "families": 5,
+            "tokens": 13634,
+            "chats": 200,
+            "targets": 1132,
+            "singles": 170
+          },
+          "es/visit": {
+            "families": 5,
+            "tokens": 7804,
+            "chats": 100,
+            "targets": 609,
+            "singles": 90
+          },
+          "pl/space": {
+            "families": 5,
+            "tokens": 15237,
+            "chats": 140,
+            "targets": 943,
+            "singles": 120
+          },
+          "en/circuit": {
+            "families": 6,
+            "tokens": 14580,
+            "chats": 132,
+            "targets": 881,
+            "singles": 120
+          },
+          "uk/visit": {
+            "families": 5,
+            "tokens": 8475,
+            "chats": 100,
+            "targets": 719,
+            "singles": 90
+          },
+          "de/domino": {
+            "families": 5,
+            "tokens": 8564,
+            "chats": 60,
+            "targets": 282,
+            "singles": 50
+          },
+          "en/domino": {
+            "families": 5,
+            "tokens": 7328,
+            "chats": 60,
+            "targets": 264,
+            "singles": 50
+          },
+          "uk/journal": {
+            "families": 6,
+            "tokens": 18714,
+            "chats": 112,
+            "targets": 1785,
+            "singles": 96
+          },
+          "uk/logic": {
+            "families": 5,
+            "tokens": 23195,
+            "chats": 140,
+            "targets": 719,
+            "singles": 120
+          },
+          "es/transfer": {
+            "families": 5,
+            "tokens": 14003,
+            "chats": 200,
+            "targets": 1163,
+            "singles": 170
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 15276,
+            "chats": 132,
+            "targets": 971,
+            "singles": 120
+          },
+          "pl/logic": {
+            "families": 5,
+            "tokens": 21532,
+            "chats": 140,
+            "targets": 657,
+            "singles": 120
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 18378,
+            "chats": 132,
+            "targets": 1027,
+            "singles": 120
+          },
+          "fr/transfer": {
+            "families": 5,
+            "tokens": 15344,
+            "chats": 200,
+            "targets": 1163,
+            "singles": 170
+          },
+          "uk/transfer": {
+            "families": 5,
+            "tokens": 14671,
+            "chats": 200,
+            "targets": 1174,
+            "singles": 170
+          },
+          "es/circuit": {
+            "families": 5,
+            "tokens": 13764,
+            "chats": 110,
+            "targets": 749,
+            "singles": 100
+          },
+          "en/belief": {
+            "families": 5,
+            "tokens": 30698,
+            "chats": 156,
+            "targets": 1108,
+            "singles": 136
+          },
+          "en/transfer": {
+            "families": 5,
+            "tokens": 12832,
+            "chats": 200,
+            "targets": 1122,
+            "singles": 170
+          },
+          "fr/logic": {
+            "families": 6,
+            "tokens": 33488,
+            "chats": 168,
+            "targets": 1190,
+            "singles": 144
+          },
+          "de/logic": {
+            "families": 5,
+            "tokens": 22646,
+            "chats": 140,
+            "targets": 813,
+            "singles": 120
+          },
+          "en/journal": {
+            "families": 5,
+            "tokens": 14289,
+            "chats": 98,
+            "targets": 1384,
+            "singles": 84
+          }
+        },
+        "sha256": "27113fb13bf3b388ac05328cbf2e2c1fb4762fcb65937a4bfedac7dc661727ae",
+        "tokens": 896469,
+        "records": 6722,
+        "targets": 49091
+      },
+      {
+        "phase": "epoch-3",
+        "drawn": 822,
+        "pending": [
+          329,
+          718,
+          775
+        ],
+        "cells": {
+          "uk/transfer": {
+            "families": 6,
+            "tokens": 16754,
+            "chats": 240,
+            "targets": 1330,
+            "singles": 204
+          },
+          "uk/space": {
+            "families": 7,
+            "tokens": 22240,
+            "chats": 196,
+            "targets": 1502,
+            "singles": 168
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27987,
+            "chats": 168,
+            "targets": 948,
+            "singles": 144
+          },
+          "fr/belief": {
+            "families": 7,
+            "tokens": 50303,
+            "chats": 212,
+            "targets": 1894,
+            "singles": 184
+          },
+          "uk/logic": {
+            "families": 6,
+            "tokens": 27596,
+            "chats": 168,
+            "targets": 905,
+            "singles": 144
+          },
+          "es/domino": {
+            "families": 6,
+            "tokens": 9338,
+            "chats": 72,
+            "targets": 291,
+            "singles": 60
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 9298,
+            "chats": 120,
+            "targets": 746,
+            "singles": 108
+          },
+          "en/logic": {
+            "families": 6,
+            "tokens": 25237,
+            "chats": 168,
+            "targets": 1169,
+            "singles": 144
+          },
+          "pl/circuit": {
+            "families": 6,
+            "tokens": 17148,
+            "chats": 132,
+            "targets": 956,
+            "singles": 120
+          },
+          "es/circuit": {
+            "families": 6,
+            "tokens": 16929,
+            "chats": 132,
+            "targets": 913,
+            "singles": 120
+          },
+          "fr/visit": {
+            "families": 7,
+            "tokens": 11490,
+            "chats": 140,
+            "targets": 985,
+            "singles": 126
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 15284,
+            "chats": 240,
+            "targets": 1305,
+            "singles": 204
+          },
+          "de/domino": {
+            "families": 6,
+            "tokens": 10134,
+            "chats": 72,
+            "targets": 337,
+            "singles": 60
+          },
+          "es/journal": {
+            "families": 6,
+            "tokens": 15555,
+            "chats": 98,
+            "targets": 1560,
+            "singles": 84
+          },
+          "es/belief": {
+            "families": 7,
+            "tokens": 43210,
+            "chats": 204,
+            "targets": 1461,
+            "singles": 176
+          },
+          "es/transfer": {
+            "families": 6,
+            "tokens": 16559,
+            "chats": 240,
+            "targets": 1295,
+            "singles": 204
+          },
+          "en/transfer": {
+            "families": 6,
+            "tokens": 16226,
+            "chats": 240,
+            "targets": 1335,
+            "singles": 204
+          },
+          "en/belief": {
+            "families": 6,
+            "tokens": 37807,
+            "chats": 180,
+            "targets": 1420,
+            "singles": 156
+          },
+          "fr/transfer": {
+            "families": 6,
+            "tokens": 17632,
+            "chats": 240,
+            "targets": 1344,
+            "singles": 204
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9912,
+            "chats": 120,
+            "targets": 872,
+            "singles": 108
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 16938,
+            "chats": 240,
+            "targets": 1294,
+            "singles": 204
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 17430,
+            "chats": 132,
+            "targets": 867,
+            "singles": 120
+          },
+          "pl/logic": {
+            "families": 6,
+            "tokens": 25605,
+            "chats": 168,
+            "targets": 770,
+            "singles": 144
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18804,
+            "chats": 168,
+            "targets": 1202,
+            "singles": 144
+          },
+          "de/journal": {
+            "families": 6,
+            "tokens": 14338,
+            "chats": 98,
+            "targets": 1490,
+            "singles": 84
+          },
+          "en/domino": {
+            "families": 7,
+            "tokens": 10298,
+            "chats": 84,
+            "targets": 395,
+            "singles": 70
+          },
+          "de/belief": {
+            "families": 5,
+            "tokens": 38388,
+            "chats": 152,
+            "targets": 1176,
+            "singles": 132
+          },
+          "pl/journal": {
+            "families": 6,
+            "tokens": 15449,
+            "chats": 98,
+            "targets": 1473,
+            "singles": 84
+          },
+          "de/space": {
+            "families": 5,
+            "tokens": 13033,
+            "chats": 140,
+            "targets": 908,
+            "singles": 120
+          },
+          "uk/circuit": {
+            "families": 5,
+            "tokens": 14790,
+            "chats": 110,
+            "targets": 809,
+            "singles": 100
+          },
+          "uk/belief": {
+            "families": 5,
+            "tokens": 36056,
+            "chats": 144,
+            "targets": 901,
+            "singles": 124
+          },
+          "fr/space": {
+            "families": 5,
+            "tokens": 14629,
+            "chats": 140,
+            "targets": 947,
+            "singles": 120
+          },
+          "pl/belief": {
+            "families": 5,
+            "tokens": 33044,
+            "chats": 156,
+            "targets": 979,
+            "singles": 136
+          },
+          "uk/domino": {
+            "families": 6,
+            "tokens": 10038,
+            "chats": 72,
+            "targets": 319,
+            "singles": 60
+          },
+          "pl/visit": {
+            "families": 5,
+            "tokens": 7810,
+            "chats": 100,
+            "targets": 656,
+            "singles": 90
+          },
+          "pl/domino": {
+            "families": 5,
+            "tokens": 8570,
+            "chats": 60,
+            "targets": 244,
+            "singles": 50
+          },
+          "en/circuit": {
+            "families": 5,
+            "tokens": 12189,
+            "chats": 110,
+            "targets": 771,
+            "singles": 100
+          },
+          "es/logic": {
+            "families": 5,
+            "tokens": 23941,
+            "chats": 140,
+            "targets": 727,
+            "singles": 120
+          },
+          "es/space": {
+            "families": 5,
+            "tokens": 15062,
+            "chats": 140,
+            "targets": 953,
+            "singles": 120
+          },
+          "en/visit": {
+            "families": 5,
+            "tokens": 7577,
+            "chats": 100,
+            "targets": 660,
+            "singles": 90
+          },
+          "de/circuit": {
+            "families": 5,
+            "tokens": 12293,
+            "chats": 110,
+            "targets": 775,
+            "singles": 100
+          },
+          "en/space": {
+            "families": 5,
+            "tokens": 12838,
+            "chats": 140,
+            "targets": 881,
+            "singles": 120
+          },
+          "fr/domino": {
+            "families": 5,
+            "tokens": 7701,
+            "chats": 60,
+            "targets": 266,
+            "singles": 50
+          },
+          "fr/logic": {
+            "families": 5,
+            "tokens": 27985,
+            "chats": 140,
+            "targets": 958,
+            "singles": 120
+          },
+          "fr/journal": {
+            "families": 5,
+            "tokens": 14551,
+            "chats": 84,
+            "targets": 1516,
+            "singles": 72
+          },
+          "en/journal": {
+            "families": 5,
+            "tokens": 12094,
+            "chats": 84,
+            "targets": 1319,
+            "singles": 72
+          },
+          "uk/journal": {
+            "families": 4,
+            "tokens": 8083,
+            "chats": 56,
+            "targets": 661,
+            "singles": 48
+          },
+          "de/visit": {
+            "families": 5,
+            "tokens": 7946,
+            "chats": 100,
+            "targets": 685,
+            "singles": 90
+          }
+        },
+        "sha256": "fb74cb43b0ccbb213bedca7f08f3098f7c81acdbcb59baeb68b81c04476ad47c",
+        "tokens": 874119,
+        "records": 6708,
+        "targets": 47170
+      },
+      {
+        "phase": "epoch-4",
+        "drawn": 1096,
+        "pending": [
+          329,
+          775,
+          994
+        ],
+        "cells": {
+          "uk/journal": {
+            "families": 6,
+            "tokens": 22334,
+            "chats": 126,
+            "targets": 2661,
+            "singles": 108
+          },
+          "es/circuit": {
+            "families": 6,
+            "tokens": 16587,
+            "chats": 132,
+            "targets": 897,
+            "singles": 120
+          },
+          "en/journal": {
+            "families": 6,
+            "tokens": 18145,
+            "chats": 112,
+            "targets": 2323,
+            "singles": 96
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 18286,
+            "chats": 132,
+            "targets": 929,
+            "singles": 120
+          },
+          "uk/logic": {
+            "families": 6,
+            "tokens": 28290,
+            "chats": 168,
+            "targets": 868,
+            "singles": 144
+          },
+          "en/belief": {
+            "families": 5,
+            "tokens": 31173,
+            "chats": 152,
+            "targets": 1003,
+            "singles": 132
+          },
+          "de/belief": {
+            "families": 6,
+            "tokens": 44065,
+            "chats": 184,
+            "targets": 1393,
+            "singles": 160
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 14719,
+            "chats": 132,
+            "targets": 882,
+            "singles": 120
+          },
+          "uk/belief": {
+            "families": 6,
+            "tokens": 43016,
+            "chats": 180,
+            "targets": 1186,
+            "singles": 156
+          },
+          "es/journal": {
+            "families": 5,
+            "tokens": 15154,
+            "chats": 84,
+            "targets": 1754,
+            "singles": 72
+          },
+          "es/transfer": {
+            "families": 5,
+            "tokens": 13821,
+            "chats": 200,
+            "targets": 1103,
+            "singles": 170
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 15897,
+            "chats": 168,
+            "targets": 1137,
+            "singles": 144
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 44004,
+            "chats": 184,
+            "targets": 1203,
+            "singles": 160
+          },
+          "de/visit": {
+            "families": 5,
+            "tokens": 7754,
+            "chats": 100,
+            "targets": 676,
+            "singles": 90
+          },
+          "pl/domino": {
+            "families": 6,
+            "tokens": 10420,
+            "chats": 72,
+            "targets": 313,
+            "singles": 60
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 9257,
+            "chats": 120,
+            "targets": 779,
+            "singles": 108
+          },
+          "fr/space": {
+            "families": 5,
+            "tokens": 15306,
+            "chats": 140,
+            "targets": 1043,
+            "singles": 120
+          },
+          "en/circuit": {
+            "families": 6,
+            "tokens": 15204,
+            "chats": 132,
+            "targets": 963,
+            "singles": 120
+          },
+          "fr/journal": {
+            "families": 6,
+            "tokens": 20164,
+            "chats": 112,
+            "targets": 2466,
+            "singles": 96
+          },
+          "uk/transfer": {
+            "families": 5,
+            "tokens": 14619,
+            "chats": 200,
+            "targets": 1182,
+            "singles": 170
+          },
+          "pl/logic": {
+            "families": 6,
+            "tokens": 26273,
+            "chats": 168,
+            "targets": 795,
+            "singles": 144
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 10356,
+            "chats": 120,
+            "targets": 858,
+            "singles": 108
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 16033,
+            "chats": 168,
+            "targets": 1214,
+            "singles": 144
+          },
+          "fr/domino": {
+            "families": 6,
+            "tokens": 9114,
+            "chats": 72,
+            "targets": 311,
+            "singles": 60
+          },
+          "de/domino": {
+            "families": 6,
+            "tokens": 10047,
+            "chats": 72,
+            "targets": 309,
+            "singles": 60
+          },
+          "es/space": {
+            "families": 6,
+            "tokens": 18854,
+            "chats": 168,
+            "targets": 1147,
+            "singles": 144
+          },
+          "es/logic": {
+            "families": 6,
+            "tokens": 28658,
+            "chats": 168,
+            "targets": 875,
+            "singles": 144
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27155,
+            "chats": 168,
+            "targets": 951,
+            "singles": 144
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 18282,
+            "chats": 132,
+            "targets": 965,
+            "singles": 120
+          },
+          "en/logic": {
+            "families": 6,
+            "tokens": 25554,
+            "chats": 168,
+            "targets": 1143,
+            "singles": 144
+          },
+          "fr/logic": {
+            "families": 6,
+            "tokens": 32771,
+            "chats": 168,
+            "targets": 1189,
+            "singles": 144
+          },
+          "es/domino": {
+            "families": 5,
+            "tokens": 7717,
+            "chats": 60,
+            "targets": 240,
+            "singles": 50
+          },
+          "pl/circuit": {
+            "families": 6,
+            "tokens": 15939,
+            "chats": 132,
+            "targets": 872,
+            "singles": 120
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 16870,
+            "chats": 240,
+            "targets": 1303,
+            "singles": 204
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 9660,
+            "chats": 120,
+            "targets": 835,
+            "singles": 108
+          },
+          "en/transfer": {
+            "families": 6,
+            "tokens": 16205,
+            "chats": 240,
+            "targets": 1288,
+            "singles": 204
+          },
+          "de/journal": {
+            "families": 6,
+            "tokens": 20895,
+            "chats": 126,
+            "targets": 2559,
+            "singles": 108
+          },
+          "fr/transfer": {
+            "families": 5,
+            "tokens": 15171,
+            "chats": 200,
+            "targets": 1164,
+            "singles": 170
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 9483,
+            "chats": 120,
+            "targets": 712,
+            "singles": 108
+          },
+          "pl/journal": {
+            "families": 6,
+            "tokens": 19312,
+            "chats": 112,
+            "targets": 2292,
+            "singles": 96
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 15775,
+            "chats": 240,
+            "targets": 1312,
+            "singles": 204
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18821,
+            "chats": 168,
+            "targets": 1173,
+            "singles": 144
+          },
+          "fr/visit": {
+            "families": 5,
+            "tokens": 8317,
+            "chats": 100,
+            "targets": 747,
+            "singles": 90
+          },
+          "es/belief": {
+            "families": 5,
+            "tokens": 35310,
+            "chats": 148,
+            "targets": 1052,
+            "singles": 128
+          },
+          "en/domino": {
+            "families": 5,
+            "tokens": 7207,
+            "chats": 60,
+            "targets": 248,
+            "singles": 50
+          },
+          "fr/belief": {
+            "families": 5,
+            "tokens": 32905,
+            "chats": 148,
+            "targets": 1338,
+            "singles": 128
+          },
+          "uk/space": {
+            "families": 5,
+            "tokens": 15641,
+            "chats": 140,
+            "targets": 1031,
+            "singles": 120
+          },
+          "uk/domino": {
+            "families": 5,
+            "tokens": 8483,
+            "chats": 60,
+            "targets": 276,
+            "singles": 50
+          }
+        },
+        "sha256": "b01971f31373e4b6d73622bde1ecac5efbf265f0ef69aad23d24731750f2844e",
+        "tokens": 915023,
+        "records": 6816,
+        "targets": 52960
+      },
+      {
+        "phase": "epoch-5",
+        "drawn": 1370,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "uk/journal": {
+            "families": 6,
+            "tokens": 26124,
+            "chats": 140,
+            "targets": 3085,
+            "singles": 120
+          },
+          "es/journal": {
+            "families": 7,
+            "tokens": 25686,
+            "chats": 168,
+            "targets": 3073,
+            "singles": 144
+          },
+          "uk/transfer": {
+            "families": 7,
+            "tokens": 20028,
+            "chats": 280,
+            "targets": 1558,
+            "singles": 238
+          },
+          "fr/transfer": {
+            "families": 7,
+            "tokens": 21106,
+            "chats": 280,
+            "targets": 1536,
+            "singles": 238
+          },
+          "fr/space": {
+            "families": 6,
+            "tokens": 18448,
+            "chats": 168,
+            "targets": 1184,
+            "singles": 144
+          },
+          "en/belief": {
+            "families": 7,
+            "tokens": 40312,
+            "chats": 208,
+            "targets": 1576,
+            "singles": 180
+          },
+          "es/transfer": {
+            "families": 6,
+            "tokens": 16388,
+            "chats": 240,
+            "targets": 1385,
+            "singles": 204
+          },
+          "de/visit": {
+            "families": 7,
+            "tokens": 10288,
+            "chats": 140,
+            "targets": 861,
+            "singles": 126
+          },
+          "es/domino": {
+            "families": 6,
+            "tokens": 9321,
+            "chats": 72,
+            "targets": 309,
+            "singles": 60
+          },
+          "en/domino": {
+            "families": 5,
+            "tokens": 7029,
+            "chats": 60,
+            "targets": 243,
+            "singles": 50
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 9527,
+            "chats": 120,
+            "targets": 790,
+            "singles": 108
+          },
+          "en/circuit": {
+            "families": 5,
+            "tokens": 12143,
+            "chats": 110,
+            "targets": 760,
+            "singles": 100
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 15701,
+            "chats": 168,
+            "targets": 1107,
+            "singles": 144
+          },
+          "fr/domino": {
+            "families": 5,
+            "tokens": 7804,
+            "chats": 60,
+            "targets": 279,
+            "singles": 50
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 16538,
+            "chats": 240,
+            "targets": 1409,
+            "singles": 204
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9448,
+            "chats": 120,
+            "targets": 838,
+            "singles": 108
+          },
+          "en/transfer": {
+            "families": 5,
+            "tokens": 12989,
+            "chats": 200,
+            "targets": 1053,
+            "singles": 170
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27722,
+            "chats": 168,
+            "targets": 999,
+            "singles": 144
+          },
+          "pl/domino": {
+            "families": 5,
+            "tokens": 8570,
+            "chats": 60,
+            "targets": 255,
+            "singles": 50
+          },
+          "en/journal": {
+            "families": 5,
+            "tokens": 15938,
+            "chats": 112,
+            "targets": 1731,
+            "singles": 96
+          },
+          "pl/circuit": {
+            "families": 5,
+            "tokens": 13965,
+            "chats": 110,
+            "targets": 852,
+            "singles": 100
+          },
+          "uk/circuit": {
+            "families": 5,
+            "tokens": 15045,
+            "chats": 110,
+            "targets": 778,
+            "singles": 100
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 9726,
+            "chats": 120,
+            "targets": 846,
+            "singles": 108
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18954,
+            "chats": 168,
+            "targets": 1259,
+            "singles": 144
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 10132,
+            "chats": 120,
+            "targets": 836,
+            "singles": 108
+          },
+          "es/belief": {
+            "families": 5,
+            "tokens": 35851,
+            "chats": 152,
+            "targets": 1083,
+            "singles": 132
+          },
+          "uk/space": {
+            "families": 6,
+            "tokens": 18820,
+            "chats": 168,
+            "targets": 1225,
+            "singles": 144
+          },
+          "uk/belief": {
+            "families": 5,
+            "tokens": 32823,
+            "chats": 148,
+            "targets": 1100,
+            "singles": 128
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 17282,
+            "chats": 240,
+            "targets": 1417,
+            "singles": 204
+          },
+          "fr/belief": {
+            "families": 5,
+            "tokens": 37396,
+            "chats": 156,
+            "targets": 1426,
+            "singles": 136
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 37573,
+            "chats": 180,
+            "targets": 1062,
+            "singles": 156
+          },
+          "de/journal": {
+            "families": 6,
+            "tokens": 19338,
+            "chats": 126,
+            "targets": 2410,
+            "singles": 108
+          },
+          "uk/domino": {
+            "families": 6,
+            "tokens": 10220,
+            "chats": 72,
+            "targets": 330,
+            "singles": 60
+          },
+          "pl/journal": {
+            "families": 5,
+            "tokens": 17412,
+            "chats": 112,
+            "targets": 1888,
+            "singles": 96
+          },
+          "uk/logic": {
+            "families": 6,
+            "tokens": 27241,
+            "chats": 168,
+            "targets": 870,
+            "singles": 144
+          },
+          "fr/journal": {
+            "families": 5,
+            "tokens": 19697,
+            "chats": 112,
+            "targets": 2247,
+            "singles": 96
+          },
+          "es/logic": {
+            "families": 6,
+            "tokens": 28925,
+            "chats": 168,
+            "targets": 860,
+            "singles": 144
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 18001,
+            "chats": 132,
+            "targets": 959,
+            "singles": 120
+          },
+          "pl/logic": {
+            "families": 6,
+            "tokens": 26303,
+            "chats": 168,
+            "targets": 821,
+            "singles": 144
+          },
+          "es/space": {
+            "families": 5,
+            "tokens": 15522,
+            "chats": 140,
+            "targets": 934,
+            "singles": 120
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 15732,
+            "chats": 132,
+            "targets": 985,
+            "singles": 120
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 15659,
+            "chats": 168,
+            "targets": 1191,
+            "singles": 144
+          },
+          "fr/logic": {
+            "families": 5,
+            "tokens": 27417,
+            "chats": 140,
+            "targets": 1006,
+            "singles": 120
+          },
+          "es/circuit": {
+            "families": 5,
+            "tokens": 14067,
+            "chats": 110,
+            "targets": 772,
+            "singles": 100
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 9128,
+            "chats": 120,
+            "targets": 790,
+            "singles": 108
+          },
+          "de/belief": {
+            "families": 5,
+            "tokens": 36867,
+            "chats": 156,
+            "targets": 1184,
+            "singles": 136
+          },
+          "en/logic": {
+            "families": 6,
+            "tokens": 25206,
+            "chats": 168,
+            "targets": 1110,
+            "singles": 144
+          },
+          "de/domino": {
+            "families": 5,
+            "tokens": 8467,
+            "chats": 60,
+            "targets": 278,
+            "singles": 50
+          }
+        },
+        "sha256": "925665c2b12af7d7fadab69d7b42b0b8d49161e781ddb2bccc8fb0ae045686d2",
+        "tokens": 913879,
+        "records": 7038,
+        "targets": 54550
+      },
+      {
+        "phase": "epoch-6",
+        "drawn": 1645,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "fr/logic": {
+            "families": 6,
+            "tokens": 33429,
+            "chats": 168,
+            "targets": 1209,
+            "singles": 144
+          },
+          "es/space": {
+            "families": 6,
+            "tokens": 17754,
+            "chats": 168,
+            "targets": 1106,
+            "singles": 144
+          },
+          "uk/circuit": {
+            "families": 7,
+            "tokens": 22318,
+            "chats": 154,
+            "targets": 1152,
+            "singles": 140
+          },
+          "pl/domino": {
+            "families": 6,
+            "tokens": 10287,
+            "chats": 72,
+            "targets": 291,
+            "singles": 60
+          },
+          "es/belief": {
+            "families": 7,
+            "tokens": 51986,
+            "chats": 208,
+            "targets": 1548,
+            "singles": 180
+          },
+          "de/domino": {
+            "families": 6,
+            "tokens": 10089,
+            "chats": 72,
+            "targets": 318,
+            "singles": 60
+          },
+          "en/domino": {
+            "families": 6,
+            "tokens": 8660,
+            "chats": 72,
+            "targets": 309,
+            "singles": 60
+          },
+          "uk/journal": {
+            "families": 4,
+            "tokens": 11039,
+            "chats": 70,
+            "targets": 1059,
+            "singles": 60
+          },
+          "uk/belief": {
+            "families": 6,
+            "tokens": 39328,
+            "chats": 180,
+            "targets": 1284,
+            "singles": 156
+          },
+          "fr/domino": {
+            "families": 7,
+            "tokens": 10797,
+            "chats": 84,
+            "targets": 381,
+            "singles": 70
+          },
+          "fr/space": {
+            "families": 6,
+            "tokens": 17691,
+            "chats": 168,
+            "targets": 1146,
+            "singles": 144
+          },
+          "es/transfer": {
+            "families": 7,
+            "tokens": 18710,
+            "chats": 280,
+            "targets": 1574,
+            "singles": 238
+          },
+          "en/journal": {
+            "families": 4,
+            "tokens": 12493,
+            "chats": 84,
+            "targets": 1635,
+            "singles": 72
+          },
+          "es/circuit": {
+            "families": 7,
+            "tokens": 20187,
+            "chats": 154,
+            "targets": 1119,
+            "singles": 140
+          },
+          "en/circuit": {
+            "families": 7,
+            "tokens": 17324,
+            "chats": 154,
+            "targets": 1118,
+            "singles": 140
+          },
+          "es/domino": {
+            "families": 7,
+            "tokens": 11067,
+            "chats": 84,
+            "targets": 367,
+            "singles": 70
+          },
+          "pl/journal": {
+            "families": 4,
+            "tokens": 14195,
+            "chats": 84,
+            "targets": 1780,
+            "singles": 72
+          },
+          "en/transfer": {
+            "families": 6,
+            "tokens": 16838,
+            "chats": 240,
+            "targets": 1358,
+            "singles": 204
+          },
+          "de/belief": {
+            "families": 7,
+            "tokens": 47881,
+            "chats": 204,
+            "targets": 1677,
+            "singles": 176
+          },
+          "fr/belief": {
+            "families": 7,
+            "tokens": 51859,
+            "chats": 216,
+            "targets": 1908,
+            "singles": 188
+          },
+          "pl/circuit": {
+            "families": 7,
+            "tokens": 18351,
+            "chats": 154,
+            "targets": 1085,
+            "singles": 140
+          },
+          "fr/journal": {
+            "families": 4,
+            "tokens": 15343,
+            "chats": 84,
+            "targets": 1874,
+            "singles": 72
+          },
+          "pl/logic": {
+            "families": 5,
+            "tokens": 22507,
+            "chats": 140,
+            "targets": 681,
+            "singles": 120
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 15802,
+            "chats": 132,
+            "targets": 1003,
+            "singles": 120
+          },
+          "de/visit": {
+            "families": 5,
+            "tokens": 7694,
+            "chats": 100,
+            "targets": 702,
+            "singles": 90
+          },
+          "uk/transfer": {
+            "families": 5,
+            "tokens": 14346,
+            "chats": 200,
+            "targets": 1089,
+            "singles": 170
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 9730,
+            "chats": 120,
+            "targets": 906,
+            "singles": 108
+          },
+          "de/journal": {
+            "families": 3,
+            "tokens": 8101,
+            "chats": 56,
+            "targets": 836,
+            "singles": 48
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 9224,
+            "chats": 120,
+            "targets": 830,
+            "singles": 108
+          },
+          "uk/logic": {
+            "families": 5,
+            "tokens": 23614,
+            "chats": 140,
+            "targets": 750,
+            "singles": 120
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 8409,
+            "chats": 120,
+            "targets": 732,
+            "singles": 108
+          },
+          "uk/domino": {
+            "families": 6,
+            "tokens": 10118,
+            "chats": 72,
+            "targets": 329,
+            "singles": 60
+          },
+          "uk/space": {
+            "families": 5,
+            "tokens": 16051,
+            "chats": 140,
+            "targets": 1011,
+            "singles": 120
+          },
+          "es/logic": {
+            "families": 5,
+            "tokens": 24335,
+            "chats": 140,
+            "targets": 741,
+            "singles": 120
+          },
+          "en/logic": {
+            "families": 5,
+            "tokens": 21382,
+            "chats": 140,
+            "targets": 983,
+            "singles": 120
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9759,
+            "chats": 120,
+            "targets": 811,
+            "singles": 108
+          },
+          "fr/transfer": {
+            "families": 5,
+            "tokens": 14886,
+            "chats": 200,
+            "targets": 1154,
+            "singles": 170
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 16053,
+            "chats": 168,
+            "targets": 1175,
+            "singles": 144
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 17306,
+            "chats": 132,
+            "targets": 880,
+            "singles": 120
+          },
+          "en/belief": {
+            "families": 6,
+            "tokens": 36785,
+            "chats": 176,
+            "targets": 1312,
+            "singles": 152
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 16625,
+            "chats": 240,
+            "targets": 1357,
+            "singles": 204
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27078,
+            "chats": 168,
+            "targets": 981,
+            "singles": 144
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18686,
+            "chats": 168,
+            "targets": 1206,
+            "singles": 144
+          },
+          "es/visit": {
+            "families": 5,
+            "tokens": 7997,
+            "chats": 100,
+            "targets": 646,
+            "singles": 90
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 40513,
+            "chats": 188,
+            "targets": 1091,
+            "singles": 164
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 16241,
+            "chats": 240,
+            "targets": 1306,
+            "singles": 204
+          },
+          "es/journal": {
+            "families": 3,
+            "tokens": 8323,
+            "chats": 56,
+            "targets": 828,
+            "singles": 48
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 15595,
+            "chats": 168,
+            "targets": 1192,
+            "singles": 144
+          }
+        },
+        "sha256": "f2310e03e21eb783908bfc083858fb7e11f4f955b5d692c466ea831d86c24f41",
+        "tokens": 914786,
+        "records": 6898,
+        "targets": 49830
+      },
+      {
+        "phase": "epoch-7",
+        "drawn": 1920,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "fr/transfer": {
+            "families": 8,
+            "tokens": 23176,
+            "chats": 320,
+            "targets": 1758,
+            "singles": 272
+          },
+          "uk/logic": {
+            "families": 7,
+            "tokens": 32632,
+            "chats": 196,
+            "targets": 1050,
+            "singles": 168
+          },
+          "uk/space": {
+            "families": 7,
+            "tokens": 21719,
+            "chats": 196,
+            "targets": 1423,
+            "singles": 168
+          },
+          "en/logic": {
+            "families": 7,
+            "tokens": 29451,
+            "chats": 196,
+            "targets": 1289,
+            "singles": 168
+          },
+          "uk/belief": {
+            "families": 7,
+            "tokens": 47889,
+            "chats": 208,
+            "targets": 1427,
+            "singles": 180
+          },
+          "pl/domino": {
+            "families": 7,
+            "tokens": 11943,
+            "chats": 84,
+            "targets": 345,
+            "singles": 70
+          },
+          "fr/space": {
+            "families": 8,
+            "tokens": 23983,
+            "chats": 224,
+            "targets": 1575,
+            "singles": 192
+          },
+          "en/transfer": {
+            "families": 7,
+            "tokens": 17989,
+            "chats": 280,
+            "targets": 1467,
+            "singles": 238
+          },
+          "fr/logic": {
+            "families": 7,
+            "tokens": 39277,
+            "chats": 196,
+            "targets": 1464,
+            "singles": 168
+          },
+          "es/space": {
+            "families": 7,
+            "tokens": 21115,
+            "chats": 196,
+            "targets": 1271,
+            "singles": 168
+          },
+          "es/visit": {
+            "families": 7,
+            "tokens": 11605,
+            "chats": 140,
+            "targets": 971,
+            "singles": 126
+          },
+          "es/logic": {
+            "families": 7,
+            "tokens": 32787,
+            "chats": 196,
+            "targets": 984,
+            "singles": 168
+          },
+          "de/visit": {
+            "families": 8,
+            "tokens": 12431,
+            "chats": 160,
+            "targets": 1106,
+            "singles": 144
+          },
+          "de/domino": {
+            "families": 8,
+            "tokens": 13294,
+            "chats": 96,
+            "targets": 402,
+            "singles": 80
+          },
+          "pl/logic": {
+            "families": 7,
+            "tokens": 30246,
+            "chats": 196,
+            "targets": 933,
+            "singles": 168
+          },
+          "uk/transfer": {
+            "families": 7,
+            "tokens": 19798,
+            "chats": 280,
+            "targets": 1549,
+            "singles": 238
+          },
+          "en/domino": {
+            "families": 7,
+            "tokens": 10137,
+            "chats": 84,
+            "targets": 382,
+            "singles": 70
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27560,
+            "chats": 168,
+            "targets": 969,
+            "singles": 144
+          },
+          "es/circuit": {
+            "families": 6,
+            "tokens": 16640,
+            "chats": 132,
+            "targets": 864,
+            "singles": 120
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 16039,
+            "chats": 168,
+            "targets": 1186,
+            "singles": 144
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 18841,
+            "chats": 132,
+            "targets": 965,
+            "singles": 120
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 10343,
+            "chats": 120,
+            "targets": 878,
+            "singles": 108
+          },
+          "es/belief": {
+            "families": 6,
+            "tokens": 40953,
+            "chats": 172,
+            "targets": 1316,
+            "singles": 148
+          },
+          "fr/belief": {
+            "families": 7,
+            "tokens": 51691,
+            "chats": 212,
+            "targets": 1928,
+            "singles": 184
+          },
+          "fr/domino": {
+            "families": 6,
+            "tokens": 9157,
+            "chats": 72,
+            "targets": 329,
+            "singles": 60
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 17858,
+            "chats": 132,
+            "targets": 954,
+            "singles": 120
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 9149,
+            "chats": 120,
+            "targets": 753,
+            "singles": 108
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 8987,
+            "chats": 120,
+            "targets": 841,
+            "singles": 108
+          },
+          "es/domino": {
+            "families": 6,
+            "tokens": 9077,
+            "chats": 72,
+            "targets": 285,
+            "singles": 60
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 18445,
+            "chats": 168,
+            "targets": 1175,
+            "singles": 144
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 16248,
+            "chats": 168,
+            "targets": 1139,
+            "singles": 144
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 16635,
+            "chats": 240,
+            "targets": 1370,
+            "singles": 204
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 14854,
+            "chats": 132,
+            "targets": 906,
+            "singles": 120
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 9774,
+            "chats": 120,
+            "targets": 876,
+            "singles": 108
+          },
+          "pl/circuit": {
+            "families": 6,
+            "tokens": 16457,
+            "chats": 132,
+            "targets": 959,
+            "singles": 120
+          },
+          "en/belief": {
+            "families": 6,
+            "tokens": 35373,
+            "chats": 180,
+            "targets": 1290,
+            "singles": 156
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 39072,
+            "chats": 176,
+            "targets": 1134,
+            "singles": 152
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 16279,
+            "chats": 240,
+            "targets": 1340,
+            "singles": 204
+          },
+          "uk/domino": {
+            "families": 6,
+            "tokens": 10250,
+            "chats": 72,
+            "targets": 326,
+            "singles": 60
+          },
+          "en/circuit": {
+            "families": 6,
+            "tokens": 15061,
+            "chats": 132,
+            "targets": 979,
+            "singles": 120
+          },
+          "de/belief": {
+            "families": 7,
+            "tokens": 49376,
+            "chats": 212,
+            "targets": 1628,
+            "singles": 184
+          },
+          "es/transfer": {
+            "families": 6,
+            "tokens": 16538,
+            "chats": 240,
+            "targets": 1325,
+            "singles": 204
+          }
+        },
+        "sha256": "64a7d9d44cab009f0dca7f5c1bdf895183ee0ad66a7849ad4209f9e248228fb2",
+        "tokens": 910129,
+        "records": 7080,
+        "targets": 45111
+      },
+      {
+        "phase": "epoch-8",
+        "drawn": 2194,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "es/circuit": {
+            "families": 6,
+            "tokens": 16946,
+            "chats": 132,
+            "targets": 908,
+            "singles": 120
+          },
+          "en/belief": {
+            "families": 7,
+            "tokens": 44446,
+            "chats": 216,
+            "targets": 1659,
+            "singles": 188
+          },
+          "de/transfer": {
+            "families": 6,
+            "tokens": 15897,
+            "chats": 240,
+            "targets": 1322,
+            "singles": 204
+          },
+          "uk/domino": {
+            "families": 7,
+            "tokens": 11733,
+            "chats": 84,
+            "targets": 375,
+            "singles": 70
+          },
+          "de/space": {
+            "families": 7,
+            "tokens": 18711,
+            "chats": 196,
+            "targets": 1330,
+            "singles": 168
+          },
+          "es/logic": {
+            "families": 7,
+            "tokens": 33985,
+            "chats": 196,
+            "targets": 1040,
+            "singles": 168
+          },
+          "en/space": {
+            "families": 7,
+            "tokens": 18388,
+            "chats": 196,
+            "targets": 1380,
+            "singles": 168
+          },
+          "uk/belief": {
+            "families": 7,
+            "tokens": 50708,
+            "chats": 204,
+            "targets": 1358,
+            "singles": 176
+          },
+          "pl/transfer": {
+            "families": 7,
+            "tokens": 19803,
+            "chats": 280,
+            "targets": 1582,
+            "singles": 238
+          },
+          "fr/circuit": {
+            "families": 7,
+            "tokens": 21346,
+            "chats": 154,
+            "targets": 1183,
+            "singles": 140
+          },
+          "es/space": {
+            "families": 6,
+            "tokens": 19196,
+            "chats": 168,
+            "targets": 1240,
+            "singles": 144
+          },
+          "uk/circuit": {
+            "families": 7,
+            "tokens": 21085,
+            "chats": 154,
+            "targets": 1116,
+            "singles": 140
+          },
+          "es/domino": {
+            "families": 7,
+            "tokens": 10955,
+            "chats": 84,
+            "targets": 372,
+            "singles": 70
+          },
+          "en/circuit": {
+            "families": 7,
+            "tokens": 17296,
+            "chats": 154,
+            "targets": 1086,
+            "singles": 140
+          },
+          "pl/domino": {
+            "families": 7,
+            "tokens": 12069,
+            "chats": 84,
+            "targets": 364,
+            "singles": 70
+          },
+          "pl/logic": {
+            "families": 7,
+            "tokens": 30242,
+            "chats": 196,
+            "targets": 900,
+            "singles": 168
+          },
+          "en/transfer": {
+            "families": 6,
+            "tokens": 15947,
+            "chats": 240,
+            "targets": 1353,
+            "singles": 204
+          },
+          "pl/belief": {
+            "families": 7,
+            "tokens": 47820,
+            "chats": 208,
+            "targets": 1431,
+            "singles": 180
+          },
+          "pl/space": {
+            "families": 6,
+            "tokens": 19055,
+            "chats": 168,
+            "targets": 1214,
+            "singles": 144
+          },
+          "fr/domino": {
+            "families": 6,
+            "tokens": 9148,
+            "chats": 72,
+            "targets": 327,
+            "singles": 60
+          },
+          "uk/space": {
+            "families": 6,
+            "tokens": 18893,
+            "chats": 168,
+            "targets": 1242,
+            "singles": 144
+          },
+          "uk/logic": {
+            "families": 7,
+            "tokens": 31597,
+            "chats": 196,
+            "targets": 1053,
+            "singles": 168
+          },
+          "de/circuit": {
+            "families": 7,
+            "tokens": 18135,
+            "chats": 154,
+            "targets": 1137,
+            "singles": 140
+          },
+          "es/belief": {
+            "families": 7,
+            "tokens": 47956,
+            "chats": 216,
+            "targets": 1579,
+            "singles": 188
+          },
+          "fr/logic": {
+            "families": 7,
+            "tokens": 37827,
+            "chats": 196,
+            "targets": 1376,
+            "singles": 168
+          },
+          "es/visit": {
+            "families": 7,
+            "tokens": 11453,
+            "chats": 140,
+            "targets": 911,
+            "singles": 126
+          },
+          "uk/transfer": {
+            "families": 6,
+            "tokens": 17323,
+            "chats": 240,
+            "targets": 1410,
+            "singles": 204
+          },
+          "es/transfer": {
+            "families": 7,
+            "tokens": 19440,
+            "chats": 280,
+            "targets": 1506,
+            "singles": 238
+          },
+          "en/logic": {
+            "families": 6,
+            "tokens": 25507,
+            "chats": 168,
+            "targets": 1149,
+            "singles": 144
+          },
+          "de/logic": {
+            "families": 6,
+            "tokens": 27193,
+            "chats": 168,
+            "targets": 933,
+            "singles": 144
+          },
+          "pl/circuit": {
+            "families": 7,
+            "tokens": 18565,
+            "chats": 154,
+            "targets": 971,
+            "singles": 140
+          },
+          "en/domino": {
+            "families": 6,
+            "tokens": 8549,
+            "chats": 72,
+            "targets": 317,
+            "singles": 60
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9801,
+            "chats": 120,
+            "targets": 791,
+            "singles": 108
+          },
+          "en/visit": {
+            "families": 7,
+            "tokens": 10273,
+            "chats": 140,
+            "targets": 877,
+            "singles": 126
+          },
+          "pl/visit": {
+            "families": 6,
+            "tokens": 8813,
+            "chats": 120,
+            "targets": 767,
+            "singles": 108
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 10284,
+            "chats": 120,
+            "targets": 955,
+            "singles": 108
+          },
+          "de/domino": {
+            "families": 6,
+            "tokens": 10124,
+            "chats": 72,
+            "targets": 300,
+            "singles": 60
+          },
+          "fr/space": {
+            "families": 6,
+            "tokens": 18168,
+            "chats": 168,
+            "targets": 1243,
+            "singles": 144
+          },
+          "de/visit": {
+            "families": 6,
+            "tokens": 9163,
+            "chats": 120,
+            "targets": 758,
+            "singles": 108
+          },
+          "de/belief": {
+            "families": 6,
+            "tokens": 41008,
+            "chats": 172,
+            "targets": 1291,
+            "singles": 148
+          },
+          "fr/transfer": {
+            "families": 6,
+            "tokens": 17824,
+            "chats": 240,
+            "targets": 1418,
+            "singles": 204
+          },
+          "fr/belief": {
+            "families": 6,
+            "tokens": 46007,
+            "chats": 180,
+            "targets": 1692,
+            "singles": 156
+          }
+        },
+        "sha256": "3e4a7427eeec8849cea882d5857f0d7dafbb74e6214f40db09262f7ab5af17cb",
+        "tokens": 918679,
+        "records": 7030,
+        "targets": 45216
+      },
+      {
+        "phase": "epoch-9",
+        "drawn": 2468,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "fr/domino": {
+            "families": 7,
+            "tokens": 10957,
+            "chats": 84,
+            "targets": 387,
+            "singles": 70
+          },
+          "de/transfer": {
+            "families": 7,
+            "tokens": 18902,
+            "chats": 280,
+            "targets": 1570,
+            "singles": 238
+          },
+          "en/domino": {
+            "families": 7,
+            "tokens": 10080,
+            "chats": 84,
+            "targets": 378,
+            "singles": 70
+          },
+          "fr/visit": {
+            "families": 8,
+            "tokens": 13243,
+            "chats": 160,
+            "targets": 1191,
+            "singles": 144
+          },
+          "pl/space": {
+            "families": 7,
+            "tokens": 21520,
+            "chats": 196,
+            "targets": 1367,
+            "singles": 168
+          },
+          "uk/visit": {
+            "families": 7,
+            "tokens": 11265,
+            "chats": 140,
+            "targets": 912,
+            "singles": 126
+          },
+          "uk/space": {
+            "families": 7,
+            "tokens": 21787,
+            "chats": 196,
+            "targets": 1439,
+            "singles": 168
+          },
+          "en/transfer": {
+            "families": 7,
+            "tokens": 19484,
+            "chats": 280,
+            "targets": 1593,
+            "singles": 238
+          },
+          "uk/transfer": {
+            "families": 8,
+            "tokens": 22654,
+            "chats": 320,
+            "targets": 1737,
+            "singles": 272
+          },
+          "es/circuit": {
+            "families": 7,
+            "tokens": 20144,
+            "chats": 154,
+            "targets": 1105,
+            "singles": 140
+          },
+          "en/logic": {
+            "families": 7,
+            "tokens": 29746,
+            "chats": 196,
+            "targets": 1295,
+            "singles": 168
+          },
+          "pl/visit": {
+            "families": 8,
+            "tokens": 12493,
+            "chats": 160,
+            "targets": 1045,
+            "singles": 144
+          },
+          "de/logic": {
+            "families": 7,
+            "tokens": 32024,
+            "chats": 196,
+            "targets": 1116,
+            "singles": 168
+          },
+          "es/space": {
+            "families": 7,
+            "tokens": 21266,
+            "chats": 196,
+            "targets": 1315,
+            "singles": 168
+          },
+          "de/visit": {
+            "families": 6,
+            "tokens": 9017,
+            "chats": 120,
+            "targets": 762,
+            "singles": 108
+          },
+          "pl/belief": {
+            "families": 6,
+            "tokens": 37326,
+            "chats": 180,
+            "targets": 1185,
+            "singles": 156
+          },
+          "pl/logic": {
+            "families": 6,
+            "tokens": 26354,
+            "chats": 168,
+            "targets": 806,
+            "singles": 144
+          },
+          "fr/space": {
+            "families": 6,
+            "tokens": 18308,
+            "chats": 168,
+            "targets": 1160,
+            "singles": 144
+          },
+          "en/belief": {
+            "families": 6,
+            "tokens": 36589,
+            "chats": 176,
+            "targets": 1361,
+            "singles": 152
+          },
+          "uk/logic": {
+            "families": 7,
+            "tokens": 32061,
+            "chats": 196,
+            "targets": 1011,
+            "singles": 168
+          },
+          "pl/domino": {
+            "families": 6,
+            "tokens": 10483,
+            "chats": 72,
+            "targets": 330,
+            "singles": 60
+          },
+          "es/belief": {
+            "families": 7,
+            "tokens": 49820,
+            "chats": 208,
+            "targets": 1502,
+            "singles": 180
+          },
+          "de/belief": {
+            "families": 7,
+            "tokens": 52875,
+            "chats": 216,
+            "targets": 1787,
+            "singles": 188
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 17097,
+            "chats": 240,
+            "targets": 1275,
+            "singles": 204
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 15774,
+            "chats": 168,
+            "targets": 1187,
+            "singles": 144
+          },
+          "es/transfer": {
+            "families": 6,
+            "tokens": 16857,
+            "chats": 240,
+            "targets": 1331,
+            "singles": 204
+          },
+          "fr/belief": {
+            "families": 6,
+            "tokens": 44130,
+            "chats": 176,
+            "targets": 1536,
+            "singles": 152
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 9632,
+            "chats": 120,
+            "targets": 716,
+            "singles": 108
+          },
+          "uk/belief": {
+            "families": 6,
+            "tokens": 42848,
+            "chats": 176,
+            "targets": 1190,
+            "singles": 152
+          },
+          "de/domino": {
+            "families": 6,
+            "tokens": 9952,
+            "chats": 72,
+            "targets": 301,
+            "singles": 60
+          },
+          "en/circuit": {
+            "families": 6,
+            "tokens": 14880,
+            "chats": 132,
+            "targets": 989,
+            "singles": 120
+          },
+          "pl/circuit": {
+            "families": 7,
+            "tokens": 19265,
+            "chats": 154,
+            "targets": 1112,
+            "singles": 140
+          },
+          "de/space": {
+            "families": 6,
+            "tokens": 16052,
+            "chats": 168,
+            "targets": 1144,
+            "singles": 144
+          },
+          "fr/logic": {
+            "families": 6,
+            "tokens": 32999,
+            "chats": 168,
+            "targets": 1264,
+            "singles": 144
+          },
+          "fr/circuit": {
+            "families": 7,
+            "tokens": 20781,
+            "chats": 154,
+            "targets": 1115,
+            "singles": 140
+          },
+          "es/logic": {
+            "families": 6,
+            "tokens": 28672,
+            "chats": 168,
+            "targets": 846,
+            "singles": 144
+          },
+          "es/domino": {
+            "families": 6,
+            "tokens": 9234,
+            "chats": 72,
+            "targets": 312,
+            "singles": 60
+          },
+          "uk/domino": {
+            "families": 6,
+            "tokens": 10144,
+            "chats": 72,
+            "targets": 332,
+            "singles": 60
+          },
+          "de/circuit": {
+            "families": 6,
+            "tokens": 14764,
+            "chats": 132,
+            "targets": 876,
+            "singles": 120
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 18950,
+            "chats": 132,
+            "targets": 937,
+            "singles": 120
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 8985,
+            "chats": 120,
+            "targets": 845,
+            "singles": 108
+          },
+          "fr/transfer": {
+            "families": 6,
+            "tokens": 17824,
+            "chats": 240,
+            "targets": 1354,
+            "singles": 204
+          }
+        },
+        "sha256": "4a829a9e90a1553e86a04ce99cc0c15d9ca5fde78eb10dd7dd6d0f5e5a77780c",
+        "tokens": 907238,
+        "records": 7050,
+        "targets": 45016
+      },
+      {
+        "phase": "epoch-10",
+        "drawn": 2742,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "en/circuit": {
+            "families": 7,
+            "tokens": 17054,
+            "chats": 154,
+            "targets": 1064,
+            "singles": 140
+          },
+          "pl/space": {
+            "families": 7,
+            "tokens": 22107,
+            "chats": 196,
+            "targets": 1415,
+            "singles": 168
+          },
+          "pl/belief": {
+            "families": 7,
+            "tokens": 46769,
+            "chats": 212,
+            "targets": 1227,
+            "singles": 184
+          },
+          "pl/transfer": {
+            "families": 6,
+            "tokens": 17686,
+            "chats": 240,
+            "targets": 1329,
+            "singles": 204
+          },
+          "fr/transfer": {
+            "families": 6,
+            "tokens": 18780,
+            "chats": 240,
+            "targets": 1343,
+            "singles": 204
+          },
+          "en/transfer": {
+            "families": 7,
+            "tokens": 19802,
+            "chats": 280,
+            "targets": 1554,
+            "singles": 238
+          },
+          "pl/domino": {
+            "families": 7,
+            "tokens": 11830,
+            "chats": 84,
+            "targets": 336,
+            "singles": 70
+          },
+          "de/visit": {
+            "families": 7,
+            "tokens": 10871,
+            "chats": 140,
+            "targets": 917,
+            "singles": 126
+          },
+          "uk/circuit": {
+            "families": 6,
+            "tokens": 17913,
+            "chats": 132,
+            "targets": 965,
+            "singles": 120
+          },
+          "uk/belief": {
+            "families": 7,
+            "tokens": 54821,
+            "chats": 216,
+            "targets": 1461,
+            "singles": 188
+          },
+          "en/space": {
+            "families": 6,
+            "tokens": 16013,
+            "chats": 168,
+            "targets": 1236,
+            "singles": 144
+          },
+          "es/visit": {
+            "families": 6,
+            "tokens": 10093,
+            "chats": 120,
+            "targets": 814,
+            "singles": 108
+          },
+          "en/belief": {
+            "families": 7,
+            "tokens": 42903,
+            "chats": 208,
+            "targets": 1587,
+            "singles": 180
+          },
+          "en/visit": {
+            "families": 6,
+            "tokens": 8928,
+            "chats": 120,
+            "targets": 738,
+            "singles": 108
+          },
+          "de/space": {
+            "families": 7,
+            "tokens": 18453,
+            "chats": 196,
+            "targets": 1273,
+            "singles": 168
+          },
+          "uk/space": {
+            "families": 7,
+            "tokens": 21927,
+            "chats": 196,
+            "targets": 1433,
+            "singles": 168
+          },
+          "de/transfer": {
+            "families": 7,
+            "tokens": 18362,
+            "chats": 280,
+            "targets": 1573,
+            "singles": 238
+          },
+          "uk/domino": {
+            "families": 7,
+            "tokens": 11654,
+            "chats": 84,
+            "targets": 363,
+            "singles": 70
+          },
+          "uk/visit": {
+            "families": 6,
+            "tokens": 9929,
+            "chats": 120,
+            "targets": 825,
+            "singles": 108
+          },
+          "fr/space": {
+            "families": 6,
+            "tokens": 17784,
+            "chats": 168,
+            "targets": 1150,
+            "singles": 144
+          },
+          "de/logic": {
+            "families": 7,
+            "tokens": 32014,
+            "chats": 196,
+            "targets": 1107,
+            "singles": 168
+          },
+          "en/domino": {
+            "families": 7,
+            "tokens": 10245,
+            "chats": 84,
+            "targets": 370,
+            "singles": 70
+          },
+          "es/transfer": {
+            "families": 7,
+            "tokens": 18889,
+            "chats": 280,
+            "targets": 1513,
+            "singles": 238
+          },
+          "pl/logic": {
+            "families": 7,
+            "tokens": 29973,
+            "chats": 196,
+            "targets": 939,
+            "singles": 168
+          },
+          "fr/belief": {
+            "families": 6,
+            "tokens": 43726,
+            "chats": 188,
+            "targets": 1804,
+            "singles": 164
+          },
+          "fr/logic": {
+            "families": 7,
+            "tokens": 39294,
+            "chats": 196,
+            "targets": 1392,
+            "singles": 168
+          },
+          "en/logic": {
+            "families": 7,
+            "tokens": 29740,
+            "chats": 196,
+            "targets": 1347,
+            "singles": 168
+          },
+          "de/domino": {
+            "families": 7,
+            "tokens": 11656,
+            "chats": 84,
+            "targets": 355,
+            "singles": 70
+          },
+          "es/space": {
+            "families": 7,
+            "tokens": 22178,
+            "chats": 196,
+            "targets": 1388,
+            "singles": 168
+          },
+          "es/circuit": {
+            "families": 7,
+            "tokens": 20300,
+            "chats": 154,
+            "targets": 1097,
+            "singles": 140
+          },
+          "es/logic": {
+            "families": 7,
+            "tokens": 33424,
+            "chats": 196,
+            "targets": 1004,
+            "singles": 168
+          },
+          "fr/domino": {
+            "families": 7,
+            "tokens": 10915,
+            "chats": 84,
+            "targets": 397,
+            "singles": 70
+          },
+          "de/circuit": {
+            "families": 7,
+            "tokens": 17677,
+            "chats": 154,
+            "targets": 1068,
+            "singles": 140
+          },
+          "es/domino": {
+            "families": 7,
+            "tokens": 10989,
+            "chats": 84,
+            "targets": 386,
+            "singles": 70
+          },
+          "pl/visit": {
+            "families": 5,
+            "tokens": 7147,
+            "chats": 100,
+            "targets": 627,
+            "singles": 90
+          },
+          "fr/circuit": {
+            "families": 6,
+            "tokens": 18188,
+            "chats": 132,
+            "targets": 990,
+            "singles": 120
+          },
+          "uk/transfer": {
+            "families": 6,
+            "tokens": 17693,
+            "chats": 240,
+            "targets": 1373,
+            "singles": 204
+          },
+          "fr/visit": {
+            "families": 6,
+            "tokens": 9943,
+            "chats": 120,
+            "targets": 850,
+            "singles": 108
+          },
+          "de/belief": {
+            "families": 5,
+            "tokens": 34408,
+            "chats": 148,
+            "targets": 1160,
+            "singles": 128
+          },
+          "pl/circuit": {
+            "families": 6,
+            "tokens": 16909,
+            "chats": 132,
+            "targets": 963,
+            "singles": 120
+          },
+          "es/belief": {
+            "families": 6,
+            "tokens": 46448,
+            "chats": 188,
+            "targets": 1310,
+            "singles": 164
+          },
+          "uk/logic": {
+            "families": 5,
+            "tokens": 22845,
+            "chats": 140,
+            "targets": 698,
+            "singles": 120
+          }
+        },
+        "sha256": "7a98b3b8a2eb936741ea1fc5a4bb35b385ad427480192ca4e370b2b4c9706ce8",
+        "tokens": 918280,
+        "records": 7042,
+        "targets": 44741
+      },
+      {
+        "phase": "chat",
+        "drawn": 2880,
+        "pending": [
+          329,
+          775
+        ],
+        "cells": {
+          "en/visit": {
+            "families": 4,
+            "tokens": 6218,
+            "chats": 80,
+            "targets": 574,
+            "singles": 72
+          },
+          "es/visit": {
+            "families": 4,
+            "tokens": 6375,
+            "chats": 80,
+            "targets": 506,
+            "singles": 72
+          },
+          "en/space": {
+            "families": 4,
+            "tokens": 10317,
+            "chats": 112,
+            "targets": 768,
+            "singles": 96
+          },
+          "pl/transfer": {
+            "families": 4,
+            "tokens": 11011,
+            "chats": 160,
+            "targets": 901,
+            "singles": 136
+          },
+          "fr/belief": {
+            "families": 4,
+            "tokens": 27555,
+            "chats": 120,
+            "targets": 1108,
+            "singles": 104
+          },
+          "uk/circuit": {
+            "families": 4,
+            "tokens": 12314,
+            "chats": 88,
+            "targets": 650,
+            "singles": 80
+          },
+          "fr/space": {
+            "families": 4,
+            "tokens": 12176,
+            "chats": 112,
+            "targets": 805,
+            "singles": 96
+          },
+          "de/belief": {
+            "families": 4,
+            "tokens": 31061,
+            "chats": 124,
+            "targets": 997,
+            "singles": 108
+          },
+          "pl/visit": {
+            "families": 4,
+            "tokens": 6207,
+            "chats": 80,
+            "targets": 497,
+            "singles": 72
+          },
+          "fr/transfer": {
+            "families": 4,
+            "tokens": 12153,
+            "chats": 160,
+            "targets": 904,
+            "singles": 136
+          },
+          "uk/visit": {
+            "families": 4,
+            "tokens": 6514,
+            "chats": 80,
+            "targets": 542,
+            "singles": 72
+          },
+          "uk/logic": {
+            "families": 4,
+            "tokens": 18706,
+            "chats": 112,
+            "targets": 548,
+            "singles": 96
+          },
+          "fr/logic": {
+            "families": 3,
+            "tokens": 16874,
+            "chats": 84,
+            "targets": 599,
+            "singles": 72
+          },
+          "de/circuit": {
+            "families": 3,
+            "tokens": 7386,
+            "chats": 66,
+            "targets": 434,
+            "singles": 60
+          },
+          "pl/space": {
+            "families": 3,
+            "tokens": 8951,
+            "chats": 84,
+            "targets": 541,
+            "singles": 72
+          },
+          "pl/belief": {
+            "families": 3,
+            "tokens": 21453,
+            "chats": 92,
+            "targets": 669,
+            "singles": 80
+          },
+          "es/belief": {
+            "families": 3,
+            "tokens": 24416,
+            "chats": 96,
+            "targets": 661,
+            "singles": 84
+          },
+          "en/logic": {
+            "families": 3,
+            "tokens": 12485,
+            "chats": 84,
+            "targets": 540,
+            "singles": 72
+          },
+          "es/domino": {
+            "families": 3,
+            "tokens": 4649,
+            "chats": 36,
+            "targets": 150,
+            "singles": 30
+          },
+          "pl/domino": {
+            "families": 3,
+            "tokens": 5138,
+            "chats": 36,
+            "targets": 147,
+            "singles": 30
+          },
+          "es/circuit": {
+            "families": 3,
+            "tokens": 8632,
+            "chats": 66,
+            "targets": 454,
+            "singles": 60
+          },
+          "de/transfer": {
+            "families": 3,
+            "tokens": 7939,
+            "chats": 120,
+            "targets": 660,
+            "singles": 102
+          },
+          "de/space": {
+            "families": 3,
+            "tokens": 8491,
+            "chats": 84,
+            "targets": 624,
+            "singles": 72
+          },
+          "uk/domino": {
+            "families": 3,
+            "tokens": 5007,
+            "chats": 36,
+            "targets": 156,
+            "singles": 30
+          },
+          "en/domino": {
+            "families": 3,
+            "tokens": 4336,
+            "chats": 36,
+            "targets": 152,
+            "singles": 30
+          },
+          "es/transfer": {
+            "families": 3,
+            "tokens": 7786,
+            "chats": 120,
+            "targets": 648,
+            "singles": 102
+          },
+          "fr/circuit": {
+            "families": 3,
+            "tokens": 9143,
+            "chats": 66,
+            "targets": 456,
+            "singles": 60
+          },
+          "pl/circuit": {
+            "families": 3,
+            "tokens": 8203,
+            "chats": 66,
+            "targets": 480,
+            "singles": 60
+          },
+          "de/logic": {
+            "families": 3,
+            "tokens": 13673,
+            "chats": 84,
+            "targets": 510,
+            "singles": 72
+          },
+          "es/space": {
+            "families": 3,
+            "tokens": 9011,
+            "chats": 84,
+            "targets": 529,
+            "singles": 72
+          },
+          "uk/space": {
+            "families": 3,
+            "tokens": 9540,
+            "chats": 84,
+            "targets": 626,
+            "singles": 72
+          },
+          "en/circuit": {
+            "families": 3,
+            "tokens": 7348,
+            "chats": 66,
+            "targets": 436,
+            "singles": 60
+          },
+          "pl/logic": {
+            "families": 3,
+            "tokens": 13126,
+            "chats": 84,
+            "targets": 397,
+            "singles": 72
+          },
+          "fr/visit": {
+            "families": 3,
+            "tokens": 4764,
+            "chats": 60,
+            "targets": 417,
+            "singles": 54
+          },
+          "uk/belief": {
+            "families": 3,
+            "tokens": 20810,
+            "chats": 88,
+            "targets": 628,
+            "singles": 76
+          },
+          "en/transfer": {
+            "families": 3,
+            "tokens": 8153,
+            "chats": 120,
+            "targets": 607,
+            "singles": 102
+          },
+          "de/domino": {
+            "families": 3,
+            "tokens": 4874,
+            "chats": 36,
+            "targets": 144,
+            "singles": 30
+          },
+          "fr/domino": {
+            "families": 3,
+            "tokens": 4765,
+            "chats": 36,
+            "targets": 173,
+            "singles": 30
+          },
+          "es/logic": {
+            "families": 3,
+            "tokens": 14554,
+            "chats": 84,
+            "targets": 429,
+            "singles": 72
+          },
+          "uk/transfer": {
+            "families": 3,
+            "tokens": 8487,
+            "chats": 120,
+            "targets": 633,
+            "singles": 102
+          },
+          "de/visit": {
+            "families": 3,
+            "tokens": 4708,
+            "chats": 60,
+            "targets": 419,
+            "singles": 54
+          },
+          "en/belief": {
+            "families": 3,
+            "tokens": 20807,
+            "chats": 92,
+            "targets": 708,
+            "singles": 80
+          }
+        },
+        "sha256": "dede752df7ee2cb493ccff94cee03ec09ecb67b0c4d94a9513d5f4cf38670d02",
+        "tokens": 466116,
+        "records": 3578,
+        "targets": 22827
+      }
+    ],
+    "cells": {
+      "de/domino": {
+        "families": 64,
+        "tokens": 107117,
+        "chats": 768,
+        "targets": 3331,
+        "singles": 640
+      },
+      "en/visit": {
+        "families": 64,
+        "tokens": 97870,
+        "chats": 1280,
+        "targets": 8724,
+        "singles": 1152
+      },
+      "en/circuit": {
+        "families": 64,
+        "tokens": 158072,
+        "chats": 1408,
+        "targets": 10023,
+        "singles": 1280
+      },
+      "en/journal": {
+        "families": 31,
+        "tokens": 85783,
+        "chats": 588,
+        "targets": 9669,
+        "singles": 504
+      },
+      "es/space": {
+        "families": 64,
+        "tokens": 198264,
+        "chats": 1792,
+        "targets": 12223,
+        "singles": 1536
+      },
+      "pl/logic": {
+        "families": 64,
+        "tokens": 278526,
+        "chats": 1792,
+        "targets": 8491,
+        "singles": 1536
+      },
+      "es/visit": {
+        "families": 64,
+        "tokens": 102813,
+        "chats": 1280,
+        "targets": 8220,
+        "singles": 1152
+      },
+      "uk/space": {
+        "families": 64,
+        "tokens": 201310,
+        "chats": 1792,
+        "targets": 13238,
+        "singles": 1536
+      },
+      "uk/transfer": {
+        "families": 64,
+        "tokens": 183008,
+        "chats": 2560,
+        "targets": 14442,
+        "singles": 2176
+      },
+      "fr/space": {
+        "families": 64,
+        "tokens": 192593,
+        "chats": 1792,
+        "targets": 12644,
+        "singles": 1536
+      },
+      "en/transfer": {
+        "families": 64,
+        "tokens": 171985,
+        "chats": 2560,
+        "targets": 14072,
+        "singles": 2176
+      },
+      "fr/belief": {
+        "families": 64,
+        "tokens": 467523,
+        "chats": 1940,
+        "targets": 17592,
+        "singles": 1684
+      },
+      "en/belief": {
+        "families": 64,
+        "tokens": 392236,
+        "chats": 1920,
+        "targets": 14404,
+        "singles": 1664
+      },
+      "pl/space": {
+        "families": 64,
+        "tokens": 199390,
+        "chats": 1792,
+        "targets": 12656,
+        "singles": 1536
+      },
+      "fr/logic": {
+        "families": 64,
+        "tokens": 354659,
+        "chats": 1792,
+        "targets": 12887,
+        "singles": 1536
+      },
+      "uk/belief": {
+        "families": 64,
+        "tokens": 453706,
+        "chats": 1916,
+        "targets": 12930,
+        "singles": 1660
+      },
+      "de/belief": {
+        "families": 63,
+        "tokens": 453363,
+        "chats": 1896,
+        "targets": 14790,
+        "singles": 1644
+      },
+      "en/logic": {
+        "families": 64,
+        "tokens": 270012,
+        "chats": 1792,
+        "targets": 12055,
+        "singles": 1536
+      },
+      "uk/domino": {
+        "families": 64,
+        "tokens": 108063,
+        "chats": 768,
+        "targets": 3466,
+        "singles": 640
+      },
+      "fr/visit": {
+        "families": 64,
+        "tokens": 106244,
+        "chats": 1280,
+        "targets": 9538,
+        "singles": 1152
+      },
+      "de/space": {
+        "families": 64,
+        "tokens": 171151,
+        "chats": 1792,
+        "targets": 12295,
+        "singles": 1536
+      },
+      "pl/domino": {
+        "families": 64,
+        "tokens": 109758,
+        "chats": 768,
+        "targets": 3227,
+        "singles": 640
+      },
+      "de/circuit": {
+        "families": 64,
+        "tokens": 161923,
+        "chats": 1408,
+        "targets": 9906,
+        "singles": 1280
+      },
+      "en/domino": {
+        "families": 64,
+        "tokens": 92360,
+        "chats": 768,
+        "targets": 3367,
+        "singles": 640
+      },
+      "de/transfer": {
+        "families": 64,
+        "tokens": 171086,
+        "chats": 2560,
+        "targets": 14271,
+        "singles": 2176
+      },
+      "de/journal": {
+        "families": 32,
+        "tokens": 90263,
+        "chats": 602,
+        "targets": 10000,
+        "singles": 516
+      },
+      "fr/transfer": {
+        "families": 64,
+        "tokens": 191296,
+        "chats": 2560,
+        "targets": 14479,
+        "singles": 2176
+      },
+      "pl/circuit": {
+        "families": 64,
+        "tokens": 174564,
+        "chats": 1408,
+        "targets": 9904,
+        "singles": 1280
+      },
+      "es/domino": {
+        "families": 64,
+        "tokens": 99331,
+        "chats": 768,
+        "targets": 3255,
+        "singles": 640
+      },
+      "pl/belief": {
+        "families": 64,
+        "tokens": 429720,
+        "chats": 1948,
+        "targets": 12416,
+        "singles": 1692
+      },
+      "es/transfer": {
+        "families": 64,
+        "tokens": 175453,
+        "chats": 2560,
+        "targets": 14120,
+        "singles": 2176
+      },
+      "fr/journal": {
+        "families": 32,
+        "tokens": 104547,
+        "chats": 602,
+        "targets": 11454,
+        "singles": 516
+      },
+      "pl/transfer": {
+        "families": 64,
+        "tokens": 180379,
+        "chats": 2560,
+        "targets": 14306,
+        "singles": 2176
+      },
+      "es/circuit": {
+        "families": 64,
+        "tokens": 181518,
+        "chats": 1408,
+        "targets": 9863,
+        "singles": 1280
+      },
+      "uk/visit": {
+        "families": 64,
+        "tokens": 105327,
+        "chats": 1280,
+        "targets": 8857,
+        "singles": 1152
+      },
+      "pl/visit": {
+        "families": 64,
+        "tokens": 97918,
+        "chats": 1280,
+        "targets": 8307,
+        "singles": 1152
+      },
+      "fr/domino": {
+        "families": 64,
+        "tokens": 99119,
+        "chats": 768,
+        "targets": 3509,
+        "singles": 640
+      },
+      "en/space": {
+        "families": 64,
+        "tokens": 168322,
+        "chats": 1792,
+        "targets": 12554,
+        "singles": 1536
+      },
+      "es/logic": {
+        "families": 64,
+        "tokens": 306965,
+        "chats": 1792,
+        "targets": 9292,
+        "singles": 1536
+      },
+      "uk/journal": {
+        "families": 32,
+        "tokens": 101459,
+        "chats": 602,
+        "targets": 10674,
+        "singles": 516
+      },
+      "uk/circuit": {
+        "families": 64,
+        "tokens": 196738,
+        "chats": 1408,
+        "targets": 10331,
+        "singles": 1280
+      },
+      "de/logic": {
+        "families": 64,
+        "tokens": 292594,
+        "chats": 1792,
+        "targets": 10293,
+        "singles": 1536
+      },
+      "de/visit": {
+        "families": 64,
+        "tokens": 98536,
+        "chats": 1280,
+        "targets": 8470,
+        "singles": 1152
+      },
+      "fr/circuit": {
+        "families": 64,
+        "tokens": 191221,
+        "chats": 1408,
+        "targets": 10184,
+        "singles": 1280
+      },
+      "es/journal": {
+        "families": 32,
+        "tokens": 94430,
+        "chats": 602,
+        "targets": 10133,
+        "singles": 516
+      },
+      "uk/logic": {
+        "families": 64,
+        "tokens": 295902,
+        "chats": 1792,
+        "targets": 9337,
+        "singles": 1536
+      },
+      "es/belief": {
+        "families": 64,
+        "tokens": 451121,
+        "chats": 1920,
+        "targets": 13887,
+        "singles": 1664
+      },
+      "pl/journal": {
+        "families": 32,
+        "tokens": 96273,
+        "chats": 602,
+        "targets": 10258,
+        "singles": 516
+      }
+    },
+    "records": 72738,
+    "targets": 504344,
+    "occupied_tokens": 9511811,
+    "token_cap": 14000000,
+    "planned_batches": 2880,
+    "delivered_batches": 2878
+  },
+  "instructions": {
+    "records": 384,
+    "tokens": 20009,
+    "answer_tokens": 1702,
+    "by_language": {
+      "fr": 64,
+      "pl": 64,
+      "es": 64,
+      "en": 64,
+      "uk": 64,
+      "de": 64
+    },
+    "by_task": {
+      "find_name": 24,
+      "find_number": 48,
+      "repeat": 48,
+      "fact_open": 24,
+      "fact_letter": 48,
+      "find_letter": 48,
+      "fact_reword": 12,
+      "fact_name": 24,
+      "fact_kept": 12,
+      "fact_extra": 24,
+      "fact_changed": 24,
+      "fact_gap": 24,
+      "fact_other": 12,
+      "fact_retold": 12
+    }
+  },
+  "chat_lr": 0.0001,
+  "inputs_sha": "55c6096359d49efba5e55c1cef5f7876230e62cba2cd9d30207851a5fa9aa812",
+  "prepare_s": 633.7073995990213
+}
