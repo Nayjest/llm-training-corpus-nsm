@@ -886,7 +886,8 @@ are optimiser steps at batch 256.
     difference between two arms is the arms' own. It costs about 1.1× the
     step time (1.12× measured). It is off by default. The weights repeat only
     on the same GPU model, image and packages, so rent one GPU model for all
-    the arms. So far it is checked only on the S fast recipe.
+    the arms. So far it is checked on GPUs only on the S fast recipe with the
+    vg2 decoder; train one seed twice to check another before relying on it.
 
 ## Plan
 

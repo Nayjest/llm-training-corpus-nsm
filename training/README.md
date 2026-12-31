@@ -1773,9 +1773,12 @@ keep the speed they had. Turn it on where the comparison needs it.
   - PyTorch raises on an op that has no deterministic version. A recipe that
     uses one stops with an error when the op is first called, rather than
     training on without the guarantee.
-  - So far it has been checked only on the S fast recipe (S, about an hour on
-    an RTX 3090): the pilot's runs below. Check another recipe the same way,
-    one seed twice, before relying on it there.
+  - So far it has been checked on GPUs only on the S fast recipe (S, about an
+    hour on an RTX 3090) with the vg2 decoder: the pilot's runs below. vg3's
+    fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
+    not been checked under it yet. On the CPU, vg3's S model trains under the
+    switch with no op raising and repeats exactly. Before relying on it for
+    another recipe or decoder, train one seed of it twice and compare.
 
 - **What it buys.** Arms can be paired on the same seeds with no machine noise
   between them. A control trained once can serve later arms on those seeds, as
