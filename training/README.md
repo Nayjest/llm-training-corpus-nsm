@@ -875,13 +875,20 @@ The generator knows things about a record that its text does not say
   says otherwise, reality where a belief differs, what happened where a
   counterfactual asks).
 
-`[targets]` trains on that:
+`[targets]` trains on that. Both uses are off by default: a config
+without `[targets]` trains as before, and each use can be turned on
+alone.
 
 ```toml
 [targets]
 soft = true               # the generator's distribution where it draws a name or a value
-decision_weight = 1000.0  # the decision token of a contrast answer counts 1,000 times
+decision_weight = 96.0    # the decision token of a contrast answer counts 96 times
 ```
+
+The marks themselves (`nsm.core.corpus.Mark`, in `Item.marks`) are what
+`nsm` makes with `build(..., marks=True)`: a `free` mark is a span of a
+line with its alternatives, an `answer` mark an answer line with what
+its shortcut answers ([the code](../nsm/core/corpus.py)).
 
 - **The marks come with the pool.** `python -m training.pool K --marks`
   draws every record of a pool again with its marks (`nsm.core.corpus.Mark`).
@@ -902,6 +909,11 @@ decision_weight = 1000.0  # the decision token of a contrast answer counts 1,000
   about 13% of the main phase's loss and 26% of the chat phase's
   ([the pilot](../experiments/generator_targets/README.md)). Each train row
   logs that share (`decision_share`), and `run.json` keeps it by phase.
+  The loss share proved the wrong guide. At 1,000 the decision tokens
+  made most of the gradient, the clip at 1.0 bound on 55% of the steps,
+  and the pilot lost 53 of the 977 checks. Size λ by the gradient
+  instead: at 96 the clip bound on 4% of the steps
+  ([#523](https://github.com/Nayjest/llm-training-corpus-nsm/pull/523)).
 - **The loss** is the sum of weight × loss over the targets, divided by
   their number, the FAGI line's loss. At a soft position the loss is
   −Σ p log q. The train loss the run logs is this loss.
@@ -919,6 +931,43 @@ workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) before CUDA starts and turns
 on PyTorch's deterministic algorithms. In the FAGI line that made two runs
 of a seed bit-identical across hosts, where without it they differed by
 about 7 points. It does not change a run's id.
+
+### Reading the marks
+
+`marks.json.gz` holds one language's marks, by record:
+
+```text
+{"version": 1,
+ "tables": [[[form, weight], …], …],
+ "records": {key: [[role, family, line, at, text, table, answer, shortcut], …]}}
+```
+
+- `key` is `targets.key(text)`: the first 16 hex digits of the SHA-1 of
+  the record's text, its newlines at either end left out.
+- Each row is one mark, its fields in `Mark`'s order. `table` is the
+  index of the free span's alternatives in `tables`, or −1 for none: the
+  names of one gender in one case share a table.
+- The pool's `meta.json` keeps, for each language, how many records
+  there are, how many carry marks, and the marks by family (`marks`).
+
+```python
+from training import pool, targets
+
+tables, records = targets.read(pool.folder("0.30.0", 4) / "uk" / "marks.json.gz")
+text = pool.records("0.30.0", 4, "uk")[0][0]          # the pool's first record
+for role, family, line, at, span, table, answer, shortcut in records.get(targets.key(text), []):
+    alts = tables[table] if table >= 0 else []
+```
+
+**A new record type** needs nothing here. `training.pool K --marks` draws
+the one-pass records with `build(..., marks=True)`, so a module's
+`marks` comes with the next marks drawn. A pool that has its marks keeps
+them, though: `ensure_marks` draws a language only where `meta.json`
+names no `marks.json.gz` for it, and a change to marks changes no text,
+so the datasets' version and the pool's folder stay the same. To draw
+them again, delete the file and its entry in `meta.json`'s `sha256`. The
+codes files are named by the tokenizer and the marks file's hash, so new
+marks get codes of their own.
 
 ## External books
 
