@@ -82,7 +82,8 @@ class Social(unittest.TestCase):
         self.branches("good_name", "lend_ladder", "refuse_ladder")
         self.whys("good_name", {("lend_ladder", "known_reliable"), ("refuse_ladder", "known_unreliable")})
         for scene in self.scenes["good_name"]:
-            preds = [p.pred for p in scene.props]
+            # «У сусіда була драбина» may come first, or not at all
+            preds = [p.pred for p in scene.props if p.pred != "have_ladder"]
             lent = "lend_ladder" in preds
             # the ask, then what all knew, then the answer it is the reason for
             known = "known_reliable" if lent else "known_unreliable"

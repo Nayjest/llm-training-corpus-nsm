@@ -145,6 +145,7 @@
   vary: [{on: [far, A], off: [home, A]}]
   opening:
     - {pred: be_far, args: {experiencer: A}, when: [far, A]}
+    - {pred: home_with, args: {experiencer: P, other: A}, either: true, maybe: true, when: [home, A]}
     - {pred: have_pet, args: {holder: A, animal: D}}
     - {pred: pet_want_eat, args: {animal: D}, fact: pet_hungry}
   steps:
