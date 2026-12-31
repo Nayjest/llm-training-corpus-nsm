@@ -689,6 +689,11 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue
         if "when" in line and needed is not None and tuple(line["when"]) not in needed:
             continue
+        # `maybe: true` — a line the story may go without, told half of
+        # the time: «Петро жив по сусідству з Олею» before «Оля попросила
+        # Петра…», so the one named first is not always the one who asks
+        if line.get("maybe") and rng.random() < 0.5:
+            continue
         spec = line.get("args", {})
         if (line["pred"], tuple(sorted(spec.values()))) in said:
             continue                    # already said in an earlier part

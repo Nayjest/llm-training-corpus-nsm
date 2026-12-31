@@ -103,7 +103,8 @@ class Motives(unittest.TestCase):
         self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
                          {("refuse_invite", "promise_help"), ("go_football", "want_go")})
         for scene in self.scenes["kept_promise"]:
-            preds = [p.pred for p in scene.props]
+            # «Оля жила по сусідству з Петром» may come too, or not
+            preds = [p.pred for p in scene.props if p.pred != "live_next_door"]
             kept = "refuse_invite" in preds
             self.assertNotEqual(kept, "go_football" in preds)
             # the wish comes either way; the promise is said first
@@ -112,7 +113,7 @@ class Motives(unittest.TestCase):
             self.assertEqual({"wait_in_vain", "feel_bad", "think_unreliable"} <= set(preds), not kept)
             # the one who invites is a third person
             invite = next(p for p in scene.props if p.pred == "invite_out")
-            promise = scene.props[0]
+            promise = next(p for p in scene.props if p.pred == "promise_help")
             self.assertEqual(invite.arg("addressee"), promise.arg("agent"))
             self.assertNotIn(invite.arg("agent"), (promise.arg("agent"), promise.arg("addressee")))
         for q in self.asked("kept_promise", Ask.WHO):

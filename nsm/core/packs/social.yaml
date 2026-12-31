@@ -330,6 +330,7 @@
   vary: [{off: [grateful, A]}]
   asks: help_paint
   opening:
+    - {pred: live_next_door, args: {agent: A, other: B}, either: true, maybe: true}
     - {pred: helped_move_before, args: {agent: B, other: A}}
   steps:
     - {action: ask_paint, agent: B, addressee: A}
