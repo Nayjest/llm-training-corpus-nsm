@@ -106,6 +106,50 @@ shows at one size only is reported as that, not as a finding.
 One seed cannot say more. A change outside the bound at all three sizes is worth a
 seeded study before the changes go into a release.
 
+## Result
+
+Launch `2026-12-31_142544`, run by the guide session from `8aa5d7a3` without the smoke. All
+six runs were benched with `training.bench --chat` on one GPU. The output of `compare.py`
+is in [results/compare.txt](results/compare.txt); the release's side, as compared, is in
+`results/release-{s,m,l}.json`.
+
+| size | bench, ours − release (bound) | valid (bound) | probe (bound) |
+|---|---|---|---|
+| S | 829 − 839 = −10 (±40) | 41.43 − 42.41 = −0.98 pp (±0.23) | 40.20 − 41.25 = −1.05 pp (±0.35) |
+| M | 893 − 893 = 0 (±90) | 47.17 − 47.15 = +0.03 pp (±2.09) | 43.58 − 43.39 = +0.20 pp (±2.96) |
+| L | 906 − 938 = −32 (±61) | 49.73 − 53.56 = −3.83 pp (±1.42) | 45.52 − 48.90 = −3.38 pp (±0.68) |
+| mean | −14.0 (±38) | | |
+
+**By the rule: mixed.** The changes bring no gain and cost L held-out accuracy. By this
+check, the three changes together should not go into the release as they are.
+- **The bench:** no detectable change at any size, nor on the mean. The signs differ
+  (−, 0, −).
+- **Valid and probe:** worse at S and L, unchanged at M.
+  - The bounds come from seeds that scored near 83%, while these runs score 41–54%, so
+    they may be too tight here. S's −1 pp may be noise at this scale.
+  - L's −3.8 and −3.4 pp are past even M's looser bounds.
+- **Skills:** none is flagged. Three move the same way at every size without passing their
+  bounds:
+  - belief +2, +14, +8 of 112;
+  - chat −3, −13, −10 of 120;
+  - yaml −4, −10, −7 of 60.
+- **Which change costs L** is not known: all three were on together.
+
+**The changes were on:**
+- every run read the whole-word tokenizer and the release's own split;
+- 51,108 decision tokens were placed;
+- the decision tokens carried 2.2% of the loss in the text phase (D96: 1.8%) and 8.3% in
+  chat.
+
+**What they cost:**
+- 1.9% more steps (34,060 against 33,411) and 1.7% more tokens.
+- 2,566 more train records: MORE's 2,480, and 86 I have not traced.
+- Training took 1,562, 2,262 and 4,185 seconds against the release's 1,608, 2,177 and
+  3,833, on different hosts.
+
+**The composition probe,** which the release does not run, gave the rule's answer to every
+record, in both layouts and at every size.
+
 ## Running it
 
 The owner launches it. The smoke goes first.

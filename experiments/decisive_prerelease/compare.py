@@ -109,14 +109,16 @@ def main(release_root: Path, our_root: Path) -> None:
         print(f"   commits: release {release['info']['git']['commit'][:8]}, ours {ours['info']['git']['commit'][:8]}; "
               f"tokenizers {release['info']['tokenizer']['name']} → {ours['info']['tokenizer']['name']}")
         if ours["composition"]:
-            print(f"   composition probe (ours only): "
-                  f"{ {k: round(v['mean'], 4) for k, v in ours['composition'].items() if 'mean' in v} }")
+            print("   composition probe (ours only), the rule's share by layout: "
+                  + ", ".join(f"{layout} {found['mean']['rule']:.3f}" for layout, found in ours["composition"].items()
+                              if "mean" in found))
     diffs = [o["bench"]["all"]["passed"] - r["bench"]["all"]["passed"] for r, o in got.values()]
     limit = 2 * math.sqrt(2) * math.sqrt(sum(sd * sd for sd in sds.values())) / len(SIZES)
     signs = {(d > 0) - (d < 0) for d in diffs}
     print(f"mean of the three: {statistics.mean(diffs):+.1f} (bound ±{limit:.0f}: "
           f"{reading(statistics.mean(diffs), limit)}); signs {'agree' if len(signs) == 1 else 'differ'}")
-    print("\nskills: ours − release at S, M, L; * where all three pass the binomial bound the same way")
+    print(f"\nskills: ours − release at {', '.join(s.upper() for s in SIZES)}; "
+          f"* where every size passes the binomial bound the same way")
     for skill in sorted(got["s"][0]["bench"]["by_skill"]):
         moved, past = [], []
         for size in SIZES:
@@ -128,8 +130,8 @@ def main(release_root: Path, our_root: Path) -> None:
             moved.append(d)
             past.append((d > 0) - (d < 0) if abs(d) > 2 * math.sqrt(2 * p * (1 - p) * n) else 0)
         flag = "*" if len(set(past)) == 1 and past[0] else " "
-        print(f"{flag} {skill:24s} {moved[0]:+4d} {moved[1]:+4d} {moved[2]:+4d}   of "
-              f"{got['s'][0]['bench']['by_skill'][skill]['total']}")
+        print(f"{flag} {skill:24s} " + " ".join(f"{d:+4d}" for d in moved)
+              + f"   of {got['s'][0]['bench']['by_skill'][skill]['total']}")
 
 
 if __name__ == "__main__":

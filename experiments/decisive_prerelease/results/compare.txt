@@ -1,0 +1,84 @@
+S: bench 829 − 839 = -10 of 2098 (bound ±40: no detectable change)
+   valid: 41.43 − 42.41 = -0.98 pp (bound ±0.23: worse)
+   probe: 40.20 − 41.25 = -1.05 pp (bound ±0.35: worse)
+   commits: release f68406de, ours 8aa5d7a3; tokenizers bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits → bpe8k-de-en-es-fr-pl-uk-whole-d0.35.0-chat-digits
+   composition probe (ours only), the rule's share by layout: corpus 1.000, chat 1.000
+M: bench 893 − 893 = +0 of 2098 (bound ±90: no detectable change)
+   valid: 47.17 − 47.15 = +0.03 pp (bound ±2.09: no detectable change)
+   probe: 43.58 − 43.39 = +0.20 pp (bound ±2.96: no detectable change)
+   commits: release f68406de, ours 8aa5d7a3; tokenizers bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits → bpe8k-de-en-es-fr-pl-uk-whole-d0.35.0-chat-digits
+   composition probe (ours only), the rule's share by layout: corpus 1.000, chat 1.000
+L: bench 906 − 938 = -32 of 2098 (bound ±61: no detectable change)
+   valid: 49.73 − 53.56 = -3.83 pp (bound ±1.42: worse)
+   probe: 45.52 − 48.90 = -3.38 pp (bound ±0.68: worse)
+   commits: release f68406de, ours 8aa5d7a3; tokenizers bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits → bpe8k-de-en-es-fr-pl-uk-whole-d0.35.0-chat-digits
+   composition probe (ours only), the rule's share by layout: corpus 1.000, chat 1.000
+mean of the three: -14.0 (bound ±38: no detectable change); signs differ
+
+skills: ours − release at S, M, L; * where every size passes the binomial bound the same way
+  access                     -2   +1   +0   of 12
+  application                -1   -2   -2   of 4
+  belief                     +2  +14   +8   of 112
+  business                   -1   -1   -8   of 24
+  calendar                   -2   -3   -1   of 4
+  chat                       -3  -13  -10   of 120
+  choice                     +0   +6   -2   of 56
+  clock                      +0   +0   -1   of 4
+  count                      -1   +1   +4   of 66
+  couple                     +2   +3   +0   of 16
+  day                        +0   -1   +0   of 8
+  effort                     -1   +3   +2   of 20
+  estimate                   +0   -1   -4   of 8
+  ethics                     -1   -1   -3   of 28
+  exchange                   +0   +1   -3   of 28
+  figure                     +0   +1   +0   of 4
+  form                       +2   +0   +4   of 8
+  game                       -2   +5   +2   of 40
+  grid                       +2   -2   -3   of 12
+  grounding                 +12   -1   +2   of 66
+  hearing                    -6   +3   +1   of 44
+  history                    +1   +0   +0   of 8
+  holiday                    -4   +0   +4   of 37
+  json                       -2   -7   +4   of 60
+  kinds                      -1   -2   +0   of 12
+  life                       +2   +2   +0   of 8
+  logic                      +0   -1   +0   of 12
+  measure                    +1   +0   -2   of 12
+  motion                     -1   +0   -1   of 12
+  names                      +3   -1   -7   of 20
+  needs                      -1   +0   +0   of 16
+  numbers                    +0   +0   +1   of 20
+  para_new                  -16   +1   -1   of 240
+  para_seen                  +4   -5   +1   of 80
+  people                     +3   -3   +6   of 28
+  persistence                -2   +1   +7   of 44
+  plan                       +0   +5   +6   of 44
+  predict                    +4   +4   -4   of 31
+  pretend                    -2   +0   -1   of 16
+  program                    +0   +0   +0   of 1
+  properties                 -3   -3   -2   of 40
+  relation                   +4   +2   +0   of 19
+  rules                      -2   -1   +5   of 16
+  scenes                     -3   -2   -5   of 28
+  science                    -2   +0   +0   of 4
+  sequence                   -1   +0   -1   of 2
+  social                     +2   -1   -3   of 52
+  space                      +2   +3   +1   of 8
+  spelling                   -1   -2   +0   of 12
+  steps                      +1   -1   -2   of 12
+  symbolic_brackets          +1   -3   +0   of 4
+  symbolic_calc              +0   +1   +0   of 12
+  symbolic_numbers           +0   -2   -2   of 12
+  symbolic_sequences         +0   +4   +0   of 12
+  table                      +5   +2   -4   of 96
+  table_prose                +3   +1   -6   of 96
+  talk                       +1   +0   +0   of 2
+  tell                       +0   +2   +0   of 8
+  thread                     -3   +0   -3   of 96
+  time                       +0   -1   -1   of 19
+  translate                  +1   +1   +1   of 40
+  unknown                    -1   +2   +1   of 8
+  vocabulary                 +1   +1   +1   of 8
+  why                        +0   -3   +0   of 20
+  words                      +0   +3   -4   of 27
+  yaml                       -4  -10   -7   of 60

@@ -1,0 +1,721 @@
+{
+ "run": "2026-12-31_qwen3-s-c-e10-families-mixed-full1-q0.5-inplace0.5-vg2.1-full035_d0.35.0_s0",
+ "launch": "2026-12-31_110852",
+ "commit": "f68406de9822615de971947a94a2fd6bfae18766",
+ "config": "training/configs/qwen3-s-c-e10.toml",
+ "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits",
+ "benched": "python -m training.bench <run> --chat, bench 6.0.0, this branch, 2026-12-31",
+ "result": {
+  "train": {
+   "bpc": 0.31240536066160546,
+   "bpc_text": 0.3176074853015483,
+   "bpc_answers": 0.2973773949908708,
+   "accuracy": 0.38997475976103657
+  },
+  "valid": {
+   "bpc": 0.328248246505265,
+   "bpc_text": 0.3391384229639745,
+   "bpc_answers": 0.2909840806525967,
+   "accuracy": 0.42410302731607324
+  },
+  "probe": {
+   "bpc": 0.4211754519570083,
+   "bpc_text": 0.4163320539112639,
+   "bpc_answers": 0.4343473379206811,
+   "accuracy": 0.4125281772116411
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.2986140134379682,
+    "bpc_text": 0.3541245006177469,
+    "bpc_answers": 0.1073134336955589,
+    "accuracy": 0.7383505685634691,
+    "bpc_format": 0.0053458648994013785
+   },
+   "probe": {
+    "bpc": 0.39355984155806717,
+    "bpc_text": 0.4350788036173007,
+    "bpc_answers": 0.27051500356422187,
+    "accuracy": 0.6756379872285013,
+    "bpc_format": 0.005060143372264344
+   }
+  },
+  "books": {
+   "held": {
+    "all": {
+     "tokens": 726941,
+     "perplexity": 40.23675022191929
+    },
+    "es": {
+     "tokens": 264481,
+     "perplexity": 38.38186202817383
+    },
+    "en": {
+     "tokens": 122307,
+     "perplexity": 34.48134713010299
+    },
+    "fr": {
+     "tokens": 78826,
+     "perplexity": 25.4915718679191
+    },
+    "pl": {
+     "tokens": 91609,
+     "perplexity": 46.59539062709741
+    },
+    "de": {
+     "tokens": 99062,
+     "perplexity": 59.63640531586258
+    },
+    "uk": {
+     "tokens": 70656,
+     "perplexity": 49.697243191793426
+    }
+   },
+   "reading": {
+    "all": {
+     "right": 0,
+     "questions": 24,
+     "accuracy": 0.0
+    },
+    "book/50": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/es": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-es-pg68154": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/120": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "lang/en": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-en-pg97": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-fr-pg71820": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg29376": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/de": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg59161": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/131": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-pl-prawo-dziecka-szacunku": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/ua-lit-449681": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/uk": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/uk-knowledge-rusova-pryroda-1922": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    }
+   },
+   "questions": {
+    "all": {
+     "right": 46,
+     "questions": 274,
+     "accuracy": 0.1678832116788321
+    },
+    "form/gap_choice": {
+     "right": 16,
+     "questions": 57,
+     "accuracy": 0.2807017543859649
+    },
+    "form/gap_open": {
+     "right": 2,
+     "questions": 57,
+     "accuracy": 0.03508771929824561
+    },
+    "form/next_word": {
+     "right": 0,
+     "questions": 60,
+     "accuracy": 0.0
+    },
+    "form/number_present": {
+     "right": 2,
+     "questions": 4,
+     "accuracy": 0.5
+    },
+    "form/order": {
+     "right": 8,
+     "questions": 36,
+     "accuracy": 0.2222222222222222
+    },
+    "form/word_present": {
+     "right": 18,
+     "questions": 60,
+     "accuracy": 0.3
+    },
+    "lang/de": {
+     "right": 7,
+     "questions": 48,
+     "accuracy": 0.14583333333333334
+    },
+    "lang/en": {
+     "right": 3,
+     "questions": 43,
+     "accuracy": 0.06976744186046512
+    },
+    "lang/es": {
+     "right": 10,
+     "questions": 46,
+     "accuracy": 0.21739130434782608
+    },
+    "lang/fr": {
+     "right": 4,
+     "questions": 42,
+     "accuracy": 0.09523809523809523
+    },
+    "lang/pl": {
+     "right": 12,
+     "questions": 48,
+     "accuracy": 0.25
+    },
+    "lang/uk": {
+     "right": 10,
+     "questions": 47,
+     "accuracy": 0.2127659574468085
+    }
+   },
+   "questions_short": {
+    "all": {
+     "right": 32,
+     "questions": 210,
+     "accuracy": 0.1523809523809524
+    },
+    "form/gap_choice": {
+     "right": 6,
+     "questions": 35,
+     "accuracy": 0.17142857142857143
+    },
+    "form/gap_open": {
+     "right": 1,
+     "questions": 35,
+     "accuracy": 0.02857142857142857
+    },
+    "form/next_word": {
+     "right": 2,
+     "questions": 58,
+     "accuracy": 0.034482758620689655
+    },
+    "form/number_present": {
+     "right": 2,
+     "questions": 2,
+     "accuracy": 1.0
+    },
+    "form/order": {
+     "right": 5,
+     "questions": 22,
+     "accuracy": 0.22727272727272727
+    },
+    "form/word_present": {
+     "right": 16,
+     "questions": 58,
+     "accuracy": 0.27586206896551724
+    },
+    "lang/de": {
+     "right": 4,
+     "questions": 40,
+     "accuracy": 0.1
+    },
+    "lang/en": {
+     "right": 2,
+     "questions": 26,
+     "accuracy": 0.07692307692307693
+    },
+    "lang/es": {
+     "right": 7,
+     "questions": 37,
+     "accuracy": 0.1891891891891892
+    },
+    "lang/fr": {
+     "right": 6,
+     "questions": 32,
+     "accuracy": 0.1875
+    },
+    "lang/pl": {
+     "right": 7,
+     "questions": 34,
+     "accuracy": 0.20588235294117646
+    },
+    "lang/uk": {
+     "right": 6,
+     "questions": 41,
+     "accuracy": 0.14634146341463414
+    }
+   },
+   "questions_chat": {
+    "all": {
+     "right": 14,
+     "questions": 210,
+     "accuracy": 0.06666666666666667
+    },
+    "form/gap_choice": {
+     "right": 2,
+     "questions": 35,
+     "accuracy": 0.05714285714285714
+    },
+    "form/gap_open": {
+     "right": 1,
+     "questions": 35,
+     "accuracy": 0.02857142857142857
+    },
+    "form/next_word": {
+     "right": 0,
+     "questions": 58,
+     "accuracy": 0.0
+    },
+    "form/number_present": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "form/order": {
+     "right": 7,
+     "questions": 22,
+     "accuracy": 0.3181818181818182
+    },
+    "form/word_present": {
+     "right": 4,
+     "questions": 58,
+     "accuracy": 0.06896551724137931
+    },
+    "lang/de": {
+     "right": 1,
+     "questions": 40,
+     "accuracy": 0.025
+    },
+    "lang/en": {
+     "right": 2,
+     "questions": 26,
+     "accuracy": 0.07692307692307693
+    },
+    "lang/es": {
+     "right": 4,
+     "questions": 37,
+     "accuracy": 0.10810810810810811
+    },
+    "lang/fr": {
+     "right": 2,
+     "questions": 32,
+     "accuracy": 0.0625
+    },
+    "lang/pl": {
+     "right": 1,
+     "questions": 34,
+     "accuracy": 0.029411764705882353
+    },
+    "lang/uk": {
+     "right": 4,
+     "questions": 41,
+     "accuracy": 0.0975609756097561
+    }
+   }
+  },
+  "book_cognition_v2": {
+   "prompts": 540,
+   "format_ok": 491,
+   "recognized": 511,
+   "text_right": 12,
+   "forms": {
+    "letter": 491,
+    "text": 20,
+    "other": 28,
+    "unfinished": 1
+   },
+   "questions": 270,
+   "pairs": 96,
+   "same_letter": 215,
+   "pair_orders": 192,
+   "switched_content": 10,
+   "content_ok": 261,
+   "both_content": 20,
+   "joint_content": 0,
+   "strict_ok": 249,
+   "both_strict": 14,
+   "joint_strict": 0
+  }
+ },
+ "steps": 33411,
+ "train_seconds": 1608,
+ "dataset": {
+  "train_records": 535401,
+  "train_tokens": 46084076,
+  "dropped": {
+   "records": 431,
+   "tokens": 2422380
+  }
+ },
+ "bench_chat": {
+  "bench_version": "6.0.0",
+  "all": {
+   "passed": 839,
+   "total": 2098,
+   "rate": 0.39990467111534794
+  },
+  "by_lang": {
+   "de": {
+    "passed": 4,
+    "total": 16
+   },
+   "en": {
+    "passed": 217,
+    "total": 535
+   },
+   "es": {
+    "passed": 206,
+    "total": 502
+   },
+   "fr": {
+    "passed": 6,
+    "total": 16
+   },
+   "pl": {
+    "passed": 194,
+    "total": 509
+   },
+   "uk": {
+    "passed": 212,
+    "total": 520
+   }
+  },
+  "by_skill": {
+   "access": {
+    "passed": 5,
+    "total": 12
+   },
+   "application": {
+    "passed": 3,
+    "total": 4
+   },
+   "belief": {
+    "passed": 45,
+    "total": 112
+   },
+   "business": {
+    "passed": 16,
+    "total": 24
+   },
+   "calendar": {
+    "passed": 2,
+    "total": 4
+   },
+   "chat": {
+    "passed": 70,
+    "total": 120
+   },
+   "choice": {
+    "passed": 23,
+    "total": 56
+   },
+   "clock": {
+    "passed": 0,
+    "total": 4
+   },
+   "count": {
+    "passed": 24,
+    "total": 66
+   },
+   "couple": {
+    "passed": 11,
+    "total": 16
+   },
+   "day": {
+    "passed": 6,
+    "total": 8
+   },
+   "effort": {
+    "passed": 17,
+    "total": 20
+   },
+   "estimate": {
+    "passed": 4,
+    "total": 8
+   },
+   "ethics": {
+    "passed": 13,
+    "total": 28
+   },
+   "exchange": {
+    "passed": 13,
+    "total": 28
+   },
+   "figure": {
+    "passed": 0,
+    "total": 4
+   },
+   "form": {
+    "passed": 2,
+    "total": 8
+   },
+   "game": {
+    "passed": 18,
+    "total": 40
+   },
+   "grid": {
+    "passed": 1,
+    "total": 12
+   },
+   "grounding": {
+    "passed": 17,
+    "total": 66
+   },
+   "hearing": {
+    "passed": 26,
+    "total": 44
+   },
+   "history": {
+    "passed": 3,
+    "total": 8
+   },
+   "holiday": {
+    "passed": 21,
+    "total": 37
+   },
+   "json": {
+    "passed": 19,
+    "total": 60
+   },
+   "kinds": {
+    "passed": 6,
+    "total": 12
+   },
+   "life": {
+    "passed": 6,
+    "total": 8
+   },
+   "logic": {
+    "passed": 4,
+    "total": 12
+   },
+   "measure": {
+    "passed": 7,
+    "total": 12
+   },
+   "motion": {
+    "passed": 9,
+    "total": 12
+   },
+   "names": {
+    "passed": 6,
+    "total": 20
+   },
+   "needs": {
+    "passed": 9,
+    "total": 16
+   },
+   "numbers": {
+    "passed": 6,
+    "total": 20
+   },
+   "para_new": {
+    "passed": 64,
+    "total": 240
+   },
+   "para_seen": {
+    "passed": 34,
+    "total": 80
+   },
+   "people": {
+    "passed": 11,
+    "total": 28
+   },
+   "persistence": {
+    "passed": 16,
+    "total": 44
+   },
+   "plan": {
+    "passed": 13,
+    "total": 44
+   },
+   "predict": {
+    "passed": 9,
+    "total": 31
+   },
+   "pretend": {
+    "passed": 10,
+    "total": 16
+   },
+   "program": {
+    "passed": 0,
+    "total": 1
+   },
+   "properties": {
+    "passed": 18,
+    "total": 40
+   },
+   "relation": {
+    "passed": 1,
+    "total": 19
+   },
+   "rules": {
+    "passed": 12,
+    "total": 16
+   },
+   "scenes": {
+    "passed": 15,
+    "total": 28
+   },
+   "science": {
+    "passed": 3,
+    "total": 4
+   },
+   "sequence": {
+    "passed": 1,
+    "total": 2
+   },
+   "social": {
+    "passed": 28,
+    "total": 52
+   },
+   "space": {
+    "passed": 4,
+    "total": 8
+   },
+   "spelling": {
+    "passed": 3,
+    "total": 12
+   },
+   "steps": {
+    "passed": 4,
+    "total": 12
+   },
+   "symbolic_brackets": {
+    "passed": 3,
+    "total": 4
+   },
+   "symbolic_calc": {
+    "passed": 4,
+    "total": 12
+   },
+   "symbolic_numbers": {
+    "passed": 2,
+    "total": 12
+   },
+   "symbolic_sequences": {
+    "passed": 4,
+    "total": 12
+   },
+   "table": {
+    "passed": 29,
+    "total": 96
+   },
+   "table_prose": {
+    "passed": 33,
+    "total": 96
+   },
+   "talk": {
+    "passed": 1,
+    "total": 2
+   },
+   "tell": {
+    "passed": 6,
+    "total": 8
+   },
+   "thread": {
+    "passed": 33,
+    "total": 96
+   },
+   "time": {
+    "passed": 11,
+    "total": 19
+   },
+   "translate": {
+    "passed": 9,
+    "total": 40
+   },
+   "unknown": {
+    "passed": 3,
+    "total": 8
+   },
+   "vocabulary": {
+    "passed": 0,
+    "total": 8
+   },
+   "why": {
+    "passed": 13,
+    "total": 20
+   },
+   "words": {
+    "passed": 10,
+    "total": 27
+   },
+   "yaml": {
+    "passed": 20,
+    "total": 60
+   }
+  },
+  "by_generalizes": {
+   "beyond": {
+    "passed": 80,
+    "total": 272
+   },
+   "compose": {
+    "passed": 9,
+    "total": 28
+   },
+   "transfer": {
+    "passed": 338,
+    "total": 715
+   },
+   "twist": {
+    "passed": 54,
+    "total": 106
+   }
+  },
+  "ended": 2093
+ }
+}
