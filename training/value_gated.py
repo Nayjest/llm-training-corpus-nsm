@@ -133,7 +133,11 @@ class ValueGatedLayer(nn.Module):
         gate = 2 * F.linear(z, self.gate).sigmoid()
         y = y * gate.transpose(1, 2).unsqueeze(-1)
         x = x + b.out(y.transpose(1, 2).reshape(batch, length, width))
-        gate, up = b.gate_up(b.ffn_norm(x)).chunk(2, dim=-1)
+        packed = b.gate_up(b.ffn_norm(x))
+        if self.geglu and getattr(self, "fused_steps", False):
+            from experiments.fused_steps.kernel import Fused
+            return x + b.down(Fused.apply(packed)), first_v
+        gate, up = packed.chunk(2, dim=-1)
         return x + b.down((F.gelu(gate) if self.geglu else F.silu(gate)) * up), first_v
 
 

@@ -46,6 +46,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     book_files = set()
     pools = set()
     access = set()
+    if any(run.get("name") == "fused-steps" for run in runs):
+        runs = [*runs, {"config": "training/configs/qwen3-s-c-e10.toml"}]
     for run in runs:
         if run.get("command"):
             continue
