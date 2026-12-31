@@ -343,7 +343,11 @@ The code adds only what a fair comparison needs:
 the launch: 22 runs on 16 RTX 3090s, about 28 machine-hours, **$7–9**
 (capped at $12), **about 2.5 hours** from start to the last result,
 mostly L at 20 epochs. That is about 6% of the $126 spent on all cloud
-training so far.
+training so far. Before it, [`cloud-scaling-smoke.yml`](../../training/cloud-scaling-smoke.yml)
+runs the new parts on a sliver of the data on three machines (`periodic`
+with the bench, the pool's rotation, the timing): about 15 minutes and
+$0.10. The laptop could not run this check locally, with 0.5–3 GB of
+memory free beside other sessions' jobs.
 
 **Rules, fixed before the runs.** σ is the pooled standard deviation of
 the bench between seeds of one arm, measured in this launch (at least 8

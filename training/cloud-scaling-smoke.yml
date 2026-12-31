@@ -1,0 +1,23 @@
+# The smoke check before cloud-scaling.yml: the whole pipeline of its new parts on a
+# sliver of the data, on the machines it will use (rule 11 of experiments/README.md):
+#   python -m training.cloud up training/cloud-scaling-smoke.yml
+# `periodic` with the bench asked on the machine, the fresh pool's access rotation, and
+# the timing command. About 15 minutes and $0.10.
+runs:
+  - {config: training/configs/qwen3-s-c-scale.toml, smoke: true, tag: smoke, bench: true}
+  - {config: training/configs/qwen3-s-c-scale-pool4.toml, smoke: true, tag: smoke, bench: true}
+  - command: >-
+      python -m training.timing training/configs/qwen3-s-c-e10.toml training/configs/qwen3-l-c-e10.toml
+      --batches 32,128 --warm 20 --steps 20 --out training/timing/smoke
+    name: timing-smoke
+    results: training/timing/smoke
+    weight: 0.05
+
+machines: 3
+gpus:
+  RTX 3090: 1.0
+interruptible: false
+max_price: 0.40
+budget: 1.0
+max_hours: 1
+linger_minutes: 20
