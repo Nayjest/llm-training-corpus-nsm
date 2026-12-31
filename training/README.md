@@ -64,6 +64,13 @@ A run id names the recipe and the decoder's version, not the rest of the
 code: see [Run ids](#run-ids) before training a recipe that another run
 trained the same day.
 
+Training is not bit-reproducible by default: two runs of one config and
+seed may differ, because GPU kernels can add in another order each time.
+`--deterministic`, or `[train] deterministic = true`, makes a repeat give
+the same weights, at about 1.1× the step time. Use it to pair arms on the
+same seeds, to let one control serve later arms, and to reproduce or debug
+a run: see [Deterministic runs](#deterministic-runs).
+
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
@@ -1745,6 +1752,35 @@ kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
 PyTorch's deterministic algorithms, which raise where an op has none. A run of one
 config and seed then gives bit-identical weights on any machine with the same
 GPU, image and packages. The flag is kept in run.json's config.
+
+It is off by default, and stays so: of the recipes only `s-c-fast-x3-det` turns
+it on, and runs without it keep the speed they had. Turn it on where the
+comparison needs it.
+
+- **When to use it.**
+  - Paired comparisons: arms trained on the same seeds, where a difference
+    should be the arms', not the machines'.
+  - A control trained once and reused by later arms on its seeds, as long as
+    nothing that trains has changed: the code, the datasets, the tokenizer
+    and the pool.
+  - Debugging and reproducing a run: a repeat of a config and seed retraces it
+    step for step.
+  - Not needed for a single run or a smoke run.
+- **Its limits.**
+  - Bit-identity holds only on the same GPU model, the same image and the same
+    packages. A launch that should repeat another's runs keeps one GPU model in
+    `gpus`, and the same `image` and `pip`
+    ([cloud/README.md](cloud/README.md#the-launch-file)).
+  - PyTorch raises on an op that has no deterministic version. A recipe that
+    uses one stops with an error when the op is first called, rather than
+    training on without the guarantee.
+  - So far it has been checked on GPUs only on the S fast recipe (S, about an
+    hour on an RTX 3090) with the vg2 decoder, in the pilot's runs under "What it
+    showed" below. vg3's
+    fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
+    not been checked under it yet. On the CPU, vg3's S model trains under the
+    switch with no op raising and repeats exactly. Before relying on it for
+    another recipe or decoder, train one seed of it twice and compare.
 
 - **What it buys.** Arms can be paired on the same seeds with no machine noise
   between them. A control trained once can serve later arms on those seeds, as
