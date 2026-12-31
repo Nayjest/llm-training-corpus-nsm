@@ -825,6 +825,12 @@ are optimiser steps at batch 256.
   vg3 gained 22, 7 and 37 correct replies out of 2,098 on S, M and L.
   Each comparison used one seed. Rule and event transfer stayed near chance.
 
+- **F56. A recurrent middle layer improved chat at a throughput cost.**
+  In the [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360),
+  Gated DeltaNet-2 gained 26, 14 and 16 correct replies out of 2,818 on
+  S, M and L at the same parameter counts. Matched text throughput fell
+  10.5% on average. One seed, with ranked transfer still near chance.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -969,7 +975,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    shortened training steps at all three sizes. The
    [next comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350)
    selected `vg3` for new runs (F55).
-   Hold that revision fixed for dataset comparisons. Track counting, uncertainty and
+   The [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360)
+   selected `vg4` (F56). Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.

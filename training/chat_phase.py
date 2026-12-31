@@ -93,7 +93,7 @@ def main() -> None:
     cfg, t, m = src["config"], src["config"]["train"], src["config"]["model"]
     arch, arch_version = common.decoder(src)
     if (arch_version != common.arch_version(arch)
-            and (arch, arch_version) not in {("value_gated", 2), ("value_gated", "2.1"), ("value_gated", 3)}):
+            and (arch, common.network(arch_version)) not in {("value_gated", 2), ("value_gated", "2.1"), ("value_gated", 3)}):
         raise SystemExit(f"{a.run} trained {arch} v{arch_version}, and this code has v{common.arch_version(arch)}: "
                          f"its weights mean something else here; see {common.RUN_IDS}")
     m.setdefault("arch_version", arch_version)
@@ -186,7 +186,7 @@ def main() -> None:
     chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], src["seed"] + 7919,
                                     steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0,
                                     instruction_rate=rate, languages=langs, instruction_stats=stats,
-                                    ema=common.network(arch_version) == 3)
+                                    ema=common.network(arch_version) in (3, 4))
     if stats:
         info["dataset"]["chat_instructions"] = stats
     seconds = time.perf_counter() - start

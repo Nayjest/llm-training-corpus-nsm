@@ -3,7 +3,52 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use `vg3` at all sizes.
+mixed results by language. New runs use [`vg4`](#four-decoder-candidates-on-0360) at all sizes.
+
+## Four decoder candidates on 0.36.0
+
+**Adopt the [Gated DeltaNet-2](https://arxiv.org/abs/2605.22791) hybrid as [vg4](../../training/README.md#vg4) at all sizes.**
+It scored 26, 14 and 16 more correct answers on S, M and L at exactly the vg3.1
+parameter counts. Mean accuracy rose from 39.73% to 40.40% (+0.66 percentage
+points before rounding). Canon-A also improved the mean but finished second.
+Attention Residuals and moving the outer FFNs to the middle lost on average.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean / 2,818 | Mean change | Training targets/s vs vg3.1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vg3.1 | 1,050 | 1,101 | 1,208 | 1,119.7 | — | — |
+| **Gated DeltaNet-2** | **1,076** | 1,115 | **1,224** | **1,138.3** | **+18.7** | −10.5% |
+| Canon-A | 1,067 | **1,134** | 1,188 | 1,129.7 | +10.0 | −5.7% |
+| Block Attention Residuals | 1,007 | 1,095 | 1,222 | 1,108.0 | −11.7 | −9.7% |
+| Middle FFNs | 1,019 | 1,122 | 1,177 | 1,106.0 | −13.7 | +3.3% |
+
+**Protocol.** Pick the largest mean chat pass count above vg3.1, weighting
+S, M and L equally. Use one architecture for all sizes. The control and all
+four candidates used dataset 0.36.0 at `2526fcbf`, the same whole-word
+tokenizer, C-e10 recipes, seed 0, ten text epochs and chat with late averaging.
+The new role-binding tasks from #602 arrived later and were absent from all arms.
+Each run took 35,429 text steps and 1,771 chat steps. One SHA-256 digest
+matched across every run's input IDs, loss masks and chat targets. We regraded
+all 42,270 answers with benchmark 7.0.0. One seed gives no estimate of
+variation across seeds. Smaller sizes inherit the decision.
+
+**Trade-off.** On a single 300 W RTX 3090 the hybrid processed 12.5%, 10.8%
+and 8.0% fewer text targets per second on S, M and L. The matched test includes
+forward, backward, clipping and AdamW at zero learning rate after warmup.
+It excludes chat and inference. Full runs used different hosts with different
+power limits, so the table uses the matched measurement.
+
+**Where quality changed.** Across all three sizes vg4 gained 1,131 answers
+and lost 1,075. English gained 32 and Ukrainian 27. Spanish lost 8.
+Belief gained 10, counting 7 and logic stayed level. Choice lost 18 and
+prediction lost 12. The separate transfer test stayed near chance
+(49.96% to 49.98% ranked accuracy). This supports the chat score improvement
+under the stated rule. It leaves broad reasoning and transfer gains unproven.
+
+The [experiment archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/33b1e64420d1286fd4cc7fead44191853b6dec9b/experiments/vg4lab)
+contains the four implementations, input digests, answers, transfer and
+timing records and the regrading script. Only the selected change enters
+the trainer. Vast.ai billed about $3.12 including the matched speed test and
+a Canon L restart in epoch one.
 
 ## Decoder and chat training on 0.35.0
 

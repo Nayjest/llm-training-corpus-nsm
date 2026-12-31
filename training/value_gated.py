@@ -39,11 +39,20 @@ class ValueGatedConfig(PreTrainedConfig):
     ffn_activation: str = "silu"
     # vg3 spreads the FFN budget across layers. Older exports narrow only the last.
     ffn_widths: list[int] | None = None
+    # vg4 uses a Gated Delta Rule-2 update in the middle attention layer.
+    delta_rank: int = 0
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
     eos_token_id: int = 0
     pad_token_id: int = 0
+
+    @property
+    def layer_types(self):
+        types = ["full_attention"] * self.num_hidden_layers
+        if self.delta_rank:
+            types[self.num_hidden_layers // 2] = "linear_attention"
+        return types
 
     @property
     def final_ffn_width(self):
@@ -102,6 +111,52 @@ class _Block(nn.Module):
         self.mix = nn.Parameter(torch.tensor(.5)) if index else None
 
 
+def _delta_step(q, k, e, z, log_decay, state):
+    """One edit, then read. All token tensors have shape [batch, heads, 1, dim]."""
+    state = state * log_decay.exp().transpose(-2, -1)
+    state = state + k.transpose(-2, -1) @ (z - e @ state)
+    return q @ state, state
+
+
+def _delta_chunks(q, k, e, z, log_decay, state, chunk=64):
+    """Solve all within-chunk edits in parallel. Carry only the boundary state."""
+    batch, heads, length, dim = q.shape
+    if length == 1:
+        return _delta_step(q, k, e, z, log_decay, state)
+    chunk = min(chunk, length)
+    tail = -length % chunk
+    n = (length + tail) // chunk
+
+    def split(t):
+        if tail:
+            # Artificial suffix tokens leave the memory unchanged.
+            t = F.pad(t, (0, 0, 0, tail))
+        return t.reshape(batch, heads, n, chunk, dim)
+
+    # In chunk coordinates S_t/gamma_t, the update adds
+    # (k_t/gamma_t) (z_t - (e_t * gamma_t)ᵀ S'_{t-1})ᵀ.
+    gamma = split(log_decay).cumsum(-2).exp()
+    keys = (split(k) / gamma).transpose(-2, -1)
+    erase = split(e) * gamma
+    query = split(q) * gamma
+    # U = Z - E S_start - tril(E Kᵀ, -1) U. Solve once for both
+    # right-hand sides, independently of the state entering each chunk.
+    lower = (erase @ keys).tril(-1)
+    rhs = torch.cat((split(z), erase), -1)
+    solved = torch.linalg.solve_triangular(lower, rhs, upper=False, unitriangular=True)
+    values, reads = solved.chunk(2, dim=-1)
+    scores = (query @ keys).tril()
+    outputs = []
+    ends = gamma[:, :, :, -1].unsqueeze(-1)
+    # Unbind once so backward concatenates the chunk gradients in one pass.
+    for u, r, q_i, s, end, k_i in zip(values.unbind(2), reads.unbind(2), query.unbind(2),
+                                      scores.unbind(2), ends.unbind(2), keys.unbind(2)):
+        edits = u - r @ state
+        outputs.append(q_i @ state + s @ edits)
+        state = end * (state + k_i @ edits)
+    return torch.cat(outputs, dim=-2)[:, :, :length], state
+
+
 class ValueGatedLayer(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
@@ -109,6 +164,42 @@ class ValueGatedLayer(nn.Module):
         self.geglu = cfg.ffn_activation == "gelu"
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
+        self.edit = self.edit_projection(cfg) if cfg.delta_rank and index == cfg.num_hidden_layers // 2 else None
+
+    @staticmethod
+    def edit_projection(cfg):
+        d, rank = cfg.hidden_size, cfg.delta_rank
+        return nn.Sequential(nn.Linear(d, rank, bias=False), nn.Linear(rank, 3 * d, bias=False))
+
+    def delta_attention(self, z, qk, v, mask, cache, depth):
+        """Gated DeltaNet-2, arXiv:2605.22791, with separate erase and write gates."""
+        b = self.block
+        batch, length, _ = z.shape
+        gates = self.edit(z).view(batch, length, 3 * b.heads, b.dim).transpose(1, 2)
+        # Keep the cumulative decay and triangular solve out of BF16 autocast.
+        with torch.autocast(device_type=z.device.type, enabled=False):
+            q, k = F.normalize(qk.transpose(1, 2).float(), dim=-1).chunk(2, dim=1)
+            erase, write, forget = gates.float().chunk(3, dim=1)
+            # Bound inverse decay by exp(8) per 64-token chunk.
+            decay = -F.softplus(forget - 4.0).clamp_max(0.125)
+            if mask is not None:
+                # Padding must leave memory intact. A 2D padding mask contains
+                # only real input positions, even with a preallocated KV cache.
+                if mask.ndim == 2:
+                    valid = mask[:, None, -length:, None].bool()
+                else:
+                    valid = mask[:, :, -1, -length:].unsqueeze(-1)
+                    if valid.dtype != torch.bool:
+                        valid = valid == 0
+                k = k * valid
+                decay = decay * valid
+            state = cache.layers[depth].recurrent_states[0] if cache is not None else None
+            if state is None:
+                state = k.new_zeros((batch, b.heads, b.dim, b.dim))
+            y, state = _delta_chunks(q, k, erase.sigmoid() * k, write.sigmoid() * v.float(), decay, state)
+            if cache is not None:
+                cache.update_recurrent_state(state, depth)
+        return y.to(v.dtype)
 
     @property
     def mix(self):
@@ -128,18 +219,21 @@ class ValueGatedLayer(nn.Module):
         cos, sin = phases
         left, right = qk.chunk(2, dim=-1)
         qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
-        q, k = qk.to(v.dtype).transpose(1, 2).chunk(2, dim=1)
         # Each cache slot already holds this layer's mixed values for past tokens.
         if first_v is None:
             first_v = v
         else:
             v = self.mix_values(z, v, first_v)
         v = v.transpose(1, 2)
-        if cache is not None:
-            k, v = cache.update(k, v, depth)
-        y = F.scaled_dot_product_attention(
-            q, k, v, attn_mask=mask, is_causal=mask is None and length > 1,
-            dropout_p=b.dropout if self.training else 0.)
+        if self.edit is not None:
+            y = self.delta_attention(z, qk, v, mask, cache, depth)
+        else:
+            q, k = qk.to(v.dtype).transpose(1, 2).chunk(2, dim=1)
+            if cache is not None:
+                k, v = cache.update(k, v, depth)
+            y = F.scaled_dot_product_attention(
+                q, k, v, attn_mask=mask, is_causal=mask is None and length > 1,
+                dropout_p=b.dropout if self.training else 0.)
         # Zero-initialized gate weights give each head exactly unit amplitude.
         gate = 2 * F.linear(z, self.gate).sigmoid()
         y = y * gate.transpose(1, 2).unsqueeze(-1)
@@ -170,7 +264,8 @@ class ValueGatedDecoder(nn.Module):
         cfg = self.config
         if use_cache is None:
             use_cache = cfg.use_cache
-        if use_cache and past_key_values is None:
+        if use_cache and (past_key_values is None or
+                          (cfg.delta_rank and isinstance(past_key_values, DynamicCache) and not past_key_values.layers)):
             past_key_values = DynamicCache(config=cfg)
         # Compiling can materialize a full triangle even for dense text.
         # With ordinary positions and no cache, SDPA can enforce it directly.
@@ -179,11 +274,18 @@ class ValueGatedDecoder(nn.Module):
         if position_ids is None:
             start = past_key_values.get_seq_length() if past_key_values is not None else 0
             position_ids = torch.arange(x.size(1), device=x.device)[None, :] + start
-        mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
+        if isinstance(attention_mask, dict):
+            # Generation can precompute separate masks for a static hybrid cache.
+            mask = attention_mask["full_attention"]
+            delta_mask = attention_mask.get("linear_attention")
+        else:
+            mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
+            delta_mask = attention_mask
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
         first_v = None
         for depth, layer in enumerate(self.layers):
-            x, first_v = layer(x, phases, mask, past_key_values, depth, first_v)
+            layer_mask = delta_mask if layer.edit is not None else mask
+            x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v)
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 

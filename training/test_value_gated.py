@@ -9,12 +9,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import torch
+from torch.nn import functional as F
 from transformers import Qwen3ForCausalLM
 
 from training import common
 from training.model import build, export, load_model, prepare, sizes
 from training.train import chat_phase, optimizer_of
-from training.value_gated import ValueGatedForCausalLM
+from training.value_gated import ValueGatedForCausalLM, _delta_chunks
 
 
 def recipe(size="4xs"):
@@ -34,6 +35,57 @@ def update(net, opt):
 
 
 class ValueGatedTests(unittest.TestCase):
+    def test_delta_recurrence_and_backward(self):
+        torch.manual_seed(110)
+        shape = (2, 3, 135, 8)
+        q, k, v, b, w, g = (torch.randn(shape, dtype=torch.float64, requires_grad=True) for _ in range(6))
+        init = torch.randn(2, 3, 8, 8, dtype=q.dtype, requires_grad=True)
+        args = (q, k, v, b, w, g, init)
+        key = F.normalize(k, dim=-1)
+        log_decay = -F.softplus(g - 4.).clamp_max(.125)
+        out, state = _delta_chunks(q, key, b.sigmoid() * key, w.sigmoid() * v, log_decay, init)
+        ref, expected = init, []
+        for i in range(shape[2]):
+            decayed = log_decay[:, :, i].exp().unsqueeze(-1) * ref
+            read = ((b[:, :, i].sigmoid() * key[:, :, i]).unsqueeze(-1) * decayed).sum(-2)
+            correction = w[:, :, i].sigmoid() * v[:, :, i] - read
+            ref = decayed + key[:, :, i].unsqueeze(-1) * correction.unsqueeze(-2)
+            expected.append((q[:, :, i].unsqueeze(-1) * ref).sum(-2))
+        expected = torch.stack(expected, dim=2)
+        torch.testing.assert_close(out, expected)
+        torch.testing.assert_close(state, ref)
+        dys = (torch.randn_like(out), torch.randn_like(state))
+        actual_grad = torch.autograd.grad((out, state), args, dys, retain_graph=True)
+        expected_grad = torch.autograd.grad((expected, ref), args, dys)
+        torch.testing.assert_close(actual_grad, expected_grad, rtol=1e-8, atol=1e-10)
+
+    @torch.no_grad()
+    def test_delta_cache_padding_and_chunk_boundaries(self):
+        net = build(recipe("s-c-e10"), 97, 0, 0).eval()
+        ids = torch.randint(1, 97, (2, 71))
+        mask = torch.ones_like(ids)
+        mask[0, :12] = 0
+        pos = (mask.cumsum(-1) - 1).clamp_min(0)
+        ref = net(ids, attention_mask=mask, position_ids=pos, use_cache=False).logits
+        # The masked positions have nonzero embeddings. Ignoring their decay
+        # and writes is required to match the unpadded single-sequence pass.
+        single = net(ids[:1, 12:], use_cache=False).logits
+        torch.testing.assert_close(single, ref[:1, 12:], atol=1e-5, rtol=1e-4)
+        cache = None
+        for i, j in ((0, 63), (63, 70), (70, 71)):
+            part = net(ids[:, i:j], attention_mask=mask[:, :j], position_ids=pos[:, i:j],
+                       past_key_values=cache, use_cache=True)
+            cache = part.past_key_values
+            self.assertEqual(cache.get_seq_length(), j)
+            state = cache.layers[len(net.model.layers) // 2].recurrent_states[0]
+            self.assertEqual(state.shape, (2, net.config.num_attention_heads, 64, 64))
+            torch.testing.assert_close(part.logits, ref[:, i:j], atol=1e-5, rtol=1e-4)
+        args = dict(attention_mask=mask, max_new_tokens=4, do_sample=False, num_beams=3)
+        expected = net.generate(ids, use_cache=False, **args)
+        for impl in ("dynamic", "static"):
+            actual = net.generate(ids, use_cache=True, cache_implementation=impl, **args)
+            self.assertTrue(torch.equal(actual, expected), impl)
+
     def test_compiled_dense_attention(self):
         net = build(recipe(), 97, 0, 7).model.train()
         ref = deepcopy(net)
@@ -47,7 +99,8 @@ class ValueGatedTests(unittest.TestCase):
 
         compiled = torch.compile(net, backend=capture, fullgraph=True, dynamic=False)
         out = compiled(IDS, use_cache=False).last_hidden_state
-        self.assertEqual(attention, [(True, True)] * len(net.layers))
+        n_sdpa = len(net.layers) - 1
+        self.assertEqual(attention, [(True, True)] * n_sdpa)
         triangle = torch.ones(2, 1, 5, 5, dtype=torch.bool).tril()
         target = ref(IDS, attention_mask=triangle, use_cache=False).last_hidden_state
         torch.testing.assert_close(out, target)
@@ -68,7 +121,7 @@ class ValueGatedTests(unittest.TestCase):
         actual = compiled(IDS, **masked).last_hidden_state
         expected = ref(IDS, **masked).last_hidden_state
         torch.testing.assert_close(actual, expected)
-        self.assertEqual(attention[-len(net.layers):], [(False, False)] * len(net.layers))
+        self.assertEqual(attention[-n_sdpa:], [(False, False)] * n_sdpa)
 
     @torch.no_grad()
     def test_budget_and_shapes(self):
@@ -98,10 +151,15 @@ class ValueGatedTests(unittest.TestCase):
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
 
-    def test_measured_vg3_shapes(self):
+    def test_vg4_keeps_measured_vg31_budgets(self):
         for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
                                          ("l", 576, 9, 36_309_896)):
-            net = build(recipe(size + "-c-e10"), 8192, 0, 0)
+            cfg = recipe(size + "-c-e10")
+            net = build(cfg, 8192, 0, 0)
+            vg31 = build(dict(cfg, model=dict(cfg["model"], arch_version="3.1")), 8192, 0, 0)
+            self.assertEqual(sizes(vg31)["total"], count)
+            self.assertTrue(all(b.edit is None for b in vg31.model.layers))
+            self.assertEqual([i for i, b in enumerate(net.model.layers) if b.edit is not None], [depth // 2])
             self.assertEqual((net.config.hidden_size, len(net.model.layers), sizes(net)["total"]),
                              (width, depth, count))
             del net
@@ -139,6 +197,10 @@ class ValueGatedTests(unittest.TestCase):
         for layer in net.model.layers:
             self.assertIn(id(layer.gate), decay)
             self.assertGreater(layer.gate.grad.abs().sum().item(), 0.)
+            if layer.edit is not None:
+                for p in layer.edit.parameters():
+                    self.assertIn(id(p), decay)
+                    self.assertGreater(p.grad.abs().sum().item(), 0.)
             if layer.mix is not None:
                 self.assertNotIn(id(layer.mix), decay)
                 self.assertGreater(layer.mix.grad.abs().item(), 0.)
