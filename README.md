@@ -16,20 +16,20 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Jodee had an umbrella that Claude wanted. She left it at home. She went
-out. Claude took the umbrella. Jodee later came back and thought that
-the umbrella was still at home. She looked for it there, yet she did not
-find it. She was very surprised and felt sad.
-> Do you know why Jodee did not find the umbrella?
-< Because Claude took the umbrella.
-> Do you know who left the umbrella at home?
-< Jodee.
-> Jodee went out. What happened after that?
-< Claude took the umbrella.
+Grazyna Gust wanted an egg. Melda Sauceda had it. She left it at home.
+She went out. Gust took the egg. When Melda came back, she thought that
+the egg was still at home. Though Melda looked for it there, she did not
+find it and was surprised. She was sad.
+> So who left the egg at home?
+< Melda.
+> Tell me how Melda feels.
+< Sad.
+> Why does Melda feel sad?
+< Because Melda did not find the egg.
+> Gust took the egg. What happened after that?
+< Melda came back.
 > And then?
-< Jodee came back.
-> Did Jodee have the umbrella at first?
-< Yes.
+< Melda looked for the egg at home.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -37,19 +37,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Судислава Крип'якевича був хліб. Антал Андрущак дуже хотів з'їсти
-його. Судислав залишив його вдома й кудись пішов. Антал узяв хліб. Потім
-Судислав повернувся. Він думав, що хліб досі вдома. Шукав його там, але
-не знайшов. Де ж був хліб? Судислав дуже здивувався й засмутився.
-> Перекажи коротко, що сталося.
-< Антал узяв хліб, а Судислав шукав його вдома, але не знайшов.
-> Скажи, де хліб.
-< В Антала.
-> Підкажи, чому Судислав не знайшов хліба.
-< Бо Антал узяв хліб.
-> То хто залишив хліб удома?
-< Судислав.
-> Цікаво, як почувається Судислав?
+Судислав Крип'якевич дуже хотів з'їсти хліб. В Антала Андрущака був
+хліб. Антал залишив його вдома й кудись пішов. Судислав узяв хліб. Потім
+Антал повернувся. Він думав, що хліб досі вдома. Шукав його там, але не
+знайшов. Де ж був хліб? Антал дуже здивувався й засмутився.
+> Перекажи текст одним реченням.
+< Судислав узяв хліб, а Антал шукав його вдома, але не знайшов.
+> Цікаво, чому Антал дуже здивувався?
+< Бо Антал думав, що хліб досі вдома.
+> Чи хліб удома?
+< Ні.
+> Підкажи, як почувається Антал.
 < Сумує.
 ```
 
