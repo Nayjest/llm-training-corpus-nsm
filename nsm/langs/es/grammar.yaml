@@ -3239,6 +3239,8 @@
     drop: "{patient:nom} se {agent:cli} {V:slipped:patient} de las manos"
     fall_floor: "{patient:nom} {V:fall:patient} al suelo"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} una pelota"
+    ball_hit: "la pelota {patient:cl} {V:ball_hit:patient} {patient:obj}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El vidrio se rompe fácilmente»"
     be_by_river: "{experiencer:nom} {V:be:experiencer} junto al río"
     be_heavy: "{theme:nom} {A:heavy:theme}"
@@ -3672,8 +3674,7 @@
   followup:
     who: ["¿Quién {p}?", "¿Cuál de ellos {p}?", "¿Y quién {p}?"]
     and: ["¿Y {name}?", "¿Y qué hay de {name}?"]
-    else: ["¿Quién más?", "¿Y quién más?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["¿Quién más?", "¿Y quién más?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["No, te pregunté por {name}.", "No, me refería a {name}.", "Perdón, quería saber de {name}.", "Ah, no, hablaba de {name}."]
     again: ["¿Alguien más?", "¿Y alguien más?"]
     nobody_else: Nadie más.
