@@ -133,7 +133,8 @@ class Worlds(unittest.TestCase):
                     if col.kind == "number":
                         self.assertTrue(col.lo <= r[i] <= col.hi, (t, cid))
                     if col.of:
-                        self.assertIn(r[i], col.of)
+                        parts = r[i] if col.kind == "pair" else (r[i],)
+                        self.assertLessEqual(set(parts), set(col.of))
 
     def test_an_empty_shelf_holds_nothing(self):
         for t in tables():
@@ -538,6 +539,24 @@ class Splits(unittest.TestCase):
             else:           # unless it says a held fact (2 + 6) or name, as any record
                 plain = Item(type="structured", text=text, plain=text)
                 self.assertEqual(part == "probe", held.shows(plain), text)
+
+
+
+class Commas(unittest.TestCase):
+    """A value with a comma: CSV quotes it, and the two CSV mistakes of it."""
+
+    def test_csv_quotes_a_value_with_a_comma(self):
+        lang = Language.load("uk")
+        found = [t for _, t in structured.records(lang) if '"' in t and "Мови" in t and ";" not in t]
+        self.assertTrue(found)
+
+    def test_an_open_quote_does_not_read(self):
+        from nsm import structured_read as sr
+        good = ["name,speaks", 'Оля,"українська, польська"']
+        self.assertEqual(sr.read(good).rows, [["Оля", "українська, польська"]])
+        for broken in (["name,speaks", 'Оля,"українська, польська'], ["name,speaks", "Оля,українська, польська"]):
+            with self.assertRaises(sr.Unread):
+                sr.read_as("csv", broken)
 
 
 if __name__ == "__main__":

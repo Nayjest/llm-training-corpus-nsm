@@ -23,7 +23,7 @@ from nsm.core import names as roster
 from nsm.core.structured import read as R
 from nsm.core.structured.world import CAP, FORMATS, SCHEMAS, header
 
-WORDS = {"person", "pet", "city", "object", "colour", "word", "day", "skill", "shop"}
+WORDS = {"person", "pet", "city", "object", "colour", "word", "day", "skill", "shop", "pair"}
 
 
 @cache

@@ -10,6 +10,7 @@
     city: Miasto
     work: Zawód
     pet: Zwierzę
+    speaks: Języki
     children: Dzieci
     animal: Zwierzę
     owner: Właściciel
@@ -54,6 +55,7 @@
   values:
     yes: tak
     no: nie
+    speaks: {ukrainian: ukraiński, polish: polski, english: angielski, german: niemiecki, french: francuski, spanish: hiszpański}
     work:
       doctor: {m: lekarz, f: lekarka}
       teacher: {m: nauczyciel, f: nauczycielka}
@@ -149,6 +151,8 @@
     times: [["Ile wynosi cena razy ilość {in_row}?", "{total}: {steps}."]]
     ask:
       people:
+        speaks:
+          lookup: [["Jakimi językami mówi {row}?", "{value}."]]
         age:
           lookup: [["Ile lat ma {row}?", "{value}."]]
           most: [["Kto jest najstarszy?", "{row}, {value}."]]
@@ -302,7 +306,7 @@
       fixed: {right: liczby do prawej}
   # The `repair` records (the frames of uk/structured.yaml).
   repair:
-    valid: ["Czy {this} jest poprawnie zapisany?", "Sprawdź {this}.", "Czy tu wszystko jest dobrze?", "Czy w tych danych są błędy?"]
+    valid: ["Czy {this} jest poprawnie zapisany?", "Sprawdź {this}.", "Czy tu wszystko jest dobrze?", "Czy te dane są poprawne?"]
     wrong: ["Co tu jest nie tak?", "Znajdź błąd.", "Gdzie jest błąd?", "Dlaczego tego nie da się odczytać?"]
     python: ["Python pisze `JSONDecodeError: {message}`. Co jest nie tak?", "Przy odczycie pojawia się błąd `{message}`. Co to znaczy?"]
     fix: ["Popraw to.", "Popraw błąd.", "Zapisz to poprawnie."]
@@ -311,8 +315,8 @@
     no: "Nie: {answer}"
     no_bare: "Nie."
     nth: [pierwszym, drugim, trzecim, czwartym, piątym, szóstym, siódmym, ósmym, dziewiątym]
-    values: ["", jedna wartość, dwie wartości, trzy wartości, cztery wartości, pięć wartości]
-    columns: ["", jedna, dwie, trzy, cztery, pięć, sześć]
+    values: ["", jedna wartość, dwie wartości, trzy wartości, cztery wartości, pięć wartości, sześć wartości, siedem wartości, osiem wartości]
+    columns: ["", jedna, dwie, trzy, cztery, pięć, sześć, siedem, osiem]
     causes:
       comma: brakuje przecinka
       quote: brakuje cudzysłowu zamykającego
@@ -324,6 +328,8 @@
       short_row: "jest {values}, a kolumn {columns}"
       rule_row: brakuje wiersza z kreskami pod nagłówkiem
       unclosed: "znacznik <{tag}> nie jest zamknięty"
+      unquoted: wartość z przecinkiem nie jest w cudzysłowie
+      open_quote: cudzysłów jest otwarty i niezamknięty
     ways:
       after: ["po {before} {cause}"]
       between: ["między {value} a {after} {cause}"]
@@ -341,6 +347,7 @@
         table: ["w {nth} wierszu tabeli {cause}"]
       field:
         object: ["w polu „{key}” {cause}"]
+        table: ["w kolumnie „{key}” {cause}"]
       quoted: ["błąd jest w wierszu `{broken_line}`: {cause}"]
       fragment: ["{cause}; powinno być `{fragment}`"]
       edges:

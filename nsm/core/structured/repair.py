@@ -21,6 +21,7 @@ The mistakes (`MISTAKES`), each in the formats where it happens:
 | indent | yaml, md_list (nested) |
 | colon | yaml, kv |
 | short_row | csv, tsv, md_table, html_table: a row without a value the text before it gives |
+| unquoted, open_quote | csv: a value with a comma not in quotes; a quote opened and not closed |
 | rule_row | md_table |
 | unclosed | html_table, html_list |
 
@@ -33,6 +34,7 @@ broken one alone, so the validator finds the same from the record.
 
 from __future__ import annotations
 
+import csv
 import json
 import random
 import re
@@ -47,22 +49,22 @@ HELD_EVERY = 10
 GROUPS = ("schema", "cell", "size", "names")
 CELLS = {tuple(c) for c in world.HELD["cells"]}
 MISTAKES = {"json": ("comma", "quote", "trailing", "single", "bracket"), "yaml": ("indent", "colon"),
-            "md_list": ("indent",), "kv": ("colon",), "csv": ("short_row",), "tsv": ("short_row",),
+            "md_list": ("indent",), "kv": ("colon",), "csv": ("short_row", "unquoted", "open_quote"), "tsv": ("short_row",),
             "md_table": ("short_row", "rule_row"), "html_table": ("short_row", "unclosed"),
             "html_list": ("unclosed",)}
 # the ways an answer says where the mistake is, and the mistakes each fits
 WAYS = {
     "after": {"comma", "trailing", "colon"},
     "between": {"comma"},
-    "line": {"comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
+    "line": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
     "line_col": {"comma", "quote", "trailing", "single", "indent"},
-    "row": {"comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
-    "place": {"comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
-    "field": {"comma", "quote", "single", "indent", "colon"},
-    "quoted": {"comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
-    "caret": {"comma", "quote", "trailing", "single", "indent", "colon"},
-    "fragment": {"comma", "quote", "single", "indent", "colon", "short_row", "rule_row", "unclosed"},
-    "diff": {"comma", "quote", "trailing", "single", "bracket", "indent", "colon", "short_row",
+    "row": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
+    "place": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
+    "field": {"unquoted", "open_quote", "comma", "quote", "single", "indent", "colon"},
+    "quoted": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "indent", "colon", "short_row", "unclosed"},
+    "caret": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "indent", "colon"},
+    "fragment": {"unquoted", "open_quote", "comma", "quote", "single", "indent", "colon", "short_row", "rule_row", "unclosed"},
+    "diff": {"unquoted", "open_quote", "comma", "quote", "trailing", "single", "bracket", "indent", "colon", "short_row",
              "rule_row", "unclosed"},
     "edges": {"bracket", "trailing", "short_row"},
     "none": {"bracket", "rule_row"},
@@ -151,6 +153,10 @@ def places(kind: str, fmt: str, style: str, text: str) -> list[tuple[int, str]]:
                for i, line in enumerate(lines) if re.match(r"^(?:- |  )?[^:\s][^:]*: \S", line)]
     elif kind == "rule_row":
         out = ["\n".join(lines[:1] + lines[2:])]
+    elif kind in ("unquoted", "open_quote"):            # a CSV value that holds the separator
+        out = [text[:m.start()] + m.group(1) + text[m.end():] if kind == "unquoted"
+               else text[:m.end() - 1] + text[m.end():]
+               for m in re.finditer(r'"([^"\n]*,[^"\n]*)"', text)]
     elif kind == "unclosed":
         tag = "</td>" if fmt == "html_table" else "</li>"
         out = [text[:m.start()] + text[m.end():] for m in re.finditer(re.escape(tag), text)]
@@ -233,6 +239,11 @@ def slip(kind: str, fmt: str, broken: str, fixed: str, names: list[str]) -> Slip
         s = replace(s, key=key, fragment=fixed_line)
     if kind in ("short_row", "unclosed"):
         s = replace(s, fragment=fixed_line)
+    if kind in ("unquoted", "open_quote"):
+        head = next(csv.reader([flines[0]]))
+        cells = next(csv.reader([fixed_line]))
+        at = next(n for n, c in enumerate(cells) if "," in c)
+        s = replace(s, key=head[at], fragment=f'"{cells[at]}"')
     if kind == "rule_row":
         s = replace(s, fragment=flines[1], fixed_line=flines[1])
     if kind == "bracket":
@@ -249,16 +260,20 @@ def slip(kind: str, fmt: str, broken: str, fixed: str, names: list[str]) -> Slip
         data_rows = len(blines) - (2 if fmt == "md_table" else 1 if fmt != "html_table" else 3)
         if s.row == data_rows - 1:
             s = replace(s, edge="last")
-        s = replace(s, slots={"values": len(cells_of(fmt, blines[line - 1])), "columns": len(names)})
+        s = replace(s, slots={"values": len(cells_of(fmt, blines[line - 1], blines[0])), "columns": len(names)})
     if kind == "unclosed":
         s = replace(s, slots={"tag": "td" if fmt == "html_table" else "li"})
     return s
 
 
-def cells_of(fmt: str, line: str) -> list[str]:
+def separator(fmt: str, header: str) -> str:
+    """CSV's separator, by its header, which holds no comma of a value."""
+    return "\t" if fmt == "tsv" else ";" if ";" in header else ","
+
+
+def cells_of(fmt: str, line: str, header: str = "") -> list[str]:
     if fmt in ("csv", "tsv"):
-        sep = "\t" if fmt == "tsv" else ";" if ";" in line and "," not in line else ","
-        return line.split(sep)
+        return next(csv.reader([line], delimiter=separator(fmt, header or line)))
     if fmt == "md_table":
         return line.strip("|").split("|")
     return re.findall(r"<td>", line)
@@ -302,6 +317,10 @@ def _draw(i: int) -> Repair | None:
     elif (mistake, fmt) in CELLS:
         return None
     schemas = [s for s in SCHEMAS.values() if s.held == (held == "schema")]
+    if mistake in ("unquoted", "open_quote"):
+        schemas = [s for s in schemas if any(c.kind == "pair" for c in s.columns)]
+        if not schemas:
+            return None
     if mistake == "short_row":
         schemas = [s for s in schemas if TEXT_KEY in [c.id for c in s.columns]]
         if not schemas:
@@ -315,9 +334,17 @@ def _draw(i: int) -> Repair | None:
         rows = max(rows, 2)
     columns = world.PROBE_COLUMNS if held == "size" else rng.randint(2, 4)
     table = world.draw(rng, schema.id, rows, columns + (mistake == "short_row"), held == "names")
+    for _ in range(20 if mistake in ("unquoted", "open_quote") else 0):
+        if table.commas:
+            break                   # these mistakes need a value with a comma
+        table = world.draw(rng, schema.id, rows, columns, held == "names")
     if table.shape not in FORMATS[fmt].holds or mistake == "short_row" and TEXT_KEY not in table.columns[1:]:
         return None
     style = rng.choice(FORMATS[fmt].styles)
+    if mistake in ("unquoted", "open_quote"):
+        style = "comma"             # a semicolon's CSV needs no quotes for a comma
+        if not table.commas:
+            return None
     if fmt == "md_list":
         style = rng.choice(("dash_nested", "star_nested"))
     # broken data is asked whether it is valid in every plan but a parser's
@@ -372,7 +399,8 @@ def answers(lang, way: str, s: Slip, fmt: str, key_forms: dict) -> list[str]:
     frames = w["ways"][way]
     if isinstance(frames, dict):
         frames = frames.get(unit(fmt) if way in ("row", "place") else
-                            "object" if way == "field" else s.edge, [])
+                            ("table" if unit(fmt) == "table" and "table" in frames else "object")
+                            if way == "field" else s.edge, [])
     if isinstance(frames, str):
         frames = [frames]
     gen = key_forms.get("gen")

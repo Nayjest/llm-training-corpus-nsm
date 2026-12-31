@@ -116,6 +116,12 @@ class Table:
         return tuple(s.column(c).kind for c in self.columns)
 
     @property
+    def commas(self) -> bool:
+        """Whether a value holds a comma («українська, польська»): a list's
+        line that names no column could not be cut into its cells."""
+        return "pair" in self.kinds
+
+    @property
     def shape(self) -> str:
         """lists, where a value is a list; one, for a single row; rows."""
         if "people" in self.kinds:
@@ -171,6 +177,8 @@ def _objects() -> tuple[str, ...]:
 def _palette(rng: random.Random, col: Column, rows: int) -> list:
     """A few values a column's rows share, so that a count or a filter
     finds more than one: three cities for six people."""
+    if col.kind == "pair":
+        return [tuple(rng.sample(col.of, 2)) for _ in range(max(2, (rows + 1) // 2))]
     if col.kind == "city" or col.of:
         ids = list(_ids(col))
         return rng.sample(ids, min(len(ids), max(2, (rows + 1) // 2)))
@@ -320,6 +328,10 @@ def _cell(lang, w: dict, col: Column, v, cells: dict, person) -> Cell | None:
     if k == "day":
         days = lang.calendar["days"]
         return Cell(days["nom"][v], {case: days[case][v] for case in days})
+    if k == "pair":                          # two words in one value: «українська, польська»
+        words = w["values"][col.words]
+        text = ", ".join(words[x] for x in v)
+        return Cell(text, {"nom": text})
     if k == "skill":
         return Cell(lang.skills[v]["inf"], {})
     words = w["values"][col.words or (col.id if col.kind == "word" else col.kind)]

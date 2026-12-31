@@ -80,6 +80,8 @@ def _draw(i: int) -> Read | None:
     table = world.draw(rng, schema.id, rows, columns, held == "names")
     if table.shape not in FORMATS[fmt].holds:
         return None
+    if table.commas and fmt in LIST_LIKE:
+        return None                 # a list's line could not be cut into its cells
     kinds = list(tasks.READ)
     rng.shuffle(kinds)
     if held == "cell":

@@ -372,7 +372,7 @@ def _draw(i: int) -> Transform | None:
         return None
     columns = world.PROBE_COLUMNS if held == "size" else rng.randint(2, 4)
     table = world.draw(rng, schema.id, rows, columns + (schema.id in TEXT_COLUMN), held == "names")
-    if table.shape not in FORMATS[fmt].holds:
+    if table.shape not in FORMATS[fmt].holds or table.commas and fmt in R.LIST_LIKE:
         return None
     f = FORMATS[fmt]
     style = rng.choice(f.styles)

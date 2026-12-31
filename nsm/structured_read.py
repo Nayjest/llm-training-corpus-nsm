@@ -109,7 +109,10 @@ def read_yaml(lines: list[str]) -> Data:
 def read_separated(lines: list[str]) -> Data:
     head = lines[0]
     sep = "\t" if "\t" in head else ";" if head.count(";") > head.count(",") else ","
-    rows = list(csv.reader(io.StringIO("\n".join(lines)), delimiter=sep))
+    try:                        # strict: a quote opened and never closed does not read
+        rows = list(csv.reader(io.StringIO("\n".join(lines)), delimiter=sep, strict=True))
+    except csv.Error as e:
+        raise Unread(f"CSV: {e}") from e
     if len(rows) < 2 or len(rows[0]) < 2:
         raise Unread("no rows")
     width = len(rows[0])

@@ -180,7 +180,8 @@ class Cards(unittest.TestCase):
     # 182 with the convert records, whose tables other packs' words share
     # 183 with the repair records: «mistake» too
     # 184 with repair records drawn valid and broken half and half: «height»
-    ONE_PACK = 184
+    # 183 with the languages people speak in the structured tables
+    ONE_PACK = 183
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
