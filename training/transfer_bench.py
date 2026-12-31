@@ -10,7 +10,7 @@ from itertools import product
 from pathlib import Path
 from statistics import mean
 
-from training import common
+from training import common, transfer_steps
 
 BLOCK = "transfer"
 ANSWERS = ("1.", "2.")
@@ -155,6 +155,32 @@ def predict(model, tok, prompts, batch):
     return answers
 
 
+def composition(model, tok, path, items, answers, batch):
+    """Reuse the original application scores, with no intermediate responses in its prompt."""
+    from training.evaluate import write_rows
+
+    tests = list(transfer_steps.cases(items, ANSWERS))
+    extra = [r["prompt"] for r in tests if r["task"] != "application"]
+    auxiliary = predict(model, tok, ["", *extra], batch)
+    reference = auxiliary[""]["logp"]
+    lengths = [len(tok.encode(a, add_special_tokens=False).ids)+1 for a in ANSWERS]
+    rows = []
+    for r in tests:
+        prediction = (answers if r["task"] == "application" else auxiliary)[r["prompt"]]
+        chosen = transfer_steps.calibrated(prediction["logp"], reference, lengths, ANSWERS)
+        rows.append(dict(**r, **prediction, calibrated=chosen))
+    digest = hashlib.sha256(json.dumps(tests, sort_keys=True).encode()).hexdigest()
+    result = dict(suite_sha256=digest, extra_prompts=len(auxiliary),
+                  empty_user_logp=reference, answer_lengths=lengths, **transfer_steps.report(rows))
+    write_rows(path, rows)
+    for mode in transfer_steps.MODES:
+        s = result[mode]["all"]["items"]
+        both = f"{s['joint']}/{s['both']}" if s["both"] else "n/a (0 eligible)"
+        print(f"Composition ({mode})  rule {s['rule']}/{s['total']}  role {s['role']}/{s['total']}  "
+              f"application {s['application']}/{s['total']}  given both {both}", flush=True)
+    return result
+
+
 def evaluate(model, tok, info, path, items, *, weights="final", batch=16):
     """Score the same suite on a live model or a saved checkpoint."""
     from training.evaluate import write_rows
@@ -171,6 +197,11 @@ def evaluate(model, tok, info, path, items, *, weights="final", batch=16):
         s = result[mode]["all"]["source"]
         print(f"Transfer ({mode})  accuracy {s['accuracy']:.2%}  event pairs {s['event_both']:.2%}  "
               f"law pairs {s['law_both']:.2%}  all four {s['all_four']:.2%}", flush=True)
+    try:
+        result["composition"] = composition(model, tok, path.with_name("steps_"+path.name), items, answers, batch)
+    except Incompatible as exc:
+        # A longer role question can exceed a context that fit the original benchmark.
+        print(f"Skipping composition ({weights}): {exc}", flush=True)
     return result
 
 
@@ -196,6 +227,10 @@ def add_to_result(result, summary):
         result[BLOCK] = {key: block[key] for key in ("sources", "translations", "suite_sha256")}
         for mode in ("exact", "rank"):
             result[BLOCK][mode] = block[mode]["all"]["source"]
+        if "composition" in block:
+            steps = block["composition"]
+            result[BLOCK]["composition"] = dict(suite_sha256=steps["suite_sha256"],
+                                                 **{m: steps[m]["all"] for m in transfer_steps.MODES})
 
 
 def evaluate_run(run, out, items, batch, device):

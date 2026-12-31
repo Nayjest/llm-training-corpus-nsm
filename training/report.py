@@ -793,6 +793,17 @@ def readme_runs(found: list[dict]) -> None:
                 rows.append(f"| [{run}](runs/{run}/) | {', '.join(block['translations'])} | {block['sources']} | "
                             f"{mode} | {s['accuracy']:.2%} | {s['coverage']:.2%} | {s['event_both']:.2%} | "
                             f"{s['law_both']:.2%} | {s['all_four']:.2%} |")
+    composition = [(run, block["composition"]) for run, block in transfer if "composition" in block]
+    if composition:
+        rows += ["", "### [Composition scores](#composition-diagnostics)", "",
+                 "| run | scoring | unit | rule | role | application | application given both |",
+                 "|---|---|---|---:|---:|---:|---:|"]
+        for run, block in composition:
+            for mode in ("exact", "calibrated"):
+                for unit, c in block[mode]["all"].items():
+                    conditional = f"{c['joint']}/{c['both']}" if c["both"] else "— (0 eligible)"
+                    rows.append(f"| [{run}](runs/{run}/) | {mode} | {unit} | {c['rule']}/{c['total']} | "
+                                f"{c['role']}/{c['total']} | {c['application']}/{c['total']} | {conditional} |")
     head, rest = text.split(MARK[0], 1)
     _, tail = rest.split(MARK[1], 1)
     path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",

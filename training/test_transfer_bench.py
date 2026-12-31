@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from training import common, transfer_bench as probe
+from training import common, transfer_bench as probe, transfer_steps as steps
 
 
 class Cases(unittest.TestCase):
@@ -103,6 +103,79 @@ class Metrics(unittest.TestCase):
                 probe.report(bad)
 
 
+class Composition(unittest.TestCase):
+    def test_six_languages_reuse_identical_stories_and_balance_codes(self):
+        primary = list(probe.cases())
+        auxiliary = list(steps.cases(primary, probe.ANSWERS))
+        self.assertEqual(len(auxiliary), 32*6*4*3)
+        prompts = {r["prompt"]: r["answer"] for r in primary if r["condition"] == "source"}
+        counts = defaultdict(int)
+        for i in range(0, len(auxiliary), 3):
+            rule, role, app = auxiliary[i:i+3]
+            self.assertEqual(prompts[app["prompt"]], app["answer"])
+            self.assertEqual((rule["task"], role["task"], app["task"]), steps.TASKS)
+            self.assertEqual(len({r["prompt"] for r in (rule, role, app)}), 3)
+            story, rest = app["prompt"].split("\n")
+            event = rest.split(".", 1)[0]+"."
+            for r in (rule, role):
+                self.assertTrue(r["prompt"].startswith(story+"\n"+event+" "))
+            site, cut, first, *_ = map(int, re.findall(r"\d+", story))
+            numbers = list(map(int, re.findall(r"\d+", event)))
+            numbers.remove(site)
+            mass, = numbers
+            low, high = map(int, re.findall(r"\(([12])\)", role["prompt"]))
+            self.assertNotEqual(low, high)
+            self.assertEqual(role["answer"], f"{low if mass < cut else high}.")
+            # Recover the low bin from the same statement and its two known weights.
+            self.assertEqual(rule["answer"], app["answer"] if mass < cut else f"{3-int(app['answer'][0])}.")
+            counts[app["lang"], first == int(rule["answer"][0]), low, mass < cut, rule["answer"]] += 1
+        self.assertEqual(len(counts), 6*2*2*2*2)
+        self.assertEqual(set(counts.values()), {8})
+
+    @staticmethod
+    def perfect():
+        return [dict(r, exact=r["answer"], calibrated=r["answer"])
+                for r in steps.cases(probe.cases(["en"], smoke=True), probe.ANSWERS)]
+
+    def test_eligibility_requires_every_prerequisite_in_the_same_unit(self):
+        rows = self.perfect()
+        # A miss on one prerequisite, then one on an eligible application.
+        rows[0]["exact"] = None
+        rows[5]["exact"] = None
+        got = steps.report(rows)
+        for unit, c in got["calibrated"]["all"].items():
+            self.assertEqual(c["total"], c["joint"], unit)
+            self.assertEqual(c["application_given_both"], 1.)
+        for unit, expected in (("items", (16,15,14)), ("law_pairs", (8,7,6)),
+                               ("event_pairs", (8,7,7)), ("quartets", (4,3,3))):
+            c = got["exact"]["all"][unit]
+            self.assertEqual((c["total"], c["both"], c["joint"]), expected)
+            self.assertEqual(c["application_given_both"], expected[2]/expected[1])
+        for r in rows:
+            if r["task"] == "role":
+                r["exact"] = None
+        for c in steps.report(rows)["exact"]["all"].values():
+            self.assertEqual(c["both"], 0)
+            self.assertIsNone(c["application_given_both"])
+        for bad in (rows[:-1], [*rows, rows[0]]):
+            with self.assertRaises(ValueError):
+                steps.report(bad)
+
+    def test_correct_components_with_wrong_application_score_zero(self):
+        rows = self.perfect()
+        for r in rows:
+            if r["task"] == "application":
+                r["exact"] = None
+        for c in steps.report(rows)["exact"]["all"].values():
+            self.assertEqual(c["total"], c["both"])
+            self.assertEqual(c["application_given_both"], 0)
+
+    def test_ranking_normalizes_length_and_subtracts_the_empty_user(self):
+        self.assertEqual(steps.calibrated([-5,-7], [-4,-3], [3,3], probe.ANSWERS), "1.")
+        self.assertEqual(steps.calibrated([-5,-7], [-2,-6], [3,3], probe.ANSWERS), "2.")
+        self.assertIsNone(steps.calibrated([-5,-7], [-2,-5], [3,2], probe.ANSWERS))
+
+
 class Integration(unittest.TestCase):
     def setUp(self):
         self.info = dict(id="example", seed=5, smoke=True, chat_steps=1,
@@ -113,13 +186,14 @@ class Integration(unittest.TestCase):
         from training import report
 
         def choices(model, tok, prompts, batch):
-            return {text: dict(rank="2.", exact=None) for text in prompts}
+            return {text: dict(rank="2.", exact=None, logp=[-2., -1.]) for text in prompts}
 
         summary = {"results": {s: dict(accuracy=.2, bpc=1) for s in ("valid/mean", "probe/mean")}}
         result = {}
+        tok = SimpleNamespace(encode=lambda *args, **kw: SimpleNamespace(ids=[1, 2]))
         with tempfile.TemporaryDirectory() as d, patch.object(probe, "predict", choices):
             out = Path(d)
-            probe.add_to_summary(summary, SimpleNamespace(device="cpu"), None, self.info, out)
+            probe.add_to_summary(summary, SimpleNamespace(device="cpu"), tok, self.info, out)
             probe.add_to_result(result, summary)
             s = result["transfer"]
             self.assertEqual(s["sources"], 4)
@@ -128,6 +202,11 @@ class Integration(unittest.TestCase):
             self.assertEqual(s["rank"]["accuracy"], .5)
             with gzip.open(out / "transfer.jsonl.gz", "rt", encoding="utf-8") as f:
                 self.assertEqual(probe.report(list(map(json.loads, f)))["rank"], summary["transfer"]["rank"])
+            with gzip.open(out / "steps_transfer.jsonl.gz", "rt", encoding="utf-8") as f:
+                details = steps.report(list(map(json.loads, f)))
+            self.assertEqual(details["calibrated"]["all"], s["composition"]["calibrated"])
+            self.assertIsNone(s["composition"]["exact"]["items"]["application_given_both"])
+            self.assertEqual(summary["transfer"]["composition"]["extra_prompts"], 65)
             (out / "README.md").write_text("\n".join(report.MARK), encoding="utf-8")
             run = dict(self.info, train_seconds=12, parameters={"total": 123}, summary=summary)
             with patch.object(report, "HERE", out):
@@ -135,6 +214,21 @@ class Integration(unittest.TestCase):
             table = (out / "README.md").read_text(encoding="utf-8")
             self.assertIn("en, uk | 4 | rank | 50.00%", table)
             self.assertIn("en, uk | 4 | exact | 0.00%", table)
+            self.assertIn("calibrated | quartets | 0/8 | 0/8 | 0/8 | — (0 eligible)", table)
+
+    def test_long_auxiliary_prompt_does_not_remove_original_suite(self):
+        def choices(model, tok, prompts, batch):
+            rows = {text: dict(rank="1.", exact=None, logp=[-1., -2.]) for text in prompts}
+            if "" in rows:
+                raise probe.Incompatible("auxiliary question too long")
+            return rows
+
+        with tempfile.TemporaryDirectory() as d, patch.object(probe, "predict", choices):
+            summary = {}
+            probe.add_to_summary(summary, SimpleNamespace(device="cpu"), None, self.info, Path(d))
+            self.assertEqual(summary["transfer"]["rows"], 128)
+            self.assertNotIn("composition", summary["transfer"])
+            self.assertTrue((Path(d)/"transfer.jsonl.gz").is_file())
 
     def test_weights_without_chat_and_short_context(self):
         summary = {"results": {"keep": True}}
