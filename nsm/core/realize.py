@@ -771,8 +771,7 @@ class Language:
             return text
         # the scene draws which yes-no questions are asked directly: one
         # world fact («a ball is a kind of toy») is asked both ways
-        pairs = [self.question(q, state.told, repr(scene.props), state.fresh)
-                 for q in scene.questions]
+        pairs = self.question_pairs(scene.questions, state.told, repr(scene.props), state.fresh)
         # a scene may ask nothing (a word's example in `defrule`): then the
         # text ends where the telling does, with no line break after it
         return "\n".join([text, *(f"> {q}\n< {a}" for q, a in pairs)])
@@ -1950,8 +1949,8 @@ class Language:
 
     def _form(self, key: str, about: Prop, salt: str = "") -> str:
         """A question's wording: the grammar's one, or of its variants
-        the one drawn by the question's key and what it asks about, so a
-        question is worded the same way within a scene, and the
+        the one drawn by the question's key and what it asks about. A
+        question gets the same default wording within a scene, and the
         records ask it in every wording the grammar has («Де книжка?»,
         «Скажи, де книжка.», «А де зараз книжка?»). Drawn by what the
         question says, not by the step that made it: «Чому кіт нявкав?»
@@ -1966,6 +1965,22 @@ class Language:
             # truth must not become associated with a particular frame.
             return random.Random(f"frame:{said}:{salt}").choice(found)
         return found[zlib.crc32(said.encode("utf-8")) % len(found)]
+
+    def question_pairs(self, questions: list[Question], told: dict[int, str],
+                       salt: str, fresh: dict[int, frozenset[str]]) -> list[tuple[str, str]]:
+        """Avoid asking 'Can you say ...' twice in a row. Ask the second
+        question in full, with its own word order: 'Where is the cup?'
+        after 'Can you say who ...?', never 'Where the cup is?'."""
+        openings = tuple(p + " " for p in self.ask.get("openings", ()))
+        full = (Ask.WHO, Ask.WHY, Ask.WHERE, Ask.WHAT, Ask.FEEL, Ask.HOW_MANY)
+        pairs = []
+        for q in questions:
+            asked, answer = self.question(q, told, salt, fresh)
+            if (pairs and not q.bare and q.kind in full
+                    and any(asked.startswith(p) and pairs[-1][0].startswith(p) for p in openings)):
+                asked, _ = self.first_wordings().question(q, told, salt, fresh)
+            pairs.append((asked, answer))
+        return pairs
 
     def question(self, q: Question, told: dict[int, str] | None = None,
                  salt: str = "", fresh: dict[int, frozenset[str]] | None = None
@@ -2074,10 +2089,13 @@ class Language:
             key = "how_many_at" if "place" in q.about.args else "how_many"
             # of the second person, right after the first: «А в Остапа?», «Ні, я про Остапа.»
             key = "how_many_bare" if q.bare and "how_many_bare" in self.questions else key
+            # The quantity is the answer. It must not choose the wording,
+            # even between "And Peter?" and "No, I meant Peter."
+            template = self._form(key, replace(q.about, count=0))
             # the answer in the case the question's verb takes: «Ile śliwek
             # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
             case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
-            return (capitalized(self._fill(self._form(key, q.about), q.about, state=None, asked=True)),
+            return (capitalized(self._fill(template, q.about, state=None, asked=True)),
                     capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
