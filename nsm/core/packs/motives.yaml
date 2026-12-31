@@ -339,6 +339,7 @@
   start: [[promised_help, A, B], [keeps_word, A], [free, A]]
   vary: [{off: [keeps_word, A]}]
   opening:
+    - {pred: live_next_door, args: {agent: F, other: A}, either: true, maybe: true}
     - {pred: promise_help, args: {agent: A, addressee: B}}
   steps:
     - {action: invite_out, agent: F, addressee: A}

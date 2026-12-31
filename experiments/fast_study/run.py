@@ -32,7 +32,7 @@ MIX_SCREEN = CONTROLS + ("reference", "parallel", "factor") + EXTRA
 def recipe(size):
     # All seven shapes use C's exact text, layouts, update schedule and chat phase.
     def read(stem):
-        return tomllib.loads((common.HERE / f"configs/qwen3-{stem}.toml").read_text(encoding="utf-8"))
+        return tomllib.loads(common.config_path(stem).read_text(encoding="utf-8"))
     cfg = read("s-c-e10")
     cfg["model"] = read(size + ("-c-e10" if size in ("s", "m", "l") else ""))["model"]
     # This study predates the Value + Gated default. Keep its controls and

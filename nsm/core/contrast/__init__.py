@@ -7,18 +7,21 @@ from nsm.chat import messages_of, system_lines_for
 from nsm.core import mind
 from nsm.core.corpus import Item
 from nsm.core.dialogue import reserved
-from . import world
+from . import equivalent, world
 from .read import validate
 from .surface import Case, Surface, people
 from .world import Family
 
-DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic", "dependency")
 SPLITS = ("train", "valid", "probe")
 # Bare numbers of squares need the same plural form in all the resources.
 STEPS = (*range(5, 21), *range(25, 31), *range(35, 41), *range(45, 51))
 
 
 def draw(domain, rng):
+    if domain == "dependency":
+        from . import dependency
+        return dependency.draw(rng)
     if domain == "logic":
         from . import deduction
         return deduction.draw(rng)
@@ -163,6 +166,10 @@ class Batch:
             return
         first = self.cases[0]
         code = first.code
+        if first.domain == "dependency":
+            from . import dependency
+            yield from dependency.controls(self)
+            return
         for case in self.cases:
             if len(case.turns) != 1:
                 continue
@@ -197,12 +204,16 @@ def eligible(code):
             if not any(reserved(code).named(value) for value in p.values())]
 
 
-def render(code, family, surface_seed=0):
+def render(code, family, surface_seed=0, *, form="base", reading=None):
     """Retry only the surface. Keep semantic draws aligned in every language."""
+    if form != "base":
+        from . import dependency
+        if family.key[0] != "dependency" or form not in dependency.schedule(family.split):
+            raise ValueError(f"{family.split}: unsupported contrast form {form}")
     for attempt in range(32):
         seed = (surface_seed, family.id, attempt)
         cast = random.Random(repr(seed)).sample(eligible(code), 3)
-        surface = Surface(code, seed, cast=cast)
+        surface = Surface(code, seed, cast=cast, form=form, reading=reading)
         cases = tuple(surface.cases(family))
         # One pass over all distinct strings suffices, including first-turn answers.
         text = "\n".join(dict.fromkeys(s for c in cases for s in (c.story, *c.turns[0])))
@@ -217,6 +228,13 @@ def render(code, family, surface_seed=0):
     raise ValueError(f"{code}: release probe in every rendering of {family.key}")
 
 
-def stream(code, domain, seed, split="train"):
-    for family in families(domain, seed, split):
-        yield render(code, family, seed)
+def stream(code, domain, seed, split="train", *, forms=None, wording=equivalent.VERSION):
+    if forms is None:
+        from . import dependency
+        forms = dependency.schedule(split) if domain == "dependency" else ("base",)
+    if not forms:
+        forms = ("base",)
+    for i, family in enumerate(families(domain, seed, split)):
+        # Keep the original questions and previous-round games for held-out scores.
+        reading = equivalent.reading(domain, i, wording) if split == "train" else None
+        yield render(code, family, seed, form=forms[i % len(forms)], reading=reading)

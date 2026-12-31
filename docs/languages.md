@@ -18,6 +18,7 @@ Six languages are told: English, Spanish, Polish, Ukrainian, German and French (
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers, the templates of every record type, the alphabet, euphony and layouts; the few words that belong to no object: games, skills, pet names, places; and how people are named (`naming`, see [People and their names](#people-and-their-names)) |
 | `definitions.yaml` | every concept card said in the language's NSM, for the [definition records](records.md#definitions): the exponents of the primes, then a word and lines per card |
 | `first_names.yaml`, `surnames.yaml` | the names and surnames the people of a record are named by, thousands of each, with their forms; written by `tools/names/export.py` from public lists (`tools/names/SOURCES.md`); the German and French lists are written by hand for now |
+| `structured.yaml` | the words of the [structured records](proposals/formats.md): the name of each column in the human formats («Ім'я», «Вік»), the words of the values a column draws from (jobs, colours, places, rooms), a schema's file name and title, the lines before the data, and how a request names a format. JSON and YAML keys are the English identifiers of `nsm/core/structured/schemas.yaml`, never these words; `nsm.audit` lists what the file lacks |
 
 ```yaml
 - key: hide

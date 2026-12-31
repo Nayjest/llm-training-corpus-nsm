@@ -407,7 +407,7 @@ One more run tests the first change of section 5.2.
   takes 2–7 tokens, 3.3–3.7 on average by language. Held-out names take
   about as many tokens as before ([tables/names.md](tables/names.md)).
 - **Run.** S, seed 0, otherwise as before
-  ([configs/qwen3-s-nonames.toml](../configs/qwen3-s-nonames.toml)).
+  ([configs/qwen3-s-nonames.toml](../configs/archive/s-nonames.toml)).
   The same text takes 18% more tokens. Ten epochs are therefore 11,510
   steps instead of 9,486, so this model also trains 21% longer.
 

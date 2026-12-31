@@ -4,8 +4,8 @@
 # (docs/proposals/translation.md §7). One run a machine.
 # python -m training.cloud up training/cloud-translate-seeds.yml
 runs:
-  - {config: training/configs/qwen3-s-c-e10.toml, seeds: [1, 2]}
-  - {config: training/configs/qwen3-m-c-e10.toml, seeds: [1, 2], weight: 1.4}
+  - {config: training/configs/s-c-e10.toml, seeds: [1, 2]}
+  - {config: training/configs/m-c-e10.toml, seeds: [1, 2], weight: 1.4}
 machines: 4
 budget: 0.8
 max_hours: 3

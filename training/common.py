@@ -125,25 +125,131 @@ def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dic
     return books
 
 
+# The configs. A config's `name` is its file's stem, unique over all the folders: a run id
+# names the config by it (training/configs/README.md). Until 2026-12-31 every name began
+# with `qwen3-`; renamed.tsv maps each old name to the file that holds the config now.
+CONFIGS = HERE / "configs"
+RENAMED = CONFIGS / "renamed.tsv"
+
+
+@cache
+def renamed() -> dict[str, str]:
+    """Old config name -> the file under training/configs/ that holds the config now."""
+    rows = [line.split("\t") for line in RENAMED.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")]
+    return {old: new for old, new in rows[1:]}
+
+
+def config_files() -> list[Path]:
+    """Every config: the recipes in training/configs/, and its experiments/ and archive/."""
+    return sorted(CONFIGS.rglob("*.toml"))
+
+
+def config_path(config: str | Path) -> Path:
+    """The file of a config: `config` itself when it exists, else the config of its name
+    (`s-c`, `s-c.toml`, or a path that ends in one) under training/configs/, an old name
+    (`qwen3-s-c`) through renamed.tsv. A launch file, script or command that names a config
+    by its old path still finds it. A name that no config has comes back as it was given."""
+    path = Path(config)
+    if path.exists():
+        return path
+    if not path.is_absolute() and (REPO / path).exists():
+        return REPO / path
+    name = path.name.removesuffix(".toml")
+    found = [CONFIGS / renamed()[name]] if name in renamed() else \
+        [p for p in config_files() if p.stem == name]
+    if len(found) != 1 or not found[0].exists():
+        return path
+    try:
+        return found[0].relative_to(Path.cwd())
+    except ValueError:
+        return found[0]
+
+
+def config_names(name: str) -> list[str]:
+    """A config's names, the present one first: ["s-c", "qwen3-s-c"] for `s-c` or for
+    `qwen3-s-c`. Its runs have one of them at the head of their names."""
+    now = Path(renamed()[name]).stem if name in renamed() else name
+    return [now, *(old for old, new in renamed().items() if Path(new).stem == now and old != now)]
+
+
+def run_names(run: str, config: str | Path) -> list[str]:
+    """The names a run of `config` (a name or a path) may have: `run`, and the same with
+    each other name of its config in front, as a run begun before a rename is called
+    (`qwen3-s-c-families-vg2` for `s-c-families-vg2`)."""
+    names = config_names(Path(config).name.removesuffix(".toml"))
+    head = next((n for n in sorted(names, key=len, reverse=True) if run == n or run.startswith(n + "-")), None)
+    if head is None:
+        return [run]
+    return [run, *(n + run[len(head):] for n in names if n != head)]
+
+
 # Each decoder has a version. It goes up whenever a change to the code makes old checkpoints
 # mean something else: other weights, or another forward pass of the same weights. (The
 # layout, `model.backend`, is apart from it: packed and native hold the same weights.) A new
-# run's name ends with the decoder's mark and version, as in `-vg2`; run.json keeps the
+# run's name ends with the decoder's mark and version, as in `-vg3`; run.json keeps the
 # version as `config.model.arch_version`, and runs/index.jsonl as `arch_version`. A run
 # without one has version 1, the decoder of its name before versions were kept: Qwen3 since
 # #242, Value + Gated Attention since #480. `training.test_run_ids` fails when a decoder's
 # outputs change and its version does not (training/README.md#decoder-versions).
-DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 2)}     # arch: (mark, version)
+# Keep whole versions as their existing integers. A dotted version is a string
+# so 2.10 stays distinct from 2.1. Minor revisions may change training arithmetic, or, as
+# vg3.1, what the decoder reads: vg3.1 is vg3's network on a tokenizer that keeps the decisive
+# words whole (`whole_words`, training/README.md#vg31-decisive-words-kept-whole).
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", "3.1")}     # arch: (mark, version)
+NETWORKS = {"3.1": 3}           # a version that builds the network of another, as it is
+WHOLE_SINCE = {"value_gated": "3.1"}     # the version from which a decoder's tokenizer keeps them whole
 
 
-def arch_version(arch: str) -> int:
+def network(version: int | str) -> int | str:
+    """The version whose network a decoder version builds: vg3.1 builds vg3's, weights,
+    shapes and forward pass alike. Code that asks which network it has asks this."""
+    return NETWORKS.get(version, version)
+
+
+def version_key(version: int | str) -> tuple[int, ...]:
+    """A version as numbers, so versions compare: 2 < "2.1" < 3 < "3.1" < "3.10"."""
+    return tuple(int(part) for part in str(version).split("."))
+
+
+def whole_words(cfg: dict) -> bool:
+    """Whether a config's tokenizer keeps the decisive words whole: `[data] whole` where it
+    says, else its decoder's default, on from vg3.1 (`WHOLE_SINCE`). The decoder is the
+    config's `model.arch_version` where it is set (the trainer sets it before choosing the
+    tokenizer, from a legacy flag or a resumed run), else the one this code trains."""
+    d = cfg.get("data") or {}
+    if "whole" in d:
+        if not isinstance(d["whole"], bool):
+            raise ValueError(f"[data] whole is true or false, not {d['whole']!r}")
+        return d["whole"]
+    m = cfg.get("model") or {}
+    arch = m.get("arch", "qwen3")
+    since = WHOLE_SINCE.get(arch)
+    return since is not None and version_key(m.get("arch_version", arch_version(arch))) >= version_key(since)
+
+
+def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = False,
+                 legacy_vg3: bool = False) -> int | str:
     """The version of a decoder that this code trains and loads."""
     if arch not in DECODERS:
         raise ValueError(f"unknown model.arch {arch!r}, expected one of {sorted(DECODERS)}")
+    if legacy_vg3:
+        if legacy_vg2 or legacy_vg21 or arch != "value_gated":
+            raise ValueError("--legacy-vg3 requires Value + Gated and no other legacy flag")
+        return 3
+    if legacy_vg21:
+        if legacy_vg2 or arch != "value_gated":
+            raise ValueError("--legacy-vg2.1 requires Value + Gated and no other legacy flag")
+        return "2.1"
+    if legacy_vg2:
+        if arch != "value_gated":
+            raise ValueError("--legacy-vg2 requires Value + Gated")
+        return 2
     return DECODERS[arch][1]
 
 
-def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -> str:
+def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
+             legacy_vg21: bool = False, legacy_vg3: bool = False, versioned: bool = True) -> str:
     """The trainer and the cloud agent must agree on the output folder. The name ends with
     the decoder and its version (`DECODERS`), then the tag. `versioned` False gives the name a
     run had before decoder versions, which `--resume` still finds."""
@@ -172,8 +278,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, versioned: bool = True) -
         name += "-packed"
     if versioned:
         arch = "qwen3" if legacy_qwen3 else model.get("arch", "qwen3")
-        arch_version(arch)
-        mark, version = DECODERS[arch]
+        version = arch_version(arch, legacy_vg2=legacy_vg2, legacy_vg21=legacy_vg21, legacy_vg3=legacy_vg3)
+        mark = DECODERS[arch][0]
         name += f"-{mark}{version}"
     else:
         name += "-legacy-qwen3" if legacy_qwen3 else ""
@@ -198,7 +304,7 @@ def run_id(name: str, version: str, seed: int, date: str | None = None) -> str:
     return f"{date or dt.date.today().isoformat()}_{name}_d{version}_s{seed}"
 
 
-def decoder(info: dict) -> tuple[str, int]:
+def decoder(info: dict) -> tuple[str, int | str]:
     """The decoder of a run.json and its version: a run from before `model.arch` was Qwen3,
     and one from before `model.arch_version` has version 1 (`DECODERS`)."""
     model = (info.get("config") or {}).get("model") or {}

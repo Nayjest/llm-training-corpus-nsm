@@ -6,7 +6,7 @@ from string import Formatter
 from nsm.core import mind
 from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
-from .surface import GOODS, noun, people, words
+from .surface import GOODS, noun, people, subjects, words
 
 OPEN = ("stock", "row", "visit", "arrivals", "wiring")
 ACTIONS = ("give", "fulfilled", "plan", "imagine", "refund", "west", "east", "press")
@@ -35,6 +35,10 @@ def compile_line(code, line):
         if slot:
             pattern = (r"\d+" if slot in "xyzijuv" else r"(?:[01]\d|2[0-3]):[0-5]\d"
                        if slot in ("s", "t") else r".+?")
+            if slot == "when":
+                # The next slot can be a name. Keep a multi-word comparison intact.
+                pattern = "|".join(re.escape(spelling(code, phrase)) for key in ("earlier", "later")
+                                   for phrase in words(code)[key])
             parts.append(f"(?P={slot})" if slot in seen else f"(?P<{slot}>{pattern})")
             seen.add(slot)
     return re.compile("".join(parts) + r"(?= |$)")
@@ -83,8 +87,7 @@ def parse(code, keys, text, whole=False):
                 slots[k] = int(v) if v.isdigit() else v
         else:
             if gender:
-                subjects = ("a", "b") if key == "leave_pair" else ("a",)
-                feminine = all(names(code, "name")[slots[s]]["gender"] == "f" for s in subjects)
+                feminine = all(names(code, "name")[slots[s]]["gender"] == "f" for s in subjects(key))
                 if feminine != (gender == "f"):
                     continue
             if thing:
@@ -119,6 +122,13 @@ def accounts(lang, code, stock, text):
     return result
 
 
+def complements(result, candidates, **excluded):
+    """Resolve a negative by eliminating the named extremum, never by flipping a label."""
+    for key, value in excluded.items():
+        remaining, = set(candidates) - {value}
+        result["not_"+key,] = result["exclude_"+key,] = remaining
+
+
 def line(code, first, text):
     before = {first["a"]: first["x"], first["b"]: first["y"]}
     now = before.copy()
@@ -132,6 +142,7 @@ def line(code, first, text):
     result = {("position", p): x for p, x in now.items()}
     for prefix, row in (("", now), ("was_", before)):
         result[prefix+"left",], result[prefix+"right",] = sorted(row, key=row.get)
+    complements(result, now, left=min(now, key=now.get), right=max(now, key=now.get))
     return result
 
 
@@ -158,6 +169,7 @@ def visits(code, d, text):
         raise ValueError("ambiguous visit")
     result = {("first_in",): min(start, key=start.get), ("first_out",): min(end, key=end.get),
               ("last_out",): max(end, key=end.get)}
+    complements(result, end, first_out=min(end, key=end.get), last_out=max(end, key=end.get))
     for p in start:
         result["departure", p] = clock(end[p])
         result["present", p] = (start[p], end[p])
@@ -182,6 +194,7 @@ def circuit(code, rules, text):
     if len(set(times.values())) != 2:
         raise ValueError("ambiguous circuit")
     result["earliest",] = min(times, key=times.get)
+    complements(result, times, last_light=max(times, key=times.get))
     return result
 
 
@@ -296,6 +309,9 @@ def rule_prefix(code, kind):
 
 
 def solve(code, story, question):
+    if story.startswith(tuple(words(code)[k][0] + " " for k in ("contest", "duel"))):
+        from . import dependency
+        return dependency.solve(code, story, question)
     if story.startswith("1. "):
         return journal(code, story, question)
     if story.startswith(rule_prefix(code, "logic")):
@@ -305,6 +321,9 @@ def solve(code, story, question):
         from . import domino
         return domino.solve(code, story, question)
     if "\n" in story:
+        from . import panel_read
+        if story.partition("\n")[0] in panel_read.LEX[code]["intro"]:
+            return panel_read.solve(code, story, question)
         raise ValueError("unknown multiline story")
     lang = Language.load(code)
     table, obj = facts(code, story)

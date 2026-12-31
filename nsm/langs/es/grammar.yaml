@@ -2923,7 +2923,7 @@
     tell_study: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que estudiar mucho tiempo, muchos años»"
     start_study: "{agent:nom} {V:start:agent} a leer libros todos los días"
     # pack "couple": «A Juan le gustaba mucho María», «Así que Juan ya no invitó a María al cine»
-    attracted: ["{experiencer:dat} {experiencer:cli} gustaba mucho {other:nom}", "{experiencer:dat} {experiencer:cli} gustaba {other:nom}", "{experiencer:nom} se sentía {A:attracted:experiencer} por {other:nom}"]
+    attracted: ["{experiencer:dat:full} {experiencer:cli} gustaba mucho {other:nom}", "{experiencer:dat:full} {experiencer:cli} gustaba {other:nom}", "{experiencer:nom} se sentía {A:attracted:experiencer} por {other:nom}"]
     ask_date: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Vienes conmigo al cine?»"
     date_yes: "{agent:nom} {V:say:agent}: «¡Sí, con mucho gusto!»"
     go_date: "{agent:nom} {V:went:agent} al cine con {other:obj}"
@@ -2938,6 +2938,8 @@
     kiss_no: "{agent:nom} {V:say:agent}: «No, todavía es pronto»"
     not_kiss: "{agent:nom} no {other:cl} {V:kissed:agent} {other:dat}"
     live_together: "{agent:nom} {V:lived:agent} con {other:obj}"
+    home_with: "{experiencer:nom} {V:be:experiencer} en casa con {other:obj}"
+    live_next_door: "{agent:nom} {V:lived:agent} al lado de {other:obj}"
     come_late: "{agent:nom} {V:came_home:agent} a casa muy tarde y no {other:cl} {V:phoned:agent} {other:dat}"
     get_angry: "{experiencer:nom} {V:angry:experiencer} con {other:obj}"
     be_angry_at: "{experiencer:nom} {V:angry_now:experiencer} con {other:obj}"
@@ -3024,7 +3026,8 @@
     cross_green: ["después {agent:nom} {V:crossed:agent} la calle con calma", "después {agent:nom} {V:crossed:agent} la calle con calma hacia sus amigos"]
     known_reliable: ["todos los vecinos sabían que {other:nom:full} siempre devolvía lo que le prestaban", "todos los vecinos sabían que se podía contar con {other:obj:full}", "{other:nom:full} tenía buena fama: todos los vecinos sabían que siempre devolvía lo que le prestaban"]
     known_unreliable: ["todos los vecinos sabían que {other:nom:full} muchas veces no devolvía lo que le prestaban", "todos los vecinos sabían que {other:nom:full} rompía todo lo que le prestaban", "{other:nom:full} tenía mala fama: todos los vecinos sabían que muchas veces no devolvía lo que le prestaban"]
-    ask_ladder: "un día {agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} una escalera"
+    have_ladder: "{holder:nom} {V:have:holder} una escalera"
+    ask_ladder: "un día {agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} su escalera"
     lend_ladder: "{agent:nom} {recipient:cli} {V:lent:agent} la escalera {recipient:dat} con gusto"
     return_ladder: "{agent:nom} {recipient:cli} {V:give_back:agent} la escalera {recipient:dat}"
     refuse_ladder: "{agent:nom} {addressee:cli} {V:said_no:agent} {addressee:dat}"
@@ -3239,6 +3242,8 @@
     drop: "{patient:nom} se {agent:cli} {V:slipped:patient} de las manos"
     fall_floor: "{patient:nom} {V:fall:patient} al suelo"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} una pelota"
+    ball_hit: "la pelota {patient:cl} {V:ball_hit:patient} {patient:obj}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El vidrio se rompe fácilmente»"
     be_by_river: "{experiencer:nom} {V:be:experiencer} junto al río"
     be_heavy: "{theme:nom} {A:heavy:theme}"
@@ -3348,6 +3353,7 @@
     link_finally: por fin {s}
     link_again: ["otra vez {s}", "de nuevo {s}"]
     link_morning: "por la mañana {s}"
+    link_afternoon: "por la tarde {s}"
     link_evening: "por la noche {s}"
     link_midnight: "a medianoche {s}"
     link_next_morning: "a la mañana siguiente {s}"
@@ -3380,6 +3386,7 @@
     all_played: "{A:all_children:group} decidieron {game:inf}"
     played: "{A:the_children:group} decidieron {game:inf}"
   ask:
+    openings: ["¿Tienes idea de", "Me pregunto", "Recuérdame", "Dime", "Por cierto,", "Explícame", "Entonces,"]
     order: verb
     # what keeps «es verdad que»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:no|nunca|nadie|nada|ningún|ninguna|ninguno|tampoco|cuando|y|e)\b"
@@ -3451,6 +3458,7 @@
     name: "¿Cómo se llama {animal:nom}?"
   answers:
     morning: Por la mañana.
+    afternoon: Por la tarde.
     evening: Por la noche.
     midnight: A medianoche.
     next_morning: A la mañana siguiente.
@@ -3672,8 +3680,7 @@
   followup:
     who: ["¿Quién {p}?", "¿Cuál de ellos {p}?", "¿Y quién {p}?"]
     and: ["¿Y {name}?", "¿Y qué hay de {name}?"]
-    else: ["¿Quién más?", "¿Y quién más?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["¿Quién más?", "¿Y quién más?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["No, te pregunté por {name}.", "No, me refería a {name}.", "Perdón, quería saber de {name}.", "Ah, no, hablaba de {name}."]
     again: ["¿Alguien más?", "¿Y alguien más?"]
     nobody_else: Nadie más.

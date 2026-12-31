@@ -49,7 +49,16 @@ New config runs train with [Value + Gated Attention](../README.md#value--gated-a
 at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version, `-vg2` or `-qwen3v1` ([Decoder versions](../README.md#decoder-versions)). Resume a historical launch with its
+version. New runs use `-vg3.1`. Set `legacy_vg3: true` on a config row to pass
+`--legacy-vg3` and keep vg3's tokenizer and `-vg3` name: the packer then makes and ships
+that tokenizer ([vg3.1](../README.md#vg31-decisive-words-kept-whole)). A run of vg3 goes on
+only with it. Set `legacy_vg21: true` on a config row
+to pass `--legacy-vg2.1` and retain the earlier dimensions, training
+recipe and `-vg2.1` name. Set `legacy_vg2: true`
+to pass `--legacy-vg2` and keep `-vg2` training arithmetic and names.
+Choose only one compatibility flag. See [decoder versions](../README.md#decoder-versions)
+and [GEGLU backend selection](../README.md#fused-geglu-in-vg21).
+Resume a historical launch with its
 original revision and YAML. New defaults change what data the model sees. Explicit `backend: packed` retains historical `-packed`
 names. Old Qwen3 runs without a saved backend resume in native layout.
 
@@ -57,7 +66,7 @@ names. Old Qwen3 runs without a saved backend resume in native layout.
 
 1. **An account with credit.** Top up a few dollars at
    console.vast.ai (Billing). A 3090 costs about $0.20 an hour on
-   demand; a smoke run costs a cent or two, and a run of `qwen3-s` (about
+   demand; a smoke run costs a cent or two, and a run of `s` (about
    an hour) some 20 cents.
 2. **The API key.** console.vast.ai, Account, API Keys: create one and
    put it in `training/.env` of the checkout you run from (a worktree
@@ -85,7 +94,7 @@ whole pipeline runs on a sliver of the data, and the results land in
 
 ```yaml
 runs:
-  - config: training/configs/qwen3-2xs.toml
+  - config: training/configs/2xs.toml
     smoke: true
 budget: 0.5
 max_hours: 1
@@ -96,7 +105,7 @@ the time of one, and each machine starts in parallel with the others:
 
 ```yaml
 runs:
-  - config: training/configs/qwen3-s.toml
+  - config: training/configs/s.toml
     seeds: [0, 1, 2]
 machines: 3
 budget: 3.0
@@ -107,9 +116,9 @@ first, so the two machines end at about the same time:
 
 ```yaml
 runs:
-  - {config: training/configs/qwen3-xs.toml, seeds: [0]}
-  - {config: training/configs/qwen3-s.toml, seeds: [0]}
-  - {config: training/configs/qwen3-m.toml, seeds: [0]}
+  - {config: training/configs/xs.toml, seeds: [0]}
+  - {config: training/configs/s.toml, seeds: [0]}
+  - {config: training/configs/m.toml, seeds: [0]}
 machines: 2
 ```
 
@@ -118,7 +127,7 @@ only. A machine that is outbid loses at most `save_minutes` of work:
 
 ```yaml
 runs:
-  - {config: training/configs/qwen3-m.toml, seeds: [0], epochs: 20}
+  - {config: training/configs/m.toml, seeds: [0], epochs: 20}
 gpus: {RTX 4090: 1.6}
 interruptible: true
 max_price: 0.40
@@ -186,6 +195,15 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `pull_minutes` | how often `last.pt` of a running run is copied home. |
 | `outbid_minutes` | how long a paused machine is waited for before its runs move to a new one. |
 | `linger_minutes` | how long a machine whose runs ended waits to be emptied before it stops itself. The launcher waits as long for transfers that keep failing ([When something goes wrong](#when-something-goes-wrong)). |
+
+A run trains with deterministic kernels when its config says
+`[train] deterministic = true`: a repeat of a config and seed then gives the
+same weights, at about 1.1× the step time
+([Deterministic runs](../README.md#deterministic-runs)). The launch file
+has no key for it, so give such runs a config of their own. The weights
+repeat only on the same GPU model, image and packages. For arms that
+should pair seed by seed, keep one GPU model in `gpus`, and keep `image`
+and `pip` the same in every launch the arms come from.
 
 ### A fast start: what it costs, measured
 

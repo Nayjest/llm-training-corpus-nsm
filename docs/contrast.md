@@ -10,9 +10,9 @@ The [standard trainer](../training/README.md#contrast-families) generates
 the chats as it packs the release. They use spare space in ordinary
 training rows. Both text-only recipes and recipes with a final chat
 phase get families by default. Generation uses the standard library.
-The decoder and language files stay unchanged. This training default
-postdates the `datasets-v0.33.1` tag. The tag pins the original generator
-and reference exports.
+The decoder and published datasets stay unchanged. The
+`datasets-v0.33.1` tag pins the original seven-domain generator and
+reference exports.
 
 ## Inspect object swaps
 
@@ -56,10 +56,78 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
+The CLI and standard training use eight ordinary domains, journal and
+the [direction panels](#direction-panels). Use
+`--domains dependency` to inspect just the [two-round game](../experiments/dependency/README.md).
+The player names change in the `names` pair and the answer must name
+the new winner. Rewording, changing the object and restating the
+event with clock times preserve the answer. Concept cards follow the
+object in each version. Generic moves and clock times name no object.
+
+The dependency stream rotates one construction per complete family.
+Each standard language draw requests 16 families of the original card
+or coin comparison, 16 with a fronted clause, 16 with two sentences and
+16 with the players' ranks stated. See `form_base`, `form_front`,
+`form_split` and `form_ordinal` under the language's dependency cell in
+the export audit and the trainer's `dataset.contrast.cells`. The latter
+counts actual deliveries after packing. Existing checkpoints preserve
+the form schedule they began with.
+
+Only probe adds the opening or closing move. Its two matched versions
+mention the players in the same order and repeat the same name.
+Switching from opening to closing reverses the correct winner.
+Export probe pairs to inspect this test alongside the original controls.
+
+### Equivalent rules and negative questions
+
+Each language's standard training draw uses the earlier round to infer the rule
+in 32 of 64 dependency families. The other 32 state the rule directly.
+Two players make one move each, with no draws. Each event form crosses
+both positions and both predicates. The same two clock times identify
+the family across splits and languages. In a direct game the times refer
+to the current round and are always listed in chronological order.
+The times alone give no clue to the rule. The 32 direct families take
+the place of 32 previous-round exercises within the existing quota.
+
+| First move wins | Last move wins |
+|---|---|
+| The first move always wins. | The first move never wins. |
+| The first move never loses. | The first move always loses. |
+| The last move never wins. | The last move always wins. |
+| The last move always loses. | The last move never loses. |
+
+Half the training families in three more domains replace selected questions.
+For example, “Who left first?” becomes “Which of the two did not leave
+the room last?” This works for the two distinct departures in **visit**,
+the two distinct final positions in **space** and the two distinct
+lighting times in **circuit**. The reader eliminates the named extremum
+after replaying the story. It rejects ties. These changes keep the same
+answers, family quotas and chat counts. The occupied space can change.
+
+The export audit and standard padding report count direct families under
+`reading_first_wins`, `reading_first_loses`, `reading_last_wins` and
+`reading_last_loses`, and negative questions under `reading_not` by family.
+Older checkpoints and fixed chat replay keep the wording they started with.
+The [dependency audit](../experiments/dependency/audit.json) also checks
+the printed clauses in a full draw. Each of the eight rule sentences
+has eight standalone rule questions per event form and language.
+
+Validation and probe retain the original wording, chats and pair selection
+from #594. For these four domains, `--split probe --pairs` writes an
+additional `equivalent.jsonl` file with its own random draw. The standard
+`pairs.jsonl` and its audit counts stay unchanged. The additional file
+reserves “does win” and “does not win” for
+`polarity_first_wins` and `polarity_winner`. A polarity change alone
+reverses the answer. Switching the named position as well restores it.
+The other three domains reserve questions that exclude one alternative
+for the `exclude` axis. These are checks on held-out wording within
+familiar tasks. Generalization to other tasks still needs measurement.
+
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
 first turns, the expected answers, the concept cards and the level.
-The same page also shows the multi-turn chats separately.
+Choose the probe split to see the additional axes alongside the usual
+pairs. The same page also shows the multi-turn chats separately.
 
 Run from the repository root. Choose a new output directory each time.
 
@@ -72,7 +140,7 @@ python -m nsm.contrast --split probe --each 32 --pairs --out nsm/out/family-prob
 
 The default seed is 7. The same seed gives matching semantic samples in
 de, en, es, fr, pl and uk. `--each` counts batches per language and domain.
-For the finite journal it stops at the last available scenario. Large
+For journal and panel tasks it stops at the last available family. Large
 quotas in a small split can exhaust a domain. A failed draw raises an
 error instead of counting a repeated family.
 
@@ -112,7 +180,9 @@ Changing the person in the question keeps the story byte-identical.
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
+| dependency | Swap previous times or reverse the explicit rule, swap current players, or reverse one comparison | Native `relation.ends` selects the player. Replay sorts the earlier moves or resolves an explicit rule, then reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
+| panels | Flip a link, the observed direction or the rule in force | Propagate same or opposite directions. A separate reader enumerates assignments compatible with the visible facts. |
 
 The journal keeps the opening and consequences of the pack story. Its
 questions test access to the narrative, including copying the first or
@@ -120,6 +190,54 @@ last entry a person read. Only `branch_rendered` involves a native
 change to the story. `branch_answer_changed` records a changed reply on
 such an edge. A quoted answer can change with the wording of an entry.
 Do not count every timeline as a new transition in the underlying pack.
+
+## Direction panels
+
+Each arrow points up or down. If A and B point opposite ways and B and
+C also point opposite ways, an observation that A points up tells us C
+points up. A disconnected arrow may remain unknown. The answer depends
+on the active links, including any override or change at a signal.
+
+| Domain | Operation | Training families per language | Chats per family |
+|---|---|---:|---:|
+| panel-one | Follow one link | 108 | 4 |
+| panel-two | Compose two links | 54 | 8 |
+| panel-three | Compose three links | 27 | 16 |
+| panel-select | Ignore an irrelevant link | 27 | 16 |
+| panel-exception | Replace the usual rule when a lamp is on | 27 | 16 |
+| panel-change | Use the rule in force before or after a signal | 27 | 16 |
+| panel-partial | Distinguish an entailed direction from missing evidence | 3 | 144 |
+| panel-combined | Apply an override followed by another link | 0 | 32 |
+
+The [generator](../nsm/core/contrast/panels.py) rotates the disconnected
+arrow in each partial family. The other inputs are one and two steps
+from the target. An observed name and a target name alone
+then give equal counts of up, down and unknown. Each binary task has
+216 examples of each answer per language. Each partial task has 144
+of each answer. A [reader](../nsm/core/contrast/panel_read.py) checks
+the rendered text independently. Both use the same translations from
+each language's `contrast.yaml`. Wording stays fixed across interventions.
+
+Selection, override and signal tasks include a third link. With a lamp
+or signal it appears under the same unconditional heading as in the
+probe. Training questions never require following that link. Using the
+last link and the observation alone gets 50% in all three tasks.
+Using either of the two candidate rules unconditionally still gets
+75% because the rules agree in half the grid. Check full families and
+the cases where the candidates disagree. Either fixed choice gets 50%
+on those cases.
+
+All tasks share split ownership by the sorted set of symbols, including
+across languages and seeds. Each size reserves six symbol sets for
+validation and six for the probe. The combined task is only in the probe.
+It tests a withheld combination of operations within the same setting.
+
+Use `panels.batches(code, task, seed, split)` for these streams. Without
+`--each`, the CLI draws the full panel quotas and ten batches per other
+domain. Explicit caps count families and can give partial evidence a
+larger share of exported chats. Report by task. For example, inspect
+the held combination and its paired controls with
+`python -m nsm.contrast --split probe --domains panel-combined --pairs --out nsm/out/panel-probe`.
 
 ## Ownership and replay
 
@@ -136,8 +254,10 @@ Keys group casts, nouns, wordings, turn subsets, translations and
 interventions. They also collapse role reversals for transfers, reflected
 domino rows, alternative durations at the same arrivals and continuations
 of the same pack root. The key determines a stable digest and one split.
-Transfers use the existing dialogue holdout. Elsewhere the first 16 bits
-reserve 3/16 of keys. The last bit divides those keys into valid and probe.
+Transfers use the existing dialogue holdout. Panels reserve fixed symbol
+sets for validation and probe across all tasks and languages. In the other
+domains the first 16 bits reserve 3/16 of keys. The last bit divides
+those keys into valid and probe.
 
 The return-order intervention replaces roughly a quarter of the belief
 families in each split, including valid and probe. The same key still
@@ -174,7 +294,7 @@ visible when another record kind is added.
 
 ## Sample audit on 0.33.0
 
-The seed 7 command above drew 2,048 train keys in each of seven domains.
+Before the addition of dependency, seed 7 drew 2,048 train keys in each of seven domains.
 The six languages share these 14,336 keys. Counts below are per language.
 The final column includes a multi-turn chat for each story. Across the
 seven domains the sample touches 79 distinct concepts and primes per
@@ -220,14 +340,29 @@ and leaves unexpected box contents out.
 
 ## Training and evaluation
 
-Run `python -m training.train training/configs/qwen3-s.toml` or the usual
-chat recipe. The standard path draws from the same seed and quotas as
-the reference export below. It assigns a separate row to each new chat
+Run `python -m training.train training/configs/s.toml` or the usual
+chat recipe. For six languages the standard path requests 4,902
+batches, including 1,638 panel families with 18,144 chats and 384
+dependency families with 12,288 chats. Each dependency family
+contributes eight stories with three standalone questions and
+one multi-turn chat each. The trainer assigns a separate row to each new chat
 and carries over batches that need more space. The actual order and
 number delivered depend on the spare space after packing. Inspect
 `dataset.contrast` in the run metadata. A control uses `--no-contrast`.
 
-The CPU packing check on datasets 0.33.1 at seed 0 covered all main
+Each window reports how many pending families exceeded the remaining
+token budget in `over_budget`. A deferred family can appear again in
+later windows. Use the final window to count outstanding batches.
+
+Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
+seed 0, the standard packer placed all 3,264 batches in ten windows of
+12,000 synthetic 512-token rows each. Each row began with one separator.
+The 85,072 chats used 10,857,903 spare positions including separators
+and added 580,393 supervised tokens. Dependency contributed 1,331,365
+positions and 75,391 targets. This measures the quota with ample space.
+Actual training rows can have less room.
+
+The earlier seven-domain CPU packing check on datasets 0.33.1 at seed 0 covered all main
 epochs, access rotation, book placement and the planned skill positions
 where applicable. Both recipes delivered all 2,880 batches. Matching
 the SHA-256 of each JSONL line with multiplicity recovered the same
@@ -256,11 +391,11 @@ The following commands run on CPU without a model.
 ```bash
 python -m training.contrast --chats nsm/out/family-train.jsonl --out nsm/out/family-cost.json
 python -m training.audit_contrast --train nsm/out/family-train.jsonl --valid nsm/out/family-valid/pairs.jsonl --probe nsm/out/family-probe/pairs.jsonl --out nsm/out/ownership.json
-python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --out nsm/out/mixed
-python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --replay-control --out nsm/out/control
+python -m training.audit_dialogue --config training/configs/experiments/contrast/l-families.toml --out nsm/out/mixed
+python -m training.audit_dialogue --config training/configs/experiments/contrast/l-families.toml --replay-control --out nsm/out/control
 ```
 
-The [profile](../training/configs/qwen3-l-families.toml) keeps ten text
+The [profile](../training/configs/experiments/contrast/l-families.toml) keeps ten text
 epochs, access rotation, a 512-token context and 3,072 chat steps of 32
 rows. `[chat.contrast]` requests 64 families per domain and language plus
 32 journal batches per language. Training varies the domain seed across
@@ -319,15 +454,17 @@ local final checkpoint the separate CPU scorer is
 
 ```bash
 python -m training.check_contrast RUN_ID nsm/out/family-probe/pairs.jsonl --out nsm/out/pair-results.json
+python -m training.check_contrast RUN_ID nsm/out/family-probe/equivalent.jsonl --out nsm/out/equivalent-results.json
 ```
 
+Keep the extra axes in a separate report for comparisons across versions.
 Compare `both / pairs` separately on changed and unchanged answers,
 alongside `correct / (2 * pairs)` and the share of identical predictions.
 The scorer requires exact text and an end marker. It counts a pair as
 `over_budget` if either side lacks room for 80 generated tokens or its
 answer would exhaust that allowance. No question is truncated.
 
-At seed 7 with 32 batches per cell, the valid export contained 5,346
+Before the addition of dependency, at seed 7 with 32 batches per cell, the valid export contained 5,346
 changed and 6,600 unchanged pairs. Probe had 5,370 changed and 6,646
 unchanged pairs. All fit the 512-token check. The ownership audit
 found no cross-split collisions in exported keys, stories or first

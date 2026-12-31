@@ -102,10 +102,12 @@ class Bundled(unittest.TestCase):
     def test_release_contains_every_measured_document(self):
         measured = common.read_json(common.PAPER / "book-costs.json")
         for size in ("s", "m"):
-            path = common.HERE / f"configs/qwen3-{size}-books.toml"
+            path = common.HERE / f"configs/{size}-books.toml"
             cfg = tomllib.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(cfg["books"]["enabled"])
-            # Compare the archived measurement with the tokenizer from that same release.
+            # Compare the archived measurement with the tokenizer from that same release, which kept
+            # no word whole: it was measured before vg3.1 (training/README.md#vg31-decisive-words-kept-whole).
+            cfg["data"]["whole"] = False
             self.assertEqual(tokenizer.for_config(cfg, measured["dataset"]["version"]), measured["tokenizer"])
             self.assertCountEqual(cfg["data"]["languages"], measured["languages"])
             index = common.REPO / "civilization_books" / cfg["books"]["manifest"]
@@ -204,9 +206,9 @@ class Bundled(unittest.TestCase):
             self.assertEqual(bool(row["clean_path"]), row["distribution"] != "catalog")
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
-        runs = cloud_config.expand([{"config": "training/configs/qwen3-s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "qwen3-s-books-families-mixed-full1-q0.5-inplace0.5-vg2")
-        runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml"}])
+        runs = cloud_config.expand([{"config": "training/configs/s-books.toml"}])
+        self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg3.1")
+        runs = cloud_config.expand([{"config": "training/configs/4xs.toml"}])
         with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
                 patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):
             ship.package(set(), Path(tmp) / "plain.tar.gz", [dict(runs[0], no_books=True)])
@@ -231,7 +233,7 @@ class Bundled(unittest.TestCase):
                 patch.object(ship.tarfile, "open") as tar, patch.object(common, "git", return_value={}):
             self.assertEqual(common.training_manifests(root, common.book_config({})),
                              ["quality/training.jsonl", *names])
-            ship.package(set(), Path("unused"), [{"config": "training/configs/qwen3-s-books.toml"}])
+            ship.package(set(), Path("unused"), [{"config": "training/configs/s-books.toml"}])
             sent = {c.kwargs["arcname"] for c in tar.return_value.__enter__.return_value.add.call_args_list}
             for row in common.read_jsonl(root / names[-1]):
                 for name in [row["clean_path"], *row["notices"]]:
@@ -244,7 +246,7 @@ class Bundled(unittest.TestCase):
 class External(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cfg = tomllib.loads((common.HERE / "configs/qwen3-s-books.toml").read_text(encoding="utf-8"))
+        cfg = tomllib.loads((common.HERE / "configs/s-books.toml").read_text(encoding="utf-8"))
         cls.tok = tokenizer.load(tokenizer.for_config(cfg, common.stats()["version"]))
 
     def setUp(self):

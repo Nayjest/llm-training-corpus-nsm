@@ -1,0 +1,366 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: pl
+  columns:
+    name: Imię
+    age: Wiek
+    city: Miasto
+    work: Zawód
+    pet: Zwierzę
+    speaks: Języki
+    children: Dzieci
+    animal: Zwierzę
+    owner: Właściciel
+    item: Produkt
+    price: Cena
+    count: Ilość
+    shop: Sklep
+    thing: Rzecz
+    colour: Kolor
+    where: Gdzie
+    day: Dzień
+    hour: Godzina
+    task: Zajęcie
+    who: Kto
+    player: Gracz
+    games: Gry
+    points: Punkty
+    won: Wygrana
+    mother: Matka
+    father: Ojciec
+    born: Rok urodzenia
+    members: Członkowie
+    since: Od roku
+    singers: Śpiewacy
+    from: Skąd
+    to: Dokąd
+    hours: Godziny
+    by: Czym
+    plant: Roślina
+    height: Wysokość
+    watered: Podlana
+    room: Pokój
+    lamps: Lampy
+    chairs: Krzesła
+    window: Okno
+    shelf: Półka
+    books: Książki
+    cups: Kubki
+    total: Razem
+    empty: Pusta
+  lower: true
+  values:
+    yes: tak
+    no: nie
+    speaks: {ukrainian: ukraiński, polish: polski, english: angielski, german: niemiecki, french: francuski, spanish: hiszpański}
+    work:
+      doctor: {m: lekarz, f: lekarka}
+      teacher: {m: nauczyciel, f: nauczycielka}
+      driver: {m: kierowca, f: kierowczyni}
+      cook: {m: kucharz, f: kucharka}
+      builder: {m: murarz, f: murarka}
+      seller: {m: sprzedawca, f: sprzedawczyni}
+    animal: {cat: kot, dog: pies, fish: rybka, bird: papuga}
+    colour:
+      red: {m: czerwony, f: czerwona, n: czerwone}
+      green: {m: zielony, f: zielona, n: zielone}
+      blue: {m: niebieski, f: niebieska, n: niebieskie}
+      yellow: {m: żółty, f: żółta, n: żółte}
+      white: {m: biały, f: biała, n: białe}
+      black: {m: czarny, f: czarna, n: czarne}
+    where:
+      on_table: na stole
+      under_table: pod stołem
+      on_shelf: na półce
+      on_chair: na krześle
+      under_chair: pod krzesłem
+      on_bed: na łóżku
+      under_bed: pod łóżkiem
+      in_box: w pudełku
+      in_bag: w torbie
+      in_basket: w koszyku
+    by: {train: pociąg, bus: autobus, car: samochód, plane: samolot}
+    plant: {rose: róża, tulip: tulipan, cactus: kaktus, fern: paproć, mint: mięta, palm: palma, ivy: bluszcz}
+    room: {kitchen: kuchnia, bedroom: sypialnia, bathroom: łazienka, hall: przedpokój, study: gabinet, nursery: pokój dziecięcy}
+    choir: [„Jutrzenka”, „Skowronek”, „Echo”, „Harmonia”, „Słowik”, „Kalina”, „Wiosna”, „Zorza”]
+  schemas:
+    people: {file: [osoby, pracownicy], title: [Osoby, Pracownicy]}
+    pets: {file: [zwierzeta], title: [Zwierzęta, Nasze zwierzęta]}
+    shopping: {file: [zakupy, koszyk], title: [Lista zakupów, Zakupy]}
+    things: {file: [rzeczy], title: [Rzeczy, Gdzie co leży]}
+    week: {file: [plan, tydzien], title: [Plan tygodnia, W tym tygodniu]}
+    scores: {file: [wyniki, gracze], title: [Wyniki, Gracze]}
+    family: {file: [rodzina], title: [Rodzina, Rodzice]}
+    choir: {file: [chory], title: [Chóry], columns: {name: Nazwa}}
+    trips: {file: [podroze], title: [Podróże, Przejazdy]}
+    plants: {file: [rosliny], title: [Rośliny, Rośliny doniczkowe]}
+    rooms: {file: [pokoje, mieszkanie], title: [Pokoje]}
+    shelves: {file: [polki], title: [Półki, Regał]}
+  leads:
+    any: ["Dane:", "Oto dane:", "{title}:", "Plik {file}.{ext}:", "W pliku {file}.{ext}:"]
+    table: ["Oto tabela:", "Tabela:"]
+    list: ["Oto lista:", "Lista:"]
+  named: ["{title} ({columns}):", "{title}, w każdym wierszu {columns}:"]
+  formats:
+    md_table: [tabelę Markdown, tabelę w Markdownie]
+    md_list: [listę punktowaną Markdown, listę punktowaną w Markdownie]
+    md_numbered: [listę numerowaną, numerowaną listę Markdown]
+    md_headings: [Markdown z nagłówkami, nagłówki Markdown]
+    csv: [CSV, plik CSV]
+    tsv: [TSV, wartości rozdzielone tabulatorami]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [wiersze „klucz: wartość”, pary „klucz: wartość”]
+    fixed: [tabelę z wyrównanymi kolumnami, tekst z wyrównanymi kolumnami]
+    html_table: [tabelę HTML]
+    html_list: [listę HTML]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Miejscowość]
+    owner: [Posiadacz]
+    price: [Koszt]
+    count: [Liczba sztuk]
+    where: [Miejsce]
+    points: [Wynik]
+    age: [Lata]
+    lamps: [Światła]
+  # The questions of the `read` records and the frames of their answers
+  # (the slots are those of uk/structured.yaml).
+  read:
+    in_column: {table: "w kolumnie „{column}”", field: "w polu „{column}”"}
+    in_row: {table: "w wierszu „{row}”", field: "w rekordzie „{row}”"}
+    and: " i "
+    answers: {yes: "Tak.", no: "Nie."}
+    counts:
+      rows: [Żaden, Jeden, Dwa, Trzy, Cztery, Pięć, Sześć, Siedem, Osiem, Dziewięć]
+      people: [Nikt, Jedna osoba, Dwie osoby, Trzy osoby, Cztery osoby, Pięć osób, Sześć osób, Siedem osób, Osiem osób, Dziewięć osób]
+      things: [Żadna, Jedna, Dwie, Trzy, Cztery, Pięć, Sześć, Siedem, Osiem, Dziewięć]
+    lookup: [["Co jest {in_column} {in_row}?", "{value}."], ["Jaka jest wartość {in_column} {in_row}?", "{value}."], ["Co wpisano {in_column} {in_row}?", "{value}."]]
+    count_all: [["Ile jest wierszy danych?", "{n:rows}."], ["Ile jest tu rekordów?", "{n:rows}."], ["Ile jest wszystkich wierszy?", "{n:rows}."]]
+    count: [["W ilu wierszach {in_column} jest „{value}”?", "{n:rows}: {rows}."], ["Ile razy {in_column} pojawia się „{value}”?", "{n:rows}: {rows}."]]
+    equal: [["W których wierszach {in_column} jest „{value}”?", "{rows}."], ["Gdzie {in_column} wpisano „{value}”?", "{rows}."]]
+    more: [["W których wierszach liczba {in_column} jest większa niż {n}?", "{rows}."], ["Gdzie {in_column} jest więcej niż {n}?", "{rows}."]]
+    less: [["W których wierszach liczba {in_column} jest mniejsza niż {n}?", "{rows}."], ["Gdzie {in_column} jest mniej niż {n}?", "{rows}."]]
+    sum: [["Ile wynosi suma liczb {in_column}?", "{total}: {steps}."], ["Ile dają razem liczby {in_column}?", "{total}: {steps}."]]
+    most: [["W którym wierszu {in_column} jest największa liczba?", "{row}: {value}."], ["Gdzie {in_column} jest najwyższa wartość?", "{row}: {value}."]]
+    least: [["W którym wierszu {in_column} jest najmniejsza liczba?", "{row}: {value}."], ["Gdzie {in_column} jest najniższa wartość?", "{row}: {value}."]]
+    yesno: [["Czy {in_column} {in_row} jest „{value}”?", ""], ["Czy to prawda, że {in_row} {in_column} jest „{value}”?", ""]]
+    times: [["Ile wynosi cena razy ilość {in_row}?", "{total}: {steps}."]]
+    ask:
+      people:
+        speaks:
+          lookup: [["Jakimi językami mówi {row}?", "{value}."]]
+        age:
+          lookup: [["Ile lat ma {row}?", "{value}."]]
+          most: [["Kto jest najstarszy?", "{row}, {value}."]]
+          least: [["Kto jest najmłodszy?", "{row}, {value}."]]
+          sum: [["Ile lat mają razem?", "{total}: {steps}."]]
+          more: [["Kto ma więcej niż {n} lat?", "{rows}."]]
+          less: [["Kto ma mniej niż {n} lat?", "{rows}."]]
+        city:
+          lookup: [["W jakim mieście mieszka {row}?", "{value:in}."]]
+          count: [["Ile osób mieszka {value:in}?", "{n:people}: {rows}."]]
+          equal: [["Kto mieszka {value:in}?", "{rows}."]]
+          yesno: [["Czy {row} mieszka {value:in}?", ""]]
+        work:
+          lookup: [["Jaki zawód ma {row}?", "{value}."]]
+        children:
+          lookup: [["Ile dzieci ma {row}?", "{value}."]]
+          sum: [["Ile dzieci mają razem?", "{total}: {steps}."]]
+      pets:
+        animal:
+          lookup: [["Jakim zwierzęciem jest {row}?", "{value}."]]
+        age:
+          lookup: [["Ile lat ma {row}?", "{value}."]]
+          most: [["Które zwierzę jest najstarsze?", "{row}, {value}."]]
+          least: [["Które zwierzę jest najmłodsze?", "{row}, {value}."]]
+        owner:
+          lookup: [["Kto jest właścicielem zwierzęcia {row}?", "{value}."]]
+          equal: [["Jakie zwierzęta ma {value}?", "{rows}."]]
+      shopping:
+        price:
+          lookup: [["Ile kosztuje {row}?", "{value}."]]
+          more: [["Które produkty kosztują więcej niż {n}?", "{rows}."]]
+          less: [["Które produkty kosztują mniej niż {n}?", "{rows}."]]
+          most: [["Co jest najdroższe?", "{row}, {value}."]]
+          least: [["Co jest najtańsze?", "{row}, {value}."]]
+        count:
+          times: [["Ile kosztują wszystkie {row:pl}?", "{total}: {steps}."]]
+      things:
+        where:
+          lookup: [["Gdzie jest {row}?", "{value}."]]
+          equal: [["Co leży {value}?", "{rows}."]]
+        owner:
+          lookup: [["Do kogo należy {row}?", "Do {value:gen}."]]
+          equal: [["Jakie rzeczy ma {value}?", "{rows}."]]
+          count: [["Ile rzeczy ma {value}?", "{n:things}: {rows}."]]
+      scores:
+        points:
+          lookup: [["Ile punktów ma {row}?", "{value}."]]
+          most: [["Kto zdobył najwięcej punktów?", "{row}, {value}."]]
+          least: [["Kto zdobył najmniej punktów?", "{row}, {value}."]]
+          sum: [["Ile punktów mają razem?", "{total}: {steps}."]]
+        games:
+          lookup: [["Ile gier rozegrał {row}?", "{value}.", m], ["Ile gier rozegrała {row}?", "{value}.", f]]
+        won:
+          yes: [["Czy {row} wygrał?", "", m], ["Czy {row} wygrała?", "", f]]
+      family:
+        mother:
+          lookup: [["Jak ma na imię matka {row:gen}?", "{value}."]]
+        father:
+          lookup: [["Jak ma na imię ojciec {row:gen}?", "{value}."]]
+        born:
+          lookup: [["W którym roku urodził się {row}?", "W {value}.", m], ["W którym roku urodziła się {row}?", "W {value}.", f]]
+          least: [["Kto urodził się najwcześniej?", "{row}, {value}."]]
+          most: [["Kto urodził się najpóźniej?", "{row}, {value}."]]
+      choir:
+        city:
+          lookup: [["W jakim mieście śpiewa chór {row}?", "{value:in}."]]
+        members:
+          lookup: [["Ilu członków ma chór {row}?", "{value}."]]
+          most: [["Który chór jest największy?", "{row}, {value}."]]
+          sum: [["Ilu członków mają razem wszystkie chóry?", "{total}: {steps}."]]
+        since:
+          lookup: [["Od którego roku istnieje chór {row}?", "Od {value}."]]
+      trips:
+        to:
+          lookup: [["Dokąd prowadzi podróż z {row:gen}?", "{value}."]]
+        hours:
+          lookup: [["Ile godzin trwa podróż z {row:gen}?", "{value}."]]
+      plants:
+        height:
+          most: [["Która roślina jest najwyższa?", "{row}, {value}."]]
+          least: [["Która roślina jest najniższa?", "{row}, {value}."]]
+      rooms:
+        lamps:
+          most: [["W którym pokoju jest najwięcej lamp?", "{row}, {value}."]]
+          sum: [["Ile lamp jest we wszystkich pokojach?", "{total}: {steps}."]]
+        chairs:
+          sum: [["Ile jest wszystkich krzeseł?", "{total}: {steps}."]]
+      shelves:
+        books:
+          lookup: [["Ile książek jest na półce {row}?", "{value}."]]
+          most: [["Na której półce jest najwięcej książek?", "Na półce {row}: {value}."]]
+          sum: [["Ile jest wszystkich książek?", "{total}: {steps}."]]
+        cups:
+          lookup: [["Ile kubków jest na półce {row}?", "{value}."]]
+          sum: [["Ile jest wszystkich kubków?", "{total}: {steps}."]]
+        empty:
+          yes: [["Czy półka {row} jest pusta?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "„{}”"
+    orders:
+      number: {up: od najmniejszej do największej, down: od największej do najmniejszej}
+      word: {up: alfabetycznie, down: w odwrotnej kolejności alfabetycznej}
+    sort_rows:
+      table: ["Posortuj wiersze według kolumny „{column}”, {order}.", "Uporządkuj wiersze według „{column}”, {order}."]
+      field: ["Posortuj rekordy według pola „{column}”, {order}.", "Uporządkuj rekordy według „{column}”, {order}."]
+    sort_keys: ["Posortuj klucze alfabetycznie.", "Ułóż klucze w każdym rekordzie w kolejności alfabetycznej."]
+    align: ["Wyrównaj kolumny spacjami.", "Dopełnij tabelę spacjami, żeby kolumny stały równo."]
+    align_right: ["Wyrównaj kolumny spacjami, liczby do prawej.", "Wyrównaj kolumny, a liczby dosuń do prawej."]
+    add_total:
+      table: ["Dodaj kolumnę „{name}”: „{price}” × „{count}”.", "Dopisz kolumnę „{name}” z iloczynem „{price}” i „{count}”."]
+      field: ["Dodaj pole „{name}”: „{price}” × „{count}”.", "Dopisz do każdego rekordu pole „{name}” z iloczynem „{price}” i „{count}”."]
+    add_text:
+      table: ["Dodaj kolumnę „{name}” na podstawie tekstu.", "Dopisz kolumnę „{name}” na podstawie zdań powyżej."]
+      field: ["Dodaj pole „{name}” na podstawie tekstu.", "Dopisz do każdego rekordu pole „{name}” na podstawie zdań powyżej."]
+    facts: {city: "{row} mieszka {value:in}."}
+    drop:
+      table:
+        one: ["Usuń kolumnę „{column}”.", "Skasuj kolumnę „{column}”."]
+        two: ["Usuń kolumny {columns}.", "Skasuj kolumny {columns}."]
+      field:
+        one: ["Usuń pole „{column}”.", "Skasuj pole „{column}” z każdego rekordu."]
+        two: ["Usuń pola {columns}.", "Skasuj pola {columns}."]
+    rename:
+      table: ["Zmień nazwę kolumny „{column}” na „{name}”.", "Nazwij kolumnę „{column}” inaczej: „{name}”."]
+      field: ["Zmień nazwę pola „{column}” na „{name}”.", "Zamień klucz „{column}” na „{name}”."]
+    select:
+      table: ["Zostaw tylko kolumny {columns}.", "Pokaż tylko kolumny {columns}, w tej kolejności."]
+      field: ["Zostaw tylko pola {columns}.", "Zostaw w każdym rekordzie tylko pola {columns}, w tej kolejności."]
+    filter:
+      table:
+        equal: ["Zostaw tylko wiersze, w których w kolumnie „{column}” jest „{value}”.", "Usuń wszystkie wiersze oprócz tych z „{value}” w „{column}”."]
+        more: ["Zostaw tylko wiersze, w których liczba w „{column}” jest większa niż {n}.", "Usuń wiersze, w których „{column}” wynosi {n} lub mniej."]
+        less: ["Zostaw tylko wiersze, w których liczba w „{column}” jest mniejsza niż {n}.", "Usuń wiersze, w których „{column}” wynosi {n} lub więcej."]
+      field:
+        equal: ["Zostaw tylko rekordy, w których w polu „{column}” jest „{value}”.", "Usuń wszystkie rekordy oprócz tych z „{value}” w „{column}”."]
+        more: ["Zostaw tylko rekordy, w których liczba w „{column}” jest większa niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub mniej."]
+        less: ["Zostaw tylko rekordy, w których liczba w „{column}” jest mniejsza niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub więcej."]
+  # The requests of the `convert` records (the slots of uk/structured.yaml).
+  convert:
+    plain: ["Zapisz to jako {format}.", "Przekształć {source} w {format}.", "Zrób z tego {format}.", "Przepisz te dane jako {format}."]
+    with_style: ["Zapisz to jako {format}: {style}.", "Przekształć {source} w {format}: {style}."]
+    with_columns: ["Zrób z tego {format} z nazwami {columns}.", "Przepisz to jako {format}; nazwy pól: {columns}."]
+    this: {md_table: tę tabelę, md_list: tę listę, md_numbered: tę listę, md_headings: ten tekst, csv: ten CSV, tsv: ten TSV, json: ten JSON, yaml: ten YAML, kv: te rekordy, fixed: tę tabelę, html_table: tę tabelę, html_list: tę listę, text: ten tekst}
+    styles:
+      json: {pretty: z wcięciem na dwie spacje, one_line: wszystko w jednym wierszu}
+      csv: {semicolon: średnik jako separator}
+      md_list: {star: gwiazdki zamiast myślników}
+      md_numbered: {paren: numery z nawiasem}
+      html_list: {ol: listę numerowaną}
+      md_table: {aligned: "kolumny wyrównane, liczby do prawej"}
+      fixed: {right: liczby do prawej}
+  # The `repair` records (the frames of uk/structured.yaml).
+  repair:
+    valid: ["Czy {in_this} wszystko jest dobrze?", "Czy wszystko jest poprawnie zapisane {in_this}?", "Czy tu wszystko jest dobrze?", "Czy te dane są poprawne?"]
+    wrong: ["Co tu jest nie tak?", "Znajdź błąd.", "Gdzie jest błąd?", "Dlaczego tego nie da się odczytać?"]
+    python: ["Python pisze `JSONDecodeError: {message}`. Co jest nie tak?", "Przy odczycie pojawia się błąd `{message}`. Co to znaczy?"]
+    fix: ["Popraw to.", "Popraw błąd.", "Zapisz to poprawnie."]
+    fill: ["Uzupełnij to na podstawie tekstu.", "Popraw to według tekstu."]
+    yes: ["Tak.", "Tak, wszystko jest dobrze."]
+    no: "Nie: {answer}"
+    no_bare: "Nie."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Sprawdź {this}.", "Sprawdź, czy {in_this} wszystko jest dobrze."]
+    clean: ["Wszystko jest dobrze.", "Nie ma tu błędów."]
+    found: "Jest tu błąd: {answer}"
+    found_bare: "Jest tu błąd."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: w tej tabeli, md_list: w tej liście, md_numbered: w tej liście, md_headings: w tym tekście, csv: w tym pliku CSV, tsv: w tym pliku TSV, json: w tym JSON-ie, yaml: w tym YAML-u, kv: w tych rekordach, fixed: w tej tabeli, html_table: w tej tabeli, html_list: w tej liście}
+    nth: [pierwszym, drugim, trzecim, czwartym, piątym, szóstym, siódmym, ósmym, dziewiątym]
+    values: ["", jedna wartość, dwie wartości, trzy wartości, cztery wartości, pięć wartości, sześć wartości, siedem wartości, osiem wartości]
+    columns: ["", jedna, dwie, trzy, cztery, pięć, sześć, siedem, osiem]
+    causes:
+      comma: brakuje przecinka
+      quote: brakuje cudzysłowu zamykającego
+      trailing: jest zbędny przecinek
+      single: są pojedyncze cudzysłowy zamiast podwójnych
+      bracket: brakuje nawiasu zamykającego
+      indent: wcięcie ma o jedną spację za dużo
+      colon: brakuje spacji po dwukropku
+      short_row: "jest {values}, a kolumn {columns}"
+      rule_row: brakuje wiersza z kreskami pod nagłówkiem
+      unclosed: "znacznik <{tag}> nie jest zamknięty"
+      unquoted: wartość z przecinkiem nie jest w cudzysłowie
+      open_quote: cudzysłów jest otwarty i niezamknięty
+    ways:
+      after: ["po {before} {cause}"]
+      between: ["między {value} a {after} {cause}"]
+      line: ["w wierszu {line} {cause}"]
+      line_col: ["wiersz {pline}, kolumna {pcol}: {cause}"]
+      row:
+        object: ["w rekordzie „{row}” {cause}"]
+        record: ["w rekordzie „{row}” {cause}"]
+        item: ["w punkcie „{row}” {cause}"]
+        table: ["w wierszu „{row}” {cause}"]
+      place:
+        object: ["w {nth} obiekcie {cause}"]
+        record: ["w {nth} rekordzie {cause}"]
+        item: ["w {nth} punkcie {cause}"]
+        table: ["w {nth} wierszu tabeli {cause}"]
+      field:
+        object: ["w rekordzie „{row}” w polu „{key}” {cause}"]
+        table: ["w wierszu „{row}” w kolumnie „{key}” {cause}"]
+      quoted: ["błąd jest w wierszu `{broken_line}`: {cause}"]
+      fragment: ["{cause}; powinno być `{fragment}`"]
+      edges:
+        end: ["na końcu {cause}"]
+        last: ["w ostatnim wierszu {cause}"]
+        close: ["przed nawiasem zamykającym {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` oznacza, że {inner}"]

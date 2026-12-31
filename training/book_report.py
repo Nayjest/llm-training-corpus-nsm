@@ -1,6 +1,6 @@
 """Compare final checkpoints with the corresponding NSM-only run, using paired seeds.
 
-    python -m training.book_report qwen3-s-books --seeds 0 1 2
+    python -m training.book_report s-books --seeds 0 1 2
 """
 
 from __future__ import annotations
@@ -91,7 +91,9 @@ def main():
     expected = None
     for seed in args.seeds:
         runs = {}
-        for path in sorted(root.glob(f"*_{args.name}-*_d{version}_s{seed}/run.json")):
+        # the config's runs under its present name and under its old one (renamed.tsv)
+        for path in sorted(p for name in common.config_names(args.name)
+                           for p in root.glob(f"*_{name}-*_d{version}_s{seed}/run.json")):
             run = common.read_json(path)
             runs[arm(run)] = run
         if "none" not in runs or len(runs) < 2:

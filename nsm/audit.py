@@ -41,7 +41,7 @@ from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, es
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import application, names, propername, spelling, symbolic
-from nsm.core import access, transfer
+from nsm.core import access, structured, transfer
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -363,7 +363,9 @@ def links(lang: Language, library: Library) -> list[str]:
     used = {a.link for a in library.actions.values()}
     used |= {e.link for a in library.actions.values() for e in a.entails}
     for scenario in library.scenarios.values():
-        used |= {line.get("link", "") for line in (*scenario.steps, *scenario.opening)}
+        for line in (*scenario.steps, *scenario.opening):
+            link = line.get("link", "")
+            used |= set(link) if isinstance(link, list) else {link}
     return [f"link {link}: no frame link_{link}" for link in sorted(used - {""})
             if f"link_{link}" not in lang.templates] + [
         f"answer {day}: missing (a «when» answer)" for day in DAYS if day not in lang.answers]
@@ -2121,6 +2123,7 @@ def check(code: str) -> list[str]:
                        + wordings(lang) + spellings(lang) + symbolics(lang) + applications(lang)
                        + instructing(lang)
                        + defining(lang) + access.problems(lang) + transfer.problems(lang)
+                       + structured.problems(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

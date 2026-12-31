@@ -14,7 +14,7 @@ standard library. On Windows set `$env:PYTHONUTF8 = '1'`,
 
 ```powershell
 python -m training.audit_dialogue --seed 0 --out nsm/out/fresh-run
-(Get-Content -Raw training/configs/qwen3-l-dialogue.toml).Replace('each = 2304', 'each = 0') | Set-Content -Encoding ascii -NoNewline nsm/out/replay-control.toml
+(Get-Content -Raw training/configs/experiments/dialogue/l-dialogue.toml).Replace('each = 2304', 'each = 0') | Set-Content -Encoding ascii -NoNewline nsm/out/replay-control.toml
 python -m training.audit_dialogue --seed 0 --config nsm/out/replay-control.toml --out nsm/out/replay-control
 python -m nsm.core.dialogue --probe --each 512 --out nsm/out/contrast.jsonl
 python -m experiments.dialogue.order --out nsm/out/order.jsonl
@@ -191,7 +191,7 @@ also when counting the order probe and hypothetical replacements.
 Regenerate the probes along with the training data when changing
 the split. Old exports are incompatible.
 
-The [opt-in L profile](../../training/configs/qwen3-l-dialogue.toml)
+The [opt-in L profile](../../training/configs/experiments/dialogue/l-dialogue.toml)
 keeps the ten-epoch text phase and uses 3,072 chat steps instead of a
 fraction of text steps. This is a separate budget. Compare it to the
 same profile with `each = 0` and no overrides, using distinct run tags.
@@ -213,7 +213,7 @@ steps. This trade-off may affect retention. Neither CPU audit measures
 what a trained model retains.
 
 ```powershell
-python -m training.train training/configs/qwen3-l-dialogue.toml --seed 0 --tag dialog-a
+python -m training.train training/configs/experiments/dialogue/l-dialogue.toml --seed 0 --tag dialog-a
 python -m training.check_dialogue RUN_ID nsm/out/contrast.jsonl --out nsm/out/contrast-score.json
 python -m training.check_dialogue RUN_ID nsm/out/order.jsonl --out nsm/out/order-score.json
 python -m training.check_instructions RUN_ID

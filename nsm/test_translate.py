@@ -56,6 +56,17 @@ def parts(code: str, t, text: str) -> list[tuple[str, str]]:
 
 
 class Records(unittest.TestCase):
+    def test_quoted_questions_keep_both_sides_direct(self):
+        # A plain “How many ...?” should not be translated as a request
+        # to remind the speaker or to count something.
+        for code in LANGS:
+            lang = names.marked(Language.load(code))
+            for t, text in one_pass("translate", lang, 10):
+                if t.shape == "say":
+                    for side, line in parts(code, t, text)[1:]:
+                        openings = Language.load(side).ask.get("openings", ())
+                        self.assertFalse(any(line.startswith(p + " ") for p in openings), text)
+
     def test_sample_is_the_start_of_the_release(self):
         for code in LANGS:
             lang = names.marked(Language.load(code))

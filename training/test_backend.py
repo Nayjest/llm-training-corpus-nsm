@@ -15,10 +15,10 @@ class BackendTests(unittest.TestCase):
         widths = set()
         supplement = common.stats().get("book_supplement")
         variants = {
-            "qwen3-s-books-prose": (0, 0, ""),
-            "qwen3-s-books-chatq": (0, .25, "-chatq0.25"),
+            "s-books-prose": (0, 0, ""),
+            "s-books-chatq": (0, .25, "-chatq0.25"),
         }
-        for path in (common.HERE / "configs").glob("*.toml"):
+        for path in common.config_files():
             with self.subTest(path=path):
                 cfg = tomllib.loads(path.read_text(encoding="utf-8"))
                 widths.add(cfg["model"]["hidden_size"])
@@ -38,11 +38,11 @@ class BackendTests(unittest.TestCase):
                     self.assertEqual(common.run_name(cfg), default["name"])
                 bare, = config.expand([dict(row, no_books=True, instruction_rate=0, no_contrast=True)])
                 bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
-                self.assertEqual(bare["name"], cfg["name"] + "-vg2")         # the decoder and its version
+                self.assertEqual(bare["name"], cfg["name"] + "-vg3.1")       # the decoder and its version
                 self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
                 self.assertIn("--no-contrast", bare_cmd)
                 self.assertNotIn("--no-contrast", agent.command_of(default, {"save_minutes": 5})[0])
-                ordinary = path.stem not in ("qwen3-l-families", "qwen3-l-dialogue")
+                ordinary = path.stem not in ("l-families", "l-dialogue")
                 self.assertEqual(common.standard_contrast(cfg), ordinary)
                 if ordinary:
                     self.assertIn("-families-", default["name"])
@@ -52,14 +52,31 @@ class BackendTests(unittest.TestCase):
                 self.assertNotIn("--no-books", agent.command_of(default, {"save_minutes": 5})[0])
                 self.assertEqual(cfg["model"]["arch"], "value_gated")
                 self.assertEqual(common.backend(cfg["model"]), "packed")
+                vg21, = config.expand([dict(row, legacy_vg21=True)])
+                self.assertEqual(vg21["name"], default["name"].replace("-vg3.1", "-vg2.1"))
+                self.assertIn("--legacy-vg2.1", agent.command_of(vg21, {"save_minutes": 5})[0])
+                for flag in ("legacy_qwen3", "legacy_vg2"):
+                    with self.assertRaises(ValueError):
+                        config.expand([dict(row, legacy_vg21=True, **{flag: True})])
+                vg3, = config.expand([dict(row, legacy_vg3=True)])
+                self.assertEqual(vg3["name"], default["name"].replace("-vg3.1", "-vg3"))
+                self.assertIn("--legacy-vg3", agent.command_of(vg3, {"save_minutes": 5})[0])
+                for flag in ("legacy_qwen3", "legacy_vg2", "legacy_vg21"):
+                    with self.assertRaises(ValueError):
+                        config.expand([dict(row, legacy_vg3=True, **{flag: True})])
+                vg2, = config.expand([dict(row, legacy_vg2=True)])
+                self.assertEqual(vg2["name"], default["name"].replace("-vg3.1", "-vg2"))
+                self.assertIn("--legacy-vg2", agent.command_of(vg2, {"save_minutes": 5})[0])
+                with self.assertRaises(ValueError):
+                    config.expand([dict(row, legacy_qwen3=True, legacy_vg2=True)])
                 legacy, = config.expand([dict(row, legacy_qwen3=True)])
-                self.assertEqual(legacy["name"], default["name"].replace("-vg2", "-qwen3v1"))
+                self.assertEqual(legacy["name"], default["name"].replace("-vg3.1", "-qwen3v1"))
                 self.assertNotIn("--legacy-qwen3", agent.command_of(default, {"save_minutes": 5})[0])
                 self.assertIn("--legacy-qwen3", agent.command_of(legacy, {"save_minutes": 5})[0])
                 self.assertEqual(common.run_name(cfg), default["name"])
                 native, packed = config.expand([dict(row, backend="native"), dict(row, backend="packed")])
                 self.assertEqual(default["name"], native["name"])
-                self.assertEqual(native["name"].replace("-vg2", "-packed-vg2"), packed["name"])
+                self.assertEqual(native["name"].replace("-vg3.1", "-packed-vg3.1"), packed["name"])
                 cfg["model"]["backend"] = "packed"
                 self.assertEqual(common.run_name(cfg), packed["name"])
                 cmd, _ = agent.command_of(packed, {"save_minutes": 5})
@@ -68,7 +85,7 @@ class BackendTests(unittest.TestCase):
         self.assertTrue({64, 96, 128, 192, 256, 384, 512} <= widths)
 
     def test_book_passes_in_launch_and_resume(self):
-        row = dict(config="training/configs/qwen3-s-books-prose.toml")
+        row = dict(config="training/configs/experiments/book_pass/s-books-prose.toml")
         default, control = config.expand([row, dict(row, book_min_passes=0)])
         self.assertEqual(default["name"], control["name"].replace("-mixed", "-mixed-full1"))
         self.assertNotIn("--book-min-passes", agent.command_of(default, {"save_minutes": 5})[0])
@@ -89,18 +106,18 @@ class BackendTests(unittest.TestCase):
 
     def test_layout_default_and_validation(self):
         with self.assertRaisesRegex(ValueError, "legacy_qwen3"):
-            config.expand([{"config": "training/configs/qwen3-s.toml", "legacy_qwen3": "false"}])
+            config.expand([{"config": "training/configs/s.toml", "legacy_qwen3": "false"}])
         self.assertEqual(common.backend({}), "packed")
         self.assertEqual(common.backend({}, historical=True), "native")
         for value in (None, False, "Packed", "fast"):
             with self.assertRaisesRegex(ValueError, "backend"):
-                config.expand([{"config": "training/configs/qwen3-s.toml", "backend": value}])
+                config.expand([{"config": "training/configs/s.toml", "backend": value}])
 
     def test_new_build_and_historical_chat(self):
         from training.model import build, prepare
         from training.packed import PackedForCausalLM, unpack
         from training.value_gated import ValueGatedForCausalLM
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         cfg = tomllib.loads(path.read_text(encoding="utf-8"))
         self.assertIsInstance(build(cfg, 97, 0, 7), ValueGatedForCausalLM)
         cfg["model"]["arch"] = "qwen3"
@@ -112,11 +129,11 @@ class BackendTests(unittest.TestCase):
         self.assertIsInstance(prepare(native, m, from_export=True), PackedForCausalLM)
 
     def test_resume_inherits_the_saved_layout(self):
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         for arch, layout in ((None, None), ("qwen3", "native"), ("qwen3", "packed"), ("value_gated", "packed")):
             with self.subTest(arch=arch, layout=layout), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                run = root / "date_qwen3-4xs_dtest_s0"
+                run = root / "date_4xs_dtest_s0"
                 run.mkdir()
                 old = tomllib.loads(path.read_text(encoding="utf-8"))
                 if arch is None:
@@ -143,10 +160,10 @@ class BackendTests(unittest.TestCase):
                 self.assertEqual(cfg["model"]["arch"], arch or "qwen3")
 
     def test_resume_rejects_wrong_layout_before_loading(self):
-        path = common.HERE / "configs/qwen3-4xs.toml"
+        path = common.HERE / "configs/4xs.toml"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            run = root / "date_qwen3-4xs-packed_dtest_s0"
+            run = root / "date_4xs-packed_dtest_s0"
             run.mkdir()
             old = tomllib.loads(path.read_text(encoding="utf-8"))
             old["model"]["arch"] = "qwen3"

@@ -33,8 +33,8 @@ that changed.
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, the text told with names.yaml's names, so the split stays stable when the dataset grows or its people are named anew; a card's definitions never do, so train has the meaning of every word it says |
-| `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
-| `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
+| `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names; the structured records that show a hold-out (see [Valid and probe](#valid-and-probe)) |
+| `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `tags` (what it shows, where it has any: `structured:convert`, `kind:sort_keys`, `from:csv`, `to:json`, `held:pair`, `book:practice`, `scene:false_belief`), `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve; the version and the sha256 of every file of the language folders |
 | `CHANGELOG.md` | what each version changed, the newest first; the one file written by hand (see [Versions](#versions)) |
@@ -80,7 +80,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `de` | `en` | `es` | `fr` | `pl` | `uk` |
 |---|---:|---:|---:|---:|---:|---:|
-| records (train + valid + probe) | 89,577 + 4,060 + 1,000 | 88,780 + 3,940 + 1,270 | 89,350 + 4,184 + 1,300 | 89,098 + 3,999 + 1,315 | 90,066 + 4,112 + 1,202 | 93,998 + 4,232 + 938 |
+| records (train + valid + probe) | 92,084 + 4,187 + 1,223 | 91,245 + 4,132 + 1,510 | 91,750 + 4,361 + 1,587 | 91,620 + 4,113 + 1,518 | 92,560 + 4,267 + 1,424 | 96,363 + 4,518 + 1,174 |
 | unique stories | 25,364 | 25,364 | 25,363 | 25,364 | 25,364 | 25,364 |
 | arithmetic records | 8,346 | 8,346 | 8,346 | 8,346 | 8,346 | 8,346 |
 | clock records | 2,004 | 2,004 | 2,004 | 2,004 | 2,004 | 2,004 |
@@ -106,27 +106,28 @@ is rewritten by `python -m nsm.release`:
 | figure records | 192 | 192 | 192 | 192 | 192 | 192 |
 | game records | 640 | 640 | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 | 498 | 498 |
-| word records | 1,226 | 1,226 | 1,217 | 1,201 | 1,265 | 1,264 |
-| spelling records | 2,166 | 1,688 | 2,273 | 2,263 | 2,335 | 1,732 |
+| word records | 1,236 | 1,232 | 1,231 | 1,211 | 1,273 | 1,276 |
+| spelling records | 2,170 | 1,690 | 2,277 | 2,269 | 2,341 | 1,732 |
 | symbolic records | 3,965 | 3,967 | 3,969 | 3,969 | 3,968 | 3,963 |
 | application records | 625 | 625 | 625 | 625 | 625 | 625 |
 | vocabulary records | 2,688 | 1,447 | 2,587 | 2,604 | 2,662 | 2,576 |
 | access records | 4,096 | 4,096 | 4,096 | 4,096 | 4,096 | 4,096 |
-| definition records | 13,990 | 14,675 | 13,803 | 13,896 | 14,042 | 13,677 |
-| talk records | 3,999 | 3,999 | 3,999 | 3,999 | 3,999 | 3,999 |
-| translation records | 4,382 | 4,389 | 4,380 | 4,383 | 4,377 | 4,384 |
+| definition records | 14,015 | 14,700 | 13,828 | 13,921 | 14,067 | 13,702 |
+| talk records | 4,000 | 4,000 | 4,000 | 4,000 | 4,000 | 4,000 |
+| translation records | 4,377 | 4,388 | 4,372 | 4,378 | 4,373 | 4,374 |
 | pretend records | — | 506 | 506 | — | 506 | 506 |
 | transfer records | 780 | 780 | 780 | 780 | 780 | 780 |
+| structured records | 2,807 | 2,849 | 2,813 | 2,787 | 2,820 | 2,844 |
 | instruction records | 840 | 840 | 840 | 840 | 840 | 840 |
 | dictionary records (uk only) | — | — | — | — | — | 4,840 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 99% | 98% | 98% | 98% | 98% | 99% |
-| characters | 26,320,340 | 24,241,171 | 25,672,946 | 27,612,160 | 24,733,170 | 23,725,355 |
-| words (tokens) | 4,137,770 | 4,247,296 | 4,274,918 | 4,580,134 | 3,603,364 | 3,548,187 |
-| distinct word forms | 30,195 | 34,752 | 28,757 | 28,138 | 60,281 | 59,274 |
-| distinct characters | 233 | 230 | 230 | 236 | 236 | 231 |
-| UTF-8 size | 25.7 MB | 23.5 MB | 25.6 MB | 27.1 MB | 25.3 MB | 38.2 MB |
-| same text after `gzip -9` | 6.2 MB | 5.7 MB | 5.9 MB | 6.2 MB | 6.2 MB | 7.4 MB |
+| new texts in last chunk | 99% | 98% | 99% | 98% | 98% | 99% |
+| characters | 27,034,996 | 24,981,499 | 26,410,461 | 28,363,862 | 25,458,967 | 24,428,451 |
+| words (tokens) | 4,233,320 | 4,361,194 | 4,381,944 | 4,686,424 | 3,706,729 | 3,647,423 |
+| distinct word forms | 30,373 | 34,809 | 28,864 | 28,258 | 60,328 | 59,363 |
+| distinct characters | 237 | 234 | 235 | 241 | 241 | 237 |
+| UTF-8 size | 26.4 MB | 24.2 MB | 26.3 MB | 27.9 MB | 26.0 MB | 39.1 MB |
+| same text after `gzip -9` | 6.5 MB | 6.0 MB | 6.2 MB | 6.5 MB | 6.5 MB | 7.7 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -166,13 +167,13 @@ This table is rewritten by `python -m nsm.release`:
 |---|---:|---:|---:|---:|---:|---:|
 | 0 | 118 (0%) | 69 (0%) | 134 (0%) | 112 (0%) | 169 (0%) | 186 (0%) |
 | 0.5 | 344 (0%) | 326 (0%) | 341 (0%) | 337 (0%) | 345 (0%) | 345 (0%) |
-| 1 | 5,935 (6%) | 5,710 (6%) | 5,837 (6%) | 6,007 (6%) | 6,171 (6%) | 6,403 (6%) |
-| 2 | 12,030 (13%) | 11,698 (12%) | 11,772 (12%) | 11,628 (12%) | 12,036 (13%) | 13,145 (13%) |
-| 3 | 21,076 (22%) | 21,151 (23%) | 21,000 (22%) | 21,026 (22%) | 20,878 (22%) | 22,059 (22%) |
-| 4 | 24,586 (26%) | 24,488 (26%) | 24,699 (26%) | 24,574 (26%) | 24,543 (26%) | 26,432 (27%) |
-| 5 | 10,627 (11%) | 10,548 (11%) | 10,793 (11%) | 10,654 (11%) | 10,644 (11%) | 10,599 (11%) |
-| 6 | 9,642 (10%) | 9,513 (10%) | 9,901 (10%) | 9,599 (10%) | 10,062 (11%) | 9,644 (10%) |
-| 7 | 10,279 (11%) | 10,487 (11%) | 10,357 (11%) | 10,475 (11%) | 10,532 (11%) | 10,355 (10%) |
+| 1 | 6,056 (6%) | 5,826 (6%) | 5,961 (6%) | 6,125 (6%) | 6,287 (6%) | 6,519 (6%) |
+| 2 | 12,099 (12%) | 11,724 (12%) | 11,839 (12%) | 11,726 (12%) | 12,058 (12%) | 13,187 (13%) |
+| 3 | 20,799 (21%) | 20,868 (22%) | 20,764 (21%) | 20,743 (21%) | 20,596 (21%) | 21,815 (21%) |
+| 4 | 24,715 (25%) | 24,630 (25%) | 24,811 (25%) | 24,719 (25%) | 24,688 (25%) | 26,542 (26%) |
+| 5 | 10,741 (11%) | 10,655 (11%) | 10,864 (11%) | 10,748 (11%) | 10,738 (11%) | 10,703 (10%) |
+| 6 | 11,732 (12%) | 11,632 (12%) | 11,999 (12%) | 11,667 (12%) | 12,145 (12%) | 11,779 (12%) |
+| 7 | 10,890 (11%) | 11,157 (12%) | 10,985 (11%) | 11,074 (11%) | 11,225 (11%) | 10,979 (11%) |
 <!-- dataset-levels:end -->
 
 ## Coverage
@@ -187,45 +188,45 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `de` | `en` | `es` | `fr` | `pl` | `uk` |
 |---|---:|---:|---:|---:|---:|---:|
-| `counting` | 2,524 (10%) | 2,516 (10%) | 2,539 (10%) | 2,530 (10%) | 2,527 (10%) | 2,530 (10%) |
-| `day` | 1,398 (6%) | 1,377 (5%) | 1,402 (6%) | 1,372 (5%) | 1,391 (5%) | 1,407 (6%) |
-| `needs` | 1,037 (4%) | 1,030 (4%) | 1,044 (4%) | 1,028 (4%) | 1,038 (4%) | 1,032 (4%) |
-| `couple` | 934 (4%) | 930 (4%) | 938 (4%) | 927 (4%) | 917 (4%) | 927 (4%) |
-| `belief` | 907 (4%) | 905 (4%) | 913 (4%) | 909 (4%) | 906 (4%) | 894 (4%) |
-| `base` | 886 (3%) | 896 (4%) | 902 (4%) | 899 (4%) | 889 (4%) | 890 (4%) |
-| `family` | 869 (3%) | 867 (3%) | 877 (3%) | 861 (3%) | 880 (3%) | 888 (4%) |
-| `work` | 866 (3%) | 867 (3%) | 872 (3%) | 867 (3%) | 867 (3%) | 859 (3%) |
-| `choice` | 773 (3%) | 776 (3%) | 773 (3%) | 757 (3%) | 764 (3%) | 778 (3%) |
-| `rules` | 745 (3%) | 744 (3%) | 749 (3%) | 746 (3%) | 748 (3%) | 742 (3%) |
-| `space` | 718 (3%) | 717 (3%) | 726 (3%) | 721 (3%) | 720 (3%) | 712 (3%) |
-| `quantifiers` | 711 (3%) | 707 (3%) | 717 (3%) | 711 (3%) | 708 (3%) | 709 (3%) |
-| `exchange` | 699 (3%) | 702 (3%) | 702 (3%) | 702 (3%) | 695 (3%) | 697 (3%) |
-| `social` | 697 (3%) | 699 (3%) | 703 (3%) | 691 (3%) | 696 (3%) | 697 (3%) |
-| `ethics` | 681 (3%) | 674 (3%) | 676 (3%) | 671 (3%) | 672 (3%) | 678 (3%) |
-| `holidays` | 659 (3%) | 709 (3%) | 486 (2%) | 695 (3%) | 676 (3%) | 668 (3%) |
-| `persistence` | 587 (2%) | 583 (2%) | 589 (2%) | 586 (2%) | 587 (2%) | 577 (2%) |
-| `places` | 569 (2%) | 570 (2%) | 570 (2%) | 570 (2%) | 569 (2%) | 567 (2%) |
-| `properties` | 548 (2%) | 545 (2%) | 550 (2%) | 551 (2%) | 549 (2%) | 548 (2%) |
-| `scenes` | 547 (2%) | 544 (2%) | 549 (2%) | 548 (2%) | 545 (2%) | 543 (2%) |
-| `kinds` | 541 (2%) | 543 (2%) | 550 (2%) | 546 (2%) | 544 (2%) | 545 (2%) |
-| `routines` | 542 (2%) | 540 (2%) | 545 (2%) | 543 (2%) | 542 (2%) | 538 (2%) |
-| `motives` | 525 (2%) | 526 (2%) | 528 (2%) | 528 (2%) | 525 (2%) | 529 (2%) |
-| `deal` | 521 (2%) | 523 (2%) | 529 (2%) | 524 (2%) | 520 (2%) | 521 (2%) |
-| `time` | 522 (2%) | 523 (2%) | 524 (2%) | 525 (2%) | 521 (2%) | 519 (2%) |
-| `effort` | 510 (2%) | 509 (2%) | 518 (2%) | 505 (2%) | 513 (2%) | 512 (2%) |
-| `weather` | 511 (2%) | 507 (2%) | 516 (2%) | 509 (2%) | 511 (2%) | 510 (2%) |
-| `hearing` | 510 (2%) | 511 (2%) | 511 (2%) | 509 (2%) | 509 (2%) | 509 (2%) |
-| `animals` | 482 (2%) | 483 (2%) | 490 (2%) | 488 (2%) | 489 (2%) | 473 (2%) |
-| `matter` | 481 (2%) | 482 (2%) | 485 (2%) | 480 (2%) | 476 (2%) | 486 (2%) |
-| `life` | 370 (1%) | 366 (1%) | 378 (1%) | 375 (1%) | 374 (1%) | 373 (1%) |
-| `motion` | 359 (1%) | 358 (1%) | 359 (1%) | 360 (1%) | 357 (1%) | 360 (1%) |
-| `tasks` | 354 (1%) | 355 (1%) | 358 (1%) | 355 (1%) | 357 (1%) | 358 (1%) |
-| `ability` | 361 (1%) | 358 (1%) | 357 (1%) | 354 (1%) | 352 (1%) | 352 (1%) |
-| `naming` | 354 (1%) | 354 (1%) | 356 (1%) | 351 (1%) | 360 (1%) | 359 (1%) |
-| `physics` | 347 (1%) | 345 (1%) | 355 (1%) | 346 (1%) | 349 (1%) | 352 (1%) |
-| `business` | 345 (1%) | 346 (1%) | 350 (1%) | 347 (1%) | 346 (1%) | 349 (1%) |
-| `shop` | 187 (1%) | 191 (1%) | 192 (1%) | 193 (1%) | 188 (1%) | 190 (1%) |
-| `goals` | 187 (1%) | 186 (1%) | 185 (1%) | 184 (1%) | 187 (1%) | 186 (1%) |
+| `counting` | 2,416 (10%) | 2,404 (9%) | 2,427 (10%) | 2,418 (10%) | 2,419 (10%) | 2,418 (10%) |
+| `day` | 1,509 (6%) | 1,487 (6%) | 1,510 (6%) | 1,483 (6%) | 1,506 (6%) | 1,515 (6%) |
+| `needs` | 988 (4%) | 980 (4%) | 993 (4%) | 979 (4%) | 991 (4%) | 985 (4%) |
+| `couple` | 890 (4%) | 885 (3%) | 893 (4%) | 883 (3%) | 873 (3%) | 883 (3%) |
+| `space` | 865 (3%) | 865 (3%) | 874 (3%) | 865 (3%) | 869 (3%) | 861 (3%) |
+| `belief` | 862 (3%) | 860 (3%) | 868 (3%) | 866 (3%) | 862 (3%) | 851 (3%) |
+| `base` | 840 (3%) | 847 (3%) | 853 (3%) | 849 (3%) | 842 (3%) | 839 (3%) |
+| `family` | 834 (3%) | 831 (3%) | 840 (3%) | 825 (3%) | 841 (3%) | 848 (3%) |
+| `work` | 820 (3%) | 823 (3%) | 828 (3%) | 822 (3%) | 822 (3%) | 814 (3%) |
+| `animals` | 784 (3%) | 776 (3%) | 795 (3%) | 781 (3%) | 779 (3%) | 769 (3%) |
+| `choice` | 741 (3%) | 744 (3%) | 743 (3%) | 729 (3%) | 733 (3%) | 746 (3%) |
+| `rules` | 711 (3%) | 711 (3%) | 714 (3%) | 712 (3%) | 713 (3%) | 709 (3%) |
+| `places` | 704 (3%) | 708 (3%) | 708 (3%) | 711 (3%) | 706 (3%) | 707 (3%) |
+| `quantifiers` | 681 (3%) | 678 (3%) | 687 (3%) | 680 (3%) | 678 (3%) | 680 (3%) |
+| `exchange` | 674 (3%) | 676 (3%) | 676 (3%) | 676 (3%) | 670 (3%) | 671 (3%) |
+| `social` | 665 (3%) | 667 (3%) | 672 (3%) | 664 (3%) | 669 (3%) | 668 (3%) |
+| `ethics` | 649 (3%) | 641 (3%) | 646 (3%) | 640 (3%) | 641 (3%) | 645 (3%) |
+| `matter` | 622 (2%) | 627 (2%) | 626 (2%) | 620 (2%) | 616 (2%) | 630 (2%) |
+| `holidays` | 637 (3%) | 685 (3%) | 463 (2%) | 665 (3%) | 647 (3%) | 638 (3%) |
+| `persistence` | 553 (2%) | 549 (2%) | 557 (2%) | 552 (2%) | 553 (2%) | 545 (2%) |
+| `kinds` | 514 (2%) | 517 (2%) | 524 (2%) | 521 (2%) | 517 (2%) | 518 (2%) |
+| `properties` | 516 (2%) | 514 (2%) | 518 (2%) | 521 (2%) | 518 (2%) | 517 (2%) |
+| `scenes` | 515 (2%) | 514 (2%) | 516 (2%) | 517 (2%) | 512 (2%) | 511 (2%) |
+| `routines` | 506 (2%) | 503 (2%) | 508 (2%) | 507 (2%) | 506 (2%) | 502 (2%) |
+| `deal` | 502 (2%) | 503 (2%) | 509 (2%) | 504 (2%) | 501 (2%) | 502 (2%) |
+| `physics` | 499 (2%) | 496 (2%) | 508 (2%) | 496 (2%) | 501 (2%) | 503 (2%) |
+| `motives` | 498 (2%) | 498 (2%) | 500 (2%) | 502 (2%) | 498 (2%) | 501 (2%) |
+| `hearing` | 497 (2%) | 499 (2%) | 499 (2%) | 496 (2%) | 497 (2%) | 497 (2%) |
+| `time` | 495 (2%) | 496 (2%) | 498 (2%) | 499 (2%) | 494 (2%) | 494 (2%) |
+| `effort` | 487 (2%) | 487 (2%) | 495 (2%) | 484 (2%) | 491 (2%) | 491 (2%) |
+| `weather` | 483 (2%) | 480 (2%) | 488 (2%) | 483 (2%) | 485 (2%) | 483 (2%) |
+| `life` | 354 (1%) | 352 (1%) | 361 (1%) | 357 (1%) | 357 (1%) | 359 (1%) |
+| `tasks` | 341 (1%) | 344 (1%) | 346 (1%) | 342 (1%) | 344 (1%) | 345 (1%) |
+| `motion` | 341 (1%) | 341 (1%) | 341 (1%) | 344 (1%) | 341 (1%) | 343 (1%) |
+| `ability` | 345 (1%) | 343 (1%) | 342 (1%) | 341 (1%) | 336 (1%) | 339 (1%) |
+| `naming` | 338 (1%) | 340 (1%) | 341 (1%) | 336 (1%) | 345 (1%) | 343 (1%) |
+| `business` | 337 (1%) | 338 (1%) | 342 (1%) | 339 (1%) | 339 (1%) | 341 (1%) |
+| `shop` | 175 (1%) | 179 (1%) | 180 (1%) | 182 (1%) | 176 (1%) | 178 (1%) |
+| `goals` | 176 (1%) | 176 (1%) | 174 (1%) | 173 (1%) | 176 (1%) | 175 (1%) |
 | objects named | 91 of 91 | 91 of 91 | 91 of 91 | 91 of 91 | 91 of 91 | 91 of 91 |
 
 NSM primes said in `uk`: 65 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: none. Fewer than 10 times: none.
@@ -301,7 +302,7 @@ measures is the whole record, not a new sentence.
 `probe` is the out-of-distribution test. A record goes there, and never
 to train or valid, when its text shows something held out (`nsm/release.py`).
 The record's text decides, not the scene it came from: a red cup's scene
-whose record only asks «Де чашка?» stays in train. Four groups are held out:
+whose record only asks «Де чашка?» stays in train. Five groups are held out:
 
 - **Combinations** (`PROBE`): a green book, a red cup, a yellow apple,
   and the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
@@ -328,6 +329,18 @@ whose record only asks «Де чашка?» stays in train. Four groups are held
   not. Train itself names its people from thousands of names and
   surnames, not from the 50 of `names.yaml`, which each stood in about
   1,000 train records.
+
+- **Structured data** (`held` in `nsm/core/structured/schemas.yaml`):
+  tables of seven to nine rows and six columns; the schemas `plants`
+  and `trips` as data; twelve conversion pairs, each format once as a
+  source and once as a target (`md_table→tsv`, `csv→fixed`,
+  `json→html_list` and nine more); six task–format cells (a sum in an
+  HTML table, a filter in YAML, sorting rows in TSV, a rename in JSON,
+  a short row in a Markdown table, a count under headings). A record
+  that shows one carries the tag `structured:held` and goes to probe.
+  Train keeps every part: each format with its other partners and the
+  reverse of each held pair, each task in its other formats, the
+  schemas' words in other records, tables of up to six rows.
 
 A model that composes what it has seen answers the probe; one that
 memorizes pairs does not.

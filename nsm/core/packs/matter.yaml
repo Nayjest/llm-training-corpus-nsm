@@ -133,3 +133,26 @@
     - {action: boil, patient: K, link: so}
     - {action: warn_hot, agent: P, addressee: A, patient: K}
     - {action: step_away, agent: A}
+
+# «Світило сонце, тож сніжка розтанула й стала водою»: the same melting
+# as at home, by another cause, so «чому розтанула?» has two answers
+- action: melt_sun
+  roles: {patient: melts}
+  requires: [[sun]]
+  add: [[melted]]
+  say: melt
+  because: sun_shines
+
+# had a snowball (an icicle) outside; the sun was shining, so it melted
+# and turned into water; a grown-up: when it is warm, ice and snow melt
+- scenario: melts_in_sun
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {I: melts}
+  start: [[sun]]
+  opening:
+    - {pred: be_at, args: {theme: I, holder: A}}
+    - {pred: sun_shines, args: {}, fact: sun}
+  steps:
+    - {action: melt_sun, patient: I, link: so}
+    - {action: rule_melt, agent: P, addressee: A}

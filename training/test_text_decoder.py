@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import torch
 
@@ -34,6 +34,53 @@ class TextDecoder(unittest.TestCase):
             bf16.return_value = True
             triton.return_value = None
             self.assertIs(train.text_decoder(model, 9000), model.model)
+
+    def test_training_geglu_selection(self):
+        net = build(recipe(), 97, 0, 0)
+        keys = tuple(net.state_dict())
+        with (patch.object(train, "supports_inductor", return_value=True),
+              patch.object(torch, "are_deterministic_algorithms_enabled", return_value=False) as deterministic,
+              patch.dict(train.sys.modules, {"training.fused_geglu": Mock()})):
+            for version, backend, previous in [
+                    (2, "inductor", None), ("2.1", "eager", None),
+                    ("2.1", "inductor", {}), ("2.1", "inductor", {"geglu_backend": "torch"})]:
+                self.assertEqual(train.training_geglu(net, version, backend, previous), "torch")
+                self.assertTrue(all(b.training_geglu is None for b in net.model.layers))
+            deterministic.return_value = True
+            self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
+            deterministic.return_value = False
+            self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
+            self.assertEqual(train.training_geglu(net, 3, "inductor", None), "triton")
+            self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
+            self.assertEqual(tuple(net.state_dict()), keys)
+            self.assertEqual(train.training_geglu(net, "2.1", "eager", {"geglu_backend": "triton"}), "triton")
+            net.eval()(IDS, use_cache=False)
+            net.train()(IDS, use_cache=False)
+            net.model.layers[0].training_geglu.assert_not_called()
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA needed for Triton")
+    def test_cuda_geglu_updates(self):
+        model = build(recipe(), 97, 0, 0).cuda().train()
+        if not train.supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
+            self.skipTest("requires Linux, native BF16 and Triton")
+        ref = deepcopy(model)
+        decoder = train.text_decoder(model, 2500)
+        self.assertEqual(train.training_geglu(model, 3, "inductor", None), "triton")
+        ids = torch.randint(0, 97, (4, 64), device="cuda")
+        for actual, expected in ((decoder, train.text_decoder(ref, 2500)), (model.model, ref.model)):
+            for net, block in ((model, actual), (ref, expected)):
+                net.zero_grad(set_to_none=True)
+                loss, _ = train.text_loss(net, block, ids, len(ids), 0)
+                loss.backward()
+                if net is model:
+                    measured = loss.detach()
+            torch.testing.assert_close(measured, loss.detach(), atol=0.01, rtol=0)
+            grads = [torch.cat([p.grad.flatten() for p in net.parameters()]) for net in (model, ref)]
+            self.assertLess(float((grads[0]-grads[1]).norm()/grads[1].norm()), .03)
+        with torch.no_grad(), train.autocast(ids.device):
+            a = model.eval()(ids, use_cache=False).logits
+            b = ref.eval()(ids, use_cache=False).logits
+            torch.testing.assert_close(a, b, atol=0, rtol=0)
 
     def test_compiled_pass_and_short_final_batch(self):
         cfg = recipe()

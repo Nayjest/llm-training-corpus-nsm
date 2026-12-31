@@ -985,6 +985,20 @@
     past: warf
     perf: hat ~geworfen
     inf: werfen
+- key: throw_ball
+  action: throw_ball
+  combines: "agent: person"
+  forms:
+    past: warf
+    perf: hat ~geworfen
+    inf: werfen
+- key: ball_hit
+  action: ball_hit
+  combines: "patient: fragile"
+  forms:
+    past: traf
+    perf: hat ~getroffen
+    inf: treffen
 - key: sink
   combines: "patient: sinks"
   forms:
@@ -1087,6 +1101,10 @@
   combines: "agent: person, other: person"
   forms:
     past: lebte
+- key: dwelt
+  combines: "agent: person, other: person"
+  forms:
+    past: wohnte
 - key: came_home
   action: come_late
   combines: "agent: person, other: person"

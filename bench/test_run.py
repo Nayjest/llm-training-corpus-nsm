@@ -151,6 +151,95 @@ class Grading(unittest.TestCase):
         self.assertEqual(run.answer_text("2 5 8\n8 5 2"), "2 5 8 8 5 2")
         self.assertEqual(run.answer_text("> Another question?\n< Yes."), "")
 
+    def test_a_block_is_asked_to_its_closing_fence(self):
+        import sys
+        from unittest import mock
+        said = {(): " ```csv", (400, None): " ```csv\nname,age\nKate,34\n```\n> Why?\n< Because."}
+        calls = []
+
+        def llm(prompt, **kw):
+            calls.append(kw)
+            return said[tuple(kw.get(k) for k in ("max_tokens", "stop")) if kw else ()]
+
+        with mock.patch.dict(sys.modules, {"microcore": mock.Mock(llm=llm)}):
+            self.assertEqual(run.ask("> Write it as CSV.\n<"), " ```csv\nname,age\nKate,34\n```")
+            self.assertEqual(calls, [{}, {"max_tokens": run.BLOCK_TOKENS, "stop": None}])
+            said[()] = " Kate."
+            calls.clear()
+            self.assertEqual(run.ask("> Who?\n<"), " Kate.")
+            self.assertEqual(calls, [{}])                          # a line is asked once
+        self.assertEqual(run.reply_of(" ```\n42\n```\nmore"), " ```\n42\n```")
+        self.assertEqual(run.reply_of(" ```\n42"), " ```\n42")
+        self.assertEqual(run.reply_of(" 42.\nmore"), " 42.")
+
+    def test_a_block_is_graded_as_data(self):
+        """The `block` rule reads the reply's first fenced block as the
+        item's format and compares data, in the order the item says counts."""
+        block = {"format": "csv", "order": ["rows", "keys"], "text": "name,age\nKate,34\nPaul,9"}
+        for reply, ok in {
+                " ```csv\nname,age\nKate,34\nPaul,9\n```": True,
+                " ```\nname,age\nKate, 34\nPaul,9\n```\n> Why?": True,    # spaces around a value
+                "name,age\nKate,34\nPaul,9": True,                          # no fence: the whole reply
+                "Here it is:\n```csv\nname,age\nKate,34\nPaul,9\n```": True,
+                " ```csv\nname,age\nPaul,9\nKate,34\n```": False,          # the rows' order counts
+                " ```csv\nage,name\n34,Kate\n9,Paul\n```": False,          # the columns' order counts
+                " ```csv\nname,age\nKate,34\n```": False,                   # a row lost
+                " ```csv\nname;age\nKate;34\nPaul;9\n```": True,           # a semicolon: CSV still
+                " ```tsv\nname\tage\nKate\t34\nPaul\t9\n```": False,     # another format
+                " ```json\n[{\"name\": \"Kate\", \"age\": 34}]\n```": False,
+                " ```csv\nname,age\nKate,34\nPaul,9": True,                # 400 tokens ran out at the end
+                "": False}.items():
+            with self.subTest(reply=reply):
+                self.assertEqual(run.block_passed(reply, block), ok)
+        loose = dict(block, order=[])
+        self.assertTrue(run.block_passed("```\nage,name\n9,Paul\n34,Kate\n```", loose))
+        self.assertFalse(run.block_passed("```\nage,name\n9,Paul\n34,Ann\n```", loose))
+        rows = dict(block, order=["rows"])
+        self.assertTrue(run.block_passed("```\nage,name\n34,Kate\n9,Paul\n```", rows))
+        self.assertFalse(run.block_passed("```\nage,name\n9,Paul\n34,Kate\n```", rows))
+
+    def test_data_keep_their_types(self):
+        block = {"format": "json", "order": ["rows", "keys"],
+                 "text": '[{"name": "Kate", "age": 34, "won": true}]'}
+        for reply, ok in {'[{"name": "Kate", "age": 34, "won": true}]': True,
+                          '[\n  {"name": "Kate", "age": 34, "won": true}\n]': True,
+                          '[{"name": "Kate", "age": "34", "won": true}]': False,
+                          '[{"name": "Kate", "age": 34, "won": 1}]': False,
+                          '[{"name": "Kate", "age": 34, "won": "true"}]': False,
+                          '[{"name": "Kate", "age": 34, "won": true},]': False}.items():
+            with self.subTest(reply=reply):
+                self.assertEqual(run.block_passed(f"```json\n{reply}\n```", block), ok)
+        keys = {"format": "yaml", "order": ["keys"], "text": "- day: Monday\n  hour: 9"}
+        self.assertTrue(run.block_passed("```yaml\n- day: Monday\n  hour: 9\n```", keys))
+        self.assertFalse(run.block_passed("```yaml\n- hour: 9\n  day: Monday\n```", keys))
+        self.assertFalse(run.block_passed("```yaml\n- day: Monday\n   hour: 9\n```", keys))   # the indent
+
+    def test_an_exact_block_is_its_text(self):
+        block = {"format": "md_table", "exact": True, "text": "| a  | b |\n|----|---|\n| xy | 1 |"}
+        self.assertTrue(run.block_passed(" ```markdown\n| a  | b |\n|----|---|\n| xy | 1 |\n```", block))
+        self.assertTrue(run.block_passed(" ```\n| a  | b | \n|----|---|\n| xy | 1 |\n```", block))  # an end space
+        self.assertFalse(run.block_passed(" ```\n| a | b |\n|---|---|\n| xy | 1 |\n```", block))
+
+    def test_a_block_item_is_graded_whole(self):
+        """`graded_reply` keeps a block item's reply as it is; a phrase
+        item's is its first reply, as before."""
+        block = {"format": "csv", "order": ["rows"], "text": "a,b\n1,2"}
+        self.assertEqual(run.graded_reply(" ```csv\na,b\n1,2\n```", "?", "x\n> ?\n<", block, []),
+                         ("```csv\na,b\n1,2\n```", True))
+        self.assertEqual(run.graded_reply("Kate.\n> Who?\n< Paul.", "Who?", "x\n> Who?\n<", ["Kate"], ["Paul"]),
+                         ("Kate.", True))
+
+    def test_what_a_block_may_be(self):
+        good = {"format": "csv", "order": ["rows"], "text": "a,b\n1,2"}
+        self.assertEqual(run.block_problem(good), "")
+        self.assertTrue(run.block_problem(dict(good, order=["columns"])))
+        self.assertTrue(run.block_problem(dict(good, rows=True)))
+        self.assertTrue(run.block_problem(dict(good, format="json")))
+        self.assertTrue(run.block_problem({"text": "a,b"}))
+        checks = run.checks({"lang": "en", "id": "x", "text": "t", "ask": [{"q": "Q?", "block": good}]})
+        self.assertEqual(checks, [("Q?", "t\n> Q?\n<", good, [])])
+        self.assertEqual(run.phrases_of(good), ["a,b\n1,2"])
+
     def test_wrong_reason_after_colon(self):
         """The corpus gives a reason after a colon; a wrong one fails the answer."""
         self.graded(["Ні: вона купила б молоко в крамниці", "Ні", "Ні: … купила б молоко"], ["Так"], {
@@ -388,19 +477,25 @@ class Cases(unittest.TestCase):
                 self.assertEqual(run.passed(run.answer_text(raw), expect, reject, question), ok)
 
     def test_own_answer_passes_but_echoes_fail(self):
-        """Check every reference and three ways of copying the input."""
+        """Check every reference and three ways of copying the input; a
+        block's own text, fenced or not."""
         for case in run.load_cases():
             for question, prompt, expect, reject in run.checks(case):
                 with self.subTest(case=run.name(case), question=question):
-                    self.assertTrue(run.passed(expect[0], expect, reject, question, prompt=prompt))
+                    if isinstance(expect, dict):
+                        for own in (f" ```\n{expect['text']}\n```", expect["text"]):
+                            self.assertTrue(run.graded_reply(own, question, prompt, expect, reject)[1])
+                    else:
+                        self.assertTrue(run.passed(expect[0], expect, reject, question, prompt=prompt))
                     for echo in (prompt, question, case["text"]):
                         if echo:
-                            self.assertFalse(run.passed(run.answer_text(echo), expect, reject,
-                                                        question, prompt=prompt))
+                            self.assertFalse(run.graded_reply(echo, question, prompt, expect, reject)[1])
 
     def test_disguised_copies(self):
         for case in run.load_cases():
             for question, prompt, expect, reject in run.checks(case):
+                if isinstance(expect, dict):
+                    continue                    # a block: test_own_answer_passes_but_echoes_fail
                 last = prompt.rsplit("> ", 1)[-1].removesuffix("\n<")
                 for source in (case["text"], prompt, last, run.answer_text(prompt)):
                     if not source:
@@ -417,10 +512,12 @@ class Cases(unittest.TestCase):
         polarity, position = Counter(), Counter()
         for (name, question), (expect, reject) in self.asked.items():
             lang = name.split(".")[0]
+            if isinstance(expect, dict):
+                continue                        # a block answers no yes/no and makes no choice
             # Include questions whose first example gives a reason or uses a different language.
             bare = {s.casefold() for s in expect}
-            if bare & {"yes", "sí", "tak", "так", "no", "nie", "ні"}:
-                polarity[lang, bool(bare & {"yes", "sí", "tak", "так"})] += 1
+            if bare & {"yes", "sí", "tak", "так", "ja", "oui", "no", "nie", "ні", "nein", "non"}:
+                polarity[lang, bool(bare & {"yes", "sí", "tak", "так", "ja", "oui"})] += 1
             elif question and run.ALTERNATIVE.search(question):
                 good, bad = run.first(question, expect), run.first(question, reject)
                 # A choice that names the answer names a rejected option too,
@@ -433,7 +530,7 @@ class Cases(unittest.TestCase):
                     both = question[min(good.start(), bad.start()):].rstrip("?")
                     self.assertFalse(run.passed(both, expect, reject, question), (name, both))
 
-        for counts, total in ((polarity, 566), (position, 80)):
+        for counts, total in ((polarity, 754), (position, 88)):
             self.assertEqual(sum(counts.values()), total)
             for lang in {lang for lang, _ in counts}:
                 self.assertLessEqual(abs(counts[lang, True] - counts[lang, False]), 1, (lang, counts))
@@ -467,6 +564,22 @@ class SkillNotRecall(unittest.TestCase):
         self.assertEqual(self.problems([{"q": "Who told Paul to come in to work?", "expect": ["The boss"]},
                                         {"q": "Who told Kate to come in to work?", "expect": ["Her father"],
                                          "reject": ["the boss"]}]), [])
+
+    def test_one_yes_no_question_where_its_skill_balances(self):
+        """A repair case asks of one input whether it is valid: it may want
+        one answer if its skill's cases of one yes/no question want each
+        as often."""
+        valid = {"q": "Is it valid?", "expect": ["yes"]}
+        self.assertTrue(self.problems([valid]))
+        case = dict(id="x", lang="en", skill="s", subskill="s.q", form="seen", generalizes="transfer",
+                    novelty="n", text="t", ask=[valid])
+        broken = dict(case, id="y", ask=[{"q": "Is it valid?", "expect": ["no"]}])
+        even = run.even_skills([case, broken])
+        self.assertEqual(even, {"s"})
+        self.assertEqual(run.skill_not_recall(case, {}, "", even), [])
+        self.assertFalse(run.even_skills([case, broken, dict(case, id="z")]))
+        two = dict(case, ask=[valid, {"q": "Is it now?", "expect": ["yes"]}])
+        self.assertTrue(run.skill_not_recall(two, {}, "", even))
 
     def test_fields(self):
         case = dict(id="x", lang="en", skill="s", generalizes="memory", text="t", ask=[])

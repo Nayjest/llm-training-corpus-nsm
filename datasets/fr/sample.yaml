@@ -2,17 +2,19 @@
   split: train
   layer: 0
   text: |-
-    > pourquoi le zèbre a-t-il des rayures
-    < Ça, je ne le sais pas.
+    > Pourquoi le citron est-il acide ?
+    < Je ne peux pas le dire.
 - type: access
   split: train
   layer: 0
+  tags: [access:practice]
   text: |-
     > Donne-moi 5 prénoms.
     < Fernande, Alceste, Salomon, Salima et Clotaire.
 - type: all_in_the_box
   split: probe
   layer: 2
+  tags: [key:black, key:yellow, scene:all_in_the_box]
   text: |-
     Dans un panier, il y avait dix clés et toutes étaient jaunes. Dans une boîte, il y avait cinq clés et toutes étaient noires. Laurie prit une clé de la boîte.
     > Combien de clés y a-t-il dans la boîte ?
@@ -24,6 +26,7 @@
 - type: application
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     A. Où se retrouve-t-on après le concert ?
     B. Dans combien de minutes part le prochain bac ?
@@ -39,13 +42,14 @@
 - type: ask_by_kind
   split: train
   layer: 4
+  tags: [scene:ask_by_kind]
   text: |-
     Noélie Fayolle avait une pomme et une poupée.
     1. Yacine lui demanda le fruit.
     2. Noélie le donna à Yacine. Yacine était content.
-    > Tu sais où est la pomme ?
+    > Où est la pomme ?
     < C'est Yacine qui l'a.
-    > Qui a demandé le fruit à Noélie ?
+    > Rappelle-moi qui a demandé le fruit à Noélie.
     < Yacine.
     > Yacine a demandé le fruit à Noélie. Que s'est-il passé ensuite ?
     < Noélie a donné le fruit à Yacine.
@@ -54,111 +58,126 @@
 - type: ask_first
   split: train
   layer: 4
+  tags: [scene:ask_first]
   text: |-
-    > Raconte-moi une histoire.
-    < Dylan Pietu avait un téléphone que Mehdi avait très envie d'avoir. Mehdi le prit à monsieur Pietu sans demander la permission. Monsieur Pietu se fâcha contre Mehdi. L'instituteur dit à Mehdi : « On ne prend pas les affaires des autres sans demander la permission ». Alors Mehdi obéit et rendit le téléphone à monsieur Pietu. Puis Mehdi le demanda à monsieur Pietu. Alors monsieur Pietu le donna à Mehdi. Mehdi se réjouit.
-    > Tu peux me dire où est le téléphone ?
-    < C'est Mehdi qui l'a.
-    > Pour quelle raison est-ce que Mehdi a obéi et a rendu le téléphone à monsieur Pietu ?
-    < Parce que l'instituteur a dit à Mehdi : « On ne prend pas les affaires des autres sans demander la permission ».
-    > Qui a pris le téléphone à monsieur Pietu sans demander la permission ?
-    < Mehdi.
-    > Est-ce que monsieur Pietu avait le téléphone au début ?
-    < Oui.
+    > Comment se sent Dylan Pietu ? Lis l'histoire et réponds.
+    Monsieur Pietu avait très envie d'avoir un téléphone. Mehdi l'avait. Monsieur Pietu le prit à Mehdi sans demander la permission. Mehdi se mit très en colère contre monsieur Pietu. L'instituteur dit à monsieur Pietu : « On ne prend pas les affaires des autres sans demander la permission ». Alors monsieur Pietu rendit le téléphone à Mehdi. Ensuite monsieur Pietu le demanda à Mehdi. C'est pourquoi Mehdi le donna à monsieur Pietu. Monsieur Pietu se réjouit.
+    < Content.
+    > Tu peux me dire qui a pris le téléphone à Mehdi sans demander la permission ?
+    < Monsieur Pietu.
+    > Pourquoi est-ce que monsieur Pietu se sent bien ?
+    < Parce que Mehdi a donné le téléphone à monsieur Pietu.
+    > Dirais-tu que monsieur Pietu avait le téléphone au début ?
+    < Non.
 - type: ask_out
   split: train
   layer: 4
+  tags: [scene:ask_out]
   text: |-
     Marceline était très attirée par Manfred Gallaud et lui demanda : « Tu viens au cinéma avec moi ? » Il dit : « Oui, avec plaisir ! » C'est pourquoi Marceline alla au cinéma avec lui. Elle se réjouit.
-    > Pourquoi est-ce que Marceline est allée au cinéma avec monsieur Gallaud ?
+    > Rappelle-moi pourquoi Marceline est allée au cinéma avec monsieur Gallaud.
     < Parce que monsieur Gallaud a dit : « Oui, avec plaisir ! »
     > Qui a invité monsieur Gallaud au cinéma ?
     < Marceline.
-    > Tu sais comment se sent Marceline ?
+    > Comment se sent Marceline ?
     < Contente.
     > Est-ce que Marceline est allée au cinéma avec monsieur Gallaud ?
     < Oui.
 - type: ask_warm
-  split: train
+  split: valid
   layer: 3
+  tags: [scene:ask_warm]
   text: |-
     Francette Buvat et la veste
     Francette avait froid. Hermione avait une veste. Elle avait froid aussi. Francette lui demanda la veste. Mais Hermione ne la donna pas à Francette. Francette devint triste.
-    > Tu peux me dire pourquoi Hermione n'a pas donné la veste à Francette ?
+    > Tu sais pourquoi Hermione n'a pas donné la veste à Francette ?
     < Parce que Hermione avait froid aussi.
     > Rappelle-moi qui a demandé la veste à Hermione.
     < Francette.
-    > Est-il vrai que Francette n'a plus froid ?
+    > Peut-on dire que Francette n'a plus froid ?
     < Non.
-    > Tu sais comment se sent Francette ?
+    > Dis-moi comment se sent Francette.
     < Triste.
 - type: asked_twice
   split: train
   layer: 1
+  tags: [scene:asked_twice]
   text: |-
-    Toussaint avait un livre. Hildegarde Benetreau avait très envie de lire le livre. Toussaint voulait aussi le livre. Hildegarde lui dit : « Donne-moi le livre, s'il te plaît ». Cependant, Toussaint ne le donna pas à Hildegarde. Elle fut déçue. Ensuite Toussaint y pensa encore une fois. À nouveau, Hildegarde lui demanda le livre. C'est pour cela que Toussaint le donna à Hildegarde. Maintenant, Hildegarde l'avait et se réjouit beaucoup.
-    > Où se trouve le livre ?
-    < C'est Hildegarde qui l'a.
-    > Rappelle-moi pourquoi Toussaint n'a pas donné le livre à Hildegarde.
-    < Parce que Toussaint voulait aussi le livre.
-    > Qui a dit à Toussaint : « Donne-moi le livre, s'il te plaît » ?
-    < Hildegarde.
-    > Comment se sent Hildegarde ?
+    Isabelle avait très envie de lire un livre. Lahcen Benetreau l'avait. Il voulait aussi le livre. Isabelle lui dit : « Donne-moi le livre, s'il te plaît ». Cependant, Lahcen ne le donna pas à Isabelle. Elle fut déçue. Ensuite Lahcen y pensa encore une fois. À nouveau, Isabelle lui demanda le livre. C'est pour cela que Lahcen le donna à Isabelle. Maintenant, Isabelle l'avait et se réjouit beaucoup.
+    > Où est le livre maintenant ?
+    < C'est Isabelle qui l'a.
+    > Tu sais comment se sent Isabelle ?
     < Très contente.
-    > Pourquoi ?
-    < Parce que Toussaint a donné le livre à Hildegarde.
-- type: birthday
+    > Pourquoi est-ce qu'Isabelle se sent bien ?
+    < Parce que Lahcen a donné le livre à Isabelle.
+    > Lahcen y a encore pensé une fois. Que s'est-il passé ensuite ?
+    < Isabelle a demandé le livre à Lahcen.
+- type: ball_breaks_glass
   split: train
+  layer: 3
+  tags: [scene:ball_breaks_glass]
+  text: |-
+    Kacper lança un ballon. Le ballon toucha un bocal. C'est pour cela que le bocal se cassa. Maman dit à Kacper : « Le verre se casse facilement ».
+    > Słoik się rozbił. Dlaczego?
+    < Bo piłka trafiła w słoik.
+    > Czy wiadomo, kto rzucił piłkę?
+    < Kacper.
+- type: birthday
+  split: valid
   layer: 6
+  tags: [scene:birthday]
   text: |-
     Comme c'était l'anniversaire de Marianna, Georges Pourchet lui offrit une fleur. Elle était contente et remercia Georges. Quand Lenny vint voir Marianna, il offrit une poupée à Marianna. Elle remercia Lenny.
-    > Tu peux me dire où est la fleur ?
+    > Où est la fleur ?
     < C'est Marianna qui l'a.
-    > Pour quelle raison est-ce que Georges a offert la fleur à Marianna ?
+    > Tu sais pourquoi Georges a offert la fleur à Marianna ?
     < Parce que c'était l'anniversaire de Marianna.
-    > Tu sais qui a offert la fleur à Marianna ?
+    > Qui a offert la fleur à Marianna ?
     < Georges.
     > Lenny a offert la poupée à Marianna. Que s'est-il passé ensuite ?
     < Marianna a remercié Lenny.
 - type: box_moved
-  split: valid
+  split: train
   layer: 3
+  tags: [scene:box_moved]
   text: |-
     There was a box on the shelf. Elise had some bread. She put the bread in the box and went away. Benedict moved the box onto the table. As soon as Elise came back, she thought that the box was still on the shelf. Though Elise looked for the box on the shelf, she did not find the box and was very surprised. She felt very sad.
     > Où est le pain maintenant ?
     < Dans la boîte sur la table.
-    > Tu sais qui a posé le pain dans la boîte ?
+    > Tu peux me dire qui a posé le pain dans la boîte ?
     < Elise.
     > Est-il vrai que la boîte est sur la table ?
     < Oui.
-    > Dis-moi comment se sent Elise.
+    > Tu sais comment se sent Elise ?
     < Très triste.
     > Et pourquoi ?
     < Parce qu'Elise n'a pas trouvé la boîte.
 - type: broken_glass
   split: train
   layer: 3
+  tags: [scene:broken_glass]
   text: |-
     Mariama Maximin cassa une bouteille sans le faire exprès. Maman demanda : « Qui a cassé la bouteille ? » Mariama eut peur que maman se fâche contre elle. Alors Mariama mentit en disant que la bouteille était tombée toute seule. Maman la crut. Ensuite Mariama eut honte. C'est pourquoi elle avoua à maman qu'elle avait cassé la bouteille. Maman dit : « C'est bien que tu m'aies dit la vérité ! » Mariama se réjouit et n'avait plus honte.
-    > pourquoi est-ce que Mariama a menti en disant que la bouteille était tombée toute seule
+    > tu sais pourquoi Mariama a menti en disant que la bouteille était tombée toute seule
     < Parce que Mariama a eu peur que maman se fâche contre elle.
-    > rappelle-moi qui a cassé la bouteille sans le fire exprès
+    > qui a cassé la bouteille sans le fire exprès
     < Mariama.
-    > est-il vrai que maman ne sait pas la vérité
+    > peut-on dire que maman ne sait pas la vérité
     < Non.
-    > comment se sent Mariama maintenant
+    > dis-moi comment se sent Mariama
     < Contente.
 - type: buy_thing
   split: train
   layer: 7
+  tags: [scene:buy_thing]
   text: |-
     > Écris une courte histoire sur un crayon.
     < Sylvie Jouvet alla au magasin et avait quatre euros. Elle voulait acheter un crayon. Elle demanda à la vendeuse combien coûtait le crayon. La vendeuse lui dit que le crayon coûtait un euro. Sylvie paya un euro à la vendeuse. Alors la vendeuse vendit le crayon à Sylvie. Sylvie la remercia.
     > Où se trouve le crayon ?
     < C'est Sylvie qui l'a.
-    > Rappelle-moi pourquoi la vendeuse a vendu le crayon à Sylvie.
+    > Pourquoi est-ce que la vendeuse a vendu le crayon à Sylvie ?
     < Parce que Sylvie a payé un euro à la vendeuse.
-    > Combien d'euros a Sylvie maintenant ?
+    > Tu peux compter combien d'euros a Sylvie ?
     < Trois euros.
     > La vendeuse a dit à Sylvie que le crayon coûtait un euro. Que s'est-il passé ensuite ?
     < Sylvie a payé un euro à la vendeuse.
@@ -183,6 +202,7 @@
 - type: choose_job
   split: train
   layer: 5
+  tags: [scene:choose_job]
   text: |-
     Thérèse Albertin cherchait du travail et on lui proposa deux postes : l'un dans le centre-ville, l'autre près de chez elle. Elle savait que dans le centre, on payait mieux, mais elle voulait être plus près de sa fille, encore toute petite. Alors elle choisit le poste près de chez elle. Maintenant, elle allait au travail à pied et chaque jour, allait chercher sa fille à la crèche.
     > pour quelle raison est-ce que madame Albertin a choisi le poste près de chez elle
@@ -198,78 +218,87 @@
 - type: cold_morning
   split: train
   layer: 5
+  tags: [scene:cold_morning]
   text: |-
-    Fatima avait un bonnet. Le matin, elle se réveilla et avait froid, alors elle mit le bonnet. Maintenant, elle n'avait plus froid. Ensuite elle prit le petit-déjeuner.
-    > Gdzie jest czapka?
-    < U Fatimy.
-    > Przypomnij mi, dlaczego Fatima założyła czapkę.
-    < Bo Fatimie było zimno.
-    > Czy dobrze rozumiem, że Fatimie jest ciepło?
-    < Tak.
+    > Écris une courte histoire sur une veste.
+    < Chantal Vaudry avait une veste. Le matin, elle se réveilla. Comme Chantal avait froid, elle mit la veste. Maintenant, elle n'avait plus froid. Puis elle prit le petit-déjeuner.
+    > Où se trouve la veste ?
+    < C'est Chantal qui l'a.
+    > Tu peux me dire pourquoi Chantal a mis la veste ?
+    < Parce que Chantal avait froid.
 - type: cold_walk
   split: train
   layer: 5
+  tags: [scene:cold_walk]
   text: |-
-    > où est le bonnet ? lis l'histoire et réponds
+    > tu sais où est le bonnet ? lis l'histoire et réponds
     C'était l'hiver. Dehors, il faisait froid. Henry avait un bonnet et voulait aller se promener. Il avait froid, car il sortit sans le bonnet. Ensuite il revint à la maison et mit le bonnet. Maintenant, il n'avait plus froid. Ensuite il sortit se promener.
     < C'est Henry qui l'a.
-    > tu peux me dire pourquoi Henry avait froid
+    > pourquoi est-ce que Henry avait froid
     < Parce que Henry est sorti sans le bonnet.
-    > peut-on dire que Henry n'a plus froid
+    > dirais-tu que Henry n'a plus froid
     < Oui.
 - type: come_and_ask
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
-    > Écris une courte histoire sur un livre.
-    < Jane avait un livre et était gentille. Philomène était loin et s'approcha de Jane. Philomène lui demanda le livre. C'est pourquoi Jane le donna à Philomène. Maintenant, Philomène l'avait et se réjouit.
-    > Où est le livre ?
-    < C'est Philomène qui l'a.
-    > Tu peux me dire qui s'est approché de Jane ?
-    < Philomène.
-    > Tu sais comment se sent Philomène ?
+    Jane était loin. Philomène avait un livre et était gentille. Jane s'approcha d'elle et lui demanda le livre. C'est pour cela que Philomène le donna à Jane. Maintenant, Jane l'avait et se réjouit.
+    > Où se trouve le livre ?
+    < C'est Jane qui l'a.
+    > Tu peux me dire qui s'est approché de Philomène ?
+    < Jane.
+    > Dis-moi comment se sent Jane.
     < Contente.
-    > Dirais-tu que Philomène avait le livre au début ?
+    > Pourquoi ?
+    < Parce que Philomène a donné le livre à Jane.
+    > Est-ce vrai que Jane avait le livre au début ?
     < Non.
 - type: compare
   split: train
   layer: 2
+  tags: [scene:compare]
   text: |-
     Clélia avait une poupée. Moussa avait une poupée.
     > Qui a le plus de poupées, Clélia ou Moussa ?
     < La même quantité.
 - type: conversation
-  split: valid
-  layer: 1
+  split: train
+  layer: 2
   text: |-
-    > Beaucoup de choses ou de personnes d'une sorte ; les gens pensent à elles comme à un groupe. Dis le mot qui signifie cela.
-    < Classe.
-    > pourquoi le citron est-il acide
-    < Je ne peux pas le dire.
+    Mathys Desrochers fait partie d'une chorale. Clémentine lit chaque jour.
+    > Est-ce que Mathys lit tous les jours ?
+    < On ne sait pas si Mathys lit tous les jours.
+    > Aujourd'hui, c'est mercredi. Quel jour serons-nous dans dix-huit jours ?
+    < Dimanche.
+    > À plus tard !
+    < À plus tard !
 - type: cook_soup
   split: train
   layer: 4
+  tags: [scene:cook_soup]
   text: |-
     > Raconte-moi une histoire sur de la soupe.
     < Comme Albertine Toulet avait faim, le cuisinier prépara de la soupe. Il la donna à Albertine. Albertine se réjouit beaucoup et mangea la soupe. Elle remercia le cuisinier.
-    > Tu sais qui a préparé la soupe ?
+    > Pourquoi est-ce que le cuisinier a préparé la soupe ?
+    < Parce qu'Albertine avait faim.
+    > Tu peux me dire qui a préparé la soupe ?
     < Le cuisinier.
-    > Est-ce qu'Albertine a faim ?
-    < Non.
-    > Dis-moi comment se sent Albertine.
+    > Tu sais comment se sent Albertine ?
     < Très contente.
     > Pourquoi est-ce qu'Albertine se sent bien ?
     < Parce que le cuisinier a donné la soupe à Albertine.
 - type: day_off
   split: train
   layer: 4
+  tags: [scene:day_off]
   text: |-
     Samedi, Guy Potvin était libre : il n'avait pas à aller travailler et personne ne lui disait quoi faire.
     1. Guy pouvait aller au parc ou au cinéma. Il préférait le parc au cinéma.
     2. Guy vit qu'il pleuvait à verse.
     3. Guy choisit le cinéma.
     4. Guy y vit une comédie très drôle.
-    > Tu sais pourquoi Guy a choisi le cinéma ?
+    > Pourquoi est-ce que Guy a choisi le cinéma ?
     < Parce que Guy a vu qu'il pleuvait à verse.
     > Est-ce vrai que Guy a choisi le cinéma ?
     < Oui.
@@ -278,54 +307,58 @@
 - type: deal_broken
   split: train
   layer: 2
+  tags: [scene:deal_broken]
   text: |-
     > Écris une courte histoire sur un téléphone.
     < Erwan avait un téléphone. Charlotte Spohn avait de la nourriture et n'était pas gentille. Elle dit à Erwan : « Si tu me donnes le téléphone, je te donne la nourriture ». Il dit : « D'accord ». C'est pourquoi il donna le téléphone à Spohn. Elle se réjouit beaucoup, mais elle ne donna pas la nourriture à Erwan. Erwan se mit très en colère contre elle.
-    > Tu sais pourquoi Erwan s'est mis très en colère contre Spohn ?
+    > Rappelle-moi pourquoi Erwan s'est mis très en colère contre Spohn.
     < Parce que Spohn n'a pas donné la nourriture à Erwan.
-    > Tu peux me dire qui a dit à Erwan : « Si tu me donnes le téléphone, je te donne la nourriture » ?
+    > Qui a dit à Erwan : « Si tu me donnes le téléphone, je te donne la nourriture » ?
     < Spohn.
-    > Comment se sent Erwan maintenant ?
+    > Comment se sent Erwan ?
     < Très en colère.
-    > Est-il vrai que Spohn avait le téléphone au début ?
+    > Dirais-tu que Spohn avait le téléphone au début ?
     < Non.
 - type: deal_done
   split: train
   layer: 2
+  tags: [scene:deal_done]
   text: |-
     Au début :
     | Qui | Quoi |
     |---|---|
-    | Hassan Perrier | Livre |
-    | Faustine | Nourriture |
-    Faustine avait très envie de lire le livre. Elle dit à Hassan : « Si tu me donnes le livre, je te donne la nourriture ». Il dit : « D'accord ». Alors il donna le livre à Faustine. Elle était contente et donna la nourriture à Hassan. Il se réjouit beaucoup.
-    > Où est le livre maintenant ?
-    < C'est Faustine qui l'a.
-    > Comment se sent Hassan ?
+    | Eva Perrier | Nourriture |
+    | Warren | Livre |
+    Eva avait très envie de lire le livre. Elle dit à Warren : « Si tu me donnes le livre, je te donne la nourriture ». Il dit : « D'accord ». Alors il donna le livre à Eva. Elle était contente et donna la nourriture à Warren. Il se réjouit beaucoup.
+    > Où se trouve le livre ?
+    < C'est Eva qui l'a.
+    > Comment se sent Warren ?
     < Très content.
-    > Pourquoi est-ce que Hassan se sent bien ?
-    < Parce que Faustine a donné la nourriture à Hassan.
-    > Est-ce vrai que Hassan avait le livre au début ?
+    > Pourquoi est-ce que Warren se sent bien ?
+    < Parce qu'Eva a donné la nourriture à Warren.
+    > Peut-on dire qu'Eva avait la nourriture au début ?
     < Oui.
 - type: deal_refused
   split: train
   layer: 2
+  tags: [scene:deal_refused]
   text: |-
-    Tina avait une tasse. Laura avait de la nourriture. Tina n'était pas gentille. Laura lui dit : « Si tu me donnes la tasse, je te donne la nourriture ». Mais Tina dit que non. Laura fut déçue.
-    > Підкажи, де чашка.
-    < У Тіни.
-    > Підкажи, чому Тіна сказала: «Ні».
-    < Бо Тіна не була добра.
-    > Цікаво, як почувається Лаура?
+    Tina avait de la nourriture. Laura avait une tasse et n'était pas gentille. Tina lui dit : « Si tu me donnes la tasse, je te donne la nourriture ». Mais Laura dit que non. Tina fut déçue.
+    > Чашка зараз де?
+    < У Лаури.
+    > Підкажи, чому Лаура сказала: «Ні».
+    < Бо Лаура не була добра.
+    > Хто саме сказав Лаурі: «Якщо ти даси мені чашку, я дам тобі їжу»?
+    < Тіна.
+    > Скажи, як почувається Тіна.
     < Розчарована.
-    > Якого кольору чашка?
-    < Невідомо.
 - type: did_not_hear
   split: train
   layer: 1
+  tags: [scene:did_not_hear]
   text: |-
     Lily avait un livre. Huguette Barabé ne savait pas où était le livre. Elle était loin. Lily dit à Timothy où était le livre. Huguette n'entendit pas ce que dit Lily et s'approcha de Timothy. Huguette demanda à Timothy : « Où est le livre ? » Il dit à Huguette où était le livre.
-    > Où se trouve le livre ?
+    > Tu sais où est le livre ?
     < C'est Lily qui l'a.
     > Tu peux me dire qui a dit à Timothy où était le livre ?
     < Lily.
@@ -334,28 +367,29 @@
 - type: doctor_duty
   split: train
   layer: 6
+  tags: [scene:doctor_duty]
   text: |-
-    Serena Noulet travaillait comme médecin. Le soir, elle comptait aller à l'anniversaire de Carine Goursolle. Cependant, on lui téléphona de l'hôpital : l'état d'un patient s'était brusquement aggravé. Comme Serena avait très envie d'aller à la fête, elle alla faire la fête quand même, mais toute la soirée, elle pensa sans cesse au patient et ne put pas s'amuser. Finalement, elle partit de la fête avant la fin et alla à l'hôpital.
-    > pourquoi est-ce que Serena est allée faire la fête quand même
+    Serena Noulet travaillait comme médecin. Le soir, elle comptait aller à l'anniversaire de Carine Goursolle, mais on lui téléphona de l'hôpital : l'état d'un patient s'était brusquement aggravé. Serena avait très envie d'aller à la fête. C'est pour cela qu'elle alla faire la fête quand même, mais toute la soirée, elle pensa sans cesse au patient et ne put pas s'amuser. Finalement, elle partit de la fête avant la fin et alla à l'hôpital.
+    > pour quelle raison est-ce que Serena est allée faire la fête quand même
     < Parce que Serena avait très envie d'aller à la fête.
-    > dirais-tu que Serena est allée faire la fête quand même
+    > est-il vrai que Serena est allée faire la fête quand même
     < Oui.
 - type: dream_far
   split: train
   layer: 4
+  tags: [scene:dream_far]
   text: |-
-    Yasmina rêvait d'enseigner aux enfants un jour. Elle demanda à papi : « Que faut-il faire pour enseigner aux enfants ? » Papi lui dit : « Il faut étudier longtemps, pendant de nombreuses années ». C'est pourquoi elle commença à lire des livres tous les jours.
-    > tu sais pourquoi Yasmina a commencé à lire des livres tous les jours
+    Papi était à la maison avec Yasmina. Elle rêvait d'enseigner aux enfants un jour. Elle demanda à papi : « Que faut-il faire pour enseigner aux enfants ? » Papi lui dit : « Il faut étudier longtemps, pendant de nombreuses années ». C'est pourquoi elle commença à lire des livres tous les jours.
+    > pour quelle raison est-ce que Yasmina a commencé à lire des livres tous les jours
     < Parce que Yasmina rêvait d'enseigner aux enfants un jour.
     > qui a demandé à papi ce q'il fallait faire pour enseigner aux enfants
     < Yasmina.
     > Yasmina a demandé à papi : « que faut-il faire por enseigner aux enfants ? » que s'est-il passé ensuite
     < Papi a dit à Yasmina : « Il faut étudier longtemps, pendant de nombreuses années ».
-    > et ensuite
-    < Yasmina a commencé à lire des livres tous les jours.
 - type: eat_and_drink
   split: train
   layer: 3
+  tags: [scene:eat_and_drink]
   text: |-
     Eléonore avait un bonbon. Elle avait faim et soif. Elle mangea le bonbon. Maintenant, elle n'avait plus faim.
     > Est-il vrai qu'Eléonore n'a plus soif ?
@@ -363,29 +397,32 @@
 - type: eat_some
   split: train
   layer: 3
+  tags: [scene:eat_some]
   text: |-
     Clarisse Lebailly avait cinq œufs. Elle mangea deux œufs. Maintenant, elle avait trois œufs.
-    > Tu peux compter combien d'œufs a Lebailly ?
+    > Combien d'œufs a Lebailly ?
     < Trois œufs.
 - type: eat_then_give
-  split: valid
+  split: train
   layer: 3
+  tags: [scene:eat_then_give]
   text: |-
-    Justin Grimal avait trois bonbons. Il mangea un bonbon. Maintenant, il avait deux bonbons. Puis il donna un bonbon à monsieur Béthune.
-    > Qui a mangé un bonbon ?
-    < Grimal.
-    > Combien de bonbons a Grimal ?
-    < Un bonbon.
-    > Et monsieur Béthune ?
-    < Un bonbon.
-    > Qui a le plus de bonbons, Grimal ou monsieur Béthune ?
-    < La même quantité.
+    Léon avait huit bonbons. Il mangea deux bonbons. Ensuite il donna cinq bonbons à Astrid.
+    > То хто з'їв дві цукерки?
+    < Леон.
+    > Цікаво, скільки цукерок у Леона?
+    < Одна цукерка.
+    > Скільки цукерок тепер в Астрід?
+    < П'ять цукерок.
+    > У кого більше цукерок: у Леона чи в Астрід?
+    < В Астрід.
 - type: epiphanie
   split: train
   layer: 7
+  tags: [scene:epiphanie]
   text: |-
     C'était l'Épiphanie. Mamie partagea la galette des rois avec Vinciane Lecuyer. Vinciane trouva la fève dans sa part et fut sacrée reine, c'est pourquoi elle mit la couronne en papier.
-    > Tu sais pourquoi Vinciane a mis la couronne en papier ?
+    > Pourquoi est-ce que Vinciane a mis la couronne en papier ?
     < Parce que Vinciane a trouvé la fève dans sa part.
     > Tu sais qui a partagé la galette des rois avec Vinciane ?
     < Mamie.
@@ -419,6 +456,7 @@
 - type: evening
   split: train
   layer: 4
+  tags: [scene:evening]
   text: |-
     1. Le soir, Louise mangea une poire au dîner.
     2. Louise se brossa les dents.
@@ -439,43 +477,45 @@
 - type: fair_pay
   split: train
   layer: 4
+  tags: [scene:fair_pay]
   text: |-
-    Zacharie aida la voisine à cueillir des pommes avec Aline Rogissart. Le soir, la voisine donna l'argent du travail à Zacharie pour qu'il le partage avec Aline. Aline avait cueilli plus de pommes que Zacharie. C'est pour cela qu'il remit la plus grosse part à Aline et dit : « Tu la mérites ».
-    > Pourquoi est-ce que Zacharie a remis la plus grosse part à Aline ?
-    < Parce qu'Aline avait cueilli plus de pommes que Zacharie.
-    > Qui a donné à Zacharie l'argent du travail ?
-    < La voisine.
-    > Est-ce vrai que Zacharie a cédé à la cupidité et a pris la plus grosse part ?
+    Lisiane Saubot et Sasha
+    Saubot aida le voisin à cueillir des pommes avec Sasha. Le soir, le voisin donna l'argent du travail à Saubot pour qu'elle le partage avec Sasha. Sasha avait cueilli plus de pommes que Saubot. C'est pourquoi elle remit la plus grosse part à Sasha et dit : « Tu la mérites ».
+    > Tu peux me dire pourquoi Saubot a remis la plus grosse part à Sasha ?
+    < Parce que Sasha avait cueilli plus de pommes que Saubot.
+    > Qui a donné à Saubot l'argent du travail ?
+    < Le voisin.
+    > Est-il vrai que Saubot a cédé à la cupidité et a pris la plus grosse part ?
     < Non.
 - type: false_belief
   split: train
   layer: 3
+  tags: [scene:false_belief]
   text: |-
-    > Dis-moi comment se sent Ambroise. Lis l'histoire et réponds.
-    Ambroise avait une tasse que Fabiola Robelin avait très envie d'avoir. Il la laissa à la maison et sortit. Fabiola prit la tasse. Ensuite Ambroise revint. Il pensa que la tasse était toujours à la maison et la chercha là, mais il ne la trouva pas. Où pouvait bien être la tasse ? Ambroise fut très surpris et devint triste.
-    < Triste.
-    > Où se trouve la tasse ?
-    < C'est Fabiola qui l'a.
-    > Tu sais qui a laissé la tasse à la maison ?
-    < Ambroise.
-    > Pourquoi est-ce qu'Ambroise se sent mal ?
-    < Parce qu'Ambroise n'a pas trouvé la tasse.
+    — Ariane, j'ai cherché la tasse à la maison, mais je ne l'ai pas trouvée !
+    — Térence, je l'ai prise.
+    > Rappelle-moi qui a cherché la tasse à la maison.
+    < Térence Robelin.
+    > Tu peux me dire qui a pris la tasse ?
+    < Ariane.
 - type: false_belief_resolved
   split: train
   layer: 3
+  tags: [scene:false_belief_resolved]
   text: |-
     Daniel Renou avait du pain que Matis voulait avoir. Daniel le laissa à la maison et sortit. Matis prit le pain. Quand Daniel revint, il pensa que le pain était toujours à la maison. Il le chercha là, et pourtant il ne le trouva pas. Il fut surpris et devint triste. Matis lui dit où était le pain.
-    > Pour quelle raison est-ce que Daniel a été surpris ?
+    > Pourquoi est-ce que Daniel a été surpris ?
     < Parce que Daniel a pensé que le pain était toujours à la maison.
-    > Rappelle-moi qui a laissé le pain à la maison.
+    > Qui a laissé le pain à la maison ?
     < Daniel.
-    > Est-il vrai que Matis a le pain ?
+    > Peut-on dire que Matis a le pain ?
     < Oui.
     > Est-ce que le pain est à la maison ?
     < Non.
 - type: family_formed
   split: train
   layer: 7
+  tags: [scene:family_formed]
   text: |-
     Frédérick Pellen aimait Virginie Daillet, et Virginie l'aimait aussi. Peu après, ils se marièrent et devinrent mari et femme. Un an plus tard, Virginie tomba enceinte.
     > Qui s'est marié avec Virginie ?
@@ -485,39 +525,39 @@
 - type: fear
   split: train
   layer: 1
+  tags: [scene:fear]
   text: |-
-    Latifa Zahn était seule et pensa : « Quelque chose de grave peut arriver ». Alors elle avait peur. Madame Orsini était l'amie de Latifa. Madame Orsini lui dit : « Ici, il ne peut rien arriver de grave ». Maintenant, Latifa n'avait plus peur et se réjouit.
-    > Pourquoi est-ce que Latifa avait peur ?
+    Latifa Zahn était seule et pensa : « Quelque chose de grave peut arriver ». Alors elle avait peur. Madame Orsini était l'amie de Latifa et lui dit : « Ici, il ne peut rien arriver de grave ». Maintenant, Latifa n'avait plus peur et se réjouit.
+    > Rappelle-moi pourquoi Latifa avait peur.
     < Parce que Latifa a pensé : « Quelque chose de grave peut arriver ».
-    > Rappelle-moi qui a dit à Latifa : « Ici, il ne peut rien arriver de grave ».
+    > Qui a dit à Latifa : « Ici, il ne peut rien arriver de grave » ?
     < Madame Orsini.
 - type: feed_cat
   split: train
   layer: 2
+  tags: [scene:feed_cat]
   text: |-
     Laura Grosperrin avait un chat. Il avait faim, alors il miaula. Laura donna du poisson au chat. Le chat le mangea.
-    > pour quuelle raison est-ce que le chat a miaulé
+    > poourquoi est-ce que le chat a miaulé
     < Parce que le chat avait faim.
-    > est-ce que le chat a faim
-    < Non.
 - type: feed_dog
-  split: valid
+  split: train
   layer: 2
+  tags: [scene:feed_dog]
   text: |-
     Iris była daleko. Miała psa. Pies był głodny.
-    > Est-il vrai que le chien a faim ?
+    > Peut-on dire que le chien a faim ?
     < Oui.
 - type: fetch
   split: train
   layer: 2
+  tags: [scene:fetch]
   text: |-
-    Près de Gaston, il y avait de la nourriture. Il avait faim et prit la nourriture. Maintenant, il l'avait et la mangea. Il était content.
+    Près de Gaston, il y avait de la nourriture. Il avait faim et prit la nourriture. Maintenant, il l'avait.
+    > Where is the food at the moment?
+    < Gaston has it.
     > Would you say that Gaston is not hungry?
-    < Yes.
-    > How do you think Gaston feels?
-    < Happy.
-    > Why does Gaston feel happy?
-    < Because Gaston ate the food.
+    < No.
 - type: figure
   split: train
   layer: 3
@@ -534,9 +574,10 @@
 - type: float_sink
   split: probe
   layer: 4
+  tags: [scene:float_sink]
   text: |-
     Ysée Madelaine était au bord de la rivière et ramassa un caillou. Il était lourd. Ysée le jeta dans l'eau. Il coula. Ensuite Ysée ramassa un bâton. Le bâton était léger. Ysée jeta le bâton dans l'eau. Le bâton flotta sur l'eau. Mamie dit à Ysée : « La pierre coule et le bois flotte ».
-    > Tu peux me dire qui a ramassé le caillou ?
+    > Rappelle-moi qui a ramassé le caillou.
     < Ysée.
 - type: followup
   split: train
@@ -560,6 +601,7 @@
 - type: found_more
   split: train
   layer: 2
+  tags: [scene:found_more]
   text: |-
     Folco Servais
     Servais avait trois poupées. Il trouva quatre poupées de plus.
@@ -568,67 +610,76 @@
 - type: found_then_give
   split: train
   layer: 2
+  tags: [scene:found_then_give]
   text: |-
     Marien avait huit poupées. Il trouva une poupée de plus. Ensuite il donna une poupée à Loan Barat.
     > Rappelle-moi qui a trouvé une poupée de plus.
     < Marien.
-    > Tu peux compter combien de poupées a Marien ?
+    > Combien de poupées a Marien maintenant ?
     < Huit poupées.
-    > Non, je voulais dire Loan.
+    > Et Loan ?
     < Une poupée.
     > Qui a le plus de poupées, Marien ou Loan ?
     < Marien.
 - type: found_wallet
   split: train
   layer: 3
+  tags: [scene:found_wallet]
   text: |-
-    Sylvère Gontard et Éloi Ubertin
-    Dans le bus, Sylvère trouva un portefeuille avec de l'argent et une carte au nom d'Éloi. Sylvère garda l'argent, mais le lendemain, il aperçut Éloi en train de chercher son portefeuille partout. Sylvère lui rendit le portefeuille avec l'argent et s'excusa, car il eut très honte.
-    > pour quelle raison est-ce que Sylvère a rendu le portefeuille avec l'argent à Éloi et s'est excusé
-    < Parce que Sylvère eut très honte.
-    > est-ce que Sylvère a gardé l'argent
+    Dans le bus, Gracia trouva un portefeuille avec de l'argent et une carte au nom d'Annette Goossens. Gracia garda l'argent, mais le lendemain, elle aperçut madame Goossens en train de chercher son portefeuille partout. Comme Gracia eut très honte, elle rendit le portefeuille avec l'argent à madame Goossens et s'excusa.
+    > Pourquoi est-ce que Gracia a rendu le portefeuille avec l'argent à madame Goossens et s'est excusée ?
+    < Parce que Gracia eut très honte.
+    > Est-il vrai que Gracia a gardé l'argent ?
     < Oui.
+    > Gracia a gardé l'argent. Que s'est-il passé ensuite ?
+    < Le lendemain, Gracia a aperçu madame Goossens en train de chercher son portefeuille partout.
+    > Que s'est-il passé ensuite ?
+    < Gracia a rendu le portefeuille avec l'argent à madame Goossens et s'est excusée.
 - type: friend_persuades
   split: train
   layer: 1
+  tags: [scene:friend_persuades]
   text: |-
-    Youri Cheynet avait un livre. Fiona était l'amie de Youri. René voulait le livre. Youri voulait aussi le livre. René dit à Youri : « Donne-moi le livre, s'il te plaît ». Cependant, Youri ne le donna pas à René. René devint triste. Fiona dit à Youri : « Donne le livre à René ». C'est pourquoi Youri le donna à René. René se réjouit.
-    > Où est le livre ?
+    Le livre
+    Katell Cheynet était l'amie d'Egon. Il avait un livre que René voulait avoir. Egon voulait aussi le livre. René dit à Egon : « Donne-moi le livre, s'il te plaît ». Pourtant, Egon ne le donna pas à René. René fut déçu. Katell dit à Egon : « Donne le livre à René ». Alors Egon le donna à René. René était content.
+    > Où se trouve le livre ?
     < C'est René qui l'a.
-    > Rappelle-moi pourquoi Youri n'a pas donné le livre à René.
-    < Parce que Youri voulait aussi le livre.
-    > Dis-moi comment se sent René.
-    < Content.
-    > Est-ce que Youri avait le livre au début ?
-    < Oui.
+    > Tu peux me dire pourquoi Egon n'a pas donné le livre à René ?
+    < Parce qu'Egon voulait aussi le livre.
+    > Rappelle-moi qui a dit à Egon : « Donne-moi le livre, s'il te plaît ».
+    < René.
+    > Dirais-tu que René avait le livre au début ?
+    < Non.
 - type: friend_stole
   split: train
   layer: 7
+  tags: [scene:friend_stole]
   text: |-
     Manuela worked in a shop together with Eda. One evening, Manuela saw her take money from the register. The next day, the boss said that some money was missing from the register. Manuela did not know what to do. She knew that stealing was wrong and that the boss might suspect someone else, but Eda was her friend, and Manuela did not want to harm her. That is why Manuela first said to Eda, “Put the money back, or I will tell everything.” Eda put the money back in the register, apologized and kept working at the shop.
     > Pourquoi est-ce que Manuela a parlé d'abord avec Eda ?
     < Parce qu'Eda était son amie et Manuela ne voulait pas lui faire de mal.
     > Qui a dit qu'il manquait de l'argent dans la caisse ?
     < La patronne.
-    > Est-ce vrai qu'Eda ne travaille plus au magasin ?
+    > Dirais-tu qu'Eda ne travaille plus au magasin ?
     < Non.
     > Manuela a dit d'abord à Eda : « Remets l'argent, sinon je dirai tout ». Que s'est-il passé ensuite ?
     < Eda a remis l'argent dans la caisse, s'est excusée et continua de travailler au magasin.
 - type: fruits_in_all
-  split: valid
+  split: train
   layer: 4
+  tags: [scene:fruits_in_all]
   text: |-
     > Écris une courte histoire.
     < Simonne avait une prune et quatre poires. Elle donna trois poires à Basile.
     > Tu peux me dire qui a donné trois poires à Basile ?
     < Simonne.
-    > Tu sais combien de poires a Simonne ?
+    > Tu peux compter combien de poires a Simonne ?
     < Une poire.
-    > Non, je voulais dire Basile.
+    > Et Basile ?
     < Trois poires.
     > Qui a le plus de poires, Simonne ou Basile ?
     < Basile.
-    > Combien de fruits a Simonne ?
+    > Combien de fruits a Simonne maintenant ?
     < Deux fruits.
 - type: game
   split: train
@@ -658,97 +709,98 @@
 - type: get_it
   split: train
   layer: 1
+  tags: [scene:get_it]
   text: |-
     > Qui s'est approché de Bianca Hamonou ? Lis le texte et réponds à la question.
     Bianca avait un livre et était gentille. Monsieur Sebban voulait le livre. Monsieur Sebban était loin. Il s'approcha de Bianca et lui dit : « Donne-moi le livre, s'il te plaît ». Alors Bianca le donna à monsieur Sebban. Monsieur Sebban était content.
     < Monsieur Sebban.
-    > Où se trouve le livre ?
+    > Tu sais où est le livre ?
     < C'est monsieur Sebban qui l'a.
-    > Tu sais comment se sent monsieur Sebban ?
+    > Comment se sent monsieur Sebban maintenant ?
     < Content.
     > Est-il vrai que Bianca avait le livre au début ?
     < Oui.
 - type: gift_more
   split: train
   layer: 2
+  tags: [scene:gift_more]
   text: |-
     Betty avait quatre téléphones. Mélinda Parmentier avait huit téléphones. Betty lui donna deux téléphones de plus.
-    > Tu peux me dire qui a donné deux téléphones de plus à Mélinda ?
+    > Qui a donné deux téléphones de plus à Mélinda ?
     < Betty.
-    > Combien de téléphones a Betty maintenant ?
+    > Tu peux compter combien de téléphones a Betty ?
     < Deux téléphones.
-    > Tu sais combien de téléphones a Mélinda ?
+    > Combien de téléphones a Mélinda maintenant ?
     < Dix téléphones.
     > Qui a le plus de téléphones, Betty ou Mélinda ?
     < Mélinda.
 - type: give_back_some
   split: train
   layer: 3
+  tags: [scene:give_back_some]
   text: |-
     Amance Rosello avait dix balles.
     1. Amance donna sept balles à Émelyne.
     2. Émelyne lui rendit trois balles.
-    > rappelle-moi qui a ddonné sept balles à Émelyne
+    > tu ssais qui a donné sept balles à Émelyne
     < Amance.
-    > combien de balles a Amance maintenant
+    > combien de balles a Amance
     < Six balles.
-    > non, je voulais dire Émelyne
+    > et Émelyne
     < Quatre balles.
     > qui a le pplus de balles, Amance ou Émelyne
     < Amance.
 - type: give_drink
   split: train
   layer: 3
+  tags: [scene:give_drink]
   text: |-
-    Loan Hedin avait un verre d'eau. Amélia avait soif et était loin.
-    1. Amélia s'approcha de Loan.
-    2. Amélia lui dit : « Donne-moi le verre d'eau, s'il te plaît ».
-    3. Loan le donna à Amélia. Elle était contente.
-    4. Amélia but le verre d'eau.
-    > Tu peux me dire pourquoi Loan a donné le verre d'eau à Amélia ?
-    < Parce qu'Amélia avait soif.
-    > Tu peux me dire qui s'est approché de Loan ?
+    Loan Hedin avait un verre d'eau. Amélia était loin et avait soif. Elle s'approcha de Loan et lui demanda le verre d'eau. Alors Loan le donna à Amélia. Elle se réjouit et but le verre d'eau.
+    > Résume l'histoire en une phrase.
+    < Loan donna le verre d'eau à Amélia, et Amélia le but.
+    > Tu sais qui s'est approché de Loan ?
     < Amélia.
-    > Comment se sent Amélia maintenant ?
+    > Dis-moi comment se sent Amélia.
     < Contente.
-    > Pourquoi ?
+    > Pourquoi est-ce qu'Amélia se sent bien ?
     < Parce que Loan a donné le verre d'eau à Amélia.
-    > Est-ce vrai qu'Amélia avait le verre d'eau au début ?
-    < Non.
+    > Est-ce que Loan avait le verre d'eau au début ?
+    < Oui.
 - type: give_eat
   split: train
   layer: 2
+  tags: [scene:give_eat]
   text: |-
-    > Christophe Sirois a donné la nourriture à Anatole Jaccoud. Que s'est-il passé ensuite ? Lis l'histoire et réponds.
-    Sirois avait de la nourriture. Anatole avait faim et dit à Sirois : « Donne-moi la nourriture, s'il te plaît ». C'est pourquoi Sirois la donna à Anatole. Anatole était content et mangea la nourriture.
-    < Anatole a mangé la nourriture.
-    > Tu sais pourquoi Sirois a donné la nourriture à Anatole ?
-    < Parce qu'Anatole avait faim.
-    > Tu peux me dire qui a dit à Sirois : « Donne-moi la nourriture, s'il te plaît » ?
-    < Anatole.
-    > Dis-moi comment se sent Anatole.
-    < Content.
-    > Pourquoi ?
-    < Parce que Sirois a donné la nourriture à Anatole.
+    Christophe Sirois avait faim. Anatole Jaccoud avait de la nourriture. Sirois lui dit : « Donne-moi la nourriture, s'il te plaît ». C'est pourquoi Anatole la donna à Sirois. Sirois se réjouit beaucoup et mangea la nourriture.
+    > Rappelle-moi pourquoi Anatole a donné la nourriture à Sirois.
+    < Parce que Sirois avait faim.
+    > Tu sais qui a dit à Anatole : « Donne-moi la nourriture, s'il te plaît » ?
+    < Sirois.
+    > Anatole a donné la nourriture à Sirois. Que s'est-il passé ensuite ?
+    < Sirois a mangé la nourriture.
+    > Est-il vrai qu'Anatole avait la nourriture au début ?
+    < Oui.
 - type: give_grandparent
   split: train
   layer: 2
+  tags: [scene:give_grandparent]
   text: |-
     Florimond avait un livre que maman voulait avoir.
     1. Florimond le donna à maman. Maintenant, maman l'avait et se réjouit beaucoup.
     2. Maman remercia Florimond.
-    > Tu peux me dire où est le livre ?
+    > Où est le livre maintenant ?
     < C'est maman qui l'a.
     > Qui a donné le livre à maman ?
     < Florimond.
 - type: give_then_eat
   split: train
   layer: 3
+  tags: [scene:give_then_eat]
   text: |-
     Souad Charry avait quatre bonbons. Elle donna deux bonbons à Matthieu Breant. Puis elle mangea un bonbon. Maintenant, elle avait un bonbon.
-    > Tu sais qui a donné deux bonbons à monsieur Breant ?
+    > Qui a donné deux bonbons à monsieur Breant ?
     < Madame Charry.
-    > Tu sais combien de bonbons a madame Charry ?
+    > Combien de bonbons a madame Charry maintenant ?
     < Un bonbon.
     > Qui a le plus de bonbons, madame Charry ou monsieur Breant ?
     < Monsieur Breant.
@@ -757,48 +809,46 @@
 - type: give_then_hide
   split: train
   layer: 5
+  tags: [scene:give_then_hide]
   text: |-
-    Tudal avait un parapluie et était gentil. Elouan était loin.
-    1. Elouan s'approcha de Tudal.
-    2. Elouan lui dit : « Donne-moi le parapluie, s'il te plaît ».
-    3. Tudal le donna à Elouan. Elouan était content. Kilian Flahaut est le frère d'Elouan. Flahaut avait très envie d'avoir le parapluie, mais Elouan était avare et ne voulait pas partager.
-    4. Elouan cacha le parapluie, alors Flahaut ne le vit pas. Flahaut ne savait pas où était le parapluie.
-    5. Flahaut le chercha et le chercha encore.
-    6. Flahaut le trouva enfin. Maintenant, Flahaut savait où était le parapluie. Il poussa un soupir de soulagement.
-    > Pour quelle raison est-ce que Tudal a donné le parapluie à Elouan ?
-    < Parce que Tudal était gentil.
-    > Tu peux me dire qui s'est approché de Tudal ?
+    — Tudal, j'ai cherché le parapluie un bon moment !
+    — Elouan, je l'ai caché.
+    — Et moi, je l'ai enfin trouvé !
+    > Tu sais qui a cherché le parapluie un bon moment ?
     < Elouan.
-    > Comment se sent Flahaut maintenant ?
-    < Soulagé.
-    > Est-ce que Tudal avait le parapluie au début ?
-    < Oui.
+    > Qui a caché le parapluie ?
+    < Tudal.
+    > Tu peux me dire qui a trouvé le parapluie ?
+    < Elouan.
 - type: give_up_learning
   split: train
   layer: 2
+  tags: [scene:give_up_learning]
   text: |-
     > Raconte-moi n'importe quelle histoire.
     < Laurent Bosq ne savait pas jouer de la guitare. Il voulait apprendre à jouer de la guitare et s'entraîna longtemps. Pourtant, il ne savait pas encore jouer de la guitare. Quand Laurent se fatigua, il voulut abandonner et arrêta de s'entraîner. C'est pour cela qu'il n'apprit jamais à jouer de la guitare.
-    > Rappelle-moi pourquoi Laurent n'a jamais appris à jouer de la guitare.
+    > Pourquoi est-ce que Laurent n'a jamais appris à jouer de la guitare ?
     < Parce que Laurent a arrêté de s'entraîner.
-    > Est-il vrai que Laurent ne sait pas jouer de la guitare ?
+    > Peut-on dire que Laurent ne sait pas jouer de la guitare ?
     < Oui.
 - type: glass_breaks
   split: train
   layer: 3
+  tags: [scene:glass_breaks]
   text: |-
     Hassan Dalmais et maman
     Hassan portait un bocal. Mais le bocal glissa des mains de Hassan. Comme le bocal tomba par terre, il se cassa. Maman dit à Hassan : « Le verre se casse facilement ».
     > Pourquoi est-ce que le bocal s'est cassé ?
     < Parce que le bocal tomba par terre.
-    > Tu peux me dire qui portait le bocal ?
+    > Qui portait le bocal ?
     < Hassan.
 - type: good_name
   split: train
   layer: 3
+  tags: [scene:good_name]
   text: |-
-    Un jour, Brieuc Chasles demanda une échelle au voisin. Tous les voisins savaient que monsieur Chasles oubliait souvent de rendre ce qu'on lui prêtait. C'est pour cela que le voisin lui dit non. Monsieur Chasles comprit que les voisins ne lui faisaient pas confiance.
-    > Tu sais pourquoi le voisin a dit non à monsieur Chasles ?
+    Un jour, Brieuc Chasles demanda son échelle au voisin. Tous les voisins savaient que monsieur Chasles oubliait souvent de rendre ce qu'on lui prêtait. C'est pour cela que le voisin lui dit non. Monsieur Chasles comprit que les voisins ne lui faisaient pas confiance.
+    > Tu peux me dire pourquoi le voisin a dit non à monsieur Chasles ?
     < Parce que tous les voisins savaient que monsieur Chasles oubliait souvent de rendre ce qu'on lui prêtait.
     > Qui a demandé une échelle au voisin ?
     < Monsieur Chasles.
@@ -807,11 +857,12 @@
 - type: grandparent_died
   split: train
   layer: 4
+  tags: [scene:grandparent_died]
   text: |-
     Mamie était très âgée. Pascaline aimait beaucoup mamie. Mamie mourut, c'est pourquoi Pascaline était très triste. Maman dit à Pascaline : « Nous nous souviendrons toujours de mamie ».
-    > Pour quelle raison est-ce que Pascaline était très triste ?
+    > Rappelle-moi pourquoi Pascaline était très triste.
     < Parce que mamie est morte.
-    > Rappelle-moi qui est mort.
+    > Qui est mort ?
     < Mamie.
 - type: grid
   split: valid
@@ -827,32 +878,33 @@
 - type: guest
   split: train
   layer: 4
+  tags: [scene:guest]
   text: |-
     > Raconte-moi une histoire.
     < Mamie avait une pomme et frappa à la porte de Gina Bremond. C'est pour cela que Gina ouvrit la porte. Lorsque mamie s'assit sur la chaise, elle donna la pomme à Gina. Gina était contente et remercia mamie.
     > Tu peux me dire où est la pomme ?
     < C'est Gina qui l'a.
-    > Pourquoi est-ce que Gina a ouvert la porte ?
+    > Rappelle-moi pourquoi Gina a ouvert la porte.
     < Parce que mamie a frappé à la porte de Gina.
-    > Rappelle-moi qui a frappé à la porte de Gina.
+    > Tu peux me dire qui a frappé à la porte de Gina ?
     < Mamie.
-    > Comment se sent Gina maintenant ?
+    > Comment se sent Gina ?
     < Contente.
-    > Pourquoi ?
+    > Et pourquoi ?
     < Parce que mamie a donné la pomme à Gina.
 - type: heard_lie
   split: train
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
-    Léopoldine et Élie
-    Magali avait de la nourriture. Léopoldine était tout près et avait très envie d'avoir la nourriture. Élie voulait la nourriture et ne la vit pas, parce que Magali la cacha. Élie ne savait pas où était la nourriture. Magali lui mentit : « La nourriture est sur le lit ». Léopoldine l'entendit aussi. Élie chercha la nourriture sur le lit, et pourtant il ne la trouva pas. Il fut très surpris et était triste. Léopoldine chercha la nourriture sur le lit, mais elle ne la trouva pas non plus et fut surprise. Où pouvait bien être la nourriture ? Léopoldine devint triste.
-    > Pour quelle raison est-ce qu'Élie n'a pas vu la nourriture ?
-    < Parce que Magali a caché la nourriture.
-    > Tu peux me dire qui a caché la nourriture ?
-    < Magali.
-    > Est-ce vrai qu'Élie ne sait pas où est la nourriture ?
+    Léopoldine avait très envie d'avoir de la nourriture. Mathilde l'avait. Théodule voulait la nourriture. Léopoldine était tout près. Théodule ne vit pas la nourriture, car Mathilde la cacha. Théodule ne savait pas où était la nourriture. Mathilde mentit à Théodule : « La nourriture est sur le lit ». Léopoldine l'entendit aussi. Théodule chercha la nourriture sur le lit, et pourtant il ne la trouva pas. Il fut surpris et devint très triste. Léopoldine chercha la nourriture sur le lit, et pourtant elle ne la trouva pas non plus. Où pouvait bien être la nourriture ? Léopoldine fut très surprise et devint triste.
+    > Tu peux me dire pourquoi Théodule a été surpris ?
+    < Parce que Mathilde a menti à Théodule : « La nourriture est sur le lit ».
+    > Rappelle-moi qui a caché la nourriture.
+    < Mathilde.
+    > Dirais-tu que Théodule ne sait pas où est la nourriture ?
     < Oui.
-    > Tu sais comment se sent Léopoldine ?
+    > Comment se sent Léopoldine maintenant ?
     < Triste.
 - type: hello
   split: train
@@ -863,67 +915,73 @@
 - type: help_neighbour
   split: train
   layer: 3
+  tags: [scene:help_neighbour]
   text: |-
     Le voisin et Albertine Bourassa
     Le voisin portait un sac lourd jusqu'à la maison. Madame Bourassa vit que le voisin n'arrivait pas à porter le sac. Alors elle porta le sac jusqu'à la maison pour lui. Le voisin la remercia. Il voulait donner un pot de confiture à madame Bourassa, mais elle ne l'accepta pas : elle avait aidé par gentillesse, pas pour une récompense. C'est pour cela que le voisin garda le pot de confiture.
-    > tu peux me dire où est le pot de confiture
+    > où se trouve le pot de confiture
     < C'est le voisin qui l'a.
-    > rappelle-moi pourquoi madame Bourassa a porté le sac jusqu'à la maison pour le voisin
+    > tu sais pourquoi madame Bourassa a porté le sac jusqu'à la maison pour le voisin
     < Parce que madame Bourassa a vu que le voisin n'arrivait pas à porter le sac.
-    > rappelle-moi qui a vu que le voisin n'arrivait pas à porter le sac
+    > qui a vu que le voisin n'arrivait pas à porter le sac
     < Madame Bourassa.
 - type: hidden_before
   split: train
   layer: 1
+  tags: [scene:hidden_before]
   text: |-
     Félicia Bessières avait un livre.
     1. Madame Bessières le cacha. C'est pour cela que Deborah ne le vit pas. Elle ne savait pas où était le livre.
     2. Deborah le chercha un bon moment.
     3. Deborah le trouva et se réjouit.
-    > Tu peux me dire pourquoi Deborah n'a pas vu le livre ?
+    > Pourquoi est-ce que Deborah n'a pas vu le livre ?
     < Parce que madame Bessières a caché le livre.
-    > Qui a cherché le livre un bon moment ?
+    > Tu sais qui a cherché le livre un bon moment ?
     < Deborah.
     > Madame Bessières a caché le livre. Que s'est-il passé ensuite ?
     < Deborah a cherché le livre un bon moment.
 - type: hide_find
   split: train
   layer: 1
+  tags: [scene:hide_find]
   text: |-
     Carole avait un livre. Émilienne Pavie était loin. Elle ne vit pas le livre, car Carole le cacha. Émilienne ne savait pas où était le livre. Elle s'approcha de Carole et chercha le livre un bon moment. Finalement, Émilienne le trouva. Elle poussa un soupir de soulagement.
     > Résume l'histoire en une phrase.
     < Carole cacha le livre, et Émilienne le chercha un bon moment et le trouva enfin.
-    > Tu peux me dire pourquoi Émilienne n'a pas vu le livre ?
+    > Tu sais pourquoi Émilienne n'a pas vu le livre ?
     < Parce que Carole a caché le livre.
-    > Rappelle-moi qui a caché le livre.
+    > Qui a caché le livre ?
     < Carole.
-    > Comment se sent Émilienne ?
+    > Dis-moi comment se sent Émilienne.
     < Soulagée.
     > Et pourquoi ?
     < Parce qu'Émilienne a trouvé le livre.
 - type: high_thing
   split: train
   layer: 2
+  tags: [scene:high_thing]
   text: |-
-    > Qui n'a pas atteint le téléphone ? Lis le texte et réponds à la question.
-    Tout en haut, il y avait un téléphone. Kelly Delouis était tout près. Léo Chapsal avait très envie d'avoir le téléphone, mais il ne l'atteignit pas. Il était triste et dit à Kelly : « Donne-moi le téléphone, s'il te plaît ». Kelly l'atteignait. Elle le prit. Alors elle le donna à Chapsal. Maintenant, Chapsal l'avait et se réjouit beaucoup.
-    < Chapsal.
-    > Tu sais où est le téléphone ?
+    Le téléphone
+    Kelly Delouis était tout près. Tout en haut, il y avait un téléphone. Léo Chapsal avait très envie d'avoir le téléphone, mais il ne l'atteignit pas. Il était triste et dit à Kelly : « Donne-moi le téléphone, s'il te plaît ». Kelly l'atteignait. Elle le prit. Alors elle le donna à Chapsal. Maintenant, Chapsal l'avait et se réjouit beaucoup.
+    > Où est le téléphone ?
     < C'est Chapsal qui l'a.
-    > Tu sais pourquoi Chapsal n'a pas atteint le téléphone ?
+    > Pourquoi est-ce que Chapsal n'a pas atteint le téléphone ?
     < Parce que le téléphone était tout en haut.
-    > Comment se sent Chapsal maintenant ?
+    > Rappelle-moi qui n'a pas atteint le téléphone.
+    < Chapsal.
+    > Dis-moi comment se sent Chapsal.
     < Très content.
-    > Et pourquoi ?
+    > Pourquoi ?
     < Parce que Kelly a donné le téléphone à Chapsal.
 - type: high_thing_alone
-  split: valid
+  split: train
   layer: 2
+  tags: [scene:high_thing_alone]
   text: |-
     Tout en haut, il y avait un téléphone. Ella avait très envie d'avoir le téléphone, mais elle ne l'atteignit pas. Elle était triste.
-    > Pourquoi est-ce qu'Ella n'a pas atteint le téléphone ? Réponds en ukrainien.
+    > Tu peux me dire pourquoi Ella n'a pas atteint le téléphone ? Réponds en ukrainien.
     < Бо телефон був високо.
-    > Comment se sent Ella ?
+    > Comment se sent Ella maintenant ?
     < Сумує.
     > Pourquoi est-ce qu'Ella se sent mal ?
     < Бо Елла не могла дістати телефону.
@@ -938,24 +996,34 @@
     < 42 ans.
     > Qu'est-ce qui s'est passé en dernier ?
     < La découverte de la pénicilline.
+- type: hungry_dog_barks
+  split: train
+  layer: 2
+  tags: [scene:hungry_dog_barks]
+  text: |-
+    Oswald Bugnon était loin et avait un chien. Le chien avait faim, c'est pourquoi il aboya.
+    > Tu sais pourquoi le chien a aboyé ?
+    < Parce que le chien avait faim.
+    > Est-ce que le chien a faim ?
+    < Oui.
 - type: hungry_morning
   split: train
   layer: 3
+  tags: [scene:hungry_morning]
   text: |-
-    > dirais-tu que Brice Carignan a soif ? lis le texte et réponds à la question
+    > Brice Carignan a mangé le bonbon. que s'est-il passé ensuite ? lis le texte et réponds à la question
     Brice avait un bonbon et un verre d'eau. Le matin, il se réveilla. Il avait faim, donc il mangea le bonbon. Ensuite il but le verre d'eau.
-    < Non.
-    > tu peux me dire pourqoi Brice a mangé le bonbon
-    < Parce que Brice avait faim.
-    > Brice a mangé le bonbon. que s'est-il passé ensuite
     < Brice a bu le verre d'eau.
+    > ppourquoi est-ce que Brice a mangé le bonbon
+    < Parce que Brice avait faim.
 - type: icicle_melts
   split: train
   layer: 4
+  tags: [scene:icicle_melts]
   text: |-
     > raconte-moi une histoire
     < Dehors, il faisait froid. Annie rapporta une boule de neige de dehors. À la maison, il faisait chaud, c'est pourquoi la boule de neige fondit et se changea en eau. Mamie dit à Annie : « La glace et la neige fondent quand il fait chaud ».
-    > tu peux me dire pourquoi la boule de neige a fondu et s'est changée en eau
+    > pourquoi est-ce que la boule de neige a fondu et s'est changée en eau
     < Parce qu'à la maison, il faisait chaud.
     > tu peux me dire qui a rapporté la boule de neige de dehors
     < Annie.
@@ -963,43 +1031,42 @@
   split: train
   layer: 2
   text: |-
-    Tanya avait de la nourriture. Pedro ne savait pas où était la nourriture. Tanya lui dit où était la nourriture.
+    Matthew ne savait pas où était de la nourriture. Claudette l'avait. Elle dit à Matthew où était la nourriture.
     > Combien de phrases le texte a-t-il ?
     < Trois.
     > Échange la première et la troisième phrase.
-    < Tanya lui dit où était la nourriture. Pedro ne savait pas où était la nourriture. Tanya avait de la nourriture.
-    > Remplace le prénom « Pedro » par « Sandy ».
-    < Tanya lui dit où était la nourriture. Sandy ne savait pas où était la nourriture. Tanya avait de la nourriture.
+    < Elle dit à Matthew où était la nourriture. Claudette l'avait. Matthew ne savait pas où était de la nourriture.
+    > Remplace le prénom « Matthew » par « Sandy ».
+    < Elle dit à Sandy où était la nourriture. Claudette l'avait. Sandy ne savait pas où était de la nourriture.
 - type: jealous_trust
   split: train
   layer: 4
+  tags: [scene:jealous_trust]
   text: |-
-    Michaël Dumoutier vivait avec Sandra Parisé.
-    1. Michaël la vit parler et rire longtemps avec Amine. Michaël devint jaloux.
-    2. Michaël demanda à Parisé : « À qui est-ce que tu parlais ? »
-    3. Parisé dit : « C'est Amine, on travaille ensemble. Tu peux me faire confiance ». C'est pourquoi Michaël la crut.
-    4. Michaël cessa d'être jaloux et poussa un soupir de soulagement.
-    > tu sais pourquoi Michaël a cru Parisé
-    < Parce que Parisé a dit : « C'est Amine, on travaille ensemble. Tu peux me faire confiance ».
-    > tu peuux me dire qui a vu Parisé parler et rire longtemps avec Amine
-    < Michaël.
-    > est-ce que Michaël est jaloux
+    > Raconte-moi n'importe quelle histoire.
+    < Serge Paoli vivait avec Sigrid. Un jour, il la vit parler et rire longtemps avec Frantz Vergès. Serge devint jaloux et demanda à Sigrid : « À qui est-ce que tu parlais ? » Elle dit : « C'est Frantz, on travaille ensemble. Tu peux me faire confiance ». C'est pourquoi Serge la crut et cessa d'être jaloux. Il se réjouit.
+    > Tu peux me dire pourquoi Serge a cru Sigrid ?
+    < Parce que Sigrid a dit : « C'est Frantz, on travaille ensemble. Tu peux me faire confiance ».
+    > Pourquoi est-ce que Serge est devenu jaloux ?
+    < Parce que Serge a vu Sigrid parler et rire longtemps avec Frantz.
+    > Tu sais qui a vu Sigrid parler et rire longtemps avec Frantz ?
+    < Serge.
+    > Dirais-tu que Serge est jaloux ?
     < Non.
-    > comment se sent Michaël
-    < Soulagé.
 - type: kept_promise
   split: train
   layer: 3
+  tags: [scene:kept_promise]
   text: |-
     Monsieur Pignier promit à Eugénie Brichard de l'aider à déménager samedi.
     1. Samedi, François l'invita au match de football. Monsieur Pignier mourait d'envie d'y aller.
     2. Monsieur Pignier alla au match de football avec François.
     3. Brichard attendit monsieur Pignier en vain toute la journée et devint triste. Elle pensa qu'on ne pouvait pas compter sur monsieur Pignier.
-    > Pourquoi est-ce que monsieur Pignier est allé au match de football avec François ?
+    > Tu sais pourquoi monsieur Pignier est allé au match de football avec François ?
     < Parce que monsieur Pignier mourait d'envie d'y aller.
     > Qui a invité monsieur Pignier au match de football ?
     < François.
-    > Comment se sent Brichard ?
+    > Comment se sent Brichard maintenant ?
     < Triste.
     > Et pourquoi ?
     < Parce que Brichard a attendu monsieur Pignier en vain toute la journée.
@@ -1008,10 +1075,11 @@
 - type: kettle_boils
   split: train
   layer: 4
+  tags: [scene:kettle_boils]
   text: |-
     Maman et la casserole
     Maman mit la casserole sur le feu. Alors l'eau de la casserole bouillit. De la vapeur sortit de la casserole. Maman dit à Olivier : « Attention, ne touche pas la casserole, ça brûle ! » Il s'écarta du feu.
-    > tu sais pourquoi l'eau de la casserole a bouilli
+    > tu peux me dire pourquoi l'eau de la casserole a bouilli
     < Parce que maman a mis la casserole sur le feu.
     > tu sais qui a mis la casserole sur le feu
     < Maman.
@@ -1026,19 +1094,19 @@
 - type: learn_alone
   split: train
   layer: 2
+  tags: [scene:learn_alone]
   text: |-
-    > Comment se sent Magalie ? Lis le texte et réponds à la question.
+    > Rappelle-moi qui s'est entraîné longtemps. Lis le texte et réponds à la question.
     Magalie ne savait pas parler français. Elle avait très envie d'apprendre à parler français. Elle s'entraîna longtemps, et pourtant elle ne savait pas encore parler français. Puis elle se fatigua et voulut abandonner. Najib lui dit : « N'abandonne pas ! Tu vas y arriver ». C'est pourquoi elle continua à s'entraîner. Elle apprit à parler français enfin. Elle se réjouit.
-    < Contente.
-    > Pourquoi est-ce que Magalie a continué à s'entraîner ?
-    < Parce que Najib a dit à Magalie : « N'abandonne pas ! Tu vas y arriver ».
-    > Rappelle-moi qui s'est entraîné longtemps.
     < Magalie.
-    > Est-ce vrai que Magalie ne sait pas parler français ?
-    < Non.
+    > Tu sais pourquoi Magalie a continué à s'entraîner ?
+    < Parce que Najib a dit à Magalie : « N'abandonne pas ! Tu vas y arriver ».
+    > Comment se sent Magalie ?
+    < Contente.
 - type: learn_at_home
   split: train
   layer: 3
+  tags: [scene:learn_at_home]
   text: |-
     > Écris une courte histoire.
     < Comme Fatou ne savait pas cuisiner, maman apprenait à Fatou à cuisiner. Pourtant, Fatou ne savait pas encore cuisiner et remercia maman.
@@ -1051,58 +1119,62 @@
 - type: learn_skill
   split: train
   layer: 2
+  tags: [scene:learn_skill]
   text: |-
     Ève Chambelland ne savait pas écrire. C'est pourquoi l'instituteur apprenait à Ève à écrire. Mais elle ne savait pas encore écrire et remercia l'instituteur.
-    > pour quelle raison est-ce que l'instituteur apprenait à Ève à écrire
+    > tu sais pourquoi l'instituteur apprenait à Ève à écrire
     < Parce qu'Ève ne savait pas écrire.
-    > rappelle-moi qui apprenait à Ève à écrire
+    > qui apprenait à Ève à écrire
     < L'instituteur.
-    > est-ce vrai qu'Ève ne sait pas écrire
+    > peut-on dire qu'Ève ne sait pas écrire
     < Oui.
     > l'instituteur apprenait à Ève à écrire. que s'est-il passé ensuite
     < Ève a remercié l'instituteur.
 - type: learn_where
   split: train
   layer: 1
+  tags: [scene:learn_where]
   text: |-
     Edouard Lethuillier avait un livre. Robinson Dove ne savait pas où était le livre. Edouard lui dit où était le livre.
-    > Où se trouve le livre ?
+    > Où est le livre ?
     < C'est Edouard qui l'a.
-    > Rappelle-moi qui a dit à Robinson où était le livre.
+    > Tu sais qui a dit à Robinson où était le livre ?
     < Edouard.
     > Est-ce que Robinson sait où est le livre ?
     < Oui.
 - type: left_in_the_morning
-  split: valid
-  layer: 3
-  text: |-
-    Doriane avait un crayon.
-    1. Doriane le posa dans une valise.
-    2. Le matin, Doriane partit.
-    3. Hadrien posa le crayon sur l'étagère.
-    4. Le soir, Doriane revint. Elle pensa que le crayon était toujours dans la valise.
-    5. Doriane le chercha dans la valise, et pourtant elle ne le trouva pas. Où pouvait bien être le crayon ? Doriane fut surprise. Elle était triste.
-    > Tu peux me dire qui est parti ?
-    < Doriane.
-    > Est-ce que le crayon est sur l'étagère ?
-    < Oui.
-    > À quel moment de la journée est-ce que Doriane est revenue ?
-    < Le soir.
-    > Doriane est partie. Que s'est-il passé ensuite ?
-    < Hadrien a posé le crayon sur l'étagère.
-- type: lend_for_a_day
   split: train
   layer: 3
+  tags: [scene:left_in_the_morning]
   text: |-
-    Huberte Bobet avait une fleur. Le matin, Silvia lui dit : « Donne-moi la fleur, s'il te plaît ». Alors Huberte la donna à Silvia. Maintenant, Silvia l'avait. Elle était contente. Le soir, Huberte lui dit : « Rends-moi la fleur ». Alors Silvia la rendit à Huberte. Huberte se réjouit.
-    > où se trouve la fleur
-    < C'est Huberte qui l'a.
-    > tu peux me dire pourquoi Silvia a rendu la fleur à Huberte
-    < Parce qu'Huberte a dit à Silvia : « Rends-moi la fleur ».
-    > tu peux me dire qui a dit à Huberte : « donne-moi la fleur, s'il te plaît »
-    < Silvia.
-    > à quel moment de la journée est-ce qu'Huberte a dit à Silvia : « rends-moi la fleur »
-    < Le soir.
+    — Rébecca, j'ai cherché la clé sur le lit, mais je ne l'ai pas trouvée !
+    — Nelly, je l'ai posée sur l'étagère.
+    > Rappelle-moi qui a cherché la clé sur le lit.
+    < Nelly Chollet.
+    > Tu sais qui a posé la clé sur l'étagère ?
+    < Rébecca Ryo.
+- type: lend_for_a_day
+  split: valid
+  layer: 3
+  tags: [scene:lend_for_a_day]
+  text: |-
+    Warren avait un livre. Le matin, Émilienne Herbin lui dit : « Donne-moi le livre, s'il te plaît ». C'est pour cela que Warren le donna à Émilienne. Elle se réjouit beaucoup. Le soir, Warren lui dit : « Rends-moi le livre ». C'est pour cela qu'Émilienne le rendit à Warren. Warren se réjouit.
+    > Où se trouve le livre ?
+    < C'est Warren qui l'a.
+    > Pour quelle raison est-ce qu'Émilienne a rendu le livre à Warren ?
+    < Parce que Warren a dit à Émilienne : « Rends-moi le livre ».
+    > Tu peux me dire qui a dit à Warren : « Donne-moi le livre, s'il te plaît » ?
+    < Émilienne.
+    > Peut-on dire que Warren avait le livre au début ?
+    < Oui.
+- type: let_cat_out
+  split: train
+  layer: 1
+  tags: [scene:let_cat_out]
+  text: |-
+    Cornélie Meinier était loin et avait un chat. Comme le chat voulait sortir, il miaula.
+    > pourquoi est-ce que le chat a miaulé
+    < Parce que le chat voulait sortir.
 - type: logic
   split: train
   layer: 2
@@ -1115,55 +1187,59 @@
     > Est-ce qu'Aimé chante dans un chœur ?
     < Non.
 - type: lying
-  split: train
+  split: valid
   layer: 2
+  tags: [scene:lying]
   text: |-
     — Jeannot, j'ai cherché la tasse sur la chaise. Mais je n'ai pas trouvé la tasse !
     — Audran, j'ai caché la tasse.
-    > Qui a caché la tasse ?
+    > Tu peux me dire qui a caché la tasse ?
     < Jeannot.
-    > Tu sais qui a cherché la tasse sur la chaise ?
+    > Rappelle-moi qui a cherché la tasse sur la chaise.
     < Audran Demas.
 - type: made_to_work
   split: train
   layer: 5
+  tags: [scene:made_to_work]
   text: |-
     Olivia comptait aller voir ses parents samedi. Vendredi, le patron lui dit : « Samedi, tu dois venir travailler ». Elle ne voulait pas travailler samedi. Elle avait promis à ses parents qu'elle viendrait. Alors elle dit au patron : « Non, samedi, je ne viendrai pas ». Le patron se fâcha contre elle. Samedi, elle alla voir ses parents.
-    > Rappelle-moi pourquoi Olivia a dit au patron : « Non, samedi, je ne viendrai pas ». Réponds en polonais, s'il te plaît.
+    > Pour quelle raison est-ce qu'Olivia a dit au patron : « Non, samedi, je ne viendrai pas » ? Réponds en polonais, s'il te plaît.
     < Bo Olivia już obiecała rodzicom, że przyjedzie.
     > Qui a dit à Olivia qu'il fallait venir travailler samedi ?
     < Szef.
-    > Est-il vrai que samedi, Olivia est allée travailler ?
+    > Dirais-tu que samedi, Olivia est allée travailler ?
     < Nie.
 - type: may_after_dinner
   split: train
   layer: 4
+  tags: [scene:may_after_dinner]
   text: |-
     > Écris une courte histoire sur un bonbon.
     < Papi avait un bonbon. Nelly Levecque lui demanda : « Est-ce que je peux manger le bonbon ? » Il dit : « Oui, mais d'abord, tu dînes ». Alors Nelly dîna. Ensuite papi donna le bonbon à Nelly. Elle était contente.
-    > Où est le bonbon maintenant ?
+    > Où est le bonbon ?
     < C'est Nelly qui l'a.
-    > Tu peux me dire pourquoi Nelly a dîné ?
+    > Pourquoi est-ce que Nelly a dîné ?
     < Parce que papi a dit : « Oui, mais d'abord, tu dînes ».
     > Qui a demandé le bonbon à papi ?
     < Nelly.
-    > Comment se sent Nelly maintenant ?
+    > Tu sais comment se sent Nelly ?
     < Contente.
     > Pourquoi ?
     < Parce que papi a donné le bonbon à Nelly.
 - type: may_kiss
   split: train
   layer: 4
+  tags: [scene:may_kiss]
   text: |-
     Enguerrand Gilberton et Fantine
     Gilberton était en rendez-vous avec Fantine. Il avait très envie d'embrasser Fantine et lui demanda : « Je peux t'embrasser ? » Elle sourit et dit : « Oui ». Alors Gilberton l'embrassa. Elle était contente.
-    > Rappelle-moi pourquoi Gilberton a embrassé Fantine.
+    > Pour quelle raison est-ce que Gilberton a embrassé Fantine ?
     < Parce que Fantine a souri et a dit : « Oui ».
     > Qui a demandé à Fantine la permission de l'embrasser ?
     < Gilberton.
     > Tu sais comment se sent Fantine ?
     < Contente.
-    > Peut-on dire que Gilberton a embrassé Fantine ?
+    > Est-il vrai que Gilberton a embrassé Fantine ?
     < Oui.
 - type: meaning
   split: train
@@ -1183,17 +1259,30 @@
     < Le livre.
     > Est-ce que le livre est plus lourd que le lit ?
     < Non.
+- type: melts_in_sun
+  split: train
+  layer: 4
+  tags: [scene:melts_in_sun]
+  text: |-
+    Fabienne Raclot avait une boule de neige. La boule de neige fondit et se changea en eau, parce que le soleil brillait. Papa dit à Fabienne : « La glace et la neige fondent quand il fait chaud ».
+    > Pourquoi est-ce que la boule de neige a fondu et s'est changée en eau ?
+    < Parce que le soleil brillait.
+    > Qui a dit à Fabienne que la glace et la neige fondent quand il fait chaud ?
+    < Papa.
+    > La boule de neige a fondu et s'est changée en eau. Que s'est-il passé ensuite ?
+    < Papa a dit à Fabienne : « La glace et la neige fondent quand il fait chaud ».
 - type: messenger
   split: train
   layer: 1
+  tags: [scene:messenger]
   text: |-
-    > Tu sais où est le livre ? Lis le texte et réponds à la question.
-    Federico Girard avait un livre. Minna ne savait pas où était le livre. Federico lui dit où était le livre. Elle dit à madame Tichadou où était le livre. Maintenant, madame Tichadou savait où était le livre.
+    > Federico Girard a dit à Minna où était le livre. Que s'est-il passé ensuite ? Lis l'histoire et réponds.
+    Minna ne savait pas où était un livre. Federico l'avait. Il dit à Minna où était le livre. Elle dit à madame Tichadou où était le livre. Maintenant, madame Tichadou savait où était le livre.
+    < Minna a dit à madame Tichadou où était le livre.
+    > Tu sais où est le livre ?
     < C'est Federico qui l'a.
-    > Tu sais qui a dit à Minna où était le livre ?
+    > Rappelle-moi qui a dit à Minna où était le livre.
     < Federico.
-    > Est-ce que madame Tichadou sait où est le livre ?
-    < Oui.
 - type: mind
   split: train
   layer: 3
@@ -1213,6 +1302,7 @@
 - type: morning
   split: train
   layer: 5
+  tags: [scene:morning]
   text: |-
     Le matin, Mustapha se réveilla. Il se lava le visage. Il se brossa les dents. Ensuite il s'habilla. Ensuite il mangea un œuf au petit-déjeuner.
     > Mustapha s'est habillé. Que s'est-il passé ensuite ?
@@ -1220,35 +1310,53 @@
 - type: morning_run
   split: train
   layer: 3
+  tags: [scene:morning_run]
   text: |-
     Alya décida d'aller courir au bord de la rivière chaque matin. Au début, se lever si tôt était très dur pour elle, donc elle arrêta de courir au bout d'une semaine. Courir ne devint jamais une habitude pour elle.
-    > pour quelle raison est-ce qu'Alya a arrêté de courir au bout d'une semaine
+    > pourquoi est-ce qu'Alya a arrêté de courir au bout d'une semaine
     < Parce qu'au début, se lever si tôt était très dur pour Alya.
     > est-ce qu'Alya a l'habitude de courir chaque matin
     < Non.
 - type: morning_told_back
   split: train
   layer: 5
+  tags: [scene:morning_told_back]
   text: |-
     Le matin, Léon se réveilla et se lava le visage. Il mangea un œuf au petit-déjeuner. Avant cela, il s'était habillé.
     > Léon s'est réveillé. Que s'est-il passé ensuite ?
     < Léon s'est lavé le visage.
+- type: moved_one_of_two
+  split: train
+  layer: 3
+  tags: [scene:moved_one_of_two]
+  text: |-
+    > Est-ce que le crayon est sous la table ? Lis le texte et réponds à la question.
+    Madeleine posa une tasse et un crayon sous la table. Peu après, elle sortit. Philibert posa le crayon dans un sac à dos. Madeleine pensa que le crayon était toujours sous la table.
+    < Non.
+    > Où se trouve la tasse ?
+    < Sous la table.
+    > Qui a posé la tasse et le crayon sous la table ?
+    < Madeleine.
+    > Qu'y a-t-il sous la table ?
+    < La tasse.
 - type: moved_resolved
   split: train
   layer: 3
+  tags: [scene:moved_resolved]
   text: |-
-    > Peut-on dire que la clé est dans la valise ? Lis l'histoire et réponds.
+    > Est-ce vrai que la clé est dans la valise ? Lis l'histoire et réponds.
     Fernande avait une clé et la posa dans une valise. Ensuite elle sortit. Charlélie Leveque posa la clé sous la table. Plus tard, Fernande revint et pensa que la clé était toujours dans la valise. Elle chercha la clé dans la valise. Pourtant, elle ne trouva pas la clé et fut surprise. Elle devint très triste. Monsieur Leveque lui dit où était la clé.
     < Non.
     > Pour quelle raison est-ce que Fernande n'a pas trouvé la clé ?
     < Parce que monsieur Leveque a posé la clé sous la table.
-    > Rappelle-moi qui a posé la clé dans la valise.
+    > Tu sais qui a posé la clé dans la valise ?
     < Fernande.
-    > Dirais-tu que la clé est sous la table ?
+    > Peut-on dire que la clé est sous la table ?
     < Oui.
 - type: moved_while_away
-  split: train
+  split: valid
   layer: 3
+  tags: [scene:moved_while_away]
   text: |-
     Antonine Giboulet avait une tasse.
     1. Antonine la posa dans une boîte.
@@ -1258,44 +1366,45 @@
     5. Antonine chercha la tasse dans la boîte. Pourtant, elle ne trouva pas la tasse et fut surprise. Où pouvait bien être la tasse ? Antonine devint très triste.
     > Tu peux me dire pourquoi Antonine a été surprise ?
     < Parce qu'Antonine a pensé que la tasse était toujours dans la boîte.
-    > Tu peux me dire qui a posé la tasse dans la boîte ?
+    > Rappelle-moi qui a posé la tasse dans la boîte.
     < Antonine.
-    > Comment se sent Antonine ?
+    > Dis-moi comment se sent Antonine.
     < Très triste.
     > Est-ce qu'Antonine avait la tasse au début ?
     < Oui.
 - type: name_cat
-  split: valid
+  split: train
   layer: 2
+  tags: [scene:name_cat]
   text: |-
-    Marion Archambaud avait un chat. Il n'avait pas encore de nom. Marion donna le nom de Pompon au chat. Elle appela le chat : « Pompon ! » C'est pour cela que le chat accourut vers elle. Elle se réjouit.
-    > rappelle-moi pourquoi le chat est accouru vers Marion
-    < Parce que Marion a appelé le chat : « Pompon ! »
-    > est-ce vari que le chat s'appelle pompon
-    < Oui.
-    > dis-moi comment se sent Marion
-    < Contente.
+    Aimée Devillers avait un chat. Il n'avait pas encore de nom. Madame Devillers donna le nom de Flocon au chat. Elle appela le chat : « Flocon ! » C'est pour cela que le chat accourut vers elle. Elle se réjouit beaucoup.
+    > Rappelle-moi pourquoi le chat est accouru vers madame Devillers.
+    < Parce que madame Devillers a appelé le chat : « Flocon ! »
+    > Est-ce que le chat s'appelle Caramel ?
+    < Non.
 - type: name_dog
   split: train
   layer: 2
+  tags: [scene:name_dog]
   text: |-
     Abraham avait un chien. Le chien n'avait pas encore de nom. Abraham donna le nom de Domino au chien. Abraham appela le chien : « Domino ! » C'est pourquoi le chien accourut vers lui. Abraham se réjouit beaucoup.
-    > Pour quelle raison est-ce que le chien est accouru vers Abraham ?
+    > Pourquoi est-ce que le chien est accouru vers Abraham ?
     < Parce qu'Abraham a appelé le chien : « Domino ! »
     > Comment s'appelle le chien ?
     < Domino.
     > Abraham a donné le nom de Domino au chien. Que s'est-il passé ensuite ?
     < Abraham a appelé le chien : « Domino ! »
-    > Que s'est-il passé ensuite ?
+    > Et ensuite ?
     < Le chien est accouru vers Abraham.
 - type: new_year
   split: train
   layer: 6
+  tags: [scene:new_year]
   text: |-
     C'était la Saint-Sylvestre. Tugdual Blet resta éveillé jusqu'à minuit, car il avait très envie de fêter le Nouvel An. À minuit, papi lui dit : « Bonne année ! » Tugdual répondit : « Bonne année, papi ! » Puis Tugdual se coucha.
-    > Rappelle-moi pourquoi Tugdual est resté éveillé jusqu'à minuit.
+    > Pourquoi est-ce que Tugdual est resté éveillé jusqu'à minuit ?
     < Parce que Tugdual avait très envie de fêter le Nouvel An.
-    > Rappelle-moi qui est resté éveillé jusqu'à minuit.
+    > Tu peux me dire qui est resté éveillé jusqu'à minuit ?
     < Tugdual.
 - type: numbers
   split: train
@@ -1310,71 +1419,76 @@
 - type: on_and_under
   split: train
   layer: 2
+  tags: [scene:on_and_under]
   text: |-
     Sous la chaise, il y avait une clé. Sur la chaise, il y avait une tasse.
     > Où est la clé maintenant ?
     < Sous la chaise.
-    > Où est la tasse maintenant ?
+    > Où se trouve la tasse ?
     < Sur la chaise.
     > Tu sais ce qu'il y a sur la chaise ?
     < La tasse.
 - type: overheard
-  split: valid
+  split: train
   layer: 1
+  tags: [scene:overheard]
   text: |-
-    Alexandrine Wilmot et Louna
-    Wilmot avait un livre. Alexandra était tout près. Louna ne savait pas où était le livre. Wilmot dit à Louna où était le livre. Alexandra entendit ce que dit Wilmot. Maintenant, Alexandra savait où était le livre.
-    > Tu sais où est le livre ?
-    < C'est Wilmot qui l'a.
-    > Tu sais qui a dit à Louna où était le livre ?
-    < Wilmot.
-    > Est-il vrai qu'Alexandra sait où est le livre ?
-    < Oui.
+    Alexandrine Wilmot était tout près. Louna avait un livre. Alexandra ne savait pas où était le livre. Louna dit à Alexandra où était le livre. Wilmot entendit ce que dit Louna. Maintenant, Wilmot savait où était le livre.
+    > Où se trouve le livre ?
+    < C'est Louna qui l'a.
+    > Qui a dit à Alexandra où était le livre ?
+    < Louna.
+    > Est-ce vrai que Wilmot ne sait pas où est le livre ?
+    < Non.
 - type: own_shop
   split: train
   layer: 7
+  tags: [scene:own_shop]
   text: |-
     Sheila était la propriétaire du magasin Tournesol et embaucha Jacques. Hakim Labille voulait acheter une prune et avait huit euros. C'est pourquoi il alla chez Tournesol. Il acheta la prune à Jacques pour un euro. Le soir, Jacques remit à Sheila l'argent que les clients avaient payé ce jour-là.
-    > Tu peux me dire pourquoi monsieur Labille est allé chez Tournesol ?
+    > Rappelle-moi pourquoi monsieur Labille est allé chez Tournesol.
     < Parce que monsieur Labille voulait acheter une prune.
-    > Rappelle-moi qui a embauché Jacques.
+    > Tu sais qui a embauché Jacques ?
     < Sheila.
-    > Combien d'euros a monsieur Labille maintenant ?
+    > Combien d'euros a monsieur Labille ?
     < Sept euros.
     > Monsieur Labille est allé chez Tournesol. Que s'est-il passé ensuite ?
     < Monsieur Labille a acheté la prune à Jacques pour un euro.
-    > Que s'est-il passé ensuite ?
+    > Et ensuite ?
     < Le soir, Jacques a remis à Sheila l'argent que les clients avaient payé ce jour-là.
 - type: pack_away
   split: train
   layer: 3
+  tags: [scene:pack_away]
   text: |-
     Reynald Moise avait un œuf. Sous la table, il y avait un sac. Reynald posa l'œuf dans le sac. Ensuite il posa le sac sous la chaise.
-    > Tu peux me dire où est l'œuf ?
+    > Où est l'œuf ?
     < Dans le sac sous la chaise.
-    > Qu'y a-t-il dans le sac ?
+    > Qu'est-ce qu'il y a dans le sac maintenant ?
     < L'œuf.
-    > Peut-on dire que le sac est sous la chaise ?
+    > Est-ce vrai que le sac est sous la chaise ?
     < Oui.
 - type: pass_on
   split: train
   layer: 2
+  tags: [scene:pass_on]
   text: |-
-    Lucia avait une poupée. Selma avait huit poupées. Elle donna sept poupées de plus à Lucia. Maintenant, Lucia avait huit poupées. Ensuite elle donna quatre poupées à Filomena.
-    > Kto dał Luci jeszcze siedem lalek?
-    < Selma.
-    > Powiedz, ile lalek ma teraz Selma.
+    Lucia avait huit poupées. Selma avait une poupée. Lucia lui donna sept poupées de plus. Maintenant, Selma avait huit poupées. Ensuite elle donna quatre poupées à Filomena.
+    > Przypomnij mi, kto dał Selmie jeszcze siedem lalek.
+    < Lucia.
+    > Ciekawe, ile lalek ma Lucia?
     < Jedną lalkę.
-    > Nie, chodziło mi o Lucię.
+    > Ile lalek ma Selma?
     < Cztery lalki.
     > Kto ma więcej lalek: Lucia czy Selma?
-    < Lucia.
+    < Selma.
 - type: peer_pressure
   split: train
   layer: 6
+  tags: [scene:peer_pressure]
   text: |-
     Régis était avec ses amis à un passage piéton et le feu était rouge. Ses amis traversèrent au rouge et lui crièrent : « Dépêche-toi ! Il n'y a pas de voiture ! » Il savait que traverser la rue au feu rouge est dangereux, mais il ne voulait pas que ses amis pensent qu'il avait peur. C'est pour cela qu'il traversa en courant au rouge, comme les autres. Une voiture freina brusquement juste devant lui. Il eut très peur et regretta de ne pas avoir attendu le feu vert.
-    > Rappelle-moi pourquoi Régis a traversé en courant au rouge, comme les autres.
+    > Pourquoi est-ce que Régis a traversé en courant au rouge, comme les autres ?
     < Parce que Régis ne voulait pas que ses amis pensent qu'il avait peur.
     > Est-ce que Régis a traversé en courant au rouge, comme les autres ?
     < Oui.
@@ -1392,25 +1506,28 @@
 - type: pick_trait
   split: train
   layer: 1
+  tags: [book:big, book:small, scene:pick_trait]
   text: |-
     Raphael avait deux livres, l'un grand et l'autre petit. Aïcha Charonnat lui dit : « Donne-moi le grand livre, s'il te plaît ». Alors il donna le grand livre à Aïcha. Elle se réjouit beaucoup.
-    > tu sais qui a dit à Raphael : « donne-moi le grand livre, s'il te plaît »
+    > tu peux me dire qui a dit à Raphael : « donne-moi le grand livre, s'il te plaît »
     < Aïcha.
     > qui a le livre le plus grand, Raphael ou Aïcha
     < Aïcha.
     > Aïcha a dit à Raphael : « donne-moi le grand livre, s'il te plaît ». que s'est-il ppassé ensuite
     < Raphael a donné le grand livre à Aïcha.
-    > est-il vrai que Raphael avait le grand livre au début
+    > est-ce vrai que Raphael avait le grand livre au début
     < Oui.
 - type: plant_grows
   split: train
   layer: 4
+  tags: [flower:blue, scene:plant_grows]
   text: |-
-    Léonce avait une graine et la planta dans la terre. Il l'arrosa, si bien que de la graine poussa une fleur rouge. Léonce était content.
-    > rappelle-moi pourquoi de la graine a poussé la fleur
-    < Parce que Léonce a arrosé la graine.
-    > de quelle couleur est la fleur
-    < Rouge.
+    Eda Palluel et la graine
+    Eda avait une graine et la planta dans la terre. Elle l'arrosa, alors de la graine poussa une fleur bleue. Eda se réjouit beaucoup.
+    > Pour quelle raison est-ce que de la graine a poussé la fleur ?
+    < Parce qu'Eda a arrosé la graine.
+    > De quelle couleur est la fleur ?
+    < Bleue.
 - type: predict
   split: train
   layer: 2
@@ -1445,22 +1562,24 @@
     > Quel est le nom de famille de Maryam ?
     < Novel.
 - type: puddle_freezes
-  split: valid
+  split: train
   layer: 4
+  tags: [scene:puddle_freezes]
   text: |-
     Près de la maison, il y avait une flaque. La nuit, il fit très froid. Alors la flaque gela. Le lendemain matin, Rahma vit de la glace sur la flaque. Papi lui dit : « L'eau se change en glace quand il fait froid ».
-    > Rappelle-moi pourquoi la flaque a gelé.
+    > Tu sais pourquoi la flaque a gelé ?
     < Parce que la nuit, il fit très froid.
-    > Tu sais qui a vu de la glace sur la flaque ?
+    > Tu peux me dire qui a vu de la glace sur la flaque ?
     < Rahma.
 - type: put_and_take
   split: train
   layer: 3
+  tags: [scene:put_and_take]
   text: |-
     Brandon had an egg that Sergio wanted. Brandon left it at home and went away. Sergio took the egg.
-    > Où est l'œuf maintenant ?
+    > Tu sais où est l'œuf ?
     < C'est Sergio qui l'a.
-    > Tu sais qui a laissé l'œuf à la maison ?
+    > Tu peux me dire qui a laissé l'œuf à la maison ?
     < Brandon.
     > Brandon a laissé l'œuf à la maison. Que s'est-il passé ensuite ?
     < Brandon est parti.
@@ -1469,24 +1588,24 @@
     > Est-ce que Brandon avait l'œuf au début ?
     < Oui.
 - type: put_on_warm
-  split: train
+  split: valid
   layer: 3
+  tags: [scene:put_on_warm]
   text: |-
     Gustave Dalmasso avait froid. Il avait une veste, donc il la mit. Maintenant, il n'avait plus froid.
-    > Où se trouve la veste ?
+    > Tu peux me dire où est la veste ?
     < C'est Gustave qui l'a.
-    > Tu sais pourquoi Gustave a mis la veste ?
+    > Rappelle-moi pourquoi Gustave a mis la veste.
     < Parce que Gustave avait froid.
-    > Est-il vrai que Gustave n'a plus froid ?
-    < Oui.
 - type: quarrel_make_up
   split: train
   layer: 2
+  tags: [scene:quarrel_make_up]
   text: |-
     Olivia vivait avec Noé. Le soir, elle rentra à la maison très tard et ne le prévint pas. Noé se fâcha contre elle. Puis Olivia se disputa avec lui. Le lendemain matin, elle lui dit : « Pardonne-moi. J'aurais dû te prévenir ». Pourtant, Noé ne lui pardonna pas et était toujours fâché contre elle.
-    > Przypomnij mi, dlaczego Noe rozzłościł się na Olivię.
+    > Noe rozzłościł się na Olivię. Dlaczego?
     < Bo Olivia wróciła do domu bardzo późno i nie zadzwoniła do Noego.
-    > Przypomnij mi, kto wrócił do domu bardzo późno i nie zadzwonił do Noego.
+    > Kto wrócił do domu bardzo późno i nie zadzwonił do Noego?
     < Olivia.
     > Czy Noe gniewa się na Olivię?
     < Tak.
@@ -1495,11 +1614,12 @@
 - type: rain_home
   split: train
   layer: 3
+  tags: [scene:rain_home]
   text: |-
     Il pleuvait. Dalila avait une balle. Elle voulait aller se promener. Maman lui dit : « Il pleut, on ne peut pas sortir ». C'est pourquoi Dalila joua à la maison avec la balle.
-    > où se trouve la balle
+    > tu sais où est la balle
     < C'est Dalila qui l'a.
-    > tu sais pourquoi Dalila a joué à la maison avec la balle
+    > pourquoi est-ce que Dalila a joué à la maison avec la balle
     < Parce que maman a dit à Dalila : « Il pleut, on ne peut pas sortir ».
     > qui a dit à Dalila qu'on ne pouvait pas sortir
     < Maman.
@@ -1508,47 +1628,47 @@
 - type: reach_by_chair
   split: train
   layer: 3
+  tags: [scene:reach_by_chair]
   text: |-
-    > comment se sent Alice maintenant ? lis le texte et réponds à la question
+    > comment se sent Alice ? lis le texte et réponds à la question
     Tout en haut, il y avait un livre. Alice voulait attraper le livre. Elle sauta, mais elle n'atteignit pas le livre et était triste. Ensuite elle apporta une boîte. Elle monta sur la boîte. Maintenant, elle atteignait le livre qu'elle voulait tant lire. Elle le prit et était contente.
     < Contente.
-    > tu peux me dirre où est le livre
+    > où est le livre maintenannt
     < C'est Alice qui l'a.
-    > tu sais pourquoi Alice n'a pas atteint le livre
+    > pourquoi est-ce qu'Alice n'a pas atteint le livre
     < Parce que le livre était tout en haut.
 - type: refusal
   split: train
   layer: 2
+  tags: [scene:refusal]
   text: |-
-    Wilhelm był daleko. Gloria miała jedzenie. Wilhelm był głodny. Gloria też była głodna. Wilhelm poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Gloria nie dała mu jedzenia. Wilhelm się rozczarował.
-    > Où est la nourriture maintenant ?
-    < C'est Gloria qui l'a.
-    > Pour quelle raison est-ce que Gloria n'a pas donné la nourriture à Wilhelm ?
-    < Parce que Gloria avait faim aussi.
-    > Peut-on dire que Wilhelm n'a plus faim ?
+    Sara miała jedzenie. Igor był daleko i był głodny. Sara też była głodna. Igor poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Sara nie dała mu jedzenia. Igor się rozczarował.
+    > Où est la nourriture ?
+    < C'est Sara qui l'a.
+    > Pourquoi est-ce que Sara n'a pas donné la nourriture à Igor ?
+    < Parce que Sara avait faim aussi.
+    > Est-ce vrai qu'Igor n'a plus faim ?
     < Non.
-    > Tu sais comment se sent Wilhelm ?
+    > Dis-moi comment se sent Igor.
     < Déçu.
-    > Et pourquoi ?
-    < Parce que Gloria n'a pas donné la nourriture à Wilhelm.
 - type: refusal_drink
   split: train
   layer: 3
+  tags: [scene:refusal_drink]
   text: |-
-    Yvan Enjalbert était loin. Romy avait un verre d'eau. Yvan avait soif. Romy avait soif aussi. Yvan s'approcha d'elle. Il lui demanda le verre d'eau, mais Romy ne le donna pas à Yvan. Yvan fut déçu.
-    > Où se trouve le verre d'eau ?
-    < C'est Romy qui l'a.
-    > Pour quelle raison est-ce que Romy n'a pas donné le verre d'eau à Yvan ?
-    < Parce que Romy avait soif aussi.
-    > Peut-on dire qu'Yvan n'a plus soif ?
+    Baptistine Enjalbert avait un verre d'eau. Edern était loin et avait soif. Baptistine avait soif aussi. Edern s'approcha d'elle et lui dit : « Donne-moi le verre d'eau, s'il te plaît ». Cependant, Baptistine ne le donna pas à Edern. Edern fut déçu.
+    > Est-il vrai qu'Edern n'a plus soif ?
     < Non.
-    > Comment se sent Yvan maintenant ?
+    > Comment se sent Edern ?
     < Déçu.
-    > Pourquoi ?
-    < Parce que Romy n'a pas donné le verre d'eau à Yvan.
+    > Pourquoi est-ce qu'Edern se sent mal ?
+    < Parce que Baptistine n'a pas donné le verre d'eau à Edern.
+    > Edern a dit à Baptistine : « Donne-moi le verre d'eau, s'il te plaît ». Que s'est-il passé ensuite ?
+    < Baptistine n'a pas donné le verre d'eau à Edern.
 - type: refused_then_asked_other
   split: train
   layer: 3
+  tags: [scene:refused_then_asked_other]
   text: |-
     Sylvie Babonneau était loin. Lydia avait de la nourriture. Sylvie avait faim. Lydia avait faim aussi.
     1. Sylvie s'approcha d'elle.
@@ -1556,13 +1676,13 @@
     3. Lydia ne la donna pas à Sylvie. Sylvie devint triste. Brandon avait du pain.
     4. Sylvie dit à Brandon : « Donne-moi le pain, s'il te plaît ».
     5. Brandon le donna à Sylvie. Elle se réjouit beaucoup.
-    > Où est la nourriture ?
+    > Où est la nourriture maintenant ?
     < C'est Lydia qui l'a.
-    > Pour quelle raison est-ce que Lydia n'a pas donné la nourriture à Sylvie ?
+    > Tu sais pourquoi Lydia n'a pas donné la nourriture à Sylvie ?
     < Parce que Lydia avait faim aussi.
-    > Rappelle-moi qui s'est approché de Lydia.
+    > Qui s'est approché de Lydia ?
     < Sylvie.
-    > Est-il vrai que Sylvie n'a plus faim ?
+    > Peut-on dire que Sylvie n'a plus faim ?
     < Non.
 - type: relation
   split: train
@@ -1579,98 +1699,97 @@
 - type: repair_thing
   split: train
   layer: 6
+  tags: [scene:repair_thing]
   text: |-
-    Sylvaine Gallais travaillait à l'atelier Minute. Céline avait un téléphone.
-    1. Un jour, le téléphone se cassa.
-    2. Céline le porta chez Minute.
-    3. Gallais le répara.
-    4. Céline la paya pour la réparation.
-    5. Gallais rendit le téléphone à Céline.
+    Sylvaine Gallais avait un téléphone. Céline travaillait à l'atelier Minute. Un jour, le téléphone se cassa, si bien que Gallais le porta chez Minute. Céline le répara. Gallais la paya pour la réparation. Céline rendit le téléphone à Gallais.
     > Où se trouve le téléphone ?
-    < C'est Céline qui l'a.
-    > Tu sais pourquoi Céline a porté le téléphone chez Minute ?
+    < C'est Gallais qui l'a.
+    > Pour quelle raison est-ce que Gallais a porté le téléphone chez Minute ?
     < Parce qu'un jour, le téléphone s'est cassé.
-    > Qui a porté le téléphone chez Minute ?
-    < Céline.
+    > Tu peux me dire qui a porté le téléphone chez Minute ?
+    < Gallais.
     > Est-ce que Gallais avait le téléphone au début ?
-    < Non.
+    < Oui.
 - type: return_favour
   split: train
   layer: 4
+  tags: [scene:return_favour]
   text: |-
-    Le mois dernier, Mathys aida Sylvia Midon à déménager. Samedi, il lui demanda de l'aide pour peindre la clôture. Elle était très fatiguée après une longue semaine et voulait se reposer. Alors elle dit non et resta à la maison. Mathys peignit la clôture tout seul jusqu'au soir. Il se sentit blessé : après tout, il avait aidé Sylvia à déménager.
-    > Pour quelle raison est-ce que Sylvia a dit non et est restée à la maison ?
+    Le mois dernier, Mathys aida Sylvia Midon à déménager. Il vivait à côté de chez elle. Samedi, il lui demanda de l'aide pour peindre la clôture. Elle était très fatiguée après une longue semaine et voulait se reposer. Alors elle dit non et resta à la maison. Mathys peignit la clôture tout seul jusqu'au soir. Il se sentit blessé : après tout, il avait aidé Sylvia à déménager.
+    > Tu sais pourquoi Sylvia a dit non et est restée à la maison ?
     < Parce que Sylvia était très fatiguée après une longue semaine et voulait se reposer.
     > Qui a demandé à Sylvia de l'aide pour peindre la clôture ?
     < Mathys.
-    > Est-ce vrai que Sylvia est allé aidere Mathys à peindre la clôture ?
+    > Est-il vrai que Sylvia est allé aidere Mathys à peindre la clôture ?
     < Non.
-    > Samedi, Mathys a demandé à Sylvia de l'aide pour peindre la clôture. Que s'est-il passé ensuite ?
-    < Sylvia a dit non et est restée à la maison.
 - type: return_thing
   split: train
   layer: 3
+  tags: [scene:return_thing]
   text: |-
     Bernadette hatte eine Blume. Bernadette war freundlich. Lisette sagte zu ihr: „Gib mir bitte die Blume.“ Daher gab Bernadette Lisette die Blume. Lisette freute sich sehr. Später sagte Bernadette zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Lisette Bernadette die Blume zurück. Bernadette war froh.
-    > Où se trouve la fleur ?
+    > Tu peux me dire où est la fleur ?
     < C'est Bernadette qui l'a.
-    > Tu sais pourquoi Bernadette a donné la fleur à Lisette ?
+    > Pour quelle raison est-ce que Bernadette a donné la fleur à Lisette ?
     < Parce que Bernadette était gentille.
-    > Qui a dit à Bernadette : « Donne-moi la fleur, s'il te plaît » ?
+    > Tu peux me dire qui a dit à Bernadette : « Donne-moi la fleur, s'il te plaît » ?
     < Lisette.
     > Est-ce que Bernadette avait la fleur au début ?
     < Oui.
 - type: reveillon
   split: train
   layer: 7
+  tags: [scene:reveillon]
   text: |-
-    Iris Fofana et la balle
-    C'était le 24 décembre, la veille de Noël. Le soir, Iris réveillonna avec ses parents et mit ses chaussures au pied du sapin. Elle se coucha. Le lendemain matin, elle trouva une balle près de ses chaussures. C'était un cadeau du père Noël, qui était passé pendant la nuit. Iris se réjouit beaucoup.
-    > Où est la balle ?
-    < C'est Iris qui l'a.
-    > À quel moment de la journée est-ce qu'Iris a réveillonné avec ses parents ?
+    C'était le 24 décembre, la veille de Noël. Le soir, Wissem Prion réveillonna avec ses parents et mit ses chaussures au pied du sapin. Il se coucha. Le lendemain matin, il trouva une balle près de ses chaussures. C'était un cadeau du père Noël, qui était passé pendant la nuit. Wissem se réjouit.
+    > Où est la balle maintenant ?
+    < C'est Wissem qui l'a.
+    > À quel moment de la journée est-ce que Wissem a réveillonné avec ses parents ?
     < Le soir.
-    > À quel moment de la journée est-ce qu'Iris a trouvé la balle près de ses chaussures ?
+    > À quel moment de la journée est-ce que Wissem a trouvé la balle près de ses chaussures ?
     < Le lendemain matin.
 - type: ride_to_grandparent
-  split: valid
+  split: train
   layer: 4
+  tags: [scene:ride_to_grandparent]
   text: |-
-    Papi avait une carotte. Milan était loin. Le conducteur conduisit Milan chez papi. Milan remercia le conducteur. Papi donna la carotte à Milan. Milan se réjouit.
-    > où se trouve la carotte
+    Milan et la carotte
+    Milan était loin. Papi avait une carotte. Le conducteur conduisit Milan chez papi. Milan remercia le conducteur. Papi donna la carotte à Milan. Milan se réjouit.
+    > tu sais où est la carotte
     < C'est Milan qui l'a.
-    > tu peux me dire qui a conduit Milan chez papi
+    > qui a conduit Milan chez papi
     < Le conducteur.
-    > comment se sent Milan
+    > comment se sent Milan maintenant
     < Content.
-    > et pourquoi
+    > pourquoi
     < Parce que papi a donné la carotte à Milan.
-    > Milan a remercié le conducteur. que s'est-il passé ensuite
-    < Papi a donné la carotte à Milan.
+    > le conducteur a conduit Milan chez papi. que s'est-il passé ensuite
+    < Milan a remercié le conducteur.
 - type: rivalry
   split: train
   layer: 1
+  tags: [scene:rivalry]
   text: |-
-    Le livre
-    Fernande Corbet avait un livre qu'Audric avait très envie d'avoir. Erwann voulait aussi le livre. Audric dit à Corbet : « Donne-moi le livre, s'il te plaît ». C'est pourquoi Corbet le donna à Audric. Audric était content. Ensuite Erwann demanda le livre à Audric. Mais Audric ne le donna pas à Erwann. Erwann fut déçu.
-    > Où est le livre maintenant ?
-    < C'est Audric qui l'a.
-    > Tu sais qui a dit à Corbet : « Donne-moi le livre, s'il te plaît » ?
-    < Audric.
+    Grégory Corbet avait très envie d'avoir un livre. Angéline l'avait. Erwann voulait aussi le livre. Corbet demanda le livre à Angéline. C'est pourquoi Angéline le donna à Corbet. Corbet était content. Ensuite Erwann dit à Corbet : « Donne-moi le livre, s'il te plaît ». Mais Corbet ne le donna pas à Erwann. Erwann fut déçu.
+    > Rappelle-moi qui a demandé le livre à Angéline.
+    < Corbet.
+    > Comment se sent Erwann ?
+    < Déçu.
     > Pourquoi est-ce qu'Erwann se sent mal ?
-    < Parce qu'Audric n'a pas donné le livre à Erwann.
-    > Est-ce vrai qu'Audric avait le livre au début ?
+    < Parce que Corbet n'a pas donné le livre à Erwann.
+    > Peut-on dire que Corbet avait le livre au début ?
     < Non.
 - type: room
   split: train
   layer: 3
+  tags: [scene:room]
   text: |-
     Sous le lit, il y avait un sac. Dans le sac, il y avait une clé. Sous la table, il y avait un crayon.
-    > Tu sais où est la clé ?
+    > Où est la clé maintenant ?
     < Dans le sac sous le lit.
-    > Et le sac ?
+    > Non, je voulais dire le sac.
     < Sous le lit.
-    > Tu sais ce qu'il y a sous le lit ?
+    > Qu'est-ce qu'il y a sous le lit maintenant ?
     < Le sac.
     > Est-il vrai que le crayon est sous le lit ?
     < Non.
@@ -1686,13 +1805,14 @@
 - type: see_doctor
   split: train
   layer: 4
+  tags: [scene:see_doctor]
   text: |-
     Comme Milan Philippeau tomba malade, papa emmena Milan chez la médecin. Elle regarda dans la bouche de Milan. Elle donna un comprimé à Milan. Milan le prit. Bientôt, il guérit.
-    > Rappelle-moi pourquoi papa a emmené Milan chez la médecin.
+    > Pour quelle raison est-ce que papa a emmené Milan chez la médecin ?
     < Parce que Milan tomba malade.
     > Rappelle-moi qui a emmené Milan chez la médecin.
     < Papa.
-    > Dirais-tu que Milan n'est plus malade ?
+    > Peut-on dire que Milan n'est plus malade ?
     < Oui.
 - type: sequence
   split: train
@@ -1819,25 +1939,27 @@
 - type: share
   split: train
   layer: 1
+  tags: [scene:share]
   text: |-
     Maxence et Rony
     Maxence avait deux livres. Il donna un livre à Rony. Maintenant, Maxence avait un livre.
     > qui a donné un livre à Rony
     < Maxence.
-    > tu sais combien de livres a Maxence
+    > tu peux compter combien de livres a Maxence
     < Un livre.
-    > non, je voulais dire Rony
+    > et Rony
     < Un livre.
     > qui a le plus de livres, Maxence ou Rony
     < La même quantité.
 - type: share_by_kind
   split: train
   layer: 4
+  tags: [scene:share_by_kind]
   text: |-
     Cosette Moulinier avait une prune et un concombre. Antonia Sayer lui demanda le légume. C'est pourquoi Cosette le donna à Sayer. Sayer se réjouit beaucoup. Aminata Schwab dit à Cosette : « Donne-moi le fruit, s'il te plaît ». C'est pour cela que Cosette donna le fruit à Aminata. Maintenant, Aminata avait le fruit et se réjouit.
-    > Tu peux me dire où est la prune ?
+    > Où se trouve la prune ?
     < C'est Aminata qui l'a.
-    > Tu sais qui a demandé le légume à Cosette ?
+    > Qui a demandé le légume à Cosette ?
     < Sayer.
     > Est-il vrai que Cosette avait la prune au début ?
     < Oui.
@@ -1846,73 +1968,76 @@
 - type: share_half
   split: train
   layer: 1
+  tags: [scene:share_half]
   text: |-
     Rodolphe Flandin et Rosario
     Flandin avait deux livres. Il donna la moitié de ses livres à Rosario.
-    > tu peux me dire qui a donné la moitié de ses livres à Rosario
+    > tu sais qui a donné la moitié de ses livres à Rosario
     < Flandin.
     > combien de livres a Flandin
     < Un livre.
-    > et Rosario
+    > non, je voulais dire Rosario
     < Un livre.
     > qui a le plus de livres, Flandin ou Rosario
     < La même quantité.
 - type: share_then_eat
   split: train
   layer: 3
+  tags: [scene:share_then_eat]
   text: |-
-    Glenn et Priscille Surin
-    Glenn avait six œufs. Il donna cinq œufs à Priscille. Puis elle mangea un œuf.
-    > Qui a donné cinq œufs à Priscille ?
-    < Glenn.
-    > Combien d'œufs a Glenn maintenant ?
-    < Un œuf.
-    > Et Priscille ?
-    < Quatre œufs.
-    > Qui a le plus d'œufs, Glenn ou Priscille ?
-    < Priscille.
+    > Qui a le plus de bonbons, Clément ou Lydie Champenois ? Lis le texte et réponds à la question.
+    Clément avait sept bonbons. Il donna cinq bonbons à Lydie. Puis elle mangea un bonbon.
+    < Lydie.
+    > Tu peux me dire qui a donné cinq bonbons à Lydie ?
+    < Clément.
+    > Tu sais combien de bonbons a Clément ?
+    < Deux bonbons.
+    > Combien de bonbons a Lydie ?
+    < Quatre bonbons.
 - type: siblings_share
   split: train
   layer: 5
+  tags: [scene:siblings_share]
   text: |-
     Ursula et Lucia Bachelier
     Ursula est la sœur de Lucia. Papi donna huit pommes à Lucia. Lucia donna la moitié de ses pommes à Ursula.
-    > Tu peux me dire qui a donné la moitié de ses pommes à Ursula ?
+    > Tu sais qui a donné la moitié de ses pommes à Ursula ?
     < Lucia.
     > Qui est la sœur de Lucia ?
     < Ursula.
     > Combien de pommes a Lucia maintenant ?
     < Quatre pommes.
-    > Non, je voulais dire Ursula.
+    > Et Ursula ?
     < Quatre pommes.
     > Qui a le plus de pommes, Ursula ou Lucia ?
     < La même quantité.
 - type: sort_by_kind
   split: train
   layer: 4
+  tags: [scene:sort_by_kind]
   text: |-
     Constantin Pivet avait une balle et une prune. Il posa le fruit sur le lit. Ensuite il posa le jouet dans un panier.
     > Où est la balle maintenant ?
     < Dans le panier.
     > Est-ce que la balle est une sorte de nourriture ?
     < Non.
-    > Est-ce que la balle est une sorte de jouet ?
-    < Oui.
-    > Qu'est-ce qu'il y a dans le panier maintenant ?
+    > Est-ce vrai que la prune est une sorte de jouet ?
+    < Non.
+    > Tu sais ce qu'il y a dans le panier ?
     < La balle.
 - type: sort_colors
   split: train
   layer: 2
+  tags: [key:black, key:yellow, scene:sort_colors]
   text: |-
-    Maximin avait deux livres, l'un rouge et l'autre noir. Il posa le livre rouge sur une boîte. Puis il posa le livre noir dans un sac.
-    > tu sais où est le livre rouge
-    < Sur la boîte.
-    > tu peux me dire où est le livre noir
+    Pacôme Veyre
+    Pacôme avait deux clés, l'une jaune et l'autre noire. Il posa la clé jaune dans un sac. Ensuite il posa la clé noire sous le lit.
+    > Où est la clé jaune ?
     < Dans le sac.
-    > qu'y a-t-il dans le sac
-    < Le livre noir.
-    > est-ce que le livre noir est dans la boîte
-    < Non.
+    > Non, je voulais dire la clé noire.
+    < Sous le lit.
+    > Qu'y a-t-il sous le lit ?
+    < La clé noire.
 - type: spelling
   split: train
   layer: 3
@@ -1932,22 +2057,50 @@
     < Écrire la lettre, mettre la lettre dans l'enveloppe, écrire l'adresse sur l'enveloppe et coller un timbre sur l'enveloppe.
     > Peut-on d'abord mettre la lettre dans l'enveloppe et ensuite écrire la lettre ?
     < Non.
+- type: structured
+  split: train
+  layer: 6
+  tags: [from:md_headings, kind:extreme, kind:filter, kind:lookup, schema:shelves, structured:read]
+  text: |-
+    Données :
+    ```
+    ## 1
+    - Livres: 4
+    - Tasses: 3
+    ## 2
+    - Livres: 10
+    - Tasses: 2
+    ## 3
+    - Livres: 16
+    - Tasses: 7
+    ## 4
+    - Livres: 8
+    - Tasses: 10
+    ```
+    > Qu'y a-t-il dans la colonne « Livres » pour « 1 » ?
+    < 4.
+    > Quelle étagère a le plus de livres ?
+    < L'étagère 3 : 16.
+    > Quelles lignes ont un nombre supérieur à 7 dans la colonne « Tasses » ?
+    < 4.
 - type: summer_drink
   split: train
   layer: 4
+  tags: [scene:summer_drink]
   text: |-
     C'était l'été. Le soleil brillait. Dehors, il faisait très chaud. Maman avait un verre de lait. Corinne Faugeroux joua dehors un bon moment. C'est pour cela qu'elle avait soif. Elle dit à maman : « J'ai tellement soif que je pourrais boire toute une rivière ! » C'était une exagération : en fait, elle avait juste très soif. Puis maman donna le verre de lait à Corinne. Maintenant, Corinne l'avait et était contente. Elle but le verre de lait. Maintenant, elle n'avait plus soif.
     > Résume l'histoire en une phrase.
     < Maman donna le verre de lait à Corinne, et Corinne le but.
-    > Pourquoi est-ce que Corinne avait soif ?
+    > Rappelle-moi pourquoi Corinne avait soif.
     < Parce que Corinne a joué dehors un bon moment.
     > Qui a joué dehors un bon moment ?
     < Corinne.
-    > Est-ce vrai que Corinne n'a plus soif ?
+    > Peut-on dire que Corinne n'a plus soif ?
     < Oui.
 - type: swap_colors
   split: probe
   layer: 2
+  tags: [cup:red, cup:yellow, scene:swap_colors]
   text: |-
     Au début :
     | Qui | Quoi |
@@ -1955,9 +2108,9 @@
     | Francisca Lozano | Tasse jaune |
     | monsieur Spindler | Tasse rouge |
     Lozano lui demanda la tasse rouge. Alors il donna la tasse rouge à Lozano. Maintenant, elle avait la tasse rouge et se réjouit. Monsieur Spindler lui dit : « Donne-moi la tasse jaune, s'il te plaît ». C'est pourquoi elle donna la tasse jaune à monsieur Spindler. Maintenant, il avait la tasse jaune et se réjouit beaucoup.
-    > qui a demandé la tasse rouge à monsieur Spindler
+    > tu sais qui a demandé la tasse rouge à monsieur Spindler
     < Lozano.
-    > tu sais comment se sent monsieur Spindler
+    > dis-moi comment se sent monsieur Spindler
     < Très content.
     > qu'est-ce que monsieur Spindler a comme tasse
     < La jaune.
@@ -1966,15 +2119,16 @@
 - type: swim_sign
   split: train
   layer: 4
+  tags: [scene:swim_sign]
   text: |-
     Il faisait très chaud et Morgane Philipot alla à la rivière.
     1. Au bord de l'eau, Philipot vit un panneau : « Baignade interdite ». Elle mourait d'envie de se baigner.
     2. Philipot n'obéit pas au panneau et entra dans l'eau.
     3. Le courant l'éloigna de la rive.
     4. Philipot regagna la rive à grand-peine et eut peur. Alors, elle comprit la raison du panneau.
-    > rappelle-moi pourquoi Philipot n'a pas obéi au panneau et est entrée danss l'eau
+    > tu sais pourquoi Philipot n'a pas obéi au panneau et est entrée danss l'eau
     < Parce que Philipot mourait d'envie de se baigner.
-    > peut-on dire que Philipot est partie vers une autre plage où la baignade était autorisée
+    > dirais-tu que Philipot est partie vers une autre plage où la baignade était autorisée
     < Non.
 - type: symbolic
   split: train
@@ -1983,118 +2137,151 @@
     > Résous : Dans ))(()()()), une parenthèse est fausse. Donne son numéro de position.
     < 1.
 - type: take_and_hide
-  split: train
+  split: valid
   layer: 2
+  tags: [scene:take_and_hide]
   text: |-
-    > raconnte une histoire sur un téléphone
-    < Près de Joanna, il y avait un téléphone que Maximin voulait avoir. Joanna le prit et le cacha, donc Maximin ne le vit pas. Maximin ne savait pas où était le téléphone et le chercha un bon moment. Il le trouva enfin. Maintenant, Maximin savait où était le téléphone. Il se réjouit.
-    > rappelle-moi pourquoi Maximin n'a pas vu le téléphone
-    < Parce que Joanna a caché le téléphone.
-    > tu peux me dire qui a pris le téléphone
-    < Joanna.
-    > comment se sent Maximin
+    Bertin et le téléphone
+    Bertin voulait un téléphone. Près de Cassandra, il y avait le téléphone. Cassandra le prit et le cacha, alors Bertin ne le vit pas. Bertin ne savait pas où était le téléphone et le chercha un bon moment. Il le trouva enfin. Maintenant, Bertin savait où était le téléphone. Il se réjouit.
+    > tu peux me dire pourquoi Bertin n'a pas vu le téléphone
+    < Parce que Cassandra a caché le téléphone.
+    > qui a pris le téléphone
+    < Cassandra.
+    > comment se sent Bertin maintenant
     < Content.
-    > pourquoi est-ce que Maximin se snet bien
-    < Parce que Maximin a trouvé le téléphone.
+    > puorquoi
+    < Parce que Bertin a trouvé le téléphone.
 - type: talk
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Lorie Chaves donna un livre à Cécilia Josset. Alors Cécilia était contente.
-    > Tu sais comment se sent Cécilia ?
+    > Comment se sent Cécilia ?
     < Contente.
-    > Pourquoi ?
+    > Et pourquoi ?
     < Parce que Lorie a donné un livre à Cécilia.
     > Est-ce que Lorie a donné le livre à Cécilia ?
     < Oui.
 - type: tidy_rule
   split: train
   layer: 3
+  tags: [scene:tidy_rule]
   text: |-
-    Amand avait une balle et une poupée. Maman lui dit : « Il faut ranger ses jouets ». C'est pourquoi il posa la balle dans une boîte. Ensuite il posa la poupée dans la boîte.
-    > Tu peux me dire où est la balle ?
+    Maman était à la maison avec Amand. Il avait une balle et une poupée. Maman lui dit : « Il faut ranger ses jouets ». C'est pourquoi il posa la balle dans une boîte. Ensuite il posa la poupée dans la boîte.
+    > Où est la balle maintenant ?
     < Dans la boîte.
-    > Où est la poupée maintenant ?
+    > Où se trouve la poupée ?
     < Dans la boîte.
-    > Pourquoi est-ce qu'Amand a posé la balle dans la boîte ?
+    > Tu peux me dire pourquoi Amand a posé la balle dans la boîte ?
     < Parce que maman a dit à Amand : « Il faut ranger ses jouets ».
     > Qui a dit à Amand qu'il fallait ranger ses jouets ?
     < Maman.
 - type: tidy_up
   split: train
   layer: 3
+  tags: [scene:tidy_up]
   text: |-
     Près de Sabine Ratto, il y avait de la nourriture. Sous la chaise, il y avait une boîte. Sabine prit la nourriture. Ensuite elle posa la nourriture dans la boîte. Ensuite elle posa la boîte sur l'étagère.
-    > Où se trouve la nourriture ?
+    > Où est la nourriture ?
     < Dans la boîte sur l'étagère.
-    > Est-ce vrai que la boîte est sur l'étagère ?
+    > Est-il vrai que la boîte est sur l'étagère ?
     < Oui.
 - type: tidy_up_told_back
   split: train
   layer: 3
+  tags: [scene:tidy_up_told_back]
   text: |-
     Lorenzo et le livre
     Près de Lorenzo, il y avait un livre. Sous la table, il y avait une boîte. Lorenzo prit le livre et posa la boîte sur l'étagère. Avant cela, il avait posé le livre dans la boîte.
-    > Où se trouve le livre ?
+    > Où est le livre maintenant ?
     < Dans la boîte sur l'étagère.
-    > Tu sais où est la boîte ?
+    > Où est la boîte maintenant ?
     < Sur l'étagère.
-    > Tu sais ce qu'il y a sur l'étagère ?
+    > Qu'est-ce qu'il y a sur l'étagère maintenant ?
     < La boîte.
     > Est-ce que la boîte est sur la table ?
     < Non.
 - type: tired_evening
   split: train
   layer: 4
+  tags: [scene:tired_evening]
   text: |-
     Wieczorem Leon zjadł jabłko na kolację i długo biegał, i dlatego się zmęczył.
-    > Tu peux me dire pourquoi Léon s'est fatigué ?
+    > Rappelle-moi pourquoi Léon s'est fatigué.
     < Parce que Léon a couru un bon moment.
     > Dirais-tu que Léon n'est plus fatigué ?
     < Non.
+- type: tired_morning
+  split: train
+  layer: 5
+  tags: [scene:tired_morning]
+  text: |-
+    > Raconte-moi n'importe quelle histoire.
+    < Le matin, Samira Boisclair mangea une pomme au petit-déjeuner et courut un bon moment, c'est pourquoi elle se fatigua.
+    > Tu sais pourquoi Samira s'est fatiguée ?
+    < Parce que Samira a couru un bon moment.
+    > Est-ce que Samira est fatiguée ?
+    < Oui.
 - type: tired_sleep
   split: train
   layer: 2
+  tags: [scene:tired_sleep]
   text: |-
     Le soir, Madeleine Sartori courut un bon moment. Alors elle se fatigua. Ensuite elle se coucha. Elle dormit longtemps. Le lendemain matin, elle se réveilla. Maintenant, elle n'était plus fatiguée.
-    > pour quelle raison est-ce que Madeleine s'est fatiguée
+    > tu sais pourquoi Madeleine s'est fatiguée
     < Parce que Madeleine a couru un bon moment.
-    > dirais-tu que Madeleine n'est plus fatiguée
-    < Oui.
     > à quel moment de la journée est-ce que Madeleine a couru un bon moment
     < Le soir.
-    > à quel moment de la juornée est-ce que Madeleine s'est réveillée
+    > à quel moment de la journée est-ce que Madeleine s'est réveillée
     < Le lendemain matin.
+- type: took_one_of_two
+  split: train
+  layer: 3
+  tags: [scene:took_one_of_two]
+  text: |-
+    Alya Gendreau laissa un livre et une tasse à la maison. Bientôt, elle sortit. Elle pensa que la tasse était toujours à la maison. Camille prit le livre et partit.
+    > Où est le livre ?
+    < C'est Camille qui l'a.
+    > Rappelle-moi qui a laissé le livre et la tasse à la maison.
+    < Madame Gendreau.
+    > Est-ce que la tasse est à la maison ?
+    < Oui.
+    > Madame Gendreau est sortie. Que s'est-il passé ensuite ?
+    < Camille a pris le livre.
 - type: toys_in_all
   split: train
   layer: 3
+  tags: [scene:toys_in_all]
   text: |-
     Sophia avait une balle et quatre poupées. Elle trouva quatre poupées de plus.
-    > combien de poupées a Sophia maintenant
+    > tu sais combien de poupées a Sophia
     < Huit poupées.
-    > tu peux compter combien de jouets a Sophia
+    > combien de jouets a Sophia
     < Neuf jouets.
 - type: trade
   split: train
   layer: 5
+  tags: [book:red, scene:trade]
   text: |-
     Sofiane avait un livre rouge. Alexia avait de la nourriture. Alexia était gentille. Sofiane était gentil. Alexia lui demanda le livre. Alors Sofiane le donna à Alexia. Maintenant, Alexia l'avait et était contente. Sofiane lui dit : « Donne-moi la nourriture, s'il te plaît ». C'est pour cela qu'Alexia la donna à Sofiane. Il se réjouit beaucoup. C'était un échange équitable.
-    > Où est le livre ?
+    > Tu peux me dire où est le livre ?
     < C'est Alexia qui l'a.
-    > Pour quelle raison est-ce que Sofiane a donné le livre à Alexia ?
+    > Tu sais pourquoi Sofiane a donné le livre à Alexia ?
     < Parce que Sofiane était gentil.
-    > Tu sais qui a demandé le livre à Sofiane ?
+    > Rappelle-moi qui a demandé le livre à Sofiane.
     < Alexia.
-    > Est-ce vrai qu'Alexia avait le livre au début ?
+    > Dirais-tu qu'Alexia avait le livre au début ?
     < Non.
 - type: traits_apart
   split: train
   layer: 2
+  tags: [book:big, book:small, scene:traits_apart]
   text: |-
     Sous le lit, il y avait un petit livre. Sur une boîte, il y avait un grand livre.
-    > tu sais où est le petit livre
+    > où est le petit livre
     < Sous le lit.
-    > qu'est-ce qu'il y a sous le lit maintenant
+    > tu sais ce qu'il y a sous le lit
     < Le petit livre.
     > est-ce que le grand livre est sur la boîte
     < Oui.
@@ -2112,6 +2299,7 @@
 - type: translate
   split: train
   layer: 2
+  tags: [scene:hidden_before]
   text: |-
     > Traduis-le en allemand.
     Denis avait un téléphone. Albert le chercha un bon moment. Avant cela, Denis l'avait caché, c'est pourquoi Albert ne le vit pas et ne savait pas où était le téléphone, mais il le trouva. Maintenant, Albert savait où était le téléphone. Il poussa un soupir de soulagement.
@@ -2121,25 +2309,27 @@
 - type: truth_after_lie
   split: train
   layer: 3
+  tags: [scene:truth_after_lie]
   text: |-
-    Adélina avait du pain. Marek était tout près et avait très envie d'avoir le pain. Il ne le vit pas, car Adélina le cacha. Marek ne savait pas où était le pain. Adélina lui mentit : « Le pain est sur l'étagère ». Marek le chercha sur l'étagère, et pourtant il ne le trouva pas. Il fut surpris et était triste. Cette fois, Adélina fut honnête et lui dit où était vraiment le pain. Maintenant, Marek savait où était le pain et accusa Adélina d'avoir menti.
-    > Tu sais pourquoi Marek a été surpris ? Réponds en ukrainien, s'il te plaît.
-    < Бо Аделіна збрехала Марекові, що хліб на полиці.
-    > Tu peux me dire qui a caché le pain ?
-    < Аделіна.
-    > Est-ce vrai que Marek ne sait pas où est le pain ?
-    < Ні.
-    > Est-ce que le pain est sur l'étagère ?
-    < Ні.
+    > Tu sais pourquoi Théodule Jouffroy n'a pas vu l'œuf ? Lis l'histoire et réponds.
+    Théodule voulait un œuf. Gustave Nault l'avait. Théodule était tout près et ne vit pas l'œuf, car Gustave le cacha. Théodule ne savait pas où était l'œuf. Gustave lui mentit : « L'œuf est sur l'étagère ». Théodule le chercha sur l'étagère, mais il ne le trouva pas et fut très surpris. Il devint triste. Cette fois, Gustave fut honnête et lui dit où était vraiment l'œuf. Théodule accusa Gustave d'avoir menti.
+    < Parce que Gustave a caché l'œuf.
+    > Rappelle-moi qui a caché l'œuf.
+    < Gustave.
+    > Est-ce vrai que Théodule ne sait pas où est l'œuf ?
+    < Non.
+    > Peut-on dire que l'œuf est sur l'étagère ?
+    < Non.
 - type: two_gifts
   split: train
   layer: 2
+  tags: [scene:two_gifts]
   text: |-
     Mélinda Lessard et Angéline
     Mélinda avait dix téléphones. Elle donna cinq téléphones à Angéline. Puis Mélinda donna un téléphone à madame Aldebert.
     > Tu peux me dire qui a donné cinq téléphones à Angéline ?
     < Mélinda.
-    > Combien de téléphones a Mélinda ?
+    > Combien de téléphones a Mélinda maintenant ?
     < Quatre téléphones.
     > Et Angéline ?
     < Cinq téléphones.
@@ -2148,31 +2338,31 @@
 - type: two_gifts_then_eat
   split: train
   layer: 3
+  tags: [scene:two_gifts_then_eat]
   text: |-
-    Fanny avait quatre bonbons. Elle donna un bonbon à Tylia. Ensuite Fanny donna un bonbon à Soizic. Ensuite Fanny mangea un bonbon.
-    > Tu sais qui a donné un bonbon à Tylia ?
-    < Fanny.
-    > Tu sais combien de bonbons a Fanny ?
+    > tu peux compter combien de bonbons a Arthur Moulliet ? lis l'histoire et réponds
+    Arthur avait cinq bonbons. Il donna deux bonbons à monsieur Rimbaud. Puis Arthur donna un bonbon à Samantha. Ensuite il mangea un bonbon.
     < Un bonbon.
-    > Et Tylia ?
-    < Un bonbon.
-    > Qui a le plus de bonbons, Fanny ou Tylia ?
-    < La même quantité.
+    > tu peux me dire qui a donné deux bonbons à monsieur Rimbaud
+    < Arthur.
+    > cobien de bonbons a monsieur Rimbaud maintenant
+    < Deux bonbons.
+    > qui a le plus de bonbons, Arthur ou monsieur Rimbaud
+    < Monsieur Rimbaud.
 - type: two_into_one
   split: train
   layer: 2
+  tags: [scene:two_into_one]
   text: |-
-    > À quel moment de la journée est-ce qu'Ulrich Vitale a pris la clé ? Lis l'histoire et réponds.
-    Près de Vitale, il y avait une clé. Près de lui, il y avait un téléphone. Le matin, il prit la clé et la posa sous le lit. Le soir, il prit le téléphone. Il posa le téléphone sous le lit.
-    < Le matin.
-    > Tu sais où est la clé ?
-    < Sous le lit.
-    > Non, je voulais dire le téléphone.
-    < Sous le lit.
-    > À quel moment de la journée est-ce que Vitale a pris le téléphone ?
+    Près d'Alfred Reveillaud, il y avait un livre. Près d'Alfred, il y avait une clé. Le matin, il prit le livre. Il le posa dans un sac. Le soir, il prit la clé et la posa dans le sac.
+    > où est le livre maintenant
+    < Dans le sac.
+    > où est la clé maintenant
+    < Dans le sac.
+    > à quel moment de la journée est-ce qu'Alfred a pris la clé
     < Le soir.
-    > Qu'est-ce qui s'est passé d'abord : Vitale a posé le téléphone sous le lit ou a posé la clé sous le lit ?
-    < Vitale a posé la clé sous le lit.
+    > qu'est-ce qui s'est passé d'abord : Alfred a posé le livre dans le sac ou a posé la clé das le sac
+    < Alfred a posé le livre dans le sac.
 - type: unknown
   split: train
   layer: 0
@@ -2182,6 +2372,7 @@
 - type: vegetables_in_all
   split: train
   layer: 4
+  tags: [scene:vegetables_in_all]
   text: |-
     Au début :
     | Qui | Quoi |
@@ -2189,20 +2380,21 @@
     | Calista | Trois carottes |
     | Calista | Six concombres |
     Calista mangea cinq concombres.
-    > Combien de concombres a Calista maintenant ?
+    > Tu sais combien de concombres a Calista ?
     < Un concombre.
-    > Tu peux compter combien de légumes a Calista ?
+    > Combien de légumes a Calista ?
     < Quatre légumes.
 - type: visit_grandparent
   split: train
   layer: 4
+  tags: [scene:visit_grandparent]
   text: |-
     Mamie avait une carotte. Céleste s'approcha d'elle. Mamie donna la carotte à Céleste. Céleste se réjouit. Elle remercia mamie.
-    > Où se trouve la carotte ? Réponds en espagnol, s'il te plaît.
+    > Tu peux me dire où est la carotte ? Réponds en espagnol, s'il te plaît.
     < La tiene Celeste.
-    > Qui s'est approché de mamie ?
+    > Rappelle-moi qui s'est approché de mamie.
     < Celeste.
-    > Comment se sent Céleste ?
+    > Comment se sent Céleste maintenant ?
     < Contenta.
     > Et pourquoi ?
     < Porque la abuela le dio la zanahoria a Celeste.
@@ -2215,6 +2407,7 @@
 - type: wake_child
   split: train
   layer: 5
+  tags: [scene:wake_child]
   text: |-
     Le matin, maman réveilla Vinciane. Vinciane se lava le visage. Ensuite elle s'habilla et prit le petit-déjeuner.
     > Résume l'histoire en une phrase.
@@ -2224,48 +2417,49 @@
 - type: walk_dog
   split: train
   layer: 2
+  tags: [scene:walk_dog]
   text: |-
     > Le chien a aboyé. Que s'est-il passé ensuite ? Lis le texte et réponds à la question.
     Gwenaëlle avait un chien. Il voulait sortir se promener, si bien qu'il aboya. Gwenaëlle sortit le chien pour la promenade. Il fut content.
     < Gwenaëlle a sorti le chien pour la promenade.
-    > Tu peux me dire pourquoi le chien a aboyé ?
+    > Tu sais pourquoi le chien a aboyé ?
     < Parce que le chien voulait sortir se promener.
 - type: wash_before_eating
   split: train
   layer: 3
+  tags: [scene:wash_before_eating]
   text: |-
     Odilon avait faim. Il avait un œuf.
     1. Odilon dit : « J'ai tellement faim que je pourrais manger un bœuf ! » C'était une exagération : en fait, il avait juste très faim.
     2. Odilon se lava les mains.
     3. Odilon mangea l'œuf.
-    > Dirais-tu qu'Odilon n'a plus faim ?
+    > Est-il vrai qu'Odilon n'a plus faim ?
     < Oui.
 - type: wash_rule
   split: train
   layer: 4
+  tags: [scene:wash_rule]
   text: |-
     > qui a dit à Youri qu'avant de manger, il fallait se laver les mains ? lis le texte et réponds à la question
     Youri avait faim. Il avait un concombre. Papa lui dit : « Avant de manger, il faut se laver les mains ». Alors Youri se lava les mains et mangea le concombre. Maintenant, il n'avait plus faim.
     < Papa.
-    > tu sais pourquoi Youri s'est lavé les mains
+    > pour quelle raison est-ce que Youri s'est lavé les mains
     < Parce que papa a dit à Youri : « Avant de manger, il faut se laver les mains ».
-    > est-ce vrai que Youri a faim
-    < Non.
 - type: whole_day
   split: train
   layer: 5
+  tags: [scene:whole_day]
   text: |-
     Le matin, Nacer Glize se réveilla et s'habilla. Puis il mangea un œuf au petit-déjeuner. Le soir, il dîna et se lava le visage. Puis il se coucha.
     > À quel moment de la journée est-ce que Nacer s'est réveillé ?
     < Le matin.
-    > À quel moment de la journée est-ce que Nacer a dîné ?
-    < Le soir.
 - type: winter_hat
   split: train
   layer: 5
+  tags: [scene:winter_hat]
   text: |-
     C'était l'hiver. Dehors, il faisait froid. Christian avait une veste. Il voulait aller se promener. Mamie lui dit : « Il fait froid dehors, couvre-toi bien ». C'est pour cela qu'il mit la veste et sortit se promener.
-    > Tu peux me dire où est la veste ? Réponds en polonais.
+    > Où est la veste maintenant ? Réponds en polonais.
     < U Christiana.
     > Pourquoi est-ce que Christian a mis la veste ?
     < Bo babcia powiedziała Christianowi: „Na dworze jest zimno, ubierz się ciepło”.
@@ -2274,17 +2468,20 @@
 - type: witness
   split: train
   layer: 1
+  tags: [scene:witness]
   text: |-
-    > Pour quelle raison est-ce que madame Guillen n'a pas vu le livre ? Lis l'histoire et réponds.
-    Nabila Chanliau avait un livre. Elie Tourrette était tout près. Madame Guillen avait très envie de lire le livre. Nabila le cacha, c'est pourquoi madame Guillen ne le vit pas et ne savait pas où était le livre. Tourrette dit à madame Guillen où était le livre.
+    > Raconte-moi n'importe quelle histoire.
+    < Madame Guillen avait très envie de lire un livre. Nabila Chanliau l'avait. Elie Tourrette était tout près. Nabila cacha le livre, c'est pourquoi madame Guillen ne le vit pas. Madame Guillen ne savait pas où était le livre. Tourrette dit à madame Guillen où était le livre.
+    > Tu sais pourquoi madame Guillen n'a pas vu le livre ?
     < Parce que Nabila a caché le livre.
     > Qui a caché le livre ?
     < Nabila.
-    > Est-il vrai que madame Guillen ne sait pas où est le livre ?
-    < Non.
+    > Nabila a caché le livre. Que s'est-il passé ensuite ?
+    < Tourrette a dit à madame Guillen où était le livre.
 - type: words
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     > Un seul passager est descendu à cet arrêt. [« une personne », « grand », « vrai », « très peu »] Quelle expression convient le mieux ?
     < Une personne.

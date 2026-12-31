@@ -15,6 +15,11 @@ input:not([type=checkbox],[type=radio]), select, button { font: inherit; font-si
 button { background: #174e87; border-color: #174e87; color: white; padding-inline: 1rem; cursor: pointer; }
 button:hover { background: #123862; }
 pre, .text { overflow-wrap: anywhere; background: #f3f6f9; }
+/* record text keeps its lines: a wide line scrolls, it never wraps, so
+   tables, boards and drawings keep their columns */
+.text { white-space: pre; overflow-x: auto; tab-size: 8; overflow-wrap: normal; }
+.text.wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
+.grid > * { min-width: 0; }
 .muted { color: #586a7d; }
 .refs, .actions, .pager { display: flex; gap: .4rem 1rem; align-items: baseline; flex-wrap: wrap; }
 .refs { margin: 0 0 1rem; font-size: .88rem; color: #60738a; }
@@ -80,13 +85,14 @@ pre, .text { overflow-wrap: anywhere; background: #f3f6f9; }
 .note summary { color: #224e79; font-weight: 600; }
 .prose { max-width: 85ch; }
 .prose img { max-width: 100%; }
-.prompt { white-space: pre-wrap; }
+.prompt { white-space: pre-wrap; margin: .5rem 0 1rem; }
+.turn > .text, .prompt > .text { margin: .3rem 0; }
 .run-pair { width: 100%; margin-bottom: .35rem; }
 .filters label, .columns > * { min-width: 0; }
 .run-pair select { width: 100%; display: block; margin-top: .35rem; }
 #pairs .turn { margin: 0; min-width: 0; white-space: normal; background: #f3f6f9; }
 #pairs .assistant { background: #eef9f5; }
-#pairs .turn > span { white-space: pre-wrap; }
+#pairs .turn > div { white-space: pre-wrap; }
 #lesson textarea { border: 1px solid #aebed0; border-radius: .4rem; padding: .8rem; box-sizing: border-box;
   width: 100%; resize: vertical; font: .85rem/1.5 ui-monospace, Consolas, monospace; color: #183e6b; background: #f6f9fc; }
 #lesson input { width: 6rem; }

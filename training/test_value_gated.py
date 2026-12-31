@@ -6,18 +6,19 @@ import tomllib
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 from transformers import Qwen3ForCausalLM
 
 from training import common
 from training.model import build, export, load_model, prepare, sizes
-from training.train import optimizer_of
+from training.train import chat_phase, optimizer_of
 from training.value_gated import ValueGatedForCausalLM
 
 
 def recipe(size="4xs"):
-    path = common.HERE / "configs" / f"qwen3-{size}.toml"
+    path = common.HERE / "configs" / f"{size}.toml"
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
@@ -87,9 +88,47 @@ class ValueGatedTests(unittest.TestCase):
                 self.assertTrue(all(b.mix.item() == .5 for b in net.model.layers[1:]))
                 self.assertTrue(all(torch.count_nonzero(b.gate) == 0 for b in net.model.layers))
                 native = d * (vocab + 1) + n * (4 * d * d + 3 * d * f + 2 * d + 2 * m["head_dim"])
-                self.assertTrue(0 <= native - sizes(net)["total"] < 24 * d)
+                old = build(dict(cfg, model=dict(m, arch_version="2.1")), vocab, 0, 7)
+                old_count = sizes(old)["total"]
+                self.assertTrue(0 <= native - old_count < 24 * d)
+                self.assertTrue(0 <= old_count - sizes(net)["total"] < 24 * net.config.hidden_size)
+                self.assertEqual(net.config.num_attention_heads, m["heads"] + 1)
+                self.assertEqual(net.config.ffn_widths, [b.block.down.in_features for b in net.model.layers])
+                del old
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
+
+    def test_measured_vg3_shapes(self):
+        for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
+                                         ("l", 576, 9, 36_309_896)):
+            net = build(recipe(size + "-c-e10"), 8192, 0, 0)
+            self.assertEqual((net.config.hidden_size, len(net.model.layers), sizes(net)["total"]),
+                             (width, depth, count))
+            del net
+
+    def test_late_chat_average_uses_live_updates_and_only_changes_final_weights(self):
+        cfg = recipe()
+        t = dict(cfg["train"], batch=2, log_every=5)
+        for enabled in (False, True):
+            model = build(cfg, 97, 0, 1)
+            opt = optimizer_of(model, t)
+            trace = []
+            opt.register_step_post_hook(lambda *_: trace.append(model.lm_head.weight.detach().clone()))
+            batches = [(IDS, IDS[:, 1:], 1.)] * 5
+            with tempfile.TemporaryDirectory() as tmp, patch("training.train.chat_batches", return_value=batches):
+                steps, _ = chat_phase(model, opt, [], None, 0, 5, 0, 5, t, lambda _: 0.001,
+                                      Path(tmp) / "metrics.jsonl", 0, 0, 0, ema=enabled)
+            self.assertEqual(steps, 5)
+            if not enabled:
+                reference = trace
+                torch.testing.assert_close(model.lm_head.weight, trace[-1], rtol=0, atol=0)
+            else:
+                torch.testing.assert_close(trace, reference, rtol=0, atol=0)
+                expected = trace[1].clone()
+                for current in trace[2:]:
+                    expected.lerp_(current, 0.01)
+                torch.testing.assert_close(model.lm_head.weight, expected, rtol=0, atol=0)
+                self.assertIs(model.lm_head.weight, model.model.embed_tokens.weight)
 
     def test_optimizer_resume_and_trainable_gates(self):
         cfg = recipe()
@@ -115,6 +154,7 @@ class ValueGatedTests(unittest.TestCase):
     @torch.no_grad()
     def test_missing_activation_is_the_original_swiglu(self):
         cfg = recipe()
+        cfg["model"]["arch_version"] = "2.1"
         current = build(cfg, 97, 0, 11).eval()
         cfg["model"]["arch_version"] = 1
         old = build(cfg, 97, 0, 11).eval()

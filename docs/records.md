@@ -1119,15 +1119,15 @@ per language:
 
 ```text
 > Добрий день! Що ти вмієш?
-< Добрий день! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Що тебе цікавить?
-> Що таке жолобок?
-< Довге вузьке заглиблене місце в поверхні.
-> Зараз пів на четверту. Котра година була годину тому?
-< Пів на третю.
-> Яка пора року в грудні?
-< Зима.
-> Бувай!
-< Бувай!
+< Добрий день! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Про що хочеш запитати?
+> Зараз пів на десяту. Котра година була вісімнадцять годин тому?
+< Пів на четверту.
+> скільки 8 · (9 + 5)
+< 9 + 5 = 14, 8 · 14 = 112. Отже, 112.
+> назви столицю японії
+< Токіо.
+> До зустрічі!
+< До зустрічі!
 ```
 
 Half end, before the closer, with a question about the chat itself
@@ -1143,15 +1143,15 @@ The wordings are the grammar's `conversation` section, the same number
 of each kind in every language (`WORDINGS`):
 
 ```text
-> Який місяць іде перед вереснем?
-< Серпень.
-> Що означає «важко»?
-< Важким способом.
+> На якому континенті лежить Софія?
+< В Європі.
+> Що означає слово «усміхатися»?
+< Чийсь рот рухається одним способом, і люди можуть бачити, що ця людина відчуває щось добре.
 > А що я спитав перед цим?
-< Перед цим ти спитав: «Який місяць іде перед вереснем?»
+< Перед цим ти спитав: «На якому континенті лежить Софія?»
 
-> чому квітка росте
-< Бо квітка жива, а все живе росте.
+> Що можеш розповісти про випадковості?
+< Щось стається, і ніхто не зробив нічого, бо хотів, щоб це сталося. Люди не могли знати раніше, що це станеться.
 > Сьогодні понеділок. Який день буде завтра?
 < Вівторок.
 > Скільки запитань я поставив?
@@ -1163,10 +1163,10 @@ of each kind in every language (`WORDINGS`):
 < In Europe.
 > Today is Tuesday. What day will it be in seventeen days?
 < Friday.
-> What is meant by “descent”?
-< It is what happens when someone or something descends.
+> Someone moves a door or something like it. After this, nothing can move into a place or out of it. Name the word that means this.
+< To close.
 > What did you say?
-< I said: “It is what happens when someone or something descends.”
+< I said: “To close.”
 > Bye!
 < Bye!
 ```
@@ -1174,7 +1174,7 @@ of each kind in every language (`WORDINGS`):
 Longer chats keep a thread (lever L4). Three in ten have a topic more,
 up to four. Where a text of people's facts has two topics or more after
 it, half go back to it at the end, a fact of that text asked again by
-name: «А чи живе Реувен біля моря?». And some chats whose `known` topic
+name: «А чи тримає пан Яцинич собаку?». And some chats whose `known` topic
 names two capitals (three in ten of them) ask which came first or last,
 «Яку столицю ти назвав першою?» — «Ліму.». A chat's text is a story of
 the scenarios four times in ten — of twenty scenarios: things and
@@ -1184,37 +1184,41 @@ topics or more come after it, most ask one of its questions again at the
 end, in the question's first wording, and not with the story:
 
 ```text
-Андрей П'ятецький мав вісім огірків. Дав Федорі три огірки. Потім дав Арні три огірки.
-> Хто ж дав Федорі три огірки?
-< Андрей.
-> Скажи, скільки огірків тепер в Андрея.
-< Два огірки.
-> Можеш сказати, скільки огірків у Федори?
-< Три огірки.
-> Розкажи, що таке дрібниця.
-< Щось не важливе, про що люди мало думають.
-> Скільки годин від одинадцятої до дев'ятої?
-< Десять годин.
-> А у кого більше огірків: в Андрея чи у Федори?
-< У Федори.
-> Гаразд.
-< Гаразд. Питай, якщо щось треба.
+Феодора Оссолінська мала шість чашок. Дала Мордехаєві Запотоцькому п'ять чашок. Мордехай потім віддав їй дві чашки.
+> Хто ж дав Мордехаєві п'ять чашок?
+< Феодора.
+> Скільки чашок у Феодори?
+< Три чашки.
+> У кого більше чашок: у Феодори чи в Мордехая?
+< Порівну.
+> Скільки буде 96 + 38?
+< 6 + 8 = 14, 90 + 30 = 120, 120 + 14 = 134. У результаті 134.
+> Що можеш розповісти про сумки?
+< Річ одного виду. Люди кладуть речі всередину неї. Коли хтось рухається з нею, речі всередині неї рухаються із цією людиною.
+> А скільки чашок у Мордехая?
+< Три чашки.
+> Дякую!
+< Будь ласка!
 ```
 
 A chat's text of people's facts:
 
 ```text
-Реувен Габрук живе недалеко від моря. Джой не читає щодня.
-> Де живе Джой?
-< Невідомо, де живе Джой.
-> що тобі відомо про стріли
-< Тонкий довгий шматок дерева, гострий з одного боку. Люди стріляють нею у тварин або в людей.
-> Зараз пів на шосту. Котра година буде через вісімнадцять годин?
-< Пів на дванадцяту.
-> А чи живе Реувен біля моря?
-< Так.
-> До зустрічі!
-< До зустрічі!
+Каленик не встає рано. Роберто Яцинич не має собаки.
+> Чи живе Каленик біля моря?
+< Невідомо.
+> Яка пора року в серпні?
+< Літо.
+> Що тобі відомо про ворогів?
+< Хтось, хто хоче робити погані речі комусь іншому. Можливо, вони б'ються на війні.
+> Зараз пів на п'яту. Котра година була дві години тому?
+< Пів на третю.
+> А чи тримає пан Яцинич собаку?
+< Ні.
+> А що я щойно спитав?
+< Ти щойно спитав: «А чи тримає пан Яцинич собаку?»
+> До побачення!
+< До побачення!
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
@@ -1277,9 +1281,9 @@ text, on a line of its own, or after it:
 ```
 
 ```text
-Antonio had four candies. He ate three candies. Now he had one candy.
+A flower was up high. Fidel wanted it, but he could not reach it. He was sad.
 > Translate that into Polish.
-< Antonio miał cztery cukierki. Zjadł trzy cukierki. Teraz miał jeden cukierek.
+< Kwiat był wysoko. Fidel go chciał, ale nie mógł dosięgnąć. Zasmucił się.
 ```
 
 Half the translated texts are then asked one of the scene's questions
@@ -1288,8 +1292,8 @@ text was in, as above. A third shape asks of one question or answer of
 the scene in quotes, which is translated and not answered:
 
 ```text
-> Переклади «Because the key was up high.» українською.
-< Бо ключ був високо.
+> Переклади «Because Monika could not reach the key.» українською.
+< Бо Моніка не могла дістати ключа.
 ```
 
 Each language names the others in its grammar's `translate:
@@ -1314,8 +1318,8 @@ is never translated nor asked in two languages, and the card's word is
 not asked across languages.
 
 ```text
-> Explain the Spanish word “enlace”.
-< Link. Something that connects two things.
+> Explain the Spanish word “tubería”.
+< Pipe. A long tube of one kind.
 ```
 
 ```text
@@ -3289,6 +3293,280 @@ question again: the day moved by the note's word, the season by the
 half the text gives, the one option the world pairs with the third
 term, what the shared feature decides, and what the things seen say.
 
+## Structured
+
+`structured` (`nsm/core/structured/`) teaches data written in twelve
+formats: a Markdown table, bullets, a numbered list and headings, CSV,
+TSV, JSON, YAML, `key: value` lines, aligned plain text, an HTML table
+and an HTML list ([the proposal](proposals/formats.md)). A record draws
+a small world, rows of facts the corpus already says (names, cities,
+things, colours, days, prices), writes it in a format and one of its
+styles, and asks of it. Every answer is computed from the rows, and
+`nsm.validate` parses the text with readers of its own
+(`nsm/structured_read.py`) and answers again.
+
+The schemas, their columns and the formats are data in
+`nsm/core/structured/schemas.yaml`; each language's words are its
+`structured.yaml`. JSON and YAML keys are always the English
+identifiers (`name`, `age`), half of CSV and TSV too, and the human
+formats name the columns in the record's language. A yes-no is `true`
+or `false` in JSON, YAML, CSV and TSV and «так» or «ні» elsewhere.
+
+The `read` family asks two to four questions of one table: a cell, a
+count, the rows that meet a condition, a sum, the most or the least, a
+yes-no about a cell. A question is one people ask of that column
+(«Скільки стільців у кімнаті «передпокій»?», «Хто наймолодший?») or one
+that names the column as the data does («Де в стовпці «chairs»
+найбільше значення?»). The data may come after a lead or without one, bare or in a
+fence, and the first question before it or after:
+
+```text
+Ось дані:
+room,chairs
+спальня,8
+ванна,4
+кухня,5
+передпокій,2
+дитяча,0
+> Скільки стільців у кімнаті «передпокій»?
+< 2.
+> Скільки тут записів?
+< П'ять.
+> Де в стовпці «chairs» найбільше значення?
+< Спальня: 8.
+```
+
+```text
+Here is the data:
+room,chairs
+bedroom,8
+bathroom,4
+kitchen,5
+hall,2
+nursery,0
+> How many chairs are there in the hall?
+< 2.
+> How many records are there?
+< Five.
+> Where is the highest value in the “chairs” column?
+< Bedroom: 8.
+```
+
+A sum shows its steps:
+
+```text
+| Кличка | Тварина | Вік |
+|:---|:---|---:|
+| Жучок | кіт | 12 |
+| Рябко | кіт | 1 |
+| Димок | пес | 3 |
+| Вусик | кіт | 15 |
+> Яка тварина найстарша?
+< Вусик, 15.
+> Що за тварина Димок?
+< Пес.
+> Правда, що в рядку «Димок» у стовпці «Вік» стоїть «3»?
+< Так.
+> Яка сума чисел у стовпці «Вік»?
+< 31: 12 + 1 + 3 + 15 = 31.
+```
+
+```text
+Here is the data:
+## Sunrise
+- Members: 19
+## Clear Spring
+- Members: 25
+## Blue River
+- Members: 34
+> How many members do all the choirs have together?
+< 78: 19 + 25 + 34 = 78.
+> How many members does the Sunrise choir have?
+< 19.
+```
+
+One read record in thirteen tells its rows as text instead (§2.3 of the
+proposal): people, in the sentences the `people` records say a work and
+an age with, and where they live. It asks only what people ask of them,
+never of a column the text has not:
+
+```text
+Азар живе в Празі. Лаврентій живе в Токіо. Святополк живе в Празі. Натан живе в Празі.
+> Чи живе Натан у Токіо?
+< Ні.
+> У якому місті живе Лаврентій?
+< У Токіо.
+> Скільки людей живе в Токіо?
+< Одна людина: Лаврентій.
+```
+
+A yes-no is yes about half the time, a filter's rows are not the first
+row more often than chance, and no column's looked-up cell is one value
+in most records (`nsm.test_structured`). One record in ten shows what
+probe holds out: the schemas `plants` and `trips`, seven to nine rows
+and six columns, a task in a format train never shows it in (a sum in
+an HTML table, a filter in YAML, a count under headings), or the
+held-out names; train shows none of these.
+
+The `transform` family changes a table and answers with the changed
+table in the same format, as a fenced block: rows sorted by a column (a
+word by the language's alphabet, `words.alphabet`), the keys of JSON
+and YAML sorted, a Markdown table or aligned text padded so its columns
+line up, a column added (a price times a count, or a value the
+sentences before the data give), one or two columns removed, a column
+renamed, some columns kept in a given order, the rows a value or a
+number finds kept. A request may chain two of them:
+
+````text
+```csv
+Гравець;Ігри;Бали;Перемога
+Макар;3;15;false
+Радослава;8;16;true
+Ольга;9;12;true
+```
+> Залиш тільки стовпці «Гравець», «Бали» і «Ігри». Перейменуй стовпець «Бали» на «Очки».
+< ```csv
+Гравець;Очки;Ігри
+Макар;15;3
+Радослава;16;8
+Ольга;12;9
+```
+````
+
+````text
+Shelf  Books  Empty
+1      18     no
+2      1      no
+3      5      no
+4      8      no
+5      14     no
+> Align the columns with spaces, numbers to the right.
+< ```text
+Shelf  Books  Empty
+    1     18  no
+    2      1  no
+    3      5  no
+    4      8  no
+    5     14  no
+```
+````
+
+The validator (`nsm.structured_change`) reads the input and the answer,
+finds the request among every one the language makes of that table, one
+or two in a row, applies it with code of its own and compares names and
+rows in order. Where the format has a renderer there (a Markdown table,
+aligned text, JSON, CSV, TSV), the answer must also be written exactly
+in the input's style, or in the aligned style it was asked for.
+
+The `convert` family writes the same rows in another format, any of the
+twelve into any other that holds the table's shape (a list value fits
+JSON, YAML, headings and `key: value` lines, not a table). A conversion
+keeps every name as it is, so its columns are the English identifiers in
+every format, tables included (D5 of the proposal). The target takes its
+default style unless the request names another; a list whose lines name
+no column comes with a request that names them:
+
+````text
+Ось дані:
+```json
+{"name": "Пушок", "animal": "папуга", "age": 2, "owner": "Леван"}
+```
+> Перепиши ці дані як YAML.
+< ```yaml
+name: Пушок
+animal: папуга
+age: 2
+owner: Леван
+```
+````
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “animal” and “age.”
+Pets:
+```
+* Smoky, parrot, 8
+```
+< ```markdown
+| name | animal | age |
+|---|---|---|
+| Smoky | parrot | 8 |
+```
+````
+
+The twelve held pairs of §7 (each format once as a source and once as a
+target) come only in probe, at train sizes. Text is a source too, the
+people of the read records told in sentences, and its request names the
+columns:
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “age” and “work.”
+Talia is a cook and is 52 years old. Chante is a cook and is 69 years old. Dewayne is a cook and is 37 years old. Modesto is a cook and is 59 years old.
+< ```
+| name | age | work |
+|---|---|---|
+| Talia | 52 | cook |
+| Chante | 69 | cook |
+| Dewayne | 37 | cook |
+| Modesto | 59 | cook |
+```
+````
+
+The `repair` family gives valid data or data broken by exactly one
+mistake, half and half: a missing comma, a closing quote or bracket, a
+trailing comma or single quotes in JSON; an indent of three spaces in
+YAML or a nested list; no space after a colon in YAML or `key: value`
+lines; a row without a value in CSV, TSV and tables, which a sentence
+before the data gives; a value with a comma («українська, польська», the
+languages someone speaks) not in quotes, or a quote opened and never
+closed, in CSV; a missing row of dashes in a Markdown table; an
+unclosed tag in HTML. It asks whether the data is valid, what is wrong,
+or what a parser's message means, and then for the fix as a block. A
+question whether it is valid is answered yes or no; a request to check
+it, with a statement («Перевір цей JSON.» → «Тут є помилка: …», "Check
+these records." → "Everything is right."). The
+answer says where the mistake is in one of fourteen ways, each where it
+fits: the text before it or around it, a line, a line and column as a
+parser gives them, the record, its place, the field and its record, the line quoted or
+marked with a caret, what should be there, a diff, an edge, none where
+only one place can be meant, the parser's own message explained:
+
+````text
+```json
+{"player": "Харитина", "games": 4, "won": false
+```
+> Python пише `JSONDecodeError: Expecting ',' delimiter: line 1 column 48 (char 47)`. Що не так?
+< `Expecting ',' delimiter: line 1 column 48 (char 47)` означає, що у рядку 1 бракує закривної дужки.
+> Напиши це правильно.
+< ```json
+{"player": "Харитина", "games": 4, "won": false}
+```
+````
+
+````text
+In the file flat.yaml:
+room: study
+ chairs: 2
+window: true
+> Is everything right here?
+< No.
+> Where is the mistake?
+< ```
+ chairs: 2
+ ^ the indent has one space too many
+```
+> Fix the mistake.
+< ```yaml
+room: study
+chairs: 2
+window: true
+```
+````
+
+The validator (`nsm.structured_repair`) finds the mistake from the two
+texts alone: the broken data must not read, the fix must, and they
+differ in one place. What the answer says must be what the validator
+finds there.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
@@ -3420,11 +3698,18 @@ questions ask it back in the third person:
 — Дякую! — сказав Любослав.
 > Хто привітався першим?
 < Любослав.
-> Підкажи, як почувається Любослав.
+> Як почувається Любослав зараз?
 < Погано.
 > Чому Любослав почувається погано?
 < Бо Любослав марно чекав Ратимира весь день.
 ```
+
+(*"Reuven Marchenko went to Liuboslav. 'Hi, Reuven!' said Liuboslav.
+'Hi, Liuboslav!' said Reuven. 'How are you?' 'Not so good,' Liuboslav
+answered. 'What happened?' 'I waited all day for Ratymyr Felipenko in
+vain.' 'I’m sorry.' 'Thank you!' said Liuboslav. — Who said hello first?
+— Liuboslav. — How does Liuboslav feel now? — Bad. — Why does Liuboslav
+feel bad? — Because Liuboslav waited all day for Ratymyr in vain."*)
 
 A talk about a scene's feeling, half of those with a one-step
 cause (`CAUSE`), is told instead as a short text of its own (`cause`):
@@ -3436,35 +3721,28 @@ time — and a yes-no of the cause. No one meets, so no one is greeted:
 
 ```text
 Хосе Лазурко розчарувався, бо Арні не дав йому води.
-> Скажи, як почувається Хосе.
+> Підкажи, як почувається Хосе.
 < Розчарований.
 > А чому?
 < Бо Арні не дав Хосе води.
-> Правда, що Арні не дав Хосе води?
+> Чи можна сказати, що Арні не дав Хосе води?
 < Так.
 
-Ulysses ate some food, and so he felt very happy.
-> Tell me how Ulysses feels.
+Erwin Cooksey ate some bread, so he felt happy.
+> Tell me how Erwin feels.
 < Happy.
-> Why?
-< Because Ulysses ate some food.
+> And why?
+< Because Erwin ate some bread.
 ```
 
-(*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said
-Yevhenii. 'How are you?' 'Hi!' answered Mykhailyna. 'Bad.' 'What
-happened?' 'Kaia did not give me the book I so wanted to read.' 'I'm
-sorry.' 'Thank you! See you!' 'See you!' said Yevhenii. — Who said
-hello first? — Yevhenii. — How does Mykhailyna feel? — Bad. — Why does
-Mykhailyna feel bad? — Because Kaia did not give Mykhailyna the book. —
-Is it true that Kaia did not give Mykhailyna the book? — Yes."*)
 In half of the talks the "why" right after "how does she feel" is asked
-as a chat asks it, bare: «Чому?» or «А чому?», "Why?", «¿Por qué?», «Dlaczego?». The
-answer is the same, so a reader learns that both ask one thing:
+as a short follow-up such as «Чому?», «А чому?», "Why?", "And why?",
+«¿Por qué?» or «Dlaczego?». The answer stays the same.
 
 ```text
-> How does Giselle feel now?
+> How does Giselle feel?
 < Happy.
-> Why?
+> And why?
 < Because Madelaine gave a book to Giselle.
 ```
 
@@ -3498,11 +3776,11 @@ forgives, or not:
 Тіна: Мені дуже шкода.
 > Хто привітався першим?
 < Тіна.
-> Хто попросив вибачення в Йони?
+> Хто ж попросив вибачення в Йони?
 < Тіна.
-> Можеш пояснити, чому Тіна попросила вибачення в Йони?
+> Чому Тіна попросила вибачення в Йони?
 < Бо Тіна не дала Йоні огірка.
-> Правда, що Йона пробачив Тіні?
+> Підкажи, чи правда, що Йона пробачив Тіні.
 < Ні.
 ```
 
@@ -3517,9 +3795,9 @@ In a **request** one asks, with «будь ласка», for what the other has
 — Шкода.
 > Хто привітався першим?
 < Барбара.
-> То хто попросив у Порфирія грушу?
+> Підкажи, хто попросив у Порфирія грушу.
 < Барбара.
-> Чому Порфирій не дав Барбарі груші?
+> Порфирій не дав Барбарі груші. Чому?
 < Бо Порфирій не хотів.
 > Чи дав Порфирій Барбарі грушу?
 < Ні.
@@ -3544,9 +3822,9 @@ other; or the group sees a child standing alone and calls them in:
 < Йоланта.
 > Цікаво, хто не хотів грати в м'яч?
 < Стів.
-> Можеш пояснити, чому Стів передумав?
+> Стів передумав. Чому?
 < Бо всі інші хотіли грати в м'яч.
-> Усі діти домовилися грати в хованки, так?
+> Правда, що всі діти домовилися грати в хованки?
 < Ні.
 ```
 

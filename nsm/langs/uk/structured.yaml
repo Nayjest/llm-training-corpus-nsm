@@ -1,0 +1,398 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: uk
+  # a column's header in Markdown, HTML, lists, headings, `kv`, `fixed`
+  # and half of CSV and TSV; a schema may name its column otherwise
+  columns:
+    name: Ім'я
+    age: Вік
+    city: Місто
+    work: Робота
+    pet: Тварина
+    speaks: Мови
+    children: Діти
+    animal: Тварина
+    owner: Власник
+    item: Товар
+    price: Ціна
+    count: Кількість
+    shop: Магазин
+    thing: Річ
+    colour: Колір
+    where: Де
+    day: День
+    hour: Година
+    task: Справа
+    who: Хто
+    player: Гравець
+    games: Ігри
+    points: Бали
+    won: Перемога
+    mother: Мати
+    father: Батько
+    born: Рік народження
+    members: Учасники
+    since: Рік заснування
+    singers: Співаки
+    from: Звідки
+    to: Куди
+    hours: Години
+    by: Транспорт
+    plant: Рослина
+    height: Висота
+    watered: Полита
+    room: Кімната
+    lamps: Лампи
+    chairs: Стільці
+    window: Вікно
+    shelf: Полиця
+    books: Книжки
+    cups: Чашки
+    total: Сума
+    empty: Порожня
+  # a column named in a sentence takes a small letter
+  lower: true
+  values:
+    yes: так
+    no: ні
+    speaks: {ukrainian: українська, polish: польська, english: англійська, german: німецька, french: французька, spanish: іспанська}
+    work:
+      doctor: {m: лікар, f: лікарка}
+      teacher: {m: учитель, f: учителька}
+      driver: {m: водій, f: водійка}
+      cook: {m: кухар, f: кухарка}
+      builder: {m: будівельник, f: будівельниця}
+      seller: {m: продавець, f: продавчиня}
+    animal: {cat: кіт, dog: пес, fish: рибка, bird: папуга}
+    colour:
+      red: {m: червоний, f: червона, n: червоне}
+      green: {m: зелений, f: зелена, n: зелене}
+      blue: {m: синій, f: синя, n: синє}
+      yellow: {m: жовтий, f: жовта, n: жовте}
+      white: {m: білий, f: біла, n: біле}
+      black: {m: чорний, f: чорна, n: чорне}
+    where:
+      on_table: на столі
+      under_table: під столом
+      on_shelf: на полиці
+      on_chair: на стільці
+      under_chair: під стільцем
+      on_bed: на ліжку
+      under_bed: під ліжком
+      in_box: у коробці
+      in_bag: у сумці
+      in_basket: у кошику
+    by: {train: потяг, bus: автобус, car: машина, plane: літак}
+    plant: {rose: троянда, tulip: тюльпан, cactus: кактус, fern: папороть, mint: м'ята, palm: пальма, ivy: плющ}
+    room: {kitchen: кухня, bedroom: спальня, bathroom: ванна, hall: передпокій, study: кабінет, nursery: дитяча}
+    choir: [«Струмок», «Калина», «Світанок», «Веселка», «Джерело», «Барвінок», «Зоря», «Дзвіночок»]
+  # a schema's file name and title, and its own names of columns
+  schemas:
+    people: {file: [люди, працівники], title: [Люди, Працівники]}
+    pets: {file: [тварини, улюбленці], title: [Тварини, Домашні тварини], columns: {name: Кличка}}
+    shopping: {file: [покупки, кошик], title: [Список покупок, Покупки]}
+    things: {file: [речі], title: [Речі, Де що лежить]}
+    week: {file: [розклад, тиждень], title: [Розклад на тиждень, Справи на тиждень]}
+    scores: {file: [рахунок, гравці], title: [Рахунок, Гравці]}
+    family: {file: [родина], title: [Родина, Батьки]}
+    choir: {file: [хори], title: [Хори], columns: {name: Назва}}
+    trips: {file: [поїздки], title: [Поїздки]}
+    plants: {file: [рослини], title: [Рослини, Кімнатні рослини]}
+    rooms: {file: [кімнати, квартира], title: [Кімнати]}
+    shelves: {file: [полиці], title: [Полиці, Шафа]}
+  # the line before the data, or none; `named`, before a list whose
+  # lines name no column
+  leads:
+    any: ["Дані:", "Ось дані:", "{title}:", "Файл {file}.{ext}:", "У файлі {file}.{ext}:"]
+    table: ["Ось таблиця:", "Таблиця:"]
+    list: ["Ось список:", "Список:"]
+  named: ["{title} ({columns}):", "{title}, у кожному рядку {columns}:"]
+  # how a request names a format
+  formats:
+    md_table: [таблицю Markdown, таблицю в Markdown, Markdown-таблицю]
+    md_list: [маркований список Markdown, список Markdown]
+    md_numbered: [нумерований список, нумерований список Markdown]
+    md_headings: [Markdown із заголовками, заголовки Markdown]
+    csv: [CSV, файл CSV]
+    tsv: [TSV, значення через табуляцію]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [рядки «ключ: значення», пари «ключ: значення»]
+    fixed: [таблицю з вирівняними стовпцями, текст із вирівняними стовпцями]
+    html_table: [таблицю HTML, HTML-таблицю]
+    html_list: [список HTML, HTML-список]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Місто проживання]
+    owner: [Господар]
+    price: [Вартість]
+    count: [Скільки штук]
+    where: [Місце]
+    points: [Очки]
+    age: [Років]
+    lamps: [Світильники]
+  # The questions of the `read` records and the frames of their answers.
+  # A wording is [question, answer]; a third item keeps it to a row whose
+  # key is a man's (m) or a woman's (f) name. Slots: {column} the column
+  # as the data names it, {row} the row's key, {row:gen} and the like its
+  # form in a case, {value} the cell as written, {value:in} its form,
+  # {n} a number of the question, {n:rows} a count in words, {rows} the
+  # keys of the rows found, {total} and {steps} a sum. A count names the
+  # rows it found when they are three or fewer.
+  read:
+    in_column: {table: "в стовпці «{column}»", field: "в полі «{column}»"}
+    in_row: {table: "в рядку «{row}»", field: "в записі «{row}»"}
+    and: " і "
+    answers: {yes: Так., no: Ні.}
+    counts:
+      rows: [Жодного, Один, Два, Три, Чотири, П'ять, Шість, Сім, Вісім, Дев'ять]
+      people: [Ніхто, Одна людина, Двоє, Троє, Четверо, П'ятеро, Шестеро, Семеро, Восьмеро, Дев'ятеро]
+      things: [Жодної, Одна, Дві, Три, Чотири, П'ять, Шість, Сім, Вісім, Дев'ять]
+    lookup: [["Що записано {in_column} {in_row}?", "{value}."], ["Яке значення {in_column} {in_row}?", "{value}."], ["Що стоїть {in_column} {in_row}?", "{value}."]]
+    count_all: [["Скільки рядків даних тут?", "{n:rows}."], ["Скільки тут записів?", "{n:rows}."], ["Скільки всього рядків?", "{n:rows}."]]
+    count: [["В скількох рядках {in_column} записано «{value}»?", "{n:rows}: {rows}."], ["Скільки разів {in_column} трапляється «{value}»?", "{n:rows}: {rows}."]]
+    equal: [["В яких рядках {in_column} записано «{value}»?", "{rows}."], ["Де {in_column} стоїть «{value}»?", "{rows}."]]
+    more: [["В яких рядках {in_column} число більше за {n}?", "{rows}."], ["Де {in_column} більше ніж {n}?", "{rows}."]]
+    less: [["В яких рядках {in_column} число менше за {n}?", "{rows}."], ["Де {in_column} менше ніж {n}?", "{rows}."]]
+    sum: [["Яка сума чисел {in_column}?", "{total}: {steps}."], ["Скільки буде, якщо додати всі числа {in_column}?", "{total}: {steps}."]]
+    most: [["В якому рядку найбільше число {in_column}?", "{row}: {value}."], ["Де {in_column} найбільше значення?", "{row}: {value}."]]
+    least: [["В якому рядку найменше число {in_column}?", "{row}: {value}."], ["Де {in_column} найменше значення?", "{row}: {value}."]]
+    yesno: [["Чи записано {in_column} {in_row} «{value}»?", ""], ["Правда, що {in_row} {in_column} стоїть «{value}»?", ""]]
+    times: [["Скільки буде ціна, помножена на кількість, {in_row}?", "{total}: {steps}."]]
+    # the questions people ask of a schema's column
+    ask:
+      people:
+        speaks:
+          lookup: [["Якими мовами говорить {row}?", "{value}."]]
+        age:
+          lookup: [["Скільки років {row:dat}?", "{value}."], ["Який вік в {row:gen}?", "{value}."]]
+          most: [["Хто найстарший?", "{row}, {value}."]]
+          least: [["Хто наймолодший?", "{row}, {value}."]]
+          sum: [["Скільки їм років разом?", "{total}: {steps}."]]
+          more: [["Хто з них старший за {n}?", "{rows}."]]
+          less: [["Хто з них молодший за {n}?", "{rows}."]]
+        city:
+          lookup: [["У якому місті живе {row}?", "{value:in}."]]
+          count: [["Скільки людей живе {value:in}?", "{n:people}: {rows}."]]
+          equal: [["Хто живе {value:in}?", "{rows}."]]
+          yesno: [["Чи живе {row} {value:in}?", ""]]
+        work:
+          lookup: [["Яка професія в {row:gen}?", "{value}."]]
+        pet:
+          lookup: [["Яка тварина в {row:gen}?", "{value}."]]
+        children:
+          lookup: [["Скільки дітей в {row:gen}?", "{value}."]]
+          sum: [["Скільки в них дітей разом?", "{total}: {steps}."]]
+      pets:
+        animal:
+          lookup: [["Що за тварина {row}?", "{value}."]]
+        age:
+          lookup: [["Скільки років тварині {row}?", "{value}."]]
+          most: [["Яка тварина найстарша?", "{row}, {value}."]]
+          least: [["Яка тварина наймолодша?", "{row}, {value}."]]
+        owner:
+          lookup: [["Хто власник тварини {row}?", "{value}."]]
+          equal: [["Які тварини в {value:gen}?", "{rows}."]]
+      shopping:
+        price:
+          lookup: [["Скільки коштує {row}?", "{value}."]]
+          more: [["Які товари дорожчі за {n}?", "{rows}."]]
+          less: [["Які товари дешевші за {n}?", "{rows}."]]
+          most: [["Що найдорожче?", "{row}, {value}."]]
+          least: [["Що найдешевше?", "{row}, {value}."]]
+        shop:
+          lookup: [["У якому магазині купити {row:obj}?", "У {value:loc}."]]
+        count:
+          times: [["Скільки коштують усі {row:pl}?", "{total}: {steps}."]]
+      things:
+        colour:
+          lookup: [["Якого кольору {row}?", "{value}."]]
+        where:
+          lookup: [["Де {row}?", "{value}."]]
+          equal: [["Що лежить {value}?", "{rows}."]]
+        owner:
+          lookup: [["Кому належить {row}?", "{value:dat}."]]
+          equal: [["Які речі в {value:gen}?", "{rows}."]]
+          count: [["Скільки речей в {value:gen}?", "{n:things}: {rows}."]]
+      scores:
+        points:
+          lookup: [["Скільки балів в {row:gen}?", "{value}."]]
+          most: [["Хто набрав найбільше балів?", "{row}, {value}."]]
+          least: [["Хто набрав найменше балів?", "{row}, {value}."]]
+          sum: [["Скільки балів в всіх разом?", "{total}: {steps}."]]
+          more: [["Хто набрав більше балів, ніж {n}?", "{rows}."]]
+        games:
+          lookup: [["Скільки ігор зіграв {row}?", "{value}.", m], ["Скільки ігор зіграла {row}?", "{value}.", f]]
+        won:
+          yes: [["Чи переміг {row}?", "", m], ["Чи перемогла {row}?", "", f]]
+      family:
+        mother:
+          lookup: [["Як звуть матір {row:gen}?", "{value}."]]
+        father:
+          lookup: [["Як звуть батька {row:gen}?", "{value}."]]
+        born:
+          lookup: [["У якому році народився {row}?", "{value}.", m], ["У якому році народилася {row}?", "{value}.", f]]
+          least: [["Хто народився найраніше?", "{row}, {value}."]]
+          most: [["Хто народився найпізніше?", "{row}, {value}."]]
+      choir:
+        city:
+          lookup: [["У якому місті співає хор {row}?", "{value:in}."]]
+        members:
+          lookup: [["Скільки учасників в хорі {row}?", "{value}."]]
+          most: [["Який хор найбільший?", "{row}, {value}."]]
+          sum: [["Скільки учасників в всіх хорах разом?", "{total}: {steps}."]]
+        since:
+          lookup: [["З якого року існує хор {row}?", "З {value} року."]]
+      trips:
+        to:
+          lookup: [["Куди поїздка з {row:gen}?", "До {value:gen}."]]
+        hours:
+          lookup: [["Скільки годин триває поїздка з {row:gen}?", "{value}."]]
+      plants:
+        height:
+          lookup: [["Яка висота рослини {row}?", "{value}."]]
+          most: [["Яка рослина найвища?", "{row}, {value}."]]
+          least: [["Яка рослина найнижча?", "{row}, {value}."]]
+        where:
+          lookup: [["Де стоїть {row}?", "{value}."]]
+      rooms:
+        lamps:
+          lookup: [["Скільки ламп в кімнаті «{row}»?", "{value}."]]
+          most: [["У якій кімнаті найбільше ламп?", "{row}, {value}."]]
+          sum: [["Скільки ламп в всіх кімнатах разом?", "{total}: {steps}."]]
+        chairs:
+          lookup: [["Скільки стільців в кімнаті «{row}»?", "{value}."]]
+          sum: [["Скільки всього стільців?", "{total}: {steps}."]]
+      shelves:
+        books:
+          lookup: [["Скільки книжок на полиці {row}?", "{value}."]]
+          most: [["На якій полиці найбільше книжок?", "На полиці {row}: {value}."]]
+          sum: [["Скільки всього книжок?", "{total}: {steps}."]]
+        cups:
+          lookup: [["Скільки чашок на полиці {row}?", "{value}."]]
+          sum: [["Скільки всього чашок?", "{total}: {steps}."]]
+        empty:
+          yes: [["Чи порожня полиця {row}?", ""]]
+  # The requests of the `transform` records. A wording names a column as
+  # the data does: «стовпець» in a table, «поле» in JSON and YAML.
+  transform:
+    quote: "«{}»"
+    orders:
+      number: {up: від найменшого до найбільшого, down: від найбільшого до найменшого}
+      word: {up: за абеткою, down: у зворотному порядку абетки}
+    sort_rows:
+      table: ["Упорядкуй рядки за стовпцем «{column}», {order}.", "Відсортуй рядки за стовпцем «{column}», {order}.", "Розстав рядки за стовпцем «{column}», {order}."]
+      field: ["Упорядкуй записи за полем «{column}», {order}.", "Відсортуй записи за полем «{column}», {order}."]
+    sort_keys: ["Упорядкуй ключі за абеткою.", "Відсортуй ключі в кожному записі за абеткою.", "Розстав ключі за абеткою."]
+    align: ["Вирівняй стовпці пробілами.", "Вирівняй таблицю пробілами, щоб стовпці стояли рівно."]
+    align_right: ["Вирівняй стовпці пробілами, числа — праворуч.", "Вирівняй стовпці, а числа притисни праворуч."]
+    add_total:
+      table: ["Додай стовпець «{name}»: «{price}» × «{count}».", "Допиши стовпець «{name}», де «{price}» помножено на «{count}»."]
+      field: ["Додай поле «{name}»: «{price}» × «{count}».", "Допиши в кожен запис поле «{name}», де «{price}» помножено на «{count}»."]
+    add_text:
+      table: ["Додай стовпець «{name}» за текстом.", "Допиши стовпець «{name}», узявши дані з речень вище."]
+      field: ["Додай поле «{name}» за текстом.", "Допиши в кожен запис поле «{name}» з речень вище."]
+    facts: {city: "{row} живе {value:in}."}
+    drop:
+      table:
+        one: ["Прибери стовпець «{column}».", "Видали стовпець «{column}»."]
+        two: ["Прибери стовпці {columns}.", "Видали стовпці {columns}."]
+      field:
+        one: ["Прибери поле «{column}».", "Видали поле «{column}» з кожного запису."]
+        two: ["Прибери поля {columns}.", "Видали поля {columns}."]
+    rename:
+      table: ["Перейменуй стовпець «{column}» на «{name}».", "Назви стовпець «{column}» інакше: «{name}»."]
+      field: ["Перейменуй поле «{column}» на «{name}».", "Заміни ключ «{column}» на «{name}»."]
+    select:
+      table: ["Залиш тільки стовпці {columns}.", "Покажи лише стовпці {columns}, саме в такому порядку."]
+      field: ["Залиш тільки поля {columns}.", "Залиш у записах лише поля {columns}, у такому порядку."]
+    filter:
+      table:
+        equal: ["Залиш тільки рядки, де в стовпці «{column}» стоїть «{value}».", "Прибери всі рядки, крім тих, де в стовпці «{column}» «{value}»."]
+        more: ["Залиш тільки рядки, де в стовпці «{column}» число більше за {n}.", "Прибери рядки, де в стовпці «{column}» {n} або менше."]
+        less: ["Залиш тільки рядки, де в стовпці «{column}» число менше за {n}.", "Прибери рядки, де в стовпці «{column}» {n} або більше."]
+      field:
+        equal: ["Залиш тільки записи, де в полі «{column}» стоїть «{value}».", "Прибери всі записи, крім тих, де в полі «{column}» «{value}»."]
+        more: ["Залиш тільки записи, де в полі «{column}» число більше за {n}.", "Прибери записи, де в полі «{column}» {n} або менше."]
+        less: ["Залиш тільки записи, де в полі «{column}» число менше за {n}.", "Прибери записи, де в полі «{column}» {n} або більше."]
+  # The requests of the `convert` records: {format} the target as
+  # `formats` names it, {source} the input, {style} a style the request
+  # names, {columns} the names of the columns where the input has none.
+  convert:
+    plain: ["Запиши це як {format}.", "Перетвори {source} на {format}.", "Зроби з цього {format}.", "Перепиши ці дані як {format}."]
+    with_style: ["Запиши це як {format}: {style}.", "Перетвори {source} на {format}: {style}."]
+    with_columns: ["Зроби з цього {format} з назвами {columns}.", "Перепиши це як {format}; назви полів: {columns}."]
+    this: {md_table: цю таблицю, md_list: цей список, md_numbered: цей список, md_headings: цей текст, csv: цей CSV, tsv: цей TSV, json: цей JSON, yaml: цей YAML, kv: ці записи, fixed: цю таблицю, html_table: цю таблицю, html_list: цей список, text: цей текст}
+    styles:
+      json: {pretty: з відступом у два пробіли, one_line: усе в один рядок}
+      csv: {semicolon: крапка з комою як роздільник}
+      md_list: {star: зірочки замість дефісів}
+      md_numbered: {paren: номери з дужкою}
+      html_list: {ol: нумерований список}
+      md_table: {aligned: "стовпці вирівняні, числа праворуч"}
+      fixed: {right: числа праворуч}
+  # The `repair` records: the questions, and where a mistake is (§3.4).
+  # A way's frame says the place and the {cause}; `row`, `place` and
+  # `field` by what a record is in the format (an object of JSON, a
+  # record of YAML and `kv`, an item of a list, a row of a table).
+  repair:
+    valid: ["Чи правильно оформлено {this}?", "Чи все правильно {in_this}?", "Тут усе правильно?", "Чи все гаразд із цими даними?"]
+    wrong: ["Що тут не так?", "Знайди помилку.", "Де тут помилка?", "Чому це не читається?"]
+    python: ["Python пише `JSONDecodeError: {message}`. Що не так?", "Під час читання з'являється помилка `{message}`. Що це означає?"]
+    fix: ["Виправ це.", "Виправ помилку.", "Напиши це правильно."]
+    fill: ["Доповни з тексту.", "Виправ це за текстом."]
+    yes: ["Так.", "Так, тут усе правильно."]
+    no: "Ні: {answer}"
+    no_bare: "Ні."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Перевір {this}.", "Перевір, чи все правильно {in_this}."]
+    clean: ["Усе правильно.", "Помилок тут немає."]
+    found: "Тут є помилка: {answer}"
+    found_bare: "Тут є помилка."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: в цій таблиці, md_list: в цьому списку, md_numbered: в цьому списку, md_headings: в цьому тексті, csv: в цьому CSV, tsv: в цьому TSV, json: в цьому JSON, yaml: в цьому YAML, kv: в цих записах, fixed: в цій таблиці, html_table: в цій таблиці, html_list: в цьому списку}
+    nth: [першому, другому, третьому, четвертому, п'ятому, шостому, сьомому, восьмому, дев'ятому]
+    values: ["", одне значення, два значення, три значення, чотири значення, п'ять значень, шість значень, сім значень, вісім значень]
+    columns: ["", один, два, три, чотири, п'ять, шість, сім, вісім]
+    causes:
+      comma: бракує коми
+      quote: бракує закривних лапок
+      trailing: зайва кома
+      single: одинарні лапки замість подвійних
+      bracket: бракує закривної дужки
+      indent: зайвий пробіл у відступі
+      colon: бракує пробілу після двокрапки
+      short_row: "{values}, а стовпців {columns}"
+      rule_row: бракує рядка з рисками під заголовком
+      unclosed: "тег <{tag}> не закрито"
+      unquoted: значення з комою не взято в лапки
+      open_quote: лапки відкрито, але не закрито
+    ways:
+      after: ["після {before} {cause}"]
+      between: ["між {value} і {after} {cause}"]
+      line: ["у рядку {line} {cause}", "рядок {line}: {cause}"]
+      line_col: ["рядок {pline}, позиція {pcol}: {cause}"]
+      row:
+        object: ["у записі {row:gen} {cause}"]
+        record: ["у записі {row:gen} {cause}"]
+        item: ["у пункті {row:gen} {cause}"]
+        table: ["у рядку {row:gen} {cause}"]
+      place:
+        object: ["у {nth} об'єкті {cause}"]
+        record: ["у {nth} записі {cause}"]
+        item: ["у {nth} пункті {cause}"]
+        table: ["у {nth} рядку таблиці {cause}"]
+      field:
+        object: ["у записі {row:gen} у полі «{key}» {cause}"]
+        table: ["у рядку {row:gen} у стовпці «{key}» {cause}"]
+      quoted: ["помилка в рядку `{broken_line}`: {cause}", "ось рядок із помилкою: `{broken_line}`; у ньому {cause}"]
+      fragment: ["{cause}, має бути `{fragment}`"]
+      edges:
+        end: ["наприкінці {cause}"]
+        last: ["в останньому рядку {cause}"]
+        close: ["перед закривною дужкою {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` означає, що {inner}"]

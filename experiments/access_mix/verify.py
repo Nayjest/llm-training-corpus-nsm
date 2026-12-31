@@ -84,10 +84,10 @@ def check(code, pin, tok, layouts, context, seed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=str, default="training/configs/qwen3-l-dialogue.toml")
+    parser.add_argument("--config", type=str, default="training/configs/experiments/dialogue/l-dialogue.toml")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    with open(args.config, "rb") as file:
+    with open(common.config_path(args.config), "rb") as file:
         cfg = tomllib.load(file)
     d = cfg["data"]
     version = common.dataset(d["languages"])["version"]

@@ -6,7 +6,7 @@ import re
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from training.common import REPO, book_config, disable_contrast, run_name
+from training.common import REPO, book_config, config_path, disable_contrast, run_name, shown
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
@@ -78,7 +78,7 @@ def expand(runs: list[dict]) -> list[dict]:
                 raise SystemExit(f"run {row.get('name')!r}: a config or a command, not both")
             out.append(command_run(row))
             continue
-        config = REPO / row["config"]
+        config = config_path(REPO / row["config"])          # an old name too (renamed.tsv)
         if not config.exists():
             raise SystemExit(f"no config {row['config']}")
         toml = tomllib.loads(config.read_text(encoding="utf-8"))
@@ -101,10 +101,19 @@ def expand(runs: list[dict]) -> list[dict]:
         toml["books"] = book_config(toml, disable=row.get("no_books", False), smoke=row.get("smoke", False))
         if "tag" in row:                   # an id of its own: training/README.md#run-ids
             toml["tag"] = row["tag"]
-        name = run_name(toml, legacy_qwen3=legacy)
+        vg2 = row.get("legacy_vg2", False)
+        if not isinstance(vg2, bool):
+            raise ValueError("legacy_vg2 must be a boolean")
+        vg21 = row.get("legacy_vg21", False)
+        if not isinstance(vg21, bool):
+            raise ValueError("legacy_vg21 must be a boolean")
+        vg3 = row.get("legacy_vg3", False)
+        if not isinstance(vg3, bool):
+            raise ValueError("legacy_vg3 must be a boolean")
+        name = run_name(toml, legacy_qwen3=legacy, legacy_vg2=vg2, legacy_vg21=vg21, legacy_vg3=vg3)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
-            out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
+            out.append({"key": key, "config": shown(config), "name": name,
                         **({"tag": row["tag"]} if "tag" in row else {}),
                         **({"backend": row["backend"]} if "backend" in row else {}),
                         **({"no_books": True} if row.get("no_books") else {}),
@@ -112,6 +121,9 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
                         **({"book_min_passes": row["book_min_passes"]} if "book_min_passes" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
+                        **({"legacy_vg2": True} if vg2 else {}),
+                        **({"legacy_vg21": True} if vg21 else {}),
+                        **({"legacy_vg3": True} if vg3 else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]

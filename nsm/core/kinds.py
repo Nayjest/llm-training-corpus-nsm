@@ -18,5 +18,5 @@ ONE_PASS = ("clock", "calendar", "explain", "science", "measure", "geography", "
             "estimate", "people", "propername", "figure", "game", "program", "spelling",
             "unknown", "followup", "form", "symbolic", "hello", "known", "about", "conversation",
             "translate", "application", "pretend", "vocabulary", "access", "transfer",
-            "instruct")
+            "instruct", "structured")
 RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")

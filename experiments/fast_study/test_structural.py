@@ -19,7 +19,7 @@ ARMS = ("taper", "recursive", "factor", "shift", "gated")
 
 
 def recipe(name="4xs"):
-    return tomllib.loads((CONFIGS / f"qwen3-{name}.toml").read_text(encoding="utf-8"))
+    return tomllib.loads((CONFIGS / f"{name}.toml").read_text(encoding="utf-8"))
 
 
 def small(seed=7):

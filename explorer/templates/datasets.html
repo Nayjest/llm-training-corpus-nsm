@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_blocks.html" import shown %}
 {% block title %}Datasets{% endblock %}
 {% block body %}
 <div class="refs">
@@ -24,6 +25,12 @@
     <option value="">every split</option>
     {% for s in ["train", "valid", "probe"] %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
+  {% if tags %}
+  <select name="tag" aria-label="Tag">
+    <option value="">any tag</option>
+    {% for t in tags %}<option{% if t == tag %} selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  {% endif %}
   {% if words %}
   <select name="word" aria-label="Word">
     <option value="">any word</option>
@@ -49,6 +56,7 @@
   <a href="/packs#scenario-{{ kind }}">Scenario rules</a>
   <a href="/generate?lang={{ lang }}&amp;scenario={{ kind }}&amp;seed=7">Generate {{ kind }}</a>
   {% else %}<a href="{{ type_doc(kind) }}">Documentation for {{ kind }}</a>{% endif %}
+  {% if kind in generated %}<a href="/generate/records?type={{ kind }}&amp;seed=7">Generate {{ kind }}</a>{% endif %}
   {% if related %}<a href="/bench?lang={{ lang }}&amp;kind={{ kind }}">Related benchmark cases</a>{% endif %}
 </div>
 {% endif %}
@@ -57,6 +65,7 @@
 {% for r, text, messages in rows %}
 <section class="record">
   <div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}»{% endif %}
+    {% for t in r.tags or [] %}{% if loop.first %} · {% else %}, {% endif %}<a href="{{ request.url.include_query_params(tag=t, page=1) }}">{{ t }}</a>{% endfor %}
     {% if r.get("layer") is not none %} · <a href="/concepts?lang={{ lang }}#l{{ r.layer|string|replace('.', '_') }}">level {{ r.layer }}</a>{% endif %}
     {% if r.type in scenarios %} · <a href="/packs#scenario-{{ r.type }}">scenario</a>
     {% else %} · <a href="{{ type_doc(r.type) }}">docs</a>{% endif %}
@@ -65,7 +74,7 @@
   {% if messages %}
   <details>
     <summary>Chat view · {{ messages|length }} messages</summary>
-    {% for m in messages %}<div class="turn {{ m.role }}"><b>{{ m.role }}</b>{{ m.content }}</div>{% endfor %}
+    {% for m in messages %}<div class="turn {{ m.role }}" lang="{{ lang }}"><b>{{ m.role }}</b>{{ shown(m.content) }}</div>{% endfor %}
     <small class="muted">From the record via <code>nsm.chat.messages_of</code></small>
   </details>
   {% else %}<small class="muted">No answer turn in this record.</small>{% endif %}

@@ -226,8 +226,13 @@ class BookBenchTest(unittest.TestCase):
                     tokenizer=dict(name="tok", tokenizer_sha256="abc"),
                     config=dict(model=dict(context=512), books=dict(enabled=False)))
         old = bench.items()[:2]
+
+        def choices(model, tok, prompts, batch, candidates=("1.", "2.")):
+            return {text: dict(rank=candidates[0], exact=None, logp=[-1., -2.]) for text in prompts}
+
         with tempfile.TemporaryDirectory() as d, patch.object(bench, "RUNS", Path(d)), \
                 patch("training.model.load_model"), patch("training.tokenizer.load"), \
+                patch("training.transfer_bench.predict", side_effect=choices) as transfer, \
                 patch.object(bench, "items", return_value=old), \
                 patch.object(bench, "generate", return_value=["", ""]), \
                 patch.object(bench, "generate_chat", return_value=(["", ""], [True, False])), \
@@ -247,6 +252,16 @@ class BookBenchTest(unittest.TestCase):
             for key in (bb.BLOCK, bb.BLOCK + "_best"):
                 self.assertEqual(summary[key]["all"]["prompts"], 90)
                 self.assertTrue((out / f"{key}.jsonl.gz").is_file())
+            self.assertEqual(transfer.call_count, 9)
+            for key in ("transfer", "transfer_best"):
+                self.assertEqual(summary[key]["sources"], 128)
+                self.assertEqual(summary[key]["translations"], ["en"])
+                self.assertEqual(summary[key]["rank"]["all"]["source"]["event_same"], 1)
+                self.assertTrue((out / f"{key}.jsonl.gz").is_file())
+                block = summary[key]["composition"]
+                self.assertEqual(block["extra_prompts"], 1026)
+                self.assertEqual(block["exact"]["all"]["items"]["total"], 512)
+                self.assertTrue((out / f"steps_{key}.jsonl.gz").is_file())
 
 
 if __name__ == "__main__":

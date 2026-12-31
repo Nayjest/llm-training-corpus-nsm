@@ -1,0 +1,136 @@
+{
+  "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits",
+  "context": 512,
+  "response_budget": 80,
+  "train": {
+    "rows": 2304,
+    "families": 12,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "max_tokens_including_bos": 177,
+    "max_reply": 0,
+    "sha256": "823b061efb9f7c81fc9429889f647913f3777b034b20c5069d9b65e74d5549e9"
+  },
+  "valid": {
+    "rows": 1152,
+    "families": 12,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "max_tokens_including_bos": 122,
+    "max_reply": 6,
+    "sha256": "fb3650ae996e0130997b9ca8b7634cec58595ea2cba344886c45ee701f2b00f4"
+  },
+  "probe": {
+    "rows": 1296,
+    "families": 12,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "max_tokens_including_bos": 131,
+    "max_reply": 6,
+    "sha256": "2058dd49e4929d3a124ab2f109eed9bca0e64fee18bbcc8cef05416f8af282ec"
+  },
+  "mixed": {
+    "rows": 2304,
+    "families": 12,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "max_tokens_including_bos": 182,
+    "max_reply": 0,
+    "sha256": "068c4389680099d3f511f29e95271ed56ba534aaa1ee01c9c152665cd7a72105"
+  },
+  "equivalent": {
+    "rows": 288,
+    "families": 12,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "max_tokens_including_bos": 129,
+    "max_reply": 6,
+    "sha256": "c777ed293f25ff85c9390115ca438dabaad09a864775136d13bd26fc22b10193"
+  },
+  "balance": {
+    "seed": 7,
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "pl",
+      "uk"
+    ],
+    "families_per_language": 64,
+    "induced_per_language": 32,
+    "explicit_per_language": 32,
+    "first_wins_questions_per_language": {
+      "base": {
+        "always_first_wins": 8,
+        "never_first_wins": 8,
+        "never_first_loses": 8,
+        "always_first_loses": 8,
+        "always_last_wins": 8,
+        "never_last_wins": 8,
+        "always_last_loses": 8,
+        "never_last_loses": 8
+      },
+      "front": {
+        "always_first_wins": 8,
+        "never_first_wins": 8,
+        "always_first_loses": 8,
+        "never_first_loses": 8,
+        "always_last_wins": 8,
+        "never_last_wins": 8,
+        "never_last_loses": 8,
+        "always_last_loses": 8
+      },
+      "split": {
+        "always_first_wins": 8,
+        "never_first_wins": 8,
+        "never_first_loses": 8,
+        "always_first_loses": 8,
+        "never_last_wins": 8,
+        "always_last_wins": 8,
+        "never_last_loses": 8,
+        "always_last_loses": 8
+      },
+      "ordinal": {
+        "always_first_wins": 8,
+        "never_first_wins": 8,
+        "never_first_loses": 8,
+        "always_first_loses": 8,
+        "never_last_wins": 8,
+        "always_last_wins": 8,
+        "never_last_loses": 8,
+        "always_last_loses": 8
+      }
+    }
+  }
+}

@@ -315,6 +315,7 @@ from nsm.core import conversation as conversation_records
 from nsm.core import translate as translate_records
 from nsm.core import pretend as pretend_records
 from nsm.core import transfer as transfer_records
+from nsm import structured_check
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -6376,6 +6377,7 @@ CHECKS = {
     "vocabulary": by_lang(vocabularies),
     "access": by_lang(readback.check),
     "transfer": by_lang(transferred),
+    "structured": by_lang(structured_check.check),
     "meaning": by_lang(meanings),
     "talk": talks,
 }

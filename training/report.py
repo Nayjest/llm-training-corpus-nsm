@@ -782,6 +782,34 @@ def readme_runs(found: list[dict]) -> None:
             rows.append(f"| [{run}](runs/{run}/) | {block['layout']} | {s['content_ok']}/{s['prompts']} | "
                         f"{s['format_ok']}/{s['prompts']} | {s['both_content']}/{s['questions']} | "
                         f"{s['switched_content']}/{s['pair_orders']} | {s['joint_content']}/{s['pairs']} |")
+    transfer = [(r["id"], r["summary"]["transfer"]) for r in found if "transfer" in r["summary"]]
+    if transfer:
+        rows += ["", "### [Transfer scores](#rule-and-event-transfer)", "",
+                 "| run | languages | depots | scoring | accuracy | coverage | both events | both rules | all four |",
+                 "|---|---|---:|---|---:|---:|---:|---:|---:|"]
+        for run, block in transfer:
+            for mode in ("exact", "rank"):
+                s = block[mode]["all"]["source"]
+                rows.append(f"| [{run}](runs/{run}/) | {', '.join(block['translations'])} | {block['sources']} | "
+                            f"{mode} | {s['accuracy']:.2%} | {s['coverage']:.2%} | {s['event_both']:.2%} | "
+                            f"{s['law_both']:.2%} | {s['all_four']:.2%} |")
+    composition = [(run, block["composition"]) for run, block in transfer if "composition" in block]
+    if composition:
+        rows += ["", "### [Composition scores](#composition-diagnostics)", "",
+                 "Rule, role and application count individual answers. The last four columns show correct applications "
+                 "among units that passed both prerequisites. Calibrated scores subtract a per-answer baseline, "
+                 "so the application column can differ from raw rank above.", "",
+                 "| run | scoring | rule | role | application | items | rule pairs | event pairs | grids |",
+                 "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for run, block in composition:
+            for mode in ("exact", "calibrated"):
+                counts = block[mode]["all"]
+                items = counts["items"]
+                cells = [f"{items[k]}/{items['total']}" for k in ("rule", "role", "application")]
+                for unit in ("items", "law_pairs", "event_pairs", "quartets"):
+                    c = counts[unit]
+                    cells.append(f"{c['joint']}/{c['both']}" if c["both"] else "— (0 eligible)")
+                rows.append(f"| [{run}](runs/{run}/) | {mode} | " + " | ".join(cells) + " |")
     head, rest = text.split(MARK[0], 1)
     _, tail = rest.split(MARK[1], 1)
     path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",

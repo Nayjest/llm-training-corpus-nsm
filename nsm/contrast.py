@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 
 from nsm.core import kinds
-from nsm.core.contrast import DOMAINS, SPLITS, journal, stream
+from nsm.core.contrast import DOMAINS, SPLITS, equivalent, journal, panels, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast.world import library
 from nsm.core.realize import Language
@@ -36,8 +36,8 @@ def inventory(code, seed):
             if any(p.axis == "branch" and p.changed for p in pairs):
                 groups["branch_answer_changed"].append(name)
     native = {"predict": "dominoes", "mind": "moved", "grid": "horizontal comparison",
-              "logic": "two chains of universal rules"}
-    related = "episode arithmetic clock people relation steps pretend sequence measure numbers game".split()
+              "logic": "two chains of universal rules", "relation": "first and last move"}
+    related = "episode arithmetic clock people steps pretend sequence measure numbers game".split()
     fixed = ("meaning vocabulary application known access spelling propername figure explain "
              "history geography science words hello about").split()
     groups["shared_solver"] = native
@@ -51,6 +51,10 @@ def inventory(code, seed):
 def structure(family):
     """Conservative second count. Ignore absolute offsets and relabelling of places."""
     domain, *args = family.key
+    if domain in panels.PLANS:
+        return (domain,)
+    if domain == "dependency":
+        return (domain, args[1] - args[0])
     if domain == "visit":
         return (args[1]-args[0], *(s.args[2] for trace in family.members.values() for s in trace.facts))
     if domain == "circuit":
@@ -65,10 +69,19 @@ def structure(family):
 
 def selected(batch):
     """Independently sample one pair per factor and outcome, including negative controls."""
+    return sample_pairs(chain(batch.pairs(), batch.controls()), batch.family.id)
+
+
+def extra_pairs(batch):
+    """Sample held-out readings without advancing the main sampler's RNG."""
+    return sample_pairs(equivalent.controls(batch), "equivalent:" + batch.family.id)
+
+
+def sample_pairs(pairs, seed):
     groups = defaultdict(list)
-    for p in chain(batch.pairs(), batch.controls()):
+    for p in pairs:
         groups[p.axis, p.changed].append(p)
-    rng = random.Random(batch.family.id)
+    rng = random.Random(seed)
     for key in sorted(groups):
         p = rng.choice(groups[key])
         row = p.record()
@@ -77,7 +90,7 @@ def selected(batch):
         yield row
 
 
-def measure(batches, chats=None, pairs=None):
+def measure(batches, chats=None, pairs=None, extras=None):
     families, structures, stories, prompts = set(), set(), set(), set()
     counts, axes, depths, cues = Counter(), Counter(), Counter(), Counter()
     concepts, layers = Counter(), Counter()
@@ -87,6 +100,10 @@ def measure(batches, chats=None, pairs=None):
         families.add(family.id)
         structures.add(structure(family))
         counts["batches"] += 1
+        if family.key[0] == "dependency":
+            counts["form_"+batch.surface.form] += 1
+        if batch.surface and batch.surface.reading:
+            counts["reading_"+batch.surface.reading] += 1
         for c in batch.cases:
             counts["chats"] += 1
             depths[len(c.turns)] += 1
@@ -122,6 +139,9 @@ def measure(batches, chats=None, pairs=None):
             for row in selected(batch):
                 print(json.dumps(row, ensure_ascii=False), file=pairs)
                 counts["exported_pairs"] += 1
+        if extras:
+            for row in extra_pairs(batch):
+                print(json.dumps(row, ensure_ascii=False), file=extras)
     return dict(counts, families=len(families), reduced_keys=len(structures), stories=len(stories),
                 first_prompts=len(prompts), depths=depths, axes=axes, answers=freq, cues=cues,
                 concepts=concepts, layers=layers)
@@ -130,19 +150,26 @@ def measure(batches, chats=None, pairs=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lang", default=",".join(CODES))
-    parser.add_argument("--domains", default=",".join((*DOMAINS, "journal")))
+    parser.add_argument("--domains")
     parser.add_argument("--split", choices=SPLITS, default="train")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--each", type=int, default=10)
+    parser.add_argument("--each", type=int, help="cap batches per domain, including each panel task")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--inventory", action="store_true")
     parser.add_argument("--chats", action="store_true")
     parser.add_argument("--pairs", action="store_true")
     args = parser.parse_args()
-    if args.each < 1 or ((args.chats or args.pairs or args.inventory) and not args.out):
+    if (args.each is not None and args.each < 1) or ((args.chats or args.pairs or args.inventory) and not args.out):
         parser.error("use positive --each and provide --out for exports")
     if args.pairs and args.split == "train":
         parser.error("evaluation pairs require --split valid or probe")
+    domains = (*DOMAINS, "journal", *panels.TRAIN)
+    if args.split == "probe":
+        domains = (*domains, panels.HELD)
+    if args.domains:
+        domains = args.domains.split(",")
+        if panels.HELD in domains and args.split != "probe":
+            parser.error("panel-combined belongs to the probe only")
     with ExitStack() as stack:
         def output(name, enabled):
             if enabled:
@@ -151,14 +178,22 @@ def main():
             args.out.mkdir(parents=True, exist_ok=False)
         chats = output("chats.jsonl", args.chats)
         pairs = output("pairs.jsonl", args.pairs)
+        additional = args.pairs and args.split == "probe" and any(
+            d in ("dependency", *equivalent.COMPARISONS) for d in domains)
+        extras = output("equivalent.jsonl", additional)
         report = dict(split=args.split, seed=args.seed, cells={}, inventory={})
         for code in args.lang.split(","):
             if args.inventory:
                 report["inventory"][code] = inventory(code, args.seed)
-            for d in args.domains.split(","):
-                batches = (journal.journals(code, args.seed, args.split) if d == "journal"
-                           else stream(code, d, args.seed, args.split))
-                result = measure(islice(batches, args.each), chats, pairs)
+            for d in domains:
+                if d in panels.PLANS:
+                    batches = panels.batches(code, d, args.seed, args.split)
+                    limit = args.each  # Complete balanced practice unless explicitly capped.
+                else:
+                    batches = (journal.journals(code, args.seed, args.split) if d == "journal"
+                               else stream(code, d, args.seed, args.split))
+                    limit = args.each or 10
+                result = measure(islice(batches, limit), chats, pairs, extras)
                 report["cells"][code+"/"+d] = result
                 print(code, d, *(f"{k}={result[k]}" for k in
                                  ("families", "reduced_keys", "stories", "first_prompts", "chats")), flush=True)

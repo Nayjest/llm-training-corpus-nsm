@@ -9,7 +9,7 @@ from nsm.chat import corpus_of
 from nsm.core import mind, predict, yamlio
 from nsm.core.dialogue.words import CODES
 from nsm.core.realize import LANGS, Language, listed
-from . import topics
+from . import equivalent, topics
 from .world import Family, Frame
 
 
@@ -29,6 +29,11 @@ def people(code):
 def noun(lang, obj, n):
     form = lang.count_form({"one": 1, "few": 2}.get(lang.plural(n), 5))
     return lang.objects[obj][form or "nom"]
+
+
+def subjects(key):
+    """Roles governing verb agreement, independent of mention order."""
+    return {"leave_pair": ("a", "b"), "previous_move": ("b",)}.get(key, ("a",))
 
 
 @dataclass(frozen=True)
@@ -67,8 +72,10 @@ class Case:
 
 
 class Surface:
-    def __init__(self, code, seed, *, cast=None, obj=None, order=None):
+    def __init__(self, code, seed, *, cast=None, obj=None, order=None, form="base", reading=None):
         self.code = code
+        self.form = form
+        self.reading = reading
         self.lang = Language.load(code)
         self.seed = seed
         self.cast = cast or self.rng("cast").sample(range(50), 3)
@@ -91,13 +98,17 @@ class Surface:
                 who = self.person(p)
                 slots.update({role: who["name"], role+"g": who["gen"], role+"d": who["dat"]})
         if key not in templates:
-            key += "_" + self.person(a)["gender"]
+            roles = {"a": a, "b": b}
+            key += "_f" if all(self.person(roles[s])["gender"] == "f" for s in subjects(key)) else "_m"
         template = self.rng(("phrase", key.removesuffix("_m").removesuffix("_f"))).choice(templates[key])
         return self.lang.fill(template.format(**slots, thing=self.lang.mind["things"][self.thing]))
 
     def story(self, trace):
         a, b = self.pair
         first = trace.facts[0]
+        if first.kind == "round":
+            from . import dependency
+            return dependency.story(self, trace, variant=self.form)
         if first.kind == "rules":
             from . import deduction
             return deduction.story(self, trace)
@@ -151,10 +162,7 @@ class Surface:
             # we can name both people together, even after a solo action.
             if joint_exit(i):
                 other = events[i+1].args[0]
-                key = "leave_pair"
-                if key not in words(self.code):
-                    key += "_f" if all(self.person(p)["gender"] == "f" for p in (person, other)) else "_m"
-                lines.append(self.say(key, person, other))
+                lines.append(self.say("leave_pair", person, other))
                 i += 2
                 continue
             name = self.person(person)["name"]
@@ -171,6 +179,8 @@ class Surface:
         return self.lang.fill(" ".join(lines))
 
     def question(self, q):
+        if self.reading == "not" and q.kind in equivalent.OPPOSITE:
+            return self.say("not_" + equivalent.OPPOSITE[q.kind])
         if q.kind == "deduce":
             from . import deduction
             return deduction.question(self, *q.args)
@@ -205,7 +215,7 @@ class Surface:
                 if q not in questions:
                     questions[q] = self.question(q)
                 turns.append((questions[q], self.answer(q, trace.answers[q])))
-            ids = frozenset(topics.story_ids(family.key[0], trace, self))
+            ids = frozenset(topics.story_ids(family.key[0], trace, self, variant=self.form))
             args = (self.code, family.id, family.split, family.key[0], member, story, family.key, ids)
             for q, turn in zip(ordered, turns):
                 yield Case(*args, (q,), (turn,))

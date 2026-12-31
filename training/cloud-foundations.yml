@@ -1,12 +1,12 @@
 # The foundations-transfer experiment: do symbolic records make the corpus's
-# own records learn faster? Four arms of qwen3-s, three seeds each, the same
+# own records learn faster? Four arms of `s`, three seeds each, the same
 # number of steps: training/foundations/README.md.
 #   python -m training.cloud up training/cloud-foundations.yml
 runs:
-  - {config: training/configs/qwen3-s-sym-none.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-sym-mixed.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-sym-first.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-sym-x6.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/foundations/s-sym-none.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/foundations/s-sym-mixed.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/foundations/s-sym-first.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/foundations/s-sym-x6.toml, seeds: [0, 1, 2]}
 machines: 6              # two runs each, about 45 minutes in all
 budget: 3.0
 max_hours: 3

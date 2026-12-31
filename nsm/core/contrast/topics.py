@@ -12,16 +12,24 @@ ASK = {
     "initial": "ask:how_many", "now": "ask:how_many", "total": "ask:how_many",
     "acted": "ask:yesno", "imagined": "ask:would", "pieces": "ask:how_many",
     "left": "ask:left", "right": "ask:right", "was_left": "ask:left", "was_right": "ask:right",
-    "position": "ask:where", "present": "ask:yesno", "departure": "time_point",
+    "position": "ask:where", "direction": "ask:where", "present": "ask:yesno", "departure": "time_point",
     "first_in": "ask:first", "first_out": "ask:first", "last_out": "ask:last",
     "earliest": "ask:first", "first_press": "ask:first", "light": "time_point",
     "cause": "ask:who", "effect": "cause", "without": "ask:would",
     "deduce": "ask:yesno", "seen": "ask:yesno", "begin": "ask:first", "finish": "ask:last",
+    "first_wins": "ask:yesno", "starter": "ask:first", "winner": "ask:who",
 }
 
 
-def story_ids(domain, trace, view):
+def story_ids(domain, trace, view, *, variant="base"):
     first = trace.facts[0]
+    if domain == "dependency":
+        from .dependency import play
+        ids = {"game", "rule", "win", "clock", "before", "after"}
+        action = play(view, variant)
+        if action and action != "play_times":
+            ids.add(action.removeprefix("play_"))
+        return ids
     if domain == "journal":
         # The source scene has its own questions. Only its narrative is read.
         return concepts.world_ids(replace(trace.states[0], questions=[])) | {"read", "reader"}

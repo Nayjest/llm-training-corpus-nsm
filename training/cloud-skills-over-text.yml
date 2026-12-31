@@ -6,31 +6,31 @@
 # Stage 1, how much: the text-only controls and 8k / 32k / 128k records a skill,
 # at sizes S and XS, and twice the text at S. Stage 2, when: 32k a skill at S, as a
 # share that rises, a final phase, blocks, easier skills first, and C3c's strict
-# mastery gate (even is qwen3-s-r32k). Stage 3, notation: digits and words at
+# mastery gate (even is `s-r32k`). Stage 3, notation: digits and words at
 # 8k / 32k / 128k, and the scrambled controls of both notations at 32k.
 # About 46 GPU-hours on RTX 3090s.
 # `weight`: the run's steps over its corpus epochs' steps, so the runs share out evenly.
 runs:
-  - {config: training/configs/qwen3-s-text.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-r8k.toml, seeds: [0, 1, 2], weight: 1.17}
-  - {config: training/configs/qwen3-s-r32k.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r128k.toml, seeds: [0, 1, 2], weight: 3.68}
-  - {config: training/configs/qwen3-s-text-e20.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-r32k-e20.toml, seeds: [0, 1, 2], weight: 1.34}
-  - {config: training/configs/qwen3-xs-text.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-xs-r8k.toml, seeds: [0, 1, 2], weight: 1.17}
-  - {config: training/configs/qwen3-xs-r32k.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-xs-r128k.toml, seeds: [0, 1, 2], weight: 3.68}
-  - {config: training/configs/qwen3-s-r32k-rising.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r32k-late.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r32k-blocks.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r32k-ordered.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r32k-gated.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r8k-words.toml, seeds: [0, 1, 2], weight: 1.17}
-  - {config: training/configs/qwen3-s-r32k-words.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r128k-words.toml, seeds: [0, 1, 2], weight: 3.68}
-  - {config: training/configs/qwen3-s-r32k-scr.toml, seeds: [0, 1, 2], weight: 1.67}
-  - {config: training/configs/qwen3-s-r32k-words-scr.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-text.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/skills-over-text/s-r8k.toml, seeds: [0, 1, 2], weight: 1.17}
+  - {config: training/configs/archive/skills-over-text/s-r32k.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r128k.toml, seeds: [0, 1, 2], weight: 3.68}
+  - {config: training/configs/archive/skills-over-text/s-text-e20.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/skills-over-text/s-r32k-e20.toml, seeds: [0, 1, 2], weight: 1.34}
+  - {config: training/configs/archive/skills-over-text/xs-text.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/archive/skills-over-text/xs-r8k.toml, seeds: [0, 1, 2], weight: 1.17}
+  - {config: training/configs/archive/skills-over-text/xs-r32k.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/xs-r128k.toml, seeds: [0, 1, 2], weight: 3.68}
+  - {config: training/configs/archive/skills-over-text/s-r32k-rising.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r32k-late.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r32k-blocks.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r32k-ordered.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r32k-gated.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r8k-words.toml, seeds: [0, 1, 2], weight: 1.17}
+  - {config: training/configs/archive/skills-over-text/s-r32k-words.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r128k-words.toml, seeds: [0, 1, 2], weight: 3.68}
+  - {config: training/configs/archive/skills-over-text/s-r32k-scr.toml, seeds: [0, 1, 2], weight: 1.67}
+  - {config: training/configs/archive/skills-over-text/s-r32k-words-scr.toml, seeds: [0, 1, 2], weight: 1.67}
 machines: 20             # 60 runs, about 2.3 GPU-hours a machine
 budget: 12.0             # the estimate is $9.3-11.6; the account had $12.76 at launch
 max_hours: 4

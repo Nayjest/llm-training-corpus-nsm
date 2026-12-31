@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_blocks.html" import shown %}
+{% block title %}Generate {{ kind }}{% endblock %}
+{% block body %}
+<p><a href="/generate">Stories</a> · <a href="/generate/contrast">Contrast families</a> · <a href="{{ type_doc(kind) }}">Documentation for {{ kind }}</a></p>
+<form>
+  <select name="type" aria-label="Record type">
+    {% for k in kinds %}<option{% if k == kind %} selected{% endif %}>{{ k }}</option>{% endfor %}
+  </select>
+  <span>{% for c in langs %}<label><input type="checkbox" name="lang" value="{{ c }}"{% if c in codes %} checked{% endif %}> {{ c }}</label> {% endfor %}</span>
+  <label>seed <input name="seed" value="{{ seed }}" size="8" placeholder="random"></label>
+  <label>records <input name="n" type="number" min="1" max="10" value="{{ n }}" style="width: 4em"></label>
+  <label><input type="checkbox" name="check" value="1"{% if check %} checked{% endif %}> run the validator</label>
+  <button>Generate</button>
+  <a href="{{ request.url.remove_query_params('seed') }}">another seed</a>
+</form>
+<p class="muted">The first {{ n }} records of <code>{{ kind }}</code> in each chosen language, as
+  <code>python -m nsm --types {{ kind }} --each {{ n }} --seed {{ seed }}</code> draws them. Most types
+  give their records in a fixed order and the seed draws only the names; the same seed gives the same page.</p>
+
+{% for code, why in missing.items() %}<p class="bad">{{ code }}: {{ why }}</p>{% endfor %}
+
+{% if check %}
+<section>
+  <h2>Validator</h2>
+  <p class="muted">The type's check in <code>nsm.validate</code>, over all its records in the language, not only those shown.</p>
+  {% for code, found in findings.items() %}
+  <details{% if found %} open{% endif %}>
+    <summary><b>{{ code }}</b> · {% if found %}<span class="bad">{{ found|length }} findings</span>{% else %}<span class="ok">clean</span>{% endif %}</summary>
+    {% if found %}<ul>{% for finding in found[:20] %}<li>{{ finding }}</li>{% endfor %}</ul>{% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% else %}
+<p class="muted">The validator checks every record of the type, which takes from a second to a few minutes:
+  <a href="{{ request.url.include_query_params(check=1, seed=seed) }}">run it</a>.</p>
+{% endif %}
+
+{% for row in rows %}
+<h3>{{ loop.index }}. {{ kind }}</h3>
+<div class="grid">
+  {% for code, item, chat in row %}
+  <div>
+    <b>{{ code }}</b>{% if item %} <span class="muted">· level {{ item.layer }}{% if item.tags %} · {{ item.tags|sort|join(", ") }}{% endif %}</span>
+    <div class="text" lang="{{ code }}">{{ item.text }}</div>
+    {% if chat %}
+    <details>
+      <summary>Chat view · {{ chat|length }} messages</summary>
+      {% for m in chat %}<div class="turn {{ m.role }}" lang="{{ code }}"><b>{{ m.role }}</b>{{ shown(m.content) }}</div>{% endfor %}
+    </details>
+    {% endif %}
+    {% else %}<p class="muted">No record.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

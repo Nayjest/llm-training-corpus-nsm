@@ -59,7 +59,7 @@ test leaves that source unresolved.
 - Six final VG1 S checkpoints (8,914,183 parameters, context 512), ten
   epochs, six languages, dataset 0.30.0. Training used
   [this revision](https://github.com/Nayjest/llm-training-corpus-nsm/tree/cdbd2f2b8299b0a6164db61e519ef5f30ba91470)
-  and [the prose recipe](../../training/configs/qwen3-s-books-prose.toml).
+  and [the prose recipe](../../training/configs/experiments/book_pass/s-books-prose.toml).
   The [launch file](../../training/cloud-books-full.yml) pins both values
   explicitly. At the training revision the omitted value meant zero.
   Estimated cost for the Vast.ai launch was $0.90.

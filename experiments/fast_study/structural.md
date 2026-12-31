@@ -63,7 +63,7 @@ checkpoint path only. Standard Qwen3 export and the packing control's
 
 Counts below use the 8,192-entry vocabulary and unique trainable parameters.
 Packed, taper, recursive and shift all have the control count.
-The L shape comes from [qwen3-l-c-e10.toml](../../training/configs/qwen3-l-c-e10.toml).
+The L shape comes from [qwen3-l-c-e10.toml](../../training/configs/l-c-e10.toml).
 These checks exercise shapes independently of the data layout in each file.
 
 | Size | Control | Factor | Gated | Block calls, control → recursive |

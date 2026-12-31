@@ -42,7 +42,7 @@
     - {action: put_spot, agent: A, patient: X, rel: in, place: C, link: before}
     - {action: move_spot, agent: A, patient: C, rel: R2, place: P2}
 
-# one thing into the basket in the morning, another in the evening
+# one thing into the basket in the morning or the afternoon, another later
 - scenario: two_into_one
   people: [A]
   things: {X: thing_or_food, Y: thing_or_food, C: container_or_furniture}
@@ -52,7 +52,7 @@
     - {pred: be_free, args: {theme: X, near: A}}
     - {pred: be_free, args: {theme: Y, near: A}}
   steps:
-    - {action: take, agent: A, patient: X, link: morning}
+    - {action: take, agent: A, patient: X, link: [morning, afternoon]}
     - {action: put_spot, agent: A, patient: X, rel: R1, place: C}
-    - {action: take, agent: A, patient: Y, link: evening}
+    - {action: take, agent: A, patient: Y, link: [afternoon, evening]}
     - {action: put_spot, agent: A, patient: Y, rel: R1, place: C}
