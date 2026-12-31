@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "6.0.0"
+VERSION = "7.0.0"
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
@@ -73,14 +73,20 @@ def name(case: dict) -> str:
     return f"{case['lang']}.{case['id']}"
 
 
-def checks(case: dict) -> list[tuple[str | None, str, list, list]]:
-    """(question, prompt, expect, reject) for each answer the case asks for.
+def checks(case: dict) -> list[tuple[str | None, str, list | dict, list]]:
+    """(question, prompt, expect, reject) for each answer the case asks for;
+    for an item graded by the `block` rule, `expect` is its `block` (a dict).
     No space after "<": a word-piece model puts it into the answer's first token."""
     text = case["text"].strip()
     if "ask" not in case:
         return [(None, text, case["expect"], case.get("reject", []))]
-    return [(a["q"], f"{text}\n> {a['q']}\n<", a["expect"], a.get("reject", []))
+    return [(a["q"], f"{text}\n> {a['q']}\n<", a["block"] if "block" in a else a["expect"], a.get("reject", []))
             for a in case["ask"]]
+
+
+def phrases_of(expect: list | dict) -> list[str]:
+    """What an item expects in words: its phrases, or a block's text."""
+    return [expect["text"]] if isinstance(expect, dict) else list(expect)
 
 
 @lru_cache(maxsize=4096)
@@ -327,10 +333,11 @@ def check(cases: list[dict]) -> list[str]:
     or a character train never shows, unless `new_words` names the word
     or a word with that character;
     or name in `related` a scenario or record type the datasets do not have;
-    or, if it says what it `generalizes`, be passed without reading its text.
+    or, if it says what it `generalizes`, be passed without reading its text;
+    or give a `block` that does not read as its format.
     Of `expect` only the first phrase is held to train: it is the corpus's
     own answer, and the others are other ways to say it (another form of
-    a word, a chat model's words)."""
+    a word, a chat model's words). A block's text is held to train whole."""
     ids = Counter(name(c) for c in cases)
     problems = [f"{i}: {n} cases have this id" for i, n in ids.items() if n > 1]
     stats = json.loads((DATASETS / "stats.json").read_text("utf-8"))["languages"]
@@ -342,9 +349,10 @@ def check(cases: list[dict]) -> list[str]:
                   for s in ("train", "valid", "probe")}
         words = {w.lower() for w in WORD.findall(splits["train"])}
         chars = set(splits["train"])
-        for case in (c for c in cases if c["lang"] == lang):
+        mine = [c for c in cases if c["lang"] == lang]
+        for case in mine:
             if "generalizes" in case:
-                problems += skill_not_recall(case, usual, splits["train"])
+                problems += skill_not_recall(case, usual, splits["train"], even_skills(mine))
             problems += [f"{name(case)}: related {r!r} is no scenario or record type of {lang}"
                          for r in case.get("related", []) if r not in kinds]
             problems += [f"{name(case)}: the text is in {s}.txt"
@@ -353,10 +361,12 @@ def check(cases: list[dict]) -> list[str]:
             if case["skill"].endswith("_new"):
                 problems += [f"{name(case)}: «{q}» is in {s}.txt" for q, *_ in checks(case) if q
                              for s, text in splits.items() if flat(q) in text]
-            phrases = [p for _, _, expect, reject in checks(case) for p in expect + reject]
+            phrases = [p for _, _, expect, reject in checks(case) for p in phrases_of(expect) + reject]
             problems += [f"{name(case)}: {p!r} is not a string, quote it" for p in phrases
                          if not isinstance(p, str)]
-            answers = [str(expect[0]) for _, _, expect, _ in checks(case)]
+            problems += [f"{name(case)}: «{q}»: {why}" for q, _, expect, _ in checks(case)
+                         if isinstance(expect, dict) and (why := block_problem(expect))]
+            answers = [str(phrases_of(expect)[0]) for _, _, expect, _ in checks(case)]
             said = flat(" ".join([case["text"], *(q or "" for q, *_ in checks(case)), *answers]))
             new = {w.lower() for w in case.get("new_words", [])}
             unknown = sorted({w for w in WORD.findall(said) if w.lower() not in words | new})
@@ -366,6 +376,25 @@ def check(cases: list[dict]) -> list[str]:
             if strange:
                 problems.append(f"{name(case)}: characters train never shows: {''.join(sorted(strange))}")
     return problems
+
+
+def block_problem(block: dict) -> str:
+    """What keeps a `block` from grading a reply, or "": a key it does not
+    know, an order that is none of ORDERS, a text that does not read as
+    its format, or a text that fails itself."""
+    if not isinstance(block.get("text"), str) or not block.get("format"):
+        return "a block needs a text and a format"
+    if set(block) - {"text", "format", "order", "exact"}:
+        return f"a block has no {', '.join(sorted(set(block) - {'text', 'format', 'order', 'exact'}))}"
+    if not set(block.get("order", [])) <= set(ORDERS):
+        return f"a block's order is some of {', '.join(ORDERS)}"
+    try:
+        structured().read_as(block["format"], block["text"].strip("\n").split("\n"))
+    except Exception as e:
+        return f"the block does not read as {block['format']}: {e}"
+    if not block_passed(f"{FENCE}\n{block['text']}\n{FENCE}", block):
+        return "the block's own text fails it"
+    return ""
 
 
 def answer_text(response: str, *, prompt: str | None = None) -> str:
@@ -400,6 +429,97 @@ def answer_text(response: str, *, prompt: str | None = None) -> str:
     return " ".join(lines).replace("...", "…")
 
 
+FENCE = "```"
+ORDERS = ("rows", "keys")        # what order a `block` item may say counts
+
+
+def opens_block(line: str) -> bool:
+    """A line that opens a fenced block: three backticks and a language tag
+    or nothing, as `nsm.chat.opens_block` reads a record's answer."""
+    return line.startswith(FENCE) and "`" not in line[len(FENCE):]
+
+
+def block_lines(reply: str) -> list[str]:
+    """The lines of a reply's first fenced block, inside its fences (to the
+    reply's end where it is not closed); the whole reply where it has none."""
+    lines = [line.rstrip() for line in reply.strip().split("\n")]
+    for k, line in enumerate(lines):
+        if opens_block(line.strip()):
+            end = next((n for n in range(k + 1, len(lines)) if lines[n].strip() == FENCE), len(lines))
+            return lines[k + 1:end]
+    return lines
+
+
+def structured():
+    """The validator's readers, `nsm.structured_read`; the repository on
+    the path, for `python bench/run.py`."""
+    if str(HERE.parent) not in sys.path:
+        sys.path.insert(0, str(HERE.parent))
+    from nsm import structured_read
+    return structured_read
+
+
+def datum(value, keys: bool):
+    """A value as data: a word without the spaces around it, a number, a
+    yes-no, a list or an object (its keys in order where `keys` counts);
+    the type kept, so the number 1 is neither "1" nor true."""
+    if isinstance(value, str):
+        return "str", value.strip()
+    if isinstance(value, list):
+        return "list", tuple(datum(v, keys) for v in value)
+    if isinstance(value, dict):
+        items = tuple((k, datum(v, keys)) for k, v in value.items())
+        return "dict", items if keys else tuple(sorted(items))
+    return type(value).__name__, value
+
+
+def same_data(got, want, order: list[str]) -> bool:
+    """Whether two `Data` hold the same columns and rows: the columns in
+    their order where `keys` counts, else by their names; the rows in
+    their order where `rows` counts, else in any."""
+    keys = "keys" in order
+    at = list(range(len(want.names)))
+    if got.names != want.names:
+        if keys or sorted(got.names) != sorted(want.names) or len(set(want.names)) < len(want.names):
+            return False
+        at = [got.names.index(n) for n in want.names]
+
+    def rows(data, at):
+        return [datum(r, keys) if not isinstance(r, list) else tuple(datum(r[i], keys) for i in at)
+                for r in data.rows]
+    mine, theirs = rows(got, at), rows(want, range(len(want.names)))
+    return mine == theirs if "rows" in order else sorted(mine, key=repr) == sorted(theirs, key=repr)
+
+
+def block_passed(reply: str, block: dict) -> bool:
+    """The `block` rule: the reply's first fenced block, read as the
+    block's `format` by `nsm.structured_read`, holds the data of its
+    `text` (`same_data`, with the `order` it says counts); with `exact`,
+    its lines are the text's lines, spaces at their ends aside. A reply
+    in another format, or one the reader cannot read, fails."""
+    lines = block_lines(reply)
+    want = block["text"].strip("\n").split("\n")
+    if block.get("exact"):
+        return lines == [line.rstrip() for line in want]
+    sr = structured()
+    try:
+        got = sr.read_as(block["format"], lines)
+    except Exception:                   # whatever the reader meets in a reply: it does not read
+        return False
+    return same_data(got, sr.read_as(block["format"], want), block.get("order", []))
+
+
+def graded_reply(reply: str, question: str | None, prompt: str, expect: list | dict,
+                 reject: list) -> tuple[str, bool]:
+    """The answer kept of a reply, and whether it passes: for a `block`
+    item the reply as it is, by the `block` rule; for any other its first
+    reply (`answer_text`), by its phrases."""
+    if isinstance(expect, dict):
+        return reply.strip(), block_passed(reply, expect)
+    answer = answer_text(reply, prompt=prompt)
+    return answer, passed(answer, expect, reject, question, prompt=prompt)
+
+
 def ask(prompt: str) -> str:
     """The reply the model writes after the prompt.
 
@@ -408,22 +528,16 @@ def ask(prompt: str) -> str:
     every API takes them. A reply that opens a fenced block, which the
     stop at "\\n" ends at the fence, is asked again with no stop and
     BLOCK_TOKENS new tokens, and runs to its closing fence (`reply_of`).
+    The reply is graded by `graded_reply`.
     """
     import microcore as mc
     reply = str(mc.llm(prompt))
     if opens_block(reply.split("\n")[0].strip()) and reply_of(reply) == reply:      # a block not closed
         reply = reply_of(str(mc.llm(prompt, max_tokens=BLOCK_TOKENS, stop=None)))
-    return answer_text(reply, prompt=prompt)
+    return reply
 
 
-FENCE = "```"
 BLOCK_TOKENS = 400       # new tokens for a reply that opens a fenced block
-
-
-def opens_block(line: str) -> bool:
-    """A line that opens a fenced block: three backticks and a language tag
-    or nothing, as `nsm.chat.opens_block` reads a record's answer."""
-    return line.startswith(FENCE) and "`" not in line[len(FENCE):]
 
 
 def reply_of(text: str) -> str:
@@ -439,7 +553,7 @@ def reply_of(text: str) -> str:
     return text
 
 
-YES, NO = {"yes", "sí", "tak", "так"}, {"no", "nie", "ні"}
+YES, NO = {"yes", "sí", "tak", "так", "ja", "oui"}, {"no", "nie", "ні", "nein", "non"}
 GENERALIZES = ("transfer", "twist", "beyond", "compose")
 
 
@@ -459,12 +573,32 @@ def usual_answers(train: str) -> dict[str, Counter]:
     return answers
 
 
-def skill_not_recall(case: dict, usual: dict[str, Counter], train: str) -> list[str]:
+def polar(expect: list | dict) -> bool | None:
+    """Whether a yes/no question wants yes; None for any other."""
+    said = {e.casefold() for e in expect} if isinstance(expect, list) else set()
+    return bool(said & YES) if said & (YES | NO) else None
+
+
+def even_skills(cases: list[dict]) -> set[str]:
+    """The skills whose cases of one yes/no question each, among `cases`,
+    want yes as often as no: a repair case asks of one input whether it
+    is valid, and its skill holds as many valid inputs as broken ones."""
+    wants: dict[str, Counter] = {}
+    for case in cases:
+        said = [p for _, _, expect, _ in checks(case) if (p := polar(expect)) is not None]
+        if len(said) == 1:
+            wants.setdefault(case["skill"], Counter())[said[0]] += 1
+    return {skill for skill, n in wants.items() if n[True] == n[False]}
+
+
+def skill_not_recall(case: dict, usual: dict[str, Counter], train: str,
+                     even: set[str] = frozenset()) -> list[str]:
     """A case that says what it generalizes must be passed by reading its text,
     not by what train usually answers: its yes/no questions take both
-    answers, and a question that the usual answer to its form would pass,
-    or whose question and answer train holds as they are, has another of
-    the same form in the case that the usual answer fails."""
+    answers (or it asks one, and its skill is in `even`), and a question
+    that the usual answer to its form would pass, or whose question and
+    answer train holds as they are, has another of the same form in the
+    case that the usual answer fails."""
     problems = [f"{name(case)}: {key} is missing" for key in ("subskill", "form", "novelty")
                 if not case.get(key)]
     if case["generalizes"] not in GENERALIZES:
@@ -472,12 +606,11 @@ def skill_not_recall(case: dict, usual: dict[str, Counter], train: str) -> list[
     if case.get("form") not in (None, "seen", "new"):
         problems.append(f"{name(case)}: form is seen or new")
     asked = [(q, expect, reject) for q, _, expect, reject in checks(case) if q]
-    polar = {bool({e.casefold() for e in expect} & YES) for _, expect, _ in asked
-             if {e.casefold() for e in expect} & (YES | NO)}
-    if len(polar) == 1:
-        problems.append(f"{name(case)}: its yes/no questions all want «{'yes' if True in polar else 'no'}»")
+    said = [p for _, expect, _ in asked if (p := polar(expect)) is not None]
+    if len(set(said)) == 1 and not (len(said) == 1 and case["skill"] in even):
+        problems.append(f"{name(case)}: its yes/no questions all want «{'yes' if said[0] else 'no'}»")
     for q, expect, reject in asked:
-        if {e.casefold() for e in expect} & (YES | NO) or form(q) not in usual:
+        if isinstance(expect, dict) or polar(expect) is not None or form(q) not in usual:
             continue
         top, k = usual[form(q)].most_common(1)[0]
         n = sum(usual[form(q)].values())
@@ -502,14 +635,17 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
     results = []
     for case in cases:
         for question, prompt, expect, reject in checks(case):
-            answer = ask(prompt)
-            ok = passed(answer, expect, reject, question, prompt=prompt)
+            answer, ok = graded_reply(ask(prompt), question, prompt, expect, reject)
             results.append(dict(bench_version=VERSION, text=case["text"].strip(),
                                 id=name(case), skill=case["skill"], lang=case["lang"],
                                 **({"generalizes": case["generalizes"]} if "generalizes" in case else {}),
                                 question=question, answer=answer, passed=ok))
-            wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
-            shown = marked(answer, expect, reject, question, prompt=prompt)
+            if isinstance(expect, dict):
+                wanted = "" if ok else mc.ui.yellow(f"  expect: {flat(expect['text'])}")
+                shown = flat(answer)
+            else:
+                wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
+                shown = marked(answer, expect, reject, question, prompt=prompt)
             print(f"{len(results):>{len(str(total))}}/{total}  {mc.ui.green('pass') if ok else mc.ui.red('FAIL')}  "
                   f"{name(case)}  {question or '(continues the text)'}  → {shown}{wanted}",
                   flush=True)

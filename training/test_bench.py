@@ -102,5 +102,22 @@ class Replies(unittest.TestCase):
         self.assertEqual(found, [(long[:bench.BLOCK_NEW], None)])            # no fence within 400 tokens
 
 
+class Scores(unittest.TestCase):
+    def test_a_block_item_is_scored_by_the_block_rule(self) -> None:
+        """A `block` item keeps its reply whole and passes on the data;
+        a phrase item keeps its first reply, as before."""
+        items = [i for i in bench.items("en") if "block" in i]
+        self.assertTrue(items)
+        item = items[0]
+        fenced = " ```\n" + item["block"]["text"] + "\n```"
+        good, bad = bench.score([item, item], [fenced, " " + item["question"]])
+        self.assertTrue(good["passed"])
+        self.assertEqual(good["answer"], fenced.strip())
+        self.assertFalse(bad["passed"])
+        self.assertNotIn("expect", item)
+        phrase = next(i for i in bench.items("en") if "expect" in i)
+        self.assertEqual(bench.score([phrase], [phrase["expect"][0] + "\n> More?"])[0]["answer"], phrase["expect"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,28 +1,31 @@
 # bench — does a model trained on the corpus do what it teaches?
 
-**Benchmark v6.0.0** tests whether a small model can apply what it
+**Benchmark v7.0.0** tests whether a small model can apply what it
 learned from [the corpus](../datasets/) to new stories, questions and
 conversations. Each check earns one point for a correct reply in any
-accepted form. There is no separate formatting score.
+accepted form. There is no separate formatting score, except that a
+check whose answer is a block of data (see [Formats](#formats)) wants
+the data in the format it asks for.
 
 | Language file | Cases | Checks | Skills |
 |---|---:|---:|---:|
-| German (de) | 15 | 16 | 1 |
-| English (en) | 221 | 535 | 66 |
-| Spanish (es) | 206 | 502 | 61 |
-| French (fr) | 15 | 16 | 1 |
-| Polish (pl) | 207 | 509 | 61 |
-| Ukrainian (uk) | 210 | 520 | 61 |
-| All files | 874 | 2098 | 66 |
+| German (de) | 76 | 173 | 11 |
+| English (en) | 266 | 614 | 72 |
+| Spanish (es) | 257 | 611 | 67 |
+| French (fr) | 76 | 173 | 11 |
+| Polish (pl) | 258 | 618 | 67 |
+| Ukrainian (uk) | 261 | 629 | 67 |
+| All files | 1194 | 2818 | 72 |
 
 A **case** holds one text or conversation. Each question about it is
 a separate **check**. A case without an `ask` list gives one check.
-There are 1,889 explicit questions, 205 replies to a final chat turn and
-four story continuations. The 66 skills are the union across files.
-German and French cover only `thread`, so their rates describe a
-narrower set of skills.
+There are 2,609 explicit questions, 205 replies to a final chat turn and
+four story continuations. 156 of the questions, 26 a language, are
+answered with a block of data. The 72 skills are the union across files.
+German and French cover `thread`, the tables and the formats, so their
+rates describe a narrower set of skills.
 
-The 2,098 checks contain **2,084 distinct prompts**. Four arithmetic prompts
+The 2,818 checks contain **2,804 distinct prompts**. Four arithmetic prompts
 each appear in four language files, adding 12 checks. Two bilingual
 prompts each appear in two files, adding two more. No prompt repeats
 within a file. The file determines the language breakdown even when a
@@ -111,6 +114,16 @@ Version 6.0.0 keeps every check of 5.0.0 with the same grader and adds
 312 checks in 64 cases on tables, JSON and YAML (see [Tables](#tables)).
 Compare a 5.0.0 score only with the 1,786 shared checks of a 6.0.0 run.
 
+Version 7.0.0 keeps every check of 6.0.0 and adds 720 checks in 320
+cases: the six skills of [Formats](#formats) in all six languages (270
+cases, 474 checks), the tables, JSON and YAML of 6.0.0 in German and
+French (32 cases, 156 checks), and twins of the JSON and YAML cases of
+Spanish, Polish and Ukrainian with English keys (18 cases, 90 checks).
+Its grader adds the `block` rule, which grades a reply of several lines
+as data, and the runners keep such a reply whole to its closing fence.
+A phrase check is graded as in 6.0.0, so a 6.0.0 score compares with a
+7.0.0 one on the 2,098 shared checks.
+
 The API runner and `training.bench` save `bench_version` and the case
 `text` in every new JSONL row. Training totals also carry `bench_version`.
 An older file without this field is unversioned. Its dataset version
@@ -140,7 +153,9 @@ in a `<` marker or finishes an incomplete text (`…thought that the cup was sti
 
 ## How replies are graded
 
-The runner joins wrapped lines and ignores Markdown fences. A leading
+A check with a `block` answer is graded by the reply's data (see
+[Formats](#formats)). For every other check the runner joins wrapped
+lines and ignores Markdown fences. A leading
 Markdown quote such as `> 3` can be an answer. A number on a line of
 its own stays separate from a following calculation or explanation. A new
 dialogue turn ends the reply. If the model starts by replaying the
@@ -208,11 +223,13 @@ consistent and vary the correct position across stories and languages.
 
 | Language | Yes | No | First option | Second option |
 |---|---:|---:|---:|---:|
-| English | 71 | 72 | 10 | 10 |
-| Spanish | 68 | 69 | 10 | 10 |
-| Polish | 70 | 69 | 9 | 10 |
-| Ukrainian | 74 | 73 | 11 | 10 |
-| Total | 283 | 283 | 40 | 40 |
+| German | 22 | 22 | 2 | 2 |
+| English | 79 | 80 | 10 | 10 |
+| Spanish | 82 | 83 | 10 | 10 |
+| French | 22 | 22 | 2 | 2 |
+| Polish | 84 | 83 | 9 | 10 |
+| Ukrainian | 88 | 87 | 11 | 10 |
+| Total | 377 | 377 | 44 | 44 |
 
 These are counts of checks by prompt language. Yes/no includes
 questions with an explanation in the reference and four that ask for
@@ -222,12 +239,12 @@ An echo of the question or both alternatives does not count as a choice,
 and a choice that names its answer names a rejected option too.
 
 Balance removes the advantage of always choosing one side. Uniform
-guessing still averages 50% on these 646 checks if the model identifies
+guessing still averages 50% on these 842 checks if the model identifies
 the choices and expresses them in the requested language. With no
-other answers correct that contributes 323 of 2,098 points on average.
+other answers correct that contributes 421 of 2,818 points on average.
 This is a reference for interpreting the single score. There is no
 guessing penalty. The remaining questions can also have predictable
-answers, so 323 is not a chance estimate for the entire benchmark.
+answers, so 421 is not a chance estimate for the entire benchmark.
 
 For symbolic tasks the requested result is sufficient. The subtraction
 and integer division cases retain their historical IDs for comparisons.
@@ -317,9 +334,9 @@ use earlier versions of this probe.
 
 ## Tables
 
-English, Spanish, Polish and Ukrainian each have five cases of skill
-`table` and 24 checks, and three each of `json` and `yaml`, 15 checks
-each. A table case opens with a Markdown table, as
+Every language has five cases of skill `table` and 24 checks, and
+three each of `json` and `yaml`, 15 checks each; Spanish, Polish and
+Ukrainian have three more of each, below. A table case opens with a Markdown table, as
 `nsm.core.forms.table` writes one, and has a twin of skill
 `table_prose`, id ending in `_prose`, that tells the same facts as
 prose and asks the same questions. The two skills differ only in the
@@ -334,13 +351,81 @@ column, «Хто | Що | Де» (`beyond`).
 
 Skills `json` and `yaml` lay the rows of `table_who_what`,
 `table_what_where` and `table_three_columns` out as a JSON list of
-objects and a YAML list of mappings, keys being the table's header
-words in the file's language («хто», «що», «де»), with the same text
-after them and the same questions. Train shows neither format, nor the
-characters `{` and `}`, which the JSON cases name in `new_words`. The
-`_prose` twins are their control too. `python -m training.forms` gives
+objects and a YAML list of mappings, with the same text after them and
+the same questions. Their keys are English (`who`, `what`, `where`) in
+English, German and French. In Spanish, Polish and Ukrainian the cases
+of 6.0.0 keep the table's header words as keys («хто», «що», «де») and
+stay `beyond`. Each has a twin, id ending in `_english`, with English keys,
+as every JSON and YAML key of the structured records is (`transfer`).
+Train shows neither format, nor the characters `{` and `}`, which the
+JSON cases name in `new_words`. The `_prose` twins are their control too. `python -m training.forms` gives
 the same comparison on valid and probe, by the form each story record
 is laid out in.
+
+## Formats
+
+The six `data_*` skills of the [formats proposal](../docs/proposals/formats.md)
+(§9.1) give data in a table, a list or a file and ask about it. Every
+language has the same 45 cases and 79 checks:
+
+| Skill | Cases | Checks | What the cases ask | Generalizes |
+|---|---:|---:|---|---|
+| `data_read` | 10 | 30 | three questions a case (a value, a count, rows found by a value or a number, a sum, the most or the least, yes or no) in CSV, TSV, `key: value` records, aligned text, an HTML list, a nested Markdown list, Markdown headings, JSON two levels deep, a YAML mapping holding a list of mappings, and a Markdown table of eight rows with alignment colons | `transfer` 6, `beyond` 4 (six columns, the JSON, the YAML, eight rows) |
+| `data_read_prose` | 5 | 15 | the CSV, `key: value`, aligned text, HTML list and headings cases told as sentences, with the same questions | `transfer` 5 |
+| `data_order` | 6 | 6 | rows sorted by a number and by a word, the keys of JSON and YAML sorted, a Markdown table and aligned text aligned | `transfer` 4, `beyond` 2 (seven rows) |
+| `data_transform` | 6 | 6 | a column added by a rule and from sentences, a column dropped, a key renamed, two fields kept and then sorted, records kept by a number and written as CSV | `transfer` 4, `beyond` 2 (two requests no record chains) |
+| `data_convert` | 10 | 10 | four pairs probe holds out, three pairs of train on new rows, values with a comma quoted in CSV into JSON, seven rows of JSON into YAML, eight rows of a table with alignment colons into CSV | `beyond` 6, `transfer` 4 |
+| `data_repair` | 8 | 12 | four broken inputs (a comma missing in JSON, a YAML indent, a CSV row a value short whose value a sentence gives, an `<li>` not closed), each asked whether it is valid and then fixed, and four valid ones (JSON, YAML, a Markdown table of six columns, a TSV of seven rows) asked whether they are valid | `transfer` 6, `beyond` 2 |
+
+`data_read` and `data_read_prose` differ only by layout: the five
+`data_read` cases with a twin, id ending in `_prose`, ask the same
+questions of the same facts, so the gap between the two skills is what
+the layout costs. `data_convert` asks four of the pairs of formats that
+probe holds out (`held.pairs` of `nsm/core/structured/schemas.yaml`):
+a Markdown table as TSV, CSV as aligned text, JSON as an HTML list and
+YAML as a Markdown table. No case uses the schemas probe holds out
+(`plants`, `trips`) or the tasks it holds out in a format (`held.cells`).
+The word sort takes words whose order by code point is not the
+alphabet's: «Є» and «І» in Ukrainian, «Ł» in Polish, an umlaut or
+an accent in German, French and Spanish. English letters sort by code
+point as by the alphabet, so its case is a plain sort.
+
+Names follow the records: JSON and YAML keys are English, tables and
+lists name their columns in the language (the TSV of six columns has
+English headers, as half the records' CSV and TSV do), and a conversion
+keeps English names in every format. The questions and requests are the
+records' own wordings from `nsm/langs/<lang>/structured.yaml`, except
+the questions of the five cases with a prose twin, which are worded to
+read well of both. Most words a case says that train lacks are those
+the structured records bring, which the datasets do not hold yet; the
+cases name them in `new_words` until the datasets have them.
+
+A request whose answer is data has `block:` in place of `expect:`:
+
+```yaml
+    - q: "Sort the rows by the “Age” column, from smallest to largest."
+      block:
+        format: csv            # nsm.structured_read reads the reply as this
+        order: [rows, keys]    # the rows' order and the columns' order count
+        text: |-
+          Name,Age
+          Paul,19
+          Kate,34
+```
+
+The grader takes the reply's first fenced block, or the whole reply if
+it has none, and reads it and `text` as `format` with
+`nsm.structured_read`, the validator's readers. It passes when the two
+hold the same columns and rows: the columns in their order where `keys`
+counts, else matched by name; the rows in their order where `rows`
+counts, else in any order. A value is compared as data. The spaces
+around a word do not count, but a number is neither its digits in
+quotes nor a yes-no. CSV with semicolons is CSV. With `exact: true`, for
+a table to align, the lines must equal the text's, spaces at the ends
+of lines aside. A reply in another format, or one the reader cannot
+read, fails. Both runners let a reply that opens a fenced block run to
+its closing fence or to 400 new tokens, and keep it whole as the
+answer.
 
 ## Skill, not recall
 
@@ -348,8 +433,8 @@ A case can pass for three reasons other than the skill it names: train
 holds its question with the same answer, the answer train usually gives
 to that form of question happens to be right, or the model always says
 "yes". The cases that name a pack or record type no case reached before
-v3.0.0 (the section of each file before the tables) and the table
-cases say what they generalize and keep rules against all three, which
+v3.0.0 (the section of each file before the tables), the table
+cases and the formats cases say what they generalize and keep rules against all three, which
 `--check` enforces:
 
 - `generalizes` says what is new: `transfer` (a taught skill on names
@@ -362,6 +447,8 @@ cases say what they generalize and keep rules against all three, which
   whether the questions are worded as train words them (`seen`) or not
   (`new`).
 - Its yes/no questions take both answers, so a constant "yes" fails it.
+  A repair case asks of one input whether it is valid; its skill then
+  holds as many valid inputs as broken ones in the file.
 - A question that train's most usual answer to its form would pass
   (half or more of at least five answers), or whose question and answer
   train holds as they are, needs another question of the same form in
@@ -434,11 +521,15 @@ neighbour`, with `ask the neighbour for some` in `expect`.
   read, and the corpus's own answer is one it can write;
 - the questions of skills ending in `_new` are absent from all three splits;
 - every `expect` and `reject` is a string, and no two cases share an id;
+- a `block` has a `text` and a `format`, an `order` among `rows` and
+  `keys`, and a text that reads as its format and passes itself; its
+  words are held to train as the first phrase of `expect` is;
 - every name in `related` is a scenario or record type of that
   language's datasets (`stats.json`), so a case does not point at
   something train no longer has.
 - a case with `generalizes` has `subskill`, `form` and `novelty`, both
-  answers among its yes/no questions, and no question that train's usual
+  answers among its yes/no questions (or one, and a skill that balances
+  them), and no question that train's usual
   answer passes without a question of the same form that it fails (see
   [Skill, not recall](#skill-not-recall)).
 
