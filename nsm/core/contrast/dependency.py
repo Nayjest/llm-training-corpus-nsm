@@ -10,6 +10,7 @@ from itertools import product
 from nsm.core import relation
 from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
+from .equivalent import RULES
 from .surface import Surface, words
 from .world import Family, Trace, f, time
 
@@ -73,11 +74,24 @@ def play(view, variant):
     return PLAYS[1 - PLAYS.index(key)] if variant == "object" else key
 
 
+def explicit(view, trace, rule, *, probe=False):
+    """The same two times identify the family. Their order never signals the winner."""
+    if rule not in RULES or (probe and not rule.endswith("_wins")):
+        raise ValueError(rule)
+    s, t = sorted(trace.facts[0].args[:2])
+    first_wins, = trace.states[0]
+    named_wins = first_wins == rule.startswith("first_")
+    positive = named_wins == rule.endswith("_wins")
+    prefix = ("does_" if positive else "does_not_") if probe else ("always_" if positive else "never_")
+    return " ".join((view.say("duel"), view.say("duel_clock", s=s, t=t), view.say(prefix + rule)))
+
+
 def story(view, trace, *, variant="base"):
     if variant not in ("base", "mention", "object", "context", "words", "timed", *EVENTS):
         raise ValueError(variant)
     s, t, verdict = trace.facts[0].args
-    source = view.say("contest") + " " + view.say(verdict, s=s, t=t)
+    source = (explicit(view, trace, view.reading) if view.reading
+              else view.say("contest") + " " + view.say(verdict, s=s, t=t))
     fact, = trace.events[0].args
     a, b = "AB"[fact.a], "AB"[fact.b]
     before = fact.what == "before"
@@ -91,8 +105,10 @@ def story(view, trace, *, variant="base"):
             event = event.replace(short, printed)
     elif key == "play_times":
         # A held-out realization of the same event, without a comparative.
-        times = sorted(view.rng("new times").sample(range(18*60, 22*60), 2), reverse=not before)
-        event = view.say(key, a, b, s=time(times[0]), t=time(times[1]))
+        values = (s, t) if view.reading else view.rng("new times").sample(range(18*60, 22*60), 2)
+        times = sorted(values, reverse=not before)
+        x, y = times if view.reading else map(time, times)
+        event = view.say(key, a, b, s=x, t=y)
     else:
         order = words(view.code)["earlier" if before else "later"]
         event = view.say(key, a, b, when=order[int(variant == "words")])
@@ -101,7 +117,8 @@ def story(view, trace, *, variant="base"):
 
 def recast(view):
     """Keep the first two roles, rotate their names with the unused third name."""
-    return Surface(view.code, view.seed, cast=[*view.cast[1:], view.cast[0]], order=view.order)
+    return Surface(view.code, view.seed, cast=[*view.cast[1:], view.cast[0]], order=view.order,
+                   reading=view.reading)
 
 
 def rendering(view, trace, variant):
@@ -118,7 +135,7 @@ def practice(code, seed):
     from . import stream
     from .read import validate
 
-    for i, batch in enumerate(stream(code, "dependency", seed, "train", forms=("base",))):
+    for i, batch in enumerate(stream(code, "dependency", seed, "train", forms=("base",), wording=1)):
         form = ("base", "words", "timed")[i % 3]
         stories = {key: rendering(batch.surface, trace, form)
                    for key, trace in batch.family.members.items()}
@@ -168,19 +185,49 @@ def controls(batch):
                 yield Pair(variant, right, changed)
 
 
+def rule_controls(batch):
+    """Holding the event fixed, reverse polarity or also exchange the named position."""
+    from . import Pair
+    from .read import validate
+
+    def probe(case, rule):
+        source = explicit(batch.surface, batch.family.members[case.member], rule, probe=True)
+        result = replace(case, story=source + "\n" + case.story.split("\n")[1])
+        validate(case.code, result.messages)
+        return result
+
+    for pair in batch.pairs():
+        task = pair.left.queries[0].kind
+        if pair.axis == "source" and task in ("first_wins", "winner"):
+            for rule, inverse in (("first_wins", "last_wins"), ("last_wins", "first_wins")):
+                left = probe(pair.left, rule)
+                yield Pair("polarity_"+task, left, probe(pair.right, rule))
+                yield Pair("polarity_"+task, left, probe(pair.left, inverse))
+
+
 def solve(code, story, question):
     """Replay only the two printed lines. No trace, role ids or native solver."""
     from .read import minute, parse
     source, event = story.split("\n")
     header = words(code)["contest"][0] + " "
-    if not source.startswith(header):
-        raise ValueError("missing rule")
-    kind, old, _ = parse(code, VERDICTS, spelling(code, source[len(header):]), True)
+    direct = not source.startswith(header)
+    if not direct:
+        kind, old, _ = parse(code, VERDICTS, spelling(code, source[len(header):]), True)
+        # Index the two moves in chronological order, then find the observed winner.
+        rank = sorted((minute(old["s"]), minute(old["t"]))).index(
+            minute(old["t" if kind == "lost" else "s"]))
+    else:
+        _, _, rest = parse(code, ("duel",), spelling(code, source))
+        _, old, rest = parse(code, ("duel_clock",), rest)
+        # Exhaustive truth table, independent of how the renderer chose a polarity.
+        first = ("always_first_wins", "always_last_loses", "never_first_loses", "never_last_wins",
+                 "does_first_wins", "does_not_last_wins")
+        last = ("always_last_wins", "always_first_loses", "never_last_loses", "never_first_wins",
+                "does_last_wins", "does_not_first_wins")
+        kind, _, _ = parse(code, first + last, rest, True)
+        rank = int(kind in last)
     if old["s"] == old["t"]:
         raise ValueError("simultaneous moves")
-    # Index the two moves in chronological order, then find the observed winner.
-    rank = sorted((minute(old["s"]), minute(old["t"]))).index(
-        minute(old["t" if kind == "lost" else "s"]))
     if elision := words(code).get("move_elision"):
         full, short, printed = elision
         event = event.replace(short, full).replace(printed, full)
@@ -191,6 +238,8 @@ def solve(code, story, question):
     if key == "play_times":
         if new["s"] == new["t"]:
             raise ValueError("ambiguous order")
+        if direct and {old["s"], old["t"]} != {new["s"], new["t"]}:
+            raise ValueError("contradictory move times")
         forward = minute(new["s"]) < minute(new["t"])
     elif key in PLAYS:
         forward, = [k == "earlier" for k in ("earlier", "later")

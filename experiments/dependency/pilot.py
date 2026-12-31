@@ -53,7 +53,8 @@ def verdict(batch):
 
 def balanced(seed, split, n):
     counts = Counter()
-    for b in stream("en", "dependency", seed, split):
+    # This historical reader experiment learns only from previous-round verdicts.
+    for b in stream("en", "dependency", seed, split, wording=1):
         if counts[verdict(b)] < n:
             counts[verdict(b)] += 1
             yield b

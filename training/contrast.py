@@ -10,6 +10,7 @@ import torch
 
 from nsm.core.contrast import DOMAINS as BASE_DOMAINS, journal, panels, stream
 from nsm.core.contrast.surface import CODES
+from nsm.core.contrast import equivalent
 from training import access, access_pool, common, data
 
 
@@ -52,6 +53,13 @@ def dependency_forms(state=None):
     """Redraw the exact event forms even on a first-epoch resume."""
     from nsm.core.contrast import dependency
     return dependency.FORMS if state is None else tuple(state.get("dependency_forms") or ("base",))
+
+
+def wording_version(state=None):
+    if state is None:
+        return equivalent.VERSION
+    version = state.get("contrast_wording")
+    return 1 if version is None else version
 
 
 def options(chat, languages, smoke=False):
@@ -133,6 +141,7 @@ def fresh(tok, context, languages, recipe, seed, stats):
             continue
         streams[cell] = (journal.journals(code, seed) if d == "journal"
                          else stream(code, d, f"{seed}:{code}",
+                                     wording=recipe.get("wording", 1),
                                      forms=recipe.get("dependency_forms") if d == "dependency" else None))
         quotas[cell] = n
     for key in draw_order(quotas, rng):
@@ -201,7 +210,7 @@ class Padding:
     """
 
     def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), domains=DOMAINS,
-                 scale=1.0, forms=None):
+                 scale=1.0, forms=None, wording=equivalent.VERSION):
         if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
             raise ValueError("contrast needs distinct supported languages")
         if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
@@ -216,6 +225,7 @@ class Padding:
             self.recipe["journal"] = min(self.recipe["journal"], JOURNALS)
             self.recipe["scale"] = scale
         self.recipe["dependency_forms"] = dependency_forms() if forms is None else forms
+        self.recipe["wording"] = wording
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
         self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))
@@ -278,6 +288,8 @@ class Padding:
             cell.update(families=1, tokens=cost, chats=len(recs))
             if first.domain == "dependency":
                 cell["form_"+batch.surface.form] += 1
+            if batch.surface and batch.surface.reading:
+                cell["reading_"+batch.surface.reading] += 1
             for (row, start), r, c in zip(slots, recs, batch.cases, strict=True):
                 end = start+r.size
                 seqs[row, start:end-1] = torch.as_tensor(r.ids, dtype=seqs.dtype)
