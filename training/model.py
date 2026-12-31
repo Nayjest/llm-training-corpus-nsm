@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
-from training.common import DECODERS, backend
+from training.common import DECODERS, backend, network
 from training.value_gated import ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
 
 # Install the local implementation for both local and Hub inference. Include
@@ -80,11 +80,11 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if version == 3:
+    if network(version) == 3:              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m}, vocab, eos))
     if gated:
-        if version not in (1, 2, "2.1", 3):
+        if network(version) not in (1, 2, "2.1", 3):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
     return prepare(model, cfg["model"])
