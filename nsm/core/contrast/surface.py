@@ -9,7 +9,7 @@ from nsm.chat import corpus_of
 from nsm.core import mind, predict, yamlio
 from nsm.core.dialogue.words import CODES
 from nsm.core.realize import LANGS, Language, listed
-from . import topics
+from . import equivalent, topics
 from .world import Family, Frame
 
 
@@ -67,9 +67,10 @@ class Case:
 
 
 class Surface:
-    def __init__(self, code, seed, *, cast=None, obj=None, order=None, form="base"):
+    def __init__(self, code, seed, *, cast=None, obj=None, order=None, form="base", reading=None):
         self.code = code
         self.form = form
+        self.reading = reading
         self.lang = Language.load(code)
         self.seed = seed
         self.cast = cast or self.rng("cast").sample(range(50), 3)
@@ -175,6 +176,8 @@ class Surface:
         return self.lang.fill(" ".join(lines))
 
     def question(self, q):
+        if self.reading == "not" and q.kind in equivalent.OPPOSITE:
+            return self.say("not_" + equivalent.OPPOSITE[q.kind])
         if q.kind == "deduce":
             from . import deduction
             return deduction.question(self, *q.args)

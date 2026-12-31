@@ -77,6 +77,42 @@ mention the players in the same order and repeat the same name.
 Switching from opening to closing reverses the correct winner.
 Export probe pairs to inspect this test alongside the original controls.
 
+### Equivalent rules and negative questions
+
+Each language's standard draw uses the earlier round to infer the rule
+in 32 of 64 dependency families. The other 32 state the rule directly.
+Two players make one move each, with no draws. Each event form crosses
+both positions and both predicates. The same two clock times identify
+the family across splits and languages. In a direct game the times refer
+to the current round and are always listed in chronological order.
+The times alone give no clue to the rule.
+
+| First move wins | Last move wins |
+|---|---|
+| The first move always wins. | The first move never wins. |
+| The first move never loses. | The first move always loses. |
+| The last move never wins. | The last move always wins. |
+| The last move always loses. | The last move never loses. |
+
+Half the families in three more domains replace selected questions.
+For example, “Who left first?” becomes “Which of the two did not leave
+the room last?” This works for the two distinct departures in **visit**,
+the two distinct final positions in **space** and the two distinct
+lighting times in **circuit**. The reader eliminates the named extremum
+after replaying the story. It rejects ties. These changes keep the same
+answers, family quotas and chat counts. The occupied space can change.
+
+The export audit and standard padding report count direct families under
+`reading_first_wins`, `reading_first_loses`, `reading_last_wins` and
+`reading_last_loses`, and negative questions under `reading_not` by family.
+Older checkpoints and fixed chat replay keep the wording they started with.
+The probe pair export reserves “does win” and “does not win” for
+`polarity_first_wins` and `polarity_winner`. A polarity change alone
+reverses the answer. Switching the named position as well restores it.
+The other three domains reserve questions that exclude one alternative
+for the `exclude` axis. These are checks on held-out wording within
+familiar tasks. Generalization to other tasks still needs measurement.
+
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
 first turns, the expected answers, the concept cards and the level.
@@ -133,7 +169,7 @@ Changing the person in the question keeps the story byte-identical.
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
-| dependency | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
+| dependency | Swap previous times or reverse the explicit rule, swap current players, or reverse one comparison | Native `relation.ends` selects the player. Replay sorts the earlier moves or resolves an explicit rule, then reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
 
 The journal keeps the opening and consequences of the pack story. Its

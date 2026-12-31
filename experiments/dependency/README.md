@@ -8,8 +8,9 @@ The small reference reader below is a separate experiment.
 ## What changes
 
 The game has two players and one move each. Either the first move always
-wins or the last one always wins. The source gives the result of a previous
-round. The event describes the new players. Three questions ask for the
+wins or the last one always wins. Half the standard draw gives the result
+of a previous round. The other half states the rule directly. The event
+describes the new players. Three questions ask for the
 rule, the first player and the winner. The pilot treats these as separate
 binary tasks. Each response can be checked without any earlier reply.
 
@@ -50,11 +51,24 @@ the 12 edges has three matched questions. Each changed factor has an
 unaffected question too. The `names` pair rebinds players and asks for the
 new winner. Substituting objects or rewording the question keeps the answer.
 
-The existing `Family` hash owns the sorted pair of old times. Both verdict
+The existing `Family` hash owns the sorted pair of times. Both verdict
 verbs, orientations, paraphrases, people and translations for a pair share
 one split. Time gaps can recur and every family shares the same two-rule
 hypothesis space. No claim concerns unseen physical laws. Distinct question
 rows and translations of a source are correlated.
+
+### Explicit rules
+
+In the [direct version](../../docs/contrast.md#equivalent-rules-and-negative-questions),
+the two times describe the current round. Both moves are printed in
+chronological order without saying who played at either time. Changing
+“The first move always loses” to “The first move never loses” leaves the
+event and the starter unchanged and reverses the winner. The reader
+checks the position against a truth table for games with no draws.
+The two times remain visible in every family to prevent identical
+prompts across splits. The `polarity_first_wins` and `polarity_winner`
+probe pairs use separate affirmative and negative wording and test
+both reversed and preserved answers.
 
 ## Sentence forms in the standard stream
 
@@ -92,8 +106,8 @@ shared by six languages. Each training version contains 2,304 chats.
 The separate historical mixed pilot still rotates original, reworded
 and clock-based descriptions across families. The audit checks that it
 shares the standard export's family identifiers, queries and answers.
-Validation exports 1,152 paired rows and probe exports 1,296. The
-longest standard training chat takes 177 tokens including the initial
+Validation exports 1,152 paired rows and probe exports 1,584. The
+longest standard training chat takes 191 tokens including the initial
 separator, and the historical mixed pilot reaches 182. Both sides of every
 evaluation pair fit 512 tokens, including an 80-token reply allowance.
 The audit checks sources, family keys, chat replay and the local 0.33.0
@@ -168,7 +182,7 @@ environments. Use a fresh output directory.
 $env:PYTHONIOENCODING = "utf-8"
 $env:TOKENIZERS_PARALLELISM = "false"
 $d = "nsm/out/roles-" + [guid]::NewGuid().ToString("N")
-python -B -m unittest -v nsm.test_dependency
+python -B -m unittest -v nsm.test_dependency nsm.test_equivalent
 python -B -m nsm.contrast --domains dependency --each 12 --chats --out "$d/roles-train"
 python -B -m nsm.contrast --domains dependency --each 12 --split valid --pairs --out "$d/roles-valid"
 python -B -m nsm.contrast --domains dependency --each 12 --split probe --pairs --chats --out "$d/roles-probe"

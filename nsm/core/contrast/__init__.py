@@ -7,7 +7,7 @@ from nsm.chat import messages_of, system_lines_for
 from nsm.core import mind
 from nsm.core.corpus import Item
 from nsm.core.dialogue import reserved
-from . import world
+from . import equivalent, world
 from .read import validate
 from .surface import Case, Surface, people
 from .world import Family
@@ -170,6 +170,8 @@ class Batch:
             from . import dependency
             yield from dependency.controls(self)
             return
+        if first.split == "probe" and first.domain in equivalent.COMPARISONS:
+            yield from equivalent.controls(self)
         for case in self.cases:
             if len(case.turns) != 1:
                 continue
@@ -204,7 +206,7 @@ def eligible(code):
             if not any(reserved(code).named(value) for value in p.values())]
 
 
-def render(code, family, surface_seed=0, *, form="base"):
+def render(code, family, surface_seed=0, *, form="base", reading=None):
     """Retry only the surface. Keep semantic draws aligned in every language."""
     if form != "base":
         from . import dependency
@@ -213,7 +215,7 @@ def render(code, family, surface_seed=0, *, form="base"):
     for attempt in range(32):
         seed = (surface_seed, family.id, attempt)
         cast = random.Random(repr(seed)).sample(eligible(code), 3)
-        surface = Surface(code, seed, cast=cast, form=form)
+        surface = Surface(code, seed, cast=cast, form=form, reading=reading)
         cases = tuple(surface.cases(family))
         # One pass over all distinct strings suffices, including first-turn answers.
         text = "\n".join(dict.fromkeys(s for c in cases for s in (c.story, *c.turns[0])))
@@ -228,9 +230,10 @@ def render(code, family, surface_seed=0, *, form="base"):
     raise ValueError(f"{code}: release probe in every rendering of {family.key}")
 
 
-def stream(code, domain, seed, split="train", *, forms=None):
+def stream(code, domain, seed, split="train", *, forms=None, wording=equivalent.VERSION):
     if forms is None:
         from . import dependency
         forms = dependency.schedule(split) if domain == "dependency" else ("base",)
     for i, family in enumerate(families(domain, seed, split)):
-        yield render(code, family, seed, form=forms[i % len(forms)])
+        yield render(code, family, seed, form=forms[i % len(forms)],
+                     reading=equivalent.reading(domain, i, wording))

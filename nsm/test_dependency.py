@@ -24,7 +24,7 @@ class Roles(unittest.TestCase):
                 batches = islice(stream(code, "dependency", 7, split), len(forms))
                 for form, batch in zip(forms, batches, strict=True):
                     self.assertEqual(batch.surface.form, form)
-                    original = render(code, batch.family, 7)
+                    original = render(code, batch.family, 7, reading=batch.surface.reading)
                     self.assertEqual(len(batch.cases), 32)
                     for old, new in zip(original.cases, batch.cases, strict=True):
                         self.assertEqual(replace(new, story=old.story, story_ids=old.story_ids), old)
