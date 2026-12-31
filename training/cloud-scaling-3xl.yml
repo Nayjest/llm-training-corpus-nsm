@@ -1,0 +1,38 @@
+# 3XL again, after it ran out of memory in cloud-scaling-2xl-3xl.yml: the same config with
+# `micro_batch = 16` (two passes a step on a 24 GB RTX 3090, the same step;
+# training/README.md#micro-batches). The tag gives it an id of its own beside the failed run.
+# python -m training.cloud up training/cloud-scaling-3xl.yml --detach
+runs:
+  - config: training/configs/experiments/scaling/3xl-c-e10.toml
+    seeds: [0]
+    tag: mb16
+    bench: true
+
+machines: 1
+gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
+interruptible: false
+max_price: 0.30
+budget: 2.5
+max_hours: 9
+
+offer:
+  reliability: 0.97
+  inet_down: 350
+  cpu_cores: 8
+  cuda: 13.0
+  verified: true
+  disk: 30
+exclude_countries: ["CN", "RU", "BY", "OM", "EE", "US", "JP", "KR", "CA", "TW", "AU", "SG", "CL", "TH", "VN", "BR", "AR", "NZ", "MX", "IN", "ZA"]
+boot_minutes: 8
+price_slack: 0.02
+
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+
+save_minutes: 10
+pull_minutes: 5
+outbid_minutes: 15
+linger_minutes: 60
+
+ssh_key: ~/.ssh/id_ed25519
+dashboard_port: 8963

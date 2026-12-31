@@ -71,7 +71,7 @@ def recipe_key(info: dict) -> str:
     for k in ("name", "tag"):
         cfg.pop(k, None)
     train = cfg.get("train", {})
-    for k in ("epochs", "log_every", "eval_every", "eval_steps"):
+    for k in ("epochs", "log_every", "eval_every", "eval_steps", "micro_batch"):   # micro_batch: memory, not the recipe
         train.pop(k, None)
     keyed = [cfg, info["dataset"]["version"], model.get("arch", "qwen3"), model.get("arch_version")]
     return hashlib.sha1(json.dumps(keyed, sort_keys=True).encode()).hexdigest()[:10]

@@ -1162,6 +1162,36 @@ python -m training.timing <configs> --batches 32,64,128 # steps a second of each
   the ten-epoch recipes with it, for [cloud-scaling.yml](cloud-scaling.yml).
 - **`--bench`** asks the chat bench before a run is done, for the cloud.
 
+## Micro-batches
+
+A step reads `[train] batch` rows (32 of 512 tokens). The GPU holds every
+row's activations until the backward pass, so the batch, not the weights,
+fills a 24 GB GPU first. On an RTX 3090, 2XL (about 100M parameters)
+trains at batch 32, but 3XL (about 210M) ran out of memory on its first
+step.
+
+`[train] micro_batch = m` takes each step's rows m at a time: forward and
+backward on m rows, then the next m, and one optimizer step for the
+whole batch. Each part's loss is weighted by its share of the step's
+targets, so the gradient is the whole batch's. Only the rounding of its
+sums differs (`training.test_micro_batch`). The steps, the learning rate
+and the data stay the same. So the key changes memory, not the recipe,
+and `training.law` counts a run with it as the same recipe. The chat
+phase takes its steps the same way.
+
+Use it only where the batch does not fit:
+
+- **A 24 GB GPU** (RTX 3090 or 4090) needs it from 3XL up.
+  `3xl-c-e10.toml` sets `micro_batch = 16`.
+- **A GPU with more memory** (48 GB and up) trains the same config
+  without it. Remove the key there: the same step costs a few percent
+  less time without it.
+
+Smaller passes use the GPU a little less well. The estimate, from the
+batch timings of `training.timing`, is about 3–5% more time for two
+passes at 3XL. Activation checkpointing would save memory too, but at
+about 30% more time.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments

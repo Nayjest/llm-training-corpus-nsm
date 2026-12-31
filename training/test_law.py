@@ -78,6 +78,14 @@ class Law(unittest.TestCase):
                for n in (6.8e6, 14.2e6) for v in ("6.0.0", "7.0.0")]
         self.assertEqual({c["recipe"] for c in law.cells(pts, "bench")}, {"r/bench 6.0.0", "r/bench 7.0.0"})
 
+    def test_a_micro_batch_is_the_same_recipe(self):
+        info = {"config": {"name": "a", "model": {"hidden_size": 256}, "train": {"batch": 32, "epochs": 10}},
+                "dataset": {"version": "0.36.0"}}
+        other = {"config": {"name": "b", "model": {"hidden_size": 1024},
+                            "train": {"batch": 32, "epochs": 20, "micro_batch": 16}},
+                 "dataset": {"version": "0.36.0"}}
+        self.assertEqual(law.recipe_key(info), law.recipe_key(other))
+
     def test_one_recipe_alone_determines_nothing(self):
         with self.assertRaisesRegex(ValueError, "no recipe has two"):
             law.fit([{"recipe": "r", "N": 1e7, "D": 3e8, "y": 0.7, "n": 1}], "logit")

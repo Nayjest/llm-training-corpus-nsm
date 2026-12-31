@@ -1,0 +1,41 @@
+{
+ "name": "bpe8k-de-en-es-fr-pl-uk-whole-d0.36.0-chat",
+ "kind": "byte-level BPE",
+ "vocab_size": 8192,
+ "special": [
+  "<|endoftext|>",
+  "<|system|>",
+  "<|user|>",
+  "<|assistant|>",
+  "<|end|>"
+ ],
+ "chat_template": true,
+ "digits": false,
+ "trained_on": "train",
+ "whole": {
+  "words": 521,
+  "times": 50000,
+  "list": "training/decisive_words.tsv",
+  "sha256": "06ab47ddacb8f38fd4b7902f0880ab068a0802651d21e1e4646e08c812bd2aff"
+ },
+ "languages": [
+  "en",
+  "es",
+  "pl",
+  "uk",
+  "de",
+  "fr"
+ ],
+ "dataset": {
+  "version": "0.36.0",
+  "sha256": {
+   "de/train.txt": "8fd4f55663f3d6feed431bac38c85e669e03faf2e222efa70d9882785f5d6859",
+   "en/train.txt": "bb8aa681371ec931f83ae69bbbaf2ddee1c47537f20b1037a73087d4e1d27607",
+   "es/train.txt": "963350ae460390a41920116675ed0dea9db81ba7c1d89c4cb420cd68b4418415",
+   "fr/train.txt": "5ca974e704bef5abeb2032705cbc26b7f014a29eaa74f36361e73718ea567ebb",
+   "pl/train.txt": "9242328c4626af81c8581beb02e23099d064e3341066b8c2b65ddca36f555ec4",
+   "uk/train.txt": "dc5444971003385cb091f5c1f34df7b5b87e80c62443eb13364ac88052d59dac"
+  }
+ },
+ "tokenizer_sha256": "e229f311587bd7fb22fd0520631f41265aef6ac7c467b95e5d4618544355f4ac"
+}
