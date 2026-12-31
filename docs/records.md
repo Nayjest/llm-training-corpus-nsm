@@ -3490,7 +3490,9 @@ mistake, half and half: a missing comma, a closing quote or bracket, a
 trailing comma or single quotes in JSON; an indent of three spaces in
 YAML or a nested list; no space after a colon in YAML or `key: value`
 lines; a row without a value in CSV, TSV and tables, which a sentence
-before the data gives; a missing row of dashes in a Markdown table; an
+before the data gives; a value with a comma («українська, польська», the
+languages someone speaks) not in quotes, or a quote opened and never
+closed, in CSV; a missing row of dashes in a Markdown table; an
 unclosed tag in HTML. It asks whether the data is valid, what is wrong,
 or what a parser's message means, and then for the fix as a block. The
 answer says where the mistake is in one of fourteen ways, each where it

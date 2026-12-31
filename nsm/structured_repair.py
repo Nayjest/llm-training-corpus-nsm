@@ -13,6 +13,7 @@ fix fills in must be the one the sentence before the data gives.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 
@@ -52,6 +53,10 @@ def kind_of(fmt: str, gone: str, added: str, broken: str, i: int) -> str:
         return "colon"
     if fmt == "md_table" and gone == "" and re.fullmatch(r"\n?\|[-:|]+\|\n?", added):
         return "rule_row"
+    if fmt == "csv" and added == f'"{gone}"' and "," in gone:
+        return "unquoted"
+    if fmt == "csv" and (gone, added) == ("", '"'):
+        return "open_quote"
     if fmt in ("html_table", "html_list") and gone == "" and added in ("</td>", "</li>"):
         return "unclosed"
     if fmt in ("csv", "tsv", "md_table", "html_table") and gone == "" and added:
@@ -96,6 +101,11 @@ def facts_of(fmt: str, kind: str, broken: str, fixed: str, names: list[str]) -> 
             fields["before"] = key + ":"
     if kind in ("short_row", "unclosed"):
         fields["fragment"] = flines[line - 1]
+    if kind in ("unquoted", "open_quote"):
+        quoted = re.search(r'"[^"]*,[^"]*"', flines[line - 1])
+        fields["fragment"] = quoted.group(0) if quoted else ""
+        before = flines[line - 1][:quoted.start()] if quoted else ""
+        fields["key"] = cells(fmt, flines[0], flines[0])[len(cells(fmt, before + "x", flines[0])) - 1]
     if kind == "rule_row":
         fields["fragment"] = flines[1]
     if kind == "bracket":
@@ -114,7 +124,7 @@ def facts_of(fmt: str, kind: str, broken: str, fixed: str, names: list[str]) -> 
         rows = {"md_table": len(blines) - 2, "html_table": len(blines) - 3}.get(fmt, len(blines) - 1)
         if row == rows - 1:
             fields["edge"] = "last"
-        slots = {"values": count(fmt, text), "columns": len(names)}
+        slots = {"values": count(fmt, text, blines[0]), "columns": len(names)}
     if kind == "unclosed":
         slots = {"tag": "td" if fmt == "html_table" else "li"}
     return P.Slip(kind, line, col, "" if kind in ("rule_row", "bracket") else text,
@@ -122,30 +132,27 @@ def facts_of(fmt: str, kind: str, broken: str, fixed: str, names: list[str]) -> 
                   row=row, message=message, pline=pline, pcol=pcol, slots=slots, **fields)
 
 
-def cells(fmt: str, line: str) -> list[str]:
+def cells(fmt: str, line: str, header: str = "") -> list[str]:
+    """A row's cells; CSV's by the separator its header uses."""
     if fmt == "html_table":
         return re.findall(r"<td>(.*?)</td>", line)
     if fmt == "md_table":
         return [c.strip() for c in line.strip()[1:-1].split("|")]
-    return line.split("\t" if fmt == "tsv" else max(",;", key=line.count))
+    sep = "\t" if fmt == "tsv" else ";" if ";" in (header or line) else ","
+    return next(csv.reader([line], delimiter=sep))
 
 
-def filled(fmt: str, broken: str, fixed: str) -> str | None:
+def filled(fmt: str, broken: str, fixed: str, header: str) -> str | None:
     """The value a fixed row has where the broken one has none."""
-    a, b = cells(fmt, broken), cells(fmt, fixed)
+    a, b = cells(fmt, broken, header), cells(fmt, fixed, header)
     if len(b) != len(a) + 1:
         return None
     n = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), len(a))
     return b[n] if a == b[:n] + b[n + 1:] else None
 
 
-def count(fmt: str, line: str) -> int:
-    if fmt == "html_table":
-        return line.count("<td>")
-    if fmt == "md_table":
-        return line.count("|") - 1
-    sep = "\t" if fmt == "tsv" else max(",;", key=line.count)
-    return line.count(sep) + 1
+def count(fmt: str, line: str, header: str) -> int:
+    return len(cells(fmt, line, header))
 
 
 def record(fmt: str, lines: list[str], line: int) -> int:
@@ -251,7 +258,7 @@ def problems(lang, text: str) -> list[str]:
     s = facts_of(fmt, kind, broken, fixed, names)
     if kind == "short_row":
         city = facts(lang, told or "", [str(r[0]) for r in fixed_data.rows][s.row:s.row + 1])
-        if city is None or filled(fmt, s.broken_line, s.fixed_line) != city[1][0].data:
+        if city is None or filled(fmt, s.broken_line, s.fixed_line, fix_lines[0]) != city[1][0].data:
             return bad + ["the value filled in is not the one the text gives"]
     keys = [str(r[0]) if not isinstance(r, str) else r for r in fixed_data.rows]
     key = keys[s.row] if 0 <= s.row < len(keys) else None

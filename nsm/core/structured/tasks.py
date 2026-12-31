@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from nsm.core.structured.world import SCHEMAS, Table
 
 READ = ("lookup", "count", "filter", "sum", "extreme", "yesno")
-WORDS = ("person", "pet", "city", "object", "colour", "word", "day", "skill", "shop")
+WORDS = ("person", "pet", "city", "object", "colour", "word", "day", "skill", "shop", "pair")
 
 
 @dataclass(frozen=True, slots=True)

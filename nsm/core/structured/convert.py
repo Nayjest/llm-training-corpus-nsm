@@ -92,6 +92,8 @@ def _draw(i: int) -> Convert | None:
     if not found:
         return None
     source, target = found[i % len(found)] if held != "pair" else rng.choice(found)
+    if table.commas and {source, target} & R.LIST_LIKE:
+        return None                 # a list's line could not be cut into its cells
     if source == "kv" and rows == 1:
         return None                 # one `key: value` record with English keys is YAML
     style = rng.choice(FORMATS[source].styles)
@@ -160,12 +162,13 @@ def render(lang, r: Convert) -> str | None:
     names = list(told.keys)
     view = Told(told.keys, told.keys, told.rows, told.yes, told.no)
     title = R.pick(w["schemas"][r.table.schema]["title"], r.draw)
-    body = write.write(r.source, r.style, view, names, title)
     if nameless(r.source, r.style):
+        body = write.write(r.source, r.style, view, names, title)
         if r.fence:
             body = f"```{FORMATS[r.source].fence if r.fence == 1 else ''}\n{body}\n```"
         data = [w["leads"]["any"][2].format(title=title), body]
     else:
+        body = write.write(r.source, r.style, view, names, title)
         data = R.presented(lang, r.table.schema, r.source, r.style, r.lead, r.fence, r.draw, names, body)
     said = requests(lang, r.source, r.style, r.target, r.target_style, r.named, names)
     request = "> " + said[r.wording % len(said)]

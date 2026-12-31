@@ -10,6 +10,7 @@
     city: City
     work: Job
     pet: Pet
+    speaks: Languages
     children: Children
     animal: Animal
     owner: Owner
@@ -54,6 +55,7 @@
   values:
     yes: "yes"
     no: "no"
+    speaks: {ukrainian: Ukrainian, polish: Polish, english: English, german: German, french: French, spanish: Spanish}
     work: {doctor: doctor, teacher: teacher, driver: driver, cook: cook, builder: builder, seller: shop assistant}
     animal: {cat: cat, dog: dog, fish: fish, bird: parrot}
     colour: {red: red, green: green, blue: blue, yellow: yellow, white: white, black: black}
@@ -137,6 +139,8 @@
     times: [["What is the price times the count {in_row}?", "{total}: {steps}."]]
     ask:
       people:
+        speaks:
+          lookup: [["What languages does {row} speak?", "{value}."]]
         age:
           lookup: [["How old is {row}?", "{value}."], ["What is {row}'s age?", "{value}."]]
           most: [["Who is the oldest?", "{row}, {value}."]]
@@ -312,8 +316,8 @@
     no: "No: {answer}"
     no_bare: "No."
     nth: [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth]
-    values: ["", one value, two values, three values, four values, five values]
-    columns: ["", one column, two columns, three columns, four columns, five columns, six columns]
+    values: ["", one value, two values, three values, four values, five values, six values, seven values, eight values]
+    columns: ["", one column, two columns, three columns, four columns, five columns, six columns, seven columns, eight columns]
     causes:
       comma: a comma is missing
       quote: the closing quote is missing
@@ -325,6 +329,8 @@
       short_row: "it has {values}, and there are {columns}"
       rule_row: the line of dashes under the header is missing
       unclosed: "the tag <{tag}> is not closed"
+      unquoted: a value with a comma is not in quotes
+      open_quote: a quote is opened and not closed
     ways:
       after: ["after {before} {cause}"]
       between: ["between {value} and {after} {cause}"]
@@ -342,6 +348,7 @@
         table: ["in the {nth} row of the table {cause}"]
       field:
         object: ["in the field “{key}” {cause}"]
+        table: ["in the “{key}” column {cause}"]
       quoted: ["this line has the mistake: `{broken_line}`; {cause}"]
       fragment: ["{cause}; it should be `{fragment}`"]
       edges:

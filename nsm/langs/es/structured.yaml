@@ -10,6 +10,7 @@
     city: Ciudad
     work: Trabajo
     pet: Mascota
+    speaks: Idiomas
     children: Hijos
     animal: Animal
     owner: Dueño
@@ -54,6 +55,7 @@
   values:
     yes: sí
     no: "no"
+    speaks: {ukrainian: ucraniano, polish: polaco, english: inglés, german: alemán, french: francés, spanish: español}
     work:
       doctor: {m: médico, f: médica}
       teacher: {m: profesor, f: profesora}
@@ -149,6 +151,8 @@
     times: [["¿Cuánto es el precio por la cantidad {in_row}?", "{total}: {steps}."]]
     ask:
       people:
+        speaks:
+          lookup: [["¿Qué idiomas habla {row}?", "{value}."]]
         age:
           lookup: [["¿Cuántos años tiene {row}?", "{value}."]]
           most: [["¿Quién es el mayor?", "{row}, {value}."]]
@@ -312,8 +316,8 @@
     no: "No: {answer}"
     no_bare: "No."
     nth: [primer, segundo, tercer, cuarto, quinto, sexto, séptimo, octavo, noveno]
-    values: ["", un valor, dos valores, tres valores, cuatro valores, cinco valores]
-    columns: ["", una columna, dos columnas, tres columnas, cuatro columnas, cinco columnas, seis columnas]
+    values: ["", un valor, dos valores, tres valores, cuatro valores, cinco valores, seis valores, siete valores, ocho valores]
+    columns: ["", una columna, dos columnas, tres columnas, cuatro columnas, cinco columnas, seis columnas, siete columnas, ocho columnas]
     causes:
       comma: falta una coma
       quote: faltan las comillas de cierre
@@ -325,6 +329,8 @@
       short_row: "hay {values}, pero {columns}"
       rule_row: falta la línea de guiones bajo el encabezado
       unclosed: "la etiqueta <{tag}> no está cerrada"
+      unquoted: un valor con una coma no está entre comillas
+      open_quote: unas comillas se abren y no se cierran
     ways:
       after: ["después de {before} {cause}"]
       between: ["entre {value} y {after} {cause}"]
@@ -342,6 +348,7 @@
         table: ["en la {nth} fila de la tabla {cause}"]
       field:
         object: ["en el campo «{key}» {cause}"]
+        table: ["en la columna «{key}» {cause}"]
       quoted: ["la línea `{broken_line}` tiene el error: {cause}"]
       fragment: ["{cause}; debería ser `{fragment}`"]
       edges:

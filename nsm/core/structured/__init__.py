@@ -52,7 +52,7 @@ def problems(lang) -> list[str]:
         for c in s.columns:
             if c.id not in w["columns"]:
                 found.append(f"structured: column {c.id} missing")
-            if c.kind in ("word", "colour"):
+            if c.kind in ("word", "colour", "pair"):
                 words = values.get(c.words or (c.id if c.kind == "word" else c.kind))
                 if words is None:
                     found.append(f"structured: values for {s.id}.{c.id} missing")

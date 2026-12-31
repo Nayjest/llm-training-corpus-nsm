@@ -22,6 +22,8 @@
 #            or an hour, which no one adds up
 #   index    the row's number, 1, 2, 3…
 #   yesno    yes or no; with `zero`, yes when those columns are 0
+#   pair     two words of `values.<words>` in one value, a comma between
+#            them: CSV quotes it
 # `says` names the concept card a column's name says where its
 # identifier is no card's (`colour` says `color`): a record's level
 # counts it, with the cards of the values it holds.
@@ -54,6 +56,7 @@
         - {column: work, kind: word, of: [doctor, teacher, driver, cook, builder, seller], agrees: name}
         - {column: pet, kind: word, of: [cat, dog, fish, bird], words: animal}
         - {column: children, kind: number, from: 0, to: 4, says: child}
+        - {column: speaks, kind: pair, of: [ukrainian, polish, english, german, french, spanish], words: speaks, says: language}
     - schema: pets
       key: name
       columns:

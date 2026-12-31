@@ -10,6 +10,7 @@
     city: Ville
     work: Métier
     pet: Animal
+    speaks: Langues
     children: Enfants
     animal: Animal
     owner: Propriétaire
@@ -54,6 +55,7 @@
   values:
     yes: oui
     no: non
+    speaks: {ukrainian: ukrainien, polish: polonais, english: anglais, german: allemand, french: français, spanish: espagnol}
     work:
       doctor: {m: médecin, f: médecin}
       teacher: {m: enseignant, f: enseignante}
@@ -149,6 +151,8 @@
     times: [["Combien font le prix fois la quantité {in_row} ?", "{total} : {steps}."]]
     ask:
       people:
+        speaks:
+          lookup: [["Quelles langues parle {row} ?", "{value}."]]
         age:
           lookup: [["Quel âge a {row} ?", "{value}."]]
           most: [["Qui est le plus âgé ?", "{row}, {value}."]]
@@ -304,8 +308,8 @@
     no: "Non : {answer}"
     no_bare: "Non."
     nth: [premier, deuxième, troisième, quatrième, cinquième, sixième, septième, huitième, neuvième]
-    values: ["", une valeur, deux valeurs, trois valeurs, quatre valeurs, cinq valeurs]
-    columns: ["", une colonne, deux colonnes, trois colonnes, quatre colonnes, cinq colonnes, six colonnes]
+    values: ["", une valeur, deux valeurs, trois valeurs, quatre valeurs, cinq valeurs, six valeurs, sept valeurs, huit valeurs]
+    columns: ["", une colonne, deux colonnes, trois colonnes, quatre colonnes, cinq colonnes, six colonnes, sept colonnes, huit colonnes]
     causes:
       comma: il manque une virgule
       quote: il manque le guillemet fermant
@@ -317,6 +321,8 @@
       short_row: "il y a {values}, mais {columns}"
       rule_row: il manque la ligne de tirets sous l'en-tête
       unclosed: "la balise <{tag}> n'est pas fermée"
+      unquoted: une valeur avec une virgule n'est pas entre guillemets
+      open_quote: un guillemet est ouvert et pas fermé
     ways:
       after: ["après {before}, {cause}"]
       between: ["entre {value} et {after}, {cause}"]
@@ -334,6 +340,7 @@
         table: ["dans la {nth} ligne du tableau, {cause}"]
       field:
         object: ["dans le champ « {key} », {cause}"]
+        table: ["dans la colonne « {key} », {cause}"]
       quoted: ["la ligne `{broken_line}` contient l'erreur : {cause}"]
       fragment: ["{cause} ; il faut `{fragment}`"]
       edges:

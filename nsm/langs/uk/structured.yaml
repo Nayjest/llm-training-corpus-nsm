@@ -12,6 +12,7 @@
     city: Місто
     work: Робота
     pet: Тварина
+    speaks: Мови
     children: Діти
     animal: Тварина
     owner: Власник
@@ -57,6 +58,7 @@
   values:
     yes: так
     no: ні
+    speaks: {ukrainian: українська, polish: польська, english: англійська, german: німецька, french: французька, spanish: іспанська}
     work:
       doctor: {m: лікар, f: лікарка}
       teacher: {m: учитель, f: учителька}
@@ -163,6 +165,8 @@
     # the questions people ask of a schema's column
     ask:
       people:
+        speaks:
+          lookup: [["Якими мовами говорить {row}?", "{value}."]]
         age:
           lookup: [["Скільки років {row:dat}?", "{value}."], ["Який вік в {row:gen}?", "{value}."]]
           most: [["Хто найстарший?", "{row}, {value}."]]
@@ -344,8 +348,8 @@
     no: "Ні: {answer}"
     no_bare: "Ні."
     nth: [першому, другому, третьому, четвертому, п'ятому, шостому, сьомому, восьмому, дев'ятому]
-    values: ["", одне значення, два значення, три значення, чотири значення, п'ять значень]
-    columns: ["", один, два, три, чотири, п'ять, шість]
+    values: ["", одне значення, два значення, три значення, чотири значення, п'ять значень, шість значень, сім значень, вісім значень]
+    columns: ["", один, два, три, чотири, п'ять, шість, сім, вісім]
     causes:
       comma: бракує коми
       quote: бракує закривних лапок
@@ -357,6 +361,8 @@
       short_row: "{values}, а стовпців {columns}"
       rule_row: бракує рядка з рисками під заголовком
       unclosed: "тег <{tag}> не закрито"
+      unquoted: значення з комою не взято в лапки
+      open_quote: лапки відкрито, але не закрито
     ways:
       after: ["після {before} {cause}"]
       between: ["між {value} і {after} {cause}"]
@@ -374,6 +380,7 @@
         table: ["у {nth} рядку таблиці {cause}"]
       field:
         object: ["у полі «{key}» {cause}"]
+        table: ["у стовпці «{key}» {cause}"]
       quoted: ["помилка в рядку `{broken_line}`: {cause}", "ось рядок із помилкою: `{broken_line}`; у ньому {cause}"]
       fragment: ["{cause}, має бути `{fragment}`"]
       edges:

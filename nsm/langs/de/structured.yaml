@@ -10,6 +10,7 @@
     city: Stadt
     work: Beruf
     pet: Haustier
+    speaks: Sprachen
     children: Kinder
     animal: Tier
     owner: Besitzer
@@ -55,6 +56,7 @@
   values:
     yes: ja
     no: nein
+    speaks: {ukrainian: Ukrainisch, polish: Polnisch, english: Englisch, german: Deutsch, french: Französisch, spanish: Spanisch}
     work:
       doctor: {m: Arzt, f: Ärztin}
       teacher: {m: Lehrer, f: Lehrerin}
@@ -146,6 +148,8 @@
     times: [["Wie viel ist der Preis mal die Anzahl {in_row}?", "{total}: {steps}."]]
     ask:
       people:
+        speaks:
+          lookup: [["Welche Sprachen spricht {row}?", "{value}."]]
         age:
           lookup: [["Wie alt ist {row}?", "{value}."]]
           most: [["Wer ist am ältesten?", "{row}, {value}."]]
@@ -309,8 +313,8 @@
     no: "Nein: {answer}"
     no_bare: "Nein."
     nth: [ersten, zweiten, dritten, vierten, fünften, sechsten, siebten, achten, neunten]
-    values: ["", einen Wert, zwei Werte, drei Werte, vier Werte, fünf Werte]
-    columns: ["", eine Spalte, zwei Spalten, drei Spalten, vier Spalten, fünf Spalten, sechs Spalten]
+    values: ["", einen Wert, zwei Werte, drei Werte, vier Werte, fünf Werte, sechs Werte, sieben Werte, acht Werte]
+    columns: ["", eine Spalte, zwei Spalten, drei Spalten, vier Spalten, fünf Spalten, sechs Spalten, sieben Spalten, acht Spalten]
     causes:
       comma: fehlt ein Komma
       quote: fehlt das schließende Anführungszeichen
@@ -322,6 +326,8 @@
       short_row: "stehen {values}, es gibt aber {columns}"
       rule_row: fehlt die Zeile mit Strichen unter der Kopfzeile
       unclosed: "ist das Tag <{tag}> nicht geschlossen"
+      unquoted: steht ein Wert mit Komma nicht in Anführungszeichen
+      open_quote: ist ein Anführungszeichen geöffnet und nicht geschlossen
     ways:
       after: ["nach {before} {cause}"]
       between: ["zwischen {value} und {after} {cause}"]
@@ -339,6 +345,7 @@
         table: ["in der {nth} Zeile der Tabelle {cause}"]
       field:
         object: ["im Feld „{key}“ {cause}"]
+        table: ["in der Spalte „{key}“ {cause}"]
       quoted: ["in der Zeile `{broken_line}` {cause}"]
       fragment: ["hier {cause}; richtig ist `{fragment}`"]
       edges:
