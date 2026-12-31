@@ -182,9 +182,9 @@ the answer: she went out without the jacket, so was cold.
 Була зима. Надворі було холодно. У Мілени була куртка. Вона хотіла
 погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
 гуляла далі без куртки.
-> Чому Мілені було холодно?
+> Можеш пояснити, чому Мілені було холодно?
 < Бо Мілена вийшла надвір без куртки.
-> Правда, що Мілені тепло?
+> Підкажи, чи правда, що Мілені тепло.
 < Ні.
 ```
 
@@ -216,15 +216,15 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Oren Rada had a cucumber that Chara really wanted to eat. He left it at
-home and went away. Chara took the cucumber. When Rada came back, he
-thought that the cucumber was still at home and looked for it there, but
-he did not find it. He was very surprised and sad. Chara told him where
-the cucumber was. Rada now knew where it was.
-> Do you know where the cucumber is?
-< Chara has it.
+Cory had a phone that Kurtis Hoekstra really wanted. Cory left it at
+home. He went away. Kurtis took the phone. After Cory came back, he
+thought that the phone was still at home. He looked for it there, but he
+did not find it. He was very surprised and sad. Kurtis told him where
+the phone was. Cory now knew where it was.
+> Can you say where the phone is?
+< Kurtis has it.
 ...
-> Would you say that the cucumber is at home?
+> Is it really true that the phone is at home?
 < No.
 ```
 
@@ -317,12 +317,12 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Фуміо була шапка. Уранці він прокинувся. Йому було холодно, через це
-він одягнув шапку. Тепер йому було тепло. Він потім поснідав.
+У Рудольфа був светр. Уранці він прокинувся. Оскільки йому було холодно,
+він одягнув светр. Тепер йому було тепло. Потім він поснідав.
 ...
-> Цікаво, чому Фуміо одягнув шапку?
-< Бо Фуміо було холодно.
-> Правда, що Фуміо холодно?
+> З якої причини Рудольф одягнув светр?
+< Бо Рудольфові було холодно.
+> Правда, що Рудольфові холодно?
 < Ні.
 ```
 

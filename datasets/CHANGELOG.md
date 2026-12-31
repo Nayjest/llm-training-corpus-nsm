@@ -13,17 +13,30 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
-## 0.35.0 - 2026-12-30
+## 0.35.0 - 2026-12-31
 
-Two new stories in all six languages
+Two new stories about pairs of objects in all six languages
 ([#552](https://github.com/Nayjest/llm-training-corpus-nsm/pull/552)).
 In `took_one_of_two` someone takes one of the items the owner left at
 home and goes out with it. In `moved_one_of_two` someone moves one
 item to another spot. The owner can be thinking of either item. The
 question about its original location survives the question limit.
 
+Two more stories give familiar animal sounds another cause
+([#549](https://github.com/Nayjest/llm-training-corpus-nsm/pull/549)).
+A cat can meow to go out (`let_cat_out`) and a dog can bark for food
+(`hungry_dog_barks`). The order in which the opening names people
+varies. Questions with the same meaning draw from the same wordings
+across scenarios, and stories ask less often about needs already met.
+
 The expanded pool changes the seeded draw of stories. Retellings also
 distinguish articles and location adverbs from repeated nouns.
+
+Hiding an object clears the other person's old knowledge. After
+finding it, a person can no longer be told where it is on the
+grounds that they do not know. A person taking an object is nearby
+when the next part of the story begins
+([#541](https://github.com/Nayjest/llm-training-corpus-nsm/pull/541)).
 
 Framed yes-no questions draw their wording from both the scene and
 the proposition. Identical claims can use different frames across
@@ -38,6 +51,8 @@ now choose the preposition from the preceding sound
 The new return-order pairs and grouped visit descriptions
 ([#551](https://github.com/Nayjest/llm-training-corpus-nsm/pull/551))
 are generated during training and are separate from these file counts.
+Standard training recipes now use these contrast families by default
+([#540](https://github.com/Nayjest/llm-training-corpus-nsm/pull/540)).
 
 ## 0.34.0 - 2026-12-30
 
