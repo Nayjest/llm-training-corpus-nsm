@@ -808,14 +808,20 @@ below still runs on the remaining ordinary replay rows.
 
 ### Contrast families
 
-The standard trainer draws 64 batches per domain and language plus
-32 journal batches per language across the run. The eight domains include
+The standard trainer draws 64 batches per ordinary domain and language plus
+32 journal batches per language across the run. The eight ordinary domains include
 [dependency](../experiments/dependency/README.md), where the reader infers
 the winning move from a previous round and applies the rule to new players.
 Each question opens a
 standalone chat with its full story. The same world also has a multi-turn
 chat. The stream uses the training split only. The six languages share
 split ownership with the [held-out pairs](../docs/contrast.md).
+
+The standard stream also includes seven [direction panel tasks](../docs/contrast.md#direction-panels)
+with 432 independent chats per task and language. Their 1,638 complete
+families add 18,144 chats in six languages. Each chat asks one question.
+The combined override and second link appear only in the probe.
+Each panel task has a separate cell in `dataset.contrast`.
 
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
@@ -831,10 +837,10 @@ add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
 Short runs can leave some batches out. Smoke runs request eight
-domain batches in total. The chat template is available on exported
+ordinary domain batches and one four-chat panel family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
-Ordinary runs have `-families` in their name. Resuming a seven-domain
+Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain
 contrast checkpoint preserves its original draw, even when saved
 during the first epoch. For a control or to resume
 a checkpoint from before this default, pass `--no-contrast`, set

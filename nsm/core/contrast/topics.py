@@ -12,7 +12,7 @@ ASK = {
     "initial": "ask:how_many", "now": "ask:how_many", "total": "ask:how_many",
     "acted": "ask:yesno", "imagined": "ask:would", "pieces": "ask:how_many",
     "left": "ask:left", "right": "ask:right", "was_left": "ask:left", "was_right": "ask:right",
-    "position": "ask:where", "present": "ask:yesno", "departure": "time_point",
+    "position": "ask:where", "direction": "ask:where", "present": "ask:yesno", "departure": "time_point",
     "first_in": "ask:first", "first_out": "ask:first", "last_out": "ask:last",
     "earliest": "ask:first", "first_press": "ask:first", "light": "time_point",
     "cause": "ask:who", "effect": "cause", "without": "ask:would",
