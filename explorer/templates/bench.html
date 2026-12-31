@@ -13,7 +13,7 @@
     <div><b>{{ inventory.skills }}</b>skills</div>
     <div><b>{{ available|length }}</b>languages</div>
   </div>
-  <p class="muted">One case can ask several questions. Identical prompts in different language files count separately. German and French cover longer conversations only.</p>
+  <p class="muted">One case can ask several questions. Identical prompts in different language files count separately. German and French cover longer conversations, tables and data formats only.</p>
   <div class="refs">{{ doc("bench/README.md", "Scoring rules") }} <a href="/training">Training results</a>
     <a href="/answers?lang={{ lang }}">Compare model answers</a>
     {% if lang in available %}<code>bench/cases/{{ lang }}.yaml</code>{% endif %}</div>

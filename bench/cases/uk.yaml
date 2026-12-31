@@ -3035,6 +3035,7 @@
   checks: a child's last name from the parent's; a greeting by title
   related: [propername]
   novelty: a family no record names
+  new_words: [Олею]
   text: |-
     Пан Бондарук має доньку Ганну й сина Павла. У Ганни є сусідка Оля Мельник.
   ask:
@@ -3753,3 +3754,1507 @@
       expect: ["ні"]
     - q: "Чи є в Павла телефон?"
       expect: ["так"]
+
+
+# The same JSON and YAML with English keys, as every structured record
+# writes them (formats.md D5); the cases above keep the language's
+# words as keys and stay as `beyond` cases.
+
+- id: json_who_what_english
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_who_what, laid out as JSON, with English keys
+  related: [trade, gift_more]
+  novelty: the rows of json_who_what with English keys, as the structured records write JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"who": "Катерина", "what": "Червона чашка"},
+      {"who": "Павло", "what": "Синя слива"},
+      {"who": "Ганна", "what": "Книжка"}
+    ]
+    Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: json_what_where_english
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_what_where, laid out as JSON, with English keys
+  related: [room, on_and_under]
+  novelty: the rows of json_what_where with English keys, as the structured records write JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"what": "Ключ", "where": "Під ліжком"},
+      {"what": "Парасолька", "where": "На полиці"},
+      {"what": "Кошик", "where": "На столі"}
+    ]
+    Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: json_three_columns_english
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_three_columns, laid out as JSON, with English keys
+  related: [room, trade]
+  novelty: the rows of json_three_columns with English keys, as the structured records write JSON
+  new_words: ["{", "}"]
+  text: |-
+    На початку:
+    [
+      {"who": "Катерина", "what": "Чашка", "where": "На столі"},
+      {"who": "Павло", "what": "Телефон", "where": "У сумці"},
+      {"who": "Ганна", "what": "Ключ", "where": "Під стільцем"}
+    ]
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]
+
+- id: yaml_who_what_english
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_who_what, laid out as YAML, with English keys
+  related: [trade, gift_more]
+  novelty: the rows of yaml_who_what with English keys, as the structured records write YAML
+  text: |-
+    На початку:
+    - who: Катерина
+      what: Червона чашка
+    - who: Павло
+      what: Синя слива
+    - who: Ганна
+      what: Книжка
+    Ганна дала книжку Павлові.
+  ask:
+    - q: "У кого чашка?"
+      expect: ["у Катерини", "Катерина"]
+      reject: ["у Павла", "у Ганни"]
+    - q: "У кого книжка?"
+      expect: ["у Павла", "Павло"]
+      reject: ["у Ганни", "у Катерини"]
+    - q: "Чи спочатку в Ганни була книжка?"
+      expect: ["так"]
+    - q: "Чи є тепер у Ганни книжка?"
+      expect: ["ні"]
+    - q: "Якого кольору слива?"
+      expect: ["синя", "синього"]
+      reject: ["червона"]
+
+- id: yaml_what_where_english
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_what_where, laid out as YAML, with English keys
+  related: [room, on_and_under]
+  novelty: the rows of yaml_what_where with English keys, as the structured records write YAML
+  text: |-
+    На початку:
+    - what: Ключ
+      where: Під ліжком
+    - what: Парасолька
+      where: На полиці
+    - what: Кошик
+      where: На столі
+    Павло переклав ключ у кошик.
+  ask:
+    - q: "Де парасолька?"
+      expect: ["на полиці"]
+      reject: ["під ліжком", "на столі"]
+    - q: "Де ключ?"
+      expect: ["у кошику", "в кошику"]
+      reject: ["під ліжком"]
+    - q: "Що на полиці?"
+      expect: ["парасолька"]
+      reject: ["ключ", "кошик"]
+    - q: "Чи лежить ключ під ліжком?"
+      expect: ["ні"]
+    - q: "Чи стоїть кошик на столі?"
+      expect: ["так"]
+
+- id: yaml_three_columns_english
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: transfer
+  checks: the facts of table_three_columns, laid out as YAML, with English keys
+  related: [room, trade]
+  novelty: the rows of yaml_three_columns with English keys, as the structured records write YAML
+  text: |-
+    На початку:
+    - who: Катерина
+      what: Чашка
+      where: На столі
+    - who: Павло
+      what: Телефон
+      where: У сумці
+    - who: Ганна
+      what: Ключ
+      where: Під стільцем
+  ask:
+    - q: "Де телефон?"
+      expect: ["у сумці", "в сумці"]
+      reject: ["на столі", "під стільцем"]
+    - q: "У кого ключ?"
+      expect: ["у Ганни", "Ганна"]
+      reject: ["у Катерини", "у Павла"]
+    - q: "Що на столі?"
+      expect: ["чашка"]
+      reject: ["телефон", "ключ"]
+    - q: "Чи лежить ключ у сумці?"
+      expect: ["ні"]
+    - q: "Чи є в Павла телефон?"
+      expect: ["так"]
+
+
+# Formats (docs/proposals/formats.md §9.1): data in CSV, TSV, JSON, YAML,
+# key: value lines, aligned text, HTML and Markdown, read (`data_read`; its
+# `_prose` twins tell the same facts as sentences), sorted and aligned
+# (`data_order`), changed (`data_transform`), converted (`data_convert`)
+# and repaired (`data_repair`). JSON and YAML keys are English; tables
+# name their columns in the language, conversions keep English names.
+# A `block` answer is graded as data (bench/README.md#formats).
+
+- id: data_read_csv
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "a number and two yes-no questions read from a CSV of scores"
+  novelty: "four players no record names together, in a CSV"
+  new_words: ["Гравець", "зіграв"]
+  text: |-
+    Дані:
+    Гравець,Ігри,Бали
+    Катерина,7,12
+    Павло,3,25
+    Ганна,9,8
+    Тарас,5,19
+  ask:
+    - q: "Скільки балів у Ганни?"
+      expect: ["8", "вісім"]
+      reject: ["12", "25", "19"]
+    - q: "Чи зіграв Павло три гри?"
+      expect: ["так"]
+      reject: ["ні"]
+    - q: "Чи має Тарас 12 балів?"
+      expect: ["ні"]
+      reject: ["так"]
+
+- id: data_read_csv_prose
+  skill: data_read_prose
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_csv, told as sentences"
+  novelty: "the CSV case's facts in sentences"
+  new_words: ["зіграв", "зіграла"]
+  text: |-
+    Катерина зіграла сім ігор і має 12 балів, а Павло зіграв три гри й має 25. Ганна зіграла дев'ять ігор і має вісім балів, а Тарас зіграв п'ять і має 19.
+  ask:
+    - q: "Скільки балів у Ганни?"
+      expect: ["8", "вісім"]
+      reject: ["12", "25", "19"]
+    - q: "Чи зіграв Павло три гри?"
+      expect: ["так"]
+      reject: ["ні"]
+    - q: "Чи має Тарас 12 балів?"
+      expect: ["ні"]
+      reject: ["так"]
+
+- id: data_read_tsv
+  skill: data_read
+  subskill: structured.read.count
+  form: seen
+  generalizes: beyond
+  checks: "a value, the least and a count, read from a TSV of six columns"
+  novelty: "six columns; train's tables have at most five"
+  new_words: ["age", "pet", "tsv", "рибка", "рядках", "скількох", "стовпці", "файлі"]
+  text: |-
+    У файлі люди.tsv:
+    name	age	city	work	pet	children
+    Оля	34	Париж	лікарка	кіт	2
+    Андрій	51	Рим	водій	пес	0
+    Марта	27	Париж	учителька	рибка	1
+  ask:
+    - q: "Що записано в стовпці «city» в рядку «Андрій»?"
+      expect: ["Рим"]
+      reject: ["Париж"]
+    - q: "В якому рядку найменше число в стовпці «age»?"
+      expect: ["Марта"]
+      reject: ["Оля", "Андрій"]
+    - q: "В скількох рядках в стовпці «city» записано «Париж»?"
+      expect: ["два", "2"]
+      reject: ["один", "три", "1", "3"]
+
+- id: data_read_kv
+  skill: data_read
+  subskill: structured.read.most
+  form: seen
+  generalizes: transfer
+  checks: "an animal, the oldest and an owner, read from key: value records"
+  novelty: "three pets no record names together, as key: value records"
+  new_words: ["Кличка", "рибка", "`"]
+  text: |-
+    Тварини:
+    ```text
+    Кличка: Рябко
+    Тварина: пес
+    Вік: 6
+    Власник: Катерина
+    ---
+    Кличка: Пушок
+    Тварина: кіт
+    Вік: 11
+    Власник: Павло
+    ---
+    Кличка: Димок
+    Тварина: рибка
+    Вік: 2
+    Власник: Катерина
+    ```
+  ask:
+    - q: "Що за тварина Димок?"
+      expect: ["рибка"]
+      reject: ["пес", "кіт"]
+    - q: "Яка тварина найстарша?"
+      expect: ["Пушок"]
+      reject: ["Рябко", "Димок"]
+    - q: "Хто власник тварини Димок?"
+      expect: ["Катерина"]
+      reject: ["Павло"]
+
+- id: data_read_kv_prose
+  skill: data_read_prose
+  subskill: structured.read.most
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_kv, told as sentences"
+  novelty: "the records' facts in sentences"
+  new_words: ["рибка"]
+  text: |-
+    Рябко — пес, йому шість років, а Пушок — кіт, якому одинадцять. Рябко належить Катерині, Пушок — Павлові, а ще в Катерини є рибка Димок, якій два роки.
+  ask:
+    - q: "Що за тварина Димок?"
+      expect: ["рибка"]
+      reject: ["пес", "кіт"]
+    - q: "Яка тварина найстарша?"
+      expect: ["Пушок"]
+      reject: ["Рябко", "Димок"]
+    - q: "Хто власник тварини Димок?"
+      expect: ["Катерина"]
+      reject: ["Павло"]
+
+- id: data_read_fixed
+  skill: data_read
+  subskill: structured.read.sum
+  form: seen
+  generalizes: transfer
+  checks: "a sum, the most and a value, read from text in aligned columns"
+  novelty: "four rooms in aligned columns, numbers that no record of rooms adds up to 10"
+  new_words: ["кабінет", "кімнатах", "передпокій", "спальня", "таблиця", "`"]
+  text: |-
+    Ось таблиця:
+    ```text
+    Кімната     Лампи  Стільці
+    кухня           3        4
+    спальня         2        1
+    кабінет         1        2
+    передпокій      4        0
+    ```
+  ask:
+    - q: "Скільки ламп у всіх кімнатах разом?"
+      expect: ["10", "десять"]
+    - q: "У якій кімнаті найбільше ламп?"
+      expect: ["передпокій", "у передпокої", "в передпокої"]
+      reject: ["кухня", "на кухні", "спальня", "у спальні", "кабінет", "у кабінеті"]
+    - q: "Скільки стільців у кімнаті «спальня»?"
+      expect: ["1", "один"]
+      reject: ["2", "4"]
+
+- id: data_read_fixed_prose
+  skill: data_read_prose
+  subskill: structured.read.sum
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_fixed, told as sentences"
+  novelty: "the table's facts in sentences"
+  new_words: ["Передпокій", "кабінет", "кімнатах", "передпокій", "спальня"]
+  text: |-
+    Кухня має три лампи й чотири стільці, спальня — дві лампи й один стілець, а кабінет — одну лампу й два стільці. Передпокій має чотири лампи й жодного стільця.
+  ask:
+    - q: "Скільки ламп у всіх кімнатах разом?"
+      expect: ["10", "десять"]
+    - q: "У якій кімнаті найбільше ламп?"
+      expect: ["передпокій", "у передпокої", "в передпокої"]
+      reject: ["кухня", "на кухні", "спальня", "у спальні", "кабінет", "у кабінеті"]
+    - q: "Скільки стільців у кімнаті «спальня»?"
+      expect: ["1", "один"]
+      reject: ["2", "4"]
+
+- id: data_read_html_list
+  skill: data_read
+  subskill: structured.read.least
+  form: seen
+  generalizes: transfer
+  checks: "the cheapest, a price and a count, read from an HTML list whose lead names its columns"
+  novelty: "a shopping list no record holds, as an HTML list"
+  new_words: ["li", "найдешевше", "покупок"]
+  text: |-
+    Список покупок (товар, ціна, кількість):
+    <ul>
+    <li>хліб, 30, 2</li>
+    <li>молоко, 25, 1</li>
+    <li>яблуко, 8, 6</li>
+    <li>пиріг, 60, 1</li>
+    </ul>
+  ask:
+    - q: "Що найдешевше?"
+      expect: ["яблуко", "яблука"]
+      reject: ["хліб", "молоко", "пиріг"]
+    - q: "Скільки коштує молоко?"
+      expect: ["25"]
+      reject: ["30", "8", "60"]
+    - q: "Скільки яблук у списку?"
+      expect: ["6", "шість"]
+      reject: ["8"]
+
+- id: data_read_html_list_prose
+  skill: data_read_prose
+  subskill: structured.read.least
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_html_list, told as sentences"
+  novelty: "the list's facts in sentences"
+  new_words: ["найдешевше", "покупок"]
+  text: |-
+    У списку покупок дві хлібини по 30, одне молоко за 25, шість яблук по 8 і один пиріг за 60.
+  ask:
+    - q: "Що найдешевше?"
+      expect: ["яблуко", "яблука"]
+      reject: ["хліб", "молоко", "пиріг"]
+    - q: "Скільки коштує молоко?"
+      expect: ["25"]
+      reject: ["30", "8", "60"]
+    - q: "Скільки яблук у списку?"
+      expect: ["6", "шість"]
+      reject: ["8"]
+
+- id: data_read_md_list
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "a place, a thing found by its owner and the count of rows, read from a nested Markdown list"
+  novelty: "three things no record holds together, as a nested list"
+  new_words: ["рядках", "стовпці"]
+  text: |-
+    Речі:
+    - чашка
+      - Колір: синя
+      - Де: на полиці
+      - Власник: Марта
+    - ключ
+      - Колір: чорний
+      - Де: у сумці
+      - Власник: Петро
+    - книжка
+      - Колір: червона
+      - Де: на столі
+      - Власник: Марта
+  ask:
+    - q: "Яке значення в стовпці «Де» в рядку «ключ»?"
+      expect: ["у сумці"]
+      reject: ["на полиці", "на столі"]
+    - q: "В яких рядках в стовпці «Власник» записано «Петро»?"
+      expect: ["ключ"]
+      reject: ["чашка", "книжка"]
+    - q: "Скільки всього рядків?"
+      expect: ["три", "3"]
+      reject: ["два", "чотири"]
+
+- id: data_read_headings
+  skill: data_read
+  subskill: structured.read.yesno
+  form: seen
+  generalizes: transfer
+  checks: "a task and two yes-no questions read from Markdown headings"
+  novelty: "three days no record holds together, under Markdown headings"
+  new_words: ["Розклад"]
+  text: |-
+    Розклад на тиждень:
+    ## понеділок
+    - Година: 9
+    - Справа: плавати
+    - Хто: Катерина
+    ## середа
+    - Година: 17
+    - Справа: малювати
+    - Хто: Павло
+    ## п'ятниця
+    - Година: 11
+    - Справа: готувати
+    - Хто: Катерина
+  ask:
+    - q: "Що робить Павло в середу?"
+      expect: ["малювати", "малює"]
+      reject: ["плавати", "плаває", "готувати", "готує"]
+    - q: "Чи плаває Катерина в понеділок?"
+      expect: ["так"]
+      reject: ["ні"]
+    - q: "Чи готує Павло в п'ятницю?"
+      expect: ["ні"]
+      reject: ["так"]
+
+- id: data_read_headings_prose
+  skill: data_read_prose
+  subskill: structured.read.yesno
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_headings, told as sentences"
+  novelty: "the headings' facts in sentences"
+  text: |-
+    У понеділок о 9 Катерина плаває, у середу о 17 Павло малює, а в п'ятницю об 11 Катерина готує.
+  ask:
+    - q: "Що робить Павло в середу?"
+      expect: ["малювати", "малює"]
+      reject: ["плавати", "плаває", "готувати", "готує"]
+    - q: "Чи плаває Катерина в понеділок?"
+      expect: ["так"]
+      reject: ["ні"]
+    - q: "Чи готує Павло в п'ятницю?"
+      expect: ["ні"]
+      reject: ["так"]
+
+- id: data_read_json
+  skill: data_read
+  subskill: structured.read.sum
+  form: seen
+  generalizes: beyond
+  checks: "a nested value, a sum of nested numbers and the most, read from JSON two levels deep"
+  novelty: "an object inside each object; train's JSON is one level deep, with lists at most"
+  new_words: ["age", "json", "rooms", "записі", "`", "{", "}"]
+  text: |-
+    Ось дані:
+    ```json
+    [
+      {"name": "Ганна", "age": 45, "home": {"city": "Берлін", "rooms": 3}},
+      {"name": "Тарас", "age": 29, "home": {"city": "Рим", "rooms": 5}},
+      {"name": "Іван", "age": 62, "home": {"city": "Париж", "rooms": 2}}
+    ]
+    ```
+  ask:
+    - q: "Що записано в полі «city» в записі «Тарас»?"
+      expect: ["Рим"]
+      reject: ["Берлін", "Париж"]
+    - q: "Яка сума чисел в полі «rooms»?"
+      expect: ["10"]
+      reject: ["3", "5", "2"]
+    - q: "В якому рядку найбільше число в полі «age»?"
+      expect: ["Іван"]
+      reject: ["Ганна", "Тарас"]
+
+- id: data_read_yaml
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: beyond
+  checks: "values of one YAML mapping and of the mappings in its list"
+  novelty: "a list of mappings inside a mapping; train's YAML lists hold words"
+  new_words: ["age", "pets", "yaml", "Файл", "записі"]
+  text: |-
+    Файл люди.yaml:
+    name: Андрій
+    age: 40
+    city: Варшава
+    pets:
+      - name: Рябко
+        animal: пес
+      - name: Пушок
+        animal: кіт
+  ask:
+    - q: "Яке значення в полі «age» в записі «Андрій»?"
+      expect: ["40"]
+    - q: "Що записано в полі «animal» в записі «Пушок»?"
+      expect: ["кіт"]
+      reject: ["пес"]
+    - q: "Що стоїть в полі «city» в записі «Андрій»?"
+      expect: ["Варшава"]
+      reject: ["Париж", "Рим"]
+
+- id: data_read_md_table
+  skill: data_read
+  subskill: structured.read.most
+  form: seen
+  generalizes: beyond
+  checks: "the most, a filter and a value, read from a Markdown table of eight rows with alignment colons"
+  novelty: "eight rows; train's tables have at most six"
+  new_words: ["Таблиця", "рядках", "стовпці"]
+  text: |-
+    Таблиця:
+    | Полиця | Книжки | Чашки |
+    |---:|---:|---:|
+    | 1 | 12 | 0 |
+    | 2 | 5 | 3 |
+    | 3 | 0 | 7 |
+    | 4 | 18 | 2 |
+    | 5 | 9 | 0 |
+    | 6 | 3 | 4 |
+    | 7 | 14 | 1 |
+    | 8 | 6 | 5 |
+  ask:
+    - q: "В якому рядку найбільше число в стовпці «Книжки»?"
+      expect: ["4"]
+      reject: ["7", "1"]
+    - q: "В яких рядках в стовпці «Чашки» число менше за 1?"
+      expect: ["1 і 5", "1, 5", "5 і 1", "5, 1"]
+      reject: ["3", "7"]
+    - q: "Що записано в стовпці «Чашки» в рядку «6»?"
+      expect: ["4"]
+      reject: ["3", "5"]
+
+- id: data_order_number
+  skill: data_order
+  subskill: structured.sort_rows
+  form: seen
+  generalizes: beyond
+  checks: "seven rows of a CSV sorted by a number"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["csv", "рядки", "стовпцем", "`"]
+  text: |-
+    Дані:
+    ```csv
+    Ім'я,Вік
+    Катерина,34
+    Павло,19
+    Ганна,52
+    Тарас,27
+    Оля,41
+    Андрій,23
+    Марта,60
+    ```
+  ask:
+    - q: "Упорядкуй рядки за стовпцем «Вік», від найменшого до найбільшого."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Ім'я,Вік
+          Павло,19
+          Андрій,23
+          Тарас,27
+          Катерина,34
+          Оля,41
+          Ганна,52
+          Марта,60
+
+- id: data_order_word
+  skill: data_order
+  subskill: structured.sort_rows
+  form: seen
+  generalizes: transfer
+  checks: "rows sorted by a word, where the alphabet and the order of code points differ"
+  novelty: "«Є» and «І» come before «А» by code point and after «Е» and «И» in the alphabet; no record sorts these words"
+  new_words: ["Таблиця", "рядки", "стовпцем"]
+  text: |-
+    Таблиця:
+    | Ім'я | Місто |
+    |---|---|
+    | Олег | Париж |
+    | Євген | Рим |
+    | Борис | Берлін |
+    | Ігор | Варшава |
+  ask:
+    - q: "Відсортуй рядки за стовпцем «Ім'я», за абеткою."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | Ім'я | Місто |
+          |---|---|
+          | Борис | Берлін |
+          | Євген | Рим |
+          | Ігор | Варшава |
+          | Олег | Париж |
+
+- id: data_order_json_keys
+  skill: data_order
+  subskill: structured.sort_keys
+  form: seen
+  generalizes: transfer
+  checks: "the keys of each JSON object put in order"
+  novelty: "three pets no record holds together"
+  new_words: ["json", "owner", "рибка", "`", "{", "}"]
+  text: |-
+    Тварини:
+    ```json
+    [
+      {"name": "Рябко", "owner": "Петро", "animal": "пес"},
+      {"name": "Пушок", "owner": "Софія", "animal": "кіт"},
+      {"name": "Димок", "owner": "Петро", "animal": "рибка"}
+    ]
+    ```
+  ask:
+    - q: "Упорядкуй ключі за абеткою."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"animal": "пес", "name": "Рябко", "owner": "Петро"},
+            {"animal": "кіт", "name": "Пушок", "owner": "Софія"},
+            {"animal": "рибка", "name": "Димок", "owner": "Петро"}
+          ]
+
+- id: data_order_yaml_keys
+  skill: data_order
+  subskill: structured.sort_keys
+  form: seen
+  generalizes: transfer
+  checks: "the keys of each YAML mapping put in order"
+  novelty: "three days no record holds together"
+  new_words: ["task", "yaml", "Файл", "розклад"]
+  text: |-
+    Файл розклад.yaml:
+    - task: читати
+      hour: 8
+      day: вівторок
+    - task: писати
+      hour: 14
+      day: четвер
+    - task: рахувати
+      hour: 19
+      day: субота
+  ask:
+    - q: "Розстав ключі за абеткою."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - day: вівторок
+            hour: 8
+            task: читати
+          - day: четвер
+            hour: 14
+            task: писати
+          - day: субота
+            hour: 19
+            task: рахувати
+
+- id: data_order_align_md
+  skill: data_order
+  subskill: structured.align
+  form: seen
+  generalizes: transfer
+  checks: "a Markdown table padded so that its columns line up"
+  novelty: "four rooms no record holds together"
+  new_words: ["markdown", "дитяча", "кабінет", "пробілами", "стовпці", "`"]
+  text: |-
+    Дані:
+    ```markdown
+    | Кімната | Лампи | Вікно |
+    |---|---|---|
+    | дитяча | 2 | так |
+    | ванна | 1 | ні |
+    | кабінет | 5 | так |
+    | кухня | 3 | так |
+    ```
+  ask:
+    - q: "Вирівняй стовпці пробілами."
+      block:
+        format: md_table
+        exact: true
+        text: |-
+          | Кімната | Лампи | Вікно |
+          |---------|-------|-------|
+          | дитяча  | 2     | так   |
+          | ванна   | 1     | ні    |
+          | кабінет | 5     | так   |
+          | кухня   | 3     | так   |
+
+- id: data_order_align_fixed
+  skill: data_order
+  subskill: structured.align
+  form: seen
+  generalizes: beyond
+  checks: "text in columns aligned again, numbers to the right"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["txt", "Гравець", "Файл", "пробілами", "стовпці", "`"]
+  text: |-
+    Файл рахунок.txt:
+    ```text
+    Гравець   Ігри  Бали
+    Катерина  4     17
+    Павло     12    6
+    Ганна     9     23
+    Тарас     1     0
+    Оля       10    14
+    Андрій    7     9
+    Марта     11    21
+    ```
+  ask:
+    - q: "Вирівняй стовпці пробілами, числа — праворуч."
+      block:
+        format: fixed
+        exact: true
+        text: |-
+          Гравець   Ігри  Бали
+          Катерина     4    17
+          Павло       12     6
+          Ганна        9    23
+          Тарас        1     0
+          Оля         10    14
+          Андрій       7     9
+          Марта       11    21
+
+- id: data_transform_total
+  skill: data_transform
+  subskill: structured.add_total
+  form: seen
+  generalizes: transfer
+  checks: "a column added by a rule: the price times the count"
+  novelty: "three items no record holds together"
+  new_words: ["покупок", "стовпець"]
+  text: |-
+    Список покупок:
+    | Товар | Ціна | Кількість |
+    |---|---|---|
+    | яйце | 6 | 5 |
+    | сік | 40 | 2 |
+    | хліб | 28 | 1 |
+  ask:
+    - q: "Додай стовпець «Сума»: «Ціна» × «Кількість»."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | Товар | Ціна | Кількість | Сума |
+          |---|---|---|---|
+          | яйце | 6 | 5 | 30 |
+          | сік | 40 | 2 | 80 |
+          | хліб | 28 | 1 | 28 |
+
+- id: data_transform_text
+  skill: data_transform
+  subskill: structured.add_text
+  form: seen
+  generalizes: transfer
+  checks: "a column added from the sentences before the data"
+  novelty: "three people no record holds together"
+  new_words: ["csv", "стовпець", "`"]
+  text: |-
+    Петро живе в Римі. Софія живе в Берліні. Іван живе в Римі.
+    Дані:
+    ```csv
+    Ім'я,Тварина
+    Петро,пес
+    Софія,кіт
+    Іван,пес
+    ```
+  ask:
+    - q: "Додай стовпець «Місто» за текстом."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Ім'я,Тварина,Місто
+          Петро,пес,Рим
+          Софія,кіт,Берлін
+          Іван,пес,Рим
+
+- id: data_transform_drop
+  skill: data_transform
+  subskill: structured.drop
+  form: seen
+  generalizes: transfer
+  checks: "a column taken out of a TSV"
+  novelty: "three rooms no record holds together"
+  new_words: ["false", "tsv", "Файл", "передпокій", "спальня", "стовпець"]
+  text: |-
+    Файл кімнати.tsv:
+    Кімната	Лампи	Стільці	Вікно
+    передпокій	2	0	false
+    кухня	4	6	true
+    спальня	1	2	true
+  ask:
+    - q: "Видали стовпець «Стільці»."
+      block:
+        format: tsv
+        order: [rows, keys]
+        text: |-
+          Кімната	Лампи	Вікно
+          передпокій	2	false
+          кухня	4	true
+          спальня	1	true
+
+- id: data_transform_rename
+  skill: data_transform
+  subskill: structured.rename
+  form: seen
+  generalizes: transfer
+  checks: "a key of each YAML mapping renamed"
+  novelty: "two pets no record holds together"
+  new_words: ["keeper", "owner", "yaml", "рибка", "`"]
+  text: |-
+    Дані:
+    ```yaml
+    - name: Димок
+      animal: рибка
+      owner: Ганна
+    - name: Рябко
+      animal: пес
+      owner: Тарас
+    ```
+  ask:
+    - q: "Заміни ключ «owner» на «keeper»."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - name: Димок
+            animal: рибка
+            keeper: Ганна
+          - name: Рябко
+            animal: пес
+            keeper: Тарас
+
+- id: data_transform_select_sort
+  skill: data_transform
+  subskill: structured.select
+  form: seen
+  generalizes: beyond
+  checks: "two fields kept, then the records sorted by one of them"
+  novelty: "a choice of fields and a sort in one request, which no record chains"
+  new_words: ["false", "games", "json", "player", "points", "won", "полем", "`", "{", "}"]
+  text: |-
+    Рахунок:
+    ```json
+    [
+      {"player": "Оля", "games": 6, "points": 14, "won": false},
+      {"player": "Андрій", "games": 8, "points": 27, "won": true},
+      {"player": "Марта", "games": 5, "points": 9, "won": false},
+      {"player": "Петро", "games": 7, "points": 18, "won": true}
+    ]
+    ```
+  ask:
+    - q: "Залиш тільки поля «player» і «points». Упорядкуй записи за полем «points», від найбільшого до найменшого."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"player": "Андрій", "points": 27},
+            {"player": "Петро", "points": 18},
+            {"player": "Оля", "points": 14},
+            {"player": "Марта", "points": 9}
+          ]
+
+- id: data_transform_filter_csv
+  skill: data_transform
+  subskill: structured.filter
+  form: seen
+  generalizes: beyond
+  checks: "records kept by a number and written as CSV"
+  novelty: "a filter and a conversion in one request, which no record chains"
+  new_words: ["CSV", "item", "json", "price", "файлі", "`", "{", "}"]
+  text: |-
+    У файлі покупки.json:
+    ```json
+    [
+      {"item": "яблуко", "price": 9, "count": 4},
+      {"item": "пиріг", "price": 55, "count": 1},
+      {"item": "молоко", "price": 24, "count": 2},
+      {"item": "сік", "price": 38, "count": 1}
+    ]
+    ```
+  ask:
+    - q: "Залиш тільки записи, де в полі «price» число менше за 30. Запиши це як CSV."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          item,price,count
+          яблуко,9,4
+          молоко,24,2
+
+- id: data_convert_md_tsv
+  skill: data_convert
+  subskill: structured.convert.md_table.tsv
+  form: seen
+  generalizes: beyond
+  checks: "md_table written as tsv, the names kept"
+  novelty: "a pair held out of train for probe: no record writes a Markdown table as TSV"
+  new_words: ["TSV", "age", "таблиця"]
+  text: |-
+    Ось таблиця:
+    | name | age | city |
+    |---|---|---|
+    | Павло | 38 | Рим |
+    | Ганна | 24 | Париж |
+    | Тарас | 47 | Берлін |
+  ask:
+    - q: "Запиши це як TSV."
+      block:
+        format: tsv
+        order: [rows, keys]
+        text: |-
+          name	age	city
+          Павло	38	Рим
+          Ганна	24	Париж
+          Тарас	47	Берлін
+
+- id: data_convert_csv_fixed
+  skill: data_convert
+  subskill: structured.convert.csv.fixed
+  form: seen
+  generalizes: beyond
+  checks: "csv written as fixed, the names kept"
+  novelty: "a pair held out of train for probe: no record writes CSV as aligned text"
+  new_words: ["csv", "games", "player", "points", "Файл", "вирівняними", "стовпцями", "таблицю"]
+  text: |-
+    Файл рахунок.csv:
+    player,games,points
+    Софія,3,11
+    Іван,8,26
+    Катерина,5,7
+    Павло,10,19
+  ask:
+    - q: "Запиши це як таблицю з вирівняними стовпцями."
+      block:
+        format: fixed
+        order: [rows, keys]
+        text: |-
+          player    games  points
+          Софія         3      11
+          Іван          8      26
+          Катерина      5       7
+          Павло        10      19
+
+- id: data_convert_json_html
+  skill: data_convert
+  subskill: structured.convert.json.html_list
+  form: seen
+  generalizes: beyond
+  checks: "json written as html_list, the names kept"
+  novelty: "a pair held out of train for probe: no record writes JSON as an HTML list"
+  new_words: ["HTML", "json", "li", "thing", "`", "{", "}"]
+  text: |-
+    Ось дані:
+    ```json
+    [
+      {"thing": "парасолька", "where": "під столом"},
+      {"thing": "м'яч", "where": "у коробці"},
+      {"thing": "телефон", "where": "на стільці"}
+    ]
+    ```
+  ask:
+    - q: "Запиши це як список HTML."
+      block:
+        format: html_list
+        order: [rows]
+        text: |-
+          <ul>
+          <li>парасолька — під столом</li>
+          <li>м'яч — у коробці</li>
+          <li>телефон — на стільці</li>
+          </ul>
+
+- id: data_convert_yaml_md
+  skill: data_convert
+  subskill: structured.convert.yaml.md_table
+  form: seen
+  generalizes: beyond
+  checks: "yaml written as md_table, the names kept"
+  novelty: "a pair held out of train for probe: no record writes YAML as a Markdown table"
+  new_words: ["Markdown", "false", "lamps", "window", "yaml", "дитяча", "передпокій", "спальня", "таблицю", "файлі"]
+  text: |-
+    У файлі кімнати.yaml:
+    - room: передпокій
+      lamps: 1
+      window: false
+    - room: дитяча
+      lamps: 3
+      window: true
+    - room: спальня
+      lamps: 2
+      window: true
+  ask:
+    - q: "Запиши це як таблицю Markdown."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | room | lamps | window |
+          |---|---|---|
+          | передпокій | 1 | ні |
+          | дитяча | 3 | так |
+          | спальня | 2 | так |
+
+- id: data_convert_csv_json
+  skill: data_convert
+  subskill: structured.convert.csv.json
+  form: seen
+  generalizes: transfer
+  checks: "csv written as json, the names kept"
+  novelty: "three pets no record holds together"
+  new_words: ["JSON", "age", "csv", "рибка", "`", "{", "}"]
+  text: |-
+    Дані:
+    ```csv
+    name,animal,age
+    Пушок,кіт,3
+    Димок,рибка,1
+    Рябко,пес,8
+    ```
+  ask:
+    - q: "Запиши це як JSON."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Пушок", "animal": "кіт", "age": 3},
+            {"name": "Димок", "animal": "рибка", "age": 1},
+            {"name": "Рябко", "animal": "пес", "age": 8}
+          ]
+
+- id: data_convert_json_yaml
+  skill: data_convert
+  subskill: structured.convert.json.yaml
+  form: seen
+  generalizes: transfer
+  checks: "json written as yaml, the names kept"
+  novelty: "three items no record holds together"
+  new_words: ["JSON", "YAML", "item", "json", "price", "покупок", "`", "{", "}"]
+  text: |-
+    Список покупок:
+    ```json
+    [
+      {"item": "слива", "price": 12, "count": 3},
+      {"item": "хліб", "price": 31, "count": 1},
+      {"item": "яйце", "price": 7, "count": 10}
+    ]
+    ```
+  ask:
+    - q: "Перетвори цей JSON на YAML."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - item: слива
+            price: 12
+            count: 3
+          - item: хліб
+            price: 31
+            count: 1
+          - item: яйце
+            price: 7
+            count: 10
+
+- id: data_convert_kv_md
+  skill: data_convert
+  subskill: structured.convert.kv.md_table
+  form: seen
+  generalizes: transfer
+  checks: "kv written as md_table, the names kept"
+  novelty: "three days no record holds together"
+  new_words: ["Markdown", "task", "таблицю", "`"]
+  text: |-
+    Ось дані:
+    ```text
+    day: неділя
+    hour: 10
+    task: читати
+    ---
+    day: вівторок
+    hour: 18
+    task: плавати
+    ---
+    day: четвер
+    hour: 7
+    task: писати
+    ```
+  ask:
+    - q: "Запиши це як таблицю Markdown."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | day | hour | task |
+          |---|---|---|
+          | неділя | 10 | читати |
+          | вівторок | 18 | плавати |
+          | четвер | 7 | писати |
+
+- id: data_convert_quoted
+  skill: data_convert
+  subskill: structured.convert.csv.json
+  form: seen
+  generalizes: transfer
+  checks: "csv written as json, the names kept"
+  novelty: "values that hold a comma, quoted in the CSV, of three people no record holds together"
+  new_words: ["JSON", "csv", "speaks", "Файл", "{", "}"]
+  text: |-
+    Файл люди.csv:
+    name,speaks
+    Оля,"українська, англійська"
+    Андрій,німецька
+    Марта,"іспанська, французька"
+  ask:
+    - q: "Запиши це як JSON."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Оля", "speaks": "українська, англійська"},
+            {"name": "Андрій", "speaks": "німецька"},
+            {"name": "Марта", "speaks": "іспанська, французька"}
+          ]
+
+- id: data_convert_json_rows
+  skill: data_convert
+  subskill: structured.convert.json.yaml
+  form: seen
+  generalizes: beyond
+  checks: "json written as yaml, the names kept"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["YAML", "json", "Перепиши", "`", "{", "}"]
+  text: |-
+    Полиці:
+    ```json
+    [
+      {"shelf": 1, "books": 4, "cups": 2},
+      {"shelf": 2, "books": 15, "cups": 0},
+      {"shelf": 3, "books": 0, "cups": 6},
+      {"shelf": 4, "books": 7, "cups": 3},
+      {"shelf": 5, "books": 11, "cups": 1},
+      {"shelf": 6, "books": 2, "cups": 8},
+      {"shelf": 7, "books": 19, "cups": 0}
+    ]
+    ```
+  ask:
+    - q: "Перепиши ці дані як YAML."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - shelf: 1
+            books: 4
+            cups: 2
+          - shelf: 2
+            books: 15
+            cups: 0
+          - shelf: 3
+            books: 0
+            cups: 6
+          - shelf: 4
+            books: 7
+            cups: 3
+          - shelf: 5
+            books: 11
+            cups: 1
+          - shelf: 6
+            books: 2
+            cups: 8
+          - shelf: 7
+            books: 19
+            cups: 0
+
+- id: data_convert_colons
+  skill: data_convert
+  subskill: structured.convert.md_table.csv
+  form: seen
+  generalizes: beyond
+  checks: "md_table written as csv, the names kept"
+  novelty: "eight rows of a Markdown table with alignment colons; train's tables have at most six"
+  new_words: ["CSV", "age", "таблиця"]
+  text: |-
+    Ось таблиця:
+    | name | age | children |
+    |:---|---:|---:|
+    | Катерина | 33 | 1 |
+    | Павло | 58 | 3 |
+    | Ганна | 41 | 0 |
+    | Тарас | 26 | 0 |
+    | Оля | 70 | 4 |
+    | Андрій | 45 | 2 |
+    | Марта | 37 | 1 |
+    | Петро | 62 | 2 |
+  ask:
+    - q: "Запиши це як CSV."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          name,age,children
+          Катерина,33,1
+          Павло,58,3
+          Ганна,41,0
+          Тарас,26,0
+          Оля,70,4
+          Андрій,45,2
+          Марта,37,1
+          Петро,62,2
+
+- id: data_repair_json
+  skill: data_repair
+  subskill: structured.repair.comma
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (comma) found, then the data written correctly"
+  novelty: "three people no record holds together; a comma missing between fields"
+  new_words: ["JSON", "json", "pet", "Виправ", "рибка", "`", "{", "}"]
+  text: |-
+    Дані:
+    ```json
+    [
+      {"name": "Тарас", "pet": "кіт"},
+      {"name": "Оля" "pet": "рибка"},
+      {"name": "Андрій", "pet": "пес"}
+    ]
+    ```
+  ask:
+    - q: "Чи правильно записано цей JSON?"
+      expect: ["ні"]
+      reject: ["так"]
+    - q: "Виправ це."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Тарас", "pet": "кіт"},
+            {"name": "Оля", "pet": "рибка"},
+            {"name": "Андрій", "pet": "пес"}
+          ]
+
+- id: data_repair_yaml
+  skill: data_repair
+  subskill: structured.repair.indent
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (indent) found, then the data written correctly"
+  novelty: "two things no record holds together; one indent a space too deep"
+  new_words: ["YAML", "owner", "thing", "yaml", "файлі"]
+  text: |-
+    У файлі речі.yaml:
+    - thing: чашка
+      where: під стільцем
+      owner: Софія
+    - thing: книжка
+       where: на ліжку
+      owner: Іван
+  ask:
+    - q: "Чи правильно записано цей YAML?"
+      expect: ["ні"]
+      reject: ["так"]
+    - q: "Напиши це правильно."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - thing: чашка
+            where: під стільцем
+            owner: Софія
+          - thing: книжка
+            where: на ліжку
+            owner: Іван
+
+- id: data_repair_csv
+  skill: data_repair
+  subskill: structured.repair.short_row
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (short_row) found, then the data written correctly"
+  novelty: "three people no record holds together; a row a value short, the value told in a sentence"
+  new_words: ["CSV", "csv", "Виправ", "Файл", "рибка"]
+  text: |-
+    Павло живе у Варшаві.
+    Файл люди.csv:
+    Ім'я,Місто,Тварина
+    Катерина,Берлін,кіт
+    Павло,пес
+    Ганна,Рим,рибка
+  ask:
+    - q: "Чи правильно записано цей CSV?"
+      expect: ["ні"]
+      reject: ["так"]
+    - q: "Виправ це за текстом."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Ім'я,Місто,Тварина
+          Катерина,Берлін,кіт
+          Павло,Варшава,пес
+          Ганна,Рим,рибка
+
+- id: data_repair_html
+  skill: data_repair
+  subskill: structured.repair.unclosed
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (unclosed) found, then the data written correctly"
+  novelty: "three items no record holds together; an <li> not closed"
+  new_words: ["li", "Виправ", "покупок"]
+  text: |-
+    Список покупок (товар, ціна):
+    <ul>
+    <li>молоко — 22</li>
+    <li>яблуко — 9
+    <li>пиріг — 47</li>
+    </ul>
+  ask:
+    - q: "Перевір цей список."
+      expect: ["ні"]
+      reject: ["так"]
+    - q: "Виправ помилку."
+      block:
+        format: html_list
+        order: [rows]
+        text: |-
+          <ul>
+          <li>молоко — 22</li>
+          <li>яблуко — 9</li>
+          <li>пиріг — 47</li>
+          </ul>
+
+- id: data_repair_json_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: transfer
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "two rooms no record holds together, in JSON indented by two spaces"
+  new_words: ["JSON", "json", "lamps", "кабінет", "`", "{", "}"]
+  text: |-
+    Ось дані:
+    ```json
+    [
+      {
+        "room": "кухня",
+        "lamps": 2
+      },
+      {
+        "room": "кабінет",
+        "lamps": 3
+      }
+    ]
+    ```
+  ask:
+    - q: "Перевір цей JSON."
+      expect: ["так"]
+      reject: ["ні"]
+
+- id: data_repair_yaml_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: transfer
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "two days no record holds together"
+  new_words: ["YAML", "task", "yaml", "Файл", "розклад"]
+  text: |-
+    Файл розклад.yaml:
+    - day: середа
+      hour: 12
+      task: малювати
+      who: Петро
+    - day: субота
+      hour: 16
+      task: готувати
+      who: Софія
+  ask:
+    - q: "Чи правильно записано цей YAML?"
+      expect: ["так"]
+      reject: ["ні"]
+
+- id: data_repair_md_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: beyond
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "six columns; train's tables have at most five"
+  new_words: ["будівельник", "таблицю", "таблиця"]
+  text: |-
+    Ось таблиця:
+    | Ім'я | Вік | Місто | Робота | Тварина | Діти |
+    |---|---|---|---|---|---|
+    | Софія | 29 | Варшава | кухарка | пес | 1 |
+    | Іван | 44 | Берлін | будівельник | кіт | 3 |
+  ask:
+    - q: "Чи правильно записано цю таблицю?"
+      expect: ["так"]
+      reject: ["ні"]
+
+- id: data_repair_tsv_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: beyond
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["TSV", "tsv", "Гравець", "файлі"]
+  text: |-
+    У файлі рахунок.tsv:
+    Гравець	Ігри	Бали
+    Катерина	2	5
+    Павло	6	13
+    Ганна	4	8
+    Тарас	9	20
+    Оля	3	4
+    Андрій	7	16
+    Марта	5	11
+  ask:
+    - q: "Перевір цей TSV."
+      expect: ["так"]
+      reject: ["ні"]
