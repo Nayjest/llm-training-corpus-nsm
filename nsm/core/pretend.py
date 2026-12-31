@@ -75,6 +75,7 @@ NAMED = "named"                               # the rel of a pet named as a capi
 # float or live in a story
 HELD_NAMES = ("tokyo", "sofia", "kingston", "santiago")
 HELD_FACTS = (("key", "alive"), ("key", "floats"))
+COMP_PER = 3          # the composition probe: false values a fact of a place, none of them `made`'s
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +157,82 @@ def made() -> list[Pretend]:
                                f"pretend:named:{key}:{n}", pet=rng.choice(PETS),
                                does=rng.randrange(12), place=rng.randrange(12)))
     return out
+
+
+def seen() -> dict[tuple[str, str], frozenset[str]]:
+    """The false values `made` gives each geography fact of a place: the only
+    (place, value) pairs that any record states against the world."""
+    out: dict[tuple[str, str], set[str]] = {}
+    for r in made():
+        if family(r) == "geography":
+            out.setdefault((r.rel, r.key), set()).add(r.fake)
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def composition() -> list[Pretend]:
+    """The composition probe's records, the same in every language: each
+    geography fact of a place told with up to `COMP_PER` false values that no
+    record of `made` gives it, in frames and wordings drawn as `made` draws
+    them. Every value stands in training, as another place's fact or as the
+    world's; only its pair with this place is new, so a model that answers
+    from the text applies the rule, and one that answers from pairs it learnt
+    gives the world's value or the false one training told (training/README.md
+    #the-composition-probe)."""
+    told = seen()
+    out = []
+    for rel in RELS:
+        values = known.values(rel)
+        for key in known.keys(rel):
+            right = known.value(rel, key)
+            unseen = sorted({v for v in values if v != right} - told[(rel, key)])
+            rng = random.Random(f"pretend/composition/{rel}/{key}")
+            for n, fake in enumerate(rng.sample(unseen, min(COMP_PER, len(unseen)))):
+                out.append(Pretend(rel, key, fake, rng.randrange(12), rng.randrange(12), rng.randrange(12),
+                                   f"pretend:composition:{rel}:{key}:{n}"))
+    return out
+
+
+def composition_records(lang: Language) -> list[tuple[str, list[str]]]:
+    """Each probe record's text, and the answers a lookup gives its first
+    question instead of the text's: the world's value first, then the false
+    values training tells of that place. None where the grammar has no
+    `pretend`."""
+    if not lang.pretend:
+        return []
+    told = seen()
+    return [("\n".join(lines(lang, r)),
+             [answered(lang, r.rel, known.value(r.rel, r.key)),
+              *(answered(lang, r.rel, v) for v in sorted(told[(r.rel, r.key)]))])
+            for r in composition()]
+
+
+def more(per: int) -> list[Pretend]:
+    """Geography records past `made`'s, for a run that reads more contrast records
+    of one word (`[data] pretend_per`, training/README.md#more-contrast-records):
+    each fact of a place told with false values up to `per` in all, none of them
+    `made`'s or the composition probe's, so the probe stays unseen. A fact with
+    fewer values left than that gives what it has (a continent: none past `made`'s)."""
+    told = seen()
+    probe = {(r.rel, r.key, r.fake) for r in composition()}
+    out = []
+    for rel in RELS:
+        values = known.values(rel)
+        for key in known.keys(rel):
+            right = known.value(rel, key)
+            free = sorted({v for v in values if v != right} - told[(rel, key)]
+                          - {v for r_, k_, v in probe if (r_, k_) == (rel, key)})
+            rng = random.Random(f"pretend/more/{rel}/{key}")
+            for n, fake in enumerate(rng.sample(free, min(max(0, per - len(told[(rel, key)])), len(free)))):
+                out.append(Pretend(rel, key, fake, rng.randrange(12), rng.randrange(12), rng.randrange(12),
+                                   f"pretend:more:{rel}:{key}:{n}"))
+    return out
+
+
+def more_records(lang: Language, per: int) -> list[str]:
+    """The texts of `more(per)`; none where the grammar has no `pretend`."""
+    if not lang.pretend:
+        return []
+    return ["\n".join(lines(lang, r)) for r in more(per)]
 
 
 def thing(lang: Language, key: str, where: str) -> dict[str, str]:
@@ -273,6 +350,75 @@ def lines(lang: Language, r: Pretend) -> list[str]:
     else:
         text_answer, real_answer = answered(lang, r.rel, r.fake), known.said(lang, r.rel, r.key)
     return [stated(lang, r), f"> {asked(lang, r)}", f"< {text_answer}", f"> {turned(lang, r)}", f"< {real_answer}"]
+
+
+def marks(lang: Language, r: Pretend, text: str) -> tuple:
+    """What the record knows that its text does not say
+    (corpus.Mark). The value a game gives a place is a free draw, any
+    other the world holds for that fact, as likely each: the text told
+    with each of them says where it stands and how each is written. So
+    is where the text puts a named pet. Where the text and the world
+    differ, each answer is what the other source gets wrong: the
+    question about the text, which the world answers otherwise, and the
+    turn to the world, which the text answers otherwise."""
+    from dataclasses import replace
+
+    from nsm.core.corpus import contrast
+    fam = family(r)
+    out = []
+    if fam == "geography":
+        right = known.value(r.rel, r.key)
+        tellings = [stated(lang, r, v) for v in known.values(r.rel) if v != right]
+        out += _drawn(lang, text, tellings, "pretend:value")
+        out.append(contrast("pretend:text", 0, answered(lang, r.rel, right)))
+        out.append(contrast("pretend:world", 1, answered(lang, r.rel, r.fake)))
+    elif fam == NAMED:
+        out += _drawn(lang, text, [stated(lang, replace(r, place=i)) for i in range(12)], "pretend:place")
+        out.append(contrast("pretend:text", 0, known.said(lang, "continent", r.key)))
+        out.append(contrast("pretend:world", 1, place(lang, r)))
+    else:
+        told = science_answer(lang, r)
+        world = lang.pretend["science"]["answer"]["yes" if world_holds(r.key, r.asked) else "no"]
+        if told != world:
+            out.append(contrast("pretend:text", 0, world))
+            out.append(contrast("pretend:world", 1, told))
+    return tuple(out)
+
+
+def _drawn(lang: Language, text: str, tellings: list[str], fam: str) -> list:
+    """The free mark of the part of the first line that the tellings
+    differ in, widened to whole words, with each telling's words there
+    as an alternative, as likely each; none where the record's own
+    telling is not among them."""
+    from nsm.core.corpus import free
+    own = text.split("\n")[0]
+    if own not in tellings or len(set(tellings)) < 2:
+        return []
+    head = len(_common(tellings))
+    tail = len(_common([t[::-1] for t in tellings]))
+    head = min(head, *(len(t) - tail for t in tellings))
+    while head and (own[head - 1].isalnum() or own[head - 1] in "'’-"):
+        head -= 1
+    tail = min(tail, *(len(t) - head for t in tellings))
+    while tail and (own[-tail].isalnum() or own[-tail] in "'’-"):
+        tail -= 1
+    weights: dict[str, float] = {}
+    for t in tellings:
+        said = t[head:len(t) - tail]
+        weights[said] = weights.get(said, 0.0) + 1.0 / len(tellings)
+    said = own[head:len(own) - tail]
+    if not said.strip():
+        return []
+    return [free(fam, 0, head, said, tuple(sorted(weights.items())))]
+
+
+def _common(texts: list[str]) -> str:
+    """The longest start all the texts share."""
+    first, last = min(texts), max(texts)
+    n = 0
+    while n < min(len(first), len(last)) and first[n] == last[n]:
+        n += 1
+    return first[:n]
 
 
 def records(lang: Language) -> list[tuple[Pretend, str]]:
