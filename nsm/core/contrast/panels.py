@@ -7,7 +7,7 @@ from nsm.chat import messages_of, system_lines_for
 from nsm.core.corpus import Item
 from nsm.core.dialogue import reserved
 from . import Batch, Pair
-from .panel_read import LEX, SYMBOLS
+from .panel_words import SYMBOLS, label, wording
 from .read import validate
 from .surface import Case
 from .world import Family, Trace, f
@@ -18,10 +18,10 @@ PLANS = {
     "panel-one":       (2, ((0, 1),),                 ((0, 1),),                  None),
     "panel-two":       (3, ((0, 1), (1, 2)),          ((0, 2),),                  None),
     "panel-three":     (4, ((0, 1), (1, 2), (2, 3)), ((0, 3),),                  None),
-    "panel-select":    (3, ((0, 2), (1, 2)),          ((0, 2), (1, 2)),           None),
-    "panel-exception": (2, ((0, 1), (0, 1)),          ((0, 1),),                  "lamp"),
-    "panel-change":    (2, ((0, 1), (0, 1)),          ((0, 1),),                  "time"),
-    "panel-partial":   (5, ((0, 3), (1, 3), (2, 4)), ((0, 3), (1, 3), (2, 3)), None),
+    "panel-select":    (4, ((0, 2), (1, 2)),          ((0, 2), (1, 2)),           None),
+    "panel-exception": (3, ((0, 1), (0, 1)),          ((0, 1),),                  "lamp"),
+    "panel-change":    (3, ((0, 1), (0, 1)),          ((0, 1),),                  "time"),
+    "panel-partial":   (5, ((0, 3), (1, 0), (2, 4)), ((0, 3), (1, 3), (2, 3)), None),
     "panel-combined":  (3, ((0, 1), (0, 1), (1, 2)), ((0, 2),),                  "lamp"),
 }
 HELD = "panel-combined"
@@ -71,8 +71,15 @@ def propagate(links, source, value, target):
             return seen.get(target, 2)
 
 
-def family(task, names, backwards=False):
-    _, links, queries, scope = PLANS[task]
+def family(task, names, backwards=False, extra_sign=0):
+    n, links, queries, scope = PLANS[task]
+    if len(names) != n or len(set(names)) != n:
+        raise ValueError("invalid arrow set")
+    # Keep one unconditional branch fixed across the full selector grid.
+    # Only the held question requires composing through this branch.
+    extra = ()
+    if task in ("panel-select", "panel-exception", "panel-change"):
+        extra = (f("link", names[-2], names[-1], extra_sign),)
     members, edges = {}, []
     axes = [f"link-{i+1}" for i in range(len(links))] + ([scope] if scope else []) + ["observation"]
     # Rotate the disconnected input. For every observation/goal pair the
@@ -87,7 +94,7 @@ def family(task, names, backwards=False):
                 signs = list(map(int, bits))
                 observation = signs.pop()
                 mode = signs.pop() if scope else None
-                facts = tuple(f("link", labels[a], labels[b], d) for (a, b), d in zip(links, signs, strict=True))
+                facts = tuple(f("link", labels[a], labels[b], d) for (a, b), d in zip(links, signs, strict=True)) + extra
                 active = [fact.args for j, fact in enumerate(facts) if not scope or j == mode or j >= 2]
                 gold = propagate(active, src, observation, goal)
                 events = (f(scope, mode),) if scope else ()
@@ -101,24 +108,25 @@ def family(task, names, backwards=False):
 
 
 def story(code, trace, reverse=False):
-    lang = LEX[code]
+    lang = wording(code, trace)
     headers = None
     status = []
     if len(trace.events) > 1:
         scope, _ = trace.events
-        headers = [lang["usual"], lang["special"], lang["always"]] if scope.kind == "lamp" else lang["phase"]
+        heads = [lang["usual"], lang["special"]] if scope.kind == "lamp" else lang["phase"]
+        headers = [*heads, lang["always"]]
         status.append(lang[scope.kind][scope.args[0]])
     lines = []
     for i, link in enumerate(trace.facts):
         a, b, d = link.args
         if reverse:
             a, b = b, a
-        sentence = lang["link"][d].format(a=a, b=b)
+        sentence = lang["link"][d].format(a=label(code, a), b=label(code, b))
         lines.append(headers[i]+"\n"+sentence if headers else sentence)
-    if reverse:
+    if reverse and not headers:
         lines.reverse()
     src, value = trace.events[-1].args
-    return "\n".join([lang["intro"], *lines, *status, lang["pin"][value].format(a=src)])
+    return "\n".join([lang["intro"], *lines, *status, lang["pin"][value].format(a=label(code, src))])
 
 
 class PanelBatch(Batch):
@@ -133,7 +141,7 @@ class PanelBatch(Batch):
 
 
 def render(code, group):
-    lang = LEX[code]
+    lang = wording(code, group.key[1])
     task = group.key[0]
     scope = PLANS[task][-1]
     ids = {"lamp", "light"} if scope == "lamp" else {"before", "after"} if scope else set()
@@ -141,7 +149,7 @@ def render(code, group):
     cases = []
     for member, trace in group.members.items():
         (query, value), = trace.answers.items()
-        turn = (lang["ask"].format(a=query.args[0]), lang["answers"][value])
+        turn = (lang["ask"].format(a=label(code, query.args[0])), lang["answers"][value])
         case = Case(code, group.id, group.split, task, member, story(code, trace),
                     group.key, ids, (query,), (turn,))
         if messages_of(case.text, system_lines_for(code)) != case.messages:
@@ -167,10 +175,10 @@ def batches(code, task, seed, part="train"):
                 if key not in used:
                     used.add(key)
                     break
-            yield render(code, family(task, names, i % 2))
+            yield render(code, family(task, names, i % 2, i // 2 % 2))
     elif part in ("valid", "probe") and (task != HELD or part == "probe"):
         casts = PROBE if part == "probe" else VALID
         for i, key in enumerate(k for k in casts if len(k) == n):
-            yield render(code, family(task, rng.sample(key, n), i % 2))
+            yield render(code, family(task, rng.sample(key, n), i % 2, i // 2 % 2))
     else:
         raise ValueError((task, part))

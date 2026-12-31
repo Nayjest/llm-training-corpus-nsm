@@ -150,11 +150,22 @@ on the active links, including any override or change at a signal.
 | panel-combined | Apply an override followed by another link | 0 | 32 |
 
 The [generator](../nsm/core/contrast/panels.py) rotates the disconnected
-arrow in each partial family. An observed name and a target name alone
+arrow in each partial family. The other inputs are one and two steps
+from the target. An observed name and a target name alone
 then give equal counts of up, down and unknown. Each binary task has
 216 examples of each answer per language. Each partial task has 144
 of each answer. A [reader](../nsm/core/contrast/panel_read.py) checks
-the rendered text independently. Both use the same translations.
+the rendered text independently. Both use the same translations from
+each language's `contrast.yaml`. Wording stays fixed across interventions.
+
+Selection, override and signal tasks include a third link. With a lamp
+or signal it appears under the same unconditional heading as in the
+probe. Training questions never require following that link. Using the
+last link and the observation alone gets 50% in all three tasks.
+Using either of the two candidate rules unconditionally still gets
+75% because the rules agree in half the grid. Check full families and
+the cases where the candidates disagree. Either fixed choice gets 50%
+on those cases.
 
 All tasks share split ownership by the sorted set of symbols, including
 across languages and seeds. Each size reserves six symbol sets for
@@ -279,13 +290,9 @@ and carries over batches that need more space. The actual order and
 number delivered depend on the spare space after packing. Inspect
 `dataset.contrast` in the run metadata. A control uses `--no-contrast`.
 
-In a CPU check with the 0.35.0 six-language tokenizer and run seed 0,
-the standard packer placed all 4,902 batches in ten equal windows of
-15,000 synthetic 512-token rows with one initial separator per row.
-The 103,216 chats used 13,178,051 positions and added 683,223 supervised
-tokens. Panels contributed 2,319,840 positions and 102,816 supervised
-tokens. All 42 language and task combinations delivered 432 chats each.
-Actual training rows can have less room.
+Each window reports how many pending families exceeded the remaining
+token budget in `over_budget`. A deferred family can appear again in
+later windows. Use the final window to count outstanding batches.
 
 Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
 seed 0, the standard packer placed all 3,264 batches in ten windows of

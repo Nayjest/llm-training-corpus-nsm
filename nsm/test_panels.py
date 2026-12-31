@@ -76,9 +76,12 @@ class Panels(unittest.TestCase):
                     j = int(pair.axis[-1])-1
                     if len(trace.events) > 1:
                         expected = j >= 2 or j == trace.events[0].args[0]
-                    elif task in ("panel-select", "panel-partial"):
+                    elif task == "panel-partial":
                         q = int(pair.left.member[1])
-                        expected = j == q and q < 2
+                        expected = q != 2 and j <= q
+                    elif task == "panel-select":
+                        q = int(pair.left.member[1])
+                        expected = j == q
                     else:
                         expected = True
                     self.assertEqual(pair.changed, expected)
@@ -86,6 +89,34 @@ class Panels(unittest.TestCase):
                     self.assertFalse(pair.changed)
                 else:
                     self.assertEqual(pair.changed, trace.facts[0] != trace.facts[1])
+
+    def test_selector_and_held_composition(self):
+        # A fixed choice of either candidate succeeds on every agreement.
+        # On disagreements it must fail half the time, as must using the
+        # final branch alone across the entire grid.
+        for task in ("panel-select", "panel-exception", "panel-change", panels.HELD):
+            for part in (("probe",) if task == panels.HELD else ("train", "valid", "probe")):
+                for batch in panels.batches("en", task, 0, part):
+                    grid = list(batch.family.members.values())
+                    last = Counter()
+                    disagree = Counter()
+                    for trace in grid:
+                        x, y, z = (link.args[2] for link in trace.facts)
+                        bit = trace.events[-1].args[1]
+                        value, = trace.answers.values()
+                        last[bit ^ z == value] += 1
+                        if x != y:
+                            disagree[bit ^ y == value] += 1
+                        # The common branch is visible at train time, but
+                        # deleting it can affect the answer only in the probe.
+                        if task != "panel-select":
+                            mode = trace.events[0].args[0]
+                            direction, = trace.answers
+                            direct = panels.propagate([trace.facts[mode].args],
+                                                      *trace.events[-1].args, direction.args[0])
+                            self.assertEqual(direct, 2 if task == panels.HELD else value)
+                    self.assertEqual(last[True], len(grid)//2)
+                    self.assertEqual(disagree, {True: len(grid)//4, False: len(grid)//4})
 
     def test_visible_information_and_contradiction(self):
         batch = panels.render("en", panels.family("panel-partial", "ABCDE"))

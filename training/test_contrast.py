@@ -211,6 +211,9 @@ class Training(unittest.TestCase):
         eligible = torch.ones(len(seqs), dtype=torch.bool)
         self.assertEqual(pad.fill(seqs, torch.ones_like(seqs), eligible, self.eos, "chat"), 0)
         self.assertEqual(pad.report()["records"], 0)
+        window = pad.report()["windows"][-1]
+        self.assertGreater(window["over_budget"], 0)
+        self.assertEqual(window["over_budget"], len(window["pending"]))
         seqs[1, 0] = self.eos + 1
         with self.assertRaisesRegex(ValueError, "separator"):
             contrast.Holes(seqs, eligible, self.eos, 7)

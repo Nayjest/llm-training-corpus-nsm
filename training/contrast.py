@@ -235,6 +235,7 @@ class Padding:
         budget = self.recipe["tokens"] - used
         digest = hashlib.sha256()
         stop = self.stops[index]
+        over_budget = 0
         # A family that did not fit has first claim on the next window.
         for i in [*self.pending, *range(self.drawn, stop)]:
             if not holes.rooms:
@@ -245,6 +246,7 @@ class Padding:
             batch, recs = self.pending[i]
             cost = sum(r.size for r in recs)
             if cost > budget:
+                over_budget += 1
                 continue
             slots = holes.reserve(recs)
             if slots is None:
@@ -267,12 +269,12 @@ class Padding:
                 if save:
                     print(json.dumps(c.record(), ensure_ascii=False), file=save)
         totals = sum(cells.values(), Counter())
-        report = dict(phase=phase, drawn=self.drawn, pending=list(self.pending),
+        report = dict(phase=phase, drawn=self.drawn, pending=list(self.pending), over_budget=over_budget,
                       cells=dict(cells), sha256=digest.hexdigest(), tokens=totals["tokens"],
                       records=totals["chats"], targets=totals["targets"])
         self.history.append(report)
         print(f"contrast in {phase}: {report['records']:,} chats, {report['targets']:,} targets, "
-              f"{len(self.pending)} batches pending", flush=True)
+              f"{len(self.pending)} batches pending ({over_budget} over token cap)", flush=True)
         return report["tokens"]
 
     def report(self):
