@@ -13,6 +13,25 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.35.0 - 2026-12-31
+
+Stories whose answers the question alone cannot give, and more ways to
+tell them ([#541](https://github.com/Nayjest/llm-training-corpus-nsm/pull/541), [#542](https://github.com/Nayjest/llm-training-corpus-nsm/pull/542), [#544](https://github.com/Nayjest/llm-training-corpus-nsm/pull/544),
+[#545](https://github.com/Nayjest/llm-training-corpus-nsm/pull/545), [#546](https://github.com/Nayjest/llm-training-corpus-nsm/pull/546), [#549](https://github.com/Nayjest/llm-training-corpus-nsm/pull/549), [#550](https://github.com/Nayjest/llm-training-corpus-nsm/pull/550),
+[#551](https://github.com/Nayjest/llm-training-corpus-nsm/pull/551), [#552](https://github.com/Nayjest/llm-training-corpus-nsm/pull/552), [#553](https://github.com/Nayjest/llm-training-corpus-nsm/pull/553), [#555](https://github.com/Nayjest/llm-training-corpus-nsm/pull/555)):
+
+- The first person a story names is drawn among its people; a
+  question is worded by what it asks, not by the scenario behind it;
+  a need is asked of a settled person too.
+- New pet stories: a cat that wants out is let out, a hungry dog barks
+  and is fed, so one effect has more than one cause.
+- Either of two objects is asked about after one moves or changes
+  hands; two returns swap, so who sees the last move varies.
+- Visits told by arrival and length of stay; yes-no wordings drawn
+  per scene; hunger lasts until a meal, thirst on its own.
+- Story branches keep knowledge and distance consistent; dialogues
+  skip questions they do not use.
+
 ## 0.34.0 - 2026-12-30
 
 Generators past their old limits, two new record types and more
