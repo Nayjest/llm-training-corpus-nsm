@@ -120,6 +120,8 @@ class Pair:
 
 
 QUERY_AXES = {
+    ("giver", "recipient"): "role", ("earlier_runner", "later_runner"): "role",
+    ("chair", "scribe"): "role",
     ("now", "initial"): "time", ("was_left", "left"): "time", ("was_right", "right"): "time",
     ("first_out", "last_out"): "time", ("begin", "finish"): "time",
     ("now", "imagined"): "hypothesis", ("effect", "without"): "hypothesis",
@@ -148,7 +150,8 @@ class Batch:
                 if q.kind == other.kind and q.args < other.args:
                     diff = [i for i, (x, y) in enumerate(zip(q.args, other.args)) if x != y]
                     if len(diff) == 1:
-                        axis = {("present", 1): "time", ("deduce", 1): "predicate"}.get(
+                        axis = {("present", 1): "time", ("deduce", 1): "predicate",
+                                ("shift", 1): "shift", ("row_rank", 1): "line"}.get(
                             (q.kind, diff[0]), "subject")
                         yield Pair(axis, case, singles[m, other])
                 if q.args == other.args:

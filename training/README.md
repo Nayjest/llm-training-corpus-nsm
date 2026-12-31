@@ -880,6 +880,12 @@ families add 18,144 chats in six languages. Each chat asks one question.
 The combined override and second link appear only in the probe.
 Each panel task has a separate cell in `dataset.contrast`.
 
+Six [role binding tasks](../docs/contrast.md#role-binding) add 456 families
+with 6,144 standalone chats across the six languages. They ask for a
+position, a participant, an operation or a letter. New runs interleave
+these families with the existing draw and keep the same token cap.
+Resuming a checkpoint retains its saved domain list and shuffle.
+
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
 inside a main epoch, so it uses the chat phase alone. Each new chat
@@ -893,8 +899,12 @@ A batch that cannot fit in full waits for the next window. A run can
 add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
+After the final window, `shortfalls` lists the missing family counts by
+language and task, including undrawn families. A nonempty map also
+produces a warning with the final window's token cap and draw counts.
 Short runs can leave some batches out. Smoke runs request eight
-ordinary domain batches and one four-chat panel family. The chat template is available on exported
+ordinary domain batches, one four-chat panel family and one eight-chat
+binding family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
 Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain

@@ -57,6 +57,9 @@ class Family:
 
     @property
     def split(self):
+        if self.key[0].startswith("bind-"):
+            from . import binding
+            return binding.split(*self.key)
         if self.key[0].startswith("panel-"):
             from . import panels
             return panels.split(*self.key)

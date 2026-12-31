@@ -767,9 +767,9 @@ def playground(request: Request, lang: list[str] = Query([]), scenario: str = ""
 def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
                   split: str = "train", seed: int = 7):
     from nsm.contrast import extra_pairs, selected
-    from nsm.core.contrast import DOMAINS, SPLITS, journal, panels, stream
+    from nsm.core.contrast import DOMAINS, SPLITS, binding, journal, panels, stream
     known(lang)
-    domains = (*DOMAINS, "journal", *panels.TRAIN)
+    domains = (*DOMAINS, "journal", *panels.TRAIN, *binding.TASKS)
     if split == "probe":
         domains = (*domains, panels.HELD)
     if domain not in domains or split not in SPLITS:
@@ -778,6 +778,8 @@ def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
         batches = journal.journals(lang, seed, split)
     elif domain in panels.PLANS:
         batches = panels.batches(lang, domain, seed, split)
+    elif domain in binding.TASKS:
+        batches = binding.batches(lang, domain, seed, split)
     else:
         batches = stream(lang, domain, seed, split)
     batch = next(batches, None)
