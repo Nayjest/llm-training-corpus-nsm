@@ -59,22 +59,22 @@ class Offers(unittest.TestCase):
 
 class Runs(unittest.TestCase):
     def test_expand_and_share(self):
-        runs = cloud_config.expand([{"config": "training/configs/qwen3-m.toml", "seeds": [0]},
-                                    {"config": "training/configs/qwen3-s-plain.toml", "seeds": [0, 1]},
-                                    {"config": "training/configs/qwen3-2xs.toml", "seeds": [0], "smoke": True}])
+        runs = cloud_config.expand([{"config": "training/configs/m.toml", "seeds": [0]},
+                                    {"config": "training/configs/s-plain.toml", "seeds": [0, 1]},
+                                    {"config": "training/configs/2xs.toml", "seeds": [0], "smoke": True}])
         self.assertEqual([r["key"] for r in runs],
-                         ["qwen3-m-families-mixed-full1-q0.5-inplace0.5-vg3_s0",
-                          "qwen3-s-plain-families-mixed-full1-q0.5-inplace0.5-vg3_s0",
-                          "qwen3-s-plain-families-mixed-full1-q0.5-inplace0.5-vg3_s1",
-                          "qwen3-2xs-families-mixed-q0.5-inplace0.5-vg3_s0_smoke"])
+                         ["m-families-mixed-full1-q0.5-inplace0.5-vg3_s0",
+                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg3_s0",
+                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg3_s1",
+                          "2xs-families-mixed-q0.5-inplace0.5-vg3_s0_smoke"])
         queues = cloud_config.share(runs, 2)
-        self.assertEqual(queues[0][0]["key"], "qwen3-m-families-mixed-full1-q0.5-inplace0.5-vg3_s0")      # the longest goes first, alone
+        self.assertEqual(queues[0][0]["key"], "m-families-mixed-full1-q0.5-inplace0.5-vg3_s0")      # the longest goes first, alone
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
     def test_a_config_run_may_weigh_more_than_its_epochs(self):
-        plain, heavy = cloud_config.expand([{"config": "training/configs/qwen3-s-plain.toml", "seeds": [0]},
-                                            {"config": "training/configs/qwen3-s-r128k.toml", "seeds": [0],
+        plain, heavy = cloud_config.expand([{"config": "training/configs/s-plain.toml", "seeds": [0]},
+                                            {"config": "training/configs/archive/skills-over-text/s-r128k.toml", "seeds": [0],
                                              "weight": 3.68}])
         self.assertAlmostEqual(heavy["weight"] / plain["weight"], 3.68)
 
@@ -86,7 +86,7 @@ class Runs(unittest.TestCase):
 
     def test_a_run_twice_is_refused(self):
         with self.assertRaises(SystemExit):
-            cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0, 0]}])
+            cloud_config.expand([{"config": "training/configs/s.toml", "seeds": [0, 0]}])
 
     def test_the_yml_in_the_repository_loads(self):
         loaded = cloud_config.load()
@@ -114,10 +114,10 @@ def command_launch(*runs: dict, home: Path | None = None):
 
 class CommandRuns(unittest.TestCase):
     def test_expand_keeps_the_command_its_name_and_results(self):
-        runs = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]}, BOUNDARY,
+        runs = cloud_config.expand([{"config": "training/configs/s.toml", "seeds": [0]}, BOUNDARY,
                                     {"command": "python -c 'print(1)'", "name": "plain", "weight": 3,
                                      "languages": "en"}])
-        self.assertEqual([r["key"] for r in runs], ["qwen3-s-families-mixed-full1-q0.5-inplace0.5-vg3_s0", "boundary-s0", "plain"])
+        self.assertEqual([r["key"] for r in runs], ["s-families-mixed-full1-q0.5-inplace0.5-vg3_s0", "boundary-s0", "plain"])
         boundary, plain = runs[1], runs[2]
         self.assertEqual(boundary["command"], BOUNDARY["command"])
         self.assertEqual(boundary["results"], "experiments/skill_unlock/results/boundary")
@@ -139,7 +139,7 @@ class CommandRuns(unittest.TestCase):
                {"command": "true", "name": "a", "results": "."},     # the whole code folder
                {"command": "true", "name": "a", "seeds": [0, 1]},    # config keys mean nothing here
                {"command": "true", "name": "a", "weight": 0},
-               {"command": "true", "name": "a", "config": "training/configs/qwen3-s.toml"}]
+               {"command": "true", "name": "a", "config": "training/configs/s.toml"}]
         for row in bad:
             with self.subTest(row=row), self.assertRaises(SystemExit):
                 cloud_config.expand([row])
@@ -216,9 +216,9 @@ class CommandRuns(unittest.TestCase):
         argv, env = agent.command_of(cloud_config.expand([BOUNDARY])[0], queue)
         self.assertEqual(argv, ["bash", "-c", BOUNDARY["command"]])
         self.assertEqual(env["PYTHONPATH"], str(agent.CODE))
-        config = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "smoke": True}])[0]
+        config = cloud_config.expand([{"config": "training/configs/2xs.toml", "smoke": True}])[0]
         argv, env = agent.command_of(config, queue)
-        self.assertEqual(argv, [sys.executable, "-u", "-m", "training.train", "training/configs/qwen3-2xs.toml",
+        self.assertEqual(argv, [sys.executable, "-u", "-m", "training.train", "training/configs/2xs.toml",
                                 "--seed", "0", "--resume", "--save-minutes", "10", "--smoke"])
         self.assertNotIn("PYTHONUNBUFFERED", env)
 
@@ -234,10 +234,7 @@ class CommandRuns(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with tarfile.open(package({"en"}, Path(tmp) / "a.tar.gz", [run])) as tar:
                 names = set(tar.getnames())
-            with tarfile.open(package({"en"}, Path(tmp) / "b.tar.gz", [plain])) as tar:
-                without = set(tar.getnames())
         self.assertTrue({"bench/run.py", "bench/versions.json", "bench/cases/uk.yaml"} <= names)
-        self.assertNotIn("bench/run.py", without)
 
     def test_python_in_a_command_is_the_agents_own(self):
         import sys
@@ -269,6 +266,25 @@ class CommandRuns(unittest.TestCase):
                 found = agent.progress(cloud_config.expand([BOUNDARY])[0], since=2000.0)
         self.assertEqual(found, {"files": 2, "new": 1, "line": "step 500 acc 0.62"})
 
+    def test_an_old_config_path_still_launches_and_its_run_is_found(self):
+        """A launch file of before 2026-12-31 names qwen3-2xs.toml: it trains 2xs.toml under the new
+        name. A launch begun then keeps the old path and run names in launch.json, and the run it
+        resumes (training.train --resume) keeps its old name: the agent reports it either way."""
+        from unittest import mock
+        from training import common
+        from training.cloud import agent
+        old, = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "seeds": [1]}])
+        new, = cloud_config.expand([{"config": "training/configs/2xs.toml", "seeds": [1]}])
+        self.assertEqual(old, new)
+        self.assertEqual((new["config"], new["name"][:4]), ("training/configs/2xs.toml", "2xs-"))
+        begun = {**new, "config": "training/configs/qwen3-2xs.toml", "name": "qwen3-" + new["name"]}
+        for run, folder in ((new, "qwen3-" + new["name"]), (begun, "qwen3-" + new["name"]), (new, new["name"])):
+            with self.subTest(run=run["name"], folder=folder), tempfile.TemporaryDirectory() as tmp:
+                common.write_json(Path(tmp) / f"2026-12-30_{folder}_d0.30.0_s1" / "run.json",
+                                  {"id": f"2026-12-30_{folder}_d0.30.0_s1", "status": "running", "steps": 10})
+                with mock.patch.object(agent, "RUNS", Path(tmp)):
+                    self.assertEqual(agent.progress(run)["run_id"], f"2026-12-30_{folder}_d0.30.0_s1")
+
 
 def run_json(started: str, arch: str, status: str = "done") -> dict:
     return {"id": "x", "status": status, "started": started, "config_file": "training/configs/qwen3-l-c-e10.toml",
@@ -294,7 +310,7 @@ class RunIds(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.addCleanup(self.tmp.cleanup)
-        self.run_ = cloud_config.expand([{"config": "training/configs/qwen3-l-c-e10.toml", "seeds": [0]}])[0]
+        self.run_ = cloud_config.expand([{"config": "training/configs/l-c-e10.toml", "seeds": [0]}])[0]
         self.id = f"2026-12-28_{self.run_['name']}_d0.25.0_s0"
         self.remote = F44
 
@@ -404,9 +420,9 @@ class RunIds(unittest.TestCase):
         from training import common
         from training.cloud import control
         from training.cloud.__main__ import ids_taken
-        runs = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "seeds": [0, 1, 2, 3, 4, 5]},
-                                    {"config": "training/configs/qwen3-4xs.toml", "seeds": [0], "smoke": True},
-                                    {"config": "training/configs/qwen3-4xs.toml", "seeds": [0], "tag": "vg"}])
+        runs = cloud_config.expand([{"config": "training/configs/4xs.toml", "seeds": [0, 1, 2, 3, 4, 5]},
+                                    {"config": "training/configs/4xs.toml", "seeds": [0], "smoke": True},
+                                    {"config": "training/configs/4xs.toml", "seeds": [0], "tag": "vg"}])
         other = self.home / "other-checkout"
         launches = self.home / "training/checkpoints/_cloud"
         with mock.patch.object(control.common, "stats", return_value={"version": "0.25.0"}):
@@ -448,12 +464,12 @@ class RunIds(unittest.TestCase):
 
     def test_a_tag_reaches_the_trainer(self):
         from training.cloud import agent
-        run, = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "tag": "vg"}])
+        run, = cloud_config.expand([{"config": "training/configs/4xs.toml", "tag": "vg"}])
         self.assertTrue(run["key"].endswith("-vg3-vg_s0") and run["name"].endswith("-vg3-vg"))
         argv, _ = agent.command_of(run, {"save_minutes": 10})
         self.assertEqual(argv[argv.index("--tag") + 1], "vg")
         with self.assertRaisesRegex(ValueError, "tag 'v_g'"):          # as another bad row
-            cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "tag": "v_g"}])
+            cloud_config.expand([{"config": "training/configs/4xs.toml", "tag": "v_g"}])
 
 
 def decoder(info: dict) -> str:
@@ -673,7 +689,7 @@ class Machine(unittest.TestCase):
         import time
         from unittest import mock
         from training.cloud.control import Launch
-        run = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "smoke": True}])[0]
+        run = cloud_config.expand([{"config": "training/configs/2xs.toml", "smoke": True}])[0]
         now = time.time()
         inst = {"id": 7, "actual_status": "running", "public_ipaddr": "38.34.175.110",
                 "ports": {"22/tcp": [{"HostPort": "14604"}]}, "ssh_host": "ssh9.vast.ai", "ssh_port": 18930}
@@ -727,7 +743,7 @@ class Machine(unittest.TestCase):
         launch.cfg, launch.folder, launch.vast = cfg(), Path("unused"), mock.Mock()
         launch.state = {"name": "t", "state": "running", "cost": 0.0, "machines": []}
         launch.event = lambda m, text: None
-        run = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "smoke": True}])[0]
+        run = cloud_config.expand([{"config": "training/configs/2xs.toml", "smoke": True}])[0]
         m = {"name": "m2", "queue": [run], "runs": {run["key"]: {"run_id": "r"}}, "events": [], "state": "training",
              "instance": 7, "instances": [{"id": 7, "rented": now - 3600, "shipped": now - 3500, "start": {},
                                            "failing": now - 600}]}
@@ -815,6 +831,8 @@ class Machine(unittest.TestCase):
         self.assertIn("training/cloud/agent.py", names)
         for stem in ("en", "es", "de", "fr", "pl", "uk", "sources", "landmarks", "instructions"):
             self.assertIn(f"bench/books/{stem}.tsv", names)
+        self.assertIn("bench/run.py", names)                  # training.bench reads its cases with it
+        self.assertIn("bench/cases/uk.yaml", names)
         self.assertIn("nsm/chat.py", names)
         self.assertIn("datasets/stats.json", names)
         self.assertIn("datasets/en/train.txt", names)

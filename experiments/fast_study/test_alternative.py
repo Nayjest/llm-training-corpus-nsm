@@ -17,7 +17,7 @@ SHAPES = ("4xs", "3xs", "2xs", "xs", "s-c-e10", "m-c-e10", "l-c-e10")
 
 
 def config(size="4xs"):
-    path = Path(__file__).resolve().parents[2] / "training/configs" / f"qwen3-{size}.toml"
+    path = Path(__file__).resolve().parents[2] / "training/configs" / f"{size}.toml"
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 

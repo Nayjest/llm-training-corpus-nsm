@@ -16,6 +16,16 @@ from .world import Family, Trace, f, time
 PLAYS = ("play_card", "play_coin", "play_bell")
 ASKS = ("first_wins", "starter", "winner")
 VERDICTS = ("beat", "lost")
+FORMS = ("base", "front", "split", "ordinal")
+# Each pair describes A moving before B, then A moving after B.
+EVENTS = {"front": ("after_move", "before_move"),
+          "split": ("then_move", "previous_move"),
+          "ordinal": ("first_move", "last_move"),
+          "closing": ("close_round", "open_round")}
+
+
+def schedule(split):
+    return (*FORMS, "closing") if split == "probe" else FORMS
 
 
 def draw(rng):
@@ -53,6 +63,8 @@ def contest(x, y, verdict):
 
 def play(view, variant):
     """Keep the rendered action and the concept cards in sync."""
+    if variant in EVENTS:
+        return None
     if variant == "timed":
         return "play_times"
     if variant == "context":
@@ -62,7 +74,7 @@ def play(view, variant):
 
 
 def story(view, trace, *, variant="base"):
-    if variant not in ("base", "mention", "object", "context", "words", "timed"):
+    if variant not in ("base", "mention", "object", "context", "words", "timed", *EVENTS):
         raise ValueError(variant)
     s, t, verdict = trace.facts[0].args
     source = view.say("contest") + " " + view.say(verdict, s=s, t=t)
@@ -72,7 +84,12 @@ def story(view, trace, *, variant="base"):
     if (view.pair[0] == "B") != (variant == "mention"):
         a, b, before = b, a, not before
     key = play(view, variant)
-    if key == "play_times":
+    if variant in EVENTS:
+        event = view.say(EVENTS[variant][int(not before)], a, b)
+        if elision := words(view.code).get("move_elision"):
+            _, short, printed = elision
+            event = event.replace(short, printed)
+    elif key == "play_times":
         # A held-out realization of the same event, without a comparative.
         times = sorted(view.rng("new times").sample(range(18*60, 22*60), 2), reverse=not before)
         event = view.say(key, a, b, s=time(times[0]), t=time(times[1]))
@@ -101,7 +118,7 @@ def practice(code, seed):
     from . import stream
     from .read import validate
 
-    for i, batch in enumerate(stream(code, "dependency", seed, "train")):
+    for i, batch in enumerate(stream(code, "dependency", seed, "train", forms=("base",))):
         form = ("base", "words", "timed")[i % 3]
         stories = {key: rendering(batch.surface, trace, form)
                    for key, trace in batch.family.members.items()}
@@ -121,6 +138,8 @@ def controls(batch):
     from .read import validate
     case = next(c for c in batch.cases if c.queries == (f("winner"),))
     trace = batch.family.members[case.member]
+    # Keep the original coin/card as the common reference for each isolated edit.
+    case = replace(case, **rendering(batch.surface, trace, "base"))
     for variant in ("object", "context", "words", "mention", "timed"):
         right = replace(case, **rendering(batch.surface, trace, variant))
         validate(case.code, right.messages)
@@ -135,6 +154,18 @@ def controls(batch):
     right = replace(case, **rendering(view, trace, "base"), turns=((case.turns[0][0], answer),))
     validate(case.code, right.messages)
     yield Pair("names", case, right)
+    if case.split in ("valid", "probe"):
+        for variant in schedule(case.split)[1:]:
+            right = replace(case, **rendering(batch.surface, trace, variant))
+            validate(case.code, right.messages)
+            yield Pair(variant, case, right)
+            if variant == "closing":
+                # Flip opens/closes while repeating the same player in the same position.
+                other = next(p.right for p in batch.pairs() if p.axis == "condition"
+                             and p.left.member == case.member and p.left.queries == case.queries)
+                changed = replace(other, **rendering(batch.surface, batch.family.members[other.member], variant))
+                validate(case.code, changed.messages)
+                yield Pair(variant, right, changed)
 
 
 def solve(code, story, question):
@@ -150,16 +181,23 @@ def solve(code, story, question):
     # Index the two moves in chronological order, then find the observed winner.
     rank = sorted((minute(old["s"]), minute(old["t"]))).index(
         minute(old["t" if kind == "lost" else "s"]))
-    key, new, _ = parse(code, (*PLAYS, "play_times"), spelling(code, event), True)
+    if elision := words(code).get("move_elision"):
+        full, short, printed = elision
+        event = event.replace(short, full).replace(printed, full)
+    keys = (*PLAYS, "play_times", *(key for pair in EVENTS.values() for key in pair))
+    key, new, _ = parse(code, keys, spelling(code, event), True)
     if new["a"] == new["b"]:
         raise ValueError("same player twice")
     if key == "play_times":
         if new["s"] == new["t"]:
             raise ValueError("ambiguous order")
         forward = minute(new["s"]) < minute(new["t"])
-    else:
+    elif key in PLAYS:
         forward, = [k == "earlier" for k in ("earlier", "later")
                     if new["when"] in [spelling(code, w) for w in words(code)[k]]]
+    else:
+        # A fronted "after A" puts A first. Finishing the round puts B last.
+        forward = key in ("after_move", "then_move", "first_move", "close_round")
     players = (new["a"], new["b"]) if forward else (new["b"], new["a"])
     q, _, _ = parse(code, ASKS, spelling(code, question), True)
     if q == "first_wins":

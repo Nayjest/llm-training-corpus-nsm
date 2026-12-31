@@ -1,8 +1,10 @@
 """Run the actual chat tokenizer, quota mix and shifted targets without model training."""
+from collections import Counter
 from copy import deepcopy
 import io
 import json
 from pathlib import Path
+import random
 from tempfile import TemporaryDirectory
 import tomllib
 import unittest
@@ -11,7 +13,7 @@ from unittest.mock import patch
 import torch
 
 from nsm.contrast import selected
-from nsm.core.contrast import stream
+from nsm.core.contrast import panels, stream
 from training.chat import trained_layout
 from training import instructions
 from training import access_pool, audit_contrast, audit_dialogue, check_contrast, common, contrast, data, tokenizer
@@ -23,7 +25,7 @@ class Training(unittest.TestCase):
     def setUpClass(cls):
         cls.tok = tokenizer.load("bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits")
         cls.eos = data.eos_id(cls.tok)
-        cls.cfg = tomllib.loads((Path(__file__).parent/"configs"/"qwen3-l-families.toml").read_text())
+        cls.cfg = tomllib.loads((Path(__file__).parent/"configs"/"experiments"/"contrast"/"l-families.toml").read_text())
         cls.recipe = contrast.options(cls.cfg["chat"], cls.cfg["data"]["languages"])
 
     def test_control_and_rotation(self):
@@ -44,15 +46,55 @@ class Training(unittest.TestCase):
         self.assertEqual(list(contrast.quotas_for(["en"], self.recipe)), expected)
 
     def test_padding_domains_follow_the_checkpoint_even_before_the_first_window(self):
-        for state, expected in [(None, 3264), ({"contrast_windows": []}, 2880),
-                                ({"contrast_domains": contrast.DOMAINS}, 3264)]:
+        for state, expected in [(None, 4902), ({"contrast_windows": []}, 2880),
+                                ({"contrast_domains": ()}, 2880), ({"contrast_domains": None}, 2880),
+                                ({"contrast_domains": contrast.BASE_DOMAINS}, 3264),
+                                ({"contrast_domains": contrast.DOMAINS}, 4902)]:
             pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [1],
                                    domains=contrast.padding_domains(state))
             self.assertEqual(pad.total, expected)
-            self.assertEqual("dependency" in pad.recipe["domains"], expected == 3264)
+            self.assertEqual("dependency" in pad.recipe["domains"], expected >= 3264)
+            self.assertEqual("panel-one" in pad.recipe["domains"], expected == 4902)
+
+    def test_panels_interleave_with_original_draw(self):
+        def order(domains):
+            recipe = dict(each=64, journal=32, domains=domains)
+            quotas = {lang+"/"+task: n for lang, task, n in contrast.quotas_for(contrast.CODES, recipe)}
+            return list(contrast.draw_order(quotas, random.Random(37)))
+
+        mixed = order(contrast.DOMAINS)
+        legacy = order(contrast.BASE_DOMAINS)
+        self.assertEqual([k for k in mixed if "/panel-" not in k], legacy)
+        draw = Counter(mixed)
+        self.assertEqual(sum(draw.values()), 4902)
+        for code in contrast.CODES:
+            self.assertNotIn(code+"/"+panels.HELD, draw)
+            for task in panels.TRAIN:
+                batch = next(panels.batches(code, task, 37))
+                self.assertEqual(draw[code+"/"+task]*len(batch.cases), 432)
+
+    def test_partial_panel_must_fit_as_a_whole(self):
+        batch = next(panels.batches("uk", "panel-partial", 42))
+        recs = contrast.encode(batch, self.tok)
+        self.assertEqual(len(recs), 144)
+        seqs = torch.full((144, 512), -1, dtype=torch.int32)
+        seqs[:, 0] = self.eos
+        eligible = torch.ones(144, dtype=torch.bool)
+        eligible[0] = False
+        holes = contrast.Holes(seqs, eligible, self.eos, 7)
+        self.assertIsNone(holes.reserve(recs))
+        self.assertEqual(len(holes.reserve(recs[:-1])), 143)
+        eligible[0] = True
+        slots = contrast.Holes(seqs, eligible, self.eos, 7).reserve(recs)
+        self.assertEqual({row for row, start in slots}, set(range(144)))
+        probe = next(panels.batches("uk", panels.HELD, 37, "probe"))
+        with self.assertRaisesRegex(ValueError, "held-out family"):
+            contrast.encode(probe, self.tok)
+        for pair in selected(probe):
+            self.assertTrue(check_contrast.fits(check_contrast.inputs(pair, self.tok), self.tok, 512))
 
     def test_standard_and_control_identity(self):
-        for recipe in ("qwen3-s", "qwen3-s-c-e10", "qwen3-m-c-e10", "qwen3-l-c-e10"):
+        for recipe in ("s", "s-c-e10", "m-c-e10", "l-c-e10"):
             cfg = tomllib.loads((common.HERE/"configs"/f"{recipe}.toml").read_text("utf8"))
             self.assertTrue(common.standard_contrast(cfg))
             default = common.run_name(cfg)
@@ -113,6 +155,7 @@ class Training(unittest.TestCase):
             self.assertEqual(len(chats), report["records"])
             self.assertEqual({c["split"] for c in chats}, {"train"})
             self.assertEqual(sum(c["domain"] == "dependency" for c in chats), 32)
+            self.assertEqual(sum(c["domain"] == "panel-one" for c in chats), 4)
             expected = {data.chat_layout_text(c["messages"])[0] for c in chats}
             for row in rows[rows[:, 3] >= 0, 3:]:
                 ids = row[row >= 0].tolist()
@@ -134,12 +177,12 @@ class Training(unittest.TestCase):
         tail = chat_target({"share": .05}, sum(counts))
         self.assertEqual(tail, 1489)
         pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, counts+[tail])
-        self.assertEqual(pad.stops[-1], 3264)
-        self.assertEqual(pad.stops[-1]-pad.stops[-2], 156)
+        self.assertEqual(pad.stops[-1], 4902)
+        self.assertEqual(pad.stops[-1]-pad.stops[-2], 234)
         short = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2])
-        self.assertEqual(short.stops, [1530, 3060, 3264])
+        self.assertEqual(short.stops, [2297, 4595, 4902])
         with self.assertRaisesRegex(ValueError, "plan changed"):
-            contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2000)])
+            contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2300)])
 
     def test_a_periodic_run_scales_its_chats_but_not_past_the_journals(self):
         steps = [30] * 40 + [60]
@@ -180,6 +223,9 @@ class Training(unittest.TestCase):
         eligible = torch.ones(len(seqs), dtype=torch.bool)
         self.assertEqual(pad.fill(seqs, torch.ones_like(seqs), eligible, self.eos, "chat"), 0)
         self.assertEqual(pad.report()["records"], 0)
+        window = pad.report()["windows"][-1]
+        self.assertGreater(window["over_budget"], 0)
+        self.assertEqual(window["over_budget"], len(window["pending"]))
         seqs[1, 0] = self.eos + 1
         with self.assertRaisesRegex(ValueError, "separator"):
             contrast.Holes(seqs, eligible, self.eos, 7)

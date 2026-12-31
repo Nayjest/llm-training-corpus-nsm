@@ -911,6 +911,16 @@ are optimiser steps at batch 256.
     output shapes. Test it on generated text before a run (F12).
 14. **Every report updates this file.** A PR that finds something adds
     or changes a finding here, and moves the [Plan](#plan).
+15. **Paired arms train deterministically.** When arms are compared seed
+    by seed, or a control trained once serves later arms, train them with
+    `[train] deterministic = true` or `--deterministic`
+    ([training/README.md](../training/README.md#deterministic-runs)). A
+    repeat of a config and seed then gives the same weights, so the
+    difference between two arms is the arms' own. It costs about 1.1× the
+    step time (1.12× measured). It is off by default. The weights repeat only
+    on the same GPU model, image and packages, so rent one GPU model for all
+    the arms. So far it is checked on GPUs only on the S fast recipe with the
+    vg2 decoder; train one seed twice to check another before relying on it.
 
 ## Plan
 

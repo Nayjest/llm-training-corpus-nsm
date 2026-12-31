@@ -7,7 +7,7 @@ from training import common, train
 
 class TextSchedule(unittest.TestCase):
     def recipe(self, size="s"):
-        path = common.HERE / f"configs/qwen3-{size}-c-e10.toml"
+        path = common.HERE / f"configs/{size}-c-e10.toml"
         return tomllib.loads(path.read_text(encoding="utf-8"))
 
     def test_packed_boundaries_and_original_tail(self):

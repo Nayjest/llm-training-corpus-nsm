@@ -1,7 +1,10 @@
 """Train the model a config describes on the released datasets, and keep everything about the run.
 
-    python -m training.train training/configs/qwen3-s.toml --seed 0
-    python -m training.train training/configs/qwen3-s.toml --smoke    # a few minutes, into runs/_smoke/
+    python -m training.train training/configs/s.toml --seed 0
+    python -m training.train training/configs/s.toml --smoke    # a few minutes, into runs/_smoke/
+
+The configs, and what each is for, are in training/configs/README.md. A config
+named by its old name (`qwen3-s`, training/configs/renamed.tsv) is found.
 
 A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
 
@@ -34,7 +37,8 @@ always passes it. The data order depends only on the seed and the
 epoch, so a resumed run reads the batches it would have read anyway.
 A resumed run keeps its decoder, and refuses a config that differs from
 the one it began with, or a decoder version this code no longer has. A
-run begun before decoder versions is found under its old name.
+run begun before decoder versions is found under its old name, and so is
+one begun before its config lost the `qwen3-` prefix.
 
 `--bench` asks the final model the bench in the chat template
 (`training.bench <run> --chat`) before the run is marked done, so a
@@ -154,6 +158,7 @@ import datetime as dt
 import importlib.util
 import json
 import math
+import os
 import random
 import shutil
 import sys
@@ -212,6 +217,15 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
         keep = targets != -100
         logits = model.lm_head(hidden[:, :-1][keep]).float()
         return F.cross_entropy(logits, targets[keep]), keep.sum()
+
+
+def deterministic() -> None:
+    """The kernels that give the same result in every run: cuBLAS with a fixed workspace
+    (set before its first call) and PyTorch's deterministic algorithms, which raise where
+    an op has none. Two runs of one config and seed then give bit-identical weights on any
+    machine with the same GPU, image and packages (training/README.md#deterministic-runs)."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -639,12 +653,23 @@ def main() -> None:
     ap.add_argument("--bench", action="store_true",
                     help="ask the final model the bench in the chat template before the run is done "
                          "(training.bench <run> --chat): for the cloud, where nothing asks it later")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="deterministic kernels, so a repeat gives the same weights "
+                         "(also [train] deterministic = true; training/README.md#deterministic-runs)")
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
     cuda = device.type == "cuda"
 
+    if (resolved := common.config_path(a.config)) != a.config:
+        # an old name, or a name without its folder (training/configs/README.md#old-names)
+        print(f"{a.config.as_posix()} is {resolved.as_posix()}", flush=True)
+        a.config = resolved
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.deterministic:
+        t["deterministic"] = True       # kept in run.json's config, like the rest of [train]
+    if t.get("deterministic"):
+        deterministic()
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
@@ -696,6 +721,7 @@ def main() -> None:
     if a.tag is not None:
         cfg["tag"] = a.tag
     try:
+        config = cfg["name"]
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
         cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3,
                                       legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
@@ -718,9 +744,11 @@ def main() -> None:
     root, ckpt_root = (SMOKE if a.smoke else RUNS), CHECKPOINTS / ("_smoke" if a.smoke else "")
     state = None                     # what last.pt holds, when resuming
     if a.resume:
-        # A run begun before decoder versions has the name without them, and keeps it.
-        found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}") or \
-            unfinished(root, ckpt_root, f"_{unversioned}_d{version}_s{a.seed}")
+        # A run begun before decoder versions has the name without them, and one begun
+        # before its config was renamed has the old name (renamed.tsv); each keeps its own.
+        names = [*common.run_names(cfg["name"], config), *common.run_names(unversioned, config)]
+        found = next(filter(None, (unfinished(root, ckpt_root, f"_{name}_d{version}_s{a.seed}")
+                                   for name in names)), None)
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")
@@ -1082,6 +1110,7 @@ def main() -> None:
         if chat_cfg.get("enabled"):
             windows.append(chat_target(chat_cfg, total_steps, plan.get("per_ten")))
         padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
+                                   forms=contrast.dependency_forms(state),
                                    domains=contrast.padding_domains(state),
                                    completed=(state or {}).get("contrast_windows", []),
                                    scale=max(1.0, plan.get("cycles", 1.0)))
@@ -1107,6 +1136,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "dependency_forms": padding.recipe["dependency_forms"] if padding else (),
                     "contrast_domains": padding.recipe["domains"] if padding else (),
                     "contrast_windows": padding.history[:epoch_done] if padding else [],
                     "skills": stream.state() if stream else None,

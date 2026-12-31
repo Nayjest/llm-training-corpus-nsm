@@ -115,7 +115,7 @@ class Forms(unittest.TestCase):
 class Rows(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cfg = tomllib.loads((common.HERE / "configs/qwen3-s-books.toml").read_text(encoding="utf-8"))
+        cfg = tomllib.loads((common.HERE / "configs/s-books.toml").read_text(encoding="utf-8"))
         cls.tok = tokenizer.load(tokenizer.for_config(cfg, common.stats()["version"]))
 
     def chunks(self, lang: str) -> list[data.Chunk]:

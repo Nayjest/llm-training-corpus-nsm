@@ -10,8 +10,8 @@ pip install -r training/requirements.txt          # PyTorch for your CUDA first:
 python -m training.tokenizer                       # bpe8k-…-digits for the current dataset version
 python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
 python -m training.check_digits                    # no config and no tokenizer glues digits
-python -m training.train training/configs/qwen3-s.toml --seed 0
-python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
+python -m training.train training/configs/s.toml --seed 0
+python -m training.train training/configs/s.toml --smoke   # the whole pipeline in minutes
 python -m training.cloud up                        # the runs of training/cloud.yml on rented GPUs
 python -m training.baselines                       # gzip and the majority answer
 python -m training.bench <run>                     # bench/ cases, asked of a run's final model
@@ -24,14 +24,14 @@ python -m training.chat_phase <run>                # a chat phase on top of a fi
 python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 python -m training.forms qwen3-l-c-e10 d0.24.0     # answers right by the form a story is laid out in
-python -m training.structured qwen3-l d0.36.0      # structured records right by family, kind, format, held group
+python -m training.structured l-c-e10 d0.36.0      # structured records right by family, kind, format, held group
 python -m training.extend <run> --records 1000     # a run trained further on fresh structured records
 python -m training.extend <run> --sweep            # 250 … 4,000 records a language, one point a process
 ```
 
 For a small matched comparison, run `training.train` with
-[`qwen3-4xs.toml`](configs/qwen3-4xs.toml) and
-[`qwen3-4xs-scale4.toml`](configs/qwen3-4xs-scale4.toml) on the same seed.
+[`4xs.toml`](configs/4xs.toml) and
+[`4xs-scale4.toml`](configs/experiments/readout/4xs-scale4.toml) on the same seed.
 The second multiplies the final normalized hidden state by four during
 training. Use `--legacy-qwen3` for the original decoder. See the
 [pilot and limits](../experiments/readout/README.md).
@@ -42,16 +42,16 @@ that lists fewer. Runs before #486 were mostly trained on four (en,
 es, pl, uk) and compare with six-language runs only roughly.
 
 Standard training includes [contrast families](#contrast-families)
-automatically, including the main `qwen3-s` command above and the
+automatically, including the main `s` command above and the
 S, M and L ten-epoch chat recipes. The trainer generates these chats
 during packing. The release's `train.txt` alone gives the fixed corpus.
 
-`qwen3-s` is the main model: the corpus's text for 30 epochs with the
+`s` is the main model: the corpus's text for 30 epochs with the
 79 skills of `nsm.core.symbolic` on top, 128,000 records each, under a
 strict mastery gate, in digits and in words. The previous Qwen3 run
 passed 69 of 79 skills in about 77,500 steps over 2.3 hours on an RTX
 3090 ([skills-over-text.md](skills-over-text.md), F27 of
-[experiments/](../experiments/README.md)). `qwen3-s-plain` uses the
+[experiments/](../experiments/README.md)). `s-plain` uses the
 [paper](paper/README.md)'s ten-epoch text recipe without skills.
 
 Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
@@ -63,6 +63,13 @@ A run that was stopped goes on from its last saved step with `--resume`.
 A run id names the recipe and the decoder's version, not the rest of the
 code: see [Run ids](#run-ids) before training a recipe that another run
 trained the same day.
+
+Training is not bit-reproducible by default: two runs of one config and
+seed may differ, because GPU kernels can add in another order each time.
+`--deterministic`, or `[train] deterministic = true`, makes a repeat give
+the same weights, at about 1.1× the step time. Use it to pair arms on the
+same seeds, to let one control serve later arms, and to reproduce or debug
+a run: see [Deterministic runs](#deterministic-runs).
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
@@ -76,9 +83,9 @@ recipes. The effective architecture and layout are in the run's
 `config.model.arch` and `config.model.backend` in `run.json`.
 
 ```sh
-python -m training.train training/configs/qwen3-s-c-e10.toml
-python -m training.train training/configs/qwen3-s-c-e10.toml --resume
-python -m training.train training/configs/qwen3-s-c-e10.toml --legacy-qwen3
+python -m training.train training/configs/s-c-e10.toml
+python -m training.train training/configs/s-c-e10.toml --resume
+python -m training.train training/configs/s-c-e10.toml --legacy-qwen3
 ```
 
 [The decoder](value_gated.py) uses packed QKV and GEGLU projections,
@@ -267,6 +274,13 @@ after the decoder, as in
 `training.train` checks only its own checkout: a run of the same recipe
 that another session trains that day, in its own worktree, is seen by `up`.
 
+Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
+before have ids such as the ones above; the same recipe now runs as
+`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d<version>_s0`. A run id is never
+renamed. An old config name or path still works everywhere a config is
+named, and `--resume` goes on with a run begun under the old name, which
+keeps it ([configs/README.md](configs/README.md#old-names)).
+
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
@@ -409,7 +423,7 @@ with no question, a story to go on with, which a chat turn answers
 instead of continuing; on the 274 questions M goes from 134 to 110 and
 S from 122 to 111, what the phase costs on handwritten cases.
 
-Variant C keeps the corpus format. `qwen3-s-c` and `qwen3-m-c` read
+Variant C keeps the corpus format. `s-c` and `m-c` read
 datasets 0.12.0, which add the turns of a chat
 ([chat turns](../docs/proposals/chat-turns.md): greetings, bare
 follow-ups such as «Чому?», sums in digits, questions with no text,
@@ -459,16 +473,16 @@ quote that was never said. It replies to a lower-case Ukrainian
 question in Polish or Spanish, and names «Рим.» or «Токіо.» as the
 capital of France.
 
-[`qwen3-s-c-fresh`](configs/qwen3-s-c-fresh.toml) is S on fresh
+[`s-c-fresh`](configs/archive/s-c-fresh.toml) is S on fresh
 records. It reads the release's train records plus five times as many
 stories and talks, all new and none shared with valid or probe
 ([pool.py](pool.py), `python -m training.pool 5`). The other types give
 the same texts with any seed, so their release records are read five
 times as often instead. The learning rate is held until a plateau: three
-evaluations in a row (one every 1,294 steps, an epoch of `qwen3-s-c`),
+evaluations in a row (one every 1,294 steps, an epoch of `s-c`),
 each adding under 0.5 points of valid answers to the best so far. That
 came at step 20,704, so the run decayed to step 25,880, twice the steps
-of `qwen3-s-c`. It took 35 minutes on one RTX 3090.
+of `s-c`. It took 35 minutes on one RTX 3090.
 
 | run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -488,7 +502,7 @@ format from 83.0% at step 24,586 down to 55.4%. Reading the release for
 20 epochs has not been measured, so it is not yet known whether the
 release alone would do as well.
 
-The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
+The configs `3xs-a|b|c` and `s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
 the chat phase, B the layouts mixed from the start, C both — each to be
 run at three seeds and measured in the template on valid, probe and
@@ -498,13 +512,13 @@ as turns is asked in those turns, as training splits a record; before
 #387 it was sent as one user message with its `>` and `<` in it, and
 the chat runs above were benched again then, each on the cases it had. The runs
 themselves are not in the repository until they are made.
-`qwen3-m-c` is variant C at size M, and
-[`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
+`m-c` is variant C at size M, and
+[`cloud-chat.yml`](cloud-chat.yml) trains `s-c` and `m-c`
 on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
 Since #414 both read the main model's skills recipe on top of variant C:
 30 epochs of text and the skills of `nsm.core.symbolic`, 128,000
-records each, under the strict gate, in digits and in words (`qwen3-s`,
+records each, under the strict gate, in digits and in words (`s`,
 F27), with every digit a token of its own. A skill row is read in the
 chat or the corpus layout, half each, from the first step (`plain`
 would leave only its question). The chat phase reads skill rows too, at
@@ -520,7 +534,7 @@ written steps pass (section 3.3 of the
 [paper](../experiments/PAPER.md)). A finished run is also scored on the
 skills asked in the template (`skills_chat`).
 
-[`qwen3-s-c-fast`](configs/qwen3-s-c-fast.toml) is that model in about
+[`s-c-fast`](configs/s-c-fast.toml) is that model in about
 20 minutes on one RTX 3090, a minimal model to test concepts on. It reads
 its text once: one pass over a fresh pool six times the release's stories
 and talks ([pool.py](pool.py), shipped with the code by
@@ -528,10 +542,10 @@ and talks ([pool.py](pool.py), shipped with the code by
 each, about a third of the rows, under the same gate, and the checks come
 every 1,000 steps on 128 records a skill. On datasets 0.17.0 (the first
 run, before the speed-ups below: 30.4 minutes, 13,004 steps), asked in the
-chat template, against `qwen3-s-c` as #411 trained it (10 epochs, no skills,
+chat template, against `s-c` as #411 trained it (10 epochs, no skills,
 19.8 minutes):
 
-| | `qwen3-s-c` (#411) | `qwen3-s-c-fast` |
+| | `s-c` (#411) | `s-c-fast` |
 |---|---:|---:|
 | valid / probe | 81.9% / 77.9% | 81.6% / 78.9% |
 | skills passing, of 104 kinds | 3 | 51 |
@@ -557,8 +571,8 @@ laying all 1.35 million pool records out in the template to read 13,000
 rows. So layout variants are now encoded in batches (the same ids, 5.6
 times faster), the chat phase lays out only the records it can read, and
 the next part of the skill rows is drawn in a thread while training
-reaches it. `qwen3-s-c-fast-x3` is the same at three times the steps and
-`qwen3-m-c-fast` M on the same data: the curve of abilities against
+reaches it. `s-c-fast-x3` is the same at three times the steps and
+`m-c-fast` M on the same data: the curve of abilities against
 training time and size ([`cloud-chat-fast.yml`](cloud-chat-fast.yml)).
 
 Since datasets 0.19.0 the three configs read six languages, German and
@@ -590,7 +604,7 @@ roughly:
   cases, 8 points of valid and 25 skills: almost one case a minute. From
   there to the long recipe's 225 minutes, it gains 19 more cases: one every
   eight minutes, on other data. The knee is near an hour, so the
-  1-hour config, `qwen3-s-c-fast-x3`, is the candidate for the default.
+  1-hour config, `s-c-fast-x3`, is the candidate for the default.
 - **Size.** M on S's 20-minute data gains 14 cases for 9 more minutes, the
   cheapest gain here. An M at an hour is not yet measured; it may beat S
   at an hour.
@@ -636,7 +650,7 @@ language.
 
 On datasets 0.18.0, which has records in two languages
 ([translation](../docs/proposals/translation.md), #416–#419) and #418's
-numbers in words, `qwen3-s-c-e10` and `qwen3-m-c-e10` are the same two
+numbers in words, `s-c-e10` and `m-c-e10` are the same two
 configs as the 0.17.0 runs had them: 10 epochs, no skills recipe. One
 change could not be avoided: since #414 every digit is a token of its
 own. [`cloud-translate.yml`](cloud-translate.yml) trained them on two
@@ -673,8 +687,8 @@ On the 0.17.0 runs, only the four cases where a chat switches language pass. Bot
 
 ### The chat models with the skills recipe (#414), on datasets 0.17.0
 
-The next version of the chat models: `qwen3-s-c` at three seeds and
-`qwen3-m-c` at one, trained by #414's recipe:
+The next version of the chat models: `s-c` at three seeds and
+`m-c` at one, trained by #414's recipe:
 - 30 epochs of text in the three layouts, every digit a token of its own;
 - 128,000 records a skill under the strict gate, in digits and in words,
   without the three answers one pass does not compute;
@@ -736,7 +750,7 @@ model, against the models of #411 and the same configs with digits split
 
 ### One size up
 
-Lever L3 of the [dialogue proposal](../docs/proposals/dialogue.md): does room hold the chat models back? `qwen3-l-c-e10` is the `-e10` recipe at width 512, 10 layers and 8 heads, 36.3M parameters. [`cloud-size-l.yml`](cloud-size-l.yml) trained it at three seeds on datasets 0.18.0, from a worktree with `datasets/` at that release's tag, so it compares with the three seeds of S and M. Three runs, 52 minutes each on an RTX 3090, $0.58.
+Lever L3 of the [dialogue proposal](../docs/proposals/dialogue.md): does room hold the chat models back? `l-c-e10` is the `-e10` recipe at width 512, 10 layers and 8 heads, 36.3M parameters. [`cloud-size-l.yml`](cloud-size-l.yml) trained it at three seeds on datasets 0.18.0, from a worktree with `datasets/` at that release's tag, so it compares with the three seeds of S and M. Three runs, 52 minutes each on an RTX 3090, $0.58.
 
 The bench has 495 questions. The two probes of the proposal (#442) are asked apart, in the template: 80 questions worded as the records word them (`para_seen`), the same 80 facts asked three ways no record uses (`para_new`, 240), and 66 questions that a world sentence would answer wrongly (`grounding`). They are in each run's `eval/d0.18.0/probes_chat.jsonl`. Means of three seeds:
 
@@ -794,14 +808,20 @@ below still runs on the remaining ordinary replay rows.
 
 ### Contrast families
 
-The standard trainer draws 64 batches per domain and language plus
-32 journal batches per language across the run. The eight domains include
+The standard trainer draws 64 batches per ordinary domain and language plus
+32 journal batches per language across the run. The eight ordinary domains include
 [dependency](../experiments/dependency/README.md), where the reader infers
 the winning move from a previous round and applies the rule to new players.
 Each question opens a
 standalone chat with its full story. The same world also has a multi-turn
 chat. The stream uses the training split only. The six languages share
 split ownership with the [held-out pairs](../docs/contrast.md).
+
+The standard stream also includes seven [direction panel tasks](../docs/contrast.md#direction-panels)
+with 432 independent chats per task and language. Their 1,638 complete
+families add 18,144 chats in six languages. Each chat asks one question.
+The combined override and second link appear only in the probe.
+Each panel task has a separate cell in `dataset.contrast`.
 
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
@@ -817,17 +837,17 @@ add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
 Short runs can leave some batches out. Smoke runs request eight
-domain batches in total. The chat template is available on exported
+ordinary domain batches and one four-chat panel family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
-Ordinary runs have `-families` in their name. Resuming a seven-domain
+Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain
 contrast checkpoint preserves its original draw, even when saved
 during the first epoch. For a control or to resume
 a checkpoint from before this default, pass `--no-contrast`, set
 `[data] contrast = false` in a regular recipe or use `no_contrast: true`
 in the cloud queue. The two fixed dialogue experiments keep their own
-mix. [`qwen3-l-dialogue.toml`](configs/qwen3-l-dialogue.toml) measures
-dialogue alone. [`qwen3-l-families.toml`](configs/qwen3-l-families.toml)
+mix. [`l-dialogue.toml`](configs/experiments/dialogue/l-dialogue.toml) measures
+dialogue alone. [`l-families.toml`](configs/experiments/contrast/l-families.toml)
 reserves entire replay rows for the original seven domains and journal
 with a fixed 3,072-step chat phase. Its [CPU comparison](../docs/contrast.md#fixed-replay-experiment)
 measures that experiment separately.
@@ -1007,7 +1027,7 @@ To measure the records apart from what main changed since, the test arm is a loc
 
 ### Book vocabulary at L
 
-Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add about 2,400 senses of the training books a language, each defined through simpler words, and the `vocabulary` records. The share of the books' word tokens the train text has rises by 5.6–9.9 points, and the corpus by 6–7% in words. [`cloud-size-l.yml`](cloud-size-l.yml) trained `qwen3-l-c-e10` as it stood after #480 (Value + Gated Attention, the instruction rows and the short refinement; four languages, before #486) at three seeds on 0.25.0 and on 0.26.0, from the same training code and bench (`f2b77be4`). Runs took 43–53 minutes on an RTX 3090; both launches cost $1.35. One 0.26.0 machine trained its seed but could not send it home, so 0.26.0 has two seeds. The bench was asked in the template on the CPU, as for F42.
+Path 3 of the plan against the wording gap: datasets 0.26.0 (#473, #485) add about 2,400 senses of the training books a language, each defined through simpler words, and the `vocabulary` records. The share of the books' word tokens the train text has rises by 5.6–9.9 points, and the corpus by 6–7% in words. [`cloud-size-l.yml`](cloud-size-l.yml) trained `l-c-e10` as it stood after #480 (Value + Gated Attention, the instruction rows and the short refinement; four languages, before #486) at three seeds on 0.25.0 and on 0.26.0, from the same training code and bench (`f2b77be4`). Runs took 43–53 minutes on an RTX 3090; both launches cost $1.35. One 0.26.0 machine trained its seed but could not send it home, so 0.26.0 has two seeds. The bench was asked in the template on the CPU, as for F42.
 
 | datasets | bench, template | `chat` | `para_seen` | `para_new` | `grounding` | `thread` |
 |---|---:|---:|---:|---:|---:|---:|
@@ -1087,8 +1107,12 @@ Starting with datasets 0.33.0, `training.train` rotates the standalone
 knowledge questions in the main text phase by default. The release
 files still give one bounded pass (up to 4,096 records per language
 across the splits). Each language's `access_pool` in `stats.json` pins
-the complete inventory. The trainer rebuilds it from the generator,
-checks its SHA-256 and caches it in `training/checkpoints/_access/`.
+the complete inventory. The trainer rebuilds it with the generator at
+the release's tag `datasets-v<version>`, checks its SHA-256 and caches
+it in `training/checkpoints/_access/` (half a minute a language, once).
+Code merged after the release may ask more questions (a new concept
+brings its definitions), so this checkout's own generator builds the
+pool only when the checkout has no such tag, as in a shallow clone.
 Cloud packaging sends that cache with the run. Older releases without
 a pin keep their original behaviour.
 
@@ -1250,10 +1274,10 @@ Cloud packages use Git-tracked active files, questions and credits.
 Run these from the repository root with the training dependencies installed.
 
 ```sh
-python -m training.books training/configs/qwen3-s-books.toml --out training/checkpoints/book-costs.json --draws training/checkpoints/draws.tsv
-python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --book-schedule none
-python -m training.train training/configs/qwen3-s-books.toml --cpu --smoke --book-schedule mixed
-python -m training.book_report qwen3-s-books --smoke --seed 0
+python -m training.books training/configs/s-books.toml --out training/checkpoints/book-costs.json --draws training/checkpoints/draws.tsv
+python -m training.train training/configs/s-books.toml --cpu --smoke --book-schedule none
+python -m training.train training/configs/s-books.toml --cpu --smoke --book-schedule mixed
+python -m training.book_report s-books --smoke --seed 0
 ```
 
 With `fixed_rows = true`, each sampled passage replaces a packed row.
@@ -1282,8 +1306,8 @@ evaluation enabled. It also keeps the old run name for `--resume`. Replaying
 saved metadata without the field always uses the historical zero.
 
 ```sh
-python -m training.train training/configs/qwen3-s-books-prose.toml
-python -m training.train training/configs/qwen3-s-books-prose.toml --book-min-passes 0
+python -m training.train training/configs/experiments/book_pass/s-books-prose.toml
+python -m training.train training/configs/experiments/book_pass/s-books-prose.toml --book-min-passes 0
 ```
 
 The trainer first builds the usual mix, including the same NSM rows,
@@ -1447,10 +1471,10 @@ controls use no book questions in training.
 
 **A quarter of the chat phase keeps the reading, not the Belebele gain.**
 A matched pair on current main (value_gated S, datasets 0.26.0), three
-seeds each: [qwen3-s-books-chatq](configs/qwen3-s-books-chatq.toml),
+seeds each: [s-books-chatq](configs/archive/s-books-chatq.toml),
 `chat_questions = 0.25` and no main-phase questions (about 10,660 question
 rows of the chat phase, 18,100 records), against
-[qwen3-s-books-prose](configs/qwen3-s-books-prose.toml), the books as
+[s-books-prose](configs/experiments/book_pass/s-books-prose.toml), the books as
 prose alone. Belebele is the option most likely as the reply; SVAMP and
 open replies were not asked.
 
@@ -1567,7 +1591,7 @@ natural held-out records by the numbers they hold, in digits, in words
 or none. [skills-over-text.md](skills-over-text.md) designs the runs
 that use them: how many records a skill, how much text, when the skills
 should come, and whether their notation helps the text. Its recipe is
-`qwen3-s`.
+`s`.
 
 What decides which skills pass is the data each one gets (F17). In the
 catalogue, a model of 0.8M parameters learned every skill that passed in
@@ -1576,7 +1600,7 @@ need 1,000–9,750 such steps. A skill passes when the stream gives it
 about that many records. A run gives each skill about steps × batch ×
 share × records a row ÷ skills. A row of 512 tokens holds about 11
 records over the 79 kinds (43 tokens each), or 13 over the 27 (37
-tokens each). `qwen3-s-skills` below gives each of the 79 skills about
+tokens each). `s-skills` below gives each of the 79 skills about
 570 records (12,300 × 32 × 0.01 × 11.4 ÷ 79). That is about 1/220 of
 the 128,000 records (500 steps) a median skill took alone in catalogue
 C1, so expect few skills to pass, unless its larger model learns from
@@ -1594,9 +1618,9 @@ split itself (`data.Symbolic`). Another source of skills is one more
 class in `data.GENERATORS`, with its `kinds`, its `facts` and a `draw`
 of its own.
 
-[`qwen3-s-skills`](configs/qwen3-s-skills.toml) is `qwen3-s` with the
+[`s-skills`](configs/archive/foundations/s-skills.toml) is `s` with the
 stream at 1% of the rows, step for step the foundations arms
-`qwen3-s-sym-mixed` and `qwen3-s-sym-none`, so it can be compared with
+`s-sym-mixed` and `s-sym-none`, so it can be compared with
 both. `python -m training.cloud up training/cloud-skills.yml` trains its
 three seeds on rented GPUs. It has not been run yet. A smoke run of a
 tiny config on the CPU (`train.py --cpu`), the way the tests run one,
@@ -1762,6 +1786,56 @@ New [benchmark](../bench/README.md) rows and their summary totals record
 below includes unversioned results. A rerun of an existing evaluation
 replaces its JSONL and summary entry, so retain the original files if
 both measurements are needed.
+
+## Deterministic runs
+
+`[train] deterministic = true`, or `--deterministic`, turns on deterministic
+kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
+PyTorch's deterministic algorithms, which raise where an op has none. A run of one
+config and seed then gives bit-identical weights on any machine with the same
+GPU, image and packages. The flag is kept in run.json's config.
+
+It is off by default, and stays so: of the recipes only `s-c-fast-x3-det` turns
+it on, and runs without it keep the speed they had. Turn it on where the
+comparison needs it.
+
+- **When to use it.**
+  - Paired comparisons: arms trained on the same seeds, where a difference
+    should be the arms', not the machines'.
+  - A control trained once and reused by later arms on its seeds, as long as
+    nothing that trains has changed: the code, the datasets, the tokenizer
+    and the pool.
+  - Debugging and reproducing a run: a repeat of a config and seed retraces it
+    step for step.
+  - Not needed for a single run or a smoke run.
+- **Its limits.**
+  - Bit-identity holds only on the same GPU model, the same image and the same
+    packages. A launch that should repeat another's runs keeps one GPU model in
+    `gpus`, and the same `image` and `pip`
+    ([cloud/README.md](cloud/README.md#the-launch-file)).
+  - PyTorch raises on an op that has no deterministic version. A recipe that
+    uses one stops with an error when the op is first called, rather than
+    training on without the guarantee.
+  - So far it has been checked on GPUs only on the S fast recipe (S, about an
+    hour on an RTX 3090) with the vg2 decoder, in the pilot's runs under "What it
+    showed" below. vg3's
+    fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
+    not been checked under it yet. On the CPU, vg3's S model trains under the
+    switch with no op raising and repeats exactly. Before relying on it for
+    another recipe or decoder, train one seed of it twice and compare.
+
+- **What it buys.** Arms can be paired on the same seeds with no machine noise
+  between them. A control trained once can serve later arms on those seeds, as
+  long as nothing that trains has changed: the code, the datasets, the tokenizer
+  and the pool.
+- **What it showed.** In the generator-targets pilot, T0 at seed 0 was trained on
+  two machines (in Estonia and in Bulgaria) and gave the same final weights,
+  `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
+  arm at seed 0 matched as well.
+- **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
+- **The config.** [`s-c-fast-x3-det`](configs/s-c-fast-x3-det.toml) is
+  `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
+  with the plain recipe's.
 
 ## Runs
 

@@ -3,8 +3,8 @@
 # phase. S at three seeds, M at one, one run a machine; M takes about 1.4 times as long.
 # python -m training.cloud up training/cloud-chat.yml
 runs:
-  - {config: training/configs/qwen3-s-c.toml, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-m-c.toml, seeds: [0], weight: 1.4}
+  - {config: training/configs/s-c.toml, seeds: [0, 1, 2]}
+  - {config: training/configs/m-c.toml, seeds: [0], weight: 1.4}
 machines: 4
 budget: 7.0
 max_hours: 9

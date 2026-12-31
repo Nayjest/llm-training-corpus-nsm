@@ -11,7 +11,7 @@ from experiments.fast_study.model import build
 
 
 def decoder(depth, arm="value1"):
-    path = Path(__file__).resolve().parents[2] / "training/configs/qwen3-4xs.toml"
+    path = Path(__file__).resolve().parents[2] / "training/configs/4xs.toml"
     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     cfg["model"]["layers"] = depth
     return build(cfg, 128, 0, 3, arm)
