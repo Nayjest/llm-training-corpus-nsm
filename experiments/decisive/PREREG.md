@@ -107,9 +107,19 @@ two keys:
 ## Code
 
 The base is commit `<base>` of `claude/decisive-pilot`. It stacks #511 (the marks),
-#558 (deterministic runs), #559 (the composition probe) and #<item4> (this
+#558 (deterministic runs), #559 (the composition probe) and #561 (this
 pre-registration's tool). The sha256 prefixes:
 - `<files and hashes>`
+
+## Before the runs
+
+- **A cloud smoke of the three arms** (`smoke.yml`: `smoke: true`, one machine,
+  about $0.10) must go end to end first: training, the chat phase, the composition
+  probe's report and the bench. It decides nothing, and its runs are not the pilot's.
+- **What has passed here**, on CPU:
+  - all three arms read their data, tokenizer and pool;
+  - the probe is scored in every evaluation;
+  - MORE reads its extra records and TOK reads its own tokenizer.
 
 ## Cost and caps
 
