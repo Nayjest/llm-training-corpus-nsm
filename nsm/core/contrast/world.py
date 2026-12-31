@@ -57,6 +57,9 @@ class Family:
 
     @property
     def split(self):
+        if self.key[0].startswith("panel-"):
+            from . import panels
+            return panels.split(*self.key)
         # Share the existing dialogue holdout, even for cancelled gifts.
         if self.key[0] == "transfer":
             test = held(self.key)

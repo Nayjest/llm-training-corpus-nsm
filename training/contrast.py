@@ -8,13 +8,14 @@ import random
 
 import torch
 
-from nsm.core.contrast import DOMAINS, journal, stream
+from nsm.core.contrast import DOMAINS as BASE_DOMAINS, journal, panels, stream
 from nsm.core.contrast.surface import CODES
 from training import access, access_pool, common, data
 
 
 # The fixed replay comparison and older checkpoints use this exact shuffle population.
 LEGACY_DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+DOMAINS = (*BASE_DOMAINS, *panels.TRAIN)
 
 
 def padding_domains(state):
@@ -86,8 +87,31 @@ def quotas_for(languages, recipe):
             if recipe.get("smoke") and j % len(languages) != i:
                 continue
             n = recipe["journal" if d == "journal" else "each"]
+            if d in panels.TRAIN:
+                # One complete four-chat family exercises the smoke path.
+                n = int(d == "panel-one") if recipe.get("smoke") else panels.quota(d)
             if n:
                 yield code, d, n
+
+
+def draw_order(quotas, rng):
+    """Interleave the balanced panel budget without perturbing the older shuffle."""
+    base, extra = [], []
+    for cell, n in quotas.items():
+        if cell.split("/")[1] in panels.TRAIN:
+            extra.extend([cell]*n)
+        else:
+            base.append(cell)
+    ordinary = []
+    for i in range(max((quotas[key] for key in base), default=0)):
+        rng.shuffle(base)
+        ordinary.extend(key for key in base if i < quotas[key])
+    rng.shuffle(extra)
+    if not ordinary:
+        yield from extra
+    for i, key in enumerate(ordinary):
+        yield key
+        yield from extra[i*len(extra)//len(ordinary):(i+1)*len(extra)//len(ordinary)]
 
 
 def fresh(tok, context, languages, recipe, seed, stats):
@@ -97,29 +121,28 @@ def fresh(tok, context, languages, recipe, seed, stats):
     quotas = {}
     for code, d, n in quotas_for(languages, recipe):
         cell = code+"/"+d
+        if d in panels.TRAIN:
+            streams[cell] = panels.batches(code, d, f"{seed}:{code}")
+            quotas[cell] = n
+            continue
         streams[cell] = (journal.journals(code, seed) if d == "journal"
                          else stream(code, d, f"{seed}:{code}"))
         quotas[cell] = n
-    order = list(streams)
-    for i in range(max(quotas.values(), default=0)):
-        rng.shuffle(order)
-        for key in order:
-            if i >= quotas[key]:
-                continue
-            for _ in range(64):
-                batch = next(streams[key], None)
-                if batch is None:
-                    break
-                recs = encode(batch, tok)
-                if all(r.size < context for r in recs):
-                    stats[key].update(families=1, chats=len(recs), singles=sum(len(r.answers)==1 for r in recs),
-                                      tokens=sum(r.size for r in recs),
-                                      targets=sum(b-a for r in recs for a, b, _ in r.answers))
-                    yield batch, recs
-                    break
-                stats[key]["over_context"] += 1
-            if stats[key]["families"] <= i:
+    for key in draw_order(quotas, rng):
+        for _ in range(64):
+            batch = next(streams[key], None)
+            if batch is None:
                 raise ValueError(f"cannot fill {key} at context {context}")
+            recs = encode(batch, tok)
+            if all(r.size < context for r in recs):
+                stats[key].update(families=1, chats=len(recs), singles=sum(len(r.answers)==1 for r in recs),
+                                  tokens=sum(r.size for r in recs),
+                                  targets=sum(b-a for r in recs for a, b, _ in r.answers))
+                yield batch, recs
+                break
+            stats[key]["over_context"] += 1
+        else:
+            raise ValueError(f"cannot fill {key} at context {context}")
 
 
 class Holes:

@@ -56,7 +56,8 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
-The CLI and standard training use eight domains plus journal. Use
+The CLI and standard training use eight ordinary domains, journal and
+the [direction panels](#direction-panels). Use
 `--domains dependency` to inspect just the [two-round game](../experiments/dependency/README.md).
 The player names change in the `names` pair and the answer must name
 the new winner. Rewording, changing the object and restating the
@@ -79,7 +80,7 @@ python -m nsm.contrast --split probe --each 32 --pairs --out nsm/out/family-prob
 
 The default seed is 7. The same seed gives matching semantic samples in
 de, en, es, fr, pl and uk. `--each` counts batches per language and domain.
-For the finite journal it stops at the last available scenario. Large
+For journal and panel tasks it stops at the last available family. Large
 quotas in a small split can exhaust a domain. A failed draw raises an
 error instead of counting a repeated family.
 
@@ -121,6 +122,7 @@ Changing the person in the question keeps the story byte-identical.
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
 | dependency | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
+| panels | Flip a link, the observed direction or the rule in force | Propagate same or opposite directions. A separate reader enumerates assignments compatible with the visible facts. |
 
 The journal keeps the opening and consequences of the pack story. Its
 questions test access to the narrative, including copying the first or
@@ -128,6 +130,43 @@ last entry a person read. Only `branch_rendered` involves a native
 change to the story. `branch_answer_changed` records a changed reply on
 such an edge. A quoted answer can change with the wording of an entry.
 Do not count every timeline as a new transition in the underlying pack.
+
+## Direction panels
+
+Each arrow points up or down. If A and B point opposite ways and B and
+C also point opposite ways, an observation that A points up tells us C
+points up. A disconnected arrow may remain unknown. The answer depends
+on the active links, including any override or change at a signal.
+
+| Domain | Operation | Training families per language | Chats per family |
+|---|---|---:|---:|
+| panel-one | Follow one link | 108 | 4 |
+| panel-two | Compose two links | 54 | 8 |
+| panel-three | Compose three links | 27 | 16 |
+| panel-select | Ignore an irrelevant link | 27 | 16 |
+| panel-exception | Replace the usual rule when a lamp is on | 27 | 16 |
+| panel-change | Use the rule in force before or after a signal | 27 | 16 |
+| panel-partial | Distinguish an entailed direction from missing evidence | 3 | 144 |
+| panel-combined | Apply an override followed by another link | 0 | 32 |
+
+The [generator](../nsm/core/contrast/panels.py) rotates the disconnected
+arrow in each partial family. An observed name and a target name alone
+then give equal counts of up, down and unknown. Each binary task has
+216 examples of each answer per language. Each partial task has 144
+of each answer. A [reader](../nsm/core/contrast/panel_read.py) checks
+the rendered text independently. Both use the same translations.
+
+All tasks share split ownership by the sorted set of symbols, including
+across languages and seeds. Each size reserves six symbol sets for
+validation and six for the probe. The combined task is only in the probe.
+It tests a withheld combination of operations within the same setting.
+
+Use `panels.batches(code, task, seed, split)` for these streams. Without
+`--each`, the CLI draws the full panel quotas and ten batches per other
+domain. Explicit caps count families and can give partial evidence a
+larger share of exported chats. Report by task. For example, inspect
+the held combination and its paired controls with
+`python -m nsm.contrast --split probe --domains panel-combined --pairs --out nsm/out/panel-probe`.
 
 ## Ownership and replay
 
@@ -229,15 +268,24 @@ and leaves unexpected box contents out.
 ## Training and evaluation
 
 Run `python -m training.train training/configs/qwen3-s.toml` or the usual
-chat recipe. For six languages the standard path requests 3,264
-batches, including 384 dependency families with 12,288 chats. Each
-family contributes eight stories with three standalone questions and
+chat recipe. For six languages the standard path requests 4,902
+batches, including 1,638 panel families with 18,144 chats and 384
+dependency families with 12,288 chats. Each dependency family
+contributes eight stories with three standalone questions and
 one multi-turn chat each. The trainer assigns a separate row to each new chat
 and carries over batches that need more space. The actual order and
 number delivered depend on the spare space after packing. Inspect
 `dataset.contrast` in the run metadata. A control uses `--no-contrast`.
 
-In a CPU capacity check using the 0.35.0 six-language tokenizer and
+In a CPU check with the 0.35.0 six-language tokenizer and run seed 0,
+the standard packer placed all 4,902 batches in ten equal windows of
+15,000 synthetic 512-token rows with one initial separator per row.
+The 103,216 chats used 13,178,051 positions and added 683,223 supervised
+tokens. Panels contributed 2,319,840 positions and 102,816 supervised
+tokens. All 42 language and task combinations delivered 432 chats each.
+Actual training rows can have less room.
+
+Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
 seed 0, the standard packer placed all 3,264 batches in ten windows of
 12,000 synthetic 512-token rows each. Each row began with one separator.
 The 85,072 chats used 10,857,903 spare positions including separators
