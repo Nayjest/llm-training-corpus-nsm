@@ -1058,8 +1058,12 @@ Starting with datasets 0.33.0, `training.train` rotates the standalone
 knowledge questions in the main text phase by default. The release
 files still give one bounded pass (up to 4,096 records per language
 across the splits). Each language's `access_pool` in `stats.json` pins
-the complete inventory. The trainer rebuilds it from the generator,
-checks its SHA-256 and caches it in `training/checkpoints/_access/`.
+the complete inventory. The trainer rebuilds it with the generator at
+the release's tag `datasets-v<version>`, checks its SHA-256 and caches
+it in `training/checkpoints/_access/` (half a minute a language, once).
+Code merged after the release may ask more questions (a new concept
+brings its definitions), so this checkout's own generator builds the
+pool only when the checkout has no such tag, as in a shallow clone.
 Cloud packaging sends that cache with the run. Older releases without
 a pin keep their original behaviour.
 
