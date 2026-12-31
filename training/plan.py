@@ -10,7 +10,8 @@ recipe on a new release or decoder needs one such run first; S at 10 epochs is t
 one (about 25 minutes on an RTX 3090).
 
 For each size of the ladder (the trained sizes and two larger ones that follow its pattern)
-the plan prints the tokens the budget buys, the epochs that makes, the valid and probe
+the plan prints the tokens the budget buys (its parameters counted as the recipe's decoder
+counts them, from the recipe's runs), the epochs that makes, the valid and probe
 answers the law predicts, and the minutes. Time comes from training/timing (one GPU,
 paired): a token costs t0 + F / P seconds, F the model's FLOPs a token, fitted to the
 timed sizes, times what the recipe's own runs spent beyond the steps (evaluations, books,
@@ -84,8 +85,12 @@ def recipe(run: str, pts: list[dict]) -> dict:
     key = found[0]["recipe"]
     mine = [p for p in pts if p["recipe"] == key]
     per_epoch = statistics.median(p["D"] / p["epochs"] for p in mine if p.get("epochs"))
+    counted = []          # the decoder's own count against the ladder's (vg3's differs from vg2's)
+    for p in mine:
+        info = json.loads((common.RUNS / p["id"] / "run.json").read_text(encoding="utf-8"))
+        counted.append(p["N"] / non_embedding(*shape(info["config"]["model"])))
     return {"key": key, "points": mine, "per_epoch": per_epoch, "release": found[0]["release"],
-            "id": found[0]["id"], "epochs": found[0]["epochs"]}
+            "id": found[0]["id"], "epochs": found[0]["epochs"], "n_scale": statistics.median(counted)}
 
 
 def overhead(rec: dict, timing: dict) -> float:
@@ -127,7 +132,7 @@ def table(rec: dict, laws: dict, timing: dict, over: float, evidence: dict, *, m
           target=None) -> list[dict]:
     rows = []
     for name, (h, layers, ffn) in LADDER.items():
-        n = non_embedding(h, layers, ffn)
+        n = non_embedding(h, layers, ffn) * rec.get("n_scale", 1.0)
         spt = seconds_per_token(timing, flops(h, layers, ffn), over)
         if minutes is not None:
             d = minutes * 60 / spt

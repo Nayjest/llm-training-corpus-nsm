@@ -859,18 +859,21 @@ are optimiser steps at batch 256.
   change the decay's gain. S at 10 and 20 epochs on `vg3` checks it.
 - **F57. One law predicts a recipe's answers at any size and budget from
   one of its runs.** Fitted on every finished run in `training/runs/`
-  (209 runs; 14 recipes with several sizes or budgets, on releases 0.1.0
-  to 0.35.0, with the Qwen3 and `vg2` decoders):
+  (213 runs; 15 recipes with several sizes or budgets, on releases 0.1.0
+  to 0.36.0, with the Qwen3, `vg2` and `vg3` decoders):
   logit(valid answers) = level + 0.279·ln N + 0.296·ln D. N is the
   parameters without the embedding, D the tokens of the main phase, and
   the level is one number per recipe. Probe answers are linear in both
   logs, and a doubling of either N or D adds 2.5 points. The blind check
   fits the law without a recipe, takes the recipe's level from its
   cheapest run of S size or larger, and predicts its other cells:
-  - **Misses.** 0.63 points of valid on average (1.04 of probe) over 31
-    cells, against 4.39 (3.38) for staying at the calibration run. All
+  - **Misses.** 0.63 points of valid on average (1.04 of probe) over 33
+    cells, against 4.45 (3.42) for staying at the calibration run. All
     of round 1 (F56, $6.80) follows from its S run at 10 epochs within
     0.6 points.
+  - **A new decoder.** On the `vg3` models of 0.36.0 (#601), which the
+    exponents had not seen, the law predicts M within 0.46 points and L
+    within 0.50 from their S run.
   - **Repeats.** No repetition penalty shows up to 40 epochs.
   - **Time on a 3090.** A token costs 0.93 µs plus its FLOPs at 46
     TFLOP/s. So a doubling of size costs 1.5–1.8 times the time a token,
@@ -1053,6 +1056,6 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    budget from one S run of it, within 0.6 points blind (#571).* The
    method, with the calibration run for each release and decoder and the
    release check: [docs/proposals/scaling.md](../docs/proposals/scaling.md).
-   Next, if the owner approves: the XL check of its §5 on `vg3` (an S
-   calibration run, then XL at 10 epochs on two seeds, about $1–1.50),
-   with XL's prediction written down before XL runs.
+   Next, if the owner approves: the XL check of its §5 on `vg3`, XL at 10
+   epochs on two seeds (about $0.90), against the prediction written
+   there before the runs (80.5 valid answers).

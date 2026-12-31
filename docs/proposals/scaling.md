@@ -15,10 +15,12 @@ config sets but the model and the epochs, on one release and decoder.
 We fitted the law without each recipe in turn, took the recipe's level
 from its cheapest run of S size or larger, and predicted its other
 cells. The predictions missed by 0.63 points of valid answers on average
-(31 cells, 14 recipes, releases 0.1.0 to 0.35.0, two decoders). Staying
-at the calibration run's score misses by 4.4 points. All of round 1
+(33 cells, 15 recipes, releases 0.1.0 to 0.36.0, three decoders). Staying
+at the calibration run's score misses by 4.5 points. All of round 1
 ($6.80 of runs, §8) follows from its S run at 10 epochs within 0.6
-points.
+points. The S, M and L models of datasets 0.36.0 (#601) use `vg3`, a
+decoder the exponents had not seen. From their S run, the law predicts
+M within 0.46 points and L within 0.50.
 
 What it changes for the pipeline:
 
@@ -63,7 +65,7 @@ already trained, and every new run makes it better.
 ### 1.1 What is fitted
 
 `python -m training.law` reads every finished run in
-[`training/runs/`](../../training/runs/), 209 of them today. It takes
+[`training/runs/`](../../training/runs/), 213 of them today. It takes
 one point from each run:
 
 - **N**: the model's parameters without the embedding;
@@ -76,7 +78,7 @@ A run that read less than one pass of its release is left out: such a
 run is a chat phase begun from another run's weights. A run's recipe is
 its config without the model, the epochs and the name, together with its
 release and decoder. Seeds of one recipe, size and budget are averaged
-into a cell. That gives 85 cells in 54 recipes. Fourteen recipes have
+into a cell. That gives 89 cells in 56 recipes. Fifteen recipes have
 more than one size or budget, and those fit the exponents.
 
 The tool tries three forms, each t(answers) = level + a·ln N + b·ln D,
@@ -94,8 +96,8 @@ predicts the recipe's other cells.
 |---|---:|---:|
 | form kept | logit | linear |
 | mean miss of the law, points | 0.63 | 1.04 |
-| mean miss of staying at the calibration cell | 4.39 | 3.38 |
-| cells predicted | 31 | 31 |
+| mean miss of staying at the calibration cell | 4.45 | 3.42 |
+| cells predicted | 33 | 33 |
 
 Round 1 on 0.35.0, predicted from S at 10 epochs (70.16), valid answers:
 
@@ -108,8 +110,15 @@ Round 1 on 0.35.0, predicted from S at 10 epochs (70.16), valid answers:
 | L, 10 epochs | 77.84 | 78.22 | +0.38 |
 | L, 20 epochs | 82.61 | 81.35 | −1.25 |
 
-The exponents came from other releases and mostly from the other decoder
-(Qwen3). So they carry over across releases, recipes and the two
+The models of datasets 0.36.0 (#601), `vg3`, from S at 10 epochs (68.83):
+
+| cell | valid, actual | predicted | probe, actual | predicted |
+|---|---:|---:|---:|---:|
+| M, 10 epochs | 72.79 | 73.25 | 57.81 | 57.95 |
+| L, 10 epochs | 78.08 | 77.58 | 62.38 | 61.03 |
+
+The exponents came from other releases and mostly from another decoder
+(Qwen3). So they carry over across releases, recipes and three
 decoders: a recipe needs its level, not its own exponents. We checked
 the forms the literature suggests, and they predict worse: the
 Chinchilla sum of two power terms misses by 1.74 points, and a term for
@@ -227,7 +236,8 @@ and be checked against the release.
    exponents hold for the decoder, and its gain is its level. Otherwise
    the decoder changes how it scales: the law is refitted with its runs.
    Results at S have reversed at L four times (F45, F49, F51, F52), and
-   the second size catches that.
+   the second size catches that. `vg3` passed on the models of 0.36.0:
+   L came within 0.50 points.
 4. **Plan the run** with `training.plan`, then train the size and budget
    it gives. Each finished run refits the law.
 
@@ -236,17 +246,20 @@ and be checked against the release.
 - **Above L.** XL (60.9M without the embedding, the ladder's next step:
   hidden 640, 12 layers, ffn 1,792) has not been trained. The plan
   depends on the law holding there. The check:
-  - **Runs.** On the current decoder (`vg3`) and release: S at 10
-    epochs, one seed, to calibrate; then XL at 10 epochs, two seeds,
-    with the bench.
-  - **Before the runs.** The prediction for XL is written down from the
-    S run before XL starts.
-  - **Rule.** If XL's valid answers fall within 1.5 points of the
-    prediction (about 2.5 times the blind miss), the law holds to 61M,
-    and the chat model moves to the size the plan gives for its budget.
-    If not, the law is refitted with XL, and the chat model stays at L
-    until a second size above L is trained.
-  - **Price.** About $1 to $1.50 and three hours of wall time.
+  - **Runs.** XL at 10 epochs, two seeds, with the bench, in the recipe
+    of the 0.36.0 models (`vg3`), whose S, M and L runs already
+    calibrate it.
+  - **Prediction, written before the runs.** From
+    `python -m training.plan 2026-12-31_qwen3-s-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0 --epochs 10`:
+    XL reaches 80.5 valid answers and 63.7 probe, against 77.5 and 61.4
+    for L. The run takes about 119 minutes on a 3090.
+  - **Rule.** If XL's valid answers fall within 1.5 points of 80.5
+    (about 2.5 times the blind miss), the law holds to 59M, and the chat
+    model moves to the size the plan gives for its budget. If not, the
+    law is refitted with XL, and the chat model stays at L until a
+    second size above L is trained.
+  - **Price.** About $0.90 (two machines for about two hours and ten
+    minutes), plus an XL config.
 - **The learning rate per size.** It is 1e-3 at every size. Porian et
   al. (2024) warn that an untuned rate bends a size curve. If XL falls
   below the prediction, its rate is the first suspect.
