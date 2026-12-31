@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 from training.cloud import config as cloud_config
+from training.common import REPO
 from training.cloud.control import onstart
 from training.cloud.ship import Ssh, endpoints, package
 
@@ -798,6 +799,8 @@ class Machine(unittest.TestCase):
         self.assertIn("training/cloud/agent.py", names)
         for stem in ("en", "es", "de", "fr", "pl", "uk", "sources", "landmarks", "instructions"):
             self.assertIn(f"bench/books/{stem}.tsv", names)
+        self.assertIn("bench/run.py", names)                  # training.bench reads its cases with it
+        self.assertIn("bench/cases/uk.yaml", names)
         self.assertIn("nsm/chat.py", names)
         self.assertIn("datasets/stats.json", names)
         self.assertIn("datasets/en/train.txt", names)
@@ -808,3 +811,46 @@ class Machine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRegistered(unittest.TestCase):
+    """A launch file's `prereg:` (experiments/prereg.py): `up` rents only while it checks."""
+
+    def test_a_launch_without_a_plan_may_rent(self):
+        from training.cloud.__main__ import registered
+        self.assertEqual(registered({"prereg": ""}), (True, ""))
+
+    def test_a_sealed_plan_lets_it_rent_and_a_changed_one_does_not(self):
+        from experiments import prereg
+        from training.cloud.__main__ import registered
+        with tempfile.TemporaryDirectory(dir=REPO / "experiments") as tmp:
+            path = Path(tmp) / "PREREG.md"
+            path.write_text("# A plan\n", encoding="utf-8")
+            rel = path.relative_to(REPO).as_posix()
+            self.assertFalse(registered({"prereg": rel})[0])
+            prereg.seal(path)
+            self.assertTrue(registered({"prereg": rel})[0])
+            path.write_text(path.read_text(encoding="utf-8") + "more\n", encoding="utf-8")
+            self.assertFalse(registered({"prereg": rel})[0])
+
+    def test_a_missing_plan_stops_it(self):
+        from training.cloud.__main__ import registered
+        self.assertFalse(registered({"prereg": "experiments/no-such/PREREG.md"})[0])
+
+
+class TestCommandConfigs(unittest.TestCase):
+    """A command run may name the configs it trains (`configs:`), so the launcher makes
+    their tokenizers and pools at home."""
+
+    def test_they_are_kept(self):
+        run = cloud_config.command_run({"name": "x", "command": "python -m y",
+                                        "configs": ["training/configs/qwen3-s-c-fast-x3-det.toml"]})
+        self.assertEqual(run["configs"], ["training/configs/qwen3-s-c-fast-x3-det.toml"])
+
+    def test_a_run_without_them_has_none(self):
+        self.assertNotIn("configs", cloud_config.command_run({"name": "x", "command": "python -m y"}))
+
+    def test_they_must_be_a_list_of_configs(self):
+        for bad in ("training/configs/a.toml", ["training/configs/a.yml"], [3]):
+            with self.assertRaises(SystemExit):
+                cloud_config.command_run({"name": "x", "command": "python -m y", "configs": bad})

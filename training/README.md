@@ -1038,6 +1038,183 @@ prose and 25% chat-question arms passed 770 and 774 of 1,620 prompts
 on content. They passed 23 and 13 of 810 questions in both orders.
 Neither passed a full pair in both orders. Both arms read book prose.
 
+## The composition probe
+
+Every run also scores a split of its own, `comp`, built when the run starts from
+`nsm.core.pretend.composition` (`training/composition.py`). It tells a rule from a
+lookup: whether the model answers from the text or from pairs it has learnt.
+
+**What it holds.** Pretend's geography facts, told with values no training record
+pairs with their place: «У казці, яку розповіла бабуся, столиця Анголи — Дакар.»
+- Each capital, continent and language gets `COMP_PER = 3` false values. None is one
+  of the two that `pretend.made` gives it.
+- Every value stands in training, as another place's fact or as the world's. Only
+  the pair is new.
+- That gives 450 records each in English, Spanish, Polish and Ukrainian. The German
+  and French grammars have no pretend, so those languages have none.
+
+**Why the pairs are unseen.** Only pretend states a false geography fact, and
+`pretend.made` lists every pair it states. Every other family states the world's
+facts. So a probe pair, false by construction, is in no training text; that
+follows from the generator, without searching any text.
+
+**How it is read.**
+- **At every check**, `comp` is scored with valid and probe: `comp/mean` in
+  metrics.jsonl, the share of both answers right.
+- **At the end**, each record's first answer, the text's value, is set against its
+  lookups: the world's value (Луанда) and the false values training tells of that
+  place (Багдад, Будапешт). `summary.json`'s `composition` gives three shares, in
+  the corpus layout and, after a chat phase, in the chat layout:
+  - `rule`: the text's answer is likelier than every lookup;
+  - `world`: the world's value is the likeliest;
+  - `seen`: a pair training told is the likeliest.
+
+A model that applies "in the story, answer from the text" scores high on `rule`. One
+that answers from the world scores on `world`, and one that learnt the training
+pairs on `seen`.
+
+**Its cost.** 1,800 records more at each check, and about 5,000 scored once at the
+end: a few seconds on an RTX 3090.
+
+## Decisive words kept whole
+
+`[data] whole = true` gives a run a tokenizer that keeps the decisive words whole, at
+the same vocabulary size (`training/tokenizer.py`: `decisive_words`, `train(whole=True)`).
+Its name carries `-whole`.
+- **The decisive words** are the ones the generator's marks point at
+  (`docs/proposals/generator-targets.md`): each contrast answer's deciding word,
+  where the answer parts from its shortcut, and the values pretend turns. They are
+  read from every one-pass record and 600 stories a language.
+- **How they are kept whole.** The merges are learnt from train with each decisive
+  word `WHOLE_TIMES` more times. A tokenizer that still splits any of them is
+  refused. The list is kept beside the tokenizer, in `whole.txt`.
+- **A hyphen or an apostrophe always parts a word** (Буенос-Айрес, в'єтнамською),
+  and no merge crosses it. So a word counts as whole when each of its pieces is one
+  token (`pieces_split`).
+- **Names are left out.** The current tokenizer splits 51,550 of the 52,046 name
+  words of the same sample, and a vocabulary of 8,192 cannot hold them whole.
+- **How many are split now.** On the 0.34.0 tokenizer, 370 of the 469 deciding words
+  and 294 of the 383 values are split: 46% of their occurrences each. As one list
+  over the six languages, 389 of the 521 decisive words are split, and the `-whole`
+  tokenizer splits none (`experiments/decisive/splitcount.json`).
+
+## More contrast records
+
+`[data] pretend_per = N` adds geography records past the release's pretend ones
+(`nsm.core.pretend.more`): each fact of a place told with `N` false values in all,
+rather than the release's two. They are read as the release's pretend records are, `K`
+times an epoch from a pool.
+- None of the new pairs is one the release states or one the composition probe
+  holds, so the probe stays unseen.
+- A continent has six values, so with the probe's three it gains at most one.
+- At `N = 8`, a capital and a language each get six new pairs: about 600 records a
+  language with pretend's grammar.
+
+## What the generator knows
+
+The generator knows things about a record that its text does not say
+([proposal](../docs/proposals/generator-targets.md)):
+
+- which spans it drew there, and from what (a person's name the first
+  time the text says it, a value a game turns around);
+- which answers a known shortcut gets wrong (the world where the text
+  says otherwise, reality where a belief differs, what happened where a
+  counterfactual asks).
+
+`[targets]` trains on that. Both uses are off by default: a config
+without `[targets]` trains as before, and each use can be turned on
+alone.
+
+```toml
+[targets]
+soft = true               # the generator's distribution where it draws a name or a value
+decision_weight = 96.0    # the decision token of a contrast answer counts 96 times
+```
+
+The marks themselves (`nsm.core.corpus.Mark`, in `Item.marks`) are what
+`nsm` makes with `build(..., marks=True)`: a `free` mark is a span of a
+line with its alternatives, an `answer` mark an answer line with what
+its shortcut answers ([the code](../nsm/core/corpus.py)).
+
+- **The marks come with the pool.** `python -m training.pool K --marks`
+  draws every record of a pool again with its marks (`nsm.core.corpus.Mark`).
+  It writes `marks.json.gz` next to each language's `train.txt`, the records
+  by their text. `pool = 1` is the release's train split itself. A run with
+  `[targets]` draws them where they are missing, and `training.cloud` ships
+  them with the pool.
+- **Soft targets.** The k-th token of a free span is trained on the
+  alternatives' distribution of the next token, given the span's own first
+  k − 1 tokens. A token where the alternatives do not branch keeps its hard
+  target.
+- **The decision token** of a contrast answer is the one where the answer
+  first differs from its shortcut's answer: ` сумці` in «У сумці.» against
+  «У шухляді.», or the first token where no shortcut is said («Ні»,
+  «Невідомо»). Its loss counts `decision_weight` times, in the main phase
+  and in the chat phase. λ is set by the share of the loss the decision
+  tokens carry: here one comes in about nine rows, so 1,000 gives them
+  about 13% of the main phase's loss and 26% of the chat phase's
+  (the generator-targets pilot, #523). Each train row
+  logs that share (`decision_share`), and `run.json` keeps it by phase.
+  The loss share proved the wrong guide. At 1,000 the decision tokens
+  made most of the gradient, the clip at 1.0 bound on 55% of the steps,
+  and the pilot lost 53 of the 977 checks. Size λ by the gradient
+  instead: at 96 the clip bound on 4% of the steps
+  ([#523](https://github.com/Nayjest/llm-training-corpus-nsm/pull/523)).
+- **The loss** is the sum of weight × loss over the targets, divided by
+  their number, the FAGI line's loss. At a soft position the loss is
+  −Σ p log q. The train loss the run logs is this loss.
+- **Where the codes go.** `training/targets.py` works out each record's
+  codes in the corpus, chat and plain layouts. They ride in the high bits
+  of the packed ids, so skill, book and instruction rows mix with them as
+  they are. The trainer splits them off before the model reads the ids.
+  Without `[targets]` nothing changes.
+- **Run ids.** A config with `[targets]` has a name of its own
+  (`qwen3-s-c-fast-x3-det-soft-dw1000`), which `training.test_targets` checks.
+  `run.json` keeps how many targets were placed, under `dataset.targets`.
+
+`--deterministic` (or `[train] deterministic = true`) fixes cuBLAS's
+workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) before CUDA starts and turns
+on PyTorch's deterministic algorithms. In the FAGI line that made two runs
+of a seed bit-identical across hosts, where without it they differed by
+about 7 points. It does not change a run's id.
+
+### Reading the marks
+
+`marks.json.gz` holds one language's marks, by record:
+
+```text
+{"version": 1,
+ "tables": [[[form, weight], …], …],
+ "records": {key: [[role, family, line, at, text, table, answer, shortcut], …]}}
+```
+
+- `key` is `targets.key(text)`: the first 16 hex digits of the SHA-1 of
+  the record's text, its newlines at either end left out.
+- Each row is one mark, its fields in `Mark`'s order. `table` is the
+  index of the free span's alternatives in `tables`, or −1 for none: the
+  names of one gender in one case share a table.
+- The pool's `meta.json` keeps, for each language, how many records
+  there are, how many carry marks, and the marks by family (`marks`).
+
+```python
+from training import pool, targets
+
+tables, records = targets.read(pool.folder("0.30.0", 4) / "uk" / "marks.json.gz")
+text = pool.records("0.30.0", 4, "uk")[0][0]          # the pool's first record
+for role, family, line, at, span, table, answer, shortcut in records.get(targets.key(text), []):
+    alts = tables[table] if table >= 0 else []
+```
+
+**A new record type** needs nothing here. `training.pool K --marks` draws
+the one-pass records with `build(..., marks=True)`, so a module's
+`marks` comes with the next marks drawn. A pool that has its marks keeps
+them, though: `ensure_marks` draws a language only where `meta.json`
+names no `marks.json.gz` for it, and a change to marks changes no text,
+so the datasets' version and the pool's folder stay the same. To draw
+them again, delete the file and its entry in `meta.json`'s `sha256`. The
+codes files are named by the tokenizer and the marks file's hash, so new
+marks get codes of their own.
+
 ## External books
 
 Every size reads the same six-language book collection by default.
@@ -1526,6 +1703,26 @@ New [benchmark](../bench/README.md) rows and their summary totals record
 below includes unversioned results. A rerun of an existing evaluation
 replaces its JSONL and summary entry, so retain the original files if
 both measurements are needed.
+
+## Deterministic runs
+
+`[train] deterministic = true`, or `--deterministic`, turns on deterministic
+kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
+PyTorch's deterministic algorithms, which raise where an op has none. A run of one
+config and seed then gives bit-identical weights on any machine with the same
+GPU, image and packages. The flag is kept in run.json's config.
+
+- **What it buys.** Arms can be paired on the same seeds with no machine noise
+  between them. A control trained once can serve later arms on those seeds, as
+  long as nothing that trains has changed: the code, the datasets, the tokenizer
+  and the pool.
+- **What it showed.** In the generator-targets pilot, T0 at seed 0 was trained on
+  two machines (in Estonia and in Bulgaria) and gave the same final weights,
+  `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
+  arm at seed 0 matched as well.
+- **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
+- **The config.** `qwen3-s-c-fast-x3-det` is `qwen3-s-c-fast-x3` with the flag. Its
+  name is its own, so its runs never share an id with the plain recipe's.
 
 ## Runs
 

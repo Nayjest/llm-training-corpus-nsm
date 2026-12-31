@@ -873,6 +873,26 @@ are optimiser steps at batch 256.
     output shapes. Test it on generated text before a run (F12).
 14. **Every report updates this file.** A PR that finds something adds
     or changes a finding here, and moves the [Plan](#plan).
+15. **Pre-register, seal, and check the power before any cloud run.** Write the
+    plan in a `PREREG*.md` beside its launch file, before the runs:
+    - the question;
+    - the primary key or keys, each with its test;
+    - the guards, each with its bar;
+    - the arms, seeds and runs;
+    - the price and the cap.
+
+    Then make it binding:
+    - **Check the power.** `python -m experiments.prereg power --diffs <past paired
+      differences> --seeds n --effect e` gives the MDE and the power, under the exact
+      one-sided sign-flip test. Put both in the plan. A design that cannot see the
+      effect it asks about is not launched.
+    - **Seal it.** `python -m experiments.prereg seal` makes line 1 the sha256 of every
+      line after it.
+    - **Name it in the launch file** (`prereg: path`). `training.cloud up` refuses to
+      rent while `python -m experiments.prereg check` fails.
+
+    A change after sealing goes into a numbered deviations list next to the plan,
+    with its time and reason. The report quotes line 1.
 
 ## Plan
 

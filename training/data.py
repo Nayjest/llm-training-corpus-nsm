@@ -70,6 +70,10 @@ from nsm.chat import answer_spans, messages_of, system_lines_for
 from training.common import CHECKPOINTS, END, EOS, ROLE_TOKENS, SPECIALS, book_min_passes, dataset_file, records
 
 NL = chr(10)
+# A run's targets (training/targets.py), or None: where set, `packed` writes
+# each record's target codes into the high bits of its tokens' ids, and the
+# trainer splits them off again before the model reads the ids
+CODES = None
 
 
 @dataclass
@@ -412,6 +416,7 @@ def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
         encode_variants(recs, tok, drawn)
         chosen = [variant(r, tok, layout) for r, layout in zip(recs, drawn)]
     else:
+        drawn = ["corpus"] * len(recs)
         chosen = [(r.ids, r.answers) for r in recs]
     sizes = np.array([len(ids) + 1 for ids, _ in chosen], dtype=np.int64)
     order = list(range(len(recs)))
@@ -420,7 +425,7 @@ def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
     if level_prefix:
         n = round(len(fits) * level_prefix)
         fits[:n] = sorted(fits[:n], key=lambda i: difficulty(recs[i]))  # ties stay shuffled
-    return chosen, sizes, fits
+    return chosen, sizes, fits, drawn
 
 
 def packed_count(recs: list[Record], context: int, seed: int, epoch: int,
@@ -429,7 +434,7 @@ def packed_count(recs: list[Record], context: int, seed: int, epoch: int,
     sizes alone: counting steps used to pack every epoch once over."""
     if not recs:
         return 1
-    _, sizes, fits = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    _, sizes, fits, _ = _epoch_view(recs, context, seed, epoch, tok, layouts)
     if not fits:
         return 1
     _, n_rows = _assign_rows(sizes, fits, context)
@@ -440,7 +445,7 @@ def rows_of(recs: list[Record], context: int, seed: int, epoch,
             tok: Tokenizer | None = None, layouts: dict[str, float] | None = None) -> np.ndarray:
     """The row `packed` puts each record in, with the same arguments; -1 for
     a record it leaves out."""
-    _, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    _, sizes, order, _ = _epoch_view(recs, context, seed, epoch, tok, layouts)
     row = np.full(len(recs), -1, dtype=np.int64)
     if order:
         row[np.asarray(order, dtype=np.int64)] = _assign_rows(sizes, order, context)[0]
@@ -462,7 +467,7 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
         if answer_only:
             return seqs, fill, torch.zeros((1, context), dtype=torch.int32)
         return seqs, fill
-    chosen, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts, level_prefix)
+    chosen, sizes, order, drawn = _epoch_view(recs, context, seed, epoch, tok, layouts, level_prefix)
     if not order:
         seqs = torch.full((1, context), -1, dtype=torch.int32)
         seqs[0, 0] = eos
@@ -478,6 +483,9 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
     for i, (ids, _) in enumerate(chosen):
         if ids:
             all_tokens[offsets[i]:offsets[i] + len(ids)] = ids
+    if CODES is not None:
+        for i, rec in enumerate(recs):
+            CODES.add(all_tokens, int(offsets[i]), rec, drawn[i])
     # the same segments in row order (records of a row keep their shuffled order)
     by_row = np.argsort(row_of, kind="stable")
     seg_lens = sizes[order][by_row]
@@ -649,7 +657,7 @@ class BookSchedule:
         targets = 0
         for e in range(epochs):
             current = epoch_records(e) if epoch_records else recs
-            _, sizes, order = _epoch_view(current, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
+            _, sizes, order, _ = _epoch_view(current, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
             if not order:
                 raise ValueError("books require fitting NSM records for replay")
             targets += int(sizes[order].sum())
