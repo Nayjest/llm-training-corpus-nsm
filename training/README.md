@@ -24,6 +24,7 @@ python -m training.chat_phase <run>                # a chat phase on top of a fi
 python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 python -m training.forms qwen3-l-c-e10 d0.24.0     # answers right by the form a story is laid out in
+python -m training.structured qwen3-l d0.36.0      # structured records right by family, kind, format, held group
 ```
 
 For a small matched comparison, run `training.train` with
