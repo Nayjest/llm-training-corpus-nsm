@@ -1755,8 +1755,9 @@ GPU, image and packages. The flag is kept in run.json's config.
   `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
   arm at seed 0 matched as well.
 - **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
-- **The config.** `qwen3-s-c-fast-x3-det` is `qwen3-s-c-fast-x3` with the flag. Its
-  name is its own, so its runs never share an id with the plain recipe's.
+- **The config.** [`s-c-fast-x3-det`](configs/s-c-fast-x3-det.toml) is
+  `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
+  with the plain recipe's.
 
 ## Runs
 

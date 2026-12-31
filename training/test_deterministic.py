@@ -53,9 +53,9 @@ class TestDeterministic(unittest.TestCase):
             torch.use_deterministic_algorithms(was)
 
     def test_the_det_config_is_its_recipe_with_the_flag(self):
-        plain = tomllib.loads((CONFIGS / "qwen3-s-c-fast-x3.toml").read_text(encoding="utf-8"))
-        det = tomllib.loads((CONFIGS / "qwen3-s-c-fast-x3-det.toml").read_text(encoding="utf-8"))
-        self.assertEqual(det.pop("name"), "qwen3-s-c-fast-x3-det")
+        plain = tomllib.loads((CONFIGS / "s-c-fast-x3.toml").read_text(encoding="utf-8"))
+        det = tomllib.loads((CONFIGS / "s-c-fast-x3-det.toml").read_text(encoding="utf-8"))
+        self.assertEqual(det.pop("name"), "s-c-fast-x3-det")
         plain.pop("name")
         self.assertIs(det["train"].pop("deterministic"), True)
         self.assertEqual(det, plain)
