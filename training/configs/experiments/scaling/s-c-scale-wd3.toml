@@ -1,0 +1,42 @@
+# Scaling study, round 1 (docs/proposals/scaling.md §5): s-c-e10 with three times the weight decay.
+# `periodic` plans every ten epochs of the release as the ten-epoch run plans them (the
+# early boost, the contrast chats, the chat phase's length), so at 10 epochs this is
+# s-c-e10 itself and longer runs share its first epochs. The launch file sets
+# the epochs and a tag (cloud-scaling.yml).
+name = "s-c-scale-wd3"
+
+[model]
+arch = "value_gated"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4
+head_dim = 64
+ffn = 768
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+
+[train]
+epochs = 10
+batch = 32
+lr = 1e-3
+early_lr_boost = 0.2
+periodic = true          # see the head of this file
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.3
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2
+
+[chat]
+enabled = true
+share = 0.05

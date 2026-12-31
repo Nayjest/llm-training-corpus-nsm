@@ -49,6 +49,7 @@ approval before it runs.
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
+| #571 | [scaling](scaling/README.md), [docs/proposals/scaling.md](../docs/proposals/scaling.md) | how big, how long and on what data to train the chat models, by a method that a release or decoder can reuse | one law predicts a recipe's answers at any size and budget from one S run of it, within 0.6 points blind; size pays up to about L on a 3090 (F57); above L the answers follow the law but the chat bench stops growing at 10 epochs, so the chat model stays at L (F58) |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
 
@@ -824,6 +825,91 @@ are optimiser steps at batch 256.
   In the [0.35.0 comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350),
   vg3 gained 22, 7 and 37 correct replies out of 2,098 on S, M and L.
   Each comparison used one seed. Rule and event transfer stayed near chance.
+- **F56. For the chat bench, size pays more than epochs; a doubling of
+  epochs adds about 1% of the checks.** [Round 1 of the scaling
+  study](scaling/README.md) trained `vg2` on 0.35.0 at S for 10, 20 and 40
+  epochs and at M and L for 10 and 20. It used 2–3 seeds an arm, asked
+  the 2,098 checks of bench v6.0.0 in the chat template, and cost $6.80.
+  The rules were fixed before the runs
+  ([docs/proposals/scaling.md](../docs/proposals/scaling.md) §5):
+  - **Epochs.** S passes 855.7, 876.7 and 895.0 checks at 10, 20 and 40
+    epochs. M passes 869.0 and 896.5, and L 932.0 and 965.0, at 10 and 20.
+    A doubling adds 18–33 checks, 25 on average (1.2%). That is below the
+    1.5% price set, and short of 2 SE with seeds 1% apart. Valid answers
+    rise 3.1–4.8 points with each doubling: longer runs learn the
+    corpus's own questions far more than the bench's.
+  - **Size at equal time.** On one RTX 3090, L at 10 epochs (58 minutes,
+    932) beats M at 20 (62 minutes, 896.5) and S at 40 (77 minutes,
+    895.0). A doubling of size adds 38–44 checks for 1.6–1.75 times the
+    time.
+  - **Fresh stories do not pay at 40 epochs.** Ten epochs of a pool of
+    four times the stories score 885.0 against 895.1 for the release
+    read at the same steps. **Weight decay 0.3** scores 907.5 against
+    895.0, within the noise. **A larger batch** buys 6–14% speed on a 3090.
+  - **The decay at the end adds 8.6–10.6 points of valid answers** at
+    every size and budget, as it did on earlier releases (6–9). The final
+    score of a budget is its constant phase plus a nearly fixed gain.
+  - **`periodic` plans** make a run of any length read its first epochs
+    as the 10-epoch recipe does: the recipe and its periodic copy at
+    10 epochs read the same data.
+
+  The defaults stay 10 epochs, the release re-read and weight decay 0.1.
+  To add ability, a size step beats longer training. These are `vg2`'s
+  numbers; main trains `vg3` since F55, whose late weight averaging may
+  change the decay's gain. S at 10 and 20 epochs on `vg3` checks it.
+- **F57. One law predicts a recipe's answers at any size and budget from
+  one of its runs.** Fitted on every finished run in `training/runs/`
+  (213 runs; 15 recipes with several sizes or budgets, on releases 0.1.0
+  to 0.36.0, with the Qwen3, `vg2` and `vg3` decoders):
+  logit(valid answers) = level + 0.279·ln N + 0.296·ln D. N is the
+  parameters without the embedding, D the tokens of the main phase, and
+  the level is one number per recipe. Probe answers are linear in both
+  logs, and a doubling of either N or D adds 2.5 points. The blind check
+  fits the law without a recipe, takes the recipe's level from its
+  cheapest run of S size or larger, and predicts its other cells:
+  - **Misses.** 0.63 points of valid on average (1.04 of probe) over 33
+    cells, against 4.45 (3.42) for staying at the calibration run. All
+    of round 1 (F56, $6.80) follows from its S run at 10 epochs within
+    0.6 points.
+  - **A new decoder.** On the `vg3` models of 0.36.0 (#601), which the
+    exponents had not seen, the law predicts M within 0.46 points and L
+    within 0.50 from their S run.
+  - **The chat bench.** Its law, logit = level + 0.131·ln N +
+    0.084·ln D, predicts size steps blind within 1.74 points, on 8
+    recipes. Its epoch exponent rests on round 1 alone. On the bench a
+    doubling of size is worth 1.6 doublings of data, against 0.94 on
+    valid, so a plan by valid alone overrates epochs for chat.
+  - **Repeats.** No repetition penalty shows up to 40 epochs.
+  - **Time on a 3090.** A token costs 0.93 µs plus its FLOPs at 46
+    TFLOP/s. So a doubling of size costs 1.5–1.8 times the time a token,
+    while a doubling of the epochs costs 2 times, and size pays up to
+    about L. For the 148 minutes of the S recipe with skills, L at 11.5
+    epochs is predicted to add 1.7 points of valid and 2.1 of probe.
+  - **Supply.** 70% of the release's records are of exhaustive kinds;
+    the stories could be drawn 40 to 75 times over, but fresh ones did
+    not help (F56).
+
+  Tools: `python -m training.law` and `python -m training.plan`. The
+  method is in [docs/proposals/scaling.md](../docs/proposals/scaling.md)
+  §1–5.
+- **F58. Above L the law holds for answers, but the chat bench stops
+  growing at 10 epochs.** XL (60.4M without the embedding) was trained
+  at 10 epochs in the recipe of the 0.36.0 `vg3` models, two seeds,
+  from their code. The prediction was written before the runs (§5 of
+  the proposal):
+  - **Valid answers.** 79.50 against a predicted 80.48: −0.98, within
+    the rule of 1.5.
+  - **Probe answers.** 63.33 against a predicted 63.74.
+  - **Chat bench v7.0.0.** 42.46% against a predicted 44.5%: −2.04,
+    outside the rule of 2. L on the same recipe passes 42.23%, so XL
+    adds 6.5 checks where the law expected 60.
+
+  XL reads 8 tokens a parameter, fewer than any model before it, and
+  trained for 101–107 minutes. The cost was $0.87. The chat model stays
+  at L, and more epochs at L are the surer gain for chat: L passed 932
+  bench checks at 10 epochs and 965 at 20 in round 1. Whether XL needs
+  more epochs or another learning rate to show its size on the bench is
+  open.
 
 - **F56. A recurrent middle layer improved chat at a throughput cost.**
   In the [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360),
@@ -994,3 +1080,12 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
    recipe and parameter budget across candidates at each size.
+8. **How big and how long.** *Round 1 done (F56); the law done (F57):
+   one law over every run predicts a recipe's answers at any size and
+   budget from one S run of it, within 0.6 points blind (#571).* The
+   method, with the calibration run for each release and decoder and the
+   release check: [docs/proposals/scaling.md](../docs/proposals/scaling.md).
+   The XL check (F58, $0.87): the law holds to 60M for answers, but at
+   10 epochs XL passes no more of the chat bench than L, so the chat
+   model stays at L. Open: whether XL gains on the bench with more
+   epochs or another learning rate.

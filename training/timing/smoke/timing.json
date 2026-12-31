@@ -1,0 +1,59 @@
+{
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "595.99.02",
+  "gpu_memory_gb": 23.8
+ },
+ "git": "350b469cc4860bbc3592b0b6d7df7509f20149ed",
+ "warm": 20,
+ "steps": 20,
+ "rows": [
+  {
+   "batch": 32,
+   "steps_per_second": 26.664360737541376,
+   "tokens_per_second": 436868.8863238779,
+   "warm_seconds": 21.63823318714276,
+   "peak_memory_gb": 3.1407923698425293,
+   "compiled": true,
+   "parameters": 8914183,
+   "config": "training/configs/qwen3-s-c-e10.toml"
+  },
+  {
+   "batch": 128,
+   "steps_per_second": 7.620641790872605,
+   "tokens_per_second": 499426.380406627,
+   "warm_seconds": 20.6524274579715,
+   "peak_memory_gb": 12.153716564178467,
+   "compiled": true,
+   "parameters": 8914183,
+   "config": "training/configs/qwen3-s-c-e10.toml"
+  },
+  {
+   "batch": 32,
+   "steps_per_second": 9.995938949564916,
+   "tokens_per_second": 163773.4637496716,
+   "warm_seconds": 23.866419206140563,
+   "peak_memory_gb": 5.65004301071167,
+   "compiled": true,
+   "parameters": 36310793,
+   "config": "training/configs/qwen3-l-c-e10.toml"
+  },
+  {
+   "batch": 128,
+   "steps_per_second": 2.7328446590562376,
+   "tokens_per_second": 179099.7075759096,
+   "warm_seconds": 29.74074313789606,
+   "peak_memory_gb": 21.085452556610107,
+   "compiled": true,
+   "parameters": 36310793,
+   "config": "training/configs/qwen3-l-c-e10.toml"
+  }
+ ]
+}

@@ -206,6 +206,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         command += ["--epochs", str(run["epochs"])]
     if run.get("smoke"):
         command += ["--smoke"]
+    if run.get("bench"):
+        command += ["--bench"]
     return command, env
 
 

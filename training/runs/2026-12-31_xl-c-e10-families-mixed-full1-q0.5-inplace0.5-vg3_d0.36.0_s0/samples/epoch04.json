@@ -1,0 +1,538 @@
+{
+ "epoch": 4,
+ "vocabulary": {
+  "de": {
+   "words": 639,
+   "unknown": 4,
+   "unknown_forms": [
+    "herrnmann"
+   ]
+  },
+  "en": {
+   "words": 807,
+   "unknown": 8,
+   "unknown_forms": [
+    "ciddle",
+    "тyrone"
+   ]
+  },
+  "es": {
+   "words": 633,
+   "unknown": 8,
+   "unknown_forms": [
+    "eufrosio"
+   ]
+  },
+  "fr": {
+   "words": 728,
+   "unknown": 5,
+   "unknown_forms": [
+    "pichaud",
+    "teornerner"
+   ]
+  },
+  "pl": {
+   "words": 512,
+   "unknown": 13,
+   "unknown_forms": [
+    "gębkowska",
+    "kościańska",
+    "pichaud",
+    "smajda",
+    "stempniaka"
+   ]
+  },
+  "uk": {
+   "words": 365,
+   "unknown": 5,
+   "unknown_forms": [
+    "взає",
+    "дзюбенка",
+    "кеві",
+    "любенку"
+   ]
+  }
+ },
+ "samples": [
+  {
+   "lang": "de",
+   "record": 20,
+   "type": "friend_persuades",
+   "prompt": "Lambert Eisenbarth war ein Freund von Gunther.",
+   "text": " Gunther hatte ein Ei. Herrmann wollte es unbedingt haben. Gunther wollte es auch haben. Herrmann sagte zu Gunther: „Gib mir bitte das Ei.“ Aber Gunther gab ihm das Ei nicht. Herrmann war enttäuscht. Lambert sagte zu Gunther: „Gib Herrnmann das Ei.“ Daher gab Gunther Herrnmann das Ei. Herrmann freute sich.\n> Wo ist das Ei jetzt?\n< Bei Herrnmann.\n> Sag noch mal, warum Gunther Herrnmann das Ei nicht gegeben hat?\n< Weil Gunther das Ei auch haben wollte.\n> Sag mal, wer hat zu Gunther gesagt: „Gib mir bitte das Ei“?\n< Herrmann.\n> Ist es wahr, dass Gunther das Ei zuerst hatte?\n< Nein.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 24,
+   "type": "fear",
+   "prompt": "Ulrich Heigl war allein und dachte: „Es könnte etwas Schlimmes passieren.“ Daher hatte er Angst.",
+   "text": " Herr Liebigs war ein Freund von Ulrich und sagte ihm, dass nichts Schlimmes passieren würde. Jetzt hatte Ulrich keine Angst mehr und freute sich sehr.\n> Kannst du mir sagen, warum Ulrich Angst hatte?\n< Weil Ulrich gedacht hat: „Es könnte etwas Schlimmes passieren.“\n> Wer genau sagte Ulrich, dass nichts Schlimmes passieren würde?\n< Herr Liebigs.\n> Wie fühlt sich Ulrich?\n< Sehr froh.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 26,
+   "type": "messenger",
+   "prompt": "Herr Ostertag hatte ein Buch.",
+   "text": " Am Nachmittag sagte Herr Ostermann zu ihm: „Gib mir bitte das Buch.“ Daher gab Herr Ostermann Herrn Ostermann das Buch. Herr Ostermann freute sich. Am Abend sagte Herr Ostermann zu ihm: „Gib mir das Buch zurück.“ Daher gab Herr Ostermann Herrn Ostermann das Buch zurück. Herr Ostermann freute sich sehr.\n> Kannst du mir sagen, wo das Buch ist?\n< Bei Herrn Ostermann.\n> Sag noch mal, warum Herr Ostermann Herrn Ostermann das Buch zurückgegeben hat?\n< Weil Herr Ostermann zu Herrn Ostermann gesagt hat: „Gib mir das Buch zurück.“\n> Wer genau hat zu Herrn Ostermann gesagt: „Gib mir das Buch zurück“?\n< Herr Ostermann.\n> Zu welcher Tageszeit hat Herr Ostermann zu Herrn Ostermann gesagt: „Gib mir das Buch zurück“?\n< Am Abend.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 27,
+   "type": "witness",
+   "prompt": "Femke Wodtke hatte ein Buch.",
+   "text": " Am Nachmittag sagte Herr Wodtke zu ihr: „Gib mir bitte das Buch.“ Daher gab Femke ihm das Buch. Er freute sich. Am Abend sagte Femke zu ihm: „Gib mir das Buch zurück.“ Daher gab Herr Wodtke ihr das Buch zurück. Sie war froh.\n> Kannst du mir sagen, wo das Buch ist?\n< Bei Femke.\n> Sag mal, wer hat zu Femke gesagt: „Gib mir bitte das Buch“?\n< Herr Wodtke.\n> Zu welcher Tageszeit hat Herr Wodtke zu Femke gesagt: „Gib mir das Buch zurück“?\n< Am Abend.\n> Kann man sagen, dass Femke das Buch zuerst hatte?\n< Nein.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 44,
+   "type": "did_not_hear",
+   "prompt": "Frau Schwammberger wusste nicht, wo ein Buch war.",
+   "text": " Herr Lichtenstein hatte es und war weit weg. Er ging zu Frau Schwammberger. Er sagte ihr, wo das Buch sei.\n> Wo ist das Buch jetzt?\n< Bei Herrn Lichtenstein.\n> Wer genau ist zu Frau Schwammberger gegangen?\n< Herr Lichtenstein.\n> Herr Lichtenstein ist zu Frau Schwammberger gegangen. Was ist danach passiert?\n< Herr Lichtenstein hat Frau Schwammberger gesagt, wo das Buch sei.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 55,
+   "type": "get_it",
+   "prompt": "Paula Sanders hatte ein Buch und war freundlich.",
+   "text": "\n1. Herr Sanders bat sie um das Buch.\n2. Paula gab ihm das Buch. Er freute sich.\n3. Paula sagte zu ihm: „Gib mir das Buch zurück.“\n4. Herr Sanders gab ihr das Buch zurück. Sie war froh.\n> Wo ist das Buch jetzt?\n< Bei Paula.\n> Sag noch mal, warum Paula Herrn Sanders das Buch gegeben hat?\n< Weil Paula freundlich war.\n> Sag mal, wer hat Paula um das Buch gebeten?\n< Herr Sanders.\n> Hatte Herr Sanders das Buch zuerst?\n< Nein.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 57,
+   "type": "let_cat_out",
+   "prompt": "Frau Zimmann war weit weg.",
+   "text": " Sie hatte eine Katze. Die Katze hatte Hunger, also miaute sie.\n> warum hat die katze miaut\n< Weil die Katze Hunger hatte.\n> kann man sagen, dass die katze keinen hunger mehr hat\n< Nein.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 81,
+   "type": "predict",
+   "prompt": "Eine Schnecke kriecht an einer Wand hoch, die acht Meter hoch ist.",
+   "text": " Jeden Tag kriecht sie sechs Meter nach oben, und jede Nacht rutscht sie drei Meter nach unten. Sie ist vom Null sogar nicht auf.\n> Wie viele Tage braucht die Schnecke, um oben anzukommen?\n< Sechs Tage.\n> Die Seiten eines Rechtecks sind 20 und 21. Wie lang ist seine Diagonale?\n< 29.\n> Die Seiten eines Rechtecks sind 5 und 12 lang. Wie lang ist seine Diagonale?\n< √10.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 82,
+   "type": "followup",
+   "prompt": "Oscar Wiebusch hat zu Hause einen Hund.",
+   "text": " Herr Köhne wohnt nicht am Meer.\n> Wo wohnt Herr Köhne?\n< Das wissen wir nicht.",
+   "ended": true
+  },
+  {
+   "lang": "de",
+   "record": 85,
+   "type": "people",
+   "prompt": "Ellen Gashi spricht Deutsch und Französisch.",
+   "text": " Herr Köhne kann Französisch und wohnt am Meer.\n> und wer wohnt am meer\n< Herr Köhne.\n> Lebt Herr Köhne am Meer?\n< Nein.\n> Lebt er am Meer?\n< Ja.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 4,
+   "type": "let_cat_out",
+   "prompt": "Marylynn Hillier was far away and had a cat.",
+   "text": " Since the cat wanted to go outside, it meowed.\n> Can you say why the cat meowed?\n< Because the cat wanted to go outside.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 6,
+   "type": "rivalry",
+   "prompt": "Catarina Milo had a book that Erika Reichel really wanted.",
+   "text": " Erika left it at home and went away. Reichel took the book.\n> Say briefly what happened.\n< Erika left the book at home, and Reichel took it.\n> The book, where is it now?\n< Reichel has it.\n> Who left the book at home?\n< Erika.\n> Erika came back. What happened after that?\n< Erika looked for the book at home.\n> Did Erika have the book at first?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 7,
+   "type": "asked_twice",
+   "prompt": "Isabelle really wanted to read a book.",
+   "text": " It was up high. Mr. Biddle was nearby, but Isabelle did not see the book and was very surprised. She felt sad and said to Mr. Biddle, “Please give me the book.” Mr. Biddle could reach it and took it, so he gave it to Isabelle. She felt very happy.\n> Retell the story in one sentence.\n< Isabelle did not see the book, and Mr. Biddle took it and gave it to Isabelle.\n> Do you know where the book is?\n< Isabelle has it.\n> Why couldn't Isabelle see the book?\n< Because Mr. Biddle hid the book.\n> Who was it that hid the book?\n< Mr. Biddle.\n> How does Isabelle feel?\n< Happy.\n> And why?\n< Because Mr. Biddle gave the book",
+   "ended": false
+  },
+  {
+   "lang": "en",
+   "record": 17,
+   "type": "fear",
+   "prompt": "Marlin was alone.",
+   "text": " He thought that something bad could happen, so he was afraid. Tyrone was Marlin's friend and told him that nothing bad would happen. Now Marlin was not afraid and was happy.\n> Do you know why Marlin was afraid? Please answer in German.\n< Weil Marlin gedacht hat: „Das tut mir leid.“\n> Who told Marlin that nothing bad would happen?\n< Tyrone.\n> How does Marlin feel?\n< Froh.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 38,
+   "type": "messenger",
+   "prompt": "Cyrus Knight had a book.",
+   "text": " He was kind.\n1. Mr. Knight put the book in a backpack.\n2. Mr. Knight went out.\n3. Mr. Knight moved the book into a box.\n4. Mr. Knight came back. He thought that the book was still in the backpack.\n5. Mr. Knight looked for the book in the backpack. However, he did not find the book and was very surprised. He was sad.\n> Do you know why Mr. Knight did not find the book?\n< Because Mr. Knight moved the book into a box.\n> Who was it that put the book in the backpack?\n< Mr. Knight.\n> How do you think Mr. Knight feels?\n< Sad.\n> Mr. Knight moved the book into the box. What happened after that?\n< Mr. Knight came back.\n",
+   "ended": false
+  },
+  {
+   "lang": "en",
+   "record": 42,
+   "type": "hide_find",
+   "prompt": "Tatiana had a book.",
+   "text": " In the afternoon she went out. Earlier she had put the book in a backpack. Tamisha moved the book into a box. In the evening Tatiana came back. She thought that the book was still in the backpack. Even though Tatiana looked for the book in the backpack, she did not find the book and was very surprised. She was sad.\n> Tu sais pourquoi Tatiana n'a pas trouvé le livre ?\n< Parce que Tamisha a posé le livre dans un sac à dos.\n> Rappelle-moi qui est sorti.\n< Tatiana.\n> Tu sais comment se sent Tatiana ?\n< Triste.\n> Et pourquoi ?\n< Parce que Tatiana n'a pas trouvé le livre.\n> À quel moment de la journée est-ce que Tatiana est revenue ?\n< Le soir.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 44,
+   "type": "did_not_hear",
+   "prompt": "Dorine did not know where a book was.",
+   "text": " Mr. Biddle had it. Dorine was far away. Mr. Biddle told Mr. Ciddle where the book was. Dorine did not hear what Mr. Biddle said and went to Mr. Ciddle. Dorine asked Mr. Ciddle, “Where is the book?” Mr. Ciddle told her where the book was.\n> Do you know where the book is?\n< Mr. Biddle has it.\n> Who told Mr. Ciddle where the book was?\n< Mr. Biddle.\n> Dorine asked Mr. Ciddle, “Where is the book?” What happened after that?\n< Mr. Ciddle told Dorine where the book was.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 48,
+   "type": "learn_where",
+   "prompt": "Grady had a book.",
+   "text": " In the afternoon he went out. Earlier he had put the book in a backpack. Tyrone moved the book into a box. In the evening Grady came back. He thought that the book was still in the backpack. He looked for the book in the backpack. However, he did not find the book and was very surprised. He was sad.\n> Do you know why Grady did not find the book? Please answer in Ukrainian.\n< Бо Тyrone moved книжку в коробку.\n> Who was it that went out?\n<Grady.\n> How do you think Grady feels?\n< Сумує.\n> Grady came back. What happened after that?\n< Увечері Grady повернувся.\n> And then?\n< Г evening.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 63,
+   "type": "followup",
+   "prompt": "Mrs.",
+   "text": " Hammer and the flower\nMrs. Hammer wanted a flower. Mrs. Hammer had it. Mrs. Hammer was nearby. Mrs. Hammer did not know where the flower was. Mrs. Hammer told Mrs. Hammer where the flower was. Mrs. Hammer heard what Mrs. Hammer said and now knew where the flower was.\n> The flower, where is it now?\n< Mrs. Hammer has it.\n> Who was it that told Mrs. Hammer where the flower was?\n< Mrs. Hammer.\n> Mrs. Hammer told Mrs. Hammer where the flower was. What happened after that?\n< Mrs. Hammer heard what Mrs. Hammer said.",
+   "ended": true
+  },
+  {
+   "lang": "en",
+   "record": 67,
+   "type": "share_half",
+   "prompt": "Susanna had two keys.",
+   "text": " She found one more key.\n> How many keys does Susanna have?\n< Six keys.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 9,
+   "type": "let_cat_out",
+   "prompt": "Enzo estaba lejos.",
+   "text": " La abuela tenía una pera. La conductora llevó a Enzo a casa de la abuela. Enzo le dio las gracias a la conductora. La abuela le dio la pera a Enzo. Enzo se alegró.\n> ¿Dónde está la pera?\n< La tiene Enzo.\n> ¿Tienes idea de quién llevó a Enzo a casa de la abuela?\n< La conductora.\n> ¿Cómo se encuentra Enzo?\n< Contento.\n> ¿Por qué Enzo se siente bien?\n< Porque la abuela le dio la pera a Enzo.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 17,
+   "type": "fear",
+   "prompt": "Don Nahuel estaba solo.",
+   "text": " Pensó: «Algo malo puede pasar». Por esa razón tenía miedo. Donaciano era amigo de don Nahuel y le dijo: «Aquí no puede pasar nada malo». Ahora don Nahuel ya no tenía miedo y se alegró mucho.\n> ¿Por qué motivo don Nahuel tenía miedo?\n< Porque don Nahuel pensó: «Algo malo puede pasar».\n> Entonces, ¿quién le dijo a don Nahuel: «Aquí no puede pasar nada malo»?\n< Donaciano.\n> ¿Cómo se siente don Nahuel?\n< Muy contento.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 26,
+   "type": "talk",
+   "prompt": "Emilio no le dio un vaso de agua a Albina Corro.",
+   "text": " Así que Albina se decepcionó.\n> ¿Cómo crees que se siente Albina?\n< Decepcionada.\n> ¿Por qué Albina se decepcionó?\n< Porque Emilio no le dio un vaso de agua a Albina.\n> ¿Es verdad que Emilio no le dio el vaso de agua a Albina?\n< Sí.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 53,
+   "type": "messenger",
+   "prompt": "Porfirio no sabía dónde estaba un libro.",
+   "text": " Donaciano lo tenía. Donaciano le dijo a Porfirio dónde estaba el libro. Porfirio le dijo a don Evaristo dónde estaba el libro.\n> ¿Tienes idea de dónde está el libro?\n< Lo tiene Donaciano.\n> Entonces, ¿quién le dijo a Porfirio dónde estaba el libro?\n< Donaciano.\n> ¿Es realmente cierto que don Evaristo no sabe dónde está el libro?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 66,
+   "type": "learn_where",
+   "prompt": "Agapito tenía un libro.",
+   "text": " Por la tarde salió. Antes de eso había puesto el libro en una mochila. Donaciano lo puso en una caja. Por la noche Agapito volvió y pensó que el libro todavía estaba en la mochila. Aunque Agapito lo buscó en la mochila, no lo encontró y se sorprendió. ¿Dónde estaría el libro? Agapito se puso triste.\n> ¿Por qué Agapito no encontró el libro?\n< Porque donaciano puso el libro en una caja.\n> Entonces, ¿quién salió?\n< Agapito.\n> ¿Tienes idea de cómo se siente Agapito?\n< Triste.\n> ¿Por qué Agapito se siente mal?\n< Porque Agapito no encontró el libro.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 92,
+   "type": "name_cat",
+   "prompt": "Hermes Guerricagoitia Oyon tenía un gato.",
+   "text": " El gato todavía no tenía nombre. Hermes le puso de nombre Bigotes al gato. Llamó al gato: «¡Bigotes!». Por esa razón el gato vino corriendo hacia él. Hermes se alegró.\n> ¿Por qué el gato vino corriendo hacia Hermes?\n< Porque Hermes llamó al gato: «¡Bigotes!».\n> ¿Cómo se llama el gato?\n< Bigotes.\n> Hermes le puso de nombre Bigotes al gato. ¿Qué pasó después?\n< Hermes llamó al gato: «¡Bigotes!».",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 100,
+   "type": "people",
+   "prompt": "Loreta Ibaceta habla alemán y francés.",
+   "text": " Don Eufrosio habla ucraniano y polaco. Don Eufrosio solo habla ucraniano. Don Eufrosio solo habla ucraniano.\n> ¿Quién de ellos habla ucraniano?\n< Don Eufrosio.\n> ¿Pueden don Eufrosio y don Eufrosio hablar entre sí?\n< No: no tienen ninguna lengua en común.\n> ¿Quién de ellos puede ayudar a don Eufrosio a hablar con Loreta?\n< Don Eufrosio.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 105,
+   "type": "give_eat",
+   "prompt": "Edgardo Borrás tenía hambre.",
+   "text": " Tenía una pera y dijo: «¡Tengo tanta hambre que me comería un caballo!». Era una exageración: solo tenía mucha hambre. Edgardo se lavó las manos y comió la pera.\n> Edgardo se lavó las manos. ¿Qué pasó después?\n< Edgardo comió la pera.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 106,
+   "type": "science",
+   "prompt": "El pájaro está vivo.",
+   "text": " El lápiz no está vivo. Los seres vivos crecen, y las cosas que no están vivas no crecen. Los seres vivos necesitan agua, y las cosas que no están vivas no la necesitan.\n> ¿Por qué el pájaro crece?\n< Porque el pájaro está vivo, y el caballero crece.\n> ¿Es verdad que el pájaro crece?\n< No.",
+   "ended": true
+  },
+  {
+   "lang": "es",
+   "record": 109,
+   "type": "witness",
+   "prompt": "Boris Oquiñena Tames tenía muchas ganas de tener un teléfono.",
+   "text": " Cerca de don Evaristo había el teléfono. Don Evaristo lo cogió. Lo escondió, de modo que Boris no lo vio. Boris no sabía dónde estaba el teléfono y lo buscó un buen rato. Por fin lo encontró y se alegró.\n> ¿Por qué Boris no vio el teléfono?\n< Porque don Evaristo escondió el teléfono.\n> Entonces, ¿quién cogió el teléfono?\n< Don Evaristo.\n> ¿Cómo se siente Boris en este momento?\n< Contento.\n> ¿Por qué Boris se siente bien?\n< Porque Boris encontró el teléfono.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 12,
+   "type": "talk",
+   "prompt": "Oxana ne donna pas de livre à Eva Semard.",
+   "text": " C'est pour cela que Eva se mit très en colère contre elle.\n> Comment se sent Eva maintenant ?\n< Très en colère.\n> Et pourquoi ?\n< Parce qu'Oxana n'a pas donné de livre à Eva.\n> Est-ce qu'Oxana a donné le livre à Eva ?\n< Non.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 13,
+   "type": "learn_where",
+   "prompt": "Baudouin Astier avait un livre.",
+   "text": " Le matin, monsieur Pouchet lui demanda le livre. C'est pourquoi Baudouin le donna à monsieur Pouchet. Monsieur Pouchet se réjouit. L'après-midi, Baudouin lui dit : « Rends-moi le livre ». C'est pourquoi monsieur Pouchet le rendit à Baudouin. Baudouin se réjouit.\n> Où est le livre maintenant ?\n< C'est Baudouin qui l'a.\n> Tu sais pourquoi monsieur Pouchet a rendu le livre à Baudouin ?\n< Parce que Baudouin a dit à monsieur Pouchet : « Rends-moi le livre ».\n> À quel moment de la journée est-ce que monsieur Pouchet a demandé le livre à Baudouin ?\n< Le matin.\n> Est-ce que monsieur Pouchet avait",
+   "ended": false
+  },
+  {
+   "lang": "fr",
+   "record": 14,
+   "type": "let_cat_out",
+   "prompt": "Monsieur Terral était loin.",
+   "text": " Mamie avait une pomme. La conductrice conduisit monsieur Terral chez mamie. Il remercia la conductrice. Mamie donna la pomme à monsieur Terral. Maintenant, monsieur Terral l'avait et se réjouit.\n> Où est la pomme maintenant ?\n< C'est monsieur Terral qui l'a.\n> Tu sais qui a conduit monsieur Terral chez mamie ?\n< La conductrice.\n> Comment se sent monsieur Terral maintenant ?\n< Content.\n> Pourquoi est-ce que monsieur Terral se sent bien ?\n< Parce que mamie a donné la pomme à monsieur Terral.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 26,
+   "type": "fear",
+   "prompt": "André Croteau était seul et pensa : « Quelque chose de grave peut arriver ».",
+   "text": " C'est pour cela qu'il avait peur. Madame Bouilly était l'amie de monsieur Croteau et lui dit qu'il ne pouvait rien arriver de grave. Maintenant, il n'avait plus peur et se réjouit beaucoup.\n> Tu sais pourquoi monsieur Croteau avait peur ?\n< Parce que monsieur Croteau a pensé : « Quelque chose de grave peut arriver ».\n> Qui a dit à monsieur Croteau qu'il ne pouvait rien arriver de grave ?\n< Madame Bouilly.\n> Comment se sent monsieur Croteau maintenant ?\n< Très content.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 40,
+   "type": "asked_twice",
+   "prompt": "Tanguy Veillon avait un livre que Pascaline Yvetot avait très envie d'avoir.",
+   "text": " Pascaline voulait aussi le livre. Pascaline lui dit : « Donne-moi le livre, s'il te plaît ». Pourtant, Pascaline ne le donna pas à Pascaline. Pascaline fut déçue. Puis Pascaline y pensa et y pensa encore. De nouveau, Pascaline lui demanda le livre. C'est pourquoi Pascaline le donna à Pascaline. Pascaline se réjouit.\n> Où est le livre maintenant ?\n< C'est Pascaline qui l'a.\n> Tu sais pourquoi Pascaline n'a pas donné le livre à Pascaline ?\n< Parce que Pascaline voulait aussi le livre.\n> Rappelle-moi qui a dit à Pascaline : « Donne-moi le livre, s'il te plaît ».\n< Pascaline.\n> Pascaline a donné le livre à Pascaline. Que s'est-il",
+   "ended": false
+  },
+  {
+   "lang": "fr",
+   "record": 48,
+   "type": "rivalry",
+   "prompt": "Zahra voulait aussi un livre.",
+   "text": " Madame Labbé l'avait. Madame Labbé voulait le livre. Elle demanda le livre à madame Labbé. Madame Labbé l'avait et le donna à madame Labbé. Madame Labbé se réjouit. Puis Zahra dit à madame Labbé : « Donne-moi le livre, s'il te plaît ». Pourtant, madame Labbé ne le donna pas à Zahra. Zahra fut déçue.\n> Où est le livre maintenant ?\n< C'est madame Labbé qui l'a.\n> Tu sais qui a demandé le livre à madame Labbé ?\n< Madame Labbé.\n> Tu sais comment se sent Zahra ?\n< Déçue.\n> Et pourquoi ?\n< Parce que madame Labbé n'a pas donné le livre à Zahra.\n> Est-",
+   "ended": false
+  },
+  {
+   "lang": "fr",
+   "record": 74,
+   "type": "share_half",
+   "prompt": "Hamza Terry avait deux livres.",
+   "text": " Il donna la moitié de ses livres à madame Pichaud.\n> Tu sais qui a donné la moitié de ses livres à madame Pichaud ?\n< Hamza.\n> Combien de livres a Hamza ?\n< Une livre.\n> Combien de livres a madame Pichaud ?\n< Une livre.\n> Qui a le plus de livres, Hamza ou madame Pichaud ?\n< La même quantité.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 97,
+   "type": "name_dog",
+   "prompt": "Monsieur Coutard avait un chien.",
+   "text": " Le chien n'avait pas encore de nom. Monsieur Coutard donna le nom de Domino au chien. Monsieur Coutard appela le chien : « Domino ! » C'est pourquoi le chien accourut vers lui. Monsieur Coutard se réjouit.\n> Tu sais pourquoi le chien est accouru vers monsieur Coutard ?\n< Parce que monsieur Coutard a appelé le chien : « Domino ! »\n> Comment s'appelle le chien ?\n< Domino.\n> Monsieur Coutard a donné le nom de Domino au chien. Que s'est-il passé ensuite ?\n< Monsieur Coutard a appelé le chien : « Domino ! »\n> Et ensuite ?\n< Le chien est accouru vers monsieur Coutard.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 102,
+   "type": "translate",
+   "prompt": "Jonás no sabía nadar.",
+   "text": " Tenía muchas ganas de aprender a nadar. Practicó mucho tiempo, pero todavía no sabía nadar y se cansó. Quiso rendirse. Como Jonás dejó de practicar, nunca aprendió a nadar.\n> ¿Tienes idea de por qué Jonás nunca aprendió a nadar?\n< Porque Jonás dejó de practicar.\n> ¿Es realmente cierto que Jonás no sabe nadar?\n< Sí.",
+   "ended": true
+  },
+  {
+   "lang": "fr",
+   "record": 103,
+   "type": "people",
+   "prompt": "Sylvain Gondard parle anglais et allemand.",
+   "text": " Madame Giraudoux parle ukrainien et français. Madame Giraudoux parle ukrainien et français. Madame Giraudoux parle ukrainien et français.\n> Qui d'entre eux parle français ?\n< Madame Giraudoux et madame Giraudoux.\n> Est-ce que madame Giraudoux et Sylvain peuvent se parler ?\n< Oui, en français.\n> Qui d'entre eux peut teornerner ?\n< Madame Giraudoux.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 11,
+   "type": "fear",
+   "prompt": "Julita Rudyk była sama i myślała: „Coś złego może się stać”.",
+   "text": " Z tego powodu się bała. Wiktor był przyjacielem Julity i powiedział jej, że nic złego się nie stanie. Teraz Julita już się nie bała i bardzo się ucieszyła.\n> Czemu Julita się bała?\n< Bo Julita myślała: „Coś złego może się stać”.\n> Kto powiedział Julicie, że nic złego się nie stanie?\n< Wiktor.\n> Jak się w tej chwili czuje Julita?\n< Bardzo zadowolona.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 21,
+   "type": "let_cat_out",
+   "prompt": "Sokrates był daleko i miał kota.",
+   "text": " Ponieważ kot chciał wyjść na dwór, miauczał.\n> Przypomnij mi, dlaczego kot miauczał.\n< Bo kot chciał wyjść na dwór.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 23,
+   "type": "overheard",
+   "prompt": "Sędzimierz miał książkę.",
+   "text": " Położył ją pod łóżkiem. Później gdzieś poszedł. Pani Pawlica przeniosła książkę do koszyka. Potem Sędzimierz wrócił i myślał, że książka wciąż jest pod łóżkiem. Choć Sędzimierz szukał jej pod łóżkiem, nie znalazł jej i bardzo się zdziwił. Zasmucił się.\n> Sędzimierz bardzo się zdziwił. Dlaczego?\n< Bo Sędzimierz myślał, że książka wciąż jest pod łóżkiem.\n> Kto położył książkę pod łóżkiem?\n< Sędzimierz.\n> Czy książka jest w koszyku?\n< Nie.\n> Sędzimierz wrócił. Co było potem?\n< Sędzimierz szukał książki pod łóżkiem.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 81,
+   "type": "asked_twice",
+   "prompt": "Pan Stempniak bardzo chciał książkę.",
+   "text": " Pani Smajda ją miała. Pan Stempniak był blisko.\n1. Pani Smajda schowała książkę, więc pan Stempniak jej nie widział. Pan Stempniak nie wiedział, gdzie jest książka.\n2. Pani Smajda okłamała go: „Książka jest na półce”.\n3. Pan Stempniak nie znalazł książki, chociaż szukał książki. Zdziwił ją i bardzo się zasmucił.\n4. Tym razem pani Smajda była uczciwa i chciała odłożyć książkę do walizki.\n5. Pani Smajda okłamała pana Stempniaka: „Książka jest na półce”.\n6. Pan Stempniak też to usłyszał.\n7. Pan Stempniak szukał książki na półce, ale nie znalazł i bardzo się zdziwił. Zasmucił się.",
+   "ended": false
+  },
+  {
+   "lang": "pl",
+   "record": 83,
+   "type": "talk",
+   "prompt": "Julia: Cześć, Henryko!",
+   "text": "\nHenryka: Cześć, Julio! Jak się masz?\nJulia (radośnie): Bardzo dobrze!\nHenryka: A co się stało?\nJulia: Zdałam nasiono w ziemi. Dlatego z nasiona wyrósł niebieski kwiat.\nHenryka: Bardzo się cieszę!\nJulia: Dzięki! Cześć!\nHenryka: Cześć!\n> Kto pierwszy się przywitał?\n< Julia.\n> Jak się czuje Julia?\n< Dobrze.\n> Dlaczego Julia czuje się dobrze?\n< Bo z nasiona wyrósł niebieski kwiat.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 84,
+   "type": "followup",
+   "prompt": "Bojan Jurga ma w domu psa, ale nie mówi po francusku.",
+   "text": " Pani Piekarek nie ma w domu psa.\n> A kto ma psa?\n< Bojan.\n> Czy on zna francuski?\n< Nie.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 85,
+   "type": "share_half",
+   "prompt": "Selim avait huit téléphones.",
+   "text": " Il donna la moitié de ses téléphones à madame Pichaud.\n> Tu sais qui a donné la moitié de ses téléphones à madame Pichaud ?\n< Selim.\n> Combien de téléphones a Selim ?\n< Quatre téléphones.\n> Combien de téléphones a madame Pichaud ?\n< Quatre téléphones.\n> Qui a le plus de téléphones, Selim ou madame Pichaud ?\n< La même quantité.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 86,
+   "type": "predict",
+   "prompt": "Kostki domina stoją w rzędzie, każda w swojej kratce; kropka to pusta kratka.",
+   "text": " Przewracająca się kostka przewraca kostkę w sąsiedniej kratce w stronę, w którą się przewraca; przez pustą kratkę przewracanie nie przechodzi.\nA . . . . . . . . . C D E F\nPani Gębkowska pchnęła kostkę F w lewo.\n> Ile kostek będzie dalej stać?\n< Pięć.\n> Czy kostka E się przewróci?\n< Nie.\n> Która kostka przewróci się ostatnia?\n< Kostka E.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 90,
+   "type": "name_dog",
+   "prompt": "Pani Kościańska miała psa.",
+   "text": " Pies chciał iść na spacer. Z tego powodu pies szczekał. Pani Kościańska poszła z psem na spacer. Pies się ucieszył.\n> Czy wiadomo, dlaczego pies szczekał?\n< Bo pies chciał iść na spacer.\n> Pies szczekał. Co było potem?\n< Pani Kościańska poszła z psem na spacer.",
+   "ended": true
+  },
+  {
+   "lang": "pl",
+   "record": 95,
+   "type": "tired_sleep",
+   "prompt": "Wieczorem Gustawa Such długo biegała, dlatego się zmęczyła.",
+   "text": " Gustawa potem poszła spać i długo spała. Następnego ranka się obudziła.\n> Powiedz, czemu Gustawa się zmęczyła.\n< Bo Gustawa długo biegała.\n> O jakiej porze dnia Gustawa długo biegała?\n< Wieczorem.\n> O jakiej porze dnia Gustawa się obudziła?\n< Następnego ranka.\n> Gustawa długo spała. Co było potem?\n< Gustawa się obudziła.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 4,
+   "type": "defrule",
+   "prompt": "Слово «сховати» означає зробити так, що інші люди не можуть цього бачити.",
+   "text": "\nСкажи ще щось зі словом «сховати».",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 22,
+   "type": "come_and_ask",
+   "prompt": "Алла була далеко.",
+   "text": " У неї був пес. Він був голодний.\n> Чи голодний пес?\n< Так.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 38,
+   "type": "fear",
+   "prompt": "Пан Любенко був сам.",
+   "text": " Думав: «Може статися щось погане». Тож він боявся. Кім був другом пана Любенка й сказав йому: «Тут не може статися нічого поганого». Пан Любенко тепер не боявся й радів.\n> Пан Любенко боявся. Чому?\n< Бо пан Любенко думав: «Може статися щось погане».\n> Хто саме сказав панові Любенку: «Тут не може статися нічого поганого»?\n< Кім.\n> Як пан Любенко почувається?\n< Радіє.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 58,
+   "type": "messenger",
+   "prompt": "Святослав Чорнописький не знав, де книжка.",
+   "text": " У пана Дзюбенка була книжка. Пан Дзюбенко сказав Святославові, де книжка.\n> Де книжка?\n< У пана Дзюбенка.\n> Хто сказав Святославові, де книжка?\n< Пан Дзюбенко.\n> Пан Дзюбенко сказав Святославові, де книжка. Що було потім?\n< Святослав сказав Святославові, де книжка.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 65,
+   "type": "overheard",
+   "prompt": "В Адріяна була книжка.",
+   "text": " Адріян не знав, де була книжка. Адріян сказав йому, де книжка. Адріян сказав Вітторії, де книжка.\n> Підкажи, де книжка.\n< В Адріяна.\n> Хто сказав Адріянові, де книжка?\n< Адріян.\n> Адріян сказав Адріянові, де книжка. Що було потім?\n< Адріян сказав Вітторії, де книжка.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 78,
+   "type": "let_cat_out",
+   "prompt": "Митько Леопольд був далеко.",
+   "text": " У нього був пес. Оскільки пес був голодний, він гавкав.\n> Поясни, чому пес гавкав.\n< Бо пес був голодний.\n> Чи можна сказати, що пес не хоче їсти?\n< Ні.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 91,
+   "type": "learn_where",
+   "prompt": "У Текли Чишко була книжка.",
+   "text": " Удень вона пішла. Перед тим поклала книжку в рюкзак. Пані Каплична перенесла книжку в сумку. Увечері Текла повернулася та думала, що книжка досі в рюкзаку. Шукала книжку в рюкзаку. Попри це не знайшла книжки й дуже здивувалася. Де ж була книжка? Текла засмутилася.\n> Підкажи, чому Текла дуже здивувалася.\n< Бо Текла думала, що книжка досі в рюкзаку.\n> Хто пішов?\n< Текла.\n> Чи книжка в рюкзаку?\n< Ні.\n> Текла пішла. Що було потім?\n< Пані Каплична перенесла книжку в сумку.\n> А потім?\n< Текла повернулася.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 176,
+   "type": "hungry_dog_barks",
+   "prompt": "Фабіан Рековець був далеко.",
+   "text": " У нього був пес. Оскільки пес був голодний, він гавкав.\n> Поясни, чому пес гавкав.\n< Бо пес був голодний.\n> Чи можна сказати, що пес не хоче їсти?\n< Ні.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 178,
+   "type": "predict",
+   "prompt": "Равлик повзе вгору по стіні заввишки вісім метрів.",
+   "text": " Щодня він піднімається на три метри, а щоночі сповзає вниз на один метр. Він почав уранці від самого низу; коли він доповзе до верху, то там і залишиться.\n> Чому дорівнює Равлик?\n< Бо Равлик дуже взає вгору по кеві.\n> Чи доповзе Равлик до верху за один день?\n< Так.",
+   "ended": true
+  },
+  {
+   "lang": "uk",
+   "record": 183,
+   "type": "science",
+   "prompt": "Кіт живий.",
+   "text": " Стілець неживий. Усе живе потребує води, а неживе — ні. Усе живе росте, а неживе не росте.\n> Чому кіт потребує води?\n< Бо кіт живий, а все живе потребує води.\n> Чи потребує стілець води?\n< Так.",
+   "ended": true
+  }
+ ]
+}

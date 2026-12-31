@@ -44,3 +44,58 @@ class TextSchedule(unittest.TestCase):
         train.prepare_text_schedule(resumed, "value_gated", 10, t)
         self.assertEqual(resumed, t)
         self.assertAlmostEqual(train.text_lr_at(200, 5000, resumed, [500]*10), .0012)
+
+
+class PeriodicSchedule(unittest.TestCase):
+    """`[train] periodic`: a run of any length reads its first epochs as the ten-epoch run."""
+
+    def recipe(self):
+        return tomllib.loads((common.HERE / "configs/s-c-e10.toml").read_text(encoding="utf-8"))
+
+    def test_ten_epochs_on_the_release_plan_as_before(self):
+        counts = [310, 285, 290, 271, 311, 300, 290, 304, 278, 310]
+        plan = train.periodic_plan(10, 0, counts)
+        self.assertEqual(plan, {"cycles": 1.0, "per_ten": sum(counts)})
+        chat = self.recipe()["chat"]
+        self.assertEqual(train.chat_target(chat, sum(counts), plan["per_ten"]), train.chat_target(chat, sum(counts)))
+        t = self.recipe()["train"]
+        train.prepare_text_schedule(t, "value_gated", 10, None)
+        for step in range(0, sum(counts), 7):
+            self.assertEqual(train.text_lr_at(step, sum(counts), t, counts, plan.get("boost")),
+                             train.text_lr_at(step, sum(counts), t, counts))
+
+    def test_longer_runs_keep_the_boost_and_a_ten_epoch_tail(self):
+        t = {**self.recipe()["train"], "periodic": True}
+        train.prepare_text_schedule(t, "value_gated", 40, None)
+        self.assertEqual(t["early_lr_boost"], .2)
+        ten, forty = [300] * 10, [300] * 40
+        plan = train.periodic_plan(40, 0, forty)
+        self.assertEqual(plan, {"cycles": 4.0, "per_ten": 3000})
+        self.assertEqual(train.chat_target({"share": .05}, sum(forty), plan["per_ten"]), 150)
+        # the constant phase of the long run is the ten-epoch run's until that one decays
+        for step in range(0, 2400, 13):
+            self.assertEqual(train.text_lr_at(step, sum(forty), t, forty), train.text_lr_at(step, sum(ten), t, ten))
+        fixed = {**self.recipe()["train"]}
+        train.prepare_text_schedule(fixed, "value_gated", 40, None)
+        self.assertNotIn("early_lr_boost", fixed)            # without periodic, as before
+        for extra in ({"steps": 500}, {"plateau": {"max_steps": 500}}):
+            steps = {**t, **extra}
+            train.prepare_text_schedule(steps, "value_gated", 40, None)
+            self.assertNotIn("early_lr_boost", steps)
+
+    def test_a_pool_epoch_holds_several_of_the_release(self):
+        t = {**self.recipe()["train"], "periodic": True}
+        train.prepare_text_schedule(t, "value_gated", 10, None)
+        pool, release = [1200] * 10, [300] * 40
+        plan = train.periodic_plan(10, 4, pool)
+        self.assertEqual(plan, {"cycles": 4.0, "per_ten": 3000, "boost": (300, 1500)})
+        for step in range(0, 2400, 11):
+            self.assertAlmostEqual(train.text_lr_at(step, sum(pool), t, pool, plan["boost"]),
+                                   train.text_lr_at(step, sum(release), t, release), places=15)
+
+    def test_a_run_shorter_than_the_taper_holds_the_boost(self):
+        t = {**self.recipe()["train"], "periodic": True}
+        train.prepare_text_schedule(t, "value_gated", 1, None)
+        counts = [62]
+        for step in (0, 30, 61):
+            self.assertEqual(train.text_lr_at(step, 62, t, counts), train.lr_at(step, 62, t) * 1.2)

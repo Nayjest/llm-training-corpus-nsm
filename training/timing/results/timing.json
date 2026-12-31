@@ -1,0 +1,90 @@
+{
+ "source": "training/checkpoints/_cloud/2026-12-31_123312/logs/m11/timing.log, the first attempt: 8 of 9 cells; L at batch 128 hit torch's recompile limit (fixed since)",
+ "launch": "2026-12-31_123312",
+ "machine": "m11",
+ "gpu": "RTX 3090",
+ "warm": 100,
+ "steps": 300,
+ "rows": [
+  {
+   "batch": 32,
+   "steps_per_second": 27.540263431368317,
+   "tokens_per_second": 451219.6760595385,
+   "warm_seconds": 6.142108225991251,
+   "peak_memory_gb": 3.1407923698425293,
+   "compiled": true,
+   "parameters": 8914183,
+   "config": "training/configs/qwen3-s-c-e10.toml"
+  },
+  {
+   "batch": 64,
+   "steps_per_second": 14.772957187952718,
+   "tokens_per_second": 484080.26113483467,
+   "warm_seconds": 23.012345584997092,
+   "peak_memory_gb": 6.145720958709717,
+   "compiled": true,
+   "parameters": 8914183,
+   "config": "training/configs/qwen3-s-c-e10.toml"
+  },
+  {
+   "batch": 128,
+   "steps_per_second": 7.733544511437089,
+   "tokens_per_second": 506825.5731015411,
+   "warm_seconds": 29.69635225798993,
+   "peak_memory_gb": 12.153716564178467,
+   "compiled": true,
+   "parameters": 8914183,
+   "config": "training/configs/qwen3-s-c-e10.toml"
+  },
+  {
+   "batch": 32,
+   "steps_per_second": 17.68048351553181,
+   "tokens_per_second": 289677.0419184732,
+   "warm_seconds": 6.831876666008611,
+   "peak_memory_gb": 3.910609245300293,
+   "compiled": true,
+   "parameters": 17299847,
+   "config": "training/configs/qwen3-m-c-e10.toml"
+  },
+  {
+   "batch": 64,
+   "steps_per_second": 9.378772322476973,
+   "tokens_per_second": 307323.61146292544,
+   "warm_seconds": 26.92862510100531,
+   "peak_memory_gb": 7.575728416442871,
+   "compiled": true,
+   "parameters": 17299847,
+   "config": "training/configs/qwen3-m-c-e10.toml"
+  },
+  {
+   "batch": 128,
+   "steps_per_second": 4.909270355855513,
+   "tokens_per_second": 321733.9420413469,
+   "warm_seconds": 37.284876182995504,
+   "peak_memory_gb": 14.902384757995605,
+   "compiled": true,
+   "parameters": 17299847,
+   "config": "training/configs/qwen3-m-c-e10.toml"
+  },
+  {
+   "batch": 32,
+   "steps_per_second": 10.097916791199184,
+   "tokens_per_second": 165444.26870700743,
+   "warm_seconds": 30.36032474800595,
+   "peak_memory_gb": 5.65004301071167,
+   "compiled": true,
+   "parameters": 36310793,
+   "config": "training/configs/qwen3-l-c-e10.toml"
+  },
+  {
+   "batch": 64,
+   "steps_per_second": 5.330075107219688,
+   "tokens_per_second": 174655.90111337474,
+   "warm_seconds": 38.3025685169996,
+   "peak_memory_gb": 10.791842937469482,
+   "compiled": true,
+   "parameters": 36310793,
+   "config": "training/configs/qwen3-l-c-e10.toml"
+  }
+ ]
+}

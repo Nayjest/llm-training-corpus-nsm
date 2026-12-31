@@ -1,0 +1,5285 @@
+{
+ "id": "2026-12-31_qwen3-l-c-scale-families-mixed-full1-q0.5-inplace0.5-vg2-e10_d0.35.0_s1",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-l-c-scale-families-mixed-full1-q0.5-inplace0.5-vg2-e10",
+  "model": {
+   "arch": "value_gated",
+   "hidden_size": 512,
+   "layers": 10,
+   "heads": 8,
+   "kv_heads": 8,
+   "head_dim": 64,
+   "ffn": 1408,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true,
+   "arch_version": 2,
+   "backend": "packed"
+  },
+  "data": {
+   "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192,
+   "layouts": {
+    "chat": 0.4,
+    "corpus": 0.4,
+    "plain": 0.2
+   },
+   "contrast": true
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "early_lr_boost": 0.2,
+   "periodic": true,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20,
+   "eval_every": 2
+  },
+  "chat": {
+   "enabled": true,
+   "share": 0.05,
+   "instruction_rate": 0.5,
+   "instruction_rows": 768
+  },
+  "books": {
+   "enabled": true,
+   "schedule": "mixed",
+   "share": 0.05,
+   "fixed_rows": true,
+   "manifest": "quality/training.jsonl",
+   "held_manifest": "quality/held.jsonl",
+   "reading_index": "quality/reading.jsonl",
+   "max_passes": 2,
+   "max_work_share": 0.05,
+   "min_tokens": 64,
+   "question_chars": 300,
+   "chat_questions": 0.0,
+   "question_share": 0.5,
+   "min_passes": 1,
+   "supplement": [
+    {
+     "manifest": "quality/constitutions.jsonl",
+     "sha256": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e"
+    },
+    {
+     "manifest": "quality/readings.jsonl",
+     "sha256": "22ead7d19376ace3f95fee54cec33f881f2699248b21536ce329e36dea1de42a"
+    }
+   ]
+  },
+  "tag": "e10"
+ },
+ "config_file": "training/configs/qwen3-l-c-scale.toml",
+ "seed": 1,
+ "parameters": {
+  "total": 36310793,
+  "embedding": 4194304,
+  "non_embedding": 32116489
+ },
+ "dataset": {
+  "version": "0.35.0",
+  "sha256": {
+   "de/probe.txt": "9a15c0dc0ba6bf62f7a002121eaa7732efc9b21f5a878ec29ca84df264937229",
+   "de/train.txt": "233fa5b203bc95938c37960cc1757172bd3c29a46591a42f7b8bf6ae8098bf14",
+   "de/valid.txt": "45fdd58577a5000b6b3a1148e9b0b7f41b5eba01adf2c88dfd870f4e40a6fbc5",
+   "en/probe.txt": "62880f49807d4a9a8f378bbb83e4f75e8029b141f403db30c5301d2222f79760",
+   "en/train.txt": "d9c2624f373b6adcb6dc43987ce70c4e219a45886dc23b20cd67c555a0678562",
+   "en/valid.txt": "bb34927b066613d735cf8f2048586f53ec099c6143956833ecd7a47a681c4434",
+   "es/probe.txt": "7dbef4c6d8ee6f61c85521b753740597b9162f37e12545223b2dbeb2d2237896",
+   "es/train.txt": "0ea4ce98e25285302c474d6d2396ff62d708cb91447c5b7c2d041d87712b44bd",
+   "es/valid.txt": "22ae393b01ca9719e2447f55e9e759aec1bf613318e1ec9c3c7f1ac8f36400dd",
+   "fr/probe.txt": "9b014b07c53c9ed0a5a6290d86299a43459db4c076e5b1853abe244406284d50",
+   "fr/train.txt": "551e76e808b2d1015243a5b42aac6642b20aef9c0f1a5ce52aa50109722fd1c5",
+   "fr/valid.txt": "fad32c081c157a0b7cbb817ee07de1f4f00b938e83bef538b3a5d8f53acbbc86",
+   "pl/probe.txt": "559661c3755f186cc84383b56d4179add2a19074a3b6b7e5d3f3ff7cf45b1a59",
+   "pl/train.txt": "d2fbe2118fdce894c54965fc6323fbeea5839f6f96cbf1df9dfc1bdfd249843c",
+   "pl/valid.txt": "a8f931287b7fca4d921a6be721ff324b78b0ea060bf99866f0624d3558656b0f",
+   "uk/probe.txt": "0d84da7ff47347daf891a8a0f29caf9bfb6feb78322b48f9c50fd9c32bf95600",
+   "uk/train.txt": "da4482912fbdb46fd1e2981c160d81fbcdc0833dfc59f97414f7ec195f312cb4",
+   "uk/valid.txt": "e1ccca9dc90e4692c6d4d9569105f089f4014132bd96230434d2458d30872c1c"
+  },
+  "languages": [
+   "de",
+   "en",
+   "es",
+   "fr",
+   "pl",
+   "uk"
+  ],
+  "layouts": {
+   "chat": 0.4,
+   "corpus": 0.4,
+   "plain": 0.2
+  },
+  "train_records": 535530,
+  "train_tokens": 46084939,
+  "access_rotation": {
+   "de": {
+    "pool": {
+     "seed": 0,
+     "sha256": "789ac7c4955be7e09c3863291d6e45a8309074c6d59797b84ae70a1a873a5f95",
+     "records": {
+      "probe": 106,
+      "train": 35084,
+      "valid": 2237
+     }
+    },
+    "fixed": 3950,
+    "safe": 3936,
+    "extra": 14195,
+    "definitions": 6254,
+    "epochs": [
+     {
+      "records": 3162,
+      "mandatory": 1798,
+      "tokens": 117863,
+      "budget": 117870,
+      "sha256": "aae475f4d87a97fe954721d39d106f78d76180e23183a51bcf12e6b5c72c0953"
+     },
+     {
+      "records": 3196,
+      "mandatory": 1798,
+      "tokens": 117903,
+      "budget": 117903,
+      "sha256": "6086fb16cbe6968800add805cc43bbb61a825a337cbb229dd064532bdb962549"
+     },
+     {
+      "records": 3207,
+      "mandatory": 1797,
+      "tokens": 117942,
+      "budget": 117943,
+      "sha256": "aaf468c2e10071ae1a8c82a81927a0aedd2cf03a0bae726611029b1fd8a466b1"
+     },
+     {
+      "records": 3166,
+      "mandatory": 1797,
+      "tokens": 117101,
+      "budget": 117101,
+      "sha256": "4d0ac5e118eee718a1c1a52c7e9f2db4e7ad8db8a8dc454bb951ae43b3017ad9"
+     },
+     {
+      "records": 3161,
+      "mandatory": 1797,
+      "tokens": 117410,
+      "budget": 117412,
+      "sha256": "aadc0c919c2c79f3fa9ac69a802beec8b10a9fac7caeacd4d3006f958c8e6bc1"
+     },
+     {
+      "records": 3156,
+      "mandatory": 1797,
+      "tokens": 117840,
+      "budget": 117847,
+      "sha256": "3b5e40c4c5df46406c37f8e915191e8f2e2cc14c66706279997f7a712f713e9d"
+     },
+     {
+      "records": 3192,
+      "mandatory": 1797,
+      "tokens": 117424,
+      "budget": 117431,
+      "sha256": "716c99c6fce1181dc54d84a04bacd5896e4d692541c31159688d6cbd1a451cee"
+     },
+     {
+      "records": 3170,
+      "mandatory": 1797,
+      "tokens": 117358,
+      "budget": 117359,
+      "sha256": "9fc06b742a9193eef2d7da990b20a226561a12e7768eff3c7abf2cc5cec6890c"
+     },
+     {
+      "records": 3134,
+      "mandatory": 1797,
+      "tokens": 116728,
+      "budget": 116739,
+      "sha256": "df6cc2525bba862d5f9ebe1a6e602239d087acc6cf42cecd6755c895bd7ba560"
+     },
+     {
+      "records": 3187,
+      "mandatory": 1797,
+      "tokens": 118035,
+      "budget": 118040,
+      "sha256": "0f5e6331de3f5e8d2de31bd7dde4884fe107e9636eeb20d7a6ee7028ca930915"
+     }
+    ],
+    "unique": 17972
+   },
+   "en": {
+    "pool": {
+     "seed": 0,
+     "sha256": "0bc9ed8df11e29ededd157e386b485552e92d57e728e0c538d46028c65efdd3a",
+     "records": {
+      "probe": 262,
+      "train": 37147,
+      "valid": 2310
+     }
+    },
+    "fixed": 3941,
+    "safe": 3922,
+    "extra": 14642,
+    "definitions": 6548,
+    "epochs": [
+     {
+      "records": 3220,
+      "mandatory": 1843,
+      "tokens": 112593,
+      "budget": 112593,
+      "sha256": "b8cbff0ba565c0389a6fb9d17678b328968d1af06fc5c2eb10245dfa522a4acd"
+     },
+     {
+      "records": 3130,
+      "mandatory": 1842,
+      "tokens": 113016,
+      "budget": 113016,
+      "sha256": "4dc8061cbb97ec8cfd70faa0ee32b83c8311d0c1baad1dac48050e61ef263bdf"
+     },
+     {
+      "records": 3190,
+      "mandatory": 1842,
+      "tokens": 113198,
+      "budget": 113199,
+      "sha256": "4526a38088f81d29b3d958a38e3dbc9b6445de802fea7381b549e64422ecc0e4"
+     },
+     {
+      "records": 3142,
+      "mandatory": 1842,
+      "tokens": 112692,
+      "budget": 112694,
+      "sha256": "1fab3e42f91506193f365e3f8d5930fbffeff00564499d7f5a589c0fa0518bda"
+     },
+     {
+      "records": 3162,
+      "mandatory": 1842,
+      "tokens": 112819,
+      "budget": 112819,
+      "sha256": "9809e2871cc41b6a82f06c59707feceead760b64e54e5dce3bddb8b7fdba9dd1"
+     },
+     {
+      "records": 3135,
+      "mandatory": 1842,
+      "tokens": 112337,
+      "budget": 112337,
+      "sha256": "cffd70bce9573b69a45a03c2553a41eaec6310047f8b8da7ecc27c659bafa7af"
+     },
+     {
+      "records": 3204,
+      "mandatory": 1842,
+      "tokens": 113211,
+      "budget": 113219,
+      "sha256": "29f68087408b0338bdf47b65f03bcbfba4f2065100b67254fd801b64d7d2f285"
+     },
+     {
+      "records": 3245,
+      "mandatory": 1842,
+      "tokens": 113266,
+      "budget": 113272,
+      "sha256": "a7728cb8db48f0c30d4ae0f448356cc5839dc14512c8e664072885cbcc2ace6c"
+     },
+     {
+      "records": 3196,
+      "mandatory": 1842,
+      "tokens": 112669,
+      "budget": 112670,
+      "sha256": "c7618f1e671fb74e3ab983e96acd7d42d1d7a01f5c34b1f370cd0a775f2e3120"
+     },
+     {
+      "records": 3243,
+      "mandatory": 1842,
+      "tokens": 113135,
+      "budget": 113143,
+      "sha256": "53f572ca3f45ec557f41d0f4232b690e8e1b9193b6af7bba13263e1d4823e1b1"
+     }
+    ],
+    "unique": 18421
+   },
+   "es": {
+    "pool": {
+     "seed": 0,
+     "sha256": "997eb968422da341d1c04e035858e32122d40b0f6b5734b83278f56c5d889d4a",
+     "records": {
+      "probe": 187,
+      "train": 34893,
+      "valid": 2243
+     }
+    },
+    "fixed": 3968,
+    "safe": 3949,
+    "extra": 14232,
+    "definitions": 6172,
+    "epochs": [
+     {
+      "records": 3228,
+      "mandatory": 1803,
+      "tokens": 116823,
+      "budget": 116831,
+      "sha256": "d177a4a15f4ac8d2ed73336a67865c42be1eaa7889304bbeb4eae596300b0959"
+     },
+     {
+      "records": 3176,
+      "mandatory": 1803,
+      "tokens": 116464,
+      "budget": 116470,
+      "sha256": "ae2777c5ee9c8b23c68016aa175633f85251293303b909b67bdff3708ab14dc5"
+     },
+     {
+      "records": 3186,
+      "mandatory": 1803,
+      "tokens": 116618,
+      "budget": 116624,
+      "sha256": "e00fd899ce6d072d02a0c04a3ae5c6d00eaab3f8c1ca43348ab9adbf6bb8f52b"
+     },
+     {
+      "records": 3186,
+      "mandatory": 1803,
+      "tokens": 116888,
+      "budget": 116892,
+      "sha256": "a07228aa929b135f3a9fa672855a3148e1894de3e82569c2581c777a7c125302"
+     },
+     {
+      "records": 3189,
+      "mandatory": 1803,
+      "tokens": 116583,
+      "budget": 116584,
+      "sha256": "06119b19b42d33acac0bc3b0144e07efb149c7e3ac55107bcd87a8307ce9ac00"
+     },
+     {
+      "records": 3210,
+      "mandatory": 1803,
+      "tokens": 116964,
+      "budget": 116975,
+      "sha256": "8eddd4bc9ff8e4aca57eab500a37ca1338c58a6a94be10a7c631740062a28427"
+     },
+     {
+      "records": 3221,
+      "mandatory": 1803,
+      "tokens": 116425,
+      "budget": 116435,
+      "sha256": "33bd41fa782322877b3c2b7f2cc5110e82f77a1e96a280f8f317500fd44943d1"
+     },
+     {
+      "records": 3199,
+      "mandatory": 1803,
+      "tokens": 116639,
+      "budget": 116639,
+      "sha256": "08c7de2b7d5d54fd383641d85f401ee5464d00ed0a5610d1e45bffe7aee3748b"
+     },
+     {
+      "records": 3245,
+      "mandatory": 1802,
+      "tokens": 116632,
+      "budget": 116635,
+      "sha256": "d128db2376cb3b309bf5dd8d9b42f44eb23c4e1ca34bdcf67e445af40be51e92"
+     },
+     {
+      "records": 3262,
+      "mandatory": 1802,
+      "tokens": 117096,
+      "budget": 117106,
+      "sha256": "b9323ccfccee050cd6aacbe72af1d3d0487b3216736b95a00e553ffe33813973"
+     }
+    ],
+    "unique": 18028
+   },
+   "fr": {
+    "pool": {
+     "seed": 0,
+     "sha256": "d38f056f4081a59b1d910e4babfb91154c8f42a150a3a94da42b4157a76fddb2",
+     "records": {
+      "probe": 179,
+      "train": 34687,
+      "valid": 2200
+     }
+    },
+    "fixed": 3957,
+    "safe": 3948,
+    "extra": 13998,
+    "definitions": 6214,
+    "epochs": [
+     {
+      "records": 3195,
+      "mandatory": 1779,
+      "tokens": 124233,
+      "budget": 124233,
+      "sha256": "e98fc0465f35a62c6875dafdf54547bd3ef09e1dd3d364e51fe9022e31972537"
+     },
+     {
+      "records": 3164,
+      "mandatory": 1779,
+      "tokens": 123475,
+      "budget": 123480,
+      "sha256": "f9d7e6981f6eebb8f6a9578e507848d9194624d36d4256b679460c1934b348f5"
+     },
+     {
+      "records": 3146,
+      "mandatory": 1779,
+      "tokens": 123386,
+      "budget": 123393,
+      "sha256": "8e71ce97f705f06b6bf682b74d60a82e3e1bf3b585841404fdabe3df4c02a4b5"
+     },
+     {
+      "records": 3106,
+      "mandatory": 1779,
+      "tokens": 123137,
+      "budget": 123140,
+      "sha256": "63f828fc7fb15fd2bb366f3eb8e4b77f256824f735a5332f6da7366c8dbd3ffc"
+     },
+     {
+      "records": 3135,
+      "mandatory": 1779,
+      "tokens": 122899,
+      "budget": 122899,
+      "sha256": "101d47424339c8d6885326e576824f4d4f536c24354c93064c1c5a71f3b9de5a"
+     },
+     {
+      "records": 3122,
+      "mandatory": 1779,
+      "tokens": 123336,
+      "budget": 123338,
+      "sha256": "8f9a70efffbd1b90d6bb808e81f5dbd19a8910de18c77553cceed87d4c3ec479"
+     },
+     {
+      "records": 3156,
+      "mandatory": 1779,
+      "tokens": 123058,
+      "budget": 123068,
+      "sha256": "9435ecdcfedebfbf3027c4ecc5164176933a0c198ae5797f98b6c6aea2bfcfe4"
+     },
+     {
+      "records": 3198,
+      "mandatory": 1778,
+      "tokens": 124061,
+      "budget": 124061,
+      "sha256": "e004d33c20a094f5266f5bc04267633111cd7e650522c19687a6fb53485f77ae"
+     },
+     {
+      "records": 3112,
+      "mandatory": 1778,
+      "tokens": 122439,
+      "budget": 122439,
+      "sha256": "c0e43f6038e974795dc01506877d54d80292e9461e702a3b206b026ba76581a2"
+     },
+     {
+      "records": 3147,
+      "mandatory": 1778,
+      "tokens": 123083,
+      "budget": 123087,
+      "sha256": "af63eb4a0d338d73b45bf67f47d4bf86cac1327272a7d36fa17b596a3112ebe5"
+     }
+    ],
+    "unique": 17787
+   },
+   "pl": {
+    "pool": {
+     "seed": 0,
+     "sha256": "8ddc2cc062da51f44171cde838781958009f70605ad46df84ffe7e6053e4e2ff",
+     "records": {
+      "probe": 294,
+      "train": 36022,
+      "valid": 2349
+     }
+    },
+    "fixed": 3918,
+    "safe": 3902,
+    "extra": 15275,
+    "definitions": 6266,
+    "epochs": [
+     {
+      "records": 2981,
+      "mandatory": 1898,
+      "tokens": 120128,
+      "budget": 120130,
+      "sha256": "4a13be75206245c00122be9608dde6ccdb2bfbb5bc932b8ab713835858a51424"
+     },
+     {
+      "records": 2980,
+      "mandatory": 1898,
+      "tokens": 120434,
+      "budget": 120447,
+      "sha256": "85b83107c7a9d8422bc336bc3c8282620868cfa1599f613188a00eaaab083a00"
+     },
+     {
+      "records": 3047,
+      "mandatory": 1898,
+      "tokens": 120160,
+      "budget": 120160,
+      "sha256": "735312b377170ea2af528ac0db48cac994f85086e1c3991cabda36180631a7ba"
+     },
+     {
+      "records": 3008,
+      "mandatory": 1898,
+      "tokens": 119907,
+      "budget": 119909,
+      "sha256": "0513ae805ffed985789c4b8ddb639d33dd23c5e636629ae57d4c8f013b7d0786"
+     },
+     {
+      "records": 2991,
+      "mandatory": 1897,
+      "tokens": 119929,
+      "budget": 119941,
+      "sha256": "68a9218f89e6f90e73871055e625877d063e02801a1b702ecf5733a5e3a2fd5e"
+     },
+     {
+      "records": 3014,
+      "mandatory": 1897,
+      "tokens": 119320,
+      "budget": 119331,
+      "sha256": "e428c08b39e7bcb8cb288d6df715ef8f6590150de043d317729458ca85fd0994"
+     },
+     {
+      "records": 3013,
+      "mandatory": 1897,
+      "tokens": 120222,
+      "budget": 120232,
+      "sha256": "1664fa1a53a76de44063353e4e4a7ff7b0e2c04c731a880d305ba0f77d765286"
+     },
+     {
+      "records": 3028,
+      "mandatory": 1897,
+      "tokens": 119787,
+      "budget": 119787,
+      "sha256": "42953623f5473064f6baae2e18b036edcac5a54378e2ff679afb1eb742a0b489"
+     },
+     {
+      "records": 3013,
+      "mandatory": 1897,
+      "tokens": 119998,
+      "budget": 120001,
+      "sha256": "b02d05f59b684837019272bc8ea44c4f417dc00aff7a94f4e1cac40ba33d4953"
+     },
+     {
+      "records": 3033,
+      "mandatory": 1897,
+      "tokens": 120265,
+      "budget": 120268,
+      "sha256": "3ba2794bdf8075859e48d40dae676525324bf2596325f0b7b65244e2d1e8af2e"
+     }
+    ],
+    "unique": 18974
+   },
+   "uk": {
+    "pool": {
+     "seed": 0,
+     "sha256": "2226f7fcaa7ecf2f0840a8d2cc64315580eaa504761623ab130f48abbffb3535",
+     "records": {
+      "probe": 58,
+      "train": 35312,
+      "valid": 2251
+     }
+    },
+    "fixed": 3960,
+    "safe": 3953,
+    "extra": 15376,
+    "definitions": 6138,
+    "epochs": [
+     {
+      "records": 3181,
+      "mandatory": 1913,
+      "tokens": 129132,
+      "budget": 129139,
+      "sha256": "8b567dbe4b1f88143f07f31f80682d4406ebc976b3d8ffd3df33c0a869b28a31"
+     },
+     {
+      "records": 3153,
+      "mandatory": 1913,
+      "tokens": 129029,
+      "budget": 129032,
+      "sha256": "d0a60c6c13f996f4d59118ab82b950fa49be31fa29fcf5a6f661b838a737e564"
+     },
+     {
+      "records": 3213,
+      "mandatory": 1913,
+      "tokens": 128893,
+      "budget": 128893,
+      "sha256": "769be4b747267ee9cd53fbcff865dd3bb70fbb8f257657c7fd5a261ecdbf614e"
+     },
+     {
+      "records": 3188,
+      "mandatory": 1913,
+      "tokens": 128914,
+      "budget": 128914,
+      "sha256": "176f4c69423e0aff1b6752e06984d8d949ff0800ec8e9ce11033351fad129312"
+     },
+     {
+      "records": 3143,
+      "mandatory": 1913,
+      "tokens": 129518,
+      "budget": 129519,
+      "sha256": "a377eff59b8fd792a96f64073309f768cfb3437239bc173668ca1784618a69ae"
+     },
+     {
+      "records": 3179,
+      "mandatory": 1913,
+      "tokens": 128529,
+      "budget": 128537,
+      "sha256": "00609a26ebb0d0e0e9aa80767270d2870751e098cfd032552d1e437049e513a9"
+     },
+     {
+      "records": 3176,
+      "mandatory": 1913,
+      "tokens": 129303,
+      "budget": 129304,
+      "sha256": "eea27a34dd7cca38f446b96c97b4a4b2b6ccc5832472732ec8f591b0cda1c5a1"
+     },
+     {
+      "records": 3111,
+      "mandatory": 1912,
+      "tokens": 128500,
+      "budget": 128506,
+      "sha256": "7adb3ebd9e6028fed67ffa995c2c4eed8ff29d086a72b7b89e13e038b7493719"
+     },
+     {
+      "records": 3136,
+      "mandatory": 1912,
+      "tokens": 129144,
+      "budget": 129144,
+      "sha256": "0668f90e6ae2fc7865706f41bf3bad110731ac785624d99a389bc0c3118a9c22"
+     },
+     {
+      "records": 3157,
+      "mandatory": 1912,
+      "tokens": 128621,
+      "budget": 128622,
+      "sha256": "bcfdcdb7ca7570d2208015d9079fa3c9d3cba83ab203504e3224a208759e04c3"
+     }
+    ],
+    "unique": 19127
+   }
+  },
+  "books": {
+   "manifest_sha256": "5c60639aace1d0e0dd6df04cd833be667328a9d8da90d40c2cc4cfbe8f764766",
+   "held_manifest_sha256": "041392a1e8c4a3ef4ac15d2cb1e8bdce4f6bfcfb0e5bad2fb0e3524e1679491e",
+   "languages": {
+    "en": {
+     "documents": 90,
+     "tokens": 13851288,
+     "words": 6403929,
+     "chunks": 27270,
+     "usable": 27248,
+     "held": 241,
+     "train_targets": 13751873,
+     "held_targets": 122548,
+     "train_documents": 88
+    },
+    "fr": {
+     "documents": 56,
+     "tokens": 8737698,
+     "words": 3763151,
+     "chunks": 17200,
+     "usable": 17190,
+     "held": 155,
+     "train_targets": 8675501,
+     "held_targets": 78981,
+     "train_documents": 54
+    },
+    "es": {
+     "documents": 79,
+     "tokens": 8605953,
+     "words": 3755991,
+     "chunks": 17156,
+     "usable": 17130,
+     "held": 521,
+     "train_targets": 8357271,
+     "held_targets": 265002,
+     "train_documents": 77
+    },
+    "pl": {
+     "documents": 44,
+     "tokens": 8794813,
+     "words": 3167131,
+     "chunks": 17312,
+     "usable": 17307,
+     "held": 181,
+     "train_targets": 8720216,
+     "held_targets": 91790,
+     "train_documents": 42
+    },
+    "de": {
+     "documents": 42,
+     "tokens": 5783064,
+     "words": 2452606,
+     "chunks": 11389,
+     "usable": 11381,
+     "held": 196,
+     "train_targets": 5694891,
+     "held_targets": 99258,
+     "train_documents": 40
+    },
+    "uk": {
+     "documents": 41,
+     "tokens": 3982789,
+     "words": 1370766,
+     "chunks": 7938,
+     "usable": 7922,
+     "held": 139,
+     "train_targets": 3919285,
+     "held_targets": 70795,
+     "train_documents": 39
+    }
+   },
+   "min_tokens": 64,
+   "manifests": {
+    "quality/training.jsonl": "f1b93dc67ba8ee2d96f6c17b70cf0648fe51d94344675bf97faf9d6e7711aa97",
+    "quality/constitutions.jsonl": "ab2815a7ca1b7391ae7e0cf78e6c6c349bdb812049091e9e5348e0e4156d3e0e",
+    "quality/readings.jsonl": "22ead7d19376ace3f95fee54cec33f881f2699248b21536ce329e36dea1de42a"
+   },
+   "removed_duplicates": 0,
+   "books": 287,
+   "held_books": 11,
+   "held_sha256": "d2bf9b1eb49c407d484a920a536f484e29932010cbc3f9ae79345eca5621f44f",
+   "questions_sha256": "eb3e8a61e00e7aa1f1c4fdefa06bd022ee51b6ebac9371e8b6947f8156aeaa83",
+   "question_tests": 274,
+   "question_tests_short": 210,
+   "schedule": "mixed",
+   "nsm_targets": 422881045,
+   "book_targets": {
+    "pl": 9767445,
+    "uk": 5016905,
+    "es": 9410056,
+    "fr": 9696889,
+    "en": 14772007,
+    "de": 6745506
+   },
+   "share": 0.11584775978929246,
+   "draws": 111210,
+   "unique": 96745,
+   "question_rows": 14035,
+   "question_targets": 6092782,
+   "question_forms": {
+    "gap_choice": 5633,
+    "gap_open": 6210,
+    "next_word": 11679,
+    "number_present": 1503,
+    "order": 4928,
+    "word_present": 11334
+   },
+   "question_layouts": {
+    "chat": 7098,
+    "corpus": 6937
+   },
+   "replaced_targets": 12927461,
+   "extra_prose_rows": 81835,
+   "full_passes": 1
+  },
+  "dropped": {
+   "records": 431,
+   "tokens": 2422380
+  },
+  "eval_records": {
+   "valid/de": 4078,
+   "valid/en": 4008,
+   "valid/es": 4235,
+   "valid/fr": 3959,
+   "valid/pl": 4127,
+   "valid/uk": 4339,
+   "probe/de": 995,
+   "probe/en": 1264,
+   "probe/es": 1295,
+   "probe/fr": 1305,
+   "probe/pl": 1195,
+   "probe/uk": 934,
+   "train/de": 4262,
+   "train/en": 4029,
+   "train/es": 4249,
+   "train/fr": 4048,
+   "train/pl": 4285,
+   "train/uk": 4468
+  },
+  "contrast": {
+   "mode": "padding",
+   "seed": 7920,
+   "recipe": {
+    "each": 64,
+    "journal": 32,
+    "tokens": 14000000
+   },
+   "windows": [
+    {
+     "phase": "epoch-1",
+     "drawn": 274,
+     "pending": [],
+     "cells": {
+      "fr/visit": {
+       "families": 6,
+       "tokens": 9891,
+       "chats": 120,
+       "targets": 845,
+       "singles": 108
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 8908,
+       "chats": 120,
+       "targets": 734,
+       "singles": 108
+      },
+      "pl/space": {
+       "families": 6,
+       "tokens": 19259,
+       "chats": 168,
+       "targets": 1224,
+       "singles": 144
+      },
+      "de/space": {
+       "families": 5,
+       "tokens": 13479,
+       "chats": 140,
+       "targets": 944,
+       "singles": 120
+      },
+      "en/visit": {
+       "families": 5,
+       "tokens": 7382,
+       "chats": 100,
+       "targets": 675,
+       "singles": 90
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 34683,
+       "chats": 176,
+       "targets": 1386,
+       "singles": 152
+      },
+      "pl/transfer": {
+       "families": 5,
+       "tokens": 13629,
+       "chats": 200,
+       "targets": 1068,
+       "singles": 170
+      },
+      "en/space": {
+       "families": 6,
+       "tokens": 15294,
+       "chats": 168,
+       "targets": 1114,
+       "singles": 144
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 15219,
+       "chats": 132,
+       "targets": 937,
+       "singles": 120
+      },
+      "es/visit": {
+       "families": 6,
+       "tokens": 9436,
+       "chats": 120,
+       "targets": 740,
+       "singles": 108
+      },
+      "de/journal": {
+       "families": 6,
+       "tokens": 18162,
+       "chats": 112,
+       "targets": 1894,
+       "singles": 96
+      },
+      "de/logic": {
+       "families": 6,
+       "tokens": 27236,
+       "chats": 168,
+       "targets": 921,
+       "singles": 144
+      },
+      "pl/logic": {
+       "families": 6,
+       "tokens": 25862,
+       "chats": 168,
+       "targets": 808,
+       "singles": 144
+      },
+      "de/transfer": {
+       "families": 6,
+       "tokens": 15273,
+       "chats": 240,
+       "targets": 1320,
+       "singles": 204
+      },
+      "pl/circuit": {
+       "families": 5,
+       "tokens": 13744,
+       "chats": 110,
+       "targets": 784,
+       "singles": 100
+      },
+      "pl/journal": {
+       "families": 5,
+       "tokens": 16969,
+       "chats": 98,
+       "targets": 1670,
+       "singles": 84
+      },
+      "fr/journal": {
+       "families": 6,
+       "tokens": 20202,
+       "chats": 112,
+       "targets": 2002,
+       "singles": 96
+      },
+      "es/belief": {
+       "families": 6,
+       "tokens": 42699,
+       "chats": 184,
+       "targets": 1391,
+       "singles": 160
+      },
+      "fr/logic": {
+       "families": 6,
+       "tokens": 33778,
+       "chats": 168,
+       "targets": 1232,
+       "singles": 144
+      },
+      "fr/domino": {
+       "families": 6,
+       "tokens": 9339,
+       "chats": 72,
+       "targets": 334,
+       "singles": 60
+      },
+      "fr/space": {
+       "families": 6,
+       "tokens": 18183,
+       "chats": 168,
+       "targets": 1170,
+       "singles": 144
+      },
+      "es/journal": {
+       "families": 6,
+       "tokens": 18484,
+       "chats": 112,
+       "targets": 1905,
+       "singles": 96
+      },
+      "es/transfer": {
+       "families": 5,
+       "tokens": 13850,
+       "chats": 200,
+       "targets": 1097,
+       "singles": 170
+      },
+      "es/circuit": {
+       "families": 5,
+       "tokens": 13845,
+       "chats": 110,
+       "targets": 755,
+       "singles": 100
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 41757,
+       "chats": 176,
+       "targets": 1383,
+       "singles": 152
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 15880,
+       "chats": 240,
+       "targets": 1272,
+       "singles": 204
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10183,
+       "chats": 72,
+       "targets": 352,
+       "singles": 60
+      },
+      "uk/journal": {
+       "families": 5,
+       "tokens": 17069,
+       "chats": 98,
+       "targets": 1755,
+       "singles": 84
+      },
+      "en/circuit": {
+       "families": 5,
+       "tokens": 12385,
+       "chats": 110,
+       "targets": 839,
+       "singles": 100
+      },
+      "en/journal": {
+       "families": 6,
+       "tokens": 17121,
+       "chats": 112,
+       "targets": 1847,
+       "singles": 96
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25507,
+       "chats": 168,
+       "targets": 1129,
+       "singles": 144
+      },
+      "fr/transfer": {
+       "families": 5,
+       "tokens": 15118,
+       "chats": 200,
+       "targets": 1113,
+       "singles": 170
+      },
+      "pl/visit": {
+       "families": 6,
+       "tokens": 8900,
+       "chats": 120,
+       "targets": 786,
+       "singles": 108
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8682,
+       "chats": 72,
+       "targets": 310,
+       "singles": 60
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 18906,
+       "chats": 168,
+       "targets": 1186,
+       "singles": 144
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 18555,
+       "chats": 168,
+       "targets": 1110,
+       "singles": 144
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 44788,
+       "chats": 184,
+       "targets": 1152,
+       "singles": 160
+      },
+      "uk/circuit": {
+       "families": 6,
+       "tokens": 18192,
+       "chats": 132,
+       "targets": 1045,
+       "singles": 120
+      },
+      "uk/transfer": {
+       "families": 5,
+       "tokens": 14621,
+       "chats": 200,
+       "targets": 1173,
+       "singles": 170
+      },
+      "es/logic": {
+       "families": 5,
+       "tokens": 24160,
+       "chats": 140,
+       "targets": 772,
+       "singles": 120
+      },
+      "uk/visit": {
+       "families": 6,
+       "tokens": 10680,
+       "chats": 120,
+       "targets": 866,
+       "singles": 108
+      },
+      "de/domino": {
+       "families": 6,
+       "tokens": 10104,
+       "chats": 72,
+       "targets": 316,
+       "singles": 60
+      },
+      "uk/logic": {
+       "families": 6,
+       "tokens": 27776,
+       "chats": 168,
+       "targets": 894,
+       "singles": 144
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 45235,
+       "chats": 184,
+       "targets": 1674,
+       "singles": 160
+      },
+      "fr/circuit": {
+       "families": 5,
+       "tokens": 14699,
+       "chats": 110,
+       "targets": 755,
+       "singles": 100
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10392,
+       "chats": 72,
+       "targets": 311,
+       "singles": 60
+      },
+      "uk/belief": {
+       "families": 6,
+       "tokens": 41846,
+       "chats": 188,
+       "targets": 1291,
+       "singles": 164
+      },
+      "es/domino": {
+       "families": 5,
+       "tokens": 7796,
+       "chats": 60,
+       "targets": 261,
+       "singles": 50
+      }
+     },
+     "sha256": "36da621f5bcf0f86ff19a5ccdfc44ebe215e6d6c13a71da98a2dfc5035fc3519",
+     "tokens": 915158,
+     "records": 6800,
+     "targets": 50542
+    },
+    {
+     "phase": "epoch-2",
+     "drawn": 548,
+     "pending": [],
+     "cells": {
+      "en/circuit": {
+       "families": 6,
+       "tokens": 15082,
+       "chats": 132,
+       "targets": 985,
+       "singles": 120
+      },
+      "fr/transfer": {
+       "families": 7,
+       "tokens": 21171,
+       "chats": 280,
+       "targets": 1626,
+       "singles": 238
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 9388,
+       "chats": 120,
+       "targets": 844,
+       "singles": 108
+      },
+      "de/space": {
+       "families": 7,
+       "tokens": 18832,
+       "chats": 196,
+       "targets": 1334,
+       "singles": 168
+      },
+      "es/logic": {
+       "families": 7,
+       "tokens": 32860,
+       "chats": 196,
+       "targets": 985,
+       "singles": 168
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 17201,
+       "chats": 132,
+       "targets": 955,
+       "singles": 120
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9426,
+       "chats": 72,
+       "targets": 312,
+       "singles": 60
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 16903,
+       "chats": 132,
+       "targets": 955,
+       "singles": 120
+      },
+      "pl/transfer": {
+       "families": 7,
+       "tokens": 20021,
+       "chats": 280,
+       "targets": 1571,
+       "singles": 238
+      },
+      "es/transfer": {
+       "families": 6,
+       "tokens": 16179,
+       "chats": 240,
+       "targets": 1342,
+       "singles": 204
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 18017,
+       "chats": 132,
+       "targets": 1000,
+       "singles": 120
+      },
+      "uk/transfer": {
+       "families": 7,
+       "tokens": 20303,
+       "chats": 280,
+       "targets": 1550,
+       "singles": 238
+      },
+      "uk/journal": {
+       "families": 7,
+       "tokens": 20683,
+       "chats": 126,
+       "targets": 2418,
+       "singles": 108
+      },
+      "pl/journal": {
+       "families": 7,
+       "tokens": 20475,
+       "chats": 126,
+       "targets": 2342,
+       "singles": 108
+      },
+      "en/belief": {
+       "families": 5,
+       "tokens": 32339,
+       "chats": 156,
+       "targets": 1137,
+       "singles": 136
+      },
+      "uk/belief": {
+       "families": 5,
+       "tokens": 35901,
+       "chats": 148,
+       "targets": 953,
+       "singles": 128
+      },
+      "fr/space": {
+       "families": 5,
+       "tokens": 15213,
+       "chats": 140,
+       "targets": 1015,
+       "singles": 120
+      },
+      "uk/space": {
+       "families": 5,
+       "tokens": 16002,
+       "chats": 140,
+       "targets": 1044,
+       "singles": 120
+      },
+      "en/space": {
+       "families": 5,
+       "tokens": 13233,
+       "chats": 140,
+       "targets": 1056,
+       "singles": 120
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 15789,
+       "chats": 132,
+       "targets": 934,
+       "singles": 120
+      },
+      "pl/domino": {
+       "families": 5,
+       "tokens": 8601,
+       "chats": 60,
+       "targets": 256,
+       "singles": 50
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 15821,
+       "chats": 240,
+       "targets": 1403,
+       "singles": 204
+      },
+      "en/journal": {
+       "families": 5,
+       "tokens": 11439,
+       "chats": 84,
+       "targets": 1490,
+       "singles": 72
+      },
+      "pl/space": {
+       "families": 5,
+       "tokens": 15158,
+       "chats": 140,
+       "targets": 956,
+       "singles": 120
+      },
+      "uk/logic": {
+       "families": 6,
+       "tokens": 27877,
+       "chats": 168,
+       "targets": 926,
+       "singles": 144
+      },
+      "es/belief": {
+       "families": 6,
+       "tokens": 38798,
+       "chats": 180,
+       "targets": 1215,
+       "singles": 156
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 18406,
+       "chats": 168,
+       "targets": 1216,
+       "singles": 144
+      },
+      "de/domino": {
+       "families": 6,
+       "tokens": 10043,
+       "chats": 72,
+       "targets": 309,
+       "singles": 60
+      },
+      "fr/domino": {
+       "families": 5,
+       "tokens": 7592,
+       "chats": 60,
+       "targets": 264,
+       "singles": 50
+      },
+      "de/transfer": {
+       "families": 6,
+       "tokens": 16718,
+       "chats": 240,
+       "targets": 1399,
+       "singles": 204
+      },
+      "es/journal": {
+       "families": 6,
+       "tokens": 17642,
+       "chats": 112,
+       "targets": 1951,
+       "singles": 96
+      },
+      "fr/visit": {
+       "families": 6,
+       "tokens": 10550,
+       "chats": 120,
+       "targets": 935,
+       "singles": 108
+      },
+      "de/journal": {
+       "families": 5,
+       "tokens": 14950,
+       "chats": 98,
+       "targets": 1883,
+       "singles": 84
+      },
+      "pl/belief": {
+       "families": 5,
+       "tokens": 32845,
+       "chats": 152,
+       "targets": 1003,
+       "singles": 132
+      },
+      "uk/domino": {
+       "families": 5,
+       "tokens": 8439,
+       "chats": 60,
+       "targets": 266,
+       "singles": 50
+      },
+      "de/logic": {
+       "families": 5,
+       "tokens": 22712,
+       "chats": 140,
+       "targets": 771,
+       "singles": 120
+      },
+      "pl/visit": {
+       "families": 6,
+       "tokens": 8526,
+       "chats": 120,
+       "targets": 787,
+       "singles": 108
+      },
+      "uk/circuit": {
+       "families": 5,
+       "tokens": 14324,
+       "chats": 110,
+       "targets": 706,
+       "singles": 100
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25894,
+       "chats": 168,
+       "targets": 1154,
+       "singles": 144
+      },
+      "fr/journal": {
+       "families": 5,
+       "tokens": 16336,
+       "chats": 98,
+       "targets": 2005,
+       "singles": 84
+      },
+      "de/visit": {
+       "families": 5,
+       "tokens": 7296,
+       "chats": 100,
+       "targets": 682,
+       "singles": 90
+      },
+      "es/visit": {
+       "families": 5,
+       "tokens": 7899,
+       "chats": 100,
+       "targets": 633,
+       "singles": 90
+      },
+      "uk/visit": {
+       "families": 6,
+       "tokens": 10306,
+       "chats": 120,
+       "targets": 843,
+       "singles": 108
+      },
+      "fr/belief": {
+       "families": 5,
+       "tokens": 38437,
+       "chats": 160,
+       "targets": 1394,
+       "singles": 140
+      },
+      "pl/logic": {
+       "families": 5,
+       "tokens": 21339,
+       "chats": 140,
+       "targets": 669,
+       "singles": 120
+      },
+      "fr/logic": {
+       "families": 5,
+       "tokens": 27493,
+       "chats": 140,
+       "targets": 984,
+       "singles": 120
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8743,
+       "chats": 72,
+       "targets": 323,
+       "singles": 60
+      },
+      "de/belief": {
+       "families": 5,
+       "tokens": 36422,
+       "chats": 160,
+       "targets": 1318,
+       "singles": 140
+      }
+     },
+     "sha256": "4347d2ca8499d7a9d067b0e28c05ec11d28e1881c0ff355d1c75c87bbef22f4e",
+     "tokens": 885624,
+     "records": 6882,
+     "targets": 52099
+    },
+    {
+     "phase": "epoch-3",
+     "drawn": 823,
+     "pending": [],
+     "cells": {
+      "en/visit": {
+       "families": 6,
+       "tokens": 9159,
+       "chats": 120,
+       "targets": 819,
+       "singles": 108
+      },
+      "uk/circuit": {
+       "families": 7,
+       "tokens": 21723,
+       "chats": 154,
+       "targets": 1078,
+       "singles": 140
+      },
+      "de/logic": {
+       "families": 6,
+       "tokens": 27061,
+       "chats": 168,
+       "targets": 987,
+       "singles": 144
+      },
+      "uk/belief": {
+       "families": 7,
+       "tokens": 52050,
+       "chats": 216,
+       "targets": 1562,
+       "singles": 188
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 40810,
+       "chats": 176,
+       "targets": 1445,
+       "singles": 152
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10064,
+       "chats": 72,
+       "targets": 299,
+       "singles": 60
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 16427,
+       "chats": 132,
+       "targets": 910,
+       "singles": 120
+      },
+      "fr/logic": {
+       "families": 6,
+       "tokens": 33210,
+       "chats": 168,
+       "targets": 1213,
+       "singles": 144
+      },
+      "pl/space": {
+       "families": 6,
+       "tokens": 17705,
+       "chats": 168,
+       "targets": 1064,
+       "singles": 144
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 9274,
+       "chats": 120,
+       "targets": 827,
+       "singles": 108
+      },
+      "en/space": {
+       "families": 6,
+       "tokens": 15474,
+       "chats": 168,
+       "targets": 1083,
+       "singles": 144
+      },
+      "fr/domino": {
+       "families": 7,
+       "tokens": 10879,
+       "chats": 84,
+       "targets": 380,
+       "singles": 70
+      },
+      "es/visit": {
+       "families": 6,
+       "tokens": 9634,
+       "chats": 120,
+       "targets": 786,
+       "singles": 108
+      },
+      "pl/logic": {
+       "families": 6,
+       "tokens": 26132,
+       "chats": 168,
+       "targets": 810,
+       "singles": 144
+      },
+      "fr/journal": {
+       "families": 6,
+       "tokens": 20431,
+       "chats": 112,
+       "targets": 2222,
+       "singles": 96
+      },
+      "fr/space": {
+       "families": 6,
+       "tokens": 17675,
+       "chats": 168,
+       "targets": 1226,
+       "singles": 144
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 34364,
+       "chats": 176,
+       "targets": 1349,
+       "singles": 152
+      },
+      "de/journal": {
+       "families": 6,
+       "tokens": 17814,
+       "chats": 112,
+       "targets": 1922,
+       "singles": 96
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10279,
+       "chats": 72,
+       "targets": 318,
+       "singles": 60
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 19403,
+       "chats": 168,
+       "targets": 1359,
+       "singles": 144
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 18382,
+       "chats": 132,
+       "targets": 1062,
+       "singles": 120
+      },
+      "en/circuit": {
+       "families": 6,
+       "tokens": 15024,
+       "chats": 132,
+       "targets": 986,
+       "singles": 120
+      },
+      "en/journal": {
+       "families": 6,
+       "tokens": 17283,
+       "chats": 112,
+       "targets": 1971,
+       "singles": 96
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 35958,
+       "chats": 184,
+       "targets": 1174,
+       "singles": 160
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 17243,
+       "chats": 132,
+       "targets": 916,
+       "singles": 120
+      },
+      "es/transfer": {
+       "families": 7,
+       "tokens": 18921,
+       "chats": 280,
+       "targets": 1605,
+       "singles": 238
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9391,
+       "chats": 72,
+       "targets": 302,
+       "singles": 60
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 47624,
+       "chats": 184,
+       "targets": 1780,
+       "singles": 160
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8417,
+       "chats": 72,
+       "targets": 298,
+       "singles": 60
+      },
+      "en/transfer": {
+       "families": 5,
+       "tokens": 13062,
+       "chats": 200,
+       "targets": 1075,
+       "singles": 170
+      },
+      "de/space": {
+       "families": 5,
+       "tokens": 13551,
+       "chats": 140,
+       "targets": 1031,
+       "singles": 120
+      },
+      "de/circuit": {
+       "families": 5,
+       "tokens": 13137,
+       "chats": 110,
+       "targets": 783,
+       "singles": 100
+      },
+      "fr/visit": {
+       "families": 5,
+       "tokens": 8165,
+       "chats": 100,
+       "targets": 709,
+       "singles": 90
+      },
+      "uk/visit": {
+       "families": 5,
+       "tokens": 8936,
+       "chats": 100,
+       "targets": 760,
+       "singles": 90
+      },
+      "de/domino": {
+       "families": 6,
+       "tokens": 10139,
+       "chats": 72,
+       "targets": 310,
+       "singles": 60
+      },
+      "en/logic": {
+       "families": 5,
+       "tokens": 21141,
+       "chats": 140,
+       "targets": 961,
+       "singles": 120
+      },
+      "es/logic": {
+       "families": 5,
+       "tokens": 23856,
+       "chats": 140,
+       "targets": 735,
+       "singles": 120
+      },
+      "pl/visit": {
+       "families": 5,
+       "tokens": 7824,
+       "chats": 100,
+       "targets": 664,
+       "singles": 90
+      },
+      "de/transfer": {
+       "families": 5,
+       "tokens": 13574,
+       "chats": 200,
+       "targets": 1127,
+       "singles": 170
+      },
+      "fr/transfer": {
+       "families": 5,
+       "tokens": 15514,
+       "chats": 200,
+       "targets": 1167,
+       "singles": 170
+      },
+      "uk/logic": {
+       "families": 5,
+       "tokens": 22947,
+       "chats": 140,
+       "targets": 721,
+       "singles": 120
+      },
+      "pl/transfer": {
+       "families": 6,
+       "tokens": 16738,
+       "chats": 240,
+       "targets": 1311,
+       "singles": 204
+      },
+      "es/belief": {
+       "families": 5,
+       "tokens": 34863,
+       "chats": 152,
+       "targets": 1092,
+       "singles": 132
+      },
+      "uk/transfer": {
+       "families": 5,
+       "tokens": 14736,
+       "chats": 200,
+       "targets": 1105,
+       "singles": 170
+      },
+      "uk/journal": {
+       "families": 5,
+       "tokens": 16222,
+       "chats": 98,
+       "targets": 1716,
+       "singles": 84
+      },
+      "es/journal": {
+       "families": 5,
+       "tokens": 15621,
+       "chats": 98,
+       "targets": 1597,
+       "singles": 84
+      },
+      "pl/journal": {
+       "families": 5,
+       "tokens": 16139,
+       "chats": 98,
+       "targets": 1710,
+       "singles": 84
+      },
+      "es/space": {
+       "families": 5,
+       "tokens": 15892,
+       "chats": 140,
+       "targets": 929,
+       "singles": 120
+      }
+     },
+     "sha256": "c37fae201bb17988561064aac706e83663492f97c644e175239a3d2c9a12307b",
+     "tokens": 909868,
+     "records": 6810,
+     "targets": 51256
+    },
+    {
+     "phase": "epoch-4",
+     "drawn": 1097,
+     "pending": [],
+     "cells": {
+      "pl/space": {
+       "families": 6,
+       "tokens": 19176,
+       "chats": 168,
+       "targets": 1212,
+       "singles": 144
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10255,
+       "chats": 72,
+       "targets": 288,
+       "singles": 60
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 19213,
+       "chats": 168,
+       "targets": 1208,
+       "singles": 144
+      },
+      "uk/visit": {
+       "families": 6,
+       "tokens": 10546,
+       "chats": 120,
+       "targets": 926,
+       "singles": 108
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 16661,
+       "chats": 132,
+       "targets": 838,
+       "singles": 120
+      },
+      "es/domino": {
+       "families": 5,
+       "tokens": 7860,
+       "chats": 60,
+       "targets": 269,
+       "singles": 50
+      },
+      "de/transfer": {
+       "families": 6,
+       "tokens": 15781,
+       "chats": 240,
+       "targets": 1350,
+       "singles": 204
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 17625,
+       "chats": 132,
+       "targets": 943,
+       "singles": 120
+      },
+      "de/logic": {
+       "families": 5,
+       "tokens": 22106,
+       "chats": 140,
+       "targets": 777,
+       "singles": 120
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 39750,
+       "chats": 176,
+       "targets": 1008,
+       "singles": 152
+      },
+      "fr/belief": {
+       "families": 5,
+       "tokens": 36239,
+       "chats": 144,
+       "targets": 1416,
+       "singles": 124
+      },
+      "pl/journal": {
+       "families": 6,
+       "tokens": 15171,
+       "chats": 98,
+       "targets": 1363,
+       "singles": 84
+      },
+      "es/journal": {
+       "families": 6,
+       "tokens": 15285,
+       "chats": 98,
+       "targets": 1390,
+       "singles": 84
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 9066,
+       "chats": 120,
+       "targets": 739,
+       "singles": 108
+      },
+      "fr/space": {
+       "families": 6,
+       "tokens": 18168,
+       "chats": 168,
+       "targets": 1263,
+       "singles": 144
+      },
+      "en/space": {
+       "families": 5,
+       "tokens": 12924,
+       "chats": 140,
+       "targets": 893,
+       "singles": 120
+      },
+      "de/space": {
+       "families": 6,
+       "tokens": 16296,
+       "chats": 168,
+       "targets": 1158,
+       "singles": 144
+      },
+      "es/belief": {
+       "families": 5,
+       "tokens": 36958,
+       "chats": 152,
+       "targets": 1094,
+       "singles": 132
+      },
+      "uk/transfer": {
+       "families": 6,
+       "tokens": 16829,
+       "chats": 240,
+       "targets": 1317,
+       "singles": 204
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 43529,
+       "chats": 188,
+       "targets": 1378,
+       "singles": 164
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 15792,
+       "chats": 132,
+       "targets": 912,
+       "singles": 120
+      },
+      "uk/journal": {
+       "families": 5,
+       "tokens": 14192,
+       "chats": 84,
+       "targets": 1211,
+       "singles": 72
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 15819,
+       "chats": 240,
+       "targets": 1345,
+       "singles": 204
+      },
+      "es/visit": {
+       "families": 6,
+       "tokens": 10096,
+       "chats": 120,
+       "targets": 821,
+       "singles": 108
+      },
+      "fr/visit": {
+       "families": 6,
+       "tokens": 9985,
+       "chats": 120,
+       "targets": 911,
+       "singles": 108
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 15418,
+       "chats": 132,
+       "targets": 919,
+       "singles": 120
+      },
+      "en/circuit": {
+       "families": 6,
+       "tokens": 15012,
+       "chats": 132,
+       "targets": 956,
+       "singles": 120
+      },
+      "uk/logic": {
+       "families": 6,
+       "tokens": 28301,
+       "chats": 168,
+       "targets": 903,
+       "singles": 144
+      },
+      "en/journal": {
+       "families": 6,
+       "tokens": 16419,
+       "chats": 112,
+       "targets": 1605,
+       "singles": 96
+      },
+      "pl/visit": {
+       "families": 6,
+       "tokens": 8971,
+       "chats": 120,
+       "targets": 693,
+       "singles": 108
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 8788,
+       "chats": 120,
+       "targets": 821,
+       "singles": 108
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25054,
+       "chats": 168,
+       "targets": 1022,
+       "singles": 144
+      },
+      "de/journal": {
+       "families": 5,
+       "tokens": 13455,
+       "chats": 84,
+       "targets": 1232,
+       "singles": 72
+      },
+      "fr/journal": {
+       "families": 6,
+       "tokens": 16638,
+       "chats": 98,
+       "targets": 1482,
+       "singles": 84
+      },
+      "es/logic": {
+       "families": 6,
+       "tokens": 28907,
+       "chats": 168,
+       "targets": 826,
+       "singles": 144
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10140,
+       "chats": 72,
+       "targets": 338,
+       "singles": 60
+      },
+      "fr/logic": {
+       "families": 6,
+       "tokens": 33753,
+       "chats": 168,
+       "targets": 1191,
+       "singles": 144
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 18957,
+       "chats": 168,
+       "targets": 1209,
+       "singles": 144
+      },
+      "fr/transfer": {
+       "families": 6,
+       "tokens": 17339,
+       "chats": 240,
+       "targets": 1312,
+       "singles": 204
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 35979,
+       "chats": 180,
+       "targets": 1458,
+       "singles": 156
+      },
+      "pl/logic": {
+       "families": 6,
+       "tokens": 25829,
+       "chats": 168,
+       "targets": 766,
+       "singles": 144
+      },
+      "es/transfer": {
+       "families": 5,
+       "tokens": 12829,
+       "chats": 200,
+       "targets": 1123,
+       "singles": 170
+      },
+      "uk/circuit": {
+       "families": 5,
+       "tokens": 15553,
+       "chats": 110,
+       "targets": 889,
+       "singles": 100
+      },
+      "de/domino": {
+       "families": 5,
+       "tokens": 8425,
+       "chats": 60,
+       "targets": 270,
+       "singles": 50
+      },
+      "en/domino": {
+       "families": 5,
+       "tokens": 7479,
+       "chats": 60,
+       "targets": 291,
+       "singles": 50
+      },
+      "fr/domino": {
+       "families": 5,
+       "tokens": 7903,
+       "chats": 60,
+       "targets": 289,
+       "singles": 50
+      },
+      "pl/transfer": {
+       "families": 5,
+       "tokens": 13888,
+       "chats": 200,
+       "targets": 1093,
+       "singles": 170
+      },
+      "uk/belief": {
+       "families": 5,
+       "tokens": 35844,
+       "chats": 148,
+       "targets": 910,
+       "singles": 128
+      }
+     },
+     "sha256": "91ca1f498cdc922d8ff0e912a1e39fae183ba940b5c0a3966a45c108bdb5b0b5",
+     "tokens": 886203,
+     "records": 6756,
+     "targets": 47628
+    },
+    {
+     "phase": "epoch-5",
+     "drawn": 1372,
+     "pending": [
+      1141,
+      1143,
+      1170,
+      1366
+     ],
+     "cells": {
+      "es/domino": {
+       "families": 7,
+       "tokens": 10855,
+       "chats": 84,
+       "targets": 363,
+       "singles": 70
+      },
+      "uk/journal": {
+       "families": 7,
+       "tokens": 15562,
+       "chats": 112,
+       "targets": 1514,
+       "singles": 96
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 45149,
+       "chats": 180,
+       "targets": 1576,
+       "singles": 156
+      },
+      "de/journal": {
+       "families": 4,
+       "tokens": 6537,
+       "chats": 56,
+       "targets": 718,
+       "singles": 48
+      },
+      "es/belief": {
+       "families": 7,
+       "tokens": 50033,
+       "chats": 216,
+       "targets": 1406,
+       "singles": 188
+      },
+      "de/logic": {
+       "families": 6,
+       "tokens": 27606,
+       "chats": 168,
+       "targets": 942,
+       "singles": 144
+      },
+      "en/space": {
+       "families": 7,
+       "tokens": 18575,
+       "chats": 196,
+       "targets": 1416,
+       "singles": 168
+      },
+      "en/circuit": {
+       "families": 6,
+       "tokens": 14733,
+       "chats": 132,
+       "targets": 938,
+       "singles": 120
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10221,
+       "chats": 72,
+       "targets": 307,
+       "singles": 60
+      },
+      "de/space": {
+       "families": 5,
+       "tokens": 13747,
+       "chats": 140,
+       "targets": 1014,
+       "singles": 120
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 9512,
+       "chats": 120,
+       "targets": 860,
+       "singles": 108
+      },
+      "pl/visit": {
+       "families": 5,
+       "tokens": 7293,
+       "chats": 100,
+       "targets": 620,
+       "singles": 90
+      },
+      "uk/belief": {
+       "families": 6,
+       "tokens": 42348,
+       "chats": 188,
+       "targets": 1215,
+       "singles": 164
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10105,
+       "chats": 72,
+       "targets": 310,
+       "singles": 60
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 38235,
+       "chats": 172,
+       "targets": 1269,
+       "singles": 148
+      },
+      "fr/journal": {
+       "families": 5,
+       "tokens": 14658,
+       "chats": 84,
+       "targets": 1688,
+       "singles": 72
+      },
+      "de/domino": {
+       "families": 5,
+       "tokens": 8180,
+       "chats": 60,
+       "targets": 246,
+       "singles": 50
+      },
+      "es/logic": {
+       "families": 6,
+       "tokens": 28571,
+       "chats": 168,
+       "targets": 887,
+       "singles": 144
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 9529,
+       "chats": 120,
+       "targets": 883,
+       "singles": 108
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 45437,
+       "chats": 176,
+       "targets": 1371,
+       "singles": 152
+      },
+      "es/journal": {
+       "families": 5,
+       "tokens": 15311,
+       "chats": 84,
+       "targets": 1861,
+       "singles": 72
+      },
+      "en/journal": {
+       "families": 5,
+       "tokens": 13642,
+       "chats": 84,
+       "targets": 1721,
+       "singles": 72
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 18647,
+       "chats": 168,
+       "targets": 1137,
+       "singles": 144
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 18433,
+       "chats": 168,
+       "targets": 1194,
+       "singles": 144
+      },
+      "fr/transfer": {
+       "families": 6,
+       "tokens": 18327,
+       "chats": 240,
+       "targets": 1377,
+       "singles": 204
+      },
+      "fr/visit": {
+       "families": 5,
+       "tokens": 8146,
+       "chats": 100,
+       "targets": 722,
+       "singles": 90
+      },
+      "uk/visit": {
+       "families": 6,
+       "tokens": 10443,
+       "chats": 120,
+       "targets": 793,
+       "singles": 108
+      },
+      "en/logic": {
+       "families": 5,
+       "tokens": 21128,
+       "chats": 140,
+       "targets": 985,
+       "singles": 120
+      },
+      "uk/circuit": {
+       "families": 6,
+       "tokens": 18779,
+       "chats": 132,
+       "targets": 976,
+       "singles": 120
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 39356,
+       "chats": 176,
+       "targets": 1215,
+       "singles": 152
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 17465,
+       "chats": 132,
+       "targets": 911,
+       "singles": 120
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 15587,
+       "chats": 132,
+       "targets": 952,
+       "singles": 120
+      },
+      "fr/domino": {
+       "families": 5,
+       "tokens": 7915,
+       "chats": 60,
+       "targets": 293,
+       "singles": 50
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 16853,
+       "chats": 240,
+       "targets": 1384,
+       "singles": 204
+      },
+      "pl/logic": {
+       "families": 6,
+       "tokens": 26361,
+       "chats": 168,
+       "targets": 785,
+       "singles": 144
+      },
+      "es/transfer": {
+       "families": 5,
+       "tokens": 13216,
+       "chats": 200,
+       "targets": 1165,
+       "singles": 170
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8683,
+       "chats": 72,
+       "targets": 328,
+       "singles": 60
+      },
+      "fr/space": {
+       "families": 5,
+       "tokens": 14949,
+       "chats": 140,
+       "targets": 987,
+       "singles": 120
+      },
+      "es/visit": {
+       "families": 5,
+       "tokens": 8340,
+       "chats": 100,
+       "targets": 665,
+       "singles": 90
+      },
+      "pl/space": {
+       "families": 5,
+       "tokens": 15577,
+       "chats": 140,
+       "targets": 1019,
+       "singles": 120
+      },
+      "fr/logic": {
+       "families": 5,
+       "tokens": 28172,
+       "chats": 140,
+       "targets": 1010,
+       "singles": 120
+      },
+      "pl/transfer": {
+       "families": 6,
+       "tokens": 17538,
+       "chats": 240,
+       "targets": 1282,
+       "singles": 204
+      },
+      "de/transfer": {
+       "families": 5,
+       "tokens": 13182,
+       "chats": 200,
+       "targets": 1137,
+       "singles": 170
+      },
+      "uk/transfer": {
+       "families": 5,
+       "tokens": 13911,
+       "chats": 200,
+       "targets": 1154,
+       "singles": 170
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 17084,
+       "chats": 132,
+       "targets": 997,
+       "singles": 120
+      },
+      "pl/circuit": {
+       "families": 5,
+       "tokens": 14034,
+       "chats": 110,
+       "targets": 796,
+       "singles": 100
+      },
+      "uk/logic": {
+       "families": 5,
+       "tokens": 22531,
+       "chats": 140,
+       "targets": 689,
+       "singles": 120
+      },
+      "pl/journal": {
+       "families": 5,
+       "tokens": 10621,
+       "chats": 84,
+       "targets": 1043,
+       "singles": 72
+      }
+     },
+     "sha256": "888c7f34aa8d19428e2ea1641ff8838ba5f22e11b8d232b273394ab2cc2cb26d",
+     "tokens": 891117,
+     "records": 6658,
+     "targets": 48121
+    },
+    {
+     "phase": "epoch-6",
+     "drawn": 1646,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "de/journal": {
+       "families": 4,
+       "tokens": 10116,
+       "chats": 70,
+       "targets": 1163,
+       "singles": 60
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 39330,
+       "chats": 176,
+       "targets": 1624,
+       "singles": 152
+      },
+      "de/domino": {
+       "families": 6,
+       "tokens": 10110,
+       "chats": 72,
+       "targets": 316,
+       "singles": 60
+      },
+      "de/space": {
+       "families": 6,
+       "tokens": 16010,
+       "chats": 168,
+       "targets": 1138,
+       "singles": 144
+      },
+      "fr/domino": {
+       "families": 7,
+       "tokens": 10884,
+       "chats": 84,
+       "targets": 376,
+       "singles": 70
+      },
+      "fr/logic": {
+       "families": 7,
+       "tokens": 39376,
+       "chats": 196,
+       "targets": 1410,
+       "singles": 168
+      },
+      "uk/logic": {
+       "families": 7,
+       "tokens": 32836,
+       "chats": 196,
+       "targets": 1023,
+       "singles": 168
+      },
+      "pl/space": {
+       "families": 6,
+       "tokens": 18630,
+       "chats": 168,
+       "targets": 1201,
+       "singles": 144
+      },
+      "en/logic": {
+       "families": 7,
+       "tokens": 30122,
+       "chats": 196,
+       "targets": 1362,
+       "singles": 168
+      },
+      "de/transfer": {
+       "families": 7,
+       "tokens": 18464,
+       "chats": 280,
+       "targets": 1541,
+       "singles": 238
+      },
+      "es/transfer": {
+       "families": 6,
+       "tokens": 16250,
+       "chats": 240,
+       "targets": 1386,
+       "singles": 204
+      },
+      "fr/visit": {
+       "families": 7,
+       "tokens": 11459,
+       "chats": 140,
+       "targets": 1053,
+       "singles": 126
+      },
+      "fr/journal": {
+       "families": 4,
+       "tokens": 11999,
+       "chats": 84,
+       "targets": 1307,
+       "singles": 72
+      },
+      "uk/transfer": {
+       "families": 7,
+       "tokens": 19720,
+       "chats": 280,
+       "targets": 1518,
+       "singles": 238
+      },
+      "es/visit": {
+       "families": 7,
+       "tokens": 11452,
+       "chats": 140,
+       "targets": 953,
+       "singles": 126
+      },
+      "pl/visit": {
+       "families": 7,
+       "tokens": 10839,
+       "chats": 140,
+       "targets": 980,
+       "singles": 126
+      },
+      "pl/circuit": {
+       "families": 7,
+       "tokens": 19819,
+       "chats": 154,
+       "targets": 1058,
+       "singles": 140
+      },
+      "de/logic": {
+       "families": 6,
+       "tokens": 27453,
+       "chats": 168,
+       "targets": 900,
+       "singles": 144
+      },
+      "fr/space": {
+       "families": 6,
+       "tokens": 18422,
+       "chats": 168,
+       "targets": 1154,
+       "singles": 144
+      },
+      "es/journal": {
+       "families": 4,
+       "tokens": 13557,
+       "chats": 84,
+       "targets": 1554,
+       "singles": 72
+      },
+      "en/journal": {
+       "families": 4,
+       "tokens": 12509,
+       "chats": 84,
+       "targets": 1409,
+       "singles": 72
+      },
+      "es/space": {
+       "families": 5,
+       "tokens": 15662,
+       "chats": 140,
+       "targets": 923,
+       "singles": 120
+      },
+      "uk/belief": {
+       "families": 6,
+       "tokens": 40562,
+       "chats": 176,
+       "targets": 1113,
+       "singles": 152
+      },
+      "es/logic": {
+       "families": 6,
+       "tokens": 28841,
+       "chats": 168,
+       "targets": 858,
+       "singles": 144
+      },
+      "pl/transfer": {
+       "families": 6,
+       "tokens": 16624,
+       "chats": 240,
+       "targets": 1238,
+       "singles": 204
+      },
+      "pl/logic": {
+       "families": 5,
+       "tokens": 22073,
+       "chats": 140,
+       "targets": 658,
+       "singles": 120
+      },
+      "uk/visit": {
+       "families": 5,
+       "tokens": 8378,
+       "chats": 100,
+       "targets": 658,
+       "singles": 90
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10001,
+       "chats": 72,
+       "targets": 314,
+       "singles": 60
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 9366,
+       "chats": 120,
+       "targets": 799,
+       "singles": 108
+      },
+      "es/circuit": {
+       "families": 5,
+       "tokens": 13889,
+       "chats": 110,
+       "targets": 735,
+       "singles": 100
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 40297,
+       "chats": 180,
+       "targets": 1381,
+       "singles": 156
+      },
+      "en/space": {
+       "families": 6,
+       "tokens": 15747,
+       "chats": 168,
+       "targets": 1176,
+       "singles": 144
+      },
+      "uk/journal": {
+       "families": 3,
+       "tokens": 9728,
+       "chats": 56,
+       "targets": 902,
+       "singles": 48
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 14733,
+       "chats": 132,
+       "targets": 831,
+       "singles": 120
+      },
+      "pl/journal": {
+       "families": 3,
+       "tokens": 7429,
+       "chats": 56,
+       "targets": 783,
+       "singles": 48
+      },
+      "pl/domino": {
+       "families": 5,
+       "tokens": 8593,
+       "chats": 60,
+       "targets": 263,
+       "singles": 50
+      },
+      "pl/belief": {
+       "families": 5,
+       "tokens": 37155,
+       "chats": 156,
+       "targets": 895,
+       "singles": 136
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9303,
+       "chats": 72,
+       "targets": 294,
+       "singles": 60
+      },
+      "fr/circuit": {
+       "families": 5,
+       "tokens": 15169,
+       "chats": 110,
+       "targets": 776,
+       "singles": 100
+      },
+      "fr/transfer": {
+       "families": 6,
+       "tokens": 18242,
+       "chats": 240,
+       "targets": 1382,
+       "singles": 204
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 9035,
+       "chats": 72,
+       "targets": 342,
+       "singles": 60
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 9520,
+       "chats": 120,
+       "targets": 800,
+       "singles": 108
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 16412,
+       "chats": 240,
+       "targets": 1383,
+       "singles": 204
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 47073,
+       "chats": 184,
+       "targets": 1329,
+       "singles": 160
+      },
+      "uk/circuit": {
+       "families": 5,
+       "tokens": 15209,
+       "chats": 110,
+       "targets": 773,
+       "singles": 100
+      },
+      "es/belief": {
+       "families": 6,
+       "tokens": 44050,
+       "chats": 184,
+       "targets": 1326,
+       "singles": 160
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 18939,
+       "chats": 168,
+       "targets": 1221,
+       "singles": 144
+      },
+      "en/circuit": {
+       "families": 5,
+       "tokens": 12028,
+       "chats": 110,
+       "targets": 762,
+       "singles": 100
+      }
+     },
+     "sha256": "e308b4d2fdee7ae5499cdebece31d047d2d00962d9e7c6e0c00e24d1ad4800f0",
+     "tokens": 913415,
+     "records": 6972,
+     "targets": 48341
+    },
+    {
+     "phase": "epoch-7",
+     "drawn": 1920,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "en/circuit": {
+       "families": 7,
+       "tokens": 17385,
+       "chats": 154,
+       "targets": 1122,
+       "singles": 140
+      },
+      "es/space": {
+       "families": 8,
+       "tokens": 25058,
+       "chats": 224,
+       "targets": 1507,
+       "singles": 192
+      },
+      "uk/visit": {
+       "families": 7,
+       "tokens": 12339,
+       "chats": 140,
+       "targets": 1024,
+       "singles": 126
+      },
+      "de/logic": {
+       "families": 7,
+       "tokens": 31448,
+       "chats": 196,
+       "targets": 1107,
+       "singles": 168
+      },
+      "uk/circuit": {
+       "families": 7,
+       "tokens": 21275,
+       "chats": 154,
+       "targets": 1102,
+       "singles": 140
+      },
+      "de/space": {
+       "families": 7,
+       "tokens": 18365,
+       "chats": 196,
+       "targets": 1310,
+       "singles": 168
+      },
+      "es/transfer": {
+       "families": 7,
+       "tokens": 19161,
+       "chats": 280,
+       "targets": 1510,
+       "singles": 238
+      },
+      "pl/logic": {
+       "families": 7,
+       "tokens": 30623,
+       "chats": 196,
+       "targets": 897,
+       "singles": 168
+      },
+      "pl/belief": {
+       "families": 7,
+       "tokens": 46504,
+       "chats": 212,
+       "targets": 1456,
+       "singles": 184
+      },
+      "pl/domino": {
+       "families": 7,
+       "tokens": 11856,
+       "chats": 84,
+       "targets": 360,
+       "singles": 70
+      },
+      "es/circuit": {
+       "families": 8,
+       "tokens": 21866,
+       "chats": 176,
+       "targets": 1117,
+       "singles": 160
+      },
+      "fr/circuit": {
+       "families": 8,
+       "tokens": 24180,
+       "chats": 176,
+       "targets": 1355,
+       "singles": 160
+      },
+      "fr/space": {
+       "families": 8,
+       "tokens": 23766,
+       "chats": 224,
+       "targets": 1575,
+       "singles": 192
+      },
+      "de/domino": {
+       "families": 7,
+       "tokens": 11589,
+       "chats": 84,
+       "targets": 368,
+       "singles": 70
+      },
+      "pl/space": {
+       "families": 7,
+       "tokens": 21551,
+       "chats": 196,
+       "targets": 1371,
+       "singles": 168
+      },
+      "fr/belief": {
+       "families": 7,
+       "tokens": 49730,
+       "chats": 216,
+       "targets": 1944,
+       "singles": 188
+      },
+      "fr/logic": {
+       "families": 6,
+       "tokens": 33837,
+       "chats": 168,
+       "targets": 1231,
+       "singles": 144
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 14732,
+       "chats": 132,
+       "targets": 868,
+       "singles": 120
+      },
+      "de/transfer": {
+       "families": 6,
+       "tokens": 16166,
+       "chats": 240,
+       "targets": 1341,
+       "singles": 204
+      },
+      "fr/visit": {
+       "families": 6,
+       "tokens": 9331,
+       "chats": 120,
+       "targets": 838,
+       "singles": 108
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 44331,
+       "chats": 176,
+       "targets": 1326,
+       "singles": 152
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10080,
+       "chats": 72,
+       "targets": 322,
+       "singles": 60
+      },
+      "es/belief": {
+       "families": 6,
+       "tokens": 42984,
+       "chats": 172,
+       "targets": 1191,
+       "singles": 148
+      },
+      "es/logic": {
+       "families": 6,
+       "tokens": 28215,
+       "chats": 168,
+       "targets": 916,
+       "singles": 144
+      },
+      "uk/transfer": {
+       "families": 6,
+       "tokens": 16896,
+       "chats": 240,
+       "targets": 1309,
+       "singles": 204
+      },
+      "es/visit": {
+       "families": 6,
+       "tokens": 9560,
+       "chats": 120,
+       "targets": 702,
+       "singles": 108
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8622,
+       "chats": 72,
+       "targets": 299,
+       "singles": 60
+      },
+      "pl/visit": {
+       "families": 6,
+       "tokens": 9536,
+       "chats": 120,
+       "targets": 805,
+       "singles": 108
+      },
+      "fr/domino": {
+       "families": 6,
+       "tokens": 9468,
+       "chats": 72,
+       "targets": 343,
+       "singles": 60
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 16199,
+       "chats": 240,
+       "targets": 1409,
+       "singles": 204
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 8967,
+       "chats": 120,
+       "targets": 754,
+       "singles": 108
+      },
+      "fr/transfer": {
+       "families": 6,
+       "tokens": 18088,
+       "chats": 240,
+       "targets": 1359,
+       "singles": 204
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 36161,
+       "chats": 176,
+       "targets": 1293,
+       "singles": 152
+      },
+      "en/space": {
+       "families": 6,
+       "tokens": 15344,
+       "chats": 168,
+       "targets": 1124,
+       "singles": 144
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 16349,
+       "chats": 132,
+       "targets": 966,
+       "singles": 120
+      },
+      "uk/belief": {
+       "families": 6,
+       "tokens": 39942,
+       "chats": 172,
+       "targets": 1226,
+       "singles": 148
+      },
+      "uk/space": {
+       "families": 7,
+       "tokens": 22149,
+       "chats": 196,
+       "targets": 1496,
+       "singles": 168
+      },
+      "pl/transfer": {
+       "families": 6,
+       "tokens": 16298,
+       "chats": 240,
+       "targets": 1263,
+       "singles": 204
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 9048,
+       "chats": 120,
+       "targets": 774,
+       "singles": 108
+      },
+      "uk/logic": {
+       "families": 6,
+       "tokens": 27791,
+       "chats": 168,
+       "targets": 910,
+       "singles": 144
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9385,
+       "chats": 72,
+       "targets": 306,
+       "singles": 60
+      },
+      "en/logic": {
+       "families": 7,
+       "tokens": 29343,
+       "chats": 196,
+       "targets": 1262,
+       "singles": 168
+      }
+     },
+     "sha256": "0e05ef0f66bcf4146f4687baf3c41f9ad597e75a151d3140f2d18aab8cc6deb8",
+     "tokens": 905518,
+     "records": 7020,
+     "targets": 44758
+    },
+    {
+     "phase": "epoch-8",
+     "drawn": 2194,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "pl/visit": {
+       "families": 7,
+       "tokens": 10310,
+       "chats": 140,
+       "targets": 934,
+       "singles": 126
+      },
+      "de/domino": {
+       "families": 7,
+       "tokens": 11811,
+       "chats": 84,
+       "targets": 355,
+       "singles": 70
+      },
+      "de/space": {
+       "families": 7,
+       "tokens": 19282,
+       "chats": 196,
+       "targets": 1416,
+       "singles": 168
+      },
+      "en/visit": {
+       "families": 6,
+       "tokens": 8511,
+       "chats": 120,
+       "targets": 793,
+       "singles": 108
+      },
+      "uk/transfer": {
+       "families": 6,
+       "tokens": 17982,
+       "chats": 240,
+       "targets": 1402,
+       "singles": 204
+      },
+      "pl/logic": {
+       "families": 6,
+       "tokens": 26469,
+       "chats": 168,
+       "targets": 846,
+       "singles": 144
+      },
+      "uk/belief": {
+       "families": 7,
+       "tokens": 48177,
+       "chats": 200,
+       "targets": 1323,
+       "singles": 172
+      },
+      "en/space": {
+       "families": 6,
+       "tokens": 15524,
+       "chats": 168,
+       "targets": 1113,
+       "singles": 144
+      },
+      "pl/space": {
+       "families": 7,
+       "tokens": 21590,
+       "chats": 196,
+       "targets": 1369,
+       "singles": 168
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 35570,
+       "chats": 180,
+       "targets": 1113,
+       "singles": 156
+      },
+      "en/transfer": {
+       "families": 7,
+       "tokens": 18453,
+       "chats": 280,
+       "targets": 1524,
+       "singles": 238
+      },
+      "uk/visit": {
+       "families": 6,
+       "tokens": 10797,
+       "chats": 120,
+       "targets": 888,
+       "singles": 108
+      },
+      "uk/logic": {
+       "families": 7,
+       "tokens": 33156,
+       "chats": 196,
+       "targets": 1016,
+       "singles": 168
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 15576,
+       "chats": 132,
+       "targets": 869,
+       "singles": 120
+      },
+      "de/logic": {
+       "families": 7,
+       "tokens": 31799,
+       "chats": 196,
+       "targets": 1056,
+       "singles": 168
+      },
+      "de/visit": {
+       "families": 7,
+       "tokens": 10634,
+       "chats": 140,
+       "targets": 942,
+       "singles": 126
+      },
+      "es/belief": {
+       "families": 7,
+       "tokens": 46321,
+       "chats": 204,
+       "targets": 1565,
+       "singles": 176
+      },
+      "fr/transfer": {
+       "families": 6,
+       "tokens": 18734,
+       "chats": 240,
+       "targets": 1367,
+       "singles": 204
+      },
+      "fr/belief": {
+       "families": 7,
+       "tokens": 51784,
+       "chats": 208,
+       "targets": 2098,
+       "singles": 180
+      },
+      "uk/circuit": {
+       "families": 7,
+       "tokens": 21594,
+       "chats": 154,
+       "targets": 1174,
+       "singles": 140
+      },
+      "fr/visit": {
+       "families": 7,
+       "tokens": 11437,
+       "chats": 140,
+       "targets": 952,
+       "singles": 126
+      },
+      "fr/logic": {
+       "families": 7,
+       "tokens": 38929,
+       "chats": 196,
+       "targets": 1398,
+       "singles": 168
+      },
+      "de/circuit": {
+       "families": 7,
+       "tokens": 17598,
+       "chats": 154,
+       "targets": 1010,
+       "singles": 140
+      },
+      "en/belief": {
+       "families": 7,
+       "tokens": 43194,
+       "chats": 216,
+       "targets": 1524,
+       "singles": 188
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 48431,
+       "chats": 192,
+       "targets": 1469,
+       "singles": 168
+      },
+      "pl/transfer": {
+       "families": 7,
+       "tokens": 19933,
+       "chats": 280,
+       "targets": 1461,
+       "singles": 238
+      },
+      "en/circuit": {
+       "families": 7,
+       "tokens": 17720,
+       "chats": 154,
+       "targets": 1190,
+       "singles": 140
+      },
+      "es/visit": {
+       "families": 7,
+       "tokens": 11021,
+       "chats": 140,
+       "targets": 890,
+       "singles": 126
+      },
+      "es/transfer": {
+       "families": 7,
+       "tokens": 18355,
+       "chats": 280,
+       "targets": 1576,
+       "singles": 238
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9288,
+       "chats": 72,
+       "targets": 303,
+       "singles": 60
+      },
+      "de/transfer": {
+       "families": 7,
+       "tokens": 18987,
+       "chats": 280,
+       "targets": 1600,
+       "singles": 238
+      },
+      "fr/domino": {
+       "families": 6,
+       "tokens": 9256,
+       "chats": 72,
+       "targets": 316,
+       "singles": 60
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10546,
+       "chats": 72,
+       "targets": 318,
+       "singles": 60
+      },
+      "es/logic": {
+       "families": 7,
+       "tokens": 33982,
+       "chats": 196,
+       "targets": 1024,
+       "singles": 168
+      },
+      "uk/domino": {
+       "families": 7,
+       "tokens": 11544,
+       "chats": 84,
+       "targets": 342,
+       "singles": 70
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8663,
+       "chats": 72,
+       "targets": 319,
+       "singles": 60
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 18229,
+       "chats": 132,
+       "targets": 1003,
+       "singles": 120
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 17478,
+       "chats": 132,
+       "targets": 983,
+       "singles": 120
+      },
+      "fr/space": {
+       "families": 5,
+       "tokens": 14959,
+       "chats": 140,
+       "targets": 993,
+       "singles": 120
+      },
+      "uk/space": {
+       "families": 6,
+       "tokens": 19072,
+       "chats": 168,
+       "targets": 1266,
+       "singles": 144
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 18129,
+       "chats": 168,
+       "targets": 1147,
+       "singles": 144
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25403,
+       "chats": 168,
+       "targets": 1111,
+       "singles": 144
+      }
+     },
+     "sha256": "e37e902d8135b862a61cd5510b8a8a63c8005d1bc804d8d881879f20e7ca52d9",
+     "tokens": 916228,
+     "records": 7070,
+     "targets": 45358
+    },
+    {
+     "phase": "epoch-9",
+     "drawn": 2468,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "uk/transfer": {
+       "families": 7,
+       "tokens": 19977,
+       "chats": 280,
+       "targets": 1527,
+       "singles": 238
+      },
+      "pl/belief": {
+       "families": 7,
+       "tokens": 49321,
+       "chats": 212,
+       "targets": 1356,
+       "singles": 184
+      },
+      "fr/transfer": {
+       "families": 7,
+       "tokens": 20694,
+       "chats": 280,
+       "targets": 1450,
+       "singles": 238
+      },
+      "en/space": {
+       "families": 7,
+       "tokens": 17982,
+       "chats": 196,
+       "targets": 1258,
+       "singles": 168
+      },
+      "de/belief": {
+       "families": 8,
+       "tokens": 55612,
+       "chats": 236,
+       "targets": 1767,
+       "singles": 204
+      },
+      "es/domino": {
+       "families": 7,
+       "tokens": 10828,
+       "chats": 84,
+       "targets": 356,
+       "singles": 70
+      },
+      "pl/circuit": {
+       "families": 7,
+       "tokens": 19638,
+       "chats": 154,
+       "targets": 1088,
+       "singles": 140
+      },
+      "en/domino": {
+       "families": 7,
+       "tokens": 10159,
+       "chats": 84,
+       "targets": 361,
+       "singles": 70
+      },
+      "pl/domino": {
+       "families": 7,
+       "tokens": 12081,
+       "chats": 84,
+       "targets": 367,
+       "singles": 70
+      },
+      "uk/visit": {
+       "families": 8,
+       "tokens": 13476,
+       "chats": 160,
+       "targets": 1128,
+       "singles": 144
+      },
+      "en/visit": {
+       "families": 7,
+       "tokens": 10520,
+       "chats": 140,
+       "targets": 982,
+       "singles": 126
+      },
+      "pl/logic": {
+       "families": 7,
+       "tokens": 30562,
+       "chats": 196,
+       "targets": 898,
+       "singles": 168
+      },
+      "fr/space": {
+       "families": 7,
+       "tokens": 20291,
+       "chats": 196,
+       "targets": 1336,
+       "singles": 168
+      },
+      "fr/domino": {
+       "families": 7,
+       "tokens": 10777,
+       "chats": 84,
+       "targets": 383,
+       "singles": 70
+      },
+      "es/visit": {
+       "families": 7,
+       "tokens": 11320,
+       "chats": 140,
+       "targets": 920,
+       "singles": 126
+      },
+      "pl/visit": {
+       "families": 6,
+       "tokens": 9276,
+       "chats": 120,
+       "targets": 798,
+       "singles": 108
+      },
+      "es/circuit": {
+       "families": 6,
+       "tokens": 17016,
+       "chats": 132,
+       "targets": 959,
+       "singles": 120
+      },
+      "en/circuit": {
+       "families": 6,
+       "tokens": 15260,
+       "chats": 132,
+       "targets": 989,
+       "singles": 120
+      },
+      "de/visit": {
+       "families": 6,
+       "tokens": 8911,
+       "chats": 120,
+       "targets": 775,
+       "singles": 108
+      },
+      "es/transfer": {
+       "families": 7,
+       "tokens": 18569,
+       "chats": 280,
+       "targets": 1555,
+       "singles": 238
+      },
+      "fr/circuit": {
+       "families": 6,
+       "tokens": 18112,
+       "chats": 132,
+       "targets": 988,
+       "singles": 120
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25139,
+       "chats": 168,
+       "targets": 1094,
+       "singles": 144
+      },
+      "uk/space": {
+       "families": 7,
+       "tokens": 22160,
+       "chats": 196,
+       "targets": 1471,
+       "singles": 168
+      },
+      "pl/space": {
+       "families": 6,
+       "tokens": 18933,
+       "chats": 168,
+       "targets": 1267,
+       "singles": 144
+      },
+      "de/logic": {
+       "families": 6,
+       "tokens": 27124,
+       "chats": 168,
+       "targets": 963,
+       "singles": 144
+      },
+      "fr/logic": {
+       "families": 6,
+       "tokens": 33001,
+       "chats": 168,
+       "targets": 1195,
+       "singles": 144
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 45584,
+       "chats": 176,
+       "targets": 1550,
+       "singles": 152
+      },
+      "de/circuit": {
+       "families": 7,
+       "tokens": 17776,
+       "chats": 154,
+       "targets": 1075,
+       "singles": 140
+      },
+      "es/logic": {
+       "families": 7,
+       "tokens": 33611,
+       "chats": 196,
+       "targets": 1000,
+       "singles": 168
+      },
+      "uk/circuit": {
+       "families": 6,
+       "tokens": 17484,
+       "chats": 132,
+       "targets": 909,
+       "singles": 120
+      },
+      "es/space": {
+       "families": 6,
+       "tokens": 19109,
+       "chats": 168,
+       "targets": 1155,
+       "singles": 144
+      },
+      "de/space": {
+       "families": 6,
+       "tokens": 16320,
+       "chats": 168,
+       "targets": 1165,
+       "singles": 144
+      },
+      "de/domino": {
+       "families": 6,
+       "tokens": 9978,
+       "chats": 72,
+       "targets": 305,
+       "singles": 60
+      },
+      "uk/belief": {
+       "families": 6,
+       "tokens": 46202,
+       "chats": 180,
+       "targets": 1068,
+       "singles": 156
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 10296,
+       "chats": 72,
+       "targets": 331,
+       "singles": 60
+      },
+      "en/belief": {
+       "families": 6,
+       "tokens": 36608,
+       "chats": 172,
+       "targets": 1315,
+       "singles": 148
+      },
+      "de/transfer": {
+       "families": 6,
+       "tokens": 15892,
+       "chats": 240,
+       "targets": 1384,
+       "singles": 204
+      },
+      "en/transfer": {
+       "families": 7,
+       "tokens": 18516,
+       "chats": 280,
+       "targets": 1556,
+       "singles": 238
+      },
+      "pl/transfer": {
+       "families": 6,
+       "tokens": 17559,
+       "chats": 240,
+       "targets": 1314,
+       "singles": 204
+      },
+      "uk/logic": {
+       "families": 6,
+       "tokens": 27917,
+       "chats": 168,
+       "targets": 867,
+       "singles": 144
+      },
+      "fr/visit": {
+       "families": 6,
+       "tokens": 10033,
+       "chats": 120,
+       "targets": 893,
+       "singles": 108
+      },
+      "es/belief": {
+       "families": 6,
+       "tokens": 42283,
+       "chats": 184,
+       "targets": 1387,
+       "singles": 160
+      }
+     },
+     "sha256": "16d8b8c54ae12b283768b028bd29af50ae5c61c0efb95ec96740b5b941f647c0",
+     "tokens": 911907,
+     "records": 7032,
+     "targets": 44505
+    },
+    {
+     "phase": "epoch-10",
+     "drawn": 2742,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "uk/belief": {
+       "families": 7,
+       "tokens": 47650,
+       "chats": 208,
+       "targets": 1586,
+       "singles": 180
+      },
+      "de/space": {
+       "families": 7,
+       "tokens": 19238,
+       "chats": 196,
+       "targets": 1407,
+       "singles": 168
+      },
+      "uk/transfer": {
+       "families": 7,
+       "tokens": 19825,
+       "chats": 280,
+       "targets": 1547,
+       "singles": 238
+      },
+      "es/circuit": {
+       "families": 7,
+       "tokens": 19676,
+       "chats": 154,
+       "targets": 1105,
+       "singles": 140
+      },
+      "uk/domino": {
+       "families": 6,
+       "tokens": 9997,
+       "chats": 72,
+       "targets": 327,
+       "singles": 60
+      },
+      "pl/space": {
+       "families": 7,
+       "tokens": 21924,
+       "chats": 196,
+       "targets": 1389,
+       "singles": 168
+      },
+      "en/space": {
+       "families": 7,
+       "tokens": 18507,
+       "chats": 196,
+       "targets": 1370,
+       "singles": 168
+      },
+      "es/space": {
+       "families": 7,
+       "tokens": 21252,
+       "chats": 196,
+       "targets": 1291,
+       "singles": 168
+      },
+      "pl/domino": {
+       "families": 6,
+       "tokens": 10302,
+       "chats": 72,
+       "targets": 324,
+       "singles": 60
+      },
+      "pl/logic": {
+       "families": 7,
+       "tokens": 30995,
+       "chats": 196,
+       "targets": 978,
+       "singles": 168
+      },
+      "es/domino": {
+       "families": 6,
+       "tokens": 9473,
+       "chats": 72,
+       "targets": 327,
+       "singles": 60
+      },
+      "uk/logic": {
+       "families": 7,
+       "tokens": 31134,
+       "chats": 196,
+       "targets": 1014,
+       "singles": 168
+      },
+      "de/visit": {
+       "families": 7,
+       "tokens": 11115,
+       "chats": 140,
+       "targets": 1021,
+       "singles": 126
+      },
+      "de/transfer": {
+       "families": 7,
+       "tokens": 18733,
+       "chats": 280,
+       "targets": 1529,
+       "singles": 238
+      },
+      "fr/visit": {
+       "families": 7,
+       "tokens": 11313,
+       "chats": 140,
+       "targets": 983,
+       "singles": 126
+      },
+      "pl/belief": {
+       "families": 6,
+       "tokens": 39114,
+       "chats": 188,
+       "targets": 1298,
+       "singles": 164
+      },
+      "de/domino": {
+       "families": 7,
+       "tokens": 11793,
+       "chats": 84,
+       "targets": 359,
+       "singles": 70
+      },
+      "es/belief": {
+       "families": 7,
+       "tokens": 51408,
+       "chats": 208,
+       "targets": 1477,
+       "singles": 180
+      },
+      "en/logic": {
+       "families": 6,
+       "tokens": 25259,
+       "chats": 168,
+       "targets": 1132,
+       "singles": 144
+      },
+      "en/visit": {
+       "families": 7,
+       "tokens": 10324,
+       "chats": 140,
+       "targets": 943,
+       "singles": 126
+      },
+      "uk/circuit": {
+       "families": 7,
+       "tokens": 21481,
+       "chats": 154,
+       "targets": 1123,
+       "singles": 140
+      },
+      "en/circuit": {
+       "families": 6,
+       "tokens": 14615,
+       "chats": 132,
+       "targets": 873,
+       "singles": 120
+      },
+      "fr/domino": {
+       "families": 7,
+       "tokens": 11046,
+       "chats": 84,
+       "targets": 401,
+       "singles": 70
+      },
+      "fr/logic": {
+       "families": 7,
+       "tokens": 39161,
+       "chats": 196,
+       "targets": 1429,
+       "singles": 168
+      },
+      "en/domino": {
+       "families": 6,
+       "tokens": 8685,
+       "chats": 72,
+       "targets": 336,
+       "singles": 60
+      },
+      "fr/belief": {
+       "families": 6,
+       "tokens": 45792,
+       "chats": 176,
+       "targets": 1656,
+       "singles": 152
+      },
+      "de/logic": {
+       "families": 7,
+       "tokens": 31397,
+       "chats": 196,
+       "targets": 1077,
+       "singles": 168
+      },
+      "pl/circuit": {
+       "families": 6,
+       "tokens": 16536,
+       "chats": 132,
+       "targets": 878,
+       "singles": 120
+      },
+      "fr/circuit": {
+       "families": 7,
+       "tokens": 21292,
+       "chats": 154,
+       "targets": 1142,
+       "singles": 140
+      },
+      "fr/transfer": {
+       "families": 7,
+       "tokens": 21289,
+       "chats": 280,
+       "targets": 1572,
+       "singles": 238
+      },
+      "fr/space": {
+       "families": 6,
+       "tokens": 18388,
+       "chats": 168,
+       "targets": 1250,
+       "singles": 144
+      },
+      "pl/transfer": {
+       "families": 7,
+       "tokens": 20222,
+       "chats": 280,
+       "targets": 1546,
+       "singles": 238
+      },
+      "pl/visit": {
+       "families": 7,
+       "tokens": 11488,
+       "chats": 140,
+       "targets": 952,
+       "singles": 126
+      },
+      "en/belief": {
+       "families": 7,
+       "tokens": 41300,
+       "chats": 208,
+       "targets": 1640,
+       "singles": 180
+      },
+      "de/belief": {
+       "families": 6,
+       "tokens": 41859,
+       "chats": 172,
+       "targets": 1423,
+       "singles": 148
+      },
+      "uk/visit": {
+       "families": 5,
+       "tokens": 8340,
+       "chats": 100,
+       "targets": 708,
+       "singles": 90
+      },
+      "de/circuit": {
+       "families": 6,
+       "tokens": 15460,
+       "chats": 132,
+       "targets": 955,
+       "singles": 120
+      },
+      "es/transfer": {
+       "families": 6,
+       "tokens": 17515,
+       "chats": 240,
+       "targets": 1350,
+       "singles": 204
+      },
+      "uk/space": {
+       "families": 5,
+       "tokens": 15650,
+       "chats": 140,
+       "targets": 1035,
+       "singles": 120
+      },
+      "es/logic": {
+       "families": 6,
+       "tokens": 28807,
+       "chats": 168,
+       "targets": 854,
+       "singles": 144
+      },
+      "en/transfer": {
+       "families": 6,
+       "tokens": 15530,
+       "chats": 240,
+       "targets": 1279,
+       "singles": 204
+      },
+      "es/visit": {
+       "families": 6,
+       "tokens": 9130,
+       "chats": 120,
+       "targets": 696,
+       "singles": 108
+      }
+     },
+     "sha256": "8e70f813e09b2be17b0d62ba6b9b3d7b7655be8fa8b3c8a20b7b2e4a32d00b07",
+     "tokens": 914015,
+     "records": 7066,
+     "targets": 45582
+    },
+    {
+     "phase": "chat",
+     "drawn": 2880,
+     "pending": [
+      1141,
+      1143,
+      1366
+     ],
+     "cells": {
+      "uk/visit": {
+       "families": 4,
+       "tokens": 7230,
+       "chats": 80,
+       "targets": 609,
+       "singles": 72
+      },
+      "es/domino": {
+       "families": 4,
+       "tokens": 6270,
+       "chats": 48,
+       "targets": 201,
+       "singles": 40
+      },
+      "pl/circuit": {
+       "families": 4,
+       "tokens": 10938,
+       "chats": 88,
+       "targets": 633,
+       "singles": 80
+      },
+      "en/domino": {
+       "families": 4,
+       "tokens": 5931,
+       "chats": 48,
+       "targets": 220,
+       "singles": 40
+      },
+      "pl/belief": {
+       "families": 4,
+       "tokens": 27630,
+       "chats": 128,
+       "targets": 808,
+       "singles": 112
+      },
+      "pl/domino": {
+       "families": 4,
+       "tokens": 6900,
+       "chats": 48,
+       "targets": 216,
+       "singles": 40
+      },
+      "uk/space": {
+       "families": 4,
+       "tokens": 12574,
+       "chats": 112,
+       "targets": 799,
+       "singles": 96
+      },
+      "uk/domino": {
+       "families": 4,
+       "tokens": 6803,
+       "chats": 48,
+       "targets": 211,
+       "singles": 40
+      },
+      "fr/belief": {
+       "families": 4,
+       "tokens": 27515,
+       "chats": 124,
+       "targets": 1068,
+       "singles": 108
+      },
+      "en/logic": {
+       "families": 4,
+       "tokens": 17119,
+       "chats": 112,
+       "targets": 777,
+       "singles": 96
+      },
+      "fr/space": {
+       "families": 4,
+       "tokens": 11996,
+       "chats": 112,
+       "targets": 867,
+       "singles": 96
+      },
+      "en/circuit": {
+       "families": 4,
+       "tokens": 9369,
+       "chats": 88,
+       "targets": 557,
+       "singles": 80
+      },
+      "es/circuit": {
+       "families": 3,
+       "tokens": 8876,
+       "chats": 66,
+       "targets": 532,
+       "singles": 60
+      },
+      "fr/visit": {
+       "families": 3,
+       "tokens": 5018,
+       "chats": 60,
+       "targets": 488,
+       "singles": 54
+      },
+      "de/belief": {
+       "families": 3,
+       "tokens": 21339,
+       "chats": 92,
+       "targets": 707,
+       "singles": 80
+      },
+      "es/logic": {
+       "families": 3,
+       "tokens": 14067,
+       "chats": 84,
+       "targets": 442,
+       "singles": 72
+      },
+      "de/space": {
+       "families": 3,
+       "tokens": 8466,
+       "chats": 84,
+       "targets": 588,
+       "singles": 72
+      },
+      "fr/transfer": {
+       "families": 3,
+       "tokens": 9032,
+       "chats": 120,
+       "targets": 631,
+       "singles": 102
+      },
+      "uk/circuit": {
+       "families": 3,
+       "tokens": 8682,
+       "chats": 66,
+       "targets": 489,
+       "singles": 60
+      },
+      "fr/domino": {
+       "families": 3,
+       "tokens": 4672,
+       "chats": 36,
+       "targets": 166,
+       "singles": 30
+      },
+      "pl/transfer": {
+       "families": 3,
+       "tokens": 8742,
+       "chats": 120,
+       "targets": 724,
+       "singles": 102
+      },
+      "de/transfer": {
+       "families": 3,
+       "tokens": 7748,
+       "chats": 120,
+       "targets": 608,
+       "singles": 102
+      },
+      "es/belief": {
+       "families": 3,
+       "tokens": 20299,
+       "chats": 88,
+       "targets": 617,
+       "singles": 76
+      },
+      "de/logic": {
+       "families": 3,
+       "tokens": 13486,
+       "chats": 84,
+       "targets": 435,
+       "singles": 72
+      },
+      "uk/transfer": {
+       "families": 3,
+       "tokens": 8214,
+       "chats": 120,
+       "targets": 594,
+       "singles": 102
+      },
+      "uk/logic": {
+       "families": 3,
+       "tokens": 13914,
+       "chats": 84,
+       "targets": 456,
+       "singles": 72
+      },
+      "en/space": {
+       "families": 3,
+       "tokens": 7794,
+       "chats": 84,
+       "targets": 547,
+       "singles": 72
+      },
+      "pl/visit": {
+       "families": 3,
+       "tokens": 4522,
+       "chats": 60,
+       "targets": 407,
+       "singles": 54
+      },
+      "pl/logic": {
+       "families": 3,
+       "tokens": 12837,
+       "chats": 84,
+       "targets": 406,
+       "singles": 72
+      },
+      "es/transfer": {
+       "families": 3,
+       "tokens": 8020,
+       "chats": 120,
+       "targets": 674,
+       "singles": 102
+      },
+      "es/space": {
+       "families": 3,
+       "tokens": 8771,
+       "chats": 84,
+       "targets": 530,
+       "singles": 72
+      },
+      "fr/circuit": {
+       "families": 3,
+       "tokens": 9193,
+       "chats": 66,
+       "targets": 571,
+       "singles": 60
+      },
+      "uk/belief": {
+       "families": 3,
+       "tokens": 18777,
+       "chats": 88,
+       "targets": 538,
+       "singles": 76
+      },
+      "de/visit": {
+       "families": 3,
+       "tokens": 4556,
+       "chats": 60,
+       "targets": 397,
+       "singles": 54
+      },
+      "de/domino": {
+       "families": 3,
+       "tokens": 5203,
+       "chats": 36,
+       "targets": 168,
+       "singles": 30
+      },
+      "de/circuit": {
+       "families": 3,
+       "tokens": 7741,
+       "chats": 66,
+       "targets": 473,
+       "singles": 60
+      },
+      "en/belief": {
+       "families": 3,
+       "tokens": 19979,
+       "chats": 84,
+       "targets": 667,
+       "singles": 72
+      },
+      "es/visit": {
+       "families": 3,
+       "tokens": 4790,
+       "chats": 60,
+       "targets": 395,
+       "singles": 54
+      },
+      "en/visit": {
+       "families": 3,
+       "tokens": 4404,
+       "chats": 60,
+       "targets": 370,
+       "singles": 54
+      },
+      "fr/logic": {
+       "families": 3,
+       "tokens": 16641,
+       "chats": 84,
+       "targets": 600,
+       "singles": 72
+      },
+      "en/transfer": {
+       "families": 3,
+       "tokens": 7955,
+       "chats": 120,
+       "targets": 655,
+       "singles": 102
+      },
+      "pl/space": {
+       "families": 3,
+       "tokens": 9328,
+       "chats": 84,
+       "targets": 605,
+       "singles": 72
+      }
+     },
+     "sha256": "cf5ea3f115e66fb4192605ddf108213b9ef7e5003f00c7e31919071c58ba76be",
+     "tokens": 453341,
+     "records": 3500,
+     "targets": 22446
+    }
+   ],
+   "cells": {
+    "fr/visit": {
+     "families": 64,
+     "tokens": 105328,
+     "chats": 1280,
+     "targets": 9329,
+     "singles": 1152
+    },
+    "de/visit": {
+     "families": 64,
+     "tokens": 97759,
+     "chats": 1280,
+     "targets": 8531,
+     "singles": 1152
+    },
+    "pl/space": {
+     "families": 64,
+     "tokens": 198831,
+     "chats": 1792,
+     "targets": 12677,
+     "singles": 1536
+    },
+    "de/space": {
+     "families": 64,
+     "tokens": 173586,
+     "chats": 1792,
+     "targets": 12505,
+     "singles": 1536
+    },
+    "en/visit": {
+     "families": 64,
+     "tokens": 96419,
+     "chats": 1280,
+     "targets": 8703,
+     "singles": 1152
+    },
+    "en/belief": {
+     "families": 64,
+     "tokens": 393139,
+     "chats": 1896,
+     "targets": 14419,
+     "singles": 1640
+    },
+    "pl/transfer": {
+     "families": 64,
+     "tokens": 181192,
+     "chats": 2560,
+     "targets": 13871,
+     "singles": 2176
+    },
+    "en/space": {
+     "families": 64,
+     "tokens": 166398,
+     "chats": 1792,
+     "targets": 12150,
+     "singles": 1536
+    },
+    "de/circuit": {
+     "families": 64,
+     "tokens": 163190,
+     "chats": 1408,
+     "targets": 9737,
+     "singles": 1280
+    },
+    "es/visit": {
+     "families": 64,
+     "tokens": 102678,
+     "chats": 1280,
+     "targets": 8201,
+     "singles": 1152
+    },
+    "de/journal": {
+     "families": 30,
+     "tokens": 81034,
+     "chats": 532,
+     "targets": 8812,
+     "singles": 456
+    },
+    "de/logic": {
+     "families": 64,
+     "tokens": 289428,
+     "chats": 1792,
+     "targets": 9936,
+     "singles": 1536
+    },
+    "pl/logic": {
+     "families": 64,
+     "tokens": 279082,
+     "chats": 1792,
+     "targets": 8521,
+     "singles": 1536
+    },
+    "de/transfer": {
+     "families": 64,
+     "tokens": 170518,
+     "chats": 2560,
+     "targets": 14336,
+     "singles": 2176
+    },
+    "pl/circuit": {
+     "families": 64,
+     "tokens": 175756,
+     "chats": 1408,
+     "targets": 9849,
+     "singles": 1280
+    },
+    "pl/journal": {
+     "families": 31,
+     "tokens": 86804,
+     "chats": 560,
+     "targets": 8911,
+     "singles": 480
+    },
+    "fr/journal": {
+     "families": 32,
+     "tokens": 100264,
+     "chats": 588,
+     "targets": 10706,
+     "singles": 504
+    },
+    "es/belief": {
+     "families": 64,
+     "tokens": 450696,
+     "chats": 1924,
+     "targets": 13761,
+     "singles": 1668
+    },
+    "fr/logic": {
+     "families": 64,
+     "tokens": 357351,
+     "chats": 1792,
+     "targets": 12893,
+     "singles": 1536
+    },
+    "fr/domino": {
+     "families": 64,
+     "tokens": 99731,
+     "chats": 768,
+     "targets": 3545,
+     "singles": 640
+    },
+    "fr/space": {
+     "families": 64,
+     "tokens": 192010,
+     "chats": 1792,
+     "targets": 12836,
+     "singles": 1536
+    },
+    "es/journal": {
+     "families": 32,
+     "tokens": 95900,
+     "chats": 588,
+     "targets": 10258,
+     "singles": 504
+    },
+    "es/transfer": {
+     "families": 64,
+     "tokens": 172865,
+     "chats": 2560,
+     "targets": 14383,
+     "singles": 2176
+    },
+    "es/circuit": {
+     "families": 64,
+     "tokens": 180835,
+     "chats": 1408,
+     "targets": 9892,
+     "singles": 1280
+    },
+    "de/belief": {
+     "families": 64,
+     "tokens": 466600,
+     "chats": 1928,
+     "targets": 14916,
+     "singles": 1672
+    },
+    "en/transfer": {
+     "families": 64,
+     "tokens": 170500,
+     "chats": 2560,
+     "targets": 14285,
+     "singles": 2176
+    },
+    "uk/domino": {
+     "families": 64,
+     "tokens": 107867,
+     "chats": 768,
+     "targets": 3431,
+     "singles": 640
+    },
+    "uk/journal": {
+     "families": 32,
+     "tokens": 93456,
+     "chats": 574,
+     "targets": 9516,
+     "singles": 492
+    },
+    "en/circuit": {
+     "families": 64,
+     "tokens": 158613,
+     "chats": 1408,
+     "targets": 10197,
+     "singles": 1280
+    },
+    "en/journal": {
+     "families": 32,
+     "tokens": 88413,
+     "chats": 588,
+     "targets": 10043,
+     "singles": 504
+    },
+    "en/logic": {
+     "families": 64,
+     "tokens": 271109,
+     "chats": 1792,
+     "targets": 11989,
+     "singles": 1536
+    },
+    "fr/transfer": {
+     "families": 64,
+     "tokens": 193548,
+     "chats": 2560,
+     "targets": 14356,
+     "singles": 2176
+    },
+    "pl/visit": {
+     "families": 64,
+     "tokens": 97485,
+     "chats": 1280,
+     "targets": 8426,
+     "singles": 1152
+    },
+    "en/domino": {
+     "families": 64,
+     "tokens": 93099,
+     "chats": 768,
+     "targets": 3427,
+     "singles": 640
+    },
+    "uk/space": {
+     "families": 64,
+     "tokens": 202245,
+     "chats": 1792,
+     "targets": 13280,
+     "singles": 1536
+    },
+    "es/space": {
+     "families": 64,
+     "tokens": 198694,
+     "chats": 1792,
+     "targets": 12153,
+     "singles": 1536
+    },
+    "pl/belief": {
+     "families": 64,
+     "tokens": 427991,
+     "chats": 1948,
+     "targets": 12478,
+     "singles": 1692
+    },
+    "uk/circuit": {
+     "families": 64,
+     "tokens": 194296,
+     "chats": 1408,
+     "targets": 10264,
+     "singles": 1280
+    },
+    "uk/transfer": {
+     "families": 64,
+     "tokens": 183014,
+     "chats": 2560,
+     "targets": 14196,
+     "singles": 2176
+    },
+    "es/logic": {
+     "families": 64,
+     "tokens": 305877,
+     "chats": 1792,
+     "targets": 9299,
+     "singles": 1536
+    },
+    "uk/visit": {
+     "families": 64,
+     "tokens": 111471,
+     "chats": 1280,
+     "targets": 9203,
+     "singles": 1152
+    },
+    "de/domino": {
+     "families": 64,
+     "tokens": 107375,
+     "chats": 768,
+     "targets": 3322,
+     "singles": 640
+    },
+    "uk/logic": {
+     "families": 64,
+     "tokens": 296180,
+     "chats": 1792,
+     "targets": 9419,
+     "singles": 1536
+    },
+    "fr/belief": {
+     "families": 64,
+     "tokens": 472419,
+     "chats": 1928,
+     "targets": 17780,
+     "singles": 1672
+    },
+    "fr/circuit": {
+     "families": 64,
+     "tokens": 192363,
+     "chats": 1408,
+     "targets": 10506,
+     "singles": 1280
+    },
+    "pl/domino": {
+     "families": 64,
+     "tokens": 109811,
+     "chats": 768,
+     "targets": 3309,
+     "singles": 640
+    },
+    "uk/belief": {
+     "families": 64,
+     "tokens": 449299,
+     "chats": 1912,
+     "targets": 12785,
+     "singles": 1656
+    },
+    "es/domino": {
+     "families": 64,
+     "tokens": 99875,
+     "chats": 768,
+     "targets": 3294,
+     "singles": 640
+    }
+   },
+   "records": 72566,
+   "targets": 500636,
+   "occupied_tokens": 9502394,
+   "token_cap": 14000000,
+   "planned_batches": 2880,
+   "delivered_batches": 2877
+  },
+  "chat_instructions": {
+   "records": 384,
+   "tokens": 20297,
+   "answer_tokens": 1684,
+   "by_language": {
+    "uk": 64,
+    "pl": 64,
+    "fr": 64,
+    "es": 64,
+    "en": 64,
+    "de": 64
+   },
+   "by_task": {
+    "fact_letter": 48,
+    "find_number": 48,
+    "find_letter": 48,
+    "repeat": 48,
+    "fact_name": 24,
+    "fact_reword": 12,
+    "fact_changed": 24,
+    "fact_other": 12,
+    "fact_gap": 24,
+    "fact_extra": 24,
+    "fact_open": 24,
+    "find_name": 24,
+    "fact_kept": 12,
+    "fact_retold": 12
+   },
+   "phase": "chat"
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat",
+   "tokenizer_sha256": "2447bc7d35119a3146d07189664f53437371ff9bb154ce022cfbdcff110a63a5",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk",
+   "de",
+   "fr"
+  ],
+  "dataset": {
+   "version": "0.35.0",
+   "sha256": {
+    "de/train.txt": "233fa5b203bc95938c37960cc1757172bd3c29a46591a42f7b8bf6ae8098bf14",
+    "en/train.txt": "d9c2624f373b6adcb6dc43987ce70c4e219a45886dc23b20cd67c555a0678562",
+    "es/train.txt": "0ea4ce98e25285302c474d6d2396ff62d708cb91447c5b7c2d041d87712b44bd",
+    "fr/train.txt": "551e76e808b2d1015243a5b42aac6642b20aef9c0f1a5ce52aa50109722fd1c5",
+    "pl/train.txt": "d2fbe2118fdce894c54965fc6323fbeea5839f6f96cbf1df9dfc1bdfd249843c",
+    "uk/train.txt": "da4482912fbdb46fd1e2981c160d81fbcdc0833dfc59f97414f7ec195f312cb4"
+   }
+  },
+  "tokenizer_sha256": "5f452f2c869041ca7e90db179f4946234e8f161c248e0e9b1986772fd90b6e64"
+ },
+ "steps": 33386,
+ "text_backend": "inductor",
+ "git": {
+  "commit": "621f5618b82b3e9bacfbc4debd10f1308a6d5ae9",
+  "branch": "claude/scaling-strategy-338058",
+  "dirty": false
+ },
+ "periodic": {
+  "cycles": 1.0,
+  "per_ten": 33386
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "620.73.04",
+  "gpu_memory_gb": 23.6
+ },
+ "started": "2026-12-31T11:44:23",
+ "chat_steps": 1669,
+ "ended": "2026-12-31T12:54:35",
+ "seconds": 4091,
+ "tokens": 484551937,
+ "train_seconds": 3897,
+ "tokens_per_second": 124324,
+ "best_epoch": 10,
+ "result": {
+  "train": {
+   "bpc": 0.2467204979153276,
+   "bpc_text": 0.2717958366865873,
+   "bpc_answers": 0.17307210880379229,
+   "accuracy": 0.5106451986536111
+  },
+  "valid": {
+   "bpc": 0.27635549031909634,
+   "bpc_text": 0.30458465325028156,
+   "bpc_answers": 0.1792040060694431,
+   "accuracy": 0.5622203736830059
+  },
+  "probe": {
+   "bpc": 0.3851804199885596,
+   "bpc_text": 0.3943817757430712,
+   "bpc_answers": 0.3571329232310822,
+   "accuracy": 0.5003644165464513
+  },
+  "chat": {
+   "valid": {
+    "bpc": 0.25068169429864273,
+    "bpc_text": 0.3015912523399216,
+    "bpc_answers": 0.07524658669277699,
+    "accuracy": 0.8211685022483555,
+    "bpc_format": 0.0038048677428629135
+   },
+   "probe": {
+    "bpc": 0.35817630222228675,
+    "bpc_text": 0.3926989425697949,
+    "bpc_answers": 0.25573724642784124,
+    "accuracy": 0.7310558244412179,
+    "bpc_format": 0.0035304608226049915
+   }
+  },
+  "books": {
+   "held": {
+    "all": {
+     "tokens": 726941,
+     "perplexity": 29.96661828603001
+    },
+    "es": {
+     "tokens": 264481,
+     "perplexity": 28.837651508081667
+    },
+    "en": {
+     "tokens": 122307,
+     "perplexity": 26.72377907493055
+    },
+    "fr": {
+     "tokens": 78826,
+     "perplexity": 19.032521236912867
+    },
+    "pl": {
+     "tokens": 91609,
+     "perplexity": 33.70261796984761
+    },
+    "de": {
+     "tokens": 99062,
+     "perplexity": 42.31153962376056
+    },
+    "uk": {
+     "tokens": 70656,
+     "perplexity": 37.058915380946544
+    }
+   },
+   "reading": {
+    "all": {
+     "right": 0,
+     "questions": 24,
+     "accuracy": 0.0
+    },
+    "book/50": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/es": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-es-pg68154": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/120": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "lang/en": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-en-pg97": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/fr": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/alt-fr-pg71820": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg29376": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/de": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-de-pg59161": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/131": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/pl": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/rev-pl-prawo-dziecka-szacunku": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "book/ua-lit-449681": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    },
+    "lang/uk": {
+     "right": 0,
+     "questions": 4,
+     "accuracy": 0.0
+    },
+    "book/uk-knowledge-rusova-pryroda-1922": {
+     "right": 0,
+     "questions": 2,
+     "accuracy": 0.0
+    }
+   },
+   "questions": {
+    "all": {
+     "right": 64,
+     "questions": 274,
+     "accuracy": 0.23357664233576642
+    },
+    "form/gap_choice": {
+     "right": 10,
+     "questions": 57,
+     "accuracy": 0.17543859649122806
+    },
+    "form/gap_open": {
+     "right": 1,
+     "questions": 57,
+     "accuracy": 0.017543859649122806
+    },
+    "form/next_word": {
+     "right": 3,
+     "questions": 60,
+     "accuracy": 0.05
+    },
+    "form/number_present": {
+     "right": 2,
+     "questions": 4,
+     "accuracy": 0.5
+    },
+    "form/order": {
+     "right": 13,
+     "questions": 36,
+     "accuracy": 0.3611111111111111
+    },
+    "form/word_present": {
+     "right": 35,
+     "questions": 60,
+     "accuracy": 0.5833333333333334
+    },
+    "lang/de": {
+     "right": 13,
+     "questions": 48,
+     "accuracy": 0.2708333333333333
+    },
+    "lang/en": {
+     "right": 7,
+     "questions": 43,
+     "accuracy": 0.16279069767441862
+    },
+    "lang/es": {
+     "right": 12,
+     "questions": 46,
+     "accuracy": 0.2608695652173913
+    },
+    "lang/fr": {
+     "right": 5,
+     "questions": 42,
+     "accuracy": 0.11904761904761904
+    },
+    "lang/pl": {
+     "right": 13,
+     "questions": 48,
+     "accuracy": 0.2708333333333333
+    },
+    "lang/uk": {
+     "right": 14,
+     "questions": 47,
+     "accuracy": 0.2978723404255319
+    }
+   },
+   "questions_short": {
+    "all": {
+     "right": 66,
+     "questions": 210,
+     "accuracy": 0.3142857142857143
+    },
+    "form/gap_choice": {
+     "right": 7,
+     "questions": 35,
+     "accuracy": 0.2
+    },
+    "form/gap_open": {
+     "right": 3,
+     "questions": 35,
+     "accuracy": 0.08571428571428572
+    },
+    "form/next_word": {
+     "right": 8,
+     "questions": 58,
+     "accuracy": 0.13793103448275862
+    },
+    "form/number_present": {
+     "right": 1,
+     "questions": 2,
+     "accuracy": 0.5
+    },
+    "form/order": {
+     "right": 8,
+     "questions": 22,
+     "accuracy": 0.36363636363636365
+    },
+    "form/word_present": {
+     "right": 39,
+     "questions": 58,
+     "accuracy": 0.6724137931034483
+    },
+    "lang/de": {
+     "right": 13,
+     "questions": 40,
+     "accuracy": 0.325
+    },
+    "lang/en": {
+     "right": 9,
+     "questions": 26,
+     "accuracy": 0.34615384615384615
+    },
+    "lang/es": {
+     "right": 14,
+     "questions": 37,
+     "accuracy": 0.3783783783783784
+    },
+    "lang/fr": {
+     "right": 8,
+     "questions": 32,
+     "accuracy": 0.25
+    },
+    "lang/pl": {
+     "right": 11,
+     "questions": 34,
+     "accuracy": 0.3235294117647059
+    },
+    "lang/uk": {
+     "right": 11,
+     "questions": 41,
+     "accuracy": 0.2682926829268293
+    }
+   },
+   "questions_chat": {
+    "all": {
+     "right": 35,
+     "questions": 210,
+     "accuracy": 0.16666666666666666
+    },
+    "form/gap_choice": {
+     "right": 2,
+     "questions": 35,
+     "accuracy": 0.05714285714285714
+    },
+    "form/gap_open": {
+     "right": 2,
+     "questions": 35,
+     "accuracy": 0.05714285714285714
+    },
+    "form/next_word": {
+     "right": 4,
+     "questions": 58,
+     "accuracy": 0.06896551724137931
+    },
+    "form/number_present": {
+     "right": 1,
+     "questions": 2,
+     "accuracy": 0.5
+    },
+    "form/order": {
+     "right": 9,
+     "questions": 22,
+     "accuracy": 0.4090909090909091
+    },
+    "form/word_present": {
+     "right": 17,
+     "questions": 58,
+     "accuracy": 0.29310344827586204
+    },
+    "lang/de": {
+     "right": 7,
+     "questions": 40,
+     "accuracy": 0.175
+    },
+    "lang/en": {
+     "right": 6,
+     "questions": 26,
+     "accuracy": 0.23076923076923078
+    },
+    "lang/es": {
+     "right": 7,
+     "questions": 37,
+     "accuracy": 0.1891891891891892
+    },
+    "lang/fr": {
+     "right": 5,
+     "questions": 32,
+     "accuracy": 0.15625
+    },
+    "lang/pl": {
+     "right": 6,
+     "questions": 34,
+     "accuracy": 0.17647058823529413
+    },
+    "lang/uk": {
+     "right": 4,
+     "questions": 41,
+     "accuracy": 0.0975609756097561
+    }
+   }
+  },
+  "book_cognition_v2": {
+   "prompts": 540,
+   "format_ok": 538,
+   "recognized": 538,
+   "text_right": 0,
+   "forms": {
+    "letter": 538,
+    "other": 2
+   },
+   "questions": 270,
+   "pairs": 96,
+   "same_letter": 258,
+   "pair_orders": 192,
+   "switched_content": 2,
+   "content_ok": 268,
+   "both_content": 5,
+   "joint_content": 0,
+   "strict_ok": 268,
+   "both_strict": 5,
+   "joint_strict": 0
+  },
+  "bench_chat": {
+   "passed": 933,
+   "total": 2098,
+   "rate": 0.44470924690181124,
+   "ended": 2089,
+   "version": "6.0.0"
+  }
+ }
+}

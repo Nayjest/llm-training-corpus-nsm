@@ -197,6 +197,18 @@ class Training(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "plan changed"):
             contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2512)])
 
+    def test_a_periodic_run_scales_its_chats_but_not_past_the_journals(self):
+        steps = [30] * 40 + [60]
+        base = contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps)
+        long = contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=4.0)
+        self.assertEqual({k: long.recipe[k] for k in ("each", "journal", "tokens", "scale")},
+                         {"each": 256, "journal": contrast.JOURNALS, "tokens": 56_000_000, "scale": 4.0})
+        # the drawn domains and the journals scale; the panels' and binding tasks' fixed quotas do not
+        drawn = [d for d in contrast.DOMAINS if d not in contrast.panels.TRAIN and d not in contrast.binding.TASKS]
+        self.assertEqual(long.stops[-1] - base.stops[-1], 6 * (len(drawn) * (256 - 64) + contrast.JOURNALS - 32))
+        with self.assertRaisesRegex(ValueError, "below one"):
+            contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=0.5)
+
     def test_standard_chat_keeps_original_shifted_targets(self):
         pad = contrast.Padding(self.tok, 512, ["uk", "en"], 7919, [1], smoke=True)
         seqs = torch.full((400, 512), -1, dtype=torch.int32)

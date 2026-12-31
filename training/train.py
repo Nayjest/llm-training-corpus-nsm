@@ -40,6 +40,10 @@ the one it began with, or a decoder version this code no longer has. A
 run begun before decoder versions is found under its old name, and so is
 one begun before its config lost the `qwen3-` prefix.
 
+`--bench` asks the final model the bench in the chat template
+(`training.bench <run> --chat`) before the run is marked done, so a
+machine's results come home with it (`bench: true` in a launch file).
+
 What a config may add, for experiments on the mix of the data (none of
 it changes a run whose config leaves it out):
 
@@ -79,6 +83,13 @@ it changes a run whose config leaves it out):
                       (training/structured_stream.py); the release's
                       records of the type are then left out of train, and a
                       record that shows a hold-out never enters it
+  [train] periodic    true: every ten epochs of the release are planned as the
+                      ten-epoch run plans them, so runs of any length share
+                      their first epochs and keep their densities: the early
+                      boost at any length, a ten-epoch run's contrast chats
+                      for every ten epochs, a ten-epoch run's chat phase; on a
+                      fresh pool the access rotation advances K epochs in each
+                      pool epoch (docs/proposals/scaling.md); not with steps
   [train] plateau     {patience, min_gain, max_steps}: how long to train is
                       found, not set. The learning rate holds while valid
                       answers improve; once `patience` evaluations in a row
@@ -229,27 +240,46 @@ def lr_at(step: int, total: int, t: dict) -> float:
 
 
 def prepare_text_schedule(t: dict, arch: str, epochs: int, previous: dict | None) -> None:
-    """Keep the original schedule on older runs and outside the ten-epoch Value + Gated recipe."""
-    if (epochs != 10 or arch != "value_gated" or t.get("steps") or t.get("plateau")
+    """Keep the original schedule on older runs and outside the ten-epoch Value + Gated recipe.
+    A periodic run (`[train] periodic`) keeps the boost at any length: its first epochs
+    are those of the ten-epoch run."""
+    if ((epochs != 10 and not t.get("periodic")) or arch != "value_gated" or t.get("steps") or t.get("plateau")
             or (previous is not None and "early_lr_boost" not in previous)):
         t.pop("early_lr_boost", None)
 
 
-def text_lr_at(step: int, total: int, t: dict, counts: list[int]) -> float:
-    """Scale the warm-up and first epoch, then taper to the original rate by epoch six."""
+def text_lr_at(step: int, total: int, t: dict, counts: list[int], boost: tuple[int, int] | None = None) -> float:
+    """Scale the warm-up and first epoch, then taper to the original rate by epoch six.
+    `boost` gives those two steps when an epoch is not the release's (a fresh pool's)."""
     rate = lr_at(step, total, t)
     if "early_lr_boost" not in t:
         return rate
-    end = sum(counts[:5])
+    first, end = boost or (counts[0], sum(counts[:5]))
     if step >= end:
         return rate
-    fraction = min(1.0, (end - step) / (end - counts[0]))
+    # a run shorter than the taper (a periodic smoke run of one epoch) holds the boost to its end
+    fraction = 1.0 if end <= first else min(1.0, (end - step) / (end - first))
     return rate * (1.0 + t["early_lr_boost"] * fraction)
 
 
-def chat_target(chat, total_steps):
-    """Keep the original tail length when sharing the family draw across phases."""
-    return max(1, round(float(chat.get("share", 0.05)) * total_steps))
+def chat_target(chat, total_steps, per_ten=None):
+    """Keep the original tail length when sharing the family draw across phases. A periodic
+    run's tail is a ten-epoch run's: `per_ten`, its steps per ten epochs of the release."""
+    return max(1, round(float(chat.get("share", 0.05)) * (per_ten or total_steps)))
+
+
+def periodic_plan(epochs: int, k_pool: int, counts: list[int]) -> dict:
+    """What `[train] periodic` plans per ten epochs of the release, so that a run of any
+    length reads its first epochs as the ten-epoch run does and keeps its densities:
+    `cycles`, ten-epoch spans of the release (a fresh pool's epoch is `k_pool` of them),
+    which scale the contrast chats; `per_ten`, the steps of one span, which set the chat
+    phase; `boost`, the early boost's steps where a pool's epochs are longer."""
+    k = max(1, k_pool)
+    plan = {"cycles": epochs * k / 10, "per_ten": round(sum(counts) * 10 / (epochs * k))}
+    if k > 1:
+        release_epoch = counts[0] / k
+        plan["boost"] = (round(release_epoch), round(5 * release_epoch))
+    return plan
 
 
 def step_counts(rows_of, batch: int, epochs: int, steps: int | None = None) -> list[int]:
@@ -625,6 +655,9 @@ def main() -> None:
     ap.add_argument("--save-minutes", type=float, default=0.0,
                     help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
     ap.add_argument("--cpu", action="store_true", help="train on the CPU even where there is a GPU")
+    ap.add_argument("--bench", action="store_true",
+                    help="ask the final model the bench in the chat template before the run is done "
+                         "(training.bench <run> --chat): for the cloud, where nothing asks it later")
     ap.add_argument("--deterministic", action="store_true",
                     help="deterministic kernels, so a repeat gives the same weights "
                          "(also [train] deterministic = true; training/README.md#deterministic-runs)")
@@ -655,6 +688,7 @@ def main() -> None:
         m["backend"] = a.backend
     scale = logit_scale(m)
     epochs = 1 if a.smoke else (a.epochs or t["epochs"])
+    periodic = bool(t.get("periodic"))       # every ten epochs planned as a ten-epoch run: periodic_plan
     if a.book_schedule:
         cfg.setdefault("books", {})["schedule"] = a.book_schedule
     if a.book_min_passes is not None:
@@ -670,6 +704,8 @@ def main() -> None:
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
     chat_cfg = cfg.setdefault("chat", {})
+    if a.bench and not (chat_cfg.get("enabled") or (d.get("layouts") or {}).get("chat")):
+        ap.error("--bench asks in the chat template: the run needs a chat phase or the chat layout")
     if a.no_contrast:
         common.disable_contrast(cfg)
     use_padding = common.standard_contrast(cfg)
@@ -813,8 +849,14 @@ def main() -> None:
     if fresh_structured and structured_stream.TYPE in {r.type for r in fit}:
         # drawn anew every epoch: the release's fixed records stay in valid and probe
         weights.setdefault(structured_stream.TYPE, 0)
+    # A periodic pool run reads `k_pool` epochs of the access rotation in each of its epochs,
+    # as many as a run on the release reads in as many steps, not one epoch's questions K times.
+    spread = k_pool if periodic and k_pool and pins else 1
     if k_pool:
-        weights = {**{kind: k_pool for kind in pool.FIXED & {r.type for r in fit}}, **weights}
+        repeated = pool.FIXED & {r.type for r in fit}
+        if spread > 1:
+            repeated -= {"access"}
+        weights = {**{kind: k_pool for kind in repeated}, **weights}
     first = {k: int(v) for k, v in (d.get("first") or {}).items()}
     if min([*weights.values(), *first.values()], default=0) < 0:
         raise SystemExit(f"data.weights and data.first count reads: {weights} {first}")
@@ -839,7 +881,8 @@ def main() -> None:
     def epoch_records(e):
         recs = static
         if rotations:
-            fresh = [r for rotation in rotations.values() for r in rotation.epoch(e)]
+            fresh = [r for rotation in rotations.values() for j in range(spread)
+                     for r in rotation.epoch(e * spread + j)]
             recs = recs + data.mixed(fresh, weights)
         if fresh_structured:
             recs = recs + fresh_structured.epoch(e, static_tokens)
@@ -958,6 +1001,9 @@ def main() -> None:
     total_steps = sum(counts)
     if plateau and plateau.stop_at:
         total_steps = plateau.stop_at
+    if periodic and (steps or plateau):
+        ap.error("train.periodic plans by epochs: it takes no train.steps or train.plateau")
+    plan = periodic_plan(epochs, k_pool, counts) if periodic else {}
     remaining = total_steps - (state or {}).get("step", 0)
     # Resuming a pre-compilation run preserves its original arithmetic.
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
@@ -973,7 +1019,7 @@ def main() -> None:
         "seed": a.seed, "parameters": sizes(model),
         "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
-                    **({"access_rotation": {lang: r.report(epochs) for lang, r in rotations.items()}}
+                    **({"access_rotation": {lang: r.report(epochs * spread) for lang, r in rotations.items()}}
                        if rotations else {}),
                     **({"books": {**corpus.meta, **schedule.meta}} if schedule else {}),
                     **({"weights": weights} if weights else {}),
@@ -1001,6 +1047,7 @@ def main() -> None:
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
         "geglu_backend": geglu_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
+        **({"periodic": plan} if plan else {}),
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
@@ -1070,12 +1117,13 @@ def main() -> None:
     if use_padding:
         windows = [] if plateau else list(counts)
         if chat_cfg.get("enabled"):
-            windows.append(chat_target(chat_cfg, total_steps))
+            windows.append(chat_target(chat_cfg, total_steps, plan.get("per_ten")))
         padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
                                    forms=contrast.dependency_forms(state),
                                    wording=contrast.wording_version(state),
                                    domains=contrast.padding_domains(state),
-                                   completed=(state or {}).get("contrast_windows", []))
+                                   completed=(state or {}).get("contrast_windows", []),
+                                   scale=max(1.0, plan.get("cycles", 1.0)))
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
     if state is None:
@@ -1175,7 +1223,7 @@ def main() -> None:
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
             batch = seqs[b:b + t["batch"]]
             keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
-            rate = text_lr_at(step, total_steps, t, counts)
+            rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
             loss, n = text_loss(model, decoder, batch, t["batch"], eos, keep_rows_mask)
@@ -1256,7 +1304,7 @@ def main() -> None:
     chat_skills: dict = {}
     chat_asked: dict = {}
     if chat_cfg.get("enabled"):
-        target = chat_target(chat_cfg, total_steps)
+        target = chat_target(chat_cfg, total_steps, plan.get("per_ten"))
         if dialogue_config:
             target = dialogue_config["steps"]
         chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
@@ -1366,6 +1414,14 @@ def main() -> None:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
     transfer_bench.add_to_result(info["result"], summary)
+    if a.bench and chat_trained:
+        # asked before the run is done, so a cloud machine's results come home with it
+        from training import bench
+        model.eval()
+        with torch.no_grad():
+            handed = bench.ask_chat(model, tok, eos, info, summary, out)
+        write_json(out / "summary.json", summary)
+        info["result"]["bench_chat"] = {**handed["all"], "ended": handed["ended"], "version": handed["version"]}
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {

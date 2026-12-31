@@ -172,6 +172,32 @@ def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int
     return [text for text, _ in replies], [stop == end for _, stop in replies]
 
 
+def ask_chat(model, tok, eos: int, info: dict, summary: dict, out: Path, weights: str = "final") -> dict:
+    """The cases in the chat template: rows to `bench_chat[_best].jsonl` in `out`, the totals
+    into `summary` (written by the caller) and returned. `training.train --bench` calls it
+    on the model it has just trained."""
+    from training import data
+    from training.chat import trained_layout
+    from training.common import END
+    end = tok.token_to_id(END)
+    if end is None:
+        raise SystemExit(f"{info['tokenizer']['name']} has no chat template tokens to bench in")
+    if trained_layout(info, weights) != "chat":
+        print(f"note: {info['id']} ({weights}) was not trained in the chat template; "
+              f"its chat bench is a baseline, not its skill")
+    suffix = "" if weights == "final" else f"_{weights}"
+    asked = items()
+    prompts = [data.chat_prompt(chat_messages(i)) for i in asked]
+    answers, ended = generate_chat(model, tok, eos, end, prompts)
+    rows = score(asked, answers, ended)
+    write(out / f"bench_chat{suffix}.jsonl", rows)
+    handed = summary[f"bench_chat{suffix}"] = {**totals(rows), "ended": sum(ended), "version": runner().VERSION}
+    print(f"{info['id']} ({weights}, chat): {handed['all']['passed']}/{handed['all']['total']}, "
+          f"turns ended {handed['ended']}/{len(rows)}",
+          {k: f"{v['passed']}/{v['total']}" for k, v in handed["by_lang"].items()}, flush=True)
+    return handed
+
+
 def main() -> None:
     from training.model import load_model
     from training import book_bench, data, tokenizer, transfer_bench
@@ -187,31 +213,14 @@ def main() -> None:
     eos = data.eos_id(tok)
     model = load_model(CHECKPOINTS / a.run / a.weights).cuda()
     print(f"Benchmark v{runner().VERSION}")
-    asked = items()
     out = RUNS / a.run / "eval" / f"d{version}"
     suffix = "" if a.weights == "final" else f"_{a.weights}"
     summary_path = out / "summary.json"
     summary = read_json(summary_path)
     if a.chat:
-        from training.common import END
-        end = tok.token_to_id(END)
-        if end is None:
-            raise SystemExit(f"{info['tokenizer']['name']} has no chat template tokens to bench in")
-        from training.chat import trained_layout
-        if trained_layout(info, a.weights) != "chat":
-            print(f"note: {a.run} ({a.weights}) was not trained in the chat template; "
-                  f"its chat bench is a baseline, not its skill")
-        prompts = [data.chat_prompt(chat_messages(i)) for i in asked]
-        answers, ended = generate_chat(model, tok, eos, end, prompts)
-        rows = score(asked, answers, ended)
-        write(out / f"bench_chat{suffix}.jsonl", rows)
-        handed = {**totals(rows), "ended": sum(ended)}
-        summary[f"bench_chat{suffix}"] = handed
-        t = handed
-        print(f"{a.run} ({a.weights}, chat): {t['all']['passed']}/{t['all']['total']}, "
-              f"turns ended {t['ended']}/{len(rows)}",
-              {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
+        ask_chat(model, tok, eos, {"id": a.run, **info}, summary, out, a.weights)
     else:
+        asked = items()
         rows = score(asked, generate(model, tok, eos, [i["prompt"] for i in asked]))
         write(out / f"bench{suffix}.jsonl", rows)
         t = summary[f"bench{suffix}"] = totals(rows)

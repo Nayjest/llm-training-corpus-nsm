@@ -1,0 +1,38 @@
+# Scaling study, round 1 (docs/proposals/scaling.md §5): how the chat bench grows with
+# epochs at S, M and L, whether fresh stories or a stronger weight decay pay at 40 epochs,
+# and what a step costs at each size and batch on one machine. One launch, one pass:
+#
+#   python -m training.cloud up training/cloud-scaling.yml
+#
+# Every config run asks the bench on its machine (`bench: true`) before it is done, so
+# its results come home whole. The `-scale` configs are the ten-epoch recipes with
+# `periodic`: at 10 epochs they are those recipes; `s-c-e10` seed 0 checks that.
+runs:
+  - {config: training/configs/s-c-e10.toml, seeds: [0], bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1, 2], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1, 2], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
+  - {config: training/configs/experiments/scaling/m-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/m-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/l-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
+  - {config: training/configs/experiments/scaling/l-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
+  - {config: training/configs/experiments/scaling/s-c-scale-wd3.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
+  # the fresh pool's two runs are cloud-scaling-pool.yml: its 0.8 GB goes only to their machines
+  - command: >-
+      python -m training.timing training/configs/s-c-e10.toml training/configs/m-c-e10.toml
+      training/configs/l-c-e10.toml --batches 32,64,128 --warm 100 --steps 300
+      --out training/timing/results
+    name: timing
+    results: training/timing/results
+    weight: 0.05
+
+machines: 14
+gpus:
+  RTX 3090: 1.0             # one GPU type: the runs' minutes compare
+interruptible: false
+max_price: 0.40
+budget: 12.0                # the estimate is $7-9 with the pool launch; the launch stops at this
+max_hours: 4                # the longest run, L at 20 epochs, is about 2.3 hours
+linger_minutes: 60             # collected by short watches beside other sessions' launches
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime   # as training/cloud.yml: a launch file's own keys only
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]

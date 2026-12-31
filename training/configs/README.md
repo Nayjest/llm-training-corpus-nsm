@@ -123,6 +123,12 @@ an older decoder the whole words. See
 | [l-dialogue](experiments/dialogue/l-dialogue.toml) | L, 36M | [dialogue](../../experiments/dialogue/README.md) | The L text phase with a fixed chat budget, for matched quota comparisons of the dialogue moves. It is the default of `training.audit_dialogue`. |
 | [l-families](experiments/contrast/l-families.toml) | L, 36M | [contrast](../../docs/contrast.md) | The L text phase with whole replay rows for contrast families and a fixed 3,072-step chat phase. It is the default of `training.contrast` and `training.audit_contrast`. |
 | [s-books-prose](experiments/book_pass/s-books-prose.toml) | S, 8.9M | [book_pass](../../experiments/book_pass/README.md) | `s-books` with the books read as prose alone. It is the full-pass comparison's recipe, and the control of `s-books-chatq`. |
+| [l-c-scale](experiments/scaling/l-c-scale.toml) | L, 36M | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at any number of epochs: `periodic` plans every ten epochs of the release as `l-c-e10` plans them, so at 10 epochs it is `l-c-e10` (F56). |
+| [m-c-scale](experiments/scaling/m-c-scale.toml) | M, 17.3M | [scaling](../../experiments/scaling/README.md) | `m-c-e10` at any number of epochs, the same way. |
+| [s-c-scale](experiments/scaling/s-c-scale.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-e10` at any number of epochs, the same way. |
+| [s-c-scale-pool4](experiments/scaling/s-c-scale-pool4.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` on a fresh pool of four times the stories and talks (R3 of round 1). |
+| [s-c-scale-wd3](experiments/scaling/s-c-scale-wd3.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` with weight decay 0.3 (R4 of round 1). |
+| [xl-c-e10](experiments/scaling/xl-c-e10.toml) | XL, 59M without the embedding | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at the ladder's next size: the check of the scaling law above L ([proposal §5](../../docs/proposals/scaling.md)). |
 
 ## Archive
 

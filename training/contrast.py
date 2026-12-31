@@ -211,6 +211,9 @@ class Holes:
         return [(slots[i][1], self.width-slots[i][0]) for i in range(len(recs))]
 
 
+JOURNALS = 120                      # the most journal chats a periodic run asks of a language
+
+
 class Padding:
     """Spread a single seeded draw over main epochs and the optional chat tail.
 
@@ -219,12 +222,20 @@ class Padding:
     """
 
     def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), domains=DOMAINS,
-                 forms=None, wording=equivalent.VERSION):
+                 scale=1.0, forms=None, wording=equivalent.VERSION):
         if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
             raise ValueError("contrast needs distinct supported languages")
         if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
             raise ValueError("contrast training needs a chat tokenizer")
+        if scale < 1:
+            raise ValueError("contrast scale below one: a run's chats are never fewer than a ten-epoch run's")
         self.recipe = dict(each=64, journal=32, tokens=14_000_000, domains=domains)
+        if scale != 1:
+            # a periodic run: a ten-epoch run's chats for every ten epochs of the release. The
+            # journals are a bounded set (127-128 usable a language at 0.35.0), so they stop there
+            self.recipe.update({k: round(self.recipe[k] * scale) for k in ("each", "journal", "tokens")})
+            self.recipe["journal"] = min(self.recipe["journal"], JOURNALS)
+            self.recipe["scale"] = scale
         self.recipe["dependency_forms"] = dependency_forms() if forms is None else forms
         self.recipe["wording"] = wording
         if smoke:
