@@ -914,7 +914,16 @@ def structured_ids(r) -> set[str]:
     """What a structured record says: a table of data, its rows and
     columns; a field, in JSON and YAML; a file, where a lead may name
     one; and what each question asks (core/structured)."""
-    ids = {"data_table", "row", "table_column", "data"}
+    from nsm.core.structured.world import SCHEMAS
+    ids = {"data_table", "row", "table_column", "data", "list"}
+    # the cards its columns' names and its values say: «Магазин», «яблуко»,
+    # «на столі»; a value that is no card («kyiv») is a name, not a word
+    schema = SCHEMAS[r.table.schema]
+    said = {s for cid in r.table.columns for s in (cid, schema.column(cid).says)}
+    said |= {part for row in r.table.rows for v in row
+             if isinstance(v, str) and not v.startswith(("org_", "name_"))     # a shop's or a pet's name
+             for part in (v, v.rsplit("_", 1)[-1])}
+    ids |= said & set(loaded().levels)
     if r.fmt in ("json", "yaml"):
         ids.add("data_field")
     if r.lead >= 0:

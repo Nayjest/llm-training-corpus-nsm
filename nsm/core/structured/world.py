@@ -43,6 +43,7 @@ class Column:
     zero: tuple[str, ...] = ()    # a yes-no that is yes when these columns are 0
     words: str = ""               # the part of `values` its words are in, if not its own
     adds: bool = True             # a number people add up: not a year or an hour
+    says: str = ""                # the card its name says, where the identifier is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +77,7 @@ class Format:
 def _column(c: dict) -> Column:
     return Column(c["column"], c["kind"], tuple(c.get("of", ())), c.get("from", 0), c.get("to", 0),
                   c.get("agrees", ""), c.get("gender", ""), tuple(c.get("zero", ())), c.get("words", ""),
-                  c.get("sum", True))
+                  c.get("sum", True), c.get("says", ""))
 
 
 SCHEMAS: dict[str, Schema] = {
