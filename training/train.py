@@ -331,7 +331,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
                instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
-               contrast_config=None, contrast_stats=None, padding=None) -> tuple[int, int]:
+               contrast_config=None, contrast_stats=None, padding=None, decoder=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -358,7 +358,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         for group in opt.param_groups:
             group["lr"] = lr_at(steps)
         with autocast(device):
-            hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+            forward = decoder if decoder is not None and len(ids) == t['batch'] else model.model
+            hidden = forward(input_ids=ids, use_cache=False).last_hidden_state
             keep = targets != -100
             logits = model.lm_head(hidden[:, :-1][keep]).float()
             loss = F.cross_entropy(logits, targets[keep])
@@ -549,7 +550,7 @@ def keep_rows(metrics: Path, step: int) -> None:
     metrics.write_text("".join(f"{line}\n" for line in rows), encoding="utf-8", newline="\n")
 
 
-def main() -> None:
+def main(*, collect=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
@@ -990,7 +991,8 @@ def main() -> None:
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
     if state is None:
-        eval_row(0, 0, 0)
+        if collect is None:
+            eval_row(0, 0, 0)
     else:
         # a last.pt of before --resume has only the weights, the optimizer, the step and the epoch
         step, done_epochs, next_batch = state["step"], state["epoch"], state["next_batch"]
@@ -1071,6 +1073,10 @@ def main() -> None:
                     original = round(fill * seqs_cpu.numel())
                     skill_shares[epoch - 1] *= original / max(1, original + added)
                 fill += added / seqs_cpu.numel()
+        if collect is not None:
+            collect(epoch, seqs_cpu[:end], keep, counts, eos, tok, info)
+            del seqs_cpu
+            continue
         seqs = seqs_cpu.long().to(device)
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0

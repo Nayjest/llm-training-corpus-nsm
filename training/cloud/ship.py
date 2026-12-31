@@ -46,6 +46,9 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     book_files = set()
     pools = set()
     access = set()
+    final = any(run.get("name", "").startswith("final035") for run in runs)
+    if final:
+        runs = [*runs, {"config": "training/configs/qwen3-s-c-e10.toml"}]
     for run in runs:
         if run.get("command"):
             continue
@@ -95,6 +98,11 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
               if p.is_file()]                    # a pool, drawn here once, so a machine never draws one
     files += ["datasets/stats.json"]
     files += [p for p in tracked("datasets") if p.split("/")[1] in langs and not p.endswith("sample.yaml")]
+    if final:
+        files += tracked("bench/run.py", "bench/versions.json", "bench/cases")
+        files = [f for f in files if (not f.startswith("experiments/") or
+                 f.startswith("experiments/final035/") and "/results/" not in f)
+                 and (not f.startswith("training/tokenizers/") or "d0.35.0-chat-digits/" in f)]
     git = common.git()
     out.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(out, "w:gz", compresslevel=6) as tar:
