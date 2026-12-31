@@ -202,8 +202,8 @@ couple's cards on circle 6. What no scene says yet is listed under
 | 0.5 | 77 | 18 | 13 (0.1%) |
 | 1 | 1038 | 133 | 363 (3.6%) |
 | 2 | 528 | 146 | 1288 (12.6%) |
-| 3 | 367 | 92 | 2298 (22.5%) |
-| 4 | 314 | 87 | 3471 (34.0%) |
+| 3 | 367 | 92 | 2237 (21.9%) |
+| 4 | 314 | 88 | 3532 (34.6%) |
 | 5 | 323 | 75 | 1281 (12.6%) |
 | 6 | 163 | 35 | 569 (5.6%) |
 | 7 | 418 | 61 | 877 (8.6%) |
@@ -256,7 +256,7 @@ their forms.
 | food — food | 1 | 49 | 21 | 27 | 1 | 1–7 |
 | looks — colours | 1 | 36 | 10 | 26 |  | 1–6 |
 | quantity — counting | 1 | 100 | 9 | 91 |  | 1–7 |
-| time — time of day | 1 | 149 | 22 | 127 |  | 1–6 |
+| time — time of day | 1 | 149 | 23 | 126 |  | 1–6 |
 | body — the body | 2 | 89 | 19 | 69 | 1 | 1–7 |
 | needs — needs of the body | 2 | 32 | 11 | 21 |  | 1–5 |
 | routine — the day's routine | 2 | 23 | 11 | 12 |  | 1–6 |
@@ -326,6 +326,7 @@ stand on them. They are the first candidates for new scenarios.
 | strong | 4 | beat, defeat, shoot, violent, whip |
 | around | 0.5 | beetle, cave, roller, tortoise |
 | attend | 0.5 | important, interest, listen, study |
+| between | 0.5 | afternoon, knee, lead, platinum |
 | evidence | 2 | norm, science, scientific, theory |
 | hit | 4 | beat, defeat, shoot, whip |
 | outside | 1 | camp, cock, farm, pig |
@@ -333,7 +334,6 @@ stand on them. They are the first candidates for new scenarios.
 | perceive | 0.5 | norm, science, scientific, theory |
 | sharp | 3 | file, knife, needle, spur |
 | stop | 0.5 | control, let, official, outcome |
-| between | 0.5 | knee, lead, platinum |
 | cover | 2 | beetle, spur, tortoise |
 | cylinder | 3 | pipe, roller, tube |
 | fasten | 1 | bolt, button, peg |
@@ -353,6 +353,7 @@ stand on them. They are the first candidates for new scenarios.
 | impossible | 0.5 | condition, probability |
 | leaf | 2 | autumn, thanksgiving |
 | liquid | 5 | hive, phial |
+| middle | 1 | afternoon, knee |
 | move_to | 0.5 | camp, remain |
 | nose | 3 | face, mirror |
 | pin | 7 | bolt, peg |
@@ -397,7 +398,6 @@ stand on them. They are the first candidates for new scenarios.
 | kill | 1 | shoot |
 | lift | 4 | lever |
 | lose | 2 | mill |
-| middle | 1 | knee |
 | narrow | 1 | phial |
 | normally | 3 | generalize |
 | one_of | 0.5 | set |

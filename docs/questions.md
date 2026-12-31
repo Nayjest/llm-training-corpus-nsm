@@ -358,15 +358,19 @@ keep the simple past:
 - scenario: left_in_the_morning
   steps:
     - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, link: before}
-    - {action: leave, agent: A, place: H, link: morning}
+    - {action: leave, agent: A, place: H, link: [morning, afternoon]}
     - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
-    - {action: come_back, agent: A, place: H, link: evening}
+    - {action: come_back, agent: A, place: H, link: [afternoon, evening]}
     ...
 ```
 
 "At what time of day" asks about a step that has its own time word
-(morning, evening, at midnight, the next morning), in a story with two
-of them. "What happened first" is asked only of two steps of one action
+(morning, afternoon, evening, at midnight, the next morning), in a story
+with two of them. A `link` given as a list is drawn, among the parts of
+the day after the one the story is in: the time the person left is the
+story's own detail, not one the question gives away. A step whose time
+people know (`known: true`: one wakes in the morning) is asked too;
+`nsm.guess` counts its answer as knowledge. "What happened first" is asked only of two steps of one action
 that the text puts in two parts of the day: «Уранці Матвій поклав
 яблуко під ліжко… Увечері поклав їжу під ліжко». Of two actions the
 plot fixes the order, one quarrels and then says sorry, hides a thing
