@@ -18,6 +18,9 @@ ASK = {
     "cause": "ask:who", "effect": "cause", "without": "ask:would",
     "deduce": "ask:yesno", "seen": "ask:yesno", "begin": "ask:first", "finish": "ask:last",
     "first_wins": "ask:yesno", "starter": "ask:first", "winner": "ask:who",
+    "rank": "ask:where", "shift": "ask:where", "giver": "ask:who", "recipient": "ask:who",
+    "earlier_runner": "ask:first", "later_runner": "ask:last", "operation": "number",
+    "chair": "ask:who", "scribe": "ask:who", "row_rank": "ask:where",
 }
 
 

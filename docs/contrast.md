@@ -56,8 +56,8 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
-The CLI and standard training use eight ordinary domains, journal and
-the [direction panels](#direction-panels). Use
+The CLI and standard training use eight ordinary domains, journal,
+[direction panels](#direction-panels) and [role binding](#role-binding). Use
 `--domains dependency` to inspect just the [two-round game](../experiments/dependency/README.md).
 The player names change in the `names` pair and the answer must name
 the new winner. Rewording, changing the object and restating the
@@ -140,7 +140,7 @@ python -m nsm.contrast --split probe --each 32 --pairs --out nsm/out/family-prob
 
 The default seed is 7. The same seed gives matching semantic samples in
 de, en, es, fr, pl and uk. `--each` counts batches per language and domain.
-For journal and panel tasks it stops at the last available family. Large
+For journal, panel and binding tasks it stops at the last available family. Large
 quotas in a small split can exhaust a domain. A failed draw raises an
 error instead of counting a repeated family.
 
@@ -183,6 +183,7 @@ Changing the person in the question keeps the story byte-identical.
 | dependency | Swap previous times or reverse the explicit rule, swap current players, or reverse one comparison | Native `relation.ends` selects the player. Replay sorts the earlier moves or resolves an explicit rule, then reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
 | panels | Flip a link, the observed direction or the rule in force | Propagate same or opposite directions. A separate reader enumerates assignments compatible with the visible facts. |
+| binding | Exchange people, roles, codes or lines | Reconstruct the positions, roles and comparison from the displayed names and relation. |
 
 The journal keeps the opening and consequences of the pack story. Its
 questions test access to the narrative, including copying the first or
@@ -233,11 +234,53 @@ validation and six for the probe. The combined task is only in the probe.
 It tests a withheld combination of operations within the same setting.
 
 Use `panels.batches(code, task, seed, split)` for these streams. Without
-`--each`, the CLI draws the full panel quotas and ten batches per other
-domain. Explicit caps count families and can give partial evidence a
+`--each`, the CLI draws the full panel and binding quotas and ten batches
+per remaining domain. Explicit caps count families and can give partial evidence a
 larger share of exported chats. Report by task. For example, inspect
 the held combination and its paired controls with
 `python -m nsm.contrast --split probe --domains panel-combined --pairs --out nsm/out/panel-probe`.
+
+## Role binding
+
+A name can occupy a different position in each line. A second mention
+can also express the same fact from the other person's perspective.
+The [generator](../nsm/core/contrast/binding.py) makes each question an
+independent chat. Each family balances the two answers to every fixed
+question. The [reader](../nsm/core/contrast/binding_read.py) works from
+the visible lines, including inflected names, without the draw or key.
+
+| Task | What varies | Families per language | Chats per family |
+|---|---|---:|---:|
+| bind-position | Name order and an unrelated sentence between list and question | 8 | 8 |
+| bind-gift | Giver, recipient and telling the story from either side | 18 | 8 |
+| bind-race | Earlier and later finishers, before and after | 18 | 8 |
+| bind-scale | Who has more cards, twice or half, whose count is known | 20 | 8 |
+| bind-lines | Independent name orders in two shifts, line order and the list requested | 4 | 64 |
+| bind-alias | Letter assignments, chair and scribe, order of the codes and of the roles | 8 | 32 |
+
+For `bind-scale`, knowing the larger count requires division even when
+the sentence uses “twice”. The reply selects an operation only. For
+`bind-alias`, a consistent exchange of names preserves the letter.
+The report and the answer both use А/Б in Ukrainian and A/B elsewhere.
+Reversing only the codebook changes it. With both mention orders
+balanced, comparing the first names of the two lines gives 50%.
+
+For `bind-lines`, swapping the lines preserves every answer about a
+named shift. It changes a physical row answer exactly when the two
+lists disagree. A strategy that always reads the top line gets 75%
+overall and 50% on disagreements. Check both `line/change` and
+`line/same` pairs. Half of the families ask for physical rows using
+digits and half use ordinal words. Each also asks by shift name.
+The `row-wording` control tests both phrasings on the same pair of
+conflicting lists. Both questions must get the same position.
+
+Use `binding.batches(code, task, seed, split)` or inspect a single task
+with `python -m nsm.contrast --domains bind-lines --split probe --pairs --out nsm/out/shifts`.
+All six tasks use one split per sorted pair of participant indices across
+languages and seeds. The three splits have 682, 73 and 65 possible pairs
+respectively. Individual names can recur. These tests measure new
+combinations within the templates. Compare historical scores on their
+original cells and report the new domains separately.
 
 ## Ownership and replay
 
@@ -255,7 +298,8 @@ interventions. They also collapse role reversals for transfers, reflected
 domino rows, alternative durations at the same arrivals and continuations
 of the same pack root. The key determines a stable digest and one split.
 Transfers use the existing dialogue holdout. Panels reserve fixed symbol
-sets for validation and probe across all tasks and languages. In the other
+sets for validation and probe across all tasks and languages. Binding
+uses the digest of the shared participant key. For it and the remaining
 domains the first 16 bits reserve 3/16 of keys. The last bit divides
 those keys into valid and probe.
 
@@ -267,7 +311,7 @@ saved prompts or generate both evaluations from the same revision.
 The release's reserved names and scenes are filtered before use.
 
 A case has only one story. Every query is a complete first turn with
-that story, plus a shuffled multi-turn sample per world. Independent
+that story. Ordinary domains also have a shuffled multi-turn sample per world. Independent
 random streams choose the cast, mention order, phrases, question order
 and depth. JSONL metadata such as `key`, `member`, `queries`, `arguments`
 and `axis` stays out of the model input. The reader solves from the story
@@ -341,8 +385,9 @@ and leaves unexpected box contents out.
 ## Training and evaluation
 
 Run `python -m training.train training/configs/s.toml` or the usual
-chat recipe. For six languages the standard path requests 4,902
-batches, including 1,638 panel families with 18,144 chats and 384
+chat recipe. For six languages the standard path requests 5,358
+batches, including 456 binding families with 6,144 chats,
+1,638 panel families with 18,144 chats and 384
 dependency families with 12,288 chats. Each dependency family
 contributes eight stories with three standalone questions and
 one multi-turn chat each. The trainer assigns a separate row to each new chat
@@ -352,7 +397,10 @@ number delivered depend on the spare space after packing. Inspect
 
 Each window reports how many pending families exceeded the remaining
 token budget in `over_budget`. A deferred family can appear again in
-later windows. Use the final window to count outstanding batches.
+later windows. The final report warns about each language/task below
+quota and records the number of missing families in `shortfalls`.
+This includes families that the packer never drew because it ran out
+of rows. An empty `pending` list alone cannot certify full delivery.
 
 Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
 seed 0, the standard packer placed all 3,264 batches in ten windows of

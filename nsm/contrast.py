@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 
 from nsm.core import kinds
-from nsm.core.contrast import DOMAINS, SPLITS, equivalent, journal, panels, stream
+from nsm.core.contrast import DOMAINS, SPLITS, binding, equivalent, journal, panels, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast.world import library
 from nsm.core.realize import Language
@@ -51,7 +51,7 @@ def inventory(code, seed):
 def structure(family):
     """Conservative second count. Ignore absolute offsets and relabelling of places."""
     domain, *args = family.key
-    if domain in panels.PLANS:
+    if domain in panels.PLANS or domain in binding.TASKS:
         return (domain,)
     if domain == "dependency":
         return (domain, args[1] - args[0])
@@ -153,7 +153,7 @@ def main():
     parser.add_argument("--domains")
     parser.add_argument("--split", choices=SPLITS, default="train")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--each", type=int, help="cap batches per domain, including each panel task")
+    parser.add_argument("--each", type=int, help="cap batches per domain, including each panel and binding task")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--inventory", action="store_true")
     parser.add_argument("--chats", action="store_true")
@@ -163,7 +163,7 @@ def main():
         parser.error("use positive --each and provide --out for exports")
     if args.pairs and args.split == "train":
         parser.error("evaluation pairs require --split valid or probe")
-    domains = (*DOMAINS, "journal", *panels.TRAIN)
+    domains = (*DOMAINS, "journal", *panels.TRAIN, *binding.TASKS)
     if args.split == "probe":
         domains = (*domains, panels.HELD)
     if args.domains:
@@ -186,8 +186,9 @@ def main():
             if args.inventory:
                 report["inventory"][code] = inventory(code, args.seed)
             for d in domains:
-                if d in panels.PLANS:
-                    batches = panels.batches(code, d, args.seed, args.split)
+                if d in panels.PLANS or d in binding.TASKS:
+                    source = panels if d in panels.PLANS else binding
+                    batches = source.batches(code, d, args.seed, args.split)
                     limit = args.each  # Complete balanced practice unless explicitly capped.
                 else:
                     batches = (journal.journals(code, args.seed, args.split) if d == "journal"

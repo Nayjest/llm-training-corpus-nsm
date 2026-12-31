@@ -13,7 +13,7 @@ from unittest.mock import patch
 import torch
 
 from nsm.contrast import selected
-from nsm.core.contrast import panels, stream
+from nsm.core.contrast import binding, panels, stream
 from training.chat import trained_layout
 from training import instructions
 from training import access_pool, audit_contrast, audit_dialogue, check_contrast, common, contrast, data, tokenizer
@@ -46,15 +46,18 @@ class Training(unittest.TestCase):
         self.assertEqual(list(contrast.quotas_for(["en"], self.recipe)), expected)
 
     def test_padding_domains_follow_the_checkpoint_even_before_the_first_window(self):
-        for state, expected in [(None, 4902), ({"contrast_windows": []}, 2880),
+        previous = (*contrast.BASE_DOMAINS, *panels.TRAIN)
+        for state, expected in [(None, 5358), ({"contrast_windows": []}, 2880),
                                 ({"contrast_domains": ()}, 2880), ({"contrast_domains": None}, 2880),
                                 ({"contrast_domains": contrast.BASE_DOMAINS}, 3264),
-                                ({"contrast_domains": contrast.DOMAINS}, 4902)]:
+                                ({"contrast_domains": previous}, 4902),
+                                ({"contrast_domains": contrast.DOMAINS}, 5358)]:
             pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [1],
                                    domains=contrast.padding_domains(state))
             self.assertEqual(pad.total, expected)
             self.assertEqual("dependency" in pad.recipe["domains"], expected >= 3264)
-            self.assertEqual("panel-one" in pad.recipe["domains"], expected == 4902)
+            self.assertEqual("panel-one" in pad.recipe["domains"], expected >= 4902)
+            self.assertEqual("bind-position" in pad.recipe["domains"], expected == 5358)
 
     def test_panels_interleave_with_original_draw(self):
         def order(domains):
@@ -62,7 +65,11 @@ class Training(unittest.TestCase):
             quotas = {lang+"/"+task: n for lang, task, n in contrast.quotas_for(contrast.CODES, recipe)}
             return list(contrast.draw_order(quotas, random.Random(37)))
 
-        mixed = order(contrast.DOMAINS)
+        mixed = order((*contrast.BASE_DOMAINS, *panels.TRAIN))
+        current = order(contrast.DOMAINS)
+        self.assertEqual([k for k in current if "/bind-" not in k], mixed)
+        self.assertEqual(len(current), 5358)
+        counts = Counter(current)
         legacy = order(contrast.BASE_DOMAINS)
         self.assertEqual([k for k in mixed if "/panel-" not in k], legacy)
         draw = Counter(mixed)
@@ -72,6 +79,11 @@ class Training(unittest.TestCase):
             for task in panels.TRAIN:
                 batch = next(panels.batches(code, task, 37))
                 self.assertEqual(draw[code+"/"+task]*len(batch.cases), 432)
+            for task in binding.TASKS:
+                batch = next(binding.batches(code, task, 37))
+                expected = {"bind-position": 64, "bind-gift": 144, "bind-race": 144,
+                            "bind-scale": 160, "bind-lines": 256, "bind-alias": 256}
+                self.assertEqual(counts[code+"/"+task]*len(batch.cases), expected[task])
 
     def test_partial_panel_must_fit_as_a_whole(self):
         batch = next(panels.batches("uk", "panel-partial", 42))
@@ -156,6 +168,7 @@ class Training(unittest.TestCase):
             self.assertEqual({c["split"] for c in chats}, {"train"})
             self.assertEqual(sum(c["domain"] == "dependency" for c in chats), 32)
             self.assertEqual(sum(c["domain"] == "panel-one" for c in chats), 4)
+            self.assertEqual(sum(c["domain"] == "bind-position" for c in chats), 8)
             expected = {data.chat_layout_text(c["messages"])[0] for c in chats}
             for row in rows[rows[:, 3] >= 0, 3:]:
                 ids = row[row >= 0].tolist()
@@ -177,12 +190,12 @@ class Training(unittest.TestCase):
         tail = chat_target({"share": .05}, sum(counts))
         self.assertEqual(tail, 1489)
         pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, counts+[tail])
-        self.assertEqual(pad.stops[-1], 4902)
-        self.assertEqual(pad.stops[-1]-pad.stops[-2], 234)
+        self.assertEqual(pad.stops[-1], 5358)
+        self.assertEqual(pad.stops[-1]-pad.stops[-2], 256)
         short = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2])
-        self.assertEqual(short.stops, [2297, 4595, 4902])
+        self.assertEqual(short.stops, [2511, 5023, 5358])
         with self.assertRaisesRegex(ValueError, "plan changed"):
-            contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2300)])
+            contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2512)])
 
     def test_a_periodic_run_scales_its_chats_but_not_past_the_journals(self):
         steps = [30] * 40 + [60]
@@ -223,13 +236,41 @@ class Training(unittest.TestCase):
         seqs[:, 0] = self.eos
         eligible = torch.ones(len(seqs), dtype=torch.bool)
         self.assertEqual(pad.fill(seqs, torch.ones_like(seqs), eligible, self.eos, "chat"), 0)
-        self.assertEqual(pad.report()["records"], 0)
+        with patch("training.contrast.warnings.warn") as warn:
+            report = pad.report()
+        warn.assert_called_once()
+        self.assertRegex(warn.call_args.args[0], r"Contrast delivered 0/10 .*en/bind-position=1.*token cap.*10")
+        self.assertEqual(report["records"], 0)
+        self.assertEqual(sum(report["shortfalls"].values()), 10)
         window = pad.report()["windows"][-1]
         self.assertGreater(window["over_budget"], 0)
         self.assertEqual(window["over_budget"], len(window["pending"]))
         seqs[1, 0] = self.eos + 1
         with self.assertRaisesRegex(ValueError, "separator"):
             contrast.Holes(seqs, eligible, self.eos, 7)
+
+    def test_shortfalls_include_undrawn_cells_and_warn_only_at_completion(self):
+        def plan(history=()):
+            return contrast.Padding(self.tok, 512, ["en"], 7919, [1, 1], domains=("bind-position",),
+                                    smoke=True, completed=history)
+
+        pad = plan()
+        rows = torch.full((2, 512), self.eos)
+        with patch("training.contrast.warnings.warn") as warn:
+            for epoch in range(2):
+                pad.fill(rows, torch.ones_like(rows), torch.ones(2, dtype=torch.bool), self.eos, str(epoch))
+                report = pad.report()
+                self.assertEqual(report["shortfalls"], {"en/bind-position": 1} if epoch else {})
+                self.assertEqual(warn.call_count, epoch)
+            self.assertEqual(report["windows"][-1]["pending"], [])
+            self.assertEqual(report["windows"][-1]["over_budget"], 0)
+            self.assertIn("Undrawn: 1", warn.call_args.args[0])
+            self.assertEqual(pad.report(), report)
+            warn.assert_called_once()
+        with patch("training.contrast.warnings.warn") as warn:
+            self.assertEqual(plan(pad.history).report(), report)
+        warn.assert_called_once()
+        self.assertIn("en/bind-position=1", warn.call_args.args[0])
 
     def test_full_chat_path(self):
         recs = data.encode(self.tok, "en", "train", texts=["> Test?\n< Yes."]*10500)

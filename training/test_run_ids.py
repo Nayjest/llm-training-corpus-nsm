@@ -36,10 +36,17 @@ class Names(unittest.TestCase):
     def test_the_name_ends_with_the_decoder_and_its_version_then_the_tag(self):
         cfg = {"name": "qwen3-l-c-e10", "model": {"arch": "value_gated"}, "books": {"enabled": False},
                "chat": {"instruction_rate": 0.5}}
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5-vg3")
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5-vg3.1")
+        self.assertEqual(common.run_name(cfg, legacy_vg3=True), "qwen3-l-c-e10-inplace0.5-vg3")
+        self.assertEqual(common.run_name(cfg, legacy_vg21=True), "qwen3-l-c-e10-inplace0.5-vg2.1")
         self.assertEqual(common.run_name(cfg, legacy_qwen3=True), "qwen3-l-c-e10-inplace0.5-qwen3v1")
         self.assertEqual(common.run_name({**cfg, "model": {"arch": "qwen3"}}), "qwen3-l-c-e10-inplace0.5-qwen3v1")
-        self.assertEqual(common.run_name({**cfg, "tag": "x"}), "qwen3-l-c-e10-inplace0.5-vg3-x")
+        self.assertEqual(common.run_name({**cfg, "tag": "x"}), "qwen3-l-c-e10-inplace0.5-vg3.1-x")
+        for two in ({"legacy_vg3": True, "legacy_vg21": True}, {"legacy_vg3": True, "legacy_vg2": True}):
+            with self.subTest(flags=two), self.assertRaisesRegex(ValueError, "no other legacy flag"):
+                common.run_name(cfg, **two)
+        with self.assertRaisesRegex(ValueError, "--legacy-vg3 requires Value"):
+            common.run_name({**cfg, "model": {"arch": "qwen3"}}, legacy_vg3=True)
         # the names of before, which --resume still finds: F43 and F44 both had the first
         self.assertEqual(common.run_name(cfg, versioned=False), "qwen3-l-c-e10-inplace0.5")
         self.assertEqual(common.run_name(cfg, legacy_qwen3=True, versioned=False),
@@ -111,12 +118,14 @@ def resuming(path, **kw):
 class Trainer(unittest.TestCase):
     """training.train up to the point where it would read the data: what it does with the folders."""
 
-    def main(self, tmp: str, *args: str, config: Path = CONFIG) -> None:
+    def main(self, tmp: str, *args: str, config: Path = CONFIG, chosen=None) -> None:
+        """`chosen`, if given, stands in for the tokenizer a config chooses (`tokenizer.for_config`)."""
         root, ckpt = Path(tmp) / "runs", Path(tmp) / "checkpoints"
         with (patch("sys.argv", ["train", str(config), *FLAGS, *args]),
               patch.object(train, "RUNS", root), patch.object(train, "CHECKPOINTS", ckpt),
               patch.object(common, "dataset", return_value={"version": "test"}),
-              patch.object(train.tokenizer, "for_config", return_value="test"),
+              patch.object(train.tokenizer, "for_config", **({"side_effect": chosen} if chosen else
+                                                              {"return_value": "test"})),
               patch.object(train.tokenizer, "load"),
               patch.object(train.data, "types", side_effect=RuntimeError("past the folders")),
               patch.object(train.torch, "load", side_effect=resuming)):
@@ -140,7 +149,7 @@ class Trainer(unittest.TestCase):
                 said = str(caught.exception)
                 self.assertIn("holds a run (started 2026-12-28T16:50:24, qwen3", said)
                 self.assertIn("--tag <word>", said)
-                self.assertIn("_4xs-vg3-<word>_dtest_s0", said)
+                self.assertIn("_4xs-vg3.1-<word>_dtest_s0", said)
                 self.assertEqual(json.loads((folder / "run.json").read_text(encoding="utf-8"))["started"],
                                  "2026-12-28T16:50:24")             # untouched
 
@@ -182,7 +191,8 @@ class Trainer(unittest.TestCase):
         """An unfinished run with its last.pt is resumed, with its own decoder, whatever the default."""
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "runs" / self.run_id()
-            common.write_json(folder / "run.json", info(arch="value_gated", status="running", version=3))
+            common.write_json(folder / "run.json", info(arch="value_gated", status="running",
+                                                        version=common.arch_version("value_gated")))
             (Path(tmp) / "checkpoints" / self.run_id()).mkdir(parents=True)
             (Path(tmp) / "checkpoints" / self.run_id() / "last.pt").touch()
             with self.assertRaisesRegex(RuntimeError, "resuming"):
@@ -202,7 +212,7 @@ class Trainer(unittest.TestCase):
             common.write_json(Path(tmp) / "runs" / self.run_id(versioned=False) / "run.json", info())
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
-            self.assertTrue(self.run_id().endswith("_4xs-vg3_dtest_s0"))
+            self.assertTrue(self.run_id().endswith("_4xs-vg3.1_dtest_s0"))
             self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
 
     def test_an_unversioned_qwen3_run_keeps_its_name(self):
@@ -242,15 +252,15 @@ class Trainer(unittest.TestCase):
     def test_unversioned_value_gated_cannot_resume_as_geglu(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.unfinished(tmp, self.run_id(versioned=False), arch="value_gated")
-            with self.assertRaisesRegex(SystemExit, "trains value_gated v1, and this code has v3"):
+            with self.assertRaisesRegex(SystemExit, "trains value_gated v1, and this code has v3.1"):
                 self.main(tmp, "--resume")
             self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())
-            self.assertTrue(self.run_id().endswith("-vg3_dtest_s0"))
+            self.assertTrue(self.run_id().endswith("-vg3.1_dtest_s0"))
             self.assertTrue((folder / "run.json").exists())
 
     def test_vg21_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg3_", "-vg2.1_")
+            old = self.run_id().replace("-vg3.1_", "-vg2.1_")
             self.unfinished(tmp, old, arch="value_gated", version="2.1")
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -259,12 +269,53 @@ class Trainer(unittest.TestCase):
 
     def test_vg2_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg3_", "-vg2_")
+            old = self.run_id().replace("-vg3.1_", "-vg2_")
             self.unfinished(tmp, old, arch="value_gated", version=2)
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
             with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
                 self.main(tmp, "--legacy-vg2", "--resume")
+
+    def test_vg3_resumes_only_with_compatibility_flag(self):
+        """A vg3 run, begun before vg3.1, goes on under its own name only with --legacy-vg3; plain
+        --resume starts a vg3.1 run beside it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            old = self.run_id().replace("-vg3.1_", "-vg3_")
+            self.unfinished(tmp, old, arch="value_gated", version=3)
+            with self.assertRaisesRegex(RuntimeError, "past the folders"):
+                self.main(tmp, "--resume")
+            self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
+            with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
+                self.main(tmp, "--legacy-vg3", "--resume")
+
+    def test_the_tokenizer_keeps_the_decisive_words_whole_from_vg31(self):
+        """vg3.1 chooses the whole-word tokenizer, unless the config says `whole = false`; vg3,
+        vg2.1 and vg2 keep the one they had, for a new run and for a resumed one."""
+        asked = []
+
+        def chosen(cfg, version):
+            asked.append(common.whole_words(cfg))
+            return "test"
+        for flags, config, whole in (((), CONFIG, True), (("--legacy-vg3",), CONFIG, False),
+                                     (("--legacy-vg2.1",), CONFIG, False), (("--legacy-vg2",), CONFIG, False),
+                                     ((), "whole = false", False)):
+            with self.subTest(flags=flags, config=config), tempfile.TemporaryDirectory() as tmp:
+                if config != CONFIG:
+                    path = Path(tmp) / "off.toml"
+                    path.write_text(CONFIG.read_text(encoding="utf-8").replace("[data]\n", f"[data]\n{config}\n"),
+                                    encoding="utf-8")
+                    config = path
+                asked.clear()
+                with self.assertRaisesRegex(RuntimeError, "past the folders"):
+                    self.main(tmp, *flags, config=config, chosen=chosen)
+                self.assertEqual(asked, [whole])
+        with tempfile.TemporaryDirectory() as tmp:
+            old = self.run_id().replace("-vg3.1_", "-vg3_")
+            self.unfinished(tmp, old, arch="value_gated", version=3)
+            asked.clear()
+            with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
+                self.main(tmp, "--legacy-vg3", "--resume", chosen=chosen)
+            self.assertEqual(asked, [False])
 
     def test_a_config_that_pins_another_version_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -322,6 +373,8 @@ class DecoderVersions(unittest.TestCase):
     # vg2.1 changes training arithmetic only. Existing weights must produce identical logits.
     KNOWN["value_gated", "2.1"] = KNOWN["value_gated", 2]
     KNOWN["value_gated", 3] = ("2af9a797988b", [-149.6384, 497.2726, -1.7023, -1.5257])
+    # vg3.1 is vg3's network on another tokenizer (common.NETWORKS): the same numbers here.
+    KNOWN["value_gated", "3.1"] = KNOWN["value_gated", 3]
 
     def test_a_decoders_outputs_change_only_with_its_version(self):
         current = {(arch, version) for arch, (_, version) in common.DECODERS.items()}

@@ -133,6 +133,59 @@ no averaging. Resuming the main run replays chat from the last text
 checkpoint. The text phase's best weights stay unchanged. No extra
 parameters or averaging are needed for inference.
 
+### vg3.1: decisive words kept whole
+
+vg3.1 is vg3's network, the same weights, shapes and forward pass, reading a
+tokenizer that keeps each decisive word one token. A decisive word is the word where a
+contrast answer parts from the answer a shortcut would give («Аккра» against «Луанда»,
+"drawer" against "box"), or a value pretend turns. There are 521 of them in the six
+languages, pinned with their language in [`decisive_words.tsv`](decisive_words.tsv). They
+were drawn once from the generator's answer marks (#511) on the code of datasets 0.35.0. No
+person's name is among them. The release's tokenizer of 0.36.0 splits 387 of them, and the
+new one splits none:
+
+| text | vg3's tokenizer | vg3.1's tokenizer |
+|---|---|---|
+| ` Печиво` | ` П` `е` `чи` `во` | ` Печиво` |
+| ` Cookies` | ` Co` `ok` `ies` | ` Cookies` |
+| ` Аккра` | ` А` `к` `к` `ра` | ` Аккра` |
+| ` drawer` | ` d` `ra` `wer` | ` drawer` |
+| ` Paul` | ` Paul` | ` Paul` |
+| ` Павло` | ` П` `ав` `ло` | ` П` `ав` `ло` |
+| ` 2048` | ` ` `2` `0` `4` `8` | ` ` `2` `0` `4` `8` |
+
+- **How it is made:** the same byte-level BPE of 8,192 tokens, its merges learnt from
+  train with each decisive word 50,000 more times (`tokenizer.WHOLE_TIMES`). It is refused
+  unless each of them is then one token. A word the pre-tokenizer parts at a hyphen or an
+  apostrophe is whole when each part is one token. Digits stay split as before
+  ([Digits](#digits)); `python -m training.check_digits` checks it. It takes about 20
+  seconds, for any dataset a run reads. Its name says `-whole`, as in
+  `bpe8k-de-en-es-fr-pl-uk-whole-d0.36.0-chat-digits`. Its `meta.json` notes how many words
+  it keeps, how often each was added, and the sha256 of the list.
+- **Why:** in the [pre-release ablation](../experiments/decisive_prerelease/README.md#the-ablation)
+  at L, seed 0, on 0.35.0 and vg2.1, this tokenizer alone scored 975 of 2,098 chat
+  checks against the release's 938: +37 (+1.8 pp), with 275 checks gained and 238 lost
+  (McNemar p 0.11).
+  - By case, 170 cases gained and 146 lost (+24).
+  - Valid fell 1.3 pp, inside its bound of ±1.4. Probe rose 0.1 pp.
+  - That is one seed, at L only. The gain is inside the bench's noise bound of ±61, and it
+    was not measured alone at S or M.
+- **What it costs:** 1.3% more tokens on 0.36.0's train records (0.9% in English, 1.6% in
+  Polish), so about as many more steps for the same epochs. The 0.35.0 L run took 1.7% more
+  steps. Its time against the release's, 3,991 against 3,833 seconds on two RTX 3090
+  machines, is within what the hosts differ by.
+- **To turn it off:** say `whole = false` under `[data]`. The run is still vg3.1, and its
+  `run.json` names the tokenizer it read. `--legacy-vg3` (`legacy_vg3: true` on a
+  [cloud row](cloud/README.md)) trains vg3 itself, with its tokenizer and its `-vg3` id.
+  `whole = true` gives an older decoder the whole words.
+- **Old runs keep theirs.** A run reads the tokenizer its `run.json` names, in
+  `training.bench`, `training.chat_phase` and `training.extend`. `--legacy-vg3 --resume`
+  goes on with an unfinished vg3 run; plain `--resume` starts a vg3.1 run beside it, under
+  its own id. A tokenizer pinned by `[books] tokenizer_version` stays the one it names,
+  whole only with `whole = true`.
+- **A changed list** makes another tokenizer under the same name: give it a name of its
+  own first.
+
 ### Feed-forward activation
 
 Since `vg2`, the feed-forward block computes `down(gelu(gate) * up)`
@@ -154,7 +207,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1` and `vg3`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3` and `vg3.1`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -180,7 +233,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` introduced the fused kernel retained in `vg3`. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3` and `vg3.1`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -203,6 +256,8 @@ compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg3` keeps vg3's tokenizer, which splits some decisive words, and its `-vg3`
+  name ([vg3.1](#vg31-decisive-words-kept-whole)). Use it with `--resume` for those runs.
 - `--legacy-vg2.1` keeps the vg2.1 shape, GEGLU backend selection, original
   chat weights and `-vg2.1` name. Use it with `--resume` for those runs.
 - `--legacy-vg2` keeps the original GEGLU path and `-vg2` name.
@@ -276,7 +331,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 
 Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
 before have ids such as the ones above; the same recipe now runs as
-`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d<version>_s0`. A run id is never
+`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3.1_d<version>_s0`. A run id is never
 renamed. An old config name or path still works everywhere a config is
 named, and `--resume` goes on with a run begun under the old name, which
 keeps it ([configs/README.md](configs/README.md#old-names)).
@@ -284,8 +339,9 @@ keeps it ([configs/README.md](configs/README.md#old-names)).
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
-`qwen3` v1 and `value_gated` v3. A minor revision identifies a change
-to training arithmetic with the same inference function. Dotted versions
+`qwen3` v1 and `value_gated` v3.1. A minor revision identifies a change
+to training arithmetic with the same inference function, or, as vg3.1, a change of the
+tokenizer the same network reads by default (`common.NETWORKS`). Dotted versions
 are strings such as `"2.1"` in TOML and JSON. Earlier whole versions remain
 integers. A new major version is required whenever a change to
 the code makes old checkpoints mean something else: other weights, or
@@ -299,6 +355,7 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v2 | `vg` | `-vg2` | [GEGLU](#feed-forward-activation) |
 | `value_gated` v2.1 | `vg` | `-vg2.1` | [Fused GEGLU](#fused-geglu-in-vg21) |
 | `value_gated` v3 | `vg` | `-vg3` | [Wider decoder and late averaging](#wider-decoder-and-late-averaging-in-vg3) |
+| `value_gated` v3.1 | `vg` | `-vg3.1` | [Decisive words kept whole](#vg31-decisive-words-kept-whole) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -307,8 +364,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg3`
-  and compatibility `-vg2.1` and `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg3.1`
+  and compatibility `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
@@ -823,6 +880,12 @@ families add 18,144 chats in six languages. Each chat asks one question.
 The combined override and second link appear only in the probe.
 Each panel task has a separate cell in `dataset.contrast`.
 
+Six [role binding tasks](../docs/contrast.md#role-binding) add 456 families
+with 6,144 standalone chats across the six languages. They ask for a
+position, a participant, an operation or a letter. New runs interleave
+these families with the existing draw and keep the same token cap.
+Resuming a checkpoint retains its saved domain list and shuffle.
+
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
 inside a main epoch, so it uses the chat phase alone. Each new chat
@@ -836,8 +899,12 @@ A batch that cannot fit in full waits for the next window. A run can
 add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
+After the final window, `shortfalls` lists the missing family counts by
+language and task, including undrawn families. A nonempty map also
+produces a warning with the final window's token cap and draw counts.
 Short runs can leave some batches out. Smoke runs request eight
-ordinary domain batches and one four-chat panel family. The chat template is available on exported
+ordinary domain batches, one four-chat panel family and one eight-chat
+binding family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
 Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain
