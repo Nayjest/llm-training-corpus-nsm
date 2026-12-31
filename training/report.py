@@ -796,14 +796,20 @@ def readme_runs(found: list[dict]) -> None:
     composition = [(run, block["composition"]) for run, block in transfer if "composition" in block]
     if composition:
         rows += ["", "### [Composition scores](#composition-diagnostics)", "",
-                 "| run | scoring | unit | rule | role | application | application given both |",
-                 "|---|---|---|---:|---:|---:|---:|"]
+                 "Rule, role and application count individual answers. The last four columns show correct applications "
+                 "among units that passed both prerequisites. Calibrated scores subtract a per-answer baseline, "
+                 "so the application column can differ from raw rank above.", "",
+                 "| run | scoring | rule | role | application | items | rule pairs | event pairs | grids |",
+                 "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
         for run, block in composition:
             for mode in ("exact", "calibrated"):
-                for unit, c in block[mode]["all"].items():
-                    conditional = f"{c['joint']}/{c['both']}" if c["both"] else "— (0 eligible)"
-                    rows.append(f"| [{run}](runs/{run}/) | {mode} | {unit} | {c['rule']}/{c['total']} | "
-                                f"{c['role']}/{c['total']} | {c['application']}/{c['total']} | {conditional} |")
+                counts = block[mode]["all"]
+                items = counts["items"]
+                cells = [f"{items[k]}/{items['total']}" for k in ("rule", "role", "application")]
+                for unit in ("items", "law_pairs", "event_pairs", "quartets"):
+                    c = counts[unit]
+                    cells.append(f"{c['joint']}/{c['both']}" if c["both"] else "— (0 eligible)")
+                rows.append(f"| [{run}](runs/{run}/) | {mode} | " + " | ".join(cells) + " |")
     head, rest = text.split(MARK[0], 1)
     _, tail = rest.split(MARK[1], 1)
     path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",

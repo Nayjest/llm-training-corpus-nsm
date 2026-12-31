@@ -5,8 +5,8 @@ high = "At depot {site}, parcels over {cut} g go to bin {hi} and parcels under {
 event = "A parcel weighing {mass} g arrives at depot {site}."
 other = "A parcel arrives at depot {site}. It weighs {mass} g."
 ask = "Which bin does it go to? Give just the bin number followed by a period."
-rule = "Under this rule, which bin takes parcels lighter than the limit? Give just the bin number followed by a period."
-role = "Is this parcel lighter ({lighter}) or heavier ({heavier}) than the limit? Give just the number in parentheses followed by a period."
+rule = "Under this rule, which bin takes parcels under {cut} g? Give just the bin number followed by a period."
+role = "Does this parcel weigh less than {cut} g ({lighter}) or more ({heavier})? Give just the letter in parentheses followed by a period."
 
 [uk]
 low = "На складі №{site} посилки вагою до {cut} г кладуть у ящик №{lo}, а важчі за {cut} г — у ящик №{hi}."
@@ -14,8 +14,8 @@ high = "На складі №{site} посилки вагою понад {cut} �
 event = "На склад №{site} надійшла посилка вагою {mass} г."
 other = "На склад №{site} надійшла посилка. Вона важить {mass} г."
 ask = "У який ящик її покладуть? Напиши лише номер ящика й постав крапку."
-rule = "У який ящик за цим правилом кладуть посилки, легші за граничну вагу? Напиши лише номер ящика й постав крапку."
-role = "Вага цієї посилки менша ({lighter}) чи більша ({heavier}) за граничну? Напиши лише цифру з дужок і постав крапку."
+rule = "У який ящик кладуть посилки вагою до {cut} г? Напиши лише номер ящика й постав крапку."
+role = "Ця посилка важить менше ніж {cut} г ({lighter}) чи більше ({heavier})? Напиши лише літеру з дужок і постав крапку."
 
 [de]
 low = "Im Lager {site} kommen Pakete unter {cut} g in Kiste {lo} und Pakete über {cut} g in Kiste {hi}."
@@ -23,8 +23,8 @@ high = "Im Lager {site} kommen Pakete über {cut} g in Kiste {hi} und Pakete unt
 event = "Ein Paket mit einem Gewicht von {mass} g kommt im Lager {site} an."
 other = "Ein Paket kommt im Lager {site} an. Es wiegt {mass} g."
 ask = "In welche Kiste kommt es? Schreibe nur die Nummer der Kiste mit einem Punkt dahinter."
-rule = "In welche Kiste kommen nach dieser Regel Pakete unter der Gewichtsgrenze? Schreibe nur die Nummer der Kiste mit einem Punkt dahinter."
-role = "Liegt das Gewicht dieses Pakets unter ({lighter}) oder über ({heavier}) der Grenze? Schreibe nur die Zahl aus der Klammer mit einem Punkt dahinter."
+rule = "In welche Kiste kommen Pakete unter {cut} g? Schreibe nur die Nummer der Kiste mit einem Punkt dahinter."
+role = "Wiegt dieses Paket weniger als {cut} g ({lighter}) oder mehr ({heavier})? Schreibe nur den Buchstaben aus der Klammer mit einem Punkt dahinter."
 
 [es]
 low = "En el almacén {site}, los paquetes de menos de {cut} g van a la caja {lo} y los de más de {cut} g a la caja {hi}."
@@ -32,8 +32,8 @@ high = "En el almacén {site}, los paquetes de más de {cut} g van a la caja {hi
 event = "Llega un paquete de {mass} g al almacén {site}."
 other = "Llega un paquete al almacén {site}. Pesa {mass} g."
 ask = "¿A qué caja va? Escribe solo el número de la caja seguido de un punto."
-rule = "Según la regla, ¿a qué caja van los paquetes que pesan menos del límite? Escribe solo el número de la caja seguido de un punto."
-role = "¿Este paquete pesa menos ({lighter}) o más ({heavier}) que el límite? Escribe solo el número entre paréntesis seguido de un punto."
+rule = "¿A qué caja van los paquetes de menos de {cut} g? Escribe solo el número de la caja seguido de un punto."
+role = "¿Este paquete pesa menos de {cut} g ({lighter}) o más ({heavier})? Escribe solo la letra entre paréntesis seguida de un punto."
 
 [fr]
 low = "À l’entrepôt {site}, les colis de moins de {cut} g vont dans le bac {lo} et ceux de plus de {cut} g dans le bac {hi}."
@@ -41,8 +41,8 @@ high = "À l’entrepôt {site}, les colis de plus de {cut} g vont dans le bac {
 event = "Un colis de {mass} g arrive à l’entrepôt {site}."
 other = "Un colis arrive à l’entrepôt {site}. Il pèse {mass} g."
 ask = "Dans quel bac va ce colis ? Écris seulement le numéro du bac suivi d’un point."
-rule = "Selon cette règle, dans quel bac vont les colis dont le poids est inférieur à la limite ? Écris seulement le numéro du bac suivi d’un point."
-role = "Le poids de ce colis est-il inférieur ({lighter}) ou supérieur ({heavier}) à la limite ? Écris seulement le chiffre entre parenthèses suivi d’un point."
+rule = "Dans quel bac vont les colis de moins de {cut} g ? Écris seulement le numéro du bac suivi d’un point."
+role = "Ce colis pèse-t-il moins de {cut} g ({lighter}) ou plus ({heavier}) ? Écris seulement la lettre entre parenthèses suivie d’un point."
 
 [pl]
 low = "W magazynie nr {site} paczki lżejsze niż {cut} g trafiają do skrzyni nr {lo}, a cięższe niż {cut} g do skrzyni nr {hi}."
@@ -50,5 +50,5 @@ high = "W magazynie nr {site} paczki cięższe niż {cut} g trafiają do skrzyni
 event = "Do magazynu nr {site} dostarczono paczkę o masie {mass} g."
 other = "Do magazynu nr {site} dostarczono paczkę. Waży ona {mass} g."
 ask = "Do której skrzyni trafi ta paczka? Podaj tylko numer skrzyni i postaw po nim kropkę."
-rule = "Do której skrzyni zgodnie z tą zasadą trafiają paczki o masie poniżej limitu? Podaj tylko numer skrzyni i postaw po nim kropkę."
-role = "Czy masa tej paczki jest mniejsza ({lighter}) czy większa ({heavier}) od limitu? Podaj tylko cyfrę z nawiasu i postaw po niej kropkę."
+rule = "Do której skrzyni trafiają paczki lżejsze niż {cut} g? Podaj tylko numer skrzyni i postaw po nim kropkę."
+role = "Czy ta paczka waży mniej niż {cut} g ({lighter}) czy więcej ({heavier})? Podaj tylko literę z nawiasu i postaw po niej kropkę."

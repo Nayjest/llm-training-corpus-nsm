@@ -105,7 +105,7 @@ def report(rows):
     return result
 
 
-def predict(model, tok, prompts, batch):
+def predict(model, tok, prompts, batch, candidates=ANSWERS):
     """Score only answer tokens including the turn stop. Inputs contain no answer keys."""
     import torch
     from training.data import chat_prompt
@@ -113,8 +113,8 @@ def predict(model, tok, prompts, batch):
     eos, end = [tok.token_to_id(t) for t in (common.EOS, common.END)]
     if None in (eos, end) or eos == end:
         raise Incompatible("need a chat tokenizer with distinct record and turn stops")
-    targets = [tok.encode(a, add_special_tokens=False).ids + [end] for a in ANSWERS]
-    if targets[0] == targets[1] or any(tok.decode(t[:-1]) != a for t, a in zip(targets, ANSWERS)):
+    targets = [tok.encode(a, add_special_tokens=False).ids + [end] for a in candidates]
+    if targets[0] == targets[1] or any(tok.decode(t[:-1]) != a for t, a in zip(targets, candidates, strict=True)):
         raise Incompatible("answers must round-trip through the tokenizer")
     requests = []
     for prompt in dict.fromkeys(prompts):
@@ -150,8 +150,8 @@ def predict(model, tok, prompts, batch):
             for k, (prompt, _) in enumerate(part):
                 a, b = values[2*k:2*k + 2]
                 hit = matches[2*k:2*k + 2]
-                answers[prompt] = dict(logp=[a, b], rank=None if a == b else ANSWERS[int(b > a)],
-                                       exact=ANSWERS[hit.index(True)] if any(hit) else None)
+                answers[prompt] = dict(logp=[a, b], rank=None if a == b else candidates[int(b > a)],
+                                       exact=candidates[hit.index(True)] if any(hit) else None)
     return answers
 
 
@@ -159,19 +159,30 @@ def composition(model, tok, path, items, answers, batch):
     """Reuse the original application scores, with no intermediate responses in its prompt."""
     from training.evaluate import write_rows
 
-    tests = list(transfer_steps.cases(items, ANSWERS))
-    extra = [r["prompt"] for r in tests if r["task"] != "application"]
-    auxiliary = predict(model, tok, ["", *extra], batch)
-    reference = auxiliary[""]["logp"]
-    lengths = [len(tok.encode(a, add_special_tokens=False).ids)+1 for a in ANSWERS]
+    try:
+        tests = list(transfer_steps.cases(items, ANSWERS))
+    except (ValueError, KeyError) as exc:
+        raise transfer_steps.InvalidSuite(str(exc)) from exc
+    predictions = {"application": answers}
+    calibration = {}
+    extra = 0
+    for task, candidates in (("rule", ANSWERS), ("role", transfer_steps.LETTERS)):
+        prompts = [r["prompt"] for r in tests if r["task"] == task]
+        scores = predict(model, tok, ["", *prompts], batch, candidates)
+        extra += len(scores)
+        lengths = [len(tok.encode(a, add_special_tokens=False).ids)+1 for a in candidates]
+        calibration[task] = dict(candidates=candidates, empty_user_logp=scores.pop("")["logp"],
+                                 answer_lengths=lengths)
+        predictions[task] = scores
     rows = []
     for r in tests:
-        prediction = (answers if r["task"] == "application" else auxiliary)[r["prompt"]]
-        chosen = transfer_steps.calibrated(prediction["logp"], reference, lengths, ANSWERS)
+        prediction = predictions[r["task"]][r["prompt"]]
+        c = calibration["role" if r["task"] == "role" else "rule"]
+        chosen = transfer_steps.calibrated(prediction["logp"], c["empty_user_logp"],
+                                           c["answer_lengths"], c["candidates"])
         rows.append(dict(**r, **prediction, calibrated=chosen))
     digest = hashlib.sha256(json.dumps(tests, sort_keys=True).encode()).hexdigest()
-    result = dict(suite_sha256=digest, extra_prompts=len(auxiliary),
-                  empty_user_logp=reference, answer_lengths=lengths, **transfer_steps.report(rows))
+    result = dict(suite_sha256=digest, extra_prompts=extra, calibration=calibration, **transfer_steps.report(rows))
     write_rows(path, rows)
     for mode in transfer_steps.MODES:
         s = result[mode]["all"]["items"]
@@ -199,8 +210,8 @@ def evaluate(model, tok, info, path, items, *, weights="final", batch=16):
               f"law pairs {s['law_both']:.2%}  all four {s['all_four']:.2%}", flush=True)
     try:
         result["composition"] = composition(model, tok, path.with_name("steps_"+path.name), items, answers, batch)
-    except Incompatible as exc:
-        # A longer role question can exceed a context that fit the original benchmark.
+    except (Incompatible, transfer_steps.InvalidSuite) as exc:
+        result["composition_skipped"] = str(exc)
         print(f"Skipping composition ({weights}): {exc}", flush=True)
     return result
 

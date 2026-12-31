@@ -107,7 +107,7 @@ class Composition(unittest.TestCase):
     def test_six_languages_reuse_identical_stories_and_balance_codes(self):
         primary = list(probe.cases())
         auxiliary = list(steps.cases(primary, probe.ANSWERS))
-        self.assertEqual(len(auxiliary), 32*6*4*3)
+        self.assertEqual(len(auxiliary), 128*6*4*3)
         prompts = {r["prompt"]: r["answer"] for r in primary if r["condition"] == "source"}
         counts = defaultdict(int)
         for i in range(0, len(auxiliary), 3):
@@ -123,14 +123,16 @@ class Composition(unittest.TestCase):
             numbers = list(map(int, re.findall(r"\d+", event)))
             numbers.remove(site)
             mass, = numbers
-            low, high = map(int, re.findall(r"\(([12])\)", role["prompt"]))
-            self.assertNotEqual(low, high)
+            for r in (rule, role):
+                self.assertIn(str(cut), r["prompt"].removeprefix(story+"\n"+event))
+            low, high = re.findall(r"\(([AB])\)", role["prompt"])
+            self.assertEqual({low, high}, {"A", "B"})
             self.assertEqual(role["answer"], f"{low if mass < cut else high}.")
             # Recover the low bin from the same statement and its two known weights.
             self.assertEqual(rule["answer"], app["answer"] if mass < cut else f"{3-int(app['answer'][0])}.")
             counts[app["lang"], first == int(rule["answer"][0]), low, mass < cut, rule["answer"]] += 1
         self.assertEqual(len(counts), 6*2*2*2*2)
-        self.assertEqual(set(counts.values()), {8})
+        self.assertEqual(set(counts.values()), {32})
 
     @staticmethod
     def perfect():
@@ -170,6 +172,19 @@ class Composition(unittest.TestCase):
             self.assertEqual(c["total"], c["both"])
             self.assertEqual(c["application_given_both"], 0)
 
+    def test_blind_bin_answers_never_count_as_role_success(self):
+        rows = [dict(r, exact="1.", calibrated="1.") for r in self.perfect()]
+        for c in steps.report(rows)["exact"]["all"].values():
+            self.assertEqual(c["role"], 0)
+            self.assertEqual(c["both"], 0)
+        for r in rows:
+            if r["task"] == "role":
+                r["exact"] = "A."
+        fixed = steps.report(rows)["exact"]["all"]
+        self.assertEqual(fixed["items"]["application_given_both"], .5)
+        for unit in ("event_pairs", "law_pairs", "quartets"):
+            self.assertEqual(fixed[unit]["both"], 0)
+
     def test_ranking_normalizes_length_and_subtracts_the_empty_user(self):
         self.assertEqual(steps.calibrated([-5,-7], [-4,-3], [3,3], probe.ANSWERS), "1.")
         self.assertEqual(steps.calibrated([-5,-7], [-2,-6], [3,3], probe.ANSWERS), "2.")
@@ -185,8 +200,10 @@ class Integration(unittest.TestCase):
     def test_chat_tail_smoke_summary_and_report(self):
         from training import report
 
-        def choices(model, tok, prompts, batch):
-            return {text: dict(rank="2.", exact=None, logp=[-2., -1.]) for text in prompts}
+        def choices(model, tok, prompts, batch, candidates=probe.ANSWERS):
+            return {text: dict(rank=candidates[1], exact=None,
+                               logp=[-4., -1.] if text == "" and candidates == steps.LETTERS else [-2., -1.])
+                    for text in prompts}
 
         summary = {"results": {s: dict(accuracy=.2, bpc=1) for s in ("valid/mean", "probe/mean")}}
         result = {}
@@ -203,10 +220,13 @@ class Integration(unittest.TestCase):
             with gzip.open(out / "transfer.jsonl.gz", "rt", encoding="utf-8") as f:
                 self.assertEqual(probe.report(list(map(json.loads, f)))["rank"], summary["transfer"]["rank"])
             with gzip.open(out / "steps_transfer.jsonl.gz", "rt", encoding="utf-8") as f:
-                details = steps.report(list(map(json.loads, f)))
+                rows = list(map(json.loads, f))
+                details = steps.report(rows)
+                self.assertEqual({r["calibrated"] for r in rows if r["task"] == "role"}, {"A."})
+                self.assertEqual({r["calibrated"] for r in rows if r["task"] != "role"}, {None})
             self.assertEqual(details["calibrated"]["all"], s["composition"]["calibrated"])
             self.assertIsNone(s["composition"]["exact"]["items"]["application_given_both"])
-            self.assertEqual(summary["transfer"]["composition"]["extra_prompts"], 65)
+            self.assertEqual(summary["transfer"]["composition"]["extra_prompts"], 66)
             (out / "README.md").write_text("\n".join(report.MARK), encoding="utf-8")
             run = dict(self.info, train_seconds=12, parameters={"total": 123}, summary=summary)
             with patch.object(report, "HERE", out):
@@ -214,10 +234,12 @@ class Integration(unittest.TestCase):
             table = (out / "README.md").read_text(encoding="utf-8")
             self.assertIn("en, uk | 4 | rank | 50.00%", table)
             self.assertIn("en, uk | 4 | exact | 0.00%", table)
-            self.assertIn("calibrated | quartets | 0/8 | 0/8 | 0/8 | — (0 eligible)", table)
+            self.assertIn("calibrated | 0/32 | 16/32 | 0/32 | — (0 eligible)", table)
+            self.assertIn("differ from raw rank", table)
+            self.assertEqual(table.count("| calibrated |"), 1)
 
     def test_long_auxiliary_prompt_does_not_remove_original_suite(self):
-        def choices(model, tok, prompts, batch):
+        def choices(model, tok, prompts, batch, candidates=probe.ANSWERS):
             rows = {text: dict(rank="1.", exact=None, logp=[-1., -2.]) for text in prompts}
             if "" in rows:
                 raise probe.Incompatible("auxiliary question too long")
@@ -229,6 +251,37 @@ class Integration(unittest.TestCase):
             self.assertEqual(summary["transfer"]["rows"], 128)
             self.assertNotIn("composition", summary["transfer"])
             self.assertTrue((Path(d)/"transfer.jsonl.gz").is_file())
+
+    def test_broken_auxiliary_question_keeps_main_results(self):
+        items = list(probe.cases(["en"], smoke=True))
+        items[0]["prompt"] += " Changed."
+        answers = {r["prompt"]: dict(rank="1.", exact=None, logp=[-1., -2.]) for r in items}
+        with tempfile.TemporaryDirectory() as d, patch.object(probe, "predict", return_value=answers):
+            path = Path(d)/"transfer.jsonl.gz"
+            score = probe.evaluate(SimpleNamespace(device="cpu"), None, self.info, path, items)
+            self.assertEqual(score["rows"], 64)
+            self.assertEqual(score["composition_skipped"], "unexpected application question")
+            self.assertTrue(path.is_file())
+            self.assertFalse((Path(d)/"steps_transfer.jsonl.gz").exists())
+
+    def test_bad_grid_skips_diagnostic_but_invalid_model_scores_raise(self):
+        def choices(model, tok, prompts, batch, candidates=probe.ANSWERS):
+            return {p: dict(rank=candidates[0], exact=None, logp=[-1., -2.]) for p in prompts}
+
+        model = SimpleNamespace(device="cpu")
+        tok = SimpleNamespace(encode=lambda *args, **kw: SimpleNamespace(ids=[1, 2]))
+        items = list(probe.cases(["en"], smoke=True))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"transfer.jsonl.gz"
+            incomplete = list(steps.cases(items, probe.ANSWERS))[:-1]
+            with patch.object(probe, "predict", choices), patch.object(steps, "cases", return_value=incomplete):
+                result = probe.evaluate(model, tok, self.info, path, items)
+                self.assertEqual(result["composition_skipped"], "incomplete composition grid")
+                self.assertEqual(result["rows"], 64)
+            main = choices(model, tok, (r["prompt"] for r in items), 16)
+            with patch.object(probe, "predict", side_effect=[main, ValueError("nonfinite model scores")]):
+                with self.assertRaisesRegex(ValueError, "nonfinite"):
+                    probe.evaluate(model, tok, self.info, path, items)
 
     def test_weights_without_chat_and_short_context(self):
         summary = {"results": {"keep": True}}
