@@ -874,6 +874,11 @@ are optimiser steps at batch 256.
   - **A new decoder.** On the `vg3` models of 0.36.0 (#601), which the
     exponents had not seen, the law predicts M within 0.46 points and L
     within 0.50 from their S run.
+  - **The chat bench.** Its law, logit = level + 0.131·ln N +
+    0.084·ln D, predicts size steps blind within 1.74 points, on 8
+    recipes. Its epoch exponent rests on round 1 alone. On the bench a
+    doubling of size is worth 1.6 doublings of data, against 0.94 on
+    valid, so a plan by valid alone overrates epochs for chat.
   - **Repeats.** No repetition penalty shows up to 40 epochs.
   - **Time on a 3090.** A token costs 0.93 µs plus its FLOPs at 46
     TFLOP/s. So a doubling of size costs 1.5–1.8 times the time a token,

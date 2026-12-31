@@ -11,7 +11,8 @@ one (about 25 minutes on an RTX 3090).
 
 For each size of the ladder (the trained sizes and two larger ones that follow its pattern)
 the plan prints the tokens the budget buys (its parameters counted as the recipe's decoder
-counts them, from the recipe's runs), the epochs that makes, the valid and probe
+counts them, from the recipe's runs), the chat bench the law predicts when the recipe's runs
+asked it (its size steps are checked blind; its epochs rest on round 1 alone), the epochs that makes, the valid and probe
 answers the law predicts, and the minutes. Time comes from training/timing (one GPU,
 paired): a token costs t0 + F / P seconds, F the model's FLOPs a token, fitted to the
 timed sizes, times what the recipe's own runs spent beyond the steps (evaluations, books,
@@ -172,11 +173,14 @@ def main() -> None:
     pts = law.points()
     rec = recipe(a.run, pts)
     laws, misses = {}, {}
-    for metric in ("valid", "probe"):
+    for metric in ("valid", "probe", "bench"):
         cs = law.cells(pts, metric)
+        if metric == "bench" and not law.cells(rec["points"], metric):
+            continue                    # the recipe's runs did not ask the bench: no level for it
         fitted, checks = law.best(cs)
         laws[metric] = (fitted, level(fitted, rec, metric))
-        misses[metric] = checks[fitted["form"]]["miss"]
+        check = checks[fitted["form"]]
+        misses[metric] = check["miss_sizes"] if metric == "bench" else check["miss"]
     timing = speed(a.timing)
     over = overhead(rec, timing)
     big = [p for p in pts if p["N"] >= law.CALIBRATE_FROM]
@@ -189,16 +193,19 @@ def main() -> None:
           f"{rec['per_epoch'] / 1e6:.0f}M tokens an epoch")
     print(f"time on {timing['gpu']}: a token costs {timing['t0'] * 1e6:.2f} us + FLOPs / "
           f"{timing['peak'] / 1e12:.0f} TFLOP/s, x{over:.2f} for this recipe's evaluations and data")
-    print(f"law: valid misses {misses['valid']:.2f} points blind, probe {misses['probe']:.2f}; "
+    bench = (f", the bench {misses['bench']:.2f} on size steps (its epochs rest on round 1 alone)"
+             if "bench" in laws else "")
+    print(f"law: valid misses {misses['valid']:.2f} points blind, probe {misses['probe']:.2f}{bench}; "
           f"trained sizes reach {evidence['N'] / 1e6:.0f}M without the embedding, "
           f"{evidence['tokens_per_parameter']:.0f} tokens a parameter at the fewest\n")
     head = "budget" if a.minutes else "to reach" if a.target else "epochs"
+    cols = [m for m in ("valid", "probe", "bench") if m in laws]
     print(f"{'size':5s} {'N':>7s} {'tokens':>8s} {'epochs':>6s} {'tok/N':>6s} {'minutes':>7s} "
-          f"{'valid':>6s} {'probe':>6s}  ({head})")
+          + " ".join(f"{m:>6s}" for m in cols) + f"  ({head})")
     inside = [r for r in rows if not r["outside"]]
     for r in rows:
         print(f"{r['size']:5s} {r['N'] / 1e6:6.1f}M {r['D'] / 1e6:7.0f}M {r['epochs']:6.1f} {r['D'] / r['N']:6.0f} "
-              f"{r['minutes']:7.0f} {r['valid']:6.2f} {r['probe']:6.2f}  {r['outside']}")
+              f"{r['minutes']:7.0f} " + " ".join(f"{r[m]:6.2f}" for m in cols) + f"  {r['outside']}")
     stats = json.loads(STATS.read_text(encoding="utf-8")) if STATS.exists() else None
     if stats and stats.get("version") == rec["release"]:
         have = supply(stats)
@@ -212,6 +219,9 @@ def main() -> None:
         compact = min((r for r in inside if r["valid"] >= top["valid"] - 0.5), key=lambda r: r["N"])
         print(f"\nbest inside the evidence: {top['size']} for {top['epochs']:.1f} epochs; "
               f"the smallest within half a point: {compact['size']} for {compact['epochs']:.1f}")
+        if "bench" in laws:
+            chat = max(inside, key=lambda r: r["bench"])
+            print(f"best for the chat bench: {chat['size']} for {chat['epochs']:.1f} epochs")
     if a.target and inside:
         cheap = min(inside, key=lambda r: r["minutes"])
         print(f"\ncheapest inside the evidence: {cheap['size']} for {cheap['epochs']:.1f} epochs, "

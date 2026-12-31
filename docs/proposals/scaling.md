@@ -24,10 +24,12 @@ M within 0.46 points and L within 0.50.
 
 What it changes for the pipeline:
 
-1. **A doubling of the model is worth a doubling of the data.** At L on
-   0.35.0 each adds about 3 points of valid answers, and each adds 2.5
-   points of probe answers (the combinations train never shows).
-   Whichever costs less GPU time wins. On an RTX 3090 that is size, up
+1. **A doubling of the model is worth a doubling of the data, and
+   more than that for chat.** At L on 0.35.0 each adds about 3 points of
+   valid answers, and each adds 2.5 points of probe answers (the
+   combinations train never shows). On the chat bench a doubling of
+   size is worth 1.6 doublings of data (§1.5). Whichever costs less GPU
+   time wins. On an RTX 3090 that is size, up
    to about L. A token costs 0.9 µs of overhead whatever the size, so
    doubling S costs 1.5 times the time a token, not 2.
 2. **The main model is too small for the time it trains.** The S recipe
@@ -144,13 +146,33 @@ the miss by less than 0.1 points for any constant from 8 to infinity.
   parameter.
 - **Schedule**: every run decays over its last 20% of steps. A
   different schedule is a different recipe, and it needs its own level.
-- **The chat bench is not modelled.** Only round 1 asked the bench, in
-  seven cells, and the bench varies by about 21 checks between seeds.
-  Round 1 found that the bench favours size even more than valid does:
-  L at 10 epochs scored 932 against 895 for S at 40, in less time. A
-  plan by valid answers is therefore cautious about size.
+- **The chat bench has a law of its own (§1.5).** It is fitted the same
+  way, but only one recipe (round 1) varies the epochs.
 - **Skills**: the law is in valid answers; the skills mastered, as in
   `s`, are not modelled.
+
+### 1.5 The chat bench
+
+`python -m training.law --metric bench` fits the same form to the chat
+bench after the chat phase. It uses 41 cells of runs that asked the
+bench (`training.bench <run> --chat`, or `bench: true` on the machine).
+A bench version has its own checks, so each version is part of the
+recipe.
+
+    logit(bench passed) = level + 0.131 · ln N + 0.084 · ln D
+
+- **Size steps check blind.** Eight recipes on six releases and four
+  bench versions have several sizes. Predicted from their smallest size,
+  the other sizes miss by 1.74 points, against 3.2 for staying.
+- **Epochs rest on round 1 alone.** It is the only recipe with several
+  budgets that asked the bench. Without it the epoch exponent is not
+  determined, so its blind check over all cells means nothing.
+- **For the chat model, size is worth more than epochs.** On valid a
+  doubling of N is worth 0.94 doublings of D. On the bench it is worth
+  1.6. A plan by valid answers alone overrates epochs for chat, and the
+  planner prints a bench column wherever the recipe's runs asked the
+  bench. At L on 0.36.0 a doubling of N adds 2.2 points of the bench, a
+  doubling of the epochs 1.4.
 
 ## 2. Time and size
 
@@ -252,20 +274,25 @@ and be checked against the release.
   - **Prediction, written before the runs.** From
     `python -m training.plan 2026-12-31_qwen3-s-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0 --epochs 10`:
     XL reaches 80.5 valid answers and 63.7 probe, against 77.5 and 61.4
-    for L. The run takes about 119 minutes on a 3090.
+    for L. On bench v7.0.0 (2,818 checks; L passed 42.23%) it reaches
+    44.5%, against 42.4% for L. The run takes about 119 minutes on a
+    3090. The 0.36.0 code does not ask the bench on the machine. So the
+    XL weights come home, and `training.bench <run> --chat` asks it
+    there, on the same version.
   - **Rule.** If XL's valid answers fall within 1.5 points of 80.5
     (about 2.5 times the blind miss), the law holds to 59M, and the chat
     model moves to the size the plan gives for its budget. If not, the
     law is refitted with XL, and the chat model stays at L until a
-    second size above L is trained.
+    second size above L is trained. The bench is read the same way,
+    within 2 points of 44.5% (its size steps miss by 1.7 blind).
   - **Price.** About $0.90 (two machines for about two hours and ten
     minutes), plus an XL config.
 - **The learning rate per size.** It is 1e-3 at every size. Porian et
   al. (2024) warn that an untuned rate bends a size curve. If XL falls
   below the prediction, its rate is the first suspect.
-- **The bench.** Round 1 gives seven cells. The XL check adds two more.
-  When a few more sizes have bench scores, `training.law` can fit the
-  bench too.
+- **The bench's epochs.** Only round 1 varies them. A second recipe at
+  two budgets with the bench (S at 10 and 20 epochs, about $0.30) would
+  check the epoch exponent of §1.5.
 - **The skills.** Mastery is not in the law yet. The S recipe with skills
   spends a third of its wall time in evaluations every 250 steps. A
   production run can evaluate less often than a research run, which

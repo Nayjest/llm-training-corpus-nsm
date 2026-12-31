@@ -18,6 +18,9 @@ or the answers themselves (`linear`). Each recipe has its own level; a and b, th
 exponents, are shared. They are fitted by weighted least squares on the recipes with
 more than one size or budget (the seeds of a cell averaged, weighted by their count).
 
+The chat bench (`--metric bench`) is fitted the same way on the runs that asked it, after
+the chat phase. Its versions differ in their checks, so a version is part of the recipe.
+
 The blind check is what makes the law worth using: for each such recipe, the law is
 fitted without it, its level is taken from one cheap run (the smallest N * D with N of
 4M or more, the S size and up), and its other cells are predicted. The mean miss, in
@@ -42,7 +45,8 @@ from training.common import RUNS
 
 N0, D0 = 1e7, 3e8          # where the features are zero: about M and ten epochs of a release
 CALIBRATE_FROM = 4e6       # the least N a level is taken from: smaller models fall off the law
-METRICS = ("valid", "probe", "train")
+SPLITS = ("valid", "probe", "train")
+METRICS = (*SPLITS, "bench")
 
 
 def _logit(a: float) -> float:
@@ -105,11 +109,28 @@ def points(root: Path = RUNS) -> list[dict]:
                  "epochs": info["config"]["train"].get("epochs"),
                  "tokens_per_second": info.get("tokens_per_second"),
                  "gpu": (info.get("environment") or {}).get("gpu")}
-        for split in METRICS:
+        for split in SPLITS:
             m = row.get(f"{split}/mean") or {}
             point[split] = m.get("accuracy")
+        point["bench"], point["bench_version"] = _bench(path.parent, info)
         out.append(point)
     return out
+
+
+def _bench(folder: Path, info: dict) -> tuple[float | None, str | None]:
+    """The chat bench's share passed after the chat phase, and its version: from run.json
+    when the run asked it on the machine, else from the eval file a later `training.bench
+    <run> --chat` wrote. Versions differ in their checks, so each is a recipe of its own."""
+    found = info.get("result", {}).get("bench_chat")
+    if found and found.get("total"):
+        return found["passed"] / found["total"], found.get("version") or str(found["total"])
+    path = folder / "eval" / f"d{info['dataset']['version']}" / "bench_chat.jsonl"
+    if not path.exists():
+        return None, None
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not rows:
+        return None, None
+    return sum(bool(r.get("passed")) for r in rows) / len(rows), rows[0].get("bench_version") or str(len(rows))
 
 
 def cells(pts: list[dict], metric: str = "valid") -> list[dict]:
@@ -117,7 +138,8 @@ def cells(pts: list[dict], metric: str = "valid") -> list[dict]:
     grouped = defaultdict(list)
     for p in pts:
         if p.get(metric) is not None and 0 < p[metric] < 1:
-            grouped[(p["recipe"], p["N"], round(p["D"], -7))].append(p)    # seeds differ by a few batches
+            recipe = f"{p['recipe']}/bench {p['bench_version']}" if metric == "bench" else p["recipe"]
+            grouped[(recipe, p["N"], round(p["D"], -7))].append(p)    # seeds differ by a few batches
     return [{"recipe": r, "N": n, "D": statistics.mean(q["D"] for q in qs), "y": statistics.mean(q[metric] for q in qs),
              "n": len(qs), "release": qs[0]["release"], "id": qs[0]["id"]}
             for (r, n, _), qs in sorted(grouped.items())]
@@ -211,9 +233,14 @@ def blind(cs: list[dict], form: str = "power") -> dict:
                 rows.append({**c, "predicted": predict(law, level, c["N"], c["D"]), "from": ref})
     if not rows:
         raise ValueError("nothing to predict blind")
-    miss = sum(abs(r["predicted"] - r["y"]) * r["n"] for r in rows) / sum(r["n"] for r in rows)
+    def mean_miss(chosen: list[dict]) -> float | None:
+        if not chosen:
+            return None
+        return 100 * sum(abs(r["predicted"] - r["y"]) * r["n"] for r in chosen) / sum(r["n"] for r in chosen)
     stay = sum(abs(r["from"]["y"] - r["y"]) * r["n"] for r in rows) / sum(r["n"] for r in rows)
-    return {"form": form, "miss": 100 * miss, "no_change": 100 * stay, "rows": rows}
+    sizes = [r for r in rows if abs(r["D"] / r["from"]["D"] - 1) < 0.05]     # another size, the same budget
+    return {"form": form, "miss": mean_miss(rows), "no_change": 100 * stay, "rows": rows,
+            "miss_sizes": mean_miss(sizes), "sizes": len(sizes)}
 
 
 def best(cs: list[dict]) -> tuple[dict, dict]:
@@ -248,7 +275,9 @@ def main() -> None:
     print(f"\nblind check on {a.metric}: one cell of a recipe and the law fitted without it predict the rest")
     for form, check in checks.items():
         mark = "  <- used" if form == law["form"] else ""
-        print(f"  {form:7s} mean miss {check['miss']:.2f} points over {len(check['rows'])} cells "
+        sizes = f"; {check['miss_sizes']:.2f} on the {check['sizes']} that differ in size alone" \
+            if check["miss_sizes"] is not None else ""
+        print(f"  {form:7s} mean miss {check['miss']:.2f} points over {len(check['rows'])} cells{sizes} "
               f"(staying at the calibration cell misses {check['no_change']:.2f}){mark}")
     print(f"\n{law['form']}: t(answers) = level + {law['a']:.4f} * ln(N/1e7) + {law['b']:.4f} * ln(D/3e8)")
     if law["form"] == "power":
