@@ -21,7 +21,7 @@ class Training(unittest.TestCase):
         cls.recs = data.encode(cls.tok, "en", "train", texts=["> Test?\n< Yes."] * 1800)
 
     def test_profile(self):
-        cfg = tomllib.loads(Path(__file__).with_name("configs").joinpath("qwen3-l-dialogue.toml").read_text())
+        cfg = tomllib.loads(Path(__file__).with_name("configs").joinpath("experiments", "dialogue", "l-dialogue.toml").read_text())
         d = dialogue.options(cfg["chat"], cfg["data"]["languages"])
         self.assertGreaterEqual(d["each"], 2000)
         self.assertIn("dialogue", common.run_name(cfg))

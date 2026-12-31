@@ -75,12 +75,12 @@ def audit(paths, tok, context):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("training/configs/qwen3-l-families.toml"))
+    parser.add_argument("--config", type=Path, default=Path("training/configs/experiments/contrast/l-families.toml"))
     for split in SPLITS:
         parser.add_argument("--"+split, type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    cfg = tomllib.loads(args.config.read_text("utf-8"))
+    cfg = tomllib.loads(common.config_path(args.config).read_text("utf-8"))
     version = common.stats()["version"]
     name = tokenizer.for_config(cfg, version)
     result = audit({s: getattr(args, s) for s in SPLITS}, tokenizer.load(name), cfg["model"]["context"])

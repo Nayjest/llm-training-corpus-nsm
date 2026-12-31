@@ -85,11 +85,11 @@ epoch reads (`[data] weights` and `[data] first`, see
 
 | arm | config | symbolic records | share of tokens |
 |---|---|---|---:|
-| none | [qwen3-s-sym-none](../configs/qwen3-s-sym-none.toml) | left out: the control | 0% |
-| mixed 0.87% | [qwen3-s-sym-mixed](../configs/qwen3-s-sym-mixed.toml) | mixed into every epoch, as released | 0.87% |
-| first 0.87% | [qwen3-s-sym-first](../configs/qwen3-s-sym-first.toml) | the same records, all read first: 10 passes, about 100 steps, then epochs without them | 0.87% |
-| mixed 5.0% | [qwen3-s-sym-x6](../configs/qwen3-s-sym-x6.toml) | mixed in, each read six times an epoch | 5.0% |
-| first 5.0% | [qwen3-s-sym-first-x6](../configs/qwen3-s-sym-first-x6.toml) | as many symbolic tokens as mixed 5.0%, all read first: 58 passes, about 570 steps, until learned | 5.0% |
+| none | [qwen3-s-sym-none](../configs/archive/foundations/s-sym-none.toml) | left out: the control | 0% |
+| mixed 0.87% | [qwen3-s-sym-mixed](../configs/archive/foundations/s-sym-mixed.toml) | mixed into every epoch, as released | 0.87% |
+| first 0.87% | [qwen3-s-sym-first](../configs/archive/foundations/s-sym-first.toml) | the same records, all read first: 10 passes, about 100 steps, then epochs without them | 0.87% |
+| mixed 5.0% | [qwen3-s-sym-x6](../configs/archive/foundations/s-sym-x6.toml) | mixed in, each read six times an epoch | 5.0% |
+| first 5.0% | [qwen3-s-sym-first-x6](../configs/archive/foundations/s-sym-first-x6.toml) | as many symbolic tokens as mixed 5.0%, all read first: 58 passes, about 570 steps, until learned | 5.0% |
 
 - **Equal compute.** Every arm trains 12,300 steps of 32 sequences of
   512 tokens, just short of 10 epochs of the corpus as released

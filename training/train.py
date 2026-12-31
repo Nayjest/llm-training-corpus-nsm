@@ -1,7 +1,10 @@
 """Train the model a config describes on the released datasets, and keep everything about the run.
 
-    python -m training.train training/configs/qwen3-s.toml --seed 0
-    python -m training.train training/configs/qwen3-s.toml --smoke    # a few minutes, into runs/_smoke/
+    python -m training.train training/configs/s.toml --seed 0
+    python -m training.train training/configs/s.toml --smoke    # a few minutes, into runs/_smoke/
+
+The configs, and what each is for, are in training/configs/README.md. A config
+named by its old name (`qwen3-s`, training/configs/renamed.tsv) is found.
 
 A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
 
@@ -34,7 +37,8 @@ always passes it. The data order depends only on the seed and the
 epoch, so a resumed run reads the batches it would have read anyway.
 A resumed run keeps its decoder, and refuses a config that differs from
 the one it began with, or a decoder version this code no longer has. A
-run begun before decoder versions is found under its old name.
+run begun before decoder versions is found under its old name, and so is
+one begun before its config lost the `qwen3-` prefix.
 
 What a config may add, for experiments on the mix of the data (none of
 it changes a run whose config leaves it out):
@@ -610,6 +614,10 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
     cuda = device.type == "cuda"
 
+    if (resolved := common.config_path(a.config)) != a.config:
+        # an old name, or a name without its folder (training/configs/README.md#old-names)
+        print(f"{a.config.as_posix()} is {resolved.as_posix()}", flush=True)
+        a.config = resolved
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
     if a.legacy_qwen3:
@@ -660,6 +668,7 @@ def main() -> None:
     if a.tag is not None:
         cfg["tag"] = a.tag
     try:
+        config = cfg["name"]
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
         cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3,
                                       legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
@@ -682,9 +691,11 @@ def main() -> None:
     root, ckpt_root = (SMOKE if a.smoke else RUNS), CHECKPOINTS / ("_smoke" if a.smoke else "")
     state = None                     # what last.pt holds, when resuming
     if a.resume:
-        # A run begun before decoder versions has the name without them, and keeps it.
-        found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}") or \
-            unfinished(root, ckpt_root, f"_{unversioned}_d{version}_s{a.seed}")
+        # A run begun before decoder versions has the name without them, and one begun
+        # before its config was renamed has the old name (renamed.tsv); each keeps its own.
+        names = [*common.run_names(cfg["name"], config), *common.run_names(unversioned, config)]
+        found = next(filter(None, (unfinished(root, ckpt_root, f"_{name}_d{version}_s{a.seed}")
+                                   for name in names)), None)
         if found:
             run_id = found
             before = common.read_json(root / run_id / "run.json")

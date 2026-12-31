@@ -1,8 +1,8 @@
-# One timing run of the efficient chat config before the curve: qwen3-s-c-fast, seed 0,
+# One timing run of the efficient chat config before the curve: `s-c-fast`, seed 0,
 # one RTX 3090. Does it train in about 20 minutes, and where does the time go?
 # python -m training.cloud up training/cloud-chat-fast-timing.yml
 runs:
-  - {config: training/configs/qwen3-s-c-fast.toml, seeds: [0]}
+  - {config: training/configs/s-c-fast.toml, seeds: [0]}
 machines: 1
 budget: 0.4
 max_hours: 1.5

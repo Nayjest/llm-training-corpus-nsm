@@ -7,15 +7,15 @@ S recipe and the original 4XS control unchanged.
 
 ## What to use now
 
-Use the two [4XS](../../training/configs/qwen3-4xs.toml) and
-[4XS scale 4](../../training/configs/qwen3-4xs-scale4.toml) configs
+Use the two [4XS](../../training/configs/4xs.toml) and
+[4XS scale 4](../../training/configs/experiments/readout/4xs-scale4.toml) configs
 with the same seed. The new name keeps the run and its checkpoints
 separate. Both use 738,112 parameters, the same tokenizer, batches,
 optimizer and schedule. These commands use the checked-out release.
 
 ```sh
-python -m training.train training/configs/qwen3-4xs.toml --seed 0
-python -m training.train training/configs/qwen3-4xs-scale4.toml --seed 0
+python -m training.train training/configs/4xs.toml --seed 0
+python -m training.train training/configs/experiments/readout/4xs-scale4.toml --seed 0
 ```
 
 `[model] logit_scale` defaults to 1. The multiplier acts on the final
