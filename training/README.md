@@ -1910,6 +1910,64 @@ comparison needs it.
   `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
   with the plain recipe's.
 
+## The models of datasets 0.36.0
+
+The release models of [datasets 0.36.0](../datasets/CHANGELOG.md), which add
+`structured` records. They use the ten-epoch chat recipes `qwen3-{s,m,l}-c-e10`
+with the vg3 decoder and the standard training, contrast families included,
+seed 0 ([launch file](cloud-release036.yml)). Four RTX 3090s at vast.ai ran
+them at once, in 81 minutes and about $1.3 together. The weights are in the
+private `Nayjest/nsm-lm`, one folder per run (`weights.json` of each run).
+
+| run | params | train min | valid bpc | valid answers | probe answers | bench 7.0.0, chat |
+|---|---:|---:|---:|---:|---:|---:|
+| [S](runs/2026-12-31_qwen3-s-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0/) | 8.9M | 27 | 0.349 | 41.2% | 35.7% | 1,061/2,818 |
+| [M](runs/2026-12-31_qwen3-m-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0/) | 17.3M | 42 | 0.308 | 47.8% | 39.1% | 1,123/2,818 |
+| [L](runs/2026-12-31_qwen3-l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0/) | 36.3M | 65 | 0.277 | 52.1% | 42.2% | 1,190/2,818 |
+| [L, no contrast families](runs/2026-12-31_qwen3-l-c-e10-mixed-full1-q0.5-inplace0.5-vg3_d0.36.0_s0/) | 36.3M | 75 | 0.278 | 53.4% | 43.4% | 1,210/2,818 |
+
+**Against the 0.35.0 models.** The 0.35.0 models are vg2.1, seed 0, tag
+`full035`. On bench 7.0.0 in the chat template, with the same evaluator for
+every release, they pass S 938, M 1,053 and L 1,061. The 0.36.0 models gain
+123, 71 and 129, the most of any release at each size. All releases since
+0.28.0 were graded again on bench 7.0.0 for that comparison.
+
+| section (checks) | S | M | L |
+|---|---:|---:|---:|
+| core tasks (977) | −1 | −6 | +14 |
+| generalization (809) | +24 | +27 | +5 |
+| tables and formats (558) | +42 | −14 | +20 |
+| structured data (474) | +58 | +64 | +90 |
+
+Structured data passes S 92, M 132 and L 135 of 474, against 34, 68 and 45
+before. Of the 156 answers that are a block of data, the 0.35.0 models got
+none right, and the 0.36.0 models get 19, 37 and 43. At L the largest gains
+are reading data (17 → 48 of 180), converting (0 → 26 of 60) and checking and
+repairing (13 → 37 of 72). Sorting and aligning stays at 0 of 36.
+
+**The structured records of the release itself** (`training.structured`,
+valid, answers right):
+
+| | S | M | L |
+|---|---:|---:|---:|
+| read | 18.1% | 23.0% | 31.1% |
+| repair | 9.7% | 9.3% | 11.5% |
+| convert, tokens of a block right | 78.7% | 92.6% | 95.5% |
+| transform, tokens of a block right | 76.4% | 86.5% | 77.6% |
+
+Hardly any block is right to its last token: one convert block of 183 at L.
+The shape of a block comes out right, while the copied names and values are
+where it goes wrong, for example "Born" written as "Morn" and "Snowy" as
+"Tnowy". On the probe, which holds schemas, names and sizes that train does
+not show, read falls to 16.8% at L.
+
+**The control.** L without contrast families passes 1,210, 20 more than the
+release's L. On one seed that is inside the noise. The families do not show
+on the bench, but they raise the contrast probe. The release's L answers both
+sides of 3,646 of the 12,034 pairs, the control 1,626 and the 0.35.0 L 2,933. With the decoder changed as well, the gain of
+0.36.0 over 0.35.0 belongs to the data, vg3 and the families together. Only
+the control separates out the families.
+
 ## Runs
 
 <!-- runs:start -->
