@@ -12,7 +12,7 @@ import torch
 
 from experiments.final035 import chatbench, scoring, shapes
 from experiments.final035.prepare import DEST
-from training import train, tokenizer
+from training import train, tokenizer, transfer_bench
 
 
 def dump(path, values):
@@ -115,6 +115,11 @@ def execute(data, root, size, arm):
         result = scoring.score(net, tok, eos, out/label)
         print(name, label, result["passed"], '/', result["total"], flush=True)
         dump(out/label/'summary.json', dict(score=result, seconds=now()-begin))
+        items = list(transfer_bench.cases())
+        resp = transfer_bench.predict(net, tok, (r["prompt"] for r in items), 64)
+        report = transfer_bench.report([dict(**r, **resp[r["prompt"]]) for r in items])
+        dump(out/label/'transfer.json', report)
+        print(name, label, 'transfer', report['rank']['all']['source']['accuracy'], flush=True)
         return result["passed"]
     info["scores"] = {}
     info["chat"] = {}
