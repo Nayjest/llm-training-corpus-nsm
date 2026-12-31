@@ -56,14 +56,45 @@ one split. Time gaps can recur and every family shares the same two-rule
 hypothesis space. No claim concerns unseen physical laws. Distinct question
 rows and translations of a source are correlated.
 
+## Sentence forms in the standard stream
+
+The same six language files provide these comparisons. Every row below
+puts Helen first in the text. Which player moves first changes between
+the two columns. Swapping the two names independently gives the other
+two events. Each family tests both rules on all four events.
+
+| Form | Helen moves first | Helen moves last |
+|---|---|---|
+| Original | This round, Helen puts down a coin before Matthew. | This round, Helen puts down a coin after Matthew. |
+| Fronted clause | After Helen makes a move, Matthew makes a move. | Before Helen makes a move, Matthew makes a move. |
+| Two sentences | Helen makes a move. Later, Matthew makes a move. | Helen makes a move. Earlier, Matthew made a move. |
+| Explicit ranks | Helen makes the first move and Matthew makes the last move. | Helen makes the last move and Matthew makes the first move. |
+| Probe only | Helen and Matthew play this round. Matthew closes the round with a move. | Helen and Matthew play this round. Matthew opens the round with a move. |
+
+Training and validation cycle over the first four forms. Probe cycles
+over all five. Each complete family keeps its 24 standalone chats and
+eight multi-turn chats. The original form gets one quarter of a full
+64-family training draw per language. Comparisons of current and earlier
+models should use the same saved cases, as wording and pair counts changed.
+The new forms also use generic moves in place of concrete objects. A
+difference from the original form would mix lexical and syntactic effects.
+
+On the validation and probe splits, `--pairs` adds a comparison against
+the original wording for each new form available in that split. On probe
+the `closing` axis also includes a changed-answer pair that repeats the
+same name on both sides. A reader that always picks the repeated name
+cannot get both answers right.
+
 ## Files and results
 
 The [export audit](audit.json) covers seed 7, 12 source families per split,
 shared by six languages. Each training version contains 2,304 chats.
-The mixed version rotates original, reworded and clock-based descriptions
-across families, keeping every target identical to the plain version.
-Validation and probe each export 936 paired rows. The longest training
-chat takes 182 tokens including the initial separator. Both sides of every
+The separate historical mixed pilot still rotates original, reworded
+and clock-based descriptions across families. The audit checks that it
+shares the standard export's family identifiers, queries and answers.
+Validation exports 1,152 paired rows and probe exports 1,296. The
+longest standard training chat takes 177 tokens including the initial
+separator, and the historical mixed pilot reaches 182. Both sides of every
 evaluation pair fit 512 tokens, including an 80-token reply allowance.
 The audit checks sources, family keys, chat replay and the local 0.33.0
 chat tokenizer round trip. It does not scan all earlier releases.

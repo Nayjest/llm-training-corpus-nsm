@@ -89,6 +89,8 @@ def measure(batches, chats=None, pairs=None):
         families.add(family.id)
         structures.add(structure(family))
         counts["batches"] += 1
+        if family.key[0] == "dependency":
+            counts["form_"+batch.surface.form] += 1
         for c in batch.cases:
             counts["chats"] += 1
             depths[len(c.turns)] += 1

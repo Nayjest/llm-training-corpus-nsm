@@ -204,12 +204,16 @@ def eligible(code):
             if not any(reserved(code).named(value) for value in p.values())]
 
 
-def render(code, family, surface_seed=0):
+def render(code, family, surface_seed=0, *, form="base"):
     """Retry only the surface. Keep semantic draws aligned in every language."""
+    if form != "base":
+        from . import dependency
+        if family.key[0] != "dependency" or form not in dependency.schedule(family.split):
+            raise ValueError(f"{family.split}: unsupported contrast form {form}")
     for attempt in range(32):
         seed = (surface_seed, family.id, attempt)
         cast = random.Random(repr(seed)).sample(eligible(code), 3)
-        surface = Surface(code, seed, cast=cast)
+        surface = Surface(code, seed, cast=cast, form=form)
         cases = tuple(surface.cases(family))
         # One pass over all distinct strings suffices, including first-turn answers.
         text = "\n".join(dict.fromkeys(s for c in cases for s in (c.story, *c.turns[0])))
@@ -224,6 +228,9 @@ def render(code, family, surface_seed=0):
     raise ValueError(f"{code}: release probe in every rendering of {family.key}")
 
 
-def stream(code, domain, seed, split="train"):
-    for family in families(domain, seed, split):
-        yield render(code, family, seed)
+def stream(code, domain, seed, split="train", *, forms=None):
+    if forms is None:
+        from . import dependency
+        forms = dependency.schedule(split) if domain == "dependency" else ("base",)
+    for i, family in enumerate(families(domain, seed, split)):
+        yield render(code, family, seed, form=forms[i % len(forms)])

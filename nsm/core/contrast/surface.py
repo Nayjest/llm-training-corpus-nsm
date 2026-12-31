@@ -67,8 +67,9 @@ class Case:
 
 
 class Surface:
-    def __init__(self, code, seed, *, cast=None, obj=None, order=None):
+    def __init__(self, code, seed, *, cast=None, obj=None, order=None, form="base"):
         self.code = code
+        self.form = form
         self.lang = Language.load(code)
         self.seed = seed
         self.cast = cast or self.rng("cast").sample(range(50), 3)
@@ -100,7 +101,7 @@ class Surface:
         first = trace.facts[0]
         if first.kind == "round":
             from . import dependency
-            return dependency.story(self, trace)
+            return dependency.story(self, trace, variant=self.form)
         if first.kind == "rules":
             from . import deduction
             return deduction.story(self, trace)
@@ -208,7 +209,7 @@ class Surface:
                 if q not in questions:
                     questions[q] = self.question(q)
                 turns.append((questions[q], self.answer(q, trace.answers[q])))
-            ids = frozenset(topics.story_ids(family.key[0], trace, self))
+            ids = frozenset(topics.story_ids(family.key[0], trace, self, variant=self.form))
             args = (self.code, family.id, family.split, family.key[0], member, story, family.key, ids)
             for q, turn in zip(ordered, turns):
                 yield Case(*args, (q,), (turn,))

@@ -47,6 +47,12 @@ def rotation(cfg, seed, tok, stats):
     return replay
 
 
+def dependency_forms(state=None):
+    """Redraw the exact event forms even on a first-epoch resume."""
+    from nsm.core.contrast import dependency
+    return dependency.FORMS if state is None else tuple(state.get("dependency_forms", ("base",)))
+
+
 def options(chat, languages, smoke=False):
     if "contrast" not in chat:
         return None
@@ -98,7 +104,8 @@ def fresh(tok, context, languages, recipe, seed, stats):
     for code, d, n in quotas_for(languages, recipe):
         cell = code+"/"+d
         streams[cell] = (journal.journals(code, seed) if d == "journal"
-                         else stream(code, d, f"{seed}:{code}"))
+                         else stream(code, d, f"{seed}:{code}",
+                                     forms=recipe.get("dependency_forms") if d == "dependency" else None))
         quotas[cell] = n
     order = list(streams)
     for i in range(max(quotas.values(), default=0)):
@@ -167,12 +174,14 @@ class Padding:
     restores pending batches and regenerates an interrupted window exactly.
     """
 
-    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), domains=DOMAINS):
+    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), domains=DOMAINS,
+                 forms=None):
         if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
             raise ValueError("contrast needs distinct supported languages")
         if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
             raise ValueError("contrast training needs a chat tokenizer")
         self.recipe = dict(each=64, journal=32, tokens=14_000_000, domains=domains)
+        self.recipe["dependency_forms"] = dependency_forms() if forms is None else forms
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
         self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))
@@ -231,6 +240,8 @@ class Padding:
             first = batch.cases[0]
             cell = cells[first.code+"/"+first.domain]
             cell.update(families=1, tokens=cost, chats=len(recs))
+            if first.domain == "dependency":
+                cell["form_"+batch.surface.form] += 1
             for (row, start), r, c in zip(slots, recs, batch.cases, strict=True):
                 end = start+r.size
                 seqs[row, start:end-1] = torch.as_tensor(r.ids, dtype=seqs.dtype)
