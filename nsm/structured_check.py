@@ -14,6 +14,7 @@ empty line, no space at a line's end, no more than the cap.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import cache
 
 from nsm import chat
@@ -108,6 +109,17 @@ def schemas_of(lang, data: sr.Data, named: list[str]) -> list[tuple[str, list[st
     return out
 
 
+@dataclass(frozen=True, slots=True)
+class Asked:
+    """A question the language asks of a table, its answer, and what it
+    asks: the kind (`op`), the column, the rows a count or a filter finds."""
+    q: str
+    a: str
+    op: str
+    column: str
+    found: tuple[int, ...]
+
+
 def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], fmt: str):
     """Every (question, answer) the language can say of the table."""
     s = SCHEMAS[schema]
@@ -136,7 +148,8 @@ def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], 
             for vf, _ in value_forms:
                 slots = R.Slots(schema, ids[column] if column >= 0 else "", op, field, words,
                                 {"row": rf, "value": vf}, len(found or ()), g, yes)
-                out.extend(R.phrased(lang, slots))
+                out.extend(Asked(q, a, op, slots.column, tuple(found) if found is not None else ())
+                           for q, a in R.phrased(lang, slots))
 
     rr = range(len(rows))
     words = [c for c in range(1, len(ids)) if kinds[c] in WORDS]
@@ -180,9 +193,11 @@ def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], 
     return out
 
 
-def problems(lang, text: str) -> list[str]:
+def problems(lang, text: str, table: list | None = None) -> list[str]:
     """What is wrong with one record, read from its text alone; a record
-    whose answer is a block of data is `structured_change`'s."""
+    whose answer is a block of data is `structured_change`'s. `table`,
+    where given, gets every question of the table read back, with its
+    schema (`nsm.guess` reads it)."""
     lines = text.split("\n")
     from nsm import structured_repair
     if structured_repair.asks_repair(lang, next((line[2:] for line in lines if line.startswith("> ")), "")):
@@ -222,8 +237,10 @@ def problems(lang, text: str) -> list[str]:
     said: dict[str, set[str]] = {}
     for schema, ids in options:
         names = [header(lang.structured, schema, c) for c in ids] if named else d.names
-        for q, a in asks(lang, schema, ids, names, d.rows, d.fmt):
-            said.setdefault(q, set()).add(a)
+        for x in asks(lang, schema, ids, names, d.rows, d.fmt):
+            said.setdefault(x.q, set()).add(x.a)
+            if table is not None:
+                table.append((schema, x))
     for q, a in pairs:
         if q not in said:
             bad.append(f"«{q}» is no question the language asks of this table")
