@@ -162,6 +162,7 @@
           less: [["Kto ma mniej niż {n} lat?", "{rows}."]]
         city:
           lookup: [["W jakim mieście mieszka {row}?", "{value:in}."]]
+          count: [["Ile osób mieszka {value:in}?", "{n:people}: {rows}."]]
           equal: [["Kto mieszka {value:in}?", "{rows}."]]
           yesno: [["Czy {row} mieszka {value:in}?", ""]]
         work:
@@ -295,7 +296,7 @@
     plain: ["Zapisz to jako {format}.", "Przekształć {source} w {format}.", "Zrób z tego {format}.", "Przepisz te dane jako {format}."]
     with_style: ["Zapisz to jako {format}: {style}.", "Przekształć {source} w {format}: {style}."]
     with_columns: ["Zrób z tego {format} z nazwami {columns}.", "Przepisz to jako {format}; nazwy pól: {columns}."]
-    this: {md_table: tę tabelę, md_list: tę listę, md_numbered: tę listę, md_headings: ten tekst, csv: ten CSV, tsv: ten TSV, json: ten JSON, yaml: ten YAML, kv: te rekordy, fixed: tę tabelę, html_table: tę tabelę, html_list: tę listę}
+    this: {md_table: tę tabelę, md_list: tę listę, md_numbered: tę listę, md_headings: ten tekst, csv: ten CSV, tsv: ten TSV, json: ten JSON, yaml: ten YAML, kv: te rekordy, fixed: tę tabelę, html_table: tę tabelę, html_list: tę listę, text: ten tekst}
     styles:
       json: {pretty: z wcięciem na dwie spacje, one_line: wszystko w jednym wierszu}
       csv: {semicolon: średnik jako separator}

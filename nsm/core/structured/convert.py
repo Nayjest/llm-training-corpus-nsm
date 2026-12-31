@@ -80,6 +80,15 @@ def pairs(shape: str) -> list[tuple[str, str]]:
 def _draw(i: int) -> Convert | None:
     rng = random.Random(f"structured:convert:{i}")
     held = GROUPS[(i // HELD_EVERY) % len(GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+    if i % 13 == 12 and held in ("", "names"):    # the 13th source: the rows told as text (§2.3)
+        from nsm.core.structured import text
+        table = text.draw(rng, rng.randint(2, 4), held == "names")
+        if table is None:
+            return None
+        target = rng.choice([f for f in FORMATS if "rows" in FORMATS[f].holds])
+        return Convert(table, "text", "", target, FORMATS[target].styles[0], False, -1, 0,
+                       rng.random() < 0.3, rng.random() < 0.5, rng.randrange(1 << 16),
+                       f"structured:convert:{i}", held)
     schemas = [s for s in SCHEMAS.values() if s.held == (held == "schema")]
     schema = rng.choice(schemas)
     lo, hi = world.PROBE_ROWS if held == "size" else (1, 4)
@@ -125,7 +134,8 @@ def unnamed(fmt: str, style: str) -> bool:
     """A source that does not name all its columns: a list whose lines
     name none, or headings and a nested list, whose key is the row's own
     line. Its request names them."""
-    return nameless(fmt, style) or fmt == "md_headings" or fmt == "md_list" and style.endswith("nested")
+    return fmt == "text" or nameless(fmt, style) or fmt == "md_headings" or \
+        fmt == "md_list" and style.endswith("nested")
 
 
 def requests(lang, source: str, style: str, target: str, target_style: str, named: bool,
@@ -162,7 +172,13 @@ def render(lang, r: Convert) -> str | None:
     names = list(told.keys)
     view = Told(told.keys, told.keys, told.rows, told.yes, told.no)
     title = R.pick(w["schemas"][r.table.schema]["title"], r.draw)
-    if nameless(r.source, r.style):
+    if r.source == "text":
+        from nsm.core.structured import text
+        said = text.sentences(lang, r.table, told)
+        if not said:
+            return None
+        data = [said]
+    elif nameless(r.source, r.style):
         body = write.write(r.source, r.style, view, names, title)
         if r.fence:
             body = f"```{FORMATS[r.source].fence if r.fence == 1 else ''}\n{body}\n```"

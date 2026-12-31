@@ -3389,6 +3389,21 @@ Here is the data:
 < Yes.
 ```
 
+One read record in thirteen tells its rows as text instead (§2.3 of the
+proposal): people, in the sentences the `people` records say a work and
+an age with, and where they live. It asks only what people ask of them,
+never of a column the text has not:
+
+```text
+Азар живе в Празі. Лаврентій живе в Токіо. Святополк живе в Празі. Натан живе в Празі.
+> Чи живе Натан у Токіо?
+< Ні.
+> У якому місті живе Лаврентій?
+< У Токіо.
+> Скільки людей живе в Токіо?
+< Одна людина: Лаврентій.
+```
+
 A yes-no is yes about half the time, a filter's rows are not the first
 row more often than chance, and no column's looked-up cell is one value
 in most records (`nsm.test_structured`). One record in ten shows what
@@ -3483,7 +3498,22 @@ Pets:
 ````
 
 The twelve held pairs of §7 (each format once as a source and once as a
-target) come only in probe, at train sizes.
+target) come only in probe, at train sizes. Text is a source too, the
+people of the read records told in sentences, and its request names the
+columns:
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “age” and “work.”
+Talia is a cook and is 52 years old. Chante is a cook and is 69 years old. Dewayne is a cook and is 37 years old. Modesto is a cook and is 59 years old.
+< ```
+| name | age | work |
+|---|---|---|
+| Talia | 52 | cook |
+| Chante | 69 | cook |
+| Dewayne | 37 | cook |
+| Modesto | 59 | cook |
+```
+````
 
 The `repair` family gives valid data or data broken by exactly one
 mistake, half and half: a missing comma, a closing quote or bracket, a

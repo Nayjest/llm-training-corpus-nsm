@@ -69,6 +69,9 @@ def _shows_cell(fmt: str, kinds) -> bool:
 def _draw(i: int) -> Read | None:
     rng = random.Random(f"structured:read:{i}")
     held = GROUPS[(i // HELD_EVERY) % len(GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+    if i % 13 == 12 and held != "schema":     # the 13th source: the rows told as text (§2.3)
+        from nsm.core.structured import text
+        return text.read_record(i, rng, held)
     fmt = list(FORMATS)[i % len(FORMATS)]
     schemas = [s for s in SCHEMAS.values() if s.held == (held == "schema")]
     schema = rng.choice(schemas)
@@ -123,7 +126,7 @@ def say(lang, text: str) -> str:
 def shown(told: Told, fmt: str, r: int, c: int) -> str:
     """A cell as the format writes it: `true` in JSON, «так» in a table."""
     v = told.rows[r][c].data
-    if FORMATS[fmt].data:
+    if fmt in FORMATS and FORMATS[fmt].data:
         return ("true" if v else "false") if isinstance(v, bool) else str(v)
     return told.human(told.rows[r][c])
 
@@ -146,6 +149,7 @@ class Slots:
     found: int = 0            # the rows a count found
     gender: str = ""          # the row's key: a man's (m) or a woman's (f) name
     yes: bool | None = None   # a yes-no's answer
+    own: bool = False         # only the questions people ask of the column: the data is text
 
 
 def frames(lang, s: Slots) -> list[tuple[str, str]]:
@@ -156,7 +160,7 @@ def frames(lang, s: Slots) -> list[tuple[str, str]]:
     own = w.get("ask", {}).get(s.schema, {})
     own = own.get("count", {}).get("times", []) if s.op == "times" else \
         own.get(s.column, {}).get(s.op, [])
-    generic = w.get("yesno" if s.op == "yes" else s.op, [])
+    generic = [] if s.own else w.get("yesno" if s.op == "yes" else s.op, [])
     return [(f[0], f[1]) for f in [*own, *generic] if len(f) < 3 or f[2] == s.gender]
 
 
@@ -212,7 +216,7 @@ def ask_lines(lang, r: Read, told: Told, names: list[str], a: Ask) -> tuple[str,
         words["row"] = shown(told, r.fmt, a.row, 0)
     target = a.other if a.other >= 0 else a.row
     if a.op == "yes":
-        words["value"] = "true" if FORMATS[r.fmt].data else told.yes
+        words["value"] = "true" if r.fmt in FORMATS and FORMATS[r.fmt].data else told.yes
     elif target >= 0 and a.column >= 0:
         words["value"] = shown(told, r.fmt, target, a.column)
     if a.op == "sum":
@@ -227,7 +231,7 @@ def ask_lines(lang, r: Read, told: Told, names: list[str], a: Ask) -> tuple[str,
              "value": told.rows[target][a.column].forms if target >= 0 and a.column >= 0 else {}}
     s = Slots(t.schema, t.columns[a.column] if a.column >= 0 else "", a.op, r.fmt in ("json", "yaml"),
               words, forms, len(rows), told.rows[a.row][0].gender if a.row >= 0 else "",
-              tasks.truth(t, a) if a.kind == "yesno" else None)
+              tasks.truth(t, a) if a.kind == "yesno" else None, r.fmt == "text")
     options = phrased(lang, s)
     return options[a.wording % len(options)] if options else None
 
@@ -257,6 +261,9 @@ def presented(lang, schema: str, fmt: str, style: str, lead: int, fence: int, dr
 def render(lang, r: Read) -> str | None:
     """The record in the language; None where its words cannot tell it
     or it would go over the cap."""
+    if r.fmt == "text":
+        from nsm.core.structured import text
+        return text.render_read(lang, r)
     w = lang.structured
     told = world.told(lang, r.table)
     if told is None:
