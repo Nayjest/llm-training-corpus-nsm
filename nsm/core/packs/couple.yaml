@@ -312,6 +312,7 @@
   vary: [{on: [attracted, B, A]}]
   asks: go_date
   opening:
+    - {pred: live_next_door, args: {agent: B, other: A}, either: true, maybe: true}
     - {pred: attracted, args: {experiencer: A, other: B}}
   steps:
     - {action: ask_date, agent: A, addressee: B}

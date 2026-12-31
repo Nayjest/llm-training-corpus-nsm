@@ -57,7 +57,8 @@ class Social(unittest.TestCase):
         self.branches("return_favour", "help_paint", "stay_home")
         self.whys("return_favour", {("help_paint", "remember_help"), ("stay_home", "want_rest")})
         for scene in self.scenes["return_favour"]:
-            preds = [p.pred for p in scene.props]
+            # «Петро жив по сусідству з Олею» may come first, or not at all
+            preds = [p.pred for p in scene.props if p.pred != "live_next_door"]
             helped = "help_paint" in preds
             self.assertEqual(preds[:3], ["helped_move_before", "ask_paint", "want_rest"])
             self.assertEqual({"remember_help", "thank_help", "reply_favour"} <= set(preds), helped)
