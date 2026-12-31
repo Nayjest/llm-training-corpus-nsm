@@ -96,8 +96,9 @@ valid as a doubling of size at 10 epochs, at about the same GPU time.
 the compiled `vg2` decoder, 10 epochs of 0.33.0 (29,784 steps) take 23,
 41 and 54 minutes of training at S, M and L (L on a 3090 Ti; hosts of one
 GPU type differ by up to 40%): 1 : 1.8 : 2.4 for 1 : 1.9 : 4.1 times the
-parameters. A small model leaves most of the GPU idle at
-32 sequences a step.
+parameters. On one host (`training.timing`), S trains 26.7 steps a second
+and L 10.0 at batch 32, and a four times larger batch adds only 9–14% to
+the tokens a second, so the batch is not where the time goes.
 
 **E5. Fresh stories match the release at the same step up to 10
 epochs at S.** `qwen3-s-c-fresh` on 0.13.0 read five times the stories
@@ -261,9 +262,9 @@ release's.
 - **Weight decay**: keep the averaging window 1/(η·λ) in epochs (Wang and
   Aitchison 2024) when the epochs change; whether 0.1 is too low is
   checked at S (§5).
-- **Batch**: raise it where the time per step is overhead-bound (E4), if
-  runs at equal tokens stay within the seeds' spread (`training.timing`
-  first measures what it would save).
+- **Batch**: not a lever on a 3090: four times the batch adds 9–14% to
+  the tokens a second (E4). Measure it again with `training.timing` on
+  another GPU or decoder before testing it.
 
 ### 4.6 A new release
 
@@ -340,14 +341,29 @@ The code adds only what a fair comparison needs:
 | timing | `training.timing` | S, M, L × batch 32, 64, 128 | one machine | minutes for R2; whether a larger batch is worth a test |
 
 [`training/cloud-scaling.yml`](../../training/cloud-scaling.yml) holds
-the launch: 22 runs on 16 RTX 3090s, about 28 machine-hours, **$7–9**
-(capped at $12), **about 2.5 hours** from start to the last result,
-mostly L at 20 epochs. That is about 6% of the $126 spent on all cloud
-training so far. Before it, [`cloud-scaling-smoke.yml`](../../training/cloud-scaling-smoke.yml)
-runs the new parts on a sliver of the data on three machines (`periodic`
-with the bench, the pool's rotation, the timing): about 15 minutes and
-$0.10. The laptop could not run this check locally, with 0.5–3 GB of
-memory free beside other sessions' jobs.
+20 runs on 14 RTX 3090s and the timing. The two fresh-pool runs are in
+[`cloud-scaling-pool.yml`](../../training/cloud-scaling-pool.yml) on two
+more machines, so the pool's 0.8 GB goes only to them. Together they come
+to about 28 machine-hours, **$7–9** (capped at $12 + $2), and **about 2.5
+hours** from start to the last result, mostly L at 20 epochs. That is
+about 6% of the $126 spent on all cloud training so far.
+
+Before them, [`cloud-scaling-smoke.yml`](../../training/cloud-scaling-smoke.yml)
+ran the new parts on a sliver of the data on three machines, since the
+laptop, with 0.5–3 GB of memory free beside other sessions' jobs, could
+not. It found three faults:
+
+- the launch files named no packages, as the launcher's defaults do not
+  inherit `training/cloud.yml`'s;
+- a periodic run shorter than the boost's taper (a one-epoch smoke run)
+  divided by zero;
+- the pool shipped to every machine.
+
+All three are fixed. The timing command's first numbers (20 steps, one
+host) already answer the batch question. With the compiled decoder, S
+trains 437k tokens a second at batch 32 and 499k at 128 (+14%); L trains
+164k and 179k (+9%). So on a 3090 a larger batch buys little speed, and
+no batch arm is planned.
 
 **Rules, fixed before the runs.** σ is the pooled standard deviation of
 the bench between seeds of one arm, measured in this launch (at least 8

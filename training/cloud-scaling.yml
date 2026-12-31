@@ -31,7 +31,7 @@ gpus:
   RTX 3090: 1.0             # one GPU type: the runs' minutes compare
 interruptible: false
 max_price: 0.40
-budget: 12.0                # the estimate is $7-9; the launch stops at this
+budget: 12.0                # the estimate is $7-9 with the pool launch; the launch stops at this
 max_hours: 4                # the longest run, L at 20 epochs, is about 2.3 hours
 linger_minutes: 60             # collected by short watches beside other sessions' launches
 image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime   # as training/cloud.yml: a launch file's own keys only

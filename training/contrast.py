@@ -150,6 +150,9 @@ class Holes:
         return [(slots[i][1], self.width-slots[i][0]) for i in range(len(recs))]
 
 
+JOURNALS = 120                      # the most journal chats a periodic run asks of a language
+
+
 class Padding:
     """Spread a single seeded draw over main epochs and the optional chat tail.
 
@@ -166,8 +169,10 @@ class Padding:
             raise ValueError("contrast scale below one: a run's chats are never fewer than a ten-epoch run's")
         self.recipe = dict(each=64, journal=32, tokens=14_000_000)
         if scale != 1:
-            # a periodic run: a ten-epoch run's chats for every ten epochs of the release
+            # a periodic run: a ten-epoch run's chats for every ten epochs of the release. The
+            # journals are a bounded set (127-128 usable a language at 0.35.0), so they stop there
             self.recipe = {k: round(v * scale) for k, v in self.recipe.items()}
+            self.recipe["journal"] = min(self.recipe["journal"], JOURNALS)
             self.recipe["scale"] = scale
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
