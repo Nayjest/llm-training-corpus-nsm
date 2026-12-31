@@ -964,7 +964,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
    recipe and parameter budget across candidates at each size.
-8. **How big and how long.** *Proposed (#PR, owner's approval pending).*
+8. **How big and how long.** *Proposed (#571, the owner's approval pending).*
    A method that chooses the size, the steps, the data supply and the
    schedule for each release and decoder without a sweep:
    [docs/proposals/scaling.md](../docs/proposals/scaling.md). The runs
