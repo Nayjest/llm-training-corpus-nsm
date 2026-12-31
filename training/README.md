@@ -1201,6 +1201,61 @@ event pairs, 367 of 1,536 rule pairs and none of 768 translated grids.
 The source gain in ranking was −0.07 percentage points against either
 control, with a paired 95% interval from −0.81 to +0.68 points.
 
+### Composition diagnostics
+
+The same evaluation asks three independent questions about each full
+source story at all 128 depots (four in smoke runs). Both rules and
+both parcel weights appear at every depot.
+
+1. **Rule** asks which bin takes parcels under the stated weight, e.g.
+   510 g. Replies use `1.` and `2.`.
+2. **Role** asks whether the parcel weighs less or more than that same
+   explicit weight. Replies use `A.` and `B.`, with the mapping reversed
+   at half the depots and balanced across the two rule word orders.
+3. **Application** reuses the original bin question and its scores. Each
+   prompt contains only the story and its own question. The model never
+   receives earlier answers.
+
+Across six languages this adds 6,144 questions to the original 9,216
+distinct prompts. The scorer also evaluates an empty user turn once
+per answer alphabet. `calibrated` ranks by mean token log probability
+minus each candidate's empty-turn baseline, including the stop in both.
+This can change the application score compared with the original raw
+`rank` on the same items. Ties miss. `exact` requires a greedy whole turn.
+Unsupported answers, excessive context length or malformed diagnostic
+grids leave the primary scores intact. Check `composition_skipped` for
+the reason. Errors such as nonfinite model scores still stop evaluation.
+
+`transfer.composition` in `summary.json` reports both modes overall and by
+language, with a separate suite hash. `run.json` keeps the overall counts in
+`result.transfer.composition`. `steps_transfer.jsonl.gz` holds all three
+answers and scores per story. Best weights use `transfer_best` and
+`steps_transfer_best.jsonl.gz`. Standalone scoring includes these diagnostics
+in `composition` and the same rows file. The export command above writes
+the original benchmark questions.
+
+Each unit is a single item, a pair with a changed rule, a pair with a
+changed event, or a full grid in one language. A task passes only when
+every answer to it in that unit is correct. `both` counts units that pass
+rule and role, and `joint` counts those also passing application.
+`application_given_both` is `joint / both`, reported as `null` if no
+unit qualifies. Check the denominator before comparing checkpoints.
+Single answers can be right by chance. A constant bin and a constant
+letter yield 50% conditional item accuracy and no eligible pairs or grids.
+Translations reuse the same facts. The generated scores table contains
+two rows per run. Per-language and per-unit details stay in the summary.
+
+On the same VG2 S checkpoint, all 12,288 original rows matched the
+earlier evaluation, including candidate scores. Greedy decoding gave
+922 valid role replies out of 3,072. Of the 15 items passing both
+prerequisites, none passed application. Calibrated ranking passed 1,513
+rule questions, 1,536 role questions and 1,560 applications. Application
+passed for 339 of 759 eligible items, 83 of 205 eligible rule pairs and
+one of seven eligible event pairs. No full grid qualified. The small
+number of eligible event pairs limits conclusions about composition.
+One local evaluation took 45.1 seconds for the main probe and another
+38.8 seconds for the diagnostic, including row export.
+
 ## External books
 
 Every size reads the same six-language book collection by default.
