@@ -32,6 +32,7 @@ from pathlib import Path
 from training import common, law
 
 TIMING = common.HERE / "timing" / "results" / "timing.json"
+STATS = common.REPO / "datasets" / "stats.json"
 VOCAB, CONTEXT, HEAD_DIM = 8192, 512, 64
 
 # hidden, layers, ffn: the trained ladder, then two sizes on its pattern (hidden x1.25-1.5,
@@ -105,6 +106,23 @@ def level(fitted: dict, rec: dict, metric: str) -> float:
     return statistics.fmean(law.level_of(fitted, c) for c in cs)
 
 
+def supply(stats: dict) -> dict:
+    """What more draws of the release's generators can give, per language: the share of
+    records of exhaustive kinds (every text is in the release already, so more draws only
+    repeat them) and the distinct stories there are to draw, from the release's own draw
+    curve (u unique of n draws: about n * n / (2 * (n - u)) if draws were even, a floor)."""
+    from nsm import release
+    out = {}
+    for code, lang in stats["languages"].items():
+        kinds = lang["types"]
+        total = sum(kinds.values())
+        drawn = sum(v for k, v in kinds.items() if k not in release.NOT_STORIES)
+        n, u = lang["curve"][-1]
+        out[code] = {"records": total, "exhaustive": (total - drawn - kinds.get("talk", 0)) / total,
+                     "stories": drawn, "distinct": n * n / (2 * (n - u)) if n > u else math.inf}
+    return out
+
+
 def table(rec: dict, laws: dict, timing: dict, over: float, evidence: dict, *, minutes=None, epochs=None,
           target=None) -> list[dict]:
     rows = []
@@ -176,6 +194,14 @@ def main() -> None:
     for r in rows:
         print(f"{r['size']:5s} {r['N'] / 1e6:6.1f}M {r['D'] / 1e6:7.0f}M {r['epochs']:6.1f} {r['D'] / r['N']:6.0f} "
               f"{r['minutes']:7.0f} {r['valid']:6.2f} {r['probe']:6.2f}  {r['outside']}")
+    stats = json.loads(STATS.read_text(encoding="utf-8")) if STATS.exists() else None
+    if stats and stats.get("version") == rec["release"]:
+        have = supply(stats)
+        share = statistics.fmean(v["exhaustive"] for v in have.values())
+        least = min(have.values(), key=lambda v: v["distinct"] / v["stories"])
+        print(f"\nsupply of {rec['release']}: {100 * share:.0f}% of the records are of exhaustive kinds (more "
+              f"draws repeat them); stories can be drawn fresh at least {least['distinct'] / least['stories']:.0f} "
+              f"times the release's ({least['distinct'] / 1e6:.1f}M distinct a language at the fewest)")
     if a.minutes and inside:
         top = max(inside, key=lambda r: r["valid"])
         compact = min((r for r in inside if r["valid"] >= top["valid"] - 0.5), key=lambda r: r["N"])

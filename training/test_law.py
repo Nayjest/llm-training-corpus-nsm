@@ -105,6 +105,16 @@ class Plan(unittest.TestCase):
         self.assertEqual(outside["l"], "")
         self.assertIn("larger than any trained", outside["2xl"])
 
+    def test_the_supply_splits_exhaustive_kinds_from_drawn_stories(self):
+        from nsm import release
+        exhaustive = next(iter(release.ONE_PASS))
+        stats = {"languages": {"en": {"types": {exhaustive: 60, "talk": 10, "story_kind": 30},
+                                      "curve": [[1000, 990], [2000, 1960]]}}}
+        got = plan.supply(stats)["en"]
+        self.assertAlmostEqual(got["exhaustive"], 0.6)
+        self.assertEqual(got["stories"], 30)
+        self.assertAlmostEqual(got["distinct"], 2000 * 2000 / 80)
+
     def test_a_target_is_reached_exactly(self):
         cs = synthetic("logit", 0.28, 0.30, {"r1": 0.9, "r2": 1.4})
         fitted = law.fit(cs, "logit")

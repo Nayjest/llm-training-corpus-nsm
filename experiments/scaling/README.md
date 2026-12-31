@@ -1,11 +1,15 @@
 # Scaling study, round 1: epochs, size, fresh stories and weight decay
 
 Round 1 of [docs/proposals/scaling.md](../../docs/proposals/scaling.md)
-(§5). It measures how the chat bench grows with epochs at S, M and L,
+(§8). It measures how the chat bench grows with epochs at S, M and L,
 whether fresh stories or a stronger weight decay pay at 40 epochs, and
 what a step costs at each size and batch. The decoder is `vg2`, on
 datasets 0.35.0, with the bench v6.0.0 (2,098 checks) asked in the chat
 template on each machine. The rules R1–R4 were fixed before the runs.
+
+The law that came after it (F57, §1 of the proposal) predicts every cell
+of this round from its S run at 10 epochs within 0.6 points of valid
+answers: `python -m training.law --show 0.35.0`.
 
 ```sh
 python -m experiments.scaling.analyze      # the tables of results.md, from training/runs/ and training/timing/

@@ -1053,21 +1053,39 @@ The bench asks in the corpus's own words, but the vocabulary was made for text w
 
 ## Budgets and sizes
 
-How long to train and at what size is chosen by the method of
-[docs/proposals/scaling.md](../docs/proposals/scaling.md) (a draft until
-the owner approves it). Its first round (F56, `vg2` on 0.35.0, $6.80)
-keeps 10 epochs. A doubling of epochs adds about 1% of the bench's 2,098
-checks (S 855.7 → 876.7 → 895.0 at 10, 20 and 40 epochs; L 932.0 →
-965.0 at 10 and 20), below its price. At equal time on one 3090, the
-larger model wins: L at 10 epochs beats M at 20 and S at 40. Its tools:
+How long to train and at what size comes from one law over every run in
+`runs/` ([docs/proposals/scaling.md](../docs/proposals/scaling.md), a
+draft until the owner approves it; F57). The law is
+logit(valid answers) = level + 0.279·ln N + 0.296·ln D. N is the
+parameters without the embedding, D the tokens of the main phase, and
+the level is one number per recipe. Blind, from one S run of a recipe,
+it predicts the recipe's other sizes and budgets within 0.63 points. On
+a 3090 a size doubling costs less time than an epoch doubling up to
+about L, so size pays first. A new release or decoder needs one S run
+at 10 epochs to calibrate. Its tools:
 
 ```sh
-python -m training.scaling gains                      # each recipe's final answers against its constant phase
-python -m training.scaling fit 10=81.0 20=84.2 40=86.0 --gain 1.5   # score against budget, and the knee
+python -m training.law [--metric probe] [--show 0.35.0]  # fit on every finished run; the blind check
+python -m training.plan <run> --minutes 60              # each size's epochs and answers for an hour
+python -m training.plan <run> --target 80               # the cheapest size and budget to 80% valid
+python -m training.scaling gains                        # each recipe's final answers against its constant phase
+python -m training.scaling fit 10=81.0 20=84.2 40=86.0 --gain 1.5   # one size's curve, and its knee
 python -m training.scaling fixed <old runs> <new runs>  # the release check: records both releases share
 python -m training.timing <configs> --batches 32,64,128 # steps a second of each size and batch, one GPU
 ```
 
+- **`law`** takes one point from each finished run (N, D, and the
+  answers of the last evaluation before the chat phase). It fits the
+  shared exponents on the recipes with several sizes or budgets, and
+  keeps the form (logit, power or linear) whose blind check misses least.
+- **`plan`** takes a finished run of the recipe to plan: the run gives
+  the recipe's level and the tokens an epoch reads. For each size of the
+  ladder, the trained ones and XL and 2XL after them, it prints the
+  tokens, epochs, minutes and predicted answers. Time is
+  `training.timing`'s fit (0.93 µs + FLOPs / 46 TFLOP/s a token on a
+  3090) times what the recipe's own runs spend beyond the steps.
+  Anything outside the evidence is marked: larger than any trained
+  model, or fewer tokens a parameter than any trained run.
 - **`gains`** groups the seeds of each recipe in `runs/`. It prints the
   final valid answers, the answers at the end of the constant learning
   rate, and what the decay adds. On every recipe so far the decay adds

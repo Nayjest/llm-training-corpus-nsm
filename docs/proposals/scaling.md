@@ -1,57 +1,264 @@
 # Proposal: how big, how long and on what data to train
 
-Status: **draft, round 1 done** (2026-12-31), for the owner's approval.
-Nothing here is the default yet. Round 1 (§5, $6.80) found:
+Status: **draft** (2026-12-31), for the owner's approval. The law (§1)
+and the planner are in place and checked blind on the runs we have.
+Nothing here is a default yet.
 
-- for the chat bench, a size step beats longer training;
-- a doubling of epochs adds about 1% of the checks, and a doubling of
-  size about 2%;
-- fresh stories and a stronger weight decay do not pay at 40 epochs.
+One law, fitted on every run trained so far, predicts a recipe's answers
+at any size and budget from one cheap run of that recipe:
 
-So the recipe keeps 10 epochs, and more ability comes from size and from
-the data (§6).
+    logit(valid answers) = level + 0.279 · ln N + 0.296 · ln D
 
-The project trains the same recipe at fixed sizes for a fixed 10 epochs,
-and each question about budget, size or data has cost new runs. This
-proposal replaces that with a method that keeps working as the corpus,
-its languages and the decoder change:
+Here N is the parameters without the embedding, D the tokens the main
+phase reads, and level one number per recipe. A recipe is everything a
+config sets but the model and the epochs, on one release and decoder.
+We fitted the law without each recipe in turn, took the recipe's level
+from its cheapest run of S size or larger, and predicted its other
+cells. The predictions missed by 0.63 points of valid answers on average
+(31 cells, 14 recipes, releases 0.1.0 to 0.35.0, two decoders). Staying
+at the calibration run's score misses by 4.4 points. All of round 1
+($6.80 of runs, §8) follows from its S run at 10 epochs within 0.6
+points.
 
-- **Measure a size's curve, not one point.** Train each size at a few
-  budgets (10, 20, 40 epochs) in one launch on parallel machines, with
-  every ten epochs planned alike (`[train] periodic`), so that the runs
-  differ only in how long they read. In the runs we already have, the
-  decay at the end adds a nearly constant 6–9 points of valid answers at
-  every budget, size and release, and runs of one recipe share their
-  constant phase. So the curve has a simple shape that a few points pin,
-  and the constant phase of the longest run shows the rest.
-- **Fit the curve, then choose.** Fit score(E) = top − b·E^−β to the
-  budgets of each size. A size's budget is its *knee*, the point from
-  which one more doubling of steps is predicted to add less than a fixed
-  gain. The size for a time budget is the one whose curve is highest at
-  that many GPU minutes.
-- **Fresh records where the generator can draw them, repeats where it
-  cannot.** Exposures are counted for the bounded part.
-- **A cheap check on every release**, so a loss like L's 254 → 230 over
-  datasets 0.18.0–0.21.0 cannot pass three releases unseen.
+What it changes for the pipeline:
 
-Sections 2–3 give the evidence, from our runs and the literature.
-Section 4 is the method. Section 5 lists the few runs that decide what
-the evidence leaves open, with their price and the rule fixed before
-them. Section 6 says what to train until they are done.
+1. **A doubling of the model is worth a doubling of the data.** At L on
+   0.35.0 each adds about 3 points of valid answers, and each adds 2.5
+   points of probe answers (the combinations train never shows).
+   Whichever costs less GPU time wins. On an RTX 3090 that is size, up
+   to about L. A token costs 0.9 µs of overhead whatever the size, so
+   doubling S costs 1.5 times the time a token, not 2.
+2. **The main model is too small for the time it trains.** The S recipe
+   with skills at 30 epochs takes 148 minutes on a 3090. For the same
+   minutes the law gives L at about 11.5 epochs 1.7 points more valid
+   answers and 2.1 more probe answers. For 1 to 2.5 hours of one 3090,
+   L is the best size the evidence covers. XL and 2XL are predicted to
+   add at most half a point more, but no run has checked them.
+3. **Repeats cost nothing we can measure, and fresh stories add
+   nothing.** The law predicts as well without a repetition penalty as
+   with one, up to 40 epochs. A pool of four times the stories at 40
+   epochs scores the same as the release read 40 times. And 70% of the
+   release's records are exhaustive kinds: every text is in it already,
+   so more draws only repeat them. The corpus should grow by new
+   content (new kinds, generators, words), not by more draws of the same
+   generators, until a model starts to memorize: train answers above
+   valid.
+4. **One calibration run for each new release or decoder.** S at 10
+   epochs (about 25 minutes, $0.10) gives the recipe's level. The
+   planner then predicts every size and budget. `training.law` refits
+   the exponents on every run as runs come in.
+5. **Ask the planner before a costly run.** Run
+   `python -m training.plan <run> --minutes M` or `--target X`. If the
+   plan says another size or budget makes better use of the time, the
+   run is not trained. A run outside the evidence is trained only to
+   extend the evidence, with its prediction written down first (§5).
 
-## 1. What is decided
+The project used to train the same recipe at fixed sizes for a fixed 10
+epochs, and each question about size or budget cost new runs (round 1
+was one such question). The law answers these questions from the runs
+already trained, and every new run makes it better.
 
-For a given decoder, each choice below sets a part of the training:
+## 1. The law
 
-| choice | today | what decides it here |
-|---|---|---|
-| size N (width, depth) | S 8.9M, M 17.3M, L 36.3M; L for the chat models | §4.3: the score each size reaches in a given time; compactness first (research priority 1) |
-| steps | 10 epochs at every size | §4.3: the knee of each size's curve |
-| data supply | the release, read 10 times; a fresh pool only in `-fast` configs | §4.4: fresh against repeated at equal steps |
-| learning-rate schedule | warm-up 200, +20% early boost to epoch 6, constant, linear to 0 over the last 20% | §4.2: kept, the same at every budget (`periodic`) |
-| peak LR, weight decay, β2, batch | 1e-3, 0.1, 0.95, 32 × 512 tokens at every size | §4.5: a rule per size and length, checked at S |
+### 1.1 What is fitted
 
-## 2. What our runs already show
+`python -m training.law` reads every finished run in
+[`training/runs/`](../../training/runs/), 209 of them today. It takes
+one point from each run:
+
+- **N**: the model's parameters without the embedding;
+- **D**: the tokens the main phase read;
+- **the answers**: exact answers of the last evaluation before the chat
+  phase, on valid (held-out records of the release's own kinds) and on
+  probe (the combinations train never shows, the held-out names).
+
+A run that read less than one pass of its release is left out: such a
+run is a chat phase begun from another run's weights. A run's recipe is
+its config without the model, the epochs and the name, together with its
+release and decoder. Seeds of one recipe, size and budget are averaged
+into a cell. That gives 85 cells in 54 recipes. Fourteen recipes have
+more than one size or budget, and those fit the exponents.
+
+The tool tries three forms, each t(answers) = level + a·ln N + b·ln D,
+with t the logit, ln(1 − answers) (a power law in the error) or the
+answers themselves. It keeps the form whose blind check misses least.
+
+### 1.2 The blind check
+
+For each recipe with several cells, the law is fitted without that
+recipe. The recipe's level comes from its cheapest cell with N of 4M or
+more, the S size and up; smaller models fall off the law. The law then
+predicts the recipe's other cells.
+
+| | valid | probe |
+|---|---:|---:|
+| form kept | logit | linear |
+| mean miss of the law, points | 0.63 | 1.04 |
+| mean miss of staying at the calibration cell | 4.39 | 3.38 |
+| cells predicted | 31 | 31 |
+
+Round 1 on 0.35.0, predicted from S at 10 epochs (70.16), valid answers:
+
+| cell | actual | predicted | miss |
+|---|---:|---:|---:|
+| S, 20 epochs | 73.71 | 74.07 | +0.36 |
+| S, 40 epochs | 76.82 | 77.74 | +0.93 |
+| M, 10 epochs | 74.06 | 74.17 | +0.11 |
+| M, 20 epochs | 78.23 | 77.72 | −0.51 |
+| L, 10 epochs | 77.84 | 78.22 | +0.38 |
+| L, 20 epochs | 82.61 | 81.35 | −1.25 |
+
+The exponents came from other releases and mostly from the other decoder
+(Qwen3). So they carry over across releases, recipes and the two
+decoders: a recipe needs its level, not its own exponents. We checked
+the forms the literature suggests, and they predict worse: the
+Chinchilla sum of two power terms misses by 1.74 points, and a term for
+size times data by 1.09. Muennighoff's repetition penalty for D changes
+the miss by less than 0.1 points for any constant from 8 to infinity.
+
+### 1.3 What the exponents mean
+
+- **Valid**: at L on 0.35.0, a doubling of N adds 3.15 points and a
+  doubling of D adds 3.34. Away from saturation the two are worth the
+  same.
+- **Probe**: each doubling adds 2.5 points, of N or of D, at any size.
+- **Time**: at a fixed size, the error falls by a sixth for each
+  doubling of time. Halving it takes about ten times the time. A large
+  gain comes from a better recipe (a higher level), not from more
+  epochs.
+
+### 1.4 Where it is not checked
+
+- **Sizes**: N from 4M to 32M without the embedding (XS to L). Models
+  below 4M fall off the law. Above L nothing is trained.
+- **Budgets**: D from 138M to 1.8B tokens, at least 7 tokens a
+  parameter.
+- **Schedule**: every run decays over its last 20% of steps. A
+  different schedule is a different recipe, and it needs its own level.
+- **The chat bench is not modelled.** Only round 1 asked the bench, in
+  seven cells, and the bench varies by about 21 checks between seeds.
+  Round 1 found that the bench favours size even more than valid does:
+  L at 10 epochs scored 932 against 895 for S at 40, in less time. A
+  plan by valid answers is therefore cautious about size.
+- **Skills**: the law is in valid answers; the skills mastered, as in
+  `s`, are not modelled.
+
+## 2. Time and size
+
+`training.timing` times each size on one GPU, paired. A token costs
+t0 + F/P seconds, where F is the model's training FLOPs a token. The
+fit on the 3090 (S, M and L, batch 32) is t0 = 0.93 µs and P = 46
+TFLOP/s. On top of that, each recipe spends its own share beyond the
+steps (evaluations, books, packing). The planner reads that share from
+the recipe's own runs: ×1.37 for the chat recipe of round 1, ×3.3 for
+the S recipe with skills. Training is only two thirds of the latter's
+wall time (8,724 of 13,180 s), the rest goes to its evaluations every
+250 steps.
+
+Because of t0, a small model leaves the GPU idle. A doubling from S to M
+costs 1.52 times the time a token, from M to L 1.77 times, and doubling
+the epochs costs 2 times. Since a doubling of N and of D are worth the
+same (§1.3), the size grows while its doubling costs less time than a
+doubling of the epochs. On the 3090 that holds up to about L. Above L
+the two cost about the same, and only compactness or the bench chooses.
+
+`python -m training.plan` with the round 1 recipe, one hour (65
+minutes, the time of L at 10 epochs):
+
+| size | N | epochs | valid | probe |
+|---|---:|---:|---:|---:|
+| S | 6.8M | 27.7 | 75.84 | 67.40 |
+| M | 14.2M | 18.2 | 77.26 | 68.54 |
+| L | 32.1M | 10.2 | 78.27 | 69.46 |
+| XL, untrained | 60.9M | 6.1 | 78.69 | 69.93 |
+
+With the S recipe with skills on 0.17.0 and its 148 minutes, the plan
+gives S at 31 epochs 85.21 (its runs scored 85.54), M at 20 epochs
+86.17, L at 11.5 epochs 86.86, and XL, untrained, 87.14.
+
+Another GPU needs its own `training.timing` run (about 5 minutes). On a
+GPU with less overhead a token, the best size moves up.
+
+## 3. Data
+
+The release holds two kinds of records (datasets 0.36.0, by
+`training.plan`'s supply count):
+
+- **Exhaustive kinds**, 70–71% of the records of every language: every
+  text the generator can make is in the release (`release.ONE_PASS`, the
+  dictionary). More draws give the same texts.
+- **Drawn kinds**: the stories (25,364 a language) and the talks
+  (4,000). By the release's own draw curve there are at least 1.1M to
+  1.9M distinct stories a language, 40 to 75 times the release's.
+
+Repeating the release costs nothing measurable up to 40 epochs (§1.2),
+and the fresh pool did not help:
+
+| S at about 1.79B tokens | valid | probe |
+|---|---:|---:|
+| the release read 40 times | 76.82 | 68.23 |
+| a pool of 4× the stories, 10 pool epochs | 76.40 | 67.30 |
+
+So more stories bring nothing at these sizes, and most of the corpus has
+no more to draw anyway. What adds ability is what raises the level: new
+content, more forms of each fact (F42), longer chats (F43). Unique data
+starts to matter once a model memorizes. The signal is train answers
+above valid: L at 20 epochs on 0.35.0 has 84.4 on train against 82.6 on
+valid, while L at 10 has 77.5 against 77.8. When that gap passes about 2
+points, the planned run should draw its stories fresh (`[data] pool`)
+and be checked against the release.
+
+## 4. Each release and each decoder
+
+1. **Calibrate.** Train the chat recipe at S for 10 epochs, one seed
+   (about 25 minutes on a 3090). Its level goes into the law, and
+   `training.plan` now covers the release.
+2. **Compare the level.** A lower level than the last release's is a
+   loss of the release. Look for it on the records the two releases
+   share: `python -m training.scaling fixed <old runs> <new runs>`, by
+   type and language. Raise an alarm when the shared records fall by
+   more than max(0.5 points, 3 × the larger seeds' sd) overall, or by
+   more than 2 points in a type with at least 1,000 answers. Keep a
+   running total against the last accepted release, so that two
+   releases of −0.3 each are seen too. L from 0.18.0 to 0.21.0 gives
+   −1.07 overall, with seeds' sd of 0.28 and 0.09: an alarm.
+3. **A new decoder** is calibrated at two sizes, S and L at 10 epochs.
+   If L is within 1.5 points of what the law predicts from S, the
+   exponents hold for the decoder, and its gain is its level. Otherwise
+   the decoder changes how it scales: the law is refitted with its runs.
+   Results at S have reversed at L four times (F45, F49, F51, F52), and
+   the second size catches that.
+4. **Plan the run** with `training.plan`, then train the size and budget
+   it gives. Each finished run refits the law.
+
+## 5. What is not known, and the next check
+
+- **Above L.** XL (60.9M without the embedding, the ladder's next step:
+  hidden 640, 12 layers, ffn 1,792) has not been trained. The plan
+  depends on the law holding there. The check:
+  - **Runs.** On the current decoder (`vg3`) and release: S at 10
+    epochs, one seed, to calibrate; then XL at 10 epochs, two seeds,
+    with the bench.
+  - **Before the runs.** The prediction for XL is written down from the
+    S run before XL starts.
+  - **Rule.** If XL's valid answers fall within 1.5 points of the
+    prediction (about 2.5 times the blind miss), the law holds to 61M,
+    and the chat model moves to the size the plan gives for its budget.
+    If not, the law is refitted with XL, and the chat model stays at L
+    until a second size above L is trained.
+  - **Price.** About $1 to $1.50 and three hours of wall time.
+- **The learning rate per size.** It is 1e-3 at every size. Porian et
+  al. (2024) warn that an untuned rate bends a size curve. If XL falls
+  below the prediction, its rate is the first suspect.
+- **The bench.** Round 1 gives seven cells. The XL check adds two more.
+  When a few more sizes have bench scores, `training.law` can fit the
+  bench too.
+- **The skills.** Mastery is not in the law yet. The S recipe with skills
+  spends a third of its wall time in evaluations every 250 steps. A
+  production run can evaluate less often than a research run, which
+  needs `steps to 90%`.
+
+## 6. The evidence before the law
 
 Every number in this section comes from the runs in
 [`training/runs/`](../../training/runs/), printed by
@@ -84,7 +291,7 @@ it holds for exact answers too, with seeds' sd of 0.1–0.5 points. On
 probe the gain shrinks with the budget (+5.9 at 10 epochs, +4.3 at 40).
 The 0.15.0 runs read four languages without books, contrast chats, access
 rotation or the early boost; a recipe that plans those by its length
-needs `periodic` (§4.2) for its budgets to share a constant phase.
+needs `[train] periodic` ([training/README.md](../../training/README.md#budgets-and-sizes)) for its budgets to share a constant phase.
 
 **E2. At S, a doubling of epochs adds 3.2 points, then 1.8, then 1.0.**
 The four S budgets of E1 fit score(E) = 88.3 − 50.5·E^−0.84 with an
@@ -129,7 +336,7 @@ along the budget axis (no run has a bench at several budgets of one
 recipe), how M and L behave beyond 10 epochs, and whether the learning
 rate, weight decay and batch that suit 10 epochs at L suit 40 epochs at S.
 
-## 3. What the literature says, and what carries over
+## 7. What the literature says, and what carries over
 
 The verified notes, with numbers and links for each paper, are in the
 session's [literature notes](#appendix-literature); the parts that bear
@@ -185,127 +392,7 @@ on us:
   predict where exact match jumps. Our valid answers are low-noise and the
   answer bits continuous; the bench is the target.
 
-## 4. The method
-
-### 4.1 Metrics
-
-1. **Decision: the chat bench** after the chat phase (`training.bench
-   <run> --chat`, v6.0.0, 2,098 checks), with its seed noise measured
-   (§5).
-2. **Companion: valid answers** at the end of the main phase (seeds'
-   sd 0.1–0.5) and their answer bits. Cheap, logged at every evaluation,
-   but they flatten near 88% where the bench does not (E2, E3).
-3. **Release check: the shared records**, the valid records whose text
-   is the same in the two releases compared (E6), exact answers by type.
-   Valid answers in the record layout fall after the chat phase (S: 60–64,
-   sd about 1.7), so the companion is read before the chat phase or in the
-   chat template.
-
-A curve is fitted on the decision metric; the companion says early
-whether a run is on track.
-
-### 4.2 Budgets in one launch, planned alike
-
-A size's curve is a few runs of its recipe at doubling budgets (10, 20,
-40 epochs), launched together on parallel machines. Their wall time is
-that of the longest. Each run has `[train] periodic`, so every ten epochs
-are planned as the 10-epoch run plans them: the same early boost, a
-10-epoch run's contrast chats, a 10-epoch run's chat phase. The runs then
-differ only in how long they read, and the 10-epoch run is the recipe
-itself. Without this, a longer run would also read the contrast chats at
-a fraction of their density and get a longer chat phase.
-
-The cheaper form, which needs code and a check not yet made, is one
-constant-rate run per size (a *trunk*) with short decays branched from its
-checkpoints. Hägele et al. (2024) find it costs about half of separate
-runs, and E1 says the decay's gain is nearly constant here. It needs a
-checkpoint kept per budget and a branch that continues the trunk's data
-plan, which `periodic` makes possible. It is worth building when the
-curves are run often enough for the saved compute to matter more than
-the wall time. Until then separate runs are simpler, and they are safe.
-
-### 4.3 Curves, the knee and the size
-
-For each size, fit score(E) = top − b·E^−β to its budgets, or with two
-or three budgets read the gain of each doubling directly; the constant
-phase of the longest run, plus the decay's gain (E1), fills in between.
-Then:
-
-- **The knee of a size**: the smallest budget from which one more
-  doubling of steps is predicted to add less than g. A doubling costs as
-  much as all the training before it, so g is a price: proposed g = 1.5%
-  of the bench checks (31 of 2,098), about half of what one size step
-  gives at 10 epochs (E3).
-- **The size for a time budget T**: convert each size's budgets to GPU
-  minutes (E4) and pick the size whose curve is highest at T. For a
-  compact model, take the smallest size within δ of that best (proposed
-  δ = 1.5% of the checks too).
-- **Extrapolation**: fit top(N) and the curve's scale across sizes, and
-  predict the next size before training it. Train a size only when the
-  prediction is uncertain or near a decision.
-
-### 4.4 Data supply
-
-Two parts of the corpus scale differently:
-
-- **Drawn parts** (stories and talks; `training/pool.py` draws K times
-  the release's) can be fresh at every epoch. Fresh records cost nothing
-  in steps; their price is drawing time and disk.
-- **Bounded parts** (the types `pool.FIXED` names, the dictionary and
-  definitions, the access questions, the books) can only repeat. For
-  them the unit is exposures: how many times each fact is read.
-
-The rule: read the release while repetition is free (E5: at least to 10
-epochs at S); beyond the budget where §5's fresh-pool run beats the run on
-the release, draw the drawn parts fresh and keep the bounded parts at the
-exposures the release run gives them. The mix of types stays the
-release's.
-
-### 4.5 Hyperparameters that move with size and length
-
-- **Peak LR**: to be checked at S at two values (not in round 1, §5). If the
-  higher wins beyond the seeds' spread, the LR is set per width by the
-  1/width rule of μP-style transfer, anchored at the size where it was
-  measured, before any size is compared.
-- **Weight decay**: keep the averaging window 1/(η·λ) in epochs (Wang and
-  Aitchison 2024) when the epochs change; whether 0.1 is too low is
-  checked at S (§5).
-- **Batch**: not a lever on a 3090: four times the batch adds 9–14% to
-  the tokens a second (E4). Measure it again with `training.timing` on
-  another GPU or decoder before testing it.
-
-### 4.6 A new release
-
-1. Train each release at L with the reference recipe, at two seeds at
-   least, as most December releases were. Where no such runs exist, the
-   check trains them: about $0.72.
-2. `python -m training.scaling fixed <last release's runs> <new runs>`
-   scores both on the valid records whose text they share, by type and
-   language. The bench is compared at the same bench version.
-3. **Alarm** when the shared records fall by more than max(0.5 points,
-   3 × the larger seeds' sd) overall, or by more than 2 points in a type
-   with at least 1,000 answers. Keep a running total against the last
-   accepted release, so that two releases of −0.3 each are seen too.
-   0.18.0 → 0.21.0 gives −1.07 overall with sds of 0.28 and 0.09: an alarm.
-4. An alarm names the types. Before the next release, find which
-   records cost them: bisect, or train the release without them. The
-   cure the method offers is room: more steps or more size for what was
-   added, chosen by §4.3, not a smaller release.
-
-Whether S at $0.50 would catch the same losses as L is not known: no S
-run exists on 0.19.0–0.22.0 with the 0.18.0 recipe. Calibrating it costs
-two S runs on 0.21.0 against the 0.18.0 seeds.
-
-### 4.7 A new decoder or size
-
-Screen it at S at 10 and 20 epochs, two seeds each, against the current
-decoder at the same points. A candidate that loses at S is dropped. One
-that wins is confirmed at L at 10 epochs, two seeds, before it becomes the
-default: results at S have reversed at L four times (F45, F49, F51,
-F52). A new size is placed by the extrapolation of §4.3 and trained only
-when it would change the choice.
-
-## 5. The runs that decide it
+## 8. Round 1: the runs of 2026-12-31
 
 An independent review attacked the first plan (one trunk per size with
 cooldowns from its checkpoints) before any run. It found four faults:
@@ -453,43 +540,15 @@ in the chat template after the chat phase. σ is the floor, 21 checks
   batch 32. Four times the batch adds 9–14% to the tokens a second.
 
 What it will not decide: whether a cooldown from a trunk can replace
-separate runs here (§4.2 stays a hypothesis for this trainer), the peak
+separate runs here (Hägele et al. 2024; a hypothesis for this trainer), the peak
 LR per size, β2, warm-up and batch. Those come next only if the timing
 or R1 makes them worth it. If R1 gives 20 epochs at L, the next round
 tries L at 40 and M at 40.
 
-## 6. The recipe now, and what comes next
-
-For `vg2` on 0.35.0, by the rules:
-
-- **Steps: 10 epochs at every size.** A doubling adds about 1.2% of the
-  checks for twice the time, below the price at S, M and L.
-- **Size: the largest the time allows.** For chat, L at 10 epochs is
-  the best use of an hour of a 3090. A compact model gains more from a
-  size step than from training longer.
-- **Data: the release, read again.** Fresh stories did not pay at 40
-  epochs. The gains that moved the bench before came from the data's
-  variety: each fact in many forms (F42), longer chats (F43). Longer
-  training did not bring them.
-- **Weight decay 0.1, β2 0.95, batch 32.** None of the alternatives
-  tested or timed pays.
-- **Each release** gets the shared-record check of §4.6, at L.
-
-What comes next, each with its decision rule and price before it runs:
-
-1. **The same on `vg3`**, the decoder main trains since F55: S at 10 and
-   20 epochs, two seeds each, about $0.50. Its late weight averaging may
-   change the decay's gain and the value of longer runs.
-2. **A size above L** (about 70M parameters) at 10 epochs, two seeds,
-   about $1.50, to see whether the size gain of 38–44 checks a doubling
-   holds.
-3. **The learning rate per size.** It is 1e-3 at every size; Porian et al.
-   warn that an untuned rate bends a size curve.
-
 ## Appendix: literature
 
-Each paper of §3 was read for its numbers before it was cited here; where
-a common summary of it was wrong, §3 follows the paper.
+Each paper of §7 was read for its numbers before it was cited here; where
+a common summary of it was wrong, §7 follows the paper.
 
 - Kaplan et al. 2020, *Scaling Laws for Neural Language Models*, [2001.08361](https://arxiv.org/abs/2001.08361)
 - Hoffmann et al. 2022, *Training Compute-Optimal Large Language Models*, [2203.15556](https://arxiv.org/abs/2203.15556)
