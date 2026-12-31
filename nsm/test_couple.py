@@ -131,8 +131,8 @@ class Couple(unittest.TestCase):
                 self.assertEqual(len(couple), 2, name)
                 self.assertEqual({e.name_index % 2 for e in couple}, {0, 1}, name)
                 first.add(couple[0].name_index % 2)
-            # either may ask, sees, comes late; a family: he loves her first
-            self.assertEqual(first, {0} if name == "family_formed" else {0, 1}, name)
+            # either may ask, sees, comes late, is named first in a family
+            self.assertEqual(first, {0, 1}, name)
         for scene in self.scenes["family_formed"]:
             mother = next(p for p in scene.props if p.pred == "get_pregnant").args["agent"]
             self.assertEqual(mother.name_index % 2, 1)

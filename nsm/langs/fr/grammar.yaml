@@ -3384,6 +3384,8 @@
     drop: "{patient:nom} {V:slipped:patient} des mains de {agent:obj:full}"
     fall_floor: "{patient:nom} {V:fall:patient} par terre"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} un ballon"
+    ball_hit: "le ballon {patient:cl} {V:ball_hit:patient} {patient:obj}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Le verre se casse facilement »"
     be_by_river: "{experiencer:nom} {V:be:experiencer} au bord de la rivière"
     be_heavy: "{theme:nom} {A:heavy:theme}"
@@ -3822,8 +3824,7 @@
   followup:
     who: ["Qui {p} ?", "Qui est-ce qui {p} ?", "Et qui {p} ?"]
     and: ["Et {name} ?", "Et pour {name} ?"]
-    else: ["Qui d'autre ?", "Et qui d'autre ?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["Qui d'autre ?", "Et qui d'autre ?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Non, je voulais dire {name}.", "Non, je pensais à {name}.", "Pardon, je voulais dire {name}."]
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
     nobody_else: Personne d'autre.

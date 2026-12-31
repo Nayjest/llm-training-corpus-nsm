@@ -3349,6 +3349,8 @@
     drop: "{agent:nom} {V:drop:agent} {patient:obj}"
     fall_floor: "{patient:nom} {V:fall:patient} на підлогу"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} м'яч"
+    ball_hit: "м'яч влучив у {patient:objp}"
     rule_glass: "{agent:nom} {V:say:agent} {addressee:dat}: «Скло легко б'ється»"
     be_by_river: "{experiencer:nom} {V:be:experiencer} біля річки"
     be_heavy: "{theme:nom} {V:be:theme} {A:heavy:theme}"
@@ -3779,8 +3781,7 @@
   followup:
     who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
-    else: ["А хто ще?", "Хто ще?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["А хто ще?", "Хто ще?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Ні, я про {obj}.", "Ні, я питав про {obj}.", "Вибач, я хотів дізнатися про {obj}.", "Ой, я мав на увазі {obj}."]
     again: ["А ще?", "Ще хтось?"]
     nobody_else: Більше ніхто.
