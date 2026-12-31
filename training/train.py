@@ -137,6 +137,7 @@ import datetime as dt
 import importlib.util
 import json
 import math
+import os
 import random
 import shutil
 import sys
@@ -147,7 +148,8 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import access, access_pool, books, common, data, evaluate, pool, samples, tokenizer
+from training import access, access_pool, books, common, composition, data, evaluate, pool, samples, tokenizer
+from training import targets as generator_targets
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
@@ -181,7 +183,12 @@ def training_geglu(model, version, text_backend, previous):
 
 
 def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
-    """The variable-length head and loss stay outside the fixed decoder graph."""
+    """The variable-length head and loss stay outside the fixed decoder graph.
+    With a run's targets (`data.CODES`), the ids carry their target codes,
+    split off here, and the loss is the targets' (training/targets.py)."""
+    known = data.CODES
+    if known is not None:
+        batch, codes = known.split(batch)
     labels = batch.masked_fill(batch < 0, -100)
     # The instruction window can end inside this batch. Keep the remaining
     # rows intact and include prompt tokens in the decoder's context.
@@ -194,7 +201,18 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
         targets = labels[:, 1:]
         keep = targets != -100
         logits = model.lm_head(hidden[:, :-1][keep]).float()
+        if known is not None:
+            return known.loss(logits, targets[keep], codes[:, 1:][keep]), keep.sum()
         return F.cross_entropy(logits, targets[keep]), keep.sum()
+
+
+def deterministic() -> None:
+    """The kernels that give the same result in every run: cuBLAS with a fixed workspace
+    (set before its first call) and PyTorch's deterministic algorithms, which raise where
+    an op has none. Two runs of one config and seed then give bit-identical weights on any
+    machine with the same GPU, image and packages (training/README.md#deterministic-runs)."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -352,7 +370,11 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                            questions, question_share, asked, instruction_rate, languages, instruction_stats,
                            instruction_rows, dialogue_config, dialogue_stats,
                            contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
-    for ids, targets, fill in batches:
+    known = data.CODES
+    if known is not None:                        # what the main phase carried so far is its own
+        known.share()
+        known.phase = "chat"
+    for ids, targets, fill, *codes in batches:
         ids = ids.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
         for group in opt.param_groups:
@@ -361,7 +383,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
             hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
             keep = targets != -100
             logits = model.lm_head(hidden[:, :-1][keep]).float()
-            loss = F.cross_entropy(logits, targets[keep])
+            loss = (known.loss(logits, targets[keep], codes[0].to(device, non_blocking=True)[keep])
+                    if known is not None and codes else F.cross_entropy(logits, targets[keep]))
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
         opt.step()
@@ -369,9 +392,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         steps += 1
         tokens += int(keep.sum())
         if steps % t["log_every"] == 0 or steps == target:
-            append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
-                                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
-                                   "loss": float(loss.detach()), "fill": round(fill, 4)})
+            row = {"kind": "train", "phase": "chat", "step": step0 + steps,
+                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+                   "loss": float(loss.detach()), "fill": round(fill, 4)}
+            if known is not None and (share := known.share()) is not None:
+                row["decision_share"] = round(share, 5)
+            append_jsonl(metrics, row)
             if steps % (t["log_every"] * 10) == 0:
                 print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
     return steps, tokens
@@ -480,6 +506,9 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
           + (f", {n_questions:,} book question rows" if n_questions else ""), flush=True)
     for b in range(0, min(len(seqs), total), batch_size):
         batch = seqs[b:b + batch_size].long()
+        codes = None
+        if data.CODES is not None:               # a run's target codes ride in the ids' high bits
+            batch, codes = data.CODES.split(batch)
         labels = batch.masked_fill(batch < 0, -100)
         labels.masked_fill_(masks[b:b + batch_size] == 0, -100)
         targets = labels[:, 1:]
@@ -487,7 +516,10 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
             dialogue.count_batch(ledger, b, targets)
         if contrast_config:
             contrast.count(reserved, b, targets, contrast_stats)
-        yield batch.masked_fill(batch < 0, eos), targets, fill
+        if codes is None:
+            yield batch.masked_fill(batch < 0, eos), targets, fill
+        else:                                     # and the codes of the targets, for the targets' loss
+            yield batch.masked_fill(batch < 0, eos), targets, fill, codes[:, 1:]
     if contrast_config and reserved:
         raise ValueError("unread contrast rows")
     if dialogue_config:
@@ -573,12 +605,18 @@ def main() -> None:
     ap.add_argument("--save-minutes", type=float, default=0.0,
                     help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
     ap.add_argument("--cpu", action="store_true", help="train on the CPU even where there is a GPU")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="deterministic kernels, so a repeat gives the same weights "
+                         "(also [train] deterministic = true; training/README.md#deterministic-runs)")
     a = ap.parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
-    cuda = device.type == "cuda"
-
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.deterministic:
+        t["deterministic"] = True       # kept in run.json's config, like the rest of [train]
+    if t.get("deterministic"):
+        deterministic()
+    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
+    cuda = device.type == "cuda"
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
@@ -714,8 +752,11 @@ def main() -> None:
     types = {lang: data.types(lang, levels=levels.get(lang)) for lang in langs}
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
+    wants_targets = bool(generator_targets.config(cfg))
+    if wants_targets and not k_pool:
+        raise SystemExit("[targets] reads the marks drawn with a pool: give [data] pool (1 is the release)")
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool, levels=need_levels)
+        pool_meta = pool.ensure(langs, k_pool, levels=need_levels, marks=wants_targets)
         train_all = []
         for lang in langs:
             texts, kinds = pool.records(version, k_pool, lang)
@@ -729,7 +770,19 @@ def main() -> None:
             train_all += data.encode(tok, lang, "train", kinds, texts)
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
+    pretend_per = int(d.get("pretend_per") or 0)
+    if pretend_per:
+        # more one-word contrasts (training/README.md#more-contrast-records), read as pretend's are
+        from nsm.core import pretend
+        from nsm.core.realize import Language
+        for lang in langs:
+            texts = pretend.more_records(Language.load(lang), pretend_per)
+            train_all += data.encode(tok, lang, "train", {t.strip("\n"): "pretend" for t in texts}, texts)
     fit = data.fitting(train_all, m["context"])
+    run_targets = generator_targets.load(cfg, tok, pool.folder(version, k_pool), langs) if wants_targets else None
+    if run_targets is not None:
+        print(f"targets: {run_targets.prepare(fit, pool.folder(version, k_pool))}", flush=True)
+        data.CODES = run_targets
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
@@ -770,6 +823,8 @@ def main() -> None:
     train_recs = epoch_records(0)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
+    # pairs no training record states, told by the generator itself (training/README.md#the-composition-probe)
+    sets.update(composition.sets(tok, langs, m["context"]))
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
@@ -905,6 +960,7 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
+                    **({"targets": run_targets.meta()} if run_targets is not None else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
@@ -1104,6 +1160,8 @@ def main() -> None:
                        "tokens_per_second": round(n_window / (now - window["time"])),
                        "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0, 2),
                        "seconds": round(now - start, 1), "fill": round(fill, 4)}
+                if data.CODES is not None and (share := data.CODES.share()) is not None:
+                    row["decision_share"] = round(share, 5)     # Σ w on decision tokens ÷ Σ w
                 append_jsonl(metrics, row)
                 if step % (t["log_every"] * 10) == 0:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
@@ -1245,9 +1303,12 @@ def main() -> None:
     if skills_chat:
         summary["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean", "by_lang")} | {
             "accuracy": {k: v["accuracy"] for k, v in skills_chat["kinds"].items()}}
+    summary["composition"] = composition.report(model, sets, tok, eos, m["context"], chat_trained)
     write_json(out / "summary.json", summary)
     if plateau:                            # the steps it took, not the most it could
         info.update({"steps": step, "plateau": {**t["plateau"], **plateau.state()}})
+    if run_targets is not None:
+        info["dataset"]["targets"] = run_targets.meta()       # with the loss share the decisions carried
     info.update({"status": "done",
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
                  "seconds": round(seconds), "tokens": tokens,
@@ -1273,6 +1334,9 @@ def main() -> None:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
     transfer_bench.add_to_result(info["result"], summary)
+    if summary["composition"]:
+        info["result"]["composition"] = {layout: found["mean"] for layout, found in summary["composition"].items()
+                                         if "mean" in found}
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {

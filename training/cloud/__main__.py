@@ -64,6 +64,20 @@ def running_budgets() -> float:
     return left
 
 
+def registered(cfg: dict) -> tuple[bool, str]:
+    """Whether a launch may rent by its pre-registration (`prereg:` in the launch file,
+    experiments/README.md rule 15): none named, or one whose line 1 is the sha256 of
+    the rest; and what to say of it."""
+    if not cfg.get("prereg"):
+        return True, ""
+    path = common.REPO / cfg["prereg"]
+    if not path.is_file():
+        return False, f"prereg {cfg['prereg']}: no such file"
+    from experiments import prereg
+    ok, said = prereg.check(path)
+    return ok, said if ok else f"{said}: seal it again with its deviations noted, or fix the launch file"
+
+
 def credit_short(balance: float | None, budget: float, running: float) -> str:
     """Why a launch should not start, or "". When the credit runs out,
     vast.ai stops every machine at once: the runs on them start again
@@ -166,6 +180,11 @@ def main() -> None:
             clash = ids_taken(cfg["runs"])
             if clash:
                 raise SystemExit(clash)
+            ok, said = registered(cfg)
+            if not ok:
+                raise SystemExit(said)
+            if said:
+                print(f"pre-registered: {said}")
             v = vast()
             if not a.any_balance:
                 short = credit_short(v.balance(), cfg["budget"], running_budgets())

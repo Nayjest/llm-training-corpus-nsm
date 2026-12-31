@@ -181,6 +181,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `max_price` | dollars an hour per machine, at most. |
 | `budget` | dollars for the whole launch. When it is spent, results are taken home and the machines are destroyed. |
 | `max_hours` | each machine stops itself after this long, even if the launcher on your computer is gone. |
+| `prereg` | a pre-registration, sealed with `python -m experiments.prereg seal` ([experiments/README.md](../../experiments/README.md), rule 15). `up` rents nothing while its line 1 is not the sha256 of the rest. |
 | `offer` | what a host must have: `reliability`, `inet_down` (Mbit/s), `cpu_cores`, `cuda` (highest CUDA its driver runs), `verified`, and the `disk` to rent in GB. |
 | `exclude_countries` | countries whose hosts are never rented (`CN`: Docker Hub is too slow from there). |
 | `boot_minutes` | a machine that is not running the code by then is dropped, and another one is rented. Its host is skipped by every launch for a day (`checkpoints/_cloud/bad_hosts.json`). |
