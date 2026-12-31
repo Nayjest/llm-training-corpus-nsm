@@ -12,13 +12,17 @@ from .read import validate
 from .surface import Case, Surface, people
 from .world import Family
 
-DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+DEFAULT_DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+DOMAINS = (*DEFAULT_DOMAINS, "dependency")
 SPLITS = ("train", "valid", "probe")
 # Bare numbers of squares need the same plural form in all the resources.
 STEPS = (*range(5, 21), *range(25, 31), *range(35, 41), *range(45, 51))
 
 
 def draw(domain, rng):
+    if domain == "dependency":
+        from . import dependency
+        return dependency.draw(rng)
     if domain == "logic":
         from . import deduction
         return deduction.draw(rng)
@@ -163,6 +167,10 @@ class Batch:
             return
         first = self.cases[0]
         code = first.code
+        if first.domain == "dependency":
+            from . import dependency
+            yield from dependency.controls(self)
+            return
         for case in self.cases:
             if len(case.turns) != 1:
                 continue

@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 
 from nsm.core import kinds
-from nsm.core.contrast import DOMAINS, SPLITS, journal, stream
+from nsm.core.contrast import DEFAULT_DOMAINS, SPLITS, journal, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast.world import library
 from nsm.core.realize import Language
@@ -36,8 +36,8 @@ def inventory(code, seed):
             if any(p.axis == "branch" and p.changed for p in pairs):
                 groups["branch_answer_changed"].append(name)
     native = {"predict": "dominoes", "mind": "moved", "grid": "horizontal comparison",
-              "logic": "two chains of universal rules"}
-    related = "episode arithmetic clock people relation steps pretend sequence measure numbers game".split()
+              "logic": "two chains of universal rules", "relation": "first and last move (opt-in)"}
+    related = "episode arithmetic clock people steps pretend sequence measure numbers game".split()
     fixed = ("meaning vocabulary application known access spelling propername figure explain "
              "history geography science words hello about").split()
     groups["shared_solver"] = native
@@ -51,6 +51,8 @@ def inventory(code, seed):
 def structure(family):
     """Conservative second count. Ignore absolute offsets and relabelling of places."""
     domain, *args = family.key
+    if domain == "dependency":
+        return (domain, args[1] - args[0])
     if domain == "visit":
         return (args[1]-args[0], *(s.args[2] for trace in family.members.values() for s in trace.facts))
     if domain == "circuit":
@@ -130,7 +132,7 @@ def measure(batches, chats=None, pairs=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lang", default=",".join(CODES))
-    parser.add_argument("--domains", default=",".join((*DOMAINS, "journal")))
+    parser.add_argument("--domains", default=",".join((*DEFAULT_DOMAINS, "journal")))
     parser.add_argument("--split", choices=SPLITS, default="train")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--each", type=int, default=10)

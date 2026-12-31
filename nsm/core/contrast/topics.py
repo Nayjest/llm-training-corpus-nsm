@@ -17,11 +17,14 @@ ASK = {
     "earliest": "ask:first", "first_press": "ask:first", "light": "time_point",
     "cause": "ask:who", "effect": "cause", "without": "ask:would",
     "deduce": "ask:yesno", "seen": "ask:yesno", "begin": "ask:first", "finish": "ask:last",
+    "first_wins": "ask:yesno", "starter": "ask:first", "winner": "ask:who",
 }
 
 
 def story_ids(domain, trace, view):
     first = trace.facts[0]
+    if domain == "dependency":
+        return {"game", "rule", "win", "clock", "before", "after"}
     if domain == "journal":
         # The source scene has its own questions. Only its narrative is read.
         return concepts.world_ids(replace(trace.states[0], questions=[])) | {"read", "reader"}

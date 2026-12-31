@@ -1,0 +1,129 @@
+"""Source-dependent contrasts and their role reversals."""
+
+from collections import Counter
+from dataclasses import replace
+from itertools import islice
+import re
+import unittest
+
+from nsm.core import infer, relation
+from nsm.core.contrast import DEFAULT_DOMAINS, SPLITS, dependency, families, render, stream
+from nsm.core.contrast.read import solve, validate
+from nsm.core.contrast.surface import CODES
+from nsm.core.contrast.world import f
+
+
+class Roles(unittest.TestCase):
+    def test_inverse_preserves_order_but_swap_reverses_it(self):
+        def earlier(a, b, what):
+            facts = relation.known((relation.Fact(a, b, what),))
+            return infer.holds(facts, "before", 0, 1)
+
+        self.assertIs(earlier(0, 1, "before"), True)
+        self.assertIs(earlier(1, 0, "after"), True)
+        self.assertIs(earlier(1, 0, "before"), False)
+
+    def test_only_the_expected_conclusions_change(self):
+        # Same words, different roles. Reversing both restores the original fact.
+        for code in CODES:
+            batch = next(stream(code, "dependency", 17))
+            pairs = list(batch.pairs())
+            self.assertEqual(len(pairs), 36)
+            for p in pairs:
+                task = p.left.queries[0].kind
+                changes = {"source": {"first_wins", "winner"},
+                           "role": {"winner", "starter"}, "condition": {"winner", "starter"}}
+                self.assertEqual(p.changed, task in changes[p.axis])
+                self.assertEqual(p.left.turns[0][0], p.right.turns[0][0])
+                left, right = (c.story.split("\n") for c in (p.left, p.right))
+                self.assertEqual(left[0] == right[0], p.axis != "source")
+                self.assertEqual(left[1] == right[1], p.axis == "source")
+                if p.axis in ("source", "role"):
+                    def bag(lines):
+                        return Counter(re.findall(r"\d\d:\d\d|\w+", " ".join(lines)))
+
+                    self.assertEqual(bag(left), bag(right))
+                if p.axis == "condition":
+                    different = sum(a != b for a, b in zip(left[1].split(), right[1].split(), strict=True))
+                    self.assertEqual(different, 1)
+                edited = p.left.messages
+                edited[0] = p.right.messages[0]
+                if p.changed:
+                    with self.assertRaises(ValueError):
+                        validate(code, edited)
+                else:
+                    validate(code, edited)
+            controls = list(batch.controls())
+            self.assertEqual({p.axis for p in controls},
+                             {"names", "words", "mention", "timed", "object", "context", "wording"})
+            for p in controls:
+                self.assertFalse(p.changed)
+                self.assertNotEqual(p.left.messages, p.right.messages)
+                validate(code, p.right.messages)
+
+    def test_rebinding_changes_the_name_answer(self):
+        for code in CODES:
+            batch = next(stream(code, "dependency", 47, "probe"))
+            view = dependency.recast(batch.surface)
+            for c in batch.cases:
+                if c.queries != (f("winner"),):
+                    continue
+                trace = batch.family.members[c.member]
+                new = view.answer(c.queries[0], trace.answers[c.queries[0]])
+                self.assertNotEqual(new, c.turns[0][1])
+                self.assertEqual(solve(code, view.story(trace), c.turns[0][0]), new)
+
+    def test_independent_english_round(self):
+        # No world is passed to the reader. Both verbs and both directions matter.
+        header = "In this game, either the first move always wins or the last one always wins. "
+        trial = "This round, Helen puts down a coin earlier than Matthew."
+        question = "Who wins this round?"
+        source = header + "Last round, the move at 09:59 lost to the one at 10:00."
+        text = source + "\n" + trial
+        self.assertEqual(solve("en", text, question), "Matthew.")
+        self.assertEqual(solve("en", text.replace("lost to", "beat"), question), "Helen.")
+        self.assertEqual(solve("en", text.replace("earlier", "later"), question), "Helen.")
+        for bad in (trial, text.removeprefix(header), text.replace("09:59", "10:00"),
+                    text.replace("09:59", "25:00"), text.replace("earlier than", "beside"),
+                    text.replace("Helen", "Matthew"), text + "\n" + trial,
+                    source + "\nThis round, Helen plays at 18:02 and Matthew at 18:02."):
+            with self.assertRaises(ValueError):
+                solve("en", bad, question)
+
+    def test_ownership_and_default_recipe(self):
+        self.assertNotIn("dependency", DEFAULT_DOMAINS)
+        seen = set()
+        for split in SPLITS:
+            for family in islice(families("dependency", 29, split), 128):
+                _, x, y = family.key
+                self.assertLess(x, y)
+                self.assertNotIn((x, y), seen)
+                seen.add((x, y))
+                for verdict in dependency.VERDICTS:
+                    mirror = dependency.contest(y, x, verdict)
+                    self.assertEqual((mirror.id, mirror.split), (family.id, split))
+            for code in CODES:
+                batch = render(code, family, 33)
+                self.assertEqual({c.split for c in batch.cases}, {split})
+        with self.assertRaises(ValueError):
+            dependency.contest(60, 60, "beat")
+
+    def test_mixed_practice_keeps_the_same_supervision(self):
+        practice = dependency.practice("en", 21)
+        baseline = stream("en", "dependency", 21)
+        for expected in ("base", "words", "timed"):
+            form, cases = next(practice)
+            self.assertEqual(form, expected)
+            for old, new in zip(next(baseline).cases, cases, strict=True):
+                self.assertEqual(new.split, "train")
+                self.assertEqual(replace(new, story=old.story), old)
+                self.assertEqual(old.story == new.story, form == "base")
+
+    def test_the_reader_does_not_consult_the_trace(self):
+        batch = next(stream("en", "dependency", 8))
+        case = batch.cases[0]
+        forged = replace(case, member="unknown", key=(), queries=(), family="wrong")
+        validate("en", forged.messages)
+        wrong = replace(forged, turns=((case.turns[0][0], "?"),))
+        with self.assertRaises(ValueError):
+            validate("en", wrong.messages)

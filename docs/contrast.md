@@ -56,6 +56,10 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
+The [dependency experiment](../experiments/dependency/README.md) is opt-in.
+Use `--domains dependency` for the six-language stream. The ordinary
+training quotas and the CLI default still use the seven original domains.
+
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
 first turns, the expected answers, the concept cards and the level.
@@ -112,6 +116,7 @@ Changing the person in the question keeps the story byte-identical.
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
+| dependency (opt-in) | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
 
 The journal keeps the opening and consequences of the pack story. Its

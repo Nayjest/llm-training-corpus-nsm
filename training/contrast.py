@@ -8,7 +8,7 @@ import random
 
 import torch
 
-from nsm.core.contrast import DOMAINS, journal, stream
+from nsm.core.contrast import DEFAULT_DOMAINS as DOMAINS, journal, stream
 from nsm.core.contrast.surface import CODES
 from training import access, access_pool, common, data
 
