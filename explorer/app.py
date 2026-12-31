@@ -730,7 +730,7 @@ def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = ""
                                       for t in tags_of(r)}),
                 generated=kinds.RECORDS,
                 scenarios=scenarios, version=stats()["version"],
-                related=kind and any(kind in case["related"] for case in guide.cases(lang)),
+                related=kind and any(kind in case.get("related", []) for case in guide.cases(lang)),
                 rows=[(r, mark(r["text"], pattern), messages(r["text"], lang)) for r in shown])
 
 

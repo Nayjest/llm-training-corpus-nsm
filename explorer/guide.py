@@ -63,7 +63,7 @@ def inventory() -> dict:
 
 
 def benchmarks(lang: str, skill: str, kind: str) -> dict:
-    related = [r for r in cases(lang) if not kind or kind in r["related"]]
+    related = [r for r in cases(lang) if not kind or kind in r.get("related", [])]
     rows = [r for r in related if not skill or r["skill"] == skill]
     return dict(available=case_languages(), counts=Counter(r["skill"] for r in related),
                 inventory=inventory(), rows=rows, checks=sum(len(benchmark.checks(r)) for r in rows))
