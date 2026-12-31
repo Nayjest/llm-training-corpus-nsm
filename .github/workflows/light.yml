@@ -1,5 +1,6 @@
 # The light check, for a pull request that changes training/ or
-# experiments/: pyflakes, digit splitting and the book defaults.
+# experiments/: pyflakes, digit splitting, the book defaults and the
+# configs' folders and names (no new `qwen3-*.toml`).
 # The checks below use the standard library. Tests that need torch
 # run where they are written. ci.yml checks the rest of
 # the repository whenever a pull request changes anything outside these two
@@ -43,4 +44,4 @@ jobs:
       - run: pip install pyflakes
       - run: python -m pyflakes training experiments
       - run: python -m training.check_digits
-      - run: python -m unittest -v training.test_book_defaults
+      - run: python -m unittest -v training.test_book_defaults training.test_configs

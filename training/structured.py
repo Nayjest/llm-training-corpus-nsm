@@ -2,7 +2,7 @@
 (docs/proposals/formats.md §9.2).
 
     python -m training.structured                         # the groups of the three largest models
-    python -m training.structured qwen3-l-c-e10 d0.36.0   # groups whose name holds these words
+    python -m training.structured l-c-e10 d0.36.0   # groups whose name holds these words
 
 A structured record carries its tags in `records.yaml` (§2.1): its
 family (`structured:read`, `:transform`, `:convert`, `:repair`), its

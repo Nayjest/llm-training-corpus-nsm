@@ -23,7 +23,7 @@ ARMS = ("base", "rate", "sat")
 
 def recipe(size, arm):
     def read(stem):
-        path = common.HERE / f"configs/qwen3-{stem}.toml"
+        path = common.config_path(stem)
         return tomllib.loads(path.read_text(encoding="utf-8"))
 
     cfg = read("l-c-e10" if size == "4xs" else size + "-c-e10")

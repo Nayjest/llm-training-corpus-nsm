@@ -18,7 +18,7 @@ from training.value_gated import ValueGatedForCausalLM
 
 
 def recipe(size="4xs"):
-    path = common.HERE / "configs" / f"qwen3-{size}.toml"
+    path = common.HERE / "configs" / f"{size}.toml"
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 

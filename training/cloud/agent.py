@@ -11,7 +11,8 @@ one, goes on from the last saved step. A command run is its own
 command, run by bash in the code's folder, where `python` is the
 Python that has torch; it resumes only as far as the command itself
 skips what its results folder already holds. Only the standard library is
-used here, as the image has it; training itself needs the pip packages.
+used here (and training.common, which uses no more), as the image has it;
+training itself needs the pip packages.
 
 When all runs have ended, the agent waits `linger_minutes` for the
 launcher to take the results (it leaves /workspace/pulled), then stops
@@ -30,6 +31,8 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+from training.common import run_names            # the standard library alone, like this file
 
 WORK = Path("/workspace")
 CODE = WORK / "nsm"
@@ -207,7 +210,9 @@ def progress(run: dict, since: float | None = None) -> dict:
     if run.get("command"):
         return command_progress(run, since)
     root = RUNS / "_smoke" if run["smoke"] else RUNS
-    found = sorted(root.glob(f"*_{run['name']}_d*_s{run['seed']}/run.json"),
+    # training.train --resume goes on with a run begun under its config's old name (renamed.tsv)
+    found = sorted((p for name in run_names(run["name"], run["config"])
+                    for p in root.glob(f"*_{name}_d*_s{run['seed']}/run.json")),
                    key=lambda p: p.stat().st_mtime)
     if not found:
         return {}

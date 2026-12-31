@@ -715,7 +715,7 @@ class ChatRows(unittest.TestCase):
         self.assertTrue(torch.equal(rows, again))
 
 
-TINY = """name = "qwen3-skills-tiny"
+TINY = """name = "skills-tiny"
 
 [model]
 arch = "qwen3"
@@ -757,7 +757,7 @@ share = 0.2
 # the same, sized by records per skill: 10 epochs' worth, of which a smoke run reads a 50th of
 # one (5 records a skill), as a final phase, under the strict gate (its skill rows drawn as
 # training reaches them), their answers scrambled
-TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-records"').replace(
+TINY_RECORDS = TINY.replace('name = "skills-tiny"', 'name = "skills-tiny-records"').replace(
     "epochs = 1", "epochs = 10").replace("share = 0.2", 'records = 2500\nprofile = "late"\nphase_share = 0.8\n'
                                          'schedule = "gated"\nscramble = true')
 
@@ -765,7 +765,7 @@ TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-
 # the chat model's recipe in small: the layouts, the gate, both notations, the limits, and a
 # chat phase that reads skill rows too
 TINY_CHAT = TINY.replace('arch = "qwen3"', 'arch = "value_gated"').replace("layers = 1", "layers = 2").replace(
-    'name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-chat"').replace(
+    'name = "skills-tiny"', 'name = "skills-tiny-chat"').replace(
     "epochs = 1", "epochs = 10").replace(
     'vocab = 8192', 'vocab = 8192\nlayouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }').replace(
     "share = 0.2", 'records = 2500\nschedule = "gated"\nnotation = "both"\nlimits = true\n\n'
@@ -793,7 +793,7 @@ def smoke_run(test: unittest.TestCase, name: str, text: str):
 @unittest.skipUnless(os.environ.get("NSM_TRAIN_SMOKE"), "a whole run on the CPU: NSM_TRAIN_SMOKE=1")
 class Smoke(unittest.TestCase):
     def test_a_run_sized_by_records(self):
-        done, folder = smoke_run(self, "qwen3-skills-tiny-records", TINY_RECORDS)
+        done, folder = smoke_run(self, "skills-tiny-records", TINY_RECORDS)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
         self.assertEqual((skills["records"], skills["profile"], skills["schedule"], skills["scramble"]),
@@ -814,7 +814,7 @@ class Smoke(unittest.TestCase):
         print(done.stdout[-1500:])
 
     def test_a_chat_run_keeps_the_skills_in_its_chat_phase(self):
-        done, folder = smoke_run(self, "qwen3-skills-tiny-chat", TINY_CHAT)
+        done, folder = smoke_run(self, "skills-tiny-chat", TINY_CHAT)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
         self.assertEqual(info["config"]["model"]["arch"], "value_gated")
@@ -833,7 +833,7 @@ class Smoke(unittest.TestCase):
         print(done.stdout[-1500:])
 
     def test_a_tiny_run_on_the_cpu(self):
-        done, folder = smoke_run(self, "qwen3-skills-tiny", TINY)
+        done, folder = smoke_run(self, "skills-tiny", TINY)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
         self.assertEqual(info["result"]["skills"]["total"], len(skills["kinds"]))

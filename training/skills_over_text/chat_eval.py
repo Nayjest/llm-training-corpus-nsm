@@ -33,7 +33,7 @@ from training import data, evaluate, tokenizer
 from training.common import CHECKPOINTS, REPO, RUNS, read_json, write_json
 from training.train import skill_stream
 
-RECIPE = REPO / "training" / "configs" / "qwen3-s-c-r128k-e30-words-gated.toml"
+RECIPE = REPO / "training" / "configs" / "archive" / "skills-over-text" / "s-c-r128k-e30-words-gated.toml"
 
 
 def add(found: dict, key: str, row: list) -> None:

@@ -1,7 +1,7 @@
 """Read the bundled civilization_books training index and measure the current BPE.
 
-    python -m training.books training/configs/qwen3-s-books.toml
-    python -m training.books training/configs/qwen3-s-books.toml --passages training/external/passages.jsonl
+    python -m training.books training/configs/s-books.toml
+    python -m training.books training/configs/s-books.toml --passages training/external/passages.jsonl
 """
 
 from __future__ import annotations
@@ -404,7 +404,8 @@ def main():
     parser.add_argument("--draws", type=Path)
     parser.add_argument("--targets", type=int, default=480_000_000)
     a = parser.parse_args()
-    measured = measure(tomllib.loads(a.config.read_text(encoding="utf-8")), a.passages, a.draws, a.targets)
+    measured = measure(tomllib.loads(common.config_path(a.config).read_text(encoding="utf-8")), a.passages, a.draws,
+                       a.targets)
     if a.out:
         common.write_json(a.out, measured)
     print(json.dumps(measured, indent=2))

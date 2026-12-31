@@ -15,13 +15,13 @@ from unittest.mock import patch
 
 from training import common, train
 
-CONFIG = common.HERE / "configs/qwen3-4xs.toml"
+CONFIG = common.HERE / "configs/4xs.toml"
 FLAGS = ["--cpu", "--no-books", "--instruction-rate", "0", "--no-contrast"]
 
 
 def info(started: str = "2026-12-28T16:50:24", arch: str = "qwen3", status: str = "done",
          version: int | str | None = None, **config) -> dict:
-    """A run.json as training.train writes it, of `qwen3-4xs` with `arch`: of `version`, or
+    """A run.json as training.train writes it, of `4xs` with `arch`: of `version`, or
     of before decoder versions."""
     cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     cfg["model"]["arch"] = arch
@@ -29,7 +29,7 @@ def info(started: str = "2026-12-28T16:50:24", arch: str = "qwen3", status: str 
         cfg["model"]["arch_version"] = version
     cfg.update(config)
     return {"id": "x", "status": status, "started": started, "config": cfg,
-            "config_file": "training/configs/qwen3-4xs.toml"}
+            "config_file": "training/configs/4xs.toml"}
 
 
 class Names(unittest.TestCase):
@@ -122,8 +122,8 @@ class Trainer(unittest.TestCase):
               patch.object(train.torch, "load", side_effect=resuming)):
             train.main()
 
-    def run_id(self, tag: str = "", versioned: bool = True) -> str:
-        name = common.run_name({"name": "qwen3-4xs", "model": {"arch": "value_gated"}, "books": {"enabled": False},
+    def run_id(self, tag: str = "", versioned: bool = True, config: str = "4xs") -> str:
+        name = common.run_name({"name": config, "model": {"arch": "value_gated"}, "books": {"enabled": False},
                                 "chat": {"instruction_rate": 0}, **({"tag": tag} if tag else {})}, versioned=versioned)
         # as FLAGS make it
         return common.run_id(name, "test", 0)
@@ -140,7 +140,7 @@ class Trainer(unittest.TestCase):
                 said = str(caught.exception)
                 self.assertIn("holds a run (started 2026-12-28T16:50:24, qwen3", said)
                 self.assertIn("--tag <word>", said)
-                self.assertIn("_qwen3-4xs-vg3-<word>_dtest_s0", said)
+                self.assertIn("_4xs-vg3-<word>_dtest_s0", said)
                 self.assertEqual(json.loads((folder / "run.json").read_text(encoding="utf-8"))["started"],
                                  "2026-12-28T16:50:24")             # untouched
 
@@ -202,7 +202,7 @@ class Trainer(unittest.TestCase):
             common.write_json(Path(tmp) / "runs" / self.run_id(versioned=False) / "run.json", info())
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
-            self.assertTrue(self.run_id().endswith("_qwen3-4xs-vg3_dtest_s0"))
+            self.assertTrue(self.run_id().endswith("_4xs-vg3_dtest_s0"))
             self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
 
     def test_an_unversioned_qwen3_run_keeps_its_name(self):
@@ -213,8 +213,30 @@ class Trainer(unittest.TestCase):
                     RuntimeError, f"resuming {folder.name}$"):
                 self.main(tmp, "--resume")
             self.assertEqual((cfg["model"]["arch"], cfg["model"]["arch_version"]), ("qwen3", 1))
-            self.assertEqual(cfg["name"], "qwen3-4xs")
+            self.assertEqual(cfg["name"], "4xs")
             self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())
+
+    def test_a_run_begun_under_its_configs_old_name_is_resumed(self):
+        """4xs was qwen3-4xs until 2026-12-31 (training/configs/renamed.tsv): --resume goes on with a
+        run begun under the old name, versioned or from before decoder versions, and keeps the name."""
+        for versioned, arch, version in ((True, "value_gated", 2), (False, "qwen3", None)):
+            old = self.run_id(versioned=versioned, config="qwen3-4xs")
+            with self.subTest(run=old), tempfile.TemporaryDirectory() as tmp:
+                name = old.split("_")[1]
+                folder = self.unfinished(tmp, old, arch=arch, version=version, name=name)
+                cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+                with patch.object(train.tomllib, "loads", return_value=cfg), self.assertRaisesRegex(
+                        RuntimeError, f"resuming {folder.name}$"):
+                    self.main(tmp, "--resume")
+                self.assertEqual(cfg["name"], name)
+                self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())
+
+    def test_an_old_config_path_trains_the_config_under_its_new_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, "past the folders"):
+                self.main(tmp, config=common.HERE / "configs/qwen3-4xs.toml")
+            self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
+            self.assertTrue(self.run_id().endswith("_4xs-vg2_dtest_s0"))
 
     def test_unversioned_value_gated_cannot_resume_as_geglu(self):
         with tempfile.TemporaryDirectory() as tmp:

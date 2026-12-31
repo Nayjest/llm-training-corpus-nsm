@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class Languages(unittest.TestCase):
     def test_every_recipe_trains_every_language(self) -> None:
         held = sorted(json.loads((ROOT / "datasets" / "stats.json").read_text("utf-8"))["languages"])
-        configs = sorted((ROOT / "training" / "configs").glob("*.toml"))
+        configs = sorted((ROOT / "training" / "configs").rglob("*.toml"))
         self.assertTrue(configs)
         for path in configs:
             cfg = tomllib.loads(path.read_text("utf-8"))
