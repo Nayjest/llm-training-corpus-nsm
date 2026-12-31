@@ -10,11 +10,105 @@ from nsm.contrast import selected
 from nsm.core import infer, relation
 from nsm.core.contrast import DOMAINS, SPLITS, dependency, families, render, stream
 from nsm.core.contrast.read import solve, validate
-from nsm.core.contrast.surface import CODES, words
+from nsm.core.contrast.surface import CODES, Surface, words
 from nsm.core.contrast.world import f
 
 
 class Roles(unittest.TestCase):
+    def test_past_tense_agrees_with_the_second_player(self):
+        trace = dependency.contest(600, 601, "beat").members["001"]
+        for code, verbs in (("uk", ("зробив", "зробила")), ("pl", ("wykonał", "wykonała"))):
+            for i in range(2):
+                view = Surface(code, 1, cast=(1-i, i), order="AB")
+                story = dependency.story(view, trace, variant="split")
+                self.assertIn(f" {verbs[i]} {view.person('B')['name']}.", story)
+                question = view.question(f("starter"))
+                self.assertEqual(solve(code, story, question), view.person("B")["name"] + ".")
+                with self.assertRaises(ValueError):
+                    solve(code, story.replace(verbs[i] + " ", verbs[1-i] + " "), question)
+
+    def test_fronted_elision_and_round_wording(self):
+        family = dependency.contest(600, 601, "beat")
+        before, after = (family.members[k] for k in ("000", "001"))
+        view = Surface("fr", 1, cast=(11, 0), order="AB")
+        for trace, start, answer in ((before, "Après qu’Isabelle", "Isabelle."),
+                                     (after, "Avant qu’Isabelle", "Pierre.")):
+            story = dependency.story(view, trace, variant="front")
+            self.assertIn(start, story)
+            self.assertNotIn("'", story)
+            for version in (story, story.replace("qu’", "qu'")):
+                self.assertEqual(solve("fr", version, view.question(f("starter"))), answer)
+        view = Surface("es", 1, cast=(3, 0), order="AB")
+        self.assertIn("Después de que Ana haga", dependency.story(view, before, variant="front"))
+        self.assertIn("Antes jugó Juan.", dependency.story(view, after, variant="split"))
+        view = Surface("uk", 1, cast=(17, 15), order="AB")
+        for trace in (before, after):
+            self.assertIn("Катерина та Ірина", dependency.story(view, trace, variant="closing"))
+
+    def test_default_forms_preserve_gold_and_split(self):
+        for code in CODES:
+            for split in SPLITS:
+                forms = ("base", "front", "split", "ordinal")
+                if split == "probe":
+                    forms += ("closing",)
+                batches = islice(stream(code, "dependency", 7, split), len(forms))
+                for form, batch in zip(forms, batches, strict=True):
+                    self.assertEqual(batch.surface.form, form)
+                    original = render(code, batch.family, 7)
+                    self.assertEqual(len(batch.cases), 32)
+                    for old, new in zip(original.cases, batch.cases, strict=True):
+                        self.assertEqual(replace(new, story=old.story, story_ids=old.story_ids), old)
+                        self.assertEqual(new.story == old.story, form == "base")
+                        self.assertEqual(old.story.splitlines()[0], new.story.splitlines()[0])
+                        if form != "base":
+                            self.assertEqual(new.story_ids, old.story_ids - {"coin", "card"})
+                        validate(code, new.messages)
+                    # Check all single-answer edges, including each polarity of the held-out construction.
+                    for pair in batch.pairs():
+                        task = pair.left.queries[0].kind
+                        changes = task == "winner" or (task == "first_wins") == (pair.axis == "source")
+                        self.assertEqual(pair.changed, changes)
+                    if split != "probe":
+                        with self.assertRaises(ValueError):
+                            render(code, batch.family, 7, form="closing")
+
+    def test_probe_repeats_the_same_name_for_opposite_answers(self):
+        for code in CODES:
+            for split in SPLITS:
+                batch = next(stream(code, "dependency", 7, split))
+                pairs = [p for p in selected(batch) if p["axis"] == "closing"]
+                if split != "probe":
+                    self.assertFalse(pairs)
+                    continue
+                self.assertEqual(sorted(p["changed"] for p in pairs), [False, True])
+                changed, = [p for p in pairs if p["changed"]]
+                left, right = (changed[k]["messages"] for k in ("left", "right"))
+                self.assertNotEqual(left[-1], right[-1])
+                lhs, rhs = (x[0]["content"].splitlines() for x in (left, right))
+                self.assertEqual(lhs[::2], rhs[::2])
+                prefix, ending = lhs[1].split(". ")
+                prefix2, beginning = rhs[1].split(". ")
+                self.assertEqual(prefix, prefix2)
+                self.assertEqual(ending.split()[0], beginning.split()[0])
+                # The repeated name is a backreference, not a third free slot.
+                other = batch.surface.person("C")["name"]
+                forged = prefix + ". " + other + " " + ending.split(" ", 1)[1]
+                with self.assertRaises(ValueError):
+                    solve(code, lhs[0]+"\n"+forged, lhs[2])
+
+    def test_clock_evidence_combines_with_both_orders(self):
+        source = ("In this game, either the first move always wins or the last one always wins. "
+                  "Last round, the move at 09:59 beat the one at 10:00.\n")
+        for event, expected in (
+                ("After Helen makes a move, Matthew makes a move.", "Helen."),
+                ("Before Helen makes a move, Matthew makes a move.", "Matthew."),
+                ("Helen makes a move. Earlier, Matthew made a move.", "Matthew."),
+                ("Helen makes the first move and Matthew makes the last move.", "Helen."),
+                ("Helen and Matthew play this round. Matthew opens the round with a move.", "Matthew.")):
+            self.assertEqual(solve("en", source+event, "Who wins this round?"), expected)
+            self.assertNotEqual(solve("en", source.replace("beat", "lost to")+event, "Who wins this round?"),
+                                expected)
+
     def test_inverse_preserves_order_but_swap_reverses_it(self):
         def earlier(a, b, what):
             facts = relation.known((relation.Fact(a, b, what),))
@@ -141,7 +235,7 @@ class Roles(unittest.TestCase):
 
     def test_mixed_practice_keeps_the_same_supervision(self):
         practice = dependency.practice("en", 21)
-        baseline = stream("en", "dependency", 21)
+        baseline = stream("en", "dependency", 21, forms=("base",))
         for expected in ("base", "words", "timed"):
             form, cases = next(practice)
             self.assertEqual(form, expected)

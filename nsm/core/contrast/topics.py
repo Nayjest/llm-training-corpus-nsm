@@ -27,7 +27,7 @@ def story_ids(domain, trace, view, *, variant="base"):
         from .dependency import play
         ids = {"game", "rule", "win", "clock", "before", "after"}
         action = play(view, variant)
-        if action != "play_times":
+        if action and action != "play_times":
             ids.add(action.removeprefix("play_"))
         return ids
     if domain == "journal":

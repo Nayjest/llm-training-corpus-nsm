@@ -61,7 +61,21 @@ The CLI and standard training use eight domains plus journal. Use
 The player names change in the `names` pair and the answer must name
 the new winner. Rewording, changing the object and restating the
 event with clock times preserve the answer. Concept cards follow the
-object in each version. The time-only version names no object.
+object in each version. Generic moves and clock times name no object.
+
+The dependency stream rotates one construction per complete family.
+Each standard language draw requests 16 families of the original card
+or coin comparison, 16 with a fronted clause, 16 with two sentences and
+16 with the players' ranks stated. See `form_base`, `form_front`,
+`form_split` and `form_ordinal` under the language's dependency cell in
+the export audit and the trainer's `dataset.contrast.cells`. The latter
+counts actual deliveries after packing. Existing checkpoints preserve
+the form schedule they began with.
+
+Only probe adds the opening or closing move. Its two matched versions
+mention the players in the same order and repeat the same name.
+Switching from opening to closing reverses the correct winner.
+Export probe pairs to inspect this test alongside the original controls.
 
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
