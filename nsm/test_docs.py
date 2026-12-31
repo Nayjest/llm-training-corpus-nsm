@@ -40,7 +40,9 @@ DOCS = [ROOT / "README.md", ROOT / "datasets" / "README.md",
 # release while one is pending (NSM_RELEASE_PENDING=1)
 LANGS = tuple(c for c in Language.available()
               if (ROOT / "datasets" / c).is_dir() or not os.environ.get("NSM_RELEASE_PENDING") == "1")
-BLOCK = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
+# a fenced block ends at a line of its own fence: a four-backtick example
+# holds a record whose answer is a three-backtick block whole
+BLOCK = re.compile(r"^(`{3,})(\w*)\n(.*?)^\1$", re.S | re.M)
 CUT = re.compile(r"^\s*(?:\.\.\.|…)\s*$", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 # the change's datasets come in a pull request of their own, after it
@@ -52,7 +54,7 @@ def flat(text: str) -> str:
 
 
 def blocks(path: Path, kind: str) -> list[str]:
-    return [body for tag, body in BLOCK.findall(path.read_text("utf-8")) if tag == kind]
+    return [body for _, tag, body in BLOCK.findall(path.read_text("utf-8")) if tag == kind]
 
 
 def anchor(heading: str) -> str:
@@ -65,6 +67,16 @@ def anchor(heading: str) -> str:
 def anchors(path: Path) -> set[str]:
     text = BLOCK.sub("", path.read_text("utf-8"))
     return {anchor(h) for h in re.findall(r"^#+ (.+)$", text, re.M)}
+
+
+class Blocks(unittest.TestCase):
+    def test_a_longer_fence_holds_an_inner_one(self) -> None:
+        doc = ("Text.\n\n````text\n> Write it as CSV.\n< ```csv\nname,age\nKate,34\n```\n````\n\n"
+               "```bash\npython -m nsm\n```\n")
+        self.assertEqual(BLOCK.findall(doc), [
+            ("````", "text", "> Write it as CSV.\n< ```csv\nname,age\nKate,34\n```\n"),
+            ("```", "bash", "python -m nsm\n")])
+        self.assertEqual(BLOCK.sub("", doc), "Text.\n\n\n\n\n")
 
 
 class Examples(unittest.TestCase):

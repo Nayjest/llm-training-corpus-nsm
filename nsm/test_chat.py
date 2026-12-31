@@ -22,7 +22,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from nsm.chat import corpus_of, export, messages_of, messages_of_prompt, prompt_of, system_lines_for
+from nsm.chat import (answer_spans, corpus_of, export, messages_of, messages_of_prompt, prompt_of, reply_of,
+                      system_lines_for)
 from nsm.core import yamlio
 from nsm.core.realize import Language
 
@@ -35,6 +36,8 @@ LANGS = tuple(c for c in Language.available()
 PQ = "Kate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n< Because she gave it."
 QP = "> Who left the cup at home?\nKate left the cup at home and went away.\n< Kate."
 QQ = "> The word «find» means to know where something is.\n> Say something with «find».\n< I found the key."
+BLOCK = ("File people.csv:\nname,age\nKate,34\n> Write it as JSON.\n< ```json\n"
+         '[{"name": "Kate", "age": 34}]\n```\n> How old is Kate?\n< 34.')
 
 
 class Split(unittest.TestCase):
@@ -110,6 +113,60 @@ class Render(unittest.TestCase):
                        {"role": "user", "content": "Who?"}])
 
 
+class Blocks(unittest.TestCase):
+    """An answer of several lines: a fenced block from its `< ` line
+    through its closing fence, one assistant turn, fence and all."""
+
+    def test_a_block_is_one_answer(self) -> None:
+        self.assertEqual(messages_of(BLOCK), [
+            {"role": "user", "content": "File people.csv:\nname,age\nKate,34\nWrite it as JSON."},
+            {"role": "assistant", "content": '```json\n[{"name": "Kate", "age": 34}]\n```'},
+            {"role": "user", "content": "How old is Kate?"},
+            {"role": "assistant", "content": "34."}])
+        self.assertEqual(answer_spans(BLOCK.split("\n")), [(4, 7), (8, 9)])
+
+    def test_a_block_comes_back_exactly(self) -> None:
+        self.assertEqual(corpus_of(messages_of(BLOCK)), BLOCK)
+        prompt = prompt_of(messages_of(BLOCK)[:3])
+        self.assertTrue(prompt.endswith("```\n> How old is Kate?\n<"))
+        self.assertEqual(messages_of_prompt(prompt), messages_of(BLOCK)[:3])
+
+    def test_a_fence_in_the_question_is_text(self) -> None:
+        text = "> Sort the keys.\n```json\n{\"b\": 1, \"a\": 2}\n```\n< ```json\n{\"a\": 2, \"b\": 1}\n```"
+        messages = messages_of(text)
+        self.assertEqual([m["role"] for m in messages], ["user", "assistant"])
+        self.assertTrue(messages[0]["content"].endswith("```"))
+        self.assertEqual(messages_of(corpus_of(messages)), messages)
+
+    def test_inline_backticks_are_one_line(self) -> None:
+        self.assertEqual(messages_of("> Which key?\n< ```a``` and then\nmore text")[1],
+                         {"role": "assistant", "content": "```a``` and then"})
+
+    def test_bad_blocks(self) -> None:
+        with self.assertRaises(ValueError):              # never closed
+            messages_of("> Write it as CSV.\n< ```csv\nname,age")
+        with self.assertRaises(ValueError):              # a turn inside the block
+            messages_of("> Write it as CSV.\n< ```csv\n> name,age\n```")
+        with self.assertRaises(ValueError):              # several lines and no fence
+            corpus_of([{"role": "user", "content": "Who?"}, {"role": "assistant", "content": "Tom\nand Kate."}])
+        with self.assertRaises(ValueError):              # a fence not closed
+            corpus_of([{"role": "user", "content": "CSV?"}, {"role": "assistant", "content": "```csv\na,b"}])
+        with self.assertRaises(ValueError):              # a fence alone
+            corpus_of([{"role": "user", "content": "CSV?"}, {"role": "assistant", "content": "```"}])
+        with self.assertRaises(ValueError):              # closed before its end
+            corpus_of([{"role": "user", "content": "CSV?"},
+                       {"role": "assistant", "content": "```\na\n```\nb\n```"}])
+        with self.assertRaises(ValueError):              # a line inside looks like a turn
+            corpus_of([{"role": "user", "content": "CSV?"}, {"role": "assistant", "content": "```\n< a\n```"}])
+
+    def test_a_reply_is_cut_where_its_answer_ends(self) -> None:
+        self.assertEqual(reply_of("Tom.\n> Why?\n< Because."), "Tom.")
+        self.assertEqual(reply_of("```csv\nname,age\nKate,34\n```\n> Why?"), "```csv\nname,age\nKate,34\n```")
+        self.assertEqual(reply_of("```csv\nname,age\nKate,3"), "```csv\nname,age\nKate,3")    # not closed: all
+        self.assertEqual(reply_of("```a``` is it\nnext"), "```a``` is it")
+        self.assertEqual(reply_of(" ```\n42\n```\n> Why?"), " ```\n42\n```")         # after "<"
+
+
 class Records(unittest.TestCase):
     def test_every_released_record(self) -> None:
         for lang in LANGS:
@@ -123,7 +180,9 @@ class Records(unittest.TestCase):
                         if messages is None:
                             self.assertNotIn("< ", record)
                             continue
-                        answers = [l[2:] for l in record.split("\n") if l.startswith("< ")]
+                        lines = record.split("\n")
+                        answers = ["\n".join([lines[a][2:], *lines[a + 1:b]])
+                                   for a, b in answer_spans(lines)]
                         self.assertEqual([m["content"] for m in messages if m["role"] == "assistant"],
                                          answers)
                         self.assertEqual(messages_of(corpus_of(messages)), messages)

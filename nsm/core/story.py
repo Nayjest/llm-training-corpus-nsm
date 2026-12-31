@@ -44,6 +44,9 @@ BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
 # such questions the text does answer, so «Невідомо» stays the rarer answer
 UNKNOWN_COLOR = 0.03
+# the share of stories whose need of the body was met that ask about it
+# at the end: about as many as end with the need still there (`nsm.guess`)
+SETTLED = 0.6
 TOO = "_too"                    # «теж хотіла»: a line that echoes another, said after it
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
 # "how does X feel" after a happy ending: there are more of them than sad
@@ -566,8 +569,12 @@ def question_candidates(library: Library, scenario: Scenario, scene: Scene, worl
                       + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     # a story with nothing else to ask, a routine of one person told with
     # one time word («Увечері Оля повечеряла…»), asks what happened next
-    return found or _next(
-        scene, [p for p in scene.props if p.action], None, every=True)
+    if found:
+        return found
+    following = _next(scene, [p for p in scene.props if p.action], None, every=True)
+    # A single action has no successor. Keep the question about a met
+    # need when dropping it would leave the story without an answer.
+    return following or _body(scene, world, required=True)
 
 
 def _branch(scenario: Scenario, library: Library, scene: Scene,
@@ -637,18 +644,24 @@ def _play(scenario: Scenario, library: Library, world: World,
     # common participant, if any, is in the same role in both («мала три
     # груші» and «мав п'ять груш»): «у коробці був м'яч» needs the box's
     # line first
+    def who(line: dict) -> str:
+        return next((k for k in line.get("args", {}).values() if k in scenario.people), "")
     if (not scenario.goal and len(head) > 1 and _parallel(head[0], head[1])
             and rng.random() < 0.5):
         head = [head[1], head[0], *head[2:]]
+    elif not scenario.goal:
+        head = _lead(head, who, rng, world.facts)
+    # the line that names the first person, after a line about no one
+    lead = None if scenario.goal else next(
+        (l for l in head if l.get("args") and ("when" not in l or tuple(l["when"]) in world.facts)),
+        None)
     intro = head[:1] + [l for l in head[1:]
-                        if l["pred"] in ("be_at", "be_free", "be_high", "have_pet")
+                        if l is lead or l["pred"] in ("be_at", "be_free", "be_high", "have_pet")
                         or not l.get("args")]
     free = rng.sample([l for l in head if l not in intro], len(head) - len(intro))
     # lines about one person stand together, starting with whoever the
     # intro ended on, so the realizer can join them: «Іван мав яблуко й
     # не був добрим» instead of alternating people line by line
-    def who(line: dict) -> str:
-        return next((k for k in line.get("args", {}).values() if k in scenario.people), "")
     order = list(dict.fromkeys([who(l) for l in intro[-1:]] + [who(l) for l in free]))
     # a goal's plot is not written down, so its opening cannot be either:
     # person by person in `people` order, the one the plot follows last,
@@ -737,6 +750,27 @@ def _play(scenario: Scenario, library: Library, world: World,
     scene.props += held
 
 
+def _lead(head: list[dict], who, rng: random.Random, facts: set[tuple]) -> list[dict]:
+    """The opening led by any of the people it names, drawn alike: «Петро
+    був неподалік. В Олі був м'яч. Оля сховала його…» as often as Оля
+    first, so who comes first in the text says nothing of who hides,
+    gives or asks (`nsm.guess`). A line about no one — the season —
+    stays in front; the person's first line comes right after it, the
+    rest of the opening in its order. Only a line the story says counts:
+    «Петро був далеко» is not said when he is near."""
+    said = [line for line in head if "when" not in line or tuple(line["when"]) in facts]
+    people = list(dict.fromkeys(w for line in said if (w := who(line))))
+    if len(people) < 2:
+        return head
+    first = rng.choice(people)
+    at = next(i for i, line in enumerate(head) if line in said and line.get("args"))
+    if who(head[at]) == first:
+        return head
+    line = next(l for l in said if who(l) == first)
+    rest = [l for l in head if l is not line]
+    return rest[:at] + [line] + rest[at:]
+
+
 def _parallel(one: dict, two: dict) -> bool:
     """Two opening lines told alike of different people: one predicate,
     no condition, a participant they share in the same role, and some
@@ -806,6 +840,27 @@ def declared(props: list[Prop], prop: Prop) -> Prop | None:
     if about:
         return about[0]
     return None if prop.because in laws().traits or not found else found[0]
+
+
+def _body(scene: Scene, world: World, *, required: bool = False) -> list[Question]:
+    """Ask about one need the text mentioned, as it stands at the end.
+
+    The scene's own draw picks the same need and wording on a fallback.
+    """
+    needs = {(fact, *(e.key for e in p.args.values())): p
+             for p in scene.props for fact in laws().said.get(p.pred, ())}
+    if not needs:
+        return []
+    draw = _draw(scene, "body")
+    held, prop = draw.choice(sorted(needs.items()))
+    holds, fact = held in world.facts, held[0]
+    pred = draw.choice(laws().body[fact])
+    # Most stories end with the need met. Asking about every such ending
+    # would make «ні» too good a guess for «Чи хоче Оля їсти?».
+    if not holds and not required and draw.random() >= SETTLED:
+        return []
+    return [Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
+                     yes=holds == (pred == laws().body[fact][0]))]
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -921,20 +976,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                                   yes=knows if pred == "know_where" else not knows))
             break
 
-    # "is she still thirsty" — a need of the body the text said, asked
-    # now, at the end of the story, from the world: what was done takes
-    # it away whether the text says so or not. One need, as the text put
-    # it or the other way round, by the scene's own draw, so that «так»
-    # is no better a guess than «ні»: «Чи правда, що Оля хоче пити? — Ні.»
-    needs = {(fact, *(e.key for e in p.args.values())): p
-             for p in scene.props for fact in laws().said.get(p.pred, ())}
-    if needs:
-        draw = _draw(scene, "body")
-        held, prop = draw.choice(sorted(needs.items()))
-        holds, fact = held in world.facts, held[0]
-        pred = draw.choice(laws().body[fact])
-        asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
-                              yes=holds == (pred == laws().body[fact][0])))
+    asked += _body(scene, world)
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,
