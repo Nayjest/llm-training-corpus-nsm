@@ -184,7 +184,7 @@ on us:
    <run> --chat`, v6.0.0, 2,098 checks), with its seed noise measured
    (§5).
 2. **Companion: valid answers** at the end of the main phase (seeds'
-   sd 0.1–0.4) and their answer bits. Cheap, logged at every evaluation,
+   sd 0.1–0.5) and their answer bits. Cheap, logged at every evaluation,
    but they flatten near 88% where the bench does not (E2, E3).
 3. **Release check: the shared records**, the valid records whose text
    is the same in the two releases compared (E6), exact answers by type.
@@ -267,9 +267,9 @@ release's.
 
 ### 4.6 A new release
 
-1. Every release is trained at L with the reference recipe, at two seeds
-   at least, as releases are now. If none is, the check trains them: about
-   $0.72.
+1. Train each release at L with the reference recipe, at two seeds at
+   least, as most December releases were. Where no such runs exist, the
+   check trains them: about $0.72.
 2. `python -m training.scaling fixed <last release's runs> <new runs>`
    scores both on the valid records whose text they share, by type and
    language. The bench is compared at the same bench version.
@@ -289,11 +289,12 @@ two S runs on 0.21.0 against the 0.18.0 seeds.
 
 ### 4.7 A new decoder or size
 
-Train it at S at 10 and 20 epochs, two seeds each, and compare it with
-the current decoder at the same points. Take it if it wins at
-both; check M or L only if the two curves cross or the gain is within the
-seeds' spread at S. A new size is placed by the extrapolation of §4.3 and
-trained only when it would change the choice.
+Screen it at S at 10 and 20 epochs, two seeds each, against the current
+decoder at the same points. A candidate that loses at S is dropped. One
+that wins is confirmed at L at 10 epochs, two seeds, before it becomes the
+default: results at S have reversed at L four times (F45, F49, F51,
+F52). A new size is placed by the extrapolation of §4.3 and trained only
+when it would change the choice.
 
 ## 5. The runs that decide it
 
