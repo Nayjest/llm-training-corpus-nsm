@@ -303,9 +303,12 @@ def row_of(fmt: str, lines: list[str], line: int) -> int:
 
 # --- drawing --------------------------------------------------------------------
 
-def _draw(i: int) -> Repair | None:
-    rng = random.Random(f"structured:repair:{i}")
-    held = GROUPS[(i // HELD_EVERY) % len(GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+def _draw(i: int, seed: int | None = None) -> Repair | None:
+    """The `i`th draw: the release's, or, with a `seed`, a fresh one
+    for training, which shows no hold-out (`structured.fresh`)."""
+    where = f"structured:repair:{i}" if seed is None else f"structured:repair:s{seed}:{i}"
+    rng = random.Random(where)
+    held = "" if seed is not None or i % HELD_EVERY != HELD_EVERY - 1 else GROUPS[(i // HELD_EVERY) % len(GROUPS)]
     # valid data and each mistake in each of its formats come in turn
     valid = i % 2 == 0
     fmt, mistake = (list(MISTAKES)[i // 2 % len(MISTAKES)], "") if valid else BROKEN[i // 2 % len(BROKEN)]
@@ -359,7 +362,7 @@ def _draw(i: int) -> Repair | None:
     english = fmt in ("csv", "tsv") and rng.random() < world.DATA["english_headers"]
     return Repair(table, fmt, style, english, rng.randrange(-4, 8), rng.randrange(3), rng.random() < 0.3,
                   mistake, rng.randrange(1 << 16), plan, way, rng.random() < 0.5, rng.randrange(1 << 16),
-                  f"structured:repair:{i}", held)
+                  where, held)
 
 
 def made() -> list[Repair]:

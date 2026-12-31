@@ -15,6 +15,7 @@ the formats.
 
 from __future__ import annotations
 
+from nsm.core.structured import world
 from nsm.core.structured.world import FORMATS, SCHEMAS, WORDS
 
 # the parts of a language's structured.yaml, and what each must name
@@ -86,10 +87,14 @@ def problems(lang) -> list[str]:
     return found
 
 
-def iter_records(lang):
-    """Each record and its text, family by family in a fixed order; a
-    text said twice once only. None where the language has no
-    structured.yaml."""
+def iter_records(lang, seed: int | None = None):
+    """Each record and its text. Without a `seed`, the release's: family
+    by family in a fixed order, a text said twice once only, none where
+    the language has no structured.yaml. With a `seed`, a stream that does
+    not end (`fresh`)."""
+    if seed is not None:
+        yield from fresh(lang, seed)
+        return
     from nsm.core.structured import convert, read, repair, transform
     if not lang.structured:
         return
@@ -100,6 +105,60 @@ def iter_records(lang):
             if text and text not in seen:
                 seen.add(text)
                 yield r, text
+
+
+def fresh(lang, seed: int, start: int = 0):
+    """Records for training, drawn anew from `seed` and never ending: the
+    families in the shares of the release (§8: read 1,000, transform 800,
+    convert 800, repair 400), each family's draws numbered from `start`
+    on. None shows a hold-out of schemas.yaml (`holds_out`): a draw with a
+    seed asks for none, and one that shows one all the same is dropped.
+    A text comes once. Two seeds draw different records, and the
+    release's records come from neither."""
+    from nsm.core.structured import convert, read, repair, transform
+    if not lang.structured:
+        return
+    families = (read, transform, convert, repair)
+    weights = [f.RECORDS for f in families]
+    credit = [0] * len(families)
+    at = [start] * len(families)
+    seen: set[str] = set()
+    while True:
+        # smooth weighted round robin: each family in turn by its share
+        credit = [c + w for c, w in zip(credit, weights)]
+        k = max(range(len(families)), key=credit.__getitem__)
+        credit[k] -= sum(weights)
+        family = families[k]
+        while True:
+            r = family._draw(at[k], seed)
+            at[k] += 1
+            if r is None or holds_out(r):
+                continue
+            text = family.render(lang, r)
+            if text and text not in seen:
+                seen.add(text)
+                yield r, text
+                break
+
+
+def holds_out(r) -> bool:
+    """Whether a record shows what probe holds out (§7), read off its key
+    (its schema, names, size, conversion pair and task–format cells), not
+    off the `held` group it was drawn for: a held schema, the held-out
+    names, more rows or columns than train has, a held pair, a held cell."""
+    from nsm.core.structured import convert, read, repair, transform
+    t = r.table
+    if r.held or SCHEMAS[t.schema].held or t.held_names:
+        return True
+    if len(t.rows) >= world.PROBE_ROWS[0] or len(t.columns) >= world.PROBE_COLUMNS:
+        return True
+    if isinstance(r, convert.Convert):
+        return (r.source, r.target) in convert.PAIRS
+    if isinstance(r, transform.Transform):
+        return any((transform.KIND.get(op.op), r.fmt) in transform.CELLS for op in r.ops)
+    if isinstance(r, repair.Repair):
+        return (r.mistake, r.fmt) in repair.CELLS
+    return any((a.kind, r.fmt) in read.CELLS for a in r.asks)
 
 
 def made() -> tuple:

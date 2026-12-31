@@ -360,9 +360,12 @@ def facts_line(lang, sheet: Sheet, key: str, cells: list[Cell]) -> str | None:
 
 # --- drawing ------------------------------------------------------------------
 
-def _draw(i: int) -> Transform | None:
-    rng = random.Random(f"structured:transform:{i}")
-    held = R.GROUPS[(i // HELD_EVERY) % len(R.GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+def _draw(i: int, seed: int | None = None) -> Transform | None:
+    """The `i`th draw: the release's, or, with a `seed`, a fresh one
+    for training, which shows no hold-out (`structured.fresh`)."""
+    where = f"structured:transform:{i}" if seed is None else f"structured:transform:s{seed}:{i}"
+    rng = random.Random(where)
+    held = "" if seed is not None or i % HELD_EVERY != HELD_EVERY - 1 else R.GROUPS[(i // HELD_EVERY) % len(R.GROUPS)]
     fmt = list(FORMATS)[i % len(FORMATS)]
     schemas = [s for s in SCHEMAS.values() if s.held == (held == "schema")]
     schema = rng.choice(schemas)
@@ -394,10 +397,12 @@ def _draw(i: int) -> Transform | None:
         if key not in table.columns or table.columns.index(key) == 0:
             return None
         order = [c for c in order if table.columns[c] != key]
+        if order[0] != 0:
+            return None             # its sentences name each row by the key, which must come first
     english = fmt in ("csv", "tsv") and rng.random() < world.DATA["english_headers"]
     t = Transform(table, fmt, style, english, rng.randrange(-4, 8), rng.randrange(3),
                   rng.random() < 0.3, tuple(order), (), rng.random() < 0.5,
-                  f"structured:transform:{i}", held)
+                  where, held)
     # the ops are drawn on the sheet as the uk record shows it: places and
     # kinds of columns are the same in every language
     from nsm.core.realize import Language

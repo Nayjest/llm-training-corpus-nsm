@@ -66,9 +66,12 @@ def _shows_cell(fmt: str, kinds) -> bool:
     return any((k, fmt) in CELLS for k in kinds)
 
 
-def _draw(i: int) -> Read | None:
-    rng = random.Random(f"structured:read:{i}")
-    held = GROUPS[(i // HELD_EVERY) % len(GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+def _draw(i: int, seed: int | None = None) -> Read | None:
+    """The `i`th draw: the release's, or, with a `seed`, a fresh one
+    for training, which shows no hold-out (`structured.fresh`)."""
+    where = f"structured:read:{i}" if seed is None else f"structured:read:s{seed}:{i}"
+    rng = random.Random(where)
+    held = "" if seed is not None or i % HELD_EVERY != HELD_EVERY - 1 else GROUPS[(i // HELD_EVERY) % len(GROUPS)]
     if i % 13 == 12 and held != "schema":     # the 13th source: the rows told as text (§2.3)
         from nsm.core.structured import text
         return text.read_record(i, rng, held)
@@ -99,7 +102,7 @@ def _draw(i: int) -> Read | None:
         return None
     f = FORMATS[fmt]
     return Read(table, fmt, rng.choice(f.styles), fmt in ("csv", "tsv") and rng.random() < world.DATA["english_headers"],
-                rng.randrange(-4, 8), rng.randrange(3), rng.random() < 0.25, asks, f"structured:read:{i}", held)
+                rng.randrange(-4, 8), rng.randrange(3), rng.random() < 0.25, asks, where, held)
 
 
 def made() -> list[Read]:
