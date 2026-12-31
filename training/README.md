@@ -1068,6 +1068,78 @@ prose and 25% chat-question arms passed 770 and 774 of 1,620 prompts
 on content. They passed 23 and 13 of 810 questions in both orders.
 Neither passed a full pair in both orders. Both arms read book prose.
 
+## Rule and event transfer
+
+At the end of `training.train` and `training.chat_phase`, chat-trained
+weights automatically take this test in the run's supported languages.
+Both modes of `training.bench` also evaluate it in chat format when the
+selected weights have learned that format. Corpus-only weights skip it.
+A tokenizer that cannot represent the answers or a context too short
+for the complete suite also skips the block, with a message.
+
+The `transfer` block in `eval/d<version>/summary.json` includes the controls
+and per-language scores. `transfer.jsonl.gz` records every question and
+its candidate scores. Best weights use the suffix `_best` on both outputs.
+On new runs, `run.json` keeps the primary scores in `result.transfer`.
+`training.report` lists them in a separate table. Existing benchmark
+denominators stay unchanged. Training smoke tests use four depots.
+
+For standalone replay, export the questions without loading a model or
+score one or more complete chat runs.
+
+```bash
+python -m training.transfer_bench --export training/checkpoints/transfer/cases.jsonl
+python -m training.transfer_bench RUN --out training/checkpoints/transfer
+python -m training.transfer_bench RUN --langs en uk --smoke --out training/checkpoints/transfer-smoke
+```
+
+`RUN` is a run name or an absolute `training/runs/<id>` directory. Each
+run gets a `summary.json` and `transfer.jsonl.gz` under the requested
+output folder. Use a fresh folder for each suite. Compare runs with
+matching `suite_sha256`. The smoke test uses four sources.
+
+At each of 128 depots a rule sends parcels below or above a weight limit
+to one of two bins. Swapping the bins changes the rule. Switching from
+a lighter to a heavier parcel changes the event. Either change alone
+flips the answer. Each of the four questions is a fresh one-turn chat.
+The six languages share the same 128 rule instances, with 512 primary
+questions per language. These instances test one synthetic mechanism.
+Success alone cannot establish transfer to unseen principles in books.
+
+Each cell also has three controls. `reword` changes the event description
+while keeping the facts. `absent` removes the source and `wrong` substitutes
+the rule of a different depot. Both keep the original answer key and give
+the same prompt under opposite hidden laws. A deterministic reader with
+full coverage therefore gets exactly 50% right in each control, and no
+reader can complete a grid there. Identical prompts are scored once.
+These controls test reliance on a source at inference.
+Measuring a training effect requires independent, matched checkpoints,
+including models trained with omitted and shuffled sources.
+
+- `exact` requires every token of the answer (`1.` or `2.`) and the
+  turn stop to be the greedy next token. `rank` compares the two complete
+  turns by summed log probability, including the stop. Each candidate
+  is scored in its own causal sequence. Neither the answer key nor its
+  grid coordinates appear in the prompt.
+- `coverage` counts recognized choices. Invalid replies and ranking ties
+  miss the item. `law_both` and `event_both` require both answers along
+  the respective axis. `law_same` and `event_same` count pairs with the
+  same recognized choice across opposite golds, divided by all pairs.
+  `all_four` requires a perfect grid. `reword_both` requires correct
+  answers to both versions of the same event.
+- `source_gain` is the accuracy difference between the source and each
+  control on the same weights. The paired 95% bootstrap interval resamples
+  depots 2,000 times after averaging translations within each depot. It
+  reflects variation across instances of this one task.
+
+On the VG2 S final checkpoint from the 0.33.1 full run (seed 0), exact
+answers passed 20 of 3,072 primary prompts. Only 33 replies matched the
+requested form, all `1.`. Ranking passed 1,534 prompts. The model chose
+the same bin on 91.8% of changed-event pairs. Ranking passed 62 of 1,536
+event pairs, 367 of 1,536 rule pairs and none of 768 translated grids.
+The source gain in ranking was −0.07 percentage points against either
+control, with a paired 95% interval from −0.81 to +0.68 points.
+
 ## External books
 
 Every size reads the same six-language book collection by default.
