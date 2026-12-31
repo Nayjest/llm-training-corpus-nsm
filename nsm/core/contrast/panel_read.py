@@ -1,52 +1,57 @@
 """Read the displayed links and enumerate directions without a generation trace."""
 from functools import cache
 from itertools import product
-import json
-from pathlib import Path
 import re
 
-SYMBOLS = "ABCDEFGHJKLMNPRSTUVWXYZ"
-LEX = json.loads(Path(__file__).with_name("panels.json").read_text("utf-8"))
+from .panel_words import LEX, SYMBOLS
 
 
 @cache
 def patterns(code):
+    lang = LEX[code]
+    symbol = f"([{lang.get('labels', SYMBOLS)}])"
+
     def parse(template):
-        symbol = f"([{SYMBOLS}])"
         return re.compile(re.escape(template).replace(r"\{a\}", symbol).replace(r"\{b\}", symbol))
 
-    lang = LEX[code]
-    return [parse(t) for t in lang["link"]], [parse(t) for t in lang["pin"]], parse(lang["ask"])
+    def alternatives(key):
+        return [(parse(t), bit) for pair in lang[key] for bit, t in enumerate(pair)]
+
+    states = {text: (scope, bit) for scope in ("time", "lamp") for pair in lang[scope]
+              for bit, text in enumerate(pair)}
+    heads = {text: ("time", bit) for pair in lang["phase"] for bit, text in enumerate(pair)}
+    heads.update({text: ("lamp", bit) for bit, key in enumerate(("usual", "special")) for text in lang[key]})
+    return alternatives("link"), alternatives("pin"), [parse(t) for t in lang["ask"]], states, heads
 
 
 def solve(code, story, question):
     lang = LEX[code]
-    links, pins, query = patterns(code)
+    links, pins, queries, states, heads = patterns(code)
     intro, *lines, event = story.splitlines()
-    if intro != lang["intro"] or not (m := query.fullmatch(question)):
+    goals = [m[1] for query in queries if (m := query.fullmatch(question))]
+    if intro not in lang["intro"] or len(goals) != 1:
         raise ValueError("unrecognized panel or question")
-    goal = m[1]
-    matches = [(m[1], j) for j, p in enumerate(pins) if (m := p.fullmatch(event))]
+    goal, = goals
+    matches = [(m[1], j) for p, j in pins if (m := p.fullmatch(event))]
     if len(matches) != 1:
         raise ValueError("missing observation")
     anchor, known = matches[0]
-    scoped = None
-    for condition, heads in [("time", lang["phase"]), ("lamp", [lang["usual"], lang["special"]])]:
-        if lines and lines[-1] in lang[condition]:
-            titles = lines[:-1:2]
-            expected = heads + ([lang["always"]] if len(lines) == 7 else [])
-            if len(lines) not in (5, 7) or set(titles) != set(expected):
-                raise ValueError("incomplete scope")
-            scoped = heads[lang[condition].index(lines.pop())]
-            break
+    scoped = states.get(lines[-1]) if lines else None
+    if scoped:
+        lines.pop()
+        titles = lines[::2]
+        required = {(scoped[0], 0), (scoped[0], 1)}
+        conditional = [heads.get(t) for t in titles if t not in lang["always"]]
+        if len(lines) not in (4, 6) or len(conditional) != 2 or set(conditional) != required:
+            raise ValueError("incomplete scope")
     constraints = []
     variables = set()
     active = True
     for i, line in enumerate(lines):
         if scoped and i % 2 == 0:
-            active = line in (scoped, lang["always"])
+            active = heads.get(line) == scoped or line in lang["always"]
             continue
-        found = [(m[1], m[2], j) for j, p in enumerate(links) if (m := p.fullmatch(line))]
+        found = [(m[1], m[2], j) for p, j in links if (m := p.fullmatch(line))]
         if len(found) != 1:
             raise ValueError("unknown rule")
         a, b, different = found[0]

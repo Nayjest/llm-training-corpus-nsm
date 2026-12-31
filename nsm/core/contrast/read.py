@@ -313,7 +313,7 @@ def solve(code, story, question):
         return domino.solve(code, story, question)
     if "\n" in story:
         from . import panel_read
-        if story.startswith(panel_read.LEX[code]["intro"] + "\n"):
+        if story.partition("\n")[0] in panel_read.LEX[code]["intro"]:
             return panel_read.solve(code, story, question)
         raise ValueError("unknown multiline story")
     lang = Language.load(code)
