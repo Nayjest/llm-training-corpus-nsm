@@ -782,6 +782,17 @@ def readme_runs(found: list[dict]) -> None:
             rows.append(f"| [{run}](runs/{run}/) | {block['layout']} | {s['content_ok']}/{s['prompts']} | "
                         f"{s['format_ok']}/{s['prompts']} | {s['both_content']}/{s['questions']} | "
                         f"{s['switched_content']}/{s['pair_orders']} | {s['joint_content']}/{s['pairs']} |")
+    transfer = [(r["id"], r["summary"]["transfer"]) for r in found if "transfer" in r["summary"]]
+    if transfer:
+        rows += ["", "### [Transfer scores](#rule-and-event-transfer)", "",
+                 "| run | languages | depots | scoring | accuracy | coverage | both events | both rules | all four |",
+                 "|---|---|---:|---|---:|---:|---:|---:|---:|"]
+        for run, block in transfer:
+            for mode in ("exact", "rank"):
+                s = block[mode]["all"]["source"]
+                rows.append(f"| [{run}](runs/{run}/) | {', '.join(block['translations'])} | {block['sources']} | "
+                            f"{mode} | {s['accuracy']:.2%} | {s['coverage']:.2%} | {s['event_both']:.2%} | "
+                            f"{s['law_both']:.2%} | {s['all_four']:.2%} |")
     head, rest = text.split(MARK[0], 1)
     _, tail = rest.split(MARK[1], 1)
     path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",

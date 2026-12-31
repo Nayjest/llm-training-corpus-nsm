@@ -69,7 +69,7 @@ def continuation_rate(cfg: dict, override: float | None = None) -> float:
 
 
 def main() -> None:
-    from training import book_bench, data, evaluate, samples, tokenizer
+    from training import book_bench, data, evaluate, samples, tokenizer, transfer_bench
     from training.model import export, load_model, prepare
     from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of, training_geglu
 
@@ -211,8 +211,10 @@ def main() -> None:
                             "probe": results["probe/mean"],
                             "chat": {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}}})
     book_bench.add_to_summary(summary, model, tok, info, out)
+    transfer_bench.add_to_summary(summary, model, tok, info, out)
     write_json(out / "summary.json", summary)
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
+    transfer_bench.add_to_result(info["result"], summary)
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
