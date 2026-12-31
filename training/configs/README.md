@@ -123,6 +123,7 @@ packages. It is off in every recipe but `s-c-fast-x3-det`. See
 | [s-c-scale](experiments/scaling/s-c-scale.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-e10` at any number of epochs, the same way. |
 | [s-c-scale-pool4](experiments/scaling/s-c-scale-pool4.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` on a fresh pool of four times the stories and talks (R3 of round 1). |
 | [s-c-scale-wd3](experiments/scaling/s-c-scale-wd3.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` with weight decay 0.3 (R4 of round 1). |
+| [xl-c-e10](experiments/scaling/xl-c-e10.toml) | XL, 59M without the embedding | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at the ladder's next size: the check of the scaling law above L ([proposal §5](../../docs/proposals/scaling.md)). |
 
 ## Archive
 

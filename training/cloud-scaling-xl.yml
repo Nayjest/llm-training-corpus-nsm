@@ -1,0 +1,38 @@
+# The check of the scaling law above L (docs/proposals/scaling.md §5): XL at 10 epochs, two
+# seeds, in the recipe of the 0.36.0 models (training/cloud-release036.yml). It is launched
+# from a checkout of their code, 53c4327b, with the XL config and 0.36.0's tokenizers added,
+# so that only the size differs. The prediction, written before the runs: 80.5 valid answers
+# and 63.7 probe at the end of the main phase (rule: within 1.5 points).
+# python -m training.cloud up training/cloud-scaling-xl.yml
+runs:
+  - config: training/configs/experiments/scaling/xl-c-e10.toml
+    seeds: [0, 1]
+
+machines: 2
+gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
+interruptible: false
+max_price: 0.30
+budget: 2.0
+max_hours: 4
+
+offer:
+  reliability: 0.97
+  inet_down: 350
+  cpu_cores: 8
+  cuda: 13.0
+  verified: true
+  disk: 30
+exclude_countries: ["CN", "RU", "BY", "OM", "EE", "US", "JP", "KR", "CA", "TW", "AU", "SG", "CL", "TH", "VN", "BR", "AR", "NZ", "MX", "IN", "ZA"]
+boot_minutes: 8
+price_slack: 0.02
+
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+
+save_minutes: 10
+pull_minutes: 5
+outbid_minutes: 15
+linger_minutes: 20
+
+ssh_key: ~/.ssh/id_ed25519
+dashboard_port: 8961
