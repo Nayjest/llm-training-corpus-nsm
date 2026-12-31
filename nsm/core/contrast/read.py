@@ -6,7 +6,7 @@ from string import Formatter
 from nsm.core import mind
 from nsm.core.dialogue.words import spelling
 from nsm.core.realize import Language
-from .surface import GOODS, noun, people, words
+from .surface import GOODS, noun, people, subjects, words
 
 OPEN = ("stock", "row", "visit", "arrivals", "wiring")
 ACTIONS = ("give", "fulfilled", "plan", "imagine", "refund", "west", "east", "press")
@@ -87,8 +87,7 @@ def parse(code, keys, text, whole=False):
                 slots[k] = int(v) if v.isdigit() else v
         else:
             if gender:
-                subjects = ("a", "b") if key == "leave_pair" else ("a",)
-                feminine = all(names(code, "name")[slots[s]]["gender"] == "f" for s in subjects)
+                feminine = all(names(code, "name")[slots[s]]["gender"] == "f" for s in subjects(key))
                 if feminine != (gender == "f"):
                     continue
             if thing:
@@ -312,6 +311,9 @@ def solve(code, story, question):
         from . import domino
         return domino.solve(code, story, question)
     if "\n" in story:
+        from . import panel_read
+        if story.partition("\n")[0] in panel_read.LEX[code]["intro"]:
+            return panel_read.solve(code, story, question)
         raise ValueError("unknown multiline story")
     lang = Language.load(code)
     table, obj = facts(code, story)

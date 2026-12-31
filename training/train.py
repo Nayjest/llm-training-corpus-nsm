@@ -147,6 +147,7 @@ import datetime as dt
 import importlib.util
 import json
 import math
+import os
 import random
 import shutil
 import sys
@@ -205,6 +206,15 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
         keep = targets != -100
         logits = model.lm_head(hidden[:, :-1][keep]).float()
         return F.cross_entropy(logits, targets[keep]), keep.sum()
+
+
+def deterministic() -> None:
+    """The kernels that give the same result in every run: cuBLAS with a fixed workspace
+    (set before its first call) and PyTorch's deterministic algorithms, which raise where
+    an op has none. Two runs of one config and seed then give bit-identical weights on any
+    machine with the same GPU, image and packages (training/README.md#deterministic-runs)."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
 
 
 def lr_at(step: int, total: int, t: dict) -> float:
@@ -610,6 +620,9 @@ def main() -> None:
     ap.add_argument("--save-minutes", type=float, default=0.0,
                     help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
     ap.add_argument("--cpu", action="store_true", help="train on the CPU even where there is a GPU")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="deterministic kernels, so a repeat gives the same weights "
+                         "(also [train] deterministic = true; training/README.md#deterministic-runs)")
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
     cuda = device.type == "cuda"
@@ -620,6 +633,10 @@ def main() -> None:
         a.config = resolved
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
     t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    if a.deterministic:
+        t["deterministic"] = True       # kept in run.json's config, like the rest of [train]
+    if t.get("deterministic"):
+        deterministic()
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
@@ -1046,6 +1063,7 @@ def main() -> None:
         if chat_cfg.get("enabled"):
             windows.append(chat_target(chat_cfg, total_steps))
         padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
+                                   forms=contrast.dependency_forms(state),
                                    domains=contrast.padding_domains(state),
                                    completed=(state or {}).get("contrast_windows", []))
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
@@ -1070,6 +1088,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "dependency_forms": padding.recipe["dependency_forms"] if padding else (),
                     "contrast_domains": padding.recipe["domains"] if padding else (),
                     "contrast_windows": padding.history[:epoch_done] if padding else [],
                     "skills": stream.state() if stream else None,

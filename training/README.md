@@ -64,6 +64,13 @@ A run id names the recipe and the decoder's version, not the rest of the
 code: see [Run ids](#run-ids) before training a recipe that another run
 trained the same day.
 
+Training is not bit-reproducible by default: two runs of one config and
+seed may differ, because GPU kernels can add in another order each time.
+`--deterministic`, or `[train] deterministic = true`, makes a repeat give
+the same weights, at about 1.1× the step time. Use it to pair arms on the
+same seeds, to let one control serve later arms, and to reproduce or debug
+a run: see [Deterministic runs](#deterministic-runs).
+
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
@@ -801,14 +808,20 @@ below still runs on the remaining ordinary replay rows.
 
 ### Contrast families
 
-The standard trainer draws 64 batches per domain and language plus
-32 journal batches per language across the run. The eight domains include
+The standard trainer draws 64 batches per ordinary domain and language plus
+32 journal batches per language across the run. The eight ordinary domains include
 [dependency](../experiments/dependency/README.md), where the reader infers
 the winning move from a previous round and applies the rule to new players.
 Each question opens a
 standalone chat with its full story. The same world also has a multi-turn
 chat. The stream uses the training split only. The six languages share
 split ownership with the [held-out pairs](../docs/contrast.md).
+
+The standard stream also includes seven [direction panel tasks](../docs/contrast.md#direction-panels)
+with 432 independent chats per task and language. Their 1,638 complete
+families add 18,144 chats in six languages. Each chat asks one question.
+The combined override and second link appear only in the probe.
+Each panel task has a separate cell in `dataset.contrast`.
 
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
@@ -824,10 +837,10 @@ add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
 Short runs can leave some batches out. Smoke runs request eight
-domain batches in total. The chat template is available on exported
+ordinary domain batches and one four-chat panel family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
-Ordinary runs have `-families` in their name. Resuming a seven-domain
+Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain
 contrast checkpoint preserves its original draw, even when saved
 during the first epoch. For a control or to resume
 a checkpoint from before this default, pass `--no-contrast`, set
@@ -1058,8 +1071,12 @@ Starting with datasets 0.33.0, `training.train` rotates the standalone
 knowledge questions in the main text phase by default. The release
 files still give one bounded pass (up to 4,096 records per language
 across the splits). Each language's `access_pool` in `stats.json` pins
-the complete inventory. The trainer rebuilds it from the generator,
-checks its SHA-256 and caches it in `training/checkpoints/_access/`.
+the complete inventory. The trainer rebuilds it with the generator at
+the release's tag `datasets-v<version>`, checks its SHA-256 and caches
+it in `training/checkpoints/_access/` (half a minute a language, once).
+Code merged after the release may ask more questions (a new concept
+brings its definitions), so this checkout's own generator builds the
+pool only when the checkout has no such tag, as in a shallow clone.
 Cloud packaging sends that cache with the run. Older releases without
 a pin keep their original behaviour.
 
@@ -1780,6 +1797,56 @@ New [benchmark](../bench/README.md) rows and their summary totals record
 below includes unversioned results. A rerun of an existing evaluation
 replaces its JSONL and summary entry, so retain the original files if
 both measurements are needed.
+
+## Deterministic runs
+
+`[train] deterministic = true`, or `--deterministic`, turns on deterministic
+kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
+PyTorch's deterministic algorithms, which raise where an op has none. A run of one
+config and seed then gives bit-identical weights on any machine with the same
+GPU, image and packages. The flag is kept in run.json's config.
+
+It is off by default, and stays so: of the recipes only `s-c-fast-x3-det` turns
+it on, and runs without it keep the speed they had. Turn it on where the
+comparison needs it.
+
+- **When to use it.**
+  - Paired comparisons: arms trained on the same seeds, where a difference
+    should be the arms', not the machines'.
+  - A control trained once and reused by later arms on its seeds, as long as
+    nothing that trains has changed: the code, the datasets, the tokenizer
+    and the pool.
+  - Debugging and reproducing a run: a repeat of a config and seed retraces it
+    step for step.
+  - Not needed for a single run or a smoke run.
+- **Its limits.**
+  - Bit-identity holds only on the same GPU model, the same image and the same
+    packages. A launch that should repeat another's runs keeps one GPU model in
+    `gpus`, and the same `image` and `pip`
+    ([cloud/README.md](cloud/README.md#the-launch-file)).
+  - PyTorch raises on an op that has no deterministic version. A recipe that
+    uses one stops with an error when the op is first called, rather than
+    training on without the guarantee.
+  - So far it has been checked on GPUs only on the S fast recipe (S, about an
+    hour on an RTX 3090) with the vg2 decoder, in the pilot's runs under "What it
+    showed" below. vg3's
+    fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
+    not been checked under it yet. On the CPU, vg3's S model trains under the
+    switch with no op raising and repeats exactly. Before relying on it for
+    another recipe or decoder, train one seed of it twice and compare.
+
+- **What it buys.** Arms can be paired on the same seeds with no machine noise
+  between them. A control trained once can serve later arms on those seeds, as
+  long as nothing that trains has changed: the code, the datasets, the tokenizer
+  and the pool.
+- **What it showed.** In the generator-targets pilot, T0 at seed 0 was trained on
+  two machines (in Estonia and in Bulgaria) and gave the same final weights,
+  `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
+  arm at seed 0 matched as well.
+- **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
+- **The config.** [`s-c-fast-x3-det`](configs/s-c-fast-x3-det.toml) is
+  `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
+  with the plain recipe's.
 
 ## Runs
 

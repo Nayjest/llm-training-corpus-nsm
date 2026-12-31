@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 
 from nsm.core import kinds
-from nsm.core.contrast import DOMAINS, SPLITS, journal, stream
+from nsm.core.contrast import DOMAINS, SPLITS, journal, panels, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast.world import library
 from nsm.core.realize import Language
@@ -51,6 +51,8 @@ def inventory(code, seed):
 def structure(family):
     """Conservative second count. Ignore absolute offsets and relabelling of places."""
     domain, *args = family.key
+    if domain in panels.PLANS:
+        return (domain,)
     if domain == "dependency":
         return (domain, args[1] - args[0])
     if domain == "visit":
@@ -89,6 +91,8 @@ def measure(batches, chats=None, pairs=None):
         families.add(family.id)
         structures.add(structure(family))
         counts["batches"] += 1
+        if family.key[0] == "dependency":
+            counts["form_"+batch.surface.form] += 1
         for c in batch.cases:
             counts["chats"] += 1
             depths[len(c.turns)] += 1
@@ -132,19 +136,26 @@ def measure(batches, chats=None, pairs=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lang", default=",".join(CODES))
-    parser.add_argument("--domains", default=",".join((*DOMAINS, "journal")))
+    parser.add_argument("--domains")
     parser.add_argument("--split", choices=SPLITS, default="train")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--each", type=int, default=10)
+    parser.add_argument("--each", type=int, help="cap batches per domain, including each panel task")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--inventory", action="store_true")
     parser.add_argument("--chats", action="store_true")
     parser.add_argument("--pairs", action="store_true")
     args = parser.parse_args()
-    if args.each < 1 or ((args.chats or args.pairs or args.inventory) and not args.out):
+    if (args.each is not None and args.each < 1) or ((args.chats or args.pairs or args.inventory) and not args.out):
         parser.error("use positive --each and provide --out for exports")
     if args.pairs and args.split == "train":
         parser.error("evaluation pairs require --split valid or probe")
+    domains = (*DOMAINS, "journal", *panels.TRAIN)
+    if args.split == "probe":
+        domains = (*domains, panels.HELD)
+    if args.domains:
+        domains = args.domains.split(",")
+        if panels.HELD in domains and args.split != "probe":
+            parser.error("panel-combined belongs to the probe only")
     with ExitStack() as stack:
         def output(name, enabled):
             if enabled:
@@ -157,10 +168,15 @@ def main():
         for code in args.lang.split(","):
             if args.inventory:
                 report["inventory"][code] = inventory(code, args.seed)
-            for d in args.domains.split(","):
-                batches = (journal.journals(code, args.seed, args.split) if d == "journal"
-                           else stream(code, d, args.seed, args.split))
-                result = measure(islice(batches, args.each), chats, pairs)
+            for d in domains:
+                if d in panels.PLANS:
+                    batches = panels.batches(code, d, args.seed, args.split)
+                    limit = args.each  # Complete balanced practice unless explicitly capped.
+                else:
+                    batches = (journal.journals(code, args.seed, args.split) if d == "journal"
+                               else stream(code, d, args.seed, args.split))
+                    limit = args.each or 10
+                result = measure(islice(batches, limit), chats, pairs)
                 report["cells"][code+"/"+d] = result
                 print(code, d, *(f"{k}={result[k]}" for k in
                                  ("families", "reduced_keys", "stories", "first_prompts", "chats")), flush=True)
