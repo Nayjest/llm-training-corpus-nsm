@@ -3,11 +3,126 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use `vg2.1` at all sizes.
+mixed results by language. New runs use `vg3` at all sizes.
+
+## Decoder and chat training on 0.35.0
+
+**Use vg3 at every size.** It adds one attention head, reallocates the
+remaining parameters between depth and FFN channels, and averages the
+late chat weights. S, M and L gained 22, 7 and 37 correct replies. The
+equal-weight mean rose from 888 to 910 out of 2,098 (+1.05 percentage
+points). The change fits inside the vg2.1 parameter budgets. See the
+[dimensions and compatibility flags](../../training/README.md#wider-decoder-and-late-averaging-in-vg3).
+
+| Candidate | S / 2,098 | M / 2,098 | L / 2,098 | Mean / 2,098 | Mean change |
+|---|---:|---:|---:|---:|---:|
+| vg2.1 | 858 | 888 | 918 | 888.00 | 0.00 |
+| vg2.1 + EMA | 857 | 892 | 940 | 896.33 | +8.33 |
+| Wide | 849 | 895 | 938 | 894.00 | +6.00 |
+| Wide + EMA | 854 | 894 | 949 | 899.00 | +11.00 |
+| Moderately wider | 860 | 890 | 939 | 896.33 | +8.33 |
+| **Moderately wider + EMA (vg3)** | 880 | 895 | 955 | 910.00 | +22.00 |
+| Squared ReLU | 830 | 864 | 963 | 885.67 | -2.33 |
+| Squared ReLU + EMA | 843 | 858 | 963 | 888.00 | 0.00 |
+| vg2.1 + cosine chat LR | 859 | 897 | 939 | 898.33 | +10.33 |
+| vg2.1 + compiled chat | 856 | 892 | 915 | 887.67 | -0.33 |
+
+The winner has 6, 7 and 9 layers. The more aggressive width change
+uses 5, 6 and 8. With the chosen shape alone the mean rose by 8.33.
+Averaging added 13.67 more on that shape. Averaging alone on vg2.1
+added 8.33. Start the exponential average halfway through chat and
+move it 1% toward the current weights at each remaining step. These
+are observed differences on a single seed. Training on 4XS through
+XS remains unmeasured.
+
+### Scope and timing
+
+The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/68cf3b5d0be1f8311fb5a46fddba1d401b21e80c/experiments/final035) contains the runner, compressed responses,
+timings and [regrading scripts](https://github.com/Nayjest/llm-training-corpus-nsm/tree/68cf3b5d0be1f8311fb5a46fddba1d401b21e80c/experiments/final035#review-without-training).
+All 12 training runs used the same six-language C-e10 inputs at
+[164ab57c](https://github.com/Nayjest/llm-training-corpus-nsm/tree/164ab57c),
+seed 0, the digit-split 8K tokenizer, one book pass, rotating access,
+instructions and contrast families. A SHA-256 over all input ids, masks
+and chat targets matched on the eight hosts and the local CPU.
+The archived access inventories match the release pins. Regenerating
+the German inventory with the later generator yields a different hash.
+AdamW ran 33,411 text updates and 1,671 chat updates. Two additional
+chat runs per size branched from the identical vg2.1 weights and AdamW
+state. All 30 sets of answers were graded again offline. The 7.0.0
+grader agreed with 6.0.0 on all 2,098 shared checks. The extra 720
+checks and the dependency families added to main after launch were
+outside this comparison.
+
+| Size | vg2.1 training seconds | vg3 training seconds | Change in time | Compiled chat throughput on vg2.1 |
+|---|---:|---:|---:|---:|
+| S | 1,406 | 1,267 | −9.9% | +57.0% |
+| M | 2,158 | 2,023 | −6.2% | +50.2% |
+| L | 3,706 | 3,906 | +5.4% | +46.7% |
+
+Training times cover text and chat including compilation and EMA
+collection, excluding data preparation, evaluation and saving. The
+models ran on different RTX 3090 hosts. Total observed time fell about
+1%, with a slower L. Treat the speed difference as inconclusive.
+
+Reusing the compiled text decoder beat eager chat in all 18 paired
+timing rounds on the same GPUs, but changed gradients and lost one
+correct answer across the three sizes. Keep eager chat. Deferring
+the token count alone improved median throughput by at most 0.36%.
+Keep the existing counter. Reuse packed inputs in the archive when
+comparing recipes. A persistent training cache would have to track
+dataset, seed, tokenizer, book and generator changes.
+
+The series cost $2.227 including one host replaced during startup.
+
+Do not ship the more aggressive width change, squared ReLU, or the
+cosine chat learning rate (0.0001 to 0.00001). Each scored below
+vg3. The learning rate alone helped on all three sizes. Its interaction
+with vg3 is unknown.
+
+### What improved and what did not
+
+| Checks pooled over S, M and L | vg2.1 correct | vg3 correct | Total |
+|---|---:|---:|---:|
+| Count | 82 | 88 | 198 |
+| Belief | 143 | 152 | 336 |
+| Logic | 14 | 12 | 36 |
+| Unknown | 6 | 9 | 24 |
+| Separate unknown prompts | 141 | 199 | 288 |
+| Separate multiplication prompts | 17 | 11 | 288 |
+| Separate verification prompts | 271 | 260 | 576 |
+| Separate concept prompts | 10 | 16 | 288 |
+
+Across the three sizes, vg3 solved 839 checks missed by the control and
+missed 773 that it solved. The largest gains by language were Ukrainian
+(+38) and English (+22). Spanish lost nine checks. The largest changes
+by skill were new paraphrases (+32), planning (+17) and tables described
+in prose (−13). The `beyond` generalization group lost ten checks.
+
+The last four rows of the table are exact matches on a separate held-out sample.
+They contribute no points to the main score. Ranking two answers in
+the rule/event transfer test stayed near 50% for both models. Neither
+passed all four combinations by exact match on any source. The chat
+gain provides no evidence of a general reasoning breakthrough.
+
+### Next comparisons in priority order
+
+1. Reuse a vg3 text checkpoint and optimizer for paired chat tails.
+   Try the cosine schedule with EMA, then the compiled decoder if the
+   quality holds. Both changes can be tested without repeating text.
+2. Train paired examples where changing one quantity, event or rule
+   changes the correct answer. Track both answers in each pair and
+   the held-out transfer grid alongside multiplication and verification.
+3. Test partial factorization of the tied vocabulary with the saved
+   parameters assigned to GEGLU. Earlier factorization
+   improved some language-modeling measures but did not justify
+   replacing the decoder.
+4. Revisit local QKV mixing only if a short paired timing test closes
+   the earlier throughput gap. Score the gated variant on held-out
+   questions before a full run.
 
 ## Fused GEGLU on 0.35.0
 
-**Use vg2.1 for new runs.** Fusing the packed GELU and product shortened
+**Keep the fused GEGLU kernel.** Fusing the packed GELU and product shortened
 the complete training step in 59 of 60 paired rounds on one RTX 3090.
 Both variants used the same six-language C recipe inputs from dataset
 0.35.0, seed 0, with rotated access, one full book pass, instructions

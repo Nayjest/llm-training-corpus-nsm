@@ -128,20 +128,24 @@ def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dic
 # Each decoder has a version. It goes up whenever a change to the code makes old checkpoints
 # mean something else: other weights, or another forward pass of the same weights. (The
 # layout, `model.backend`, is apart from it: packed and native hold the same weights.) A new
-# run's name ends with the decoder's mark and version, as in `-vg2.1`; run.json keeps the
+# run's name ends with the decoder's mark and version, as in `-vg3`; run.json keeps the
 # version as `config.model.arch_version`, and runs/index.jsonl as `arch_version`. A run
 # without one has version 1, the decoder of its name before versions were kept: Qwen3 since
 # #242, Value + Gated Attention since #480. `training.test_run_ids` fails when a decoder's
 # outputs change and its version does not (training/README.md#decoder-versions).
 # Keep whole versions as their existing integers. A dotted version is a string
 # so 2.10 stays distinct from 2.1. Minor revisions may change training arithmetic.
-DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", "2.1")}     # arch: (mark, version)
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 3)}     # arch: (mark, version)
 
 
-def arch_version(arch: str, *, legacy_vg2: bool = False) -> int | str:
+def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = False) -> int | str:
     """The version of a decoder that this code trains and loads."""
     if arch not in DECODERS:
         raise ValueError(f"unknown model.arch {arch!r}, expected one of {sorted(DECODERS)}")
+    if legacy_vg21:
+        if legacy_vg2 or arch != "value_gated":
+            raise ValueError("--legacy-vg2.1 requires Value + Gated and no other legacy flag")
+        return "2.1"
     if legacy_vg2:
         if arch != "value_gated":
             raise ValueError("--legacy-vg2 requires Value + Gated")
@@ -150,7 +154,7 @@ def arch_version(arch: str, *, legacy_vg2: bool = False) -> int | str:
 
 
 def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
-             versioned: bool = True) -> str:
+             legacy_vg21: bool = False, versioned: bool = True) -> str:
     """The trainer and the cloud agent must agree on the output folder. The name ends with
     the decoder and its version (`DECODERS`), then the tag. `versioned` False gives the name a
     run had before decoder versions, which `--resume` still finds."""
@@ -179,7 +183,7 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
         name += "-packed"
     if versioned:
         arch = "qwen3" if legacy_qwen3 else model.get("arch", "qwen3")
-        version = arch_version(arch, legacy_vg2=legacy_vg2)
+        version = arch_version(arch, legacy_vg2=legacy_vg2, legacy_vg21=legacy_vg21)
         mark = DECODERS[arch][0]
         name += f"-{mark}{version}"
     else:

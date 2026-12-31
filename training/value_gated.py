@@ -37,6 +37,8 @@ class ValueGatedConfig(PreTrainedConfig):
     attention_dropout: float = 0.
     # Historical exports omit this field and use SwiGLU.
     ffn_activation: str = "silu"
+    # vg3 spreads the FFN budget across layers. Older exports narrow only the last.
+    ffn_widths: list[int] | None = None
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -45,7 +47,9 @@ class ValueGatedConfig(PreTrainedConfig):
 
     @property
     def final_ffn_width(self):
-        """Largest multiple of eight that pays for all gates and mixing scalars."""
+        """Use the last allocated width or pay for all gates and mixing in this layer."""
+        if self.ffn_widths is not None:
+            return self.ffn_widths[-1]
         d, n = self.hidden_size, self.num_hidden_layers
         extra = n * self.num_attention_heads * d + n - 1
         return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d))
@@ -59,6 +63,9 @@ class ValueGatedConfig(PreTrainedConfig):
             raise ValueError("Expected an even head_dim and hidden_size = heads * head_dim")
         if self.num_hidden_layers < 2 or not self.tie_word_embeddings:
             raise ValueError("ValueGated requires at least two blocks and tied input and output")
+        if self.ffn_widths is not None and (len(self.ffn_widths) != self.num_hidden_layers or
+                                            any(w < 8 or w % 8 for w in self.ffn_widths)):
+            raise ValueError("Expected one positive FFN width per layer in multiples of eight")
         if self.final_ffn_width <= 0:
             raise ValueError("The final FFN cannot pay for the head gates and value mixing")
         super().__post_init__(**kwargs)
@@ -77,7 +84,10 @@ class _Block(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
         d = cfg.hidden_size
-        f = cfg.final_ffn_width if index == cfg.num_hidden_layers - 1 else cfg.intermediate_size
+        if cfg.ffn_widths is not None:
+            f = cfg.ffn_widths[index]
+        else:
+            f = cfg.final_ffn_width if index == cfg.num_hidden_layers - 1 else cfg.intermediate_size
         self.heads, self.dim = cfg.num_attention_heads, cfg.head_dim
         self.dropout = cfg.attention_dropout
         self.attn_norm = nn.RMSNorm(d, eps=cfg.rms_norm_eps)
@@ -203,7 +213,7 @@ class ValueGatedForCausalLM(PreTrainedModel, GenerationMixin):
 
 
 @torch.no_grad()
-def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGatedForCausalLM:
+def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu", ffn_widths=None) -> ValueGatedForCausalLM:
     """Copy the matching native matrices before applying any training readout scale."""
     if type(native) is not Qwen3ForCausalLM:
         raise TypeError("Expected a native Qwen3ForCausalLM")
@@ -216,7 +226,8 @@ def from_qwen3(native: Qwen3ForCausalLM, *, ffn_activation="silu") -> ValueGated
     cfg = ValueGatedConfig(
         vocab_size=c.vocab_size, hidden_size=c.hidden_size, num_hidden_layers=c.num_hidden_layers,
         num_attention_heads=c.num_attention_heads, num_key_value_heads=c.num_key_value_heads, head_dim=c.head_dim,
-        intermediate_size=c.intermediate_size, max_position_embeddings=c.max_position_embeddings,
+        intermediate_size=max(ffn_widths) if ffn_widths else c.intermediate_size, ffn_widths=ffn_widths,
+        max_position_embeddings=c.max_position_embeddings,
         rope_theta=c.rope_parameters["rope_theta"], tie_word_embeddings=c.tie_word_embeddings,
         rms_norm_eps=c.rms_norm_eps, initializer_range=c.initializer_range, attention_dropout=c.attention_dropout,
         bos_token_id=c.bos_token_id, eos_token_id=c.eos_token_id, pad_token_id=c.pad_token_id,
