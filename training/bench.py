@@ -5,7 +5,8 @@
     python -m training.bench <run> --chat       # in the chat template, turns ended by <|end|>
 
 The prompt, the first reply kept as the answer and the scoring are
-bench/run.py's own functions; only the transport differs: the model is
+bench/run.py's own functions (`graded_reply`: a `block` item's reply
+whole, by the `block` rule; any other's first reply, by its phrases); only the transport differs: the model is
 asked here, greedily, up to the end of the line (bench/run.py's
 `LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), or, for a reply
 that opens a fenced block, to its closing fence within 400 new tokens
@@ -19,7 +20,8 @@ stops at `<|end|>` —
 each row records whether the turn ended so — and the results go to
 `bench_chat.jsonl` and `summary.json`'s `bench_chat` totals, beside the
 record-format ones. Both commands also write book_cognition_v2 in the
-weights' trained layout. Its denominators stay separate.
+weights' trained layout and transfer for chat-trained weights. Each
+block has its own denominators.
 """
 
 from __future__ import annotations
@@ -49,7 +51,8 @@ def runner():
 def items(lang: str | None = None) -> list[dict]:
     b = runner()
     return [{"id": b.name(case), "skill": case["skill"], "lang": case["lang"], "question": question,
-             "text": case["text"].strip(), "prompt": prompt, "expect": expect, "reject": reject,
+             "text": case["text"].strip(), "prompt": prompt,
+             **({"block": expect} if isinstance(expect, dict) else {"expect": expect}), "reject": reject,
              **({"generalizes": case["generalizes"]} if "generalizes" in case else {})}
             for case in b.load_cases(lang) for question, prompt, expect, reject in b.checks(case)]
 
@@ -58,13 +61,12 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
     b = runner()
     rows = []
     for n, (item, raw) in enumerate(zip(asked, answers)):
-        answer = b.answer_text(raw, prompt=item["prompt"])
+        answer, ok = b.graded_reply(raw, item["question"], item["prompt"], item.get("block", item.get("expect")),
+                                    item["reject"])
         row = {"bench_version": b.VERSION, "text": item["text"],
                "id": item["id"], "skill": item["skill"], "lang": item["lang"],
                **({"generalizes": item["generalizes"]} if "generalizes" in item else {}),
-               "question": item["question"], "answer": answer,
-               "passed": b.passed(answer, item["expect"], item["reject"], item["question"],
-                                  prompt=item["prompt"])}
+               "question": item["question"], "answer": answer, "passed": ok}
         if ended is not None:
             row["ended"] = ended[n]
         rows.append(row)
@@ -198,7 +200,7 @@ def ask_chat(model, tok, eos: int, info: dict, summary: dict, out: Path, weights
 
 def main() -> None:
     from training.model import load_model
-    from training import book_bench, data, tokenizer
+    from training import book_bench, data, tokenizer, transfer_bench
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run")
@@ -225,6 +227,7 @@ def main() -> None:
         print(f"{a.run} ({a.weights}): {t['all']['passed']}/{t['all']['total']}",
               {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
     book_bench.add_to_summary(summary, model, tok, info, out, a.weights)
+    transfer_bench.add_to_summary(summary, model, tok, info, out, a.weights)
     write_json(summary_path, summary)
 
 

@@ -35,7 +35,21 @@ class Training(unittest.TestCase):
         self.assertNotEqual(common.run_name(cfg), common.run_name(control))
         for bad in [dict(each=-1), dict(tokens=0), dict(max_share=2), dict(typo=True)]:
             with self.assertRaises(ValueError):
-                contrast.options(dict(enabled=True, contrast={**self.recipe, **bad}), ["en"])
+                contrast.options(dict(enabled=True, contrast={**cfg["chat"]["contrast"], **bad}), ["en"])
+
+    def test_fixed_replay_keeps_the_original_domain_order_and_quotas(self):
+        original = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+        expected = [("en", domain, self.recipe["each"]) for domain in original]
+        expected.append(("en", "journal", self.recipe["journal"]))
+        self.assertEqual(list(contrast.quotas_for(["en"], self.recipe)), expected)
+
+    def test_padding_domains_follow_the_checkpoint_even_before_the_first_window(self):
+        for state, expected in [(None, 3264), ({"contrast_windows": []}, 2880),
+                                ({"contrast_domains": contrast.DOMAINS}, 3264)]:
+            pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [1],
+                                   domains=contrast.padding_domains(state))
+            self.assertEqual(pad.total, expected)
+            self.assertEqual("dependency" in pad.recipe["domains"], expected == 3264)
 
     def test_standard_and_control_identity(self):
         for recipe in ("qwen3-s", "qwen3-s-c-e10", "qwen3-m-c-e10", "qwen3-l-c-e10"):
@@ -98,6 +112,7 @@ class Training(unittest.TestCase):
             chats = [json.loads(line) for line in saved.getvalue().splitlines()]
             self.assertEqual(len(chats), report["records"])
             self.assertEqual({c["split"] for c in chats}, {"train"})
+            self.assertEqual(sum(c["domain"] == "dependency" for c in chats), 32)
             expected = {data.chat_layout_text(c["messages"])[0] for c in chats}
             for row in rows[rows[:, 3] >= 0, 3:]:
                 ids = row[row >= 0].tolist()
@@ -119,10 +134,10 @@ class Training(unittest.TestCase):
         tail = chat_target({"share": .05}, sum(counts))
         self.assertEqual(tail, 1489)
         pad = contrast.Padding(self.tok, 512, contrast.CODES, 7919, counts+[tail])
-        self.assertEqual(pad.stops[-1], 2880)
-        self.assertEqual(pad.stops[-1]-pad.stops[-2], 138)
+        self.assertEqual(pad.stops[-1], 3264)
+        self.assertEqual(pad.stops[-1]-pad.stops[-2], 156)
         short = contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2])
-        self.assertEqual(short.stops, [1350, 2700, 2880])
+        self.assertEqual(short.stops, [1530, 3060, 3264])
         with self.assertRaisesRegex(ValueError, "plan changed"):
             contrast.Padding(self.tok, 512, contrast.CODES, 7919, [15, 15, 2], completed=[dict(drawn=2000)])
 
@@ -130,7 +145,8 @@ class Training(unittest.TestCase):
         steps = [30] * 40 + [60]
         self.assertEqual(contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps).stops[-1], 2880)
         long = contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=4.0)
-        self.assertEqual(long.recipe, {"each": 256, "journal": contrast.JOURNALS, "tokens": 56_000_000, "scale": 4.0})
+        self.assertEqual({k: long.recipe[k] for k in ("each", "journal", "tokens", "scale")},
+                         {"each": 256, "journal": contrast.JOURNALS, "tokens": 56_000_000, "scale": 4.0})
         self.assertEqual(long.stops[-1], 6 * (len(contrast.DOMAINS) * 256 + contrast.JOURNALS))
         with self.assertRaisesRegex(ValueError, "below one"):
             contrast.Padding(self.tok, 512, contrast.CODES, 7919, steps, scale=0.5)
@@ -176,7 +192,7 @@ class Training(unittest.TestCase):
                                     contrast_config=recipe, contrast_stats=stats, save=saved))
         self.assertEqual(len(batches), 8)
         self.assertEqual(sum(r["targets"] for r in stats["cells"].values()), stats["targets"])
-        self.assertEqual(len(stats["cells"]), 2*(len(contrast.DOMAINS)+1))
+        self.assertEqual(len(stats["cells"]), 2*(len(contrast.LEGACY_DOMAINS)+1))
         self.assertLessEqual(stats["rows"], stats["row_cap"])
         self.assertLessEqual(stats["occupied_tokens"], recipe["tokens"])
         records = [json.loads(s) for s in saved.getvalue().splitlines()]

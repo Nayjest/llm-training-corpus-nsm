@@ -49,7 +49,13 @@ New config runs train with [Value + Gated Attention](../README.md#value--gated-a
 at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version, `-vg2` or `-qwen3v1` ([Decoder versions](../README.md#decoder-versions)). Resume a historical launch with its
+version. New runs use `-vg3`. Set `legacy_vg21: true` on a config row
+to pass `--legacy-vg2.1` and retain the earlier dimensions, training
+recipe and `-vg2.1` name. Set `legacy_vg2: true`
+to pass `--legacy-vg2` and keep `-vg2` training arithmetic and names.
+Choose only one compatibility flag. See [decoder versions](../README.md#decoder-versions)
+and [GEGLU backend selection](../README.md#fused-geglu-in-vg21).
+Resume a historical launch with its
 original revision and YAML. New defaults change what data the model sees. Explicit `backend: packed` retains historical `-packed`
 names. Old Qwen3 runs without a saved backend resume in native layout.
 

@@ -3287,6 +3287,280 @@ question again: the day moved by the note's word, the season by the
 half the text gives, the one option the world pairs with the third
 term, what the shared feature decides, and what the things seen say.
 
+## Structured
+
+`structured` (`nsm/core/structured/`) teaches data written in twelve
+formats: a Markdown table, bullets, a numbered list and headings, CSV,
+TSV, JSON, YAML, `key: value` lines, aligned plain text, an HTML table
+and an HTML list ([the proposal](proposals/formats.md)). A record draws
+a small world, rows of facts the corpus already says (names, cities,
+things, colours, days, prices), writes it in a format and one of its
+styles, and asks of it. Every answer is computed from the rows, and
+`nsm.validate` parses the text with readers of its own
+(`nsm/structured_read.py`) and answers again.
+
+The schemas, their columns and the formats are data in
+`nsm/core/structured/schemas.yaml`; each language's words are its
+`structured.yaml`. JSON and YAML keys are always the English
+identifiers (`name`, `age`), half of CSV and TSV too, and the human
+formats name the columns in the record's language. A yes-no is `true`
+or `false` in JSON, YAML, CSV and TSV and «так» or «ні» elsewhere.
+
+The `read` family asks two to four questions of one table: a cell, a
+count, the rows that meet a condition, a sum, the most or the least, a
+yes-no about a cell. A question is one people ask of that column
+(«Скільки стільців у кімнаті «передпокій»?», «Хто наймолодший?») or one
+that names the column as the data does («Де в стовпці «chairs»
+найбільше значення?»). The data may come after a lead or without one, bare or in a
+fence, and the first question before it or after:
+
+```text
+Ось дані:
+room,chairs
+спальня,8
+ванна,4
+кухня,5
+передпокій,2
+дитяча,0
+> Скільки стільців у кімнаті «передпокій»?
+< 2.
+> Скільки тут записів?
+< П'ять.
+> Де в стовпці «chairs» найбільше значення?
+< Спальня: 8.
+```
+
+```text
+Here is the data:
+room,chairs
+bedroom,8
+bathroom,4
+kitchen,5
+hall,2
+nursery,0
+> How many chairs are there in the hall?
+< 2.
+> How many records are there?
+< Five.
+> Where is the highest value in the “chairs” column?
+< Bedroom: 8.
+```
+
+A sum shows its steps:
+
+```text
+| Кличка | Тварина | Вік |
+|:---|:---|---:|
+| Жучок | кіт | 12 |
+| Рябко | кіт | 1 |
+| Димок | пес | 3 |
+| Вусик | кіт | 15 |
+> Яка тварина найстарша?
+< Вусик, 15.
+> Що за тварина Димок?
+< Пес.
+> Правда, що в рядку «Димок» в стовпці «Вік» стоїть «3»?
+< Так.
+> Яка сума чисел у стовпці «Вік»?
+< 31: 12 + 1 + 3 + 15 = 31.
+```
+
+```text
+Here is the data:
+## Sunrise
+- Members: 19
+## Clear Spring
+- Members: 25
+## Blue River
+- Members: 34
+> How many members do all the choirs have together?
+< 78: 19 + 25 + 34 = 78.
+> How many members does the Sunrise choir have?
+< 19.
+```
+
+One read record in thirteen tells its rows as text instead (§2.3 of the
+proposal): people, in the sentences the `people` records say a work and
+an age with, and where they live. It asks only what people ask of them,
+never of a column the text has not:
+
+```text
+Азар живе в Празі. Лаврентій живе в Токіо. Святополк живе в Празі. Натан живе в Празі.
+> Чи живе Натан у Токіо?
+< Ні.
+> У якому місті живе Лаврентій?
+< У Токіо.
+> Скільки людей живе в Токіо?
+< Одна людина: Лаврентій.
+```
+
+A yes-no is yes about half the time, a filter's rows are not the first
+row more often than chance, and no column's looked-up cell is one value
+in most records (`nsm.test_structured`). One record in ten shows what
+probe holds out: the schemas `plants` and `trips`, seven to nine rows
+and six columns, a task in a format train never shows it in (a sum in
+an HTML table, a filter in YAML, a count under headings), or the
+held-out names; train shows none of these.
+
+The `transform` family changes a table and answers with the changed
+table in the same format, as a fenced block: rows sorted by a column (a
+word by the language's alphabet, `words.alphabet`), the keys of JSON
+and YAML sorted, a Markdown table or aligned text padded so its columns
+line up, a column added (a price times a count, or a value the
+sentences before the data give), one or two columns removed, a column
+renamed, some columns kept in a given order, the rows a value or a
+number finds kept. A request may chain two of them:
+
+````text
+```csv
+Гравець;Ігри;Бали;Перемога
+Макар;3;15;false
+Радослава;8;16;true
+Ольга;9;12;true
+```
+> Залиш тільки стовпці «Гравець», «Бали» і «Ігри». Перейменуй стовпець «Бали» на «Очки».
+< ```csv
+Гравець;Очки;Ігри
+Макар;15;3
+Радослава;16;8
+Ольга;12;9
+```
+````
+
+````text
+Shelf  Books  Empty
+1      18     no
+2      1      no
+3      5      no
+4      8      no
+5      14     no
+> Align the columns with spaces, numbers to the right.
+< ```text
+Shelf  Books  Empty
+    1     18  no
+    2      1  no
+    3      5  no
+    4      8  no
+    5     14  no
+```
+````
+
+The validator (`nsm.structured_change`) reads the input and the answer,
+finds the request among every one the language makes of that table, one
+or two in a row, applies it with code of its own and compares names and
+rows in order. Where the format has a renderer there (a Markdown table,
+aligned text, JSON, CSV, TSV), the answer must also be written exactly
+in the input's style, or in the aligned style it was asked for.
+
+The `convert` family writes the same rows in another format, any of the
+twelve into any other that holds the table's shape (a list value fits
+JSON, YAML, headings and `key: value` lines, not a table). A conversion
+keeps every name as it is, so its columns are the English identifiers in
+every format, tables included (D5 of the proposal). The target takes its
+default style unless the request names another; a list whose lines name
+no column comes with a request that names them:
+
+````text
+Ось дані:
+```json
+{"name": "Пушок", "animal": "папуга", "age": 2, "owner": "Леван"}
+```
+> Перепиши ці дані як YAML.
+< ```yaml
+name: Пушок
+animal: папуга
+age: 2
+owner: Леван
+```
+````
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “animal” and “age.”
+Pets:
+```
+* Smoky, parrot, 8
+```
+< ```markdown
+| name | animal | age |
+|---|---|---|
+| Smoky | parrot | 8 |
+```
+````
+
+The twelve held pairs of §7 (each format once as a source and once as a
+target) come only in probe, at train sizes. Text is a source too, the
+people of the read records told in sentences, and its request names the
+columns:
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “age” and “work.”
+Talia is a cook and is 52 years old. Chante is a cook and is 69 years old. Dewayne is a cook and is 37 years old. Modesto is a cook and is 59 years old.
+< ```
+| name | age | work |
+|---|---|---|
+| Talia | 52 | cook |
+| Chante | 69 | cook |
+| Dewayne | 37 | cook |
+| Modesto | 59 | cook |
+```
+````
+
+The `repair` family gives valid data or data broken by exactly one
+mistake, half and half: a missing comma, a closing quote or bracket, a
+trailing comma or single quotes in JSON; an indent of three spaces in
+YAML or a nested list; no space after a colon in YAML or `key: value`
+lines; a row without a value in CSV, TSV and tables, which a sentence
+before the data gives; a value with a comma («українська, польська», the
+languages someone speaks) not in quotes, or a quote opened and never
+closed, in CSV; a missing row of dashes in a Markdown table; an
+unclosed tag in HTML. It asks whether the data is valid, what is wrong,
+or what a parser's message means, and then for the fix as a block. A
+question whether it is valid is answered yes or no; a request to check
+it, with a statement («Перевір цей JSON.» → «Тут є помилка: …», "Check
+these records." → "Everything is right."). The
+answer says where the mistake is in one of fourteen ways, each where it
+fits: the text before it or around it, a line, a line and column as a
+parser gives them, the record, its place, the field and its record, the line quoted or
+marked with a caret, what should be there, a diff, an edge, none where
+only one place can be meant, the parser's own message explained:
+
+````text
+```json
+{"player": "Харитина", "games": 4, "won": false
+```
+> Python пише `JSONDecodeError: Expecting ',' delimiter: line 1 column 48 (char 47)`. Що не так?
+< `Expecting ',' delimiter: line 1 column 48 (char 47)` означає, що у рядку 1 бракує закривної дужки.
+> Напиши це правильно.
+< ```json
+{"player": "Харитина", "games": 4, "won": false}
+```
+````
+
+````text
+In the file flat.yaml:
+room: study
+ chairs: 2
+window: true
+> Is everything right here?
+< No.
+> Where is the mistake?
+< ```
+ chairs: 2
+ ^ the indent has one space too many
+```
+> Fix the mistake.
+< ```yaml
+room: study
+chairs: 2
+window: true
+```
+````
+
+The validator (`nsm.structured_repair`) finds the mistake from the two
+texts alone: the broken data must not read, the fix must, and they
+differ in one place. What the answer says must be what the validator
+finds there.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

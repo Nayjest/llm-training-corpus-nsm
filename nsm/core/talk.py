@@ -99,7 +99,7 @@ FORGIVEN = 0.5       # how often an apology is accepted
 GIVEN = 0.5          # how often a request is granted
 # a chat's first line by the part of the day the scene ended in; a talk
 # lasts a few minutes, so it stays inside that part
-HOURS = {"morning": (8, 10), "evening": (18, 20), "midnight": (0, 0), "next_morning": (8, 10),
+HOURS = {"morning": (8, 10), "afternoon": (13, 16), "evening": (18, 20), "midnight": (0, 0), "next_morning": (8, 10),
          "": (12, 16)}
 TIMED = 0.5          # how often a morning or an evening hello says so: «Доброго ранку»
 BYE = 0.5            # how often a talk ends in goodbyes, where nobody goes to help
@@ -478,7 +478,7 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     # As in a story, the events seed the wording. Neither the answer
     # nor the questions drawn for this talk enter the seed.
     salt = repr(talk.turns or talk.story)
-    pairs = [lang.question(q, told, salt=salt, fresh=fresh) for q in talk.questions]
+    pairs = lang.question_pairs(talk.questions, told, salt, fresh)
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
 

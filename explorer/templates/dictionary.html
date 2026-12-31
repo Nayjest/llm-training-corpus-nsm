@@ -42,9 +42,9 @@
 {% if layer_error %}<p class="bad">{{ layer_error }}</p>
 {% elif not text.strip() %}<p class="muted">Nothing to check: enter a text above.</p>
 {% elif outside %}<p><span class="bad">outside layer {{ layer }}: {{ outside|join(", ") }}</span></p>
-<div class="text">{{ marked }}</div>
+<div class="text wrapped">{{ marked }}</div>
 {% else %}<p><span class="ok">closed at layer {{ layer }}</span></p>
-<div class="text">{{ marked }}</div>
+<div class="text wrapped">{{ marked }}</div>
 {% endif %}
 {% endif %}
 

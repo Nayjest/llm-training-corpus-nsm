@@ -2875,6 +2875,8 @@
     kiss_no: "{agent:nom} {V:say:agent}, “No, it's too early”"
     not_kiss: "{agent:nom} {V:did_not_kiss:agent} {other:obj}"
     live_together: "{agent:nom} {V:lived:agent} with {other:obj}"
+    home_with: "{experiencer:nom} {V:be:experiencer} at home with {other:obj}"
+    live_next_door: "{agent:nom} {V:lived:agent} next door to {other:obj}"
     come_late: "{agent:nom} {V:came_home:agent} home very late without calling {other:obj}"
     get_angry: "{experiencer:nom} {V:got_angry:experiencer} with {other:obj}"
     be_angry_at: "{experiencer:nom} {V:angry_now:experiencer} with {other:obj}"
@@ -2961,7 +2963,8 @@
     cross_green: ["then {agent:nom} calmly {V:crossed:agent} the street", "then {agent:nom} calmly {V:crossed:agent} the street to {agent:gen:pron} friends"]
     known_reliable: ["all the neighbors knew that {other:nom:full} always gave back what {other:nom:pron} borrowed", "all the neighbors knew that {other:nom:full} could always be relied on", "{other:nom:full} had a good reputation: all the neighbors knew that {other:nom:pron} always gave back what {other:nom:pron} borrowed"]
     known_unreliable: ["all the neighbors knew that {other:nom:full} often did not give back what {other:nom:pron} borrowed", "all the neighbors knew that {other:nom:full} broke everything {other:nom:pron} borrowed", "{other:nom:full} had a bad reputation: all the neighbors knew that {other:nom:pron} often did not give back what {other:nom:pron} borrowed"]
-    ask_ladder: "one day, {agent:nom} {V:ask_for:agent} {addressee:obj:new} for a ladder"
+    have_ladder: "{holder:nom} {V:have:holder} a ladder"
+    ask_ladder: "one day, {agent:nom} {V:ask_for:agent} {addressee:obj:new} for {A:own:addressee} ladder"
     lend_ladder: "{agent:nom} gladly {V:lent:agent} {recipient:obj} the ladder"
     return_ladder: "{agent:nom} {V:gave_back:agent} the ladder to {recipient:obj}"
     refuse_ladder: "{agent:nom} {V:said_no:agent} to {addressee:obj}"
@@ -3177,6 +3180,8 @@
     drop: "{agent:nom} {V:drop:agent} {patient:obj}"
     fall_floor: "{patient:nom} {V:fall:patient} on the floor"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} a ball"
+    ball_hit: "the ball {V:ball_hit:patient} {patient:obj}"
     rule_glass: "{agent:nom} {V:say:agent} to {addressee:obj}, “Glass breaks easily”"
     be_by_river: "{experiencer:nom} {V:be:experiencer} by the river"
     be_heavy: "{theme:nom} was heavy"
@@ -3282,6 +3287,7 @@
     link_finally: finally {s}
     link_again: ["again {s}", "once again {s}"]
     link_morning: "in the morning {s}"
+    link_afternoon: "in the afternoon {s}"
     link_evening: "in the evening {s}"
     link_midnight: "at midnight {s}"
     link_next_morning: "the next morning {s}"
@@ -3315,6 +3321,7 @@
     all_played: "all the children agreed to {game:inf}"
     played: "the children agreed to {game:inf}"
   ask:
+    openings: ["Can you say", "Do you know", "Tell me", "Can you count", "So"]
     order: auxiliary
     auxiliaries: [was, were, did, could, can, is, are, does, had]
     do: {past: did, pres: does}
@@ -3395,6 +3402,7 @@
     name: "What is {animal:nom} called?"
   answers:
     morning: In the morning.
+    afternoon: In the afternoon.
     evening: In the evening.
     midnight: At midnight.
     next_morning: The next morning.

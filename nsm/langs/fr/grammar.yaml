@@ -3071,6 +3071,8 @@
     kiss_no: "{agent:nom} {V:say:agent} : « Non, c'est encore trop tôt »"
     not_kiss: "{agent:nom} ne {other:cl} {V:kissed:agent} pas {other:obj}"
     live_together: "{agent:nom} {V:lived:agent} avec {other:obj}"
+    home_with: "{experiencer:nom} {V:be:experiencer} à la maison avec {other:obj}"
+    live_next_door: "{agent:nom} {V:lived:agent} à côté de chez {other:obj}"
     come_late: "{agent:nom} {V:came_home:agent} à la maison très tard et ne {other:cl} {V:phoned:agent} pas {other:obj}"
     get_angry: "{experiencer:nom} {V:angry:experiencer} contre {other:obj}"
     be_angry_at: "{experiencer:nom} {V:angry_now:experiencer} contre {other:obj}"
@@ -3158,7 +3160,8 @@
     cross_green: ["ensuite, {agent:nom} {V:crossed:agent} la rue calmement", "au feu vert, {agent:nom} {V:crossed:agent} la rue calmement"]
     known_reliable: ["tous les voisins savaient que {other:nom:full} rendait toujours ce qu'on {other:cli:pron} prêtait", "tous les voisins savaient qu'on pouvait compter sur {other:obj:full}", "{other:nom:full} avait bonne réputation : tous les voisins savaient que {other:nom:pron} rendait toujours ce qu'on {other:cli:pron} prêtait"]
     known_unreliable: ["tous les voisins savaient que {other:nom:full} oubliait souvent de rendre ce qu'on {other:cli:pron} prêtait", "tous les voisins savaient que {other:nom:full} cassait tout ce qu'on {other:cli:pron} prêtait", "{other:nom:full} avait mauvaise réputation : tous les voisins savaient que {other:nom:pron} oubliait souvent de rendre ce qu'on {other:cli:pron} prêtait"]
-    ask_ladder: "un jour, {agent:nom} {addressee:cli} {V:ask_for:agent} une échelle {addressee:dat}"
+    have_ladder: "{holder:nom} {V:have:holder} une échelle"
+    ask_ladder: "un jour, {agent:nom} {addressee:cli} {V:ask_for:agent} son échelle {addressee:dat}"
     lend_ladder: "{agent:nom} {recipient:cli} {V:lent:agent} volontiers l'échelle {recipient:dat}"
     return_ladder: "{agent:nom} {recipient:cli} {V:give_back:agent} l'échelle {recipient:dat}"
     refuse_ladder: "{agent:nom} {addressee:cli} {V:said_no:agent} {addressee:dat}"
@@ -3384,6 +3387,8 @@
     drop: "{patient:nom} {V:slipped:patient} des mains de {agent:obj:full}"
     fall_floor: "{patient:nom} {V:fall:patient} par terre"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} un ballon"
+    ball_hit: "le ballon {patient:cl} {V:ball_hit:patient} {patient:obj}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} : « Le verre se casse facilement »"
     be_by_river: "{experiencer:nom} {V:be:experiencer} au bord de la rivière"
     be_heavy: "{theme:nom} {A:heavy:theme}"
@@ -3492,6 +3497,7 @@
     link_finally: "{s} enfin"
     link_again: ["à nouveau, {s}", "de nouveau, {s}"]
     link_morning: "le matin, {s}"
+    link_afternoon: "l'après-midi, {s}"
     link_evening: "le soir, {s}"
     link_midnight: "à minuit, {s}"
     link_next_morning: "le lendemain matin, {s}"
@@ -3526,6 +3532,7 @@
   # revint ?»): no `order`, as a verb before a full subject with objects
   # after it is no French question.
   ask:
+    openings: ["Tu sais", "Tu peux me dire", "Rappelle-moi", "Dis-moi", "Tu peux compter"]
     # a question about a text, and an answer that tells one of its events
     # again, say an event in the passé composé, as people ask and answer:
     # «Pourquoi est-ce qu'André a caché la poire ?» — «Parce que Marie a
@@ -3601,6 +3608,7 @@
     name: "Comment s'appelle {animal:nom} ?"
   answers:
     morning: Le matin.
+    afternoon: "L'après-midi."
     evening: Le soir.
     midnight: À minuit.
     next_morning: Le lendemain matin.
@@ -3822,8 +3830,7 @@
   followup:
     who: ["Qui {p} ?", "Qui est-ce qui {p} ?", "Et qui {p} ?"]
     and: ["Et {name} ?", "Et pour {name} ?"]
-    else: ["Qui d'autre ?", "Et qui d'autre ?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["Qui d'autre ?", "Et qui d'autre ?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Non, je voulais dire {name}.", "Non, je pensais à {name}.", "Pardon, je voulais dire {name}."]
     again: ["Quelqu'un d'autre ?", "Et quelqu'un d'autre ?"]
     nobody_else: Personne d'autre.

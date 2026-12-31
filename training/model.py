@@ -43,14 +43,50 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
         pad_token_id=eos, attn_implementation="sdpa")
 
 
+def vg3_shape(m: dict, vocab: int) -> tuple[dict, list[int]]:
+    """Trade depth for one extra head, staying within the vg2.1 parameter count."""
+    d, n, h, k, f = (m[key] for key in ("hidden_size", "layers", "heads", "head_dim", "ffn"))
+    if h != m["kv_heads"] or d != h * k or k < 2 or k % 2 or n < 2:
+        raise ValueError("Expected at least two blocks and full attention with an even head dimension")
+    # vg2.1 pays for the gates and scalar mixes by narrowing its last FFN.
+    gates = n * h * d + n - 1
+    last = 8 * ((3 * d * f - gates) // (24 * d))
+    budget = d * (vocab + 1) + n * (4 * d * d + 2 * d + 2 * k) + gates + 3 * d * ((n - 1) * f + last)
+    heads = h + 1
+    # In 4XS an extra 32 channels would spend more than the entire budget
+    # on embeddings. Step down in groups of eight until two blocks fit.
+    dim = k
+    while dim >= 2:
+        width = heads * dim
+        available = budget - width * (vocab + 1) + 1  # no mix scalar in layer zero
+        fixed = 4 * width * width + 2 * width + 2 * dim + heads * width + 1
+        depth = max(2, round(available / (fixed + 3 * width * width * (f / d))) + 1)
+        units = (available - depth * fixed) // (24 * width)
+        if units >= depth:
+            break
+        dim = 8 * ((dim - 1) // 8) if dim > 8 else dim - 2
+    else:
+        raise ValueError("Insufficient budget for vg3")
+    widths = [8 * (((i + 1) * units) // depth - i * units // depth) for i in range(depth)]
+    # Match the native projection sizes used for seeded initialization in the trial.
+    extra = 8 * math.ceil((depth * heads * width + depth - 1) / (24 * width))
+    return dict(m, hidden_size=width, layers=depth, heads=heads, kv_heads=heads,
+                head_dim=dim, ffn=max(widths) + extra), widths
+
+
 def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     torch.manual_seed(seed)
-    model = Qwen3ForCausalLM(config_of(cfg, vocab, eos))
-    if cfg["model"]["arch"] == "value_gated":
-        version = cfg["model"].get("arch_version", DECODERS["value_gated"][1])
-        if version not in (1, 2):
+    m = cfg["model"]
+    gated = m["arch"] == "value_gated"
+    version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
+    widths = None
+    if version == 3:
+        m, widths = vg3_shape(m, vocab)
+    model = Qwen3ForCausalLM(config_of({"model": m}, vocab, eos))
+    if gated:
+        if version not in (1, 2, "2.1", 3):
             raise ValueError(f"Unknown Value + Gated version {version}")
-        model = from_qwen3(model, ffn_activation="gelu" if version == 2 else "silu")
+        model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
     return prepare(model, cfg["model"])
 
 

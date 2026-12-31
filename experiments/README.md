@@ -813,12 +813,17 @@ are optimiser steps at batch 256.
   [ten-epoch comparison on 0.33.0](confirm_sat/README.md#geglu-on-0330),
   S, M and L gained 28, 11 and 9 of 977 checks on seed 0. The mean
   rose from 391.67 to 407.67. Concept recall was nearly flat on
-  average, with a loss of 14 on L. Use `vg2` at all sizes.
+  average, with a loss of 14 on L. This led to `vg2` at all sizes.
 - **F54. The four follow-ups to GEGLU lost on average.** In the
   [0.33.0 comparison](confirm_sat/README.md#four-follow-ups-to-geglu-on-0330),
   50% RoPE gained four chat checks on M but lost one on S and 19 on L.
   Two-token prediction lost seven at each size. The separate 2.0.0
   benchmark also favored `vg2`. Keep full RoPE and exact GEGLU.
+
+- **F55. One extra head and late weight averaging improved chat at every tested size.**
+  In the [0.35.0 comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350),
+  vg3 gained 22, 7 and 37 correct replies out of 2,098 on S, M and L.
+  Each comparison used one seed. Rule and event transfer stayed near chance.
 
 ## Rules for every experiment
 
@@ -950,14 +955,22 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
    (F52). The [ten-epoch GEGLU comparison](confirm_sat/README.md#geglu-on-0330)
    selected vg2 (F53). The [follow-ups](confirm_sat/README.md#four-follow-ups-to-geglu-on-0330)
-   retained it (F54). Measure the fused GEGLU kernel in the full training
-   loop before considering a change. Track counting, uncertainty and
+   retained it (F54). [Fused GEGLU on 0.35.0](confirm_sat/README.md#fused-geglu-on-0350)
+   shortened training steps at all three sizes. The
+   [next comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350)
+   selected `vg3` for new runs (F55).
+   Hold that revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.
    The [paired book cognition check](../bench/books/README.md) now
-   accompanies final evaluation at every size (F37). The
-   [full-pass comparison](book_pass/README.md) is complete at S. Use one
+   accompanies final evaluation at every size (F37).
+   In the [dependency pilot](dependency/README.md), a reference reader
+   with a programmed clock comparison and supervised intermediate answers
+   solved 512 of 512 paired cases with familiar wording and zero of 512
+   after a new phrasing of the same comparison. Check novel wording
+   separately when testing whether chat training teaches this skill.
+   The [full-pass comparison](book_pass/README.md) is complete at S. Use one
    full read for mixed training and pin zero to reproduce sampled controls.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills

@@ -4,6 +4,7 @@
 """
 
 import hashlib
+import html
 import json
 import re
 import tempfile
@@ -14,8 +15,9 @@ from urllib.parse import quote, urlencode
 
 from fastapi.testclient import TestClient
 
-from explorer import answers, books, guide, lesson, reference, releases
-from explorer.app import app, library, stats
+from explorer import answers, blocks, books, guide, lesson, reference, releases
+from explorer.app import PER_PAGE, app, library, records, stats
+from nsm.core import kinds
 from nsm import validate
 
 client = TestClient(app)
@@ -193,12 +195,16 @@ class InteractiveGuide(unittest.TestCase):
 
     def test_benchmark_inventory(self):
         page = client.get("/bench?lang=en&skill=chat")
-        self.assertEqual(page.context["inventory"], dict(version="6.0.0", cases=874,
-                                                         checks=2098, unique=2084, skills=66))
-        self.assertIn("Benchmark v6.0.0", page.text)
+        self.assertEqual(page.context["inventory"], dict(version="7.0.0", cases=1194,
+                                                         checks=2818, unique=2804, skills=72))
+        self.assertIn("Benchmark v7.0.0", page.text)
         self.assertIn("30 cases · 30 checks", page.text)
         self.assertIn("Reply to the last turn", page.text)
-        self.assertIn("15 cases · 16 checks", client.get("/bench?lang=fr").text)
+        self.assertIn("76 cases · 173 checks", client.get("/bench?lang=fr").text)
+        convert = client.get("/bench?lang=uk&skill=data_convert").text
+        self.assertIn("10 cases · 10 checks", convert)
+        self.assertIn("Expected block · tsv", convert)
+        self.assertIn("· order: rows, keys", convert)
         self.assertIn("Continue the text", client.get("/bench?lang=uk").text)
 
     def test_different_benchmark_versions(self):
@@ -417,6 +423,133 @@ class Pages(unittest.TestCase):
         self.assertIn("Molecules by layer", page)
         self.assertIn('id="lemmas"', page)
 
+
+
+TABLE = "| name | age |\n|---|---|\n| Оля | 34 |"
+CSV = "```csv\nname,age\nОля,34\n```"
+
+
+def texts(page: str, lang: str) -> list[str]:
+    """The record texts of a page, unescaped."""
+    return [html.unescape(t) for t in re.findall(f'<div class="text" lang="{lang}">(.*?)</div>', page, re.S)]
+
+
+def pres(page: str) -> list[str]:
+    return [html.unescape(t) for t in re.findall(r'<pre class="text"[^>]*>(.*?)</pre>', page, re.S)]
+
+
+class RecordText(unittest.TestCase):
+    """Record text is shown as it is: every character, escaped, unwrapped."""
+
+    def test_record_text_is_the_released_text(self):
+        for kind in kinds.RECORDS:
+            with self.subTest(kind=kind):
+                page = client.get(f"/?lang=uk&kind={kind}")
+                self.assertEqual(page.status_code, 200)
+                expected = [r["text"] for r in records("uk") if r["type"] == kind][:PER_PAGE]
+                self.assertEqual(texts(page.text, "uk"), expected)
+
+    def test_html_is_escaped_and_tags_filter(self):
+        rows = [dict(type="structured", split="train", text="<table>\n<tr><th>name</th></tr>\n</table>",
+                     tags=["structured:convert", "to:html_table"]),
+                dict(type="structured", split="train", text=TABLE + "\n> Скільки років Олі?\n< 34",
+                     tags=["structured:read"])]
+        with mock.patch("explorer.app.records", return_value=rows):
+            page = client.get("/?lang=uk").text
+            self.assertIn("&lt;table&gt;", page)
+            self.assertNotIn("<table>\n<tr>", page)
+            self.assertEqual(texts(page, "uk"), [r["text"] for r in rows])
+            self.assertIn('<select name="tag"', page)
+            self.assertIn("<option>to:html_table</option>", page)
+            only = client.get("/?lang=uk&tag=structured:read").text
+            self.assertEqual(texts(only, "uk"), [rows[1]["text"]])
+            # the chat view: the table in a <pre>, the question as prose
+            self.assertIn(TABLE, pres(only))
+            self.assertIn("Скільки років Олі?", only)
+        with mock.patch("explorer.app.records", return_value=[{**r, "tags": []} for r in rows]):
+            self.assertNotIn('<select name="tag"', client.get("/?lang=uk").text)
+
+    def test_record_text_does_not_wrap(self):
+        css = (reference.ROOT / "explorer/static/explorer.css").read_text(encoding="utf-8")
+        rule = re.search(r"^\.text \{([^}]*)\}", css, re.M).group(1)
+        for part in ("white-space: pre;", "overflow-x: auto;", "tab-size: 8;"):
+            self.assertIn(part, rule)
+
+    def test_blocks(self):
+        message = f"Ось дані:\n{TABLE}\nСкільки рядків?\n{CSV}\n  indented\n\tand a tab\nКінець."
+        parts = blocks.split(message)
+        self.assertEqual("\n".join(p.text for p in parts), message)
+        self.assertEqual([p.block for p in parts], [False, True, False, True, False])
+        self.assertEqual(parts[3].text, CSV + "\n  indented\n\tand a tab")
+        # a fence holds its empty lines and runs to its closing fence of the same length
+        self.assertEqual(blocks.split("````\na\n\n```\n````\nb"),
+                         [blocks.Part(True, "````\na\n\n```\n````"), blocks.Part(False, "b")])
+        self.assertEqual(blocks.split("name,age\nОля,34"), [blocks.Part(True, "name,age\nОля,34")])
+        board = "Ось поле:\n3 X O X\n2 . X O\n1 . O .\n  1 2 3\nЧий хід?"
+        self.assertEqual([p.block for p in blocks.split(board)], [False, True, False])
+        code = "число = 25\nif число % 2 == 0:\n    print(1)\nelse:\n    print(2)"
+        self.assertEqual(blocks.split(code), [blocks.Part(True, code)])
+        line = "Точки на прямій:\n   A    B\n|----|----|"
+        self.assertEqual([p.block for p in blocks.split(line)], [False, True])
+        self.assertEqual(blocks.split('[{"name": "Оля"}]'), [blocks.Part(True, '[{"name": "Оля"}]')])
+        for prose in ("Оля, Тарас і Ліна.", "Їй 3,5 року.", "Він сказав: «так».", "А я ж?", "1 + 6 =",
+                      "[12:38] Оля: Привіт!\n[12:39] Тарас: Привіт!"):
+            self.assertEqual(blocks.split(prose), [blocks.Part(False, prose)], prose)
+
+    def test_bench_block_item(self):
+        case = dict(id="data_convert_1", skill="data_convert", related=["structured"], novelty="a fixture",
+                    text=TABLE, checks=1,
+                    ask=[dict(q="Запиши цю таблицю як CSV.",
+                              block=dict(format="csv", order=["rows"], text="name,age\nОля,34"))])
+        data = dict(available=["uk"], counts={"data_convert": 1}, inventory=guide.inventory(),
+                    rows=[case], checks=1)
+        with mock.patch.object(guide, "benchmarks", return_value=data):
+            page = client.get("/bench?lang=uk").text
+        self.assertIn('id="data_convert_1"', page)
+        self.assertIn("Expected block · csv", page)
+        self.assertIn("order: rows", page)
+        self.assertIn("name,age\nОля,34", pres(page))
+        self.assertEqual(texts(page, "uk"), [TABLE])
+
+    def test_answers_blocks(self):
+        files = {"bench": {"one": None, "two": None}}
+        runs = [dict(name=name, commit=name) for name in files["bench"]]
+        key = ("uk", "uk.data_convert_1", "Запиши цю таблицю як CSV.")
+        left = {key: dict(answer=CSV, passed=True, skill="data_convert", text=TABLE, bench_version="5.0.0")}
+        right = {key: dict(answer="```csv\nname;age\nОля;34\n```", passed=False, skill="data_convert",
+                           text=TABLE, bench_version="5.0.0")}
+        with (mock.patch.object(answers, "archives", return_value=files),
+              mock.patch.object(guide, "runs", return_value=runs),
+              mock.patch.object(answers, "outputs", side_effect=[left, right])):
+            page = client.get("/answers").text
+        found = pres(page)
+        self.assertIn(TABLE, found)                           # the prompt
+        self.assertIn(CSV, found)                             # run A
+        self.assertIn(right[key]["answer"], found)            # run B
+        self.assertIn('<span class="ok">Pass</span>', page)
+        self.assertIn('<span class="bad">Fail</span>', page)
+
+
+class GenerateRecords(unittest.TestCase):
+    def test_every_type_and_language(self):
+        for kind in kinds.RECORDS:
+            with self.subTest(kind=kind):
+                page = client.get(f"/generate/records?type={kind}&seed=7&n=1")
+                self.assertEqual(page.status_code, 200)
+                for code in page.context["codes"]:
+                    self.assertTrue(texts(page.text, code) or code in page.context["missing"], code)
+        self.assertEqual(client.get("/generate/records?type=hide_find").status_code, 404)
+
+    def test_seed_languages_and_verdict(self):
+        url = "/generate/records?type=clock&lang=uk&lang=en&seed=7&n=2"
+        page = client.get(url)
+        self.assertEqual(page.context["codes"], ["en", "uk"])
+        self.assertEqual([len(texts(page.text, c)) for c in ("en", "uk")], [2, 2])
+        self.assertEqual(page.text, client.get(url).text)      # the seed reproduces it
+        self.assertNotIn("Validator", page.text)
+        checked = client.get(url + "&check=1")
+        self.assertEqual(checked.context["findings"], {"en": (), "uk": ()})
+        self.assertIn('<span class="ok">clean</span>', checked.text)
 
 
 class Graph(unittest.TestCase):

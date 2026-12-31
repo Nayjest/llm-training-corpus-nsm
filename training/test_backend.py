@@ -38,7 +38,7 @@ class BackendTests(unittest.TestCase):
                     self.assertEqual(common.run_name(cfg), default["name"])
                 bare, = config.expand([dict(row, no_books=True, instruction_rate=0, no_contrast=True)])
                 bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
-                self.assertEqual(bare["name"], cfg["name"] + "-vg2")         # the decoder and its version
+                self.assertEqual(bare["name"], cfg["name"] + "-vg3")         # the decoder and its version
                 self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
                 self.assertIn("--no-contrast", bare_cmd)
                 self.assertNotIn("--no-contrast", agent.command_of(default, {"save_minutes": 5})[0])
@@ -52,14 +52,25 @@ class BackendTests(unittest.TestCase):
                 self.assertNotIn("--no-books", agent.command_of(default, {"save_minutes": 5})[0])
                 self.assertEqual(cfg["model"]["arch"], "value_gated")
                 self.assertEqual(common.backend(cfg["model"]), "packed")
+                vg21, = config.expand([dict(row, legacy_vg21=True)])
+                self.assertEqual(vg21["name"], default["name"].replace("-vg3", "-vg2.1"))
+                self.assertIn("--legacy-vg2.1", agent.command_of(vg21, {"save_minutes": 5})[0])
+                for flag in ("legacy_qwen3", "legacy_vg2"):
+                    with self.assertRaises(ValueError):
+                        config.expand([dict(row, legacy_vg21=True, **{flag: True})])
+                vg2, = config.expand([dict(row, legacy_vg2=True)])
+                self.assertEqual(vg2["name"], default["name"].replace("-vg3", "-vg2"))
+                self.assertIn("--legacy-vg2", agent.command_of(vg2, {"save_minutes": 5})[0])
+                with self.assertRaises(ValueError):
+                    config.expand([dict(row, legacy_qwen3=True, legacy_vg2=True)])
                 legacy, = config.expand([dict(row, legacy_qwen3=True)])
-                self.assertEqual(legacy["name"], default["name"].replace("-vg2", "-qwen3v1"))
+                self.assertEqual(legacy["name"], default["name"].replace("-vg3", "-qwen3v1"))
                 self.assertNotIn("--legacy-qwen3", agent.command_of(default, {"save_minutes": 5})[0])
                 self.assertIn("--legacy-qwen3", agent.command_of(legacy, {"save_minutes": 5})[0])
                 self.assertEqual(common.run_name(cfg), default["name"])
                 native, packed = config.expand([dict(row, backend="native"), dict(row, backend="packed")])
                 self.assertEqual(default["name"], native["name"])
-                self.assertEqual(native["name"].replace("-vg2", "-packed-vg2"), packed["name"])
+                self.assertEqual(native["name"].replace("-vg3", "-packed-vg3"), packed["name"])
                 cfg["model"]["backend"] = "packed"
                 self.assertEqual(common.run_name(cfg), packed["name"])
                 cmd, _ = agent.command_of(packed, {"save_minutes": 5})

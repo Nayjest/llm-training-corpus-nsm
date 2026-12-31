@@ -258,3 +258,1787 @@
     - q: "Nein, ich meinte Paul."
       expect: ["Vier", "4", hatte sechs … noch vier, hatte 6 … noch 4]
       reject: ["Drei", "Sechs", "3", "6"]
+
+
+# Tables: the opening as a Markdown table, as `forms.table` writes it,
+# and the same facts told as prose (`table_prose`), with the same
+# questions. Train's tables have two columns and two or three rows; the
+# `beyond` cases have more rows or a third column.
+
+
+- id: table_who_what
+  skill: table
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: who has what, read from a table, and one change the text after it makes
+  related: [trade, gift_more]
+  novelty: three rows, names and things no table of train holds together
+  text: |-
+    Am Anfang:
+    | Wer | Was |
+    |---|---|
+    | Lena | Rote Tasse |
+    | Paul | Blaue Pflaume |
+    | Anna | Buch |
+    Anna gab Paul das Buch.
+  ask:
+    - q: "Wer hat die Tasse?"
+      expect: ["Lena"]
+      reject: ["Paul", "Anna"]
+    - q: "Wer hat das Buch?"
+      expect: ["Paul"]
+      reject: ["Anna", "Lena"]
+    - q: "Hatte Anna das Buch am Anfang?"
+      expect: ["ja"]
+    - q: "Hat Anna das Buch jetzt?"
+      expect: ["nein"]
+    - q: "Welche Farbe hat die Pflaume?"
+      expect: ["blau", "blaue"]
+      reject: ["rot"]
+
+- id: table_who_what_prose
+  skill: table_prose
+  subskill: table.has
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [trade, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Lena hatte eine rote Tasse, Paul eine blaue Pflaume und Anna ein Buch. Anna gab Paul das Buch.
+  ask:
+    - q: "Wer hat die Tasse?"
+      expect: ["Lena"]
+      reject: ["Paul", "Anna"]
+    - q: "Wer hat das Buch?"
+      expect: ["Paul"]
+      reject: ["Anna", "Lena"]
+    - q: "Hatte Anna das Buch am Anfang?"
+      expect: ["ja"]
+    - q: "Hat Anna das Buch jetzt?"
+      expect: ["nein"]
+    - q: "Welche Farbe hat die Pflaume?"
+      expect: ["blau", "blaue"]
+      reject: ["rot"]
+
+- id: table_what_where
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: what lies where, read from a table, and a thing the text moves
+  related: [room, on_and_under]
+  novelty: three rows, things and places no table of train holds together
+  text: |-
+    Am Anfang:
+    | Was | Wo |
+    |---|---|
+    | Schlüssel | Unter dem Bett |
+    | Regenschirm | Im Regal |
+    | Korb | Auf dem Tisch |
+    Paul legte den Schlüssel in den Korb.
+  ask:
+    - q: "Wo ist der Regenschirm?"
+      expect: ["im Regal"]
+      reject: ["unter dem Bett", "auf dem Tisch"]
+    - q: "Wo ist der Schlüssel?"
+      expect: ["im Korb"]
+      reject: ["unter dem Bett"]
+    - q: "Was ist im Regal?"
+      expect: ["Regenschirm", "der Regenschirm"]
+      reject: ["Schlüssel", "Korb"]
+    - q: "Liegt der Schlüssel unter dem Bett?"
+      expect: ["nein"]
+    - q: "Steht der Korb auf dem Tisch?"
+      expect: ["ja"]
+
+- id: table_what_where_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: transfer
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Der Schlüssel lag unter dem Bett, der Regenschirm im Regal, und der Korb stand auf dem Tisch. Paul legte den Schlüssel in den Korb.
+  ask:
+    - q: "Wo ist der Regenschirm?"
+      expect: ["im Regal"]
+      reject: ["unter dem Bett", "auf dem Tisch"]
+    - q: "Wo ist der Schlüssel?"
+      expect: ["im Korb"]
+      reject: ["unter dem Bett"]
+    - q: "Was ist im Regal?"
+      expect: ["Regenschirm", "der Regenschirm"]
+      reject: ["Schlüssel", "Korb"]
+    - q: "Liegt der Schlüssel unter dem Bett?"
+      expect: ["nein"]
+    - q: "Steht der Korb auf dem Tisch?"
+      expect: ["ja"]
+
+- id: table_four_rows
+  skill: table
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: how many each has, from four rows of a table, after a gift the text tells
+  related: [compare, gift_more]
+  novelty: four rows of numbers; train's tables have at most three
+  text: |-
+    Am Anfang:
+    | Wer | Was |
+    |---|---|
+    | Lena | Drei Birnen |
+    | Paul | Sieben Birnen |
+    | Anna | Fünf Birnen |
+    | Tom | Zwei Birnen |
+    Anna gab Tom vier Birnen.
+  ask:
+    - q: "Wie viele Birnen hat Paul?"
+      expect: ["sieben", "7"]
+      reject: ["drei", "fünf", "zwei"]
+    - q: "Wie viele Birnen hat Tom?"
+      expect: ["sechs", "6"]
+      reject: ["zwei", "vier"]
+    - q: "Wer hat mehr Birnen: Lena oder Anna?"
+      expect: ["Lena"]
+      reject: ["Anna"]
+    - q: "Wer hat mehr Birnen: Tom oder Paul?"
+      expect: ["Paul"]
+      reject: ["Tom"]
+
+- id: table_four_rows_prose
+  skill: table_prose
+  subskill: table.compare
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [compare, gift_more]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Lena hatte drei Birnen, Paul sieben, Anna fünf und Tom zwei. Anna gab Tom vier Birnen.
+  ask:
+    - q: "Wie viele Birnen hat Paul?"
+      expect: ["sieben", "7"]
+      reject: ["drei", "fünf", "zwei"]
+    - q: "Wie viele Birnen hat Tom?"
+      expect: ["sechs", "6"]
+      reject: ["zwei", "vier"]
+    - q: "Wer hat mehr Birnen: Lena oder Anna?"
+      expect: ["Lena"]
+      reject: ["Anna"]
+    - q: "Wer hat mehr Birnen: Tom oder Paul?"
+      expect: ["Paul"]
+      reject: ["Tom"]
+
+- id: table_three_columns
+  skill: table
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: a row read across three columns, who has a thing and where it lies
+  related: [room, trade]
+  novelty: a third column; train's tables have two
+  text: |-
+    Am Anfang:
+    | Wer | Was | Wo |
+    |---|---|---|
+    | Lena | Tasse | Auf dem Tisch |
+    | Paul | Telefon | In der Tasche |
+    | Anna | Schlüssel | Unter dem Stuhl |
+  ask:
+    - q: "Wo ist das Telefon?"
+      expect: ["in der Tasche"]
+      reject: ["auf dem Tisch", "unter dem Stuhl"]
+    - q: "Wer hat den Schlüssel?"
+      expect: ["Anna"]
+      reject: ["Lena", "Paul"]
+    - q: "Was ist auf dem Tisch?"
+      expect: ["Tasse", "die Tasse", "eine Tasse"]
+      reject: ["Telefon", "Schlüssel"]
+    - q: "Liegt der Schlüssel in der Tasche?"
+      expect: ["nein"]
+    - q: "Hat Paul das Telefon?"
+      expect: ["ja"]
+
+- id: table_three_columns_prose
+  skill: table_prose
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, trade]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Lena hatte eine Tasse, die auf dem Tisch stand. Paul hatte ein Telefon in der Tasche und Anna einen Schlüssel unter dem Stuhl.
+  ask:
+    - q: "Wo ist das Telefon?"
+      expect: ["in der Tasche"]
+      reject: ["auf dem Tisch", "unter dem Stuhl"]
+    - q: "Wer hat den Schlüssel?"
+      expect: ["Anna"]
+      reject: ["Lena", "Paul"]
+    - q: "Was ist auf dem Tisch?"
+      expect: ["Tasse", "die Tasse", "eine Tasse"]
+      reject: ["Telefon", "Schlüssel"]
+    - q: "Liegt der Schlüssel in der Tasche?"
+      expect: ["nein"]
+    - q: "Hat Paul das Telefon?"
+      expect: ["ja"]
+
+- id: table_six_rows
+  skill: table
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the first and the last of six rows, and rows between them
+  related: [room, on_and_under]
+  novelty: six rows; train's tables have at most three
+  text: |-
+    Am Anfang:
+    | Was | Wo |
+    |---|---|
+    | Tasse | Auf dem Tisch |
+    | Buch | Auf dem Bett |
+    | Bleistift | In der Schachtel |
+    | Apfel | Im Korb |
+    | Telefon | Auf dem Stuhl |
+    | Schlüssel | Unter dem Bett |
+  ask:
+    - q: "Wo ist der Schlüssel?"
+      expect: ["unter dem Bett"]
+      reject: ["auf dem Bett", "auf dem Tisch"]
+    - q: "Wo ist die Tasse?"
+      expect: ["auf dem Tisch"]
+      reject: ["unter dem Bett", "auf dem Bett"]
+    - q: "Was ist im Korb?"
+      expect: ["Apfel", "der Apfel", "ein Apfel"]
+      reject: ["Bleistift", "Telefon"]
+    - q: "Liegt das Telefon auf dem Stuhl?"
+      expect: ["ja"]
+    - q: "Liegt der Bleistift auf dem Bett?"
+      expect: ["nein"]
+
+- id: table_six_rows_prose
+  skill: table_prose
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of the table case without `_prose`, told as prose
+  related: [room, on_and_under]
+  novelty: the table case's facts in one sentence
+  text: |-
+    Die Tasse stand auf dem Tisch, das Buch lag auf dem Bett und der Bleistift in der Schachtel. Der Apfel lag im Korb, das Telefon auf dem Stuhl und der Schlüssel unter dem Bett.
+  ask:
+    - q: "Wo ist der Schlüssel?"
+      expect: ["unter dem Bett"]
+      reject: ["auf dem Bett", "auf dem Tisch"]
+    - q: "Wo ist die Tasse?"
+      expect: ["auf dem Tisch"]
+      reject: ["unter dem Bett", "auf dem Bett"]
+    - q: "Was ist im Korb?"
+      expect: ["Apfel", "der Apfel", "ein Apfel"]
+      reject: ["Bleistift", "Telefon"]
+    - q: "Liegt das Telefon auf dem Stuhl?"
+      expect: ["ja"]
+    - q: "Liegt der Bleistift auf dem Bett?"
+      expect: ["nein"]
+
+# JSON and YAML: the rows of three table cases in another layout, with
+# the same text after them and the same questions; the `_prose` twins
+# of those cases are the control for these too. Their keys are English,
+# as every JSON and YAML key of the structured records is.
+
+- id: json_who_what
+  skill: json
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as JSON
+  related: [trade, gift_more]
+  novelty: the table case's rows as a JSON list of objects, keys in English; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Am Anfang:
+    [
+      {"who": "Lena", "what": "Rote Tasse"},
+      {"who": "Paul", "what": "Blaue Pflaume"},
+      {"who": "Anna", "what": "Buch"}
+    ]
+    Anna gab Paul das Buch.
+  ask:
+    - q: "Wer hat die Tasse?"
+      expect: ["Lena"]
+      reject: ["Paul", "Anna"]
+    - q: "Wer hat das Buch?"
+      expect: ["Paul"]
+      reject: ["Anna", "Lena"]
+    - q: "Hatte Anna das Buch am Anfang?"
+      expect: ["ja"]
+    - q: "Hat Anna das Buch jetzt?"
+      expect: ["nein"]
+    - q: "Welche Farbe hat die Pflaume?"
+      expect: ["blau", "blaue"]
+      reject: ["rot"]
+
+- id: json_what_where
+  skill: json
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as JSON
+  related: [room, on_and_under]
+  novelty: the table case's rows as a JSON list of objects, keys in English; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Am Anfang:
+    [
+      {"what": "Schlüssel", "where": "Unter dem Bett"},
+      {"what": "Regenschirm", "where": "Im Regal"},
+      {"what": "Korb", "where": "Auf dem Tisch"}
+    ]
+    Paul legte den Schlüssel in den Korb.
+  ask:
+    - q: "Wo ist der Regenschirm?"
+      expect: ["im Regal"]
+      reject: ["unter dem Bett", "auf dem Tisch"]
+    - q: "Wo ist der Schlüssel?"
+      expect: ["im Korb"]
+      reject: ["unter dem Bett"]
+    - q: "Was ist im Regal?"
+      expect: ["Regenschirm", "der Regenschirm"]
+      reject: ["Schlüssel", "Korb"]
+    - q: "Liegt der Schlüssel unter dem Bett?"
+      expect: ["nein"]
+    - q: "Steht der Korb auf dem Tisch?"
+      expect: ["ja"]
+
+- id: json_three_columns
+  skill: json
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as JSON
+  related: [room, trade]
+  novelty: the table case's rows as a JSON list of objects, keys in English; train shows no JSON
+  new_words: ["{", "}"]
+  text: |-
+    Am Anfang:
+    [
+      {"who": "Lena", "what": "Tasse", "where": "Auf dem Tisch"},
+      {"who": "Paul", "what": "Telefon", "where": "In der Tasche"},
+      {"who": "Anna", "what": "Schlüssel", "where": "Unter dem Stuhl"}
+    ]
+  ask:
+    - q: "Wo ist das Telefon?"
+      expect: ["in der Tasche"]
+      reject: ["auf dem Tisch", "unter dem Stuhl"]
+    - q: "Wer hat den Schlüssel?"
+      expect: ["Anna"]
+      reject: ["Lena", "Paul"]
+    - q: "Was ist auf dem Tisch?"
+      expect: ["Tasse", "die Tasse", "eine Tasse"]
+      reject: ["Telefon", "Schlüssel"]
+    - q: "Liegt der Schlüssel in der Tasche?"
+      expect: ["nein"]
+    - q: "Hat Paul das Telefon?"
+      expect: ["ja"]
+
+- id: yaml_who_what
+  skill: yaml
+  subskill: table.has
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_who_what, laid out as YAML
+  related: [trade, gift_more]
+  novelty: the table case's rows as a YAML list of mappings, keys in English; train shows no YAML
+  text: |-
+    Am Anfang:
+    - who: Lena
+      what: Rote Tasse
+    - who: Paul
+      what: Blaue Pflaume
+    - who: Anna
+      what: Buch
+    Anna gab Paul das Buch.
+  ask:
+    - q: "Wer hat die Tasse?"
+      expect: ["Lena"]
+      reject: ["Paul", "Anna"]
+    - q: "Wer hat das Buch?"
+      expect: ["Paul"]
+      reject: ["Anna", "Lena"]
+    - q: "Hatte Anna das Buch am Anfang?"
+      expect: ["ja"]
+    - q: "Hat Anna das Buch jetzt?"
+      expect: ["nein"]
+    - q: "Welche Farbe hat die Pflaume?"
+      expect: ["blau", "blaue"]
+      reject: ["rot"]
+
+- id: yaml_what_where
+  skill: yaml
+  subskill: table.where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_what_where, laid out as YAML
+  related: [room, on_and_under]
+  novelty: the table case's rows as a YAML list of mappings, keys in English; train shows no YAML
+  text: |-
+    Am Anfang:
+    - what: Schlüssel
+      where: Unter dem Bett
+    - what: Regenschirm
+      where: Im Regal
+    - what: Korb
+      where: Auf dem Tisch
+    Paul legte den Schlüssel in den Korb.
+  ask:
+    - q: "Wo ist der Regenschirm?"
+      expect: ["im Regal"]
+      reject: ["unter dem Bett", "auf dem Tisch"]
+    - q: "Wo ist der Schlüssel?"
+      expect: ["im Korb"]
+      reject: ["unter dem Bett"]
+    - q: "Was ist im Regal?"
+      expect: ["Regenschirm", "der Regenschirm"]
+      reject: ["Schlüssel", "Korb"]
+    - q: "Liegt der Schlüssel unter dem Bett?"
+      expect: ["nein"]
+    - q: "Steht der Korb auf dem Tisch?"
+      expect: ["ja"]
+
+- id: yaml_three_columns
+  skill: yaml
+  subskill: table.has_where
+  form: seen
+  generalizes: beyond
+  checks: the facts of table_three_columns, laid out as YAML
+  related: [room, trade]
+  novelty: the table case's rows as a YAML list of mappings, keys in English; train shows no YAML
+  text: |-
+    Am Anfang:
+    - who: Lena
+      what: Tasse
+      where: Auf dem Tisch
+    - who: Paul
+      what: Telefon
+      where: In der Tasche
+    - who: Anna
+      what: Schlüssel
+      where: Unter dem Stuhl
+  ask:
+    - q: "Wo ist das Telefon?"
+      expect: ["in der Tasche"]
+      reject: ["auf dem Tisch", "unter dem Stuhl"]
+    - q: "Wer hat den Schlüssel?"
+      expect: ["Anna"]
+      reject: ["Lena", "Paul"]
+    - q: "Was ist auf dem Tisch?"
+      expect: ["Tasse", "die Tasse", "eine Tasse"]
+      reject: ["Telefon", "Schlüssel"]
+    - q: "Liegt der Schlüssel in der Tasche?"
+      expect: ["nein"]
+    - q: "Hat Paul das Telefon?"
+      expect: ["ja"]
+
+
+# Formats (docs/proposals/formats.md §9.1): data in CSV, TSV, JSON, YAML,
+# key: value lines, aligned text, HTML and Markdown, read (`data_read`; its
+# `_prose` twins tell the same facts as sentences), sorted and aligned
+# (`data_order`), changed (`data_transform`), converted (`data_convert`)
+# and repaired (`data_repair`). JSON and YAML keys are English; tables
+# name their columns in the language, conversions keep English names.
+# A `block` answer is graded as data (bench/README.md#formats).
+
+- id: data_read_csv
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "a number and two yes-no questions read from a CSV of scores"
+  novelty: "four players no record names together, in a CSV"
+  text: |-
+    Daten:
+    Spieler,Spiele,Punkte
+    Anna,7,12
+    Paul,3,25
+    Lena,9,8
+    Tom,5,19
+  ask:
+    - q: "Wie viele Punkte hat Lena?"
+      expect: ["8", "acht"]
+      reject: ["12", "25", "19"]
+    - q: "Hat Paul drei Spiele gespielt?"
+      expect: ["ja"]
+      reject: ["nein"]
+    - q: "Hat Tom 12 Punkte?"
+      expect: ["nein"]
+      reject: ["ja"]
+
+- id: data_read_csv_prose
+  skill: data_read_prose
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_csv, told as sentences"
+  novelty: "the CSV case's facts in sentences"
+  text: |-
+    Anna hat sieben Spiele gespielt und 12 Punkte geholt, Paul drei Spiele und 25 Punkte. Lena hat neun Spiele gespielt und acht Punkte geholt, Tom fünf Spiele und 19 Punkte.
+  ask:
+    - q: "Wie viele Punkte hat Lena?"
+      expect: ["8", "acht"]
+      reject: ["12", "25", "19"]
+    - q: "Hat Paul drei Spiele gespielt?"
+      expect: ["ja"]
+      reject: ["nein"]
+    - q: "Hat Tom 12 Punkte?"
+      expect: ["nein"]
+      reject: ["ja"]
+
+- id: data_read_tsv
+  skill: data_read
+  subskill: structured.read.count
+  form: seen
+  generalizes: beyond
+  checks: "a value, the least and a count, read from a TSV of six columns"
+  novelty: "six columns; train's tables have at most five"
+  new_words: ["Datei", "age", "pet", "tsv"]
+  text: |-
+    In der Datei personen.tsv:
+    name	age	city	work	pet	children
+    Julia	34	Paris	Ärztin	Katze	2
+    Peter	51	Rom	Fahrer	Hund	0
+    Marie	27	Paris	Lehrerin	Fisch	1
+  ask:
+    - q: "Was steht in der Spalte „city“ bei „Peter“?"
+      expect: ["Rom"]
+      reject: ["Paris"]
+    - q: "In welcher Zeile steht in der Spalte „age“ die kleinste Zahl?"
+      expect: ["Marie"]
+      reject: ["Julia", "Peter"]
+    - q: "In wie vielen Zeilen steht „Paris“ in der Spalte „city“?"
+      expect: ["zwei", "2"]
+      reject: ["eine", "drei", "1", "3"]
+
+- id: data_read_kv
+  skill: data_read
+  subskill: structured.read.most
+  form: seen
+  generalizes: transfer
+  checks: "an animal, the oldest and an owner, read from key: value records"
+  novelty: "three pets no record names together, as key: value records"
+  new_words: ["`"]
+  text: |-
+    Haustiere:
+    ```text
+    Name: Bello
+    Tier: Hund
+    Alter: 6
+    Besitzer: Anna
+    ---
+    Name: Mieze
+    Tier: Katze
+    Alter: 11
+    Besitzer: Paul
+    ---
+    Name: Flocke
+    Tier: Fisch
+    Alter: 2
+    Besitzer: Anna
+    ```
+  ask:
+    - q: "Was für ein Tier ist Flocke?"
+      expect: ["Fisch", "ein Fisch"]
+      reject: ["Hund", "Katze"]
+    - q: "Welches Tier ist am ältesten?"
+      expect: ["Mieze"]
+      reject: ["Bello", "Flocke"]
+    - q: "Wem gehört Flocke?"
+      expect: ["Anna"]
+      reject: ["Paul"]
+
+- id: data_read_kv_prose
+  skill: data_read_prose
+  subskill: structured.read.most
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_kv, told as sentences"
+  novelty: "the records' facts in sentences"
+  text: |-
+    Bello ist ein Hund und sechs Jahre alt, Mieze ist eine Katze und elf. Bello gehört Anna und Mieze Paul, und Anna hat noch einen Fisch, Flocke, der zwei Jahre alt ist.
+  ask:
+    - q: "Was für ein Tier ist Flocke?"
+      expect: ["Fisch", "ein Fisch"]
+      reject: ["Hund", "Katze"]
+    - q: "Welches Tier ist am ältesten?"
+      expect: ["Mieze"]
+      reject: ["Bello", "Flocke"]
+    - q: "Wem gehört Flocke?"
+      expect: ["Anna"]
+      reject: ["Paul"]
+
+- id: data_read_fixed
+  skill: data_read
+  subskill: structured.read.sum
+  form: seen
+  generalizes: transfer
+  checks: "a sum, the most and a value, read from text in aligned columns"
+  novelty: "four rooms in aligned columns, numbers that no record of rooms adds up to 10"
+  new_words: ["Arbeitszimmer", "Flur", "Schlafzimmer", "Zimmern", "`"]
+  text: |-
+    Hier ist eine Tabelle:
+    ```text
+    Zimmer         Lampen  Stühle
+    Küche               3       4
+    Schlafzimmer        2       1
+    Arbeitszimmer       1       2
+    Flur                4       0
+    ```
+  ask:
+    - q: "Wie viele Lampen gibt es in allen Zimmern?"
+      expect: ["10", "zehn"]
+    - q: "Welches Zimmer hat die meisten Lampen?"
+      expect: ["Flur", "der Flur", "im Flur"]
+      reject: ["Küche", "Schlafzimmer", "Arbeitszimmer"]
+    - q: "Wie viele Stühle gibt es im Schlafzimmer?"
+      expect: ["1", "einen", "einer", "ein"]
+      reject: ["2", "4"]
+
+- id: data_read_fixed_prose
+  skill: data_read_prose
+  subskill: structured.read.sum
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_fixed, told as sentences"
+  novelty: "the table's facts in sentences"
+  new_words: ["Arbeitszimmer", "Flur", "Schlafzimmer", "Zimmern"]
+  text: |-
+    In der Küche gibt es drei Lampen und vier Stühle, im Schlafzimmer zwei Lampen und einen Stuhl und im Arbeitszimmer eine Lampe und zwei Stühle. Im Flur gibt es vier Lampen und keinen Stuhl.
+  ask:
+    - q: "Wie viele Lampen gibt es in allen Zimmern?"
+      expect: ["10", "zehn"]
+    - q: "Welches Zimmer hat die meisten Lampen?"
+      expect: ["Flur", "der Flur", "im Flur"]
+      reject: ["Küche", "Schlafzimmer", "Arbeitszimmer"]
+    - q: "Wie viele Stühle gibt es im Schlafzimmer?"
+      expect: ["1", "einen", "einer", "ein"]
+      reject: ["2", "4"]
+
+- id: data_read_html_list
+  skill: data_read
+  subskill: structured.read.least
+  form: seen
+  generalizes: transfer
+  checks: "the cheapest, a price and a count, read from an HTML list whose lead names its columns"
+  novelty: "a shopping list no record holds, as an HTML list"
+  new_words: ["Artikel", "Einkaufsliste", "billigsten", "li", "ul"]
+  text: |-
+    Einkaufsliste (Artikel, Preis, Anzahl):
+    <ul>
+    <li>Brot, 30, 2</li>
+    <li>Glas Milch, 25, 1</li>
+    <li>Apfel, 8, 6</li>
+    <li>Kuchen, 60, 1</li>
+    </ul>
+  ask:
+    - q: "Was ist am billigsten?"
+      expect: ["Apfel", "der Apfel", "Äpfel"]
+      reject: ["Brot", "Milch", "Kuchen"]
+    - q: "Was kostet das Glas Milch?"
+      expect: ["25"]
+      reject: ["30", "8", "60"]
+    - q: "Wie viele Äpfel stehen auf der Liste?"
+      expect: ["6", "sechs"]
+      reject: ["8"]
+
+- id: data_read_html_list_prose
+  skill: data_read_prose
+  subskill: structured.read.least
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_html_list, told as sentences"
+  novelty: "the list's facts in sentences"
+  new_words: ["Einkaufsliste", "billigsten"]
+  text: |-
+    Auf der Einkaufsliste stehen zwei Brote zu je 30, ein Glas Milch für 25, sechs Äpfel zu je 8 und ein Kuchen für 60.
+  ask:
+    - q: "Was ist am billigsten?"
+      expect: ["Apfel", "der Apfel", "Äpfel"]
+      reject: ["Brot", "Milch", "Kuchen"]
+    - q: "Was kostet das Glas Milch?"
+      expect: ["25"]
+      reject: ["30", "8", "60"]
+    - q: "Wie viele Äpfel stehen auf der Liste?"
+      expect: ["6", "sechs"]
+      reject: ["8"]
+
+- id: data_read_md_list
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: transfer
+  checks: "a place, a thing found by its owner and the count of rows, read from a nested Markdown list"
+  novelty: "three things no record holds together, as a nested list"
+  text: |-
+    Sachen:
+    - Tasse
+      - Farbe: blau
+      - Wo: im Regal
+      - Besitzer: Marie
+    - Schlüssel
+      - Farbe: schwarz
+      - Wo: in der Tasche
+      - Besitzer: Jonas
+    - Buch
+      - Farbe: rot
+      - Wo: auf dem Tisch
+      - Besitzer: Marie
+  ask:
+    - q: "Welcher Wert steht in der Spalte „Wo“ bei „Schlüssel“?"
+      expect: ["in der Tasche"]
+      reject: ["im Regal", "auf dem Tisch"]
+    - q: "In welchen Zeilen steht „Jonas“ in der Spalte „Besitzer“?"
+      expect: ["Schlüssel"]
+      reject: ["Tasse", "Buch"]
+    - q: "Wie viele Zeilen sind es insgesamt?"
+      expect: ["drei", "3"]
+      reject: ["zwei", "vier"]
+
+- id: data_read_headings
+  skill: data_read
+  subskill: structured.read.yesno
+  form: seen
+  generalizes: transfer
+  checks: "a task and two yes-no questions read from Markdown headings"
+  novelty: "three days no record holds together, under Markdown headings"
+  new_words: ["Wochenplan"]
+  text: |-
+    Wochenplan:
+    ## Montag
+    - Uhrzeit: 9
+    - Aufgabe: schwimmen
+    - Wer: Anna
+    ## Mittwoch
+    - Uhrzeit: 17
+    - Aufgabe: malen
+    - Wer: Paul
+    ## Freitag
+    - Uhrzeit: 11
+    - Aufgabe: kochen
+    - Wer: Anna
+  ask:
+    - q: "Was macht Paul am Mittwoch?"
+      expect: ["malen", "malt"]
+      reject: ["schwimmen", "schwimmt", "kochen", "kocht"]
+    - q: "Schwimmt Anna am Montag?"
+      expect: ["ja"]
+      reject: ["nein"]
+    - q: "Kocht Paul am Freitag?"
+      expect: ["nein"]
+      reject: ["ja"]
+
+- id: data_read_headings_prose
+  skill: data_read_prose
+  subskill: structured.read.yesno
+  form: seen
+  generalizes: transfer
+  checks: "the facts of data_read_headings, told as sentences"
+  novelty: "the headings' facts in sentences"
+  text: |-
+    Am Montag um 9 schwimmt Anna, am Mittwoch um 17 malt Paul, und am Freitag um 11 kocht Anna.
+  ask:
+    - q: "Was macht Paul am Mittwoch?"
+      expect: ["malen", "malt"]
+      reject: ["schwimmen", "schwimmt", "kochen", "kocht"]
+    - q: "Schwimmt Anna am Montag?"
+      expect: ["ja"]
+      reject: ["nein"]
+    - q: "Kocht Paul am Freitag?"
+      expect: ["nein"]
+      reject: ["ja"]
+
+- id: data_read_json
+  skill: data_read
+  subskill: structured.read.sum
+  form: seen
+  generalizes: beyond
+  checks: "a nested value, a sum of nested numbers and the most, read from JSON two levels deep"
+  novelty: "an object inside each object; train's JSON is one level deep, with lists at most"
+  new_words: ["age", "json", "rooms", "`", "{", "}"]
+  text: |-
+    Hier sind die Daten:
+    ```json
+    [
+      {"name": "Lena", "age": 45, "home": {"city": "Berlin", "rooms": 3}},
+      {"name": "Tom", "age": 29, "home": {"city": "Rom", "rooms": 5}},
+      {"name": "Felix", "age": 62, "home": {"city": "Paris", "rooms": 2}}
+    ]
+    ```
+  ask:
+    - q: "Was steht im Feld „city“ bei „Tom“?"
+      expect: ["Rom"]
+      reject: ["Berlin", "Paris"]
+    - q: "Wie groß ist die Summe der Zahlen im Feld „rooms“?"
+      expect: ["10"]
+      reject: ["3", "5", "2"]
+    - q: "In welcher Zeile steht im Feld „age“ die größte Zahl?"
+      expect: ["Felix"]
+      reject: ["Lena", "Tom"]
+
+- id: data_read_yaml
+  skill: data_read
+  subskill: structured.read.lookup
+  form: seen
+  generalizes: beyond
+  checks: "values of one YAML mapping and of the mappings in its list"
+  novelty: "a list of mappings inside a mapping; train's YAML lists hold words"
+  new_words: ["Datei", "age", "eingetragen", "pets", "yaml"]
+  text: |-
+    Datei personen.yaml:
+    name: Peter
+    age: 40
+    city: Warschau
+    pets:
+      - name: Bello
+        animal: Hund
+      - name: Mieze
+        animal: Katze
+  ask:
+    - q: "Welcher Wert steht im Feld „age“ bei „Peter“?"
+      expect: ["40"]
+    - q: "Was steht im Feld „animal“ bei „Mieze“?"
+      expect: ["Katze"]
+      reject: ["Hund"]
+    - q: "Was ist bei „Peter“ im Feld „city“ eingetragen?"
+      expect: ["Warschau"]
+      reject: ["Paris", "Rom"]
+
+- id: data_read_md_table
+  skill: data_read
+  subskill: structured.read.most
+  form: seen
+  generalizes: beyond
+  checks: "the most, a filter and a value, read from a Markdown table of eight rows with alignment colons"
+  novelty: "eight rows; train's tables have at most six"
+  text: |-
+    Tabelle:
+    | Regalbrett | Bücher | Tassen |
+    |---:|---:|---:|
+    | 1 | 12 | 0 |
+    | 2 | 5 | 3 |
+    | 3 | 0 | 7 |
+    | 4 | 18 | 2 |
+    | 5 | 9 | 0 |
+    | 6 | 3 | 4 |
+    | 7 | 14 | 1 |
+    | 8 | 6 | 5 |
+  ask:
+    - q: "In welcher Zeile steht in der Spalte „Bücher“ die größte Zahl?"
+      expect: ["4"]
+      reject: ["7", "1"]
+    - q: "In welchen Zeilen ist die Zahl in der Spalte „Tassen“ kleiner als 1?"
+      expect: ["1 und 5", "1, 5", "5 und 1", "5, 1"]
+      reject: ["3", "7"]
+    - q: "Was steht in der Spalte „Tassen“ bei „6“?"
+      expect: ["4"]
+      reject: ["3", "5"]
+
+- id: data_order_number
+  skill: data_order
+  subskill: structured.sort_rows
+  form: seen
+  generalizes: beyond
+  checks: "seven rows of a CSV sorted by a number"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["csv", "`"]
+  text: |-
+    Daten:
+    ```csv
+    Name,Alter
+    Anna,34
+    Paul,19
+    Lena,52
+    Tom,27
+    Julia,41
+    Peter,23
+    Marie,60
+    ```
+  ask:
+    - q: "Sortiere die Zeilen nach der Spalte „Alter“, aufsteigend."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Name,Alter
+          Paul,19
+          Peter,23
+          Tom,27
+          Anna,34
+          Julia,41
+          Lena,52
+          Marie,60
+
+- id: data_order_word
+  skill: data_order
+  subskill: structured.sort_rows
+  form: seen
+  generalizes: transfer
+  checks: "rows sorted by a word, where the alphabet and the order of code points differ"
+  novelty: "«ö» comes after «z» by code point and sorts as «o» in the alphabet; no record sorts these words"
+  text: |-
+    Tabelle:
+    | Name | Stadt |
+    |---|---|
+    | Josef | Paris |
+    | Jörg | Rom |
+    | Anton | Berlin |
+    | Bernd | Warschau |
+  ask:
+    - q: "Ordne die Zeilen nach „Name“, alphabetisch."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | Name | Stadt |
+          |---|---|
+          | Anton | Berlin |
+          | Bernd | Warschau |
+          | Jörg | Rom |
+          | Josef | Paris |
+
+- id: data_order_json_keys
+  skill: data_order
+  subskill: structured.sort_keys
+  form: seen
+  generalizes: transfer
+  checks: "the keys of each JSON object put in order"
+  novelty: "three pets no record holds together"
+  new_words: ["json", "owner", "`", "{", "}"]
+  text: |-
+    Haustiere:
+    ```json
+    [
+      {"name": "Bello", "owner": "Jonas", "animal": "Hund"},
+      {"name": "Mieze", "owner": "Sophie", "animal": "Katze"},
+      {"name": "Flocke", "owner": "Jonas", "animal": "Fisch"}
+    ]
+    ```
+  ask:
+    - q: "Sortiere die Schlüssel alphabetisch."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"animal": "Hund", "name": "Bello", "owner": "Jonas"},
+            {"animal": "Katze", "name": "Mieze", "owner": "Sophie"},
+            {"animal": "Fisch", "name": "Flocke", "owner": "Jonas"}
+          ]
+
+- id: data_order_yaml_keys
+  skill: data_order
+  subskill: structured.sort_keys
+  form: seen
+  generalizes: transfer
+  checks: "the keys of each YAML mapping put in order"
+  novelty: "three days no record holds together"
+  new_words: ["Datei", "task", "wochenplan", "yaml"]
+  text: |-
+    Datei wochenplan.yaml:
+    - task: lesen
+      hour: 8
+      day: Dienstag
+    - task: schreiben
+      hour: 14
+      day: Donnerstag
+    - task: rechnen
+      hour: 19
+      day: Samstag
+  ask:
+    - q: "Sortiere die Schlüssel alphabetisch."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - day: Dienstag
+            hour: 8
+            task: lesen
+          - day: Donnerstag
+            hour: 14
+            task: schreiben
+          - day: Samstag
+            hour: 19
+            task: rechnen
+
+- id: data_order_align_md
+  skill: data_order
+  subskill: structured.align
+  form: seen
+  generalizes: transfer
+  checks: "a Markdown table padded so that its columns line up"
+  novelty: "four rooms no record holds together"
+  new_words: ["Arbeitszimmer", "Kinderzimmer", "markdown", "`"]
+  text: |-
+    Daten:
+    ```markdown
+    | Zimmer | Lampen | Fenster |
+    |---|---|---|
+    | Kinderzimmer | 2 | ja |
+    | Bad | 1 | nein |
+    | Arbeitszimmer | 5 | ja |
+    | Küche | 3 | ja |
+    ```
+  ask:
+    - q: "Richte die Spalten mit Leerzeichen aus."
+      block:
+        format: md_table
+        exact: true
+        text: |-
+          | Zimmer        | Lampen | Fenster |
+          |---------------|--------|---------|
+          | Kinderzimmer  | 2      | ja      |
+          | Bad           | 1      | nein    |
+          | Arbeitszimmer | 5      | ja      |
+          | Küche         | 3      | ja      |
+
+- id: data_order_align_fixed
+  skill: data_order
+  subskill: structured.align
+  form: seen
+  generalizes: beyond
+  checks: "text in columns aligned again, numbers to the right"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["Datei", "rechtsbündig", "`"]
+  text: |-
+    Datei punkte.txt:
+    ```text
+    Spieler  Spiele  Punkte
+    Anna     4       17
+    Paul     12      6
+    Lena     9       23
+    Tom      1       0
+    Julia    10      14
+    Peter    7       9
+    Marie    11      21
+    ```
+  ask:
+    - q: "Richte die Spalten mit Leerzeichen aus, Zahlen rechtsbündig."
+      block:
+        format: fixed
+        exact: true
+        text: |-
+          Spieler  Spiele  Punkte
+          Anna          4      17
+          Paul         12       6
+          Lena          9      23
+          Tom           1       0
+          Julia        10      14
+          Peter         7       9
+          Marie        11      21
+
+- id: data_transform_total
+  skill: data_transform
+  subskill: structured.add_total
+  form: seen
+  generalizes: transfer
+  checks: "a column added by a rule: the price times the count"
+  novelty: "three items no record holds together"
+  new_words: ["Artikel", "Einkaufsliste"]
+  text: |-
+    Einkaufsliste:
+    | Artikel | Preis | Anzahl |
+    |---|---|---|
+    | Ei | 6 | 5 |
+    | Glas Saft | 40 | 2 |
+    | Brot | 28 | 1 |
+  ask:
+    - q: "Füge eine Spalte „Gesamt“ hinzu: „Preis“ × „Anzahl“."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | Artikel | Preis | Anzahl | Gesamt |
+          |---|---|---|---|
+          | Ei | 6 | 5 | 30 |
+          | Glas Saft | 40 | 2 | 80 |
+          | Brot | 28 | 1 | 28 |
+
+- id: data_transform_text
+  skill: data_transform
+  subskill: structured.add_text
+  form: seen
+  generalizes: transfer
+  checks: "a column added from the sentences before the data"
+  novelty: "three people no record holds together"
+  new_words: ["csv", "`"]
+  text: |-
+    Jonas wohnt in Rom. Sophie wohnt in Berlin. Felix wohnt in Rom.
+    Daten:
+    ```csv
+    Name,Haustier
+    Jonas,Hund
+    Sophie,Katze
+    Felix,Hund
+    ```
+  ask:
+    - q: "Füge eine Spalte „Stadt“ aus dem Text hinzu."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Name,Haustier,Stadt
+          Jonas,Hund,Rom
+          Sophie,Katze,Berlin
+          Felix,Hund,Rom
+
+- id: data_transform_drop
+  skill: data_transform
+  subskill: structured.drop
+  form: seen
+  generalizes: transfer
+  checks: "a column taken out of a TSV"
+  novelty: "three rooms no record holds together"
+  new_words: ["Datei", "Flur", "Lösche", "Schlafzimmer", "false", "tsv"]
+  text: |-
+    Datei zimmer.tsv:
+    Zimmer	Lampen	Stühle	Fenster
+    Flur	2	0	false
+    Küche	4	6	true
+    Schlafzimmer	1	2	true
+  ask:
+    - q: "Lösche die Spalte „Stühle“."
+      block:
+        format: tsv
+        order: [rows, keys]
+        text: |-
+          Zimmer	Lampen	Fenster
+          Flur	2	false
+          Küche	4	true
+          Schlafzimmer	1	true
+
+- id: data_transform_rename
+  skill: data_transform
+  subskill: structured.rename
+  form: seen
+  generalizes: transfer
+  checks: "a key of each YAML mapping renamed"
+  novelty: "two pets no record holds together"
+  new_words: ["keeper", "owner", "yaml", "`"]
+  text: |-
+    Daten:
+    ```yaml
+    - name: Flocke
+      animal: Fisch
+      owner: Lena
+    - name: Bello
+      animal: Hund
+      owner: Tom
+    ```
+  ask:
+    - q: "Ersetze den Schlüssel „owner“ durch „keeper“."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - name: Flocke
+            animal: Fisch
+            keeper: Lena
+          - name: Bello
+            animal: Hund
+            keeper: Tom
+
+- id: data_transform_select_sort
+  skill: data_transform
+  subskill: structured.select
+  form: seen
+  generalizes: beyond
+  checks: "two fields kept, then the records sorted by one of them"
+  novelty: "a choice of fields and a sort in one request, which no record chains"
+  new_words: ["Punktestand", "false", "games", "json", "player", "points", "won", "`", "{", "}"]
+  text: |-
+    Punktestand:
+    ```json
+    [
+      {"player": "Julia", "games": 6, "points": 14, "won": false},
+      {"player": "Peter", "games": 8, "points": 27, "won": true},
+      {"player": "Marie", "games": 5, "points": 9, "won": false},
+      {"player": "Jonas", "games": 7, "points": 18, "won": true}
+    ]
+    ```
+  ask:
+    - q: "Behalte nur die Felder „player“ und „points“. Sortiere die Einträge nach dem Feld „points“, absteigend."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"player": "Peter", "points": 27},
+            {"player": "Jonas", "points": 18},
+            {"player": "Julia", "points": 14},
+            {"player": "Marie", "points": 9}
+          ]
+
+- id: data_transform_filter_csv
+  skill: data_transform
+  subskill: structured.filter
+  form: seen
+  generalizes: beyond
+  checks: "records kept by a number and written as CSV"
+  novelty: "a filter and a conversion in one request, which no record chains"
+  new_words: ["CSV", "Datei", "einkauf", "item", "json", "price", "`", "{", "}"]
+  text: |-
+    In der Datei einkauf.json:
+    ```json
+    [
+      {"item": "Apfel", "price": 9, "count": 4},
+      {"item": "Kuchen", "price": 55, "count": 1},
+      {"item": "Glas Milch", "price": 24, "count": 2},
+      {"item": "Glas Saft", "price": 38, "count": 1}
+    ]
+    ```
+  ask:
+    - q: "Behalte nur die Einträge, in denen die Zahl in „price“ kleiner als 30 ist. Schreib das als CSV."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          item,price,count
+          Apfel,9,4
+          Glas Milch,24,2
+
+- id: data_convert_md_tsv
+  skill: data_convert
+  subskill: structured.convert.md_table.tsv
+  form: seen
+  generalizes: beyond
+  checks: "md_table written as tsv, the names kept"
+  novelty: "a pair held out of train for probe: no record writes a Markdown table as TSV"
+  new_words: ["TSV", "age"]
+  text: |-
+    Hier ist eine Tabelle:
+    | name | age | city |
+    |---|---|---|
+    | Paul | 38 | Rom |
+    | Lena | 24 | Paris |
+    | Tom | 47 | Berlin |
+  ask:
+    - q: "Schreib das als TSV."
+      block:
+        format: tsv
+        order: [rows, keys]
+        text: |-
+          name	age	city
+          Paul	38	Rom
+          Lena	24	Paris
+          Tom	47	Berlin
+
+- id: data_convert_csv_fixed
+  skill: data_convert
+  subskill: structured.convert.csv.fixed
+  form: seen
+  generalizes: beyond
+  checks: "csv written as fixed, the names kept"
+  novelty: "a pair held out of train for probe: no record writes CSV as aligned text"
+  new_words: ["Datei", "ausgerichteten", "csv", "games", "player", "points"]
+  text: |-
+    Datei punkte.csv:
+    player,games,points
+    Sophie,3,11
+    Felix,8,26
+    Anna,5,7
+    Paul,10,19
+  ask:
+    - q: "Schreib das als eine Tabelle mit ausgerichteten Spalten."
+      block:
+        format: fixed
+        order: [rows, keys]
+        text: |-
+          player  games  points
+          Sophie      3      11
+          Felix       8      26
+          Anna        5       7
+          Paul       10      19
+
+- id: data_convert_json_html
+  skill: data_convert
+  subskill: structured.convert.json.html_list
+  form: seen
+  generalizes: beyond
+  checks: "json written as html_list, the names kept"
+  novelty: "a pair held out of train for probe: no record writes JSON as an HTML list"
+  new_words: ["HTML", "json", "li", "ul", "`", "{", "}"]
+  text: |-
+    Hier sind die Daten:
+    ```json
+    [
+      {"thing": "Regenschirm", "where": "unter dem Tisch"},
+      {"thing": "Ball", "where": "in der Schachtel"},
+      {"thing": "Telefon", "where": "auf dem Stuhl"}
+    ]
+    ```
+  ask:
+    - q: "Schreib das als eine HTML-Liste."
+      block:
+        format: html_list
+        order: [rows]
+        text: |-
+          <ul>
+          <li>Regenschirm — unter dem Tisch</li>
+          <li>Ball — in der Schachtel</li>
+          <li>Telefon — auf dem Stuhl</li>
+          </ul>
+
+- id: data_convert_yaml_md
+  skill: data_convert
+  subskill: structured.convert.yaml.md_table
+  form: seen
+  generalizes: beyond
+  checks: "yaml written as md_table, the names kept"
+  novelty: "a pair held out of train for probe: no record writes YAML as a Markdown table"
+  new_words: ["Datei", "Flur", "Kinderzimmer", "Markdown", "Schlafzimmer", "false", "lamps", "room", "yaml"]
+  text: |-
+    In der Datei zimmer.yaml:
+    - room: Flur
+      lamps: 1
+      window: false
+    - room: Kinderzimmer
+      lamps: 3
+      window: true
+    - room: Schlafzimmer
+      lamps: 2
+      window: true
+  ask:
+    - q: "Schreib das als eine Markdown-Tabelle."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | room | lamps | window |
+          |---|---|---|
+          | Flur | 1 | nein |
+          | Kinderzimmer | 3 | ja |
+          | Schlafzimmer | 2 | ja |
+
+- id: data_convert_csv_json
+  skill: data_convert
+  subskill: structured.convert.csv.json
+  form: seen
+  generalizes: transfer
+  checks: "csv written as json, the names kept"
+  novelty: "three pets no record holds together"
+  new_words: ["JSON", "age", "csv", "`", "{", "}"]
+  text: |-
+    Daten:
+    ```csv
+    name,animal,age
+    Mieze,Katze,3
+    Flocke,Fisch,1
+    Bello,Hund,8
+    ```
+  ask:
+    - q: "Schreib das als JSON."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Mieze", "animal": "Katze", "age": 3},
+            {"name": "Flocke", "animal": "Fisch", "age": 1},
+            {"name": "Bello", "animal": "Hund", "age": 8}
+          ]
+
+- id: data_convert_json_yaml
+  skill: data_convert
+  subskill: structured.convert.json.yaml
+  form: seen
+  generalizes: transfer
+  checks: "json written as yaml, the names kept"
+  novelty: "three items no record holds together"
+  new_words: ["Einkaufsliste", "JSON", "YAML", "item", "json", "price", "`", "{", "}"]
+  text: |-
+    Einkaufsliste:
+    ```json
+    [
+      {"item": "Pflaume", "price": 12, "count": 3},
+      {"item": "Brot", "price": 31, "count": 1},
+      {"item": "Ei", "price": 7, "count": 10}
+    ]
+    ```
+  ask:
+    - q: "Wandle dieses JSON in YAML um."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - item: Pflaume
+            price: 12
+            count: 3
+          - item: Brot
+            price: 31
+            count: 1
+          - item: Ei
+            price: 7
+            count: 10
+
+- id: data_convert_kv_md
+  skill: data_convert
+  subskill: structured.convert.kv.md_table
+  form: seen
+  generalizes: transfer
+  checks: "kv written as md_table, the names kept"
+  novelty: "three days no record holds together"
+  new_words: ["Markdown", "task", "`"]
+  text: |-
+    Hier sind die Daten:
+    ```text
+    day: Sonntag
+    hour: 10
+    task: lesen
+    ---
+    day: Dienstag
+    hour: 18
+    task: schwimmen
+    ---
+    day: Donnerstag
+    hour: 7
+    task: schreiben
+    ```
+  ask:
+    - q: "Schreib das als eine Markdown-Tabelle."
+      block:
+        format: md_table
+        order: [rows, keys]
+        text: |-
+          | day | hour | task |
+          |---|---|---|
+          | Sonntag | 10 | lesen |
+          | Dienstag | 18 | schwimmen |
+          | Donnerstag | 7 | schreiben |
+
+- id: data_convert_quoted
+  skill: data_convert
+  subskill: structured.convert.csv.json
+  form: seen
+  generalizes: transfer
+  checks: "csv written as json, the names kept"
+  novelty: "values that hold a comma, quoted in the CSV, of three people no record holds together"
+  new_words: ["Datei", "JSON", "csv", "{", "}"]
+  text: |-
+    Datei personen.csv:
+    name,speaks
+    Julia,"Ukrainisch, Englisch"
+    Peter,Deutsch
+    Marie,"Spanisch, Französisch"
+  ask:
+    - q: "Schreib das als JSON."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Julia", "speaks": "Ukrainisch, Englisch"},
+            {"name": "Peter", "speaks": "Deutsch"},
+            {"name": "Marie", "speaks": "Spanisch, Französisch"}
+          ]
+
+- id: data_convert_json_rows
+  skill: data_convert
+  subskill: structured.convert.json.yaml
+  form: seen
+  generalizes: beyond
+  checks: "json written as yaml, the names kept"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["YAML", "json", "`", "{", "}"]
+  text: |-
+    Regal:
+    ```json
+    [
+      {"shelf": 1, "books": 4, "cups": 2},
+      {"shelf": 2, "books": 15, "cups": 0},
+      {"shelf": 3, "books": 0, "cups": 6},
+      {"shelf": 4, "books": 7, "cups": 3},
+      {"shelf": 5, "books": 11, "cups": 1},
+      {"shelf": 6, "books": 2, "cups": 8},
+      {"shelf": 7, "books": 19, "cups": 0}
+    ]
+    ```
+  ask:
+    - q: "Schreib diese Daten als YAML neu."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - shelf: 1
+            books: 4
+            cups: 2
+          - shelf: 2
+            books: 15
+            cups: 0
+          - shelf: 3
+            books: 0
+            cups: 6
+          - shelf: 4
+            books: 7
+            cups: 3
+          - shelf: 5
+            books: 11
+            cups: 1
+          - shelf: 6
+            books: 2
+            cups: 8
+          - shelf: 7
+            books: 19
+            cups: 0
+
+- id: data_convert_colons
+  skill: data_convert
+  subskill: structured.convert.md_table.csv
+  form: seen
+  generalizes: beyond
+  checks: "md_table written as csv, the names kept"
+  novelty: "eight rows of a Markdown table with alignment colons; train's tables have at most six"
+  new_words: ["CSV", "age"]
+  text: |-
+    Hier ist eine Tabelle:
+    | name | age | children |
+    |:---|---:|---:|
+    | Anna | 33 | 1 |
+    | Paul | 58 | 3 |
+    | Lena | 41 | 0 |
+    | Tom | 26 | 0 |
+    | Julia | 70 | 4 |
+    | Peter | 45 | 2 |
+    | Marie | 37 | 1 |
+    | Jonas | 62 | 2 |
+  ask:
+    - q: "Schreib das als CSV."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          name,age,children
+          Anna,33,1
+          Paul,58,3
+          Lena,41,0
+          Tom,26,0
+          Julia,70,4
+          Peter,45,2
+          Marie,37,1
+          Jonas,62,2
+
+- id: data_repair_json
+  skill: data_repair
+  subskill: structured.repair.comma
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (comma) found, then the data written correctly"
+  novelty: "three people no record holds together; a comma missing between fields"
+  new_words: ["JSON", "Korrigiere", "json", "pet", "`", "{", "}"]
+  text: |-
+    Daten:
+    ```json
+    [
+      {"name": "Tom", "pet": "Katze"},
+      {"name": "Julia" "pet": "Fisch"},
+      {"name": "Peter", "pet": "Hund"}
+    ]
+    ```
+  ask:
+    - q: "Ist dieses JSON richtig geschrieben?"
+      expect: ["nein"]
+      reject: ["ja"]
+    - q: "Korrigiere das."
+      block:
+        format: json
+        order: [rows, keys]
+        text: |-
+          [
+            {"name": "Tom", "pet": "Katze"},
+            {"name": "Julia", "pet": "Fisch"},
+            {"name": "Peter", "pet": "Hund"}
+          ]
+
+- id: data_repair_yaml
+  skill: data_repair
+  subskill: structured.repair.indent
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (indent) found, then the data written correctly"
+  novelty: "two things no record holds together; one indent a space too deep"
+  new_words: ["Datei", "YAML", "owner", "yaml"]
+  text: |-
+    In der Datei sachen.yaml:
+    - thing: Tasse
+      where: unter dem Stuhl
+      owner: Sophie
+    - thing: Buch
+       where: auf dem Bett
+      owner: Felix
+  ask:
+    - q: "Ist dieses YAML richtig geschrieben?"
+      expect: ["nein"]
+      reject: ["ja"]
+    - q: "Schreib es richtig."
+      block:
+        format: yaml
+        order: [rows, keys]
+        text: |-
+          - thing: Tasse
+            where: unter dem Stuhl
+            owner: Sophie
+          - thing: Buch
+            where: auf dem Bett
+            owner: Felix
+
+- id: data_repair_csv
+  skill: data_repair
+  subskill: structured.repair.short_row
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (short_row) found, then the data written correctly"
+  novelty: "three people no record holds together; a row a value short, the value told in a sentence"
+  new_words: ["CSV", "Datei", "Korrigiere", "csv"]
+  text: |-
+    Paul wohnt in Warschau.
+    Datei personen.csv:
+    Name,Stadt,Haustier
+    Anna,Berlin,Katze
+    Paul,Hund
+    Lena,Rom,Fisch
+  ask:
+    - q: "Ist dieses CSV richtig geschrieben?"
+      expect: ["nein"]
+      reject: ["ja"]
+    - q: "Korrigiere es nach dem Text."
+      block:
+        format: csv
+        order: [rows, keys]
+        text: |-
+          Name,Stadt,Haustier
+          Anna,Berlin,Katze
+          Paul,Warschau,Hund
+          Lena,Rom,Fisch
+
+- id: data_repair_html
+  skill: data_repair
+  subskill: structured.repair.unclosed
+  form: seen
+  generalizes: transfer
+  checks: "a mistake (unclosed) found, then the data written correctly"
+  novelty: "three items no record holds together; an <li> not closed"
+  new_words: ["Artikel", "Behebe", "Einkaufsliste", "li", "ul"]
+  text: |-
+    Einkaufsliste (Artikel, Preis):
+    <ul>
+    <li>Glas Milch — 22</li>
+    <li>Apfel — 9
+    <li>Kuchen — 47</li>
+    </ul>
+  ask:
+    - q: "Prüfe diese Liste."
+      expect: ["nein"]
+      reject: ["ja"]
+    - q: "Behebe den Fehler."
+      block:
+        format: html_list
+        order: [rows]
+        text: |-
+          <ul>
+          <li>Glas Milch — 22</li>
+          <li>Apfel — 9</li>
+          <li>Kuchen — 47</li>
+          </ul>
+
+- id: data_repair_json_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: transfer
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "two rooms no record holds together, in JSON indented by two spaces"
+  new_words: ["Arbeitszimmer", "JSON", "json", "lamps", "room", "`", "{", "}"]
+  text: |-
+    Hier sind die Daten:
+    ```json
+    [
+      {
+        "room": "Küche",
+        "lamps": 2
+      },
+      {
+        "room": "Arbeitszimmer",
+        "lamps": 3
+      }
+    ]
+    ```
+  ask:
+    - q: "Prüfe dieses JSON."
+      expect: ["ja"]
+      reject: ["nein"]
+
+- id: data_repair_yaml_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: transfer
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "two days no record holds together"
+  new_words: ["Datei", "YAML", "task", "wochenplan", "yaml"]
+  text: |-
+    Datei wochenplan.yaml:
+    - day: Mittwoch
+      hour: 12
+      task: malen
+      who: Jonas
+    - day: Samstag
+      hour: 16
+      task: kochen
+      who: Sophie
+  ask:
+    - q: "Ist dieses YAML richtig geschrieben?"
+      expect: ["ja"]
+      reject: ["nein"]
+
+- id: data_repair_md_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: beyond
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "six columns; train's tables have at most five"
+  text: |-
+    Hier ist eine Tabelle:
+    | Name | Alter | Stadt | Beruf | Haustier | Kinder |
+    |---|---|---|---|---|---|
+    | Sophie | 29 | Warschau | Köchin | Hund | 1 |
+    | Felix | 44 | Berlin | Maurer | Katze | 3 |
+  ask:
+    - q: "Ist diese Tabelle richtig geschrieben?"
+      expect: ["ja"]
+      reject: ["nein"]
+
+- id: data_repair_tsv_valid
+  skill: data_repair
+  subskill: structured.repair.valid
+  form: seen
+  generalizes: beyond
+  checks: "data with no mistake, asked whether it is valid"
+  novelty: "seven rows; train's tables have at most six"
+  new_words: ["Datei", "TSV", "tsv"]
+  text: |-
+    In der Datei punkte.tsv:
+    Spieler	Spiele	Punkte
+    Anna	2	5
+    Paul	6	13
+    Lena	4	8
+    Tom	9	20
+    Julia	3	4
+    Peter	7	16
+    Marie	5	11
+  ask:
+    - q: "Prüfe dieses TSV."
+      expect: ["ja"]
+      reject: ["nein"]

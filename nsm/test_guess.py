@@ -17,12 +17,43 @@ from dataclasses import replace
 from nsm.core import forms, talk
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
-from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, fixed, packs, patterns
+from nsm.guess import (CEILING, DRAWN, FIXED, FIXED_HELD, HELD, LEAST, Masks, bench, fixed,
+                       packs, patterns, stuck_shares)
 
 
 def story(text: str, *pairs: tuple[str, str], type: str = "story") -> dict:
     lines = [text] + [line for q, a in pairs for line in (f"> {q}", f"< {a}")]
     return {"type": type, "split": "train", "text": "\n".join(lines)}
+
+
+class Bench(unittest.TestCase):
+
+    def test_the_question_alone_answers_who_is_named_first(self):
+        # train always names the one who put it first; the bench case
+        # does too, so the guesser passes it, with the case's own name
+        records = [story(f"{a} put a cup under the bed. {b} came in.",
+                         ("Who put the cup under the bed?", f"{a}."))
+                   for a, b in [("Mary", "Tom"), ("John", "Anna")] * 3]
+        case = {"id": "x", "lang": "en", "skill": "belief",
+                "text": "Henry put a ball under the bed. Grace came in.",
+                "ask": [{"q": "Who put the ball under the bed?", "expect": ["Henry"]},
+                        {"q": "Where is the ball?", "expect": ["under the bed"]}]}
+        lines = bench("en", records, [case])
+        self.assertIn("passes 1 of 2 bench checks", lines[0])
+        self.assertIn("1 have a pattern train asks", lines[0])
+
+
+class Capped(unittest.TestCase):
+
+    def test_a_pack_share_of_answers_fixed_by_its_scenarios(self):
+        masks = Masks.of(Language.load("en"))
+        records = [story("John had a ball. Mary took it.", ("Who took the ball?", "Mary."),
+                         ("Where is the ball?", "Mary has it."), type="a")]
+        found = patterns(records, masks, {"a"})
+        stuck = {key for key in found if "took" in key[1]}
+        self.assertEqual(stuck_shares(records, masks, {"a": "x"}, stuck), {"x": 0.5})
+        # a held line only ever keeps a pack above the cap
+        self.assertTrue(all(line > FIXED for line in FIXED_HELD.values()))
 
 
 class Patterns(unittest.TestCase):
@@ -95,6 +126,20 @@ class Patterns(unittest.TestCase):
             changed += wording != lang.question(q)[0]
         self.assertGreater(changed, 0)
 
+    def test_quantity_cannot_choose_the_question_or_a_correction(self):
+        library = Library.load()
+        scene = generate(library, random.Random(5), "share")
+        questions = [q for q in scene.questions if q.kind is Ask.HOW_MANY]
+        self.assertEqual([q.bare for q in questions], [False, True])
+        for code in Language.available():
+            lang = Language.load(code)
+            for q in questions:
+                # Same holder and thing. Only the answer changes.
+                pairs = [lang.question(replace(q, about=replace(q.about, count=n)))
+                         for n in range(1, 7)]
+                self.assertEqual(len({text for text, _ in pairs}), 1, (code, pairs))
+                self.assertEqual(len({answer for _, answer in pairs}), 6, (code, pairs))
+
     def test_a_pack_by_the_guesser_of_all(self):
         # the guesser answers «P1» to both: right in one pack, wrong in the other
         one = [story("Mary had a ball.", ("Who had the ball?", "Mary."), type="a")] * 3
@@ -161,6 +206,37 @@ class Spatial(unittest.TestCase):
         """Everything put in one box: «у коробці» is always so, «на
         коробці» never, so the scene asks neither."""
         self.assertEqual(list(self.asked("tidy_rule")), [])
+
+
+
+class Structured(unittest.TestCase):
+    """The three rules of the structured records, on records built here."""
+
+    @classmethod
+    def setUpClass(cls):
+        from nsm.core import structured as records
+        cls.texts = [t for _, t in records.records(Language.load("uk"))]
+
+    @staticmethod
+    def rows(texts):
+        return [{"type": "structured", "split": "train", "text": t} for t in texts]
+
+    def test_the_records_keep_the_rules(self):
+        from nsm.guess import structured
+        lines, failed = structured("uk", self.rows(self.texts))
+        self.assertEqual(failed, 0, lines)
+
+    def test_yes_too_often_fails(self):
+        from nsm.guess import structured
+        yes = [t for t in self.texts if "\n< Так." in t and "\n< Ні" not in t]
+        lines, failed = structured("uk", self.rows(yes))
+        self.assertTrue(any("yes-no" in line and "not between" in line for line in lines), lines)
+
+    def test_one_value_looked_up_too_often_fails(self):
+        from nsm.guess import structured
+        one = next(t for t in self.texts if "\n> Скільки років " in t)
+        lines, failed = structured("uk", self.rows([one] * LEAST))
+        self.assertTrue(any("lookups of" in line for line in lines), lines)
 
 
 if __name__ == "__main__":

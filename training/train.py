@@ -20,7 +20,7 @@ The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
 The name ends with the decoder and its version (`common.DECODERS`), as in
-`-vg2`, which run.json keeps as `config.model.arch_version`. The id names
+`-vg3`, which run.json keeps as `config.model.arch_version`. The id names
 the recipe and the decoder, not the rest of the code: a run of another
 config under the same name, the same day, gets the same id. A new run
 refuses folders that hold anything (`common.clash`); `--tag <word>` ends
@@ -73,6 +73,12 @@ it changes a run whose config leaves it out):
                       after chat (training/README.md, External books)
   [books] min_passes  full prose reads over mixed training (default 1,
                       smoke 0). Set 0 for fixed steps or plateau stopping.
+  [structured] share  the share of each epoch's tokens (and so about of its
+                      rows) that are fresh `structured` records, drawn from
+                      the run's seed every epoch and never repeated
+                      (training/structured_stream.py); the release's
+                      records of the type are then left out of train, and a
+                      record that shows a hold-out never enters it
   [train] periodic    true: every ten epochs of the release are planned as the
                       ten-epoch run plans them, so runs of any length share
                       their first epochs and keep their densities: the early
@@ -158,20 +164,37 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import access, access_pool, books, common, data, evaluate, pool, samples, tokenizer
+from training import access, access_pool, books, common, data, evaluate, pool, samples, structured_stream, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
+
+
+def supports_inductor(model):
+    return (device_of(model).type == "cuda" and model.config.model_type == "nsm_value_gated"
+            and sys.platform == "linux" and torch.cuda.is_bf16_supported(including_emulation=False)
+            and importlib.util.find_spec("triton") is not None)
 
 
 def text_decoder(model, steps):
     """Compile the fixed-shape text pass only. Keep state, export and decoding eager."""
     # The longest measured median break-even was 1,872 steps. Leave room
     # for cold compilation and skip the last short batch of each epoch.
-    if (steps < 2500 or device_of(model).type != "cuda" or model.config.model_type != "nsm_value_gated"
-            or sys.platform != "linux" or not torch.cuda.is_bf16_supported(including_emulation=False)
-            or importlib.util.find_spec("triton") is None):
+    if steps < 2500 or not supports_inductor(model):
         return model.model
     return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
+
+
+def training_geglu(model, version, text_backend, previous):
+    """Match the original run on resume, including a short remaining tail."""
+    if getattr(model.config, "ffn_activation", None) != "gelu":
+        return None
+    use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
+    if version not in ("2.1", 3) or not use or not supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
+        return "torch"
+    from training.fused_geglu import Fused
+    for layer in model.model.layers:
+        layer.training_geglu = Fused.apply
+    return "triton"
 
 
 def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
@@ -316,6 +339,17 @@ def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None,
         raise SystemExit(str(e))
 
 
+def structured_stream_of(cfg: dict, tok, seed: int, context: int, langs):
+    """The config's stream of fresh `structured` records (`[structured] share`), or None."""
+    share = (cfg.get("structured") or {}).get("share")
+    if not share:
+        return None
+    try:
+        return structured_stream.Stream(tok, langs, context, seed, float(share))
+    except ValueError as e:
+        raise SystemExit(str(e))
+
+
 def skill_row(found: dict, trained: dict | None = None) -> dict:
     """An evaluation of the skills, as metrics.jsonl keeps it: each skill's
     share right, and the skill rows and each skill's records trained on so far."""
@@ -344,7 +378,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
                instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
-               contrast_config=None, contrast_stats=None, padding=None) -> tuple[int, int]:
+               contrast_config=None, contrast_stats=None, padding=None, ema: bool = False) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -357,7 +391,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     `instruction_rate` targets a fraction of corpus rows for extra turns
     in the padding. `instruction_stats` reports what actually fit. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
-    `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
+    `step0`. With `ema`, replace the final parameters with their late
+    exponential average. Returns the steps taken and updated token count."""
+    # vg3 exports a late exponential average. The optimizer always sees
+    # the live weights. Resumes replay chat from the last text checkpoint.
+    params = list(model.parameters()) if ema and target >= 2 else []
+    average = None
     steps = 0
     device = device_of(model)
     model.train()
@@ -380,6 +419,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         opt.step()
         opt.zero_grad(set_to_none=True)
         steps += 1
+        if params and steps >= target // 2:
+            with torch.no_grad():
+                if average is None:
+                    average = [p.detach().clone() for p in params]
+                else:
+                    torch._foreach_lerp_(average, params, 0.01)
         tokens += int(keep.sum())
         if steps % t["log_every"] == 0 or steps == target:
             append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
@@ -387,6 +432,9 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                                    "loss": float(loss.detach()), "fill": round(fill, 4)})
             if steps % (t["log_every"] * 10) == 0:
                 print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
+    if average is not None:
+        with torch.no_grad():
+            torch._foreach_copy_(params, average)
     return steps, tokens
 
 
@@ -566,7 +614,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    legacy = ap.add_mutually_exclusive_group()
+    legacy.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    legacy.add_argument("--legacy-vg2", action="store_true", help="retain the original vg2 training arithmetic and id")
+    legacy.add_argument("--legacy-vg2.1", dest="legacy_vg21", action="store_true",
+                        help="retain the original vg2.1 training arithmetic and id")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
@@ -596,7 +648,7 @@ def main() -> None:
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
-        code_version = common.arch_version(m["arch"])
+        code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
     except ValueError as e:
         ap.error(str(e))
     if m.setdefault("arch_version", code_version) != code_version:
@@ -645,7 +697,8 @@ def main() -> None:
         cfg["tag"] = a.tag
     try:
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
-        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
+        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3,
+                                      legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
     except ValueError as e:
         ap.error(str(e))
     langs = d["languages"]
@@ -677,9 +730,12 @@ def main() -> None:
             arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            if saved_version != common.arch_version(arch):
+            if (a.legacy_vg2 or a.legacy_vg21) and arch != "value_gated":
+                raise SystemExit("legacy Value + Gated flag conflicts with the checkpoint architecture")
+            expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
+            if saved_version != expected:
                 raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
-                                 f"v{common.arch_version(arch)}: its checkpoint means something else here. "
+                                 f"v{expected}: the version differs. "
                                  f"Resume it with the code it began with (git in its run.json); "
                                  f"see {common.RUN_IDS}")
             m["arch"], m["arch_version"] = arch, saved_version
@@ -754,6 +810,10 @@ def main() -> None:
         # the stream draws these anew; the release's fixed records would only repeat them,
         # and a few of their problems are held out (`data.is_test`)
         weights.setdefault(stream.gens.replaces, 0)
+    fresh_structured = structured_stream_of(cfg, tok, a.seed, m["context"], langs)
+    if fresh_structured and structured_stream.TYPE in {r.type for r in fit}:
+        # drawn anew every epoch: the release's fixed records stay in valid and probe
+        weights.setdefault(structured_stream.TYPE, 0)
     # A periodic pool run reads `k_pool` epochs of the access rotation in each of its epochs,
     # as many as a run on the release reads in as many steps, not one epoch's questions K times.
     spread = k_pool if periodic and k_pool and pins else 1
@@ -781,11 +841,17 @@ def main() -> None:
     if a.smoke:
         static = static[::50]
 
+    static_tokens = sum(r.size for r in static)
+
     def epoch_records(e):
-        if not rotations:
-            return static
-        fresh = [r for rotation in rotations.values() for j in range(spread) for r in rotation.epoch(e * spread + j)]
-        return static + data.mixed(fresh, weights)
+        recs = static
+        if rotations:
+            fresh = [r for rotation in rotations.values() for j in range(spread)
+                     for r in rotation.epoch(e * spread + j)]
+            recs = recs + data.mixed(fresh, weights)
+        if fresh_structured:
+            recs = recs + fresh_structured.epoch(e, static_tokens)
+        return recs
 
     train_recs = epoch_records(0)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
@@ -820,7 +886,7 @@ def main() -> None:
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
-                                     epoch_records=epoch_records if rotations else None)
+                                     epoch_records=epoch_records if rotations or fresh_structured else None)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -908,6 +974,7 @@ def main() -> None:
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
                else text_decoder(model, remaining))
     text_backend = "eager" if decoder is model.model else "inductor"
+    geglu_backend = training_geglu(model, m["arch_version"], text_backend, before if state is not None else None)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -927,6 +994,8 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
+                    **({"structured": {"share": fresh_structured.share, "languages": fresh_structured.langs,
+                                       "records": fresh_structured.drawn}} if fresh_structured else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
@@ -941,11 +1010,16 @@ def main() -> None:
                                       if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
+        "geglu_backend": geglu_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         **({"periodic": plan} if plan else {}),
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
+    if m["arch_version"] == 3:
+        c = model.config
+        info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
+                                     heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
@@ -963,7 +1037,7 @@ def main() -> None:
                 raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
-            "environment": info["environment"]}]}
+            "geglu_backend": geglu_backend, "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
@@ -1008,6 +1082,7 @@ def main() -> None:
         if chat_cfg.get("enabled"):
             windows.append(chat_target(chat_cfg, total_steps, plan.get("per_ten")))
         padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
+                                   domains=contrast.padding_domains(state),
                                    completed=(state or {}).get("contrast_windows", []),
                                    scale=max(1.0, plan.get("cycles", 1.0)))
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
@@ -1032,6 +1107,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "contrast_domains": padding.recipe["domains"] if padding else (),
                     "contrast_windows": padding.history[:epoch_done] if padding else [],
                     "skills": stream.state() if stream else None,
                     "plateau": plateau.state() if plateau else None,
@@ -1202,7 +1278,8 @@ def main() -> None:
                                         instruction_rate=instruction_rate, languages=langs,
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
-                                        contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
+                                        contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
+                                        ema=m["arch_version"] == 3)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1253,12 +1330,13 @@ def main() -> None:
                 print(f"held-out book {key.replace('_', ' ')} {q['right']}/{q['questions']}", flush=True)
     if t.get("eval_numbers"):
         summary["numbers"] = evaluate.number_sums(sets, scored)
-    from training import book_bench
+    from training import book_bench, transfer_bench
     info["chat_steps"] = chat_steps
     if chat_asked:
         info["dataset"]["books"]["chat_questions"] = chat_asked
     book_bench.add_to_summary(summary, model, tok, info, out, corpus=corpus, schedule=schedule,
                               questions=questions if chat_asked else None)
+    transfer_bench.add_to_summary(summary, model, tok, info, out)
     if chat_results:
         summary["results_chat"] = chat_results
     if final_skills:
@@ -1294,6 +1372,7 @@ def main() -> None:
         if skills_chat:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
+    transfer_bench.add_to_result(info["result"], summary)
     if a.bench and chat_trained:
         # asked before the run is done, so a cloud machine's results come home with it
         from training import bench
@@ -1306,6 +1385,7 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
+            "geglu_backend": geglu_backend,
             "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],

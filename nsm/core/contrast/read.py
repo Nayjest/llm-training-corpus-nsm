@@ -35,6 +35,10 @@ def compile_line(code, line):
         if slot:
             pattern = (r"\d+" if slot in "xyzijuv" else r"(?:[01]\d|2[0-3]):[0-5]\d"
                        if slot in ("s", "t") else r".+?")
+            if slot == "when":
+                # The next slot can be a name. Keep a multi-word comparison intact.
+                pattern = "|".join(re.escape(spelling(code, phrase)) for key in ("earlier", "later")
+                                   for phrase in words(code)[key])
             parts.append(f"(?P={slot})" if slot in seen else f"(?P<{slot}>{pattern})")
             seen.add(slot)
     return re.compile("".join(parts) + r"(?= |$)")
@@ -296,6 +300,9 @@ def rule_prefix(code, kind):
 
 
 def solve(code, story, question):
+    if story.startswith(words(code)["contest"][0] + " "):
+        from . import dependency
+        return dependency.solve(code, story, question)
     if story.startswith("1. "):
         return journal(code, story, question)
     if story.startswith(rule_prefix(code, "logic")):

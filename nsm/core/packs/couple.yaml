@@ -163,6 +163,7 @@
   forbids: [[came_late, agent]]
   add: [[came_late, agent], [angry_at, other, agent]]
   say: come_late
+  timed: true
   entails:
     - {pred: get_angry, args: {experiencer: other, other: agent}, because: come_late}
 
@@ -311,6 +312,7 @@
   vary: [{on: [attracted, B, A]}]
   asks: go_date
   opening:
+    - {pred: live_next_door, args: {agent: B, other: A}, either: true, maybe: true}
     - {pred: attracted, args: {experiencer: A, other: B}}
   steps:
     - {action: ask_date, agent: A, addressee: B}
@@ -328,7 +330,7 @@
   vary: [{on: [wants_kiss, B, A]}]
   asks: kiss
   opening:
-    - {pred: on_date, args: {agent: A, other: B}}
+    - {pred: on_date, args: {agent: A, other: B}, either: true}
     - {pred: want_kiss, args: {experiencer: A, other: B}}
   steps:
     - {action: ask_kiss, agent: A, addressee: B}
@@ -346,7 +348,7 @@
   start: [[together, A, B], [forgiving, B]]
   vary: [{off: [forgiving, B]}]
   opening:
-    - {pred: live_together, args: {agent: A, other: B}}
+    - {pred: live_together, args: {agent: A, other: B}, either: true}
   steps:
     - {action: come_late, agent: A, other: B, link: evening}
     - {action: quarrel, agent: A, other: B, link: then}
@@ -365,7 +367,7 @@
   start: [[together, A, B], [trusting, A]]
   vary: [{off: [trusting, A]}]
   opening:
-    - {pred: live_together, args: {agent: A, other: B}}
+    - {pred: live_together, args: {agent: A, other: B}, either: true}
   steps:
     - {action: see_talk, agent: A, other: B, third: C, link: once}
     - {action: ask_who, agent: A, addressee: B}
@@ -382,7 +384,7 @@
   start: [[in_love, M, W], [woman, W], [gives_birth, W]]
   vary: [{off: [gives_birth, W]}]
   opening:
-    - {pred: love_each, args: {agent: M, other: W}}
+    - {pred: love_each, args: {agent: M, other: W}, either: true}
   steps:
     - {action: marry, agent: M, other: W, link: soon}
     - {action: get_pregnant, agent: W, link: year_later}

@@ -363,7 +363,9 @@ def links(lang: Language, library: Library) -> list[str]:
     used = {a.link for a in library.actions.values()}
     used |= {e.link for a in library.actions.values() for e in a.entails}
     for scenario in library.scenarios.values():
-        used |= {line.get("link", "") for line in (*scenario.steps, *scenario.opening)}
+        for line in (*scenario.steps, *scenario.opening):
+            link = line.get("link", "")
+            used |= set(link) if isinstance(link, list) else {link}
     return [f"link {link}: no frame link_{link}" for link in sorted(used - {""})
             if f"link_{link}" not in lang.templates] + [
         f"answer {day}: missing (a «when» answer)" for day in DAYS if day not in lang.answers]

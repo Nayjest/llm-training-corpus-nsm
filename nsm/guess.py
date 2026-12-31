@@ -27,6 +27,26 @@ the answer for, so that each lands near half and half:
 Who did what, why and when the scenario fixes: «Хто сховав м'яч?» is
 the hider, named first. Those are counted, and listed with `--all`.
 
+A «when» of an action whose time of day people know (`known` in its
+pack: one wakes in the morning, finds a Christmas present the next
+morning) is the kind `known`: a reader who knows the world answers it
+without the text, and should. Its answers are counted apart, outside
+the baseline and the packs' shares. Its patterns are found by telling
+`KNOWN_SCENES` scenes of every scenario with such an action.
+
+The structured records (docs/proposals/formats.md §5) are read back by
+their checker and held to three rules of their own, each over `LEAST`
+answers or more: a yes-no — of a cell, or whether data is valid — is yes
+in `YES` of them, no fewer and no more; the rows a filter finds hold the
+table's first row no more than `FIRST_OVER` more often than chance would
+put it there; a cell looked up in a column is not one value in more than
+`SAME_CELL` of that column's lookups.
+
+A pack holds no more than `FIXED` of its answers in patterns the
+scenario fixes, or its own line in `FIXED_HELD` for the packs above it
+when the cap came: past it, a pack teaches its scenarios' usual answers
+more than reading.
+
 A pack is measured as a whole: the share of its answers the guesser of
 the whole corpus gets right, a talk being a pack of its own. Fails on a
 pack above `CEILING`, or above its own line in `HELD` for the packs
@@ -34,6 +54,17 @@ that were above it when the ceiling came.
 
 Reads `datasets/<lang>/records.yaml`, the train split: run after
 `python -m nsm.release`.
+
+    python -m nsm.guess --bench           # the bench's question-only score
+
+With `--bench`, the same guesser answers the bench's questions
+(bench/cases/<lang>.yaml) from the question alone, graded as a model's
+reply is (bench/run.py): its pattern's most common answer, with P1, P2…
+the people the case's text names in that order and X the thing its
+question names. A question whose pattern train never asks is not
+answered. A model's score on a skill is worth what it is above the
+guesser's: «Who hid the ball? — P1» passes where the hider is named
+first, and a model that only learned that passes too.
 """
 
 from __future__ import annotations
@@ -47,7 +78,7 @@ from pathlib import Path
 
 from nsm.core import forms, names, yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language, casual
-from nsm.core.story import Library
+from nsm.core.story import Ask, Library, generate, seeded
 
 REPO = Path(__file__).resolve().parent.parent
 LEAST = 50          # records a pattern needs before it counts as fixed
@@ -65,7 +96,15 @@ CEILING = 0.9       # a pack's question-only baseline, at most
 # moved it
 HELD = {"matter": 1.0, "life": 1.0, "physics": 1.0, "motion": 0.99, "work": 0.91,
         "holidays": 0.91}
+KNOWN_SCENES = 40   # scenes told of a scenario to find its `known` patterns
+FIXED = 0.2         # a pack's answers in patterns its scenarios fix, at most
+# measured on 0.35.0, en the highest: `matter` asks why ice froze, melted,
+# broke with one cause each; lower its line as the causes of #573 come in
+FIXED_HELD = {"matter": 0.31}
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
+YES = (0.4, 0.6)    # the share of yes among the structured records' yes-no answers
+FIRST_OVER = 0.1    # a filter's rows: the first row in them no more often than chance and this
+SAME_CELL = 0.5     # a column's looked-up cells: one value in no more of them than this
 
 
 @dataclass(frozen=True)
@@ -184,30 +223,72 @@ def _matching(template: str) -> re.Pattern:
     return re.compile("".join(parts) + re.escape(template[at:]) + "$")
 
 
-def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, Counter]:
+def known(lang: Language, library: Library, masks: Masks) -> frozenset[str]:
+    """The patterns of a «when» asked of a `known` action, as `_asked`
+    masks them: told from `KNOWN_SCENES` scenes of each scenario that has
+    one, typed both as written and as people type (core/typos.py)."""
+    actions = {a for a, action in library.actions.items() if action.known}
+    out: set[str] = set()
+    for name, scenario in library.scenarios.items():
+        if (not any(step.get("action") in actions for step in scenario.steps)
+                or not lang.supports(scenario, library.actions)):
+            continue
+        for i in range(KNOWN_SCENES):
+            scene = generate(library, seeded("known", name, i), name)
+            asked = [q for q in scene.questions]
+            lines = lang.render(scene).split("\n")[-2 * len(asked):] if asked else []
+            for q, line in zip(asked, lines[::2]):
+                if q.kind == Ask.WHEN and q.about.action in actions:
+                    question = line.removeprefix("> ")
+                    out |= {masks.mask(question, {}), masks.mask(casual(question), {})}
+    return frozenset(out)
+
+
+def patterns(records: list[dict], masks: Masks, kinds: set[str],
+             knowledge: frozenset[str] = frozenset()) -> dict[tuple, Counter]:
     """(kind, pattern) → its answers, masked; train stories and talks."""
     found: dict[tuple, Counter] = defaultdict(Counter)
-    for _, key, said in _asked(records, masks, kinds):
+    for _, key, said in _asked(records, masks, kinds, knowledge):
         found[key][said] += 1
     return found
 
 
+def stuck_shares(records: list[dict], masks: Masks, pack_of: dict[str, str],
+                 stuck: set[tuple], knowledge: frozenset[str] = frozenset()) -> dict[str, float]:
+    """A pack → the share of its answers in a pattern of `stuck`; a
+    `known` answer is not counted."""
+    out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for record, key, _ in _asked(records, masks, set(pack_of), knowledge):
+        if key[0] == "known":
+            continue
+        row = out[pack_of.get(record["type"], "talk")]
+        row[0] += 1
+        row[1] += key in stuck
+    return {pack: k / n for pack, (n, k) in out.items()}
+
+
 def packs(records: list[dict], masks: Masks, pack_of: dict[str, str],
-          found: dict[tuple, Counter]) -> dict[str, tuple[int, int]]:
+          found: dict[tuple, Counter],
+          knowledge: frozenset[str] = frozenset()) -> dict[str, tuple[int, int]]:
     """A pack → its answers, and how many of them the guesser of the whole
-    corpus (`found`) gets right; talks are the pack `talk`."""
+    corpus (`found`) gets right; talks are the pack `talk`. A `known`
+    answer is not counted."""
     best = {key: answers.most_common(1)[0][0] for key, answers in found.items()}
     out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
-    for record, key, said in _asked(records, masks, set(pack_of)):
+    for record, key, said in _asked(records, masks, set(pack_of), knowledge):
+        if key[0] == "known":
+            continue
         row = out[pack_of.get(record["type"], "talk")]
         row[0] += 1
         row[1] += said == best[key]
     return {pack: (n, right) for pack, (n, right) in out.items()}
 
 
-def _asked(records: list[dict], masks: Masks, kinds: set[str]):
+def _asked(records: list[dict], masks: Masks, kinds: set[str],
+           knowledge: frozenset[str] = frozenset()):
     """(record, (kind, pattern), answer) of each question of the train
-    stories and talks, masked."""
+    stories and talks, masked; a pattern in `knowledge` is of the kind
+    `known`."""
     for record in records:
         if record["split"] != "train" or (record["type"] not in kinds and record["type"] != "talk"):
             continue
@@ -225,7 +306,10 @@ def _asked(records: list[dict], masks: Masks, kinds: set[str]):
             said = masks.mask(answer, order, question)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said
-            yield record, (kind, talk + masks.mask(question, {})), said
+            pattern = masks.mask(question, {})
+            if kind == "other" and not talk and pattern in knowledge:
+                kind = "known"
+            yield record, (kind, talk + pattern), said
 
 
 def fixed(found: dict[tuple, Counter], least: int = LEAST,
@@ -241,23 +325,25 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
     packs above their ceiling fail."""
     lang = Language.load(code)
     masks, library = Masks.of(lang), Library.load()
-    found = patterns(records, masks, set(library.scenarios))
+    knowledge = known(lang, library, masks)
+    found = patterns(records, masks, set(library.scenarios), knowledge)
     total = Counter()
     right = Counter()
     for (kind, _), answers in found.items():
         total[kind] += sum(answers.values())
         right[kind] += answers.most_common(1)[0][1]
-    stuck = fixed(found)
+    stuck = [(key, answers) for key, answers in fixed(found) if key[0] != "known"]
     failing = [(key, answers) for key, answers in stuck if key[0] in DRAWN]
-    every = sum(total.values())
+    every = sum(n for kind, n in total.items() if kind != "known")
     lines = [f"{code}: {every:,} answers, question-only baseline "
-             f"{sum(right.values()) / max(every, 1):.1%}; fixed: {len(failing)} drawn, "
-             f"{len(stuck) - len(failing)} by the scenario",
+             f"{sum(n for kind, n in right.items() if kind != 'known') / max(every, 1):.1%}; "
+             f"fixed: {len(failing)} drawn, {len(stuck) - len(failing)} by the scenario; "
+             f"{total['known']:,} more known",
              "  by kind: " + ", ".join(f"{kind} {total[kind]:,} at {right[kind] / total[kind]:.0%}"
                                        for kind in sorted(total))]
     shares = {pack: right / n for pack, (n, right) in
               packs(records, masks, {name: s.pack for name, s in library.scenarios.items()},
-                    found).items()}
+                    found, knowledge).items()}
     highest = sorted(shares, key=lambda pack: -shares[pack])
     lines.append("  by pack, the highest: " + ", ".join(f"{pack} {shares[pack]:.0%}"
                                                         for pack in highest[:6]))
@@ -265,12 +351,132 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
     for pack in over:
         lines.append(f"{code}: pack {pack} at {shares[pack]:.1%}, above its ceiling "
                      f"{HELD.get(pack, CEILING):.0%}")
+    held = stuck_shares(records, masks, {name: s.pack for name, s in library.scenarios.items()},
+                        {key for key, _ in stuck if key[0] not in DRAWN}, knowledge)
+    most = sorted(held, key=lambda pack: -held[pack])
+    lines.append("  fixed by the scenario, the most: " + ", ".join(
+        f"{pack} {held[pack]:.0%}" for pack in most[:6]))
+    above = [pack for pack in most if held[pack] > FIXED_HELD.get(pack, FIXED)]
+    for pack in above:
+        lines.append(f"{code}: pack {pack} has {held[pack]:.1%} of its answers fixed by its "
+                     f"scenarios, above {FIXED_HELD.get(pack, FIXED):.0%}")
+    over += above
     for (kind, pattern), answers in (stuck if show_all else failing):
         n = sum(answers.values())
         top, k = answers.most_common(1)[0]
         mark = "FIXED" if kind in DRAWN else "     "
         lines.append(f"  {mark} {kind:5} {n:6,} {k / n:6.1%}  {pattern}  →  {top}")
     return lines, len(failing) + len(over)
+
+
+def structured(code: str, records: list[dict]) -> tuple[list[str], int]:
+    """The lines to print of the structured records of train, and how many
+    of the three rules fail."""
+    from nsm import structured_check, structured_repair
+    from nsm.core.structured import repair as structured_mistakes
+    from nsm.core.structured.world import FORMATS
+    train = [r["text"] for r in records if r["type"] == "structured" and r["split"] == "train"]
+    if not train:
+        return [], 0
+    lang = Language.load(code)
+    # «is it valid?» and the answers that say it is: «Так.» to a question,
+    # «Усе правильно.» to a request to check it
+    valid = {a.text: a.yes for fmt in FORMATS for a in structured_mistakes.asks(lang, fmt)}
+    yes_word = lang.structured["read"]["answers"]["yes"]
+    yes = no = 0
+    filters = first = 0
+    chance = 0.0
+    cells: dict[tuple[str, str], Counter] = defaultdict(Counter)
+    for text in train:
+        lines = text.split("\n")
+        pairs = [(lines[i][2:], lines[i + 1][2:]) for i in range(len(lines) - 1)
+                 if lines[i].startswith("> ") and lines[i + 1].startswith("< ")]
+        if structured_repair.asks_repair(lang, pairs[0][0] if pairs else ""):
+            for q, a in pairs:
+                if q in valid:
+                    yes += a in valid[q]
+                    no += a not in valid[q]
+            continue
+        table: list = []
+        if structured_check.problems(lang, text, table) or not table:
+            continue
+        rows = max((len(x.found) for _, x in table if x.op == "count_all"), default=0)
+        for q, a in pairs:
+            schema, x = next(((s, x) for s, x in table if (x.q, x.a) == (q, a)), (None, None))
+            if x is None:
+                continue
+            if x.op in ("yes", "yesno"):
+                yes += a == yes_word
+                no += a != yes_word
+            elif x.op in ("equal", "more", "less") and rows:
+                filters += 1
+                first += 0 in x.found
+                chance += len(x.found) / rows
+            elif x.op == "lookup":
+                cells[schema, x.column][a] += 1
+    lines, failed = [], 0
+    if yes + no >= LEAST:
+        share = yes / (yes + no)
+        lines.append(f"  structured: {yes + no:,} yes-no answers, {share:.0%} yes")
+        if not YES[0] <= share <= YES[1]:
+            lines.append(f"{code}: structured yes-no answers are yes in {share:.1%}, "
+                         f"not between {YES[0]:.0%} and {YES[1]:.0%}")
+            failed += 1
+    if filters >= LEAST:
+        lines.append(f"  structured: {filters:,} filters, the first row in {first / filters:.0%}, "
+                     f"chance {chance / filters:.0%}")
+        if (first - chance) / filters > FIRST_OVER:
+            lines.append(f"{code}: structured filters find the first row more often than chance")
+            failed += 1
+    for (schema, column), answers in sorted(cells.items()):
+        n = sum(answers.values())
+        top, k = answers.most_common(1)[0]
+        if n >= LEAST and k / n > SAME_CELL:
+            lines.append(f"{code}: structured lookups of {schema}.{column} are «{top}» in {k / n:.0%}")
+            failed += 1
+    return lines, failed
+
+
+def bench(code: str, records: list[dict], cases: list[dict] | None = None) -> list[str]:
+    """The guesser's score on the bench cases of a language (`cases`, or
+    the bench's own), by skill, the skills it passes first."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bench_run", REPO / "bench" / "run.py")
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    lang = Language.load(code)
+    masks, library = Masks.of(lang), Library.load()
+    found = patterns(records, masks, {*library.scenarios, "story"})
+    best: dict[str, tuple[int, str]] = {}           # a pattern → (records, its usual answer)
+    for (_, pattern), answers in found.items():
+        n = sum(answers.values())
+        if n > best.get(pattern, (0, ""))[0]:
+            best[pattern] = (n, answers.most_common(1)[0][0])
+    total, right, asked = Counter(), Counter(), Counter()
+    for case in run.load_cases(code) if cases is None else cases:
+        named: list[str] = []                       # the case's people, as first named
+        for piece, who in masks.runs(case["text"]):
+            if piece == "P" and who and who[0] not in named:
+                named.append(who[0])
+        for question, _, expect, reject in run.checks(case):
+            total[case["skill"]] += 1
+            pattern = masks.mask(question, {}) if question else ""
+            if not question or isinstance(expect, dict) or pattern not in best:
+                continue
+            asked[case["skill"]] += 1
+            things = [t for t in TOKEN.findall(question) if t.lower() in masks.things]
+            guess = re.sub(r"P(\d+)", lambda m: named[int(m[1]) - 1]
+                           if int(m[1]) <= len(named) else m[0], best[pattern][1])
+            guess = re.sub(r"\bX\b", lambda m: things[0] if things else m[0], guess)
+            right[case["skill"]] += run.passed(guess, expect, reject, question)
+    n, k, a = sum(total.values()), sum(right.values()), sum(asked.values())
+    lines = [f"{code}: the question alone passes {k} of {n} bench checks ({k / max(n, 1):.1%}); "
+             f"{a} have a pattern train asks"]
+    for skill in sorted(total, key=lambda s: (-right[s] / total[s], s)):
+        if right[skill]:
+            lines.append(f"  {skill:24} {right[skill]:4}/{total[skill]:<4} "
+                         f"{right[skill] / total[skill]:6.1%}")
+    return lines
 
 
 def main() -> None:
@@ -280,17 +486,25 @@ def main() -> None:
     ap.add_argument("--lang", default="", help="comma-separated; all by default")
     ap.add_argument("--all", action="store_true",
                     help="list the patterns the scenario fixes as well")
+    ap.add_argument("--bench", action="store_true",
+                    help="the bench's score of the guesser, by skill, and nothing else")
     a = ap.parse_args()
     failed = 0
     for code in a.lang.split(",") if a.lang else Language.available():
         path = REPO / "datasets" / code / "records.yaml"
-        lines, n = report(code, yamlio.loads(path.read_text(encoding="utf-8")), a.all)
-        print("\n".join(lines), flush=True)
-        failed += n
+        records = yamlio.loads(path.read_text(encoding="utf-8"))
+        if a.bench:
+            print("\n".join(bench(code, records)), flush=True)
+            continue
+        lines, n = report(code, records, a.all)
+        more, m = structured(code, records)
+        print("\n".join(lines + more), flush=True)
+        failed += n + m
     if failed:
         raise SystemExit(f"{failed} question patterns with a drawn answer are fixed "
-                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), or packs above "
-                         f"their ceiling")
+                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), packs above "
+                         f"their ceiling or their cap of fixed answers, or structured "
+                         f"rules broken")
 
 
 if __name__ == "__main__":

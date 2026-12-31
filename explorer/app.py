@@ -14,7 +14,7 @@ import json
 import random
 import re
 import subprocess
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -24,11 +24,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from explorer import answers, books, dependencies, graph_data, guide, lesson, reference, releases
+from explorer import answers, blocks, books, dependencies, graph_data, guide, lesson, reference, releases
 from explorer.graph_pages import FALSE_BELIEF, example_url, router as graph_router
 from nsm import audit, chat, validate
+from nsm.__main__ import SelectionError, build
 from nsm.concepts import loaded, usage
-from nsm.core import meaning, yamlio
+from nsm.core import kinds, meaning, yamlio
 from nsm.core.plan import PACKS
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, Prop, Question, Scene, generate
@@ -39,12 +40,14 @@ DATASETS = ROOT.parent / "datasets"
 LANGS = Language.available()
 PER_PAGE = 50                     # dataset records per page
 MAX_SCENES = 50                   # scenes per playground request
+MAX_RECORDS = 10                  # records of a type per /generate/records request
 WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
                "action", "example", "source", "also")
 
 app = FastAPI(title="nsm explorer")
 templates = Jinja2Templates(ROOT / "templates")
 templates.env.globals.update(doc_url=reference.doc_url, type_doc=guide.type_doc)
+templates.env.filters["blocks"] = blocks.split
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.include_router(graph_router)          # the Graph tab: graph_pages.py
 
@@ -494,6 +497,18 @@ def known(lang: str) -> None:
         raise HTTPException(404, f"no language «{lang}», only {', '.join(LANGS)}")
 
 
+def tags_of(record: dict) -> list[str]:
+    """A record's `tags` (records.yaml, open to every type); none in older releases."""
+    tags = record.get("tags") or []
+    return [tags] if isinstance(tags, str) else list(tags)
+
+
+def messages(text: str, lang: str) -> list[dict]:
+    """A record's chat view, as training reads it (`nsm.chat.messages_of`)."""
+    systems = (chat.system_lines_for(lang),) if hasattr(chat, "system_lines_for") else ()
+    return chat.messages_of(text, *systems)
+
+
 def mark(text: str, pattern: re.Pattern | None, keep=lambda found: True) -> Markup:
     """The text as HTML, with the matches of `pattern` that `keep` accepts marked.
 
@@ -690,7 +705,7 @@ def doc_page(path: str):
 
 @app.get("/")
 def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = "",
-             word: str = "", q: str = "", regex: bool = False, page: int = 1):
+             word: str = "", tag: str = "", q: str = "", regex: bool = False, page: int = 1):
     known(lang)
     pattern, error = None, ""
     try:
@@ -701,20 +716,22 @@ def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = ""
         r for r in records(lang)
         if (not kind or r["type"] == kind) and (not split or r["split"] == split)
         and (not word or r.get("word") == word)
+        and (not tag or tag in tags_of(r))
         and (not pattern or pattern.search(r["text"]))]
     pages = max(1, -(-len(found) // PER_PAGE))
     page = min(max(page, 1), pages)
     shown = found[(page - 1) * PER_PAGE:page * PER_PAGE]
-    systems = (chat.system_lines_for(lang),) if hasattr(chat, "system_lines_for") else ()
     scenarios = library().scenarios
     return show(request, "datasets.html", lang=lang, kind=kind, split=split,
                 word=word, q=q, regex=regex, error=error, total=len(found),
                 page=page, pages=pages, info=stats()["languages"][lang],
                 words=sorted({r["word"] for r in records(lang) if "word" in r}),
+                tag=tag, tags=sorted({t for r in records(lang) if not kind or r["type"] == kind
+                                      for t in tags_of(r)}),
+                generated=kinds.RECORDS,
                 scenarios=scenarios, version=stats()["version"],
-                related=kind and any(kind in case["related"] for case in guide.cases(lang)),
-                rows=[(r, mark(r["text"], pattern), chat.messages_of(r["text"], *systems))
-                      for r in shown])
+                related=kind and any(kind in case.get("related", []) for case in guide.cases(lang)),
+                rows=[(r, mark(r["text"], pattern), messages(r["text"], lang)) for r in shown])
 
 
 @app.get("/generate")
@@ -763,6 +780,44 @@ def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
     return show(request, "contrast.html", lang=lang, domains=domains, domain=domain, splits=SPLITS,
                 split=split, seed=seed, family=batch.family.id, pairs=list(selected(batch)),
                 conversations=[case for case in batch.cases if len(case.turns) > 1])
+
+
+@lru_cache(maxsize=256)
+def drawn(kind: str, code: str, seed: int, n: int) -> tuple[tuple, str]:
+    """The first `n` records of a type in one language, as `python -m nsm
+    --types <kind> --each <n> --seed <seed>` draws them, or why there are none."""
+    try:
+        items = build([kind], code, n, 99, seed, each=n, loaded=(language(code), library(), None))
+    except SelectionError as error:
+        return (), str(error)
+    return tuple(items), ""
+
+
+@lru_cache(maxsize=64)
+def verdict(kind: str, code: str, seed: int) -> tuple[str, ...]:
+    """What `python -m nsm.validate --lang <code> --scenario <kind>` finds:
+    the type's own check, over all its records in the language."""
+    return tuple(validate.CHECKS[kind](language(code), library(), seed))
+
+
+@app.get("/generate/records")
+def records_page(request: Request, kind: str = Query(kinds.RECORDS[0], alias="type"),
+                 lang: list[str] = Query([]), seed: str = "", n: int = 3, check: bool = False):
+    """Any record type that is no story, drawn in each chosen language side by side."""
+    if kind not in kinds.RECORDS:
+        raise HTTPException(404, f"no record type «{kind}»")
+    codes = [c for c in LANGS if c in lang] or LANGS
+    number = int(seed) if seed.strip().isdigit() else random.randrange(10 ** 6)
+    n = min(max(n, 1), MAX_RECORDS)
+    columns = {c: drawn(kind, c, number, n) for c in codes}
+    rows = [[(c, items[i] if i < len(items) else None,
+              messages(items[i].text, c) if i < len(items) else [])
+             for c, (items, _) in columns.items()]
+            for i in range(max(len(items) for items, _ in columns.values()))]
+    return show(request, "generate_records.html", kind=kind, kinds=kinds.RECORDS, codes=codes,
+                seed=number, n=n, check=check, rows=rows,
+                missing={c: why or "no records" for c, (items, why) in columns.items() if not items},
+                findings={c: verdict(kind, c, number) for c in codes} if check else {})
 
 
 @app.get("/packs")

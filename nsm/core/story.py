@@ -38,7 +38,7 @@ SIZES = ("big", "small")        # any thing has one; colours depend on the thing
 # after the evening comes the morning of the next day: «Наступного ранку …»
 # parts of the day a step may be anchored to, in their order; midnight is
 # the New Year's (pack «holidays»)
-DAYS = ("morning", "evening", "midnight", "next_morning")
+DAYS = ("morning", "afternoon", "evening", "midnight", "next_morning")
 # a step told after the next one, though it happened first: «Перед тим …»
 BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
@@ -143,6 +143,7 @@ class Prop:
     moment: int = 0               # when it happened: a step, and the states it brings
     day: str = ""                 # the part of the day, once the text has said one
     state: bool = False           # how someone was, not what happened (`Action.state`)
+    timed: bool = field(default=False, repr=False) # its words say when: «повечеряла» (`Action.timed`)
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -456,10 +457,10 @@ def _relations(chain: list[Scenario], cast: dict[str, Entity], library: Library,
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
           tense: str = "past", action: str = "", because: str = "",
           obvious: bool = False, count: int = 0, rel: str = "",
-          moment: int = 0, day: str = "", state: bool = False) -> Prop:
+          moment: int = 0, day: str = "", state: bool = False, timed: bool = False) -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
     return Prop(pred, args, link, tense, action, because, obvious, count, rel, moment, day,
-                state)
+                state, timed)
 
 
 def shown_traits(props) -> frozenset[str]:
@@ -688,13 +689,24 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue
         if "when" in line and needed is not None and tuple(line["when"]) not in needed:
             continue
+        # `maybe: true` — a line the story may go without, told half of
+        # the time: «Петро жив по сусідству з Олею» before «Оля попросила
+        # Петра…», so the one named first is not always the one who asks
+        if line.get("maybe") and rng.random() < 0.5:
+            continue
         spec = line.get("args", {})
         if (line["pred"], tuple(sorted(spec.values()))) in said:
             continue                    # already said in an earlier part
+        # `either: true` — a line two people share alike, «Петро й Оля жили
+        # разом», told of them in either order: who the text names first
+        # then says nothing of who acts (`nsm.guess`)
+        if line.get("either") and rng.random() < 0.5:
+            a, b = [r for r, k in spec.items() if k in scenario.people]
+            spec = {**spec, a: spec[b], b: spec[a]}
         # `count: [X, A]` — says how many X A has: «Оля мала три груші»
         count = world.count(*line["count"]) if "count" in line else 0
         rel = line.get("rel", "")
-        scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
+        scene.props.append(_prop(line["pred"], spec, cast,
                                  line.get("link", ""), line.get("tense", "past"),
                                  because=line.get("because", ""), count=count,
                                  rel=relations.get(rel, rel), moment=now, day=day))
@@ -721,11 +733,18 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue                        # precondition failed: step skipped
         world.apply(action, binding, amount)
         link = step.get("link", action.link)
+        if isinstance(link, list):
+            # `link: [morning, afternoon]` — when it happened is the
+            # story's own detail, drawn: of the parts of the day after the
+            # one the story is in, so «вранці … увечері» keeps its order
+            later = [d for d in link if day not in DAYS or DAYS.index(d) > DAYS.index(day)]
+            link = rng.choice(later or link)
         now, day = now + 1, link if link in DAYS else day
         _note(scene, world, now)
         block = [_prop(action.say, binding, cast, link, action=action.id,
                        because=because, count=amount, rel=binding.get("rel", ""),
-                       moment=now, day=day, state=action.state)]
+                       moment=now, day=day, state=action.state,
+                       timed=action.timed)]
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
@@ -1098,8 +1117,13 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     hands, its first holder said in the text, where the story has two
     people or more; with others to name, "is it true that she had it at
     first"."""
-    timed = [p for p in scene.props if p.link in DAYS]
-    asked = [Question(Ask.WHEN, p) for p in timed][:2] if len({p.link for p in timed}) > 1 else []
+    # «when» of a step whose own words say it — «повечеряла», «поснідала»
+    # — is answered by the verb, not by the text: the time it fixes
+    # counts among the parts of the day the text says, but is not asked
+    anchored = [p for p in scene.props if p.link in DAYS]
+    days = len({p.link for p in anchored})
+    timed = [p for p in anchored if not p.timed]
+    asked = [Question(Ask.WHEN, p) for p in timed][:2] if days > 1 else []
     acts = [p for p in scene.props if p.action]
     pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
     last = {p.day: p for p in acts if p.day and stepping(p)   # the last event of each day part
@@ -1115,7 +1139,7 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     # the event just told, where the text says two parts of the day and
     # that event has one; then not asked in full as well
     told = following[-1].other if following and not following[-1].bare else None
-    if (told is not None and told in timed and len({p.link for p in timed}) > 1
+    if (told is not None and told in timed and days > 1
             and _draw(scene, "when:bare").random() < FOLLOW_UP):
         asked = [q for q in asked if not (q.kind is Ask.WHEN and q.about is told)]
         following.append(Question(Ask.WHEN, told, bare=True))

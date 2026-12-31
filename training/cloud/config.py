@@ -104,7 +104,13 @@ def expand(runs: list[dict]) -> list[dict]:
         toml["books"] = book_config(toml, disable=row.get("no_books", False), smoke=row.get("smoke", False))
         if "tag" in row:                   # an id of its own: training/README.md#run-ids
             toml["tag"] = row["tag"]
-        name = run_name(toml, legacy_qwen3=legacy)
+        vg2 = row.get("legacy_vg2", False)
+        if not isinstance(vg2, bool):
+            raise ValueError("legacy_vg2 must be a boolean")
+        vg21 = row.get("legacy_vg21", False)
+        if not isinstance(vg21, bool):
+            raise ValueError("legacy_vg21 must be a boolean")
+        name = run_name(toml, legacy_qwen3=legacy, legacy_vg2=vg2, legacy_vg21=vg21)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": name,
@@ -115,6 +121,8 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
                         **({"book_min_passes": row["book_min_passes"]} if "book_min_passes" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
+                        **({"legacy_vg2": True} if vg2 else {}),
+                        **({"legacy_vg21": True} if vg21 else {}),
                         **({"bench": True} if bench else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})

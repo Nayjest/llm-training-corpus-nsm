@@ -32,6 +32,8 @@
     # before a name in quotation marks, as before the name: «прийшов у «Соняшник»»
     - ["(?<={C}) в (?=«{C})", " у "]
     - ["(?<= )в (?=«[вфВФ])", "у "]
+    # after a name in quotation marks, as after the name: «у записі «Тигрик» у полі»
+    - ["(?<={C}») в (?={C}|«{C})", " у "]
     # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вчиться»,
     # «встає», «вночі», «впала», «впустив», «вранці», «ввечері», «взимку»,
     # «всі» after a vowel, «удома», «узяти», «умився», «умів», «утомився»,
@@ -2415,6 +2417,7 @@
       soon: [скоро, невдовзі]
       again: [знову]
       morning: [вранці]
+      afternoon: [удень]
       evening: [увечері]
       midnight: [опівночі]
       next_morning: [наступного ранку]
@@ -3048,6 +3051,8 @@
     kiss_no: "{agent:nom} {V:say:agent}: «Ні, ще зарано»"
     not_kiss: "{agent:nom} не {V:kissed:agent} {other:obj}"
     live_together: "{agent:nom} {V:lived:agent} разом з {other:insp}"
+    home_with: "{experiencer:nom} {V:be:experiencer} вдома з {other:insp}"
+    live_next_door: "{agent:nom} {V:lived:agent} по сусідству з {other:insp}"
     come_late: "{agent:nom} {V:came_home:agent} додому дуже пізно і не {V:phoned:agent} {other:dat}"
     get_angry: "{experiencer:nom} {V:angry:experiencer} на {other:objp}"
     be_angry_at: "{experiencer:nom} {V:angry_now:experiencer} на {other:objp}"
@@ -3134,6 +3139,7 @@
     cross_green: ["потім {agent:nom} спокійно {V:crossed:agent} дорогу", "потім {agent:nom} спокійно {V:crossed:agent} дорогу до друзів"]
     known_reliable: ["всі сусіди знали, що {other:nom:full} завжди повертає позичене", "всі сусіди знали, що на {other:objp:full} можна покластися", "{other:nom:full} {V:had_name:other} добру репутацію: усі сусіди знали, що {other:nom:pron} завжди повертає позичене"]
     known_unreliable: ["всі сусіди знали, що {other:nom:full} часто не повертає позиченого", "всі сусіди знали, що {other:nom:full} псує все, що позичає", "{other:nom:full} {V:had_name:other} погану репутацію: усі сусіди знали, що {other:nom:pron} часто не повертає позиченого"]
+    have_ladder: "{holder:nom} {V:have:holder} драбину"
     ask_ladder: "одного дня {agent:nom} {V:ask_for:agent} в {addressee:genp} драбину"
     lend_ladder: "{agent:nom} охоче {V:lent:agent} {recipient:dat} драбину"
     return_ladder: "{agent:nom} {V:returned_to:agent} {recipient:dat} драбину"
@@ -3349,6 +3355,8 @@
     drop: "{agent:nom} {V:drop:agent} {patient:obj}"
     fall_floor: "{patient:nom} {V:fall:patient} на підлогу"
     break_glass: "{patient:nom} {V:break:patient}"
+    throw_ball: "{agent:nom} {V:throw_ball:agent} м'яч"
+    ball_hit: "м'яч влучив у {patient:objp}"
     rule_glass: "{agent:nom} {V:say:agent} {addressee:dat}: «Скло легко б'ється»"
     be_by_river: "{experiencer:nom} {V:be:experiencer} біля річки"
     be_heavy: "{theme:nom} {V:be:theme} {A:heavy:theme}"
@@ -3457,6 +3465,7 @@
     link_finally: "нарешті {s}"
     link_again: ["знову {s}", "і знову {s}"]
     link_morning: "вранці {s}"
+    link_afternoon: "удень {s}"
     link_evening: "увечері {s}"
     link_midnight: "опівночі {s}"
     link_next_morning: "наступного ранку {s}"
@@ -3488,6 +3497,7 @@
     all_played: "всі діти домовилися {game:inf}"
     played: "діти домовилися {game:inf}"
   ask:
+    openings: ["Можеш сказати,", "Можеш пояснити,", "Цікаво,", "Скажи,", "Підкажи,", "Поясни,", "Порахуй,", "То"]
     # «Чи працює Сергій біля дому?»: the verb before its subject, so «чи»
     # asks of what was done, not of who did it
     order: verb
@@ -3564,6 +3574,7 @@
     name: "Як звати {animal:obj}?"
   answers:
     morning: Вранці.
+    afternoon: Удень.
     evening: Увечері.
     midnight: Опівночі.
     next_morning: Наступного ранку.
@@ -3779,8 +3790,7 @@
   followup:
     who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
-    else: ["А хто ще?", "Хто ще?"]
-    # the user correcting whom they asked of (`correct`): the same question of the other one
+    else: ["А хто ще?", "Хто ще?"]    # the user correcting whom they asked of (`correct`): the same question of the other one
     correct: ["Ні, я про {obj}.", "Ні, я питав про {obj}.", "Вибач, я хотів дізнатися про {obj}.", "Ой, я мав на увазі {obj}."]
     again: ["А ще?", "Ще хтось?"]
     nobody_else: Більше ніхто.

@@ -330,6 +330,7 @@
   vary: [{off: [grateful, A]}]
   asks: help_paint
   opening:
+    - {pred: live_next_door, args: {agent: A, other: B}, either: true, maybe: true}
     - {pred: helped_move_before, args: {agent: B, other: A}}
   steps:
     - {action: ask_paint, agent: B, addressee: A}
@@ -368,6 +369,10 @@
   start: [[gives_back, A]]
   vary: [{off: [gives_back, A]}]
   asks: lend_ladder
+  # «У сусіда була драбина» before the asking, half of the time: the one
+  # who asks is then named second
+  opening:
+    - {pred: have_ladder, args: {holder: N}, maybe: true}
   steps:
     - {action: ask_ladder, agent: A, addressee: N}
     - {action: known_reliable, other: A}
