@@ -70,7 +70,7 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Value + Gated Attention
 
-New runs from 4XS through L use **Value + Gated Attention**, locally and
+New runs from 4XS through L use **Value + Gated Attention v3**, locally and
 in the cloud. Existing `qwen3-*.toml` file names and run names identify
 recipes. The effective architecture and layout are in the run's
 `config.model.arch` and `config.model.backend` in `run.json`.
@@ -86,9 +86,8 @@ trainable Q/K gains, rotary positions and tied embeddings. In each layer
 after the first, a learned scalar initialized to 0.5 mixes local values
 with the first layer's values before attention. Each attention head's
 output is multiplied by `2 * sigmoid(W x)` using the normalized input.
-Zero gate weights give unit gain at initialization. The final feed-forward
-layer gives up enough channels to keep the total parameter count within
-the original budget, at a multiple of eight channels.
+Zero gate weights give unit gain at initialization. The gates and mixing
+scalars count against the parameter budget.
 
 The choice prioritizes mean chat accuracy and benchmark passes across S,
 M and L. In the [0.23.0 study](../experiments/fast_study/value_results.md)
@@ -97,19 +96,47 @@ against packed Qwen3. It lost six checks at S and 0.40 points of chat
 accuracy at M. Throughput over steps 21–100 fell 5.7%. Those were ten
 text epochs plus chat. The longer skills recipe needs separate evaluation.
 
+### Wider decoder and late averaging in vg3
+
+The [0.35.0 comparison](../experiments/confirm_sat/README.md#decoder-and-chat-training-on-0350)
+selected the same recipe for every size. The TOML dimensions specify a
+parameter budget and reference proportions. [The builder](model.py)
+adds one attention head and chooses a depth one layer above the nearest
+match at the original FFN expansion ratio, with a minimum of two layers.
+It distributes the remaining budget across FFNs in groups of eight
+channels. At 4XS the embedding alone would exceed the budget at the
+old head dimension, so each head uses 24 channels. Only S, M and L
+were trained for this comparison.
+
+| Size | Width | Heads | Layers | FFN channels by layer | Parameters |
+|---|---:|---:|---:|---|---:|
+| S | 320 | 5 | 6 | 656, then 664 × 5 | 8,910,533 |
+| M | 448 | 7 | 7 | 848 × 7 | 17,297,286 |
+| L | 576 | 9 | 9 | 1256, 1256, 1264, 1256, 1264, 1256, 1264, 1256, 1264 | 36,309,896 |
+
+`decoder_shape` in `run.json` records the effective dimensions. Each
+export includes `ffn_widths` in its model config. Old exports without
+that field retain their original widths and narrower final FFN.
+
+After chat update `floor(target / 2)`, copy the trainable parameters.
+After every remaining update, move the copy 1% toward the current weights.
+AdamW continues on the live weights. The final export and evaluation use
+the exponential moving average (EMA). One-step and text-only runs have
+no averaging. Resuming the main run replays chat from the last text
+checkpoint. The text phase's best weights stay unchanged. No extra
+parameters or averaging are needed for inference.
+
 ### Feed-forward activation
 
-New Value + Gated runs use `vg2.1` at every size. As in `vg2`, the feed-forward
-block computes `down(gelu(gate) * up)` with exact GELU. The layer widths,
-parameter count and attention gates match `vg1`. The [0.33.0 comparison](../experiments/confirm_sat/README.md#geglu-on-0330)
-uses final chat checkpoints at S, M and L. In recipe files, `ffn` sets the
-width. Older comments beside it say SwiGLU. The decoder version selects
-the activation.
+Since `vg2`, the feed-forward block computes `down(gelu(gate) * up)`
+with exact GELU. The [0.33.0 comparison](../experiments/confirm_sat/README.md#geglu-on-0330)
+uses final chat checkpoints at S, M and L. Older TOML comments beside
+`ffn` say SwiGLU. The decoder version selects the activation.
 
 The exported config records `ffn_activation`. An older export without
 that field uses SiLU, which keeps its original SwiGLU behavior. Load
-both GEGLU versions with the updated reader or the code in the export. The tensors
-alone have identical shapes and do not identify the activation.
+GEGLU exports with the updated reader or the code in the export. For vg1
+and vg2 the tensors alone have identical shapes and cannot identify the activation.
 
 ### Ten-epoch learning rate
 
@@ -120,7 +147,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2` and `vg2.1`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1` and `vg3`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -146,7 +173,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` marks a change in training arithmetic. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -165,10 +192,12 @@ PyTorch. Decoders without GEGLU record `null`.
 
 To compare datasets, keep the decoder revision, effective backends,
 training recipe, seed and benchmark fixed. To isolate the training change,
-hold the dataset and tokenizer fixed and compare with `--legacy-vg2`.
+compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg2.1` keeps the vg2.1 shape, GEGLU backend selection, original
+  chat weights and `-vg2.1` name. Use it with `--resume` for those runs.
 - `--legacy-vg2` keeps the original GEGLU path and `-vg2` name.
   Add it to `--resume` to continue a compatible vg2 run.
 - `--legacy-qwen3` trains the previous packed Qwen3, whose runs end
@@ -241,7 +270,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
-`qwen3` v1 and `value_gated` v2.1. A minor revision identifies a change
+`qwen3` v1 and `value_gated` v3. A minor revision identifies a change
 to training arithmetic with the same inference function. Dotted versions
 are strings such as `"2.1"` in TOML and JSON. Earlier whole versions remain
 integers. A new major version is required whenever a change to
@@ -255,6 +284,7 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v1 | `vg` | `-vg1` | #480 |
 | `value_gated` v2 | `vg` | `-vg2` | [GEGLU](#feed-forward-activation) |
 | `value_gated` v2.1 | `vg` | `-vg2.1` | [Fused GEGLU](#fused-geglu-in-vg21) |
+| `value_gated` v3 | `vg` | `-vg3` | [Wider decoder and late averaging](#wider-decoder-and-late-averaging-in-vg3) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -263,8 +293,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg2.1`
-  and compatibility `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg3`
+  and compatibility `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.

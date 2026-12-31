@@ -20,7 +20,7 @@ The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
 The name ends with the decoder and its version (`common.DECODERS`), as in
-`-vg2.1`, which run.json keeps as `config.model.arch_version`. The id names
+`-vg3`, which run.json keeps as `config.model.arch_version`. The id names
 the recipe and the decoder, not the rest of the code: a run of another
 config under the same name, the same day, gets the same id. A new run
 refuses folders that hold anything (`common.clash`); `--tag <word>` ends
@@ -178,7 +178,7 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if version != "2.1" or not use or not supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
+    if version not in ("2.1", 3) or not use or not supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
         return "torch"
     from training.fused_geglu import Fused
     for layer in model.model.layers:
@@ -348,7 +348,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
                instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
-               contrast_config=None, contrast_stats=None, padding=None) -> tuple[int, int]:
+               contrast_config=None, contrast_stats=None, padding=None, ema: bool = False) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -361,7 +361,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     `instruction_rate` targets a fraction of corpus rows for extra turns
     in the padding. `instruction_stats` reports what actually fit. A row
     goes to `metrics` every `t["log_every"]` steps, numbered on from
-    `step0`. Returns the steps taken, and `tokens` with the trained ones added."""
+    `step0`. With `ema`, replace the final parameters with their late
+    exponential average. Returns the steps taken and updated token count."""
+    # vg3 exports a late exponential average. The optimizer always sees
+    # the live weights. Resumes replay chat from the last text checkpoint.
+    params = list(model.parameters()) if ema and target >= 2 else []
+    average = None
     steps = 0
     device = device_of(model)
     model.train()
@@ -384,6 +389,12 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         opt.step()
         opt.zero_grad(set_to_none=True)
         steps += 1
+        if params and steps >= target // 2:
+            with torch.no_grad():
+                if average is None:
+                    average = [p.detach().clone() for p in params]
+                else:
+                    torch._foreach_lerp_(average, params, 0.01)
         tokens += int(keep.sum())
         if steps % t["log_every"] == 0 or steps == target:
             append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
@@ -391,6 +402,9 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                                    "loss": float(loss.detach()), "fill": round(fill, 4)})
             if steps % (t["log_every"] * 10) == 0:
                 print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
+    if average is not None:
+        with torch.no_grad():
+            torch._foreach_copy_(params, average)
     return steps, tokens
 
 
@@ -573,6 +587,8 @@ def main() -> None:
     legacy = ap.add_mutually_exclusive_group()
     legacy.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
     legacy.add_argument("--legacy-vg2", action="store_true", help="retain the original vg2 training arithmetic and id")
+    legacy.add_argument("--legacy-vg2.1", dest="legacy_vg21", action="store_true",
+                        help="retain the original vg2.1 training arithmetic and id")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
@@ -599,7 +615,7 @@ def main() -> None:
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
-        code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2)
+        code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
     except ValueError as e:
         ap.error(str(e))
     if m.setdefault("arch_version", code_version) != code_version:
@@ -645,7 +661,8 @@ def main() -> None:
         cfg["tag"] = a.tag
     try:
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
-        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, legacy_vg2=a.legacy_vg2)
+        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3,
+                                      legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
     except ValueError as e:
         ap.error(str(e))
     langs = d["languages"]
@@ -677,9 +694,9 @@ def main() -> None:
             arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            if a.legacy_vg2 and arch != "value_gated":
-                raise SystemExit("--legacy-vg2 conflicts with the checkpoint architecture")
-            expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2)
+            if (a.legacy_vg2 or a.legacy_vg21) and arch != "value_gated":
+                raise SystemExit("legacy Value + Gated flag conflicts with the checkpoint architecture")
+            expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21)
             if saved_version != expected:
                 raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
                                  f"v{expected}: the version differs. "
@@ -952,6 +969,10 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
+    if m["arch_version"] == 3:
+        c = model.config
+        info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
+                                     heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
@@ -1209,7 +1230,8 @@ def main() -> None:
                                         instruction_rate=instruction_rate, languages=langs,
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
-                                        contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
+                                        contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
+                                        ema=m["arch_version"] == 3)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
