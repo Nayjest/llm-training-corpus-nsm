@@ -83,7 +83,7 @@ def _draw(i: int) -> Read | None:
     kinds = list(tasks.READ)
     rng.shuffle(kinds)
     if held == "cell":
-        cell = [k for k, f in CELLS if f == fmt and k in tasks.READ]
+        cell = [k for k, f in world.HELD["cells"] if f == fmt and k in tasks.READ]
         if not cell:
             return None
         kinds = cell + [k for k in kinds if k not in cell]
