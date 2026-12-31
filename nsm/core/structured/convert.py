@@ -77,9 +77,12 @@ def pairs(shape: str) -> list[tuple[str, str]]:
             if a != b and shape in FORMATS[a].holds and shape in FORMATS[b].holds]
 
 
-def _draw(i: int) -> Convert | None:
-    rng = random.Random(f"structured:convert:{i}")
-    held = GROUPS[(i // HELD_EVERY) % len(GROUPS)] if i % HELD_EVERY == HELD_EVERY - 1 else ""
+def _draw(i: int, seed: int | None = None) -> Convert | None:
+    """The `i`th draw: the release's, or, with a `seed`, a fresh one
+    for training, which shows no hold-out (`structured.fresh`)."""
+    where = f"structured:convert:{i}" if seed is None else f"structured:convert:s{seed}:{i}"
+    rng = random.Random(where)
+    held = "" if seed is not None or i % HELD_EVERY != HELD_EVERY - 1 else GROUPS[(i // HELD_EVERY) % len(GROUPS)]
     if i % 13 == 12 and held in ("", "names"):    # the 13th source: the rows told as text (§2.3)
         from nsm.core.structured import text
         table = text.draw(rng, rng.randint(2, 4), held == "names")
@@ -88,7 +91,7 @@ def _draw(i: int) -> Convert | None:
         target = rng.choice([f for f in FORMATS if "rows" in FORMATS[f].holds])
         return Convert(table, "text", "", target, FORMATS[target].styles[0], False, -1, 0,
                        rng.random() < 0.3, rng.random() < 0.5, rng.randrange(1 << 16),
-                       f"structured:convert:{i}", held)
+                       where, held)
     schemas = [s for s in SCHEMAS.values() if s.held == (held == "schema")]
     schema = rng.choice(schemas)
     lo, hi = world.PROBE_ROWS if held == "size" else (1, 4)
@@ -112,7 +115,7 @@ def _draw(i: int) -> Convert | None:
     target_style = rng.choice(NAMED_STYLES[target]) if named else FORMATS[target].styles[0]
     return Convert(table, source, style, target, target_style, named, rng.randrange(-4, 8),
                    rng.randrange(3), rng.random() < 0.3, rng.random() < 0.5, rng.randrange(1 << 16),
-                   f"structured:convert:{i}", held)
+                   where, held)
 
 
 def made() -> list[Convert]:

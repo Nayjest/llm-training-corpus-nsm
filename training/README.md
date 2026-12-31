@@ -25,6 +25,8 @@ python -m training.bench <run> --chat              # bench/ cases in the chat te
 python -m training.names                           # can each run give back a name it never saw?
 python -m training.forms qwen3-l-c-e10 d0.24.0     # answers right by the form a story is laid out in
 python -m training.structured qwen3-l d0.36.0      # structured records right by family, kind, format, held group
+python -m training.extend <run> --records 1000     # a run trained further on fresh structured records
+python -m training.extend <run> --sweep            # 250 … 4,000 records a language, one point a process
 ```
 
 For a small matched comparison, run `training.train` with
@@ -1431,6 +1433,67 @@ takes about a minute and a half:
 ```
 NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills    # and without it: the unit tests alone
 ```
+
+## Fresh structured records
+
+The `structured` records (tables, CSV, JSON, YAML, HTML and the rest of
+[docs/proposals/formats.md](../docs/proposals/formats.md)) come in the
+release as a fixed sample of 3,000 a language, for whoever reads the
+datasets. Training reads the type anew instead, as the skill stream
+reads the symbolic skills (§8 of the proposal, D9):
+
+```toml
+[structured]
+share = 0.07              # of each epoch's tokens, and so about of its rows
+```
+
+Each epoch then draws its own records from the run's seed
+(`nsm.core.structured.fresh`, through
+[`structured_stream.py`](structured_stream.py)): the four families in
+the release's shares (read, transform, convert, repair as 10 : 8 : 8 :
+4), the languages of the run in equal parts, `share` of the epoch's
+tokens in all. A longer run reads more new records and repeats none:
+epoch `e` draws from draw `e × 1,000,000` on, so its records depend on
+the seed, the epoch and the language alone, and a resumed run reads the
+ones it would have read. The release's `structured` records then stay
+out of train (valid and probe keep them), as `[skills]` leaves out the
+release's `symbolic`. Two rules keep a fresh record out of training:
+
+- a record that shows a hold-out of `schemas.yaml` (§7: a held schema,
+  pair, task–format cell, size, or the held-out names) is never drawn.
+  A draw with a seed asks for none, and `structured.holds_out` reads the
+  record's key and drops one that shows one all the same;
+- a record the release would put in valid or probe (`release.split_of`:
+  the hash of its text, a held-out name) is dropped.
+
+`nsm.test_structured.Fresh` and `training.test_structured_stream` test
+both, and that two seeds and two epochs draw different records.
+
+### Training on top of a trained model
+
+`training.extend <run>` (§9.3) finds how many records the type needs
+without training from scratch. It trains a finished run's final weights
+further on `--records` fresh `structured` records a language, with
+`--replay` (half by default) of the tokens from the run's own train, so
+the rest is not forgotten. It is the loop of `training.chat_phase`: the
+chat layout, the loss on the assistant turns, one pass, the learning
+rate up over 20 steps and then down along a cosine. It reads the run's
+tokenizer, config and datasets at the run's own version (from the git
+tag `datasets-v<version>` when this checkout has another) and writes a
+run of its own, `<date>_<name>-extend<records>_d<version>_s<seed>`,
+with `from` naming the run. It scores before and after, in both
+layouts: the run's own valid and probe by record type, and the release's
+`structured` valid and probe (`structured_stream.release_split`, what
+datasets/ will hold) by tag, as `training.structured` counts them.
+
+`--sweep` trains 250, 500, 1,000, 2,000 and 4,000 records a language,
+each from the same weights, one process after another (the local GPU is
+shared), and `--report` prints their table. A family's plateau is the
+smallest amount whose structured valid in the chat layout is within two
+points of its best, or within two standard errors of the best where
+those are wider: the rule fixed before the sweep ran. The base must be
+a run of the decoder this code trains (`value_gated` v2): a v1
+checkpoint means something else here, and `extend` refuses it.
 
 ## Digits
 

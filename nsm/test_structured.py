@@ -541,6 +541,64 @@ class Splits(unittest.TestCase):
                 self.assertEqual(part == "probe", held.shows(plain), text)
 
 
+class Fresh(unittest.TestCase):
+    """The stream training draws (`structured.fresh`, §8): records of every
+    family in the release's shares, none that shows a hold-out, none the
+    release has, other records for another seed."""
+
+    COUNT = 1500
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lang = Language.load("uk")
+        cls.drawn = list(islice(structured.iter_records(cls.lang, 0), cls.COUNT))
+
+    def test_no_record_shows_a_hold_out(self):
+        for r, text in self.drawn:
+            self.assertFalse(structured.holds_out(r), text)
+            self.assertNotIn("structured:held", r.tags, text)
+
+    def test_the_key_finds_what_the_release_holds_out(self):
+        # each held record of the release shows its hold-out in its key,
+        # whatever group it was drawn for; the release's others show none
+        from dataclasses import replace
+
+        from nsm.core.structured import convert, repair, text, transform
+        for family in (read, transform, convert, repair):
+            for r in family.made():
+                if not r.held:
+                    self.assertFalse(structured.holds_out(r), r.draw)
+                elif not (isinstance(r, text.TextRead) and r.held == "cell"):  # a text has no cells
+                    self.assertTrue(structured.holds_out(replace(r, held="")), r.draw)
+
+    def test_none_is_the_release_s_and_a_seed_draws_its_own(self):
+        release = {t for _, t in structured.records(self.lang)}
+        texts = [t for _, t in self.drawn]
+        self.assertEqual(len(set(texts)), len(texts))
+        self.assertFalse(release & set(texts))
+        other = {t for _, t in islice(structured.iter_records(self.lang, 1), self.COUNT)}
+        self.assertLess(len(other & set(texts)), self.COUNT // 100)
+        again = [t for _, t in islice(structured.iter_records(self.lang, 0), 50)]
+        self.assertEqual(again, texts[:50])
+
+    def test_the_families_come_in_the_release_s_shares(self):
+        from collections import Counter
+
+        from nsm.core.structured import convert, repair, transform
+        found = Counter(r.tags & {"structured:read", "structured:transform", "structured:convert",
+                                  "structured:repair"} for r, _ in self.drawn)
+        found = {next(iter(k)).split(":")[1]: n for k, n in found.items()}
+        total = sum(f.RECORDS for f in (read, transform, convert, repair))
+        for f in (read, transform, convert, repair):
+            self.assertAlmostEqual(found[f.__name__.rsplit(".", 1)[1]] / self.COUNT, f.RECORDS / total, delta=0.01)
+
+    def test_the_release_is_the_same(self):
+        # a seed changes nothing of what the release draws
+        self.assertEqual(read._draw(7), read._draw(7, None))
+        self.assertEqual(read._draw(7).draw, "structured:read:7")
+        self.assertNotEqual(read._draw(7, 0), read._draw(7))
+
+
 
 class Commas(unittest.TestCase):
     """A value with a comma: CSV quotes it, and the two CSV mistakes of it."""

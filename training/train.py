@@ -69,6 +69,12 @@ it changes a run whose config leaves it out):
                       after chat (training/README.md, External books)
   [books] min_passes  full prose reads over mixed training (default 1,
                       smoke 0). Set 0 for fixed steps or plateau stopping.
+  [structured] share  the share of each epoch's tokens (and so about of its
+                      rows) that are fresh `structured` records, drawn from
+                      the run's seed every epoch and never repeated
+                      (training/structured_stream.py); the release's
+                      records of the type are then left out of train, and a
+                      record that shows a hold-out never enters it
   [train] plateau     {patience, min_gain, max_steps}: how long to train is
                       found, not set. The learning rate holds while valid
                       answers improve; once `patience` evaluations in a row
@@ -147,7 +153,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from training import access, access_pool, books, common, data, evaluate, pool, samples, tokenizer
+from training import access, access_pool, books, common, data, evaluate, pool, samples, structured_stream, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
@@ -282,6 +288,17 @@ def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None,
                                 s.get("schedule", "uniform"), s.get("generators", "symbolic"), s.get("kinds"),
                                 state, records, s.get("profile", "even"), s, s.get("notation", "digits"),
                                 bool(s.get("scramble")), bool(s.get("limits")))
+    except ValueError as e:
+        raise SystemExit(str(e))
+
+
+def structured_stream_of(cfg: dict, tok, seed: int, context: int, langs):
+    """The config's stream of fresh `structured` records (`[structured] share`), or None."""
+    share = (cfg.get("structured") or {}).get("share")
+    if not share:
+        return None
+    try:
+        return structured_stream.Stream(tok, langs, context, seed, float(share))
     except ValueError as e:
         raise SystemExit(str(e))
 
@@ -718,6 +735,10 @@ def main() -> None:
         # the stream draws these anew; the release's fixed records would only repeat them,
         # and a few of their problems are held out (`data.is_test`)
         weights.setdefault(stream.gens.replaces, 0)
+    fresh_structured = structured_stream_of(cfg, tok, a.seed, m["context"], langs)
+    if fresh_structured and structured_stream.TYPE in {r.type for r in fit}:
+        # drawn anew every epoch: the release's fixed records stay in valid and probe
+        weights.setdefault(structured_stream.TYPE, 0)
     if k_pool:
         weights = {**{kind: k_pool for kind in pool.FIXED & {r.type for r in fit}}, **weights}
     first = {k: int(v) for k, v in (d.get("first") or {}).items()}
@@ -739,11 +760,16 @@ def main() -> None:
     if a.smoke:
         static = static[::50]
 
+    static_tokens = sum(r.size for r in static)
+
     def epoch_records(e):
-        if not rotations:
-            return static
-        fresh = [r for rotation in rotations.values() for r in rotation.epoch(e)]
-        return static + data.mixed(fresh, weights)
+        recs = static
+        if rotations:
+            fresh = [r for rotation in rotations.values() for r in rotation.epoch(e)]
+            recs = recs + data.mixed(fresh, weights)
+        if fresh_structured:
+            recs = recs + fresh_structured.epoch(e, static_tokens)
+        return recs
 
     train_recs = epoch_records(0)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
@@ -778,7 +804,7 @@ def main() -> None:
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
-                                     epoch_records=epoch_records if rotations else None)
+                                     epoch_records=epoch_records if rotations or fresh_structured else None)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -882,6 +908,8 @@ def main() -> None:
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
                        if first else {}),
                     "dropped": dropped,
+                    **({"structured": {"share": fresh_structured.share, "languages": fresh_structured.langs,
+                                       "records": fresh_structured.drawn}} if fresh_structured else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
