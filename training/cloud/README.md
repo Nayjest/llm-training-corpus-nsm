@@ -193,6 +193,15 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `outbid_minutes` | how long a paused machine is waited for before its runs move to a new one. |
 | `linger_minutes` | how long a machine whose runs ended waits to be emptied before it stops itself. The launcher waits as long for transfers that keep failing ([When something goes wrong](#when-something-goes-wrong)). |
 
+A run trains with deterministic kernels when its config says
+`[train] deterministic = true`: a repeat of a config and seed then gives the
+same weights, at about 1.1× the step time
+([Deterministic runs](../README.md#deterministic-runs)). The launch file
+has no key for it, so give such runs a config of their own. The weights
+repeat only on the same GPU model, image and packages. For arms that
+should pair seed by seed, keep one GPU model in `gpus`, and keep `image`
+and `pip` the same in every launch the arms come from.
+
 ### A fast start: what it costs, measured
 
 The start is everything between renting and the first training step. On
