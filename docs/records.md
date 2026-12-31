@@ -4,7 +4,9 @@
 
 Every kind of record beyond the stories, with an example from the
 datasets. The overview table is in the
-[README](../README.md#5-record-types).
+[README](../README.md#5-record-types). A record can also carry
+[marks](#marks): what the generator knows of its text that the text
+does not say, kept outside it for training.
 
 ## Dictionary records (Ukrainian)
 
@@ -3560,3 +3562,83 @@ from the grammar's `games`), and a word about several children agrees
 with all of them: «Andrzej, Oliwia, Grażyna i Piotr wyszli się bawić»
 with a boy among them, «wyszły» if all are girls; «ven a jugar con
 nosotras».
+
+## Marks
+
+The generator knows things about a record that its text does not say:
+which words it drew freely, and which word decides an answer. It can
+hand them to training as **marks** (`nsm.core.corpus.Mark`, in
+`Item.marks`). Marks never change a text and are never written to
+`datasets/`: the release builds without them, and `corpus.dumps` leaves
+them out. A caller asks for them with `build(..., marks=True)` from
+`nsm.__main__`, or `release.closed(..., marks=True)`. The texts are the
+same either way, which `nsm.test_marks` checks.
+
+```text
+The children played and agreed that the capital of Argentina was Sofia.
+> Which city was the capital of Argentina in their game?
+< Sofia.
+> And really?
+< Buenos Aires.
+```
+
+This record carries three marks:
+
+- a **free** mark on «Sofia» in line 0. The game could have given
+  Argentina any of the world's 49 other capitals, each as likely, and
+  nothing before it in the text says which. Its alternatives are those
+  49 capitals, each with weight 1/49, «Sofia» among them;
+- an **answer** mark on answer 0, with the shortcut «Buenos Aires.»:
+  what a reader who answers from the world, not the text, would say;
+- an **answer** mark on answer 1, with the shortcut «Sofia.»: what a
+  reader who repeats the text would say when the question turns to the
+  world.
+
+The word where an answer and its shortcut first differ is the one that
+decides the answer. Here it is each answer's first word. In a `mind`
+record, «Where will Cecil look for the phone?» is answered «In the
+chest.» against the shortcut «In the basket.», so *chest* decides.
+
+```python
+from nsm.__main__ import build
+
+items = build(["pretend"], "en", 1, 99, 0, marks=True)
+item = next(i for i in items
+            if i.text.startswith("The children played and agreed that the capital of Argentina"))
+value, from_text, from_world = item.marks
+line = item.text.split("\n")[value.line]
+assert (value.role, value.family) == ("free", "pretend:value")
+assert line[value.at:value.at + len(value.text)] == value.text == "Sofia"
+assert value.text in dict(value.alts) and len(value.alts) == 49
+assert abs(sum(weight for _, weight in value.alts) - 1) < 1e-9
+assert (from_text.role, from_text.answer, from_text.shortcut) == ("answer", 0, "Buenos Aires.")
+assert (from_world.answer, from_world.shortcut) == (1, "Sofia.")
+```
+
+A mark's `role` says which kind it is, and its fields say where it
+points:
+
+| role | what it says | fields |
+|---|---|---|
+| `free` | a span drawn there, not read from anything before it | `line`: the line of the text, from 0; `at`: the span's first character in that line; `text`: the span; `alts`: what could have stood there, `(form, weight)` pairs whose weights sum to 1, the span's own form among them |
+| `answer` | an answer that a known shortcut gets wrong | `answer`: which answer line (`< …`) of the record, from 0; `shortcut`: the shortcut's answer, said as the answer line would say it without its `< `, or `""` where none is said, and then the answer's first word decides |
+
+`family` says what made the mark. It is for counts: training reads the
+role, not the family.
+
+| family | role | made by | where |
+|---|---|---|---|
+| `name:first`, `name:surname` | free | every type that draws people (`names.told`) | a person's first name and surname at the first mention, each where its own form stands once as a word; the alternatives are the names the pool could have drawn for that gender, in that case, by their share of the ring |
+| `pretend:value` | free | `pretend` | the value a game gives a geography fact; the alternatives are the world's other values for that fact, as likely each |
+| `pretend:place` | free | `pretend` | where the text puts a pet named after a capital |
+| `pretend:text`, `pretend:world` | answer | `pretend` | the answer from the text (shortcut: the world's) and the turn to the world (shortcut: the text's); none where the text says what the world says |
+| `mind:belief` | answer | `mind` | where one will look for a thing, or what one thinks another believes, where that is not where the thing is or what the box holds (shortcut: the real one) |
+| `mind:knows` | answer | `mind` | «No» to whether one knows (shortcut: «Yes») |
+| `episode:counterfactual` | answer | `episode` | the answer to «if it had gone otherwise, would…», which is not what happened (no shortcut said) |
+| `logic:unknown` | answer | `logic` | «We don't know.», where what is said decides neither way (no shortcut said) |
+| `unknown` | answer | `unknown` | the answer that it is not known (no shortcut said) |
+
+Names are marked in every type, stories and talks included. The other
+families come from a one-pass module's own `marks` function, which
+[Extending](extending.md#marks) says how to write. Nothing in `nsm`
+reads the marks: they are for a trainer ([Training](../training/README.md)).

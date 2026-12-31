@@ -15,21 +15,27 @@ from nsm.core import yamlio
 @dataclass(frozen=True, slots=True)
 class Mark:
     """What the generator knows of a part of a record that its text does
-    not say, for training to read (docs/proposals/generator-targets.md);
-    never written to the release.
+    not say, for training to read (docs/records.md#marks,
+    docs/proposals/generator-targets.md); never written to the release.
+    `role` is one of two:
 
     `free`: a span drawn there, not read from anything before it — a
     person's name the first time the text says it, a value a game turns
-    around. `line` and `at` place it in the text, `text` is what it says,
-    and `alts` is what could have been drawn instead, with weights, its
-    own form among them.
+    around. `line` (from 0) and `at` (its first character in that line)
+    place it in the text, `text` is what it says, and `alts` is what
+    could have been drawn instead: (form, weight) pairs whose weights sum
+    to 1, its own form among them.
 
-    `answer`: the `answer`-th answer line (counted from 0) answers what a
-    known shortcut gets wrong — the world where the text says otherwise,
-    where the thing is where one believes it to be elsewhere. `shortcut`
-    is the shortcut's answer, said as the answer line would say it, or ""
-    where it differs from the first word. `family` names the kind of
-    mark, for counts."""
+    `answer`: the `answer`-th answer line («< …», counted from 0) answers
+    what a known shortcut gets wrong — the world where the text says
+    otherwise, where the thing is where one believes it to be elsewhere.
+    `shortcut` is the shortcut's answer, said as the answer line would
+    say it without its «< », or "" where none is said. The word that
+    decides the answer is where the two first differ, or its first word
+    where `shortcut` is "".
+
+    `family` names what made the mark («name:first», «mind:belief»), for
+    counts."""
 
     role: str
     family: str
@@ -42,10 +48,14 @@ class Mark:
 
 
 def free(family: str, line: int, at: int, text: str, alts) -> Mark:
+    """A span drawn freely: `text` at character `at` of line `line`, and
+    `alts`, the (form, weight) pairs that could have stood there."""
     return Mark("free", family, line=line, at=at, text=text, alts=alts)
 
 
 def contrast(family: str, answer: int, shortcut: str = "") -> Mark:
+    """The `answer`-th answer line, which a shortcut answers as
+    `shortcut` ("" where it is not said: the first word decides)."""
     return Mark("answer", family, answer=answer, shortcut=shortcut)
 
 

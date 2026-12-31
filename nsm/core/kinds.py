@@ -6,7 +6,10 @@ list; `test_kinds` checks that each has its check and its concepts.
 `ONE_PASS` types draw nothing from the run. Their module's `records(lang)`
 gives (record, text) pairs, and `concepts.IDS` what a record says, so its
 layer. A type may also expose `iter_records(lang)` in the same order so
-`--each` can stop after the requested number of pairs. `arithmetic`,
+`--each` can stop after the requested number of pairs, and
+`marks(lang, record, text)`: what the generator knows of a record's text
+that the text does not say (`corpus.Mark`), which `build` asks for only
+when training wants marks (docs/extending.md#marks). `arithmetic`,
 `words` and `meaning` are one pass too but built their own way, and a
 `talk` is drawn like a story."""
 

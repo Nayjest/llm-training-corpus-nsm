@@ -10,6 +10,7 @@ The pieces covered here:
 - [An action](#an-action)
 - [A pack](#a-pack)
 - [A record type](#a-record-type)
+- [Marks](#marks)
 - [A contrast domain](#a-contrast-domain)
 - [A language](#a-language)
 - [A concept card](#a-concept-card)
@@ -86,6 +87,27 @@ A record type is a module of its own. Its name is listed once, in `nsm/core/kind
 | 12 | `README.md`, [Record types](records.md), [Verification](verification.md) | a quick-start line, a row of the record-types table, a section with examples, the checker's line |
 
 Then run the release and `python -m nsm.concepts --audit --draw`. The levels and the pictures in [Concepts](concepts.md) change with the new cards.
+
+A type whose answers a known shortcut gets wrong, or that draws values freely, can also give training [marks](#marks).
+
+## Marks
+
+A record type can tell training what the generator knows of a record's text that the text does not say ([Record types](records.md#marks)): which spans it drew freely, and which answers a known shortcut gets wrong. Names need nothing: `names.told` marks each person's first name and surname at the first mention, in every type that draws people. The rest is a function of the type's module. `build` reads it for the one-pass types only (`kinds.ONE_PASS`), so a story, a talk or a type built its own way carries name marks alone.
+
+1. **Write `marks(lang, record, text)`** in `nsm/core/<type>.py`, beside `records`. `build(..., marks=True)` calls it with each record and its text before the names are told: `text` still holds the name markers, and `lang` writes them. It returns a tuple of marks made with `corpus.free` and `corpus.contrast`. Without `marks=True` it is never called. The smallest is `episode.marks`; `pretend.marks` makes both kinds.
+2. **Mark an answer that a shortcut gets wrong** with `contrast(family, n, shortcut)`.
+   - `n` counts the record's answer lines (`< …`) from 0.
+   - `shortcut` is what a reader who takes the shortcut would answer, said as the answer line would say it, without its `< `. Say it with the module's own wording (`mind` uses its `said`) and the same name markers as the text: `build` tells it of the same people, as a later mention. A trainer weights the token where the answer and the shortcut first differ.
+   - Give `""` where the answer's first word decides and the shortcut has no wording of its own («Ні», «Невідомо»).
+   - Mark only the answers the shortcut does get wrong: a record told as the world says it has none (`pretend`'s `SAME`).
+3. **Mark a span drawn freely** with `free(family, line, at, span, alts)`.
+   - `line` is the line of the text, from 0, and `at` the span's first character in it, in the text as `marks` gets it.
+   - `alts` is what could have stood there: `(form, weight)` pairs whose weights sum to 1, the span's own form among them. Each form is what the text would say there, so render the line with each alternative and take the part where they differ, widened to whole words (`pretend._drawn`).
+   - Mark a span where it first appears. What the text says again later is read from the text, not drawn: a name is marked at its first mention only.
+4. **Name the family** `<type>:<what>`, as `mind:belief`. It is for counts: a trainer reads the role, not the family.
+5. **Test it.** Add the type to `TYPES` in `nsm/test_marks.py`. Its tests check that the text is the same with marks or without, that a free mark says the text it points at and its weights sum to 1, and that an answer mark points at an answer that differs from its shortcut. A test of the type's own families, like `test_pretend`, checks which records get which marks.
+
+`build` drops a mark that no longer fits once the names are told: a free span not found again in its line, or a shortcut that names someone the text does not. It drops it without an error ([What fails silently](#what-fails-silently)).
 
 ## A dialogue move
 
@@ -232,3 +254,4 @@ Each of these still passes without an error, and a quiet run does not mean it wo
 | a `needs` naming an action of a pack not loaded | the scenario drops out (on purpose: `--packs`) | `python -m nsm --types my_scenario` fails to find it |
 | a language without the words of a scenario | the scenario is not told in it | `nsm.audit` lists it; `nsm.validate` skips it |
 | names out of order in `names.yaml` | a couple of one gender; wrong "he" or "she" in records that draw people | `nsm.audit` |
+| a [mark](#marks) that does not fit its text once the names are told | `build` drops it, and training never sees it | `nsm.test_marks`, with the type in its `TYPES`; count the `marks` of `build(..., marks=True)` |
