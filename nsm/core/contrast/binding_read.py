@@ -1,6 +1,8 @@
 """Recover roles from inflected names in the visible lines and question."""
 from nsm.core.dialogue.words import spelling
+from nsm.core.realize import Language
 from .read import parse, rules
+from .surface import words
 
 QUESTIONS = tuple("bind_"+k for k in (
     "rank", "am", "pm", "giver", "recipient", "earlier_runner", "later_runner",
@@ -16,6 +18,14 @@ def recognizes(code, question):
 
 def solve(code, story, question):
     def read(line, keys):
+        # Undo elision before a name for the template matcher. Check the
+        # surface form too, so both a missing and a spurious elision fail.
+        if keys is STARTS and (elision := words(code).get("bind_elision")):
+            short, full = elision
+            expanded = line.replace(short, full+" ")
+            if Language.load(code).fill(expanded) != line:
+                raise ValueError("invalid elision")
+            line = expanded
         key, slots, _ = parse(code, keys, spelling(code, line), True)
         if "b" in slots and slots["a"] == slots["b"]:
             raise ValueError("two different people required")
@@ -45,7 +55,7 @@ def solve(code, story, question):
             answers = {"bind_row1": x, "bind_row2": y}
             answers["bind_am"], answers["bind_pm"] = (x, y) if kind == "bind_morning" else (y, x)
         else:
-            codes = {a: "A", b: "B"}
+            codes = dict(zip((a, b), words(code).get("bind_codes", "AB"), strict=True))
             answers = {"bind_chair": codes[c], "bind_scribe": codes[d]}
     elif kind in ("bind_gives", "bind_gets"):
         giver, receiver = (a, b) if kind == "bind_gives" else (b, a)

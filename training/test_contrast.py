@@ -81,8 +81,9 @@ class Training(unittest.TestCase):
                 self.assertEqual(draw[code+"/"+task]*len(batch.cases), 432)
             for task in binding.TASKS:
                 batch = next(binding.batches(code, task, 37))
-                expected = 256 if task in ("bind-lines", "bind-alias") else 128
-                self.assertEqual(counts[code+"/"+task]*len(batch.cases), expected)
+                expected = {"bind-position": 64, "bind-gift": 144, "bind-race": 144,
+                            "bind-scale": 160, "bind-lines": 256, "bind-alias": 256}
+                self.assertEqual(counts[code+"/"+task]*len(batch.cases), expected[task])
 
     def test_partial_panel_must_fit_as_a_whole(self):
         batch = next(panels.batches("uk", "panel-partial", 42))
@@ -223,13 +224,41 @@ class Training(unittest.TestCase):
         seqs[:, 0] = self.eos
         eligible = torch.ones(len(seqs), dtype=torch.bool)
         self.assertEqual(pad.fill(seqs, torch.ones_like(seqs), eligible, self.eos, "chat"), 0)
-        self.assertEqual(pad.report()["records"], 0)
+        with patch("training.contrast.warnings.warn") as warn:
+            report = pad.report()
+        warn.assert_called_once()
+        self.assertRegex(warn.call_args.args[0], r"Contrast delivered 0/10 .*en/bind-position=1.*token cap.*10")
+        self.assertEqual(report["records"], 0)
+        self.assertEqual(sum(report["shortfalls"].values()), 10)
         window = pad.report()["windows"][-1]
         self.assertGreater(window["over_budget"], 0)
         self.assertEqual(window["over_budget"], len(window["pending"]))
         seqs[1, 0] = self.eos + 1
         with self.assertRaisesRegex(ValueError, "separator"):
             contrast.Holes(seqs, eligible, self.eos, 7)
+
+    def test_shortfalls_include_undrawn_cells_and_warn_only_at_completion(self):
+        def plan(history=()):
+            return contrast.Padding(self.tok, 512, ["en"], 7919, [1, 1], domains=("bind-position",),
+                                    smoke=True, completed=history)
+
+        pad = plan()
+        rows = torch.full((2, 512), self.eos)
+        with patch("training.contrast.warnings.warn") as warn:
+            for epoch in range(2):
+                pad.fill(rows, torch.ones_like(rows), torch.ones(2, dtype=torch.bool), self.eos, str(epoch))
+                report = pad.report()
+                self.assertEqual(report["shortfalls"], {"en/bind-position": 1} if epoch else {})
+                self.assertEqual(warn.call_count, epoch)
+            self.assertEqual(report["windows"][-1]["pending"], [])
+            self.assertEqual(report["windows"][-1]["over_budget"], 0)
+            self.assertIn("Undrawn: 1", warn.call_args.args[0])
+            self.assertEqual(pad.report(), report)
+            warn.assert_called_once()
+        with patch("training.contrast.warnings.warn") as warn:
+            self.assertEqual(plan(pad.history).report(), report)
+        warn.assert_called_once()
+        self.assertIn("en/bind-position=1", warn.call_args.args[0])
 
     def test_full_chat_path(self):
         recs = data.encode(self.tok, "en", "train", texts=["> Test?\n< Yes."]*10500)

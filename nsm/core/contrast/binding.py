@@ -22,7 +22,10 @@ AXES = {
     "bind-alias": ("chair", "alias", "wording", "code-order"),
 }
 TASKS = tuple(AXES)
-PER_TASK = 128
+# Keep the two cross-line tasks at 256 chats each and spend most of the
+# remaining 512 on relations that can be expressed in either direction.
+FAMILIES = {"bind-position": 8, "bind-gift": 18, "bind-race": 18,
+            "bind-scale": 20, "bind-lines": 4, "bind-alias": 8}
 IDS = {
     "bind-position": ("read", "number"), "bind-gift": ("give", "book"),
     "bind-race": ("before", "after"), "bind-scale": ("number", "more", "less"),
@@ -45,9 +48,7 @@ def split(task, a, b):
 
 
 def quota(task):
-    # Double practice for the two tasks which refer across lines.
-    budget = PER_TASK * (2 if task in ("bind-lines", "bind-alias") else 1)
-    return budget // (2**len(AXES[task]) * (8 if task == "bind-lines" else 2))
+    return FAMILIES[task]
 
 
 def trace(task, first, second, alternate=0, reverse=0):
@@ -70,7 +71,7 @@ def trace(task, first, second, alternate=0, reverse=0):
         labels = "BA" if second else "AB"
         facts = [f("reversed" if reverse else "aliases", *labels),
                  f("minutes" if alternate else "meeting", a, b)]
-        answers = {f("chair"): "AB"[labels.index(a)], f("scribe"): "AB"[labels.index(b)]}
+        answers = {f("chair"): labels.index(a), f("scribe"): labels.index(b)}
     else:
         direct, inverse = {"bind-gift": ("gives", "gets"), "bind-race": ("ahead", "behind"),
                            "bind-scale": ("double", "half")}[task]
@@ -142,7 +143,10 @@ def render(code, group, seed, ordinal=False):
                 question = row_questions(view, *q.args)[ordinal]
             else:
                 question = view.say("bind_"+q.kind, *q.args)
-            answer = value+"." if task == "bind-alias" else view.answer(q, value)
+            if task == "bind-alias":
+                answer = words(code).get("bind_codes", "AB")[value] + "."
+            else:
+                answer = view.answer(q, value)
             case = Case(code, group.id, group.split, task, member, story, group.key,
                         frozenset(IDS[task]), (q,), ((question, answer),))
             if messages_of(case.text, system_lines_for(code)) != case.messages:

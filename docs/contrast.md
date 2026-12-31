@@ -251,16 +251,17 @@ the visible lines, including inflected names, without the draw or key.
 
 | Task | What varies | Families per language | Chats per family |
 |---|---|---:|---:|
-| bind-position | Name order and an unrelated sentence between list and question | 16 | 8 |
-| bind-gift | Giver, recipient and telling the story from either side | 16 | 8 |
-| bind-race | Earlier and later finishers, before and after | 16 | 8 |
-| bind-scale | Who has more cards, twice or half, whose count is known | 16 | 8 |
+| bind-position | Name order and an unrelated sentence between list and question | 8 | 8 |
+| bind-gift | Giver, recipient and telling the story from either side | 18 | 8 |
+| bind-race | Earlier and later finishers, before and after | 18 | 8 |
+| bind-scale | Who has more cards, twice or half, whose count is known | 20 | 8 |
 | bind-lines | Independent name orders in two shifts, line order and the list requested | 4 | 64 |
-| bind-alias | A/B assignments, chair and scribe, order of the codes and of the roles | 8 | 32 |
+| bind-alias | Letter assignments, chair and scribe, order of the codes and of the roles | 8 | 32 |
 
 For `bind-scale`, knowing the larger count requires division even when
 the sentence uses “twice”. The reply selects an operation only. For
 `bind-alias`, a consistent exchange of names preserves the letter.
+The report and the answer both use А/Б in Ukrainian and A/B elsewhere.
 Reversing only the codebook changes it. With both mention orders
 balanced, comparing the first names of the two lines gives 50%.
 
@@ -396,7 +397,10 @@ number delivered depend on the spare space after packing. Inspect
 
 Each window reports how many pending families exceeded the remaining
 token budget in `over_budget`. A deferred family can appear again in
-later windows. Use the final window to count outstanding batches.
+later windows. The final report warns about each language/task below
+quota and records the number of missing families in `shortfalls`.
+This includes families that the packer never drew because it ran out
+of rows. An empty `pending` list alone cannot certify full delivery.
 
 Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
 seed 0, the standard packer placed all 3,264 batches in ten windows of

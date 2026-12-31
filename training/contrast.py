@@ -5,6 +5,7 @@ from contextlib import nullcontext
 import hashlib
 import json
 import random
+import warnings
 
 import torch
 
@@ -228,7 +229,9 @@ class Padding:
         self.recipe["wording"] = wording
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
-        self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))
+        self.quotas = {code+"/"+task: n for code, task, n in quotas_for(languages, self.recipe)}
+        self.total = sum(self.quotas.values())
+        self._warned = False
         # A short chat tail and a partial last epoch have less padding.
         # Use cumulative integer quotas so rounding never discards a batch.
         total_steps = sum(steps)
@@ -317,10 +320,25 @@ class Padding:
             for key, counts in window["cells"].items():
                 cells[key].update(counts)
         totals = sum(cells.values(), Counter())
+        shortfalls = {}
+        if len(self.history) == len(self.stops):
+            # The last window may run out of rows before drawing every
+            # family. Pending ids alone would miss those undrawn cells.
+            for key, planned in self.quotas.items():
+                delivered = cells.get(key, {}).get("families", 0)
+                if delivered < planned:
+                    shortfalls[key] = planned - delivered
+            if shortfalls and not self._warned:
+                details = ", ".join(f"{key}={n}" for key, n in shortfalls.items())
+                warnings.warn(f"Contrast delivered {totals['families']}/{self.total} families. "
+                              f"Missing by language/task: {details}. "
+                              f"Over token cap in final window: {self.history[-1].get('over_budget', 0)}. "
+                              f"Undrawn: {self.total-self.drawn}.", RuntimeWarning, stacklevel=2)
+                self._warned = True
         return dict(mode="padding", seed=self.seed, recipe=self.recipe, windows=self.history,
                     cells=dict(cells), records=totals["chats"], targets=totals["targets"],
                     occupied_tokens=totals["tokens"], token_cap=self.recipe["tokens"],
-                    planned_batches=self.total, delivered_batches=totals["families"])
+                    planned_batches=self.total, delivered_batches=totals["families"], shortfalls=shortfalls)
 
 
 def insert(seqs, masks, free, tok, eos, seed, languages, recipe, stats, save=None):

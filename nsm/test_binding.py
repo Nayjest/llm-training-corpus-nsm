@@ -43,8 +43,9 @@ class Binding(unittest.TestCase):
         for code, task in product(CODES, binding.TASKS):
             batches = list(binding.batches(code, task, 7))
             audit = measure(batches)
-            count = 256 if task in ("bind-lines", "bind-alias") else 128
-            self.assertEqual(audit["first_prompts"], count)
+            counts = {"bind-position": 64, "bind-gift": 144, "bind-race": 144,
+                      "bind-scale": 160, "bind-lines": 256, "bind-alias": 256}
+            self.assertEqual(audit["first_prompts"], counts[task])
             self.assertEqual(audit["families"], binding.quota(task))
             self.assertEqual(audit["reduced_keys"], 1)
             for batch in batches:
@@ -77,7 +78,8 @@ class Binding(unittest.TestCase):
                     first = tuple(min(names, key=line.index) for line in case.story.splitlines())
                     results[first, case.queries[0].kind][case.turns[0][1]] += 1
                 self.assertEqual(len(results), 8)
-                self.assertTrue(all(c == {"A.": 2, "B.": 2} for c in results.values()))
+                codes = {"uk": ("А.", "Б.")}.get(code, ("A.", "B."))
+                self.assertTrue(all(c == dict.fromkeys(codes, 2) for c in results.values()))
 
     def test_lines_have_independent_orders_and_two_ways_to_select(self):
         for code in CODES:
@@ -138,9 +140,24 @@ class Binding(unittest.TestCase):
         self.assertEqual(solve("fr", "Le livre est donné à Marie par Jean.", "Qui donne le livre ?"), "Jean.")
         self.assertEqual(solve("es", "Ana cruza la meta después que Pedro.", "¿Quién llega antes a la meta?"), "Pedro.")
         self.assertEqual(solve("de", "Sabine läuft vor Michael ins Ziel.", "Wer kommt später ins Ziel?"), "Michael.")
-        q = "I know how many cards Mary has. How do I get the other count? Answer ×2 or ÷2."
+        q = "I know how many cards Mary has. How do I find the other person's count? Answer ×2 or ÷2."
         self.assertEqual(solve("en", "Mary has twice as many cards as Peter.", q), "÷2.")
         self.assertEqual(solve("en", "Mary has half as many cards as Peter.", q), "×2.")
         self.assertEqual(solve("en", "Peter has twice as many cards as Mary.", q), "×2.")
         with self.assertRaises(ValueError):
             solve("en", "Peter has twice as many cards as Anna.", q)
+
+    def test_cyrillic_aliases_and_french_elision(self):
+        story = "У звіті Марічка — це Б, а Євген — А.\nМарічка веде протокол, а Євген головує на засіданні."
+        q = "Якою літерою позначено людину, яка веде протокол?"
+        self.assertEqual(solve("uk", story, q), "Б.")
+        self.assertEqual(solve("uk", story, "Якою літерою позначено людину, яка головує на засіданні?"), "А.")
+        with self.assertRaises(ValueError):
+            solve("uk", story.replace("Б,", "B,"), q)
+        q = ("Je sais combien de cartes possède Jean. Comment calculer le nombre de cartes "
+             "de l’autre personne ? Réponds par ×2 ou ÷2.")
+        self.assertEqual(solve("fr", "Jean a deux fois plus de cartes qu'Éric.", q), "÷2.")
+        self.assertEqual(solve("fr", "Jean a deux fois moins de cartes que Sophie.", q), "×2.")
+        for ending in ("que Éric.", "qu'Sophie."):
+            with self.assertRaises(ValueError):
+                solve("fr", "Jean a deux fois plus de cartes "+ending, q)

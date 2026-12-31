@@ -899,6 +899,9 @@ A batch that cannot fit in full waits for the next window. A run can
 add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
+After the final window, `shortfalls` lists the missing family counts by
+language and task, including undrawn families. A nonempty map also
+produces a warning with the final window's token cap and draw counts.
 Short runs can leave some batches out. Smoke runs request eight
 ordinary domain batches, one four-chat panel family and one eight-chat
 binding family. The chat template is available on exported
