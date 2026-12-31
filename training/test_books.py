@@ -105,7 +105,9 @@ class Bundled(unittest.TestCase):
             path = common.HERE / f"configs/{size}-books.toml"
             cfg = tomllib.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(cfg["books"]["enabled"])
-            # Compare the archived measurement with the tokenizer from that same release.
+            # Compare the archived measurement with the tokenizer from that same release, which kept
+            # no word whole: it was measured before vg3.1 (training/README.md#vg31-decisive-words-kept-whole).
+            cfg["data"]["whole"] = False
             self.assertEqual(tokenizer.for_config(cfg, measured["dataset"]["version"]), measured["tokenizer"])
             self.assertCountEqual(cfg["data"]["languages"], measured["languages"])
             index = common.REPO / "civilization_books" / cfg["books"]["manifest"]
@@ -205,7 +207,7 @@ class Bundled(unittest.TestCase):
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg3")
+        self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg3.1")
         runs = cloud_config.expand([{"config": "training/configs/4xs.toml"}])
         with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
                 patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):

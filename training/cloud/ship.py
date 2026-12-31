@@ -50,6 +50,13 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         if run.get("command"):
             continue
         cfg = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))
+        # the tokenizer of the decoder the run trains: a legacy flag keeps its version's (common.whole_words)
+        model = cfg.setdefault("model", {})
+        if run.get("legacy_qwen3"):
+            model["arch"] = "qwen3"
+        model.setdefault("arch_version", common.arch_version(
+            model.get("arch", "qwen3"), legacy_vg2=run.get("legacy_vg2", False),
+            legacy_vg21=run.get("legacy_vg21", False), legacy_vg3=run.get("legacy_vg3", False)))
         tokenizer.for_config(cfg, version)
         if "book_min_passes" in run:
             cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]
