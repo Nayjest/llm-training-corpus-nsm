@@ -17,7 +17,7 @@ runs:
   - {config: training/configs/qwen3-l-c-scale.toml, seeds: [0, 1], epochs: 10, tag: e10, bench: true}
   - {config: training/configs/qwen3-l-c-scale.toml, seeds: [0, 1], epochs: 20, tag: e20, bench: true}
   - {config: training/configs/qwen3-s-c-scale-wd3.toml, seeds: [0, 1], epochs: 40, tag: e40, bench: true}
-  # 10 epochs of a pool of four times the stories: about 40 of the release, in about as many steps
+  # 10 epochs of the pool: 40 of the release in characters (a pool epoch holds 4.01 of them)
   - {config: training/configs/qwen3-s-c-scale-pool4.toml, seeds: [0, 1], epochs: 10, tag: p40, weight: 4, bench: true}
   - command: >-
       python -m training.timing training/configs/qwen3-s-c-e10.toml training/configs/qwen3-m-c-e10.toml

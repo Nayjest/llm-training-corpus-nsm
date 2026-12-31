@@ -361,10 +361,15 @@ is at least 2·SE(Δ).
   on one machine and the runs' own steps. For each time it names the best
   size, and the smallest size within 1.5% of the checks of it. The owner
   chooses.
-- **R3, fresh stories.** Draw fresh stories and talks for runs of 40
-  epochs or more when the pool arm's bench beats S at 40 epochs by a real
-  gain, and its valid answers are not more than 0.5 points lower.
-  Otherwise the release is read again.
+- **R3, fresh stories.** The pool adds 70.7k new stories and 11.4k talks
+  a language (German) and reads the other types four times, so a pool
+  epoch holds 4.01 epochs of the release's characters, and its 10 epochs
+  about as many steps as S at 40. The pool arm is compared with S on the
+  release at its own steps, interpolated linearly in log steps between
+  the 20- and 40-epoch means where they differ. Draw fresh stories and
+  talks for runs of that length or more when the pool arm beats that value
+  by a real gain, and its valid answers are not more than 0.5 points
+  lower. Otherwise the release is read again.
 - **R4, weight decay.** Use 0.3 in runs of 40 epochs when it beats 0.1 at
   40 epochs by a real gain. A win here is followed by a check at 10 and 20
   epochs before it touches the default.
