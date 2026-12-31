@@ -517,5 +517,28 @@ class Repairs(unittest.TestCase):
         self.fail("no comma record to break")
 
 
+
+class Splits(unittest.TestCase):
+    """A record that shows a hold-out goes to probe, by its tag; the
+    others as every type's: probe for a held fact or name, else by the
+    hash of their text."""
+
+    def test_held_records_go_to_probe(self):
+        from nsm import release
+        from nsm.core.corpus import Item
+        lang = Language.load("uk")
+        held = release.Held.of(lang)
+        records = structured.records(lang)
+        shown = [r for r, _ in records if "structured:held" in r.tags]
+        self.assertTrue(shown)
+        for r, text in records[:400]:
+            part = release.split_of(Item(type="structured", text=text, plain=text, tags=r.tags), held)
+            if "structured:held" in r.tags:
+                self.assertEqual(part, "probe", text)
+            else:           # unless it says a held fact (2 + 6) or name, as any record
+                plain = Item(type="structured", text=text, plain=text)
+                self.assertEqual(part == "probe", held.shows(plain), text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -33,8 +33,8 @@ that changed.
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, the text told with names.yaml's names, so the split stays stable when the dataset grows or its people are named anew; a card's definitions never do, so train has the meaning of every word it says |
-| `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
-| `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
+| `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names; the structured records that show a hold-out (see [Valid and probe](#valid-and-probe)) |
+| `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `tags` (what it shows, where it has any: `structured:convert`, `kind:sort_keys`, `from:csv`, `to:json`, `held:pair`, `book:practice`, `scene:false_belief`), `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve; the version and the sha256 of every file of the language folders |
 | `CHANGELOG.md` | what each version changed, the newest first; the one file written by hand (see [Versions](#versions)) |
@@ -301,7 +301,7 @@ measures is the whole record, not a new sentence.
 `probe` is the out-of-distribution test. A record goes there, and never
 to train or valid, when its text shows something held out (`nsm/release.py`).
 The record's text decides, not the scene it came from: a red cup's scene
-whose record only asks «Де чашка?» stays in train. Four groups are held out:
+whose record only asks «Де чашка?» stays in train. Five groups are held out:
 
 - **Combinations** (`PROBE`): a green book, a red cup, a yellow apple,
   and the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
@@ -328,6 +328,18 @@ whose record only asks «Де чашка?» stays in train. Four groups are held
   not. Train itself names its people from thousands of names and
   surnames, not from the 50 of `names.yaml`, which each stood in about
   1,000 train records.
+
+- **Structured data** (`held` in `nsm/core/structured/schemas.yaml`):
+  tables of seven to nine rows and six columns; the schemas `plants`
+  and `trips` as data; twelve conversion pairs, each format once as a
+  source and once as a target (`md_table→tsv`, `csv→fixed`,
+  `json→html_list` and nine more); six task–format cells (a sum in an
+  HTML table, a filter in YAML, sorting rows in TSV, a rename in JSON,
+  a short row in a Markdown table, a count under headings). A record
+  that shows one carries the tag `structured:held` and goes to probe.
+  Train keeps every part: each format with its other partners and the
+  reverse of each held pair, each task in its other formats, the
+  schemas' words in other records, tables of up to six rows.
 
 A model that composes what it has seen answers the probe; one that
 memorizes pairs does not.

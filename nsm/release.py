@@ -113,6 +113,7 @@ NAME_DRAWS = 400            # stories told of people with held-out names, for `p
                             # nearly every one names someone, so about as many
 NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
+HELD_STRUCTURED = "structured:held"   # a structured record that shows a hold-out of schemas.yaml
 BRACED = {"structured"}       # types whose texts may hold braces: JSON
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
@@ -325,6 +326,10 @@ class Held:
 
     def shows(self, item: Item) -> bool:
         text = item.text
+        # a structured record says what of §7 it shows: a held schema, a
+        # held conversion pair, a held task–format cell, a held size
+        if HELD_STRUCTURED in item.tags:
+            return True
         if any(tag in PROBE and (tag not in self.traits or self.traits[tag].search(text))
                for tag in item.tags):
             return True
@@ -425,6 +430,8 @@ def release(lang: str, target: int, drawn: Results,
         record = {"type": item.type, "split": part, "layer": item.layer}
         if item.word:
             record["word"] = item.word
+        if item.tags:
+            record["tags"] = sorted(item.tags)
         record["text"] = item.text
         records.append(record)
 
@@ -631,8 +638,8 @@ Per language, in `<lang>/`:
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
 | `valid.txt` | Held-out records in the same format. Book vocabulary uses independent passages reserved before combination. Access groups selected products, hidden pairs, comparisons, lists, gaps and situations across wordings. Other access records and definitions stay in train unless held for probe. Otherwise `crc32(text) % {VALID_EVERY} == 0` on text with names.yaml's names, a worked clock or calendar record held out with any of its question-and-answer pairs. |
-| `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
-| `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
+| `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the structured records that show a hold-out of `nsm/core/structured/schemas.yaml` (`structured:held`); the held-out names |
+| `records.yaml` | every record with `type`, `split`, `layer`, `word`, `tags`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
 
 `stats.json` holds the numbers below plus the uniqueness curve
