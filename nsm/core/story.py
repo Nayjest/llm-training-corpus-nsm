@@ -38,7 +38,7 @@ SIZES = ("big", "small")        # any thing has one; colours depend on the thing
 # after the evening comes the morning of the next day: «Наступного ранку …»
 # parts of the day a step may be anchored to, in their order; midnight is
 # the New Year's (pack «holidays»)
-DAYS = ("morning", "evening", "midnight", "next_morning")
+DAYS = ("morning", "afternoon", "evening", "midnight", "next_morning")
 # a step told after the next one, though it happened first: «Перед тим …»
 BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
@@ -733,6 +733,12 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue                        # precondition failed: step skipped
         world.apply(action, binding, amount)
         link = step.get("link", action.link)
+        if isinstance(link, list):
+            # `link: [morning, afternoon]` — when it happened is the
+            # story's own detail, drawn: of the parts of the day after the
+            # one the story is in, so «вранці … увечері» keeps its order
+            later = [d for d in link if day not in DAYS or DAYS.index(d) > DAYS.index(day)]
+            link = rng.choice(later or link)
         now, day = now + 1, link if link in DAYS else day
         _note(scene, world, now)
         block = [_prop(action.say, binding, cast, link, action=action.id,

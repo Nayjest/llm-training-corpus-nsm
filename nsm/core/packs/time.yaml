@@ -15,7 +15,8 @@
   docs: scenarios.md
   about: коли це сталося і що було раніше — вранці, увечері, перед тим
 
-# lent in the morning, asked back in the evening: who had it at first
+# lent in the morning or the afternoon, asked back later: who had it at
+# first; when is the story's own detail, drawn (`link` as a list)
 - scenario: lend_for_a_day
   people: [A, B]
   things: {X: thing}
@@ -23,9 +24,9 @@
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
-    - {action: ask_for, agent: B, addressee: A, patient: X, link: morning}
+    - {action: ask_for, agent: B, addressee: A, patient: X, link: [morning, afternoon]}
     - {action: give, agent: A, recipient: B, patient: X}
-    - {action: ask_back, agent: A, addressee: B, patient: X, link: evening}
+    - {action: ask_back, agent: A, addressee: B, patient: X, link: [afternoon, evening]}
     - {action: give_back_asked, agent: B, recipient: A, patient: X}
 
 # the search is told first, the hiding after it: what happened first
@@ -51,8 +52,8 @@
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
     - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, link: before}
-    - {action: leave, agent: A, place: H, link: morning}
+    - {action: leave, agent: A, place: H, link: [morning, afternoon]}
     - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
-    - {action: come_back, agent: A, place: H, link: evening}
+    - {action: come_back, agent: A, place: H, link: [afternoon, evening]}
     - {action: think_spot, agent: A, patient: X, rel: R1, place: P1}
     - {action: look_spot, agent: A, patient: X, rel: R1, place: P1}
