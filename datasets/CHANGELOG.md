@@ -56,6 +56,10 @@ An opening may now be left out, and a new line, "X lived next door
 to Y", names either person first. Because of that, the opening no
 longer gives away who invites, asks or helps
 ([#588](https://github.com/Nayjest/llm-training-corpus-nsm/pull/588)).
+A parent who tells a child what to do, and the neighbour with the
+ladder, are no longer always named second: a story may open with "Grandma
+was at home with Rod" or "The neighbor had a ladder"
+([#593](https://github.com/Nayjest/llm-training-corpus-nsm/pull/593)).
 A time of day everyone knows is marked as common sense, while the
 time of an arbitrary detail is drawn from the part of the day that
 fits ([#587](https://github.com/Nayjest/llm-training-corpus-nsm/pull/587)).
