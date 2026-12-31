@@ -11,6 +11,7 @@ from torch import nn
 import torch.nn.functional as F
 
 from training.value_gated import ValueGatedLayer
+from experiments.vg4lab.canon import local_mix
 
 
 CHUNK = 64
@@ -67,6 +68,8 @@ class DeltaLayer(ValueGatedLayer):
         b = self.block
         batch, length, width = x.shape
         z = b.attn_norm(x)
+        if hasattr(self, "taps"):
+            z = local_mix(z, self.taps, mask, cache, depth)
         projected = b.qkv(z).view(batch, length, 3 * b.heads, b.dim)
         qk, v = projected.split((2 * b.heads, b.heads), dim=2)
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))

@@ -80,10 +80,14 @@ class _CanonLayer(ValueGatedLayer):
 
 
 @torch.no_grad()
-def adapt(net):
+def adapt(net, *, hybrid=False):
     """Add zero-initialized filters. Pay for them by trimming the widest GEGLUs."""
     layers = net.model.layers
-    if not all(type(layer) is ValueGatedLayer and layer.geglu for layer in layers):
+    from experiments.vg4lab.delta import DeltaLayer
+    expected = [ValueGatedLayer] * len(layers)
+    if hybrid:
+        expected[len(layers) // 2] = DeltaLayer
+    if not all(type(layer) is cls and layer.geglu for layer, cls in zip(layers, expected)):
         raise ValueError("Expected unmodified vg3.1 GEGLU layers")
     widths = [layer.block.down.in_features for layer in layers]
     # One group of eight FFN channels costs 24*d, six filters of four taps.
@@ -101,6 +105,7 @@ def adapt(net):
     net.config.ffn_widths = widths
     net.config.intermediate_size = max(widths)
     for layer in layers:
-        layer.__class__ = _CanonLayer
+        if type(layer) is ValueGatedLayer:
+            layer.__class__ = _CanonLayer
         layer.taps = nn.Parameter(layer.gate.new_zeros(4, net.config.hidden_size))
     return net

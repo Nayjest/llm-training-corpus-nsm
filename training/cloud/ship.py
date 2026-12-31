@@ -109,7 +109,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     if lab:
         files += tracked("bench/run.py", "bench/versions.json", "bench/cases")
         files = [f for f in files if (not f.startswith("experiments/") or
-                 f.startswith("experiments/vg4lab/") and "/results/" not in f)
+                 f.startswith(("experiments/vg4lab/", "experiments/vg4next/")) and "/results/" not in f)
                  and (not f.startswith("training/tokenizers/") or "whole-d0.36.0-chat-digits/" in f)]
     git = common.git()
     out.parent.mkdir(parents=True, exist_ok=True)
