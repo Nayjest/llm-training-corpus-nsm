@@ -98,6 +98,9 @@ def expand(runs: list[dict]) -> list[dict]:
         legacy = row.get("legacy_qwen3", False)
         if not isinstance(legacy, bool):
             raise ValueError("legacy_qwen3 must be a boolean")
+        bench = row.get("bench", False)    # the chat bench on the machine, before the run is done
+        if not isinstance(bench, bool):
+            raise ValueError("bench must be a boolean")
         toml["books"] = book_config(toml, disable=row.get("no_books", False), smoke=row.get("smoke", False))
         if "tag" in row:                   # an id of its own: training/README.md#run-ids
             toml["tag"] = row["tag"]
@@ -112,6 +115,7 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"instruction_rate": row["instruction_rate"]} if "instruction_rate" in row else {}),
                         **({"book_min_passes": row["book_min_passes"]} if "book_min_passes" in row else {}),
                         **({"legacy_qwen3": True} if legacy else {}),
+                        **({"bench": True} if bench else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]

@@ -110,7 +110,7 @@ def gains(root: Path = RUNS, split: str = "valid", pattern: str = "") -> list[di
             "dataset": info["dataset"]["version"], "epochs": info["config"]["train"]["epochs"],
             "steps": info["steps"], "minutes": statistics.mean(i["train_seconds"] / 60 for i, _ in runs
                                                                  if i.get("train_seconds")),
-            "final": statistics.mean(finals), "spread": statistics.pstdev(finals) if len(finals) > 1 else None,
+            "final": statistics.mean(finals), "spread": statistics.stdev(finals) if len(finals) > 1 else None,
             "held_epoch": statistics.mean(at), "held": statistics.mean(helds),
             "gain": statistics.mean(f - h for f, h in zip(finals, helds))})
     return out
@@ -179,7 +179,7 @@ def fixed(before: list[str], after: list[str], root: Path = RUNS, records=None) 
         keys = set.intersection(*(set(s) for s in per_seed))
         out[name] = {k: {"answers": per_seed[0][k][1],
                          "right": statistics.mean(100 * s[k][0] / s[k][1] for s in per_seed),
-                         "spread": statistics.pstdev([100 * s[k][0] / s[k][1] for s in per_seed])
+                         "spread": statistics.stdev([100 * s[k][0] / s[k][1] for s in per_seed])
                          if len(per_seed) > 1 else None}
                      for k in keys}
     out["versions"] = (old, new)

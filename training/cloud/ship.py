@@ -24,6 +24,7 @@ from training.common import REPO
 REMOTE = "/workspace/nsm"           # the code's folder on a machine
 SKIP = ("training/runs/", "training/paper/", "training/checkpoints/")
 EXTRA = ("experiments",)            # sent too when a launch has a command run
+BENCH = ("bench/run.py", "bench/versions.json", "bench/cases")   # training.bench's cases and grader
 
 
 def tracked(*paths: str, include_new: bool = True) -> list[str]:
@@ -82,6 +83,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     files = tracked("nsm", "training")
     files.extend(sorted(access))
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
+    if any(run.get("bench") for run in runs):
+        files.extend(tracked(*BENCH))            # the cases a run with `bench` asks on the machine
     if book_files:
         missing = book_files.difference(tracked("civilization_books", include_new=False))
         if missing:

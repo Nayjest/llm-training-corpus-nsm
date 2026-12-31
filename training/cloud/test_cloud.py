@@ -222,6 +222,23 @@ class CommandRuns(unittest.TestCase):
                                 "--seed", "0", "--resume", "--save-minutes", "10", "--smoke"])
         self.assertNotIn("PYTHONUNBUFFERED", env)
 
+    def test_bench_asks_on_the_machine_and_ships_the_cases(self):
+        from training.cloud import agent
+        run, = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "bench": True}])
+        argv, _ = agent.command_of(run, {"save_minutes": 10})
+        self.assertEqual(argv[-1], "--bench")
+        plain, = cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml"}])
+        self.assertNotIn("--bench", agent.command_of(plain, {"save_minutes": 10})[0])
+        with self.assertRaisesRegex(ValueError, "bench must be a boolean"):
+            cloud_config.expand([{"config": "training/configs/qwen3-4xs.toml", "bench": "yes"}])
+        with tempfile.TemporaryDirectory() as tmp:
+            with tarfile.open(package({"en"}, Path(tmp) / "a.tar.gz", [run])) as tar:
+                names = set(tar.getnames())
+            with tarfile.open(package({"en"}, Path(tmp) / "b.tar.gz", [plain])) as tar:
+                without = set(tar.getnames())
+        self.assertTrue({"bench/run.py", "bench/versions.json", "bench/cases/uk.yaml"} <= names)
+        self.assertNotIn("bench/run.py", without)
+
     def test_python_in_a_command_is_the_agents_own(self):
         import sys
         from unittest import mock

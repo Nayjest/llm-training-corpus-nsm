@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -89,7 +90,8 @@ def ensure(langs: list[str], k: int, *, levels: bool = False) -> dict:
                or (levels and f"{lang}/layers.json" not in meta["sha256"])]
     if missing:
         print(f"pool d{version}-x{k}: drawing {', '.join(missing)}", flush=True)
-        with ProcessPoolExecutor() as pool:
+        # NSM_POOL_WORKERS caps the drawing processes where memory is short (each holds a generator)
+        with ProcessPoolExecutor(max_workers=int(os.environ.get("NSM_POOL_WORKERS", 0)) or None) as pool:
             for lang in missing:
                 meta["languages"][lang] = build_lang(pool, lang, k, stats.get("target", 25_000),
                                                      200_000 * k, stats.get("seed", 0), levels)

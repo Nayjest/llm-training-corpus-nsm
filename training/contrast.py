@@ -157,12 +157,18 @@ class Padding:
     restores pending batches and regenerates an interrupted window exactly.
     """
 
-    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=()):
+    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), scale=1.0):
         if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
             raise ValueError("contrast needs distinct supported languages")
         if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
             raise ValueError("contrast training needs a chat tokenizer")
+        if scale < 1:
+            raise ValueError("contrast scale below one: a run's chats are never fewer than a ten-epoch run's")
         self.recipe = dict(each=64, journal=32, tokens=14_000_000)
+        if scale != 1:
+            # a periodic run: a ten-epoch run's chats for every ten epochs of the release
+            self.recipe = {k: round(v * scale) for k, v in self.recipe.items()}
+            self.recipe["scale"] = scale
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
         self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))

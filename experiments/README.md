@@ -964,3 +964,12 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
    recipe and parameter budget across candidates at each size.
+8. **How big and how long.** *Proposed (#PR, owner's approval pending).*
+   A method that chooses the size, the steps, the data supply and the
+   schedule for each release and decoder without a sweep:
+   [docs/proposals/scaling.md](../docs/proposals/scaling.md). The runs
+   already show that the decay adds 6–9 points of valid answers at every
+   budget, size and release, and that at S a doubling of epochs adds about
+   what a doubling of size does. Round 1 asks whether the chat bench
+   agrees, at S, M and L, with fresh stories and a stronger weight decay
+   at 40 epochs: 22 runs, about $7–9.
