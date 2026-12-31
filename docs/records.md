@@ -3309,37 +3309,41 @@ or `false` in JSON, YAML, CSV and TSV and «так» or «ні» elsewhere.
 The `read` family asks two to four questions of one table: a cell, a
 count, the rows that meet a condition, a sum, the most or the least, a
 yes-no about a cell. A question is one people ask of that column
-(«Де олівець?», «Хто наймолодший?») or one that names the column as
-the data does («У скількох рядках у стовпці «where» записано «на
-ліжку»?»). The data may come after a lead or without one, bare or in a
+(«Скільки стільців у кімнаті «передпокій»?», «Хто наймолодший?») or one
+that names the column as the data does («Де в стовпці «chairs»
+найбільше значення?»). The data may come after a lead or without one, bare or in a
 fence, and the first question before it or after:
 
 ```text
-Дані:
-thing;colour;where;owner
-чашка;чорна;на ліжку;Констанція
-олівець;зелений;на ліжку;Радим
-ключ;зелений;на ліжку;Констанція
-> Де олівець?
-< На ліжку.
-> Що лежить на ліжку?
-< Чашка, олівець і ключ.
-> У скількох рядках у стовпці «where» записано «на ліжку»?
-< Три: чашка, олівець і ключ.
+Ось дані:
+room,chairs
+спальня,8
+ванна,4
+кухня,5
+передпокій,2
+дитяча,0
+> Скільки стільців у кімнаті «передпокій»?
+< 2.
+> Скільки тут записів?
+< П'ять.
+> Де в стовпці «chairs» найбільше значення?
+< Спальня: 8.
 ```
 
 ```text
-Data:
-thing;colour;where;owner
-cup;black;on the bed;Miesha
-pencil;green;on the bed;Eldon
-key;green;on the bed;Miesha
-> Where is the pencil?
-< On the bed.
-> What is on the bed?
-< Cup, pencil and key.
-> How many rows have “on the bed” in the “where” column?
-< Three: cup, pencil and key.
+Here is the data:
+room,chairs
+bedroom,8
+bathroom,4
+kitchen,5
+hall,2
+nursery,0
+> How many chairs are there in the hall?
+< 2.
+> How many records are there?
+< Five.
+> Where is the highest value in the “chairs” column?
+< Bedroom: 8.
 ```
 
 A sum shows its steps:
@@ -3363,30 +3367,16 @@ A sum shows its steps:
 
 ```text
 Here is the data:
-## Hwa
-- Age: 58
-- Job: teacher
-- Pet: parrot
-## Dorathy
-- Age: 72
-- Job: shop assistant
-- Pet: parrot
-## Florentino
-- Age: 70
-- Job: shop assistant
-- Pet: cat
-## Dalton
-- Age: 76
-- Job: shop assistant
-- Pet: parrot
-> How old is Dorathy?
-< 72.
-> Who is the youngest?
-< Hwa, 58.
-> Which rows have a number less than 76 in the “Age” column?
-< Hwa, Dorathy and Florentino.
-> Does it say “parrot” in the “Pet” column for “Dorathy”?
-< Yes.
+## Sunrise
+- Members: 19
+## Clear Spring
+- Members: 25
+## Blue River
+- Members: 34
+> How many members do all the choirs have together?
+< 78: 19 + 25 + 34 = 78.
+> How many members does the Sunrise choir have?
+< 19.
 ```
 
 One read record in thirteen tells its rows as text instead (§2.3 of the
@@ -3533,35 +3523,33 @@ only one place can be meant, the parser's own message explained:
 
 ````text
 ```json
-{"shelf": 1 "books": 18, "empty": false}
+{"player": "Харитина", "games": 4, "won": false
 ```
-> Python пише `JSONDecodeError: Expecting ',' delimiter: line 1 column 13 (char 12)`. Що не так?
-< `Expecting ',' delimiter: line 1 column 13 (char 12)` означає, що після "shelf": 1 бракує коми.
+> Python пише `JSONDecodeError: Expecting ',' delimiter: line 1 column 48 (char 47)`. Що не так?
+< `Expecting ',' delimiter: line 1 column 48 (char 47)` означає, що у рядку 1 бракує закривної дужки.
 > Напиши це правильно.
 < ```json
-{"shelf": 1, "books": 18, "empty": false}
+{"player": "Харитина", "games": 4, "won": false}
 ```
 ````
 
 ````text
-In the file pets.yaml:
-```
-name: Teddy
- animal: fish
-age: 9
-owner: Jessica
-```
-> Why does this not read?
+In the file flat.yaml:
+room: study
+ chairs: 2
+window: true
+> Is everything right here?
+< No.
+> Where is the mistake?
 < ```
- animal: fish
+ chairs: 2
  ^ the indent has one space too many
 ```
-> Fix it.
+> Fix the mistake.
 < ```yaml
-name: Teddy
-animal: fish
-age: 9
-owner: Jessica
+room: study
+chairs: 2
+window: true
 ```
 ````
 
