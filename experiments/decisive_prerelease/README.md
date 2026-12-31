@@ -150,6 +150,40 @@ check, the three changes together should not go into the release as they are.
 **The composition probe,** which the release does not run, gave the rule's answer to every
 record, in both layouts and at every size.
 
+## The ablation
+
+The all-three L lost 3.8 pp of valid and 3.4 pp of probe. [`ablation.yml`](ablation.yml)
+trains L three more times, seed 0, each run the release's `qwen3-l-c-e10` with one change
+only. The launch settings are those of `launch.yml`; the tag is `pre035-abl`.
+
+| config | its one change |
+|---|---|
+| `qwen3-l-c-e10-dw` | `[targets] decision_weight = 48` on the release's tokenizer |
+| `qwen3-l-c-e10-whole` | `[data] whole = true` |
+| `qwen3-l-c-e10-more` | `[data] pretend_per = 8` |
+
+- **λ stays at 48,** the all-three value. By the gradient-share rule DW alone would take
+  about 60, since without MORE's records there are 146.4 contrast answers per million
+  characters, not 181.1. At 48 its decision tokens carry about a fifth less of the loss
+  than in the all-three run.
+- **On the release's tokenizer,** a decision whose word splits weights the word's first
+  piece: ` П` of «Печиво», ` Co` of "Cookies". All 41,188 decisions are placed; none is
+  left out.
+
+**The rule,** written before its runs. [`ablation.py`](ablation.py) applies it, with L's
+bounds: bench ±61, valid ±1.42 pp, probe ±0.68 pp, and the binomial bound for a skill.
+- **What is compared:** each run against the release's L and against the all-three L, on
+  the bench, valid, probe, and the three skills that moved the same way at every size
+  (belief, chat, yaml).
+- **What costs L its valid and probe:** the change whose run falls past both bounds
+  against the release's L.
+  - One such run names that change.
+  - More than one names each of them.
+  - None means the cost comes only with the changes together, or is the seed's.
+- **What carries belief:** a change whose run gains belief against the release's L past
+  its binomial bound. If none passes, the largest gain is reported as that, not as a
+  finding.
+
 ## Running it
 
 The owner launches it. The smoke goes first.
