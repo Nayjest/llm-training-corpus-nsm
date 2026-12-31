@@ -137,6 +137,7 @@
   start: [[at, X, A], [hungry, A]]
   vary: [{on: [eat_now, A]}]
   opening:
+    - {pred: home_with, args: {experiencer: P, other: A}, either: true, maybe: true}
     - {pred: want_eat, args: {agent: A}, fact: hungry}
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
@@ -151,6 +152,7 @@
   things: {X: toy, Y: toy, C: container}
   start: [[at, X, A], [at, Y, A]]
   opening:
+    - {pred: home_with, args: {experiencer: P, other: A}, either: true, maybe: true}
     - {pred: have_two, args: {holder: A, theme: X, second: Y}}
   steps:
     - {action: tell_rule_tidy, agent: P, addressee: A}
