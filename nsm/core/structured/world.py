@@ -21,6 +21,7 @@ from nsm.core import names, yamlio
 
 DATA = yamlio.loads(Path(__file__).with_name("schemas.yaml").read_text(encoding="utf-8"))[0]
 CAP: int = DATA["cap"]
+CAP_DENSE: int = DATA["cap_dense"]
 ROWS: tuple[int, int] = tuple(DATA["rows"])
 COLUMNS: tuple[int, int] = tuple(DATA["columns"])
 PROBE_ROWS: tuple[int, int] = tuple(DATA["probe_rows"])
@@ -29,6 +30,11 @@ HELD = DATA["held"]
 NAMES = 10_000            # a person is a number below this, read modulo the language's list
 DAYS = 7
 WORDS = 8                 # the names a column of words has (a choir's) in every language
+
+
+def fits(text: str) -> bool:
+    """Whether a record is short enough: 640 characters, fewer with HTML."""
+    return len(text) <= (CAP_DENSE if "</t" in text or "</li>" in text else CAP)
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +58,11 @@ class Schema:
     key: str
     columns: tuple[Column, ...]
     held: bool
+
+    @property
+    def agreeing(self) -> frozenset[str]:
+        """The columns whose words agree with their row («синя чашка»)."""
+        return frozenset(c.id for c in self.columns if c.agrees)
 
     def column(self, cid: str) -> Column:
         return next(c for c in self.columns if c.id == cid)

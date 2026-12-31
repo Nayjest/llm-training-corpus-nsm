@@ -230,6 +230,28 @@ def ask_lines(lang, r: Read, told: Told, names: list[str], a: Ask) -> tuple[str,
     return options[a.wording % len(options)] if options else None
 
 
+def presented(lang, schema: str, fmt: str, style: str, lead: int, fence: int, draw: str,
+              names: list[str], body: str) -> list[str]:
+    """The data as a record shows it: a lead or none — one that names the
+    columns before a list whose lines name none —, the data bare or in a
+    fence with its tag or a plain one."""
+    w = lang.structured
+    f = FORMATS[fmt]
+    own = w["schemas"][schema]
+    title = pick(own["title"], draw)
+    if fence:
+        body = f"```{f.fence if fence == 1 else ''}\n{body}\n```"
+    line = ""
+    if (fmt, style) in write.NAMELESS:
+        columns = ", ".join(n.lower() if w.get("lower") else n for n in names)
+        line = pick(w["named"], draw).format(title=title, columns=columns)
+    elif lead >= 0:
+        leads = list(w["leads"]["any"])
+        leads += w["leads"]["table"] if fmt in TABLE_LIKE else w["leads"]["list"] if fmt in LIST_LIKE else []
+        line = leads[lead % len(leads)].format(title=title, file=pick(own["file"], draw), ext=f.ext)
+    return ([line] if line else []) + [body]
+
+
 def render(lang, r: Read) -> str | None:
     """The record in the language; None where its words cannot tell it
     or it would go over the cap."""
@@ -242,23 +264,13 @@ def render(lang, r: Read) -> str | None:
     own = w["schemas"][r.table.schema]
     title = pick(own["title"], r.draw)
     body = write.write(r.fmt, r.style, told, names, title)
-    if r.fence:
-        body = f"```{f.fence if r.fence == 1 else ''}\n{body}\n```"
-    lead = ""
-    if (r.fmt, r.style) in write.NAMELESS:
-        columns = ", ".join(n.lower() if w.get("lower") else n for n in names)
-        lead = pick(w["named"], r.draw).format(title=title, columns=columns)
-    elif r.lead >= 0:
-        leads = list(w["leads"]["any"])
-        leads += w["leads"]["table"] if r.fmt in TABLE_LIKE else w["leads"]["list"] if r.fmt in LIST_LIKE else []
-        lead = leads[r.lead % len(leads)].format(title=title, file=pick(own["file"], r.draw), ext=f.ext)
     pairs = [ask_lines(lang, r, told, names, a) for a in r.asks]
     if None in pairs:
         return None
-    data = ([lead] if lead else []) + [body]
+    data = presented(lang, r.table.schema, r.fmt, r.style, r.lead, r.fence, r.draw, names, body)
     lines = []
     for i, (q, a) in enumerate(pairs):
         lines += [f"> {q}", *data, f"< {a}"] if i == 0 and r.before else (
             [*data, f"> {q}", f"< {a}"] if i == 0 else [f"> {q}", f"< {a}"])
     text = "\n".join(lines)
-    return text if len(text) <= world.CAP else None
+    return text if world.fits(text) else None

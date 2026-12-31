@@ -31,6 +31,9 @@
 - structured: worlds
   # characters a record may have: under 480 tokens (§6)
   cap: 640
+  # a record with HTML: the tokenizer spells every tag, so it holds fewer
+  # characters (training.test_structured_tokens)
+  cap_dense: 560
   # rows of a table in train and valid
   rows: [1, 6]
   # columns drawn, the key among them
@@ -129,6 +132,17 @@
         - {column: books, kind: number, from: 0, to: 20, says: book}
         - {column: cups, kind: number, from: 0, to: 10, says: cup}
         - {column: empty, kind: yesno, zero: [books, cups]}
+  # Other English names a column may get in a `transform` rename, where
+  # the data names its columns by their identifiers
+  aliases:
+    city: [town]
+    owner: [keeper]
+    price: [cost]
+    count: [amount]
+    where: [place]
+    points: [score]
+    age: [years]
+    lamps: [lights]
   # The twelve formats (§2.3), in order. `holds`: the shapes a format
   # can write — rows (a table), one (a single record), lists (a value
   # that is a list); `styles` the ways it is written, the first its

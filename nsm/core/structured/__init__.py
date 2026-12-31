@@ -19,6 +19,8 @@ from nsm.core.structured.world import FORMATS, SCHEMAS, WORDS
 
 # the parts of a language's structured.yaml, and what each must name
 LEADS = ("any", "table", "list")
+TRANSFORM = ("quote", "orders", "sort_rows", "sort_keys", "align", "align_right", "add_total",
+             "add_text", "facts", "drop", "rename", "select", "filter")
 READ = ("in_column", "in_row", "and", "answers", "counts", "lookup", "count_all", "count", "equal",
         "more", "less", "sum", "most", "least", "yesno", "times")
 COUNTS = ("rows", "people", "things")       # a count in words, 0 to 9
@@ -62,6 +64,9 @@ def problems(lang) -> list[str]:
     found += [f"structured: leads lack {k}" for k in LEADS if k not in w["leads"]]
     read = w.get("read", {})
     found += [f"structured: read lacks {k}" for k in READ if not read.get(k)]
+    found += [f"structured: transform lacks {k}" for k in TRANSFORM if not w.get("transform", {}).get(k)]
+    if "total" not in w["columns"]:
+        found.append("structured: column total missing")
     found += [f"structured: read counts lack {k}" for k in COUNTS
               if len(read.get("counts", {}).get(k, ())) < 10]
     found += [f"structured: formats lack {f}" for f in FORMATS if not w["formats"].get(f)]
@@ -69,24 +74,26 @@ def problems(lang) -> list[str]:
 
 
 def iter_records(lang):
-    """Each record and its text, in a fixed order; a text said twice
-    once only. None where the language has no structured.yaml."""
-    from nsm.core.structured import read
+    """Each record and its text, family by family in a fixed order; a
+    text said twice once only. None where the language has no
+    structured.yaml."""
+    from nsm.core.structured import read, transform
     if not lang.structured:
         return
     seen = set()
-    for r in read.made():
-        text = read.render(lang, r)
-        if text and text not in seen:
-            seen.add(text)
-            yield r, text
+    for family in (read, transform):
+        for r in family.made():
+            text = family.render(lang, r)
+            if text and text not in seen:
+                seen.add(text)
+                yield r, text
 
 
 def made() -> tuple:
     """Every record, the same in every language, as the concept count
     reads them."""
-    from nsm.core.structured import read
-    return tuple(read.made())
+    from nsm.core.structured import read, transform
+    return (*read.made(), *transform.made())
 
 
 def records(lang) -> list:

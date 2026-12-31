@@ -176,7 +176,8 @@ class Cards(unittest.TestCase):
     # 181 with the read records: the data cards, «most», and words their
     # columns and values say (birth, empty, hall, kitchen, lamp, pet,
     # task) are said by the structured records alone
-    ONE_PACK = 181
+    # 185 with the transform records: height, member and plane too
+    ONE_PACK = 185
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

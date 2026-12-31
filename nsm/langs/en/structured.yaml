@@ -48,6 +48,7 @@
     shelf: Shelf
     books: Books
     cups: Cups
+    total: Total
     empty: Empty
   lower: true
   values:
@@ -102,6 +103,16 @@
     fixed: [a table with aligned columns, plain text with aligned columns]
     html_table: [an HTML table]
     html_list: [an HTML list]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Town]
+    owner: [Keeper]
+    price: [Cost]
+    count: [Amount]
+    where: [Place]
+    points: [Score]
+    age: [Years]
+    lamps: [Lights]
   # The questions of the `read` records and the frames of their answers
   # (the slots are those of uk/structured.yaml).
   read:
@@ -235,3 +246,44 @@
           sum: [["How many cups are there in all?", "{total}: {steps}."]]
         empty:
           yes: [["Is shelf {row} empty?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "“{}”"
+    orders:
+      number: {up: from smallest to largest, down: from largest to smallest}
+      word: {up: alphabetically, down: in reverse alphabetical order}
+    sort_rows:
+      table: ["Sort the rows by the “{column}” column, {order}.", "Order the rows by “{column}”, {order}.", "Put the rows in order by the “{column}” column, {order}."]
+      field: ["Sort the records by the field “{column}”, {order}.", "Order the records by “{column}”, {order}."]
+    sort_keys: ["Sort the keys alphabetically.", "Put the keys of each record in alphabetical order.", "Order the keys alphabetically."]
+    align: ["Align the columns with spaces.", "Pad the table with spaces so the columns line up."]
+    align_right: ["Align the columns with spaces, numbers to the right.", "Line up the columns, and put the numbers flush right."]
+    add_total:
+      table: ["Add a column “{name}”: “{price}” × “{count}”.", "Add a column “{name}” with “{price}” times “{count}”."]
+      field: ["Add a field “{name}”: “{price}” × “{count}”.", "Add a field “{name}” to each record with “{price}” times “{count}”."]
+    add_text:
+      table: ["Add a column “{name}” from the text.", "Add a column “{name}”, taking it from the sentences above."]
+      field: ["Add a field “{name}” from the text.", "Add a field “{name}” to each record from the sentences above."]
+    facts: {city: "{row} lives {value:in}."}
+    drop:
+      table:
+        one: ["Remove the column “{column}”.", "Delete the “{column}” column."]
+        two: ["Remove the columns {columns}.", "Delete the columns {columns}."]
+      field:
+        one: ["Remove the field “{column}”.", "Delete the field “{column}” from each record."]
+        two: ["Remove the fields {columns}.", "Delete the fields {columns}."]
+    rename:
+      table: ["Rename the column “{column}” to “{name}”.", "Call the “{column}” column “{name}” instead."]
+      field: ["Rename the field “{column}” to “{name}”.", "Replace the key “{column}” with “{name}”."]
+    select:
+      table: ["Keep only the columns {columns}.", "Show only the columns {columns}, in that order."]
+      field: ["Keep only the fields {columns}.", "Keep only the fields {columns} in each record, in that order."]
+    filter:
+      table:
+        equal: ["Keep only the rows with “{value}” in the “{column}” column.", "Remove every row except those with “{value}” in “{column}”."]
+        more: ["Keep only the rows where the number in “{column}” is greater than {n}.", "Remove the rows where “{column}” is {n} or less."]
+        less: ["Keep only the rows where the number in “{column}” is less than {n}.", "Remove the rows where “{column}” is {n} or more."]
+      field:
+        equal: ["Keep only the records with “{value}” in the field “{column}”.", "Remove every record except those with “{value}” in “{column}”."]
+        more: ["Keep only the records where the number in “{column}” is greater than {n}.", "Remove the records where “{column}” is {n} or less."]
+        less: ["Keep only the records where the number in “{column}” is less than {n}.", "Remove the records where “{column}” is {n} or more."]

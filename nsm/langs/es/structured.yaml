@@ -48,6 +48,7 @@
     shelf: Estante
     books: Libros
     cups: Tazas
+    total: Total
     empty: Vacío
   lower: true
   values:
@@ -114,6 +115,16 @@
     fixed: [una tabla con columnas alineadas, texto con columnas alineadas]
     html_table: [una tabla HTML]
     html_list: [una lista HTML]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Localidad]
+    owner: [Propietario]
+    price: [Coste]
+    count: [Unidades]
+    where: [Lugar]
+    points: [Puntuación]
+    age: [Años]
+    lamps: [Luces]
   # The questions of the `read` records and the frames of their answers
   # (the slots are those of uk/structured.yaml).
   read:
@@ -235,3 +246,44 @@
           sum: [["¿Cuántas tazas hay en total?", "{total}: {steps}."]]
         empty:
           yes: [["¿Está vacío el estante {row}?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "«{}»"
+    orders:
+      number: {up: de menor a mayor, down: de mayor a menor}
+      word: {up: por orden alfabético, down: en orden alfabético inverso}
+    sort_rows:
+      table: ["Ordena las filas por la columna «{column}», {order}.", "Pon las filas en orden por «{column}», {order}."]
+      field: ["Ordena los registros por el campo «{column}», {order}.", "Pon los registros en orden por «{column}», {order}."]
+    sort_keys: ["Ordena las claves alfabéticamente.", "Pon las claves de cada registro en orden alfabético."]
+    align: ["Alinea las columnas con espacios.", "Rellena la tabla con espacios para que las columnas queden alineadas."]
+    align_right: ["Alinea las columnas con espacios, los números a la derecha.", "Alinea las columnas y pon los números a la derecha."]
+    add_total:
+      table: ["Añade una columna «{name}»: «{price}» × «{count}».", "Añade una columna «{name}» con «{price}» por «{count}»."]
+      field: ["Añade un campo «{name}»: «{price}» × «{count}».", "Añade a cada registro un campo «{name}» con «{price}» por «{count}»."]
+    add_text:
+      table: ["Añade una columna «{name}» según el texto.", "Añade una columna «{name}» con lo que dicen las frases de arriba."]
+      field: ["Añade un campo «{name}» según el texto.", "Añade a cada registro un campo «{name}» con lo que dicen las frases de arriba."]
+    facts: {city: "{row} vive {value:in}."}
+    drop:
+      table:
+        one: ["Quita la columna «{column}».", "Elimina la columna «{column}»."]
+        two: ["Quita las columnas {columns}.", "Elimina las columnas {columns}."]
+      field:
+        one: ["Quita el campo «{column}».", "Elimina el campo «{column}» de cada registro."]
+        two: ["Quita los campos {columns}.", "Elimina los campos {columns}."]
+    rename:
+      table: ["Cambia el nombre de la columna «{column}» a «{name}».", "Llama a la columna «{column}» «{name}»."]
+      field: ["Cambia el nombre del campo «{column}» a «{name}».", "Sustituye la clave «{column}» por «{name}»."]
+    select:
+      table: ["Deja solo las columnas {columns}.", "Muestra solo las columnas {columns}, en ese orden."]
+      field: ["Deja solo los campos {columns}.", "Deja en cada registro solo los campos {columns}, en ese orden."]
+    filter:
+      table:
+        equal: ["Deja solo las filas con «{value}» en la columna «{column}».", "Quita todas las filas salvo las que tienen «{value}» en «{column}»."]
+        more: ["Deja solo las filas en las que el número de «{column}» es mayor que {n}.", "Quita las filas en las que «{column}» es {n} o menos."]
+        less: ["Deja solo las filas en las que el número de «{column}» es menor que {n}.", "Quita las filas en las que «{column}» es {n} o más."]
+      field:
+        equal: ["Deja solo los registros con «{value}» en el campo «{column}».", "Quita todos los registros salvo los que tienen «{value}» en «{column}»."]
+        more: ["Deja solo los registros en los que el número de «{column}» es mayor que {n}.", "Quita los registros en los que «{column}» es {n} o menos."]
+        less: ["Deja solo los registros en los que el número de «{column}» es menor que {n}.", "Quita los registros en los que «{column}» es {n} o más."]

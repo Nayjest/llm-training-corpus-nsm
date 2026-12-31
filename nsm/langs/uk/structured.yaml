@@ -50,6 +50,7 @@
     shelf: Полиця
     books: Книжки
     cups: Чашки
+    total: Сума
     empty: Порожня
   # a column named in a sentence takes a small letter
   lower: true
@@ -121,6 +122,16 @@
     fixed: [таблицю з вирівняними стовпцями, текст із вирівняними стовпцями]
     html_table: [таблицю HTML, HTML-таблицю]
     html_list: [список HTML, HTML-список]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Місто проживання]
+    owner: [Господар]
+    price: [Вартість]
+    count: [Скільки штук]
+    where: [Місце]
+    points: [Очки]
+    age: [Років]
+    lamps: [Світильники]
   # The questions of the `read` records and the frames of their answers.
   # A wording is [question, answer]; a third item keeps it to a row whose
   # key is a man's (m) or a woman's (f) name. Slots: {column} the column
@@ -261,3 +272,45 @@
           sum: [["Скільки всього чашок?", "{total}: {steps}."]]
         empty:
           yes: [["Чи порожня полиця {row}?", ""]]
+  # The requests of the `transform` records. A wording names a column as
+  # the data does: «стовпець» in a table, «поле» in JSON and YAML.
+  transform:
+    quote: "«{}»"
+    orders:
+      number: {up: від найменшого до найбільшого, down: від найбільшого до найменшого}
+      word: {up: за абеткою, down: у зворотному порядку абетки}
+    sort_rows:
+      table: ["Упорядкуй рядки за стовпцем «{column}», {order}.", "Відсортуй рядки за стовпцем «{column}», {order}.", "Розстав рядки за стовпцем «{column}», {order}."]
+      field: ["Упорядкуй записи за полем «{column}», {order}.", "Відсортуй записи за полем «{column}», {order}."]
+    sort_keys: ["Упорядкуй ключі за абеткою.", "Відсортуй ключі в кожному записі за абеткою.", "Розстав ключі за абеткою."]
+    align: ["Вирівняй стовпці пробілами.", "Вирівняй таблицю пробілами, щоб стовпці стояли рівно."]
+    align_right: ["Вирівняй стовпці пробілами, числа — праворуч.", "Вирівняй стовпці, а числа притисни праворуч."]
+    add_total:
+      table: ["Додай стовпець «{name}»: «{price}» × «{count}».", "Допиши стовпець «{name}», де «{price}» помножено на «{count}»."]
+      field: ["Додай поле «{name}»: «{price}» × «{count}».", "Допиши в кожен запис поле «{name}», де «{price}» помножено на «{count}»."]
+    add_text:
+      table: ["Додай стовпець «{name}» за текстом.", "Допиши стовпець «{name}», узявши дані з речень вище."]
+      field: ["Додай поле «{name}» за текстом.", "Допиши в кожен запис поле «{name}» з речень вище."]
+    facts: {city: "{row} живе {value:in}."}
+    drop:
+      table:
+        one: ["Прибери стовпець «{column}».", "Видали стовпець «{column}»."]
+        two: ["Прибери стовпці {columns}.", "Видали стовпці {columns}."]
+      field:
+        one: ["Прибери поле «{column}».", "Видали поле «{column}» з кожного запису."]
+        two: ["Прибери поля {columns}.", "Видали поля {columns}."]
+    rename:
+      table: ["Перейменуй стовпець «{column}» на «{name}».", "Назви стовпець «{column}» інакше: «{name}»."]
+      field: ["Перейменуй поле «{column}» на «{name}».", "Заміни ключ «{column}» на «{name}»."]
+    select:
+      table: ["Залиш тільки стовпці {columns}.", "Покажи лише стовпці {columns}, саме в такому порядку."]
+      field: ["Залиш тільки поля {columns}.", "Залиш у записах лише поля {columns}, у такому порядку."]
+    filter:
+      table:
+        equal: ["Залиш тільки рядки, де в стовпці «{column}» стоїть «{value}».", "Прибери всі рядки, крім тих, де в стовпці «{column}» «{value}»."]
+        more: ["Залиш тільки рядки, де в стовпці «{column}» число більше за {n}.", "Прибери рядки, де в стовпці «{column}» {n} або менше."]
+        less: ["Залиш тільки рядки, де в стовпці «{column}» число менше за {n}.", "Прибери рядки, де в стовпці «{column}» {n} або більше."]
+      field:
+        equal: ["Залиш тільки записи, де в полі «{column}» стоїть «{value}».", "Прибери всі записи, крім тих, де в полі «{column}» «{value}»."]
+        more: ["Залиш тільки записи, де в полі «{column}» число більше за {n}.", "Прибери записи, де в полі «{column}» {n} або менше."]
+        less: ["Залиш тільки записи, де в полі «{column}» число менше за {n}.", "Прибери записи, де в полі «{column}» {n} або більше."]

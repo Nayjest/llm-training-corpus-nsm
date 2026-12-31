@@ -930,7 +930,10 @@ def structured_ids(r) -> set[str]:
         ids.add("data_file")
     asked = {"count": {"count", "ask:how_many"}, "sum": {"add", "number"}, "extreme": {"most"},
              "filter": {"ask:which"}, "yesno": {"ask:yesno"}, "lookup": {"ask:which"}}
-    return ids.union(*(asked[a.kind] for a in r.asks))
+    asked |= {"sort_rows": {"ask:order"}, "sort_keys": {"ask:order"}, "add_total": {"add", "number"},
+              "rename": {"name"}, "filter": {"ask:which"}}
+    kinds = [a.kind for a in getattr(r, "asks", ())] + [o.op for o in getattr(r, "ops", ())]
+    return ids.union(*(asked.get(k, set()) for k in kinds))
 
 
 def known_ids(r) -> set[str]:
