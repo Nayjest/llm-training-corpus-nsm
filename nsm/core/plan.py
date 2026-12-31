@@ -175,7 +175,8 @@ MOVE = ("what", "from", "to")
 SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary", "after",
             "numbers", "relations", "traits", "needs", "goal", "one_of", "cast", "adult",
             "langs", "genders", "asks", "children")
-LINE = ("pred", "args", "fact", "when", "link", "because", "count", "rel", "tense", "either")
+LINE = ("pred", "args", "fact", "when", "link", "because", "count", "rel", "tense", "either",
+        "maybe")
 STEP = ("action", "link", "amount", "by_kind", "when", "because", "rel")   # and the action's roles
 BRANCH = ("on", "off")
 STATE = ("state", "holds", "gone", "also_holds", "also_gone")
