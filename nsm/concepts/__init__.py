@@ -931,8 +931,13 @@ def structured_ids(r) -> set[str]:
     asked = {"count": {"count", "ask:how_many"}, "sum": {"add", "number"}, "extreme": {"most"},
              "filter": {"ask:which"}, "yesno": {"ask:yesno"}, "lookup": {"ask:which"}}
     asked |= {"sort_rows": {"ask:order"}, "sort_keys": {"ask:order"}, "add_total": {"add", "number"},
-              "rename": {"name"}, "filter": {"ask:which"}}
+              "rename": {"name"}, "filter": {"ask:which"}, "valid": {"ask:yesno"}, "comma": {"mistake"},
+              "quote": {"mistake"}, "trailing": {"mistake"}, "single": {"mistake"}, "bracket": {"mistake"},
+              "indent": {"mistake"}, "colon": {"mistake"}, "short_row": {"mistake"},
+              "rule_row": {"mistake"}, "unclosed": {"mistake"}}
     kinds = [a.kind for a in getattr(r, "asks", ())] + [o.op for o in getattr(r, "ops", ())]
+    if hasattr(r, "mistake"):
+        kinds.append(r.mistake or "valid")
     return ids.union(*(asked.get(k, set()) for k in kinds))
 
 

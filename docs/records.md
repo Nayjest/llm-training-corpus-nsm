@@ -3485,7 +3485,58 @@ Pets:
 The twelve held pairs of §7 (each format once as a source and once as a
 target) come only in probe, at train sizes.
 
-`repair` comes next.
+The `repair` family gives valid data or data broken by exactly one
+mistake, half and half: a missing comma, a closing quote or bracket, a
+trailing comma or single quotes in JSON; an indent of three spaces in
+YAML or a nested list; no space after a colon in YAML or `key: value`
+lines; a row without a value in CSV, TSV and tables, which a sentence
+before the data gives; a missing row of dashes in a Markdown table; an
+unclosed tag in HTML. It asks whether the data is valid, what is wrong,
+or what a parser's message means, and then for the fix as a block. The
+answer says where the mistake is in one of fourteen ways, each where it
+fits: the text before it or around it, a line, a line and column as a
+parser gives them, the record, its place, the field, the line quoted or
+marked with a caret, what should be there, a diff, an edge, none where
+only one place can be meant, the parser's own message explained:
+
+````text
+```json
+{"shelf": 1 "books": 18, "empty": false}
+```
+> Python пише `JSONDecodeError: Expecting ',' delimiter: line 1 column 13 (char 12)`. Що не так?
+< `Expecting ',' delimiter: line 1 column 13 (char 12)` означає, що після "shelf": 1 бракує коми.
+> Напиши це правильно.
+< ```json
+{"shelf": 1, "books": 18, "empty": false}
+```
+````
+
+````text
+In the file pets.yaml:
+```
+name: Teddy
+ animal: fish
+age: 9
+owner: Jessica
+```
+> Why does this not read?
+< ```
+ animal: fish
+ ^ the indent has one space too many
+```
+> Fix it.
+< ```yaml
+name: Teddy
+animal: fish
+age: 9
+owner: Jessica
+```
+````
+
+The validator (`nsm.structured_repair`) finds the mistake from the two
+texts alone: the broken data must not read, the fix must, and they
+differ in one place. What the answer says must be what the validator
+finds there.
 
 ## Definitions
 

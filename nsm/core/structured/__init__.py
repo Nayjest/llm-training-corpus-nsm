@@ -69,6 +69,15 @@ def problems(lang) -> list[str]:
     found += [f"structured: convert lacks {k}" for k in ("plain", "with_style", "with_columns", "this", "styles")
               if not convert.get(k)]
     found += [f"structured: convert this lacks {f}" for f in FORMATS if f not in convert.get("this", {})]
+    repair = w.get("repair", {})
+    found += [f"structured: repair lacks {k}" for k in ("valid", "wrong", "python", "fix", "fill", "yes", "no",
+                                                         "no_bare", "nth", "values", "columns", "causes", "ways")
+              if not repair.get(k)]
+    from nsm.core.structured import repair as mistakes
+    found += [f"structured: repair causes lack {k}" for ms in mistakes.MISTAKES.values() for k in ms
+              if k not in repair.get("causes", {})]
+    found += [f"structured: repair ways lack {k}" for k in mistakes.WAYS
+              if k not in mistakes.BLOCK_WAYS and k not in repair.get("ways", {})]
     if "total" not in w["columns"]:
         found.append("structured: column total missing")
     found += [f"structured: read counts lack {k}" for k in COUNTS
@@ -81,11 +90,11 @@ def iter_records(lang):
     """Each record and its text, family by family in a fixed order; a
     text said twice once only. None where the language has no
     structured.yaml."""
-    from nsm.core.structured import convert, read, transform
+    from nsm.core.structured import convert, read, repair, transform
     if not lang.structured:
         return
     seen = set()
-    for family in (read, transform, convert):
+    for family in (read, transform, convert, repair):
         for r in family.made():
             text = family.render(lang, r)
             if text and text not in seen:
@@ -96,8 +105,8 @@ def iter_records(lang):
 def made() -> tuple:
     """Every record, the same in every language, as the concept count
     reads them."""
-    from nsm.core.structured import convert, read, transform
-    return (*read.made(), *transform.made(), *convert.made())
+    from nsm.core.structured import convert, read, repair, transform
+    return (*read.made(), *transform.made(), *convert.made(), *repair.made())
 
 
 def records(lang) -> list:

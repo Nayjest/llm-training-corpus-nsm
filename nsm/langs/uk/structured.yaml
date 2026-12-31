@@ -330,3 +330,55 @@
       html_list: {ol: нумерований список}
       md_table: {aligned: "стовпці вирівняні, числа праворуч"}
       fixed: {right: числа праворуч}
+  # The `repair` records: the questions, and where a mistake is (§3.4).
+  # A way's frame says the place and the {cause}; `row`, `place` and
+  # `field` by what a record is in the format (an object of JSON, a
+  # record of YAML and `kv`, an item of a list, a row of a table).
+  repair:
+    valid: ["Чи правильно записано {this}?", "Перевір {this}.", "Тут усе правильно?", "Чи немає помилок у цих даних?"]
+    wrong: ["Що тут не так?", "Знайди помилку.", "Де тут помилка?", "Чому це не читається?"]
+    python: ["Python пише `JSONDecodeError: {message}`. Що не так?", "Під час читання з'являється помилка `{message}`. Що це означає?"]
+    fix: ["Виправ це.", "Виправ помилку.", "Напиши це правильно."]
+    fill: ["Доповни з тексту.", "Виправ це за текстом."]
+    yes: ["Так.", "Так, тут усе правильно."]
+    no: "Ні: {answer}"
+    no_bare: "Ні."
+    nth: [першому, другому, третьому, четвертому, п'ятому, шостому, сьомому, восьмому, дев'ятому]
+    values: ["", одне значення, два значення, три значення, чотири значення, п'ять значень]
+    columns: ["", один, два, три, чотири, п'ять, шість]
+    causes:
+      comma: бракує коми
+      quote: бракує закривних лапок
+      trailing: зайва кома
+      single: одинарні лапки замість подвійних
+      bracket: бракує закривної дужки
+      indent: зайвий пробіл у відступі
+      colon: бракує пробілу після двокрапки
+      short_row: "{values}, а стовпців {columns}"
+      rule_row: бракує рядка з рисками під заголовком
+      unclosed: "тег <{tag}> не закрито"
+    ways:
+      after: ["після {before} {cause}"]
+      between: ["між {value} і {after} {cause}"]
+      line: ["у рядку {line} {cause}", "рядок {line}: {cause}"]
+      line_col: ["рядок {pline}, позиція {pcol}: {cause}"]
+      row:
+        object: ["у записі {row:gen} {cause}"]
+        record: ["у записі {row:gen} {cause}"]
+        item: ["у пункті {row:gen} {cause}"]
+        table: ["у рядку {row:gen} {cause}"]
+      place:
+        object: ["у {nth} об'єкті {cause}"]
+        record: ["у {nth} записі {cause}"]
+        item: ["у {nth} пункті {cause}"]
+        table: ["у {nth} рядку таблиці {cause}"]
+      field:
+        object: ["у полі «{key}» {cause}"]
+      quoted: ["помилка в рядку `{broken_line}`: {cause}", "ось рядок із помилкою: `{broken_line}`; у ньому {cause}"]
+      fragment: ["{cause}, має бути `{fragment}`"]
+      edges:
+        end: ["наприкінці {cause}"]
+        last: ["в останньому рядку {cause}"]
+        close: ["перед закривною дужкою {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` означає, що {inner}"]
