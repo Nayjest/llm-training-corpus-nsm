@@ -113,6 +113,7 @@ NAME_DRAWS = 400            # stories told of people with held-out names, for `p
                             # nearly every one names someone, so about as many
 NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
+BRACED = {"structured"}       # types whose texts may hold braces: JSON
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 DEFINITIONS = {"meaning", *UK_EXTRA}     # first among the records of their level
@@ -408,7 +409,8 @@ def release(lang: str, target: int, drawn: Results,
     # told of other people, a story train has is new to probe: it asks
     # whether a name never seen is read as well as a known one
     items += unique(item for item in names.result() if held.named(item.text))
-    broken = [i for i in items if "{" in i.text or "}" in i.text]
+    # a slot left in a template; JSON writes braces of its own
+    broken = [i for i in items if i.type not in BRACED and ("{" in i.text or "}" in i.text)]
     if broken:
         raise SystemExit(f"{lang}: unfilled slot in {broken[0].type}: {broken[0].text}")
     items.sort(key=lambda item: order_of(item, seed))
@@ -515,6 +517,7 @@ def size_table(stats: dict) -> str:
     row("translation records", lambda s: num(s["types"].get("translate", 0)))
     row("pretend records", lambda s: num(s["types"].get("pretend", 0)))
     row("transfer records", lambda s: num(s["types"].get("transfer", 0)))
+    row("structured records", lambda s: num(s["types"].get("structured", 0)))
     row("instruction records", lambda s: num(s["types"].get("instruct", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))

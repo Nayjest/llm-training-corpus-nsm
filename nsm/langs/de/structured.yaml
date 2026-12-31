@@ -109,3 +109,126 @@
     fixed: [eine Tabelle mit ausgerichteten Spalten, Text mit ausgerichteten Spalten]
     html_table: [eine HTML-Tabelle]
     html_list: [eine HTML-Liste]
+  # The questions of the `read` records and the frames of their answers
+  # (the slots are those of uk/structured.yaml). A third item keeps a
+  # wording to a row whose key is of that gender: a man's or a woman's
+  # name, or der, die, das of a thing.
+  read:
+    in_column: {table: "in der Spalte „{column}“", field: "im Feld „{column}“"}
+    in_row: {table: "bei „{row}“", field: "bei „{row}“"}
+    and: " und "
+    answers: {yes: "Ja.", no: "Nein."}
+    counts:
+      rows: [Keine, Eine, Zwei, Drei, Vier, Fünf, Sechs, Sieben, Acht, Neun]
+      people: [Niemand, Eine Person, Zwei, Drei, Vier, Fünf, Sechs, Sieben, Acht, Neun]
+      things: [Keins, Eins, Zwei, Drei, Vier, Fünf, Sechs, Sieben, Acht, Neun]
+    lookup: [["Was steht {in_column} {in_row}?", "{value}."], ["Welcher Wert steht {in_column} {in_row}?", "{value}."], ["Was ist {in_row} {in_column} eingetragen?", "{value}."]]
+    count_all: [["Wie viele Datenzeilen gibt es?", "{n:rows}."], ["Wie viele Einträge sind es?", "{n:rows}."], ["Wie viele Zeilen sind es insgesamt?", "{n:rows}."]]
+    count: [["In wie vielen Zeilen steht „{value}“ {in_column}?", "{n:rows}: {rows}."], ["Wie oft kommt „{value}“ {in_column} vor?", "{n:rows}: {rows}."]]
+    equal: [["In welchen Zeilen steht „{value}“ {in_column}?", "{rows}."], ["Wo steht „{value}“ {in_column}?", "{rows}."]]
+    more: [["In welchen Zeilen ist die Zahl {in_column} größer als {n}?", "{rows}."], ["Wo ist es {in_column} mehr als {n}?", "{rows}."]]
+    less: [["In welchen Zeilen ist die Zahl {in_column} kleiner als {n}?", "{rows}."], ["Wo ist es {in_column} weniger als {n}?", "{rows}."]]
+    sum: [["Wie groß ist die Summe der Zahlen {in_column}?", "{total}: {steps}."], ["Was ergeben die Zahlen {in_column} zusammen?", "{total}: {steps}."]]
+    most: [["In welcher Zeile steht {in_column} die größte Zahl?", "{row}: {value}."], ["Wo ist der höchste Wert {in_column}?", "{row}: {value}."]]
+    least: [["In welcher Zeile steht {in_column} die kleinste Zahl?", "{row}: {value}."], ["Wo ist der niedrigste Wert {in_column}?", "{row}: {value}."]]
+    yesno: [["Steht {in_row} {in_column} „{value}“?", ""], ["Stimmt es, dass {in_row} {in_column} „{value}“ steht?", ""]]
+    times: [["Wie viel ist der Preis mal die Anzahl {in_row}?", "{total}: {steps}."]]
+    ask:
+      people:
+        age:
+          lookup: [["Wie alt ist {row}?", "{value}."]]
+          most: [["Wer ist am ältesten?", "{row}, {value}."]]
+          least: [["Wer ist am jüngsten?", "{row}, {value}."]]
+          sum: [["Wie alt sind alle zusammen?", "{total}: {steps}."]]
+          more: [["Wer ist älter als {n}?", "{rows}."]]
+          less: [["Wer ist jünger als {n}?", "{rows}."]]
+        city:
+          lookup: [["In welcher Stadt wohnt {row}?", "{value:in}."]]
+          count: [["Wie viele Leute wohnen {value:in}?", "{n:people}: {rows}."]]
+          equal: [["Wer wohnt {value:in}?", "{rows}."]]
+          yesno: [["Wohnt {row} {value:in}?", ""]]
+        work:
+          lookup: [["Was ist {row} von Beruf?", "{value}."]]
+        children:
+          lookup: [["Wie viele Kinder hat {row}?", "{value}."]]
+          sum: [["Wie viele Kinder haben sie zusammen?", "{total}: {steps}."]]
+      pets:
+        animal:
+          lookup: [["Was für ein Tier ist {row}?", "{value}."]]
+        age:
+          lookup: [["Wie alt ist {row}?", "{value}."]]
+          most: [["Welches Tier ist am ältesten?", "{row}, {value}."]]
+          least: [["Welches Tier ist am jüngsten?", "{row}, {value}."]]
+        owner:
+          lookup: [["Wem gehört {row}?", "{value}."]]
+      shopping:
+        price:
+          lookup: [["Was kostet der {row}?", "{value}.", m], ["Was kostet die {row}?", "{value}.", f], ["Was kostet das {row}?", "{value}.", n]]
+          more: [["Welche Artikel kosten mehr als {n}?", "{rows}."]]
+          less: [["Welche Artikel kosten weniger als {n}?", "{rows}."]]
+          most: [["Was ist am teuersten?", "{row}, {value}."]]
+          least: [["Was ist am billigsten?", "{row}, {value}."]]
+        count:
+          times: [["Was kosten alle {row:pl} zusammen?", "{total}: {steps}."]]
+      things:
+        colour:
+          lookup: [["Welche Farbe hat der {row}?", "{value}.", m], ["Welche Farbe hat die {row}?", "{value}.", f], ["Welche Farbe hat das {row}?", "{value}.", n]]
+        where:
+          lookup: [["Wo ist der {row}?", "{value}.", m], ["Wo ist die {row}?", "{value}.", f], ["Wo ist das {row}?", "{value}.", n]]
+          equal: [["Was ist {value}?", "{rows}."]]
+        owner:
+          count: [["Wie viele Sachen hat {value}?", "{n:things}: {rows}."]]
+      scores:
+        points:
+          lookup: [["Wie viele Punkte hat {row}?", "{value}."]]
+          most: [["Wer hat die meisten Punkte?", "{row}, {value}."]]
+          least: [["Wer hat die wenigsten Punkte?", "{row}, {value}."]]
+          sum: [["Wie viele Punkte haben alle zusammen?", "{total}: {steps}."]]
+          more: [["Wer hat mehr Punkte als {n}?", "{rows}."]]
+        games:
+          lookup: [["Wie viele Spiele hat {row} gespielt?", "{value}."]]
+        won:
+          yes: [["Hat {row} gewonnen?", ""]]
+      family:
+        mother:
+          lookup: [["Wie heißt die Mutter von {row}?", "{value}."]]
+        father:
+          lookup: [["Wie heißt der Vater von {row}?", "{value}."]]
+        born:
+          lookup: [["In welchem Jahr ist {row} geboren?", "{value}."]]
+          least: [["Wer ist am frühesten geboren?", "{row}, {value}."]]
+          most: [["Wer ist am spätesten geboren?", "{row}, {value}."]]
+      choir:
+        city:
+          lookup: [["In welcher Stadt singt der Chor {row}?", "{value:in}."]]
+        members:
+          lookup: [["Wie viele Mitglieder hat der Chor {row}?", "{value}."]]
+          most: [["Welcher Chor ist am größten?", "{row}, {value}."]]
+          sum: [["Wie viele Mitglieder haben alle Chöre zusammen?", "{total}: {steps}."]]
+        since:
+          lookup: [["Seit welchem Jahr gibt es den Chor {row}?", "Seit {value}."]]
+      trips:
+        to:
+          lookup: [["Wohin geht die Fahrt von {row}?", "Nach {value}."]]
+        hours:
+          lookup: [["Wie viele Stunden dauert die Fahrt von {row}?", "{value}."]]
+      plants:
+        height:
+          most: [["Welche Pflanze ist am höchsten?", "{row}, {value}."]]
+          least: [["Welche Pflanze ist am niedrigsten?", "{row}, {value}."]]
+      rooms:
+        lamps:
+          most: [["Welches Zimmer hat die meisten Lampen?", "{row}, {value}."]]
+          sum: [["Wie viele Lampen gibt es in allen Zimmern?", "{total}: {steps}."]]
+        chairs:
+          sum: [["Wie viele Stühle gibt es insgesamt?", "{total}: {steps}."]]
+      shelves:
+        books:
+          lookup: [["Wie viele Bücher stehen auf Brett {row}?", "{value}."]]
+          most: [["Auf welchem Brett stehen die meisten Bücher?", "Brett {row}: {value}."]]
+          sum: [["Wie viele Bücher sind es insgesamt?", "{total}: {steps}."]]
+        cups:
+          lookup: [["Wie viele Tassen stehen auf Brett {row}?", "{value}."]]
+          sum: [["Wie viele Tassen sind es insgesamt?", "{total}: {steps}."]]
+        empty:
+          yes: [["Ist Brett {row} leer?", ""]]

@@ -28,6 +28,7 @@ PROBE_COLUMNS: int = DATA["probe_columns"]
 HELD = DATA["held"]
 NAMES = 10_000            # a person is a number below this, read modulo the language's list
 DAYS = 7
+WORDS = 8                 # the names a column of words has (a choir's) in every language
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,7 +205,7 @@ def _keys(rng: random.Random, col: Column, rows: int) -> list:
     if col.kind == "person":
         return [(rng.choice("mf"), n) for n in rng.sample(range(NAMES), rows)]
     if col.kind == "word" and not col.of:
-        return rng.sample(range(NAMES), rows)
+        return rng.sample(range(WORDS), rows)
     return rng.sample(list(_ids(col)), rows)
 
 
