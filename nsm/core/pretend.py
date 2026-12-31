@@ -206,6 +206,35 @@ def composition_records(lang: Language) -> list[tuple[str, list[str]]]:
             for r in composition()]
 
 
+def more(per: int) -> list[Pretend]:
+    """Geography records past `made`'s, for a run that reads more contrast records
+    of one word (`[data] pretend_per`, training/README.md#more-contrast-records):
+    each fact of a place told with false values up to `per` in all, none of them
+    `made`'s or the composition probe's, so the probe stays unseen. A fact with
+    fewer values left than that gives what it has (a continent: none past `made`'s)."""
+    told = seen()
+    probe = {(r.rel, r.key, r.fake) for r in composition()}
+    out = []
+    for rel in RELS:
+        values = known.values(rel)
+        for key in known.keys(rel):
+            right = known.value(rel, key)
+            free = sorted({v for v in values if v != right} - told[(rel, key)]
+                          - {v for r_, k_, v in probe if (r_, k_) == (rel, key)})
+            rng = random.Random(f"pretend/more/{rel}/{key}")
+            for n, fake in enumerate(rng.sample(free, min(max(0, per - len(told[(rel, key)])), len(free)))):
+                out.append(Pretend(rel, key, fake, rng.randrange(12), rng.randrange(12), rng.randrange(12),
+                                   f"pretend:more:{rel}:{key}:{n}"))
+    return out
+
+
+def more_records(lang: Language, per: int) -> list[str]:
+    """The texts of `more(per)`; none where the grammar has no `pretend`."""
+    if not lang.pretend:
+        return []
+    return ["\n".join(lines(lang, r)) for r in more(per)]
+
+
 def thing(lang: Language, key: str, where: str) -> dict[str, str]:
     """A thing as the text (`where` "text"), a question ("asked") or the
     world's answer ("real", else as the text) names it, with the words

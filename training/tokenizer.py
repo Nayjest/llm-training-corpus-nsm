@@ -43,6 +43,7 @@ then names it (`-de-en-es-fr-pl-uk`). A config names its tokenizer by
 from __future__ import annotations
 
 import argparse
+import itertools
 import re
 
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
@@ -81,11 +82,14 @@ def digits_of(value) -> str:
     raise ValueError(f"digits is true, \"split\" or \"retrained\", not {value!r}")
 
 
-def name_of(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS) -> str:
+def name_of(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS,
+            whole: bool = False) -> str:
     """The folder of a tokenizer; `digits` as a config says it, or "glued"
-    for the plain BPE a split one is made from; `langs` the config's."""
+    for the plain BPE a split one is made from; `langs` the config's; `whole`,
+    one that keeps the decisive words whole (`decisive_words`)."""
     kind = "glued" if digits == "glued" else digits_of(digits)
-    return f"bpe{vocab // 1024}k{langs_tag(langs)}{'' if names else '-nonames'}-d{version}-chat{DIGITS[kind]}"
+    return (f"bpe{vocab // 1024}k{langs_tag(langs)}{'' if names else '-nonames'}{'-whole' if whole else ''}"
+            f"-d{version}-chat{DIGITS[kind]}")
 
 
 def pre_tokenizer(digits: bool = False, byte_level=None):
@@ -105,6 +109,50 @@ def person_names(langs=LANGS) -> re.Pattern:
     return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True))) + r")(?!\w)")
 
 
+# --- the decisive words kept whole (training/README.md#decisive-words-kept-whole) ---
+
+WHOLE_TIMES = 50000          # each decisive word's extra occurrences in what the merges are learnt from
+WHOLE_STORIES = 600          # stories a language whose marks are read, with every one-pass record's
+WORD = re.compile(r"\w[\w'’-]*", re.UNICODE)
+
+
+def deciding_word(answer: str, shortcut: str) -> str | None:
+    """An answer's word at the first character where it parts from its shortcut."""
+    i = next((k for k, (a, b) in enumerate(zip(answer, shortcut)) if a != b), min(len(answer), len(shortcut)))
+    for m in WORD.finditer(answer):
+        if m.end() > i:
+            return m.group(0)
+    return None
+
+
+def decisive_words(langs=LANGS) -> list[str]:
+    """The words the generator's marks point at, in every language: the deciding word
+    of each contrast answer and the values pretend turns, as the records say them.
+    The names are left out: they are thousands, and a vocabulary of 8,192 that kept
+    them all whole would give up most of its other merges."""
+    from nsm.__main__ import build
+    from nsm.release import ONE_PASS
+    found = set()
+    for lang in langs_of(langs):
+        items = build(list(ONE_PASS), lang, 0, 99, 0, marks=True) + build(["stories"], lang, WHOLE_STORIES, 99, 0,
+                                                                          marks=True)
+        for item in items:
+            answers = [line[2:] for line in item.text.split("\n") if line.startswith("< ")]
+            for m in item.marks:
+                if m.role == "free" and not m.family.startswith("name"):
+                    found.update(WORD.findall(m.text))
+                elif m.role == "answer" and m.shortcut and 0 <= m.answer < len(answers):
+                    word = deciding_word(answers[m.answer], m.shortcut)
+                    if word:
+                        found.add(word)
+    return sorted(found)
+
+
+def split_words(tok: Tokenizer, words: list[str]) -> list[str]:
+    """The words a tokenizer gives more than one token, as each stands after a space."""
+    return [w for w in words if len(tok.encode(" " + w, add_special_tokens=False).ids) > 1]
+
+
 def save(tok: Tokenizer, name: str, note: dict) -> str:
     """The tokenizer, its chat template and its note in tokenizers/<name>/."""
     folder = TOKENIZERS / name
@@ -120,8 +168,11 @@ def save(tok: Tokenizer, name: str, note: dict) -> str:
     return name
 
 
-def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = False) -> str:
-    """BPE merges learnt from train; with `digits`, learnt with every digit apart."""
+def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = False,
+          whole: bool = False) -> str:
+    """BPE merges learnt from train; with `digits`, learnt with every digit apart; with
+    `whole`, learnt with each decisive word `WHOLE_TIMES` more times, at the same size,
+    and refused unless each of them is then one token."""
     langs = langs_of(langs)
     data = dataset(langs, ["train"])
     tok = Tokenizer(models.BPE())
@@ -133,10 +184,21 @@ def train(vocab: int = 8192, langs=LANGS, names: bool = True, digits: bool = Fal
     if not names:
         pattern = person_names(langs)
         texts = (pattern.sub("", r) for r in texts)
+    words = decisive_words(langs) if whole else []
+    if words:
+        texts = itertools.chain(texts, (" ".join([""] + [w] * WHOLE_TIMES) for w in words))
     tok.train_from_iterator(texts, trainer)
-    return save(tok, name_of(vocab, data["version"], names, "retrained" if digits else "glued", langs), {
+    left = split_words(tok, words)
+    if left:
+        raise SystemExit(f"{len(left)} decisive words still split, as {left[:10]}: raise WHOLE_TIMES")
+    name = name_of(vocab, data["version"], names, "retrained" if digits else "glued", langs, whole)
+    if words:
+        (TOKENIZERS / name).mkdir(parents=True, exist_ok=True)
+        (TOKENIZERS / name / "whole.txt").write_text("\n".join(words) + "\n", encoding="utf-8")
+    return save(tok, name, {
         "digits": "retrained" if digits else False,
         "trained_on": "train" if names else "train, with every person's name taken out",
+        **({"whole": {"words": len(words), "times": WHOLE_TIMES, "list": "whole.txt"}} if whole else {}),
         "languages": list(langs), "dataset": data})
 
 
@@ -164,26 +226,28 @@ def load(name: str) -> Tokenizer:
     return Tokenizer.from_file(str(folder / "tokenizer.json"))
 
 
-def ensure(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS) -> str:
+def ensure(vocab: int, version: str, names: bool = True, digits="split", langs=LANGS,
+           whole: bool = False) -> str:
     """The tokenizer of this size for this dataset version and these
     languages (`langs_of`), made if missing: digits split unless `digits`
     says "retrained" (or "glued", the plain base, which only `split_digits`
     reads)."""
-    name = name_of(vocab, version, names, digits, langs)
+    name = name_of(vocab, version, names, digits, langs, whole)
     if (TOKENIZERS / name / "meta.json").exists():
         return name
     if digits == "glued":
-        return train(vocab, langs, names=names)
+        return train(vocab, langs, names=names, whole=whole)
     if digits_of(digits) == "split":
-        return split_digits(ensure(vocab, version, names, "glued", langs))
-    return train(vocab, langs, names=names, digits=True)
+        return split_digits(ensure(vocab, version, names, "glued", langs, whole))
+    return train(vocab, langs, names=names, digits=True, whole=whole)
 
 
 def for_data(d: dict, version: str) -> str:
     """The tokenizer a config's `[data]` names, made if missing: learnt from
     its languages (`langs_of`), every digit a token of its own (`digits_of`
     refuses a config that asks otherwise)."""
-    return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")), d.get("languages", LANGS))
+    return ensure(d["vocab"], version, d.get("names", True), digits_of(d.get("digits")), d.get("languages", LANGS),
+                  bool(d.get("whole")))
 
 
 def for_config(cfg: dict, version: str) -> str:

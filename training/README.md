@@ -1076,6 +1076,37 @@ pairs on `seen`.
 **Its cost.** 1,800 records more at each check, and about 5,000 scored once at the
 end: a few seconds on an RTX 3090.
 
+## Decisive words kept whole
+
+`[data] whole = true` gives a run a tokenizer that keeps the decisive words whole, at
+the same vocabulary size (`training/tokenizer.py`: `decisive_words`, `train(whole=True)`).
+Its name carries `-whole`.
+- **The decisive words** are the ones the generator's marks point at
+  (`docs/proposals/generator-targets.md`): each contrast answer's deciding word,
+  where the answer parts from its shortcut, and the values pretend turns. They are
+  read from every one-pass record and 600 stories a language.
+- **How they are kept whole.** The merges are learnt from train with each decisive
+  word `WHOLE_TIMES` more times. A tokenizer that still splits any of them is
+  refused. The list is kept beside the tokenizer, in `whole.txt`.
+- **Names are left out.** The current tokenizer splits almost all of the 51,605
+  name words of the same sample, and a vocabulary of 8,192 cannot hold them whole.
+- **How many are split now.** On the 0.33.0 tokenizer, 378 of the 469 deciding words
+  and 308 of the 383 values are split: 47% and 48% of their occurrences. As one list
+  over the six languages, 398 of the 521 decisive words are split
+  (`experiments/decisive/splitcount.json`).
+
+## More contrast records
+
+`[data] pretend_per = N` adds geography records past the release's pretend ones
+(`nsm.core.pretend.more`): each fact of a place told with `N` false values in all,
+rather than the release's two. They are read as the release's pretend records are, `K`
+times an epoch from a pool.
+- None of the new pairs is one the release states or one the composition probe
+  holds, so the probe stays unseen.
+- A continent has six values, so with the probe's three it gains at most one.
+- At `N = 8`, a capital and a language each get six new pairs: about 600 records a
+  language with pretend's grammar.
+
 ## External books
 
 Every size reads the same six-language book collection by default.

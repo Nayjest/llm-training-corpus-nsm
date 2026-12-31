@@ -50,3 +50,34 @@ class TestComposition(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMore(unittest.TestCase):
+    """pretend.more: geography records past `made`'s that keep the probe unseen."""
+
+    def test_no_new_pair_is_made_s_or_the_probe_s(self):
+        made = {(r.rel, r.key, r.fake) for r in pretend.made()}
+        probe = {(r.rel, r.key, r.fake) for r in pretend.composition()}
+        for r in pretend.more(8):
+            self.assertNotIn((r.rel, r.key, r.fake), made | probe)
+            self.assertNotEqual(r.fake, known.value(r.rel, r.key))
+
+    def test_each_fact_reaches_per_values_where_it_has_them(self):
+        told, extra = pretend.seen(), {}
+        for r in pretend.more(8):
+            extra[(r.rel, r.key)] = extra.get((r.rel, r.key), 0) + 1
+        for rel in ("capital", "language"):
+            for key in known.keys(rel):
+                self.assertEqual(len(told[(rel, key)]) + extra.get((rel, key), 0), 8)
+
+    def test_per_at_made_s_own_only_fills_its_repeats(self):
+        told = pretend.seen()                  # where made drew one value twice, a fact has fewer
+        for r in pretend.more(pretend.PER):
+            self.assertLess(len(told[(r.rel, r.key)]), pretend.PER)
+
+    def test_its_texts_are_new(self):
+        lang = Language.load("uk")
+        trained = {text for _, text in pretend.records(lang)}
+        texts = pretend.more_records(lang, 8)
+        self.assertEqual(len(texts), len(pretend.more(8)))
+        self.assertFalse(trained & set(texts))

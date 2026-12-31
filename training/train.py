@@ -724,6 +724,14 @@ def main() -> None:
             train_all += data.encode(tok, lang, "train", kinds, texts)
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
+    pretend_per = int(d.get("pretend_per") or 0)
+    if pretend_per:
+        # more one-word contrasts (training/README.md#more-contrast-records), read as pretend's are
+        from nsm.core import pretend
+        from nsm.core.realize import Language
+        for lang in langs:
+            texts = pretend.more_records(Language.load(lang), pretend_per)
+            train_all += data.encode(tok, lang, "train", {t.strip("\n"): "pretend" for t in texts}, texts)
     fit = data.fitting(train_all, m["context"])
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
