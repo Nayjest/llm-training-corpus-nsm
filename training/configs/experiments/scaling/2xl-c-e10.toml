@@ -1,0 +1,41 @@
+# The scaling law above L (docs/proposals/scaling.md §5): `l-c-e10` at 2XL, twice XL: about
+# 99M parameters without the embedding (hidden 768, 14 layers, ffn 2.75x), the recipe
+# otherwise the same. Trained on the latest decoder (vg3.1) and datasets 0.36.0 with
+# training/cloud-scaling-2xl-3xl.yml, beside an S run of the same recipe that gives the
+# law its level. At batch 32 it needs about 12 GiB of a 24 GB GPU.
+name = "2xl-c-e10"
+
+[model]
+arch = "value_gated"
+hidden_size = 768
+layers = 14
+heads = 12
+kv_heads = 12             # full multi-head attention
+head_dim = 64
+ffn = 2048                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 10
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps

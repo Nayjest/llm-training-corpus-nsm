@@ -129,6 +129,8 @@ an older decoder the whole words. See
 | [s-c-scale-pool4](experiments/scaling/s-c-scale-pool4.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` on a fresh pool of four times the stories and talks (R3 of round 1). |
 | [s-c-scale-wd3](experiments/scaling/s-c-scale-wd3.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` with weight decay 0.3 (R4 of round 1). |
 | [xl-c-e10](experiments/scaling/xl-c-e10.toml) | XL, 59M without the embedding | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at the ladder's next size: the check of the scaling law above L ([proposal §5](../../docs/proposals/scaling.md)). |
+| [2xl-c-e10](experiments/scaling/2xl-c-e10.toml) | 2XL, 99M without the embedding | [scaling](../../experiments/scaling/README.md) | `xl-c-e10` at twice its size: the law above XL. |
+| [3xl-c-e10](experiments/scaling/3xl-c-e10.toml) | 3XL, 206M without the embedding | [scaling](../../experiments/scaling/README.md) | `2xl-c-e10` at twice its size, about the largest that fits a 24 GB GPU at batch 32. |
 
 ## Archive
 

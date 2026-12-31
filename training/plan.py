@@ -37,10 +37,11 @@ TIMING = common.HERE / "timing" / "results" / "timing.json"
 STATS = common.REPO / "datasets" / "stats.json"
 VOCAB, CONTEXT, HEAD_DIM = 8192, 512, 64
 
-# hidden, layers, ffn: the trained ladder, then two sizes on its pattern (hidden x1.25-1.5,
-# two more layers, ffn about 2.8x hidden), not trained yet
+# hidden, layers, ffn: the trained ladder, then sizes on its pattern (hidden x1.25-1.5, more
+# layers, ffn about 2.8x hidden), each about twice the last, not trained yet
 LADDER = {"2xs": (128, 6, 384), "xs": (192, 6, 576), "s": (256, 8, 768), "m": (384, 8, 1024),
-          "l": (512, 10, 1408), "xl": (640, 12, 1792), "2xl": (768, 14, 2048)}
+          "l": (512, 10, 1408), "xl": (640, 12, 1792), "2xl": (768, 14, 2048),
+          "3xl": (1024, 16, 2816)}
 
 
 def non_embedding(hidden: int, layers: int, ffn: int) -> int:
