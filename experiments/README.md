@@ -49,7 +49,7 @@ approval before it runs.
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
-| #571 | [scaling](scaling/README.md), [docs/proposals/scaling.md](../docs/proposals/scaling.md) | how big, how long and on what data to train the chat models, by a method that a release or decoder can reuse | one law predicts a recipe's answers at any size and budget from one S run of it, within 0.6 points blind; size pays up to about L on a 3090 (F57); a size step beats longer training for the bench (F56) |
+| #571 | [scaling](scaling/README.md), [docs/proposals/scaling.md](../docs/proposals/scaling.md) | how big, how long and on what data to train the chat models, by a method that a release or decoder can reuse | one law predicts a recipe's answers at any size and budget from one S run of it, within 0.6 points blind; size pays up to about L on a 3090 (F57); above L the answers follow the law but the chat bench stops growing at 10 epochs, so the chat model stays at L (F58) |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
 
@@ -891,8 +891,25 @@ are optimiser steps at batch 256.
 
   Tools: `python -m training.law` and `python -m training.plan`. The
   method is in [docs/proposals/scaling.md](../docs/proposals/scaling.md)
-  §1–5. Above 32M nothing is trained: the XL check of §5 tests the law
-  there.
+  §1–5.
+- **F58. Above L the law holds for answers, but the chat bench stops
+  growing at 10 epochs.** XL (60.4M without the embedding) was trained
+  at 10 epochs in the recipe of the 0.36.0 `vg3` models, two seeds,
+  from their code. The prediction was written before the runs (§5 of
+  the proposal):
+  - **Valid answers.** 79.50 against a predicted 80.48: −0.98, within
+    the rule of 1.5.
+  - **Probe answers.** 63.33 against a predicted 63.74.
+  - **Chat bench v7.0.0.** 42.46% against a predicted 44.5%: −2.04,
+    outside the rule of 2. L on the same recipe passes 42.23%, so XL
+    adds 6.5 checks where the law expected 60.
+
+  XL reads 8 tokens a parameter, fewer than any model before it, and
+  trained for 101–107 minutes. The cost was $0.87. The chat model stays
+  at L, and more epochs at L are the surer gain for chat: L passed 932
+  bench checks at 10 epochs and 965 at 20 in round 1. Whether XL needs
+  more epochs or another learning rate to show its size on the bench is
+  open.
 
 ## Rules for every experiment
 
@@ -1061,6 +1078,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    budget from one S run of it, within 0.6 points blind (#571).* The
    method, with the calibration run for each release and decoder and the
    release check: [docs/proposals/scaling.md](../docs/proposals/scaling.md).
-   Next, if the owner approves: the XL check of its §5 on `vg3`, XL at 10
-   epochs on two seeds (about $0.90), against the prediction written
-   there before the runs (80.5 valid answers).
+   The XL check (F58, $0.87): the law holds to 60M for answers, but at
+   10 epochs XL passes no more of the chat bench than L, so the chat
+   model stays at L. Open: whether XL gains on the bench with more
+   epochs or another learning rate.

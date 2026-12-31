@@ -35,9 +35,10 @@ What it changes for the pipeline:
 2. **The main model is too small for the time it trains.** The S recipe
    with skills at 30 epochs takes 148 minutes on a 3090. For the same
    minutes the law gives L at about 11.5 epochs 1.7 points more valid
-   answers and 2.1 more probe answers. For 1 to 2.5 hours of one 3090,
-   L is the best size the evidence covers. XL and 2XL are predicted to
-   add at most half a point more, but no run has checked them.
+   answers and 2.1 more probe answers. For the chat model, L is the
+   size: XL, trained to check the law (§5), adds 1.4 points of valid
+   answers at 10 epochs but nothing on the chat bench (42.46% against
+   L's 42.23%), for 1.5 times the time.
 3. **Repeats cost nothing we can measure, and fresh stories add
    nothing.** The law predicts as well without a repetition penalty as
    with one, up to 40 epochs. A pool of four times the stories at 40
@@ -140,8 +141,9 @@ the miss by less than 0.1 points for any constant from 8 to infinity.
 
 ### 1.4 Where it is not checked
 
-- **Sizes**: N from 4M to 32M without the embedding (XS to L). Models
-  below 4M fall off the law. Above L nothing is trained.
+- **Sizes**: N from 4M to 60M without the embedding (XS to XL). Models
+  below 4M fall off the law. XL, at 10 epochs only, came 1 point below
+  the law's valid answers and 2 below its bench (§5).
 - **Budgets**: D from 138M to 1.8B tokens, at least 7 tokens a
   parameter.
 - **Schedule**: every run decays over its last 20% of steps. A
@@ -263,11 +265,12 @@ and be checked against the release.
 4. **Plan the run** with `training.plan`, then train the size and budget
    it gives. Each finished run refits the law.
 
-## 5. What is not known, and the next check
+## 5. What is not known, and the XL check
 
-- **Above L.** XL (60.9M without the embedding, the ladder's next step:
-  hidden 640, 12 layers, ffn 1,792) has not been trained. The plan
-  depends on the law holding there. The check:
+- **Above L.** XL is the ladder's next step: hidden 640, 12 layers, ffn
+  1,792, 60.4M parameters without the embedding as `vg3` counts them.
+  The plan depends on the law holding there. The check, run on
+  2026-12-31:
   - **Runs.** XL at 10 epochs, two seeds, with the bench, in the recipe
     of the 0.36.0 models (`vg3`), whose S, M and L runs already
     calibrate it.
@@ -287,9 +290,34 @@ and be checked against the release.
     within 2 points of 44.5% (its size steps miss by 1.7 blind).
   - **Price.** About $0.90 (two machines for about two hours and ten
     minutes), plus an XL config.
+  - **Result** (launch `2026-12-31_203258`, $0.87, from a checkout of
+    the 0.36.0 models' code, 53c4327b, so that only the size differs):
+
+    | XL at 10 epochs | seed 0 | seed 1 | mean | predicted | miss | rule |
+    |---|---:|---:|---:|---:|---:|---|
+    | valid answers | 80.21 | 78.78 | 79.50 | 80.48 | −0.98 | within 1.5: held |
+    | probe answers | 63.98 | 62.67 | 63.33 | 63.74 | −0.41 | |
+    | bench v7.0.0 | 43.05% | 41.87% | 42.46% | 44.5% | −2.04 | within 2: missed |
+    | minutes training | 101 | 107 | | 119 | | |
+
+    L on the same recipe has 78.08 valid, 62.38 probe and 42.23% of the
+    bench (one seed). The law holds for valid and probe to 60M, a point
+    below its prediction for valid. On the chat bench the size gain
+    stops at L at 10 epochs: XL passes 6.5 checks more than L, where
+    the law expected 60. XL reads 8 tokens a parameter here, fewer than
+    any model before it, so it may need more epochs to show its size on
+    the bench. That is not known.
+  - **What follows.** The chat model stays at L. For 1 to 2 hours of a
+    3090 the plan's valid column prefers XL at about 10 epochs (80.4
+    against 80.0 for L at 17). But for chat, more epochs at L are the
+    surer gain: L went from 932 to 965 bench checks (v6.0.0) between 10
+    and 20 epochs in round 1, while XL at 10 matched L at 10. Until the
+    bench law knows XL, a plan for the chat model reads its bench column
+    with this in mind.
 - **The learning rate per size.** It is 1e-3 at every size. Porian et
-  al. (2024) warn that an untuned rate bends a size curve. If XL falls
-  below the prediction, its rate is the first suspect.
+  al. (2024) warn that an untuned rate bends a size curve. XL fell
+  below the prediction on the bench, so its rate is the first suspect.
+  An XL at 20 epochs, or at a lower rate, would tell the two apart.
 - **The bench's epochs.** Only round 1 varies them. A second recipe at
   two budgets with the bench (S at 10 and 20 epochs, about $0.30) would
   check the epoch exponent of §1.5.
