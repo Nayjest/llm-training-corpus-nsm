@@ -31,6 +31,7 @@ VOCAB = 8192
 
 
 def measure(cfg: dict, batch: int, warm: int, steps: int, seed: int = 0) -> dict:
+    torch._dynamo.reset()                 # each model compiles afresh: nine in one process pass the recompile limit
     device = torch.device("cuda")
     torch.backends.cuda.matmul.allow_tf32 = True
     model = build(cfg, VOCAB, 0, seed).to(device)
