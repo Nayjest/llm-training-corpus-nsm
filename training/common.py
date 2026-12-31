@@ -125,6 +125,65 @@ def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dic
     return books
 
 
+# The configs. A config's `name` is its file's stem, unique over all the folders: a run id
+# names the config by it (training/configs/README.md). Until 2026-12-31 every name began
+# with `qwen3-`; renamed.tsv maps each old name to the file that holds the config now.
+CONFIGS = HERE / "configs"
+RENAMED = CONFIGS / "renamed.tsv"
+
+
+@cache
+def renamed() -> dict[str, str]:
+    """Old config name -> the file under training/configs/ that holds the config now."""
+    rows = [line.split("\t") for line in RENAMED.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")]
+    return {old: new for old, new in rows[1:]}
+
+
+def config_files() -> list[Path]:
+    """Every config: the recipes in training/configs/, and its experiments/ and archive/."""
+    return sorted(CONFIGS.rglob("*.toml"))
+
+
+def config_path(config: str | Path) -> Path:
+    """The file of a config: `config` itself when it exists, else the config of its name
+    (`s-c`, `s-c.toml`, or a path that ends in one) under training/configs/, an old name
+    (`qwen3-s-c`) through renamed.tsv. A launch file, script or command that names a config
+    by its old path still finds it. A name that no config has comes back as it was given."""
+    path = Path(config)
+    if path.exists():
+        return path
+    if not path.is_absolute() and (REPO / path).exists():
+        return REPO / path
+    name = path.name.removesuffix(".toml")
+    found = [CONFIGS / renamed()[name]] if name in renamed() else \
+        [p for p in config_files() if p.stem == name]
+    if len(found) != 1 or not found[0].exists():
+        return path
+    try:
+        return found[0].relative_to(Path.cwd())
+    except ValueError:
+        return found[0]
+
+
+def config_names(name: str) -> list[str]:
+    """A config's names, the present one first: ["s-c", "qwen3-s-c"] for `s-c` or for
+    `qwen3-s-c`. Its runs have one of them at the head of their names."""
+    now = Path(renamed()[name]).stem if name in renamed() else name
+    return [now, *(old for old, new in renamed().items() if Path(new).stem == now and old != now)]
+
+
+def run_names(run: str, config: str | Path) -> list[str]:
+    """The names a run of `config` (a name or a path) may have: `run`, and the same with
+    each other name of its config in front, as a run begun before a rename is called
+    (`qwen3-s-c-families-vg2` for `s-c-families-vg2`)."""
+    names = config_names(Path(config).name.removesuffix(".toml"))
+    head = next((n for n in sorted(names, key=len, reverse=True) if run == n or run.startswith(n + "-")), None)
+    if head is None:
+        return [run]
+    return [run, *(n + run[len(head):] for n in names if n != head)]
+
+
 # Each decoder has a version. It goes up whenever a change to the code makes old checkpoints
 # mean something else: other weights, or another forward pass of the same weights. (The
 # layout, `model.backend`, is apart from it: packed and native hold the same weights.) A new

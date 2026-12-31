@@ -78,6 +78,7 @@
   things: {X: clothes}
   start: [[frost], [wants_walk, A], [at, X, A]]
   opening:
+    - {pred: home_with, args: {experiencer: P, other: A}, either: true, maybe: true}
     - {pred: be_winter, args: {}}
     - {pred: frost_outside, args: {}, fact: frost}
     - {pred: want_walk, args: {agent: A}, fact: wants_walk}

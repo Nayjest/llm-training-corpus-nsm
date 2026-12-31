@@ -80,6 +80,14 @@ class EventForms(unittest.TestCase):
             self.assertEqual(a.family.id, b.family.id)
             self.assertEqual([c.turns for c in a.cases], [c.turns for c in b.cases])
 
+    def test_checkpoints_without_padding_use_the_original_form(self):
+        self.assertEqual(contrast.wording_version({"contrast_wording": None}), 1)
+        for missing in (None, (), []):
+            self.assertEqual(contrast.dependency_forms({"dependency_forms": missing}), ("base",))
+        default = stream("en", "dependency", 0, forms=("base",))
+        for batch in islice(stream("en", "dependency", 0, forms=()), 3):
+            self.assertEqual(batch.cases, next(default).cases)
+
 
 if __name__ == "__main__":
     unittest.main()

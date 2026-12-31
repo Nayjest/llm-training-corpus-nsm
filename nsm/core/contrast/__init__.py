@@ -234,6 +234,8 @@ def stream(code, domain, seed, split="train", *, forms=None, wording=equivalent.
     if forms is None:
         from . import dependency
         forms = dependency.schedule(split) if domain == "dependency" else ("base",)
+    if not forms:
+        forms = ("base",)
     for i, family in enumerate(families(domain, seed, split)):
         yield render(code, family, seed, form=forms[i % len(forms)],
                      reading=equivalent.reading(domain, i, wording))

@@ -51,11 +51,14 @@ def rotation(cfg, seed, tok, stats):
 def dependency_forms(state=None):
     """Redraw the exact event forms even on a first-epoch resume."""
     from nsm.core.contrast import dependency
-    return dependency.FORMS if state is None else tuple(state.get("dependency_forms", ("base",)))
+    return dependency.FORMS if state is None else tuple(state.get("dependency_forms") or ("base",))
 
 
 def wording_version(state=None):
-    return equivalent.VERSION if state is None else state.get("contrast_wording", 1)
+    if state is None:
+        return equivalent.VERSION
+    version = state.get("contrast_wording")
+    return 1 if version is None else version
 
 
 def options(chat, languages, smoke=False):
@@ -358,12 +361,12 @@ def main():
     from training import tokenizer
 
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--config", type=Path, default=Path("training/configs/qwen3-l-families.toml"))
+    parser.add_argument("--config", type=Path, default=Path("training/configs/experiments/contrast/l-families.toml"))
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--chats", type=Path, help="write the exact contrast records in packing order")
     args = parser.parse_args()
-    cfg = tomllib.loads(args.config.read_text("utf-8"))
+    cfg = tomllib.loads(common.config_path(args.config).read_text("utf-8"))
     chat = cfg["chat"]
     languages = cfg["data"]["languages"]
     recipe = options(chat, languages)

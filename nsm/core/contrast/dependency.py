@@ -100,6 +100,9 @@ def story(view, trace, *, variant="base"):
     key = play(view, variant)
     if variant in EVENTS:
         event = view.say(EVENTS[variant][int(not before)], a, b)
+        if elision := words(view.code).get("move_elision"):
+            _, short, printed = elision
+            event = event.replace(short, printed)
     elif key == "play_times":
         # A held-out realization of the same event, without a comparative.
         values = (s, t) if view.reading else view.rng("new times").sample(range(18*60, 22*60), 2)
@@ -227,9 +230,9 @@ def solve(code, story, question):
         rank = int(kind in last)
     if old["s"] == old["t"]:
         raise ValueError("simultaneous moves")
-    # Restore the French elision before a vowel-initial name for template matching.
-    if code == "fr":
-        event = event.replace("qu'", "que ").replace("qu’", "que ")
+    if elision := words(code).get("move_elision"):
+        full, short, printed = elision
+        event = event.replace(short, full).replace(printed, full)
     keys = (*PLAYS, "play_times", *(key for pair in EVENTS.values() for key in pair))
     key, new, _ = parse(code, keys, spelling(code, event), True)
     if new["a"] == new["b"]:
