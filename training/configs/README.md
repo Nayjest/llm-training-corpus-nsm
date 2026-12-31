@@ -81,6 +81,13 @@ line to `renamed.tsv` for the old name. Never remove a line from it.
 5. Run `python -m unittest training.test_configs training.test_book_defaults`
    and `python -m training.check_digits`.
 
+Training is not bit-reproducible by default. Arms that will be compared
+seed by seed, or a control that later arms will reuse, can set
+`[train] deterministic = true`: a repeat of the config and seed then gives the
+same weights, at about 1.1× the step time, on the same GPU model, image and
+packages. It is off in every recipe but `s-c-fast-x3-det`. See
+[deterministic runs](../README.md#deterministic-runs) for when to use it and its limits.
+
 ## Recipes
 
 | config | size | what it is for |
@@ -99,6 +106,7 @@ line to `renamed.tsv` for the old name. Never remove a line from it.
 | [l-c-e10](l-c-e10.toml) | L, 36M | `m-c-e10` one size up: the base of the chat studies at L, from [one size up](../README.md#one-size-up) (F33) on. |
 | [s-c-fast](s-c-fast.toml) | S, 8.9M | The chat model in about 20 minutes on one RTX 3090: `s-c`'s layouts, skills and chat phase, with the text read once from a fresh pool. A small model to test ideas on. |
 | [s-c-fast-x3](s-c-fast-x3.toml) | S, 8.9M | `s-c-fast` at three times its steps, about an hour: where the abilities flatten against training time (F35). |
+| [s-c-fast-x3-det](s-c-fast-x3-det.toml) | S, 8.9M | `s-c-fast-x3` with deterministic kernels: a repeat of a seed gives the same weights, at about 1.1× the step time. It is for arms paired on seeds and for a control that later arms reuse ([deterministic runs](../README.md#deterministic-runs)). |
 | [s-books](s-books.toml) | S, 8.9M | The ten-epoch chat recipe with the [external books](../README.md#external-books). |
 | [m-books](m-books.toml) | M, 17.3M | `s-books` at M. |
 
