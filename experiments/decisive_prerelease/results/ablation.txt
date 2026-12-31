@@ -1,0 +1,11 @@
+release: bench 938 of 2098, valid 53.56, probe 48.90, belief 52, chat 81, yaml 23
+all three: bench 906 of 2098, valid 49.73, probe 45.52, belief 60, chat 71, yaml 16
+dw alone: bench 918, valid 52.81, probe 48.88; tokenizer bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits
+   vs release L: bench -20 (±61: no detectable change); valid -0.75 pp (±1.42: no detectable change); probe -0.02 pp (±0.68: no detectable change); belief -3 of 112 (±15); chat -5 of 120 (±15); yaml -2 of 60 (±11)
+   vs all three: bench +12 (±61: no detectable change); valid +3.08 pp (±1.42: better); probe +3.36 pp (±0.68: better); belief -11 of 112 (±15); chat +5 of 120 (±15); yaml +5 of 60 (±10)
+whole alone: bench 975, valid 52.24, probe 49.02; tokenizer bpe8k-de-en-es-fr-pl-uk-whole-d0.35.0-chat-digits
+   vs release L: bench +37 (±61: no detectable change); valid -1.32 pp (±1.42: no detectable change); probe +0.13 pp (±0.68: no detectable change); belief -2 of 112 (±15); chat -3 of 120 (±15); yaml +0 of 60 (±11)
+   vs all three: bench +69 (±61: better); valid +2.51 pp (±1.42: better); probe +3.50 pp (±0.68: better); belief -10 of 112 (±15); chat +7 of 120 (±15); yaml +7 of 60 (±10)
+more alone: bench 957, valid 52.57, probe 47.80; tokenizer bpe8k-de-en-es-fr-pl-uk-d0.35.0-chat-digits
+   vs release L: bench +19 (±61: no detectable change); valid -0.98 pp (±1.42: no detectable change); probe -1.09 pp (±0.68: worse); belief +2 of 112 (±15); chat -4 of 120 (±15); yaml +0 of 60 (±11)
+   vs all three: bench +51 (±61: no detectable change); valid +2.85 pp (±1.42: better); probe +2.28 pp (±0.68: better); belief -6 of 112 (±15); chat +6 of 120 (±15); yaml +7 of 60 (±10)

@@ -184,6 +184,39 @@ bounds: bench ±61, valid ±1.42 pp, probe ±0.68 pp, and the binomial bound for
   its binomial bound. If none passes, the largest gain is reported as that, not as a
   finding.
 
+### Result of the ablation
+
+Launch `2026-12-31_162409`, run by the guide session from `aeff94d5` on three RTX 3090s,
+for about $0.91. The three runs were benched with `training.bench --chat` on one GPU. The
+output of `ablation.py` is in [results/ablation.txt](results/ablation.txt).
+
+Each run against the release's L (bench 938, valid 53.56, probe 48.90):
+
+| L with | bench (±61) | valid (±1.42 pp) | probe (±0.68 pp) | belief of 112 (±15) |
+|---|---|---|---|---|
+| DW alone | 918 (−20) | 52.81 (−0.75) | 48.88 (−0.02) | −3 |
+| TOK alone | 975 (+37) | 52.24 (−1.32) | 49.02 (+0.13) | −2 |
+| MORE alone | 957 (+19) | 52.57 (−0.98) | 47.80 (**−1.09**) | +2 |
+| all three | 906 (−32) | 49.73 (**−3.83**) | 45.52 (**−3.38**) | +8 |
+
+**By the rule:**
+- **No single change costs L its valid and probe.** No run falls past both bounds. MORE
+  alone falls past the probe's bound only. By the rule, the cost comes only with the
+  changes together, or is the seed's.
+  - Each change alone loses 0.75–1.32 pp of valid, inside the bound. The three losses add
+    up to 3.05 pp, near the all-three's 3.83. That fits three small costs that add up, but
+    one seed cannot tell this from noise.
+  - Each single-change run beats the all-three on valid and probe, past both bounds.
+- **No change carries belief.** None passes its bound. The largest gain is MORE's, +2 of
+  112; the three together gained +8.
+- **The bench:** no change is detectable against the release. TOK alone scored the most of
+  the five L runs, 975, and beat the all-three past the bound (+69); against the release
+  it is +37, inside the bound. Chat and yaml moved by 0 to −5, inside their bounds.
+
+**What each change costs in steps:** DW none (33,411, the release's), TOK 1.7% (33,970: the
+whole-word tokenizer cuts the same text into more tokens), MORE 0.3% (33,502). Training took 3,788, 3,991
+and 3,768 seconds against the release's 3,833, on different hosts.
+
 ## Running it
 
 The owner launches it. The smoke goes first.
