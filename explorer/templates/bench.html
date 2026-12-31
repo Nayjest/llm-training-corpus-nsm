@@ -38,7 +38,11 @@
     {% for item in case.ask or [case] %}
     <details>
       <summary>{{ item.q or ("Reply to the last turn" if case.text.rstrip().endswith("\n<") else "Continue the text") }} · Show scoring phrases</summary>
-      <div class="ok">Accepted phrases · {{ item.expect|join(" / ") }}</div>
+      {% if item.block %}
+      <div class="ok">Expected block · {{ item.block.format }}{% for key, value in item.block|dictsort if key not in ("text", "format") %}
+        · {{ key }}: {{ value|join(", ") if value is iterable and value is not string else value }}{% endfor %}</div>
+      <pre class="text" lang="{{ lang }}">{{ item.block.text }}</pre>
+      {% else %}<div class="ok">Accepted phrases · {{ item.expect|join(" / ") }}</div>{% endif %}
       {% if item.reject %}<div class="bad">Rejected if matched first · {{ item.reject|join(" / ") }}</div>{% endif %}
     </details>
     {% endfor %}

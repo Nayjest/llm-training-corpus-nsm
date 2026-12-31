@@ -163,6 +163,37 @@ class Spatial(unittest.TestCase):
         self.assertEqual(list(self.asked("tidy_rule")), [])
 
 
+
+class Structured(unittest.TestCase):
+    """The three rules of the structured records, on records built here."""
+
+    @classmethod
+    def setUpClass(cls):
+        from nsm.core import structured as records
+        cls.texts = [t for _, t in records.records(Language.load("uk"))]
+
+    @staticmethod
+    def rows(texts):
+        return [{"type": "structured", "split": "train", "text": t} for t in texts]
+
+    def test_the_records_keep_the_rules(self):
+        from nsm.guess import structured
+        lines, failed = structured("uk", self.rows(self.texts))
+        self.assertEqual(failed, 0, lines)
+
+    def test_yes_too_often_fails(self):
+        from nsm.guess import structured
+        yes = [t for t in self.texts if "\n< Так." in t and "\n< Ні" not in t]
+        lines, failed = structured("uk", self.rows(yes))
+        self.assertTrue(any("yes-no" in line and "not between" in line for line in lines), lines)
+
+    def test_one_value_looked_up_too_often_fails(self):
+        from nsm.guess import structured
+        one = next(t for t in self.texts if "\n> Скільки років " in t)
+        lines, failed = structured("uk", self.rows([one] * LEAST))
+        self.assertTrue(any("lookups of" in line for line in lines), lines)
+
+
 if __name__ == "__main__":
     unittest.main()
 

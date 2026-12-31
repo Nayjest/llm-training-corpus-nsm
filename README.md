@@ -181,6 +181,7 @@ python -m nsm --lang uk --types vocabulary --print 4
 python -m nsm --lang uk --types instruct --print 4
 python -m nsm --lang uk --types access --each 8 --print
 python -m nsm --lang uk --types transfer --each 6 --print
+python -m nsm --lang uk --types structured --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -215,11 +216,11 @@ python -m unittest explorer.test_coverage     # check the guide against the repo
 | Concept map | Start at `/dependencies?item=country`. Trace definitions, frames and optional prime mentions in either direction. Fold levels or open a card. |
 | Scenario workshop | Edit a standalone scenario at `/learn`, check it in a temporary pack and inspect a generated scene. Drafts appear in the local URL. Download the YAML to keep it. |
 | Model answers | At `/answers`, compare saved answers to the same question or continuations of the same prompt. Filter by task, changed text or changed score. Benchmark pairs with different known contexts are excluded. Unverified contexts are flagged. Different benchmark versions can be compared by answer text only. |
-| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word or text. Expand a record to see the messages returned by `nsm.chat`. |
+| Datasets | Filter `datasets/<lang>/records.yaml` by type, split, word, tag (when records carry `tags`) or text. Record text keeps its lines: a wide line scrolls instead of wrapping. Expand a record to see the messages returned by `nsm.chat`, with tables, boards and code in a monospace block. |
 | Books | Search `/books` by author, title or ID. Select a language and collection, compare editions, and read a verified excerpt or a held-out question. The vocabulary index at `/vocabulary` connects exercises to concepts. |
-| Bench | Browse the current benchmark version, case and check counts, filter by language and skill, reveal scoring phrases and find related records. |
+| Bench | Browse the current benchmark version, case and check counts, filter by language and skill, reveal scoring phrases (or the expected block of a `block` item) and find related records. |
 | Training | Compare validation and probe accuracy from completed `training/runs/*/run.json` files by configuration and dataset release. |
-| Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
+| Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions. `/generate/records` draws any other record type of `kinds.RECORDS` in each language side by side, with `nsm.validate`'s verdict on request |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
 | Grammar | every predicate template, question and answer, one row per predicate, one column per language |
 | Concepts | Browse primes and cards by level and area in any corpus language. Open a card for its definition, deeper explanations, frames, dependencies and examples. |
@@ -279,6 +280,8 @@ llm-training-corpus-nsm/
 │   ├── diff.py              what a change does to a fixed sample of the output
 │   ├── audit.py             does every language have all the forms it needs
 │   ├── validate.py          rules against meaningless text; a checker per record type
+│   ├── structured_read.py   the readers of the structured records' formats, apart from the writers
+│   ├── structured_check.py  the structured records read back and answered again from the text
 │   ├── guess.py             questions a reader could answer without the text
 │   ├── coverage.py          what the data covers: packs, objects, NSM primes
 │   ├── capacity.py          how many unique stories so many draws give
@@ -286,7 +289,7 @@ llm-training-corpus-nsm/
 │   ├── test_release.py      release tables stable under any hash seed
 │   ├── test_version.py      the version steps; the committed datasets are their version's bytes
 │   ├── test_edges.py        no record starts or ends with a space or a line break
-│   ├── test_*.py            35 more: record types, packs, forms, the guess
+│   ├── test_*.py            36 more: record types, packs, forms, the guess
 │   ├── concepts/            CONCEPT CARDS — levels and areas of every meaning
 │   │   ├── __init__.py      cards, levels, areas; the concepts each record says (its layer)
 │   │   ├── __main__.py      python -m nsm.concepts --audit --draw
@@ -339,6 +342,7 @@ llm-training-corpus-nsm/
 │   │   ├── vocabulary.py    a book sense in a sentence of its facts, asked about
 │   │   ├── instruct.py      a list or a text edited turn by turn as the user asks
 │   │   ├── access/          independent questions across the knowledge sources and a coverage audit
+│   │   ├── structured/      tables and files of data: schemas.yaml, the world, the writers, the tasks
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -450,6 +454,7 @@ block that opens on its `< ` line and runs to its closing fence
 | [`application`](docs/records.md#applications) | en, es, pl, uk, de, fr | Choose or quote a passage that illustrates a concept from the [book vocabulary](docs/book-vocabulary.md). | the role of each passage |
 | [`vocabulary`](docs/records.md#vocabulary) | en, es, pl, uk, de, fr | `Сокири роблять з металу.` / `> З чого роблять сокири?` / `< З металу.` — a fact of a [book sense](docs/book-vocabulary.md#the-book-senses) in a plain sentence, asked about in another form of the word; a word the language says for another | the book senses' network |
 | [`transfer`](docs/records.md#transfer) | en, es, pl, uk, de, fr | the same note read on two days (`«Повернуся завтра» … написано в понеділок` → `< У вівторок.`), the seasons of the two halves of the Earth, `Округ : країна = кора : ?` among three options (capitals, kinds, materials, parts, where an animal lives), a property carried over only through what decides it (`< З цього не скажеш: розмір не вирішує, плаває річ чи тоне.`), and what a few things from a basket say of the next and of all | the world's days, seasons, capitals, kinds and materials, and what the text says decides; `nsm.validate` answers again from the text |
+| [`structured`](docs/records.md#structured) | en, es, pl, uk, de, fr | a table, a list or a file of data in one of twelve formats (Markdown tables, lists and headings, CSV, TSV, JSON, YAML, `key: value`, aligned text, HTML) and two to four questions of it: a cell, a count, the rows that meet a condition, a sum, the most or the least, a yes-no (`> Скільки років Марті?` / `< 27.`) | rows of facts the corpus already says: names, cities, things, colours, days; `nsm.validate` parses the text with readers of its own and answers again |
 | [`access`](docs/records.md#access) | en, es, pl, uk, de, fr | `> Скільки рук зазвичай у трьох людей?` / `< 6.` and stand-alone questions, examples, lists and checks | [the inventory and coverage audit](docs/access.md) |
 | `meaning` | en, es, pl, uk, de, fr | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` in each of three wordings, `> Що таке хліб?` and `> Хто такий лікар?` for a thing or a person, and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
@@ -524,7 +529,7 @@ python -m nsm.guess                           # questions a reader could answer 
 python -m nsm.capacity                        # how many unique stories so many draws give
 ```
 
-Sixteen of the 27 record types, and some packs, have unit tests of their own
+Seventeen of the 28 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
 
 On GitHub, a pull request runs `nsm.ci`, and `nsm.diff` against its base

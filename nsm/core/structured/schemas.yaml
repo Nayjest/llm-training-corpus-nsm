@@ -22,12 +22,20 @@
 #            or an hour, which no one adds up
 #   index    the row's number, 1, 2, 3…
 #   yesno    yes or no; with `zero`, yes when those columns are 0
+#   pair     two words of `values.<words>` in one value, a comma between
+#            them: CSV quotes it
+# `says` names the concept card a column's name says where its
+# identifier is no card's (`colour` says `color`): a record's level
+# counts it, with the cards of the values it holds.
 # `key` names the column that names a row: a row is asked of by it, and
 # no two rows share it. No two people of a table share a name, nor any
 # form of one.
 - structured: worlds
   # characters a record may have: under 480 tokens (§6)
   cap: 640
+  # a record with HTML: the tokenizer spells every tag, so it holds fewer
+  # characters (training.test_structured_tokens)
+  cap_dense: 560
   # rows of a table in train and valid
   rows: [1, 6]
   # columns drawn, the key among them
@@ -44,10 +52,11 @@
       columns:
         - {column: name, kind: person}
         - {column: age, kind: number, from: 18, to: 80}
-        - {column: city, kind: city}
+        - {column: city, kind: city, says: town}
         - {column: work, kind: word, of: [doctor, teacher, driver, cook, builder, seller], agrees: name}
         - {column: pet, kind: word, of: [cat, dog, fish, bird], words: animal}
-        - {column: children, kind: number, from: 0, to: 4}
+        - {column: children, kind: number, from: 0, to: 4, says: child}
+        - {column: speaks, kind: pair, of: [ukrainian, polish, english, german, french, spanish], words: speaks, says: language}
     - schema: pets
       key: name
       columns:
@@ -58,7 +67,7 @@
     - schema: shopping
       key: item
       columns:
-        - {column: item, kind: object, of: [apple, pear, plum, cucumber, carrot, egg, candy, bread, milk, juice, jam, pie, meat]}
+        - {column: item, kind: object, of: [apple, pear, plum, cucumber, carrot, egg, candy, bread, milk, juice, jam, pie, meat], says: thing}
         - {column: price, kind: number, from: 5, to: 150}
         - {column: count, kind: number, from: 1, to: 9}
         - {column: shop, kind: shop}
@@ -66,7 +75,7 @@
       key: thing
       columns:
         - {column: thing, kind: object, of: [ball, book, key, pencil, cup, flower, doll, phone, umbrella, hat, jacket, sweater, bag, basket, backpack, box]}
-        - {column: colour, kind: colour, of: [red, green, blue, yellow, white, black], agrees: thing}
+        - {column: colour, kind: colour, of: [red, green, blue, yellow, white, black], agrees: thing, says: color}
         - {column: where, kind: word, of: [on_table, under_table, on_shelf, on_chair, under_chair, on_bed, under_bed, in_box, in_bag, in_basket]}
         - {column: owner, kind: person}
     - schema: week
@@ -79,53 +88,64 @@
     - schema: scores
       key: player
       columns:
-        - {column: player, kind: person}
-        - {column: games, kind: number, from: 1, to: 12}
-        - {column: points, kind: number, from: 0, to: 30}
-        - {column: won, kind: yesno}
+        - {column: player, kind: person, says: game}
+        - {column: games, kind: number, from: 1, to: 12, says: game}
+        - {column: points, kind: number, from: 0, to: 30, says: point}
+        - {column: won, kind: yesno, says: win}
     - schema: family
       key: name
       columns:
         - {column: name, kind: person}
         - {column: mother, kind: person, gender: f}
         - {column: father, kind: person, gender: m}
-        - {column: born, kind: number, from: 1950, to: 2020, sum: false}
+        - {column: born, kind: number, from: 1950, to: 2020, sum: false, says: birth}
     - schema: choir
       key: name
       columns:
         - {column: name, kind: word, words: choir}
-        - {column: city, kind: city}
-        - {column: members, kind: number, from: 8, to: 60}
-        - {column: since, kind: number, from: 1950, to: 2020, sum: false}
-        - {column: singers, kind: people}
+        - {column: city, kind: city, says: town}
+        - {column: members, kind: number, from: 8, to: 60, says: member}
+        - {column: since, kind: number, from: 1950, to: 2020, sum: false, says: year}
+        - {column: singers, kind: people, says: sing}
     - schema: trips
       key: from
       columns:
         - {column: from, kind: city}
         - {column: to, kind: city}
-        - {column: hours, kind: number, from: 1, to: 20}
+        - {column: hours, kind: number, from: 1, to: 20, says: hour}
         - {column: by, kind: word, of: [train, bus, car, plane]}
     - schema: plants
       key: plant
       columns:
         - {column: plant, kind: word, of: [rose, tulip, cactus, fern, mint, palm, ivy]}
         - {column: height, kind: number, from: 5, to: 150}
-        - {column: watered, kind: yesno}
+        - {column: watered, kind: yesno, says: water}
         - {column: where, kind: word, of: [on_table, on_shelf, on_chair, under_table]}
     - schema: rooms
       key: room
       columns:
         - {column: room, kind: word, of: [kitchen, bedroom, bathroom, hall, study, nursery]}
-        - {column: lamps, kind: number, from: 1, to: 6}
-        - {column: chairs, kind: number, from: 0, to: 8}
+        - {column: lamps, kind: number, from: 1, to: 6, says: lamp}
+        - {column: chairs, kind: number, from: 0, to: 8, says: chair}
         - {column: window, kind: yesno}
     - schema: shelves
       key: shelf
       columns:
         - {column: shelf, kind: index}
-        - {column: books, kind: number, from: 0, to: 20}
-        - {column: cups, kind: number, from: 0, to: 10}
+        - {column: books, kind: number, from: 0, to: 20, says: book}
+        - {column: cups, kind: number, from: 0, to: 10, says: cup}
         - {column: empty, kind: yesno, zero: [books, cups]}
+  # Other English names a column may get in a `transform` rename, where
+  # the data names its columns by their identifiers
+  aliases:
+    city: [town]
+    owner: [keeper]
+    price: [cost]
+    count: [amount]
+    where: [place]
+    points: [score]
+    age: [years]
+    lamps: [lights]
   # The twelve formats (§2.3), in order. `holds`: the shapes a format
   # can write — rows (a table), one (a single record), lists (a value
   # that is a list); `styles` the ways it is written, the first its

@@ -6,6 +6,13 @@ apart and its values in range, and each format's text, read back with
 the standard library alone, gives the rows it was written from, with
 no empty line, no space at a line's end and no line that starts like
 a turn.
+
+The `read` records: each is read back by `nsm.structured_check` from its
+text alone and every answer found again; an answer broken on purpose is
+caught; and a reader who sees only the questions gains nothing (§5): a
+yes-no is yes about half the time, a filter's rows are not the first row
+more often than chance, a looked-up cell is not one value in most
+records of its column.
 """
 
 from __future__ import annotations
@@ -18,9 +25,12 @@ import re
 import unittest
 from html.parser import HTMLParser
 
+from itertools import islice
+
+from nsm import structured_check
 from nsm.core import structured, yamlio
 from nsm.core.realize import Language
-from nsm.core.structured import world, write
+from nsm.core.structured import read, world, write
 
 CODES = ("uk", "en", "de", "fr", "es", "pl")
 DRAWS = 10
@@ -123,7 +133,8 @@ class Worlds(unittest.TestCase):
                     if col.kind == "number":
                         self.assertTrue(col.lo <= r[i] <= col.hi, (t, cid))
                     if col.of:
-                        self.assertIn(r[i], col.of)
+                        parts = r[i] if col.kind == "pair" else (r[i],)
+                        self.assertLessEqual(set(parts), set(col.of))
 
     def test_an_empty_shelf_holds_nothing(self):
         for t in tables():
@@ -243,6 +254,342 @@ class Writers(unittest.TestCase):
         lang = Language.load("uk")
         longest = max(len(text) for _, fmt, _, _, text in written(lang) if fmt in ("md_table", "csv"))
         self.assertLess(longest, world.CAP)
+
+
+SAMPLE = 150            # read records a language the checker reads in these tests
+
+
+def sample(code: str) -> list[tuple]:
+    return list(islice(structured.iter_records(Language.load(code)), SAMPLE))
+
+
+class Reads(unittest.TestCase):
+    def test_every_record_reads_back(self):
+        for code in CODES:
+            lang = Language.load(code)
+            for _, text in sample(code):
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_check.problems(lang, text), [])
+
+    def test_a_broken_answer_is_caught(self):
+        lang = Language.load("uk")
+        broken = 0
+        for _, text in sample("uk")[:60]:
+            lines = text.split("\n")
+            last = max(i for i, line in enumerate(lines) if line.startswith("< "))
+            for wrong in ("< Ні.", "< Так.", "< 7.", "< Три.", "< Тарас, 41."):
+                if lines[last] != wrong:
+                    lines[last] = wrong
+                    break
+            self.assertTrue(structured_check.problems(lang, "\n".join(lines)), text)
+            broken += 1
+        self.assertEqual(broken, 60)
+
+    def test_a_swapped_row_is_caught(self):
+        lang = Language.load("en")
+        for r, text in sample("en")[:80]:
+            if r.fmt != "csv" or len(r.table.rows) < 3 or r.fence or r.before:
+                continue
+            lines = text.split("\n")
+            start = 1 if not lines[0].count(",") else 0
+            first, second = start + 1, start + 2
+            lines[first], lines[second] = lines[second], lines[first]
+            changed = "\n".join(lines)
+            if structured_check.problems(lang, changed):
+                return
+        self.fail("no swapped row was caught")
+
+    def test_the_cap_and_the_tags(self):
+        for r, text in sample("uk"):
+            self.assertLessEqual(len(text), world.CAP)
+            self.assertIn("structured:read", r.tags)
+            self.assertEqual("structured:held" in r.tags, bool(r.held))
+
+    def test_train_shows_no_held_combination(self):
+        for r in read.made():
+            if r.held:
+                continue
+            self.assertFalse(world.SCHEMAS[r.table.schema].held)
+            self.assertLessEqual(len(r.table.rows), world.ROWS[1])
+            self.assertFalse(r.table.held_names)
+            self.assertFalse(any((a.kind, r.fmt) in read.CELLS for a in r.asks))
+
+    def test_every_kind_and_format_comes(self):
+        made = read.made()
+        self.assertEqual({a.kind for r in made for a in r.asks}, set(read.tasks.READ))
+        self.assertEqual({r.fmt for r in made}, {*world.FORMATS, "text"})
+        self.assertEqual({r.held for r in made} - {""}, set(read.GROUPS))
+
+
+class Guess(unittest.TestCase):
+    """What a reader could answer from the question alone."""
+
+    def test_yes_and_no_come_about_as_often(self):
+        answers = [read.tasks.truth(r.table, a) for r in read.made() for a in r.asks if a.kind == "yesno"]
+        self.assertGreater(len(answers), 200)
+        self.assertLess(abs(sum(answers) / len(answers) - 0.5), 0.1)
+
+    def test_a_filter_does_not_find_the_first_row_most_often(self):
+        firsts = [read.tasks.found(r.table, a)[:1] == [0] for r in read.made() for a in r.asks
+                  if a.kind == "filter"]
+        self.assertLess(sum(firsts) / len(firsts), 0.6)
+
+    def test_a_lookup_is_not_one_value_in_most_records(self):
+        by_column: dict[tuple, list] = {}
+        for r in read.made():
+            for a in r.asks:
+                if a.kind == "lookup":
+                    by_column.setdefault((r.table.schema, r.table.columns[a.column]), []).append(
+                        r.table.rows[a.row][a.column])
+        for key, values in by_column.items():
+            if len(values) >= 50:           # as nsm.guess counts a pattern (LEAST)
+                top = max(values.count(v) for v in values)
+                self.assertLess(top / len(values), 0.5, key)
+
+
+
+class Transforms(unittest.TestCase):
+    """The `transform` records: each read back by `nsm.structured_change`
+    and its answer found again; a wrong answer caught."""
+
+    def records(self, code: str, n: int = 120):
+        from nsm.core.structured import transform
+        lang = Language.load(code)
+        out = []
+        for t in transform.made():
+            text = transform.render(lang, t)
+            if text:
+                out.append((t, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_change
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_change.problems(lang, text), [])
+
+    def test_a_wrong_answer_is_caught(self):
+        from nsm import structured_change
+        lang, found = self.records("uk", 60)
+        caught = 0
+        for t, text in found:
+            lines = text.split("\n")
+            block = lines.index(next(line for line in lines if line.startswith("< ")))
+            body = lines[block + 1:-1]
+            if len(body) < 3:
+                continue
+            # the last two lines of the block swapped, or the last one gone
+            changed = body[:-2] + [body[-1], body[-2]] if body[-1] != body[-2] else body[:-1]
+            wrong = "\n".join(lines[:block + 1] + changed + ["```"])
+            if wrong != text:
+                self.assertTrue(structured_change.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 20)
+
+    def test_every_operation_comes(self):
+        from nsm.core.structured import transform
+        made = transform.made()
+        self.assertEqual({o.op for t in made for o in t.ops}, set(transform.SINGLE))
+        self.assertTrue(any(len(t.ops) == 2 for t in made))
+        for t in made:
+            if not t.held:
+                self.assertFalse(any((transform.KIND.get(o.op), t.fmt) in transform.CELLS for o in t.ops))
+
+    def test_sorting_follows_the_alphabet(self):
+        from nsm.core.structured import transform
+        lang = Language.load("uk")
+        words = ["яблука", "інжир", "груша"]
+        self.assertEqual(sorted(words, key=lambda w: transform.alphabet_key(lang, w)),
+                         ["груша", "інжир", "яблука"])
+
+
+
+class Converts(unittest.TestCase):
+    """The `convert` records: each read back by `nsm.structured_change`;
+    a wrong answer caught; the held pairs only in probe."""
+
+    def records(self, code: str, n: int = 120):
+        from nsm.core.structured import convert
+        lang = Language.load(code)
+        out = []
+        for r in convert.made():
+            text = convert.render(lang, r)
+            if text:
+                out.append((r, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_change
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_change.problems(lang, text), [])
+
+    def test_a_wrong_answer_is_caught(self):
+        from nsm import structured_change
+        lang, found = self.records("en", 60)
+        caught = 0
+        for r, text in found:
+            lines = text.split("\n")
+            block = max(i for i, line in enumerate(lines) if line.startswith("< "))
+            body = lines[block + 1:-1]
+            if len(body) > 2 and body[-1] != body[-2]:
+                wrong = "\n".join(lines[:block + 1] + body[:-2] + [body[-1], body[-2], "```"])
+                self.assertTrue(structured_change.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 10)
+
+    def test_pairs_and_hold_outs(self):
+        from nsm.core.structured import convert
+        made = convert.made()
+        for r in made:
+            self.assertNotEqual(r.source, r.target)
+            self.assertEqual((r.source, r.target) in convert.PAIRS, r.held == "pair")
+        self.assertGreater(len({(r.source, r.target) for r in made}), 100)
+
+
+
+class Repairs(unittest.TestCase):
+    """The `repair` records: each read back by `nsm.structured_repair`;
+    valid and broken about half and half; a fix in the wrong place or an
+    answer that points elsewhere caught."""
+
+    def records(self, code: str, n: int = 150):
+        from nsm.core.structured import repair
+        lang = Language.load(code)
+        out = []
+        for r in repair.made():
+            text = repair.render(lang, r)
+            if text:
+                out.append((r, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_repair
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_repair.problems(lang, text), [])
+
+    def test_valid_and_broken_half_and_half(self):
+        from nsm.core.structured import repair
+        made = repair.made()
+        broken = sum(bool(r.mistake) for r in made)
+        self.assertLess(abs(broken / len(made) - 0.5), 0.1)
+        self.assertEqual({r.mistake for r in made} - {""}, {m for ms in repair.MISTAKES.values() for m in ms})
+        self.assertEqual({r.way for r in made} - {""}, set(repair.WAYS))
+
+    def test_a_wrong_place_is_caught(self):
+        from nsm import structured_repair
+        lang, found = self.records("uk", 400)
+        caught = 0
+        for r, text in found:
+            if r.way not in ("line", "line_col") or r.plan not in ("no", "wrong"):
+                continue
+            wrong = re.sub(r"(рядку |рядок )(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + 1), text, count=1)
+            if wrong != text:
+                self.assertTrue(structured_repair.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 3)
+
+    def test_a_fix_elsewhere_is_caught(self):
+        from nsm import structured_repair
+        lang, found = self.records("en", 80)
+        for r, text in found:
+            if r.mistake == "comma":
+                lines = text.split("\n")
+                last = max(i for i, line in enumerate(lines) if line.startswith("< "))
+                fixed = "\n".join(lines[last + 1:-1])
+                moved = fixed.replace(", ", " ", 1)
+                if moved != fixed:
+                    wrong = "\n".join(lines[:last + 1] + moved.split("\n") + ["```"])
+                    self.assertTrue(structured_repair.problems(lang, wrong), wrong)
+                    return
+        self.fail("no comma record to break")
+
+
+
+class Splits(unittest.TestCase):
+    """A record that shows a hold-out goes to probe, by its tag; the
+    others as every type's: probe for a held fact or name, else by the
+    hash of their text."""
+
+    def test_held_records_go_to_probe(self):
+        from nsm import release
+        from nsm.core.corpus import Item
+        lang = Language.load("uk")
+        held = release.Held.of(lang)
+        records = structured.records(lang)
+        shown = [r for r, _ in records if "structured:held" in r.tags]
+        self.assertTrue(shown)
+        for r, text in records[:400]:
+            part = release.split_of(Item(type="structured", text=text, plain=text, tags=r.tags), held)
+            if "structured:held" in r.tags:
+                self.assertEqual(part, "probe", text)
+            else:           # unless it says a held fact (2 + 6) or name, as any record
+                plain = Item(type="structured", text=text, plain=text)
+                self.assertEqual(part == "probe", held.shows(plain), text)
+
+
+
+class Commas(unittest.TestCase):
+    """A value with a comma: CSV quotes it, and the two CSV mistakes of it."""
+
+    def test_csv_quotes_a_value_with_a_comma(self):
+        lang = Language.load("uk")
+        found = [t for _, t in structured.records(lang) if '"' in t and "Мови" in t and ";" not in t]
+        self.assertTrue(found)
+
+    def test_an_open_quote_does_not_read(self):
+        from nsm import structured_read as sr
+        good = ["name,speaks", 'Оля,"українська, польська"']
+        self.assertEqual(sr.read(good).rows, [["Оля", "українська, польська"]])
+        for broken in (["name,speaks", 'Оля,"українська, польська'], ["name,speaks", "Оля,українська, польська"]):
+            with self.assertRaises(sr.Unread):
+                sr.read_as("csv", broken)
+
+
+
+class Texts(unittest.TestCase):
+    """Text as a source: every table told reads back to its rows in every
+    language, and a sentence changed does not."""
+
+    def test_sentences_read_back(self):
+        from nsm.core.structured import text
+        from nsm.structured_text import read_text
+        tables = [r.table for r in read.made() if r.fmt == "text"]
+        self.assertGreater(len(tables), 50)
+        for code in CODES:
+            lang = Language.load(code)
+            for table in tables[:40]:
+                told = world.told(lang, table)
+                said = text.sentences(lang, table, told)
+                d = read_text(lang, [said])
+                with self.subTest(code=code, text=said):
+                    self.assertEqual(d.names, list(table.columns))
+                    self.assertEqual(d.rows, [[c.data for c in row] for row in told.rows])
+
+    def test_an_age_changed_is_caught(self):
+        from nsm import structured_check
+        lang = Language.load("uk")
+        for r, text_ in structured.records(lang):
+            if getattr(r, "fmt", "") == "text" and any(a.op == "sum" for a in r.asks):
+                lines = text_.split("\n")
+                at = next(i for i, line in enumerate(lines) if not line.startswith(("> ", "< ")))
+                lines[at] = lines[at].replace("1", "2", 1) if "1" in lines[at] else lines[at].replace("2", "3", 1)
+                self.assertTrue(structured_check.problems(lang, "\n".join(lines)))
+                return
+        self.fail("no text record with a sum")
 
 
 if __name__ == "__main__":

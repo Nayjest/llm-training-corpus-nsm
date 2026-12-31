@@ -173,7 +173,16 @@ class Cards(unittest.TestCase):
     # 171 with the cards of the structured records (data_table, row,
     # table_column, data_field, data_file): their definitions say two
     # cards that one pack alone said before
-    ONE_PACK = 171
+    # 181 with the read records: the data cards, «most», and words their
+    # columns and values say (birth, empty, hall, kitchen, lamp, pet,
+    # task) are said by the structured records alone
+    # 185 with the transform records: height, member and plane too
+    # 182 with the convert records, whose tables other packs' words share
+    # 183 with the repair records: «mistake» too
+    # 184 with repair records drawn valid and broken half and half: «height»
+    # 183 with the languages people speak in the structured tables
+    # 182 with people told as text, whose words other packs say
+    ONE_PACK = 182
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

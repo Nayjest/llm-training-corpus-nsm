@@ -21,6 +21,7 @@ from nsm.core import names, yamlio
 
 DATA = yamlio.loads(Path(__file__).with_name("schemas.yaml").read_text(encoding="utf-8"))[0]
 CAP: int = DATA["cap"]
+CAP_DENSE: int = DATA["cap_dense"]
 ROWS: tuple[int, int] = tuple(DATA["rows"])
 COLUMNS: tuple[int, int] = tuple(DATA["columns"])
 PROBE_ROWS: tuple[int, int] = tuple(DATA["probe_rows"])
@@ -28,6 +29,12 @@ PROBE_COLUMNS: int = DATA["probe_columns"]
 HELD = DATA["held"]
 NAMES = 10_000            # a person is a number below this, read modulo the language's list
 DAYS = 7
+WORDS = 8                 # the names a column of words has (a choir's) in every language
+
+
+def fits(text: str) -> bool:
+    """Whether a record is short enough: 640 characters, fewer with HTML."""
+    return len(text) <= (CAP_DENSE if "</t" in text or "</li>" in text else CAP)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +49,7 @@ class Column:
     zero: tuple[str, ...] = ()    # a yes-no that is yes when these columns are 0
     words: str = ""               # the part of `values` its words are in, if not its own
     adds: bool = True             # a number people add up: not a year or an hour
+    says: str = ""                # the card its name says, where the identifier is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +58,11 @@ class Schema:
     key: str
     columns: tuple[Column, ...]
     held: bool
+
+    @property
+    def agreeing(self) -> frozenset[str]:
+        """The columns whose words agree with their row («синя чашка»)."""
+        return frozenset(c.id for c in self.columns if c.agrees)
 
     def column(self, cid: str) -> Column:
         return next(c for c in self.columns if c.id == cid)
@@ -75,7 +88,7 @@ class Format:
 def _column(c: dict) -> Column:
     return Column(c["column"], c["kind"], tuple(c.get("of", ())), c.get("from", 0), c.get("to", 0),
                   c.get("agrees", ""), c.get("gender", ""), tuple(c.get("zero", ())), c.get("words", ""),
-                  c.get("sum", True))
+                  c.get("sum", True), c.get("says", ""))
 
 
 SCHEMAS: dict[str, Schema] = {
@@ -101,6 +114,12 @@ class Table:
     def kinds(self) -> tuple[str, ...]:
         s = SCHEMAS[self.schema]
         return tuple(s.column(c).kind for c in self.columns)
+
+    @property
+    def commas(self) -> bool:
+        """Whether a value holds a comma («українська, польська»): a list's
+        line that names no column could not be cut into its cells."""
+        return "pair" in self.kinds
 
     @property
     def shape(self) -> str:
@@ -158,6 +177,8 @@ def _objects() -> tuple[str, ...]:
 def _palette(rng: random.Random, col: Column, rows: int) -> list:
     """A few values a column's rows share, so that a count or a filter
     finds more than one: three cities for six people."""
+    if col.kind == "pair":
+        return [tuple(rng.sample(col.of, 2)) for _ in range(max(2, (rows + 1) // 2))]
     if col.kind == "city" or col.of:
         ids = list(_ids(col))
         return rng.sample(ids, min(len(ids), max(2, (rows + 1) // 2)))
@@ -204,7 +225,7 @@ def _keys(rng: random.Random, col: Column, rows: int) -> list:
     if col.kind == "person":
         return [(rng.choice("mf"), n) for n in rng.sample(range(NAMES), rows)]
     if col.kind == "word" and not col.of:
-        return rng.sample(range(NAMES), rows)
+        return rng.sample(range(WORDS), rows)
     return rng.sample(list(_ids(col)), rows)
 
 
@@ -307,6 +328,10 @@ def _cell(lang, w: dict, col: Column, v, cells: dict, person) -> Cell | None:
     if k == "day":
         days = lang.calendar["days"]
         return Cell(days["nom"][v], {case: days[case][v] for case in days})
+    if k == "pair":                          # two words in one value: «українська, польська»
+        words = w["values"][col.words]
+        text = ", ".join(words[x] for x in v)
+        return Cell(text, {"nom": text})
     if k == "skill":
         return Cell(lang.skills[v]["inf"], {})
     words = w["values"][col.words or (col.id if col.kind == "word" else col.kind)]

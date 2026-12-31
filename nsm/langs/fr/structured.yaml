@@ -10,6 +10,7 @@
     city: Ville
     work: Métier
     pet: Animal
+    speaks: Langues
     children: Enfants
     animal: Animal
     owner: Propriétaire
@@ -48,11 +49,13 @@
     shelf: Étagère
     books: Livres
     cups: Tasses
+    total: Total
     empty: Vide
   lower: true
   values:
     yes: oui
     no: non
+    speaks: {ukrainian: ukrainien, polish: polonais, english: anglais, german: allemand, french: français, spanish: espagnol}
     work:
       doctor: {m: médecin, f: médecin}
       teacher: {m: enseignant, f: enseignante}
@@ -114,3 +117,235 @@
     fixed: [un tableau aux colonnes alignées, du texte aux colonnes alignées]
     html_table: [un tableau HTML]
     html_list: [une liste HTML]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Commune]
+    owner: [Possesseur]
+    price: [Coût]
+    count: [Nombre]
+    where: [Emplacement]
+    points: [Score]
+    age: [Ans]
+    lamps: [Luminaires]
+  # The questions of the `read` records and the frames of their answers
+  # (the slots are those of uk/structured.yaml).
+  read:
+    in_column: {table: "dans la colonne « {column} »", field: "dans le champ « {column} »"}
+    in_row: {table: "pour « {row} »", field: "pour « {row} »"}
+    and: " et "
+    answers: {yes: "Oui.", no: "Non."}
+    counts:
+      rows: [Aucune, Une, Deux, Trois, Quatre, Cinq, Six, Sept, Huit, Neuf]
+      people: [Personne, Une personne, Deux, Trois, Quatre, Cinq, Six, Sept, Huit, Neuf]
+      things: [Aucun, Un, Deux, Trois, Quatre, Cinq, Six, Sept, Huit, Neuf]
+    lookup: [["Qu'y a-t-il {in_column} {in_row} ?", "{value}."], ["Quelle est la valeur {in_column} {in_row} ?", "{value}."], ["Qu'est-ce qui est écrit {in_column} {in_row} ?", "{value}."]]
+    count_all: [["Combien y a-t-il de lignes de données ?", "{n:rows}."], ["Combien y a-t-il d'entrées ?", "{n:rows}."], ["Combien de lignes y a-t-il en tout ?", "{n:rows}."]]
+    count: [["Dans combien de lignes trouve-t-on « {value} » {in_column} ?", "{n:rows} : {rows}."], ["Combien de fois « {value} » apparaît-il {in_column} ?", "{n:rows} : {rows}."]]
+    equal: [["Quelles lignes ont « {value} » {in_column} ?", "{rows}."], ["Où trouve-t-on « {value} » {in_column} ?", "{rows}."]]
+    more: [["Quelles lignes ont un nombre supérieur à {n} {in_column} ?", "{rows}."], ["Où est-ce plus de {n} {in_column} ?", "{rows}."]]
+    less: [["Quelles lignes ont un nombre inférieur à {n} {in_column} ?", "{rows}."], ["Où est-ce moins de {n} {in_column} ?", "{rows}."]]
+    sum: [["Quelle est la somme des nombres {in_column} ?", "{total} : {steps}."], ["Combien font les nombres {in_column} ensemble ?", "{total} : {steps}."]]
+    most: [["Quelle ligne a le plus grand nombre {in_column} ?", "{row} : {value}."], ["Où est la valeur la plus haute {in_column} ?", "{row} : {value}."]]
+    least: [["Quelle ligne a le plus petit nombre {in_column} ?", "{row} : {value}."], ["Où est la valeur la plus basse {in_column} ?", "{row} : {value}."]]
+    yesno: [["Est-ce qu'il y a « {value} » {in_column} {in_row} ?", ""], ["Est-il vrai que {in_row} on a « {value} » {in_column} ?", ""]]
+    times: [["Combien font le prix fois la quantité {in_row} ?", "{total} : {steps}."]]
+    ask:
+      people:
+        speaks:
+          lookup: [["Quelles langues parle {row} ?", "{value}."]]
+        age:
+          lookup: [["Quel âge a {row} ?", "{value}."]]
+          most: [["Qui est le plus âgé ?", "{row}, {value}."]]
+          least: [["Qui est le plus jeune ?", "{row}, {value}."]]
+          sum: [["Quel âge ont-ils tous ensemble ?", "{total} : {steps}."]]
+          more: [["Qui a plus de {n} ans ?", "{rows}."]]
+          less: [["Qui a moins de {n} ans ?", "{rows}."]]
+        city:
+          lookup: [["Dans quelle ville habite {row} ?", "{value:in}."]]
+          count: [["Combien de personnes habitent {value:in} ?", "{n:people} : {rows}."]]
+          equal: [["Qui habite {value:in} ?", "{rows}."]]
+          yesno: [["Est-ce que {row} habite {value:in} ?", ""]]
+        work:
+          lookup: [["Quel est le métier de {row} ?", "{value}."]]
+        children:
+          lookup: [["Combien d'enfants a {row} ?", "{value}."]]
+          sum: [["Combien d'enfants ont-ils ensemble ?", "{total} : {steps}."]]
+      pets:
+        animal:
+          lookup: [["Quel animal est {row} ?", "{value}."]]
+        age:
+          lookup: [["Quel âge a {row} ?", "{value}."]]
+          most: [["Quel animal est le plus âgé ?", "{row}, {value}."]]
+          least: [["Quel animal est le plus jeune ?", "{row}, {value}."]]
+        owner:
+          lookup: [["À qui est {row} ?", "À {value}."]]
+      shopping:
+        price:
+          more: [["Quels articles coûtent plus de {n} ?", "{rows}."]]
+          less: [["Quels articles coûtent moins de {n} ?", "{rows}."]]
+          most: [["Qu'est-ce qui est le plus cher ?", "{row}, {value}."]]
+          least: [["Qu'est-ce qui est le moins cher ?", "{row}, {value}."]]
+        count:
+          times: [["Combien coûtent toutes les {row:pl} ?", "{total} : {steps}.", f], ["Combien coûtent tous les {row:pl} ?", "{total} : {steps}.", m]]
+      things:
+        owner:
+          count: [["Combien d'objets a {value} ?", "{n:things} : {rows}."]]
+      scores:
+        points:
+          lookup: [["Combien de points a {row} ?", "{value}."]]
+          most: [["Qui a marqué le plus de points ?", "{row}, {value}."]]
+          least: [["Qui a marqué le moins de points ?", "{row}, {value}."]]
+          sum: [["Combien de points ont-ils ensemble ?", "{total} : {steps}."]]
+          more: [["Qui a plus de points que {n} ?", "{rows}."]]
+        games:
+          lookup: [["Combien de parties a jouées {row} ?", "{value}."]]
+        won:
+          yes: [["Est-ce que {row} a gagné ?", ""]]
+      family:
+        mother:
+          lookup: [["Comment s'appelle la mère de {row} ?", "{value}."]]
+        father:
+          lookup: [["Comment s'appelle le père de {row} ?", "{value}."]]
+        born:
+          lookup: [["En quelle année est né {row} ?", "En {value}.", m], ["En quelle année est née {row} ?", "En {value}.", f]]
+          least: [["Qui est né le premier ?", "{row}, {value}."]]
+          most: [["Qui est né le dernier ?", "{row}, {value}."]]
+      choir:
+        city:
+          lookup: [["Dans quelle ville chante la chorale {row} ?", "{value:in}."]]
+        members:
+          lookup: [["Combien de membres a la chorale {row} ?", "{value}."]]
+          most: [["Quelle chorale est la plus grande ?", "{row}, {value}."]]
+          sum: [["Combien de membres ont toutes les chorales ensemble ?", "{total} : {steps}."]]
+        since:
+          lookup: [["Depuis quelle année existe la chorale {row} ?", "Depuis {value}."]]
+      trips:
+        hours:
+          lookup: [["Combien d'heures dure le trajet depuis {row} ?", "{value}."]]
+      plants:
+        height:
+          most: [["Quelle plante est la plus haute ?", "{row}, {value}."]]
+          least: [["Quelle plante est la plus basse ?", "{row}, {value}."]]
+      rooms:
+        lamps:
+          most: [["Quelle pièce a le plus de lampes ?", "{row}, {value}."]]
+          sum: [["Combien y a-t-il de lampes dans toutes les pièces ?", "{total} : {steps}."]]
+        chairs:
+          sum: [["Combien y a-t-il de chaises en tout ?", "{total} : {steps}."]]
+      shelves:
+        books:
+          lookup: [["Combien de livres y a-t-il sur l'étagère {row} ?", "{value}."]]
+          most: [["Quelle étagère a le plus de livres ?", "L'étagère {row} : {value}."]]
+          sum: [["Combien y a-t-il de livres en tout ?", "{total} : {steps}."]]
+        cups:
+          lookup: [["Combien de tasses y a-t-il sur l'étagère {row} ?", "{value}."]]
+          sum: [["Combien y a-t-il de tasses en tout ?", "{total} : {steps}."]]
+        empty:
+          yes: [["L'étagère {row} est-elle vide ?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "« {} »"
+    orders:
+      number: {up: du plus petit au plus grand, down: du plus grand au plus petit}
+      word: {up: par ordre alphabétique, down: par ordre alphabétique inverse}
+    sort_rows:
+      table: ["Trie les lignes selon la colonne « {column} », {order}.", "Range les lignes selon « {column} », {order}."]
+      field: ["Trie les entrées selon le champ « {column} », {order}.", "Range les entrées selon « {column} », {order}."]
+    sort_keys: ["Trie les clés par ordre alphabétique.", "Range les clés de chaque entrée par ordre alphabétique."]
+    align: ["Aligne les colonnes avec des espaces.", "Complète le tableau avec des espaces pour que les colonnes soient alignées."]
+    align_right: ["Aligne les colonnes avec des espaces, les nombres à droite.", "Aligne les colonnes et cale les nombres à droite."]
+    add_total:
+      table: ["Ajoute une colonne « {name} » : « {price} » × « {count} ».", "Ajoute une colonne « {name} » avec « {price} » fois « {count} »."]
+      field: ["Ajoute un champ « {name} » : « {price} » × « {count} ».", "Ajoute à chaque entrée un champ « {name} » avec « {price} » fois « {count} »."]
+    add_text:
+      table: ["Ajoute une colonne « {name} » d'après le texte.", "Ajoute une colonne « {name} » d'après les phrases ci-dessus."]
+      field: ["Ajoute un champ « {name} » d'après le texte.", "Ajoute à chaque entrée un champ « {name} » d'après les phrases ci-dessus."]
+    facts: {city: "{row} habite {value:in}."}
+    drop:
+      table:
+        one: ["Supprime la colonne « {column} ».", "Enlève la colonne « {column} »."]
+        two: ["Supprime les colonnes {columns}.", "Enlève les colonnes {columns}."]
+      field:
+        one: ["Supprime le champ « {column} ».", "Enlève le champ « {column} » de chaque entrée."]
+        two: ["Supprime les champs {columns}.", "Enlève les champs {columns}."]
+    rename:
+      table: ["Renomme la colonne « {column} » en « {name} ».", "Appelle la colonne « {column} » plutôt « {name} »."]
+      field: ["Renomme le champ « {column} » en « {name} ».", "Remplace la clé « {column} » par « {name} »."]
+    select:
+      table: ["Garde seulement les colonnes {columns}.", "Montre seulement les colonnes {columns}, dans cet ordre."]
+      field: ["Garde seulement les champs {columns}.", "Garde dans chaque entrée seulement les champs {columns}, dans cet ordre."]
+    filter:
+      table:
+        equal: ["Garde seulement les lignes où la colonne « {column} » contient « {value} ».", "Supprime toutes les lignes sauf celles avec « {value} » dans « {column} »."]
+        more: ["Garde seulement les lignes où le nombre dans « {column} » est supérieur à {n}.", "Supprime les lignes où « {column} » vaut {n} ou moins."]
+        less: ["Garde seulement les lignes où le nombre dans « {column} » est inférieur à {n}.", "Supprime les lignes où « {column} » vaut {n} ou plus."]
+      field:
+        equal: ["Garde seulement les entrées où le champ « {column} » contient « {value} ».", "Supprime toutes les entrées sauf celles avec « {value} » dans « {column} »."]
+        more: ["Garde seulement les entrées où le nombre dans « {column} » est supérieur à {n}.", "Supprime les entrées où « {column} » vaut {n} ou moins."]
+        less: ["Garde seulement les entrées où le nombre dans « {column} » est inférieur à {n}.", "Supprime les entrées où « {column} » vaut {n} ou plus."]
+  # The requests of the `convert` records (the slots of uk/structured.yaml).
+  convert:
+    plain: ["Transforme {source} en {format}.", "Fais-en {format}.", "Convertis ces données en {format}."]
+    with_style: ["Transforme {source} en {format} : {style}.", "Fais-en {format} : {style}."]
+    with_columns: ["Fais-en {format} avec les noms {columns}.", "Transforme {source} en {format} ; les noms des champs : {columns}."]
+    this: {md_table: ce tableau, md_list: cette liste, md_numbered: cette liste, md_headings: ce texte, csv: ce CSV, tsv: ce TSV, json: ce JSON, yaml: ce YAML, kv: ces entrées, fixed: ce tableau, html_table: ce tableau, html_list: cette liste, text: ce texte}
+    styles:
+      json: {pretty: avec une indentation de deux espaces, one_line: tout sur une ligne}
+      csv: {semicolon: un point-virgule comme séparateur}
+      md_list: {star: des astérisques au lieu des tirets}
+      md_numbered: {paren: des numéros avec une parenthèse}
+      html_list: {ol: une liste numérotée}
+      md_table: {aligned: "les colonnes alignées, les nombres à droite"}
+      fixed: {right: les nombres à droite}
+  # The `repair` records (the frames of uk/structured.yaml).
+  repair:
+    valid: ["Est-ce que {this} est bien écrit ?", "Vérifie {this}.", "Est-ce que tout est correct ici ?", "Ces données sont-elles correctes ?"]
+    wrong: ["Qu'est-ce qui ne va pas ici ?", "Trouve l'erreur.", "Où est l'erreur ?", "Pourquoi cela ne se lit pas ?"]
+    python: ["Python affiche `JSONDecodeError: {message}`. Qu'est-ce qui ne va pas ?", "À la lecture, on obtient l'erreur `{message}`. Qu'est-ce que cela veut dire ?"]
+    fix: ["Corrige-le.", "Corrige l'erreur.", "Écris-le correctement."]
+    fill: ["Complète-le d'après le texte.", "Corrige-le d'après le texte."]
+    yes: ["Oui.", "Oui, tout est correct."]
+    no: "Non : {answer}"
+    no_bare: "Non."
+    nth: [premier, deuxième, troisième, quatrième, cinquième, sixième, septième, huitième, neuvième]
+    values: ["", une valeur, deux valeurs, trois valeurs, quatre valeurs, cinq valeurs, six valeurs, sept valeurs, huit valeurs]
+    columns: ["", une colonne, deux colonnes, trois colonnes, quatre colonnes, cinq colonnes, six colonnes, sept colonnes, huit colonnes]
+    causes:
+      comma: il manque une virgule
+      quote: il manque le guillemet fermant
+      trailing: il y a une virgule en trop
+      single: il y a des guillemets simples au lieu de doubles
+      bracket: il manque le crochet fermant
+      indent: le retrait a une espace de trop
+      colon: il manque l'espace après les deux-points
+      short_row: "il y a {values}, mais {columns}"
+      rule_row: il manque la ligne de tirets sous l'en-tête
+      unclosed: "la balise <{tag}> n'est pas fermée"
+      unquoted: une valeur avec une virgule n'est pas entre guillemets
+      open_quote: un guillemet est ouvert et pas fermé
+    ways:
+      after: ["après {before}, {cause}"]
+      between: ["entre {value} et {after}, {cause}"]
+      line: ["à la ligne {line}, {cause}"]
+      line_col: ["ligne {pline}, colonne {pcol} : {cause}"]
+      row:
+        object: ["dans l'entrée « {row} », {cause}"]
+        record: ["dans l'entrée « {row} », {cause}"]
+        item: ["dans l'élément « {row} », {cause}"]
+        table: ["dans la ligne « {row} », {cause}"]
+      place:
+        object: ["dans le {nth} objet, {cause}"]
+        record: ["dans la {nth} entrée, {cause}"]
+        item: ["dans le {nth} élément, {cause}"]
+        table: ["dans la {nth} ligne du tableau, {cause}"]
+      field:
+        object: ["dans le champ « {key} », {cause}"]
+        table: ["dans la colonne « {key} », {cause}"]
+      quoted: ["la ligne `{broken_line}` contient l'erreur : {cause}"]
+      fragment: ["{cause} ; il faut `{fragment}`"]
+      edges:
+        end: ["à la fin, {cause}"]
+        last: ["dans la dernière ligne, {cause}"]
+        close: ["avant l'accolade fermante, {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` veut dire que {inner}"]
