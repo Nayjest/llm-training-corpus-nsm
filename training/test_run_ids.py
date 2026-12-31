@@ -219,7 +219,8 @@ class Trainer(unittest.TestCase):
     def test_a_run_begun_under_its_configs_old_name_is_resumed(self):
         """4xs was qwen3-4xs until 2026-12-31 (training/configs/renamed.tsv): --resume goes on with a
         run begun under the old name, versioned or from before decoder versions, and keeps the name."""
-        for versioned, arch, version in ((True, "value_gated", 2), (False, "qwen3", None)):
+        for versioned, arch, version in ((True, "value_gated", common.arch_version("value_gated")),
+                                         (False, "qwen3", None)):
             old = self.run_id(versioned=versioned, config="qwen3-4xs")
             with self.subTest(run=old), tempfile.TemporaryDirectory() as tmp:
                 name = old.split("_")[1]
@@ -236,7 +237,7 @@ class Trainer(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, config=common.HERE / "configs/qwen3-4xs.toml")
             self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
-            self.assertTrue(self.run_id().endswith("_4xs-vg2_dtest_s0"))
+            self.assertTrue(self.run_id().endswith(f"_4xs-vg{common.arch_version('value_gated')}_dtest_s0"))
 
     def test_unversioned_value_gated_cannot_resume_as_geglu(self):
         with tempfile.TemporaryDirectory() as tmp:
