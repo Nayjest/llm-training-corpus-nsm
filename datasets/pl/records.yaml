@@ -177621,12 +177621,14 @@
     > Oblicz dokładnie 164 + 52 + 151. O ile wynik różni się od oszacowania?
     < 367: o 7 więcej niż oszacowanie.
 - type: translate
-  split: train
+  split: valid
   layer: 3
   text: |-
     > Przetłumacz to na hiszpański.
     Liza miała jajko. Była głodna i spragniona. Zjadła jajko i teraz nie chciała już jeść.
     < Liza tenía un huevo. Tenía hambre y sed. Comió el huevo y ahora ya no tenía hambre.
+    > Czy to naprawdę prawda, że Liza nie chce już jeść?
+    < Tak.
 - type: mind
   split: train
   layer: 3
@@ -201007,6 +201009,8 @@
   layer: 3
   text: |-
     Edyta Wojakowska miała jajko. Była głodna i spragniona. Zjadła jajko.
+    > Czy Wojakowska jest głodna?
+    < Nie.
 - type: give_eat
   split: train
   layer: 3
@@ -204217,6 +204221,8 @@
   text: |-
     > opowiedz historię o wodzie
     < Zenon Łapacz miał wodę. Był głodny i spragniony. Wypił wodę.
+    > to prawda, że Łapacz jest spragniony
+    < Nie.
 - type: arithmetic
   split: train
   layer: 3
@@ -209354,7 +209360,9 @@
   split: train
   layer: 3
   text: |-
+    > Czy Kiejstut jest głodny? Przeczytaj tekst i odpowiedz na pytanie.
     Kiejstut miał cukierek. Był głodny i spragniony. Zjadł cukierek.
+    < Nie.
 - type: arithmetic
   split: train
   layer: 3
@@ -220614,7 +220622,9 @@
   split: train
   layer: 3
   text: |-
-    Trofim Makos miał wodę. Był głodny i spragniony. Wypił wodę.
+    > Czy się zgodzisz, że Trofim Makos nie chce już pić? Przeczytaj tekst i odpowiedz na pytanie.
+    Makos miał wodę. Był głodny i spragniony. Wypił wodę.
+    < Tak.
 - type: translate
   split: train
   layer: 3
@@ -223742,7 +223752,9 @@
   split: train
   layer: 3
   text: |-
-    Konstancjusz Jaczewski miał cukierek. Był głodny i spragniony. Zjadł cukierek.
+    > To prawda, że Konstancjusz Jaczewski nie chce już jeść? Przeczytaj opowiadanie i odpowiedz.
+    Jaczewski miał cukierek. Był głodny i spragniony. Zjadł cukierek.
+    < Tak.
 - type: arithmetic
   split: train
   layer: 3
@@ -236110,6 +236122,8 @@
   text: |-
     > opowiedz hstorię o wodzie
     < Ludomił Gutowski miał wodę. Był głodny i spragniony. Wypił wodę.
+    > to prawda, że Ludomił jest spragniony
+    < Nie.
 - type: heard_lie
   split: train
   layer: 3
@@ -258270,6 +258284,8 @@
   text: |-
     Jajko
     Mohamed Grzybowski miał jajko. Był głodny i spragniony. Zjadł jajko i teraz nie chciał już jeść.
+    > Powiedz, czy Grzybowski nie chce już jeść.
+    < Tak.
 - type: words
   split: train
   layer: 3
@@ -363586,6 +363602,8 @@
   layer: 4
   text: |-
     Waldemar Pietrykowski miał mleko. Był głodny i spragniony. Wypił mleko.
+    > Sprawdź, czy to prawda, że pan Pietrykowski nie chce już pić.
+    < Tak.
 - type: wash_rule
   split: train
   layer: 4
@@ -363862,6 +363880,8 @@
   text: |-
     Śliwka
     Liliana Myszor miała śliwkę. Była głodna i spragniona. Zjadła śliwkę.
+    > czy się zgodzisz, że Myszor jest głodna
+    < Nie.
 - type: access
   split: train
   layer: 4
@@ -480898,15 +480918,6 @@
   text: |-
     > Opowiedz mi o łamigłówkach.
     < Coś trudnego do zrozumienia. Ktoś musi dużo myśleć, żeby wiedzieć, co jest w tym prawdą.
-- type: icicle_melts
-  split: train
-  layer: 4
-  text: |-
-    > Sopel stopniał i zamienił się w wodę. Dlaczego? Przeczytaj opowiadanie i odpowiedz.
-    Na dworze było zimno. Anastazy przyniósł sopel do domu. Ponieważ w domu było ciepło, sopel stopniał i zamienił się w wodę. Babcia powiedziała Anastazemu: „Kiedy jest ciepło, lód i śnieg topnieją”.
-    < Bo w domu było ciepło.
-    > Powiedz, kto przyniósł sopel do domu.
-    < Anastazy.
 - type: overheard
   split: train
   layer: 4
@@ -493355,6 +493366,8 @@
   layer: 4
   text: |-
     Pani Prądzińska miała gruszkę. Była głodna i spragniona. Zjadła gruszkę.
+    > Powiedz, czy pani Prądzińska jest głodna.
+    < Nie.
 - type: talk
   split: train
   layer: 4
@@ -516704,6 +516717,8 @@
   layer: 4
   text: |-
     Włodek miał mleko. Był głodny i spragniony. Wypił mleko.
+    > Sprawdź, czy to prawda, że Włodek nie chce już pić.
+    < Tak.
 - type: talk
   split: train
   layer: 4
@@ -525774,6 +525789,8 @@
   text: |-
     > Napisz krótką historię o ogórku.
     < Witek Sielicki miał ogórek. Był głodny i spragniony. Zjadł ogórek.
+    > Czy to prawda, że Witek nie chce już jeść?
+    < Tak.
 - type: translate
   split: train
   layer: 4
@@ -535191,8 +535208,9 @@
   split: train
   layer: 4
   text: |-
-    Śliwka
-    Niccolo Doroba miał śliwkę. Był głodny i spragniony. Zjadł śliwkę.
+    Melchior hatte eine Pflaume. Er hatte Hunger und Durst. Er aß die Pflaume. Jetzt hatte er keinen Hunger mehr.
+    > Sprawdź, czy to prawda, że Melchior nie chce już jeść.
+    < Tak.
 - type: words
   split: train
   layer: 4
@@ -561365,6 +561383,8 @@
   layer: 4
   text: |-
     Leszek Sibiga miał mleko. Był głodny i spragniony. Wypił mleko.
+    > Czy się zgodzisz, że Leszek nie chce już pić?
+    < Tak.
 - type: dream_far
   split: train
   layer: 4
@@ -565946,10 +565966,12 @@
     > jakiego koloru jest kwiat
     < Niebieski.
 - type: eat_and_drink
-  split: valid
+  split: train
   layer: 4
   text: |-
     Dagobert miał mleko. Był głodny i spragniony. Wypił mleko i teraz nie chciał już pić.
+    > Czy się zgodzisz, że Dagobert nie chce już pić?
+    < Tak.
 - type: about
   split: train
   layer: 4
@@ -572178,7 +572200,9 @@
   split: train
   layer: 4
   text: |-
-    Leda Sapińska miała jabłko. Była głodna i spragniona. Zjadła jabłko.
+    > czy to prawda, że Leda Sapińska nie chce już jeść? przeczytaj tekst i odpowiedz na pytanie
+    Sapińska miała jabłko. Była głodna i spragniona. Zjadła jabłko.
+    < Tak.
 - type: give_back_some
   split: train
   layer: 4
@@ -572468,6 +572492,8 @@
     Christophe avait un concombre. Il avait faim et soif. Il mangea le concombre. Maintenant, il n'avait plus faim.
     > Powiedz to samo po polsku.
     < Christophe miał ogórek. Był głodny i spragniony. Zjadł ogórek i teraz nie chciał już jeść.
+    > Christophe nie chce już jeść, prawda?
+    < Tak.
 - type: deal_done
   split: train
   layer: 4
@@ -599769,7 +599795,9 @@
   split: train
   layer: 4
   text: |-
+    > Czy Hipolit jest spragniony? Przeczytaj tekst i odpowiedz na pytanie.
     Hipolit miał mleko. Był głodny i spragniony. Wypił mleko i teraz nie chciał już pić.
+    < Nie.
 - type: heard_lie
   split: train
   layer: 4
@@ -611981,7 +612009,9 @@
   split: train
   layer: 4
   text: |-
-    Lutogniew Kufel miał mleko. Był głodny i spragniony. Wypił mleko i teraz nie chciał już pić.
+    > Powiedz, czy Lutogniew Kufel nie chce już pić. Przeczytaj opowiadanie i odpowiedz.
+    Lutogniew miał mleko. Był głodny i spragniony. Wypił mleko i teraz nie chciał już pić.
+    < Tak.
 - type: wash_before_eating
   split: train
   layer: 4
@@ -631389,6 +631419,8 @@
   text: |-
     Sok
     Bronimir Padula miał sok. Był głodny i spragniony. Wypił sok.
+    > Czy to prawda, że Bronimir nie chce już pić?
+    < Tak.
 - type: walk_dog
   split: train
   layer: 5
@@ -631460,6 +631492,13 @@
     > Czy Dobrochna należy do chóru?
     < Nie wiadomo.
     > Czy Fabrycy śpiewa w chórze?
+    < Nie.
+- type: eat_and_drink
+  split: train
+  layer: 5
+  text: |-
+    Pani Paszko miała sok. Była głodna i spragniona. Wypiła sok.
+    > Czy pani Paszko jest spragniona?
     < Nie.
 - type: history
   split: train
@@ -640497,6 +640536,8 @@
   text: |-
     > napisz krótką historię o soku
     < Daria Kaska miała sok. Była głodna i spragniona. Wypiła sok i teraz nie chciała już pić.
+    > powiedz, czy Daria nie chce już pić
+    < Tak.
 - type: cold_walk
   split: train
   layer: 5
@@ -646076,6 +646117,8 @@
   layer: 5
   text: |-
     Zefiryna miała sok. Była głodna i spragniona. Wypiła sok.
+    > czy Zefiryna jest spragniona
+    < Nie.
 - type: access
   split: train
   layer: 5
@@ -660827,11 +660870,13 @@
     > Kto z nich zechce wziąć więcej dla siebie?
     < Franz i pan Boszko.
 - type: eat_and_drink
-  split: valid
+  split: train
   layer: 5
   text: |-
     Sok
     Włodzisława miała sok. Była głodna i spragniona. Wypiła sok.
+    > sprawdź, czy to prawda, że Włodzisława nie chce już pić
+    < Tak.
 - type: symbolic
   split: train
   layer: 5
@@ -661049,7 +661094,9 @@
   split: train
   layer: 5
   text: |-
-    Leontyna miała sok. Była głodna i spragniona. Wypiła sok.
+    Dina miała sok. Była głodna i spragniona. Wypiła sok.
+    > Est-ce que Dina a soif ?
+    < Non.
 - type: morning_run
   split: train
   layer: 5
@@ -701384,6 +701431,8 @@
   layer: 5
   text: |-
     Pan Grzegorzek miał sok. Był głodny i spragniony. Wypił sok.
+    > Pan Grzegorzek nie chce już pić, prawda?
+    < Tak.
 - type: words
   split: train
   layer: 5
@@ -710821,6 +710870,8 @@
   layer: 5
   text: |-
     Hadrian Barwiński miał sok. Był głodny i spragniony. Wypił sok.
+    > czy to prawda, że Barwiński nie chce już pić
+    < Tak.
 - type: followup
   split: train
   layer: 5

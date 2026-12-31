@@ -196517,10 +196517,12 @@
     > Est-ce vrai que Léo n'a pas donné la fleur à Mélinda ?
     < Ні.
 - type: eat_and_drink
-  split: valid
+  split: train
   layer: 3
   text: |-
     Leila Foubert avait un œuf. Elle avait faim et soif. Elle mangea l'œuf.
+    > Est-ce que Foubert a faim ?
+    < Non.
 - type: give_eat
   split: train
   layer: 3
@@ -199724,6 +199726,8 @@
   text: |-
     > raconte une histoire sur un verre d'eau
     < Evariste Laverdière avait un verre d'eau. Il avait faim et soif. Il but le verre d'eau.
+    > est-il vrai que Laverdière a soif
+    < Non.
 - type: access
   split: train
   layer: 3
@@ -204851,7 +204855,9 @@
   split: train
   layer: 3
   text: |-
+    > Est-ce que Brandon a faim ? Lis le texte et réponds à la question.
     Brandon avait un bonbon. Il avait faim et soif. Il mangea le bonbon.
+    < Non.
 - type: arithmetic
   split: train
   layer: 3
@@ -216139,7 +216145,9 @@
   split: train
   layer: 3
   text: |-
-    Rabah Queval avait un verre d'eau. Il avait faim et soif. Il but le verre d'eau.
+    > Peut-on dire que Rabah Queval n'a plus soif ? Lis le texte et réponds à la question.
+    Queval avait un verre d'eau. Il avait faim et soif. Il but le verre d'eau.
+    < Oui.
 - type: symbolic
   split: probe
   layer: 3
@@ -219280,7 +219288,9 @@
   split: train
   layer: 3
   text: |-
-    Ilyes Allouche avait un bonbon. Il avait faim et soif. Il mangea le bonbon.
+    > Est-il vrai qu'Ilyes Allouche n'a plus faim ? Lis l'histoire et réponds.
+    Allouche avait un bonbon. Il avait faim et soif. Il mangea le bonbon.
+    < Oui.
 - type: arithmetic
   split: train
   layer: 3
@@ -231774,6 +231784,8 @@
   text: |-
     > raconte une histoire sur un vrre d'eau
     < Anas Sallé avait un verre d'eau. Il avait faim et soif. Il but le verre d'eau.
+    > est-il vrai qu'Anas a soif
+    < Non.
 - type: heard_lie
   split: train
   layer: 3
@@ -253921,6 +253933,8 @@
   text: |-
     L'œuf
     Mohamed Girerd avait un œuf. Il avait faim et soif. Il mangea l'œuf. Maintenant, il n'avait plus faim.
+    > Dirais-tu que Girerd n'a plus faim ?
+    < Oui.
 - type: translate
   split: train
   layer: 3
@@ -359871,10 +359885,12 @@
     > Pourquoi est-ce qu'Albertine se sent bien ?
     < Parce que le cuisinier a donné la soupe à Albertine.
 - type: eat_and_drink
-  split: train
+  split: valid
   layer: 4
   text: |-
     Elio Joncour avait un verre de lait. Il avait faim et soif. Il but le verre de lait.
+    > Peut-on dire que monsieur Joncour n'a plus soif ?
+    < Oui.
 - type: wash_rule
   split: train
   layer: 4
@@ -360157,6 +360173,8 @@
   text: |-
     La prune
     Liliana Bisson avait une prune. Elle avait faim et soif. Elle mangea la prune.
+    > peut-on dire que Bisson a faim
+    < Non.
 - type: followup
   split: train
   layer: 4
@@ -489617,6 +489635,8 @@
   layer: 4
   text: |-
     Madame Dellis avait une poire. Elle avait faim et soif. Elle mangea la poire.
+    > Dirais-tu que madame Dellis a faim ?
+    < Non.
 - type: talk
   split: train
   layer: 4
@@ -512990,6 +513010,8 @@
   layer: 4
   text: |-
     Jérémie avait un verre de lait. Il avait faim et soif. Il but le verre de lait.
+    > Peut-on dire que Jérémie n'a plus soif ?
+    < Oui.
 - type: fetch
   split: train
   layer: 4
@@ -522029,6 +522051,8 @@
   text: |-
     > Écris une courte histoire sur un concombre.
     < Jacky Ivars avait un concombre. Il avait faim et soif. Il mangea le concombre.
+    > Est-il vrai que Jacky n'a plus faim ?
+    < Oui.
 - type: translate
   split: train
   layer: 4
@@ -531551,8 +531575,9 @@
   split: train
   layer: 4
   text: |-
-    La prune
-    William Souchaud avait une prune. Il avait faim et soif. Il mangea la prune.
+    Marcel hatte eine Pflaume. Er hatte Hunger und Durst. Er aß die Pflaume. Jetzt hatte er keinen Hunger mehr.
+    > Peut-on dire que Marcel n'a plus faim ?
+    < Oui.
 - type: arithmetic
   split: train
   layer: 4
@@ -557922,6 +557947,8 @@
   layer: 4
   text: |-
     Juvénal Revellat avait un verre de lait. Il avait faim et soif. Il but le verre de lait.
+    > Peut-on dire que Juvénal n'a plus soif ?
+    < Oui.
 - type: dream_far
   split: train
   layer: 4
@@ -562478,6 +562505,8 @@
   layer: 4
   text: |-
     Dagobert avait un verre de lait. Il avait faim et soif. Il but le verre de lait. Maintenant, il n'avait plus soif.
+    > Peut-on dire que Dagobert n'a plus soif ?
+    < Oui.
 - type: about
   split: train
   layer: 4
@@ -568633,7 +568662,9 @@
   split: train
   layer: 4
   text: |-
-    Virginie Besnier avait une pomme. Elle avait faim et soif. Elle mangea la pomme.
+    > est-il vrai que Virginie Besnier n'a plus faim ? lis le texte et réponds à la question
+    Besnier avait une pomme. Elle avait faim et soif. Elle mangea la pomme.
+    < Oui.
 - type: give_back_some
   split: train
   layer: 4
@@ -585901,19 +585932,6 @@
     < Lamia.
     > Paule a demandé à Blaise : « Où est la prune ? » Que s'est-il passé ensuite ?
     < Blaise a dit à Paule où était la prune.
-- type: tidy_rule
-  split: train
-  layer: 4
-  text: |-
-    Sylvère avait une balle et une poupée. Mamie lui dit : « Il faut ranger ses jouets ». C'est pour cela qu'il posa la balle dans une valise. Puis il posa la poupée dans la valise.
-    > Où est la balle maintenant ?
-    < Dans la valise.
-    > Et la poupée ?
-    < Dans la valise.
-    > Tu peux me dire pourquoi Sylvère a posé la balle dans la valise ?
-    < Parce que mamie a dit à Sylvère : « Il faut ranger ses jouets ».
-    > Qui a dit à Sylvère qu'il fallait ranger ses jouets ?
-    < Mamie.
 - type: pick_trait
   split: probe
   layer: 4
@@ -596519,7 +596537,9 @@
   split: train
   layer: 4
   text: |-
+    > Est-ce que Matthias a soif ? Lis le texte et réponds à la question.
     Matthias avait un verre de lait. Il avait faim et soif. Il but le verre de lait. Maintenant, il n'avait plus soif.
+    < Non.
 - type: heard_lie
   split: train
   layer: 4
@@ -608503,7 +608523,9 @@
   split: train
   layer: 4
   text: |-
-    Gontran Legouge avait un verre de lait. Il avait faim et soif. Il but le verre de lait. Maintenant, il n'avait plus soif.
+    > Dirais-tu que Gontran Legouge n'a plus soif ? Lis l'histoire et réponds.
+    Gontran avait un verre de lait. Il avait faim et soif. Il but le verre de lait. Maintenant, il n'avait plus soif.
+    < Oui.
 - type: wash_before_eating
   split: train
   layer: 4
@@ -627689,6 +627711,13 @@
     < On ne sait pas.
     > Est-ce qu'Antony chante dans un chœur ?
     < Non.
+- type: eat_and_drink
+  split: train
+  layer: 5
+  text: |-
+    Madame Abgrall avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus.
+    > Est-ce que madame Abgrall a soif ?
+    < Non.
 - type: history
   split: train
   layer: 5
@@ -636859,6 +636888,8 @@
   text: |-
     > écris une courte histoire sur un verre de jus
     < Latifa Arthuis avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus. Maintenant, elle n'avait plus soif.
+    > dirais-tu que Latifa n'a plus soif
+    < Oui.
 - type: access
   split: train
   layer: 5
@@ -642436,6 +642467,8 @@
   layer: 5
   text: |-
     Geneviève avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus.
+    > est-ce que Geneviève a soif
+    < Non.
 - type: trade
   split: train
   layer: 5
@@ -657219,6 +657252,8 @@
   text: |-
     Le verre de jus
     Paule avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus.
+    > peut-on dire que Paule n'a plus soif
+    < Oui.
 - type: symbolic
   split: train
   layer: 5
@@ -657433,7 +657468,9 @@
   split: train
   layer: 5
   text: |-
-    Thaïs avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus.
+    Dina avait un verre de jus. Elle avait faim et soif. Elle but le verre de jus.
+    > Czy Dina jest spragniona?
+    < Nie.
 - type: morning_run
   split: train
   layer: 5
@@ -697683,6 +697720,8 @@
   layer: 5
   text: |-
     Monsieur Seince avait un verre de jus. Il avait faim et soif. Il but le verre de jus.
+    > Dirais-tu que monsieur Seince n'a plus soif ?
+    < Oui.
 - type: talk
   split: train
   layer: 5
@@ -707141,6 +707180,8 @@
   layer: 5
   text: |-
     Youenn Virlouvet avait un verre de jus. Il avait faim et soif. Il but le verre de jus.
+    > est-il vrai que Virlouvet n'a puls soif
+    < Oui.
 - type: followup
   split: train
   layer: 5

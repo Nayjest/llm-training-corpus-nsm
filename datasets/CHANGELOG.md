@@ -44,6 +44,9 @@ stories and talks. Rewording a record can change its hash-based split.
 In `fetch` and `wash_rule` the story can end before the meal, and in
 `eat_and_drink` someone who has just a drink remains hungry
 ([#553](https://github.com/Nayjest/llm-training-corpus-nsm/pull/553)).
+If a meal leaves only one question to ask, the story keeps it even
+when the need was met
+([#562](https://github.com/Nayjest/llm-training-corpus-nsm/pull/562)).
 
 Ukrainian descriptions of moving an object into a backpack or chest
 now choose the preposition from the preceding sound
