@@ -314,3 +314,19 @@
         equal: ["Залиш тільки записи, де в полі «{column}» стоїть «{value}».", "Прибери всі записи, крім тих, де в полі «{column}» «{value}»."]
         more: ["Залиш тільки записи, де в полі «{column}» число більше за {n}.", "Прибери записи, де в полі «{column}» {n} або менше."]
         less: ["Залиш тільки записи, де в полі «{column}» число менше за {n}.", "Прибери записи, де в полі «{column}» {n} або більше."]
+  # The requests of the `convert` records: {format} the target as
+  # `formats` names it, {source} the input, {style} a style the request
+  # names, {columns} the names of the columns where the input has none.
+  convert:
+    plain: ["Запиши це як {format}.", "Перетвори {source} на {format}.", "Зроби з цього {format}.", "Перепиши ці дані як {format}."]
+    with_style: ["Запиши це як {format}: {style}.", "Перетвори {source} на {format}: {style}."]
+    with_columns: ["Зроби з цього {format} з назвами {columns}.", "Перепиши це як {format}; назви полів: {columns}."]
+    this: {md_table: цю таблицю, md_list: цей список, md_numbered: цей список, md_headings: цей текст, csv: цей CSV, tsv: цей TSV, json: цей JSON, yaml: цей YAML, kv: ці записи, fixed: цю таблицю, html_table: цю таблицю, html_list: цей список}
+    styles:
+      json: {pretty: з відступом у два пробіли, one_line: усе в один рядок}
+      csv: {semicolon: крапка з комою як роздільник}
+      md_list: {star: зірочки замість дефісів}
+      md_numbered: {paren: номери з дужкою}
+      html_list: {ol: нумерований список}
+      md_table: {aligned: "стовпці вирівняні, числа праворуч"}
+      fixed: {right: числа праворуч}

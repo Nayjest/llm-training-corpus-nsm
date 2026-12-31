@@ -1,5 +1,6 @@
 """The check of the structured records whose answer is a block of data:
-`transform` (the same format, changed as asked).
+`transform` (the same format, changed as asked) and `convert` (the same
+rows in another format).
 
 The input and the answer are read by `nsm.structured_read`. The request
 is found among every request the language says of the table read back
@@ -9,7 +10,11 @@ generator's: rows sorted by the alphabet of `words.alphabet`, columns
 dropped, kept, renamed or added. The answer must hold the result, names
 and rows in order, in the input's format and style: re-written by this
 module's own renderers where the format has one (a Markdown table,
-aligned text, JSON, CSV and TSV), the same markers elsewhere.
+aligned text, JSON, CSV and TSV), the same markers elsewhere. A
+conversion's request is found among every one the language makes of the
+input, to every format that holds its shape, in its default style or one
+the request names; the answer must hold the same names and rows in the
+target written so.
 """
 
 from __future__ import annotations
@@ -279,6 +284,14 @@ def problems(lang, text: str) -> list[str]:
     named = lead[1] if lead else []
     data, _ = sr.unfenced(data[1:] if lead else data)
     request = lines[asks[0]][2:]
+    if not names_line:
+        try:
+            fmt = sr.read(data).fmt
+        except sr.Unread as e:
+            return bad + [f"the data does not read: {e}"]
+        converted = convert_problems(lang, request, fmt, data, answer, tag, named)
+        if converted is not None:
+            return bad + converted
     try:
         fmt, names, rows = table_of(lang, data, named)
         afmt, anames, arows = table_of(lang, answer, named)
@@ -327,3 +340,117 @@ def plans(lang, request, names, keys, rows, fmt, style, ways, schema, hidden) ->
                     out.append((*applied(lang, n, k, r, op2, extra2), T.answer_style_of(fmt, op2, st)))
     return out
 
+
+# --- convert ----------------------------------------------------------------------
+
+def quoted_names(lang, request: str) -> list[str]:
+    """The names a request gives in the language's quotes: «item», “count”."""
+    q = lang.structured["transform"]["quote"]
+    a, b = q.split("{}")
+    # English puts a comma or a stop inside the quotes: “name,” “age.”
+    return re.findall(re.escape(a) + r"([a-z_]+)[,.]?" + re.escape(b), request)
+
+
+def listed(rows: list[list], keys: list[str], schema: str) -> list[list]:
+    """A list value a human format writes «Оля, Тарас» as the list it is."""
+    s = SCHEMAS[schema]
+    kinds = [s.column(k).kind for k in keys]
+    return [[v.split(", ") if k == "people" and isinstance(v, str) else v for v, k in zip(r, kinds)]
+            for r in rows]
+
+
+def line_of(lang, row: list) -> str:
+    """A row as a list's line: «хліб — 2», «Оля, 34, Львів»."""
+    cells = [human(lang, v) for v in row]
+    return " — ".join(cells) if len(cells) == 2 else ", ".join(cells)
+
+
+def convert_problems(lang, request: str, fmt: str, data: list[str], answer: list[str], tag: str,
+                     named: list[str]) -> list[str] | None:
+    """What is wrong with a convert record; None where the request is
+    no conversion of the data."""
+    from nsm.core.structured import convert as V
+    given = quoted_names(lang, request)
+    for style in FORMATS[fmt].styles:
+        try:
+            d = sr.read(data)
+        except sr.Unread:
+            return None
+        if d.fmt != fmt:
+            return None
+        if fmt in RENDERED or not V.unnamed(fmt, style):
+            names = d.names
+            rows = [[typed(lang, v, fmt) for v in r] for r in d.rows]
+        else:
+            names = given or []
+            rows = d.rows if d.names else [[line] for line in d.rows]
+            if names and not d.names:
+                try:
+                    rows = [sr.cells(r[0], len(names)) for r in rows]
+                except sr.Unread:
+                    continue
+            elif names and d.names:
+                if len(names) != len(d.names):
+                    continue
+            rows = [[typed(lang, v, fmt) for v in r] for r in rows]
+        if fmt in RENDERED and style not in styles(lang, fmt, data, names, rows):
+            continue
+        if fmt not in RENDERED and style_of(fmt, data) not in ("", style):
+            continue
+        shape = "lists" if any(isinstance(v, list) for r in rows for v in r) else \
+            "one" if len(rows) == 1 else "rows"
+        for target in FORMATS:
+            if target == fmt or (fmt, target) not in V.pairs(shape) and shape != "rows":
+                continue
+            for flag, tstyle in [(False, FORMATS[target].styles[0]),
+                                 *[(True, s) for s in V.NAMED_STYLES.get(target, ())]]:
+                if request not in V.requests(lang, fmt, style, target, tstyle, flag, names):
+                    continue
+                if V.nameless(target, tstyle):
+                    lines = [r[0] if len(r) == 1 else line_of(lang, r) for r in rows]
+                    return lines_problems(lang, target, tstyle, tag, answer, lines)
+                for schema, keys in mappings(lang, names, "json"):
+                    if keys == names:
+                        return answer_problems(lang, target, tstyle, tag, answer, names,
+                                               listed(rows, keys, schema), schema)
+                return [f"no schema has the columns {names}"]
+    return None
+
+
+def lines_problems(lang, target, tstyle, tag, answer, lines) -> list[str]:
+    """A list whose lines name no column: each line the row's own."""
+    if tag and tag != FORMATS[target].fence:
+        return [f"an answer fenced as {tag} for {target}"]
+    try:
+        d = sr.read(answer)
+    except sr.Unread as e:
+        return [f"the answer does not read: {e}"]
+    if d.fmt != target or d.names:
+        return [f"the answer is {d.fmt}, the request asks {target}"]
+    if d.rows != lines:
+        return [f"the answer's lines {d.rows}, the input's {lines}"]
+    if style_of(target, answer) != tstyle:
+        return [f"the answer is {style_of(target, answer)}, not {tstyle}"]
+    return []
+
+
+def answer_problems(lang, target, tstyle, tag, answer, names, values, schema) -> list[str]:
+    if tag and tag != FORMATS[target].fence:
+        return [f"an answer fenced as {tag} for {target}"]
+    try:
+        d = sr.read_as(target, answer)
+    except sr.Unread as e:
+        return [f"the answer does not read: {e}"]
+    afmt, anames, arows = d.fmt, d.names, [[typed(lang, v, target) for v in r] for r in d.rows]
+    if afmt != target:
+        return [f"the answer is {afmt}, the request asks {target}"]
+    if not anames or anames[0] == "":
+        anames = names[:1] + anames[1:] if anames else names
+    arows = listed(arows, names, schema)
+    if (anames, arows) != (names, values):
+        return [f"the answer holds {anames} {arows}, the input {names} {values}"]
+    if target in RENDERED and rendered(lang, target, tstyle, names, values) != "\n".join(answer):
+        return [f"the answer is not {target} written {tstyle}"]
+    if target not in RENDERED and style_of(target, answer) not in ("", tstyle):
+        return [f"the answer is {style_of(target, answer)}, not {tstyle}"]
+    return []

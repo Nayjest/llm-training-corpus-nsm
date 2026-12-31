@@ -3447,7 +3447,45 @@ rows in order. Where the format has a renderer there (a Markdown table,
 aligned text, JSON, CSV, TSV), the answer must also be written exactly
 in the input's style, or in the aligned style it was asked for.
 
-`convert` and `repair` come next.
+The `convert` family writes the same rows in another format, any of the
+twelve into any other that holds the table's shape (a list value fits
+JSON, YAML, headings and `key: value` lines, not a table). A conversion
+keeps every name as it is, so its columns are the English identifiers in
+every format, tables included (D5 of the proposal). The target takes its
+default style unless the request names another; a list whose lines name
+no column comes with a request that names them:
+
+````text
+Ось дані:
+```json
+{"name": "Пушок", "animal": "папуга", "age": 2, "owner": "Леван"}
+```
+> Перепиши ці дані як YAML.
+< ```yaml
+name: Пушок
+animal: папуга
+age: 2
+owner: Леван
+```
+````
+
+````text
+> Rewrite this as a table in Markdown; the field names: “name,” “animal” and “age.”
+Pets:
+```
+* Smoky, parrot, 8
+```
+< ```markdown
+| name | animal | age |
+|---|---|---|
+| Smoky | parrot | 8 |
+```
+````
+
+The twelve held pairs of §7 (each format once as a source and once as a
+target) come only in probe, at train sizes.
+
+`repair` comes next.
 
 ## Definitions
 

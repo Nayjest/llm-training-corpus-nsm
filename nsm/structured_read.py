@@ -244,9 +244,26 @@ def read_lines(lines: list[str]) -> Data:
     raise Unread("no list")
 
 
+def read_as(fmt: str, lines: list[str]) -> Data:
+    """The data read as the format it should be in: one `key: value`
+    record and a YAML mapping are the same text."""
+    readers = {"json": read_json, "yaml": read_yaml, "csv": read_separated, "tsv": read_separated,
+               "html_table": read_html, "html_list": read_html, "md_table": read_md_table,
+               "fixed": read_fixed, "kv": read_kv, "md_headings": read_headed}
+    if fmt in readers:
+        d = readers[fmt](lines)
+    else:
+        d = read_headed(lines) if any(line.startswith("  ") for line in lines) else read_lines(lines)
+    if d.fmt != fmt:
+        raise Unread(f"{d.fmt}, not {fmt}")
+    return d
+
+
 def read(lines: list[str]) -> Data:
     """The data of a record, whatever its format: the first that reads it."""
     first = lines[0]
+    if "---" in lines:
+        return read_kv(lines)
     if first.startswith(("[", "{")):
         return read_json(lines)
     if first.startswith("<"):
