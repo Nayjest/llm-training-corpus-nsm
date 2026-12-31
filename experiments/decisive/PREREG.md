@@ -86,10 +86,12 @@ two keys:
   are the same. The decisive words are the ones the generator's marks point at: each
   contrast answer's deciding word, and pretend's turned values. Before the run, the
   tokenizer is checked to give each of them one token.
-  - On the 0.33.0 tokenizer, 378 of the 469 deciding words and 308 of the 383 values
-    are split. They are 47% and 48% of their occurrences. As one list over the six
-    languages, 398 of the 521 decisive words are split.
-  - The names are left out: 51,518 of 51,605 name words are split, and a vocabulary
+  - On T0's tokenizer (`bpe8k-de-en-es-fr-pl-uk-d0.34.0-chat-digits`), 370 of the 469 deciding
+    words and 294 of the 383 values are split inside a piece the pre-tokenizer keeps
+    together: 46% of their occurrences each. As one list over the six languages, 389
+    of the 521 decisive words are split. TOK's tokenizer splits none, at the same
+    8,192 tokens.
+  - The names are left out: 51,550 of 52,046 name words are split, and a vocabulary
     of 8,192 cannot hold them.
   - The counts are in `splitcount.json`.
 - **MORE.** `[data] pretend_per = 8`: each capital's and language's fact told with

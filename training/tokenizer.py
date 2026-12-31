@@ -225,6 +225,7 @@ def split_digits(plain: str) -> str:
         "made_from": {"tokenizer": plain, "tokenizer_sha256": meta["tokenizer_sha256"],
                       "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; "
                                  "vocabulary and merges as they are"},
+        **({"whole": meta["whole"]} if "whole" in meta else {}),
         "trained_on": meta["trained_on"], "languages": meta["languages"], "dataset": meta["dataset"]})
 
 

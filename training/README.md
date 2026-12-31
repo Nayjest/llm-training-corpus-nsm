@@ -1088,12 +1088,15 @@ Its name carries `-whole`.
 - **How they are kept whole.** The merges are learnt from train with each decisive
   word `WHOLE_TIMES` more times. A tokenizer that still splits any of them is
   refused. The list is kept beside the tokenizer, in `whole.txt`.
-- **Names are left out.** The current tokenizer splits almost all of the 51,605
-  name words of the same sample, and a vocabulary of 8,192 cannot hold them whole.
-- **How many are split now.** On the 0.33.0 tokenizer, 378 of the 469 deciding words
-  and 308 of the 383 values are split: 47% and 48% of their occurrences. As one list
-  over the six languages, 398 of the 521 decisive words are split
-  (`experiments/decisive/splitcount.json`).
+- **A hyphen or an apostrophe always parts a word** (Буенос-Айрес, в'єтнамською),
+  and no merge crosses it. So a word counts as whole when each of its pieces is one
+  token (`pieces_split`).
+- **Names are left out.** The current tokenizer splits 51,550 of the 52,046 name
+  words of the same sample, and a vocabulary of 8,192 cannot hold them whole.
+- **How many are split now.** On the 0.34.0 tokenizer, 370 of the 469 deciding words
+  and 294 of the 383 values are split: 46% of their occurrences each. As one list
+  over the six languages, 389 of the 521 decisive words are split, and the `-whole`
+  tokenizer splits none (`experiments/decisive/splitcount.json`).
 
 ## More contrast records
 
