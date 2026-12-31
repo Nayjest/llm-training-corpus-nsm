@@ -56,7 +56,8 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
-The CLI and standard training use eight domains plus journal. Use
+The CLI and standard training use eight ordinary domains, journal and
+the [direction panels](#direction-panels). Use
 `--domains dependency` to inspect just the [two-round game](../experiments/dependency/README.md).
 The player names change in the `names` pair and the answer must name
 the new winner. Rewording, changing the object and restating the
@@ -139,7 +140,7 @@ python -m nsm.contrast --split probe --each 32 --pairs --out nsm/out/family-prob
 
 The default seed is 7. The same seed gives matching semantic samples in
 de, en, es, fr, pl and uk. `--each` counts batches per language and domain.
-For the finite journal it stops at the last available scenario. Large
+For journal and panel tasks it stops at the last available family. Large
 quotas in a small split can exhaust a domain. A failed draw raises an
 error instead of counting a repeated family.
 
@@ -181,6 +182,7 @@ Changing the person in the question keeps the story byte-identical.
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
 | dependency | Swap previous times or reverse the explicit rule, swap current players, or reverse one comparison | Native `relation.ends` selects the player. Replay sorts the earlier moves or resolves an explicit rule, then reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
+| panels | Flip a link, the observed direction or the rule in force | Propagate same or opposite directions. A separate reader enumerates assignments compatible with the visible facts. |
 
 The journal keeps the opening and consequences of the pack story. Its
 questions test access to the narrative, including copying the first or
@@ -188,6 +190,54 @@ last entry a person read. Only `branch_rendered` involves a native
 change to the story. `branch_answer_changed` records a changed reply on
 such an edge. A quoted answer can change with the wording of an entry.
 Do not count every timeline as a new transition in the underlying pack.
+
+## Direction panels
+
+Each arrow points up or down. If A and B point opposite ways and B and
+C also point opposite ways, an observation that A points up tells us C
+points up. A disconnected arrow may remain unknown. The answer depends
+on the active links, including any override or change at a signal.
+
+| Domain | Operation | Training families per language | Chats per family |
+|---|---|---:|---:|
+| panel-one | Follow one link | 108 | 4 |
+| panel-two | Compose two links | 54 | 8 |
+| panel-three | Compose three links | 27 | 16 |
+| panel-select | Ignore an irrelevant link | 27 | 16 |
+| panel-exception | Replace the usual rule when a lamp is on | 27 | 16 |
+| panel-change | Use the rule in force before or after a signal | 27 | 16 |
+| panel-partial | Distinguish an entailed direction from missing evidence | 3 | 144 |
+| panel-combined | Apply an override followed by another link | 0 | 32 |
+
+The [generator](../nsm/core/contrast/panels.py) rotates the disconnected
+arrow in each partial family. The other inputs are one and two steps
+from the target. An observed name and a target name alone
+then give equal counts of up, down and unknown. Each binary task has
+216 examples of each answer per language. Each partial task has 144
+of each answer. A [reader](../nsm/core/contrast/panel_read.py) checks
+the rendered text independently. Both use the same translations from
+each language's `contrast.yaml`. Wording stays fixed across interventions.
+
+Selection, override and signal tasks include a third link. With a lamp
+or signal it appears under the same unconditional heading as in the
+probe. Training questions never require following that link. Using the
+last link and the observation alone gets 50% in all three tasks.
+Using either of the two candidate rules unconditionally still gets
+75% because the rules agree in half the grid. Check full families and
+the cases where the candidates disagree. Either fixed choice gets 50%
+on those cases.
+
+All tasks share split ownership by the sorted set of symbols, including
+across languages and seeds. Each size reserves six symbol sets for
+validation and six for the probe. The combined task is only in the probe.
+It tests a withheld combination of operations within the same setting.
+
+Use `panels.batches(code, task, seed, split)` for these streams. Without
+`--each`, the CLI draws the full panel quotas and ten batches per other
+domain. Explicit caps count families and can give partial evidence a
+larger share of exported chats. Report by task. For example, inspect
+the held combination and its paired controls with
+`python -m nsm.contrast --split probe --domains panel-combined --pairs --out nsm/out/panel-probe`.
 
 ## Ownership and replay
 
@@ -204,8 +254,10 @@ Keys group casts, nouns, wordings, turn subsets, translations and
 interventions. They also collapse role reversals for transfers, reflected
 domino rows, alternative durations at the same arrivals and continuations
 of the same pack root. The key determines a stable digest and one split.
-Transfers use the existing dialogue holdout. Elsewhere the first 16 bits
-reserve 3/16 of keys. The last bit divides those keys into valid and probe.
+Transfers use the existing dialogue holdout. Panels reserve fixed symbol
+sets for validation and probe across all tasks and languages. In the other
+domains the first 16 bits reserve 3/16 of keys. The last bit divides
+those keys into valid and probe.
 
 The return-order intervention replaces roughly a quarter of the belief
 families in each split, including valid and probe. The same key still
@@ -289,15 +341,20 @@ and leaves unexpected box contents out.
 ## Training and evaluation
 
 Run `python -m training.train training/configs/s.toml` or the usual
-chat recipe. For six languages the standard path requests 3,264
-batches, including 384 dependency families with 12,288 chats. Each
-family contributes eight stories with three standalone questions and
+chat recipe. For six languages the standard path requests 4,902
+batches, including 1,638 panel families with 18,144 chats and 384
+dependency families with 12,288 chats. Each dependency family
+contributes eight stories with three standalone questions and
 one multi-turn chat each. The trainer assigns a separate row to each new chat
 and carries over batches that need more space. The actual order and
 number delivered depend on the spare space after packing. Inspect
 `dataset.contrast` in the run metadata. A control uses `--no-contrast`.
 
-In a CPU capacity check using the 0.35.0 six-language tokenizer and
+Each window reports how many pending families exceeded the remaining
+token budget in `over_budget`. A deferred family can appear again in
+later windows. Use the final window to count outstanding batches.
+
+Before panels, in a CPU capacity check using the 0.35.0 six-language tokenizer and
 seed 0, the standard packer placed all 3,264 batches in ten windows of
 12,000 synthetic 512-token rows each. Each row began with one separator.
 The 85,072 chats used 10,857,903 spare positions including separators

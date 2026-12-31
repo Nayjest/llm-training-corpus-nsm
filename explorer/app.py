@@ -767,13 +767,19 @@ def playground(request: Request, lang: list[str] = Query([]), scenario: str = ""
 def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
                   split: str = "train", seed: int = 7):
     from nsm.contrast import extra_pairs, selected
-    from nsm.core.contrast import DOMAINS, SPLITS, journal, stream
+    from nsm.core.contrast import DOMAINS, SPLITS, journal, panels, stream
     known(lang)
-    domains = (*DOMAINS, "journal")
+    domains = (*DOMAINS, "journal", *panels.TRAIN)
+    if split == "probe":
+        domains = (*domains, panels.HELD)
     if domain not in domains or split not in SPLITS:
         raise HTTPException(404, "Unknown contrast domain or split")
-    batches = (journal.journals(lang, seed, split) if domain == "journal"
-               else stream(lang, domain, seed, split))
+    if domain == "journal":
+        batches = journal.journals(lang, seed, split)
+    elif domain in panels.PLANS:
+        batches = panels.batches(lang, domain, seed, split)
+    else:
+        batches = stream(lang, domain, seed, split)
     batch = next(batches, None)
     if batch is None:
         raise HTTPException(404, "No available family for this selection")

@@ -294,11 +294,12 @@ class Pages(unittest.TestCase):
         self.get("/generate")
 
     def test_contrast(self):
-        from nsm.core.contrast import DOMAINS
+        from nsm.core.contrast import DOMAINS, panels
         from nsm.core.contrast.read import validate
         self.assertIn("/generate/contrast", self.get("/generate"))
-        for domain in (*DOMAINS, "journal"):
-            url = f"/generate/contrast?lang=uk&domain={domain}&seed=7&split=valid"
+        for domain in (*DOMAINS, "journal", *panels.PLANS):
+            split = "probe" if domain == panels.HELD else "valid"
+            url = f"/generate/contrast?lang=uk&domain={domain}&seed=7&split={split}"
             page = client.get(url)
             self.assertEqual(page.status_code, 200)
             self.assertIn("answer changes", page.text)
@@ -308,7 +309,7 @@ class Pages(unittest.TestCase):
             for pair in page.context["pairs"]:
                 for side in ("left", "right"):
                     row = pair[side]
-                    self.assertEqual(row["split"], "valid")
+                    self.assertEqual(row["split"], split)
                     self.assertEqual(row["family"], page.context["family"])
                     validate("uk", row["messages"])
         for domain in ("dependency", "visit", "space", "circuit"):
@@ -317,7 +318,8 @@ class Pages(unittest.TestCase):
                 page = client.get(f"/generate/contrast?lang=uk&domain={domain}&seed=7&split={split}")
                 axes = {p["axis"] for p in page.context["pairs"]}
                 self.assertEqual(axes & expected, expected if split == "probe" else set())
-        for bad in ("lang=unknown", "domain=other", "split=foreign"):
+        for bad in ("lang=unknown", "domain=other", "split=foreign",
+                    "domain=panel-combined&split=valid", "domain=panel-combined&split=train"):
             self.assertEqual(client.get("/generate/contrast?"+bad).status_code, 404)
 
     def test_rules(self):

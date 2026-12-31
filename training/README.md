@@ -64,6 +64,13 @@ A run id names the recipe and the decoder's version, not the rest of the
 code: see [Run ids](#run-ids) before training a recipe that another run
 trained the same day.
 
+Training is not bit-reproducible by default: two runs of one config and
+seed may differ, because GPU kernels can add in another order each time.
+`--deterministic`, or `[train] deterministic = true`, makes a repeat give
+the same weights, at about 1.1× the step time. Use it to pair arms on the
+same seeds, to let one control serve later arms, and to reproduce or debug
+a run: see [Deterministic runs](#deterministic-runs).
+
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
@@ -801,14 +808,20 @@ below still runs on the remaining ordinary replay rows.
 
 ### Contrast families
 
-The standard trainer draws 64 batches per domain and language plus
-32 journal batches per language across the run. The eight domains include
+The standard trainer draws 64 batches per ordinary domain and language plus
+32 journal batches per language across the run. The eight ordinary domains include
 [dependency](../experiments/dependency/README.md), where the reader infers
 the winning move from a previous round and applies the rule to new players.
 Each question opens a
 standalone chat with its full story. The same world also has a multi-turn
 chat. The stream uses the training split only. The six languages share
 split ownership with the [held-out pairs](../docs/contrast.md).
+
+The standard stream also includes seven [direction panel tasks](../docs/contrast.md#direction-panels)
+with 432 independent chats per task and language. Their 1,638 complete
+families add 18,144 chats in six languages. Each chat asks one question.
+The combined override and second link appear only in the probe.
+Each panel task has a separate cell in `dataset.contrast`.
 
 The trainer spreads the draw across the main epochs and the chat phase
 in proportion to their step counts. The bundled plateau recipe can stop
@@ -824,10 +837,10 @@ add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
 Short runs can leave some batches out. Smoke runs request eight
-domain batches in total. The chat template is available on exported
+ordinary domain batches and one four-chat panel family. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
-Ordinary runs have `-families` in their name. Resuming a seven-domain
+Ordinary runs have `-families` in their name. Resuming a seven- or eight-domain
 contrast checkpoint preserves its original draw, even when saved
 during the first epoch. For a control or to resume
 a checkpoint from before this default, pass `--no-contrast`, set
@@ -1187,6 +1200,61 @@ the same bin on 91.8% of changed-event pairs. Ranking passed 62 of 1,536
 event pairs, 367 of 1,536 rule pairs and none of 768 translated grids.
 The source gain in ranking was −0.07 percentage points against either
 control, with a paired 95% interval from −0.81 to +0.68 points.
+
+### Composition diagnostics
+
+The same evaluation asks three independent questions about each full
+source story at all 128 depots (four in smoke runs). Both rules and
+both parcel weights appear at every depot.
+
+1. **Rule** asks which bin takes parcels under the stated weight, e.g.
+   510 g. Replies use `1.` and `2.`.
+2. **Role** asks whether the parcel weighs less or more than that same
+   explicit weight. Replies use `A.` and `B.`, with the mapping reversed
+   at half the depots and balanced across the two rule word orders.
+3. **Application** reuses the original bin question and its scores. Each
+   prompt contains only the story and its own question. The model never
+   receives earlier answers.
+
+Across six languages this adds 6,144 questions to the original 9,216
+distinct prompts. The scorer also evaluates an empty user turn once
+per answer alphabet. `calibrated` ranks by mean token log probability
+minus each candidate's empty-turn baseline, including the stop in both.
+This can change the application score compared with the original raw
+`rank` on the same items. Ties miss. `exact` requires a greedy whole turn.
+Unsupported answers, excessive context length or malformed diagnostic
+grids leave the primary scores intact. Check `composition_skipped` for
+the reason. Errors such as nonfinite model scores still stop evaluation.
+
+`transfer.composition` in `summary.json` reports both modes overall and by
+language, with a separate suite hash. `run.json` keeps the overall counts in
+`result.transfer.composition`. `steps_transfer.jsonl.gz` holds all three
+answers and scores per story. Best weights use `transfer_best` and
+`steps_transfer_best.jsonl.gz`. Standalone scoring includes these diagnostics
+in `composition` and the same rows file. The export command above writes
+the original benchmark questions.
+
+Each unit is a single item, a pair with a changed rule, a pair with a
+changed event, or a full grid in one language. A task passes only when
+every answer to it in that unit is correct. `both` counts units that pass
+rule and role, and `joint` counts those also passing application.
+`application_given_both` is `joint / both`, reported as `null` if no
+unit qualifies. Check the denominator before comparing checkpoints.
+Single answers can be right by chance. A constant bin and a constant
+letter yield 50% conditional item accuracy and no eligible pairs or grids.
+Translations reuse the same facts. The generated scores table contains
+two rows per run. Per-language and per-unit details stay in the summary.
+
+On the same VG2 S checkpoint, all 12,288 original rows matched the
+earlier evaluation, including candidate scores. Greedy decoding gave
+922 valid role replies out of 3,072. Of the 15 items passing both
+prerequisites, none passed application. Calibrated ranking passed 1,513
+rule questions, 1,536 role questions and 1,560 applications. Application
+passed for 339 of 759 eligible items, 83 of 205 eligible rule pairs and
+one of seven eligible event pairs. No full grid qualified. The small
+number of eligible event pairs limits conclusions about composition.
+One local evaluation took 45.1 seconds for the main probe and another
+38.8 seconds for the diagnostic, including row export.
 
 ## External books
 
@@ -1737,6 +1805,56 @@ New [benchmark](../bench/README.md) rows and their summary totals record
 below includes unversioned results. A rerun of an existing evaluation
 replaces its JSONL and summary entry, so retain the original files if
 both measurements are needed.
+
+## Deterministic runs
+
+`[train] deterministic = true`, or `--deterministic`, turns on deterministic
+kernels: cuBLAS with a fixed workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) and
+PyTorch's deterministic algorithms, which raise where an op has none. A run of one
+config and seed then gives bit-identical weights on any machine with the same
+GPU, image and packages. The flag is kept in run.json's config.
+
+It is off by default, and stays so: of the recipes only `s-c-fast-x3-det` turns
+it on, and runs without it keep the speed they had. Turn it on where the
+comparison needs it.
+
+- **When to use it.**
+  - Paired comparisons: arms trained on the same seeds, where a difference
+    should be the arms', not the machines'.
+  - A control trained once and reused by later arms on its seeds, as long as
+    nothing that trains has changed: the code, the datasets, the tokenizer
+    and the pool.
+  - Debugging and reproducing a run: a repeat of a config and seed retraces it
+    step for step.
+  - Not needed for a single run or a smoke run.
+- **Its limits.**
+  - Bit-identity holds only on the same GPU model, the same image and the same
+    packages. A launch that should repeat another's runs keeps one GPU model in
+    `gpus`, and the same `image` and `pip`
+    ([cloud/README.md](cloud/README.md#the-launch-file)).
+  - PyTorch raises on an op that has no deterministic version. A recipe that
+    uses one stops with an error when the op is first called, rather than
+    training on without the guarantee.
+  - So far it has been checked on GPUs only on the S fast recipe (S, about an
+    hour on an RTX 3090) with the vg2 decoder, in the pilot's runs under "What it
+    showed" below. vg3's
+    fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
+    not been checked under it yet. On the CPU, vg3's S model trains under the
+    switch with no op raising and repeats exactly. Before relying on it for
+    another recipe or decoder, train one seed of it twice and compare.
+
+- **What it buys.** Arms can be paired on the same seeds with no machine noise
+  between them. A control trained once can serve later arms on those seeds, as
+  long as nothing that trains has changed: the code, the datasets, the tokenizer
+  and the pool.
+- **What it showed.** In the generator-targets pilot, T0 at seed 0 was trained on
+  two machines (in Estonia and in Bulgaria) and gave the same final weights,
+  `8e014f6ade57e91c…`, and the same 391 of 977 checks. A later check of a weighted
+  arm at seed 0 matched as well.
+- **The cost.** About 1.1× the step time; the FAGI line measured 1.12×.
+- **The config.** [`s-c-fast-x3-det`](configs/s-c-fast-x3-det.toml) is
+  `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
+  with the plain recipe's.
 
 ## Runs
 
