@@ -49,6 +49,17 @@ that were above it when the ceiling came.
 
 Reads `datasets/<lang>/records.yaml`, the train split: run after
 `python -m nsm.release`.
+
+    python -m nsm.guess --bench           # the bench's question-only score
+
+With `--bench`, the same guesser answers the bench's questions
+(bench/cases/<lang>.yaml) from the question alone, graded as a model's
+reply is (bench/run.py): its pattern's most common answer, with P1, P2…
+the people the case's text names in that order and X the thing its
+question names. A question whose pattern train never asks is not
+answered. A model's score on a skill is worth what it is above the
+guesser's: «Who hid the ball? — P1» passes where the hider is named
+first, and a model that only learned that passes too.
 """
 
 from __future__ import annotations
@@ -392,6 +403,48 @@ def structured(code: str, records: list[dict]) -> tuple[list[str], int]:
     return lines, failed
 
 
+def bench(code: str, records: list[dict], cases: list[dict] | None = None) -> list[str]:
+    """The guesser's score on the bench cases of a language (`cases`, or
+    the bench's own), by skill, the skills it passes first."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bench_run", REPO / "bench" / "run.py")
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    lang = Language.load(code)
+    masks, library = Masks.of(lang), Library.load()
+    found = patterns(records, masks, {*library.scenarios, "story"})
+    best: dict[str, tuple[int, str]] = {}           # a pattern → (records, its usual answer)
+    for (_, pattern), answers in found.items():
+        n = sum(answers.values())
+        if n > best.get(pattern, (0, ""))[0]:
+            best[pattern] = (n, answers.most_common(1)[0][0])
+    total, right, asked = Counter(), Counter(), Counter()
+    for case in run.load_cases(code) if cases is None else cases:
+        named: list[str] = []                       # the case's people, as first named
+        for piece, who in masks.runs(case["text"]):
+            if piece == "P" and who and who[0] not in named:
+                named.append(who[0])
+        for question, _, expect, reject in run.checks(case):
+            total[case["skill"]] += 1
+            pattern = masks.mask(question, {}) if question else ""
+            if not question or isinstance(expect, dict) or pattern not in best:
+                continue
+            asked[case["skill"]] += 1
+            things = [t for t in TOKEN.findall(question) if t.lower() in masks.things]
+            guess = re.sub(r"P(\d+)", lambda m: named[int(m[1]) - 1]
+                           if int(m[1]) <= len(named) else m[0], best[pattern][1])
+            guess = re.sub(r"\bX\b", lambda m: things[0] if things else m[0], guess)
+            right[case["skill"]] += run.passed(guess, expect, reject, question)
+    n, k, a = sum(total.values()), sum(right.values()), sum(asked.values())
+    lines = [f"{code}: the question alone passes {k} of {n} bench checks ({k / max(n, 1):.1%}); "
+             f"{a} have a pattern train asks"]
+    for skill in sorted(total, key=lambda s: (-right[s] / total[s], s)):
+        if right[skill]:
+            lines.append(f"  {skill:24} {right[skill]:4}/{total[skill]:<4} "
+                         f"{right[skill] / total[skill]:6.1%}")
+    return lines
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -399,11 +452,16 @@ def main() -> None:
     ap.add_argument("--lang", default="", help="comma-separated; all by default")
     ap.add_argument("--all", action="store_true",
                     help="list the patterns the scenario fixes as well")
+    ap.add_argument("--bench", action="store_true",
+                    help="the bench's score of the guesser, by skill, and nothing else")
     a = ap.parse_args()
     failed = 0
     for code in a.lang.split(",") if a.lang else Language.available():
         path = REPO / "datasets" / code / "records.yaml"
         records = yamlio.loads(path.read_text(encoding="utf-8"))
+        if a.bench:
+            print("\n".join(bench(code, records)), flush=True)
+            continue
         lines, n = report(code, records, a.all)
         more, m = structured(code, records)
         print("\n".join(lines + more), flush=True)

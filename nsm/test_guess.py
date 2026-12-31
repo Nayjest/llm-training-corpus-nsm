@@ -17,12 +17,29 @@ from dataclasses import replace
 from nsm.core import forms, talk
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
-from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, fixed, packs, patterns
+from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, bench, fixed, packs, patterns
 
 
 def story(text: str, *pairs: tuple[str, str], type: str = "story") -> dict:
     lines = [text] + [line for q, a in pairs for line in (f"> {q}", f"< {a}")]
     return {"type": type, "split": "train", "text": "\n".join(lines)}
+
+
+class Bench(unittest.TestCase):
+
+    def test_the_question_alone_answers_who_is_named_first(self):
+        # train always names the one who put it first; the bench case
+        # does too, so the guesser passes it, with the case's own name
+        records = [story(f"{a} put a cup under the bed. {b} came in.",
+                         ("Who put the cup under the bed?", f"{a}."))
+                   for a, b in [("Mary", "Tom"), ("John", "Anna")] * 3]
+        case = {"id": "x", "lang": "en", "skill": "belief",
+                "text": "Henry put a ball under the bed. Grace came in.",
+                "ask": [{"q": "Who put the ball under the bed?", "expect": ["Henry"]},
+                        {"q": "Where is the ball?", "expect": ["under the bed"]}]}
+        lines = bench("en", records, [case])
+        self.assertIn("passes 1 of 2 bench checks", lines[0])
+        self.assertIn("1 have a pattern train asks", lines[0])
 
 
 class Patterns(unittest.TestCase):
