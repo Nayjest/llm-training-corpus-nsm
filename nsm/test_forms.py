@@ -14,6 +14,7 @@ that follow, and the checks read every form back.
 from __future__ import annotations
 
 import random
+import re
 import unittest
 from unittest import mock
 
@@ -34,6 +35,26 @@ class Forms(unittest.TestCase):
 
     def scene(self, name: str, seed: int = 0):
         return generate(self.library, random.Random(seed), name)
+
+    def test_openings_cover_prefixes_before_the_question_word(self):
+        # "Who ..." and "So who ..." share a question word. Only look
+        # before the first slot, so "{clause}. Why?" is not an opening.
+        def words(template):
+            return re.findall(r"\w+", template.partition("{")[0].casefold())
+
+        for code in Language.available():
+            lang = Language.load(code)
+            openings = tuple(p + " " for p in lang.ask.get("openings", ()))
+            for key in ("who", "why", "where", "what", "feel", "how_many"):
+                direct, *variants = forms.listed(lang.questions[key])
+                self.assertFalse(direct.startswith(openings), (code, direct))
+                head = words(direct)
+                if not head:  # the question word itself can be inflected in a slot
+                    continue
+                for variant in variants:
+                    prefix = words(variant)
+                    if head[0] in prefix and prefix[0] != head[0]:
+                        self.assertTrue(variant.startswith(openings), (code, variant))
 
     def test_only_a_repeated_opening_takes_the_direct_wording(self):
         questions = [q for i in range(12) for q in self.scene("moved_while_away", i).questions
