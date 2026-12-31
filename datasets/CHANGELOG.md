@@ -45,9 +45,24 @@ record's language. Answers that are data come in a fenced block. The
 `probe.txt` file gains the structured records that show a hold-out of
 `nsm/core/structured/schemas.yaml`, tagged `structured:held`.
 
+A check of the data gets a statement as its answer, and the wordings
+of repair records agree with their nouns in every language
+([#589](https://github.com/Nayjest/llm-training-corpus-nsm/pull/589)).
+
 The stories gain more causes, and either partner can now be named
 first in a couple's opening line
 ([#573](https://github.com/Nayjest/llm-training-corpus-nsm/pull/573)).
+An opening may now be left out, and a new line, "X lived next door
+to Y", names either person first. Because of that, the opening no
+longer gives away who invites, asks or helps
+([#588](https://github.com/Nayjest/llm-training-corpus-nsm/pull/588)).
+A time of day everyone knows is marked as common sense, while the
+time of an arbitrary detail is drawn from the part of the day that
+fits ([#587](https://github.com/Nayjest/llm-training-corpus-nsm/pull/587)).
+Two questions in a row no longer start with the same opening phrase,
+and a count question no longer reveals its answer through the
+wording chosen for it
+([#584](https://github.com/Nayjest/llm-training-corpus-nsm/pull/584)).
 The question alone now answers fewer story records.
 
 ## 0.35.0 - 2026-12-31

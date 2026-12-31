@@ -19,7 +19,7 @@
     In einem Korb waren zehn Schlüssel, und alle waren gelb. In einer Schachtel waren fünf Schlüssel, und alle waren schwarz. Marita nahm einen Schlüssel aus der Schachtel.
     > Wie viele Schlüssel sind in der Schachtel?
     < Vier Schlüssel.
-    > Wie viele Schlüssel hat Marita?
+    > Wie viele Schlüssel hat Marita jetzt?
     < Einen Schlüssel.
     > Welchen Schlüssel hat Marita?
     < Einen schwarzen.
@@ -167,7 +167,7 @@
     > sag mal, wie fühlt sich Michelle
     < Froh.
 - type: buy_thing
-  split: train
+  split: valid
   layer: 7
   tags: [scene:buy_thing]
   text: |-
@@ -177,7 +177,7 @@
     < Bei Sylvie.
     > Warum hat die Verkäuferin Sylvie den Bleistift verkauft?
     < Weil Sylvie der Verkäuferin einen Euro bezahlt hat.
-    > Wie viele Euro hat Sylvie?
+    > Kannst du zählen, wie viele Euro Sylvie hat?
     < Drei Euro.
     > Die Verkäuferin hat Sylvie gesagt, dass der Bleistift einen Euro koste. Was ist danach passiert?
     < Sylvie hat der Verkäuferin einen Euro bezahlt.
@@ -239,7 +239,7 @@
     > würdest du sagen, dass Henry nicht mehr friert
     < Ja.
 - type: come_and_ask
-  split: valid
+  split: train
   layer: 1
   tags: [scene:come_and_ask]
   text: |-
@@ -248,7 +248,7 @@
     < Bei Dorit.
     > Sag mal, wer ist zu Benita gegangen?
     < Dorit.
-    > Sag mal, wie fühlt sich Dorit?
+    > Wie fühlt sich Dorit?
     < Froh.
     > Warum?
     < Weil Benita Dorit das Buch gegeben hat.
@@ -403,7 +403,7 @@
   tags: [scene:eat_some]
   text: |-
     Goldie Hollmann hatte fünf Eier. Sie aß zwei Eier. Jetzt hatte sie drei Eier.
-    > Kannst du zählen, wie viele Eier Frau Hollmann hat?
+    > Wie viele Eier hat Frau Hollmann?
     < Drei Eier.
 - type: eat_then_give
   split: train
@@ -413,9 +413,9 @@
     Natan hatte acht Bonbons. Er aß zwei Bonbons. Danach gab er Barbara fünf Bonbons.
     > То хто з'їв дві цукерки?
     < Натан.
-    > Можеш сказати, скільки цукерок у Натана?
+    > Цікаво, скільки цукерок у Натана?
     < Одна цукерка.
-    > Підкажи, скільки цукерок у Барбари.
+    > Скільки цукерок тепер у Барбари?
     < П'ять цукерок.
     > У кого більше цукерок: у Натана чи в Барбари?
     < У Барбари.
@@ -592,13 +592,13 @@
     > Wer spricht Französisch?
     < Lorenz.
 - type: found_more
-  split: train
+  split: valid
   layer: 2
   tags: [scene:found_more]
   text: |-
     Ralph Krecke
     Herr Krecke hatte drei Puppen. Er fand noch vier Puppen.
-    > Kannst du zählen, wie viele Puppen Herr Krecke hat?
+    > Wie viele Puppen hat Herr Krecke?
     < Sieben Puppen.
 - type: found_then_give
   split: train
@@ -610,7 +610,7 @@
     < Danilo.
     > Wie viele Puppen hat Danilo jetzt?
     < Acht Puppen.
-    > Nein, ich meinte Johann.
+    > Und Johann?
     < Eine Puppe.
     > Wer hat mehr Puppen: Danilo oder Johann?
     < Danilo.
@@ -666,13 +666,13 @@
     < Naomi hatte eine Pflaume und vier Birnen. Sie gab Ingo drei Birnen.
     > Wer genau hat Ingo drei Birnen gegeben?
     < Naomi.
-    > Weißt du, wie viele Birnen Naomi hat?
+    > Kannst du zählen, wie viele Birnen Naomi hat?
     < Eine Birne.
-    > Nein, ich meinte Ingo.
+    > Und Ingo?
     < Drei Birnen.
     > Wer hat mehr Birnen: Naomi oder Ingo?
     < Ingo.
-    > Kannst du zählen, wie viele Früchte Naomi hat?
+    > Wie viele Früchte hat Naomi jetzt?
     < Zwei Früchte.
 - type: game
   split: train
@@ -714,16 +714,16 @@
     > Stimmt es, dass Gisa das Buch zuerst hatte?
     < Ja.
 - type: gift_more
-  split: train
+  split: valid
   layer: 2
   tags: [scene:gift_more]
   text: |-
     Tabitha hatte vier Telefone. Margret Biallas hatte acht Telefone. Tabitha gab ihr noch zwei Telefone.
     > Sag mal, wer hat Margret noch zwei Telefone gegeben?
     < Tabitha.
-    > Wie viele Telefone hat Tabitha jetzt?
+    > Kannst du zählen, wie viele Telefone Tabitha hat?
     < Zwei Telefone.
-    > Kannst du zählen, wie viele Telefone Margret hat?
+    > Wie viele Telefone hat Margret jetzt?
     < Zehn Telefone.
     > Wer hat mehr Telefone: Tabitha oder Margret?
     < Margret.
@@ -737,7 +737,7 @@
     2. Michaela gab ihr drei Bälle zurück.
     > sag mal, wer hat Michaela sieben bälle gegebben
     < Sieglinde.
-    > weißt du, wie viele bälle Sieglinde hat
+    > wie viele bälle hat Sieglinde
     < Sechs Bälle.
     > und Michaela
     < Vier Bälle.
@@ -753,7 +753,7 @@
     < Raffael gab Zita das Glas Wasser, und Zita trank es.
     > Sag mal, wer ist zu Raffael gegangen?
     < Zita.
-    > Sag mal, wie fühlt sich Zita?
+    > Wie fühlt sich Zita?
     < Froh.
     > Warum fühlt sich Zita gut?
     < Weil Raffael Zita das Glas Wasser gegeben hat.
@@ -793,7 +793,7 @@
     Inken Paul hatte vier Bonbons. Sie gab Berthold Wilck zwei Bonbons. Anschließend aß sie ein Bonbon. Jetzt hatte sie ein Bonbon.
     > Sag mal, wer hat Herrn Wilck zwei Bonbons gegeben?
     < Frau Paul.
-    > Wie viele Bonbons hat Frau Paul?
+    > Wie viele Bonbons hat Frau Paul jetzt?
     < Ein Bonbon.
     > Wer hat mehr Bonbons: Frau Paul oder Herr Wilck?
     < Herr Wilck.
@@ -956,7 +956,7 @@
     < Weil Roswitha das Buch versteckt hat.
     > Sag mal, wer hat das Buch versteckt?
     < Roswitha.
-    > Sag mal, wie fühlt sich Frau Zielke?
+    > Wie fühlt sich Frau Zielke?
     < Erleichtert.
     > Und warum?
     < Weil Frau Zielke das Buch gefunden hat.
@@ -973,7 +973,7 @@
     < Weil das Telefon weit oben war.
     > Sag mal, wer konnte das Telefon nicht erreichen?
     < Herr Watzka.
-    > Sag mal, wie fühlt sich Herr Watzka?
+    > Wie fühlt sich Herr Watzka?
     < Froh.
     > Warum?
     < Weil Maryam Herrn Watzka das Telefon gegeben hat.
@@ -1151,34 +1151,26 @@
   layer: 3
   tags: [scene:left_in_the_morning]
   text: |-
-    Zita hatte einen Bleistift.
-    1. Zita legte ihn in einen Koffer.
-    2. Am Morgen ging Zita hinaus.
-    3. Peter legte den Bleistift auf ein Regal.
-    4. Am Abend kam Zita zurück. Sie dachte, dass der Bleistift noch im Koffer war.
-    5. Zita suchte den Bleistift im Koffer. Aber sie fand den Bleistift nicht und war sehr überrascht. Sie war bedrückt.
-    > Wer genau ist hinausgegangen?
-    < Zita.
-    > Ist der Bleistift auf dem Regal?
-    < Ja.
-    > Zu welcher Tageszeit ist Zita zurückgekommen?
-    < Am Abend.
-    > Zita ist hinausgegangen. Was ist danach passiert?
-    < Peter hat den Bleistift auf ein Regal gelegt.
+    „Dominika, ich habe den Schlüssel auf dem Bett gesucht. Aber ich habe ihn nicht gefunden!“
+    „Nelly, ich habe ihn auf das Regal gelegt.“
+    > Wer hat den Schlüssel auf dem Bett gesucht?
+    < Nelly Distler.
+    > Wer genau hat den Schlüssel auf das Regal gelegt?
+    < Dominika Vaupel.
 - type: lend_for_a_day
   split: train
   layer: 3
   tags: [scene:lend_for_a_day]
   text: |-
-    Jenny Holtkamp hatte eine Blume. Am Morgen sagte Silvia zu ihr: „Gib mir bitte die Blume.“ Darum gab Jenny Silvia die Blume. Jetzt hatte Silvia sie. Sie war froh. Am Abend sagte Jenny zu ihr: „Gib mir die Blume zurück.“ Darum gab Silvia Jenny die Blume zurück. Jenny freute sich.
-    > wo befindet sich die blume gerade
-    < Bei Jenny.
-    > warum hat Silvia Jenny die blume zurückgegeben
-    < Weil Jenny zu Silvia gesagt hat: „Gib mir die Blume zurück.“
-    > wer hat zu Jenny gesagt: „gib mir bitte die blume“
-    < Silvia.
-    > zu welcher tageszeit hat Jenny zu Silvia gesagt: „gib mir die blume zurück“
-    < Am Abend.
+    André hatte ein Buch. Am Morgen sagte Seraina Wiencke zu ihm: „Gib mir bitte das Buch.“ Daher gab André ihr das Buch. Sie freute sich sehr. Am Abend sagte André zu ihr: „Gib mir das Buch zurück.“ Daher gab Seraina ihm das Buch zurück. Er freute sich.
+    > Wo befindet sich das Buch gerade?
+    < Bei André.
+    > Aus welchem Grund hat Seraina André das Buch zurückgegeben?
+    < Weil André zu Seraina gesagt hat: „Gib mir das Buch zurück.“
+    > Sag mal, wer hat zu André gesagt: „Gib mir bitte das Buch“?
+    < Seraina.
+    > Kann man sagen, dass André das Buch zuerst hatte?
+    < Ja.
 - type: let_cat_out
   split: train
   layer: 1
@@ -1475,7 +1467,7 @@
     < Weil Herr Stilling eine Pflaume kaufen wollte.
     > Sag mal, wer hat Emilio eingestellt?
     < Leonie.
-    > Kannst du zählen, wie viele Euro Herr Stilling hat?
+    > Wie viele Euro hat Herr Stilling?
     < Sieben Euro.
     > Herr Stilling ist in den Laden „Sonnenblume“ gegangen. Was ist danach passiert?
     < Herr Stilling hat bei Emilio die Pflaume für einen Euro gekauft.
@@ -1501,9 +1493,9 @@
     Maria hatte acht Puppen. Gabi hatte eine Puppe. Maria gab ihr noch sieben Puppen. Jetzt hatte Gabi acht Puppen. Danach gab sie Berta vier Puppen.
     > Przypomnij mi, kto dał Gabi jeszcze siedem lalek.
     < Maria.
-    > Czy wiadomo, ile lalek ma Maria?
+    > Ciekawe, ile lalek ma Maria?
     < Jedną lalkę.
-    > Przypomnij mi, ile lalek ma Gabi.
+    > Ile lalek ma Gabi?
     < Cztery lalki.
     > Kto ma więcej lalek: Maria czy Gabi?
     < Gabi.
@@ -1742,15 +1734,13 @@
   layer: 4
   tags: [scene:return_favour]
   text: |-
-    Sylvester half Wibke im letzten Monat beim Umzug. Er bat sie am Samstag um Hilfe beim Streichen des Zauns. Sie war nach der ganzen Woche sehr müde und wollte sich ausruhen. Deshalb lehnte sie ab und blieb zu Hause. Sylvester strich bis zum Abend den Zaun allein und war gekränkt, denn er hatte Wibke doch beim Umzug geholfen.
+    Sylvester half Wibke im letzten Monat beim Umzug. Er wohnte neben ihr. Er bat sie am Samstag um Hilfe beim Streichen des Zauns. Sie war nach der ganzen Woche sehr müde und wollte sich ausruhen. Daher lehnte sie ab und blieb zu Hause. Sylvester strich bis zum Abend den Zaun allein und war gekränkt, denn er hatte Wibke doch beim Umzug geholfen.
     > Weißt du, warum Wibke abgelehnt hat und zu Hause geblieben ist?
     < Weil Wibke nach der ganzen Woche sehr müde war und sich ausruhen wollte.
     > Wer hat Wibke um Hilfe beim Streichen des Zauns gebeten?
     < Sylvester.
     > Stimmt es, dass Wibke Sylvester beim Streichen des Zauns helfen gegangen ist?
     < Nein.
-    > Sylvester hat Wibke am Samstag um Hilfe beim Streichen des Zauns gebeten. Was ist danach passiert?
-    < Wibke hat abgelehnt und ist zu Hause geblieben.
 - type: return_thing
   split: train
   layer: 3
@@ -1962,9 +1952,9 @@
     Magnus hatte zwei Bücher und gab Klemens ein Buch. Jetzt hatte Magnus ein Buch.
     > wer genau hat Klemens ein buch gegeben
     < Magnus.
-    > weißt du, wie viele bücher Magnus hat
+    > kannst du zählen, wie viele bücher Magnus hat
     < Ein Buch.
-    > nein, ich meinte Klemens
+    > und Klemens
     < Ein Buch.
     > wer hat mehr bücher: Magnus oder Klemens
     < Beide haben gleich viele.
@@ -1991,9 +1981,9 @@
     Herr Haller hatte zwei Bücher. Er gab Stephan die Hälfte der Bücher.
     > sag mal, wer hat Stephan die hälfte der bücher gegeben
     < Herr Haller.
-    > wie viele bücher hat Herr Haller jetzt
+    > wie viele bücher hat Herr Haller
     < Ein Buch.
-    > und Stephan
+    > nein, ich meinte Stephan
     < Ein Buch.
     > wer hat mehr bücher: Herr Haller oder Stephan
     < Beide haben gleich viele.
@@ -2007,9 +1997,9 @@
     < Anja.
     > Wer genau hat Anja fünf Bonbons gegeben?
     < Lucien.
-    > Wie viele Bonbons hat Lucien?
+    > Weißt du, wie viele Bonbons Lucien hat?
     < Zwei Bonbons.
-    > Weißt du, wie viele Bonbons Anja hat?
+    > Wie viele Bonbons hat Anja?
     < Vier Bonbons.
 - type: siblings_share
   split: train
@@ -2274,7 +2264,7 @@
     Sophia hatte einen Ball und vier Puppen. Sie fand noch vier Puppen.
     > weißt du, wie viele puppen Sophia hat
     < Acht Puppen.
-    > wie viele spielzeuge hat Sophia jetzt
+    > wie viele spielzeuge hat Sophia
     < Neun Spielzeuge.
 - type: trade
   split: train
@@ -2344,21 +2334,21 @@
     < Anett.
     > Wie viele Telefone hat Anett jetzt?
     < Vier Telefone.
-    > Nein, ich meinte Mariella.
+    > Und Mariella?
     < Fünf Telefone.
     > Wer hat mehr Telefone: Anett oder Mariella?
     < Mariella.
 - type: two_gifts_then_eat
-  split: train
+  split: valid
   layer: 3
   tags: [scene:two_gifts_then_eat]
   text: |-
-    > weißt du, wie viele bonbons Walther Lückert hat? lies die geschichte und antworte
+    > kannst du zählen, wie viele bonbons Walther Lückert hat? lies die geschichte und antworte
     Walther hatte fünf Bonbons. Er gab Herrn Lamster zwei Bonbons. Anschließend gab Walther Ariana ein Bonbon. Dann aß er ein Bonbon.
     < Ein Bonbon.
     > wer genau hat Herrn Lamster zwei bonbons gegeben
     < Walther.
-    > knnst du zählen, wie viele bonbons Herr Lamster hat
+    > wie vele bonbons hat Herr Lamster jetzt
     < Zwei Bonbons.
     > wer hat mehr bonbons: Walther oder Herr Lamster
     < Herr Lamster.
@@ -2367,17 +2357,15 @@
   layer: 2
   tags: [scene:two_into_one]
   text: |-
-    Eine Tasse lag neben Frau Wittkamp. Neben Frau Wittkamp lag ein Telefon. Am Morgen nahm Frau Wittkamp es. Sie legte es unter ein Bett. Am Abend nahm sie die Tasse. Sie legte die Tasse unter das Bett.
-    > Wo befindet sich die Tasse gerade?
-    < Unter dem Bett.
-    > Und das Telefon?
-    < Unter dem Bett.
-    > Zu welcher Tageszeit hat Frau Wittkamp das Telefon genommen?
-    < Am Morgen.
-    > Zu welcher Tageszeit hat Frau Wittkamp die Tasse genommen?
+    Ein Buch lag neben Winfried. Neben Winfried lag ein Schlüssel. Am Morgen nahm er das Buch und legte es in eine Tasche. Am Abend nahm er den Schlüssel und legte ihn in die Tasche.
+    > wo ist das buch jetzt
+    < In der Tasche.
+    > wo ist der schlüssel jetzt
+    < In der Tasche.
+    > zu welcher tageszeit hat Winfried den schlüssel genommen
     < Am Abend.
-    > Was ist zuerst passiert: Frau Wittkamp hat das Telefon unter das Bett gelegt oder die Tasse unter das Bett gelegt?
-    < Frau Wittkamp hat das Telefon unter das Bett gelegt.
+    > was ist zuerst passiert: Winfried hat das buch in die tasche gelegt oer den schlüssel in die tasche gelegt
+    < Winfried hat das Buch in die Tasche gelegt.
 - type: unknown
   split: train
   layer: 0
@@ -2395,9 +2383,9 @@
     | Lisbeth | Drei Karotten |
     | Lisbeth | Sechs Gurken |
     Lisbeth aß fünf Gurken.
-    > Kannst du zählen, wie viele Gurken Lisbeth hat?
+    > Weißt du, wie viele Gurken Lisbeth hat?
     < Eine Gurke.
-    > Weißt du, wie viele Gemüse Lisbeth hat?
+    > Wie viele Gemüse hat Lisbeth?
     < Vier Gemüse.
 - type: visit_grandparent
   split: train
