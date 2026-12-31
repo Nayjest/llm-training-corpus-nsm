@@ -31,6 +31,11 @@ def noun(lang, obj, n):
     return lang.objects[obj][form or "nom"]
 
 
+def subjects(key):
+    """Roles governing verb agreement, independent of mention order."""
+    return {"leave_pair": ("a", "b"), "previous_move": ("b",)}.get(key, ("a",))
+
+
 @dataclass(frozen=True)
 class Case:
     code: str
@@ -92,7 +97,8 @@ class Surface:
                 who = self.person(p)
                 slots.update({role: who["name"], role+"g": who["gen"], role+"d": who["dat"]})
         if key not in templates:
-            key += "_" + self.person(a)["gender"]
+            roles = {"a": a, "b": b}
+            key += "_f" if all(self.person(roles[s])["gender"] == "f" for s in subjects(key)) else "_m"
         template = self.rng(("phrase", key.removesuffix("_m").removesuffix("_f"))).choice(templates[key])
         return self.lang.fill(template.format(**slots, thing=self.lang.mind["things"][self.thing]))
 
@@ -155,10 +161,7 @@ class Surface:
             # we can name both people together, even after a solo action.
             if joint_exit(i):
                 other = events[i+1].args[0]
-                key = "leave_pair"
-                if key not in words(self.code):
-                    key += "_f" if all(self.person(p)["gender"] == "f" for p in (person, other)) else "_m"
-                lines.append(self.say(key, person, other))
+                lines.append(self.say("leave_pair", person, other))
                 i += 2
                 continue
             name = self.person(person)["name"]

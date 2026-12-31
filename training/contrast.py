@@ -50,7 +50,7 @@ def rotation(cfg, seed, tok, stats):
 def dependency_forms(state=None):
     """Redraw the exact event forms even on a first-epoch resume."""
     from nsm.core.contrast import dependency
-    return dependency.FORMS if state is None else tuple(state.get("dependency_forms", ("base",)))
+    return dependency.FORMS if state is None else tuple(state.get("dependency_forms") or ("base",))
 
 
 def options(chat, languages, smoke=False):

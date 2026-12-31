@@ -85,6 +85,12 @@ the `closing` axis also includes a changed-answer pair that repeats the
 same name on both sides. A reader that always picks the repeated name
 cannot get both answers right.
 
+This tests near transfer. With just two moves, opening and closing
+the round paraphrase the familiar first and last positions. The new
+construction repeats one name and drops the explicit rank words. A
+correct answer here alone cannot establish transfer to new rules,
+new domains or longer sequences.
+
 ## Files and results
 
 The [export audit](audit.json) covers seed 7, 12 source families per split,

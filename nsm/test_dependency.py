@@ -10,11 +10,41 @@ from nsm.contrast import selected
 from nsm.core import infer, relation
 from nsm.core.contrast import DOMAINS, SPLITS, dependency, families, render, stream
 from nsm.core.contrast.read import solve, validate
-from nsm.core.contrast.surface import CODES, words
+from nsm.core.contrast.surface import CODES, Surface, words
 from nsm.core.contrast.world import f
 
 
 class Roles(unittest.TestCase):
+    def test_past_tense_agrees_with_the_second_player(self):
+        trace = dependency.contest(600, 601, "beat").members["001"]
+        for code, verbs in (("uk", ("зробив", "зробила")), ("pl", ("wykonał", "wykonała"))):
+            for i in range(2):
+                view = Surface(code, 1, cast=(1-i, i), order="AB")
+                story = dependency.story(view, trace, variant="split")
+                self.assertIn(f" {verbs[i]} {view.person('B')['name']}.", story)
+                question = view.question(f("starter"))
+                self.assertEqual(solve(code, story, question), view.person("B")["name"] + ".")
+                with self.assertRaises(ValueError):
+                    solve(code, story.replace(verbs[i] + " ", verbs[1-i] + " "), question)
+
+    def test_fronted_elision_and_round_wording(self):
+        family = dependency.contest(600, 601, "beat")
+        before, after = (family.members[k] for k in ("000", "001"))
+        view = Surface("fr", 1, cast=(11, 0), order="AB")
+        for trace, start, answer in ((before, "Après qu’Isabelle", "Isabelle."),
+                                     (after, "Avant qu’Isabelle", "Pierre.")):
+            story = dependency.story(view, trace, variant="front")
+            self.assertIn(start, story)
+            self.assertNotIn("'", story)
+            for version in (story, story.replace("qu’", "qu'")):
+                self.assertEqual(solve("fr", version, view.question(f("starter"))), answer)
+        view = Surface("es", 1, cast=(3, 0), order="AB")
+        self.assertIn("Después de que Ana haga", dependency.story(view, before, variant="front"))
+        self.assertIn("Antes jugó Juan.", dependency.story(view, after, variant="split"))
+        view = Surface("uk", 1, cast=(17, 15), order="AB")
+        for trace in (before, after):
+            self.assertIn("Катерина та Ірина", dependency.story(view, trace, variant="closing"))
+
     def test_default_forms_preserve_gold_and_split(self):
         for code in CODES:
             for split in SPLITS:
