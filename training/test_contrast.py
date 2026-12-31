@@ -37,6 +37,13 @@ class Training(unittest.TestCase):
             with self.assertRaises(ValueError):
                 contrast.options(dict(enabled=True, contrast={**self.recipe, **bad}), ["en"])
 
+    def test_training_keeps_the_original_domain_order_and_quotas(self):
+        # Adding an opt-in generator must not change the shuffled stream for an old recipe.
+        original = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+        expected = [("en", domain, self.recipe["each"]) for domain in original]
+        expected.append(("en", "journal", self.recipe["journal"]))
+        self.assertEqual(list(contrast.quotas_for(["en"], self.recipe)), expected)
+
     def test_standard_and_control_identity(self):
         for recipe in ("qwen3-s", "qwen3-s-c-e10", "qwen3-m-c-e10", "qwen3-l-c-e10"):
             cfg = tomllib.loads((common.HERE/"configs"/f"{recipe}.toml").read_text("utf8"))

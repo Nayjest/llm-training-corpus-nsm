@@ -130,14 +130,13 @@ Correct outcomes alone do not establish reliable intermediate role binding.
 
 Use the repository root as the working directory. The standard library
 suffices for generation and the learned reader. The tokenizer audit needs
-the installed `tokenizers` package. The training integration tests require
-the training environment. The shared launcher below belongs to this
-workstation. Exit 75 means no child was started. Use a fresh output directory.
+the installed `tokenizers` package and the repository's 0.33.0 chat tokenizer.
+The explorer and training integration tests require their respective
+environments. Use a fresh output directory.
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
 $env:TOKENIZERS_PARALLELISM = "false"
-$gate = "C:/CODE/llm-training-corpus-nsm/docs/proposals/book-learning/sessions/run_one.py"
 $d = "nsm/out/roles-" + [guid]::NewGuid().ToString("N")
 python -B -m unittest -v nsm.test_dependency
 python -B -m nsm.contrast --domains dependency --each 12 --chats --out "$d/roles-train"
@@ -145,10 +144,10 @@ python -B -m nsm.contrast --domains dependency --each 12 --split valid --pairs -
 python -B -m nsm.contrast --domains dependency --each 12 --split probe --pairs --chats --out "$d/roles-probe"
 python -B -m experiments.dependency.export --out "$d/roles-mixed.jsonl"
 python -B -m experiments.dependency.audit --root $d --out "$d/audit.json"
-python -B $gate --min-mb 1152 --wait 300 -- python -B -m experiments.dependency.pilot --out "$d/results.json"
+python -B -m experiments.dependency.pilot --out "$d/results.json"
 python -B -m experiments.dependency.analyze "$d/results.json"
-python -B $gate --min-mb 1024 --wait 300 -- python -B -m unittest -v nsm.test_dependency nsm.test_relation nsm.test_contrast nsm.test_kinds explorer.test_app.Pages.test_contrast
-python -B $gate --min-mb 2100 --wait 300 -- python -B -m unittest -v training.test_contrast
+python -B -m unittest -v nsm.test_relation nsm.test_contrast nsm.test_kinds explorer.test_app.Pages.test_contrast
+python -B -m unittest -v training.test_contrast
 ```
 
 The reproducibility target is the JSON content. Compare parsed JSON across
