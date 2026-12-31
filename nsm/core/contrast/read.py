@@ -309,6 +309,9 @@ def rule_prefix(code, kind):
 
 
 def solve(code, story, question):
+    from . import binding_read
+    if binding_read.recognizes(code, question):
+        return binding_read.solve(code, story, question)
     if story.startswith(tuple(words(code)[k][0] + " " for k in ("contest", "duel"))):
         from . import dependency
         return dependency.solve(code, story, question)

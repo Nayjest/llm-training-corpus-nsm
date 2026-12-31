@@ -8,7 +8,7 @@ import random
 
 import torch
 
-from nsm.core.contrast import DOMAINS as BASE_DOMAINS, journal, panels, stream
+from nsm.core.contrast import DOMAINS as BASE_DOMAINS, binding, journal, panels, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast import equivalent
 from training import access, access_pool, common, data
@@ -16,7 +16,7 @@ from training import access, access_pool, common, data
 
 # The fixed replay comparison and older checkpoints use this exact shuffle population.
 LEGACY_DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
-DOMAINS = (*BASE_DOMAINS, *panels.TRAIN)
+DOMAINS = (*BASE_DOMAINS, *panels.TRAIN, *binding.TASKS)
 
 
 def padding_domains(state):
@@ -104,15 +104,29 @@ def quotas_for(languages, recipe):
             if d in panels.TRAIN:
                 # One complete four-chat family exercises the smoke path.
                 n = int(d == "panel-one") if recipe.get("smoke") else panels.quota(d)
+            if d in binding.TASKS:
+                n = int(d == "bind-position") if recipe.get("smoke") else binding.quota(d)
             if n:
                 yield code, d, n
 
 
+def interleave(ordinary, extra, rng):
+    rng.shuffle(extra)
+    if not ordinary:
+        yield from extra
+    for i, key in enumerate(ordinary):
+        yield key
+        yield from extra[i*len(extra)//len(ordinary):(i+1)*len(extra)//len(ordinary)]
+
+
 def draw_order(quotas, rng):
-    """Interleave the balanced panel budget without perturbing the older shuffle."""
-    base, extra = [], []
+    """Keep earlier cells in their original order, including the panel shuffle."""
+    base, extra, roles = [], [], []
     for cell, n in quotas.items():
-        if cell.split("/")[1] in panels.TRAIN:
+        domain = cell.split("/")[1]
+        if domain in binding.TASKS:
+            roles.extend([cell]*n)
+        elif domain in panels.TRAIN:
             extra.extend([cell]*n)
         else:
             base.append(cell)
@@ -120,12 +134,8 @@ def draw_order(quotas, rng):
     for i in range(max((quotas[key] for key in base), default=0)):
         rng.shuffle(base)
         ordinary.extend(key for key in base if i < quotas[key])
-    rng.shuffle(extra)
-    if not ordinary:
-        yield from extra
-    for i, key in enumerate(ordinary):
-        yield key
-        yield from extra[i*len(extra)//len(ordinary):(i+1)*len(extra)//len(ordinary)]
+    previous = list(interleave(ordinary, extra, rng))
+    yield from interleave(previous, roles, rng)
 
 
 def fresh(tok, context, languages, recipe, seed, stats):
@@ -135,8 +145,9 @@ def fresh(tok, context, languages, recipe, seed, stats):
     quotas = {}
     for code, d, n in quotas_for(languages, recipe):
         cell = code+"/"+d
-        if d in panels.TRAIN:
-            streams[cell] = panels.batches(code, d, f"{seed}:{code}")
+        if d in panels.TRAIN or d in binding.TASKS:
+            source = panels if d in panels.TRAIN else binding
+            streams[cell] = source.batches(code, d, f"{seed}:{code}")
             quotas[cell] = n
             continue
         streams[cell] = (journal.journals(code, seed) if d == "journal"
