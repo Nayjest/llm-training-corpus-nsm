@@ -1035,7 +1035,11 @@ The bench asks in the corpus's own words, but the vocabulary was made for text w
 
 How long to train and at what size is chosen by the method of
 [docs/proposals/scaling.md](../docs/proposals/scaling.md) (a draft until
-the owner approves it). Its tools:
+the owner approves it). Its first round (F56, `vg2` on 0.35.0, $6.80)
+keeps 10 epochs. A doubling of epochs adds about 1% of the bench's 2,098
+checks (S 855.7 → 876.7 → 895.0 at 10, 20 and 40 epochs; L 932.0 →
+965.0 at 10 and 20), below its price. At equal time on one 3090, the
+larger model wins: L at 10 epochs beats M at 20 and S at 40. Its tools:
 
 ```sh
 python -m training.scaling gains                      # each recipe's final answers against its constant phase

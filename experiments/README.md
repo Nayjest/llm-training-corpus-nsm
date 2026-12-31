@@ -49,6 +49,7 @@ approval before it runs.
 | #459 | [skills_over_text/human.md](../training/skills_over_text/human.md) | do the skills help the chat models on text written by people (Belebele in four languages, SVAMP in English)? | no model answers above a guess, with the skills or without; the pair that differs only in the skills ties (F37) |
 | #442, #444 | [dialogue](../docs/proposals/dialogue.md), [training](../training/README.md#one-size-up) | does one size up help the chat models talk, and where do they fail? | the bench rises with size (S 215, M 231, L 254 of 495), the wording and grounding probes do not (F33) |
 | #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 23 configs and one launch (plan item 7); not run yet |
+| #571 | [scaling](scaling/README.md), [docs/proposals/scaling.md](../docs/proposals/scaling.md) | how big, how long and on what data to train the chat models, by a method that a release or decoder can reuse | a size step beats longer training: a doubling of epochs adds about 1% of the bench, a doubling of size 2%; fresh stories and weight decay 0.3 do not pay at 40 epochs (F56) |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
 
@@ -824,6 +825,38 @@ are optimiser steps at batch 256.
   In the [0.35.0 comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350),
   vg3 gained 22, 7 and 37 correct replies out of 2,098 on S, M and L.
   Each comparison used one seed. Rule and event transfer stayed near chance.
+- **F56. For the chat bench, size pays more than epochs; a doubling of
+  epochs adds about 1% of the checks.** [Round 1 of the scaling
+  study](scaling/README.md) trained `vg2` on 0.35.0 at S for 10, 20 and 40
+  epochs and at M and L for 10 and 20. It used 2–3 seeds an arm, asked
+  the 2,098 checks of bench v6.0.0 in the chat template, and cost $6.80.
+  The rules were fixed before the runs
+  ([docs/proposals/scaling.md](../docs/proposals/scaling.md) §5):
+  - **Epochs.** S passes 855.7, 876.7 and 895.0 checks at 10, 20 and 40
+    epochs. M passes 869.0 and 896.5, and L 932.0 and 965.0, at 10 and 20.
+    A doubling adds 18–33 checks, 25 on average (1.2%). That is below the
+    1.5% price set, and short of 2 SE with seeds 1% apart. Valid answers
+    rise 3.1–4.8 points with each doubling: longer runs learn the
+    corpus's own questions far more than the bench's.
+  - **Size at equal time.** On one RTX 3090, L at 10 epochs (58 minutes,
+    932) beats M at 20 (62 minutes, 896.5) and S at 40 (77 minutes,
+    895.0). A doubling of size adds 38–44 checks for 1.6–1.75 times the
+    time.
+  - **Fresh stories do not pay at 40 epochs.** Ten epochs of a pool of
+    four times the stories score 885.0 against 895.1 for the release
+    read at the same steps. **Weight decay 0.3** scores 907.5 against
+    895.0, within the noise. **A larger batch** buys 6–14% speed on a 3090.
+  - **The decay at the end adds 8.6–10.6 points of valid answers** at
+    every size and budget, as it did on earlier releases (6–9). The final
+    score of a budget is its constant phase plus a nearly fixed gain.
+  - **`periodic` plans** make a run of any length read its first epochs
+    as the 10-epoch recipe does: the recipe and its periodic copy at
+    10 epochs read the same data.
+
+  The defaults stay 10 epochs, the release re-read and weight decay 0.1.
+  To add ability, a size step beats longer training. These are `vg2`'s
+  numbers; main trains `vg3` since F55, whose late weight averaging may
+  change the decay's gain. S at 10 and 20 epochs on `vg3` checks it.
 
 ## Rules for every experiment
 
@@ -977,12 +1010,12 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    recipe. Include paired yes and no questions on the same
    fact, along with exact chat and the full benchmark. Keep the same
    recipe and parameter budget across candidates at each size.
-8. **How big and how long.** *Proposed (#571, the owner's approval pending).*
-   A method that chooses the size, the steps, the data supply and the
-   schedule for each release and decoder without a sweep:
-   [docs/proposals/scaling.md](../docs/proposals/scaling.md). The runs
-   already show that the decay adds 6–9 points of valid answers at every
-   budget, size and release, and that at S a doubling of epochs adds about
-   what a doubling of size does. Round 1 asks whether the chat bench
-   agrees, at S, M and L, with fresh stories and a stronger weight decay
-   at 40 epochs: 22 runs, about $7–9.
+8. **How big and how long.** *Round 1 done (F56): for the chat bench a
+   size step beats longer training; every doubling of epochs adds about
+   1% of the checks, below its price; fresh stories and weight decay 0.3
+   do not pay at 40 epochs (#571, $6.80).* The method that chooses the size,
+   the steps, the data supply and the schedule for each release and decoder
+   without a sweep, with the release check:
+   [docs/proposals/scaling.md](../docs/proposals/scaling.md). Next, if the
+   owner approves: S at 10 and 20 epochs on `vg3` (about $0.50), then a
+   size above L at 10 epochs, the lever round 1 points to.

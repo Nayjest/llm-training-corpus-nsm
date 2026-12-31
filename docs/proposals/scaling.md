@@ -1,7 +1,15 @@
 # Proposal: how big, how long and on what data to train
 
-Status: **draft** (2026-12-31), for the owner's approval. Nothing here is
-the default yet.
+Status: **draft, round 1 done** (2026-12-31), for the owner's approval.
+Nothing here is the default yet. Round 1 (§5, $6.80) found:
+
+- for the chat bench, a size step beats longer training;
+- a doubling of epochs adds about 1% of the checks, and a doubling of
+  size about 2%;
+- fresh stories and a stronger weight decay do not pay at 40 epochs.
+
+So the recipe keeps 10 epochs, and more ability comes from size and from
+the data (§6).
 
 The project trains the same recipe at fixed sizes for a fixed 10 epochs,
 and each question about budget, size or data has cost new runs. This
@@ -399,19 +407,84 @@ is at least 2·SE(Δ).
   schedule in run.json. If they differ, the periodic plan is wrong and
   the launch says nothing about the recipe.
 
+### Results
+
+Every number here comes from `python -m experiments.scaling.analyze`
+([experiments/scaling/results.md](../../experiments/scaling/results.md)).
+All runs are `vg2` on 0.35.0 with the bench v6.0.0 (2,098 checks), asked
+in the chat template after the chat phase. σ is the floor, 21 checks
+(1.0%): the measured pooled sd was 17.7 over 11 degrees of freedom.
+
+| size | epochs | seeds | bench | valid before chat | minutes on one 3090 |
+|---|---:|---:|---:|---:|---:|
+| S | 10 | 3 | 855.7 | 70.16 | 21 |
+| S | 20 | 3 | 876.7 | 73.71 | 40 |
+| S | 40 | 2 | 895.0 | 76.82 | 77 |
+| M | 10 | 2 | 869.0 | 74.06 | 33 |
+| M | 20 | 2 | 896.5 | 78.23 | 62 |
+| L | 10 | 2 | 932.0 | 77.84 | 58 |
+| L | 20 | 2 | 965.0 | 82.61 | 109 |
+| S, fresh pool | ≈40 | 2 | 885.0 | 76.40 | 77 |
+| S, weight decay 0.3 | 40 | 2 | 907.5 | 75.46 | 77 |
+
+- **R1: no doubling of epochs is worth its time.** The gains are S +21.0
+  and +18.3, M +27.5 and L +33.0, against the 34–42 each needed. On
+  average a doubling adds 25 checks (1.2%): real across the four, but
+  below the price. Valid answers rise 3.1–4.8 points with each doubling,
+  so a longer run learns the corpus's own questions much more than the
+  bench's wordings, its chats and the stories it never saw.
+- **R2: at equal time, the bigger model wins.** L at 10 epochs (58
+  minutes, 932) beats M at 20 (62 minutes, 896.5) and S at 40 (77 minutes,
+  895.0). The frontier runs S10 → M10 → S20 → L10 → L20. A doubling of size
+  adds 38–44 checks for 1.6–1.75 times the time, a doubling of epochs 25
+  for twice the time.
+- **R3: read the release again.** At its 126,345 steps, the pool arm's
+  885.0 is 10.1 below the release interpolated to those steps (SE 21.0).
+  Its valid answers are 0.4 lower.
+- **R4: keep weight decay 0.1.** 0.3 gains 12.5 at 40 epochs (SE 21.0),
+  with 1.4 points fewer valid answers. The literature's case for it is
+  for larger, single-epoch models.
+- **The method check passes.** The recipe and its periodic copy at 10
+  epochs, seed 0 each, read the same data: rotation, books, contrast
+  windows, records, steps and chat steps.
+- **E1 holds again:** the decay adds 8.6–10.6 points of valid answers at
+  every size and budget (12.5 with weight decay 0.3).
+- **Timing:** S, M and L train 27.5, 17.7 and 10.1 steps a second at
+  batch 32. Four times the batch adds 9–14% to the tokens a second.
+
 What it will not decide: whether a cooldown from a trunk can replace
 separate runs here (§4.2 stays a hypothesis for this trainer), the peak
 LR per size, β2, warm-up and batch. Those come next only if the timing
 or R1 makes them worth it. If R1 gives 20 epochs at L, the next round
 tries L at 40 and M at 40.
 
-## 6. Until then
+## 6. The recipe now, and what comes next
 
-The defaults stay as they are: 10 epochs at every size, the release read
-again, `vg2`. What the runs already show (E1–E3) points one way: S keeps
-gaining past 10 epochs at about the rate that a size step gives, so a
-longer budget at a fixed size is the way to more abilities without a
-bigger model. The launch says whether the bench agrees.
+For `vg2` on 0.35.0, by the rules:
+
+- **Steps: 10 epochs at every size.** A doubling adds about 1.2% of the
+  checks for twice the time, below the price at S, M and L.
+- **Size: the largest the time allows.** For chat, L at 10 epochs is
+  the best use of an hour of a 3090. A compact model gains more from a
+  size step than from training longer.
+- **Data: the release, read again.** Fresh stories did not pay at 40
+  epochs. The gains that moved the bench before came from the data's
+  variety: each fact in many forms (F42), longer chats (F43). Longer
+  training did not bring them.
+- **Weight decay 0.1, β2 0.95, batch 32.** None of the alternatives
+  tested or timed pays.
+- **Each release** gets the shared-record check of §4.6, at L.
+
+What comes next, each with its decision rule and price before it runs:
+
+1. **The same on `vg3`**, the decoder main trains since F55: S at 10 and
+   20 epochs, two seeds each, about $0.50. Its late weight averaging may
+   change the decay's gain and the value of longer runs.
+2. **A size above L** (about 70M parameters) at 10 epochs, two seeds,
+   about $1.50, to see whether the size gain of 38–44 checks a doubling
+   holds.
+3. **The learning rate per size.** It is 1e-3 at every size; Porian et al.
+   warn that an untuned rate bends a size curve.
 
 ## Appendix: literature
 
