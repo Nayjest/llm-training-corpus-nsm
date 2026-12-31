@@ -62,6 +62,7 @@
   del: [[asleep, agent]]
   add: [[hungry, agent], [thirsty, agent]]
   say: wake_up
+  known: true
   entails:
     - {pred: want_eat, args: {agent: agent}}
 
@@ -72,6 +73,7 @@
   del: [[asleep, agent]]
   add: [[cold, agent]]
   say: wake_up
+  known: true
   entails:
     - {pred: be_cold, args: {experiencer: agent}}
 

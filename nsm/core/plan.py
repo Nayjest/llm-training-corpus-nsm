@@ -68,6 +68,11 @@ class Action:
     # its words already say when or where: «у суботу», «наступного дня»,
     # «біля води» — no "when" is asked of it, nor «Невідомо» of its story
     timed: bool = False
+    # its time of day is what people know, not a detail of the story:
+    # «прокинулася вранці», «знайшов подарунок наступного ранку». Its
+    # «when» is asked, and `nsm.guess` counts it as knowledge, not as an
+    # answer the question gives away
+    known: bool = False
 
     @classmethod
     def of(cls, record: dict) -> Action:
@@ -84,6 +89,7 @@ class Action:
             entails=entails, link=record.get("link", ""),
             because=record.get("because", ""),
             state=bool(record.get("state")), timed=bool(record.get("timed")),
+            known=bool(record.get("known")),
             move=tuple(move.get(k, "") for k in ("what", "from", "to"))
             if (move := record.get("move")) else ())
 
@@ -169,7 +175,7 @@ class PackError(ValueError):
 # `vary` branch, either).
 HEADER = ("pack", "about", "docs")
 ACTION = ("action", "roles", "say", "requires", "forbids", "add", "del", "entails", "link",
-          "because", "move", "state", "timed")
+          "because", "move", "state", "timed", "known")
 ENTAILED = ("pred", "args", "link", "tense", "obvious", "count", "because")
 MOVE = ("what", "from", "to")
 SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary", "after",
