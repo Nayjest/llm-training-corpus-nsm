@@ -196,3 +196,31 @@ class TestLoss(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMorePretend(unittest.TestCase):
+    """A run with `[data] pretend_per` and `[targets]` weights the extra records' decisions too."""
+
+    def test_each_extra_record_has_its_contrast_answers(self):
+        from nsm.core import pretend
+        cfg = {"data": {"pretend_per": 8}}
+        found = targets.more_pretend(cfg, "uk")
+        self.assertEqual(len(found), len(pretend.more(8)))
+        for text, rows in found:
+            self.assertEqual(sorted(r[1] for r in rows), ["pretend:text", "pretend:world"])
+            self.assertTrue(all(r[0] == "answer" and r[7] for r in rows))
+            answers = [line[2:] for line in text.split("\n") if line.startswith("< ")]
+            for r in rows:                  # the shortcut is not the record's own answer
+                self.assertNotEqual(answers[r[6]], r[7])
+
+    def test_none_without_the_key_or_the_grammar(self):
+        self.assertEqual(targets.more_pretend({"data": {}}, "uk"), [])
+        self.assertEqual(targets.more_pretend({"data": {"pretend_per": 8}}, "de"), [])
+
+
+class TestMarksPool(unittest.TestCase):
+    def test_a_run_without_a_pool_reads_the_one_fold_pools_marks(self):
+        weighted = {"decision_weight": 64.0}
+        self.assertEqual(targets.marks_pool({"data": {}, "targets": weighted}), targets.MARKS_POOL)
+        self.assertEqual(targets.marks_pool({"data": {"pool": 4}, "targets": weighted}), 4)
+        self.assertEqual(targets.marks_pool({"data": {"pool": 4}}), 0)

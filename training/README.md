@@ -1241,8 +1241,11 @@ its shortcut answers ([the code](../nsm/core/corpus.py)).
 - **The marks come with the pool.** `python -m training.pool K --marks`
   draws every record of a pool again with its marks (`nsm.core.corpus.Mark`).
   It writes `marks.json.gz` next to each language's `train.txt`, the records
-  by their text. `pool = 1` is the release's train split itself. A run with
-  `[targets]` draws them where they are missing, and `training.cloud` ships
+  by their text. A run with `[targets]` and no `[data] pool` trains on the
+  release's train split and reads the marks of the one-fold pool, whose
+  train holds that split first. (`pool = 1` itself is not the release: it
+  adds the stories the release's draw left out, about 1% more records.) A
+  run draws the marks where they are missing, and `training.cloud` ships
   them with the pool.
 - **Soft targets.** The k-th token of a free span is trained on the
   alternatives' distribution of the next token, given the span's own first

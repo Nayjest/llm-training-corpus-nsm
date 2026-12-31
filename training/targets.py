@@ -102,6 +102,17 @@ def read(path: Path) -> tuple[list, dict]:
 
 config = targets_config
 
+# A run without a pool trains on the release's train split and reads its marks from the
+# one-fold pool, whose train holds that split first and the stories its draw left out after.
+MARKS_POOL = 1
+
+
+def marks_pool(cfg: dict) -> int:
+    """The pool whose marks a config's targets read: its own, else MARKS_POOL; 0 without targets."""
+    if not config(cfg):
+        return 0
+    return int(cfg["data"].get("pool") or 0) or MARKS_POOL
+
 
 # --- where a record's lines stand in each layout ------------------------------
 
@@ -508,9 +519,32 @@ def ensure_codes(cfg: dict, version: str, k: int) -> None:
         if t.codes_file(folder, lang).exists():
             continue
         texts, kinds = pool.records(version, k, lang)
-        recs = data.fitting(data.encode(tok, lang, "train", kinds, texts), cfg["model"]["context"])
+        extra = [text for text, _ in more_pretend(cfg, lang)]
+        kinds = {**kinds, **{text.strip("\n"): "pretend" for text in extra}}
+        recs = data.fitting(data.encode(tok, lang, "train", kinds, texts + extra), cfg["model"]["context"])
         print(f"targets: the codes of {lang}", flush=True)
         t.prepare(recs, folder)
+
+
+def more_pretend(cfg: dict, lang: str) -> list[tuple[str, list]]:
+    """The extra pretend records a config reads (`[data] pretend_per`), each with the
+    rows of its contrast answers' marks, as a marks file holds them: so a run that
+    weights the decision tokens weights theirs too."""
+    from nsm.core import pretend
+    from nsm.core.realize import Language
+    per = int(cfg["data"].get("pretend_per") or 0)
+    if not per:
+        return []
+    language = Language.load(lang)
+    if not language.pretend:
+        return []
+    out = []
+    for r in pretend.more(per):
+        text = "\n".join(pretend.lines(language, r))
+        rows = [[m.role, m.family, m.line, m.at, m.text, -1, m.answer, m.shortcut]
+                for m in pretend.marks(language, r, text) if m.role == "answer"]
+        out.append((text, rows))
+    return out
 
 
 def load(cfg: dict, tok, folder: Path, langs: list[str]) -> Targets | None:
@@ -521,8 +555,11 @@ def load(cfg: dict, tok, folder: Path, langs: list[str]) -> Targets | None:
     for lang in langs:
         path = folder / lang / "marks.json.gz"
         if not path.exists():
-            raise SystemExit(f"{path}: no marks; `[targets]` needs `[data] pool` and its marks "
-                             f"(python -m training.pool K --marks)")
+            raise SystemExit(f"{path}: no marks; draw them with python -m training.pool K --marks")
         marks[lang] = read(path)
         shas[lang] = hashlib.sha256(path.read_bytes()).hexdigest()
+        extra = more_pretend(cfg, lang)
+        if extra:                     # the run's extra pretend records, with marks of their own
+            marks[lang][1].update((key(text), rows) for text, rows in extra)
+            shas[lang] = hashlib.sha256((shas[lang] + f"+pretend_per={cfg['data']['pretend_per']}").encode()).hexdigest()
     return Targets(cfg, tok, marks, shas)

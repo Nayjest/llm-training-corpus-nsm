@@ -1,0 +1,44 @@
+# The pre-release check (experiments/decisive_prerelease/README.md): qwen3-s-c-e10, the release
+# recipe, with the decisive-words training changes on together: the decisive words whole, more one-word
+# contrasts, and the decision weight for the whole run. Otherwise as qwen3-s-c-e10.
+name = "qwen3-s-c-e10-decisive"
+
+[model]
+arch = "value_gated"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4
+head_dim = 64
+ffn = 768
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+whole = true              # the decisive words kept whole, at the same vocabulary (training/README.md#decisive-words-kept-whole)
+pretend_per = 8           # pretend's one-word contrasts, 8 false values a fact (training/README.md#more-contrast-records)
+
+[train]
+epochs = 10
+batch = 32
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.1
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2
+
+[chat]
+enabled = true
+share = 0.05
+
+[targets]
+decision_weight = 48.0    # the decision token of each contrast answer, all run long; D96's loss share (experiments/decisive_prerelease)
