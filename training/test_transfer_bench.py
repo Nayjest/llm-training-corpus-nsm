@@ -1,9 +1,14 @@
-"""Checks for the opt-in rule and event probe."""
+"""Checks for the rule and event probe and its default evaluation path."""
 
+import gzip
+import json
 import re
+import tempfile
 import unittest
 from collections import defaultdict
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from training import common, transfer_bench as probe
 
@@ -96,6 +101,58 @@ class Metrics(unittest.TestCase):
         for bad in (rows[:-1], rows + rows[:1], rows[16:]):
             with self.assertRaises(ValueError):
                 probe.report(bad)
+
+
+class Integration(unittest.TestCase):
+    def setUp(self):
+        self.info = dict(id="example", seed=5, smoke=True, chat_steps=1,
+                         dataset=dict(languages=["en", "uk"], version="1"),
+                         tokenizer=dict(tokenizer_sha256="hash"))
+
+    def test_chat_tail_smoke_summary_and_report(self):
+        from training import report
+
+        def choices(model, tok, prompts, batch):
+            return {text: dict(rank="2.", exact=None) for text in prompts}
+
+        summary = {"results": {s: dict(accuracy=.2, bpc=1) for s in ("valid/mean", "probe/mean")}}
+        result = {}
+        with tempfile.TemporaryDirectory() as d, patch.object(probe, "predict", choices):
+            out = Path(d)
+            probe.add_to_summary(summary, SimpleNamespace(device="cpu"), None, self.info, out)
+            probe.add_to_result(result, summary)
+            s = result["transfer"]
+            self.assertEqual(s["sources"], 4)
+            self.assertEqual(s["translations"], ["en", "uk"])
+            self.assertEqual(s["exact"]["coverage"], 0)
+            self.assertEqual(s["rank"]["accuracy"], .5)
+            with gzip.open(out / "transfer.jsonl.gz", "rt", encoding="utf-8") as f:
+                self.assertEqual(probe.report(list(map(json.loads, f)))["rank"], summary["transfer"]["rank"])
+            (out / "README.md").write_text("\n".join(report.MARK), encoding="utf-8")
+            run = dict(self.info, train_seconds=12, parameters={"total": 123}, summary=summary)
+            with patch.object(report, "HERE", out):
+                report.readme_runs([run])
+            table = (out / "README.md").read_text(encoding="utf-8")
+            self.assertIn("en, uk | 4 | rank | 50.00%", table)
+            self.assertIn("en, uk | 4 | exact | 0.00%", table)
+
+    def test_weights_without_chat_and_short_context(self):
+        summary = {"results": {"keep": True}}
+        result = {}
+        with tempfile.TemporaryDirectory() as d, patch.object(probe, "predict") as predict:
+            out = Path(d)
+            probe.add_to_summary(summary, None, None, self.info, out, "best")
+            probe.add_to_summary(summary, None, None, dict(self.info, chat_steps=0), out)
+            predict.assert_not_called()
+            predict.side_effect = probe.Incompatible("short context")
+            probe.add_to_summary(summary, None, None, self.info, out)
+            probe.add_to_result(result, summary)
+            self.assertEqual(summary, {"results": {"keep": True}})
+            self.assertEqual(result, {})
+            self.assertFalse(list(out.iterdir()))
+            predict.side_effect = ValueError("nonfinite model scores")
+            with self.assertRaisesRegex(ValueError, "nonfinite"):
+                probe.add_to_summary(summary, None, None, self.info, out)
 
 
 class Inference(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""Opt-in 2 x 2 rule and event diagnostic for final chat checkpoints."""
+"""Rule and event transfer at final chat evaluation and on saved weights."""
 
 import argparse
 import hashlib
@@ -12,10 +12,15 @@ from statistics import mean
 
 from training import common
 
+BLOCK = "transfer"
 ANSWERS = ("1.", "2.")
 CONDITIONS = ("source", "absent", "wrong", "reword")
 LANGS = ("en", "uk", "de", "es", "fr", "pl")
 CELLS = tuple(product(range(2), repeat=2))
+
+
+class Incompatible(ValueError):
+    """A checkpoint cannot represent this suite without changing the prompts."""
 
 
 def cases(langs=LANGS, smoke=False):
@@ -107,16 +112,16 @@ def predict(model, tok, prompts, batch):
 
     eos, end = [tok.token_to_id(t) for t in (common.EOS, common.END)]
     if None in (eos, end) or eos == end:
-        raise ValueError("need a chat tokenizer with distinct record and turn stops")
+        raise Incompatible("need a chat tokenizer with distinct record and turn stops")
     targets = [tok.encode(a, add_special_tokens=False).ids + [end] for a in ANSWERS]
     if targets[0] == targets[1] or any(tok.decode(t[:-1]) != a for t, a in zip(targets, ANSWERS)):
-        raise ValueError("answers must round-trip through the tokenizer")
+        raise Incompatible("answers must round-trip through the tokenizer")
     requests = []
     for prompt in dict.fromkeys(prompts):
         text = chat_prompt([{"role": "user", "content": prompt}])
         prefix = [eos] + tok.encode(text, add_special_tokens=False).ids
         if len(prefix) + max(map(len, targets)) > model.config.max_position_embeddings:
-            raise ValueError("question exceeds model context")
+            raise Incompatible("question exceeds model context")
         requests.append((prompt, prefix))
     requests.sort(key=lambda t: len(t[1]))
     model.eval()
@@ -150,10 +155,52 @@ def predict(model, tok, prompts, batch):
     return answers
 
 
+def evaluate(model, tok, info, path, items, *, weights="final", batch=16):
+    """Score the same suite on a live model or a saved checkpoint."""
+    from training.evaluate import write_rows
+
+    answers = predict(model, tok, (r["prompt"] for r in items), batch)
+    rows = [dict(**r, **answers[r["prompt"]]) for r in items]
+    digest = hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
+    result = dict(run=info["id"], seed=info["seed"], decoder=common.decoder_name(info),
+                  weights=weights, tokenizer_sha256=info["tokenizer"]["tokenizer_sha256"],
+                  suite_sha256=digest, batch=batch, device=str(model.device),
+                  candidates=ANSWERS, distinct_prompts=len(answers), **report(rows))
+    write_rows(path, rows)
+    for mode in ("exact", "rank"):
+        s = result[mode]["all"]["source"]
+        print(f"Transfer ({mode})  accuracy {s['accuracy']:.2%}  event pairs {s['event_both']:.2%}  "
+              f"law pairs {s['law_both']:.2%}  all four {s['all_four']:.2%}", flush=True)
+    return result
+
+
+def add_to_summary(summary, model, tok, info, out, weights="final"):
+    """Evaluate the run's chat languages. Keep historical corpus scores intact."""
+    from training.chat import trained_layout
+
+    langs = [lang for lang in LANGS if lang in info["dataset"]["languages"]]
+    if not langs or trained_layout(info, weights) != "chat":
+        return
+    key = BLOCK if weights == "final" else f"{BLOCK}_{weights}"
+    items = list(cases(langs, smoke=info.get("smoke", False)))
+    try:
+        summary[key] = evaluate(model, tok, info, out / f"{key}.jsonl.gz", items, weights=weights)
+    except Incompatible as exc:
+        print(f"Skipping transfer ({weights}): {exc}", flush=True)
+
+
+def add_to_result(result, summary):
+    """Keep the primary source scores in run.json. Controls stay in summary.json."""
+    if BLOCK in summary:
+        block = summary[BLOCK]
+        result[BLOCK] = {key: block[key] for key in ("sources", "translations", "suite_sha256")}
+        for mode in ("exact", "rank"):
+            result[BLOCK][mode] = block[mode]["all"]["source"]
+
+
 def evaluate_run(run, out, items, batch, device):
     from tokenizers import Tokenizer
     from training.chat import trained_layout
-    from training.evaluate import write_rows
     from training.model import load_model
 
     run = (common.RUNS / run).resolve()
@@ -168,21 +215,11 @@ def evaluate_run(run, out, items, batch, device):
     tok = Tokenizer.from_file(str(path))
     weights = training / "checkpoints" / run.name / "final"
     model = load_model(weights, local_files_only=True).to(device)
-    answers = predict(model, tok, (r["prompt"] for r in items), batch)
-    rows = [dict(**r, **answers[r["prompt"]]) for r in items]
-    digest = hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
-    result = dict(run=info["id"], seed=info["seed"], decoder=common.decoder_name(info),
-                  weights_sha256=common.sha256(weights / "model.safetensors"),
-                  tokenizer_sha256=vocab["tokenizer_sha256"], suite_sha256=digest, batch=batch,
-                  device=str(device), candidates=ANSWERS, distinct_prompts=len(answers), **report(rows))
     folder = out / run.name
-    write_rows(folder / "transfer.jsonl.gz", rows)
+    print(run.name, flush=True)
+    result = evaluate(model, tok, info, folder / f"{BLOCK}.jsonl.gz", items, batch=batch)
+    result["weights_sha256"] = common.sha256(weights / "model.safetensors")
     common.write_json(folder / "summary.json", result)
-    print(run.name)
-    for mode in ("exact", "rank"):
-        s = result[mode]["all"]["source"]
-        print(f"{mode}  accuracy {s['accuracy']:.2%}  event pairs {s['event_both']:.2%}  "
-              f"law pairs {s['law_both']:.2%}  all four {s['all_four']:.2%}")
 
 
 def main():

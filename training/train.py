@@ -1230,12 +1230,13 @@ def main() -> None:
                 print(f"held-out book {key.replace('_', ' ')} {q['right']}/{q['questions']}", flush=True)
     if t.get("eval_numbers"):
         summary["numbers"] = evaluate.number_sums(sets, scored)
-    from training import book_bench
+    from training import book_bench, transfer_bench
     info["chat_steps"] = chat_steps
     if chat_asked:
         info["dataset"]["books"]["chat_questions"] = chat_asked
     book_bench.add_to_summary(summary, model, tok, info, out, corpus=corpus, schedule=schedule,
                               questions=questions if chat_asked else None)
+    transfer_bench.add_to_summary(summary, model, tok, info, out)
     if chat_results:
         summary["results_chat"] = chat_results
     if final_skills:
@@ -1271,6 +1272,7 @@ def main() -> None:
         if skills_chat:
             info["result"]["skills_chat"] = {k: skills_chat[k] for k in ("threshold", "passed", "total", "mean")}
     info["result"][book_bench.BLOCK] = summary[book_bench.BLOCK]["all"]
+    transfer_bench.add_to_result(info["result"], summary)
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {

@@ -1070,9 +1070,22 @@ Neither passed a full pair in both orders. Both arms read book prose.
 
 ## Rule and event transfer
 
-`training.transfer_bench` is an opt-in diagnostic for final chat weights.
-It runs separately from training and the standard benchmark. Export the
-questions without loading a model or score one or more complete runs.
+At the end of `training.train` and `training.chat_phase`, chat-trained
+weights automatically take this test in the run's supported languages.
+Both modes of `training.bench` also evaluate it in chat format when the
+selected weights have learned that format. Corpus-only weights skip it.
+A tokenizer that cannot represent the answers or a context too short
+for the complete suite also skips the block, with a message.
+
+The `transfer` block in `eval/d<version>/summary.json` includes the controls
+and per-language scores. `transfer.jsonl.gz` records every question and
+its candidate scores. Best weights use the suffix `_best` on both outputs.
+On new runs, `run.json` keeps the primary scores in `result.transfer`.
+`training.report` lists them in a separate table. Existing benchmark
+denominators stay unchanged. Training smoke tests use four depots.
+
+For standalone replay, export the questions without loading a model or
+score one or more complete chat runs.
 
 ```bash
 python -m training.transfer_bench --export training/checkpoints/transfer/cases.jsonl
