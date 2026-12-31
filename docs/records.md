@@ -3395,8 +3395,59 @@ in most records (`nsm.test_structured`). One record in ten shows what
 probe holds out: the schemas `plants` and `trips`, seven to nine rows
 and six columns, a task in a format train never shows it in (a sum in
 an HTML table, a filter in YAML, a count under headings), or the
-held-out names; train shows none of these. The families that answer
-with a block of data (`transform`, `convert`, `repair`) come next.
+held-out names; train shows none of these.
+
+The `transform` family changes a table and answers with the changed
+table in the same format, as a fenced block: rows sorted by a column (a
+word by the language's alphabet, `words.alphabet`), the keys of JSON
+and YAML sorted, a Markdown table or aligned text padded so its columns
+line up, a column added (a price times a count, or a value the
+sentences before the data give), one or two columns removed, a column
+renamed, some columns kept in a given order, the rows a value or a
+number finds kept. A request may chain two of them:
+
+````text
+```csv
+Гравець;Ігри;Бали;Перемога
+Макар;3;15;false
+Радослава;8;16;true
+Ольга;9;12;true
+```
+> Залиш тільки стовпці «Гравець», «Бали» і «Ігри». Перейменуй стовпець «Бали» на «Очки».
+< ```csv
+Гравець;Очки;Ігри
+Макар;15;3
+Радослава;16;8
+Ольга;12;9
+```
+````
+
+````text
+Shelf  Books  Empty
+1      18     no
+2      1      no
+3      5      no
+4      8      no
+5      14     no
+> Align the columns with spaces, numbers to the right.
+< ```text
+Shelf  Books  Empty
+    1     18  no
+    2      1  no
+    3      5  no
+    4      8  no
+    5     14  no
+```
+````
+
+The validator (`nsm.structured_change`) reads the input and the answer,
+finds the request among every one the language makes of that table, one
+or two in a row, applies it with code of its own and compares names and
+rows in order. Where the format has a renderer there (a Markdown table,
+aligned text, JSON, CSV, TSV), the answer must also be written exactly
+in the input's style, or in the aligned style it was asked for.
+
+`convert` and `repair` come next.
 
 ## Definitions
 

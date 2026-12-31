@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from functools import cache
 
+from nsm import chat
 from nsm import structured_read as sr
 from nsm.core import names as roster
 from nsm.core.structured import read as R
@@ -180,8 +181,12 @@ def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], 
 
 
 def problems(lang, text: str) -> list[str]:
-    """What is wrong with one record, read from its text alone."""
+    """What is wrong with one record, read from its text alone; a record
+    whose answer is a block of data is `structured_change`'s."""
     lines = text.split("\n")
+    if any(line.startswith("< ") and chat.opens_block(line[2:]) for line in lines):
+        from nsm import structured_change
+        return structured_change.problems(lang, text)
     bad = [f"«{line}»: an empty line or a space at its end" for line in lines
            if not line.strip() or line != line.rstrip()]
     if len(text) > CAP:

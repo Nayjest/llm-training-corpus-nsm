@@ -48,6 +48,7 @@
     shelf: Regalbrett
     books: Bücher
     cups: Tassen
+    total: Gesamt
     empty: Leer
   # a noun keeps its capital in a sentence
   lower: false
@@ -109,6 +110,16 @@
     fixed: [eine Tabelle mit ausgerichteten Spalten, Text mit ausgerichteten Spalten]
     html_table: [eine HTML-Tabelle]
     html_list: [eine HTML-Liste]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Wohnort]
+    owner: [Eigentümer]
+    price: [Kosten]
+    count: [Menge]
+    where: [Ort]
+    points: [Punktzahl]
+    age: [Jahre]
+    lamps: [Leuchten]
   # The questions of the `read` records and the frames of their answers
   # (the slots are those of uk/structured.yaml). A third item keeps a
   # wording to a row whose key is of that gender: a man's or a woman's
@@ -232,3 +243,44 @@
           sum: [["Wie viele Tassen sind es insgesamt?", "{total}: {steps}."]]
         empty:
           yes: [["Ist Brett {row} leer?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "„{}“"
+    orders:
+      number: {up: aufsteigend, down: absteigend}
+      word: {up: alphabetisch, down: in umgekehrter alphabetischer Reihenfolge}
+    sort_rows:
+      table: ["Sortiere die Zeilen nach der Spalte „{column}“, {order}.", "Ordne die Zeilen nach „{column}“, {order}."]
+      field: ["Sortiere die Einträge nach dem Feld „{column}“, {order}.", "Ordne die Einträge nach „{column}“, {order}."]
+    sort_keys: ["Sortiere die Schlüssel alphabetisch.", "Bring die Schlüssel jedes Eintrags in alphabetische Reihenfolge."]
+    align: ["Richte die Spalten mit Leerzeichen aus.", "Fülle die Tabelle mit Leerzeichen auf, damit die Spalten untereinander stehen."]
+    align_right: ["Richte die Spalten mit Leerzeichen aus, Zahlen rechtsbündig.", "Richte die Spalten aus und setze die Zahlen nach rechts."]
+    add_total:
+      table: ["Füge eine Spalte „{name}“ hinzu: „{price}“ × „{count}“.", "Ergänze eine Spalte „{name}“ mit „{price}“ mal „{count}“."]
+      field: ["Füge ein Feld „{name}“ hinzu: „{price}“ × „{count}“.", "Ergänze in jedem Eintrag ein Feld „{name}“ mit „{price}“ mal „{count}“."]
+    add_text:
+      table: ["Füge eine Spalte „{name}“ aus dem Text hinzu.", "Ergänze eine Spalte „{name}“ nach den Sätzen oben."]
+      field: ["Füge ein Feld „{name}“ aus dem Text hinzu.", "Ergänze in jedem Eintrag ein Feld „{name}“ nach den Sätzen oben."]
+    facts: {city: "{row} wohnt {value:in}."}
+    drop:
+      table:
+        one: ["Entferne die Spalte „{column}“.", "Lösche die Spalte „{column}“."]
+        two: ["Entferne die Spalten {columns}.", "Lösche die Spalten {columns}."]
+      field:
+        one: ["Entferne das Feld „{column}“.", "Lösche das Feld „{column}“ aus jedem Eintrag."]
+        two: ["Entferne die Felder {columns}.", "Lösche die Felder {columns}."]
+    rename:
+      table: ["Benenne die Spalte „{column}“ in „{name}“ um.", "Nenne die Spalte „{column}“ stattdessen „{name}“."]
+      field: ["Benenne das Feld „{column}“ in „{name}“ um.", "Ersetze den Schlüssel „{column}“ durch „{name}“."]
+    select:
+      table: ["Behalte nur die Spalten {columns}.", "Zeige nur die Spalten {columns}, in dieser Reihenfolge."]
+      field: ["Behalte nur die Felder {columns}.", "Behalte in jedem Eintrag nur die Felder {columns}, in dieser Reihenfolge."]
+    filter:
+      table:
+        equal: ["Behalte nur die Zeilen, in denen in der Spalte „{column}“ „{value}“ steht.", "Entferne alle Zeilen außer denen mit „{value}“ in „{column}“."]
+        more: ["Behalte nur die Zeilen, in denen die Zahl in „{column}“ größer als {n} ist.", "Entferne die Zeilen, in denen „{column}“ {n} oder weniger ist."]
+        less: ["Behalte nur die Zeilen, in denen die Zahl in „{column}“ kleiner als {n} ist.", "Entferne die Zeilen, in denen „{column}“ {n} oder mehr ist."]
+      field:
+        equal: ["Behalte nur die Einträge, in denen im Feld „{column}“ „{value}“ steht.", "Entferne alle Einträge außer denen mit „{value}“ in „{column}“."]
+        more: ["Behalte nur die Einträge, in denen die Zahl in „{column}“ größer als {n} ist.", "Entferne die Einträge, in denen „{column}“ {n} oder weniger ist."]
+        less: ["Behalte nur die Einträge, in denen die Zahl in „{column}“ kleiner als {n} ist.", "Entferne die Einträge, in denen „{column}“ {n} oder mehr ist."]

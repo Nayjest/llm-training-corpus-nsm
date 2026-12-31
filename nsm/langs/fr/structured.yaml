@@ -48,6 +48,7 @@
     shelf: Étagère
     books: Livres
     cups: Tasses
+    total: Total
     empty: Vide
   lower: true
   values:
@@ -114,6 +115,16 @@
     fixed: [un tableau aux colonnes alignées, du texte aux colonnes alignées]
     html_table: [un tableau HTML]
     html_list: [une liste HTML]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Commune]
+    owner: [Possesseur]
+    price: [Coût]
+    count: [Nombre]
+    where: [Emplacement]
+    points: [Score]
+    age: [Ans]
+    lamps: [Luminaires]
   # The questions of the `read` records and the frames of their answers
   # (the slots are those of uk/structured.yaml).
   read:
@@ -227,3 +238,44 @@
           sum: [["Combien y a-t-il de tasses en tout ?", "{total} : {steps}."]]
         empty:
           yes: [["L'étagère {row} est-elle vide ?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "« {} »"
+    orders:
+      number: {up: du plus petit au plus grand, down: du plus grand au plus petit}
+      word: {up: par ordre alphabétique, down: par ordre alphabétique inverse}
+    sort_rows:
+      table: ["Trie les lignes selon la colonne « {column} », {order}.", "Range les lignes selon « {column} », {order}."]
+      field: ["Trie les entrées selon le champ « {column} », {order}.", "Range les entrées selon « {column} », {order}."]
+    sort_keys: ["Trie les clés par ordre alphabétique.", "Range les clés de chaque entrée par ordre alphabétique."]
+    align: ["Aligne les colonnes avec des espaces.", "Complète le tableau avec des espaces pour que les colonnes soient alignées."]
+    align_right: ["Aligne les colonnes avec des espaces, les nombres à droite.", "Aligne les colonnes et cale les nombres à droite."]
+    add_total:
+      table: ["Ajoute une colonne « {name} » : « {price} » × « {count} ».", "Ajoute une colonne « {name} » avec « {price} » fois « {count} »."]
+      field: ["Ajoute un champ « {name} » : « {price} » × « {count} ».", "Ajoute à chaque entrée un champ « {name} » avec « {price} » fois « {count} »."]
+    add_text:
+      table: ["Ajoute une colonne « {name} » d'après le texte.", "Ajoute une colonne « {name} » d'après les phrases ci-dessus."]
+      field: ["Ajoute un champ « {name} » d'après le texte.", "Ajoute à chaque entrée un champ « {name} » d'après les phrases ci-dessus."]
+    facts: {city: "{row} habite {value:in}."}
+    drop:
+      table:
+        one: ["Supprime la colonne « {column} ».", "Enlève la colonne « {column} »."]
+        two: ["Supprime les colonnes {columns}.", "Enlève les colonnes {columns}."]
+      field:
+        one: ["Supprime le champ « {column} ».", "Enlève le champ « {column} » de chaque entrée."]
+        two: ["Supprime les champs {columns}.", "Enlève les champs {columns}."]
+    rename:
+      table: ["Renomme la colonne « {column} » en « {name} ».", "Appelle la colonne « {column} » plutôt « {name} »."]
+      field: ["Renomme le champ « {column} » en « {name} ».", "Remplace la clé « {column} » par « {name} »."]
+    select:
+      table: ["Garde seulement les colonnes {columns}.", "Montre seulement les colonnes {columns}, dans cet ordre."]
+      field: ["Garde seulement les champs {columns}.", "Garde dans chaque entrée seulement les champs {columns}, dans cet ordre."]
+    filter:
+      table:
+        equal: ["Garde seulement les lignes où la colonne « {column} » contient « {value} ».", "Supprime toutes les lignes sauf celles avec « {value} » dans « {column} »."]
+        more: ["Garde seulement les lignes où le nombre dans « {column} » est supérieur à {n}.", "Supprime les lignes où « {column} » vaut {n} ou moins."]
+        less: ["Garde seulement les lignes où le nombre dans « {column} » est inférieur à {n}.", "Supprime les lignes où « {column} » vaut {n} ou plus."]
+      field:
+        equal: ["Garde seulement les entrées où le champ « {column} » contient « {value} ».", "Supprime toutes les entrées sauf celles avec « {value} » dans « {column} »."]
+        more: ["Garde seulement les entrées où le nombre dans « {column} » est supérieur à {n}.", "Supprime les entrées où « {column} » vaut {n} ou moins."]
+        less: ["Garde seulement les entrées où le nombre dans « {column} » est inférieur à {n}.", "Supprime les entrées où « {column} » vaut {n} ou plus."]

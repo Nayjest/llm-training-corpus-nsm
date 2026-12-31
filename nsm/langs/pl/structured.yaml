@@ -48,6 +48,7 @@
     shelf: Półka
     books: Książki
     cups: Kubki
+    total: Razem
     empty: Pusta
   lower: true
   values:
@@ -114,6 +115,16 @@
     fixed: [tabelę z wyrównanymi kolumnami, tekst z wyrównanymi kolumnami]
     html_table: [tabelę HTML]
     html_list: [listę HTML]
+  # other names a column may get (a `transform` rename)
+  aliases:
+    city: [Miejscowość]
+    owner: [Posiadacz]
+    price: [Koszt]
+    count: [Liczba sztuk]
+    where: [Miejsce]
+    points: [Wynik]
+    age: [Lata]
+    lamps: [Światła]
   # The questions of the `read` records and the frames of their answers
   # (the slots are those of uk/structured.yaml).
   read:
@@ -234,3 +245,44 @@
           sum: [["Ile jest wszystkich kubków?", "{total}: {steps}."]]
         empty:
           yes: [["Czy półka {row} jest pusta?", ""]]
+  # The requests of the `transform` records.
+  transform:
+    quote: "„{}”"
+    orders:
+      number: {up: od najmniejszej do największej, down: od największej do najmniejszej}
+      word: {up: alfabetycznie, down: w odwrotnej kolejności alfabetycznej}
+    sort_rows:
+      table: ["Posortuj wiersze według kolumny „{column}”, {order}.", "Uporządkuj wiersze według „{column}”, {order}."]
+      field: ["Posortuj rekordy według pola „{column}”, {order}.", "Uporządkuj rekordy według „{column}”, {order}."]
+    sort_keys: ["Posortuj klucze alfabetycznie.", "Ułóż klucze w każdym rekordzie w kolejności alfabetycznej."]
+    align: ["Wyrównaj kolumny spacjami.", "Dopełnij tabelę spacjami, żeby kolumny stały równo."]
+    align_right: ["Wyrównaj kolumny spacjami, liczby do prawej.", "Wyrównaj kolumny, a liczby dosuń do prawej."]
+    add_total:
+      table: ["Dodaj kolumnę „{name}”: „{price}” × „{count}”.", "Dopisz kolumnę „{name}” z iloczynem „{price}” i „{count}”."]
+      field: ["Dodaj pole „{name}”: „{price}” × „{count}”.", "Dopisz do każdego rekordu pole „{name}” z iloczynem „{price}” i „{count}”."]
+    add_text:
+      table: ["Dodaj kolumnę „{name}” na podstawie tekstu.", "Dopisz kolumnę „{name}” na podstawie zdań powyżej."]
+      field: ["Dodaj pole „{name}” na podstawie tekstu.", "Dopisz do każdego rekordu pole „{name}” na podstawie zdań powyżej."]
+    facts: {city: "{row} mieszka {value:in}."}
+    drop:
+      table:
+        one: ["Usuń kolumnę „{column}”.", "Skasuj kolumnę „{column}”."]
+        two: ["Usuń kolumny {columns}.", "Skasuj kolumny {columns}."]
+      field:
+        one: ["Usuń pole „{column}”.", "Skasuj pole „{column}” z każdego rekordu."]
+        two: ["Usuń pola {columns}.", "Skasuj pola {columns}."]
+    rename:
+      table: ["Zmień nazwę kolumny „{column}” na „{name}”.", "Nazwij kolumnę „{column}” inaczej: „{name}”."]
+      field: ["Zmień nazwę pola „{column}” na „{name}”.", "Zamień klucz „{column}” na „{name}”."]
+    select:
+      table: ["Zostaw tylko kolumny {columns}.", "Pokaż tylko kolumny {columns}, w tej kolejności."]
+      field: ["Zostaw tylko pola {columns}.", "Zostaw w każdym rekordzie tylko pola {columns}, w tej kolejności."]
+    filter:
+      table:
+        equal: ["Zostaw tylko wiersze, w których w kolumnie „{column}” jest „{value}”.", "Usuń wszystkie wiersze oprócz tych z „{value}” w „{column}”."]
+        more: ["Zostaw tylko wiersze, w których liczba w „{column}” jest większa niż {n}.", "Usuń wiersze, w których „{column}” wynosi {n} lub mniej."]
+        less: ["Zostaw tylko wiersze, w których liczba w „{column}” jest mniejsza niż {n}.", "Usuń wiersze, w których „{column}” wynosi {n} lub więcej."]
+      field:
+        equal: ["Zostaw tylko rekordy, w których w polu „{column}” jest „{value}”.", "Usuń wszystkie rekordy oprócz tych z „{value}” w „{column}”."]
+        more: ["Zostaw tylko rekordy, w których liczba w „{column}” jest większa niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub mniej."]
+        less: ["Zostaw tylko rekordy, w których liczba w „{column}” jest mniejsza niż {n}.", "Usuń rekordy, w których „{column}” wynosi {n} lub więcej."]

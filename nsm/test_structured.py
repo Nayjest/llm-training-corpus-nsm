@@ -346,5 +346,65 @@ class Guess(unittest.TestCase):
                 self.assertLess(top / len(values), 0.5, key)
 
 
+
+class Transforms(unittest.TestCase):
+    """The `transform` records: each read back by `nsm.structured_change`
+    and its answer found again; a wrong answer caught."""
+
+    def records(self, code: str, n: int = 120):
+        from nsm.core.structured import transform
+        lang = Language.load(code)
+        out = []
+        for t in transform.made():
+            text = transform.render(lang, t)
+            if text:
+                out.append((t, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_change
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_change.problems(lang, text), [])
+
+    def test_a_wrong_answer_is_caught(self):
+        from nsm import structured_change
+        lang, found = self.records("uk", 60)
+        caught = 0
+        for t, text in found:
+            lines = text.split("\n")
+            block = lines.index(next(line for line in lines if line.startswith("< ")))
+            body = lines[block + 1:-1]
+            if len(body) < 3:
+                continue
+            # the last two lines of the block swapped, or the last one gone
+            changed = body[:-2] + [body[-1], body[-2]] if body[-1] != body[-2] else body[:-1]
+            wrong = "\n".join(lines[:block + 1] + changed + ["```"])
+            if wrong != text:
+                self.assertTrue(structured_change.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 20)
+
+    def test_every_operation_comes(self):
+        from nsm.core.structured import transform
+        made = transform.made()
+        self.assertEqual({o.op for t in made for o in t.ops}, set(transform.SINGLE))
+        self.assertTrue(any(len(t.ops) == 2 for t in made))
+        for t in made:
+            if not t.held:
+                self.assertFalse(any((transform.KIND.get(o.op), t.fmt) in transform.CELLS for o in t.ops))
+
+    def test_sorting_follows_the_alphabet(self):
+        from nsm.core.structured import transform
+        lang = Language.load("uk")
+        words = ["яблука", "інжир", "груша"]
+        self.assertEqual(sorted(words, key=lambda w: transform.alphabet_key(lang, w)),
+                         ["груша", "інжир", "яблука"])
+
+
 if __name__ == "__main__":
     unittest.main()
