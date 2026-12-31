@@ -120,11 +120,12 @@ class Asked:
     found: tuple[int, ...]
 
 
-def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], fmt: str):
+def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], fmt: str,
+         own: bool = False):
     """Every (question, answer) the language can say of the table."""
     s = SCHEMAS[schema]
     field = fmt in ("json", "yaml")
-    yes_text = "true" if FORMATS[fmt].data else lang.structured["values"]["yes"]
+    yes_text = "true" if fmt in FORMATS and FORMATS[fmt].data else lang.structured["values"]["yes"]
     text = [[shown(v) for v in row] for row in rows]
     kinds = [s.column(c).kind for c in ids]
     keys = [r[0] for r in text]
@@ -147,7 +148,7 @@ def asks(lang, schema: str, ids: list[str], names: list[str], rows: list[list], 
         for rf, g in row_forms:
             for vf, _ in value_forms:
                 slots = R.Slots(schema, ids[column] if column >= 0 else "", op, field, words,
-                                {"row": rf, "value": vf}, len(found or ()), g, yes)
+                                {"row": rf, "value": vf}, len(found or ()), g, yes, own)
                 out.extend(Asked(q, a, op, slots.column, tuple(found) if found is not None else ())
                            for q, a in R.phrased(lang, slots))
 
@@ -228,16 +229,24 @@ def problems(lang, text: str, table: list | None = None) -> list[str]:
                 return bad + ["a list whose lines name no column, and no lead that names them"]
             d.rows = [sr.cells(line, len(named)) for line in d.rows]
     except sr.Unread as e:
-        return bad + [f"the data does not read: {e}"]
-    if tag and tag != FORMATS[d.fmt].fence:
+        from nsm.structured_text import read_text
+        d = None if lead or tag is not None else read_text(lang, block)
+        if d is None:
+            return bad + [f"the data does not read: {e}"]
+    if d.fmt == "text":             # people told in sentences: only what people ask of them
+        options = [("people", d.names)]
+    elif tag and tag != FORMATS[d.fmt].fence:
         bad.append(f"a fence tagged {tag} around {d.fmt}")
-    options = schemas_of(lang, d, named)
+    if d.fmt != "text":
+        options = schemas_of(lang, d, named)
     if not options:
         return bad + [f"no schema has the columns {named or d.names}"]
     said: dict[str, set[str]] = {}
     for schema, ids in options:
         names = [header(lang.structured, schema, c) for c in ids] if named else d.names
-        for x in asks(lang, schema, ids, names, d.rows, d.fmt):
+        if d.fmt == "text":
+            names = [header(lang.structured, schema, c) for c in ids]
+        for x in asks(lang, schema, ids, names, d.rows, d.fmt, d.fmt == "text"):
             said.setdefault(x.q, set()).add(x.a)
             if table is not None:
                 table.append((schema, x))

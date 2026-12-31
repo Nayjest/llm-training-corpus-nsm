@@ -317,7 +317,7 @@ class Reads(unittest.TestCase):
     def test_every_kind_and_format_comes(self):
         made = read.made()
         self.assertEqual({a.kind for r in made for a in r.asks}, set(read.tasks.READ))
-        self.assertEqual({r.fmt for r in made}, set(world.FORMATS))
+        self.assertEqual({r.fmt for r in made}, {*world.FORMATS, "text"})
         self.assertEqual({r.held for r in made} - {""}, set(read.GROUPS))
 
 
@@ -557,6 +557,39 @@ class Commas(unittest.TestCase):
         for broken in (["name,speaks", 'Оля,"українська, польська'], ["name,speaks", "Оля,українська, польська"]):
             with self.assertRaises(sr.Unread):
                 sr.read_as("csv", broken)
+
+
+
+class Texts(unittest.TestCase):
+    """Text as a source: every table told reads back to its rows in every
+    language, and a sentence changed does not."""
+
+    def test_sentences_read_back(self):
+        from nsm.core.structured import text
+        from nsm.structured_text import read_text
+        tables = [r.table for r in read.made() if r.fmt == "text"]
+        self.assertGreater(len(tables), 50)
+        for code in CODES:
+            lang = Language.load(code)
+            for table in tables[:40]:
+                told = world.told(lang, table)
+                said = text.sentences(lang, table, told)
+                d = read_text(lang, [said])
+                with self.subTest(code=code, text=said):
+                    self.assertEqual(d.names, list(table.columns))
+                    self.assertEqual(d.rows, [[c.data for c in row] for row in told.rows])
+
+    def test_an_age_changed_is_caught(self):
+        from nsm import structured_check
+        lang = Language.load("uk")
+        for r, text_ in structured.records(lang):
+            if getattr(r, "fmt", "") == "text" and any(a.op == "sum" for a in r.asks):
+                lines = text_.split("\n")
+                at = next(i for i, line in enumerate(lines) if not line.startswith(("> ", "< ")))
+                lines[at] = lines[at].replace("1", "2", 1) if "1" in lines[at] else lines[at].replace("2", "3", 1)
+                self.assertTrue(structured_check.problems(lang, "\n".join(lines)))
+                return
+        self.fail("no text record with a sum")
 
 
 if __name__ == "__main__":

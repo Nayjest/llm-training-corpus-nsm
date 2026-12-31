@@ -288,7 +288,13 @@ def problems(lang, text: str) -> list[str]:
         try:
             fmt = sr.read(data).fmt
         except sr.Unread as e:
-            return bad + [f"the data does not read: {e}"]
+            from nsm.structured_text import read_text
+            told = read_text(lang, data) if lead is None else None
+            if told is None:
+                return bad + [f"the data does not read: {e}"]
+            found = text_problems(lang, request, told, answer, tag)
+            return bad + (found if found is not None else
+                          [f"«{request}» is no request the language makes of this text"])
         converted = convert_problems(lang, request, fmt, data, answer, tag, named)
         if converted is not None:
             return bad + converted
@@ -454,3 +460,25 @@ def answer_problems(lang, target, tstyle, tag, answer, names, values, schema) ->
     if target not in RENDERED and style_of(target, answer) not in ("", tstyle):
         return [f"the answer is {style_of(target, answer)}, not {tstyle}"]
     return []
+
+
+def text_problems(lang, request: str, told, answer: list[str], tag: str) -> list[str] | None:
+    """A conversion of people told in sentences: the request names their
+    columns (or a list whose lines name none), the answer holds the rows
+    the text tells, in the target and its default style."""
+    from nsm.core.structured import convert as V
+    given = quoted_names(lang, request)
+    for target in FORMATS:
+        if "rows" not in FORMATS[target].holds:
+            continue
+        tstyle = FORMATS[target].styles[0]
+        names = given if given else told.names
+        if request not in V.requests(lang, "text", "", target, tstyle, False, names):
+            continue
+        if V.nameless(target, tstyle):
+            return lines_problems(lang, target, tstyle, tag, answer,
+                                  [line_of(lang, r) for r in told.rows])
+        if names != told.names:
+            return [f"the request names {names}, the text tells {told.names}"]
+        return answer_problems(lang, target, tstyle, tag, answer, names, told.rows, "people")
+    return None
