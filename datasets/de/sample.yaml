@@ -2,17 +2,19 @@
   split: train
   layer: 0
   text: |-
-    > warum hat ein zebra streifen
-    < Das kann ich nicht sagen.
+    > Warum ist eine Zitrone sauer?
+    < Ich weiß das nicht.
 - type: access
   split: train
   layer: 0
+  tags: [access:practice]
   text: |-
     > Nenne 8 Vokalbuchstaben.
     < U, ö, ü, a, e, ä, o und i.
 - type: all_in_the_box
   split: probe
   layer: 2
+  tags: [key:black, key:yellow, scene:all_in_the_box]
   text: |-
     In einem Korb waren zehn Schlüssel, und alle waren gelb. In einer Schachtel waren fünf Schlüssel, und alle waren schwarz. Marita nahm einen Schlüssel aus der Schachtel.
     > Wie viele Schlüssel sind in der Schachtel?
@@ -24,6 +26,7 @@
 - type: application
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     A. Wo treffen wir uns nach dem Konzert?
     B. Wie lange noch bis zur nächsten Fähre?
@@ -39,6 +42,7 @@
 - type: ask_by_kind
   split: train
   layer: 4
+  tags: [scene:ask_by_kind]
   text: |-
     Adeline Selzer hatte einen Apfel und eine Puppe.
     1. Gerhard bat sie um die Frucht.
@@ -54,6 +58,7 @@
 - type: ask_first
   split: train
   layer: 4
+  tags: [scene:ask_first]
   text: |-
     > Wie fühlt sich Hagen Weidner? Lies die Geschichte und antworte.
     Herr Weidner wollte ein Telefon unbedingt haben. Reimund hatte es. Herr Weidner nahm Reimund das Telefon weg, ohne zu fragen. Reimund war sehr wütend auf ihn. Der Lehrer sagte zu Herrn Weidner: „Man darf fremde Sachen nicht nehmen, ohne zu fragen.“ Darum gab Herr Weidner Reimund das Telefon zurück. Danach bat Herr Weidner Reimund um das Telefon. Deshalb gab Reimund Herrn Weidner das Telefon. Herr Weidner freute sich.
@@ -67,6 +72,7 @@
 - type: ask_out
   split: train
   layer: 4
+  tags: [scene:ask_out]
   text: |-
     Jeannette mochte Sergej Frankenstein sehr und fragte ihn: „Gehst du mit mir ins Kino?“ Er sagte: „Ja, gern!“ Deshalb ging Jeannette mit ihm ins Kino und war froh.
     > Sag noch mal, warum Jeannette mit Herrn Frankenstein ins Kino gegangen ist?
@@ -80,6 +86,7 @@
 - type: ask_warm
   split: train
   layer: 3
+  tags: [scene:ask_warm]
   text: |-
     Loretta Krönert und die Jacke
     Loretta fror. Nora hatte eine Jacke und fror auch. Loretta sagte zu ihr: „Gib mir bitte die Jacke.“ Trotzdem gab Nora Loretta die Jacke nicht. Loretta war traurig.
@@ -94,6 +101,7 @@
 - type: asked_twice
   split: train
   layer: 1
+  tags: [scene:asked_twice]
   text: |-
     Isabelle wollte ein Buch unbedingt lesen. Kosmas Götting hatte es. Er wollte es auch haben. Isabelle sagte zu ihm: „Gib mir bitte das Buch.“ Trotzdem gab Kosmas ihr das Buch nicht. Sie war traurig. Danach dachte Kosmas lange nach. Wieder bat Isabelle ihn um das Buch. Daher gab Kosmas ihr das Buch. Jetzt hatte Isabelle es und freute sich sehr.
     > Wo ist das Buch jetzt?
@@ -104,9 +112,20 @@
     < Weil Kosmas Isabelle das Buch gegeben hat.
     > Kosmas hat lange nachgedacht. Was ist danach passiert?
     < Isabelle hat Kosmas um das Buch gebeten.
+- type: ball_breaks_glass
+  split: train
+  layer: 3
+  tags: [scene:ball_breaks_glass]
+  text: |-
+    Wolfgang warf einen Ball. Der Ball traf ein Einmachglas, also zerbrach es. Mama sagte zu Wolfgang: „Glas zerbricht leicht.“
+    > Słoik się rozbił. Dlaczego?
+    < Bo piłka trafiła w słoik.
+    > Czy wiadomo, kto rzucił piłkę?
+    < Wolfgang.
 - type: birthday
   split: train
   layer: 6
+  tags: [scene:birthday]
   text: |-
     Weil Marianna Geburtstag hatte, schenkte Urs Stadler ihr eine Blume. Sie war froh und dankte Urs. Anschließend kam Lenny zu ihr zu Besuch und schenkte ihr eine Puppe. Sie dankte Lenny.
     > Wo ist die Blume?
@@ -120,6 +139,7 @@
 - type: box_moved
   split: train
   layer: 3
+  tags: [scene:box_moved]
   text: |-
     Sobre el estante había una caja. Flora tenía algo de pan. Puso el pan en la caja y se fue. Damián puso la caja sobre la mesa. Cuando Flora volvió, pensó que la caja todavía estaba sobre el estante. A pesar de que Flora buscó la caja sobre el estante, no encontró la caja y se sorprendió mucho. Se puso muy triste.
     > Wo ist das Brot jetzt?
@@ -135,6 +155,7 @@
 - type: broken_glass
   split: train
   layer: 3
+  tags: [scene:broken_glass]
   text: |-
     Michelle Pfeiffer zerbrach eine Flasche aus Versehen. Mama fragte: „Wer hat die Flasche zerbrochen?“ Michelle hatte Angst, dass Mama böse auf sie sein würde. Darum log Michelle ihr vor, dass die Flasche von selbst heruntergefallen sei. Mama glaubte ihr. Danach schämte sich Michelle. Deshalb gestand sie Mama, dass sie die Flasche zerbrochen habe. Mama sagte: „Gut, dass du die Wahrheit gesagt hast.“ Michelle freute sich. Sie schämte sich nicht mehr.
     > weißt du, warum Michelle mama vorgelogen hat, dass die flasche von selbst heruntergefallen sei
@@ -148,6 +169,7 @@
 - type: buy_thing
   split: train
   layer: 7
+  tags: [scene:buy_thing]
   text: |-
     > Schreib eine kurze Geschichte über einen Bleistift.
     < Sylvie ging in den Laden und hatte vier Euro. Sie wollte einen Bleistift kaufen. Sie fragte die Verkäuferin, wie viel der Bleistift koste. Die Verkäuferin sagte ihr, dass der Bleistift einen Euro koste. Weil Sylvie der Verkäuferin einen Euro zahlte, verkaufte die Verkäuferin ihr den Bleistift. Sylvie dankte der Verkäuferin.
@@ -180,6 +202,7 @@
 - type: choose_job
   split: train
   layer: 5
+  tags: [scene:choose_job]
   text: |-
     Miriam Hausladen suchte Arbeit und bekam zwei Angebote: eins im Stadtzentrum und eins in der Nähe von zu Hause. Sie wusste, dass man im Zentrum mehr verdiente. Doch sie wollte näher bei der kleinen Tochter sein. Darum wählte sie die Stelle in der Nähe von zu Hause und ging jetzt zu Fuß zur Arbeit und holte jeden Tag die Tochter vom Kindergarten ab.
     > aus welchem grund hat Frau Hausladen die stelle in der nähe von zu hause gewählt
@@ -195,6 +218,7 @@
 - type: cold_morning
   split: train
   layer: 5
+  tags: [scene:cold_morning]
   text: |-
     > Schreib eine kurze Geschichte über eine Jacke.
     < Chantal Mickler hatte eine Jacke. Am Morgen wachte sie auf. Weil Chantal fror, zog sie die Jacke an. Jetzt fror sie nicht mehr. Anschließend frühstückte sie.
@@ -205,6 +229,7 @@
 - type: cold_walk
   split: train
   layer: 5
+  tags: [scene:cold_walk]
   text: |-
     > weißt du, wo die mütze ist? lies die geschichte und antworte
     Es war Winter. Es war draußen kalt. Henry hatte eine Mütze und wollte spazieren gehen. Da Henry ohne die Mütze hinausging, fror er und kam nach Hause zurück. Er zog die Mütze an. Jetzt fror er nicht mehr. Danach ging er spazieren.
@@ -216,6 +241,7 @@
 - type: come_and_ask
   split: valid
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Dorit war weit weg. Benita hatte ein Buch und war freundlich. Dorit ging zu ihr und bat sie um das Buch. Daher gab Benita Dorit das Buch. Jetzt hatte Dorit es und freute sich.
     > Wo befindet sich das Buch gerade?
@@ -231,6 +257,7 @@
 - type: compare
   split: train
   layer: 2
+  tags: [scene:compare]
   text: |-
     Cordelia hatte eine Puppe. Burak hatte eine Puppe.
     > Wer hat mehr Puppen: Cordelia oder Burak?
@@ -239,18 +266,18 @@
   split: train
   layer: 2
   text: |-
-    > Bewegungslos. Welches Wort hat diese Bedeutung?
-    < Unbeweglich.
-    Sylvia Heckelmann singt in einem Chor und besitzt einen Hund. Melissa hat keinen Hund.
-    > wessenn hund ist das
-    < Frau Heckelmanns.
-    > Singt sie in einem Chor?
-    < Ja.
-    > Was habe ich zuerst gefragt?
-    < Zuerst hast du gefragt: „Bewegungslos. Welches Wort hat diese Bedeutung?“
+    > Heute ist Samstag. Welcher Tag ist vierzehn Tage später?
+    < Samstag.
+    > Heute ist Samstag. Welcher Tag ist fünf Tage später?
+    < Donnerstag.
+    > Heute ist Samstag. Welcher Tag ist neunzehn Tage später?
+    < Donnerstag.
+    > Was bedeutet „endlos“?
+    < Es hat kein Ende.
 - type: cook_soup
   split: train
   layer: 4
+  tags: [scene:cook_soup]
   text: |-
     > Erzähl mir eine Geschichte über etwas Suppe.
     < Weil Annegret Ossowski Hunger hatte, kochte der Koch etwas Suppe. Er gab Annegret die Suppe. Sie freute sich sehr und aß die Suppe. Sie dankte dem Koch.
@@ -265,6 +292,7 @@
 - type: day_off
   split: train
   layer: 4
+  tags: [scene:day_off]
   text: |-
     Georg Neumaier hatte am Samstag frei; er musste nicht zur Arbeit, und niemand sagte ihm, was er tun sollte.
     1. Georg konnte in den Park oder ins Kino gehen. Er zog den Park dem Kino vor.
@@ -280,6 +308,7 @@
 - type: deal_broken
   split: train
   layer: 2
+  tags: [scene:deal_broken]
   text: |-
     > Schreib eine kurze Geschichte über ein Telefon.
     < Hanno hatte ein Telefon. Annelie Spohn hatte etwas Essen und war nicht freundlich. Sie sagte zu Hanno: „Wenn du mir das Telefon gibst, gebe ich dir das Essen.“ Er sagte: „Einverstanden.“ Deshalb gab er Frau Spohn das Telefon. Obwohl Frau Spohn froh war, gab sie Hanno das Essen nicht. Hanno war sehr wütend auf sie.
@@ -294,6 +323,7 @@
 - type: deal_done
   split: train
   layer: 2
+  tags: [scene:deal_done]
   text: |-
     Am Anfang:
     | Wer | Was |
@@ -312,6 +342,7 @@
 - type: deal_refused
   split: train
   layer: 2
+  tags: [scene:deal_refused]
   text: |-
     Milena hatte etwas Essen. Marianna hatte eine Tasse und war nicht freundlich. Milena sagte zu ihr: „Wenn du mir die Tasse gibst, gebe ich dir das Essen.“ Aber Marianna lehnte ab. Milena war enttäuscht.
     > Чашка зараз де?
@@ -325,6 +356,7 @@
 - type: did_not_hear
   split: train
   layer: 1
+  tags: [scene:did_not_hear]
   text: |-
     Kathrin hatte ein Buch. Lucia Gebhart wusste nicht, wo das Buch war, und war weit weg. Kathrin sagte Leonardo, wo das Buch sei. Lucia hörte nicht, was Kathrin sagte, und ging zu Leonardo. Lucia fragte ihn: „Wo ist das Buch?“ Er sagte Lucia, wo das Buch sei.
     > Weißt du, wo das Buch ist?
@@ -336,6 +368,7 @@
 - type: doctor_duty
   split: train
   layer: 6
+  tags: [scene:doctor_duty]
   text: |-
     Leona Loibl arbeitete als Ärztin. Sie hatte vor, am Abend zur Geburtstagsfeier von Franka Eisner zu gehen, doch das Krankenhaus rief Leona an: Einem Patienten ging es plötzlich viel schlechter. Da Leona unbedingt auf die Feier gehen wollte, ging sie trotzdem feiern, aber sie dachte den ganzen Abend an den Patienten und konnte sich nicht freuen. Sie verließ die Feier schließlich früher und fuhr ins Krankenhaus.
     > aus welchem grund ist Leona trotzdem feiern gegangen
@@ -345,6 +378,7 @@
 - type: dream_far
   split: train
   layer: 4
+  tags: [scene:dream_far]
   text: |-
     Celine träumte davon, eines Tages Kinder zu unterrichten. Sie fragte Opa: „Was muss ich tun, um Kinder zu unterrichten?“ Opa sagte zu ihr: „Dafür muss man lange lernen, viele Jahre.“ Deshalb fing sie an, jeden Tag Bücher zu lesen.
     > aus welchem grund hat Celine angefangen, jeden tag bücher zu lesen
@@ -358,6 +392,7 @@
 - type: eat_and_drink
   split: train
   layer: 3
+  tags: [scene:eat_and_drink]
   text: |-
     Amelie hatte ein Bonbon. Sie hatte Hunger und Durst. Sie aß das Bonbon. Jetzt hatte sie keinen Hunger mehr.
     > Stimmt es, dass Amelie keinen Durst mehr hat?
@@ -365,6 +400,7 @@
 - type: eat_some
   split: train
   layer: 3
+  tags: [scene:eat_some]
   text: |-
     Goldie Hollmann hatte fünf Eier. Sie aß zwei Eier. Jetzt hatte sie drei Eier.
     > Kannst du zählen, wie viele Eier Frau Hollmann hat?
@@ -372,6 +408,7 @@
 - type: eat_then_give
   split: train
   layer: 3
+  tags: [scene:eat_then_give]
   text: |-
     Natan hatte acht Bonbons. Er aß zwei Bonbons. Danach gab er Barbara fünf Bonbons.
     > То хто з'їв дві цукерки?
@@ -412,6 +449,7 @@
 - type: evening
   split: train
   layer: 4
+  tags: [scene:evening]
   text: |-
     1. Am Abend aß Louise eine Birne zum Abendessen.
     2. Louise putzte sich die Zähne.
@@ -432,17 +470,20 @@
 - type: fair_pay
   split: train
   layer: 4
+  tags: [scene:fair_pay]
   text: |-
-    Söhnke half der Nachbarin zusammen mit Aline Neuss beim Apfelpflücken. Die Nachbarin gab ihm am Abend das Geld für die Arbeit, damit er es mit Aline teilte. Er gab Aline den größeren Teil, denn Aline pflückte mehr Äpfel als Söhnke. Er sagte zu ihr: „Das hast du dir verdient.“
-    > Sag noch mal, warum Söhnke Aline den größeren Teil gegeben hat?
-    < Weil Aline mehr Äpfel als Söhnke gepflückt hat.
-    > Wer hat Söhnke das Geld für die Arbeit gegeben?
-    < Die Nachbarin.
-    > Kann man sagen, dass Söhnke gierig geworden ist und sich den größeren Teil genommen hat?
+    Liz Hörz und Ben
+    Frau Hörz half dem Nachbarn zusammen mit Ben beim Apfelpflücken. Der Nachbar gab ihr am Abend das Geld für die Arbeit, damit sie es mit Ben teilte. Ben pflückte mehr Äpfel als Frau Hörz, also gab sie Ben den größeren Teil und sagte zu ihm: „Das hast du dir verdient.“
+    > Kannst du mir sagen, warum Frau Hörz Ben den größeren Teil gegeben hat?
+    < Weil Ben mehr Äpfel als Frau Hörz gepflückt hat.
+    > Wer hat Frau Hörz das Geld für die Arbeit gegeben?
+    < Der Nachbar.
+    > Stimmt es, dass Frau Hörz gierig geworden ist und sich den größeren Teil genommen hat?
     < Nein.
 - type: false_belief
   split: train
   layer: 3
+  tags: [scene:false_belief]
   text: |-
     „Nelli, ich habe die Tasse zu Hause gesucht. Aber ich habe sie nicht gefunden!“
     „Harmen, ich habe sie genommen.“
@@ -453,6 +494,7 @@
 - type: false_belief_resolved
   split: train
   layer: 3
+  tags: [scene:false_belief_resolved]
   text: |-
     Daniel Hertwig hatte etwas Brot. Dietmar wollte es unbedingt haben. Daniel ließ es zu Hause und ging irgendwohin. Dietmar nahm das Brot. Später kam Daniel zurück und dachte, dass das Brot noch zu Hause war. Obwohl Daniel es dort suchte, fand er es nicht und war überrascht. Wo war das Brot nur? Daniel war bedrückt. Dietmar sagte ihm, wo das Brot sei.
     > Warum war Daniel überrascht?
@@ -466,6 +508,7 @@
 - type: family_formed
   split: train
   layer: 7
+  tags: [scene:family_formed]
   text: |-
     Louie Schirdewahn liebte Tabea Klatte und Tabea liebte ihn. Kurz darauf die zwei heirateten. Ein Jahr später wurde Tabea schwanger.
     > Wer hat Tabea? geheiratet
@@ -475,6 +518,7 @@
 - type: fear
   split: train
   layer: 1
+  tags: [scene:fear]
   text: |-
     Marta Treschan war allein und dachte: „Es könnte etwas Schlimmes passieren.“ Darum hatte sie Angst. Frau Zeyß war eine Freundin von Marta und sagte zu ihr: „Hier passiert dir nichts Schlimmes.“ Jetzt hatte Marta keine Angst mehr und freute sich.
     > Sag noch mal, warum Marta Angst hatte?
@@ -484,6 +528,7 @@
 - type: feed_cat
   split: train
   layer: 2
+  tags: [scene:feed_cat]
   text: |-
     Büsra Waltl hatte eine Katze. Die Katze hatte Hunger, also miaute sie. Büsra gab ihr einen Fisch. Die Katze fraß den Fisch.
     > warrum hat die katze miaut
@@ -491,6 +536,7 @@
 - type: feed_dog
   split: train
   layer: 2
+  tags: [scene:feed_dog]
   text: |-
     Jolanta była daleko. Miała psa. Pies był głodny.
     > Kann man sagen, dass der Hund Hunger hat?
@@ -498,6 +544,7 @@
 - type: fetch
   split: train
   layer: 2
+  tags: [scene:fetch]
   text: |-
     Neben Jacob lag etwas Essen. Er hatte Hunger und nahm das Essen. Jetzt hatte er es.
     > ¿Dónde se encuentra la comida?
@@ -520,6 +567,7 @@
 - type: float_sink
   split: train
   layer: 4
+  tags: [scene:float_sink]
   text: |-
     Lavinia Denzinger war am Fluss und hob einen Kieselstein auf. Er war schwer. Lavinia warf ihn ins Wasser. Er sank. Danach hob Lavinia einen Stock auf. Der Stock war leicht. Lavinia warf den Stock ins Wasser. Der Stock schwamm auf dem Wasser. Oma erklärte Lavinia, dass ein Stein untergeht und Holz schwimmt.
     > Sag mal, wer hat den Kieselstein aufgehoben?
@@ -546,6 +594,7 @@
 - type: found_more
   split: train
   layer: 2
+  tags: [scene:found_more]
   text: |-
     Ralph Krecke
     Herr Krecke hatte drei Puppen. Er fand noch vier Puppen.
@@ -554,6 +603,7 @@
 - type: found_then_give
   split: train
   layer: 2
+  tags: [scene:found_then_give]
   text: |-
     Danilo hatte acht Puppen. Er fand noch eine Puppe. Danach gab er Johann Vettermann eine Puppe.
     > Sag mal, wer hat noch eine Puppe gefunden?
@@ -567,16 +617,21 @@
 - type: found_wallet
   split: train
   layer: 3
+  tags: [scene:found_wallet]
   text: |-
-    Edward Kohlbeck und Sören Heisler
-    Edward fand im Bus eine Geldbörse: Darin waren Geld und der Ausweis von Sören. Edward behielt das Geld. Doch er sah am nächsten Tag, wie Sören überall nach der Geldbörse suchte. Da Edward sich sehr schämte, übergab er Sören die Geldbörse mit dem Geld und entschuldigte sich.
-    > kannst du mir sagen, warum Edward Sören die geldbörse mit dem geld übergeben und sich entschuldigt hat
-    < Weil Edward sich sehr geschämt hat.
-    > hat Edward das geld behalten
+    Therese fand im Bus eine Geldbörse: Darin waren Geld und der Ausweis von Annette Zienert. Therese behielt das Geld. Aber sie sah am nächsten Tag, wie Frau Zienert überall nach der Geldbörse suchte. Therese hatte ein schlechtes Gewissen, also übergab sie Frau Zienert die Geldbörse mit dem Geld und entschuldigte sich.
+    > Warum hat Therese Frau Zienert die Geldbörse mit dem Geld übergeben und sich entschuldigt?
+    < Weil Therese ein schlechtes Gewissen hatte.
+    > Stimmt es, dass Therese das Geld behalten hat?
     < Ja.
+    > Therese hat das Geld behalten. Was ist danach passiert?
+    < Therese hat am nächsten Tag gesehen, wie Frau Zienert überall nach der Geldbörse suchte.
+    > Was ist dann passiert?
+    < Therese hat Frau Zienert die Geldbörse mit dem Geld übergeben und sich entschuldigt.
 - type: friend_persuades
   split: train
   layer: 1
+  tags: [scene:friend_persuades]
   text: |-
     Das Buch
     Virginia Lenhart war eine Freundin von Gregor. Er hatte ein Buch. Volker wollte es haben. Gregor wollte es auch haben. Volker sagte zu ihm: „Gib mir bitte das Buch.“ Doch Gregor gab Volker das Buch nicht. Volker war traurig. Virginia sagte zu Gregor: „Gib Volker das Buch.“ Deshalb gab Gregor ihm das Buch. Volker freute sich.
@@ -591,6 +646,7 @@
 - type: friend_stole
   split: train
   layer: 7
+  tags: [scene:friend_stole]
   text: |-
     Rosa trabajaba en una tienda junto con Fausta. Una tarde la vio sacar dinero de la caja. Al día siguiente la jefa dijo que faltaba dinero en la caja. Rosa no sabía qué hacer. Rosa sabía que robar estaba mal y que la jefa podía sospechar de otra persona. Pero Fausta era su amiga y Rosa no quería hacerle daño. Así que Rosa primero le dijo a Fausta: «Devuelve el dinero o lo contaré todo». Fausta volvió a poner el dinero en la caja, pidió perdón y siguió trabajando en la tienda.
     > Warum hat Rosa zuerst mit Fausta? gesprochen
@@ -604,6 +660,7 @@
 - type: fruits_in_all
   split: train
   layer: 4
+  tags: [scene:fruits_in_all]
   text: |-
     > Schreib eine kurze Geschichte.
     < Naomi hatte eine Pflaume und vier Birnen. Sie gab Ingo drei Birnen.
@@ -645,6 +702,7 @@
 - type: get_it
   split: train
   layer: 1
+  tags: [scene:get_it]
   text: |-
     > Sag mal, wer ist zu Gisa Meuer gegangen? Lies den Text und beantworte die Frage.
     Gisa hatte ein Buch und war freundlich. Herr Queck wollte das Buch unbedingt haben. Er war weit weg. Er ging zu Gisa und sagte zu ihr: „Gib mir bitte das Buch.“ Darum gab Gisa ihm das Buch. Er war froh.
@@ -658,6 +716,7 @@
 - type: gift_more
   split: train
   layer: 2
+  tags: [scene:gift_more]
   text: |-
     Tabitha hatte vier Telefone. Margret Biallas hatte acht Telefone. Tabitha gab ihr noch zwei Telefone.
     > Sag mal, wer hat Margret noch zwei Telefone gegeben?
@@ -671,6 +730,7 @@
 - type: give_back_some
   split: train
   layer: 3
+  tags: [scene:give_back_some]
   text: |-
     Sieglinde Nowaczyk hatte zehn Bälle.
     1. Sieglinde gab Michaela sieben Bälle.
@@ -686,6 +746,7 @@
 - type: give_drink
   split: train
   layer: 3
+  tags: [scene:give_drink]
   text: |-
     Raffael Einsiedel hatte ein Glas Wasser. Zita war weit weg und hatte Durst. Sie ging zu Raffael und bat ihn um das Glas Wasser. Darum gab Raffael ihr das Glas Wasser. Sie freute sich und trank das Glas Wasser.
     > Fass den Text in einem Satz zusammen.
@@ -701,6 +762,7 @@
 - type: give_eat
   split: train
   layer: 2
+  tags: [scene:give_eat]
   text: |-
     Bartholomäus Bayer hatte Hunger. Herr Frese hatte etwas Essen. Herr Bayer sagte zu ihm: „Gib mir bitte das Essen.“ Deshalb gab Herr Frese Herrn Bayer das Essen. Herr Bayer freute sich sehr und aß das Essen.
     > Sag noch mal, warum Herr Frese Herrn Bayer das Essen gegeben hat?
@@ -714,6 +776,7 @@
 - type: give_grandparent
   split: train
   layer: 2
+  tags: [scene:give_grandparent]
   text: |-
     Robert hatte ein Buch. Mama wollte es unbedingt haben.
     1. Robert gab ihr das Buch. Sie freute sich sehr.
@@ -725,6 +788,7 @@
 - type: give_then_eat
   split: train
   layer: 3
+  tags: [scene:give_then_eat]
   text: |-
     Inken Paul hatte vier Bonbons. Sie gab Berthold Wilck zwei Bonbons. Anschließend aß sie ein Bonbon. Jetzt hatte sie ein Bonbon.
     > Sag mal, wer hat Herrn Wilck zwei Bonbons gegeben?
@@ -738,6 +802,7 @@
 - type: give_then_hide
   split: train
   layer: 5
+  tags: [scene:give_then_hide]
   text: |-
     „Hartwig, ich habe den Regenschirm lange gesucht!“
     „Carlo, ich habe ihn versteckt.“
@@ -751,6 +816,7 @@
 - type: give_up_learning
   split: train
   layer: 2
+  tags: [scene:give_up_learning]
   text: |-
     > Erzähl mir irgendeine Geschichte.
     < Baldur Grüger konnte nicht Gitarre spielen. Er wollte Gitarre spielen lernen. Er übte lange. Trotzdem konnte er noch nicht Gitarre spielen. Als Baldur müde wurde, wollte er aufgeben und hörte mit dem Üben auf, deshalb lernte er nie Gitarre spielen.
@@ -761,6 +827,7 @@
 - type: glass_breaks
   split: train
   layer: 3
+  tags: [scene:glass_breaks]
   text: |-
     Angelo Königs und Mama
     Angelo trug ein Einmachglas, aber er ließ es fallen. Weil das Einmachglas auf den Boden fiel, zerbrach es. Mama erklärte Angelo, dass Glas leicht zerbricht.
@@ -771,6 +838,7 @@
 - type: good_name
   split: train
   layer: 3
+  tags: [scene:good_name]
   text: |-
     Folker Schmiedel bat den Nachbarn eines Tages um eine Leiter. Alle Nachbarn wussten, dass Herr Schmiedel oft nicht zurückgab, was er sich lieh. Daher lehnte der Nachbar die Bitte von ihm ab. Herr Schmiedel verstand, dass die Nachbarn ihm nicht vertrauten.
     > Kannst du mir sagen, warum der Nachbar die Bitte von Herrn Schmiedel abgelehnt hat?
@@ -782,6 +850,7 @@
 - type: grandparent_died
   split: train
   layer: 4
+  tags: [scene:grandparent_died]
   text: |-
     Oma war sehr alt. Matilde liebte sie sehr und war sehr traurig, weil Oma starb. Mama sagte zu Matilde: „Wir werden Oma nie vergessen.“
     > Sag noch mal, warum Matilde sehr traurig war?
@@ -802,6 +871,7 @@
 - type: guest
   split: train
   layer: 4
+  tags: [scene:guest]
   text: |-
     > Erzähl mir eine Geschichte.
     < Oma hatte einen Apfel und klopfte an die Tür von Gina, daher öffnete Gina die Tür. Anschließend setzte sich Oma auf einen Stuhl und gab Gina den Apfel. Gina freute sich sehr und dankte Oma.
@@ -818,6 +888,7 @@
 - type: heard_lie
   split: train
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
     Layla wollte etwas Essen unbedingt haben. Mathilde hatte es. Marcel wollte es haben. Layla war in der Nähe. Da Mathilde das Essen versteckte, sah Marcel es nicht. Er wusste nicht, wo das Essen war. Mathilde belog ihn: „Das Essen ist auf einem Bett.“ Layla hörte das auch. Marcel suchte das Essen auf dem Bett. Doch er fand das Essen nicht und war sehr überrascht. Er war traurig. Layla fand das Essen auch nicht, obwohl sie es auf dem Bett suchte. Wo war das Essen nur? Layla war überrascht und wurde sehr traurig.
     > Kannst du mir sagen, warum Marcel sehr überrascht war?
@@ -831,6 +902,7 @@
 - type: heiligabend
   split: valid
   layer: 7
+  tags: [scene:heiligabend]
   text: |-
     > Erzähl eine Geschichte über einen Ball.
     < Es war Heiligabend. Armando Mallon schmückte am Nachmittag mit Carlo den Weihnachtsbaum. Am Abend hörte Armando ein Glöckchen läuten. Dann fand er unter dem Baum einen Ball. Der Ball war ein Geschenk vom Christkind. Armando freute sich sehr.
@@ -847,6 +919,7 @@
 - type: help_neighbour
   split: train
   layer: 3
+  tags: [scene:help_neighbour]
   text: |-
     Der Nachbar und Tineke Bogner
     Der Nachbar trug eine schwere Tasche nach Hause. Frau Bogner sah, dass die Tasche für den Nachbarn zu schwer war. Darum trug sie ihm die Tasche nach Hause. Der Nachbar dankte ihr. Er wollte ihr ein Glas Marmelade geben, doch sie lehnte ab, denn sie hatte aus Freundlichkeit geholfen, nicht für eine Belohnung. Darum blieb das Glas Marmelade beim Nachbarn.
@@ -859,6 +932,7 @@
 - type: hidden_before
   split: train
   layer: 1
+  tags: [scene:hidden_before]
   text: |-
     Frau Richardt hatte ein Buch.
     1. Frau Richardt versteckte es. Darum sah Leni es nicht. Sie wusste nicht, wo das Buch war.
@@ -873,6 +947,7 @@
 - type: hide_find
   split: train
   layer: 1
+  tags: [scene:hide_find]
   text: |-
     Roswitha hatte ein Buch. Dörte Zielke war weit weg. Da Roswitha das Buch versteckte, sah Frau Zielke es nicht. Frau Zielke wusste nicht, wo das Buch war, und ging zu Roswitha. Frau Zielke suchte das Buch lange und schließlich fand sie es. Sie war erleichtert.
     > Fass den Text in einem Satz zusammen.
@@ -888,6 +963,7 @@
 - type: high_thing
   split: train
   layer: 2
+  tags: [scene:high_thing]
   text: |-
     Das Telefon
     Maryam Schinkel war in der Nähe. Ein Telefon war weit oben. Obwohl Ole Watzka es unbedingt haben wollte, konnte er es nicht erreichen und wurde sehr traurig. Er sagte zu Maryam: „Gib mir bitte das Telefon.“ Maryam konnte es erreichen. Sie nahm es. Darum gab sie Herrn Watzka das Telefon. Jetzt hatte Herr Watzka es. Er freute sich.
@@ -904,6 +980,7 @@
 - type: high_thing_alone
   split: train
   layer: 2
+  tags: [scene:high_thing_alone]
   text: |-
     Ein Telefon war weit oben. Emma wollte es unbedingt haben, aber sie konnte es nicht erreichen. Sie war bedrückt.
     > Kannst du mir sagen, warum Emma das Telefon nicht erreichen konnte? Antworte auf Ukrainisch.
@@ -926,6 +1003,7 @@
 - type: hungry_dog_barks
   split: train
   layer: 2
+  tags: [scene:hungry_dog_barks]
   text: |-
     Oswald Rohner war weit weg und hatte einen Hund. Der Hund hatte Hunger, daher bellte er.
     > Weißt du, warum der Hund gebellt hat?
@@ -935,6 +1013,7 @@
 - type: hungry_morning
   split: train
   layer: 3
+  tags: [scene:hungry_morning]
   text: |-
     > Jack Richardt hat das bonbon gegessen. was ist danach passiert? lies den text und beantworte die frage
     Jack hatte ein Bonbon und ein Glas Wasser. Am Morgen wachte er auf. Er hatte Hunger. Deshalb aß er das Bonbon und trank das Glas Wasser.
@@ -944,6 +1023,7 @@
 - type: icicle_melts
   split: train
   layer: 4
+  tags: [scene:icicle_melts]
   text: |-
     > erzähl mir eeine geschichte
     < Es war draußen kalt. Anja brachte einen Schneeball ins Haus. Es war im Haus warm, daher schmolz der Schneeball. Oma sagte zu Anja: „Wenn es warm ist, schmelzen Eis und Schnee.“
@@ -965,6 +1045,7 @@
 - type: jealous_trust
   split: train
   layer: 4
+  tags: [scene:jealous_trust]
   text: |-
     > Erzähl mir irgendeine Geschichte.
     < Gerit Bühler lebte mit Sigrid zusammen. Eines Tages sah er, wie sie lange mit Olli Bachmaier redete und lachte. Gerit wurde eifersüchtig und fragte Sigrid: „Mit wem hast du geredet?“ Sie sagte: „Das war Olli, wir arbeiten zusammen. Du kannst mir vertrauen.“ Deshalb glaubte Gerit ihr und war nicht mehr eifersüchtig. Er freute sich.
@@ -979,6 +1060,7 @@
 - type: kept_promise
   split: train
   layer: 3
+  tags: [scene:kept_promise]
   text: |-
     Herr Gotzmann versprach Amina Majer, ihr am Samstag beim Umzug zu helfen.
     1. Götz lud ihn am Samstag zu einem Fußballspiel ein. Herr Gotzmann wollte sehr gern hingehen.
@@ -997,6 +1079,7 @@
 - type: kettle_boils
   split: train
   layer: 4
+  tags: [scene:kettle_boils]
   text: |-
     Mama und der Topf
     Mama stellte einen Topf auf den Herd. Daher kochte das Wasser im Topf. Aus dem Topf stieg Dampf auf. Mama sagte zu Carsten: „Vorsicht, der Topf ist heiß!“ Er trat vom Herd zurück.
@@ -1015,6 +1098,7 @@
 - type: learn_alone
   split: train
   layer: 2
+  tags: [scene:learn_alone]
   text: |-
     > Sag mal, wer hat lange geübt? Lies den Text und beantworte die Frage.
     Paola konnte nicht Französisch sprechen. Sie wollte unbedingt Französisch sprechen lernen und übte lange. Trotzdem konnte sie noch nicht Französisch sprechen. Sobald Paola müde wurde, wollte sie aufgeben. Kerem sagte zu ihr: „Gib nicht auf! Du schaffst das.“ Deshalb übte sie weiter. Am Ende lernte sie Französisch sprechen und freute sich.
@@ -1026,6 +1110,7 @@
 - type: learn_at_home
   split: train
   layer: 3
+  tags: [scene:learn_at_home]
   text: |-
     > Schreib eine kurze Geschichte.
     < Da Lavinia nicht kochen konnte, lehrte Mama sie lange kochen. Trotzdem konnte Lavinia noch nicht kochen und dankte Mama.
@@ -1038,6 +1123,7 @@
 - type: learn_skill
   split: train
   layer: 2
+  tags: [scene:learn_skill]
   text: |-
     Tessa Scharner konnte nicht schreiben. Deshalb lehrte der Lehrer sie lange schreiben. Aber sie konnte noch nicht schreiben und dankte dem Lehrer.
     > weißt du, warum der lehrer Tessa lange schreiben gelehrt hat
@@ -1051,6 +1137,7 @@
 - type: learn_where
   split: train
   layer: 1
+  tags: [scene:learn_where]
   text: |-
     Michel Baumert hatte ein Buch. Erhard Hirner wusste nicht, wo das Buch war. Michel sagte ihm, wo das Buch sei.
     > Wo ist das Buch?
@@ -1062,6 +1149,7 @@
 - type: left_in_the_morning
   split: train
   layer: 3
+  tags: [scene:left_in_the_morning]
   text: |-
     Zita hatte einen Bleistift.
     1. Zita legte ihn in einen Koffer.
@@ -1080,6 +1168,7 @@
 - type: lend_for_a_day
   split: train
   layer: 3
+  tags: [scene:lend_for_a_day]
   text: |-
     Jenny Holtkamp hatte eine Blume. Am Morgen sagte Silvia zu ihr: „Gib mir bitte die Blume.“ Darum gab Jenny Silvia die Blume. Jetzt hatte Silvia sie. Sie war froh. Am Abend sagte Jenny zu ihr: „Gib mir die Blume zurück.“ Darum gab Silvia Jenny die Blume zurück. Jenny freute sich.
     > wo befindet sich die blume gerade
@@ -1093,6 +1182,7 @@
 - type: let_cat_out
   split: train
   layer: 1
+  tags: [scene:let_cat_out]
   text: |-
     Adeline Felix war weit weg und hatte eine Katze. Da die Katze nach draußen wollte, miaute sie.
     > warum hat die katze miaut
@@ -1111,6 +1201,7 @@
 - type: lying
   split: train
   layer: 2
+  tags: [scene:lying]
   text: |-
     „Radomir, ich habe die Tasse auf dem Stuhl gesucht. Aber ich habe sie nicht gefunden!“
     „Ali, ich habe sie versteckt.“
@@ -1121,6 +1212,7 @@
 - type: made_to_work
   split: train
   layer: 5
+  tags: [scene:made_to_work]
   text: |-
     Romana hatte vor, am Samstag zu den Eltern zu fahren. Der Chef sagte am Freitag zu ihr: „Am Samstag musst du zur Arbeit kommen.“ Sie wollte am Samstag nicht arbeiten. Sie hatte den Eltern schon versprochen, dass sie kommen werde. Darum sagte sie zum Chef: „Nein, am Samstag komme ich nicht.“ Der Chef war wütend auf sie. Sie fuhr am Samstag zu den Eltern.
     > Aus welchem Grund hat Romana zum Chef gesagt: „Nein, am Samstag komme ich nicht“? Bitte antworte auf Polnisch.
@@ -1132,6 +1224,7 @@
 - type: may_after_dinner
   split: train
   layer: 4
+  tags: [scene:may_after_dinner]
   text: |-
     > Schreib eine kurze Geschichte über ein Bonbon.
     < Opa hatte ein Bonbon. Nelly Kronenberger fragte ihn: „Darf ich das Bonbon essen?“ Er sagte: „Ja, aber iss zuerst zu Abend.“ Darum aß Nelly zu Abend. Danach gab Opa ihr das Bonbon. Sie war froh.
@@ -1148,6 +1241,7 @@
 - type: may_kiss
   split: train
   layer: 4
+  tags: [scene:may_kiss]
   text: |-
     Hauke Rothenberger und Liesa
     Herr Rothenberger war mit Liesa verabredet und wollte sie unbedingt küssen. Er fragte sie: „Darf ich dich küssen?“ Sie lächelte und sagte: „Ja.“ Darum küsste Herr Rothenberger sie. Sie war froh.
@@ -1177,9 +1271,22 @@
     < Ein Buch.
     > Ist ein Buch schwerer als ein Bett?
     < Nein.
+- type: melts_in_sun
+  split: train
+  layer: 4
+  tags: [scene:melts_in_sun]
+  text: |-
+    Berta Flum hatte einen Schneeball. Er schmolz, weil die Sonne schien. Papa sagte zu Berta: „Wenn es warm ist, schmelzen Eis und Schnee.“
+    > Warum ist der Schneeball geschmolzen?
+    < Weil die Sonne schien.
+    > Wer hat Berta gesagt, dass Eis und Schnee schmelzen, wenn es warm ist?
+    < Papa.
+    > Der Schneeball ist geschmolzen. Was ist danach passiert?
+    < Papa hat zu Berta gesagt: „Wenn es warm ist, schmelzen Eis und Schnee.“
 - type: messenger
   split: train
   layer: 1
+  tags: [scene:messenger]
   text: |-
     > Hanjo Loeb hat Minna gesagt, wo das Buch sei. Was ist danach passiert? Lies die Geschichte und antworte.
     Minna wusste nicht, wo ein Buch war. Hanjo hatte es. Er sagte Minna, wo das Buch sei. Sie sagte Frau Middelberg, wo das Buch sei. Jetzt wusste Frau Middelberg, wo das Buch war.
@@ -1207,6 +1314,7 @@
 - type: morning
   split: train
   layer: 5
+  tags: [scene:morning]
   text: |-
     Am Morgen wachte Peter auf. Er wusch sich das Gesicht. Er putzte sich die Zähne. Anschließend zog er sich an. Anschließend aß er ein Ei zum Frühstück.
     > Peter hat sich angezogen. Was ist danach passiert?
@@ -1214,6 +1322,7 @@
 - type: morning_run
   split: train
   layer: 3
+  tags: [scene:morning_run]
   text: |-
     Jolanda beschloss, jeden Morgen am Fluss zu laufen. Es war am Anfang schwer für sie, so früh aufzustehen, deshalb hörte sie nach einer Woche mit dem Laufen auf. Das Laufen wurde für sie nie zur Gewohnheit.
     > warum hat Jolanda nach einer woche mit dem laufen aufgehört
@@ -1223,6 +1332,7 @@
 - type: morning_told_back
   split: train
   layer: 5
+  tags: [scene:morning_told_back]
   text: |-
     Am Morgen wachte Gottfried auf und wusch sich das Gesicht. Er aß ein Ei zum Frühstück. Davor hatte er sich angezogen.
     > Gottfried ist aufgewacht. Was ist danach passiert?
@@ -1230,6 +1340,7 @@
 - type: moved_one_of_two
   split: train
   layer: 3
+  tags: [scene:moved_one_of_two]
   text: |-
     > Ist der Bleistift unter dem Tisch? Lies den Text und beantworte die Frage.
     Gesche legte eine Tasse und einen Bleistift unter einen Tisch. Kurz darauf ging sie irgendwohin. Vico legte den Bleistift in einen Rucksack. Gesche dachte, dass der Bleistift noch unter dem Tisch war.
@@ -1243,6 +1354,7 @@
 - type: moved_resolved
   split: train
   layer: 3
+  tags: [scene:moved_resolved]
   text: |-
     > Ist es wahr, dass der Schlüssel im Koffer ist? Lies die Geschichte und antworte.
     Melanie hatte einen Schlüssel. Sie legte ihn in einen Koffer und ging irgendwohin. Anton Grace legte den Schlüssel unter einen Tisch. Später kam Melanie zurück und dachte, dass der Schlüssel noch im Koffer war. Sie suchte den Schlüssel im Koffer. Aber sie fand den Schlüssel nicht und war sehr überrascht. Sie war traurig. Herr Grace sagte ihr, wo der Schlüssel sei.
@@ -1256,6 +1368,7 @@
 - type: moved_while_away
   split: train
   layer: 3
+  tags: [scene:moved_while_away]
   text: |-
     Elea Majer hatte eine Tasse.
     1. Elea legte sie in eine Schachtel.
@@ -1274,6 +1387,7 @@
 - type: name_cat
   split: train
   layer: 2
+  tags: [scene:name_cat]
   text: |-
     Wilhelmina Stimpel hatte eine Katze. Die Katze hatte noch keinen Namen. Frau Stimpel nannte sie Schneeweißchen. Frau Stimpel rief sie: „Schneeweißchen!“ Daher kam die Katze zu Frau Stimpel angelaufen. Frau Stimpel war froh.
     > Sag noch mal, warum die Katze zu Frau Stimpel angelaufen gekommen ist?
@@ -1283,6 +1397,7 @@
 - type: name_dog
   split: train
   layer: 2
+  tags: [scene:name_dog]
   text: |-
     Abraham hatte einen Hund. Der Hund hatte noch keinen Namen. Abraham nannte den Hund Flecki. Abraham rief den Hund: „Flecki!“ Darum kam der Hund zu ihm angelaufen. Abraham freute sich sehr.
     > Warum ist der Hund zu Abraham angelaufen gekommen?
@@ -1296,6 +1411,7 @@
 - type: new_year
   split: train
   layer: 6
+  tags: [scene:new_year]
   text: |-
     Es war Silvester. Luitpold Kohlhaas blieb bis Mitternacht auf, denn er wollte unbedingt auf das neue Jahr warten. Um Mitternacht sagte Opa zu ihm: „Frohes neues Jahr!“ Luitpold antwortete: „Frohes neues Jahr, Opa!“ Danach ging Luitpold ins Bett.
     > Warum ist Luitpold bis Mitternacht aufgeblieben?
@@ -1305,6 +1421,7 @@
 - type: nikolaus
   split: train
   layer: 4
+  tags: [scene:nikolaus]
   text: |-
     Die Birne
     Es war der Tag vor dem Nikolaustag. Am Abend stellte Tonia ihre Stiefel vor die Tür und ging ins Bett. Am nächsten Morgen fand sie in ihren Stiefeln eine Birne. Die Birne war vom Nikolaus. Tonia war froh.
@@ -1327,6 +1444,7 @@
 - type: on_and_under
   split: train
   layer: 2
+  tags: [scene:on_and_under]
   text: |-
     Unter einem Stuhl war ein Schlüssel. Eine Tasse war auf dem Stuhl.
     > Wo ist der Schlüssel jetzt?
@@ -1338,6 +1456,7 @@
 - type: overheard
   split: train
   layer: 1
+  tags: [scene:overheard]
   text: |-
     Renate Rempel war in der Nähe. Tina Seelmann hatte ein Buch. Alisa Nösel wusste nicht, wo das Buch war. Tina sagte Frau Nösel, wo das Buch sei. Frau Rempel hörte, was Tina sagte, und jetzt wusste sie, wo das Buch war.
     > Wo befindet sich das Buch gerade?
@@ -1349,6 +1468,7 @@
 - type: own_shop
   split: train
   layer: 7
+  tags: [scene:own_shop]
   text: |-
     Leonie war Besitzerin des Ladens „Sonnenblume“. Sie stellte Emilio ein. Denis Stilling wollte eine Pflaume kaufen und hatte acht Euro, deshalb ging er in den Laden „Sonnenblume“. Er kaufte bei Emilio die Pflaume für einen Euro. Emilio gab Leonie am Abend das Geld, das die Kunden tagsüber bezahlt hatten.
     > Sag noch mal, warum Herr Stilling in den Laden „Sonnenblume“ gegangen ist?
@@ -1364,6 +1484,7 @@
 - type: pack_away
   split: train
   layer: 3
+  tags: [scene:pack_away]
   text: |-
     Hartwig Thies hatte ein Ei. Eine Tasche war unter einem Tisch. Hartwig legte das Ei in die Tasche und legte sie unter einen Stuhl.
     > Wo ist das Ei?
@@ -1375,6 +1496,7 @@
 - type: pass_on
   split: train
   layer: 2
+  tags: [scene:pass_on]
   text: |-
     Maria hatte acht Puppen. Gabi hatte eine Puppe. Maria gab ihr noch sieben Puppen. Jetzt hatte Gabi acht Puppen. Danach gab sie Berta vier Puppen.
     > Przypomnij mi, kto dał Gabi jeszcze siedem lalek.
@@ -1388,6 +1510,7 @@
 - type: peer_pressure
   split: train
   layer: 6
+  tags: [scene:peer_pressure]
   text: |-
     Albert stand mit Freunden an einem Fußgängerüberweg, und die Ampel war rot. Die Freunde liefen bei Rot über die Straße und riefen ihm zu: „Schnell! Es kommen keine Autos!“ Er wusste, dass es gefährlich ist, bei Rot über die Straße zu gehen. Aber er wollte nicht, dass die Freunde dachten, er hätte Angst. Deshalb beugte sich Albert dem Druck der Gruppe und lief auch bei Rot über die Straße. Ein Auto hätte Albert fast angefahren. Er erschrak sehr und bereute, dass er nicht auf Grün gewartet hatte.
     > Warum hat sich Albert dem Druck der Gruppe gebeugt und ist auch bei Rot über die Straße gelaufen?
@@ -1408,6 +1531,7 @@
 - type: pick_trait
   split: train
   layer: 1
+  tags: [book:big, book:small, scene:pick_trait]
   text: |-
     Quirin hatte zwei Bücher: ein großes und ein kleines. Dagmar Dembinski sagte zu ihm: „Gib mir bitte das große Buch.“ Darum gab Quirin ihr das große Buch. Sie freute sich sehr.
     > wer genau hat zu Quirin gesagt: „gib mir bitte das große buch“
@@ -1421,6 +1545,7 @@
 - type: plant_grows
   split: train
   layer: 4
+  tags: [flower:blue, scene:plant_grows]
   text: |-
     Tabitha Suckow und der Samen
     Tabitha hatte einen Samen und pflanzte ihn in die Erde. Sie goss ihn, daher wuchs aus dem Samen eine blaue Blume. Tabitha war froh.
@@ -1466,6 +1591,7 @@
 - type: puddle_freezes
   split: train
   layer: 4
+  tags: [scene:puddle_freezes]
   text: |-
     Vor dem Haus war eine Pfütze. Es war in der Nacht sehr kalt. Darum fror die Pfütze zu. Am nächsten Morgen sah Nora Eis auf der Pfütze. Opa erklärte Nora, dass Wasser zu Eis wird, wenn es kalt ist.
     > Weißt du, warum die Pfütze zugefroren ist?
@@ -1475,6 +1601,7 @@
 - type: put_and_take
   split: train
   layer: 3
+  tags: [scene:put_and_take]
   text: |-
     Christián tenía un huevo que Aurelio quería tener. Lo dejó en casa y se fue. Aurelio cogió el huevo.
     > Weißt du, wo das Ei ist?
@@ -1490,6 +1617,7 @@
 - type: put_on_warm
   split: train
   layer: 3
+  tags: [scene:put_on_warm]
   text: |-
     Carlo Höhle fror und hatte eine Jacke, deshalb zog er sie an. Jetzt fror er nicht mehr.
     > Kannst du mir sagen, wo die Jacke ist?
@@ -1499,6 +1627,7 @@
 - type: quarrel_make_up
   split: train
   layer: 2
+  tags: [scene:quarrel_make_up]
   text: |-
     Romana lebte mit Joshua zusammen. Am Abend kam sie sehr spät nach Hause und rief ihn nicht an. Joshua war wütend auf sie. Anschließend geriet Romana mit ihm in Streit. Am nächsten Morgen sagte sie zu ihm: „Es tut mir leid. Ich hätte anrufen sollen.“ Trotzdem verzieh Joshua ihr nicht und war immer noch auf sie wütend.
     > Joshua rozzłościł się na Romanę. Dlaczego?
@@ -1512,6 +1641,7 @@
 - type: rain_home
   split: train
   layer: 3
+  tags: [scene:rain_home]
   text: |-
     Es regnete. Lilian hatte einen Ball. Sie wollte spazieren gehen. Mama sagte zu ihr: „Es regnet, du darfst nicht rausgehen.“ Deshalb spielte Lilian zu Hause mit dem Ball.
     > weißt du, wo der ball ist
@@ -1525,6 +1655,7 @@
 - type: reach_by_chair
   split: train
   layer: 3
+  tags: [scene:reach_by_chair]
   text: |-
     > wie fühlt sich Marlies? lies den text und beantworte die frage
     Ein Buch war weit oben. Marlies wollte es herunterholen und sprang, doch sie konnte das Buch nicht erreichen. Sie wurde sehr traurig. Sobald Marlies eine Schachtel holte, stieg sie auf die Schachtel und jetzt konnte sie das Buch erreichen. Sie nahm es und war froh.
@@ -1536,6 +1667,7 @@
 - type: refusal
   split: train
   layer: 2
+  tags: [scene:refusal]
   text: |-
     Ilona miała jedzenie. Rupert był daleko i był głodny. Ilona też była głodna. Rupert poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Ilona nie dała mu jedzenia. Rupert się rozczarował.
     > Wo ist das Essen?
@@ -1549,6 +1681,7 @@
 - type: refusal_drink
   split: train
   layer: 3
+  tags: [scene:refusal_drink]
   text: |-
     Elsa Magin hatte ein Glas Wasser. Hanspeter war weit weg und hatte Durst. Elsa hatte auch Durst. Hanspeter ging zu ihr und sagte zu ihr: „Gib mir bitte das Glas Wasser.“ Aber Elsa gab ihm das Glas Wasser nicht. Er war traurig.
     > Stimmt es, dass Hanspeter keinen Durst mehr hat?
@@ -1562,6 +1695,7 @@
 - type: refused_then_asked_other
   split: train
   layer: 3
+  tags: [scene:refused_then_asked_other]
   text: |-
     Sylvie Tränkle war weit weg. Tonja hatte etwas Essen. Sylvie hatte Hunger. Tonja hatte auch Hunger.
     1. Sylvie ging zu ihr.
@@ -1592,6 +1726,7 @@
 - type: repair_thing
   split: train
   layer: 6
+  tags: [scene:repair_thing]
   text: |-
     Karolina Knop hatte ein Telefon. Hanna arbeitete in der Werkstatt „Blitzservice“. Das Telefon ging eines Tages kaputt, also brachte Frau Knop es in die Werkstatt „Blitzservice“. Hanna reparierte es. Frau Knop zahlte ihr die Reparatur. Hanna gab Frau Knop das Telefon zurück.
     > Wo befindet sich das Telefon gerade?
@@ -1605,6 +1740,7 @@
 - type: return_favour
   split: train
   layer: 4
+  tags: [scene:return_favour]
   text: |-
     Sylvester half Wibke im letzten Monat beim Umzug. Er bat sie am Samstag um Hilfe beim Streichen des Zauns. Sie war nach der ganzen Woche sehr müde und wollte sich ausruhen. Deshalb lehnte sie ab und blieb zu Hause. Sylvester strich bis zum Abend den Zaun allein und war gekränkt, denn er hatte Wibke doch beim Umzug geholfen.
     > Weißt du, warum Wibke abgelehnt hat und zu Hause geblieben ist?
@@ -1618,6 +1754,7 @@
 - type: return_thing
   split: train
   layer: 3
+  tags: [scene:return_thing]
   text: |-
     Britta had a flower. She was kind. Lilian said to her, “Please give me the flower.” Because of this, Britta gave it to Lilian. Lilian felt very happy. Later Britta said to her, “Give me the flower back.” So Lilian gave it back to Britta. Britta felt happy.
     > Kannst du mir sagen, wo die Blume ist?
@@ -1631,6 +1768,7 @@
 - type: ride_to_grandparent
   split: train
   layer: 4
+  tags: [scene:ride_to_grandparent]
   text: |-
     Milan und die Karotte
     Milan war weit weg. Opa hatte eine Karotte. Der Fahrer fuhr Milan zu Opa. Milan dankte dem Fahrer. Opa gab Milan die Karotte. Milan freute sich.
@@ -1647,6 +1785,7 @@
 - type: rivalry
   split: train
   layer: 1
+  tags: [scene:rivalry]
   text: |-
     Mikail Demuth wollte ein Buch unbedingt haben. Carlotta Konrad hatte es. Aiko Thiele wollte es auch haben. Herr Demuth bat Carlotta um das Buch. Deshalb gab sie Herrn Demuth das Buch. Herr Demuth war froh. Danach sagte Herr Thiele zu ihm: „Gib mir bitte das Buch.“ Aber Herr Demuth gab Herrn Thiele das Buch nicht. Herr Thiele war enttäuscht.
     > Wer hat Carlotta um das Buch gebeten?
@@ -1660,6 +1799,7 @@
 - type: room
   split: train
   layer: 3
+  tags: [scene:room]
   text: |-
     Eine Tasche war unter einem Bett. In der Tasche war ein Schlüssel. Ein Bleistift war unter einem Tisch.
     > Wo ist der Schlüssel jetzt?
@@ -1682,6 +1822,7 @@
 - type: see_doctor
   split: train
   layer: 4
+  tags: [scene:see_doctor]
   text: |-
     Da Milan Markgraf krank wurde, brachte Papa ihn zur Ärztin. Sie sah Milan in den Mund. Sie gab Milan eine Tablette. Milan nahm sie. Bald wurde er wieder gesund.
     > Aus welchem Grund hat Papa Milan zur Ärztin gebracht?
@@ -1815,6 +1956,7 @@
 - type: share
   split: train
   layer: 1
+  tags: [scene:share]
   text: |-
     Magnus und Klemens
     Magnus hatte zwei Bücher und gab Klemens ein Buch. Jetzt hatte Magnus ein Buch.
@@ -1829,6 +1971,7 @@
 - type: share_by_kind
   split: train
   layer: 4
+  tags: [scene:share_by_kind]
   text: |-
     Franka Damrau hatte eine Pflaume und eine Gurke. Antonia Scharr bat sie um das Gemüse. Deshalb gab Franka Frau Scharr das Gemüse. Frau Scharr freute sich sehr. Frieda sagte zu Franka: „Gib mir bitte die Frucht.“ Daher gab Franka Frieda die Frucht. Jetzt hatte Frieda sie und freute sich.
     > Wo befindet sich die Pflaume gerade?
@@ -1842,6 +1985,7 @@
 - type: share_half
   split: train
   layer: 1
+  tags: [scene:share_half]
   text: |-
     Quirin Haller und Stephan Ohlmann
     Herr Haller hatte zwei Bücher. Er gab Stephan die Hälfte der Bücher.
@@ -1856,6 +2000,7 @@
 - type: share_then_eat
   split: train
   layer: 3
+  tags: [scene:share_then_eat]
   text: |-
     > Wer hat mehr Bonbons: Lucien oder Anja Geer? Lies den Text und beantworte die Frage.
     Lucien hatte sieben Bonbons. Er gab Anja fünf Bonbons. Dann aß sie ein Bonbon.
@@ -1869,6 +2014,7 @@
 - type: siblings_share
   split: train
   layer: 5
+  tags: [scene:siblings_share]
   text: |-
     Klaudia und Lucia Schierl
     Klaudia war Lucias Schwester. Opa gab Lucia acht Äpfel. Lucia gab Klaudia die Hälfte der Äpfel.
@@ -1885,6 +2031,7 @@
 - type: sort_by_kind
   split: train
   layer: 4
+  tags: [scene:sort_by_kind]
   text: |-
     Kilian avait une pomme et un concombre. Il posa le fruit sous la table. Puis il posa le légume dans une boîte.
     > Wo befindet sich der Apfel gerade?
@@ -1898,6 +2045,7 @@
 - type: sort_colors
   split: train
   layer: 2
+  tags: [key:black, key:yellow, scene:sort_colors]
   text: |-
     Tommaso Wittner
     Tommaso hatte zwei Schlüssel: einen gelben und einen schwarzen. Er legte den gelben Schlüssel in eine Tasche. Anschließend legte er den schwarzen Schlüssel unter ein Bett.
@@ -1926,9 +2074,36 @@
     < Den Brief schreiben, den Brief in den Umschlag stecken, die Adresse auf den Umschlag schreiben und eine Briefmarke auf den Umschlag kleben.
     > Kann man zuerst den Brief in den Umschlag stecken und danach den Brief schreiben?
     < Nein.
+- type: structured
+  split: train
+  layer: 6
+  tags: [from:md_headings, kind:extreme, kind:filter, kind:lookup, schema:shelves, structured:read]
+  text: |-
+    Daten:
+    ```
+    ## 1
+    - Bücher: 4
+    - Tassen: 3
+    ## 2
+    - Bücher: 10
+    - Tassen: 2
+    ## 3
+    - Bücher: 16
+    - Tassen: 7
+    ## 4
+    - Bücher: 8
+    - Tassen: 10
+    ```
+    > Was steht in der Spalte „Bücher“ bei „1“?
+    < 4.
+    > Auf welchem Brett stehen die meisten Bücher?
+    < Brett 3: 16.
+    > In welchen Zeilen ist die Zahl in der Spalte „Tassen“ größer als 7?
+    < 4.
 - type: summer_drink
   split: train
   layer: 4
+  tags: [scene:summer_drink]
   text: |-
     Es war Sommer. Die Sonne schien. Es war draußen heiß. Mama hatte ein Glas Milch. Marika Pischke spielte lange draußen. Deshalb hatte sie Durst und sagte zu Mama: „Ich habe so einen Durst, ich könnte einen ganzen Fluss austrinken!“ Das war übertrieben, denn sie hatte einfach großen Durst. Danach gab Mama Marika das Glas Milch. Jetzt hatte Marika es und war froh. Sie trank das Glas Milch. Jetzt hatte sie keinen Durst mehr.
     > Fass den Text in einem Satz zusammen.
@@ -1942,6 +2117,7 @@
 - type: swap_colors
   split: probe
   layer: 2
+  tags: [cup:red, cup:yellow, scene:swap_colors]
   text: |-
     Am Anfang:
     | Wer | Was |
@@ -1960,6 +2136,7 @@
 - type: swim_sign
   split: train
   layer: 4
+  tags: [scene:swim_sign]
   text: |-
     Es war ein heißer Tag, und Grit Niederhauser fuhr an den Fluss.
     1. Frau Niederhauser sah am Wasser ein Schild: „Baden verboten“. Sie wollte unbedingt baden.
@@ -1979,6 +2156,7 @@
 - type: take_and_hide
   split: train
   layer: 2
+  tags: [scene:take_and_hide]
   text: |-
     Tommaso und das Telefon
     Tommaso wollte ein Telefon haben. Es lag neben Hedda. Hedda nahm es. Tommaso sah es nicht, denn Hedda versteckte es. Tommaso wusste nicht, wo das Telefon war, und suchte es lange. Schließlich fand er es und jetzt wusste er, wo das Telefon war. Er war erleichtert.
@@ -1993,6 +2171,7 @@
 - type: talk
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Viktoria Heiber gab Eleonora Vera ein Buch, darum war Eleonora froh.
     > Wie fühlt sich Eleonora?
@@ -2004,6 +2183,7 @@
 - type: tidy_rule
   split: train
   layer: 3
+  tags: [scene:tidy_rule]
   text: |-
     Milian hatte einen Ball und eine Puppe. Mama sagte zu ihm: „Man muss die Spielsachen aufräumen.“ Deshalb legte er den Ball in eine Schachtel. Danach legte er die Puppe in die Schachtel.
     > Wo ist der Ball jetzt?
@@ -2017,6 +2197,7 @@
 - type: tidy_up
   split: train
   layer: 3
+  tags: [scene:tidy_up]
   text: |-
     Etwas Essen lag neben Aurora Tüxen. Unter einem Stuhl war eine Schachtel. Aurora nahm das Essen. Dann legte sie es in die Schachtel. Dann legte sie die Schachtel auf ein Regal.
     > Wo ist das Essen?
@@ -2026,6 +2207,7 @@
 - type: tidy_up_told_back
   split: train
   layer: 3
+  tags: [scene:tidy_up_told_back]
   text: |-
     Xaver und das Buch
     Ein Buch lag neben Xaver. Unter einem Tisch war eine Schachtel. Xaver nahm das Buch und legte die Schachtel auf ein Regal. Davor hatte er das Buch in die Schachtel gelegt.
@@ -2040,15 +2222,28 @@
 - type: tired_evening
   split: train
   layer: 4
+  tags: [scene:tired_evening]
   text: |-
     Wieczorem Samuel zjadł jabłko na kolację i długo biegał, i dlatego się zmęczył.
     > Sag noch mal, warum Samuel müde geworden ist?
     < Weil Samuel lange gelaufen ist.
     > Würdest du sagen, dass Samuel nicht mehr müde ist?
     < Nein.
+- type: tired_morning
+  split: train
+  layer: 5
+  tags: [scene:tired_morning]
+  text: |-
+    > Erzähl mir irgendeine Geschichte.
+    < Am Morgen aß Celia Rietz einen Apfel zum Frühstück und lief lange, also wurde sie müde.
+    > Weißt du, warum Celia müde geworden ist?
+    < Weil Celia lange gelaufen ist.
+    > Ist Celia müde?
+    < Ja.
 - type: tired_sleep
   split: train
   layer: 2
+  tags: [scene:tired_sleep]
   text: |-
     Am Abend lief Saskia Mühlegger lange. Darum wurde sie müde. Danach ging sie ins Bett. Sie schlief lange. Am nächsten Morgen wachte sie auf und jetzt war sie nicht mehr müde.
     > weißt du, warum Saskia müde geworden ist
@@ -2060,6 +2255,7 @@
 - type: took_one_of_two
   split: train
   layer: 3
+  tags: [scene:took_one_of_two]
   text: |-
     Carina Wiegandt ließ ein Buch und eine Tasse zu Hause. Bald ging sie irgendwohin. Sie dachte, dass die Tasse noch zu Hause war. Eduard nahm das Buch und ging hinaus.
     > Wo ist das Buch?
@@ -2073,6 +2269,7 @@
 - type: toys_in_all
   split: train
   layer: 3
+  tags: [scene:toys_in_all]
   text: |-
     Sophia hatte einen Ball und vier Puppen. Sie fand noch vier Puppen.
     > weißt du, wie viele puppen Sophia hat
@@ -2082,6 +2279,7 @@
 - type: trade
   split: train
   layer: 5
+  tags: [book:red, scene:trade]
   text: |-
     Mathis hatte ein rotes Buch. Patricia hatte etwas Essen. Sie war freundlich. Mathis war freundlich. Patricia bat ihn um das Buch. Darum gab Mathis ihr das Buch. Jetzt hatte Patricia es und war froh. Mathis sagte zu ihr: „Gib mir bitte das Essen.“ Daher gab Patricia ihm das Essen. Er freute sich sehr. Das war ein fairer Tausch.
     > Kannst du mir sagen, wo das Buch ist?
@@ -2095,6 +2293,7 @@
 - type: traits_apart
   split: train
   layer: 2
+  tags: [book:big, book:small, scene:traits_apart]
   text: |-
     Ein kleines Buch war unter einem Bett. Auf einer Schachtel war ein großes Buch.
     > wo ist das kleine buch
@@ -2123,6 +2322,7 @@
 - type: truth_after_lie
   split: train
   layer: 3
+  tags: [scene:truth_after_lie]
   text: |-
     > Weißt du, warum Camillo Heimerl das Ei nicht gesehen hat? Lies die Geschichte und antworte.
     Camillo wollte ein Ei haben. Beat Ewald hatte es. Camillo war in der Nähe. Weil Beat das Ei versteckte, sah Camillo es nicht und wusste nicht, wo das Ei war. Beat belog ihn: „Das Ei ist auf einem Regal.“ Obwohl Camillo das Ei auf dem Regal suchte, fand er das Ei nicht und war überrascht. Er war bedrückt. Beat sagte ihm diesmal ehrlich, wo das Ei wirklich sei. Camillo beschuldigte Beat der Lüge.
@@ -2136,6 +2336,7 @@
 - type: two_gifts
   split: train
   layer: 2
+  tags: [scene:two_gifts]
   text: |-
     Anett Veltmann und Mariella
     Anett hatte zehn Telefone. Sie gab Mariella fünf Telefone. Anschließend gab Anett Frau Frese ein Telefon.
@@ -2150,19 +2351,21 @@
 - type: two_gifts_then_eat
   split: train
   layer: 3
+  tags: [scene:two_gifts_then_eat]
   text: |-
-    Ufuk hatte zehn Bonbons. Er gab Darius fünf Bonbons. Danach gab Ufuk Arnold drei Bonbons. Jetzt hatte Ufuk zwei Bonbons. Anschließend aß er ein Bonbon. Jetzt hatte er ein Bonbon.
-    > Wer genau hat Darius fünf Bonbons gegeben?
-    < Ufuk.
-    > Wie viele Bonbons hat Ufuk jetzt?
+    > weißt du, wie viele bonbons Walther Lückert hat? lies die geschichte und antworte
+    Walther hatte fünf Bonbons. Er gab Herrn Lamster zwei Bonbons. Anschließend gab Walther Ariana ein Bonbon. Dann aß er ein Bonbon.
     < Ein Bonbon.
-    > Nein, ich meinte Darius.
-    < Fünf Bonbons.
-    > Wer hat mehr Bonbons: Ufuk oder Darius?
-    < Darius.
+    > wer genau hat Herrn Lamster zwei bonbons gegeben
+    < Walther.
+    > knnst du zählen, wie viele bonbons Herr Lamster hat
+    < Zwei Bonbons.
+    > wer hat mehr bonbons: Walther oder Herr Lamster
+    < Herr Lamster.
 - type: two_into_one
   split: train
   layer: 2
+  tags: [scene:two_into_one]
   text: |-
     Eine Tasse lag neben Frau Wittkamp. Neben Frau Wittkamp lag ein Telefon. Am Morgen nahm Frau Wittkamp es. Sie legte es unter ein Bett. Am Abend nahm sie die Tasse. Sie legte die Tasse unter das Bett.
     > Wo befindet sich die Tasse gerade?
@@ -2184,6 +2387,7 @@
 - type: vegetables_in_all
   split: train
   layer: 4
+  tags: [scene:vegetables_in_all]
   text: |-
     Am Anfang:
     | Wer | Was |
@@ -2198,6 +2402,7 @@
 - type: visit_grandparent
   split: train
   layer: 4
+  tags: [scene:visit_grandparent]
   text: |-
     Oma hatte eine Karotte. Claire ging zu ihr. Oma gab Claire die Karotte. Claire freute sich. Sie dankte Oma.
     > Kannst du mir sagen, wo die Karotte ist? Bitte antworte auf Französisch.
@@ -2217,6 +2422,7 @@
 - type: wake_child
   split: train
   layer: 5
+  tags: [scene:wake_child]
   text: |-
     Am Morgen weckte Mama Eleni. Eleni wusch sich das Gesicht. Danach zog sie sich an und frühstückte.
     > Fass den Text in einem Satz zusammen.
@@ -2226,6 +2432,7 @@
 - type: walk_dog
   split: train
   layer: 2
+  tags: [scene:walk_dog]
   text: |-
     > Der Hund hat gebellt. Was ist danach passiert? Lies den Text und beantworte die Frage.
     Carina hatte einen Hund. Er wollte spazieren gehen. Daher bellte er. Carina ging mit dem Hund spazieren. Er freute sich.
@@ -2235,6 +2442,7 @@
 - type: wash_before_eating
   split: train
   layer: 3
+  tags: [scene:wash_before_eating]
   text: |-
     Cornelius hatte Hunger. Er hatte ein Ei.
     1. Cornelius sagte: „Ich habe so einen Hunger, ich könnte ein ganzes Pferd essen!“ Das war übertrieben, denn er hatte einfach großen Hunger.
@@ -2245,6 +2453,7 @@
 - type: wash_rule
   split: train
   layer: 4
+  tags: [scene:wash_rule]
   text: |-
     > wer hat Matteo gesagt, dass man sich vor dem essen die hände waschen muss? lies den text und beantworte die frage
     Matteo hatte Hunger und hatte eine Gurke. Papa sagte zu ihm: „Vor dem Essen muss man sich die Hände waschen.“ Darum wusch sich Matteo die Hände und aß die Gurke. Jetzt hatte er keinen Hunger mehr.
@@ -2254,15 +2463,15 @@
 - type: whole_day
   split: train
   layer: 5
+  tags: [scene:whole_day]
   text: |-
     Am Morgen wachte Gallus Paulsen auf und zog sich an. Anschließend aß er ein Ei zum Frühstück. Am Abend aß er zu Abend und wusch sich das Gesicht. Anschließend ging er ins Bett.
     > Zu welcher Tageszeit ist Gallus aufgewacht?
     < Am Morgen.
-    > Zu welcher Tageszeit hat Gallus zu Abend gegessen?
-    < Am Abend.
 - type: winter_hat
   split: train
   layer: 5
+  tags: [scene:winter_hat]
   text: |-
     Es war Winter. Es war draußen kalt. Carlo wollte spazieren gehen. Er hatte eine Jacke. Oma sagte zu ihm: „Draußen ist es kalt, zieh dich warm an.“ Daher zog er die Jacke an und ging spazieren.
     > Wo ist die Jacke jetzt? Antworte auf Polnisch.
@@ -2274,6 +2483,7 @@
 - type: witness
   split: train
   layer: 1
+  tags: [scene:witness]
   text: |-
     > Erzähl mir irgendeine Geschichte.
     < Frau Steinholz wollte ein Buch unbedingt lesen. Gertrude Wiebke hatte es. Gerit Itzen war in der Nähe. Weil Frau Wiebke das Buch versteckte, sah Frau Steinholz es nicht. Frau Steinholz wusste nicht, wo das Buch war. Herr Itzen sagte Frau Steinholz, wo das Buch sei.
@@ -2286,6 +2496,7 @@
 - type: words
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     > Sie hielt das Foto hoch, damit alle es sehen konnten. [„herstellen“, „finden“, „geben“, „zeigen“] Welcher Ausdruck passt am besten?
     < Zeigen.

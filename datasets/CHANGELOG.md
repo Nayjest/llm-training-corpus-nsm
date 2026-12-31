@@ -13,6 +13,43 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.36.0 - 2026-12-31
+
+`records.yaml` gains a `tags` field. Every record
+whose item has tags lists them, sorted, in every type. Tags say what a
+record shows, for example a structured record's family, format and
+schema, so a report can count results by them. Nothing else of the
+layout changes.
+
+A new record type, `structured`, teaches data formats
+([proposal](https://github.com/Nayjest/llm-training-corpus-nsm/blob/main/docs/proposals/formats.md),
+[#560](https://github.com/Nayjest/llm-training-corpus-nsm/pull/560),
+[#572](https://github.com/Nayjest/llm-training-corpus-nsm/pull/572),
+[#574](https://github.com/Nayjest/llm-training-corpus-nsm/pull/574)–[#578](https://github.com/Nayjest/llm-training-corpus-nsm/pull/578),
+[#580](https://github.com/Nayjest/llm-training-corpus-nsm/pull/580),
+[#581](https://github.com/Nayjest/llm-training-corpus-nsm/pull/581)).
+Its formats are Markdown tables, lists and headings, CSV, TSV, JSON,
+YAML, `key: value` lines, aligned text, and HTML tables and lists.
+People described in sentences serve as a source too. A record has one
+of four tasks:
+
+- read: look up a cell, filter, count, sort or answer yes or no;
+- transform: select, filter, sort or add a column, in the same format;
+- convert: write the same rows in another format, names kept as they
+  are;
+- repair: say whether the data is valid, where a mistake is, and give
+  the fixed text.
+
+JSON and YAML keys are English in every language, while tables use the
+record's language. Answers that are data come in a fenced block. The
+`probe.txt` file gains the structured records that show a hold-out of
+`nsm/core/structured/schemas.yaml`, tagged `structured:held`.
+
+The stories gain more causes, and either partner can now be named
+first in a couple's opening line
+([#573](https://github.com/Nayjest/llm-training-corpus-nsm/pull/573)).
+The question alone now answers fewer story records.
+
 ## 0.35.0 - 2026-12-31
 
 Two new stories about pairs of objects in all six languages

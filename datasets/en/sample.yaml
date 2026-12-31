@@ -2,17 +2,19 @@
   split: train
   layer: 0
   text: |-
-    > why is a zebra striped
-    < That I don't know.
+    > Why is a lemon sour?
+    < I don't know that.
 - type: access
   split: train
   layer: 1
+  tags: [access:practice]
   text: |-
     > Which adjective expresses the quality “courage”?
     < Brave.
 - type: all_in_the_box
   split: probe
   layer: 2
+  tags: [key:black, key:yellow, scene:all_in_the_box]
   text: |-
     There were ten keys in a basket, and all of them were yellow. There were five keys in a box, and all of them were black. Laurie took one key out of the box.
     > How many keys are in the box?
@@ -24,6 +26,7 @@
 - type: application
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     A. Where shall we meet after the concert?
     B. How long until the next ferry?
@@ -39,6 +42,7 @@
 - type: ask_by_kind
   split: train
   layer: 4
+  tags: [scene:ask_by_kind]
   text: |-
     Jeanie Hilson had an apple and a doll.
     1. Reuben asked her for the fruit.
@@ -54,6 +58,7 @@
 - type: ask_first
   split: train
   layer: 4
+  tags: [scene:ask_first]
   text: |-
     Nathaniel wanted an umbrella. Roland had it. Nathaniel took it from Roland without asking. Roland was angry with him. The teacher said to Nathaniel, “You may not take other people's things without asking.” Because of this, Nathaniel obeyed and gave the umbrella back to Roland. Nathaniel then asked him for the umbrella. That is why Roland gave it to Nathaniel. Now Nathaniel had it and felt happy.
     > Can you say where the umbrella is? Answer in French.
@@ -67,6 +72,7 @@
 - type: ask_out
   split: train
   layer: 4
+  tags: [scene:ask_out]
   text: |-
     Masako really liked Jesus Dsouza and asked him, “Will you go to the cinema with me?” He said, “Yes, I'd love to!” So Masako went to the cinema with him and felt happy.
     > For what reason did Masako go to the cinema with Mr. Dsouza?
@@ -80,6 +86,7 @@
 - type: ask_warm
   split: train
   layer: 3
+  tags: [scene:ask_warm]
   text: |-
     Lasonya Johnstone and the jacket
     Lasonya was cold. Mamie had a jacket and was cold too. Lasonya said to her, “Please give me the jacket.” Still, Mamie did not give it to Lasonya. Lasonya felt disappointed.
@@ -94,6 +101,7 @@
 - type: asked_twice
   split: valid
   layer: 1
+  tags: [scene:asked_twice]
   text: |-
     Isabelle really wanted to read a book. Monte Palomares had it. He wanted it too. Isabelle said to him, “Please give me the book.” Still, Monte did not give it to Isabelle. She felt disappointed. Monte later thought for a long time. Once more Isabelle asked him for the book. That is why Monte gave it to Isabelle. Now Isabelle had it and was happy.
     > Where is the book?
@@ -104,9 +112,20 @@
     < Because Monte gave the book to Isabelle.
     > Monte thought for a long time. What happened after that?
     < Isabelle asked Monte for the book.
+- type: ball_breaks_glass
+  split: train
+  layer: 3
+  tags: [scene:ball_breaks_glass]
+  text: |-
+    Joseph threw a ball. The ball hit a jar, so it broke. Mom said to Joseph, “Glass breaks easily.”
+    > Słoik się rozbił. Dlaczego?
+    < Bo piłka trafiła w słoik.
+    > Czy wiadomo, kto rzucił piłkę?
+    < Joseph.
 - type: birthday
   split: train
   layer: 6
+  tags: [scene:birthday]
   text: |-
     Since it was Ellamae's birthday, Rodrick Carrasquillo gave her a flower as a present. She felt happy and thanked Rodrick. Then Lenny came to see her and gave her a doll as a present. She thanked Lenny.
     > Tell me where the flower is.
@@ -120,6 +139,7 @@
 - type: box_moved
   split: train
   layer: 3
+  tags: [scene:box_moved]
   text: |-
     Sobre el estante había una caja. Ema tenía algo de pan. Puso el pan en la caja y se fue. Danilo puso la caja sobre la mesa. Cuando Ema volvió, pensó que la caja todavía estaba sobre el estante. A pesar de que Ema buscó la caja sobre el estante, no encontró la caja y se sorprendió mucho. Se puso muy triste.
     > Tell me where the bread is.
@@ -135,6 +155,7 @@
 - type: broken_glass
   split: train
   layer: 3
+  tags: [scene:broken_glass]
   text: |-
     Cythia Pfeiffer broke a bottle by accident. Mom asked, “Who broke the bottle?” Cythia was afraid that Mom would be angry with her. Because of this, Cythia lied and said that the bottle had fallen by itself. Mom believed her. Then Cythia felt ashamed, and so she owned up and told Mom that she had broken the bottle. Mom praised her for telling the truth. Cythia sighed with relief. She was no longer ashamed.
     > tell me why Cythia lied and said that the bottle had fallen by itself
@@ -148,6 +169,7 @@
 - type: buy_thing
   split: train
   layer: 7
+  tags: [scene:buy_thing]
   text: |-
     > Write a short story about a pencil.
     < Sylvie went to the shop and had four dollars. She wanted to buy a pencil. She asked the shopkeeper how much the pencil cost. The shopkeeper told her that the pencil cost one dollar. Because Sylvie paid the shopkeeper one dollar, the shopkeeper sold the pencil to Sylvie. Sylvie thanked her.
@@ -180,6 +202,7 @@
 - type: choose_job
   split: train
   layer: 5
+  tags: [scene:choose_job]
   text: |-
     Ricki Blanton was looking for a job and got two offers: one in the city center, the other near home. She knew that the job in the center paid more, but she wanted to be closer to her little daughter. That is why she chose the job near home. Now she walked to work and picked up her daughter from kindergarten every day.
     > do you know why Mrs. Blanton chose the job near home
@@ -189,6 +212,7 @@
 - type: christmas_present
   split: train
   layer: 7
+  tags: [scene:christmas_present]
   text: |-
     It was Christmas Eve. In the evening Grandpa left a ball under the Christmas tree. Next, Riley Weinberg went to bed. The next morning he found the ball under the tree and felt happy. He thanked Grandpa.
     > Where is the ball?
@@ -208,6 +232,7 @@
 - type: cold_morning
   split: train
   layer: 5
+  tags: [scene:cold_morning]
   text: |-
     > Write a short story about a jacket.
     < Hortensia Henson had a jacket. In the morning she woke up. Since Hortensia was cold, she put the jacket on and was now warm. Then she ate breakfast.
@@ -218,6 +243,7 @@
 - type: cold_walk
   split: train
   layer: 5
+  tags: [scene:cold_walk]
   text: |-
     > can you say where the hat is? read the story and answer
     It was winter. It was cold outside. Henry had a hat and wanted to go for a walk. Because Henry went outside without the hat, he was cold and came back home. He put the hat on and was now warm. Then he went for a walk.
@@ -229,6 +255,7 @@
 - type: come_and_ask
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Earlie was far away. Latashia had a book and was kind. Earlie went to her and asked her for the book. Because of this, Latashia gave it to Earlie. Now Earlie had it and was happy.
     > Do you know where the book is?
@@ -244,6 +271,7 @@
 - type: compare
   split: train
   layer: 2
+  tags: [scene:compare]
   text: |-
     Wai had one doll. Derrick had one doll.
     > Who has more dolls, Wai or Derrick?
@@ -262,6 +290,7 @@
 - type: cook_soup
   split: train
   layer: 4
+  tags: [scene:cook_soup]
   text: |-
     > Tell me a story about some soup.
     < Since Estrella Pinckney was hungry, the cook made some soup. He gave it to Estrella. She felt very happy and ate the soup. She thanked the cook.
@@ -276,6 +305,7 @@
 - type: day_off
   split: train
   layer: 4
+  tags: [scene:day_off]
   text: |-
     On Saturday, Enoch Potvin was free: he did not have to go to work, and nobody told him what to do.
     1. Enoch could go to the park or to the cinema. He preferred the park to the cinema.
@@ -291,6 +321,7 @@
 - type: deal_broken
   split: train
   layer: 2
+  tags: [scene:deal_broken]
   text: |-
     > Write a short story about a phone.
     < Cyril had a phone. Treva Spohn had some food and was not kind. She said to Cyril, “If you give me the phone, I will give you the food.” He said, “All right.” So he gave the phone to Spohn. Even though Spohn was happy, she did not give the food to Cyril. Cyril was very angry with her.
@@ -305,6 +336,7 @@
 - type: deal_done
   split: train
   layer: 2
+  tags: [scene:deal_done]
   text: |-
     At the beginning:
     | Who | What |
@@ -323,6 +355,7 @@
 - type: deal_refused
   split: train
   layer: 2
+  tags: [scene:deal_refused]
   text: |-
     Toni had some food. Krystyna had a cup and was not kind. Toni said to her, “If you give me the cup, I will give you the food.” But Krystyna said no. Toni was disappointed.
     > Чашка зараз де?
@@ -336,6 +369,7 @@
 - type: did_not_hear
   split: train
   layer: 1
+  tags: [scene:did_not_hear]
   text: |-
     Adria had a book. Karlyn Choate did not know where it was and was far away. Adria told Timothy where the book was. Karlyn did not hear what Adria said and went to Timothy. Karlyn asked him, “Where is the book?” He told Karlyn where the book was.
     > Tell me where the book is.
@@ -347,6 +381,7 @@
 - type: doctor_duty
   split: train
   layer: 6
+  tags: [scene:doctor_duty]
   text: |-
     Serena Burgett worked as a doctor. She planned to go to Jacinta Gargano's birthday party that evening, but the hospital called Serena: a patient had gotten much worse. Serena really wanted to go to the party. Because of this, she went to celebrate anyway, but all evening, she thought about the patient and could not enjoy the party. In the end, she left the party and went to the hospital.
     > tell me why Serena went to celebrate anyway
@@ -356,6 +391,7 @@
 - type: dream_far
   split: train
   layer: 4
+  tags: [scene:dream_far]
   text: |-
     Fidela dreamed of teaching children when she grew up. She asked Grandpa what it took to teach children. Grandpa said to her, “You need to study for a long time, for many years.” So she started reading books every day.
     > Fidela started reading books every day. why
@@ -369,6 +405,7 @@
 - type: eat_and_drink
   split: train
   layer: 3
+  tags: [scene:eat_and_drink]
   text: |-
     Latasha had a candy. She was hungry and thirsty. She ate the candy. Now she was not hungry.
     > So Latasha is not thirsty?
@@ -376,6 +413,7 @@
 - type: eat_some
   split: train
   layer: 3
+  tags: [scene:eat_some]
   text: |-
     Verna Portis had five eggs. She ate two eggs. Now she had three eggs.
     > Tell me how many eggs Portis has now.
@@ -383,6 +421,7 @@
 - type: eat_then_give
   split: train
   layer: 3
+  tags: [scene:eat_then_give]
   text: |-
     Tobias had eight candies. He ate two candies. Next, he gave five candies to Amina.
     > То хто з'їв дві цукерки?
@@ -423,6 +462,7 @@
 - type: evening
   split: train
   layer: 4
+  tags: [scene:evening]
   text: |-
     1. In the evening Louise ate a pear for dinner.
     2. Louise brushed her teeth.
@@ -443,17 +483,20 @@
 - type: fair_pay
   split: train
   layer: 4
+  tags: [scene:fair_pay]
   text: |-
-    Jonathon and Vicki Durgin helped a neighbor pick apples. In the evening, the neighbor gave him the money for the work, to share with Vicki. Vicki picked more apples than Jonathon. Because of this, he gave the bigger share to Vicki and said to her, “You deserve it.”
-    > Do you know why Jonathon gave the bigger share to Vicki?
-    < Because Vicki picked more apples than Jonathon.
-    > Who gave Jonathon the money for the work?
+    Liz Foerster and Jon
+    Foerster and Jon helped a neighbor pick apples. In the evening, the neighbor gave her the money for the work, to share with Jon. Jon picked more apples than Foerster. So she gave the bigger share to Jon and said to him, “You deserve it.”
+    > Why did Foerster give the bigger share to Jon?
+    < Because Jon picked more apples than Foerster.
+    > Who gave Foerster the money for the work?
     < The neighbor.
-    > Is it the case that Jonathon got greedy and took the bigger share?
+    > Is it true that Foerster got greedy and took the bigger share?
     < No.
 - type: false_belief
   split: valid
   layer: 3
+  tags: [scene:false_belief]
   text: |-
     “Minda, I looked for the cup at home, but I didn't find it!”
     “Normand Robson, I took it.”
@@ -464,6 +507,7 @@
 - type: false_belief_resolved
   split: train
   layer: 3
+  tags: [scene:false_belief_resolved]
   text: |-
     Dexter Saini had some bread that Jerald wanted. Dexter left it at home and went out. Jerald took the bread. As soon as Dexter came back, he thought that the bread was still at home and looked for it there, but he did not find it. He was very surprised and sad. Jerald told him where the bread was.
     > Do you know why Dexter was very surprised?
@@ -477,6 +521,7 @@
 - type: family_formed
   split: train
   layer: 7
+  tags: [scene:family_formed]
   text: |-
     Frederick Barnard loved Briana Hill, and Briana loved him. Before long they got married and became husband and wife. A year later Briana became pregnant.
     > Who married Briana?
@@ -486,6 +531,7 @@
 - type: fear
   split: train
   layer: 1
+  tags: [scene:fear]
   text: |-
     Arianne Higa was alone and thought, “Something bad might happen.” That is why she was afraid. Ms. Lambright was Arianne's friend and said to her, “Nothing bad will happen here.” Now Arianne was not afraid and was happy.
     > For what reason was Arianne afraid?
@@ -495,6 +541,7 @@
 - type: feed_cat
   split: train
   layer: 2
+  tags: [scene:feed_cat]
   text: |-
     Yer Scrivner had a cat. It was hungry, so it meowed. Yer gave some fish to the cat. The cat ate it.
     > can you say why the cat meowed
@@ -502,6 +549,7 @@
 - type: feed_dog
   split: train
   layer: 2
+  tags: [scene:feed_dog]
   text: |-
     Sonia była daleko. Miała psa. Pies był głodny.
     > Am I right that the dog is hungry?
@@ -509,6 +557,7 @@
 - type: fetch
   split: train
   layer: 2
+  tags: [scene:fetch]
   text: |-
     There was some food near Jacob. He was hungry and took the food. Now he had it.
     > ¿Dónde se encuentra la comida?
@@ -531,6 +580,7 @@
 - type: float_sink
   split: train
   layer: 4
+  tags: [scene:float_sink]
   text: |-
     Gilma Shain was by the river and lifted a pebble. It was heavy. Gilma threw it into the water. It sank. Next, Gilma lifted a stick. The stick was light. Gilma threw the stick into the water. The stick floated. Grandma said to Gilma, “A stone sinks, and wood floats.”
     > Who was it that lifted the pebble?
@@ -557,6 +607,7 @@
 - type: found_more
   split: train
   layer: 2
+  tags: [scene:found_more]
   text: |-
     Gus Malloy
     Malloy had three dolls. He found four more dolls.
@@ -565,6 +616,7 @@
 - type: found_then_give
   split: train
   layer: 2
+  tags: [scene:found_then_give]
   text: |-
     Clyde had eight dolls. He found one more doll. Then he gave one doll to Efren Ching.
     > Who was it that found one more doll?
@@ -578,16 +630,21 @@
 - type: found_wallet
   split: train
   layer: 3
+  tags: [scene:found_wallet]
   text: |-
-    Edward Abbas and Horacio Minton
-    On the bus, Edward found a wallet with money in it and a card with Horacio's name on it. Edward kept the money, but the next day, he saw Horacio looking everywhere for his wallet. Edward returned the wallet with the money to him and apologized, because he felt very ashamed.
-    > tell me why Edward returned the wallet with the money to Horacio and apologized
-    < Because Edward felt very ashamed.
-    > did Edward keep the money
+    On the bus, Yun found a wallet with money in it and a card with Charise Curl's name on it. Yun kept the money, but the next day, she saw Mrs. Curl looking everywhere for her wallet. Because Yun felt very ashamed, she returned the wallet with the money to Mrs. Curl and apologized.
+    > Can you say why Yun returned the wallet with the money to Mrs. Curl and apologized?
+    < Because Yun felt very ashamed.
+    > Is it the case that Yun kept the money?
     < Yes.
+    > Yun kept the money. What happened after that?
+    < The next day, Yun saw Mrs. Curl looking everywhere for her wallet.
+    > What happened next?
+    < Yun returned the wallet with the money to Mrs. Curl and apologized.
 - type: friend_persuades
   split: train
   layer: 1
+  tags: [scene:friend_persuades]
   text: |-
     The book
     Cathi Lenhart was Cody's friend. He had a book that Roscoe wanted. Cody wanted it too. Roscoe said to him, “Please give me the book.” However, Cody did not give it to Roscoe. Roscoe felt disappointed. Cathi said to Cody, “Give the book to Roscoe.” So Cody gave it to Roscoe. Roscoe was happy.
@@ -602,6 +659,7 @@
 - type: friend_stole
   split: train
   layer: 7
+  tags: [scene:friend_stole]
   text: |-
     Miranda trabajaba en una tienda junto con Élida. Una tarde la vio sacar dinero de la caja. Al día siguiente la jefa dijo que faltaba dinero en la caja. Miranda no sabía qué hacer. Miranda sabía que robar estaba mal y que la jefa podía sospechar de otra persona. Pero Élida era su amiga y Miranda no quería hacerle daño. Así que Miranda primero le dijo a Élida: «Devuelve el dinero o lo contaré todo». Élida volvió a poner el dinero en la caja, pidió perdón y siguió trabajando en la tienda.
     > Why did Miranda first talk to Elida?
@@ -615,6 +673,7 @@
 - type: fruits_in_all
   split: train
   layer: 4
+  tags: [scene:fruits_in_all]
   text: |-
     > Write a short story.
     < Trinity had one plum and four pears. She gave three pears to Jake.
@@ -656,6 +715,7 @@
 - type: get_it
   split: train
   layer: 1
+  tags: [scene:get_it]
   text: |-
     > Who was it that went to Sheryl Doering? Read the text and answer the question.
     Sheryl had a book and was kind. Mr. Yen really wanted the book. He was far away. He went to Sheryl and said to her, “Please give me the book.” That is why Sheryl gave it to Mr. Yen. He felt happy.
@@ -669,6 +729,7 @@
 - type: gift_more
   split: train
   layer: 2
+  tags: [scene:gift_more]
   text: |-
     Senaida had four phones. Angella Sword had eight phones. Senaida gave her two more phones.
     > Can you say who gave Angella two more phones?
@@ -682,6 +743,7 @@
 - type: give_back_some
   split: train
   layer: 3
+  tags: [scene:give_back_some]
   text: |-
     Lyla Mowery had ten balls.
     1. Lyla gave seven balls to Hye.
@@ -697,6 +759,7 @@
 - type: give_drink
   split: train
   layer: 3
+  tags: [scene:give_drink]
   text: |-
     Clay Dotson had some water. Bee was far away and was thirsty. She went to Clay and asked him for the water. That is why Clay gave it to Bee. She was happy and drank the water.
     > Retell the story in one sentence.
@@ -712,6 +775,7 @@
 - type: give_eat
   split: train
   layer: 2
+  tags: [scene:give_eat]
   text: |-
     Edgardo Sirois was hungry. Mr. Widner had some food. Mr. Sirois said to him, “Please give me the food.” So Mr. Widner gave it to Mr. Sirois. Mr. Sirois felt very happy and ate the food.
     > Can you say why Mr. Widner gave the food to Mr. Sirois?
@@ -725,6 +789,7 @@
 - type: give_grandparent
   split: train
   layer: 2
+  tags: [scene:give_grandparent]
   text: |-
     Saul had a book that Mom wanted.
     1. Saul gave it to Mom. Now Mom had it and felt very happy.
@@ -736,6 +801,7 @@
 - type: give_then_eat
   split: train
   layer: 3
+  tags: [scene:give_then_eat]
   text: |-
     Treasa Jordan had four candies. She gave two candies to Jacques Lesperance. Then she ate one candy. Now she had one candy.
     > Can you say who gave two candies to Mr. Lesperance?
@@ -749,6 +815,7 @@
 - type: give_then_hide
   split: train
   layer: 5
+  tags: [scene:give_then_hide]
   text: |-
     “Andres, I looked for the umbrella for a long time!”
     “Newton, I hid it.”
@@ -762,6 +829,7 @@
 - type: give_up_learning
   split: train
   layer: 2
+  tags: [scene:give_up_learning]
   text: |-
     > Tell me any story.
     < Jarrett Oswalt could not play the guitar. He wanted to learn to play the guitar. He practiced for a long time, yet he still could not play the guitar. After Jarrett got tired, he wanted to give up and stopped practicing, and so he never learned to play the guitar.
@@ -772,6 +840,7 @@
 - type: glass_breaks
   split: train
   layer: 3
+  tags: [scene:glass_breaks]
   text: |-
     Hassan Newkirk and Mom
     Hassan was carrying a jar, but he dropped it. Because the jar fell on the floor, it broke. Mom said to Hassan, “Glass breaks easily.”
@@ -782,6 +851,7 @@
 - type: good_name
   split: train
   layer: 3
+  tags: [scene:good_name]
   text: |-
     One day, Sammy Jang asked a neighbor for a ladder. All the neighbors knew that Mr. Jang often did not give back what he borrowed. Because of this, the neighbor said no to him. Mr. Jang understood that the neighbors did not trust him.
     > Tell me why the neighbor said no to Mr. Jang.
@@ -793,6 +863,7 @@
 - type: grandparent_died
   split: train
   layer: 4
+  tags: [scene:grandparent_died]
   text: |-
     Grandma was very old. Matilde loved her very much. Matilde was very sad, because Grandma died. Mom said to Matilde, “We will always remember Grandma.”
     > Matilde was very sad. Why?
@@ -813,6 +884,7 @@
 - type: guest
   split: train
   layer: 4
+  tags: [scene:guest]
   text: |-
     > Tell me a story.
     < Grandma had an apple and knocked on Mandi's door. Because of this, Mandi opened the door. Next, Grandma sat down on the chair and gave the apple to Mandi. Mandi felt happy and thanked Grandma.
@@ -829,6 +901,7 @@
 - type: heard_lie
   split: train
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
     Sherrie really wanted some food. Mathilde had it. Alfonso wanted it. Sherrie was nearby. Because Mathilde hid the food, Alfonso did not see it and did not know where it was. Mathilde lied to him, “The food is on the bed.” Sherrie heard it too. Alfonso looked for the food on the bed. However, he did not find the food and was very surprised. He was sad. Sherrie did not find the food either, although she looked for it on the bed. Where could the food be? Sherrie was surprised and felt very sad.
     > For what reason was Alfonso very surprised?
@@ -848,6 +921,7 @@
 - type: help_neighbour
   split: train
   layer: 3
+  tags: [scene:help_neighbour]
   text: |-
     The neighbor and Toi Whitcomb
     The neighbor was carrying a heavy bag home. Ms. Whitcomb saw that the bag was too heavy for the neighbor. That is why she carried the bag home for him. The neighbor thanked her. He wanted to give her a jar of jam, but she refused: she had helped out of kindness, not for a reward. Because of this, the jar of jam stayed with the neighbor.
@@ -860,6 +934,7 @@
 - type: hidden_before
   split: train
   layer: 1
+  tags: [scene:hidden_before]
   text: |-
     Mrs. Champ had a book.
     1. Mrs. Champ hid it. That is why Janita did not see it. She did not know where it was.
@@ -874,6 +949,7 @@
 - type: hide_find
   split: train
   layer: 1
+  tags: [scene:hide_find]
   text: |-
     Crista had a book. Myrle Cope was far away. Because Crista hid the book, Cope did not see it. Cope did not know where it was and went to Crista. Cope looked for the book for a long time and in the end found it. She sighed with relief.
     > Retell the story in one sentence.
@@ -889,6 +965,7 @@
 - type: high_thing
   split: train
   layer: 2
+  tags: [scene:high_thing]
   text: |-
     The phone
     Shira Butters was nearby. A phone was up high. Although Nelson Keese really wanted it, he could not reach it and felt very sad. He said to Shira, “Please give me the phone.” Shira could reach it. She took it, and so she gave it to Keese. Now Keese had it. He was happy.
@@ -905,6 +982,7 @@
 - type: high_thing_alone
   split: train
   layer: 2
+  tags: [scene:high_thing_alone]
   text: |-
     A phone was up high. Dora really wanted it, but she could not reach it. She felt sad.
     > Can you say why Dora could not reach the phone? Answer in Ukrainian.
@@ -927,6 +1005,7 @@
 - type: hungry_dog_barks
   split: train
   layer: 2
+  tags: [scene:hungry_dog_barks]
   text: |-
     Domingo Collazo was far away and had a dog. It was hungry, and so it barked.
     > For what reason did the dog bark?
@@ -936,6 +1015,7 @@
 - type: hungry_morning
   split: train
   layer: 3
+  tags: [scene:hungry_morning]
   text: |-
     > Luther Gallman ate the candy. what happened after that? read the text and answer the question
     Luther had a candy and some water. In the morning he woke up. He was hungry, so he ate the candy. Next, he drank the water.
@@ -945,6 +1025,7 @@
 - type: icicle_melts
   split: train
   layer: 4
+  tags: [scene:icicle_melts]
   text: |-
     > tell me a stoory
     < It was cold outside. Reanna brought a snowball home. It was warm at home, and so the snowball melted and turned into water. Grandma said to Reanna, “Ice and snow melt when it is warm.”
@@ -966,6 +1047,7 @@
 - type: jealous_trust
   split: train
   layer: 4
+  tags: [scene:jealous_trust]
   text: |-
     > Tell me any story.
     < Quinton Shain lived with Ruthann. One day he saw her talking and laughing with Eddie Newsome for a long time. Quinton got jealous and asked Ruthann, “Who were you talking to?” She said, “That was Eddie. We work together. You can trust me.” So Quinton believed her and stopped being jealous. He felt relieved.
@@ -980,6 +1062,7 @@
 - type: kept_promise
   split: train
   layer: 3
+  tags: [scene:kept_promise]
   text: |-
     Mr. Scala promised to help Bailey Parrott move on Saturday.
     1. On Saturday, Wiley invited him to a football game. Mr. Scala really wanted to go.
@@ -998,6 +1081,7 @@
 - type: kettle_boils
   split: train
   layer: 4
+  tags: [scene:kettle_boils]
   text: |-
     Mom and the pot
     Mom put the pot on the stove. Because of this, the water in the pot boiled. Steam came out of the pot. Mom said to Cody, “Careful, the pot is hot!” He stepped away from the stove.
@@ -1016,6 +1100,7 @@
 - type: learn_alone
   split: train
   layer: 2
+  tags: [scene:learn_alone]
   text: |-
     > Who was it that practiced for a long time? Read the text and answer the question.
     Amal could not speak French. She really wanted to learn to speak French and practiced for a long time. But she still could not speak French. As soon as Amal got tired, she wanted to give up. Forrest said to her, “Don't give up! You can do it.” So she kept practicing. She finally learned to speak French and was happy.
@@ -1027,6 +1112,7 @@
 - type: learn_at_home
   split: train
   layer: 3
+  tags: [scene:learn_at_home]
   text: |-
     > Write a short story.
     < Because Lavinia could not cook, Mom was teaching her to cook. But Lavinia still could not cook and thanked Mom.
@@ -1039,6 +1125,7 @@
 - type: learn_skill
   split: train
   layer: 2
+  tags: [scene:learn_skill]
   text: |-
     Charlesetta Leonardo could not write. So the teacher was teaching her to write. But she still could not write and thanked the teacher.
     > can you say why the teacher was teaching Charlesetta to write
@@ -1052,6 +1139,7 @@
 - type: learn_where
   split: train
   layer: 1
+  tags: [scene:learn_where]
   text: |-
     Rory Towe had a book. Moses Crumbley did not know where it was. Rory told him where the book was.
     > Where is the book now?
@@ -1063,6 +1151,7 @@
 - type: left_in_the_morning
   split: train
   layer: 3
+  tags: [scene:left_in_the_morning]
   text: |-
     Kristan had a pencil.
     1. Kristan put it in a suitcase.
@@ -1081,6 +1170,7 @@
 - type: lend_for_a_day
   split: train
   layer: 3
+  tags: [scene:lend_for_a_day]
   text: |-
     Suzanne Edmunds had a flower. In the morning Silvia said to her, “Please give me the flower.” That is why Suzanne gave it to Silvia. Now Silvia had it. She felt happy. In the evening Suzanne asked her to give the flower back. That is why Silvia gave it back to Suzanne. Suzanne was happy.
     > can you say where the flower is
@@ -1094,6 +1184,7 @@
 - type: let_cat_out
   split: valid
   layer: 1
+  tags: [scene:let_cat_out]
   text: |-
     Marylynn Hillier was far away and had a cat. Because the cat wanted to go outside, it meowed.
     > can you say why the cat meowed
@@ -1112,6 +1203,7 @@
 - type: lying
   split: train
   layer: 2
+  tags: [scene:lying]
   text: |-
     “Tyree, I looked for the cup on the chair. But I didn't find the cup!”
     “Branden Hargett, I hid the cup.”
@@ -1122,6 +1214,7 @@
 - type: made_to_work
   split: train
   layer: 5
+  tags: [scene:made_to_work]
   text: |-
     Marietta planned to visit her parents on Saturday. On Friday, the boss said to her, “You must come in to work on Saturday.” She did not want to work on Saturday. She had already promised her parents that she would come. That is why she said to the boss, “No, I will not come in on Saturday.” The boss got angry with her. On Saturday, she went to see her parents.
     > Why did Marietta say to the boss, “No, I will not come in on Saturday”? Please answer in Polish.
@@ -1133,6 +1226,7 @@
 - type: may_after_dinner
   split: train
   layer: 4
+  tags: [scene:may_after_dinner]
   text: |-
     > Write a short story about a candy.
     < Grandpa had a candy. Nelly Greathouse asked him for permission to have the candy that she really wanted to eat. He said, “Yes, but eat dinner first.” Because of this, Nelly ate dinner. Grandpa then gave the candy to Nelly. She felt very happy.
@@ -1149,6 +1243,7 @@
 - type: may_kiss
   split: train
   layer: 4
+  tags: [scene:may_kiss]
   text: |-
     Granville Wicker and Keri
     Wicker was on a date with Keri and really wanted to kiss her. He asked her, “May I kiss you?” She smiled and said, “Yes.” That is why Wicker kissed her. She felt happy.
@@ -1178,9 +1273,22 @@
     < A book.
     > Is a book heavier than a bed?
     < No.
+- type: melts_in_sun
+  split: train
+  layer: 4
+  tags: [scene:melts_in_sun]
+  text: |-
+    Genia Shealy had a snowball. It melted and turned into water, because the sun was shining. Dad said to Genia, “Ice and snow melt when it is warm.”
+    > The snowball melted and turned into water. Why?
+    < Because the sun was shining.
+    > Who told Genia that ice and snow melt when it is warm?
+    < Dad.
+    > The snowball melted and turned into water. What happened after that?
+    < Dad said to Genia, “Ice and snow melt when it is warm.”
 - type: messenger
   split: train
   layer: 1
+  tags: [scene:messenger]
   text: |-
     > Maximo Loeb told Cleora where the book was. What happened after that? Read the story and answer.
     Cleora did not know where a book was. Maximo had it. He told Cleora where the book was. She told Mrs. Lew where the book was. Now Mrs. Lew knew where it was.
@@ -1208,6 +1316,7 @@
 - type: morning
   split: train
   layer: 5
+  tags: [scene:morning]
   text: |-
     In the morning Peter woke up. He washed his face. He brushed his teeth. Next, he got dressed. Next, he ate an egg for breakfast.
     > Peter got dressed. What happened after that?
@@ -1215,6 +1324,7 @@
 - type: morning_run
   split: train
   layer: 3
+  tags: [scene:morning_run]
   text: |-
     Jolanda decided to run along the river every morning. At first it was hard for her to get up so early, so she stopped running after a week. Running never became a habit for her.
     > can you say why Jolanda stopped running after a week
@@ -1224,6 +1334,7 @@
 - type: morning_told_back
   split: train
   layer: 5
+  tags: [scene:morning_told_back]
   text: |-
     In the morning Weldon woke up and washed his face. He ate an egg for breakfast. Earlier he had gotten dressed.
     > Weldon woke up. What happened after that?
@@ -1231,6 +1342,7 @@
 - type: moved_one_of_two
   split: train
   layer: 3
+  tags: [scene:moved_one_of_two]
   text: |-
     > Is the pencil under the table? Read the text and answer the question.
     Natividad put a cup and a pencil under the table. She soon went out. Gerard moved the pencil into a backpack. Natividad thought that the pencil was still under the table.
@@ -1244,6 +1356,7 @@
 - type: moved_resolved
   split: train
   layer: 3
+  tags: [scene:moved_resolved]
   text: |-
     > The key is in the suitcase, right? Read the story and answer.
     Veronique had a key and put it in a suitcase. Next, she went out. Anton Pimentel moved the key under the table. As soon as Veronique came back, she thought that the key was still in the suitcase. She looked for the key in the suitcase. But she did not find the key and was very surprised. She was sad. Mr. Pimentel told her where the key was.
@@ -1257,6 +1370,7 @@
 - type: moved_while_away
   split: valid
   layer: 3
+  tags: [scene:moved_while_away]
   text: |-
     Audie Fredrick had a cup.
     1. Audie put it in a box.
@@ -1275,6 +1389,7 @@
 - type: name_cat
   split: train
   layer: 2
+  tags: [scene:name_cat]
   text: |-
     Enriqueta Willson had a cat. It did not have a name yet. Ms. Willson named it Snowy. She called, “Snowy!” Because of this, the cat came running to her. She felt happy.
     > For what reason did the cat come running to Ms. Willson?
@@ -1284,6 +1399,7 @@
 - type: name_dog
   split: train
   layer: 2
+  tags: [scene:name_dog]
   text: |-
     Corey had a dog. It did not have a name yet. Corey named it Spot. He called, “Spot!” That is why the dog came running to him. He felt very happy.
     > The dog came running to Corey. Why?
@@ -1297,6 +1413,7 @@
 - type: new_year
   split: valid
   layer: 6
+  tags: [scene:new_year]
   text: |-
     It was New Year's Eve. Rusty Everitt stayed up until midnight, because he really wanted to see the New Year in. At midnight Grandpa said to him, “Happy New Year!” Rusty answered, “Happy New Year, Grandpa!” Then Rusty went to bed.
     > Can you say why Rusty stayed up until midnight?
@@ -1316,6 +1433,7 @@
 - type: on_and_under
   split: train
   layer: 2
+  tags: [scene:on_and_under]
   text: |-
     There was a key under the chair. There was a cup on the chair.
     > Tell me where the key is.
@@ -1327,6 +1445,7 @@
 - type: overheard
   split: train
   layer: 1
+  tags: [scene:overheard]
   text: |-
     Laronda Vivian was nearby. Marian had a book. Kaycee did not know where it was. Marian told Kaycee where the book was. Vivian heard what Marian said and now knew where the book was.
     > So where is the book now?
@@ -1338,6 +1457,7 @@
 - type: own_shop
   split: train
   layer: 7
+  tags: [scene:own_shop]
   text: |-
     Tonie was the owner of a shop called Sunflower and hired Lazaro. Toney Johnston wanted to buy a plum and had eight dollars. So he went to Sunflower and bought the plum from Lazaro for one dollar. In the evening Lazaro gave Tonie the money the customers had paid that day.
     > Why did Mr. Johnston go to Sunflower?
@@ -1353,6 +1473,7 @@
 - type: pack_away
   split: train
   layer: 3
+  tags: [scene:pack_away]
   text: |-
     Todd Holcombe had an egg. There was a bag under the table. Todd put the egg in the bag. He then moved the bag under the chair.
     > Where is the egg?
@@ -1364,6 +1485,7 @@
 - type: pass_on
   split: train
   layer: 2
+  tags: [scene:pass_on]
   text: |-
     Karina had eight dolls. Nadia had one doll. Karina gave her seven more dolls. Now Nadia had eight dolls. Next, she gave four dolls to Eleonora.
     > Przypomnij mi, kto dał Nadii jeszcze siedem lalek.
@@ -1377,6 +1499,7 @@
 - type: peer_pressure
   split: train
   layer: 6
+  tags: [scene:peer_pressure]
   text: |-
     Albert was standing at a crosswalk with his friends, and the light was red. His friends ran across on red and called to him, “Hurry up! There are no cars!” He knew that crossing the street on a red light is dangerous, but he did not want his friends to think that he was afraid. Because of this, he ran across on red too. A car braked hard right in front of him. He was very scared and wished he had waited for the green light.
     > Do you know why Albert ran across on red too?
@@ -1397,6 +1520,7 @@
 - type: pick_trait
   split: train
   layer: 1
+  tags: [book:big, book:small, scene:pick_trait]
   text: |-
     Raphael had two books, one big and one small. Thora Axtell said to him, “Please give me the big book.” That is why he gave the big book to Thora. She felt very happy.
     > so who said to Raphael, “please give me the big book”
@@ -1410,6 +1534,7 @@
 - type: plant_grows
   split: train
   layer: 4
+  tags: [flower:blue, scene:plant_grows]
   text: |-
     Cathie Talkington and the seed
     Cathie had a seed and planted it in the ground. She watered it, and so a blue flower grew out of the seed. Cathie felt happy.
@@ -1462,6 +1587,7 @@
 - type: puddle_freezes
   split: train
   layer: 4
+  tags: [scene:puddle_freezes]
   text: |-
     There was a puddle near the house. It was very cold at night. That is why the puddle froze. The next morning Nora saw ice on the puddle. Grandpa told her that water turns into ice when it is cold.
     > Do you know why the puddle froze?
@@ -1471,6 +1597,7 @@
 - type: put_and_take
   split: train
   layer: 3
+  tags: [scene:put_and_take]
   text: |-
     Carmelo tenía un huevo que Arturo quería tener. Lo dejó en casa y se fue. Arturo cogió el huevo.
     > Can you say where the egg is?
@@ -1486,6 +1613,7 @@
 - type: put_on_warm
   split: train
   layer: 3
+  tags: [scene:put_on_warm]
   text: |-
     Elbert Fisk was cold and had a jacket, so he put it on. Now he was warm.
     > Where is the jacket now?
@@ -1495,6 +1623,7 @@
 - type: quarrel_make_up
   split: train
   layer: 2
+  tags: [scene:quarrel_make_up]
   text: |-
     Marietta lived with Otto. In the evening she came home very late without calling him. Otto got angry with her. Then Marietta had a quarrel with him. The next morning she said to him, “I'm sorry. I should have called.” Still, Otto did not forgive her. He was still angry with her.
     > Otto rozzłościł się na Mariettę. Dlaczego?
@@ -1508,6 +1637,7 @@
 - type: rain_home
   split: train
   layer: 3
+  tags: [scene:rain_home]
   text: |-
     It was raining. Sharyl had a ball. She wanted to go for a walk. Mom said to her, “It is raining, so you may not go out.” So Sharyl played with the ball at home.
     > tell me where the ball is
@@ -1521,6 +1651,7 @@
 - type: reach_by_chair
   split: train
   layer: 3
+  tags: [scene:reach_by_chair]
   text: |-
     > how does Lakia feel now? read the text and answer the question
     A book was up high. Lakia wanted to get it down and jumped, yet she could not reach the book. She felt very sad. Once Lakia brought a box, she stood on the box and could now reach the book. She took the book and felt very happy.
@@ -1532,6 +1663,7 @@
 - type: refusal
   split: train
   layer: 2
+  tags: [scene:refusal]
   text: |-
     Teodora miała jedzenie. Herbert był daleko i był głodny. Teodora też była głodna. Herbert poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Teodora nie dała mu jedzenia. Herbert się rozczarował.
     > Can you say where the food is?
@@ -1545,6 +1677,7 @@
 - type: refusal_drink
   split: train
   layer: 3
+  tags: [scene:refusal_drink]
   text: |-
     Renay Modica had some water. Bret was far away and was thirsty. Renay was thirsty too. Bret went to her and said to her, “Please give me the water.” But Renay did not give it to Bret. He felt disappointed.
     > Is it true that Bret is not thirsty?
@@ -1558,6 +1691,7 @@
 - type: refused_then_asked_other
   split: train
   layer: 3
+  tags: [scene:refused_then_asked_other]
   text: |-
     Vivan Joyner was far away. Mikki had some food. Vivan was hungry. Mikki was hungry too.
     1. Vivan went to her.
@@ -1588,6 +1722,7 @@
 - type: repair_thing
   split: train
   layer: 6
+  tags: [scene:repair_thing]
   text: |-
     Savannah Ready had a phone. Demetrice worked at a workshop called Quick Fix. One day the phone broke, so Ready took it to Quick Fix. Demetrice repaired it. Ready paid her for the repair. Demetrice gave the phone back to Ready.
     > Where is the phone now?
@@ -1601,6 +1736,7 @@
 - type: return_favour
   split: train
   layer: 4
+  tags: [scene:return_favour]
   text: |-
     Last month, Elden helped Samara move. On Saturday, he asked her to help paint the fence. She was very tired after a long week and wanted to rest. That is why she said no and stayed at home. Elden painted the fence alone until the evening. He felt hurt: after all, he had helped Samara move.
     > Samara said no and stayed at home. Why?
@@ -1614,6 +1750,7 @@
 - type: return_thing
   split: train
   layer: 3
+  tags: [scene:return_thing]
   text: |-
     Britta hatte eine Blume. Britta war freundlich. Liliana sagte zu ihr: „Gib mir bitte die Blume.“ Daher gab Britta Liliana die Blume. Liliana freute sich sehr. Später sagte Britta zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Liliana Britta die Blume zurück. Britta war froh.
     > Can you say where the flower is?
@@ -1627,6 +1764,7 @@
 - type: ride_to_grandparent
   split: train
   layer: 4
+  tags: [scene:ride_to_grandparent]
   text: |-
     Darrick and the carrot
     Darrick was far away. Grandpa had a carrot. The driver drove Darrick to Grandpa's. Darrick thanked the driver. Grandpa gave the carrot to Darrick. Darrick was happy.
@@ -1643,6 +1781,7 @@
 - type: rivalry
   split: train
   layer: 1
+  tags: [scene:rivalry]
   text: |-
     Basil Bing really wanted a book. Kenyetta had it. Abdul wanted it too. Bing asked Kenyetta for the book. So Kenyetta gave it to Bing. Bing felt happy. Then Abdul said to him, “Please give me the book.” Still, Bing did not give it to Abdul. Abdul was disappointed.
     > Say briefly what happened.
@@ -1658,6 +1797,7 @@
 - type: room
   split: train
   layer: 3
+  tags: [scene:room]
   text: |-
     There was a bag under the bed. There was a key in the bag. There was a pencil under the table.
     > Tell me where the key is.
@@ -1680,6 +1820,7 @@
 - type: see_doctor
   split: train
   layer: 4
+  tags: [scene:see_doctor]
   text: |-
     Because Roman Badillo got sick, Dad took him to the doctor. She looked into Roman's mouth. She gave a pill to Roman. Roman took it. He soon got better.
     > Can you say why Dad took Roman to the doctor?
@@ -1813,6 +1954,7 @@
 - type: share
   split: train
   layer: 1
+  tags: [scene:share]
   text: |-
     Brenton and Derek
     Brenton had two books. He gave one book to Derek. Now Brenton had one book.
@@ -1827,6 +1969,7 @@
 - type: share_by_kind
   split: train
   layer: 4
+  tags: [scene:share_by_kind]
   text: |-
     Tabatha Carson had a plum and a cucumber. Merissa Lazzaro asked her for the vegetable. So Tabatha gave the vegetable to Lazzaro. Lazzaro felt very happy. Chante Donato said to Tabatha, “Please give me the fruit.” Because of this, Tabatha gave the fruit to Chante. Now Chante had the fruit and was happy.
     > Where is the plum at the moment?
@@ -1840,6 +1983,7 @@
 - type: share_half
   split: valid
   layer: 1
+  tags: [scene:share_half]
   text: |-
     Arden McGlothlin and Luke
     McGlothlin had two books. He gave half of his books to Luke.
@@ -1854,6 +1998,7 @@
 - type: share_then_eat
   split: train
   layer: 3
+  tags: [scene:share_then_eat]
   text: |-
     > Who has more candies, Lucien or Larraine Geer? Read the text and answer the question.
     Lucien had seven candies. He gave five candies to Larraine. She then ate one candy.
@@ -1867,6 +2012,7 @@
 - type: siblings_share
   split: train
   layer: 5
+  tags: [scene:siblings_share]
   text: |-
     Saundra and Shaneka Jorge
     Saundra is Shaneka's sister. Grandpa gave eight apples to Shaneka. Shaneka gave half of her apples to Saundra.
@@ -1883,6 +2029,7 @@
 - type: sort_by_kind
   split: train
   layer: 4
+  tags: [scene:sort_by_kind]
   text: |-
     Johnathon Loper had a ball and a plum. He put the fruit on the bed and put the toy in a basket.
     > Where is the ball?
@@ -1896,6 +2043,7 @@
 - type: sort_colors
   split: train
   layer: 2
+  tags: [key:black, key:yellow, scene:sort_colors]
   text: |-
     Randal Gilliland
     Randal had two keys, one yellow and one black. He put the yellow key in a bag. Next, he put the black key under the bed.
@@ -1924,9 +2072,36 @@
     < Write the letter, put the letter in the envelope, write the address on the envelope and stick a stamp on the envelope.
     > Can you put the letter in the envelope first and write the letter after that?
     < No.
+- type: structured
+  split: train
+  layer: 6
+  tags: [from:md_headings, kind:extreme, kind:filter, kind:lookup, schema:shelves, structured:read]
+  text: |-
+    Data:
+    ```
+    ## 1
+    - Books: 4
+    - Cups: 3
+    ## 2
+    - Books: 10
+    - Cups: 2
+    ## 3
+    - Books: 16
+    - Cups: 7
+    ## 4
+    - Books: 8
+    - Cups: 10
+    ```
+    > What is in the “Books” column for “1”?
+    < 4.
+    > Which shelf has the most books?
+    < Shelf 3: 16.
+    > Which rows have a number greater than 7 in the “Cups” column?
+    < 4.
 - type: summer_drink
   split: train
   layer: 4
+  tags: [scene:summer_drink]
   text: |-
     It was summer. The sun was shining. It was hot outside. Mom had some milk. Evelia Hixon played outside for a long time. So she was thirsty. She said to Mom, “I'm so thirsty I could drink a whole river!” It was an exaggeration: she was just very thirsty. Mom then gave the milk to Evelia. Now Evelia had it. She felt very happy and drank the milk. Now she was not thirsty.
     > Retell the story in one sentence.
@@ -1940,6 +2115,7 @@
 - type: swap_colors
   split: probe
   layer: 2
+  tags: [cup:red, cup:yellow, scene:swap_colors]
   text: |-
     At the beginning:
     | Who | What |
@@ -1958,6 +2134,7 @@
 - type: swim_sign
   split: train
   layer: 4
+  tags: [scene:swim_sign]
   text: |-
     It was a hot day, and Larhonda Woodley came to the river.
     1. By the water, Ms. Woodley saw a sign: “No swimming.” She really wanted to swim.
@@ -1977,6 +2154,7 @@
 - type: take_and_hide
   split: valid
   layer: 2
+  tags: [scene:take_and_hide]
   text: |-
     Darin and the phone
     Darin wanted a phone. There was it near Demetria. Demetria took it. Because Demetria hid it, Darin did not see it and did not know where it was. He looked for it for a long, long time and in the end found it. Now he knew where it was. He sighed with relief.
@@ -1991,6 +2169,7 @@
 - type: talk
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Madelaine Chaves gave a book to Giselle Vera. That is why Giselle felt happy.
     > How does Giselle feel?
@@ -2002,6 +2181,7 @@
 - type: thanksgiving
   split: valid
   layer: 7
+  tags: [scene:thanksgiving]
   text: |-
     It was Thanksgiving. Ms. Hardwick came to Shaunda's for dinner. That is why Shaunda asked her, “What are you thankful for?” Ms. Hardwick said, “I am thankful for you, Shaunda.” Shaunda felt very happy.
     > Why did Shaunda ask Ms. Hardwick, “What are you thankful for?”
@@ -2013,6 +2193,7 @@
 - type: tidy_rule
   split: train
   layer: 3
+  tags: [scene:tidy_rule]
   text: |-
     Dennis had a ball and a doll. Mom said to him, “You must put your toys away.” So he put the ball in a box. Next, he put the doll in the box.
     > Where is the ball?
@@ -2026,6 +2207,7 @@
 - type: tidy_up
   split: train
   layer: 3
+  tags: [scene:tidy_up]
   text: |-
     There was some food near Eura Mayne. There was a box under the chair. Eura took the food. She then put the food in the box. She then moved the box onto the shelf.
     > Where is the food?
@@ -2035,6 +2217,7 @@
 - type: tidy_up_told_back
   split: train
   layer: 3
+  tags: [scene:tidy_up_told_back]
   text: |-
     Lorenzo and the book
     There was a book near Lorenzo. There was a box under the table. Lorenzo took the book and moved the box onto the shelf. Earlier he had put the book in the box.
@@ -2049,15 +2232,28 @@
 - type: tired_evening
   split: train
   layer: 4
+  tags: [scene:tired_evening]
   text: |-
     Wieczorem Leon zjadł jabłko na kolację i długo biegał, i dlatego się zmęczył.
     > Can you say why Leon got tired?
     < Because Leon ran for a long time.
     > Would you say that Leon is not tired?
     < No.
+- type: tired_morning
+  split: train
+  layer: 5
+  tags: [scene:tired_morning]
+  text: |-
+    > Tell me any story.
+    < In the morning Shanta Dubose ate an apple for breakfast and ran for a long time, so she got tired.
+    > For what reason did Shanta get tired?
+    < Because Shanta ran for a long time.
+    > Is Shanta tired?
+    < Yes.
 - type: tired_sleep
   split: train
   layer: 2
+  tags: [scene:tired_sleep]
   text: |-
     In the evening Pearlie Rooney ran for a long time. That is why she got tired. She then went to bed. She slept for a long time. The next morning she woke up and was no longer tired.
     > Pearlie got tired. why
@@ -2069,6 +2265,7 @@
 - type: took_one_of_two
   split: valid
   layer: 3
+  tags: [scene:took_one_of_two]
   text: |-
     Cordia Minter left a book and a cup at home. She soon went out and thought that the cup was still at home. Andreas took the book and went away.
     > Where is the book?
@@ -2082,6 +2279,7 @@
 - type: toys_in_all
   split: train
   layer: 3
+  tags: [scene:toys_in_all]
   text: |-
     Sophia had one ball and four dolls. She found four more dolls.
     > tell me how many dolls Sophia has now
@@ -2091,6 +2289,7 @@
 - type: trade
   split: train
   layer: 5
+  tags: [book:red, scene:trade]
   text: |-
     Terrence had a red book. Kaila had some food. She was kind. Terrence was kind. Kaila asked him for the book that she really wanted to read. That is why he gave the book to Kaila. Now Kaila had it and felt happy. Terrence said to her, “Please give me the food.” Because of this, she gave the food to Terrence. He felt very happy. It was a fair trade.
     > Do you know where the book is?
@@ -2104,6 +2303,7 @@
 - type: traits_apart
   split: train
   layer: 2
+  tags: [book:big, book:small, scene:traits_apart]
   text: |-
     There was a small book under the bed. There was a big book on a box.
     > do you know where the small book is
@@ -2126,12 +2326,14 @@
 - type: translate
   split: valid
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
     > Translate “Why was Mercedes very surprised?” into German.
     < Kannst du mir sagen, warum Mercedes sehr überrascht war?
 - type: truth_after_lie
   split: train
   layer: 3
+  tags: [scene:truth_after_lie]
   text: |-
     > Virgil Bloomquist did not see the egg. Why? Read the story and answer.
     Virgil wanted an egg. Ryan Nault had it. Virgil was nearby. Because Ryan hid the egg, Virgil did not see it and did not know where it was. Ryan lied to him, “The egg is on the shelf.” Even though Virgil looked for the egg on the shelf, he did not find the egg and was surprised. He felt sad. This time Ryan was honest and told him where the egg really was. Virgil blamed Ryan for the lie.
@@ -2145,6 +2347,7 @@
 - type: two_gifts
   split: train
   layer: 2
+  tags: [scene:two_gifts]
   text: |-
     Sade Elam and Shanta
     Sade had ten phones. She gave five phones to Shanta. Then Sade gave one phone to Mrs. Hodge.
@@ -2159,19 +2362,21 @@
 - type: two_gifts_then_eat
   split: train
   layer: 3
+  tags: [scene:two_gifts_then_eat]
   text: |-
-    Antwan had ten candies. He gave five candies to Chet. Antwan then gave three candies to Jeffrey. Now Antwan had two candies. Then he ate one candy. Now he had one candy.
-    > So who gave five candies to Chet?
-    < Antwan.
-    > How many candies does Antwan have?
+    > how many candies does Arthur Drake have? read the story and answer
+    Arthur had five candies. He gave two candies to Mr. McAllister. Then Arthur gave one candy to Eden. Next, he ate one candy.
     < One candy.
-    > No, I meant Chet.
-    < Five candies.
-    > Who has more candies, Antwan or Chet?
-    < Chet.
+    > so who gave two candies to Mr. McAllister
+    < Arthur.
+    > how many candies does Mr. McAllister havve
+    < Two candies.
+    > who has more candies, Arthur or Mr. McAllister
+    < Mr. McAllister.
 - type: two_into_one
   split: train
   layer: 2
+  tags: [scene:two_into_one]
   text: |-
     There was a cup near Ms. Augustin. There was a phone near her. In the morning she took the phone. She put the phone under the bed. In the evening she took the cup. She put the cup under the bed.
     > Where is the cup?
@@ -2193,6 +2398,7 @@
 - type: vegetables_in_all
   split: train
   layer: 4
+  tags: [scene:vegetables_in_all]
   text: |-
     At the beginning:
     | Who | What |
@@ -2207,6 +2413,7 @@
 - type: visit_grandparent
   split: train
   layer: 4
+  tags: [scene:visit_grandparent]
   text: |-
     Grandma had a carrot. Mavis went to her. Grandma gave the carrot to Mavis. Mavis was happy. She thanked Grandma.
     > Where is the carrot now? Please answer in French.
@@ -2226,6 +2433,7 @@
 - type: wake_child
   split: train
   layer: 5
+  tags: [scene:wake_child]
   text: |-
     In the morning Mom woke Brooke up. Brooke washed her face. Next, she got dressed and ate breakfast.
     > Retell the story in one sentence.
@@ -2235,6 +2443,7 @@
 - type: walk_dog
   split: train
   layer: 2
+  tags: [scene:walk_dog]
   text: |-
     > The dog barked. What happened after that? Read the text and answer the question.
     Nicolasa had a dog. It wanted to go for a walk, and so it barked. Nicolasa took the dog for a walk. It was happy.
@@ -2244,6 +2453,7 @@
 - type: wash_before_eating
   split: train
   layer: 3
+  tags: [scene:wash_before_eating]
   text: |-
     Brady was hungry. He had an egg.
     1. Brady said, “I'm so hungry I could eat a horse!” It was an exaggeration: he was just very hungry.
@@ -2254,6 +2464,7 @@
 - type: wash_rule
   split: train
   layer: 4
+  tags: [scene:wash_rule]
   text: |-
     > who told Erick to wash his hands before eating? read the text and answer the question
     Erick was hungry and had a cucumber. Dad said to him, “You must wash your hands before you eat.” That is why Erick washed his hands and ate the cucumber. Now he was not hungry.
@@ -2263,15 +2474,15 @@
 - type: whole_day
   split: train
   layer: 5
+  tags: [scene:whole_day]
   text: |-
     In the morning Elvis Myer woke up and got dressed. Next, he ate an egg for breakfast. In the evening he ate dinner and washed his face. He then went to bed.
     > At what time of day did Elvis wake up?
     < In the morning.
-    > At what time of day did Elvis eat dinner?
-    < In the evening.
 - type: winter_hat
   split: train
   layer: 5
+  tags: [scene:winter_hat]
   text: |-
     It was winter. It was cold outside. Charlie wanted to go for a walk. He had a jacket. Grandma said to him, “It is cold outside, so dress warmly.” Because of this, he put the jacket on and went for a walk.
     > The jacket, where is it now? Answer in Polish.
@@ -2283,6 +2494,7 @@
 - type: witness
   split: train
   layer: 1
+  tags: [scene:witness]
   text: |-
     > Tell me any story.
     < Mrs. Guillen really wanted to read a book. Gertrude Dave had it. Oliver Ince was nearby. Because Dave hid the book, Mrs. Guillen did not see it and did not know where it was. Mr. Ince told Mrs. Guillen where the book was.
@@ -2295,6 +2507,7 @@
 - type: words
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     > Where shall we meet after the concert? [“time”, “a place”, “a kind”, “a part”] Pick the best match.
     < A place.

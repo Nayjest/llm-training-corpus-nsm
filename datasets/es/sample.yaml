@@ -1,18 +1,20 @@
 - type: about
-  split: valid
+  split: train
   layer: 0
   text: |-
-    > por qué la cebra tiene rayas
-    < Eso no lo sé.
+    > ¿Por qué el limón es ácido?
+    < Yo no lo sé.
 - type: access
   split: train
   layer: 0
+  tags: [access:practice]
   text: |-
     > 6 ríos.
     < El Dniéper, el Vístula, el Tíber, el Tajo, el Támesis y el Danubio.
 - type: all_in_the_box
   split: probe
   layer: 2
+  tags: [key:black, key:yellow, scene:all_in_the_box]
   text: |-
     En una cesta había diez llaves y todas eran amarillas. En una caja había cinco llaves y todas eran negras. Ventura cogió una llave de la caja.
     > ¿Cuántas llaves hay en la caja?
@@ -24,6 +26,7 @@
 - type: application
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     A. ¿Dónde quedamos después del concierto?
     B. ¿Cuánto falta para el próximo ferry?
@@ -39,6 +42,7 @@
 - type: ask_by_kind
   split: train
   layer: 4
+  tags: [scene:ask_by_kind]
   text: |-
     Soledad Arraz tenía una manzana y una muñeca.
     1. Mauricio le pidió la fruta.
@@ -54,6 +58,7 @@
 - type: ask_first
   split: train
   layer: 4
+  tags: [scene:ask_first]
   text: |-
     > Me pregunto cómo se siente Isaías Ulibarrena. Lee el cuento y responde.
     Don Isaías tenía muchas ganas de tener un teléfono. Juvencio lo tenía. Don Isaías se lo quitó a Juvencio sin pedir permiso. Juvencio se enfadó mucho con don Isaías. El maestro le dijo a don Isaías: «No se pueden coger las cosas de los demás sin pedir permiso». Así que don Isaías le devolvió el teléfono a Juvencio. Don Isaías luego se lo pidió a Juvencio. Por eso Juvencio se lo dio a don Isaías. Don Isaías se alegró mucho.
@@ -67,6 +72,7 @@
 - type: ask_out
   split: train
   layer: 4
+  tags: [scene:ask_out]
   text: |-
     A Lilibeth le gustaba mucho Rafael Conejeros. Lilibeth le preguntó: «¿Vienes conmigo al cine?». Don Rafael dijo: «¡Sí, con mucho gusto!». Por esa razón Lilibeth fue al cine con él y se alegró mucho.
     > Me pregunto por qué Lilibeth fue al cine con don Rafael.
@@ -80,6 +86,7 @@
 - type: ask_warm
   split: train
   layer: 3
+  tags: [scene:ask_warm]
   text: |-
     Casandra Águila y la chaqueta
     Casandra tenía frío. Noema tenía una chaqueta. Noema también tenía frío. Casandra le dijo: «Dame la chaqueta, por favor». Aun así, Noema no se la dio a Casandra. Casandra se puso triste.
@@ -94,6 +101,7 @@
 - type: asked_twice
   split: train
   layer: 1
+  tags: [scene:asked_twice]
   text: |-
     Rosina tenía muchas ganas de leer un libro. Tulio Palomares lo tenía. Tulio también quería el libro. Rosina le dijo: «Dame el libro, por favor». Aun así, Tulio no se lo dio a Rosina. Rosina se puso triste. Tulio después pensó mucho rato. Una vez más Rosina le pidió el libro. Así que Tulio se lo dio a Rosina. Rosina ahora lo tenía. Rosina se alegró mucho.
     > ¿Dónde está el libro?
@@ -104,9 +112,20 @@
     < Porque Tulio le dio el libro a Rosina.
     > Tulio pensó mucho rato. ¿Qué pasó después?
     < Rosina le pidió el libro a Tulio.
+- type: ball_breaks_glass
+  split: train
+  layer: 3
+  tags: [scene:ball_breaks_glass]
+  text: |-
+    Leo lanzó una pelota. La pelota golpeó un tarro. Por esa razón el tarro se rompió. Mamá le dijo a Leo: «El vidrio se rompe fácilmente».
+    > Słoik się rozbił. Dlaczego?
+    < Bo piłka trafiła w słoik.
+    > Czy wiadomo, kto rzucił piłkę?
+    < Leo.
 - type: birthday
   split: train
   layer: 6
+  tags: [scene:birthday]
   text: |-
     Como era el cumpleaños de Jacobina, Leoncio Arzanegui le regaló una flor. Jacobina estaba contenta y le dio las gracias a Leoncio. Luego Alonso vino a ver a Jacobina. Alonso le regaló una muñeca a Jacobina. Jacobina le dio las gracias a Alonso.
     > Recuérdame dónde está la flor.
@@ -120,6 +139,7 @@
 - type: box_moved
   split: train
   layer: 3
+  tags: [scene:box_moved]
   text: |-
     There was a box on the shelf. Ermelinda had some bread. She put the bread in the box and went away. Dario moved the box onto the table. As soon as Ermelinda came back, she thought that the box was still on the shelf. Though Ermelinda looked for the box on the shelf, she did not find the box and was very surprised. She felt very sad.
     > Recuérdame dónde está el pan.
@@ -135,6 +155,7 @@
 - type: broken_glass
   split: train
   layer: 3
+  tags: [scene:broken_glass]
   text: |-
     Francisca Zubiarrain Landaeta rompió una botella sin querer. Mamá preguntó: «¿Quién rompió la botella?». Francisca tuvo miedo de que mamá se enfadara con ella. Así que Francisca mintió y dijo que la botella se había caído sola. Mamá le creyó. Entonces Francisca sintió vergüenza, por lo que le confesó a mamá que había roto la botella. Mamá elogió por decir la verdad. Francisca suspiró aliviada. Francisca ya no sentía vergüenza.
     > me pregunto por qué Francisca mintió y dijo que la botella se había caído sola
@@ -148,6 +169,7 @@
 - type: buy_thing
   split: train
   layer: 7
+  tags: [scene:buy_thing]
   text: |-
     > Escribe una historia corta sobre un lápiz.
     < Betsabé Orovio fue a la tienda y tenía cuatro euros. Quería comprar un lápiz. Le preguntó a la vendedora cuánto costaba el lápiz. La vendedora le dijo que el lápiz costaba un euro. Como Betsabé le pagó un euro a la vendedora, la vendedora le vendió el lápiz a Betsabé. Betsabé le dio las gracias.
@@ -180,6 +202,7 @@
 - type: choose_job
   split: train
   layer: 5
+  tags: [scene:choose_job]
   text: |-
     Yanira Urbiola buscaba trabajo y le ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa. Sabía que en el centro pagaban más, pero quería estar más cerca de su hija pequeña. Por esa razón doña Yanira eligió el trabajo cerca de casa. Ahora iba al trabajo a pie y cada día recogía a su hija de la guardería.
     > recuérdame por qué doña Yanira eligió el trabajo cerca de casa
@@ -195,6 +218,7 @@
 - type: cold_morning
   split: train
   layer: 5
+  tags: [scene:cold_morning]
   text: |-
     > Escribe una historia corta sobre una chaqueta.
     < Hortensia Morano tenía una chaqueta. Por la mañana se despertó. Como Hortensia tenía frío, se puso la chaqueta. Ahora ya no tenía frío. Entonces desayunó.
@@ -205,6 +229,7 @@
 - type: cold_walk
   split: train
   layer: 5
+  tags: [scene:cold_walk]
   text: |-
     > me pregunto dónde está el gorro. lee el cuento y responde
     Era invierno. Fuera hacía frío. Anacleto tenía un gorro y quería salir a pasear. Ya que Anacleto salió a la calle sin el gorro, tenía frío y volvió a casa. Se puso el gorro y ahora ya no tenía frío. Después salió a pasear.
@@ -216,6 +241,7 @@
 - type: come_and_ask
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Janett estaba lejos. Ercilia tenía un libro y era buena. Janett se acercó a ella y le pidió el libro. Por esa razón Ercilia se lo dio a Janett. Janett ahora lo tenía y se alegró.
     > ¿Tienes idea de dónde está el libro?
@@ -231,12 +257,13 @@
 - type: compare
   split: train
   layer: 2
+  tags: [scene:compare]
   text: |-
     Brígida tenía una muñeca. César tenía una muñeca.
     > ¿Quién tiene más muñecas, Brígida o César?
     < Tienen la misma cantidad.
 - type: conversation
-  split: valid
+  split: train
   layer: 2
   text: |-
     > Hoy es sábado. ¿Qué día será dentro de catorce días?
@@ -245,11 +272,12 @@
     < Jueves.
     > Hoy es sábado. ¿Qué día será dentro de diecinueve días?
     < Jueves.
-    > Explica el significado de la palabra «sucesivo».
-    < Uno después de otro, en una secuencia.
+    > Explica el significado de la palabra «dormido».
+    < Alguien está así cuando duerme.
 - type: cook_soup
   split: train
   layer: 4
+  tags: [scene:cook_soup]
   text: |-
     > Cuéntame una historia sobre una sopa.
     < Como Tita Sanjosé tenía hambre, el cocinero preparó una sopa. El cocinero se la dio a Tita. Tita se alegró mucho y comió la sopa. Le dio las gracias al cocinero.
@@ -264,6 +292,7 @@
 - type: day_off
   split: train
   layer: 4
+  tags: [scene:day_off]
   text: |-
     El sábado Yamín Ricardo estaba libre: no tenía que ir a trabajar y nadie le decía qué hacer.
     1. Yamín podía ir al parque o al cine. Prefería el parque al cine.
@@ -279,6 +308,7 @@
 - type: deal_broken
   split: train
   layer: 2
+  tags: [scene:deal_broken]
   text: |-
     > Escribe una historia corta sobre un teléfono.
     < Vladimir tenía un teléfono. Yessica Sorrondegui tenía algo de comida y no era buena. Le dijo a Vladimir: «Si me das el teléfono, yo te doy la comida». Vladimir estuvo de acuerdo, así que le dio el teléfono a Sorrondegui. Sorrondegui se alegró mucho, pero no le dio la comida a Vladimir. Vladimir se enfadó con ella.
@@ -293,6 +323,7 @@
 - type: deal_done
   split: train
   layer: 2
+  tags: [scene:deal_done]
   text: |-
     Al principio:
     | Quién | Qué |
@@ -311,6 +342,7 @@
 - type: deal_refused
   split: train
   layer: 2
+  tags: [scene:deal_refused]
   text: |-
     Samanta tenía algo de comida. Nina tenía una taza y no era buena. Samanta le dijo: «Si me das la taza, yo te doy la comida». Pero Nina dijo que no. Samanta se decepcionó.
     > Чашка зараз де?
@@ -324,6 +356,7 @@
 - type: did_not_hear
   split: train
   layer: 1
+  tags: [scene:did_not_hear]
   text: |-
     Bonifacia tenía un libro. Isabel Oyola Garayo no sabía dónde estaba el libro. Isabel estaba lejos. Bonifacia le dijo a Léster Oarbeascoa dónde estaba el libro. Isabel no oyó lo que dijo Bonifacia y se acercó a Oarbeascoa. Le preguntó a Oarbeascoa: «¿Dónde está el libro?». Oarbeascoa le dijo a Isabel dónde estaba el libro.
     > Recuérdame dónde está el libro.
@@ -335,6 +368,7 @@
 - type: doctor_duty
   split: train
   layer: 6
+  tags: [scene:doctor_duty]
   text: |-
     Kate Batlle trabajaba de médica. Por la tarde pensaba ir al cumpleaños de Germana Sesumaga, pero la llamaron del hospital: un paciente se había puesto muy grave. Kate deseaba mucho ir a la fiesta, por lo que fue a celebrarlo de todos modos. Sin embargo, toda la noche estuvo pensando en el paciente y no pudo divertirse. Al final Kate se marchó de la fiesta y fue al hospital.
     > por qué motivo Kate fue a celebrarlo de todos modos
@@ -344,6 +378,7 @@
 - type: dream_far
   split: train
   layer: 4
+  tags: [scene:dream_far]
   text: |-
     Yasmina soñaba con enseñar a los niños cuando fuera mayor. Le preguntó al abuelo qué había que hacer para enseñar a los niños. El abuelo le dijo: «Hay que estudiar mucho tiempo, muchos años». Por eso Yasmina empezó a leer libros todos los días.
     > me pregunto por qué Yasmina empezó a leer libros todos los días
@@ -357,6 +392,7 @@
 - type: eat_and_drink
   split: train
   layer: 3
+  tags: [scene:eat_and_drink]
   text: |-
     Lídice tenía un caramelo. Tenía hambre y sed. Comió el caramelo. Ahora Lídice ya no tenía hambre.
     > ¿Es verdad que Lídice ya no tiene sed?
@@ -364,6 +400,7 @@
 - type: eat_some
   split: train
   layer: 3
+  tags: [scene:eat_some]
   text: |-
     Katie Lumbreras tenía cinco huevos. Se comió dos huevos. Ahora tenía tres huevos.
     > ¿Cuántos huevos tiene Lumbreras? Recuérdamelo.
@@ -371,6 +408,7 @@
 - type: eat_then_give
   split: train
   layer: 3
+  tags: [scene:eat_then_give]
   text: |-
     Emerson tenía ocho caramelos. Se comió dos caramelos. Después le dio cinco caramelos a Astrid.
     > То хто з'їв дві цукерки?
@@ -411,6 +449,7 @@
 - type: evening
   split: train
   layer: 4
+  tags: [scene:evening]
   text: |-
     1. Por la noche Nicoll cenó una pera.
     2. Nicoll se cepilló los dientes.
@@ -431,17 +470,20 @@
 - type: fair_pay
   split: train
   layer: 4
+  tags: [scene:fair_pay]
   text: |-
-    Edilio ayudó a la vecina a recoger manzanas junto con Ángeles Vita. Por la tarde la vecina le dio a Edilio el dinero del trabajo para que lo compartiera con Ángeles. Ángeles había recogido más manzanas que Edilio. Por esa razón Edilio le dio la parte más grande a Ángeles y le dijo: «Te la mereces».
-    > ¿Tienes idea de por qué Edilio le dio la parte más grande a Ángeles?
-    < Porque Ángeles había recogido más manzanas que Edilio.
-    > ¿Quién le dio a Edilio el dinero del trabajo?
-    < La vecina.
-    > ¿Dirías que Edilio se dejó llevar por la codicia y se quedó con la parte más grande?
+    Yolanda Barneto y Clodomiro
+    Barneto ayudó al vecino a recoger manzanas junto con Clodomiro. Por la tarde el vecino le dio a Barneto el dinero del trabajo para que lo compartiera con Clodomiro. Clodomiro había recogido más manzanas que Barneto. Por eso Barneto le dio la parte más grande a Clodomiro y le dijo: «Te la mereces».
+    > Recuérdame por qué Barneto le dio la parte más grande a Clodomiro.
+    < Porque Clodomiro había recogido más manzanas que Barneto.
+    > ¿Quién le dio a Barneto el dinero del trabajo?
+    < El vecino.
+    > ¿Es verdad que Barneto se dejó llevar por la codicia y se quedó con la parte más grande?
     < No.
 - type: false_belief
   split: train
   layer: 3
+  tags: [scene:false_belief]
   text: |-
     —¡Rebeca, busqué la taza en casa, pero no la encontré!
     —Alejandro, la cogí.
@@ -452,6 +494,7 @@
 - type: false_belief_resolved
   split: train
   layer: 3
+  tags: [scene:false_belief_resolved]
   text: |-
     Basílides Gallano tenía algo de pan que Sandro quería tener. Lo dejó en casa y salió. Sandro cogió el pan. Cuando Basílides volvió, pensó que el pan todavía estaba en casa y lo buscó allí, pero no lo encontró. Se sorprendió mucho y se puso triste. Sandro le dijo dónde estaba el pan.
     > Recuérdame por qué Basílides se sorprendió mucho.
@@ -465,6 +508,7 @@
 - type: family_formed
   split: train
   layer: 7
+  tags: [scene:family_formed]
   text: |-
     Geraldo Zamarbide quería a Briana Bañales, y Briana a él. Poco después se casaron y se convirtieron en marido y mujer. Un año después Briana se quedó embarazada.
     > ¿Quién se casó con Briana?
@@ -474,6 +518,7 @@
 - type: fear
   split: train
   layer: 1
+  tags: [scene:fear]
   text: |-
     Marta Alvarenga estaba sola y pensó: «Algo malo puede pasar». Así que tenía miedo. Doña Cinthia era amiga de Marta y le dijo: «Aquí no puede pasar nada malo». Marta ahora ya no tenía miedo y estaba contenta.
     > Explícame por qué Marta tenía miedo.
@@ -483,6 +528,7 @@
 - type: feed_cat
   split: train
   layer: 2
+  tags: [scene:feed_cat]
   text: |-
     Laura Villamar Garitaonaindia tenía un gato. El gato tenía hambre, así que maulló. Laura le dio un pescado al gato. El gato lo comió.
     > recuérdamme por qué el gato maulló
@@ -490,6 +536,7 @@
 - type: feed_dog
   split: train
   layer: 2
+  tags: [scene:feed_dog]
   text: |-
     Zenobia była daleko. Miała psa. Pies był głodny.
     > ¿Es realmente cierto que el perro tiene hambre?
@@ -497,6 +544,7 @@
 - type: fetch
   split: train
   layer: 2
+  tags: [scene:fetch]
   text: |-
     Cerca de Javier había algo de comida. Javier tenía hambre y cogió la comida. Ahora la tenía.
     > Where is the food at the moment?
@@ -519,6 +567,7 @@
 - type: float_sink
   split: train
   layer: 4
+  tags: [scene:float_sink]
   text: |-
     Carlina Lersundi estaba junto al río y recogió una piedra. La piedra era pesada. Carlina la tiró al agua. La piedra se hundió. Después Carlina recogió un palito. El palito era ligero. Carlina lo tiró al agua. El palito se quedó flotando en el agua. La abuela le dijo a Carlina: «La piedra se hunde y la madera flota».
     > Por cierto, ¿quién recogió la piedra?
@@ -545,6 +594,7 @@
 - type: found_more
   split: train
   layer: 2
+  tags: [scene:found_more]
   text: |-
     Ladislao Abrisqueta
     Abrisqueta tenía tres muñecas. Encontró cuatro muñecas más.
@@ -553,6 +603,7 @@
 - type: found_then_give
   split: train
   layer: 2
+  tags: [scene:found_then_give]
   text: |-
     Anacleto tenía ocho muñecas. Encontró una muñeca más. Después le dio una muñeca a Gumercindo Rivero.
     > Por cierto, ¿quién encontró una muñeca más?
@@ -566,16 +617,21 @@
 - type: found_wallet
   split: train
   layer: 3
+  tags: [scene:found_wallet]
   text: |-
-    Claudio Montegui y Horacio Cortaberria
-    En el autobús Claudio encontró una cartera con dinero y una tarjeta con el nombre de Horacio. Se quedó con el dinero, pero al día siguiente vio a Horacio buscando su cartera por todas partes. Claudio le devolvió la cartera con el dinero y pidió perdón, ya que sintió mucha vergüenza.
-    > explícame por qué Claudio le devolvió la cartera con el dinero a Horacio y pidió perdón
-    < Porque Claudio sintió mucha vergüenza.
-    > Claudio se quedó con el dinero
+    En el autobús Lucila encontró una cartera con dinero y una tarjeta con el nombre de Lilián Guala. Se quedó con el dinero, pero al día siguiente vio a doña Lilián buscando su cartera por todas partes. Ya que Lucila sintió mucha vergüenza, le devolvió la cartera con el dinero a doña Lilián y pidió perdón.
+    > Recuérdame por qué Lucila le devolvió la cartera con el dinero a doña Lilián y pidió perdón.
+    < Porque Lucila sintió mucha vergüenza.
+    > ¿Dirías que Lucila se quedó con el dinero?
     < Sí.
+    > Lucila se quedó con el dinero. ¿Qué pasó después?
+    < Al día siguiente Lucila vio a doña Lilián buscando su cartera por todas partes.
+    > ¿Qué pasó después?
+    < Lucila le devolvió la cartera con el dinero a doña Lilián y pidió perdón.
 - type: friend_persuades
   split: train
   layer: 1
+  tags: [scene:friend_persuades]
   text: |-
     El libro
     Virginia Hormeño era amiga de Huberto. Huberto tenía un libro que Idelfonso quería tener. También quería el libro. Idelfonso le dijo a Huberto: «Dame el libro, por favor». Sin embargo, Huberto no se lo dio a Idelfonso. Idelfonso se puso triste. Virginia le dijo a Huberto: «Dale el libro a Idelfonso». Por eso Huberto se lo dio a Idelfonso. Idelfonso se alegró.
@@ -590,6 +646,7 @@
 - type: friend_stole
   split: train
   layer: 7
+  tags: [scene:friend_stole]
   text: |-
     Moira worked in a shop together with Elvia. One evening, Moira saw her take money from the register. The next day, the boss said that some money was missing from the register. Moira did not know what to do. She knew that stealing was wrong and that the boss might suspect someone else, but Elvia was her friend, and Moira did not want to harm her. That is why Moira first said to Elvia, “Put the money back, or I will tell everything.” Elvia put the money back in the register, apologized and kept working at the shop.
     > ¿Por qué Moira primero habló con Elvia?
@@ -603,6 +660,7 @@
 - type: fruits_in_all
   split: valid
   layer: 4
+  tags: [scene:fruits_in_all]
   text: |-
     > Escribe una historia corta.
     < Ainhoa tenía una ciruela y cuatro peras. Le dio tres peras a Nicodemus.
@@ -644,6 +702,7 @@
 - type: get_it
   split: valid
   layer: 1
+  tags: [scene:get_it]
   text: |-
     > ¿Quién se acercó a Olaya Urionabarrenechea? Lee el texto y contesta a la pregunta.
     Olaya tenía un libro y era buena. Don Ramón quería el libro. Don Ramón estaba lejos. Se acercó a Olaya y le dijo: «Dame el libro, por favor». Así que Olaya se lo dio a don Ramón. Don Ramón estaba contento.
@@ -657,6 +716,7 @@
 - type: gift_more
   split: train
   layer: 2
+  tags: [scene:gift_more]
   text: |-
     Ilda tenía cuatro teléfonos. Orfelia Agesta tenía ocho teléfonos. Ilda le dio dos teléfonos más.
     > Entonces, ¿quién le dio dos teléfonos más a Orfelia?
@@ -670,6 +730,7 @@
 - type: give_back_some
   split: train
   layer: 3
+  tags: [scene:give_back_some]
   text: |-
     Donatila Paguaga Ulloque tenía diez pelotas.
     1. Donatila le dio siete pelotas a Zenaida.
@@ -685,6 +746,7 @@
 - type: give_drink
   split: train
   layer: 3
+  tags: [scene:give_drink]
   text: |-
     Alcides Ramundo tenía un vaso de agua. Íngrid estaba lejos y tenía sed. Se acercó a Alcides y le pidió el vaso de agua. Así que Alcides se lo dio a Íngrid. Íngrid se alegró y bebió el vaso de agua.
     > Resume el cuento en una frase.
@@ -700,6 +762,7 @@
 - type: give_eat
   split: train
   layer: 2
+  tags: [scene:give_eat]
   text: |-
     Edgardo Borrás tenía hambre. Ramón Armentia tenía algo de comida. Borrás le dijo: «Dame la comida, por favor». Por eso Ramón se la dio a Borrás. Borrás se alegró mucho y comió la comida.
     > Dime por qué Ramón le dio la comida a Borrás.
@@ -713,6 +776,7 @@
 - type: give_grandparent
   split: train
   layer: 2
+  tags: [scene:give_grandparent]
   text: |-
     Jonás tenía un libro que mamá quería tener.
     1. Jonás se lo dio a mamá. Mamá ahora lo tenía y estaba contenta.
@@ -724,6 +788,7 @@
 - type: give_then_eat
   split: train
   layer: 3
+  tags: [scene:give_then_eat]
   text: |-
     Noema Iturriondobeitia tenía cuatro caramelos. Le dio dos caramelos a Avelino Beza. Entonces se comió un caramelo. Doña Noema ahora tenía un caramelo.
     > Recuérdame quién le dio dos caramelos a don Avelino.
@@ -737,6 +802,7 @@
 - type: give_then_hide
   split: train
   layer: 5
+  tags: [scene:give_then_hide]
   text: |-
     —¡Benoni, busqué el paraguas un buen rato!
     —Hipólito, lo escondí.
@@ -750,6 +816,7 @@
 - type: give_up_learning
   split: train
   layer: 2
+  tags: [scene:give_up_learning]
   text: |-
     > Cuéntame alguna historia.
     < Filemón Muñozguren no sabía tocar la guitarra. Quería aprender a tocar la guitarra. Practicó mucho tiempo, pero todavía no sabía tocar la guitarra y se cansó. Quiso rendirse y dejó de practicar, por eso nunca aprendió a tocar la guitarra.
@@ -760,6 +827,7 @@
 - type: glass_breaks
   split: train
   layer: 3
+  tags: [scene:glass_breaks]
   text: |-
     Alcides Araquistain Anibarro y mamá
     Alcides llevaba un tarro. Pero el tarro se le resbaló de las manos. Como el tarro se cayó al suelo, se rompió. Mamá le dijo a Alcides: «El vidrio se rompe fácilmente».
@@ -770,6 +838,7 @@
 - type: good_name
   split: train
   layer: 3
+  tags: [scene:good_name]
   text: |-
     Un día Yerko Legarreta le pidió al vecino una escalera. Todos los vecinos sabían que don Yerko muchas veces no devolvía lo que le prestaban. Por esa razón el vecino le dijo que no. Don Yerko comprendió que los vecinos no confiaban en él.
     > Me pregunto por qué el vecino le dijo que no a don Yerko.
@@ -781,6 +850,7 @@
 - type: grandparent_died
   split: train
   layer: 4
+  tags: [scene:grandparent_died]
   text: |-
     La abuela era muy mayor. Matilde la quería mucho y estaba muy triste, porque la abuela murió. Mamá le dijo a Matilde: «Siempre nos acordaremos de la abuela».
     > ¿Por qué motivo Matilde estaba muy triste?
@@ -801,6 +871,7 @@
 - type: guest
   split: train
   layer: 4
+  tags: [scene:guest]
   text: |-
     > Cuéntame una historia.
     < La abuela tenía una manzana y llamó a la puerta de Gina Ortubay. Por esa razón Gina abrió la puerta. Después la abuela se sentó en la silla y le dio la manzana a Gina. Gina estaba contenta y le dio las gracias a la abuela.
@@ -817,6 +888,7 @@
 - type: heard_lie
   split: train
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
     Magda tenía muchas ganas de tener algo de comida. Yessica la tenía. Alfonso quería la comida. Magda estaba cerca. Ya que Yessica escondió la comida, Alfonso no la vio. Alfonso no sabía dónde estaba la comida. Yessica le mintió a Alfonso: «La comida está sobre la cama». Magda también lo oyó. Alfonso buscó la comida sobre la cama. Sin embargo, Alfonso no encontró la comida y se sorprendió mucho. Se puso triste. Magda tampoco encontró la comida, aunque la buscó sobre la cama. ¿Dónde estaría la comida? Magda se sorprendió y se puso muy triste.
     > Explícame por qué Alfonso se sorprendió mucho.
@@ -836,6 +908,7 @@
 - type: help_neighbour
   split: train
   layer: 3
+  tags: [scene:help_neighbour]
   text: |-
     El vecino y Dayan Echapare
     El vecino llevaba a casa una bolsa pesada. Doña Dayan vio que el vecino no podía con la bolsa. Así que doña Dayan le llevó la bolsa a casa. El vecino le dio las gracias. El vecino quería darle un tarro de mermelada a doña Dayan. Sin embargo, doña Dayan no lo aceptó: había ayudado por bondad, no por una recompensa. Así que el vecino se quedó con el tarro de mermelada.
@@ -848,6 +921,7 @@
 - type: hidden_before
   split: train
   layer: 1
+  tags: [scene:hidden_before]
   text: |-
     Yanet Galarreta tenía un libro.
     1. Doña Yanet lo escondió. Así que Marilén no lo vio. Marilén no sabía dónde estaba el libro que tanto quería leer.
@@ -862,6 +936,7 @@
 - type: hide_find
   split: train
   layer: 1
+  tags: [scene:hide_find]
   text: |-
     Débora tenía un libro. Melisa Asurabarrena Villablanca estaba lejos. Ya que Débora escondió el libro, Melisa no lo vio. Melisa no sabía dónde estaba el libro que tanto quería leer. Se acercó a Débora y buscó el libro un buen rato. Al final lo encontró. Suspiró aliviada.
     > Resume el cuento en una frase.
@@ -877,6 +952,7 @@
 - type: high_thing
   split: train
   layer: 2
+  tags: [scene:high_thing]
   text: |-
     El teléfono
     Justina Ipiñazar Garayalde estaba cerca. En lo alto había un teléfono. Aunque Sergio Argañaraz tenía muchas ganas de tener el teléfono, no lo pudo alcanzar. Se puso muy triste y le dijo a Justina: «Dame el teléfono, por favor». Justina lo podía alcanzar. Justina lo cogió. Así que se lo dio a Sergio. Ahora Sergio lo tenía. Sergio se alegró.
@@ -893,6 +969,7 @@
 - type: high_thing_alone
   split: train
   layer: 2
+  tags: [scene:high_thing_alone]
   text: |-
     En lo alto había un teléfono. Fátima tenía muchas ganas de tener el teléfono, pero no lo pudo alcanzar. Estaba triste.
     > ¿Tienes idea de por qué Fátima no pudo alcanzar el teléfono? Responde en ucraniano.
@@ -915,6 +992,7 @@
 - type: hungry_dog_barks
   split: train
   layer: 2
+  tags: [scene:hungry_dog_barks]
   text: |-
     Izan Echepetelecu estaba lejos y tenía un perro. El perro tenía hambre, por lo que ladró.
     > Me pregunto por qué el perro ladró.
@@ -924,6 +1002,7 @@
 - type: hungry_morning
   split: train
   layer: 3
+  tags: [scene:hungry_morning]
   text: |-
     > Aitor Campandegui Arbilla comió el caramelo. qué pasó después? lee el texto y contesta a la pregunta
     Aitor tenía un caramelo y un vaso de agua. Por la mañana se despertó. Tenía hambre, por eso comió el caramelo. Después Aitor bebió el vaso de agua.
@@ -933,6 +1012,7 @@
 - type: icicle_melts
   split: train
   layer: 4
+  tags: [scene:icicle_melts]
   text: |-
     > cuéntame una histooria
     < Fuera hacía frío. Ivania trajo una bola de nieve de la calle. En casa hacía calor, por lo que la bola de nieve se derritió y se convirtió en agua. La abuela le dijo a Ivania: «El hielo y la nieve se derriten cuando hace calor».
@@ -954,6 +1034,7 @@
 - type: jealous_trust
   split: train
   layer: 4
+  tags: [scene:jealous_trust]
   text: |-
     > Cuéntame alguna historia.
     < Nazareno Vigueras vivía con Enriqueta. Un día la vio hablar y reírse mucho rato con Aleixandre Golubev. Se puso celoso y le preguntó a Enriqueta: «¿Con quién hablabas?». Enriqueta dijo: «Es Aleixandre, trabajamos juntos. Puedes confiar en mí». Por eso Nazareno le creyó a Enriqueta y dejó de estar celoso. Se alegró.
@@ -968,6 +1049,7 @@
 - type: kept_promise
   split: valid
   layer: 3
+  tags: [scene:kept_promise]
   text: |-
     Don Heberto le prometió a Azahara ayudar con la mudanza el sábado.
     1. El sábado Cosme lo invitó al fútbol. Don Heberto estaba deseando ir.
@@ -986,6 +1068,7 @@
 - type: kettle_boils
   split: valid
   layer: 4
+  tags: [scene:kettle_boils]
   text: |-
     Mamá y la olla
     Mamá puso la olla al fuego. Por esa razón el agua de la olla hirvió. Salió vapor de la olla. Mamá le dijo a Pánfilo: «¡Cuidado, la olla está caliente!». Pánfilo se apartó del fuego.
@@ -1004,6 +1087,7 @@
 - type: learn_alone
   split: train
   layer: 2
+  tags: [scene:learn_alone]
   text: |-
     > Por cierto, ¿quién practicó mucho tiempo? Lee el texto y contesta a la pregunta.
     Josefa no sabía hablar francés. Tenía muchas ganas de aprender a hablar francés. Practicó mucho tiempo, pero todavía no sabía hablar francés. Josefa luego se cansó. Quiso rendirse. Idelfonso le dijo: «¡No te rindas! Lo vas a conseguir». Por esa razón Josefa siguió practicando y al final aprendió a hablar francés. Se alegró.
@@ -1015,6 +1099,7 @@
 - type: learn_at_home
   split: train
   layer: 3
+  tags: [scene:learn_at_home]
   text: |-
     > Escribe una historia corta.
     < Ya que Celestina no sabía cocinar, mamá le enseñaba a Celestina a cocinar. Aun así, Celestina todavía no sabía cocinar y le dio las gracias a mamá.
@@ -1027,6 +1112,7 @@
 - type: learn_skill
   split: train
   layer: 2
+  tags: [scene:learn_skill]
   text: |-
     Agapita Ibacache no sabía escribir. Por eso el maestro le enseñaba a Agapita a escribir. Pero Agapita todavía no sabía escribir y le dio las gracias al maestro.
     > tienes idea de por qué el maestro le enseñaba a Agapita a escribir
@@ -1040,6 +1126,7 @@
 - type: learn_where
   split: train
   layer: 1
+  tags: [scene:learn_where]
   text: |-
     Zenón Ramila tenía un libro. Yamil Alcibar no sabía dónde estaba el libro. Zenón le dijo dónde estaba el libro.
     > ¿Dónde está el libro en este momento?
@@ -1051,6 +1138,7 @@
 - type: left_in_the_morning
   split: train
   layer: 3
+  tags: [scene:left_in_the_morning]
   text: |-
     Mabel tenía un lápiz.
     1. Mabel lo puso en una maleta.
@@ -1069,6 +1157,7 @@
 - type: lend_for_a_day
   split: train
   layer: 3
+  tags: [scene:lend_for_a_day]
   text: |-
     Orfelia Ysas tenía una flor. Por la mañana Silvia le dijo: «Dame la flor, por favor». Así que Orfelia se la dio a Silvia. Ahora Silvia la tenía y se alegró mucho. Por la noche Orfelia le pidió a Silvia que le devolviera la flor. Por esa razón Silvia se la devolvió a Orfelia. Orfelia se alegró.
     > me pregunto dónde está la flor
@@ -1082,6 +1171,7 @@
 - type: let_cat_out
   split: train
   layer: 1
+  tags: [scene:let_cat_out]
   text: |-
     Margarita Maturana estaba lejos y tenía un gato. Ya que el gato quería salir, maulló.
     > recuérdame por qué el gato maulló
@@ -1100,6 +1190,7 @@
 - type: lying
   split: train
   layer: 2
+  tags: [scene:lying]
   text: |-
     —Baudilio, busqué la taza sobre la silla. ¡Pero no encontré la taza!
     —Alfonso, escondí la taza.
@@ -1110,6 +1201,7 @@
 - type: made_to_work
   split: train
   layer: 5
+  tags: [scene:made_to_work]
   text: |-
     Sofía pensaba ir a ver a sus padres el sábado. El viernes el jefe le dijo: «El sábado tienes que venir a trabajar». Sofía no quería trabajar el sábado. Sofía ya les había prometido a sus padres que iría. Así que le dijo al jefe: «No, el sábado no voy a venir». El jefe se enfadó con ella. El sábado Sofía fue a ver a sus padres.
     > Dime por qué Sofía le dijo al jefe: «No, el sábado no voy a venir». Contesta en polaco, por favor.
@@ -1121,6 +1213,7 @@
 - type: may_after_dinner
   split: train
   layer: 4
+  tags: [scene:may_after_dinner]
   text: |-
     > Escribe una historia corta sobre un caramelo.
     < El abuelo tenía un caramelo. Gloria Benjumea le preguntó si podía comer el caramelo. El abuelo dijo: «Sí, pero primero cena». Así que Gloria cenó. Luego el abuelo le dio el caramelo a Gloria. Gloria se alegró.
@@ -1137,6 +1230,7 @@
 - type: may_kiss
   split: valid
   layer: 4
+  tags: [scene:may_kiss]
   text: |-
     Plácido Berberena y Lorena
     Berberena estaba en una cita con Lorena. Tenía muchas ganas de besar a Lorena y le preguntó: «¿Puedo darte un beso?». Lorena sonrió y dijo: «Sí». Así que Berberena la besó. Lorena se alegró.
@@ -1166,9 +1260,22 @@
     < El libro.
     > ¿El libro es más pesado que la cama?
     < No.
+- type: melts_in_sun
+  split: train
+  layer: 4
+  tags: [scene:melts_in_sun]
+  text: |-
+    Berta Uhalte tenía una bola de nieve. La bola de nieve se derritió y se convirtió en agua, porque hacía sol. Papá le dijo a Berta: «El hielo y la nieve se derriten cuando hace calor».
+    > Me pregunto por qué la bola de nieve se derritió y se convirtió en agua.
+    < Porque hacía sol.
+    > ¿Quién le dijo a Berta que el hielo y la nieve se derriten cuando hace calor?
+    < Papá.
+    > La bola de nieve se derritió y se convirtió en agua. ¿Qué pasó después?
+    < Papá le dijo a Berta: «El hielo y la nieve se derriten cuando hace calor».
 - type: messenger
   split: train
   layer: 1
+  tags: [scene:messenger]
   text: |-
     > Abner Urroz le dijo a Agripina dónde estaba el libro. ¿Qué pasó después? Lee el cuento y responde.
     Agripina no sabía dónde estaba un libro. Abner lo tenía. Abner le dijo a Agripina dónde estaba el libro. Agripina le dijo a doña Letizia dónde estaba el libro. Ahora doña Letizia sabía dónde estaba el libro.
@@ -1196,6 +1303,7 @@
 - type: morning
   split: train
   layer: 5
+  tags: [scene:morning]
   text: |-
     Por la mañana Miguel se despertó. Se lavó la cara. Se cepilló los dientes. Entonces Miguel se vistió. Entonces desayunó un huevo.
     > Miguel se vistió. ¿Qué pasó después?
@@ -1203,6 +1311,7 @@
 - type: morning_run
   split: train
   layer: 3
+  tags: [scene:morning_run]
   text: |-
     Aura decidió salir a correr junto al río cada mañana. Al principio le costaba mucho levantarse tan temprano, por eso Aura dejó de correr después de una semana. Correr nunca se convirtió en una costumbre para ella.
     > dime por qué Aura dejó de correr después de una semana
@@ -1212,6 +1321,7 @@
 - type: morning_told_back
   split: train
   layer: 5
+  tags: [scene:morning_told_back]
   text: |-
     Por la mañana Christofer se despertó y se lavó la cara. Desayunó un huevo. Antes de eso se había vestido.
     > Christofer se despertó. ¿Qué pasó después?
@@ -1219,6 +1329,7 @@
 - type: moved_one_of_two
   split: train
   layer: 3
+  tags: [scene:moved_one_of_two]
   text: |-
     > ¿El lápiz está debajo de la mesa? Lee el texto y contesta a la pregunta.
     Natividad puso una taza y un lápiz debajo de la mesa. Poco después salió. Joaquín puso el lápiz en una mochila. Natividad pensó que el lápiz todavía estaba debajo de la mesa.
@@ -1232,6 +1343,7 @@
 - type: moved_resolved
   split: train
   layer: 3
+  tags: [scene:moved_resolved]
   text: |-
     > La llave está en la maleta, ¿verdad? Lee el cuento y responde.
     Martina tenía una llave y la puso en una maleta. Después salió. Amadeo Leveque puso la llave debajo de la mesa. Más tarde Martina volvió y pensó que la llave todavía estaba en la maleta. Buscó la llave en la maleta. Pero no encontró la llave. ¿Dónde estaría la llave? Martina se sorprendió y se puso muy triste. Don Amadeo le dijo dónde estaba la llave.
@@ -1245,6 +1357,7 @@
 - type: moved_while_away
   split: train
   layer: 3
+  tags: [scene:moved_while_away]
   text: |-
     Amandina Urtubi tenía una taza.
     1. Amandina la puso en una caja.
@@ -1263,6 +1376,7 @@
 - type: name_cat
   split: train
   layer: 2
+  tags: [scene:name_cat]
   text: |-
     Enriqueta Guerrico tenía un gato. El gato todavía no tenía nombre. Doña Enriqueta le puso de nombre Copito al gato. Llamó al gato: «¡Copito!». Por esa razón el gato vino corriendo hacia ella. Doña Enriqueta estaba contenta.
     > El gato vino corriendo hacia doña Enriqueta. ¿Por qué?
@@ -1272,6 +1386,7 @@
 - type: name_dog
   split: train
   layer: 2
+  tags: [scene:name_dog]
   text: |-
     Abraham tenía un perro. El perro todavía no tenía nombre. Abraham le puso de nombre Manchas al perro. Llamó al perro: «¡Manchas!». Así que el perro vino corriendo hacia él. Abraham se alegró mucho.
     > Me pregunto por qué el perro vino corriendo hacia Abraham.
@@ -1285,6 +1400,7 @@
 - type: new_year
   split: train
   layer: 6
+  tags: [scene:new_year]
   text: |-
     Era Nochevieja. Romualdo Lorenzana se quedó despierto hasta medianoche, pues estaba deseando recibir el Año Nuevo. A medianoche el abuelo le dijo: «¡Feliz Año Nuevo!». Romualdo respondió: «¡Feliz Año Nuevo, abuelo!». Romualdo luego se acostó.
     > Recuérdame por qué Romualdo se quedó despierto hasta medianoche.
@@ -1304,6 +1420,7 @@
 - type: on_and_under
   split: train
   layer: 2
+  tags: [scene:on_and_under]
   text: |-
     Debajo de la silla había una llave. Sobre la silla había una taza.
     > Recuérdame dónde está la llave.
@@ -1315,6 +1432,7 @@
 - type: overheard
   split: train
   layer: 1
+  tags: [scene:overheard]
   text: |-
     Edelmira Balaga estaba cerca. Melisa tenía un libro. Ailín no sabía dónde estaba el libro. Melisa le dijo a Ailín dónde estaba el libro. Balaga oyó lo que dijo Melisa y ahora sabía dónde estaba el libro.
     > Dime dónde está el libro.
@@ -1326,6 +1444,7 @@
 - type: own_shop
   split: train
   layer: 7
+  tags: [scene:own_shop]
   text: |-
     Sidonia era la dueña de la tienda Girasol y contrató a Blas. Victoriano Aybar quería comprar una ciruela y tenía ocho euros. Por eso fue a Girasol y le compró la ciruela a Blas por un euro. Por la tarde Blas le dio a Sidonia el dinero que los clientes habían pagado ese día.
     > Recuérdame por qué don Victoriano fue a Girasol.
@@ -1341,6 +1460,7 @@
 - type: pack_away
   split: train
   layer: 3
+  tags: [scene:pack_away]
   text: |-
     Baltasar Galíndez tenía un huevo. Debajo de la mesa había una bolsa. Baltasar puso el huevo en la bolsa. Después puso la bolsa debajo de la silla.
     > ¿Dónde está el huevo?
@@ -1352,6 +1472,7 @@
 - type: pass_on
   split: train
   layer: 2
+  tags: [scene:pass_on]
   text: |-
     Gabriela tenía ocho muñecas. Magdalena tenía una muñeca. Gabriela le dio siete muñecas más. Ahora Magdalena tenía ocho muñecas. Después Magdalena le dio cuatro muñecas a Dafne.
     > Przypomnij mi, kto dał Magdalenie jeszcze siedem lalek.
@@ -1365,6 +1486,7 @@
 - type: peer_pressure
   split: train
   layer: 6
+  tags: [scene:peer_pressure]
   text: |-
     Napoleón estaba con sus amigos en un paso de peatones y el semáforo estaba en rojo. Sus amigos cruzaron corriendo en rojo y le gritaron: «¡Date prisa! ¡No viene ningún coche!». Napoleón sabía que cruzar la calle en rojo es peligroso, pero no quería que sus amigos pensaran que tenía miedo. Por esa razón también cruzó corriendo en rojo. Un coche frenó en seco justo delante de él. Napoleón se asustó mucho y se arrepintió de no haber esperado al verde.
     > Dime por qué Napoleón también cruzó corriendo en rojo.
@@ -1385,6 +1507,7 @@
 - type: pick_trait
   split: train
   layer: 1
+  tags: [book:big, book:small, scene:pick_trait]
   text: |-
     Zacarías tenía dos libros, uno grande y otro pequeño. Isidra Zuazaga le dijo: «Dame el libro grande, por favor». Así que Zacarías le dio el libro grande a Isidra. Isidra se alegró mucho.
     > recuérdame quién le dijo a Zacarías: «dame el libro grande, por favor»
@@ -1398,6 +1521,7 @@
 - type: plant_grows
   split: train
   layer: 4
+  tags: [flower:blue, scene:plant_grows]
   text: |-
     Yuri Isla y la semilla
     Yuri tenía una semilla y la plantó en la tierra. La regó, por lo que de la semilla creció una flor azul. Yuri estaba contenta.
@@ -1450,6 +1574,7 @@
 - type: puddle_freezes
   split: train
   layer: 4
+  tags: [scene:puddle_freezes]
   text: |-
     Cerca de casa había un charco. Por la noche hizo mucho frío. Así que el charco se congeló. A la mañana siguiente Nora vio hielo en el charco. El abuelo le dijo: «El agua se convierte en hielo cuando hace frío».
     > ¿Por qué el charco se congeló?
@@ -1459,6 +1584,7 @@
 - type: put_and_take
   split: train
   layer: 3
+  tags: [scene:put_and_take]
   text: |-
     Claudio had an egg that Aurelio wanted. Claudio left it at home and went away. Aurelio took the egg.
     > Me pregunto dónde está el huevo.
@@ -1474,6 +1600,7 @@
 - type: put_on_warm
   split: valid
   layer: 3
+  tags: [scene:put_on_warm]
   text: |-
     Éver Gogorcena tenía frío. Tenía una chaqueta, por eso se la puso. Ahora Éver ya no tenía frío.
     > ¿Dónde está la chaqueta en este momento?
@@ -1483,6 +1610,7 @@
 - type: quarrel_make_up
   split: train
   layer: 2
+  tags: [scene:quarrel_make_up]
   text: |-
     Leonora vivía con Rafael. Por la noche llegó a casa muy tarde y no lo avisó. Rafael se enfadó con ella. Leonora luego se peleó con él. A la mañana siguiente Leonora le dijo: «Perdóname. Tenía que haberte avisado». Aun así, Rafael no la perdonó y todavía estaba enfadado con ella.
     > Rafael rozzłościł się na Leonorę. Dlaczego?
@@ -1496,6 +1624,7 @@
 - type: rain_home
   split: train
   layer: 3
+  tags: [scene:rain_home]
   text: |-
     Estaba lloviendo. Bonifacia tenía una pelota. Quería salir a pasear. Mamá le dijo: «Está lloviendo, no se puede salir». Por esa razón Bonifacia jugó en casa con la pelota.
     > recuérdame dónde está la pelota
@@ -1509,6 +1638,7 @@
 - type: reach_by_chair
   split: train
   layer: 3
+  tags: [scene:reach_by_chair]
   text: |-
     > Cuéntame una historia sobre una taza.
     < En lo alto había una taza. Don Izan quería bajar la taza y no la pudo alcanzar, aunque saltó. Estaba triste. Cuando don Izan trajo una caja, se subió a la caja. Ahora podía alcanzar la taza. Cogió la taza. Don Izan estaba contento.
@@ -1519,6 +1649,7 @@
 - type: refusal
   split: train
   layer: 2
+  tags: [scene:refusal]
   text: |-
     Ofelia miała jedzenie. Ilia był daleko i był głodny. Ofelia też była głodna. Ilia poszedł do niej i powiedział jej: „Daj mi, proszę, jedzenie”. Mimo to Ofelia nie dała mu jedzenia. Ilia się rozczarował.
     > Me pregunto dónde está la comida.
@@ -1532,6 +1663,7 @@
 - type: refusal_drink
   split: train
   layer: 3
+  tags: [scene:refusal_drink]
   text: |-
     Ivania Imitola tenía un vaso de agua. Gamaliel estaba lejos y tenía sed. Ivania también tenía sed. Gamaliel se acercó a ella y le dijo: «Dame el vaso de agua, por favor». Pero Ivania no se lo dio a Gamaliel. Gamaliel se puso triste.
     > ¿Es verdad que Gamaliel ya no tiene sed?
@@ -1545,6 +1677,7 @@
 - type: refused_then_asked_other
   split: train
   layer: 3
+  tags: [scene:refused_then_asked_other]
   text: |-
     Zafiro Velastegui Albarral estaba lejos. Ernesta Manzanal tenía algo de comida. Zafiro tenía hambre. Manzanal también tenía hambre.
     1. Zafiro se acercó a ella.
@@ -1575,6 +1708,7 @@
 - type: repair_thing
   split: train
   layer: 6
+  tags: [scene:repair_thing]
   text: |-
     Jacoba Zumel tenía un teléfono. Roberta trabajaba en el taller Minuto. Un día el teléfono se rompió. Por eso Zumel llevó el teléfono a Minuto. Roberta lo arregló. Zumel le pagó por el arreglo. Roberta le devolvió el teléfono a Zumel.
     > ¿Dónde está el teléfono en este momento?
@@ -1588,6 +1722,7 @@
 - type: return_favour
   split: train
   layer: 4
+  tags: [scene:return_favour]
   text: |-
     El mes pasado Salomón ayudó a Hipólita Berho con la mudanza. El sábado le pidió ayuda para pintar la valla. Hipólita estaba muy cansada después de toda la semana y quería descansar. Así que Hipólita dijo que no y se quedó en casa. Salomón pintó la valla solo hasta la noche. Salomón se sintió dolido: al fin y al cabo, él había ayudado a Hipólita con la mudanza.
     > Hipólita dijo que no y se quedó en casa. ¿Por qué?
@@ -1601,6 +1736,7 @@
 - type: return_thing
   split: train
   layer: 3
+  tags: [scene:return_thing]
   text: |-
     Aurelia hatte eine Blume. Aurelia war freundlich. Josefa sagte zu ihr: „Gib mir bitte die Blume.“ Daher gab Aurelia Josefa die Blume. Josefa freute sich sehr. Später sagte Aurelia zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Josefa Aurelia die Blume zurück. Aurelia war froh.
     > Me pregunto dónde está la flor.
@@ -1614,6 +1750,7 @@
 - type: reyes
   split: train
   layer: 7
+  tags: [scene:reyes]
   text: |-
     Era la noche de Reyes. Por la noche Adriel dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró un lápiz junto a sus zapatos. El lápiz era un regalo de los Reyes Magos. Adriel se alegró.
     > Dime dónde está el lápiz.
@@ -1627,6 +1764,7 @@
 - type: ride_to_grandparent
   split: train
   layer: 4
+  tags: [scene:ride_to_grandparent]
   text: |-
     Wladimiro y la zanahoria
     Wladimiro estaba lejos. El abuelo tenía una zanahoria. El conductor llevó a Wladimiro a casa del abuelo. Wladimiro le dio las gracias al conductor. El abuelo le dio la zanahoria a Wladimiro. Wladimiro se alegró.
@@ -1643,6 +1781,7 @@
 - type: rivalry
   split: train
   layer: 1
+  tags: [scene:rivalry]
   text: |-
     Camilo Carrico tenía muchas ganas de tener un libro. Angélica lo tenía. Victorino también quería el libro. Carrico le pidió el libro a Angélica. Por eso Angélica se lo dio a Carrico. Carrico estaba contento. Luego Victorino le dijo a Carrico: «Dame el libro, por favor». Aun así, Carrico no se lo dio a Victorino. Victorino se decepcionó.
     > Cuenta brevemente qué pasó.
@@ -1658,6 +1797,7 @@
 - type: room
   split: train
   layer: 3
+  tags: [scene:room]
   text: |-
     Debajo de la cama había una bolsa. En la bolsa había una llave. Debajo de la mesa había un lápiz.
     > Recuérdame dónde está la llave.
@@ -1680,6 +1820,7 @@
 - type: see_doctor
   split: train
   layer: 4
+  tags: [scene:see_doctor]
   text: |-
     Ya que Gaetano Narvaiza se puso enfermo, papá llevó a Gaetano a la doctora. La doctora le miró la boca a Gaetano. La doctora le dio una pastilla a Gaetano. Gaetano se la tomó. Gaetano pronto se curó.
     > Dime por qué papá llevó a Gaetano a la doctora.
@@ -1813,6 +1954,7 @@
 - type: share
   split: train
   layer: 1
+  tags: [scene:share]
   text: |-
     Teófilo y Augusto
     Teófilo tenía dos libros. Le dio un libro a Augusto. Ahora tenía un libro.
@@ -1827,6 +1969,7 @@
 - type: share_by_kind
   split: train
   layer: 4
+  tags: [scene:share_by_kind]
   text: |-
     Dolores Cimorra tenía una ciruela y un pepino. Antonia Oca le pidió la verdura. Por eso Dolores le dio la verdura a Oca. Oca se alegró mucho. Celia Arcaya le dijo a Dolores: «Dame la fruta, por favor». Por esa razón Dolores le dio la fruta a Celia. Celia ahora tenía la fruta. Celia se alegró.
     > ¿Dónde se encuentra la ciruela?
@@ -1840,6 +1983,7 @@
 - type: share_half
   split: train
   layer: 1
+  tags: [scene:share_half]
   text: |-
     Fabián Lubiano y Godofredo
     Lubiano tenía dos libros. Le dio la mitad de sus libros a Godofredo.
@@ -1854,6 +1998,7 @@
 - type: share_then_eat
   split: train
   layer: 3
+  tags: [scene:share_then_eat]
   text: |-
     > ¿Quién tiene más caramelos, Ulises o Magalí Urgoiti Aspiazu? Lee el texto y contesta a la pregunta.
     Ulises tenía siete caramelos. Le dio cinco caramelos a Magalí. Magalí luego se comió un caramelo.
@@ -1867,6 +2012,7 @@
 - type: siblings_share
   split: train
   layer: 5
+  tags: [scene:siblings_share]
   text: |-
     Celestina y Marión Larrinaga
     Celestina es la hermana de Marión. El abuelo le dio ocho manzanas a Marión. Marión le dio la mitad de sus manzanas a Celestina.
@@ -1883,6 +2029,7 @@
 - type: sort_by_kind
   split: train
   layer: 4
+  tags: [scene:sort_by_kind]
   text: |-
     Waldemar Fica tenía una pelota y una ciruela. Puso la fruta sobre la cama. Después puso el juguete en una cesta.
     > ¿Dónde está la pelota?
@@ -1896,6 +2043,7 @@
 - type: sort_colors
   split: train
   layer: 2
+  tags: [key:black, key:yellow, scene:sort_colors]
   text: |-
     Fructuoso Fabra
     Fructuoso tenía dos llaves, una amarilla y otra negra. Puso la llave amarilla en una bolsa. Entonces puso la llave negra debajo de la cama.
@@ -1924,9 +2072,36 @@
     < Escribir la carta, meter la carta en el sobre, escribir la dirección en el sobre y pegar un sello en el sobre.
     > ¿Se puede primero meter la carta en el sobre y después escribir la carta?
     < No.
+- type: structured
+  split: train
+  layer: 6
+  tags: [from:md_headings, kind:extreme, kind:filter, kind:lookup, schema:shelves, structured:read]
+  text: |-
+    Datos:
+    ```
+    ## 1
+    - Libros: 4
+    - Tazas: 3
+    ## 2
+    - Libros: 10
+    - Tazas: 2
+    ## 3
+    - Libros: 16
+    - Tazas: 7
+    ## 4
+    - Libros: 8
+    - Tazas: 10
+    ```
+    > ¿Qué hay en la columna «Libros» para «1»?
+    < 4.
+    > ¿Qué estante tiene más libros?
+    < El estante 3: 16.
+    > ¿Qué filas tienen un número mayor que 7 en la columna «Tazas»?
+    < 4.
 - type: summer_drink
   split: valid
   layer: 4
+  tags: [scene:summer_drink]
   text: |-
     Era verano. Hacía sol. Fuera hacía mucho calor. Mamá tenía un vaso de leche. Petronila Rodríguez jugó fuera un buen rato. Por eso Petronila tenía sed y le dijo a mamá: «¡Tengo tanta sed que me bebería un río entero!». Era una exageración: solo tenía mucha sed. Mamá luego le dio el vaso de leche a Petronila. Ahora Petronila lo tenía y estaba contenta. Bebió el vaso de leche. Ahora ya no tenía sed.
     > Resume el cuento en una frase.
@@ -1940,6 +2115,7 @@
 - type: swap_colors
   split: probe
   layer: 2
+  tags: [cup:red, cup:yellow, scene:swap_colors]
   text: |-
     Al principio:
     | Quién | Qué |
@@ -1958,6 +2134,7 @@
 - type: swim_sign
   split: train
   layer: 4
+  tags: [scene:swim_sign]
   text: |-
     Hacía mucho calor y Brenda Santurtun fue al río.
     1. Junto al agua Santurtun vio un cartel: «Prohibido bañarse». Se moría de ganas de bañarse.
@@ -1977,6 +2154,7 @@
 - type: take_and_hide
   split: train
   layer: 2
+  tags: [scene:take_and_hide]
   text: |-
     Yeray y el teléfono
     Yeray quería un teléfono. Cerca de Demetria había el teléfono. Demetria lo cogió. Ya que Demetria lo escondió, Yeray no lo vio y no sabía dónde estaba el teléfono. Lo buscó y buscó. Por fin lo encontró y ahora sabía dónde estaba el teléfono. Suspiró aliviado.
@@ -1991,6 +2169,7 @@
 - type: talk
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Indira Chaves le dio un libro a Rut Vera. Así que Rut estaba contenta.
     > ¿Cómo se siente Rut?
@@ -2002,6 +2181,7 @@
 - type: tidy_rule
   split: valid
   layer: 3
+  tags: [scene:tidy_rule]
   text: |-
     Bienvenido tenía una pelota y una muñeca. Mamá le dijo: «Hay que recoger los juguetes». Por eso Bienvenido puso la pelota en una caja. Después Bienvenido puso la muñeca en la caja.
     > ¿Dónde está la pelota?
@@ -2015,6 +2195,7 @@
 - type: tidy_up
   split: train
   layer: 3
+  tags: [scene:tidy_up]
   text: |-
     Cerca de Aurora Mendezona había algo de comida. Debajo de la silla había una caja. Aurora cogió la comida. Después puso la comida en la caja. Después puso la caja sobre el estante.
     > ¿Dónde está la comida?
@@ -2024,6 +2205,7 @@
 - type: tidy_up_told_back
   split: train
   layer: 3
+  tags: [scene:tidy_up_told_back]
   text: |-
     Lorenzo y el libro
     Cerca de Lorenzo había un libro. Debajo de la mesa había una caja. Lorenzo cogió el libro y puso la caja sobre el estante. Antes de eso había puesto el libro en la caja.
@@ -2038,15 +2220,28 @@
 - type: tired_evening
   split: train
   layer: 4
+  tags: [scene:tired_evening]
   text: |-
     Wieczorem Max zjadł jabłko na kolację i długo biegał, i dlatego się zmęczył.
     > Recuérdame por qué Max se cansó.
     < Porque Max corrió un buen rato.
     > ¿Se puede decir que Max no está cansado?
     < No.
+- type: tired_morning
+  split: train
+  layer: 5
+  tags: [scene:tired_morning]
+  text: |-
+    > Cuéntame alguna historia.
+    < Por la mañana Celia Montoro desayunó una manzana y corrió un buen rato, así que se cansó.
+    > Explícame por qué Celia se cansó.
+    < Porque Celia corrió un buen rato.
+    > ¿Celia está cansada?
+    < Sí.
 - type: tired_sleep
   split: train
   layer: 2
+  tags: [scene:tired_sleep]
   text: |-
     Por la noche Begonia Marcilla corrió un buen rato. Así que se cansó. Después se acostó. Begonia durmió mucho. A la mañana siguiente se despertó y ahora no estaba cansada.
     > me pregunto por qué Begonia se cansó
@@ -2058,6 +2253,7 @@
 - type: took_one_of_two
   split: train
   layer: 3
+  tags: [scene:took_one_of_two]
   text: |-
     Carina Fabregat dejó un libro y una taza en casa. Pronto salió. Pensó que la taza todavía estaba en casa. Julián cogió el libro y se fue.
     > ¿Dónde está el libro?
@@ -2071,6 +2267,7 @@
 - type: toys_in_all
   split: train
   layer: 3
+  tags: [scene:toys_in_all]
   text: |-
     Georgina tenía una pelota y cuatro muñecas. Encontró cuatro muñecas más.
     > cuántas muñecas tiene Georgina
@@ -2080,6 +2277,7 @@
 - type: trade
   split: train
   layer: 5
+  tags: [book:red, scene:trade]
   text: |-
     Aleixandre tenía un libro rojo. Patricia tenía algo de comida. Patricia era buena. Aleixandre era bueno. Patricia le pidió el libro. Así que Aleixandre se lo dio a Patricia. Ahora Patricia lo tenía y se alegró mucho. Aleixandre le dijo: «Dame la comida, por favor». Por esa razón Patricia se la dio a Aleixandre. Aleixandre se alegró. Fue un intercambio justo.
     > ¿Tienes idea de dónde está el libro?
@@ -2093,6 +2291,7 @@
 - type: traits_apart
   split: train
   layer: 2
+  tags: [book:big, book:small, scene:traits_apart]
   text: |-
     Debajo de la cama había un libro pequeño. Sobre una caja había un libro grande.
     > tienes idea de dónde está el libro pequeño
@@ -2121,6 +2320,7 @@
 - type: truth_after_lie
   split: train
   layer: 3
+  tags: [scene:truth_after_lie]
   text: |-
     > Me pregunto por qué Dámaso Ilarregui Gois no vio el huevo. Lee el cuento y responde.
     Dámaso quería un huevo. Nehemías Oteíza lo tenía. Dámaso estaba cerca. Como Nehemías escondió el huevo, Dámaso no lo vio. Dámaso no sabía dónde estaba el huevo. Nehemías le mintió: «El huevo está sobre el estante». A pesar de que Dámaso buscó el huevo sobre el estante, no encontró el huevo y se sorprendió. Se puso triste. Esta vez Nehemías fue honesto y le dijo dónde estaba de verdad el huevo. Dámaso culpó a Nehemías de la mentira.
@@ -2134,6 +2334,7 @@
 - type: two_gifts
   split: train
   layer: 2
+  tags: [scene:two_gifts]
   text: |-
     Lorna Bernues y Pabla
     Lorna tenía diez teléfonos. Le dio cinco teléfonos a Pabla. Entonces le dio un teléfono a doña Eduvina.
@@ -2148,19 +2349,21 @@
 - type: two_gifts_then_eat
   split: train
   layer: 3
+  tags: [scene:two_gifts_then_eat]
   text: |-
-    Zacarías tenía diez caramelos. Le dio cinco caramelos a Ciro. Después le dio tres caramelos a Alonso. Ahora Zacarías tenía dos caramelos. Luego se comió un caramelo. Ahora tenía un caramelo.
-    > ¿Quién le dio cinco caramelos a Ciro?
-    < Zacarías.
-    > ¿Cuántos caramelos tiene Zacarías, por cierto?
+    > cuántos caramelos tiene Rosauro Ezquer Patrón? lee el cuento y responde
+    Rosauro tenía cinco caramelos. Le dio dos caramelos a Néstor. Entonces le dio un caramelo a Nina Urgoiti Arrizubieta. Rosauro luego se comió un caramelo.
     < Un caramelo.
-    > No, te pregunté por Ciro.
-    < Cinco caramelos.
-    > ¿Quién tiene más caramelos, Zacarías o Ciro?
-    < Ciro.
+    > dime quién le dio dos caramelos a Néstor
+    < Rosauro.
+    > cuántos caramelos tene Néstor
+    < Dos caramelos.
+    > quién tiene más caramelos, Rosauro o Néstor
+    < Néstor.
 - type: two_into_one
   split: train
   layer: 2
+  tags: [scene:two_into_one]
   text: |-
     Cerca de doña Keren había una taza. Cerca de doña Keren había un teléfono. Por la mañana doña Keren lo cogió y lo puso debajo de la cama. Por la noche cogió la taza. Puso la taza debajo de la cama.
     > ¿Dónde está la taza?
@@ -2182,6 +2385,7 @@
 - type: vegetables_in_all
   split: train
   layer: 4
+  tags: [scene:vegetables_in_all]
   text: |-
     Al principio:
     | Quién | Qué |
@@ -2196,6 +2400,7 @@
 - type: visit_grandparent
   split: train
   layer: 4
+  tags: [scene:visit_grandparent]
   text: |-
     La abuela tenía una zanahoria. Clelia se acercó a ella. La abuela le dio la zanahoria a Clelia. Clelia se alegró. Clelia le dio las gracias a la abuela.
     > ¿Dónde está la zanahoria en este momento? Contesta en francés, por favor.
@@ -2215,6 +2420,7 @@
 - type: wake_child
   split: train
   layer: 5
+  tags: [scene:wake_child]
   text: |-
     Por la mañana mamá despertó a Diego. Diego se lavó la cara y se vistió. Luego desayunó.
     > ¿Tienes idea de quién despertó a Diego?
@@ -2222,6 +2428,7 @@
 - type: walk_dog
   split: train
   layer: 2
+  tags: [scene:walk_dog]
   text: |-
     > El perro ladró. ¿Qué pasó después? Lee el texto y contesta a la pregunta.
     Cristeta tenía un perro. El perro quería salir a pasear, de modo que ladró. Cristeta sacó a pasear al perro. El perro se alegró.
@@ -2231,6 +2438,7 @@
 - type: wash_before_eating
   split: valid
   layer: 3
+  tags: [scene:wash_before_eating]
   text: |-
     Gaudencio tenía hambre. Tenía un huevo.
     1. Gaudencio dijo: «¡Tengo tanta hambre que me comería un caballo!». Era una exageración: solo tenía mucha hambre.
@@ -2241,6 +2449,7 @@
 - type: wash_rule
   split: train
   layer: 4
+  tags: [scene:wash_rule]
   text: |-
     > quién le dijo a Amílcar que antes de comer hay que lavarse las manos? lee el texto y contesta a la pregunta
     Amílcar tenía hambre. Tenía un pepino. Papá le dijo: «Antes de comer hay que lavarse las manos». Así que Amílcar se lavó las manos y comió el pepino. Ahora ya no tenía hambre.
@@ -2250,15 +2459,15 @@
 - type: whole_day
   split: train
   layer: 5
+  tags: [scene:whole_day]
   text: |-
     Por la mañana Hermenegildo Gago se despertó y se vistió. Entonces desayunó un huevo. Por la noche cenó y se lavó la cara. Entonces se acostó.
     > ¿En qué momento del día se despertó Hermenegildo?
     < Por la mañana.
-    > ¿En qué momento del día cenó Hermenegildo?
-    < Por la noche.
 - type: winter_hat
   split: train
   layer: 5
+  tags: [scene:winter_hat]
   text: |-
     Era invierno. Fuera hacía frío. Christián quería salir a pasear. Tenía una chaqueta. La abuela le dijo: «Fuera hace frío, abrígate bien». Por esa razón Christián se puso la chaqueta y salió a pasear.
     > Entonces, ¿dónde está la chaqueta? Responde en polaco.
@@ -2270,6 +2479,7 @@
 - type: witness
   split: train
   layer: 1
+  tags: [scene:witness]
   text: |-
     > Cuéntame alguna historia.
     < Doña Emilia tenía muchas ganas de leer un libro. Helia Indaberea lo tenía. Eladio estaba cerca. Como Helia escondió el libro, doña Emilia no lo vio. Doña Emilia no sabía dónde estaba el libro. Eladio le dijo a doña Emilia dónde estaba el libro.
@@ -2282,6 +2492,7 @@
 - type: words
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     > Una alfarera moldea un cuenco de barro. [«fabricar», «mostrar», «encontrar», «dar»] Elige la opción más adecuada.
     < Fabricar.

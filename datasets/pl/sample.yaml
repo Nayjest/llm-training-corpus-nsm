@@ -1,18 +1,20 @@
 - type: about
-  split: probe
+  split: train
   layer: 0
   text: |-
-    > dlaczego zebra ma paski
-    < Ja tego nie wiem.
+    > Dlaczego cytryna jest kwaśna?
+    < Nie wiem tego.
 - type: access
   split: train
   layer: 0
+  tags: [access:practice]
   text: |-
     > Podaj kilka języków.
     < Ukraiński, hiszpański i angielski.
 - type: all_in_the_box
   split: probe
   layer: 2
+  tags: [key:black, key:yellow, scene:all_in_the_box]
   text: |-
     W koszyku było dziesięć kluczy i wszystkie były żółte. W pudełku było pięć kluczy i wszystkie były czarne. Asteria wzięła jeden klucz z pudełka.
     > Ile kluczy jest w pudełku?
@@ -24,6 +26,7 @@
 - type: application
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     A. Gdzie się spotkamy po koncercie?
     B. Ile jeszcze trzeba czekać na prom?
@@ -39,6 +42,7 @@
 - type: ask_by_kind
   split: train
   layer: 4
+  tags: [scene:ask_by_kind]
   text: |-
     Hipolita Wieruszewska miała jabłko i lalkę.
     1. Gerhard poprosił ją o owoc.
@@ -54,6 +58,7 @@
 - type: ask_first
   split: train
   layer: 4
+  tags: [scene:ask_first]
   text: |-
     > Przypomnij mi, jak się czuje Niccolo Nocek. Przeczytaj opowiadanie i odpowiedz.
     Pan Nocek bardzo chciał telefon. Kasper go miał. Pan Nocek bez pytania zabrał Kasprowi telefon. Kasper bardzo się rozzłościł na niego. Nauczyciel powiedział panu Nockowi: „Nie wolno brać cudzych rzeczy bez pytania”. Z tego powodu pan Nocek oddał Kasprowi telefon. Pan Nocek potem poprosił Kaspra o telefon. Dlatego Kasper dał panu Nockowi telefon. Pan Nocek bardzo się ucieszył.
@@ -67,6 +72,7 @@
 - type: ask_out
   split: train
   layer: 4
+  tags: [scene:ask_out]
   text: |-
     Julicie bardzo podobał się Izrael Aniśko. Julita zapytała go: „Pójdziesz ze mną do kina?” Pan Aniśko powiedział: „Tak, chętnie!” Z tego powodu Julita poszła z nim do kina. Julita się ucieszyła.
     > Czy wiadomo, dlaczego Julita poszła z panem Aniśką do kina?
@@ -80,6 +86,7 @@
 - type: ask_warm
   split: train
   layer: 3
+  tags: [scene:ask_warm]
   text: |-
     Elka Płatek i kurtka
     Elce było zimno. Lucyna miała kurtkę. Lucynie też było zimno. Chociaż Elka poprosiła ją o kurtkę, Lucyna nie dała jej kurtki. Elka się zasmuciła.
@@ -94,6 +101,7 @@
 - type: asked_twice
   split: train
   layer: 1
+  tags: [scene:asked_twice]
   text: |-
     Melania bardzo chciała przeczytać książkę. January Flaga ją miał. January też ją chciał. Melania powiedziała mu: „Daj mi, proszę, książkę”. Mimo to January nie dał jej książki. Melania się zasmuciła. January później długo myślał. Jeszcze raz Melania poprosiła go o książkę. Dlatego January dał jej książkę. Teraz Melania ją miała. Melania bardzo się ucieszyła.
     > Gdzie jest książka?
@@ -104,9 +112,20 @@
     < Bo January dał Melanii książkę.
     > January długo myślał. Co było potem?
     < Melania poprosiła Januarego o książkę.
+- type: ball_breaks_glass
+  split: valid
+  layer: 3
+  tags: [scene:ball_breaks_glass]
+  text: |-
+    Kacper rzucił piłkę. Piłka trafiła w słoik. Dlatego słoik się rozbił. Mama powiedziała Kacprowi: „Szkło łatwo się tłucze”.
+    > Pourquoi est-ce que le bocal s'est cassé ?
+    < Parce que le ballon a touché le bocal.
+    > Tu peux me dire qui a lancé un ballon ?
+    < Kacper.
 - type: birthday
   split: train
   layer: 6
+  tags: [scene:birthday]
   text: |-
     Ponieważ Judyta miała urodziny, Flawiusz Stadler podarował jej kwiat. Judyta była zadowolona i podziękowała Flawiuszowi. Potem Tertulian przyszedł do niej w odwiedziny i podarował jej lalkę. Judyta podziękowała Tertulianowi.
     > Przypomnij mi, gdzie jest kwiat.
@@ -120,6 +139,7 @@
 - type: box_moved
   split: train
   layer: 3
+  tags: [scene:box_moved]
   text: |-
     There was a box on the shelf. Filomena had some bread. She put the bread in the box and went away. Edgar moved the box onto the table. As soon as Filomena came back, she thought that the box was still on the shelf. Though Filomena looked for the box on the shelf, she did not find the box and was very surprised. She felt very sad.
     > Przypomnij mi, gdzie jest chleb.
@@ -135,6 +155,7 @@
 - type: broken_glass
   split: train
   layer: 3
+  tags: [scene:broken_glass]
   text: |-
     Gracjana Paszko niechcący stłukła butelkę. Mama zapytała: „Kto stłukł butelkę?” Gracjana się przestraszyła, że mama będzie się na nią gniewać. Z tego powodu Gracjana skłamała, że butelka sama spadła. Mama jej uwierzyła. Później Gracjanie zrobiło się wstyd. Dlatego Gracjana przyznała się mamie, że to ona stłukła butelkę. Mama powiedziała: „Dobrze, że powiedziałaś prawdę”. Gracjana się ucieszyła. Nie było jej już wstyd.
     > czy wiadomo, dlaczego Gracjana skłamała, że butelka sama spadła
@@ -148,6 +169,7 @@
 - type: buy_thing
   split: train
   layer: 7
+  tags: [scene:buy_thing]
   text: |-
     Maria Dryja przyszła do sklepu i chciała kupić jajko. Miała dziewięć złotych i zapytała sprzedawczynię, ile kosztuje jajko. Sprzedawczyni powiedziała jej, że jajko kosztuje pięć złotych. Maria zapłaciła sprzedawczyni pięć złotych. Z tego powodu sprzedawczyni sprzedała jej jajko. Maria podziękowała sprzedawczyni.
     > opowiedz krótko, co się stało
@@ -179,6 +201,7 @@
 - type: choose_job
   split: train
   layer: 5
+  tags: [scene:choose_job]
   text: |-
     Dobiesława Chłopek szukała pracy i zaproponowano jej dwie: jedną w centrum miasta, a drugą blisko domu. Wiedziała, że w centrum płacą więcej, jednak chciała być bliżej małej córeczki, dlatego wybrała pracę blisko domu. Teraz pani Chłopek chodziła do pracy pieszo i codziennie odbierała córeczkę z przedszkola.
     > przypomnij mi, dlaczego pani Chłopek wybrała pracę blisko domu
@@ -194,6 +217,7 @@
 - type: cold_morning
   split: train
   layer: 5
+  tags: [scene:cold_morning]
   text: |-
     > Napisz krótką historię o kurtce.
     < Florentyna Jaszcz miała kurtkę. Rano się obudziła. Ponieważ było jej zimno, Florentyna założyła kurtkę. Teraz było jej ciepło. Florentyna potem zjadła śniadanie.
@@ -204,6 +228,7 @@
 - type: cold_walk
   split: train
   layer: 5
+  tags: [scene:cold_walk]
   text: |-
     > czy wiadomo, gdzie jest czapka? przeczytaj opowiadanie i odpowiedz
     Była zima. Na dworze było zimno. Ernest miał czapkę i chciał iść na spacer. Ponieważ Ernest wyszedł na dwór bez czapki, mu było zimno. Ernest potem wrócił do domu i założył czapkę. Teraz było mu ciepło. Ernest potem poszedł na spacer.
@@ -215,6 +240,7 @@
 - type: come_and_ask
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Rufina była daleko. Benita miała książkę i była dobra. Rufina poszła do niej i poprosiła ją o książkę. Dlatego Benita dała Rufinie książkę. Rufina teraz ją miała i się ucieszyła.
     > Ciekawe, gdzie jest książka?
@@ -230,6 +256,7 @@
 - type: compare
   split: train
   layer: 2
+  tags: [scene:compare]
   text: |-
     Gloria miała jedną lalkę. Florentyn miał jedną lalkę.
     > Kto ma więcej lalek: Gloria czy Florentyn?
@@ -244,11 +271,12 @@
     < Czwartek.
     > Dziś jest sobota. Jaki dzień będzie za dziewiętnaście dni?
     < Czwartek.
-    > Co oznacza słowo „mądrość”?
-    < Jak bardzo ktoś jest mądry.
+    > Wyjaśnij znaczenie słowa „obniżać się”.
+    < W jakimś czasie jest jakaś ilość czegoś. Po jakimś czasie jest tego mniej niż wcześniej.
 - type: cook_soup
   split: train
   layer: 4
+  tags: [scene:cook_soup]
   text: |-
     > Opowiedz mi historię o zupie.
     < Ponieważ Leonia Borówka była głodna, kucharz ugotował zupę. Kucharz dał Leoni zupę. Leonia bardzo się ucieszyła i zjadła zupę. Podziękowała kucharzowi.
@@ -263,6 +291,7 @@
 - type: day_off
   split: train
   layer: 4
+  tags: [scene:day_off]
   text: |-
     W sobotę Enoch Budner był wolny: nie musiał iść do pracy i nikt mu nie mówił, co ma robić.
     1. Enoch mógł pójść do parku albo do kina. Wolał park od kina.
@@ -278,6 +307,7 @@
 - type: deal_broken
   split: train
   layer: 2
+  tags: [scene:deal_broken]
   text: |-
     > Napisz krótką historię o telefonie.
     < Innocenty miał telefon. Walentyna Szpyra miała jedzenie i nie była dobra. Powiedziała Innocentemu: „Jeśli dasz mi telefon, dam ci jedzenie”. Innocenty się zgodził, więc dał Szpyrze telefon. Szpyra bardzo się ucieszyła, lecz nie dała Innocentemu jedzenia. Innocenty rozzłościł się na nią.
@@ -292,6 +322,7 @@
 - type: deal_done
   split: train
   layer: 2
+  tags: [scene:deal_done]
   text: |-
     Na początku:
     | Kto | Co |
@@ -310,6 +341,7 @@
 - type: deal_refused
   split: train
   layer: 2
+  tags: [scene:deal_refused]
   text: |-
     Milena miała jedzenie. Liza miała kubek i nie była dobra. Milena powiedziała jej: „Jeśli dasz mi kubek, dam ci jedzenie”. Ale Liza odmówiła. Milena się rozczarowała.
     > Чашка зараз де?
@@ -323,6 +355,7 @@
 - type: did_not_hear
   split: train
   layer: 1
+  tags: [scene:did_not_hear]
   text: |-
     Adria miała książkę. Lucia Mularczyk nie wiedziała, gdzie jest książka, i była daleko. Adria powiedziała Leonardowi, gdzie jest książka. Lucia nie słyszała, co powiedziała Adria, i poszła do Leonarda. Zapytała go: „Gdzie jest książka?” Leonardo powiedział Luci, gdzie jest książka.
     > Przypomnij mi, gdzie jest książka.
@@ -334,6 +367,7 @@
 - type: doctor_duty
   split: train
   layer: 6
+  tags: [scene:doctor_duty]
   text: |-
     Leona Świstowska pracowała jako lekarka. Wieczorem zamierzała pójść do Żeni Pamuły na urodziny, lecz zadzwonili do Leony ze szpitala: jednemu pacjentowi bardzo się pogorszyło. Ponieważ Leona bardzo chciała pójść na przyjęcie, i tak poszła świętować, lecz przez cały wieczór myślała o pacjencie i nie mogła się cieszyć. W końcu wyszła z przyjęcia i pojechała do szpitala.
     > czemu Leona i tak poszła świętować
@@ -343,6 +377,7 @@
 - type: dream_far
   split: train
   layer: 4
+  tags: [scene:dream_far]
   text: |-
     Boguchwała marzyła, że kiedy dorośnie, będzie uczyć dzieci. Zapytała dziadka, co trzeba zrobić, żeby uczyć dzieci. Dziadek powiedział jej: „Trzeba się długo uczyć, wiele lat”. Dlatego Boguchwała zaczęła codziennie czytać książki.
     > czy wiadomo, dlaczego Boguchwała zaczęła codziennie czytać książki
@@ -356,6 +391,7 @@
 - type: eat_and_drink
   split: train
   layer: 3
+  tags: [scene:eat_and_drink]
   text: |-
     Żanna miała cukierek. Była głodna i spragniona. Zjadła cukierek. Teraz Żanna nie chciała już jeść.
     > Czy to prawda, że Żanna nie chce już pić?
@@ -363,6 +399,7 @@
 - type: eat_some
   split: train
   layer: 3
+  tags: [scene:eat_some]
   text: |-
     Karolina Smutek miała pięć jajek i zjadła dwa jajka. Teraz miała trzy jajka.
     > Czy wiadomo, ile jajek ma Smutek?
@@ -370,6 +407,7 @@
 - type: eat_then_give
   split: train
   layer: 3
+  tags: [scene:eat_then_give]
   text: |-
     Piotr miał osiem cukierków. Zjadł dwa cukierki. Później dał Beli pięć cukierków.
     > То хто з'їв дві цукерки?
@@ -410,6 +448,7 @@
 - type: evening
   split: train
   layer: 4
+  tags: [scene:evening]
   text: |-
     1. Nimfa wieczorem zjadła gruszkę na kolację.
     2. Nimfa umyła zęby.
@@ -430,17 +469,20 @@
 - type: fair_pay
   split: train
   layer: 4
+  tags: [scene:fair_pay]
   text: |-
-    Lewi pomagał sąsiadce zbierać jabłka razem z Renią Leszczyk. Wieczorem sąsiadka dała mu pieniądze za pracę, żeby podzielił się nimi z Renią. Renia zebrała więcej jabłek niż Lewi. Dlatego Lewi oddał Reni większą część i powiedział jej: „Należy ci się”.
-    > Ciekawe, dlaczego Lewi oddał Reni większą część?
-    < Bo Renia zebrała więcej jabłek niż Lewi.
-    > Kto dał Lewiemu pieniądze za pracę?
-    < Sąsiadka.
-    > Czy Lewi się połakomił i wziął sobie większą część?
+    Basia Bereta i Patryk
+    Bereta pomagała sąsiadowi zbierać jabłka razem z Patrykiem. Wieczorem sąsiad dał jej pieniądze za pracę, żeby podzieliła się nimi z Patrykiem. Patryk zebrał więcej jabłek niż Bereta. Dlatego Bereta oddała Patrykowi większą część i powiedziała mu: „Należy ci się”.
+    > Przypomnij mi, dlaczego Bereta oddała Patrykowi większą część.
+    < Bo Patryk zebrał więcej jabłek niż Bereta.
+    > Kto dał Berecie pieniądze za pracę?
+    < Sąsiad.
+    > Czy Bereta się połakomiła i wzięła sobie większą część?
     < Nie.
 - type: false_belief
   split: train
   layer: 3
+  tags: [scene:false_belief]
   text: |-
     – Włodzisławo, szukałem kubka w domu, ale nie znalazłem!
     – Garcio, wzięłam go.
@@ -451,6 +493,7 @@
 - type: false_belief_resolved
   split: train
   layer: 3
+  tags: [scene:false_belief_resolved]
   text: |-
     Olimpiusz Kierepka miał chleb, który chciał Jurek. Zostawił go w domu i gdzieś poszedł. Jurek wziął chleb. Kiedy Olimpiusz wrócił, myślał, że chleb wciąż jest w domu, i szukał go tam, ale nie znalazł. Bardzo się zdziwił i się zasmucił. Jurek powiedział mu, gdzie jest chleb.
     > Przypomnij mi, dlaczego Olimpiusz bardzo się zdziwił.
@@ -464,6 +507,7 @@
 - type: family_formed
   split: train
   layer: 7
+  tags: [scene:family_formed]
   text: |-
     Narcyz Kuźniak kochał Stefanię Centkowską, a Stefania go kochała. Niedługo potem wzięli ślub i zostali mężem i żoną. Po roku Stefania zaszła w ciążę.
     > Kto wziął ślub ze Stefanią?
@@ -473,6 +517,7 @@
 - type: fear
   split: train
   layer: 1
+  tags: [scene:fear]
   text: |-
     Pulcheria Ciebień była sama i myślała: „Coś złego może się stać”. Z tego powodu się bała. Pani Matela była przyjaciółką Pulcherii i powiedziała jej: „Tutaj nic złego ci się nie stanie”. Pulcheria teraz już się nie bała i była zadowolona.
     > Wyjaśnij, dlaczego Pulcheria się bała.
@@ -482,6 +527,7 @@
 - type: feed_cat
   split: train
   layer: 2
+  tags: [scene:feed_cat]
   text: |-
     Domisława Pastusiak miała kota. Kot był głodny, więc miauczał. Domisława dała mu rybę. Kot zjadł rybę.
     > przypomnij mi, dllaczego kot miauczał
@@ -489,6 +535,7 @@
 - type: feed_dog
   split: train
   layer: 2
+  tags: [scene:feed_dog]
   text: |-
     Irina était loin. Elle avait un chien. Il avait faim.
     > Sprawdź, czy to prawda, że pies jest głodny.
@@ -496,6 +543,7 @@
 - type: fetch
   split: train
   layer: 2
+  tags: [scene:fetch]
   text: |-
     Obok Marcela leżało jedzenie. Marcel był głodny i wziął jedzenie. Teraz je miał.
     > Where is the food at the moment?
@@ -518,6 +566,7 @@
 - type: float_sink
   split: train
   layer: 4
+  tags: [scene:float_sink]
   text: |-
     Agrypina Fąferek była nad rzeką i podniosła kamień. Kamień był ciężki. Agrypina wrzuciła go do wody. Kamień poszedł na dno. Później Agrypina podniosła patyk. Patyk był lekki. Agrypina wrzuciła patyk do wody. Patyk pływał po wodzie. Babcia powiedziała Agrypinie: „Kamień tonie, a drewno pływa”.
     > Kto właściwie podniósł kamień?
@@ -544,6 +593,7 @@
 - type: found_more
   split: train
   layer: 2
+  tags: [scene:found_more]
   text: |-
     Kryspin Otremba
     Otremba miał trzy lalki. Znalazł jeszcze cztery lalki.
@@ -552,6 +602,7 @@
 - type: found_then_give
   split: train
   layer: 2
+  tags: [scene:found_then_give]
   text: |-
     Marcelin miał osiem lalek. Znalazł jeszcze jedną lalkę. Później dał Rajmundowi Kocyle jedną lalkę.
     > Kto właściwie znalazł jeszcze jedną lalkę?
@@ -565,16 +616,21 @@
 - type: found_wallet
   split: train
   layer: 3
+  tags: [scene:found_wallet]
   text: |-
-    Edward Palonka i Budzisław Rowicki
-    W autobusie Edward znalazł portfel: były w nim pieniądze i karta z imieniem Budzisława. Zatrzymał pieniądze dla siebie, jednak następnego dnia zobaczył, jak Budzisław wszędzie szuka swojego portfela. Ponieważ Edwardowi zrobiło się bardzo wstyd, Edward oddał Budzisławowi portfel razem z pieniędzmi i przeprosił.
-    > wyjaśnij, dlaczego Edward oddał Budzisławowi portfel razem z pieniędzmi i przeprosił
-    < Bo Edwardowi zrobiło się bardzo wstyd.
-    > czy Edward zatrzymał pieniądze dla siebie
+    W autobusie Boguchwała znalazła portfel: były w nim pieniądze i karta z imieniem Czesławy Janusiewicz. Zatrzymała pieniądze dla siebie, ale następnego dnia zobaczyła, jak pani Janusiewicz wszędzie szuka swojego portfela. Sumienie gryzło Boguchwałę. Dlatego Boguchwała oddała pani Janusiewicz portfel razem z pieniędzmi i przeprosiła.
+    > Przypomnij mi, dlaczego Boguchwała oddała pani Janusiewicz portfel razem z pieniędzmi i przeprosiła.
+    < Bo sumienie gryzło Boguchwałę.
+    > To prawda, że Boguchwała zatrzymała pieniądze dla siebie?
     < Tak.
+    > Boguchwała zatrzymała pieniądze dla siebie. Co było potem?
+    < Następnego dnia Boguchwała zobaczyła, jak pani Janusiewicz wszędzie szuka swojego portfela.
+    > Co było dalej?
+    < Boguchwała oddała pani Janusiewicz portfel razem z pieniędzmi i przeprosiła.
 - type: friend_persuades
   split: train
   layer: 1
+  tags: [scene:friend_persuades]
   text: |-
     Książka
     Blandyna Włodkowska była przyjaciółką Witalisa. Witalis miał książkę, którą chciał Dezydery. Też ją chciał. Dezydery powiedział mu: „Daj mi, proszę, książkę”. Jednak Witalis nie dał Dezyderemu książki. Dezydery się zasmucił. Blandyna powiedziała Witalisowi: „Daj Dezyderemu książkę”. Dlatego Witalis dał mu książkę. Dezydery się ucieszył.
@@ -589,6 +645,7 @@
 - type: friend_stole
   split: train
   layer: 7
+  tags: [scene:friend_stole]
   text: |-
     Nancy worked in a shop together with Eugenia. One evening, Nancy saw her take money from the register. The next day, the boss said that some money was missing from the register. Nancy did not know what to do. She knew that stealing was wrong and that the boss might suspect someone else, but Eugenia was her friend, and Nancy did not want to harm her. That is why Nancy first said to Eugenia, “Put the money back, or I will tell everything.” Eugenia put the money back in the register, apologized and kept working at the shop.
     > Dlaczego Nancy najpierw porozmawiała z Eugenią?
@@ -602,6 +659,7 @@
 - type: fruits_in_all
   split: train
   layer: 4
+  tags: [scene:fruits_in_all]
   text: |-
     > Napisz krótką historię.
     < Larysa miała jedną śliwkę i cztery gruszki. Dała Paschalisowi trzy gruszki.
@@ -643,6 +701,7 @@
 - type: get_it
   split: train
   layer: 1
+  tags: [scene:get_it]
   text: |-
     > Kto poszedł do Emilii Doering? Przeczytaj tekst i odpowiedz na pytanie.
     Emilia miała książkę i była dobra. Pan Jarco bardzo chciał książkę. Pan Jarco był daleko. Poszedł do Emilii i powiedział jej: „Daj mi, proszę, książkę”. Z tego powodu Emilia dała mu książkę. Pan Jarco był zadowolony.
@@ -656,6 +715,7 @@
 - type: gift_more
   split: train
   layer: 2
+  tags: [scene:gift_more]
   text: |-
     Grzymisława miała cztery telefony. Hiacynta Polczyk miała osiem telefonów. Grzymisława dała jej jeszcze dwa telefony.
     > To kto dał Hiacyncie jeszcze dwa telefony?
@@ -669,6 +729,7 @@
 - type: give_back_some
   split: train
   layer: 3
+  tags: [scene:give_back_some]
   text: |-
     Żenia Derkacz miała dziesięć piłek.
     1. Żenia dała Korynnie siedem piłek.
@@ -684,6 +745,7 @@
 - type: give_drink
   split: train
   layer: 3
+  tags: [scene:give_drink]
   text: |-
     Tolek Połatyński miał wodę. Hanka była daleko. Hanka była spragniona i poszła do Tolka. Poprosiła go o wodę. Z tego powodu Tolek dał jej wodę. Hanka się ucieszyła i wypiła wodę.
     > Streść tekst jednym zdaniem.
@@ -699,6 +761,7 @@
 - type: give_eat
   split: train
   layer: 2
+  tags: [scene:give_eat]
   text: |-
     Christophe Wojtiuk był głodny. Pan Malec miał jedzenie. Pan Wojtiuk powiedział mu: „Daj mi, proszę, jedzenie”. Dlatego pan Malec dał panu Wojtiukowi jedzenie. Pan Wojtiuk bardzo się ucieszył i zjadł jedzenie.
     > Powiedz, czemu pan Malec dał panu Wojtiukowi jedzenie.
@@ -712,6 +775,7 @@
 - type: give_grandparent
   split: train
   layer: 2
+  tags: [scene:give_grandparent]
   text: |-
     Gromosław miał książkę, którą chciała mama.
     1. Gromosław dał jej książkę. Mama teraz ją miała i była zadowolona.
@@ -723,6 +787,7 @@
 - type: give_then_eat
   split: train
   layer: 3
+  tags: [scene:give_then_eat]
   text: |-
     Luba Deptuła miała cztery cukierki. Dała Baltazarowi Krowiakowi dwa cukierki. Następnie zjadła jeden cukierek. Pani Deptuła teraz miała jeden cukierek.
     > Przypomnij mi, kto dał panu Krowiakowi dwa cukierki.
@@ -736,6 +801,7 @@
 - type: give_then_hide
   split: valid
   layer: 5
+  tags: [scene:give_then_hide]
   text: |-
     – Bożysławie, długo szukałem parasola!
     – Carlo, schowałem go.
@@ -749,6 +815,7 @@
 - type: give_up_learning
   split: train
   layer: 2
+  tags: [scene:give_up_learning]
   text: |-
     > Opowiedz mi jakąś historię.
     < Platon Zdyb nie umiał grać na gitarze. Chciał nauczyć się grać na gitarze. Długo ćwiczył, lecz jeszcze się nie nauczył. Kiedy Platon się zmęczył, chciał się poddać i przestał ćwiczyć, więc nie nauczył się grać na gitarze.
@@ -759,6 +826,7 @@
 - type: glass_breaks
   split: train
   layer: 3
+  tags: [scene:glass_breaks]
   text: |-
     Szmul Sochan i mama
     Szmul niósł słoik, ale go upuścił. Ponieważ słoik spadł na podłogę, rozbił się. Mama wyjaśniła Szmulowi, że szkło łatwo się tłucze.
@@ -769,6 +837,7 @@
 - type: good_name
   split: train
   layer: 3
+  tags: [scene:good_name]
   text: |-
     Pewnego dnia Günter Kaźmierowski poprosił sąsiada o drabinę. Wszyscy sąsiedzi wiedzieli, że pan Kaźmierowski często nie oddaje tego, co pożyczy. Z tego powodu sąsiad mu odmówił. Pan Kaźmierowski zrozumiał, że sąsiedzi mu nie ufają.
     > Czy wiadomo, dlaczego sąsiad odmówił panu Kaźmierowskiemu?
@@ -780,6 +849,7 @@
 - type: grandparent_died
   split: train
   layer: 4
+  tags: [scene:grandparent_died]
   text: |-
     Babcia była bardzo stara. Gienia bardzo ją kochała. Gienia była bardzo smutna, bo babcia umarła. Mama powiedziała Gieni: „Zawsze będziemy pamiętać babcię”.
     > Czemu Gienia była bardzo smutna?
@@ -800,6 +870,7 @@
 - type: guest
   split: train
   layer: 4
+  tags: [scene:guest]
   text: |-
     > Opowiedz mi historię.
     < Babcia miała jabłko i zapukała do drzwi Semiramidy. Z tego powodu Semiramida otworzyła drzwi. Potem babcia usiadła na krześle i dała Semiramidzie jabłko. Semiramida bardzo się ucieszyła i podziękowała babci.
@@ -816,6 +887,7 @@
 - type: heard_lie
   split: train
   layer: 2
+  tags: [scene:heard_lie]
   text: |-
     Jenny bardzo chciała jedzenie. Scholastyka je miała. Bartłomiej je chciał. Jenny była blisko. Ponieważ Scholastyka schowała jedzenie, Bartłomiej go nie widział. Bartłomiej nie wiedział, gdzie jest jedzenie. Scholastyka okłamała go: „Jedzenie jest na łóżku”. Jenny też to usłyszała. Bartłomiej szukał jedzenia na łóżku, jednak nie znalazł i bardzo się zdziwił. Zasmucił się. Jenny też nie znalazła jedzenia, chociaż szukała go na łóżku. Gdzie było jedzenie? Jenny się zdziwiła i bardzo się zasmuciła.
     > Wyjaśnij, dlaczego Bartłomiej bardzo się zdziwił.
@@ -835,6 +907,7 @@
 - type: help_neighbour
   split: train
   layer: 3
+  tags: [scene:help_neighbour]
   text: |-
     Sąsiad i Narcyza Orlicka
     Sąsiad niósł do domu ciężką torbę. Pani Orlicka zobaczyła, że sąsiadowi jest ciężko, dlatego zaniosła mu torbę do domu. Sąsiad jej podziękował. Sąsiad chciał dać jej słoik dżemu, lecz pani Orlicka odmówiła: pomogła z dobroci serca, a nie dla nagrody. Z tego powodu słoik dżemu został u sąsiada.
@@ -847,6 +920,7 @@
 - type: hidden_before
   split: train
   layer: 1
+  tags: [scene:hidden_before]
   text: |-
     Pani Gała miała książkę.
     1. Pani Gała ją schowała. Z tego powodu Blanka jej nie widziała. Blanka nie wiedziała, gdzie jest książka, którą tak bardzo chciała przeczytać.
@@ -861,6 +935,7 @@
 - type: hide_find
   split: train
   layer: 1
+  tags: [scene:hide_find]
   text: |-
     Rościsława miała książkę. Ilza Watoła była daleko. Ponieważ Rościsława schowała książkę, Watoła jej nie widziała. Watoła nie wiedziała, gdzie jest książka, którą tak bardzo chciała przeczytać. Poszła do Rościsławy i długo szukała książki. Wreszcie ją znalazła. Odetchnęła z ulgą.
     > Streść tekst jednym zdaniem.
@@ -876,6 +951,7 @@
 - type: high_thing
   split: train
   layer: 2
+  tags: [scene:high_thing]
   text: |-
     Telefon
     Witomiła Głownia była blisko. Telefon był wysoko. Chociaż Herkules Kwieciński bardzo chciał go, nie mógł go dosięgnąć i był smutny. Powiedział Witomile: „Daj mi, proszę, telefon”. Witomiła mogła go dosięgnąć. Witomiła go wzięła, dlatego dała Kwiecińskiemu telefon. Kwieciński teraz go miał i bardzo się ucieszył.
@@ -892,6 +968,7 @@
 - type: high_thing_alone
   split: train
   layer: 2
+  tags: [scene:high_thing_alone]
   text: |-
     Telefon był wysoko. Fatima bardzo chciała go, lecz nie mogła dosięgnąć. Była smutna.
     > Ciekawe, dlaczego Fatima nie mogła dosięgnąć telefonu? Odpowiedz po ukraińsku.
@@ -914,6 +991,7 @@
 - type: hungry_dog_barks
   split: train
   layer: 2
+  tags: [scene:hungry_dog_barks]
   text: |-
     Oswald Daniłowicz był daleko i miał psa. Pies był głodny, dlatego szczekał.
     > Czy wiadomo, dlaczego pies szczekał?
@@ -923,6 +1001,7 @@
 - type: hungry_morning
   split: train
   layer: 3
+  tags: [scene:hungry_morning]
   text: |-
     > Jack Giera zjadł cukierek. co było potem? przeczytaj tekst i odpowiedz na pytanie
     Jack miał cukierek i wodę. Rano się obudził. Był głodny, więc zjadł cukierek. Później Jack wypił wodę.
@@ -932,6 +1011,7 @@
 - type: icicle_melts
   split: train
   layer: 4
+  tags: [scene:icicle_melts]
   text: |-
     > opowiedz mi histoorię
     < Na dworze było zimno. Świetlana przyniosła śnieżkę do domu. W domu było ciepło, dlatego śnieżka stopniała i zamieniła się w wodę. Babcia powiedziała Świetlanie: „Kiedy jest ciepło, lód i śnieg topnieją”.
@@ -953,6 +1033,7 @@
 - type: jealous_trust
   split: train
   layer: 4
+  tags: [scene:jealous_trust]
   text: |-
     > Opowiedz mi jakąś historię.
     < Lewi Broniszewski mieszkał razem z Filomeną. Pewnego dnia zobaczył, jak ona długo rozmawiała z Orestem Wyszomierskim i się śmiała. Poczuł zazdrość i zapytał Filomenę: „Z kim rozmawiałaś?” Filomena powiedziała: „To Orest, razem pracujemy. Możesz mi ufać”. Dlatego Lewi jej uwierzył i przestał być zazdrosny. Ucieszył się.
@@ -967,6 +1048,7 @@
 - type: kept_promise
   split: train
   layer: 3
+  tags: [scene:kept_promise]
   text: |-
     Pan Zientara obiecał Edmundzie Majer pomóc jej w przeprowadzce w sobotę.
     1. W sobotę Manswet zaprosił go na mecz. Pan Zientara bardzo chciał iść.
@@ -985,6 +1067,7 @@
 - type: kettle_boils
   split: train
   layer: 4
+  tags: [scene:kettle_boils]
   text: |-
     Mama i garnek
     Mama postawiła garnek na kuchence. Dlatego woda w garnku się zagotowała. Z garnka buchnęła para. Mama powiedziała Henrykowi: „Uważaj, garnek jest gorący!” Henryk odsunął się od kuchenki.
@@ -1003,6 +1086,7 @@
 - type: learn_alone
   split: train
   layer: 2
+  tags: [scene:learn_alone]
   text: |-
     > Kto właściwie długo ćwiczył? Przeczytaj tekst i odpowiedz na pytanie.
     Teodozja nie umiała mówić po francusku. Bardzo chciała nauczyć się mówić po francusku i długo ćwiczyła. Mimo to jeszcze się nie nauczyła. Gdy Teodozja się zmęczyła, chciała się poddać. Romek powiedział jej: „Nie poddawaj się! Dasz radę”. Dlatego Teodozja ćwiczyła dalej. W końcu Teodozja nauczyła się mówić po francusku. Bardzo się ucieszyła.
@@ -1014,6 +1098,7 @@
 - type: learn_at_home
   split: train
   layer: 3
+  tags: [scene:learn_at_home]
   text: |-
     > Napisz krótką historię.
     < Ponieważ Temida nie umiała gotować, mama uczyła ją gotować. Mimo to Temida jeszcze się nie nauczyła i podziękowała mamie.
@@ -1026,6 +1111,7 @@
 - type: learn_skill
   split: train
   layer: 2
+  tags: [scene:learn_skill]
   text: |-
     Anetka Szefer nie umiała pisać. Dlatego nauczyciel uczył ją pisać. Ale Anetka jeszcze się nie nauczyła. Anetka podziękowała nauczycielowi.
     > ciekawe, dlaczego nauczyciel uczył Anetkę pisać
@@ -1039,6 +1125,7 @@
 - type: learn_where
   split: train
   layer: 1
+  tags: [scene:learn_where]
   text: |-
     Radost Tyka miał książkę. Robinson Rybkowski nie wiedział, gdzie jest książka. Radost powiedział mu, gdzie jest książka.
     > Gdzie w tej chwili jest książka?
@@ -1050,6 +1137,7 @@
 - type: left_in_the_morning
   split: train
   layer: 3
+  tags: [scene:left_in_the_morning]
   text: |-
     Kornelia miała ołówek.
     1. Kornelia włożyła go do walizki.
@@ -1068,6 +1156,7 @@
 - type: lend_for_a_day
   split: train
   layer: 3
+  tags: [scene:lend_for_a_day]
   text: |-
     Jenny Szuta miała kwiat. Rano Oda powiedziała jej: „Daj mi, proszę, kwiat”. Z tego powodu Jenny dała Odzie kwiat. Oda teraz go miała i była zadowolona. Wieczorem Jenny powiedziała jej: „Oddaj mi kwiat”. Z tego powodu Oda oddała Jenny kwiat. Jenny bardzo się ucieszyła.
     > czy wiadomo, gdzie jest kwiat
@@ -1081,6 +1170,7 @@
 - type: let_cat_out
   split: train
   layer: 1
+  tags: [scene:let_cat_out]
   text: |-
     Antosia Płócienniczak była daleko i miała kota. Ponieważ kot chciał wyjść na dwór, miauczał.
     > przypomnij mi, dlaczego kot miauczał
@@ -1099,6 +1189,7 @@
 - type: lying
   split: train
   layer: 2
+  tags: [scene:lying]
   text: |-
     – Radomirze, szukałem kubka na krześle, ale nie znalazłem!
     – Ali, schowałem go.
@@ -1109,6 +1200,7 @@
 - type: made_to_work
   split: train
   layer: 5
+  tags: [scene:made_to_work]
   text: |-
     Olivia zamierzała w sobotę pojechać do rodziców. W piątek szef powiedział jej: „W sobotę musisz przyjść do pracy”. Olivia nie chciała pracować w sobotę. Olivia już obiecała rodzicom, że przyjedzie. Z tego powodu powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Szef rozzłościł się na nią. W sobotę Olivia pojechała do rodziców.
     > Powiedz, czemu Olivia powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Odpowiedz, proszę, po francusku.
@@ -1120,6 +1212,7 @@
 - type: may_after_dinner
   split: train
   layer: 4
+  tags: [scene:may_after_dinner]
   text: |-
     > Napisz krótką historię o cukierku.
     < Dziadek miał cukierek. Larysa Kościółek zapytała go, czy może zjeść cukierek. Dziadek powiedział: „Tak, ale najpierw zjedz kolację”. Z tego powodu Larysa zjadła kolację. Potem dziadek dał jej cukierek. Larysa się ucieszyła.
@@ -1136,6 +1229,7 @@
 - type: may_kiss
   split: train
   layer: 4
+  tags: [scene:may_kiss]
   text: |-
     Garcia Wujkowski i Felicyta
     Wujkowski był na randce z Felicytą i bardzo chciał ją pocałować. Zapytał ją: „Czy mogę cię pocałować?” Felicyta się uśmiechnęła i powiedziała: „Tak”. Z tego powodu Wujkowski ją pocałował. Felicyta była zadowolona.
@@ -1165,9 +1259,22 @@
     < Książka.
     > Czy książka jest cięższa od łóżka?
     < Nie.
+- type: melts_in_sun
+  split: train
+  layer: 4
+  tags: [scene:melts_in_sun]
+  text: |-
+    Genia Witas miała śnieżkę. Śnieżka stopniała i zamieniła się w wodę, bo świeciło słońce. Tata powiedział Geni: „Kiedy jest ciepło, lód i śnieg topnieją”.
+    > Czy wiadomo, dlaczego śnieżka stopniała i zamieniła się w wodę?
+    < Bo świeciło słońce.
+    > Kto powiedział Geni, że kiedy jest ciepło, lód i śnieg topnieją?
+    < Tata.
+    > Śnieżka stopniała i zamieniła się w wodę. Co było potem?
+    < Tata powiedział Geni: „Kiedy jest ciepło, lód i śnieg topnieją”.
 - type: messenger
   split: train
   layer: 1
+  tags: [scene:messenger]
   text: |-
     > Abner Jamroży powiedział Wirginii, gdzie jest książka. Co było potem? Przeczytaj opowiadanie i odpowiedz.
     Wirginia nie wiedziała, gdzie jest książka. Abner ją miał. Abner powiedział Wirginii, gdzie jest książka. Wirginia powiedziała pani Guli, gdzie jest książka. Teraz pani Gula wiedziała, gdzie jest książka.
@@ -1195,6 +1302,7 @@
 - type: morning
   split: train
   layer: 5
+  tags: [scene:morning]
   text: |-
     Rano Symcha się obudził. Umył twarz. Umył zęby. Później Symcha się ubrał. Następnie zjadł jajko na śniadanie.
     > Symcha się ubrał. Co było potem?
@@ -1202,6 +1310,7 @@
 - type: morning_run
   split: train
   layer: 3
+  tags: [scene:morning_run]
   text: |-
     Wala postanowiła biegać co rano nad rzeką. Na początku było jej ciężko wstawać tak wcześnie, i dlatego po tygodniu Wala przestała biegać. Bieganie nie stało się dla niej nawykiem.
     > powiedz, czemu po tygodniu Wala przestała biegać
@@ -1211,6 +1320,7 @@
 - type: morning_told_back
   split: train
   layer: 5
+  tags: [scene:morning_told_back]
   text: |-
     Racibor rano się obudził. Umył twarz i zjadł jajko na śniadanie. Przedtem się ubrał.
     > Racibor się obudził. Co było potem?
@@ -1218,6 +1328,7 @@
 - type: moved_one_of_two
   split: train
   layer: 3
+  tags: [scene:moved_one_of_two]
   text: |-
     > Czy ołówek jest pod stołem? Przeczytaj tekst i odpowiedz na pytanie.
     Dobroniega położyła kubek i ołówek pod stołem. Niedługo potem gdzieś poszła. Gerard przeniósł ołówek do plecaka. Dobroniega myślała, że ołówek wciąż jest pod stołem.
@@ -1231,6 +1342,7 @@
 - type: moved_resolved
   split: train
   layer: 3
+  tags: [scene:moved_resolved]
   text: |-
     > Czy to naprawdę prawda, że klucz jest w walizce? Przeczytaj opowiadanie i odpowiedz.
     Edyta miała klucz i włożyła go do walizki. Później gdzieś poszła. Leander Kita przeniósł klucz pod stół. Później Edyta wróciła i myślała, że klucz wciąż jest w walizce. Szukała klucza w walizce, ale nie znalazła. Gdzie był klucz? Edyta się zdziwiła i bardzo się zasmuciła. Pan Kita powiedział jej, gdzie jest klucz.
@@ -1244,6 +1356,7 @@
 - type: moved_while_away
   split: train
   layer: 3
+  tags: [scene:moved_while_away]
   text: |-
     Sławomira Majer miała kubek.
     1. Sławomira włożyła go do pudełka.
@@ -1262,6 +1375,7 @@
 - type: name_cat
   split: train
   layer: 2
+  tags: [scene:name_cat]
   text: |-
     Wilhelmina Ciołkowska miała kota. Kot nie miał jeszcze imienia. Pani Ciołkowska dała kotu na imię Śnieżek. Zawołała kota: „Śnieżku!” Z tego powodu kot przybiegł do niej. Pani Ciołkowska bardzo się ucieszyła.
     > Kot przybiegł do pani Ciołkowskiej. Dlaczego?
@@ -1271,6 +1385,7 @@
 - type: name_day
   split: train
   layer: 7
+  tags: [scene:name_day]
   text: |-
     Angela Żurek miała imieniny.
     1. Ingeborga podarowała jej książkę. Angela była zadowolona.
@@ -1287,6 +1402,7 @@
 - type: name_dog
   split: train
   layer: 2
+  tags: [scene:name_dog]
   text: |-
     Abraham miał psa. Pies nie miał jeszcze imienia. Abraham dał psu na imię Łatek. Zawołał psa: „Łatku!” Z tego powodu pies przybiegł do niego. Abraham bardzo się ucieszył.
     > Czy wiadomo, dlaczego pies przybiegł do Abrahama?
@@ -1300,6 +1416,7 @@
 - type: new_year
   split: train
   layer: 6
+  tags: [scene:new_year]
   text: |-
     Był sylwester. Jozue Rzeczycki nie kładł się spać do północy, gdyż bardzo chciał doczekać Nowego Roku. O północy dziadek powiedział mu: „Szczęśliwego Nowego Roku!” Jozue odpowiedział: „Szczęśliwego Nowego Roku, dziadku!” Jozue potem poszedł spać.
     > Przypomnij mi, dlaczego Jozue nie kładł się spać do północy.
@@ -1319,6 +1436,7 @@
 - type: on_and_under
   split: train
   layer: 2
+  tags: [scene:on_and_under]
   text: |-
     Pod krzesłem był klucz. Kubek był na krześle.
     > Przypomnij mi, gdzie jest klucz.
@@ -1330,6 +1448,7 @@
 - type: overheard
   split: train
   layer: 1
+  tags: [scene:overheard]
   text: |-
     Radzisława Siembab była blisko. Sylwana miała książkę. Freda nie wiedziała, gdzie jest książka. Sylwana powiedziała Fredzie, gdzie jest książka. Siembab usłyszała, co powiedziała Sylwana, i teraz wiedziała, gdzie jest książka.
     > Powiedz, gdzie jest książka.
@@ -1341,6 +1460,7 @@
 - type: own_shop
   split: train
   layer: 7
+  tags: [scene:own_shop]
   text: |-
     Wincenta była właścicielką sklepu „Słonecznik”. Zatrudniła Abbę. Dalegor Wołyński chciał kupić śliwkę i miał osiem złotych, więc przyszedł do „Słonecznika”. Kupił od Abby śliwkę za jeden złoty. Wieczorem Abba oddał Wincencie pieniądze, które klienci zapłacili w ciągu dnia.
     > Przypomnij mi, dlaczego pan Wołyński przyszedł do „Słonecznika”.
@@ -1356,6 +1476,7 @@
 - type: pack_away
   split: train
   layer: 3
+  tags: [scene:pack_away]
   text: |-
     Unisław Nędza miał jajko. Torba była pod stołem. Unisław włożył jajko do torby i przeniósł ją pod krzesło.
     > Gdzie jest jajko?
@@ -1367,6 +1488,7 @@
 - type: pass_on
   split: train
   layer: 2
+  tags: [scene:pass_on]
   text: |-
     Liza miała osiem lalek. Selma miała jedną lalkę. Liza dała jej jeszcze siedem lalek. Teraz Selma miała osiem lalek. Później Selma dała Fatimie cztery lalki.
     > Rappelle-moi qui a donné sept poupées de plus à Selma.
@@ -1380,6 +1502,7 @@
 - type: peer_pressure
   split: train
   layer: 6
+  tags: [scene:peer_pressure]
   text: |-
     Manswet stał z przyjaciółmi na przejściu, a światło było czerwone. Przyjaciele przebiegli przez ulicę na czerwonym i zawołali do niego: „Szybciej! Nie ma żadnych samochodów!” Manswet wiedział, że przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne, lecz nie chciał, żeby przyjaciele pomyśleli, że się boi. Z tego powodu Manswet też przebiegł przez ulicę na czerwonym. Samochód omal nie potrącił Mansweta. Manswet bardzo się przestraszył i żałował, że nie poczekał na zielone światło.
     > Powiedz, czemu Manswet też przebiegł przez ulicę na czerwonym.
@@ -1400,6 +1523,7 @@
 - type: pick_trait
   split: train
   layer: 1
+  tags: [book:big, book:small, scene:pick_trait]
   text: |-
     Odyseusz miał dwie książki: dużą i małą. Zinaida Gunia powiedziała mu: „Daj mi, proszę, dużą książkę”. Z tego powodu Odyseusz dał jej dużą książkę. Zinaida bardzo się ucieszyła.
     > przypomnij mi, kto powiedział Odyseuszowi: „daj mi, proszę, dużą książkę”
@@ -1413,6 +1537,7 @@
 - type: plant_grows
   split: train
   layer: 4
+  tags: [flower:blue, scene:plant_grows]
   text: |-
     Stanisława Kosiak i nasiono
     Stanisława miała nasiono i zasiała je w ziemi. Podlewała je, dlatego z nasiona wyrósł niebieski kwiat. Stanisława była zadowolona.
@@ -1467,6 +1592,7 @@
 - type: puddle_freezes
   split: train
   layer: 4
+  tags: [scene:puddle_freezes]
   text: |-
     Koło domu była kałuża. W nocy było bardzo zimno. Z tego powodu kałuża zamarzła. Następnego ranka Nora zobaczyła lód na kałuży. Dziadek wyjaśnił Norze, że kiedy jest zimno, woda zamienia się w lód.
     > Dlaczego kałuża zamarzła?
@@ -1476,6 +1602,7 @@
 - type: put_and_take
   split: train
   layer: 3
+  tags: [scene:put_and_take]
   text: |-
     Daniel had an egg that Carl wanted. Daniel left it at home and went away. Carl took the egg.
     > Czy wiadomo, gdzie jest jajko?
@@ -1491,6 +1618,7 @@
 - type: put_on_warm
   split: train
   layer: 3
+  tags: [scene:put_on_warm]
   text: |-
     Carlowi Snopkowskiemu było zimno. Carlo miał kurtkę, więc ją założył. Teraz było mu ciepło.
     > Gdzie w tej chwili jest kurtka?
@@ -1500,6 +1628,7 @@
 - type: quarrel_make_up
   split: train
   layer: 2
+  tags: [scene:quarrel_make_up]
   text: |-
     Olivia mieszkała razem z Olivierem. Wieczorem wróciła do domu bardzo późno i nie zadzwoniła do niego. Olivier rozzłościł się na nią. Olivia potem pokłóciła się z nim. Następnego ranka Olivia powiedziała mu: „Przepraszam cię. Powinnam była zadzwonić”. Mimo to Olivier jej nie wybaczył i wciąż gniewał się na nią.
     > Pour quelle raison est-ce qu'Olivier s'est fâché contre Olivia ?
@@ -1513,6 +1642,7 @@
 - type: rain_home
   split: train
   layer: 3
+  tags: [scene:rain_home]
   text: |-
     Padał deszcz. Sala miała piłkę. Chciała iść na spacer. Mama powiedziała jej: „Pada deszcz, nie wolno wychodzić”. Dlatego Sala bawiła się w domu piłką.
     > przypomnij mi, gdzie jest piłka
@@ -1526,6 +1656,7 @@
 - type: reach_by_chair
   split: train
   layer: 3
+  tags: [scene:reach_by_chair]
   text: |-
     > ciekawe, jak się czuje Benedykta? przeczytaj tekst i odpowiedz na pytanie
     Książka była wysoko. Benedykta chciała ją zdjąć i podskoczyła, lecz nie mogła dosięgnąć książki. Była smutna i przyniosła pudełko. Stanęła na pudełku i teraz mogła dosięgnąć książki, którą tak bardzo chciała przeczytać. Wzięła ją i była zadowolona.
@@ -1537,6 +1668,7 @@
 - type: refusal
   split: train
   layer: 2
+  tags: [scene:refusal]
   text: |-
     Sara avait de la nourriture. Igor était loin et avait faim. Sara avait faim aussi. Igor s'approcha d'elle et lui dit : « Donne-moi la nourriture, s'il te plaît ». Pourtant, Sara ne la donna pas à Igor. Il fut déçu.
     > Czy wiadomo, gdzie jest jedzenie?
@@ -1550,6 +1682,7 @@
 - type: refusal_drink
   split: train
   layer: 3
+  tags: [scene:refusal_drink]
   text: |-
     Hania Kusyk miała wodę. Maksym był daleko i był spragniony. Hania też była spragniona. Maksym poszedł do niej i powiedział jej: „Daj mi, proszę, wodę”. Ale Hania nie dała mu wody. Maksym się zasmucił.
     > To prawda, że Maksym nie chce już pić?
@@ -1563,6 +1696,7 @@
 - type: refused_then_asked_other
   split: train
   layer: 3
+  tags: [scene:refused_then_asked_other]
   text: |-
     Dobromiła Papke była daleko. Victoria miała jedzenie. Dobromiła była głodna. Victoria też była głodna.
     1. Dobromiła poszła do niej.
@@ -1593,6 +1727,7 @@
 - type: repair_thing
   split: train
   layer: 6
+  tags: [scene:repair_thing]
   text: |-
     Karolina Knop miała telefon. Łucja pracowała w warsztacie „Minutka”. Pewnego dnia telefon się zepsuł, więc Knop zaniosła go do „Minutki”. Łucja go naprawiła. Knop zapłaciła jej za naprawę. Łucja oddała Knop telefon.
     > Gdzie w tej chwili jest telefon?
@@ -1606,6 +1741,7 @@
 - type: return_favour
   split: train
   layer: 4
+  tags: [scene:return_favour]
   text: |-
     W zeszłym miesiącu Fidelis pomógł Dolores w przeprowadzce. W sobotę poprosił ją o pomoc w malowaniu płotu. Dolores była bardzo zmęczona po całym tygodniu i chciała odpocząć, dlatego odmówiła i została w domu. Fidelis malował płot sam aż do wieczora. Było mu przykro, przecież pomógł Dolores w przeprowadzce.
     > Dolores odmówiła i została w domu. Dlaczego?
@@ -1619,6 +1755,7 @@
 - type: return_thing
   split: train
   layer: 3
+  tags: [scene:return_thing]
   text: |-
     Asta hatte eine Blume. Asta war freundlich. Kinga sagte zu ihr: „Gib mir bitte die Blume.“ Daher gab Asta Kinga die Blume. Kinga freute sich sehr. Später sagte Asta zu ihr: „Gib mir die Blume zurück.“ Deshalb gab Kinga Asta die Blume zurück. Asta war froh.
     > Czy wiadomo, gdzie jest kwiat?
@@ -1632,6 +1769,7 @@
 - type: ride_to_grandparent
   split: train
   layer: 4
+  tags: [scene:ride_to_grandparent]
   text: |-
     Milan i marchewka
     Milan był daleko. Dziadek miał marchewkę. Kierowca zawiózł Milana do dziadka. Milan podziękował kierowcy. Dziadek dał Milanowi marchewkę. Milan się ucieszył.
@@ -1648,6 +1786,7 @@
 - type: rivalry
   split: train
   layer: 1
+  tags: [scene:rivalry]
   text: |-
     Kazik Gregorczuk bardzo chciał książkę. Dionizja ją miała. Juda też ją chciał. Gregorczuk poprosił Dionizję o książkę. Dlatego Dionizja dała Gregorczukowi książkę. Gregorczuk był zadowolony. Potem Juda powiedział mu: „Daj mi, proszę, książkę”. Mimo to Gregorczuk nie dał Judzie książki. Juda się rozczarował.
     > Przypomnij mi, kto poprosił Dionizję o książkę.
@@ -1661,6 +1800,7 @@
 - type: room
   split: train
   layer: 3
+  tags: [scene:room]
   text: |-
     Torba była pod łóżkiem. W torbie był klucz. Ołówek był pod stołem.
     > Przypomnij mi, gdzie jest klucz.
@@ -1683,6 +1823,7 @@
 - type: see_doctor
   split: train
   layer: 4
+  tags: [scene:see_doctor]
   text: |-
     Ponieważ Efraim Rynkiewicz zachorował, tata zaprowadził go do lekarki. Lekarka zajrzała Efraimowi do ust. Lekarka dała Efraimowi tabletkę. Efraim ją połknął. Efraim wkrótce wyzdrowiał.
     > Powiedz, czemu tata zaprowadził Efraima do lekarki.
@@ -1816,6 +1957,7 @@
 - type: share
   split: train
   layer: 1
+  tags: [scene:share]
   text: |-
     Remigiusz i Przemek
     Remigiusz miał dwie książki. Dał Przemkowi jedną książkę. Teraz miał jedną książkę.
@@ -1830,6 +1972,7 @@
 - type: share_by_kind
   split: train
   layer: 4
+  tags: [scene:share_by_kind]
   text: |-
     Rózia Wnętrzak miała śliwkę i ogórek. Domisława Trojnar poprosiła ją o warzywo. Dlatego Rózia dała Trojnar warzywo. Trojnar bardzo się ucieszyła. Tetyda Pieczykolan powiedziała Rózi: „Daj mi, proszę, owoc”. Dlatego Rózia dała Tetydzie owoc. Tetyda teraz go miała i była zadowolona.
     > Gdzie się teraz znajduje śliwka?
@@ -1843,6 +1986,7 @@
 - type: share_half
   split: train
   layer: 1
+  tags: [scene:share_half]
   text: |-
     Kondrat Szubart i Edi
     Szubart miał dwie książki. Dał Ediemu połowę swoich książek.
@@ -1857,6 +2001,7 @@
 - type: share_then_eat
   split: valid
   layer: 3
+  tags: [scene:share_then_eat]
   text: |-
     > Kto ma więcej cukierków: Nicefor czy Mirosława Sowińska? Przeczytaj tekst i odpowiedz na pytanie.
     Nicefor miał siedem cukierków. Dał Mirosławie pięć cukierków. Mirosława potem zjadła jeden cukierek.
@@ -1870,6 +2015,7 @@
 - type: siblings_share
   split: train
   layer: 5
+  tags: [scene:siblings_share]
   text: |-
     Erwina i Marzenka Czajor
     Erwina jest siostrą Marzenki. Dziadek dał Marzence osiem jabłek. Marzenka dała Erwinie połowę swoich jabłek.
@@ -1886,6 +2032,7 @@
 - type: sort_by_kind
   split: train
   layer: 4
+  tags: [scene:sort_by_kind]
   text: |-
     Elek Szostok miał piłkę i śliwkę. Położył owoc na łóżku i włożył zabawkę do koszyka.
     > Gdzie jest piłka?
@@ -1899,6 +2046,7 @@
 - type: sort_colors
   split: train
   layer: 2
+  tags: [key:black, key:yellow, scene:sort_colors]
   text: |-
     Melchior Jabczyński
     Melchior miał dwa klucze: żółty i czarny. Włożył żółty klucz do torby. Następnie położył czarny klucz pod łóżkiem.
@@ -1927,9 +2075,36 @@
     < Napisać list, włożyć list do koperty, napisać adres na kopercie i nakleić znaczek na kopertę.
     > Czy można najpierw włożyć list do koperty, a potem napisać list?
     < Nie.
+- type: structured
+  split: train
+  layer: 6
+  tags: [from:md_headings, kind:extreme, kind:filter, kind:lookup, schema:shelves, structured:read]
+  text: |-
+    Dane:
+    ```
+    ## 1
+    - Książki: 4
+    - Kubki: 3
+    ## 2
+    - Książki: 10
+    - Kubki: 2
+    ## 3
+    - Książki: 16
+    - Kubki: 7
+    ## 4
+    - Książki: 8
+    - Kubki: 10
+    ```
+    > Co jest w kolumnie „Książki” w wierszu „1”?
+    < 4.
+    > Na której półce jest najwięcej książek?
+    < Na półce 3: 16.
+    > W których wierszach liczba w kolumnie „Kubki” jest większa niż 7?
+    < 4.
 - type: summer_drink
   split: train
   layer: 4
+  tags: [scene:summer_drink]
   text: |-
     Było lato. Świeciło słońce. Na dworze było gorąco. Mama miała mleko. Fortunata Błażejczak długo bawiła się na dworze. Dlatego Fortunata była spragniona i powiedziała mamie: „Tak chce mi się pić, że wypiłabym całą rzekę!” To była przesada: po prostu bardzo chciała pić. Mama potem dała Fortunacie mleko. Teraz Fortunata je miała i była zadowolona. Wypiła mleko. Teraz nie chciała już pić.
     > Streść tekst jednym zdaniem.
@@ -1943,6 +2118,7 @@
 - type: swap_colors
   split: probe
   layer: 2
+  tags: [cup:red, cup:yellow, scene:swap_colors]
   text: |-
     Na początku:
     | Kto | Co |
@@ -1961,6 +2137,7 @@
 - type: swim_sign
   split: train
   layer: 4
+  tags: [scene:swim_sign]
   text: |-
     Był upalny dzień i Idalia Molak przyszła nad rzekę.
     1. Przy wodzie pani Molak zobaczyła tabliczkę: „Kąpiel zabroniona”. Bardzo chciała się wykąpać.
@@ -1980,6 +2157,7 @@
 - type: take_and_hide
   split: train
   layer: 2
+  tags: [scene:take_and_hide]
   text: |-
     Adaś i telefon
     Adaś chciał telefon. Telefon leżał obok Demetrii. Demetria go wzięła. Adaś nie widział go, gdyż Demetria go schowała. Adaś nie wiedział, gdzie jest telefon, i długo go szukał. Wreszcie go znalazł i teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
@@ -1994,6 +2172,7 @@
 - type: talk
   split: train
   layer: 1
+  tags: [scene:come_and_ask]
   text: |-
     Indira Łacińska bardzo się ucieszyła, bo Rut Abramowicz dała jej książkę.
     > Jak się czuje Indira?
@@ -2005,6 +2184,7 @@
 - type: tidy_rule
   split: train
   layer: 3
+  tags: [scene:tidy_rule]
   text: |-
     Leander miał piłkę i lalkę. Mama powiedziała mu: „Trzeba posprzątać zabawki”. Dlatego Leander włożył piłkę do pudełka. Później Leander włożył lalkę do pudełka.
     > Gdzie jest piłka?
@@ -2018,6 +2198,7 @@
 - type: tidy_up
   split: train
   layer: 3
+  tags: [scene:tidy_up]
   text: |-
     Jedzenie leżało obok Wielisławy Drygas. Pod krzesłem było pudełko. Wielisława wzięła jedzenie. Potem włożyła jedzenie do pudełka. Potem przeniosła pudełko na półkę.
     > Gdzie jest jedzenie?
@@ -2027,6 +2208,7 @@
 - type: tidy_up_told_back
   split: valid
   layer: 3
+  tags: [scene:tidy_up_told_back]
   text: |-
     Hugon i książka
     Książka leżała obok Hugona. Pod stołem było pudełko. Hugon wziął książkę i przeniósł pudełko na półkę. Przedtem włożył książkę do pudełka.
@@ -2041,15 +2223,28 @@
 - type: tired_evening
   split: train
   layer: 4
+  tags: [scene:tired_evening]
   text: |-
     Le soir, Lilian mangea une pomme au dîner et courut un bon moment, c'est pourquoi il se fatigua.
     > Przypomnij mi, dlaczego Lilian się zmęczył.
     < Bo Lilian długo biegał.
     > Powiedz, czy Lilian nie jest zmęczony.
     < Nie.
+- type: tired_morning
+  split: train
+  layer: 5
+  tags: [scene:tired_morning]
+  text: |-
+    > Opowiedz mi jakąś historię.
+    < Rano Wenera Sieprawska zjadła jabłko na śniadanie. Ponieważ Wenera biegała i biegała, zmęczyła się.
+    > Wyjaśnij, dlaczego Wenera się zmęczyła.
+    < Bo Wenera długo biegała.
+    > Czy Wenera jest zmęczona?
+    < Tak.
 - type: tired_sleep
   split: valid
   layer: 2
+  tags: [scene:tired_sleep]
   text: |-
     Wieczorem Gustawa Such długo biegała, dlatego się zmęczyła. Później poszła spać. Gustawa długo spała. Następnego ranka się obudziła i teraz nie była zmęczona.
     > czy wiadomo, dlaczego Gustawa się zmęczyła
@@ -2061,6 +2256,7 @@
 - type: took_one_of_two
   split: train
   layer: 3
+  tags: [scene:took_one_of_two]
   text: |-
     Ksenia Sarnowska zostawiła książkę i kubek w domu. Wkrótce gdzieś poszła. Myślała, że kubek wciąż jest w domu. Dobrogost wziął książkę i wyszedł.
     > Gdzie jest książka?
@@ -2074,6 +2270,7 @@
 - type: toys_in_all
   split: train
   layer: 3
+  tags: [scene:toys_in_all]
   text: |-
     Izabela miała jedną piłkę i cztery lalki. Znalazła jeszcze cztery lalki.
     > powiedz, ile lalek ma teraz Izabela
@@ -2083,6 +2280,7 @@
 - type: trade
   split: train
   layer: 5
+  tags: [book:red, scene:trade]
   text: |-
     Wiaczesław miał czerwoną książkę. Joanna miała jedzenie. Joanna była dobra. Wiaczesław był dobry. Joanna poprosiła go o książkę, którą tak bardzo chciała przeczytać. Z tego powodu Wiaczesław dał jej książkę. Teraz Joanna ją miała i bardzo się ucieszyła. Wiaczesław powiedział Joannie: „Daj mi, proszę, jedzenie”. Dlatego Joanna dała mu jedzenie. Wiaczesław się ucieszył. To była sprawiedliwa wymiana.
     > Ciekawe, gdzie jest książka?
@@ -2096,6 +2294,7 @@
 - type: traits_apart
   split: train
   layer: 2
+  tags: [bag:black, bag:blue, scene:traits_apart]
   text: |-
     Pod łóżkiem była niebieska torba. Czarna torba była na pudełku.
     > Gdzie się teraz znajduje niebieska torba? Odpowiedz po angielsku.
@@ -2126,6 +2325,7 @@
 - type: truth_after_lie
   split: valid
   layer: 3
+  tags: [scene:truth_after_lie]
   text: |-
     > Czy wiadomo, dlaczego Honorat Ciborski nie widział jajka? Przeczytaj opowiadanie i odpowiedz.
     Honorat chciał jajko. Polikarp Rychlik je miał. Honorat był blisko. Ponieważ Polikarp schował jajko, Honorat go nie widział. Honorat nie wiedział, gdzie jest jajko. Polikarp okłamał go: „Jajko jest na półce”. Mimo że Honorat szukał go na półce, nie znalazł go i się zdziwił. Był smutny. Tym razem Polikarp był uczciwy i powiedział mu, gdzie naprawdę jest jajko. Honorat obwinił Polikarpa o kłamstwo.
@@ -2139,6 +2339,7 @@
 - type: two_gifts
   split: train
   layer: 2
+  tags: [scene:two_gifts]
   text: |-
     Bibiana Szumielewicz i Romualda
     Bibiana miała dziesięć telefonów. Dała Romualdzie pięć telefonów. Następnie dała pani Chachulskiej jeden telefon.
@@ -2153,19 +2354,21 @@
 - type: two_gifts_then_eat
   split: train
   layer: 3
+  tags: [scene:two_gifts_then_eat]
   text: |-
-    Unisław miał dziesięć cukierków. Dał Oliwerowi pięć cukierków. Później dał Arnoldowi trzy cukierki. Teraz Unisław miał dwa cukierki. Potem zjadł jeden cukierek. Teraz miał jeden cukierek.
-    > Kto dał Oliwerowi pięć cukierków?
-    < Unisław.
-    > Policz, ile cukierków ma Unisław.
+    > powiedz, ile cukierków ma teraz Brian Żółtański. przeczytaj opowiadanie i odpowiedz
+    Brian miał pięć cukierków. Dał panu Żaboklickiemu dwa cukierki. Następnie dał Arianie jeden cukierek. Brian potem zjadł jeden cukierek.
     < Jeden cukierek.
-    > Nie, chodziło mi o Oliwera.
-    < Pięć cukierków.
-    > Kto ma więcej cukierków: Unisław czy Oliwer?
-    < Oliwer.
+    > powiedz, kto dał panu Żaboklickiemu dwa cukierki
+    < Brian.
+    > czy wiadomo, ile cukierków ma pan Żaboklicki
+    < Dwa cukierki.
+    > kto ma więcej cukierków: Brian czy pan Żaboklicki
+    < Pan Żaboklicki.
 - type: two_into_one
   split: train
   layer: 2
+  tags: [scene:two_into_one]
   text: |-
     Kubek leżał obok pani Komorniczak. Obok niej leżał telefon. Rano pani Komorniczak wzięła telefon. Położyła telefon pod łóżkiem. Wieczorem wzięła kubek. Pani Komorniczak położyła kubek pod łóżkiem.
     > Gdzie jest kubek?
@@ -2187,6 +2390,7 @@
 - type: vegetables_in_all
   split: train
   layer: 4
+  tags: [scene:vegetables_in_all]
   text: |-
     Leda
     Leda miała cztery ogórki i pięć marchewek. Zjadła trzy marchewki. Teraz miała dwie marchewki.
@@ -2197,6 +2401,7 @@
 - type: visit_grandparent
   split: train
   layer: 4
+  tags: [scene:visit_grandparent]
   text: |-
     Babcia miała marchewkę. Marcelina poszła do niej. Babcia dała Marcelinie marchewkę. Marcelina się ucieszyła. Marcelina podziękowała babci.
     > Gdzie w tej chwili jest marchewka? Odpowiedz, proszę, po hiszpańsku.
@@ -2216,6 +2421,7 @@
 - type: wake_child
   split: train
   layer: 5
+  tags: [scene:wake_child]
   text: |-
     Rano mama obudziła Ramę. Rama umył twarz. Rama potem się ubrał i zjadł śniadanie.
     > Ciekawe, kto obudził Ramę?
@@ -2223,6 +2429,7 @@
 - type: walk_dog
   split: valid
   layer: 2
+  tags: [scene:walk_dog]
   text: |-
     > Pies szczekał. Co było potem? Przeczytaj tekst i odpowiedz na pytanie.
     Marika miała psa. Pies chciał iść na spacer, i dlatego szczekał. Marika poszła z psem na spacer. Pies się ucieszył.
@@ -2232,6 +2439,7 @@
 - type: wash_before_eating
   split: train
   layer: 3
+  tags: [scene:wash_before_eating]
   text: |-
     Prospero był głodny. Miał jajko.
     1. Prospero powiedział: „Jestem tak głodny, że zjadłbym konia!” To była przesada: po prostu był bardzo głodny.
@@ -2242,6 +2450,7 @@
 - type: wash_rule
   split: train
   layer: 4
+  tags: [scene:wash_rule]
   text: |-
     > kto powiedział Christophe’owi, że przed jedzeniem trzeba umyć ręce? przeczytaj tekst i odpowiedz na pytanie
     Christophe był głodny i miał ogórek. Tata powiedział mu: „Przed jedzeniem trzeba umyć ręce”. Z tego powodu Christophe umył ręce i zjadł ogórek. Teraz nie chciał już jeść.
@@ -2251,15 +2460,15 @@
 - type: whole_day
   split: train
   layer: 5
+  tags: [scene:whole_day]
   text: |-
     Elvis Powęska rano się obudził i ubrał. Następnie zjadł jajko na śniadanie. Wieczorem zjadł kolację i umył twarz. Następnie poszedł spać.
     > O jakiej porze dnia Elvis się obudził?
     < Rano.
-    > O jakiej porze dnia Elvis zjadł kolację?
-    < Wieczorem.
 - type: wigilia
   split: train
   layer: 7
+  tags: [scene:wigilia]
   text: |-
     > Napisz krótką historię.
     < Była Wigilia. Jenny Jackowiak czekała na pierwszą gwiazdkę. W końcu zobaczyła pierwszą gwiazdkę na niebie. Radomir potem podzielił się z panią Jackowiak opłatkiem i powiedział jej: „Wesołych Świąt!” Pani Jackowiak odpowiedziała: „Wesołych Świąt, Radomirze!”
@@ -2268,6 +2477,7 @@
 - type: winter_hat
   split: train
   layer: 5
+  tags: [scene:winter_hat]
   text: |-
     Była zima. Na dworze było zimno. Christian chciał iść na spacer. Miał kurtkę. Babcia powiedziała mu: „Na dworze jest zimno, ubierz się ciepło”. Z tego powodu Christian założył kurtkę i poszedł na spacer.
     > To gdzie jest kurtka? Odpowiedz po francusku.
@@ -2279,6 +2489,7 @@
 - type: witness
   split: train
   layer: 1
+  tags: [scene:witness]
   text: |-
     Laurencja Gajak miała książkę. Mania była blisko. Ivan chciał książkę. Pani Gajak ją schowała. Dlatego Ivan jej nie widział. Ivan nie wiedział, gdzie jest książka. Mania powiedziała mu, gdzie jest książka.
     > Ivan nie widział książki. dlaczego
@@ -2290,6 +2501,7 @@
 - type: words
   split: train
   layer: 1
+  tags: [book:practice]
   text: |-
     > Jedna skarpetka jest w kropki, druga gładka. [„możliwy”, „ostatni”, „różny”, „cały”] Które słowo lub wyrażenie pasuje najlepiej?
     < Różny.
