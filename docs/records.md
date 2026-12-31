@@ -1183,11 +1183,11 @@ end, in the question's first wording, and not with the story:
 
 ```text
 Андрей П'ятецький мав вісім огірків. Дав Федорі три огірки. Потім дав Арні три огірки.
-> Хто ж дав Федорі три огірки?
+> То хто дав Федорі три огірки?
 < Андрей.
-> Скажи, скільки огірків тепер в Андрея.
+> Цікаво, скільки огірків в Андрея?
 < Два огірки.
-> Можеш сказати, скільки огірків у Федори?
+> Скільки огірків тепер у Федори?
 < Три огірки.
 > Розкажи, що таке дрібниця.
 < Щось не важливе, про що люди мало думають.
@@ -3418,11 +3418,18 @@ questions ask it back in the third person:
 — Дякую! — сказав Любослав.
 > Хто привітався першим?
 < Любослав.
-> Підкажи, як почувається Любослав.
+> Як почувається Любослав зараз?
 < Погано.
 > Чому Любослав почувається погано?
 < Бо Любослав марно чекав Ратимира весь день.
 ```
+
+(*"Reuven Marchenko went to Liuboslav. 'Hi, Reuven!' said Liuboslav.
+'Hi, Liuboslav!' said Reuven. 'How are you?' 'Not so good,' Liuboslav
+answered. 'What happened?' 'I waited all day for Ratymyr Felipenko in
+vain.' 'I’m sorry.' 'Thank you!' said Liuboslav. — Who said hello first?
+— Liuboslav. — How does Liuboslav feel now? — Bad. — Why does Liuboslav
+feel bad? — Because Liuboslav waited all day for Ratymyr in vain."*)
 
 A talk about a scene's feeling, half of those with a one-step
 cause (`CAUSE`), is told instead as a short text of its own (`cause`):
@@ -3434,35 +3441,28 @@ time — and a yes-no of the cause. No one meets, so no one is greeted:
 
 ```text
 Хосе Лазурко розчарувався, бо Арні не дав йому води.
-> Скажи, як почувається Хосе.
+> Підкажи, як почувається Хосе.
 < Розчарований.
 > А чому?
 < Бо Арні не дав Хосе води.
-> Правда, що Арні не дав Хосе води?
+> Чи можна сказати, що Арні не дав Хосе води?
 < Так.
 
-Ulysses ate some food, and so he felt very happy.
-> Tell me how Ulysses feels.
+Erwin Cooksey ate some bread, so he felt happy.
+> Tell me how Erwin feels.
 < Happy.
-> Why?
-< Because Ulysses ate some food.
+> And why?
+< Because Erwin ate some bread.
 ```
 
-(*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said
-Yevhenii. 'How are you?' 'Hi!' answered Mykhailyna. 'Bad.' 'What
-happened?' 'Kaia did not give me the book I so wanted to read.' 'I'm
-sorry.' 'Thank you! See you!' 'See you!' said Yevhenii. — Who said
-hello first? — Yevhenii. — How does Mykhailyna feel? — Bad. — Why does
-Mykhailyna feel bad? — Because Kaia did not give Mykhailyna the book. —
-Is it true that Kaia did not give Mykhailyna the book? — Yes."*)
 In half of the talks the "why" right after "how does she feel" is asked
-as a chat asks it, bare: «Чому?» or «А чому?», "Why?", «¿Por qué?», «Dlaczego?». The
-answer is the same, so a reader learns that both ask one thing:
+as a short follow-up such as «Чому?», «А чому?», "Why?", "And why?",
+«¿Por qué?» or «Dlaczego?». The answer stays the same.
 
 ```text
-> How does Giselle feel now?
+> How does Giselle feel?
 < Happy.
-> Why?
+> And why?
 < Because Madelaine gave a book to Giselle.
 ```
 
@@ -3496,11 +3496,11 @@ forgives, or not:
 Тіна: Мені дуже шкода.
 > Хто привітався першим?
 < Тіна.
-> Хто попросив вибачення в Йони?
+> Хто ж попросив вибачення в Йони?
 < Тіна.
-> Можеш пояснити, чому Тіна попросила вибачення в Йони?
+> Чому Тіна попросила вибачення в Йони?
 < Бо Тіна не дала Йоні огірка.
-> Правда, що Йона пробачив Тіні?
+> Підкажи, чи правда, що Йона пробачив Тіні.
 < Ні.
 ```
 
@@ -3515,9 +3515,9 @@ In a **request** one asks, with «будь ласка», for what the other has
 — Шкода.
 > Хто привітався першим?
 < Барбара.
-> То хто попросив у Порфирія грушу?
+> Підкажи, хто попросив у Порфирія грушу.
 < Барбара.
-> Чому Порфирій не дав Барбарі груші?
+> Порфирій не дав Барбарі груші. Чому?
 < Бо Порфирій не хотів.
 > Чи дав Порфирій Барбарі грушу?
 < Ні.
@@ -3542,9 +3542,9 @@ other; or the group sees a child standing alone and calls them in:
 < Йоланта.
 > Цікаво, хто не хотів грати в м'яч?
 < Стів.
-> Можеш пояснити, чому Стів передумав?
+> Стів передумав. Чому?
 < Бо всі інші хотіли грати в м'яч.
-> Усі діти домовилися грати в хованки, так?
+> Правда, що всі діти домовилися грати в хованки?
 < Ні.
 ```
 

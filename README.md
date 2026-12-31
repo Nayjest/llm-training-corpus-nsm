@@ -5,52 +5,57 @@ vocabulary, maximal structure, no LLM anywhere in the generation.**
 
 Stories are simulated, not written. A scenario runs in a tiny world
 model, every step is checked against the world state, and the result is
-rendered in **English, Ukrainian, Spanish and Polish** together with
-questions whose answers are read from the final state — so they cannot
-contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 38,147
-records, uses 2,595 distinct word forms, names and numbers included.
+rendered in **English, French, German, Polish, Spanish and Ukrainian**.
+Questions draw their answers from the simulated world. The vocabulary
+builds on the semantic primes of Natural Semantic Metalanguage (NSM).
+The [release tables](datasets/README.md) give the record and vocabulary
+counts for each language.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Jodee had an umbrella that Claude wanted. She left it at home. She went
-out. Claude took the umbrella. Jodee later came back and thought that
-the umbrella was still at home. She looked for it there, yet she did not
-find it. She was very surprised and felt sad.
-> Do you know why Jodee did not find the umbrella?
-< Because Claude took the umbrella.
-> Do you know who left the umbrella at home?
-< Jodee.
-> Jodee went out. What happened after that?
-< Claude took the umbrella.
-> And then?
-< Jodee came back.
-> Did Jodee have the umbrella at first?
+Erika and the carrot
+Ben really wanted a carrot. Erika had it. She left it at home and went
+out. Ben took the carrot. Later Erika came back and thought that the
+carrot was still at home. She looked for it there, but she did not find
+it and was very surprised. Where could the carrot be? Erika was sad.
+> For what reason didn't Erika find the carrot?
+< Because Ben took the carrot.
+> Ben has the carrot, right?
 < Yes.
+> Do you know how Erika feels?
+< Sad.
+> And why?
+< Because Erika did not find the carrot.
+> Ben took the carrot. What happened after that?
+< Erika came back.
+> And then?
+< Erika looked for the carrot at home.
 ```
 
-A scene of the same scenario in Ukrainian; Spanish and Polish are
-rendered the same way, and `python -m nsm --lang uk --types false_belief
---n 1 --print` draws a new one. Both are records of the datasets:
+The Ukrainian example below follows the same scenario. Both examples
+come from the released datasets. Run `python -m nsm --lang uk --types
+false_belief --n 1 --print` to draw another one.
 
 ```text
-У Судислава Крип'якевича був хліб. Антал Андрущак дуже хотів з'їсти
-його. Судислав залишив його вдома й кудись пішов. Антал узяв хліб. Потім
-Судислав повернувся. Він думав, що хліб досі вдома. Шукав його там, але
-не знайшов. Де ж був хліб? Судислав дуже здивувався й засмутився.
-> Перекажи коротко, що сталося.
-< Антал узяв хліб, а Судислав шукав його вдома, але не знайшов.
-> Скажи, де хліб.
-< В Антала.
-> Підкажи, чому Судислав не знайшов хліба.
-< Бо Антал узяв хліб.
-> То хто залишив хліб удома?
-< Судислав.
-> Цікаво, як почувається Судислав?
+Судислав Крип'якевич дуже хотів з'їсти хліб. В Антала Андрущака був
+хліб. Антал залишив його вдома й кудись пішов. Судислав узяв хліб. Потім
+Антал повернувся. Він думав, що хліб досі вдома. Шукав його там, але не
+знайшов. Де ж був хліб? Антал дуже здивувався й засмутився.
+> Перекажи текст одним реченням.
+< Судислав узяв хліб, а Антал шукав його вдома, але не знайшов.
+> Цікаво, чому Антал дуже здивувався?
+< Бо Антал думав, що хліб досі вдома.
+> Чи хліб удома?
+< Ні.
+> Підкажи, як почувається Антал.
 < Сумує.
+> А чому?
+< Бо Антал не знайшов хліба.
+> Антал повернувся. Що було потім?
+< Антал шукав хліб удома.
 ```
 
 ## Contents
