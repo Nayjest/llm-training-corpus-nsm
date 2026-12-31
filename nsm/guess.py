@@ -27,6 +27,13 @@ the answer for, so that each lands near half and half:
 Who did what, why and when the scenario fixes: «Хто сховав м'яч?» is
 the hider, named first. Those are counted, and listed with `--all`.
 
+A «when» of an action whose time of day people know (`known` in its
+pack: one wakes in the morning, finds a Christmas present the next
+morning) is the kind `known`: a reader who knows the world answers it
+without the text, and should. Its answers are counted apart, outside
+the baseline and the packs' shares. Its patterns are found by telling
+`KNOWN_SCENES` scenes of every scenario with such an action.
+
 The structured records (docs/proposals/formats.md §5) are read back by
 their checker and held to three rules of their own, each over `LEAST`
 answers or more: a yes-no — of a cell, or whether data is valid — is yes
@@ -55,7 +62,7 @@ from pathlib import Path
 
 from nsm.core import forms, names, yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language, casual
-from nsm.core.story import Library
+from nsm.core.story import Ask, Library, generate, seeded
 
 REPO = Path(__file__).resolve().parent.parent
 LEAST = 50          # records a pattern needs before it counts as fixed
@@ -73,6 +80,7 @@ CEILING = 0.9       # a pack's question-only baseline, at most
 # moved it
 HELD = {"matter": 1.0, "life": 1.0, "physics": 1.0, "motion": 0.99, "work": 0.91,
         "holidays": 0.91}
+KNOWN_SCENES = 40   # scenes told of a scenario to find its `known` patterns
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
 YES = (0.4, 0.6)    # the share of yes among the structured records' yes-no answers
 FIRST_OVER = 0.1    # a filter's rows: the first row in them no more often than chance and this
@@ -195,30 +203,58 @@ def _matching(template: str) -> re.Pattern:
     return re.compile("".join(parts) + re.escape(template[at:]) + "$")
 
 
-def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, Counter]:
+def known(lang: Language, library: Library, masks: Masks) -> frozenset[str]:
+    """The patterns of a «when» asked of a `known` action, as `_asked`
+    masks them: told from `KNOWN_SCENES` scenes of each scenario that has
+    one, typed both as written and as people type (core/typos.py)."""
+    actions = {a for a, action in library.actions.items() if action.known}
+    out: set[str] = set()
+    for name, scenario in library.scenarios.items():
+        if (not any(step.get("action") in actions for step in scenario.steps)
+                or not lang.supports(scenario, library.actions)):
+            continue
+        for i in range(KNOWN_SCENES):
+            scene = generate(library, seeded("known", name, i), name)
+            asked = [q for q in scene.questions]
+            lines = lang.render(scene).split("\n")[-2 * len(asked):] if asked else []
+            for q, line in zip(asked, lines[::2]):
+                if q.kind == Ask.WHEN and q.about.action in actions:
+                    question = line.removeprefix("> ")
+                    out |= {masks.mask(question, {}), masks.mask(casual(question), {})}
+    return frozenset(out)
+
+
+def patterns(records: list[dict], masks: Masks, kinds: set[str],
+             knowledge: frozenset[str] = frozenset()) -> dict[tuple, Counter]:
     """(kind, pattern) → its answers, masked; train stories and talks."""
     found: dict[tuple, Counter] = defaultdict(Counter)
-    for _, key, said in _asked(records, masks, kinds):
+    for _, key, said in _asked(records, masks, kinds, knowledge):
         found[key][said] += 1
     return found
 
 
 def packs(records: list[dict], masks: Masks, pack_of: dict[str, str],
-          found: dict[tuple, Counter]) -> dict[str, tuple[int, int]]:
+          found: dict[tuple, Counter],
+          knowledge: frozenset[str] = frozenset()) -> dict[str, tuple[int, int]]:
     """A pack → its answers, and how many of them the guesser of the whole
-    corpus (`found`) gets right; talks are the pack `talk`."""
+    corpus (`found`) gets right; talks are the pack `talk`. A `known`
+    answer is not counted."""
     best = {key: answers.most_common(1)[0][0] for key, answers in found.items()}
     out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
-    for record, key, said in _asked(records, masks, set(pack_of)):
+    for record, key, said in _asked(records, masks, set(pack_of), knowledge):
+        if key[0] == "known":
+            continue
         row = out[pack_of.get(record["type"], "talk")]
         row[0] += 1
         row[1] += said == best[key]
     return {pack: (n, right) for pack, (n, right) in out.items()}
 
 
-def _asked(records: list[dict], masks: Masks, kinds: set[str]):
+def _asked(records: list[dict], masks: Masks, kinds: set[str],
+           knowledge: frozenset[str] = frozenset()):
     """(record, (kind, pattern), answer) of each question of the train
-    stories and talks, masked."""
+    stories and talks, masked; a pattern in `knowledge` is of the kind
+    `known`."""
     for record in records:
         if record["split"] != "train" or (record["type"] not in kinds and record["type"] != "talk"):
             continue
@@ -236,7 +272,10 @@ def _asked(records: list[dict], masks: Masks, kinds: set[str]):
             said = masks.mask(answer, order, question)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said
-            yield record, (kind, talk + masks.mask(question, {})), said
+            pattern = masks.mask(question, {})
+            if kind == "other" and not talk and pattern in knowledge:
+                kind = "known"
+            yield record, (kind, talk + pattern), said
 
 
 def fixed(found: dict[tuple, Counter], least: int = LEAST,
@@ -252,23 +291,25 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
     packs above their ceiling fail."""
     lang = Language.load(code)
     masks, library = Masks.of(lang), Library.load()
-    found = patterns(records, masks, set(library.scenarios))
+    knowledge = known(lang, library, masks)
+    found = patterns(records, masks, set(library.scenarios), knowledge)
     total = Counter()
     right = Counter()
     for (kind, _), answers in found.items():
         total[kind] += sum(answers.values())
         right[kind] += answers.most_common(1)[0][1]
-    stuck = fixed(found)
+    stuck = [(key, answers) for key, answers in fixed(found) if key[0] != "known"]
     failing = [(key, answers) for key, answers in stuck if key[0] in DRAWN]
-    every = sum(total.values())
+    every = sum(n for kind, n in total.items() if kind != "known")
     lines = [f"{code}: {every:,} answers, question-only baseline "
-             f"{sum(right.values()) / max(every, 1):.1%}; fixed: {len(failing)} drawn, "
-             f"{len(stuck) - len(failing)} by the scenario",
+             f"{sum(n for kind, n in right.items() if kind != 'known') / max(every, 1):.1%}; "
+             f"fixed: {len(failing)} drawn, {len(stuck) - len(failing)} by the scenario; "
+             f"{total['known']:,} more known",
              "  by kind: " + ", ".join(f"{kind} {total[kind]:,} at {right[kind] / total[kind]:.0%}"
                                        for kind in sorted(total))]
     shares = {pack: right / n for pack, (n, right) in
               packs(records, masks, {name: s.pack for name, s in library.scenarios.items()},
-                    found).items()}
+                    found, knowledge).items()}
     highest = sorted(shares, key=lambda pack: -shares[pack])
     lines.append("  by pack, the highest: " + ", ".join(f"{pack} {shares[pack]:.0%}"
                                                         for pack in highest[:6]))

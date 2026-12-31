@@ -133,6 +133,7 @@
   roles: {agent: person}
   add: [[shoes_out, agent]]
   say: leave_shoes
+  known: true
 
 # en, Christmas: a grown-up puts a present under the tree in the evening,
 # the child finds it the next morning and thanks for it
@@ -142,6 +143,7 @@
   del: [[at, patient, agent]]
   add: [[under_tree, patient, agent]]
   say: put_present
+  known: true
 
 - action: find_present
   roles: {agent: person, patient: thing, other: person}
@@ -149,6 +151,7 @@
   del: [[under_tree, patient, other], [asleep, agent]]
   add: [[at, patient, agent], [owes_thanks, agent, other]]
   say: find_present
+  known: true
   entails:
     - {pred: feel_good, args: {experiencer: agent}}
 
@@ -158,6 +161,7 @@
   del: [[shoes_out, agent], [asleep, agent]]
   add: [[at, patient, agent]]
   say: find_by_shoes
+  known: true
   entails:
     - {pred: from_kings, args: {theme: patient}}
     - {pred: feel_good, args: {experiencer: agent}}
@@ -203,6 +207,7 @@
   requires: [[tree_decorated]]
   add: [[bell_rang]]
   say: hear_bell
+  known: true
 
 - action: find_christkind_gift
   roles: {agent: person, patient: thing}
@@ -222,6 +227,7 @@
   del: [[shoes_out, agent], [asleep, agent]]
   add: [[at, patient, agent]]
   say: find_in_boots
+  known: true
   entails:
     - {pred: from_nikolaus, args: {theme: patient}}
     - {pred: feel_good, args: {experiencer: agent}}
@@ -253,6 +259,7 @@
 - action: dine_family
   roles: {agent: person}
   say: dine_family
+  known: true
 
 - action: find_noel_gift
   roles: {agent: person, patient: thing}
@@ -260,6 +267,7 @@
   del: [[shoes_out, agent], [asleep, agent]]
   add: [[at, patient, agent]]
   say: find_by_shoes
+  known: true
   entails:
     - {pred: from_pere_noel, args: {theme: patient}}
     - {pred: feel_good, args: {experiencer: agent}}

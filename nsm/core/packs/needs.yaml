@@ -72,6 +72,7 @@
   requires: [[asleep, agent]]
   del: [[asleep, agent], [tired, agent]]
   say: wake_up
+  known: true
 
 # the same, after a tired evening: «Тепер вона не була втомлена»
 - action: wake_rested
@@ -79,6 +80,7 @@
   requires: [[asleep, agent], [tired, agent]]
   del: [[asleep, agent], [tired, agent]]
   say: wake_up
+  known: true
   entails:
     - {pred: not_tired, link: now, obvious: true, args: {experiencer: agent}}
 
