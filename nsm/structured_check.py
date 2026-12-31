@@ -184,6 +184,9 @@ def problems(lang, text: str) -> list[str]:
     """What is wrong with one record, read from its text alone; a record
     whose answer is a block of data is `structured_change`'s."""
     lines = text.split("\n")
+    from nsm import structured_repair
+    if structured_repair.asks_repair(lang, next((line[2:] for line in lines if line.startswith("> ")), "")):
+        return structured_repair.problems(lang, text)
     if any(line.startswith("< ") and chat.opens_block(line[2:]) for line in lines):
         from nsm import structured_change
         return structured_change.problems(lang, text)

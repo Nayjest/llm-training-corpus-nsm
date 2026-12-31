@@ -293,3 +293,52 @@
       html_list: {ol: une liste numérotée}
       md_table: {aligned: "les colonnes alignées, les nombres à droite"}
       fixed: {right: les nombres à droite}
+  # The `repair` records (the frames of uk/structured.yaml).
+  repair:
+    valid: ["Est-ce que {this} est bien écrit ?", "Vérifie {this}.", "Est-ce que tout est correct ici ?", "Y a-t-il des erreurs dans ces données ?"]
+    wrong: ["Qu'est-ce qui ne va pas ici ?", "Trouve l'erreur.", "Où est l'erreur ?", "Pourquoi cela ne se lit pas ?"]
+    python: ["Python affiche `JSONDecodeError: {message}`. Qu'est-ce qui ne va pas ?", "À la lecture, on obtient l'erreur `{message}`. Qu'est-ce que cela veut dire ?"]
+    fix: ["Corrige-le.", "Corrige l'erreur.", "Écris-le correctement."]
+    fill: ["Complète-le d'après le texte.", "Corrige-le d'après le texte."]
+    yes: ["Oui.", "Oui, tout est correct."]
+    no: "Non : {answer}"
+    no_bare: "Non."
+    nth: [premier, deuxième, troisième, quatrième, cinquième, sixième, septième, huitième, neuvième]
+    values: ["", une valeur, deux valeurs, trois valeurs, quatre valeurs, cinq valeurs]
+    columns: ["", une colonne, deux colonnes, trois colonnes, quatre colonnes, cinq colonnes, six colonnes]
+    causes:
+      comma: il manque une virgule
+      quote: il manque le guillemet fermant
+      trailing: il y a une virgule en trop
+      single: il y a des guillemets simples au lieu de doubles
+      bracket: il manque le crochet fermant
+      indent: le retrait a une espace de trop
+      colon: il manque l'espace après les deux-points
+      short_row: "il y a {values}, mais {columns}"
+      rule_row: il manque la ligne de tirets sous l'en-tête
+      unclosed: "la balise <{tag}> n'est pas fermée"
+    ways:
+      after: ["après {before}, {cause}"]
+      between: ["entre {value} et {after}, {cause}"]
+      line: ["à la ligne {line}, {cause}"]
+      line_col: ["ligne {pline}, colonne {pcol} : {cause}"]
+      row:
+        object: ["dans l'entrée « {row} », {cause}"]
+        record: ["dans l'entrée « {row} », {cause}"]
+        item: ["dans l'élément « {row} », {cause}"]
+        table: ["dans la ligne « {row} », {cause}"]
+      place:
+        object: ["dans le {nth} objet, {cause}"]
+        record: ["dans la {nth} entrée, {cause}"]
+        item: ["dans le {nth} élément, {cause}"]
+        table: ["dans la {nth} ligne du tableau, {cause}"]
+      field:
+        object: ["dans le champ « {key} », {cause}"]
+      quoted: ["la ligne `{broken_line}` contient l'erreur : {cause}"]
+      fragment: ["{cause} ; il faut `{fragment}`"]
+      edges:
+        end: ["à la fin, {cause}"]
+        last: ["dans la dernière ligne, {cause}"]
+        close: ["avant l'accolade fermante, {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` veut dire que {inner}"]

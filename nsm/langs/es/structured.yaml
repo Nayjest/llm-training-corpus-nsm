@@ -301,3 +301,52 @@
       html_list: {ol: una lista numerada}
       md_table: {aligned: "las columnas alineadas, los números a la derecha"}
       fixed: {right: los números a la derecha}
+  # The `repair` records (the frames of uk/structured.yaml).
+  repair:
+    valid: ["¿Está bien escrito {this}?", "Revisa {this}.", "¿Está todo bien aquí?", "¿Hay errores en estos datos?"]
+    wrong: ["¿Qué está mal aquí?", "Encuentra el error.", "¿Dónde está el error?", "¿Por qué no se puede leer?"]
+    python: ["Python dice `JSONDecodeError: {message}`. ¿Qué está mal?", "Al leerlo sale el error `{message}`. ¿Qué significa?"]
+    fix: ["Corrígelo.", "Corrige el error.", "Escríbelo bien."]
+    fill: ["Complétalo con el texto.", "Corrígelo según el texto."]
+    yes: ["Sí.", "Sí, está todo bien."]
+    no: "No: {answer}"
+    no_bare: "No."
+    nth: [primer, segundo, tercer, cuarto, quinto, sexto, séptimo, octavo, noveno]
+    values: ["", un valor, dos valores, tres valores, cuatro valores, cinco valores]
+    columns: ["", una columna, dos columnas, tres columnas, cuatro columnas, cinco columnas, seis columnas]
+    causes:
+      comma: falta una coma
+      quote: faltan las comillas de cierre
+      trailing: sobra una coma
+      single: hay comillas simples en lugar de dobles
+      bracket: falta el corchete de cierre
+      indent: la sangría tiene un espacio de más
+      colon: falta el espacio después de los dos puntos
+      short_row: "hay {values}, pero {columns}"
+      rule_row: falta la línea de guiones bajo el encabezado
+      unclosed: "la etiqueta <{tag}> no está cerrada"
+    ways:
+      after: ["después de {before} {cause}"]
+      between: ["entre {value} y {after} {cause}"]
+      line: ["en la línea {line} {cause}"]
+      line_col: ["línea {pline}, columna {pcol}: {cause}"]
+      row:
+        object: ["en el registro «{row}» {cause}"]
+        record: ["en el registro «{row}» {cause}"]
+        item: ["en el elemento «{row}» {cause}"]
+        table: ["en la fila «{row}» {cause}"]
+      place:
+        object: ["en el {nth} objeto {cause}"]
+        record: ["en el {nth} registro {cause}"]
+        item: ["en el {nth} elemento {cause}"]
+        table: ["en la {nth} fila de la tabla {cause}"]
+      field:
+        object: ["en el campo «{key}» {cause}"]
+      quoted: ["la línea `{broken_line}` tiene el error: {cause}"]
+      fragment: ["{cause}; debería ser `{fragment}`"]
+      edges:
+        end: ["al final {cause}"]
+        last: ["en la última fila {cause}"]
+        close: ["antes de la llave de cierre {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` significa que {inner}"]

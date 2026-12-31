@@ -300,3 +300,52 @@
       html_list: {ol: listę numerowaną}
       md_table: {aligned: "kolumny wyrównane, liczby do prawej"}
       fixed: {right: liczby do prawej}
+  # The `repair` records (the frames of uk/structured.yaml).
+  repair:
+    valid: ["Czy {this} jest poprawnie zapisany?", "Sprawdź {this}.", "Czy tu wszystko jest dobrze?", "Czy w tych danych są błędy?"]
+    wrong: ["Co tu jest nie tak?", "Znajdź błąd.", "Gdzie jest błąd?", "Dlaczego tego nie da się odczytać?"]
+    python: ["Python pisze `JSONDecodeError: {message}`. Co jest nie tak?", "Przy odczycie pojawia się błąd `{message}`. Co to znaczy?"]
+    fix: ["Popraw to.", "Popraw błąd.", "Zapisz to poprawnie."]
+    fill: ["Uzupełnij to na podstawie tekstu.", "Popraw to według tekstu."]
+    yes: ["Tak.", "Tak, wszystko jest dobrze."]
+    no: "Nie: {answer}"
+    no_bare: "Nie."
+    nth: [pierwszym, drugim, trzecim, czwartym, piątym, szóstym, siódmym, ósmym, dziewiątym]
+    values: ["", jedna wartość, dwie wartości, trzy wartości, cztery wartości, pięć wartości]
+    columns: ["", jedna, dwie, trzy, cztery, pięć, sześć]
+    causes:
+      comma: brakuje przecinka
+      quote: brakuje cudzysłowu zamykającego
+      trailing: jest zbędny przecinek
+      single: są pojedyncze cudzysłowy zamiast podwójnych
+      bracket: brakuje nawiasu zamykającego
+      indent: wcięcie ma o jedną spację za dużo
+      colon: brakuje spacji po dwukropku
+      short_row: "jest {values}, a kolumn {columns}"
+      rule_row: brakuje wiersza z kreskami pod nagłówkiem
+      unclosed: "znacznik <{tag}> nie jest zamknięty"
+    ways:
+      after: ["po {before} {cause}"]
+      between: ["między {value} a {after} {cause}"]
+      line: ["w wierszu {line} {cause}"]
+      line_col: ["wiersz {pline}, kolumna {pcol}: {cause}"]
+      row:
+        object: ["w rekordzie „{row}” {cause}"]
+        record: ["w rekordzie „{row}” {cause}"]
+        item: ["w punkcie „{row}” {cause}"]
+        table: ["w wierszu „{row}” {cause}"]
+      place:
+        object: ["w {nth} obiekcie {cause}"]
+        record: ["w {nth} rekordzie {cause}"]
+        item: ["w {nth} punkcie {cause}"]
+        table: ["w {nth} wierszu tabeli {cause}"]
+      field:
+        object: ["w polu „{key}” {cause}"]
+      quoted: ["błąd jest w wierszu `{broken_line}`: {cause}"]
+      fragment: ["{cause}; powinno być `{fragment}`"]
+      edges:
+        end: ["na końcu {cause}"]
+        last: ["w ostatnim wierszu {cause}"]
+        close: ["przed nawiasem zamykającym {cause}"]
+      none: ["{cause}"]
+      tool: ["`{message}` oznacza, że {inner}"]

@@ -454,5 +454,68 @@ class Converts(unittest.TestCase):
         self.assertGreater(len({(r.source, r.target) for r in made}), 100)
 
 
+
+class Repairs(unittest.TestCase):
+    """The `repair` records: each read back by `nsm.structured_repair`;
+    valid and broken about half and half; a fix in the wrong place or an
+    answer that points elsewhere caught."""
+
+    def records(self, code: str, n: int = 150):
+        from nsm.core.structured import repair
+        lang = Language.load(code)
+        out = []
+        for r in repair.made():
+            text = repair.render(lang, r)
+            if text:
+                out.append((r, text))
+            if len(out) >= n:
+                break
+        return lang, out
+
+    def test_every_record_reads_back(self):
+        from nsm import structured_repair
+        for code in CODES:
+            lang, found = self.records(code)
+            for _, text in found:
+                with self.subTest(code=code, text=text[:60]):
+                    self.assertEqual(structured_repair.problems(lang, text), [])
+
+    def test_valid_and_broken_half_and_half(self):
+        from nsm.core.structured import repair
+        made = repair.made()
+        broken = sum(bool(r.mistake) for r in made)
+        self.assertLess(abs(broken / len(made) - 0.5), 0.1)
+        self.assertEqual({r.mistake for r in made} - {""}, {m for ms in repair.MISTAKES.values() for m in ms})
+        self.assertEqual({r.way for r in made} - {""}, set(repair.WAYS))
+
+    def test_a_wrong_place_is_caught(self):
+        from nsm import structured_repair
+        lang, found = self.records("uk", 400)
+        caught = 0
+        for r, text in found:
+            if r.way not in ("line", "line_col") or r.plan not in ("no", "wrong"):
+                continue
+            wrong = re.sub(r"(рядку |рядок )(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + 1), text, count=1)
+            if wrong != text:
+                self.assertTrue(structured_repair.problems(lang, wrong), wrong)
+                caught += 1
+        self.assertGreater(caught, 3)
+
+    def test_a_fix_elsewhere_is_caught(self):
+        from nsm import structured_repair
+        lang, found = self.records("en", 80)
+        for r, text in found:
+            if r.mistake == "comma":
+                lines = text.split("\n")
+                last = max(i for i, line in enumerate(lines) if line.startswith("< "))
+                fixed = "\n".join(lines[last + 1:-1])
+                moved = fixed.replace(", ", " ", 1)
+                if moved != fixed:
+                    wrong = "\n".join(lines[:last + 1] + moved.split("\n") + ["```"])
+                    self.assertTrue(structured_repair.problems(lang, wrong), wrong)
+                    return
+        self.fail("no comma record to break")
+
+
 if __name__ == "__main__":
     unittest.main()
