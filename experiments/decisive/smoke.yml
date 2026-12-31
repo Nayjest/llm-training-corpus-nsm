@@ -1,12 +1,14 @@
-# Before the pilot (PREREG.md, Before the runs): the three arms as smoke runs on one machine,
+# Before the pilot (PREREG.md, Before the runs): the four arms as smoke runs on one machine,
 # end to end through training, the chat phase and the composition probe's report. It decides
-# nothing; about $0.10.
+# nothing; about $0.15.
 runs:
   - config: training/configs/qwen3-s-c-fast-x3-det.toml
     smoke: true
   - config: training/configs/qwen3-s-c-fast-x3-det-whole.toml
     smoke: true
   - config: training/configs/qwen3-s-c-fast-x3-det-more8.toml
+    smoke: true
+  - config: training/configs/qwen3-s-c-fast-x3-det-dw64.toml
     smoke: true
 machines: 1
 gpus: {RTX 3090: 1.0}

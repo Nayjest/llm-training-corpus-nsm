@@ -1110,6 +1110,111 @@ times an epoch from a pool.
 - At `N = 8`, a capital and a language each get six new pairs: about 600 records a
   language with pretend's grammar.
 
+## What the generator knows
+
+The generator knows things about a record that its text does not say
+([proposal](../docs/proposals/generator-targets.md)):
+
+- which spans it drew there, and from what (a person's name the first
+  time the text says it, a value a game turns around);
+- which answers a known shortcut gets wrong (the world where the text
+  says otherwise, reality where a belief differs, what happened where a
+  counterfactual asks).
+
+`[targets]` trains on that. Both uses are off by default: a config
+without `[targets]` trains as before, and each use can be turned on
+alone.
+
+```toml
+[targets]
+soft = true               # the generator's distribution where it draws a name or a value
+decision_weight = 96.0    # the decision token of a contrast answer counts 96 times
+```
+
+The marks themselves (`nsm.core.corpus.Mark`, in `Item.marks`) are what
+`nsm` makes with `build(..., marks=True)`: a `free` mark is a span of a
+line with its alternatives, an `answer` mark an answer line with what
+its shortcut answers ([the code](../nsm/core/corpus.py)).
+
+- **The marks come with the pool.** `python -m training.pool K --marks`
+  draws every record of a pool again with its marks (`nsm.core.corpus.Mark`).
+  It writes `marks.json.gz` next to each language's `train.txt`, the records
+  by their text. `pool = 1` is the release's train split itself. A run with
+  `[targets]` draws them where they are missing, and `training.cloud` ships
+  them with the pool.
+- **Soft targets.** The k-th token of a free span is trained on the
+  alternatives' distribution of the next token, given the span's own first
+  k − 1 tokens. A token where the alternatives do not branch keeps its hard
+  target.
+- **The decision token** of a contrast answer is the one where the answer
+  first differs from its shortcut's answer: ` сумці` in «У сумці.» against
+  «У шухляді.», or the first token where no shortcut is said («Ні»,
+  «Невідомо»). Its loss counts `decision_weight` times, in the main phase
+  and in the chat phase. λ is set by the share of the loss the decision
+  tokens carry: here one comes in about nine rows, so 1,000 gives them
+  about 13% of the main phase's loss and 26% of the chat phase's
+  (the generator-targets pilot, #523). Each train row
+  logs that share (`decision_share`), and `run.json` keeps it by phase.
+  The loss share proved the wrong guide. At 1,000 the decision tokens
+  made most of the gradient, the clip at 1.0 bound on 55% of the steps,
+  and the pilot lost 53 of the 977 checks. Size λ by the gradient
+  instead: at 96 the clip bound on 4% of the steps
+  ([#523](https://github.com/Nayjest/llm-training-corpus-nsm/pull/523)).
+- **The loss** is the sum of weight × loss over the targets, divided by
+  their number, the FAGI line's loss. At a soft position the loss is
+  −Σ p log q. The train loss the run logs is this loss.
+- **Where the codes go.** `training/targets.py` works out each record's
+  codes in the corpus, chat and plain layouts. They ride in the high bits
+  of the packed ids, so skill, book and instruction rows mix with them as
+  they are. The trainer splits them off before the model reads the ids.
+  Without `[targets]` nothing changes.
+- **Run ids.** A config with `[targets]` has a name of its own
+  (`qwen3-s-c-fast-x3-det-soft-dw1000`), which `training.test_targets` checks.
+  `run.json` keeps how many targets were placed, under `dataset.targets`.
+
+`--deterministic` (or `[train] deterministic = true`) fixes cuBLAS's
+workspace (`CUBLAS_WORKSPACE_CONFIG=:4096:8`) before CUDA starts and turns
+on PyTorch's deterministic algorithms. In the FAGI line that made two runs
+of a seed bit-identical across hosts, where without it they differed by
+about 7 points. It does not change a run's id.
+
+### Reading the marks
+
+`marks.json.gz` holds one language's marks, by record:
+
+```text
+{"version": 1,
+ "tables": [[[form, weight], …], …],
+ "records": {key: [[role, family, line, at, text, table, answer, shortcut], …]}}
+```
+
+- `key` is `targets.key(text)`: the first 16 hex digits of the SHA-1 of
+  the record's text, its newlines at either end left out.
+- Each row is one mark, its fields in `Mark`'s order. `table` is the
+  index of the free span's alternatives in `tables`, or −1 for none: the
+  names of one gender in one case share a table.
+- The pool's `meta.json` keeps, for each language, how many records
+  there are, how many carry marks, and the marks by family (`marks`).
+
+```python
+from training import pool, targets
+
+tables, records = targets.read(pool.folder("0.30.0", 4) / "uk" / "marks.json.gz")
+text = pool.records("0.30.0", 4, "uk")[0][0]          # the pool's first record
+for role, family, line, at, span, table, answer, shortcut in records.get(targets.key(text), []):
+    alts = tables[table] if table >= 0 else []
+```
+
+**A new record type** needs nothing here. `training.pool K --marks` draws
+the one-pass records with `build(..., marks=True)`, so a module's
+`marks` comes with the next marks drawn. A pool that has its marks keeps
+them, though: `ensure_marks` draws a language only where `meta.json`
+names no `marks.json.gz` for it, and a change to marks changes no text,
+so the datasets' version and the pool's folder stay the same. To draw
+them again, delete the file and its entry in `meta.json`'s `sha256`. The
+codes files are named by the tokenizer and the marks file's hash, so new
+marks get codes of their own.
+
 ## External books
 
 Every size reads the same six-language book collection by default.

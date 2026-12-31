@@ -76,7 +76,11 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         for code, pin in access_pool.pins(d).items():
             access.add(access_pool.ensure(code, pin).relative_to(REPO).as_posix())
         if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
+            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"),
+                        marks=bool(common.targets_config(cfg)))
+            if common.targets_config(cfg):
+                from training import targets
+                targets.ensure_codes(cfg, version, int(d["pool"]))     # worked out here, read there
             pools.add(int(d["pool"]))
     files = tracked("nsm", "training")
     files.extend(sorted(access))

@@ -2,7 +2,7 @@
 then its bench in the chat template. Its run folder, its time and a hash of its final
 weights are kept in the results.
 
-    python -m experiments.decisive.run 0 t0 tok more experiments/decisive/results/s0
+    python -m experiments.decisive.run 0 t0 tok more dw experiments/decisive/results/s0
 
 The launcher's agent starts it again when it fails. An arm with a record is then
 skipped, a finished run is only benched, and an unfinished one goes on from its
@@ -29,6 +29,7 @@ ARMS = {
     "t0": "training/configs/qwen3-s-c-fast-x3-det.toml",
     "tok": "training/configs/qwen3-s-c-fast-x3-det-whole.toml",
     "more": "training/configs/qwen3-s-c-fast-x3-det-more8.toml",
+    "dw": "training/configs/qwen3-s-c-fast-x3-det-dw64.toml",
 }
 
 
