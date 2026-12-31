@@ -1,0 +1,116 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: es
+  columns:
+    name: Nombre
+    age: Edad
+    city: Ciudad
+    work: Trabajo
+    pet: Mascota
+    children: Hijos
+    animal: Animal
+    owner: Dueño
+    item: Artículo
+    price: Precio
+    count: Cantidad
+    shop: Tienda
+    thing: Cosa
+    colour: Color
+    where: Dónde
+    day: Día
+    hour: Hora
+    task: Tarea
+    who: Quién
+    player: Jugador
+    games: Partidas
+    points: Puntos
+    won: Ganó
+    mother: Madre
+    father: Padre
+    born: Nacimiento
+    members: Miembros
+    since: Desde
+    singers: Cantantes
+    from: Origen
+    to: Destino
+    hours: Horas
+    by: Transporte
+    plant: Planta
+    height: Altura
+    watered: Regada
+    room: Habitación
+    lamps: Lámparas
+    chairs: Sillas
+    window: Ventana
+    shelf: Estante
+    books: Libros
+    cups: Tazas
+    empty: Vacío
+  lower: true
+  values:
+    yes: sí
+    no: "no"
+    work:
+      doctor: {m: médico, f: médica}
+      teacher: {m: profesor, f: profesora}
+      driver: {m: conductor, f: conductora}
+      cook: {m: cocinero, f: cocinera}
+      builder: {m: albañil, f: albañil}
+      seller: {m: vendedor, f: vendedora}
+    animal: {cat: gato, dog: perro, fish: pez, bird: loro}
+    colour:
+      red: {m: rojo, f: roja}
+      green: verde
+      blue: azul
+      yellow: {m: amarillo, f: amarilla}
+      white: {m: blanco, f: blanca}
+      black: {m: negro, f: negra}
+    where:
+      on_table: sobre la mesa
+      under_table: debajo de la mesa
+      on_shelf: en el estante
+      on_chair: sobre la silla
+      under_chair: debajo de la silla
+      on_bed: sobre la cama
+      under_bed: debajo de la cama
+      in_box: en la caja
+      in_bag: en la bolsa
+      in_basket: en la cesta
+    by: {train: tren, bus: autobús, car: coche, plane: avión}
+    plant: {rose: rosa, tulip: tulipán, cactus: cactus, fern: helecho, mint: menta, palm: palmera, ivy: hiedra}
+    room: {kitchen: cocina, bedroom: dormitorio, bathroom: baño, hall: recibidor, study: despacho, nursery: cuarto de los niños}
+    choir: [«Aurora», «Alondra», «Río Claro», «Voces del Valle», «Amanecer», «Canto Libre», «Brisa», «Estrella»]
+  schemas:
+    people: {file: [personas, equipo], title: [Personas, El equipo]}
+    pets: {file: [mascotas], title: [Mascotas, Nuestras mascotas]}
+    shopping: {file: [compras, cesta], title: [Lista de la compra, Compras]}
+    things: {file: [cosas], title: [Cosas, Dónde están las cosas]}
+    week: {file: [horario, semana], title: [Horario de la semana, Esta semana]}
+    scores: {file: [puntos, jugadores], title: [Puntuación, Jugadores]}
+    family: {file: [familia], title: [Familia, Padres]}
+    choir: {file: [coros], title: [Coros]}
+    trips: {file: [viajes], title: [Viajes, Trayectos]}
+    plants: {file: [plantas], title: [Plantas, Plantas de interior]}
+    rooms: {file: [habitaciones, piso], title: [Habitaciones]}
+    shelves: {file: [estantes], title: [Estantes, La estantería]}
+  leads:
+    any: ["Datos:", "Aquí están los datos:", "{title}:", "Archivo {file}.{ext}:", "En el archivo {file}.{ext}:"]
+    table: ["Aquí hay una tabla:", "Tabla:"]
+    list: ["Aquí hay una lista:", "Lista:"]
+  named: ["{title} ({columns}):", "{title}, en cada línea {columns}:"]
+  formats:
+    md_table: [una tabla Markdown, una tabla en Markdown]
+    md_list: [una lista con viñetas en Markdown, una lista de viñetas Markdown]
+    md_numbered: [una lista numerada, una lista numerada en Markdown]
+    md_headings: [Markdown con encabezados, encabezados de Markdown]
+    csv: [CSV, un archivo CSV]
+    tsv: [TSV, valores separados por tabuladores]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [líneas «clave: valor», pares «clave: valor»]
+    fixed: [una tabla con columnas alineadas, texto con columnas alineadas]
+    html_table: [una tabla HTML]
+    html_list: [una lista HTML]

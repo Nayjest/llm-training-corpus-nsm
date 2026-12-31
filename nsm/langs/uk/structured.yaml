@@ -1,0 +1,123 @@
+# Structured records (nsm/core/structured): tables, lists and files of
+# data. The names of the columns in the human formats, the words of the
+# values, a schema's file name and title, the leads, and how a request
+# names a format. JSON and YAML keys are the English identifiers of
+# schemas.yaml, never these words.
+- language: uk
+  # a column's header in Markdown, HTML, lists, headings, `kv`, `fixed`
+  # and half of CSV and TSV; a schema may name its column otherwise
+  columns:
+    name: Ім'я
+    age: Вік
+    city: Місто
+    work: Робота
+    pet: Тварина
+    children: Діти
+    animal: Тварина
+    owner: Власник
+    item: Товар
+    price: Ціна
+    count: Кількість
+    shop: Магазин
+    thing: Річ
+    colour: Колір
+    where: Де
+    day: День
+    hour: Година
+    task: Справа
+    who: Хто
+    player: Гравець
+    games: Ігри
+    points: Бали
+    won: Перемога
+    mother: Мати
+    father: Батько
+    born: Рік народження
+    members: Учасники
+    since: Рік заснування
+    singers: Співаки
+    from: Звідки
+    to: Куди
+    hours: Години
+    by: Транспорт
+    plant: Рослина
+    height: Висота
+    watered: Полита
+    room: Кімната
+    lamps: Лампи
+    chairs: Стільці
+    window: Вікно
+    shelf: Полиця
+    books: Книжки
+    cups: Чашки
+    empty: Порожня
+  # a column named in a sentence takes a small letter
+  lower: true
+  values:
+    yes: так
+    no: ні
+    work:
+      doctor: {m: лікар, f: лікарка}
+      teacher: {m: учитель, f: учителька}
+      driver: {m: водій, f: водійка}
+      cook: {m: кухар, f: кухарка}
+      builder: {m: будівельник, f: будівельниця}
+      seller: {m: продавець, f: продавчиня}
+    animal: {cat: кіт, dog: пес, fish: рибка, bird: папуга}
+    colour:
+      red: {m: червоний, f: червона, n: червоне}
+      green: {m: зелений, f: зелена, n: зелене}
+      blue: {m: синій, f: синя, n: синє}
+      yellow: {m: жовтий, f: жовта, n: жовте}
+      white: {m: білий, f: біла, n: біле}
+      black: {m: чорний, f: чорна, n: чорне}
+    where:
+      on_table: на столі
+      under_table: під столом
+      on_shelf: на полиці
+      on_chair: на стільці
+      under_chair: під стільцем
+      on_bed: на ліжку
+      under_bed: під ліжком
+      in_box: у коробці
+      in_bag: у сумці
+      in_basket: у кошику
+    by: {train: потяг, bus: автобус, car: машина, plane: літак}
+    plant: {rose: троянда, tulip: тюльпан, cactus: кактус, fern: папороть, mint: м'ята, palm: пальма, ivy: плющ}
+    room: {kitchen: кухня, bedroom: спальня, bathroom: ванна, hall: передпокій, study: кабінет, nursery: дитяча}
+    choir: [«Струмок», «Калина», «Світанок», «Веселка», «Джерело», «Барвінок», «Зоря», «Дзвіночок»]
+  # a schema's file name and title, and its own names of columns
+  schemas:
+    people: {file: [люди, працівники], title: [Люди, Працівники]}
+    pets: {file: [тварини, улюбленці], title: [Тварини, Домашні тварини], columns: {name: Кличка}}
+    shopping: {file: [покупки, кошик], title: [Список покупок, Покупки]}
+    things: {file: [речі], title: [Речі, Де що лежить]}
+    week: {file: [розклад, тиждень], title: [Розклад на тиждень, Справи на тиждень]}
+    scores: {file: [рахунок, гравці], title: [Рахунок, Гравці]}
+    family: {file: [родина], title: [Родина, Батьки]}
+    choir: {file: [хори], title: [Хори], columns: {name: Назва}}
+    trips: {file: [поїздки], title: [Поїздки]}
+    plants: {file: [рослини], title: [Рослини, Кімнатні рослини]}
+    rooms: {file: [кімнати, квартира], title: [Кімнати]}
+    shelves: {file: [полиці], title: [Полиці, Шафа]}
+  # the line before the data, or none; `named`, before a list whose
+  # lines name no column
+  leads:
+    any: ["Дані:", "Ось дані:", "{title}:", "Файл {file}.{ext}:", "У файлі {file}.{ext}:"]
+    table: ["Ось таблиця:", "Таблиця:"]
+    list: ["Ось список:", "Список:"]
+  named: ["{title} ({columns}):", "{title}, у кожному рядку {columns}:"]
+  # how a request names a format
+  formats:
+    md_table: [таблицю Markdown, таблицю в Markdown, Markdown-таблицю]
+    md_list: [маркований список Markdown, список Markdown]
+    md_numbered: [нумерований список, нумерований список Markdown]
+    md_headings: [Markdown із заголовками, заголовки Markdown]
+    csv: [CSV, файл CSV]
+    tsv: [TSV, значення через табуляцію]
+    json: [JSON]
+    yaml: [YAML]
+    kv: [рядки «ключ: значення», пари «ключ: значення»]
+    fixed: [таблицю з вирівняними стовпцями, текст із вирівняними стовпцями]
+    html_table: [таблицю HTML, HTML-таблицю]
+    html_list: [список HTML, HTML-список]

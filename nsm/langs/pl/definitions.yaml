@@ -735,6 +735,46 @@
     - jakieś {liczby:number} albo jakieś słowa w {programie:program}, jedno po drugim
     - jedno z nich jest w jednym miejscu, jest {liczba:number} dla tego miejsca
     - tak samo jest ze wszystkimi innymi
+- id: data_table
+  word: tabela
+  what: tabela
+  about: tabelach
+  lines:
+    - jakieś słowa i {liczby:number} o jakichś rzeczach jednego rodzaju, ktoś je {pisze:write}
+    - są w kilku częściach, jedna część pod drugą, jedna z tych części jest o jednej rzeczy, z innymi częściami jest tak samo
+    - we wszystkich tych częściach słowa o tym samym są w tym samym miejscu
+    - przez to ktoś może zobaczyć coś o wszystkich tych rzeczach w tym samym czasie
+- id: row
+  word: wiersz tabeli
+  what: wiersz tabeli
+  about: wierszach tabeli
+  lines:
+    - część {tabeli:data_table}, ta część jest o jednej rzeczy
+    - są w niej jakieś słowa albo {liczby:number}, jedno po drugim
+- id: table_column
+  word: kolumna tabeli
+  what: kolumna tabeli
+  about: kolumnach tabeli
+  lines:
+    - jakieś słowa albo {liczby:number} w {tabeli:data_table}, jedno pod drugim
+    - są we wszystkich {wierszach:row} tej {tabeli:data_table}, w tym samym miejscu
+    - wszystkie mówią coś tego samego rodzaju o tych rzeczach
+- id: data_field
+  word: pole danych
+  what: pole danych
+  about: polach danych
+  lines:
+    - słowo w jakichś {danych:data}
+    - jest to słowo, potem ktoś {pisze:write} coś o jednej rzeczy
+    - to słowo mówi, jakiego rodzaju jest to coś
+- id: data_file
+  word: plik
+  what: plik
+  about: plikach
+  lines:
+    - jakieś słowa albo {liczby:number}, które ktoś {napisał:write} na {komputerze:computer}
+    - są w {komputerze:computer} jako jedna rzecz, jest {nazwa:name} dla tej rzeczy
+    - po jakimś czasie ktoś może {znowu:again} zobaczyć je wszystkie na {komputerze:computer}
 - id: internet
   word: internet
   what: internet
