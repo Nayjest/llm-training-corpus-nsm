@@ -193,14 +193,50 @@ def run_names(run: str, config: str | Path) -> list[str]:
 # #242, Value + Gated Attention since #480. `training.test_run_ids` fails when a decoder's
 # outputs change and its version does not (training/README.md#decoder-versions).
 # Keep whole versions as their existing integers. A dotted version is a string
-# so 2.10 stays distinct from 2.1. Minor revisions may change training arithmetic.
-DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 3)}     # arch: (mark, version)
+# so 2.10 stays distinct from 2.1. Minor revisions may change training arithmetic, or, as
+# vg3.1, what the decoder reads: vg3.1 is vg3's network on a tokenizer that keeps the decisive
+# words whole (`whole_words`, training/README.md#vg31-decisive-words-kept-whole).
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", "3.1")}     # arch: (mark, version)
+NETWORKS = {"3.1": 3}           # a version that builds the network of another, as it is
+WHOLE_SINCE = {"value_gated": "3.1"}     # the version from which a decoder's tokenizer keeps them whole
 
 
-def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = False) -> int | str:
+def network(version: int | str) -> int | str:
+    """The version whose network a decoder version builds: vg3.1 builds vg3's, weights,
+    shapes and forward pass alike. Code that asks which network it has asks this."""
+    return NETWORKS.get(version, version)
+
+
+def version_key(version: int | str) -> tuple[int, ...]:
+    """A version as numbers, so versions compare: 2 < "2.1" < 3 < "3.1" < "3.10"."""
+    return tuple(int(part) for part in str(version).split("."))
+
+
+def whole_words(cfg: dict) -> bool:
+    """Whether a config's tokenizer keeps the decisive words whole: `[data] whole` where it
+    says, else its decoder's default, on from vg3.1 (`WHOLE_SINCE`). The decoder is the
+    config's `model.arch_version` where it is set (the trainer sets it before choosing the
+    tokenizer, from a legacy flag or a resumed run), else the one this code trains."""
+    d = cfg.get("data") or {}
+    if "whole" in d:
+        if not isinstance(d["whole"], bool):
+            raise ValueError(f"[data] whole is true or false, not {d['whole']!r}")
+        return d["whole"]
+    m = cfg.get("model") or {}
+    arch = m.get("arch", "qwen3")
+    since = WHOLE_SINCE.get(arch)
+    return since is not None and version_key(m.get("arch_version", arch_version(arch))) >= version_key(since)
+
+
+def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = False,
+                 legacy_vg3: bool = False) -> int | str:
     """The version of a decoder that this code trains and loads."""
     if arch not in DECODERS:
         raise ValueError(f"unknown model.arch {arch!r}, expected one of {sorted(DECODERS)}")
+    if legacy_vg3:
+        if legacy_vg2 or legacy_vg21 or arch != "value_gated":
+            raise ValueError("--legacy-vg3 requires Value + Gated and no other legacy flag")
+        return 3
     if legacy_vg21:
         if legacy_vg2 or arch != "value_gated":
             raise ValueError("--legacy-vg2.1 requires Value + Gated and no other legacy flag")
@@ -213,7 +249,7 @@ def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = Fal
 
 
 def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
-             legacy_vg21: bool = False, versioned: bool = True) -> str:
+             legacy_vg21: bool = False, legacy_vg3: bool = False, versioned: bool = True) -> str:
     """The trainer and the cloud agent must agree on the output folder. The name ends with
     the decoder and its version (`DECODERS`), then the tag. `versioned` False gives the name a
     run had before decoder versions, which `--resume` still finds."""
@@ -242,7 +278,7 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
         name += "-packed"
     if versioned:
         arch = "qwen3" if legacy_qwen3 else model.get("arch", "qwen3")
-        version = arch_version(arch, legacy_vg2=legacy_vg2, legacy_vg21=legacy_vg21)
+        version = arch_version(arch, legacy_vg2=legacy_vg2, legacy_vg21=legacy_vg21, legacy_vg3=legacy_vg3)
         mark = DECODERS[arch][0]
         name += f"-{mark}{version}"
     else:

@@ -31,9 +31,9 @@ folder (`training.test_configs` checks it). A run id names the config by
 it: `<date>_<name><suffixes>_d<datasets version>_s<seed>`. The suffixes
 come from the config: `-families`, the books schedule (`-mixed-full1`,
 `-q0.5`), the in-place instructions (`-inplace0.5`), `-packed`. After them
-come the decoder's mark and version (`-vg3` today, `common.DECODERS`) and
+come the decoder's mark and version (`-vg3.1` today, `common.DECODERS`) and
 then a tag (`-x`). For example, `s-c-fast-x3.toml` trains as
-`<date>_s-c-fast-x3-families-mixed-full1-q0.5-inplace0.5-vg3_d<version>_s0`.
+`<date>_s-c-fast-x3-families-mixed-full1-q0.5-inplace0.5-vg3.1_d<version>_s0`.
 See [run ids](../README.md#run-ids) and
 [decoder versions](../README.md#decoder-versions).
 
@@ -87,6 +87,11 @@ seed by seed, or a control that later arms will reuse, can set
 same weights, at about 1.1× the step time, on the same GPU model, image and
 packages. It is off in every recipe but `s-c-fast-x3-det`. See
 [deterministic runs](../README.md#deterministic-runs) for when to use it and its limits.
+
+Since vg3.1 a config's tokenizer keeps the decisive words whole, each one token, unless
+`[data] whole = false` says otherwise. The run is then still vg3.1. `whole = true` gives
+an older decoder the whole words. See
+[decisive words kept whole](../README.md#vg31-decisive-words-kept-whole).
 
 ## Recipes
 
