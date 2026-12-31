@@ -82,5 +82,12 @@ def iter_records(lang):
             yield r, text
 
 
+def made() -> tuple:
+    """Every record, the same in every language, as the concept count
+    reads them."""
+    from nsm.core.structured import read
+    return tuple(read.made())
+
+
 def records(lang) -> list:
     return list(iter_records(lang))

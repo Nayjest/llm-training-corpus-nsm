@@ -173,7 +173,9 @@ class Cards(unittest.TestCase):
     # 171 with the cards of the structured records (data_table, row,
     # table_column, data_field, data_file): their definitions say two
     # cards that one pack alone said before
-    ONE_PACK = 171
+    # 177 with the read records: the data cards and «most» are said by
+    # the structured records alone
+    ONE_PACK = 177
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
