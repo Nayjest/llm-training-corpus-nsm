@@ -39,6 +39,7 @@ approval before it runs.
 | #418 | [notation](notation/README.md) | does a skill learned in digits answer in words? which form of a record carries it over? | only through a digit line written in the answer (F29); dropping the line once learned does not internalise it (F30), nor does a model eight times the size (F34) |
 | #433, #443 | [training](../training/README.md#layouts-and-the-chat-phase) | do the skills survive the chat model's chat phase, and where do the abilities flatten against training time and size? | with skill rows in the phase they do and every column gains; the gains flatten near an hour of S (F35) |
 | #417–#430 | [translation](../docs/proposals/translation.md), [training](../training/README.md) | does a corpus with records in two languages teach the chat models to translate, and what does it cost the rest? | they answer in the language asked for, but the words are mostly wrong; on three seeds the rest of the bench loses nothing, and one seed moves it by about 10 of 495 (F32) |
+| #PR | [training](../training/README.md#where-l-lost-ground-between-0180-and-0210) | which release between datasets 0.18.0 and 0.21.0 cost the L chat model 24 bench questions? | none alone: after each release that adds text for other aims, L answers the records that did not change a little worse, and counting goes first, before the book vocabulary (F55) |
 | #473, #485 | [training](../training/README.md#book-vocabulary-at-l) | does a vocabulary of the training books, defined through simpler words, help the chat models? | not on the bench: 0.26.0's two seeds fall within 0.25.0's spread on the bench and probes; the thread probe rises in both; on text written by people, Belebele +0.8 points at the edge of chance and SVAMP 36.7 → 27.5 (F44) |
 | #488, #489 | [Value + Gated confirmation](confirm_sat/README.md) | do selective values and a higher rate help after ten epochs and chat? | selective values raise exact validation accuracy but lose 18.33 of 977 greedy checks. Compile long runs and keep the scalar decoder (F45) |
 | #465, #466, #472 | [training](../training/README.md#each-fact-in-many-forms-at-l) | does saying each fact and question in several forms of sentence help the chat models read wordings no record uses? | yes: `para_new` 31.9% → 35.8% and the bench 229.3 → 243.7 at L, every new seed above every old one; `para_seen` stays at 44% (F42) |
@@ -819,6 +820,27 @@ are optimiser steps at batch 256.
   50% RoPE gained four chat checks on M but lost one on S and 19 on L.
   Two-token prediction lost seven at each size. The separate 2.0.0
   benchmark also favored `vg2`. Keep full RoPE and exact GEGLU.
+- **F55. Text a release adds for other aims costs the four-language
+  chat model a little on what did not change.** L lost 24 of 495 bench
+  questions between datasets 0.18.0 and 0.21.0 (F33, F36). It was
+  trained again on 0.19.0 and 0.20.0; three of the six runs were lost
+  with their host
+  ([training/README](../training/README.md#where-l-lost-ground-between-0180-and-0210)):
+  - **No single release.** On 11,382 answers whose records are the same
+    in every release, L answers 72.7% on 0.18.0, 72.1% on 0.19.0 and
+    0.20.0, and 71.4% on 0.21.0. The bench goes the same way: 254.0,
+    248 (one seed), 241.0 (two) and 229.7.
+  - **Counting goes first, before the book vocabulary.** Counting
+    stories asked in their own language are answered 89.5–91.3% of the
+    time on 0.18.0 and 84.8–88.7% by each of the seven later seeds, of
+    0.19.0, 0.20.0 and 0.21.0. Their records did not change.
+  - **The text around them did.** 0.19.0 puts German and French into
+    the records with two languages, nearly a quarter of `translate`. 0.21.0 adds
+    4,700 vocabulary records. The grader, the training code, the
+    tokenizer and 0.20.0's held-out facts are ruled out.
+
+  Whether more epochs, or leaving out the records in German and French,
+  win it back is not tested.
 
 ## Rules for every experiment
 

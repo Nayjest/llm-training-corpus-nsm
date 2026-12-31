@@ -8,7 +8,11 @@ questions against M's 231 on three seeds, but the probes of L1 and L2
 0.22.0): pretend records triple the answers from the text in geography,
 the domain they cover, and change nothing beyond it; four to seven
 wordings a question leave the new-wording probe flat (F36,
-[training/README](../../training/README.md#wordings-and-pretend-at-l)). Pretend records about things
+[training/README](../../training/README.md#wordings-and-pretend-at-l)). Their baseline, L on 0.21.0, passes 229.7
+bench questions, against 254.0 on 0.18.0: no release in between costs it
+alone, L answers unchanged records a little worse after each that adds
+text for other aims, and counting goes first (F55,
+[training/README](../../training/README.md#where-l-lost-ground-between-0180-and-0210)). Pretend records about things
 and pets named as capitals (datasets 0.23.0) do not move the probe where
 its own facts are held out: the model keeps to the text fact by fact,
 not as a skill (F39,
