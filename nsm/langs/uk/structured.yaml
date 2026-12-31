@@ -339,7 +339,7 @@
   # `field` by what a record is in the format (an object of JSON, a
   # record of YAML and `kv`, an item of a list, a row of a table).
   repair:
-    valid: ["Чи правильно записано {this}?", "Перевір {this}.", "Тут усе правильно?", "Чи все гаразд із цими даними?"]
+    valid: ["Чи правильно оформлено {this}?", "Чи все правильно {in_this}?", "Тут усе правильно?", "Чи все гаразд із цими даними?"]
     wrong: ["Що тут не так?", "Знайди помилку.", "Де тут помилка?", "Чому це не читається?"]
     python: ["Python пише `JSONDecodeError: {message}`. Що не так?", "Під час читання з'являється помилка `{message}`. Що це означає?"]
     fix: ["Виправ це.", "Виправ помилку.", "Напиши це правильно."]
@@ -347,6 +347,13 @@
     yes: ["Так.", "Так, тут усе правильно."]
     no: "Ні: {answer}"
     no_bare: "Ні."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Перевір {this}.", "Перевір, чи все правильно {in_this}."]
+    clean: ["Усе правильно.", "Помилок тут немає."]
+    found: "Тут є помилка: {answer}"
+    found_bare: "Тут є помилка."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: в цій таблиці, md_list: в цьому списку, md_numbered: в цьому списку, md_headings: в цьому тексті, csv: в цьому CSV, tsv: в цьому TSV, json: в цьому JSON, yaml: в цьому YAML, kv: в цих записах, fixed: в цій таблиці, html_table: в цій таблиці, html_list: в цьому списку}
     nth: [першому, другому, третьому, четвертому, п'ятому, шостому, сьомому, восьмому, дев'ятому]
     values: ["", одне значення, два значення, три значення, чотири значення, п'ять значень, шість значень, сім значень, вісім значень]
     columns: ["", один, два, три, чотири, п'ять, шість, сім, вісім]
@@ -379,8 +386,8 @@
         item: ["у {nth} пункті {cause}"]
         table: ["у {nth} рядку таблиці {cause}"]
       field:
-        object: ["у полі «{key}» {cause}"]
-        table: ["у стовпці «{key}» {cause}"]
+        object: ["у записі {row:gen} у полі «{key}» {cause}"]
+        table: ["у рядку {row:gen} у стовпці «{key}» {cause}"]
       quoted: ["помилка в рядку `{broken_line}`: {cause}", "ось рядок із помилкою: `{broken_line}`; у ньому {cause}"]
       fragment: ["{cause}, має бути `{fragment}`"]
       edges:

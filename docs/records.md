@@ -3514,10 +3514,13 @@ before the data gives; a value with a comma («українська, польс�
 languages someone speaks) not in quotes, or a quote opened and never
 closed, in CSV; a missing row of dashes in a Markdown table; an
 unclosed tag in HTML. It asks whether the data is valid, what is wrong,
-or what a parser's message means, and then for the fix as a block. The
+or what a parser's message means, and then for the fix as a block. A
+question whether it is valid is answered yes or no; a request to check
+it, with a statement («Перевір цей JSON.» → «Тут є помилка: …», "Check
+these records." → "Everything is right."). The
 answer says where the mistake is in one of fourteen ways, each where it
 fits: the text before it or around it, a line, a line and column as a
-parser gives them, the record, its place, the field, the line quoted or
+parser gives them, the record, its place, the field and its record, the line quoted or
 marked with a caret, what should be there, a diff, an edge, none where
 only one place can be meant, the parser's own message explained:
 

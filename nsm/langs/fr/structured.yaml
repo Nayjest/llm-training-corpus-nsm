@@ -109,10 +109,10 @@
     md_list: [une liste à puces Markdown, une liste à puces en Markdown]
     md_numbered: [une liste numérotée, une liste numérotée Markdown]
     md_headings: [du Markdown avec des titres, des titres Markdown]
-    csv: [CSV, un fichier CSV]
-    tsv: [TSV, des valeurs séparées par des tabulations]
-    json: [JSON]
-    yaml: [YAML]
+    csv: [du CSV, un fichier CSV]
+    tsv: [du TSV, des valeurs séparées par des tabulations]
+    json: [du JSON]
+    yaml: [du YAML]
     kv: [des lignes « clé : valeur », des paires « clé : valeur »]
     fixed: [un tableau aux colonnes alignées, du texte aux colonnes alignées]
     html_table: [un tableau HTML]
@@ -285,9 +285,9 @@
         less: ["Garde seulement les entrées où le nombre dans « {column} » est inférieur à {n}.", "Supprime les entrées où « {column} » vaut {n} ou plus."]
   # The requests of the `convert` records (the slots of uk/structured.yaml).
   convert:
-    plain: ["Transforme {source} en {format}.", "Fais-en {format}.", "Convertis ces données en {format}."]
-    with_style: ["Transforme {source} en {format} : {style}.", "Fais-en {format} : {style}."]
-    with_columns: ["Fais-en {format} avec les noms {columns}.", "Transforme {source} en {format} ; les noms des champs : {columns}."]
+    plain: ["Fais-en {format}.", "Fais {format} à partir de {source}.", "Avec ces données, fais {format}."]
+    with_style: ["Fais-en {format} : {style}.", "Fais {format} à partir de {source} : {style}."]
+    with_columns: ["Fais-en {format} avec les noms {columns}.", "Fais {format} à partir de {source} ; les noms des champs : {columns}."]
     this: {md_table: ce tableau, md_list: cette liste, md_numbered: cette liste, md_headings: ce texte, csv: ce CSV, tsv: ce TSV, json: ce JSON, yaml: ce YAML, kv: ces entrées, fixed: ce tableau, html_table: ce tableau, html_list: cette liste, text: ce texte}
     styles:
       json: {pretty: avec une indentation de deux espaces, one_line: tout sur une ligne}
@@ -299,7 +299,7 @@
       fixed: {right: les nombres à droite}
   # The `repair` records (the frames of uk/structured.yaml).
   repair:
-    valid: ["Est-ce que {this} est bien écrit ?", "Vérifie {this}.", "Est-ce que tout est correct ici ?", "Ces données sont-elles correctes ?"]
+    valid: ["Est-ce que tout est correct {in_this} ?", "Est-ce que tout est bien écrit {in_this} ?", "Est-ce que tout est correct ici ?", "Ces données sont-elles correctes ?"]
     wrong: ["Qu'est-ce qui ne va pas ici ?", "Trouve l'erreur.", "Où est l'erreur ?", "Pourquoi cela ne se lit pas ?"]
     python: ["Python affiche `JSONDecodeError: {message}`. Qu'est-ce qui ne va pas ?", "À la lecture, on obtient l'erreur `{message}`. Qu'est-ce que cela veut dire ?"]
     fix: ["Corrige-le.", "Corrige l'erreur.", "Écris-le correctement."]
@@ -307,6 +307,13 @@
     yes: ["Oui.", "Oui, tout est correct."]
     no: "Non : {answer}"
     no_bare: "Non."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Vérifie {this}.", "Vérifie s'il y a des erreurs {in_this}."]
+    clean: ["Tout est correct.", "Il n'y a pas d'erreur ici."]
+    found: "Il y a une erreur : {answer}"
+    found_bare: "Il y a une erreur."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: dans ce tableau, md_list: dans cette liste, md_numbered: dans cette liste, md_headings: dans ce texte, csv: dans ce CSV, tsv: dans ce TSV, json: dans ce JSON, yaml: dans ce YAML, kv: dans ces entrées, fixed: dans ce tableau, html_table: dans ce tableau, html_list: dans cette liste}
     nth: [premier, deuxième, troisième, quatrième, cinquième, sixième, septième, huitième, neuvième]
     values: ["", une valeur, deux valeurs, trois valeurs, quatre valeurs, cinq valeurs, six valeurs, sept valeurs, huit valeurs]
     columns: ["", une colonne, deux colonnes, trois colonnes, quatre colonnes, cinq colonnes, six colonnes, sept colonnes, huit colonnes]
@@ -339,8 +346,8 @@
         item: ["dans le {nth} élément, {cause}"]
         table: ["dans la {nth} ligne du tableau, {cause}"]
       field:
-        object: ["dans le champ « {key} », {cause}"]
-        table: ["dans la colonne « {key} », {cause}"]
+        object: ["dans le champ « {key} » de l'entrée « {row} », {cause}"]
+        table: ["dans la colonne « {key} » de la ligne « {row} », {cause}"]
       quoted: ["la ligne `{broken_line}` contient l'erreur : {cause}"]
       fragment: ["{cause} ; il faut `{fragment}`"]
       edges:

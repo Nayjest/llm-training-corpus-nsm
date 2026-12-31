@@ -307,7 +307,7 @@
       fixed: {right: liczby do prawej}
   # The `repair` records (the frames of uk/structured.yaml).
   repair:
-    valid: ["Czy {this} jest poprawnie zapisany?", "Sprawdź {this}.", "Czy tu wszystko jest dobrze?", "Czy te dane są poprawne?"]
+    valid: ["Czy {in_this} wszystko jest dobrze?", "Czy wszystko jest poprawnie zapisane {in_this}?", "Czy tu wszystko jest dobrze?", "Czy te dane są poprawne?"]
     wrong: ["Co tu jest nie tak?", "Znajdź błąd.", "Gdzie jest błąd?", "Dlaczego tego nie da się odczytać?"]
     python: ["Python pisze `JSONDecodeError: {message}`. Co jest nie tak?", "Przy odczycie pojawia się błąd `{message}`. Co to znaczy?"]
     fix: ["Popraw to.", "Popraw błąd.", "Zapisz to poprawnie."]
@@ -315,6 +315,13 @@
     yes: ["Tak.", "Tak, wszystko jest dobrze."]
     no: "Nie: {answer}"
     no_bare: "Nie."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Sprawdź {this}.", "Sprawdź, czy {in_this} wszystko jest dobrze."]
+    clean: ["Wszystko jest dobrze.", "Nie ma tu błędów."]
+    found: "Jest tu błąd: {answer}"
+    found_bare: "Jest tu błąd."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: w tej tabeli, md_list: w tej liście, md_numbered: w tej liście, md_headings: w tym tekście, csv: w tym pliku CSV, tsv: w tym pliku TSV, json: w tym JSON-ie, yaml: w tym YAML-u, kv: w tych rekordach, fixed: w tej tabeli, html_table: w tej tabeli, html_list: w tej liście}
     nth: [pierwszym, drugim, trzecim, czwartym, piątym, szóstym, siódmym, ósmym, dziewiątym]
     values: ["", jedna wartość, dwie wartości, trzy wartości, cztery wartości, pięć wartości, sześć wartości, siedem wartości, osiem wartości]
     columns: ["", jedna, dwie, trzy, cztery, pięć, sześć, siedem, osiem]
@@ -347,8 +354,8 @@
         item: ["w {nth} punkcie {cause}"]
         table: ["w {nth} wierszu tabeli {cause}"]
       field:
-        object: ["w polu „{key}” {cause}"]
-        table: ["w kolumnie „{key}” {cause}"]
+        object: ["w rekordzie „{row}” w polu „{key}” {cause}"]
+        table: ["w wierszu „{row}” w kolumnie „{key}” {cause}"]
       quoted: ["błąd jest w wierszu `{broken_line}`: {cause}"]
       fragment: ["{cause}; powinno być `{fragment}`"]
       edges:

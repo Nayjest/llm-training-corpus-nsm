@@ -409,9 +409,9 @@ def answers(lang, way: str, s: Slip, fmt: str, key_forms: dict) -> list[str]:
     gen = key_forms.get("gen")
     nom = key_forms.get("nom")
     nth = w["nth"][s.row] if 0 <= s.row < len(w["nth"]) else None
-    needs = {"after": s.before, "between": s.value and s.after,
-             "row": (gen if any("{row:gen}" in f for f in frames) else nom), "place": nth,
-             "field": s.key, "line_col": s.pline, "tool": s.message, "edges": s.edge,
+    row = gen if any("{row:gen}" in f for f in frames) else nom
+    needs = {"after": s.before, "between": s.value and s.after, "row": row, "place": nth,
+             "field": s.key and row, "line_col": s.pline, "tool": s.message, "edges": s.edge,
              "fragment": s.fragment, "quoted": s.broken_line.strip()}
     if way in needs and not needs[way] or way == "row" and fmt == "html_list":
         return []
@@ -436,6 +436,28 @@ def sentence(lang, text: str) -> str:
     """An answer as written: a capital, the euphony, a full stop."""
     text = R.say(lang, text)
     return text if text.endswith((".", "?", "!", "`")) else text + "."
+
+
+@dataclass(frozen=True, slots=True)
+class Asked:
+    """Whether the data is valid, as one wording asks it, and the answers
+    that fit it: a yes or a no to a question, a statement to a request
+    («Перевір цей JSON.» → «Усе правильно.», never «Так.»)."""
+    text: str
+    yes: tuple[str, ...]
+    no: str                   # the frame of a no that says where: {answer}
+    no_bare: str
+
+
+def asks(lang, fmt: str) -> list[Asked]:
+    """Every wording of «is it valid?» of data in `fmt`: {this} the data
+    as an object («цей JSON», "these records"), {in_this} the place of
+    a mistake in it («у цьому JSON», "in these records")."""
+    rep = lang.structured["repair"]
+    this, in_this = lang.structured["convert"]["this"][fmt], rep["in_this"][fmt]
+    said = lambda v: R.say(lang, v.replace("{this}", this).replace("{in_this}", in_this))
+    return [Asked(said(v), tuple(rep["yes"]), rep["no"], rep["no_bare"]) for v in rep["valid"]] + \
+        [Asked(said(v), tuple(rep["clean"]), rep["found"], rep["found_bare"]) for v in rep["check"]]
 
 
 def lowered(text: str) -> str:
@@ -469,8 +491,8 @@ def render(lang, r: Repair) -> str | None:
     title = R.pick(w["schemas"][r.table.schema]["title"], r.draw)
     valid = write.write(r.fmt, r.style, view, names, title)
     rep = w["repair"]
-    this = w["convert"]["this"][r.fmt]
     pick = lambda options, salt=0: options[(r.wording + salt) % len(options)]
+    valid_q = pick(asks(lang, r.fmt))
     facts = ""
     if not r.mistake:
         broken = valid
@@ -496,7 +518,7 @@ def render(lang, r: Repair) -> str | None:
         data = [facts, *data]
     turns: list[str] = []
     if not r.mistake:
-        turns = ["> " + R.say(lang, pick(rep["valid"]).replace("{this}", this)), "< " + pick(rep["yes"], 1)]
+        turns = ["> " + valid_q.text, "< " + pick(valid_q.yes, 1)]
     else:
         s = slip(r.mistake, r.fmt, broken, valid, names)
         key = told.rows[s.row][0] if 0 <= s.row < len(told.rows) else None
@@ -505,17 +527,16 @@ def render(lang, r: Repair) -> str | None:
             return None
         answer = sentence(lang, pick(said)) if said else ""
         if r.plan == "no":
-            turns += ["> " + R.say(lang, pick(rep["valid"]).replace("{this}", this)),
-                      "< " + rep["no"].replace("{answer}", lowered(answer))]
+            turns += ["> " + valid_q.text, "< " + valid_q.no.replace("{answer}", lowered(answer))]
         elif r.plan == "bare":
-            turns += ["> " + R.say(lang, pick(rep["valid"]).replace("{this}", this)), "< " + rep["no_bare"],
+            turns += ["> " + valid_q.text, "< " + valid_q.no_bare,
                       "> " + R.say(lang, pick(rep["wrong"])), "< " + answer]
         elif r.plan == "python":
             if not s.message:
                 return None
             turns += ["> " + R.say(lang, pick(rep["python"]).replace("{message}", s.message)), "< " + answer]
         elif r.plan == "block":
-            turns += ["> " + R.say(lang, pick(rep["valid"]).replace("{this}", this)), "< " + rep["no_bare"],
+            turns += ["> " + valid_q.text, "< " + valid_q.no_bare,
                       "> " + R.say(lang, pick(rep["wrong"]))]
             turns += caret_block(lang, s) if r.way == "caret" else diff_block(s)
         else:

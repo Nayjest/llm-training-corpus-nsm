@@ -71,9 +71,11 @@ def problems(lang) -> list[str]:
               if not convert.get(k)]
     found += [f"structured: convert this lacks {f}" for f in FORMATS if f not in convert.get("this", {})]
     repair = w.get("repair", {})
-    found += [f"structured: repair lacks {k}" for k in ("valid", "wrong", "python", "fix", "fill", "yes", "no",
-                                                         "no_bare", "nth", "values", "columns", "causes", "ways")
+    found += [f"structured: repair lacks {k}" for k in ("valid", "check", "wrong", "python", "fix", "fill", "yes",
+                                                         "no", "no_bare", "clean", "found", "found_bare", "in_this",
+                                                         "nth", "values", "columns", "causes", "ways")
               if not repair.get(k)]
+    found += [f"structured: repair in_this lacks {f}" for f in FORMATS if f not in repair.get("in_this", {})]
     from nsm.core.structured import repair as mistakes
     found += [f"structured: repair causes lack {k}" for ms in mistakes.MISTAKES.values() for k in ms
               if k not in repair.get("causes", {})]

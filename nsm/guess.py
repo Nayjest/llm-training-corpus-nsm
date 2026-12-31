@@ -288,14 +288,15 @@ def structured(code: str, records: list[dict]) -> tuple[list[str], int]:
     """The lines to print of the structured records of train, and how many
     of the three rules fail."""
     from nsm import structured_check, structured_repair
-    from nsm.core.structured import read as structured_read
+    from nsm.core.structured import repair as structured_mistakes
+    from nsm.core.structured.world import FORMATS
     train = [r["text"] for r in records if r["type"] == "structured" and r["split"] == "train"]
     if not train:
         return [], 0
     lang = Language.load(code)
-    rep = lang.structured["repair"]
-    valid = {structured_read.say(lang, v.replace("{this}", this)) for v in rep["valid"]
-             for this in lang.structured["convert"]["this"].values()}
+    # «is it valid?» and the answers that say it is: «Так.» to a question,
+    # «Усе правильно.» to a request to check it
+    valid = {a.text: a.yes for fmt in FORMATS for a in structured_mistakes.asks(lang, fmt)}
     yes_word = lang.structured["read"]["answers"]["yes"]
     yes = no = 0
     filters = first = 0
@@ -308,8 +309,8 @@ def structured(code: str, records: list[dict]) -> tuple[list[str], int]:
         if structured_repair.asks_repair(lang, pairs[0][0] if pairs else ""):
             for q, a in pairs:
                 if q in valid:
-                    yes += a in rep["yes"]
-                    no += a not in rep["yes"]
+                    yes += a in valid[q]
+                    no += a not in valid[q]
             continue
         table: list = []
         if structured_check.problems(lang, text, table) or not table:

@@ -307,7 +307,7 @@
       fixed: {right: numbers to the right}
   # The `repair` records (the frames of uk/structured.yaml).
   repair:
-    valid: ["Is {this} written correctly?", "Check {this}.", "Is everything right here?", "Is this data correct?"]
+    valid: ["Is everything right {in_this}?", "Is everything written correctly {in_this}?", "Is everything right here?", "Is this data correct?"]
     wrong: ["What is wrong here?", "Find the mistake.", "Where is the mistake?", "Why does this not read?"]
     python: ["Python says `JSONDecodeError: {message}`. What is wrong?", "Reading it gives the error `{message}`. What does it mean?"]
     fix: ["Fix it.", "Fix the mistake.", "Write it correctly."]
@@ -315,6 +315,13 @@
     yes: ["Yes.", "Yes, everything is right."]
     no: "No: {answer}"
     no_bare: "No."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Check {this}.", "Check {this} for mistakes."]
+    clean: ["Everything is right.", "There are no mistakes here."]
+    found: "There is a mistake: {answer}"
+    found_bare: "There is a mistake."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: in this table, md_list: in this list, md_numbered: in this list, md_headings: in this text, csv: in this CSV, tsv: in this TSV, json: in this JSON, yaml: in this YAML, kv: in these records, fixed: in this table, html_table: in this table, html_list: in this list}
     nth: [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth]
     values: ["", one value, two values, three values, four values, five values, six values, seven values, eight values]
     columns: ["", one column, two columns, three columns, four columns, five columns, six columns, seven columns, eight columns]
@@ -347,8 +354,8 @@
         item: ["in the {nth} item {cause}"]
         table: ["in the {nth} row of the table {cause}"]
       field:
-        object: ["in the field “{key}” {cause}"]
-        table: ["in the “{key}” column {cause}"]
+        object: ["in the field “{key}” of the “{row}” record {cause}"]
+        table: ["in the “{key}” column of the “{row}” row {cause}"]
       quoted: ["this line has the mistake: `{broken_line}`; {cause}"]
       fragment: ["{cause}; it should be `{fragment}`"]
       edges:
