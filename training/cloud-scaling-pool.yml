@@ -1,0 +1,17 @@
+# Scaling study, round 1: the fresh pool's two runs (docs/proposals/scaling.md §5, R3),
+# apart from cloud-scaling.yml so that the pool's 0.8 GB goes only to their machines:
+#   python -m training.cloud up training/cloud-scaling-pool.yml --detach --no-dashboard
+runs:
+  # 10 epochs of the pool: 40 of the release in characters (a pool epoch holds 4.01 of them)
+  - {config: training/configs/qwen3-s-c-scale-pool4.toml, seeds: [0, 1], epochs: 10, tag: p40, bench: true}
+
+machines: 2
+gpus:
+  RTX 3090: 1.0
+interruptible: false
+max_price: 0.40
+budget: 2.0
+max_hours: 4
+linger_minutes: 60
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]

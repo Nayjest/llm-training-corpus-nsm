@@ -92,3 +92,10 @@ class PeriodicSchedule(unittest.TestCase):
         for step in range(0, 2400, 11):
             self.assertAlmostEqual(train.text_lr_at(step, sum(pool), t, pool, plan["boost"]),
                                    train.text_lr_at(step, sum(release), t, release), places=15)
+
+    def test_a_run_shorter_than_the_taper_holds_the_boost(self):
+        t = {**self.recipe()["train"], "periodic": True}
+        train.prepare_text_schedule(t, "value_gated", 1, None)
+        counts = [62]
+        for step in (0, 30, 61):
+            self.assertEqual(train.text_lr_at(step, 62, t, counts), train.lr_at(step, 62, t) * 1.2)

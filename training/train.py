@@ -219,7 +219,8 @@ def text_lr_at(step: int, total: int, t: dict, counts: list[int], boost: tuple[i
     first, end = boost or (counts[0], sum(counts[:5]))
     if step >= end:
         return rate
-    fraction = min(1.0, (end - step) / (end - first))
+    # a run shorter than the taper (a periodic smoke run of one epoch) holds the boost to its end
+    fraction = 1.0 if end <= first else min(1.0, (end - step) / (end - first))
     return rate * (1.0 + t["early_lr_boost"] * fraction)
 
 
