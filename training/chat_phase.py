@@ -71,7 +71,7 @@ def continuation_rate(cfg: dict, override: float | None = None) -> float:
 def main() -> None:
     from training import book_bench, data, evaluate, samples, tokenizer
     from training.model import export, load_model, prepare
-    from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of
+    from training.train import chat_evaluation, chat_phase, hf_tokenizer, optimizer_of, training_geglu
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run", help="a finished run, e.g. 2026-12-13_qwen3-m_d0.11.0_s0")
@@ -92,7 +92,7 @@ def main() -> None:
         raise SystemExit(f"no {weights}: the run's weights are not on this machine")
     cfg, t, m = src["config"], src["config"]["train"], src["config"]["model"]
     arch, arch_version = common.decoder(src)
-    if arch_version != common.arch_version(arch):
+    if arch_version != common.arch_version(arch) and (arch, arch_version) != ("value_gated", 2):
         raise SystemExit(f"{a.run} trained {arch} v{arch_version}, and this code has v{common.arch_version(arch)}: "
                          f"its weights mean something else here; see {common.RUN_IDS}")
     m.setdefault("arch_version", arch_version)
@@ -150,6 +150,7 @@ def main() -> None:
         sets = {k: v[::20] for k, v in sets.items()}
 
     model = prepare(load_model(weights), m, from_export=True).cuda()
+    geglu_backend = training_geglu(model, arch_version, "eager", src)
     opt = optimizer_of(model, t)
     git = common.git()
     if git.get("dirty"):
@@ -162,7 +163,7 @@ def main() -> None:
         "seed": src["seed"], "parameters": src["parameters"],
         "dataset": {**src["dataset"], "chat_records": len(train_recs),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()}},
-        "tokenizer": src["tokenizer"], "steps": 0,
+        "tokenizer": src["tokenizer"], "steps": 0, "geglu_backend": geglu_backend,
         "git": {k: v for k, v in git.items() if k != "diff"}, "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
@@ -216,7 +217,8 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": info["config"]["name"], "from": a.run, "arch": m["arch"],
-            "arch_version": m["arch_version"],            "seed": src["seed"], "dataset": version, "tokenizer": tok_name,
+            "arch_version": m["arch_version"], "geglu_backend": geglu_backend,
+            "seed": src["seed"], "dataset": version, "tokenizer": tok_name,
             "parameters": src["parameters"]["total"], "chat_steps": chat_steps, "tokens": tokens,
             "seconds": round(seconds), "train": results["train/mean"], "valid": results["valid/mean"],
             "probe": results["probe/mean"]})

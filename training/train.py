@@ -20,7 +20,7 @@ The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
 
 The name ends with the decoder and its version (`common.DECODERS`), as in
-`-vg2`, which run.json keeps as `config.model.arch_version`. The id names
+`-vg2.1`, which run.json keeps as `config.model.arch_version`. The id names
 the recipe and the decoder, not the rest of the code: a run of another
 config under the same name, the same day, gets the same id. A new run
 refuses folders that hold anything (`common.clash`); `--tag <word>` ends
@@ -152,15 +152,32 @@ from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
 
+def supports_inductor(model):
+    return (device_of(model).type == "cuda" and model.config.model_type == "nsm_value_gated"
+            and sys.platform == "linux" and torch.cuda.is_bf16_supported(including_emulation=False)
+            and importlib.util.find_spec("triton") is not None)
+
+
 def text_decoder(model, steps):
     """Compile the fixed-shape text pass only. Keep state, export and decoding eager."""
     # The longest measured median break-even was 1,872 steps. Leave room
     # for cold compilation and skip the last short batch of each epoch.
-    if (steps < 2500 or device_of(model).type != "cuda" or model.config.model_type != "nsm_value_gated"
-            or sys.platform != "linux" or not torch.cuda.is_bf16_supported(including_emulation=False)
-            or importlib.util.find_spec("triton") is None):
+    if steps < 2500 or not supports_inductor(model):
         return model.model
     return torch.compile(model.model, backend="inductor", fullgraph=True, dynamic=False)
+
+
+def training_geglu(model, version, text_backend, previous):
+    """Match the original run on resume, including a short remaining tail."""
+    if getattr(model.config, "ffn_activation", None) != "gelu":
+        return None
+    use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
+    if version != "2.1" or not use or not supports_inductor(model) or torch.are_deterministic_algorithms_enabled():
+        return "torch"
+    from training.fused_geglu import Fused
+    for layer in model.model.layers:
+        layer.training_geglu = Fused.apply
+    return "triton"
 
 
 def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
@@ -536,7 +553,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    legacy = ap.add_mutually_exclusive_group()
+    legacy.add_argument("--legacy-qwen3", action="store_true", help="train the previous Qwen3 decoder for compatibility")
+    legacy.add_argument("--legacy-vg2", action="store_true", help="retain the original vg2 training arithmetic and id")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
@@ -563,7 +582,7 @@ def main() -> None:
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
-        code_version = common.arch_version(m["arch"])
+        code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2)
     except ValueError as e:
         ap.error(str(e))
     if m.setdefault("arch_version", code_version) != code_version:
@@ -609,7 +628,7 @@ def main() -> None:
         cfg["tag"] = a.tag
     try:
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
-        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3)
+        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, legacy_vg2=a.legacy_vg2)
     except ValueError as e:
         ap.error(str(e))
     langs = d["languages"]
@@ -641,9 +660,12 @@ def main() -> None:
             arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            if saved_version != common.arch_version(arch):
+            if a.legacy_vg2 and arch != "value_gated":
+                raise SystemExit("--legacy-vg2 conflicts with the checkpoint architecture")
+            expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2)
+            if saved_version != expected:
                 raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
-                                 f"v{common.arch_version(arch)}: its checkpoint means something else here. "
+                                 f"v{expected}: the version differs. "
                                  f"Resume it with the code it began with (git in its run.json); "
                                  f"see {common.RUN_IDS}")
             m["arch"], m["arch_version"] = arch, saved_version
@@ -863,6 +885,7 @@ def main() -> None:
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
                else text_decoder(model, remaining))
     text_backend = "eager" if decoder is model.model else "inductor"
+    geglu_backend = training_geglu(model, m["arch_version"], text_backend, before if state is not None else None)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -896,6 +919,7 @@ def main() -> None:
                                       if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
+        "geglu_backend": geglu_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
@@ -917,7 +941,7 @@ def main() -> None:
                 raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
-            "environment": info["environment"]}]}
+            "geglu_backend": geglu_backend, "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
@@ -1251,6 +1275,7 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
+            "geglu_backend": geglu_backend,
             "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],
