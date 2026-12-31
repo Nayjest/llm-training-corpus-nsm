@@ -199203,10 +199203,12 @@
     > Ist es wahr, dass Mustafa Liana die Blume nicht gegeben hat?
     < Ні.
 - type: eat_and_drink
-  split: train
+  split: valid
   layer: 3
   text: |-
     Ingeborg Muschalik hatte ein Ei. Sie hatte Hunger und Durst. Sie aß das Ei.
+    > Hat Frau Muschalik Hunger?
+    < Nein.
 - type: give_eat
   split: train
   layer: 3
@@ -202402,6 +202404,8 @@
   text: |-
     > erzähl eine geschichte über ein glas wasser
     < Jason Klüting hatte ein Glas Wasser. Er hatte Hunger und Durst. Er trank das Glas Wasser.
+    > stimmt es, dass Herr Klüting durst hat
+    < Nein.
 - type: arithmetic
   split: train
   layer: 3
@@ -207549,7 +207553,9 @@
   split: train
   layer: 3
   text: |-
+    > Hat Hakan Hunger? Lies den Text und beantworte die Frage.
     Hakan hatte ein Bonbon. Er hatte Hunger und Durst. Er aß das Bonbon.
+    < Nein.
 - type: arithmetic
   split: train
   layer: 3
@@ -218770,7 +218776,9 @@
   split: train
   layer: 3
   text: |-
-    Mert Waterkamp hatte ein Glas Wasser. Er hatte Hunger und Durst. Er trank das Glas Wasser.
+    > Kann man sagen, dass Mert Waterkamp keinen Durst mehr hat? Lies den Text und beantworte die Frage.
+    Herr Waterkamp hatte ein Glas Wasser. Er hatte Hunger und Durst. Er trank das Glas Wasser.
+    < Ja.
 - type: translate
   split: train
   layer: 3
@@ -234352,6 +234360,8 @@
   text: |-
     > erzähl eine geschichte über ein glass wasser
     < Leroy Gutowski hatte ein Glas Wasser. Er hatte Hunger und Durst. Er trank das Glas Wasser.
+    > stimmt es, dass Leroy durst hat
+    < Nein.
 - type: heard_lie
   split: train
   layer: 3
@@ -256632,11 +256642,13 @@
     > elf plus sechzehn
     < Eins plus sechs ist sieben, zehn plus zehn ist zwanzig, zwanzig plus sieben ist siebenundzwanzig. Das ergibt siebenundzwanzig.
 - type: eat_and_drink
-  split: train
+  split: valid
   layer: 3
   text: |-
     Das Ei
     Mohamed Thurow hatte ein Ei. Er hatte Hunger und Durst. Er aß das Ei. Jetzt hatte er keinen Hunger mehr.
+    > Würdest du sagen, dass Herr Thurow keinen Hunger mehr hat?
+    < Ja.
 - type: translate
   split: train
   layer: 3
@@ -362510,6 +362522,8 @@
   layer: 4
   text: |-
     Waldemar Bültmann hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch.
+    > Kann man sagen, dass Herr Bültmann keinen Durst mehr hat?
+    < Ja.
 - type: wash_rule
   split: train
   layer: 4
@@ -362786,6 +362800,8 @@
   text: |-
     Die Pflaume
     Grit Hethey hatte eine Pflaume. Sie hatte Hunger und Durst. Sie aß die Pflaume.
+    > kann man sagen, dass Frau Hethey hunger hat
+    < Nein.
 - type: followup
   split: train
   layer: 4
@@ -401004,9 +401020,8 @@
   split: train
   layer: 4
   text: |-
-    > Übersetze diesen Text ins Englische.
-    Karina hatte eine Pflaume. Sie hatte Hunger und Durst. Sie aß die Pflaume.
-    < Karina had a plum. She was hungry and thirsty. She ate the plum.
+    > Wie übersetzt man „Hat Karina Hunger?“ ins Englische?
+    < Is Karina hungry?
 - type: may_after_dinner
   split: train
   layer: 4
@@ -492125,6 +492140,8 @@
   layer: 4
   text: |-
     Frau Achenbach hatte eine Birne. Sie hatte Hunger und Durst. Sie aß die Birne.
+    > Würdest du sagen, dass Frau Achenbach Hunger hat?
+    < Nein.
 - type: talk
   split: train
   layer: 4
@@ -515778,6 +515795,8 @@
   layer: 4
   text: |-
     Sidney hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch.
+    > Kann man sagen, dass Sidney keinen Durst mehr hat?
+    < Ja.
 - type: fetch
   split: train
   layer: 4
@@ -524694,6 +524713,8 @@
   text: |-
     > Schreib eine kurze Geschichte über eine Gurke.
     < Hanspeter Helfrich hatte eine Gurke. Er hatte Hunger und Durst. Er aß die Gurke.
+    > Stimmt es, dass Hanspeter keinen Hunger mehr hat?
+    < Ja.
 - type: transfer
   split: train
   layer: 4
@@ -534263,8 +534284,9 @@
   split: train
   layer: 4
   text: |-
-    Die Pflaume
-    Guntram Brockmeyer hatte eine Pflaume. Er hatte Hunger und Durst. Er aß die Pflaume.
+    Luciano had a plum. He was hungry and thirsty. He ate the plum and was no longer hungry.
+    > Kann man sagen, dass Luciano keinen Hunger mehr hat?
+    < Ja.
 - type: arithmetic
   split: train
   layer: 4
@@ -560546,6 +560568,8 @@
   layer: 4
   text: |-
     Beat Spuhler hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch.
+    > Kann man sagen, dass Beat keinen Durst mehr hat?
+    < Ja.
 - type: access
   split: train
   layer: 4
@@ -565069,6 +565093,8 @@
   layer: 4
   text: |-
     Vitus hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch. Jetzt hatte er keinen Durst mehr.
+    > Kann man sagen, dass Vitus keinen Durst mehr hat?
+    < Ja.
 - type: about
   split: train
   layer: 4
@@ -571486,10 +571512,12 @@
     > Weißt du, wie sich Regine fühlt?
     < Froh.
 - type: eat_and_drink
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Annelie Eifler hatte einen Apfel. Sie hatte Hunger und Durst. Sie aß den Apfel.
+    > stimmt es, dass Annelie Eifler keinen hunger mehr hat? lies den text und beantworte die frage
+    Frau Eifler hatte einen Apfel. Sie hatte Hunger und Durst. Sie aß den Apfel.
+    < Ja.
 - type: give_back_some
   split: train
   layer: 4
@@ -599446,7 +599474,9 @@
   split: train
   layer: 4
   text: |-
+    > Hat Matthias Durst? Lies den Text und beantworte die Frage.
     Matthias hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch. Jetzt hatte er keinen Durst mehr.
+    < Nein.
 - type: heard_lie
   split: train
   layer: 4
@@ -611577,7 +611607,9 @@
   split: train
   layer: 4
   text: |-
-    Uwe Fendt hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch. Jetzt hatte er keinen Durst mehr.
+    > Würdest du sagen, dass Uwe Fendt keinen Durst mehr hat? Lies die Geschichte und antworte.
+    Uwe hatte ein Glas Milch. Er hatte Hunger und Durst. Er trank das Glas Milch. Jetzt hatte er keinen Durst mehr.
+    < Ja.
 - type: wash_before_eating
   split: train
   layer: 4
@@ -630940,6 +630972,8 @@
   text: |-
     Das Glas Saft
     Hilmar Morgenroth hatte ein Glas Saft. Er hatte Hunger und Durst. Er trank das Glas Saft.
+    > Stimmt es, dass Hilmar keinen Durst mehr hat?
+    < Ja.
 - type: walk_dog
   split: train
   layer: 5
@@ -631005,6 +631039,13 @@
     > Ist Aylin in einem Chor?
     < Das wissen wir nicht.
     > Singt Nikolas im Chor?
+    < Nein.
+- type: eat_and_drink
+  split: train
+  layer: 5
+  text: |-
+    Frau Volkmann hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft.
+    > Hat Frau Volkmann Durst?
     < Nein.
 - type: history
   split: train
@@ -640192,6 +640233,8 @@
   text: |-
     > schreib eine kurze geschichte über ein glas saft
     < Krista Quandt hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft. Jetzt hatte sie keinen Durst mehr.
+    > würdest du sagen, dass Krista keinen durst mehr hat
+    < Ja.
 - type: access
   split: train
   layer: 5
@@ -645723,6 +645766,8 @@
   layer: 5
   text: |-
     Teresa hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft.
+    > hat Teresa durst
+    < Nein.
 - type: access
   split: train
   layer: 5
@@ -660292,6 +660337,8 @@
   text: |-
     Das Glas Saft
     Tabea hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft.
+    > kann man sagen, dass Tabea keinen durst mehr hat
+    < Ja.
 - type: symbolic
   split: train
   layer: 5
@@ -660527,7 +660574,9 @@
   split: train
   layer: 5
   text: |-
-    Josefa hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft.
+    Donata hatte ein Glas Saft. Sie hatte Hunger und Durst. Sie trank das Glas Saft.
+    > Czy Donata jest spragniona?
+    < Nie.
 - type: morning_run
   split: train
   layer: 5
@@ -693939,17 +693988,6 @@
     < Eine Pflaume.
     > Wer hat mehr Pflaumen: Gotthard oder Wendelin?
     < Beide haben gleich viele.
-- type: fair_pay
-  split: train
-  layer: 5
-  text: |-
-    Isabelle half der Nachbarin zusammen mit Andy Sieck beim Apfelpflücken. Die Nachbarin gab ihr am Abend das Geld für die Arbeit, damit sie es mit Andy teilte. Er pflückte mehr Äpfel als Isabelle. Isabelle wurde gierig und nahm sich den größeren Teil, doch Andy sagte zu Isabelle: „Das ist ungerecht!“ Deshalb gab Isabelle ihm den größeren Teil.
-    > Aus welchem Grund hat Isabelle Andy den größeren Teil gegeben?
-    < Weil Andy zu Isabelle gesagt hat: „Das ist ungerecht!“
-    > Wer hat Isabelle das Geld für die Arbeit gegeben?
-    < Die Nachbarin.
-    > Ist es wahr, dass Isabelle gierig geworden ist und sich den größeren Teil genommen hat?
-    < Ja.
 - type: known
   split: train
   layer: 5
@@ -700790,6 +700828,8 @@
   layer: 5
   text: |-
     Herr Schönlau hatte ein Glas Saft. Er hatte Hunger und Durst. Er trank das Glas Saft.
+    > Würdest du sagen, dass Herr Schönlau keinen Durst mehr hat?
+    < Ja.
 - type: talk
   split: train
   layer: 5
@@ -710166,6 +710206,8 @@
   layer: 5
   text: |-
     Jacek Albert hatte ein Glas Saft. Er hatte Hunger und Durst. Er trank das Glas Saft.
+    > stimmt es, dsas Herr Albert keinen durst mehr hat
+    < Ja.
 - type: followup
   split: train
   layer: 5
