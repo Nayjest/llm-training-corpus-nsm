@@ -1,5 +1,27 @@
 # Four candidates for vg4 on dataset 0.36.0
 
+**Select Gated DeltaNet-2 for vg4.** The [regraded results](summary.json) give
+56 more passes over 8,454 paired answers (+0.66 percentage points). The change
+fits the same parameter counts on S, M and L and reduces warm text throughput.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean / 2,818 | Mean change | Training targets/s vs vg3.1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vg3.1 | 1,050 | 1,101 | 1,208 | 1,119.7 | — | — |
+| **Gated DeltaNet-2** | **1,076** | 1,115 | **1,224** | **1,138.3** | **+18.7** | −10.5% |
+| Canon-A | 1,067 | **1,134** | 1,188 | 1,129.7 | +10.0 | −5.7% |
+| Block Attention Residuals | 1,007 | 1,095 | 1,222 | 1,108.0 | −11.7 | −9.7% |
+| Middle FFNs | 1,019 | 1,122 | 1,177 | 1,106.0 | −13.7 | +3.3% |
+
+Every [result directory](results/) contains the completed record, input metadata,
+transfer scores and gzipped answers. One shared training digest covers all 15 models
+(`2f5052007fb566ce9601881e4d7024773cb380d01122d06e17ea74d76e75ec76`).
+All had 35,429 text steps (506,166,285 targets) and 1,771 chat steps (6,169,559 targets).
+A slow Canon L machine was released in epoch one. Only the complete replacement
+from the same seed is counted. The [speed measurement](speed.yml) used a separate card
+for all variants. Vast.ai billed about $3.12 for both launches including replacements.
+
+## Decision rule
+
 This branch holds the experiment against `vg3.1` at `2526fcbf`. The control and all four candidates
 use the same whole-word tokenizer, seed 0, C-e10 recipes for S, M and L, ten text epochs
 and the standard chat phase with late averaging. Choose the highest arithmetic mean of
