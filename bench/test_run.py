@@ -151,6 +151,27 @@ class Grading(unittest.TestCase):
         self.assertEqual(run.answer_text("2 5 8\n8 5 2"), "2 5 8 8 5 2")
         self.assertEqual(run.answer_text("> Another question?\n< Yes."), "")
 
+    def test_a_block_is_asked_to_its_closing_fence(self):
+        import sys
+        from unittest import mock
+        said = {(): " ```csv", (400, None): " ```csv\nname,age\nKate,34\n```\n> Why?\n< Because."}
+        calls = []
+
+        def llm(prompt, **kw):
+            calls.append(kw)
+            return said[tuple(kw.get(k) for k in ("max_tokens", "stop")) if kw else ()]
+
+        with mock.patch.dict(sys.modules, {"microcore": mock.Mock(llm=llm)}):
+            self.assertEqual(run.ask("> Write it as CSV.\n<"), "name,age Kate,34")
+            self.assertEqual(calls, [{}, {"max_tokens": run.BLOCK_TOKENS, "stop": None}])
+            said[()] = " Kate."
+            calls.clear()
+            self.assertEqual(run.ask("> Who?\n<"), "Kate.")
+            self.assertEqual(calls, [{}])                          # a line is asked once
+        self.assertEqual(run.reply_of(" ```\n42\n```\nmore"), " ```\n42\n```")
+        self.assertEqual(run.reply_of(" ```\n42"), " ```\n42")
+        self.assertEqual(run.reply_of(" 42.\nmore"), " 42.")
+
     def test_wrong_reason_after_colon(self):
         """The corpus gives a reason after a colon; a wrong one fails the answer."""
         self.graded(["Ні: вона купила б молоко в крамниці", "Ні", "Ні: … купила б молоко"], ["Так"], {

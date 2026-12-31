@@ -28,7 +28,10 @@ test each skill (`SkillStream.tests`, scored by `evaluate.skills`).
 
 Each token of a record is either `text` or `answer`: an answer is a line
 "< …" after its "<", and the line break or the end of the record that
-closes it. Bits per character are counted for both and in all, and an
+closes it; an answer of several lines is a fenced block from its "< ```"
+line through its closing fence (`nsm.chat.answer_spans`), and the line
+break or end after the fence. The plain layout leaves such a block out
+with the other answers. Bits per character are counted for both and in all, and an
 answer is right when the model's most likely next token is the true one
 at each of its tokens, its close included: exactly what greedy decoding
 writes after the "<".
@@ -63,7 +66,7 @@ import numpy as np
 import torch
 from tokenizers import Tokenizer
 
-from nsm.chat import messages_of, system_lines_for
+from nsm.chat import answer_spans, messages_of, system_lines_for
 from training.common import CHECKPOINTS, END, EOS, ROLE_TOKENS, SPECIALS, book_min_passes, dataset_file, records
 
 NL = chr(10)
@@ -111,13 +114,22 @@ def difficulty(unit: Record | Chunk, highest: float = 0) -> float:
 
 
 def lines_of(text: str) -> list[tuple[int, int, bool]]:
-    """(start, end, is an answer) of each line; `end` is its line break,
-    or the end of the text."""
+    """(start, end, opens an answer) of each line; `end` is its line break,
+    or the end of the text. The other lines of an answer's block are not
+    marked: `answer_blocks` gives each answer whole."""
     found, at = [], 0
     for line in text.split("\n"):
         found.append((at, at + len(line), line.startswith("< ")))
         at += len(line) + 1
     return found
+
+
+def answer_blocks(text: str) -> list[tuple[int, int, int]]:
+    """(start, end, line number) of each answer: its `< ` line, or its block
+    through the closing fence; `end` is the last line's line break, or the
+    end of the text, and the line number is the answer's first."""
+    lines = lines_of(text)
+    return [(lines[a][0], lines[b - 1][1], a) for a, b in answer_spans(text.split("\n"))]
 
 
 def categories(rec: Record, answers=None, size: int | None = None) -> np.ndarray:
@@ -131,9 +143,11 @@ def categories(rec: Record, answers=None, size: int | None = None) -> np.ndarray
 
 def plain_of(text: str) -> str:
     """A record's text alone: its lines that are neither questions nor
-    answers; a record of only those (an arithmetic sum) keeps its first
-    question's words as plain text."""
-    lines = [l for l in text.split("\n") if not l.startswith(("> ", "< "))]
+    answers (an answer's block left out whole); a record of only those (an
+    arithmetic sum) keeps its first question's words as plain text."""
+    lines = text.split("\n")
+    inside = {n for a, b in answer_spans(lines) for n in range(a, b)}
+    lines = [l for n, l in enumerate(lines) if n not in inside and not l.startswith("> ")]
     if lines:
         return "\n".join(lines)
     messages = messages_of(text) or []
@@ -246,10 +260,8 @@ def char_counts(rec: Record) -> tuple[int, int]:
     """Characters of text and of answers, the separator counted as one
     character of the line it closes."""
     answer = 0
-    lines = lines_of(rec.text)
-    for start, end, is_answer in lines:
-        if is_answer:
-            answer += end - start          # after "<": " …" and its line break or end
+    for start, end, _ in answer_blocks(rec.text):
+        answer += end - start              # after "<": " …" and its line break or end
     total = len(rec.text) + 1
     return total - answer, answer
 
@@ -326,14 +338,11 @@ def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None =
 
 def answered(rec: Record) -> Record:
     """The record with its answers: (first token, last token + 1, line
-    number) of each answer line."""
-    lines = lines_of(rec.text)
-    for number, (start, end, is_answer) in enumerate(lines):
-        if not is_answer:
-            continue
+    number) of each answer line, or of each answer's block (`answer_blocks`)."""
+    for start, end, number in answer_blocks(rec.text):
         first = next(k for k, s in enumerate(rec.starts) if s > start)
         last = next((k for k, s in enumerate(rec.starts) if s > end), len(rec.ids))
-        if last == len(rec.ids) and number == len(lines) - 1:
+        if last == len(rec.ids) and end == len(rec.text):
             last += 1                  # the closing <|endoftext|>
         rec.answers.append((first, last, number))
     return rec

@@ -547,6 +547,47 @@ class Numbers(unittest.TestCase):
         self.assertNotIn("y", evaluate.number_words("es"))
 
 
+class FencedAnswers(unittest.TestCase):
+    """An answer of several lines is a fenced block (`nsm.chat.answer_spans`):
+    its span covers the block, the plain layout leaves it out, and the
+    answer rows show it whole."""
+    TEXT = ("File people.csv:\nname,age\nKate,34\n> Write it as JSON.\n< ```json\n"
+            '[{"name": "Kate", "age": 34}]\n```\n> How old is Kate?\n< 34.')
+    BLOCK = '```json\n[{"name": "Kate", "age": 34}]\n```'
+
+    def record(self, t):
+        enc = t.encode(self.TEXT, add_special_tokens=False)
+        return data.answered(data.Record("en", "valid", 0, self.TEXT, enc.ids, [s for s, _ in enc.offsets], "x"))
+
+    def test_the_span_covers_the_block(self):
+        t = tok()
+        r = self.record(t)
+        self.assertEqual([line for _, _, line in r.answers], [4, 8])
+        first, last, _ = r.answers[0]
+        self.assertEqual(t.decode(r.ids[first:last]).strip(), self.BLOCK)
+        start, end, _ = data.answer_blocks(self.TEXT)[0]
+        self.assertEqual((start, end), (self.TEXT.index("< ```"), self.TEXT.index("```\n>") + 3))
+        self.assertLessEqual(r.starts[last - 1], end)        # through the fence's line break
+        self.assertGreater(r.starts[last], end)
+        self.assertEqual(r.answers[1][1], len(r.ids) + 1)
+        text, answer = data.char_counts(r)
+        self.assertEqual(answer, len(self.BLOCK) + 2 + len(" 34.") + 1)
+        self.assertEqual(text + answer, len(self.TEXT) + 1)
+
+    def test_plain_keeps_the_input_alone(self):
+        self.assertEqual(data.plain_of(self.TEXT), "File people.csv:\nname,age\nKate,34")
+
+    def test_answer_rows_show_the_block(self):
+        t = tok()
+        r = self.record(t)
+        eos = data.eos_id(t)
+        guess = np.array(r.ids + [eos])                  # every token right
+        rows = evaluate.answer_rows(t, {("en", "valid"): [r]},
+                                    {("en", "valid"): [(np.ones(r.size), np.ones(r.size, dtype=bool), guess)]}, eos)
+        self.assertEqual([(row["gold"], row["predicted"]) for row in rows],
+                         [(self.BLOCK, self.BLOCK), ("34.", "34.")])
+
+
 class Evaluation(unittest.TestCase):
     def test_skills_counts_whole_answers(self):
         recs = {}
