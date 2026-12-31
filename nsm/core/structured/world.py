@@ -50,6 +50,7 @@ class Column:
     words: str = ""               # the part of `values` its words are in, if not its own
     adds: bool = True             # a number people add up: not a year or an hour
     says: str = ""                # the card its name says, where the identifier is none
+    apart: str = ""               # a column of the row its value never equals: a trip goes elsewhere
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +89,7 @@ class Format:
 def _column(c: dict) -> Column:
     return Column(c["column"], c["kind"], tuple(c.get("of", ())), c.get("from", 0), c.get("to", 0),
                   c.get("agrees", ""), c.get("gender", ""), tuple(c.get("zero", ())), c.get("words", ""),
-                  c.get("sum", True), c.get("says", ""))
+                  c.get("sum", True), c.get("says", ""), c.get("apart", ""))
 
 
 SCHEMAS: dict[str, Schema] = {
@@ -206,7 +207,11 @@ def draw(rng: random.Random, schema: str, rows: int, columns: int,
     for i in range(rows):
         row = {key.id: keys[i]}
         for c in cols[1:]:
-            row[c.id] = numbers[c.id][i] if c.id in numbers else _value(rng, c, palettes[c.id])
+            palette = palettes[c.id]
+            if c.apart in row:
+                palette = [v for v in palette if v != row[c.apart]] or \
+                    [v for v in _ids(c) if v != row[c.apart]]
+            row[c.id] = numbers[c.id][i] if c.id in numbers else _value(rng, c, palette)
         for c in cols:
             counts = [z for z in c.zero if z in row]
             if counts and row[c.id]:

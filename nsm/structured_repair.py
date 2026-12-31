@@ -178,8 +178,7 @@ def asks_repair(lang, question: str) -> bool:
     rep = lang.structured.get("repair", {})
     if not rep:
         return False
-    asks = {R.say(lang, v.replace("{this}", this)) for v in rep["valid"]
-            for this in lang.structured["convert"]["this"].values()}
+    asks = {a.text for fmt in FORMATS for a in P.asks(lang, fmt)}
     asks |= {R.say(lang, v) for v in rep["wrong"]}
     pythons = [re.compile("^" + re.escape(R.say(lang, v)).replace(re.escape("{message}"), ".+") + "$")
                for v in rep["python"]]
@@ -217,10 +216,10 @@ def problems(lang, text: str) -> list[str]:
             fmt = sr.read(data).fmt
         except sr.Unread as e:
             return bad + [f"called valid, but it does not read: {e}"]
-        this = w["convert"]["this"][fmt]
-        if last_q not in {R.say(lang, v.replace("{this}", this)) for v in rep["valid"]}:
+        asked = {a.text: a for a in P.asks(lang, fmt)}
+        if last_q not in asked:
             return bad + [f"«{last_q}» is no question whether {fmt} is valid"]
-        if last_a[0][2:] not in rep["yes"]:
+        if last_a[0][2:] not in asked[last_q].yes:
             return bad + [f"valid data answered «{last_a[0][2:]}»"]
         return bad
     if len(last_a) < 3:
@@ -263,7 +262,6 @@ def problems(lang, text: str) -> list[str]:
     keys = [str(r[0]) if not isinstance(r, str) else r for r in fixed_data.rows]
     key = keys[s.row] if 0 <= s.row < len(keys) else None
     forms = [f for f, _ in forms_of(lang, key)] if key else [{}]
-    this = w["convert"]["this"][fmt]
     said: set[str] = set()
     blocks: set[str] = set()
     for way, fits in P.WAYS.items():
@@ -277,7 +275,7 @@ def problems(lang, text: str) -> list[str]:
             for f in forms:
                 said.update(P.answers(lang, way, s, fmt, f))
     lines_said = {P.sentence(lang, a) for a in said}
-    valid_q = {R.say(lang, v.replace("{this}", this)) for v in rep["valid"]}
+    valid_q = {a.text: a for a in P.asks(lang, fmt)}
     wrong_q = {R.say(lang, v) for v in rep["wrong"]}
     python_q = {R.say(lang, v.replace("{message}", s.message)) for v in rep["python"]} if s.message else set()
     fix_q = {R.say(lang, v) for v in rep["fill" if kind == "short_row" else "fix"]}
@@ -286,8 +284,8 @@ def problems(lang, text: str) -> list[str]:
     for q, answer in pairs[:-1]:
         a = answer[0][2:] if len(answer) == 1 else None
         if q in valid_q:
-            prefix = rep["no"].split("{")[0]
-            ok = a == rep["no_bare"] or a is not None and a.startswith(prefix) and \
+            prefix = valid_q[q].no.split("{")[0]
+            ok = a == valid_q[q].no_bare or a is not None and a.startswith(prefix) and \
                 a[len(prefix):] in {P.lowered(x) for x in lines_said}
         elif q in wrong_q:
             ok = a in lines_said if a is not None else "\n".join(answer) in blocks

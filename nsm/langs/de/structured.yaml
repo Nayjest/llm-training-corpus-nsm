@@ -290,9 +290,9 @@
         less: ["Behalte nur die Einträge, in denen die Zahl in „{column}“ kleiner als {n} ist.", "Entferne die Einträge, in denen „{column}“ {n} oder mehr ist."]
   # The requests of the `convert` records (the slots of uk/structured.yaml).
   convert:
-    plain: ["Schreib das als {format}.", "Wandle {source} in {format} um.", "Mach daraus {format}.", "Schreib diese Daten als {format} neu."]
-    with_style: ["Schreib das als {format}: {style}.", "Wandle {source} in {format} um: {style}."]
-    with_columns: ["Mach daraus {format} mit den Namen {columns}.", "Schreib das als {format}; die Feldnamen: {columns}."]
+    plain: ["Mach daraus {format}.", "Wandle {source} in {format} um.", "Erstelle aus diesen Daten {format}."]
+    with_style: ["Mach daraus {format}: {style}.", "Wandle {source} in {format} um: {style}."]
+    with_columns: ["Mach daraus {format} mit den Namen {columns}.", "Erstelle aus diesen Daten {format}; die Feldnamen: {columns}."]
     this: {md_table: diese Tabelle, md_list: diese Liste, md_numbered: diese Liste, md_headings: diesen Text, csv: dieses CSV, tsv: dieses TSV, json: dieses JSON, yaml: dieses YAML, kv: diese Einträge, fixed: diese Tabelle, html_table: diese Tabelle, html_list: diese Liste, text: diesen Text}
     styles:
       json: {pretty: mit zwei Leerzeichen eingerückt, one_line: alles in einer Zeile}
@@ -304,7 +304,7 @@
       fixed: {right: Zahlen rechtsbündig}
   # The `repair` records (the frames of uk/structured.yaml).
   repair:
-    valid: ["Ist {this} richtig geschrieben?", "Prüfe {this}.", "Ist hier alles richtig?", "Sind diese Daten korrekt?"]
+    valid: ["Ist {in_this} alles richtig?", "Ist {in_this} alles richtig geschrieben?", "Ist hier alles richtig?", "Sind diese Daten korrekt?"]
     wrong: ["Was ist hier falsch?", "Finde den Fehler.", "Wo ist der Fehler?", "Warum lässt sich das nicht lesen?"]
     python: ["Python meldet `JSONDecodeError: {message}`. Was ist falsch?", "Beim Lesen kommt der Fehler `{message}`. Was bedeutet das?"]
     fix: ["Korrigiere das.", "Behebe den Fehler.", "Schreib es richtig."]
@@ -312,6 +312,13 @@
     yes: ["Ja.", "Ja, hier ist alles richtig."]
     no: "Nein: {answer}"
     no_bare: "Nein."
+    # a request to check it is answered with a statement, never a yes or a no
+    check: ["Prüfe {this}.", "Prüfe {this} auf Fehler."]
+    clean: ["Es ist alles richtig.", "Hier ist kein Fehler."]
+    found: "Hier ist ein Fehler: {answer}"
+    found_bare: "Hier ist ein Fehler."
+    # where in the data a mistake is, as the questions above say it
+    in_this: {md_table: in dieser Tabelle, md_list: in dieser Liste, md_numbered: in dieser Liste, md_headings: in diesem Text, csv: in diesem CSV, tsv: in diesem TSV, json: in diesem JSON, yaml: in diesem YAML, kv: in diesen Einträgen, fixed: in dieser Tabelle, html_table: in dieser Tabelle, html_list: in dieser Liste}
     nth: [ersten, zweiten, dritten, vierten, fünften, sechsten, siebten, achten, neunten]
     values: ["", einen Wert, zwei Werte, drei Werte, vier Werte, fünf Werte, sechs Werte, sieben Werte, acht Werte]
     columns: ["", eine Spalte, zwei Spalten, drei Spalten, vier Spalten, fünf Spalten, sechs Spalten, sieben Spalten, acht Spalten]
@@ -344,8 +351,8 @@
         item: ["im {nth} Punkt {cause}"]
         table: ["in der {nth} Zeile der Tabelle {cause}"]
       field:
-        object: ["im Feld „{key}“ {cause}"]
-        table: ["in der Spalte „{key}“ {cause}"]
+        object: ["im Feld „{key}“ des Eintrags „{row}“ {cause}"]
+        table: ["in der Spalte „{key}“ der Zeile „{row}“ {cause}"]
       quoted: ["in der Zeile `{broken_line}` {cause}"]
       fragment: ["hier {cause}; richtig ist `{fragment}`"]
       edges:
