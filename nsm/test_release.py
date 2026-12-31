@@ -7,22 +7,27 @@ shows, not what the scene had: a record that never says the held-out
 thing stays in train. Records come in level order, a level's
 definitions first, and `records.yaml` keeps a word a word for any YAML
 reader. Read the committed splits and check their record boundaries
-once a release is available.
+once a release is available, and that the generator builds the access
+inventories its `stats.json` pins: training rebuilds them with the
+generator at the release's tag (training/access_pool.py).
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import random
 import tempfile
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from nsm import coverage, release
 from nsm.core import corpus, names, yamlio
+from nsm.core.access import pool
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from nsm.core.story import Concept, Entity, Prop
@@ -70,6 +75,22 @@ class Committed(unittest.TestCase):
                           for record in text[:-1].split("\n\n") if edged(record)]
         if found:
             self.fail(named(found))
+
+    def test_access_pins(self):
+        # Training rebuilds each pool with the generator at the release's
+        # tag, so that generator must build what stats.json pins. A datasets
+        # pull request rebased past a change like #560 (five concepts, 29
+        # more questions a language) without a new release fails here.
+        stats = json.loads((release.OUT / "stats.json").read_text(encoding="utf-8"))
+        pinned = {code: s["access_pool"] for code, s in stats["languages"].items() if "access_pool" in s}
+        with ProcessPoolExecutor() as workers:
+            built = dict(zip(pinned, workers.map(pool.pin, pinned, [p["seed"] for p in pinned.values()])))
+        wrong = [f"{code}: {built[code]['records']} ({built[code]['sha256'][:12]}), "
+                 f"pinned {pin['records']} ({pin['sha256'][:12]})"
+                 for code, pin in pinned.items() if built[code] != pin]
+        if wrong:
+            self.fail("the generator builds other access inventories than stats.json pins:\n"
+                      + "\n".join(wrong))
 
 
 class TiesByName(unittest.TestCase):

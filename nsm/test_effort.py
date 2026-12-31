@@ -79,7 +79,8 @@ class Effort(unittest.TestCase):
         self.assertEqual(len(whys), SEEDS)
         self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
                          {("start_study", "dream")})
-        callings = {scene.props[0].args["skill"].object for scene in self.scenes["dream_far"]}
+        callings = {next(p for p in scene.props if p.pred == "dream").args["skill"].object
+                    for scene in self.scenes["dream_far"]}
         self.assertEqual(callings, {"heal", "teach_children", "fly_plane"})
         uk = Language.load("uk")
         for q in whys:

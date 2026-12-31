@@ -160,7 +160,7 @@ test. At 128,000 it fails it on bpc alone (+2.2 against +1.0), with
 every answer kept or better, at 20 epochs of text, and passes it at 30
 and 40 (item 7). With 30 epochs of text, 128,000 records a skill cost
 the text nothing. That is now the main model:
-[configs/qwen3-s.toml](configs/qwen3-s.toml). In the chat model the
+[configs/qwen3-s.toml](configs/s.toml). In the chat model the
 same recipe passes about 40 more of the bench's 455 cases in chat,
 and the chat phase as it stands erases half its skills (item 8). Stage 1b (512,000) is not triggered,
 since 128,000 fails the text test at 10 epochs. Stage 3b (scrambled at
@@ -343,9 +343,9 @@ same weights in every arm.
 
 | size | text | 0 (control) | 8,000 a skill | 32,000 | 128,000 |
 |---|---|---|---|---|---|
-| S | 10 epochs | [qwen3-s-text](configs/qwen3-s-text.toml) | [qwen3-s-r8k](configs/qwen3-s-r8k.toml) | [qwen3-s-r32k](configs/qwen3-s-r32k.toml) | [qwen3-s-r128k](configs/qwen3-s-r128k.toml) |
-| S | 20 epochs | [qwen3-s-text-e20](configs/qwen3-s-text-e20.toml) | | [qwen3-s-r32k-e20](configs/qwen3-s-r32k-e20.toml) | |
-| XS | 10 epochs | [qwen3-xs-text](configs/qwen3-xs-text.toml) | [qwen3-xs-r8k](configs/qwen3-xs-r8k.toml) | [qwen3-xs-r32k](configs/qwen3-xs-r32k.toml) | [qwen3-xs-r128k](configs/qwen3-xs-r128k.toml) |
+| S | 10 epochs | [qwen3-s-text](configs/archive/skills-over-text/s-text.toml) | [qwen3-s-r8k](configs/archive/skills-over-text/s-r8k.toml) | [qwen3-s-r32k](configs/archive/skills-over-text/s-r32k.toml) | [qwen3-s-r128k](configs/archive/skills-over-text/s-r128k.toml) |
+| S | 20 epochs | [qwen3-s-text-e20](configs/archive/skills-over-text/s-text-e20.toml) | | [qwen3-s-r32k-e20](configs/archive/skills-over-text/s-r32k-e20.toml) | |
+| XS | 10 epochs | [qwen3-xs-text](configs/archive/skills-over-text/xs-text.toml) | [qwen3-xs-r8k](configs/archive/skills-over-text/xs-r8k.toml) | [qwen3-xs-r32k](configs/archive/skills-over-text/xs-r32k.toml) | [qwen3-xs-r128k](configs/archive/skills-over-text/xs-r128k.toml) |
 
 What it measures:
 
@@ -359,7 +359,7 @@ What it measures:
   the text itself.
 
 **Stage 1b**, only if stage 1 says so (section 4):
-[qwen3-s-r512k](configs/qwen3-s-r512k.toml), 512,000 records a skill,
+[qwen3-s-r512k](configs/archive/skills-over-text/s-r512k.toml), 512,000 records a skill,
 for the slow skills that need 1,000–9,750 steps alone.
 
 ### Q2. Timing: spread, blocks, or a final phase
@@ -371,12 +371,12 @@ come differs. The share of skill rows in each tenth of the run:
 
 | arm | config | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th | 9th | 10th |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| even | [qwen3-s-r32k](configs/qwen3-s-r32k.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
-| rising (Q3) | [qwen3-s-r32k-rising](configs/qwen3-s-r32k-rising.toml) | .13 | .19 | .25 | .31 | .37 | .43 | .49 | .55 | .61 | .67 |
-| late | [qwen3-s-r32k-late](configs/qwen3-s-r32k-late.toml) | 0 | 0 | 0 | 0 | .01 | .80 | .80 | .80 | .80 | .80 |
-| blocks | [qwen3-s-r32k-blocks](configs/qwen3-s-r32k-blocks.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
-| ordered (Q4) | [qwen3-s-r32k-ordered](configs/qwen3-s-r32k-ordered.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
-| gated (Q4) | [qwen3-s-r32k-gated](configs/qwen3-s-r32k-gated.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
+| even | [qwen3-s-r32k](configs/archive/skills-over-text/s-r32k.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
+| rising (Q3) | [qwen3-s-r32k-rising](configs/archive/skills-over-text/s-r32k-rising.toml) | .13 | .19 | .25 | .31 | .37 | .43 | .49 | .55 | .61 | .67 |
+| late | [qwen3-s-r32k-late](configs/archive/skills-over-text/s-r32k-late.toml) | 0 | 0 | 0 | 0 | .01 | .80 | .80 | .80 | .80 | .80 |
+| blocks | [qwen3-s-r32k-blocks](configs/archive/skills-over-text/s-r32k-blocks.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
+| ordered (Q4) | [qwen3-s-r32k-ordered](configs/archive/skills-over-text/s-r32k-ordered.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
+| gated (Q4) | [qwen3-s-r32k-gated](configs/archive/skills-over-text/s-r32k-gated.toml) | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 | .40 |
 
 - **late** is the final phase large models use for math and code: a
   share kept low (here none) through most of training and raised for
@@ -447,8 +447,8 @@ notation its scrambled control at 32,000:
 
 | notation | 8,000 a skill | 32,000 | 128,000 | 32,000, scrambled | 128,000, scrambled (3b) |
 |---|---|---|---|---|---|
-| digits | [qwen3-s-r8k](configs/qwen3-s-r8k.toml) | [qwen3-s-r32k](configs/qwen3-s-r32k.toml) | [qwen3-s-r128k](configs/qwen3-s-r128k.toml) | [qwen3-s-r32k-scr](configs/qwen3-s-r32k-scr.toml) | [qwen3-s-r128k-scr](configs/qwen3-s-r128k-scr.toml) |
-| digits and words | [qwen3-s-r8k-words](configs/qwen3-s-r8k-words.toml) | [qwen3-s-r32k-words](configs/qwen3-s-r32k-words.toml) | [qwen3-s-r128k-words](configs/qwen3-s-r128k-words.toml) | [qwen3-s-r32k-words-scr](configs/qwen3-s-r32k-words-scr.toml) | [qwen3-s-r128k-words-scr](configs/qwen3-s-r128k-words-scr.toml) |
+| digits | [qwen3-s-r8k](configs/archive/skills-over-text/s-r8k.toml) | [qwen3-s-r32k](configs/archive/skills-over-text/s-r32k.toml) | [qwen3-s-r128k](configs/archive/skills-over-text/s-r128k.toml) | [qwen3-s-r32k-scr](configs/archive/skills-over-text/s-r32k-scr.toml) | [qwen3-s-r128k-scr](configs/archive/skills-over-text/s-r128k-scr.toml) |
+| digits and words | [qwen3-s-r8k-words](configs/archive/skills-over-text/s-r8k-words.toml) | [qwen3-s-r32k-words](configs/archive/skills-over-text/s-r32k-words.toml) | [qwen3-s-r128k-words](configs/archive/skills-over-text/s-r128k-words.toml) | [qwen3-s-r32k-words-scr](configs/archive/skills-over-text/s-r32k-words-scr.toml) | [qwen3-s-r128k-words-scr](configs/archive/skills-over-text/s-r128k-words-scr.toml) |
 
 The digits row is stage 1's. Both notations train the same rows and
 steps: in `both`, each of the 15 pairs shares one skill's records,

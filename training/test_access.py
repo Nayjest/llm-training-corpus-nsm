@@ -1,8 +1,10 @@
-"""Rotation contracts on a small pinned inventory and real packed tokens."""
+"""Rotation contracts on a small pinned inventory and real packed tokens,
+and where the pinned inventory comes from."""
 from array import array
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -10,6 +12,60 @@ from unittest.mock import patch
 import torch
 
 from training import access, access_pool, common, data, tokenizer
+
+
+class Sources(unittest.TestCase):
+    """The pool is built at the release's tag, by this checkout's generator
+    only without the tag or when the tag builds another, and never kept
+    when it differs from the pin."""
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.enterContext(patch.object(common, "CHECKPOINTS", Path(tmp.name)))
+        self.content = b'["train",true,0,"define","",[],"> Q?\\n< A."]\n'
+        self.pin = dict(seed=0, sha256=hashlib.sha256(self.content).hexdigest(), records={"train": 1})
+        self.other = (b"other\n", dict(self.pin, sha256=hashlib.sha256(b"other\n").hexdigest(),
+                                        records={"train": 2}))
+
+    def ensure(self, tag, checkout):
+        with patch.object(access_pool, "released", return_value=tag and ("datasets-v9.9.9", *tag)), \
+             patch("nsm.core.access.pool.build", side_effect=checkout):
+            return access_pool.ensure("en", self.pin)
+
+    def test_the_tag_first(self):
+        path = self.ensure((self.content, self.pin), AssertionError("built by this checkout"))
+        self.assertEqual(path.read_bytes(), self.content)
+        self.assertEqual(self.ensure(None, AssertionError("cached")), path)
+
+    def test_this_checkout_without_the_tag_or_when_it_differs(self):
+        for tag in (None, self.other, (b"changed\n", self.pin)):
+            with self.subTest(tag=tag):
+                (common.CHECKPOINTS / "_access" / f"en-{self.pin['sha256']}.jsonl").unlink(missing_ok=True)
+                path = self.ensure(tag, lambda code, seed: (self.content, self.pin))
+                self.assertEqual(path.read_bytes(), self.content)
+
+    def test_neither(self):
+        with self.assertRaisesRegex(ValueError, r"datasets-v9\.9\.9 builds .*'train': 2.*this checkout"):
+            self.ensure(self.other, lambda code, seed: self.other)
+        self.assertEqual(list((common.CHECKPOINTS / "_access").iterdir()), [])
+
+
+class ReleaseTag(unittest.TestCase):
+    """A checkout without the cache rebuilds the current release's pool
+    from its tag, however far its own generator has moved since (#560
+    added five concepts and their questions). About a minute."""
+
+    def test_the_tag_rebuilds_the_pin(self):
+        stats = common.stats()
+        tag = f"datasets-v{stats['version']}"
+        if subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"],
+                          cwd=common.REPO, capture_output=True).returncode:
+            self.skipTest(f"this checkout has no tag {tag}")
+        pin = stats["languages"]["en"]["access_pool"]
+        with TemporaryDirectory() as tmp, patch.object(common, "CHECKPOINTS", Path(tmp)), \
+             patch("nsm.core.access.pool.build", side_effect=AssertionError(f"{tag} does not build its pin")):
+            self.assertEqual(common.sha256(access_pool.ensure("en", pin)), pin["sha256"])
 
 
 class Rotation(unittest.TestCase):
@@ -25,6 +81,7 @@ class Rotation(unittest.TestCase):
         self.enterContext(patch.object(common, "CHECKPOINTS", folder))
         self.enterContext(patch.object(data, "CHECKPOINTS", folder))
         self.enterContext(patch.object(common, "records", return_value=["> Reserved?\n< No."]))
+        self.enterContext(patch.object(access_pool, "released", return_value=None))
         self.fixed = [f"> Question {i}?\n< This answer is for question {i}." for i in range(24)]
         self.more = [f"> Meaning {i}?\n< It is a kind of thing." for i in range(40)]
         rows = [["train", False, 2, "list", "names", [], t] for t in self.fixed]

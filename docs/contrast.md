@@ -242,7 +242,7 @@ and leaves unexpected box contents out.
 
 ## Training and evaluation
 
-Run `python -m training.train training/configs/qwen3-s.toml` or the usual
+Run `python -m training.train training/configs/s.toml` or the usual
 chat recipe. For six languages the standard path requests 3,264
 batches, including 384 dependency families with 12,288 chats. Each
 family contributes eight stories with three standalone questions and
@@ -288,11 +288,11 @@ The following commands run on CPU without a model.
 ```bash
 python -m training.contrast --chats nsm/out/family-train.jsonl --out nsm/out/family-cost.json
 python -m training.audit_contrast --train nsm/out/family-train.jsonl --valid nsm/out/family-valid/pairs.jsonl --probe nsm/out/family-probe/pairs.jsonl --out nsm/out/ownership.json
-python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --out nsm/out/mixed
-python -m training.audit_dialogue --config training/configs/qwen3-l-families.toml --replay-control --out nsm/out/control
+python -m training.audit_dialogue --config training/configs/experiments/contrast/l-families.toml --out nsm/out/mixed
+python -m training.audit_dialogue --config training/configs/experiments/contrast/l-families.toml --replay-control --out nsm/out/control
 ```
 
-The [profile](../training/configs/qwen3-l-families.toml) keeps ten text
+The [profile](../training/configs/experiments/contrast/l-families.toml) keeps ten text
 epochs, access rotation, a 512-token context and 3,072 chat steps of 32
 rows. `[chat.contrast]` requests 64 families per domain and language plus
 32 journal batches per language. Training varies the domain seed across

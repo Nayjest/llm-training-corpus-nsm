@@ -63,7 +63,7 @@ names. Old Qwen3 runs without a saved backend resume in native layout.
 
 1. **An account with credit.** Top up a few dollars at
    console.vast.ai (Billing). A 3090 costs about $0.20 an hour on
-   demand; a smoke run costs a cent or two, and a run of `qwen3-s` (about
+   demand; a smoke run costs a cent or two, and a run of `s` (about
    an hour) some 20 cents.
 2. **The API key.** console.vast.ai, Account, API Keys: create one and
    put it in `training/.env` of the checkout you run from (a worktree
@@ -91,7 +91,7 @@ whole pipeline runs on a sliver of the data, and the results land in
 
 ```yaml
 runs:
-  - config: training/configs/qwen3-2xs.toml
+  - config: training/configs/2xs.toml
     smoke: true
 budget: 0.5
 max_hours: 1
@@ -102,7 +102,7 @@ the time of one, and each machine starts in parallel with the others:
 
 ```yaml
 runs:
-  - config: training/configs/qwen3-s.toml
+  - config: training/configs/s.toml
     seeds: [0, 1, 2]
 machines: 3
 budget: 3.0
@@ -113,9 +113,9 @@ first, so the two machines end at about the same time:
 
 ```yaml
 runs:
-  - {config: training/configs/qwen3-xs.toml, seeds: [0]}
-  - {config: training/configs/qwen3-s.toml, seeds: [0]}
-  - {config: training/configs/qwen3-m.toml, seeds: [0]}
+  - {config: training/configs/xs.toml, seeds: [0]}
+  - {config: training/configs/s.toml, seeds: [0]}
+  - {config: training/configs/m.toml, seeds: [0]}
 machines: 2
 ```
 
@@ -124,7 +124,7 @@ only. A machine that is outbid loses at most `save_minutes` of work:
 
 ```yaml
 runs:
-  - {config: training/configs/qwen3-m.toml, seeds: [0], epochs: 20}
+  - {config: training/configs/m.toml, seeds: [0], epochs: 20}
 gpus: {RTX 4090: 1.6}
 interruptible: true
 max_price: 0.40

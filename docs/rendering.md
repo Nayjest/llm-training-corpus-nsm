@@ -318,16 +318,16 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Кнута була книжка.
-1. Уранці Катря Фелінська сказала йому: «Дай мені, будь ласка, книжку».
-2. Кнут дав їй книжку. Вона зраділа.
-3. Кнут увечері сказав їй: «Поверни мені книжку».
-4. Катря віддала йому книжку. Він радів.
+У Раїси був телефон.
+1. Уранці пані Батенко сказала їй: «Дай мені, будь ласка, телефон».
+2. Раїса дала пані Батенко телефон. Пані Батенко дуже зраділа.
+3. Увечері Раїса попросила її повернути телефон.
+4. Пані Батенко віддала Раїсі телефон. Раїса зраділа.
 ...
-> З якої причини Катря віддала Кнутові книжку?
-< Бо Кнут сказав Катрі: «Поверни мені книжку».
+> Чому пані Батенко віддала Раїсі телефон?
+< Бо Раїса попросила пані Батенко повернути телефон.
 ...
-> О якій порі дня Кнут сказав Катрі: «Поверни мені книжку»?
+> О якій порі дня Раїса попросила пані Батенко повернути телефон?
 < Увечері.
 ```
 
@@ -353,7 +353,7 @@ Malcolm gave her two more books. Now she had seven books.
 < Malcolm.
 > Do you know how many books Malcolm has?
 < Seven books.
-> How many books does Wei have now?
+> How many books does Wei have?
 < Seven books.
 > Who has more books, Malcolm or Wei?
 < They have the same number.
@@ -424,7 +424,7 @@ tell.
 < Booker.
 > Do you know who hid the key?
 < Alfonzo.
-> Do you know who found the key?
+> Who found the key?
 < Booker.
 ```
 

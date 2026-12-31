@@ -23,7 +23,7 @@ class Training(unittest.TestCase):
     def setUpClass(cls):
         cls.tok = tokenizer.load("bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits")
         cls.eos = data.eos_id(cls.tok)
-        cls.cfg = tomllib.loads((Path(__file__).parent/"configs"/"qwen3-l-families.toml").read_text())
+        cls.cfg = tomllib.loads((Path(__file__).parent/"configs"/"experiments"/"contrast"/"l-families.toml").read_text())
         cls.recipe = contrast.options(cls.cfg["chat"], cls.cfg["data"]["languages"])
 
     def test_control_and_rotation(self):
@@ -52,7 +52,7 @@ class Training(unittest.TestCase):
             self.assertEqual("dependency" in pad.recipe["domains"], expected == 3264)
 
     def test_standard_and_control_identity(self):
-        for recipe in ("qwen3-s", "qwen3-s-c-e10", "qwen3-m-c-e10", "qwen3-l-c-e10"):
+        for recipe in ("s", "s-c-e10", "m-c-e10", "l-c-e10"):
             cfg = tomllib.loads((common.HERE/"configs"/f"{recipe}.toml").read_text("utf8"))
             self.assertTrue(common.standard_contrast(cfg))
             default = common.run_name(cfg)

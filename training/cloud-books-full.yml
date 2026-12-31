@@ -1,8 +1,8 @@
 # Prose-only coverage comparison from #515, three paired seeds.
 # Use the 0.30.0 release and its tokenizer to reproduce the reported experiment.
 runs:
-  - {config: training/configs/qwen3-s-books-prose.toml, book_min_passes: 0, tag: pr515, seeds: [0, 1, 2]}
-  - {config: training/configs/qwen3-s-books-prose.toml, book_min_passes: 1, tag: pr515, seeds: [0, 1, 2]}
+  - {config: training/configs/experiments/book_pass/s-books-prose.toml, book_min_passes: 0, tag: pr515, seeds: [0, 1, 2]}
+  - {config: training/configs/experiments/book_pass/s-books-prose.toml, book_min_passes: 1, tag: pr515, seeds: [0, 1, 2]}
 machines: 6
 gpus:
   RTX 3090: 1.0
