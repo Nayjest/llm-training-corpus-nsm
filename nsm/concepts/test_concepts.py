@@ -182,7 +182,10 @@ class Cards(unittest.TestCase):
     # 184 with repair records drawn valid and broken half and half: «height»
     # 183 with the languages people speak in the structured tables
     # 182 with people told as text, whose words other packs say
-    ONE_PACK = 182
+    # 183 with the repair wordings that pair a check with its answer: the
+    # records drawn anew show a table with a «pet» column, which no other
+    # pack says
+    ONE_PACK = 183
     ISLANDS = set()
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
