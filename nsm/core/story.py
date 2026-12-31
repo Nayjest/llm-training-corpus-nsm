@@ -569,8 +569,12 @@ def question_candidates(library: Library, scenario: Scenario, scene: Scene, worl
                       + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     # a story with nothing else to ask, a routine of one person told with
     # one time word («Увечері Оля повечеряла…»), asks what happened next
-    return found or _next(
-        scene, [p for p in scene.props if p.action], None, every=True)
+    if found:
+        return found
+    following = _next(scene, [p for p in scene.props if p.action], None, every=True)
+    # A single action has no successor. Keep the question about a met
+    # need when dropping it would leave the story without an answer.
+    return following or _body(scene, world, required=True)
 
 
 def _branch(scenario: Scenario, library: Library, scene: Scene,
@@ -838,6 +842,27 @@ def declared(props: list[Prop], prop: Prop) -> Prop | None:
     return None if prop.because in laws().traits or not found else found[0]
 
 
+def _body(scene: Scene, world: World, *, required: bool = False) -> list[Question]:
+    """Ask about one need the text mentioned, as it stands at the end.
+
+    The scene's own draw picks the same need and wording on a fallback.
+    """
+    needs = {(fact, *(e.key for e in p.args.values())): p
+             for p in scene.props for fact in laws().said.get(p.pred, ())}
+    if not needs:
+        return []
+    draw = _draw(scene, "body")
+    held, prop = draw.choice(sorted(needs.items()))
+    holds, fact = held in world.facts, held[0]
+    pred = draw.choice(laws().body[fact])
+    # Most stories end with the need met. Asking about every such ending
+    # would make «ні» too good a guess for «Чи хоче Оля їсти?».
+    if not holds and not required and draw.random() >= SETTLED:
+        return []
+    return [Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
+                     yes=holds == (pred == laws().body[fact][0]))]
+
+
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
     """Questions are derived from state and links, not written by hand."""
     asked: list[Question] = []
@@ -951,26 +976,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                                   yes=knows if pred == "know_where" else not knows))
             break
 
-    # "is she still thirsty" — a need of the body the text said, asked
-    # now, at the end of the story, from the world: what was done takes
-    # it away whether the text says so or not. One need, as the text put
-    # it or the other way round, by the scene's own draw, so that «так»
-    # is no better a guess than «ні»: «Чи правда, що Оля хоче пити? — Ні.»
-    needs = {(fact, *(e.key for e in p.args.values())): p
-             for p in scene.props for fact in laws().said.get(p.pred, ())}
-    if needs:
-        draw = _draw(scene, "body")
-        held, prop = draw.choice(sorted(needs.items()))
-        holds, fact = held in world.facts, held[0]
-        pred = draw.choice(laws().body[fact])
-        # most stories end with the need met: asked of every one of them,
-        # «Чи хоче Оля їсти?» would be «ні» seven times in ten whatever the
-        # text says. A need met is asked in `SETTLED` of its stories
-        if not holds and draw.random() >= SETTLED:
-            needs = {}
-    if needs:
-        asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
-                              yes=holds == (pred == laws().body[fact][0])))
+    asked += _body(scene, world)
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,
