@@ -1,0 +1,43 @@
+# The release models on datasets 0.36.0: S, M and L of the ten-epoch chat
+# recipe with the vg3 decoder and contrast families (the standard training),
+# plus an L control without contrast families, to tell what the structured
+# records gave from what #567 gave. python -m training.cloud up training/cloud-release036.yml
+runs:
+  - config: training/configs/qwen3-s-c-e10.toml
+    seeds: [0]
+  - config: training/configs/qwen3-m-c-e10.toml
+    seeds: [0]
+  - config: training/configs/qwen3-l-c-e10.toml
+    seeds: [0]
+  - config: training/configs/qwen3-l-c-e10.toml
+    seeds: [0]
+    no_contrast: true
+
+machines: 4
+gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
+interruptible: false
+max_price: 0.30
+budget: 3.0
+max_hours: 3
+
+offer:
+  reliability: 0.97
+  inet_down: 350
+  cpu_cores: 8
+  cuda: 13.0
+  verified: true
+  disk: 30
+exclude_countries: ["CN", "RU", "BY", "OM", "EE", "US", "JP", "KR", "CA", "TW", "AU", "SG", "CL", "TH", "VN", "BR", "AR", "NZ", "MX", "IN", "ZA"]
+boot_minutes: 8
+price_slack: 0.02
+
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+
+save_minutes: 10
+pull_minutes: 5
+outbid_minutes: 15
+linger_minutes: 20
+
+ssh_key: ~/.ssh/id_ed25519
+dashboard_port: 8961
