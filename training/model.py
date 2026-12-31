@@ -87,7 +87,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
         if network(version) not in (1, 2, "2.1", 3, 4):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if version == 4:
+        if network(version) == 4:
             _install_delta(model)
     return prepare(model, cfg["model"])
 
