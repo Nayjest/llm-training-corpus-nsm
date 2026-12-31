@@ -37,14 +37,14 @@ XS remains unmeasured.
 
 ### Scope and timing
 
-The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/68cf3b5d0be1f8311fb5a46fddba1d401b21e80c/experiments/final035) contains the runner, compressed responses,
-timings and [regrading scripts](https://github.com/Nayjest/llm-training-corpus-nsm/tree/68cf3b5d0be1f8311fb5a46fddba1d401b21e80c/experiments/final035#review-without-training).
+The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/b4798d84592596b08e68ee6b9a14d15ca1aa16f3/experiments/final035) contains the runner, compressed responses,
+timings and [regrading scripts](https://github.com/Nayjest/llm-training-corpus-nsm/tree/b4798d84592596b08e68ee6b9a14d15ca1aa16f3/experiments/final035#review-without-training).
 All 12 training runs used the same six-language C-e10 inputs at
 [164ab57c](https://github.com/Nayjest/llm-training-corpus-nsm/tree/164ab57c),
 seed 0, the digit-split 8K tokenizer, one book pass, rotating access,
 instructions and contrast families. A SHA-256 over all input ids, masks
 and chat targets matched on the eight hosts and the local CPU.
-The archived access inventories match the release pins. Regenerating
+The access inventories used in the runs match the release pins. Regenerating
 the German inventory with the later generator yields a different hash.
 AdamW ran 33,411 text updates and 1,671 chat updates. Two additional
 chat runs per size branched from the identical vg2.1 weights and AdamW
@@ -72,7 +72,7 @@ Keep the existing counter. Reuse packed inputs in the archive when
 comparing recipes. A persistent training cache would have to track
 dataset, seed, tokenizer, book and generator changes.
 
-The series cost $2.227 including one host replaced during startup.
+The series cost about $2.23 including one host replaced during startup.
 
 Do not ship the more aggressive width change, squared ReLU, or the
 cosine chat learning rate (0.0001 to 0.00001). Each scored below
