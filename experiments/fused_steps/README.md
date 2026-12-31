@@ -66,12 +66,23 @@ score or ten-epoch wall time can be inferred from these losses.
 
 ## Reproduction
 
+**Build the access inventory from the dataset release.** The trainer is
+based on 8c32ef0c. In that revision the new concepts change the generated
+questions. A cold rebuild in German produces 35,110 training rows and a
+different checksum from the 35,084 rows pinned by dataset 0.35.0.
+The experiment used cached inventories whose hashes match the release in
+all six languages. The [first command](prepare_access.py) uses the generator
+from [the release](https://github.com/Nayjest/llm-training-corpus-nsm/commit/15d8c8cdfedd437284b26ca2429f91d93858e6d6)
+in a temporary directory, validates the hashes and fills missing files in
+the ignored training cache. It requires the release commit in local Git.
+
 Use this revision's configuration names. Install the project requirements
 and train the six-language tokenizer for this release. The cloud command
 uses one paid rental and brings the three raw JSON files home. Use a clean
 checkout or move any older result directory aside before a new measurement.
 
 ```sh
+python -m experiments.fused_steps.prepare_access
 python -m unittest experiments.fused_steps.test_measure training.test_value_gated training.test_text_decoder
 python -m training.cloud up experiments/fused_steps/cloud.yml
 python -m experiments.fused_steps.report
