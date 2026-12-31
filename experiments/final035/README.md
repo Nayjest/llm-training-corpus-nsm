@@ -13,7 +13,7 @@ on S, M and L over vg2.1, a mean of 910 versus 888 out of 2,098.
 breakdowns. Offline validation found one input group and 30 complete sets
 of responses. Regrading the shared questions at 95c8ea44 produced the same
 score for all 30 sets. The nine instance charges, including one host replaced
-at boot, added to $2.227 after shutdown.
+at boot, totaled about $2.23 after the last two invoices settled.
 
 ## Decision rule
 
