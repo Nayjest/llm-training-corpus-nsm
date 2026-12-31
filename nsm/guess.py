@@ -27,6 +27,14 @@ the answer for, so that each lands near half and half:
 Who did what, why and when the scenario fixes: «Хто сховав м'яч?» is
 the hider, named first. Those are counted, and listed with `--all`.
 
+The structured records (docs/proposals/formats.md §5) are read back by
+their checker and held to three rules of their own, each over `LEAST`
+answers or more: a yes-no — of a cell, or whether data is valid — is yes
+in `YES` of them, no fewer and no more; the rows a filter finds hold the
+table's first row no more than `FIRST_OVER` more often than chance would
+put it there; a cell looked up in a column is not one value in more than
+`SAME_CELL` of that column's lookups.
+
 A pack is measured as a whole: the share of its answers the guesser of
 the whole corpus gets right, a talk being a pack of its own. Fails on a
 pack above `CEILING`, or above its own line in `HELD` for the packs
@@ -66,6 +74,9 @@ CEILING = 0.9       # a pack's question-only baseline, at most
 HELD = {"matter": 1.0, "life": 1.0, "physics": 1.0, "motion": 0.99, "work": 0.91,
         "holidays": 0.91}
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
+YES = (0.4, 0.6)    # the share of yes among the structured records' yes-no answers
+FIRST_OVER = 0.1    # a filter's rows: the first row in them no more often than chance and this
+SAME_CELL = 0.5     # a column's looked-up cells: one value in no more of them than this
 
 
 @dataclass(frozen=True)
@@ -273,6 +284,73 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
     return lines, len(failing) + len(over)
 
 
+def structured(code: str, records: list[dict]) -> tuple[list[str], int]:
+    """The lines to print of the structured records of train, and how many
+    of the three rules fail."""
+    from nsm import structured_check, structured_repair
+    from nsm.core.structured import read as structured_read
+    train = [r["text"] for r in records if r["type"] == "structured" and r["split"] == "train"]
+    if not train:
+        return [], 0
+    lang = Language.load(code)
+    rep = lang.structured["repair"]
+    valid = {structured_read.say(lang, v.replace("{this}", this)) for v in rep["valid"]
+             for this in lang.structured["convert"]["this"].values()}
+    yes_word = lang.structured["read"]["answers"]["yes"]
+    yes = no = 0
+    filters = first = 0
+    chance = 0.0
+    cells: dict[tuple[str, str], Counter] = defaultdict(Counter)
+    for text in train:
+        lines = text.split("\n")
+        pairs = [(lines[i][2:], lines[i + 1][2:]) for i in range(len(lines) - 1)
+                 if lines[i].startswith("> ") and lines[i + 1].startswith("< ")]
+        if structured_repair.asks_repair(lang, pairs[0][0] if pairs else ""):
+            for q, a in pairs:
+                if q in valid:
+                    yes += a in rep["yes"]
+                    no += a not in rep["yes"]
+            continue
+        table: list = []
+        if structured_check.problems(lang, text, table) or not table:
+            continue
+        rows = max((len(x.found) for _, x in table if x.op == "count_all"), default=0)
+        for q, a in pairs:
+            schema, x = next(((s, x) for s, x in table if (x.q, x.a) == (q, a)), (None, None))
+            if x is None:
+                continue
+            if x.op in ("yes", "yesno"):
+                yes += a == yes_word
+                no += a != yes_word
+            elif x.op in ("equal", "more", "less") and rows:
+                filters += 1
+                first += 0 in x.found
+                chance += len(x.found) / rows
+            elif x.op == "lookup":
+                cells[schema, x.column][a] += 1
+    lines, failed = [], 0
+    if yes + no >= LEAST:
+        share = yes / (yes + no)
+        lines.append(f"  structured: {yes + no:,} yes-no answers, {share:.0%} yes")
+        if not YES[0] <= share <= YES[1]:
+            lines.append(f"{code}: structured yes-no answers are yes in {share:.1%}, "
+                         f"not between {YES[0]:.0%} and {YES[1]:.0%}")
+            failed += 1
+    if filters >= LEAST:
+        lines.append(f"  structured: {filters:,} filters, the first row in {first / filters:.0%}, "
+                     f"chance {chance / filters:.0%}")
+        if (first - chance) / filters > FIRST_OVER:
+            lines.append(f"{code}: structured filters find the first row more often than chance")
+            failed += 1
+    for (schema, column), answers in sorted(cells.items()):
+        n = sum(answers.values())
+        top, k = answers.most_common(1)[0]
+        if n >= LEAST and k / n > SAME_CELL:
+            lines.append(f"{code}: structured lookups of {schema}.{column} are «{top}» in {k / n:.0%}")
+            failed += 1
+    return lines, failed
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -284,13 +362,15 @@ def main() -> None:
     failed = 0
     for code in a.lang.split(",") if a.lang else Language.available():
         path = REPO / "datasets" / code / "records.yaml"
-        lines, n = report(code, yamlio.loads(path.read_text(encoding="utf-8")), a.all)
-        print("\n".join(lines), flush=True)
-        failed += n
+        records = yamlio.loads(path.read_text(encoding="utf-8"))
+        lines, n = report(code, records, a.all)
+        more, m = structured(code, records)
+        print("\n".join(lines + more), flush=True)
+        failed += n + m
     if failed:
         raise SystemExit(f"{failed} question patterns with a drawn answer are fixed "
-                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), or packs above "
-                         f"their ceiling")
+                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), packs above "
+                         f"their ceiling, or structured rules broken")
 
 
 if __name__ == "__main__":

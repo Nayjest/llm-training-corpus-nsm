@@ -950,8 +950,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [context and cache comparison](confirm_sat/README.md#context-and-cache-on-0320)
    (F52). The [ten-epoch GEGLU comparison](confirm_sat/README.md#geglu-on-0330)
    selected vg2 (F53). The [follow-ups](confirm_sat/README.md#four-follow-ups-to-geglu-on-0330)
-   retained it (F54). Measure the fused GEGLU kernel in the full training
-   loop before considering a change. Track counting, uncertainty and
+   retained it (F54). [Fused GEGLU on 0.35.0](confirm_sat/README.md#fused-geglu-on-0350)
+   shortened training steps at all three sizes. Use `vg2.1` for new runs.
+   Hold that revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.

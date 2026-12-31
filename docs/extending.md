@@ -11,6 +11,8 @@ The pieces covered here:
 - [A pack](#a-pack)
 - [A record type](#a-record-type)
 - [A contrast domain](#a-contrast-domain)
+- [A schema](#a-schema)
+- [A format](#a-format)
 - [A language](#a-language)
 - [A concept card](#a-concept-card)
 - [A book sense](#a-book-sense)
@@ -116,6 +118,40 @@ chat to read (F43). So a move is added like this:
 3. Train at L at three seeds against the release before, and read the
    probe case by case: a move that no record shows will not move.
 
+## A schema
+
+A schema of the [structured records](proposals/formats.md) is what each
+row of a table is: people, pets, a shopping list. It is data, not code.
+
+1. **Add a record to `schemas` in `nsm/core/structured/schemas.yaml`:**
+   its `key` (the column that names a row) and its columns, each with
+   its English identifier (`column`, the JSON and YAML key) and its
+   `kind`: a first name, a city, a thing of `objects.yaml`, a word of
+   the language file, a number in a range, a yes-no. The file's header
+   lists the kinds.
+2. **Give it words in each `nsm/langs/<code>/structured.yaml`:** a
+   header for every new column, the words of a `word` column under
+   `values`, and the schema's file names and titles under `schemas`.
+3. **Run `python -m nsm.audit`** until it reports nothing missing, and
+   `python -m unittest nsm.test_structured`: it draws tables of every
+   schema and reads each format back.
+
+A schema held out of train goes in `held.schemas`.
+
+## A format
+
+A format is a writer, the shapes it holds and its styles.
+
+1. **Add it to `formats` in `nsm/core/structured/schemas.yaml`:** its
+   extension, the tag of a fence around it, the shapes it can write
+   (`rows`, `one`, `lists`), its styles (the first is its default), and
+   `data: true` if it writes a yes-no as `true` and `false`.
+2. **Write its writer in `nsm/core/structured/write.py`**, one function
+   for every style, and add it to `WRITERS`. No line may be empty, end
+   with a space or start with `> ` or `< `.
+3. **Name it in each language's `structured.yaml`** under `formats`.
+4. **Read it back** in `nsm.test_structured` with the standard library.
+
 ## A contrast domain
 
 Use the [contrast stream](contrast.md) for a family of fresh chats about
@@ -151,7 +187,7 @@ related worlds. The following modules are in `nsm/core/contrast/`.
 
 ## A language
 
-The five core files in `nsm/langs/<code>/` are `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`. The optional name lists are `first_names.yaml` and `surnames.yaml`. For [contrast families](#a-contrast-domain) also provide `contrast.yaml` and check the language list shared with `nsm.core.dialogue.words`.
+The five core files in `nsm/langs/<code>/` are `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`. The optional name lists are `first_names.yaml` and `surnames.yaml`. For [contrast families](#a-contrast-domain) also provide `contrast.yaml` and check the language list shared with `nsm.core.dialogue.words`. The record types with a file of their own read `access.yaml`, `transfer.yaml` and `structured.yaml` ([a schema](#a-schema)); `nsm.audit` lists what each lacks.
 
 1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself, and so do the generator, the release, `nsm.diff`, `nsm.chat` and the tests.
 2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place (`names.gender`): a couple in `story.py`, and the people of every record type that draws them. `python -m nsm.audit` checks the order.

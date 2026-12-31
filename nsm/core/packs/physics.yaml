@@ -127,3 +127,41 @@
     - {action: throw_in, agent: A, patient: W}
     - {action: float, patient: W}
     - {action: rule_float, agent: P, addressee: A}
+
+# «Тарас кинув м'яч»
+- action: throw_ball
+  roles: {agent: person}
+  add: [[thrown]]
+  say: throw_ball
+
+# «М'яч влучив у склянку»
+- action: ball_hit
+  roles: {patient: fragile}
+  requires: [[thrown]]
+  del: [[thrown]]
+  add: [[hit, patient]]
+  say: ball_hit
+
+# «…тож склянка розбилася»: the same breaking as a fall, by another
+# cause, so «чому розбилася?» has two answers
+- action: break_hit
+  roles: {patient: fragile}
+  requires: [[hit, patient]]
+  del: [[hit, patient]]
+  add: [[broken]]
+  say: break_glass
+  because: ball_hit
+
+# threw a ball, it hit a glass (a jar), so the glass broke; a grown-up:
+# glass breaks easily
+- scenario: ball_breaks_glass
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {G: fragile}
+  start: []
+  opening: []
+  steps:
+    - {action: throw_ball, agent: A}
+    - {action: ball_hit, patient: G}
+    - {action: break_hit, patient: G, link: so}
+    - {action: rule_glass, agent: P, addressee: A}

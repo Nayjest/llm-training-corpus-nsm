@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_guide.html" import doc, pager %}
+{% from "_blocks.html" import shown %}
 {% block title %}Model answers{% endblock %}
 {% block body %}
 <main class="wrap">
@@ -62,13 +63,13 @@
             {% if row.flip %}<span class="set held">Pass / fail changed</span>{% elif row.different %}<span class="set">Different text</span>{% else %}<span class="set catalog">Same text</span>{% endif %}
             {% if not examples and not row.verified %}<span class="set held">Context unverified</span>{% endif %}
           </div>
-          {% if row.prompt %}<p class="prompt" lang="{{ lang }}">{{ row.prompt }}</p>{% endif %}
+          {% if row.prompt %}<div class="prompt" lang="{{ lang }}">{{ shown(row.prompt) }}</div>{% endif %}
           {% if row.question %}<p class="prompt" lang="{{ lang }}"><b>{{ row.question }}</b></p>{% endif %}
           <div class="columns">
             {% for side in [row.x, row.y] %}
             <div class="turn{% if loop.last %} assistant{% endif %}">
               <b>Run {{ 'A' if loop.first else 'B' }} · {% if examples %}{{ 'Ended' if side.ended else 'Unfinished' }}{% elif comparable %}<span class="{{ 'ok' if side.passed else 'bad' }}">{{ 'Pass' if side.passed else 'Fail' }}</span>{% endif %}</b>
-              <span lang="{{ lang }}">{{ side.answer or '(empty)' }}</span>
+              <div lang="{{ lang }}">{{ shown(side.answer or '(empty)') }}</div>
             </div>
             {% endfor %}
           </div>

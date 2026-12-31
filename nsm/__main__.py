@@ -123,6 +123,8 @@ Record types:
   access      Standalone questions about concepts, examples and connected facts.
   transfer    The same words in two situations, analogies, what carries over from
               one thing to another, what a few cases say of all (`core/transfer.py`).
+  structured  A table, a list or a file of data in one of twelve formats, and
+              questions of it (`core/structured/`).
   spelling `> Продиктуй по літерах прізвище «Федорчук».`  `< Ф-е-д-о-р-ч-у-к.`
            — a word as it is written: letter by letter and back, its
            letters by place and count, case, which Ukrainian and Latin
