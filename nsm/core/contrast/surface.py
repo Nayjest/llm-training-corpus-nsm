@@ -98,6 +98,9 @@ class Surface:
     def story(self, trace):
         a, b = self.pair
         first = trace.facts[0]
+        if first.kind == "round":
+            from . import dependency
+            return dependency.story(self, trace)
         if first.kind == "rules":
             from . import deduction
             return deduction.story(self, trace)

@@ -108,7 +108,7 @@ class Contrast(unittest.TestCase):
                 self.assertEqual(len(singles), sum(len(m.answers) for m in batch.family.members.values()))
                 self.assertEqual({p.changed for p in batch.pairs()}, {False, True})
                 for p in batch.controls():
-                    self.assertFalse(p.changed)
+                    self.assertEqual(p.changed, d == "dependency" and p.axis == "names")
                     self.assertNotEqual(p.left.messages, p.right.messages)
                     if d == "logic" and p.axis == "mention":
                         head, a, b = p.left.story.rsplit(". ", 2)

@@ -36,8 +36,8 @@ def inventory(code, seed):
             if any(p.axis == "branch" and p.changed for p in pairs):
                 groups["branch_answer_changed"].append(name)
     native = {"predict": "dominoes", "mind": "moved", "grid": "horizontal comparison",
-              "logic": "two chains of universal rules"}
-    related = "episode arithmetic clock people relation steps pretend sequence measure numbers game".split()
+              "logic": "two chains of universal rules", "relation": "first and last move"}
+    related = "episode arithmetic clock people steps pretend sequence measure numbers game".split()
     fixed = ("meaning vocabulary application known access spelling propername figure explain "
              "history geography science words hello about").split()
     groups["shared_solver"] = native
@@ -51,6 +51,8 @@ def inventory(code, seed):
 def structure(family):
     """Conservative second count. Ignore absolute offsets and relabelling of places."""
     domain, *args = family.key
+    if domain == "dependency":
+        return (domain, args[1] - args[0])
     if domain == "visit":
         return (args[1]-args[0], *(s.args[2] for trace in family.members.values() for s in trace.facts))
     if domain == "circuit":

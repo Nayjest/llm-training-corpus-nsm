@@ -1014,6 +1014,7 @@ def main() -> None:
         if chat_cfg.get("enabled"):
             windows.append(chat_target(chat_cfg, total_steps))
         padding = contrast.Padding(tok, m["context"], langs, a.seed+7919, windows or [1], smoke=a.smoke,
+                                   domains=contrast.padding_domains(state),
                                    completed=(state or {}).get("contrast_windows", []))
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
@@ -1037,6 +1038,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "contrast_domains": padding.recipe["domains"] if padding else (),
                     "contrast_windows": padding.history[:epoch_done] if padding else [],
                     "skills": stream.state() if stream else None,
                     "plateau": plateau.state() if plateau else None,

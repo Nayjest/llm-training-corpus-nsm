@@ -957,8 +957,13 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.
    The [paired book cognition check](../bench/books/README.md) now
-   accompanies final evaluation at every size (F37). The
-   [full-pass comparison](book_pass/README.md) is complete at S. Use one
+   accompanies final evaluation at every size (F37).
+   In the [dependency pilot](dependency/README.md), a reference reader
+   with a programmed clock comparison and supervised intermediate answers
+   solved 512 of 512 paired cases with familiar wording and zero of 512
+   after a new phrasing of the same comparison. Check novel wording
+   separately when testing whether chat training teaches this skill.
+   The [full-pass comparison](book_pass/README.md) is complete at S. Use one
    full read for mixed training and pin zero to reproduce sampled controls.
    Retain the planned comparison of the Value + Gated default against
    `--legacy-qwen3` on the current release with the full skills
