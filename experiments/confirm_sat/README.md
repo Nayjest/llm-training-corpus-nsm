@@ -3,7 +3,38 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use `vg2` at all sizes.
+mixed results by language. New runs use `vg2.1` at all sizes.
+
+## Fused GEGLU on 0.35.0
+
+**Use vg2.1 for new runs.** Fusing the packed GELU and product shortened
+the complete training step in 59 of 60 paired rounds on one RTX 3090.
+Both variants used the same six-language C recipe inputs from dataset
+0.35.0, seed 0, with rotated access, one full book pass, instructions
+and contrast families. The sampled batches span all ten text epochs.
+The initial weights, masks, targets, clipping and AdamW settings match.
+
+| Size | Text time change | Chat time change | Faster rounds / 20 | Estimated training step time change | Estimated seconds saved |
+|---|---:|---:|---:|---:|---:|
+| S | −1.21% | −4.94% | 19 | −1.46% | 21.7 |
+| M | −0.83% | −4.73% | 20 | −1.09% | 25.4 |
+| L | −0.79% | −4.59% | 20 | −1.04% | 43.4 |
+
+Each phase used eight warm-up updates and ten alternating pairs of
+twenty timed updates. The table uses the median paired time ratio.
+The estimates weight the two phases by 33,411 text steps and 1,671
+chat steps. They exclude compilation, packing, evaluation and saving.
+The earlier S result of 12.14% covered an isolated feed-forward block.
+
+The largest relative difference in the full initial gradient was 0.81%
+in BF16. The exact GELU equation and inference for fixed weights are
+unchanged. Training can produce different weights. This speed test did
+not measure final benchmark quality. The research runs used the original
+vg2 label. The [production revision](../../training/README.md#fused-geglu-in-vg21)
+separates them from future runs and records the backend for comparisons.
+
+[Paired timings and gradients](https://github.com/Nayjest/llm-training-corpus-nsm/blob/cea916c57eeed9fd0865912cab87d716d7be296e/experiments/fused_steps/RESULTS.md)
+and [method and code](https://github.com/Nayjest/llm-training-corpus-nsm/blob/cea916c57eeed9fd0865912cab87d716d7be296e/experiments/fused_steps/README.md).
 
 ## Four follow-ups to GEGLU on 0.33.0
 
@@ -42,7 +73,7 @@ feed-forward blocks differed by at most 0.6% in median paired time.
 This does not explain the earlier 13.7% training time increase on M.
 A fused Triton implementation cut block time on S by 12.14% and
 showed no useful gain on M or L. These timings include forward and
-backward for a single FFN. End-to-end gains remain untested.
+backward for a single FFN. The [0.35.0 follow-up](#fused-geglu-on-0350) measured complete steps.
 
 **The 14 lost concepts on L after switching to vg2.** Category
 verification gained 26 hits while correct unknown replies lost 25.

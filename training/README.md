@@ -96,7 +96,7 @@ text epochs plus chat. The longer skills recipe needs separate evaluation.
 
 ### Feed-forward activation
 
-New Value + Gated runs use GEGLU at every size. In `vg2` the feed-forward
+New Value + Gated runs use `vg2.1` at every size. As in `vg2`, the feed-forward
 block computes `down(gelu(gate) * up)` with exact GELU. The layer widths,
 parameter count and attention gates match `vg1`. The [0.33.0 comparison](../experiments/confirm_sat/README.md#geglu-on-0330)
 uses final chat checkpoints at S, M and L. In recipe files, `ffn` sets the
@@ -105,7 +105,7 @@ the activation.
 
 The exported config records `ffn_activation`. An older export without
 that field uses SiLU, which keeps its original SwiGLU behavior. Load
-`vg2` with the updated reader or the code in its export. The tensors
+both GEGLU versions with the updated reader or the code in the export. The tensors
 alone have identical shapes and do not identify the activation.
 
 ### Ten-epoch learning rate
@@ -117,7 +117,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`.
+used one seed per size with `vg1`. The same schedule applies to `vg2` and `vg2.1`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -141,8 +141,33 @@ quality on this path. The earlier paired speed screen isolated the compiler
 effect. The measured 34.2% improvement is for steady training throughput.
 With its cold start included, a 600-step run took 29.3% longer.
 
+### Fused GEGLU in vg2.1
+
+`vg2.1` marks a change in training arithmetic. On the Linux CUDA path
+described above, new runs that compile the decoder use a Triton kernel for
+the packed GELU and product in both text and chat training. The kernel
+recomputes the normal CDF in backward. BF16 rounding changes gradients.
+Evaluation, generation, the parameter layout and exported inference stay
+identical for the same weights. The [paired 0.35.0 measurements](../experiments/confirm_sat/README.md#fused-geglu-on-0350)
+cover training speed on S, M and L.
+
+The version identifies the recipe. Check `geglu_backend` in `run.json`
+and its `resumed` entries for the implementation on each machine.
+`triton` means the fused path is enabled for contiguous CUDA BF16
+projections with at most 65,535 token rows. Other inputs use PyTorch.
+New short runs, deterministic mode and unsupported devices use `torch`.
+A compatible resume or chat continuation retains the original selection,
+even for a short remaining tail. An older GEGLU run without this field uses
+PyTorch. Decoders without GEGLU record `null`.
+
+To compare datasets, keep the decoder revision, effective backends,
+training recipe, seed and benchmark fixed. To isolate the training change,
+hold the dataset and tokenizer fixed and compare with `--legacy-vg2`.
+
 ### Compatibility
 
+- `--legacy-vg2` keeps the original GEGLU path and `-vg2` name.
+  Add it to `--resume` to continue a compatible vg2 run.
 - `--legacy-qwen3` trains the previous packed Qwen3, whose runs end
   with `-qwen3v1` ([Decoder versions](#decoder-versions); `-legacy-qwen3`
   before them). Use `legacy_qwen3: true` on a
@@ -213,7 +238,10 @@ that another session trains that day, in its own worktree, is seen by `up`.
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
-`qwen3` v1 and `value_gated` v2. The version goes up whenever a change to
+`qwen3` v1 and `value_gated` v2.1. A minor revision identifies a change
+to training arithmetic with the same inference function. Dotted versions
+are strings such as `"2.1"` in TOML and JSON. Earlier whole versions remain
+integers. A new major version is required whenever a change to
 the code makes old checkpoints mean something else: other weights, or
 another forward pass of the same weights. The layout (`model.backend`,
 packed or native) is apart from it, because both hold the same weights.
@@ -223,6 +251,7 @@ packed or native) is apart from it, because both hold the same weights.
 | `qwen3` v1 | `qwen3v` | `-qwen3v1` | #242; `--legacy-qwen3` since #480 |
 | `value_gated` v1 | `vg` | `-vg1` | #480 |
 | `value_gated` v2 | `vg` | `-vg2` | [GEGLU](#feed-forward-activation) |
+| `value_gated` v2.1 | `vg` | `-vg2.1` | [Fused GEGLU](#fused-geglu-in-vg21) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -231,10 +260,10 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. On a later version
-  `--resume` refuses it, and so does `training.chat_phase` for a run
-  whose weights it would continue. A run of the current version gets a new
-  name (`-vg2`), so it never meets the runs of the last one.
+- A run resumes only on the version it began with. The default `-vg2.1`
+  and compatibility `-vg2` ids stay separate even on the same day.
+  `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
+  still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
   It builds a tiny model of each decoder, fills it with fixed weights and
   compares its parameter shapes and outputs with those recorded for the
