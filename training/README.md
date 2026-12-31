@@ -1753,8 +1753,9 @@ PyTorch's deterministic algorithms, which raise where an op has none. A run of o
 config and seed then gives bit-identical weights on any machine with the same
 GPU, image and packages. The flag is kept in run.json's config.
 
-It is off by default, and stays so: no recipe turns it on, and runs without it
-keep the speed they had. Turn it on where the comparison needs it.
+It is off by default, and stays so: of the recipes only `s-c-fast-x3-det` turns
+it on, and runs without it keep the speed they had. Turn it on where the
+comparison needs it.
 
 - **When to use it.**
   - Paired comparisons: arms trained on the same seeds, where a difference
@@ -1774,7 +1775,8 @@ keep the speed they had. Turn it on where the comparison needs it.
     uses one stops with an error when the op is first called, rather than
     training on without the guarantee.
   - So far it has been checked on GPUs only on the S fast recipe (S, about an
-    hour on an RTX 3090) with the vg2 decoder: the pilot's runs below. vg3's
+    hour on an RTX 3090) with the vg2 decoder, in the pilot's runs under "What it
+    showed" below. vg3's
     fused GEGLU kernel on CUDA is not a PyTorch op the switch covers, and has
     not been checked under it yet. On the CPU, vg3's S model trains under the
     switch with no op raising and repeats exactly. Before relying on it for
