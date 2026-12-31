@@ -311,6 +311,12 @@ class Pages(unittest.TestCase):
                     self.assertEqual(row["split"], "valid")
                     self.assertEqual(row["family"], page.context["family"])
                     validate("uk", row["messages"])
+        for domain in ("dependency", "visit", "space", "circuit"):
+            expected = {"polarity_first_wins", "polarity_winner"} if domain == "dependency" else {"exclude"}
+            for split in ("valid", "probe"):
+                page = client.get(f"/generate/contrast?lang=uk&domain={domain}&seed=7&split={split}")
+                axes = {p["axis"] for p in page.context["pairs"]}
+                self.assertEqual(axes & expected, expected if split == "probe" else set())
         for bad in ("lang=unknown", "domain=other", "split=foreign"):
             self.assertEqual(client.get("/generate/contrast?"+bad).status_code, 404)
 

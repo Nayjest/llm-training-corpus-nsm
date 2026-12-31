@@ -170,8 +170,6 @@ class Batch:
             from . import dependency
             yield from dependency.controls(self)
             return
-        if first.split == "probe" and first.domain in equivalent.COMPARISONS:
-            yield from equivalent.controls(self)
         for case in self.cases:
             if len(case.turns) != 1:
                 continue
@@ -237,5 +235,6 @@ def stream(code, domain, seed, split="train", *, forms=None, wording=equivalent.
     if not forms:
         forms = ("base",)
     for i, family in enumerate(families(domain, seed, split)):
-        yield render(code, family, seed, form=forms[i % len(forms)],
-                     reading=equivalent.reading(domain, i, wording))
+        # Keep the original questions and previous-round games for held-out scores.
+        reading = equivalent.reading(domain, i, wording) if split == "train" else None
+        yield render(code, family, seed, form=forms[i % len(forms)], reading=reading)

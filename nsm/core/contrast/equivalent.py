@@ -24,7 +24,16 @@ def reading(domain, index, version):
 
 
 def controls(batch):
-    """Exclude one option in held-out wording, then exclude the other."""
+    """Extra probe axes, kept out of the historical pair sampler."""
+    if batch.family.split != "probe":
+        return
+    domain = batch.family.key[0]
+    if domain == "dependency":
+        from .dependency import rule_controls
+        yield from rule_controls(batch)
+        return
+    if domain not in COMPARISONS:
+        return
     from . import Pair
     from .read import validate
     singles = {c.queries[0].kind: c for c in batch.cases

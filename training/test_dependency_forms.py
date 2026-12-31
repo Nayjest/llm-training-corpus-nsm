@@ -4,11 +4,20 @@ from itertools import islice
 import unittest
 import torch
 
-from nsm.core.contrast import dependency, stream
-from training import contrast, data, tokenizer
+from nsm.contrast import extra_pairs
+from nsm.core.contrast import dependency, equivalent, stream
+from training import check_contrast, contrast, data, tokenizer
 
 
 class EventForms(unittest.TestCase):
+    def test_extra_probe_file_uses_existing_pair_scorer(self):
+        tok = tokenizer.load("bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits")
+        pairs = [p for domain in ("dependency", *equivalent.COMPARISONS)
+                 for p in extra_pairs(next(stream("uk", domain, 7, "probe")))]
+        cells = check_contrast.score(pairs, tok, lambda items: [(gold, True) for _, gold in items], 512)
+        self.assertEqual(len(cells), 9)
+        self.assertTrue(all(c["both"] == c["pairs"] == 1 for c in cells.values()))
+
     def test_padding_redraws_both_wording_versions(self):
         tok = tokenizer.load("bpe8k-de-en-es-fr-pl-uk-d0.33.0-chat-digits")
         eos = data.eos_id(tok)

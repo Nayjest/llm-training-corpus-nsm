@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 
 from nsm.core import kinds
-from nsm.core.contrast import DOMAINS, SPLITS, journal, stream
+from nsm.core.contrast import DOMAINS, SPLITS, equivalent, journal, stream
 from nsm.core.contrast.surface import CODES
 from nsm.core.contrast.world import library
 from nsm.core.realize import Language
@@ -67,10 +67,19 @@ def structure(family):
 
 def selected(batch):
     """Independently sample one pair per factor and outcome, including negative controls."""
+    return sample_pairs(chain(batch.pairs(), batch.controls()), batch.family.id)
+
+
+def extra_pairs(batch):
+    """Sample held-out readings without advancing the main sampler's RNG."""
+    return sample_pairs(equivalent.controls(batch), "equivalent:" + batch.family.id)
+
+
+def sample_pairs(pairs, seed):
     groups = defaultdict(list)
-    for p in chain(batch.pairs(), batch.controls()):
+    for p in pairs:
         groups[p.axis, p.changed].append(p)
-    rng = random.Random(batch.family.id)
+    rng = random.Random(seed)
     for key in sorted(groups):
         p = rng.choice(groups[key])
         row = p.record()
@@ -79,7 +88,7 @@ def selected(batch):
         yield row
 
 
-def measure(batches, chats=None, pairs=None):
+def measure(batches, chats=None, pairs=None, extras=None):
     families, structures, stories, prompts = set(), set(), set(), set()
     counts, axes, depths, cues = Counter(), Counter(), Counter(), Counter()
     concepts, layers = Counter(), Counter()
@@ -128,6 +137,9 @@ def measure(batches, chats=None, pairs=None):
             for row in selected(batch):
                 print(json.dumps(row, ensure_ascii=False), file=pairs)
                 counts["exported_pairs"] += 1
+        if extras:
+            for row in extra_pairs(batch):
+                print(json.dumps(row, ensure_ascii=False), file=extras)
     return dict(counts, families=len(families), reduced_keys=len(structures), stories=len(stories),
                 first_prompts=len(prompts), depths=depths, axes=axes, answers=freq, cues=cues,
                 concepts=concepts, layers=layers)
@@ -157,14 +169,18 @@ def main():
             args.out.mkdir(parents=True, exist_ok=False)
         chats = output("chats.jsonl", args.chats)
         pairs = output("pairs.jsonl", args.pairs)
+        domains = args.domains.split(",")
+        additional = args.pairs and args.split == "probe" and any(
+            d in ("dependency", *equivalent.COMPARISONS) for d in domains)
+        extras = output("equivalent.jsonl", additional)
         report = dict(split=args.split, seed=args.seed, cells={}, inventory={})
         for code in args.lang.split(","):
             if args.inventory:
                 report["inventory"][code] = inventory(code, args.seed)
-            for d in args.domains.split(","):
+            for d in domains:
                 batches = (journal.journals(code, args.seed, args.split) if d == "journal"
                            else stream(code, d, args.seed, args.split))
-                result = measure(islice(batches, args.each), chats, pairs)
+                result = measure(islice(batches, args.each), chats, pairs, extras)
                 report["cells"][code+"/"+d] = result
                 print(code, d, *(f"{k}={result[k]}" for k in
                                  ("families", "reduced_keys", "stories", "first_prompts", "chats")), flush=True)

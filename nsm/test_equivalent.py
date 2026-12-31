@@ -1,10 +1,12 @@
 """Verify binary equivalences from printed facts, independently of latent trace labels."""
 from collections import Counter
+import hashlib
+import io
 from itertools import islice
 import re
 import unittest
 
-from nsm.contrast import selected
+from nsm.contrast import extra_pairs, measure, selected
 from nsm.core.contrast import equivalent, render, stream
 from nsm.core.contrast.read import solve, validate
 from nsm.core.contrast.surface import CODES, words
@@ -13,7 +15,7 @@ from nsm.core.contrast.world import time
 
 class Equivalence(unittest.TestCase):
     def test_rule_truth_table(self):
-        prefix = ("Two players make one move each. There are no draws and the rule is the same every round. "
+        prefix = ("Two players make one move each. There are no draws. "
                   "This round the moves are at 09:00 and 10:00. ")
         event = "\nAfter Helen makes a move, Matthew makes a move."
         for rule, winner in (
@@ -78,7 +80,7 @@ class Equivalence(unittest.TestCase):
                 samples = 5 if domain == "dependency" else 2
                 for split in ("train", "valid", "probe"):
                     batch = list(islice(stream(code, domain, 5, split), samples))[-1]
-                    self.assertIsNotNone(batch.surface.reading)
+                    self.assertEqual(batch.surface.reading is not None, split == "train")
                     plain = render(code, batch.family, 5, form=batch.surface.form)
                     changed = set()
                     for a, b in zip(batch.cases, plain.cases, strict=True):
@@ -88,9 +90,11 @@ class Equivalence(unittest.TestCase):
                         for k, texts in words(code).items():
                             if k.startswith(("exclude_", "does_")):
                                 self.assertNotIn(texts[0], a.text)
-                    self.assertEqual(changed, {"space": {"left", "right"}, "visit": {"first_out", "last_out"},
-                                               "circuit": {"earliest"}, "dependency": set()}[domain])
-                    controls = [p for p in selected(batch) if p["axis"].startswith(("exclude", "polarity_"))]
+                    expected = {"space": {"left", "right"}, "visit": {"first_out", "last_out"},
+                                "circuit": {"earliest"}, "dependency": set()}[domain]
+                    self.assertEqual(changed, expected if split == "train" else set())
+                    self.assertFalse(any(p["axis"].startswith(("exclude", "polarity_")) for p in selected(batch)))
+                    controls = list(extra_pairs(batch))
                     if split != "probe":
                         self.assertFalse(controls)
                         continue
@@ -98,6 +102,36 @@ class Equivalence(unittest.TestCase):
                     self.assertEqual(outcomes, {False} if domain == "circuit" else {False, True})
                     if domain == "dependency":
                         self.assertEqual({p["axis"] for p in controls}, {"polarity_first_wins", "polarity_winner"})
+                    else:
+                        self.assertEqual({p["axis"] for p in controls}, {"exclude"})
                     for p in controls:
                         for side in ("left", "right"):
                             validate(code, p[side]["messages"])
+
+    def test_primary_exports_match_before_equivalent_readings(self):
+        # #594, commit 18a3a491. Five draws include every event form and the
+        # sorted RNG selections on both sides of the new axes.
+        expected = {
+            "valid": ("a90db7ae8944b24eacaacd5b44d082fc8d1cb45f4f8bd2f51b9b15acab25cf1e",
+                      "9bc41cae7dcab71406832ad72127f5aed359ca62942fc7b38c0812b651af56aa"),
+            "probe": ("6b0e1af929078921347ad0009c2bb5e11696d90a6cfa32b8121bf642a2608171",
+                      "e304050ed1af95bf8d37f33713762e2f0a8d6987ee130e3c85bde681433ee7f2"),
+        }
+        for split, signatures in expected.items():
+            chats, pairs, extras = io.StringIO(), io.StringIO(), io.StringIO()
+            for code in CODES:
+                for domain in ("dependency", *equivalent.COMPARISONS):
+                    measure(islice(stream(code, domain, 7, split), 5), chats, pairs, extras)
+            for data, signature in zip((chats, pairs), signatures, strict=True):
+                self.assertEqual(hashlib.sha256(data.getvalue().encode()).hexdigest(), signature)
+            # Per probe family, 4 dependency, 2 space, 2 visit and 1 circuit.
+            self.assertEqual(len(extras.getvalue().splitlines()), len(CODES)*5*9 if split == "probe" else 0)
+
+    def test_new_circuit_questions_match_french_wiring(self):
+        batch = next(islice(stream("fr", "circuit", 3), 1, None))
+        question = next(c.turns[0][0] for c in batch.cases if c.queries[0].kind == "earliest")
+        self.assertIn("ne s'est pas allumée", question)
+        pair, = extra_pairs(next(stream("fr", "circuit", 7, "probe")))
+        prompts = [pair[s]["messages"][0]["content"] for s in ("left", "right")]
+        self.assertTrue(any("dernière lampe à s'allumer" in p for p in prompts))
+        self.assertTrue(all("’" not in p for p in prompts))

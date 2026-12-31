@@ -183,8 +183,6 @@ def controls(batch):
                 changed = replace(other, **rendering(batch.surface, batch.family.members[other.member], variant))
                 validate(case.code, changed.messages)
                 yield Pair(variant, right, changed)
-    if case.split == "probe":
-        yield from rule_controls(batch)
 
 
 def rule_controls(batch):
