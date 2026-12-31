@@ -35,3 +35,21 @@ The [cloud manifest](full.yml) describes a paid rerun from a fresh results direc
 It requires the release access inventories and tokenizer with SHA-256
 `3a62ac3920c8a58e1e55c893db23d3600af03122fb40ea0e8528c96917c7bebc`.
 
+## Matched throughput
+
+[One RTX 3090](speed/gpu.json), 300 W, same process and synthetic 32 × 512 input on every pass.
+The [timing code](speed_check.py) runs the full compiled text forward, backward, clipping
+and fused AdamW with the learning rate set to zero. Discard 32 warmup steps.
+Use the median time of three 32-step intervals for each model with 511 targets per row.
+The reference for each size averages the control's rates before and after the other four.
+Average the three relative changes equally. Individual full-run times on different machines
+also reflect clock limits and cannot isolate a change in the model.
+
+| Model | S targets/s | M targets/s | L targets/s | Mean change |
+| --- | ---: | ---: | ---: | ---: |
+| vg3.1 | 433,403 | 267,833 | 148,469 | — |
+| FFN | 446,812 | 278,709 | 152,496 | +3.3% |
+| Canon-A | 405,557 | 251,712 | 141,577 | −5.7% |
+| Attention Residuals | 393,181 | 241,446 | 133,535 | −9.7% |
+| Gated DeltaNet-2 | 379,082 | 238,898 | 136,534 | −10.5% |
+
