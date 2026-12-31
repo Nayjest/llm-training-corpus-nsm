@@ -78,10 +78,56 @@ mention the players in the same order and repeat the same name.
 Switching from opening to closing reverses the correct winner.
 Export probe pairs to inspect this test alongside the original controls.
 
+### Equivalent rules and negative questions
+
+Each language's standard training draw uses the earlier round to infer the rule
+in 32 of 64 dependency families. The other 32 state the rule directly.
+Two players make one move each, with no draws. Each event form crosses
+both positions and both predicates. The same two clock times identify
+the family across splits and languages. In a direct game the times refer
+to the current round and are always listed in chronological order.
+The times alone give no clue to the rule. The 32 direct families take
+the place of 32 previous-round exercises within the existing quota.
+
+| First move wins | Last move wins |
+|---|---|
+| The first move always wins. | The first move never wins. |
+| The first move never loses. | The first move always loses. |
+| The last move never wins. | The last move always wins. |
+| The last move always loses. | The last move never loses. |
+
+Half the training families in three more domains replace selected questions.
+For example, “Who left first?” becomes “Which of the two did not leave
+the room last?” This works for the two distinct departures in **visit**,
+the two distinct final positions in **space** and the two distinct
+lighting times in **circuit**. The reader eliminates the named extremum
+after replaying the story. It rejects ties. These changes keep the same
+answers, family quotas and chat counts. The occupied space can change.
+
+The export audit and standard padding report count direct families under
+`reading_first_wins`, `reading_first_loses`, `reading_last_wins` and
+`reading_last_loses`, and negative questions under `reading_not` by family.
+Older checkpoints and fixed chat replay keep the wording they started with.
+The [dependency audit](../experiments/dependency/audit.json) also checks
+the printed clauses in a full draw. Each of the eight rule sentences
+has eight standalone rule questions per event form and language.
+
+Validation and probe retain the original wording, chats and pair selection
+from #594. For these four domains, `--split probe --pairs` writes an
+additional `equivalent.jsonl` file with its own random draw. The standard
+`pairs.jsonl` and its audit counts stay unchanged. The additional file
+reserves “does win” and “does not win” for
+`polarity_first_wins` and `polarity_winner`. A polarity change alone
+reverses the answer. Switching the named position as well restores it.
+The other three domains reserve questions that exclude one alternative
+for the `exclude` axis. These are checks on held-out wording within
+familiar tasks. Generalization to other tasks still needs measurement.
+
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
 first turns, the expected answers, the concept cards and the level.
-The same page also shows the multi-turn chats separately.
+Choose the probe split to see the additional axes alongside the usual
+pairs. The same page also shows the multi-turn chats separately.
 
 Run from the repository root. Choose a new output directory each time.
 
@@ -134,7 +180,7 @@ Changing the person in the question keeps the story byte-identical.
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
-| dependency | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
+| dependency | Swap previous times or reverse the explicit rule, swap current players, or reverse one comparison | Native `relation.ends` selects the player. Replay sorts the earlier moves or resolves an explicit rule, then reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
 | panels | Flip a link, the observed direction or the rule in force | Propagate same or opposite directions. A separate reader enumerates assignments compatible with the visible facts. |
 
@@ -408,8 +454,10 @@ local final checkpoint the separate CPU scorer is
 
 ```bash
 python -m training.check_contrast RUN_ID nsm/out/family-probe/pairs.jsonl --out nsm/out/pair-results.json
+python -m training.check_contrast RUN_ID nsm/out/family-probe/equivalent.jsonl --out nsm/out/equivalent-results.json
 ```
 
+Keep the extra axes in a separate report for comparisons across versions.
 Compare `both / pairs` separately on changed and unchanged answers,
 alongside `correct / (2 * pairs)` and the share of identical predictions.
 The scorer requires exact text and an end marker. It counts a pair as

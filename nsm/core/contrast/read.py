@@ -122,6 +122,13 @@ def accounts(lang, code, stock, text):
     return result
 
 
+def complements(result, candidates, **excluded):
+    """Resolve a negative by eliminating the named extremum, never by flipping a label."""
+    for key, value in excluded.items():
+        remaining, = set(candidates) - {value}
+        result["not_"+key,] = result["exclude_"+key,] = remaining
+
+
 def line(code, first, text):
     before = {first["a"]: first["x"], first["b"]: first["y"]}
     now = before.copy()
@@ -135,6 +142,7 @@ def line(code, first, text):
     result = {("position", p): x for p, x in now.items()}
     for prefix, row in (("", now), ("was_", before)):
         result[prefix+"left",], result[prefix+"right",] = sorted(row, key=row.get)
+    complements(result, now, left=min(now, key=now.get), right=max(now, key=now.get))
     return result
 
 
@@ -161,6 +169,7 @@ def visits(code, d, text):
         raise ValueError("ambiguous visit")
     result = {("first_in",): min(start, key=start.get), ("first_out",): min(end, key=end.get),
               ("last_out",): max(end, key=end.get)}
+    complements(result, end, first_out=min(end, key=end.get), last_out=max(end, key=end.get))
     for p in start:
         result["departure", p] = clock(end[p])
         result["present", p] = (start[p], end[p])
@@ -185,6 +194,7 @@ def circuit(code, rules, text):
     if len(set(times.values())) != 2:
         raise ValueError("ambiguous circuit")
     result["earliest",] = min(times, key=times.get)
+    complements(result, times, last_light=max(times, key=times.get))
     return result
 
 
@@ -299,7 +309,7 @@ def rule_prefix(code, kind):
 
 
 def solve(code, story, question):
-    if story.startswith(words(code)["contest"][0] + " "):
+    if story.startswith(tuple(words(code)[k][0] + " " for k in ("contest", "duel"))):
         from . import dependency
         return dependency.solve(code, story, question)
     if story.startswith("1. "):

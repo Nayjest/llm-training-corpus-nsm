@@ -8,8 +8,9 @@ The small reference reader below is a separate experiment.
 ## What changes
 
 The game has two players and one move each. Either the first move always
-wins or the last one always wins. The source gives the result of a previous
-round. The event describes the new players. Three questions ask for the
+wins or the last one always wins. Half the standard training draw gives the result
+of a previous round. The other half states the rule directly. The event
+describes the new players. Three questions ask for the
 rule, the first player and the winner. The pilot treats these as separate
 binary tasks. Each response can be checked without any earlier reply.
 
@@ -50,11 +51,27 @@ the 12 edges has three matched questions. Each changed factor has an
 unaffected question too. The `names` pair rebinds players and asks for the
 new winner. Substituting objects or rewording the question keeps the answer.
 
-The existing `Family` hash owns the sorted pair of old times. Both verdict
+The existing `Family` hash owns the sorted pair of times. Both verdict
 verbs, orientations, paraphrases, people and translations for a pair share
 one split. Time gaps can recur and every family shares the same two-rule
 hypothesis space. No claim concerns unseen physical laws. Distinct question
 rows and translations of a source are correlated.
+
+### Explicit rules
+
+In the [direct version](../../docs/contrast.md#equivalent-rules-and-negative-questions),
+the two times describe the current round. Both moves are printed in
+chronological order without saying who played at either time. Changing
+“The first move always loses” to “The first move never loses” leaves the
+event and the starter unchanged and reverses the winner. The reader
+checks the position against a truth table for games with no draws.
+The two times remain visible in every family to prevent identical
+prompts across splits. The `polarity_first_wins` and `polarity_winner`
+probe pairs use separate affirmative and negative wording and test
+both reversed and preserved answers. They are sampled independently
+into `equivalent.jsonl`. The usual validation and probe chats and
+`pairs.jsonl` keep the previous-round evidence and the same sampling
+order as #594.
 
 ## Sentence forms in the standard stream
 
@@ -74,8 +91,8 @@ two events. Each family tests both rules on all four events.
 Training and validation cycle over the first four forms. Probe cycles
 over all five. Each complete family keeps its 24 standalone chats and
 eight multi-turn chats. The original form gets one quarter of a full
-64-family training draw per language. Comparisons of current and earlier
-models should use the same saved cases, as wording and pair counts changed.
+64-family training draw per language. For comparisons across versions,
+keep the supplementary probe scores separate.
 The new forms also use generic moves in place of concrete objects. A
 difference from the original form would mix lexical and syntactic effects.
 
@@ -98,15 +115,24 @@ shared by six languages. Each training version contains 2,304 chats.
 The separate historical mixed pilot still rotates original, reworded
 and clock-based descriptions across families. The audit checks that it
 shares the standard export's family identifiers, queries and answers.
-Validation exports 1,152 paired rows and probe exports 1,296. The
+Validation exports 1,152 paired rows. Probe exports the original 1,296
+pairs plus 288 polarity pairs in a separate file. The
 longest standard training chat takes 177 tokens including the initial
 separator, and the historical mixed pilot reaches 182. Both sides of every
 evaluation pair fit 512 tokens, including an 80-token reply allowance.
 The audit checks sources, family keys, chat replay and the local 0.33.0
 chat tokenizer round trip. It does not scan all earlier releases.
 
+The same audit also draws 64 training families per language. Each event
+form has eight induction families and eight direct families. Among the
+standalone questions asking whether the first move wins, every one of
+the eight printed rule sentences occurs eight times per form and
+language. Each direct family has four affirmative and four negative
+answers. This checks generator balance before packing.
+
 The [reader experiment](pilot.py) draws its own fresh families from the same
-generator. It never trains on those small export files. [Results](results.json)
+generator with `wording=1` for every split, including training. It never
+trains on those small export files. [Results](results.json)
 include seed settings, split IDs, validation histories and counts. Use
 [analyze.py](analyze.py) to regenerate the tables. The probe has 128
 families, 64 per source verb, eight applications per family and 512 pairs
@@ -174,7 +200,7 @@ environments. Use a fresh output directory.
 $env:PYTHONIOENCODING = "utf-8"
 $env:TOKENIZERS_PARALLELISM = "false"
 $d = "nsm/out/roles-" + [guid]::NewGuid().ToString("N")
-python -B -m unittest -v nsm.test_dependency
+python -B -m unittest -v nsm.test_dependency nsm.test_equivalent
 python -B -m nsm.contrast --domains dependency --each 12 --chats --out "$d/roles-train"
 python -B -m nsm.contrast --domains dependency --each 12 --split valid --pairs --out "$d/roles-valid"
 python -B -m nsm.contrast --domains dependency --each 12 --split probe --pairs --chats --out "$d/roles-probe"
@@ -183,7 +209,7 @@ python -B -m experiments.dependency.audit --root $d --out "$d/audit.json"
 python -B -m experiments.dependency.pilot --out "$d/results.json"
 python -B -m experiments.dependency.analyze "$d/results.json"
 python -B -m unittest -v nsm.test_relation nsm.test_contrast nsm.test_kinds explorer.test_app.Pages.test_contrast
-python -B -m unittest -v training.test_contrast
+python -B -m unittest -v training.test_contrast training.test_dependency_forms
 ```
 
 The reproducibility target is the JSON content. Compare parsed JSON across

@@ -1,15 +1,51 @@
 """Replay and measure just the exported pilot (no need to load release corpora or PyTorch)."""
 
 import argparse
+from collections import Counter
+from itertools import islice
 import json
 from pathlib import Path
 
 from tokenizers import Tokenizer
 
-from nsm.core.contrast import SPLITS
+from nsm.core.contrast import SPLITS, dependency, equivalent, stream
 from nsm.core.contrast.read import validate
+from nsm.core.contrast.surface import CODES, words
 from nsm.core.contrast.world import Family
 from training import common
+
+
+def balance():
+    """Count printed clauses once per independent first-wins question in a full draw."""
+    clauses = [p + "_" + rule for p in ("always", "never") for rule in equivalent.RULES]
+    reference = None
+    for code in CODES:
+        counts = {form: Counter() for form in dependency.FORMS}
+        families = Counter()
+        texts = {k: words(code)[k][0] for k in clauses}
+        for batch in islice(stream(code, "dependency", 7), 64):
+            form = batch.surface.form
+            direct = bool(batch.surface.reading)
+            families[form, direct] += 1
+            if direct:
+                answers = Counter()
+                for case in batch.cases:
+                    if len(case.turns) != 1 or case.queries[0].kind != "first_wins":
+                        continue
+                    source = case.story.splitlines()[0]
+                    key, = [k for k, text in texts.items() if source.endswith(" " + text)]
+                    counts[form][key] += 1
+                    answers[case.turns[0][1]] += 1
+                assert sorted(answers.values()) == [4, 4]
+        assert families == {(f, d): 8 for f in dependency.FORMS for d in (False, True)}
+        for counter in counts.values():
+            assert counter == {k: 8 for k in clauses}
+        if reference is None:
+            reference = counts
+        assert counts == reference
+    return dict(seed=7, languages=sorted(CODES), families_per_language=64,
+                induced_per_language=32, explicit_per_language=32,
+                first_wins_questions_per_language=reference)
 
 
 def main():
@@ -22,12 +58,14 @@ def main():
     owners = {}
     report = dict(tokenizer=name, context=512, response_budget=80)
     baseline = []
-    for label in (*SPLITS, "mixed"):
-        split = "train" if label == "mixed" else label
+    for label in (*SPLITS, "mixed", "equivalent"):
+        split = {"mixed": "train", "equivalent": "probe"}.get(label, label)
         root = args.root/("roles-"+split)
         path = root/("chats.jsonl" if split == "train" else "pairs.jsonl")
         if label == "mixed":
             path = args.root/"roles-mixed.jsonl"
+        if label == "equivalent":
+            path = root/"equivalent.jsonl"
         families, languages = set(), set()
         longest, reply, count = 0, 0, 0
         with path.open(encoding="utf-8") as file:
@@ -35,6 +73,7 @@ def main():
                 count += 1
                 rows = (record,) if split == "train" else (record["left"], record["right"])
                 if split != "train":
+                    assert record["axis"].startswith("polarity_") == (label == "equivalent")
                     left, right = rows
                     assert left["family"] == right["family"] and left["code"] == right["code"]
                     assert left["messages"][0] != right["messages"][0]
@@ -71,6 +110,7 @@ def main():
             assert count == len(baseline)
         report[label] = dict(rows=count, families=len(families), languages=sorted(languages),
                              max_tokens_including_bos=longest, max_reply=reply, sha256=common.sha256(path))
+    report["balance"] = balance()
     text = json.dumps(report, indent=2)
     print(text)
     args.out.write_text(text + "\n", encoding="utf-8")

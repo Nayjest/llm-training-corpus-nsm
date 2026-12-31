@@ -766,7 +766,7 @@ def playground(request: Request, lang: list[str] = Query([]), scenario: str = ""
 @app.get("/generate/contrast")
 def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
                   split: str = "train", seed: int = 7):
-    from nsm.contrast import selected
+    from nsm.contrast import extra_pairs, selected
     from nsm.core.contrast import DOMAINS, SPLITS, journal, panels, stream
     known(lang)
     domains = (*DOMAINS, "journal", *panels.TRAIN)
@@ -784,7 +784,7 @@ def contrast_page(request: Request, lang: str = "uk", domain: str = "transfer",
     if batch is None:
         raise HTTPException(404, "No available family for this selection")
     return show(request, "contrast.html", lang=lang, domains=domains, domain=domain, splits=SPLITS,
-                split=split, seed=seed, family=batch.family.id, pairs=list(selected(batch)),
+                split=split, seed=seed, family=batch.family.id, pairs=[*selected(batch), *extra_pairs(batch)],
                 conversations=[case for case in batch.cases if len(case.turns) > 1])
 
 
