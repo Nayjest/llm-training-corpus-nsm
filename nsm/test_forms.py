@@ -35,6 +35,25 @@ class Forms(unittest.TestCase):
     def scene(self, name: str, seed: int = 0):
         return generate(self.library, random.Random(seed), name)
 
+    def test_only_a_repeated_opening_takes_the_direct_wording(self):
+        questions = [q for i in range(12) for q in self.scene("moved_while_away", i).questions
+                     if not q.bare and q.kind in (Ask.WHY, Ask.WHO, Ask.FEEL)]
+        for code in Language.available():
+            lang = Language.load(code)
+            openings = tuple(p + " " for p in lang.ask.get("openings", ()))
+            if not openings:
+                continue
+            q = next(q for q in questions if lang.question(q)[0].startswith(openings))
+            usual = lang.question(q)
+            direct = lang.first_wordings().question(q)
+            self.assertFalse(direct[0].startswith(openings), (code, direct))
+            self.assertEqual(usual[1], direct[1])
+            # The third follows a direct question. The next record
+            # also starts fresh, even on the same cached language.
+            self.assertEqual(lang.question_pairs([q, q, q], {}, "", {}),
+                             [usual, direct, usual])
+            self.assertEqual(lang.question_pairs([q], {}, "", {}), [usual])
+
     def test_the_slots_names_give_the_text_written_before(self):
         """Read with the slots' own names, a marked story is the story the
         realizer writes with them: a marker is a name to it. About one in

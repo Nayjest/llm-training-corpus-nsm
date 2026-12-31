@@ -517,7 +517,7 @@ def dialogue(lang: Language, scene: Scene) -> str:
             if stepping(p) and id(p) not in whom and len(asked) < ASKED:
                 asked.append(Question(Ask.WHO, p, entity=who))
                 whom.add(id(p))
-    pairs = [lang.question(q, state.told, repr(scene.props), state.fresh) for q in asked]
+    pairs = lang.question_pairs(asked, state.told, repr(scene.props), state.fresh)
     return lang._euphonic("\n".join(lines)) + "".join(f"\n> {q}\n< {a}" for q, a in pairs)
 
 

@@ -478,7 +478,7 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     # As in a story, the events seed the wording. Neither the answer
     # nor the questions drawn for this talk enter the seed.
     salt = repr(talk.turns or talk.story)
-    pairs = [lang.question(q, told, salt=salt, fresh=fresh) for q in talk.questions]
+    pairs = lang.question_pairs(talk.questions, told, salt, fresh)
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
 

@@ -37,6 +37,20 @@ even after «?» («¿Dónde está?».); Ukrainian and Polish put no stop after
 a quote that ends in «?» or «!». The comma where two conjunctions meet
 is set there as well: «Чи правда, що, коли тепло, лід тане?».
 
+### Questions in sequence
+
+Stories and dialogues draw each question as usual. If two successive
+questions start with the same optional phrase in `ask.openings`, the
+second full wh-question uses its first wording. Keep that wording
+direct. For example, “Can you say where the cup is?” becomes “Where
+is the cup?” by rendering the whole question again. The answer stays
+as drawn. Bare follow-ups and yes-no questions keep their wording.
+Only the preceding question in the same record matters, before layout.
+
+For a count question, including a short correction, the wording is
+drawn with the quantity hidden. The original quantity still determines
+the answer and its inflection.
+
 ### Verb-second order
 
 German puts the finite verb second in a main clause, first in a yes-no
