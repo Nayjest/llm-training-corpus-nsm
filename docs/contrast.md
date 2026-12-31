@@ -10,9 +10,9 @@ The [standard trainer](../training/README.md#contrast-families) generates
 the chats as it packs the release. They use spare space in ordinary
 training rows. Both text-only recipes and recipes with a final chat
 phase get families by default. Generation uses the standard library.
-The decoder and language files stay unchanged. This training default
-postdates the `datasets-v0.33.1` tag. The tag pins the original generator
-and reference exports.
+The decoder and published datasets stay unchanged. The
+`datasets-v0.33.1` tag pins the original seven-domain generator and
+reference exports.
 
 ## Inspect object swaps
 
@@ -56,9 +56,12 @@ split and emits no training or benchmark records.
 
 ## Generate and inspect
 
-The [dependency experiment](../experiments/dependency/README.md) is opt-in.
-Use `--domains dependency` for the six-language stream. The ordinary
-training quotas and the CLI default still use the seven original domains.
+The CLI and standard training use eight domains plus journal. Use
+`--domains dependency` to inspect just the [two-round game](../experiments/dependency/README.md).
+The player names change in the `names` pair and the answer must name
+the new winner. Rewording, changing the object and restating the
+event with clock times preserve the answer. Concept cards follow the
+object in each version. The time-only version names no object.
 
 In Explorer, open **Generate → Contrast families**. Pick a language,
 domain, split and seed to inspect a family. Each comparison shows both
@@ -116,7 +119,7 @@ Changing the person in the question keeps the story byte-identical.
 | belief | Who missed the move, who returned first, where the object went or what someone reported | Native `mind.minds` at each step. Replay searches the last observation or report available to one person or to a pair. |
 | domino | Direction of the push | Native `predict.fallen`. Replay stops at the first gap in the printed row. |
 | logic | Polarity of one universal rule in two chains | Native `logic.answer` on the equivalent predicate types. Replay follows the printed implications. The third answer is unknown. |
-| dependency (opt-in) | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
+| dependency | Swap previous times, swap current players, or reverse one comparison | Infer the fixed winning rank from an example. Native `relation.ends` selects the player. Replay sorts the earlier moves and reads the new order independently. |
 | journal | Reading boundary, reader or the first native `vary` switch in a scenario chain | Run the pack and allocate numbered entries to readers. Replay uses the visible entries and cut. |
 
 The journal keeps the opening and consequences of the pack story. Its
@@ -179,7 +182,7 @@ visible when another record kind is added.
 
 ## Sample audit on 0.33.0
 
-The seed 7 command above drew 2,048 train keys in each of seven domains.
+Before the addition of dependency, seed 7 drew 2,048 train keys in each of seven domains.
 The six languages share these 14,336 keys. Counts below are per language.
 The final column includes a multi-turn chat for each story. Across the
 seven domains the sample touches 79 distinct concepts and primes per
@@ -226,13 +229,23 @@ and leaves unexpected box contents out.
 ## Training and evaluation
 
 Run `python -m training.train training/configs/qwen3-s.toml` or the usual
-chat recipe. The standard path draws from the same seed and quotas as
-the reference export below. It assigns a separate row to each new chat
+chat recipe. For six languages the standard path requests 3,264
+batches, including 384 dependency families with 12,288 chats. Each
+family contributes eight stories with three standalone questions and
+one multi-turn chat each. The trainer assigns a separate row to each new chat
 and carries over batches that need more space. The actual order and
 number delivered depend on the spare space after packing. Inspect
 `dataset.contrast` in the run metadata. A control uses `--no-contrast`.
 
-The CPU packing check on datasets 0.33.1 at seed 0 covered all main
+In a CPU capacity check using the 0.35.0 six-language tokenizer and
+seed 0, the standard packer placed all 3,264 batches in ten windows of
+12,000 synthetic 512-token rows each. Each row began with one separator.
+The 85,072 chats used 10,857,903 spare positions including separators
+and added 580,393 supervised tokens. Dependency contributed 1,331,365
+positions and 75,391 targets. This measures the quota with ample space.
+Actual training rows can have less room.
+
+The earlier seven-domain CPU packing check on datasets 0.33.1 at seed 0 covered all main
 epochs, access rotation, book placement and the planned skill positions
 where applicable. Both recipes delivered all 2,880 batches. Matching
 the SHA-256 of each JSONL line with multiplicity recovered the same
@@ -332,7 +345,7 @@ The scorer requires exact text and an end marker. It counts a pair as
 `over_budget` if either side lacks room for 80 generated tokens or its
 answer would exhaust that allowance. No question is truncated.
 
-At seed 7 with 32 batches per cell, the valid export contained 5,346
+Before the addition of dependency, at seed 7 with 32 batches per cell, the valid export contained 5,346
 changed and 6,600 unchanged pairs. Probe had 5,370 changed and 6,646
 unchanged pairs. All fit the 512-token check. The ownership audit
 found no cross-split collisions in exported keys, stories or first

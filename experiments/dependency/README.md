@@ -1,10 +1,9 @@
 # Learning a winning rule from a previous round
 
-This opt-in experiment extends [NSM contrast families](../../docs/contrast.md).
-It tests a first step towards a reusable application reader. The generator
-uses Python's standard library and six reversible language resources.
-There is no book-specific input, external corpus, LLM generation or change
-to the default release or training mix.
+The dependency domain is part of standard [NSM contrast training](../../docs/contrast.md)
+and the default generator export. It uses Python's standard library and
+six reversible language resources. The published datasets stay unchanged.
+The small reference reader below is a separate experiment.
 
 ## What changes
 
@@ -48,8 +47,8 @@ independent reader parses the printed clauses, sorts the old times and
 selects a player from the new comparison or clock times. Ties, unrecognized
 relations, identical participants and stale answers are errors. Each of
 the 12 edges has three matched questions. Each changed factor has an
-unaffected question too. The form controls also rebind names, substitute
-objects and change the question.
+unaffected question too. The `names` pair rebinds players and asks for the
+new winner. Substituting objects or rewording the question keeps the answer.
 
 The existing `Family` hash owns the sorted pair of old times. Both verdict
 verbs, orientations, paraphrases, people and translations for a pair share
@@ -64,7 +63,7 @@ shared by six languages. Each training version contains 2,304 chats.
 The mixed version rotates original, reworded and clock-based descriptions
 across families, keeping every target identical to the plain version.
 Validation and probe each export 936 paired rows. The longest training
-chat takes 183 tokens including the initial separator. Both sides of every
+chat takes 182 tokens including the initial separator. Both sides of every
 evaluation pair fit 512 tokens, including an 80-token reply allowance.
 The audit checks sources, family keys, chat replay and the local 0.33.0
 chat tokenizer round trip. It does not scan all earlier releases.

@@ -51,6 +51,16 @@ def contest(x, y, verdict):
     return Family(("dependency", *sorted((x, y))), members, tuple(edges))
 
 
+def play(view, variant):
+    """Keep the rendered action and the concept cards in sync."""
+    if variant == "timed":
+        return "play_times"
+    if variant == "context":
+        return "play_bell"
+    key = view.rng("play").choice(PLAYS[:2])
+    return PLAYS[1 - PLAYS.index(key)] if variant == "object" else key
+
+
 def story(view, trace, *, variant="base"):
     if variant not in ("base", "mention", "object", "context", "words", "timed"):
         raise ValueError(variant)
@@ -61,24 +71,26 @@ def story(view, trace, *, variant="base"):
     before = fact.what == "before"
     if (view.pair[0] == "B") != (variant == "mention"):
         a, b, before = b, a, not before
-    if variant == "timed":
+    key = play(view, variant)
+    if key == "play_times":
         # A held-out realization of the same event, without a comparative.
         times = sorted(view.rng("new times").sample(range(18*60, 22*60), 2), reverse=not before)
-        event = view.say("play_times", a, b, s=time(times[0]), t=time(times[1]))
+        event = view.say(key, a, b, s=time(times[0]), t=time(times[1]))
     else:
-        play = view.rng("play").choice(PLAYS[:2])
-        if variant == "object":
-            play = PLAYS[1 - PLAYS.index(play)]
-        elif variant == "context":
-            play = PLAYS[2]
         order = words(view.code)["earlier" if before else "later"]
-        event = view.say(play, a, b, when=order[int(variant == "words")])
+        event = view.say(key, a, b, when=order[int(variant == "words")])
     return source + "\n" + event
 
 
 def recast(view):
     """Keep the first two roles, rotate their names with the unused third name."""
     return Surface(view.code, view.seed, cast=[*view.cast[1:], view.cast[0]], order=view.order)
+
+
+def rendering(view, trace, variant):
+    from .topics import story_ids
+    return dict(story=story(view, trace, variant=variant),
+                story_ids=frozenset(story_ids("dependency", trace, view, variant=variant)))
 
 
 def practice(code, seed):
@@ -91,10 +103,10 @@ def practice(code, seed):
 
     for i, batch in enumerate(stream(code, "dependency", seed, "train")):
         form = ("base", "words", "timed")[i % 3]
-        stories = {key: story(batch.surface, trace, variant=form)
+        stories = {key: rendering(batch.surface, trace, form)
                    for key, trace in batch.family.members.items()}
-        cases = tuple(replace(c, story=stories[c.member]) for c in batch.cases)
-        if reserved(code).shows(Item("instruction", text="\n".join(stories.values()))):
+        cases = tuple(replace(c, **stories[c.member]) for c in batch.cases)
+        if reserved(code).shows(Item("instruction", text="\n".join(r["story"] for r in stories.values()))):
             raise ValueError(f"probe text in {form} practice: {batch.family.key}")
         for case in cases:
             if messages_of(case.text, system_lines_for(code)) != case.messages:
@@ -108,20 +120,21 @@ def controls(batch):
     from . import Pair
     from .read import validate
     case = next(c for c in batch.cases if c.queries == (f("winner"),))
+    trace = batch.family.members[case.member]
     for variant in ("object", "context", "words", "mention", "timed"):
-        trace = batch.family.members[case.member]
-        right = replace(case, story=story(batch.surface, trace, variant=variant))
+        right = replace(case, **rendering(batch.surface, trace, variant))
         validate(case.code, right.messages)
         yield Pair(variant, case, right)
     other = next(q for q in words(case.code)["winner"] if q != case.turns[0][0])
     right = replace(case, turns=((other, case.turns[0][1]),))
     validate(case.code, right.messages)
     yield Pair("wording", case, right)
-    # A name answer changes on renaming. Use a proposition for literal equality.
-    rule = next(c for c in batch.cases if c.queries == (f("first_wins"),))
-    right = replace(rule, story=story(recast(batch.surface), batch.family.members[rule.member]))
-    validate(rule.code, right.messages)
-    yield Pair("names", rule, right)
+    view = recast(batch.surface)
+    query, = case.queries
+    answer = view.answer(query, trace.answers[query])
+    right = replace(case, **rendering(view, trace, "base"), turns=((case.turns[0][0], answer),))
+    validate(case.code, right.messages)
+    yield Pair("names", case, right)
 
 
 def solve(code, story, question):

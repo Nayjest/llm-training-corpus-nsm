@@ -6,10 +6,11 @@ from itertools import islice
 import re
 import unittest
 
+from nsm.contrast import selected
 from nsm.core import infer, relation
-from nsm.core.contrast import DEFAULT_DOMAINS, SPLITS, dependency, families, render, stream
+from nsm.core.contrast import DOMAINS, SPLITS, dependency, families, render, stream
 from nsm.core.contrast.read import solve, validate
-from nsm.core.contrast.surface import CODES
+from nsm.core.contrast.surface import CODES, words
 from nsm.core.contrast.world import f
 
 
@@ -57,13 +58,43 @@ class Roles(unittest.TestCase):
             self.assertEqual({p.axis for p in controls},
                              {"names", "words", "mention", "timed", "object", "context", "wording"})
             for p in controls:
-                self.assertFalse(p.changed)
+                self.assertEqual(p.changed, p.axis == "names")
                 self.assertNotEqual(p.left.messages, p.right.messages)
                 validate(code, p.right.messages)
+
+    def test_application_objects_and_exported_layers(self):
+        batch = next(stream("en", "dependency", 7, "probe"))
+        examples = list(batch.cases) + [pair.right for pair in batch.controls()]
+        levels = {"card": 7, "coin": 6, "bell": 7}
+        seen = set()
+        for case in examples:
+            objects = {word for word in levels if word in case.story.split()}
+            seen.update(objects)
+            self.assertEqual(case.story_ids.intersection(levels), objects)
+            record = case.record()
+            self.assertEqual(set(record["concepts"]).intersection(levels), objects)
+            self.assertEqual(record["layer"], max((levels[w] for w in objects), default=4))
+        self.assertEqual(seen, set(levels))
+
+    def test_comparison_paraphrases_replace_direction_words(self):
+        for code in CODES:
+            forms = words(code)
+            for key, inverse in (("earlier", "later"), ("later", "earlier")):
+                plain, alternative = forms[key]
+                direction = set(plain.split()) - set(forms[inverse][0].split())
+                self.assertTrue(direction)
+                self.assertTrue(direction.isdisjoint(alternative.split()), (code, key))
+        self.assertEqual(words("de")["earlier"][0], "früher als")
 
     def test_rebinding_changes_the_name_answer(self):
         for code in CODES:
             batch = next(stream(code, "dependency", 47, "probe"))
+            pair, = [r for r in selected(batch) if r["axis"] == "names"]
+            self.assertTrue(pair["changed"])
+            self.assertNotEqual(pair["left"]["messages"][1], pair["right"]["messages"][1])
+            for side in ("left", "right"):
+                self.assertEqual(pair[side]["queries"], ["winner"])
+                validate(code, pair[side]["messages"])
             view = dependency.recast(batch.surface)
             for c in batch.cases:
                 if c.queries != (f("winner"),):
@@ -91,7 +122,7 @@ class Roles(unittest.TestCase):
                 solve("en", bad, question)
 
     def test_ownership_and_default_recipe(self):
-        self.assertNotIn("dependency", DEFAULT_DOMAINS)
+        self.assertIn("dependency", DOMAINS)
         seen = set()
         for split in SPLITS:
             for family in islice(families("dependency", 29, split), 128):
@@ -116,7 +147,9 @@ class Roles(unittest.TestCase):
             self.assertEqual(form, expected)
             for old, new in zip(next(baseline).cases, cases, strict=True):
                 self.assertEqual(new.split, "train")
-                self.assertEqual(replace(new, story=old.story), old)
+                self.assertEqual(replace(new, story=old.story, story_ids=old.story_ids), old)
+                ids = old.story_ids - {"coin", "card"} if form == "timed" else old.story_ids
+                self.assertEqual(new.story_ids, ids)
                 self.assertEqual(old.story == new.story, form == "base")
 
     def test_the_reader_does_not_consult_the_trace(self):

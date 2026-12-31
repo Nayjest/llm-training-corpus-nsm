@@ -763,7 +763,10 @@ below still runs on the remaining ordinary replay rows.
 ### Contrast families
 
 The standard trainer draws 64 batches per domain and language plus
-32 journal batches per language across the run. Each question opens a
+32 journal batches per language across the run. The eight domains include
+[dependency](../experiments/dependency/README.md), where the reader infers
+the winning move from a previous round and applies the rule to new players.
+Each question opens a
 standalone chat with its full story. The same world also has a multi-turn
 chat. The stream uses the training split only. The six languages share
 split ownership with the [held-out pairs](../docs/contrast.md).
@@ -781,18 +784,20 @@ A batch that cannot fit in full waits for the next window. A run can
 add up to 14 million tokens. Check `dataset.contrast` in `run.json`
 for planned and delivered batches, actual chats, targets, occupied
 tokens, per-language and domain counts and each window's digest.
-Short runs can leave some batches out. Smoke runs request seven
+Short runs can leave some batches out. Smoke runs request eight
 domain batches in total. The chat template is available on exported
 weights that read these chats, even on a recipe without a chat phase.
 
-Ordinary runs have `-families` in their name. For a control or to resume
+Ordinary runs have `-families` in their name. Resuming a seven-domain
+contrast checkpoint preserves its original draw, even when saved
+during the first epoch. For a control or to resume
 a checkpoint from before this default, pass `--no-contrast`, set
 `[data] contrast = false` in a regular recipe or use `no_contrast: true`
 in the cloud queue. The two fixed dialogue experiments keep their own
 mix. [`qwen3-l-dialogue.toml`](configs/qwen3-l-dialogue.toml) measures
 dialogue alone. [`qwen3-l-families.toml`](configs/qwen3-l-families.toml)
-reserves entire replay rows for contrast with a fixed 3,072-step chat
-phase. Its [CPU comparison](../docs/contrast.md#fixed-replay-experiment)
+reserves entire replay rows for the original seven domains and journal
+with a fixed 3,072-step chat phase. Its [CPU comparison](../docs/contrast.md#fixed-replay-experiment)
 measures that experiment separately.
 
 ### Fresh instructions within the planned steps

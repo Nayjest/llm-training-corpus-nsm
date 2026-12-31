@@ -8,9 +8,18 @@ import random
 
 import torch
 
-from nsm.core.contrast import DEFAULT_DOMAINS as DOMAINS, journal, stream
+from nsm.core.contrast import DOMAINS, journal, stream
 from nsm.core.contrast.surface import CODES
 from training import access, access_pool, common, data
+
+
+# The fixed replay comparison and older checkpoints use this exact shuffle population.
+LEGACY_DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
+
+
+def padding_domains(state):
+    """Even a checkpoint saved within the first window must redraw the original stream."""
+    return DOMAINS if state is None else tuple(state.get("contrast_domains", LEGACY_DOMAINS))
 
 
 def rotation(cfg, seed, tok, stats):
@@ -52,6 +61,7 @@ def options(chat, languages, smoke=False):
         raise ValueError(f"invalid chat.contrast budget: {d}")
     if smoke:
         d.update(each=min(d["each"], 1), journal=0, smoke=True)
+    d["domains"] = LEGACY_DOMAINS
     return d
 
 
@@ -72,7 +82,7 @@ def encode(batch, tok):
 
 def quotas_for(languages, recipe):
     for i, code in enumerate(sorted(languages)):
-        for j, d in enumerate((*DOMAINS, "journal")):
+        for j, d in enumerate((*recipe["domains"], "journal")):
             if recipe.get("smoke") and j % len(languages) != i:
                 continue
             n = recipe["journal" if d == "journal" else "each"]
@@ -157,12 +167,12 @@ class Padding:
     restores pending batches and regenerates an interrupted window exactly.
     """
 
-    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=()):
+    def __init__(self, tok, context, languages, seed, steps, *, smoke=False, completed=(), domains=DOMAINS):
         if not languages or set(languages)-set(CODES) or len(set(languages)) != len(languages):
             raise ValueError("contrast needs distinct supported languages")
         if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
             raise ValueError("contrast training needs a chat tokenizer")
-        self.recipe = dict(each=64, journal=32, tokens=14_000_000)
+        self.recipe = dict(each=64, journal=32, tokens=14_000_000, domains=domains)
         if smoke:
             self.recipe.update(each=1, journal=0, smoke=True)
         self.total = sum(n for _, _, n in quotas_for(languages, self.recipe))

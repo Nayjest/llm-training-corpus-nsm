@@ -12,8 +12,7 @@ from .read import validate
 from .surface import Case, Surface, people
 from .world import Family
 
-DEFAULT_DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic")
-DOMAINS = (*DEFAULT_DOMAINS, "dependency")
+DOMAINS = ("transfer", "visit", "space", "circuit", "belief", "domino", "logic", "dependency")
 SPLITS = ("train", "valid", "probe")
 # Bare numbers of squares need the same plural form in all the resources.
 STEPS = (*range(5, 21), *range(25, 31), *range(35, 41), *range(45, 51))

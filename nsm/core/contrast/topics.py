@@ -21,10 +21,15 @@ ASK = {
 }
 
 
-def story_ids(domain, trace, view):
+def story_ids(domain, trace, view, *, variant="base"):
     first = trace.facts[0]
     if domain == "dependency":
-        return {"game", "rule", "win", "clock", "before", "after"}
+        from .dependency import play
+        ids = {"game", "rule", "win", "clock", "before", "after"}
+        action = play(view, variant)
+        if action != "play_times":
+            ids.add(action.removeprefix("play_"))
+        return ids
     if domain == "journal":
         # The source scene has its own questions. Only its narrative is read.
         return concepts.world_ids(replace(trace.states[0], questions=[])) | {"read", "reader"}
