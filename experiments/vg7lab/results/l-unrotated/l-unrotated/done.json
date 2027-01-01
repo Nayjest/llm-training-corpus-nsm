@@ -1,0 +1,440 @@
+{
+ "name": "l-unrotated",
+ "params": 36302984,
+ "backend": "triton",
+ "text_ce": "triton",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "torch": "2.13.0+cu130",
+ "inputs_sha": "54df6a4e4721ec2a6fdad1eb72470e036684989dc2d9bae92605b353aad7a131",
+ "steps": 36342,
+ "epochs": [
+  {
+   "steps": 3632,
+   "seconds": 408.4400895819999,
+   "tokens": 51920192,
+   "last": 1.0633970499038696
+  },
+  {
+   "steps": 3632,
+   "seconds": 378.662613374996,
+   "tokens": 51914879,
+   "last": 0.6383067965507507
+  },
+  {
+   "steps": 3633,
+   "seconds": 378.8121651750116,
+   "tokens": 51920403,
+   "last": 1.0298913717269897
+  },
+  {
+   "steps": 3632,
+   "seconds": 378.59384368598694,
+   "tokens": 51909940,
+   "last": 0.7904302477836609
+  },
+  {
+   "steps": 3636,
+   "seconds": 379.1545316100237,
+   "tokens": 51948796,
+   "last": 0.9120463728904724
+  },
+  {
+   "steps": 3636,
+   "seconds": 378.9783919049951,
+   "tokens": 51952686,
+   "last": 0.88524329662323
+  },
+  {
+   "steps": 3636,
+   "seconds": 379.3311732549919,
+   "tokens": 51953812,
+   "last": 0.8045695424079895
+  },
+  {
+   "steps": 3635,
+   "seconds": 378.95129872098914,
+   "tokens": 51932269,
+   "last": 0.8464943170547485
+  },
+  {
+   "steps": 3632,
+   "seconds": 378.5126749560004,
+   "tokens": 51915519,
+   "last": 0.9163128137588501
+  },
+  {
+   "steps": 3638,
+   "seconds": 379.156463272986,
+   "tokens": 51951682,
+   "last": 0.4784621000289917
+  }
+ ],
+ "prepare_s": 732.0789907410217,
+ "text_s": 3819.430895238009,
+ "text_tokens": 519320178,
+ "chat": {
+  "steps": 1817,
+  "tokens": 6272729,
+  "seconds": 341.5955832489999
+ },
+ "peak_gib": 8.136924743652344,
+ "cache": {
+  "relative": [
+   6.672439667454455e-07,
+   5.620563001684786e-07,
+   8.726897249289323e-07
+  ],
+  "top1": 12,
+  "tested": 12
+ },
+ "decode": [
+  0.46954536900739186,
+  0.4970431689871475,
+  0.4670822420157492
+ ],
+ "score": {
+  "bench_version": "7.0.0",
+  "all": {
+   "passed": 1282,
+   "total": 2818,
+   "rate": 0.45493257629524486
+  },
+  "by_lang": {
+   "de": {
+    "passed": 61,
+    "total": 173
+   },
+   "en": {
+    "passed": 300,
+    "total": 614
+   },
+   "es": {
+    "passed": 289,
+    "total": 611
+   },
+   "fr": {
+    "passed": 66,
+    "total": 173
+   },
+   "pl": {
+    "passed": 278,
+    "total": 618
+   },
+   "uk": {
+    "passed": 288,
+    "total": 629
+   }
+  },
+  "by_skill": {
+   "access": {
+    "passed": 4,
+    "total": 12
+   },
+   "application": {
+    "passed": 3,
+    "total": 4
+   },
+   "belief": {
+    "passed": 57,
+    "total": 112
+   },
+   "business": {
+    "passed": 19,
+    "total": 24
+   },
+   "calendar": {
+    "passed": 2,
+    "total": 4
+   },
+   "chat": {
+    "passed": 80,
+    "total": 120
+   },
+   "choice": {
+    "passed": 33,
+    "total": 56
+   },
+   "clock": {
+    "passed": 1,
+    "total": 4
+   },
+   "count": {
+    "passed": 33,
+    "total": 66
+   },
+   "couple": {
+    "passed": 11,
+    "total": 16
+   },
+   "data_convert": {
+    "passed": 31,
+    "total": 60
+   },
+   "data_order": {
+    "passed": 0,
+    "total": 36
+   },
+   "data_read": {
+    "passed": 76,
+    "total": 180
+   },
+   "data_read_prose": {
+    "passed": 16,
+    "total": 90
+   },
+   "data_repair": {
+    "passed": 37,
+    "total": 72
+   },
+   "data_transform": {
+    "passed": 5,
+    "total": 36
+   },
+   "day": {
+    "passed": 8,
+    "total": 8
+   },
+   "effort": {
+    "passed": 16,
+    "total": 20
+   },
+   "estimate": {
+    "passed": 5,
+    "total": 8
+   },
+   "ethics": {
+    "passed": 12,
+    "total": 28
+   },
+   "exchange": {
+    "passed": 9,
+    "total": 28
+   },
+   "figure": {
+    "passed": 2,
+    "total": 4
+   },
+   "form": {
+    "passed": 8,
+    "total": 8
+   },
+   "game": {
+    "passed": 17,
+    "total": 40
+   },
+   "grid": {
+    "passed": 2,
+    "total": 12
+   },
+   "grounding": {
+    "passed": 31,
+    "total": 66
+   },
+   "hearing": {
+    "passed": 30,
+    "total": 44
+   },
+   "history": {
+    "passed": 4,
+    "total": 8
+   },
+   "holiday": {
+    "passed": 21,
+    "total": 37
+   },
+   "json": {
+    "passed": 57,
+    "total": 135
+   },
+   "kinds": {
+    "passed": 7,
+    "total": 12
+   },
+   "life": {
+    "passed": 6,
+    "total": 8
+   },
+   "logic": {
+    "passed": 7,
+    "total": 12
+   },
+   "measure": {
+    "passed": 7,
+    "total": 12
+   },
+   "motion": {
+    "passed": 9,
+    "total": 12
+   },
+   "names": {
+    "passed": 16,
+    "total": 20
+   },
+   "needs": {
+    "passed": 12,
+    "total": 16
+   },
+   "numbers": {
+    "passed": 7,
+    "total": 20
+   },
+   "para_new": {
+    "passed": 88,
+    "total": 240
+   },
+   "para_seen": {
+    "passed": 41,
+    "total": 80
+   },
+   "people": {
+    "passed": 17,
+    "total": 28
+   },
+   "persistence": {
+    "passed": 19,
+    "total": 44
+   },
+   "plan": {
+    "passed": 17,
+    "total": 44
+   },
+   "predict": {
+    "passed": 9,
+    "total": 31
+   },
+   "pretend": {
+    "passed": 8,
+    "total": 16
+   },
+   "program": {
+    "passed": 0,
+    "total": 1
+   },
+   "properties": {
+    "passed": 23,
+    "total": 40
+   },
+   "relation": {
+    "passed": 3,
+    "total": 19
+   },
+   "rules": {
+    "passed": 15,
+    "total": 16
+   },
+   "scenes": {
+    "passed": 12,
+    "total": 28
+   },
+   "science": {
+    "passed": 2,
+    "total": 4
+   },
+   "sequence": {
+    "passed": 1,
+    "total": 2
+   },
+   "social": {
+    "passed": 33,
+    "total": 52
+   },
+   "space": {
+    "passed": 7,
+    "total": 8
+   },
+   "spelling": {
+    "passed": 8,
+    "total": 12
+   },
+   "steps": {
+    "passed": 5,
+    "total": 12
+   },
+   "symbolic_brackets": {
+    "passed": 4,
+    "total": 4
+   },
+   "symbolic_calc": {
+    "passed": 4,
+    "total": 12
+   },
+   "symbolic_numbers": {
+    "passed": 4,
+    "total": 12
+   },
+   "symbolic_sequences": {
+    "passed": 4,
+    "total": 12
+   },
+   "table": {
+    "passed": 55,
+    "total": 144
+   },
+   "table_prose": {
+    "passed": 43,
+    "total": 144
+   },
+   "talk": {
+    "passed": 2,
+    "total": 2
+   },
+   "tell": {
+    "passed": 8,
+    "total": 8
+   },
+   "thread": {
+    "passed": 38,
+    "total": 96
+   },
+   "time": {
+    "passed": 12,
+    "total": 19
+   },
+   "translate": {
+    "passed": 9,
+    "total": 40
+   },
+   "unknown": {
+    "passed": 3,
+    "total": 8
+   },
+   "vocabulary": {
+    "passed": 2,
+    "total": 8
+   },
+   "why": {
+    "passed": 19,
+    "total": 20
+   },
+   "words": {
+    "passed": 9,
+    "total": 27
+   },
+   "yaml": {
+    "passed": 57,
+    "total": 135
+   }
+  },
+  "by_generalizes": {
+   "beyond": {
+    "passed": 195,
+    "total": 532
+   },
+   "compose": {
+    "passed": 11,
+    "total": 28
+   },
+   "transfer": {
+    "passed": 552,
+    "total": 1175
+   },
+   "twist": {
+    "passed": 65,
+    "total": 106
+   }
+  },
+  "ended": 2817
+ },
+ "generation_batch": 96,
+ "score_s": 24.56735588700394
+}
