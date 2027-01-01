@@ -187,6 +187,7 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.parallel_ffn = False
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
         self.taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.canon else None
@@ -265,8 +266,9 @@ class ValueGatedLayer(nn.Module):
         # Zero-initialized gate weights give each head exactly unit amplitude.
         gate = 2 * F.linear(z, self.gate).sigmoid()
         y = y * gate.transpose(1, 2).unsqueeze(-1)
+        before_attention = x
         x = x + b.out(y.transpose(1, 2).reshape(batch, length, width))
-        packed = b.gate_up(b.ffn_norm(x))
+        packed = b.gate_up(b.ffn_norm(before_attention if self.parallel_ffn else x))
         # One Triton grid row per token. Keep inference and nonstandard layouts on PyTorch.
         if (self.training_geglu is not None and self.training and torch.is_grad_enabled()
                 and packed.is_cuda and packed.dtype == torch.bfloat16 and packed.is_contiguous()
