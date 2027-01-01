@@ -979,6 +979,12 @@ are optimiser steps at batch 256.
   Canon-A, parallel attention and FFN, and repeating a block at
   generation time each reduced average accuracy.
 
+- **F65. A block solve accelerated DeltaNet-2 training.**
+  [vg6.1](confirm_sat/README.md#vg61-text-training) processed 9.41%
+  more targets/s on average over S/M/L than vg6. 2XL gained 4.58%.
+  The new kernel changes training arithmetic for supported shapes.
+  It keeps the vg6 network, cached generation and parameter counts.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1130,7 +1136,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [vg5.1](confirm_sat/README.md#vg51-text-training) fuses its RMSNorm and
    local mixing in training (F63).
    [vg6](confirm_sat/README.md#two-recurrent-layers-on-0360) adds a second
-   recurrent update (F64). Hold the decoder revision fixed for
+   recurrent update (F64). [vg6.1](confirm_sat/README.md#vg61-text-training)
+   accelerates both recurrent layers in text training (F65).
+   Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
