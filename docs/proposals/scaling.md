@@ -318,7 +318,7 @@ and be checked against the release.
   train at 10 epochs, one seed each, with the bench, on the latest
   decoder (`vg3.1`, whose tokenizer keeps the decisive words whole) and
   datasets 0.36.0.
-  - **Runs.** They use [`2xl-c-e10`](../../training/configs/experiments/scaling/2xl-c-e10.toml)
+  - **Runs.** They use [`2xl-c-e10`](../../training/configs/2xl-c-e10.toml)
     and [`3xl-c-e10`](../../training/configs/experiments/scaling/3xl-c-e10.toml).
     S of the same recipe, trained beside them, gives the law its level
     for `vg3.1`.

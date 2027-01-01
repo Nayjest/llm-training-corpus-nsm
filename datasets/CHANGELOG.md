@@ -13,6 +13,14 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.37.0 - 2027-01-01
+
+All six languages gain multi-turn dialogues, paired stories with swapped
+objects and a fixed sample of contrast families. Each group stays in one
+split. The `group:` tags link its records in `records.yaml`. The standard
+trainer uses live contrast in place of the fixed training sample.
+French table definitions now distinguish a data table and its rows.
+
 ## 0.36.0 - 2026-12-31
 
 `records.yaml` gains a `tags` field. Every record

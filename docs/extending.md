@@ -92,6 +92,17 @@ Then run the release and `python -m nsm.concepts --audit --draw`. The levels and
 
 A type whose answers a known shortcut gets wrong, or that draws values freely, can also give training [marks](#marks).
 
+### Grouped records
+
+Register a family generator in `kinds.GROUPED` when its unit of validation
+and splitting is a group. Its adapter yields a split, a stable group key
+and the complete list of validated items. See `transfer_release.py` and
+`branch_release.py`. Add the adapter to `release.release` and test replay
+from the rendered text. The release rejects a whole group on a collision
+or a practice item that mentions a reserved fact, name or word. It never
+reassigns live practice to evaluation. Verify actual training coverage
+when a live source replaces a published type.
+
 ## Marks
 
 A record type can tell training what the generator knows of a record's text that the text does not say ([Record types](records.md#marks)): which spans it drew freely, and which answers a known shortcut gets wrong. Names need nothing: `names.told` marks each person's first name and surname at the first mention, in every type that draws people. The rest is a function of the type's module. `build` reads it for the one-pass types only (`kinds.ONE_PASS`), so a story, a talk or a type built its own way carries name marks alone.

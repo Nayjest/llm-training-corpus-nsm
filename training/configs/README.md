@@ -109,6 +109,7 @@ an older decoder the whole words. See
 | [s-c-e10](s-c-e10.toml) | S, 8.9M | Variant C for ten epochs, without the skills. It is the base of the decoder studies in [confirm_sat](../../experiments/confirm_sat/README.md) and [fast_study](../../experiments/fast_study/README.md). |
 | [m-c-e10](m-c-e10.toml) | M, 17.3M | `s-c-e10` at M. |
 | [l-c-e10](l-c-e10.toml) | L, 36M | `m-c-e10` one size up: the base of the chat studies at L, from [one size up](../README.md#one-size-up) (F33) on. |
+| [2xl-c-e10](2xl-c-e10.toml) | 2XL, 99M without the embedding | `l-c-e10` at 2XL: the largest standard size. At the ten epochs' 506M tokens it is the knee of abilities against training time, about 3 hours on one RTX 3090 (F62); 3XL adds little for 1.65 times the time. |
 | [s-c-fast](s-c-fast.toml) | S, 8.9M | The chat model in about 20 minutes on one RTX 3090: `s-c`'s layouts, skills and chat phase, with the text read once from a fresh pool. A small model to test ideas on. |
 | [s-c-fast-x3](s-c-fast-x3.toml) | S, 8.9M | `s-c-fast` at three times its steps, about an hour: where the abilities flatten against training time (F35). |
 | [s-c-fast-x3-det](s-c-fast-x3-det.toml) | S, 8.9M | `s-c-fast-x3` with deterministic kernels: a repeat of a seed gives the same weights, at about 1.1× the step time. It is for arms paired on seeds and for a control that later arms reuse ([deterministic runs](../README.md#deterministic-runs)). |
@@ -129,8 +130,7 @@ an older decoder the whole words. See
 | [s-c-scale-pool4](experiments/scaling/s-c-scale-pool4.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` on a fresh pool of four times the stories and talks (R3 of round 1). |
 | [s-c-scale-wd3](experiments/scaling/s-c-scale-wd3.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` with weight decay 0.3 (R4 of round 1). |
 | [xl-c-e10](experiments/scaling/xl-c-e10.toml) | XL, 59M without the embedding | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at the ladder's next size: the check of the scaling law above L ([proposal §5](../../docs/proposals/scaling.md)). |
-| [2xl-c-e10](experiments/scaling/2xl-c-e10.toml) | 2XL, 99M without the embedding | [scaling](../../experiments/scaling/README.md) | `xl-c-e10` at twice its size: the law above XL. |
-| [3xl-c-e10](experiments/scaling/3xl-c-e10.toml) | 3XL, 206M without the embedding | [scaling](../../experiments/scaling/README.md) | `2xl-c-e10` at twice its size. On a 24 GB GPU (RTX 3090) it takes its batch in two passes (`micro_batch = 16`, [micro-batches](../README.md#micro-batches)); on a larger GPU remove the key. |
+| [3xl-c-e10](experiments/scaling/3xl-c-e10.toml) | 3XL, 206M without the embedding | [scaling](../../experiments/scaling/README.md) | [`2xl-c-e10`](2xl-c-e10.toml) at twice its size. On a 24 GB GPU (RTX 3090) it takes its batch in two passes (`micro_batch = 16`, [micro-batches](../README.md#micro-batches)); on a larger GPU remove the key. |
 
 ## Archive
 

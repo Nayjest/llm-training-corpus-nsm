@@ -152,6 +152,19 @@
     < Bardzo smutna.
     > A dlaczego?
     < Bo Filomena nie znalazła pudełka.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Wiktor miał kubek i kwiat.
+    1. Wiktor zostawił kubek w domu.
+    2. Wiktor zostawił kwiat tam.
+    3. Wiktor gdzieś poszedł.
+    4. Alicja wzięła kubek.
+    5. Mateusz wziął kwiat.
+    > Czy Alicja ma kwiat?
+    < Nie.
 - type: broken_glass
   split: train
   layer: 3
@@ -261,6 +274,14 @@
     Gloria miała jedną lalkę. Florentyn miał jedną lalkę.
     > Kto ma więcej lalek: Gloria czy Florentyn?
     < Mają tyle samo.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Zofia dobiega do mety wcześniej niż Bartosz.
+    > Kto dobiega do mety wcześniej?
+    < Zofia.
 - type: conversation
   split: train
   layer: 2
@@ -352,6 +373,20 @@
     < Мілена.
     > Скажи, як почувається Мілена.
     < Розчарована.
+- type: dialogue
+  split: train
+  layer: 0
+  tags: [dialogue:reverse, group:dialogue:reverse:8175203425370715f4161448, split:train]
+  text: |-
+    Od czego zaczyna się lista?
+    > Słowa są w takiej kolejności: królik, koza, książka, góra, gruszka, wilk, kubek, most, jabłko.
+    < Królik.
+    > Jeszcze jedno słowo.
+    < Koza.
+    > Wymień następne dwa słowa.
+    < Książka, góra.
+    > Ostatnie słowo postaw na początku i odwróć też kolejność pozostałych.
+    < Góra, książka.
 - type: did_not_hear
   split: train
   layer: 1

@@ -10,7 +10,11 @@ The [standard trainer](../training/README.md#contrast-families) generates
 the chats as it packs the release. They use spare space in ordinary
 training rows. Both text-only recipes and recipes with a final chat
 phase get families by default. Generation uses the standard library.
-The decoder and published datasets stay unchanged. The
+The release also publishes a bounded sample of whole families as
+`contrast` records. A reader of the text files can use them directly.
+The trainer excludes this fixed sample from prefix, epoch and chat
+replay, so live draws are counted once and `--no-contrast` remains a
+control. Validation and probe keep the fixed examples. The
 `datasets-v0.33.1` tag pins the original seven-domain generator and
 reference exports.
 
@@ -52,7 +56,9 @@ python -m nsm.branches --lang uk,en --each 128 --sets 16 --out scratch/swaps
 inspect the full budget. A quota shortfall or zero yield exits with an
 error. A fresh output directory receives an aggregate `audit.json` and
 Markdown answer keys for manual inspection. The audit assigns no data
-split and emits no training or benchmark records.
+split and emits no training or benchmark records. The release separately
+uses the simulator to publish `branch` records. It assigns object pairs
+to splits across languages and keeps all eight questions of a set together.
 
 ## Generate and inspect
 

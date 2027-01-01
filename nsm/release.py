@@ -8,7 +8,9 @@ texts are collected or `--max-draws` is spent. Every language gets the
 arithmetic records, one pass over the sums; the records of every other
 `ONE_PASS` type (every type of `core/kinds.py` but the talks),
 one pass each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds
-of their own, deduplicated. Ukrainian also gets the dictionary records (defrule,
+of their own, deduplicated. The grouped adapters add complete multi-turn
+dialogues, contrast families and paired object swaps in their own splits.
+Ukrainian also gets the dictionary records (defrule,
 define, name, newword): `defrule` from 20,000 draws, the word-bound
 types from 1,000 passes over the dictionary, both deduplicated and
 capped: at most `DICTIONARY_CAP` records of a type about one word, the
@@ -67,7 +69,7 @@ from collections import Counter, deque
 from concurrent.futures import Executor, Future, ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import cache
-from itertools import islice
+from itertools import chain, islice
 from pathlib import Path
 from typing import Generator, Iterable
 
@@ -76,7 +78,7 @@ from nsm.__main__ import build
 from nsm.core import facts as arithmetic_facts
 from nsm.core import meaning, yamlio
 from nsm.core import names as naming
-from nsm.core.kinds import RECORDS
+from nsm.core.kinds import GROUPED, RECORDS
 from nsm.core.corpus import Item
 from nsm.core.realize import NOT_CASES, Language
 from nsm.core.story import Library
@@ -119,7 +121,7 @@ DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 DEFINITIONS = {"meaning", *UK_EXTRA}     # first among the records of their level
 ONE_PASS = tuple(kind for kind in RECORDS if kind != "talk")     # a talk is drawn like a story
-NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
+NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA, *GROUPED}
 DEFRULE_DRAWS = 20_000      # three words reach the cap by 1,800; «знайти»
                             # has about 125 texts, the last ones rare
 DICTIONARY_PASSES = 1000    # `newword` reaches the cap near 420 passes,
@@ -354,6 +356,42 @@ def order_of(item: Item, seed: int) -> tuple[float, bool, int, bytes]:
             hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest())
 
 
+def add_groups(items: list[Item], groups: Iterable, held: Held) -> dict:
+    """Keep family splits and all siblings together. Existing records take
+    precedence. A held practice example invalidates its group, since moving
+    the group to probe would expose it to the live practice generator."""
+    texts = {i.text for i in items}
+    plains = {i.plain or i.text for i in items}
+    seen = set()
+    counts = {kind: Counter() for kind in GROUPED}
+    for part, key, group in groups:
+        if part not in PARTS or not group or not key or key in seen:
+            raise ValueError(f"invalid group {key!r} in {part}")
+        seen.add(key)
+        kind = group[0].type
+        if any(i.type != kind or not i.closed or not i.text.strip() or "\n\n" in i.text for i in group):
+            raise ValueError(f"invalid record in {key}")
+        tally = counts[kind]
+        tally["generated"] += len(group)
+        if part != "probe" and any(held.shows(i) for i in group):
+            tally["held"] += len(group)
+            continue
+        new_texts = {i.text for i in group}
+        new_plains = {i.plain or i.text for i in group}
+        if (len(new_texts) != len(group) or len(new_plains) != len(group)
+                or not texts.isdisjoint(new_texts) or not plains.isdisjoint(new_plains)):
+            tally["duplicate"] += len(group)
+            continue
+        texts.update(new_texts)
+        plains.update(new_plains)
+        for j, item in enumerate(group):
+            item.draw = f"{key}:{j}"
+            item.tags = item.tags | {f"group:{key}", f"split:{part}"}
+        items.extend(group)
+        tally[part] += len(group)
+    return {k: dict(v) for k, v in counts.items()}
+
+
 def split_of(item: Item, held: Held) -> str:
     """`probe` for what is held out; a card's definition, both ways, to
     `train`: a split by text once put both of `fair` in `valid` while 103
@@ -365,6 +403,8 @@ def split_of(item: Item, held: Held) -> str:
     different splits."""
     if held.shows(item):
         return "probe"
+    if item.type in GROUPED:
+        return next(part for part in PARTS if f"split:{part}" in item.tags)
     # A passage is either withheld in every position and every language,
     # or practice, including its inverse (choose a word given the passage).
     if "book:validation" in item.tags or "access:validation" in item.tags:
@@ -403,6 +443,8 @@ def gzipped(text: str) -> int:
 
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], names: Future, seed: int) -> dict:
+    from nsm import branch_release, transfer_release
+
     held = Held.of(Language.load(lang))
     items, curve = stories(drawn, target)
     sums = build(list(ONE_PASS), lang, 0, 99, seed)
@@ -415,6 +457,11 @@ def release(lang: str, target: int, drawn: Results,
     # told of other people, a story train has is new to probe: it asks
     # whether a name never seen is read as well as a known one
     items += unique(item for item in names.result() if held.named(item.text))
+    families = add_groups(items, chain(transfer_release.groups(lang, seed),
+                                       branch_release.groups(lang, seed)), held)
+    for kind, counts in families.items():
+        if not counts.get("train"):
+            raise ValueError(f"{lang}: no training records for {kind}: {counts}")
     # a slot left in a template; JSON writes braces of its own
     broken = [i for i in items if i.type not in BRACED and ("{" in i.text or "}" in i.text)]
     if broken:
@@ -436,7 +483,7 @@ def release(lang: str, target: int, drawn: Results,
         record["text"] = item.text
         records.append(record)
 
-    stats = {"records": len(items), "draws": curve[-1][0], "curve": curve}
+    stats = {"records": len(items), "draws": curve[-1][0], "curve": curve, "groups": families}
     for part, texts in parts.items():
         text = "\n\n".join(texts) + "\n"
         stats[part] = {"records": len(texts), "chars": len(text),
@@ -525,6 +572,8 @@ def size_table(stats: dict) -> str:
     row("translation records", lambda s: num(s["types"].get("translate", 0)))
     row("pretend records", lambda s: num(s["types"].get("pretend", 0)))
     row("transfer records", lambda s: num(s["types"].get("transfer", 0)))
+    for kind in GROUPED:
+        row(f"{kind} records", lambda s: num(s["types"].get(kind, 0)))
     row("structured records", lambda s: num(s["types"].get("structured", 0)))
     row("instruction records", lambda s: num(s["types"].get("instruct", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
@@ -653,6 +702,13 @@ language's `access_pool` pins the seed, split sizes and SHA-256 of the
 complete inventory. [Training](../training/README.md#access-rotation)
 rebuilds it and rotates eligible questions over ten epochs. Reading
 `train.txt` alone gives the fixed pass.
+
+The `dialogue`, `branch` and `contrast` records have a `group:` tag.
+All members of a group share a split. The `groups` entry for each language
+in `stats.json` counts candidate records, records excluded with their
+group, and published records by split. The standard trainer reads dialogues
+and object swaps directly. It draws fresh contrast families in spare space
+instead of reading the fixed contrast sample a second time.
 {books}
 ```python
 from pathlib import Path

@@ -8,6 +8,62 @@ datasets. The overview table is in the
 [marks](#marks): what the generator knows of its text that the text
 does not say, kept outside it for training.
 
+## Grouped release records
+
+The six languages share three additional types. The adapters replay
+answers from the visible text and preserve the original family split.
+Look up `group:` in a record's tags to collect all the related questions.
+
+### Dialogue
+
+Later turns refer back to a quantity, event or rule. The last question
+here changes the size of the original gift. Daniel would have 30 + 25
+tickets. The [adapter](../nsm/transfer_release.py) replays each answer
+from the turns so far.
+
+```text
+Alice had 26 tickets and Daniel had 30. Alice gave 20 of them to Daniel.
+> How many changed hands?
+< 20.
+> How many did Alice end up with?
+< 6.
+> How many did Daniel end up with?
+< 50.
+> Make it 25 instead. How many then?
+< 55.
+```
+
+### Branch
+
+The [object swaps](../nsm/branch_release.py) pair two stories with the
+same words. In this one Serhii takes the cup. In its partner he takes
+the flower. The four questions stay the same and each answer changes.
+
+```text
+Михайло мав чашку й квітку.
+1. Михайло залишив чашку вдома.
+2. Михайло залишив квітку там.
+3. Михайло кудись пішов.
+4. Людмила взяла квітку.
+5. Сергій узяв чашку.
+> Чи правда, що в Сергія є квітка?
+< Ні.
+```
+
+### Contrast
+
+[Contrast families](contrast.md) vary the facts, order, rule or roles
+and include questions whose answers stay the same. In this example,
+the previous round shows that the last move wins. The current round
+uses different players and expresses order in words.
+
+```text
+In this game, either the first move always wins or the last one always wins. Last round, the move at 08:58 lost to the one at 10:55.
+This round, Anna puts down a card after Laura.
+> Which player wins this time?
+< Anna.
+```
+
 ## Dictionary records (Ukrainian)
 
 ```text

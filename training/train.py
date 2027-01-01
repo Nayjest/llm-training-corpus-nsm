@@ -82,12 +82,10 @@ it changes a run whose config leaves it out):
                       consecutive passages together in rows of 2048 while
                       the corpus keeps its rows (training/README.md, Long
                       book rows); the run's name gains `-long2048`
-  [structured] share  the share of each epoch's tokens (and so about of its
-                      rows) that are fresh `structured` records, drawn from
-                      the run's seed every epoch and never repeated
-                      (training/structured_stream.py); the release's
-                      records of the type are then left out of train, and a
-                      record that shows a hold-out never enters it
+  [structured] share  override the standard recipes' fresh replacements
+                      within each language's release token budget. A positive
+                      share sizes the stream explicitly as before. Zero
+                      keeps the release sample (training/structured_stream.py)
   [train] micro_batch m: each step's `batch` rows go forward and back m at a
                       time, each part weighted by its share of the step's
                       targets, so the step is the batch's and only memory
@@ -176,6 +174,7 @@ import shutil
 import sys
 import time
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 import torch
@@ -183,6 +182,7 @@ import torch.nn.functional as F
 
 from training import access, access_pool, books, common, data, evaluate, pool, samples, structured_stream, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
+from training.coverage import Coverage, Rows
 from training.model import autocast, build, device_of, export, logit_scale, sizes
 
 
@@ -532,7 +532,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
                asked: dict | None = None, *,
                instruction_rate: float = 0.0, languages=(), instruction_stats=None,
                instruction_rows: int | None = None, dialogue_config=None, dialogue_stats=None,
-               contrast_config=None, contrast_stats=None, padding=None, ema: bool = False) -> tuple[int, int]:
+               contrast_config=None, contrast_stats=None, padding=None, ema: bool = False,
+               usage=None) -> tuple[int, int]:
     """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
     of `t["batch"]` sequences of the chat layout alone, the loss on the
     assistant turns only (their `<|end|>` included), at the learning rate
@@ -557,7 +558,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
     batches = chat_batches(recs, tok, eos, context, seed, target, t["batch"], stream, share, found,
                            questions, question_share, asked, instruction_rate, languages, instruction_stats,
                            instruction_rows, dialogue_config, dialogue_stats,
-                           contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding)
+                           contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
+                           trace=usage.begin() if usage is not None else None)
     for ids, targets, fill in batches:
         ids = ids.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
@@ -568,6 +570,8 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         opt.step()
         opt.zero_grad(set_to_none=True)
         steps += 1
+        if usage is not None:
+            usage.stop += len(ids)
         if params and steps >= target // 2:
             with torch.no_grad():
                 if average is None:
@@ -590,13 +594,13 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
 def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None, share=0., found=None,
                  questions=None, question_share=0., asked=None, instruction_rate=0., languages=(),
                  instruction_stats=None, instruction_rows=None, dialogue_config=None, dialogue_stats=None,
-                 save=None, contrast_config=None, contrast_stats=None, padding=None):
+                 save=None, contrast_config=None, contrast_stats=None, padding=None, trace=None):
     """The actual model inputs and shifted targets, also used by the CPU audit."""
     # the phase reads at most `target` steps: a fresh pool's records, many times that, are sampled
     # down to about a fifth more than the phase can read before they are laid out in the template
     if dialogue_config:
         from training import dialogue
-        seqs, fill, masks = dialogue.replay(recs, tok, eos, context, seed, target * batch_size)
+        seqs, fill, masks = dialogue.replay(recs, tok, eos, context, seed, target * batch_size, trace=trace)
     else:
         want = 1.2 * target * batch_size * context
         if sum(r.size + 16 for r in recs) > want:
@@ -607,7 +611,8 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
                 sample.append(r)
                 have += r.size + 16
             recs = sample
-        seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
+        seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0},
+                                       answer_only=True, trace=trace)
     total = min(target * batch_size, len(seqs))
     n_skills = 0
     if stream is not None and 0 < share < 1:
@@ -628,6 +633,10 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
             found.update({"rows": len(rows), "share": round(len(rows) / len(at), 5), "records": counts,
                           "token_share": round(float(held[at].sum() / held.sum()), 5)})
         seqs, masks = mixed, mixed_masks
+        if trace is not None:
+            trace.remap((~at).nonzero().flatten().numpy())
+    if trace is not None:
+        trace.remap(torch.arange(total).numpy())
     n_questions = 0
     if questions and question_share:
         q_seqs, _, q_masks = data.packed(questions, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
@@ -639,6 +648,8 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
                               dtype=torch.long)
         seqs, masks = seqs.clone(), masks.clone()
         seqs[places], masks[places] = q_seqs[:n_questions].to(seqs.dtype), q_masks[:n_questions].to(masks.dtype)
+        if trace is not None:
+            trace.replace(places.numpy())
         held = seqs[:rows] >= 0
         fill = float(held.float().mean())
         if asked is not None:
@@ -658,7 +669,9 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
         if dialogue_stats is None:
             dialogue_stats = {}
         cells, ledger = dialogue.insert(seqs[:total], masks[:total], eligible.nonzero().flatten().tolist(),
-                                        tok, eos, seed, languages, dialogue_config, save)
+                                        tok, eos, seed, languages, dialogue_config, save, trace=trace)
+        if trace is not None:
+            trace.replace(list(ledger))
         eligible[list(ledger)] = False
         dialogue_stats.update(rows=len(ledger), total_rows=total, share=len(ledger)/total)
     if contrast_config:
@@ -666,7 +679,9 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
         if contrast_stats is None:
             contrast_stats = {}
         reserved = contrast.insert(seqs[:total], masks[:total], eligible.nonzero().flatten().tolist(),
-                                   tok, eos, seed, languages, contrast_config, contrast_stats, save)
+                                   tok, eos, seed, languages, contrast_config, contrast_stats, save, trace=trace)
+        if trace is not None:
+            trace.replace(list(reserved))
         eligible[list(reserved)] = False
     if instruction_rate:
         indices = eligible.nonzero().flatten()[:instruction_rows]
@@ -677,7 +692,7 @@ def chat_batches(recs, tok, eos, context, seed, target, batch_size, stream=None,
             instruction_stats.update(stats)
         print(f"chat instructions: {stats}", flush=True)
     if padding:
-        padding.fill(seqs[:total], masks[:total], eligible, eos, "chat", save)
+        padding.fill(seqs[:total], masks[:total], eligible, eos, "chat", save, trace=trace)
     if total and (instruction_rate or dialogue_config or contrast_config or padding):
         held = seqs[:total] >= 0
         fill = float(held.float().mean())
@@ -964,7 +979,8 @@ def main() -> None:
             path = f"{lang}/records.yaml"
             if common.sha256(common.DATASETS / path) != hashes[path]:
                 raise SystemExit(f"{path}: record metadata do not match datasets {version}")
-    types = {lang: data.types(lang, levels=levels.get(lang)) for lang in langs}
+    published_train = Counter()
+    types = {lang: data.types(lang, levels=levels.get(lang), train_counts=published_train) for lang in langs}
     k_pool = int(d.get("pool") or 0)
     pool_meta = None
     if k_pool:
@@ -983,6 +999,9 @@ def main() -> None:
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
     fit = data.fitting(train_all, m["context"])
+    inventory = common.stats()["languages"]
+    usage = Coverage([inventory[code] for code in langs], train_all, fit, (state or {}).get("coverage"),
+                     partial=state is not None and "coverage" not in state, published_train=published_train)
     dropped = {"records": len(train_all) - len(fit),
                "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
     weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
@@ -1019,6 +1038,7 @@ def main() -> None:
     # The prefix and chat phases may replay access too. Neither may reintroduce
     # a held prompt that the rotation removed from the bounded pass.
     safe = [r for r in fit if r.type != "access" or r.lang not in rotations or r.text in rotations[r.lang].safe]
+    safe = data.training_sources(safe, dialogue_config is not None)
     first_recs = data.first_passes(safe, first)
     if book_span > 1 and first:
         ap.error("books.context above the model's context does not take data.first yet")
@@ -1026,6 +1046,10 @@ def main() -> None:
     if a.smoke:
         static = static[::50]
 
+    replacements = {}
+    if structured_stream.automatic(cfg, a.config, legacy=a.legacy_qwen3 or any(legacy_vg.values()),
+                                   previous=before if state is not None else None):
+        static, replacements = structured_stream.replace(static, tok, a.seed, m["context"], layouts)
     static_tokens = sum(r.size for r in static)
 
     def epoch_records(e):
@@ -1036,6 +1060,8 @@ def main() -> None:
             recs = recs + data.mixed(fresh, weights)
         if fresh_structured:
             recs = recs + fresh_structured.epoch(e, static_tokens)
+        if replacements:
+            recs = recs + [r for rotation in replacements.values() for r in rotation.epoch(e)]
         return recs
 
     train_recs = epoch_records(0)
@@ -1044,7 +1070,8 @@ def main() -> None:
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
-        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)]
+        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)
+                   and not (lang in replacements and r.type == structured_stream.TYPE)]
         sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
         first_recs = [p[::50] for p in first_recs]
@@ -1071,7 +1098,7 @@ def main() -> None:
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
-                                     epoch_records=epoch_records if rotations or fresh_structured else None,
+                                     epoch_records=epoch_records if rotations or fresh_structured or replacements else None,
                                      span=book_span)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
@@ -1120,13 +1147,20 @@ def main() -> None:
     corpus_tokens: dict[int, int] = {}      # a lazy epoch's corpus tokens and the skill tokens drawn so far
     lazy_tokens: dict[int, int] = {}
 
-    def epoch_seqs(e: int):
+    def epoch_seqs(e: int, trace: Rows):
         """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
         pack = schedule.packed if schedule else data.packed
-        parts = [pack(epoch_records(e), m["context"], eos, a.seed, e, tok, layouts)]
+        parts = []
         if e == 0 and first_recs:
-            parts = [data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts)
-                     for k, p in enumerate(first_recs)] + parts
+            for k, p in enumerate(first_recs):
+                block = Rows()
+                part = data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts, trace=block)
+                trace.extend(block, sum(len(s) for s, _ in parts))
+                parts.append(part)
+        block = Rows()
+        main_part = pack(epoch_records(e), m["context"], eos, a.seed, e, tok, layouts, trace=block)
+        trace.extend(block, sum(len(s) for s, _ in parts))
+        parts.append(main_part)
         if len(parts) == 1:
             seqs, fill = parts[0]
         else:
@@ -1135,6 +1169,7 @@ def main() -> None:
         if not stream:
             return seqs, fill
         seqs, at = stream.mixed(seqs, e, layouts)
+        trace.remap((~at).nonzero().flatten().numpy())
         held = seqs >= 0
         skill_at.clear()
         skill_at[e] = at
@@ -1194,7 +1229,11 @@ def main() -> None:
                        if first else {}),
                     "dropped": dropped,
                     **({"structured": {"share": fresh_structured.share, "languages": fresh_structured.langs,
-                                       "records": fresh_structured.drawn}} if fresh_structured else {}),
+                                       "records": {str(e): n for e, n in fresh_structured.drawn.items()}}}
+                       if fresh_structured else {}),
+                    **({"structured": {"mode": structured_stream.MODE,
+                                       "languages": {lang: r.meta for lang, r in replacements.items()}}}
+                       if replacements else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
@@ -1232,6 +1271,8 @@ def main() -> None:
                              f"resume with the code it began with (git in its run.json), or train a new run "
                              f"with --tag; see {common.RUN_IDS}")
         if before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]:
+            if before["dataset"].get("structured") != info["dataset"].get("structured"):
+                raise SystemExit("structured stream changed since the checkpoint")
             if rotations or "access_rotation" in before["dataset"]:
                 raise SystemExit("access rotation inputs changed since the checkpoint")
             if schedule:
@@ -1311,6 +1352,7 @@ def main() -> None:
                     "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
                     "best": best, "best_epoch": best_epoch,
                     "instruction_stats": instruction_stats,
+                    "coverage": usage.checkpoint(),
                     "dependency_forms": padding.recipe["dependency_forms"] if padding else (),
                     "contrast_wording": padding.recipe["wording"] if padding else None,
                     "contrast_domains": padding.recipe["domains"] if padding else (),
@@ -1343,7 +1385,8 @@ def main() -> None:
     window = new_window(time.perf_counter())
     epoch = done_epochs  # resuming between the last text epoch and the chat phase
     for epoch in range(done_epochs + 1, epochs + 1):
-        seqs_cpu, fill = epoch_seqs(epoch - 1)
+        trace = usage.begin(next_batch if epoch == done_epochs + 1 else 0)
+        seqs_cpu, fill = epoch_seqs(epoch - 1, trace)
         end = min(len(seqs_cpu), counts[epoch - 1] * t["batch"])
         keep = None
         added = 0
@@ -1364,7 +1407,7 @@ def main() -> None:
             mask = torch.ones_like(seqs_cpu[:end], dtype=torch.bool)
             if keep is not None:
                 mask[:len(keep)] = keep
-            added += padding.fill(seqs_cpu[:upto], mask, eligible, eos, f"epoch-{epoch}")
+            added += padding.fill(seqs_cpu[:upto], mask, eligible, eos, f"epoch-{epoch}", trace=trace)
             keep = mask
         instruction_mask = keep.to(device) if keep is not None else None
         if added:
@@ -1403,6 +1446,7 @@ def main() -> None:
             opt.step()
             opt.zero_grad(set_to_none=True)
             step += 1
+            usage.stop = b + len(batch)
             window["loss"] += loss.detach().to(torch.float64) * n.to(torch.float64)
             window["n"] += n
             if step % t["log_every"] == 0 or step == total_steps:
@@ -1491,7 +1535,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4, 5))
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5), usage=usage)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1593,6 +1637,9 @@ def main() -> None:
             handed = bench.ask_chat(model, tok, eos, info, summary, out)
         write_json(out / "summary.json", summary)
         info["result"]["bench_chat"] = {**handed["all"], "ended": handed["ended"], "version": handed["version"]}
+    info["coverage"] = usage.report()
+    if info["coverage"]["unused"]:
+        print(f"train types with zero supervised tokens: {info['coverage']['unused']}", flush=True)
     write_json(folder / "run.json", info)
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
