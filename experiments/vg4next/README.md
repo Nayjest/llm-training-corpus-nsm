@@ -91,3 +91,24 @@ function before training, checks it again before generation and writes
 with the original benchmark code. We kept the three final state dicts in
 local storage for offline checks. The versioned archive contains the answers,
 inputs' hashes and grades. Only the corrected runs enter the decision.
+
+## Decision
+
+**Select the combined decoder for vg5.** The [comparison](comparison.json)
+uses one seed and holds vg4's loss and learning rates fixed. There were
+3,454 passes across S/M/L vs 3,415. Mean accuracy rose 0.46 percentage
+points, driven by M. Ranked transfer went from 49.98% to 49.78%.
+
+| Size | vg4 passes / 2,818 | Combined passes / 2,818 | Change | Combined parameters |
+| --- | ---: | ---: | ---: | ---: |
+| S | 1,076 | 1,070 | −6 | 8,910,533 |
+| M | 1,115 | 1,156 | +41 | 17,288,326 |
+| L | 1,224 | 1,228 | +4 | 36,302,984 |
+
+The [cache check](check_cache.py) reloads the locally archived state dicts.
+Run `python -m experiments.vg4next.check_cache s /path/to/s-combo.pt` and
+likewise for M and L. It checks all next-token scores at five positions in
+each of four synthetic sequences with different amounts of left padding.
+All 60 top tokens agreed with full recomputation. The largest relative L2
+logit discrepancy in FP32 was below 0.0000022. See each run's
+`cache_test.json` for the weights digest and per-step errors.
