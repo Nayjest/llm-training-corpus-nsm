@@ -80,14 +80,42 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) == 3:              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3):
+        if network(version) not in (1, 2, "2.1", 3, 4):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
+        if version == 4:
+            _install_delta(model)
     return prepare(model, cfg["model"])
+
+
+@torch.no_grad()
+def _install_delta(model: ValueGatedForCausalLM) -> None:
+    """Trade GEGLU channels for the middle layer's erase, write and decay projections.
+
+    Build the complete vg3.1 first to retain the measured seeded initialization.
+    Removing r GEGLU channels frees 3 × r × d weights for d → 3r/4 → 3d.
+    """
+    cfg = model.config
+    index = cfg.num_hidden_layers // 2
+    layer = model.model.layers[index]
+    b = layer.block
+    removed = min(64, (b.down.in_features // 16) * 8)
+    if not removed:
+        raise ValueError("The middle FFN needs at least 16 channels for vg4")
+    f = b.down.in_features - removed
+    gate, up = b.gate_up.weight.chunk(2)
+    b.gate_up.weight = torch.nn.Parameter(torch.cat((gate[:f], up[:f])))
+    b.gate_up.out_features = 2 * f
+    b.down.weight = torch.nn.Parameter(b.down.weight[:, :f].contiguous())
+    b.down.in_features = f
+    cfg.ffn_widths[index] = f
+    cfg.intermediate_size = max(cfg.ffn_widths)
+    cfg.delta_rank = 3 * removed // 4
+    layer.edit = layer.edit_projection(cfg).to(b.out.weight)
 
 
 def prepare(model: Decoder, m: dict, *, from_export: bool = False) -> Decoder:

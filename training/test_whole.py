@@ -29,8 +29,8 @@ def whole() -> str:
 
 
 class Default(unittest.TestCase):
-    def test_vg31_is_the_decoder_this_code_trains(self):
-        self.assertEqual(common.DECODERS["value_gated"], ("vg", "3.1"))
+    def test_current_decoder_and_whole_word_predecessor(self):
+        self.assertEqual(common.DECODERS["value_gated"], ("vg", 4))
         self.assertEqual(common.network("3.1"), 3)
         for version in (1, 2, "2.1", 3):
             self.assertEqual(common.network(version), version)
@@ -40,7 +40,7 @@ class Default(unittest.TestCase):
         self.assertEqual(sorted(order, key=common.version_key), order)
 
     def test_whole_words_are_on_from_vg31_and_off_before(self):
-        self.assertTrue(common.whole_words(config()))                  # the code's version, vg3.1
+        self.assertTrue(common.whole_words(config()))                  # the current version
         self.assertTrue(common.whole_words(config(version="3.1")))
         for version in (1, 2, "2.1", 3):
             with self.subTest(version=version):

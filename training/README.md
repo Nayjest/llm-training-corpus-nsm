@@ -77,7 +77,7 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Value + Gated Attention
 
-New runs from 4XS through L use **Value + Gated Attention v3**, locally and
+New runs from 4XS through L use **[Value + Gated Attention v4](#vg4)**, locally and
 in the cloud. Existing `qwen3-*.toml` file names and run names identify
 recipes. The effective architecture and layout are in the run's
 `config.model.arch` and `config.model.backend` in `run.json`.
@@ -174,17 +174,50 @@ new one splits none:
   Polish), so about as many more steps for the same epochs. The 0.35.0 L run took 1.7% more
   steps. Its time against the release's, 3,991 against 3,833 seconds on two RTX 3090
   machines, is within what the hosts differ by.
-- **To turn it off:** say `whole = false` under `[data]`. The run is still vg3.1, and its
+- **To turn it off:** say `whole = false` under `[data]`. The decoder version stays the same and its
   `run.json` names the tokenizer it read. `--legacy-vg3` (`legacy_vg3: true` on a
   [cloud row](cloud/README.md)) trains vg3 itself, with its tokenizer and its `-vg3` id.
   `whole = true` gives an older decoder the whole words.
 - **Old runs keep theirs.** A run reads the tokenizer its `run.json` names, in
   `training.bench`, `training.chat_phase` and `training.extend`. `--legacy-vg3 --resume`
-  goes on with an unfinished vg3 run; plain `--resume` starts a vg3.1 run beside it, under
+  goes on with an unfinished vg3 run. Plain `--resume` starts a vg4 run beside it, under
   its own id. A tokenizer pinned by `[books] tokenizer_version` stays the one it names,
   whole only with `whole = true`.
 - **A changed list** makes another tokenizer under the same name: give it a name of its
   own first.
+
+### vg4
+
+**vg4 uses one recurrent layer in the middle of the Value + Gated decoder.**
+The [S/M/L comparison on 0.36.0](../experiments/confirm_sat/README.md#four-decoder-candidates-on-0360)
+selected this change by mean chat passes. The matched text training test measured
+10.5% fewer targets per second on average. Smaller sizes inherit the same design
+without a separate benchmark.
+
+In zero-based layer `num_hidden_layers // 2` the [Gated DeltaNet-2
+rule](https://arxiv.org/abs/2605.22791) replaces softmax attention. For each
+token, each head decays its memory, erases part of the old value at the
+current key and writes part of the new one. Separate gates control those
+two amounts. The query then reads the updated memory. This adaptation
+keeps rotary positions, first-layer Value mixing and the output gate.
+
+The [decoder](value_gated.py) normalizes queries and keys to unit length
+in the recurrent layer. It uses a triangular solve in FP32 for 64-token
+chunks and a single update for one-token decoding. That layer caches
+a fixed-size matrix per head. The other layers keep their usual KV caches.
+
+[Initialization](model.py) starts from vg3.1. At S, M and L, removing 64 GEGLU
+channels from the middle layer frees exactly the weights for a rank-48
+projection to the three gates. Its FFN widths are 600, 784 and 1,200 respectively.
+For narrower FFNs the builder removes at most half the channels, in multiples
+of eight, and uses three quarters of that number for the rank.
+`decoder_shape` records `delta_layer` and `delta_rank`. Old exports omit
+`delta_rank` and use full attention throughout. The tokenizer, optimizer,
+fused GEGLU and late chat averaging follow vg3.1.
+
+Use `--legacy-vg3.1` for the previous network. A previously exported model
+loads according to its own config. For vg4, load with the updated reader or
+the code included in the export.
 
 ### Feed-forward activation
 
@@ -207,7 +240,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3` and `vg3.1`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1` and `vg4`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -233,7 +266,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` introduced the fused kernel retained in `vg3` and `vg3.1`. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1` and `vg4`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -256,6 +289,8 @@ compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg3.1` keeps the vg3 network with the whole-word tokenizer and its
+  `-vg3.1` name. Pass it with `--resume` for unfinished vg3.1 runs.
 - `--legacy-vg3` keeps vg3's tokenizer, which splits some decisive words, and its `-vg3`
   name ([vg3.1](#vg31-decisive-words-kept-whole)). Use it with `--resume` for those runs.
 - `--legacy-vg2.1` keeps the vg2.1 shape, GEGLU backend selection, original
@@ -331,7 +366,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 
 Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
 before have ids such as the ones above; the same recipe now runs as
-`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg3.1_d<version>_s0`. A run id is never
+`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg4_d<version>_s0`. A run id is never
 renamed. An old config name or path still works everywhere a config is
 named, and `--resume` goes on with a run begun under the old name, which
 keeps it ([configs/README.md](configs/README.md#old-names)).
@@ -339,7 +374,7 @@ keeps it ([configs/README.md](configs/README.md#old-names)).
 ### Decoder versions
 
 Each decoder has a version in `DECODERS` of [`common.py`](common.py):
-`qwen3` v1 and `value_gated` v3.1. A minor revision identifies a change
+`qwen3` v1 and `value_gated` v4. A minor revision identifies a change
 to training arithmetic with the same inference function, or, as vg3.1, a change of the
 tokenizer the same network reads by default (`common.NETWORKS`). Dotted versions
 are strings such as `"2.1"` in TOML and JSON. Earlier whole versions remain
@@ -356,6 +391,7 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v2.1 | `vg` | `-vg2.1` | [Fused GEGLU](#fused-geglu-in-vg21) |
 | `value_gated` v3 | `vg` | `-vg3` | [Wider decoder and late averaging](#wider-decoder-and-late-averaging-in-vg3) |
 | `value_gated` v3.1 | `vg` | `-vg3.1` | [Decisive words kept whole](#vg31-decisive-words-kept-whole) |
+| `value_gated` v4 | `vg` | `-vg4` | [vg4](#vg4) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -364,8 +400,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg3.1`
-  and compatibility `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg4`
+  and compatibility `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
