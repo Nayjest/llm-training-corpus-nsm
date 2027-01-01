@@ -5,6 +5,58 @@
 S, M and L. This improved the overall benchmark on one seed with
 mixed results by language. New runs use [`vg6.1`](#vg61-text-training) at all sizes.
 
+## vg6.1 quality on 0.37.0
+
+**Keep vg6.1 at every size.** None of the three changes improved the
+mean number of correct answers across S, M and L. The fastest variant
+lost 69 correct answers across 8,454 comparisons. This study leaves
+the architecture version and training defaults unchanged.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct | Change in mean | Text targets/s change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vg6.1 | 1,072 | 1,172 | 1,299 | 1,181.0 | 0 | 0% |
+| Three DeltaNet-2 updates | 1,073 | 1,205 | 1,251 | 1,176.3 | −4.7 | −5.83% |
+| No RoPE in DeltaNet-2 | 1,073 | 1,119 | 1,282 | 1,158.0 | −23.0 | +2.14% |
+| Extra filter before GEGLU | 1,085 | 1,133 | 1,296 | 1,171.3 | −9.7 | −2.15% |
+
+- **Three recurrent layers at quarters of the depth** replaced two at
+  thirds. The change gained 33 answers on M and one on S but lost 48
+  on L. Across sizes, 1,122 wrong answers became correct and 1,136
+  correct answers became wrong. Counting gained 13, while English
+  across all skills lost 57.
+- **Removing recurrent RoPE** preserved QK normalization, gain and RoPE
+  in ordinary attention. It sped up every size, with a loss of 53
+  answers on M and 17 on L. S gained one.
+- **A second four-tap causal filter** mixed the normalized FFN inputs
+  in every block. It gained 13 answers on S and lost 39 on M and 3
+  on L. Narrowing the widest FFNs kept the parameter count within
+  0.052% of the control. The other arms matched its count exactly.
+
+**Comparison.** Twelve full C-e10 runs used seed 0, release 0.37.0 at
+`b189ed76`, the same 8,192-token vocabulary, schedule, optimizer and
+chat EMA. All twelve input digests matched, including masks and chat
+targets. Each run saw 36,342 text steps (519,320,178 targets) and
+1,817 chat steps (6,272,729 targets). A Windows preparation check
+gave a different step count and supplied no training data. All scored
+runs used Linux and the production fused kernels on RTX 3090.
+These kernels require the deterministic switch to be off. This single
+seed measures the observed ranking, with no estimate of variation across
+seeds. The newer 0.38.0 release was outside this comparison.
+
+**Checks.** Regrading all 33,816 saved replies on chat benchmark 7.0.0
+reproduced the table. Mean ranked transfer stayed between 49.93% and
+50.22% and mean exact transfer was below 1% in every arm. Cached
+and full-prefix decoding agreed on all 144 next-token choices on GPU
+and again on CPU. Maximum relative logit error was below 0.00000167.
+
+**Speed.** On one RTX 3090, each size used the same dense 32 × 512
+batch. After 24 warm-up steps per arm, four rounds rotated the order
+and timed 24 steps each, including backward, clipping and AdamW.
+The table averages the three within-size changes in median throughput.
+It excludes compilation, packing, chat training and inference.
+[Raw timings, answers, transfer results and reproduction](https://github.com/Nayjest/llm-training-corpus-nsm/tree/c26f5f2b9b98354ed54ccfd071d101464e40fe72/experiments/vg7lab)
+include the [per-size comparison](https://github.com/Nayjest/llm-training-corpus-nsm/blob/c26f5f2b9b98354ed54ccfd071d101464e40fe72/experiments/vg7lab/comparison.json).
+
 ## vg6.1 text training
 
 **Adopt the fused [DeltaNet-2 training pass](../../training/README.md#vg61).**
