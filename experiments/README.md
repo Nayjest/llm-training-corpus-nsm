@@ -965,11 +965,19 @@ are optimiser steps at batch 256.
   percentage points on one seed. Ranked transfer stayed near chance.
   Mean training throughput rose 1.4% vs vg4 and fell 5.9% vs vg4.1.
 
-- **F62. Fuse RMSNorm and local mixing in text training.**
+- **F63. Fuse RMSNorm and local mixing in text training.**
   [vg5.1](confirm_sat/README.md#vg51-text-training) keeps the vg5 network.
   On one RTX 3090, warmed training throughput rose 4.91%, 4.15% and
   4.24% on S, M and L. Generation is unchanged. The kernel comparison
   measures training speed only.
+
+- **F64. Two DeltaNet-2 updates improved mean chat at a speed cost.**
+  [vg6](confirm_sat/README.md#two-recurrent-layers-on-0360) gained 6, 1
+  and 43 correct replies on S, M and L over new vg5 controls (0.36.0,
+  one seed). Average accuracy rose 0.59 percentage points. The compiled
+  text step processed 10.62% fewer targets/s than vg5.1. Selective
+  Canon-A, parallel attention and FFN, and repeating a block at
+  generation time each reduced average accuracy.
 
 ## Rules for every experiment
 
@@ -1120,7 +1128,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    speeds up its text loss (F60). [vg5](confirm_sat/README.md#canon-a-with-deltanet-2)
    keeps this kernel and adds local mixing (F61).
    [vg5.1](confirm_sat/README.md#vg51-text-training) fuses its RMSNorm and
-   local mixing in training (F62). Hold the decoder revision fixed for
+   local mixing in training (F63).
+   [vg6](confirm_sat/README.md#two-recurrent-layers-on-0360) adds a second
+   recurrent update (F64). Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.

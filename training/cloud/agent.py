@@ -190,6 +190,8 @@ def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
         command.append("--legacy-vg2")
     if run.get("legacy_vg21"):
         command.append("--legacy-vg2.1")
+    if run.get("legacy_vg51"):
+        command.append("--legacy-vg5.1")
     if run.get("legacy_vg5"):
         command.append("--legacy-vg5")
     if run.get("legacy_vg41"):

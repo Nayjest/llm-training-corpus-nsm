@@ -79,8 +79,11 @@ class ValueGatedTests(unittest.TestCase):
                        past_key_values=cache, use_cache=True)
             cache = part.past_key_values
             self.assertEqual(cache.get_seq_length(), j)
-            state = cache.layers[len(net.model.layers) // 2].recurrent_states[0]
-            self.assertEqual(state.shape, (2, net.config.num_attention_heads, 64, 64))
+            states = [cache.layers[k].recurrent_states[0] for k in net.config.delta_slots]
+            self.assertEqual(len(states), 2)
+            self.assertNotEqual(states[0].data_ptr(), states[1].data_ptr())
+            for state in states:
+                self.assertEqual(state.shape, (2, net.config.num_attention_heads, 64, 64))
             torch.testing.assert_close(part.logits, ref[:, i:j], atol=1e-5, rtol=1e-4)
         args = dict(attention_mask=mask, max_new_tokens=4, do_sample=False, num_beams=3)
         expected = net.generate(ids, use_cache=False, **args)
@@ -135,7 +138,7 @@ class ValueGatedTests(unittest.TestCase):
 
         compiled = torch.compile(net, backend=capture, fullgraph=True, dynamic=False)
         out = compiled(IDS, use_cache=False).last_hidden_state
-        n_sdpa = len(net.layers) - 1
+        n_sdpa = len(net.layers) - len(net.config.delta_slots)
         self.assertEqual(attention, [(True, True)] * n_sdpa)
         triangle = torch.ones(2, 1, 5, 5, dtype=torch.bool).tril()
         target = ref(IDS, attention_mask=triangle, use_cache=False).last_hidden_state
@@ -161,7 +164,7 @@ class ValueGatedTests(unittest.TestCase):
 
     @torch.no_grad()
     def test_budget_and_shapes(self):
-        for size in ("4xs", "3xs", "2xs", "xs", "s", "m", "l-c-e10"):
+        for size in ("4xs", "3xs", "2xs", "xs", "s", "m", "l-c-e10", "2xl-c-e10"):
             with self.subTest(size=size):
                 cfg = recipe(size)
                 m = cfg["model"]
@@ -174,6 +177,10 @@ class ValueGatedTests(unittest.TestCase):
                 self.assertIs(net.lm_head.weight, net.model.embed_tokens.weight)
                 self.assertEqual(net.config.final_ffn_width % 8, 0)
                 self.assertIsNone(net.model.layers[0].mix)
+                depth = len(net.model.layers)
+                slots = (1,) if depth == 2 else (depth // 3, 2 * depth // 3)
+                self.assertEqual(net.config.delta_slots, slots)
+                self.assertEqual(tuple(i for i, b in enumerate(net.model.layers) if b.edit is not None), slots)
                 self.assertTrue(all(b.mix.item() == .5 for b in net.model.layers[1:]))
                 self.assertTrue(all(torch.count_nonzero(b.gate) == 0 for b in net.model.layers))
                 native = d * (vocab + 1) + n * (4 * d * d + 3 * d * f + 2 * d + 2 * m["head_dim"])
@@ -187,7 +194,7 @@ class ValueGatedTests(unittest.TestCase):
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
 
-    def test_vg5_stays_within_vg4_budgets(self):
+    def test_vg6_matches_vg5_budgets(self):
         for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
                                          ("l", 576, 9, 36_309_896)):
             cfg = recipe(size + "-c-e10")
@@ -200,7 +207,13 @@ class ValueGatedTests(unittest.TestCase):
             self.assertTrue(all(b.taps is None for b in legacy.model.layers))
             self.assertTrue(all(torch.count_nonzero(b.taps) == 0 for b in net.model.layers))
             count -= (24 * ((depth + 5) // 6) - 4 * depth) * width
-            self.assertEqual([i for i, b in enumerate(net.model.layers) if b.edit is not None], [depth // 2])
+            prior = build(dict(cfg, model=dict(cfg["model"], arch_version="5.1")), 8192, 0, 0)
+            self.assertEqual(sizes(prior)["total"], count)
+            self.assertEqual([i for i, b in enumerate(prior.model.layers) if b.edit is not None], [depth // 2])
+            self.assertEqual([i for i, b in enumerate(net.model.layers) if b.edit is not None],
+                             [depth // 3, 2 * depth // 3])
+            self.assertEqual(net.config.delta_rank, 48)
+            del prior
             self.assertEqual((net.config.hidden_size, len(net.model.layers), sizes(net)["total"]),
                              (width, depth, count))
             del net

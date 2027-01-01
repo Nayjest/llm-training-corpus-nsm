@@ -41,6 +41,7 @@ class ValueGatedConfig(PreTrainedConfig):
     ffn_widths: list[int] | None = None
     # vg4 uses a Gated Delta Rule-2 update in the middle attention layer.
     delta_rank: int = 0
+    dual_delta: bool = False
     canon: bool = False
     tie_word_embeddings: bool = True
     use_cache: bool = True
@@ -49,10 +50,19 @@ class ValueGatedConfig(PreTrainedConfig):
     pad_token_id: int = 0
 
     @property
+    def delta_slots(self):
+        """Keep layer zero for the shared values, even in a two-block decoder."""
+        n = self.num_hidden_layers
+        if self.dual_delta and n >= 3:
+            return (n // 3, 2 * n // 3)
+        return (n // 2,)
+
+    @property
     def layer_types(self):
         types = ["hybrid" if self.canon else "full_attention"] * self.num_hidden_layers
         if self.delta_rank:
-            types[self.num_hidden_layers // 2] = "linear_attention"
+            for i in self.delta_slots:
+                types[i] = "linear_attention"
         return types
 
     @property
@@ -191,7 +201,7 @@ class ValueGatedLayer(nn.Module):
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
         self.taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.canon else None
-        self.edit = self.edit_projection(cfg) if cfg.delta_rank and index == cfg.num_hidden_layers // 2 else None
+        self.edit = self.edit_projection(cfg) if cfg.delta_rank and index in cfg.delta_slots else None
 
     @staticmethod
     def edit_projection(cfg):

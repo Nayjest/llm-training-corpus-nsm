@@ -3,7 +3,83 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg5.1`](#vg51-text-training) at all sizes.
+mixed results by language. New runs use [`vg6`](#two-recurrent-layers-on-0360) at all sizes.
+
+## Two recurrent layers on 0.36.0
+
+**Adopt [vg6](../../training/README.md#vg6) for the highest mean chat
+score.** Two DeltaNet-2 updates with Canon-A throughout the model added
+50 correct answers across 8,454 questions. Accuracy rose from 40.18%
+to 40.77% (+0.59 percentage points). L contributed 43 of the 50. The
+tradeoff is slower training. The quality rule takes the best mean over
+S, M and L and uses that decoder at every size.
+
+| Decoder or generation policy | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct | Mean change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg5 control | 1,049 | 1,152 | 1,196 | 1,132.3 | 0 |
+| First and recurrent filters only | 1,057 | 1,126 | 1,185 | 1,122.7 | −9.7 |
+| **Two DeltaNet-2 layers** | **1,055** | **1,153** | **1,239** | **1,149.0** | **+16.7** |
+| Parallel attention and FFN | 1,029 | 1,106 | 1,197 | 1,110.7 | −21.7 |
+| Always repeat one block | 1,040 | 1,135 | 1,187 | 1,120.7 | −11.7 |
+| Repeat for low confidence | 1,039 | 1,140 | 1,184 | 1,121.0 | −11.3 |
+
+**Comparison.** Twelve full runs used C-e10 on seed 0 at `59c5da97`
+with the new role-binding exercises in #602. Older scores on the same
+dataset version predate these exercises. We trained new controls and
+verified matching digests of the input IDs, loss masks and chat targets
+across all runs. Each used the same 8,192-token vocabulary, 35,429 text
+steps (506,189,229 targets), 1,771 chat steps (6,170,523 targets), late
+averaging and benchmark 7.0.0. Both the control and the winner have
+8,910,533 / 17,288,326 / 36,302,984 parameters. No 2XL training was
+part of this study. [Raw answers, training records and reproduction](https://github.com/Nayjest/llm-training-corpus-nsm/tree/8dc1251a373ea727400aceabe9aa9c8c91ed803b/experiments/vg6lab#selection).
+
+**Quality limits.** vg6 gained 1,165 replies and lost 1,115. Counting
+gained 14, belief and logic each gained 2. Data reading lost 16 and
+games lost 12. Spanish gained 17, Polish 16, German 12 and English 10.
+Ukrainian broke even and French lost 5. Ranked transfer remained close to
+chance (50.20% to 50.04%). A single seed gives no estimate of variation
+across seeds. Every quality run used vg5 training arithmetic. Production
+vg6 retains the [vg5.1 kernel](#vg51-text-training) on supported shapes.
+Its rounding can change the learned weights. The exact combined training
+path has no separate chat score.
+
+**Rejected changes.** Retaining local filters only at the input and
+recurrent layer gained 4.12% in text throughput. Feeding attention and
+FFN the same residual input gained 2.48%. Both lost chat accuracy. Using
+the control weights, we repeated the first ordinary block after DeltaNet
+with a separate cache and a quarter-strength residual. Fixed generation
+time rose 13.45% on average (32 prompts, 96 tokens in and 48 out).
+An offline policy selected the repeated reply in 2,805 cases with first
+token confidence below 0.60. Both policies lost accuracy on all sizes.
+
+**Cache checks.** All 180 cached next-token choices agreed with full
+prefix evaluation on GPU. With TF32 allowed, nine of 15 probes crossed
+the original 0.001 relative L2 threshold for logits. The maximum was
+0.001264 rounded up. Rechecking the same checkpoints in CPU FP32 gave
+a maximum below 0.00000219 and agreement on all 180 choices. On the
+three winning checkpoints the production decoder reproduced the study's
+initialization, logits and gradient norms exactly on CPU, including
+after reloading.
+
+**Integrated training speed.** On a single 350 W RTX 3090 we timed
+all six orders of the three versions. Each path used 24 warmup steps
+and six 24-step windows with the same synthetic 32 × 512 batch and
+nonzero Canon-A taps. Medians include loss, backward, clipping and AdamW
+at zero LR. The average of the three throughput changes was −10.62%
+vs vg5.1 and −6.68% vs vg5. At fixed text volume, the measured time
+per step rose 11.93% on average vs vg5.1. This excludes setup, chat
+and evaluation.
+
+| Size | vg5 targets/s | vg5.1 targets/s | vg6 targets/s | vg6 vs vg5.1 |
+| --- | ---: | ---: | ---: | ---: |
+| S | 412,158 | 430,135 | 375,753 | −12.64% |
+| M | 251,436 | 262,585 | 234,331 | −10.76% |
+| L | 142,049 | 148,375 | 135,805 | −8.47% |
+
+The twelve training runs, generation checks and all timing jobs cost
+about $2.59 on Vast.ai. The dataset changed to 0.37.0 during the study.
+The new training pipeline passed compatibility checks. The quality
+measurements above apply to 0.36.0 only.
 
 ## vg5.1 text training
 
