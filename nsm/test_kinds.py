@@ -24,6 +24,8 @@ class Kinds(unittest.TestCase):
     def test_each_type_once(self):
         self.assertEqual(len(set(kinds.RECORDS)), len(kinds.RECORDS))
         self.assertLessEqual(set(kinds.ONE_PASS), set(kinds.RECORDS))
+        self.assertFalse(set(kinds.GROUPED) & set(kinds.RECORDS))
+        self.assertLessEqual(set(kinds.GROUPED), release.NOT_STORIES)
 
     def test_every_type_has_a_check(self):
         self.assertEqual(set(validate.CHECKS), set(kinds.RECORDS))

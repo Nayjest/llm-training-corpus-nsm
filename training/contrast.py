@@ -269,7 +269,7 @@ class Padding:
                     self.pending[i] = item
             self.drawn = last["drawn"]
 
-    def fill(self, seqs, masks, eligible, eos, phase, save=None):
+    def fill(self, seqs, masks, eligible, eos, phase, save=None, *, trace=None):
         index = len(self.history)
         if index >= len(self.stops):
             raise ValueError("unexpected contrast window")
@@ -305,6 +305,8 @@ class Padding:
             if batch.surface and batch.surface.reading:
                 cell["reading_"+batch.surface.reading] += 1
             for (row, start), r, c in zip(slots, recs, batch.cases, strict=True):
+                if trace is not None:
+                    trace.live(row, "contrast", r)
                 end = start+r.size
                 seqs[row, start:end-1] = torch.as_tensor(r.ids, dtype=seqs.dtype)
                 seqs[row, end-1] = eos
@@ -352,7 +354,7 @@ class Padding:
                     planned_batches=self.total, delivered_batches=totals["families"], shortfalls=shortfalls)
 
 
-def insert(seqs, masks, free, tok, eos, seed, languages, recipe, stats, save=None):
+def insert(seqs, masks, free, tok, eos, seed, languages, recipe, stats, save=None, *, trace=None):
     if tok.token_to_id(common.ROLE_TOKENS["user"]) is None:
         raise ValueError("contrast training needs a chat tokenizer")
     context = seqs.shape[1]
@@ -382,6 +384,8 @@ def insert(seqs, masks, free, tok, eos, seed, languages, recipe, stats, save=Non
             else:
                 n, row, groups = open_rows.pop(pos)
             start = context-n
+            if trace is not None:
+                trace.live(row, "contrast", rec)
             seqs[row, start:start+len(rec.ids)] = torch.tensor(rec.ids, dtype=seqs.dtype)
             seqs[row, start+len(rec.ids)] = eos
             for a, b, _ in rec.answers:

@@ -152,6 +152,19 @@
     < Sad.
     > And why?
     < Because Ema did not find the box.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Henry had a cup and a flower.
+    1. Henry left the cup at home.
+    2. Henry left the flower there.
+    3. Henry went out.
+    4. Alice took the cup.
+    5. Charles took the flower.
+    > Does Alice have the flower?
+    < No.
 - type: broken_glass
   split: train
   layer: 3
@@ -276,6 +289,14 @@
     Wai had one doll. Derrick had one doll.
     > Who has more dolls, Wai or Derrick?
     < They have the same number.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Sophia crosses the finish line before Paul.
+    > Who finishes earlier?
+    < Sophia.
 - type: conversation
   split: train
   layer: 2
@@ -366,6 +387,16 @@
     < Тоні.
     > Скажи, як почувається Тоні.
     < Розчарована.
+- type: dialogue
+  split: train
+  layer: 0
+  tags: [dialogue:continue, group:dialogue:continue:187297a168aa2ff9e04e5830, split:train]
+  text: |-
+    Read these in a circle: cat, rabbit, rain, spoon, apricot, road, table.
+    > I need the next three.
+    < Cat, rabbit, rain.
+    > next two
+    < Spoon, apricot.
 - type: did_not_hear
   split: train
   layer: 1

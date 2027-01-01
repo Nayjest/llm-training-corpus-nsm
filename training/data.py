@@ -348,12 +348,15 @@ def answered(rec: Record) -> Record:
     return rec
 
 
-def types(lang: str, version: str | None = None, *, levels: dict | None = None) -> dict[str, str]:
+def types(lang: str, version: str | None = None, *, levels: dict | None = None,
+          train_counts: Counter | None = None) -> dict[str, str]:
     """The type of each record, by its text, from records.yaml. Line breaks
     around a text are left out: in datasets 0.1.0, 342 Ukrainian `defrule`
     records end with one, so the .txt file splits it off to the next record."""
     from nsm.core import yamlio
     rows = yamlio.loads(dataset_file(lang, "records.yaml", version))
+    if train_counts is not None:
+        train_counts.update(row["type"] for row in rows if row["split"] == "train")
     if levels is not None:
         levels.update((row["text"].strip(NL), float(row["layer"])) for row in rows if row["split"] == "train")
     return {row["text"].strip(NL): row["type"] for row in rows}
@@ -449,7 +452,7 @@ def rows_of(recs: list[Record], context: int, seed: int, epoch,
 
 def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
            tok: Tokenizer | None = None, layouts: dict[str, float] | None = None,
-           answer_only: bool = False, *, level_prefix: float = 0):
+           answer_only: bool = False, *, level_prefix: float = 0, trace=None):
     """One epoch's sequences: (n, context) token ids, -1 where padded; and
     the share of positions that hold tokens. With `layouts`, each record
     is read in the layout `layout_of` draws for it (a record too long in
@@ -471,6 +474,8 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
             return seqs, fill, torch.zeros((1, context), dtype=torch.int32)
         return seqs, fill
     row_of, n_rows = _assign_rows(sizes, order, context)
+    if trace is not None:
+        trace.packed(recs, chosen, sizes, order, row_of.copy(), answer_only)
     total = int(sizes[order].sum())
     # every record's tokens followed by <|endoftext|>, in file order
     offsets = np.concatenate([[0], np.cumsum(sizes)])
@@ -505,6 +510,17 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
             if hi > lo:
                 mask[dest[lo:hi]] = 1
     return seqs, fill, torch.from_numpy(mask.reshape(n_rows, context))
+
+
+def training_sources(recs: list[Record], live_dialogue: bool) -> list[Record]:
+    """Keep one source per family for main, prefix and chat replay.
+
+    Standard runs draw contrast in padding. Controlled runs either draw
+    their own mix or disable it altogether. Only the dedicated dialogue
+    experiment supplies its own multi-turn records. Evaluation and
+    standalone consumers keep the published samples.
+    """
+    return [r for r in recs if r.type != "contrast" and not (live_dialogue and r.type == "dialogue")]
 
 
 def fitting(recs: list[Record], context: int) -> list[Record]:
@@ -816,9 +832,9 @@ class BookSchedule:
     def count(self, epoch: int) -> int:
         return self.rows[epoch] - len(self.replaced[epoch]) + len(self.chunks[epoch])
 
-    def packed(self, recs, context, eos, seed, epoch, tok, layouts):
+    def packed(self, recs, context, eos, seed, epoch, tok, layouts, *, trace=None):
         seqs, fill = packed(recs, context, eos, seed, epoch, tok, layouts,
-                            level_prefix=self.prefix if epoch == 0 else 0)
+                            level_prefix=self.prefix if epoch == 0 else 0, trace=trace)
         if not self.chunks[epoch]:
             return seqs, fill
         out = np.full((self.count(epoch), context), -1, dtype=np.int32)
@@ -830,6 +846,10 @@ class BookSchedule:
             out[nsm] = seqs.numpy()[keep]
         else:
             out[nsm] = seqs.numpy()
+        if trace is not None:
+            positions = np.full(len(seqs), -1, dtype=np.int64)
+            positions[keep if self.fixed else slice(None)] = np.flatnonzero(nsm)
+            trace.remap(positions)
         for i, c in zip(self.places[epoch], self.chunks[epoch], strict=True):
             out[i, 0] = out[i, c.size] = eos
             out[i, 1:c.size] = c.ids

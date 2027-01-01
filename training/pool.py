@@ -38,7 +38,7 @@ from nsm.core.realize import Language
 from training import common, data
 
 POOLS = common.REPO / "training" / "pools"
-FIXED = frozenset({*release.ONE_PASS, *release.UK_EXTRA})   # the same texts with any seed
+FIXED = frozenset({*release.ONE_PASS, *release.UK_EXTRA, *release.GROUPED})
 NL = "\n"
 
 

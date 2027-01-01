@@ -109,7 +109,7 @@ def chunks(items, length=2048):
         yield part
 
 
-def insert(seqs, masks, free, tok, eos, seed, languages, recipe, save=None):
+def insert(seqs, masks, free, tok, eos, seed, languages, recipe, save=None, *, trace=None):
     """A ledger ties the shuffled records to shifted loss positions in actual batches."""
     cells = defaultdict(Cell)
     ledger = {}
@@ -139,6 +139,8 @@ def insert(seqs, masks, free, tok, eos, seed, languages, recipe, save=None):
             if rows[row, start:start+rec.size-1].tolist() != list(rec.ids) or rows[row, start+rec.size-1] != eos:
                 raise ValueError("dialogue packing order changed")
             spans = tuple((start+a-1, start+b-1) for a, b, _ in rec.answers)
+            if trace is not None:
+                trace.live(selected[row], "dialogue", rec)
             ledger.setdefault(selected[row], []).append((cells[key], spans, focus))
             start += rec.size
     return cells, ledger
@@ -172,14 +174,18 @@ def report(cells, ledger, stats):
     stats["focal_targets"] = sum(cell.focal for cell in cells.values())
 
 
-def replay(recs, tok, eos, context, seed, wanted):
+def replay(recs, tok, eos, context, seed, wanted, *, trace=None):
     """Bound intermediate packing memory for the long chat phase."""
     seqs = torch.empty((wanted, context), dtype=torch.int32)
     masks = torch.empty_like(seqs)
     at = 0
     for j, part in enumerate(chunks(random.Random(f"chat-sample:{seed}").sample(recs, len(recs)), 4096)):
-        rows, _, mask = data.packed(part, context, eos, seed, j, tok, {"chat": 1.0}, answer_only=True)
+        block = type(trace)() if trace is not None else None
+        rows, _, mask = data.packed(part, context, eos, seed, j, tok, {"chat": 1.0}, answer_only=True,
+                                    trace=block)
         n = min(len(rows), wanted-at)
+        if trace is not None:
+            trace.extend(block, at)
         seqs[at:at+n], masks[at:at+n] = rows[:n], mask[:n]
         at += n
         if at == wanted:
