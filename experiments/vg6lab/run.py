@@ -51,7 +51,7 @@ def candidate(cfg, vocab, eos, seed, arm):
 @torch.no_grad()
 def generation_check(net, eos, seed=7):
     net.eval()
-    ids = torch.randint(1, net.config.vocab_size, (4, 83), generator=torch.Generator().manual_seed(seed)).cuda()
+    ids = torch.randint(1, net.config.vocab_size, (4, 83), generator=torch.Generator().manual_seed(seed)).to(next(net.parameters()).device)
     mask = torch.ones_like(ids)
     for i, length in enumerate((0, 3, 10, 23)):
         ids[i, :length] = eos

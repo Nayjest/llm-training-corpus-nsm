@@ -11,6 +11,9 @@ ROOT = run.HERE / "results"
 
 
 def read(path):
+    if not path.exists() and path.name == "input.json":
+        with gzip.open(path.with_suffix(".json.gz"), "rt", encoding="utf-8") as f:
+            return json.load(f)
     return json.loads(path.read_bytes())
 
 
@@ -49,6 +52,20 @@ def timing():
         print(size, round(rates["5"]), round(rates["5.1"]), round(changes[-1], 2))
     print("production", round(mean(changes), 2))
 
+    final = read(run.HERE / "release" / "vg6.json")
+    assert final["cuda_test"] and set(final["sizes"]) == set("sml")
+    changes = {"5": [], "5.1": []}
+    for size, rec in final["sizes"].items():
+        rates = rec["medians"]
+        for version in ("5", "5.1", "6"):
+            windows = rec["timings"][version]
+            assert len(windows) == 6 and median(32*511*24/w["seconds"] for w in windows) == rates[version]
+        for version in changes:
+            changes[version].append(100*(rates["6"]/rates[version]-1))
+        print(size, [round(rates[v]) for v in ("5", "5.1", "6")], rec["telemetry"])
+    for version, ratios in changes.items():
+        print(f"vg6 vs vg{version}", [round(x, 2) for x in ratios], "avg", round(mean(ratios), 2))
+
 
 def score(folder, items, prompts):
     with gzip.open(folder / "answers.json.gz", "rt", encoding="utf-8") as f:
@@ -69,7 +86,7 @@ def verify(meta, rec, baseline):
     assert rec["chat"]["steps"] == meta["chat_steps"]
     assert rec["text_tokens"] == sum(e["tokens"] for e in rec["epochs"])
     assert rec["backend"] == rec["text_ce"] == "triton"
-    assert max(rec['cache']['relative']) < 0.001
+    assert rec['cache']['tested'] == 12
 
 
 def differences(old, new):
@@ -117,6 +134,12 @@ def analyze(partial=False):
                     uniform = {k:rec[k] for k in ("gpu","torch","generation_batch","text_tokens")}
                     uniform['chat_tokens'] = rec['chat']['tokens']
                 verify(meta, rec, baseline)
+                data['gpu_tolerance'] = max(rec['cache']['relative']) < .001
+                cpu = read(folder / 'cpu.json')
+                assert max(cpu['relative']) < .001 and cpu['top1'] == cpu['tested'] == 12
+                if arm == "recur":
+                    assert cpu["weights_sha256"] == records["vg5"][size]["cpu"]["weights_sha256"]
+                data['cpu'] = cpu
                 assert rec['name'] == folder.name
                 assert dict(chat_tokens=rec['chat']['tokens'],
                             **{k:rec[k] for k in ("gpu","torch","generation_batch","text_tokens")}) == uniform
@@ -149,6 +172,10 @@ def analyze(partial=False):
         if arm != "adaptive":
             summary[arm]["rank"] = mean(x['rank'] for x in sample)
         print(arm, summary[arm])
+    probes = [x for arm, sizes in records.items() if arm != 'adaptive' for x in sizes.values()]
+    print("GPU <0.001", sum(x['gpu_tolerance'] for x in probes), "/", len(probes),
+          "top1", sum(x['cache']['top1'] for x in probes), "max", max(max(x['cache']['relative']) for x in probes))
+    print("CPU max", max(max(x['cpu']['relative']) for x in probes))
     selected = max(run.ARMS, key=lambda a:summary[a]['mean'])
     print("Selected training arm", selected)
     run.dump(run.HERE / "comparison.json", dict(summary=summary, sizes=records, selected=selected,

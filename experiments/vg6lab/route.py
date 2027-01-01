@@ -6,7 +6,7 @@ import sys
 
 import torch
 
-from experiments.vg6lab import run
+from experiments.vg6lab import analyze, run
 from training import tokenizer
 
 
@@ -40,7 +40,7 @@ def select(size, weights):
     recur = root / (size+'-recur')
     out = root / (size+'-adaptive')
     out.mkdir(exist_ok=True)
-    meta = json.loads((base/'input.json').read_bytes())
+    meta = analyze.read(base/'input.json')
     tok = tokenizer.load(meta['tokenizer']['name'])
     assert tok.get_vocab_size() == meta['vocab']
     net = run.candidate(meta['configs'][size], meta['vocab'], meta['eos'], 0, 'vg5')

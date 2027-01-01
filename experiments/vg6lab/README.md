@@ -74,3 +74,69 @@ It uses a separate RTX 3090, 24 warmup steps per path and six alternating
 24-step windows each. See the [production medians and windows](release/vg51.json).
 Run `python -m experiments.vg6lab.analyze --timing` on this branch to
 check both measurements. Neither estimates time to a target chat score.
+
+## Selection
+
+**Select two recurrent layers for vg6.** The quality comparison uses
+vg5 arithmetic for every training run. The later speed comparison
+includes vg5.1's training kernel.
+
+| Decoder or policy | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct | Change over all 8,454 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg5 control | 1,049 | 1,152 | 1,196 | 1,132.3 | 0 |
+| Selective Canon-A | 1,057 | 1,126 | 1,185 | 1,122.7 | −29 |
+| **Two DeltaNet-2 updates** | **1,055** | **1,153** | **1,239** | **1,149.0** | **+50** |
+| Parallel inputs | 1,029 | 1,106 | 1,197 | 1,110.7 | −65 |
+| Repeat once on vg5 | 1,040 | 1,135 | 1,187 | 1,120.7 | −35 |
+| Repeat below 0.60 on vg5 | 1,039 | 1,140 | 1,184 | 1,121.0 | −34 |
+
+The repeated pass took 13.50%, 12.10% and 14.76% longer for S, M and L
+in the fixed generation test. The adaptive diagnostic repeated 2,805 of
+8,454 replies. Neither policy improved any size.
+
+Run `python -m experiments.vg6lab.analyze` on this branch to regrade all
+50,724 stored responses with benchmark 7.0.0, check prompt digests, the
+input packs and training totals and verify the adaptive selection. Each
+[run folder](results) stores its answer packet, input metadata for trained
+models, score and transfer report or routing decision. The [comparison](comparison.json)
+includes paired changes by language and skill. The 12 trained checkpoints
+are excluded from Git. To repeat the secondary probes, place each local
+`weights.pt` beside its `done.json`, then run
+`python -m experiments.vg6lab.cpu_cache` and
+`python -m experiments.vg6lab.route s path/to/s-vg5/weights.pt`
+for each control size with the corresponding size argument.
+
+**Cache audit.** On the original CUDA run with TF32 allowed, nine
+of 15 probes exceeded 0.001 relative L2 error in at least one of
+three cached steps. The largest error was 0.001264 rounded up.
+The next-token argmax agreed in all 180 comparisons. We retained each
+CUDA measurement and its original threshold flag. We repeated all
+checks on CPU with the same weights and padded inputs in FP32.
+The maximum relative L2 was under 0.00000219 and all 180 argmaxes
+matched. The CPU records include the SHA-256 digest of each checkpoint.
+
+## Integrated vg6 timing
+
+Copy [decision.py](decision.py) into the same path under
+[the integrated decoder](https://github.com/Nayjest/llm-training-corpus-nsm/commit/3602c1ec4e1ba5a39f855e94d47aab32a732c30a)
+and run `python -m experiments.vg6lab.decision` on one RTX 3090.
+[Cloud settings](decision.yml) and [raw windows](release/vg6.json)
+are archived here. The test visits every order of vg5, vg5.1 and vg6.
+Use the same compiled step, nonzero taps, zero learning rate, synthetic
+batch and 24-step windows as in the two-way production comparison.
+No trained weights are used to measure throughput.
+
+**Integrated training speed.** On a single 350 W RTX 3090 we timed
+all six orders of the three versions. Each path used 24 warmup steps
+and six 24-step windows with the same synthetic 32 × 512 batch and
+nonzero Canon-A taps. Medians include loss, backward, clipping and AdamW
+at zero LR. The average of the three throughput changes was −10.62%
+vs vg5.1 and −6.68% vs vg5. At fixed text volume, the measured time
+per step rose 11.93% on average vs vg5.1. This excludes setup, chat
+and evaluation.
+
+| Size | vg5 targets/s | vg5.1 targets/s | vg6 targets/s | vg6 vs vg5.1 |
+| --- | ---: | ---: | ---: | ---: |
+| S | 412,158 | 430,135 | 375,753 | −12.64% |
+| M | 251,436 | 262,585 | 234,331 | −10.76% |
+| L | 142,049 | 148,375 | 135,805 | −8.47% |
