@@ -275,6 +275,21 @@
     Brígida tenía una muñeca. César tenía una muñeca.
     > ¿Quién tiene más muñecas, Brígida o César?
     < Tienen la misma cantidad.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Cristina tenía un lápiz y una llave.
+    1. Cristina lo dejó en casa.
+    2. Cristina dejó la llave allí.
+    3. Cristina salió.
+    4. David cogió la llave.
+    5. Sergio cogió el lápiz.
+    6. David le dijo a Sergio: «Dame el lápiz, por favor».
+    7. Sergio le dijo a David: «Dame la llave, por favor».
+    > ¿Quién tiene ahora el lápiz?
+    < Sergio.
 - type: contrast
   split: train
   layer: 0
@@ -918,6 +933,19 @@
     < Contenta.
     > ¿Y por qué?
     < Porque la abuela le dio la manzana a Gina.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Diego tenía algo de pan y un caramelo.
+    1. Diego dejó el pan en casa.
+    2. Diego dejó el caramelo allí.
+    3. Diego se fue.
+    4. María cogió el caramelo.
+    5. Lucía cogió el pan.
+    > ¿Qué tiene ahora María?
+    < El caramelo.
 - type: heard_lie
   split: train
   layer: 2
@@ -1193,6 +1221,14 @@
     < Celeste.
     > Nauzet tenía el libro al principio, ¿verdad?
     < Sí.
+- type: lesson
+  split: train
+  layer: 3
+  tags: [domain:bus, group:lesson:bus:560-665-5, principle:schedule, split:train]
+  text: |-
+    Han cambiado las horas de salida de dos autobuses, manteniendo el intervalo entre ambos. El primero sale ahora a las 09:25 en vez de a las 09:20. El segundo salía a las 11:05.
+    > ¿A qué hora sale ahora el segundo autobús?
+    < 11:10.
 - type: let_cat_out
   split: train
   layer: 1
@@ -1817,6 +1853,15 @@
     < Porque Carrico no le dio el libro a Victorino.
     > ¿Es realmente cierto que Carrico tenía el libro al principio?
     < No.
+- type: roles
+  split: train
+  layer: 2
+  tags: [group:roles:shift-order:b92a71753ac1ab5bffb6694c, roles:shift-order, split:train]
+  text: |-
+    Turno de tarde: Alejandro, Alicia.
+    Turno de mañana: Alejandro, Alicia.
+    > ¿Qué puesto ocupa Alejandro en la lista del turno de mañana? Responde 1 o 2.
+    < 1.
 - type: room
   split: train
   layer: 3

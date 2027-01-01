@@ -289,6 +289,21 @@
     Wai had one doll. Derrick had one doll.
     > Who has more dolls, Wai or Derrick?
     < They have the same number.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Emily had a pencil and a key.
+    1. Emily left the pencil at home.
+    2. Emily left the key there.
+    3. Emily went out.
+    4. Anthony took the key.
+    5. Steven took the pencil.
+    6. Anthony said to Steven, “Please give me the pencil”.
+    7. Steven said to Anthony, “Please give me the key”.
+    > Who has the pencil now?
+    < Steven.
 - type: contrast
   split: train
   layer: 0
@@ -927,6 +942,19 @@
     < Happy.
     > And why?
     < Because Grandma gave the apple to Mandi.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Edward had some bread and a candy.
+    1. Edward left the bread at home.
+    2. Edward left the candy there.
+    3. Edward went away.
+    4. Mary took the candy.
+    5. Grace took the bread.
+    > What does Mary have now?
+    < The candy.
 - type: heard_lie
   split: train
   layer: 2
@@ -1202,6 +1230,14 @@
     < Youlanda.
     > Warren had the book at first, right?
     < Yes.
+- type: lesson
+  split: train
+  layer: 3
+  tags: [domain:bus, group:lesson:bus:560-665-5, principle:schedule, split:train]
+  text: |-
+    Two bus departures have been rescheduled. The interval between them is unchanged. The first bus now leaves at 09:25 instead of 09:20. The second used to leave at 11:05.
+    > When does the second bus leave now?
+    < 11:10.
 - type: let_cat_out
   split: valid
   layer: 1
@@ -1813,6 +1849,15 @@
     < Because Bing did not give the book to Abdul.
     > Am I right that Bing had the book at first?
     < No.
+- type: roles
+  split: train
+  layer: 2
+  tags: [group:roles:shift-order:b92a71753ac1ab5bffb6694c, roles:shift-order, split:train]
+  text: |-
+    Evening shift: Paul, Linda.
+    Morning shift: Paul, Linda.
+    > Where is Paul on the morning list? Answer 1 or 2.
+    < 1.
 - type: room
   split: train
   layer: 3
