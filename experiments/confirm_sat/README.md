@@ -3,7 +3,44 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg4.1`](#vg41-text-training) at all sizes.
+mixed results by language. New runs use [`vg5`](#canon-a-with-deltanet-2) at all sizes.
+
+## Canon-A with DeltaNet-2
+
+**Adopt the combined decoder as [vg5](../../training/README.md#vg5) at all sizes.**
+Adding a learned four-tap filter before the attention projections improved
+mean chat accuracy from 40.40% to 40.86% (+0.46 percentage points).
+M accounts for most of the gain. S lost six replies.
+
+| Size | vg4 correct / 2,818 | Combined correct / 2,818 | Change | vg4 parameters | Combined parameters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 1,076 | 1,070 | −6 | 8,910,533 | 8,910,533 |
+| M | 1,115 | 1,156 | +41 | 17,297,286 | 17,288,326 |
+| L | 1,224 | 1,228 | +4 | 36,309,896 | 36,302,984 |
+| **Mean** | **1,138.3** | **1,151.3** | **+13.0** | | |
+
+**Selection.** Choose one decoder for all sizes if it increases the unweighted
+mean over S/M/L. We reused the [vg4 controls](#four-decoder-candidates-on-0360)
+at the exact same 0.36.0 snapshot (`2526fcbf`, before #602), tokenizer and
+C-e10 recipe. We checked the digests of the input IDs, loss masks and chat
+targets. Each run used seed 0, ten epochs, 35,429 text steps and 1,771 chat
+steps with late averaging. Benchmark 7.0.0 regraded both sets of 8,454
+answers. Both arms trained with vg4's PyTorch loss. Production vg5 retains
+the [vg4.1 loss](#vg41-text-training), whose rounding can affect training.
+We have no separate chat score for this combination of loss and decoder.
+
+**Where the score changed.** The combined model gained 1,060 answers and lost
+1,021. Spanish gained 28 and Polish 18. English lost 11 and Ukrainian 5.
+Belief gained 4, logic 2 and counting lost 8. Ranked transfer remained close
+to chance (49.98% to 49.78%). A single seed gives no estimate of variation
+across seeds. These results support the stated chat decision only.
+
+**Cache verification.** The first research implementation discarded the
+recurrent layer's three preceding inputs during generation. We excluded the
+first S run and interrupted M and L before evaluation. We ran all three from
+scratch with the correction. On the final weights, cached and full-prefix
+decoding agreed on all 60 next-token checks. The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/214e737b15e7fe7a5bbc95c4dfa412a77a08b0c8/experiments/vg4next)
+contains the input digests, raw answers, cache tests and regrading code.
 
 ## vg4.1 text training
 
