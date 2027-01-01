@@ -1910,6 +1910,35 @@ takes about a minute and a half:
 NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills    # and without it: the unit tests alone
 ```
 
+## Training coverage
+
+Every completed `training.train` run writes `coverage.types` to `run.json`.
+The inventory covers the selected languages. Later columns count repeated
+exposures over all epochs, prefix reads and chat replay.
+
+| Counter | Unit |
+|---|---|
+| `generated` | Candidate records for the three grouped types, before the release checks for held facts and collisions |
+| `published`, `published_train` | Release records in all splits and in train alone |
+| `tokenized`, `fit` | Training inputs including any extra pool, before and after the initial fit check |
+| `packed` | Record occurrences packed for the phase after row substitutions, including any unread suffix of a capped epoch |
+| `trained` | Record occurrences in rows consumed by optimizer steps |
+| `supervised_tokens`, `answer_tokens` | Loss targets on these records and the subset in answer spans, including the trained closing token |
+
+The counts follow record **types**. They include live contrast in padding,
+fresh structured records, the access rotation and dedicated dialogue
+draws. The published contrast sample stays out of replay. A live
+replacement can therefore have more or fewer reads than the published
+sample. The book, skill and extra instruction streams have their own
+reports under `dataset`. A separate skill stream can replace a published
+symbolic type.
+
+`coverage.unused` lists train types with zero supervised tokens, including
+intentional controls and types skipped by smoke sampling. Check that list
+against the recipe before interpreting results. A checkpoint keeps the
+counts up to its last optimizer step. `coverage.partial` is true on a run
+resumed from a checkpoint predating these counters.
+
 ## Fresh structured records
 
 New runs of the standard recipes directly under `training/configs/` draw
