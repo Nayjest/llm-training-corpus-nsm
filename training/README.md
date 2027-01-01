@@ -312,7 +312,8 @@ for compiled, unmasked 512-token inputs with 64 channels per head on
 Linux CUDA. This path requires the Triton GEGLU backend, enabled gradients,
 no cache and at most 1,024 batch entries times attention heads. Eager
 training, deterministic runs, other shapes and generation keep the
-PyTorch recurrence. Model exports have no dependency on the kernels.
+PyTorch recurrence; a run with [long book rows](#long-book-rows) uses the
+kernel on its rows of 512 and the recurrence on its long rows. Model exports have no dependency on the kernels.
 
 The kernel solves 32-token chunks by doubling the width of triangular
 blocks from 2 to 32. It carries a separate FP32 state per head and
@@ -1732,8 +1733,11 @@ take it out again, so their recipes stay the ones they archived.
   half the book rows and 5–6% of the tokens. By the time model of
   `training.plan` that is under 1% more time at 2XL, where reading
   everything in rows of 2,048 would cost about 14%; a batch with a long
-  row also takes two passes, a few percent more. Not yet measured on a GPU:
-  the first release launch with it gives the measurement.
+  row also takes two passes, a few percent more. With [vg6.1](#vg61) the
+  rows of 512 keep the fused DeltaNet-2 kernel, which takes only rows of
+  512; the long rows use the PyTorch recurrence and so lose its 4–11% on
+  their 5–6% of the tokens. Not yet measured on a GPU: the first release
+  launch with it gives the measurement.
 - **How full the rows are.** On the collection of datasets 0.36.0 the
   97,816 passages become 24,945; 24,179 of them join four passages, and
   the long rows are 97% full (the rows of 512 were 99%).

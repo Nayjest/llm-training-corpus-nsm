@@ -229,11 +229,13 @@ def training_canon(model, version, text_backend, geglu_backend, previous):
     return "triton"
 
 
-def training_delta(model, version, text_backend, geglu_backend, previous):
-    """Enable only for a compiled fixed-length training pass, honoring the original run on resume."""
+def training_delta(model, version, text_backend, geglu_backend, previous, context=None):
+    """Enable only for a compiled fixed-length training pass, honoring the original run on resume.
+    `context` is the length of the text rows, the model's positions unless long book rows
+    ([books] context) make those longer; the long rows keep the PyTorch recurrence."""
     if (version != "6.1" or text_backend != "inductor" or geglu_backend != "triton"
             or torch.version.hip is not None or model.config.head_dim != 64
-            or model.config.max_position_embeddings != 512
+            or (context or model.config.max_position_embeddings) != 512
             or (previous is not None and previous.get("delta_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
@@ -1227,7 +1229,8 @@ def main() -> None:
     geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
     ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
     canon_backend = training_canon(model, m["arch_version"], text_backend, geglu_backend, prior_run)
-    delta_backend = training_delta(model, m["arch_version"], text_backend, geglu_backend, prior_run)
+    delta_backend = training_delta(model, m["arch_version"], text_backend, geglu_backend, prior_run,
+                                   context=m["context"])
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
