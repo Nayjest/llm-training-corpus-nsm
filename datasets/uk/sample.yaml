@@ -152,6 +152,19 @@
     < Сумує.
     > А чому?
     < Бо Елена не знайшла коробки.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Михайло мав чашку й квітку.
+    1. Михайло залишив чашку вдома.
+    2. Михайло залишив квітку там.
+    3. Михайло кудись пішов.
+    4. Людмила взяла чашку.
+    5. Сергій узяв квітку.
+    > Чи в Людмили є квітка?
+    < Ні.
 - type: broken_glass
   split: train
   layer: 3
@@ -274,6 +287,14 @@
     Гафія мала одну ляльку. Анастас мав одну ляльку.
     > У кого більше ляльок: у Гафії чи в Анастаса?
     < Порівну.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Софія фінішує раніше, ніж Степан.
+    > Хто фінішує раніше?
+    < Софія.
 - type: conversation
   split: train
   layer: 2
@@ -379,6 +400,18 @@
   word: знайти
   text: |-
     Слово «знайти» означає знати, де щось є, після того як не знав. Дана Черник знайшла книжку.
+- type: dialogue
+  split: train
+  layer: 0
+  tags: [dialogue:more, group:dialogue:more:6a3c54234142cf12cf822d23, split:train]
+  text: |-
+    Читай зліва направо: гора, сумка, чашка, річка, годинник, корова, лимон, книжка.
+    > Які два слова на початку?
+    < Гора, сумка.
+    > Ще одне.
+    < Чашка.
+    > А далі які два?
+    < Річка, годинник.
 - type: did_not_hear
   split: train
   layer: 1
