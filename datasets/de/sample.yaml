@@ -152,6 +152,19 @@
     < Sehr traurig.
     > Und warum?
     < Weil Flora die Schachtel nicht gefunden hat.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Felix hatte eine Tasse und eine Blume.
+    1. Felix ließ die Tasse zu Hause.
+    2. Felix ließ die Blume dort.
+    3. Felix ging irgendwohin.
+    4. Melanie nahm die Tasse.
+    5. Uwe nahm die Blume.
+    > Hat Melanie die Blume?
+    < Nein.
 - type: broken_glass
   split: train
   layer: 3
@@ -262,6 +275,14 @@
     Cordelia hatte eine Puppe. Burak hatte eine Puppe.
     > Wer hat mehr Puppen: Cordelia oder Burak?
     < Beide haben gleich viele.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Claudia läuft vor Matthias ins Ziel.
+    > Wer kommt früher ins Ziel?
+    < Claudia.
 - type: conversation
   split: train
   layer: 2
@@ -353,6 +374,20 @@
     < Мілена.
     > Скажи, як почувається Мілена.
     < Розчарована.
+- type: dialogue
+  split: valid
+  layer: 0
+  tags: [dialogue:reverse, group:dialogue:reverse:2920957b3edf87f9ad2dc373, split:valid]
+  text: |-
+    Der Reihe nach: Sonne, Apfel, Katze, Kirsche, Hund, Brücke, Kaninchen, Wolf, Birne, Ziege, Buch.
+    > Welche drei stehen am Anfang?
+    < Sonne, Apfel, Katze.
+    > Ein weiteres?
+    < Kirsche.
+    > Nenne zwei weitere Wörter.
+    < Hund, Brücke.
+    > Fang beim letzten Wort deiner Antwort an und geh zurück.
+    < Brücke, Hund.
 - type: did_not_hear
   split: train
   layer: 1

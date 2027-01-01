@@ -152,6 +152,19 @@
     < Muy triste.
     > ¿Y por qué?
     < Porque Ermelinda no encontró la caja.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Gonzalo tenía una taza y una flor.
+    1. Gonzalo dejó la taza en casa.
+    2. Gonzalo dejó la flor allí.
+    3. Gonzalo salió.
+    4. Andrea cogió la taza.
+    5. Manuel cogió la flor.
+    > ¿Andrea tiene la flor?
+    < No.
 - type: broken_glass
   split: train
   layer: 3
@@ -262,6 +275,14 @@
     Brígida tenía una muñeca. César tenía una muñeca.
     > ¿Quién tiene más muñecas, Brígida o César?
     < Tienen la misma cantidad.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Sofía cruza la meta antes que Alejandro.
+    > ¿Quién llega antes a la meta?
+    < Sofía.
 - type: conversation
   split: train
   layer: 2
@@ -353,6 +374,20 @@
     < Саманта.
     > Скажи, як почувається Саманта.
     < Розчарована.
+- type: dialogue
+  split: train
+  layer: 0
+  tags: [dialogue:continue, group:dialogue:continue:436dc969d999e801fad56712, split:train]
+  text: |-
+    Lee en círculo: camino, lago, manzana, bolsa, ciruela, nube, mar.
+    > Dime qué viene ahora.
+    < Camino.
+    > dos más, por favor
+    < Lago, manzana.
+    > Tres más.
+    < Bolsa, ciruela, nube.
+    > ¿Y los dos siguientes?
+    < Mar, camino.
 - type: did_not_hear
   split: train
   layer: 1

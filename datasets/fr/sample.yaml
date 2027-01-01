@@ -152,6 +152,19 @@
     < Très triste.
     > Et pourquoi ?
     < Parce qu'Elise n'a pas trouvé la boîte.
+- type: branch
+  split: train
+  layer: 3
+  tags: [group:branch/put_and_take/cup+flower, scene:put_and_take, split:train]
+  text: |-
+    Denis avait une tasse et une fleur.
+    1. Denis laissa la tasse à la maison.
+    2. Denis laissa la fleur là.
+    3. Denis sortit.
+    4. Élodie prit la tasse.
+    5. Sébastien prit la fleur.
+    > Est-ce qu'Élodie a la fleur ?
+    < Non.
 - type: broken_glass
   split: train
   layer: 3
@@ -262,6 +275,14 @@
     Clélia avait une poupée. Moussa avait une poupée.
     > Qui a le plus de poupées, Clélia ou Moussa ?
     < La même quantité.
+- type: contrast
+  split: train
+  layer: 0
+  tags: [contrast:bind-race, group:contrast:bind-race:0fecf5fdbdac08c18ef80bde, split:train]
+  text: |-
+    Julie franchit la ligne d’arrivée avant Vincent.
+    > Qui franchit la ligne en premier ?
+    < Julie.
 - type: conversation
   split: train
   layer: 2
@@ -352,6 +373,16 @@
     < Тіна.
     > Скажи, як почувається Тіна.
     < Розчарована.
+- type: dialogue
+  split: train
+  layer: 0
+  tags: [dialogue:continue, group:dialogue:continue:b8315de5122176df3bc2e677, split:train]
+  text: |-
+    Répète ce motif : vent, mer, livre, vache, pomme.
+    > Quels sont les deux suivants ?
+    < Vent, mer.
+    > Continue sur trois termes.
+    < Livre, vache, pomme.
 - type: did_not_hear
   split: train
   layer: 1
