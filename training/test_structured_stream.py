@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import unittest
 from itertools import islice
+from unittest.mock import patch
 
 import numpy as np
 
-from training import extend, structured_stream
+from training import common, data, extend, structured_stream, tokenizer
 from training.data import Record
 
 
@@ -79,10 +80,82 @@ class Epochs(unittest.TestCase):
             structured_stream.Stream(Chars(), ["en"], 512, 0, 1.0)
         self.assertEqual(structured_stream.Stream(Chars(), ["en", "uk"], 512, 0, 0.1).langs, ["en", "uk"])
 
-    def test_a_config_without_it_has_none(self):
+    def test_a_config_without_it_has_no_additive_stream(self):
         from training.train import structured_stream_of
         self.assertIsNone(structured_stream_of({}, Chars(), 0, 512, ["en"]))
         self.assertEqual(structured_stream_of({"structured": {"share": 0.07}}, Chars(), 0, 512, ["en"]).share, 0.07)
+
+
+class Replacement(unittest.TestCase):
+    def test_default_and_replay_controls(self):
+        path = common.CONFIGS / "s-c-e10.toml"
+        auto = structured_stream.automatic
+        self.assertTrue(auto({}, path))
+        self.assertTrue(auto({"data": {"pool": 4, "weights": {"symbolic": 0}}}, path))
+        for cfg in ({"structured": {"share": 0}}, {"structured": {"share": 0.07}},
+                    {"data": {"weights": {"structured": 0}}}, {"data": {"first": {"structured": 1}}}):
+            self.assertFalse(auto(cfg, path))
+        self.assertFalse(auto({}, path, legacy=True))
+        self.assertFalse(auto({}, common.CONFIGS / "archive/x.toml"))
+        self.assertFalse(auto({}, common.CONFIGS / "experiments/z/y.toml"))
+        self.assertFalse(auto({}, path, previous={"dataset": {}}))
+        previous = {"dataset": {"structured": {"mode": "release_budget"}}}
+        self.assertTrue(auto({}, path, previous=previous))
+        self.assertEqual(structured_stream.replace([], None, 0, 512, None), ([], {}))
+
+    def test_two_budgeted_epochs_and_direct_resume(self):
+        tok = tokenizer.load("bpe8k-d0.23.0-chat-digits")
+        layouts = {"corpus": .4, "chat": .4, "plain": .2}
+        fixed = [r for lang in ("en", "uk")
+                 for r in structured_stream.draw(tok, lang, 8, 512, records=30)]
+        other = rec("another kind", "train", "story")
+        static, rotations = structured_stream.replace(fixed + [other], tok, 3, 512, layouts)
+        self.assertEqual(static, [other])
+        self.assertEqual(set(rotations), {"en", "uk"})
+        for lang, rotation in rotations.items():
+            def packed(rows, e):
+                return data.packed(rows, 512, data.eos_id(tok), 3, e, tok, layouts)[0]
+            replay = structured_stream.Rotation(rotation.fixed, tok, 3, 512, layouts)
+            replay.epoch(1)
+            seen = {r.text for r in fixed}
+            for e in range(2):
+                rows = rotation.epoch(e)
+                self.assertTrue(rows)
+                self.assertTrue(all(r.lang == lang and r.answers and r.size < 512 for r in rows))
+                self.assertTrue(seen.isdisjoint(r.text for r in rows))
+                seen.update(r.text for r in rows)
+                old, new = packed(rotation.fixed, e), packed(rows, e)
+                report = rotation.meta["epochs"][e]
+                self.assertEqual(int((old >= 0).sum()) - len(old), report["budget"])
+                self.assertEqual(int((new >= 0).sum()) - len(new), report["tokens"])
+                self.assertLessEqual(report["tokens"], report["budget"])
+                self.assertGreater(report["tokens"], report["budget"] - 512)
+                self.assertEqual(report["records"], len(rows))
+                self.assertTrue(new.equal(packed(replay.epoch(e), e)))
+            self.assertEqual(rotation.meta, replay.meta)
+            self.assertNotEqual(rows, structured_stream.Rotation(rotation.fixed, tok, 4, 512, layouts).epoch(1))
+
+    def test_pool_and_smoke_sizing(self):
+        fixed = structured_stream.draw(Chars(), "en", 3, 512, records=50)
+        expected = sum(r.size for r in fixed)
+        weighted = data.mixed(fixed, {"structured": 4})
+        for sample, budget in ((weighted, 4 * expected), (weighted[::50], sum(r.size for r in weighted[::50]))):
+            static, rotations = structured_stream.replace(sample, Chars(), 1, 512, None)
+            self.assertFalse(static)
+            rows = rotations["en"].epoch(0)
+            self.assertEqual(rotations["en"].meta["epochs"][0]["budget"], budget)
+            self.assertLessEqual(sum(r.size for r in rows), budget)
+            self.assertEqual(len({r.text for r in rows}), len(rows))
+
+    def test_repeat_and_too_long_draws_are_not_charged(self):
+        def fake(lang, seed, start):
+            for text in ("repeated", "x" * 800, "fixed", f"new-{start}"):
+                yield None, text
+        with patch.object(structured_stream, "train_draws", fake):
+            rotation = structured_stream.Rotation([rec("fixed", "train")]*6, Chars(), 3, 512, None)
+            self.assertEqual([r.text for r in rotation.epoch(0)], ["repeated", "new-0"])
+            self.assertEqual([r.text for r in rotation.epoch(1)], ["new-1000000"])
+            self.assertEqual([r.index for r in rotation.epoch(0)], [0, 3])
 
 
 class Release(unittest.TestCase):
