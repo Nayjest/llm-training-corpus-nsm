@@ -1,39 +1,13 @@
-# Local ledger policies. Both forms of each line express the same relation.
-- page: ["The log is open at page {p}.", "These entries are on page {p}."]
-  labels:
-    exam: "Test scores"
-    parcel: "Parcel weights"
-    museum: "Museum attendance"
-    tank: "Water temperature"
-    race: "Race times"
-    river: "River depth"
-  fact:
-    exam: ["The latest test score is {v} points.", "A student scored {v} on the test."]
-    parcel: ["The new parcel weighs {v} kg.", "The scale reads {v} kg for this parcel."]
-    museum: ["Today the museum welcomed {v} visitors.", "The museum counted {v} visitors today."]
-    tank: ["The water in the tank is at {v} °C.", "The tank thermometer reads {v} °C."]
-    race: ["The runner finished in {v} seconds.", "The stopwatch shows {v} seconds for this race."]
-    river: ["The river is {v} cm deep here.", "The gauge shows a depth of {v} cm in the river."]
-  rule:
-    add: ["In “{s}” the program adds {k} to every value.", "Each number in “{s}” is increased by {k}."]
-    subtract: ["In “{s}” the program subtracts {k} from every value.", "Each number in “{s}” is reduced by {k}."]
-    change: ["In “{s}” the program always adds or always subtracts the same amount. It changed {e} to {r}.", "In “{s}” the program shifts every number by the same amount in the same direction. It saved {r} instead of {e}."]
-    above: ["In “{s}” the program marks every value above {k} and leaves the rest unmarked.", "In “{s}” every number greater than {k} gets a mark. The rest do not."]
-    below: ["In “{s}” the program marks every value below {k} and leaves the rest unmarked.", "In “{s}” every number less than {k} gets a mark. The rest do not."]
-    hit: ["In “{s}” the program marks either all numbers above {k} or all numbers below it. It marked {e}.", "In “{s}” every value on one side of {k} gets a mark. Values on the other side do not. The entry for {e} has a mark."]
-    miss: ["In “{s}” the program marks either all numbers above {k} or all numbers below it. It left {e} unmarked.", "In “{s}” every value on one side of {k} gets a mark. Values on the other side do not. The entry for {e} has no mark."]
-  link:
-    same: ["The same rule applies in “{t}”.", "The program uses this rule for “{t}” as well."]
-    shift: ["In “{t}” the program makes the opposite adjustment by the same amount.", "In “{t}” the amount stays the same, but addition and subtraction switch places."]
-    mark: ["In “{t}” the program marks the other side of the same threshold.", "In “{t}” the cutoff stays the same, but the marked side switches."]
-  step:
-    shift: ["What adjustment applies to the new value?", "How should the program change the new number?"]
-    mark: ["Which values get a mark in this section?", "Which numbers should the program mark here?"]
-  ask:
-    shift: ["What number will the program save?", "What number goes in the log?"]
-    mark: ["Will the program mark this entry?", "Does the new value get a mark?"]
-  answer:
-    add: "Add {k}."
-    subtract: "Subtract {k}."
-    above: "Values above {k}."
-    below: "Values below {k}."
+# Each setting has its own situation, intermediate question and decision.
+- tour: ["The morning tour takes up to {max} people. The evening tour has the same limit. So far, {used} people have booked the evening tour.","How many places are still available in the evening?","Is there room for a group of {want} on the evening tour?"]
+  library: ["The library lets each reader borrow up to {max} books at a time. Helen already has {used} library books at home.","How many more books can she borrow?","Can Helen borrow another {want} books without returning any?"]
+  cups: ["Each box holds {max} cups. The packer has already put {used} cups in the first box.","How many more cups will fit in the first box?","Will another {want} cups fit in that box?"]
+  parcel: ["The post office accepts parcels weighing up to {max} kg. This parcel already weighs {used} kg including the packaging.","How many kilograms can still be added?","Will the post office accept the parcel if we add another {want} kg?"]
+  workshop: ["The workshop has {max} workstations. The first group has reserved {used} of them. Each student needs a separate workstation.","How many workstations are left for the second group?","Can another {want} students work there at the same time?"]
+  ferry: ["The ferry takes up to {max} cars. There are already {used} cars on board.","How many spaces for cars are left?","Is there room on the ferry for another {want} cars?"]
+  bus: ["Two bus departures have been rescheduled. The interval between them is unchanged. The first bus now leaves at {new} instead of {old}. The second used to leave at {next}.","By how many minutes did the first departure change?","When does the second bus leave now?"]
+  school: ["The school moved the start of the day and kept the length of every class and break the same. The first class now starts at {new} instead of {old}. Music used to start at {next}.","By how many minutes did the start of the school day change?","What time does music start now?"]
+  clinic: ["The doctor moved all the appointments, keeping the same intervals between them. The first patient is now due at {new} instead of {old}. Helen originally had an appointment at {next}.","By how many minutes did the first appointment move?","When is Helen expected now?"]
+  museum: ["The museum changed its opening time from {old} to {new}. The tour used to start at {next}. The interval between opening and the start of the tour has stayed the same.","By how many minutes did the opening time change?","What time does the tour start now?"]
+  cinema: ["The cinema rescheduled all its screenings, keeping the intervals between them unchanged. The first screening now starts at {new} instead of {old}. The cartoon used to start at {next}.","By how many minutes did the first screening move?","What time does the cartoon start now?"]
+  weather: ["The news now starts at {new} instead of {old}. The weather forecast used to start at {next}. The time between the start of the news and the start of the forecast has stayed the same.","By how many minutes did the start of the news change?","When does the forecast start now?"]

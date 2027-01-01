@@ -28,18 +28,7 @@ NATIVE = {
     "prior-winner": ("dependency", "source"), "current-player": ("dependency", "role"),
     "push": ("domino", "push"),
 }
-# The second independent fact about the same people supplies the control.
-# A shift list already gives both people two independent ranks.
-BINDINGS = {
-    "book-giver": ("bind-gift", "giver", "bind-race"),
-    "finish-order": ("bind-race", "arrival", "bind-gift"),
-    "larger-stock": ("bind-scale", "larger", "bind-position"),
-    "list-order": ("bind-position", "order", "bind-scale"),
-    "shift-order": ("bind-lines", "morning", None),
-    "chair": ("bind-alias", "chair", "bind-position"),
-    "code-owner": ("bind-alias", "alias", "bind-position"),
-}
-MECHANISMS = (*TRANSFERS, "entry", "stay", "start-square", "jump", *NATIVE, *BELIEFS, *BINDINGS)
+MECHANISMS = (*TRANSFERS, "entry", "stay", "start-square", "jump", *NATIVE, *BELIEFS, "shift-order")
 # Prefer the consequence of a change over copying an altered premise.
 FOCUS = {
     **{m: ("now",) for m in TRANSFERS},
@@ -133,50 +122,15 @@ def _native(code, mechanism, pair, rng):
         yield [case for case in view.cases(group) if len(case.turns) == 1]
 
 
-def _bound(code, mechanism, pair, rng):
-    task, axis, control = BINDINGS[mechanism]
-    primary = binding.family(task, *pair)
-    if task == "bind-lines":
-        axis = rng.choice(("morning", "evening"))
-    a, b, _ = rng.choice([edge for edge in primary.edges if edge[2] == axis])
-
-    def questions(group, keys):
-        states = {k: group.members[k] for k in keys}
-        batch = binding.render(code, replace(group, members=states, edges=()), rng.getrandbits(64))
-        return [[c for c in batch.cases if c.member == key and c.queries[0].kind != "row_rank"]
-                for key in keys]
-
-    sides = questions(primary, (a, b))
-    if not control:
-        yield from sides
-        return
-    secondary = binding.family(control, *pair)
-    if secondary.split != primary.split:
-        raise ValueError("two tasks have different owners for the same people")
-    fixed, = questions(secondary, (rng.choice(list(secondary.members)),))
-    reverse = rng.randrange(2)
-    for cases in sides:
-        parts = (fixed, cases) if reverse else (cases, fixed)
-        story = "\n".join(f"{i}. {part[0].story}" for i, part in enumerate(parts, 1))
-        ids = cases[0].story_ids | fixed[0].story_ids
-        yield [replace(c, story=story, story_ids=ids) for c in cases + fixed]
-
-
-def _answer(code, story, question):
-    # Numbered binding statements have disjoint query types. Exactly one
-    # statement must support the question. A group must exercise both.
-    if story.startswith("1. "):
-        first, second = story[3:].split("\n2. ")
-        answers = []
-        for i, part in enumerate((first, second)):
-            try:
-                answers.append((read.solve(code, part, question), i))
-            except ValueError:
-                pass
-        if len(answers) != 1:
-            raise ValueError("ambiguous or unsupported role question")
-        return answers[0]
-    return read.solve(code, story, question), None
+def _shifts(code, pair, rng):
+    """Two shifts give a stable question about the same roster."""
+    family = binding.family("bind-lines", *pair)
+    axis = rng.choice(("morning", "evening"))
+    a, b, _ = rng.choice([e for e in family.edges if e[2] == axis])
+    states = {k: family.members[k] for k in (a, b)}
+    batch = binding.render(code, replace(family, members=states, edges=()), rng.getrandbits(64))
+    for key in (a, b):
+        yield [c for c in batch.cases if c.member == key and c.queries[0].kind == "shift"]
 
 
 def validate(code, item):
@@ -185,28 +139,25 @@ def validate(code, item):
     if item.type != "roles" or len(messages) != 2 or [m["role"] for m in messages] != ["user", "assistant"]:
         raise ValueError("expected one role question")
     story, question = messages[0]["content"].rsplit("\n", 1)
-    answer, source = _answer(code, story, question)
+    answer = read.solve(code, story, question)
     if messages[1]["content"] != answer:
         raise ValueError(f"incorrect role answer: {item.text}")
-    return story, question, answer, source
+    return story, question, answer
 
 
 def validate_group(code, items):
     rows = {}
     for item in items:
-        story, question, answer, source = validate(code, item)
+        story, question, answer = validate(code, item)
         queries = rows.setdefault(story, {})
         if question in queries:
             raise ValueError("duplicate role question")
-        queries[question] = answer, source
+        queries[question] = answer
     if len(rows) != 2 or any(len(row) != 2 for row in rows.values()):
         raise ValueError("incomplete role group")
     left, right = rows.values()
-    if left.keys() != right.keys() or sum(left[q][0] != right[q][0] for q in left) != 1:
+    if left.keys() != right.keys() or sum(left[q] != right[q] for q in left) != 1:
         raise ValueError("expected matched questions with one changed answer")
-    for row in rows.values():
-        if {index for _, index in row.values()} not in ({None}, {0, 1}):
-            raise ValueError("missing a binding statement")
 
 
 def _grid(code, mechanism, key, sides, rng):
@@ -246,13 +197,13 @@ def groups(code, seed):
         rng = random.Random(f"roles-v1:{seed}:{mechanism}")
         counts = Counter()
         for _ in range(4096):
-            if mechanism in BINDINGS:
+            if mechanism == "shift-order":
                 part = next(p for p, n in QUOTAS.items() if counts[p] < n)
                 pair = rng.choice(binding.pairs(part))
                 if any(Family((task, *pair), {}, ()).id in used for task in binding.TASKS):
                     continue
                 family = Family(("binding", *pair), {}, ())
-                sides = _bound(code, mechanism, pair, rng)
+                sides = _shifts(code, pair, rng)
             else:
                 pair = _worlds(rng, mechanism)
                 if not pair:
