@@ -209,8 +209,12 @@ class Bundled(unittest.TestCase):
         runs = cloud_config.expand([{"config": "training/configs/s-books.toml"}])
         self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg6")
         runs = cloud_config.expand([{"config": "training/configs/4xs.toml"}])
-        with tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked, \
-                patch.object(ship.tarfile, "open") as mock_tar, patch.object(common, "git", return_value={}):
+        # Only mock the outgoing archive. On a cold cache the access pool
+        # reads a real tar of the dataset tag during packaging.
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(ship, "tracked", wraps=ship.tracked) as tracked,
+              patch.object(ship, "tarfile", TarInfo=ship.tarfile.TarInfo) as archive,
+              patch.object(common, "git", return_value={})):
+            mock_tar = archive.open
             ship.package(set(), Path(tmp) / "plain.tar.gz", [dict(runs[0], no_books=True)])
             self.assertFalse(any("civilization_books" in call.args for call in tracked.call_args_list))
             ship.package(set(), Path(tmp) / "books.tar.gz", runs)
