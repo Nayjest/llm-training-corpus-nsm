@@ -289,6 +289,21 @@
     Wai had one doll. Derrick had one doll.
     > Who has more dolls, Wai or Derrick?
     < They have the same number.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Emily had a pencil and a key.
+    1. Emily left the pencil at home.
+    2. Emily left the key there.
+    3. Emily went out.
+    4. Anthony took the key.
+    5. Steven took the pencil.
+    6. Anthony said to Steven, “Please give me the pencil”.
+    7. Steven said to Anthony, “Please give me the key”.
+    > Who has the pencil now?
+    < Steven.
 - type: contrast
   split: train
   layer: 0
@@ -927,6 +942,19 @@
     < Happy.
     > And why?
     < Because Grandma gave the apple to Mandi.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Edward had some bread and a candy.
+    1. Edward left the bread at home.
+    2. Edward left the candy there.
+    3. Edward went away.
+    4. Mary took the candy.
+    5. Grace took the bread.
+    > What does Mary have now?
+    < The candy.
 - type: heard_lie
   split: train
   layer: 2
@@ -1201,6 +1229,17 @@
     > Who said to Warren, “Please give me the book”?
     < Youlanda.
     > Warren had the book at first, right?
+    < Yes.
+- type: lesson
+  split: probe
+  layer: 3
+  tags: [domain:river, group:lesson:cross:mark:exam:river:2, lesson:cross, principle:mark, source:exam, split:probe]
+  text: |-
+    In “Test scores” the program marks every value above 36 and leaves the rest unmarked.
+    The program uses this rule for “River depth” as well.
+    The river is 85 cm deep here.
+    The log is open at page 97.
+    > Will the program mark this entry?
     < Yes.
 - type: let_cat_out
   split: valid
@@ -1813,6 +1852,15 @@
     < Because Bing did not give the book to Abdul.
     > Am I right that Bing had the book at first?
     < No.
+- type: roles
+  split: train
+  layer: 1
+  tags: [group:roles:finish-order:3160b7b509f9b017d1e5d4a0, roles:finish-order, split:train]
+  text: |-
+    1. Chloe gives Peter a book.
+    2. Chloe crosses the finish line before Peter.
+    > Who receives the book?
+    < Peter.
 - type: room
   split: train
   layer: 3

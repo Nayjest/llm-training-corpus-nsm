@@ -275,6 +275,21 @@
     Clélia avait une poupée. Moussa avait une poupée.
     > Qui a le plus de poupées, Clélia ou Moussa ?
     < La même quantité.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Émilie avait un crayon et une clé.
+    1. Émilie le laissa à la maison.
+    2. Émilie laissa la clé là.
+    3. Émilie sortit.
+    4. Guillaume prit la clé.
+    5. Christophe prit le crayon.
+    6. Guillaume dit à Christophe : « Donne-moi le crayon, s'il te plaît ».
+    7. Christophe dit à Guillaume : « Donne-moi la clé, s'il te plaît ».
+    > Qui a le crayon maintenant ?
+    < Christophe.
 - type: contrast
   split: train
   layer: 0
@@ -923,6 +938,19 @@
     < Contente.
     > Et pourquoi ?
     < Parce que mamie a donné la pomme à Gina.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Éric avait du pain et un bonbon.
+    1. Éric laissa le pain à la maison.
+    2. Éric laissa le bonbon là.
+    3. Éric partit.
+    4. Marie prit le bonbon.
+    5. Isabelle prit le pain.
+    > Qu’a Marie maintenant ?
+    < Le bonbon.
 - type: heard_lie
   split: train
   layer: 2
@@ -1197,6 +1225,17 @@
     > Tu peux me dire qui a dit à Warren : « Donne-moi le livre, s'il te plaît » ?
     < Émilienne.
     > Peut-on dire que Warren avait le livre au début ?
+    < Oui.
+- type: lesson
+  split: probe
+  layer: 3
+  tags: [domain:river, group:lesson:cross:mark:exam:river:2, lesson:cross, principle:mark, source:exam, split:probe]
+  text: |-
+    Dans la rubrique « Résultats des tests », le logiciel coche tous les nombres supérieurs à 36 et seulement ceux-là.
+    Le logiciel applique aussi cette règle dans la rubrique « Profondeur de la rivière ».
+    La rivière a 85 cm de profondeur à cet endroit.
+    Le registre est ouvert à la page 97.
+    > Le logiciel va-t-il cocher cette entrée ?
     < Oui.
 - type: let_cat_out
   split: train
@@ -1810,6 +1849,15 @@
     < Parce que Corbet n'a pas donné le livre à Erwann.
     > Peut-on dire que Corbet avait le livre au début ?
     < Non.
+- type: roles
+  split: train
+  layer: 1
+  tags: [group:roles:finish-order:3160b7b509f9b017d1e5d4a0, roles:finish-order, split:train]
+  text: |-
+    1. Juliette donne un livre à Jean.
+    2. Juliette franchit la ligne d’arrivée avant Jean.
+    > Qui reçoit le livre ?
+    < Jean.
 - type: room
   split: train
   layer: 3

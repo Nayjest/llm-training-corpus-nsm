@@ -275,6 +275,21 @@
     Cordelia hatte eine Puppe. Burak hatte eine Puppe.
     > Wer hat mehr Puppen: Cordelia oder Burak?
     < Beide haben gleich viele.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Katrin hatte einen Bleistift und einen Schlüssel.
+    1. Katrin ließ den Bleistift zu Hause.
+    2. Katrin ließ den Schlüssel dort.
+    3. Katrin ging irgendwohin.
+    4. Tobias nahm den Schlüssel.
+    5. Daniel nahm den Bleistift.
+    6. Tobias sagte zu Daniel: „Gib mir bitte den Bleistift“.
+    7. Daniel sagte zu Tobias: „Gib mir bitte den Schlüssel“.
+    > Wer hat jetzt den Bleistift?
+    < Daniel.
 - type: contrast
   split: train
   layer: 0
@@ -918,6 +933,19 @@
     < Sehr froh.
     > Und warum?
     < Weil Oma Gina den Apfel gegeben hat.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Alexander hatte etwas Brot und ein Bonbon.
+    1. Alexander ließ das Brot zu Hause.
+    2. Alexander ließ das Bonbon dort.
+    3. Alexander ging hinaus.
+    4. Sabine nahm das Bonbon.
+    5. Monika nahm das Brot.
+    > Was hat Sabine jetzt?
+    < Das Bonbon.
 - type: heard_lie
   split: train
   layer: 2
@@ -1203,6 +1231,17 @@
     > Sag mal, wer hat zu André gesagt: „Gib mir bitte das Buch“?
     < Seraina.
     > Kann man sagen, dass André das Buch zuerst hatte?
+    < Ja.
+- type: lesson
+  split: probe
+  layer: 3
+  tags: [domain:river, group:lesson:cross:mark:exam:river:2, lesson:cross, principle:mark, source:exam, split:probe]
+  text: |-
+    In der Rubrik „Testergebnisse“ markiert das Programm alle Zahlen über 36 und nur diese.
+    Das Programm wendet diese Regel auch in der Rubrik „Flusstiefe“ an.
+    Der Fluss ist hier 85 cm tief.
+    Das Verzeichnis ist auf Seite 97 aufgeschlagen.
+    > Markiert das Programm diesen Eintrag?
     < Ja.
 - type: let_cat_out
   split: train
@@ -1819,6 +1858,15 @@
     < Weil Herr Demuth Herrn Thiele das Buch nicht gegeben hat.
     > Kann man sagen, dass Herr Demuth das Buch zuerst hatte?
     < Nein.
+- type: roles
+  split: train
+  layer: 1
+  tags: [group:roles:finish-order:3160b7b509f9b017d1e5d4a0, roles:finish-order, split:train]
+  text: |-
+    1. Simone gibt Michael ein Buch.
+    2. Simone läuft vor Michael ins Ziel.
+    > Wer bekommt das Buch?
+    < Michael.
 - type: room
   split: train
   layer: 3

@@ -274,6 +274,21 @@
     Gloria miała jedną lalkę. Florentyn miał jedną lalkę.
     > Kto ma więcej lalek: Gloria czy Florentyn?
     < Mają tyle samo.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Barbara miała ołówek i klucz.
+    1. Barbara zostawiła ołówek w domu.
+    2. Barbara zostawiła klucz tam.
+    3. Barbara gdzieś poszła.
+    4. Wojciech wziął klucz.
+    5. Marcin wziął ołówek.
+    6. Wojciech powiedział Marcinowi: „Daj mi, proszę, ołówek”.
+    7. Marcin powiedział Wojciechowi: „Daj mi, proszę, klucz”.
+    > Kto ma teraz ołówek?
+    < Marcin.
 - type: contrast
   split: train
   layer: 0
@@ -917,6 +932,19 @@
     < Bardzo zadowolona.
     > A dlaczego?
     < Bo babcia dała Semiramidzie jabłko.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Szymon miał chleb i cukierek.
+    1. Szymon zostawił chleb w domu.
+    2. Szymon zostawił cukierek tam.
+    3. Szymon wyszedł.
+    4. Maria wzięła cukierek.
+    5. Grażyna wzięła chleb.
+    > Co ma teraz Maria?
+    < Cukierek.
 - type: heard_lie
   split: train
   layer: 2
@@ -1196,6 +1224,17 @@
     > Kto właściwie poprosił Gromosława o książkę?
     < Leona.
     > Sprawdź, czy to prawda, że na początku Gromosław miał książkę.
+    < Tak.
+- type: lesson
+  split: probe
+  layer: 3
+  tags: [domain:river, group:lesson:cross:mark:exam:river:2, lesson:cross, principle:mark, source:exam, split:probe]
+  text: |-
+    W rubryce „Wyniki testów” program zaznacza wszystkie liczby większe od 36 i tylko te liczby.
+    Program stosuje tę zasadę również w rubryce „Głębokość rzeki”.
+    W tym miejscu rzeka ma 85 cm głębokości.
+    Dziennik jest otwarty na stronie 97.
+    > Czy program zaznaczy ten wpis?
     < Tak.
 - type: let_cat_out
   split: train
@@ -1825,6 +1864,15 @@
     < Bo Gregorczuk nie dał Judzie książki.
     > Czy się zgodzisz, że na początku Gregorczuk miał książkę?
     < Nie.
+- type: roles
+  split: train
+  layer: 1
+  tags: [group:roles:finish-order:3160b7b509f9b017d1e5d4a0, roles:finish-order, split:train]
+  text: |-
+    1. Weronika daje Piotrowi książkę.
+    2. Weronika dobiega do mety wcześniej niż Piotr.
+    > Kto dostaje książkę?
+    < Piotr.
 - type: room
   split: train
   layer: 3

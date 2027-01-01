@@ -275,6 +275,21 @@
     Brígida tenía una muñeca. César tenía una muñeca.
     > ¿Quién tiene más muñecas, Brígida o César?
     < Tienen la misma cantidad.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Cristina tenía un lápiz y una llave.
+    1. Cristina lo dejó en casa.
+    2. Cristina dejó la llave allí.
+    3. Cristina salió.
+    4. David cogió la llave.
+    5. Sergio cogió el lápiz.
+    6. David le dijo a Sergio: «Dame el lápiz, por favor».
+    7. Sergio le dijo a David: «Dame la llave, por favor».
+    > ¿Quién tiene ahora el lápiz?
+    < Sergio.
 - type: contrast
   split: train
   layer: 0
@@ -918,6 +933,19 @@
     < Contenta.
     > ¿Y por qué?
     < Porque la abuela le dio la manzana a Gina.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Diego tenía algo de pan y un caramelo.
+    1. Diego dejó el pan en casa.
+    2. Diego dejó el caramelo allí.
+    3. Diego se fue.
+    4. María cogió el caramelo.
+    5. Lucía cogió el pan.
+    > ¿Qué tiene ahora María?
+    < El caramelo.
 - type: heard_lie
   split: train
   layer: 2
@@ -1192,6 +1220,17 @@
     > Por cierto, ¿quién le dijo a Nauzet: «Dame el libro, por favor»?
     < Celeste.
     > Nauzet tenía el libro al principio, ¿verdad?
+    < Sí.
+- type: lesson
+  split: probe
+  layer: 3
+  tags: [domain:river, group:lesson:cross:mark:exam:river:2, lesson:cross, principle:mark, source:exam, split:probe]
+  text: |-
+    En el apartado «Resultados de exámenes», el programa marca todos los números mayores que 36 y solo esos.
+    El programa usa esta regla también en el apartado «Profundidad del río».
+    Aquí el río tiene 85 cm de profundidad.
+    El registro está abierto por la página 97.
+    > ¿Marcará el programa esta entrada?
     < Sí.
 - type: let_cat_out
   split: train
@@ -1817,6 +1856,15 @@
     < Porque Carrico no le dio el libro a Victorino.
     > ¿Es realmente cierto que Carrico tenía el libro al principio?
     < No.
+- type: roles
+  split: train
+  layer: 1
+  tags: [group:roles:finish-order:3160b7b509f9b017d1e5d4a0, roles:finish-order, split:train]
+  text: |-
+    1. Irene le da un libro a Pedro.
+    2. Irene cruza la meta antes que Pedro.
+    > ¿Quién recibe el libro?
+    < Pedro.
 - type: room
   split: train
   layer: 3
