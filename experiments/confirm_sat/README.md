@@ -3,7 +3,50 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg6`](#two-recurrent-layers-on-0360) at all sizes.
+mixed results by language. New runs use [`vg6.1`](#vg61-text-training) at all sizes.
+
+## vg6.1 text training
+
+**Adopt the fused [DeltaNet-2 training pass](../../training/README.md#vg61).**
+The same vg6 decoder processed 9.41% more targets/s on average
+over S, M and L. For a fixed number of targets this saves 8.55% of
+the warmed text step time on average. All 18 paired windows improved.
+We measured 2XL separately and excluded it from the S/M/L mean.
+
+| C-e10 | vg6 targets/s | vg6.1 targets/s | Throughput change | Time per step |
+| --- | ---: | ---: | ---: | ---: |
+| S | 358,598 | 403,348 | +12.48% | −11.09% |
+| M | 211,830 | 231,710 | +9.38% | −8.58% |
+| L | 118,224 | 125,740 | +6.36% | −5.98% |
+| 2XL | 45,162 | 47,230 | +4.58% | −4.38% |
+
+**Same-card comparison.** On one 350 W RTX 3090 we alternated which
+version ran first over six pairs of 24-step windows after 24 warmup
+steps each. The table gives median throughput, then changes computed
+from unrounded medians. Each version used identical initialized weights
+and nonzero filter taps, a fixed synthetic batch of 32 × 512 tokens,
+16,352 targets, BF16 compiled decoding, loss, backward, clipping and AdamW
+at zero LR. The 2XL probe ended
+at 87 °C and 1,050 MHz. All six pairs favored vg6.1, with gains from
+0.57% to 7.27%. The 2XL magnitude deserves caution. The earlier vg5.1
+comparison used a different card.
+These measurements establish a gain over vg6. They exclude compilation,
+data preparation, chat and evaluation. [Raw windows and scripts](https://github.com/Nayjest/llm-training-corpus-nsm/tree/8b81574995e758973b45a606e9ab934aaf5ad2a2/experiments/vg6lab#vg61-training-measurements).
+
+**Numerical checks.** An initial inverse based on repeated squaring
+failed with identical keys. The replacement solves triangular blocks
+by doubling the block width. We compared output and all five input
+gradients with PyTorch in FP32 on ordinary inputs, identical keys and
+both extremes of the decay range. Maximum relative L2 error was below
+1.61 × 10⁻⁶. On the complete BF16 models the first step differed by
+at most 0.000051 in loss and 1.30% in relative L2 gradient error.
+On the three trained S/M/L checkpoints, CPU logits and cached decoding
+matched the prior implementation exactly.
+
+**Scope.** The optimizer, model shapes, tokenizer, inference and export
+path are unchanged. Training arithmetic differs, so rounding can affect
+the learned weights. No additional quality run or chat gain is claimed.
+Keep `--legacy-vg6` for the previous arithmetic and unfinished vg6 runs.
 
 ## Two recurrent layers on 0.36.0
 
