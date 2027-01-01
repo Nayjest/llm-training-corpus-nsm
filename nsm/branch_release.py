@@ -127,7 +127,7 @@ def validate_group(code, items):
         raise ValueError("unmatched object swap")
 
 
-def groups(code, seed):
+def draws(code, seed):
     """Yield every object pair at most once per plot. Reject unsafe groups in full."""
     lang = Language.load(code)
     held = reserved(code)
@@ -148,6 +148,7 @@ def groups(code, seed):
             tags = story.shown_traits(first.props) | {f"scene:{plot}"}
             layer = concepts.level_of(concepts.world_ids(first))
             key = f"branch/{plot}/{pair[0]}+{pair[1]}"
+            paired = list(zip(scenes, sides, strict=True))
             rng = random.Random(f"order/{salt}")
             rng.shuffle(sides)
             indices = rng.sample(range(4), 4)
@@ -163,8 +164,13 @@ def groups(code, seed):
             validate_group(code, items)
             counts[owner] += 1
             seen.add(pair)
-            yield owner, key, items
+            yield owner, key, items, paired
             if counts == QUOTAS:
                 break
         else:
             raise ValueError(f"branch group shortfall for {code}/{plot}: {counts}")
+
+
+def groups(code, seed):
+    for owner, key, items, _ in draws(code, seed):
+        yield owner, key, items

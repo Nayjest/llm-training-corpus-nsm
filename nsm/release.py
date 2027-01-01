@@ -9,7 +9,8 @@ arithmetic records, one pass over the sums; the records of every other
 `ONE_PASS` type (every type of `core/kinds.py` but the talks),
 one pass each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds
 of their own, deduplicated. The grouped adapters add complete multi-turn
-dialogues, contrast families and paired object swaps in their own splits.
+dialogues, contrast families, role interventions, object swaps, guided
+questions, composed events and cross-domain lessons in their own splits.
 Ukrainian also gets the dictionary records (defrule,
 define, name, newword): `defrule` from 20,000 draws, the word-bound
 types from 1,000 passes over the dictionary, both deduplicated and
@@ -443,7 +444,8 @@ def gzipped(text: str) -> int:
 
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], names: Future, seed: int) -> dict:
-    from nsm import branch_release, transfer_release
+    from nsm import (branch_release, composed_release, guided_release, lesson_release,
+                     role_release, transfer_release)
 
     held = Held.of(Language.load(lang))
     items, curve = stories(drawn, target)
@@ -457,8 +459,9 @@ def release(lang: str, target: int, drawn: Results,
     # told of other people, a story train has is new to probe: it asks
     # whether a name never seen is read as well as a known one
     items += unique(item for item in names.result() if held.named(item.text))
-    families = add_groups(items, chain(transfer_release.groups(lang, seed),
-                                       branch_release.groups(lang, seed)), held)
+    adapters = (transfer_release, branch_release, role_release, guided_release,
+                composed_release, lesson_release)
+    families = add_groups(items, chain.from_iterable(m.groups(lang, seed) for m in adapters), held)
     for kind, counts in families.items():
         if not counts.get("train"):
             raise ValueError(f"{lang}: no training records for {kind}: {counts}")
@@ -703,12 +706,13 @@ complete inventory. [Training](../training/README.md#access-rotation)
 rebuilds it and rotates eligible questions over ten epochs. Reading
 `train.txt` alone gives the fixed pass.
 
-The `dialogue`, `branch` and `contrast` records have a `group:` tag.
+All [grouped records](../docs/records.md#grouped-release-records) have a `group:` tag.
 All members of a group share a split. The `groups` entry for each language
 in `stats.json` counts candidate records, records excluded with their
-group, and published records by split. The standard trainer reads dialogues
-and object swaps directly. It draws fresh contrast families in spare space
-instead of reading the fixed contrast sample a second time.
+group, and published records by split. The standard trainer reads dialogues,
+object swaps, role interventions, guided questions, composed events and lessons
+directly. It draws fresh contrast families in spare space in place of the fixed
+contrast sample.
 {books}
 ```python
 from pathlib import Path

@@ -1,0 +1,39 @@
+# Local ledger policies. Both forms of each line express the same relation.
+- page: ["Das Verzeichnis ist auf Seite {p} aufgeschlagen.", "Die Einträge stehen auf Seite {p}."]
+  labels:
+    exam: "Testergebnisse"
+    parcel: "Paketgewichte"
+    museum: "Museumsbesuche"
+    tank: "Wassertemperatur"
+    race: "Laufzeiten"
+    river: "Flusstiefe"
+  fact:
+    exam: ["Der letzte Test ergab {v} Punkte.", "Eine Schülerin hat im Test {v} Punkte erreicht."]
+    parcel: ["Das neue Paket wiegt {v} kg.", "Die Waage zeigt für dieses Paket {v} kg an."]
+    museum: ["Heute kamen {v} Besucher ins Museum.", "Im Museum wurden heute {v} Besucher gezählt."]
+    tank: ["Das Wasser im Behälter ist {v} °C warm.", "Das Thermometer im Wasserbehälter zeigt {v} °C an."]
+    race: ["Der Läufer brauchte für die Strecke {v} Sekunden.", "Beim Zieleinlauf zeigt die Stoppuhr {v} Sekunden an."]
+    river: ["Der Fluss ist hier {v} cm tief.", "An dieser Stelle wurde eine Flusstiefe von {v} cm gemessen."]
+  rule:
+    add: ["In der Rubrik „{s}“ addiert das Programm zu jeder Zahl {k}.", "In der Rubrik „{s}“ wird jeder Wert um {k} erhöht."]
+    subtract: ["In der Rubrik „{s}“ zieht das Programm von jeder Zahl {k} ab.", "In der Rubrik „{s}“ wird jeder Wert um {k} verringert."]
+    change: ["In der Rubrik „{s}“ addiert das Programm stets dieselbe Zahl oder zieht sie stets ab. Aus {e} wurde {r}.", "In der Rubrik „{s}“ werden alle Werte um denselben Betrag in dieselbe Richtung verschoben. Das Programm hat {r} statt {e} gespeichert."]
+    above: ["In der Rubrik „{s}“ markiert das Programm alle Zahlen über {k} und nur diese.", "In der Rubrik „{s}“ erhält jeder Wert über {k} eine Markierung. Alle anderen bleiben unmarkiert."]
+    below: ["In der Rubrik „{s}“ markiert das Programm alle Zahlen unter {k} und nur diese.", "In der Rubrik „{s}“ erhält jeder Wert unter {k} eine Markierung. Alle anderen bleiben unmarkiert."]
+    hit: ["In der Rubrik „{s}“ markiert das Programm entweder alle Zahlen über {k} oder alle Zahlen darunter. Es hat die Zahl {e} markiert.", "In der Rubrik „{s}“ liegt die Grenze bei {k}. Alle Werte auf einer Seite sind markiert, die auf der anderen Seite nicht. Die Zahl {e} trägt eine Markierung."]
+    miss: ["In der Rubrik „{s}“ markiert das Programm entweder alle Zahlen über {k} oder alle Zahlen darunter. Es hat die Zahl {e} nicht markiert.", "In der Rubrik „{s}“ liegt die Grenze bei {k}. Alle Werte auf einer Seite sind markiert, die auf der anderen Seite nicht. Die Zahl {e} trägt keine Markierung."]
+  link:
+    same: ["In der Rubrik „{t}“ gilt dieselbe Regel.", "Das Programm wendet diese Regel auch in der Rubrik „{t}“ an."]
+    shift: ["In der Rubrik „{t}“ korrigiert das Programm um denselben Betrag in die entgegengesetzte Richtung.", "In der Rubrik „{t}“ bleibt der Betrag gleich, aber Addition und Subtraktion werden vertauscht."]
+    mark: ["In der Rubrik „{t}“ werden die Werte auf der anderen Seite derselben Grenze markiert.", "In der Rubrik „{t}“ bleibt die Grenze gleich, aber die Markierung wechselt die Seite."]
+  step:
+    shift: ["Welche Korrektur gilt für den neuen Wert?", "Wie soll das Programm die neue Zahl ändern?"]
+    mark: ["Welche Werte werden in dieser Rubrik markiert?", "Welche Zahlen soll das Programm hier markieren?"]
+  ask:
+    shift: ["Welche Zahl speichert das Programm?", "Welche Zahl wird eingetragen?"]
+    mark: ["Markiert das Programm diesen Eintrag?", "Wird der neue Wert markiert?"]
+  answer:
+    add: "{k} addieren."
+    subtract: "{k} abziehen."
+    above: "Werte über {k}."
+    below: "Werte unter {k}."

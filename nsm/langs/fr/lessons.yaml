@@ -1,0 +1,39 @@
+# Local ledger policies. Both forms of each line express the same relation.
+- page: ["Le registre est ouvert à la page {p}.", "Ces données figurent à la page {p}."]
+  labels:
+    exam: "Résultats des tests"
+    parcel: "Poids des colis"
+    museum: "Fréquentation du musée"
+    tank: "Température de l’eau"
+    race: "Temps de course"
+    river: "Profondeur de la rivière"
+  fact:
+    exam: ["La note obtenue au dernier test est de {v} points.", "Une élève a obtenu {v} points au test."]
+    parcel: ["Le nouveau colis pèse {v} kg.", "La balance indique {v} kg pour ce colis."]
+    museum: ["Le musée a accueilli {v} visiteurs aujourd’hui.", "On a compté {v} entrées au musée dans la journée."]
+    tank: ["L’eau du réservoir est à {v} °C.", "Le thermomètre plongé dans l’eau du réservoir indique {v} °C."]
+    race: ["Le coureur a parcouru la distance en {v} secondes.", "À l’arrivée de la course, le chronomètre indique {v} secondes."]
+    river: ["La rivière a {v} cm de profondeur à cet endroit.", "La profondeur mesurée ici dans la rivière est de {v} cm."]
+  rule:
+    add: ["Dans la rubrique « {s} », le logiciel ajoute {k} à chaque nombre.", "Chaque valeur de la rubrique « {s} » est augmentée de {k}."]
+    subtract: ["Dans la rubrique « {s} », le logiciel soustrait {k} à chaque nombre.", "Chaque valeur de la rubrique « {s} » est diminuée de {k}."]
+    change: ["Dans la rubrique « {s} », le logiciel ajoute toujours le même nombre ou le soustrait toujours. Il a remplacé {e} par {r}.", "Dans la rubrique « {s} », toutes les valeurs sont décalées du même nombre dans le même sens. Le logiciel a enregistré {r} au lieu de {e}."]
+    above: ["Dans la rubrique « {s} », le logiciel coche tous les nombres supérieurs à {k} et seulement ceux-là.", "Dans la rubrique « {s} », toutes les valeurs au-dessus de {k} sont cochées. Les autres ne le sont pas."]
+    below: ["Dans la rubrique « {s} », le logiciel coche tous les nombres inférieurs à {k} et seulement ceux-là.", "Dans la rubrique « {s} », toutes les valeurs au-dessous de {k} sont cochées. Les autres ne le sont pas."]
+    hit: ["Dans la rubrique « {s} », le logiciel coche soit tous les nombres supérieurs à {k}, soit tous les nombres inférieurs à ce seuil. Il a coché {e}.", "Dans la rubrique « {s} », toutes les valeurs situées d’un côté du seuil de {k} sont cochées. Celles de l’autre côté ne le sont pas. Il y a une coche à côté de {e}."]
+    miss: ["Dans la rubrique « {s} », le logiciel coche soit tous les nombres supérieurs à {k}, soit tous les nombres inférieurs à ce seuil. Il n’a pas coché {e}.", "Dans la rubrique « {s} », toutes les valeurs situées d’un côté du seuil de {k} sont cochées. Celles de l’autre côté ne le sont pas. Il n’y a pas de coche à côté de {e}."]
+  link:
+    same: ["La même règle s’applique à la rubrique « {t} ».", "Le logiciel applique aussi cette règle dans la rubrique « {t} »."]
+    shift: ["Dans la rubrique « {t} », le logiciel applique la même correction en sens inverse.", "Dans la rubrique « {t} », le nombre reste le même, mais l’addition et la soustraction échangent leurs rôles."]
+    mark: ["Dans la rubrique « {t} », on coche les valeurs de l’autre côté du même seuil.", "Pour la rubrique « {t} », on conserve le seuil et on change de côté pour les coches."]
+  step:
+    shift: ["Quelle correction faut-il appliquer à la nouvelle valeur ?", "Comment le logiciel doit-il modifier le nouveau nombre ?"]
+    mark: ["Quelles valeurs sont cochées dans cette rubrique ?", "Quels nombres le logiciel doit-il cocher ici ?"]
+  ask:
+    shift: ["Quel nombre le logiciel va-t-il enregistrer ?", "Quel nombre figurera dans le registre ?"]
+    mark: ["Le logiciel va-t-il cocher cette entrée ?", "La nouvelle valeur sera-t-elle cochée ?"]
+  answer:
+    add: "Ajouter {k}."
+    subtract: "Soustraire {k}."
+    above: "Les valeurs supérieures à {k}."
+    below: "Les valeurs inférieures à {k}."

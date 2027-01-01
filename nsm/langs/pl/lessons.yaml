@@ -1,0 +1,39 @@
+# Local ledger policies. Both forms of each line express the same relation.
+- page: ["Dziennik jest otwarty na stronie {p}.", "Te wpisy znajdują się na stronie {p}."]
+  labels:
+    exam: "Wyniki testów"
+    parcel: "Masa przesyłek"
+    museum: "Frekwencja w muzeum"
+    tank: "Temperatura wody"
+    race: "Czas biegu"
+    river: "Głębokość rzeki"
+  fact:
+    exam: ["Za ostatni test przyznano {v} punktów.", "Wynik nowego testu to {v} punktów."]
+    parcel: ["Nowa przesyłka waży {v} kg.", "Waga wskazuje {v} kg dla tej przesyłki."]
+    museum: ["Muzeum odwiedziło dziś {v} osób.", "W ciągu dnia do muzeum przyszło {v} osób."]
+    tank: ["Temperatura wody w zbiorniku wynosi {v} °C.", "Termometr w zbiorniku z wodą wskazuje {v} °C."]
+    race: ["Biegacz pokonał dystans w {v} sekund.", "Na mecie biegu stoper wskazał {v} sekund."]
+    river: ["W tym miejscu rzeka ma {v} cm głębokości.", "Z pomiaru wynika, że głębokość rzeki wynosi tu {v} cm."]
+  rule:
+    add: ["W rubryce „{s}” program dodaje {k} do każdej liczby.", "Każdą wartość w rubryce „{s}” zwiększa się o {k}."]
+    subtract: ["W rubryce „{s}” program odejmuje {k} od każdej liczby.", "Każdą wartość w rubryce „{s}” zmniejsza się o {k}."]
+    change: ["W rubryce „{s}” program zawsze dodaje albo zawsze odejmuje tę samą liczbę. Zamiast {e} zapisał {r}.", "W rubryce „{s}” wszystkie wartości zmienia się o tyle samo w tym samym kierunku. W dzienniku pojawiło się {r} zamiast {e}."]
+    above: ["W rubryce „{s}” program zaznacza wszystkie liczby większe od {k} i tylko te liczby.", "W rubryce „{s}” każda wartość powyżej {k} dostaje znacznik. Pozostałe wartości są bez znacznika."]
+    below: ["W rubryce „{s}” program zaznacza wszystkie liczby mniejsze od {k} i tylko te liczby.", "W rubryce „{s}” każda wartość poniżej {k} dostaje znacznik. Pozostałe wartości są bez znacznika."]
+    hit: ["W rubryce „{s}” program zaznacza albo wszystkie liczby większe od {k}, albo wszystkie mniejsze. Liczba {e} jest zaznaczona.", "W rubryce „{s}” znacznik dostają wszystkie wartości po jednej stronie progu {k}. Po drugiej stronie nie ma znaczników. Przy liczbie {e} jest znacznik."]
+    miss: ["W rubryce „{s}” program zaznacza albo wszystkie liczby większe od {k}, albo wszystkie mniejsze. Liczba {e} nie jest zaznaczona.", "W rubryce „{s}” znacznik dostają wszystkie wartości po jednej stronie progu {k}. Po drugiej stronie nie ma znaczników. Przy liczbie {e} nie ma znacznika."]
+  link:
+    same: ["W rubryce „{t}” obowiązuje ta sama zasada.", "Program stosuje tę zasadę również w rubryce „{t}”."]
+    shift: ["W rubryce „{t}” program wprowadza taką samą poprawkę w przeciwnym kierunku.", "W rubryce „{t}” wielkość poprawki jest taka sama, ale dodawanie i odejmowanie zamieniają się miejscami."]
+    mark: ["W rubryce „{t}” zaznacza się liczby po drugiej stronie tego samego progu.", "W rubryce „{t}” próg pozostaje bez zmian, a zaznaczenia przechodzą na drugą stronę."]
+  step:
+    shift: ["Jaką poprawkę należy wprowadzić do nowej wartości?", "Jak program ma zmienić nową liczbę?"]
+    mark: ["Które wartości w tej rubryce dostają znacznik?", "Które liczby program ma tu zaznaczać?"]
+  ask:
+    shift: ["Jaką liczbę zapisze program?", "Jaka liczba trafi do dziennika?"]
+    mark: ["Czy program zaznaczy ten wpis?", "Czy nowa wartość dostanie znacznik?"]
+  answer:
+    add: "Dodać {k}."
+    subtract: "Odjąć {k}."
+    above: "Wartości powyżej {k}."
+    below: "Wartości poniżej {k}."

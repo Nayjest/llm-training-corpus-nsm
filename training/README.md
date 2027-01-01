@@ -1976,7 +1976,7 @@ exposures over all epochs, prefix reads and chat replay.
 
 | Counter | Unit |
 |---|---|
-| `generated` | Candidate records for the three grouped types, before the release checks for held facts and collisions |
+| `generated` | Candidate records for grouped types, before the release checks for held facts and collisions |
 | `published`, `published_train` | Release records in all splits and in train alone |
 | `tokenized`, `fit` | Training inputs including any extra pool, before and after the initial fit check |
 | `packed` | Record occurrences packed for the phase after row substitutions, including any unread suffix of a capped epoch |
