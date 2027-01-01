@@ -60,7 +60,7 @@ rotated the paths through all six orders with 24 steps per window after
 Here vg4.1 gained 7.8% over vg4. The earlier 5.5% measurement below used
 a different card. These figures exclude chat, validation and inference.
 
-The follow-up cost about $1.26 on Vast.ai, including the excluded work,
+The follow-up cost about $1.27 on Vast.ai, including the excluded work,
 three complete corrected runs and all timing checks. Reusing the archived
 vg4 predictions avoided three additional training runs.
 
