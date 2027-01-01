@@ -18,8 +18,9 @@ Each version is tagged `datasets-v<version>` in git.
 All six languages gain four grouped types. `roles` changes one fact and
 checks both an affected and an unaffected answer. `guided` pairs dialogues
 with standalone questions. `composed` continues a pickup with requests and
-gifts. `lesson` applies a local rule across settings, reserving separate
-target domains for validation and probing. All four enter standard training.
+gifts. `lesson` asks about capacity and timetable changes in twelve settings.
+Validation reserves the workshop and cinema within this type. Probes reserve
+the ferry and weather forecast. All four types enter standard training.
 
 ## 0.37.0 - 2027-01-01
 
