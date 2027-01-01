@@ -3,7 +3,44 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg4`](#four-decoder-candidates-on-0360) at all sizes.
+mixed results by language. New runs use [`vg4.1`](#vg41-text-training) at all sizes.
+
+## vg4.1 text training
+
+**Use the fused text loss across all sizes.** [vg4.1](../../training/README.md#vg41)
+keeps the vg4 network and speeds up the supervised text step. On a 350 W RTX 3090,
+peak allocated memory fell by 1,023–1,024 MiB. Mean throughput improved by
+5.5% over vg4. The gap to vg3.1 narrowed from 14.3% to 9.6% on this machine.
+
+| Size | vg3.1 targets/s | vg4 targets/s | vg4.1 targets/s | vg4.1 vs vg4 | vg4.1 vs vg3.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 461,424 | 375,165 | 388,933 | +3.7% | −15.7% |
+| M | 359,283 | 310,548 | 335,572 | +8.1% | −6.6% |
+| L | 208,437 | 186,296 | 195,217 | +4.8% | −6.3% |
+
+**Measurement.** We alternated vg4 and vg4.1 on the same weights and ran
+vg3.1 separately on the same card. Each path used 24 warmup steps and six
+windows of 24 steps. Report the median rate per size, then average the three
+relative changes. A step predicts 16,352 targets from a synthetic 32 × 512
+batch with the compiled decoder, fused GEGLU, backward, clipping and AdamW
+at zero learning rate. The [release timings](https://github.com/Nayjest/llm-training-corpus-nsm/tree/bf554da5ae83dc8aa2d197323ef78438687afbb4/experiments/vg4next/release/paired.json)
+exclude compilation, data loading, evaluation, chat and inference.
+
+**Other timings.** An earlier 390 W test of the two-pass prototype gave
++12.2%, +7.4% and +4.2%. The gain on S varied most between machines.
+Keep the [original quality study](#four-decoder-candidates-on-0360)'s 300 W
+throughput measurement separate. On a 210 W card we also tried parallel
+reads, grouped reads and wider DeltaNet chunks. Mean changes were +1.24%,
+−0.27% and +0.69%. The first-to-last control timings varied more than this
+on S. Keep the existing recurrence.
+
+**Numerics.** On identical partially masked BF16 model outputs at 1×, 5× and
+12×, the largest absolute mean loss difference from PyTorch was below
+0.000001. The largest relative gradient error (L2) was 0.00255%. The CUDA
+tests also cover partial instruction masks and a short batch. Changes in
+rounding can affect learned weights. We did not retrain to measure chat
+quality for this kernel. The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/bf554da5ae83dc8aa2d197323ef78438687afbb4/experiments/vg4next)
+includes the scripts and measurements for all three speed tests.
 
 ## Four decoder candidates on 0.36.0
 
