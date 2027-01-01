@@ -984,6 +984,13 @@ are optimiser steps at batch 256.
   more targets/s on average over S/M/L than vg6. 2XL gained 4.58%.
   The new kernel changes training arithmetic for supported shapes.
   It keeps the vg6 network, cached generation and parameter counts.
+- **F66. More correct pairs can come with more jointly wrong answers.**
+  In a [small object-swap pilot](paired_learning/RESULTS.md), role practice
+  and paired batches gave 58 jointly correct and 53 jointly wrong pairs
+  out of 1,536, against zero of either with shuffling. Neither solved
+  a whole probe group. On release text the two arms answered 95 and
+  96 of 192 probe questions correctly. Even the intermediate item role
+  stayed near chance on train. These runs used a small standalone decoder.
 
 ## Rules for every experiment
 
@@ -1150,6 +1157,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    solved 512 of 512 paired cases with familiar wording and zero of 512
    after a new phrasing of the same comparison. Check novel wording
    separately when testing whether chat training teaches this skill.
+   The [paired learning pilot](paired_learning/README.md) is complete
+   (F66). Establish reliable training fit on role questions before
+   testing paired batches or pair losses at chat scale.
    The [full-pass comparison](book_pass/README.md) is complete at S. Use one
    full read for mixed training and pin zero to reproduce sampled controls.
    Retain the planned comparison of the Value + Gated default against
